@@ -197,9 +197,9 @@ c LA Schedule E limitation on federal deduction for exempt income
             else
               ftadd1 = 8750.d0 + .4*(subtr - 50000.d0)
             endif
-            perc = min(1.d0,subtr/c(2))
+            perc = exempt_share_la(d,c,law,subtr)
             ftadd2 = fedtax*perc
-            if(extnd(30).gt.0) then 
+            if(extnd(30).gt.0.or.int(extnd(88)).eq.1) then
                ftadd = min(ftadd1,ftadd2)
             else
                ftadd=ftadd2
@@ -1383,6 +1383,7 @@ c Schedule 8812 lines 21-23 include half of Form 8959 line 13.
 c Sch 8812 line 24: Form 1040 line 27 (27a in 2025), the EIC
          x24=earncr
          x25=x23-x24
+         rpay=rpay-reic
          x26=max(x20,x25)
          x27=min(x17,x26)
          chcr1=x27
@@ -1395,23 +1396,25 @@ c Schedule 8812 line 20 starts rising at exactly $2,500.
       if(chcr1.gt.0.or.(earnch.ge.earlim.and.ideps.gt.0.and.
      &   chcr1.lt.x17.and.extnd(15).lt.1d0.and.
      &   (mtr.eq.85.or.mtr.eq.86.or.mtr.eq.11.or.mtr.eq.17))) then
+         paddcr=1d0
+      endif
+c Under AMT nlaw measures the change in line 27 directly.
+      if(paddcr.eq.1.and.almtax.eq.0d0) then
          if(chcr1.eq.x16a) then
 c Line 16a falls with any increase in the allowed line 14
 c amount and any reduction on line 11 in continuous mode.
             if(chcred.gt.0d0) then
                raddcr=rgrate+rssa
-               if(almtax.gt.0.and.ralm.gt.0) raddcr=ralm
                if(chcred.eq.xlin10) raddcr=raddcr+rchild
             endif
             if(phagi.ge.cphase.and.int(extnd(88)).ne.1)
      &         raddcr=raddcr+5d0*dagidw
 c Below the cap, line 25 can exceed the earned income amount.
          else if(x4.ge.3.and.chcr1.lt.x17.and.chcr1.gt.x20) then
-            raddcr = rpay - reic
+            raddcr = rpay
          else if(chcr1.lt.x17) then
             raddcr = - eapct(lawyr)*100                                           
          endif                                                                  
-         paddcr = 1                                                             
          rate=rate+raddcr                                                       
       endif                                                                   
       credit = credit+d(34)                                                  

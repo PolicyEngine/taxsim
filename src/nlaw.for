@@ -30,7 +30,7 @@ c
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)                      
       dimension data(255)                                                       
       dimension divparts(2)
-      logical in
+      logical in,tableamt
       integer lawyr                                                             
 c Direct federal calculations start without a sales tax election.
       sales=0d0
@@ -99,18 +99,24 @@ c Keep both parts excluded through the ACTC wage probe as well.
           call law79(data,lawyr)
       elseif(in(lawyr,1987,2023)) then
           call law87(data,lawyr)
+      else
+          call law24(data,lawyr)
+      endif
 c Probe the ACTC under AMT, including its phase-in threshold.
 c When option 49 removes combined wages, also probe the EIC
 c slope even if it offsets all payroll tax and leaves no ACTC.
-          if((comnew(70).gt.0.and.comnew(143).eq.1.and.
+      if(lawyr.ge.1987) then
+c Pub. 596 subtracts AMT even when there is no ACTC to probe.
+          tableamt=in(lawyr,1998,2000).and.int(extnd(88)).eq.1
+     &         .and.data(225).ge.2d0.and.comnew(70).gt.0d0
+     &         .and.comnew(59).gt.0d0
+          if(tableamt.or.(comnew(70).gt.0.and.comnew(143).eq.1.and.
      &        data(105).ne.1).or.(i.eq.11.and.comnew(118).ne.0)) then
              if(i.gt.0) data(i) = datai
-             call actcamtrate(data,lawyr,i)
+             call actcamtrate(data,lawyr,i,tableamt)
 c State amounts below still need the option 49 omission.
              if(i.gt.0) data(i) = 0d0
           endif
-      else
-          call law24(data,lawyr)
       endif
       if(lawyr.lt.1987.or.lawyr.gt.2023) then
          comnew(245) = comnew(176)

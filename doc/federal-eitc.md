@@ -1,6 +1,6 @@
 # Federal earned income credit, 1975–2025
 
-TAXSIM uses a continuous credit. Under [IRC §32(a)](https://www.govinfo.gov/content/pkg/USCODE-2024-title26/pdf/USCODE-2024-title26-subtitleA-chap1-subchapA-partIV-subpartC-sec32.pdf), the phase-out uses the greater of adjusted gross income and earned income, counting only the excess over the start. For an eligible filer with wages alone, the basic credit is
+TAXSIM uses a continuous credit by default. Under [IRC §32(a)](https://www.govinfo.gov/content/pkg/USCODE-2024-title26/pdf/USCODE-2024-title26-subtitleA-chap1-subchapA-partIV-subpartC-sec32.pdf), the phase-out uses the greater of adjusted gross income and earned income, counting only the excess over the start. For an eligible filer with wages alone, the basic credit is
 
 ```
 min(wages × phase-in rate,
@@ -11,6 +11,7 @@ The annual tables give the source amounts. S means single or head of household, 
 
 * Through 1986, `law60.for` and `law79.for` set the parameters directly. Through 1978 the phase-out reduces the earned credit. From 1979 it limits the maximum. For 1985–86 the continuous calculation uses the exact rate of 11/90. Option 88 uses the 1985–86 table with $50 bands and whole-dollar credits.
 * From 1987, `eiccr` in [misc.for](../src/misc.for) reads the rates from `rtbase` and `rtless`, the phase-out start from `ymaxf` and the investment limit from `dy`. The maximum (`crmax`) caps the phase-in and is the starting credit for the phase-out. There is no separate earned income amount parameter.
+* For 1998–2000, Option 88 uses the [Pub. 596 two-or-more-child column](la-or-actc-ia-247.md#federal-worksheets) and subtracts AMT before Form 8812. Other child counts in those years retain the continuous credit.
 * The published end (`amax`) appears in federal diagnostics. Rounding the maximum can shift the continuous formula’s zero by a few dollars from this end. Some state calculations use the end directly, including the New Mexico rebate for qualifying year 2020.
 * The correction tables compare the federal parameters with main at `e220dcd`. The rates come from the statutes where the procedures give only dollar amounts. Quoted table entries preserve the source order with whitespace collapsed.
 

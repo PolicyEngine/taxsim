@@ -2381,12 +2381,18 @@ c Both ACTC probes start with the same payroll inputs as nlaw.
       subroutine actcprobe(d,lawyr,step,wages,paytax)
       implicit double precision (a-h,o-z)
       dimension d(255),wages(255),paytax(255)
+      common/cficachg/foasdi,femtx
       wages = d
       wages(85) = d(85) + step
       wages(11) = d(11) + step
       wages(159) = d(159) + step
       paytax = 0d0
+c Keep the actual wage bases for the separate FICA calculation.
+      boasdi=foasdi
+      bemtx=femtx
       call sstax(wages,paytax,lawyr)
+      foasdi=boasdi
+      femtx=bemtx
       end
 
 c Schedule 8812 Part II-B uses the same payroll base as the refund.
@@ -2401,8 +2407,9 @@ c Schedule 8812 Part II-B uses the same payroll base as the refund.
 c The AMT bracket alone misses preferential gains, the QBI income
 c limit and changes in eligible care expenses. Recompute the ACTC
 c at one cent more primary wages, holding the state deduction fixed.
-      subroutine actcamtrate(d,lawyr,i)
+      subroutine actcamtrate(d,lawyr,i,tableamt)
       implicit double precision (a-h,o-z)
+      logical tableamt
       common /newshr/ c(255)
       dimension d(255),wages(255),base(255)
       parameter (step=.01d0)
@@ -2412,7 +2419,22 @@ c Apply option 49 after payroll, as on the base return.
       if(i.gt.0) wages(i) = 0d0
       if(i.eq.12) wages(176) = 0d0
       c(208) = base(208)
-      call law87(wages,lawyr)
+      if(lawyr.le.2023) then
+         call law87(wages,lawyr)
+      else
+         call law24(wages,lawyr)
+      endif
+c In 1998-2000 AMT can reduce the table EIC and thereby raise
+c the payroll limit on Form 8812. Measure both and their net
+c effect together, before any rounding in the report.
+      if(tableamt) then
+         base(118)=100d0*(base(59)-c(59))/step
+         if(base(118).ne.0d0) base(117)=1d0
+         base(144)=100d0*(base(93)-c(93))/step
+         base(72)=100d0*(c(1)-base(1))/step
+         c=base
+         return
+      endif
 c Measure the EIC over the same cent as the ACTC if it runs out
 c within that cent or option 49 removes combined wages. Use the
 c change in both total tax and the Part II-B payroll alternative.

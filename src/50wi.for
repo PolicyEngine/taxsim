@@ -54,13 +54,26 @@ c child care needs a look at for 2024
       return
       end
 
+      logical function wihage(d)
+c Homestead claims, Wis. Stat. 71.09(7)(r)-(s), then 71.53(2)(c)-(d).
+c Either spouse may claim. Zero means unknown. Use the original
+c spouse age because taxsim imputes 40 for ages below one year.
+      implicit none
+      double precision d(255),x(55)
+      common/xcom/x
+      wihage=d(205).eq.0d0.or.d(205).ge.18d0
+      if(d(2).eq.2d0.and.(x(6).eq.0d0.or.x(6).ge.18d0))
+     &   wihage=.true.
+      if(d(105).gt.0d0) wihage=d(205).ge.62d0
+      end
+
       subroutine witax23(d,c,statax,law,spec67)
 c https://docs.legis.wisconsin.gov/misc/lfb/informational_papers/january_2023/0002_individual_income_tax_informational_paper_2.pdf
 c chcr from str 13mar2024 tuimax,aif guessed
 c xyz from https://learn.valur.com/wisconsin-income-tax/
       parameter (last=2025,las=1)
       implicit double precision(a-h,o-z)
-      logical in,iselig,is62,spec67
+      logical in,iselig,is62,spec67,wihage
       common/data51/d51
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
      &earncr,credit,rt,taxbc,rebate,solcrd,ctc,wfcrd,amt,fedtax,
@@ -318,8 +331,7 @@ c exception with the available inputs. sep comes from d(3).
 c Homestead Credit
       hy=d(159)
       is62=(d(205).ge.62d0).or.(d(206).ge.62d0)
-      iselig=((d(105).eq.0d0).and.(d(205).ge.18)).and.
-     & (is62.or.(c(37).gt.0d0))
+      iselig=wihage(d).and.(is62.or.c(37).gt.0d0)
       if(iselig) then
          propmax=1460 
 c Schedule H line 13 uses net tax on the homestead.

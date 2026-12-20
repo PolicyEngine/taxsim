@@ -12,7 +12,7 @@ c
       subroutine law87(d,lawyr)                                              
       implicit double precision (A-H,O-Z)                                       
       parameter(last=2024)
-      logical amt0102,pepsteps
+      logical amt0102,pepsteps,careprobe
       common/xcom/x(55)
       common/mtrstep/fdiff,mtr
       integer mpep
@@ -444,7 +444,7 @@ c 2020 CARES has $10200 unemployment exemption for a taxpayer(and spouse) if mod
         ti = ti + untax
       endif  
       agix = max(0.0d0,agi)               
-      if(lawyr.ge.1998.or.int(extnd(88)).eq.1)
+      if(lawyr.ge.1997.or.int(extnd(88)).eq.1)
      &   call phasebase(d,lawyr,phagi,agitol)
 c Itemized Deductions                                                           
 c Charitable contributions                                                      
@@ -689,11 +689,12 @@ c Preserve the indexed thresholds and arithmetic in smooth mode.
 c A qualifying surviving spouse uses the joint threshold even
 c when the CSV reader converted a filer with dependents to HOH.
          mpep=msched
-         if(pepsteps.and.mstat.eq.4.and.isexe) then
+         if(mstat.eq.4.and.isexe.and.
+     &      (pepsteps.or.lawyr.eq.1997)) then
             if(x(4).eq.5d0) mpep=5
          endif
-c A step must start at the published threshold for that year.
-         if(pepsteps.and.lawyr.le.1997) then
+c Both modes use the published 1997 worksheet thresholds.
+         if(lawyr.le.1997) then
             if(lawyr.eq.1991)
      &         exmphl=filing(mpep,100000.,150000.,125000.,75000.)
             if(lawyr.eq.1992)
@@ -708,7 +709,7 @@ c A step must start at the published threshold for that year.
      &         exmphl=filing(mpep,117950.,176950.,147450.,88475.)
             if(lawyr.eq.1997)
      &         exmphl=filing(mpep,121200.,181800.,151500.,90900.)
-         elseif(lawyr.le.1998) then
+         elseif(lawyr.eq.1998) then
             exmphl=filing(mpep,124500.,186800.,155650.,93400.)
          endif
          if(lawyr.eq.1999)
@@ -750,9 +751,8 @@ c A step must start at the published threshold for that year.
          if(agi.gt.exmphl.and.extnd(14).ne.2d0) then
             if(in(lawyr,2010,2012)) then
                ratio=0d0
-            elseif(pepsteps.or.amt0102) then
-c Count each started interval on clean AGI. In smooth mode
-c phaseunits retains the continuous 2001-02 calculation.
+            elseif(pepsteps.or.amt0102.or.lawyr.eq.1997) then
+c Use clean AGI. Only option 88 rounds up started intervals.
                ratio=min(1d0,.02d0*phaseunits(phagi,exmphl,
      &                                        2500d0/sepret,agitol))
             else
@@ -1472,7 +1472,8 @@ c Form 2441 includes wages and business earnings; alimony is unearned.
       child=max(0d0,min(child,carelim))
 c Form 2441 uses the smaller earned income on a joint return.
 c For the rate, only the primary earner's wages increase.
-      if(lawyr.lt.1998.or.int(extnd(88)).eq.1) then
+      careprobe=lawyr.lt.1998.or.lawyr.eq.2021.or.int(extnd(88)).eq.1
+      if(careprobe) then
          if(mstat.eq.2) then
             careup=max(0d0,min(careup,earnh+1d0,earnw))
          else
@@ -1480,33 +1481,19 @@ c For the rate, only the primary earner's wages increase.
          endif
       endif
       chr = 0.                                                                  
-      if(int(extnd(88)).eq.1) then
+      if(lawyr.eq.2021.or.int(extnd(88)).eq.1) then
          chr=cdccrate(lawyr,phagi,agitol)
          careup=careup*cdccrate(lawyr,phagi+dagidw,agitol)
       else if(lawyr.lt.1998) then
 c Exclude the CSV dividend adjustment from the table comparison.
-         careagi=agi
-         if(.not.ispuf.and.int(extnd(49)).ne.12)
-     &      careagi=agi-.001d0
+         careagi=agi-eicdiv()
          step=min(10d0,max(0d0,(careagi-10000d0)/2000d0))
          stepup=min(10d0,max(0d0,(careagi+dagidw-10000d0)/2000d0))
          chr=(30d0-step)/100d0
          careup=careup*(30d0-stepup)/100d0
       else if(lawyr.le.2002) then
         chr = .01*max(20.0d0,30.-max((agi-10000.)/2000.,0.0d0))                 
-      else if(lawyr.ge.2003.and.lawyr.le.2020) then                             
-        chr = .01*max(20.0d0,35.-max((agi-15000.)/2000.,0.0d0))                 
-      else if(lawyr.eq.2021) then                                               
-        if(agi.le.125000.d0) then                                               
-           chr = .5                                                             
-        else if(agi.le.183000.d0) then                                          
-           chr = .01*(50.-max((agi-125000.)/2000.,0.0d0))                       
-        else if(agi.le.400000.d0) then                                          
-           chr = .2d0                                                           
-        else if(agi.le.438000.d0) then                                          
-           chr = .01*(20.-max((agi-400000.)/2000.,0.0d0))                       
-        endif                                                                   
-      else if(lawyr.ge.2022) then
+      else
         chr = .01*max(20.0d0,35.-max((agi-15000.)/2000.,0.0d0))                 
       endif
 c 2021 chcr is refundable       
@@ -1535,8 +1522,8 @@ c Indicator for Child Care Credit Phaseout!
          rchild = 0                                                             
         endif                                                                   
       endif
-c Option 88 uses the change in stepped credit, not a smooth slope.
-      if(lawyr.lt.1998.or.int(extnd(88)).eq.1) then
+c Account for both 2021 ramps and option 88 steps.
+      if(careprobe) then
          rchild=100d0*max(0d0,1d0-extnd(57))*(chcrst-careup)
          pchild=0d0
          if(rchild.ne.0d0) pchild=1d0
@@ -2456,7 +2443,8 @@ c Without AMT, the total already includes an analytical ACTC rate.
       end
 
 c Form 2441, IRC 21(a)(2) and (g). Under option 88 subtract
-c one percentage point per $2,000 or fraction of excess AGI.
+c one point per started $2,000. Otherwise use the full slope
+c to the floor, including the last interval of each 2021 band.
       double precision function cdccrate(lawyr,base,tol)
       implicit none
       integer lawyr
@@ -2506,14 +2494,8 @@ c (and any resulting SS phase-in shift) removed.
       implicit double precision(a-h,o-z)
       dimension d(255)
       common/newshr/c(255)
-      common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
-     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
-      logical isexe,agevars,depvars,ispuf
-      common/comexe/isexe,agevars,depvars,ispuf
-      i49=int(extnd(49))
-      off=0d0
-      if(.not.ispuf.and.i49.ne.12.and.lawyr.ne.2001.and.
-     &   lawyr.ne.2002) off=min(.001d0,max(0d0,c(4)))
+c agimill uses eicdiv except when AGI already omits the marker.
+      off=min(agimill(lawyr),max(0d0,c(4)))
       base=c(2)-off
 c The same increment may also enter taxable Social Security
 c through provisional income (c152). Both law87 and law24 flag

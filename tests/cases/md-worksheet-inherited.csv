@@ -1,8 +1,8 @@
 taxsimid,year,state,mstat,page,depx,age1,age2,age3,pwages,psemp,intrec,gssi,mortgage,childcare,idtl,opt1,opt1v,opt2,opt2v
 # Dollar amounts. Law uses the printed tables. Negative tax is a refund.
-# 540. Federal head threshold (#466). siitax main 12821.35, head 12821.35, law 12821.38.
+# 540. At $20 over the 2015 head threshold, $0.60 less on Schedule A gives siitax $12,821.38.
 540,2015,21,1,45,1,7,0,0,284070,0,0,0,25000,0,2,91,1,0,0
-# 551. State decoupling (#466). siitax main 8635.00, head 8635.00, law 8671.05.
+# 551. Worksheet 14A adds $655.50 to Maryland AGI. State tax is $8,671.05.
 551,2013,21,1,45,0,0,0,0,200000,0,0,0,25000,0,2,91,1,0,0
 # 554. Filing test removes dividend bump. siitax main 354.69, head 0.00, law 0.00.
 554,2023,21,1,45,0,0,0,0,0,0,13849.9949,0,0,0,2,0,0,0,0
@@ -20,5 +20,5 @@ taxsimid,year,state,mstat,page,depx,age1,age2,age3,pwages,psemp,intrec,gssi,mort
 560,2021,21,1,35,2,7,8,0,0,38000,0,0,0,6000,2,88,1,27,2
 # 561. Care credit ceiling (#317). The care step gives 999% at +$0.01 and 388.75% at +$1. v38 main 257.28, head 261.12, law 0.00.
 561,2019,21,1,35,2,7,8,0,94000,0,0,0,0,6000,2,88,1,27,2
-# 562. Federal standard amount on state return. siitax main 5540.63, head 5512.13, law 5676.00.
+# 562. Only income tax on Schedule A. Maryland allows its $2,000 standard deduction. State tax is $5,676.
 562,2008,21,1,40,0,0,0,0,125000.004999995,0,0,0,0,0,2,88,1,0,0

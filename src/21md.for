@@ -439,8 +439,8 @@ c no source for 2024 stdm,pex just guessed
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       dimension d(255),c(255)                                           
-      dimension aif92(1992:2012),aif13(2013:2017)                               
-     &,tab92(2,5),tab(2,4),tab95(2,4),tab08(2,8),tab12(2,8),tab9507(2,4)        
+      dimension tab92(2,5),tab(2,4),tab95(2,4),tab08(2,8)
+     &,tab12(2,8),tab9507(2,4)
      &,tbase8(2,8),tbas12(2,8),tb92(2,5)                                        
      &,stds(2,2019:last),stdm(2,2019:last)                                      
       dimension tab25(2,10,2)
@@ -452,7 +452,6 @@ c no source for 2024 stdm,pex just guessed
       namelist/md21/credno,eldcr,ptcr,earncr,eicno,eicref,
      & credref,refcr,chref,credit,chcr,rebate
 
-      data aif13/1.0d0,1.0168d0,1.033d0,1.0376d0,1.046d0/
 c guessed at std[sm] for 2025                       
       data stds/                                                                
      9 1500d0,2250d0, 1550d0,2300d0, 1550d0,2350d0, 1600d0,2400d0,
@@ -505,11 +504,6 @@ c Rates for 2012+
      &  300000,5.50d0,1427.50d0, 600000,5.75d0, 217750d0,
      & 1200000,6.25d0,5177.50d0,   1d20,6.50d0,8177.50d0/
 
-      data aif92/                                                               
-     &            1.0525d0, 1.0840d0, 1.118d0,  1.147d0 , 1.1795d0,             
-     &            1.212d0 , 1.245d0 , 1.266d0,  1.2895d0, 1.3295d0,             
-     &            1.373d0 , 1.395d0 , 1.427d0,  1.4595d0, 1.5050d0,             
-     &            1.564d0 , 1.5995d0, 1.668d0,2*1.6955d0, 1.7365d0/             
 c maximum allowable exclusion 
 c from pension exclusion computation worksheet 
       data pex/                                                                 
@@ -551,10 +545,6 @@ c from pension exclusion computation worksheet
       capded=0.d0
       if(mst.eq.3.or.mst.eq.6) sep = 2                                          
       rt = 0.                                                                   
-      phas92 = 100000.d0/sep                                                    
-      if(law.ge.1992.and.law.le.2012)phas92=100000.*aif92(law)/sep              
-      if(law.ge.2013.and.law.le.2017)                                           
-     & phas92 = anint(aif13(law)*25000d0*filing(mst,10.,12.,11.,6.))
 c     AGI                                                                       
 
 c Taxable refunds                                                               
@@ -618,27 +608,27 @@ c Remove it from both spouses before the two-income subtraction.
 c two-income married couple subtraction
       if(law.ge.1982.and.law.le.1986)agi = agi+c(32)                       
       if (mst.eq.2.and.c(2).gt.0.d0) then                                  
-        twoear = 0.                                                             
-        call splitagi(c(2)-uided,puiex,suiex,d,c,agih,agiw)
-        subtr = d(22) + penexc + chexp + c(79)                          
-        twoh = max(0.0d0,agih - .5*subtr)                                       
-        twow = max(0.0d0,agiw - .5*subtr)         
-        if(d(9).eq.1.and.penexc.gt.0)then                                    
-          twoh = max(0.0d0,agih - .5*(d(22)+chexp+c(79))-subt)          
-          twow = max(0.0d0,agiw - .5*(d(22)+chexp+c(79))-subs)          
-        endif                                                                   
-        if(law.ge.1992.and.agih*agiw.gt.0) then                                 
-         if(law.le.1994)then                                                    
-c 1992 First Special Session ch. 2 and 1993 ch. 256.
-           twoear=1200d0
-           if(fagimd(d,c,law).gt.150000d0) twoear=1000d0
-           twoear = min(twoear,min(twoh,twow))                                  
-         else if(law.ge.1995) then                                              
-           twoear = 1200.                                                       
-           if(law.eq.1998)  twoear = 1154.                                      
-           twoear = min(twoear,min(twoh,twow))
-         endif                                                                  
-        endif                                                                   
+        if(law.eq.1992) then
+c 1992 First Special Session ch. 2, section 3. Use each spouse's
+c wages and net self-employment as personal service compensation.
+          twoear=careearn(d)
+        elseif(law.ge.1993) then
+c 1993 ch. 256 substitutes each spouse's modified Maryland AGI.
+          call splitagi(c(2)-uided,puiex,suiex,d,c,agih,agiw)
+          subtr = d(22) + penexc + chexp + c(79)
+          twoh = max(0.0d0,agih - .5*subtr)
+          twow = max(0.0d0,agiw - .5*subtr)
+          if(d(9).eq.1.and.penexc.gt.0)then
+            twoh = max(0.0d0,agih - .5*(d(22)+chexp+c(79))-subt)
+            twow = max(0.0d0,agiw - .5*(d(22)+chexp+c(79))-subs)
+          endif
+          if(agih*agiw.gt.0) twoear=min(twoh,twow)
+        endif
+        twoear=min(1200d0,twoear)
+        if(in(law,1992,1994)) then
+          if(fagimd(d,c,law).gt.150000d0) twoear=min(1000d0,twoear)
+        endif
+        if(law.eq.1998) twoear=min(1154d0,twoear)
         agi = max(0.0d0,agi-twoear)
       endif
       if(law.ge.1984) agi = agi-xjobs(d,law)
@@ -689,24 +679,37 @@ c Itemized Deductions
       xitded = 0.           
       if(law.le.1990) then                                                 
          xitded = max(c(30)-d(50),c(3))                             
-c Form 502 lines 19a-b. Only federal itemizers can use items.
-c Back out the income tax included on Schedule A after its
-c proportional share of the federal reduction, even at zero
-c Keogh contributions or zero real estate tax.
-      elseif(dep502) then
-         if(c(26).gt.0d0.and.c(30).gt.0d0) then
-c Keep estimated sales tax (c(208)) or explicit sales tax.
-c law87 copies c(217) to c(215) unless d(52) wins instead.
-            xitded=c(24)
-            if(c(208).eq.0d0.and.c(215).eq.c(217))
-     &         xitded=max(0d0,c(24)*(1d0-c(215)/c(30)))
-         endif
       elseif(in(law,1991,2017)) then
-         xitded = max(c(30)-d(50),c(3))                             
-c Worksheet 14A starts from the limited federal deduction.
-c Use federal AGI before Maryland subtractions (including SSA).
-         if(fagimd(d,c,law).gt.phas92.and.c(30).gt.0d0)
-     &      xitded=max(0.d0,c(24)-d(50)*c(24)/c(30))
+         if(c(26).gt.0d0.and.c(30).gt.0d0) then
+c Worksheet 14A starts with Schedule A after the federal limit.
+c Use federal AGI before Maryland subtractions. c(35) excludes
+c medical, investment interest, casualty and gambling losses.
+            base14=fagimd(d,c,law)
+            call peaselimit(int(d(101)),mst,base14,c(35),cut,cap)
+            feditems=c(30)-cut
+            if(extnd(61).gt.0d0) feditems=min(feditems,extnd(61))
+c Remove income tax, retaining elected sales tax. From 1993
+c ch. 255, prorate over just the items subject to the limit.
+            taxpaid=0d0
+            if(c(208).eq.0d0.and.c(215).eq.c(217))
+     &         taxpaid=c(215)
+            if(law.ge.1993.and.c(35).gt.0d0)
+     &         taxpaid=taxpaid*(1d0-cut/c(35))
+            xitded=max(0d0,feditems-taxpaid)
+            if(law.eq.2013) then
+c Parts I-II. Only Maryland itemizers add the excess federal
+c deduction on Form 502 line 5. Part III still uses the actual
+c federal reduction to apportion the income tax on line 17b.
+               excess=max(0d0,base14-178150d0/sep)
+               tentative=c(30)-min(.03d0*excess,.8d0*c(35))
+               addback=max(0d0,feditems-tentative)
+               if(xitded-addback.gt.stded) then
+                  agi=agi+addback
+               else
+                  xitded=0d0
+               endif
+            endif
+         endif
       else if(law.ge.2018) then 
          if(c(26).gt.0d0.and.c(30).gt.0d0) then
             cap=10000.d0

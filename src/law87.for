@@ -60,7 +60,7 @@ c 09.07.2016 please do not change the name c150 in law87
       dimension d(255),eapct(2001:last),exclds(1990:last)                    
       dimension bbrack(3,1987:last),almsep(1990:last),amtsep(1990:last)         
       dimension pinta(1987:1991),dstded(1987:last),almspf(2013:last)            
-      dimension phas(1991:2012),zbrmin(1987:last),                              
+      dimension zbrmin(1987:last),
      & phctcm(2018:last),phctch(2018:last)                                      
       dimension edphls(1998:last),edphhs(1998:last),hopelm(1998:last)           
       dimension edphlm(1998:last),edphhm(1998:last),uithrs(1987:last)           
@@ -118,10 +118,6 @@ c https://crsreports.congress.gov/product/pdf/RL/RL34498
      6 1250.d0, 1250.d0, 1300.d0, 1300.d0, 1300.d0,
      1 1350.d0, 1400.d0, 1500.d0, 1550.d0/
 
-      data phas  /100000.,105250.,108450.,111800.,114700.,117950.,              
-     &            121200.,124500.,126600.,128950.,132950.,137300.,              
-     &            139500.,142700.,145950.,150500.,156400.,159950.,              
-     &         2* 166800.,2*169550./                                            
       data bbrack /750., 600., 750., 750., 600., 750., 750., 600., 750.,        
      &             800., 650., 800., 850., 650., 850., 900., 700., 900.,        
      &             900., 700., 900., 950., 750., 950., 950., 750., 950.,        
@@ -206,7 +202,6 @@ c IRC 63(c)(7) allows $500 of real property tax ($1,000 joint).
 c Schedule L includes qualified new motor vehicle taxes.
         if(in(lawyr,2009,2010)) autosd=max(0d0,d(55))
         if(lawyr.ge.1998) hplm = hopelm(lawyr)                                  
-        if(lawyr.ge.1991.and.lawyr.le.2012) phasa  = phas(lawyr)                
         dstdea = dstded(lawyr)                                                  
         if(lawyr.ge.1990) exds = exclds(lawyr)                                  
         if(lawyr.ge.1990) almspr = almsep(lawyr)                                
@@ -623,41 +618,12 @@ c federal return takes the standard deduction.
 c Deductions phase-out indicator                                                
       pded = 0.                                                                 
       dedphs = 0.                                                               
-      dlim1 = 0.                                                                
-      dlim2 = 0.   
-      if (lawyr.ge.1991.and.lawyr.le.2017) then                                 
-c Pease Limitations; no limitations 2018+                                       
-         if(lawyr.le.2012) then                                                 
-            phase = phasa/sepret                                                
-         else if (lawyr.eq.2013) then                                           
-            phase = filing(mstat,250000.,300000.,275000.,150000.)               
-         else if (lawyr.eq.2014) then                                           
-            phase = filing(mstat,254200.,305050.,279650.,152525.)               
-         else if (lawyr.eq.2015) then                                           
-            phase = filing(mstat,258250.,309900.,284050.,154950.)               
-         else if (lawyr.eq.2016) then                                           
-            phase = filing(mstat,259400.,311300.,285350.,155650.)               
-         else if (lawyr.eq.2017) then                                           
-            phase = filing(mstat,261500.,313800.,287650.,156900.)               
-         endif            
-         dlim1 = .03*max(0.0d0,agi-phase)
-c Section 68(c)(2) protects only the deductible amount.
-c Save the amount subject to limitation for the UT worksheet.
+      dlim2 = 0d0
+      if (lawyr.ge.1991.and.lawyr.le.2017) then
+c Section 68(c)(2) protects only deductible investment interest.
+c Save the subject amount for the UT and MD worksheets.
          exded=max(0d0,deduc1-busint-d(168))
-         dlim2 = .8*exded
-         if(lawyr.eq.2006.or.lawyr.eq.2007)then                                 
-            dlim1 = 2*dlim1/3                                                   
-            dlim2 = 2*dlim2/3                                                   
-         endif                                                                  
-         if(lawyr.eq.2008.or.lawyr.eq.2009) then                                
-            dlim1 = dlim1/3                                                     
-            dlim2 = dlim2/3                                                     
-         endif                                                                  
-         if(lawyr.ge.2010.and.lawyr.le.2012) then                               
-            dlim1 = 0.                                                          
-            dlim2 = 0.                                                          
-         endif                     
-         dedphs = min(dlim1,dlim2)                                              
+         call peaselimit(lawyr,mstat,agi,exded,dedphs,dlim2)
          deduc1 = deduc1 - dedphs                                               
          if(dedphs.gt.0.and.dedphs.lt.dlim2) pded = 1                           
          if(dedphs.gt.0.and.dedphs.lt.dlim2) pdedy = 1                          
@@ -2446,6 +2412,49 @@ c Assume no prior stimulus payment.
       endif
       return                                      
       end                                                                       
+
+c Schedule A, IRC 68. Maryland Worksheet 14A needs the same
+c limits with the artificial dividend removed from federal AGI.
+      subroutine peaselimit(lawyr,mstat,agi,subject,cut,cap)
+      implicit none
+      integer lawyr,mstat
+      double precision agi,subject,cut,cap,phase,filing
+      double precision phas(1991:2009)
+      data phas/100000,105250,108450,111800,114700,117950,
+     &          121200,124500,126600,128950,132950,137300,
+     &          139500,142700,145950,150500,156400,159950,166800/
+
+      select case(lawyr)
+      case(1991:2009)
+         phase=phas(lawyr)
+         if(mstat.eq.3.or.mstat.eq.6) phase=phase/2
+      case(2013)
+         phase=filing(mstat,250000.,300000.,275000.,150000.)
+      case(2014)
+         phase=filing(mstat,254200.,305050.,279650.,152525.)
+      case(2015)
+         phase=filing(mstat,258250.,309900.,284050.,154950.)
+      case(2016)
+         phase=filing(mstat,259400.,311300.,285350.,155650.)
+      case(2017)
+         phase=filing(mstat,261500.,313800.,287650.,156900.)
+      case default
+c No limitation in 2010-12 or outside 1991-2017.
+         cut=0d0
+         cap=0d0
+         return
+      end select
+      cut=.03d0*max(0d0,agi-phase)
+      cap=.8d0*subject
+      if(lawyr.eq.2006.or.lawyr.eq.2007) then
+         cut=2*cut/3
+         cap=2*cap/3
+      elseif(lawyr.eq.2008.or.lawyr.eq.2009) then
+         cut=cut/3
+         cap=cap/3
+      endif
+      cut=min(cut,cap)
+      end
 
 c Both ACTC probes start with the same payroll inputs as nlaw.
       subroutine actcprobe(d,lawyr,step,base,wages,paytax)

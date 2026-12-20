@@ -71,6 +71,9 @@ c minimum age for workers without a qualifying child.
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       double precision mdflate
+c IRS earned income amounts, zero children (doc/federal-eitc.md).
+      integer earncap(2018:2025)
+      data earncap/6780,6920,7030,9820,7320,7840,8260,8490/
       eicmd19=0d0
       if(d(3).eq.2d0.or.d(202).lt.0d0.or.d(197).lt.0d0) return
 c Use the federal investment total, net of the dividend bump.
@@ -89,10 +92,33 @@ c omits it; before 1996 there is no federal investment-income test.
       endif
 
       m=max(1,int(d(7)))
-c Pub. 596: test both limits (strictly) before the continuous rates.
+c Pub. 596: test both limits (strictly) before computing the credit.
       ceiling=amax(law,nkids,m)
       if(ecents.lt.1d0.or.ecents.ge.ceiling) return
-      if(fagimd(d,c,law).ge.ceiling) return
+      agi=fagimd(d,c,law)
+      if(agi.ge.ceiling) return
+c Form 502, Instruction 18. With the minimum age waived there
+c is no federal credit to copy. Under option 88 use the Pub. 596
+c zero-child column for earnings and, in the phaseout, the higher
+c of earnings and AGI. Bands crossing the plateau pay the peak.
+      if(eicf.eq.0d0.and.extnd(88).gt.0d0.and.law.le.2025) then
+         rate=rtbase(law,0)
+         peak=rate*earncap(law)
+c From 2024 the IRS tables phase out the rounded maximum.
+         if(law.ge.2024) peak=crmax(law,0,m)
+         band=50d0*aint(ecents/50d0)
+         base=peak
+         if(band+50d0.le.earncap(law)) base=rate*(band+25d0)
+         band=50d0*aint(max(ecents,agi)/50d0)
+         start=ymaxf(law,0,m)
+         if(band.ge.start) then
+c The last band stops at the eligibility limit.
+            eicmid=(band+min(band+50d0,ceiling))/2d0
+            base=min(base,peak-rate*(eicmid-start))
+         endif
+         eicmd19=dnint(max(0d0,base))
+         return
+      endif
 c At the investment limit the federal test can zero c(59) due
 c to the extra .001. Use the Maryland calculation in that case
 c too, as for the age waiver and alimony.

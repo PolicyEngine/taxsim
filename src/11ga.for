@@ -386,6 +386,9 @@ c Form 500 lines 11, 12 and 19 (2024 IT-511, pp. 16-17).
 c Federal cded records the election even for a small Schedule A.
       xitded=c(24)
       itemize=c(26).gt.0d0
+c O.C.G.A. 48-7-27(b)(3). Add back only the excess SALT
+c deducted on Schedule A line 5e, including Georgia income tax.
+      if(itemize) xitded=xitded-max(0d0,c(215)-10000d0/sep)
       deduc=merge(xitded,stded,itemize)
 
       taxinc = max(0.0d0,agi-deduc-exemp)                                       

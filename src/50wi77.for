@@ -1382,10 +1382,9 @@ c       return
 c     endif                                                                     
 c     Refundable Credits                          
 c  9.  Wisconsin Homestead Credit                                               
-c Wis. Stat. 71.09(7)(a), then 71.52(5)-(6). Use the d(159)
-c base on this pass. taxsim bumps d(159) even for deductions
-c such as mtr=66. Remove its dividend increment exactly and
-c honor option 49, whose input nlaw has already restored.
+c Wis. Stat. 71.09(7)(a), then 71.52(5)-(6). Rebuild household
+c income without the dividend increment and honor option 49,
+c whose input nlaw has already restored.
       hd = d
       hd(51) = d51
       if(.not.ispuf) hd(12) = hd(12) - .001d0

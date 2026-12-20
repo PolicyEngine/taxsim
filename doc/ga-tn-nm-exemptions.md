@@ -18,6 +18,26 @@ checks the following amounts in `v33` on $30,000 of wages, with no dependents.
 | 2013–23 | $2,700 | $7,400 | [2012 HB 386 §2-1](https://www.legis.ga.gov/Legislation/20112012/126282.pdf#page=18) and [2023 Form 500-ES](https://dor.georgia.gov/document/document/2023-500-es-estimated-tax-individuals-and-fiduciaries/download#page=2) |
 | 2024–25 | $0 | $0 | [2023 SB 56 §2-3](https://gov.georgia.gov/document/2023-signed-legislation/sb-56/download#page=8) removed the filer exemption from 2024. [O.C.G.A. §48-7-26, pp. 60–62](https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/t48-ch7-8-%28v37%29-2024-pdf.pdf#page=74) and [2025 Form 500-ES](https://dor.georgia.gov/document/document/2025-500-es-estimated-tax-individuals-and-fiduciaries/download#page=2) retain $4,000 per dependent claimed. |
 
+## Georgia itemized deductions · #244
+
+[HB 1437 §§2-4 and 5-1](https://gov.georgia.gov/document/2022-signed-legislation/hb-1437/download#page=9)
+established Georgia's SALT limit from 2024. Under
+[O.C.G.A. §48-7-27(b)(3)](https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/t48-ch7-8-%28v37%29-pdf.pdf#page=19),
+Georgia adds back the federal deduction above $10,000 for single, head of
+household and joint returns or $5,000 for separate returns. The federal
+limit already did this in 2024. For 2025 use the amount allowed on federal
+Schedule A line 5e (`c(215)`). Georgia income tax and property tax share
+the cap. [Form 500 line 12b](https://dor.georgia.gov/document/document/2025-it-511-individual-income-tax-booklet/download#page=17)
+separately removes income tax paid to other states.
+
+In [deduction-convergence.csv](../tests/cases/deduction-convergence.csv)
+row 12, the $10,000 limit leaves $305,468.20 taxable in Georgia.
+At 5.19%, tax is $15,853.80 before the $300 itemizer credit and $250
+surplus refund. Net tax is $15,303.80. The [separate refund](salt-rebates.md)
+leaves $15,553.80 deductible federally, giving $299,914.40 taxable and
+[$74,517.29 of federal tax](https://www.irs.gov/irb/2024-45_IRB).
+The state rate is 5.19% and the federal rate is 35% × (1 − 0.0519) = 33.18%.
+
 ## Senior income limits · #386
 
 The [cases](../tests/cases/tn-nm-senior-alimony.csv) treat positive `nonprop`
@@ -28,8 +48,8 @@ increment when comparing income with inclusive ceilings.
 ### Tennessee
 
 At age 65 for either filer, the Hall exemption tests income from all sources.
-Alimony affects eligibility only. Recomputing household income locally avoids
-counting the `mtr=21` increment twice and preserves the shared `v30` output.
+Tennessee adds alimony to shared household income only for this test.
+The tax base and shared `v30` output exclude it.
 
 | Tax years | Single | Joint | Authority |
 |---|---:|---:|---|

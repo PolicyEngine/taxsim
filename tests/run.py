@@ -877,6 +877,50 @@ def check_property_tax_options(exe):
                     raise ValueError(f"Expected row {key} v13={expected}, got {actual} for:\n{batch}")
 
 
+def check_household_income_rates(exe):
+    # With option 52 set to $100 the dollar difference equals the
+    # percentage rate. Compare to a second, explicitly changed return.
+    def check(year, state, slot, field, expected, *, wages=15000, age=8, start=0):
+        amounts = dict(pwages=wages)
+        amounts[field] = start
+        lines = ["taxsimid,year,state,mstat,page,depx,age1,rentpaid,idtl,mtr,opt1,opt1v,"
+                 + ",".join(amounts)]
+        for tid, delta in ((1, 0), (2, 100)):
+            amounts[field] = start + delta
+            lines.append(f"{tid},{year},{state},1,40,{int(age > 0)},{age},6000,2,{slot},52,100,"
+                         + ",".join(map(str, amounts.values())))
+        batch = "\n".join(lines) + "\n"
+        base, raised = run_csv(exe, batch).values()
+        rate = number(base["srate"])
+        change = round(number(raised["siitax"]) - number(base["siitax"]), 2)
+        if rate != expected or rate != change:
+            raise ValueError(f"Expected {expected}%, got {rate}% and ${change} for:\n{batch}")
+
+    for year, state in ((1985, 50), (2021, 50), (2021, 23), (2005, 9)):
+        check(year, state, 66, "otheritem", 0)
+        # A 14-year-old keeps the care expense outside the care credit.
+        check(year, state, 64, "childcare", 0, age=14)
+    # With an eight-year-old, qualifying care can still reduce state tax.
+    check(1985, 50, 64, "childcare", 0)
+    check(2021, 50, 64, "childcare", -7.03, start=100)
+    check(2021, 23, 64, "childcare", 0)
+    check(2005, 9, 64, "childcare", -11.20)
+    # Wisconsin and D.C. count alimony in their own Schedule H totals.
+    check(1985, 50, 21, "nonprop", 18.75)
+    check(2021, 50, 21, "nonprop", 7.03)
+    check(2005, 9, 21, "nonprop", 13.59)
+
+    # MI-1040CR. The 4.25% tax and 60% of the 3.2% housing threshold
+    # give 6.17% until a loss exceeds the $3,000 limit.
+    for slot, field in ((68, "stcg"), (70, "ltcg")):
+        for loss, rate in ((-3500, 0), (-500, 6.17), (-50, 6.17), (0, 6.17)):
+            check(2021, 23, slot, field, rate, wages=30000, age=0, start=loss)
+    check(2021, 23, 21, "nonprop", 6.17, wages=30000, age=0)
+    check(2021, 23, 21, "nonprop", 4.25, wages=30000, age=0, start=-100)
+    for slot in (11, 85):
+        check(2021, 23, slot, "pwages", 6.17, age=0, start=30000)
+
+
 def check_ks_homestead(exe):
     # K-40H lines 10 and 13-15, annual sources in doc/ks-homestead.md.
     # Pensions avoid the federal EIC. Age 60 avoids the SAFESR election.
@@ -2488,6 +2532,20 @@ def check_cash_gift_ceiling(exe):
             raise ValueError(f"Unexpected Minnesota items for:\n{batch}")
 
 
+def check_forced_standard(exe):
+    # No CSV medical fields. Probe all three expense slots on every
+    # federal law, including the 1964 separate-return $500 boundary.
+    lines = ["taxsimid,year,mstat,page,pwages,idtl,mtr,opt1,opt1v,opt2,opt2v",
+             "1,1964,6,40,6000,2,49,52,681,51,1"]
+    for year in range(1960, 2026):
+        for slot in (47, 48, 49):
+            lines.append(f"{len(lines)},{year},1,40,50000,2,{slot},52,30000,51,1")
+    for (pos, _), row in run_csv(exe, "\n".join(lines) + "\n").items():
+        if number(row["frate"]) or number(row["v17"]):
+            raise ValueError(f"Expected standard deduction and zero medical rate for "
+                             f"{lines[pos]}, got v17={row['v17']}, frate={row['frate']}")
+
+
 def check_deduction_passes(exe):
     # A negative ID traces the passes. With no state tax and one
     # election (51=3), the federal result repeats on the second pass.
@@ -2800,7 +2858,7 @@ INPUT_CHECKS = (check_federal_year, check_options, check_get, check_state_year,
 TAX_CHECKS = (check_credit_counts, check_eitc, check_eitc_limits,
               check_maximum_tax, check_maximum_tax_limits,
               check_maximum_tax_rates, check_wage_rate_reports,
-              check_deduction_passes, check_deduction_limit,
+              check_forced_standard, check_deduction_passes, check_deduction_limit,
               check_mn_m1m, check_ny_itemized, check_cash_gift_ceiling, check_actc_rates,
               check_1976_credit_rates, check_elderly_thresholds, check_1983_86_brackets,
               check_2001_credit, check_eic_age_rates, check_early_care_rates,
@@ -2808,7 +2866,7 @@ TAX_CHECKS = (check_credit_counts, check_eitc, check_eitc_limits,
               check_care_credit_limit, check_actc_amt, check_actc_payroll,
               check_ga_personal_exemptions, check_indiana_eic,
               check_dc_schedule_h_1978_81, check_dc_schedule_h_limits,
-              check_property_tax_options, check_ks_homestead,
+              check_property_tax_options, check_household_income_rates, check_ks_homestead,
               check_dependent_additions, check_vehicle_addition)
 
 

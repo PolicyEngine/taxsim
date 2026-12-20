@@ -1,3 +1,124 @@
+      subroutine nytax12(law,mri,agi,ti,taxinc,scale,statax,rt)
+      implicit double precision(a-h,o-z)
+      common /psubr/ dummy(13),extnd(0:100)
+      double precision nyratio
+      dimension brk(7,3,2012:2017),bps(8,2017:2020)
+      dimension add12(7,2012:2020)
+c IT-201-I New York State rate schedules, 2012-2017. Each year
+c lists single/separate, head of household, then joint/widow(er).
+c The 2017 thresholds hold through 2020.
+      data brk/
+     &  8000,11000,13000,20000, 75000,200000,1000000,
+     & 12000,16500,19500,30000,100000,250000,1500000,
+     & 16000,22000,26000,40000,150000,300000,2000000,
+     &  8200,11300,13350,20550, 77150,205850,1029250,
+     & 12350,16950,20050,30850,102900,257300,1543900,
+     & 16450,22600,26750,41150,154350,308750,2058550,
+     &  8300,11450,13550,20850, 78400,209250,1046350,
+     & 12550,17200,20350,31350,104600,261550,1569550,
+     & 16700,22950,27150,41800,156900,313850,2092800,
+     &  8400,11600,13750,21150, 79600,212500,1062650,
+     & 12700,17450,20650,31800,106200,265600,1594050,
+     & 16950,23300,27550,42450,159350,318750,2125450,
+     &  8450,11650,13850,21300, 80150,214000,1070350,
+     & 12750,17550,20800,32000,106950,267500,1605650,
+     & 17050,23450,27750,42750,160500,321050,2140900,
+     &  8500,11700,13900,21400, 80650,215400,1077550,
+     & 12800,17650,20900,32200,107650,269300,1616450,
+     & 17150,23600,27900,43000,161550,323200,2155350/
+c Rates in basis points for 2012-17, 2018, 2019 and 2020.
+      data bps/
+     & 400,450,525,590,645,665,685,882,
+     & 400,450,525,590,633,657,685,882,
+     & 400,450,525,590,621,649,685,882,
+     & 400,450,525,590,609,641,685,882/
+c Line 6 recapture amounts by year. Worksheets 4, 7 and 10
+c list the joint, single/separate and head amounts respectively.
+      data add12/
+     & 634, 934,1534, 467, 867, 675,1175,
+     & 652, 961,1578, 480, 892, 695,1209,
+     & 662, 976,1604, 487, 905, 706,1229,
+     & 672, 991,1628, 494, 919, 716,1247,
+     & 677, 998,1640, 497, 925, 720,1255,
+     & 681,1004,1650, 500, 930, 725,1263,
+     & 629,1017,1922, 506,1109, 729,1483,
+     & 577,1030,2193, 513,1288, 733,1703,
+     & 526,1043,2465, 519,1467, 738,1923/
+
+c Use AGI and TI without the dividend marker for thresholds and
+c fractions. Apply the rates to TAXSIM's reported taxable income.
+      ib=min(law,2017)
+      ir=max(law,2017)
+c Worksheets 1, 5 and 8 start at the fifth head-of-household
+c cutpoint. The other starts are the filer's own cutpoints.
+      start=brk(5,2,ib)
+      bottom=0d0
+      base=0d0
+      do i=1,7
+         upper=brk(i,mri,ib)
+         if(ti.le.upper) exit
+         base=base+(upper-bottom)*bps(i,ir)
+         bottom=upper
+      enddo
+      rt=bps(i,ir)/1d4
+      base=base/1d4
+c Each printed schedule base rounds cumulative tax once. Line 39
+c uses the schedule from $65,000 or on any worksheet. Preserve
+c the continuous approximation below the schedule.
+      if(int(extnd(88)).eq.1.and.(agi.gt.start.or.ti.ge.65000))
+     &   base=anint(base)
+      statax=base+(taxinc-bottom)*rt
+      if(agi.le.start) return
+
+      cutoff=brk(6,mri,ib)
+      top=brk(7,mri,ib)
+      if(agi.gt.top) then
+c Worksheets 4, 7 and 10 take precedence regardless of income
+c on line 2. Each line 6 tier includes its upper endpoint.
+         start=top
+         k=8
+         if(mri.eq.3) then
+            add=add12(1,law)
+            if(ti.gt.brk(5,3,ib)) add=add12(2,law)
+            if(ti.gt.cutoff) add=add12(3,law)
+         elseif(mri.eq.1) then
+            add=add12(4,law)
+            if(ti.gt.cutoff) add=add12(5,law)
+         else
+            add=add12(6,law)
+            if(ti.gt.cutoff) add=add12(7,law)
+         endif
+      elseif(ti.gt.cutoff) then
+c Worksheets 3, 6 and 9.
+         start=cutoff
+         k=7
+         if(mri.eq.3) add=add12(2,law)
+         if(mri.eq.1) add=add12(4,law)
+         if(mri.eq.2) add=add12(6,law)
+      elseif(mri.eq.3.and.ti.gt.brk(5,3,ib)) then
+c Worksheet 2.
+         start=brk(5,3,ib)
+         k=6
+         add=add12(1,law)
+      else
+c Worksheets 1, 5 and 8.
+         k=6
+         if(mri.eq.3) k=5
+         add=0d0
+      endif
+
+c Line 3 stops at start + $50,000. Within the window nyratio
+c rounds line 7 or 9 to four decimal places only under option 88.
+      flat=taxinc*(bps(k,ir)/1d4)
+      if(agi.ge.start+50000d0) then
+         statax=flat
+      else
+         ratio=nyratio(agi-start,50000d0,scale)
+         statax=statax+add+ratio*(flat-statax-add)
+      endif
+      return
+      end
+
       subroutine nytax23(agi,y,mri,taxbc,tab)
       implicit double precision(a-h,o-z)
       dimension tab(2,9,3)
@@ -133,11 +254,10 @@ c tax rates for NY State Tax
       dimension tb04m(2,7), tb04s(2,7), tb04h(2,7)                              
       dimension tab06m(2,5), tab06s(2,5), tab06h(2,5)                           
       dimension tab09m(2,7), tab09s(2,7), tab09h(2,7)                           
-      dimension tab12m(2,8), tab12s(2,8), tab12h(2,8)                           
-      dimension tab18m(2,8), tab18s(2,8), tab18h(2,8),tab18(2,8)                
+      double precision dbasis(255),nyagi,nyti
       dimension tab21m(2,10), tab21s(2,10), tab21h(2,10),tab21(2,10)            
       dimension tab22(2,9,3),tab23(2,9,3)                                                                          
-      dimension ed(2001:last), perc(2001:last), aif12(2012:last)                
+      dimension ed(2001:last),perc(2001:last)
       dimension rebate23(2,4)
       double precision max78(2,3),max80(2,4),max81(2,5),max85(2,6),             
      & max86(2,6)
@@ -148,7 +268,7 @@ c tax rates for NY State Tax
       dimension htab1(2,5)
       double precision hhcredny
       integer sep                                                               
-      dimension add12(7,2012:2022),rtmax(0:3,2012:last),ss(2018:2025)           
+      dimension ss(2018:2025)
       data rebate23/10000d0,1d0,25000d0,.75d0,50000d0,.5d0,1d20,0d0/
         data rbt22/10000.d0,1.d0,25000.d0,.75d0,
      & 50000.d0,.5d0,1.d20,.25d0/
@@ -254,36 +374,6 @@ c     wsline6 amounts for HoH:
 c end of new supplementary tax parameters for 2021+
       data ss/    128400.d0, 135900.d0,142500.d0,148800.d0,155100.d0,           
      & 161700.d0, 168300.d0, 175200.d0/                                         
-      data rtmax/                                                               
-     2  .0645d0,.0665d0,.0685d0,.0882d0,                                        
-     3  .0645d0,.0665d0,.0685d0,.0882d0,                                        
-     4  .0645d0,.0665d0,.0685d0,.0882d0,                                        
-     5  .0645d0,.0665d0,.0685d0,.0882d0,                                        
-     6  .0645d0,.0665d0,.0685d0,.0882d0,                                        
-     7  .0645d0,.0665d0,.0685d0,.0882d0,                                        
-     8  .0633d0,.0657d0,.0685d0,.0882d0,                                        
-     9  .0621d0,.0649d0,.0685d0,.0882d0,                                        
-     &  .0609d0,.0641d0,.0685d0,.0882d0,                                        
-     1  .0597d0,.0633d0,.0685d0,.0695d0,                                        
-     2  .0625d0,.0625d0,.0685d0,.0695d0,                                        
-     3  .0600d0,.0600d0,.0685d0,.0695d0,                                        
-     4  .0600d0,.0600d0,.0685d0,.0695d0/                                        
-c rtmax and add12 from IT-201(Tax Computation Worksheets)                       
-      data add12/                                                               
-     2  634.0d0, 934.0d0, 1534.0d0, 467.0d0, 867.0d0,675.0d0,1175.0d0,          
-     3  652.0d0, 961.0d0, 1578.0d0, 480.0d0, 892.0d0,695.0d0,1209.0d0,          
-     4  662.0d0, 976.0d0, 1604.0d0, 487.0d0, 905.0d0,706.0d0,1229.0d0,          
-     5  672.0d0, 991.0d0, 1628.0d0, 494.0d0, 919.0d0,716.0d0,1247.0d0,          
-     6  677.0d0, 998.0d0, 1640.0d0, 497.0d0, 925.0d0,720.0d0,1255.0d0,          
-     7  681.0d0,1004.0d0, 1650.0d0, 500.0d0, 930.0d0,725.0d0,1263.0d0,          
-     8  629.0d0,1017.0d0, 1922.0d0, 506.0d0,1109.0d0,729.0d0,1483.0d0,          
-     9  577.0d0,1030.0d0, 2193.0d0, 513.0d0,1288.0d0,733.0d0,1703.0d0,          
-     &  526.0d0,1043.0d0, 2465.0d0, 519.0d0,1467.0d0,738.0d0,1923.0d0,          
-     1  526.0d0,1056.0d0, 2736.0d0, 526.0d0,1646.0d0,742.0d0,2143.0d0,
-     2  536.0d0,1076.0d0, 3016.0d0, 536.0d0,1829.0d0,752.0d0,2368.0d0/          
-                                                                                
-      data aif12 /1.0d0,1.025d0,1.0375d0, 1.05d0,1.05625d0,1.075d0,             
-     8 6*1.0765d0,las*1.0765d0 /                                                             
       data perc/ .25d0,  .5d0,   .75d0, 20*1.0d0,las*1.d0/                               
       data ed/ 50.0d0,100.0d0,150.0d0 , 20*200.0d0,las*200.d0/                             
 c earate from IT-215                                                            
@@ -436,32 +526,6 @@ c 2009
      &     11000.0d0,   4.0d0,  15000.0d0, 4.5d0 , 17000.0d0,  5.25d0,          
      &     30000.0d0,   5.9d0, 250000.0d0, 6.85d0,500000.0d0,  7.85d0,
      &         1.e20,   8.97d0/                                                 
-c 2012                                                                          
-      data tab12m/                                                              
-     &     16000.d0,   4.0d0 ,  22000.d0, 4.5d0 , 26000.d0,  5.25d0,            
-     &     40000.d0,   5.9d0 , 150000.d0, 6.45d0,300000.d0,  6.65d0,            
-     &   2000000.d0,   6.85d0,     1.e20,   8.82d0/                             
-      data tab12s/                                                              
-     &      8000.d0,   4.0d0 ,  11000.d0, 4.5d0 , 13000.d0,  5.25d0,            
-     &     20000.d0,   5.9d0 ,  75000.d0, 6.45d0,200000.d0,  6.65d0,            
-     &   1000000.d0,   6.85d0,     1.e20, 8.82d0/                               
-      data tab12h/                                                              
-     &     12000.0d0,   4.0d0 ,  16500.0d0, 4.5d0 , 19500.0d0,  5.25d0,         
-     &     30000.0d0,   5.9d0 , 100000.0d0, 6.45d0,250000.0d0,  6.65d0,         
-     &   1500000.0d0,   6.85d0,      1.e20,   8.82d0/                           
-c 2018-2020                                                                     
-      data tab18m/                                                              
-     &     17150.d0,   4.0d0 ,  23600.d0, 4.5d0 , 27900.d0,  5.25d0,            
-     &     43000.d0,   5.9d0 , 161500.d0, 6.33d0,323200.d0,  6.57d0,            
-     &   2155350.d0,   6.85d0,     1.e20, 8.82d0/                               
-      data tab18s/                                                              
-     &      8500.d0,   4.0d0 ,  11700.d0, 4.5d0 , 13900.d0,  5.25d0,            
-     &     21400.d0,   5.9d0 ,  80650.d0, 6.33d0,215400.d0,  6.57d0,            
-     &   1077550.d0,   6.85d0,     1.e20, 8.82d0/                               
-      data tab18h/                                                              
-     &     12800.0d0,   4.0d0 ,  17650.0d0, 4.5d0 , 20900.0d0,  5.25d0,         
-     &     32200.0d0,   5.9d0 , 107650.0d0, 6.33d0,269300.0d0,  6.57d0,         
-     &   1616450.0d0,   6.85d0,      1.e20,   8.82d0/                           
 c 2021                                                                         
       data tab21m/                                                              
      &     17150.d0,   4.0d0 ,  23600.d0, 4.5d0 , 27900.d0,  5.25d0,            
@@ -840,34 +904,20 @@ c     The state maximum tax rates were reduced year by year
      &  call look(tab09h,taxinc,7,n,statax,1.0d00,0.0d0,rt,d)                
        if(mri.eq.3)                                                             
      &  call look(tab09m,taxinc,7,n,statax,1.0d00,0.0d0,rt,d)                
-      else if(law.ge.2012.and.law.le.2017) then                                 
-       if(mri.eq.1)                                                             
-     &  call look(tab12s,taxinc,8,n,statax,aif12(law),0.0d0,rt,d)            
-       if(mri.eq.2)                                                             
-     &  call look(tab12h,taxinc,8,n,statax,aif12(law),0.0d0,rt,d)            
-       if(mri.eq.3)                                                             
-     &  call look(tab12m,taxinc,8,n,statax,aif12(law),0.0d0,rt,d)            
-      else if(law.ge.2018.and.law.le.2020) then                                 
-       do 2019 i = 1,2                                                          
-       do 2018 j = 1,8                                                          
-         if(mri.eq.1) then                                                      
-            tab18(i,j) = tab18s(i,j)                                            
-         else if(mri.eq.2) then                                                 
-            tab18(i,j) = tab18h(i,j)                                            
-         else if(mri.eq.3) then                                                 
-            tab18(i,j) = tab18m(i,j)                                            
-         endif                                                                  
-         if(law.eq.2019) then                                                   
-           tab18(2,5) = 6.21d0                                                  
-           tab18(2,6) = 6.49d0                                                  
-         endif                                                                  
-         if(law.eq.2020) then                                                   
-           tab18(2,5) = 6.09d0                                                  
-           tab18(2,6) = 6.41d0                                                  
-         endif                                                                  
-2018   continue                                                                 
-2019   continue                                                                 
-       call look(tab18,taxinc,8,n,statax,1.0d00,0.0d0,rt,d)                  
+      else if(in(law,2012,2020)) then
+c Exclude the synthetic dividend from the worksheet amounts so
+c exact thresholds stay in the lower tier. Use a copy because
+c nyagibasis deflates some inputs when state law years differ.
+         dbasis=d
+         call nyagibasis(dbasis,c,law,agi,agieic,divoff,fagi,
+     &                   nyagi,fscale)
+c Split income can leave a few bits above an exact threshold.
+         scale=fscale+abs(agieic-agi)
+         tol=64d0*epsilon(1d0)*scale
+         nyti=max(0d0,nyagi-deduc-exemp)
+         if(abs(nyagi-anint(nyagi)).le.tol) nyagi=anint(nyagi)
+         if(abs(nyti-anint(nyti)).le.tol) nyti=anint(nyti)
+         call nytax12(law,mri,nyagi,nyti,taxinc,scale,statax,rt)
       else if(law.eq.2021) then                                                 
        do 2022 i = 1,2                                                          
        do 2021 j = 1,10                                                         
@@ -999,137 +1049,6 @@ c tax computation worksheet 5
 c tax computation worksheet 6                                                   
             statax = taxinc * .0897
         endif                                                                   
-      endif                                                                     
-      if(in(law,2012,2020)) then
-       if(mst.eq.2.or.mst.eq.5) then                                            
-c w/s 1-4 for MARRIED filing jointly                                            
-        if((agi.gt.100000*aif12(law).and.agi.le.2000000*aif12(law)).            
-     &  and.taxinc.le.150000*aif12(law)) then 
-c tax computation worksheet 1                                                   
-          if(agi.ge.100000*aif12(law)+50000) then                               
-             statax = taxinc * rtmax(0,law)
-          else                                                                  
-             excess = taxinc * rtmax(0,law) - statax                            
-             ratio = min(50000.0d0,agi-100000*aif12(law))/50000                 
-             statax = statax + ratio * excess
-          endif                                                                 
-        else if((agi.gt.150000*aif12(law).and.agi.le.2000000*aif12(law))        
-     &.and.(taxinc.gt.150000*aif12(law).and.taxinc.le.300000*aif12(law))        
-     &          ) then                                                          
-c tax computation worksheet 2                                                   
-               if(agi.ge.150000*aif12(law)+50000) then                          
-                 statax = taxinc * rtmax(1,law)                                 
-               else                                                             
-                 excess = taxinc * rtmax(1,law) - statax - add12(1,law)         
-                 ratio = min(50000.0d0,agi-150000*aif12(law))/50000             
-                 statax = statax + ratio * excess + add12(1,law)                
-               endif                                                            
-        else if((agi.gt.300000*aif12(law).and.agi.le.2000000*aif12(law))        
-     &  .and.taxinc.gt.300000*aif12(law)) then                                  
-c tax computation worksheet 3                                                   
-               if(agi.ge.300000*aif12(law)+50000) then                          
-                 statax = taxinc * rtmax(2,law)                                 
-               else                                                             
-                 excess = taxinc * rtmax(2,law) - statax - add12(2,law)         
-                 ratio = min(50000.0d0,agi-150000)/50000                        
-                 statax = statax + ratio * excess + add12(2,law)                
-               endif                                                            
-        else if(agi.gt.2000000*aif12(law)) then                                 
-c tax computation worksheet 4                                                   
-               if(agi.ge.200000*aif12(law)+50000) then                          
-                 statax = taxinc * rtmax(3,law)                                 
-               else                                                             
-                 ratio = min(50000.0d0,agi-150000)/50000                        
-                 if(taxinc.le.150000*aif12(law)) then                           
-                   excess = taxinc*rtmax(3,law)-statax-add12(1,law)             
-                   statax = statax + ratio * excess + add12(1,law)              
-                 else if(taxinc.gt.150000*aif12(law).and.                       
-     &                   taxinc.lt.300000*aif12(law)) then                      
-                   excess = taxinc*rtmax(3,law)-statax-add12(2,law)             
-                   statax = statax + ratio * excess + add12(2,law)              
-                 else if(taxinc.gt.300000*aif12(law)) then                      
-                   excess = taxinc*rtmax(3,law)-statax-add12(3,law)             
-                   statax = statax + ratio * excess + add12(3,law)              
-                 endif                                                          
-               endif                                                            
-        endif                                                                   
-       else if(mst.eq.1.or.mst.eq.3.or.mst.eq.6) then                           
-c w/s 5-7 for Singles and MARRIED filing separately                             
-        if((agi.gt.100000*aif12(law).and.agi.le.1000000*aif12(law)).and.        
-     &  taxinc.le.200000*aif12(law)) then                                       
-c tax computation worksheet 5                                                   
-               if(agi.ge.100000*aif12(law)+50000) then                          
-                 statax = taxinc * rtmax(1,law)                                 
-               else                                                             
-                 ratio = min(50000.0d0,agi-100000*aif12(law))/50000             
-                 excess = taxinc * rtmax(1,law) -statax
-                 statax = statax + ratio * excess                               
-        endif                                                            
-        else if((agi.gt.200000*aif12(law).and.agi.le.1000000*aif12(law))        
-     &  .and.taxinc.gt.200000*aif12(law)) then                                  
-c tax computation worksheet 6                                                   
-               if(agi.ge.250000) then                                           
-                 statax = taxinc * rtmax(2,law)                                 
-               else                                                             
-                 ratio = min(50000.0d0,agi-100000*aif12(law))/50000             
-                 excess = taxinc * rtmax(2,law) -statax - add12(4,law)          
-                 statax = statax + ratio * excess  + add12(4,law)               
-               endif                                                            
-        else if(agi.gt.1000000*aif12(law)) then
-                                 
-c tax computation worksheet 7                                                   
-               if(agi.ge.100000*aif12(law) + 500000) then                       
-                 statax = taxinc * rtmax(3,law)
-               else      
-                 ratio = min(50000.0d0,agi-100000*aif12(law))/50000             
-                 if(taxinc.le.200000*aif12(law)) then                           
-                   excess = taxinc * rtmax(3,law) -statax - add12(4,law)  
-                   statax = statax + ratio * excess  + add12(4,law)             
-                 else                                                           
-                   excess = taxinc * rtmax(3,law) -statax - add12(5,law)        
-                   statax = statax + ratio * excess  + add12(5,law)             
-                 endif                                                          
-               endif                                                            
-                                                                                
-        endif                                                                   
-       else                                                                     
-c w/s 8-9 for Head of Households                                                
-        if((agi.gt.100000*aif12(law).and.agi.le.1500000*aif12(law)).            
-     &  and.taxinc.le.250000*aif12(law)) then                                   
-c tax computation worksheet 8                                                   
-               if(agi.ge.100000*aif12(law)+50000) then                          
-                 statax = taxinc * rtmax(1,law)                                 
-               else                                                             
-                 ratio = min(50000.0d0,agi-100000*aif12(law))/50000             
-                 excess = taxinc * rtmax(1,law) -statax                         
-                 statax = statax + ratio * excess                               
-               endif                                                            
-        else if((agi.gt.250000*aif12(law).and.agi.le.1500000*aif12(law))        
-     &  .and.taxinc.gt.250000*aif12(law))  then                                 
-c tax computation worksheet 9                                                   
-               if(agi.ge.250000*aif12(law)+50000) then                          
-                 statax = taxinc * rtmax(2,law)                                 
-               else                                                             
-                 ratio = min(50000.0d0,agi-100000*aif12(law))/50000             
-                 excess = taxinc * rtmax(2,law) -statax - add12(6,law)          
-                 statax = statax + ratio * excess + add12(6,law)                
-               endif                                                            
-        else if(agi.gt.1500000*aif12(law))  then                                
-c tax computation worksheet 10                                                  
-               if(agi.ge.1500000*aif12(law)+50000) then                         
-                 statax = taxinc * rtmax(3,law)                                 
-               else                                                             
-                 ratio = min(50000.0d0,agi-100000*aif12(law))/50000             
-                 if(taxinc.le.250000) then                                      
-                   excess = taxinc * rtmax(3,law) -statax - add12(6,law)        
-                   statax = statax + ratio * excess + add12(6,law)              
-                 else                                                           
-                   excess = taxinc*rtmax(3,law)-statax-add12(7,law)             
-                   statax = statax + ratio * excess + add12(7,law)              
-                 endif                                                          
-               endif                                                            
-        endif                                                                   
-       endif                                                                    
       endif                                                                     
       if(law.eq.2021) then 
          call nytax21(d,agi,taxinc,mri,statax)

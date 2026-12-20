@@ -747,14 +747,19 @@ c NM cdcc: child day care credit only since 1981
             else
                if(earnh.gt.0.d0) iselig = 1
             endif
-            if(iselig.eq.1) then
+c nlaw restores expenses omitted by option 49 before state tax.
+            if(iselig.eq.1.and.int(extnd(49)).ne.64) then
                child = min(nmcare(d),4)
                avgexp = 0.d0
                if(child.gt.0) avgexp = d(64) / child
                allowexp = min(0.4d0*avgexp, 480.d0)
+c PIT-RC line 21 subtracts Schedule 3 line 2. The federal
+c 2021 credit goes to line 13g, even if option 79 shifts NM.
                fcdcc = min(c(53), c(52))
-               if(law.eq.2021) fcdcc = c(53)
+               if(int(d(101)).eq.2021) fcdcc=0d0
                chcr = max(0.0d0, min(1200.0d0, allowexp*child) - fcdcc)
+c NMSA 7-2-18.1(G) halves the net household credit.
+               if(d(3).eq.2d0) chcr=chcr/2d0
             endif
          endif
       endif 
@@ -1223,14 +1228,17 @@ c cdcc: child day care credit
          else
             if(earnh.gt.0.d0) iselig = 1
          endif
-         if(iselig.eq.1) then
+         if(iselig.eq.1.and.int(extnd(49)).ne.64) then
             child = min(nmcare(d),4)
             avgexp = 0.d0
 c            if(child.gt.0) avgexp = d(64) / child
             if(child.gt.0) avgexp=min(250d0*8d0,d(64)/child)
             allowexp = min(0.4d0*avgexp, 480.d0)
+c Use the federal year for the Schedule 3 offset, as in nmtax77.
             fcdcc = min(c(53),c(52))
+            if(int(d(101)).eq.2021) fcdcc=0d0
             chcr=max(0.0d0,min(1200.0d0,allowexp*child)-fcdcc)
+            if(d(3).eq.2d0) chcr=chcr/2d0
          endif
       endif
 c  refundable property tax rebate for persons 65 or over Form RC-1                                  
@@ -1259,7 +1267,10 @@ c NMSA 7-2-18.34(A) excludes dependent filers.
       if(law.ge.2023.and.d(105).eq.0d0) then
 c The child credit uses IRC 152(c) qualifying children.
          nkid=int(d(225))
+         if(int(extnd(49)).eq.225) nkid=0
          ctc=aint(tablki(ctca,7,c(2)-.1,d)*aif23(law))*nkid
+c NMSA 7-2-18.34(G) halves the joint amount after rounding.
+         if(d(3).eq.2d0) ctc=ctc/2d0
       else
          ctc=0d0
       endif

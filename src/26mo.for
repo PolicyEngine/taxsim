@@ -778,7 +778,11 @@ c        calculate MO income tax for each spouse
       taxbc=statax
       earncr=0
 
-      if(law.ge.2023) then
+c MO-WFTC line 2. Check the restored filing status even when
+c option 49 removed it for the federal EIC. From 2024 MO-1040
+c also lists claimed dependents as a separate filing status.
+      if(law.ge.2023.and.sep.eq.1.and.
+     &   (law.eq.2023.or.d(105).eq.0d0)) then
          if(c(179).lt.disqa(law)) then
             if(law.eq.2023) then
                earncr=min(statax,.1*c(59))

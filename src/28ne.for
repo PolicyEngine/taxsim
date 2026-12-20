@@ -48,12 +48,12 @@ c c(137) includes AMT starting in federal tax year 2000.
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)      
       namelist/ne28/chcrref,chcrno,gcred,ocred,statax1,statax2
-      namelist/ne28a/numelig,agi,chcrno,care,earnmin,perc,
-     & exc1,perc1,perc2,frac1,exc2,frac2,chcrref,credref,credno
+      namelist/ne28a/numelig,agi,chcrno,care,
+     & exc1,perc1,perc2,frac1,exc2,frac2,chcrref,credno
       dimension d(255),c(255)                                           
       dimension cred(2024:last)                                 
       dimension st(3,2024:last),addst(3,2024:last)                                       
-      dimension tabs(2,4,2024:last),tabm(2,4,2024:last) 
+      dimension tabs(3,4,2024:last)
       dimension tabh(2,4,2024:last),tabj(2,4,2024:last)                      
 
 c Nebraska Personal Exemption Credit form 1040N page 2 in 2022                     
@@ -69,10 +69,13 @@ c calculate from first difference of stdded with 1 or 0 boxes checked
      4          1950d0,1600d0,1950d0,
      5          2000d0,1650d0,2000d0/
                                                                            
-c https://ne-us.icalculator.com/income-tax-rates/2025.html
+c 1040N line 15 Tax Calculation Schedule. Single and separate
+c filers share the same lower bounds, base amounts and rates.
       data tabs/
-     4 3900,2.46d0,23370,3.51d0,37670,5.01d0,1d20,5.84d0,
-     5 4030,2.46d0,24120,3.51d0,38870,5.01d0,1d20,5.2d0/
+     4 0,0,2.46d0,3900,95.94d0,3.51d0,
+     & 23370,779.34d0,5.01d0,37670,1495.77d0,5.84d0,
+     5 0,0,2.46d0,4030,99.14d0,3.51d0,
+     & 24120,804.30d0,5.01d0,38870,1543.28d0,5.20d0/
       data tabj/
      4 7790,2.46d0,46760,3.51d0,75340,5.01d0,1d20,5.84d0,
      5 8040,2.46d0,48250,3.51d0,77730,5.01d0,1d20,5.20d0/
@@ -119,15 +122,43 @@ c Option 79 can select a federal year that clears c(3) on Schedule A.
 c Keep Schedule I additions out of the federal AGI care tests.
       agiadd=max(0d0,extnd(36))
       taxinc=max(0d0,agi+agiadd-deduc-ssbded)
-      if(mst.eq.1) then                                                     
-         call look(tabs(1,1,law),taxinc,4,n,taxbc,1d0,0d0,rt,d)
+      if(mst.eq.1.or.sep.eq.2) then
+c Social Security cancels in line 14. Only the dividend marker
+c itself can remain, in the same dollars as the federal inputs.
+         iyr=int(d(101))
+         divoff=0d0
+         if(iyr.ge.1987.and.iyr.ne.2001.and.iyr.ne.2002)
+     &      divoff=eicdiv()
+         lawst=iyr+int(extnd(79))
+         if(lawst.gt.last) then
+            if(int(extnd(21)).gt.1) lawst=int(extnd(21))
+            divoff=divoff*xndxa(last)/xndxa(lawst)
+         endif
+         taxinc=max(0d0,taxinc-divoff)
+c Each band includes its upper endpoint. Accumulate unrounded
+c tax for a continuous schedule unless option 88 selects the
+c printed bases, which round to cents at each bracket.
+         tol=childtol(d,c,law,.false.,agiadd+deduc)
+         taxbc=0d0
+         n=1
+         do i=2,4
+            if(taxinc-tabs(1,i,law).le.tol) exit
+            width=tabs(1,i,law)-tabs(1,n,law)
+            taxbc=taxbc+tabs(3,n,law)*width/100d0
+            n=i
+         enddo
+         if(int(extnd(88)).eq.1) taxbc=tabs(2,n,law)
+         taxbc=taxbc
+     &        +tabs(3,n,law)*(taxinc-tabs(1,n,law))/100d0
+c Round a half-cent tie up on output, even after the tax is
+c added to other items on Schedule A. Retain fractional cents.
+         cents=100d0*taxbc
+         err=64d0*spacing(cents)
+         if(abs(mod(cents,1d0)-.5d0).le.err)
+     &      taxbc=(.5d0*anint(2d0*cents)+err)/100d0
+         rt=tabs(3,n,law)/100d0
       elseif(mst.eq.2) then
          call look(tabj(1,1,law),taxinc,4,n,taxbc,1d0,0.0d0,rt,d)             
-      elseif(mst.eq.3.or.mst.eq.6) then                        
-         taxy=taxinc*2                                                     
-         dagi=c(2)*2                                                  
-         call look(tabj(1,1,law),taxy,4,n,stax,1d0,0.0d0,rt,d)                 
-         taxbc = stax/2                                                   
       elseif(mst.eq.4) then
          call look(tabh(1,1,law),taxinc,4,n,taxbc,1d0,0d0,rt,d)               
       endif      
@@ -169,15 +200,10 @@ c $1,000 per child to $150,000. povertf counts additional persons.
       endif
       if(extnd(30).lt.1) chcr46=0
       if(careagi-29000d0.le.tol) then
-c Form 2441N, lines 2-3 (1040N line 40 in 2024, 42 in 2025).
-c Use federal qualifying children under 13 for the expense cap.
+c Form 2441N lines 2-6. Apply the under-13 cap to expenses
+c limited by each spouse's earnings after self-employment losses.
          numelig=nfedcare(d)
-         if(mst.eq.2) then 
-            earnmin=min(c(205),c(206))
-         else
-            earnmin=c(205)
-         endif
-         care=min(6000d0,d(64),numelig*3000d0,earnmin)
+         care=min(c(254),3000d0*min(2,numelig))
          if(sep.eq.2) care=0
          exc1=max(0d0,careagi-15000d0)
          perc1=35d0-phaseunits(careagi,15000d0,2000d0,tol)

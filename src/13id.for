@@ -3,6 +3,8 @@ c guessed at gr,dstdadd,dstded
       implicit double precision (A-H,O-Z)                                       
       parameter(last=2025,las=1)
       logical in,idmustfile
+      logical isexe,agevars,depvars,ispuf
+      common/comexe/isexe,agevars,depvars,ispuf
       double precision idbasic
       common/mrhc/mrh
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
@@ -337,7 +339,11 @@ c  Credits
 c nonref Child Tax Credit 2018+                                                 
       ctc = 0.d0                                                             
       if(law.ge.2018) then                                                      
-         ctc = 205.d0*numlt(17,d)       
+c Corrected 2021 Form 40 line 25 includes age 17. The dep17
+c column already reflects that year. With ages, use state law.
+         nkid=numlt(17,d)
+         if(law.eq.2021.and.agevars) nkid=numlt(18,d)
+         ctc=205d0*nkid
       endif                                                                     
       ctc = min(ctc,statax)
 c  Grocery credit        
@@ -656,11 +662,20 @@ c Idaho Code 63-3030 and 63-3082. Form 40 filing charts.
       implicit double precision(a-h,o-z)
       dimension d(255),c(255)
       common/xcom/x(55)
-      logical fallback
+      logical fallback,isexe,agevars,depvars,ispuf
+      common/comexe/isexe,agevars,depvars,ispuf
+      common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
+     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       idmustfile=fallback
-      if(law.gt.2025.or.d(2).ne.1d0.or.d(8).ne.0d0) return
+      if(law.gt.2025) return
       cutoff=threshold
-      if(d(105).gt.0d0.and.d(9)+d(10).gt.0d0) then
+c Form 40 filing chart from 2018. Separate filers of any age
+c must file at $5 gross income, with or without dependents.
+      if(law.ge.2018.and.d(3).eq.2d0) then
+         cutoff=5d0
+      elseif(d(2).ne.1d0.or.d(8).ne.0d0) then
+         return
+      elseif(d(105).gt.0d0.and.d(9)+d(10).gt.0d0) then
 c Idaho adopted IRC 6012(a)(1) in 1996 (Ch. 37). Before the
 c state worksheet starts, use the federal basic plus age/blind
 c amount before itemization and Schedule L additions.
@@ -681,12 +696,19 @@ c Select it on the original row before any marginal income step.
 
 c The dependent tests reduce to gross income above the worksheet
 c deduction including age and blindness after the single cap.
-c Other singles must file at the threshold itself.
+c Other filers must file at the threshold itself.
 c Form 40 and Form 1040 Chart A count gross receipts and gains.
 c A loss in one category cannot reduce income from another.
 c Use positive business income where receipts are unavailable.
-c Remove the .001 dividend offset added by taxsim.for.
-      gross=max(0d0,d(11))+max(0d0,d(14))+max(0d0,d(12)-.001d0)
+c Option 49 has restored d(12) by the state filing test. Remove
+c only the CSV dividend marker, including in projected years.
+      divoff=merge(0d0,.001d0,ispuf)
+      lawst=int(d(101))+int(extnd(79))
+      if(lawst.gt.2025) then
+         if(int(extnd(21)).gt.1) lawst=int(extnd(21))
+         divoff=divoff*xndxa(2025)/xndxa(lawst)
+      endif
+      gross=max(0d0,d(11))+max(0d0,d(14))+max(0d0,d(12)-divoff)
      &     +sum(max(0d0,d(17:24)))+max(0d0,d(68))+max(0d0,d(70))
      &     +sum(max(0d0,d(72:79)))+max(0d0,d(82))
      &     +sum(max(0d0,d(211:215)))
@@ -694,7 +716,11 @@ c Count only the taxable part of Social Security. On a benefits
 c probe the single filer's Form 1040 worksheet uses gross income
 c before benefits, without the dividend offset.
       taxable=c(79)
-      if(taxable.gt.0d0.and.d(101).ge.2018d0) then
+      if(taxable.gt.0d0.and.d(3).eq.2d0) then
+c Separate returns use a different Social Security worksheet.
+c Remove only the dividend marker's effect on taxable benefits.
+         taxable=taxable-max(0d0,c(2)-cleanfagi(d,c)-divoff)
+      elseif(taxable.gt.0d0.and.d(101).ge.2018d0) then
          excess=max(0d0,gross+.5d0*d(91)-c(203))
          taxable=min(.85d0*d(91),.5d0*min(d(91),9000d0,excess)
      &           +.85d0*max(0d0,excess-9000d0))

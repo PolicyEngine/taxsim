@@ -508,8 +508,6 @@ c Colorado Child Care Credit 1996+ refundable
       endif
       if(in(law,1996,2010)) then
          chcare=min(earnmin,c(53),max(0d0,c(52)-d(34)))
-      elseif(law.ge.2011) then 
-         chcare=min(earnmin,c(197))
       endif
       agix = max(0.d0,c(2))
       if(law.eq.1996.or.law.eq.1997) then                        
@@ -521,26 +519,16 @@ c Colorado Child Care Credit 1996+ refundable
       elseif(law.ge.2000.and.law.le.2001) then                                  
          chcr = max(0.0d0,chcare*tablki(ch00,2,agix,d))
          ctc=300*numlt(6,d)          
-      elseif(in(law,2002,2013)) then
+      elseif(in(law,2002,2010)) then
          chcr = chcare*tablki(ch96,4,agix,d)
-      elseif(in(law,2014,2016)) then
-         chcr = chcare*tablki(ch96,4,agix,d)
-         if(agix.lt.25000.and.c(52).gt.0d0) then
-            chcr=chcr+min(.25*c(204),500d0*numlt(6,d))
-         endif
-      elseif(law.eq.2017) then 
-         chcr = chcare*tablki(ch96,4,agix,d)
-      elseif(law.eq.2018) then
-         chcr = chcare*tablki(ch96,4,agix,d)
-         if(agix.lt.25000.and.c(52).gt.0d0) then
-            chcr=min(.25*c(204),500d0*numlt(6,d))
-         endif
-      elseif(law.ge.2019) then
-         if(agix.le.60000d0) then 
-            chcr = .5d0*c(197)
-         elseif(agix.lt.25000.and.c(52).gt.0d0) then
-            chcr=min(.25*c(204),500d0*numlt(6,d))
-         endif
+      elseif(law.ge.2011) then
+c DR 0347 Table A includes each upper end through 2018.
+         agix=cleanfagi(d,c)
+         if(int(extnd(88)).gt.0) agix=anint(100d0*agix)/100d0
+         pct=.5d0
+         if(law.le.2018)
+     &      pct=tablk3(ch96,4,nearest(max(1d0,agix),-1d0),d)
+         chcr=cocare(d,c,law,agix,pct)
       endif        
       x=0.d0
       if(in(law,2022,2023)) then
@@ -654,6 +642,58 @@ c SB 22-233 sec. 2 includes dependent filers age 18 by 12/31/21.
          call cotax22(d,c,statax,law)
       endif
       return
+      end
+
+      double precision function cocare(d,c,law,x4,pct)
+c DR 0347, CRS 39-22-119 and 39-22-119.5. Part III uses the
+c allowed federal credit. Part IV is an alternative only when
+c insufficient federal liability prevented a claim.
+      implicit none
+      integer law,numlt,iyr
+      double precision d(255),c(255),x4,pct,x3,x6,x8,x11
+      double precision cleanfagi,off,tol,dummy(13),extnd(0:100)
+      common /psubr/ dummy,extnd
+      cocare=0d0
+      if(x4.gt.60000d0.or.d(3).eq.2d0) return
+c Form 2441 line 6 includes the earnings test. The federal
+c dollar caps exceed the expenses needed to reach the state caps.
+      x3=c(204)
+      x6=c(52)+c(70)
+      x8=c(53)
+      iyr=int(d(101))
+c Option 79 keeps the federal year. In law79 c(176) is limited.
+      if(iyr.le.1986) x8=c(176)
+c A synthetic dividend alone can create both tax and a credit
+c at exactly the standard deduction. Preserve 2021 refunds.
+      if(x6.gt.0d0.and.x6.eq.c(28)) then
+         off=c(2)-cleanfagi(d,c)
+         tol=64d0*epsilon(1d0)*max(1d0,abs(c(2)))
+         if(off.gt.0d0.and.c(29).le.off+tol) then
+            x6=0d0
+            if(iyr.ne.2021) x8=0d0
+         endif
+      endif
+      if(law.ge.2022.and.extnd(30).eq.6) then
+         write(*,*)'x3',x3
+         write(*,*)'x4',x4
+         write(*,*)'x5',c(197)
+         write(*,*)'x6',x6
+      endif
+      if(x8.gt.0d0) then
+         cocare=pct*x8
+         if(law.ge.2022.and.extnd(30).eq.106) then
+            write(*,*)'x8',x8
+            write(*,*)'x9',cocare
+         endif
+      elseif(law.ge.2014.and.law.ne.2017.and.x4.le.25000d0
+     &       .and.x6.le.0d0) then
+         x11=.25d0*x3
+         cocare=min(x11,500d0*min(2,numlt(13,d)))
+         if(law.ge.2022.and.extnd(30).eq.106) then
+            write(*,*)'x11',x11
+            write(*,*)'x12',cocare
+         endif
+      endif
       end
 
       integer function ncotabor(d,c,law,taxinc,altax)
@@ -1031,46 +1071,8 @@ c 1999-2001 Colorado Child Tax Credit
 c child credit only for children under age 5                                    
       ctc = 0.                                                                
 
-c Colorado Child Care Credit 1996+ refundable                                   
-      chcr = 0.d0
-      x2e=d(64)
-      if(sep.eq.2) x2e=0
-      if(mst.eq.2) then
-          x2f=min(c(205),c(206))
-      else
-          x2f=c(205)
-      endif
-      x3=min(x2e,x2f)
-      x4=c(02)
-      if(agi.le.60000) then
-         x5=c(197)
-         x6=c(52)
-         if(extnd(30).eq.6) then
-               write(*,*)'x3',x3
-               write(*,*)'x4',x4
-               write(*,*)'x5',x5
-               write(*,*)'x6',x6
-         endif
-         if(c(53).gt.0) then 
-            x8=c(53)
-            x9=.5*x8
-            chcr=x9
-            if(extnd(30).eq.106) then
-               write(*,*)'x8',x8
-               write(*,*)'x9',x9
-            endif
-         endif
-         if(x4.le.25000.1.and.x6.le.0) then
-            x10=.25
-            x11=x3*x10
-            x12=min(x11,500d0*min(2,numlt(13,d)))
-            chcr=x12
-            if(extnd(30).eq.106) then
-               write(*,*)'x11',x11
-               write(*,*)'x12',x12  
-            endif
-         endif           
-      endif
+c DR 0347 line 7 uses 50 percent at all eligible incomes.
+      chcr=cocare(d,c,law,fedagi,.5d0)
 
       x=0.d0
       if(in(law,2022,2023)) then
@@ -1105,25 +1107,20 @@ c (social security and Medicare taxes less the EIC), as Schedule 8812
             endif
             ctc=x22*ctcpc
          endif
-c Child Tax Credit and Family Affordability Tax Credit (str 12jun2024)
-c DR 0104CN
-c joint income brackets are just fage5fatcj less than singles.
-c older child credit is fixed ratio of younger child credit. 
-      else  
-         id7=int(d(7))
-         if(id7.eq.2) then 
-            agictc=agi-fatagiadj(law)-.01d0
-         else
-            agictc=agi-.01d0
-         endif
+c DR 0104CN lines 3, 6 and 9. Include each upper endpoint in
+c tablk3's strict lookup. Option 88 steps the declining tables.
+      else
+         id7=max(1,int(d(7)))
+         regagi=nearest(max(1d0,fedagi),-1d0)
+         agictc=regagi
+         if(id7.eq.2) agictc=agictc-fatagiadj(law)
 c CRS 39-22-130 replaces the federal ages for both family
 c affordability bands. Only 39-22-129 keeps the 152(c) test.
          n6=ndeplt(6,d)
-         id7=max(1,int(d(7)))
          if(n6.gt.0) then 
-            fatregpc=tablki(ctc24a(1,1,id7,law),4,agi,d)
+            fatregpc=tablk3(ctc24a(1,1,id7,law),4,regagi,d)
             fatreg=numlt(6,d)*fatregpc
-            fat5pc=tablki(fat5pca(1,1,law),16,agictc,d)
+            fat5pc=tablk3(fat5pca(1,1,law),16,agictc,d)
             fat5=n6*fat5pc
             ctc=fatreg+fat5
          else
@@ -1132,7 +1129,7 @@ c affordability bands. Only 39-22-129 keeps the 152(c) test.
          endif
          n16=ndeplt(17,d)-n6
          if(n16.gt.0) then 
-            fat616pc=tablki(fat616pca(1,1,law),16,agictc,d)
+            fat616pc=tablk3(fat616pca(1,1,law),16,agictc,d)
             fat616=n16*fat616pc
             ctc=fatreg+fat5+fat616
             if(extnd(30).eq.106) then 

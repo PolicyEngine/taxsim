@@ -1622,6 +1622,7 @@ c Same order as eld94: both joint, one joint, single/HOH, separate.
 
 c indexing covers brackets,standard deduction and general credit.               
       rt = 0.
+      amt = 0d0
       addxmp=0.  
       xl15=0.
       mst = min(2,int(d(2)))
@@ -2213,6 +2214,7 @@ c       alminc = alminy - xln25
 c Through 2017 M1MA also uses the regular tax before M1MT.
       if(law.lt.2018)
      &   call crmarr1(d,c,taxinc,fedtax,statax,crmar,law,stded)
+      amt = almtax
       statax = statax + almtax
       taxbc=statax
 
@@ -2707,6 +2709,7 @@ c brackets (DOR: 23,165 / 92,020 / 160,725 in 2024; 23,810 / 94,590 /
 c 165,205 in 2025)
       if(sep.eq.2) filer = 2
       call look(tab24(1,1,filer,law),taxinc*sep,4,n,statax,1d0,0d0,rt,d)
+      rate = rt
       statax = statax/sep
       return                                                                    
       end                                                                       

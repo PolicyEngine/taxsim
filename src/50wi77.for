@@ -15,7 +15,7 @@
       common/mtrstep/fdiff,mtr
       double precision rise94(3),fall94(3)
       double precision hc(255),pay(255)
-      logical recalcse,dup89,roundh
+      logical recalcse,dup89,roundh,wihage
       double precision hd(255),htol,ptol,stol,seded(2)
       parameter (errfac=64.d0*epsilon(1.d0))
       dimension d(255),c(255)                                           
@@ -575,6 +575,20 @@ c for years before 1978
 c for years 1979 - 1985                                                         
 c       get stded from low inc tables                                           
         stded=0.                                                                
+      else if(law.eq.1989) then
+c 1989 Wis. Stat. 71.05(22)(d). Heads of household file as single.
+        if(mar.eq.1) then
+          stded=max(0d0,5200d0-.12d0*max(0d0,agi-7500d0))
+c The continuous formula reaches zero at $50,833.33. Option 88
+c applies the explicit $50,830 cutoff to AGI in cents so the
+c default $0.001 dividend cannot cross it.
+          if(extnd(88).gt.0d0.and.anint(100d0*agi).gt.5083000d0)
+     &       stded=0d0
+        else if(mst.eq.2) then
+          stded=max(0d0,8900d0-.19778d0*max(0d0,agi-10000d0))
+        else
+          stded=max(0d0,4230d0-.19778d0*max(0d0,agi-4750d0))
+        endif
       else if(law.ge.1986.and.law.le.1999) then                                 
 c for years 1986+                                                               
         if(mar.eq.1) then                                                       
@@ -1747,11 +1761,7 @@ c components below the cap. A floored Table A contributes zero.
         btol = errfac*bscale
         if(tableb.gt.btol) pcred = max(10.d0,.8d0*tableb)
       endif
-c 71.09(7)(r)-(s), then 71.53(2)(c)-(d). Age zero is unknown.
-c Either spouse can claim. Dependents qualify at 62.
-      if(in(int(d(205)),1,17).and.
-     &   (mst.ne.2.or.d(206).lt.18)) pcred = 0.d0
-      if(d(105).gt.0.d0.and.d(205).lt.62) pcred = 0.d0
+      if(.not.wihage(d)) pcred = 0.d0
 c 2017 Schedule H. Assume no disability without that input.
 c Either spouse may satisfy the positive earned-income test.
       if(law.ge.2017.and.d(205).lt.62.and.earnh.le.ptol.and.

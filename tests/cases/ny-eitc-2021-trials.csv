@@ -1,6 +1,6 @@
 taxsimid,year,state,mstat,page,sage,pwages,swages,psemp,ssemp,pui,intrec,gssi,pbusinc,pprofinc,ltcg,mortgage,mtr,opt1,opt1v,opt2,opt2v,idtl
-# Review 12. NY Tax Law 606(b), (d), IT-201 Tables 1-2 and the continuous pre-ARP credit.
-# 1-5 Joint wage trials at the SE wage ceiling. Continuous v39 is $10.29, except $10.31 at the direct endpoint (3).
+# NY Tax Law 606(b), (d), IT-201 Tables 1-2 and IT-215-I (2021).
+# 1-5 Joint wage trials at the SE wage ceiling. Default v39 is $10.29. The table gives $9.90 throughout.
 1,2021,33,2,30,30,184668.75,-184673.16,459.03,0,0,0,0,0,0,0,0,11,0,0,52,1,2
 2,2021,33,2,30,30,184668.75,-184673.16,459.03,0,0,0,0,0,0,0,0,11,88,1,52,1,2
 3,2021,33,2,30,30,142793.75,-142797.16,459.03,0,0,0,0,0,0,0,0,11,88,1,52,1,2

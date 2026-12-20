@@ -227,6 +227,205 @@ c taxbc add lines 3,4,9
       return 
       end
 
+      double precision function ny215round(value,scale)
+c Preserve a decimal half tie in a computed line. Only the terms
+c entering that line can contribute to its floating-point error.
+      implicit none
+      double precision value,scale,half
+      half=aint(abs(value))+.5d0
+      ny215round=anint(value)
+      if(abs(half-abs(value)).le.8d0*epsilon(1d0)*scale)
+     &   ny215round=sign(anint(half),value)
+      end
+
+      double precision function ny215sum(a,n)
+c Opposite wages or business amounts can cancel to a few cents.
+c Sum in exact integer units when the inputs round-trip at a
+c common decimal precision. Otherwise keep the original values.
+      implicit none
+      integer n,j
+      double precision a(n),scale,units(n)
+      ny215sum=sum(a)
+      if(minval(a).ge.0d0.or.maxval(a).le.0d0) return
+      scale=1d0
+      do j=1,16
+         if(sum(abs(a))*scale.gt.2d0**53) return
+         units=anint(a*scale)
+         if(all(units/scale.eq.a)) then
+            ny215sum=sum(units)/scale
+            return
+         endif
+         scale=10d0*scale
+      enddo
+      end
+
+      double precision function ny215se(d,profit,step)
+c 2021 Schedule SE lines 4a, 4c, 9-13. Work in cents through
+c each spouse's deduction. Payroll precedes the option 49 mask.
+      implicit none
+      double precision d(255),profit(3,2),step(0:99),x(55)
+      double precision ny215round,ssmax,base,pay(2),total,net
+      double precision ny215sum,room,tax,trial
+      integer k
+      common/xcom/x
+      ny215se=0d0
+      base=ssmax(2021)
+      pay=d(85:86)
+c A joint mtr=11 pass shares the step in proportion to wages.
+c Form the totals independently so either can be close to zero.
+c At zero original wages retain TAXSIM's equal split.
+      if(step(11).ne.0d0.and.x(4).eq.2d0) then
+         total=ny215sum(x(11:12),2)
+         trial=ny215sum([x(11:12),step(11)],3)
+         if(total.ne.0d0) pay=x(11:12)*(trial/total)
+      endif
+      do k=1,2
+         trial=merge(step(17),0d0,k.eq.1)
+         net=ny215sum([profit(:,k),trial],4)
+         if(net.le.0d0) cycle
+         net=ny215round(92.35d0*net,92.35d0*net)
+         if(net.lt.40000d0) cycle
+         room=100d0*max(0d0,base-max(0d0,pay(k)))
+         tax=anint(29d0*net/1000d0)
+         if(room.lt.net) then
+            tax=tax+ny215round(.124d0*room,100d0*base)
+         else
+            tax=tax+anint(124d0*net/1000d0)
+         endif
+         ny215se=ny215se+anint(tax/2d0)
+      enddo
+      ny215se=ny215se/100d0
+      end
+
+      subroutine ny215(d,c,extnd,credit,fagi)
+c IT-215-I (2021) pp. 2-3 and IT-201-I pp. 3, 14. Form each
+c income line before rounding it to a whole dollar.
+      implicit none
+      double precision d(255),c(255),extnd(0:100),credit,fagi
+      double precision x(55),fdiff,step(0:99),v(255),profit(3,2)
+      double precision line(18),scale(18),ny215round,ny215se,ny215sum
+      double precision seded,fedded,filing,eblf,other,gross,width
+      double precision income,excess,ss,sscale,limit,rent
+      double precision earned,disqy,tol,eicf,start,earnmid,highmid
+      integer mtr,i49,k,iyr
+      common/xcom/x
+      common/mtrstep/fdiff,mtr
+      step=0d0
+      step(mtr)=fdiff
+      iyr=int(d(101))
+      profit(:,1)=[x(53),d(211),d(212)]
+      profit(:,2)=[x(54),d(214),d(215)]
+c Option 87 has already replaced the federal SE tax. Option 79
+c may pair this worksheet with a different federal year's rules.
+      fedded=0d0
+      if(iyr.ge.1990) fedded=.5d0*c(175)
+      if(iyr.eq.2011.or.iyr.eq.2012) fedded=c(214)
+      seded=fedded
+      if(iyr.eq.2021.and.extnd(87).le.0d0)
+     &   seded=ny215se(d,profit,step)
+
+c Restore nlaw's exclusions. A combined wage trial changes line 1
+c by exactly fdiff, regardless of how payroll split the change.
+      v=d
+      i49=int(extnd(49))
+      if(i49.gt.0.and.i49.le.255) v(i49)=0d0
+      line=0d0
+      if(i49.ne.11) line(1)=ny215sum([x(11:12),step(11),
+     &                                step(85),step(86)],5)
+      line(2)=v(14)
+c Take dividends before TAXSIM's synthetic .001 increment.
+      if(i49.ne.12) line(3)=x(13)+step(12)
+      line(4)=v(22)
+      line(5)=v(21)+v(23)
+      if(i49.eq.17) then
+         profit(1,:)=0d0
+         step(17)=0d0
+      endif
+      profit(2:3,1)=v(211:212)
+      profit(2:3,2)=v(214:215)
+      if(iyr.lt.1987) profit(2:3,:)=0d0
+      line(6)=ny215sum([profit,step(17)],7)
+c Keep the allowed Schedule D loss, Schedule E (including rental
+c limits and option 86), UI and NY's recomputed Form 461 amount.
+      line(7)=c(6)
+      line(8)=v(19)
+      line(10)=v(20)+v(72)
+      line(11)=c(8)
+      line(14)=c(78)
+      other=v(24)+v(224)
+      line(16)=other+c(226)
+      line(18)=(c(17)-fedded)+seded
+      scale=abs(line)
+      scale(5)=abs(v(21))+abs(v(23))
+      if(c(5).eq.c(6)) scale(7)=abs(v(68))+abs(v(70))+abs(v(18))
+      scale(10)=abs(v(20))+abs(v(72))
+      if(extnd(86).le.0d0) scale(11)=abs(c(151))+sum(abs(v(74:79)))
+     &                                +abs(v(213))
+      scale(16)=abs(v(24))+abs(v(224))
+      scale(18)=abs(c(17)-fedded)+abs(seded)
+
+c IRC 86. Compute taxable benefits from unrounded income, using
+c the federal exclusion (including option 17). With a binding
+c NY Form 461 limit, wages, UI and business income enter only as
+c the allowed loss, plus any subsequent passive rental loss.
+      income=sum(line(1:14))+other-line(18)
+      sscale=sum(scale)
+      if(c(226).gt.0d0) then
+         limit=eblf(2021,v)
+         rent=min(0d0,c(151))
+         income=sum(line(2:5))+sum(line(7:10))+limit+rent
+     &         +other-line(18)
+         sscale=sum(scale(2:5))+sum(scale(7:10))+abs(limit)
+     &         +abs(rent)+scale(16)+scale(18)
+         scale(16)=scale(16)+scale(1)+scale(6)+scale(11)
+     &            +scale(14)+abs(limit)
+      endif
+      gross=c(84)
+      if(gross.gt.0d0) then
+         excess=max(0d0,income+.5d0*gross-c(203))
+         width=filing(int(v(2)),9000.,12000.,9000.,0.)
+         sscale=sscale+gross+abs(c(203))
+c Round directly to dollars. Rounding commutes with min, so a
+c binding benefit cap never inherits tolerance from other income.
+         if(excess.le.width) then
+            ss=min(ny215round(.5d0*excess,sscale),
+     &             ny215round(.5d0*gross,gross))
+         else
+            ss=.5d0*min(width,gross)+.85d0*(excess-width)
+            ss=min(ny215round(ss,sscale+width),
+     &             ny215round(.85d0*gross,gross))
+         endif
+         line(15)=ss
+      endif
+c IT-215 lines 6 and 8 exclude alimony. Line 8 rounds net profit
+c after the SE deduction, independently of IT-201 lines 6 and 18.
+      earned=ny215round(line(6)-seded,scale(6)+abs(seded))
+      do k=1,18
+         line(k)=ny215round(line(k),scale(k))
+      enddo
+      earned=line(1)+earned
+      fagi=sum(line(1:16))-line(18)
+
+c IT-215 lines 1a and 2. Recomputed income can qualify even
+c when federal AGI ruled out the federal credit. Keep eiccr's
+c non-income tests and the pre-ARP age and investment limits.
+      credit=0d0
+      if(earned.lt.1d0.or.d(105).gt.0d0.or.d(197).lt.0d0.or.
+     &   d(202).lt.0d0) return
+      call eicage(2020,d,eicf)
+      call eicinvest(d,c,disqy,tol)
+      if(disqy-3650d0.gt.tol) return
+c IT-215-I line 10 worksheet, pp. 3, 5-7. The lower of the two
+c lookups phases in at the earnings midpoint and out at the
+c higher midpoint. The first zero bands start at $15,950/$21,900.
+      start=8880d0
+      if(d(2).eq.2d0) start=14820d0
+      earnmid=50d0*aint(earned/50d0)+25d0
+      highmid=50d0*aint(max(earned,fagi)/50d0)+25d0
+      excess=max(0d0,highmid-start)
+      credit=eicf*anint(.0765d0*max(0d0,min(earnmid,7100d0-excess)))
+      end
+
       subroutine nytax77(d,c,statax,law,propcr)
       implicit double precision (A-H,O-Z)                                       
       parameter(last=2024,las=1)
@@ -283,7 +482,8 @@ c     bracket rates
      & strate3(2021:2021),strate4(2021:2021),
      & strate5(2021:2021),strate6(2021:2021)
       logical in,hhsep86,childless21,oldt,olds
-      double precision modagi
+      logical filed215
+      double precision modagi,agi215
 
 c Empire State Child Credit (worksheet A)
       dimension ctca24(7)
@@ -1153,6 +1353,12 @@ c CREDITS
 c     household credit: not refundable.                                         
       hcred=0.                                                                  
       hhsep86=.false.
+c IT-201 line 40 uses the same line 19a as IT-215, including
+c when the earned income credit itself has phased out.
+      childless21=.false.
+      if(law.eq.2021.and.sep.eq.1) childless21=numlt(19,d).eq.0
+      filed215=childless21.and.extnd(88).eq.1d0
+      if(filed215) call ny215(d,c,extnd,eitc,agi215)
       fedagi = c(2)                                                        
       if(int(d(105)).ne.1) then                                              
          if(law.ge.1978.and.law.le.1985) then                                    
@@ -1184,6 +1390,7 @@ c 2020 IT-201 Table 3, Note 4 includes the A-011 UI add-back.
             hhagi=fedagi
 c 2020 IT-201-I uses recomputed federal AGI (including A-011 UI).
             if(law.eq.2020) hhagi=agieic
+            if(filed215) hhagi=agi215
             ih=int(d(7)+d(8))
             if(law.eq.1986) ih=int(c(68))
             hcred=hhcredny(d,c,law,hhagi,mst,sep,ih,hhca)
@@ -1317,18 +1524,17 @@ c New York State earned income credit - refundable
      & earncr = max(0.0d0,earate(law)*c(59)-min(hcred,taxbc))
       if(law.ge.2020) then                                                      
         earny = c(37)
-        call eiccr(d,law,agieic,earny,eitc,rtbs)
+        if(.not.filed215) call eiccr(d,law,agieic,earny,eitc,rtbs)
 c NY Tax Law 606(d), 607(a) and 2021 IT-215-I. Keep eiccr's
 c eligibility checks, but use the pre-ARP age rule and indexed
 c amounts (Rev. Proc. 2020-45, sec. 3.07) without an EIC child.
-c As in eiccr, use federal MAGI and the published maximum in
-c both modes. The phase-in at $7,100 would otherwise pay $543.15.
-        childless21=law.eq.2021.and.sep.eq.1.and.numlt(19,d).eq.0
-        if(childless21.and.eitc.gt.0d0) then
+        if(childless21.and..not.filed215.and.eitc.gt.0d0) then
           call eicage(2020,d,eicf)
           modagi=eicmagi(d,law)
           eicstart=8880d0
           if(mst.eq.2) eicstart=14820d0
+c The continuous calculation uses federal MAGI and the published
+c $543 maximum. The phase-in at $7,100 would otherwise pay $543.15.
           excess=max(0d0,max(earny,modagi)-eicstart)
           eitc=eicf*max(0d0,min(.0765d0*earny,
      &                          543d0-.0765d0*excess))
@@ -1365,7 +1571,7 @@ c the federal SE adjustment (computed separately in 2011-12).
         earncr = max(0.0d0,earate(law)*eitc-min(hcred,max(0d0,taxbc))) 
         disqy=d(12)+d(14)+d(211)+d(214)+max(0d0,d(213))+
      &         max(0d0,c(6))+max(0d0,c(8))
-        if(law.eq.2021.and.disqy.ge.3650) earncr=0
+        if(law.eq.2021.and..not.filed215.and.disqy.ge.3650) earncr=0
       endif
 
 c College Tuition Credit                                                        

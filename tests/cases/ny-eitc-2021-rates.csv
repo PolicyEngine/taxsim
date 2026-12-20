@@ -1,7 +1,8 @@
 taxsimid,year,state,mstat,page,sage,pwages,psemp,otherprop,pui,gssi,mortgage,mtr,opt1,opt1v,opt2,opt2v,idtl
-# 2021 IT-215-I, Rev. Proc. 2020-45 sec. 3.07. Use the continuous credit in both modes.
+# 2021 IT-215-I, Rev. Proc. 2020-45 sec. 3.07. Continuous slopes below describe default mode.
+# Option 88 uses whole-dollar lines and $50 bands. Reported rates are clipped to [-99, 999].
 # Each pair runs default then option 88. IDs 1-20 use a cent, IDs 21-40 a dollar.
-# 1-2 $0.49 is below $1. No credit until the dollar step, then $0.0342.
+# 1-2 At $0.49 the cent trial reaches the first band only under option 88.
 1,2021,33,1,30,0,.49,0,0,0,0,0,85,0,0,52,.01,2
 2,2021,33,1,30,0,.49,0,0,0,0,0,85,88,1,52,.01,2
 # 3-4 $549.49 of wages. The state credit grows at 2.295%.
@@ -22,16 +23,16 @@ taxsimid,year,state,mstat,page,sage,pwages,psemp,otherprop,pui,gssi,mortgage,mtr
 # 13-14 UI raises AGI alone. The credit falls at 2.295%.
 13,2021,33,1,30,0,7949,0,0,8000.49,0,40000,82,0,0,52,.01,2
 14,2021,33,1,30,0,7949,0,0,8000.49,0,40000,82,88,1,52,.01,2
-# 15-16 IT-201 Table 1. The $20 band gives 5.90% under option 88 and interpolation gives 5.23%.
+# 15-16 IT-201 Table 1. The cent step moves the filed credit from $40 to $20. Default gives 5.23%.
 15,2021,33,1,30,0,25000.49,0,0,0,0,0,85,0,0,52,.01,2
 16,2021,33,1,30,0,25000.49,0,0,0,0,0,85,88,1,52,.01,2
-# 17-18 IT-201 Table 2. The $70 credit exceeds the gross EIC, leaving a 4% rate.
+# 17-18 IT-201 Table 2. The cent step moves the filed credit from $75 to $70. Default gives 4%.
 17,2021,33,2,30,30,20000.49,0,0,0,0,0,85,0,0,52,.01,2
 18,2021,33,2,30,30,20000.49,0,0,0,0,0,85,88,1,52,.01,2
 # 19-20 Above the single start. The credit falls at 2.295%.
 19,2021,33,1,30,0,8899.49,0,0,0,0,40000,85,0,0,52,.01,2
 20,2021,33,1,30,0,8899.49,0,0,0,0,40000,85,88,1,52,.01,2
-# 21-22 $0.49 is below $1. No credit until the dollar step, then $0.0342.
+# 21-22 At $0.49 the dollar step gives $0.0342 continuously and $0.60 by table.
 21,2021,33,1,30,0,.49,0,0,0,0,0,85,0,0,52,1,2
 22,2021,33,1,30,0,.49,0,0,0,0,0,85,88,1,52,1,2
 # 23-24 $549.49 of wages. The state credit grows at 2.295%.

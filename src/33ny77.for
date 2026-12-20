@@ -239,7 +239,7 @@ c entering that line can contribute to its floating-point error.
       end
 
       double precision function ny215sum(a,n)
-c Opposite wages or business amounts can cancel to a few cents.
+c Offsetting wages, profits or gains can cancel to a few cents.
 c Sum in exact integer units when the inputs round-trip at a
 c common decimal precision. Otherwise keep the original values.
       implicit none
@@ -306,7 +306,7 @@ c income line before rounding it to a whole dollar.
       double precision line(18),scale(18),ny215round,ny215se,ny215sum
       double precision seded,fedded,filing,eblf,other,gross,width
       double precision income,excess,ss,sscale,limit,rent
-      double precision earned,disqy,tol,eicf,start,earnmid,highmid
+      double precision earned,eicf,start,earnmid,highmid
       integer mtr,i49,k,iyr
       common/xcom/x
       common/mtrstep/fdiff,mtr
@@ -406,15 +406,13 @@ c after the SE deduction, independently of IT-201 lines 6 and 18.
       earned=line(1)+earned
       fagi=sum(line(1:16))-line(18)
 
-c IT-215 lines 1a and 2. Recomputed income can qualify even
-c when federal AGI ruled out the federal credit. Keep eiccr's
-c non-income tests and the pre-ARP age and investment limits.
+c IT-215 line 1a. Recomputed income can qualify even when
+c federal AGI ruled out the credit. Apply line 2 in nytax77
+c for both the table and the continuous calculation.
       credit=0d0
       if(earned.lt.1d0.or.d(105).gt.0d0.or.d(197).lt.0d0.or.
      &   d(202).lt.0d0) return
       call eicage(2020,d,eicf)
-      call eicinvest(d,c,disqy,tol)
-      if(disqy-3650d0.gt.tol) return
 c IT-215-I line 10 worksheet, pp. 3, 5-7. The lower of the two
 c lookups phases in at the earnings midpoint and out at the
 c higher midpoint. The first zero bands start at $15,950/$21,900.
@@ -463,14 +461,12 @@ c tax rates for NY State Tax
       dimension stdr(1977:1984),stdmax(1977:1984)                               
       dimension stdm(1977:last),stds(1977:last),stdh(1977:last),                
      & stdd(1987:last)                                                          
-      dimension xmp(1977:last),rbt22(2,4)
+      dimension xmp(1977:last)
       dimension htab1(2,5)
       double precision hhcredny
       integer sep                                                               
       dimension ss(2018:2025)
       data rebate23/10000d0,1d0,25000d0,.75d0,50000d0,.5d0,1d20,0d0/
-        data rbt22/10000.d0,1.d0,25000.d0,.75d0,
-     & 50000.d0,.5d0,1.d20,.25d0/
 
       dimension chcrm(0:6)
       data chcrm/0,3000,6000,7500,8500,9000,9500/
@@ -483,7 +479,7 @@ c     bracket rates
      & strate5(2021:2021),strate6(2021:2021)
       logical in,hhsep86,childless21,oldt,olds
       logical filed215
-      double precision modagi,agi215
+      double precision modagi,agi215,ny215round,ny215sum
 
 c Empire State Child Credit (worksheet A)
       dimension ctca24(7)
@@ -1524,8 +1520,14 @@ c New York State earned income credit - refundable
      & earncr = max(0.0d0,earate(law)*c(59)-min(hcred,taxbc))
       if(law.ge.2020) then                                                      
         earny = c(37)
-        if(.not.filed215) call eiccr(d,law,agieic,earny,eitc,rtbs)
-c NY Tax Law 606(d), 607(a) and 2021 IT-215-I. Keep eiccr's
+        if(.not.filed215) then
+c In 2021 use only IT-215 line 2 below. The federal test would
+c count active S corporation income and restored option 49 inputs.
+          nkids=int(d(225))
+          call eiccount(d,law,earny,eitc,rtbs,nkids,nkids,
+     &                  .false.,law.ne.2021)
+        endif
+c NY Tax Law 606(d), 607(a) and 2021 IT-215-I. Keep eiccount's
 c eligibility checks, but use the pre-ARP age rule and indexed
 c amounts (Rev. Proc. 2020-45, sec. 3.07) without an EIC child.
         if(childless21.and..not.filed215.and.eitc.gt.0d0) then
@@ -1568,10 +1570,32 @@ c the federal SE adjustment (computed separately in 2011-12).
             if(1d0-earny.gt.64d0*epsilon(1d0)*eicscale) eitc=0d0
           endif
         endif
-        earncr = max(0.0d0,earate(law)*eitc-min(hcred,max(0d0,taxbc))) 
-        disqy=d(12)+d(14)+d(211)+d(214)+max(0d0,d(213))+
-     &         max(0d0,c(6))+max(0d0,c(8))
-        if(law.eq.2021.and..not.filed215.and.disqy.ge.3650) earncr=0
+c IT-215-I (2021) line 2 and IRC 32(i). Restore nlaw's mask.
+c eicdiv removes the CSV marker unless PUF or 49 omitted it.
+        if(law.eq.2021) then
+          dbasis=d
+          i49=int(extnd(49))
+          if(i49.ge.1.and.i49.le.255) dbasis(i49)=0d0
+c Like IN, exclude active scorp gains and losses from Schedule E.
+c Passive amounts enter through otherprop. Option 89 also copied
+c two active business inputs there. Option 86 replaces the total.
+          if(extnd(86).gt.0d0) then
+            passive=c(8)
+          else
+            if(extnd(89).gt.0d0.and.i49.ne.79)
+     &         dbasis(79)=dbasis(79)-x(3)-x(23)
+            passive=ny215sum([dbasis(74:79),c(151)],7)
+          endif
+c Sum offsetting gains at their input precision. Keep the
+c federal amount for a capped loss or earlier option 79 law.
+          gain=c(6)
+          if(c(5).eq.c(6).and.d(101).ge.1997d0)
+     &       gain=ny215sum(dbasis([68,70,18]),3)
+          disqy=dbasis(12)-eicdiv()+dbasis(14)+max(0d0,gain)
+     &         +max(0d0,passive)
+          if(disqy-3650d0.gt.64d0*spacing(3650d0)) eitc=0d0
+        endif
+        earncr = max(0.0d0,earate(law)*eitc-min(hcred,max(0d0,taxbc)))
       endif
 
 c College Tuition Credit                                                        
@@ -1592,7 +1616,6 @@ c ages under 4 and over 16 when individual ages are available.
       if(mst.eq.1.or.mst.eq.4.or.mst.eq.7) cphase = 75000.d0                    
 c With dependents, d(2) can be head of household on a separate return.
       if(d(3).eq.2) cphase = 55000d0
-      ctcred=0.d0                               
       
       if(in(law,2006,2017)) then
 c        IT-213 lines 6-8: federal CTC plus additional CTC.
@@ -1753,22 +1776,19 @@ c    ded - specific deduction
      & +d(88)+d(89)+d(116)-ded-statax)
       amt=.06*xtinc                                 
       statax=statax+amt
-c https://www.kiplinger.com/taxes/new-york-stimulus-checks
-c https://www.tax.ny.gov/pit/empire-child-credit-payments.htm
-      if(law.eq.2021.and.d(105).eq.0.) then
-        rebate=.25d0*c(59)
-        rebate=rebate+ctcred*tablki(rbt22,4,agi,d)
-      else
-        rebate=0d0
-      endif
-      if(in(law,2021,2022).and.earncr+ctc.ge.100) then
-         rebat1=.25d0*c(59) 
-         rebat2=tablki(rebate23,4,ctc,d)*ctc
+c NY Tax Law 606(d)(8). A timely resident's supplement is 25%
+c of IT-215 line 16 after the household credit. Use the allowed
+c credit in cents so a subcent tax offset cannot break a tie.
+c Test the $25 minimum before rounding the payment itself.
+      rebate=0d0
+      if(law.eq.2021.and.extnd(30).le.0d0) then
+         eiccents=ny215round(100d0*earncr,100d0*earncr)
+         rebat1=0d0
+         if(eiccents.ge.10000d0) rebat1=anint(.25d0*eiccents)/100d0
+c Retain the separate Empire State child payment calculation.
+         rebat2=0d0
+         if(ctc.ge.100d0) rebat2=tablki(rebate23,4,ctc,d)*ctc
          rebate=rebatef(rebat1+rebat2,law,2021,2022)
-      if(extnd(30).gt.0)          
-     & rebate=rebatef(rebat1+rebat2,law,2022,2022)
-      else
-         rebate=0d0
       endif
       statax=statax-rebate
 c the rebate is in v40, as in nytax for 2022 and later

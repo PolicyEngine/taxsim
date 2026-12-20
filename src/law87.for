@@ -1663,10 +1663,11 @@ c first so the ordinary call sets the federal rate outputs.
          if(oldkids) then
             nrate=int(rawrate)
             call eiccount(d,lawyr,eicinc,eicold,rtbs,nold,nrate,
-     &                    .true.)
+     &                    .true.,.true.)
          endif
       endif
-      call eiccount(d,lawyr,eicinc,earncr,rtbs,nfedeic,nfedeic,.false.)
+      call eiccount(d,lawyr,eicinc,earncr,rtbs,nfedeic,nfedeic,
+     &              .false.,.true.)
       eicme=earncr
       call eicage(lawyr,d,eicf)
       earncr=earncr*eicf

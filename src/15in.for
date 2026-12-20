@@ -1,5 +1,4 @@
       subroutine intax77(d,c,statax,law)                                  
-c guessed at 2024 eicrate
       implicit double precision (A-H,O-Z)                                       
       parameter(last=2025,las=1)
       integer sep                                                               
@@ -13,37 +12,39 @@ c guessed at 2024 eicrate
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       dimension d(255),c(255),eld1(2,4), eld2(2,4)                      
-      dimension ptab(2,9),rate(1977:last),eicrate(2021:last)                                       
+      dimension ptab(2,9),rate(1977:last)
       dimension  crmax(2011:2022,0:2), ymax(2011:2022,0:2)                      
       dimension rtbase(2011:2022,0:2), rtless(2011:2022,0:2)                    
-c Indiana's own schedule, 2011-21, continuous. 2021 is 9 percent
-c of the pre-expansion federal schedule. Keep its rates and
-c maxima before applying 9% (Rev. Proc. 2020-45 sec. 3.07).
-      double precision cutoff(0:2)
-      data cutoff/15900d0,42100d0,47900d0/
+c Indiana's continuous schedule through 2022. In 2021 and 2022
+c apply 9% and 10% after computing the credit at federal rates
+c with no joint increment (Rev. Procs. 2020-45, sec. 3.07 and
+c 2021-45, sec. 3.06). The state has its own income limits.
+      double precision cutoff(0:2,2021:2022)
+      data cutoff/15900d0,42100d0,47900d0,
+     &            16400d0,43450d0,49399d0/
       data crmax/
      &  42.0d0,  43.0d0,44.0d0,2*45.0d0,2*46.0d0,47.d0,2*48.d0,
-     &  543.d0,las*56.d0,
+     &  543.d0,560.d0,
      1   279.0d0, 285.0d0, 293.0d0,297.0d0,302.d0,304.d0,306.d0,311.d0,
-     1   317.0d0, 323.0d0,3618.d0,las*313.d0,
+     1   317.0d0, 323.0d0,3618.d0,3733.d0,
      2   460.0d0, 471.0d0, 483.0d0,491.0d0,499.d0,501.d0,505.d0,514.d0,
-     2   525.0d0, 533.0d0,5980.d0,las*616.d0/
+     2   525.0d0, 533.0d0,5980.d0,6164.d0/
       data ymax/
      &  7600.0d0, 7800.0d0, 8000.0d0, 8200.0d0,3* 8400.d0,8500.d0,
-     &  8650.0d0, 8900.0d0, 8880.d0,las*9250.d0,
+     &  8650.0d0, 8900.0d0, 8880.d0,9160.d0,
      1 16750.0d0,17150.0d0,17550.0d0,17900.0d0,2*18200.d0,18350.d0,
-     1 18750.0d0,19100.0d0,19350.0d0,19520.d0,las*20200.d0,
+     1 18750.0d0,19100.0d0,19350.0d0,19520.d0,20130.d0,
      2 16750.0d0,17150.0d0,17600.0d0,17950.0d0,2*18200.d0,18400.d0,
-     2 18700.0d0,19050.0d0,19350.0d0,19520.d0,las*20200.d0/
+     2 18700.0d0,19050.0d0,19350.0d0,19520.d0,20130.d0/
 
       data rtbase/
-     & 10*.006885d0,.0765d0,.006885d0,
-     1 10*.030600d0,.34d0,.030600d0,
-     2 10*.036000d0,.40d0,.036000d0/
+     & 10*.006885d0,2*.0765d0,
+     1 10*.030600d0,2*.34d0,
+     2 10*.036000d0,2*.40d0/
       data rtless/
-     & 10*.006885d0,.0765d0,.006885d0,
-     1 10*.014382d0,.1598d0,.014382d0,
-     2 10*.018954d0,.2106d0,.018954d0/
+     & 10*.006885d0,2*.0765d0,
+     1 10*.014382d0,2*.1598d0,
+     2 10*.018954d0,2*.2106d0/
 
       data eld1/ 1000.0d0, 65.0d0,3000.0d0, 35.0d0,10000.0d0,                   
      & 25.0d0,1.e20,0.0d0/                                                      
@@ -55,7 +56,6 @@ c added top bracket without access to any docs
      &.20d0, 5000.0d0, .10d0,1d20,0d0 /                                                  
       data rate/3*.02d0,3*.019d0,4*.03d0,.032d0,27*.034d0,2*.033d0,             
      & 5*.0323d0,.0323d0,.0315d0,.0305d0,las*.03d0/
-      data eicrate/.09d0,3*.1d0,las*.1d0/                                                               
 
       rt = rate(law)                                                            
       mst = int(d(2))                                                        
@@ -190,7 +190,6 @@ c 60    continue
                                                                
 c Since 1999, Earned Income Credit: Schedule IN-EIC.                            
       earncr = 0.
-      earny=c(37)
       if(law.ge.1999.and.law.le.2002                                            
      &   .and.d(225).gt.0.and.(c(37).ge..8*c(65)
      &   .or.c(65).lt.1.d0).and.c(65).lt.12000) then
@@ -199,7 +198,7 @@ c Since 1999, Earned Income Credit: Schedule IN-EIC.
          earncr =  .06*c(59)                                                 
       else if(law.ge.2009.and.law.le.2010) then                              
          earncr =  .09*c(59)                                               
-      elseif(in(law,2011,2021)) then
+      elseif(in(law,2011,2022)) then
 c Schedule IN-EIC uses federal qualifying children. Indiana's
 c separate table stops at two (IC 6-3.1-21-6).
          ieic=min(2,int(d(225)))
@@ -213,37 +212,33 @@ c separate table stops at two (IC 6-3.1-21-6).
          ym = ymax(law,ieic)
          rtbs = rtbase(law,ieic)
          rtlw = rtless(law,ieic)
-         modagi=eicagin(d,c)
-c 2021 IT-40 checklist and Worksheets A/B. The investment
-c ceiling is inclusive. Earnings and modified AGI must each
-c be strictly below the applicable limit, before rounding.
-         if(law.eq.2021) then
+         call eicagin(d,c,law,earny,modagi)
+c 2021 IT-40 checklist and 2022 Publication EIC, pp. 4, 12-17.
+c https://forms.in.gov/Download.aspx?id=15432
+c Worksheet 1 counts only passive Schedule E activities. Earnings
+c and modified AGI must each be below the limit before rounding.
+         if(law.ge.2021) then
             call eicinvest(d,c,disqy,tol)
-            if(disqy-3650d0.gt.tol) elig=0d0
+            fdiv=0d0
+            if(law.eq.2021) then
+               if(disqy-3650d0.gt.tol) elig=0d0
+               fdiv=eicdiv()
+               if(int(d(101)).le.1986.or.int(d(101)).eq.2001.or.
+     &            int(d(101)).eq.2002) fdiv=0d0
+            else
+               if(dnint(100d0*disqy).gt.380000d0) elig=0d0
+            endif
             call dolsum(d,c,law,etol,atol)
-            fdiv=eicdiv()
-            if(int(d(101)).le.1986.or.int(d(101)).eq.2001.or.
-     &         int(d(101)).eq.2002) fdiv=0d0
-            if(cutoff(ieic)-earny.le.etol.or.
-     &         cutoff(ieic)-(modagi-fdiv).le.atol) elig=0d0
+            if(cutoff(ieic,law)-earny.le.etol.or.
+     &         cutoff(ieic,law)-(modagi-fdiv).le.atol) elig=0d0
          endif
          eicpo=rtlw*max(0d0,max(modagi,earny)-ym)
          earncr=elig*max(0d0,min(rtbs*earny,crm-eicpo))
          if(law.eq.2021) earncr=.09d0*earncr
-      elseif(law.gt.2021) then 
-c 2022 Schedule IN-EIC requires a federal EIC and applies
-c the same table to all families with two or more children.
-         if(c(59).gt.0d0.and.c(179).le.3800) then
-            d7=d(7)
-            children=d(225)
-            d(7)=1
-            d(225)=min(children,2d0)
-            call eiccr(d,law,agi,earny,earncr,rtbs)
-            earncr=eicrate(law)*earncr
-            d(7)=d7
-            d(225)=children
-            call eiccr(d,law,agi,earny,dummy,rtbs)
-         endif
+c 2022 Worksheets A and B subtract 10% of federal AMT and
+c limit the result to 10% of the federal credit.
+         if(law.eq.2022) earncr=.10d0*min(c(59),
+     &                                max(0d0,earncr-c(70)))
       endif
       credit = pcred + ecred + earncr
 c  negative tax is refunded; 2/13/91 new accounting for refundable credit
@@ -353,8 +348,9 @@ c Elderly credits for all years
          if(d(9).gt.1.and.mst.eq.2)ecred=ecred + 40.                        
       endif                                                                   
 
-c Earned Income Credit: Schedule IN-EIC.                            
-      earncr=.1*c(59)
+c HEA 1001 sec. 100. Schedule IN-EIC A-1 and A-3 use the
+c federal credit directly from 2023 (no state worksheets).
+      earncr=.10d0*c(59)
       credit=ecred+earncr
       statax = statax - credit
 
@@ -362,9 +358,9 @@ c The automatic taxpayer refunds ended in 2022 (see intax77).
       rebate=0d0
       return                                                                    
       end                                                                       
-      double precision function eicagin(d,c)
+      subroutine eicagin(d,c,law,earny,modagi)
 c Publication EIC, Worksheet 3: modified AGI for Indiana's credit,
-c 2011-21. Capital losses count in full (line 3) and business losses
+c 2011-22. Capital losses count in full (line 3) and business losses
 c at 75% (line 12). Schedule C stands alone (line 5). Rental real
 c estate, partnerships and S corporations combine first (lines
 c 7-10), so otherprop and scorp, both in c(8), offset each other.
@@ -374,6 +370,7 @@ c losses that count in full (lines 13-16).
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       dimension d(255),c(255),dd(255)
+      double precision modagi
 c Option 49 drops one input from the federal return and restores it
 c after, so c() excludes it but d() has it back (see eicmagi).
       dd = d
@@ -382,5 +379,14 @@ c after, so c() excludes it but d() has it back (see eicmagi).
       semp = dd(17)+dd(211)+dd(214)+dd(212)+dd(215)
       bloss=max(0d0,-semp)+max(0d0,-c(8))
       caploss=max(0d0,-c(6))
-      eicagin=max(0d0,c(2)+caploss+.75d0*bloss)
+      if(law.eq.2022) then
+c Step 6 and Worksheet B use wages and net SE earnings, excluding
+c nonprop in c(37). Start Worksheet 3 without the dividend marker.
+         earny=max(0d0,dd(11)+semp-.5d0*c(175))
+         fagi=cleanfagi(d,c)
+      else
+         earny=c(37)
+         fagi=c(2)
+      endif
+      modagi=max(0d0,fagi+caploss+.75d0*bloss)
       end

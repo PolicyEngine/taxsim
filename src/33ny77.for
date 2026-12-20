@@ -475,7 +475,7 @@ c     bracket rates
       dimension strate1(2021:2021),strate2(2021:2021),
      & strate3(2021:2021),strate4(2021:2021),
      & strate5(2021:2021),strate6(2021:2021)
-      logical in,hhsep86,childless21,oldt,olds
+      logical in,childless21,oldt,olds
       logical filed215
       double precision modagi,agi215,ny215round,ny215sum
 
@@ -1346,7 +1346,6 @@ c for 1988 +
 c CREDITS                                     
 c     household credit: not refundable.                                         
       hcred=0.                                                                  
-      hhsep86=.false.
 c IT-201 line 40 uses the same line 19a as IT-215, including
 c when the earned income credit itself has phased out.
       childless21=.false.
@@ -1368,25 +1367,19 @@ c tie as the exact threshold for the lookup, including $25,000.
             endif
             hcred=(tablki(htab1,5,hhagi,d)
      &            +xif(law.ge.1982,5.0d0))/sep         
-         else if(law.ge.1986.and.mst.eq.6.and.x(4).eq.6) then
-c The per-person schedule began in 1986. Federal AGI replaced
-c New York AGI in 1987 (TSB-M-87(9)I).
-            if(law.eq.1986) then
-c IT-220 needs the real property credit calculated below.
-               hhsep86=.true.
-            else
-               hhagi=fedagi
+c Defer 1986 until IT-220 below. Federal AGI replaced New York
+c household gross income in 1987 (TSB-M-87(9)I).
+         else if(law.ge.1987.and.mst.eq.6.and.x(4).eq.6) then
+            hhagi=fedagi
 c 2020 IT-201 Table 3, Note 4 includes the A-011 UI add-back.
-               if(law.eq.2020) hhagi=agieic
-               hcred=hhsepny(law,hhagi,2+int(d(8)),hhca)
-            endif
-         else if(law.ge.1986) then
+            if(law.eq.2020) hhagi=agieic
+            hcred=hhsepny(law,hhagi,2+int(d(8)),hhca)
+         else if(law.ge.1987) then
             hhagi=fedagi
 c 2020 IT-201-I uses recomputed federal AGI (including A-011 UI).
             if(law.eq.2020) hhagi=agieic
             if(filed215) hhagi=agi215
             ih=int(d(7)+d(8))
-            if(law.eq.1986) ih=int(c(68))
             hcred=hhcredny(d,c,law,hhagi,mst,sep,ih,hhca)
          endif                                                                 
       endif
@@ -1495,19 +1488,35 @@ c 1979 property tax deduction cannot also claim IT-214.
 c 2021 IT-214. Claimable dependents remain ineligible.
       if(law.eq.2021.and.d(105).gt.0) pcred=0d0
 
-      if(hhsep86) then
-c 1986 IT-220 lines 1-2, 22 and 24-27. Include the dividend
-c exclusion and capital gain deduction, then subtract the separate
-c deduction and NY tax after the specified credits.
-         hhpref=max(0d0,d(12)-c(4))+c(7)+d(81)
+      amt=0d0
+      if(law.eq.1986) then
+c IT-220 lines 1-2. Form 6251 includes the dividend exclusion
+c and the net capital gain deduction even without federal AMT.
+         hhpref=c(7)
+         if(i49.ne.81) hhpref=hhpref+d(81)
+         if(i49.ne.83) hhpref=hhpref+d(83)
+         if(i49.ne.88) hhpref=hhpref+d(88)
+         if(i49.ne.89) hhpref=hhpref+d(89)
+         if(i49.ne.116) hhpref=hhpref+d(116)
+         if(i49.ne.12) hhpref=hhpref+max(0d0,d(12)-eicdiv()-c(4))
+c Lines 22-28. IT-201 line 53 less care and property credits.
+c The household credit on line 54 does not reduce this offset.
          hhtax=max(0d0,taxbc-chcr-pcred)
-         hhmin=max(0d0,hhpref-2500d0-hhtax)
-c IT-201 Worksheet II adds minimum taxable income to NY income.
-c Line 47 includes federal age exemptions plus the other spouse's
-c own exemption when combining the two returns.
-         hcred=hhsepny(law,agi+hhmin,1+int(c(68)),hhca)
-         hcred=min(hcred,statax)
-         statax=statax-hcred
+         xtinc=max(0d0,hhpref-5000d0/sep-hhtax)
+         amt=.06d0*xtinc
+c IT-201 Worksheets I and II add minimum taxable income to NY
+c income. Separate filers combine both spouses' exemptions.
+         if(int(d(105)).ne.1) then
+            hhagi=agi+xtinc
+            ih=int(c(68))
+            if(mst.eq.6.and.x(4).eq.6) then
+               hcred=hhsepny(law,hhagi,1+ih,hhca)
+            else
+               hcred=hhcredny(d,c,law,hhagi,mst,sep,ih,hhca)
+            endif
+            hcred=min(hcred,statax)
+            statax=statax-hcred
+         endif
       endif
 
 c New York State earned income credit - refundable                              
@@ -1733,13 +1742,13 @@ c there is a difference between 1994 code and 1997 code for 'xtinc' place
 c this diff gives diff in the results for minimum income tax                    
 c    ded - specific deduction                                                   
 c IT-220 repealed from 2014 (Laws of 2014, Ch. 59, Part J).
-      amt=0d0
-      if(law.le.2013) then
+c For 1986 use the IT-220 computed with the household credit.
+      if(law.le.2013.and.law.ne.1986) then
          ded=5000.d0/sep
          xtinc=max(0d0,d(81)+d(83)+d(88)+d(89)+d(116)-ded-statax)
          amt=.06d0*xtinc
-         statax=statax+amt
       endif
+      statax=statax+amt
 c NY Tax Law 606(d)(8). A timely resident's supplement is 25%
 c of IT-215 line 16 after the household credit. Use the allowed
 c credit in cents so a subcent tax offset cannot break a tie.

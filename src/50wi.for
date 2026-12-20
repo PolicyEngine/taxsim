@@ -67,6 +67,56 @@ c spouse age because taxsim imputes 40 for ages below one year.
       if(d(105).gt.0d0) wihage=d(205).ge.62d0
       end
 
+      subroutine wimfsd(law,d101,agi,stepped,stded,stdmax,por,excess)
+c Wisconsin separate returns. Wis. Stat. 71.02(2)(km)2m (1986),
+c then 71.05(22). Index each dollar parameter to the nearest $10.
+      implicit none
+      integer law
+      logical stepped
+      double precision d101,agi,stded,stdmax,por,excess,base,y,edge,lo
+      double precision eicdiv,fdiv
+      double precision start(1986:2025),cap(1986:2025)
+      data start/
+     & 13*4750,4830,
+     & 6920,7160,7350,7480,7640,7850,8130,8440,8610,9070,
+     & 8940,9040,9380,9540,9690,9850,10140,10250,10450,10730,
+     & 10920,11060,11640,12600,13060,13390/
+      data cap/
+     & 3420,3590,11*4230,4300,
+     & 6160,6370,6540,6660,6810,6990,7240,7520,7660,8080,
+     & 7960,8050,8350,8490,8620,8770,9030,9130,9300,9550,
+     & 9720,9850,10370,11220,11630,11930/
+      stdmax=cap(law)
+      base=start(law)
+      por=.19778d0
+      if(law.eq.1986) por=.10667d0
+      if(law.eq.1987) por=.125d0
+c Remove the CSV dividend marker without rounding sub-cent steps
+c in default continuous mode.
+      fdiv=0d0
+      if(int(d101).ge.1987) fdiv=eicdiv()
+      y=agi-fdiv
+c Form 1 tables from 2002. Use the midpoint of the printed $500
+c band, including any short first band. The first reduced band
+c can begin before the Form 1-ES phaseout, especially in 2022.
+      if(stepped.and.law.ge.2002) then
+         y=anint(y)
+         edge=base
+         if(law.eq.2020.or.law.eq.2021.or.law.eq.2023)
+     &      edge=base-1d0
+         if(law.eq.2022.or.law.eq.2024) edge=500d0*aint(base/500)
+         if(y.ge.edge) then
+            lo=500d0*aint(y/500)
+            y=(max(edge,lo)+lo+500d0)/2d0
+         endif
+      endif
+      excess=max(0d0,y-base)
+      stded=max(0d0,stdmax-por*excess)
+      if(stepped.and.law.ge.2002) stded=anint(stded)
+c The 1986 statute also has a cutoff just before the formula zero.
+      if(stepped.and.law.eq.1986.and.y.gt.36810d0) stded=0d0
+      end
+
       subroutine witax23(d,c,statax,law,spec67)
 c https://docs.legis.wisconsin.gov/misc/lfb/informational_papers/january_2023/0002_individual_income_tax_informational_paper_2.pdf
 c chcr from str 13mar2024 tuimax,aif guessed
@@ -85,41 +135,27 @@ c xyz from https://learn.valur.com/wisconsin-income-tax/
      & ,excess,por,stdmax,numold,retinc,tablea,pos,hcrd
       dimension d(255),c(255)
       dimension aif22(2022:last)
-      dimension std22(3,4)
-c frp, std ded tables topnumber,ylastequaltotop,ylastnonzero.
-c actual table isn't linear, should find true formula or estimate
-      data std22/
-     & 11790d0,16750d0,114750d0,  21820d0,24250d0,134750d0,
-     & 10370d0,11750d0, 63750d0,  15230d0,16750d0,114750d0/
       data aif22/1d0,1.083d0,las*1.1223d0,1.1526/
 
-c Standard Deduction 
-c https://taxsim.nber.org/historical_state_tax_forms/WI/0002%20-%20Individual%20Income%20Tax%20(Informational%20Paper%202).pdf
-      dimension stdpoa(4)
-      data stdpoa/.12d0,.19778d0,.19778d0,.22515/
-
-c startofphaseout,maxstd,phaseoutrate
-      dimension stda(3,4,2023:last),stdha(2023:last)
+c Start of phaseout, maximum and rate. Separate returns use wimfsd.
+      dimension stda(3,3,2023:last),stdha(2023:last)
       data stda/
      3 18399, 12760, .12000d0, 
      j 26549, 23620, .19778d0, 
-     d 12599, 11220, .19778d0,
-     h 18399, 16480, .12000d0,
+     h 18399, 16480, .22515d0,
      4 19069, 13230, .12000d0,
      j 27519, 24490, .19778d0,
-     d 13059, 11630, .19778d0,
      h 19069, 17090, .22515d0,
      5 19550, 13560, .12000d0,
      j 28210, 25110, .19778d0,  
-     d 13390, 11930, .19778d0,
-     h 19550, 17520, .12000d0/
+     h 19550, 17520, .22515d0/
 
        data stdha/54500,56500,57210/
 
-c msts for s,j,sep. msta for s,j,sep,h
+c msts for s,j,sep. msta for s,j,h with zero for separate.
       dimension msts(7),msta(7)
       data msts/1,2,3,1,1,3,1/
-      data msta/1,2,3,4,1,3,1/
+      data msta/1,2,0,3,1,0,1/
 
 c Higher Education Tuition Expenses 2022 phaseouts are indexed.
       dimension tuia(2,3),tuimax(2022:last)
@@ -238,19 +274,14 @@ c Taxable Income
 
 c Sliding Scale Standard Deduction
       m=msta(int(d(2)))
-      excess=max(0d0,agi-stda(1,m,law))
-      if(m.eq.4.and.agi.lt.stdha(law)) then
-         por=stdpoa(4)
-         stdmax=stda(2,m,law)
-         stded=max(0d0,stdmax-por*excess)
+      if(m.eq.0) then
+         call wimfsd(law,d(101),agi,extnd(88).gt.0d0,stded,stdmax,por,
+     &               excess)
       else
-         if(m.eq.4) then 
-            por=stdpoa(1)
-            stdmax=stda(2,1,law)
-         else
-            por=stdpoa(m)
-            stdmax=stda(2,m,law)
-         endif
+         if(m.eq.3.and.agi.ge.stdha(law)) m=1
+         excess=max(0d0,agi-stda(1,m,law))
+         stdmax=stda(2,m,law)
+         por=stda(3,m,law)
          stded=max(0d0,stdmax-por*excess)
       endif
 

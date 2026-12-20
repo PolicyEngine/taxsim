@@ -273,6 +273,7 @@ c Without dates assume equal periods as owner and tenant.
       owner=0d0
       if(d51.gt.0d0) owner=1d0
       if(d51.gt.0d0.and.d(160).gt.0d0) owner=.5d0
+      senior=d(9)+d(10).gt.0d0
       pcred=0d0
       if(in(law,1985,1989).and.ptax.gt.0d0) then
 c P.L. 1985 c.304 sec. 8 and NJ-1040-H. Spouses filing
@@ -294,6 +295,14 @@ c Sec. 6 refunds only the excess at the lowest tax rate.
             pcred=.02d0*max(0d0,pded-taxic)
             taxic=max(0d0,taxic-pded)
             taxinc=taxic
+         endif
+c Secs. 13 and 15. The refundable tenant credit is in addition
+c to either the nonfiler refund or the deduction and its excess.
+c Prorate for time renting, then split between separate returns.
+         if(d(160).gt.0d0) then
+            rentamt=65d0
+            if(senior) rentamt=100d0
+            pcred=pcred+rentamt*(1d0-owner)/sep
          endif
       elseif(law.le.1984) then
 c The 1977 Division of Taxation report, p. 25, uses equalized
@@ -327,7 +336,6 @@ c Calculate tax assuming property tax will be credit
 c Homestead Property Tax Rebate. For spouses sharing a home,
 c reconstruct joint payments from equal shares and assume no
 c other spouse income. Apply the separate share after the caps.
-      senior=d(9)+d(10).gt.0d0
       ylim=35000d0
       if(m.eq.2.or.mst.eq.5.or.sep.eq.2) ylim=70000d0
       if(in(law,1990,2002).and.ptax.gt.0d0.and.

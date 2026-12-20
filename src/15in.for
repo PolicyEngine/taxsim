@@ -65,17 +65,15 @@ c AGI
       agi = max(0.0d0,c(2)-d(22))                                       
 c Social Security Benefits are not taxable in Indiana                           
       agi = agi - c(79)      
-c 2020 unemployment compensation                                                
-      if(law.eq.2020) agi = agi + d(82) - c(78)                         
+c Add back only unemployment excluded federally ($2,400 per
+c recipient in 2009). IT-40 Schedule 1, line 7, boxes A - B.
+c https://forms.in.gov/download.aspx?id=7505
+      if(law.eq.2009.or.law.eq.2020) agi = agi + d(82) - c(78)
 c 2020 fed. stded+ cash $300 contribution                                       
       if(law.eq.2020.and.c(26).lt.1.d0)                                    
      & agi = agi + c(235)
       if(law.eq.1981) agi=agi+divexc(d,c,law)-min(d(12),100.*        
      & d(7))                                                                 
-c 2009 you must add back the unemployment compensation                          
-c not included on your federal tax return                                       
-      if(law.eq.2009.and.d(82).gt.0.0d0)                                     
-     & agi = agi + min(d(82),d(7)*2400.0d0)                               
 c Nontaxable portion of unemployment compensation                               
       if(d(82).gt.0.0d0) then                                                
          untax = 12000.                                                         
@@ -121,11 +119,16 @@ c Deductions
       deduc = dedr + dedei+dedown                  
 c Exemptions                                                                    
       exemp=0.                                                                  
-c Additional exemptions for elderly are correct                                 
+c Both d(7) and c(68) omit a dependent filer. Before 1987 the
+c federal exemption included self. Indiana still allows it.
+c https://www.irs.gov/pub/irs-prior/i1040--1979.pdf#page=7
+c https://forms.in.gov/download.aspx?id=2407 (IT-40P, line 9)
+c https://www.in.gov/dor/files/ib117.pdf#page=2
+      filers=d(7)+d(105)
       if(law.le.1979) then                                                      
-        exemp=(d(7)+d(9))*1000.+(d(8)+d(10))*500.                   
+        exemp=(filers+d(9))*1000d0+(d(8)+d(10))*500d0
       else if(law.ge.1980.and.law.le.1984) then                                 
-        exemp=(c(68)+d(9))*500.                                         
+        exemp=(d(105)+c(68)+d(9))*500d0
         if(mst.eq.2) then                                                       
           xtra1=twn((agi/3)-500.d0,0.0d0,500.0d0)                               
           xtra2=twn(((agi*2)/3)-500.d0,0.0d0,500.0d0)                           
@@ -135,7 +138,7 @@ c Additional exemptions for elderly are correct
         endif                                                                   
         exemp=exemp+xtra                                                        
       else if(law.eq.1985.or.law.eq.1986) then                                  
-        exemp=c(68)*1000.d0                                                
+        exemp=(d(105)+c(68))*1000d0
       else if(law.ge.1987) then                                                 
         exemp=(d(105)+c(68)+d(9)+d(10))*1000.d0                   
 c Beginning in 1997 , an additional exemption of $500 is allowed for            
@@ -240,23 +243,23 @@ c the same table to all families with two or more children.
       credit = pcred + ecred + earncr
 c  negative tax is refunded; 2/13/91 new accounting for refundable credit
       statax = statax - credit 
-c 2012 year only -- Automatic Taxpayer Refund Credit
-      if(law.eq.2012.and.statax.gt.0) then
-         credit = credit + 111*d(7)
-         statax = statax - 111*d(7)
+c IT-40 line 14 assumes timely 2011 and 2012 resident returns.
+c Step 3 requires positive modified liability. Compare cents
+c so the .001 dividend alone cannot trigger a refund.
+c https://forms.in.gov/download.aspx?id=10879#page=10
+      if(law.eq.2012.and.dnint(statax*100d0).gt.0d0) then
+         credit = credit + 111d0*filers
+         statax = statax - 111d0*filers
       endif                                   
 c  negative tax is refunded; 2/13/91 new accounting for refundable crdt         
       if(law.ge.1980.and.law.le.1994)                                           
      & statax = statax-min(d(38),max(statax,0.0d0))                          
 c The Solar and Wind Energy Carry-Over Credit has been repealed since 1995.     
 c Therefore, no additional carryover credits are allowed.
-c Rebate
-      if(law.ge.2020.and.d(105).eq.0.d0) then
-         rebate=325.d0*d(7)
-         rebate=rebatef(rebate,law,2020,2022)
-      else
-         rebate=0d0
-      endif
+c Both refunds ($125 and $200) follow the timely 2020 return.
+c The dependent restriction applies only to the nonfiler route.
+c https://www.in.gov/dor/files/ib110.pdf#page=2
+      rebate=rebatef(325d0*filers,law,2020,2022)
       statax=statax-rebate
       return                                                                    
       end                                                                       
@@ -349,13 +352,8 @@ c Earned Income Credit: Schedule IN-EIC.
       credit=ecred+earncr
       statax = statax - credit
 
-c Rebate
-      if(d(105).eq.0.d0) then
-         rebate=325.d0*d(7)
-         rebate=rebatef(rebate,law,2020,2022)
-      else
-         rebate=0d0
-      endif
+c The automatic taxpayer refunds ended in 2022 (see intax77).
+      rebate=0d0
       return                                                                    
       end                                                                       
       double precision function eicagin(d,c)

@@ -539,7 +539,10 @@ c through 2013, $10 through 2017. Extra $40 for age or blindness.
       per=20d0
       if(law.ge.2014) per=10d0
       if(law.ge.2018) per=0d0
-      gcred=per*(d(7)+d(8))+40d0*(d(9)+d(10))
+c Form 740, Section B, 1(a). Check Regular even if claimed
+c on a parent's return. See also 2013 Ky. Acts ch. 119 sec. 16.
+c https://apps.legislature.ky.gov/law/acts/13RS/actsmas.pdf#page=605
+      gcred=per*(max(1d0,d(7))+d(8))+40d0*(d(9)+d(10))
       statax=max(0d0,taxbc-gcred)
       if(d(2).ne.2.or.agi.le.0d0) return
 

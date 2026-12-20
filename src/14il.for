@@ -15,6 +15,7 @@ c https://support.taxslayer.com/hc/en-us/articles/360029397931-What-s-new-in-202
 c guessed eirt
       implicit double precision (A-H,O-Z)        
       parameter(last=2025,las=1)                               
+      logical eligible
       common/data51/d51
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
      &earncr,credit,rt,taxbc,rebate,solcrd,ctc,gcred,amt,fedtax,
@@ -40,21 +41,24 @@ c     if(law.ge.1982)agi=agi-penson
 c Social Security benefits are not taxable in Illinois                          
       agi = agi - c(79)                                                    
 c Exemptions                                                                    
-      if(law.le.1989) then                                                      
-        exemp=c(68)*xmp(law)                                               
-      else if(law.ge.1990) then                                                 
-        exemp = xmp(law)*c(68)+1000.*(d(9)+d(10))                    
-      endif                                
+c IL-1040 line 10a. Since 1992 a dependent loses only the
+c basic amount above that year's threshold. Compare cents to
+c ignore the .001 dividend included in Illinois base income.
+c https://www.ilga.gov/legislation/ilcs/fulltext?DocName=003500050K204
+      exemp=c(68)*xmp(law)
       if(d(105).gt.0.d0) then                                                
-c If d105>0 and your Illinois agi=<$2175, your exemption allowance is $2175.    
-c If income is greater than $2175, your exemption allowance is 0.               
-         if(agi.le.xmp(law)) then                                               
-            exemp = xmp(law)                                                    
-         else                                                                   
-            exemp = 0.d0                                                        
-         endif                                                                  
+         exemp=0d0
+         if(law.lt.1992.or.dnint(100d0*agi).le.100d0*xmp(law))
+     &      exemp=xmp(law)
       endif 
-      if(law.ge.2017.and.c(2).gt.250000.d0*d(7)) exemp=0.d0
+      if(law.ge.1990) exemp=exemp+1000d0*(d(9)+d(10))
+c 35 ILCS 5/204(g) and Schedule ICR use federal AGI. Only
+c spouses filing jointly have a $500,000 ceiling.
+c https://www.ilga.gov/legislation/ilcs/fulltext?DocName=003500050K208
+      eligible=.true.
+      if(law.ge.2017) eligible=cleanfagi(d,c)-250000d0*
+     &   max(1d0,d(7)).le.childtol(d,c,law,.false.,0d0)
+      if(.not.eligible) exemp=0d0
       ptax=0.                                                                   
       if(law.ge.1983.and.law.le.1990) then                                      
 c Former IITA 203(a)(2)(L) subtracts principal residence tax.
@@ -68,23 +72,17 @@ c subtraction to which you would normally be entitled.
       taxbc=statax                                                   
 c Since 1991 Tax credit for Illinois property tax paid                          
       pcred=0.                                                                  
-      if(law.ge.1991) then                                                      
 c IITA 208 credits 5% of tax paid on the principal residence.
-         pcred=min(statax,.05d0*d51)
-c  2017+ c(2) should be le $250000.*d(7)                                
-         if(law.ge.2017.and.c(2).gt.250000.*d(7)) pcred = 0.            
-      endif                                                                     
+      if(law.ge.1991.and.eligible) pcred=min(statax,.05d0*d51)
       statax=statax-pcred                                                       
       gcred=d(34)                                                            
       statax=max(0.0d0,statax-gcred)                                           
 c Since 2000 Education Expense Credit - non-refundable                          
       edcred = 0.                                                               
-      if(law.ge.2000) then                                                      
+      if(law.ge.2000.and.eligible) then
         edcred = .25*max(0.0d0,d(143)+d(144) - 250.)                      
         if(law.le.2016) edcred = min(500.0d0,edcred)                            
-        if(law.ge.2017.and.c(2).le.250000.*d(7)) then                   
-          edcred = min(750.0d0,edcred)                                          
-        endif                                                                   
+        if(law.ge.2017) edcred = min(750.0d0,edcred)
       endif                                                                     
       statax = max(0.0d0,statax-edcred)               
 c grant for elderly property taxes allowed?                                   
@@ -112,14 +110,6 @@ c after the property and education credits.
       statax=statax-earncr-ctc                                                  
       credit=pcred+gcred+earncr+edcred+ctc
       rebate=0
-      if(law.ge.2021.and.c(2).lt.d(7)*200000.d0) then
-        rebate = 50.d0*d(7)+min(300.d0,d(8)*100.d0)
-      endif
-      if(law.ge.2021.and.c(2).lt.d(7)*250000.d0) then 
-        rebate = rebate + min(300.d0,pcred)
-      endif
-      rebate=rebatef(rebate,law,2021,2022)
-      statax=statax-rebate
       return                                                                    
       end                                                                       
       subroutine iltax21(d,c,statax,law)         
@@ -128,6 +118,7 @@ c https://support.taxslayer.com/hc/en-us/articles/360029397931-What-s-new-in-202
 c guessed eirt
       implicit double precision (A-H,O-Z)        
       parameter(last=2025,las=1)                               
+      logical eligible
       common/data51/d51
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
      &earncr,credit,rt,taxbc,rebate,solcrd,ctc,gcred,amt,fedtax,
@@ -150,17 +141,17 @@ c Illinois does not tax retirement plans
       agi=agi-pension-d(22)-c(79)                                           
 
 c Exemptions                                                                    
-      exemp = xmp(law)*c(68)+1000.*(d(9)+d(10))                    
+c IL-1040 lines 10a-c and Schedule ICR, as in iltax77.
+      exemp=xmp(law)*c(68)
       if(d(105).gt.0.d0) then                                                
-c If d105>0 and your Illinois agi=<$2175, your exemption allowance is $2175.    
-c If income is greater than $2175, your exemption allowance is 0.               
-         if(agi.le.xmp(law)) then                                               
-            exemp = xmp(law)                                                    
-         else                                                                   
-            exemp = 0.d0                                                        
-         endif                                                                  
+         exemp=0d0
+         if(dnint(100d0*agi).le.100d0*xmp(law)) exemp=xmp(law)
       endif 
-      if(c(2).gt.250000.d0*d(7)) exemp=0.d0
+      exemp=exemp+1000d0*(d(9)+d(10))
+      agitol=childtol(d,c,law,.false.,0d0)
+      fagi=cleanfagi(d,c)
+      eligible=fagi-250000d0*max(1d0,d(7)).le.agitol
+      if(.not.eligible) exemp=0d0
 
       taxinc=max(0.0d0,agi-exemp)                                          
 
@@ -168,7 +159,7 @@ c If income is greater than $2175, your exemption allowance is 0.
       taxbc=statax              
                                      
 c Since 1991 Tax credit for Illinois property tax paid                          
-      if(c(2).le.250000*d(7)) then 
+      if(eligible) then
 c Schedule ICR, Section A credits 5% of residential tax paid.
           pcred=min(statax,.05d0*d51)
       else
@@ -181,7 +172,7 @@ c Schedule ICR, Section A credits 5% of residential tax paid.
 
 c Since 2000 Education Expense Credit - non-refundable                          
       
-      if(c(2).le.250000.*d(7)) then                   
+      if(eligible) then
          edcred = .25*max(0.0d0,d(143)+d(144) - 250.)                      
          edcred = min(750.0d0,edcred)                                         
       else
@@ -212,14 +203,15 @@ c Child Tax Credit
       endif
 
       credit=pcred+gcred+earncr+edcred+ctc
-      agitol=childtol(d,c,law,.false.,0d0)
-      fagi=cleanfagi(d,c)
-      if(law.ge.2021.and.fagi-d(7)*200000.d0.lt.-agitol) then
+c PA 102-0700 excludes dependents from the individual rebate
+c (212.1) but uses the property credit ceiling for 208.5.
+c https://www.ilga.gov/ftp/Public%20Acts/102/102-0700.htm
+      if(d(105).eq.0d0.and.fagi-d(7)*200000d0.lt.-agitol) then
         rebate = 50.d0*d(7)+min(300.d0,d(8)*100.d0)
       else
         rebate = 0.d0
       endif
-      if(c(2).lt.d(7)*250000) then 
+      if(eligible) then
 c IITA 208.5 includes credit above liability, up to $300.
         rebate = rebate + min(300.d0,.05d0*d51)
       endif

@@ -5,6 +5,7 @@ c guessed at eicr,xmp,agimax food aifit prc hyprc prop pt
       implicit double precision (A-H,O-Z)          
       parameter(last=2025,las=1)                             
       common/data51/d51
+      common/tratec/trate(1960:2026)
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
      &earncr,credit,rt,taxbc,rebate,solcrd,ctc,gcred,amt,fedtax,
      &rcred,refcrd,taxinh,taxinw,stath,statw
@@ -204,13 +205,15 @@ c in 1987 all taxpayers are allowed to deduct their federal income tax
       if(law.le.1982.or.law.eq.1987) then
         fedded=fedtax                                                           
       else if(law.eq.1983.or.law.eq.1984) then                                  
-        if(fedtax.le.5000.*d(7)) then                                        
-           fedded=fedtax                                                        
-        else if(fedtax.gt.5000*d(7).and.fedtax.le.10000*d(7)) then        
-           fedded=5000.*d(7)                                                 
-        else                                                                    
-           fedded=.5*fedtax                                                     
-        endif                                                                   
+c K.S.A. 79-32,120(c)(i)-(ii). A dependent is one filer (txp)
+c for both the federal income tax limit and the payroll tax caps.
+c https://www.kslegislature.gov/historical_data/minutes/1986/
+c 1985_H_Min_ATX_0204.pdf#page=10
+c Apply the limit to the Kansas share of federal liability.
+        share=0d0
+        if(fagi.gt.0d0) share=fedtax*(max(0d0,agi)/fagi)
+        fedded=min(share,max(5000d0*txp,.5d0*share))
+        fedtax=fedded
       else if(law.ge.1985.and.law.le.1986) then                                 
         fedded=fedtax*max(agi,0.0d0)/max(c(2),1.0d0)                       
       else
@@ -226,8 +229,15 @@ c you must take the stded on your Kansas return(through 2020)
           edm=max(0.0d0,d(49)+d(48)+d(47)-50.)                         
 c K-40 itemized deductions (1986 lines 48-49) limit wage FICA
 c and self-employment tax separately. socsec includes both.
-          soc=twn(wagefica(d,law),0d0,socmax(law)*d(7))
-          addtx=twn(c(175)+d(44),0.0d0,selfmx(law)*d(7))             
+c https://www.kslegislature.gov/historical_data/minutes/1988/
+c 1987_H_Min_TAX_0128.pdf#page=32
+          soc=wagefica(d,law)
+c The 1984 employee credit reduced withholding from 7% to 6.7%.
+c Use the same capped wages. Schedule SE already nets its credit.
+c https://www.irs.gov/pub/irs-prior/fw2--1984.pdf#page=8
+          if(law.eq.1984) soc=soc*(.067d0/trate(law))
+          soc=twn(soc,0d0,socmax(law)*txp)
+          addtx=twn(c(175)+d(44),0d0,selfmx(law)*txp)
           xitded=max(0.d0,c(24)-d(50)-c(20)+edm+soc+addtx)         
           if(law.ge.1979.and.law.le.1986)                                       
      &      xitded=xitded+min(c(25),100.*d(7))                          
@@ -567,12 +577,29 @@ c Kansas food sales tax refund
        if(d(159).le.10000.)                                                  
      &      fd=20.*twn(d(9)+d(10),0.0d0,d(7)+d(8))                  
       else if(law.ge.1986.and.law.le.1997) then                                 
-       if(d(159).lt.5000.)                                                   
-     &      fd=40.+30.*(d(7)+d(8)-1.)                                     
-       if(d(159).ge.5000..and.d(159).lt.10000.)                           
-     &      fd=30.+25.*(d(7)+d(8)-1.)                                     
-       if(d(159).ge.10000..and.d(159).le.13000.)                          
-     &      fd=20.+15.*(d(7)+d(8)-1.)                                     
+c K.S.A. 79-3633 and 79-3635 before the 1998 changes (secs. 32-33).
+c https://kslegislature.gov/historical_data/sessionlaws/1998/
+c 1998_O_SessionLaws_Chapter130.html
+c Use age 55 by year-end per 79-3633(d). Only blindness is
+c modeled for disability. K-40H lines 16-19 pay the full food
+c refund even when the household owes no income tax.
+c https://kslegislature.gov/historical_data/minutes/1998/
+c 1998_S_Min_ATX_0203.pdf#page=9
+         gcred=0d0
+         if(max(d(205),d(206)).ge.55d0.or.d(10).gt.0d0.or.
+     &      ndeplt(18,d).gt.0) then
+c Count the filer even if claimed elsewhere. Drop the .001 dividend
+c from household income when testing the inclusive $13,000 ceiling.
+            others=txp+d(8)-1d0
+            hhy=dnint(100d0*d(159))/100d0
+            if(hhy.lt.5000d0) then
+               gcred=40d0+30d0*others
+            else if(hhy.lt.10000d0) then
+               gcred=30d0+25d0*others
+            else if(hhy.le.13000d0) then
+               gcred=20d0+15d0*others
+            endif
+         endif
       else if(in(law,1998,2024)) then              
          kids = int(d(8) + d(9) + d(10))
          elders = 0
@@ -616,7 +643,10 @@ c partial refundability of eic is gotten wrong.
          eicref=0
       endif
       credno=min(statax,chcr+encred+pcred+fd+eicno)
-      if(law.le.2012) then
+      if(in(law,1986,1997).and.gcred.gt.0d0) then
+         credit=credno+gcred
+         statax=statax-credit
+      else if(law.le.2012) then
          statax = statax-credno
       else if(law.ge.2013) then
         statax = statax-credno-eicref

@@ -158,16 +158,30 @@ c Dividends exclude the artificial mill in taxsim.for.
       porate=min(1.d0,.1d0*steps)
       perc=statax*(1.d0-porate)
 
-c PA Child and Dependent Care Enhancement Tax Credit
-      if(law.eq.2022) then 
-         chcr=.3*c(197)
-      elseif(law.ge.2023) then 
-         chcr=1d0*c(197)
-         if(agi.le.43000) then 
-            chcr=min(chcr,1050*min(2d0,d(8)))
-         else
-            chcr=min(chcr, 600*min(2d0,d(8)))
+c Section 1603-W(a) requires a federal credit (2441 line 11).
+c Schedule DC, Section III uses line 9a for the amount even
+c when line 10 limits the credit. Option 73 makes it refundable.
+      chcr=0d0
+      allowed=c(53)
+      if(extnd(73).gt.0d0)
+     &   allowed=c(197)*max(0d0,1d0-extnd(57))
+c The synthetic dividend cannot by itself yield a cent of credit.
+      if(int(extnd(88)).eq.1) allowed=parnd(allowed)
+      if(law.ge.2022.and.anint(100d0*allowed).gt.0d0) then
+         chcr=c(197)
+c Section 1605-W fixes the Code at July 2022. When option 79
+c pairs PA with 2021, strip the temporary federal expansion.
+         if(int(d(101)).eq.2021) then
+            cost=min(c(204),3000d0*min(2,nfedcare(d)))
+            base=cleanfagi(d,c)
+            pct=max(.20d0,.35d0-max(0d0,base-15000d0)/2d5)
+            if(int(extnd(88)).eq.1)
+     &         pct=cdccrate(2022,base,childtol(d,c,law,.false.,0d0))
+            chcr=pct*cost
          endif
+         if(int(extnd(88)).eq.1) chcr=parnd(chcr)
+         if(law.eq.2022) chcr=.30d0*chcr
+         if(int(extnd(88)).eq.1) chcr=parnd(chcr)
       endif
 
 c Earned income credit

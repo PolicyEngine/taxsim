@@ -8,8 +8,39 @@
       endif
       return
       end
+
+c Form IN-111 lines 4-6 also set the IN-112 medical threshold.
+      subroutine vtdeductions(d,c,law,agi,exemp,stded)
+      implicit none
+      integer law,col
+      double precision d(255),c(255),agi,exemp,stded,filing
+      double precision amounts(5,2018:2025)
+c Columns are single/MFS, joint, HOH, age/blind and exemption.
+c Each filing status is indexed separately in the IN-111 chart.
+      data amounts/
+     & 6000,12000, 9000,1000,4150,
+     & 6150,12300, 9200,1000,4250,
+     & 6250,12500, 9400,1050,4350,
+     & 6350,12700, 9500,1050,4350,
+     & 6500,13050, 9800,1050,4500,
+     & 7000,14050,10550,1150,4850,
+     & 7400,14850,11100,1200,5100,
+     & 7650,15300,11450,1250,5300/
+
+      col=int(filing(int(d(2)),1.,2.,3.,1.))
+      stded=amounts(col,law)+amounts(4,law)*(d(9)+d(10))
+      exemp=amounts(5,law)*c(68)
+c 2019 Act 71 sec. 2. Subtract IN-111 line 6 from federal
+c Schedule A line 4 only if the federal return itemizes.
+c Use c(20) for the filed amount, including option 79 with
+c a pre-1977 federal year that lacks c(230).
+c There is no separate input for retirement community fees.
+      if(law.ge.2019.and.c(26).gt.0d0)
+     &   agi=agi-max(0d0,c(20)-exemp-stded)
+      end
+
       subroutine vttax77(d,c,statax,law)                                  
-c 2024 guesed at ntab,erate,xmp,stdaif,oldstd,tab23[sjh],ssbx,
+c 2024 estimates for ntab, erate, tab23[sjh], ssbx.
       implicit double precision (A-H,O-Z)                                       
       parameter(last=2025,las=1)
       logical in,isexe,agevars,depvars,ispuf
@@ -27,8 +58,7 @@ c 2024 guesed at ntab,erate,xmp,stdaif,oldstd,tab23[sjh],ssbx,
      &,tab18s(2,4), tab18h(2,4),tab18m(2,4)                                     
      &,erate(1988:last),ssbx(3,2018:last)
       dimension aif10(2010:2017)                                                
-      dimension tab06(2,3),xmp(2018:last),std(2018:last),                       
-     & aif18(2018:2022),oldstd(2018:last)                                       
+      dimension tab06(2,3),aif18(2018:2022)
       dimension tab23s(3,4),tab23j(3,4),tab23h(3,4)
       dimension tab24s(3,4),tab24j(3,4),tab24h(3,4)
       dimension tab25s(3,4),tab25j(3,4),tab25h(3,4)
@@ -41,14 +71,6 @@ c 2024 guesed at ntab,erate,xmp,stdaif,oldstd,tab23[sjh],ssbx,
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       data aif18/1.0d0,1.024d0,1.043d0,1.058d0,1.0906/                                
-c xmp "vermont personal exemption deduction" in instructions 
-      data xmp/4150.d0,4250.d0,2*4350.d0,4500.d0,4850d0,
-     4 5112d0,las*5300d0/
-c std,oldstd, "from the chart below" in instructions                                       
-      data std/6000.d0,6200.d0,6250.d0,6350.d0,6500.d0,7000d0,
-     4 7378d0,las*7650d0/                                 
-      data oldstd/3*1000.d0,1050.d0,1050.d0,1150d0,1212d0,
-     5 las*1250d0/                                            
 c erate from "earned income tax credit" on schedult in-112
       data erate/.23d0,5*.28d0,6*.25d0,18*.32d0,4*.36d0,3*.38d0,
      3 las*.38d0/                        
@@ -241,12 +263,7 @@ c Social Security Exemption Worksheet
          cgded=max(0d0,min(c(6),5000d0))
          agi = c(2) - d(22) - cgded - ssbded
 
-         exemp = xmp(law)*c(68)                                              
-         stded = std(law)                                                         
-         if(mst.eq.4.or.mst.eq.7) stded = stded*1.5                               
-         if(mst.eq.2.or.mst.eq.5) stded = stded*2 
-         if(law.ge.2022.and.mst.gt.1) stded=stded+50d0
-         stded = stded + oldstd(law)*(d(9)+d(10))                           
+         call vtdeductions(d,c,law,agi,exemp,stded)
          taxinc = max(0.d0,agi - exemp - stded)
       endif
 
@@ -531,12 +548,11 @@ c only for Child care credit comparasing to have the amount in /calc/
       end                                                                       
       subroutine vttax22(d,c,statax,law)                                  
       implicit double precision (A-H,O-Z)                                       
-      parameter(last=2025,las=1)
+      parameter(last=2025)
       logical in
       dimension d(255),c(255)              
       dimension tab18s(2,4), tab18h(2,4),tab18m(2,4)
-      dimension xmp(2022:last),std(2022:last),                       
-     & aif18(2022:2022),oldstd(2022:last)                                       
+      dimension aif18(2022:2022)
       dimension tab23s(3,4),tab23j(3,4),tab23h(3,4)
       dimension tab24s(3,4),tab24j(3,4),tab24h(3,4)
       dimension tab25s(3,4),tab25j(3,4),tab25h(3,4)
@@ -555,11 +571,6 @@ c Retirement Income Exemption Worksheet page 16 in 202 instructions
       namelist/vt46/ ratio,bhb,ssbded,
      & x4,x8,x9,x10,x11,x12,x15,x18,x19,x20,x21,cgded,agi,taxinc
       data aif18/1.0906/                                
-c xmp "vermont personal exemption deduction" in instructions 
-      data xmp/4500.d0,4850d0,5112d0,las*5300d0/
-c std,oldstd, "from the chart below" in instructions                                       
-      data std/6500.d0,7000d0,7378d0,las*7650d0/                                 
-      data oldstd/1050.d0,1150d0,1212d0,las*1250d0/                                            
 
 c Social Security Exemption Worksheet phaseoutstarts (m/s)/phaseoutrange                                             
 c https://tax.vermont.gov/individuals/income-tax-returns/social-security-exemption
@@ -638,15 +649,9 @@ c Social Security Exemption Worksheet
          ssbded=ratio*c(79)
       endif                                                                    
       agi = c(2) - d(22) - cgded - ssbded
-      exemp = xmp(law)*c(68)                                              
-
-c Standard Deduction
-      stded = std(law)
-      if(mst.eq.4.or.mst.eq.7) stded = stded*1.5                               
-      if(mst.eq.2.or.mst.eq.5) stded = stded*2 
-
-c for over 65 y.o./blind                                                        
-      stded = stded + oldstd(law)*(d(9)+d(10))                           
+c The IN-112 child credit precedes the medical adjustment.
+      creditagi=agi
+      call vtdeductions(d,c,law,agi,exemp,stded)
       taxinc = max(0.d0,agi - exemp - stded)
       if(law.eq.2022) then                                                 
          if(mst.eq.1) then                                                       
@@ -755,7 +760,7 @@ c care contribution) is added after, so credits do not offset it.
       statax = max(statax-credit,0.0d0)
       statax=statax+ccsecon
       ctc=0.d0
-      excess=max(0.d0,agi-125000.d0)
+      excess=max(0.d0,creditagi-125000.d0)
       if(law.le.2024) then
          numkid=numlt(6,d)
       else

@@ -1,16 +1,22 @@
      
       subroutine artax(d,c,statax,law)
       implicit double precision (A-H,O-Z)
-      dimension d(255),c(255)
+      dimension d(255),c(255),dd(255)
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
 c .true.   forage65 special credit
 c .false.  for deduction
       if(law.le.2020) then
-         call artax77(d,c,statcrd,law,.true.)
-         call artax77(d,c,statax,law,.false.)
+c AR1000F line 19 (2018). Federal Schedule E already includes
+c S corporation income from 1987 on. Keep the separate input
+c if option 49 omitted it. Option 86 supplies the entire total.
+         dd=d
+         if(d(101).ge.1987.and.(int(extnd(49)).ne.213.or.
+     &      extnd(86).gt.0d0)) dd(213)=0d0
+         call artrial(dd,c,statcrd,law,.true.)
+         call artrial(dd,c,statax,law,.false.)
          if(statcrd.lt.statax) then
-            call artax77(d,c,statcrd,law,.true.)
+            call artrial(dd,c,statax,law,.true.)
          endif
       elseif(law.ge.2021) then
        if(extnd(30).eq.104) write(*,*)'spec65 false'
@@ -25,6 +31,33 @@ c .false.  for deduction
       endif
       return
       end
+
+      subroutine artrial(d,c,statax,law,spec65)
+      implicit double precision(a-h,o-z)
+      dimension d(255),c(255),cc(255)
+      logical spec65
+      common/calc/hy,rent,agi,other(22)
+c AR3 lines 1-4. The pension exclusion and the 65 Special
+c credit give different AGIs. Use the AGI from this trial,
+c skipping ineligible trials. From 2018 artax77 uses AR AGI
+c directly for both the medical and miscellaneous floors.
+      call artax77(d,c,statax,law,spec65)
+      if(law.lt.1987.or.law.ge.2018.or.statax.eq.1e20) return
+c Act 382 of 1987 adopted IRC 213. AR3 lines 3A and 3B
+c retain the 7.5% floor for either spouse 65+ through 2016.
+      pct=.075d0
+      if(law.eq.2017.or.(law.ge.2013.and.d(9).lt.1)) pct=.1d0
+      edical=max(0d0,sum(d(47:49))-pct*max(0d0,agi))
+c Replace only the medical amount in gross federal items.
+c Option 79 can select a federal year before slot 230.
+      fedmed=c(230)
+      if(d(101).lt.1977.and.c(30).gt.0d0) fedmed=c(20)
+      if(edical.eq.fedmed) return
+      cc=c
+      cc(30)=c(30)-fedmed+edical
+      call artax77(d,cc,statax,law,spec65)
+      end
+
       subroutine testar
       implicit double precision(a-h,o-z)
       dimension d(255)

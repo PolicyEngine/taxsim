@@ -201,6 +201,13 @@ c ky agi becomes more like fed agi in 1990
 c self-employed health ins deduction is an addition to federal agi              
       addit=d(124)                                                           
       subtra=d(22)                                                           
+c KRS 141.010(10), Schedule M line 14 (2017). Deduct post-tax
+c premiums even on standard returns. HB 487 repealed this and
+c the Schedule A medical deduction in 2018.
+      premium=0d0
+      if(law.eq.1999) premium=.70d0*d(47)
+      if(in(law,2000,2017)) premium=d(47)
+      subtra=subtra+premium
       iyr=int(d(101))
       if(cleanagi) then
          agi=exss+addit-subtra
@@ -261,13 +268,28 @@ c Deductions
         stded=stded+(min(char*ch(law,1),ch(law,2)))                              
       endif                                                                     
 c Itemized Deduction                                                            
+      cc=c
       if(law.le.2017) then                                                      
 c Remove only the tax included federally. Option 49 can
 c omit it. After the federal SALT cap, restore property taxes.
         sttax=merge(0d0,d(50),int(extnd(49)).eq.50)
         if(iyr.ge.1987) sttax=c(215)
         if(iyr.ge.2018) sttax=sttax-d(51)-d(54)
-        xitded=max(0d0,c(30)-sttax)
+c Schedule A lines 1-4 use combined Kentucky AGI after
+c Schedule M. In 1999 only 70% of premiums went on M.
+c Keep the Kentucky amount for ky740's protected items too.
+        if(law.ge.1999) then
+           fedmed=c(230)
+           if(iyr.lt.1977.and.c(30).gt.0d0) fedmed=c(20)
+           pct=.075d0
+           if(law.eq.2017.or.(law.ge.2014.and.d(9).lt.1))
+     &        pct=.10d0
+           cc(230)=max(0d0,(d(47)-premium)+d(48)+d(49)
+     &                   -pct*max(0d0,agi))
+           xitded=max(0d0,c(30)-fedmed-sttax)+cc(230)
+        else
+           xitded=max(0d0,c(30)-sttax)
+        endif
         if(law.le.1989)then                                                     
           child=0                                                               
           ytest=agi+fedtax                                                      
@@ -316,7 +338,6 @@ c excess in the federal 2009 household total (issue 479).
          endif
 c Schedule M has already removed taxable benefits. Do not
 c add them to pensions and subtract them again in each column.
-         cc=c
          if(law.ge.1984) cc(79)=0d0
          call splitagi(agi,exclh,excls,dd,cc,agih,agiw)
       endif
@@ -417,7 +438,7 @@ c The credit uses AGI. Only the bracket uses the deduction
 c actually taken, never the expenses or sales-tax table inputs.
         tol=64d0*epsilon(agi)*scale
       endif
-      call ky740(d,c,law,ded(law),agih,agiw,scale,statax)
+      call ky740(d,cc,law,ded(law),agih,agiw,scale,statax)
       lowcrd=0d0
       chcr=0d0
       credit=0d0

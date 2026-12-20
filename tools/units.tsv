@@ -32,6 +32,7 @@ arrelief	04ar.for
 artable	04ar.for
 artax	04ar.for
 artax21	04ar.for
+artrial	04ar.for
 atcqif	04ar.for
 taxlow	04ar.for
 testar	04ar.for
@@ -60,6 +61,7 @@ cotax	06co.for
 cotax22	06co.for
 cotax77	06co.for
 ncotabor	06co.for
+ct6251	07ct.for
 cttax	07ct.for
 cttax24	07ct.for
 ctfile	07ct77.for
@@ -266,6 +268,7 @@ utphase	45ut.for
 uttax	45ut.for
 uttax21	45ut.for
 uttax77	45ut.for
+vtdeductions	46vt.for
 vttax	46vt.for
 vttax22	46vt.for
 vttax77	46vt.for

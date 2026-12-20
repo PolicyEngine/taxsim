@@ -485,18 +485,121 @@ def check_eic_age_rates(exe):
         ])
 
 
+def check_child_eitc_dependents(exe, case, results):
+    # Check the worksheet amounts even during snapshot updates.
+    with case.open() as stream:
+        records = {int(row["taxsimid"]): row for row in csv.DictReader(
+            line for line in stream if not line.startswith("#"))}
+
+    def report(tid, checks, **overrides):
+        row = dict(records[tid], idtl=5, **overrides)
+        batch = ",".join(row) + "\n" + ",".join(map(str, row.values())) + "\n"
+        check_report(exe, batch, checks)
+
+    for tid, deduction, tax in ((1, 19, 2185.80), (2, 0, 2186.75), (3, 0, 2186.75),
+                                (4, 0, 2186.75), (5, 8090, 3668)):
+        report(tid, [("Federal tax deduction", -2, deduction), ("5. State IIT Liability:", -1, tax)])
+
+    for tid in (11, 12):
+        report(tid, [
+            ("Social Security Phasein:", -1, 12.75),
+            ("Child Tax Credit:", -1, 0),
+            ("Earned Income Credit:", -1, 0),
+            ("Total Marginal Rate:", -1, 27.75),
+            ("Bracket Rate", -2, 7.22),
+        ])
+    # Pub. 915. The lower tier, the flat after half the benefits,
+    # the upper tier, the overall cap and supplied MFS benefits.
+    for year, lower in ((1993, 7.50), (2000, 7.50), (2024, 5), (2025, 5)):
+        report(44, [("Social Security Phasein:", -1, lower)],
+               year=year, pwages=1000, pensions=22000, gssi=12000)
+        report(44, [("Social Security Phasein:", -1, 0)],
+               year=year, pwages=1000, pensions=29000, gssi=4000)
+    for tid in (43, 44, 45, 46):
+        report(tid, [("Social Security Phasein:", -1, 10.20 if tid % 2 == 0 else 0)])
+    for year in (2000, 2023, 2024, 2025):
+        report(12, [("Social Security Phasein:", -1, 0)],
+               year=year, state=0, pwages=20000, gssi=50000, opt1=86, opt1v=1)
+
+    # Form 8812 payroll limit, then Schedule 8812 lines 16a and 16b.
+    # Option 88 keeps the joint credit on the same $50 step.
+    for tid, amount, rate in (
+        (13, 76.50, -7.65), (14, 76.50, -7.65), (15, 76.50, -7.65),
+        (16, 141.25, -5.65), (17, 141.25, -5.65),
+        (19, 439, 17), (21, 1052, 17), (59, 414, 12), (61, 1027, 12),
+        (20, 1700, 0), (22, 1700, 0), (60, 1700, 0), (62, 1700, 0),
+    ):
+        report(tid, [
+            ("Additional CTC", -2, amount),
+            ("Refundable Part of CTC:", -1, rate),
+            ("Total Marginal Rate:", -1, rate),
+            ("7. Federal Marginal Rate:", -1, rate),
+        ])
+
+    # 2021 enhancement and ordinary phaseouts, with a plateau between.
+    for wages, option, rate, total in ((100000, 0, 0, 12), (160000, 0, 5, 27),
+                                       (160100, 88, 0, 22), (200000, 0, 0, 24),
+                                       (412000, 0, 5, 37)):
+        report(18, [("Child Tax Credit:", -1, rate), ("Total Marginal Rate:", -1, total),
+                    ("7. Federal Marginal Rate:", -1, total)],
+               pwages=wages, opt1=option, opt1v=int(bool(option)))
+
+    # The phase-in is 34% of wages. Only the declining limit
+    # sees the extra 85 cents in AGI (15.98% x 1.85).
+    for tid, rate, total in ((23, -34, -34), (63, -34, -11.80), (64, 29.56, 51.76),
+                             (65, -34, -34), (66, 29.56, 51.76),
+                             (67, -34, -34), (68, 29.56, 48.06)):
+        checks = [("Earned Income Credit:", -1, rate), ("Total Marginal Rate:", -1, total),
+                  ("7. Federal Marginal Rate:", -1, total)]
+        if rate < 0:
+            checks.extend([("25. Earned Income Credit", -2, 340),
+                           ("25. Earned Income Credit", -1, 340.34)])
+        report(tid, checks)
+
+    for tid, fields in {
+        6: dict(siitax=842.69), 7: dict(siitax=858.69), 8: dict(siitax=874.69),
+        11: dict(v12=9600, v41=7.22), 12: dict(v12=7650, v41=7.22),
+        24: dict(v13=4150), 25: dict(v13=4400),
+        26: dict(v13=17450, v18=4050, fiitax=405),
+        27: dict(v13=1329.35, fiitax=48), 28: dict(v13=1329.35, fiitax=48),
+        29: dict(v18=100), 30: dict(v10=1000), 31: dict(siitax=1680),
+        32: dict(v14=2050, v15=0, v18=16700), 33: dict(v14=2800, v15=0),
+        34: dict(v18=480), 35: dict(v36=9500, siitax=210.90),
+        36: dict(v34=500, siitax=108.50),
+        37: dict(v25=0, srebate=0), 38: dict(v25=0, srebate=0),
+        39: dict(v25=0, srebate=0), 40: dict(v13=3400, v18=1600),
+        41: dict(v13=3450, v18=1550), 42: dict(v13=3450, v18=1550),
+        # 1977 and 1979 subtract $8, then $20 from 1980.
+        47: dict(staxbc=1028.60), 48: dict(staxbc=1069.68),
+        49: dict(staxbc=767.68), 50: dict(staxbc=820.60),
+        51: dict(staxbc=970.44), 57: dict(staxbc=1274.84),
+        69: dict(v14=3100, v22=1000), 70: dict(v14=0, v15=0, v22=0),
+        71: dict(v14=2744, v15=56), 72: dict(v14=2800, v18=13200),
+        73: dict(v18=480, fiitax=48, frate=8),
+        74: dict(v34=1000), 75: dict(v34=1000), 76: dict(v36=4500),
+        77: dict(v36=4500), 78: dict(v36=2500), 79: dict(v36=4500),
+        80: dict(v13=1379.35, fiitax=44), 81: dict(v13=1379.35, fiitax=44),
+    }.items():
+        for field, expected in fields.items():
+            actual = num(results[str(tid)], field)
+            if actual != expected:
+                raise ValueError(f"ID {tid} expected {field} {expected}, got {actual}")
+
+
 def check_verbose_rate_decomposition(exe):
-    # A dependent filer has no CTC or ACTC slope, even on the old
-    # three-child payroll worksheet. Care still has its own slope.
+    # In 1998 the $1,200 CTC absorbs all regular tax. The EIC
+    # exceeds payroll, so the refund is zero. From 2005 a dependent
+    # cannot claim the children. Care still has its own slope.
     # In 2021 the ODC appears only in the nonrefundable credit total.
     header = "year,state,mstat,page,pwages,depx,dep13,dep17,dep18,dep6,childcare,idtl\n"
-    for year, wages, counts, expenses, credits, care, total in (
-        (1998, 20000, "3,3,3,3,1", 0, 0, 0, 36.06),
-        (2018, 30000, "1,1,1,1,1", 1500, 412.50, .75, 28.73),
-        (2021, 90000, "3,1,2,3,1", 0, 0, 0, 22),
+    for year, wages, counts, expenses, ctc, credits, care, total in (
+        (1998, 20000, "3,3,3,3,1", 0, 1147.50, 1147.50, 0, 21.06),
+        (2005, 20000, "3,3,3,3,1", 0, 0, 0, 0, 36.06),
+        (2018, 30000, "1,1,1,1,1", 1500, 0, 412.50, .75, 28.73),
+        (2021, 90000, "3,1,2,3,1", 0, 0, 0, 0, 22),
     ):
         check_report(exe, header + f"{year},0,8,20,{wages},{counts},{expenses},5\n", [
-            ("22. Child Tax Credit", -2, 0),
+            ("22. Child Tax Credit", -2, ctc),
             ("Additional CTC", -2, 0),
             ("Total Credits", -2, credits),
             ("Child Tax Credit:", -1, 0),
@@ -3379,6 +3482,8 @@ def check_cases(args):
                 check_pre87_rates(exe, case, by_taxsimid(new))
             if case.name == "fed-eitc-rate-component.csv":
                 check_eitc_rate_components(exe, case, by_taxsimid(new))
+            if case.name == "child-eitc-dep-229-189.csv":
+                check_child_eitc_dependents(exe, case, by_taxsimid(new))
             if case.name == "ca-deduction-order.csv":
                 check_ca_deductions(by_taxsimid(new))
             if case.name == "ca-270-credits-thresholds.csv":

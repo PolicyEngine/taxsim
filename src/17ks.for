@@ -156,11 +156,12 @@ c Schedule E, pensions, taxable unemployment and Social Security
 c separately so losses cannot mask income. Ignore the .001 dividend.
         if(law.ge.2018.and.d(105).gt.0d0) then
           unearned=max(c(4),d(14),c(6),c(8),d(20),c(78),c(79))
+c K-40 Worksheet II. Nonwage nonprop is unearned. Negative
+c adjustments do not reduce wages or net business earnings.
+          if(int(extnd(49)).ne.21) unearned=max(unearned,d(21))
           if(dnint(100d0*unearned).gt.0d0) then
-c Worksheet II line 1 uses earnings before IRA contributions.
-c Exclude negative nonprop before the zero floor in law87's c(37).
-            semp=d(17)+d(211)+d(214)+d(212)+d(215)
-            earned=d(11)+semp+max(0d0,d(21))-.5d0*c(175)
+            earned=c(255)
+            if(d(101).lt.1987d0) earned=c(37)
             stded=min(stded,max(500d0,earned))
           endif
         endif

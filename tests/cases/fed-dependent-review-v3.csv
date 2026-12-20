@@ -94,13 +94,13 @@ taxsimid,year,state,mstat,page,pwages,psemp,nonprop,intrec,ltcg,proptax,mortgage
 2,2021,0,8,18,3000,0,-3000,0,0,0,0,1,2,3000,0,0,0,0,0,2,0,0,0,0,0,0,0,0
 # MD 502. Keep the estimated $200.64 of federal sales tax, for $7,200.64 of items.
 110,2009,21,8,19,10000,0,0,0,0,0,7000,1,2,0,52,51,3,52,1000,2,0,0,0,0,0,0,0,0
-# Signed nonprop. Main leaves $3,950 taxable under its second cap. An IRA adjustment would leave $1,700.
+# Negative nonprop reduces AGI only. Taxable income is $1,700.
 1021,2008,0,8,19,3000,0,-3000,5000,0,0,0,0,0,0,0,0,0,0,0,2,0,0,0,0,0,0,0,0
-# Signed nonprop. Main leaves $3,900 taxable under its second cap. An IRA adjustment would leave $1,700.
+# Negative nonprop reduces AGI only. Taxable income is $1,700.
 1053,2009,0,8,19,3000,0,-3000,5000,0,0,0,0,0,0,0,0,0,0,0,2,0,0,0,0,0,0,0,0
-# Signed nonprop. Main leaves $3,650 taxable under its second cap. An IRA adjustment would leave $1,650.
+# Negative nonprop reduces AGI only. Taxable income is $1,650.
 1054,2021,0,8,19,3000,0,-3000,5000,0,0,0,0,0,0,0,0,0,0,0,2,0,0,0,0,0,0,0,0
-# Signed nonprop. Main leaves $3,600 taxable under its second cap. An IRA adjustment would leave $1,600.
+# Negative nonprop reduces AGI only. Taxable income is $1,600.
 1055,2022,0,8,19,3000,0,-3000,5000,0,0,0,0,0,0,0,0,0,0,0,2,0,0,0,0,0,0,0,0
-# Signed nonprop. Main leaves $3,500 taxable under its second cap. An IRA adjustment would leave $1,600.
+# Negative nonprop reduces AGI only. Taxable income is $1,600.
 1056,2023,0,8,19,3000,0,-3000,5000,0,0,0,0,0,0,0,0,0,0,0,2,0,0,0,0,0,0,0,0

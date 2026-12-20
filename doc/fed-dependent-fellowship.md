@@ -30,12 +30,10 @@ and [vehicle tax](https://www.irs.gov/pub/irs-prior/f1040sl--2009.pdf).
 [2021 line 12b](https://www.irs.gov/pub/irs-prior/f1040--2021.pdf#page=1)
 deducts up to $300 of cash gifts separately for a single standard filer.
 
-Negative `nonprop` contributes zero to the basic worksheet. For compatibility
-with #384, the second cap still uses signed earnings for taxable income in
-2008–09 and 2021–23. In review-v3 IDs 1021 and 1053–1056, $5,000 AGI less
-the respective caps of $1,050, $1,100, $1,350, $1,400 and $1,500 leaves
-$3,950, $3,900, $3,650, $3,600 and $3,500. This is a TAXSIM convention.
-An identifiable IRA deduction would leave wage earnings intact.
+Negative `nonprop` contributes zero to earnings. The
+[#189 review](child-eitc-dep-229-189.md) removed the second cap that
+previously used signed earnings in 2008–09 and 2021–23. Review-v3 IDs
+1021 and 1053–1056 now use the same deduction for reporting and tax.
 
 ## Existing snapshot changes
 

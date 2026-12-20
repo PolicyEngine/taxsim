@@ -245,7 +245,9 @@ c        if(int(c(26)).eq.1) agi = agi + min(300.d0,d(58))
       earncr = 0.                                                               
       ltg = max(0.0d0,c(6))  
       if(law.le.2000) then                                                      
-        rt=rate(law)*c(72)/100.                                            
+c Convert federal percentage points to a fraction first.
+c This preserves the 7.215% rounding tie at 26% of 27.75%.
+        rt=rate(law)*(c(72)/100d0)
 
 c tax before credits less foreign tax credit, credit for child and dependent    
 c care expenses, credit for elderly, earned income credit                       

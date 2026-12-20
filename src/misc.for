@@ -793,6 +793,32 @@ c option 86 supplied MFS benefits.
       endif
       end
 
+c IRC 32(a). Earnings set the rising limit. Only the declining
+c limit can depend on the change in AGI (including taxable SS).
+      subroutine eiclimits(earny,modagi,dagidw,ym,crm,rtbs,rtlw,
+     &                     eicpo,earncr,peic,reic)
+      implicit none
+      double precision earny,modagi,dagidw,ym,crm,rtbs,rtlw
+      double precision eicpo,earncr,peic,reic,eiccap
+      eicpo=rtlw*max(0d0,max(modagi,earny)-ym)
+      eiccap=max(0d0,crm-eicpo)
+      earncr=min(rtbs*earny,eiccap)
+c At a positive tie the next dollar follows the declining cap.
+c Allow for roundoff in the rate comparison only. At zero wages
+c the phase-in still applies unless the cap is exhausted.
+      peic=0d0
+      reic=0d0
+      if(eicpo.gt.0d0.and.earncr.gt.0d0.and.
+     &   eiccap-earncr.le.8d0*epsilon(crm)*crm) then
+         peic=1d0
+         reic=rtlw*merge(dagidw,1d0,modagi.ge.earny)
+      else if(earncr.lt.eiccap) then
+         peic=1d0
+         reic=-rtbs
+      endif
+      reic=reic*100d0
+      end
+
       subroutine eiccount(d,law,earny,earncr,rtbs,nkids,nrate,old,
      &                    checkinv)
       implicit double precision (A-H,O-Z)                                       
@@ -852,26 +878,8 @@ c With individual ages keep the EIC age test in taxsim.for.
       ym = ymaxf(law,ieic,m)                                                 
       crm = crmax(law,ieic,m)                                               
       am = amax(law,ieic,m)                                                 
-c IRC 32(a). The phase-out limits the credit even when earnings
-c are still in the phase-in range.
-      eicpo=rtlw*max(0d0,max(modagi,earny)-ym)
-      eiccap=max(0d0,crm-eicpo)
-      earncr=min(rtbs*earny,eiccap)
-
-c At a positive tie the next dollar follows the declining cap.
-c Allow for roundoff in the rate comparison only. At zero wages
-c the phase-in still applies unless the cap is exhausted.
-      peic=0d0
-      reic=0d0
-      if(eicpo.gt.0d0.and.earncr.gt.0d0.and.
-     &   eiccap-earncr.le.8d0*epsilon(crm)*crm) then
-         peic=1d0
-         reic=rtlw*c(91)
-      else if(earncr.lt.eiccap) then
-         peic=1d0
-         reic=-rtbs*c(91)
-      endif
-      reic=reic*100d0
+      call eiclimits(earny,modagi,c(91),ym,crm,rtbs,rtlw,
+     &               eicpo,earncr,peic,reic)
       if(earncr.lt.0) stop 144                          
 c An ineligible filer gets no credit and so no phase-in or phase-out
 c rate (peic, reic feed the marginal rates and some states' credits).

@@ -216,6 +216,16 @@ includes taxable alimony on line 20 and allows specified adjustments on
 line 30. The input cannot distinguish state tax refunds from alimony or
 deductible IRA contributions from excluded net operating losses.
 
+For the [federal dependent standard deduction](doc/child-eitc-dep-229-189.md)
+from 1987, TAXSIM treats positive `nonprop` as taxable nonwage fellowship
+income. Negative values are adjustments to AGI and leave earnings intact.
+Federal EIC earnings exclude both signs. A taxable state refund or alimony
+received can therefore overstate the dependent deduction if entered as
+positive `nonprop`. The CSV has no separate refund amount. Use `mtr=22`
+to measure the effect of a taxable refund on a return without it.
+Kansas's dependent worksheet and West Virginia's earned income exclusion
+treat positive `nonprop` as unearned.
+
 Use `mtr=62` for **deductible alimony paid**. This was an itemized
 deduction through 1976 and has reduced AGI since
 [1977](https://www.irs.gov/pub/irs-prior/i1040--1977.pdf#page=3).

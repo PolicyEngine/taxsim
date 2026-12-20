@@ -395,6 +395,7 @@ peaselimit	law87.for
 phasebase	law87.for
 phasescale	law87.for
 phaseunits	law87.for
+ssbenefits	law87.for
 look	look.for
 look2	look.for
 actca	misc.for
@@ -415,6 +416,7 @@ eiccount	misc.for
 eiccr	misc.for
 eicdiv	misc.for
 eicinvest	misc.for
+eiclimits	misc.for
 eicmagi	misc.for
 eicprop	misc.for
 eicunder25	misc.for

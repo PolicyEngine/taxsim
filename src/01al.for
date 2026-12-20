@@ -173,8 +173,8 @@ c   tax based on withholding; don't count for credits
 c 2009+ Federal Income Tax deduction worksheet                                  
       elseif(law.ge.2009) then 
          chcr=c(53)
-c 2009-2020 worksheet (2020 Form 1040 line 22): c(58) includes
-c the nonrefundable child and dependent care and child tax credits.
+c Form 40 worksheet. Form 1040 line 22 is net of nonrefundable
+c credits. In 2022-25 subtract the ACTC on line 4b as well.
          base=max(0d0,c(52)+c(70)-c(58))
          fedtax=max(0d0,base+c(173)+c(63)-c(93)-c(59))
       endif
@@ -238,12 +238,6 @@ c Lines 6, 7, 13, 14
          part2=max(0d0,max(0d0,base-cc20-ctcnr)+c(173)+c(63)
      &      -(eic20+actc20))
          fedtax=max(part1,part2)
-      else if(law.eq.2025.and.d(105).gt.0.and.c(221).gt.0) then
-c 2025 Form 40 worksheet. The senior deduction changes line
-c 22 of Form 1040, which is net of Schedule R as well.
-         fedtax=max(0d0,base+c(173)+c(63)-c(93)-c(59))
-      else if(law.ge.2022) then 
-         fedtax=max(0d0,c(52)+c(70)+c(173)+c(63)-(c(81)+c(59)+chcr))
       endif
 
 c     EXEMPTIONS         

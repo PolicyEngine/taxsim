@@ -523,11 +523,12 @@ c under option 49, without changing any other state calculation.
       i=int(extnd(49))
       if(i.gt.0.and.i.le.255) d(i)=0d0
 c Lines 2, 5 and 6. Exclude nonbusiness items and rental losses
-c subject to the separate passive loss rules. Option 86 replaces
-c Schedule E, including S corporations, with a single total.
+c subject to the separate passive loss rules.
       schedc=d(17)+d(211)+d(214)+d(212)+d(215)
       schede=sum(d(74:79))+d(213)+max(0d0,d(73))
-      if(extnd(86).gt.0d0) schede=d(142)
+c Option 86 replaces Schedule E from federal tax year 1987.
+c Option 79 shifts only the state year used for the threshold.
+      if(input(101).ge.1987.and.extnd(86).gt.0d0) schede=d(142)
 c Lines 1 and 7 include employee pay and unemployment benefits.
       total461=schedc+schede+d(11)+d(82)
 c Only married filing jointly doubles the indexed threshold.

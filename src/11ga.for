@@ -283,10 +283,10 @@ c The low-income credit still uses federal AGI.
       if(excess.gt.0d0) then
 c Prorate the Georgia Form 461 line 16 adjustment over gross
 c losses from each activity. Nonbusiness income is excluded.
-c Rental losses enter Schedule E after the limit. Option 86
-c supplies only a Schedule E total.
+c Rental losses enter Schedule E after the limit. Match old461
+c when option 86 replaces the individual Schedule E amounts.
          losse=sum(max(0d0,-d(74:79)))+max(0d0,-d(213))
-         if(extnd(86).gt.0) losse=max(0d0,-c(8))
+         if(d(101).ge.1987.and.extnd(86).gt.0d0) losse=max(0d0,-c(8))
          losst=max(0d0,-selft)+max(0d0,-d(211))+max(0d0,-d(212))
          losss=max(0d0,-selfs)+max(0d0,-d(214))+max(0d0,-d(215))
          total=losst+losss+losse

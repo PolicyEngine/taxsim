@@ -317,10 +317,10 @@ c     if(d(4).eq.-2) deduc = 0.
            excess = deduc - zbr                                                 
            charni = 0.                                                          
         else                                                                    
-c D.C. can claim full allowable gifts on an independent
-c Schedule A even when federal nonitemizers get only a share.
-          if(int(abs(d(6))).eq.9.and.lawyr+int(extnd(79)).lt.1989)
-     &       deducp=deduc+char
+c D.C. and Kentucky can itemize full allowable gifts even
+c when federal nonitemizers get only a share.
+          if(int(abs(d(6))).eq.18.or.(int(abs(d(6))).eq.9.and.
+     &       lawyr+int(extnd(79)).lt.1989)) deducp=deduc+char
 c A state itemizer can still deduct these gifts when the
 c 1982-86 federal return takes the nonitemizer allowance.
           ungift = char

@@ -138,8 +138,9 @@ c Iowa Code 422.9 allows the larger Iowa deduction.
 c Kansas SB 50 section 10 allows a separate election.
          items=lawst.ge.2021
       case(18)
-c Kentucky Form 740 Schedule A permits a separate election.
-         items=lawst.ge.2018.or.in(lawst,2008,2009)
+c KRS 141.081 and Form 740 Schedule A allow Kentucky itemizing
+c even when the federal return takes the standard deduction.
+         items=.true.
       case(22)
 c Massachusetts 830 CMR 62.3.2 allows current gifts.
          current=lawst.eq.2001

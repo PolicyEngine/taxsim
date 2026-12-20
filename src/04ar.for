@@ -146,15 +146,60 @@ c Additional Tax Credit for Qualified Indiviuals (Timely filing)
       return
       end
 
+c AR1000F lines 27-28. Split the standard deduction equally
+c and itemized deductions in proportion to each spouse's AGI.
+      subroutine arnet21(d,c,agi,agih,agiw,stded,xitded,
+     &                   taxinc,taxinh,taxinw)
+      implicit double precision(a-h,o-z)
+      dimension d(255),c(255)
+      agix=max(0d0,agi)
+      edical=max(0d0,d(47)+d(48)+d(49)-.1d0*agix)
+      tmisc=max(0d0,d(63)-.02d0*agix)
+      xitded=edical+d(51)+d(54)+d(56)+c(23)+tmisc
+      deduc=max(stded,xitded)
+      taxinc=max(0d0,agi-deduc)
+      taxinh=0d0
+      taxinw=0d0
+      if(d(7).ne.2) return
+      share=.5d0
+      if(xitded.ge.stded.and.agih+agiw.ne.0d0)
+     &   share=agih/(agih+agiw)
+      taxinh=max(0d0,agih-deduc*share)
+      taxinw=max(0d0,agiw-deduc*(1d0-share))
+      end
+
+c Inflation relief, Act 1 of 2022 (3rd Ex.), sec. 6 and
+c Act 6 of 2023 (1st Ex.), sec. 4. Column 2 is joint only.
+      double precision function arrelief(taxinc,m,law,tol)
+      implicit double precision(a-h,o-z)
+      double precision icrda(4,2,2022:2023)
+c Maximum credit, reduction per step, step width, threshold.
+      data icrda/
+     2 150,10,1000,87000, 300,20,2000,174000,
+     3 150,10,1000,89600, 300,20,2000,179200/
+
+c Resolve roundoff at whole-dollar boundaries, including $1.
+c Large offsetting inputs must not hide a real $0.001 increase.
+      base=taxinc
+      if(abs(base-anint(base)).le.min(tol,.0005d0)) base=anint(base)
+      arrelief=0d0
+      if(base.lt.1d0) return
+      excess=max(0d0,base-icrda(4,m,law))
+c TAXSIM's ceil leaves fractional steps intact unless option 88=1.
+      steps=excess/icrda(3,m,law)
+      if(steps.ge.icrda(1,m,law)/icrda(2,m,law)) return
+      arrelief=icrda(1,m,law)-icrda(2,m,law)*ceil(steps)
+      end
+
       subroutine artax21(d,c,statax,law,spec65)
 c lowa is wrong - why defined for 2022+ but not used
 c https://www.arkansasonline.com/news/2021/jun/22/arkansas-individual-income-tax-rates-explained/
       implicit double precision(a-h,o-z)
       parameter(last=2025)
-      logical spec65,in
+      logical spec65,in,relief,isexe,agevars,depvars,ispuf
+      common/comexe/isexe,agevars,depvars,ispuf
       dimension d(255),c(255)
       dimension stda(2021:last)
-      dimension icrda(4,2,2022:2023)
       dimension pcra(2021:last)
       dimension tab21(3,12),tab22(3,52),tab23(3,50),
      &          tab24(3,37),tab25(3,37)
@@ -165,18 +210,12 @@ c https://www.arkansasonline.com/news/2021/jun/22/arkansas-individual-income-tax
      &rcred,refcrd,taxint,taxins,statt,stats
       namelist/ar04/atcqi,penexc,tlitt,taxinh,taxinw,pecrd,
      & spec65crd,pent,pens,taxinc,taxreg,taxcmb1,
-     & deducc,agih,agiw,excess,pos,por,fcrdmax,fcrdpo,fcrd,
-     & excessh,excessw,fcrdj,fcrdh,fcrdw
+     & agih,agiw,fcrdj,fcrdh,fcrdw
 
       data stda/2200d0,2270d0,2340d0,2410d0,2470d0/
      
 c 
       data pcra/5*29d0/
-
-      data icrda/
-     2 150,10,1000,87000, 300,20,2000,174000, 
-     3 150,10,1000,89600, 300,20,2000,179200/
-c     4 150,10,1000,94438, 300,20,2000,188877/
 
       data tab21/
      &  4799,0.0,  0.00,  9499,2.0, 95.98, 14299,3.0,190.97,
@@ -265,13 +304,7 @@ c nlaw restores the input that option 49 omitted federally.
       if(int(d(2)).eq.4) mst=3
       agih=0
       agiw=0
-      excess=0
-      pos=0
-      por=0
-      fcrdmax=0
-      fcrdpo=0
-      excessh=0
-      excessw=0
+      relief=in(law,2022,2023).and.d(7).gt.0
       
 c Pension exclusion can't be taken with pension credit
       pension=d(20)+d(72)
@@ -315,14 +348,11 @@ c Taxable Income
 c AR1000F line 27. The standard deduction is per taxpayer,
 c including the dependent whether or not there is a Keogh.
       stded = stda(law)*m
-      agix = max(0.d0,agi)
-      edical = max(0.0d0,d(47)+d(48)+d(49)-.1*agix)
-      tmisc = max(0.0d0,d(63)-.02*agix)
-      xitded = edical+d(51)+d(54)+d(56)+c(23)+tmisc     
-      deducj=max(stded,xitded)
-      deducc=max(stded,xitded)
-      taxinc=max(0d0,agi-deducj)
-c shouldn't this be taxinc, not agi?
+c Line 18B: each spouse's pension, less his or her own $6,000
+c exemption, goes in that spouse's column (status 4)
+      if(mst.eq.2) call splitagi(agi,penexh,penexs,d,c,agih,agiw)
+      call arnet21(d,c,agi,agih,agiw,stded,xitded,
+     &             taxinc,taxinh,taxinw)
       atcqi=atcqif(taxinc,law)*d(7)
 
 c Tax
@@ -330,7 +360,7 @@ c The low table uses AGI. Only the regular table uses the
 c selected deduction. State inputs have been restored by nlaw.
       tol=0d0
       taxtol=0d0
-      if(d(105).gt.0.and.law.ge.2022) then
+      if(relief.or.(d(105).gt.0.and.law.ge.2022)) then
          scale=abs(d(85))+abs(d(86))+abs(div)+abs(d(14))
      &        +abs(d(23))+abs(d(17)-d(216))+abs(d(216))
      &        +abs(d(19))+abs(d(21))+abs(d(26))+abs(d(124))
@@ -357,8 +387,8 @@ c Keep offsetting gains separate unless a ceiling or floor binds.
          elseif(c(5).ge.c(6)) then
             gains=fedabs(68)+fedabs(70)+fedabs(18)
          endif
-         tol=64d0*epsilon(1d0)*(scale+gains)
-         taxtol=64d0*epsilon(1d0)*(scale+gains+abs(deducj))
+         if(d(105).gt.0) tol=64d0*epsilon(1d0)*(scale+gains)
+         taxtol=64d0*epsilon(1d0)*(scale+gains+max(stded,xitded))
       endif
       select case (law)
          case(2021)
@@ -395,19 +425,6 @@ c couples must file a joint return (Filing Status 2) to qualify".
 c Separate filing allowed
       taxcmb=1d20
       if(mst.eq.2) then
-c no adjustment for seca
-c Line 18B: each spouse's pension, less his or her own $6,000
-c exemption, goes in that spouse's column (status 4)
-         call splitagi(agi,penexh,penexs,d,c,agih,agiw)
-          if(xitded.lt.stded) then 
-             hdedpc=.5
-          else
-             hdedpc=agih/(agih+agiw)
-          endif
-          deduch=deducc*hdedpc
-          deducw=deducc*(1d0-hdedpc)
-          taxinh=max(0d0,agih-deduch)
-          taxinw=max(0d0,agiw-deducw)
           select case (law)
              case(2021)
                 call tminus(tab21,12,taxinh,taxh,rt)
@@ -429,9 +446,6 @@ c exemption, goes in that spouse's column (status 4)
           atcqih=atcqif(taxinh,law)
           atcqiw=atcqif(taxinw,law)
       else
-          taxcmb=1d20
-          taxinh=0
-          taxinw=0
           atcqih=0
           atcqiw=0
       endif
@@ -457,24 +471,23 @@ c Personal Tax Credit
       pecrd=pcra(law)*(d(7)+d(8)+d(9))
       if(mst.eq.3) pecrd=pecrd+pcra(law)
 
-c Inflation Relief Credit
+c AR1000F line 28. The status 4 relief worksheet adds the two
+c column credits. Line 38 floors the combined tax at zero.
       fcrdh=0
       fcrdw=0
       fcrdj=0
-      if(in(law,2022,2023)) then 
-         excess=max(0d0,taxinc-icrda(4,m,law))
-         fcrdmax=150*d(7)
-         fcrdpo=10*d(7)*ceil(excess/1000)
-         fcrdj=max(0d0,fcrdmax-fcrdpo)
-         if(mst.eq.2) then 
-            excessh=max(0d0,taxinh-icrda(4,1,law))
-            fcrdpoh=10*ceil(excessh/1000)
-            fcrdmax=150
-            fcrdh=max(0d0,fcrdmax-fcrdpoh)
-            excessw=max(0d0,taxinw-icrda(4,1,law))
-            fcrdpow=10*ceil(excessw/1000)
-            fcrdw=max(0d0,fcrdmax-fcrdpow)
-            fcrdsc=fcrdh+fcrdw
+      if(relief) then
+c Only the relief worksheet needs marker-free income here.
+c splitagi shares taxsim.for's added dividend equally. Remove
+c it before computing the deduction and its allocation.
+         bump=0d0
+         if(.not.ispuf) bump=.001d0
+         call arnet21(d,c,agi-bump,agih-bump/2,agiw-bump/2,
+     &                stded,critems,basej,baseh,basew)
+         fcrdj=arrelief(basej,m,law,taxtol)
+         if(mst.eq.2) then
+            fcrdh=arrelief(baseh,1,law,taxtol)
+            fcrdw=arrelief(basew,1,law,taxtol)
          endif
       endif
 

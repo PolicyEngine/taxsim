@@ -16,10 +16,10 @@ at `9bb9f60`. The IDs refer to `me-standard-deduction.csv`.
 | 2021–22, 607, 610, 947 | [PL 2021 c. 635, L §3](https://lldc.mainelegislature.org/Open/Laws/2021/2021_PL_c635.pdf#page=91) excludes anyone claimable as a dependent for 2021 from the $850 payment in 2022. IDs 200–203 cover both timing options. Keep the existing eligibility check. |
 | 2025, 959 | [PL 2025 c. 650, T §1](https://lldc.mainelegislature.org/Open/Laws/2025/2025_PL_c650.pdf#page=84) applies the same restriction to the $300 payment in 2026 based on 2025 returns. IDs 204–205 use option 27 to report it in 2025. Joint payments remain with [#237](https://github.com/PolicyEngine/taxsim/issues/237). |
 
-The 1987 comparison isolates the credit. [PL 1987 c. 772 §37](https://lldc.mainelegislature.org/Open/Laws/1987/1987_PL_c772.pdf#page=10)
-also allows an additional age exemption when computing taxable income.
-The model still uses the federal count for `v33`, omitting this $1,000
-on IDs 192–193. The pre-1989 exemption calculation is unchanged.
+[PL 1987 c. 772 §37](https://lldc.mainelegislature.org/Open/Laws/1987/1987_PL_c772.pdf#page=10)
+clarified the separate age and blindness exemptions. Each adds $1,000
+to the deduction as well as $9 to the credit. IDs 192–193 therefore show
+$1,000 and $2,000 respectively in `v33`. See the [1987–88 calculations](me-elderly-allowed.md).
 
 ## Pension worksheet
 
@@ -93,16 +93,12 @@ $200,050, so ID 213 still receives the full $5,150.
 established a nonrefundable credit equal to 20% of the federal credit
 starting in 1978. [PL 1987 c. 504 §32](https://lldc.mainelegislature.org/Open/Laws/1987/1987_PL_c504.pdf#page=7)
 and [PL 1999 c. 521, B §7](https://lldc.mainelegislature.org/Open/Laws/1999/1999_PL_c521.pdf#page=6)
-kept that limit. For historical compatibility this patch corrects
-refundability only in 1989–2015. Earlier returns retain the existing
-calculation. [PL 2015 c. 267, DD §§25, 34](https://lldc.mainelegislature.org/Open/Laws/2015/2015_PL_c267.pdf#page=324)
+kept that limit. [PL 2015 c. 267, DD §§25, 34](https://lldc.mainelegislature.org/Open/Laws/2015/2015_PL_c267.pdf#page=324)
 repealed the credit starting in 2016.
 
-Maine uses TAXSIM's federal `c(54)` as the credit base. In `law87` this
-is the tentative amount. The separate federal liability limit on
-[Schedule R, lines 20–22](https://www.irs.gov/pub/irs-prior/f1040sr--2015.pdf#page=2)
-can make the allowed federal amount smaller. This patch applies the
-Maine liability limit without changing the federal calculation.
+For 1978–2015 Maine uses the [allowed federal amount](me-elderly-allowed.md)
+in `c(240)` after the Schedule R tax limit. The combined nonrefundable
+credits cannot exceed Maine tax.
 
 In `me-elderly-credit` ID 7, $8,000 − $1,050 − $1,550 = $5,400,
 so 6.5% of $200 leaves just $13 of tax available for the credit.

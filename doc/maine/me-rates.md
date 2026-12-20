@@ -1,4 +1,22 @@
-# Maine individual income tax schedules, 1989–2025
+# Maine individual income tax schedules, 1986–2025
+
+## 1986–88
+
+[PL 1985 c. 535 §§14–15](https://lldc.mainelegislature.org/Open/Laws/1985/1985_PL_c535.pdf#page=8)
+and [PL 1987 c. 430](https://lldc.mainelegislature.org/Open/Laws/1987/1987_PL_c430.pdf#page=4)
+give three schedules with indexed cutoffs. Use the printed amounts for
+[1986](https://lldc.mainelegislature.org/Open/Rpts/hj470_c6_1986.pdf#page=25)
+and [1987](https://lldc.mainelegislature.org/Open/Rpts/hj470_c6_1987.pdf#page=27).
+The rates are 1%, 2%, 3%, 6%, 7%, 8%, 9.2% and 10%. A separate return
+uses the single schedule. A qualifying surviving spouse uses the joint
+schedule. The joint standard deduction can reach $3,100.
+
+[PL 1987 c. 819 §§2, 4, 6–7, 15](https://lldc.mainelegislature.org/Open/Laws/1987/1987_PL_c819.pdf#page=5)
+sets 1988 rates of 2%, 4%, 6% and 8%. Single and separate brackets start
+at $6,000, $10,000 and $16,250, head of household at $10,000, $15,000
+and $22,000, and joint at $13,000, $20,000 and $30,000. Apply these to
+Maine AGI less any adjusted itemized deductions above the federal
+standard amount. Then apply the [1988 credits](me-elderly-allowed.md).
 
 ## 1993–2012
 

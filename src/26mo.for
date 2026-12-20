@@ -311,6 +311,9 @@ c  don't want to double count for itemizers
       rtf=0.d0
 c should look at this again c(1) version is from mrh
       fedtax=max(0.0d0,c(52)+c(70))
+c RSMo 143.171(1). For the 1987 transition deduct federal
+c liability after the allowed Schedule R credit.
+      if(law.eq.1987) fedtax=max(0d0,fedtax-c(240))
 c 2021+ MO-1040 line 9: Form 1040 line 22 (after nonrefundable
 c credits) minus the earned income credit (line 27/27a)
       if(law.ge.2021) fedtax=max(0d0,c(52)+c(70)-c(58)-c(59))

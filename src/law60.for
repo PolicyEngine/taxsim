@@ -976,7 +976,7 @@ c  refundable portion of the EITC
       return                                                                    
       end                                                                       
 
-c Schedule R for Maine only. Use federal AGI, nontaxable benefits
+c Schedule R for states. Use federal AGI, nontaxable benefits
 c and the room left by that year's credit worksheet. Consistent with
 c federal c(54) (IRC 22(e)(1) lived-together MFS convention), married
 c separate returns (d(2) = 3 or 6) receive zero credit.

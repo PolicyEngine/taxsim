@@ -19,20 +19,27 @@ c vals - list of parameter values through time
       return    
       end
 
-c Va. Code 58.1-322.03(1)(b), Form 760 line 11 (2018-2025).
-      double precision function vastded(d,c,law)
+c Virginia Tax Bulletin 87-3, former 58.1-322(D)(1)(b)
+c and Va. Code 58.1-322.03(1)(b), Form 760 line 11.
+      double precision function vastded(d,c,law,sep)
       implicit double precision(a-h,o-z)
-      dimension d(255),c(255),single(2018:2025)
-      data single /3000d0,3*4500d0,2*8000d0,8500d0,8750d0/
+      integer sep
+      dimension d(255),c(255),single(2005:2025)
+      data single /14*3000d0,3*4500d0,2*8000d0,8500d0,8750d0/
 
-      if(d(105).gt.0d0) then
-c A dependent who does not itemize can deduct only earned income.
-         vastded=0d0
-         if(c(26).eq.0d0)
-     &      vastded=min(single(law),max(0d0,c(211)))
+c In 1987-88 only separate filers get half the joint amount.
+      if(law.eq.1987) then
+         vastded=2000d0/sep
+      elseif(law.eq.1988) then
+         vastded=2700d0/sep
+      elseif(law.le.2004) then
+         vastded=sorm(int(d(2)),3000d0,5000d0/sep)
       else
-         vastded=single(law)*d(7)
+         vastded=single(law)
+         if(d(2).eq.2d0) vastded=2d0*vastded
       endif
+c A dependent gets the single amount limited to earned income.
+      if(d(105).gt.0d0) vastded=min(vastded,max(0d0,c(211)))
       end
 
 c Virginia Tax, July 2019 law changes and Appropriation Acts
@@ -606,24 +613,8 @@ c Keep the existing pre-age test for dependents from 2004.
 c Standard Deductions                                                           
       if(law.le.1986) then                                                      
         stded = twn(.15*agi, 1300.d0/sep, 2000.d0/sep)                          
-      else if(law.eq.1987) then                                                 
-        if(mst.eq.2) then                                                       
-           stded = 2000.d0                                                      
-        else                                                                    
-           stded = 1000.d0                                                      
-        endif                                                                   
-      else if(law.eq.1988) then                                                 
-        if(mst.eq.2) then                                                       
-           stded = 2700.d0                                                      
-        else                                                                    
-           stded = 1350.d0                                                      
-        endif                                                                   
-      else if(law.ge.1989.and.law.le.2004) then                                 
-        stded = sorm(mst,3000.0d0,5000.0d0/sep)                                 
-      else if(law.le.2017) then
-        stded = 3000.*d(7)                                                  
       else
-        stded = vastded(d,c,law)
+        stded=vastded(d,c,law,sep)
       endif                      
 c Va. Code 58.1-322.03(1), formerly 58-151.013(d). Rulings
 c 82-92 and 89-225 require the federal election even when
@@ -693,8 +684,10 @@ c precision constants the multiplier is exactly one.
                   tx=tx*(1d0-frac)
                endif
             endif
-c Rounding cannot create a deduction for income tax alone.
-            xitded=min(c(24)-tx,c(30)-vinc)
+c A mandatory itemizer below the zero bracket can have both
+c c(26) and c(24) cleared. Slot 30 retains the full expenses.
+            xitded=c(30)-vinc
+            if(c(26).gt.0d0) xitded=min(c(24)-tx,xitded)
          elseif(law.eq.2018) then
 c 2018 VA Sch A p. 2 assigns federal line 5e to property first.
             tx=min(vinc,max(0d0,c(215)-d(51)-d(54)))
@@ -1090,7 +1083,13 @@ c when option 49 suppresses combined wages in federal income.
       integer mask
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
-      logical in,itemize
+      logical in,itemize,spitem
+c Former IRC 63(e)(1)(A), (g)(3) and current 63(c)(6)(A).
+c Option 51=2 on a separate return models an itemizing spouse.
+c The default also tries d(4)=-1, but may choose the standard.
+      spitem=int(extnd(51)).eq.2.and.
+     &       (d(2).eq.3d0.or.d(2).eq.6d0)
+      itemize=spitem.or.c(26).gt.0d0
       if(law.le.2021) then
          iyear=int(d(101))
          mask=int(extnd(49))
@@ -1099,8 +1098,9 @@ c dividend offset federally.
          divinc=.001d0
          if(iyear.le.1986.or.iyear.eq.2001.or.iyear.eq.2002.or.
      &      mask.eq.12) divinc=0d0
-         itemize=c(26).gt.0d0
          call vatax77(d,c,statax,law,itemize,tscale,divinc)
+c A mandatory itemizer cannot switch to the standard election.
+         if(spitem) return
 c In 1977-78 only itemizers deduct care. Lower Virginia tax
 c can put federal deductions back below the zero bracket.
 c Replay that tax through law79 to test the actual election.
@@ -1178,12 +1178,12 @@ c standard tax and the itemized computation repeats exactly.
             endif
          endif
       else
-         call vatax22(d,c,statax,law,lawyr)
+         call vatax22(d,c,statax,law,lawyr,itemize)
       endif
       return
       end
 
-      subroutine vatax22(d,c,statax,law,lawyr)
+      subroutine vatax22(d,c,statax,law,lawyr,itemize)
       implicit double precision (A-H,O-Z)                                       
       parameter(last=2025,las=1)
       integer sep                                                               
@@ -1194,7 +1194,7 @@ c standard tax and the itemized computation repeats exactly.
      &rcred,refcrd,taxyh,taxyw,taxh,taxww
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
-      logical in
+      logical in,itemize
       dimension d(255),c(255)                                           
       double precision tab(2,4)             
       dimension ixph(7),xphy(4,2022:last)
@@ -1311,17 +1311,17 @@ c counts only those born Jan 2, 1939 or later
       agi = agi-elded
 
 c Standard Deductions      
-      if(int(c(26)).eq.1) then 
+      if(itemize) then
          stded=0d0                                                     
       else
-         stded=vastded(d,c,law)
+         stded=vastded(d,c,law,sep)
       endif                      
 
 c Itemized Deductions
 c VA Sch A lines 5a, 5b/5c, 18: SALT cap applies to line 5a (income
 c or elected general sales tax), not property taxes; line 18 removes
 c only state/local income tax, leaving elected sales tax deductible.
-      if(c(26).gt.0.d0) then
+      if(itemize) then
          vinc=d(50)
          if(c(208).gt.0d0.or.int(extnd(49)).eq.50) vinc=0d0
          if(c(208).gt.0d0) then

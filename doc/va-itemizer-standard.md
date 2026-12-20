@@ -9,7 +9,7 @@ Virginia requires federal itemizers to itemize even if their Virginia deduction 
 | 1972–76 | [Tax Commissioner 89-225](https://www.tax.virginia.gov/laws-rules-decisions/rulings-tax-commissioner/89-225) traces the matching requirement to the 1971 conformity act and reports that attempts to allow independent elections failed. [House Document 35, pp. 4–8](https://rga.lis.virginia.gov/Published/1984/HD35/PDF#page=4) dates conformity to 1972. [1976 ch. 528](https://www.tax.virginia.gov/laws-rules-decisions/legislative-summaries/76-182) froze the standard deduction amount. |
 | 1977 | The rule still applied. The [prior § 58-151.013(d) reproduced in HD 19, p. 31](https://rga.lis.virginia.gov/Published/1975/HD19/PDF#page=31) tied both methods to the federal election. [Federal § 63(g)](https://www.govinfo.gov/content/pkg/STATUTE-91/pdf/STATUTE-91-Pg126.pdf#page=11) retained the election to itemize when the zero bracket replaced the federal standard deduction. [Virginia's amendments, chs. 297 and 612](https://www.tax.virginia.gov/laws-rules-decisions/legislative-summaries/77-151) concerned deemed dividends and care expenses. I relied on the Commissioner's account and statutory history. I could not locate a 1977 Form 760. |
 | 1978–86 | [SB 317, ch. 158](https://www.tax.virginia.gov/laws-rules-decisions/legislative-summaries/78-120) updated former § 58-151.013(d)–(e) for the federal zero bracket from January 1978. [82-92](https://www.tax.virginia.gov/laws-rules-decisions/rulings-tax-commissioner/82-92) rules out a fallback standard deduction. [87-182](https://www.tax.virginia.gov/laws-rules-decisions/rulings-tax-commissioner/87-182) confirms the converse. [HD 35, pp. 6–7](https://rga.lis.virginia.gov/Published/1984/HD35/PDF#page=6) gives 15% of AGI with a $1,300 floor and $2,000 cap. |
-| 1987–88 | Same election. [Bulletin 87-3](https://www.tax.virginia.gov/laws-rules-decisions/tax-bulletins/87-3) lists $2,000 then $2,700 for singles and joint filers, half for separate filers. The routine's lower single amounts are unchanged. |
+| 1987–88 | [Bulletin 87-3](https://www.tax.virginia.gov/laws-rules-decisions/tax-bulletins/87-3) lists $2,000 then $2,700 for singles and joint filers, half for separate filers. [Heads of household](https://www.tax.virginia.gov/laws-rules-decisions/rulings-tax-commissioner/82-3) file as single in Virginia. |
 | 1989–2004 | [Former § 58.1-322(D)(1)](https://lis.virginia.gov/bill-details/20061/HB786/text/CHAP0599) allowed nonitemizers $3,000 single, $5,000 joint and $2,500 separate. No 1999 election exception. |
 | 2005–18 | [Same section](https://lis.virginia.gov/bill-details/20061/HB786/text/CHAP0599), then [§ 58.1-322.03(1)](https://law.lis.virginia.gov/vacode/title58.1/chapter3/section58.1-322.03/). The corresponding amounts were $3,000, $6,000 and $3,000. |
 | 2019–21 | $4,500, $9,000 and $4,500. [Virginia Schedule A instructions](https://www.tax.virginia.gov/sites/default/files/vatax-pdf/2021-schedule-a-instructions.pdf#page=2) direct an income-tax-only itemizer to enter zero. |
@@ -17,10 +17,26 @@ Virginia requires federal itemizers to itemize even if their Virginia deduction 
 
 **Separate spouses.** If either itemizes, both must. For separate Virginia returns after a joint federal return, allocate deductions that cannot be attributed separately by shares of combined federal AGI. See [Form 760, lines 10–11](https://www.tax.virginia.gov/sites/default/files/vatax-pdf/2021-760-instructions.pdf#page=19) and [§ 58.1-324](https://law.lis.virginia.gov/vacode/title58.1/chapter3/section58.1-324/). TAXSIM receives one separate return at a time. Rows 5 and 6 model the two spouses, requesting itemization on row 6.
 
+On a separate return, option 51 mode 2 represents an itemizing spouse.
+[Former IRC § 63(e) and (g)](https://www.govinfo.gov/content/pkg/STATUTE-91/pdf/STATUTE-91-Pg126.pdf#page=10)
+required itemization even below the zero bracket. When the federal
+calculation clears the itemizer flag in those years, Virginia uses the
+full deductions in federal slot 30 and removes state and local income
+tax. [IRC § 63(c)(6)(A)](https://uscode.house.gov/us/usc/t26/s63/)
+likewise bars the standard deduction from 1987. Mode 0 tries both
+elections and leaves the standard deduction available.
+
+From 1987, [former § 58.1-322(D)(1)(b)](https://dls.virginia.gov/GROUPS/HR5004TaxCode/Meetings/061604/4VATaxIncRes.pdf#page=5)
+and [§ 58.1-322.03(1)(b)](https://law.lis.virginia.gov/vacode/title58.1/chapter3/section58.1-322.03/)
+limit a dependent's standard deduction to earned income. The
+[regression cases](../tests/cases/va-mfs-itemizing-1987-88-stded.csv)
+include wages above and below the single amount and interest alone.
+
 ## How the deduction is calculated
 
-[Virginia through 2021](../src/47va.for) uses the federal itemization flag
-`c(26)` on each trial. Only the elected deduction appears in `v34` or
+[Virginia](../src/47va.for) checks the federal itemization flag
+`c(26)` and the spouse's election on each trial. Only the elected
+deduction appears in `v34` or
 `v35`, in every year. TAXSIM omits the [1989 tax reform credit, former
 § 58.1-335](https://www.tax.virginia.gov/laws-rules-decisions/rulings-tax-commissioner/89-211),
 which was [repealed from 1990](https://www.tax.virginia.gov/laws-rules-decisions/legislative-summaries/90-233)

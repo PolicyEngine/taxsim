@@ -32,11 +32,11 @@ taxsimid,year,state,mstat,page,sage,depx,age1,age2,pwages,swages,psemp,ltcg,divi
 503,2017,21,1,67,0,0,0,0,261499.99,0,0,0,0,0,0,0,0,0,0,20000,0,25000,0,2,91,1
 # 556. Replace benefits with wages. siitax main 12933.08, head 12933.08, law 12933.08.
 556,2017,21,1,67,0,0,0,0,278500,0,0,0,0,0,0,0,0,0,0,0,0,25000,0,2,91,1
-# 527. 1992 lower earnings include interest (#466). v32 main 149000.00, head 148800.00, law 149000.00.
+# 527. At $150,000 AGI the $1,000 wage limits the 1992 subtraction. v32 $149,000.
 527,1992,21,2,40,40,0,0,0,147000,1000,0,0,0,2000,0,0,0,0,0,0,0,0,0,2,0,0
-# 528. Same AGI, higher earner replaces interest. v32 main 149000.00, head 149000.00, law 149000.00.
+# 528. Same AGI, higher earner replaces interest. The next cent still costs 5%.
 528,1992,21,2,40,40,0,0,0,149000,1000,0,0,0,0,0,0,0,0,0,0,0,0,0,2,0,0
-# 529. Interest below cap (#466). v32 main 148799.00, head 148799.00, law 148999.00.
+# 529. Interest cannot increase the $1,000 subtraction below the cap. v32 $148,999.
 529,1992,21,2,40,40,0,0,0,146999,1000,0,0,0,2000,0,0,0,0,0,0,0,0,0,2,0,0
 # 9801. State tax in own deduction (#339). siitax main 17701.54, head 16755.91, law 17719.38.
 9801,2025,21,1,45,0,0,0,0,300000,0,0,50000,0,0,0,0,0,0,0,0,0,25000,0,2,0,0

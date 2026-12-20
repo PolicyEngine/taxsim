@@ -26,7 +26,7 @@ taxsimid,year,state,mstat,page,sage,depx,age1,age2,age3,pwages,swages,intrec,pen
 2008,2008,21,1,40,0,0,0,0,0,100000.004999995,0,0,0,0,0,2,88,1,0,0
 # 2009. The exemption band includes $175,000. v33 main 3600.00, head 4800.00, law 4800.00.
 2009,2009,21,2,40,40,0,0,0,0,175000.004999995,0,0,0,0,0,2,88,1,0,0
-# 2010. The exemption band includes $150,000. v33 main 1200.00, head 1800.00, law 1800.00.
+# 2010. At $150,000 the exemption is $1,800. Only income tax on Schedule A leaves the $2,000 state standard deduction.
 2010,2010,21,1,40,0,0,0,0,0,150000.004999995,0,0,0,0,0,2,88,1,0,0
 # 2011. The exemption band includes $250,000. v33 main 1200.00, head 2400.00, law 2400.00.
 2011,2011,21,2,40,40,0,0,0,0,250000.004999995,0,0,0,0,0,2,88,1,0,0

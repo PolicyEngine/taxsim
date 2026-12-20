@@ -85,18 +85,73 @@ The threshold applies at equality. Tables 1 and 2 give these dollar amounts. An 
 
    One printed chart disagrees with the Code. For individuals with more than $102,000, the [2024 Form 502CR chart](https://www.marylandcomptroller.gov/content/dam/mdcomp/tax/forms/2024/502CR.pdf#page=7) cuts the care percentage every $1,000, where §10-716(d) cuts it every $2,000. TAXSIM follows the Code: at $109,300 with $6,000 of care and option 88, $230.40 where the chart gives $215.04.
 
-   The care credit's own limits come from Form 502CR, Part B:
+   Form 502CR Part B gives these federal AGI ceilings for the care credit.
 
    | | 2021 | 2022 | 2023 | 2024 | 2025 |
    |---|---:|---:|---:|---:|---:|
    | Individual | $95,900 | $102,600 | $103,650 | $109,300 | $112,100 |
    | Joint | 149,050 | 159,500 | 161,100 | 169,900 | 174,300 |
 
-   Forms: [2021](https://web.archive.org/web/20220301/https://www.marylandtaxes.gov/forms/21_forms/502CR.pdf), [2022](https://web.archive.org/web/20250428143405/https://www.marylandcomptroller.gov/content/dam/mdcomp/tax/forms/2022/502CR.pdf), [2023](https://web.archive.org/web/20260515013757/https://www.marylandcomptroller.gov/content/dam/mdcomp/tax/forms/2023/502CR.pdf), [2024](https://web.archive.org/web/20260625075910/https://www.marylandcomptroller.gov/content/dam/mdcomp/tax/forms/2024/502CR.pdf) and [2025](https://web.archive.org/web/20260418100301/https://www.marylandcomptroller.gov/content/dam/mdcomp/tax/forms/2025/502cr.pdf). The 2019–20 care limits and the 2019 rate chart aren't modeled yet.
+   See the forms for [2021](https://web.archive.org/web/20220301/https://www.marylandtaxes.gov/forms/21_forms/502CR.pdf), [2022](https://web.archive.org/web/20250428143405/https://www.marylandcomptroller.gov/content/dam/mdcomp/tax/forms/2022/502CR.pdf), [2023](https://web.archive.org/web/20260515013757/https://www.marylandcomptroller.gov/content/dam/mdcomp/tax/forms/2023/502CR.pdf), [2024](https://web.archive.org/web/20260625075910/https://www.marylandcomptroller.gov/content/dam/mdcomp/tax/forms/2024/502CR.pdf) and [2025](https://web.archive.org/web/20260418100301/https://www.marylandcomptroller.gov/content/dam/mdcomp/tax/forms/2025/502cr.pdf). The earlier charts and refund limits appear below.
 
 The comparisons include the existing senior and child credits where applicable. See the [2022 booklet, pp. 21 and 24](https://interactive.marylandtaxes.gov/Individuals/iFile_ChooseForm/PriorYearForms/Resident_Booklet_2022.pdf#page=21), [2023, pp. 22 and 25–26](https://www.marylandcomptroller.gov/content/dam/mdcomp/tax/instructions/2023/Resident-Booklet.pdf#page=22), [2024, pp. 24 and 27](https://www.marylandcomptroller.gov/content/dam/mdcomp/tax/instructions/2024/Resident-Booklet.pdf#page=24) and [2025, pp. 24 and 27](https://www.marylandcomptroller.gov/content/dam/mdcomp/tax/instructions/2025/resident-booklet.pdf#page=24).
 
 **18B source conflict.** [1998 Chapter 5](https://mgaleg.maryland.gov/1998rs/billfile/hb0066.htm) enacted §10-709. [Enrolled HB 66 §1, p. 5](https://mgaleg.maryland.gov/1998rs/bills/hb/hb0066e.PDF#page=5) permits equality with the poverty guideline for both modified federal AGI and earned income. [Section 4, p. 6](https://mgaleg.maryland.gov/1998rs/bills/hb/hb0066e.PDF#page=6) applies it to taxable years beginning after December 31, 1997. The printed worksheets, including [2017, pp. 28–29](https://taxsim.nber.org/historical_state_tax_forms/MD/2017/Resident_Booklet.pdf#page=28), stop at equality and exclude business losses. [Tax-General §10-709(a)(3) and (c)](https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gtg&section=10-709&enactments=false) allows equality in both tests and uses [IRC §32(c)(2), p. 2](https://www.govinfo.gov/content/pkg/USCODE-2023-title26/pdf/USCODE-2023-title26-subtitleA-chap1-subchapA-partIV-subpartC-sec32.pdf#page=2) for eligibility and the credit amount. We follow the statute. Add signed self-employment income to wages and deduct half of SE tax as in [IRS Worksheet B, p. 45](https://www.irs.gov/pub/irs-prior/i1040gi--2023.pdf#page=45) and [Schedule SE, lines 4a and 10–13](https://www.irs.gov/pub/irs-prior/f1040sse--2024.pdf#page=1). Only the filing test uses positive business amounts separately. The [results](md-worksheets-results.md#changes-from-84fd7bb) show every affected return.
+
+## Form 502 deductions and dependent care
+
+The [regression cases](../tests/cases/md-itemized-care-dep-339-317-416.csv) cover itemization in IDs 1–35, care in 101–134, older dependents in 201–213 and dependent filers in 2001–2013 and 2101–2110.
+
+### Itemized deductions, 2022–25
+
+Under Instruction 16, only federal itemizers can itemize in Maryland. They can still choose the state standard deduction. Instruction 14 starts line 17a with Schedule A line 17. Line 17b removes the state and local **income** tax deducted federally. See [2022 p. 18](https://interactive.marylandtaxes.gov/Individuals/iFile_ChooseForm/PriorYearForms/Resident_Booklet_2022.pdf#page=18), [2023 pp. 19–20](https://www.marylandcomptroller.gov/content/dam/mdcomp/tax/instructions/2023/Resident-Booklet.pdf#page=19), [2024 p. 21](https://www.marylandcomptroller.gov/content/dam/mdcomp/tax/instructions/2024/Resident-Booklet.pdf#page=21) and [2025 p. 21](https://www.marylandcomptroller.gov/content/dam/mdcomp/tax/instructions/2025/resident-booklet.pdf#page=21).
+
+The booklets specify no mandatory allocation when the SALT cap binds. The [Comptroller’s guidance on state and local taxes](https://services.marylandcomptroller.gov/taxes/en/what-s-new-for-the-2026-tax-filing-season-2025-tax-year?id=kb_article_view&sysparm_article=KB0010023) accepts a reasonable allocation. Its example gives property tax priority. With $8,000 of property tax and $4,000 of income tax, a $10,000 effective cap leaves $2,000 for line 17b. The example assumes a $10,000 limit. At the full 2025 cap all $4,000 would go on line 17b.
+
+* [Schedule A lines 5a–5e](https://www.irs.gov/pub/irs-prior/f1040sa--2024.pdf) combine income or sales tax with real and personal property tax (`d(51)` and `d(54)`). The cap through 2024 is $10,000, or $5,000 for separate returns. The [2025 line 5e worksheet](https://www.irs.gov/pub/irs-prior/i1040sca--2025.pdf#page=7) reduces $40,000 by 30% of modified AGI above $500,000 ($250,000 for separate returns), with a $10,000 floor. Separate filers then halve the result.
+* [law87](../src/law87.for) through 2023 and [law24](../src/19la.for) from 2024 store line 5d in `c(217)` and final line 5e in `c(215)`. The difference gives disallowed SALT even when option 8 changes the cap. `c(201)` holds the disallowed amount before that override. When income tax is elected, subtract disallowed SALT from `d(50)` and floor at zero. This equals `min(cap, income + property) − min(cap, property)`. IDs 11, 12 and 34 use `mtr=54` to vary personal property tax.
+* [tcalc2](../src/tcalc2.for) starts with `d(50)=0`. Federal line 5a can already include estimated sales tax from `saletx`. Both federal routines use the local estimate `d52` here. The separate `d(52)` input applies only to earlier years. On later passes `c(208)` identifies a sales tax election in `d(50)`. Line 17b is zero in either case and when option 49 omits income tax.
+* In 2025 [Worksheet 14A](https://www.marylandcomptroller.gov/content/dam/mdcomp/tax/instructions/2025/resident-booklet.pdf#page=20) puts 7.5% of federal AGI above $200,000 ($100,000 for separate returns) on line 17c. Apply this after the other limits under [§10-218(b)–(c)](https://mgaleg.maryland.gov/2026RS/Statute_Web/gtg/gtg.pdf#page=296). In ID 35, $42,500 on Schedule A less $1,500 on 17b and $15,000 on 17c leaves $26,000.
+
+### Form 502CR Part B and Worksheet 21B, 2019–20
+
+[2019 §10-716](https://mgaleg.maryland.gov/2020RS/Statute_Web/gtg/gtg.pdf#page=254) and [2020 §10-716](https://mgaleg.maryland.gov/2021RS/Statute_Web/gtg/gtg.pdf#page=258) use the same 1% wording in subsection (d). The Comptroller applied it differently in the two charts. The [2019 legislative analysis, p. 2](https://mgaleg.maryland.gov/2019RS/fnotes/bil_0000/sb0870.pdf#page=2) also describes the 2019 reduction in percentage points. Subsection (f) indexes both ceilings beginning in 2020. Each ceiling includes equality.
+
+| Part B chart | Individual / joint AGI ceiling | Worksheet 21B refund ceiling | Fraction of federal credit |
+|---|---:|---:|---|
+| [2019](https://web.archive.org/web/20230315215101/https://www.marylandtaxes.gov/forms/19_forms/502CR.pdf#page=6) | $92,000 / $143,000 | [$50,000 / $75,000](https://interactive.marylandtaxes.gov/Individuals/iFile_ChooseForm/PriorYearForms/Resident_Booklet_2019.pdf#page=23) | 0.32 − 0.01 × steps |
+| [Revised 2020](https://web.archive.org/web/20230316094302/https://www.marylandtaxes.gov/forms/20_forms/502CR.pdf#page=6) | $92,950 / $144,450 | [$50,500 / $75,750](https://interactive.marylandtaxes.gov/Individuals/iFile_ChooseForm/PriorYearForms/Resident_Booklet_2020.pdf#page=24) | 0.32 × (1 − 0.01 × steps) |
+
+Count $2,000 steps above $30,000 or $3,000 steps above $50,000 on joint returns. At $60,000 an individual has 15 steps. On a $1,200 federal credit the result is $204 in 2019 and $326.40 in 2020. At $61,000 the default uses 15.5 steps and option 88 uses 16. Above the refund ceiling the credit can still offset tax. Worksheet 21B refunds only the excess over precredit tax when eligible.
+
+### Dependents and dependent filers
+
+[Form 502B](https://www.marylandcomptroller.gov/content/dam/mdcomp/tax/forms/2024/502B.pdf) counts an extra exemption for each dependent aged at least 65. [§10-211(b)(2) and (c)](https://mgaleg.maryland.gov/2025RS/Statute_Web/gtg/gtg.pdf#page=287) applies the same income limits to both exemptions. The 2022–25 routine checks up to ten ages, limited to the number of dependents reported. In IDs 201 and 202, $35,000 less $2,700 and six $3,200 exemptions leaves $13,100 taxable. The $500 poverty credit reduces $569.75 to $69.75 in either order.
+
+A filer claimed by someone else (`mstat=8`) has zero personal exemptions but uses the single standard deduction. The base revision already applied this rule in 2007–09 and from 2017. The correction also covers 1977–2006 and 2010–16. For other filers the existing 1989 calculation still uses the earlier minimum and age and blindness rules. This change is confined to dependent filers.
+
+| Tax years | Dependent filer’s basic standard deduction | Authority |
+|---|---|---|
+| 1977–78 | 10% up to $500 | [Former Article 81 §282](https://msa.maryland.gov/megafile/msa/speccol/sc2900/sc2908/000001/000737/pdf/am737--808.pdf) |
+| 1979–86 | 13% up to $1,500 | [1979 Ch. 211](https://msa.maryland.gov/megafile/msa/speccol/sc2900/sc2908/000001/000737/pdf/am737--808.pdf) and [1980 Ch. 143](https://msa.maryland.gov/megafile/msa/speccol/sc2900/sc2908/000001/000739/pdf/am739--908.pdf) |
+| 1987–88 | 15% within $1,000–$2,000 | [1987 Ch. 13](https://msa.maryland.gov/megafile/msa/speccol/sc2900/sc2908/000001/000769/pdf/am769--374.pdf) |
+| 1989–2017 | 15% within $1,500–$2,000 | [1989 Ch. 9 §2](https://msa.maryland.gov/megafile/msa/speccol/sc2900/sc2908/000001/000771/pdf/am771--1249.pdf) and [§8](https://msa.maryland.gov/megafile/msa/speccol/sc2900/sc2908/000001/000771/pdf/am771--1252.pdf) |
+| 2018 | 15% within $1,500–$2,250 | [2018 Ch. 576](https://mgaleg.maryland.gov/2018RS/Chapters_noln/CH_576_hb0570e.pdf) and [§10-217](https://mgaleg.maryland.gov/2019RS/Statute_Web/gtg/gtg.pdf#page=222) |
+| 2019–24 | 15% with indexed limits. Annual maxima $2,250, $2,300, $2,350, $2,400, $2,550 and $2,700 | Worksheet 16A in [2019](https://interactive.marylandtaxes.gov/Individuals/iFile_ChooseForm/PriorYearForms/Resident_Booklet_2019.pdf#page=18) through [2024](https://www.marylandcomptroller.gov/content/dam/mdcomp/tax/instructions/2024/Resident-Booklet.pdf#page=20) |
+| 2025 | Fixed $3,350 | [Instruction 16](https://www.marylandcomptroller.gov/content/dam/mdcomp/tax/instructions/2025/resident-booklet.pdf#page=21) |
+
+### Existing snapshot changes for #339 and #317
+
+| Fixture and ID | State tax before → after | Check |
+|---|---:|---|
+| md-worksheet-limits 9801 | $16,755.91 → $17,719.38 | $25,000 mortgage less $11,250 on 17c leaves $13,750. Taxable income is $336,250. At exactly $350,000 AGI there is no gains surtax. |
+| md-worksheet-limits 9803 | $3,659.19 → $3,833.00 | $15,000 mortgage and $3,200 exemption leave $81,800 taxable. The [2023 table](https://www.marylandcomptroller.gov/content/dam/mdcomp/tax/instructions/2023/Resident-Booklet.pdf#page=36) gives $3,834. TAXSIM uses continuous rates. |
+| md-income-limits 77 | $18,115.25 → $18,317.38 | Only income tax appears on Schedule A. Maryland uses the $3,350 standard deduction, leaving $346,650 taxable. |
+| md-income-limits 78 | $18,304.37 → $18,517.38 | Same deduction. One cent over $350,000 triggers the $200 surtax on $10,000 of gains. The next cent costs 5.75%. |
+| md-worksheet-inherited 561 | $3,194.26 → $3,455.38 | $94,000 exceeds the 2019 ceiling. The $261.12 credit disappears and the state marginal rate returns to 4.75%. |
+| state-fractional-ages 9047 | $1,971.68 → $2,032.88 | The 2019 chart gives 17% of $600, or $102, down from $163.20. The continuous rate rises to 5.05% as the credit falls by $6 per $2,000. |
+
+In the first four rows higher state tax increases federal Schedule A by the same amount. This reduces federal taxable income, regular tax and, in the three 2025 rows, the net investment income tax. The last two rows change only Maryland credits, net tax and marginal rates. The exemption and dependent standard deduction fixes affect only new cases.
 
 ## Earlier income limits
 

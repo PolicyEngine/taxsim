@@ -167,9 +167,11 @@ extends the $6,000 amount to ages 63–64 in
 and age 64 in
 [2005](https://web.archive.org/web/20070421214709id_/http://www.tax.virginia.gov/Web_PDFs/indForms/2005/760instweb.pdf#page=11).
 Each spouse qualifies independently. TAXSIM assumes midyear birthdays
-because its age inputs cannot identify a January 1 birthday. For a
-separate return the other spouse’s income is missing, so the income-based
-age deduction may be understated (review 124).
+because its age inputs cannot identify a January 1 birthday.
+[Virginia Code § 58.1-322.03(5)](https://law.lis.virginia.gov/vacode/title58.1/chapter3/section58.1-322.03/)
+uses the $75,000 combined income threshold even on separate returns.
+TAXSIM has only the filing spouse’s income in that case, so it can
+overstate the deduction when the other spouse also earns income.
 
 [§ 58.1-321(A)](https://law.lis.virginia.gov/vacode/title58.1/chapter3/section58.1-321/)
 exempts filers strictly below the threshold. Apply it before credits

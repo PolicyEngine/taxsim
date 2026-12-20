@@ -25,7 +25,8 @@ taxsimid,year,state,mstat,page,sage,depx,age1,age2,pwages,swages,ssemp,gssi,prop
 1009,2013,47,1,40,0,0,0,0,275000,0,0,0,0,4000,0,2,51,3,88,1
 # 10 Section 68 at one third strength. Income tax alone leaves zero.
 10,2009,47,1,40,0,0,0,0,240000,0,0,0,0,0,0,2,51,3,27,2
-# 11 Spouse age 65 keeps both $800 exemptions. Split the $12,000 age deduction.
+# 11 The older spouse keeps both $800 exemptions and the $12,000
+# age deduction. The joint calculation wins in both wage orders.
 11,1996,47,2,43,65,0,0,0,100000,7000,0,0,0,0,0,2,51,2,27,2
 # 12 Primary age 65 keeps both $800 exemptions on the reverse wage split.
 12,1996,47,2,65,43,0,0,0,7000,100000,0,0,0,0,0,2,51,2,27,2

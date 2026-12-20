@@ -479,17 +479,17 @@ c Apply the same combined election to both AMT calculations.
          taxbc=min(statj,stath+statw,altaxh+altaxw)+alty
       endif
 c Credits
-c Personal credits for single filers, including dependents.
-c 701 IAC 42.2 and Iowa Code 422.12(1)(a).
-c https://www.legis.iowa.gov/docs/publications/IACS/802635.pdf
+c 701 IAC 42.2 and Iowa Code 422.12(1)(a)-(e). xmp is the credit
+c per dependent. 1995 Acts ch. 206, secs. 2, 4 raised it from
+c $15 to $40 retroactive to 1995. Personal credits stayed at $20.
+c https://www.legis.iowa.gov/docs/publications/IACS/802424.pdf#page=189
+c https://www.legis.iowa.gov/docs/publications/IACS/802635.pdf#page=86
 c https://www.legis.iowa.gov/DOCS/IACODE/1997/422/12.html
       ndep=d(8)
-      if(law.le.1994) then                                                      
-         gcred = (xmp(law)+5.)*(txp+d(9)+d(10))
-         if(nfile.eq.3)gcred = gcred+xmp(law)+5.                                
-      else if(law.ge.1995.and.law.le.1997) then                                 
-         gcred = (xmp(law)/2.)*(txp+d(9)+d(10))
-         if(nfile.eq.3)gcred = gcred+xmp(law)/2                                 
+      if(law.lt.1998) then
+         xm = 20d0
+         if(law.le.1994) xm = xmp(law)+5d0
+         gcred = xm*(txp+d(9)+d(10))+ndep*xmp(law)
       else                                                                      
          xm=xmp(law)
          xma=xmp(law)/2
@@ -509,9 +509,9 @@ c https://www.legis.iowa.gov/DOCS/IACODE/1997/422/12.html
          else
             gcred=min(taxbc,gcredh+gcredw+ndep*xmp(law))
          endif
-c Head of household: one more credit (before 1998, added above)
-         if(nfile.eq.3)gcred = gcred+xm
       endif
+c A head of household gets a second personal credit.
+      if(nfile.eq.3)gcred = gcred+xm
 
 c dependents filing their own returns: You may claim a $40 exemp crd even       
 c if you are claimed as a dependent on another person's Iowa return             

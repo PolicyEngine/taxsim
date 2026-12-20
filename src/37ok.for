@@ -44,9 +44,9 @@ c "oklahoma standard deduction"  from schedule 511-e
  
 c "household limit is increased to" instructions 511-pkt
       data sale/                                                                
-     1     15000.d0,  30000.d0,  20000.d0,  15000.d0, 12000.d0,                 
+     1     15000.d0,  20000.d0,  20000.d0,  15000.d0, 12000.d0,
      1     15000.d0,20*20000.d0, las*20000.d0,                                                
-     2     20000.d0,2*50000.d0, 30000.d0,   12000.d0, 30000.d0,                 
+     2     30000.d0,2*50000.d0, 30000.d0,   12000.d0, 30000.d0,
      2  20*50000.d0,las*50000.d0/                                                            
       data tabs77/                                                              
      &     1000.d0, .5d0, 2500.d0, 1.d0, 3750.d0, 2.d0,                         
@@ -513,44 +513,26 @@ c credit through 2021, including the 2021 childless expansion.
       earncr=0d0
       if(law.ge.2002.and.c(2).gt.0d0)
      &   earncr=.05d0*c(59)*agi/c(2)
-c  Sales tax relief credit for those who have agi<120000.
-c Form 538-S
+c Form 538-S sales tax relief.
       scred = 0.
-      mill=0d0
-      ifedyr=int(d(101))
-      if(.not.ispuf.and.int(extnd(49)).ne.12.and.ifedyr.ge.1987.and.
-     &   ifedyr.ne.2001.and.ifedyr.ne.2002) then
-         flate=1d0
-         iyear=ifedyr+int(extnd(79))
-         if(iyear.gt.law) then
-            if(int(extnd(21)).gt.1) iyear=int(extnd(21))
-            flate=xndxa(iyear)/xndxa(law)
-         endif
-         mill=min(.001d0/flate,max(0d0,c(4)))
-      endif
-c hy is pre-adjustment gross income (d(159)); only exclude deferred
-c IRA/Keogh contributions and TAXSIM's synthetic $0.001 dividend.
-      if(((law.ge.1990.and.law.le.1998).or.law.eq.2003)
-     & .and.anint(100d0*(hy-mill-c(12)-c(14)))/100d0.lt.12000)
-     &   scred = 40.*(d(7)+d(8))
+      mill=min(agimill(int(d(101))),max(0d0,c(4)))
       num = 1
       if(d(8).gt.0.or.d(9).gt.0.or.d(10).gt.0) num = 2
-      bloss=-min(0d0,d(17)+d(211)+d(212)+d(214)+d(215)+c(6)+c(8))
+      bloss=okloss(d,c,1d0)
 c Form 538-S tests gross household income before non-deferred
 c adjustments (SE tax deduction, 2020 line 10b cash charity c(235),
 c etc.); deferred IRA/Keogh contributions stay excluded.
       adjadd=max(0d0,c(17)+c(235)-c(12)-c(14))
-      if(in(law,1999,2002).or.law.ge.2004) then
-         hhy=(c(2)-mill)+bloss+adjadd+(c(84)-c(79))
-     & +d(41)+c(59)+earncr
+      if(law.ge.1990) then
+         hhy=(c(2)-mill)+bloss+adjadd+(c(84)-c(79))+d(41)
+c Through 2012 line 9 specifies prior-year or advance EIC
+c received. Include such payments via transfers, d(41).
+c Retain the later forms' current-credit proxy for receipts.
+         if(law.ge.2013) hhy=hhy+c(59)+earncr
          hhy=anint(100d0*hhy)/100d0
-         if(num.eq.1) then
-            if(hhy.le.sale(law,num)) scred = 40.* d(7)
-         elseif(num.eq.2) then
-            if(hhy.le.sale(law,num)) scred = 40.*(d(7)+d(8))
-         else
-            stop 322
-         endif
+         cap=12000d0
+         if(law.ge.1999) cap=sale(law,num)
+         if(hhy.le.cap) scred=40d0*(d(7)+d(8))
       endif
       if(d(105).gt.0.d0) scred = 0.d0                                        
       credit = chcr + ecred + pcred + scred +earncr                             
@@ -582,6 +564,32 @@ c whose line 5 already excludes property tax.
 c Lines 3-11. Medical expenses and gifts are outside the cap.
       adjusted=max(0d0,c(24)-max(0d0,tax5a))
       okitems=min(adjusted,17000d0+c(20)+c(23))
+      end
+
+      double precision function okloss(d,c,flate)
+c Form 538-S. Gross receipts are unavailable. Floor reported
+c profits separately so a loss cannot offset another activity
+c or the other spouse's profit. Restore only losses in AGI.
+      implicit double precision(a-h,o-z)
+      dimension d(255),c(255),v(255)
+      common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
+     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
+      v=d
+      v(211:216)=v(211:216)/flate
+      i49=int(extnd(49))
+      if(i49.ge.1.and.i49.le.255) v(i49)=0d0
+      if(i49.eq.17) v(216)=0d0
+c Before 1987 AGI includes S corporations separately from c(8).
+      sched=c(8)
+      if(d(101).ge.1987d0) then
+         if(extnd(86).gt.0d0) v(213)=0d0
+         sched=sched-v(213)
+      endif
+      okloss=max(0d0,v(216)-v(17))+max(0d0,-v(216))
+     &      +sum(max(0d0,-v(211:215)))+max(0d0,-sched)
+     &      +max(0d0,-c(6))
+c Form 461 has already restored the disallowed loss.
+      if(d(101).ge.2021d0) okloss=max(0d0,okloss-c(226))
       end
 
       subroutine oktax(d,c,statax,law)
@@ -735,32 +743,30 @@ c Form 538-H uses property taxes paid above 1% of income.
 
 c 68 O.S. 2357.43. From 2022 apply the 2020 federal rules,
 c including the age test for filers without an EIC child.
+      ifedyr=int(d(101))
+      flate=1d0
+      iyear=ifedyr+int(extnd(79))
+      if(iyear.gt.law) then
+         if(int(extnd(21)).gt.1) iyear=int(extnd(21))
+         flate=xndxa(iyear)/xndxa(law)
+      endif
       call eicage(2020,d,eicf)
       earncr=0d0
       if(eicf.gt.0d0) then
-         call eiccr(d,2020,c(2),c(37),earncr,rtbs)
+         earned=c(255)
+         if(d(101).lt.1987d0) earned=c(37)
+         nkids=int(d(225))
+         call eiccalc(d,c,2020,earned,earncr,rtbs,nkids,nkids,
+     &                .false.,.true.,flate)
          earncr=.05d0*earncr
       endif
-c tcalc2 restores the federal calculation after the state call.
 
-c Sales tax relief credit for those who have agi<120000.
-c Form 538-S
+c Form 538-S sales tax relief.
       gcred = 0.
-      mill=0d0
-      ifedyr=int(d(101))
-      if(.not.ispuf.and.int(extnd(49)).ne.12.and.ifedyr.ge.1987.and.
-     &   ifedyr.ne.2001.and.ifedyr.ne.2002) then
-         flate=1d0
-         iyear=ifedyr+int(extnd(79))
-         if(iyear.gt.law) then
-            if(int(extnd(21)).gt.1) iyear=int(extnd(21))
-            flate=xndxa(iyear)/xndxa(law)
-         endif
-         mill=min(.001d0/flate,max(0d0,c(4)))
-      endif
+      mill=min(agimill(ifedyr)/flate,max(0d0,c(4)))
       num = 1
       if(d(8).gt.0.or.d(9).gt.0.or.d(10).gt.0) num = 2
-      bloss=-min(0d0,d(17)+d(211)+d(212)+d(214)+d(215)+c(6)+c(8))
+      bloss=okloss(d,c,flate)
       adjadd=max(0d0,c(17)+c(235)-c(12)-c(14))
       hhy=(c(2)-mill)+bloss+adjadd+(c(84)-c(79))+d(41)
 c cash bases for EIC addition to match PE issue #867

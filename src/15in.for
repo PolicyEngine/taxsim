@@ -191,10 +191,20 @@ c 60    continue
                                                                
 c Since 1999, Earned Income Credit: Schedule IN-EIC.                            
       earncr = 0.
-      if(law.ge.1999.and.law.le.2002                                            
-     &   .and.d(225).gt.0.and.(c(37).ge..8*c(65)
-     &   .or.c(65).lt.1.d0).and.c(65).lt.12000) then
-         if(c(59).gt.0) earncr = .034*(12000.-max(0.0d0,c(65)))                       
+      if(in(law,1999,2002)) then
+c IN-EIC sections A-D. Use total income before adjustments
+c and earnings before the federal credit's eligibility tests.
+         total=max(0d0,c(65)+(cleanfagi(d,c)-c(2)))
+         earned=c(255)
+         if(d(101).lt.1987d0) then
+c Older federal years omit capital gains from c(65).
+            total=max(0d0,c(2)+c(17))
+            earned=c(37)
+         endif
+         call dolsum(d,c,law,etol,atol)
+         if(d(225).gt.0d0.and.earned.gt.0d0.and.total.lt.12000d0
+     &      .and.earned-.8d0*total.ge.-(etol+.8d0*atol))
+     &      earncr=.034d0*(12000d0-total)
       else if(law.ge.2003.and.law.le.2008) then           
          earncr =  .06*c(59)                                                 
       else if(law.ge.2009.and.law.le.2010) then                              
@@ -223,9 +233,7 @@ c and modified AGI must each be below the limit before rounding.
             fdiv=0d0
             if(law.eq.2021) then
                if(disqy-3650d0.gt.tol) elig=0d0
-               fdiv=eicdiv()
-               if(int(d(101)).le.1986.or.int(d(101)).eq.2001.or.
-     &            int(d(101)).eq.2002) fdiv=0d0
+               fdiv=agimill(int(d(101)))
             else
                if(dnint(100d0*disqy).gt.380000d0) elig=0d0
             endif
@@ -387,7 +395,8 @@ c nonprop in c(37). Start Worksheet 3 without the dividend marker.
          earny=max(0d0,dd(11)+semp-.5d0*c(175))
          fagi=cleanfagi(d,c)
       else
-         earny=c(37)
+         earny=c(255)
+         if(d(101).lt.1987d0) earny=c(37)
          fagi=c(2)
       endif
       modagi=max(0d0,fagi+caploss+.75d0*bloss)

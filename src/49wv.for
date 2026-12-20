@@ -382,9 +382,10 @@ c Separate signed otheritem from the nonnegative payments.
       taxinc=max(0d0,agi-exemp-deduc)
 
 c Low Income Earned Income Exclusion (W. Va. Code 11-21-10(b))
-c For dependents, round away the $0.001 added to dividends in taxsim.
-      exclagi = fagi
-      if(d(105).gt.0d0) exclagi = dnint(100d0*fagi)/100d0
+c Round Schedule SE cents only after removing the dividend marker.
+      exclagi=ftcagi
+      if(law.lt.2008) exclagi=cleanfagi(d,c)
+      exclagi=dnint(100d0*exclagi)/100d0
 c Section 11-21-10(c) counts compensation and net SE earnings.
 c Use federal EIC earnings before eligibility, excluding nonprop.
       if(law.ge.1997.and.exclagi.le.10000.d0/sep) then
@@ -915,7 +916,6 @@ c "exemption allowance is" in instructions
       rt = 0.                                                                   
 c     AGI                                                                       
 c Schedule M tests federal AGI before subtracting state refunds.
-      fagi=c(2)
       call wvbenefits(d,c,flate,agi,ss,err,ssqual)
       ftcagi=agi
       agi=agi-d(22)
@@ -957,9 +957,8 @@ c Taxable Income
       taxinc = max(0.0d0,agi-exemp) 
 
 c Low Income Earned Income Exclusion (W. Va. Code 11-21-10(b))
-c For dependents, round away the $0.001 added to dividends in taxsim.
-      exclagi = fagi
-      if(d(105).gt.0d0) exclagi = dnint(100d0*fagi)/100d0
+c wvbenefits already removed the marker before state subtractions.
+      exclagi=dnint(100d0*ftcagi)/100d0
 c Section 11-21-10(c) counts compensation and net SE earnings.
 c Use federal EIC earnings before eligibility, excluding nonprop.
       if(exclagi.le.10000.d0/sep) then

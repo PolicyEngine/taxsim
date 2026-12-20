@@ -209,6 +209,9 @@ c LA Schedule E limitation on federal deduction for exempt income
 
 c AGI
       agi=c(2)
+c IT-540 removes taxable benefits in subtr. Exclude only the
+c direct dividend marker from the 2022-24 bracket calculation.
+      if(in(law,2022,2024)) agi=agi-agimill(int(d(101)))
       agi=agi-subtr+ftadd
 
 c Tax Table Income Income
@@ -1055,10 +1058,16 @@ c Form 2441 lines 4-8. Step the primary wage and AGI together.
          chr=cdccrate(lawyr,phagi,agitol)
          chrup=cdccrate(lawyr,phagi+dagidw,agitol)
       else
-c Keep law24's default ceiling on unadjusted AGI.
-         chcrsub=ceiling(max(0d0,agi-15000d0)/2000d0)
+c The default also steps line 8. Allow for roundoff when
+c several income sources add to an exact threshold.
+         careagi=phagi
+         if(max(child,careup).gt.0d0) then
+            call phasescale(d,lawyr,agimill(lawyr),.true.,scale)
+            careagi=phagi-64d0*epsilon(phagi)*scale
+         endif
+         chcrsub=ceiling(max(0d0,careagi-15000d0)/2000d0)
          chr = .01*max(20.0d0,35d0-chcrsub)
-         stepup=ceiling(max(0d0,agi+dagidw-15000d0)/2000d0)
+         stepup=ceiling(max(0d0,careagi+dagidw-15000d0)/2000d0)
          chrup=.01d0*max(20d0,35d0-stepup)
       endif
       chcr = chr*child

@@ -1827,9 +1827,9 @@ c 2019+ exemptions are only allowed for dependents
       endif
 c M1M (2011-13) and M1 instructions (2014-23). The separate
 c return uses $1,250 steps and its own published threshold.
+      sepx = 1d0
       if(law.ge.2011) then
         if(law.ge.2013) ms=int(d(2))
-        sepx = 1d0
         if(ms.eq.3.or.ms.eq.6) sepx = 2d0
         lx = min(law,2023)
         phamex=filing(ms,exph(1,lx),exph(2,lx),exph(3,lx),exph(4,lx))

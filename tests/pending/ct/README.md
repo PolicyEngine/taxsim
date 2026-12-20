@@ -4,52 +4,6 @@ Each expected CSV gives the statutory state tax in dollars for the matching
 `taxsimid`. For paired default and option 88 cases the same legal amount
 applies to both. The default calculation interpolates between steps.
 
-## Personal exemption, credit and recapture
-
-* `ct-dependent-schedule` 3–13 and 25–35 pair the same incomes.
-  [PA 91-3 §§53–54](https://www.cga.ct.gov/ps91/Act/pa/1991PA-00003-R00SB-02010-PA.htm)
-  and [1992 Tables A and B](https://portal.ct.gov/-/media/DRS/Forms/1992forms/1992PackageXpdf.pdf#page=103)
-  start the single exemption at $12,000. Each $1,000 or fraction above
-  $24,000 removes $1,000. The credit drops from 75% to 35%, 15%, 10%
-  and zero at successive boundaries. The last band reads
-  “Over $25,000 but not over $48,000 10%”. At $48,000.01, IDs 13 and 35
-  owe $2,160. Main missed the credit entirely due to an infinite lookup.
-  The finite lookup still grants a credit up to the model's $48,001 cutoff.
-* IDs 23, 24, 38 and 39 cover adult endpoints. At $24,500 the exemption
-  is $11,000. At $30,000 jointly it is $24,000 with a 75% credit.
-  For ID 21, [2018 Table D](https://portal.ct.gov/-/media/drs/forms/1-2018/income/ct-1040-tcs_1218.pdf#page=4)
-  includes $300,000 in the $1,800 band. The model's added $0.001
-  dividend triggers another $90 of recapture.
-* IDs 14 and 36 include $2,500 of [1992 taxable benefits](https://www.irs.gov/pub/irs-prior/i1040--1992.pdf#page=18)
-  in $26,500 AGI. IDs 15, 37, 40 and 41 use
-  [1994 CT-1040 line 36](https://portal.ct.gov/-/media/drs/forms/pkgx/1994pkgxpdf.pdf#page=29),
-  “Subtract Line K from Line L.” Leave $6,000 and $7,500 of benefits,
-  respectively. In `ct-dependent-controls` 3–4 the
-  [1993 federal worksheet](https://www.irs.gov/pub/irs-prior/i1040--1993.pdf#page=20)
-  already limits inclusion to $6,000. Tax is 4.5% of $56,000.
-
-## 1991 Schedule 394
-
-[Schedule 394, lines 1–25](https://portal.ct.gov/-/media/DRS/Forms/1991Forms/CT1040pdf.pdf#page=10)
-excludes taxable Social Security on line 3 and allows $100 per filer and
-age or blindness box on line 20. Tax the excess gain at 4.75%, capped at
-3.4% of line 1. Line 25 says “IF AMOUNT IS LESS THAN $10, NO TAX IS DUE”.
-
-* `ct-394-waivers` 1 and `ct-schedule-394` 1 qualify for the age exception
-  below $10,000 excluding gains. Round the two components before testing
-  $10. On waivers 4–6 they sum to $9.99, $10 and $10.01. ID 32 repeats
-  4. ID 24 has $350 of excess gain, or $16.625 rounded to cents.
-* Waivers 7–9, 11, 14, 17, 20, 23, 26 and 33 and
-  `ct-dependent-controls` 5 fall under the filing exception. See
-  [1991 Form 1040 Charts A–C](https://www.irs.gov/pub/irs-prior/i1040--1991.pdf#page=8).
-  A single dependent with only unearned income must exceed $550.
-* On `ct-dependent-schedule` 16–19 apply the filer exemption, senior
-  exception and $10 test. On `ct-schedule-394` 3 the cap is 3.4% of
-  $66,000, or $2,244, on top of $990 ordinary tax. IDs 4–7 reach the
-  0.75% interest band at $54,000 on line 3, adding $30.
-
-Tracked in [PolicyEngine/taxsim#285](https://github.com/PolicyEngine/taxsim/issues/285).
-
 ## Property credit, 2022–23
 
 [PA 22-118 §408](https://www.cga.ct.gov/2022/ACT/PA/pdf/2022PA-00118-R00HB-05506-PA.pdf#page=539)

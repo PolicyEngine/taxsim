@@ -7,7 +7,7 @@ taxsimid,year,state,mstat,page,sage,depx,age1,pwages,swages,psemp,ltcg,childcare
 # 13-16 1983 $1204.20 / $867.40, 1984 $1098.58 / $820.99
 # 17-20 1985 $1127.60 / $837.40, 1986 $1047.09 / $771.02
 # TAXSIM uses continuous schedules.
-# 42. Unchanged 1987 control. LB773 secs. 8 and 10 give $987.50.
+# 42. 1987 control. LB773 secs. 8 and 10 give $987.50.
 1,1977,28,1,40,0,0,0,30000,0,0,0,0,0,2
 2,1977,28,2,40,40,0,0,30000,0,0,0,0,0,2
 3,1978,28,1,40,0,0,0,30000,0,0,0,0,0,2

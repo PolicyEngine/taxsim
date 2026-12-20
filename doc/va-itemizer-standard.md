@@ -206,21 +206,22 @@ and [§ 58.1-322.03(3)](https://law.lis.virginia.gov/vacode/title58.1/chapter3/s
 The [federal rules and amendment history](https://www.govinfo.gov/content/pkg/USCODE-2024-title26/html/USCODE-2024-title26-subtitleA-chap1-subchapA-partIV-subpartA-sec21.htm)
 cover children under 15 through 1988 and under 13 afterward. For up to two
 qualifying children the per-child limits were $2,000 through 1981, $2,400
-in 1982–2002, $3,000 in 2003–20 and $8,000 in 2021. The federal calculation
-applies earnings limits, including self-employment. On nonjoint returns
-from 1987 exclude `nonprop` from care earnings unless option 49 already
-excluded it ([#267](https://github.com/PolicyEngine/taxsim/issues/267)).
-Assume positive amounts are unearned, for example taxable alimony, and
-negative amounts are adjustments such as deductible IRA contributions.
-A negative adjustment may have reduced both earnings and qualifying
-expenses to zero. Recompute the federal expense limit without that
-adjustment and retain the original AGI and federal credit. Rows 904–905
-have $47,000 AGI and $3,000 qualifying wages under the
+in 1982–2002, $3,000 in 2003–20, $8,000 in 2021 and $3,000 again from
+2022. [Form 760 Schedule ADJ code 101](https://www.tax.virginia.gov/sites/default/files/vatax-pdf/2023-760-instructions.pdf#page=28)
+uses the expense amount before applying the federal credit rate.
+
+[Form 2441 lines 4–6](https://www.irs.gov/pub/irs-prior/i2441--2023.pdf#page=4)
+limit expenses to the lower earner's income on joint returns. Each
+filer combines wages with their own business profits and losses and
+subtracts the deductible part of self-employment tax
+[starting in 1990](https://www.irs.gov/pub/irs-soi/90inar.pdf#page=66).
+The federal calculation already excludes `nonprop` from care earnings.
+Applying a second limit using `c(37)` would deduct SE tax too early in
+1987–89.
+Rows 904–905 both have $47,000 AGI and $3,000 qualifying wages under the
 [2017 Form 2441 instructions](https://www.irs.gov/pub/irs-prior/i2441--2017.pdf#page=3).
-Joint federal care still uses net self-employment earnings instead of
-profit less deductible self-employment tax ([#379](https://github.com/PolicyEngine/taxsim/issues/379)).
-That leaves Virginia $1.75 high on review 118. Count
-inputs use TAXSIM's existing under-13 estimate when exact ages are absent.
+Count inputs use TAXSIM's existing under-13 estimate when exact ages
+are absent.
 
 ### Federal election
 

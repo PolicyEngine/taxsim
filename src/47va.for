@@ -566,19 +566,6 @@ c Va. Acts 1977 ch. 612, 1979 ch. 596 and 1982 ch. 633.
 c Five times the allowed credit through 1981, then the federal
 c expense base after age, dollar and per-spouse earnings limits.
       child=c(204)
-c #267. Neither alimony nor IRA adjustments are care earnings.
-c A negative adjustment may have floored both c(37) and c(204).
-c Recover just the expense limit, leaving AGI and credit intact.
-      if(lawyr.ge.1987.and.mst.ne.2.and.mask.ne.21) then
-         if(d(21).gt.0d0) then
-            child=min(child,max(0d0,c(37)-d(21)))
-         elseif(d(21).lt.0d0.and.d(64).gt.0d0) then
-            trial=d
-            trial(21)=0d0
-            call vaprobe(trial,lawyr,work)
-            child=work(204)
-         endif
-      endif
 c Former IRC 44A(b). The general credit (c(51)) has priority
 c over care. law79 caps c(176) at tax before credits (c(52)).
       if(law.le.1981) then
@@ -1226,16 +1213,12 @@ c only state/local income tax, leaving elected sales tax deductible.
          endif
       endif
 
-c Child and Dependent Care expenses                                             
-      child = 0.                                                                
-      chexp=d(64)
-      if(d(2).eq.6) chexp=0
-      kids=min(2,numlt(13,d))
-      child = min(chexp,sern(d),kids*3000d0)
-      childmax=3000d0
-      child2 = min(chexp,sern(d),min(d(8),2.0d0)*childmax)
-      ided = int(d(4))                                                       
-      deduc = max(stded,xitded)+child 
+c Form 760 Schedule ADJ code 101 uses Form 2441 expenses after
+c each spouse's earnings limit. Keep the 2022+ cap even when
+c option 79 pairs Virginia law with the larger 2021 federal cap.
+      child=min(c(204),3000d0*min(2,numlt(13,d)))
+      if(sep.eq.2) child=0d0
+      deduc=max(stded,xitded)+child
 
 c Exemptions                                                                    
 c A dependent's own $930 exemption is unverified. Keep d(7)=0.

@@ -577,33 +577,6 @@ c Select by eligible people even below the expense limit.
         elseif(fagi.le.100000d0+cuterr) then
            chcr=.34*fedcare
         endif
-      else if(law.ge.2021) then 
-         ncccr = min(2,numlt(13,d))
-         chmax=min(3000.d0*ncccr,6000.d0)
-         chexp = min(d(64),chmax)
-         earnh = max(0.d0, d(85) + d(211) + d(212))
-         earns = max(0.d0, d(86) + d(214) + d(215))
-         if(mst.eq.2) then
-            child = min(chexp,earnh,earns)
-         else
-            child = min(chexp,earnh)
-         endif
-         if(fagi.le.15.0d3) then
-            ratio1 = 0.35d0
-         else
-            steps = ceiling((fagi-15.0d3)/2.0d3)
-            ratio1 = max(0.20d0, 0.35d0-steps*0.01d0)
-         endif
-         if(fagi.le.40.0d3) then
-            ratio2 = 0.50d0
-         else if (fagi.le.70.0d3) then
-            ratio2 = 0.43d0
-         else if (fagi.le.100.0d3) then
-            ratio2 = 0.34d0
-         else
-            ratio2 = 0.0d0
-         endif
-         chcr = child * ratio1 * ratio2
       endif                     
 
 c     credit for elderly                                                        
@@ -1814,24 +1787,12 @@ c and for the elderly and disabled have expired and may no longer be claimed
 c since 1992                                                                    
       gcred=excrd
 
-c     child care credit                                                         
-c the credit for child and dependent care expenses has expired                  
-c and may no longer be claimed for 1993 - 1999                                  
-c New in 2000 : Child and dependent care expenses credit                        
-      chcr=0.  
-      fagi=c(2)                                                            
-c c(176) = total amount of the federal cccr before avail                   
-      ncccr = min(2,numlt(13,d))
-      chmax=min(3000.d0*ncccr,6000.d0)
-      chexp = min(d(64),chmax)
-      if(sep.eq.2) chexp=0
-      earnh = max(0.d0, d(85) + d(211) + d(212))
-      earns = max(0.d0, d(86) + d(214) + d(215))
-      if(mst.eq.2) then
-         child = min(chexp,earnh,earns)
-      else
-         child = min(chexp,earnh)
-      endif
+c FTB 3506 lines 3-6. Form 2441 expenses already reflect each
+c spouse's wages, SE profit or loss and deductible SE tax.
+c California kept its $3,000/$6,000 limits and rates in 2021.
+      fagi=c(2)
+      child=min(c(204),3000d0*min(2,numlt(13,d)))
+      if(sep.eq.2) child=0d0
       if(fagi.le.15.0d3) then
          ratio1 = 0.35d0
       else

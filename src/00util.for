@@ -87,28 +87,6 @@ c function rup rounds a up to a multiple of h and non-negative if extnd88ne0
       return
       end
 
-      double precision function sern(d)
-c function sern returns lessor of earning taxpayer or spouse
-      implicit double precision(a-h,o-z)
-      common/mrhc/mrh
-      dimension d(255)
-      if(mrh.eq.1) then 
-         earnt = max(0.d0,d(85)+d(211)+d(212))
-         earns = max(0.d0,d(86)+d(214)+d(215))
-      else
-         earnt=d(85)
-         earns=d(86)
-      endif
-      
-      if(int(d(2)).eq.2.and.d(85)+d(86).gt.0.d0) then 
-         sern=min(earnt,earns)
-         return
-      else
-         sern=earnt
-      endif
-      return
-      end
-
       integer function itwn(i,imin,imax)
 c funtion itwn returns i between imin and imax
       itwn=min(imax,max(i,imin))

@@ -6,8 +6,11 @@ some cases a property payment in the wrong year's dollars used to
 offset that error. Keep the payment in law-year dollars.
 
 The expected files give the targeted field in projected dollars, with
-TAXSIM's continuous rates and $0.001 dividend. Let F be
-1.0300063314485193 for option 79 = 1 and 1.0609065213919748 for 2.
+TAXSIM's continuous rates and $0.001 dividend. From `xndxa` in
+[`misc.for`](../../../src/misc.for), F is 3.10173 / 3.01137 for
+option 79 = 1 and that ratio times 1.03 for 2. Use the double-precision
+constants from the standard build. For example, the $4,000 exemption
+on Indiana row 30076 leaves $68,756.375142 before rounding.
 Keep the number of people unchanged when applying the 2025 rules.
 IDs 12 and 28 correspond to the active projected cases. IDs 23000–30999
 come from the projection sweep and higher IDs from the branch comparison.

@@ -1,6 +1,6 @@
       subroutine wvtax77(d,c,statax,law,flate)
 c 2024 rates from https://learn.valur.com/west-virginia-income-tax/
-c guessed at fcp* pbase,ssperc,xmp
+c guessed at fcp*,ssperc,xmp
       implicit double precision (A-H,O-Z)                                       
       integer sep                                                               
       logical in,ssqual,ssqftc
@@ -26,7 +26,7 @@ c      dimension altmin(1977:1998)
       dimension tab84(2,17),tab84h(2,18)                                        
       dimension tab87(2,5),tab23(2,5,2023:2024),tab25(2,5,2025:last)                                                      
       dimension xmp(1977:last),surtax(1983:1985),sspctlo(2020:last)              
-     &,sspcthi(2020:last),pbase(2008:last),pdep(2008:last)                                         
+     &,sspcthi(2020:last)
       dimension fcp1(2007:last)                                                 
       dimension fcp2(2007:last)                                                 
       dimension fcp3(2007:last)                                                 
@@ -38,17 +38,6 @@ c      dimension altmin(1977:1998)
 c Social Security Benefits (IT140 line32 in 2022)
       data sspctlo/ .35d0,.65d0,3*1.d0,las* 1d0/
       data sspcthi/ .00d0,.00d0,3*0.d0,las*.65d0/
-c Homestead Excess Property Tax Credit 1 person
-c "determine if your income falls" in instructions
-      data pbase /                                                              
-     &    15600.d0, 2*16245.d0, 16335.d0,33510.d0,34470.d0,35010.d0,            
-     &    35310.d0,  35640.d0,  36180.d0,36420.d0,37470.d0,38280.d0,            
-     &    38649.d0,  40770.d0,  43740d0,46102d0,46950/                                                             
-c Homestead Excess Property Tax Credit each additional person                                                 
-      data pdep /                                                               
-     &    5400.d0, 2*5610.d0, 5730.d0,11880.d0,12060.d0,12180.d0,               
-     &    12480.d0,  12420.d0, 12540.d0,12960.d0,13260.d0,13440.d0,             
-     &    13620.d0,  14160.d0, 15420d0, 16253d0,16500/                                                           
 c family tax credit tables (start of phaseout) from form it140
       data fcp1/10210.0d0,10400.0d0,2*10830.0d0,10890.0d0,11170.0d0,            
      &          11490.0d0,11670.0d0,  11770.0d0,11880.0d0,12060.0d0,            
@@ -542,13 +531,7 @@ c under option 88/30; default mode stays continuous.
          statax = max(0.d0,statax - famcrd-chcr)
       endif
 
-c Homestead excess property tax credit income limit
-      if(law.ge.2008) then
-         pagi = pbase(law)+d(8)*pdep(law)                                     
-         if(mst.eq.2) pagi = pagi + pdep(law)                                    
-         if(c(2).lt.pagi) pcred=wvhomestead(d,c,statax,law,flate)
-c Senior citizens refundable credit can't be modeled without more info.
-      endif                                                                     
+      pcred=wvhomestead(d,c,statax,law,flate,ftcagi,err)
       statax = statax - pcred                         
       credit = credit + famcrd + pcred                                          
       return                                                                    
@@ -848,7 +831,8 @@ c to that recipient before splitting residual joint income.
       call splitagi(agi,fedt-sst+uexh,feds-sss+uexs,d,c,agit,agis)
       end
 
-      double precision function wvhomestead(d,c,statax,law,flate)
+      double precision function wvhomestead(d,c,statax,law,flate,
+     &                                      fagi,err)
       implicit double precision(a-h,o-z)
       dimension d(255),c(255)
       common/data51/d51
@@ -856,7 +840,18 @@ c W. Va. Code 11-21-23(e) bars federal AMT payers starting in 2009.
 c Test in reported cents after undoing statax's deflation. The
 c $0.001 added to dividends can otherwise create sub-cent AMT.
       wvhomestead=0d0
+      if(law.lt.2008) return
       if(law.ge.2009.and.dnint(c(70)*flate*100d0).gt.0d0) return
+c Section 11-21-23(g),(h)(2). HEPTC-1 Part I uses federal AGI
+c including equality. wvbenefits removes the dividend marker.
+c Use HHS even in 2016 when the form's flat increment understates
+c the guideline for seven or more people (81 FR 4036).
+      if(law.ge.2012) then
+         nextra=int(d(8))
+         if(d(2).eq.2d0) nextra=nextra+1
+         if(fagi-3d0*povertf(law,nextra).gt.err) return
+      endif
+c TAXSIM lacks the inputs for the separate senior credit.
 c Section 11-21-23(a) limits the credit to tax above 4% of income.
       xlin4=max(0d0,c(2)+d(91)-c(79))
       wvhomestead=min(1000d0,max(0d0,d51-.04d0*xlin4))
@@ -869,7 +864,7 @@ c offsetting tax after other credits, even if it is under $10.
 
       subroutine wvtax22(d,c,statax,law,flate)
 c 2024 rates from https://learn.valur.com/west-virginia-income-tax/
-c guessed at fcp* pbase,ssperc,xmp
+c guessed at fcp*,ssperc,xmp
       implicit double precision (A-H,O-Z)                                       
       integer sep                                                               
       logical in,aged,ssqual
@@ -883,19 +878,13 @@ c guessed at fcp* pbase,ssperc,xmp
       dimension d(255),c(255)                                           
       dimension tab(2,5,2022:last)                                                      
       dimension xmp(2022:last)            
-     &,sspcthi(2022:last),pbase(2022:last),pdep(2022:last)                                         
+     &,sspcthi(2022:last)
       dimension fcpa(8,2022:last)                                                 
       namelist/wv49/ssbent,ssbens,agit,agis,ssdedt,ssdeds,ssexmp
      &, ssded,sendedt,sendeds,sended,subtr,x49t,x49s,ssagit,ssagis
      & ,x46t,x46s,ssfrac
       data ssdeds,ssexmp,ssdedt,ssdeds,ssexmp,ssded,sendedt,
      & sendeds,sended,subtr/10*0d0/
-c Social Security Benefits (IT140 line32 in 2022)
-c Homestead Excess Property Tax Credit 1 person
-c "determine if your income falls" in instructions
-      data pbase/40770, 43740,46102,46950/                                                             
-c Homestead Excess Property Tax Credit each additional person                                                 
-      data pdep/14160, 15420, 16253,16500/                                                           
 c family tax credit tables (start of phaseout) from form it140
       data fcpa/
      2 13590,18310,23030,27750,32470,37190,41910,46630,
@@ -1015,18 +1004,7 @@ c Family Tax Credit is a new credit in 2007
       endif
       statax = max(0.d0,statax - famcrd-chcr)
          
-c Homestead excess property tax credit income limit
-      pagi = pbase(law)+d(8)*pdep(law)                                     
-      if(mst.eq.2) pagi = pagi + pdep(law)                                    
-      if(c(2).lt.pagi) pcred=wvhomestead(d,c,statax,law,flate)
-
-c Senior citizens refundable credit can't be modeled without more info      
-      if(.false..and.d(9).gt.0d0.and.pcred.gt.0) then 
-         agilim=1.5*povertf(law,int(c(68)-1))
-         if(agi.le.agilim) then
-            pcred=pcred+min(pcred,300d0)
-         endif
-      endif
+      pcred=wvhomestead(d,c,statax,law,flate,ftcagi,err)
       statax = statax - pcred                
       credit = credit + famcrd + pcred                                          
       if(int(extnd(30)).eq.149) write(*,wv49)

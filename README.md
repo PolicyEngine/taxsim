@@ -90,8 +90,16 @@ when its row passes or leaves the suite. Both cases fail the check.
 The header names the columns for the run. Each row starts with the run's
 defaults and applies `opt1`/`opt1v`, then `opt2`/`opt2v`. A zero option
 number leaves that pair unused. To use an option on several rows, repeat it
-on each one. Settings selected by option 30 also apply only to that row.
+on each one. Option numbers must be integers from 0 through 100. Option
+values can be fractional. Settings selected by option 30 also apply only
+to that row.
 An omitted or zero `mtr` selects the default of 85 (taxpayer wages).
+
+Massachusetts paid its [Chapter 62F refund](https://www.mass.gov/audit/audit-of-the-determination-of-whether-net-state-tax-revenues-exceeded-allowable-state-tax-revenues-0)
+in 2022 at 14.0312% of 2021 liability. TAXSIM uses one return at a time.
+By default (option 27 = 0), it estimates the refund from 2022 liability
+on the 2022 return. Use option 27 = 1 to calculate and report the refund
+on the 2021 return, or 2 to omit it. Option 30 selects mode 1.
 
 For Nebraska from 1987, option 36 supplies the total additions to federal
 adjusted gross income on Nebraska Schedule I. For example, use `opt1=36`

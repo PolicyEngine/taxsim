@@ -263,7 +263,8 @@ c Restore run defaults before applying this row's options, including
 c any settings that option 30 changed on the preceding row.
       extnd = run_extnd
       do ii=39,41,2
-         if(x(ii).gt.0.and.x(ii).lt.ubound(extnd,1)+1)
+         if(x(ii).gt.0d0.and.x(ii).le.ubound(extnd,1)
+     &      .and.x(ii).eq.dnint(x(ii)))
      &      extnd(int(x(ii)))=x(ii+1)
       enddo
 c uncomment this for production, include for mrh testing

@@ -314,7 +314,7 @@ c  50% rental deduction
       endif
 c provision actually starts earlier;TAXSIM var does not until 1982              
       if(law.ge.1982)bus=d(27)                                               
-      bded=fica+ch+rnt+bus+d(26)+d(30)+d(62)
+      bded=fica+ch+bus+d(26)+d(30)+d(62)
 c deductions are allowed against 5% income only
 c Keep the 1978 combined floor, including all of Schedule C.
       netbiz=law.eq.1977.or.in(law,1979,1986)
@@ -322,7 +322,9 @@ c Keep the 1978 combined floor, including all of Schedule C.
       if(law.eq.1978) earned=max(0d0,d(11)+schedc+d(21))
       bdedlim=earned+d(14)+d(20)+d(72)
       if(netbiz) bdedlim=bdedlim+max(0.d0,d(21))
-      bded=min(bded,bdedlim)
+c 830 CMR 62.3.1. Rent can offset all Part B income,
+c including Schedule E profits. The floor below keeps it in B.
+      bded=min(bded,bdedlim)+rnt
 c Income after deductions                                                       
       tbinc1 = max(0.d0,binc - bded)
 c Income after exemptions                                                       
@@ -370,7 +372,8 @@ c (DOR Directive 86-27). A net loss leaves zero Part B AGI.
          binc=max(0.0d0,binc-bded)                                              
          xtra=max(0.0d0,exemp-binc)                                             
          binc=max(0.0d0,binc-exemp)                                             
-         ainc=max(0.0d0,ainc-(x*xtra))                                          
+c Directive 86-39. Separate filers keep exemptions in Part B.
+         if(sep.eq.1) ainc=max(0d0,ainc-x*xtra)
        else if(law.eq.1989) then                                                
 c  calculate 5.375% taxable income                                              
          b1inc=max(0.0d0,b1inc+loss2)                                           
@@ -383,11 +386,11 @@ c  calculate 5% taxable income
          b2inc=max(0.0d0,b2inc-xded)                                            
          xex2=max(0.0d0,xex-b2inc)                                              
          b2inc=max(0.0d0,b2inc-xex)                                             
-c  'x' is  marital status binary variable                                       
-         ainc=max(0.0d0,ainc-(x*xex2))                                          
+         if(sep.eq.1) ainc=max(0d0,ainc-xex2)
        endif                                                                    
       else if(law.ge.1990.and.law.le.1998) then                                 
-        bagi = binc - bded                                                      
+c LR 80-50. A Part B loss cannot increase unused exemptions.
+        bagi = tbinc1
         if(bagi.lt.exemp.and.sep.eq.1) then                                     
            exded = exemp - bagi                                                 
            ainc=max(0.0d0,ainc-exded)                                           
@@ -416,7 +419,8 @@ c Taxpayer has dividends&capital loss
           xlin6 = min(xlin4,xlin5)                                              
           binc1 = divrec-xlin6                                                  
         endif                                                                   
-c Excess exemptions from Basic Income from Part 1 MA Form 1                     
+c G.L. c. 62, sec. 3(A)(b) and (C)(b). Separate filers cannot
+c use excess exemptions on Schedule B or Schedule D line 20.
         if(binc-bded.lt.exemp.and.sep.eq.1)                                     
      &  excxmp = exemp - max(0.0d0,binc-bded)                                   
         if(excxmp.gt.0.d0) then 
@@ -496,7 +500,7 @@ c This is a guess
         wdxl2 = exemp                                                           
         wdxl3 = tbinc1                                                          
         wdxl4 = wdxl2 - wdxl3                                                   
-        if(wdxl4.le.0.d0) then                                                  
+        if(sep.eq.2.or.wdxl4.le.0d0) then
            dxl20 = 0.d0                                                         
         else                  
            wdxl5=wdxl4                                                  
@@ -579,7 +583,7 @@ c      if(law.ge.1997.and.d(70).ge.0) then
          wdxl2 = exemp                                                          
          wdxl3 = tbinc1                                                         
          wdxl4 = wdxl2 - wdxl3                                                  
-         if(wdxl4.le.0.d0) then                                                 
+         if(sep.eq.2.or.wdxl4.le.0d0) then
            dxl20 = 0.d0                                                         
          else                                                                   
            if(wdxl1.gt.wdxl4) wdxl5 = wdxl4                                     
@@ -659,7 +663,8 @@ c Form 1 line 27 worksheet. Combine a Part B loss with exempt
 c bank interest before adding unrelated Schedule B and D income.
         agi = max(0d0,binc+bankadd)+binc1+max(0d0,d(68)+d(70))
       else
-        agi = binc+binc1+max(0d0,d(68)+d(70))+bankadd
+c Floor ordinary income before unrelated gains in 1989-98 too.
+        agi = max(0d0,binc)+binc1+max(0d0,d(68)+d(70))+bankadd
       endif
 c no tax status determination and sales tax credit                              
       agi = max(0.d0,agi)        
@@ -772,12 +777,7 @@ c Schedule CB uses real estate tax paid on the principal home.
       endif                      
 
       taxinc = taxbin + ainc + cinc
-c rebate https://www.mass.gov/info-details/chapter-62f-taxpayer-refunds#:~:text=In%20general%2C%20eligible%20taxpayers%20will,deadline%20of%20October%2017%2C%202022.
-c rebate should be based on prior year tax
-      rebate=0d0
-      if(law.ge.2021.and.d(105).eq.0d0)rebate=max(0d0,.14031*statax)
-      rebate=rebatef(rebate,law,2021,2022)
-      statax=statax-rebate
+      call ma62f(law,d(105),statax,rebate)
       if(int(extnd(30)).eq.122) write(*,ma22)
       return                                                                    
       end                                                                       
@@ -789,6 +789,18 @@ c rebate should be based on prior year tax
       else
          call matax22(d,c,statax,law)
       endif
+      return
+      end
+
+      subroutine ma62f(law,dependent,statax,rebate)
+c Chapter 62F refunded 14.0312% of 2021 liability in 2022.
+c Option 27 defaults to the payment year, using that return as
+c a proxy. Mode 1 uses the 2021 return and mode 2 omits the refund.
+      implicit double precision(a-h,o-z)
+      rebate=0d0
+      if(dependent.eq.0d0)
+     &   rebate=rebatef(.140312d0*max(0d0,statax),law,2021,2022)
+      statax=statax-rebate
       return
       end
 
@@ -917,10 +929,9 @@ c  50% rental deduction
          rnt=min(d(160)*.5,3000.d0/sep) 
       endif
 c deductions for fica, emp bus and moving, oth adj, and alimony
-      bded=fica+rnt+d(27)+d(26)+d(30)+d(62)
-      
-c deductions are allowed against earned and interest income
-      bded=min(bded,c(37)+d(14)+d(20)+d(72)+d(82))
+      bded=fica+d(27)+d(26)+d(30)+d(62)
+c Form 1 line 14. Rent also offsets Schedule E profits in Part B.
+      bded=min(bded,c(37)+d(14)+d(20)+d(72)+d(82))+rnt
 c Income after deductions                                                       
       tbinc1 = max(0.d0,binc - bded)
 
@@ -956,7 +967,8 @@ c Taxpayer has dividends&capital loss
          binc1 = divrec-xlin6                                                  
       endif                                                                   
 
-c Excess exemptions from Basic Income from Part 1 MA Form 1                     
+c G.L. c. 62, sec. 3(A)(b) and (C)(b). Separate filers cannot
+c use excess exemptions on Schedule B or Schedule D line 20.
       if(binc-bded.lt.exemp.and.sep.eq.1)                                     
      &  excxmp = exemp - max(0.0d0,binc-bded)   
       if(excxmp.gt.0.d0) then 
@@ -1044,7 +1056,7 @@ c This is a guess
       wdxl2 = exemp                                                           
       wdxl3 = tbinc1                                                          
       wdxl4 = wdxl2 - wdxl3                                                   
-      if(wdxl4.le.0.d0) then                                                  
+      if(sep.eq.2.or.wdxl4.le.0d0) then
          dxl20 = 0.d0                                                         
       else                  
          wdxl5=wdxl4                                                  
@@ -1117,7 +1129,7 @@ c Calculate C INCOME - long term capital gain income since 1997
       wdxl2 = exemp                                                          
       wdxl3 = tbinc1                                                         
       wdxl4 = wdxl2 - wdxl3                                                  
-      if(wdxl4.le.0.d0) then                                                 
+      if(sep.eq.2.or.wdxl4.le.0d0) then
          dxl20 = 0.d0                                                         
       else                                                                   
          if(wdxl1.gt.wdxl4) wdxl5 = wdxl4                                     
@@ -1245,12 +1257,7 @@ c Schedule CB uses real estate tax paid on the principal home.
       endif                      
 
       taxinc = taxbin + ainc + cinc
-c rebate https://www.mass.gov/info-details/chapter-62f-taxpayer-refunds#:~:text=In%20general%2C%20eligible%20taxpayers%20will,deadline%20of%20October%2017%2C%202022.
-c rebate should be based on prior year tax
-      rebate=0d0
-      if(law.ge.2021.and.d(105).eq.0d0)rebate=max(0d0,.140312*statax)
-      rebate=rebatef(rebate,law,2021,2022)
-      statax=statax-rebate
+      call ma62f(law,d(105),statax,rebate)
       if(int(extnd(30)).eq.-10) write(8,nml)
       return                                                                    
       end                                                                       

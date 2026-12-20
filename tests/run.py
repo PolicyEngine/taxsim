@@ -897,7 +897,8 @@ def check_federal_year(exe):
 
 def check_options(exe):
     # Accept the last slot, then stop at the unsupported request.
-    for field, option in (("opt1", 101), ("opt2", 112)):
+    for field, option in (("opt1", 101), ("opt2", 112), ("opt1", 30.5),
+                          ("opt2", 0.5), ("opt1", -0.5), ("opt2", 100.5)):
         batch = (f"taxsimid,year,state,mstat,page,pwages,{field},{field}v\n"
                  "1,1960,0,1,40,24000,100,1\n"
                  f"2,1960,0,1,40,24000,{option},1\n"
@@ -968,6 +969,46 @@ def check_household_income_rates(exe):
     check(2021, 23, 21, "nonprop", 4.25, wages=30000, age=0, start=-100)
     for slot in (11, 85):
         check(2021, 23, slot, "pwages", 6.17, age=0, start=30000)
+
+
+def check_wv_homestead(exe):
+    # WV Code 11-21-23(g), (h)(2). The Part I test starts in 2012.
+    # Use the actual HHS table for seven people in 2016 (81 FR 4036).
+    header = "taxsimid,year,state,mstat,page,sage,depx,pwages,proptax,mortgage,idtl\n"
+    cases = []
+
+    def add(year, wages, credit, *, joint=False, tax=7000, mortgage=12000):
+        family = "2,72,40,5" if joint else "1,72,0,0"
+        row = f"{len(cases)+1},{year},49,{family},{wages},{tax},{mortgage},2\n"
+        cases.append((row, credit))
+
+    add(2009, 30000, 1000, tax=3000, mortgage=8000)
+    add(2011, 33511, 1000)
+    add(2016, 110170, 1000, joint=True)
+    add(2016, 110190, 1000, joint=True)
+    add(2016, 110190.01, 0, joint=True)
+    add(2024, 46000, 0)
+    limits = (33510, 34470, 35010, 35310, 35640, 36180, 36420,
+              37470, 38280, 38640, 40770, 43740, 45180, 46950)
+    for year, limit in enumerate(limits, 2012):
+        add(year, limit, 1000)
+        add(year, limit + .01, 0)
+
+    batch = header + "".join(row for row, _ in cases)
+    for result, (row, credit) in zip(run_csv(exe, batch).values(), cases):
+        if num(result, "v27") != 0 or num(result, "v37") != credit:
+            raise ValueError(f"Expected no AMT and HEPTC {credit} for {row}{result}")
+
+
+def check_ne_projected_child_credit(exe):
+    # Option 79 projects $21,150 for two people to $21,784.63 and
+    # the Nebraska parent credit to $2,060.01. No child care expenses.
+    header = "taxsimid,year,state,mstat,page,depx,age1,pwages,opt1,opt1v,opt2,opt2v,idtl\n"
+    for wages, credit in ((18000, 2060.01), (21784.63, 2060.01), (21784.64, 0)):
+        batch = header + f"1,2025,28,1,40,1,4,{wages},30,1,79,1,2\n"
+        row, = run_csv(exe, batch).values()
+        if num(row, "v38") != credit:
+            raise ValueError(f"Expected Nebraska child credit {credit} for {batch}{row}")
 
 
 def check_ks_homestead(exe):
@@ -2953,6 +2994,7 @@ TAX_CHECKS = (check_credit_counts, check_eitc, check_eitc_limits,
               check_ga_personal_exemptions, check_indiana_eic,
               check_dc_schedule_h_1978_81, check_dc_schedule_h_limits,
               check_property_tax_options, check_household_income_rates, check_ks_homestead,
+              check_wv_homestead, check_ne_projected_child_credit,
               check_dependent_additions, check_vehicle_addition)
 
 

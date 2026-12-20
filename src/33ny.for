@@ -217,9 +217,20 @@ c with the 2020-21 cash election, total gifts cannot exceed AGI.
       agix=max(0d0,fagi)
       gifts=min(c(23),agix)
 
-c IT-196-I rounds Worksheets 2, 3 and 4 to four decimal places
-c on lines 3, 5 and 2 respectively.
-      exact=law.ge.2018.and.int(extnd(88)).eq.1
+c Tax Law 615(f). IT-201-I and IT-196-I Worksheets 3 and 4
+c round each $50,000 fraction to four places under option 88.
+c Keep the original AGI for the pre-2018 continuous calculation.
+      exact=int(extnd(88)).eq.1
+      phaseagi=nyagi
+      if(law.lt.2018.and..not.exact) phaseagi=agi
+      start=filing(mst,100000.,200000.,150000.,100000.)
+      first=min(5d4,max(0d0,phaseagi-start))
+      second=min(5d4,max(0d0,phaseagi-475000d0))
+      rate=.25d0
+      if(law.eq.1988) rate=.10d0
+      adj=rate*(nyratio(first,5d4,agiscale)
+     &         +nyratio(second,5d4,agiscale))
+
       if(law.ge.2018) then
          call nysalt(input,c,base,tax)
 c IT-196 lines 6, 7, 10 and 39 include qualifying property taxes,
@@ -269,11 +280,6 @@ c already disallowed on line 40.
          endif
 c A rounded share cannot leave more than the eligible expenses.
          subtotal=min(base,max(0d0,base-disallow+share*tax))
-         start=filing(mst,100000.,200000.,150000.,100000.)
-         first=min(5d4,max(0d0,nyagi-start))
-         second=min(5d4,max(0d0,nyagi-475000d0))
-         adj=.25d0*(nyratio(first,5d4,agiscale)
-     &             +nyratio(second,5d4,agiscale))
          xitded=subtotal*(1d0-adj)
 c Tax Law 615(g). Above $1 million only the specified share of
 c gifts survives (worksheets 5-6 through 2024, line 47 in 2025).
@@ -283,7 +289,7 @@ c gifts survives (worksheets 5-6 through 2024, line 47 in 2025).
          return
       endif
 
-c Pre-2018 Tax Law 615(f) & 615(g) high-income adjustments.
+c Pre-2018 Tax Law 615(g) replaces the adjustment above $1 million.
       if(law.ge.2009.and.nyagi-1d6.gt.nytol) then
          xitded=.50d0*gifts
          if(law.ge.2010.and.law.lt.2030.and.nyagi-1d7.gt.nytol)
@@ -291,17 +297,7 @@ c Pre-2018 Tax Law 615(f) & 615(g) high-income adjustments.
          if(c(26).eq.0d0) xitded=0d0
          return
       endif
-      if(agi.le.475000d0) then
-         start=filing(mst,100000.,200000.,150000.,100000.)
-         phase=max(0d0,min(1d0,(agi-start)/50000d0))
-         rate=.25d0*phase
-      else if(agi.le.525000d0) then
-         phase=(agi-475000d0)/50000d0
-         rate=.25d0+.25d0*phase
-      else
-         rate=.5d0
-      endif
-      xitded=max(0d0,xitded-xitded*rate)
+      xitded=max(0d0,xitded-xitded*adj)
       return
       end
 
@@ -596,7 +592,7 @@ c In 1981 interest is included in c(4).
      &    +abs(d(224))+abs(c(17))+abs(c(79))
       end
 
-c IT-196-I worksheets 2-4. In exact mode compare the unrounded
+c IT-201-I and IT-196-I. In exact mode compare the unrounded
 c numerator with the half point in dollars, then round ties up.
       double precision function nyratio(amount,base,scale)
       implicit double precision(a-h,o-z)

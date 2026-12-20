@@ -144,7 +144,7 @@ c tax rates for NY State Tax
       dimension stdr(1977:1984),stdmax(1977:1984)                               
       dimension stdm(1977:last),stds(1977:last),stdh(1977:last),                
      & stdd(1987:last)                                                          
-      dimension xded(7),xmp(1977:last),rbt22(2,4)
+      dimension xmp(1977:last),rbt22(2,4)
       dimension htab1(2,5)
       double precision hhcredny
       integer sep                                                               
@@ -546,8 +546,6 @@ c          87-95       1996     1997-2012    2013     2014-2022
      2     las*3100.d0/              
       data stdmax/                                                              
      &     2000.0d0,  3*2400.0d0, 4*2500.0d0/                                   
-      data xded/ 100000.0d0, 200000.0d0, 100000.0d0,150000.0d0,                 
-     & 200000.0d0, 100000.0d0,150000.0d0/                                       
 c The federal disability income exclusion figure in to the NY pnsion            
 c exclusion, but it's not worth calculating since we have no                    
 c SOI variable post-84, when        
@@ -660,20 +658,7 @@ c A separate cap on federal deductions can apply without Pease.
             xitded=max(0d0,base)
          endif
       endif
-c reduced itemized deducs for high income taxpayers                             
-      if(law.ge.1988.and.law.le.1990)then                                       
-        reduce = 0.                                                             
-        xover = 0.                                                              
-        if(agi.gt.100000..and.agi.le.475000)                                    
-     &    xover=(twn(agi-xded(mst),0.0d0,50000.0d0))/50000.                     
-c Worksheet B adds both reductions on the same net amount.
-        if(agi.gt.475000.and.agi.le.525000)
-     &    xover=1d0+(agi-475000d0)/50000d0
-        if(agi.gt.525000)xover=2.
-        if(law.eq.1988)reduce=xover*.10d0
-        if(law.ge.1989)reduce=xover*.25d0
-        xitded=max(0d0,xitded-xitded*reduce)
-      else if(law.ge.1991) then
+      if(law.ge.1988) then
         call nyitem(d,c,law,agi,agieic,0d0,xitded)
       endif
       deduc=max(stded,xitded)

@@ -185,6 +185,22 @@ the entire increase goes to the primary taxpayer unless the return is joint
 each spouse's wages, or equally if total wages are zero. For example, a
 $100 increase changes joint wages of −$1,000 and $1,000 to −$950 and $1,050.
 
+State property and rent credits use the same [household income formula](src/00util.for)
+before and after a marginal increase. Child care and other itemized expenses
+do not increase income. Only positive net capital gains enter the shared
+amount. Michigan applies its loss limit separately.
+
+[`nonprop`](https://taxsim.nber.org/taxsim35/) combines several types of
+income and adjustments, so the shared amount excludes it on both passes.
+States account for it separately. [Wisconsin Schedule H, line 9i](https://www.revenue.wi.gov/TaxForms2021/2021-ScheduleH-inst.pdf#page=14)
+and [D.C. Schedule H, line g](https://otr.cfo.dc.gov/sites/default/files/dc/sites/otr/publication/attachments/otr_2005_schedule_h.pdf#page=2)
+count maintenance received. For 2021–25 Michigan credits, TAXSIM treats
+positive `nonprop` as taxable alimony and leaves negative values out.
+[MI-1040CR, pp. 27 and 32](https://www.michigan.gov/taxes/-/media/Project/Websites/taxes/Forms/IIT/TY2021/MI1040CR-Instructions.pdf?hash=EDEF68E62473B152C7ED3198F9D026EE&rev=6b79251ae121408d957e78b5a43086a8#page=7)
+includes taxable alimony on line 20 and allows specified adjustments on
+line 30. The input cannot distinguish state tax refunds from alimony or
+deductible IRA contributions from excluded net operating losses.
+
 Use `mtr=62` for **deductible alimony paid**. This was an itemized
 deduction through 1976 and has reduced AGI since
 [1977](https://www.irs.gov/pub/irs-prior/i1040--1977.pdf#page=3).
@@ -211,6 +227,12 @@ standard so nonitemizers can claim the Minnesota charitable subtraction.
 In D.C. the standard trial keeps the federal standard deduction through
 every pass and retains actual expenses for Schedule H and for D.C.'s
 independent deduction election through 1988.
+
+Option 51 set to 1 keeps the federal standard election through every
+pass, including when medical bills or state tax exceed that deduction.
+States with an independent election can still use those expenses.
+The [1977–86 dependent calculation](doc/fed-1982-86-itemization.md)
+still uses actual expenses to determine the unused zero bracket amount.
 
 Each calculation runs at least two passes and stops early only when
 federal income tax, state income tax and the state tax deduction all

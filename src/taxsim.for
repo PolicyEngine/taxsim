@@ -388,7 +388,6 @@ c Through 2013 D.C. reports Schedule H household gross income.
             data(mtr) = datmtr + fdiff
 c State routines still see the gross input in both slots.
             if(mtr.eq.12) data(176) = data(12)
-            if(mtr.lt.47.or.mtr.gt.63)data(159) = dat159 + fdiff
             if(mtr.eq.11) then
 c Only joint returns split the increase between two earners.
                if(x(4).ne.2.d0) then
@@ -403,6 +402,9 @@ c Only joint returns split the increase between two earners.
                endif
             endif
             data(11) = data(85) + data(86)
+c Apply the same income floors as on the base return, after
+c updating wages. Expenses do not raise household income.
+            data(159) = hhincome(data)
 
             call tcalc(data,lawyr)
             if(data(100).lt.-1) then

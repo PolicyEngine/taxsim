@@ -54,10 +54,9 @@ c No statax 2021+
       endif                                                                     
 
 c TCA 67-2605, later 67-2-104(b). The all-source income limit
-c includes alimony. Recompute it because d(159) already includes
-c the marginal increment for mtr=21. Keep the Hall tax base intact.
+c includes alimony separately from the shared household income.
       if(law.le.2020.and.data(9).gt.0d0) then
-         total=hhincome(data)-divoff
+         total=data(159)-divoff
          if(int(extnd(49)).ne.21) total=total+max(0d0,data(21))
          select case(law)
          case(:1977)

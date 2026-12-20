@@ -1,0 +1,120 @@
+taxsimid,year,state,mstat,page,sage,pwages,pensions,psemp,intrec,gssi,mortgage,idtl
+# Assume full-year residency, eligible income and valid dependency where mstat=8.
+# NM #422. PIT-ADJ line 12 (2019) and line 13 (2024), Table 1.
+# https://realfile.tax.newmexico.gov/2019pit-adj-ins.pdf#page=4
+# https://www.tax.newmexico.gov/forms-publications/
+# https://klvg4oyd4j.execute-api.us-west-2.amazonaws.com/prod/PublicFiles/34821a9573ca43e7b06dfad20f5183fd/420b8ede-cc81-42c5-b149-32a7b2bf5042/2024pit-adj-ins.pdf#page=4
+# A single senior at $17,000 gets $8,000. Only the independent controls
+# also get $2,500. At $4,000 the age exemption eliminates all remaining tax.
+3201,2019,32,8,66,0,0,17000,0,0,0,0,2
+3207,2019,32,1,66,0,0,17000,0,0,0,0,2
+3206,2019,32,8,66,0,0,4000,0,0,0,0,2
+3202,2024,32,8,66,0,0,17000,0,0,0,0,2
+3208,2024,32,1,66,0,0,17000,0,0,0,0,2
+3205,2024,32,8,66,0,0,4000,0,0,0,0,2
+# No regular exemption for a dependent even before 2018. Test ages 64/65,
+# the 1987 start of the current table and the $28,500 single income limit.
+3209,2017,32,8,64,0,0,17000,0,0,0,0,2
+3210,2019,32,8,64,0,0,17000,0,0,0,0,2
+3211,2024,32,8,64,0,0,17000,0,0,0,0,2
+3212,2024,32,8,65,0,0,17000,0,0,0,0,2
+3213,1986,32,8,65,0,0,17000,0,0,0,0,2
+3214,1987,32,8,65,0,0,17000,0,0,0,0,2
+3215,2025,32,8,65,0,0,28501,0,0,0,0,2
+3216,2024,32,2,65,65,0,17000,0,0,0,0,2
+# Single AGI at the top of the first and last eligible bands keeps
+# $8,000 and $1,000 respectively. One cent over $28,500 gets zero.
+3219,2019,32,8,65,0,0,18000,0,0,0,0,2
+3220,2019,32,8,65,0,0,28500,0,0,0,0,2
+3221,2024,32,8,65,0,0,18000,0,0,0,0,2
+3222,2024,32,8,65,0,0,28500,0,0,0,0,2
+3223,2024,32,8,65,0,0,28500.01,0,0,0,0,2
+# PIT-1 line 10 worksheet, lines 7-10. On 3203 the addback stops at
+# $12,550 + $1,700. On 3218 the dependent's basic amount is only $1,100.
+# https://realfile.tax.newmexico.gov/2021pit-1-ins.pdf#page=23
+# https://www.irs.gov/pub/irs-prior/p929--2021.pdf#page=7
+3203,2021,32,8,66,0,50000,0,0,0,0,13800,2
+3204,2021,32,1,66,0,50000,0,0,0,0,13800,2
+3217,2021,32,8,64,0,50000,0,0,0,0,13800,2
+3218,2021,32,8,66,0,0,50000,0,0,0,2000,2
+# NC #423. SL 1989-984 sections 4 and 18. Up to $2,000 of private
+# retirement income per recipient. 3401 leaves $18,000 of NC AGI.
+# https://www.ncleg.gov/Sessions/1989/Bills/House/PDF/H2138v3.pdf#page=3
+3401,2012,34,8,60,0,0,20000,0,0,0,0,2
+3403,2012,34,1,60,0,0,20000,0,0,0,0,2
+3405,1989,34,8,60,0,0,20000,0,0,0,0,2
+3406,2011,34,8,60,0,20000,1500,0,0,0,0,2
+# PD-12-2. 3402 deducts $10,000 and $3,000 from $29,293.67.
+# Cap nonpassive business income at $50,000 in 2012 and 2013.
+# Both deductions apply on 3409 and neither applies on 3410.
+# https://www.ncdor.gov/documents/directives/pd-12-2-deduction-net-business-income/open#page=1
+# https://www.ncdor.gov/documents/policies/2014-individual-income-tax-changes/open#page=22
+3402,2012,34,8,20,0,20000,0,10000,0,0,0,2
+3404,2012,34,1,20,0,20000,0,10000,0,0,0,2
+3407,2012,34,8,20,0,20000,0,50000,0,0,0,2
+3408,2012,34,8,20,0,20000,0,60000,0,0,0,2
+3409,2013,34,8,60,0,20000,4000,60000,0,0,0,2
+3410,2014,34,8,60,0,20000,4000,60000,0,0,0,2
+3411,2011,34,8,20,0,20000,0,10000,0,0,0,2
+# ND #424. Interest from ND financial institutions. Check long-form
+# AGI (v32) even when the short form wins. The dependent's v33 stays zero.
+# 1981 ch. 589 sections 1-2, $200 single. 1983 ch. 627 section 1, $300.
+# https://ndlegis.gov/assembly/sessionlaws/1981/pdf/TAXES.pdf#page=74
+# https://ndlegis.gov/assembly/sessionlaws/1983/pdf/TAXES.pdf#page=186
+3507,1981,35,8,20,0,20000,0,0,500,0,0,2
+3503,1982,35,8,20,0,20000,0,0,500,0,0,2
+3505,1982,35,1,20,0,20000,0,0,500,0,0,2
+3508,1983,35,8,20,0,20000,0,0,125,0,0,2
+3504,1984,35,8,20,0,20000,0,0,500,0,0,2
+3506,1984,35,1,20,0,20000,0,0,500,0,0,2
+3509,1986,35,8,20,0,20000,0,0,500,0,0,2
+3510,1984,35,2,20,20,20000,0,0,800,0,0,2
+# ND-1 line 15. Subtract $9,600 on 3501. At exactly $50,000 AGI
+# subtract $8,500. A dollar above fails in 2020 and qualifies in 2021.
+# https://www.tax.nd.gov/sites/www/files/documents/forms/individual/2020-iit/individual-income-tax-booklet-2020.pdf#page=15
+# https://www.tax.nd.gov/income-tax-update-special-session-2021
+3512,2019,35,8,20,0,30000,0,0,0,20000,0,2
+3501,2020,35,8,20,0,30000,0,0,0,20000,0,2
+3511,2020,35,1,20,0,30000,0,0,0,20000,0,2
+3513,2020,35,8,20,0,41500,0,0,0,10000,0,2
+3514,2020,35,8,20,0,41501,0,0,0,10000,0,2
+3515,2020,35,1,20,0,41500,0,0,0,10000,0,2
+3516,2021,35,8,20,0,41501,0,0,0,10000,0,2
+# ND-1 line 20. Nonrefundable $350 per resident in 2021 and 2022.
+# 3502 owes only $297.55. 3518 uses all $350 and 3519 uses $700.
+# https://www.tax.nd.gov/sites/www/files/documents/forms/individual/2022-iit/form-nd-1-2022.pdf#page=2
+3502,2022,35,8,20,0,40000,0,0,0,0,0,2
+3517,2022,35,1,20,0,40000,0,0,0,0,0,2
+3518,2021,35,8,20,0,60000,0,0,0,0,0,2
+3519,2022,35,2,20,20,100000,0,0,0,0,0,2
+3520,2023,35,8,20,0,60000,0,0,0,0,0,2
+# OK #425. Schedule 511-A line 6. 3702 excludes the full $10,000
+# with no personal exemption. 3704 leaves $2,000 of pension taxable.
+# https://oklahoma.gov/content/dam/ok/en/tax/documents/forms/individuals/past-year/2021/511-Pkt-2021.pdf#page=17
+3702,2021,37,8,62,0,15000,10000,0,0,0,0,2
+3703,2021,37,1,62,0,15000,10000,0,0,0,0,2
+3704,2021,37,8,62,0,15000,12000,0,0,0,0,2
+# The 2022 routine already allows the deduction.
+3707,2022,37,8,62,0,15000,10000,0,0,0,0,2
+# OAC 710:50-15-49(d). The earlier private pension rule requires age 65
+# and at most $25,000. In 2005-06 the age test ends and the cap is $37,500.
+# https://oklahoma.gov/content/dam/ok/en/tax/documents/forms/individuals/past-year/2004/511-Pkt-2004.pdf#page=14
+# https://oklahoma.gov/content/dam/ok/en/tax/documents/resources/rules-and-policies/agency-rules/Chapter50-2022.pdf#page=50
+3705,1977,37,8,66,0,15000,10000,0,0,0,0,2
+3715,2004,37,8,64,0,15000,10000,0,0,0,0,2
+3716,2004,37,8,65,0,15000,10000,0,0,0,0,2
+3717,2004,37,8,65,0,15001,10000,0,0,0,0,2
+3706,2005,37,8,62,0,15000,10000,0,0,0,0,2
+3718,2006,37,8,62,0,27500,10000,0,0,0,0,2
+3719,2006,37,8,62,0,27501,10000,0,0,0,0,2
+# The 2007 worksheet includes $50,000 and excludes $50,001.
+# Single limits rise to $62,500 and $100,000, then end in 2010.
+# https://oklahoma.gov/content/dam/ok/en/tax/documents/forms/individuals/past-year/2007/511-Pkt-2007.pdf#page=14
+# https://oksenate.gov/sites/default/files/2019-12/sb881_enr.pdf#page=28
+3708,2007,37,8,62,0,40000,10000,0,0,0,0,2
+3709,2007,37,8,62,0,40001,10000,0,0,0,0,2
+3710,2007,37,1,62,0,40000,10000,0,0,0,0,2
+3711,2007,37,1,62,0,40001,10000,0,0,0,0,2
+3712,2008,37,8,62,0,52500,10000,0,0,0,0,2
+3713,2009,37,8,62,0,90001,10000,0,0,0,0,2
+3714,2010,37,8,62,0,90001,10000,0,0,0,0,2

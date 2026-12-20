@@ -87,7 +87,11 @@ c Nontaxable portion of unemployment compensation
          endif                                                                  
          agi = agi - unded                                                      
       endif                  
-c Rent deduction                                                                
+c Renter's deduction (IC 6-3-2-6). IT-40 Schedule 2, line 1
+c allows rent paid up to the annual cap. SEA 408 (2020), sec. 23
+c sets a $1,500 MFS cap from 2021. See both IT-40 booklets, p. 15.
+c 2020 https://forms.in.gov/Download.aspx?id=14769
+c 2021 https://forms.in.gov/Download.aspx?id=15125
       dedr = 0.                                                                 
       if(law.ge.1979.and.law.le.1998) then                                      
          dedr = min(d(160),1500.0d0)                                         
@@ -95,10 +99,11 @@ c Rent deduction
          dedr = min(d(160),2000.0d0)                                         
       else if(law.ge.2003.and.law.le.2007) then                                 
          dedr = min(d(160),2500.0d0)                                         
-      else if(law.ge.2008) then                                                 
+      else if(law.ge.2008.and.law.le.2020) then
          dedr = min(d(160),3000.0d0)                                         
+      else if(law.ge.2021) then
+         dedr = min(d(160),3000.d0/sep)
       endif                  
-      if(sep.eq.2) dedr = dedr/sep                                              
 c New in 1999 Homeowner's Residential Property Tax Deduction                    
       dedown = 0.                                                               
 c IT-40 limits the homeowner deduction to $2,500. From 2021
@@ -313,9 +318,10 @@ c Nontaxable portion of unemployment compensation
          agi = agi - unded                                                      
       endif                  
 
-c Rent deduction                                                                
-      dedr = min(d(160),3000.0d0)                                         
-      if(sep.eq.2) dedr = dedr/sep                                              
+c IC 6-3-2-6(b)(2). 2024 IT-40 Schedule 2, line 1 (booklet
+c p. 16) limits separate filers to $1,500 of rent paid.
+c https://forms.in.gov/Download.aspx?id=16353
+      dedr = min(d(160),3000.d0/sep)
 
 c Homeowner's Residential Property Tax Deduction                    
 c IT-40 Schedule 2 line 2 caps tax paid at $1,250 if separate.

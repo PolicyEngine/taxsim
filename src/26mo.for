@@ -14,7 +14,7 @@
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       dimension d(255), c(255)                                          
-      dimension aif92(1991:2012),aif13(2013:2017),aift(2017:2021)               
+      dimension aif92(1991:2012),aift(2017:2021)
       dimension perc(2007:last),ssmax(2007:last)
       double precision  motab19(2,9),motab(2,10),motab21(2,9),magi,                          
      & motab22(2,10),motab23(2,8,2023:last)
@@ -29,7 +29,6 @@
       
 
       data top19/3*5.4d0,5.3d0,4.95d0/
-      data aif13/1.0d0,1.0168d0,1.033d0,1.0376d0,1.046d0/                       
       data perc/.2d0,.35d0,.5d0,.65d0,.8d0,13*1.0d0,las*1.d0/                            
 c ssmax from MO-A part3 section A line 7
 c maximum social security benefit amount                                        
@@ -93,8 +92,6 @@ c aift from dividing top threshold by 8000.
       ssaxmp=0d0
       if(law.ge.1992.and.law.le.2012)                                           
      &  phas92=100000.*aif92(law)/sep                                           
-      if(law.ge.2013.and.law.le.2017)                                           
-     & phas92 = aif13(law)*250000*filing(mst,1.,1.2,1.1,.6)                     
 c AGI                                                                           
 c almost exactly federal definition of agi                                      
       agi=c(2)-d(22)           
@@ -244,8 +241,8 @@ c      endif
        stded=c(3)
 c Itemized Deductions                                                           
       if(c(26).gt.0.) then                                                 
-c         ided = int(d(4))+2
-         if(law.ge.2018) then
+c Option 79 can move the state year across the federal SALT cap.
+         if(law.ge.2013.and.d(101).ge.2018) then
             asalt = c(217)
             cap = c(215)
             ratio = 0.d0
@@ -263,17 +260,27 @@ c              MO-A line 9 logic
                   xnet = d(50)
                endif
             endif
-c MO-A Part 2 lines 2-7 (2018-2021 instructions): employee payroll
-c tax with the additional Medicare tax once (c(190) includes it);
-c self-employment tax less the federal deduction for half of it
-         ficaded=c(190)-.5d0*c(175)
-         xitded=max(0.d0,c(30)+ficaded-xnet)
-      endif
+         else if(law.ge.2013) then
+c 2013-17 MO-A Part 2, line 11 worksheet. Remove only income
+c tax, reduced by its share of the federal Pease limitation.
+            xnet=0d0
+            if(c(208).eq.0d0.and.c(215).eq.c(217)) then
+               xnet=c(215)
+               if(c(35).gt.0d0) xnet=xnet*(1d0-c(34)/c(35))
+            endif
+         endif
+c MO-A Part 2 lines 2-7. Both Form 8959 lines 7 and 13 are
+c already in c(190). Only ordinary SE tax is half deductible
+c in federal AGI. Subtract the federal phaseout below.
+         if(law.ge.2013) then
+            ficaded=c(190)-.5d0*c(175)
+            xitded=max(0d0,c(30)+ficaded-xnet)
+         endif
 
 c Fica is a deduction for MO                                                    
 c State Tax Declaration Phaseout                                                
        stax= d(50)                                                           
-       if(law.ge.1993.and.law.le.2017) then                                     
+       if(law.ge.1993.and.law.le.2012) then
         xlin4=max(0.0d0,d(49)-.075*c(2))                                
         xlin8=d(50)+d(51)+d(46)                                        
         xlin11=d(53)                                                         

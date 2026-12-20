@@ -829,13 +829,62 @@ def check_actc_payroll(exe):
 
     # Schedule 8812 worksheet line 7 counts half of Form 8959 line 13.
     # Below $250,000 the next dollar increases the spouse's SE tax.
-    # The $1 report still reflects the separate refund amount issue.
     header = ("taxsimid,year,state,mstat,page,sage,pwages,psemp,ssemp,otheritem,"
               "depx,dep13,dep17,dep18,dep6,idtl,opt1,opt1v,opt2,opt2v\n")
     for options in ("0,0", "68,110000"):
         for wages, rate in ((249999, -1.90), (250000, -2.35)):
             check(header + f"-1.5,2023,0,2,45,45,{wages},-170000,1000,50000,"
-                  f"9,9,9,9,0,5,88,1,{options}\n", rate, rate, difference=-2.35)
+                  f"9,9,9,9,0,5,88,1,{options}\n", rate, rate)
+
+    # Below $125,000 each extra dollar moves $1 of SE into Part II.
+    # At the threshold the full wage surtax applies instead.
+    header = "taxsimid,year,state,mstat,page,pwages,psemp,nonprop,depx,dep17,idtl\n"
+    for year in (2023, 2024, 2025):
+        for wages, rate in ((124999, -8.10), (125000, -8.55)):
+            check(header + f"-1.5,{year},0,6,40,{wages},20000,-145000,8,8,5\n",
+                  rate, rate)
+
+
+def check_additional_medicare(exe):
+    # SSA contribution and benefit bases, https://www.ssa.gov/oact/cola/cbb.html
+    caps = (113700, 117000, 118500, 118500, 127200, 128400, 132900,
+            137700, 142800, 147000, 160200, 168600, 176100)
+    lines = ["taxsimid,year,state,mstat,page,sage,pwages,swages,psemp,nonprop,"
+             "depx,dep17,dep13,dep18,dep6,mortgage,idtl"]
+    expected = {}
+    for year, cap in enumerate(caps, 2013):
+        for status, threshold in ((6, 125000), (1, 200000), (2, 250000)):
+            spouse = 40 if status == 2 else 0
+            for wage, profit in ((0, threshold + 25000), (threshold - 20000, 20000),
+                                 (threshold - 10000, 20000), (threshold, 20000),
+                                 (threshold + 5000, 20000),
+                                 (threshold + 25000, 0)):
+                # Form 8959 lines 7 and 13. Wages use the threshold first.
+                se = .9235 * profit
+                wage_tax = .009 * max(0, wage - threshold)
+                se_tax = .009 * max(0, se - max(0, threshold - wage))
+                # Joint wages share the Medicare threshold but have two OASDI caps.
+                swage = 10000 if status == 2 and wage else 0
+                pay = f"{status},40,{spouse},{wage - swage},{swage},{profit}"
+                oasdi = .062 * (min(cap, wage - swage + se) + swage)
+                payroll = oasdi + .0145 * (wage + se) + wage_tax
+                # Offset earnings and allow enough children for the payroll
+                # alternative to bind. The 2021 credit was fully refundable.
+                tid = len(lines)
+                lines.append(f"{tid},{year},0,{pay},{-wage - profit},15,15,15,15,0,0,2")
+                refund = 45000 if year == 2021 else payroll + se_tax / 2
+                expected[tid] = dict(addmed=wage_tax + se_tax, actc=refund)
+
+                # MO-A Part 2 lines 6-7 include both surtaxes in full. Keep AGI
+                # at or below the Pease threshold with federal feedback enabled.
+                tid = len(lines)
+                lines.append(f"{tid},{year},26,{pay},0,0,0,0,0,0,30000,2")
+                expected[tid] = dict(addmed=wage_tax + se_tax, v35=30000 + payroll + se_tax)
+
+    for (pos, _), row in run_csv(exe, "\n".join(lines) + "\n").items():
+        for field, amount in expected[pos].items():
+            if abs(number(row[field]) - amount) > .00501:
+                raise ValueError(f"Expected {field} {amount}, got {row[field]} for {lines[pos]}")
 
 
 def check_federal_year(exe):
@@ -2358,6 +2407,42 @@ def check_eitc(exe):
     check("2000,0,8,35,1,19,2000,0,0,0", 0, 0)
 
 
+def check_al_mfs_standard(exe):
+    lines = ["taxsimid,year,state,mstat,page,depx,age1,pwages,idtl,opt1,opt1v"]
+    expected = {}
+
+    def add(year, wages, amount, *, stepped=1, child=0):
+        tid = len(lines)
+        lines.append(f"{tid},{year},1,6,40,{child},{8 * child},{wages},2,88,{stepped}")
+        expected[tid] = amount
+
+    # Act 1965-748 and Rule 810-3-15-.19(1). Test both sides of the cap.
+    for year in range(1977, 2007):
+        cap = 1000 if year < 1982 else 2000
+        add(year, 5000, cap / 2)
+        add(year, 15000, cap)
+
+    # Form 40 booklet p. 9, married filing separate. The 2022 expansion
+    # raised every amount by $500. Test both ends of each published band.
+    chart = (3750, 3662, 3574, 3486, 3398, 3310, 3222, 3134, 3046, 2958,
+             2870, 2782, 2694, 2606, 2518, 2430, 2342, 2254, 2166, 2078, 2000)
+    for year in range(2007, 2026):
+        first = 10250 if year < 2019 else 10750 if year < 2022 else 13000
+        increase = 500 if year >= 2022 else 0
+        add(year, 5000, chart[0] + increase)
+        for i in range(1, len(chart)):
+            boundary = first + 250 * (i - 1)
+            add(year, boundary - 1, chart[i - 1] + increase)
+            add(year, boundary, chart[i] + increase, child=1)
+            add(year, boundary - 125, (chart[i - 1] + chart[i]) / 2 + increase, stepped=0)
+        add(year, 30000, chart[-1] + increase, stepped=0)
+
+    for (pos, _), row in run_csv(exe, "\n".join(lines) + "\n").items():
+        if number(row["v34"]) != expected[pos]:
+            raise ValueError(f"Expected AL deduction {expected[pos]}, got {row['v34']} "
+                             f"for {lines[pos]}")
+
+
 def check_ga_personal_exemptions(exe):
     # Georgia counts a claimed filer on their own return through 2023.
     # Keep the three #408 IDs for the $30,000 wage examples.
@@ -2864,6 +2949,7 @@ TAX_CHECKS = (check_credit_counts, check_eitc, check_eitc_limits,
               check_2001_credit, check_eic_age_rates, check_early_care_rates,
               check_verbose_rate_decomposition, check_dividend_rates,
               check_care_credit_limit, check_actc_amt, check_actc_payroll,
+              check_additional_medicare, check_al_mfs_standard,
               check_ga_personal_exemptions, check_indiana_eic,
               check_dc_schedule_h_1978_81, check_dc_schedule_h_limits,
               check_property_tax_options, check_household_income_rates, check_ks_homestead,

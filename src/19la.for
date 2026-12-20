@@ -303,11 +303,12 @@ c
      7amtr15,amtr25,dicare,tax3,setax,chcrbc,zbrst,taxltg,disqy,addmtx,         
      8ptded,ssearn,c183,c184,rmear,cares,rcare,eicme,addamt,tfica,         
      9ptcr,pptcr,rptcr,secded,c195,hagi,chcrst,c198,c199,c200,
-     1sttaxr,t08crd,ssexcl,child,earnath,earnatw,c207,saletax,     
+     1sttaxr,t08crd,ssexcl,child,earnath,earnatw,rpay,saletax,
      2seficap,seficas,
      2totgh,totgw,sen,c214,sttax,dinc,salt,cglong,senett,senets,
      3addsen,taxin1,eip1,eip2,eip3,busdis,c227,ssbast,ssbass,
-     &schedmed,comadd(8),busraw,eldallow,amtphase,comadd2(14)
+     &schedmed,comadd(8),busraw,eldallow,amtphase,comadd2(11),
+     &ssmtax,tail(2)
 c 09.07.2016 please do not change the name c150 in law87                        
       dimension d(255),eapct(2001:last),exclds(1990:last)                    
       dimension bbrack(3,2024:last),almsep(2024:last),amtsep(2024:last)         
@@ -1375,7 +1376,7 @@ c max for aditional child tax credit -- refch
          chcr1 = min(xl5,xl8)         
       else                                                                  
          if(xl8.lt.xl5) then
-            xl14 = max(xl8,max(0.0d0,tfica-earncr))                           
+            xl14 = max(xl8,max(0.0d0,ssmtax-earncr))
             chcr1 = min(xl5,xl14)
          else                                                                
             chcr1 = xl5     
@@ -1395,11 +1396,8 @@ c      if(x12.le.taxbc) chcr1=0
       endif
       x20=.15*x19
       if(x4.ge.3) then 
-c Sch 8812 line 21: withheld social security and Medicare taxes;
-c line 22: Schedule 1 line 15, the deductible part of SE tax
-         x21=tfica-setax
-         x22=.5d0*setax
-         x23=x21+x22
+c Schedule 8812 lines 21-23 include half of Form 8959 line 13.
+         x23=ssmtax
 c Sch 8812 line 24: Form 1040 line 27 (27a in 2025), the EIC
          x24=earncr
          x25=x23-x24
@@ -1418,10 +1416,11 @@ c Sch 8812 line 24: Form 1040 line 27 (27a in 2025), the EIC
             if(chcred.eq.xlin10)  raddcr = raddcr + rchild                        
             if(pcht.eq.1.or.(precrd.lt.ideps*chcmax.and.agi.gt.cphase))           
      &         raddcr = raddcr + 5.                                                  
+c Below the cap, line 25 can exceed the earned income amount.
+         else if(x4.ge.3.and.chcr1.lt.x17.and.chcr1.gt.x20) then
+            raddcr = rpay - reic
          else if(chcr1.lt.precrd-chcred) then                                   
             raddcr = - eapct(lawyr)*100                                           
-         else if(chcr1.eq.tfica-earncr) then                                   
-            raddcr = -7.65 - reic                                                 
          endif                                                                  
          paddcr = 1                                                             
          rate=rate+raddcr                                                       

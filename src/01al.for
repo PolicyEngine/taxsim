@@ -6,7 +6,7 @@ c https://al-us.icalculator.com/income-tax-calculator/2024.html
       integer sep
       logical in
       dimension tab(2,4),tab82(2,3),xmp(2007:last,2)
-      dimension std77(1977:2006,2),std07(2007:last,4,3)
+      dimension std77(1977:2006,2),std07(2007:last,4,4)
       dimension d(255),c(255)                                          
       dimension ifile(7)
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
@@ -16,10 +16,10 @@ c https://al-us.icalculator.com/income-tax-calculator/2024.html
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       data tab /1000.0d0,1.5d0,3000.d0,3.d0,5000.d0,4.5d0,
      & 1.e20,5.d0/                                                             
-      data ifile/1,2,3,3,2,1,1/
+      data ifile/1,2,4,3,2,4,1/
       data tab82/500.0d0, 2.0d0, 3000.0d0, 4.0d0, 1.e20, 5.0d0/        
       data std77/5*.1d0,25*.2d0,5*1000.d0,25*2000./
-c  (single,joint,hoh)(po start,po end,maxstd,minstd)
+c  (single,joint,hoh,separate)(po start,po end,maxstd,minstd)
       data std07/
      s  12*20500d0,3*23500d0,2*26000d0,las*26000d0,
      b  12*30000d0,3*33000d0,2*35500d0,las*35500d0,
@@ -32,7 +32,12 @@ c  (single,joint,hoh)(po start,po end,maxstd,minstd)
      h  12*20500d0,4*23500d0,  26000d0,las*26000d0,
      2  12*30000d0,4*33000d0,  35500d0,las*35500d0,
      x  15* 4700d0,   5200d0,   5200d0,las* 5200d0,
-     m  15* 2000d0,   2500d0,   2500d0,las* 2500d0/
+     m  15* 2000d0,   2500d0,   2500d0,las* 2500d0,
+c Ala. Code 40-18-15(b)(2)b, (3)b and (4)b. Form 40, page 9.
+     s  12*10000d0,3*10500d0,2*12750d0,las*12750d0,
+     e  12*15000d0,3*15500d0,2*17750d0,las*17750d0,
+     x  15* 3750d0,          2* 4250d0,las* 4250d0,
+     m  15* 2000d0,          2* 2500d0,las* 2500d0/
 
 c first row start agi of reduced xmp, 2nd row further reduction.
       data xmp/14*20000d0, 20000d0,2* 50000d0,las* 50000,
@@ -97,15 +102,20 @@ c REV%20810-3-15-.19.pdf#page=3
          cap=std77(law,2)*max(1d0,d(7))
          stded=twn(std77(law,1)*agi,0d0,cap)
       else
-         j=ifile(int(d(2)))
-         if(mst.eq.3.or.(mst.eq.6.and.d(8).gt.0)) j=2
-         law2=min(law,2023)
+         j=ifile(mst)
          law2=law
-         stdpos=std07(law2,1,j)/sep
-         stdpoe=std07(law2,2,j)/sep
-         stdmax=std07(law2,3,j)/sep
-         stdmin=std07(law2,4,j)/sep
-         if(int(extnd(88)).eq.1) then
+         stdpos=std07(law2,1,j)
+         stdpoe=std07(law2,2,j)
+         stdmax=std07(law2,3,j)
+         stdmin=std07(law2,4,j)
+         if(j.eq.4) then
+c Separate returns lose $88 per full $250, then $78 at the floor.
+c Interpolate between chart entries unless option 88 requests steps.
+            steps=(twn(agi,stdpos,stdpoe)-stdpos)/250d0
+            if(int(extnd(88)).eq.1) steps=aint(steps)
+            stded=stdmax-88d0*steps
+            if(steps.gt.19d0) stded=stdmin+78d0*(20d0-steps)
+         else if(int(extnd(88)).eq.1) then
             stdydf=(stdpoe-stdpos)/20d0
             stdcdf=(stdmax-stdmin)/20d0
             nsteps=int(max(0d0,(agi-stdpos)/stdydf)) 

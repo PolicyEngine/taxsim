@@ -191,18 +191,56 @@ c TAXSIM's ceil leaves fractional steps intact unless option 88=1.
       arrelief=icrda(1,m,law)-icrda(2,m,law)*ceil(steps)
       end
 
+c AR1000F lines 28-29. See doc/ar-tax-table.md for the printed
+c rows, including the shift above $75,000 and the tie rules.
+      double precision function artable(tab,n,law,net,tol)
+      implicit double precision(a-h,o-z)
+      double precision tab(3,n),net,mid
+      dimension top(2021:2025),base(2021:2025)
+      data top/91000,94000,3*100000/
+      data base/5119,4436,4544,3811,3809/
+
+c Round line 28 half up. Allow arithmetic noise at the half
+c dollar without losing a real mill to large offsetting inputs.
+      y=anint(net+min(tol,.0005d0))
+      if(y.gt.top(law)) then
+c The booklet's excess formula starts at the last printed tax.
+c Multiply by the rate in mills before dividing to preserve ties.
+         rate=anint(tab(2,n)*10d0)
+         artable=base(law)+anint((y-top(law))*rate/1000d0)
+         return
+      endif
+c $74,900 through $75,000 share a row. Subsequent rows start
+c at $75,001, $75,101, ... and use the lower bound plus $50.
+      if(y.lt.75000d0) then
+         mid=100d0*aint(y/100d0)+50d0
+      elseif(y.eq.75000d0) then
+         mid=74950d0
+      else
+         mid=100d0*aint((y-1d0)/100d0)+51d0
+      endif
+      call tminus(tab,n,mid,tax,rate)
+c The 2022 and 2023 tables round exact half-dollar ties down.
+      mills=nint(tax*1000d0)
+      if(law.eq.2022.or.law.eq.2023) then
+         artable=(mills+499)/1000
+      else
+         artable=(mills+500)/1000
+      endif
+      end
+
       subroutine artax21(d,c,statax,law,spec65)
 c lowa is wrong - why defined for 2022+ but not used
 c https://www.arkansasonline.com/news/2021/jun/22/arkansas-individual-income-tax-rates-explained/
       implicit double precision(a-h,o-z)
       parameter(last=2025)
-      logical spec65,in,relief,isexe,agevars,depvars,ispuf
+      logical spec65,in,relief,isexe,agevars,depvars,ispuf,usetab
       common/comexe/isexe,agevars,depvars,ispuf
       dimension d(255),c(255)
       dimension stda(2021:last)
       dimension pcra(2021:last)
-      dimension tab21(3,12),tab22(3,52),tab23(3,50),
-     &          tab24(3,37),tab25(3,37)
+      dimension tab(3,52,2021:last)
+      integer, parameter :: nrows(2021:last)=[12,52,50,37,37]
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
@@ -217,13 +255,13 @@ c https://www.arkansasonline.com/news/2021/jun/22/arkansas-individual-income-tax
 c 
       data pcra/5*29d0/
 
-      data tab21/
+      data tab(:,1:nrows(2021),2021)/
      &  4799,0.0,  0.00,  9499,2.0, 95.98, 14299,3.0,190.97,
      & 23599,3.4,248.17, 39699,5.0,439.96, 84500,5.9,797.25,
      & 85500,5.9,687.50, 86500,5.9,587.50, 87900,5.9,487.50,
      & 89000,5.9,387.50, 90100,5.9,287.50,  1d20,5.9,247.50/
 
-      data tab22/
+      data tab(:,1:nrows(2022),2022)/
      &  5099,0.00,  0.00, 10299,2.00,101.98, 14699,3.00,204.97, 
      & 24299,3.40,263.77, 87000,4.90,628.25, 87100,4.90,627.20, 
      & 87200,4.90,617.20, 87300,4.90,607.20, 87400,4.90,597.20, 
@@ -244,7 +282,7 @@ c
      & 1d20,4.90,167.20/
 
 c DFA 2023 Indexed Tax Brackets: 0% bracket is $0 to $5,299
-      data tab23/
+      data tab(:,1:nrows(2023),2023)/
      &  5299,0.00,  0.00,  10599,2.00,105.98,  15099,3.00,211.97, 
      & 24999,3.40,272.37,  89600,4.70,597.35,  89700,4.70,583.70, 
      & 89800,4.70,573.70,  89900,4.70,563.70,  90000,4.70,553.70, 
@@ -263,7 +301,7 @@ c DFA 2023 Indexed Tax Brackets: 0% bracket is $0 to $5,299
      & 94000,4.70,183.70,  94100,4.70,173.70,  94200,4.70,163.70, 
      &100000,4.70,153.70,   1d20,4.70,153.70/
 
-      data tab24/
+      data tab(:,1:nrows(2024),2024)/
      &  5499,0.00,  0.00, 10899,2.00,109.98, 15599,3.00,218.97,
      & 25699,3.40,281.37, 92300,3.90,409.86, 92400,3.90,397.40,
      & 92500,3.90,387.40, 92600,3.90,377.40, 92700,3.90,367.40,
@@ -279,7 +317,7 @@ c DFA 2023 Indexed Tax Brackets: 0% bracket is $0 to $5,299
      &  1d20,3.90, 87.40/
 
 c From 2025_TaxBrackets.pdf (TI<=,rate,minus adjustment)
-      data tab25/
+      data tab(:,1:nrows(2025),2025)/
      &  5599,0.00,  0.00,  11199,2.00,111.98,  15999,3.00,223.97,
      & 26399,3.40,287.97,  94700,3.90,419.96,  94800,3.90,399.30,
      & 94900,3.90,389.30,  95000,3.90,379.30,  95100,3.90,369.30,
@@ -305,6 +343,7 @@ c nlaw restores the input that option 49 omitted federally.
       agih=0
       agiw=0
       relief=in(law,2022,2023).and.d(7).gt.0
+      usetab=extnd(88).ge.1d0
       
 c Pension exclusion can't be taken with pension credit
       pension=d(20)+d(72)
@@ -360,7 +399,7 @@ c The low table uses AGI. Only the regular table uses the
 c selected deduction. State inputs have been restored by nlaw.
       tol=0d0
       taxtol=0d0
-      if(relief.or.(d(105).gt.0.and.law.ge.2022)) then
+      if(usetab.or.relief.or.(d(105).gt.0.and.law.ge.2022)) then
          scale=abs(d(85))+abs(d(86))+abs(div)+abs(d(14))
      &        +abs(d(23))+abs(d(17)-d(216))+abs(d(216))
      &        +abs(d(19))+abs(d(21))+abs(d(26))+abs(d(124))
@@ -390,24 +429,34 @@ c Keep offsetting gains separate unless a ceiling or floor binds.
          if(d(105).gt.0) tol=64d0*epsilon(1d0)*(scale+gains)
          taxtol=64d0*epsilon(1d0)*(scale+gains+max(stded,xitded))
       endif
-      select case (law)
-         case(2021)
-            call tminus(tab21,12,taxinc,taxreg,rt)
-         case(2022)
-            call tminus(tab22,52,taxinc,taxreg,rt)
-         case(2023)
-            call tminus(tab23,50,taxinc,taxreg,rt)
-         case(2024)
-            call tminus(tab24,37,taxinc,taxreg,rt)
-         case(2025)
-            if(taxinc.le.100000d0+taxtol) then
-               call tminus(tab25,37,taxinc,taxreg,rt)
-            else
-               taxreg=.039d0*(taxinc-100000)+3809
-c Report the same rate regardless of the source of income.
-               if(d(105).gt.0) rt=.039d0
+c Remove the CSV dividend marker before allocating deductions.
+c splitagi shares it equally. The dependent already removed $.001.
+      if(usetab.or.relief) then
+         bump=0d0
+         if(.not.ispuf) then
+            bump=.001d0
+            lawst=int(d(101))+int(extnd(79))
+            if(lawst.gt.last) then
+               lawf=lawst
+               if(int(extnd(21)).gt.1) lawf=int(extnd(21))
+               bump=bump/(xndxa(lawf)/xndxa(last))
             endif
-      end select
+         endif
+         if(d(105).gt.0) bump=bump-.001d0
+         call arnet21(d,c,agi-bump,agih-bump/2,agiw-bump/2,
+     &                stded,critems,basej,baseh,basew)
+      endif
+
+c Keep the schedule rate on actual income for v41.
+      n=nrows(law)
+      if(.not.usetab.and.law.eq.2025.and.
+     &   taxinc.gt.100000d0+taxtol) then
+         taxreg=.039d0*(taxinc-100000)+3809
+         if(d(105).gt.0) rt=.039d0
+      else
+         call tminus(tab(:,:,law),n,taxinc,taxreg,rt)
+      endif
+      if(usetab) taxreg=artable(tab(:,:,law),n,law,basej,taxtol)
       if(d(2).eq.6) then
 c The low-income tables have no separate-return column: "Married
 c couples must file a joint return (Filing Status 2) to qualify".
@@ -425,23 +474,12 @@ c couples must file a joint return (Filing Status 2) to qualify".
 c Separate filing allowed
       taxcmb=1d20
       if(mst.eq.2) then
-          select case (law)
-             case(2021)
-                call tminus(tab21,12,taxinh,taxh,rt)
-                call tminus(tab21,12,taxinw,taxw,rt)
-             case(2022)
-                call tminus(tab22,52,taxinh,taxh,rt)
-                call tminus(tab22,52,taxinw,taxw,rt)
-             case(2023)
-                call tminus(tab23,50,taxinh,taxh,rt)
-                call tminus(tab23,50,taxinw,taxw,rt)
-             case(2024)
-                call tminus(tab24,37,taxinh,taxh,rt)
-                call tminus(tab24,37,taxinw,taxw,rt)
-             case(2025)
-                call tminus(tab25,37,taxinh,taxh,rt)
-                call tminus(tab25,37,taxinw,taxw,rt)
-          end select
+          call tminus(tab(:,:,law),n,taxinh,taxh,rt)
+          call tminus(tab(:,:,law),n,taxinw,taxw,rt)
+          if(usetab) then
+             taxh=artable(tab(:,:,law),n,law,baseh,taxtol)
+             taxw=artable(tab(:,:,law),n,law,basew,taxtol)
+          endif
           taxcmb=taxh+taxw
           atcqih=atcqif(taxinh,law)
           atcqiw=atcqif(taxinw,law)
@@ -477,13 +515,6 @@ c column credits. Line 38 floors the combined tax at zero.
       fcrdw=0
       fcrdj=0
       if(relief) then
-c Only the relief worksheet needs marker-free income here.
-c splitagi shares taxsim.for's added dividend equally. Remove
-c it before computing the deduction and its allocation.
-         bump=0d0
-         if(.not.ispuf) bump=.001d0
-         call arnet21(d,c,agi-bump,agih-bump/2,agiw-bump/2,
-     &                stded,critems,basej,baseh,basew)
          fcrdj=arrelief(basej,m,law,taxtol)
          if(mst.eq.2) then
             fcrdh=arrelief(baseh,1,law,taxtol)

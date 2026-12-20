@@ -598,6 +598,9 @@ c for years before 1978
 c for years 1979 - 1985                                                         
 c       get stded from low inc tables                                           
         stded=0.                                                                
+      else if(sep.eq.2) then
+        call wimfsd(law,d(101),agi,extnd(88).gt.0d0,stded,stdmax,por,
+     &              excess)
       else if(law.eq.1989) then
 c 1989 Wis. Stat. 71.05(22)(d). Heads of household file as single.
         if(mar.eq.1) then
@@ -607,10 +610,8 @@ c applies the explicit $50,830 cutoff to AGI in cents so the
 c default $0.001 dividend cannot cross it.
           if(extnd(88).gt.0d0.and.anint(100d0*agi).gt.5083000d0)
      &       stded=0d0
-        else if(mst.eq.2) then
-          stded=max(0d0,8900d0-.19778d0*max(0d0,agi-10000d0))
         else
-          stded=max(0d0,4230d0-.19778d0*max(0d0,agi-4750d0))
+          stded=max(0d0,8900d0-.19778d0*max(0d0,agi-10000d0))
         endif
       else if(law.ge.1986.and.law.le.1999) then                                 
 c for years 1986+                                                               
@@ -637,8 +638,7 @@ c A new "head of household" filing status is available in 1994+
              endif                                                              
            endif                                                                
         endif                                                                   
-        if(mar.eq.2) then                                                       
-         if(mst.eq.2) then                                                      
+        if(mst.eq.2) then
 c for married jointly                                                           
           if(law.eq.1986) then                                                  
 c for year 1986 only                                                            
@@ -664,47 +664,6 @@ c for years 1988+
                if(law.eq.1999)stded=max(0.0d0,9022.-(agi-10000.)*.1978)         
              endif                                                              
           endif                                                                 
-         endif                                                                  
-        if(mst.ne.2) then                                                       
-c for married separately                                                        
-          if(law.eq.1986) then                                                  
-c for year 1986 only                                                            
-             if(agi.le.4750.) then                                              
-                stded = 3420.                                                   
-             elseif(agi.gt.4750.and.agi.le.5500) then                           
-                stded = max(0.0d0,3407.-(agi-4750.)*.053)                       
-             else                                                               
-                stded=max(0.0d0,3367.-(agi-5500.)*.11)                          
-             endif                                                              
-          else if(law.eq.1987) then                                             
-c for year 1987 only                                                            
-             if(agi.le.4750.) then                                              
-                stded = 3590.                                                   
-             elseif(agi.gt.4750.and.agi.le.5500) then                           
-                stded = max(0.0d0,3574.-(agi-4750.)*.092)                       
-             else                                                               
-                stded=max(0.0d0,3528.-(agi-5500.)*.125)                         
-             endif                                                              
-          elseif(law.ge.1988.and.law.le.1998) then                              
-c for years 1988-98                                                             
-             if(agi.le.4750.) then                                              
-                stded = 4230.                                                   
-             elseif(agi.gt.4750.and.agi.le.5500) then                           
-                stded = max(0.0d0,4205.-(agi-5000.)*.148)                       
-             else                                                               
-                stded=max(0.0d0,4131.-(agi-5500.)*.198)                         
-             endif                                                              
-          elseif(law.eq.1999) then                                              
-c for year 1999 separate filing                                                 
-             if(agi.le.4830.) then                                              
-                stded = 4300.                                                   
-             elseif(agi.gt.4830.and.agi.le.5500) then                           
-                stded = max(0.0d0,4283.-(agi-4830.)*.132)                       
-             else                                                               
-                stded=max(0.0d0,4283.-(agi-5500.)*.1978)                        
-             endif                                                              
-          endif                                                                 
-         endif                                                                  
         endif                                                                   
       else if(law.ge.2000) then                                                 
 c for year 2000  
@@ -762,36 +721,13 @@ c for married jointly
      &        12638*coeff-.19775*max(0.d0,agi - 16500*coeff))                   
            endif                                                                
          else if(law.ge.2016) then                                              
-c The standard deduction is increased for married persons jointly and sep 2016  
+c Joint standard deduction from 2016
            if(agi.lt.21360*coeff) then                                          
               stded = 19010*coeff                                               
            else if(agi.ge.21360*coeff.and.agi.lt.117477*coeff) then             
               stded = 19010*coeff - (agi - 21360*coeff)*.19778                  
            else                                                                 
               stded = 0                                                         
-           endif                                                                
-         endif                                                                  
-        else                                                                    
-c for married separately                                                        
-         if(law.le.2015) then                                                   
-           b = 6920*coeff                                                       
-           cc = 8000*coeff                                                       
-           if(agi.le.b) then                                                    
-                stded = 6160*coeff                                              
-           elseif(agi.gt.b.and.agi.le.cc) then                                   
-                stded = max(0.0d0,6160*coeff-(agi-b)*.156)                      
-           else                                                                 
-                stded = max(0.0d0,4996*coeff-(agi-cc)*.198)                      
-           endif                                                                
-         else if(law.ge.2016) then                                              
-           b = 10140*coeff                                                      
-           cc = 55797*coeff                                                      
-           if(agi.le.b) then                                                    
-                stded = 9030*coeff                  
-           else if(agi.gt.b.and.agi.le.cc) then                                  
-                stded = max(0.0d0,9030*coeff-(agi-b)*.19778)
-           else                                                                 
-                stded= 0                                                        
            endif                                                                
          endif                                                                  
         endif                                                                   
@@ -826,8 +762,8 @@ c new calculation of stded for 2016+
         endif
       endif
 
-c      2021 exact standard deduction calculations
-      if(law.ge.2021) then
+c      2021 standard deduction calculations for other filers
+      if(law.ge.2021.and.sep.eq.1) then
 
          coef=aifst(law)/aifst(2021)
          if(mst.eq.1) then
@@ -854,13 +790,6 @@ c           head of household
 c Not less than the single filer's deduction
             xb = max(0d0,agi-b)
             stded = max(0d0,h-r*xb,hs-rs*xb)
-         else
-c           separate
-            h = 9.850d3*coef
-            b = 11.060d3*coef
-            r = 0.19778d0
-            stded = h
-            if(agi.gt.b) stded = max(0.d0, h-(agi-b)*r)
          endif
       endif
 

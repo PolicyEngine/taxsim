@@ -5,7 +5,6 @@
       subroutine nmtax77(d,c,statax,law,modagi,total)
 c Problem in 2022 for 10000 wages one dep, low income credit is off $40
 c cgded from20mar2024 guessed at exlow,eicr,chlim
-c guessed at 2024 lflate (for working family credit)
       implicit double precision (A-H,O-Z)
       parameter (last=2025,las=1)                                       
       logical in,in1825
@@ -20,10 +19,9 @@ c guessed at 2024 lflate (for working family credit)
       dimension d(255), c(255)                                          
       dimension food(1977:1989),exlow(2,2006:last),eicr(2007:last)              
       double precision low77(0:6,19),low81(0:6,21),low94(0:6,23),               
-     & low98(0:6,24),low21(0:6,24),low24(0:6,24,2024:last)
+     & low98(0:6,24),low21(0:6,24)
       double precision l77(2,19),l81(2,21),l94(2,23)
-      double precision l98(2,24),l21(2,24),l24(2,24)
-      dimension lflate(2021:2024),aif24(2024:last)
+      double precision nmlictr,aif24(2024:last)
       double precision med,medexp,modagi                                    
       integer sep                                                               
       dimension adf(1977:1994), tabs(2,19), tabm(2,19), tabsp(2,19)             
@@ -387,61 +385,9 @@ c Low income comphrehensive tax rebate form RC-5
      &36001.0d0,  15.0d0,  35.0d0,  40.0d0,  55.0d0,  65.0d0,  75.0d0,          
      & 1.e20,6* 0.0d0/                                                          
        
-      data low24/
-     &  1000, 218, 291, 364, 437, 510, 583,
-     &  1500, 246, 353, 454, 566, 639, 757,
-     &  2500, 246, 353, 454, 566, 639, 791,
-     &  7500, 246, 353, 454, 566, 639, 819,
-     &  8000, 230, 347, 437, 555, 645, 819,
-     &  9000, 207, 319, 420, 538, 645, 785,
-     & 10000, 190, 280, 381, 476, 572, 746,
-     & 11500, 162, 235, 308, 403, 499, 673,
-     & 13000, 145, 207, 263, 331, 409, 538,
-     & 14500, 129, 190, 246, 308, 353, 437,
-     & 16500, 117, 173, 207, 263, 319, 375,
-     & 18000, 112, 145, 185, 235, 280, 336,
-     & 19500, 100, 129, 162, 201, 246, 291,
-     & 21000,  89, 117, 157, 185, 207, 258,
-     & 23000,  89, 117, 157, 185, 207, 258,
-     & 24500,  84, 112, 134, 162, 190, 218,
-     & 26000,  72, 100, 129, 157, 173, 201,
-     & 27500,  61,  89, 117, 145, 157, 190,
-     & 29500,  56,  84, 112, 129, 145, 173,
-     & 31000,  44,  61,  89, 112, 129, 145,
-     & 32500,  39,  56,  72,  89, 112, 117,
-     & 34000,  28,  44,  56,  72,  89, 100,
-     & 36000,  16,  39,  44,  61,  72,  34,
-     &  1d20,  6*0d0,
-     &  1000, 224, 298, 373, 448, 522, 597,
-     &  1500, 252, 362, 465, 580, 655, 775,
-     &  2500, 252, 362, 465, 580, 655, 810,
-     &  7500, 252, 362, 465, 580, 655, 839,
-     &  8000, 235, 356, 448, 568, 660, 839,
-     &  9000, 212, 327, 431, 551, 660, 804,
-     & 10000, 195, 287, 390, 488, 586, 764,
-     & 11500, 166, 241, 316, 413, 511, 689,
-     & 13000, 149, 212, 270, 339, 419, 551,
-     & 14500, 132, 195, 252, 316, 362, 448,
-     & 16500, 120, 178, 212, 270, 327, 385,
-     & 18000, 114, 149, 189, 241, 287, 344,
-     & 19500, 103, 132, 166, 206, 252, 298,
-     & 21000,  91, 120, 160, 189, 212, 264,
-     & 23000,  91, 120, 160, 189, 212, 264,
-     & 24500,  86, 114, 137, 166, 195, 224,
-     & 26000,  74, 103, 132, 160, 178, 206,
-     & 27500,  63,  91, 120, 149, 160, 195,
-     & 29500,  57,  86, 114, 132, 149, 178,
-     & 31000,  45,  63,  91, 114, 132, 149,
-     & 32500,  40,  57,  74,  91, 114, 120,
-     & 34000,  28,  45,  57,  74,  91, 103,
-     & 36000,  17,  40,  45,  63,  74,  86,
-     &  1d20,  6*0d0/
-                                             
-      data lflate/1d0,1d0,1.082d0,1.1404/                        
       data l77/38*0.0d0/                                                        
       data l81/42*0.0d0/                                                        
       data l94/46*0.0d0/                                                        
-      data l98/48*0.0d0/                                                        
 c      data std84/2230.,3400.,1700.,2230.,3400.,1700.,2230./                    
 c      data std85/2390.,3540.,1770.,2390.,3540.,1770.,2390./                    
       data std86/3000.0d0,4000.0d0,2000.0d0,3500.0d0,4000.0d0,                  
@@ -766,28 +712,10 @@ c 1994 -1997
           l94(2,i) = low94(ncred,i)                                             
 35      continue                                                                
         ycred = tablki(l94,23,modagi,d)                                      
-c 1998 - 2020                                                                   
-       else if(law.ge.1998.and.law.le.2020) then                                
-        do 45 i=1,24                                                            
-          l98(1,i) = low98(0,i)                                                 
-          l98(2,i) = low98(ncred,i)                                             
-45      continue                                                                
-        ycred = tablki(l98,24,modagi,d) 
-c 2021+                                                                         
-       else if(in(law,2021,2023)) then                                                
-        do 55 i=1,23                                                            
-          l21(1,i) = low21(0,i)                                                 
-          l21(2,i) = low21(ncred,i)
-55      continue                
-        l21(1,24)=1.d20
-        l21(2,24)=0.d0
-        ycred = lflate(law)*tablki(l21,24,modagi/lflate(law),d)
-       elseif(law.ge.2024) then 
-        do 56 i=1,24                                                            
-          l24(1,i) = low24(0,i,law)                                                 
-          l24(2,i) = low24(ncred,i,law)
-56      continue                
-        ycred=tablki(l24,24,modagi,d)
+       else if(law.le.2020) then
+        ycred=nmlictr(low98,law,ncred,sep,modagi,total,d)
+       else
+        ycred=nmlictr(low21,law,ncred,sep,modagi,total,d)
        endif                                                                    
       endif          
       if(d(105).gt.0.d0) ycred = 0.d0
@@ -905,6 +833,47 @@ c NMSA 7-2-18.1(B) excludes dependent filers in both paths.
       endif
       end
 
+      double precision function nmlictr(low,law,ncred,sep,modagi,
+     &                                  total,d)
+c PIT-RC Table 1 (1998 onward). The older tables store the next
+c band's first dollar, the 2024+ tables the inclusive upper limit.
+      implicit double precision (a-h,o-z)
+      double precision low(0:6,24),table(2,24),modagi,d(255)
+      integer sep
+      common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
+     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
+      offset=merge(1d0,0d0,law.lt.2024)
+c The 2023 rebate uses September 2022 / 2021 CPI-U, rounded
+c to 1.082. Starting in 2024 the tables include the adjustment.
+      factor=merge(1.082d0,1d0,law.eq.2023)
+      nmlictr=0d0
+      top=low(0,23)-offset
+      if(total.gt.top+64d0*spacing(top)) return
+c NMSA 7-2-14(A). A separate filer gets half the printed joint
+c amount. Assume a resident spouse with no additional income or
+c dependents. See 2022 PIT-RC lines 2h and 3.
+      ncol=min(6,ncred+sep-1)
+      if(int(extnd(88)).gt.0) then
+         do i=1,23
+            top=low(0,i)-offset
+            if(total.le.top+64d0*spacing(top)) then
+c Nearest dollar reproduces every published 2023 Table 1 cell.
+               nmlictr=anint(factor*low(ncol,i))/sep
+               return
+            endif
+         enddo
+      else
+c Keep TAXSIM's continuous interpolation in default mode.
+         do i=1,24
+            table(1,i)=low(0,i)
+            table(2,i)=low(ncol,i)
+         enddo
+         gross=modagi
+         if(law.ge.2022) gross=modagi-.01d0
+         nmlictr=factor*tablki(table,24,gross,d)/sep
+      endif
+      end
+
       subroutine nmtax(d,c,statax,law)
       implicit double precision(a-h,o-z)
       dimension d(255),c(255)
@@ -936,7 +905,6 @@ c offsets for the interpolated rebate tables.
 
       subroutine nmtax22(d,c,statax,law,modagi,total)
 c Problem in 2022 for 10000 wages one dep, low income credit is off $40
-c guessed at 2024 lflate (for working family credit)
       implicit double precision (A-H,O-Z)
       parameter (last=2025,las=1)                                       
       logical in,in1825
@@ -951,8 +919,7 @@ c guessed at 2024 lflate (for working family credit)
       dimension d(255), c(255)                                          
       dimension eicr(2022:last)              
       double precision low21(0:6,24),low24(0:6,24,2024:last)
-      double precision l21(2,24),l24(2,24)
-      double precision lflate(2022:2024),aif24(2024:last)
+      double precision nmlictr,aif24(2024:last)
       double precision med,medexp,modagi                                    
       integer sep                                                               
       dimension tabs(2,19), tabm(2,19), tabsp(2,19)             
@@ -1062,7 +1029,7 @@ c Low income comphrehensive tax rebate form RC-5
      & 31000,  44,  61,  89, 112, 129, 145,
      & 32500,  39,  56,  72,  89, 112, 117,
      & 34000,  28,  44,  56,  72,  89, 100,
-     & 36000,  16,  39,  44,  61,  72,  34,
+     & 36000,  16,  39,  44,  61,  72,  84,
      &  1d20,  6*0d0,
      &  1000, 224, 298, 373, 448, 522, 597,
      &  1500, 252, 362, 465, 580, 655, 775,
@@ -1089,9 +1056,6 @@ c Low income comphrehensive tax rebate form RC-5
      & 36000,  17,  40,  45,  63,  74,  86,
      &  1d20,  6*0d0/
                                              
-c 7-2-14(F): 2023 rebate = 2021 table times CPI Sep 2022 / Sep 2021
-c (296.808/274.310=1.082, as in nmtax77); fits the 2023 RC-5 Table 1
-      data lflate/1d0,1.082d0,1d20/
       data chlim/                                                               
      & 9*13936.0d0,   15808.0d0,  5*17680.0d0,  18200.0d0,                  
      & 20137.d0,10*21424.d0,27248.0d0,16*30160.d0,las*30160.d0/                 
@@ -1233,24 +1197,13 @@ c Low Income Comprehensive Tax Rebate
       ncred=int(min(d(7)+d(8)+2*d(9),6.0d0))                   
       ycred=0.                                                                  
       if(ncred.gt.0) then                                                       
-         if(in(law,2022,2023)) then     
-            do i=1,23                                                            
-               l21(1,i) = low21(0,i)                                                 
-               l21(2,i) = low21(ncred,i)
-            enddo                
-            l21(1,24)=1.d20
-            l21(2,24)=0.d0
-            ycred=lflate(law)*tablki(l21,24,modagi/lflate(law),d)
-            ycred=lflate(law)*tablki(l21,24,modagi-.01,d)
-         elseif(law.ge.2024) then 
-            do i=1,24                                                            
-               l24(1,i) = low24(0,i,law)                                                 
-               l24(2,i) = low24(ncred,i,law)
-            enddo                
-c PIT-RC Table 1 rows are "but not over": a row's top is in that row
-            ycred=tablki(l24,24,modagi-.01d0,d)
-         endif                                                                    
-      endif          
+         if(law.le.2023) then
+            ycred=nmlictr(low21,law,ncred,sep,modagi,total,d)
+         else
+            ycred=nmlictr(low24(0,1,law),law,ncred,sep,modagi,
+     &                    total,d)
+         endif
+      endif
       if(d(105).gt.0.d0) ycred = 0.d0
 
 c cdcc: child day care credit 

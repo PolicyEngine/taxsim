@@ -339,8 +339,9 @@ c each person over seven separately (notes 3 and 5).
 
       double precision function hhcredny(d,c,law,agiin,mst,isep,ih,hhca)
       implicit double precision(a-h,o-z)
-c NY Tax Law 606(b)(2), effective taxable years from 1986 (1986
-c passes c(68) as household size; 1986 mstat=6 uses IT-220).
+c NY Tax Law 606(b)(2), effective taxable years from 1986.
+c For 1986 use c(68) for household size and add IT-220 line 27
+c to NY income before calling the household credit worksheet.
 c Single uses Table 1; joint, surviving spouse and head of household
 c use Table 2 (legacy mstat=66 retains its base/isep + add-on rule).
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,

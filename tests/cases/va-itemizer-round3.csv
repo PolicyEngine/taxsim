@@ -58,9 +58,9 @@ taxsimid,year,state,mstat,page,sage,depx,age1,age2,age3,pwages,swages,psemp,nonp
 140,1979,47,2,40,40,0,0,0,0,2999,0,0,0,0,0,0,0,0,2,51,2,27,2
 # 141 Joint, positive tax before credits at $3,000.
 141,1979,47,2,40,40,0,0,0,0,3000,0,0,0,0,0,0,0,0,2,51,2,27,2
-# 142 Other spouse earns at least $1. Combined threshold met, tax $34.98.
+# 142 Itemizing spouse earns at least $1. Combined threshold met, tax $47.98.
 142,1979,47,6,40,0,0,0,0,0,2999,0,0,0,0,0,0,0,0,2,51,2,27,2
-# 143 Separate filer alone meets the combined threshold. Tax $35.
+# 143 Separate filer alone meets the combined threshold. Tax $48.
 143,1979,47,6,40,0,0,0,0,0,3000,0,0,0,0,0,0,0,0,2,51,2,27,2
 # 144 Joint, zero tax before credits below $8,000.
 144,1987,47,2,40,40,0,0,0,0,7999,0,0,0,0,0,0,0,0,2,51,2,27,2

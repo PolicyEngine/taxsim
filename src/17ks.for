@@ -1,7 +1,7 @@
 
       subroutine kstax77(d,c,statax,law)                                  
 c 2024 values from https://klrd.gov/2024/06/18/summary-of-special-session-sb-1/
-c guessed at eicr,xmp,agimax food aifit prc hyprc prop pt
+c guessed at eicr,xmp,agimax food aifit
       implicit double precision (A-H,O-Z)          
       parameter(last=2025,las=1)                             
       common/data51/d51
@@ -26,31 +26,11 @@ c guessed at eicr,xmp,agimax food aifit prc hyprc prop pt
       double precision dd(255)
       dimension agimax(1998:last), food(1998:last),aifit(2013:last) 
       dimension aifstd(2021:last)            
-      dimension prc(2008:last),hyprc(2008:last),prop(1997:last),                
-     & hom08(2,22), hom98(2,23),pt(1997:last)                                   
+      dimension prop(1997:2004),hom98(2,23)
       double precision fedded,fedtax                                            
       integer sep                                                               
       logical in
-      data pt/10*600.d0,18*700.d0,las*700.d0/                                              
-      data prc/3*.45d0,14*.75d0,las*.75d0/                                                
-      data hyprc/16800.d0,2*17500.d0,17700.d0,18200.d0,18600.d0,                
-     &           18900.d0,  19100.d0,19200.d0,19500.d0,19800.d0,                
-     &           20300.d0,  20700.d0,20900.d0,22000.d0,23700d0,
-     4           24500d0,25380d0/
-      data prop/7*25001.d0,26301.d0,27001.d0,28001.d0,29101.d0,                 
-     &              29701.d0,31301.d0,30801.d0,31201.d0,32401.d0,               
-     &              32901.d0,33401.d0,34001.d0,34101.d0,34451.d0,               
-     &              35000.d0,35700.d0,36300.d0,36600.d0,37750.d0,
-     3              40050d0,42212d0,43389d0/                        
-      data hom08/                                                               
-     &          6000.0d0, 1.0d0 , 7000.0d0, .96d0,  8000.0d0, .92d0,            
-     &          9000.0d0,  .88d0,10000.0d0, .84d0, 11000.0d0, .80d0,            
-     &         12000.0d0,  .76d0,13000.0d0, .72d0, 14000.0d0, .68d0,            
-     &         15000.0d0,  .64d0,16000.0d0, .60d0, 17000.0d0, .55d0,            
-     &         18000.0d0,  .50d0,19000.0d0, .45d0, 20000.0d0, .40d0,            
-     &         21000.0d0,  .35d0,22000.0d0, .30d0, 23000.0d0, .25d0,            
-     &         24000.0d0,  .20d0,25000.0d0, .15d0, 26000.0d0, .10d0,            
-     &             1.e20,  .05d0/                                               
+      data prop/7*25001.d0,26301.d0/
       data hom98/                                                               
      &          3001.0d0, 1.0d0 , 4001.0d0, .88d0,  5001.0d0, .84d0,            
      &          6001.0d0,  .8d0 , 7001.0d0, .76d0,  8001.0d0, .72d0,            
@@ -456,9 +436,9 @@ c the solar energy credit expired as December 31,1985
          encred=0.                                                              
       endif                                                                     
 
-c Homestead and Food Sales Tax                                                  
-c food credit                                                                   
-      pcred=0                                                                   
+c Earlier homestead schedules. kstax applies the eligibility
+c test and pays the claim after the income tax credits.
+      pcred=0d0
 c K.S.A. 79-4508 bases the refund on accrued homestead tax.
       if(law.eq.1977.or.law.eq.1978) then                                       
         if(law.eq.1977) then                                                    
@@ -537,39 +517,9 @@ c            pcred=max(0.0d0,min(590.0d0,int(pr1/10)*10.)-claw)
             pcred=max(0.0d0,min(590.0d0,pr1)-claw)                              
 c            if(pcred.lt.5.) pcred=0.                                           
          endif               
-      else if(law.ge.1997) then                                                 
-c Kansas provides a homestead refund                                            
-         if(law.le.2007) then                                                   
-            ptax = min(pt(law),d51+.2*d(160))
-         else if(law.ge.2008.and.law.le.2012) then                              
-            ptax = min(pt(law),d51+.15*d(160))
-         else                                                                   
-            ptax = min(pt(law),d51)
-         endif                                                                  
-         if(law.le.2005) then                                                   
-            hhy = hy                                                            
-         else                                                                   
-            hhy = agi + c(59) + .5*d(91)                                
-         endif                                                                  
-         pmax = prop(law)
-         if(hhy.lt.pmax) then                                                   
-           if(law.le.2004) pcred = ptax*tablki(hom98,23,hhy,d)               
-           if(in(law,2005,2006)) pcred = ptax*tablki(hom08,22,hhy,d)               
-         endif               
-c Kansas Property Tax Relief Claim for Low Income Seniors 2008+                 
-c Claimants who receive this property tax refund cannot claim a Homestead refund
-c removed because we don't know if house value is <$350,000
-c         if(d(9).gt.0.d0.and.d(51).gt.0.d0.and.law.ge.2008) then          
-c           if(hy.lt.hyprc(law)) pcred = prc(law)*d(51)                       
-c         endif                                                                  
-      endif                                                                     
-c K.S.A. 79-4502(e). Either spouse can qualify. The January 1
-c age fell from 60 in 1977 to 55 in 1982. Ages here are year-end.
-c A resident dependent under 18 qualifies the household from 1978.
-c The CSV has no disability or widow status.
-      minage=55+max(0,1982-law)
-      if(int(max(d(205),d(206))).le.minage.and.d(10).eq.0d0) then
-         if(law.eq.1977.or.numlt(18,d).eq.0) pcred=0d0
+      else if(in(law,1997,2004)) then
+         ptax=min(600d0,d51+.2d0*d(160))
+         if(hy.lt.prop(law)) pcred=ptax*tablki(hom98,23,hy,d)
       endif
 c Kansas food sales tax refund
       fd=0.                                                                     
@@ -642,7 +592,7 @@ c partial refundability of eic is gotten wrong.
          eicno=0
          eicref=0
       endif
-      credno=min(statax,chcr+encred+pcred+fd+eicno)
+      credno=min(statax,chcr+encred+fd+eicno)
       if(in(law,1986,1997).and.gcred.gt.0d0) then
          credit=credno+gcred
          statax=statax-credit
@@ -658,12 +608,130 @@ c partial refundability of eic is gotten wrong.
       subroutine kstax(d,c,statax,law)
       implicit double precision(a-h,o-z)
       dimension d(255),c(255)
+      common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
+     &earncr,credit,rt,taxbc,rebate,solcrd,ctc,gcred,amt,fedtax,
+     &rcred,refcrd,taxinh,taxinw,stath,statw
       if(law.le.2022) then
          call kstax77(d,c,statax,law)
       else
          call kstax23(d,c,statax,law)
       endif
-      return
+
+c K.S.A. 79-4502(e), K-40H lines 1-3. Either spouse may qualify.
+c Age 55 all year means 56 at year-end (60 all year in 1977).
+c A child must be under 18 all year and born before January 1.
+c Counts alone cannot distinguish infants. The CSV has no
+c disability or survivor status.
+      minage=55+max(0,1982-law)
+      if(int(max(d(205),d(206))).le.minage.and.d(10).eq.0d0) then
+         infants=count(d(243:252).gt.0d0.and.d(243:252).lt.1d0)
+         if(law.eq.1977.or.ndeplt(18,d).le.infants) then
+            pcred=0d0
+            return
+         endif
+      endif
+c Only one claim per household. Compare K-40H with the K-40PT
+c already calculated for 2023 onward, as Kansas WebFile does.
+      if(law.ge.2005) then
+         call kshome(d,c,law,refund)
+         pcred=max(pcred,refund)
+      endif
+c K.S.A. 79-4504. Pay the full claim, even with no tax due.
+c Report it once in v37 and in total credits, leaving taxbc
+c and the separate food sales tax refund (gcred) intact.
+      if(pcred.gt.0d0) then
+         statax=statax-pcred
+         credit=taxbc-statax
+      endif
+      end
+
+      subroutine kshome(d,c,law,refund)
+c Kansas K-40H. Annual forms and assumptions in doc/ks-homestead.md.
+      implicit double precision(a-h,o-z)
+      common/data51/d51
+      common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
+     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
+      dimension d(255),c(255),upper(2005:2025)
+      logical whole,isexe,agevars,depvars,ispuf
+      common/comexe/isexe,agevars,depvars,ispuf
+c Line 10, inclusive. Each row starts a five-year period.
+      data upper/
+     & 27000,28000,29100,29700,31300,
+     & 30800,31200,32400,32900,33400,
+     & 34000,34100,34450,35000,35700,
+     & 36300,36600,37750,40500,42600,
+     & 43389/
+      refund=0d0
+      whole=int(extnd(88)).eq.1
+c Lines 11-13. Assume qualifying occupied property, appraised
+c at most $350,000 from 2007. Use tax before itemization trials.
+      paid=d51
+      rent=0d0
+      if(law.le.2012) rent=d(160)
+      if(whole) then
+         paid=dnint(paid)
+         rent=dnint(rent)
+      endif
+      rent=rent*merge(.20d0,.15d0,law.lt.2007)
+      if(whole) rent=dnint(rent)
+      paid=min(paid+rent,merge(600d0,700d0,law.lt.2007))
+      if(paid.le.0d0) return
+
+c Lines 4-9. Start before the 2013-16 Kansas business exclusions.
+c Restore net capital and operating losses allowed in federal AGI
+c and any excluded unemployment. Replace taxable SS with the
+c K-40H share. Use this year's federal EIC for the amount received.
+      business=c(239)+c(226)+min(0d0,c(151))
+      base=c(2)-d(22)-c(79)-min(0d0,c(6))-min(0d0,business)
+c Remove the .001 CSV dividend in the same dollars as federal
+c AGI. Keep the full marginal increment even in projected years.
+      iyr=int(d(101))
+      if(.not.ispuf.and.c(4).ne.0d0.and.iyr.ge.1987.and.
+     &   iyr.ne.2001.and.iyr.ne.2002) then
+         offset=.001d0
+         lawst=iyr+int(extnd(79))
+         if(lawst.gt.law) then
+            if(int(extnd(21)).gt.1) lawst=int(extnd(21))
+            offset=offset*xndxa(law)/xndxa(lawst)
+         endif
+         base=base-offset
+      endif
+      base=max(0d0,base)
+      exemptui=d(82)-c(78)
+      if(int(extnd(49)).eq.82) exemptui=0d0
+      ss=d(91)
+      aid=d(41)
+      eic=c(59)
+      if(whole) then
+         base=dnint(dnint(100d0*base)/100d0)
+c The dividend offset can also depress a half-dollar EIC.
+         eic=dnint(dnint(100d0*eic)/100d0)
+         exemptui=dnint(exemptui)
+         ss=dnint(ss)
+         aid=dnint(aid)
+      endif
+      if(law.ge.2007) ss=.5d0*ss
+      if(whole) ss=dnint(ss)
+      hhy=base+eic+exemptui+ss+aid
+c Compare the combined amount in cents. The sum of several
+c fractional amounts can land just above the inclusive limit.
+      if(dnint(100d0*hhy).gt.100d0*upper(law)) return
+
+c Lines 14-15, K.S.A. 79-4508. ceil interpolates by default and
+c counts each started $1,000 under option 88. The first reduction
+c changed from 12 points to 4 in 2006 (2006 ch. 205, sec. 13).
+      if(law.eq.2005) then
+         steps=ceil(max(0d0,hhy-3000d0)/1000d0)
+         pct=max(0d0,100d0-12d0*min(1d0,steps)
+     &                      -4d0*max(0d0,steps-1d0))
+      else
+         steps=ceil(max(0d0,hhy-6000d0)/1000d0)
+         pct=max(5d0,100d0-4d0*min(10d0,steps)
+     &                     -5d0*max(0d0,steps-10d0))
+      endif
+      refund=paid*pct/100d0
+      if(whole) refund=dnint(refund)
+      if(refund.lt.5d0) refund=0d0
       end
 
       subroutine kstax23(d,c,statax,law)                                  
@@ -678,13 +746,11 @@ c 2024 values from https://klrd.gov/2024/06/18/summary-of-special-session-sb-1/
       dimension tab24(2,2,2,2024:last)
       dimension d(255),c(255)                
       dimension aifstd(2023:last)            
-      dimension hyprc(2023:last),prop(2023:last)
+      dimension hyprc(2023:last)
       double precision fedded,fedtax                                            
       integer sep                                                               
       logical in
       data hyprc/23700d0,24500d0,25380d0/
-      data prop/
-     3 40050d0,42212d0,43389d0/                        
       data aifstd/1.0d0,1.03d0,1.03/
 
       data tab18/ 15000.0d0, 3.1d0, 30000.0d0, 5.25d0, 1.e20, 5.7d0/            
@@ -693,17 +759,6 @@ c  tab24(limeinxyz,incomebracket,filetype,year)
       data tab24/ 
      4 23000d0,5.2d0,1d20,5.58d0,46000d0,5.2d0,1d20,5.58d0,
      5 23000d0,5.2d0,1d20,5.58d0,46000d0,5.2d0,1d20,5.58d0/
-
-      dimension hom08(2,22)
-      data hom08/
-     &          6000.0d0, 1.0d0 , 7000.0d0, .96d0,  8000.0d0, .92d0,
-     &          9000.0d0,  .88d0,10000.0d0, .84d0, 11000.0d0, .80d0,
-     &         12000.0d0,  .76d0,13000.0d0, .72d0, 14000.0d0, .68d0,
-     &         15000.0d0,  .64d0,16000.0d0, .60d0, 17000.0d0, .55d0,
-     &         18000.0d0,  .50d0,19000.0d0, .45d0, 20000.0d0, .40d0,
-     &         21000.0d0,  .35d0,22000.0d0, .30d0, 23000.0d0, .25d0,
-     &         24000.0d0,  .20d0,25000.0d0, .15d0, 26000.0d0, .10d0,
-     &             1.e20,  .05d0/
 
       rt=0.                                                                     
       mst = int(d(2))                                                        
@@ -769,20 +824,8 @@ c child care credit
          chcr=.5d0*chcare                                                      
       endif                                                                     
 
-c Homestead and Food Sales Tax                                                  
-      pcred=0                                                                   
-c Kansas provides a homestead refund 
-c removed because we don't know that house value<$350,000
-c      if(d(205).ge.55.or.d(206).ge.55) then  
-c         ptax=min(700d0,d(51))
-c         hhy=agi+c(59)+.5*d(91)
-c         pmax = prop(law)
-c         if(hhy.lt.pmax) then                                                   
-c            pcred = ptax*tablki(hom08,22,hhy,d)               
-c         endif                                                      
-c      endif
-c Kansas Property Tax Relief Claim for Low Income Seniors 2008+                 
-c Claimants who receive this property tax refund cannot claim a Homestead refund
+c kstax compares this SAFESR amount with the K-40H claim.
+      pcred=0d0
 c K-40PT lines 3-12 require age 65 all year (66 at year-end).
 c Include federal EIC and compare cents at the inclusive limit,
 c ignoring the .001 dividend.
@@ -811,7 +854,7 @@ c Earned Income Credit
 c partial refundability of eic is gotten wrong.
 
       earncr = .17*c(59)
-      credit = chcr + pcred + fd + earncr
+      credit = chcr + fd + earncr
 
 c KS EITC is only partially refundable in 2013+
 c KS Food Sales Tax Credit is non-refundable in 2013+

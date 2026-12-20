@@ -433,6 +433,10 @@ c taxng calculation
          taxng = (acc+rate*(faster-toptab(itab-1)))/sepret                      
          bpng = toptab(itab-1)                                                  
          if(taxin9.le.0) rate = 0.                                              
+c If gains exactly fill line 39, the next dollar of wages
+c faces the ordinary rate before the 2001 line 47 credit.
+         if(lawyr.eq.2001.and.taxinc.eq.ltg.and.
+     &      taxinc.lt.brac15) rate=regrat
          if(taxng.le.0) taxng = 0.                                              
 c 2001-02 Schedule D lines 26-28. The lower bracket ends at
 c taxable income even when the net gain exceeds that income.

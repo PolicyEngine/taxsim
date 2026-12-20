@@ -2,7 +2,7 @@ taxsimid,year,state,mstat,page,sage,depx,pwages,swages,dividends,pensions,mtr,id
 # KRS 141.020(3), 103 KAR 17:070. Assume federal payments equal modeled federal tax through 1989.
 # 1. 1980, one $20 credit leaves $1,089.68.
 1,1980,18,1,40,0,0,30000,0,90,0,0,2,0,0
-# 2. 1986, one $20 credit leaves $1,210.63.
+# 2. 1986, one $20 credit leaves $1,210.46.
 2,1986,18,1,40,0,0,30000,0,90,0,0,2,0,0
 # 3. 1988, Kentucky excludes $90. Tax after the $20 credit is $1,257.88.
 3,1988,18,1,40,0,0,30000,0,90,0,0,2,0,0

@@ -341,34 +341,81 @@ def check_1983_86_brackets(exe):
         joint: (11, 12, 14, 16, 18, 22, 25, 28, 33, 38, 42, 45, 49, 50),
         head: (11, 12, 14, 17, 18, 20, 24, 28, 32, 35, 42, 45, 48, 50),
     }
+    # Form 1040 instructions, p. 43 in both years. Accumulate the
+    # base tax from bracket widths independently of the Fortran tables.
+    limits = {
+        1985: {
+            single: (2390, 3540, 4580, 6760, 8850, 11240, 13430, 15610,
+                     18940, 24460, 29970, 35490, 43190, 57550, 85130),
+            joint: (3540, 5720, 7910, 12390, 16650, 21020, 25600, 31120,
+                    36630, 47670, 62450, 89090, 113860, 169020),
+            head: (2390, 4580, 6760, 9050, 12280, 15610, 18940, 24460,
+                   29970, 35490, 46520, 63070, 85130, 112720),
+        },
+        1986: {
+            single: (2480, 3670, 4750, 7010, 9170, 11650, 13920, 16190,
+                     19640, 25360, 31080, 36800, 44780, 59670, 88270),
+            joint: (3670, 5940, 8200, 12840, 17270, 21800, 26550, 32270,
+                    37980, 49420, 64750, 92370, 118050, 175250),
+            head: (2480, 4750, 7010, 9390, 12730, 16190, 19640, 25360,
+                   31080, 36800, 48240, 65390, 88270, 116870),
+        },
+    }
     # Pensions avoid EITC and Schedule W. A single pass prevents
     # state tax from feeding back into the federal deduction.
     batch = ["taxsimid,year,state,mstat,page,depx,pensions,opt1,opt1v,idtl"]
     expected = []
-    for year, factor, ri in ((1983, 1, .2675), (1984, 1, .255),
-                             (1985, 1.04, .2315), (1986, 1.08, .2221)):
-        # law79 uses double-precision xndx after #457.
-        index = factor
+    for year, exemption, ri in ((1983, 1000, .2675), (1984, 1000, .255),
+                                (1985, 1040, .2315), (1986, 1080, .2221)):
         rates = rates83 if year == 1983 else rates84
-        for status, deps, schedule in ((1, 0, single), (2, 0, joint),
-                                       (6, 0, joint), (1, 1, head)):
-            scale = index / (2 if status == 6 else 1)
-            exempt = 1000 * index * (1 + deps + (status == 2))
+        filers = [(1, 0, single), (2, 0, joint), (6, 0, joint), (1, 1, head)]
+        if year >= 1985:
+            filers.append((5, 1, joint))  # Qualifying surviving spouse.
+        for status, deps, schedule in filers:
+            thresholds = limits[year][schedule] if year >= 1985 else schedule
+            divisor = 2 if status == 6 else 1
+            exempt = exemption * (1 + deps + (status == 2))
             previous = rate = tax = 0
-            for limit, following in zip(schedule, rates[schedule]):
-                boundary = limit * scale
+            # 1983 ends one bracket earlier than 1984.
+            for limit, following in zip(thresholds, rates[schedule]):
+                boundary = limit // divisor
                 tax += (boundary - previous) * rate / 100
                 for step, marginal in ((-1, rate), (0, following), (1, following)):
                     income = boundary + exempt + step
                     batch.append(f"{len(batch)},{year},40,{status},40,{deps},{income},91,1,2")
-                    expected.append((tax + step * marginal / 100, ri * marginal))
+                    expected.append((tax + step * marginal / 100, ri * marginal,
+                                     thresholds[0] // divisor, exempt))
                 previous, rate = boundary, following
     results = run_csv(exe, "\n".join(batch) + "\n")
-    for i, (row, (tax, rate)) in enumerate(zip(results.values(), expected), 1):
-        if (abs(number(row["v19"]) - tax) > .0051 or
+    for i, (row, (tax, rate, zba, exempt)) in enumerate(zip(results.values(), expected), 1):
+        if (number(row["v13"]) != zba or number(row["v14"]) != exempt or
+                abs(number(row["v19"]) - tax) > .0051 or
                 abs(number(row["v41"]) - rate) > .0051):
-            raise ValueError(f"Expected tax {tax} and RI rate {rate}, got "
-                             f"{row['v19']} and {row['v41']} for {batch[i]}")
+            raise ValueError(f"Expected zero bracket {zba}, exemptions {exempt}, tax {tax} "
+                             f"and RI rate {rate} for {batch[i]}, got {row}")
+
+
+def check_2001_credit(exe):
+    # The verbose report separates the regular rate from the total
+    # and shows the credits applied to regular tax plus AMT.
+    header = "taxsimid,year,state,mstat,page,pwages,proptax,ltcg,depx,age1,idtl\n"
+    for inputs, credits, rate in (
+        ("8,20,8000,0,0,0,0", 0, 15),
+        ("1,20,7450,0,0,0,0", 0, 10),
+        ("1,40,7450,0,4000,0,0", 200, 10),
+        ("1,40,80000,77100,0,0,0", 0, 21),
+        ("1,40,80000,73000,0,0,0", 205, 21),
+        # CTC after line 47. The refundable amount falls from
+        # $100 to zero. EIC withdrawal adds 15.98 points in both.
+        ("1,40,17450,0,0,1,7", 750, 25.98),
+        ("1,40,18450,0,0,1,7", 900, 25.98),
+    ):
+        check_report(exe, header + f"1,2001,0,{inputs},5\n", [
+            ("Total Credits", -2, credits),
+            ("Bracket rate from X,Y or Z", -1, 15),
+            ("7. Federal Marginal Rate:", -1, rate),
+            ("Total Marginal Rate:", -1, rate),
+        ])
 
 
 def check_eic_age_rates(exe):
@@ -1082,8 +1129,9 @@ def check_dividend_rates(exe):
     batch = header + ",mortgage\n2,1986,-1,1,40,60000,500,1000,2,12,52,100,6000\n"
     states = run_csv(exe, batch)
     alaska = states[1, 2]
-    if (number(alaska["fiitax"]), number(alaska["frate"])) != (16177.80, 42):
-        raise ValueError(f"Expected Alaska federal tax $16177.80 and rate 42%, got {alaska}")
+    # Schedule X includes the $2,480 zero bracket in $56,800.
+    if (number(alaska["fiitax"]), number(alaska["frate"])) != (16182.60, 42):
+        raise ValueError(f"Expected Alaska federal tax $16182.60 and rate 42%, got {alaska}")
     # Deducting $6 of Tennessee tax leaves $94 in the 42% federal bracket.
     tn = states[1, 43]
     if (number(tn["frate"]), number(tn["srate"])) != (39.48, 6):
@@ -1130,7 +1178,7 @@ def check_dividend_rates(exe):
 
     # Option 30 repeats the base calculation in both verbose columns.
     for row, label, tax in (
-        ("1986,0,1,40,30000,0,100.05", "19. Federal Regular Tax", 5506.22),
+        ("1986,0,1,40,30000,0,100.05", "19. Federal Regular Tax", 5509.02),
         ("1986,7,1,40,53099,0,1000", "Tax before credits", 0),
     ):
         batch = header + f"\n1,{row},5,12,30,1\n"
@@ -1149,7 +1197,10 @@ def check_dividend_rates(exe):
     for year, prop in ((2001, 39170), (2002, 39070)):
         filer = f"{year},0,1,40,40000,0"
         pairs.append((filer, 2000, "1000,41000,0,0", (1825, 1851)))
-        pairs.append((filer, 1020, f"1000,{prop},0,0", (1570.20, 1591.20)))
+        # In 2001 the increase leaves $50 taxable and a $2.50 credit
+        # against AMT. The 2002 rate reduction is in the brackets.
+        raised = 1588.70 if year == 2001 else 1591.20
+        pairs.append((filer, 1020, f"1000,{prop},0,0", (1570.20, raised)))
     pairs.append(("2023,0,1,40,30000,0", 0, "0,0,49,12", (1718, 1718)))
     for filer, dividends, extra, taxes in pairs:
         batch = (header + ",ltcg,proptax,opt2,opt2v\n"
@@ -2338,7 +2389,7 @@ TAX_CHECKS = (check_credit_counts, check_eitc, check_eitc_limits,
               check_deduction_passes, check_deduction_limit,
               check_ny_itemized, check_cash_gift_ceiling, check_actc_rates,
               check_1976_credit_rates, check_elderly_thresholds, check_1983_86_brackets,
-              check_eic_age_rates, check_early_care_rates,
+              check_2001_credit, check_eic_age_rates, check_early_care_rates,
               check_dividend_rates,
               check_care_credit_limit, check_actc_amt, check_actc_payroll,
               check_dc_schedule_h_limits, check_property_tax_options,

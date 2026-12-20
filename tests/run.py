@@ -361,9 +361,10 @@ def check_1983_86_brackets(exe):
                    31080, 36800, 48240, 65390, 88270, 116870),
         },
     }
-    # Pensions avoid EITC and Schedule W. A single pass prevents
-    # state tax from feeding back into the federal deduction.
-    batch = ["taxsimid,year,state,mstat,page,depx,pensions,opt1,opt1v,idtl"]
+    # Pensions avoid Schedule W. Specify no children under 19 so
+    # the first cent of wages cannot earn EIC in the rate check.
+    # A single pass prevents state tax from feeding back into deductions.
+    batch = ["taxsimid,year,state,mstat,page,depx,dep18,pensions,opt1,opt1v,idtl"]
     expected = []
     for year, exemption, ri in ((1983, 1000, .2675), (1984, 1000, .255),
                                 (1985, 1040, .2315), (1986, 1080, .2221)):
@@ -382,7 +383,7 @@ def check_1983_86_brackets(exe):
                 tax += (boundary - previous) * rate / 100
                 for step, marginal in ((-1, rate), (0, following), (1, following)):
                     income = boundary + exempt + step
-                    batch.append(f"{len(batch)},{year},40,{status},40,{deps},{income},91,1,2")
+                    batch.append(f"{len(batch)},{year},40,{status},40,{deps},0,{income},91,1,2")
                     expected.append((tax + step * marginal / 100, ri * marginal,
                                      thresholds[0] // divisor, exempt))
                 previous, rate = boundary, following
@@ -1126,6 +1127,20 @@ def check_dividend_rates(exe):
     # Alaska follows Alabama. Neither the dividend nor the federal
     # exclusion from Alabama's increase may survive into Alaska's base.
     header = "taxsimid,year,state,mstat,page,pwages,intrec,dividends,idtl,mtr,opt1,opt1v"
+    # Option 49 removes dividends from the federal return, including
+    # the dividend credit in early years and preferential rates later.
+    batch = [header]
+    for year in range(1960, 2026):
+        filer = f"{year},{year},0,1,40,30000,0"
+        batch.extend([f"{filer},500,2,85,49,12", f"{filer},0,2,85,0,0",
+                      f"{filer},500,2,12,49,12", f"{filer},500,2,85,0,0"])
+    results = list(run_csv(exe, "\n".join(batch) + "\n").values())
+    for start in range(0, len(results), 4):
+        excluded, control, probe, included = results[start:start + 4]
+        if (any(excluded[k] != control[k] for k in ("fiitax", "v10", "v25", "frate"))
+                or num(probe, "frate") != 0 or num(included, "v10") <= 30000):
+            raise ValueError(f"Option 49 dividend exclusion failed in {excluded['year']}")
+
     batch = header + ",mortgage\n2,1986,-1,1,40,60000,500,1000,2,12,52,100,6000\n"
     states = run_csv(exe, batch)
     alaska = states[1, 2]
@@ -1985,6 +2000,45 @@ def check_eitc_limits(exe):
     validated("\n".join(output), columns, keys)
 
 
+def check_pre87_rates(exe, case, results):
+    # The regular CSV rate is measured. Read the analytical EIC
+    # component separately, including at a tie and at zero earnings.
+    out85 = round(100 * 550 / 4500, 3)
+    rates = {
+        21: -11, 22: -10, 23: out85, 24: out85,
+        26854: -10, 27266: 12.5, 31546: 12.5, 37444: out85, 34172: 0,
+        26: -10, 27: 12.5, 28: -10, 29: 0, 30: 0, 31: 12.5, 32: out85,
+        33: 0, 34: 0,
+        # One cent below, exactly at and one cent above each crossover.
+        35: -10, 36: 12.5, 37: 12.5, 38: -11, 39: out85, 40: out85,
+        41: -11, 42: 0, 43: 0, 44: 0, 45: 12.5,
+        # Schedule W makes the next wage dollar add 90 cents to AGI.
+        46: 11.25, 47: 11, 48: 0, 49: 0, 50: 0, 51: 0, 52: -10,
+        53: out85, 54: 18.75, 59: 0, 98: 18.75, 99: -11,
+        # The credit loses the 20% AMT slope less 12% regular tax.
+        # In 102 the table is flat. In 103 interest eliminates AMT.
+        101: -3, 102: 8, 103: -11, 104: -3,
+    }
+    records, diagnostics = base_diagnostics(exe, case)
+    if not set(map(str, rates)).issubset(results):
+        raise ValueError("Missing pre-1987 EIC rate cases")
+    for record, base in zip(records, diagnostics):
+        tid = integer(record["taxsimid"])
+        row = results[str(tid)]
+        if tid in rates:
+            rate = rates[tid]
+            peic, reic = number(base[116]), number(base[117])
+            if (peic, reic) != (int(rate != 0), rate):
+                raise ValueError(f"Pre-1987 EIC row {tid} expected rate {rate}, "
+                                 f"got peic={peic}, reic={reic}")
+            # On 35 and 38 a one-cent bump crosses the tie. On 59
+            # option 49 removes the entire combined wage input.
+            if tid not in (35, 38, 59) and abs(number(base[71]) - num(row, "frate")) > .0051:
+                raise ValueError(f"Pre-1987 wage rate differs from measured tax in row {tid}")
+        if 91 <= tid <= 97 and num(row, "v41") != num(row, "srate"):
+            raise ValueError(f"RI rate disagrees with the change in tax for row {tid}")
+
+
 def check_eitc_rate_components(exe, case, results):
     # IRC 32(a)-(b), continuous rates in doc/federal-eitc.md. The CSV
     # reports the measured wage rate but omits peic and reic (#504).
@@ -2452,6 +2506,8 @@ def check_cases(args):
                 pending[stderr_path] = result.stderr
             out = result.stdout
             new = validated(out, columns, keys)
+            if case.name == "fed-pre87-amt-eic-opt49.csv":
+                check_pre87_rates(exe, case, by_taxsimid(new))
             if case.name == "fed-eitc-rate-component.csv":
                 check_eitc_rate_components(exe, case, by_taxsimid(new))
             if case.name == "ca-deduction-order.csv":

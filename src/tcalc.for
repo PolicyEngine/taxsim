@@ -174,6 +174,9 @@ c Wisconsin 71.07(5) allows itemized credit without federal Schedule A.
       if(.not.items) then
 c Keep qualifying alimony paid (62). It adjusts AGI from 1977.
          ds(50:61)=0
+c Save mortgage interest for Form 6251 line 2d only. Restoring
+c slot 56 here would also change regular and state deductions.
+         if(in(lawyr,1983,1986)) ds(253)=d(56)
          ds(63)=0
          ds(66)=0
          if(lawyr.le.1975) ds(64)=0

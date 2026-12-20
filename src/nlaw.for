@@ -29,6 +29,7 @@ c
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,              
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)                      
       dimension data(255)                                                       
+      dimension divparts(2)
       logical in
       integer lawyr                                                             
 c Direct federal calculations start without a sales tax election.
@@ -56,6 +57,8 @@ c        write(*,*) 'Year',data(103),' Value',mstat,' Record',data(100)
 c      data(3) = 1.                                                             
 c      if(mstat.eq.3.or.mstat.eq.6) data(3) = 2.                                
       i = int(extnd(49))
+c Slot 253 is private to the standard trial. Use 56 for interest.
+      if(i.eq.253.and.in(lawyr,1983,1986)) i=0
       lawst = lawyr + int(extnd(79))
       if(int(extnd(21)).gt.1) lawst = int(extnd(21))
 c Count the original ages before option 49 can remove one.
@@ -84,10 +87,11 @@ c Option 89 folds state and rent into other property income.
         datai = data(i)                                                         
         data(i) = 0.                                                            
       endif                                                                     
-c Option 49 must also exclude the qualified part of dividends.
+c Law60 and law79 can use the split instead of total dividends.
+c Keep both parts excluded through the ACTC wage probe as well.
       if(i.eq.12) then
-         divqual = data(176)
-         data(176) = 0d0
+         divparts = data(176:177)
+         data(176:177) = 0d0
       endif
       if(lawyr.le.1976) then
           call law60(data,lawyr)
@@ -101,11 +105,9 @@ c offsets all the payroll tax and leaves no ACTC.
           if((comnew(70).gt.0.and.comnew(143).eq.1.and.
      &        data(105).ne.1).or.(i.eq.11.and.comnew(118).ne.0)) then
              if(i.gt.0) data(i) = datai
-             if(i.eq.12) data(176) = divqual
              call actcamtrate(data,lawyr,i)
 c State amounts below still need the option 49 omission.
              if(i.gt.0) data(i) = 0d0
-             if(i.eq.12) data(176) = 0d0
           endif
       else
           call law24(data,lawyr)
@@ -124,6 +126,6 @@ c c(238) is net short-term gain. c(179) uses EITC rules.
       comnew(237)=data(14)+portprop(data,lawyr)
       comnew(238)=max(0d0,min(data(68),comnew(5)))
       if(i.gt.0) data(i) = datai
-      if(i.eq.12) data(176) = divqual
+      if(i.eq.12) data(176:177) = divparts
       return                                                                    
       end                                                                       

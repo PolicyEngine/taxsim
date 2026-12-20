@@ -19,10 +19,9 @@ Virginia requires federal itemizers to itemize even if their Virginia deduction 
 
 On a separate return, option 51 mode 2 represents an itemizing spouse.
 [Former IRC § 63(e) and (g)](https://www.govinfo.gov/content/pkg/STATUTE-91/pdf/STATUTE-91-Pg126.pdf#page=10)
-required itemization even below the zero bracket. When the federal
-calculation clears the itemizer flag in those years, Virginia uses the
-full deductions in federal slot 30 and removes state and local income
-tax. [IRC § 63(c)(6)(A)](https://uscode.house.gov/us/usc/t26/s63/)
+required itemization even below the zero bracket. The federal calculation
+retains that election in 1977–86. Virginia removes state and local income
+tax from the itemized amount. [IRC § 63(c)(6)(A)](https://uscode.house.gov/us/usc/t26/s63/)
 likewise bars the standard deduction from 1987. Mode 0 tries both
 elections and leaves the standard deduction available.
 
@@ -241,9 +240,25 @@ are absent.
 
 ### Federal election
 
-`nlaw` resets the federal results on each pass. Slot `c(26)` is `cded` in all three routines. [law79](../src/law79.for) requires deductions above the zero bracket through 1981, even on an itemization request. In 1982–86 it honors forced itemization even below the zero bracket. Under [former IRC § 63(g)](https://www.govinfo.gov/content/pkg/STATUTE-91/pdf/STATUTE-91-Pg126.pdf#page=11), the Virginia calculation checks the federal total against the zero bracket, including any increase in deductible tax from the itemized trial. This preserves the possibility of mandatory itemization for dependents and separate filers. Review 6 requests itemization in 1982 with option 51 mode 2. Virginia uses the standard deduction for $780.50 of tax. The federal computation still honors the request ([#378](https://github.com/PolicyEngine/taxsim/issues/378)). Both it and [law87](../src/law87.for) can clear the flag when itemization provides no benefit. [law24 in 19la](../src/19la.for) honors both overrides and otherwise compares deductions. The 1999 guard zeroed itemized deductions on a forced-standard pass. The CSV path never sets `d(4)=-2`, and law87 already clears `cded` for that override. The reason for singling out 1999 is undocumented.
+`nlaw` resets the federal results on each pass. Slot `c(26)` is the
+federal election. In 1977–86 [law79](../src/law79.for) requires deductions
+above the zero bracket for a voluntary election under
+[former IRC § 63(g)](https://www.govinfo.gov/content/pkg/STATUTE-91/pdf/STATUTE-91-Pg126.pdf#page=11).
+The [federal calculation](fed-1982-86-itemization.md) also accounts for
+compulsory itemization by separate filers and dependents. In 1982–86
+Virginia tests whether the payment on an itemized trial can raise the
+federal total above the bracket on the next pass. On review 6 the
+request fails. Federal taxable income is $16,700 and federal tax is
+$3,442. Virginia uses its standard deduction and charges $780.50.
 
-[Option 51](../src/tcalc.for) compares two trials by default. Mode 1 clears expenses but state tax can still induce itemization. Mode 2 requests itemization and mode 3 uses the ordinary federal comparison. In the first round, a temporary diagnostic verified the flag against Virginia output on 765 runs, including true forced-standard trials and 2024–25 federal law paired with Virginia 2021.
+[Option 51](../src/tcalc.for) compares two trials by default. Mode 1
+requests the standard deduction with `d(4)=-2`. Mode 2 requests
+itemization and mode 3 uses the ordinary federal comparison.
+[law87](../src/law87.for) can clear the itemization flag when there is
+no benefit. [law24 in 19la](../src/19la.for) honors both overrides and
+otherwise compares deductions. In the first round, a temporary diagnostic
+verified the flag against Virginia output on 765 runs, including forced
+standard trials and 2024–25 federal law paired with Virginia 2021.
 
 ## Checks by return
 
@@ -337,7 +352,7 @@ or replaying a decrease in the payment. At $44,390.19 of wages in
 1982, $2,297.81 of Virginia itemized tax plus $2.19 of interest equals
 the $2,300 bracket. Virginia uses the standard deduction even on the
 forced federal trial. The same test script checks 7,952 ties per year
-in 1982–84, including the resulting federal itemized amounts.
+in 1982–84 and verifies that federal itemized deductions are zero.
 
 On 992–993 in 1982, $2,060 of interest plus $237 of itemized tax falls
 below $2,300. Substituting $265 of standard tax moves the total back

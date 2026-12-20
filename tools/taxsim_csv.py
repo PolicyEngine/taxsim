@@ -44,7 +44,13 @@ def resolved_state(row, year):
         raise ValueError(f"invalid state {state}")
     # src/check.for checks conflicting codes only within the mapping table.
     # Unassigned entries map to 0. Outside the table an explicit SOI wins.
-    if year < 1977 and (state or 1 <= fips <= 56):
+    # Match check.for. The last option 79 sets the state-year offset,
+    # while the CSV identity continues to use the federal year.
+    state_year = year
+    for option in ("opt1", "opt2"):
+        if int(number(row.get(option) or "0")) == 79:
+            state_year = year + int(number(row.get(option + "v") or "0"))
+    if state_year < 1977 and (state or 1 <= fips <= 56):
         raise ValueError("state tax unavailable before 1977")
     if 1 <= fips <= 56:
         soi = FIPS.index(fips) if fips in FIPS else 0

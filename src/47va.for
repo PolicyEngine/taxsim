@@ -684,8 +684,8 @@ c precision constants the multiplier is exactly one.
                   tx=tx*(1d0-frac)
                endif
             endif
-c A mandatory itemizer below the zero bracket can have both
-c c(26) and c(24) cleared. Slot 30 retains the full expenses.
+c Slot 30 retains full expenses for a prospective election
+c even when this pass has not yet crossed the zero bracket.
             xitded=c(30)-vinc
             if(c(26).gt.0d0) xitded=min(c(24)-tx,xitded)
          elseif(law.eq.2018) then
@@ -1086,7 +1086,7 @@ c when option 49 suppresses combined wages in federal income.
       integer mask
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
-      logical in,itemize,spitem
+      logical in,itemize,spitem,ordinary
 c Former IRC 63(e)(1)(A), (g)(3) and current 63(c)(6)(A).
 c Option 51=2 on a separate return models an itemizing spouse.
 c The default also tries d(4)=-1, but may choose the standard.
@@ -1101,9 +1101,18 @@ c dividend offset federally.
          divinc=.001d0
          if(iyear.le.1986.or.iyear.eq.2001.or.iyear.eq.2002.or.
      &      mask.eq.12) divinc=0d0
+c A dependent earning the full zero bracket has no unused
+c amount. Test the ordinary election even on that return.
+         ordinary=.not.spitem.and.(d(105).eq.0d0.or.mask.eq.105
+     &            .or.c(37).ge.c(3))
+c An itemized Virginia payment can itself put Schedule A over
+c the zero bracket on the next pass. Test that payment first.
+         if(ordinary.and.in(iyear,1982,1986).and.
+     &      d(4).eq.-1d0.and.extnd(91).ne.1d0.and.
+     &      c(30).le.c(3)) itemize=.true.
          call vatax77(d,c,statax,law,itemize,tscale,divinc)
 c A mandatory itemizer cannot switch to the standard election.
-         if(spitem) return
+         if(spitem.or.(in(iyear,1977,1986).and..not.ordinary)) return
 c In 1977-78 only itemizers deduct care. Lower Virginia tax
 c can put federal deductions back below the zero bracket.
 c Replay that tax through law79 to test the actual election.
@@ -1139,25 +1148,22 @@ c Slot 4 in the private run is our override, not the input.
 c statax passes a copy of the original federal results in c.
             fed=c
          endif
-c Former IRC 63(g)(2)-(3). law79 can force an election below
-c the zero bracket (#378). Test the itemized trial including
-c any increase in deductible state tax, even on the first pass.
-c Separate filers and dependents can be deemed itemizers.
-         if(itemize.and.in(iyear,1982,1986).and.
-     &      d(2).ne.3.and.d(2).ne.6.and.d(105).eq.0d0) then
+c Former IRC 63(g)(2)-(3). Test the full expenses in slot 30
+c including any increase in deductible state tax.
+         if(itemize.and.in(iyear,1982,1986)) then
             paid=statax
             work=c
             trial=d
             change=paid-d(50)
             if(mask.eq.50) change=0d0
-            total=work(24)+max(0d0,change)
+            total=work(30)+max(0d0,change)
             excess=vaexcess(trial,work,iyear,total,max(paid,d(50)),
      &                      tscale,mask)
             if(excess.eq.0d0) then
                call vatax77(d,c,statax,law,.false.,tscale,divinc)
             elseif(d(4).eq.-1d0.and.extnd(91).le.0d0.and.
      &         mask.ne.50.and.statax.lt.d(50).and.
-     &         vaexcess(trial,work,iyear,work(24)+change,paid,
+     &         vaexcess(trial,work,iyear,work(30)+change,paid,
      &                  tscale,mask).eq.0d0) then
 c A forced trial can alternate across the bracket. Retain the
 c original odd pass only if the lower payment reproduces the
@@ -1166,7 +1172,7 @@ c standard tax and the itemized computation repeats exactly.
                trial(50)=statax
                call nlaw(trial,iyear)
                call vatax77(trial,fed,paid,law,.true.,tscale,divinc)
-               excess=vaexcess(trial,fed,iyear,fed(24),trial(50),
+               excess=vaexcess(trial,fed,iyear,fed(30),trial(50),
      &                         tscale,mask)
                if(excess.eq.0d0.and.paid.eq.trial(50)) then
                   call vatax77(trial,fed,statax,law,.false.,

@@ -160,6 +160,13 @@ c Wisconsin 71.07(5) allows itemized credit without federal Schedule A.
          items=in(lawst,2008,2009)
       end select
 
+c Former IRC 63(e)(2) uses the dependent's actual expenses to
+c compute any unused zero bracket even on the standard trial.
+c In mode 0 the first trial already established earned income.
+      if(in(lawyr,1977,1986).and.d(105).gt.0d0.and.
+     &   int(saved49).ne.105) then
+         if(i51.eq.1.or.c(37).lt.c(3)) items=.true.
+      endif
       ds=d
       if(i51.eq.0.and..not.items.and.d(105).gt.0d0.and.
      &   lawyr.ge.2021) then

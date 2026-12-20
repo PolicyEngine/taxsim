@@ -862,7 +862,9 @@ c Reduce the excess by the individual income tax on line 2.
                      stadd=max(0d0,min(fd(50),salt,c(24)-fsded))
                   endif
                endif
-            else
+            elseif(ifedyr.ge.1987.or.c(208).eq.0d0) then
+c With option 79 even a pre-1987 return can have a sales tax
+c estimate in d(50). Only income tax belongs in the addition.
                stadd=min(c(215),d(50))
             endif
          endif

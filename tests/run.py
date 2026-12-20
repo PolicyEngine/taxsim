@@ -979,9 +979,9 @@ def check_state_year(exe):
     header = "taxsimid,year,state,mstat,page,pwages,idtl,statefip,opt1,opt1v\n"
     michigan = "1,2021,23,1,40,0,2,0,0,0\n"
     for request in (
-        # Option 79 shifts Maine to 1989. Federal year 1976 still
-        # precludes any state calculation (error 16).
-        "2,1976,20,1,66,13000,2,0,79,13",
+        # Option 79 must still leave a supported state year.
+        "2,1976,20,1,66,13000,2,0,79,-1",
+        "2,1977,20,1,66,13000,2,0,79,-1",
         "2,1976,5,0,40,90000,2,0,0,0",
         "2,1976,-1,0,40,90000,2,0,0,0",
         "2,1976,0,0,40,90000,2,6,0,0",
@@ -1669,7 +1669,7 @@ def check_ca_fields(results, checks, label):
 def base_diagnostics(exe, case):
     """Return the input records and their base-pass /newshr/ values."""
     with open(case) as f:
-        records = list(csv.DictReader(f))
+        records = list(csv.DictReader(line for line in f if not line.startswith("#")))
     # taxsim.for dumps the base result (comnew) to stdout for IDs below -1.
     # Stay above -2 to avoid tcalc2.for's separate unit 90 file.
     buf = io.StringIO()
@@ -1688,6 +1688,28 @@ def base_diagnostics(exe, case):
         raise ValueError(f"Expected {len(records)} diagnostics, "
                          f"got {len(results)}")
     return records, results
+
+
+def check_pre87_itemization(exe, case):
+    # A zero v17 alone cannot distinguish an empty Schedule A from
+    # nonitemization. Check the election and the signed ZBA adjustment.
+    elections = {1: (0, 0), 7: (1, 0), 9: (0, 0), 12: (0, 0),
+                 40: (0, 0), 41: (1, 0), 42: (1, -1100),
+                 59: (1, -980), 64: (0, 0), 66: (1, -2480)}
+    # Colorado 2022 payments exclude the separate $750 refund.
+    # Income tax is uncapped. Property never enters either slot.
+    payments = {112: 15966.48, 113: 24752.78, 114: 15981, 115: 21879,
+                116: 0, 117: 0, 119: 0, 120: 0, 121: 0, 123: 15790.48}
+    for record, base in zip(*base_diagnostics(exe, case)):
+        tid = integer(record["taxsimid"])
+        if tid in elections:
+            actual = number(base[25]), number(base[79])
+            if actual != elections[tid]:
+                raise ValueError(f"Row {tid} expected election and adjustment {elections[tid]}, got {actual}")
+        if tid in payments:
+            actual = number(base[214]), number(base[216])
+            if actual != (payments[tid], payments[tid]):
+                raise ValueError(f"Row {tid} expected tax {payments[tid]} in 215 and 217, got {actual}")
 
 
 def check_ptc(exe, case):
@@ -2835,6 +2857,8 @@ def check_cases(args):
             columns, keys = layout(text)
             if case.name == "ptc-magi-transfers.csv":
                 check_ptc(exe, case)
+            if case.name == "fed-1982-86-itemization.csv":
+                check_pre87_itemization(exe, case)
             path = TESTS / "expected" / case.name
             stderr_path = path.with_suffix(".stderr")
             stderr = stderr_path.read_text() if stderr_path.exists() else None

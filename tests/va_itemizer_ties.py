@@ -59,8 +59,8 @@ def check_ties(binary):
             # The standard deduction can put the filer in the 5% bracket.
             bracket = rate if excess >= 2000 else Decimal("0.05")
             standard = 470 + bracket * (excess - 2000)
-            # Mode 2 still forces federal itemization in law79 (#378).
-            expected[tid] = year, j, standard, standard + mortgage, 999
+            # At equality §63(g) bars even a forced election (#378).
+            expected[tid] = year, j, standard, 0, 999
 
     for row in run(binary, batch.getvalue()):
         tid = int(Decimal(row["taxsimid"]))

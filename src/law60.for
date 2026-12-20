@@ -37,7 +37,7 @@ c
      &c151,c152,c153,taxaft,taxnoa,c156,c157,c158,c159,c160,                    
      &c161,c162,c163,c164,c165,c166,c167,c168,c169,c170,                        
      &c171,c172,c173,c174,c175,chcrbc,zbrst,comadd(26),child,
-     &comadd2(35),eldallow,tail(15)
+     &comadd2(10),sttax,c216,salt,c218to239(22),eldallow,tail(15)
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,              
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)                      
       data ebs/6*38000.,2*40200.,41500./                                        
@@ -299,6 +299,11 @@ c Don't itemize unless this is a benefit
          deduc= 0.                                                              
          excess =0.                                                             
       endif                                                                     
+c Uncapped Schedule A income tax, as in law79. Option 49
+c has already removed any excluded federal input.
+      sttax=0d0
+      if(cded.gt.0d0) sttax=d(50)
+      salt=sttax
 c  Tax table calls                                                              
       if (lawyr .le. 1963)                                                      
      &    call tax62(regtax,regrat,nfile1,taxinc)                               

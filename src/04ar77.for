@@ -171,6 +171,10 @@ c credit starts in 1989. The pcr array starts in 1987.
       statw=0.d0
       if(mst.eq.3.or.mst.eq.6) sep =2                                           
       ided = int(d(4))                                                       
+c A rejected federal request must not force the itemizer rate
+c table when Arkansas actually uses its standard deduction.
+      if(ided.eq.-1.and.in(int(d(101)),1982,1986).and.
+     &   c(26).eq.0d0) ided=0
       phas92=100000.d0/sep                                                      
       if(law.ge.1992.and.law.le.2012) phas92=100000.*aif92(law)/sep             
       if(law.ge.2013.and.law.le.2017)                                           

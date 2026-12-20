@@ -622,7 +622,7 @@ c Either spouse can qualify. Age zero means no age was supplied.
       implicit double precision (a-h,o-z)
       dimension d(255)
       call eiccount(d,law,earny,earncr,rtbs,int(d(225)),
-     &              int(d(225)),.false.)
+     &              int(d(225)),.false.,.true.)
       end
 
       double precision function childtol(d,c,law,invest,extra)
@@ -792,10 +792,11 @@ c option 86 supplied MFS benefits.
       endif
       end
 
-      subroutine eiccount(d,law,earny,earncr,rtbs,nkids,nrate,old)
+      subroutine eiccount(d,law,earny,earncr,rtbs,nkids,nrate,old,
+     &                    checkinv)
       implicit double precision (A-H,O-Z)                                       
       parameter(last=2026,las=1)
-      logical in,old,overlim
+      logical in,old,overlim,checkinv
       logical isexe,agevars,depvars,ispuf
       common/comexe/isexe,agevars,depvars,ispuf
       common /newshr/ c(255)                                               
@@ -889,17 +890,20 @@ c Like pprofinc and sprofinc, pbusinc and sbusinc are active
 c earnings excluded from disqualified income under 26 USC 32(i)(2).
 c Schedule E income c(8) already includes scorp (d(213)), so it isn't
 c added again (whether active S corporation income counts at all is
-c #161).
-      if(law.ge.1996) then
-         disqy=d(12)+d(14)+max(0d0,c(6))+max(0d0,c(8))
-      endif
-      c(179)=disqy        
+c #161). NY's 2021 IT-215 applies its own investment test and
+c leaves the federal amount in c(179) alone.
+      overlim=.false.
+      if(checkinv) then
+         if(law.ge.1996)
+     &      disqy=d(12)+d(14)+max(0d0,c(6))+max(0d0,c(8))
+         c(179)=disqy
 c Preserve the regular federal calculation's cents convention.
-      if(old) then
-         overlim=disqy-offset.gt.dylim+
-     &           childtol(d,c,law,.true.,0d0)
-      else
-         overlim=anint(disqy*100d0).gt.dylim*100d0
+         if(old) then
+            overlim=disqy-offset.gt.dylim+
+     &              childtol(d,c,law,.true.,0d0)
+         else
+            overlim=anint(disqy*100d0).gt.dylim*100d0
+         endif
       endif
       if(overlim) then
           inelig=1

@@ -139,7 +139,6 @@ c Social Security Benefits and State Tax refund are not taxable
 
 c unemployment compensation is not taxable in 2021                              
       if(law.eq.2021) agi = agi - d(82) 
-      texp=d(7)                                                              
       bexp=d(9)+d(10)                                                     
       pension=d(20)+d(72)
       penexc = 0.                                                               
@@ -214,7 +213,13 @@ c calculation is set only from 2000
       stdedh=0d0
       stdedw=0d0
       if(law.le.1987) then                                                      
-        stded=min(d(7)*1000.d0/sep,.1*max(0.0d0,agi))                        
+c Former 30 Del. C. 1108 and 1107(b) give single filers both
+c deduction limits even if someone else claims them. Section
+c 1110 ties personal exemptions to the federal count in c(68).
+c https://www.legis.delaware.gov/SessionLaws/Chapter?id=28246
+c https://www.legis.delaware.gov/SessionLaws/Chapter?id=27138
+        filers=max(1d0,d(7))
+        stded=min(filers*1000.d0/sep,.1*max(0.0d0,agi))
         stdmfc=stded/2
       else if(law.ge.1988.and.law.le.1998) then                                 
         if(mst.eq.1.or.mst.eq.4.or.mst.eq.5.or.mst.eq.7) then                   
@@ -305,7 +310,7 @@ c EXEMPTIONS
       if(law.eq.1989)num=num+int(d(9))                                       
       exemp = 0.                                                                
       if(law.le.1987) then                                                      
-       exemp=(num*xmp(law,1))+twn(c(1),0.0d0,300.d0*texp)                  
+       exemp=(num*xmp(law,1))+twn(c(1),0.0d0,300.d0*filers)
 c since 1996 only personal exemption credit exists, no exemptions               
       else if(law.ge.1988.and.law.le.1995) then                                 
         exemp=(num*xmp(law,1))                                                  

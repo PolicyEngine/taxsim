@@ -314,16 +314,18 @@ c hiphas($166,800) -- limitation for the HI AGI
          reduce = min(.8*xitded,.03*(agi-hiphas/sep))                           
          xitded = xitded-reduce
       endif       
-c phas92 -- limitation for the Federal AGI                                      
-      phas92=100000*d(7)                                                     
-      if(mst.eq.4.or.mst.eq.7) phas92=150000.                                   
-c 2016+ xitded no longer capped if c(2) < a certain amount                      
       if(law.ge.2011.and.law.le.2015) then                                      
-         if(c(2).gt.phas92.and.(mst.eq.4.or.mst.eq.7))                     
-     &     xitded = min(37500.0d0,xitded)                                       
-         if(c(2).gt.phas92.and.                                            
-     &   (mst.eq.1.or.mst.eq.2.or.mst.eq.3.or.mst.eq.6))                        
-     &   xitded = min(25000*d(7),xitded)                                     
+c Act 97 (2011) sec. 3 and Act 256 (2013) sec. 1.
+c https://files.hawaii.gov/tax/news/announce/ann11-20.pdf
+c https://files.hawaii.gov/tax/news/announce/ann13-22.pdf
+c N-11 Total Itemized Deductions Worksheet, p. 38, lines 12-21.
+c https://taxsim.nber.org/historical_state_tax_forms/HI/2015/n11ins.pdf
+c Dependents file as single even with no personal exemption.
+         phas92=filing(mst,100000.,200000.,150000.,100000.)
+         cap=filing(mst,25000.,50000.,37500.,25000.)
+c Test inclusive federal AGI limits without the dividend marker.
+         agitol=childtol(d,c,law,.false.,0d0)
+         if(cleanfagi(d,c)-phas92.ge.-agitol) xitded=min(cap,xitded)
       endif
       if(law.le.1986.and.law.ge.1982) then                                      
            xitded=max(0.0d0,max(0.0d0,c(30)-std(law,mst)))                 

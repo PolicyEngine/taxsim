@@ -660,12 +660,25 @@ c Form 40 standard deduction worksheet before age and blindness.
       dimension d(255),c(255),stda(7)
       if(d(2).eq.4d0) then
          idbasic=stda(2)
-      elseif(law.ge.2018.and.d(105).gt.0d0) then
-c Dependents use the single cap even with d(7)=0. The Form 1040
-c worksheet subtracts the deductible half of self-employment tax.
+      elseif(d(105).gt.0d0) then
+c Form 40 line 16 worksheet. Dependents use the single cap even
+c with d(7)=0. The caller adds age and blindness after the cap.
+c https://tax.idaho.gov/wp-content/uploads/forms/EIN00046/
+c EIN00046_10-30-2017.pdf#page=9
+         if(law.lt.2018) then
+c Form 1040 lines 7, 12 and 18 less line 27. As in law87,
+c positive nonprop represents a taxable fellowship. Schedule SE
+c uses a special deduction in 2011 and 2012.
+c https://www.irs.gov/pub/irs-prior/f1040sse--2012.pdf#page=2
+            semp=d(17)+d(211)+d(214)+d(212)+d(215)
+            seded=.5d0*c(175)
+            if(d(101).eq.2011.or.d(101).eq.2012) seded=c(214)
+            earned=d(11)+semp+max(0d0,d(21))-seded
+         else
 c Include synthetic mtr=86 spouse-wage steps on single dependents.
-         earned=c(211)-.5d0*c(175)
-         if(d(2).eq.1d0) earned=earned+d(86)
+            earned=c(211)-.5d0*c(175)
+            if(d(2).eq.1d0) earned=earned+d(86)
+         endif
          idbasic=min(stda(1),max(stda(5),earned+stda(4)))
       else
          idbasic=stda(1)*d(7)

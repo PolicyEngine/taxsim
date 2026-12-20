@@ -444,7 +444,8 @@ c at April 1, 1983 without first rounding the blended rates.
         statax=stat/sep
       endif       
                                                                      
-c Section 11-21-3(a)(2). No supplement at the cutoff.
+c 1983 SB 310, section 11-21-3(a)(2). No supplement at the cutoff.
+c https://code.wvlegislature.gov/11-21-3/ (Signed Bills, 1983)
       if(in(law,1983,1985)) then
         cut=10000d0
         if(mst.eq.2) cut=20000d0
@@ -800,7 +801,13 @@ c half SE tax (payroll precedes option 49), plus direct trials.
 c In 2020 law87 subtracts Form 1040 line 10b cash gift c(235).
       if(iyr.eq.2020) scale=scale+abs(c(235))
       err=64d0*epsilon(fagi)*scale
-c Compare unrounded AGI. A dependent gets the single limit.
+c Compare unrounded AGI. A dependent gets the single limit on
+c IT-140 Schedule M, line 33 in 2020 and line 32 in 2021-23.
+c https://tax.wv.gov/Documents/TaxForms/2020/it140.schedule-M.pdf
+c https://tax.wv.gov/Documents/TaxForms/2021/it140.schedule-M.pdf
+c https://tax.wv.gov/Documents/PIT/2023/it140.2023.pdf
+c Above the limit, see https://code.wvlegislature.gov/11-21-12/
+c (c)(8)(C)-(F) for the 2024-25 shares.
       limit=50000*max(1,int(d(7)))
       ssqual=fagi-limit.le.err
       end

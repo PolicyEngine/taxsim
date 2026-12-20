@@ -478,23 +478,20 @@ c Leave agi paired with the full c(6) add-back on Schedule WD.
          if(d(82).gt.0) agi = agi - d(82) +
      &       min(d(82),.5d0*max(0.d0,fagiwi-phas-c(79)-d(22)))
       endif
-c different capital loss rules                                                  
+c A dependent has no self exemption but counts as one filer.
+      filers = max(1.d0,txp)
+      cgsub=0d0
       if(c(5).le.0.0d0) then                                               
         if(law.le.1981) then                                                    
-c capital losses are deductable in full (vs.50% for fed) up                     
-c to r1,000 per taxpayer                                                        
-          if(d(68).lt.0.0d0) then                                            
-            if(d(70).gt.(-2000*txp).and.d(70).lt.0.0d0) then              
-              caplss=max(d(70),-1000*txp)                                    
-              agi=agi + min(caplss-.5*d(70),0.0d0)                           
-            endif
-          else if(d(68).ge.0.0d0) then                                       
-            xnet=d(70)+d(68)                                              
-            if(xnet.gt.(-2000*txp).and.xnet.lt.0.0d0)then                       
-              caplss=max(xnet,-1000*txp)                                        
-              agi=agi + min(caplss-(.5*xnet),0.0d0)                             
-            endif                                                               
-          endif                                                                 
+c Wis. Stat. 71.05(1)(j). As in wihloss, short losses use the
+c $1,000 allowance first. Deduct only the excess over the federal
+c half of the net long loss.
+c https://www.revenue.wi.gov/WisconsinTaxBulletin/013art.pdf#page=3
+c https://www.revenue.wi.gov/WisconsinTaxBulletin/024lawa.pdf#page=6
+          oldlim=max(0d0,1000d0*filers+min(0d0,d(68)))
+          xloss=max(0d0,-d(70)-max(0d0,d(68)))
+          cgsub=max(0d0,min(xloss,oldlim)-.5d0*xloss)
+          agi=agi-cgsub
         endif                                                                   
       else if(c(5).gt.0.0d0) then
 c long term gains taxable in full before 1982                                   
@@ -843,16 +840,8 @@ c WI subtracts UI and can use the capital loss inputs even
 c when option 49 masked them for the federal calculation.
          wiscale=c(166)+max(0d0,d(82))
 c Only an active loss adjustment uses federally masked capital inputs.
-c Count both original capital inputs when xnet combines them.
-         if(c(5).le.0d0) then
-            if(d(68).ge.0d0) then
-               if(xnet.gt.-2000*txp.and.xnet.lt.0d0)
-     &            wiscale=wiscale+abs(d(68))+abs(d(70))
-            else if(c(5).eq.d(68).and.d(70).gt.-2000*txp
-     &              .and.d(70).lt.0d0) then
-               wiscale=wiscale+abs(d(70))
-            endif
-         endif
+         if(cgsub.gt.0d0)
+     &      wiscale=wiscale+abs(d(68))+abs(d(70))
          witol=64d0*epsilon(1d0)*wiscale
          wiagi=agi
 c Only dependents beyond the width of a table use depadd.
@@ -1176,12 +1165,47 @@ c For 2020, the Schedule I add-back can only reduce the federal
 c EIC through its phaseout. Use AGI before the SB subtraction.
       if(law.eq.2020.and.d(82).gt.c(78).and.
      &   eicfed.gt.0.d0.and.ieic.gt.0) then
-         mwi = int(d(7))
+c Form 1 line 27 uses the federal EIC column, single for dependents.
+c https://www.revenue.wi.gov/TaxForms2020/2020-Form1-inst.pdf#page=28
+c https://www.revenue.wi.gov/TaxForms2020/2020-ScheduleI-inst.pdf
+         mwi = int(filers)
          eicrate = rtless(law,ieic)
          eicstart = ymaxf(law,ieic,mwi)
-         eicmax = crmax(law,ieic,mwi)
-         eicpo = eicrate*max(0.d0,fagiwi-eicstart)
-         eicfed = min(eicfed,max(0.d0,eicmax-eicpo))
+         if(int(extnd(88)).eq.1) then
+c Recompute both EIC table lookups. Federal c(59) is continuous.
+c Use law87 earnings without nonprop and AGI before Schedule SB.
+c https://www.irs.gov/pub/irs-prior/p596--2020.pdf#page=31
+c https://www.irs.gov/pub/irs-drop/rp-19-44.pdf#page=10
+            hd=d
+            i49=int(extnd(49))
+            if(in(i49,1,255)) hd(i49)=0d0
+            earn=dnint(hd(11)+hd(17)+hd(211)+hd(214)
+     &                 +hd(212)+hd(215)-.5d0*c(175))
+            high=max(earn,dnint(fagiwi-eicdiv()))
+            eicend=amax(law,ieic,mwi)
+            eicfed=0d0
+            if(earn.ge.1d0.and.high.lt.eicend) then
+c As in priorrebate, use $50 midpoints except for bands crossing
+c the plateau. Shorten the last band at the income limit.
+               rate=rtbase(law,ieic)
+               cap=merge(10540d0,14800d0,ieic.eq.1)
+               peak=rate*cap
+               band=50d0*aint(earn/50d0)
+               eicfed=peak
+               if(band+50d0.le.cap) eicfed=rate*(band+25d0)
+               band=50d0*aint(high/50d0)
+               if(band.ge.eicstart) then
+                  eicmid=(band+min(band+50d0,eicend))/2d0
+                  eicpo=eicrate*(eicmid-eicstart)
+                  eicfed=min(eicfed,peak-eicpo)
+               endif
+               eicfed=dnint(max(0d0,eicfed))
+            endif
+         else
+            eicmax = crmax(law,ieic,mwi)
+            eicpo = eicrate*max(0.d0,fagiwi-eicstart)
+            eicfed = min(eicfed,max(0.d0,eicmax-eicpo))
+         endif
       endif
 c 1984-1985 Wisconsin EIC - 30% of federal EIC
       if(law.eq.1984.or.law.eq.1985)  then                                      
@@ -1524,7 +1548,6 @@ c (DOR Bulletins 24 and 33). d(159) already counts full gains.
       if(law.ge.1983) then
         hother = max(0.d0,hother)
       else
-        filers = max(1.d0,txp)
         if(law.eq.1981) then
           hexcl = min(hd(12)+hd(14),200.d0*filers)
         else
@@ -1573,7 +1596,6 @@ c c(203) is law87's filing threshold, including option 17.
         endif
 c 71.05(1)(ae) applies from 2009. Assume qualifying pensions
 c split equally on joint returns. Gross pensions remain in H.
-        filers = max(1.d0,txp)
         if(law.ge.2009) then
 c law87: use taxable UI and Social Security, allowed rental
 c income, adjustments and the capital loss after its limit.

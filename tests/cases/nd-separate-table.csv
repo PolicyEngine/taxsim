@@ -1,4 +1,5 @@
 taxsimid,year,state,mstat,page,pwages,idtl,opt1,opt1v
+# ND-1 separate column. IDs 1-60 pair the continuous default with option 88 in the last $0 band.
 1,2023,35,6,40,51226,2,0,0
 2,2023,35,6,40,51226,2,88,1
 3,2023,35,6,40,51227,2,0,0
@@ -59,4 +60,5 @@ taxsimid,year,state,mstat,page,pwages,idtl,opt1,opt1v
 58,2025,35,6,40,56248,2,88,1
 59,2025,35,6,40,56249,2,0,0
 60,2025,35,6,40,56249,2,88,1
+# Option 30 also selects the table. The 2024 separate cell at $65,400 is $508.
 103,2024,35,6,40,80000,2,30,1

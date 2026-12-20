@@ -1,6 +1,6 @@
 taxsimid,year,state,mstat,page,sage,depx,age1,pwages,dividends,idtl,mtr,opt1,opt1v,swages,opt2,opt2v
 # ND-1 annual schedules (2024 p. 8, 2025 booklet p. 27). Each default case repeats with option 88 at ID +100.
-# Both modes use continuous rates. Below $100,000 the printed table differs under option 88 (#515).
+# Option 88 uses the ND-1 tax table below $100,000. Default rates stay continuous (#515).
 # 1-3. Joint taxable income starts above $78,775 (2024) or $80,975 (2025). The schedule gives 1.17%.
 # The printed joint cells give $0 to $1 on the $42 increases (2.38%) and $0 to $0 on the $1 increase.
 1,2024,35,2,40,40,0,0,107375.01,1000,2,12,52,42,0,0,0

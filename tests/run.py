@@ -2172,6 +2172,113 @@ def check_ga_personal_exemptions(exe):
             raise ValueError(f"Unexpected Georgia taxable income {row['v36']} for {lines[pos]}")
 
 
+def check_indiana_eic(exe):
+    lines = ["taxsimid,year,state,mstat,page,sage,depx,age1,age2,age3,pwages,"
+             "intrec,pbusinc,scorp,otherprop,pensions,nonprop,idtl,opt1,opt1v"]
+    expected = {}
+
+    def add(year, wages, credit, *, interest=0, business=0, scorp=0, rent=0,
+            pension=0, nonprop=0, children=1, omit=0):
+        i = len(lines)
+        ages = ",".join(str(age if j < children else 0) for j, age in enumerate((8, 6, 4)))
+        lines.append(f"{i},{year},15,2,30,30,{children},{ages},{wages},{interest},"
+                     f"{business},{scorp},{rent},{pension},{nonprop},2,49,{omit}")
+        expected[i] = credit
+
+    # #316. 2022 Publication EIC, Worksheets 1 and 3. The $45,000
+    # loss gives $43,750 modified AGI. Active losses cannot offset
+    # passive income in the investment test.
+    add(2022, 55000, 0, business=-45000)
+    add(2022, 15000, 373.30, scorp=4000)
+    add(2022, 15000, 373.30, interest=3799)
+    add(2022, 15000, 373.30, interest=3800)
+    add(2022, 15000, 0, interest=3800.01)
+    add(2022, 15000, 373.30, interest=3800, omit=12)
+    add(2022, 15000, 330.63, interest=3800, scorp=4000)
+    add(2022, 15000, 0, rent=3800.01, scorp=-4000)
+    add(2022, 15000, 373.30, rent=3800.01, scorp=-4000, omit=79)
+    # At $31,000 AGI, net Schedule E first ($34,000 modified AGI).
+    # A separate Schedule C loss adds back $6,000 instead ($37,000).
+    add(2022, 25000, 151.66, rent=-8000, scorp=4000, pension=10000)
+    add(2022, 25000, 103.72, business=-8000, scorp=4000, pension=10000)
+    add(2022, 25000, 71.76, business=-8000, scorp=4000, pension=10000, omit=211)
+    # Step 6 starts with wages. Nonprop changes AGI only.
+    add(2022, 5000, 170, nonprop=-1000)
+    # Strict income ceilings, no joint increment and at most two children.
+    add(2022, 16399.99, .61, children=0)
+    add(2022, 16400, 0, children=0)
+    add(2022, 15000, .65, pension=28449.99)
+    add(2022, 15000, 0, pension=28450)
+    add(2022, 43449.99, .65, rent=-1000)
+    add(2022, 43450, 0, rent=-1000)
+    add(2022, 18000, 616.40, children=3)
+    add(2022, 49399, 0, children=2)
+
+    # 2023-25 Schedule IN-EIC, A-1 and A-3. The federal investment
+    # limits apply, with no separate state adjustment for losses.
+    for year, limit, maximum in ((2023, 11000, 399.50), (2024, 11600, 421.30),
+                                 (2025, 11950, 432.80)):
+        add(year, 55000, 340, business=-45000)
+        add(year, 15000, maximum, scorp=4000)
+        add(year, 15000, maximum, interest=limit - .01)
+        add(year, 15000, maximum, interest=limit)
+        add(year, 15000, 0, interest=limit + .01)
+
+    for (pos, _), row in run_csv(exe, "\n".join(lines) + "\n").items():
+        if number(row["v39"]) != expected[pos]:
+            raise ValueError(f"Expected Indiana EIC {expected[pos]} for {lines[pos]}, "
+                             f"got {row['v39']}")
+
+
+def check_dc_schedule_h_1978_81(exe):
+    lines = ["taxsimid,year,state,mstat,page,pwages,proptax,rentpaid,dividends,"
+             "idtl,opt1,opt1v,opt2,opt2v"]
+    expected = {}
+
+    def add(age, wages, credit, *, tax=700, rent=0, dividends=0, omit=0):
+        i = len(lines)
+        lines.append(f"{i},{year},9,1,{age},{wages},{tax},{rent},{dividends},"
+                     f"2,88,{exact},49,{omit}")
+        expected[i] = credit
+
+    for year in range(1978, 1982):
+        for exact in (0, 1):
+            # #388. DC Law 2-130 section 6, pp. 11-12.
+            add(40, 18000, 360, tax=1200)
+            add(70, 19999, 0, tax=450)
+            add(70, 20000, 0, tax=450)
+            add(70, 20000, 500, tax=1000)
+            add(40, 18000, 360, tax=0, rent=8000)
+            add(40, 20000, 300, tax=1200)
+            add(40, 20000.01, 0, tax=1200)
+            for omit in (0, 12):
+                add(70, 19999.99, 500, tax=1000, dividends=.01, omit=omit)
+                add(70, 19999.99, 0, tax=1000, dividends=.02, omit=omit)
+            # For $700 tax, both modes follow the statutory brackets
+            # (already restored by #232 across 1978-2013).
+            add(61, 0, 665)
+            add(62, 0, 700)
+            for age, income, credit, below in (
+                (61, 3000, 480, 622.25), (61, 5000, 431.25, 450),
+                (61, 7000, 367.50, 393.75), (61, 10000, 262.50, 300),
+                (61, 15000, 75, 131.25), (62, 5000, 625, 650),
+                (62, 10000, 500, 550), (62, 15000, 325, 400),
+            ):
+                add(age, income, credit)
+                add(age, income - .01, below)
+            add(61, 1200, 647.90)
+            add(61, 4000, 465)
+            add(62, 12500, 450)
+            # Law 3-37 section 5(c) restored the $750 cap in 1979.
+            add(61, 10000, 900 if year == 1978 else 750, tax=1550)
+            add(62, 10000, 800 if year == 1978 else 750, tax=1000)
+
+    for (pos, _), row in run_csv(exe, "\n".join(lines) + "\n").items():
+        if number(row["v37"]) != expected[pos]:
+            raise ValueError(f"Expected DC Schedule H {expected[pos]} for {lines[pos]}, "
+                             f"got {row['v37']}")
+
+
 def check_dc_schedule_h_limits(exe):
     # Schedule H p. 3 includes the last cent of the under-70 band.
     # At $24,000 rent, 20% of rent less 5% of AGI exceeds both caps.
@@ -2532,7 +2639,8 @@ TAX_CHECKS = (check_credit_counts, check_eitc, check_eitc_limits,
               check_2001_credit, check_eic_age_rates, check_early_care_rates,
               check_dividend_rates,
               check_care_credit_limit, check_actc_amt, check_actc_payroll,
-              check_ga_personal_exemptions, check_dc_schedule_h_limits,
+              check_ga_personal_exemptions, check_indiana_eic,
+              check_dc_schedule_h_1978_81, check_dc_schedule_h_limits,
               check_property_tax_options, check_dependent_additions, check_vehicle_addition)
 
 

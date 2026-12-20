@@ -946,7 +946,7 @@ c business inputs. Preserve a marginal increment on item 79.
       end
 
       subroutine eicinvest(d,c,disqy,tol)
-c Investment ceilings for DC, Indiana 2021 and Wisconsin 2021-22.
+c Investment ceilings for DC and for IN and WI in 2021-22.
 c Mirror nlaw's option 49 mask. The state routines see restored d.
       implicit double precision (A-H,O-Z)
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
@@ -991,7 +991,7 @@ c Replace just the positive Schedule E term of c(179) (#161).
 
       subroutine dolsum(d,c,law,etol,atol)
 c Gross dollar scales for the separate earnings and AGI limits
-c in WI 1994 and IN 2021. Use the amounts that reach law87.
+c in WI 1994 and IN 2021-22. Use the amounts that reach law87.
       implicit double precision (A-H,O-Z)
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
@@ -1010,7 +1010,7 @@ c Count the allowed rent, taxable benefits and deductions once.
       sche=abs(c(151))+sum(abs(v(74:78)))+eicprop(v)+abs(v(213))
       if(extnd(86).gt.0d0) sche=abs(c(8))
       business=schc+sche
-      if(law.eq.2021.and.c(226).gt.0d0) then
+      if(law.ge.2021.and.c(226).gt.0d0) then
 c Form 461 caps the combined loss in AGI, but Indiana Worksheet 3
 c adds back 75% of uncapped negative Schedule C and E totals.
          semp=v(17)+v(211)+v(214)+v(212)+v(215)
@@ -1019,7 +1019,7 @@ c adds back 75% of uncapped negative Schedule C and E totals.
          if(c(8).lt.0d0) business=business+.75d0*sche
       endif
       gains=abs(v(68))+abs(v(70))
-      if(law.eq.2021) gains=gains+abs(v(18))
+      if(law.ge.2021) gains=gains+abs(v(18))
       if(c(6).gt.c(5)) gains=abs(c(6))
       iyr=int(d(101))
       fdiv=eicdiv()

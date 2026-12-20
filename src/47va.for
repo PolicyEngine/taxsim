@@ -690,7 +690,10 @@ c c(26) and c(24) cleared. Slot 30 retains the full expenses.
             if(c(26).gt.0d0) xitded=min(c(24)-tx,xitded)
          elseif(law.eq.2018) then
 c 2018 VA Sch A p. 2 assigns federal line 5e to property first.
-            tx=min(vinc,max(0d0,c(215)-d(51)-d(54)))
+            room=c(215)
+            if(mask.ne.51) room=room-d(51)
+            if(mask.ne.54) room=room-d(54)
+            tx=min(vinc,max(0d0,room))
             xitded=c(30)-tx
          else
 c From 2019 restore full property taxes (58.1-322.03(16)).
@@ -1322,13 +1325,19 @@ c VA Sch A lines 5a, 5b/5c, 18: SALT cap applies to line 5a (income
 c or elected general sales tax), not property taxes; line 18 removes
 c only state/local income tax, leaving elected sales tax deductible.
       if(itemize) then
-         vinc=d(50)
-         if(c(208).gt.0d0.or.int(extnd(49)).eq.50) vinc=0d0
+c Revised 2025 Schedule A instructions, line 5a. Phase down
+c the federal limit before halving it for separate filers.
+         fedagi=cleanfagi(d,c)
+         cap=saltlimf(law)
+         if(law.ge.2025) cap=cap-.3d0*
+     &      min(100000d0,max(0d0,fedagi-500000d0/sep))
+         cap=cap/sep
          if(c(208).gt.0d0) then
-            stx = min(c(208),saltlimf(law)/sep)
+            stx = min(c(208),cap)
             stxinc = 0d0
          else
-            stx = min(vinc,saltlimf(law)/sep)
+            stx = min(d(50),cap)
+            if(int(extnd(49)).eq.50) stx=0d0
             stxinc = stx
          endif
          xlin1 = stx+d(51)+d(54)+d(56)+d(66)+
@@ -1337,26 +1346,16 @@ c only state/local income tax, leaving elected sales tax deductible.
          agix = max(0.d0,agi)
          casu = max(0.d0,casu-0.1d0*agix)
          xlin2 = casu+c(20)+d(53)
-         xitded = xlin1+xlin2
+c Lines 17-18. Income tax cancels except for its share of the
+c overall reduction. Exempt expenses stay outside that ratio.
+         xitded = xlin1+xlin2-stxinc
          agithd = xphy(ixph(mst),law)
-         if(c(2).gt.agithd) then
-            xlin3 = xlin1-xlin2
-            if(xlin3.gt.0.d0) then
-               xlin4 = 0.8d0*xlin3
-               xlin8 = 0.03d0*(c(2)-agithd)
-               xlin9 = min(xlin4,xlin8)
-               xlin11 = xlin9/xlin3
-               alin17 = xlin1-xlin9
-               alin18 = stxinc
-               if(xlin9.gt.0.d0) then
-                  xlin13 = stxinc
-                  xlin14 = xlin13*xlin11
-                  alin18 = xlin13-xlin14
-               endif
-               xitded = max(0.d0,alin17-alin18)
-            endif
-         else
-            xitded = xitded-stxinc
+         xlin3 = xlin1-d(168)
+         if(fedagi.gt.agithd.and.xlin3.gt.0d0) then
+            xlin9=min(.8d0*xlin3,.03d0*(fedagi-agithd))
+            scale=fedagi+agithd+xlin1+abs(d(168))
+            xlin11=vafrac(xlin9,xlin3,scale)
+            xitded=max(0d0,xitded-max(0d0,xlin9-xlin11*stxinc))
          endif
       endif
 

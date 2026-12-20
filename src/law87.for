@@ -188,8 +188,14 @@ c  Marital status and sepret
       mstat = int(d(2))                                                             
       sepret=1                                                                  
       if(mstat.eq.3.or.mstat.eq.6) sepret=2                                     
-      nfile = int(filing(mstat,1.,2.,3.,2.))                                    
 c The CSV reader maps a surviving spouse with a child to HOH.
+c Use the joint column for 2001 rates, deductions, AMT and
+c Form 1040 line 47. The child credit still uses the HOH limit.
+      msched=mstat
+      if(lawyr.eq.2001.and.mstat.eq.4.and.isexe) then
+         if(x(4).eq.5d0) msched=5
+      endif
+      nfile = int(filing(msched,1.,2.,3.,2.))
 c Use the joint column for the 1987-88 deduction and rates.
       if(in(lawyr,1987,1988).and.mstat.eq.4.and.isexe) then
          if(x(4).eq.5d0) nfile=2
@@ -753,7 +759,7 @@ c Preserve the indexed thresholds and arithmetic in smooth mode.
       elseif(in(lawyr,1991,2017)) then
 c A qualifying surviving spouse uses the joint threshold even
 c when the CSV reader converted a filer with dependents to HOH.
-         mpep=mstat
+         mpep=msched
          if(pepsteps.and.mstat.eq.4.and.isexe) then
             if(x(4).eq.5d0) mpep=5
          endif
@@ -1112,7 +1118,7 @@ c     & *xndx/xndxa(lawend)
       else if(lawyr.ge.2003.and.lawyr.le.2005) then                             
          excl = filing(mstat,40250.,58000.,40250.,29000.)                       
       else if(lawyr.ge.2001.and.lawyr.le.2002) then                             
-         excl = filing(mstat,35750.,49000.,35750.,24500.)                       
+         excl = filing(msched,35750.,49000.,35750.,24500.)
       else if(lawyr.ge.1993.and.lawyr.le.2000) then                             
          excl = filing(mstat,33750.,45000.,33750.,22500.)                       
       else                                                                      
@@ -1121,7 +1127,7 @@ c     & *xndx/xndxa(lawend)
       if(gjtrra.ne.0.0d0.and.(lawyr.eq.2003.or.lawyr.eq.2004))                  
      &    excl = filing(mstat,35750.,49000.,35750.,24500.)                      
 c AMT Exclusion Base Phaseout                                                   
-      phase = filing(mstat,112500.,150000.,112500.,75000.)                      
+      phase = filing(msched,112500.,150000.,112500.,75000.)
       if(lawyr.eq.2013)                                                         
      & phase = filing(mstat,115400.,153900.,115400.,76950.)                     
       if(lawyr.eq.2014)                                                         
@@ -1778,7 +1784,15 @@ c CTC worksheet line 6: if line 5 is not less than line 1, no credit
              ctcred=max(0d0,precrd-reduc)
              chcred=ctcred
           endif
-         if(precrd.gt.0.and.precrd.lt.xlin10) then                              
+c In 2001 line 47 can reduce tax available for the CTC below
+c precrd. That changes the refund split, not the phaseout.
+         if(lawyr.eq.2001) then
+            if(phagi.gt.cphase.and.ctcred.gt.0d0.and.
+     &         int(extnd(88)).ne.1) then
+               pcht=1d0
+               rcht=5d0
+            endif
+         else if(precrd.gt.0.and.precrd.lt.xlin10) then
             pcht = 1.d0                                                        
             rcht = .05d0                                                       
          endif                                                                  
@@ -1952,18 +1966,6 @@ c single-precision .10 cannot move the zero-credit boundary.
          eldroom=taxng+.10d0*min(taxinc,ltg)-eldtmt
       endif
       if(lawyr.ge.2000) eldroom=eldroom-d(34)
-      if(lawyr.eq.2001.and.d(9).gt.0d0) then
-c Form 1040 line 42 precedes the line 47 rate reduction.
-c All Schedule R incomes are in the 15% bracket. Schedule D
-c taxes the eligible gain at 10%. Dependents retain the 10%
-c initial bracket. Use the same AMT floor as Form 6251.
-         ordinc=max(0d0,taxinc-ltg)
-         eldtax=.15d0*ordinc+.10d0*(taxinc-ordinc)
-         if(d(105).gt.0d0)
-     &      eldtax=eldtax-.05d0*min(6000d0,ordinc)
-         eldroom=eldtax+d(46)-d(34)
-         if(extnd(50).le.0d0) eldroom=max(eldroom,tamt-amtftc)
-      endif
 c Use the care amount before clipping it to taxbc. Care is
 c refundable in 2021. Education follows Schedule R.
       if(lawyr.ne.2021) eldroom=eldroom-chcrbc
@@ -1989,12 +1991,33 @@ c Keep the tentative Schedule R amount for state calculations.
          edcred = min(avail,edcred)                                             
          avail = avail - edcred                                                 
       endif                          
+c 2001 Form 1040 instructions p. 36, rate reduction credit.
+c Line 39 includes gains. Limit the credit to line 42 (including
+c AMT) less lines 43-46, before the line 48 child credit. Assume
+c no advance payment. Dependents get no line 47 credit. TAXSIM
+c omits the separate line 40 dependent worksheet on p. 33.
+      rrpot=0d0
+      rrcred=0d0
+      rrslope=0d0
+      if(lawyr.eq.2001.and.egtrra.eq.1d0.and.d(105).le.0d0) then
+         rrlim=filing(msched,6000.,12000.,10000.,6000.)
+         rrpot=.05d0*min(taxinc,rrlim)
+         rrcred=min(rrpot,avail)
+         avail=avail-rrcred
+         xlin10=avail
+c The slope follows regular taxable income even under AMT.
+         if(taxin1.ge.secded.and.taxinc.lt.rrlim) then
+            rrslope=5d0*(dagidw+ddeddw)
+            if(pexem.eq.1) rrslope=rrslope+
+     &         5d0*dagidw*.02d0*exema*xmp/(2500d0/sepret)
+         endif
+      endif
       if(lawyr.eq.2021) then 
          odcred=min(avail,odcred)
          avail=avail-odcred
        endif                                           
       avail = max(0.0d0,avail - d(38) - d(35) - d(40))                 
-      credit = oldcr + edcred + famcr
+      credit = oldcr + edcred + famcr + rrcred
       if(lawyr.eq.2021) credit=credit+odcred
       if(lawyr.ge.1998.and.lawyr.ne.2021)  then                                 
          chcred = min(avail,chcred)                                             
@@ -2103,9 +2126,10 @@ c The credit limit can put tax on the AMT schedule without AMT.
          if(lawyr.ge.1998.and.tamt.eq.0) ralm= rcht + rchild + rold             
          if(pchar1.eq.1.and.rgrate.eq.0) ralm=ralm*(1-pchar1*.5)                
          ralm = ralm - rrate                                                    
-         if(ralm.gt.0) palm = 1.                                                
+         if(ralm.gt.0.or.lawyr.eq.2001) palm = 1.
          rate = ralm + reic + rcht + rrate                                      
       endif                                                                     
+      rate=rate-rrslope
 c  Starting in 2001, the Child Tax Credit is refundable to the extent           
 c  of 10 percent of earned income in excess of $10,000                          
       earnch = max(0.0d0,earned)
@@ -2155,7 +2179,7 @@ c Under AMT, nlaw measures the refund change directly.
 c If the refund uses the entire phased-down balance, another
 c dollar of wages shifts credit from refundable to nonrefundable.
             if(chcr1.eq.ctcred-chcred.and.chcred.gt.0) then
-               raddcr = rgrate
+               raddcr = rgrate-rrslope
                if(chcred.eq.xlin10)  raddcr = raddcr + rchild
                zz=ideps*chcmax                        
                if(pcht.eq.1.or.(precrd.lt.zz.and.agi.gt.cphase))           
@@ -2295,8 +2319,11 @@ c A care percentage step can cross the limit in that dollar.
          endif
 c From 1998 only the phased-down credit can exhaust tax.
 c taxbca includes AMT starting in 2000.
-      else if(crdlst.gt.0.or.
-     & (lawyr.ne.2021.and.ctcred.gt.0.and.
+c If line 47 leaves exactly the full CTC, a wage increase
+c cannot unlock any more credit.
+      else if(crdlst.gt.0.or.rrpot.gt.rrcred.or.
+     & (rrcred.gt.0d0.and.ctcred.gt.xlin10).or.
+     & (lawyr.ne.2021.and.ctcred.gt.0.and.rrcred.eq.0d0.and.
      &   ctcred+chcr+elder+edcred+d(34).ge.taxbca).or.
      & (lawyr.eq.2021.and.                                                      
      &   elder+edcred+d(34).ge.taxbca)) then                                 
@@ -2362,7 +2389,6 @@ c (earncr-eitc) refundable part of Earned Income Credit
       eitc = earncr                                                             
       if (taxaft.le.eitc) eitc = taxaft                                         
       taxsoi = taxaft - eitc 
-c      taxsoi = taxaft - eitc + rrcred                                          
       pretax = max(regtax,almtax,(tax+credit+eitc+chcr1))                       
       if(lawyr.eq.2021)                                                         
      & pretax = max(regtax,almtax,(tax+credit+eitc+chcr1+chcr))                 

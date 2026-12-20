@@ -10,6 +10,7 @@ c
       double precision jobs,invest,uxemp1(7),uxemp2(7)                          
       integer nfile,lawyr,dyr,sepret                                         
       double precision min77,cr77(5)
+      double precision seinc(2),workinc(2),basis(2)
       logical isexe,agevars,depvars,ispuf
       common/comexe/isexe,agevars,depvars,ispuf
       dimension ebs(1977:1981),ebm(1977:1981),ebh(1977:1981),                   
@@ -17,6 +18,9 @@ c
       dimension eas(1977:1981),eam(1977:1981),eah(1977:1981),                   
      & easep(1977:1981)                                                         
       logical in,eok2,eok3
+      common/xcom/x(55)
+      common /tab84/ toptab(49,1984:1986),tmrtab(49),
+     &               acctab(50,1984:1986),ibeg(3)
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,              
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)                      
       common /newshr/                                                           
@@ -51,11 +55,6 @@ c
       data easep/2*9030.,3*9839./                                               
       gencr = 0.                                                                
       xndx = 1.                                                                 
-      if (lawyr.eq.1985) xndx = 1.04                                            
-      if (lawyr.eq.1986) xndx = 1.08                                            
-      if (lawyr.eq.1987) xndx = 1.10                                            
-      if (lawyr.eq.1988) xndx = 1.14                                            
-      if (lawyr.eq.1989) xndx = 1.24                                            
       dyr = int(d(103))                                                   
 c  Marital status and sepret                                                    
       mstat = int(d(2))                                                             
@@ -137,18 +136,36 @@ c
       if (dislim.lt.0.) dislim = 0.                                             
       if (disab.gt.dislim) disab = dislim                                       
 c                                                                               
-c Schedule W takes up to $30,000 of the lower earner's wages
-c and net self-employment income, as on Form 2441. At a tie
-c another dollar of primary wages leaves the deduction unchanged.
+c Schedule W lines 1-5. Keep each spouse's profits and losses
+c with their own wages. Unlike Form 2441, subtract adjustments
+c attributable to those earnings before choosing the lower earner.
       twoded = 0.
       dtwo = 0.
       if (lawyr.ge.1982.and.mstat.eq.2) then
          twopct = .1d0
          if(lawyr.eq.1982) twopct = .05d0
-         primary = d(85)+d(17)-d(216)+d(211)+d(212)
-         spouse = d(86)+d(216)+d(214)+d(215)
-         twoded = twopct*min(30000.d0,careearn(d))
-         if(primary.ge.0.d0.and.primary.lt.min(spouse,30000.d0))
+         seinc(1) = d(17)-d(216)+d(211)+d(212)
+         seinc(2) = d(216)+d(214)+d(215)
+         workinc = d(85:86)+seinc
+c Only return totals are available. Prorate Keogh by positive
+c SE income, employee expenses and excluded disability by wages,
+c and IRA by compensation up to each spouse's $2,000 limit.
+         basis = max(0.d0,seinc)
+         if (sum(basis).gt.0.d0)
+     &      workinc = workinc-keogh*(basis/sum(basis))
+         wageadj = d(27)
+         if (lawyr.le.1983) wageadj = wageadj+disab
+         basis = max(0.d0,d(85:86))
+         if (sum(basis).gt.0.d0)
+     &      workinc = workinc-wageadj*(basis/sum(basis))
+         basis = min(2000.d0,max(0.d0,workinc))
+         if (ira.gt.0.d0.and.sum(basis).gt.0.d0)
+     &      workinc = workinc-ira*(basis/sum(basis))
+c Lines 6-8. At a tie or the cap, extra primary wages do not
+c increase the deduction.
+         twoded = twopct*max(0.d0,min(30000.d0,minval(workinc)))
+         if(workinc(1).ge.0.d0.and.
+     &      workinc(1).lt.min(workinc(2),30000.d0))
      &      dtwo = twopct
       endif
       adjust = disab+ira+d(26)+d(27)+keogh+d(30)+d(62)+             
@@ -257,8 +274,16 @@ c Section 163(d) as amended by the Tax Reform Act of 1976.
      &            d(53)+d(54)+d(55)+dedint+
      &            casu+d(63)+d(66)                                        
       if (lawyr.le.1981) deduc = deduc+char                                     
-      zbr = 2300.*xndx                                                          
-      if (nfile.eq.2) zbr = (3400.*xndx)/sepret                                 
+c The first threshold is the zero bracket amount. CSV maps a
+c qualifying widow(er) with a child to head of household, but
+c Schedule Y and Form 6251 give them the joint amounts.
+      nsch = nfile
+      if (lawyr.ge.1985.and.isexe.and.mstat.eq.4) then
+         if (x(4).eq.5.d0) nsch = 2
+      endif
+      zbr = 2300.d0
+      if (nfile.eq.2) zbr = 3400.d0/sepret
+      if (lawyr.ge.1984) zbr = toptab(ibeg(nsch)+1,lawyr)/sepret
       if (lawyr.le.1978) zbr = 2200.                                            
       if (lawyr.le.1978.and.nfile.eq.2) zbr = 3200./sepret                      
 c zbrst for state purposes                                                      
@@ -326,7 +351,10 @@ c  dependent limitations
       endif                                                                     
       exemps = d(7)+d(8)+d(9)+d(10)                                 
       amex = 750.*exemps                                                        
-      if (lawyr.ge.1979) amex = 1000.*exemps*xndx                               
+c Form 1040 line 36, 1985 and 1986.
+      if (lawyr.ge.1979) amex = 1000.d0*exemps
+      if (lawyr.eq.1985) amex = 1040.d0*exemps
+      if (lawyr.eq.1986) amex = 1080.d0*exemps
       taxy = agi-excess-amex-charni+add105                                      
       taxinc = agi-excess-amex-zbr-charni+add105                                
       if (taxy.lt.0.) taxy = 0.                                                 
@@ -345,7 +373,8 @@ c     Regular tax
      &   call tax79(taxy,sepret,nfile,regrat,regtax)                            
       if (lawyr.eq.1982) call tax82(taxy,sepret,nfile,regrat,regtax)            
       if (lawyr.eq.1983) call tax83(taxy,sepret,nfile,regrat,regtax)            
-      if (lawyr.ge.1984) call tax84(taxy,sepret,nfile,regrat,regtax)            
+      if (lawyr.ge.1984)
+     &   call tax84(taxy,sepret,nsch,regrat,regtax,lawyr)
       rgrate = regrat*100
 c The 1981 rate reduction credit is 1.25% of regular tax.
       regtx1 = regtax
@@ -641,8 +670,9 @@ c Rate Reduction Credit for 1981
          call tax83(0.3*d(96),sepret,nfile,arate2,atax2)                     
       endif                                                                     
       if (lawyr.ge.1984) then                                                   
-         call tax84(0.3*d(96)+0.2*avrinc,sepret,nfile,arate1,atax1)          
-         call tax84(0.3*d(96),sepret,nfile,arate2,atax2)                     
+         call tax84(0.3*d(96)+0.2*avrinc,sepret,nsch,
+     &              arate1,atax1,lawyr)
+         call tax84(0.3*d(96),sepret,nsch,arate2,atax2,lawyr)
       endif                                                                     
       avrtax = 4.*(atax1-atax2)+atax1                                           
       goto 464                                                                  
@@ -755,7 +785,7 @@ c the next wage dollar without boundary cliffs.
       else if (lawyr.eq.1983) then
          call tax83(taxy+ttol,sepret,nfile,regup,tdum)
       else
-         call tax84(taxy+ttol,sepret,nfile,regup,tdum)
+         call tax84(taxy+ttol,sepret,nsch,regup,tdum,lawyr)
       endif
       bfedrt = 1.d9
       electrt = regup
@@ -866,8 +896,8 @@ c Candidate 4: income averaging (IRC 1301).
             call tax83(0.3d0*d(96)+0.2d0*avrinc+ttol,sepret,nfile,
      &                 avrrt,tdum)
          else
-            call tax84(0.3d0*d(96)+0.2d0*avrinc+ttol,sepret,nfile,
-     &                 avrrt,tdum)
+            call tax84(0.3d0*d(96)+0.2d0*avrinc+ttol,sepret,nsch,
+     &                 avrrt,tdum,lawyr)
          endif
          if (r81fac*avrrt.lt.bfedrt) then
             bfedrt = r81fac*avrrt
@@ -1166,7 +1196,8 @@ c         credm = chcr+candid+elder+d(38)
          tax=tax+almtax                                                         
       endif                                                                     
       if (lawyr.ge.1983) then                                                   
-         if(mstat.eq.1.or.mstat.eq.4.or.mstat.eq.7) then                        
+         if (mstat.eq.1.or.(mstat.eq.4.and.nsch.eq.3).or.
+     &       mstat.eq.7) then
           offset = 30000.                                                       
          else                                                                   
           offset = 40000./sepret                                                

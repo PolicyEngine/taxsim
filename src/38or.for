@@ -585,12 +585,30 @@ c For filing jointly, hoh, or qualifying widow with dependent child
          statax = num * statx                                                   
       endif                           
       altax=0.                                                                  
-      if(law.le.1986) then                                                      
-        prefs=c(36)                                                        
-        qual=0                                                                  
+      if(law.le.1986) then
+        prefs=c(36)
+        prefscale=c(169)
+c ORS 316.037(4)(b) uses IRC 57. Only the 1979-82 federal
+c calculation omits the gain deduction from c(36). Form 4726
+c line 8 (including a reported d(164)) excludes it. In 1982
+c there is no Form 4726. Combine Form 6251 lines 4a and 4b
+c with any other Form 4625 preferences. Option 49's omitted
+c input has been restored by nlaw.
+        ifedyr=int(d(101))
+        if(in(ifedyr,1979,1982)) then
+           if(ifedyr.eq.1982) then
+              prefs=c(35)
+              if(int(extnd(49)).ne.81) prefs=prefs+max(0d0,d(81))
+           endif
+           prefs=prefs+c(7)
+           if(int(extnd(49)).ne.18)
+     &        prefs=prefs+.6d0*max(0d0,d(18))
+           prefscale=c(170)
+        endif
+        qual=0
 c ORS 316.037(2),(5). Both preference limits are exclusive.
 c A tie has zero excess. Only positive excess can reach look.
-        preftol = 64.d0*epsilon(1.d0)*c(169)
+        preftol = 64.d0*epsilon(1.d0)*prefscale
         if (prefs-10000.d0/sep.gt.preftol) qual=1
 c ORS 316.037(2),(4)(a) uses federal AGI before Oregon adjustments.
 c law79 already strips TAXSIM's dividend mill in all years 1977-86.
@@ -662,12 +680,9 @@ c Retirement Credit
       endif                                                                     
       altcr=min(d(38),1000.0d0)                                              
 
-c Exemption Credit                                                              
-      gcred = 0.                                                                
-      ngcred = int(d(7))
-      if(mst.eq.4.or.mst.eq.7.or.mst.eq.5) ngcred = 2                           
-      if((law.ge.1983.and.law.le.2012).or.(law.ge.2013.and.                     
-     & c(2).le.100000.1*ngcred)) gcred = xcred(law)*c(68)
+c Exemption Credit
+      gcred = 0.
+      if(law.ge.1983) gcred=orgcred(d,c,law,xcred(law))
 c Exemption Credit Phaseout since 2007 and through 2012                         
       if(law.ge.2007.and.law.le.2012) then                                      
         phasa = aif92(law) * 100000                                             
@@ -801,6 +816,21 @@ c 2021 OR-40 inst p.18: 17.341 percent of 2020 liability.
       credit = credit + rebate + surt
       return                                                                    
       end                                                                       
+
+c ORS 316.085(5). From 2013 only federal AGI above the limit
+c disallows the credit. Remove the dividend marker and its effect
+c on taxable Social Security before testing the inclusive limit.
+      double precision function orgcred(d,c,law,amount)
+      implicit double precision (a-h,o-z)
+      dimension d(255),c(255)
+      orgcred=amount*c(68)
+      if(law.lt.2013) return
+      mst=int(d(2))
+      ngcred=int(d(7))
+      if(mst.eq.4.or.mst.eq.7.or.mst.eq.5) ngcred=2
+      agitol=childtol(d,c,law,.false.,0d0)
+      if(cleanfagi(d,c)-100000d0*ngcred.gt.agitol) orgcred=0d0
+      end
 
 c ORS 316.695(8), Form OR-40 dependent standard deduction.
 c Limit the basic amount before adding amounts for age or blindness.
@@ -1073,14 +1103,8 @@ c Add back only losses still included after Form 461.
       polit=min(d(35),50.*d(7))                                         
       altcr=min(d(38),1000.0d0)                                              
 
-c Exemption Credit                                                              
-      ngcred = int(d(7))
-      if(mst.eq.4.or.mst.eq.7.or.mst.eq.5) ngcred = 2                           
-      if(c(2).le.100000*ngcred) then 
-         gcred = xcred(law)*c(68)
-      else
-         gcred=0
-      endif
+c Exemption Credit
+      gcred=orgcred(d,c,law,xcred(law))
 
 c Earned Income Credit 
       if(ndeplt(3,d).gt.0) then

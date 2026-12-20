@@ -482,9 +482,10 @@ c The full schedule rate for large gains is already in regrat.
       endif                                                                     
 c Section 57.  Only the adjusted itemized deduction depends
 c on itemizing.  Wages and unemployment are not preferences.
-c c(169) carries the dollar scale of c(36) for Oregon. Only
-c include deductions when they enter the preference.
+c c(169) carries the dollar scale of c(36). Only include
+c deductions when they enter the preference.
       c169 = 0.d0
+      c170 = 0.d0
       pref = 0.d0
       prfddy = 0.d0
       exded = 0.d0
@@ -527,27 +528,34 @@ c New York adjusts the excluded taxes before applying this floor.
             prfddy = max(0.d0,c168)
             exded = max(0.d0,prfded-.6d0*prfddy)
          endif
-c Form 4726 line 8 includes adjusted deductions and Form 4625
-c preferences, or the reported maximum-tax total in d(164).
-         if (lawyr.le.1981) then
-            pref = exded+max(0.d0,d(81))
-            c169=max(0.d0,d(81))
+c Oregon includes Form 6251 line 4b. Only short-term losses
+c can reduce the gain. Use inputs before nlaw restores option 49.
+         cgscale=max(0.d0,d(18))
+         if (capded.gt.0.d0) cgscale=cgscale+d(70)+max(0.d0,-d(68))
+c Form 4726 line 8 excludes gains even for a reported total.
+         if (lawyr.le.1981.and.d(164).gt.0.d0) then
+            pref=d(164)
+            pscale=pref
+         else
+            if (lawyr.le.1981) pref=exded+max(0.d0,d(81))
+            pscale=max(0.d0,d(81))
             if (exded.gt.0.d0) then
-               c169=c169+abs(d(53))+abs(d(56))+abs(d(57))
+               pscale=pscale+abs(d(53))+abs(d(56))+abs(d(57))
      &              +abs(d(63))+abs(char)
-               if (ispuf) c169=c169+abs(d(66))
+               if (ispuf) pscale=pscale+abs(d(66))
                if (prfddy.gt.0.d0) then
-                  c169=c169+c166+abs(edical)+abs(casu)
+c The scale of AGI already includes the gain inputs.
+                  cgscale=0.d0
+                  pscale=pscale+c166+abs(edical)+abs(casu)
      &                 +abs(d(50))+abs(d(51))+abs(d(52))
      &                 +abs(d(54))+abs(d(55))
-                  if (.not.ispuf) c169=c169+abs(d(66))
+                  if (.not.ispuf) pscale=pscale+abs(d(66))
                endif
             endif
-            if (d(164).gt.0.) then
-               pref = d(164)
-               c169 = pref
-            endif
          endif
+c Keep the federal scale unchanged. Oregon uses both through 1982.
+         if (lawyr.le.1981) c169=pscale
+         c170=pscale+cgscale
       endif
 c Maximum tax on personal service income
       etax = -1.

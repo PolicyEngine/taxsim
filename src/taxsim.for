@@ -20,6 +20,7 @@ cftp  character(len=64) arg
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       double precision run_extnd(0:100)
       common/fsrates/ficar,frate,srate
+      common/cficachg/foasdi,femtx
 c Preserve the actual trial increment separately from the sum.
       common/mtrstep/fdiff,mtr
       common/comexe/isexe,agevars,depvars,ispuf
@@ -58,6 +59,8 @@ c2     continue
       c=0
       data=0
       extnd=0
+      foasdi=0d0
+      femtx=0d0
       else
       endif
       data(3) = 1.d0
@@ -379,6 +382,8 @@ c Through 2013 D.C. reports Schedule H household gross income.
          tiold=comnew(29)
          sold = comnew(74)
          if(extnd(89).gt.0) sold=comnew(181)
+         boasdi = foasdi
+         bemtx  = femtx
          frate = 0.
          srate = 0.
          ficar = 0.
@@ -420,9 +425,10 @@ c updating wages. Expenses do not raise household income.
             fnew  = comnew(1)
             snew  = comnew(74)
             if(extnd(89).gt.0) snew=comnew(181)
-c sstax returns combined FICA in slot 75. d holds the base pass.
+c d holds the base pass. Compare unrounded payroll components.
             if(isgn.eq.1) then
-               ficar =100.d0*(comnew(75) - d(75))/fdiff
+               ficar=100d0*ficachange(boasdi,bemtx,d,comnew,lawyr)
+     &              /fdiff
             endif
             if(isgn.eq.npass.and.fdiff.ne.0d0) then
                frate =100.d0*(fnew - fold)/fdiff

@@ -193,6 +193,8 @@ c     &  call tplus(tab22hp,taxinc,3,n,statax,1.d0,0.d0,rt,d)
          endif                                                                  
       endif                                                                     
       if(la_nonfiler(d,c,law)) statax=0d0
+      if(law.ge.1999.and.(statax.eq.0d0.or.
+     &   anint(100d0*taxinc).eq.0d0)) rt=0d0
       taxbc=statax
 c Credits                                                                       
 c credit for child education                                                    

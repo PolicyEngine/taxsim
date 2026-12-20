@@ -870,7 +870,9 @@ c SE deduction before recomputing IRC 86 taxable Social Security.
             se=c(218+k)
             wages=c(204+k)-se
             ss=ssrate*min(se,max(0d0,ssmax(iyr)/flate-wages))
-            hi=.0145d0*min(se,max(0d0,himax(iyr)/flate-wages))
+            hi=.0145d0*se
+            if(iyr.le.1993)
+     &         hi=.0145d0*min(se,max(0d0,himax(iyr)/flate-wages))
             seadj=seadj-ss-hi
             sescale=sescale+ss+hi
          enddo

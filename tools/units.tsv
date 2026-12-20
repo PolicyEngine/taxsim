@@ -441,6 +441,7 @@ nfedctc	numlt.for
 numlt	numlt.for
 oldcounts	numlt.for
 out	out.for
+paydisplay	out.for
 povertf	povertf.for
 putlin	putlin.for
 priorrebate	rebatef.for
@@ -451,6 +452,7 @@ rtax79	rtax79.for
 saletx	saletx.for
 splitagi	splitagi.for
 addmedtax	sstax.for
+ficachange	sstax.for
 sstax	sstax.for
 statax	statax.for
 staten	staten.for

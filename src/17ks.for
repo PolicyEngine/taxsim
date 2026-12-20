@@ -5,7 +5,6 @@ c guessed at eicr,xmp,agimax food aifit
       implicit double precision (A-H,O-Z)          
       parameter(last=2025,las=1)                             
       common/data51/d51
-      common/tratec/trate(1960:2026)
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
      &earncr,credit,rt,taxbc,rebate,solcrd,ctc,gcred,amt,fedtax,
      &rcred,refcrd,taxinh,taxinw,stath,statw
@@ -212,10 +211,6 @@ c and self-employment tax separately. socsec includes both.
 c https://www.kslegislature.gov/historical_data/minutes/1988/
 c 1987_H_Min_TAX_0128.pdf#page=32
           soc=wagefica(d,law)
-c The 1984 employee credit reduced withholding from 7% to 6.7%.
-c Use the same capped wages. Schedule SE already nets its credit.
-c https://www.irs.gov/pub/irs-prior/fw2--1984.pdf#page=8
-          if(law.eq.1984) soc=soc*(.067d0/trate(law))
           soc=twn(soc,0d0,socmax(law)*txp)
           addtx=twn(c(175)+d(44),0d0,selfmx(law)*txp)
           xitded=max(0.d0,c(24)-d(50)-c(20)+edm+soc+addtx)         

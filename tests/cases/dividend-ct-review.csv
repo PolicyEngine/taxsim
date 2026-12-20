@@ -5,19 +5,19 @@ taxsimid,year,state,mstat,page,sage,pwages,swages,dividends,stcg,ltcg,idtl,mtr,o
 2,1984,7,1,40,0,48959.99,0,1000,0,100.01,2,12,52,100
 # 3. One cent of wages brings AGI to $53,999.994. Tax $0 and rate 0%.
 3,1986,7,1,40,0,53059.98,0,1000,0,100.01,2,85,52,0.01
-# 4. PA 77-370 gives $60 and 6% at $34,999. Retained table gives $50 and 5%.
+# 4. PA 77-370 gives $60 and 6% at $34,999.
 4,1977,7,1,40,0,34099,0,1000,0,0,2,12,52,0.01
-# 5. PA 77-370 gives $60 and 6% at $34,999. Retained table gives $50 and 5%.
+# 5. PA 77-370 gives $60 and 6% at $34,999.
 5,1978,7,1,40,0,34099,0,1000,0,0,2,12,52,0.01
-# 6. PA 77-370 gives $60 and 6% at $34,999. Retained table gives $50 and 5%.
+# 6. PA 77-370 gives $60 and 6% at $34,999.
 6,1979,7,1,40,0,34099,0,1000,0,0,2,12,52,0.01
-# 7. PA 77-370 gives $60 and 6% at $34,999. Retained table gives $50 and 5%.
+# 7. PA 77-370 gives $60 and 6% at $34,999.
 7,1980,7,1,40,0,34099,0,1000,0,0,2,12,52,0.01
-# 8. AGI after the $200 exclusion is $34,999. Law $60 and 6%, retained table $50 and 5%.
+# 8. AGI after the $200 exclusion is $34,999. Tax $60 and rate 6%.
 8,1981,7,1,40,0,34199,0,1000,0,0,2,12,52,0.01
-# 9. PA 77-370 gives $60 and 6% at $34,999. Retained table gives $50 and 5%.
+# 9. PA 77-370 gives $60 and 6% at $34,999.
 9,1982,7,1,40,0,34099,0,1000,0,0,2,12,52,0.01
-# 10. Law $11.94 and 6%. Retained 5% table crosses the $10 floor ($0 to $10, capped at 999%).
+# 10. At 6%, $199 of dividends gives $11.94, already above the $10 floor.
 10,1980,7,1,40,0,31500,0,199,0,0,2,12,52,1
 # 11. Without Social Security, CT AGI stays $56,699 to $56,799. Tax $20 and rate 2%.
 11,1985,7,1,73,0,55799,0,1000,0,0,2,12,52,100

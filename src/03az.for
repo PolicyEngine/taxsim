@@ -1,9 +1,10 @@
-      subroutine aztax77(d,c,statax,law)
+      subroutine aztax77(d,c,statax,law,cgded,bump)
 c 2024 from https://azdor.gov/sites/default/files/2024-01/ind_updates-2401.pdf                                  
       implicit double precision (A-H,O-Z)                 
       parameter(last=2025,las=1)                      
       integer sep                                                              
-      logical in
+      logical in,wide,filed,isexe,agevars,depvars,ispuf
+      common/comexe/isexe,agevars,depvars,ispuf
       common/data51/d51
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
      &earncr,credit,rt,taxbc,rebate,solcrd,ctc,famcred,amt,fedtax,
@@ -19,17 +20,13 @@ c 2024 from https://azdor.gov/sites/default/files/2024-01/ind_updates-2401.pdf
       dimension tab99s(2,5) , tab99h(2,5)                                       
       dimension tab06s(2,5) , tab06h(2,5)                                       
       dimension tab07s(2,5) , tab07h(2,5)                                       
-      dimension tab19s(2,4)  ,tab19m(2,4)
-      dimension tab22s(2,2) , tab22m(2,2)
       dimension ex(1995:last),fag98m(4),fag98h(5)                               
       dimension aif(1977:last),rtab(1977:1994),rfrac(1977:1994)                 
       dimension brkif(1977:1994), ptab(2,22),std(1990:last),                    
      & xmps(1997:2019),xmph(1997:2019)                                          
-      dimension aif92(1992:2012),aif15(2015:2018),
-     &aif19(2019:2021)                                                          
+      dimension aif92(1992:2012),aif15(2015:2018)
       data xmps/20*2100.d0,2150.d0,2200.d0,0.d0/                              
       data xmph/20*3150.d0,3225.d0,3300.d0,0.d0/                              
-      data aif19/1.0d0,1.029132d0,1.04935849d0/                                 
       data aif15/1.0163d0,1.01785d0,1.0346d0,1.0602d0/                          
       data aif92/                                                               
      &  1.0525d0, 1.0845d0, 1.118d0 , 1.147d0 , 1.1795d0,  1.212d0,             
@@ -92,13 +89,6 @@ c 2024 from https://azdor.gov/sites/default/files/2024-01/ind_updates-2401.pdf
      & 50000.0d0, 3.360d0, 150000.0d0, 4.240d0, 1.e20, 4.540d0/                 
       data tab07h/      20000.0d0,  2.590d0, 50000.0d0, 2.880d0,                
      & 100000.0d0, 3.360d0,300000.0d0, 4.240d0, 1.e20, 4.540d0/                 
-c Arizona Tax Tables X and Y
-      data tab19s/
-     & 26500.d0,2.59d0,53000.d0,3.34d0,159000.d0,4.17d0,1.d20,4.5d0/
-      data tab19m/
-     & 53000.d0,2.59d0,106000.d0,3.34d0,318000.d0,4.17d0,1.d20,4.5d0/
-      data tab22s/28653.d0,2.55d0,1.d20,2.98d0/
-      data tab22m/57305.d0,2.55d0,1.d20,2.98d0/
       data fag98m/     20000.0d0,  23600.0d0, 27300.0d0, 31000.0d0/             
       data fag98h/     20000.0d0,  20135.0d0, 23800.0d0, 25200.0d0,             
      & 26575.0d0/                                                               
@@ -131,14 +121,6 @@ c AGI
       agi=c(2)-d(22)                                                
       if(law.le.1980)agi=agi+divexc(d,c,law)                            
       if(law.ge.1982.and.law.le.1986) agi=agi+c(32)  
-      stcloss=-9
-      cgded=0d0
-      if(law.ge.2021) then
-c Form 140 line 24 uses only net long-term gains. The legacy -9
-c would lower a dependent's family credit income by $2.25.
-         if(d(105).gt.0d0) stcloss=0d0
-         cgded=0.25d0*max(0.d0,d(70)-stcloss)
-      endif
 c     federal tax deduction is only for withholding and estimated               
 c     tax payments; don't include credits for this reason                       
 c     fedtax=max(0.,c(1)-c(64)+c(59)+c(58))                 
@@ -191,8 +173,12 @@ c DEDUCTIONS
       endif                                                                     
 
 c Standard Deduction
+      wide=mst.eq.2.or.mst.eq.4.or.mst.eq.7
       if(law.le.1989) then                                                      
          stded=twn(.1d0*fctr*agi,0.0d0,txp*500.d0*aif(law))                     
+      else if(law.eq.2018.and.wide) then
+c 2018 Form 140 line 44, joint and head of household.
+         stded=10613d0
       else if(law.ge.1990.and.law.le.2018) then                                 
          stded = txp * std(law)                                                 
       else                                                                      
@@ -258,7 +244,6 @@ c gross items, even on a federal standard deduction return.
 c state income tax is an allowable deduction after 1980                         
       aiflk=1.                                                                  
       if(law.ge.2015.and.law.le.2018) aiflk = aif15(law)                        
-      if(law.ge.2019.and.law.le.2021) aiflk = aif19(law)                                        
       if(law.le.2018) then                                                      
         deduc=max(stded,xitded)                                                 
       else if(law.eq.2020) then                                                 
@@ -269,6 +254,9 @@ c state income tax is an allowable deduction after 1980
         deduc = max(stded+.25*c(23),xitded)                                
       endif      
       taxinc=max(agi - deduc,0.0d0)
+      filed=int(extnd(88)).eq.1.and.law.ge.2018
+      tol=childtol(d,c,law,.false.,cgded)
+      if(filed) taxinc=anint(max(0d0,taxinc-bump)+tol)
       if(law.le.1989) then                                                      
        call look(tab,taxinc,7,n,statax,brkif(law),0.d0,rt,d)                 
       else if(law.ge.1990.and.law.le.1993)then                                  
@@ -319,21 +307,13 @@ c state income tax is an allowable deduction after 1980
        else                                                                     
         call look(tab07s,taxinc,5,n,statax,aiflk,0.d0,rt,d)                  
        endif                                                                    
-      else if(law.ge.2019.and.law.le.2021) then
-        if(mst.eq.2.or.mst.eq.4.or.mst.eq.7) then 
-           call look(tab19m,taxinc,4,n,statax,aiflk,0.d0,rt,d)
-        else
-           call look(tab19s,taxinc,4,n,statax,aiflk,0.d0,rt,d)
-        endif                       
-      else if(in(law,2021,2022)) then                                                 
-        if(mst.eq.2.or.mst.eq.4.or.mst.eq.7) then 
-           call look(tab22m,taxinc,2,n,statax,aiflk,0.d0,rt,d)
-        else
-           call look(tab22s,taxinc,2,n,statax,aiflk,0.d0,rt,d)
-        endif   
-       else if(law.ge.2023) then 
-           statax=.025*taxinc              
+      else if(law.le.2022) then
+        call azrates(law,wide,filed,taxinc,statax,rt)
+      else
+        rt=.025d0
+        statax=rt*taxinc
       endif
+      if(filed) statax=anint(statax)
 
 c Credits
       taxbc  = statax                
@@ -386,44 +366,39 @@ c Family income Credit since 1995 --  non-refundable
       else if((mst.eq.4.or.mst.eq.7).and.law.ge.1998) then                      
         fagi = fag98h(itwn(nchild,1,5))
       endif
-c A.R.S. 43-1073 tests gross income through 1997 and adjusted
-c income before exemptions thereafter. For a dependent's return,
-c exclude the dividend marker at the inclusive $10,000 limit.
-      famagi=agi
-      if(d(105).gt.0d0) then
-         famagi=cleanfagi(d,c)
-         if(law.ge.1998) famagi=famagi-d(22)-c(79)-cgded
-      endif
-      if(law.ge.1995.and.famagi.le.fagi)
+c A.R.S. 43-1073 tests gross income through 1997, then adjusted
+c income before exemptions. Clean the dividend marker for all
+c three credit thresholds, including option 49 and PUF records.
+      fedagi=cleanfagi(d,c)
+      famagi=fedagi
+      if(law.ge.1998) famagi=agi+exemp-bump
+      if(law.ge.1995.and.famagi.le.fagi+tol)
      &   famcr=min(famlim,(nchild+filers)*ex(law))
-c 2019+ Dependent Tax Credit --  non-refundable                                 
-c Form 140 Instructions table 1.
-      ctc   = 0d0                                                                
-      pofrac=0d0   
-      if(law.ge.2019) then     
-        ctc=25*d(8)                                                 
-        ctc=ctc+75*ndeplt(17,d)
-        cphase = 200000.d0*d(7)
-        if(c(2).gt.cphase) then                                            
-          excess = c(2)-cphase
-          pofrac=twn(rup((excess/1000d0)*.05d0,.05d0),0d0,1d0)
-        endif                                                                   
-        ctc = max(0.d0,ctc*(1d0-pofrac))                                           
-      endif
+      ctc=0d0
+      if(law.ge.2019) call azctc(d,law,fedagi,tol,ctc,nyoung)
       statax = max(0.0d0,statax-famcr-ctc)
 c Credit For Increased Excise Taxes  2001+  refunadable                         
       excise = 0.                                                               
       if(law.ge.2001.and.d(105).lt.1.d0) then                                
         numb = int(d(7))                                                     
         if(mst.eq.4.or.mst.eq.7) numb = 2                                       
-        if(c(2).le.12500*numb)                                             
+        if(fedagi.le.12500*numb+tol)
      &  excise = min(25.0d0*(d(7)+d(8)),100.0d0)
       endif                   
       credit = pcred+rcred+excise
          
       statax = statax-credit
       if(law.ge.2021.and.d(105).le.0.and.statax.gt.0) then 
-         rebate=ndeplt(17,d)*250+100*(d(8)-ndeplt(17,d))
+c 2023 Laws ch. 147 sec. 3(D)-(E). Count up to three dependents,
+c youngest group first, at their 2021 ages. Exclude later births
+c where known. Otherwise assume the same dependents in both years.
+         if(law.eq.2023) then
+            newborn=0
+            if(agevars) newborn=ndeplt(2,d)
+            nchild=nchild-newborn
+            nyoung=ndeplt(19,d)-newborn
+         endif
+         rebate=100*min(3,nchild)+150*min(3,nchild,nyoung)
          rebate=rebatef(rebate,law,2021,2023)
       endif
       statax=statax-rebate
@@ -431,18 +406,114 @@ c Credit For Increased Excise Taxes  2001+  refunadable
   
       return                                                                    
       end                                                                       
+
+c Form 140 Tables X and Y. Use published cutoffs in both modes.
+      subroutine azrates(law,wide,filed,income,tax,rt)
+      implicit none
+      integer law,j,k,n,rate(4),edge(3,2,2019:2022)
+      integer adj(3,2,2019:2022)
+      logical wide,filed
+      double precision income,tax,rt,x
+c Single/separate, then joint/head of household, for each year.
+      data edge/26500,53000,159000, 53000,106000,318000,
+     &          27272,54544,163632, 54544,109088,327263,
+     &          27808,55615,166843, 55615,111229,333684,
+     &          28653,0,0,          57305,0,0/
+c 2019-20 subtract a constant from tax on the full amount.
+c 2021-22 add the printed base to tax on the excess.
+      data adj/-199,-639,-1163, -398,-1277,-2327,
+     &         -205,-657,-1197, -409,-1315,-2394,
+     &          720,1649,6287,   1440,3298,12574,
+     &          731,0,0,         1461,0,0/
+      j=merge(2,1,wide)
+      n=3
+      rate=[259,334,417,450]
+      if(law.eq.2022) then
+         n=1
+         rate(1:2)=[255,298]
+      endif
+c Report the rate at actual income even when using a band.
+      k=count(income.ge.edge(:n,j,law))
+      rt=rate(k+1)/10000d0
+      if(.not.filed) then
+c Continuous marginal rates without rounded base amounts.
+         tax=income*rate(1)
+         do k=1,n
+            tax=tax+max(0d0,income-edge(k,j,law))*
+     &          (rate(k+1)-rate(k))
+         enddo
+         tax=tax/10000d0
+         return
+      endif
+c Optional tables below $50,000. The first band starts at $20.
+      x=income
+      if(x.lt.50000d0) then
+         x=50*int(x/50d0)+25
+         if(income.lt.20d0) x=0d0
+      endif
+      k=count(x.gt.edge(:n,j,law))
+      if(k.eq.0) then
+         tax=x*rate(1)/10000d0
+c The printed single columns depart from the midpoint here.
+         if(.not.wide.and.(law.eq.2020.or.law.eq.2021)
+     &      .and.x.eq.26575d0) tax=689d0
+      else
+         if(law.ge.2021) x=x-edge(k,j,law)
+         tax=adj(k,j,law)+x*rate(k+1)/10000d0
+      endif
+      end
+
+c A.R.S. 43-1073.01. Option 88 counts each started $1,000 once.
+      subroutine azctc(d,law,fedagi,tol,ctc,nyoung)
+      implicit double precision(a-h,o-z)
+      dimension d(255)
+      logical isexe,agevars,depvars,ispuf,has6,has13,has17,has18
+      common/comexe/isexe,agevars,depvars,ispuf
+      common/depcols/has6,has13,has17,has18
+      common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
+     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
+c 2021 dep17 includes age 17. Use the narrower count when given.
+c Individual ages distinguish ages 13-16 from 17.
+      nyoung=ndeplt(17,d)
+      if(int(d(101)).eq.2021.and.depvars.and.has17)
+     &   nyoung=numlt(13,d)
+      young=merge(125d0,100d0,law.ge.2026)
+      amount=young*nyoung+25d0*(d(8)-nyoung)
+      excess=fedagi-200000d0*max(1d0,d(7))
+      if(int(extnd(88)).eq.1) excess=excess-tol
+      steps=ceil(max(0d0,excess)/1000d0)
+      ctc=amount*max(0d0,100d0-5d0*steps)/100d0
+      if(int(extnd(88)).eq.1) ctc=anint(ctc)
+      end
+
       subroutine aztax(d,c,statax,law)
       implicit double precision(a-h,o-z)
       dimension d(255),c(255)
+      logical in
+      common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
+     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
+c A.R.S. 43-1022(22). Assume assets acquired after 2011.
+c Form 140 excludes short-term gains and losses from the worksheet.
+      cgfrac=0d0
+      if(law.eq.2013) cgfrac=.10d0
+      if(law.eq.2014) cgfrac=.20d0
+      if(law.ge.2015) cgfrac=.25d0
+      cgded=cgfrac*max(0d0,d(70))
+      if(int(extnd(49)).eq.70) cgded=0d0
+c Remove the CSV mill before rounding. Under option 79 the federal
+c year can predate the marker or already exclude it from AGI.
+      bump=0d0
+      if(d(101).ge.1987d0.and..not.in(int(d(101)),2001,2002))
+     &   bump=eicdiv()
       if(law.le.2023) then
-         call aztax77(d,c,statax,law)
+         call aztax77(d,c,statax,law,cgded,bump)
       else
-         call aztax23(d,c,statax,law)
+         call aztax23(d,c,statax,law,cgded,bump)
       endif
       return
       end
 
-      subroutine aztax23(d,c,statax,law)
+      subroutine aztax23(d,c,statax,law,cgded,bump)
 c 2024 from https://azdor.gov/sites/default/files/2024-01/ind_updates-2401.pdf                                  
       implicit double precision (A-H,O-Z)                 
       parameter(last=2025,las=1)                      
@@ -455,7 +526,7 @@ c 2024 from https://azdor.gov/sites/default/files/2024-01/ind_updates-2401.pdf
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       dimension d(255),c(255),tab(2,7)        
-      dimension ptabs(2,22),ptabm(2,22),std(2023:last)                   
+      dimension ptabs(2,22),ptabm(2,22)
 
       data ptabm /                                                             
      & 2500,502, 2650,479, 2800,457, 2950,435, 3100,412,
@@ -469,9 +540,6 @@ c 2024 from https://azdor.gov/sites/default/files/2024-01/ind_updates-2401.pdf
      & 2850,256, 2950,234, 3050,212, 3150,189, 3250,167,
      & 3350,145, 3450,123, 3550,100, 3650, 78, 3750, 56, 1e20,0/
 c Family Income Tax Credit from Arizona Form 140 instructions worksheet II.
-c Arizona Standard Deduction Amounts from Form 140 instructions
-      data std/                   
-     3  13850d0,14600d0,15750d0/
       dimension fagm(4),fagh(5)
       data fagm/     20000.0d0,  23600.0d0, 27300.0d0, 31000.0d0/
       data fagh/     20000.0d0,  20135.0d0, 23800.0d0, 25200.0d0,
@@ -484,11 +552,25 @@ c Arizona Standard Deduction Amounts from Form 140 instructions
       credit = 0.d0                                                             
       reduce = 0.d0                                                             
 
-c Capital Gains Deduction
-      cgded=.25*max(0d0,d(70))
-      
-      
-
+c statax projects in 2025 dollars and scales all outputs, including
+c rt. Use actual state-year dollars for Form 140 amounts and steps.
+      lawst=int(d(101))+int(extnd(79))
+      flate=1d0
+      if(lawst.gt.law) then
+         lawf=lawst
+         if(int(extnd(21)).gt.1) lawf=int(extnd(21))
+         flate=xndxa(lawf)/xndxa(law)
+      endif
+      fedagi=cleanfagi(d,c)
+c A.R.S. 43-1022(34). Form 2441 expenses after the earnings
+c test, before the federal dollar cap, less credit received.
+      care=0d0
+      if(lawst.ge.2026.and.sep.eq.1.and.nfedcare(d).gt.0) then
+         allowed=c(53)
+         if(extnd(73).gt.0d0)
+     &      allowed=c(197)*max(0d0,1d0-extnd(57))
+         care=max(0d0,c(254)-allowed)
+      endif
 
 c Exemptions
 c Form 140 Worksheet II counts the filer even if claimed elsewhere.
@@ -497,17 +579,18 @@ c Form 140 Worksheet II counts the filer even if claimed elsewhere.
 c Form 140 box 8 excludes seniors claimed on another return.
       senior=d(9)
       if(d(105).gt.0d0) senior=0d0
-      exemp=2100*senior+1500*d(1)
+      exemp=(2100*senior+1500*d(1))/flate
 
-c AGI (includes exemptions in Arizona)                                                                          
-      agi=c(2)-d(22)-c(79)-cgded-exemp
+c Worksheet II tests Arizona income before exemptions.
+      famagi=c(2)-d(22)-c(79)-cgded-care-bump/flate
+      agi=famagi-exemp
+      tol=childtol(d,c,law,.false.,cgded+care)*flate
 
-c Standard Deduction
-c Form 140 gives the federal basic HOH amount, $23,625 in 2025.
-c The published amounts need no further rounding under option 88.
-      stded = std(law)
-      if(mst.eq.2) stded = 2.d0*std(law)
-      if(mst.eq.4.or.mst.eq.7) stded = zbrack(3,law)
+c A.R.S. 43-1041(H) follows the federal basic deduction.
+      istat=1
+      if(mst.eq.2) istat=2
+      if(mst.eq.4.or.mst.eq.7) istat=3
+      stded=zbrack(istat,lawst)/flate
 
 c Arizona Schedule A, lines 1-3, uses federal Schedule A line 4
 c even when the federal standard deduction is taken.
@@ -522,7 +605,13 @@ c state income tax is an allowable deduction after 1980
          addsen=0
       endif                               
       taxinc=max(agi-deduc-addsen,0.0d0)
-      statax=.025*taxinc              
+      rt=.025d0/flate
+      statax=.025d0*taxinc
+      if(int(extnd(88)).eq.1) then
+         taxable=anint(taxinc*flate+tol)
+         taxinc=taxable/flate
+         statax=anint(taxable/40d0)/flate
+      endif
       taxbc  = statax                
 
 c Credits
@@ -563,30 +652,19 @@ c Family income Credit since 1995 --  non-refundable
         fagi = fagh(itwn(nchild,1,5))
         famlim=240                                         
       endif                                                                     
-      famagi=agi
-      if(d(105).gt.0d0)
-     &   famagi=cleanfagi(d,c)-d(22)-c(79)-cgded
-      if(famagi.le.fagi) famcr=min(famlim,(nchild+filers)*40)
+      if(famagi*flate.le.fagi+tol)
+     &   famcr=min(famlim,(nchild+filers)*40)/flate
 
-c 2019+ Dependent Tax Credit --  non-refundable                                 
-c Form 140 Instructions table 1.
-      pofrac=0d0                                              
-      ctc=25*d(8)                                                 
-      ctc=ctc+75*ndeplt(17,d)
-      cphase = 200000.d0*d(7)
-      if(c(2).gt.cphase) then                                            
-         excess = c(2)-cphase
-         pofrac=twn(rup((excess/1000d0)*.05d0,.05d0),0d0,1d0)
-      endif
-      ctc = max(0.d0,ctc*(1d0-pofrac))                                           
+      call azctc(d,lawst,fedagi*flate,tol,ctc,nyoung)
+      ctc=ctc/flate
       statax = max(0.0d0,statax-famcr-ctc)
 
 c Credit For Increased Excise Taxes  2001+  refunadable                         
       excise = 0.
       numb = int(d(7))                                                     
       if(mst.eq.4.or.mst.eq.7) numb = 2                                       
-      if(d(105).lt.1d0.and.c(2).le.12500*numb) then                                                                
-         excise = min(25.0d0*(d(7)+d(8)),100.0d0)
+      if(d(105).lt.1d0.and.fedagi*flate.le.12500*numb+tol) then
+         excise=min(25d0*(d(7)+d(8)),100d0)/flate
       endif
       credit = pcred+rcred+excise
       statax = statax-credit

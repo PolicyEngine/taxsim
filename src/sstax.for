@@ -128,10 +128,15 @@ c ADDMDX
          c(190)= c(190)+txpo(k)+txph(k)+seo(k)+seh(k)
       enddo
       addmtx=addmedtax(d,emtx)
-c      if(c(190).gt.0d0) c(175)=c(175)+addmtx*c(175)/c(190)
       c(75)=c(75)+addmtx
       c(190)=c(190)+addmtx
       c(180)= addmtx
+c Form 8959 line 13 is the total less line 7 (wages first).
+c Schedule 8812, IRC 24(d)(2): count employee taxes in full and
+c half of both SE taxes. Save this before options 49 and 87.
+      seadd=0d0
+      if(law.ge.2013) seadd=addmtx-addmedtax(d,sum(wage))
+      c(253)=c(190)-.5d0*(c(175)+seadd)
       c(183)=txpo(1)+txph(1)+seo(1)+seh(1)
       c(184)=txpo(2)+txph(2)+seo(2)+seh(2)
       c(205)=totn(1)

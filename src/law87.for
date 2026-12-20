@@ -55,7 +55,7 @@ c Real property taxes paid before the itemized inputs are cleared.
      3addsen,taxin1,eip1,eip2,eip3,busdis,c227,ssbast,ssbass,
      &schedmed,comadd(8),busraw,eldallow,amtphase,propsd,autosd,
      &baseage,careold,capold,eicold,rawcare,raweic,rawrate,
-     &comadd2(5)
+     &comadd2(2),ssmtax,tail(2)
 c 09.07.2016 please do not change the name c150 in law87                        
       dimension d(255),eapct(2001:last),exclds(1990:last)                    
       dimension bbrack(3,1987:last),almsep(1990:last),amtsep(1990:last)         
@@ -348,8 +348,6 @@ c Other adjustments
       if(disab.lt.d(25).and.dislim.gt.0) pdisab=1.                           
       amov = 0.                                                                 
       if(lawyr.ge.1994) amov = d(26)                                         
-c Save the SE tax included in tfica before option 87 replaces setax.
-      actc_seca = setax
       if(extnd(87).gt.0) setax = d(43)
 c sstax computes the 2011-2012 SE deduction separately by spouse.
       seded = .5d0*setax
@@ -1786,9 +1784,7 @@ c precrd. That changes the refund split, not the phaseout.
          endif                                                                  
 c 2021 CTC is refundable and does not depend on taxbc                           
 c Additional Child Tax Credit                                                   
-c Sec. 24(d)(2) counts employee FICA plus half of SE tax even
-c in 2011-2012. tfica includes the full SE tax.
-         ssmtax=tfica-.5d0*actc_seca
+c sstax supplies the section 24(d)(2) payroll amount in ssmtax.
            
          chcred = (1-extnd(15))*chcred 
          if(lawyr.ge.2022) then 
@@ -2477,36 +2473,24 @@ c No limitation in 2010-12 or outside 1991-2017.
       end
 
 c Both ACTC probes start with the same payroll inputs as nlaw.
-      subroutine actcprobe(d,lawyr,step,base,wages,paytax)
+      subroutine actcprobe(d,lawyr,step,wages,paytax)
       implicit double precision (a-h,o-z)
-      dimension d(255),base(255),wages(255),paytax(255)
+      dimension d(255),wages(255),paytax(255)
       wages = d
       wages(85) = d(85) + step
       wages(11) = d(11) + step
       wages(159) = d(159) + step
       paytax = 0d0
       call sstax(wages,paytax,lawyr)
-c Schedule 8812 worksheet (2023, p. 9) counts half of Form 8959
-c line 13. Slot 180 includes both lines 7 and 13. Remove half
-c the change in line 13 from the probe, leaving base tax intact.
-      if(lawyr.ge.2013) then
-         pay = max(0d0,d(85)) + max(0d0,d(86))
-         extra = max(0d0,wages(85)) + max(0d0,wages(86))
-         sebase = base(180) - addmedtax(d,pay)
-         seprobe = paytax(180) - addmedtax(wages,extra)
-         paytax(190) = paytax(190) - .5d0*(seprobe-sebase)
-      endif
       end
 
-c Schedule 8812 Part II-B: employee tax plus half of regular SE
-c tax. Measure the change before option 87 can replace setax.
+c Schedule 8812 Part II-B uses the same payroll base as the refund.
       double precision function actcpayrate(d,lawyr,base)
       implicit double precision (a-h,o-z)
       dimension d(255),base(255),wages(255),paytax(255)
       parameter (step=.01d0)
-      call actcprobe(d,lawyr,step,base,wages,paytax)
-      actcpayrate = 100d0*((paytax(190)-base(190))
-     &              -.5d0*(paytax(175)-base(175)))/step
+      call actcprobe(d,lawyr,step,wages,paytax)
+      actcpayrate = 100d0*(paytax(253)-base(253))/step
       end
 
 c The AMT bracket alone misses preferential gains, the QBI income
@@ -2518,7 +2502,7 @@ c at one cent more primary wages, holding the state deduction fixed.
       dimension d(255),wages(255),base(255)
       parameter (step=.01d0)
       base = c
-      call actcprobe(d,lawyr,step,base,wages,c)
+      call actcprobe(d,lawyr,step,wages,c)
 c Apply option 49 after payroll, as on the base return.
       if(i.gt.0) wages(i) = 0d0
       if(i.eq.12) wages(176) = 0d0

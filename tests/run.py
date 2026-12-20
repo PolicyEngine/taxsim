@@ -1788,6 +1788,30 @@ def check_wage_rate_reports(exe):
         if not gap and label in report:
             raise ValueError(f"Unexpected {label} for:\n{request}")
 
+    # Section 170 limits. The analytical rate must match the extra
+    # dollar of wages, including at ties and on Form 4726.
+    check(1971, 100000, 42, charprop=40000)
+    check(1972, 100000, 35, charprop=40000)
+    check(1972, 80000, 36.42, intrec=20000, charprop=40000)
+    check(1980, 80000, 34.97, intrec=20000, charother=40000)
+    check(1980, 100000.20, 50, charprop=30000.06)
+    check(1980, 100000, 35, charcash=20000, charprop=40000)
+    check(1980, 100000, 25, charcash=30000, charprop=30000)
+    check(1985, 100000, 40.8, charprop=40000, opt1=51, opt1v=1)
+    check(1986, 100000, 33.6, charprop=40000)
+    # Form 4625 adds 15% of the change in the preference.
+    for year in (1976, 1977, 1978):
+        check(year, 100000, 20.7, charprop=40000, otheritem=50000)
+    # Form 6251. Through 1982 the adjusted deduction preference
+    # cancels the growth in gifts when it binds.
+    for year, rate, pref_rate in ((1980, 17.5, 10), (1982, 14, 8)):
+        check(year, 0, rate, ltcg=250000, charprop=40000)
+        check(year, 0, pref_rate, ltcg=250000, charprop=40000, otheritem=60000)
+    for year in range(1983, 1987):
+        check(year, 100000, 14, otheritem=50000, charprop=40000)
+    check(1985, 100000, 10, otheritem=50000, charcash=30000, charother=30000)
+    check(1986, 1000, 21, ui=30000, ltcg=100000, charprop=40000)
+
     # General credit grows by 2% while elderly credit phases out (#241 adds rold).
     check(1977, 8000, 26.5, page=70, mtr=11, gap=-2.0)
     # The first cent offsets the loss. Only $0.99 earns the 20% credit.

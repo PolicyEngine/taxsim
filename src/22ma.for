@@ -523,7 +523,9 @@ c Part 4 of MA Schedule B (changes done 10/8/2020)
       endif        
 c Total taxable B income                                                        
       taxbin = tbinc2 + tbinc3
-      if(law.eq.2001) taxbin= max(0.0d0,taxbin-d(58)-d(59))               
+c St. 2001 c. 136: apply section 170 limits even when
+c the federal return takes the standard deduction.
+      if(law.eq.2001) taxbin=max(0d0,taxbin-c(23))
 c State Tax on B income (5%)                                                    
       if(law.ne.1989) then                                                      
         statxb=tab89(law)*max(0.d0,taxbin-excxmpd)  

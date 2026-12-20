@@ -241,23 +241,7 @@ c in the Form 6251 preference even with whole-dollar expenses.
       if (edical.lt.0.) edical = 0.                                             
       if (lawyr.le.1982) edical = edical+hins                                   
       schedmed = edical
-c Charity                                                                       
-      unchar = 0.                                                               
-      cash = d(58)                                                           
-      asset = d(59)+d(60)                                                 
-      if (agi.lt.0.) then                                                       
-         cash = 0.                                                              
-         asset = 0.                                                             
-      else                                                                      
-         if (cash.gt..5*agi) then                                               
-            cash = .5*agi                                                       
-            asset = 0.                                                          
-         else                                                                   
-            unchar = .5*agi - cash                                              
-            asset = min(asset,.5*agi,unchar)                                    
-            asset = max(0.0d0,asset)                                            
-         endif                                                                  
-      endif                                                                     
+      call pre87gifts(d,lawyr,agix,cash,asset,giftpct)
       char = cash+asset                                                         
 c Political Contributions                                                       
       polcon = min(100.0d0,d(65))                                            
@@ -289,14 +273,18 @@ c  Difference3
 c                                                                               
       cded = 0.                                                                 
       excess = 0.                                                               
-      charni = 0.                                                               
-      if (in(lawyr,1982,1983))                                                  
-     &    charni = .25*min(100.0d0/sepret,char)                                 
-      if (lawyr.eq.1984)                                                        
-     &    charni = .25*min(300.0d0/sepret,char)                                 
-      if (lawyr.eq.1985) charni = .5*char                                       
-      if(extnd(55).gt.0) charni = 0.                                            
-      if (lawyr.eq.1986) charni = char                                          
+      stdpct=0d0
+      if(in(lawyr,1982,1984)) stdpct=.25d0
+      if(lawyr.eq.1985) stdpct=.5d0
+      if(extnd(55).gt.0) stdpct=0d0
+      if(lawyr.eq.1986) stdpct=1d0
+      charni=stdpct*char
+      if(in(lawyr,1982,1984)) then
+         giftlim=100d0/sepret
+         if(lawyr.eq.1984) giftlim=300d0/sepret
+         charni=stdpct*min(char,giftlim)
+         if(char.ge.giftlim) stdpct=0d0
+      endif
 c     if(d(4).eq.-1) zbr = 0.                                                
 c     if(d(4).eq.-2) deduc = 0.                                              
       ungift = 0d0
@@ -402,21 +390,11 @@ c Medical deduction marginal rate
          if(d(48).gt..01*agix) rdical=.06*rgrate                             
         endif                                                                   
       endif                                                                     
-c Charitable contributions marginal rate                                        
-      rchar=0.                                                                  
-      pchar=0.                                                                  
-      if(cded.gt.0..and.char.gt.0.and.agi.gt.0.) then                           
-        if(d(58).gt..5*agi) then                                             
-         rchar=.5*rgrate                                                        
-         pchar=1.                                                               
-        else                                                                    
-         if(.5*agi.lt.d(59)+d(60).or.                                     
-     &    (unchar.lt.d(59)+d(60).and.unchar.gt.0.))then                   
-          rchar=.5*rgrate                                                       
-          pchar=1.                                                              
-         endif                                                                  
-        endif                                                                   
-      endif                                                                     
+c Nonitemizers get only the year's share of allowable gifts.
+      if(cded.eq.0d0) giftpct=giftpct*stdpct
+      if(char.eq.0d0) giftpct=0d0
+      pchar=0d0
+      if(giftpct.gt.0d0) pchar=1d0
 c Disability marginal rate                                                      
       pdisab=0.                                                                 
       rdisab=0.                                                                 
@@ -439,6 +417,7 @@ c while increasing the two-earner deduction by 5 or 10 cents.
       dss = dss*dagi
       rssa = rgrate*dss
       dagi = dagi+dss-dtwo
+      rchar=giftpct*rgrate*dagi
       rate = dagi*rgrate+rdical-rchar-rcasu
       addtax=0.                                                                 
 c   Alternative computation of tax (for capital gains)                          
@@ -714,7 +693,7 @@ c In 1978 line 24 limits the tax removed if line 7 exceeds 18.
       endif                                                                     
       taxbc = altax                                                             
       if(lawyr.le.1981.and.int(calt).eq.1.and.acgtax.lt.regtax.                      
-     & and.pira.eq.0) rate=garb*100*(1+pdical*.03-pchar*.5+punemp*.5)           
+     & and.pira.eq.0) rate=garb*100*(1+pdical*.03-giftpct+punemp*.5)
 c Marginal Tax Rate on Maximum Tax on Earned Income                             
       petax=0                                                                   
       retax=0.                                                                  
@@ -728,7 +707,13 @@ c fixed within each step; in 1977 and default mode it varies.
      &      dservice=1d0-(agi-psinc)*(agi-taxy)/(agi*agi)
 c In 1981 lines 17-20 reduce only the schedule portion.
          schedrate=regrat-z*dservice
-         if(lawyr.eq.1981) schedrate=.9875d0*schedrate
+         giftrt=regrat-z*eratio
+         if(lawyr.eq.1981) then
+            schedrate=.9875d0*schedrate
+            giftrt=.9875d0*giftrt
+         endif
+c The gift changes taxable income at the current service share.
+         giftrt=100d0*(giftrt+.5d0*eratio)
          retax=100d0*(schedrate+.5d0*dservice)
          if(int(calt).eq.3) then
             dcgtx3=0d0
@@ -739,13 +724,16 @@ c In 1981 lines 17-20 reduce only the schedule portion.
             if(lawyr.eq.1978.and.eti.gt.cg1+zbr) then
 c Line 24 cap: altax = eacc + .5*(cg1+zbr-ebot) + cgtx2 + cgtx3.
                retax=100d0*(.5d0+dcgtx3)
+               giftrt=retax
             else
                dcgtx1=0d0
                if(cg1.gt.0d0) dcgtx1=garb1
-               retax=retax-100d0*(regrat-dcgtx1-dcgtx3)
+               savingrt=100d0*(regrat-dcgtx1-dcgtx3)
+               retax=retax-savingrt
+               giftrt=giftrt-savingrt
             endif
          endif
-         if(pira.eq.0) rate=retax+pdical*rdical-pchar*.5*retax                  
+         if(pira.eq.0) rate=retax+pdical*rdical-giftpct*giftrt
          if(pira.eq.1.0d0) rate=retax+rira                                      
       endif                                                                     
 c Pre-credit wage bracket for state percentage taxes (c(141)) and
@@ -1121,6 +1109,15 @@ c flooring at zero. Only a gain deduction changes Schedule R AGI.
                if (lawyr.eq.1977) cr77(5) = 0.d0
                addmin = min77(base,pref,offset,exemps,cr77,
      &                     eldfull,taxbc,regtax,sepret,nfile)
+c Form 4625 line 1(a). Gifts raise the preference while
+c the 60% floor rises with AGI. Above AGI, the cap binds.
+               if(addmin.gt.0.and.d(81).le.0.and.exded.gt.0) then
+                  rpref=giftpct-.6d0
+                  if(deduc-edical-casu.gt.agi) rpref=.4d0
+                  if(base.lt.0) rpref=rpref+1d0-giftpct
+                  if(offset.gt.10000d0/sepret) rate=.925d0*rate
+                  rate=rate+15d0*dagi*rpref
+               endif
                tax = tax+addmin
             endif
          else
@@ -1142,23 +1139,6 @@ c line 26 to AMTI. Line 23 still removes the full net gain.
            almtax = max(0.0d0,almtax-d(39)-addmin-tax)                       
            almtax = max(0.d0,almtax-d(34)-amtcr)
            tax = tax+almtax+addmin                                              
-           if(almtax.gt.0) then                                                 
-              if(alminy.gt.20000/sepret) almrat=.1d0                            
-              if(alminy.gt.60000/sepret) almrat=.2d0                            
-              if(alminy.gt.100000/sepret) almrat=.25d0                          
-           endif                                                                
-           rach=0.                                                              
-           raed=0.                                                              
-           raira=0.                                                             
-           if(cded.lt.1.and.taxinc.eq.0.                                        
-     & and.((asset.gt.0.and.asset.lt.d(59)+d(60)).or.                     
-     & d(58).gt..5*agi.and.agi.gt.0)) rach=-.5*almrat                        
-           if(pdical.eq.1.and.cded.lt.1.and.taxinc.eq.0) then                   
-              raed=.03*almrat                                                   
-              if(d(48).gt..01*agix) raed=.04*almrat                          
-           endif                                                                
-c          if(iralim.gt.0.and.taxinc.eq.0) raira=-almrat                        
-           almrat=almrat+rach+raed+raira
          endif                                                                  
          if(addmin.gt.0.and.d(81).gt.offset.and.
      &  offset.gt.10000/sepret) rate=rate*(1-.15*.5)
@@ -1184,16 +1164,6 @@ c         credm = chcr+candid+elder+d(38)
          almtax = amt79(alminy,sepret,lawyr)
          almtax=max(0.d0,almtax-taxaft-addmin-d(39)-amtcr)
          tax=tax+almtax                                                         
-         almr=0.                                                                
-         if(almtax.gt.0..and.alminy.gt.20000/sepret) almr=.1                    
-         if(almtax.gt.0..and.alminy.gt.60000/sepret) almr=.2                    
-         pexc = 0.                                                              
-         if(excess.gt.0) pexc = 1.                                              
-         pexded=0.                                                              
-         if(exded.gt.0.and.prfddy.gt.0) pexded = 1.                             
-         almrat=almr*(1-pexc*(pchar*.5-pdical*.03)                              
-     &         +pexded*(pchar*.5-.6*(1+pdical*.03)))                            
-         if(zbr.gt.0)  almrat=almrat-almr*(1+pdical*.03)                        
       endif                                                                     
       if (lawyr.ge.1983) then                                                   
          if(mstat.eq.1.or.mstat.eq.4.or.mstat.eq.7) then                        
@@ -1214,7 +1184,6 @@ c         credm = chcr+candid+elder+d(38)
          alminy = max(0.0d0,agi-prfded+pref)                                    
          almtax = .2*max(0.0d0,alminy-offset)                                   
          if(almtax.gt.0) almrat=.2d0                                            
-         if(cded.lt.1.and.zbr.gt.0) almrat = 0.                                 
          if ((almtax-d(34)).gt.tax.and.almtax.gt.0.) then                    
             tax = almtax -min(almtax,d(34))                                  
          endif                                                                  
@@ -1287,22 +1256,17 @@ c With a positive preference, prfddy floors adjusted AGI at zero.
       ralm=0.                                                                   
       if(almtax.gt.0) palm= 1                                                   
       if(palm.gt.0.) then                                                       
-        ralm=almrat*(1+.5*pssa)*100                                             
-        if(punemp+pssa.le.0.and.pira.gt.0.and.pchar+pdical.le.0..and.           
-     &   cded.gt.0) ralm=0.                                                     
+c Form 6251 uses Schedule A gifts, plus nonitemizer gifts
+c only in 1986. Through 1982 the adjusted deduction preference
+c adds back the increase in gifts when it binds. amtrt already
+c includes the corresponding reduction for adjusted AGI.
+        if(lawyr.le.1982) almrat=amtrt
+        rach=0d0
+        if(cded.gt.0d0.or.lawyr.eq.1986) then
+           if(lawyr.ge.1983.or.exded.le.amtol) rach=giftpct
+        endif
+        ralm=almrat*dagi*100
         rate=ralm+reic                                                          
-        if(zbr.gt.0.and.lawyr.lt.1982)then                                      
-              rate=0.                                                           
-              if(peic.eq.1) rate=reic                                           
-        endif                                                                   
-        if(zbr.eq.0)rate=ralm+reic                                              
-        if(cded.gt.0.and.char.gt.0.and.agi.gt.0.and.lawyr.ne.1982)then          
-         if(d(58).gt..5*agi)  rate=.5*rate                                   
-         if(d(58).lt..5*agi.and.                                             
-     &      (.5*agi.lt.d(59)+d(60).or.                                    
-     &        (unchar.lt.d(59)+d(60).and.unchar.gt.0.)))                  
-     &     rate=.5*rate                                                         
-        endif                                                                   
       endif                                                                     
       if(palm.gt.0.and.cded.gt.0..and.pdical.gt.0.and.agi.gt.0.) then           
           if(lawyr.ge.1983) then                                                
@@ -1313,8 +1277,8 @@ c With a positive preference, prfddy floors adjusted AGI at zero.
              if(d(48).gt..01*agix) rate=rate*(1+.04)                         
           endif                                                                 
       endif                                                                     
-      if(palm.gt.0.and.pira.gt.0) rate=reic                                     
-      if(palm.gt.0.and.punemp.gt.0.and.agi.gt.0.) rate=1.5*ralm                 
+c dagi already includes the IRA and unemployment adjustments.
+      if(palm.gt.0) rate=rate-ralm*rach
 c  taxsoi is the SOI definition of Total Tax, it does not include the           
 c  refundable portion of the EITC                                               
       eitc = earncr                                                             

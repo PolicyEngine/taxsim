@@ -171,24 +171,7 @@ c medical deductions
       if (lawyr.ge.1977)                                                        
      &edical = max(0.0d0,drugs+d(49)-.03*agix+d(47)-hins)                 
       edical=edical+hins                                                        
-c charity                                                                       
-      alim50 = .5*agix
-      unchar = 0.
-      cash = d(58)
-      asset=d(59)+d(60)                                                          
-      if(agi.lt.0) then                                                         
-        cash = 0.                                                               
-        asset = 0.                                                              
-      else                                                                      
-        if(cash.gt.alim50) then                                                 
-          cash = alim50                                                         
-          asset = 0.                                                            
-        else                                                                    
-          unchar = alim50-cash                                                  
-          asset = min(asset,alim50,unchar)                                      
-          asset = max(0.0d0,asset)                                              
-        endif                                                                   
-      endif                                                                     
+      call pre87gifts(d,lawyr,agix,cash,asset,giftpct)
       char = cash + asset                                                       
 c  casualty or theft loss                                                       
       cas = d(61)                                                            
@@ -474,8 +457,9 @@ c  Maximum tax on earned income, d94 is personal service income
         if (lawyr.eq.1977.or.lawyr.eq.1978)                                     
      &  call tax77(etinc,sepret,nfile,z,partax)                                 
         if (lawyr.eq.1979) call tax79(etinc,sepret,nfile,z,partax)              
-        if(lawyr.ge.1972) etax = regtax - partax + .5*etop +eacc                
-        if(lawyr.eq.1971) etax = regtax - partax + .6*etop +eacc                
+c Form 4726: use the same maximum rate for tax and its slope.
+        earnedrt=merge(.6d0,.5d0,lawyr.eq.1971)
+        etax=regtax-partax+earnedrt*etop+eacc
       endif                                                                     
  444  continue                                                                  
 c   Income Averaging 1960-79                                                    
@@ -559,21 +543,11 @@ c IRA marginal rate
          pira=1.                                                                
          rira = -rgrate                                                         
       endif                                                                     
-c Charitable contributions marginal rate                                        
-      rchar=0.                                                                  
-      pchar=0.                                                                  
-      if(cded.gt.0..and.char.gt.0.and.agi.gt.0.) then                           
-        if(cash.gt..5*agi) then                                                 
-         rchar=.5*rgrate                                                        
-         pchar=1.                                                               
-        else                                                                    
-         if(.5*agi.lt.d(59)+d(60).or.                                     
-     &    (unchar.lt.d(59)+d(60).and.unchar.gt.0.))then                   
-          rchar=.5*rgrate                                                       
-          pchar=1.                                                              
-         endif                                                                  
-        endif                                                                   
-      endif                                                                     
+c Only itemizers deduct gifts in these years.
+      if(cded.eq.0d0) giftpct=0d0
+      pchar=0d0
+      if(giftpct.gt.0d0) pchar=1d0
+      rchar=giftpct*rgrate*(1d0-pira)
 c The 1976 general credit uses taxable income after the
 c standard deduction. Its percentage starts at the floor and
 c stops at the ceiling on the next dollar of income.
@@ -626,31 +600,32 @@ c Medical deduction marginal rate
       rate=rgrate+rira+rdical-rchar-rzbr                                        
       if(lawyr.le.1981.and.int(calt).eq.1.and.acgtax.lt.regtax.                      
      & and.pira.eq.0) then                                                      
-         rate=garb1*100*(1+pdical*.03-pchar*.5)                                 
+         rate=garb1*100*(1+pdical*.03-giftpct)
          if(lawyr.ge.1977)                                                      
-     &    rate=(garb1+garb-garb2)*100*(1+pdical*.03-pchar*.5)                   
+     &    rate=(garb1+garb-garb2)*100*(1+pdical*.03-giftpct)
       endif                                                                     
 c Marginal Tax Rate on Maximum Tax on Earned Income                             
       petax=0                                                                   
       retax=0.                                                                  
       if((int(calt).eq.2.or.int(calt).eq.3).and.agi.gt.0) then                            
          petax=1.                                                               
-c        f= (taxinc+psinc)/agi -taxinc*psinc/(agi*agi)                          
-c        retax=(f*(regrat-z+.5)+(1-f)*regrat)*100                               
-c        retax=100*(regrat-z+.5+(agi-psinc)*(agi-taxinc)*(z-.5)/                
-c    &(agi*agi))                                                                
          rpref=0.                                                               
          if(lawyr.le.1978.and.exded.gt.0) then                                  
            rpref=-.6                                                            
            if(edical.gt.0) rpref=-.57                                           
            if(exded.gt..4*agi) rpref=.4                                         
          endif                                                                  
-         retax=100*(regrat-z+.5+(z-.5)*((agi-psinc)*(agi-taxinc)/               
-     &(agi*agi)+rpref))                                                         
-c        if(lawyr.eq.1979.and.regrat.eq.z) retax=100*(regrat-z+.5)              
-         if(int(calt).eq.3)                                                          
-     &  retax=retax-100*max(0.0d0,regrat-garb1)                                 
-         if(pira.eq.0) rate=retax*(1+pdical*.03-pchar*.5)                       
+         retax=100*(regrat-z+earnedrt+(z-earnedrt)*
+     &         ((agi-psinc)*(agi-taxinc)/(agi*agi)+rpref))
+c The extra deduction reduces taxable income at a fixed
+c earned-income share. Only the wage changes that share.
+         giftrt=100d0*(regrat+(earnedrt-z)*eratio)
+         if(int(calt).eq.3) then
+            savingrt=100d0*max(0d0,regrat-garb1)
+            retax=retax-savingrt
+            giftrt=giftrt-savingrt
+         endif
+         if(pira.eq.0) rate=retax*(1+pdical*.03)-giftpct*giftrt
          if(pira.eq.1) rate=retax+rira                                          
       endif                                                                     
 c Tax Surcharge                                                                 
@@ -941,7 +916,7 @@ c long-term gain omits any gain reclassified by section 163(d).
      & (addmin.gt.0.and.offset.eq.10000/sepret)))  rate=ralm+reic               
            if(palm.gt.0.and.addmin.gt.0.and.offset.gt.10000/sepret)             
      &rate=ralm+100*rdical                                                      
-           if(palm.gt.0.and.pchar.gt.0) rate=.5*ralm                            
+           if(palm.gt.0.and.pchar.gt.0) rate=(1-giftpct)*ralm
            if(pzbr.gt.0.and.palm.gt.0) rate=reic                                
       endif                                                                     
       if (lawyr.ge.1969.and.lawyr.le.1978) tax = tax + addmin                   
@@ -952,8 +927,7 @@ c long-term gain omits any gain reclassified by section 163(d).
 c The preference falls by 60% of additional AGI unless the
 c adjusted deductions grow or are limited to AGI.
         if(lawyr.eq.1976.and.exded.gt.0.and.pira.eq.0) then
-          rpref = -.6d0
-          if(d(58)+d(59)+d(60).gt..5d0*agi) rpref = -.1d0
+          rpref = giftpct-.6d0
           if(adjded.gt.agi) rpref = .4d0
           rate = rate+15.d0*rpref
         endif
@@ -975,6 +949,30 @@ c  refundable portion of the EITC
       if(palm.gt.0) ralm = ralm - rgrate                                        
       return                                                                    
       end                                                                       
+
+c PL 91-172 sec. 201, Reg. 1.170A-8(d). Both property slots
+c are appreciated property. Apply their shared limit from 1970,
+c then allow only the room left after cash under the total cap.
+      subroutine pre87gifts(d,lawyr,agix,cash,asset,giftpct)
+      implicit none
+      integer lawyr
+      double precision d(255),agix,cash,asset,giftpct,limit,tol
+      limit=.5d0*agix
+      cash=min(d(58),limit)
+      asset=max(0d0,d(59)+d(60))
+c giftpct is the increase in allowable gifts per extra AGI
+c dollar. At a tie the smaller increase controls. Allow for
+c roundoff in the comparison without rounding the deduction.
+      tol=64d0*epsilon(agix)*agix
+      giftpct=0d0
+      if(lawyr.ge.1970) then
+         if(asset.gt..3d0*agix+tol) giftpct=.3d0
+         asset=min(asset,.3d0*agix)
+      endif
+      if(d(58)+asset.gt.limit+tol) giftpct=.5d0
+      asset=min(asset,limit-cash)
+      if(agix.le.0d0) giftpct=0d0
+      end
 
 c Schedule R for states. Use federal AGI, nontaxable benefits
 c and the room left by that year's credit worksheet. Consistent with

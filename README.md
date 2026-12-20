@@ -96,10 +96,11 @@ An omitted or zero `mtr` selects the default of 85 (taxpayer wages).
 Use `charcash` for gifts to public charities. TAXSIM assumes eligible
 cash gifts and the 2020–21 qualified contribution election. For federal
 tax, TAXSIM pools `charprop` and `charother` as gifts of appreciated
-property and applies a shared 30% limit starting in 1987. Some state
-routines treat the slots differently. For example, TAXSIM's
-[2001 Massachusetts calculation](src/22ma.for#L480) deducts `charprop`
-but omits `charother`, even though both qualify under the same rules.
+property and applies a [shared 30% AGI limit](https://www.law.cornell.edu/cfr/text/26/1.170A-8#d)
+starting in 1970. In 1970–86, cash gifts count first toward the 50%
+overall limit. [Massachusetts in 2001](https://malegislature.gov/Laws/SessionLaws/Acts/2001/Chapter136)
+uses federally allowable gifts even when the federal return takes the
+standard deduction.
 
 Enter nonnegative amounts for the current year. TAXSIM does not track
 carryovers between returns. Exclude those same gifts from `otheritem`,

@@ -1009,16 +1009,13 @@ c gross items omit the gifts saved in c(231).
          other = other+c(231)
       endif
 c M1SA and M1M use section 170 limits on Form M1 line 1.
-c The inputs do not identify the recipient or property type.
-c Use TAXSIM's federal-year convention for noncash gifts (59)
-c and carryovers (60) together: the balance of 50% through 1986,
-c also capped at 30% from 1987.
+c Both property slots share the 30% limit, including when
+c option 79 pairs M1SA with a pre-1987 federal return.
       if(law.ge.2018) then
          other = other-gifts
          base = max(0d0,c(2))
          cash = max(0d0,d(58))
-         asset = min(.5d0*base,max(0d0,d(59)+d(60)))
-         if(ifed.ge.1987) asset = min(asset,.3d0*base)
+         asset = min(.3d0*base,max(0d0,d(59)+d(60)))
 c Elected 2021 cash comes last. Laws 2023 ch. 1 sec. 24
 c excludes the CARES Act suspension only for 2020.
          if(law.eq.2021) then

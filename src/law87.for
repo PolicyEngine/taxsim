@@ -746,6 +746,10 @@ c States read Form 1040 line 10b in c(235).
          comadd(5) = min(300.d0/sepret,d(58))
          agi  = agi - comadd(5)
          yad = yad - comadd(5)
+c Form 2441 and the CTC/ODC worksheet use line 11 AGI, after line 10b.
+         phagi=phagi-comadd(5)
+         if(int(extnd(88)).eq.1)
+     &      agitol=agitol+64d0*epsilon(phagi)*comadd(5)
       endif
       exemps = d(7)+d(8)                                                  
 c No exemption for dependent returns                                            
@@ -1557,12 +1561,9 @@ c For the rate, only the primary earner's wages increase.
       endif
       chr = 0.                                                                  
       if(int(extnd(88)).eq.1) then
-         careagi=phagi
-c The 2020 cash gift deduction reduces AGI after phasebase.
-         if(lawyr.eq.2020) careagi=careagi-comadd(5)
-         chr=cdccrate(lawyr,careagi,agitol)
+         chr=cdccrate(lawyr,phagi,agitol)
          if(lawyr.lt.1998)
-     &      careup=careup*cdccrate(lawyr,careagi+dagidw,agitol)
+     &      careup=careup*cdccrate(lawyr,phagi+dagidw,agitol)
       else if(lawyr.lt.1998) then
 c Exclude the CSV dividend adjustment from the table comparison.
          careagi=agi

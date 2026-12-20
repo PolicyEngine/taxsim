@@ -652,12 +652,6 @@ c amounts, including any AGI-limited gifts and taxable benefits.
             scale=agiscale+abs(work(23))+abs(trial(56))
      &         +abs(trial(66))
      &         +abs(work(97))
-c The casualty deduction in work(30) has no separate result slot.
-            casualty=max(0d0,trial(61)-100d0)
-            casualty=max(0d0,casualty-.1d0*max(0d0,work(2)))
-            if(lawyr.eq.2009) casualty=max(0d0,
-     &         trial(61)-max(500d0,.1d0*work(2)))
-            scale=scale+casualty
          endif
 c Virginia removes only state and local income taxes, not elected
 c federal general sales taxes (VA Tax Bulletin 05-1; VA Sch A line 18).
@@ -668,12 +662,15 @@ c c(24) is after federal section 68. Remove only the surviving
 c share of income tax. c(34) includes the 2006-09 phase-down.
             tx=vinc
             if(in(law,1991,2009).or.in(law,2013,2017)) then
-               base=c(30)-c(20)-d(53)-d(57)-d(168)
+c Form 760 worksheet line 3. Federal c(35) already excludes
+c medical, casualty and gambling losses and the investment
+c interest allowed by Form 4952, which can be less than d(57).
+               base=c(35)
                if(base.gt.0d0) then
                   frac=c(34)/base
 c Form 760 worksheet, Part B (verified from 1995).
                   if(law.ge.1995.and.c(34).gt.0d0) then
-                     denom=work(30)-work(20)-d(53)-d(57)-d(168)
+                     denom=work(35)
                      scale=scale+abs(work(215))+abs(trial(51))
      &                    +abs(trial(54))
                      if(lawyr.eq.2009.or.lawyr.eq.2010)
@@ -717,6 +714,12 @@ c in Part B. Only line 11 rounds to three decimals.
             other=max(0d0,other-work(20)-d(53)-d(57)-d(168))
             tx=min(vinc,10000d0/sep)
             base=other+tx
+c The casualty deduction in work(30) has no separate result slot.
+            casualty=max(0d0,trial(61)-100d0)
+            casualty=max(0d0,casualty-.1d0*max(0d0,work(2)))
+            if(lawyr.eq.2009) casualty=max(0d0,
+     &         trial(61)-max(500d0,.1d0*work(2)))
+            scale=scale+casualty
             scale=scale+abs(d(51))+abs(d(54))+abs(tx)+agithd
             tol=64d0*epsilon(1d0)*(agiscale+agithd)
             excess=max(0d0,work(2)-agithd)

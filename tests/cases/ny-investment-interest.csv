@@ -4,8 +4,8 @@ taxsimid,year,state,mstat,page,pwages,intrec,dividends,stcg,ltcg,otherprop,mortg
 # 556-558 Reverse direction, NY 2017 IT-201-D line 9, v35 $20,000.
 # 401-402 and wage controls 404-405. IT-196 (2020) lines 2 and 26
 # use $80,000. $1,600 miscellaneous and $8,000 medical each save 0%.
-# 403 Same law for casualty worksheet line 17, 0%. Federal amount
-# already in c(30) leaves an inherited -0.75% (#463).
+# 403 Casualty worksheet line 17 also uses $80,000. The $8,100
+# loss leaves no NY deduction after $100 and the 10% floor (#463).
 # 555 IT-196 (2025) line 47 uses half the gift, $50,000. Replacing
 # the $8,000 standard deduction saves $4,326, srate -4.326%.
 # 561-562 1986 excludes the dividend mill. At the NY 2018 tie,

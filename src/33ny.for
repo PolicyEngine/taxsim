@@ -251,11 +251,21 @@ c Schedule A includes gross expenses instead of c(97).
          if(d(101).ge.1977) fedmed=c(230)
          base=base-fedmed-c(97)+edical+stmisc
          base=base-(c(23)-gifts)
+c IT-196 casualty worksheet line 17 uses recomputed AGI.
+c Replace the loss in c(30). Federal Schedule A used AGI
+c before line 10b and New York's Form 461 adjustment.
+         if(law.eq.2020.and.d(101).eq.2020) then
+            fedbase=max(0d0,c(2)+c(235)-c(226))
+            fedcas=max(0d0,d(61)-100d0-.10d0*fedbase)
+            casu=max(0d0,d(61)-100d0-.10d0*agix)
+            base=base-fedcas+casu
+         else
+            casu=max(0d0,d(61)-100d0-.10d0*max(0d0,c(2)-divoff))
+         endif
 c Line 40 includes uncapped taxes. Medical, allowed investment
 c interest c(236), casualty and gambling losses are outside 80%.
          m=int(filing(mst,1.,2.,3.,4.))
          excess=max(0d0,fagi-threshold(m,law))
-         casu=max(0d0,d(61)-100d0-.10d0*max(0d0,c(2)-divoff))
          subject=max(0d0,base+tax-edical-c(236)-casu-d(168))
 c IT-196 line 16a excludes elected cash from the line 40 limit.
 c Assume all cash qualifies. Noncash gifts count toward AGI first.

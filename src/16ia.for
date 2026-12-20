@@ -265,11 +265,13 @@ c Itemized Deductions
 c IA 1040 Schedule A line 12 uses federal allowed interest.
          deduc1=char+d(51)+d(54)+d(56)+tmisc+c(236)+d(66)+d(26)
          deduc2 = casu+edical+d(53)                                          
-         deducp = deduc1+deduc2                                                 
-         dlim1 = .03*max(0.0d0,agi-phas92)                                      
-         dlim2=.8d0*max(0d0,deduc1-c(236)-d(168))
-         dedphs = min(dlim1,dlim2)                                              
-         deduc1 = deduc1 - dedphs                                               
+c 2018 IA Schedule A line 26 uses IA 104. In 2019 line 21
+c sums deductions without the high-income reduction.
+         if(law.eq.2018) then
+            dlim1=.03d0*max(0d0,agi-phas92)
+            dlim2=.8d0*max(0d0,deduc1-c(236)-d(168))
+            deduc1=deduc1-min(dlim1,dlim2)
+         endif
          xitded = max(0.0d0,deduc1+deduc2)                                      
       elseif(law.ge.2020) then 
 c IA Schedule A lines 1-3 use 7.5% of federal AGI in 2020-22.

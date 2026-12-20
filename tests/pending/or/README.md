@@ -1,26 +1,10 @@
 # Oregon
 
-These focused expectations keep the errors still open after the dependent
-deduction and tax multiplier fixes in #288. Dollar amounts use TAXSIM's
-continuous rates except where the test specifically checks column S.
+The [active cases](../../cases/or-dependent-preferences.md) cover the
+dependent deduction, credit 811 and the option 88 column S tables in
+[#288](https://github.com/PolicyEngine/taxsim/issues/288).
 
-## Single tax table
-
-The [2024 OR-40 instructions, line 20](https://www.oregon.gov/dor/forms/FormsPubs/form-or-40-inst_101-040-1_2024.pdf#page=17)
-say “Use the tax tables to find your tax” below $50,000. On
-`or-dependent-divisor` 1 and `or-dependent-deduction` 6, $2,764 less
-$2,745 is $19. [Column S](https://www.oregon.gov/dor/programs/individuals/Documents/2024%20tax%20tables.pdf#page=1)
-gives $0 from $0 to under $20. Applying 4.75% continuously gives $0.90.
-The remaining wage pairs in `or-dependent-deduction` cover $2,746–$2,763
-with and without option 88. IDs 7–9 enter the next three bands at $20,
-$50 and $100, so column S gives $2, $4 and $7. On `or-dependent-earnings`
-IDs 1 and 4, $650 taxable gives $31 in the $600–$700 band ([2022 p. 23](https://www.oregon.gov/dor/forms/FormsPubs/form-or-40-inst_101-040-1_2022.pdf#page=23),
-[2023 p. 28](https://www.oregon.gov/dor/forms/FormsPubs/form-or-40-inst_101-040-1_2023.pdf#page=28))
-versus $30.88 at continuous rates. The active snapshots
-also track continuous-rate results. These table differences are tracked
-in [PolicyEngine/taxsim#288](https://github.com/PolicyEngine/taxsim/issues/288).
-
-## Retirement credit 811
+## Prior-year kicker (part 2 of #454)
 
 The full-year worksheets in [2022](https://www.oregon.gov/dor/forms/FormsPubs/publication-or-17_101-431_2022.pdf#page=109),
 [2023](https://www.oregon.gov/dor/forms/FormsPubs/publication-or-17_101-431_2023.pdf#page=109),
@@ -37,14 +21,6 @@ someone else can claim the taxpayer.
   [2025 instructions p. 18](https://www.oregon.gov/dor/forms/FormsPubs/form-or-40-inst_101-040-1_2025.pdf#page=18)
   use 9.863% of 2024 liability. TAXSIM estimates both from current
   precredit tax. The active versions use option 27 to omit the kicker.
-* ID 5 has $6,500 Social Security, so the credit is $90. The
-  [2024 table](https://www.oregon.gov/dor/programs/individuals/Documents/2024%20tax%20tables.pdf#page=1)
-  gives $135 before the credit and $45 after it ($46.80 by rates).
-* [2024 OR-17 p. 107](https://www.oregon.gov/dor/forms/FormsPubs/publication-or-17_101-431_2024.pdf#page=107)
-  says “Any net loss from the source is limited to $1,000.” On
-  `or-dependent-divisor` 10 this leaves $15,933 of household income.
-  The $591.03 credit plus the [$249 exemption credit](https://www.oregon.gov/dor/forms/FormsPubs/form-or-40-inst_101-040-1_2024.pdf#page=17)
-  cover the $840 column S tax. Continuous rates give $840.66 (#288).
 
 ## Property tax under the federal standard deduction
 

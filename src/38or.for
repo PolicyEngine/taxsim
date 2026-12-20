@@ -1075,6 +1075,28 @@ c Schedule OR-A line 16, taxable portfolio investments.
       endif
       taxy=taxinc/num
       call look(tab22(1,1,law),taxy,4,n,statx,1d0,0d0,rt,d)
+c OR-40 line 20, column S (single, including dependents, or
+c separate). Keep the schedule rate for v41. The printed tax
+c rounds each bracket's tax separately at the band midpoint.
+      if(extnd(88).eq.1d0.and.(mst.eq.1.or.sep.eq.2)
+     &   .and.taxinc.lt.50000d0) then
+         if(taxinc.lt.20d0) then
+            midpt=10
+         else if(taxinc.lt.50d0) then
+            midpt=35
+         else if(taxinc.lt.100d0) then
+            midpt=75
+         else
+            midpt=100*int(taxinc/100d0)+50
+         endif
+         statx=0d0
+         bottom=0d0
+         do 100 i=1,3
+            top=min(dble(midpt),tab22(1,i,law))
+            statx=statx+anint((top-bottom)*tab22(2,i,law)/100d0)
+            bottom=top
+  100    continue
+      endif
       statax=statx*num
       taxbc = statax                  
 

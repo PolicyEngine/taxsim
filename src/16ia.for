@@ -177,10 +177,15 @@ c 2007-2013 -- Social Security Phase-out
       endif                  
       if(law.le.1987)agi = agi-xjobs(d,law)               
       if(law.ge.1982.and.law.le.1984)agi = agi+c(32)     
-      txp = d(7)                                                             
+c Iowa counts a dependent filing a return as one taxpayer.
+      txp = max(1d0,d(7))
+c 730 IAC 40.10 (1981) excludes $100 of dividends per person.
+c https://www.legis.iowa.gov/docs/publications/IACS/802195.pdf#page=72
       if (law.eq.1981) then                                                     
-        agi = agi+divexc(d,c,law)-twn(d(12)+d(14),0.0d0,          
-     &   100.0d0*txp)                                                           
+c Replace federal combined interest and dividends less the exclusion.
+        div = d(12)
+        if(.not.ispuf) div = div-.001d0
+        agi = agi-c(4)+d(14)+max(0d0,div-100d0*txp)
       endif                                                                     
 c Iowa SECA ALD income adjustment
 c      agi = agi - 0.5 * c(175)
@@ -189,17 +194,20 @@ c Iowa pension exclusion (assuming spouses are same age)
       pension=d(20)+d(72)
       if(max(d(205),d(206)).ge.55) then
          if(in(law,1995,2022)) then
-            penexc = min(d(7)*pen(law),pension)
+c 701 IAC 40.47 gives the 1995, 1998 and 2001 caps by status.
+c https://www.legis.iowa.gov/docs/iac/chapter/12-30-2009.701.40.pdf
+c https://www.legis.iowa.gov/docs/code/2022/422.7.pdf#page=7
+            penexc = min(txp*pen(law),pension)
          elseif(law.ge.2023) then
             penexc=pension
          endif
          agi = agi - penexc
       endif
-c 2009 Iowa doesn't couples with the exclusion of the first $2,400 of
-c unemployment compensation
-      if(law.eq.2009.and.d(82).gt.0) then
-         agi = agi + min(d(82),d(7)*2400)
-      endif
+c Iowa used the 2008 Code. Restore the actual federal exclusion
+c for unemployment compensation (up to $2,400 per recipient).
+c https://www.legis.iowa.gov/docs/code/2009/422.3.pdf
+c https://revenue.iowa.gov/media/2859/download?inline=#page=7
+      if(law.eq.2009) agi = agi + (d(82)-c(78))
 c Federal tax (before refund credits, less AddMedTax,SETax,ctc,chcr) is a deduction
 c [Note: federal tax includes NIIT=c(173) & deds for ctc]
 c IA 1040 lines 27-31 (2021 Expanded Instr. pp.40-42): federal income
@@ -443,13 +451,16 @@ c IA 6251 has no medical adjustment to the 2020 deduction.
          taxbc=min(statj,stath+statw,altaxh+altaxw)+alty
       endif
 c Credits
-c Personal Exemption Credit                                                     
+c Personal credits for single filers, including dependents.
+c 701 IAC 42.2 and Iowa Code 422.12(1)(a).
+c https://www.legis.iowa.gov/docs/publications/IACS/802635.pdf
+c https://www.legis.iowa.gov/DOCS/IACODE/1997/422/12.html
       ndep=d(8)
       if(law.le.1994) then                                                      
-         gcred = (xmp(law)+5.)*(d(7)+d(9)+d(10))
+         gcred = (xmp(law)+5.)*(txp+d(9)+d(10))
          if(nfile.eq.3)gcred = gcred+xmp(law)+5.                                
       else if(law.ge.1995.and.law.le.1997) then                                 
-         gcred = (xmp(law)/2.)*(d(7)+d(9)+d(10))
+         gcred = (xmp(law)/2.)*(txp+d(9)+d(10))
          if(nfile.eq.3)gcred = gcred+xmp(law)/2                                 
       else                                                                      
          xm=xmp(law)
@@ -666,9 +677,9 @@ c Child and Dependent Care parameters from TaxBook
       altax=0d0
       m=int(d(2))
 
-c Step 3 Exemption Credit
-
-      exemp=xmp(1,law)*(d(7)+d(8))+xmp(2,law)*d(9)
+c IA 1040 step 3 allows the $40 credit to dependent filers.
+c https://www.legis.iowa.gov/docs/code/2024/422.12.pdf
+      exemp=xmp(1,law)*(max(1d0,d(7))+d(8))+xmp(2,law)*d(9)
       if(m.eq.4) exemp=exemp+xmp(1,law)
 
 c Step 4 Iowa Taxable Income

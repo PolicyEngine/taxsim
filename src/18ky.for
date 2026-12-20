@@ -13,14 +13,11 @@ c adjustment retire just extended as is.
       common/mrhc/mrh
       dimension d(255),c(255)                                           
       double precision lowcrd                                            
-      integer count,sep                                                         
       common/uisplitc/uisplit
       dimension dd(255),cc(255)
-      logical in,spl,bycol,uisplit
-      dimension rate(2018:last)
+      logical in,uisplit
       dimension gap1(2,11),gap2(2,11),gap3(2,11)                                
-      dimension tab(2,5),ch(1982:1986,2),ded(1977:last),                        
-     & retire(1995:last,2),tab05(2,6)                                           
+      dimension ch(1982:1986,2),ded(1977:last),retire(1995:last,2)
       dimension fam051(2,11),fam052(2,11), fam053(2,11), fam054(2,11)           
       dimension fam24(5,11,2024:2025),fam(2,11)
 c Beginning with 1995 , part of most types of pension and                       
@@ -39,16 +36,8 @@ c     2003               100           $39400
 c     2004               100           $40200                                   
 c     2005-2017          100           $41110                                   
 c     2018-2024         100           $31110                                    
-      dimension aif92(1992:2017),aiff1(2005:2024),aiff2(2005:2024),             
-     &aiff3(2005:2024),aiff4(2005:2024),aif13(2013:2017)
-      data rate/5*.05d0,.045d0,.04d0,las*.04d0/                        
-      data aif13/1.0d0,1.0168d0,1.033d0,1.0376d0,1.046d0/                       
-      data aif92/                                                               
-     &           1.0525d0, 1.0845d0, 1.118d0,  1.1470d0, 1.1795d0,              
-     &           1.2120d0, 1.2450d0, 1.266d0,  1.2895d0, 1.3295d0,              
-     &           1.3730d0, 1.3950d0, 1.427d0,  1.4595d0, 1.5050d0,              
-     &           1.5640d0, 1.5995d0, 1.668d0,2*1.6955d0, 1.7365d0,              
-     &           1.7815d0, 1.8115d0, 1.840d0,  1.8485d0, 1.8635d0/
+      dimension aiff1(2005:2024),aiff2(2005:2024),
+     &          aiff3(2005:2024),aiff4(2005:2024)
 c use top of column numbers in form ITC by first number in fam05l1-4]
 c to back calculate calculate aiff[1-4]              
       data aiff1/                                                               
@@ -71,12 +60,6 @@ c to back calculate calculate aiff[1-4]
      2     1.191d0,1.217d0, 1.23d0 ,1.253d0,1.2558139d0,1.2713178d0,            
      8     1.2971d0,1.3310d0,1.3540d0,
      1     1.3694d0,1.4341d0,1.5503d0,las*1.61240d0/                                    
-      data tab/                                                                 
-     &           3000.0d0,2.0d0,4000.0d0,3.0d0,5000.0d0,4.0d0,                  
-     &           8000.0d0,5.0d0,   1.e20,6.0d0/                                 
-      data tab05/                                                               
-     &           3000.0d0,2.0d0, 4000.0d0,3.0d0,5000.0d0,4.0d0,                 
-     &           8000.0d0,5.0d0,75000.0d0,5.80d0,  1.e20,6.0d0/                 
       data retire/                                                              
      1           6250.0d0, 12500.0d0, 18750.0d0, 35000.0d0, 35700.0d0,          
      1          36414.0d0, 37500.0d0, 38775.0d0, 39400.0d0, 40200.0d0,          
@@ -165,20 +148,14 @@ c for the federal deduction in the verbose calculation too.
       endif
       rt=0.                                                                     
       mst = int(d(2))                                                        
-      sep = 1                                                                   
       gapcr=0.d0
       famcr=0.d0
       gcred=0.d0
-      if(mst.eq.3.or.mst.eq.6) sep = 2                                          
-      phas92 = 100000.d0/sep                                                    
-      if(law.ge.1992.and.law.le.2017) phas92 = 100000.*aif92(law)/sep           
-c      if(law.ge.2013)                                                          
-c     & phas92 = aif13(law)*250000*filing(mst,1.,1.2,1.1,.6)                    
 c     AGI                                                                       
       fagi=c(2)
       ui=c(78)
       dd=d
-      if(in(law,2004,2013)) then
+      if(mst.eq.2.or.in(law,2004,2013)) then
 c nlaw restores option 49's input. Keep the federal pension in
 c both Schedule M and splitagi (no separate c slot for pensions).
          i49=int(extnd(49))
@@ -187,6 +164,8 @@ c both Schedule M and splitagi (no separate c slot for pensions).
             dd(82)=0d0
             dd(180)=0d0
          endif
+      endif
+      if(in(law,2004,2013)) then
 c Kentucky excludes taxable benefits. The family-size test also
 c needs federal AGI before that subtraction (see 34nc.for).
          call kyncagi(d,c,fagi,exss,scale,ui)
@@ -211,10 +190,10 @@ c self-employed health ins deduction is an addition to federal agi
       else
          agi=fagi
 c taxsim.for adds .001 even at zero. law79 (<=1986) and law87
-c (2001-02) already remove it federally; strip it here only for
-c 1987-2000 and 2003. Option 49 can also remove it.
-         if(law.le.2003.and.iyr.ge.1987.and.iyr.ne.2001.and.
-     &      iyr.ne.2002) agi=agi-min(.001d0,c(4))
+c (2001-02) already remove it federally. Keep it out of the
+c column incomes as well as the historical credit calculation.
+         if((law.le.2003.or.mst.eq.2).and.iyr.ge.1987.and.
+     &      iyr.ne.2001.and.iyr.ne.2002) agi=agi-min(.001d0,c(4))
          if(law.le.1989) agi=agi-fedtax-xif(law.eq.1985,excli)
          if(law.ge.1990) agi=agi+addit-subtra
 c Form 461-K, lines 1-16, before the 2022 Code update.
@@ -243,13 +222,12 @@ c Retirement income exclusion
       pension=dd(20)+dd(72)
       exclh=0d0
       excls=0d0
-      bycol=mst.eq.2.and.in(law,2004,2013)
-      if(bycol) then
+      if(mst.eq.2.and.law.ge.1995) then
 c Schedule M: cap each recipient's private pension separately.
 c Use splitagi's ownership estimate (55 is not an age test).
          call penalloc(d,pension,55,pent,pens)
-         exclh=min(retire(law,1),pent)
-         excls=min(retire(law,1),pens)
+         exclh=min(retire(law,1),retire(law,2)*pent)
+         excls=min(retire(law,1),retire(law,2)*pens)
          retexc=exclh+excls
       else if(law.ge.1995) then
          call penalloc(d,pension,25,pent,pens)
@@ -264,26 +242,18 @@ c 1987-1989 KY gives a 60% exclusion for long term capital gains
       endif                  
 c Deductions                                                                    
       stded = ded(law)
-c ky mrh Standard deduction doubled for mfs, not for mfj.                                                            
-c      if(int(d(2)).eq.2) stded=2*stded
       if(law.ge.1982.and.law.le.1986) then                                      
         char=d(58)+d(59)                                                  
         stded=stded+(min(char*ch(law,1),ch(law,2)))                              
       endif                                                                     
 c Itemized Deduction                                                            
       if(law.le.2017) then                                                      
-        xitded=max(0.d0,c(30)-d(50))                                    
-        if(law.ge.1991.and.agi.gt.phas92) then
-          if(law.le.2004) then
-             reduce=min(.8d0*xitded,.03d0*(agi-phas92))
-          else
-             reduce=min(.8*xitded,.03*(agi-phas92))
-          endif
-          if(law.ge.2006.and.law.le.2007) reduce = 2*reduce/3                   
-          if(law.ge.2008.and.law.le.2009) reduce = reduce/3                     
-          if(law.ge.2010.and.law.le.2012) reduce = 0.d0
-          xitded = xitded-reduce                                                
-        endif                                                                   
+c Remove only the tax included federally. Option 49 can
+c omit it. After the federal SALT cap, restore property taxes.
+        sttax=merge(0d0,d(50),int(extnd(49)).eq.50)
+        if(iyr.ge.1987) sttax=c(215)
+        if(iyr.ge.2018) sttax=sttax-d(51)-d(54)
+        xitded=max(0d0,c(30)-sttax)
         if(law.le.1989)then                                                     
           child=0                                                               
           ytest=agi+fedtax                                                      
@@ -303,20 +273,12 @@ c Itemized Deduction
       else if(law.ge.2018) then                                                 
         xitded = d(56) + c(23)+d(66)                                 
       endif                                                                     
-      ided = int(d(4))                                                       
-      if(ided.eq.-2.and.law.eq.1999) xitded=0                                   
-      deduc=max(stded,xitded)                                                   
-c   ignore additional deduc. for separate returns w/ dep. spouse y=0.           
-
-c Taxable Income                                                                
-      taxinc=max(0.0d0,agi-deduc)                                               
-      spl=mst.eq.2.and.agi.gt.0d0
-      if(spl) then
-         deds=max(ded(law),.5d0*xitded)
-         uishift=0d0
+      agih=0d0
+      agiw=0d0
+      if(mst.eq.2.and.agi.gt.0d0) then
 c Kentucky 2009 restores gross UI. Otherwise give splitagi
 c the taxable total and the spouse's own taxable amount.
-         if(bycol.and.law.ne.2009) then
+         if(in(law,2004,2013).and.law.ne.2009) then
             if(d(101).le.1986) then
 c The historical worksheet taxes part of household UI. Prorate
 c that taxable share by each spouse's gross benefits (convention:
@@ -341,22 +303,12 @@ c excess in the federal 2009 household total (issue 479).
 c Schedule M has already removed taxable benefits. Do not
 c add them to pensions and subtract them again in each column.
          cc=c
-         if(bycol) cc(79)=0d0
+         if(law.ge.1984) cc(79)=0d0
          call splitagi(agi,exclh,excls,dd,cc,agih,agiw)
-         agih=agih+uishift
-         agiw=agiw-uishift
-         taxinh=max(0d0,agih-deds)
-         taxinw=max(0d0,agiw-deds)
-         taxinb=taxinh+taxinw
       endif
 
-      if(law.le.2004) then                                                      
-        if(spl) then                                          
-           call look(tab,taxinh,5,n,stath,1.0d0,0.0d0,rt,d)                  
-           call look(tab,taxinw,5,n,statw,1.0d0,0.0d0,rt,d)                  
-           taxcmb = stath+statw                                     
-        endif                                                                   
-        call look(tab,taxinc,5,n,statax,1.0d0,0.0d0,rt,d)
+      scale=0d0
+      if(law.le.2004) then
 c NLaw restores option 49's omitted slot before the state runs.
 c Match its income inputs without changing the return. The wage
 c and SE totals were formed before the omission (taxsim.for).
@@ -366,7 +318,6 @@ c and SE totals were formed before the omission (taxsim.for).
         iyr=int(d(101))
 c A joint wage trial adds a share to each original wage. Either
 c share can nearly cancel its wage before the two are summed.
-        scale=0d0
         if(i49.ne.11) scale=abs(x(11))+abs(x(12))
      &       +abs(d(85)-x(11))+abs(d(86)-x(12))
 c The 1981 pool contributes nothing at its floor. Keep the two
@@ -451,66 +402,8 @@ c Security enters and leaves AGI only through 2003 (2004 uses exss).
 c The credit uses AGI. Only the bracket uses the deduction
 c actually taken, never the expenses or sales-tax table inputs.
         tol=64d0*epsilon(agi)*scale
-        brktol=64d0*epsilon(agi)*(scale+abs(deduc))
-c LOOK reports the upper rate at an exact bracket edge.
-        do i=1,4
-           if(abs(taxinc-tab(1,i)).le.brktol) rt=tab(2,i+1)/100d0
-        enddo
-                           
-      else if(in(law,2005,2017)) then                                 
-         if(spl) then                                         
-            call look(tab05,taxinh,6,n,stath,1d0,0d0,rt,d)                
-            call look(tab05,taxinw,6,n,statw,1d0,0d0,rt,d)                
-            taxcmb=stath+statw                                     
-         endif
-         call look(tab05,taxinc,6,n,statax,1d0,0d0,rt,d)                 
-      else if(law.ge.2018) then
-         if(spl) then 
-            stath=rate(law)*taxinh
-            statw=rate(law)*taxinw
-            taxcmb=stath+statw
-         endif
-         statax=rate(law)*taxinc
       endif
-c KRS 141.020(3), 103 KAR 17:070. Each eligible exemption
-c gets $20 through 2013 ($10 in 2014-17), plus $40 each for
-c age 65 and blindness.
-      if(law.lt.2014) then
-         count=int(d(7)+d(8)+2d0*(d(9)+d(10)))
-         gcred=20d0*count
-      else if(law.ge.2014.and.law.le.2017) then
-         gcred=10d0*(d(7)+d(8))+40d0*(d(9)+d(10))
-      else if(law.ge.2018) then
-         gcred=40d0*(d(9)+d(10))
-      endif
-      taxbc=statax
-      statax=max(0d0,taxbc-gcred)
-      if(spl) then
-         if(law.le.1989.or.bycol) then
-c Combined returns keep personal credits in each column.
-c Dependents may go in either column (103 KAR 17:070 sec. 4,
-c Form 740 Section B and lines 17-19). CSV has no blindness field.
-            th=stath-20d0
-            tw=statw-20d0
-            if(d(205).ge.65d0) th=th-40d0
-            if(d(206).ge.65d0) tw=tw-40d0
-            do i=0,int(d(8))
-               coltax=max(0d0,th-20d0*i)
-     &               +max(0d0,tw-20d0*(d(8)-i))
-               if(coltax.lt.statax) then
-                  taxbc=taxcmb
-                  statax=coltax
-                  if(bycol) then
-                     taxinc=taxinb
-                     gcred=taxbc-statax
-                  endif
-               endif
-            enddo
-         else
-            taxbc=min(taxbc,taxcmb)
-            statax=max(0d0,taxbc-gcred)
-         endif
-      endif
+      call ky740(d,c,law,ded(law),agih,agiw,scale,statax)
       lowcrd=0d0
       chcr=0d0
       credit=0d0
@@ -590,7 +483,147 @@ c and have family size of three or less
       ylow=gapcr+famcr+gcred
       rebate=0.
       return                                                                    
-      end                                                                       
+      end
+
+c Form 740 lines 9-12. Compare joint and combined returns after
+c personal credits, before the household income and care credits.
+      subroutine ky740(d,c,law,base,agih,agiw,scale,statax)
+      implicit double precision (a-h,o-z)
+      dimension d(255),c(255)
+      common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
+     &earncr,credit,rt,taxbc,rebate,solcrd,ctc,gcred,amt,fedtax,
+     &rcred,refcrd,taxinh,taxinw,stath,statw
+      dimension tab(2,5),tab05(2,6),rate(2018:2025)
+      integer limit(1991:2017)
+      double precision itemh,itemw
+      integer method
+      data tab/3000,2,4000,3,5000,4,8000,5,1d20,6/
+      data tab05/3000,2,4000,3,5000,4,8000,5,75000,5.8d0,1d20,6/
+      data rate/5*.05d0,.045d0,2*.04d0/
+c Schedule A Part II. Joint thresholds in dollars. No limitation
+c in 2010-12 (Kentucky Tax Alert, July 2013) or from 2018.
+      data limit/100000,105250,108450,111800,114700,117950,
+     & 121200,124500,126600,128950,132950,137300,139500,142700,
+     & 145950,150500,156400,159950,166800,3*0,
+     & 178150,181150,184000,184850,186350/
+
+      raw=xitded
+      threshold=0d0
+      if(law.ge.1991.and.law.le.2017) threshold=limit(law)
+      factor=1d0
+      if(law.eq.2006.or.law.eq.2007) factor=2d0/3d0
+      if(law.eq.2008.or.law.eq.2009) factor=1d0/3d0
+c Law87 c(35) excludes medical, investment interest, casualty
+c and gambling losses from the 80% base. As in c(30), remove
+c the federal deduction for state income or sales tax.
+      subject=raw
+      if(threshold.gt.0d0) then
+         if(d(101).ge.1991.and.d(101).le.2017) then
+            subject=twn(c(35)-c(215),0d0,raw)
+         else
+c Option 79 can select a federal year without a Pease worksheet.
+            subject=max(0d0,raw-c(230)-c(236))
+         endif
+      endif
+
+c A joint return takes one standard deduction or the limited
+c household items. Separate returns use half the threshold.
+      if(d(2).eq.3.or.d(2).eq.6) threshold=threshold/2d0
+      xitded=schedulea(agi,1d0)
+      taxinc=max(0d0,agi-max(stded,xitded))
+c Preserve the joint bracket diagnostic (v41). The marginal
+c pass recomputes the whole election to measure srate.
+      call bracket(taxinc,taxbc,rt)
+c KRS 141.020 and 103 KAR 17:070. Each exemption is worth $20
+c through 2013, $10 through 2017. Extra $40 for age or blindness.
+      per=20d0
+      if(law.ge.2014) per=10d0
+      if(law.ge.2018) per=0d0
+      gcred=per*(d(7)+d(8))+40d0*(d(9)+d(10))
+      statax=max(0d0,taxbc-gcred)
+      if(d(2).ne.2.or.agi.le.0d0) return
+
+c Schedule A Parts I and II. CSV expenses are pooled. Use signed
+c column AGI, bounding each share to keep the pool intact when
+c one spouse has a loss. Apply the limit after apportionment.
+      threshold=threshold/2d0
+      itemh=schedulea(agih,twn(agih/agi,0d0,1d0))
+      itemw=schedulea(agiw,twn(agiw/agi,0d0,1d0))
+c KRS 141.081(4). Both columns take the standard deduction or
+c both itemize. A larger total deduction can give a higher tax.
+      do method=1,2
+         if(method.eq.1) then
+            taxableh=max(0d0,agih-base)
+            taxablew=max(0d0,agiw-base)
+         else
+            if(itemh.le.base.and.itemw.le.base) exit
+            taxableh=max(0d0,agih-itemh)
+            taxablew=max(0d0,agiw-itemw)
+         endif
+         call bracket(taxableh,grossh,rh)
+         call bracket(taxablew,grossw,rw)
+         gross=grossh+grossw
+c At a flat rate multiply once. Transferring a cent between
+c columns must not change tax when both stay in the same band.
+         if(law.ge.2018) gross=rate(law)*(taxableh+taxablew)
+         credh=per
+         credw=per
+         if(d(205).ge.65d0) credh=credh+40d0
+         if(d(206).ge.65d0) credw=credw+40d0
+c Dependents may go in either column. A spouse's own unused
+c credit cannot transfer to the other column.
+         used=0d0
+         do i=0,merge(int(d(8)),0,per.gt.0d0)
+            used=max(used,min(grossh,credh+per*i)
+     &              +min(grossw,credw+per*(d(8)-i)))
+         enddo
+         combined=max(0d0,gross-used)
+c Prefer joint on numerical ties, then combined standard.
+         tol=64d0*epsilon(1d0)*max(1d0,taxbc,gross,
+     &                          .06d0*(abs(agih)+abs(agiw)))
+         if(statax-combined.gt.tol) then
+            statax=combined
+            taxinh=taxableh
+            taxinw=taxablew
+            taxinc=taxinh+taxinw
+            stath=grossh
+            statw=grossw
+            taxbc=gross
+            gcred=taxbc-statax
+            xitded=itemh+itemw
+         endif
+      enddo
+
+      contains
+      double precision function schedulea(income,share)
+      double precision income,share
+      schedulea=share*raw
+      if(threshold.gt.0d0.and.income.gt.threshold) then
+         schedulea=schedulea-factor*min(.8d0*share*subject,
+     &             .03d0*(income-threshold))
+      endif
+      end function schedulea
+
+      subroutine bracket(amount,tax,br)
+      double precision amount,tax,br
+      integer j,n
+      if(law.le.2004) then
+         call look(tab,amount,5,n,tax,1d0,0d0,br,d)
+c LOOK uses the upper rate at an exact bracket edge.
+         brktol=64d0*epsilon(1d0)*(scale+abs(max(stded,xitded)))
+         do j=1,4
+            if(abs(amount-tab(1,j)).le.brktol)
+     &         br=tab(2,j+1)/100d0
+         enddo
+      else if(law.le.2017) then
+         call look(tab05,amount,6,n,tax,1d0,0d0,br,d)
+      else
+         tax=rate(law)*amount
+         br=0d0
+      endif
+      end subroutine bracket
+      end
+
       subroutine kytax(d,c,statax,law)
       implicit double precision (A-H,O-Z)
       dimension d(255),c(255)
@@ -614,15 +647,8 @@ c str 8nov2024 provided 2024 stded and rate. aif* generated from fed
       common/mrhc/mrh
       dimension d(255),c(255)                                           
       double precision lowcrd                                            
-      integer count,sep                                                         
-      logical in,spl
-      dimension rate(2022:last)
-      dimension ded(2022:last)                        
+      dimension ded(2022:last),dd(255),cc(255)
       dimension fam22(5,11,2022:last),fam(2,11)
-      data rate/.05d0,.045d0,.04d0,las*.04d0/                        
-
-c use top of column numbers in form ITC by first number in fam05l1-4]
-c to back calculate calculate aiff[1-4]              
       data ded/                                                                 
      2  2770.d0,  2980d0,   3160d0,   3270/                                                      
 
@@ -683,10 +709,7 @@ c nlaw restores the input that option 49 omitted federally.
      & max(0.0d0,c(70)-c(28)))                                        
       rt=0.                                                                     
       mst = int(d(2))                                                        
-      sep = 1                                                                   
-      famcr=0.d0
-      if(mst.eq.3.or.mst.eq.6) sep = 2                                          
-
+      famcr=0d0
 c     AGI                                                                       
       addit=d(124)                                                           
       subtra=d(22)                                                           
@@ -696,12 +719,18 @@ c     AGI
       fagi=c(2)+d(41)      
 
 c Retirement income exclusion                                                   
-      pension=d(20)+d(72)                                                              
-      call penalloc(d,pension,0,penta,pensa)
+      dd=d
+      if(mst.eq.2) then
+         dd(20)=fed(20)
+         dd(72)=fed(72)
+         iyr=int(d(101))
+         if(iyr.ge.1987.and.iyr.ne.2001.and.iyr.ne.2002)
+     &      agi=agi-min(.001d0,c(4))
+      endif
+      pension=dd(20)+dd(72)
+      call penalloc(d,pension,55,penta,pensa)
       pentd=min(31110d0,penta)
       pensd=min(31110d0,pensa)
-      penti=penta-pentd
-      pensi=pensa-pensd
       retexc=pentd+pensd
       agi = agi-retexc
 
@@ -710,35 +739,14 @@ c Deductions
 
 c Itemized Deduction                                                            
       xitded = d(56) + c(23)+d(66)                                 
-      ided = int(d(4))                                                       
-      deduc=max(stded,xitded)                                                   
-
-c Taxable Income                                                                
-      taxinc=max(0.0d0,agi-deduc)                                               
-      spl=mst.eq.2.and.agi.gt.0d0
-      if(spl) then
-         stded=ded(law)*2
-         deduc=max(stded,xitded)
-         deds=max(ded(law),.5d0*xitded)
-         call splitagi(agi+retexc,0d0,0d0,d,c,agih,agiw)
-         taxinh=max(0d0,agih-pentd-deds)
-         taxinw=max(0d0,agiw-pensd-deds)
-         taxinb=taxinh+taxinw
-         stath=rate(law)*taxinh
-         statw=rate(law)*taxinw
-         if(d(205).ge.65) stath=max(0d0,stath-40d0)
-         if(d(206).ge.65) statw=max(0d0,statw-40d0)
-         taxcmb=stath+statw
+      agih=0d0
+      agiw=0d0
+      if(mst.eq.2.and.agi.gt.0d0) then
+         cc=c
+         cc(79)=0d0
+         call splitagi(agi,pentd,pensd,dd,cc,agih,agiw)
       endif
-      statax=rate(law)*taxinc-40d0*(d(9)+d(10))
-      if(spl) then
-         if(taxcmb.lt.statax) then 
-            statax=taxcmb
-            stded=ded(law)
-            deduc=max(stded,xitded)
-         endif 
-      endif
-      taxbc=statax
+      call ky740(d,c,law,ded(law),agih,agiw,0d0,statax)
       lowcrd = 0.                                      
       chcr = 0.                                                                 
       credit = 0.                                                               
@@ -834,9 +842,9 @@ c Resolve numerical ties before its strict endpoint test.
       else
          famcr=.01*tablki(fam,11,c(2),d)*statax
       endif
-      gcred=famcr
-      credit=chcr + famcr
-      statax=max(0.0d0,statax-credit)
+      statax=max(0d0,statax-famcr-chcr)
+      gcred=gcred+famcr
+      credit=chcr+gcred
       rebate=0.
       return                                                                    
       end                                                                       

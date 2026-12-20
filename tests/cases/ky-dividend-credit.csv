@@ -6,8 +6,8 @@ taxsimid,year,state,mstat,page,pwages,dividends,mortgage,mtr,idtl,opt1,opt1v,opt
 2,1997,18,1,40,19900,100,0,12,2,52,1,0,0
 # 3. A $1 increase to $20,000 stays in the 15% band. srate 5.10%.
 3,1997,18,1,40,19899,100,0,12,2,52,1,0,0
-# 4. With option 91 the full credit preserves the standard deduction. fiitax and siitax $0.
-# In 4 and 9 the next cent switches both elections. The resulting frate of 999% is a known issue.
+# 4 and 9. Federal standard with $2,300 KY items. The next cent
+# halves the KY credit (srate clipped at 999%) but leaves frate at zero.
 4,1997,18,1,23,4900,100,2300,12,2,91,1,0,0
 # 5. A $1 increase to $5,000 preserves that choice. frate and srate 0%.
 5,1997,18,1,23,4899,100,2300,12,2,52,1,91,1

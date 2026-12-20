@@ -90,7 +90,12 @@ c All social security income is exempt from state taxes
 
 c Standard Deduction
       if(law.le.2006) then
-         stded = twn(std77(law,1)*agi,0.d0,d(7)*std77(law,2))
+c Only joint returns double the cap. A dependent files single.
+c Ala. Act 1965-748 and Rule 810-3-15-.19(1) (1982-2006).
+c https://file.admincode.legislature.state.al.us/JCARR/JCARR-JUN-22/
+c REV%20810-3-15-.19.pdf#page=3
+         cap=std77(law,2)*max(1d0,d(7))
+         stded=twn(std77(law,1)*agi,0d0,cap)
       else
          j=ifile(int(d(2)))
          if(mst.eq.3.or.(mst.eq.6.and.d(8).gt.0)) j=2

@@ -35,10 +35,12 @@ c Montana Form NOL, single filing thresholds on Form 461.
       data ebllim/262000,270000,289000/
 c pcrdmaxa comes from Elderly Homeowner/Renter Credit Schedule
       data pcrdmaxa/28*1000d0,2*1150d0,las*1150d0/
-c retlim from Parital Pension and Annuity Income Exemption Schedule of Form 2.               
+c Form 2 pension cap and federal AGI threshold. 2014 Worksheet IV:
+c https://taxsim.nber.org/historical_state_tax_forms/MT/2014/
+c Form_2_booklet_2014.pdf#page=49
       data retlim/
      9 3600.d0,30000.d0,3640.d0,30320.d0,3760.d0,31370.d0,
-     2 3830.d0,31920.d0,3900.d0,32480.d0,3980.d0,32480.d0,
+     2 3830.d0,31920.d0,3900.d0,32480.d0,3980.d0,33200.d0,
      5 3980.d0,33190.d0,4070.d0,33910.d0,4110.d0,34260.d0,
      8 4180.d0,34820.d0,4300.d0,35800.d0,4370.d0,36420.d0,
      1 4400.d0,36700.d0,4640d0,38660.d0,5060d0,42140d0,
@@ -207,8 +209,22 @@ c For aged people (65 or older) there is an exclusion up to $800 of interest
       subtr = subtr + excint
 c Exempt Retirement Income                                                      
 c The 1991 legislature changed the taxability of all retirement income          
-      if(law.ge.1991) then                                     
-         retexc = 0.                                                            
+c 2021 Form 2, p. 6, lines 3a, 6 and 7. On a single return,
+c including a dependent's, phase out the capped pension by $2
+c per $1 of excess federal AGI. Both limits are indexed separately.
+c https://revenue.mt.gov/files/Forms/Montana-Individual-Income-Tax-
+c Return-Form-2/2021_Montana_Individual_Income_Tax_Return_Form_2.pdf
+      retexc=0d0
+      if(law.ge.1991.and.mst.eq.1) then
+         retcap=3600d0
+         retagi=30000d0
+         if(law.ge.2009) then
+            retcap=retlim(1,law)
+            retagi=retlim(2,law)
+         endif
+         retmax=min(retcap,d(20)+d(72))
+         retexc=max(0d0,retmax-2d0*max(0d0,c(2)-retagi))
+      else if(law.ge.1991) then
          retmax = min(3600.0d0,d(20)+d(72))                               
          agiret = 30000.                                                        
          delta = 1800*d(7)   
@@ -229,16 +245,10 @@ c The 1991 legislature changed the taxability of all retirement income
                retexc = max(0.0d0,retmax-2*(c(2) - agiret))
             endif                                    
          endif
- 
-c         if(law.ge.2009) then 
-c           retmax=min(retlim(1,law),d(20)+d(72))
-c           excess=max(0.d0,c(2)-d(7)*retlim(2,law))
-c           retexc=max(0.d0,retmax-2.d0*excess)
-c         endif                                                   
-c Form 2 lines 7, 11 and 14 carry signed AGI; only taxable income floors at 0.
-         agi = agi - retexc
-         subtr = subtr + retexc   
       endif
+c Form 2 lines 7, 11 and 14 carry signed AGI. Floor taxable income.
+      agi = agi - retexc
+      subtr = subtr + retexc
 
 c Unemployment benefits are not taxable to Montana                              
       if(law.ge.1984)agi = agi-d(82)                                         
@@ -281,7 +291,12 @@ c  social security benefits are taxed on a different agi base
       subtr = subtr + c(79) - ssagi
 c Standard Deduction                                                            
 c indexed to inflation, but not in the same way as the brackets                 
-      txp = d(7)                                                             
+c Form 2 pp. 1 and 7. Even a dependent gets a self exemption
+c and single deduction limits (2021 instructions, PDF p. 14).
+c See also ARM 42.15.402 and 42.15.421, pp. 1596 and 1598.
+c https://courts.mt.gov/external/mars/1981/1981%20Issue%20No.%2022.pdf
+      filers=max(1d0,d(7))
+      txp=filers
       if(mst.eq.4.or.mst.eq.7) txp = 2                                          
       if(law.le.1978) stded = min(500.*txp,.1*max(.0d0,agi))                    
       if(law.eq.1979.or.law.eq.1980)                                            
@@ -301,7 +316,7 @@ c 2009 Form 2, Worksheet II, lines 1-2. TAXSIM has no advance
 c input, so assume the 2008 advance equals the computed rebate
 c (t08crd) and subtract it once from federal tax paid.
       if(law.eq.2008) fitaxu=max(0d0,fitaxu-c(202))
-      fitaxc=min(5000d0*d(7),fitaxu)
+      fitaxc=min(5000d0*filers,fitaxu)
       if(law.le.2004) then
          xitded=xitded+fitaxu
       else
@@ -329,7 +344,7 @@ c child care expense goes under itemized deduction
       deduc=max(stded,xitded)                                                   
 c Tax Calculation                                                               
 c blindness and age exemptions apply to all years                               
-      exemp=(d(7)+d(8)+d(9)+d(10))*xmp(law)                         
+      exemp=(filers+d(8)+d(9)+d(10))*xmp(law)
       taxinc=max(0.0d0,agi-deduc-exemp)
       if(law.le.2004) then                                                      
         do 999 i = 1,10                                                         

@@ -2296,6 +2296,67 @@ def snapshot_digest(new):
     return hashlib.sha256(json.dumps(data, sort_keys=True).encode()).hexdigest()
 
 
+def check_mn_m1m(exe):
+    # With the standard deduction and no other modifications, the
+    # difference from AGI less exemptions and standard is M1M alone.
+    lines = ["taxsimid,year,state,mstat,page,depx,age1,pwages,gssi,idtl,opt1,opt1v,opt2,opt2v"]
+    amounts = []
+
+    def probe(year, wages, benefits, stepped, amount):
+        lines.append(f"{len(lines)},{year},24,{status},50,{deps},{10*deps},"
+                     f"{wages},{benefits},2,51,1,88,{stepped}")
+        amounts.append(amount)
+
+    # The exemption and Social Security worksheets group heads of
+    # household differently. Status 1 with a child is head of household.
+    for status, deps, excol, col in (
+        (1, 0, 0, 0), (1, 1, 2, 0), (2, 0, 1, 1), (5, 1, 1, 1), (6, 0, 3, 2),
+    ):
+        # M1M line 3. Test exact boundaries, fractions and the last step.
+        for year, exemption, thresholds in (
+            (2011, 3700, (169550, 254350, 211950, 127175)),
+            (2012, 3800, (173650, 260500, 217100, 130250)),
+        ):
+            threshold = thresholds[excol]
+            step = 1250 if status == 6 else 2500
+            total = exemption * (1 + deps + (status == 2))
+            for excess in (0, 1, step, step + 1, 49 * step + step // 2, 51 * step):
+                for stepped in (0, 1):
+                    count = excess / step
+                    if stepped:
+                        count = math.ceil(count)
+                    probe(year, threshold + excess, 0, stepped, total * min(1, .02 * count))
+
+        # M1M Social Security worksheets. $20,000 of benefits adds
+        # $10,000 to provisional income and $17,000 to AGI here.
+        for year, limits in (
+            (2017, ((60200, 3500), (77000, 4500), (38500, 2250))),
+            (2018, ((61400, 3500), (78530, 4500), (39270, 2250))),
+            (2019, ((61080, 4020), (78180, 5150), (39090, 2575))),
+            (2020, ((62090, 4090), (79480, 5240), (39740, 2620))),
+            (2021, ((62710, 4130), (80270, 5290), (40135, 2645))),
+            (2022, ((64670, 4260), (82770, 5450), (41385, 2725))),
+        ):
+            threshold, cap = limits[col]
+            probe(year, threshold - 10000, 20000, 0, -cap)
+            probe(year, threshold - 9995, 20000, 1, 1 - cap)
+        for year, starts in ((2023, (78000, 100000, 50000)),
+                             (2024, (82190, 105380, 52690)),
+                             (2025, (84490, 108320, 54160))):
+            wages = starts[col] - 17000
+            step = 2000 if status == 6 else 4000
+            probe(year, wages, 20000, 1, -17000)
+            probe(year, wages + step // 2, 20000, 0, -16150)
+            probe(year, wages + step, 20000, 1, -15300)
+            probe(year, wages + step + 1, 20000, 1, -13600)
+
+    rows = run_csv(exe, "\n".join(lines) + "\n")
+    for (pos, _), row in rows.items():
+        actual = number(row["v36"]) + number(row["v33"]) + number(row["v34"]) - number(row["v10"])
+        if abs(actual - amounts[pos - 1]) > .005:
+            raise ValueError(f"M1M expected {amounts[pos - 1]:.2f}, got {actual:.2f} for {lines[pos]}")
+
+
 def check_ny_itemized(exe):
     # See cases/ny-itemized-worksheets.md for the worksheet calculations.
     header = ("year,state,mstat,page,pwages,proptax,mortgage,otheritem,pensions,"
@@ -2466,7 +2527,7 @@ TAX_CHECKS = (check_credit_counts, check_eitc, check_eitc_limits,
               check_maximum_tax, check_maximum_tax_limits,
               check_maximum_tax_rates, check_wage_rate_reports,
               check_deduction_passes, check_deduction_limit,
-              check_ny_itemized, check_cash_gift_ceiling, check_actc_rates,
+              check_mn_m1m, check_ny_itemized, check_cash_gift_ceiling, check_actc_rates,
               check_1976_credit_rates, check_elderly_thresholds, check_1983_86_brackets,
               check_2001_credit, check_eic_age_rates, check_early_care_rates,
               check_dividend_rates,

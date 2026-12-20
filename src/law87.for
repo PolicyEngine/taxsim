@@ -677,8 +677,9 @@ c MSF wants a limit for itemized deductions
        c141 = zbrack(1,lawend) *xndx/xndxa(lawend)                              
       endif   
 c IRC 63(c)(5) limits only the basic standard deduction.
-c Earned income includes wages and net self-employment income,
-c minus deductible SE tax from 1990 (Form 1040 dependent worksheet).
+c Form 1040 dependent worksheet and Pub. 501. Treat positive
+c nonprop as taxable fellowship income. Net Schedule C losses
+c against wages and fellowships before flooring earnings.
       depwork=.false.
       if(d(105).gt.0.) then
          depadd=0d0
@@ -686,21 +687,21 @@ c minus deductible SE tax from 1990 (Form 1040 dependent worksheet).
          if(in(lawyr,2006,2012)) depadd=300d0
          if(in(lawyr,2013,2021)) depadd=350d0
          if(lawyr.ge.2022) depadd=400d0
-         depwork=lawyr.ge.2021.or.in(lawyr,2008,2009)
-         earnkd=d(11)+d17
+         earnkd=d(11)+d17+max(0d0,d(21))
+c Deductible SE tax starts in 1990. SE health insurance reduces
+c AGI only, so it does not limit earnings here.
          if(lawyr.ge.1990) earnkd=earnkd-seded
-         if(depwork) then
-            earnkd=min(d(11)+max(0d0,d17-d(124)),
-     &                 max(earned,earnkd))
-         endif
          earnkd=max(0d0,earnkd)
          zbr=min(zbr,max(zbrmia,earnkd+depadd))
+         depwork=lawyr.ge.2021.or.in(lawyr,2008,2009)
          depbasic=zbr
       endif
 c States may allow the basic and age or blindness amounts
 c even when the taxpayer itemizes on the federal return.
       baseage=zbr+agesd
       zbr=baseage+propsd+autosd
+c Keep #384's signed nonprop cap for taxable income in 2008-09
+c and 2021-23. Age and Schedule L additions are outside the cap.
       if(depwork) depcap=max(dstdea,earned+depadd)+(zbr-depbasic)
       if(extnd(39).gt.0.) then                                                  
        if(mstat.eq.1.or.mstat.eq.3.or.mstat.eq.6)zbr = zbr + extnd(39)          

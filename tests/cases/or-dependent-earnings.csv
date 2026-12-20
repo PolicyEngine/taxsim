@@ -19,3 +19,7 @@ taxsimid,year,state,mstat,page,pwages,pbusinc,psemp,ltcg,pensions,idtl,opt1,opt1
 15,2024,38,8,63,0,0,0,-1000,20000,2,0,0
 # 2021 single Form 461 limit allows the $1,000 loss ($2,350 cap, $36 tax).
 16,2021,38,8,19,4100,-1000,0,7.89,0,2,27,2
+# $650 taxable gives $30.88 by rates. See or-dependent-divisor
+# IDs 14-15 for the $31 column S amounts.
+1,2022,38,8,19,2000,-1000,0,1050,0,2,27,2
+4,2023,38,8,19,2000,-1000,0,1050,0,2,27,2

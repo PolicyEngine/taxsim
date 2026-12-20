@@ -1,5 +1,35 @@
 # Oregon dependent filers and tax preferences
 
+## OR-40 lines 17 and 20
+
+For [#288](https://github.com/PolicyEngine/taxsim/issues/288), a dependent
+files as single with no personal exemption. The [2024 worksheet, p. 16](https://www.oregon.gov/dor/forms/FormsPubs/form-or-40-inst_101-040-1_2024.pdf#page=16)
+limits the basic deduction to $2,745. In [or-dependent-nonprop](or-dependent-nonprop.csv)
+ID 1, the $1,000 IRA adjustment reduces AGI but leaves $2,200 of earnings,
+so the deduction is $2,200 + $450 = $2,650.
+
+Option 88 applies column S to single and separate filers below $50,000
+of Oregon taxable income. TAXSIM selects the band before rounding
+`v36` for display. The first bands start at $0, $20, $50 and $100,
+then repeat every $100. Rounding each bracket's tax to dollars at
+the band midpoint reproduces all 502 rows in each year's OR-40 tables
+([2022](https://www.oregon.gov/dor/forms/FormsPubs/form-or-40-inst_101-040-1_2022.pdf#page=23),
+[2023](https://www.oregon.gov/dor/forms/FormsPubs/form-or-40-inst_101-040-1_2023.pdf#page=28),
+[2024](https://www.oregon.gov/dor/forms/FormsPubs/form-or-40-inst_101-040-1_2024.pdf#page=26),
+[2025](https://www.oregon.gov/dor/forms/FormsPubs/form-or-40-inst_101-040-1_2025.pdf#page=30)).
+For example, $8,000 of wages leaves $5,255 taxable in 2024. At the $5,250
+midpoint, 4.75% of $4,300 rounds to $204 and 6.75% of $950 rounds to
+$64. [or-dependent-deduction](or-dependent-deduction.csv) IDs 1 and 101
+compare the default $268.71 with the table's $268.
+
+[or-column-s](or-column-s.csv) checks the $50,000 cutoff and
+[#454 part 1](https://github.com/PolicyEngine/taxsim/issues/454) under
+option 88. Compare [or-personal-credit-cliff](or-personal-credit-cliff.csv)
+for default rates. The [exemption worksheet](https://www.oregon.gov/dor/forms/FormsPubs/form-or-40-inst_101-040-1_2024.pdf#page=18)
+includes federal AGI of exactly $100,000 single or $200,000 joint.
+Removing the dividend marker with option 49 = 12 leaves the credit
+unchanged. An actual cent over the limit eliminates it in either mode.
+
 ## Retirement income credit
 
 [ORS 316.157(1), (2)(a), (b) and (d)](https://www.oregonlegislature.gov/bills_laws/ors/ors316.html)
@@ -15,7 +45,35 @@ Subtract `srebate` and `sptcr` from `v40` to isolate this credit in these
 cases. IDs 8–11 get $0, IDs 12–13 get $225 and IDs 14–15 get $450.
 IDs 1–4 already cover 2022–25 with a $675 credit before the tax limit
 and zero net tax. The [pending cases](../pending/or/README.md) separately
-test prior-year kicker assumptions and tax tables.
+test prior-year kicker assumptions.
+
+The [OR-17 household income rules, p. 107](https://www.oregon.gov/dor/forms/FormsPubs/publication-or-17_101-431_2024.pdf#page=107)
+limit each net loss to $1,000. In [or-dependent-divisor](or-dependent-divisor.csv)
+IDs 10–11, household income is $16,933 − $1,000 = $15,933. The $591.03
+credit plus the $249 exemption cover the $840 table tax. Continuous
+rates leave $0.63 due. ID 12 allows $1,000 each for business and capital
+losses. ID 13 nets business income and loss before applying the limit.
+
+## Existing rows affected by column S
+
+The reported bracket rate (`v41`) stays on the schedule. The measured
+`srate` includes changes in credits even when the tax stays in one band.
+
+| Case and ID | Precredit tax by rates → table | Effect |
+|---|---:|---|
+| or-dependent-care 2 | $69.11 → $69 | $1,455 taxable. Credits stay $2,331.20. The state EIC grows by 9% × 40% of extra wages, leaving a −3.60% rate. |
+| or-dependent-divisor 1 | $0.90 → $0 | $19 falls in the first band. Tax and rate both fall to zero. |
+| or-dependent-divisor 2, 3 | $0 → $0 | The $1,400 deduction covers AGI in both years. Only the printed sign of the zero rate changes. |
+| or-dependent-retirement 7 | $1,236.20 → $1,234 | $17,568 taxable. The $3,000 business loss leaves $23,000 of household income after the limit, so no credit applies. |
+| or-dependent-retirement 9 | $1,159.20 → $1,155 | $16,688 taxable. Age 61 precludes the credit. |
+| or-dependent-retirement 11 | $1,352.25 → $1,348 | Household income reaches $22,500. The federal deduction follows the table tax as shown below. |
+| or-dependent-retirement 13 | $1,161.56 → $1,164 | $16,715 taxable. This separate filer keeps $474 of credits, leaving $690 due. The retirement credit falls by 9% of extra income. |
+
+On ID 11 the $1,348 federal itemized deduction exceeds $1,300. That
+leaves $21,152 federally taxable and $2,306.24 of federal tax, up $0.51.
+Oregon taxable income falls by the same $0.51 to $18,893.76, still in
+the $18,800 band. IDs 7, 9 and 11 stay in their bands on the marginal
+trial, giving a zero state rate and, on ID 11, a 12% federal rate.
 
 ## Interest and dividend exclusion
 

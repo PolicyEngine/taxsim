@@ -1538,27 +1538,11 @@ c Form 2441 includes wages and business earnings; alimony is unearned.
             careinc=d(11)+d17-seded
          endif
          carelim=careinc
-         child=max(0.d0,min(child,careinc))
       else
-c Form 2441 counts each spouse's profit or loss less that spouse's
-c SE tax deduction. d(17) is psemp + ssemp and d(216) is ssemp.
-         seh=d(17)-d(216)+d(211)+d(212)
-         sew=d(216)+d(214)+d(215)
-         earnh=d(85)+seh
-         earnw=d(86)+sew
-         if(lawyr.ge.1990) then
-            earnh=earnh-.5d0*seficap
-            earnw=earnw-.5d0*seficas
-         endif
-c Schedule SE line 13 allows 59.6% of Social Security tax in
-c 2011-12. Subtract Medicare tax to isolate the capped portion.
-         if(in(lawyr,2011,2012)) then
-            earnh=earnh-.096d0*max(0d0,seficap-.029d0*senett)
-            earnw=earnw-.096d0*max(0d0,seficas-.029d0*senets)
-         endif
+         call carejoint(d,lawyr,earnh,earnw)
          carelim=min(earnh,earnw)
-         child = max(0.0d0,min(child,earnh,earnw))
       endif
+      child=max(0d0,min(child,carelim))
 c Form 2441 uses the smaller earned income on a joint return.
 c For the rate, only the primary earner's wages increase.
       if(lawyr.lt.1998) then

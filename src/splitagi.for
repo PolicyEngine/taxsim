@@ -13,8 +13,15 @@ c agi is what agi[ts] should sum to before exclusion
           seih = d(212)+d(211)+d(17)-d(216)
           seis = d(215)+d(214)+d(216)
           seitot = seih+seis
-          secah = c(209)/2
-          secas = c(210)/2
+c Use the federal year even when option 79 shifts the state year.
+c Keep each spouse's full Schedule SE deduction out of shared AGI.
+          if(d(101).eq.2011.or.d(101).eq.2012) then
+             secah = c(251)
+             secas = c(252)
+          else
+             secah = c(209)/2
+             secas = c(210)/2
+          endif
           if(uisplit) then 
              pui=d(82)-d(180)
              sui=d(180)

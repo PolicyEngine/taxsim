@@ -12,7 +12,7 @@ c
      & ebsep(1971:1979)                                                         
       dimension eas(1971:1979),eam(1971:1979),eah(1971:1979),                   
      & easep(1971:1979)                                                         
-      logical hasbiz
+      logical hasbiz,usetab
       double precision medpct,medlim
       integer sepret, lawyr                                                     
       logical isexe,agevars,depvars,ispuf
@@ -288,11 +288,11 @@ c low-income allowance above earnings.
      &      stdpct*stdbase.lt.stdmax) stdslope=stdpct
       elseif (lawyr.eq.1971) then                                               
         zbr=max(min(1500.0d0/sepret,.13*agix),1050.0d0/sepret)                  
-      elseif (lawyr.le.1970.and.lawyr.ge.1964) then                             
-        zbr=max(min(1000.0d0/sepret,.1*agix),min(1000.0d0/sepret,               
-     &     200.d0/sepret+100.*exemps))                                          
-      elseif (lawyr.le.1963) then                                               
-        zbr=min(1000.0d0/sepret,.1*agix)                                        
+      elseif (lawyr.le.1970) then
+        stdmin=0d0
+        if(lawyr.ge.1964) stdmin=min(1000d0/sepret,
+     &                              200d0/sepret+100d0*exemps)
+        zbr=max(min(1000d0/sepret,.1d0*agix),stdmin)
       endif                                                                     
       if(lawyr.eq.1970) then
         zbradd=900.d0-100d0*exemps
@@ -362,21 +362,43 @@ c has already removed any excluded federal input.
       sttax=0d0
       if(cded.gt.0d0) sttax=d(50)
       salt=sttax
-c  Tax table calls                                                              
+c IRC 3 (1963-64 Form 1040 line 10). Use the AGI band only for
+c regular tax. Credit limits still use actual taxable income.
+c Allow for binary roundoff at inclusive lower edges.
+      tabagi=agix+64d0*epsilon(agix)*agix
+      usetab=int(extnd(88)).eq.1.and.lawyr.le.1969.and.
+     &       cded.eq.0d0.and.tabagi.lt.5000d0
+      schedinc=taxinc
+      if(usetab) then
+         width=merge(25d0,50d0,tabagi.lt.3000d0)
+         tabmid=width*(aint(tabagi/width)+.5d0)
+c For separate returns assume both spouses can elect the
+c larger deduction (lower tax in Tables IV and V).
+         tabded=max(.1d0*tabmid,stdmin)
+         schedinc=max(0d0,tabmid-tabded-amex)
+c The 1960-63 table shares the joint column from four
+c exemptions up, including $416 at $4,950 with four.
+         if(lawyr.le.1963.and.exemps.ge.4d0) nfile1=2
+      endif
       if (lawyr .le. 1963)                                                      
-     &    call tax62(regtax,regrat,nfile1,taxinc)                               
+     &    call tax62(regtax,regrat,nfile1,schedinc)
       if (lawyr.eq.1964)                                                        
-     &    call tax64(regtax,regrat,nfile1,taxinc)                               
+     &    call tax64(regtax,regrat,nfile1,schedinc)
       if (lawyr.ge.1965.and.lawyr.le.1970)                                      
-     &    call tax70(regtax,regrat,nfile1,taxinc)                               
+     &    call tax70(regtax,regrat,nfile1,schedinc)
       if (lawyr.ge.1971.and.lawyr.le.1976)                                      
      &    call tax74(regtax,regrat,nfile1,sepret,taxinc)                        
       if(lawyr.eq.1977.or.lawyr.eq.1978)                                        
      &    call rtax77(regtax,regrat,nfile1,sepret,taxy)                         
       if(lawyr.eq.1979)                                                         
      &    call rtax79(regtax,regrat,nfile1,sepret,taxy)                         
+      if(usetab) then
+c The table is flat within each band. The CLI measures steps
+c separately by differencing the two returns.
+         regtax=anint(regtax)
+         regrat=0d0
 c Reg. 1.1-2(a). Only the 1960-63 schedules can reach 87%.
-      if(lawyr.le.1970.and.regtax.ge..87d0*taxinc) then
+      else if(lawyr.le.1970.and.regtax.ge..87d0*taxinc) then
          regtax=.87d0*taxinc
          regrat=.87d0
       endif
@@ -390,7 +412,8 @@ c   Alternative computation of tax (for capital gains)
 c Include capital gain distributions reported outside Schedule D.
 c The section 163(d) adjustment is already reflected in capded.
       cgded=capded+caprat*max(0d0,d(18))
-      if(cgded.gt.0d0.and.lawyr.le.1978) then
+c Reg. 1.1201-1(b). The alternative replaces section 1 only.
+      if(cgded.gt.0d0.and.lawyr.le.1978.and..not.usetab) then
         cg1=max(taxinc-cgded,0d0)
         if (lawyr.eq.1977.or.lawyr.eq.1978) then                                
             cg1 = max(taxy - capded,0.0d0)                                      
@@ -651,8 +674,13 @@ c earned-income share. Only the wage changes that share.
          if(pira.eq.0) rate=retax*(1+medpct)-giftpct*giftrt
          if(pira.eq.1) rate=retax+rira                                          
       endif                                                                     
-c Tax Surcharge                                                                 
-      if(lawyr.eq.1968) then                                                    
+c IRC 51(b). The surcharge tables use tax less the retirement
+c credit allowed before surcharge (1968 Schedule B, Part V,
+c and 1969 Schedule R). Income averaging uses section 1.
+      if(usetab.and.lawyr.ge.1968.and.calt.eq.0d0) then
+         surbase=tax-min(d(32),max(0d0,tax-d(34)))
+         tax=tax+tabsurcharge(lawyr,nfile1,surbase)
+      else if(lawyr.eq.1968) then
          tax = 1.075 * tax                                                      
          rate = 1.075 *rate                                                     
       else if(lawyr.eq.1969) then                                               
@@ -968,6 +996,31 @@ c  refundable portion of the EITC
       if(palm.gt.0) ralm = ralm - rgrate                                        
       return                                                                    
       end                                                                       
+
+c Surcharge on section 3 returns. All table amounts fall below
+c the direct percentage cutoffs ($734 in 1968, $735 in 1969).
+c IRS instructions, 1968 p. 10 and 1969 p. T-1.
+      double precision function tabsurcharge(lawyr,nfile,adjusted)
+      implicit none
+      integer lawyr,nfile
+      double precision adjusted,base,amount,pct
+      base=145d0
+      if(nfile.eq.2) base=290d0
+      if(nfile.eq.3) base=220d0
+      amount=aint(adjusted)
+      pct=.1d0
+      if(lawyr.eq.1968) then
+c The 1968 thresholds follow the midpoint of each dollar,
+c except that Table 1 starts its $23 row at $298.
+         if(nfile.eq.1.and.amount.ge.298d0.and.amount.lt.300d0) then
+            tabsurcharge=23d0
+            return
+         endif
+         amount=amount+.5d0
+         pct=.075d0
+      endif
+      tabsurcharge=anint(pct*max(0d0,min(amount,2d0*(amount-base))))
+      end
 
 c PL 91-172 sec. 201, Reg. 1.170A-8(d). Both property slots
 c are appreciated property. Apply their shared limit from 1970,

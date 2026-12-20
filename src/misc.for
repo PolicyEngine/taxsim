@@ -820,11 +820,6 @@ c  Marital status and sepret
       
       dylim = dy(law)
 
-      earncr = 0.                                                               
-c Indicator for EIC Phase-out                                                   
-      peic = 0.                                                                 
-      reic = 0                                                                  
-
       ieic=nkids
       if(law.le.1990) then 
          ieic=min(ieic,1)
@@ -855,30 +850,26 @@ c With individual ages keep the EIC age test in taxsim.for.
       ym = ymaxf(law,ieic,m)                                                 
       crm = crmax(law,ieic,m)                                               
       am = amax(law,ieic,m)                                                 
-c Subsidy or flat portion of graph
-      earncr=min(rtbs*earny,crm)
-      if(earncr.lt.crm) then                     
-         peic = 1.                                                            
-         reic = -rtbs*c(91)                                              
-      endif                                 
+c IRC 32(a). The phase-out limits the credit even when earnings
+c are still in the phase-in range.
+      eicpo=rtlw*max(0d0,max(modagi,earny)-ym)
+      eiccap=max(0d0,crm-eicpo)
+      earncr=min(rtbs*earny,eiccap)
 
-c Phaseout 
-      eicpo=0d0  
-      if(modagi.gt.ym.or.earny.gt.ym) then                                  
-         eicpo =  rtlw*max(0.0d0,max(modagi,earny)-ym)
-         earncr= min(earncr,max(0.0d0,crm - eicpo))
-         if(earncr.gt.0) then                                                
-              peic = 1.                                                         
-              reic = rtlw*c(91)
-c High AGI can exhaust the EIC even at low wages. Its phase-in
-c rate then contributes neither to Part II-B nor to total tax.
-         else if(eicpo.ge.crm) then
-              peic = 0d0
-              reic = 0d0
-         endif                                                               
+c At a positive tie the next dollar follows the declining cap.
+c Allow for roundoff in the rate comparison only. At zero wages
+c the phase-in still applies unless the cap is exhausted.
+      peic=0d0
+      reic=0d0
+      if(eicpo.gt.0d0.and.earncr.gt.0d0.and.
+     &   eiccap-earncr.le.8d0*epsilon(crm)*crm) then
+         peic=1d0
+         reic=rtlw*c(91)
+      else if(earncr.lt.eiccap) then
+         peic=1d0
+         reic=-rtbs*c(91)
       endif
-      reic=reic*100                                                          
-c      earncr=max(0d0,earncr)                                                           
+      reic=reic*100d0
       if(earncr.lt.0) stop 144                          
 c An ineligible filer gets no credit and so no phase-in or phase-out
 c rate (peic, reic feed the marginal rates and some states' credits).

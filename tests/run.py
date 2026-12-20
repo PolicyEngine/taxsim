@@ -1455,8 +1455,8 @@ def check_ca_fields(results, checks, label):
                 sys.exit(f"California {label} row {row} {field}: expected {expected}, got {actual}")
 
 
-def check_ptc(exe, case):
-    """Check PTC MAGI, credit and rates omitted from the CSV."""
+def base_diagnostics(exe, case):
+    """Return the input records and their base-pass /newshr/ values."""
     with open(case) as f:
         records = list(csv.DictReader(f))
     # taxsim.for dumps the base result (comnew) to stdout for IDs below -1.
@@ -1474,7 +1474,14 @@ def check_ptc(exe, case):
         if integer(head.split()[0]) == 0:
             results.append(rest.split())
     if len(results) != len(records):
-        raise ValueError(f"Expected {len(records)} PTC diagnostics, got {len(results)}")
+        raise ValueError(f"Expected {len(records)} diagnostics, "
+                         f"got {len(results)}")
+    return records, results
+
+
+def check_ptc(exe, case):
+    """Check PTC MAGI, credit and rates omitted from the CSV."""
+    records, results = base_diagnostics(exe, case)
 
     # IRC 36B(d)(2)(B): AGI plus untaxed Social Security, tax-exempt
     # interest and section 911 exclusions. The last two are zero here.
@@ -1903,8 +1910,52 @@ def check_eitc_limits(exe):
     validated("\n".join(output), columns, keys)
 
 
+def check_eitc_rate_components(exe, case, results):
+    # IRC 32(a)-(b), continuous rates in doc/federal-eitc.md. The CSV
+    # reports the measured wage rate but omits peic and reic (#504).
+    # Rev. Proc. 99-42 §3.03. IDs 1 and 3 still earn 34% above $12,690.
+    # IDs 4-6 straddle .40 * 3402 = 3888 - .2106 * 12000. At equality
+    # the next dollar reduces the credit. Option 49=12 removes the
+    # dividend marker here and at the other ties in 16, 19 and 20.
+    rates = {
+        1: -34, 3: -34, 2: 0, 4: -40, 5: 21.06, 6: 21.06,
+        # Zero wages with room to earn credit, exhaustion and plateau.
+        7: -34, 8: 0, 9: 0, 10: 0,
+        11: -36, 12: -45, 13: -7.65, 14: -40, 15: -45,
+        # In 16 roundoff puts the $6,833.64 cap just above earnings
+        # times 40%. The exact amounts are equal.
+        16: 21.06, 17: 15.98, 18: -34,
+        # In 19 the ceiling is zero. In 20 both amounts equal $1,782.
+        19: 0, 20: 21.06, 21: 15.98,
+    }
+    if set(results) != set(map(str, rates)):
+        raise ValueError("Unexpected EITC rate component cases")
+    records, diagnostics = base_diagnostics(exe, case)
+    slots = (117, 118, 72, 193)
+    for record, base in zip(records, diagnostics):
+        tid = record["taxsimid"]
+        row = results[tid]
+        rate = rates[integer(tid)]
+        peic, reic, total, ptc = (number(base[i - 1]) for i in slots)
+        if (peic, reic) != (int(rate != 0), rate):
+            raise ValueError(f"EITC row {tid} expected rate {rate}, "
+                             f"got peic={peic}, reic={reic}")
+        # The analytical total includes the premium credit rate from
+        # 2014 on. These returns claim no premium credit in fiitax.
+        federal = round(total - ptc, 2)
+        if federal != num(row, "frate"):
+            raise ValueError(f"EITC row {tid} expected {federal}, "
+                             f"got frate={row['frate']}")
+        # R.I. Gen. Laws 44-30-2(a)(1)(x) and (b). All these returns
+        # have positive liability at 26% of federal tax after the EIC.
+        srate = num(row, "srate")
+        if row["state"] == "40" and num(row, "v41") != srate:
+            raise ValueError(f"EITC row {tid} RI v41={row['v41']}, "
+                             f"srate={srate}")
+
+
 def check_eitc(exe):
-    # Only idtl=5 exposes the EITC component of the marginal rate.
+    # idtl=5 exposes the EITC component of the marginal rate.
     header = "taxsimid,year,state,mstat,page,depx,age1,pwages,intrec,pbusinc,scorp,idtl\n"
 
     def check(row, credit, rate, ri=None, tolerance=0):
@@ -2326,6 +2377,8 @@ def check_cases(args):
                 pending[stderr_path] = result.stderr
             out = result.stdout
             new = validated(out, columns, keys)
+            if case.name == "fed-eitc-rate-component.csv":
+                check_eitc_rate_components(exe, case, by_taxsimid(new))
             if case.name == "ca-deduction-order.csv":
                 check_ca_deductions(by_taxsimid(new))
             if case.name == "ca-schedule-p.csv":

@@ -29,8 +29,6 @@ c Preserve the actual trial increment separately from the sum.
       common/notpufc/notpuf
       common/newshr/comnew(255)
       common/comold/d(255)
-      logical schronly,uionly,combined
-      common/baseschr/schronly,uionly,combined
       common/dindiv/data(255)
       common/data51/d51
       common/xcom/x(55)
@@ -313,24 +311,6 @@ c111   continue
       ficavars=0
       call sstax(data,comnew,lawyr)
       call nlaw(data,lawyr)
-c Classify Michigan's original claim once, before itemization
-c and marginal probes. Exclude the same input as nlaw.
-      schronly=.false.
-      uionly=.false.
-      combined=.false.
-      if(data(105).gt.0d0) then
-         lawmi=lawyr+int(extnd(79))
-         call misubbase(data,comnew,lawmi,1d0,pension,unearned,
-     &                  divadj,schr,fedagi,tol,sscln)
-         if(pension.gt.0d0.or.unearned.gt.0d0) then
-            combined=comnew(78).gt.0d0.or.
-     &               (lawmi.ge.2007.and.schr.gt.0d0)
-         else
-            schronly=schr.gt.0d0
-            uionly=comnew(78).gt.0d0.and.
-     &             2*comnew(78)+tol.ge.fedagi
-         endif
-      endif
       call sstax(data,comnew,lawyr)
       fica =  comnew(75)
       if(data(2).eq.0) fica = 0.d0

@@ -9,7 +9,8 @@ taxsimid,year,state,mstat,page,depx,pwages,psemp,scorp,gssi,ui,mortgage,mtr,opt1
 # P1-3: Tier 3 standard deduction uses cleaned SS (sscln) -> $163.65, 0.00%.
 6,2024,23,8,67,0,20000,0,0,30001.66,0,0,85,0,0,0,0,2
 7,2024,23,8,67,0,19999.999,0,0,16000,0,0,85,52,.001,0,0,2
-# P1-4: 1987-2006 political contribution cap does not subtract pre-2007 schr (-3.90%).
+# 2005: $5,000 Schedule R and $3,500 exemptions exhaust income
+# before the political contribution, giving a 0% rate.
 8,2005,23,8,65,0,7000,0,0,0,0,4000,65,52,50,0,0,2
 # P2-1: 2024 Form 461 disallowed $1T loss excluded from scale ($1,500.01 taxable -> v36=0.01).
 9,2024,23,8,40,0,306500.01,0,-1000000000000,0,0,0,85,0,0,0,0,2

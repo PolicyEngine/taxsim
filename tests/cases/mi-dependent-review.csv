@@ -19,12 +19,10 @@ taxsimid,year,state,mstat,page,depx,pwages,psemp,ui,mortgage,intrec,ltcg,pension
 2413,2014,23,8,80,0,3500,0,0,0,10000,0,0,14,52,100,0,0,2
 2414,2015,23,8,80,0,3500,0,0,0,10000,0,0,14,52,100,0,0,2
 2415,2016,23,8,80,0,3500,0,0,0,10000,0,0,14,52,100,0,0,2
-# 2416. Wages alone. The inherited omission of $2,750 on Schedule R
-# stays outside this fix ($10,500 taxable here, $7,750 by law).
+# 2416. Wages alone. Schedule R subtracts $2,750, leaving $7,750
+# taxable. A $100 raise reduces Schedule R by $50.
 2416,2015,23,8,80,0,12000,0,0,0,0,0,0,85,52,100,0,0,2
-# 2417. Standalone Schedule R stays outside the combined claim
-# on both passes. Law gives zero taxable and 0%. Main's $2,000
-# and 4.25% remain until the standalone omission is fixed.
+# 2417. Schedule R shelters all income on both passes.
 2417,2015,23,8,80,0,3500,0,0,0,0,0,0,14,52,100,0,0,2
 # 2418. The $10,000 pension and Schedule R exhaust the cap.
 # $100 interest also reduces Schedule R by $50, so taxable
@@ -34,8 +32,7 @@ taxsimid,year,state,mstat,page,depx,pwages,psemp,ui,mortgage,intrec,ltcg,pension
 # deduction is available and taxable income is $28,500.
 2419,2015,23,8,80,0,30000,0,0,0,10000,0,0,14,52,100,49,14,2
 # 2420. A $50 loss becomes a $50 gain. The $50 investment
-# offset and $50 fall in Schedule R cancel. Law and main give
-# 4.25%. Main's $10,450 base remains ($7,675 by law).
+# offset and $50 fall in Schedule R cancel. $7,675 taxable, 4.25%.
 2420,2015,23,8,80,0,12000,0,0,0,0,-50,0,70,52,100,0,0,2
 # 2421-25. The loss reduces AGI but leaves all $5,000 of interest
 # deductible. $26,500 taxable, 4.25% on the probe (4.05% in 2023).
@@ -48,15 +45,14 @@ taxsimid,year,state,mstat,page,depx,pwages,psemp,ui,mortgage,intrec,ltcg,pension
 # income from $140 to $90, a -4.35% rate.
 2431,2011,23,8,35,0,0,1640,0,2000,0,0,0,65,52,50,0,0,2
 # 2432. $2,400 for unemployment plus $1,500 shelters all income.
-# Law gives $0 taxable and 0%. The inherited base still shows $1,000.
 2432,2011,23,8,35,0,500,0,2000,1000,0,0,0,65,52,50,0,0,2
 # 2433. Only $25 of income remains by law, so a $50 probe saves
-# half the rate (-2.175%). The inherited base omits the $2,400.
+# half the rate (-2.175%).
 2433,2011,23,8,35,0,1925,0,2000,3000,0,0,0,65,52,50,0,0,2
 # 2434. Moving 2392 to 1993 still allows the single $50 (-4.60%).
 2434,1993,23,8,35,0,50000,0,0,20000,0,0,0,65,52,50,0,0,2
 # 2435. Exactly $3,900 is sheltered by law. Even a one-cent
-# contribution has a 0% rate. The inherited base still shows $2,400.
+# contribution has a 0% rate.
 2435,2011,23,8,35,0,1900,0,2000,3500,0,0,0,65,52,0.01,0,0,2
 # 2442/44/46. After the $113.0364 federal SE deduction, AGI is
 # $1,499.99, $1,500 and $1,500.01. Only the last owes tax ($4.80).
@@ -77,7 +73,6 @@ taxsimid,year,state,mstat,page,depx,pwages,psemp,ui,mortgage,intrec,ltcg,pension
 2450,2024,23,8,85,0,0,17754.30,0,0,1000,0,0,85,52,0.001,0,0,2
 # 2451. 2011 Schedule R lines 13-19. True AGI $17,500.00000000418
 # exhausts the federal base. Interest is fully sheltered (0% rate).
-# The inherited standalone allowance misses $2,400 of senior relief.
 2451,2011,23,8,85,0,1355.10,16295.93,0,0,1000,0,0,14,52,0.001,0,0,2
 # 2452. 2016 Schedule R lines 13-19. At AGI $7,499.99999998,
 # only $.00099998 of a $.001 step phases out relief. Rate 2.1249575%.

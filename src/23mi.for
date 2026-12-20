@@ -2,12 +2,11 @@
 cpension exclusion needs work
 c rate from str13mar2024
 c penex from  https://www.mersofmich.com/retiree/resources/changes-to-michigan-tax-on-retirement-and-pension-benefits/
-c guessed xmp,pallow,cin2,fuelc3,frt,oldded,pended,mxobyr,pmax,reic
+c guessed xmp,pallow,cin2,fuelc3,frt,oldded,pended,pmax,reic
       implicit double precision (A-H,O-Z)                       
       parameter(last=2025,las=1)                
       integer sep
-      logical in,dependent,senior,schronly,uionly,combined
-      common/baseschr/schronly,uionly,combined
+      logical in,dependent,senior
       common/mrhc/mrh
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
      &earncr,credit,rt,taxbc,rebate,solcrd,ctc,gcred,amt,fedtax,
@@ -23,9 +22,6 @@ c guessed xmp,pallow,cin2,fuelc3,frt,oldded,pended,mxobyr,pmax,reic
       dimension cin2(1985:last),fuelc3(2006:last),frt(1977:last)                
       dimension oldded(1994:last),pended(1994:last),reic(2008:last)             
       dimension pcra(2,12),pcralim(2012:last),pc18(2,11)
-      dimension mxobyr(2020:last)
-c birth year from worksheet 2:tier 2 and tier 3 Michigan standard deduction
-      data mxobyr/1953,1954,1956,1957,1958,1959/                
 c earned income tax credit from MI-1040 Instructions                           
       data reic/0.1d0,3*0.2d0,11*0.06d0,2*.3d0,las*.30d0/     
       data pcra /                                                               
@@ -173,13 +169,8 @@ c table A "for each exemption over 6" MI-1040-CR-7 Book
       rt=rate(law)                                                              
       stded = 0.                                                                
       dependent=d(105).gt.0d0
-      pension=d(20)+d(72)
-      unearned=d(12)+d(14)
-      divadj=0d0
-      schr=c(54)/.15d0
-      sscln=c(79)
-      if(dependent) call misubbase(d,c,law,flate,pension,unearned,
-     &                             divadj,schr,fedagi,tol,sscln)
+      call misubbase(d,c,law,flate,pension,unearned,divadj,schr,
+     &               fedagi,tol,sscln)
       agi=c(2)
       if(law.ge.1982.and.law.le.1986)agi=agi+c(32)                   
 
@@ -198,184 +189,119 @@ c Option 79 shifts Michigan law, but d(101) is the federal year.
         if(in(int(d(101)),2011,2012)) ficaded=c(214)
       endif
 
-c MI AGI SchR income subtraction for elderly
-      if(law.ge.2017) agi=agi-schr
-c Pensions Exclusion                                                            
-      maxage=max(d(205),d(206))
+c MI-1040 exemptions. A dependent gets no regular exemption.
+      num=int(d(7)+d(8)+d(9)+d(10))
+      old=d(9)+d(10)
+      if(law.lt.1987) then
+         exemp=num*xmp(law,1)
+         if(dependent) exemp=1500d0
+      else
+         exemp=(num-old)*xmp(law,1)
+         if(in(law,1998,1999)) exemp=exemp+300*d(8)
+         if(in(law,2000,2011)) exemp=exemp+600*d(8)
+         if(dependent) then
+            exemp=1500d0
+            if(law.lt.2000) exemp=1000d0
+            if(law.eq.1988) exemp=500d0
+            if(law.eq.1987) exemp=0d0
+         endif
+c Former sec. 30(3),(4),(7), RAB 1989-12. Under 2009 PA 134
+c sec. 30(3)(a) only one return may claim the age exemption.
+c Assign it to the dependent's own return (mstat=8) by default.
+c In 2011 this gives $1,500 + $2,400. UI can add another $2,400.
+         if(law.le.2011) then
+            exemp=exemp+old*xmp(law,2)
+            if(c(78).gt.0d0.and.2*c(78)+tol.ge.fedagi)
+     &         exemp=exemp+xmp(law,2)
+         endif
+      endif
+
+c MCL 206.30(9). Use the older spouse's year of birth and
+c double the single limits only on joint returns.
+      maxage=int(max(d(205),d(206)))
+      if(maxage.eq.0.and.d(9).gt.0d0) maxage=74
       ibyr=law-maxage
-c A dependent has no personal exemption but files a single return.
       nfilers=max(1,int(d(7)))
-      penexc = 0.                                                               
-      if(law.le.1993) then                                                      
-         if(nfile.ne.2)then                                                       
-            penexc = min(d(20)+d(72),7500.0d0)                                
-         else if(nfile.eq.2) then                                                 
-            penexc = min(((d(20)+d(72))/sep),10000d0)                       
-         endif                                                                    
-      else                                                                      
-         penlim=pended(law)*nfilers
-         if(law.eq.1994.and.mst.eq.2) penlim=22500d0
-c Apply the 2012 birth-year limits to the newly eligible returns.
-c Tier 2 switches from pensions to an all-income deduction at 67.
-         if(dependent.and.law.ge.2012.and.ibyr.ge.1946) then
-            penlim=0d0
-            if(ibyr.le.1952.and.maxage.lt.67) penlim=20000d0
+      penexc=0d0
+      if(law.ge.2012.and.ibyr.ge.1946) then
+         if(ibyr.le.1952) then
+c Tier 2 switches from qualifying pensions to all income at 67.
+c Neither the personal exemption nor Social Security reduces it.
+            if(maxage.lt.67) then
+               penexc=min(pension,20000d0*nfilers)
+            else
+               stded=20000d0*nfilers
+            endif
+         else if(maxage.ge.67) then
+c Tier 3 first qualifies in 2020. Worksheet 2 subtracts taxable
+c Social Security and the regular exemption, excluding line 9e.
+            regular=exemp
+            if(dependent) regular=0d0
+            stded=max(0d0,20000d0*nfilers-sscln-regular)
          endif
-         penexc=min(pension,penlim)
-      endif
-      if(d(9).lt.1) penexc = 0.                                              
-c new alternate pension exclusion
-      if(law.eq.2023) then 
-         penexc=min(pended(law),.25d0*(d(20)+d(72)))
-         if(d(7).eq.2) then
-            penexc=min(pended(law),.25*(d(20)+d(72)))
+      else if(d(9).gt.0d0.or.(law.ge.1987.and.
+     &        max(d(205),d(206)).ge.59.5d0)) then
+c For the combined pension/IRA input assume ordinary qualifying
+c distributions from age 59 1/2 (former sec. 30(8)(a)(ii)).
+         if(law.le.1993) then
+            penexc=min(pension,7500d0)
+            if(nfile.eq.2) penexc=min(pension/sep,10000d0)
          else
-            penexc=min(pended(law)/2d0,.25*(d(20)+d(72)))
+            penlim=pended(law)*nfilers
+            if(law.eq.1994.and.mst.eq.2) penlim=22500d0
+            penexc=min(pension,penlim)
          endif
-      elseif(law.eq.2024.and.max(d(205),d(206)).gt.64d0) then
-         if(d(7).eq.2) then
-            penexc=min(pended(law),(d(20)+d(72)))
-         else
-            penexc=min(pended(law)/2d0,(d(20)+d(72)))
-         endif
-c TA doesn't allow any pension exclusion in 2024.
-c         penexc=0d0
       endif
-c Senior investment income. Preserve the legacy birth-year test
-c for other returns. Dependents must be 65 or older through 2011
-c and born before 1946 thereafter (MCL 206.30(1)(p)).
-      divded = 0.                    
-      schrelief=0d0
-      senior=ibyr.le.1946
-      if(dependent) senior=maxage.ge.65.and.
-     &                     (law.lt.2012.or.ibyr.lt.1946)
-c A probe must not introduce a combined claim on a return
-c with only the inherited Schedule R or unemployment omission.
-      if(dependent.and.(in(law,2007,2016).and.schronly.or.
-     &                  in(law,1994,2011).and.uionly)) then
-         senior=.false.
-         penexc=0d0
-      endif
+
+c The IRC 22 base is independent of pensions and investments.
+c From 2017 it is already reflected in Michigan AGI (v32).
+      if(law.ge.2017) agi=agi-schr
+      sched1sub=ssben+stded
+      if(in(law,1987,2016)) sched1sub=sched1sub+schr
+
+c Senior investment subtraction, former sec. 30(1)(r), now (p).
+c In 1994-96 choose between pension and investment subtractions.
+c From 1997 pensions reduce the investment limit. From 2007
+c (f)(v) is the Schedule R amount and reduces that limit too.
+      senior=maxage.ge.65.and.(law.lt.2012.or.ibyr.lt.1946)
+      divded=0d0
       if(law.ge.1994.and.senior) then
          divlim=oldded(law)*nfilers
-         if(law.ge.1997) then
-            if(dependent) then
-               divlim=divlim-penexc
-c 2007 PA 154 and 2009 PA 134, sec. 30(1)(f)(v),(r).
-c The Schedule R base reduces both income and the limit.
-c Starting in 2017 it is already deducted in agi above.
-               if(law.ge.2007) divlim=divlim-schr
-               if(law.ge.2007.and.law.lt.2017) schrelief=schr
-            else
-               unearned=unearned+max(0d0,c(6)-c(7))
-            endif
-         endif
-         divded=min(unearned,max(0d0,divlim))
+         if(law.ge.1997) divlim=divlim-penexc
+         if(law.ge.2007) divlim=divlim-schr
+         divded=max(0d0,min(unearned,divlim))
       endif
-c Exemptions                                                                    
-      num=int(d(7)+d(8)+d(9)+d(10))                                 
-      old=d(9)+d(10)                                                      
-      if(law.lt.1987) then                                                      
-        exemp=num*xmp(law,1)                                                    
-      else if(law.ge.1987) then                                                 
-c extra exemption for the unemployed                                            
-        ump=0.                                                                  
-        if(d(82).ge.c(2)*.5)ump=1.                                      
-        exemp=((num-old)*xmp(law,1))+((old+ump)*xmp(law,2))                     
-        if(law.ge.2000.and.law.le.2011) exemp = exemp + d(8)*600             
-        if((law.eq.1998.or.law.eq.1999).and.d(8).gt.0)                       
-     &  exemp = exemp + 300*d(8)                                             
-      endif       
-      if(d(105).gt.0.d0) exemp = 1500.d0                                     
-c Standard Deduction (3 tiers) 
+      if(law.le.1996) then
+         sched1sub=sched1sub+max(penexc,divded)
+      else
+         sched1sub=sched1sub+penexc+divded
+      endif
 
-      sdedt2 = 0.d0
-      sdedt3 = 0.d0
-      if(law.ge.2020) then
-         ioage = int(max(d(205),d(206)))
-         if(ioage.eq.0.and.d(9).gt.0d0) ioage=74
-         iobyr = law-ioage
-c        sded tier 2 calculations
-         if(ioage.ge.67.and.iobyr.ge.1946.and.iobyr.le.1952) then
-            sdedt2 = 20.d3
-c next line is provisional
-            if(mst.eq.2) sdedt2 = 40.d3
-            sdedt2 = max(0d0,max(0.d0,sdedt2-exemp)-sscln)
-         endif
-c        sded tier 3 calculations
-         if(ioage.ge.67.and.iobyr.ge.1953.and.iobyr.le.mxobyr(law)) then
-            sdedt3 = 20.d3
-            if(mst.eq.2) sdedt3 = 40.d3
-            sdedt3 = max(0.d0,sdedt3-sscln-exemp)
-         endif
-      endif
-      stded=sdedt2+sdedt3
-c where is standard deduction on tax form?
-      stded=max(stded,penexc)
-      suba=penexc+ssben
-      subb=ssben+stded
-      subc=divded
-c For dependents, keep taxable Social Security in either case.
-c Through 1996 choose pension or investments. From 1997 add the
-c investment amount remaining after the pension offset above.
-      if(dependent.and.law.ge.1994) then
-         subc=ssben+divded
-         if(law.ge.1997) subc=suba+divded
-      endif
-      sched1sub=max(suba,subb,subc)+schrelief
-      sched1add=ficaded
-c Former sec. 30(3),(4). On combined claims the senior and
-c unemployment exemptions can exhaust income before the new
-c deductions. MI-1040 line 9f uses only UI included in AGI.
-      if(dependent.and.in(law,1987,2011)) then
-         allowance=1500d0
-         if(law.lt.2000) allowance=1000d0
-         if(law.eq.1988) allowance=500d0
-         if(law.eq.1987) allowance=0d0
-         if(maxage.ge.65) allowance=allowance+xmp(law,2)
-         if(c(78).gt.0d0.and.2*c(78)+tol.ge.fedagi)
-     &      allowance=allowance+xmp(law,2)
-         if(combined.and.senior.and.law.ge.1994) exemp=allowance
-      endif
-c Former sec. 30(1)(j). Limit the contribution to the income
-c left after all available exemptions and subtractions, even
-c those missing from the inherited dependent tax calculation.
-      if(dependent.and.law.le.2011.and.d(65).gt.0d0) then
-         remain=agi+sched1add-sched1sub-exemp
-         if(law.ge.1987) then
-            remain=c(2)-divadj+sched1add-sched1sub-allowance
-            if(law.ge.2007) remain=remain-(schr-schrelief)
-c Qualifying IRA after age 59 1/2, blocked above until age 65.
-            if(maxage.ge.60.and.maxage.lt.65) then
-               cap=7500d0
-               if(law.ge.1994) cap=pended(law)
-               remain=remain-min(pension,cap)
-            endif
-            if(fedagi.le.1500d0+tol) remain=0d0
-         endif
-         sched1sub=sched1sub+min(50d0,d(65),max(0d0,remain))
-      else if(.not.dependent.and.law.le.2011) then
-c PA 554 of 1978 doubled the joint limit starting in 1979.
+c Former sec. 30(1)(j). PA 554 of 1978 doubled the joint limit.
+c The taxable income floor limits the saving on either return.
+      if(law.le.2011) then
          polmax=50d0
          if(mst.eq.2.and.law.ge.1979) polmax=100d0
          sched1sub=sched1sub+min(polmax,d(65))
       endif
 
-c Itemized deductions
-      xitded=c(24)
-      
-
-c  Computation of Taxable Income and Tax
-      taxinc=agi+sched1add-sched1sub-exemp
-      if(dependent.and.senior.and.law.ge.1994)
-     &   taxinc=taxinc-divadj
-      taxinc=max(taxinc,0d0)
-      regtax=rate(law)*taxinc                                                   
-      if(d(105).gt.0.d0.and.agi.lt.1500.d0) then                             
-         exemp  = 0.d0                                                          
-         taxinc = 0.d0                                                          
-         regtax = 0.d0                                                          
-      endif                                                                     
+c Michigan starts from federal AGI, with no itemized deduction.
+      xitded=0d0
+      taxinc=agi+ficaded-sched1sub-exemp
+c Use the same dividend adjustment as the dependent and senior
+c worksheets, including when a probe adds the first investment.
+      if(dependent.or.d(9).gt.0d0) taxinc=taxinc-divadj
+      if(taxinc.le.tol) taxinc=0d0
+c MCL 206.52 tests federal AGI before Michigan adjustments.
+      if(dependent) then
+         if(law.ge.1987) then
+            if(fedagi.le.1500d0+tol) taxinc=0d0
+         else if(agi.lt.1500d0) then
+            exemp=0d0
+            taxinc=0d0
+         endif
+      endif
+      regtax=rate(law)*taxinc
       taxbc=regtax
 c  solar energy credit                                                          
       solar=0.                                                                  
@@ -627,12 +553,8 @@ c      ssben=c(79)
 
 c MI AGI SchR income subtraction for elderly
       dependent=d(105).gt.0d0
-      pension=d(20)+d(72)
-      capinc=d(12)+d(14)+c(6)
-      schr=c(54)/.15d0
-      sscln=c(79)
-      if(dependent) call misubbase(d,c,law,flate,pension,capinc,
-     &                             divadj,schr,fedagi,tol,sscln)
+      call misubbase(d,c,law,flate,pension,capinc,divadj,schr,
+     &               fedagi,tol,sscln)
       agi=agi-schr
 
 c MI-1040 line 9a is zero for a dependent. Worksheet 2 uses this
@@ -686,7 +608,9 @@ c this and the Tier 2/3 standard deduction (Worksheet 2).
       penlim=penpct*pended(law)*nfilers
       penex=min(penlim,pension)
 
-      subtr = max(stded, penex)    ! "claim the most beneficial subtraction"
+c Report only the deduction elected. Prefer Worksheet 2 on ties.
+      if(penex.gt.stded) stded=0d0
+      subtr=max(stded,penex)
 
 c Schedule 1 dividend/interest/capital gains deduction for those born
 c before 1946 (line 26 in 2021, line 28 in 2024). Worksheet: limit
@@ -696,6 +620,9 @@ c is the smaller of that and the interest, dividends and gains, and
 c is added to the pension subtraction.
       if(iobyr.lt.1946) then
          divlim=max(0d0,oldded(law)*nfilers-subtr-schr)
+c Keep dividends on the same basis as AGI. Only dependent
+c returns remove the CLI dividend mill from income below.
+         if(.not.dependent) capinc=capinc+divadj
          subtr=subtr+max(0d0,min(capinc,divlim))
       endif
 c Line 9e applies even below the filing threshold. Exclude the
@@ -919,6 +846,8 @@ c 2001-02 c(179)'s raw d(12) cannot inject a spurious .001 mill.
       else
          invest=max(0d0,c(4)-divadj)+dd(14)
       endif
+c A loss reduces AGI without offsetting deductible interest or
+c dividends (Schedule 1, 2024 line 28).
       if(law.ge.1997) invest=invest+max(0d0,c(6))
 c Remove the artificial dividend mill and replace single-precision
 c SE deduction before recomputing IRC 86 taxable Social Security.
@@ -1009,20 +938,21 @@ c all income and adjustment terms entering AGI, even if they cancel.
      &     +abs(dd(30))+abs(dd(62))
       if(iyr.eq.2020) scale=scale+abs(c(235))
       tol=64d0*epsilon(1d0)*scale
-c Adjust the federal pre-limit credit for the change in
-c excess AGI on Schedule R, including the extra dividend.
-      schr=c(54)/merge(.15d0,dble(.15),iyr.le.1986)
-      if(iyr.ge.1987.and.dd(9).eq.1d0) then
-         excess=max(0d0,fedagi-7500d0/flate)
-         if(schr.gt.0d0) then
-            schr=schr+.5d0*(c(55)-excess)
-         else if(excess.lt.c(55)) then
-c A zero federal credit hides the distance to the floor.
-c Recover the single filer's base before applying the floor.
-            schr=5000d0/flate-(dd(91)-taxable)-.5d0*excess
+c IRC 22, Schedule R line 19, before the federal tax limit.
+c Recompute with clean AGI even if the dividend mill pushed the
+c federal credit to zero. One senior on a joint return uses the
+c joint AGI threshold and the single initial amount.
+      schr=c(54)/.15d0
+      if(iyr.ge.1987) then
+         schr=0d0
+         if(dd(9).ge.1d0.and.dd(2).ne.3d0.and.dd(2).ne.6d0) then
+            base=5000d0
+            if(dd(9).gt.1d0) base=7500d0
+            threshold=7500d0
+            if(dd(2).eq.2d0) threshold=10000d0
+            excess=max(0d0,fedagi-threshold/flate)
+            schr=base/flate-(dd(91)-taxable)-.5d0*excess
+            if(schr.le.tol) schr=0d0
          endif
-         if(schr.le.tol) schr=0d0
-      else if(schr.gt.0d0) then
-         schr=schr+.5d0*min(divadj,c(55))
       endif
       end

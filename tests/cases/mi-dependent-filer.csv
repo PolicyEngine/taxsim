@@ -83,8 +83,8 @@ taxsimid,year,state,mstat,page,pwages,pensions,gssi,intrec,dividends,ltcg,depx,i
 2377,1994,23,8,65,30000,20000,0,0,0,0,0,2
 2378,1996,23,8,65,30000,500,0,900,0,0,0,2
 2379,1997,23,8,65,30000,500,0,900,0,1000,0,2
-# No actual dividends. The $.001 added by taxsim.for must not
-# create an investment deduction or change $435.44 tax.
+# No actual dividends. Subtract $2,995 on Schedule R and $3,900
+# of exemptions, leaving $4,615 taxable and $200.75 tax.
 2380,2011,23,8,85,11510,0,0,0,0,0,0,2
 # Section D at 25% and 75% of the unrounded annual limit.
 2381,2023,23,8,65,10000,15379.49,0,0,0,0,0,2

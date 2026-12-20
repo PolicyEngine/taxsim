@@ -1834,8 +1834,8 @@ def check_ca_schedule_p(results):
         # Signed Schedule P income, dependent cap and surviving spouse.
         "65": check(31595.34, samt=31595.34, srate=0, v36=0),
         "66": check(6317.50, samt=6317.50, staxbc=0),
-        # Continuous HOH regular tax = .02 * 10000 - .01 * 9817.
-        "67": check(4200, staxbc=101.83, samt=4098.17),
+        # Schedule Y regular tax = .02 * 10000 - .01 * 9816.
+        "67": check(4200, staxbc=101.84, samt=4098.16),
         "68": check(0, samt=0),
         # 2025 X, Y and Z. The wage increment in 69-70 also reduces
         # deductions by 6%, so the CSV prints 10.918% as 10.92%.
@@ -1874,10 +1874,9 @@ def check_ca_schedule_p(results):
         "94": check(2687.74, 658, v32=106476, v36=96870, v41=8),
         "95": check(31939.25, 658, v32=424581, srate=10.02),
     }
-    # No AMT preference. The separate rent floor (#270) still
-    # prevents payment of the $60 refundable credit.
+    # No AMT preference. Form 540 line 40 refunds the full rent credit.
     for row in range(8, 14):
-        checks[str(row)] = check(0, 60, staxbc=0, samt=0, srate=0)
+        checks[str(row)] = check(-60, 60, staxbc=0, samt=0, srate=0)
     for row in range(40, 48):
         checks[str(row)] = check(13387.89, 236)
         checks[str(row + 8)] = check(11337.31, 306)
@@ -1907,6 +1906,35 @@ def check_ca_business_loss(results):
     checks["30"] = dict(v32=65000)
     checks["31"] = dict(v32=90000)
     check_ca_fields(results, checks, "business loss")
+
+
+def check_ca_credits_thresholds(results):
+    # Keep the issue reproductions and the worksheet boundaries checked
+    # independently of the CSV snapshots, including during --update.
+    checks = {
+        "1": dict(srate=-9.30),
+        "10": dict(v38=0, siitax=0),
+        "11": dict(v40=60, siitax=-60),
+        "13": dict(v38=51.23, siitax=-120),
+        "23": dict(v38=50, sptcr=84),
+        # 1985 low-income credit = 20% of ($220.34 - $97 - $26).
+        "38": dict(v38=26, sptcr=116, siitax=78.34),
+        # 1977 care uses the $30 left after exemptions. Rent is a payment.
+        "39": dict(v38=30, siitax=-37),
+        "40": dict(v35=5000),
+        # Investment interest saves the full marginal rate in both eras.
+        "42": dict(srate=-11),
+        "48": dict(srate=-12.30),
+        "51": dict(srate=-4.92),  # $10,000 allowed on a $25,000 step
+        "60": dict(v35=39383.14, v40=238),
+        "70": dict(v35=39383.14, v40=248.65),
+        "86": dict(v40=112),  # 2 * ($62 - $6)
+        "87": dict(v40=59),   # $62 - $6 * $625 / $1,250
+    }
+    for row, credit, count in ((61, 298, 2), (63, 610, 2), (65, 153, 1)):
+        checks[str(row)] = dict(v35=40000, v40=credit)
+        checks[str(row + 1)] = dict(v35=39999.94, v40=credit - 6 * count)
+    check_ca_fields(results, checks, "credits and thresholds")
 
 
 def check_ca_worksheet(results):
@@ -3277,6 +3305,8 @@ def check_cases(args):
                 check_eitc_rate_components(exe, case, by_taxsimid(new))
             if case.name == "ca-deduction-order.csv":
                 check_ca_deductions(by_taxsimid(new))
+            if case.name == "ca-270-credits-thresholds.csv":
+                check_ca_credits_thresholds(by_taxsimid(new))
             if case.name == "ca-schedule-p.csv":
                 check_ca_schedule_p(by_taxsimid(new))
             if case.name == "ca-business-loss.csv":

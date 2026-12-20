@@ -23,8 +23,7 @@ taxsimid,year,state,mstat,page,depx,age1,pwages,psemp,intrec,proptax,mortgage,ot
 7,1998,5,1,35,0,0,44200,0,0,38200,0,0,0,0,2,0,0,0,0,0,0,0,0,0,0,0
 # 1992 Schedule H lines 8-9 and Form 540 line 40. Report $60
 # refundable rent even with no regular tax in each AMT year through 1992.
-# The deductible loss leaves AMTI and AMT zero. The law gives a $60
-# refund. TAXSIM's historical rent floor (#270) leaves zero liability.
+# The deductible loss leaves AMTI and AMT zero, so siitax is -$60.
 8,1987,5,1,35,0,0,80000,-80000,0,0,0,0,0,6000,2,0,0,0,0,0,0,0,0,0,0,0
 9,1988,5,1,35,0,0,80000,-80000,0,0,0,0,0,6000,2,0,0,0,0,0,0,0,0,0,0,0
 10,1989,5,1,35,0,0,80000,-80000,0,0,0,0,0,6000,2,0,0,0,0,0,0,0,0,0,0,0
@@ -149,7 +148,7 @@ taxsimid,year,state,mstat,page,depx,age1,pwages,psemp,intrec,proptax,mortgage,ot
 # 67-68. Surviving spouse with a dependent uses the joint exemption.
 # 1996 TMT = 7% of ($100,000 - $40,000) = $4,200. No credit fits.
 # Joint table tax derived on $10,000 is $102 (1% of $9,816 plus
-# 2% of $184, rounded). TAXSIM uses continuous HOH tax of $101.83.
+# 2% of $184, rounded). TAXSIM uses continuous joint tax of $101.84.
 67,1996,5,5,40,1,8,100000,0,0,90000,0,0,0,0,2,0,0,0,0,0,0,0,0,0,0,0
 # 2025 AMTI $120,000 is below $123,667. Both regular tax and AMT $0.
 68,2025,5,5,40,1,8,120000,0,0,120000,0,0,0,0,2,0,0,0,0,0,0,0,0,0,0,0

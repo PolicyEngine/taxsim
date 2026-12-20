@@ -40,12 +40,6 @@ c try compulsory itemize
          stitm=st
          taxitm=citm(1)+citm(74)
 c Try the federal standard deduction.
-         ds=d
-         ds(50:63)=0
-c Schedule L allows qualified vehicle taxes without itemizing.
-         if(lawyr.eq.2009.or.lawyr.eq.2010) ds(55)=d(55)
-         ds(65:66)=0
-         if(lawyr.le.1975) ds(64)=0
          call standardtrial
          cstd=c
          ststd=st
@@ -70,11 +64,6 @@ c itself ended up itemizing on a later pass with fewer expenses (#472).
 
 c Compulsory standard
       if(i51.eq.1) then
-         ds=d
-         ds(50:63)=0
-         if(lawyr.eq.2009.or.lawyr.eq.2010) ds(55)=d(55)
-         ds(65:66)=0
-         if(lawyr.le.1975) ds(64)=0
          call standardtrial
          cstd=c
          ststd=st
@@ -171,25 +160,39 @@ c Wisconsin 71.07(5) allows itemized credit without federal Schedule A.
          items=in(lawst,2008,2009)
       end select
 
+      ds=d
       if(i51.eq.0.and..not.items.and.d(105).gt.0d0.and.
      &   lawyr.ge.2021) then
          if(citm(239).lt.0d0.and.in(lawst,2021,2025).and.
      &      any(int(abs(d(6))).eq.(/1,33,38/))) then
-            ds=d
             ds(4)=0
             call tcalc2(ds,lawyr,paid)
             return
          endif
       endif
 
-      if(items) ds=d
-      if(gifts) ds(58:60)=d(58:60)
-      if(current) ds(58:60)=d(58:60)
+      if(.not.items) then
+c Keep qualifying alimony paid (62). It adjusts AGI from 1977.
+         ds(50:61)=0
+         ds(63)=0
+         ds(66)=0
+         if(lawyr.le.1975) ds(64)=0
+c Political contributions can earn a credit without Schedule A.
+         if(.not.in(lawyr,1972,1986)) ds(65)=0
+c Schedule L allows qualified vehicle taxes without itemizing.
+         if(in(lawyr,2009,2010)) ds(55)=d(55)
+c ERTA section 121 allows cash and property gifts on Form 1040.
+         if(gifts.or.current.or.in(lawyr,1982,1986))
+     &      ds(58:60)=d(58:60)
 c Federal Form 1040 lines 10b (2020) and 12b (2021) allow
 c current cash gifts regardless of state law.
-      if(in(lawyr,2020,2021)) ds(58)=d(58)
+         if(in(lawyr,2020,2021)) ds(58)=d(58)
+      endif
+c Retained expenses must not trigger federal itemization.
       if(i51.eq.1.or.items.or.gifts.or.current.or.
-     &   ds(58).ne.0d0.or.
+     &   any(ds(58:60).ne.0d0).or.
+     &   (lawyr.le.1976.and.ds(62).ne.0d0).or.
+     &   (lawyr.le.1978.and.ds(65).ne.0d0).or.
      &   int(saved49).eq.4) ds(4)=-2
       call tcalc2(ds,lawyr,paid)
       end subroutine standardtrial

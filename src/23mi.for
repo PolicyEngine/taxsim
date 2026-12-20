@@ -181,7 +181,6 @@ c table A "for each exemption over 6" MI-1040-CR-7 Book
       if(dependent) call misubbase(d,c,law,flate,pension,unearned,
      &                             divadj,schr,fedagi,tol,sscln)
       agi=c(2)
-      if(.not.dependent) agi=agi+min(d(65),d(7)*50.)
       if(law.ge.1982.and.law.le.1986)agi=agi+c(32)                   
 
 c Social Security benefits are not taxable in Michigan 1984+                         
@@ -355,6 +354,11 @@ c Qualifying IRA after age 59 1/2, blocked above until age 65.
             if(fedagi.le.1500d0+tol) remain=0d0
          endif
          sched1sub=sched1sub+min(50d0,d(65),max(0d0,remain))
+      else if(.not.dependent.and.law.le.2011) then
+c PA 554 of 1978 doubled the joint limit starting in 1979.
+         polmax=50d0
+         if(mst.eq.2.and.law.ge.1979) polmax=100d0
+         sched1sub=sched1sub+min(polmax,d(65))
       endif
 
 c Itemized deductions
@@ -616,7 +620,7 @@ c Keep the heating credit's secaded separate from Schedule 1.
       secaded=c(213)/2
       ficaded=secaded
       if(in(int(d(101)),2011,2012)) ficaded=c(214)
-      agi=c(2)+ficaded+min(d(65),d(7)*50.)
+      agi=c(2)+ficaded
 
 c Social Security benefits are not taxable in Michigan 1984+                         
 c      ssben=c(79)

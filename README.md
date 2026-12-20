@@ -174,6 +174,20 @@ the entire increase goes to the primary taxpayer unless the return is joint
 each spouse's wages, or equally if total wages are zero. For example, a
 $100 increase changes joint wages of −$1,000 and $1,000 to −$950 and $1,050.
 
+Use `mtr=62` for **deductible alimony paid**. This was an itemized
+deduction through 1976 and has reduced AGI since
+[1977](https://www.irs.gov/pub/irs-prior/i1040--1977.pdf#page=3).
+TAXSIM has no agreement date. After 2018 this probe assumes an
+[agreement that still qualifies](https://www.irs.gov/taxtopics/tc452).
+
+For 1982–86, `mtr=58`, `59` and `60` increase `charcash`, `charprop`
+and `charother` respectively. All three count toward the
+[nonitemizer deduction](https://www.govinfo.gov/content/pkg/STATUTE-95/pdf/STATUTE-95-Pg172.pdf#page=25).
+For 1972–78, `mtr=65` tests a political contribution as a credit on
+standard returns and a deduction on itemized returns. From
+[1979](https://www.irs.gov/pub/irs-prior/i1040--1979.pdf#page=3)
+through 1986 both returns use the credit.
+
 By default, TAXSIM compares two calculations and keeps the lower
 combined federal and state income tax. One requests itemization. The
 other starts with the standard deduction and can switch to itemization

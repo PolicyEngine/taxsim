@@ -232,13 +232,20 @@ c QBI must be added back 2022+
         call nlaw(d,jlaw)                                                    
         fedtax=c(1)                                                        
         call nlaw(d,law)                                                     
-        xitded=max(0.d0,xitded-d(60)+twn(fedtax,0.0d0,500.*d(7)))         
+c Law79 omits all gifts from c(30) for 1982-86 nonitemizers.
+c Include current gifts in the state comparison before its cap.
+        contr=d(58)+d(59)
+        if(in(int(d(101)),1982,1986).and.c(26).eq.0d0) then
+           xitded=xitded+contr
+        else
+           xitded=xitded-d(60)
+        endif
+        xitded=max(0.d0,xitded+twn(fedtax,0.0d0,500.*d(7)))
 c assume 10,000 miles driven per taxpayer                                       
         if(law.le.1981) xitded=xitded + (gas(law)*d(7))                      
         ed=d(47)+d(48)+d(49)                                           
         if(law.le.1982)xitded=xitded+max(0.0d0,ed-ag*.05)                       
         if(law.ge.1983)xitded=xitded+max(0.0d0,ed-ag*.03)                       
-        contr=d(58)+d(59)                                                 
         clim=char(law)*ag                                                       
         if(contr.gt.clim)xitded=max(0.d0,xitded-(contr-clim))                   
         chcr=min(d(64),((min(d(8),3.0d0)*1200.)+1200.))                   

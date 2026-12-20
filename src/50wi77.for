@@ -1372,14 +1372,8 @@ c the repurposed rent. Subtracting it from d(79) loses cents.
         hd(79) = x(17)
         if(mtr.eq.79) hd(79) = hd(79) + fdiff
       endif
-c The standard trial clears 50:63, including paid alimony.
-c Restore the qualifying payment on H and in the pre-loss base.
-c Slot 62 has no CSV input, only the marginal increment.
       hc = c
       almpaid = hd(62)
-      if(mtr.eq.62.and.i49.ne.62) almpaid = fdiff
-      almdiff = almpaid - hd(62)
-      hc(17) = hc(17) + almdiff
 c Schedule H question 1d tests each spouse separately. Use
 c primary psemp directly. Only the marginal increment at 17
 c belongs to the primary beyond the original CSV amounts.
@@ -1548,7 +1542,7 @@ c the loss and use Schedule H's own Form 2441 calculation.
       if(in(law,1987,2017).and.c(6).lt.0.d0) then
 c Start before the state adjustments. Do not cancel restored UI
 c against itself. Federal AGI already honors option 49.
-        before = c(2) - bump - c(6) - c(79) - almdiff
+        before = c(2) - bump - c(6) - c(79)
         hadj = hc(17)
         if(dup89.or.recalcse) then
 c No federal slot excludes the option 89 duplicate or the SE

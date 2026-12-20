@@ -78,8 +78,9 @@ c The Capital Gains are treated similar to Federal Taxes,
 c except that all gains are taxable and all losses are deductible in the year in
       if(c(6).lt.0) agi = agi + c(5) - c(6)
       if(law.le.1981) then                                                      
-        alimon=d(23)+d(62)                                                
-        agi=agi-alimon                                                          
+c Before 1982 Alabama excluded receipts and disallowed payments.
+        agi=agi-d(23)
+        if(int(extnd(49)).ne.62) agi=agi+d(62)
         agi=agi+c(12)+c(14)                                           
       endif 
       if(law.ge.1982.and.law.le.1986) agi=agi+c(32)                        

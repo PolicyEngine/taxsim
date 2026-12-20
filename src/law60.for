@@ -193,7 +193,9 @@ c charity
 c  casualty or theft loss                                                       
       cas = d(61)                                                            
 c  political contributions                                                      
-      if (lawyr.le.1974) then                                                   
+      if (lawyr.lt.1972) then
+          polcon = 0d0
+      else if (lawyr.le.1974) then
           polcon = min(50.0d0,d(65))                                         
           if(mstat.eq.2) polcon =  min(100.0d0,d(65))                        
       else                                                                      
@@ -267,7 +269,8 @@ c  tax rate calculations if the value is -1 or -2
       cded = 0.                                                                 
       excess = 0.                                                               
 c      if(d(4).eq.-1.) zbr = 0.                                              
-c      if(d(4).eq.-2.) deduc = 0.                                            
+c Alimony through 1976 belongs on Schedule A only.
+      if(d(4).eq.-2d0) deduc=0d0
       taxy=0.                                                                   
       pzbr=0                                                                    
       if (lawyr.ge.1977) then                                                   
@@ -776,15 +779,15 @@ c credit in d(32). As in law79, use Schedule R for these filers.
          if(d(32).gt.0d0) eldroom=min(eldroom,d(32))
          eldallow=eldschr(d,lawyr,agi,0d0,eldroom)
       endif
-c Credit for contributions to candidates for public office                      
-      if (lawyr.ge.1972) then                                                   
-         canlim=25    
-         if(lawyr.eq.1979) canlim = 50.d0                                       
-         if (mstat.eq.2.) canlim = 2*canlim                                     
-         candid = min(canlim,d(35)/2)                                        
-      else                                                                      
-         candid = 0.                                                            
-      endif                                                                     
+c Political gifts can be credited only if not deducted.
+      candid=0d0
+      if(lawyr.ge.1972.and.(cded.eq.0.or.polcon.eq.0)) then
+         canlim=25d0
+         if(lawyr.le.1974) canlim=12.5d0
+         if(lawyr.eq.1979) canlim=50d0
+         if(mstat.eq.2) canlim=2*canlim
+         candid=min(canlim,(d(35)+d(65))/2)
+      endif
 c Investment Credit                                                             
       invest =d(33)                                                          
 c Foreign Tax Credit                                                            

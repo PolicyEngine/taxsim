@@ -977,12 +977,16 @@ c but no claim for an under-65 disability.
       if(ispuf) eldroom=min(eldroom,d(32))
       eldallow=eldschr(d,lawyr,agi,ssagi,eldroom)
 
-c     Polical campaign credit                                                   
-      canlim = 25.                                                              
-      if (lawyr.ge.1979) canlim = 50.                                           
-      if (mstat.eq.2) canlim = 2.*canlim                                        
-      candid = min(canlim,d(35)/2.)                                          
-      if (polcon.eq.0.) candid = min(canlim,(d(65)+d(35))/2.)             
+c Through 1978 polcon is a potential Schedule A deduction.
+c A nonitemizer can claim the credit instead. From 1979
+c both kinds of return use the credit.
+      candid=0d0
+      if(cded.eq.0.or.polcon.eq.0) then
+         canlim=25d0
+         if(lawyr.ge.1979) canlim=50d0
+         if(mstat.eq.2) canlim=2*canlim
+         candid=min(canlim,(d(35)+d(65))/2)
+      endif
       invest = d(33)                                                         
       jobs = d(37)                                                           
       energy = d(38)                                                         

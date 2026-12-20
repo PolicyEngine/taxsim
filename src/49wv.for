@@ -376,7 +376,9 @@ c WV sets its value, including the substitute in 1988 HB 4472.
 
 c Price the itemized return first. WV keeps deductible sales
 c tax but excludes income taxes from federal items.
-    5 if(in(law,1983,1986)) then
+c Section 11-21-15 requires federal itemization. A forced
+c standard return can still have gifts in c(21) and c(22).
+    5 if(in(law,1983,1986).and.d(4).ne.-2d0) then
          xitded=gross+min(sales,room)-cutback
 c Separate signed otheritem from the nonnegative payments.
          itemscale=abs(gross-fd(66))+abs(fd(66))

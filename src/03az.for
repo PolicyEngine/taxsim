@@ -25,12 +25,11 @@ c 2024 from https://azdor.gov/sites/default/files/2024-01/ind_updates-2401.pdf
       dimension aif(1977:last),rtab(1977:1994),rfrac(1977:1994)                 
       dimension brkif(1977:1994), ptab(2,22),std(1990:last),                    
      & xmps(1997:2019),xmph(1997:2019)                                          
-      dimension aif92(1992:2012),aif13(2013:2017),aif15(2015:2018),             
+      dimension aif92(1992:2012),aif15(2015:2018),
      &aif19(2019:2021)                                                          
       data xmps/20*2100.d0,2150.d0,2200.d0,0.d0/                              
       data xmph/20*3150.d0,3225.d0,3300.d0,0.d0/                              
       data aif19/1.0d0,1.029132d0,1.04935849d0/                                 
-      data aif13/1.0d0,1.0168d0,1.033d0,1.0376d0,1.046d0/                       
       data aif15/1.0163d0,1.01785d0,1.0346d0,1.0602d0/                          
       data aif92/                                                               
      &  1.0525d0, 1.0845d0, 1.118d0 , 1.147d0 , 1.1795d0,  1.212d0,             
@@ -128,8 +127,6 @@ c indexing covers everything.
       phas92=100000.d0/sep                                                      
       reduce = 0.d0                                                             
       if(law.ge.1992.and.law.le.2012)phas92=100000.*aif92(law)/sep              
-      if(law.ge.2013.and.law.le.2017)                                           
-     &phas92 = filing(mst,250000.,300000.,275000.,150000.)*aif13(law)           
 c AGI                                                                           
       agi=c(2)-d(22)                                                
       if(law.le.1980)agi=agi+divexc(d,c,law)                            
@@ -223,7 +220,21 @@ c ----------------------
 c itemized deduction=federal itemized deduct                                    
       else                                                                      
         xitded=c(30)                                                       
-        if(agi.gt.phas92.and.law.ge.1991.and.law.le.2017) then                  
+c Under option 79 a pre-1977 federal return has no c(230).
+c Its c(30) contains medical expenses only if it itemizes.
+        fedmed=c(230)
+        if(d(101).lt.1977d0.and.xitded.gt.0d0) fedmed=c(20)
+c 2013-17 Form 140 Schedule A line 17 starts after the federal
+c limit. Use federal AGI and only the items subject to Pease.
+c Lines 1-6 restore the remaining medical costs below.
+        if(in(law,2013,2017)) then
+          subject=c(35)
+c Option 79 can pair Arizona with a year missing the worksheet.
+          if(.not.in(int(d(101)),1991,2017))
+     &       subject=max(0d0,xitded-fedmed-c(236))
+          call peaselimit(law,mst,c(2),subject,reduce,cap)
+          xitded=max(0d0,xitded-reduce)
+        else if(agi.gt.phas92.and.in(law,1991,2012)) then
           reduce = min(.8*xitded,.03*(agi-phas92))                              
           if(law.eq.2006.or.law.eq.2007) reduce = 2*reduce/3                    
           if(law.eq.2008.or.law.eq.2009) reduce = reduce/3                      
@@ -239,7 +250,7 @@ c itemized deduction=federal itemized deduct
 c Schedule A lines 1-3 allow the costs missing from federal
 c gross items, even on a federal standard deduction return.
         if(law.ge.2000) then
-          xitded = xitded+max(0d0,health-c(230))
+          xitded = xitded+max(0d0,health-fedmed)
         else if(law.ge.1994) then
           xitded = xitded+max(0d0,health-c(20))
         endif

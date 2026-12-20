@@ -306,9 +306,9 @@ c  solar energy credit
 c  regular property tax credit is refundable                                    
       ptax=0.                                                                   
       pcred=0.                                                                  
-c MI-1040CR (2011 line 25, 2012 line 30) and MI-1040CR-7
-c subtract the federal SE deduction from household income.
-      hhy=max(0d0,d(159)-seded)
+c MCL 206.510 since 1977. MI-1040CR and MI-1040CR-7 subtract
+c post-tax insurance premiums in addition to the SE deduction.
+      hhy=max(0d0,d(159)-seded-max(0d0,d(47)))
       hy=mrh*d(159)+(1-mrh)*hhy
       all = 0.d0                                                                
       all = pallow(law)                                                         
@@ -636,9 +636,10 @@ c leaves losses out.
       caplos=max(-3000d0/sep,min(0d0,d(68)+d(70)))
 c MI-1040CR line 20. Treat positive nonprop as taxable alimony.
 c Slot 159 excludes nonprop because state definitions differ.
-c MI-1040CR line 30 and MI-1040CR-7 both use the federal
-c deduction before testing the household resources limits.
-      hy=max(0d0,d(159)+busloss+caplos+max(0d0,d(21))-seded)
+c MI-1040CR lines 30-31 and MI-1040CR-7 subtract the federal
+c SE deduction and post-tax premiums before testing resources.
+      hy=max(0d0,d(159)+busloss+caplos+max(0d0,d(21))-seded
+     &   -max(0d0,d(47)))
 c special old age property tax credit                                           
 c assume state equalized value of homestead less than 13500.                    
 c percentage for 2012+ for senior claimants                                     

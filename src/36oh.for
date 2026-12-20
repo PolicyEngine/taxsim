@@ -1,10 +1,35 @@
       subroutine ohtax(d,c,statax,law)
       implicit double precision(a-h,o-z)
-      dimension d(255),c(255)
+      dimension d(255),c(255),statec(255)
+      common /psubr/ dummy(13),extnd(0:100)
+c IT 1040 medical care worksheet (1999 onward). Both the tax
+c and joint filing credit use Ohio income after this deduction.
+      statec=c
+      if(law.ge.1999.and.maxval(d(47:49)).gt.0d0) then
+         fagi=max(0d0,cleanfagi(d,c))
+         premium=max(0d0,d(47))
+         care=max(0d0,d(48)+d(49))
+         if(int(extnd(88)).eq.1) then
+            fagi=anint(fagi)
+            premium=anint(premium)
+            care=anint(care)
+         endif
+c ORC 5747.01(A)(11), now (A)(10). Eligibility is unreported.
+c Assume either spouse's wages imply an employer subsidy and
+c age 65 implies Medicare. Only then do net premiums share the
+c 7.5% floor with other costs. Otherwise deduct them in full.
+         if(max(d(85),d(86)).gt.0d0.or.d(9).gt.0d0) then
+            care=care+premium
+            premium=0d0
+         endif
+         flooramt=.075d0*fagi
+         if(int(extnd(88)).eq.1) flooramt=anint(flooramt)
+         statec(2)=c(2)-premium-max(0d0,care-flooramt)
+      endif
       if(law.le.2020) then
-         call ohtax77(d,c,statax,law)
+         call ohtax77(d,statec,statax,law)
       else
-         call ohtax21(d,c,statax,law)
+         call ohtax21(d,statec,statax,law)
       endif
       return
       end

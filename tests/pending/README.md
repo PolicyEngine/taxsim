@@ -4,6 +4,11 @@ The CSVs in this directory are synthetic TAXSIM inputs. Run each row
 with its header. Files in `targets/` hold results keyed by taxsimid.
 Keep these targets here until the calculations implement them.
 
+The seven Delaware [#202](https://github.com/PolicyEngine/taxsim/issues/202)
+line 11 cases are now active in [de-age-earnings](../cases/de-age-earnings.csv),
+[de-retirement-income](../cases/de-retirement-income.csv) and
+[dependent-filer-divisor](../cases/dependent-filer-divisor.csv).
+
 ## State business loss adjustments
 
 State amounts are dollars under TAXSIM's continuous rates and assumed

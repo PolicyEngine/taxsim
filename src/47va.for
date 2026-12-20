@@ -399,7 +399,7 @@ c Retain all state outputs from the same election.
       double precision tab(2,4),most(1977:last)
 c most(law) has to be updated every year                                        
       dimension oldded(1977:1987),xmp(1977:last)
-      dimension cli(2000:last),cli1(2000:last)
+      dimension cli(2000:2015),cli1(2000:2015)
       dimension eldera(1990:2003),ifile(6),vfile(6),vjoint(6)
       dimension trial(255),work(255)
       integer mask
@@ -419,18 +419,15 @@ c most is threshold of top tax bracket
       data most/
      & 10*12000.d0,14000.d0,15000.d0,16000.d0,35*17000.d0,las*17000.d0/         
       data oldded/10*400.0d0, 200.0d0/                                          
-c :poverty guideline table" in instructions
+c Form 760 poverty guidelines before povertf starts in 2016.
       data cli /                                                                
      &     8350.0d0, 8590.0d0, 8860.0d0,   8980.0d0, 9310.0d0, 9570.0d0,        
      &     9800.0d0,10210.0d0,10400.0d0,2*10830.0d0,10890.0d0,11170.0d0,        
-     &    11490.0d0,11670.0d0,11770.0d0,  11880.0d0,12060.0d0,12140.0d0,        
-     &    12490.0d0,12760.0d0,12880.0d0,13950.d0,14580d0,15367d0,
-     5    15650.d0/                                        
+     &    11490.0d0,11670.0d0,11770.0d0/
       data cli1/                                                                
      &     2900.0d0, 3020.0d0, 3080.0d0,   3140.0d0, 3180.0d0, 3260.0d0,        
      &     3400.0d0, 3480.0d0, 3600.0d0, 2*3740.0d0, 3820.0d0, 3960.0d0,        
-     &     4020.0d0, 4060.0d0,2*4160.d0,   4180.0d0, 4320.0d0, 4420.0d0,        
-     &     4480.0d0, 4540.0d0, 4720.d0,    5140d0,    5418d0, 5500d0/                                                  
+     &     4020.0d0, 4060.0d0, 4160.0d0/
 c on form 760
       data xmp/   
      & 10*600.0d0, 700.0d0, 17*800.0d0,3*900.0d0,17*930.0d0,las*930.d0/         
@@ -1016,10 +1013,16 @@ c -- Energy credit for 1983-1986
       earncr = 0.                                                               
 c Credit for low income individuals since 2000                                  
       if(law.ge.2000) then  
-         if(agi.le.cli(law)+(d(8)+d(7)-1)*cli1(law)) then
-           crlow = 300.* (d(8)+d(7))
+         if(law.ge.2016) then
+c In 2016 the increment varies with family size through eight.
+            hymax=povertf(law,int(d(7)+d(8))-1)
+         else
+            hymax=cli(law)+(d(8)+d(7)-1)*cli1(law)
          endif
-       endif
+c The filing test already removed the synthetic dividend.
+         tol=64d0*epsilon(1d0)*(vscale+hymax)
+         if(filingagi-hymax.le.tol) crlow=300d0*(d(8)+d(7))
+      endif
       if(in(law,2006,2021)) then
          eicnot=0.20d0*c(59)
          eicref=0
@@ -1093,14 +1096,19 @@ c The default also tries d(4)=-1, but may choose the standard.
       spitem=int(extnd(51)).eq.2.and.
      &       (d(2).eq.3d0.or.d(2).eq.6d0)
       itemize=spitem.or.c(26).gt.0d0
-      if(law.le.2021) then
-         iyear=int(d(101))
-         mask=int(extnd(49))
 c law79 (<=1986) and law87 (2001-02) already remove the .001
 c dividend offset federally.
-         divinc=.001d0
-         if(iyear.le.1986.or.iyear.eq.2001.or.iyear.eq.2002.or.
-     &      mask.eq.12) divinc=0d0
+      iyear=int(d(101))
+      divinc=eicdiv()
+      if(iyear.le.1986.or.in(iyear,2001,2002)) divinc=0d0
+      if(lawyr.gt.law) then
+c Use the same state-year dollars as statax.
+         iflate=lawyr
+         if(int(extnd(21)).gt.1) iflate=int(extnd(21))
+         divinc=divinc*xndxa(law)/xndxa(iflate)
+      endif
+      if(law.le.2021) then
+         mask=int(extnd(49))
 c A dependent earning the full zero bracket has no unused
 c amount. Test the ordinary election even on that return.
          ordinary=.not.spitem.and.(d(105).eq.0d0.or.mask.eq.105
@@ -1187,12 +1195,12 @@ c standard tax and the itemized computation repeats exactly.
             endif
          endif
       else
-         call vatax22(d,c,statax,law,lawyr,itemize)
+         call vatax22(d,c,statax,law,lawyr,itemize,divinc)
       endif
       return
       end
 
-      subroutine vatax22(d,c,statax,law,lawyr,itemize)
+      subroutine vatax22(d,c,statax,law,lawyr,itemize,divinc)
       implicit double precision (A-H,O-Z)                                       
       parameter(last=2025,las=1)
       integer sep                                                               
@@ -1207,7 +1215,6 @@ c standard tax and the itemized computation repeats exactly.
       dimension d(255),c(255)                                           
       double precision tab(2,4)             
       dimension ixph(7),xphy(4,2022:last)
-      dimension cli(2022:last),clidep(2022:last)
       dimension ylimita(2)
       dimension eicr(2022:last)
       namelist/va47/ylimit,penagi,agit,agis,eldedt,eldeds,crlow,
@@ -1232,12 +1239,6 @@ c xphy column for mst 1-7 (6 = separate, 5 = QSS, 7 = HOH)
       data ixph/1,2,4,3,2,4,3/
                                                                                 
       data tab /3000.d0,2.d0,5000.d0,3.d0,17000.d0,5.d0,1.e20,5.75d0/               
-
-c :poverty guideline table" in instructions
-      data cli /                                                                
-     2 13950.d0,14580d0,15060d0,15650.d0/                                        
-      data clidep/                                                                
-     2 4720.d0,5140d0,5418d0,5500d0/                                                  
 
 c on form 760
       rt = 0.                                                                   
@@ -1427,8 +1428,10 @@ c Credit for low income individuals since 2000
       staxax1=1d20
       statax2=1d20
       earncr=0d0
-      hymax=cli(law)+(d(8)+d(7)-1)*clidep(law) 
-      if(agi.le.hymax) then
+c Form 760, Schedule ADJ line 11 uses the HHS poverty guidelines.
+      hymax=povertf(law,int(d(7)+d(8))-1)
+      tol=childtol(d,c,law,.false.,hymax+abs(d(22)))
+      if(agi-divinc-hymax.le.tol) then
          x13=300.*(d(8)+d(7))
       else
          x13=0

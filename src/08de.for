@@ -68,6 +68,7 @@ c Social Security Benefits
       agis=agin-x8s-ssbens
 c   AGI                     
       agi=c(2)-c(79)-penex
+      call deage(d,d(205),d(206),agi,agit,agis)
 
 c Standard Deduction                                                                
 c 30 Del. C. 1108(a)(3) gives a dependent the single deduction.
@@ -135,6 +136,8 @@ c by each spouse's share of positive Delaware income.
          call desep(taxinh,taxinw,stath,statw,numt*pcr,nums*pcr,
      &              numd,pcr,care,sepcaft,sepcare)
          if(sepcaft.lt.statax) then
+            agi=agit+agis
+            taxinc=taxinh+taxinw
             taxbc=stath+statw
             statax=sepcaft
             chcr=sepcare
@@ -158,6 +161,35 @@ c Line 34 compares refundable and nonrefundable EITC.
       if(int(extnd(30)).eq.108) write(*,de08)
       return                                                                    
       end                 
+
+c 30 Del. C. 1106(b)(2), PIT-RES line 11. Test wages plus
+c signed business profits. Line 10 already deducts the federal
+c SE tax adjustment and the retirement exclusion.
+      subroutine deage(d,tage,sage,agi,agit,agis)
+      implicit double precision(a-h,o-z)
+      dimension d(255)
+      earnt=d(85)+d(17)-d(216)+d(211)+d(212)
+      earns=d(86)+d(216)+d(214)+d(215)
+      if(d(2).eq.2d0) then
+         agi=agi-deageamt(min(tage,sage),earnt+earns,agi,2)
+c Filing status 4 uses a separate worksheet in each column.
+         agit=agit-deageamt(tage,earnt,agit,1)
+         agis=agis-deageamt(sage,earns,agis,1)
+      else
+         agi=agi-deageamt(tage,earnt+earns,agi,1)
+      endif
+      return
+      end
+
+c Compare cents so the .001 dividend marker cannot disqualify
+c a return at the line 10 limit. Line 12 can be negative.
+      double precision function deageamt(age,earned,base,n)
+      implicit double precision(a-h,o-z)
+      deageamt=0d0
+      if(age.ge.60d0.and.dnint(100d0*earned)/100d0.lt.2500d0*n
+     &   .and.dnint(100d0*base)/100d0.le.10000d0*n)
+     &   deageamt=2000d0*n
+      end
 
 c 30 Del. C. 1102(a)(10)-(14). Since 2000 only the rate above
 c $60,000 varies. Keep the existing continuous schedules.

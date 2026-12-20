@@ -168,20 +168,21 @@ c 2009 and 2020 unemployment compensation is taxed in full
          if(law.eq.2021) agi = agi + min(300.d0*d(7),d(58))               
       endif            
       if(law.ge.1979)agi=agi-disab(d,c,law)         
-c retirement exclusion 
+c A dependent is one filer for both the retirement and standard
+c deductions. Keep d(7) unchanged for exemptions and credits.
+      filers=max(1d0,d(7))
+c Act 171 of 1991, Part II sec. 3(A,D,F). Assume taxpayers
+c age 65+ deferred the deduction when an election was required.
+c https://www.scstatehouse.gov/sess109_1991-1992/bills/3650p10.htm
+c https://www.dor.sc.gov/sites/dor/files/forms/Sc1040Instr_2020.pdf
       retded = 0.                                                               
       if(law.ge.1983.and.law.le.1992)                                           
-     &   retded = twn(d(20)+d(72),0.0d0,pnsion(law) *d(7))             
-c ???Since 1993 the algorithm must be :                                         
-c 1. if you take up to r3000 exclusion before 65+ you can                       
-c    claim this exclusion for the rest of your life                             
-c 2. if you take up to r1000 exclusion at 65+.You didn't take                   
-c    retirement exclusions before the age of 65.                                
+     &   retded = twn(d(20)+d(72),0d0,pnsion(law)*filers)
       if(law.ge.1993) then                                                      
          if(int(d(9)).eq.0)  then
-            retded = twn(d(20)+d(72),0.0d0,pnsion(law)*d(7))
+            retded = twn(d(20)+d(72),0d0,pnsion(law)*filers)
          else if(d(9).gt.0.) then                                            
-            retded = twn(d(20)+d(72),0.0d0,pns65(law)*d(7))             
+            retded = twn(d(20)+d(72),0d0,pns65(law)*filers)
             if(d(9).lt.2.and.d(9).gt.0.and.mst.eq.2)                       
      &        retded = twn(d(20)+d(72),0.0d0,pns65(law)+pnsion(law))        
          endif                                                                  
@@ -226,7 +227,15 @@ c QBI must be added back 2022+
  
       if(law.le.1984) then                                                      
         ag=max(0.0d0,agi)                                                       
-        stded=min(.1*ag*aif(law),aif(law)*500.*d(7))                         
+c SC 12-7-710. Act 69 of 1981 doubled the cap from 1982.
+c Act 463 secs. 2-3 double it for joint returns and index
+c dollar amounts only. Indexing first applied in 1984.
+c https://www.scstatehouse.gov/billsearch?billnumbers=284&session=104
+c https://www.scstatehouse.gov/sess104_1981-1982/bills/695.htm
+c https://www.scstatehouse.gov/sess105_1983-1984/bills/414.htm
+c https://www.scstatehouse.gov/sess105_1983-1984/bills/3267q.htm
+        stdcap=merge(1000d0,500d0,law.ge.1982)
+        stded=min(.1d0*ag,dnint(stdcap*filers*aif(law)))
         xitded=max(0.d0,c(30)-c(34)-c(20))              
         jlaw=1980                                                               
         call nlaw(d,jlaw)                                                    

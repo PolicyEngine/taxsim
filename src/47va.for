@@ -747,10 +747,16 @@ c over care. law79 caps c(176) at tax before credits (c(52)).
       if(law.le.1978.and..not.itemize) child=0d0
       deduc=max(stded,xitded)+child
 c Exemptions                                                                    
-c A dependent's own $930 exemption is unverified. Keep d(7)=0.
+c Virginia follows federal entitlement. A dependent could claim
+c one self exemption through 1986. Leave d(7)=0 for later years.
+c https://register.dls.virginia.gov/vol03/iss06/v03i06.pdf#page=54
+c https://www.irs.gov/pub/irs-prior/f1040x--1988.pdf#page=2
       if(law.le.2004) then                                                      
        exemp = (d(7)+d(8)+d(9)+d(10))*xmp(law)                      
+       if(law.le.1986.and.lawyr.le.1986.and.d(105).gt.0d0)
+     &    exemp=exemp+xmp(law)
       else                                                                      
+c A dependent's own $930 exemption is unverified. Keep d(7)=0.
        exemp = (d(7)+d(8))*xmp(law)+(d(9)+d(10))*800.               
       endif                                                                     
 

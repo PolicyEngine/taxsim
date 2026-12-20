@@ -108,8 +108,12 @@ c "social security credit worksheet" single/30000
       data tabm06/                                                              
      &   2000.0d0, 2.3d0 ,  4000.0d0, 3.3d0 ,  6000.0d0, 4.2d0,                 
      &   8000.0d0, 5.2d0 , 11000.0d0, 6.0d0 ,     1.e20, 6.980d0/               
+c Utah SB 9 of 1979 raised the age 65 cap starting in 1980.
+c https://tax.utah.gov/commission/decision/02-0902.pdf#page=7
+c https://files.tax.utah.gov/tax/esu/history/history.pdf#page=201
       data pnsion/                                                              
-     &   10*4800.0d0,2500.0d0,20*4800.0d0,10*6000.0d0,3600.0d0,6000.0d0,        
+     &   10*4800d0,2500d0,20*4800d0,
+     &   3*4800d0,7*6000d0,3600d0,6000d0,
      &   19*7500.0d0/            
 c Qualified Exempt Taxpayer Worksheet
       data ylow/
@@ -181,7 +185,11 @@ c Federal Tax deduction
      &    c(58))*percen(law)                                               
 c State Tax refund included in Federal Income                                   
          stref=d(22)                                                         
-c Retirement income deduction                                                   
+c Retirement limits are per filer. A dependent has d(7)=0.
+c UT HB 103 (1987) and UT Code 59-10-114(3)(a).
+c https://files.tax.utah.gov/tax/esu/history/history.pdf#page=205
+c https://le.utah.gov/~2005/bills/hbillenr/HB0102.pdf#page=23
+         filers = max(1.d0,d(7))
          retded = 0.                                                            
          nold = int(d(9))                                                    
          divren = d(12)+d(14)+d(73)                                    
@@ -198,7 +206,7 @@ c if a taxpayer or both a taxpayer and his wife are under the age 65,
 c they are eligible for retirement income deduction only if they have           
 c qualifying income                                                             
                quainc = min(retinc,pnsion(law,1))                               
-               retded = max(0.0d0,-.5*ret + d(7)*quainc)                     
+               retded = max(0.0d0,-.5*ret + filers*quainc)
             else if(nold.eq.1) then                                             
                retded = max(0.0d0,-.5*ret + pnsion(law,2))                      
             else if(nold.eq.2) then                                             
@@ -213,12 +221,12 @@ c qualifying income
             retinc = d(20)+d(72)+c(79)+                              
      &       divren*min(1.0d0,d(9))                                          
             if(nold.eq.0) then                                                  
-               retded=twn(retinc,0.0d0,d(7)*pnsion(law,1))                   
+               retded=twn(retinc,0.0d0,filers*pnsion(law,1))
             else if(nold.eq.1) then                                             
-               retded=twn(retinc,0.0d0,pnsion(law,2)+(d(7)-1)                
+               retded=twn(retinc,0.0d0,pnsion(law,2)+(filers-1)
      &          *pnsion(law,1))                                                 
             else                                                                
-               retded=twn(retinc,0.0d0,d(7)*pnsion(law,2))                   
+               retded=twn(retinc,0.0d0,filers*pnsion(law,2))
             endif                                                               
          endif                                                                  
 c State Tax Declaration Phaseout                                                

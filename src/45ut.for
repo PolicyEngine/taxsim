@@ -38,14 +38,72 @@ c A dependent uses the single threshold.
       return
       end
 
+c TC-40 line 14. Read the elected federal Schedule A, even when
+c option 79 selects a different year for the Utah instructions.
+      double precision function utline14(d,c,law)
+      implicit double precision (a-h,o-z)
+      dimension d(255),c(255)
+      common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
+     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
+      utline14=0d0
+      i49=int(extnd(49))
+c A sales tax election or an omitted payment leaves line 14 blank.
+      if(c(208).gt.0d0.or.i49.eq.50.or.d(50).le.0d0) return
+
+      if(d(101).ge.2018d0) then
+c Schedule A lines 5b and 5c after the federal option 49 omission.
+         realty=d(51)
+         personal=d(54)
+         if(i49.eq.51) realty=0d0
+         if(i49.eq.54) personal=0d0
+c The federal year can supply a higher sales tax than the state
+c pass. Check line 5d, allowing for separate scaling in statax.
+         total=realty+d(50)+personal
+         if(abs(c(217)-total).gt.4d0*epsilon(total)*total) return
+c For 2025 or a shift to HB 359, deduct only the income tax
+c left in line 5e after property taxes.
+         allowed=max(0d0,c(215)-realty-personal)
+      else
+c Before 2018, Schedule A line 5 excludes property. A larger
+c c(215) than c(217) means actual sales tax won the election.
+         if(c(215).ne.c(217)) return
+         allowed=c(215)
+c The line 14 worksheet prorates the itemized deduction limit.
+         if(c(35).gt.0d0) allowed=allowed*(1d0-c(34)/c(35))
+      endif
+
+c Utah Code 59-10-1018(1) uses reported income tax up to $10,000
+c for all filers in 2018-24, even when federal line 5e is smaller.
+      if(law.ge.2018.and.law.le.2024) then
+         utline14=min(10000d0,d(50))
+      else
+         utline14=allowed
+      endif
+      end
+
+c TC-40 lines 11-20. Phase out against Utah taxable income.
+      double precision function utcredit(d,c,law,exemp,taxinc)
+      implicit double precision (a-h,o-z)
+      dimension d(255),c(255)
+      if(c(26).gt.0d0) then
+         xl13=exemp+c(24)
+         xl14=utline14(d,c,law)
+      else
+         xl13=exemp+c(3)
+         xl14=0d0
+      endif
+      xl15=xl13-xl14
+      xl17=utphase(law,int(d(2)))
+      xl18=max(0d0,taxinc-xl17)
+      utcredit=max(0d0,.06d0*xl15-.013d0*xl18)
+      end
+
       subroutine uttax77(d,c,statax,law)                                  
 c rate from str 13mar2024 guessed at aif21,xmp,ylow
       implicit double precision (A-H,O-Z)                                       
       integer sep                                                               
       logical in
       parameter(last=2025,las=1)
-      common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
-     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
      &earncr,credit,rt,taxbc,rebate,solcrd,ctc,gcred,amt,fedtax,
      &rcred,refcrd,taxinh,taxinw,stath,statw
@@ -319,56 +377,8 @@ c  xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
          if(law.ge.2018) rt = rate(law)                                         
          statax = rt * taxinc                                                   
          taxbc=statax
-c Taxpayer tax credit -- nonrefundable 2025 line numbers
-c xl15 itemized deductions other than UT state income tax or
-c      zbr before additional senior deduction
-c xl16 credit before phaseout
-c xl17 start of phaseout
-c xl18 income subject to phaseout
-c xl19 phaseout amount
-c credtx taxpayer tax credit                                          
-         credtx=0.d0 
-         xl14=0d0
-         if(c(26).gt.0.d0) then                                            
-            xl13=c(24)+exemp                                            
-            if(law.le.2017) then
-c TC-40 line 14, Utah Code 59-10-1018(2). Subtract only
-c income tax deducted on Schedule A, never sales tax.
-               if(d(101).ge.2018) then
-c With option 79, federal lines 5d and 5e include property
-c taxes. Keep those taxes even when the SALT limit binds.
-                  realty=d(51)
-                  personal=d(54)
-                  if(int(extnd(49)).eq.51) realty=0d0
-                  if(int(extnd(49)).eq.54) personal=0d0
-                  if(c(208).eq.0d0.and.int(extnd(49)).ne.50
-     &               .and.c(217).eq.realty+d(50)+personal)
-     &               xl14=max(0d0,c(215)-realty-personal)
-               elseif(c(208).eq.0d0.and.c(215).eq.c(217)) then
-                  xl14=c(217)
-c Worksheet lines 3-8 prorate the overall reduction c(34) over
-c the deductions subject to the limit c(35).
-                  if(c(35).gt.0d0) xl14=xl14*(1d0-c(34)/c(35))
-               endif
-            else
-c TC-40 line 14 excludes sales tax from Schedule A.
-c Utah Code 59-10-1018 limits the subtraction to $10,000 ($5,000 MFS).
-               savehy=hy
-               if(d(50).gt.saletx(d,law).and.int(extnd(49)).ne.50)
-     &            xl14=min(10000d0/sep,d(50))
-               hy=savehy
-            endif
-            xl15=xl13-xl14
-         else 
-            xl13=c(3)+exemp
-            xl15=xl13
-         endif                                                                  
-         xl16 = max(0d0,.06*xl15)
-         xl17=utphase(law,mst)
-         xl18=max(0d0,agi-xl17)                    
-         xl19 = .013d0*xl18
-         credtx=max(0d0,xl16-xl19)
-         
+         credtx=utcredit(d,c,law,exemp,taxinc)
+
 c Retirement credit
          ibyr1=99999
          ibyr2=99999
@@ -435,8 +445,6 @@ c rate from str 13mar2024 guessed at aif21,xmp,ylow
       integer sep                                                               
       logical in
       parameter(last=2025,las=1)
-      common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
-     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
      &earncr,credit,rt,taxbc,rebate,solcrd,ctc,gcred,amt,fedtax,
      &rcred,refcrd,taxinh,taxinw,stath,statw
@@ -488,41 +496,7 @@ c Exemptions
       rt = rate(law)                                         
       statax = rt * taxinc                                                   
       taxbc=statax
-c Taxpayer tax credit -- nonrefundable 2025 line numbers
-c xl15 itemized deductions other than UT state income tax or
-c      zbr before additional senior deduction
-c xl16 credit before phaseout
-c xl17 start of phaseout
-c xl18 income subject to phaseout
-c xl19 phaseout amount
-c gcred taxpayer tax credit                                          
-      if(c(26).gt.0.d0) then                                            
-         xl13=c(24)+exemp                                            
-c TC-40 line 14 excludes sales tax. For 2025 subtract property
-c taxes (Schedule A lines 5b and 5c) from the capped line 5e.
-         savehy=hy
-         xl14=0d0
-         if(d(50).gt.saletx(d,law).and.int(extnd(49)).ne.50) then
-            if(law.lt.2025) then
-               xl14=min(10000d0/sep,d(50))
-            else
-               xl14=c(215)
-               if(int(extnd(49)).ne.51) xl14=xl14-d(51)
-               if(int(extnd(49)).ne.54) xl14=xl14-d(54)
-               xl14=max(0d0,xl14)
-            endif
-         endif
-         hy=savehy
-         xl15=xl13-xl14
-      else 
-         xl13=c(3)+exemp
-         xl15=xl13
-      endif                                                                  
-      xl16 = max(0d0,.06*xl15)
-      xl17=utphase(law,mst)
-      xl18=max(0d0,agi-xl17)                    
-      xl19 = .013d0*xl18
-      gcred=max(0d0,xl16-xl19)
+      gcred=utcredit(d,c,law,exemp,taxinc)
 
 c Retirement credit
       ibyr1=99999

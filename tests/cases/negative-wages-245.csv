@@ -1,0 +1,22 @@
+taxsimid,year,state,mstat,page,sage,depx,age1,pwages,swages,ssemp,childcare,nonprop,mtr,idtl
+# Maryland Form 502 line 9. Offsetting wages with no care leave AGI
+# and tax at zero. With care, Form 2441 limits expenses to zero if
+# either spouse has a loss. Maryland AGI stays at $79,000.
+1,2024,21,2,40,40,0,0,50010,-50010,0,0,0,11,2
+2,2024,21,2,40,40,1,6,80000,-1000,0,3000,0,11,2
+3,2021,21,2,40,40,1,6,-1000,80000,0,3000,0,11,2
+# WAC 458-20-285(4) and the 2024 federal EIC table. Combine wages
+# before testing the $1 minimum. Only the step from $0.99 to $1
+# triggers the $325 credit in the marginal calculation.
+4,2024,48,2,40,40,0,0,50010,-50010,0,0,0,11,2
+5,2024,48,2,40,40,0,0,-50011,50010,0,0,0,11,2
+6,2024,48,2,40,40,0,0,50010,-50009.01,0,0,0,11,2
+7,2024,48,2,40,40,0,0,50010,-50009,0,0,0,11,2
+# Worksheet B includes signed business income. A $500 loss leaves
+# zero earnings in row 8 and exactly $1 in row 9.
+8,2024,48,2,40,40,0,0,1500,-1000,-500,0,0,11,2
+9,2024,48,2,40,40,0,0,1501,-1000,-500,0,0,11,2
+# Large offsetting wages must still net to zero. An unrelated AGI
+# adjustment cannot move sub-dollar earnings across the cutoff.
+10,2024,48,2,40,40,0,0,50000000000000,-50000000000000,0,0,0,85,2
+11,2024,48,2,40,40,0,0,0.9999999,0,0,0,-10000000,85,2

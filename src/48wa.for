@@ -39,7 +39,7 @@ c https://revenue.iowa.gov/media/4099
 
       taxbc=0 
       agi=c(2)
-c For wftc taxpayer must be eic eligible and have non-zero earnings
+c WAC 458-20-285(4) requires federal EITC eligibility.
 c https://github.com/PolicyEngine/policyengine-us/issues/7398
       earned=0
       ndep=min(int(d(225)),3)
@@ -70,7 +70,15 @@ c Signed joint earned income determines federal EITC eligibility.
          if(lawst.gt.last) flate=xndxa(lawf)/xndxa(last)
          earned=d(11)+d(17)+
      &      (d(211)+d(214)+d(212)+d(215))/flate-.5d0*c(175)
-         if(earned*eicf.gt.0d0.and.d(105).eq.0) then
+c The federal EIC table starts at $1. Allow for cancellation in
+c earnings (including the split wage step), preserving $.001 gaps
+c even with large offsets. Only earnings enter this tolerance.
+         scale=abs(d(85))+abs(d(86))+abs(d(17)-d(216)/flate)
+     &        +(abs(d(216))+abs(d(211))+abs(d(212))+abs(d(214))
+     &        +abs(d(215)))/flate+.5d0*abs(c(175))
+         etol=min(.0005d0,64d0*epsilon(1d0)*scale)
+         if(eicf.gt.0d0.and.d(105).eq.0d0.and.
+     &      earned-1d0.ge.-etol) then
             pob=5000
             eicmax=wftcm(ndep,law)
             poe=wftca(ndep,mst,law)

@@ -100,14 +100,15 @@ def rejection(exe, batch, message, code, control=None):
     prefix, _, diagnostic = out.partition("TAXSIM:")
     lines = [" ".join(line.split()) for line in diagnostic.splitlines()]
     # List-directed Fortran output pads decimal arguments with trailing zeros.
-    if lines:
-        lines[0] = re.sub(r"\d+\.\d+", lambda m: m[0].rstrip("0").rstrip("."), lines[0])
+    reasons = message.splitlines()
+    for i, line in enumerate(lines[:len(reasons)]):
+        lines[i] = re.sub(r"\d+\.\d+", lambda m: m[0].rstrip("0").rstrip("."), line)
     count = int(bool(control))
     request = list(csv.DictReader(io.StringIO(batch)))[count]
     fips = int(number(request.get("statefip", "0")))
     # src/check.for prints the reason, converted record, error code and version.
     start = [
-        *message.splitlines(),
+        *reasons,
         f"TAXSIM: Logical Record Number : {count}",
         f"TAXSIM: Law Year : {request['year']}",
         f"TAXSIM: State id (SOI/FIPS) : {request['state']} {fips}",
@@ -905,6 +906,37 @@ def check_options(exe):
                  "3,1960,0,1,40,24000,0,0\n")
         control = "".join(batch.splitlines(keepends=True)[:2])
         rejection(exe, batch, f"Unsupported option {field} = {option}", 25, control)
+
+
+def check_spouse_income(exe):
+    # #245. Separate filers report only their own income, even if the
+    # spouse's wages cancel another amount. The control earns $1,000.
+    header = ("taxsimid,year,state,mstat,pwages,swages,ssemp,sbusinc,sprofinc,"
+              "sui,mtr,idtl,opt1,opt1v\n")
+    control = header + "1,2024,0,6,1000,0,0,0,0,0,11,2,52,100\n"
+    for wages, se, business, profession, ui in (
+        (-1000, 1000, 0, 0, 0),
+        (-1000, 0, 1000, 0, 0),
+        (-1000, 0, 0, -1000, 0),
+        (-1000, 0, 0, 0, 1000),
+        (0, 0, 1000, -1000, 0),
+        (-1000, 0, 0, 0, 0),
+        (0, -1000, 0, 0, 0),
+        (0, 0, -1000, 0, 0),
+        (0, 0, 0, -1000, 0),
+        (0, 0, 0, 0, 1000),
+    ):
+        batch = control + (f"2,2024,0,6,1000,{wages},{se},{business},{profession},"
+                           f"{ui},11,2,52,100\n")
+        message = (f"Secondary wage {wages}\n"
+                   f"TAXSIM: Secondary SE {se}\n"
+                   f"TAXSIM: Secondary QBI,SSBI {business} {profession}\n"
+                   f"TAXSIM: Secondary UI {ui}\n"
+                   "TAXSIM: Non-joint return with spousal income\n"
+                   "TAXSIM: Separate filers report only own income")
+        row = rejection(exe, batch, message, 22, control)
+        if number(row["fica"]) != 153 or number(row["ficar"]) != 15.30:
+            raise ValueError(f"Unexpected separate-filer payroll tax for {control}{row}")
 
 
 def check_property_tax_options(exe):
@@ -2978,7 +3010,8 @@ def update_snapshots(pending):
         raise OSError("Snapshots updated but could not clean up staging directory")
 
 
-INPUT_CHECKS = (check_federal_year, check_options, check_get, check_state_year,
+INPUT_CHECKS = (check_federal_year, check_options, check_spouse_income,
+                check_get, check_state_year,
                 check_dependent_counts, check_statefip, check_all_state_ficar,
                 check_verbose, check_combined_wages)
 TAX_CHECKS = (check_credit_counts, check_eitc, check_eitc_limits,

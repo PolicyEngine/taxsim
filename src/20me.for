@@ -174,8 +174,8 @@ c  no income taxes from ANY jurisdiction are allowed as itemized deds
 c  eventually decided not to subtract d(55)                                  
 c Itemized Deductions                                                           
       if(c(26).gt.0.and.c(30).gt.0.d0) then                           
-c Before the SALT cap, c(215) is Schedule A's income or sales
-c tax after option 49. Earlier federal routines lack that line.
+c In 1987-2017 slot 215 is Schedule A's income or sales tax
+c after option 49. Earlier returns can deduct both separately.
          statit=d(50)
          if(in(int(d(101)),1987,2017)) statit=c(215)
          if(law.le.2012) then
@@ -1165,7 +1165,7 @@ c lines 5b and 5c in full, even above the federal SALT cap.
       implicit double precision(a-h,o-z)
       dimension d(255),c(255)
 c Option 79 can pair Maine with an earlier federal return.
-c Before 1987 law60 and law79 include both taxes without c(215).
+c Before 1987 slot 215 excludes the separate sales tax in d(52).
       if(d(101).lt.1987) then
          amount=c(24)
          if(iomit.ne.50) amount=amount-d(50)

@@ -86,6 +86,33 @@ program test_pre87_inputs
     if (any(d /= original)) error stop "interest restore"
   end do
 
+  ! Both internal separate statuses use the spouse's election.
+  ! CSV mstat 3 instead maps to single or head of household.
+  d = 0
+  d(3) = 2
+  d(4) = -1
+  d(7) = 1
+  d(11) = 20000
+  d(85) = d(11)
+  d(96) = -1
+  d(50:52) = [300, 150, 50]
+  extnd(49) = 0
+  do year = 1977, 1986
+    d(101) = year
+    d(103) = year
+    do status = 3, 6, 3
+      d(2) = status
+      extnd(51) = 2
+      call nlaw(d, year)
+      if (c(26) /= 1 .or. c(24) /= 500 .or. c(215) /= 300) &
+        error stop "mandatory separate itemization"
+      if (c(29) /= d(11) - c(83) - 500) error stop "unused ZBA"
+      extnd(51) = 0
+      call nlaw(d, year)
+      if (c(26) /= 0 .or. c(215) /= 0) error stop "optional MFS"
+    end do
+  end do
+
   ! The CSV driver ends at 2025 and has no base field for d(92).
   ! Test the same option 86 and senior rules through nlaw in 2026.
   d = 0

@@ -312,8 +312,9 @@ c in slot 52 instead of the federal estimate.
       if(law.ge.2018.or.d(101).ge.2018d0) then
          xitemp=c(30)-c(215)
 c Option 79 can pair this schedule with an older federal return.
-c Before 2018 property was separate. Before 1987 there was no
-c slot 215. Remove only amounts included after option 49.
+c Before 2018 property was separate. Before 1987 slot 215
+c omits d(52) and is zero for federal nonitemizers. Remove
+c only amounts included in slot 30 after option 49.
          if(d(101).lt.2018d0) then
             i49=int(extnd(49))
             if(d(101).lt.1987d0) then

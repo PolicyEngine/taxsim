@@ -206,7 +206,9 @@ c they leave the state unspecified. An error stops the whole run.
 
 c The state loop has not set data(6) yet. Check this row's SOI
 c request (including -1 for all states) or state FIPS code.
-      if(lawyr.lt.1977.and.(x(3).ne.0.or.in(int(x(55)),1,56))) then
+c Option 79 shifts the year that tcalc2 passes to statax.
+      if(lawyr+int(extnd(79)).lt.1977.and.
+     &   (x(3).ne.0.or.in(int(x(55)),1,56))) then
          write(*,*) 'TAXSIM: State tax calculator available 1977+ only'
          ierr=16
       endif

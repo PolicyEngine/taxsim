@@ -17,7 +17,7 @@ c
      & ebsep(1977:1981)                                                         
       dimension eas(1977:1981),eam(1977:1981),eah(1977:1981),                   
      & easep(1977:1981)                                                         
-      logical in,eok2,eok3,eicok,eictab
+      logical in,eok2,eok3,eicok,eictab,spitem
       common/xcom/x(55)
       common /tab84/ toptab(49,1984:1986),tmrtab(49),
      &               acctab(50,1984:1986),ibeg(3)
@@ -42,7 +42,8 @@ c
      &c151,c152,c153,c154,taxnoa,c156,c157,c158,c159,c160,                      
      &c161,c162,c163,c164,c165,c166,c167,c168,c169,c170,                        
      &c171,c172,c173,c174,c175,chcrbc,zbrst,comadd(26),child,
-     &comnadd1(25),schedmed,ungift,comnadd2(8),eldallow,tail(15)
+     &comnadd1(10),sttax,c216,salt,c218to229(12),
+     &schedmed,ungift,comnadd2(8),eldallow,tail(15)
       data uxemp1   /20000.,25000.,3*20000.,0.,20000./                          
       data uxemp2   /12000.,18000.,3*12000.,0.,12000./                          
       data ebs/2*40200.,3*41500./                                               
@@ -187,7 +188,6 @@ c The earned income credit excludes alimony and passive rents.
             capgn = -min(-capgn,max(ti,0.0d0))
          endif
       endif
-      unearn = ti-earned+capgn                                                  
       agi = ti-adjust+capgn
 c Section 85 tests unemployment without the section 221
 c deduction or the former section 105(d) exclusion.
@@ -273,7 +273,6 @@ c Section 163(d) as amended by the Tax Reform Act of 1976.
       deduc = edical+polcon+d(50)+d(51)+d(52)+
      &            d(53)+d(54)+d(55)+dedint+
      &            casu+d(63)+d(66)                                        
-      if (lawyr.le.1981) deduc = deduc+char                                     
 c The first threshold is the zero bracket amount. CSV maps a
 c qualifying widow(er) with a child to head of household, but
 c Schedule Y and Form 6251 give them the joint amounts.
@@ -294,7 +293,6 @@ c 1982-1983   25% up to first $100 ($50 if sepret)
 c 1984        25% up to first $300 ($150 if sepret)                             
 c 1985        50% with no limit                                                 
 c 1986        100%                                                              
-c  Difference3                                                                  
 c                                                                               
       cded = 0.                                                                 
       excess = 0.                                                               
@@ -310,63 +308,73 @@ c
          charni=stdpct*min(char,giftlim)
          if(char.ge.giftlim) stdpct=0d0
       endif
-c     if(d(4).eq.-1) zbr = 0.                                                
-c     if(d(4).eq.-2) deduc = 0.                                              
-      ungift = 0d0
-      deducp = deduc                                                            
-      if (lawyr.le.1981) then                                                   
-        if (deduc.gt.zbr.and.d(4).ne.-2) then
-          cded = 1.                                                             
-          excess = deduc-zbr                                                    
-        else                                                                    
-          deduc = 0.                                                            
-        endif                                                                   
-      else                                                                      
-        if((deduc+char.gt.zbr+charni.and.d(4).ge.0).or.d(4).eq.-1)        
-     &    then                                                                  
-           cded = 1.                                                            
-           deduc = deduc + char                                                 
-           deducp = deduc                                                       
-           excess = deduc - zbr                                                 
-           charni = 0.                                                          
-        else                                                                    
-c D.C. and Kentucky can itemize full allowable gifts even
-c when federal nonitemizers get only a share.
-          if(int(abs(d(6))).eq.18.or.(int(abs(d(6))).eq.9.and.
-     &       lawyr+int(extnd(79)).lt.1989)) deducp=deduc+char
-c A state itemizer can still deduct these gifts when the
-c 1982-86 federal return takes the nonitemizer allowance.
-          ungift = char
-          char = charni                                                         
-          deduc = 0.                                                            
-        endif                                                                   
-      endif                                                                     
-      dedphs = 0.                                                               
-c  dependent limitations                                                        
-      add105 = 0.                                                               
-      if (d(105).gt.0..and.unearn.ge.1000..and.cded.gt.0.) then              
-         tmp105 = earned - ira                                                  
-         tmp105 = max(tmp105,deduc)                                             
-         add105 = max(0.0d0,zbr-tmp105)                                         
-      endif                                                                     
+c Former IRC 63(e),(g). Only explicit mode 2 means the other
+c spouse itemizes. The default also tries d(4)=-1.
+      spitem=sepret.eq.2.and.int(extnd(51)).eq.2.and.d(4).eq.-1d0
+      fullitem=deduc+char
+c Keep exact ties on the boundary despite roundoff in sums.
+c Only earnings enter the dependent's separate earnings test.
+      ztol=64d0*epsilon(1d0)*(zbr+abs(deduc)+abs(char))
+      if(abs(fullitem-zbr).le.ztol) fullitem=zbr
+      unused=0d0
+      if(spitem) unused=max(0d0,zbr-fullitem)
+      if(d(105).gt.0d0) then
+         earnscale=abs(d(11))+abs(d(17))+sum(abs(d(211:212)))
+     &            +sum(abs(d(214:215)))
+         if(abs(earned-zbr).le.64d0*epsilon(1d0)*earnscale)
+     &      earned=zbr
+         unused=max(0d0,zbr-max(earned,fullitem))
+      endif
+c Test eligibility against the full Schedule A. In automatic
+c mode compare it with the nonitemizer gift allowance as well.
+      ungift=0d0
+      deducp=fullitem
+      if(spitem.or.unused.gt.0d0.or.
+     &   (d(4).eq.-1d0.and.fullitem.gt.zbr).or.
+     &   (d(4).ge.0d0.and.fullitem.gt.zbr+charni+ztol)) then
+         cded=1d0
+         deduc=fullitem
+c Slot 80 is the net reduction. Apply the unused amount once
+c in both the regular and minimum tax calculations.
+         excess=max(0d0,deduc-zbr)-unused
+         charni=0d0
+      else
+         if(lawyr.ge.1982) then
+c Retain full gifts for the D.C., Kentucky and Virginia trials.
+            istate=int(abs(d(6)))
+            if(istate.ne.18.and.istate.ne.47.and.
+     &         (istate.ne.9.or.lawyr+int(extnd(79)).ge.1989))
+     &         deducp=deduc
+            ungift=char
+            char=charni
+         endif
+         deduc=0d0
+      endif
+      dedphs=0d0
       exemps = d(7)+d(8)+d(9)+d(10)                                 
       amex = 750.*exemps                                                        
 c Form 1040 line 36, 1985 and 1986.
       if (lawyr.ge.1979) amex = 1000.d0*exemps
       if (lawyr.eq.1985) amex = 1040.d0*exemps
       if (lawyr.eq.1986) amex = 1080.d0*exemps
-      taxy = agi-excess-amex-charni+add105                                      
-      taxinc = agi-excess-amex-zbr-charni+add105                                
+      taxy = agi-excess-amex-charni
+      taxinc = agi-excess-amex-zbr-charni
       if (taxy.lt.0.) taxy = 0.                                                 
       if (taxinc.lt.0.) taxinc = 0.                                             
-c Don't itemize unless this is a benefit...                                     
-      if(cded.gt.0.and.taxinc.eq.0.and.agi-amex-zbr-charni.le.0) then           
+c Keep compulsory elections even if no regular tax is due.
+      if(cded.gt.0d0.and.taxinc.eq.0d0.and.agi-amex-zbr-charni
+     &   .le.0d0.and..not.spitem.and.unused.eq.0d0) then
          cded = 0                                                               
          deduc= 0                                                               
          ungift = char
          char = charni                                                          
          excess=0.                                                              
       endif                                                                     
+c As in pre-2018 law87, property is separate. The payment in
+c slots 215 and 217 is uncapped and net of option 49.
+      sttax=0d0
+      if(cded.gt.0d0) sttax=d(50)
+      salt=sttax
 c     Regular tax                                                               
       if (lawyr.le.1978) call tax77(taxinc,sepret,nfile,regrat,regtax)          
       if (in(lawyr,1979,1981))                                                  
@@ -1138,7 +1146,7 @@ c Section 4(c) applies from 1980 despite the printed 1980 form.
 c Form 4625 lines 8-19. Restore preferences to income before
 c flooring at zero. Only a gain deduction changes Schedule R AGI.
             if (pref.gt.offset) then
-               base = agi-amex-excess-zbr+add105
+               base = agi-amex-excess-zbr
                eldbase = 10000.d0/sepret
                if (nfile.ne.2) eldbase = 7500.d0
                rise = max(0.d0,agi+cgded-eldbase)-exagi

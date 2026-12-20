@@ -1,8 +1,7 @@
 taxsimid,year,state,mstat,page,pwages,psemp,intrec,proptax,idtl,mtr,opt1,opt1v
 # IRC 63(e),(g)(3) and WV 11-21-15. A filing threshold cannot deny itemization.
-# After #241 removed the under-65 federal elderly credit, default mode (rows 1-3)
-# picks the standard trial until #384 fixes mstat=8 federal ZBA; rows 101-103
-# (opt 51=3) keep proptax on the WV itemized path ($2.10 / 2.10% and $4.20 / 2.10%).
+# Both default mode (rows 1-3) and opt 51=3 (rows 101-103) retain proptax
+# on the WV itemized path ($2.10 / 2.10% and $4.20 / 2.10%).
 1,1984,49,8,20,0,1800,900,1800,2,14,0,0
 2,1984,49,8,20,0,1800,999.99,1800,2,14,0,0
 3,1984,49,8,20,0,1800,1000,1800,2,14,0,0

@@ -1,5 +1,5 @@
 taxsimid,year,state,mstat,page,pwages,mortgage,otheritem,idtl,opt1,opt1v,opt2,opt2v
-# Option 79. Federal returns before combined SALT retain prior results.
+# Option 79. Pre-2018 federal returns use the separate income tax add-back.
 903,2003,6,1,40,60000,45700,0,2,79,19,88,1
 405,2012,6,1,40,400000,0,3000000,2,30,1,79,10
 850,1986,6,1,40,400000,0,3000000,2,30,1,79,36

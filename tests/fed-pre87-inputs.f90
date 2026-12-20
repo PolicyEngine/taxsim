@@ -113,6 +113,31 @@ program test_pre87_inputs
     end do
   end do
 
+  ! The PUF can provide the senior count without individual ages.
+  ! Schedule R uses the $7,500 AGI threshold for a surviving spouse.
+  d = 0
+  d(3) = 1
+  d(7) = 1
+  d(9) = 1
+  d(11) = 10500
+  d(85) = d(11)
+  d(96) = -1
+  do year = 1977, 1986
+    d(101) = year
+    d(103) = year
+    do status = 1, 5, 4
+      d(2) = status
+      d(8) = merge(1, 0, status == 5)
+      d(32) = 750
+      call nlaw(d, year)
+      if (c(54) /= merge(150, 525, year < 1984)) &
+        error stop "Schedule R senior count and AGI threshold"
+      d(32) = 100
+      call nlaw(d, year)
+      if (c(54) /= 100) error stop "PUF Schedule R claim cap"
+    end do
+  end do
+
   ! The CSV driver ends at 2025 and has no base field for d(92).
   ! Test the same option 86 and senior rules through nlaw in 2026.
   d = 0

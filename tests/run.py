@@ -252,6 +252,23 @@ def check_1976_credit_rates(exe):
 
 
 def check_elderly_thresholds(exe):
+    # #249. The Wisconsin row is a separate return with one dependent.
+    # Compare Schedule Y ($4,200) with Schedule X ($5,200) for a single.
+    header = "year,state,mstat,page,depx,age1,pwages,idtl\n"
+    for case, tax in (("1984,50,6,40,1,5,6200,5", 297.50),
+                      ("1984,0,1,40,0,0,6200,5", 353)):
+        check_report(exe, header + case + "\n", [
+            ("Tentative Elderly Credit", -2, 0),
+            ("4. Federal IIT Liability:", -1, tax),
+        ])
+
+    # #203. Montana row 1 earns 15% of ($5,000 - $1,500) at age 65.
+    # Inspect the tentative amount before any federal tax limit.
+    header = "year,state,mstat,page,depx,age1,pwages,mortgage,idtl\n"
+    for age, credit in ((40, 0), (65, 525)):
+        check_report(exe, header + f"1986,27,1,{age},1,10,10500,2400,5\n",
+                     [("Tentative Elderly Credit", -2, credit)])
+
     # Schedule R onset and exhaustion, including either qualifying
     # spouse. At the former separate-return cutoffs no credit applies.
     header = "taxsimid,year,state,mstat,page,sage,pwages,swages,gssi,ui,idtl"
@@ -1227,12 +1244,27 @@ def check_credit_counts(exe):
     check(2021, 50, 18000, mixed, "cares", 5600, keep="dep18", pui=10000)
     check(2020, 0, 18000, (18,), "cares", 1800, keep="dep17 dep18")
 
+    # #203. Montana deducts federal tax after Form 2441 and before EIC.
+    # At $23,500 the care credit reduces $1,860 of tax by 23% of expenses.
+    for care, deduction in ((0, 7860), (2400, 7308)):
+        check(1996, 27, 23500, (10,), "v35", deduction, mortgage=6000,
+              childcare=care, opt1=30, opt1v=1)
+
     # 2008 Form 1040 instructions, pp. 62-63. Assume no advance payment.
     partial = "dep6 dep18"
 
     def check_rebate(amount, wages=0, ages=(5,), **extras):
         check(2008, 0, wages, ages, "2008 Recovery Rebate", amount,
               keep=partial, **extras)
+
+    # #203. The $300 minimum starts at $3,000 even with no tax.
+    # Lines 5-9 add back the CTC alone. The $1,377.50 tax reaches the
+    # $600 cap. With care, $1,100 less $750 leaves $350 before the CTC.
+    for wages, rebate in ((2999, 0), (3000, 300)):
+        check(2008, 44, wages, (), "2008 Recovery Rebate", rebate)
+    for mortgage, care, rebate in ((14000, 0, 900), (16000, 3000, 650)):
+        check(2008, 44, 34000, (10,), "2008 Recovery Rebate", rebate,
+              mortgage=mortgage, childcare=care, opt1=30, opt1v=1)
 
     # The $8,000 standard deduction and two exemptions shelter $15,000.
     # Schedule A line 30 permits itemizing zero. The CTC absorbs the
@@ -1927,8 +1959,8 @@ def check_maximum_tax_rates(exe):
     # Form 4726. In 1977 and default mode the service share varies with
     # wages; from 1978 under option 88 the rounded share stays fixed on
     # each 0.01% step. In 1981 only the schedule portion gets .9875.
-    # Also test calt == 3 (1977-78 combined maximum + alternative CG
-    # tax, including 1978 line 24 cap and ltcg > $50,000 cgtx3 slope).
+    # Also test combined elections, including the 1978 line 24 cap
+    # and the additional tax on gains above $50,000.
     header = "taxsimid,year,state,mstat,page,pwages,intrec,ltcg,opt1,opt1v,idtl\n"
     for year, wage, interest, gain, opt1, opt1v, tax, rate in (
         (1977, 42560, 10640, 0, 0, 0, 20077, 57.01),
@@ -1945,6 +1977,16 @@ def check_maximum_tax_rates(exe):
         (1978, 70000, 10000, 30000, 88, 1, 41650.50, 55.35),
         (1977, 110000, 10000, 60000, 0, 0, 76185, 54.02),
         (1978, 130000, 0, 60000, 88, 1, 72935, 50),
+        # 1981 lines 21-33. Line 22 caps $119,200 at $119,000.
+        # $13,392 * .9875 + ($119,000 - $41,500) / 2 + $15,000.
+        (1981, 120000, 0, 75000, 0, 0, 66974.60, 50),
+        (1981, 120000, 0, 75000, 88, 1, 66974.60, 50),
+        # Line 24 is zero. The next dollar enters the 50% band.
+        (1981, 42500, 0, 75000, 0, 0, 28224.60, 50),
+        # Below the line 22 cap, subtract Schedule X on the service
+        # share of $89,000 from tax on $69,000 before the 1.25% cut.
+        (1981, 60000, 10200, 50000, 0, 0, 38155.14, 50.05),
+        (1981, 60000, 10200, 50000, 88, 1, 38154.78, 54.07),
     ):
         row = f"1,{year},0,1,35,{wage},{interest},{gain},{opt1},{opt1v},5\n"
         check_report(exe, header + row, [
@@ -1953,6 +1995,8 @@ def check_maximum_tax_rates(exe):
             ("Max Tax on Earned Income:", -1, rate),
             ("Total Marginal Rate:", -1, rate),
         ])
+
+
 def check_maximum_tax(exe):
     # law79, 1977-78 Forms 4726 and 4625. Keep the form amounts
     # independent of the snapshots refreshed by --update.
@@ -1978,6 +2022,13 @@ def check_maximum_tax(exe):
             # Lines 8-10 and 14-15.
             add(year, 1, wages, mortgage, 13290 + (single - 40200) / 2)
             add(year, 2, wages, mortgage, 18060 + (joint - 55200) / 2)
+
+    # No material-capital field in the CSV. All $30,000 of business
+    # profit counts as services, just like the other $30,000 of wages.
+    for year in (1977, 1978):
+        check_report(exe, "year,mstat,page,pwages,psemp,mortgage,idtl\n"
+                     f"{year},1,40,30000,30000,10000,5\n",
+                     [("4. Federal IIT Liability:", -1, 18735)])
 
     # Non-itemizers. Schedule Y below the cutoff, then line 4 = $99,250.
     add(1977, 2, 50000, 0, 14060 + (48500 - 47200) / 2)
@@ -2054,6 +2105,18 @@ def check_maximum_tax_limits(exe):
         row = (f"{len(cases)+1},{year},0,{status},{age},{spouse},{deps},{4 if care else 0},"
                f"{wages},{interest},{dividends},{gain},{mortgage},{care},{ss},2,{options}\n")
         cases.append((row, dict(fiitax=tax, **checks)))
+
+    # #264. Schedule R is unavailable. Form 4625 lines 1a, 1k and
+    # 8-10 give .15 * ($2,225 + $15,000 - $10,000) on top of $114.
+    check_report(exe, "year,mstat,page,ltcg,mortgage,idtl\n"
+                 "1978,1,40,25000,8225,5\n", [
+        ("Tentative Elderly Credit", -2, 0),
+        ("4. Federal IIT Liability:", -1, 1197.75),
+    ])
+    # At $9,000 all $35 of general credit is used. One more dollar
+    # leaves $0.14 unused, sheltering just $1 of preferences.
+    for mortgage, tax in ((8999, 1199.99), (9000, 1200), (9001, 1200)):
+        add(1978, 0, tax, gain=25000, mortgage=mortgage)
 
     # Form 4625 line 17. Apply the elderly and care credits to tax
     # after the general credit. $187.50 - $79 and $300 - $74 cover
@@ -2137,6 +2200,11 @@ def check_maximum_tax_limits(exe):
     # An inexact .2 for the care credit loses the last cent.
     add(1981, 10000, 21898.75, status=3, deps=1, interest=52857.64, care=2000)
 
+    # Below the line 23 threshold use Schedule D alone. Joint
+    # returns have a $60,000 threshold and $19,678 base on line 16.
+    add(1981, 42499, 28224.12, gain=75000, frate=48.39)
+    add(1981, 120000, 63432.03, status=2, gain=75000, frate=50)
+
     # 1981 Form 6251 lines 22-27. Tax on AMTI less the full gain
     # is $0 or $700. The third return keeps the lower Part IV tax.
     add(1981, 200000, 60000, gain=300000, mortgage=207000, v26=307000, v27=1585.75)
@@ -2201,6 +2269,20 @@ def check_wage_rate_reports(exe):
     # Form 4625 adds 15% of the change in the preference.
     for year in (1976, 1977, 1978):
         check(year, 100000, 20.7, charprop=40000, otheritem=50000)
+    # #264. Form 6251 line 4a falls by 60 cents for a dollar of
+    # wages. Check the analytic AMT component and the measured rate.
+    for year in range(1979, 1983):
+        rate = 8 if year == 1982 else 10
+        request = ("year,mstat,page,pwages,mortgage,proptax,idtl\n"
+                   f"{year},1,40,500000,395000,50000,5\n")
+        report = check_report(exe, request, [
+            ("7. Federal Marginal Rate:", -1, rate),
+            ("AMT Bracket Rate", -1, rate),
+            ("Total Marginal Rate:", -1, rate),
+        ])
+        if "Only AMT Rate Relevant" not in report or "Not in the parts above" in report:
+            raise ValueError(f"AMT components do not explain the wage rate for {year}")
+
     # Form 6251. Through 1982 the adjusted deduction preference
     # cancels the growth in gifts when it binds.
     for year, rate, pref_rate in ((1980, 17.5, 10), (1982, 14, 8)):

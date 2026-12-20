@@ -1,5 +1,5 @@
       subroutine mttax77(d,c,statax,law)                                  
-c guessed at 2024 values for tabt1,aifret,retlim,minst,st,xmp,pmax
+c guessed at 2024 values for tabt1,aifret,retlim,minst,xmp,pmax
 c 
       implicit double precision (A-H,O-Z)                                       
       parameter(last=2024,las=1)
@@ -18,7 +18,7 @@ c
       common/times/zitem,ptax,txrate,h                                          
       dimension d(255),c(255),ptab(2,7)                                 
       dimension aif(1977:2004),xmp(1977:last),surtax(1977:last),ccr(3)          
-      dimension tab(2,10),tbase(2,10),st(1977:last)                             
+      dimension tab(2,10),tbase(2,10),st(1977:2023)
       dimension tabs(9,1990:2004)                                               
       dimension tabt1(6,2005:last),tabt(2,7)                                    
      &,aifret(2010:last),eicr(2019:last)                                        
@@ -139,17 +139,26 @@ c form 2 taxable income section page 1 in 2022
      &          2280.0d0,2*2330.0d0, 2380.0d0, 2400.0d0, 2440.0d0,              
      &          2510.0d0,  2560.0d0, 2580.0d0, 2710.d0, 2960d0 ,
      4          3120d0/
-c standard deduction form 2 page 2                                 
-      data st/                                                                  
-     &         2*500.0d0,2*1000.0d0, 1640.0d0, 1760.0d0, 1800.0d0,              
-     &          1880.0d0,  1950.0d0, 1990.0d0, 2060.0d0, 2140.0d0,              
-     &          2250.0d0,  2360.0d0, 2470.0d0, 2540.0d0, 2620.0d0,              
-     &          2770.0d0,  2840.0d0, 2910.0d0, 2960.0d0, 3020.0d0,              
-     &          3130.0d0,  3230.0d0, 3260.0d0, 3330.0d0, 3440.0d0,              
-     &          3560.0d0,  3710.0d0, 3810.0d0, 4010.0d0, 3950.0d0,              
-     &          3990.0d0,2*4110.0d0, 4200.0d0, 4270.0d0,2*4370.0d0,             
-     &          4460.0d0,  4510.0d0, 4580.0d0, 4710.0d0,  4790.0d0,             
-     &          4830.0d0,  5090.d0 , 5540d0,las*5840d0/                       
+c Form 2 single/separate maximum. MCA 15-30-122, then 15-30-2132.
+c ACIR, Significant Features of Fiscal Federalism 1995, table 15
+c gives $2,690 in 1994 ($1,500 times 443.3/247.6, nearest $10).
+c MT DOR 2010-12 Biennial Report p. 58 confirms 2008-12 limits.
+      data st/
+     &  500d0, 500d0,1000d0,
+c 1980-89
+     & 1000d0,1640d0,1760d0,1810d0,1880d0,
+     & 1950d0,1990d0,2060d0,2140d0,2250d0,
+c 1990-99
+     & 2360d0,2470d0,2540d0,2620d0,2690d0,
+     & 2770d0,2840d0,2910d0,2960d0,3020d0,
+c 2000-09
+     & 3130d0,3230d0,3260d0,3330d0,3440d0,
+     & 3560d0,3710d0,3810d0,4010d0,3950d0,
+c 2010-19
+     & 3990d0,4110d0,4200d0,4270d0,4370d0,
+     & 4370d0,4460d0,4510d0,4580d0,4710d0,
+c 2020-23
+     & 4790d0,4830d0,5090d0,5540d0/
 c minimum standard deduction form 2 page 7 in 2022                                
       data minst/                                                               
      &        2*1260.0d0,  1310.0d0, 1340.0d0, 1390.0d0, 1430.0d0,              
@@ -297,11 +306,17 @@ c See also ARM 42.15.402 and 42.15.421, pp. 1596 and 1598.
 c https://courts.mt.gov/external/mars/1981/1981%20Issue%20No.%2022.pdf
       filers=max(1d0,d(7))
       txp=filers
-      if(mst.eq.4.or.mst.eq.7) txp = 2                                          
-      if(law.le.1978) stded = min(500.*txp,.1*max(.0d0,agi))                    
-      if(law.eq.1979.or.law.eq.1980)                                            
-     & stded=min(1000.*txp,.15*max(.0d0,agi))                                   
-      if(law.ge.1981) stded = min(st(law)*txp,.2*max(.0d0,agi))
+c 1983 HB 631 and 1985 HB 34 apply from 1985. Earlier, heads of
+c household used the single limit, and joint limits were rounded
+c separately (House Taxation, Jan. 23, 1985, exhibit, pp. 21-22).
+      if(law.ge.1985.and.(mst.eq.4.or.mst.eq.7)) txp=2d0
+      stdcap=st(law)*txp
+      if(mst.eq.2.and.law.eq.1981) stdcap=3290d0
+      if(mst.eq.2.and.law.eq.1983) stdcap=3610d0
+      stpct=.2d0
+      if(law.le.1980) stpct=.15d0
+      if(law.le.1978) stpct=.1d0
+      stded=min(stdcap,stpct*max(0d0,agi))
       if(law.ge.1996) stded = max(minst(law)*txp,stded)
 c Itemized Deduction                                                            
 c Form 2, Itemized Deductions Schedule, line 5 (2018-23).
@@ -455,22 +470,11 @@ c Schedule E income equally, including S corporations.
             agih=agih+eblh
             agiw=agiw+eblw
          endif
-         stdedw = 0                                                               
-         if(law.le.1978) then                                                     
-            stdedh= min(500.0d0,.1*max(.0d0,agih))                                 
-            stdedw= min(500.0d0,.1*max(.0d0,agiw))                                 
-         else if(law.eq.1979.or.law.eq.1980) then                                 
-            stdedh=min(1000.0d0,.15*max(.0d0,agih))                                
-            stdedw=min(1000.0d0,.15*max(.0d0,agiw))                                
-         else if(law.ge.1981) then                                                
-            stdh = min(st(law),.2*max(.0d0,agih))                                  
-            stdw = min(st(law),.2*max(.0d0,agiw))                                  
-            if(law.ge.1996) then                                                   
-               stdh = max(minst(law),stdh)                                         
-               stdw = max(minst(law),stdw)                                         
-            endif                                                                  
-            stdedh = stdh                                                          
-            stdedw = stdw                                                          
+         stdedh=min(st(law),stpct*max(0d0,agih))
+         stdedw=min(st(law),stpct*max(0d0,agiw))
+         if(law.ge.1996) then
+            stdedh=max(minst(law),stdedh)
+            stdedw=max(minst(law),stdedw)
          endif
          xitdh=0.                                                                 
          xitdw=0.                                                                 

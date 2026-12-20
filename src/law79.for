@@ -468,6 +468,14 @@ c   Alternative computation of tax (for capital gains)
       garb=0.                                                                   
       garb1=0.                                                                  
       garb2=0.
+c 1981 Schedule D lines 29-35. Assume all sales after June 9.
+c Keep the unreduced schedule tax for Form 4726 line 26.
+      if(lawyr.eq.1981.and.cgnet.gt.0.d0) then
+         cg1 = max(0.d0,taxy-.4d0*cgnet)
+         call tax79(cg1,sepret,nfile,garb,cgtx1)
+         cgtx2 = .2d0*cgnet
+         acgtax = .9875d0*cgtx1+cgtx2
+      endif
 c Schedule D and Form 4726 lines 16-27/28.  Only the taxable part
 c comes off taxable income.  The 25% rate applies to the first
 c $50,000 of net long-term gain, before the section 1202 deduction.
@@ -489,13 +497,6 @@ c The full schedule rate for large gains is already in regrat.
          endif
          acgtax = cgtx1+cgtx2+cgtx3
       endif
-      if(lawyr.eq.1981.and.min(d(70),d(68)+d(70)).gt.0) then           
-        cg1 = max(0.d0,taxy-.4d0*min(d(70),d(68)+d(70)))
-        call tax79(cg1,sepret,nfile,garb,cgtx1)                                 
-        cgtx1 = .9875d0*cgtx1
-        cgtx2 = .2d0*min(d(70),d(68)+d(70))
-        acgtax = cgtx1+cgtx2                                                    
-      endif                                                                     
 c Section 57.  Only the adjusted itemized deduction depends
 c on itemizing.  Wages and unemployment are not preferences.
 c c(169) carries the dollar scale of c(36). Only include
@@ -597,6 +598,8 @@ c Maximum tax on personal service income
 c IRC 1348, Reg. 1.1348-3. Taxable alimony enters AGI but is
 c not personal service income on Form 4726. Negative d(21)
 c amounts are adjustments, not alimony.
+c The CSV cannot identify businesses subject to the 1977-78
+c 30% limit for material capital. Keep the service assumption.
          psinc = max(0.d0,earned-max(0.d0,d(21)))+max(0.d0,d(75))
      &           +d(20)+d(72)-d(138)
          rawps = psinc
@@ -637,10 +640,6 @@ c Line 4 includes the zero bracket.  Only tax77's lookup omits it.
            etax = .9875d0*(regtx1-partax+eacc) + .5*etop
          else                                                                   
            etax = regtax-partax+eacc + .5*etop                                  
-         endif                                                                  
-         if(capgn.gt.0.and.lawyr.gt.1981) then                                  
-           etax = max(0.0d0,.5*(min(cg1,eti)-ebot))+                            
-     &            cgtx2+.9875*(eacc+max(0.0d0,cgtx1-partax))                    
          endif                                                                  
       endif                                                                     
 444   continue                                                                  
@@ -701,6 +700,8 @@ c
       calt = 0.                                                                 
       acgsav = 0.                                                               
       acgraw = -1.d0
+      alt3v = -1.d0
+      flat81 = 0.d0
       if(acgtax.gt.0) then                                                      
 c Form 4726 line 27 (1977) or 28 (1978) combines both savings.
 c In 1978 line 24 limits the tax removed if line 7 exceeds 18.
@@ -711,6 +712,16 @@ c In 1978 line 24 limits the tax removed if line 7 exceeds 18.
      &                  -cgtx2-cgtx3
             endif
             acgsav = max(0.d0,acgraw)
+            alt3v = etax-acgsav
+         else if (lawyr.eq.1981.and.etax.gt.0.d0) then
+c Form 4726 lines 21-33. Line 22 caps service income at the
+c ordinary income on Schedule D. When capped, lines 26 and 27
+c cancel. The 1.25% reduction excludes both flat-rate amounts.
+            if (cg1.ge.ebot) then
+               flat81 = cgtx2+.5d0*(min(eti,cg1)-ebot)
+               alt3v = flat81+.9875d0*(eacc+max(0.d0,cgtx1-partax))
+               acgsav = max(0.d0,etax-alt3v)
+            endif
          endif
          altax = min(acgtax,altax)                                              
          calt = 1                                                               
@@ -720,8 +731,8 @@ c In 1978 line 24 limits the tax removed if line 7 exceeds 18.
            altax = etax                                                         
            calt = 2                                                             
         endif                                                                   
-        if(etax-acgsav.lt.altax) then
-           altax = etax - acgsav                                                
+        if(alt3v.ge.0.d0.and.alt3v.lt.altax) then
+           altax = alt3v
            calt = 3                                                             
         endif                                                                   
       endif                                                                     
@@ -730,12 +741,14 @@ c In 1978 line 24 limits the tax removed if line 7 exceeds 18.
          calt = 4                                                               
       endif                                                                     
       taxbc = altax                                                             
-      if(lawyr.le.1981.and.int(calt).eq.1.and.acgtax.lt.regtax.                      
+      if(lawyr.le.1978.and.int(calt).eq.1.and.acgtax.lt.regtax.
      & and.pira.eq.0) rate=garb*100*(1+pdical*.03-giftpct+punemp*.5)
 c Marginal Tax Rate on Maximum Tax on Earned Income                             
       petax=0                                                                   
       retax=0.                                                                  
-      if((int(calt).eq.2.or.int(calt).eq.3).and.agi.gt.0) then                            
+c The 1981 combined computation uses the line 22 slope below.
+      if((int(calt).eq.2.or.(int(calt).eq.3.and.lawyr.le.1978))
+     &   .and.agi.gt.0) then
          petax=1.                                                               
 c Form 4726 uses the full taxable income, including the zero
 c bracket. From 1978 under option 88 the rounded service share is
@@ -811,6 +824,9 @@ c Candidate 1: Schedule D alternative tax on gains (1977-78, 1981).
       if (lawyr.le.1981.and.acgtax.gt.0.d0) then
          if (lawyr.eq.1981) then
             call tax79(cg1+ttol,sepret,nfile,schdrt,tdum)
+            if (int(calt).eq.1.and.acgtax.lt.regtax)
+     &         rate=100.d0*r81fac*schdrt*(dagi*(1.d0-giftpct)
+     &              +.03d0*pdical)
          else
             call tax77(max(0.d0,cg1)+ttol,sepret,nfile,g1up,tdum)
             if (cg1.lt.-ttol) g1up = 0.d0
@@ -828,7 +844,7 @@ c Candidate 1: Schedule D alternative tax on gains (1977-78, 1981).
             if (lawyr.eq.1981) flat = cgtx2
          endif
       endif
-c Candidates 2 and 3: Form 4726 max tax and 1977-78 combined Form 4726.
+c Candidates 2 and 3: Form 4726 alone and with Schedule D.
       if (lawyr.le.1981.and.sepret.ne.2.and.agi.gt.0.d0.and.
      &    psinc.gt.0.d0.and.(etax.gt.0.d0.or.abs(etop).le.ttol)) then
          if (lawyr.le.1978) then
@@ -862,7 +878,40 @@ c Candidates 2 and 3: Form 4726 max tax and 1977-78 combined Form 4726.
             flat = 0.d0
             if (lawyr.eq.1981) flat = .5d0*max(0.d0,etop)
          endif
-         if (lawyr.le.1978.and.acgtax.gt.0.d0) then
+         if (lawyr.eq.1981.and.acgtax.gt.0.d0.and.
+     &       cg1.ge.ebot-ttol) then
+c At the entry threshold line 33 equals Schedule D. Use the
+c smaller slope on a line 22 tie. A gift reduces line 21 by
+c its full amount and line 9 by the personal service share.
+            if (alt3v.lt.0.d0) then
+               alt3v = acgtax
+               flat81 = cgtx2
+            endif
+            if (eti.gt.cg1+ttol) then
+               dline22 = 1.d0
+               sr81 = 0.d0
+            else
+               dline22 = deti
+               if (eti.ge.cg1-ttol) dline22 = min(1.d0,deti)
+               sr81 = schdrt-zup*dline22
+            endif
+            efedrt = r81fac*sr81+.5d0*dline22
+            eok3 = alt3v.le.altax+ttol.and.efedrt.lt.bfedrt
+            if (eok3) then
+               bfedrt = efedrt
+               electrt = sr81+.5d0*dline22
+               flat = flat81
+            endif
+            if (int(calt).eq.3.or.eok3) then
+               petax = 1.d0
+               retax = 100.d0*efedrt
+               giftrt = 50.d0
+               if (eti.lt.cg1-ttol) giftrt = 100.d0*
+     &            (r81fac*(schdrt-zup*eratio)+.5d0*eratio)
+               rate = retax+pdical*rdical-giftpct*giftrt
+               if (pira.eq.1.d0) rate = retax+rira
+            endif
+         else if (lawyr.le.1978.and.acgtax.gt.0.d0) then
             if (etax.gt.0.d0) then
                eok3 = acgraw.ge.-ttol.and.etax-acgsav.le.altax+ttol
             else
@@ -971,12 +1020,14 @@ c earner limits the expense. At a tie the spouse's limit holds.
             rchild=rchild-100d0*chr
          endif
       endif
-c Limits for elderly                                                            
-      eldbase = 10000.d0
-      if (nfile.ne.2) eldbase = 7500.d0
+c Schedule R treats surviving spouses as single even though
+c they use joint tax rates. The PUF can report the number
+c of filers age 65 or older in d(9) without individual ages.
+      eldbase = 7500.d0
+      if (mstat.eq.2) eldbase = 10000.d0
       exagi = max(0.d0,agi-eldbase)
       eldlim = 2500.                                                            
-      if (nfile.eq.2) then                                                      
+      if (mstat.eq.2) then
          eldlim = 3750.                                                         
          if (int(d(9)).eq.1) eldlim = 2500.                                  
       endif                                                                     
@@ -988,6 +1039,8 @@ c together at any time, as assumed for both benefit tests.
       if(sepret.eq.2) then
          elder = 0.
       else if(ispuf) then
+c A reported credit can include Schedule RP through 1983 or
+c taxable disability income from 1984.
          elder = min(eldlim,d(32))                                              
       else if(d(9).gt.0) then
          elder = eldlim
@@ -1148,8 +1201,6 @@ c Form 4625 lines 8-19. Restore preferences to income before
 c flooring at zero. Only a gain deduction changes Schedule R AGI.
             if (pref.gt.offset) then
                base = agi-amex-excess-zbr
-               eldbase = 10000.d0/sepret
-               if (nfile.ne.2) eldbase = 7500.d0
                rise = max(0.d0,agi+cgded-eldbase)-exagi
                eldfull = min(elder,max(0.d0,eldlim-.075d0*rise))
                cr77 = (/gencr,elder,candid,chcr,energy/)

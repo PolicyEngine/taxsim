@@ -78,8 +78,10 @@ c without preferences. Limit both totals to the respective tax.
       enddo
 c (c)(3). Gross up only the net additional credits, in order,
 c from the first additional dollar. The elderly credit may fall
-c when the capital gain deduction is restored.
-      left = max(0.d0,sum(freed))
+c when the capital gain deduction is restored. Only unused
+c credits can be freed (57 FR 19254). Restoring income can
+c increase the general credit beyond what was available.
+      left = min(max(0.d0,sum(freed)),sum(cr-used))
       available = regtax
       covered = max(0.d0,base)
       do i = 1,5

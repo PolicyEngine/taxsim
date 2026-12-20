@@ -95,15 +95,24 @@ c funtion itwn returns i between imin and imax
 c                                                                               
 c  Subroutines from Statutil                                                    
 c                                                                               
-      double precision function socsec(data,comnew,law)                         
-c function socsec (obsolete) for fica tax calculation
-      implicit double precision (A-H,O-Z)                                       
-      dimension data(255),comnew(255),rate(1977:2025),ceil(1977:2029)           
-      data rate                                                                 
-     *      /      .0585d0,.0605d0,.0613d0,.0613d0,                             
-     *     .0665d0,.0670d0,.0670d0,.0700d0,.0705d0,                             
-     *     .0715d0,.0715d0,.0751d0,.0751d0,21*.0765d0,                          
-     *       2*.0565d0,13*.0765d0/                                              
+      double precision function socsec(data,comnew,law)
+      implicit double precision (a-h,o-z)
+      dimension data(255),comnew(255)
+c Use the state year for wages and the federal return for SE tax
+c (including an option 87 override) and Additional Medicare Tax.
+      socsec=wagefica(data,law)+comnew(175)+data(44)
+      if(law.ge.2013) socsec=socsec+comnew(180)
+      end
+
+      double precision function wagefica(data,law)
+c Employee FICA only. Option 79 can shift the state year, so the
+c federal total in c(190) need not use these rates or wage bases.
+      implicit double precision (a-h,o-z)
+      parameter(last=2026)
+      common/tratec/trate(1960:last)
+      common/hratec/hrate(1960:last)
+      common/himaxc/himax(1960:last)
+      dimension data(255),wage(2),ceil(1977:2029)
       data ceil                                                                 
      *     /       16500.d0, 17700.d0, 22900.d0, 25900.d0,                      
      *   29700.d0, 32400.d0, 35700.d0, 37800.d0, 39600.d0,                      
@@ -117,27 +126,25 @@ c function socsec (obsolete) for fica tax calculation
      *  142800.d0,147000.d0,153600.d0,159300.d0,165300.d0,                      
      *  171300.d0,177300.d0,183600.d0,190200.d0/                                
 c actual amounts through 2022 (03.21.2022)                                      
-      mst = int(data(2))                                                             
-      if(mst.eq.2) then                                                         
-         fica =  (min(data(85),ceil(law))+min(data(86),ceil(law)))*             
-     &              rate(law)   
-         if(data(85).gt.ceil(law))                                              
-     &   fica = fica + (data(85)-ceil(law))*.0145                               
-         if(data(86).gt.ceil(law))                                              
-     &   fica = fica + (data(86)-ceil(law))*.0145                               
-      else                                                                      
-         fica = min(data(11),ceil(law))*rate(law)                               
-         if(data(11).gt.ceil(law))                                              
-     &   fica = fica + (data(11)-ceil(law))*.0145                               
-      endif                   
-c      socsec =  fica + data(43)+data(44)                                       
-c c175 = setax in sstax                                                         
-       socsec =  fica + comnew(175)+data(44)                                    
-c Additional 0.9% Medicare Tax on Earned Income                                 
-       if(law.ge.2013) socsec = socsec + comnew(180)                            
-      return                    
-      end                                                                       
-                                                                                
+      if(int(data(2)).eq.2) then
+         wage=data(85:86)
+      else
+         wage(1)=data(11)
+         wage(2)=0d0
+      endif
+c Apply each earner's HI ceiling before splitting off wages above
+c the OASDI base. The two ceilings coincide through 1990. Only HI
+c applies up to its higher base in 1991-93 and without limit after.
+      iyr=min(last,law)
+      wage=max(0d0,wage)
+      if(iyr.le.1993) wage=min(himax(iyr),wage)
+      wagefica=trate(iyr)*sum(min(wage,ceil(law)))
+      do k=1,2
+         if(wage(k).gt.ceil(law)) wagefica=wagefica+
+     &      (wage(k)-ceil(law))*hrate(iyr)
+      enddo
+      end
+
       subroutine tplus(table,y,ntab,ii,statax,aif,data2,rt,data)                 
       implicit double precision (A-H,O-Z)                                       
 c aif=annual inflation factor if indexed,otherwise 1.                           

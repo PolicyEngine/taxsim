@@ -307,7 +307,7 @@ c
      2seficap,seficas,
      2totgh,totgw,sen,c214,sttax,dinc,salt,cglong,senett,senets,
      3addsen,taxin1,eip1,eip2,eip3,busdis,c227,ssbast,ssbass,
-     &schedmed,comadd(8),busraw,eldallow,comadd2(15)
+     &schedmed,comadd(8),busraw,eldallow,amtphase,comadd2(14)
 c 09.07.2016 please do not change the name c150 in law87                        
       dimension d(255),eapct(2001:last),exclds(1990:last)                    
       dimension bbrack(3,2024:last),almsep(2024:last),amtsep(2024:last)         
@@ -889,7 +889,8 @@ c Separate return: additional income 1990 +
 c QBI deduction starts in 2018                                                  
       alminy=max(0.0d0,alminy-ptded)                         
       pref = max(0.0d0,addprf-zbr)                                              
-c Exclusion Phase-out                                                           
+c Preserve the Form 6251 phase-out start in c(241) for states.
+      amtphase=phase
       phaout = .25*max(0.0d0,alminy-phase)                                      
       exclnt = max(0.0d0,excl-phaout)                                           
       nagep = amtage(lawyr)                                                 

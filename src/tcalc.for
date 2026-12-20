@@ -82,6 +82,10 @@ c Naive itemization
          tax=c(1)+c(74)
       endif
 
+c Option 4 keeps the preliminary income tax. Recompute payroll
+c on each pass so the wage or SE increment reaches the FICA rate.
+      if(i51.eq.4) call sstax(d,c,lawyr)
+
       extnd(49)=saved49
 c Schedule A limits apply only to the itemized deduction taken.
       if(c(26).eq.0) c(34)=0d0

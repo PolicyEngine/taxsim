@@ -14,6 +14,7 @@ c Don't let anything here depend on calculations in income tax calculator
       common/stratec/strate(1960:last)
       common/hratec /hrate(1960:last)
       common/shratec/shrate(1960:last)
+      common/cficachg/foasdi,femtx
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       data j/85,17,211,212,86,216,214,215/
@@ -32,6 +33,8 @@ c c75=fica,c175=setax,c180=addmtx,c190=tfica
       c(214) = 0.d0
       c(251:252) = 0.d0
       emtx   = 0.d0
+      foasdi = 0.d0
+      femtx  = 0.d0
 c preserve d17 (temporarily make it taxpayer se, d216 is spouse)
 
       d17=d(17)
@@ -103,6 +106,8 @@ c OASDI
 c         empo(k)=wgrto*wage(k)
          txpo(k)=wgrto*min(ssmax(jlaw),wage(k))
          empo(k)=txpo(k)
+c SSA historical rates, note a. The 1984 credit was employee only.
+         if(law.eq.1984) empo(k)=.057d0*min(ssmax(jlaw),wage(k))
 c 2011-2012: the payroll tax holiday cut only the employee's OASDI rate
          if(law.eq.2011.or.law.eq.2012)
      &      empo(k)=.062d0*min(ssmax(jlaw),wage(k))
@@ -113,21 +118,25 @@ c 2011-2012: the payroll tax holiday cut only the employee's OASDI rate
 c HINS: before 1994 HI had a wage base (himax): the OASDI base through
 c 1990, its own base 1991-93. Wages use it first, for both shares; SE
 c earnings are taxed only up to the base less the year's wages
-         wagh=min(wage(k),himax(law))
+         wagh=wage(k)
+         sehi=sent
+         if(law.le.1993) then
+            wagh=min(wagh,himax(law))
+            sehi=min(sent,himax(law)-wagh)
+         endif
          emph(k)=hrate(law)*wagh
          txph(k)=hrate(law)*wagh
-         seh(k) =shrate(law)*min(sent,max(0d0,himax(law)-wage(k)))
+         seh(k) =shrate(law)*sehi
          toth(k)=emph(k)+txph(k)+seh(k)
-c ADDMDX
-
-         if(law.ge.2013) then 
-            emtx=emtx+wage(k)+sent
-         endif
+         emtx=emtx+wagh+sehi
          c(75) = c(75)+toto(k)+toth(k)
          c(175)= c(175)+seo(k)+seh(k)
          c(190)= c(190)+txpo(k)+txph(k)+seo(k)+seh(k)
       enddo
-      addmtx=addmedtax(d,emtx)
+c Keep total OASDI and HI earnings for the marginal calculation.
+      foasdi=sum(toto)
+      femtx=emtx
+      if(law.ge.2013) addmtx=addmedtax(d,emtx)
       c(75)=c(75)+addmtx
       c(190)=c(190)+addmtx
       c(180)= addmtx
@@ -187,5 +196,24 @@ c when dependents cause d(2) to be recoded to head of household.
       thres=200000.d0
       if(d(2).eq.2) thres=250000.d0
       if(d(3).eq.2) thres=125000.d0
-      addmedtax=.009*max(0.d0,earnings-thres)
+      addmedtax=.009d0*max(0.d0,earnings-thres)
+      end
+
+c Uncapped Medicare tax can be billions of dollars. Subtract the
+c two earnings amounts first to preserve a one-cent increment.
+      double precision function ficachange(boasdi,bemtx,base,c,law)
+      implicit double precision(a-h,o-z)
+      dimension base(255),c(255)
+      common/shratec/shrate(1960:2026)
+      common/cficachg/foasdi,femtx
+      if(law.lt.1994) then
+         ficachange=c(75)-base(75)
+         return
+      endif
+c The combined wage and SE Medicare rates are identical. Use the
+c actual surtax difference for steps across the Form 8959 cutoff.
+      gain=femtx-bemtx
+      extra=c(180)-base(180)
+      if(min(c(180),base(180)).gt.0d0) extra=.009d0*gain
+      ficachange=(foasdi-boasdi)+shrate(law)*gain+extra
       end

@@ -67,7 +67,9 @@ c keep space in comp date to protect it from m4
          s(12) = 0.
          t(12) = 0.
       endif
-      tfica=d(190)
+      ficaout=paydisplay(fica,d(175))
+      basefica=paydisplay(d(75),d(175))
+      tfica=paydisplay(d(190),d(175))
       lawyr = int(data(101))
       write(x0,'(f20.0)') x(1)
       lenx1=1
@@ -83,7 +85,7 @@ c keep space in comp date to protect it from m4
              write(*,"(a)") lab1//trim(cdate)
          endif
          write(line,213) x1(1:lenx1),lawyr,int(data(6)),
-     &     fold,sold ,fica ,frate,srate,ficar,tfica,
+     &     fold,sold,ficaout,frate,srate,ficar,tfica,
      &     '0'
          call putlin(line,1024)
       elseif(idtl.eq.2.or.idtl.eq.4) then
@@ -93,12 +95,12 @@ c State detail from t, the base pass; s holds the marginal-rate pass
          endif
          write(line,200) 
      &   x1,int(data(101)),int(data(6)),fold,sold,
-     &   fica,frate,srate,ficar,tfica,
+     &   ficaout,frate,srate,ficar,tfica,
      1   d(  2), d( 78), d( 79), d( 3),
      &   d( 83), d( 39), d( 34), d( 24), d( 29), 
      2   d( 28), d(174), d( 51), d( 81), d( 93), 
      &   d( 53), d( 59), d( 69), d( 70), d( 52), 
-     3   d( 75), (t(i ),i=1,18), d(181), d(173),
+     3   basefica, (t(i ),i=1,18), d(181), d(173),
      4   d(180),d(186),d(93),'0'
 
 c leave "le n" to avoid false editor search matches
@@ -127,7 +129,7 @@ c         le n = 1024
          endif
          write(*,2) '   4. Federal IIT Liability:    ',  fold
          write(*,2) '   5. State IIT Liability:      ',  sold
-         write(*,2) '   6. SS Payroll Tax Liability: ',  fica
+         write(*,2) '   6. SS Payroll Tax Liability: ',  ficaout
          if(mtr.eq.85) then
            write(*,*) 'Marginal Rates wrt  Earner'
          elseif(mtr.eq.86) then
@@ -186,8 +188,10 @@ c         le n = 1024
            write(*,2) '      Total Credits             ',  d(58),c(58)
          if(lawyr.ge.2013)
      &     write(*,2) '      Net Investment Income Tax ',  d(173),c(173)
-           write(*,2) '  29. FICA                      ',  d(75),c(75)
-           write(*,2) '      Taxpayer share of FICA    ',d(190),c(190)
+           write(*,2) '  29. FICA                      ',basefica,
+     &                 paydisplay(c(75),c(175))
+           write(*,2) '      Taxpayer share of FICA    ',tfica,
+     &                 paydisplay(c(190),c(175))
          if(data(6).ne.0) then
            write(*,2)
            write(*,*) 'State Tax Calculation:      '
@@ -347,4 +351,16 @@ c Law79 also reports the difference from its analytical total.
 213   format(a14,",",2(i8,","),6(f14.2,","),f14.2,",",a)
 200   format(a,",",2(i0 ,","),50( f0 .2,","),a8)
       return
+      end
+
+c Schedule SE can leave an exact half cent (46175 * .153).
+c Round ties up for display only, allowing for roundoff when
+c adding OASDI and Medicare. Rates use the unrounded amounts.
+      double precision function paydisplay(amount,setax)
+      implicit double precision(a-h,o-z)
+      paydisplay=amount
+      if(setax.le.0d0) return
+      cents=100d0*amount
+      if(abs(mod(cents,1d0)-.5d0).le.min(.01d0,4d0*spacing(cents)))
+     &   paydisplay=(aint(cents)+1d0)/100d0
       end

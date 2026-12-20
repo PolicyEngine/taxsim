@@ -9,7 +9,7 @@ program test_socsec
   ! https://www.ssa.gov/oact/cola/cbb.html and TAXSIM employee rates.
   double precision, parameter :: high(1977:1994) = [ &
        965.25d0, 1070.85d0, 1403.77d0, 1587.67d0, 1975.05d0, &
-      2170.80d0, 2391.90d0, 2646.00d0, 2791.80d0, 3003.00d0, &
+      2170.80d0, 2391.90d0, 2532.60d0, 2791.80d0, 3003.00d0, &
       3131.70d0, 3379.50d0, 3604.80d0, 3924.45d0, 5123.30d0, &
       5328.90d0, 5528.70d0, 5932.20d0 ]
 

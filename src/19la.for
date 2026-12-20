@@ -27,30 +27,81 @@ c so the rate increment cannot turn a nonfiler into a filer.
       return
       end
 
-c R.S. 47:101(A)(1) exempts federal nonfilers from Louisiana tax.
-c Apply IRS Pub. 501, Tables 1-2, to nonblind singles under 65 with
-c only wages and taxable interest. Other income can require filing.
+c R.S. 47:101(A)(1), Act 1136 of 1997, effective Jan. 1, 1999.
+c Use the federal year even if option 79 shifts the state year.
       logical function la_base_nonfiler(d,c,law)
       implicit double precision (a-h,o-z)
-      dimension d(255),c(255)
+      dimension d(255),c(255),v(255),widage(1999:2025)
+      logical isexe,agevars,depvars,ispuf
+      common/comexe/isexe,agevars,depvars,ispuf
+      common/xcom/x(55)
+      common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
+     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
+c Pub. 501 Table 1 age addition for a qualifying surviving spouse.
+      data widage/2*850,2*900,2*950,2*1000,2*1050,2*1100,
+     & 2*1150,2*1200,3*1250,3*1300,1350,1400,1500,1550,1600/
       la_base_nonfiler=.false.
-      if(law.lt.2018.or.law.gt.2025) return
-      if(d(2).ne.1d0.or.any(d(8:10).ne.0d0)) return
-      if(min(d(11),d(14)).lt.0d0) return
-      if(any(d(17:24).ne.0d0).or.any(d(211:216).ne.0d0)) return
-      if(any(d((/41,68,70,72,79,82,91/)).ne.0d0)) return
-c taxsim.for adds .001 to dividends even when none were received.
-      if(d(12).ne.0.001d0) return
-      gross=d(11)+d(14)
-c Use the federal standard deduction before forced itemization.
-c law87 saves it in zbrst. law24 applies the dependent cap to zbr.
-c Option 79 shifts the state law year but leaves d(101) federal.
-      threshold=c(177)
-      if(int(d(101)).ge.2024) threshold=c(3)
-      if(d(105).gt.0d0) then
-         la_base_nonfiler=gross.le.threshold
+      iyr=int(d(101))
+      if(law.lt.1999.or.iyr.lt.1999.or.iyr.gt.2025) return
+c Pub. 501 Table 3. AMT or $400 net SE per spouse requires filing.
+      if(c(70).gt.0d0.or.anint(100d0*max(c(219),c(220)))
+     &   .ge.40000d0) return
+
+c Sum taxable gross income before adjustments and losses. Use
+c positive profits where TAXSIM lacks gross business receipts.
+c nlaw restores the input omitted under option 49.
+      v=d
+      i49=int(extnd(49))
+      if(i49.ge.1.and.i49.le.255) v(i49)=0d0
+c The combined SE amount in slot 17 includes the spouse's share.
+      if(i49.eq.17) v(216)=0d0
+      if(.not.ispuf) v(12)=v(12)-.001d0
+      gross=max(0d0,v(11))+max(0d0,v(12))+max(0d0,v(14))
+     &     +sum(max(0d0,v(18:24)))+max(0d0,v(68))+max(0d0,v(70))
+     &     +max(0d0,v(72))+max(0d0,v(224))+max(0d0,c(78))
+c Remove the dividend mill from taxable Social Security too.
+c law87 saves the excess over the IRC 86 base in c(218).
+c From 2024 reconstruct it from AGI before taxable benefits.
+      taxable=c(79)
+      if(taxable.gt.0d0.and.c(227).eq.0d0.and..not.ispuf
+     &   .and.i49.ne.12.and.iyr.ne.2001.and.iyr.ne.2002) then
+         over=c(218)
+         if(iyr.ge.2024) over=c(2)-taxable+.5d0*c(84)-c(203)
+         over=max(0d0,over-.001d0)
+         band=filing(int(d(2)),9000.,12000.,9000.,0.)
+         taxable=min(.85d0*c(84),.5d0*min(over,band,c(84))
+     &              +.85d0*max(0d0,over-band))
+      endif
+      gross=gross+max(0d0,taxable)
+      gross=gross+max(0d0,v(17)-v(216))+max(0d0,v(216))
+     &     +sum(max(0d0,v(211:212)))+sum(max(0d0,v(214:215)))
+      if(extnd(86).gt.0d0) then
+         gross=gross+max(0d0,c(8))
       else
-         la_base_nonfiler=gross.lt.threshold
+c Option 89 also puts two Schedule C amounts in otherprop.
+         if(extnd(89).gt.0d0) v(79)=v(79)-d(211)-d(212)
+         gross=gross+sum(max(0d0,v(73:79)))+max(0d0,v(213))
+      endif
+
+c law87 saves the basic deduction plus age additions in baseage.
+c law24 keeps it in zbr. Both include the dependent cap before
+c itemization. Only filers' personal exemptions count before 2018.
+      threshold=c(244)
+      if(iyr.ge.2024) threshold=c(3)
+      threshold=threshold+d(7)*exem(iyr)
+      if(d(3).eq.2d0) then
+         threshold=max(5d0,exem(iyr))
+      elseif(isexe.and.x(4).eq.5d0) then
+c The CSV reader maps surviving spouses with a child to heads.
+         threshold=zbrack(2,iyr)+exem(iyr)+d(9)*widage(iyr)
+      endif
+c As in ctfile, Table 1 requires filing at equality. Table 2
+c requires a dependent to exceed the applicable limit.
+      tol=64d0*epsilon(1d0)*max(gross,threshold)
+      if(d(105).gt.0d0) then
+         la_base_nonfiler=gross-threshold.le.tol
+      else
+         la_base_nonfiler=threshold-gross.gt.tol
       endif
       return
       end
@@ -67,8 +118,7 @@ c Option 79 shifts the state law year but leaves d(101) federal.
       namelist /la19/agip,blindcr,earncr,frac,expense,taxbc,
      & credit,chcref,chcnoref,crdref,crdnoref,statax,pent,pens
       namelist/la19b/agi,subtr,penexc,ftadd,ftadd1,ftadd2,taxinc
-      namelist/la19a/exc,taxinc,
-     & aa,ab,ac1,ac2,ac3,ad,ae,af,aft,ag,agt,ah,aht,taxbc,tax1,tax2,tax3
+      namelist/la19a/taxinc,exemp,rt,taxbc
       logical in,la_nonfiler
       dimension d(255),c(255)
       dimension xmpt(2021:last),xmpd(2021:last),xmpeld(2021:last)
@@ -173,43 +223,37 @@ c Tax Table Income Income
       endif
       if(int(extnd(30)).eq.119) write(*,la19b)
 
-c Tax Table Tax from Form 540B Tax Computation Worksheet
-c https://www.revenue.louisiana.gov/taxforms/6935(11_02)F.pdf
-c From form IT-540b Non-Resident Tax
+c R.S. 47:32(A) and 47:295(B), Act 395, p. 5. Exclude the
+c allowance from the bottom up, carrying any excess into the
+c next bracket. Heads get the joint allowance but single widths.
+      rt=0d0
       if(law.le.2024) then
 c IT-540 lines 6A-6B count the filer even when claimed elsewhere.
-c Apply the combined allowance against the lowest bracket.
          units=max(1d0,d(7))
-         aa=taxinc
-         ab=min(tab21(1,1,law)*units,aa)
-         ac1=xmpt(law)*units
-         if(mst.eq.4) ac1=2*xmpt(law)
-         ac2=xmpd(law)*(d(8)+d(9))
-         ac3=ac1+ac2
-         exemp=ac3
-         ad=1
-         ae=ac3*ad
-         af=ab-ae
-         aft=af*tab21(2,1,law)/100d0
-         if(aa-ab.gt.0d0) then 
-            ag=min(aa-ab,(tab21(1,2,law)-tab21(1,1,law))*units)
-            agt=ag*tab21(2,2,law)/100d0
-         else
-            agt=0
-         endif
-         if(aa-tab21(1,2,law)*units.gt.0d0) then
-            ah=aa-tab21(1,2,law)*units
-            aht=ah*tab21(2,3,law)/100d0
-         else
-            aht=0
-         endif
-         taxbc=max(0d0,aft+agt+aht)
+         exemp=xmpt(law)*units
+         if(mst.eq.4) exemp=2*xmpt(law)
+         exemp=exemp+xmpd(law)*(d(8)+d(9))
+         bottom=exemp
+         taxbc=0d0
+         do i=1,3
+            upper=tab21(1,i,law)*units
+            part=max(0d0,min(taxinc,upper)-bottom)
+            taxbc=taxbc+part*tab21(2,i,law)/100d0
+c Ignore the dividend mill when identifying the last taxable cent.
+            if(anint(100d0*part).gt.0d0) rt=tab21(2,i,law)/100d0
+            bottom=max(bottom,upper)
+         enddo
          if(int(extnd(30)).eq.119) write(*,la19a)
       else
+c Act 11 replaces exemptions with the standard deduction in 2025.
          exemp=0d0
-         taxbc=.03*taxinc
+         taxbc=.03d0*taxinc
+         if(anint(100d0*taxinc).gt.0d0) rt=.03d0
       endif
-      if(la_nonfiler(d,c,law)) taxbc=0d0
+      if(la_nonfiler(d,c,law)) then
+         taxbc=0d0
+         rt=0d0
+      endif
 
 c Nonrefundable Credits
       agip=max(c(2)-.02,0d0)

@@ -110,7 +110,10 @@ c Social Security Income in agi for 2015-2020
       nfile = int(filing(mst,1.,2.,3.,2.))                                    
       nblind = int(d(09)+d(10))                                         
       stded = st(nfile,law)/sep+addst(nfile,law)*nblind                    
-      stded=stded
+c 1040N line 6. The separate Schedule 1-A deduction is in c(221).
+c Option 79 can select a federal year that clears c(3) on Schedule A.
+      if(d(105).gt.0d0) stded=min(stded,
+     &   merge(c(177),c(3),c(26).gt.0d0))
       deduc=stded
       if(int(c(26)).eq.1) deduc=max(xitded,stded)
 c Keep Schedule I additions out of the federal AGI care tests.

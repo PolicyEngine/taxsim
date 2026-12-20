@@ -583,14 +583,22 @@ c Apply the household care credit once to the larger balance.
 c  Tax Credit for children 1995-2017 repealed in 2018                           
       chld = 0.                                                                 
       if(law.ge.1995.and.law.le.2017) then                                      
-        ind = int(filing(mst,1.,2.,3.,4.))                                      
-        if(law.le.2013.and.c(2).lt.ch95(ind)) then                         
-          if(law.ge.1998) then                                                  
-             chld = nfedctc(d)*ctc95(law)
-          else                                                                  
-             chld = d(8)*ctc95(law)                                          
-          endif                                                                 
-        endif                                                                   
+        ms=mst
+        if(isexe.and.x(4).eq.5d0) ms=5
+        ind=int(filing(ms,1.,2.,3.,4.))
+c From 2016 kyncagi already cleaned the federal AGI above.
+        if(law.lt.2016) then
+           fedagi=cleanfagi(d,c)
+           tol=childtol(d,c,law,.false.,0d0)
+        endif
+c Former G.S. 105-151.24 had strict AGI limits through 2013.
+        if(law.le.2013.and.fedagi-ch95(ind).lt.-tol) then
+c IRC 151(c)(1)(B) covered children under 19. Student status
+c is unknown. S.L. 2003-284 switched to the federal CTC.
+           nkid=ndeplt(19,d)
+           if(law.ge.2003) nkid=nfedctc(d)
+           chld=nkid*ctc95(law)
+        endif
         if(law.ge.2014) then                                                    
           if(fedagi-chlow(ind).le.tol) then
              chld=nfedctc(d)*125

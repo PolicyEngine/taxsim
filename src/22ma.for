@@ -17,6 +17,61 @@ c return depx, so an unknown age is never treated as a senior.
       if(law.le.2022) nmadep=min(2,nmadep)
       end
 
+      subroutine mabiz(d,c,law,schedc,schede)
+c Form 1 lines 6 and 7. Net both spouses' Schedule C profits
+c and losses separately from Schedule E (DOR Directive 86-28).
+      implicit double precision(a-h,o-z)
+      dimension d(255),c(255)
+      common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
+     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
+      logical etotal
+      schedc=d(17)+d(211)+d(214)+d(212)+d(215)
+      schede=c(8)
+c Option 89 copies primary Schedule C into otherprop. Remove the
+c copy only if option 49 kept it and 86 did not replace Schedule E.
+      etotal=d(101).ge.1987.and.extnd(86).gt.0
+      if(extnd(89).gt.0.and.int(extnd(49)).ne.79.and..not.etotal)
+     &   schede=schede-d(211)-d(212)
+c MA recognizes S corporations from 1986 (830 CMR 62.17A.2).
+c Federal c(8) includes them from 1987. Option 79 can shift
+c the state year independently of the federal year d(101).
+      if(.not.etotal.and.int(extnd(49)).ne.213) then
+         if(law.ge.1986.and.d(101).lt.1987) schede=schede+d(213)
+         if(law.lt.1986.and.d(101).ge.1987) schede=schede-d(213)
+      endif
+      end
+
+      double precision function macare(d,c,law)
+c Form 1 line 12 through 2020 and line 45 in 2021-22 use
+c Form 2441 lines 4-5 with Massachusetts ages and expense caps.
+c Include signed profits, even below the Schedule SE threshold.
+c Alimony and S corporation income are not earnings.
+      implicit none
+      integer law,nfedcare
+      double precision d(255),c(255),primary,spouse,cap
+c Federal c(204) already limits expenses to Form 2441 earnings
+c (law87). Its dollar caps exceed MA's $240/$480. In 2021 MA
+c can count a child excluded by the federal relative-age test.
+      if(law.eq.2022.or.(law.eq.2021.and.nfedcare(d).gt.0)) then
+         macare=c(204)
+         return
+      endif
+      primary=d(85)+d(17)-d(216)+d(211)+d(212)
+      spouse=d(86)+d(216)+d(214)+d(215)
+c sstax supplies each spouse's SE tax and, for the payroll tax
+c holiday, the special deduction from Schedule SE line 13.
+      if(law.eq.2011.or.law.eq.2012) then
+         primary=primary-c(251)
+         spouse=spouse-c(252)
+      else if(law.ge.1990) then
+         primary=primary-.5d0*c(209)
+         spouse=spouse-.5d0*c(210)
+      endif
+      cap=primary+spouse
+      if(d(2).eq.2) cap=min(primary,spouse)
+      macare=max(0d0,min(d(64),cap))
+      end
+
       subroutine matax77(d,c,statax,law) 
 c 2024 guessed at xmps,xhpd,xmpo,sec,xmplim,surtax,gnx,sslim,eicr,tab89,add,txph                                 
 c nts,hymax*,
@@ -44,6 +99,7 @@ c nts,hymax*,
       dimension d(255), c(255)                                          
       integer s, sep                                                            
       logical in,netbiz
+      double precision macare
       double precision blind, bus, ch, fica, rnt, scred, ntscr                  
       double precision ntsr, licrr,loss1,loss2                                  
       dimension xmps(1977:last),xmplim(1977:last),surtax(1977:last)             
@@ -149,7 +205,9 @@ c Exemptions
       txp=xmps(law) 
       if(mst.eq.2) then                                                         
         if(law.le.1986) then                                                    
-          spy=min(d(85),d(86))                                            
+c G.L. c. 62, sec. 3B(b)(2)(A) includes self-employment
+c in the lower earner's income (Elwood, 369 Mass. 193 n.8).
+          spy=careearn(d)
           txp=txp+(spy+sec(law))                                                
           txp=min(txp,xmplim(law))                                              
         else                                                                    
@@ -170,47 +228,17 @@ c Blind and Dependent Exemptions
 c Income part MA Form 1                                                         
 c  calculate B INCOME; taxed at approximately 5%                                
 c  uses federal agi definitions (w/adjustments) from previous years             
-c Form 1 line 6 takes Schedule C losses without the section
-c 461(l) limitation until 2022 (TIR 23-5). Line 7 includes any
-c primary business amounts folded into Schedule E by option 89.
-      if(law.eq.2021) then
-         d17=d(17)+d(214)+d(215)
-         if(extnd(89).eq.0.or.extnd(86).gt.0)
-     &      d17=d17+d(211)+d(212)
-      else
-         d17=max(d(17),-250000*d(7))
-      endif
-      b1inc=d(11)+d17+d(21)                                               
-c Part B includes net Schedule C income (DOR Directive 86-28).
-c With option 89, Schedule E in c(8) already includes the
-c primary filer's business and professional income.
-      netbiz=law.eq.1977.or.in(law,1979,1986)
-      if(netbiz) then
-        b1inc=d(11)+d(17)+d(21)+d(214)+d(215)
-        if(extnd(89).le.0) b1inc=b1inc+d(211)+d(212)
-      endif
+c TIR 23-5. No section 461(l) cap through 2021.
+      call mabiz(d,c,law,schedc,schede)
+      b1inc=d(11)+schedc+d(21)
       b2inc=d(72)+d(24)+d(23)+d(20)+d(19)                       
-      if(law.eq.1977) then                                                      
-        b1inc=b1inc+c(8)                                                   
-        binc=b1inc+b2inc                                                        
-      else if(law.ge.1978.and.law.le.1982) then                                 
-        b1inc=b1inc+c(8)                                                   
-        if(law.eq.1982)b2inc=b2inc+c(78)                                   
-        binc=b1inc+b2inc                                                        
-      else if(law.ge.1983.and.law.le.1985) then                                 
-        b1inc=b1inc+c(8)                                                   
-        b2inc=b2inc+c(78)                                                  
-        binc=b1inc+b2inc                                                        
-      else if(law.eq.1986.or.law.eq.1987) then                                  
-        b1inc=b1inc+(c(8)-d(72))                                        
-        b2inc=b2inc+c(78)                                                  
-        binc=b1inc+b2inc                                                        
-      else if(law.ge.1988.and.law.le.1989) then                                 
-        b1inc=b1inc+c(8)                                                   
-        b2inc=b2inc+c(78)                                                  
-        binc=b1inc+b2inc                                                        
-      else if(law.ge.1990) then                                                 
-        binc = b1inc+b2inc+ c(8)+ c(78)
+      if(law.le.1989) then
+        if(in(law,1986,1987)) schede=schede-d(72)
+        b1inc=b1inc+schede
+        if(law.ge.1982) b2inc=b2inc+c(78)
+        binc=b1inc+b2inc
+      else
+        binc=b1inc+b2inc+schede+c(78)
         if(law.eq.2009) binc = binc - c(78) + d(82)                     
         if(in(law,2020,2021).and.d(82).gt.0) then         
 c 2020+ CARES has $10200 unemployment exemption for a taxpayer(and spouse)      
@@ -244,7 +272,6 @@ c Amount paid to Soc. Sec , Medicare
       ch = 0.d0                                                                 
       ch1 = 0.d0                                                                
 c Form 1 line 13. Line 12 is an alternative, with its own ages.
-      ndep13 = min(2,ndepcare(d))
       ndep = nmadep(d,law)
       if(ndep.gt.0.and.sep.eq.1) then
           if(law.le.1996) ch=600.                                               
@@ -267,27 +294,7 @@ c St. 1977 c.599 sec.6, LR 83-76 and TIR 99-19 item 6.
           else
             carelim = 4800.d0
           endif
-          ch1 = min(d(64),carelim*min(2,ncare))
-
-c Limit care expenses to earned income, as on Form 2441. Count each
-c spouse's own wages and business profit or loss, less half of that
-c spouse's SE tax from 1990. Taxable alimony is not earned income.
-          earnh = d(85)+d(17)-d(216)+d(211)+d(212)
-          earnw = d(86)+d(216)+d(214)+d(215)
-          if(law.ge.1990) then
-            earnh = earnh-.5d0*c(209)
-            earnw = earnw-.5d0*c(210)
-          endif
-c In 2011-12 the deduction was 59.6% of the Social Security part.
-          if(in(law,2011,2012)) then
-            earnh = earnh-.096d0*max(0d0,c(209)-.029d0*c(219))
-            earnw = earnw-.096d0*max(0d0,c(210)-.029d0*c(220))
-          endif
-          if(mst.eq.2) then
-            ch1 = max(0.d0,min(ch1,earnh,earnw))
-          else
-            ch1 = max(0.d0,min(ch1,earnh+earnw))
-          endif
+          ch1 = min(macare(d,c,law),carelim*min(2,ncare))
           ch = max(ch,ch1)                                                      
       endif                                                                     
 c  50% rental deduction                                                         
@@ -309,8 +316,10 @@ c provision actually starts earlier;TAXSIM var does not until 1982
       if(law.ge.1982)bus=d(27)                                               
       bded=fica+ch+rnt+bus+d(26)+d(30)+d(62)
 c deductions are allowed against 5% income only
+c Keep the 1978 combined floor, including all of Schedule C.
+      netbiz=law.eq.1977.or.in(law,1979,1986)
       earned=c(37)
-      if(law.eq.1978) earned=max(0.d0,d(11)+d(17)+d(21))
+      if(law.eq.1978) earned=max(0d0,d(11)+schedc+d(21))
       bdedlim=earned+d(14)+d(20)+d(72)
       if(netbiz) bdedlim=bdedlim+max(0.d0,d(21))
       bded=min(bded,bdedlim)
@@ -641,12 +650,14 @@ c Massachusetts AGI
       if(netbiz) then
         agi = bagi+max(0d0,d(68)+d(70))+bankadd
       else if(law.ge.2021) then
-c 2021 Form 1 line 27 worksheet, lines 4-6. Combine a Part B loss
-c with exempt bank interest before adding unrelated Schedule B
-c and D income (G.L. c. 62, section 2). Schedule B line 35 and
-c Schedule D line 19 include only the remaining gain after losses.
+c Schedule B line 35 and Schedule D line 19 include only the
+c remaining gain after losses.
         agi = max(0d0,binc+bankadd)
      &      +max(0d0,xl35)+dxl19
+      else if(law.ge.1999) then
+c Form 1 line 27 worksheet. Combine a Part B loss with exempt
+c bank interest before adding unrelated Schedule B and D income.
+        agi = max(0d0,binc+bankadd)+binc1+max(0d0,d(68)+d(70))
       else
         agi = binc+binc1+max(0d0,d(68)+d(70))+bankadd
       endif
@@ -717,27 +728,13 @@ c 2016+ State Earned Income Credit 23% of federal
         credit=credit+earncr
       endif
 
-c Child and Family Credit (CFTC) (Replaces dependent care credit)
+c 2021 dependent care and household dependent credits (TIR 22-5).
       chcr=0
       ctc=0
       if(law.ge.2021.and.sep.eq.1) then
 c In 2021 c.62 sections 1(c) and 6(x) use the 2005 Code.
-c With no federal care child, c(204) omits eligible MA costs.
-c Apply the earnings limit to those costs, including each
-c spouse's losses on a joint return.
         num=min(2,ndeplt(13,d))
-        expense=c(204)
-        if(ndep13.gt.0.and.nfedcare(d).eq.0) then
-           earnh = d(85)+d(17)-d(216)+d(211)+d(212)-.5d0*c(209)
-           earnw = d(86)+d(216)+d(214)+d(215)-.5d0*c(210)
-           if(mst.eq.2) then
-              cap=min(earnh,earnw)
-           else
-              cap=earnh+earnw
-           endif
-           expense=max(0d0,min(d(64),cap))
-        endif
-        chcr=min(expense,num*ctca(law))
+        chcr=min(macare(d,c,law),num*ctca(law))
 c Form 1 lines 45 and 46 are alternatives.
         ctc=ndep*180
         if(chcr.gt.ctc) then 
@@ -820,6 +817,7 @@ c     & xl36,xl37,xl38,xl39,cinc,cinc1,statax,ainc
       dimension d(255), c(255)                                          
       integer s, sep                                                            
       logical in
+      double precision macare
       double precision blind, bus, ch, fica, rnt, scred, ntscr                  
       double precision ntsr, licrr,loss1,loss2                                  
       dimension xmps(2022:last),xmplim(2022:last)             
@@ -893,14 +891,9 @@ c Blind and Dependent Exemptions
 c Income part MA Form 1                                                         
 c  calculate B INCOME; taxed at approximately 5%                                
 c  uses federal agi definitions (w/adjustments) from previous years             
-c Form 1 line 7 uses Schedule E, including otherprop and scorp.
-c Option 89 folds pbusinc and pprofinc into otherprop (taxsim.for),
-c and they are counted here already, so take them out of Schedule E.
-      sche=c(8)
-      if(extnd(89).gt.0.and.extnd(86).eq.0) sche=sche-d(211)-d(212)
-      d17 = d(17)+d(211)+sche+d(214)+d(212)+d(215)
-      d17=d17+c(226)
-      b1inc=d(11)+d17+d(21)
+c Schedule X line 6 adds back the federal excess loss from 2022.
+      call mabiz(d,c,law,schedc,schede)
+      b1inc=d(11)+(schedc+schede+c(226))+d(21)
       b2inc=d(72)+d(24)+d(23)+d(20)+d(19)
 c Form 1 line 5b. A dependent gets the same $100 as other singles.
 c https://www.mass.gov/doc/2023-form-1-massachusetts-resident-
@@ -1160,8 +1153,9 @@ c add back the Mass. bank interest deduction (AGI worksheet line 4);
 c the deduction is repealed from 2024, and line 4 is reserved.
 c AGI worksheet line 5 takes Schedule B interest and dividends after
 c the capital loss offsets (xl33), with or without a loss
-      agi = binc+max(0d0,xl33)+max(0d0,d(68)+d(70))
-     &    +min(d(14),bnkintded)
+c As through 2021, a Part B loss cannot offset this income.
+      agi = max(0d0,binc+min(d(14),bnkintded))
+     &    +max(0d0,xl33)+max(0d0,d(68)+d(70))
 
 c no tax status determination and sales tax credit                              
       agi = max(0.d0,agi)        
@@ -1213,7 +1207,7 @@ c 2016+ State Earned Income Credit 23% of federal
          ctc=0d0
       elseif(in(law,2021,2022)) then
 c Age 65 alone does not qualify for the line 45 care credit.
-         chcr=min(min(2,numlt(13,d))*ctca(law),c(204))
+         chcr=min(min(2,numlt(13,d))*ctca(law),macare(d,c,law))
          ctc=numctc*180.d0
          if(ctc.gt.chcr) then
             chcr=0

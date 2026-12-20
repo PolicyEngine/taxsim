@@ -30,10 +30,11 @@ c      dimension astd(2018:2025)
 c      data astd/65,70,64,64,64,62,65,64/
 
       dimension chcrklim(2,2018:last)
+c Schedule ELC line 11 per child and the taxable income limit.
       data chcrklim/
      8  1000,750000, 1000,150000,
      &  1010,151900, 1020,153400,
-     2  1020,157200, 1115,167400, 
+     2  1045,157200, 1115,167400,
      4  1160,174300, 1200,180100/
 
                       

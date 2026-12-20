@@ -135,8 +135,11 @@ c Nebraska Personal Exemption Credit
 c elderly credit                                                                
       ocred=c(54)                                                        
 
-c Non-Refundable Child Care Tax Credit
-      if(agi.gt.29000) then 
+c Form 2441N line 7 uses federal AGI before Nebraska adjustments.
+c Keep the CSV dividend marker out of the eligibility and rate tests.
+      careagi=cleanfagi(d,c)
+      tol=childtol(d,c,law,.false.,0d0)
+      if(careagi-29000d0.gt.tol) then
          chcrno=.25*c(197)
       else
          chcrno=0
@@ -162,9 +165,10 @@ c $1,000 per child to $150,000. povertf counts additional persons.
          endif
       endif
       if(extnd(30).lt.1) chcr46=0
-      if(agi.le.29000) then 
-c Line 40 uses federal qualifying individuals, unlike line 46.
-         numelig=numlt(6,d)
+      if(careagi-29000d0.le.tol) then
+c Form 2441N, lines 2-3 (1040N line 40 in 2024, 42 in 2025).
+c Use federal qualifying children under 13 for the expense cap.
+         numelig=nfedcare(d)
          if(mst.eq.2) then 
             earnmin=min(c(205),c(206))
          else
@@ -172,17 +176,15 @@ c Line 40 uses federal qualifying individuals, unlike line 46.
          endif
          care=min(6000d0,d(64),numelig*3000d0,earnmin)
          if(sep.eq.2) care=0
-         exc1=max(0d0,agi-15000d0)
-         perc1=0
-         perc2=0
-         perc1=max(28d0,35d0-ceil(exc1/2000d0))
+         exc1=max(0d0,careagi-15000d0)
+         perc1=35d0-phaseunits(careagi,15000d0,2000d0,tol)
          frac1=perc1/100d0
-         exc2=max(0d0,agi-22000d0)
-         perc2=max(30d0,100d0-10d0*ceil(exc2/1000d0))
+         exc2=max(0d0,careagi-22000d0)
+         perc2=100d0-10d0*phaseunits(careagi,22000d0,1000d0,tol)
          frac2=perc2/100d0
          chcrref=frac1*frac2*care      
          if(int(extnd(30)).eq.128) write(*,ne28a)
-c line 40 (AGI $29,000 or less) and line 46 are separate credits
+c The parent or guardian credit has its own under-six test.
          chcrref=chcrref+chcr46
       else
          chcrref=chcr46

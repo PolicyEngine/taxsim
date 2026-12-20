@@ -18,7 +18,7 @@ c guessed xmp,child,xitd,pended
       dimension xmp(1977:last),hylim(1977:1994,2),child(1977:last)
       dimension eicr(2000:last),expense(8)
       dimension tab(2,8),xitmax(2013:2021),tab77(2,8)
-      double precision meitem,medepcredit,meunits,metrade
+      double precision meitem,medepcredit,meunits,metrade,merelief
       double precision, parameter :: err=64d0*epsilon(1d0)
       dimension pended(2000:last),sft(1:3,2016:last),sfcr(1:4,2016:last)        
       double precision iratax
@@ -553,18 +553,7 @@ c dependents or minimum-tax filers. Keep tax before credits.
       statax=max(0d0,taxbc-crdnon)
       statax=statax-refcrd
       credit=crdnon+refcrd
-c https://www.maine.gov/governor/mills/relief-checks
-      rebate=0.d0        
-      if(law.ge.2021.and.d(105).eq.0.d0) then
-         agilim=100000.d0*d(7)
-         if(d(2).eq.4) agilim=150000.d0 
-         if(c(2)-agilim.lt.-tol) then
-            rebate=850.d0*d(7)
-         else
-            rebate=0.d0
-         endif
-      endif
-      rebate=rebatef(rebate,law,2021,2022)
+      rebate=merelief(d,law,c(2),tol)
       statax=statax-rebate
       chcr=chcrr+chcrn
       pcred=pcred+ptfc    
@@ -782,7 +771,7 @@ c guessed xmp,child,xitd,pended
       dimension d(255), c(255)               
       dimension xmp(2022:last)
       dimension xitmax(2022:last)
-      double precision meitem,medepcredit,meunits
+      double precision meitem,medepcredit,meunits,merelief
       double precision, parameter :: err=64d0*epsilon(1d0)
       dimension pended(2022:last),sft(1:3,2022:last),sfcr(0:3,2022:last)        
       double precision iratax                   
@@ -990,19 +979,11 @@ c 2016+ refundable Sales Tax Fairness Credit ,not separate (STFC)
       elseif(law.ge.2024) then 
          crdref=crdref+ctc
       endif
-c https://www.maine.gov/governor/mills/relief-checks
 c https://spectrumlocalnews.com/me/maine/news/2026/04/23/maine-checks
       rebate=0.d0        
       if(d(105).eq.0d0) then 
          if(in(law,2021,2022)) then
-            agilim=100000.d0*d(7)
-            if(d(2).eq.4) agilim=150000.d0 
-            if(c(2)-agilim.lt.-tol) then
-               rebate=850.d0
-            else
-               rebate=0.d0
-            endif
-            rebate=rebatef(rebate,law,2021,2022)
+            rebate=merelief(d,law,c(2),tol)
          elseif(in(law,2025,2026)) then 
             if(d(2).eq.4) then 
                if(c(2)-75000d0.lt.-tol) rebate=300
@@ -1018,6 +999,23 @@ c https://spectrumlocalnews.com/me/maine/news/2026/04/23/maine-checks
       if(int(extnd(30)).eq.120) write(*,me20)
       return                                                                    
       end                                                                       
+
+c PL 2021 ch. 635 Part L. Each eligible resident receives $850.
+c A surviving spouse uses the joint limit but gets one payment.
+      double precision function merelief(d,law,fagi,tol)
+      implicit double precision (a-h,o-z)
+      dimension d(255)
+      logical isexe,agevars,depvars,ispuf
+      common/comexe/isexe,agevars,depvars,ispuf
+      common/xcom/x(55)
+      merelief=0d0
+      if(law.lt.2021.or.d(105).ne.0d0) return
+      mst=int(d(2))
+      if(isexe.and.mst.eq.4.and.x(4).eq.5d0) mst=5
+      agilim=filing(mst,100000.,200000.,150000.,100000.)
+      if(fagi-agilim.lt.-tol)
+     &   merelief=rebatef(850d0*d(7),law,2021,2022)
+      end
 
 c Section 5219-SS. Count all qualifying dependents on line 13a.
 c A dependent cannot claim another dependent (IRC 152(b)(1)).

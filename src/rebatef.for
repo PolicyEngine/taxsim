@@ -20,10 +20,12 @@ c Assume timely filing and qualifying residency. The next ordinary
 c calculation resets /newshr/ and /calc/ before using them again.
       subroutine priorrebate(d,law,paid)
       implicit double precision(a-h,o-z)
-      dimension d(255),q(255)
+      dimension d(255),q(255),saved(0:100)
       common/newshr/f(255)
       common/calc/s(25)
-      logical wide,separate,in,eicok
+      common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
+     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
+      logical wide,separate,eicok
 c Earned income amounts, Rev. Procs. 2018-57 and 2019-44 sec. 3.07.
 c crmax already rounds the maximum credit before phaseout.
       dimension earncap(0:3,2019:2020)
@@ -32,6 +34,28 @@ c crmax already rounds the maximum credit before phaseout.
 
       paid=0d0
       id=int(abs(d(6)))
+      if(id.eq.41) then
+c SC Act 228 sec. 6 and IL 22-18. For timely filers, replay the
+c 2021 eligibility calculation with its own credits and SALT.
+c The state year shift has already selected the payment year.
+         if(law.ne.2022.or.int(extnd(27)).ne.0) return
+         i51=int(extnd(51))
+         if(i51.eq.4) return
+         q=d
+         q(101)=2021d0
+         q(103)=2021d0
+         if(i51.eq.1) q(4)=-2d0
+         if(i51.eq.2) q(4)=-1d0
+         saved=extnd
+         extnd(21)=0d0
+         extnd(27)=1d0
+         if(int(extnd(49)).eq.4.and.i51.ne.3) extnd(49)=0d0
+         extnd(79)=0d0
+         call tcalc2(q,2021,0d0)
+         paid=s(14)
+         extnd=saved
+         return
+      endif
       if(id.ne.5.and.id.ne.21.and.id.ne.31.and.id.ne.32)
      &   return
       if(d(105).ne.0d0) return
@@ -67,28 +91,29 @@ c d(3) preserves separate status even with dependents.
       s(1)=q(159)
       s(2)=q(160)
 
-c Use law87 wages and net self-employment less half the SE tax.
-c Nonwage nonprop affects AGI but is excluded from EIC earnings.
-      semp=q(17)+q(211)+q(214)+q(212)+q(215)
-      earned=dollars(max(0d0,q(11)+semp-.5d0*f(175)))
       fagi=dollars(f(2))
-      eicy=max(earned,fagi)
       if(id.eq.21.or.(id.eq.32.and.iy.eq.2020)) then
+c law87 saves EIC earnings before nlaw restores option 49's
+c omitted input. Match the omission for ages and child count.
+         earned=dollars(f(255))
+         eicy=max(earned,fagi)
+         i49=int(extnd(49))
+         if(i49.eq.205.or.i49.eq.206.or.i49.eq.225) q(i49)=0d0
 c IRS Pub. 596 (2019 and 2020), eligibility checklist, p. 30.
-c Keep the other eiccr exclusions, including investment income.
-         if(separate.or.f(179).gt.dy(iy)) return
+c Match eiccount's inclusive investment income test in cents.
+         if(separate.or.anint(100d0*f(179)).gt.100d0*dy(iy)) return
          if(q(202).lt.0d0.or.q(197).lt.0d0) return
          nkids=min(3,int(q(225)))
          eiclim=amax(iy,nkids,int(q(7)))
          if(earned.lt.1d0.or.eicy.ge.eiclim) return
-c Without EIC children the age test applies to either spouse.
-c Zero ages mean unknown.
+c Pub. 596 rule 11. A Jan. 1 birthday qualifies at both ends.
 c Maryland waives the minimum age only (2018 Ch. 611).
-         if(q(225).eq.0d0.and.q(205)+q(206).gt.0d0) then
-            minage=25
-            if(id.eq.21) minage=0
-            if(.not.in(int(q(205)),minage,64).and.
-     &         (mst.ne.2.or..not.in(int(q(206)),minage,64))) return
+         if(mst.ne.2) q(206)=0d0
+         if(nkids.eq.0.and.any(q(205:206).gt.0d0)) then
+            agemin=25d0-1d0/365d0-1d-5
+            if(id.eq.21) agemin=1d0
+            if(.not.any(q(205:206).ge.agemin.and.
+     &                  q(205:206).lt.65d0)) return
          endif
 
 c IRS Pub. 596 EIC tables. Bands overlapping the maximum pay it.
@@ -114,6 +139,9 @@ c rounding. Pub. 596 (2020, p. 34) gives $3,504 for $3,504.499.
 
       select case(id)
       case(5)
+         semp=q(17)+q(211)+q(214)+q(212)+q(215)
+         earned=dollars(max(0d0,q(11)+semp-.5d0*f(175)))
+         eicy=max(earned,fagi)
 c The qualifying return has already removed the dividend offset.
          call catax77(q,f,xtax,iy,eicok,0d0)
 c Golden State Stimulus I and II (WIC 8150 and 8150.2).

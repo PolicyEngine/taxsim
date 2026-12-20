@@ -221,8 +221,9 @@ c Itemized deductions
          allowed = min(10000.d0/sep,d(51)+d(50)+d(54))                   
 c PIT-RSA line 5f caps SALT at $10,000 ($5,000 if married filing separately).
          xitded = c(230)+min(10000d0/sep,d(51)+d(52)+d(54)+d(55))
-     & +d(56)+d(57)+d(53)+d(58)+d(59)+d(60)+max(0d0,d(61)-.1d0*c(2))   
-         if(mrh.eq.1)xitded=min(10000.d0/sep,d(51))+d(54)+d(56)
+     & +d(56)+c(236)+d(53)+d(58)+d(59)+d(60)+max(0d0,d(61)-.1d0*c(2))
+         if(mrh.eq.1) xitded=min(10000d0/sep,d(51))+d(54)+d(56)
+     &                       +c(236)
       endif                                                                     
       if(law.ge.1981) xitded = xitded+d(34)                                  
       if(law.le.1986) then                                                      
@@ -233,7 +234,9 @@ c PIT-RSA line 5f caps SALT at $10,000 ($5,000 if married filing separately).
       if(law.eq.1987) xitded = xitded * 1.12                                    
       if(law.ge.1991.and.law.le.2017) then                                      
           if(agi.gt.phas92) then                                                
-            reduce = min(.8*xitded,.03*(agi-phas92))                            
+c Section 68(c)(2) protects the investment interest in c(30).
+            subject=max(0d0,xitded-c(236))
+            reduce=min(.8d0*subject,.03d0*(agi-phas92))
             if(law.eq.2006.or.law.eq.2007) reduce = 2*reduce/3                  
             if(law.eq.2008.or.law.eq.2009) reduce = reduce/3                    
             if(law.ge.2010.and.law.le.2012) reduce = 0                          

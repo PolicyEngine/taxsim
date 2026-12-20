@@ -129,6 +129,7 @@ c XITDED
       ag=max(0d0,agi)
 c Ala. Code 40-18-15(a)(2), Act 88-954. Section 163 limit
 c from 1988, including its transition amounts through 1990.
+c Before 1988 all interest qualifies (Rule 810-3-15-.03).
       alint=d(57)
       if(law.ge.1988) alint=c(236)
 c Form 4952A lines 4 and 6 (forms checked from 2006) count net
@@ -137,8 +138,8 @@ c be stepped with item 57 in the CSV interface.
       if(law.ge.2006) then
          portinc=c(237)+max(0d0,c(5))
          alint=min(max(0d0,d(57)),max(0d0,portinc))
-         if(int(extnd(49)).eq.57) alint=0d0
       endif
+      if(int(extnd(49)).eq.57) alint=0d0
       if(law.le.1982) then
         xitded = d(56)+alint+c(23)+d(61)
      &  +max(0.0d0,d(63)-.02*ag)+d(66)

@@ -284,7 +284,9 @@ c State Tax Declaration Phaseout
         xlin4=max(0.0d0,d(49)-.075*c(2))                                
         xlin8=d(50)+d(51)+d(46)                                        
         xlin11=d(53)                                                         
-        xlin12=d(56)+d(53)+d(57)                                       
+c Section 68(c)(2) excludes investment interest from the
+c deductions used to prorate the state income tax reduction.
+        xlin12=d(56)+d(53)
         xlin16=d(58)+d(59)+d(60)                                       
         ag = max(0.0d0,c(2))                                               
         xlin17=max(0.0d0,d(61)-.1*ag)                                        
@@ -305,6 +307,10 @@ c State Tax Declaration Phaseout
         endif                                                                   
        endif       
        xitded=max(0.d0,xitded - c(34) + (d(50)-stax))                   
+c MO-A Part 2 line 1 includes allowed investment interest.
+c Before 2013 this branch does not import c(30), so carry
+c that protected amount separately, after the reduction.
+       if(law.lt.2013) xitded=xitded+c(236)
        ided = int(d(4))                                                      
        if(law.eq.1999.and.ided.eq.-2) xitded=0                                  
        deduc=max(stded,xitded)                                                  

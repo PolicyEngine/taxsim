@@ -303,7 +303,8 @@ c Married Couple Tax Credit
       endif
 
 c Itemized Deduction Tax Credit
-      xitded=max(0d0,c(20)+c(21)+c(22)+d(56)-stded)
+c Schedule 1 line 2 includes Schedule A investment interest.
+      xitded=max(0d0,c(20)+c(21)+c(22)+d(56)+c(236)-stded)
       xitcrd=.05*xitded
 
 c Property Tax/Rent Credit

@@ -13,3 +13,14 @@ taxsimid,year,state,mstat,page,pensions,gssi,pbusinc,idtl,opt1,opt1v
 # At $20,000 the $5,000 excess leaves $2,500 of the base.
 3804,2021,38,8,62,20000,0,0,2,0,0
 3805,2024,38,8,62,20000,0,0,2,0,0
+# Under 62 or at $22,500 household income, no credit.
+8,2021,38,8,61,20000,0,0,2,27,2
+9,2024,38,8,61,20000,0,0,2,88,1
+10,2021,38,8,62,22500,0,0,2,27,2
+11,2024,38,8,62,22500,0,0,2,88,1
+# With no other household income, MFS gets $225 on $20,000.
+# Joint gets $450 on $40,000. The primary filer receives the pension.
+12,2021,38,6,62,20000,0,0,2,27,2
+13,2024,38,6,62,20000,0,0,2,88,1
+14,2021,38,2,62,40000,0,0,2,27,2
+15,2024,38,2,62,40000,0,0,2,88,1

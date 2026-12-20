@@ -302,6 +302,9 @@ c indexing never went into effect.
       rt = 0.                                                                   
       sing = 0                                                                  
       mst = int(d(2))                                                        
+c A dependent has no self exemption. Only a joint return has
+c two taxpayers for the income exclusion and credits below.
+      txp=merge(2d0,1d0,mst.eq.2)
       sep = 1                                                                   
       if(mst.eq.3.or.mst.eq.6) sep = 2                                          
       ided = int(d(4))                                                       
@@ -321,7 +324,9 @@ c      agi=c(2) - d(22)(i am not sure state tax refund is not taxable 05
       agi=c(2)                                                             
       if(law.ge.1982.and.law.le.1986) then                                      
         agi=agi+c(32)                                                      
-        agi=agi-max(0.0d0,min((c(4)+d(14)),100.*d(7)))               
+c Oregon retained the 1980 IRC in 1982. ORS 316.695(6) then
+c continued the $200/$400 limit. c(4) is net of federal relief.
+        agi=agi-max(0d0,min(c(4)+d(14),100d0*txp))
       endif              
 c code follows different federal laws                                           
       if(law.ge.1981.and.law.le.1984) then                                      
@@ -610,7 +615,8 @@ c ORS 316.037(2),(5). Both preference limits are exclusive.
 c A tie has zero excess. Only positive excess can reach look.
         preftol = 64.d0*epsilon(1.d0)*prefscale
         if (prefs-10000.d0/sep.gt.preftol) qual=1
-c ORS 316.037(2),(4)(a) uses federal AGI before Oregon adjustments.
+c ORS 316.037(2)(a),(4)(a),(5) includes federal AGI of exactly
+c $20,000 ($10,000 separate), before Oregon adjustments.
 c law79 already strips TAXSIM's dividend mill in all years 1977-86.
         prefagi = c(2)
 c law79 retains the magnitudes behind federal AGI in c(166).
@@ -625,8 +631,6 @@ c law79 retains the magnitudes behind federal AGI in c(166).
       taxbc = statax                  
 
 c Credits
-c Credit 811 uses the single limits for a dependent taxpayer.
-      txp=max(1d0,d(7))
 c ORS 316.087 allows 15% of the federal elderly credit claimed.
 c From 1984 the care credit uses available federal tax first.
       ecred = 0.
@@ -658,7 +662,7 @@ c child and dependent care credit expired as of January 1, 2016
          endif                                                                  
       endif     
       rcred = 0.     
-c Retirement Credit
+c ORS 316.157. Credit 811 doubles the limits only on joint returns.
       if(law.ge.1991) then 
          pension=d(20)+d(72)
          if(pension.gt.0.and.agi.le.(22500.*txp)) then
@@ -709,7 +713,7 @@ c Earned Income Credit
          earncr=0
       endif
 
-c Working Family Child Care Credit(refundable)                                  
+c Through 2015 Schedule WFC uses federal exemptions.
       numhh = int(max(1.0d0,min(8.0d0,c(68))))                             
 c WFC expired as of Jan 1, 2016.1997-2002 nonref;2003-2015 refund               
       famcr = 0.                                                                
@@ -760,7 +764,8 @@ c v38: dependent care credit plus the Working Family credit
             agi24=agip*povert(1,2024)/povert(1,law)
 c corrected for 2021
             if(law.eq.2021) agi24=agip*158160d0/133980d0
-            numh=twn(d(7)+d(8),2d0,8d0)
+c Schedule OR-WFHDC counts a filer claimed as a dependent.
+            numh=twn(txp+d(8),2d0,8d0)
             irow=itablt(wftab(1,numh),25,agi24)
             fp=0d0
             if(irow.le.24) then 
@@ -1074,8 +1079,8 @@ c Schedule OR-A line 16, taxable portfolio investments.
       taxbc = statax                  
 
 c Credits
-c Credit 811 uses the single limits for a dependent taxpayer.
-      txp=max(1d0,d(7))
+c ORS 316.157. Credit 811 doubles the limits only on joint returns.
+      txp=merge(2d0,1d0,mst.eq.2)
       ecred = 0.                                                                
 
 c Child Care
@@ -1113,10 +1118,6 @@ c Earned Income Credit
          earncr=eicr(law)*c(59)
       endif
 
-c Working Family Child Care Credit(refundable)                                  
-      numhh = int(max(1.0d0,min(8.0d0,c(68))))                             
-c WFC expired as of Jan 1, 2016.1997-2002 nonref;2003-2015 refund               
-                                                       
 c non-refundable credits
       credit=polit+ecred+chcr+altcr+gcred+rcred
       statax=max(0.0d0,statax-credit)
@@ -1139,7 +1140,8 @@ c non-refundable credits
             num = int(c(68))
 c            agi24=agip*povert(1,2024)/povert(1,law)
             agi24=aif24(law)*agip
-            numh=twn(d(7)+d(8),2d0,8d0)
+c Schedule OR-WFHDC line 12 counts a filer claimed as a dependent.
+            numh=twn(txp+d(8),2d0,8d0)
             irow=itablt(wftab(1,numh),25,agi24)
             fp=0d0
             if(irow.le.24) then 

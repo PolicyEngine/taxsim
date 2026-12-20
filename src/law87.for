@@ -2609,7 +2609,7 @@ c (and any resulting SS phase-in shift) removed.
       common/newshr/c(255)
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
-      logical isexe,agevars,depvars,ispuf,supplied
+      logical isexe,agevars,depvars,ispuf
       common/comexe/isexe,agevars,depvars,ispuf
       i49=int(extnd(49))
       off=0d0
@@ -2617,10 +2617,9 @@ c (and any resulting SS phase-in shift) removed.
      &   lawyr.ne.2002) off=min(.001d0,max(0d0,c(4)))
       base=c(2)-off
 c The same increment may also enter taxable Social Security
-c through provisional income (c152). Respect supplied benefits.
-      supplied=lawyr.lt.2024.and.extnd(86).gt.0d0.and.
-     &         (d(2).eq.3.or.d(2).eq.6)
-      if(off.gt.0d0.and.c(79).gt.0d0.and..not.supplied) then
+c through provisional income (c152). Both law87 and law24 flag
+c supplied benefits in c(227). Keep those amounts unchanged.
+      if(off.gt.0d0.and.c(79).gt.0d0.and.c(227).eq.0d0) then
          ssa=c(84)
          prov=max(0d0,c(152)-off-c(203))
          if(lawyr.le.1993) then
@@ -2643,11 +2642,9 @@ c nlaw has already cleared option 49's input on this pass.
       common/xcom/x(55)
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
-      logical incui,supplied,isexe,agevars,depvars,ispuf
+      logical incui,isexe,agevars,depvars,ispuf
       common/comexe/isexe,agevars,depvars,ispuf
       i49=int(extnd(49))
-      supplied=lawyr.lt.2024.and.extnd(86).gt.0d0.and.
-     &         (d(2).eq.3.or.d(2).eq.6)
       a12=abs(c(4)-off)
       a14=abs(d(14))
       a20=abs(d(20))
@@ -2675,7 +2672,7 @@ c TI plus allowed adjustments, taxable UI and taxable benefits.
       scale=a12+a14+abs(d(19))+a20+a21+sum(abs(d(22:24)))
      &     +abs(d(72))+abs(d(224))+abs(c(17))
       if(incui) scale=scale+abs(c(78))
-      if(supplied) then
+      if(c(227).ne.0d0) then
          scale=scale+abs(c(79))
       else if(c(79).gt.0d0) then
          scale=scale+a91

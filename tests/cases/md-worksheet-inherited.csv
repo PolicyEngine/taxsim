@@ -6,7 +6,7 @@ taxsimid,year,state,mstat,page,depx,age1,age2,age3,pwages,psemp,intrec,gssi,mort
 551,2013,21,1,45,0,0,0,0,200000,0,0,0,25000,0,2,91,1,0,0
 # 554. Filing test removes dividend bump. siitax main 354.69, head 0.00, law 0.00.
 554,2023,21,1,45,0,0,0,0,0,0,13849.9949,0,0,0,2,0,0,0,0
-# 555. Override missing (#369). With #457, AGI still rounds to the exemption limit. v33 main 2600.00, head 4200.00, law 4200.00.
+# 555. Option 86 supplies zero taxable benefits. AGI $79,599.86 preserves the full $4,200 exemption.
 555,2025,21,6,67,0,0,0,0,79599.86,0,0,24000.17,0,0,2,86,1,88,1
 # 556. With #457 the SE deduction preserves the senior credit and full exemption. siitax main 2313.12, head 1237.12, law 1238.00.
 556,2023,21,1,67,0,0,0,0,11802.94,46429.79,0,53500.59,0,0,2,88,1,0,0

@@ -587,10 +587,18 @@ c for the Social Security benefits worksheet under section 86.
      &        min(xlin9,filing(mstat,9000.,12000.,9000.,0.))
          xlin14 = min(xlin13, .5*ssa)
          ssagi = min(.85d0*ssa, xlin14 + .85d0*xlin11)
+c As in law87, option 86 supplies taxable benefits only on
+c separate returns. A fixed amount has no wage phase-in.
+         if(extnd(86).gt.0d0.and.sepret.eq.2) then
+            ssagi = d(92)
+            c227 = 1d0
+         else
+            if(ssagi.gt.0.and..85d0*ssa.gt.xlin14+.85d0*xlin11)
+     &         pssa=1
+            if(ssa.gt.ymod-ssexcl.and.ymod.gt.ssexcl) pssa=1
+         endif
          agi = agi + ssagi
          ti = ti + ssagi
-         if(ssagi.gt.0.and..85d0*ssa.gt.xlin14+.85d0*xlin11) pssa=1
-         if(ssa.gt.ymod-ssexcl.and.ymod.gt.ssexcl) pssa=1                     
       endif        
       pssa1=0.                                                                  
       pssa2=0.                        
@@ -607,14 +615,14 @@ c for the Social Security benefits worksheet under section 86.
       agix = max(0.0d0,agi)               
       call phasebase(d,lawyr,phagi,agitol)
 c Enhanced Deduction for Seniors (Schedule 1-A, Part V, line 32).
-      if(lawyr.ge.2025) then
+c IRC 151(d)(5)(C)(v) requires married filers to file jointly.
+      if(in(lawyr,2025,2028).and.sepret.ne.2) then
           excess=twn(agix-75000d0*merge(1d0,d(7),d(105).gt.0d0),
      &               0d0,100000d0)
           po=excess*6000d0/100000d0
           addsen=(6000-po)*d(9)
-          if(sepret.eq.2.and.d(8).gt.0) addsen=0
       else
-          addsen=0 
+          addsen=0d0
       endif
 
 c Itemized Deductions                                                           

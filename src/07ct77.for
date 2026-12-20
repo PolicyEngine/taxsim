@@ -57,7 +57,7 @@ c ptcdex, ptca from ctb.for,ctb.do in /home/taxsim/regtest
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
      &earncr,credit,rt,taxbc,rebate,solcrd,ctc,gcred,amtplus,fedtax,
      &rcred,refcrd,taxinh,taxinw,stath,statw
-      data pded/.14d0,.28d0,.42d0,4*0d0/
+      data pded/.14d0,.28d0,.42d0,4*1d0/
       data ssblim/                                                              
      s  34*50000.d0,5* 75000.d0,75000d0,                                                
      m  34*60000.d0,5*100000.d0,100000d0/                                                
@@ -93,11 +93,11 @@ c replace old rmax (benefit recovery) code.
       data ragih/5*320000.d0,8*320000.d0,las*320000d0/                                                  
       data rateh/4*.015d0,9*.0175d0,las*.0175d0/                                            
       data rates/4*.015d0,9*.0180d0,las*.0180d0/                                            
-c arrays for Tax Table B through 1994 :Personal Tax Credit Percentages          
-      data ptc91s/12001.0d0,1.0d0, 15001.0d0,.75d0,20001.0d0,.35d0,               
-     &          25001.0d0,.15d0, 48001.0d0,.10d0,1.e20,.0d0/                    
-      data ptc91h/19001.0d0,1.0d0,24001.0d0,.75d0,34001.0d0,.35d0,               
-     &           44001.0d0,.15d0,74001.0d0,.10d0,1.e20,.0d0/                    
+c CT-1040 TCS Table B, inclusive upper limits through 1994.
+      data ptc91s/12000d0,1d0,15000d0,.75d0,20000d0,.35d0,
+     &            25000d0,.15d0,48000d0,.10d0,1d20,0d0/
+      data ptc91h/19000d0,1d0,24000d0,.75d0,34000d0,.35d0,
+     &            44000d0,.15d0,74000d0,.10d0,1d20,0d0/
 c arrays for Tax Table B since 1995 :Personal Tax Credit Percentages            
       data ptcr/1.d0,.75d0,.70d0,.65d0,.60d0,          
      &         .55d0,.5d0 ,.45d0,.40d0,.35d0,          
@@ -206,8 +206,6 @@ c PA 77-370, sec. 10. FY 1978 CT State Budget, PDF p. 30.
       data reic/
      & 2*.3d0,.25d0,3*.275d0,4 *.23d0,2*.305d0,3*.4d0/                        
       rt  = 0.                                                                
-      ymod=0.d0
-      excl=0.d0
       mst = int(d(2))        
       mstat=mst                                                
       stax=0d0
@@ -223,94 +221,73 @@ c  AGI
       subrac=d(22)+xif(law.le.1993,d(26))                                 
       agi=c(2)
       ctdiv=d(12)
-      gross=d(159)
-c The CLI adds .001 to gross dividends.
-c Law79 already removed it from AGI. For later federal years
-c (including option 79), remove it only if the full d(12) was
-c included. Option 49 can have removed dividends entirely.
+      ifedyr=int(d(101))
+c The CLI adds .001 to dividends. Law79 already removed it
+c from federal AGI. Option 49 can suppress dividends entirely.
+      if(law.le.1991.and..not.ispuf) ctdiv=ctdiv-.001d0
       if(law.le.1990.and..not.ispuf) then
-         ctdiv=ctdiv-.001d0
-         if(d(101).ge.1987.and.c(4).eq.d(12)) agi=agi-.001d0
+         if(ifedyr.ge.1987.and.c(4).eq.d(12)) agi=agi-.001d0
+      endif
+      mill=0d0
+      if(law.ge.1991.and..not.ispuf.and.int(extnd(49)).ne.12.and.
+     &   ifedyr.ge.1987.and.ifedyr.ne.2001.and.ifedyr.ne.2002)
+     &   mill=min(.001d0,max(0d0,c(4)))
+
+c Schedule 394 line 3 excludes benefits. Ordinary CT income
+c includes the full federal amount in 1991-93. Remove the marker
+c and its effect on taxable benefits once, before either tax.
+      ssinc=c(79)
+      if(in(law,1991,1999)) then
+         aginoss=agi-mill-ssinc
+c Only the early federal returns preserve provisional income
+c in c(152) through the state call. Tax01 reuses that slot.
+         if(in(ifedyr,1987,2000)) then
+            call agiclean(d,ifedyr,mill,agi)
+         else
+            agi=agi-mill
+         endif
+         ssinc=agi-aginoss
+         mill=0d0
       endif
       fagi=agi
-      if(law.ge.1991)agi=agi-subrac                                             
-c 2019+,deduction of the portion of retirement income included in fed AGI,      
-c if federal AGI is below: $75k for mst = 1,3,4,6,7 and $100k for mst = 2,5     
-      pension = d(72)+d(20)                                               
-      npens = 1                                                                 
-      if(mst.eq.2.or.mst.eq.5) npens = 2
-      if(pension.gt.0.and.law.ge.2019) then                                     
-        if(law.le.2025) then                                                    
-           lawpen = law                                                         
-        else                                                                    
-           lawpen = 2025                                                        
-        endif                                                                   
-        plim = penlim(lawpen,npens)                                             
-        perp = pded(lawpen)
-        perpen = twn(1.d0-(fagi-plim)/plim,0.d0,1.d0)*perp                       
-c        pensub=perpen*pension
-        if(fagi.lt.plim) then 
-          pensub=pension
-        else
-          pensub=perp*pension
-        endif 
-        if(law.eq.2021) then
-           pensub = 0.d0
-           perpen = 0.42d0
-           if(fagi.lt.plim) pensub = perpen*pension
-        endif
-        agi=agi-pensub                                             
+      if(law.ge.1991) agi=agi-subrac
+
+c CT-1040 line 48b. Apply the year's pension percentage only
+c below the federal AGI limit, before any state subtractions.
+      pension=d(72)+d(20)
+      if(pension.gt.0d0.and.law.ge.2019) then
+         npens=1
+         if(mst.eq.2.or.mst.eq.5) npens=2
+         if(fagi-mill.lt.penlim(law,npens))
+     &      agi=agi-pded(law)*pension
       endif
-c Social Security Benefits are not taxable for                                  
-c mst = 2,5,4,7 and c(2)< $60K; (100k for 2019)                            
-c mst = 1,3,6 and c(2)< $50K (75k for 2019)                                
-c if c(2) is above , ssb are phased out.                                   
-      nssb = 1                                                                  
-      if(mst.eq.2.or.mst.eq.4.or.mst.eq.7.or.mst.eq.5) nssb = 2                 
-c CGS 12-505, PA 85-159 and 85-469. Both federal routines
-c store the amount included in AGI (ssagi) in c(79).
+
+      nssb=1
+      if(mst.eq.2.or.mst.eq.4.or.mst.eq.7.or.mst.eq.5) nssb=2
       if(in(law,1985,1990)) then
          agi=agi-c(79)
-      else if(c(79).gt.0.and.law.ge.1991) then
-        ssbmax = ssblim(law,nssb)
-        if (fagi.lt.ssbmax) then                                                 
-            agi=agi-c(79)
-        else 
-           excl=c(203)
-           ssexcl = filing(mstat,25000.,32000.,25000.,0.)
-           if(law.le.1999) then                                                 
-               ssapo=max(0.0d0,c(79) - 0.5*                         
-     &            min(0.5*max(0.0d0,gross-.5*d(91)-
-     &            c(17)-ssexcl),.5*d(91)))                   
-              agi=agi-ssapo
-           else
-c social security benefit adjustment worksheet
-               if(excl.gt.0) then          
-                  xa=d(91)
-                  xb=c(218)
-                  xc=min(xa,xb)
-                  xd=.25d0*xc
-                  xe=c(79)
-                  xf=max(0d0,xe-xd)                
-                  agi=max(0.d0,agi-xf)
-               endif   
-           endif
-        endif                                                                   
-      endif      
-
-c Strip TAXSIM's synthetic $0.001 dividend marker before threshold tests.
-      mill=0d0
-      ifedyr=int(d(101))
-      if(law.ge.1991.and..not.ispuf.and.int(extnd(49)).ne.12.and.
-     &   ifedyr.ge.1987.and.ifedyr.ne.2001.and.ifedyr.ne.2002) then
-         flate=1d0
-         iyear=ifedyr+int(extnd(79))
-         if(iyear.gt.law) then
-            if(int(extnd(21)).gt.1) iyear=int(extnd(21))
-            flate=xndxa(iyear)/xndxa(law)
+      elseif(ssinc.gt.0d0.and.law.ge.1994) then
+c PA 99-173 introduced the full exclusion below the AGI limit.
+         if(law.ge.1999.and.fagi.lt.ssblim(law,nssb)) then
+            agi=agi-ssinc
+         elseif(law.le.1999) then
+c 1994 CT-1040 line 36. Compute I from G and H even when
+c option 79 starts from a pre-1994 return with no c(218).
+c K is the 1993 taxable amount. PA 97-309 halves it in 1998.
+            ssbase=filing(mst,25000.,32000.,25000.,0.)
+            if(mst.eq.5) ssbase=25000d0
+            excess=max(0d0,aginoss+.5d0*d(91)-ssbase)
+            ssk=.5d0*min(d(91),excess)
+            if(law.ge.1998) ssk=.5d0*ssk
+c Line M subtracts only the excess of L over K.
+            agi=agi-max(0d0,ssinc-ssk)
+         elseif(c(203).gt.0d0) then
+            xf=max(0d0,ssinc-.25d0*min(d(91),c(218)))
+            agi=max(0d0,agi-xf)
          endif
-         mill=min(.001d0/flate,max(0d0,c(4)))
       endif
+
+c Later schedules use marker-free AGI for their band tests.
       agim=agi-mill
       if(int(extnd(88)).gt.0) then
          recagi=anint(100d0*agim)/100d0
@@ -329,7 +306,12 @@ c https://portal.ct.gov/-/media/DRS/Forms/1991Forms/CT1040pdf.pdf
       endif
       if(law.le.1990) then
          exemp=cgexemp
-      elseif(law.ge.1991) then
+      elseif(law.le.1994) then
+c PA 91-3 sec. 53, Table A. Each started $1,000 costs $1,000
+c in stepped mode. RUP keeps the phaseout linear by default.
+         xmp=filing(mst,12000.,24000.,19000.,12000.)
+         exemp=max(0d0,xmp-rup(recagi-2d0*xmp,1000d0))
+      else
          if(mst.eq.2) then
             exemp=twn(24000d0-max(0d0,(agi-47000d0)),0d0,24000d0)
          elseif(mst.eq.4.or.mst.eq.7)then
@@ -373,16 +355,13 @@ c a 60% deduction is allowed at CT tax returns
         cgtax=max(0d0,(gain-exemp)*.07d0)
       else if(law.le.1990) then
         cgtax=max(0.0d0,(gain-exemp)*.07)                                       
-      else if(law.eq.1991) then                                                 
-        cgtax=max(0.0d0,min(.034*agi,                                           
-     &               (gain-cgexemp)*.0475d0))
       endif                                                                     
       divint=ctdiv+d(14)
 c CGS 12-506 uses lower-inclusive, upper-exclusive AGI bands.
 c Supply the whole dollars to cttab's inclusive upper limits.
 c Preserve fractional cents. Scale roundoff by gross components
 c since offsetting income and losses may dwarf net AGI.
-      if(law.le.1990) then
+      if(law.le.1991) then
          err=64d0*epsilon(agi)
 c nlaw restores the suppressed slot before calling the state.
 c Match the federal year even with option 79.
@@ -447,8 +426,10 @@ c allowed amount. Slot 18 bypasses the cap before 1987.
 c Keep genuine $.001 differences even with very large benefits
 c or offsetting gains. Resolve dollar ties only in the lookup.
          agitol=min(.0005d0,err*agiscale)
-         band=aint(agi)
-         if(1d0-(agi-band).le.agitol) band=band+1d0
+         bandagi=agi
+         if(law.eq.1991) bandagi=aginoss
+         band=aint(bandagi)
+         if(1d0-(bandagi-band).le.agitol) band=band+1d0
       endif
 c Calculation of Tax
       if(law.lt.1983) then                                                      
@@ -511,12 +492,9 @@ c Law79 also includes 40% of separate gain distributions.
       endif
       if(law.ge.1991) then
          taxinc= max(0.0d0,agi - exemp)
-         if(law.ge.1991.and.law.le.1995)then                                    
-            rt=0.045                                                            
-            if(law.eq.1991) then                                                
-              call cttab(tab91,14,agi,divint,divtax,rt)                         
-              rt=0.015                                                          
-            endif                                                               
+         if(law.le.1995) then
+            rt=.045d0
+            if(law.eq.1991) rt=.015d0
             xtax = taxinc * rt                                                  
          elseif(law.eq.1996) then                                               
             if(mst.eq.1.or.mst.eq.3.or.mst.eq.6)                                
@@ -637,17 +615,32 @@ c 2011 Tax Recapture for Taxpayers with Higher AGI - rtax
             brtax=brtax+min(br15(4,i,m),steps*br15(2,i,m))
          enddo
       endif
+c 2019 CT-1040 instructions p. 17 and TCS line 4. Enter the
+c initial tax in whole dollars before adding Table D recapture.
+      if(law.eq.2019.and.int(extnd(88)).eq.1) xtax=anint(xtax)
       xtax=xtax+stax+brtax
 c Personal Tax Credits                                                          
 c credp - fraction rate---
       ptc(2,:)=ptcr(:)
       credp = 0.                                                                
       if(in(law,1991,1994)) then                                     
+c PA 91-3 sec. 54. Joint limits are twice single limits.
+         ptcagi=recagi
          if(mst.eq.4.or.mst.eq.7) then
-            credp=tablki(ptc91h,6,agi,d)                 
+            ptc(:,1:6)=ptc91h
          else
-            credp=tablki(ptc91s,6,agi/max(1d0,d(7)),d)
-         endif                 
+            ptc(:,1:6)=ptc91s
+            if(mst.eq.2.or.mst.eq.5) ptcagi=ptcagi/2d0
+         endif
+c The 1991 default interpolates at the first whole dollar of
+c each new band. Keep its original weights and dollar offset.
+         if(law.eq.1991.and.int(extnd(88)).eq.0) then
+            credp=tablki(ptc,6,ptcagi-1d0,d)
+         else
+c TABLK3 interpolates declining credits in the default mode.
+c Its strict comparison must include each exact upper endpoint.
+            credp=tablk3(ptc,6,nearest(ptcagi,-1d0),d)
+         endif
       elseif(in(law,1995,1999)) then
          if(mst.eq.1.or.sep.eq.2) then
             ptc(1,:) = ptcs(:)                                  
@@ -678,7 +671,32 @@ c credp - fraction rate---
          inctax=xtax-ytax
          statax=inctax
       endif
-      if(law.eq.1991) statax = statax + cgtax + divtax
+      if(law.eq.1991) then
+c Schedule 394. Only the investment tax is subject to the
+c filing and senior exceptions. Line 3 excludes taxable benefits.
+         if(ctfile(law,fd,c,fagi,agitol).and.
+     &      (d(9).eq.0d0.or.10000d0-(aginoss-gain).le.agitol)) then
+            call cttab(tab91,14,band,divint,divtax,divrate)
+c Lines 20-24. The cap uses line 1, including taxable benefits.
+            cgcents=max(0d0,min(3.4d0*fagi,4.75d0*(gain-cgexemp)))
+c Line 25 adds the rounded entries. Allow for binary roundoff
+c at a half cent, e.g. $22 of interest at 0.75%.
+            divcents=100d0*divtax
+            sch394=anint(divcents+err*divcents)
+     &            +anint(cgcents+err*cgcents)
+            if(sch394.ge.1000d0) then
+c Retain fractional cents for marginal rates (including the
+c 3.4% cap) when they round to the same line 25 amount.
+               raw=divcents+cgcents
+               if(anint(raw+err*raw).eq.sch394) sch394=raw
+               statax=statax+sch394/100d0
+            endif
+         endif
+c At a half cent the return rounds up, CSV would round to even.
+         cents=100d0*statax
+         if(abs(mod(cents,1d0)-.5d0).le.err*cents)
+     &      statax=nearest(anint(2d0*cents)/200d0,1d0)
+      endif
 c---------------------------  
       amcred =0.
       xprefs=0d0                                                                
@@ -798,9 +816,9 @@ c Compare federal AGI to the Form 1040 filing level.
       logical isexe,agevars,depvars,ispuf
       common/comexe/isexe,agevars,depvars,ispuf
       common/xcom/x(55)
-      double precision levels(10,1985:1990)
+      double precision levels(10,1985:1991)
 c IRS 1040 instructions, Who Must File (1985-86 p. 3,
-c 1987-89 pp. 4-5, 1990 pp. 6-7). Single, joint, head,
+c 1987-89 pp. 4-5, 1990 pp. 6-7, 1991 pp. 7-8). Single, joint, head,
 c separate, then 65+ single, joint (one), head, joint (both),
 c then qualifying surviving spouse (under 65, 65+).
       data levels/
@@ -809,9 +827,10 @@ c then qualifying surviving spouse (under 65, 65+).
      & 4440,7560,4440,1900,5650,9400,7050,10000,5660,7500,
      & 4950,8900,6350,1950,5700,9500,7100,10100,6950,7550,
      & 5100,9200,6550,2000,5850,9800,7300,10400,7200,7800,
-     & 5300,9550,6800,2050,6100,10200,7600,10850,7500,8150/
+     & 5300,9550,6800,2050,6100,10200,7600,10850,7500,8150,
+     & 5550,10000,7150,2150,6400,10650,8000,11300,7850,8500/
 c Other filing requirements. AMT or either spouse's net
-c Schedule SE earnings (sstax already applies .9235 in 1990).
+c Schedule SE earnings (sstax applies .9235 starting in 1990).
       ctfile=.true.
       if(c(70).gt.0d0.or.anint(100d0*max(c(219),c(220)))
      &   .ge.40000d0) return
@@ -829,7 +848,7 @@ c The CSV reader maps a surviving spouse with a child to head.
       endif
       base=fagi
 c Remove any effect of the dividend marker on taxable benefits.
-      if(d(101).ge.1987.and.c(79).gt.0d0)
+      if(law.le.1990.and.d(101).ge.1987.and.c(79).gt.0d0)
      &   call agiclean(d,int(d(101)),off,base)
       ctfile=cutoff-base.le.tol
       if(d(105).eq.0d0) return
@@ -842,9 +861,11 @@ c before the former section 1202 capital gain deduction.
          if(levels(4,law)-unearned.le.tol) ctfile=.true.
       else
 c A dependent with investment tax has unearned income. Chart B
-c requires MORE than $500 total. The senior waiver below $10,000
-c already covers any higher dependent threshold for age 65+.
-         ctfile=base-500d0.gt.tol
+c requires more than $500 total ($550 in 1991). The senior
+c waiver already covers the higher threshold for age 65+.
+         cutoff=500d0
+         if(law.eq.1991) cutoff=550d0
+         ctfile=base-cutoff.gt.tol
       endif
       end
 

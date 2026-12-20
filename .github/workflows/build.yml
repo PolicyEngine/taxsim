@@ -56,6 +56,11 @@ jobs:
         run: |
           gfortran $REAL8 -fcheck=bounds tests/povertf.f90 src/povertf.for -o build/test-povertf
           build/test-povertf
+      - name: Test state payroll tax wage bases directly
+        if: matrix.os == 'ubuntu-latest'
+        run: |
+          gfortran $REAL8 -fcheck=bounds tests/socsec.f90 src/{00util,blkfica}.for -o build/test-socsec
+          build/test-socsec
       - name: Test dividend credits before cent rounding
         if: matrix.os == 'ubuntu-latest'
         run: |

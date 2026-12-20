@@ -224,7 +224,9 @@ c you must take the stded on your Kansas return(through 2020)
       if(c(26).gt.0.and.law.le.2020) then                                  
         if(law.le.1987) then                                                    
           edm=max(0.0d0,d(49)+d(48)+d(47)-50.)                         
-          soc=twn(socsec(d,c,law),0.0d0,socmax(law)*d(7))            
+c K-40 itemized deductions (1986 lines 48-49) limit wage FICA
+c and self-employment tax separately. socsec includes both.
+          soc=twn(wagefica(d,law),0d0,socmax(law)*d(7))
           addtx=twn(c(175)+d(44),0.0d0,selfmx(law)*d(7))             
           xitded=max(0.d0,c(24)-d(50)-c(20)+edm+soc+addtx)         
           if(law.ge.1979.and.law.le.1986)                                       

@@ -2,7 +2,7 @@
       implicit double precision(A-H,O-Z)
       common /dindiv/ data(255)
       if (amin.gt.amax) then
-        write(6,100) a,amin,amax,data(100),data(6)
+        write(0,100) a,amin,amax,data(100),data(6)
         call backtrace
       continue
       endif

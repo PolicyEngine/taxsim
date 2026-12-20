@@ -410,6 +410,22 @@ c Both tests allow equality, in cents. SE tax has fractional cents.
      &   ptcr=min(.05d0*earned,taxbc-eicno)
       end
 
+c Form 502 line 9 (Tax-General 10-208(e), 1978 Md. Ch. 42).
+c Form 2441 expenses in c(204) already reflect each spouse's
+c wages, business profit or loss and deductible SE tax. Keep
+c Maryland's own dollar limit in 2021 and under option 79.
+      double precision function mdcare(expense,nqual,law,sep)
+      implicit none
+      double precision expense,cap
+      integer nqual,law,sep
+      mdcare=0d0
+      if(law.lt.1978.or.sep.eq.2) return
+      cap=2000d0
+      if(law.ge.1982) cap=2400d0
+      if(law.ge.2003) cap=3000d0
+      mdcare=max(0d0,min(expense,cap*min(2,nqual)))
+      end
+
       subroutine mdtax77(d,c,statax,law)
 c 2024 rates from https://learn.valur.com/maryland-income-tax/
 c 2024 chcr seems off see https://www.marylandtaxes.gov/tax-credits.php
@@ -429,6 +445,7 @@ c no source for 2024 stdm,pex just guessed
      &,stds(2,2019:last),stdm(2,2019:last)                                      
       dimension tab25(2,10,2)
       dimension pex(1977:last),xmp(1977:last),eicr(1998:2016)
+      double precision mdcare
       integer sep                                                               
       common/uisplitc/uisplit
       logical in,uisplit,dep502
@@ -529,7 +546,6 @@ c from pension exclusion computation worksheet
       mst = int(d(2))                                                        
       txp = d(7)                                                             
       sep = 1                                                                   
-      chexp=0.d0
       penexc=0.d0
       twoear=0.d0
       capded=0.d0
@@ -551,22 +567,7 @@ c Option 49 can already have excluded the dividend federally.
          if(int(extnd(49)).ne.12) fagi=fagi-.001d0
       endif
       agi  = fagi-d(22)
-c Child and dependent care expenses                                             
-c  subtraction from agi -- child care expenses                                  
-      chnum=min(2,nfedcare(d))
-      if(sep.eq.2) chnum=0
-      chexp=0.d0
-      if(in(law,1978,2002)) then 
-         chexp=min(2400.d0*chnum,d(64))
-      elseif(law.ge.2003) then 
-         chexp=min(3000.d0*chnum,d(64))
-      endif
-      if(mst.eq.2) then 
-         earnmin=min(d(85),d(86))
-      else
-         earnmin=d(85)
-      endif
-      chexp=min(chexp,earnmin)
+      chexp=mdcare(c(204),nfedcare(d),law,sep)
       agi=max(0.d0,agi-chexp)
 
 c Pension exclusion -- does not include IRA as d(20) for the base            
@@ -582,8 +583,10 @@ c      endif
       call penalloc(d, d(91),65,ssit,ssis)
       if(d(205).lt.65) pent=0
       if(d(206).lt.65) pens=0
-      subt= twn(pex(law)-ssit,0d0,pent)
-      subs= twn(pex(law)-ssit,0d0,pens)
+c Form 502 Worksheet 13A uses each spouse's own benefits.
+c A downward pension rate step can take either share below zero.
+      subt=twn(pex(law)-ssit,0d0,max(0d0,pent))
+      subs=twn(pex(law)-ssis,0d0,max(0d0,pens))
       penexc=subt+subs
       agi = max(0.d0,agi-penexc)
 c Taxable Social Security                                                       
@@ -936,6 +939,7 @@ c no source for 2024 stdm,pex just guessed
       dimension stds(2,2022:last),stdm(2,2022:last)                                      
       dimension tab25(2,10,2)
       dimension pex(2022:last)
+      double precision mdcare
       integer sep
       logical in
       dimension chra(2,2022:last)
@@ -1009,7 +1013,6 @@ c     Worksheet 21b in Resident booklet
       mst = int(d(2))                                                        
       txp = d(7)                                                             
       sep = 1                                                                   
-      chexp=0.d0
       penexc=0.d0
       twoear=0.d0
       capded=0.d0
@@ -1021,17 +1024,7 @@ c Taxable refunds
       fagi = c(2)
       agi  = fagi-d(22)
        
-c Child and dependent care expenses                                             
-c  subtraction from agi -- child care expenses                                  
-      chnum=min(2,numlt(13,d))
-      if(sep.eq.2) chnum=0
-      chexp=min(3000.d0*chnum,d(64))
-      if(mst.eq.2) then 
-         earnmin=min(d(85),d(86))
-      else
-         earnmin=d(85)
-      endif
-      chexp=min(chexp,earnmin)
+      chexp=mdcare(c(204),numlt(13,d),law,sep)
       agi=max(0.d0,agi-chexp)
 
 c Pension exclusion - unsure about age limit
@@ -1040,8 +1033,8 @@ c Pension exclusion - unsure about age limit
       if(d(205).lt.65) pent=0
       if(d(206).lt.65) pens=0
       call penalloc(d, d(91),55,ssit,ssis)
-      subt= twn(pex(law)-ssit,0d0,pent)
-      subs= twn(pex(law)-ssis,0d0,pens)
+      subt=twn(pex(law)-ssit,0d0,max(0d0,pent))
+      subs=twn(pex(law)-ssis,0d0,max(0d0,pens))
       penexc=subt+subs
       agi = max(0.d0,agi-penexc)
 

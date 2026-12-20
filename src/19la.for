@@ -1037,12 +1037,7 @@ c Form 2441 excludes taxable alimony d(21) from earned income.
          careinc = d(11)+d17-.5d0*setax
          child = max(0.0d0,min(child,careinc))
       else                                                                      
-c Form 2441 counts each spouse's profit or loss less that spouse's
-c SE tax deduction. d(17) is psemp + ssemp and d(216) is ssemp.
-         seh=d(17)-d(216)+d(211)+d(212)
-         sew=d(216)+d(214)+d(215)
-         earnh=d(85)+seh-.5d0*seficap
-         earnw=d(86)+sew-.5d0*seficas
+         call carejoint(d,lawyr,earnh,earnw)
          child = max(0.0d0,min(child,earnh,earnw))                              
       endif
       if(int(extnd(88)).eq.1) then

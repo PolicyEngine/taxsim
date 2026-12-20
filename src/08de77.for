@@ -179,57 +179,37 @@ c taxable Social Security from the same column as splitagi.
 c     DEDUCTIONS                                                                
 c     when 1987 data is in use; after 1988 separate filers are allowed          
 c     different passive real estate losses than fed 
-      stdmfc=0d0                            
-c Each spouse's standard deduction for the combined separate
-c calculation is set only from 2000
-      stdedh=0d0
-      stdedw=0d0
       if(law.le.1987) then                                                      
-c Former 30 Del. C. 1108 and 1107(b) give single filers both
-c deduction limits even if someone else claims them. Section
-c 1110 ties personal exemptions to the federal count in c(68).
+c Former 30 Del. C. 1108 (57 Del. Laws ch. 737). Joint and
+c single returns share the $1,000 limit. Separate returns use
+c each spouse's modified AGI and a $500 limit apiece.
 c https://www.legis.delaware.gov/SessionLaws/Chapter?id=28246
-c https://www.legis.delaware.gov/SessionLaws/Chapter?id=27138
-        filers=max(1d0,d(7))
-        stded=min(filers*1000.d0/sep,.1*max(0.0d0,agi))
-        stdmfc=stded/2
-      else if(law.ge.1988.and.law.le.1998) then                                 
-        if(mst.eq.1.or.mst.eq.4.or.mst.eq.5.or.mst.eq.7) then                   
-          stded=1300.d0                                                         
-        else                                                                    
-          stded=1600.d0/sep                                                     
-          stdmfc=stded/2
-        endif                                                                   
-      else if(law.eq.1999) then                                                 
-        if(mst.eq.1.or.mst.eq.4.or.mst.eq.5.or.mst.eq.7) then                   
-          stded=3250.d0
-        else                                                                    
-          stded=4000.d0/sep                                                     
-          stdmfc=stded/2                                                       
-        endif                                                                   
-      else if(law.ge.2000) then 
-c 30 Del. C. 1108(a)(3) gives a dependent the single deduction.
-        stded=3250d0*max(1d0,d(7))
-        stdedh=3250d0
-        stdedw=3250d0                                                         
-      endif         
+        stded=min(1000d0/sep,.1d0*max(0d0,agi))
+        stdedh=min(500d0,.1d0*max(0d0,agit))
+        stdedw=min(500d0,.1d0*max(0d0,agis))
+      else
+c 30 Del. C. 1108(a). 66 Del. Laws ch. 95 (1988), 71 ch. 347
+c (1999), 72 ch. 241 (2000). Dependents get the single amount.
+        stdedh=800d0
+        if(law.eq.1999) stdedh=2000d0
+        if(law.ge.2000) stdedh=3250d0
+        stdedw=stdedh
+        stded=1300d0
+        if(law.ge.1999) stded=3250d0
+        if(sep.eq.2) stded=stdedh
+        if(mst.eq.2) stded=stdedh+stdedw
+      endif
 
-c additional standard deduction for old people or blind                         
-      stdaddh = 0.d0
-      stdaddw = 0.d0
+c Section 1108(b). The age addition began in 1987 (66 ch. 93).
       stdx=0d0
-      if(law.ge.1987.and.law.le.1998) then                                      
-         stdx=1000.                                               
-      elseif (law.ge.1999) then                                                 
-         stdx=2500.                                               
-      endif           
+      if(law.ge.1987) stdx=1000d0
+      if(law.ge.1999) stdx=2500d0
       stded=stded+stdx*bexp
-      if(tage.ge.65d0) stdaddh=stdx
-      if(sage.ge.65d0) stdaddw=stdx
-      stdedh=min(agit,stdedh+stdaddh)
-      deduch=stdedh
-      stdedw=min(agis,stdedw+stdaddw)
-      deducw=stdedw
+      if(tage.ge.65d0) stdedh=stdedh+stdx
+      if(sage.ge.65d0) stdedw=stdedw+stdx
+c Before 1988, the two limits can sum to less than the joint
+c deduction. Use their sum for the separate itemization test.
+      stdsep=stdedh+stdedw
 c Itemized deductions                                                           
       if(law.le.2017) then                                                      
         xitded = max(0.0d0,c(30)-d(50))                                 
@@ -270,6 +250,10 @@ c EXEMPTIONS
       if(law.eq.1989)num=num+int(d(9))                                       
       exemp = 0.                                                                
       if(law.le.1987) then                                                      
+c Former 1107(b) allows the federal tax deduction even for a
+c dependent. Section 1110 ties exemptions to the federal count.
+c https://www.legis.delaware.gov/SessionLaws/Chapter?id=27138
+       filers=max(1d0,d(7))
        exemp=(num*xmp(law,1))+twn(c(1),0.0d0,300.d0*filers)
 c since 1996 only personal exemption credit exists, no exemptions               
       else if(law.ge.1988.and.law.le.1995) then                                 
@@ -282,7 +266,7 @@ c Prorate itemized expenses on the same positive income basis
 c in both columns. A spouse with a loss gets no deduction.
          agih=max(0d0,agit)
          agiw=max(0d0,agis)
-         if(xitded.gt.stded.and.agih+agiw.gt.0d0) then
+         if(xitded.gt.stdsep.and.agih+agiw.gt.0d0) then
             deduch=xitded*agih/(agih+agiw)
             deducw=xitded*agiw/(agih+agiw)
          else
@@ -297,20 +281,20 @@ c in both columns. A spouse with a loss gets no deduction.
       if(law.le.1996) then                                                      
           call look(tab,taxinc,17,n,statax,1.0d00,0.0d0,rt,d)                
           if(mst.eq.2.and.agi.gt.0) then                                        
-            call look(tab,taxinh,17,n,stath,1.0d00,0.0d0,rt,d)               
-            call look(tab,taxinw,17,n,statw,1.0d00,0.0d0,rt,d)               
+            call look(tab,taxinh,17,n,stath,1d0,0d0,rth,d)
+            call look(tab,taxinw,17,n,statw,1d0,0d0,rtw,d)
           endif                                                                 
       else if(law.eq.1997.or.law.eq.1998) then                                  
           call look(tab98,taxinc,6,n,statax,1.0d0,0.0d0,rt,d)                
           if(mst.eq.2.and.agi.gt.0) then                                        
-            call look(tab98,taxinh,6,n,stath,1.0d0,0.0d0,rt,d)               
-            call look(tab98,taxinw,6,n,statw,1.0d0,0.0d0,rt,d)               
+            call look(tab98,taxinh,6,n,stath,1d0,0d0,rth,d)
+            call look(tab98,taxinw,6,n,statw,1d0,0d0,rtw,d)
           endif                                                                 
       else if(law.eq.1999) then                                                 
            call look(tab99,taxinc,7,n,statax,1.0d0,0.0d0,rt,d)               
            if(mst.eq.2.and.agi.gt.0) then                                       
-             call look(tab99,taxinh,7,n,stath,1.0d0,0.0d0,rt,d)              
-             call look(tab99,taxinw,7,n,statw,1.0d0,0.0d0,rt,d)              
+             call look(tab99,taxinh,7,n,stath,1d0,0d0,rth,d)
+             call look(tab99,taxinw,7,n,statw,1d0,0d0,rtw,d)
            endif                                                                
       else
          call delook(d,law,taxinc,statax,rt)
@@ -356,13 +340,14 @@ c Limit nonrefundable credits before comparing filing statuses.
          if(stats.lt.statax) then
             sepcmb=.true.
             agi=agit+agis
-c Only from 2000 do both columns include the base deduction.
-            if(law.ge.2000) taxinc=taxinh+taxinw
+            stded=stdsep
+            taxinc=taxinh+taxinw
             taxbc=sepbc
             statax=stats
             chcr=chcrs
             gcred=taxbc-statax-chcr
-            if(law.ge.2000) rt=max(rth,rtw)
+c Report the higher bracket only if separate filing wins.
+            rt=max(rth,rtw)
          endif
       endif
 

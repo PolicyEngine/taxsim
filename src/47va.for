@@ -382,6 +382,107 @@ c Retain all state outputs from the same election.
       enddo
       end
 
+c Form 760, age deduction by taxpayer. Keep separate amounts
+c for combined returns through 1999 and the spouse worksheet.
+      subroutine vaageded(d,law,afagi,gross,divinc,eldedt,eldeds,
+     &                    filingadj)
+      implicit double precision(a-h,o-z)
+      dimension d(255),eldera(1990:2003),amount(2)
+      logical tested(2)
+c Former 58.1-322(D)(5). VA Tax Bulletins 91-1, 92-3, 93-2
+c and 94-11. Ages 62-64 get half the 65+ amount before offsets.
+      data eldera/2*12000d0,12472d0,2*12944d0,10000d0,8*12000d0/
+      amount=0d0
+      tested=.false.
+      filingadj=0d0
+      nfilers=merge(2,1,d(2).eq.2d0)
+      do i=1,nfilers
+         iage=int(d(204+i))
+         if(iage.lt.62) cycle
+         if(law.le.2003) then
+            amount(i)=eldera(law)
+            if(iage.lt.65) amount(i)=amount(i)/2d0
+c 1993 Form 760 Part I floors each deduction separately.
+c TAXSIM has only a household gross benefit. Split it equally.
+            if(law.le.1994)
+     &         amount(i)=max(0d0,amount(i)-gross/nfilers)
+         elseif(iage.lt.65) then
+c Former 58.1-322(D)(5)(c)-(d). For midyear birthdays,
+c ages 63-64 in 2004 and 64 in 2005 qualify independently.
+            if(law-iage.le.1941) amount(i)=6000d0
+         elseif(law-iage.lt.1939) then
+c 58.1-322.03(5)(a). Born by Jan 1, 1939, no income test.
+            amount(i)=12000d0
+         else
+            tested(i)=.true.
+         endif
+      enddo
+c Form 760 age worksheet lines 8-15. AFAGI excludes taxable
+c Social Security. For a separate filer the other spouse's
+c income is unavailable. Apply the married limit to known AGI.
+      nclaim=count(tested)
+      if(nclaim.gt.0) then
+         thresh=sorm(int(d(2)),50000d0,75000d0)
+         base=12000d0*nclaim
+         allowed=max(0d0,base-max(0d0,afagi-thresh))
+c Split only when both claim the income-based deduction.
+         where(tested) amount=allowed/nclaim
+c Only the filing test removes TAXSIM's dividend increment.
+         filingadj=max(0d0,base-max(0d0,afagi-divinc-thresh))
+     &             -allowed
+      endif
+      eldedt=amount(1)
+      eldeds=amount(2)
+      end
+
+c Form 760 Spouse Tax Adjustment Worksheet (2000 onward).
+      subroutine vaspouse(d,c,tab,agi,eldedt,eldeds,personal,
+     &                    taxinc,taxbc,rt,spa)
+      implicit double precision(a-h,o-z)
+      dimension d(255),c(255),tab(2,4)
+      common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
+     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
+      common/uisplitc/uisplit
+      logical uisplit
+      namelist/vaspa/agit,dedt,agis,deds,taxint,taxins,taxymin,
+     & eldedt,eldeds,taxyoth,halftaxy,taxyles,taxybig,taxbig,
+     & taxles,spa
+c Separate VAGI lines 14-19. Joint VAGI already excludes the age
+c deductions, taxable Social Security and unemployment. Remove
+c them from the same spouse's column in splitagi so none of
+c these amounts enter the shared residual.
+      call penalloc(d,c(79),55,sst,sss)
+      exclt=eldedt+sst
+      excls=eldeds+sss
+      if(uisplit) then
+         exclt=exclt+(d(82)-d(180))
+         excls=excls+d(180)
+      else
+         exclt=exclt+d(82)/2d0
+         excls=excls+d(82)/2d0
+      endif
+      call splitagi(agi,exclt,excls,d,c,agit,agis)
+      dedt=personal
+      deds=personal
+      if(d(205).ge.65) dedt=dedt+800d0
+      if(d(206).ge.65) deds=deds+800d0
+c Part 1 line 3. Stop if either column is exhausted. Unused
+c age relief cannot reduce the other spouse's separate income.
+      spa=0d0
+      taxint=max(0d0,agit-dedt)
+      taxins=max(0d0,agis-deds)
+      taxymin=min(taxint,taxins)
+      if(taxymin.eq.0d0) return
+      taxyoth=max(0d0,taxinc-taxymin)
+      halftaxy=taxinc/2d0
+      taxyles=min(taxymin,halftaxy)
+      taxybig=max(taxyoth,halftaxy)
+      call look(tab,taxyles,4,n,taxles,1d0,0d0,rt,d)
+      call look(tab,taxybig,4,n,taxbig,1d0,0d0,rt,d)
+      spa=min(259d0,max(0d0,taxbc-(taxbig+taxles)))
+      if(int(extnd(30)).eq.147) write(*,vaspa)
+      end
+
       subroutine vatax77(d,c,statax,law,itemize,tscale,divinc)
       implicit double precision (A-H,O-Z)                                       
       parameter(last=2025,las=1)
@@ -400,7 +501,7 @@ c Retain all state outputs from the same election.
 c most(law) has to be updated every year                                        
       dimension oldded(1977:1987),xmp(1977:last)
       dimension cli(2000:2015),cli1(2000:2015)
-      dimension eldera(1990:2003),ifile(6),vfile(6),vjoint(6)
+      dimension ifile(6),vfile(6),vjoint(6)
       dimension trial(255),work(255)
       integer mask
       dimension eicr(2022:last)
@@ -411,9 +512,6 @@ c Va. Code 58.1-321(A)(1)-(2), formerly 58-151.03 (1978 ch. 796).
       data ifile/1979,1987,2005,2008,2010,2012/
       data vfile/3000d0,5000d0,7000d0,11250d0,11650d0,11950d0/
       data vjoint/3000d0,8000d0,14000d0,22500d0,23300d0,23900d0/
-c Former 58.1-322(D)(5). Age 62-64 gets half the age 65 amount.
-      data eldera/2*12000d0,12472d0,2*12944d0,10000d0,8*12000d0/
-
       data tab /3000.d0,2.d0,5000.d0,3.d0,17000.d0,5.d0,1.e20,5.75d0/               
 c most is threshold of top tax bracket
       data most/
@@ -432,7 +530,7 @@ c on form 760
       data xmp/   
      & 10*600.0d0, 700.0d0, 17*800.0d0,3*900.0d0,17*930.0d0,las*930.d0/         
 
-      namelist/va47/x1,x7t,x7s,x8t,x8s,x8,x9,x10t,x10s,x11,x12,x14,elder
+      namelist/va47/eldedt,eldeds,elder
       rt = 0.                                                                   
       statax = 0.
       taxinh=0d0
@@ -478,8 +576,8 @@ c Two-earner deduction is an addition to federal AGI.
          agi=agi+c(32)
          vscale=vscale+abs(c(32))
       endif
-      elder=0d0
-      x14=0d0
+      eldedt=0d0
+      eldeds=0d0
       iaget=d(205)  
       iages=d(206)            
       ageclaim=law.le.1989.and.(iaget.ge.62.or.
@@ -521,79 +619,12 @@ c income equals eblf(iyear,d) without loss cancellation.
               agi=agi+business+c(78)-c(17)-cash-d(22)
            endif
         endif
-c Va. Tax Bulletins 92-3, 93-2 and 94-11. Before 1995,
-c gross benefits (c(84)) reduce the deduction.
-      elseif(in(law,1990,2003)) then
-         primary=0d0
-         spouse=0d0
-         if(iaget.ge.62) primary=eldera(law)/2d0
-         if(iages.ge.62) spouse=eldera(law)/2d0
-         if(iaget.ge.65) primary=eldera(law)
-         if(iages.ge.65) spouse=eldera(law)
-c Form 760 Part I floors each deduction separately. TAXSIM
-c has no recipient field. Split joint benefits equally.
-         benefit=0d0
-         if(law.le.1994) benefit=c(84)
-         if(mst.eq.2) benefit=benefit/2d0
-         x14=max(0d0,primary-benefit)+max(0d0,spouse-benefit)
-      elseif(law.ge.2004) then 
-         x1=0
-         ibyrt=law-d(205)
-         if(d(206).gt.0) then 
-             ibyrs=law-d(206)
-         else
-             ibyrs=0
-         endif
-         if(max(d(205),d(206)).ge.65) then
-             if(ibyrt.ge.1939.and.iaget.ge.65) x1=x1+1
-             if(ibyrs.ge.1939.and.iages.ge.65) x1=x1+1
-c 2021 Form 760 instr. p.18: born on or before Jan 1, 1939, each
-c spouse may claim $12,000 with no income test
-             x1f=0
-             if(ibyrt.lt.1939.and.iaget.ge.65) x1f=x1f+1
-             if(ibyrs.lt.1939.and.iages.ge.65) x1f=x1f+1
-             if(x1.eq.0) then 
-                x14=12000*x1 
-             else
-c Age deduction worksheet line 8 AFAGI: FAGI less taxable social
-c security (58.1-322.03 5 b). agi has c(79) and Virginia
-c subtractions removed. Restore the taxable unemployment.
-                 x8=baseagi+c(78)
-                 if(mst.eq.2) then 
-                     x9 = 75.d3
-                 else
-                     x9 = 50.d3
-                 endif
-                 if(x8.lt.x9) then
-                     x10t=12000
-                     x10s=0
-                     if(mst.eq.2) x10s=12000
-                     x11=0
-                 else
-                     x10t=0
-                     x10s=0
-                     x11=x8-x9
-                 endif
-                 x12=12000*x1
-                 if(x11.ge.x12) then
-                     x14=0
-                 else
-                     x14=(x12-x11)
-                 endif
-             endif                                        ! end income related
-c Only the filing test uses AFAGI without taxsim's increment.
-             if(x1.gt.0d0) filingadj=
-     &          max(0d0,x12-max(0d0,x8-divinc-x9))-x14
-             x14=x14+12000*x1f
-         endif
-c Former 58.1-322(D)(5)(c)-(d). For midyear birthdays,
-c ages 63-64 in 2004 and 64 in 2005 qualify independently.
-         if(in(law,2004,2005)) then
-            if(in(iaget,law-1941,64)) x14=x14+6000d0
-            if(in(iages,law-1941,64)) x14=x14+6000d0
-         endif
+      elseif(law.ge.1990) then
+c Restore taxable unemployment for the AFAGI test from 2004.
+         call vaageded(d,law,baseagi+c(78),c(84),divinc,eldedt,
+     &                 eldeds,filingadj)
       endif
-      elder=x14
+      elder=eldedt+eldeds
       if(law.eq.1989.or.ageclaim) then
 c Remove only the synthetic dividend still present in federal AGI.
          agi=agi-min(divinc,max(0d0,c(4)))
@@ -952,21 +983,30 @@ c 23 VAC 10-110-170 B 2. Keep taxable UI with the recipient.
                endif
             endif
             agih=total-agiw
-            dedw=(deduc+elder)*twn(agiw/total,0d0,1d0)
-            dedh=deduc+elder-dedw
+c 1998 Form 760 line 31(c). Only shared deductions are
+c apportioned by income. Keep each age deduction in its column.
+            dedw=deduc*twn(agiw/total,0d0,1d0)
+            dedh=deduc-dedw
             exempw=xmp(law)
             if(iages.ge.65) exempw=2d0*xmp(law)
             exemph=exemp-exempw
-            taxyw=max(0d0,agiw-dedw-exempw)
-            taxyh=max(0d0,agih-dedh-exemph)
+            taxyw=max(0d0,agiw-eldeds-dedw-exempw)
+            taxyh=max(0d0,agih-eldedt-dedh-exemph)
             if(ageclaim) then
                told=64d0*epsilon(1d0)*(vscale+splitamt+
      &              abs(deduc)+abs(exemp))
                if(taxyw.le.told) taxyw=0d0
                if(taxyh.le.told) taxyh=0d0
             endif
-            call look2(tab,taxyh,4,n,taxh,1d0,0d0,rt,d)
-            call look2(tab,taxyw,4,n,taxw,1d0,0d0,rt,d)
+c With age deductions, report the elected joint bracket or
+c the higher separate bracket in either spouse order.
+            call look2(tab,taxyh,4,n,taxh,1d0,0d0,rth,d)
+            call look2(tab,taxyw,4,n,taxw,1d0,0d0,rtw,d)
+            if(elder.eq.0d0) then
+               rt=rtw
+            elseif(taxh+taxw.lt.statax) then
+               rt=max(rth,rtw)
+            endif
             statax=min(statax,taxh+taxw)
             if(ageclaim) then
                ocred=min(ageh,taxh)+min(agew,taxw)
@@ -983,27 +1023,10 @@ c CREDITS
 
 c Spouse Tax Adjustment since 2000                                              
       if(law.ge.2000.and.taxinc.gt.3000.and.mst.eq.2) then                      
-c No exclusions are assigned to either spouse here. exclt and
-c excls were never set, so pass zeros as other states do.
-         call splitagi(agi,0d0,0d0,d,c,agit,agis)
-         dedt=930
-         deds=930
-         if(d(205).ge.65) dedt=dedt+800
-         if(d(206).ge.65) deds=deds+800
-         taxint=agit-dedt
-         taxins=agis-deds
-         taxymin=min(taxint,taxins)
-         taxyoth=max(0d0,taxinc-taxymin)
-         halftaxy=taxinc/2d0
-         taxyles=min(taxymin,halftaxy)
-         taxybig=max(taxyoth,halftaxy)
-         call look(tab,taxyles,4,n,taxles,1.0d00,0.0d0,rt,d)                  
-         call look(tab,taxybig,4,n,taxbig,1.0d00,0.0d0,rt,d)
-         spa=max(0d0,taxbc-(taxbig+taxles))
-         twocrd=spa
-         twocrd = min(259.d0,twocrd)   
-         statax = max(0.d0,taxbc - twocrd) 
-      endif        
+         call vaspouse(d,c,tab,agi,eldedt,eldeds,xmp(law),
+     &                 taxinc,taxbc,rt,twocrd)
+         statax=max(0d0,taxbc-twocrd)
+      endif
 c -- Energy credit for 1983-1986                                                
       encred = 0.                                                               
       if(law.ge.1983.and.law.le.1986) then                                      
@@ -1215,20 +1238,12 @@ c standard tax and the itemized computation repeats exactly.
       dimension d(255),c(255)                                           
       double precision tab(2,4)             
       dimension ixph(7),xphy(4,2022:last)
-      dimension ylimita(2)
       dimension eicr(2022:last)
-      namelist/va47/ylimit,penagi,agit,agis,eldedt,eldeds,crlow,
-     & hymax,agi,x8t,x8s,x9,x10,x11,x12,x13,x14,x15,x15t,x15s,
+      namelist/va47/eldedt,eldeds,crlow,hymax,agi,x13,x14,x15,
      & x16a,x16b,x17
-      namelist/vaspa/
-     & agit,dedt,agis,deds,taxint,taxins,taxymin,elded,
-     & taxyoth,halftacy,taxyles,taxybig,taxbig,taxles,spa
 
       data eicr/3*.15d0,.2d0/
 
-c "age 65 and older deduction worksheet" in instructions
-      data ylimita/50000d0,75000d0/
-                                                                                
 c Schedule A instructions, Line 17 (Pease) thresholds by federal
 c status: single, joint or QSS, head of household, separate
       data xphy/286600d0,343950d0,315300d0,171975d0,
@@ -1253,72 +1268,11 @@ c on form 760
 
 c     AGI                                                                       
       agi = c(2)-d(22)                                                  
-      fagi=agi
-c Social security benefits in AGI - are not taxable in Virginia                 
-      agi = agi-c(79)        
-c Unemployment Compensation Benefits are not taxable                            
-      agi = agi - c(78)
-c Qualifying Retirement income sutraction for 1989                              
-c Age deduction for 1990 and onward                                             
-      retiry = d(20)+d(72)
-
-      ylimit=ylimita(max(1,int(d(7))))
-      fagi=agi-c(79)
-      x8=0
-      x8t=0
-      x8s=0
-      x9=0
-      x10=0
-      x11=0
-      x12=0
-      x13=0
-      x14=0
-      x15=0 
-      x15t=0
-      x15s=0
-      if(d(9).gt.0) then      
-c Form 760 instr. (2022 p.17): born on or before Jan 1, 1939, each
-c spouse may claim $12,000 with no income test; the worksheet
-c counts only those born Jan 2, 1939 or later
-         nfull=0
-         if(d(205).ge.65.and.law-int(d(205)).lt.1939) nfull=nfull+1
-         if(d(206).ge.65.and.law-int(d(206)).lt.1939) nfull=nfull+1
-         if(d(7).gt.1) then
-            call splitagi(c(2),0d0,0d0,d,c,agit,agis)
-            call penalloc(d,c(79),55,ssbent,ssbens)
-            x9=ylimita(int(d(7)))
-            x8t=agit-ssbent
-            x8s=agis-ssbens
-            x8=x8t+x8s                                                    
-            if(x8.lt.x9) then 
-               x10t=12000
-               x10s=12000
-               x11=0
-            else
-               x11=x8-x9
-            endif
-            x12=(d(9)-nfull)*12000
-            x13=max(0d0,x12-x11)
-            x15t=x13/2
-            x15s=x13/2
-            elded=x15t+x15s+12000*nfull
-         else
-            x8=c(2)-c(79)
-            x9=ylimita(1)
-            if(x8.lt.x9) then 
-               x10=12000
-            else
-               x11=x8-x9
-            endif   
-            x12=12000
-            x13=max(0d0,x12-x11)
-            elded=x13
-            if(nfull.gt.0) elded=12000
-         endif
-      else
-         elded=0
-      endif      
-      agi = agi-elded
+      agi=agi-c(79)-c(78)
+      call vaageded(d,law,c(2)-c(79),c(84),divinc,eldedt,
+     &              eldeds,filingadj)
+      elded=eldedt+eldeds
+      agi=agi-elded
 
 c Standard Deductions      
       if(itemize) then
@@ -1400,27 +1354,10 @@ c CREDITS
 
 c Spouse Tax Adjustment since 2000 
       if(taxinc.gt.3000.and.mst.eq.2) then                      
-         call splitagi(agi+c(78),x15t,x15s,d,c,agit,agis)
-         dedt=930
-         deds=930
-         if(d(205).ge.65) dedt=dedt+800
-         if(d(206).ge.65) deds=deds+800
-         taxint=agit-dedt
-         taxins=agis-deds
-         taxymin=min(taxint,taxins)
-         taxyoth=max(0d0,taxinc-taxymin)
-         halftaxy=taxinc/2d0
-         taxyles=min(taxymin,halftaxy)
-         taxybig=max(taxyoth,halftaxy)
-         call look(tab,taxyles,4,n,taxles,1.0d00,0.0d0,rt,d)                  
-         call look(tab,taxybig,4,n,taxbig,1.0d00,0.0d0,rt,d)
-         sum=taxbig+taxles
-         spa=max(0d0,taxbc-sum)
-         twocrd=spa
-         twocrd = min(259.d0,twocrd)   
-         statax = max(0.d0,taxbc - twocrd)
-         if(int(extnd(30)).eq.147)write(*,vaspa) 
-      endif        
+         call vaspouse(d,c,tab,agi,eldedt,eldeds,930d0,
+     &                 taxinc,taxbc,rt,twocrd)
+         statax=max(0d0,taxbc-twocrd)
+      endif
 
 c Credit for low income individuals since 2000                                  
       crlow = 0.                                                                

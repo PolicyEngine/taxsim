@@ -32,11 +32,8 @@ c other values unchanged
       dimension ctc95(1995:2017),exem(1987:2013),eicr(2008:2013),               
      &chd18(2,6,3),chd22(2,7,3)                                       
       double precision hcred,wcred,lcred                                        
-c arrays tab..94 are for the child credit ,                                     
-c rates are the result of the sum rates for kids over 7 years old and           
-c under 7 years old (.22=.13+.09;.195=.115+.08;.17=.10+.07)                     
-      dimension tabm94(2,3),tabs94(2,3),tabh94(2,3),ch95(4),                    
-     &chlow(4),chhigh(4),rt14(2014:last)                                        
+      common/xcom/x(55)
+      dimension caretab(2,3),ch95(4),chlow(4),chhigh(4),rt14(2014:last)
       integer ch,sep,ifile(7)
       data ifile/1,2,1,3,1,1,3/                                                            
 c eic rate for 2008-2013                                                        
@@ -77,10 +74,9 @@ c "income tax rate of" in D-401 instructions
      &      3200.0d0,3300.0d0,3400.0d0,3500.0d0,2*3650.0d0,  3700.0d0,          
      &      3800.0d0,3900.0d0/                                                  
       data ctc95 /   8*60.0d0,    75.0d0, 14* 100.0d0/                          
-      data child / 4*2000.0d0,5*2200.0d0,16*2400.0d0,8*3000.0d0/                
-      data tabm94/25000.0d0,  .09d0,  40000.0d0,  .08d0,  1.e20,  .07d0/        
-      data tabs94/15000.0d0,  .09d0,  24000.0d0,  .08d0,  1.e20,  .07d0/        
-      data tabh94/20000.0d0,  .09d0,  32000.0d0,  .08d0,  1.e20,  .07d0/        
+c S.L. 1981-899 (outside care), 1985-656 sec. 10, 2006-18 sec. 9.
+c Double the one-person limit for two or more qualifying children.
+      data child /4*2000d0,21*2400d0,8*3000d0/
       data ch95/  60000.0d0,  100000.0d0,  80000.0d0,  50000.0d0/               
 c new in 2014                                                                   
       data chlow /20000.0d0,  40000.0d0, 32000.0d0,  20000.0d0/                 
@@ -520,37 +516,49 @@ c first credit to be taken, low income credit through 1988.
           credit = credit + wcred                                               
         endif                                                                   
       endif
-c child care credit                                                             
-c 2014+-NC no longer allows a tax credit for child care expenses                
-      chcr=0.                                                                   
-      if(law.ge.1981.and.law.le.1984) then                                      
-        chcr=.07*min(ch*child(law),d(64))                                    
-      else if(law.ge.1985.and.law.le.1989) then                                 
-        chcr=.07*min(ch*child(law),d(64))                                    
-      else if(law.ge.1990.and.law.le.2013) then                                 
-c Limit expenses using this return's children of care age.
-        ch=min(ch,numlt(13,d))
-c for 1990 onward for kids under 7 years old % is higher than for kids over 7   
-c Assume kids are over 7 years old                                              
-        if(law.ge.1990.and.law.le.1993) then                                    
-           chcr = min(ch*child(law),d(64))*.1                                
-        else                                                                    
-c Credit for Child and Dependent Care Expenses  for 1994 - 2013                 
-c for head of household                                                         
-           if(mst.eq.4.or.mst.eq.7) then                                        
-             chcr = min(ch*child(law),d(64))*                                
-     &            tablki(tabh94,3,c(2),d)                               
-c for single                                                                    
-           else if(mst.eq.1) then                                               
-             chcr = min(ch*child(law),d(64))*                                
-     &                tablki(tabs94,3,c(2),d)                           
-c for married jointly and separately                                            
-           else                                                                 
-             chcr = min(ch*child(law),d(64))*                                
-     &              tablki(tabm94,3,c(2)*sep,d)                         
-           endif                                                                
-        endif                                                                   
-      endif                                                                     
+c G.S. 105-151.11. S.L. 1981-899 through repeal by 2013-316.
+      chcr=0d0
+      if(law.ge.1981.and.law.le.1988) then
+c Through 1988 an eligible child was under 15. The exemption
+c split above can leave ch holding only one spouse's share.
+         ncare=min(2,numlt(13,d))
+         if(agevars) ncare=min(2,numlt(15,d))
+         chcr=.07d0*min(ncare*child(law),d(64))
+         if(mst.eq.2) chcr=min(chcr,max(staxh,staxw))
+      elseif(law.ge.1989.and.law.le.2013.and.c(176).gt.0d0) then
+c S.L. 1989-728 sec. 1.16 requires eligibility under IRC 21.
+c Use Form 2441 line 3 expenses with the state's own cap.
+         ncare=numlt(13,d)
+         nyoung=numlt(7,d)
+c dep13 spans both rates. With counts alone, only dep6
+c identifies younger children. Age six requires individual ages.
+         if(depvars) nyoung=int(d(210))
+         cost=min(min(2,ncare)*child(law),d(64))
+c D-400TC Part 2 splits expenses by age. With one total assume
+c equal spending per eligible child, using the ages supplied.
+         young=cost*nyoung/max(1,ncare)
+         oldrate=.07d0
+         youngrate=.10d0
+         if(law.ge.1994) then
+c S.L. 1993-432 sec. 1. The CSV reader can map a surviving
+c spouse to head of household. Use the joint band in that case.
+            ms=mst
+            if(isexe.and.x(4).eq.5d0) ms=5
+            caretab(1,1)=filing(ms,15000.,25000.,20000.,12500.)
+            caretab(1,2)=filing(ms,24000.,40000.,32000.,20000.)
+            caretab(1,3)=1d20
+c Remove the synthetic dividend before testing federal AGI.
+c childnc keeps the inclusive endpoints and option 88 steps.
+            call kyncagi(d,c,fedagi,exss,scale,ui)
+            tol=64d0*epsilon(1d0)*(scale+abs(fedagi-exss))
+            caretab(2,:)=(/.09d0,.08d0,.07d0/)
+            oldrate=childnc(caretab,3,fedagi,tol,d)
+            caretab(2,:)=(/.13d0,.115d0,.10d0/)
+            youngrate=childnc(caretab,3,fedagi,tol,d)
+         endif
+         chcr=young*youngrate+(cost-young)*oldrate
+      endif
+      chcr=min(chcr,statax)
       statax = max(0.0d0,statax - chcr)                                         
       credit = credit + chcr                                                    
 c Credit for solar heating, cooling, or hot water systems                       
@@ -558,8 +566,12 @@ c This credit was repealed in 1992
       if(law.le.1991) then                                                      
         ecred = min(1000.0d0,.25*d(38))                                      
         if(law.le.1988.and.mst.eq.2) then                                       
-            if(staxh.gt.staxw)staxh = max(staxh-chcr,0.0d0)                     
-            if(staxw.ge.staxh)staxw = max(staxw-chcr,0.0d0)                     
+c Apply the household care credit once to the larger balance.
+            if(staxh.gt.staxw) then
+               staxh=staxh-chcr
+            else
+               staxw=staxw-chcr
+            endif
             if(staxh.gt.staxw)staxh = max(staxh-ecred,0.0d0)                    
             if(staxw.ge.staxh)staxw = max(staxw-ecred,0.0d0)                    
             statax = staxh+staxw                                                

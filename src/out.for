@@ -173,6 +173,7 @@ c         le n = 1024
          endif
          write(*,2) '  23  Refundable Part           ',  d(93),c(93)
          write(*,2) '  24. Child Care Credit 1976+   ',  d(53),c(53)
+         write(*,2) '      Tentative Elderly Credit  ',d(54),c(54)
          write(*,2) '  25. Earned Income Credit 1975+',  d(59),c(59)
          write(*,2) '  26. Alternative Min Income:   ',  d(69),c(69)
          write(*,2) '  27. AMT                       ',  d(70),c(70)
@@ -236,6 +237,40 @@ c         le n = 1024
          if(spec2d.ne.0.or.spec2c.ne.0)
      &     write(*,2) '  47. Optional returned value #2  ',spec2d,spec2c
       
+c Only compare passes when the whole dollar goes to primary wages.
+c Joint mtr=11 splits it by wages, equally if they sum to zero.
+         primary = mtr.eq.85.or.(mtr.eq.11.and.(x(4).ne.2.or.
+     &             (x(11).ne.0.and.x(12).eq.0)))
+         primary = primary.and.int(extnd(54)).gt.0
+c /comold/ holds the base /newshr/ values. Slots 53 and 54 are
+c dollars. rchild (116) covers both child and dependent care,
+c and rold (136) is the elderly credit rate in percentage points.
+         rchild = d(116)
+         rold = d(136)
+         rcht = d(114)
+         raddcr = d(144)
+         total = d(72)
+c Only law60 subtracts rchild and rzbr. Later laws reuse slot
+c 138 for other purposes, including AMT worksheet dollars.
+         rzbr = 0d0
+         if(lawyr.le.1976) then
+            if(rchild.ne.0d0) rchild = -rchild
+            if(d(138).ne.0d0) rzbr = -d(138)
+         endif
+c Law24 uses stepped care percentages and caps the refundable
+c CTC. Use the actual changes in allowed credits and liability
+c for the primary wage trial. Slot 240 is allowed Schedule R.
+         if(lawyr.ge.2024.and.primary) then
+            rchild = 100d0*(d(53)-c(53))
+c Option 73 moves care out of slot 53 before the tax limit.
+            if(extnd(73).gt.0d0) rchild = 100d0*(d(197)-c(197))
+     &         *max(0d0,1d0-extnd(57))
+            rold = 100d0*(d(240)-c(240))
+            rcht = 100d0*(d(81)-c(81))
+            raddcr = 100d0*(d(93)-c(93))
+c A credit step can exceed line 7's display cap of 999 points.
+            total = 100d0*(c(1)-d(1))
+         endif
          write(*,*)
          write(*,*) 'Decomposition of Federal Marginal Rate'
          write(*,*) '   (taxpayer earned income)'
@@ -245,43 +280,46 @@ c         le n = 1024
          write(*,2) '  Deduction Phaseout:             ',  d(102)
          write(*,2) '  Exemption Phaseout:             ',  d(104)
          write(*,2) '  Social Security Phasein:        ',  d(106)
-         write(*,2) '  Child Tax Credit:               ',  d(114)
-         write(*,2) '  Child Care Credit:              ',  d(116)
-         write(*,2) '  Refundable Part of CTC:         ',  d(144)
+         write(*,2) '  Child Tax Credit:               ',  rcht
+         write(*,2) '  Child Care Credit:              ',  rchild
+         write(*,2) '  Refundable Part of CTC:         ',  raddcr
          write(*,2) '  Earned Income Credit:           ',  d(118)
-         write(*,2) '  Surtax on 15% bracket:          ',  d(130)
-         write(*,2) '  Exemption Surtax:               ',  d(132)
+c Law87 stores rsave and rxmp as fractions.
+         write(*,2) '  Surtax on 15% bracket:          ',100d0*d(130)
+         write(*,2) '  Exemption Surtax:               ',100d0*d(132)
          write(*,2) '  Unemployment Insurance:         ',  d(134)
          if(in(lawyr,1971,1981)) 
      &   write(*,2) '  Max Tax on Earned Income:       ',  d(140)
-         write(*,2) '  Elderly Credit:                 ',  d( 54)
-         write(*,2) '  Dependent Care Credit:          ',  d( 53)
-         write(*,2) '  Percentage Std Deduction:       ',  d(138)
+         write(*,2) '  Elderly Credit:                 ',  rold
+         write(*,2) '  Percentage Std Deduction:       ',  rzbr
          write(*,2) '  Medicare tax on Unearned Income:',  d(167)
          write(*,2) '  Cares Recovery Rebates:         ',  d(187)
          write(*,2)
          write(*,*) 'Alternative Minimum Income Tax  '
          write(*,2) '  AMT Bracket Rate          ', d(99)*100
-         write(*,2)'  AMT Phaseout          ',d(99)*100.d0*(d(9)-1.d0)
+c The AMT multiplier is unset (zero) outside the AMT calculation.
+         write(*,2) '  AMT Phaseout              ',
+     &              d(99)*100d0*max(0d0,d(9)-1d0)
          write(*,2)
          if(d(119).eq.0) then 
            write(*,*) 'Only Regular Tax Relevant'
          else
            write(*,*) 'Only AMT Rate Relevant'
          endif
-c Use line 7 when the whole dollar goes to primary wages. For
-c mtr=11 joint returns split it by wages, equally if they sum to zero.
-         primary = mtr.eq.85.or.(mtr.eq.11.and.(x(4).ne.2.or.
-     &             (x(11).ne.0.and.x(12).eq.0)))
-         total = d(72)
-         if (in(lawyr,1977,1986).and.primary.and.int(extnd(54)).gt.0)
-     &      then
+c Law79 also reports the difference from its analytical total.
+         if(in(lawyr,1977,1986).and.primary) then
             total = frate
             if (abs(frate-d(72)).gt..01d0)
      &         write(*,2) '  Not in the parts above:   ', frate-d(72)
          endif
          write(*,2) '  Total Marginal Rate:      ', total
          write(*,2) '  FICA (selected mtr):      ',  ficar
+         if(lawyr.ge.2024.and.primary) then
+            write(*,*) 'Total uses the uncapped $1 wage change.'
+         else if(.not.(in(lawyr,1977,1986).and.primary)) then
+            write(*,*) 'Total uses the analytical wage rate.'
+            write(*,*) 'Credit limits can make components overlap.'
+         endif
          if(specitem) then 
             write(*,*)' This taxpayer benefits from itemizing'
             write(*,*)' on the Federal return even though they'

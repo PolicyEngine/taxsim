@@ -5,7 +5,7 @@ program test_pre87_inputs
   double precision :: d(255), c(255), params(13), extnd(0:100)
   double precision :: original(255), control(255)
   logical :: isexe, agevars, depvars, ispuf
-  integer :: year
+  integer :: year, status
   common /psubr/ params, extnd
   common /newshr/ c
   common /comexe/ isexe, agevars, depvars, ispuf
@@ -84,5 +84,37 @@ program test_pre87_inputs
     call nlaw(d, year)
     if (c(69) /= 60000 .or. c(31) /= 0) error stop "interest exclusion"
     if (any(d /= original)) error stop "interest restore"
+  end do
+
+  ! The CSV driver ends at 2025 and has no base field for d(92).
+  ! Test the same option 86 and senior rules through nlaw in 2026.
+  d = 0
+  d(9) = 1
+  d(11) = 30000
+  d(85) = d(11)
+  d(91) = 24000
+  d(92) = 1234
+  d(96) = -1
+  d(101) = 2026
+  d(103) = 2026
+  d(205) = 67
+  extnd(49) = 0
+  extnd(86) = 1
+  do status = 1, 6
+    if (status == 5) cycle
+    d(2) = status
+    d(3) = merge(2, 1, status == 3 .or. status == 6)
+    d(7) = merge(2, 1, status == 2)
+    d(8) = merge(1, 0, status == 4 .or. status == 6)
+    call nlaw(d, 2026)
+    if (d(3) == 2) then
+      if (c(221) /= 0) error stop "MFS senior deduction"
+      if (c(79) /= 1234 .or. c(2) /= 31234 .or. c(227) /= 1) &
+        error stop "MFS supplied benefits"
+    else
+      if (c(221) /= 6000) error stop "missing senior deduction"
+      if (c(79) /= merge(5000, 11300, status == 2)) &
+        error stop "option 86 replaced computed benefits"
+    end if
   end do
 end program

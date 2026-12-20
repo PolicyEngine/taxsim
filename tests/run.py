@@ -173,7 +173,7 @@ def validate_report(out, tid, year, state):
     ]
     if 1971 <= year <= 1981:
         regular.append("Max Tax on Earned Income:")
-    regular.extend(["Elderly Credit:", "Dependent Care Credit:", "Percentage Std Deduction:",
+    regular.extend(["Elderly Credit:", "Percentage Std Deduction:",
                     "Medicare tax on Unearned Inco", "Cares Recovery Rebates:"])
     tail = iter(lines[index + 1:])
     if next(tail, "") != "(taxpayer earned income)":
@@ -275,14 +275,16 @@ def check_elderly_thresholds(exe):
                         if year == 1976:
                             case = f"{header}\n1,1976,0,{fields},5\n"
                             report = report_for(exe, case)
-                            values = {line.split(":")[0].strip(): number(line.split()[-1])
-                                      for line in report.splitlines() if line.strip().startswith(
-                                          ("Elderly Credit:", "Total Marginal Rate:",
-                                           "7. Federal Marginal Rate:"))}
-                            if (abs(values["Elderly Credit"] - credit) > .0051 or
-                                    abs(values["Total Marginal Rate"] -
-                                        values["7. Federal Marginal Rate"]) > .0101):
-                                raise ValueError(f"Expected credit {credit}, got {values} for {case}")
+                            # The base dollar amount precedes the +$1 column.
+                            amounts = [number(line.split()[-2]) for line in report.splitlines()
+                                       if line.strip().startswith("Tentative Elderly Credit")]
+                            rates = [number(line.split()[-1]) for line in report.splitlines()
+                                     if line.strip().startswith(("Total Marginal Rate:",
+                                                                 "7. Federal Marginal Rate:"))]
+                            if (len(amounts) != 1 or abs(amounts[0] - credit) > .0051 or
+                                    len(rates) != 2 or abs(rates[0] - rates[1]) > .0101):
+                                raise ValueError(f"Expected credit {credit} and matching rates, "
+                                                 f"got {amounts}, {rates} for {case}")
                         else:
                             batch.append(f"{len(batch)},{year},40,{fields},2")
                             expected.append((agi, credit))
@@ -449,6 +451,86 @@ def check_eic_age_rates(exe):
             ("7. Federal Marginal Rate:", -1, rate),
             ("Earned Income Credit:", -1, rate),
             ("25. Earned Income Credit", -2, credit),
+        ])
+
+
+def check_verbose_rate_decomposition(exe):
+    # Schedule R loses 15% of half the extra dollar. The general
+    # credit grows by two cents, so the total is 21 + 7.5 - 2.
+    header = "year,state,mstat,page,pwages,idtl\n"
+    check_report(exe, header + "1977,0,1,70,8000,5\n", [
+        ("Tentative Elderly Credit", -2, 337.50),
+        ("Elderly Credit:", -1, 7.50),
+        ("Not in the parts above:", -1, -2),
+        ("7. Federal Marginal Rate:", -1, 26.50),
+        ("Total Marginal Rate:", -1, 26.50),
+    ])
+
+    # validate_report requires exactly one care rate. Compare it with
+    # the base dollars separately. The 1984 and 2020 phase-down costs
+    # one percentage point per $2,000 of AGI, or 0.75 on $1,500.
+    header = "year,state,mstat,page,depx,age1,pwages,intrec,childcare,idtl\n"
+    for year, wages, interest, amount, care, total in (
+        (1976, 1000, 20000, 200, -20, 11),  # earned income limits expenses
+        (1978, 30000, 0, 300, 0, 41),
+        (1984, 20000, 0, 375, .75, 20.75),
+        (2020, 30000, 0, 412.50, .75, 26.73),
+        # Law24 steps between percentages. The credit stays at 27%
+        # across this dollar, but the 2025 ACTC hits its $1,700 cap.
+        (2024, 30000, 0, 405, 0, 25.98),
+        (2025, 30000, 0, 405, 0, 15.98),
+    ):
+        checks = [
+            ("24. Child Care Credit", -2, amount),
+            ("Child Care Credit:", -1, care),
+            ("Elderly Credit:", -1, 0),
+            ("7. Federal Marginal Rate:", -1, total),
+            ("Total Marginal Rate:", -1, total),
+        ]
+        if year >= 2024:
+            # More tax after care unlocks the same amount of CTC.
+            checks.extend([("Child Tax Credit:", -1, -10),
+                           ("Refundable Part of CTC:", -1, 10 if year == 2024 else 0)])
+        check_report(exe, header + f"{year},0,3,40,1,4,{wages},{interest},1500,5\n", checks)
+
+    # A $15 drop in the credit adds 1,500 points. Only line 7
+    # clips the resulting $1 wage difference to 999.
+    check_report(exe, header + "2024,0,3,40,1,4,30999,0,1500,5\n", [
+        ("24. Child Care Credit", -2, 405),
+        ("24. Child Care Credit", -1, 390),
+        ("Child Care Credit:", -1, 1500),
+        ("7. Federal Marginal Rate:", -1, 999),
+        ("Total Marginal Rate:", -1, 1525.98),
+    ])
+
+    # Crossing the step costs 15 cents on $15 of care. Option 73
+    # makes the credit refundable and removes it from line 24.
+    check_report(exe, "year,state,mstat,page,depx,age1,pwages,childcare,opt1,opt1v,idtl\n"
+                 "2024,0,3,40,1,4,30999,15,73,1,5\n", [
+        ("24. Child Care Credit", -2, 0),
+        ("Child Care Credit:", -1, 15),
+        ("Total Marginal Rate:", -1, 40.98),
+    ])
+
+    # With option 86 the supplied benefits stay fixed even in the
+    # range where the Social Security worksheet would phase them in.
+    check_report(exe, "year,state,mstat,page,pwages,gssi,opt1,opt1v,idtl\n"
+                 "2024,0,6,67,20000,50000,86,1,5\n", [
+        ("Social Security Phasein:", -1, 0),
+        ("Total Marginal Rate:", -1, 10),
+    ])
+
+    # Slot 138 holds $22,800 on this AMT worksheet. Only law60
+    # stores the percentage standard deduction rate there.
+    check_report(exe, "year,state,mstat,page,pwages,ltcg,idtl\n"
+                 "1999,0,1,40,10000,80000,5\n", [
+        ("Percentage Std Deduction:", -1, 0),
+        ("AMT Phaseout", -1, 0),
+    ])
+    for wages, label in ((60000, "Surtax on 15% bracket:"), (100000, "Exemption Surtax:")):
+        check_report(exe, f"year,state,mstat,page,pwages,idtl\n1988,0,1,40,{wages},5\n", [
+            (label, -1, 5),
+            ("Total Marginal Rate:", -1, 33),
         ])
 
 
@@ -2530,7 +2612,7 @@ TAX_CHECKS = (check_credit_counts, check_eitc, check_eitc_limits,
               check_mn_m1m, check_ny_itemized, check_cash_gift_ceiling, check_actc_rates,
               check_1976_credit_rates, check_elderly_thresholds, check_1983_86_brackets,
               check_2001_credit, check_eic_age_rates, check_early_care_rates,
-              check_dividend_rates,
+              check_verbose_rate_decomposition, check_dividend_rates,
               check_care_credit_limit, check_actc_amt, check_actc_payroll,
               check_ga_personal_exemptions, check_dc_schedule_h_limits,
               check_property_tax_options, check_dependent_additions, check_vehicle_addition)

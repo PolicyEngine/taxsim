@@ -20,9 +20,9 @@ taxsimid,year,state,mstat,page,sage,pwages,psemp,nonprop,ui,stcg,ltcg,gssi,rentp
 9,2009,50,1,70,0,0,-150,500,12000,-500,0,0,7250,2,44,1
 # 10. With all 2009 UI restored, $500 ordinary income gives $878.78.
 10,2009,50,1,70,0,0,-250,500,12250,-500,0,0,7250,2,44,1
-# 11. Same law as 9, $889.33. Missing 2009 Schedule I addback (#211).
+# 11. Schedule I restores $2,400. Same credit as row 9, $889.33.
 11,2009,50,1,70,0,0,-150,500,12000,-500,0,0,7250,2,0,0
-# 12. Same law as 10, $878.78. Missing 2009 Schedule I addback (#211).
+# 12. Schedule I restores $2,400. Same credit as row 10, $878.78.
 12,2009,50,1,70,0,0,-250,500,12250,-500,0,0,7250,2,0,0
 # 13. Replace row 1 UI with wages and Social Security, $901.64.
 13,2014,50,1,70,0,175,-150,500,0,-500,0,11825,7300,2,0,0

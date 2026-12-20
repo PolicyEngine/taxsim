@@ -170,7 +170,7 @@ c table A "for each exemption over 6" MI-1040-CR-7 Book
       stded = 0.                                                                
       dependent=d(105).gt.0d0
       call misubbase(d,c,law,flate,pension,unearned,divadj,schr,
-     &               fedagi,tol,sscln)
+     &               fedagi,tol,sscln,seded)
       agi=c(2)
       if(law.ge.1982.and.law.le.1986)agi=agi+c(32)                   
 
@@ -182,12 +182,8 @@ c Social Security benefits are not taxable in Michigan 1984+
       endif
 
 c Schedule 1 line 2 adds back the deduction taken federally.
-c Option 79 shifts Michigan law, but d(101) is the federal year.
       ficaded=0d0
-      if(law.ge.1998) then
-        ficaded=.5d0*c(175)
-        if(in(int(d(101)),2011,2012)) ficaded=c(214)
-      endif
+      if(law.ge.1998) ficaded=seded
 
 c MI-1040 exemptions. A dependent gets no regular exemption.
       num=int(d(7)+d(8)+d(9)+d(10))
@@ -310,8 +306,9 @@ c  solar energy credit
 c  regular property tax credit is refundable                                    
       ptax=0.                                                                   
       pcred=0.                                                                  
-c Non-negative total household resources 
-      hhy = max(0.d0,d(159)-.5*c(213))                                
+c MI-1040CR (2011 line 25, 2012 line 30) and MI-1040CR-7
+c subtract the federal SE deduction from household income.
+      hhy=max(0d0,d(159)-seded)
       hy=mrh*d(159)+(1-mrh)*hhy
       all = 0.d0                                                                
       all = pallow(law)                                                         
@@ -541,21 +538,11 @@ c fuelc3 is first line of table A in BOOK_MI-1040CR-7.pdf
       tbl2=0
 c     AGI               
 
-c Additions to income                                                           
-c Keep the heating credit's secaded separate from Schedule 1.
-      secaded=c(213)/2
-      ficaded=secaded
-      if(in(int(d(101)),2011,2012)) ficaded=c(214)
-      agi=c(2)+ficaded
-
-c Social Security benefits are not taxable in Michigan 1984+                         
-c      ssben=c(79)
-
-c MI AGI SchR income subtraction for elderly
+c Schedule 1 SE tax addition and Schedule R subtraction.
       dependent=d(105).gt.0d0
       call misubbase(d,c,law,flate,pension,capinc,divadj,schr,
-     &               fedagi,tol,sscln)
-      agi=agi-schr
+     &               fedagi,tol,sscln,seded)
+      agi=c(2)+seded-schr
 
 c MI-1040 line 9a is zero for a dependent. Worksheet 2 uses this
 c regular exemption, not the separate $1,500 on line 9e.
@@ -649,7 +636,9 @@ c leaves losses out.
       caplos=max(-3000d0/sep,min(0d0,d(68)+d(70)))
 c MI-1040CR line 20. Treat positive nonprop as taxable alimony.
 c Slot 159 excludes nonprop because state definitions differ.
-      hy=max(0d0,d(159)+busloss+caplos+max(0d0,d(21)))
+c MI-1040CR line 30 and MI-1040CR-7 both use the federal
+c deduction before testing the household resources limits.
+      hy=max(0d0,d(159)+busloss+caplos+max(0d0,d(21))-seded)
 c special old age property tax credit                                           
 c assume state equalized value of homestead less than 13500.                    
 c percentage for 2012+ for senior claimants                                     
@@ -707,7 +696,7 @@ c Standard Credit
       if(hy.lt.hhmaxhy) then               
          each=max(0,nexemp)
          xhh36=hhcrda(1,law)+each*hhcrda(2,law)
-         xhh37=max(0d0,.035d0*(hy-secaded))
+         xhh37=.035d0*hy
          hhstd=x47a(law)*max(0d0,xhh36-xhh37)
       else
          xhh36=0
@@ -813,7 +802,7 @@ c Caps are pended() from 23mi77.for (1994-2025).
       end
 
       subroutine misubbase(d,c,law,flate,pension,invest,divadj,schr,
-     &                     fedagi,tol,sscln)
+     &                     fedagi,tol,sscln,seded)
 c Income in federal AGI available for Michigan subtractions.
       implicit double precision (a-h,o-z)
       double precision invest,eblf
@@ -851,20 +840,20 @@ c 2001-02 c(179)'s raw d(12) cannot inject a spurious .001 mill.
 c A loss reduces AGI without offsetting deductible interest or
 c dividends (Schedule 1, 2024 line 28).
       if(law.ge.1997) invest=invest+max(0d0,c(6))
+c IRC 164(f) began in 1990. Option 79 shifts only Michigan law.
+      seded=0d0
+      if(iyr.ge.1990) seded=.5d0*c(175)
+      if(iyr.eq.2011.or.iyr.eq.2012) seded=c(214)
 c Remove the artificial dividend mill and replace single-precision
 c SE deduction before recomputing IRC 86 taxable Social Security.
       fedagi=c(2)-divadj
       seadj=0d0
       sescale=0d0
       if(iyr.ge.1990.and.c(175).gt.0d0.and.extnd(87).eq.0d0) then
-         ficaded=c(175)/2
          ssrate=.062d0
-         if(iyr.eq.2011.or.iyr.eq.2012) then
-            ficaded=c(214)
-            ssrate=.596d0*.104d0
-         endif
-         seadj=ficaded
-         sescale=ficaded
+         if(iyr.eq.2011.or.iyr.eq.2012) ssrate=.596d0*.104d0
+         seadj=seded
+         sescale=seded
          do k=1,2
             if(c(208+k).le.0d0) cycle
             se=c(218+k)

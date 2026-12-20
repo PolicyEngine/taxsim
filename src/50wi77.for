@@ -451,10 +451,26 @@ c
 c     AGI                                                                       
       agi=c(2)                                                             
       txp=d(7)                                                               
-c Schedule I restores the 2020 ARPA unemployment exclusion.
-      if(law.eq.2020) agi = agi + d(82) - c(78)                         
+c Keep the inputs for Form 1, EIC and Schedule H consistent.
+c nlaw restored the input omitted under option 49.
+      hd = d
+      hd(51) = d51
+      if(.not.ispuf) hd(12) = hd(12) - .001d0
+      i49 = int(extnd(49))
+      if(in(i49,1,255)) hd(i49) = 0.d0
+c Schedule I restores ARRA (2009) and ARPA (2020) unemployment
+c exclusions before Form 1 line 1. See 2009 Form 1, pp. 12-13.
+      ui = d(82)
+      uirest = 0.d0
+      if(law.eq.2009.or.law.eq.2020) then
+         ui = hd(82)
+         uirest = ui - c(78)
+         agi = agi + ui - c(78)
+      endif
       fagiwi = agi
 c Schedule SB unemployment compensation subtraction worksheet
+      phas = 0.d0
+      uitax = 0.d0
       if(law.eq.2021) then                                                      
          xl5 = 12000.d0                                                          
          if(mst.eq.2) xl5 = 18000.d0                                             
@@ -463,7 +479,6 @@ c Schedule SB unemployment compensation subtraction worksheet
          ucsubt = max(0.d0,d(82)-xl9)                                         
          agi = agi - ucsubt
       else
-         phas = 0.                                                                 
          if(mst.eq.2.or.mst.eq.5) phas = 18000.                                    
          if(mst.eq.1.or.mst.eq.4.or.mst.eq.7) phas = 12000.                        
 c For 2020 assume separate filers lived together. If dependents
@@ -473,8 +488,10 @@ c Leave agi paired with the full c(6) add-back on Schedule WD.
             phas = 0.d0
             fagiwi = fagiwi + max(0.d0,-c(6)-1500.d0)
          endif
-         if(d(82).gt.0) agi = agi - d(82) +
-     &       min(d(82),.5d0*max(0.d0,fagiwi-phas-c(79)-d(22)))
+         if(ui.gt.0.d0) then
+            uitax = min(ui,.5d0*max(0.d0,fagiwi-phas-c(79)-d(22)))
+            agi = agi - ui + uitax
+         endif
       endif
 c A dependent has no self exemption but counts as one filer.
       filers = max(1.d0,txp)
@@ -515,20 +532,36 @@ c Social Security benefits in AGI are not taxable for 1984,1985
      &        agi = agi - max(0.0d0,c(79)-d(91)/2)                      
 c New for 2008: Social Security benefits are not taxable in WI                  
       if(law.ge.2008) agi = agi - c(79)                                    
-c     Retirement Income subtraction (introduced in 2009)
-      if(law.ge.2021) then
-         agimax = 15.d3
-         if(mst.eq.2) agimax = 30.d3
-         if(c(2).lt.agimax) then
-            rinc1 = 0.d0
-            rinc2 = 0.d0
-            if(mst.eq.2) then
-               if(int(d(205)).ge.65) rinc1=min(5.d3,d(20)/2)
-               if(int(d(206)).ge.65) rinc2=min(5.d3,d(20)/2)
-            else
-               if(int(d(205)).ge.65) rinc1=min(5.d3,d(20))
+c Form 1 code 26, then Schedule SB line 17. Wis. Stat.
+c 71.05(1)(ae) through 2020 and 71.05(6)(b)54 thereafter.
+c Assume taxable pensions and IRAs qualify and split equally
+c on joint returns. For separate returns assume the other
+c spouse has no income for the combined federal AGI test.
+      retded = 0.d0
+      rinc = 0.d0
+      agimax = 15000.d0
+      if(law.ge.2009) then
+         if(mst.eq.2.or.d(3).eq.2.d0) agimax = 30000.d0
+         rshare = min(5000.d0,max(0.d0,hd(20)+hd(72))/filers)
+         if(hd(205).ge.65.d0) rinc = rshare
+         if(mst.eq.2.and.hd(206).ge.65.d0) rinc = rinc + rshare
+         if(rinc.gt.0.d0) then
+c Form 1 federal AGI includes taxable Social Security. Schedule I
+c line 5 in 2009 refigures IRC 86 after restoring UI. In 2020
+c law87 already used full UI in the benefits worksheet.
+            fagi = cleanfagi(d,c) + (fagiwi-c(2))
+            if(law.eq.2009.and.uirest.gt.0.d0.and.
+     &         c(84).gt.0.d0.and.c(227).eq.0.d0) then
+               fagi = fagiwi - c(79) - eicdiv()
+               excess = max(0.d0,fagi+.5d0*c(84)-c(203))
+               band = filing(mst,9000.,12000.,9000.,0.)
+               fagi = fagi + min(.85d0*c(84),
+     &            .5d0*min(c(84),excess,band)
+     &            + .85d0*max(0.d0,excess-band))
             endif
-            agi = agi - rinc1 - rinc2
+            atol = childtol(d,c,law,.false.,0.d0)
+            if(fagi.lt.agimax-atol) retded = rinc
+            agi = agi - retded
          endif
       endif
 c new in 1998 Tuition Expenses subtraction                                      
@@ -1169,7 +1202,7 @@ c for the Wisconsin percentage. Leave the federal return alone.
       endif
 c For 2020, the Schedule I add-back can only reduce the federal
 c EIC through its phaseout. Use AGI before the SB subtraction.
-      if(law.eq.2020.and.d(82).gt.c(78).and.
+      if(law.eq.2020.and.uirest.gt.0.d0.and.
      &   eicfed.gt.0.d0.and.ieic.gt.0) then
 c Form 1 line 27 uses the federal EIC column, single for dependents.
 c https://www.revenue.wi.gov/TaxForms2020/2020-Form1-inst.pdf#page=28
@@ -1182,9 +1215,6 @@ c Recompute both EIC table lookups. Federal c(59) is continuous.
 c Use law87 earnings without nonprop and AGI before Schedule SB.
 c https://www.irs.gov/pub/irs-prior/p596--2020.pdf#page=31
 c https://www.irs.gov/pub/irs-drop/rp-19-44.pdf#page=10
-            hd=d
-            i49=int(extnd(49))
-            if(in(i49,1,255)) hd(i49)=0d0
             earn=dnint(hd(11)+hd(17)+hd(211)+hd(214)
      &                 +hd(212)+hd(215)-.5d0*c(175))
             high=max(earn,dnint(fagiwi-eicdiv()))
@@ -1335,10 +1365,9 @@ c Wisconsin eliminates AMT, effective for tax years beginning after December 31,
       else if(law.eq.1986) then                                                 
         amt=max(0.0d0,.55*c(70))                                           
       else if(law.ge.1987.and.law.le.2018) then                                 
-        alminy=c(69)-d(22)-c(79)                                   
-c unemployment compensation subtraction                                         
-        if(d(82).gt.0) alminy = alminy - d(82) +                          
-     &  min(d(82),.5*max(0.0d0,c(2)-phas-c(79)-d(22)))          
+c Schedule MT uses the same UI and retirement adjustments.
+        alminy = c(69)-d(22)-c(79)+uirest-retded
+        if(ui.gt.0.d0) alminy = alminy - ui + uitax
 c capital gain subtraction                                                      
         if(d(68).ge.0.) then                                                 
          alminy = alminy +(ltg(law)*max(d(70),0.0d0))                        
@@ -1375,13 +1404,7 @@ c     endif
 c     Refundable Credits                          
 c  9.  Wisconsin Homestead Credit                                               
 c Wis. Stat. 71.09(7)(a), then 71.52(5)-(6). Rebuild household
-c income without the dividend increment and honor option 49,
-c whose input nlaw has already restored.
-      hd = d
-      hd(51) = d51
-      if(.not.ispuf) hd(12) = hd(12) - .001d0
-      i49 = int(extnd(49))
-      if(in(i49,1,255)) hd(i49) = 0.d0
+c income from the adjusted inputs used for Form 1.
 c Federal AGI contains the dividend increment unless suppressed
 c or removed federally by law60/law79 (<=1986) or law87 (2001-02).
       bump = .001d0
@@ -1585,6 +1608,8 @@ c and adjustments with the original property income.
      &           + hd(72)+c(151)+sum(hd(74:79))+sum(hd(211:215))
      &           + hd(224)+c(78)-hadj
         endif
+c Restore the 2009 exclusion after either federal calculation.
+        before = before + uirest
 c Schedule WD line 28 omits capital transactions. Refigure the
 c Form 1 unemployment worksheet and the taxable benefits using
 c that base. Wisconsin retained IRC 86 as of December 1992 until
@@ -1599,12 +1624,10 @@ c c(203) is law87's filing threshold, including option 17.
           if(extnd(86).gt.0.d0.and.sep.eq.2) hss = hd(92)
           wiord = wiord + hss
         endif
-c 71.05(1)(ae) applies from 2009. Assume qualifying pensions
-c split equally on joint returns. Gross pensions remain in H.
+c Use the same retirement amounts as Form 1. Gross pensions
+c remain in H, but only taxable pensions can offset losses.
         if(law.ge.2009) then
-c law87: use taxable UI and Social Security, allowed rental
-c income, adjustments and the capital loss after its limit.
-c The pension limit uses actual federal AGI including capital
+c The pension limit uses Form 1 line 1 including capital
 c transactions. Even the artificial dividend can change c(79).
 c Refigure the taxable share on the corrected federal base
 c (IRC 86). Under option 86 retain supplied separate benefits.
@@ -1623,17 +1646,8 @@ c (IRC 86). Under option 86 retain supplied separate benefits.
           atol = errfac*(shared + capscale + abs(hd(21))
      &         + abs(hd(22)) + abs(hd(24)) + abs(hd(224))
      &         + abs(c(151)) + abs(c(78)) + abs(fedss)
-     &         + abs(hadj))
-c Separate returns use the couple's combined federal AGI.
-c Assume the unreported spouse has zero income. Only joint
-c filers split the pension.
-          agimax = 15000.d0
-          if(mst.eq.2.or.sep.eq.2) agimax = 30000.d0
-          if(fagi.lt.agimax-atol) then
-            rshare = min(5000.d0,max(0.d0,hd(20)+hd(72))/filers)
-            if(hd(205).ge.65.d0) wiord = wiord - rshare
-            if(mst.eq.2.and.hd(206).ge.65.d0) wiord = wiord - rshare
-          endif
+     &         + abs(hadj) + abs(uirest))
+          if(fagi.lt.agimax-atol) wiord = wiord - rinc
         endif
 c law87 includes distributions in c(5) and c(6) from 1997.
         caplss = -c(6)

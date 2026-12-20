@@ -226,8 +226,9 @@ deduction (`c(14)`, no direct CSV input). Exclude the positive balance.
 A net loss gives a zero exclusion and stays in income to the extent
 allowed. California's
 [2012 Schedule CA instructions, line 27](https://taxsim.nber.org/historical_state_tax_forms/CA/2012/2012%20Instructions%20for%20Schedule%20CA%20%28540%29%20--%20California%20Adjustments%20%E2%80%94%20Residents%20-%2012_540cains.pdf#page=5)
-retain the half deduction during the federal payroll tax holiday. The
-existing 2011–12 California AGI adjustment is approximate.
+retain the half deduction during the federal payroll tax holiday. In
+2011–12, add back the excess of the federal deduction (`c(214)`) over
+half the actual self-employment tax.
 
 | CSV inputs | Slots used once | Treatment |
 |---|---|---|

@@ -68,16 +68,13 @@ c Private pensions taxable???
       endif
       agi=agi-pent-pens
 
-c setax for 2011-2
-      if(law.eq.2011.or.law.eq.2012) then                                       
-         if(c(175).le.14204.) then                                         
-           agi = agi + .5751*(c(175)+d(44))                             
-         else                                                                  
-           agi = agi + .5*(c(175)+d(44)) + 1067                         
-         endif                                                                 
-      else                                                                      
-         agi = agi + .5*(c(175)+d(44))                                  
-      endif                      
+c Form 40 Part II omits SE tax. Schedule A line 6 takes it below
+c AGI. Reverse the federal deduction using the year before option 79.
+      if(in(int(d(101)),2011,2012)) then
+         agi=agi+c(214)
+      else
+         agi=agi+.5d0*(c(175)+d(44))
+      endif
 
 c The Capital Gains are treated similar to Federal Taxes,                       
 c except that all gains are taxable and all losses are deductible in the year in

@@ -1147,10 +1147,10 @@ c state limit once even when option 79 shifts the federal base.
          endif
       endif
       scale=gross+bscale
-c California did not conform to the 2011-12 payroll tax holiday.
-      if(law.eq.2011.or.law.eq.2012) then
-         adj=1067d0
-         if(c(175).le.14204d0) adj=(.5751d0-.5d0)*c(175)
+c Schedule CA (540) line 27, column B. Only half the actual SE tax
+c is deductible. The federal year determines the excess deduction.
+      if(iyr.eq.2011.or.iyr.eq.2012) then
+         adj=c(214)-.5d0*c(175)
          agi=agi+adj
          scale=scale+abs(adj)
       endif

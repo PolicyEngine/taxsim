@@ -395,7 +395,9 @@ c CREDITS
       twocrd = 0.                                                               
 
 c Spouse Tax Adjustment since 2000                                              
-      if(law.ge.2000.and.taxinc.gt.3000.and.mst.eq.2) then                      
+      if(law.ge.2000.and.taxinc.gt.3000.and.mst.eq.2) then                     
+         exclt=0d0
+         excls=0d0
          call splitagi(agi,exclt,excls,d,c,agit,agis)
          dedt=930
          deds=930

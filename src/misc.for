@@ -793,7 +793,7 @@ c option 86 supplied MFS benefits.
             endif
             mstat=int(d(2))
             if(i49.eq.2) mstat=0
-            span=filing(mstat,9000.,12000.,9000.,0.)/flate
+            span=filing(jstat(mstat),9000.,12000.,9000.,0.)/flate
             ss=min(.85d0*ssa,.5d0*min(prov,span,ssa)
      &         +.85d0*max(0d0,prov-span))
          endif

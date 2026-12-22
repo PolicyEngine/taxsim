@@ -381,6 +381,7 @@ savecare	earnmin.for
 eicage	eicage.for
 eitcr	eitcr.for
 filing	filing.for
+jstat	filing.for
 bnmls	getline.for
 getline	getline.for
 testgetline	getline.for

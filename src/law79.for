@@ -18,7 +18,6 @@ c
       dimension eas(1977:1981),eam(1977:1981),eah(1977:1981),                   
      & easep(1977:1981)                                                         
       logical in,eok2,eok3,eicok,eictab,spitem
-      common/xcom/x(55)
       common /tab84/ toptab(49,1984:1986),tmrtab(49),
      &               acctab(50,1984:1986),ibeg(3)
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,              
@@ -119,7 +118,7 @@ c total income through d17. S corporation income stays separate.
       keogh = min(d(28),kghlim)                                              
       iramax = 3000./sepret                                                     
       if (lawyr.ge.1981) iramax = 4000./sepret                                  
-      if (nfile.ne.2) iramax = iramax/2.                                        
+      if (nfile.ne.2.or.mstat.eq.5) iramax = iramax/2.
       busnet = max(0.0d0,bus-keogh)                                             
       iralim = min(d(11)+busnet,iramax)                                      
       ira = min(d(29),iralim)                                                
@@ -210,9 +209,8 @@ c
       dss = 0.
       if (lawyr.ge.1984.and.ssa.gt.0.) then                                     
          ssbase = agi+.5*ssa+twoded                                             
-         ssexcl = filing(mstat,25000.,32000.,25000.,0.)                         
-         if(extnd(17).ne.0.0d0) ssexcl =                                        
-     &    filing(mstat,25000.,32000.,25000.,0.)*xndxa(lawyr)/xndxa(1984)        
+         ssexcl = filing(jstat(mstat),25000.,32000.,25000.,0.)
+         if(extnd(17).ne.0.0d0) ssexcl = ssexcl*xndxa(lawyr)/xndxa(1984)
          if(ssbase.ge.ssexcl.and.ssbase.lt.ssexcl+ssa) dss=.5d0
          ssbase = max(0.0d0,ssbase-ssexcl)
          ssagi = min(.5*ssa,.5*ssbase)                                          
@@ -274,13 +272,8 @@ c Section 163(d) as amended by the Tax Reform Act of 1976.
       deduc = edical+polcon+d(50)+d(51)+d(52)+
      &            d(53)+d(54)+d(55)+dedint+
      &            casu+d(63)+d(66)                                        
-c The first threshold is the zero bracket amount. CSV maps a
-c qualifying widow(er) with a child to head of household, but
-c Schedule Y and Form 6251 give them the joint amounts.
+c The first threshold is the zero bracket amount.
       nsch = nfile
-      if (lawyr.ge.1985.and.isexe.and.mstat.eq.4) then
-         if (x(4).eq.5.d0) nsch = 2
-      endif
       zbr = 2300.d0
       if (nfile.eq.2) zbr = 3400.d0/sepret
       if (lawyr.ge.1984) zbr = toptab(ibeg(nsch)+1,lawyr)/sepret
@@ -398,7 +391,8 @@ c SS benefits marginal rate
       pssa=0.                                                                   
       rssa=0.                                                                   
       if(ssagi.gt.0.and.ssa.gt.ssbase.and.                                      
-     &agi+.5*ssa+twoded.gt.filing(mstat,25000.,32000.,25000.,0.)) then          
+     &agi+.5*ssa+twoded.gt.
+     &filing(jstat(mstat),25000.,32000.,25000.,0.)) then
         pssa=1.                                                                 
         rssa=.5*rgrate                                                          
       endif                                                                     
@@ -1267,8 +1261,7 @@ c         credm = chcr+candid+elder+d(38)
          tax=tax+almtax                                                         
       endif                                                                     
       if (lawyr.ge.1983) then                                                   
-         if (mstat.eq.1.or.(mstat.eq.4.and.nsch.eq.3).or.
-     &       mstat.eq.7) then
+         if (mstat.eq.1.or.mstat.eq.4.or.mstat.eq.7) then
           offset = 30000.                                                       
          else                                                                   
           offset = 40000./sepret                                                

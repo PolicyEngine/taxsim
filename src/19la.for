@@ -604,7 +604,7 @@ c SSB in agi
 c d(41) holds nontaxable transfers. They do not count as income
 c for the Social Security benefits worksheet under section 86.
          ymod = agi+.5*ssa
-         ssexcl = filing(mstat,25000.,32000.,25000.,0.)
+         ssexcl = filing(jstat(mstat),25000.,32000.,25000.,0.)
          call ssbenefits(lawyr,mstat,ssa,ymod,ssexcl,xlin9,
      &                   ssagi,ssrate)
 c Option 86 supplies fixed benefits on separate returns.
@@ -987,7 +987,7 @@ c Form 6251 Part III, same separate 15% limits as tax01.
             if(lawyr.ge.2026) topbrk=306850d0*xndx/xndxa(2026)
          elseif(mstat.eq.4) then
             topbrk=topbrka(3,lawyr)
-         elseif(mstat.eq.2) then 
+         elseif(mstat.eq.2.or.mstat.eq.5) then
             topbrk=topbrka(2,lawyr)
          else
             topbrk=topbrka(1,lawyr)
@@ -1437,7 +1437,8 @@ c Credit if no AMT
       dicare=0                                                                
 c 2013+ Additional Medicare tax on "unearned" Investment Income                 
       thres = 200000.d0                                                    
-      if(mstat.eq.2.or.sepret.eq.2) thres = 250000.d0/sepret
+      if(mstat.eq.2.or.mstat.eq.5.or.sepret.eq.2)
+     &   thres = 250000.d0/sepret
       agi8960=agi-min(.001d0,max(0d0,d(12)))
       if(agi8960.gt.thres) then
 c Form 8960 line 4a uses the Schedule E income on Schedule 1.

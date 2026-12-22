@@ -14,4 +14,4 @@ From 2023 Iowa starts with federal taxable income, which already includes the re
 
 The refund still raises federal AGI, so it can reduce credits that use it. In New York these include the household credit and the Empire State child credit.
 
-Option 49 set to 22 leaves the refund out of federal income. These three routines then make no adjustment for it.
+Option 49 set to 22 leaves the refund out of federal income. These three routines then make no adjustment for it. In South Carolina that holds for 1977–2021 too, because the older years share a routine with the 2022 rebate.

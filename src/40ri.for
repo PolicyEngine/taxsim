@@ -13,6 +13,7 @@ c so far only eitcr has been updated per str. drf 28sep2024
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       dimension d(255),c(255),rate(1977:2000),aif(2002:last)            
       dimension r93mid(4),r93exc(4),r93top(4),r93pay(2,4)
+      dimension phout(2,2011:2021)
       dimension tabs77(2,6),tabm77(2,5),tabs84(2,6),tabm84(2,5)                 
       dimension tabs88(2,5),tabm88(2,5),tabs99(2,5),tabm99(2,5)                 
       dimension tabs21(2,5),tabm21(2,5),tabs22(2,5),tabm22(2,5)
@@ -79,6 +80,12 @@ c "the rhode island percentage is" in instructions
       data eicpr/                                                               
      & 2*.05d0,    .1d0,   9*.15d0,.1d0,.125d0,6*.15d0,.15d0,
      5 las*.16/                   
+c Exemption and standard deduction worksheets: the income where the
+c phase-out starts, and the size of each 20 percent step. 2015 and
+c 2019-21 also in the Division's inflation advisories.
+      data phout/175000,5000, 181900,5200, 186550,5350, 189700,5400,
+     5 192700,5500, 193600,5550, 195150,5550, 199000,5700,
+     9 203850,5800, 207700,5950, 210750,6000/
       data stnds/                                                               
      &     4750.0d0,  4850.0d0,  5000.0d0,  5150.0d0,  5350.0d0,                
      &     5450.0d0,  5700.0d0,  5700.0d0,  7500.0d0,  7800.0d0,  
@@ -386,18 +393,13 @@ c the elimination of additional st ded schedules
             stded = stndm(law)                                                  
         endif                                                                   
         exemp = c(68)*xmp(law)                                  
-        divisor=aif(law)*(195d3-175d3)/4d0
-        divisor=50*int(divisor/50d0)
-        quot=(agi-aif(law)*175000d0)/divisor
-        if(law.eq.2021) quot=(agi-210750.002d0+.1d-4)/6000d0
-        ratio=max(0d0,quot)
-        if(int(extnd(30)).eq.1) ratio=real(ceil(ratio))
+        ratio=risteps(agi-c(2)+fagi,phout(1,law),phout(2,law))
         ratio=max(.0d0,1-ratio*.2d0)
         stded = ratio*stded                                         
         exemp = ratio*exemp                
 c RI-1040 worksheets for 2011-21 use the single amount for
 c separate returns. Half the joint amount is $25 too high in 2014.
-        if(sep.eq.2.and.d(8).gt.0) then
+        if(sep.eq.2) then
            stded = ratio*stnds(law)
            deduc = stded
         else
@@ -705,11 +707,10 @@ c Apply the pension limit per qualifying recipient.
       endif                                                                   
       exemp = c(68)*xmp(law)                                  
       divisor=stdpoa(2,law)
-      exc=max(0d0,c(2)-stdpoa(1,law))
+      exc=max(0d0,fagi-stdpoa(1,law))
       if(exc.gt.0d0) then 
-         quot=exc/divisor
-         ratio=max(0d0,quot)
-         if(int(extnd(30)).eq.1) ratio=real(ceil(ratio))
+         quot=risteps(fagi,stdpoa(1,law),divisor)
+         ratio=quot
          ratio=max(.0d0,1-ratio*.2d0)
          stded = ratio*stded                                         
          exemp = ratio*exemp
@@ -719,7 +720,7 @@ c Apply the pension limit per qualifying recipient.
       endif                
       deduc = stded/sep                                                       
 c Report the deduction actually used on a separate return.
-      if(sep.eq.2.and.d(8).gt.0) stded=deduc
+      if(sep.eq.2) stded=deduc
       taxinc = max(0.0d0,agi-deduc-exemp)
       tab(1,1)=b1(law)
       tab(2,1)=3.75d0
@@ -786,4 +787,17 @@ c ($87,500 on a separate return).
       double precision function ritent(excess,sep)
       implicit double precision(a-h,o-z)
       ritent=.065d0*excess+.005d0*max(0d0,excess-175000d0/sep)
+      end
+
+c Steps of the exemption and standard deduction phase-out. The
+c worksheets round a fraction up to the next whole number, so
+c option 88 does. Income is tested in whole cents without the
+c $.001 dividend. The default stays smooth.
+      double precision function risteps(agi,start,step)
+      implicit double precision(a-h,o-z)
+      common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
+     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
+      exc=agi-start
+      if(int(extnd(88)).eq.1) exc=anint(exc*100d0)/100d0
+      risteps=ceil(max(0d0,exc)/step)
       end

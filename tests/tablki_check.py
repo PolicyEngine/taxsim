@@ -1,14 +1,18 @@
 #!/usr/bin/env python3
 """Property check for tablki (src/00util.for), the interpolating table lookup.
 
-tablki(table, n, y) selects the first threshold strictly above y.
-For random rising, falling and mixed tables with one to three trailing
-sentinels, check that:
+tablki(table, n, y) selects the first threshold strictly above y. The table
+holds the amount up to each threshold. For random rising, falling and mixed
+tables with one to three trailing sentinels, check that by default:
 - below table(1,1) the result is table(2,1);
-- from the last finite threshold on, the first sentinel's amount applies;
-- inside a finite band, preserve the existing interpolation from the
-  smaller amount to the larger amount, regardless of table order;
-- with option 88 the result is table(2,k) in band k.
+- at each finite threshold but the last the result is that threshold's
+  amount, approached from both sides, so nothing jumps;
+- inside a band the result moves in a straight line from the amount below to
+  the band's own amount, so it stays between the two and never rises in a
+  falling table;
+- at the last finite threshold the result steps to the first sentinel's
+  amount, because an open-ended band has no width to interpolate over.
+With option 88 the result is exactly table(2,k) in band k.
 
 Usage: python3 tests/tablki_check.py   (needs gfortran, or FC)
 """
@@ -78,14 +82,16 @@ def make_tables(rng):
 
 
 def points(th):
+    """Return sorted incomes and, for each, its band (0-based index in th)."""
     n = th.index(1e20)
     ys = [th[0] - 100.0]
-    for k in range(1, n):               # band k+1 in Fortran numbering
+    for k in range(1, n):
         lo, hi = th[k - 1], th[k]
-        ys += [lo, lo + 0.25 * (hi - lo), lo + 0.5 * (hi - lo),
+        ys += [math.nextafter(lo, 0), lo, math.nextafter(lo, math.inf),
+               lo + 0.25 * (hi - lo), lo + 0.5 * (hi - lo),
                lo + 0.75 * (hi - lo), hi - 1e-6]
-    ys += [th[n - 1], th[n - 1] + 1, th[n - 1] + 100000]
-    return ys
+    ys += [math.nextafter(th[n - 1], 0), th[n - 1], th[n - 1] + 1, th[n - 1] + 100000]
+    return [(y, next(k for k, t in enumerate(th) if y < t)) for y in ys]
 
 
 def main():
@@ -103,7 +109,7 @@ def main():
                 lines.append("%d %d" % (len(th), opt))
                 lines.append(" ".join("%r %r" % (a, b) for a, b in zip(th, amt)))
                 lines.append("%d" % len(ys))
-                lines += ["%r" % y for y in ys]
+                lines += ["%r" % y for y, _ in ys]
                 cases.append((opt, th, amt, ys))
         out = subprocess.run([exe], input="\n".join(lines) + "\n",
                              capture_output=True, text=True, check=True)
@@ -115,26 +121,34 @@ def main():
         got = vals[pos:pos + len(ys)]
         pos += len(ys)
         n = th.index(1e20)
+        eps = 1e-12 * max(abs(a) for a in amt)
 
         def bad(msg):
             failed.add(id(th) * 2 + opt)
             errors.append("opt88=%d table=%s amounts=%s: %s" % (
                 opt, th, [round(a, 4) for a in amt], msg))
 
-        if got[0] != amt[0]:
-            bad("below the first threshold %r, expected %r" % (got[0], amt[0]))
-        if any(v != amt[n] for v in got[-3:]):
-            bad("open-ended band: %r, expected %r" % (got[-3:], amt[n]))
-        i = 1
-        for k in range(1, n):
-            lo, hi = sorted((amt[k - 1], amt[k]))
-            while ys[i] < th[k]:
-                w = (ys[i] - th[k - 1]) / (th[k] - th[k - 1])
-                expected = amt[k] if opt else lo + w * (hi - lo)
-                if not math.isclose(got[i], expected, rel_tol=1e-12, abs_tol=1e-12):
-                    bad("band %d at %r: %r, expected %r" % (
-                        k + 1, ys[i], got[i], expected))
-                i += 1
+        previous = None
+        for (y, k), v in zip(ys, got):
+            if opt or k in (0, n):
+                # The first band, the open-ended one and option 88 are exact.
+                if v != amt[k]:
+                    bad("%r at %r, expected exactly %r" % (v, y, amt[k]))
+            else:
+                a, b = amt[k - 1], amt[k]
+                expected = a + (y - th[k - 1]) / (th[k] - th[k - 1]) * (b - a)
+                if y == th[k - 1] and v != a:
+                    bad("%r at the threshold %r, expected %r" % (v, y, a))
+                if abs(v - expected) > eps:
+                    bad("band %d at %r: %r, expected %r" % (k + 1, y, v, expected))
+                if not min(a, b) - eps <= v <= max(a, b) + eps:
+                    bad("%r at %r is outside %r to %r" % (v, y, a, b))
+            # Adjacent doubles on either side of a threshold, except the
+            # last one, give the same amount.
+            if not opt and previous is not None and previous[0] == k - 1 < n - 1:
+                if abs(v - previous[1]) > eps:
+                    bad("jumps from %r to %r at %r" % (previous[1], v, th[k - 1]))
+            previous = k, v
     if errors:
         print("tablki: %d of %d tables fail" % (len(failed), len(cases)))
         for e in errors[:10]:

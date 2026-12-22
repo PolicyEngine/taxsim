@@ -1,0 +1,17 @@
+taxsimid,year,state,mstat,page,sage,depx,dep13,dep17,dep18,pwages,idtl
+# A supplied dep18=0 excludes the dependent from all three EIC counts.
+1,2021,9,1,30,0,1,0,0,0,20000,2
+2,2020,15,2,30,30,1,0,0,0,20000,2
+3,2018,50,2,30,30,1,0,0,0,20000,2
+# Counts alone cannot establish age 65. Only the child earns $440.
+4,2024,22,1,30,0,1,0,0,0,43000,2
+5,2024,22,1,30,0,2,1,1,1,43000,2
+# WI uses one qualifying child even with a second older dependent.
+# Four percent of $3995/$4213/$4328. See the dep13-only batch too.
+6,2023,50,2,30,30,2,1,1,1,20000,2
+7,2024,50,2,30,30,2,1,1,1,20000,2
+8,2025,50,2,30,30,2,1,1,1,20000,2
+# Before 1992 the age gap cannot be inferred from counts alone.
+# One child gets 5% of $910. Explicit zero in 2021 IN gives $41.
+9,1989,50,2,45,45,2,1,1,1,10000,2
+10,2021,15,2,30,30,1,0,0,0,10000,2

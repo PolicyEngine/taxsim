@@ -1,4 +1,4 @@
-! Neither 2016 nor 2026 reaches povertf through an active CSV calculation.
+! Kentucky uses 2016 under option 88. Test 2026 directly as well.
 ! gfortran -fdefault-real-8 -fdefault-double-8 -fcheck=bounds tests/povertf.f90 src/povertf.for -o build/test-povertf
 program test_povertf
   implicit none
@@ -10,9 +10,17 @@ program test_povertf
 
   ! HHS annual guidelines for the contiguous states and DC, households of 1-10.
   ! https://aspe.hhs.gov/POVERTY/figures-fed-reg.shtml
-  ! 81 FR 4036 (2016) through Federal Register document 2026-00755.
+  ! 77 FR 4034 (2012) through Federal Register document 2026-00755.
   ! Sizes 9 and 10 use each notice's increment above eight persons.
-  integer, parameter :: hhs(10, 2016:2026) = reshape([ &
+  integer, parameter :: hhs(10, 2012:2026) = reshape([ &
+    11170, 15130, 19090, 23050, 27010, 30970, 34930, 38890, 42850, &
+    46810, & ! 2012
+    11490, 15510, 19530, 23550, 27570, 31590, 35610, 39630, 43650, &
+    47670, & ! 2013
+    11670, 15730, 19790, 23850, 27910, 31970, 36030, 40090, 44150, &
+    48210, & ! 2014
+    11770, 15930, 20090, 24250, 28410, 32570, 36730, 40890, 45050, &
+    49210, & ! 2015
     11880, 16020, 20160, 24300, 28440, 32580, 36730, 40890, 45050, 49210, & ! 2016
     12060, 16240, 20420, 24600, 28780, 32960, 37140, 41320, 45500, 49680, & ! 2017
     12140, 16460, 20780, 25100, 29420, 33740, 38060, 42380, 46700, 51020, & ! 2018
@@ -24,7 +32,7 @@ program test_povertf
     15060, 20440, 25820, 31200, 36580, 41960, 47340, 52720, 58100, 63480, & ! 2024
     15650, 21150, 26650, 32150, 37650, 43150, 48650, 54150, 59650, 65150, & ! 2025
     15960, 21640, 27320, 33000, 38680, 44360, 50040, 55720, 61400, 67080  & ! 2026
-  ], [10, 11])
+  ], [10, 15])
 
   projecting = .false.
   do year = lbound(hhs, 2), ubound(hhs, 2)

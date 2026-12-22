@@ -1,0 +1,1 @@
+Cash gifts to charity are deductible up to 60% of federal adjusted gross income from 2018 through 2025, and up to all of it in 2020 and 2021. TAXSIM stopped at 50% outside 2020 and 2021. California keeps its 50% limit, and Arkansas and Alabama apply the limits to their own adjusted gross income.

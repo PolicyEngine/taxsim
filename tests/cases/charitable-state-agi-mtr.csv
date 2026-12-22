@@ -23,8 +23,7 @@ taxsimid,year,state,mstat,page,sage,pwages,psemp,ssemp,otherprop,nonprop,dividen
 # At $100,000 AR AGI, the $60,000 deduction replaces $2,200, moving
 # from $97,800 to $40,000 across the high and middle schedules.
 # Option 49=12 omits dividends federally but restores them for the state.
-# In these synthetic controls only, the qualified amount left in the
-# federal calculation covers all taxable income at 0%. Interest controls
+# Federal tax then falls on the $30,000 of wages alone. Interest controls
 # use option 51=2 to itemize even on the no-gift pass.
 # 1. Joint business net of spouse loss. Allow $28,071.85 federal,
 # $30,000 on $50,000 AR AGI. Joint filing, 10% federal band.
@@ -40,14 +39,15 @@ taxsimid,year,state,mstat,page,sage,pwages,psemp,ssemp,otherprop,nonprop,dividen
 # Federal $1,307.00 saved, frate -4.36%. AR $1,607.57 saved, srate -5.36%.
 3,2020,4,1,40,0,0,1000000,0,0,-950000,0,0,0,0,0,0,58,52,30000,0,0,2
 # 4. Restored dividend. Allow $30,000 federal, $60,000 on $100,000 AR AGI.
-# Federal $0.00 saved, frate 0.00%. AR $4,053.30 saved, srate -6.76%.
+# Federal $1,914.50 saved, frate -3.19%. AR $4,053.30 saved, srate -6.76%.
 4,2020,4,1,40,0,30000,0,0,0,0,70000,0,0,0,0,0,58,52,60000,49,12,2
 # 5. Profit before SE tax deduction. Allow $92,935.23 federal,
 # $95,000 on $100,000 AL AGI. Both taxable incomes fall to zero.
 # Federal $9,964.20 saved, frate -10.49%. AL $3,680.31 saved, srate -3.87%.
 5,2020,1,1,40,0,0,100000,0,0,0,0,0,0,0,0,0,58,52,95000,0,0,2
 # 6. Restored dividend. Allow $30,000 federal, $60,000 on $100,000 AL AGI.
-# Federal $0.00 saved, frate 0.00%. AL $3,000.00 saved, srate -5.00%.
+# Federal $1,914.50 saved, frate -3.19%. AL $3,000 less 5% of that,
+# $2,904.28 saved, srate -4.84%.
 6,2020,1,1,40,0,30000,0,0,0,0,70000,0,0,0,0,0,58,52,60000,49,12,2
 # 7. Wage control for 1. Both allow $30,000 on $50,000,
 # crossing the federal 12% and 10% bands.
@@ -72,13 +72,11 @@ taxsimid,year,state,mstat,page,sage,pwages,psemp,ssemp,otherprop,nonprop,dividen
 # Federal itemized income crosses the 24%, 22% and 12% bands.
 # Federal $12,723.76 saved, frate -21.21%. AL $2,363.81 saved, srate -3.94%.
 12,2020,1,1,40,0,30000,0,0,0,0,0,70000,0,0,0,0,58,52,60000,51,2,2
-# 2021. Form 1040 line 12b applies only to nonitemizers. TAXSIM adds
-# up to $300 per adult to itemizer income. Differences are flagged below.
+# 2021. Form 1040 line 12b applies only to nonitemizers.
 # https://www.irs.gov/pub/irs-prior/i1040gi--2021.pdf#page=32
 # 101. Joint business net of spouse loss. Allow $27,755.65 federal,
 # $30,000 on $50,000 AR AGI. Joint filing, 10% federal band.
 # Federal $212.45 saved, frate -0.71%. AR $1,461.32 saved, srate -4.87%.
-# TAXSIM with the 2021 itemizer add-back gives frate -0.70%.
 101,2021,4,2,40,40,0,1000000,-950000,0,0,0,0,0,0,0,0,58,52,30000,0,0,2
 # 102. Fully deductible property loss. Allow $12,798.71 federal,
 # $15,000 on $25,000 AR AGI. Federal 10% band.
@@ -89,43 +87,38 @@ taxsimid,year,state,mstat,page,sage,pwages,psemp,ssemp,otherprop,nonprop,dividen
 # Federal $1,260.74 saved, frate -4.20%. AR $1,591.12 saved, srate -5.30%.
 103,2021,4,1,40,0,0,1000000,0,0,-950000,0,0,0,0,0,0,58,52,30000,0,0,2
 # 104. Restored dividend. Allow $30,000 federal, $60,000 on $100,000 AR AGI.
-# Federal $0.00 saved, frate 0.00%. AR $3,959.95 saved, srate -6.60%.
+# Federal $1,895.00 saved, frate -3.16%. AR $3,959.95 saved, srate -6.60%.
 104,2021,4,1,40,0,30000,0,0,0,0,70000,0,0,0,0,0,58,52,60000,49,12,2
 # 105. Profit before SE tax deduction. Allow $92,935.23 federal,
 # $95,000 on $100,000 AL AGI. Both taxable incomes fall to zero.
 # Federal $9,896.30 saved, frate -10.42%. AL $3,683.71 saved, srate -3.88%.
 105,2021,1,1,40,0,0,100000,0,0,0,0,0,0,0,0,0,58,52,95000,0,0,2
 # 106. Restored dividend. Allow $30,000 federal, $60,000 on $100,000 AL AGI.
-# Federal $0.00 saved, frate 0.00%. AL $3,000.00 saved, srate -5.00%.
+# Federal $1,895.00 saved, frate -3.16%. AL $3,000 less 5% of that,
+# $2,905.25 saved, srate -4.84%.
 106,2021,1,1,40,0,30000,0,0,0,0,70000,0,0,0,0,0,58,52,60000,49,12,2
 # 107. Wage control for 101. Both allow $30,000 on $50,000,
 # crossing the federal 12% and 10% bands.
 # Federal $671.89 saved, frate -2.24%. AR $1,461.32 saved, srate -4.87%.
-# TAXSIM with the 2021 itemizer add-back gives frate -2.04%.
 107,2021,4,2,40,40,50000,0,0,0,0,0,0,0,0,0,0,58,52,30000,0,0,2
 # 108. Wage control for 102. Both allow $15,000 on $25,000,
 # crossing the federal 12% and 10% bands.
 # Federal $344.43 saved, frate -2.30%. AR $418.00 saved, srate -2.79%.
-# TAXSIM with the 2021 itemizer add-back gives frate -2.10%.
 108,2021,4,1,40,0,250000,0,0,-225000,0,0,0,0,0,0,0,58,52,15000,0,0,2
 # 109. Wage control for 103. Both allow $30,000 on $50,000 at 12% federal.
 # Federal $2,182.00 saved, frate -7.27%. AR $1,591.12 saved, srate -5.30%.
-# TAXSIM with the 2021 itemizer add-back gives frate -7.15%.
 109,2021,4,1,40,0,1000000,0,0,0,-950000,0,0,0,0,0,0,58,52,30000,0,0,2
 # 110. Interest control for 104. Both allow $60,000 on $100,000.
 # Federal itemized income crosses the 24%, 22% and 12% bands.
 # Federal $12,285.56 saved, frate -20.48%. AR $3,959.95 saved, srate -6.60%.
-# TAXSIM with the 2021 itemizer add-back gives frate -20.42%.
 110,2021,4,1,40,0,30000,0,0,0,0,0,70000,0,0,0,0,58,52,60000,51,2,2
 # 111. Wage control for 105. Both allow $95,000 on $100,000.
 # AL reaches zero after the payroll deduction.
 # Federal $14,576.73 saved, frate -15.34%. AL $3,752.05 saved, srate -3.95%.
-# TAXSIM with the 2021 itemizer add-back gives frate -15.31%.
 111,2021,1,1,40,0,100000,0,0,0,0,0,0,0,0,0,0,58,52,95000,0,0,2
 # 112. Interest control for 106. Both allow $60,000 on $100,000.
 # Federal itemized income crosses the 24%, 22% and 12% bands.
 # Federal $12,666.05 saved, frate -21.11%. AL $2,366.69 saved, srate -3.94%.
-# TAXSIM with the 2021 itemizer add-back gives frate -21.05%, srate -3.95%.
 112,2021,1,1,40,0,30000,0,0,0,0,0,70000,0,0,0,0,58,52,60000,51,2,2
 # Ordinary years. Cap each $65,000 step at $60,000 federally.
 # AR excludes half the long gain. Only 0% gains remain taxable federally.
@@ -199,7 +192,6 @@ taxsimid,year,state,mstat,page,sage,pwages,psemp,ssemp,otherprop,nonprop,dividen
 # 1303. Cash step for 303. Both allow $20,000 in full. Federal
 # savings use the 22% band after the QBI adjustment.
 # Federal $1,996.50 saved, frate -9.98%. AR $1,599.95 saved, srate -8.00%.
-# TAXSIM with the 2021 itemizer add-back gives frate -9.72%.
 1303,2021,4,1,40,0,0,100000,0,0,0,0,0,0,0,0,0,58,52,20000,0,0,2
 # 303. Hold $20,000 fixed. Allow $27,880.57 federal and $30,000 AR.
 # AR saves 5.9% of $30,000, exactly 4.425% of the step (half up).
@@ -248,11 +240,9 @@ taxsimid,year,state,mstat,page,sage,pwages,psemp,ssemp,otherprop,nonprop,dividen
 404,2020,1,1,40,0,100000,0,0,0,0,0,0,0,0,0,0,58,52,65000,49,12,2
 # 405. Allow $65,000 federal and $60,000 AR.
 # Federal $11,192.05 saved, frate -17.22%. AR $3,959.95 saved, srate -6.09%.
-# TAXSIM with the 2021 itemizer add-back gives frate -17.16%.
 405,2021,4,1,40,0,100000,0,0,0,0,0,0,0,0,0,0,58,52,65000,49,12,2
 # 406. Allow $65,000 federal and $65,000 AL.
 # Federal $11,135.06 saved, frate -17.13%. AL $2,693.25 saved, srate -4.14%.
-# TAXSIM with the 2021 itemizer add-back gives frate -17.08%, srate -4.15%.
 406,2021,1,1,40,0,100000,0,0,0,0,0,0,0,0,0,0,58,52,65000,49,12,2
 # 407. Allow $60,000 federal and $60,000 AR.
 # Federal $9,412.37 saved, frate -14.48%. AR $2,568.47 saved, srate -3.95%.
@@ -305,12 +295,10 @@ taxsimid,year,state,mstat,page,sage,pwages,psemp,ssemp,otherprop,nonprop,dividen
 # 601. Joint profit net of spouse loss. Allow $27,755.65 federal
 # (10% band) and $30,000 on $50,000 AL AGI.
 # Federal $212.45 saved, frate -0.71%. AL $0.00 saved, srate 0.00%.
-# TAXSIM with the 2021 itemizer add-back gives frate -0.67%.
 601,2021,1,2,40,40,0,1000000,-950000,0,0,0,0,0,0,0,0,58,52,30000,0,0,2
 # 602. Deductible property loss. Allow $12,798.71 federal
 # (10% band) and $15,000 on $25,000 AL AGI.
 # Federal $19.90 saved, frate -0.13%. AL $0.00 saved, srate 0.00%.
-# TAXSIM with the 2021 itemizer add-back gives frate -0.12%.
 602,2021,1,1,40,0,0,250000,0,-225000,0,0,0,0,0,0,0,58,52,15000,0,0,2
 # 603. Pre-2019 alimony. Allow $27,755.65 federal
 # (10% and 12% bands) and $30,000 on $50,000 AL AGI.
@@ -319,17 +307,14 @@ taxsimid,year,state,mstat,page,sage,pwages,psemp,ssemp,otherprop,nonprop,dividen
 # 607. Wage control for 601. Both allow $30,000 on $50,000.
 # Federal saving at 12% and 10% after replacing the standard deduction.
 # Federal $648.22 saved, frate -2.16%. AL $1,458.79 saved, srate -4.86%.
-# TAXSIM with the 2021 itemizer add-back gives frate -1.95%, srate -4.87%.
 607,2021,1,2,40,40,50000,0,0,0,0,0,0,0,0,0,0,58,52,30000,0,0,2
 # 608. Wage control for 602. Both allow $15,000 on $25,000.
 # Federal saving at 12% and 10% after replacing the standard deduction.
 # Federal $331.22 saved, frate -2.21%. AL $423.82 saved, srate -2.83%.
-# TAXSIM with the 2021 itemizer add-back gives frate -2.01%.
 608,2021,1,1,40,0,250000,0,0,-225000,0,0,0,0,0,0,0,58,52,15000,0,0,2
 # 609. Wage control for 603. Both allow $30,000 on $50,000.
 # Federal saving at 12% after replacing the standard deduction.
 # Federal $2,153.44 saved, frate -7.18%. AL $642.57 saved, srate -2.14%.
-# TAXSIM with the 2021 itemizer add-back gives frate -7.06%.
 609,2021,1,1,40,0,1000000,0,0,0,-950000,0,0,0,0,0,0,58,52,30000,0,0,2
 # 1621. Cash step for 621. Allow $20,000 on both the federal
 # $92,935.23 and AL $100,000 bases.
@@ -342,7 +327,6 @@ taxsimid,year,state,mstat,page,sage,pwages,psemp,ssemp,otherprop,nonprop,dividen
 # 1622. Cash step for 622. Allow $20,000 on both the federal
 # $92,935.23 and AL $100,000 bases.
 # Federal $1,799.37 saved, frate -9.00%. AL $910.04 saved, srate -4.55%.
-# TAXSIM with the 2021 itemizer add-back gives frate -8.73%, srate -4.56%.
 1622,2021,1,1,40,0,0,100000,0,0,0,0,0,0,0,0,0,58,52,20000,0,0,2
 # 622. Hold $20,000 as otheritem. Property alone gets the 30%
 # limit of $27,880.57 federal and $30,000 AL.

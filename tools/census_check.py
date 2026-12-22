@@ -14,8 +14,10 @@ that moved away. Fail if either build fails, records are missing, no records
 were compared, or any record moved away.
 """
 import argparse, collections, csv, glob, io, json, os, subprocess, sys
+from decimal import Decimal
 
-from taxsim_csv import duplicate_columns, integer, layout, number, rows
+from taxsim_csv import (decimal_number, duplicate_columns, integer, layout, resolved_state,
+                        rows, wrong_width)
 
 H = os.path.expanduser("~")
 BATCHES = os.environ.get("CENSUS_BATCHES", f"{H}/taxsim-discrepancy-audit/rerun-20261011/batches")
@@ -42,7 +44,7 @@ def csv_rows(source, label):
     if duplicate_columns(reader.fieldnames):
         raise ValueError(f"{label}: duplicate CSV columns")
     for row in reader:
-        if None in row or None in row.values():
+        if wrong_width(row):
             raise ValueError(f"{label}: wrong column count on line {reader.line_num}")
         yield row
 
@@ -61,21 +63,28 @@ def run(exe, label, text, columns):
 
 def batch(path, stem, old, new):
     with open(path) as source:
-        inputs = [r["input"] for r in json.load(source)]
-    if not inputs:
-        raise ValueError("empty input batch")
+        records = json.load(source)
+    if not isinstance(records, list) or not records:
+        raise ValueError("expected a nonempty input batch")
+    inputs = []
+    for pos, record in enumerate(records, 1):
+        if not isinstance(record, dict) or not isinstance(record.get("input"), dict):
+            raise ValueError(f"input row {pos}: missing or invalid input object")
+        inputs.append(record["input"])
+    # Establish the expected returns before CSV comment filtering can hide a row.
+    expected = {}
+    for t, row in by_id(inputs, "input").items():
+        year = integer(row.get("year"))
+        expected[t] = {"year": year, "state": resolved_state(row, year)}
+
     buf = io.StringIO()
     writer = csv.DictWriter(buf, inputs[0].keys())
     writer.writeheader()
     writer.writerows(inputs)
     text = buf.getvalue()
     columns, keys = layout(text)
-    # A census ID must identify a single return, even for FIPS inputs.
-    expected = {}
-    for t, year, state in keys.values():
-        if t in expected:
-            raise ValueError(f"input: duplicate taxsimid {t}")
-        expected[t] = {"year": year, "state": state}
+    if list(keys.values()) != [(t, r["year"], r["state"]) for t, r in expected.items()]:
+        raise ValueError("input identities changed during CSV conversion")
 
     before = run(old, "old", text, columns)
     after = run(new, "new", text, columns)
@@ -111,7 +120,7 @@ def batch(path, stem, old, new):
     for t, row in pe.items():
         for field in ("fiitax", "siitax"):
             try:
-                number(row.get(field))
+                decimal_number(row.get(field))
             except ValueError:
                 problems.append(f"PolicyEngine id {t} invalid {field}")
     if problems:
@@ -142,10 +151,10 @@ def main():
                 if o[t][k] != n[t][k]:
                     changed_cols[k] += 1
             for side in ("fiitax", "siitax"):
-                x, z, c = float(o[t][side]), float(n[t][side]), float(pe[t][side])
+                x, z, c = Decimal(o[t][side]), Decimal(n[t][side]), Decimal(pe[t][side])
                 st[side + " agree before"] += abs(x - c) < 1
                 st[side + " agree after"] += abs(z - c) < 1
-                if abs(x - z) > 0.05:
+                if abs(x - z) > Decimal("0.05"):
                     st[side + " changed"] += 1
                     if abs(z - c) < abs(x - c):
                         st[side + " toward"] += 1

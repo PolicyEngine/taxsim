@@ -29,11 +29,20 @@ c
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,              
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)                      
       dimension data(255)                                                       
-      logical in
+      dimension divparts(2)
+      logical in,tableamt
       integer lawyr                                                             
+c Direct federal calculations start without a sales tax election.
+      sales=0d0
+      go to 2
+c Schedule A line 5a and Form 8960 line 9b use the same election.
+      entry nlaw_salt(data,lawyr,election)
+      sales=election
+2     continue
       do 1 i=1,255                                                              
       comnew(i)=0.                                                              
 1     continue                                                                  
+      comnew(208)=sales
       if (lawyr.lt.1960.or.lawyr.gt.last) then                                  
          write (*,*) 'LAWYR ',lawyr,'  must be in range [1960 ..',last            
         stop 666                                                                
@@ -48,34 +57,81 @@ c        write(*,*) 'Year',data(103),' Value',mstat,' Record',data(100)
 c      data(3) = 1.                                                             
 c      if(mstat.eq.3.or.mstat.eq.6) data(3) = 2.                                
       i = int(extnd(49))
+c Slot 253 is private to the standard trial. Use 56 for interest.
+      if(i.eq.253.and.in(lawyr,1983,1986)) i=0
+      lawst = lawyr + int(extnd(79))
+      if(int(extnd(21)).gt.1) lawst = int(extnd(21))
+c Count the original ages before option 49 can remove one.
+      if(in(lawyr,2009,2023).and.in(lawst,2009,2013))
+     &   call oldcounts(data,comnew,lawst)
 c Like sstax, the ACTC payroll probe needs the original inputs.
-c Count children as law87 does (nfedctc), before option 49; law87
-c ignores the probe when option 49 removes them.
-      if(in(lawyr,2001,2023).and.lawyr.ne.2021.and.
+c Count children before option 49. Both federal routines ignore
+c the probe when option 49 removes them.
+      if(in(lawyr,1998,2025).and.lawyr.ne.2021.and.
      &   nfedctc(data).ge.3)
      &   comnew(207) = -actcpayrate(data,lawyr,comnew)
+c For law79, preserve the magnitudes behind totals already made
+c by taxsim. Option 49 can hide a component but keep its total.
+c Omit the components if the total itself is removed instead.
+      if (in(lawyr,1977,1986)) then
+         if (i.ne.11) comnew(166)=abs(data(85))+abs(data(86))
+         if (i.ne.17) comnew(166)=comnew(166)
+     &      +abs(data(17)-data(216))+abs(data(216))
+c Option 89 folds state and rent into other property income.
+         if (extnd(89).gt.0.d0.and.i.ne.79) then
+            comnew(166)=comnew(166)+abs(data(211))+abs(data(212))
+     &         +abs(data(79)-data(211)-data(212))
+         endif
+      endif
       if(i.gt.0) then                                                           
         datai = data(i)                                                         
         data(i) = 0.                                                            
       endif                                                                     
-      if(lawyr.le.1976) then 
+c Law60 and law79 can use the split instead of total dividends.
+c Keep both parts excluded through the ACTC wage probe as well.
+      if(i.eq.12) then
+         divparts = data(176:177)
+         data(176:177) = 0d0
+      endif
+      if(lawyr.le.1976) then
           call law60(data,lawyr)
       elseif(lawyr.ge.1977.and.lawyr.le.1986) then 
           call law79(data,lawyr)
       elseif(in(lawyr,1987,2023)) then
           call law87(data,lawyr)
-c Probe a positive ACTC under AMT. When option 49 removes
-c combined wages, also probe the EIC slope even if the EIC
-c offsets all the payroll tax and leaves no ACTC.
-          if((comnew(70).gt.0.and.comnew(143).eq.1.and.
-     &        data(105).ne.1).or.(i.eq.11.and.comnew(118).ne.0)) then
-             if(i.gt.0) data(i) = datai
-             call actcamtrate(data,lawyr,i)
-          endif
       else
           call law24(data,lawyr)
-      endif              
+      endif
+c Probe the ACTC under AMT, including its phase-in threshold.
+c When option 49 removes combined wages, also probe the EIC
+c slope even if it offsets all payroll tax and leaves no ACTC.
+      if(lawyr.ge.1987) then
+c Pub. 596 subtracts AMT even when there is no ACTC to probe.
+          tableamt=in(lawyr,1998,2000).and.int(extnd(88)).eq.1
+     &         .and.data(225).ge.2d0.and.comnew(70).gt.0d0
+     &         .and.comnew(59).gt.0d0
+          if(tableamt.or.(comnew(70).gt.0.and.comnew(143).eq.1.and.
+     &        data(105).ne.1).or.(i.eq.11.and.comnew(118).ne.0)) then
+             if(i.gt.0) data(i) = datai
+             call actcamtrate(data,lawyr,i,tableamt)
+c State amounts below still need the option 49 omission.
+             if(i.gt.0) data(i) = 0d0
+          endif
+      endif
+      if(lawyr.lt.1987.or.lawyr.gt.2023) then
+         comnew(245) = comnew(176)
+         comnew(246) = comnew(53)
+         comnew(247) = comnew(59)
+      endif
       if(comnew(29).eq.0d0) comnew(100)=0.                                       
-      if(i.gt.0) data(i) = datai                                                
+c Preserve federal amounts for states before restoring option 49.
+c c(236) excludes the mortgage interest included in c(31).
+c c(237) is portfolio income before dividends and gains.
+c c(238) is net short-term gain. c(179) uses EITC rules.
+      comnew(236)=max(0d0,comnew(31)-data(56))
+      comnew(237)=data(14)+portprop(data,lawyr)
+      comnew(238)=max(0d0,min(data(68),comnew(5)))
+      if(i.gt.0) data(i) = datai
+      if(i.eq.12) data(176:177) = divparts
       return                                                                    
       end                                                                       

@@ -1,0 +1,5 @@
+taxsimid,year,state,mstat,page,depx,dep17,pwages,stcg,ltcg,idtl,opt1,opt1v,opt2,opt2v
+# 1985 Schedule D. Both netted pairs allow a $500 loss.
+# 3-4. NC 2022 with one qualifying child at $30,000. Deduct $3,000, tax $392.96.
+3,1985,34,1,40,1,1,30500,8387608.03,-8388608.03,2,79,37,88,1
+4,1985,34,1,40,1,1,30500,1000,-2000,2,79,37,88,1

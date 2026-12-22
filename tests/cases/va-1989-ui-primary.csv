@@ -1,0 +1,9 @@
+taxsimid,year,state,mstat,page,sage,depx,pwages,swages,pui,idtl
+# 1 Primary UI only, three dependents, joint. Main (88bc6a5d) / prior PR / law 60.00 / 60.00 / 60.00. 23 VAC 10-110-170 B 2.
+1,1989,47,2,40,40,3,10500,1500,4300,2
+# 2 Primary UI, combined. Main (88bc6a5d) / prior PR / law 542.23 / 542.23 / 542.23. 23 VAC 10-110-170 B 2.
+2,1989,47,2,40,40,0,18000,3500,1100,2
+# 3 Spouse credit capped at tax. Main (88bc6a5d) / prior PR / law 383.00 / 384.47 / 384.47. Proposed VR 630-2-335 section 4.
+3,1989,47,2,40,40,0,15000,3000,1000,2
+# 4 Primary is the lower earner. Main (88bc6a5d) / prior PR / law 625.83 / 626.00 / 626.00. 23 VAC 10-110-170 B 2.
+4,1989,47,2,40,40,0,3000,20000,2000,2

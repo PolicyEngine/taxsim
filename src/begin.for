@@ -1,7 +1,7 @@
 
       subroutine begin(line,list,nuse,nx,vars,dnames)
       implicit double precision(a-z)
-      integer nx,i,j,list(nx),nuse,iostat,ispost
+      integer nx,i,j,list(nx),nuse,iostat,ispost,nfirst
 
 c fill namelist taxdat in common xcom from nmls OR list
 c from line of var names.
@@ -13,9 +13,11 @@ c x(i) = z(list(i)) converts ith data element into appropriate place in x
 c z(0) must be zero for this to work for missing data elements
       character(len=16) dnames(nx)
       character(len=1024) line,nmls,uparms,params
-      character(len=16) vars(2,nx)
+      character(len=16) vars(2,nx),wide(1024)
       character(len=1) c
-      logical isexe,agevars,depvars,ispuf,iend,exist,uisplit
+      character(len=48) bver,bcmt
+      logical isexe,agevars,depvars,ispuf,iend,exist,uisplit,cut
+      common/linecut/cut
       common/parms/exist,uparms      
       common/uisplitc/uisplit
       common/comexe/isexe,agevars,depvars,ispuf
@@ -107,6 +109,30 @@ c variable list from first line of csv. Write csv header.
 7        continue
 c delete UTF-8 BOM
          if(dnames(1)(1:1).eq.char(239))dnames(1)=dnames(1)(4:16)
+c The loop below stops at the first empty name or at the last slot,
+c and the program reads no column after that. Stop if one has a name.
+         if(cut) then
+            write(*,'(a)') ' TAXSIM: ERROR The header is over 1024'//
+     &      ' characters. Columns past that would be ignored.'
+            stop 901
+         endif
+         wide=' '
+         read(line,*,end=12) wide
+12       continue
+         nfirst=nx+1
+         do 13 i=nx,1,-1
+            if(wide(i).eq.' ') nfirst=i
+13       continue
+         do 14 i=nfirst,size(wide)
+            if(wide(i).eq.' ') goto 14
+            if(nfirst.le.nx) write(*,'(a,i0,a)')
+     &         ' TAXSIM: ERROR Column ',nfirst,' has no name.'
+            if(nfirst.gt.nx) write(*,'(a,i0,a)')
+     &         ' TAXSIM: ERROR The header has over ',nx,' columns.'
+            write(*,'(3a)') ' TAXSIM: Column ''',trim(wide(i)),
+     &      ''' would be ignored.'
+            stop 901
+14       continue
          do 9 i=1,nx
             if(dnames(i).eq.' ') goto 99
             do 8 j=1,nx
@@ -139,6 +165,9 @@ c Ignored columns share the extra slot outside the tax inputs.
          nuse = i-1
       else      
          write(*,*) 'TAXSIM: Version of  2026120313'
+         call bldver(bver,bcmt)
+         write(*,'(2a)') ' TAXSIM: Release: ',trim(bver)
+         write(*,'(2a)') ' TAXSIM: Commit: ',trim(bcmt)
          write(*,*) 'TAXSIM: Need at least mstat and year'
          write(*,*) 'line(1:131)='
          write(*,*) line(1:131)

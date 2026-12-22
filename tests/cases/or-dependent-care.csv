@@ -1,0 +1,22 @@
+taxsimid,year,state,mstat,page,sage,pwages,swages,depx,age1,age2,childcare,idtl,opt1,opt1v
+# Schedule OR-WFHDC lines 11-15. Count the dependent filer and
+# both children. Household 3, row B, age 4 gives 18% of $1,000.
+3807,2021,38,8,25,0,4200,0,2,4,4,1000,2,0,0
+3808,2024,38,8,25,0,4200,0,2,4,4,1000,2,0,0
+1,2021,38,8,25,0,4200,0,2,4,4,1000,2,88,1
+2,2024,38,8,25,0,4200,0,2,4,4,1000,2,88,1
+# One child leaves a household of 2, row C, 28%.
+3,2021,38,8,25,0,4200,0,1,4,0,1000,2,0,0
+4,2024,38,8,25,0,4200,0,1,4,0,1000,2,0,0
+# Count both filers on joint returns. The lower earner caps expenses.
+5,2021,38,2,25,25,2100,2100,1,4,0,1000,2,0,0
+6,2024,38,2,25,25,3700,500,1,4,0,1000,2,0,0
+# Ordinary separate returns cannot claim WFHDC.
+7,2021,38,6,25,0,4200,0,2,4,4,1000,2,0,0
+8,2024,38,6,25,0,4200,0,2,4,4,1000,2,0,0
+# WFC used federal exemptions through 2015. See or-dependent-preferences.md.
+9,1997,38,8,25,0,18000,0,2,4,4,1000,2,0,0
+10,2015,38,8,25,0,33000,0,2,4,4,1000,2,0,0
+# WFHDC at the start and end of the modeled years.
+11,2016,38,8,25,0,3700,0,2,4,4,1000,2,0,0
+12,2025,38,8,25,0,4500,0,2,4,4,1000,2,0,0

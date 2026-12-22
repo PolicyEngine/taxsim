@@ -5,16 +5,18 @@ c 2024 sale,ymax guessed
       implicit double precision (A-H,O-Z)   
       parameter(last=2025,las=1)
       common/mrhc/mrh
+      common/data51/d51
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
      &earncr,credit,rt,taxbc,rebate,solcrd,ctc,gcred,amt,fedtax,
      &rcred,refcrd,taxinh,taxinw,stath,statw
       common/times/z,p,txrate,h                                                 
+      common/comexe/isexe,agevars,depvars,ispuf
        common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       dimension d(255),c(255),ded(2,2007:last)                          
-      double precision fedtax, five                                             
+      double precision fedtax, five, mill
       integer sep                                                               
-      logical in
+      logical in,isexe,agevars,depvars,ispuf
       dimension                                                                 
      & tabs79(2,18),tabm79(2,18),                                               
      & tabs77(2,7) ,tabh77(2,7) ,tabm77(2,7),                                   
@@ -42,9 +44,9 @@ c "oklahoma standard deduction"  from schedule 511-e
  
 c "household limit is increased to" instructions 511-pkt
       data sale/                                                                
-     1     15000.d0,  30000.d0,  20000.d0,  15000.d0, 12000.d0,                 
+     1     15000.d0,  20000.d0,  20000.d0,  15000.d0, 12000.d0,
      1     15000.d0,20*20000.d0, las*20000.d0,                                                
-     2     20000.d0,2*50000.d0, 30000.d0,   12000.d0, 30000.d0,                 
+     2     30000.d0,2*50000.d0, 30000.d0,   12000.d0, 30000.d0,
      2  20*50000.d0,las*50000.d0/                                                            
       data tabs77/                                                              
      &     1000.d0, .5d0, 2500.d0, 1.d0, 3750.d0, 2.d0,                         
@@ -167,7 +169,7 @@ c "household limit is increased to" instructions 511-pkt
       data tmm14 /2000.d0,  .5d0, 5000.d0,  1.d0, 7500.d0,  2.d0,
      &            9800.d0,  3.d0,12200.d0,  4.d0,   1.e20,  5.d0/
       data tss22 /1000.d0, .25d0, 2500.d0, .75d0, 3750.d0,1.75d0,
-     &            4901.d0,2.75d0, 7200.d0,3.75d0,   1.e20,4.75d0/ 
+     &            4900.d0,2.75d0, 7200.d0,3.75d0,   1.e20,4.75d0/
       data tmm22 /2000.d0, .25d0, 5000.d0, .75d0, 7500.d0,1.75d0,
      &            9800.d0,2.75d0,12200.d0,3.75d0,   1.e20,4.75d0/ 
       data tss24 /1000.d0, .25d0, 2500.d0, .75d0, 3750.d0,1.75d0,
@@ -226,8 +228,26 @@ c Private Pension/Retirement exclusion
          elseif(law.ge.2010) then 
             penmax=10000
          endif
-         penlim=penlim*d(7)
-         if(agi.lt.penlim) then 
+c Schedule 511-A line 6. A dependent uses the single ceiling.
+c https://oksenate.gov/sites/default/files/2019-12/sb881_enr.pdf#page=28
+         if(d(105).gt.0d0) then
+c OAC 710:50-15-49(d). Check the early limits before allowing
+c a dependent's private pension. penalloc only assigns income.
+            if(law.le.2004) then
+               penlim=25000d0
+               if(d(9).eq.0d0) penmax=0d0
+            else if(law.le.2006) then
+               penlim=37500d0
+            endif
+         else
+            penlim=penlim*d(7)
+         endif
+c The income limits are inclusive. divexc restores the CSV
+c dividend marker even if the federal calculation excluded it.
+         penagi=agi
+         if(.not.ispuf.and.int(extnd(49)).ne.12) penagi=penagi-.001d0
+         tol=childtol(d,c,law,.false.,abs(agi-c(2)))
+         if(penmax.gt.0d0.and.penagi-penlim.le.tol) then
 c 68 O.S. 2358(E)(14)(a): before 2005 the exclusion is for an
 c "individual sixty-five (65) years of age or older"; from 2005 for
 c any "individual", no age test. Who owns the household pension is a
@@ -291,7 +311,7 @@ c     Deductions
       elseif(law.ge.2007) then                                                  
         if(mst.eq.4.or.mst.eq.7) then                                           
           stded = ded(1,law)                                                    
-        elseif(law.ge.2018.and.d(105).gt.0.d0) then
+        elseif(d(105).gt.0.d0) then
 c Form 511, line 10: dependents get the full single deduction.
           stded = ded(2,law)
         else                                                                    
@@ -383,41 +403,24 @@ c New in 2006: a second tax table has been eliminated
         endif                                                                   
       else if (law.ge.2006) then                                                
        xitded = c(24)                                                      
-       if(law.le.2015) then                                                     
-          deduc = max(stded,xitded)                                             
-       else                                                                     
-          deduc = stded                                                         
-          if(c(26).gt.0.d0.and.c(30).gt.0.d0) then                    
-c 2016+ Federal itemized deductions must be adjusted by adding back             
-c "state and local sales or income taxes" to arrive at Oklahoma itemized deducti
-             xitded = c(24)                                                
-             if(law.le.2017.and.d(50).gt.0)xitded=max(0.d0,xitded-           
-     &         (d(50) - d(50)*c(34)/c(30)))                     
-c 2018+ Oklahoma itemized deductions will be capped at $17,000,                 
-c excluding char contr and med expenses which are not subject to 17k cap.       
-c If you claimed itemized deductions on your Federal return,                    
-c you must claim itemized deductions on your Oklahoma return.                   
-c This is true even if the OK itemized ded are less than the Oklahoma stded     
-             if(c(26).gt.0.and.law.ge.2018) then                                               
-                sttax = min(saltlimf(law)/sep,d(51)+d(50)+d(54))             
-                stt = max(0.d0,min(d(50),sttax - (d(51)+d(54))))                  
-                if(c(30)-stt-c(20)-c(23).gt.17000.d0) then        
-                   xitded = 17000.d0 + c(20) +c(23)                     
-                else                                                             
-                   xitded = c(30) - stt                                      
-                endif                                                            
-             endif                                                              
-             if(c(26).eq.1.d0) then 
-                deduc = xitded                                                     
-             else
-                deduc = stded
-                xitded=0
-             endif
-           endif                                                                
-c Form 511, line 10: a federal itemizer itemizes in Oklahoma even with
-c zero itemized deductions, as the 2022+ routine does.
-           if(c(26).eq.1.d0.and.c(30).le.0.d0.and.law.ge.2018) deduc=0d0
-       endif                                                                    
+       if(law.le.2015) then
+          deduc = max(stded,xitded)
+c Form 511 line 10. A dependent who itemizes federally must use
+c those items even when below the single standard deduction.
+          if(law.ge.2007.and.d(105).gt.0d0.and.c(26).gt.0d0)
+     &       deduc=xitded
+       elseif(c(26).gt.0d0) then
+c Follow federal itemization even when the deduction is zero.
+          if(law.ge.2018) then
+             xitded=okitems(d,c)
+          elseif(c(30).gt.0d0.and.d(50).gt.0d0) then
+c 2016-17 Form 511 line 10B, before the Schedule A SALT limit.
+             xitded=max(0d0,xitded-(d(50)-d(50)*c(34)/c(30)))
+          endif
+          deduc=xitded
+       else
+          deduc=stded
+       endif
        taxinc = 0.                                                              
        if(c(2).gt.0) taxinc=max(0.0d0,agi-deduc-exemp)
        if(mst.eq.1.or.mst.eq.3.or.mst.eq.6) then                                
@@ -502,42 +505,39 @@ c  Credit for property tax relief
       pcred=0.                                                                  
 c OK total gross household income includes federal EIC                          
       hhy = max(0d0,hy + c(59)-.0015d0*mrh)                                                     
+c Form 538-H uses property taxes paid above 1% of income.
       if(hhy.lt.ymax(law).and.(d(9).gt.0.or.d(10).gt.0))                  
-     &   pcred=max(0d0,min(max(0.0d0,d(51)-.01*hhy),200.0d0))                         
-c  EITC - allowed in 2002
-c https://www.freetaxusa.com/answers?faq=10660 for 2022+                                                       
-      earncr = 0 
-      fedeic=0                                                               
-      if(in(law,2002,2020).and.c(2).gt.0) then
-         fedeic=c(59)
-      elseif(law.ge.2020) then 
-         laweic=min(law,2020)
-         earny=c(37)
-         call eiccr(d,laweic,agi,earny,fedeic,rtbs)
-         call eiccr(d,law   ,agi,earny,dummy,rtbs)
-      endif
-      if(c(2).gt.0d0) then
-         earncr=.05*fedeic*agi/c(2)                                      
-      endif   
-c  Sales tax relief credit for those who have agi<120000.
-c Form 538-S                               
-      scred = 0.                                                                
-      if(((law.ge.1990.and.law.le.1998).or.law.eq.2003)                         
-     & .and.hy.lt.12000) scred = 40.* (d(7)+d(8))
-      num = 1                                                                   
+     &   pcred=max(0d0,min(max(0.0d0,d51-.01*hhy),200.0d0))
+c Form 511 line 16 and Schedule 511-G use the allowed federal
+c credit through 2021, including the 2021 childless expansion.
+      earncr=0d0
+      if(law.ge.2002.and.c(2).gt.0d0)
+     &   earncr=.05d0*c(59)*agi/c(2)
+c Form 538-S sales tax relief.
+      scred = 0.
+      mill=min(agimill(int(d(101))),max(0d0,c(4)))
+      num = 1
       if(d(8).gt.0.or.d(9).gt.0.or.d(10).gt.0) num = 2
-      bloss=-min(0d0,d(17)+d(211)+d(212)+d(214)+d(215)+c(6)+c(8))                 
-      if(in(law,1999,2002).or.law.ge.2004) then                     
-         hhy=c(2)+bloss+(c(84)-c(79))
-     & +d(41)+c(59)+earncr                                              
-         if(num.eq.1) then                                                       
-            if(hhy.le.sale(law,num)) scred = 40.* d(7)                        
-         elseif(num.eq.2) then                                                                    
-            if(hhy.le.sale(law,num)) scred = 40.*(d(7)+d(8))
-         else
-            stop 322               
-         endif   
-      endif    
+      bloss=okloss(d,c,1d0)
+c Form 538-S tests gross household income before non-deferred
+c adjustments (SE tax deduction, 2020 line 10b cash charity c(235),
+c etc.); deferred IRA/Keogh contributions stay excluded.
+      adjadd=max(0d0,c(17)+c(235)-c(12)-c(14))
+      if(law.ge.1990) then
+         hhy=(c(2)-mill)+bloss+adjadd+(c(84)-c(79))+d(41)
+c Line 8 counts both spouses' benefits. Federal AGI includes
+c only c(78). Option 49 can omit unemployment entirely.
+         if((law.eq.2009.or.law.eq.2020).and.d(101).eq.law
+     &      .and.int(extnd(49)).ne.82) hhy=hhy+(d(82)-c(78))
+c Through 2012 line 9 specifies prior-year or advance EIC
+c received. Include such payments via transfers, d(41).
+c Retain the later forms' current-credit proxy for receipts.
+         if(law.ge.2013) hhy=hhy+c(59)+earncr
+         hhy=anint(100d0*hhy)/100d0
+         cap=12000d0
+         if(law.ge.1999) cap=sale(law,num)
+         if(hhy.le.cap) scred=40d0*(d(7)+d(8))
+      endif
       if(d(105).gt.0.d0) scred = 0.d0                                        
       credit = chcr + ecred + pcred + scred +earncr                             
       if(law.le.2015.or.law.ge.2022) then                                                      
@@ -549,6 +549,53 @@ c 2016-2021 earncr is non-refundable
       if(int(extnd(30)).eq.137) write(*,ok37)
       return                                                                    
       end                                                                       
+
+c Schedule 511-D, 2018 onward. Remove only the sales or income
+c tax included in federal Schedule A line 5e. Allocate the allowed
+c total to lines 5b and 5c first, respecting option 49 omissions.
+      double precision function okitems(d,c)
+      implicit double precision (a-h,o-z)
+      dimension d(255),c(255)
+      common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
+     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
+      tax5a=c(215)
+c Option 79 can pair Oklahoma with a pre-2018 federal Schedule A
+c whose line 5 already excludes property tax.
+      if(d(101).ge.2018d0) then
+         if(int(extnd(49)).ne.51) tax5a=tax5a-d(51)
+         if(int(extnd(49)).ne.54) tax5a=tax5a-d(54)
+      endif
+c Lines 3-11. Medical expenses and gifts are outside the cap.
+      adjusted=max(0d0,c(24)-max(0d0,tax5a))
+      okitems=min(adjusted,17000d0+c(20)+c(23))
+      end
+
+      double precision function okloss(d,c,flate)
+c Form 538-S. Gross receipts are unavailable. Floor reported
+c profits separately so a loss cannot offset another activity
+c or the other spouse's profit. Restore only losses in AGI.
+      implicit double precision(a-h,o-z)
+      dimension d(255),c(255),v(255)
+      common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
+     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
+      v=d
+      v(211:216)=v(211:216)/flate
+      i49=int(extnd(49))
+      if(i49.ge.1.and.i49.le.255) v(i49)=0d0
+      if(i49.eq.17) v(216)=0d0
+c Before 1987 AGI includes S corporations separately from c(8).
+      sched=c(8)
+      if(d(101).ge.1987d0) then
+         if(extnd(86).gt.0d0) v(213)=0d0
+         sched=sched-v(213)
+      endif
+      okloss=max(0d0,v(216)-v(17))+max(0d0,-v(216))
+     &      +sum(max(0d0,-v(211:215)))+max(0d0,-sched)
+     &      +max(0d0,-c(6))
+c Form 461 has already restored the disallowed loss.
+      if(d(101).ge.2021d0) okloss=max(0d0,okloss-c(226))
+      end
+
       subroutine oktax(d,c,statax,law)
       implicit double precision(a-h,o-z)
       dimension d(255),c(255)
@@ -566,18 +613,21 @@ c https://answerconnect.cch.com/standalone_document/c9ae837a5ca34049b2e1093dd6ef
       implicit double precision (A-H,O-Z)   
       parameter(last=2025,las=1)
       common/mrhc/mrh
+      common/data51/d51
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
      &earncr,credit,rt,taxbc,rebate,solcrd,ctc,gcred,amt,fedtax,
      &rcred,refcrd,taxinh,taxinw,stath,statw
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       common/times/z,p,txrate,h                                                 
+      common/comexe/isexe,agevars,depvars,ispuf
       namelist/ok37/agi,taxbc,statax,bloss,hhy,chcr,pcred,
      & ctc,taxbref,crednon,gcred,
      & earncr,credref
       dimension d(255),c(255),ded(2,2022:last)                          
+      double precision mill
       integer sep                                                               
-      logical in
+      logical in,isexe,agevars,depvars,ispuf
       dimension tss(2,6),tmm(2,6)
 
 c "oklahoma standard deduction"  from schedule 511-e                                                       
@@ -586,13 +636,9 @@ c "oklahoma standard deduction"  from schedule 511-e
      5 las*9350.d0,las*6350.d0/
  
       data tss/1000.d0, .25d0, 2500.d0, .75d0, 3750.d0,1.75d0,
-     &            4901.d0,2.75d0, 7200.d0,3.75d0,   1.e20,4.75d0/ 
+     &            4900.d0,2.75d0, 7200.d0,3.75d0,   1.e20,4.75d0/
       data tmm/2000.d0, .25d0, 5000.d0, .75d0, 7500.d0,1.75d0,
      &            9800.d0,2.75d0,12200.d0,3.75d0,   1.e20,4.75d0/ 
-
-      dimension tss24(2,6)
-      data tss24/1000, .25,   2500, .75,   3750,1.75,
-     &           4900,2.75,   7200,3.75,  1.d20,4.75/
 
 c 68 O.S. 2355(C)(2) 2024-2025 joint and head of household: 3.75%
 c on the next $4,600 above $9,800, so 4.75% starts at $14,400
@@ -638,9 +684,9 @@ c Form 511, line 10: dependents get the full single deduction.
       else                                                                    
          stded = ded(2,law)*d(7)                                            
       endif                                                                   
-      xitded=c(24)-c(201)
-      if(c(26).gt.0) then 
-         deduc=min(17000d0,xitded)+c(20)+c(23)
+      if(c(26).gt.0) then
+         xitded=okitems(d,c)
+         deduc=xitded
       else
          deduc=stded
          xitded=0
@@ -657,7 +703,7 @@ c Form 511, line 10: dependents get the full single deduction.
          if(mst.eq.2.or.mst.eq.4) then          
             call look(tmh24,taxinc,6,n,statax,1.d0,0.d0,rt,d)
          else
-            call look(tss24,taxinc,6,n,statax,1.d0,0.d0,rt,d)
+            call look(tss,taxinc,6,n,statax,1.d0,0.d0,rt,d)
          endif
       endif                                                                     
       taxbc=statax
@@ -695,44 +741,47 @@ c only one Form 508 for 1995 and instrcns for this credit in the booklet 1990.
 c  Credit for property tax relief                                               
       pcred=0.                                                                  
       hhy = max(0d0,hy + c(59))                                                     
+c Form 538-H uses property taxes paid above 1% of income.
       if(hhy.lt.12000.and.(d(9).gt.0.or.d(10).gt.0))                  
-     &   pcred=max(0d0,min(max(0.0d0,d(51)-.01*hhy),200.0d0))                         
+     &   pcred=max(0d0,min(max(0.0d0,d51-.01*hhy),200.0d0))
 
-c  EITC
-c https://www.freetaxusa.com/answers?faq=10660 for 2022+                                                       
-      earncr = 0 
-      fedeic=0          
-c TA and PE both ignore rule that eic is calculated with 2020 law,
-c so I am conforming to TA and PE                                       
-      m=d(7) 
-c OK uses 2020 federal calculation
-      call eiccr(d,2020,agi,c(37),earncr,rtbs)
-      earncr=.05*earncr
-c      if(max(d(205),d(206)).lt.25) earncr=0
-c      if(d(7).gt.1) then 
-c         if(min(d(205),d(206)).gt.65) earncr=0
-c      else
-c         if(d(205).gt.65) earncr=0
-c      endif
-c restore federal values in common block
-      call eiccr(d,law,c(2),c(37),dummy,rtbs)
+c 68 O.S. 2357.43. From 2022 apply the 2020 federal rules,
+c including the age test for filers without an EIC child.
+      ifedyr=int(d(101))
+      flate=1d0
+      iyear=ifedyr+int(extnd(79))
+      if(iyear.gt.law) then
+         if(int(extnd(21)).gt.1) iyear=int(extnd(21))
+         flate=xndxa(iyear)/xndxa(law)
+      endif
+      call eicage(2020,d,eicf)
+      earncr=0d0
+      if(eicf.gt.0d0) then
+         earned=c(255)
+         if(d(101).lt.1987d0) earned=c(37)
+         nkids=int(d(225))
+         call eiccalc(d,c,2020,earned,earncr,rtbs,nkids,nkids,
+     &                .false.,.true.,flate)
+         earncr=.05d0*earncr
+      endif
 
-c Sales tax relief credit for those who have agi<120000.
-c Form 538-S                               
-      gcred = 0.                                                                
-      num = 1                                                                   
+c Form 538-S sales tax relief.
+      gcred = 0.
+      mill=min(agimill(ifedyr)/flate,max(0d0,c(4)))
+      num = 1
       if(d(8).gt.0.or.d(9).gt.0.or.d(10).gt.0) num = 2
-      bloss=-min(0d0,d(17)+d(211)+d(212)+d(214)+d(215)+c(6)+c(8))                 
-      hhy=c(2)+bloss+(c(84)-c(79))+d(41)
+      bloss=okloss(d,c,flate)
+      adjadd=max(0d0,c(17)+c(235)-c(12)-c(14))
+      hhy=(c(2)-mill)+bloss+adjadd+(c(84)-c(79))+d(41)
 c cash bases for EIC addition to match PE issue #867
-      hhy=hhy+c(59)+earncr
-      if(num.eq.1) then                                                       
-         if(hhy.le.20000) gcred = 40.* d(7)                        
-      elseif(num.eq.2) then                                                                    
+      hhy=anint(100d0*(hhy+c(59)+earncr))/100d0
+      if(num.eq.1) then
+         if(hhy.le.20000) gcred = 40.* d(7)
+      elseif(num.eq.2) then
          if(hhy.le.50000) gcred = 40.*(d(7)+d(8))
       else
-         stop 322               
-      endif   
+         stop 322
+      endif
       if(d(105).gt.0.d0) gcred = 0.d0                                        
 c Credits        
       credref=pcred+gcred+earncr

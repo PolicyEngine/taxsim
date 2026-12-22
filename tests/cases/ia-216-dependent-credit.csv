@@ -1,0 +1,22 @@
+taxsimid,year,state,mstat,page,sage,depx,age1,age2,pwages,swages,idtl
+# Iowa Code 422.12(1)(b)-(c). $40 for HOH plus $40 per dependent.
+1,1997,16,1,40,0,1,8,0,60000,0,2
+# 701 IAC 42.2. HOH gets twice the single amount, plus $10 in
+# 1977-78 and then $11, $12, $13, $14 and $15 per dependent.
+2,1977,16,1,40,0,1,8,0,30000,0,2
+3,1978,16,1,40,0,1,8,0,30000,0,2
+4,1979,16,1,40,0,1,8,0,30000,0,2
+5,1980,16,1,40,0,1,8,0,30000,0,2
+6,1981,16,1,40,0,1,8,0,30000,0,2
+7,1982,16,1,40,0,1,8,0,30000,0,2
+8,1983,16,1,40,0,1,8,0,30000,0,2
+# Joint, one spouse age 65. $40 + $20 + 2 x $15, then 2 x $40.
+9,1994,16,2,40,65,2,8,9,30000,30000,2
+10,1995,16,2,40,65,2,8,9,30000,30000,2
+# Married separate gets one $20 personal credit, plus dependents.
+11,1996,16,6,40,0,2,8,9,60000,0,2
+# A dependent parent qualifies, but only $49.90 of tax can be offset.
+12,1997,16,1,40,0,1,70,0,14000,0,2
+# Controls. Single with no dependents, then $80 HOH plus $40 in 1998.
+13,1997,16,1,40,0,0,0,0,60000,0,2
+14,1998,16,1,40,0,1,8,0,60000,0,2

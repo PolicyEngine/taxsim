@@ -4,7 +4,8 @@ c check all last entries and return las to 1
 c so far only eitcr has been updated per str. drf 28sep2024                                 
       implicit double precision(a-h,o-z)
       parameter(last=2025,las=2)
-      logical in
+      logical in,okage
+      common/data51/d51
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
      &earncr,credit,rt,taxbc,rebate,solcrd,ctc,gcred,amt,fedtax,
      &rcred,refcrd,taxinh,taxinw,stath,statw
@@ -18,21 +19,25 @@ c so far only eitcr has been updated per str. drf 28sep2024
       dimension tabs98(2,5),tabm98(2,5),tabs97(2,5),tabm97(2,5)                 
       dimension tab01s(2,5),tab01h(2,5),tab01m(2,5)                             
       dimension tab02s(2,5),tab02h(2,5),tab02m(2,5)                             
-      dimension tab11(2,3)                                                      
+      dimension tab(2,3),b1(2011:2021),b2(2011:2021)
       dimension stnds(2003:last),stndm(2003:last),stndh(2003:last)              
       dimension stndsep(2003:2010)
       dimension stndd(2003:2010),olds(2003:2010),oldm(2003:2010),               
      & ptr(1977:last),retlim(2017:last)                                                           
       dimension eicpr(2003:last),phase(3,2003:2010),excl(3,2003:2010)           
       dimension brack(3,2003:2009),flrate(2006:2010),xmp(2011:last),            
-     & tssi(2,2016:last),pen4ann(2,2017:last),chr(2001:last)                         
+     & tssi(3,2016:2021),pen4ann(2,2017:last),chr(2001:last)
       double precision ltg                                                      
       integer sep                                                               
+c Social Security worksheet line 6: single/head, joint/widow,
+c married separately. See doc/ri-social-security.md.
       data tssi/
-     6  80000d0,100000d0,  80000d0,100000d0,  83550d0,104450d0,
-     9  85150d0,106400d0,  86350d0,107950d0,  88950d0,111200d0,
-     2  95800d0,119750d0, 101000d0,126250d0, 104200d0,130250d0,
-     5 107000d0,133750d0/
+     6  80000,100000,80000,
+     7  81575,101950,81575,
+     8  83550,104450,83550,
+     9  85150,106400,85150,
+     &  86350,107950,86375,
+     1  88950,111200,88975/
       data pen4ann/
      7                     80000d0,100000d0,  81900d0,102400d0,
      9  83450d0,104350d0,  84700d0,105850d0,  87200d0,109050d0,
@@ -189,29 +194,42 @@ c 44-30-2(a)(1)(v): 1993 Schedules X, Y-1, Y-2 and Z
      &     307050.0d0,9.0d0  ,      1.e20,9.90d0/                               
       data tab02m/ 46700.d0,3.75d0,112850.d0,7.d0,171950.d0,7.75d0,             
      &            307050.d0,9.0d0 ,    1.e20,9.9d0/                             
-      data tab11/55000.d0,3.75d0,125000.d0,4.75d0,1.e20, 5.99d0/                
+c RI Tax Rate Schedules for all filing statuses. The two
+c thresholds are rounded independently each year.
+      data b1/
+     1  55000, 57150, 58600, 59600, 60550, 60850,
+     7  61300, 62550, 64050, 65250, 66200/
+      data b2/
+     1 125000,129900,133250,135500,137650,138300,
+     7 139400,142150,145600,148350,150550/
       mst=int(d(2))                                                          
       nfile=int(filing(mst,1.,2.,3.,2.))                                        
       sep = 1                                                                   
       if(mst.eq.3.or.mst.eq.6) sep = 2
-c change to penalloc with age 66                                          
-c 2016+ modification worksheet: Taxable Social Security Income                  
-c DECREASING FEDERAL AGI                                                        
-      agi=c(2)       
-      if(law.ge.2016.and.c(79).gt.0.d0.and.d(9).gt.0.d0) then 
-         if(mst.eq.5) then                                                      
-           if(agi.lt.tssi(1,law))agi = agi - c(79)
-         else if(mst.eq.2.and.agi.lt.tssi(2,law)) then
-           if(int(d(9)).ge.1) then                                           
-              agi = agi - c(79)
-           endif                                                                
-         else if(mst.eq.1.or.mst.eq.4.or.mst.eq.4.or.sep.eq.2) then             
-           if(agi.lt.tssi(1,law)) agi = agi - c(79)
-         endif                                                                  
-      endif          
+      agi=c(2)
+      agitol=childtol(d,c,law,.false.,0d0)
+      fagi=cleanfagi(d,c)
+c Social Security worksheet lines 5-13. For one eligible spouse
+c attribute the combined benefits to that spouse (full share).
+      if(law.ge.2016.and.c(79).gt.0d0) then
+c In 2021 the age is 66 and two months. A whole age of 66 passes,
+c since ten of the twelve birth months qualify. Option 30 takes 66.
+         ssage=66d0
+         if(law.eq.2021.and.extnd(30).le.0) ssage=66d0+2d0/12d0
+         okage=d(205).ge.ssage.or.d(205).eq.66d0
+         if(mst.eq.2.and.(d(206).ge.ssage.or.d(206).eq.66d0))
+     &      okage=.true.
+         iss=int(filing(mst,1.,2.,1.,3.))
+         if(okage) then
+            if(fagi-tssi(iss,law).lt.-agitol) agi=agi-c(79)
+         endif
+      endif
+c No retirement income subtraction before 2017
+      subt=0d0
+      subs=0d0
       if(law.ge.2017) then                                                      
-c 2017 taxable retirement income up to $15k                                     
-         if(c(2).le.pen4ann(im1(d(7)),law)) then
+c Schedule M requires federal AGI strictly below the income limit.
+         if(fagi-pen4ann(im1(d(7)),law).lt.-agitol) then
             pension=d(20)+d(72)
             call penalloc(d,pension,66,pent,pens)
             subt=min(pent,retlim(law))
@@ -232,7 +250,9 @@ c        if(int(c(26)).eq.1) agi = agi + min(300.d0,d(58))
       earncr = 0.                                                               
       ltg = max(0.0d0,c(6))  
       if(law.le.2000) then                                                      
-        rt=rate(law)*c(72)/100.                                            
+c Convert federal percentage points to a fraction first.
+c This preserves the 7.215% rounding tie at 26% of 27.75%.
+        rt=rate(law)*(c(72)/100d0)
 
 c tax before credits less foreign tax credit, credit for child and dependent    
 c care expenses, credit for elderly, earned income credit                       
@@ -240,10 +260,24 @@ c care expenses, credit for elderly, earned income credit
 c RI allows EITC in 1986                                                        
               fedtax=max(0.0d0,c(52)-                                      
      &        d(34)-c(53)-c(54)-c(59))                        
+c In 1986 the EIC can exhaust the state base. At a zero balance
+c only a positive change in federal tax can raise state tax.
+              if(law.eq.1986.and.fedtax.eq.0d0) then
+                 rt=max(0d0,rt)
+                 if(c(52)-d(34)-c(53)-c(54).lt.c(59)) rt=0d0
+              endif
         else                                                                    
+c The 1979-85 base omits EIC, so remove its wage slope as well.
+              if(law.ge.1979) rt=rate(law)*(c(72)-c(118))/100d0
               fedtax=max(0.0d0,c(52)-                                      
      &        d(34)-c(53)-c(54))                                   
         endif      
+c Schedule R reduces this base before the federal general credit.
+c Use its rate from law79 while there is still state tax to pay.
+        if(law.le.1978.and.c(54).gt.0) then
+           rt=0.
+           if(fedtax.gt.0) rt=rate(law)*c(145)/100.d0
+        endif
         statax=rate(law) * fedtax
 c 44-30-2(a)(1)(iv): 1992 liability above $15,000 at 29.75%
         if(law.eq.1992) statax=.275d0*min(fedtax,15000d0)
@@ -270,7 +304,7 @@ c 44-30-2(a)(1)(v): 1993 schedules by federal income tax liability
              stded = stnds(law) + (d(9)+d(10))*olds(law)                  
           elseif(mst.eq.4.or.mst.eq.7) then                                     
              stded = stndh(law) + (d(9)+d(10))*olds(law)                  
-          elseif(sep.eq.2.and.d(8).gt.0) then
+          elseif(sep.eq.2) then
              stded = stndsep(law) + (d(9)+d(10))*oldm(law)
           else                                                                  
              stded = stndm(law) + (d(9)+d(10))*oldm(law)                  
@@ -362,7 +396,13 @@ c separate returns. Half the joint amount is $25 too high in 2014.
            deduc = stded/sep
         endif
         taxinc = max(0.0d0,agi-deduc-exemp)
-        call look(tab11,taxinc,3,n,statax,aif(law),0.0d0,rt,d)               
+        tab(1,1)=b1(law)
+        tab(2,1)=3.75d0
+        tab(1,2)=b2(law)
+        tab(2,2)=4.75d0
+        tab(1,3)=1.d20
+        tab(2,3)=5.99d0
+        call look(tab,taxinc,3,n,statax,1.0d0,0.0d0,rt,d)
       endif
 c Rhode Island Alternative Minimum tax starts in 2001;                          
 c 2011 -- the elimination of AMT                                                
@@ -422,7 +462,8 @@ c RI non-refundable credit for child and dependent care expenses
 c property tax relief credit  
       hy=max(0d0,d(159))
       if(d(9).gt.0.) then                                                    
-        ptax = d(51)+d(160)*.2                                            
+c RI-1040H uses real estate tax on the homestead.
+        ptax = d51+d(160)*.2
         if(c(68).gt.1) then           
            if(law.le.1983.and.hy.lt.8000.) then                                 
              frac = tablki(tabm77,5,hy,d)                                    
@@ -493,11 +534,13 @@ c 2015 refundable
         endif                                                                   
       endif                                                                     
       credit = pcred + ecred + crinv + earncr + chcr  
-c https://tax.ri.gov/sites/g/files/xkgbur541/files/2022-08/Child%20Tax%20Rebate%20FAQs_08012022.pdf                                 
+c R.I. 44-30-103. Inclusive federal AGI limit, doubled only
+c for joint returns. Count claimed dependents through age 18.
       rebate=0.d0
       if(law.ge.2021.and.d(105).eq.0.d0) then
-         if(agi.lt.100000.d0*d(7)) then
-            rebate=250.d0*min(3,int(d(8)-d(209)))
+         reblim=100000d0*d(7)
+         if(fagi.le.reblim+64d0*spacing(reblim)) then
+            rebate=250.d0*min(3,ndep18(d))
          endif
       endif
       rebate=rebatef(rebate,law,2021,2022)
@@ -520,7 +563,8 @@ c check all last entries and return las to 1
 c so far only eitcr has been updated per str. drf 28sep2024                                 
       implicit double precision (A-H,O-Z)                                       
       parameter(last=2025,las=1)
-      logical in,isold
+      logical in,isold,oldt,olds
+      common/data51/d51
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
      &earncr,credit,rt,taxbc,rebate,solcrd,ctc,gcred,amt,fedtax,
      &rcred,refcrd,taxinh,taxinw,stath,statw
@@ -528,14 +572,14 @@ c so far only eitcr has been updated per str. drf 28sep2024
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       namelist/ri40/agi,divisor,exc,quot,ratio,stded,exemp,deduc
      & ,taxinc,ssat,ssas,fra,pensubt,pensubs,subtr
-      dimension d(255),c(255),aif(2022:last)            
-      dimension tab11(2,3)                                                      
+      dimension d(255),c(255)
+      dimension tab(2,3),b1(2022:last),b2(2022:last)
       dimension stnds(2022:last),stndm(2022:last),stndh(2022:last)              
       dimension stdpoa(2,2022:last)
       dimension ptr(2022:last),retlim(2022:last)                                                           
       dimension eicpr(2022:last)           
       dimension xmp(2022:last),            
-     & tssi(2,2022:last),pen4ann(2,2022:last)                         
+     & tssi(3,2022:last),pen4ann(2,2022:last)
       double precision ltg                                                      
       integer sep                                                               
 
@@ -547,9 +591,13 @@ c Form TI-1040H Property Tax Relief Claim
      &             35000.d0,.06d0,  1.e20,0.d0/
       data tablim/35000,37870,39275,40730/
 
+c Social Security worksheet line 6: single/head, joint/widow,
+c married separately. See doc/ri-social-security.md.
       data tssi/
-     2  95800d0,119750d0, 101000d0,126250d0, 104200d0,130250d0,
-     5 107000d0,133750d0/
+     2  95800,119750, 95800,
+     3 101000,126250,101025,
+     4 104200,130250,104225,
+     5 107000,133750,107000/
       data pen4ann/
      2  95800d0,119750d0, 101000d0,126250d0, 104200d0,130250d0,
      5 107000d0,133750d0/
@@ -569,61 +617,75 @@ c Form TI-1040H Property Tax Relief Claim
       data stdpoa/
      2 217050,6200,  233750,6700,  246450,7050, 254250,7250/                            
 
-c search google for "rhode island recalculated inflation adjusted amount" 
-c divide top threshold by 125000                            
-      data aif/                                                                 
-     2   1.2404d0,1.3356d0,1.4084d0,1.4532/ 
+c RI Tax Rate Schedules for all filing statuses.
+      data b1/ 68200, 73450, 77450, 79900/
+      data b2/155050,166950,176050,181650/
 
       data ptr/                                                                 
      2    600,   650, 675, las*700/                                        
 
       data retlim/15000,20000,20000,las*50000/                                             
 
-      data tab11/55000.d0,3.75d0,125000.d0,4.75d0,1.e20, 5.99d0/                
-
       mst=int(d(2))                                                          
       nfile=int(filing(mst,1.,2.,3.,2.))                                        
       sep = 1
 
       if(mst.eq.3.or.mst.eq.6) sep = 2
-c 2016+ modification worksheet: Taxable Social Security Income                  
-c DECREASING FEDERAL AGI                                                        
-      agi=c(2)       
-      fra=ssfra(d(205),law)
-      if(d(205).gt.0) then 
-c addfactor to compensate for jan v dec assumed birthdate
-         if(extnd(30).gt.0) then 
-            adf=.9999
-         else
-            adf=0
+      agi=c(2)
+      agitol=childtol(d,c,law,.false.,0d0)
+      fagi=cleanfagi(d,c)
+c Line 5 requires 66 years plus 4, 6, 8 or 10 months at year end.
+c Lines 8-13: assign all benefits to the sole qualifying spouse.
+c Option 30 allows for a birthday early in the year: 66 passes.
+      ssage=66d0+2*(law-2020)/12d0
+      if(extnd(30).gt.0) ssage=66d0
+      iss=int(filing(mst,1.,2.,1.,3.))
+      ssat=0d0
+      ssas=0d0
+      if(c(79).gt.0d0) then
+         if(d(205).ge.ssage) ssat=c(79)
+         if(mst.eq.2.and.d(206).ge.ssage) then
+            ssat=ssat/2d0
+            ssas=c(79)-ssat
          endif
-         isold=d(205)+adf.ge.fra.or.d(206)+adf.ge.fra
+      endif
+      sssub=0d0
+      if(fagi-tssi(iss,law).lt.-agitol) sssub=ssat+ssas
+
+c The pension modification has its own age and income tests.
+      fra=ssfra(d(205),law)
+c addfactor to compensate for jan v dec assumed birthdate
+      if(extnd(30).gt.0) then
+         adf=.9999
       else
-         isold=d(9).ge.0
+         adf=0
       endif
-      call penalloc(d,c(79),int(fra),ssat,ssas)
-      sssub=0
-      if(isold.and.c(79).gt.0) then 
-         if(mst.eq.5.and.d(205)+adf.ge.fra) then                                                      
-           if(agi.lt.tssi(1,law)) sssub=ssat
-         else if(mst.eq.2.and.agi.lt.tssi(2,law)) then
-           if(d(205)+adf.ge.fra) sssub=ssat
-           if(d(206)+adf.ge.fra) sssub=ssat+ssas
-         elseif(agi.lt.tssi(1,law)) then 
-              if(d(205)+adf.ge.fra) sssub=ssat
-         endif 
-      endif
-c 2017 taxable retirement income up to $15k
+      oldt=d(205).gt.0.and.d(205)+adf.ge.fra
+      olds=mst.eq.2.and.d(206).gt.0.and.
+     &     d(206)+adf.ge.ssfra(d(206),law)
+c Apply the pension limit per qualifying recipient.
       penagilim=pen4ann(im1(d(7)),law)
-      if(isold.and.c(2).le.penagilim) then
+      pensubt=0
+      pensubs=0
+      pent=0d0
+      pens=0d0
+      if((oldt.or.olds).and.fagi-penagilim.lt.-agitol) then
          pension=d(20)+d(72)
-         call penalloc(d,pension,int(fra),pent,pens)
-         pensubt=min(pent,retlim(law))
-         pensubs=min(pens,retlim(law))
-      else
-         pensubt=0
-         pensubs=0
-      endif 
+         if(mst.eq.2) then
+            if(oldt.and..not.olds) then
+               pent=pension
+            elseif(olds.and..not.oldt) then
+               pens=pension
+            else
+               pent=pension/2d0
+               pens=pent
+            endif
+         else
+            pent=pension
+         endif
+         if(oldt) pensubt=min(pent,retlim(law))
+         if(olds) pensubs=min(pens,retlim(law))
+      endif
       subtr=sssub+pensubt+pensubs
       agi=agi-subtr
       earncr = 0.                                                               
@@ -653,7 +715,13 @@ c 2017 taxable retirement income up to $15k
 c Report the deduction actually used on a separate return.
       if(sep.eq.2.and.d(8).gt.0) stded=deduc
       taxinc = max(0.0d0,agi-deduc-exemp)
-      call look(tab11,taxinc,3,n,statax,aif(law),0.0d0,rt,d)               
+      tab(1,1)=b1(law)
+      tab(2,1)=3.75d0
+      tab(1,2)=b2(law)
+      tab(2,2)=4.75d0
+      tab(1,3)=1.d20
+      tab(2,3)=5.99d0
+      call look(tab,taxinc,3,n,statax,1.0d0,0.0d0,rt,d)
       taxbc=statax
 
 c Credits                                                                       
@@ -672,7 +740,8 @@ c RI non-refundable credit for child and dependent care expenses
 c property tax relief credit  
       hy=max(0d0,d(159))
       if(d(9).gt.0.) then                                                    
-         ptax = d(51)+d(160)*.2                                            
+c RI-1040H uses real estate tax on the homestead.
+         ptax = d51+d(160)*.2
          pcredy=sngl(hy*tablim(2022)/tablim(law))
          if(c(68).gt.1) then           
             frac=tablki(tabm22,5,pcredy,d)
@@ -690,11 +759,13 @@ c Refundable Credits
       earncr = eicpr(law)*c(59)                                        
       statax = statax - earncr - pcred
       credit = pcred + ecred + crinv + earncr + chcr  
-c https://tax.ri.gov/sites/g/files/xkgbur541/files/2022-08/Child%20Tax%20Rebate%20FAQs_08012022.pdf                                 
+c Apply the same federal AGI test before RI subtractions when
+c reporting the 2021 rebate in its payment year (2022).
       rebate=0.d0
       if(law.eq.2022.and.d(105).eq.0.d0) then
-         if(agi.lt.100000.d0*d(7)) then
-            rebate=250.d0*min(3,int(d(8)-d(209)))
+         reblim=100000d0*d(7)
+         if(fagi.le.reblim+64d0*spacing(reblim)) then
+            rebate=250.d0*min(3,ndep18(d))
          endif
       endif
       rebate=rebatef(rebate,law,2021,2022)

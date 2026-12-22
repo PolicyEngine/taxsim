@@ -1,0 +1,43 @@
+taxsimid,year,state,mstat,page,depx,dep13,pwages,psemp,dividends,ltcg,childcare,mortgage,idtl,opt1,opt1v
+# 201. 1977 Schedule Y and Form 4625 at zero. 18% x (14% - 9%) = 0.90%.
+# 202. The next $100 raises Nebraska tax from -$26 to -$25.10 at 0.90%.
+# 203. ERTA sec. 102(b) and PL 97-448 sec. 101(aa). At $260,000 AMTI
+# the post-June 9 gains ceiling ties. The next wage dollar gives 3.00%.
+# 204. 1982 Form 6251 line 4a. At zero adjusted AGI the preference
+# falls by 60 cents per dollar. 18% x 20% x 40% = 1.44%.
+# 205. Same 1.44% bracket above zero. Tax rises $1.42 with feedback.
+# 216. Option 79 mixes 1987 Schedule X and 1986 Nebraska law.
+# The component rates give 28% x 19% = 5.32%.
+# 218. NE 77-2715(1). The $300 care credit offsets AMT under #256.
+# Before credits, 18% x $7,600 = $1,368. Two food credits leave $1,312.
+# 219. A cent below 201, the add-on rises on 40% of a dollar, 1.08%.
+# 220. A cent below 203, the regular AMT slope gives 3.75%.
+# 221. A cent below 204, adjusted AGI is negative. The bracket is 3.60%.
+# 222 and 223. A taxable dollar of dividends replaces a dollar of income.
+# The CSV dividend increment must leave 203 at 3.00% and 204 at 1.44%.
+# 224. 1977 Schedule Y at zero after the dividend exclusion. With
+# feedback disabled, $34,000 less $31,000 and $3,000 gives 0.90%.
+# 225. 1981 Form 6251 at $99,999.99. The cent up to $100,000
+# still costs 15% x 20% = 3.00%, including the finite difference.
+# 226. A cent below 224. The full cent is below zero at 1.08%.
+# 227. 1978 Form 4625 at zero with $1 of taxable dividends.
+# The $25,000 AGI gives a $32 refund and 16% x (14% - 9%) = 0.80%.
+# 228. Large offsetting earnings leave the exact $25,000 AGI of 201.
+# Schedule Y and Form 4625 still give 0.90% and a $26 refund.
+201,1977,28,6,40,3,0,25000,0,0,0,0,22000,2,0,0
+202,1977,28,6,40,3,0,25100,0,0,0,0,22000,2,0,0
+203,1981,28,1,40,0,0,0,-161228,0,430000,0,0,2,0,0
+204,1982,28,1,40,0,0,0,-96104,0,250000,0,5000,2,51,2
+205,1982,28,1,40,0,0,100,-96104,0,250000,0,5000,2,51,2
+216,1987,28,1,40,0,0,30000,0,0,0,0,0,2,79,-1
+218,1982,28,1,40,1,1,200000,0,0,0,1500,173000,2,91,1
+219,1977,28,6,40,3,0,24999.99,0,0,0,0,22000,2,0,0
+220,1981,28,1,40,0,0,0,-161228.01,0,430000,0,0,2,0,0
+221,1982,28,1,40,0,0,0,-96104.01,0,250000,0,5000,2,51,2
+222,1981,28,1,40,0,0,0,-161229,201,430000,0,0,2,0,0
+223,1982,28,1,40,0,0,0,-96105,101,250000,0,5000,2,51,2
+224,1977,28,6,40,3,0,33999,0,101,0,0,31000,2,91,1
+225,1981,28,1,40,0,0,0.99,-64701,0,168000,0,0,2,91,1
+226,1977,28,6,40,3,0,33998.99,0,101,0,0,31000,2,91,1
+227,1978,28,6,40,3,0,24999,0,101,0,0,22000,2,0,0
+228,1977,28,6,40,3,0,1048576.13,-1023576.13,0,0,0,22000,2,0,0

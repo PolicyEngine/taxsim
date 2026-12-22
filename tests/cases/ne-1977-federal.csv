@@ -1,0 +1,27 @@
+taxsimid,year,state,mstat,page,pwages,ltcg,mortgage,proptax,idtl
+# Pending #256. Expected outputs are from the combined build.
+# 1 and 2. Form 4726 wage maximum gives federal tax $40,118.17
+# in 1977 and $40,491.30 in 1978 after the Nebraska deduction.
+# 37. 1977 Schedule D and Form 4625 give $17,915.74 federal.
+# 5. 1980 Form 6251 includes excess deductions. Federal $1,889.78,
+# Nebraska $255.47 and state marginal rate 0.60% with feedback.
+# 6. 1981 post-June 9 gain. ERTA sec. 102 gives $11,972 NE, rate 0%.
+# 7. 1982 Form 6251 excludes property tax from the preference.
+# No AMT. The 50% federal bracket gives a 9% Nebraska bracket.
+# 15. 1978 Form 4726 includes the zero bracket. Federal $13,635.
+# 16. 1977 Form 4625 adds $750. Federal $6,580.
+# 213. 1978 after-October sale. Schedule X and Form 4625 give
+# a Nebraska bracket of 16% x 62% x 92.5% = 9.18%.
+# 214. 1980 Form 4726 line 8. Federal $46,239.60 and NE 10.20%.
+# 215. 1977 Form 4625 deduction preference. Federal $11,260.70.
+1,1977,28,1,40,100000,0,0,0,2
+2,1978,28,1,40,100000,0,0,0,2
+37,1977,28,1,40,35000,30000,0,0,2
+5,1980,28,1,40,100000,0,95000,0,2
+6,1981,28,1,40,0,400000,0,0,2
+7,1982,28,1,40,350000,0,0,293000,2
+15,1978,28,1,40,42000,0,0,0,2
+16,1977,28,1,40,10000,30000,0,0,2
+213,1978,28,1,40,40000,40000,0,0,2
+214,1980,28,1,40,400000,0,300000,0,2
+215,1977,28,1,40,150000,0,120000,0,2

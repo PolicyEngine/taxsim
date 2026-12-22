@@ -10,12 +10,17 @@
          unused=c(1)
          agi =  d(12)+d(14)                                                  
          stded = 0.                                                                
+c RSA 77, 1981 ch. 314 and 1995 ch. 188. Each resident gets
+c the base exemption, including a dependent. DP-10 lines 6, 8.
+c https://www.revenue.nh.gov/sites/g/files/ehbemt736/files/
+c documents/dp-10-instructions-2024.pdf#page=6
+         filers=max(1d0,d(7))
          if(law.ge.1995) then                                                      
-            exemp = d(7)*2400.+(d(9)+d(10))*1200.                          
+            exemp = filers*2400.+(d(9)+d(10))*1200.
          else if(law.ge.1981.and.law.le.1994) then                                 
-            exemp = (d(7)+d(9)+d(10))*1200.                                
+            exemp = (filers+d(9)+d(10))*1200.
          else                                                                      
-            exemp = (d(7)+d(9)+d(10))*600.
+            exemp = (filers+d(9)+d(10))*600.
          endif                                                                     
          taxinc = max(agi-stded-exemp,0.0d0)                                       
          taxbc = taxinc*rate(law)                                                      

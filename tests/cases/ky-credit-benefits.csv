@@ -1,0 +1,6 @@
+taxsimid,year,state,mstat,page,pwages,gssi,idtl
+# Schedule M removes the taxable benefits included in federal AGI.
+# 15. At $5,000, the 2004 credit eliminates all tax after cancellation.
+# 16. One cent above the cutoff, even large benefits leave $21.95 tax.
+15,2004,18,1,40,5000,2514131.15,2
+16,2004,18,1,40,5000.01,999999999999,2

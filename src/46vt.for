@@ -8,11 +8,44 @@
       endif
       return
       end
+
+c Form IN-111 lines 4-6 also set the IN-112 medical threshold.
+      subroutine vtdeductions(d,c,law,agi,exemp,stded)
+      implicit none
+      integer law,col
+      double precision d(255),c(255),agi,exemp,stded,filing
+      double precision amounts(5,2018:2025)
+c Columns are single/MFS, joint, HOH, age/blind and exemption.
+c Each filing status is indexed separately in the IN-111 chart.
+      data amounts/
+     & 6000,12000, 9000,1000,4150,
+     & 6150,12300, 9200,1000,4250,
+     & 6250,12500, 9400,1050,4350,
+     & 6350,12700, 9500,1050,4350,
+     & 6500,13050, 9800,1050,4500,
+     & 7000,14050,10550,1150,4850,
+     & 7400,14850,11100,1200,5100,
+     & 7650,15300,11450,1250,5300/
+
+      col=int(filing(int(d(2)),1.,2.,3.,1.))
+      stded=amounts(col,law)+amounts(4,law)*(d(9)+d(10))
+      exemp=amounts(5,law)*c(68)
+c 2019 Act 71 sec. 2. Subtract IN-111 line 6 from federal
+c Schedule A line 4 only if the federal return itemizes.
+c Use c(20) for the filed amount, including option 79 with
+c a pre-1977 federal year that lacks c(230).
+c There is no separate input for retirement community fees.
+      if(law.ge.2019.and.c(26).gt.0d0)
+     &   agi=agi-max(0d0,c(20)-exemp-stded)
+      end
+
       subroutine vttax77(d,c,statax,law)                                  
-c 2024 guesed at ntab,erate,xmp,stdaif,oldstd,tab23[sjh],ssbx,
+c 2024 estimates for ntab, erate, tab23[sjh], ssbx.
       implicit double precision (A-H,O-Z)                                       
       parameter(last=2025,las=1)
-      logical in
+      logical in,isexe,agevars,depvars,ispuf
+      common/comexe/isexe,agevars,depvars,ispuf
+      double precision mill
       dimension d(255),c(255),crlw82(2,11),crlw77(2,11)                 
       double precision lowcr                                                    
       dimension yl(1986:2022),young(2000:2022),aif(2002:2008)                   
@@ -25,12 +58,12 @@ c 2024 guesed at ntab,erate,xmp,stdaif,oldstd,tab23[sjh],ssbx,
      &,tab18s(2,4), tab18h(2,4),tab18m(2,4)                                     
      &,erate(1988:last),ssbx(3,2018:last)
       dimension aif10(2010:2017)                                                
-      dimension tab06(2,3),xmp(2018:last),std(2018:last),                       
-     & aif18(2018:2022),oldstd(2018:last)                                       
+      dimension tab06(2,3),aif18(2018:2022)
       dimension tab23s(3,4),tab23j(3,4),tab23h(3,4)
       dimension tab24s(3,4),tab24j(3,4),tab24h(3,4)
       dimension tab25s(3,4),tab25j(3,4),tab25h(3,4)
       integer sep                                                               
+      common/data51/d51
       common/mrhc/mrh
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
      &earncr,credit,rt,taxbc,rebate,solcrd,ctc,gcred,amt,fedtax,
@@ -38,14 +71,6 @@ c 2024 guesed at ntab,erate,xmp,stdaif,oldstd,tab23[sjh],ssbx,
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       data aif18/1.0d0,1.024d0,1.043d0,1.058d0,1.0906/                                
-c xmp "vermont personal exemption deduction" in instructions 
-      data xmp/4150.d0,4250.d0,2*4350.d0,4500.d0,4850d0,
-     4 5112d0,las*5300d0/
-c std,oldstd, "from the chart below" in instructions                                       
-      data std/6000.d0,6200.d0,6250.d0,6350.d0,6500.d0,7000d0,
-     4 7378d0,las*7650d0/                                 
-      data oldstd/3*1000.d0,1050.d0,1050.d0,1150d0,1212d0,
-     5 las*1250d0/                                            
 c erate from "earned income tax credit" on schedult in-112
       data erate/.23d0,5*.28d0,6*.25d0,18*.32d0,4*.36d0,3*.38d0,
      3 las*.38d0/                        
@@ -202,7 +227,11 @@ c
           if(in(law,2002,2007)) then 
               taxinc = max(0.0d0,taxinc-.4*max(0.0d0,c(6)))
           elseif(in(law,2008,2009)) then                     
-             taxinc= max(0.0d0,taxinc-.4*min(max(0.0d0,c(6)),c(29)))             
+c 2009 Special Session Act 1 sec. H.47b(a) adds back the federal
+c motor vehicle tax standard deduction in 2009 only.
+             if(law.eq.2009.and.c(243).gt.0d0)
+     &          taxinc=max(0.0d0,c(222)+c(243))
+             taxinc= max(0.0d0,taxinc-.4*min(max(0.0d0,c(6)),taxinc))
           elseif(law.eq.2010) then
              taxinc=max(0.0d0,taxinc-min(2500.d0,max(0.0d0,c(6))))                
           elseif(in(law,2011,2017)) then                                                     
@@ -234,12 +263,7 @@ c Social Security Exemption Worksheet
          cgded=max(0d0,min(c(6),5000d0))
          agi = c(2) - d(22) - cgded - ssbded
 
-         exemp = xmp(law)*c(68)                                              
-         stded = std(law)                                                         
-         if(mst.eq.4.or.mst.eq.7) stded = stded*1.5                               
-         if(mst.eq.2.or.mst.eq.5) stded = stded*2 
-         if(law.ge.2022.and.mst.gt.1) stded=stded+50d0
-         stded = stded + oldstd(law)*(d(9)+d(10))                           
+         call vtdeductions(d,c,law,agi,exemp,stded)
          taxinc = max(0.d0,agi - exemp - stded)
       endif
 
@@ -358,7 +382,8 @@ c This credit looks like repealed in 1989
 c Refundable Credits                                                            
 c Homeowner or Renter Refund claim                                              
       frac = 0.                                                                 
-      ptax = .2*d(160)+d(51)                                              
+c 32 V.S.A. sec. 6066 bases the refund on homestead taxes paid.
+      ptax = .2*d(160)+d51
       pcred = 0.                                                                
       if(law.le.1984.and.d(9).gt.0.) then                                    
           frac = tablki(tab77,ntab(law),d(159),d)                         
@@ -371,7 +396,8 @@ c Homeowner or Renter Refund claim
           pcred = twn(ptax-frac*d(159),0.0d0,750.0d0)                        
       else if((law.ge.1987.and.law.le.1990).and.d(9).gt.0.) then             
           frac = tablki(tab87,ntab(law),d(159),d)                         
-          ptax = d(51) + .24*d(160)                                       
+c Sec. 6066 counts taxes paid and 24% of rent from 1987.
+          ptax = d51 + .24*d(160)
           if(law.le.1989) then                                                  
             pcred = max(ptax-frac*d(159),0.0d0)                              
           else if(law.eq.1990)then                                              
@@ -380,7 +406,8 @@ c Homeowner or Renter Refund claim
           endif                                                                 
       else if((law.ge.1991.and.law.le.1994).and.d(9).gt.0.) then             
           frac = tablki(tab87,ntab(law),d(159),d)                         
-          ptax = d(51) + .20*d(160)                                       
+c Sec. 6066 counts taxes paid and 20% of rent from 1991.
+          ptax = d51 + .20*d(160)
           pcred = twn(ptax-frac*d(159),0.0d0,1350.0d0)                       
           if(d(159).gt.45000.)  pcred = 0.                                   
       else if(law.ge.1995) then                                                 
@@ -405,13 +432,57 @@ c does not have to be over 62 y.o. (?) 1998+
              if(law.ge.2006) frac=tablki(tab06,ntab(law),vthy,d)             
              pcred = max(ptax-frac*vthy,0.0d0)
           else if(law.eq.2020) then
-             if(vthy.lt.(32800.d0+(d(68)-1.d0))*4142.d0) then
-                pcred = .1d0*min(2500.d0,d(160))
-             endif      
+c Act 160 of 2020 sec. 9 applies the new renter credit starting in 2021.
+c 2020 keeps 32 V.S.A. secs. 6061(5), 6062(c), 6066(b), and 6067
+c (Form PR-141 / Schedule HI-144): 21% of rent less 2%/4.5%/5% of
+c household income up to $47,000, capped at $3,000; dependents barred.
+             mill=0d0
+             if(.not.ispuf) mill=min(.001d0,max(0d0,d(12)))
+             div=d(12)-mill
+c 32 V.S.A. 6061(5)(A) (Act 143 of 2012 sec. 10) nets sole-proprietor
+c gains and losses (HI-144 line i), but keeps rental/royalty (line l)
+c and K-1/S-corp/farm gains (line m) floored separately at zero.
+             d17=d(17)+d(211)+d(212)+d(214)+d(215)
+             if(extnd(86).gt.0d0) then
+                sche=max(0.0d0,c(8))
+             else
+                prop79=d(79)
+                if(extnd(89).gt.0d0) prop79=prop79-d(211)-d(212)
+                sche=max(0.0d0,d(73))+sum(max(0.0d0,d(74:78)))+
+     &               max(0.0d0,prop79)+max(0.0d0,d(213))
+             endif
+             if(int(d(101)).eq.law.and.extnd(87).le.0d0) then
+                vtfica=c(190)
+             else
+                vtfica=max(0.0d0,socsec(d,c,law))
+             endif
+             vthy=d(41)+d(23)+d(11)+div+d(14)+d(82)+
+     &            max(0.0d0,d17)+max(0.0d0,c(6))+d(20)+d(72)+d(91)+
+     &            sche+max(0.0d0,d(19))+max(0.0d0,d(24))+
+     &            max(0.0d0,d(21))+d(22)-vtfica
+             vthy=max(0.0d0,vthy)
+c 32 V.S.A. 6061(5)(E): asset adjustment for interest and dividends
+c over $10,000 applies only when no claimant/spouse is age 65+.
+             if(d(9).eq.0d0) vthy=vthy+max(0.0d0,div+d(14)-10000.0d0)
+             if(d(105).eq.0d0.and.d(160).gt.0d0) then
+                if(int(extnd(88)).gt.0) then
+                   tol=0d0
+                   if(mill.gt.0d0)
+     &                tol=64d0*epsilon(1d0)*max(1d0,abs(vthy))
+                   vthyr=anint(vthy+tol)
+                   if(vthyr.le.47000.d0) then
+                      frac=tablki(tab06,3,vthyr,d)
+                      pcred=twn(ptax-frac*vthy,0.0d0,3000.0d0)
+                   endif
+                elseif(vthy.le.47000.d0) then
+                   frac=tablki(tab06,3,vthy,d)
+                   pcred=twn(ptax-frac*vthy,0.0d0,3000.0d0)
+                endif
+             endif
           else if (law.ge.2021) then 
              pcred=0d0                            
           endif                                                                 
-          if(vthy.gt.47000.) pcred = 0.                                         
+          if(law.ne.2020.and.vthy.gt.47000.) pcred = 0.
 
       endif
 c property tax credit is applied to on income tax forms, but 
@@ -424,25 +495,17 @@ c removed per suggestion mrh 2022
 c earned income credit                                                          
       earncr = 0.                                                               
       if(law.ge.1988) earncr = erate(law)*c(59)                            
-      chcr = 0.                                                                 
-      chcref = 0.                                                               
-c chcr -- non-refundable credit                                                 
-c      base = min(c(53),max(0.0d0,c(52)-d(34)))                    
-      base = c(53)                                                         
-      chcr = .24* base                                                          
-      if(law.ge.2003.and.law.le.2021) then                                                      
-c 2003+ Low-Income Child and dependent care credit (refundable)                 
-        if((mst.eq.2.and.c(2).le.39999.d0).or.                             
-     &     (mst.ne.2.and.c(2).le.29999.d0)) then 
-           chcref = .5 * base
-        else
-           chcref=0d0
-        endif            
-        if(chcref.gt.0.d0) chcr = 0.
-      else
-        chcref=.72d0*base                                            
-        chcr=0.d0
-      endif                   
+c Through 2000 adj already subtracts care from federal tax.
+c From 2001 apply the nonrefundable credit under 32 VSA 5822(d).
+c The refundable alternative under 5828c starts in 2003.
+      chcr=0d0
+      chcref=0d0
+      if(law.ge.2003.and.((mst.eq.2.and.c(2).le.39999.d0).or.
+     &     (mst.ne.2.and.c(2).le.29999.d0))) then
+         chcref=.5d0*c(53)
+      else if(law.ge.2001) then
+         chcr=.24d0*c(53)
+      endif
 
 c 2018+ non-refundable crd 5% of the first $20k of char contr                   
       contr = 0.d0                                                              
@@ -477,12 +540,11 @@ c only for Child care credit comparasing to have the amount in /calc/
       end                                                                       
       subroutine vttax22(d,c,statax,law)                                  
       implicit double precision (A-H,O-Z)                                       
-      parameter(last=2025,las=1)
+      parameter(last=2025)
       logical in
       dimension d(255),c(255)              
       dimension tab18s(2,4), tab18h(2,4),tab18m(2,4)
-      dimension xmp(2022:last),std(2022:last),                       
-     & aif18(2022:2022),oldstd(2022:last)                                       
+      dimension aif18(2022:2022)
       dimension tab23s(3,4),tab23j(3,4),tab23h(3,4)
       dimension tab24s(3,4),tab24j(3,4),tab24h(3,4)
       dimension tab25s(3,4),tab25j(3,4),tab25h(3,4)
@@ -501,11 +563,6 @@ c Retirement Income Exemption Worksheet page 16 in 202 instructions
       namelist/vt46/ ratio,bhb,ssbded,
      & x4,x8,x9,x10,x11,x12,x15,x18,x19,x20,x21,cgded,agi,taxinc
       data aif18/1.0906/                                
-c xmp "vermont personal exemption deduction" in instructions 
-      data xmp/4500.d0,4850d0,5112d0,las*5300d0/
-c std,oldstd, "from the chart below" in instructions                                       
-      data std/6500.d0,7000d0,7378d0,las*7650d0/                                 
-      data oldstd/1050.d0,1150d0,1212d0,las*1250d0/                                            
 
 c Social Security Exemption Worksheet phaseoutstarts (m/s)/phaseoutrange                                             
 c https://tax.vermont.gov/individuals/income-tax-returns/social-security-exemption
@@ -584,15 +641,9 @@ c Social Security Exemption Worksheet
          ssbded=ratio*c(79)
       endif                                                                    
       agi = c(2) - d(22) - cgded - ssbded
-      exemp = xmp(law)*c(68)                                              
-
-c Standard Deduction
-      stded = std(law)
-      if(mst.eq.4.or.mst.eq.7) stded = stded*1.5                               
-      if(mst.eq.2.or.mst.eq.5) stded = stded*2 
-
-c for over 65 y.o./blind                                                        
-      stded = stded + oldstd(law)*(d(9)+d(10))                           
+c The IN-112 child credit precedes the medical adjustment.
+      creditagi=agi
+      call vtdeductions(d,c,law,agi,exemp,stded)
       taxinc = max(0.d0,agi - exemp - stded)
       if(law.eq.2022) then                                                 
          if(mst.eq.1) then                                                       
@@ -669,7 +720,7 @@ c 2018+ non-refundable crd 5% of the first $20k of char contr
       contr = .05*min(20000.d0,c(23))
 
 c earned income credit
-      if(law.ge.2025.and.numlt(19,d).eq.0) then
+      if(law.ge.2025.and.d(225).eq.0) then
          earncr=c(59)
       else
          earncr=.38*c(59)
@@ -701,7 +752,7 @@ c care contribution) is added after, so credits do not offset it.
       statax = max(statax-credit,0.0d0)
       statax=statax+ccsecon
       ctc=0.d0
-      excess=max(0.d0,agi-125000.d0)
+      excess=max(0.d0,creditagi-125000.d0)
       if(law.le.2024) then
          numkid=numlt(6,d)
       else

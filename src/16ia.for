@@ -22,6 +22,8 @@
       common/trate/trate(1960:last)
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
+      logical isexe,agevars,depvars,ispuf
+      common/comexe/isexe,agevars,depvars,ispuf
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
      &earncr,credit,rt,taxbc,rebate,solcrd,ctc,gcred,amt,fedtax,
      &rcred,refcrd,taxinh,taxinw,stath,statw
@@ -87,7 +89,6 @@ c in 2019 tax rate was reduced
      &                1.e20, .0d0/                                              
       data xmp/2*10.0d0,11.0d0,12.0d0,13.0d0,14.0d0,12*15.0d0,                  
      &        27*40.0d0,40.d0/                                                        
-      parameter (aif20=1.638d0)
       data aif/                                                                 
      &         2*1.0d0  , 8*1.023d0, 2*1.0d0, 1.016d0, 1.038d0,                 
      &         4*1.060d0,   1.068d0, 1.089d0, 1.112d0, 1.136d0,                 
@@ -95,7 +96,7 @@ c in 2019 tax rate was reduced
      &           1.242d0,   1.269d0, 1.30d0 , 1.343d0, 1.379d0,                 
      &           1.407d0,   1.428d0, 1.439d0, 1.469d0, 1.494d0,                 
      &           1.515d0,   1.539d0, 1.554d0, 1.573d0, 1.598d0,                 
-     &           1.638d0,     aif20, 1.676d0, 1.743d0/
+     &           1.638d0,   1.666d0, 1.676d0, 1.743d0/
       data stnd/ 2*.10d0,    8*.150d0,  35*1.0d0,1.d0,  
      s         2*1000.0d0, 8*1200.0d0, 3*1230.0d0, 1260.0d0, 1280.0d0,          
      i           1310.0d0,   1330.0d0,   1340.0d0, 1360.0d0, 1380.0d0,          
@@ -120,9 +121,6 @@ c y levels for other and single filers which exempt them from taxes
      & 29*13500.0d0,13500.d0/                                                      
 c only income brackets and a pnsion exclusion are indexed pre-1987.             
 c indexing is contingent on a general fund surplus.
-c DATA is saved between calls. Restore the default 2020 index
-c when this return does not request option 30.
-      aif(2020)=merge(1.666d0,aif20,mrh.eq.1)
       xlin3 = 0.                                                                
       xlin5 = 0.                                                                
       rt = 0.                                                                   
@@ -137,7 +135,9 @@ c when this return does not request option 30.
       if(law.ge.1992.and.law.le.2012)phas92=100000.*aif92(law)/sep              
       if(law.ge.2013)                                                           
      & phas92 = aif13(law)*250000*filing(mst,1.,1.2,1.1,.6)                     
-c     AGI                                                                       
+c Iowa Code 422.7 starts from federal AGI. Keep the IRC 164(f)
+c deduction included there since 1990 (IA 1040, 2012 lines 17-26).
+c https://revenue.iowa.gov/media/2888/download?inline=#page=18
       agi=c(2)
 c IA allows fraction of qbid
       if(mst.eq.2) then
@@ -160,8 +160,7 @@ c IA allows fraction of qbid
         seihfrac=1
       endif
 
-c 2020 up to $300 cash contribution is added back                               
-      if(law.eq.2020.and.c(26).lt.1.d0)agi=agi+min(300.d0,d(58))        
+c Iowa retains the 2020 line 10b deduction in federal AGI.
 c federal tax refunds are included in agi, but are not in the program           
       agi = agi - d(22)
 c Iowa doesn't tax Social Security benefits in the same manner as IRS           
@@ -180,29 +179,35 @@ c 2007-2013 -- Social Security Phase-out
       endif                  
       if(law.le.1987)agi = agi-xjobs(d,law)               
       if(law.ge.1982.and.law.le.1984)agi = agi+c(32)     
-      txp = d(7)                                                             
+c Iowa counts a dependent filing a return as one taxpayer.
+      txp = max(1d0,d(7))
+c 730 IAC 40.10 (1981) excludes $100 of dividends per person.
+c https://www.legis.iowa.gov/docs/publications/IACS/802195.pdf#page=72
       if (law.eq.1981) then                                                     
-        agi = agi+divexc(d,c,law)-twn(d(12)+d(14),0.0d0,          
-     &   100.0d0*txp)                                                           
+c Replace federal combined interest and dividends less the exclusion.
+        div = d(12)
+        if(.not.ispuf) div = div-.001d0
+        agi = agi-c(4)+d(14)+max(0d0,div-100d0*txp)
       endif                                                                     
-c Iowa SECA ALD income adjustment
-c      agi = agi - 0.5 * c(175)
 c Iowa pension exclusion (assuming spouses are same age)
       penexc = 0.d0
       pension=d(20)+d(72)
       if(max(d(205),d(206)).ge.55) then
          if(in(law,1995,2022)) then
-            penexc = min(d(7)*pen(law),pension)
+c 701 IAC 40.47 gives the 1995, 1998 and 2001 caps by status.
+c https://www.legis.iowa.gov/docs/iac/chapter/12-30-2009.701.40.pdf
+c https://www.legis.iowa.gov/docs/code/2022/422.7.pdf#page=7
+            penexc = min(txp*pen(law),pension)
          elseif(law.ge.2023) then
             penexc=pension
          endif
          agi = agi - penexc
       endif
-c 2009 Iowa doesn't couples with the exclusion of the first $2,400 of
-c unemployment compensation
-      if(law.eq.2009.and.d(82).gt.0) then
-         agi = agi + min(d(82),d(7)*2400)
-      endif
+c Iowa used the 2008 Code. Restore the actual federal exclusion
+c for unemployment compensation (up to $2,400 per recipient).
+c https://www.legis.iowa.gov/docs/code/2009/422.3.pdf
+c https://revenue.iowa.gov/media/2859/download?inline=#page=7
+      if(law.eq.2009) agi = agi + (d(82)-c(78))
 c Federal tax (before refund credits, less AddMedTax,SETax,ctc,chcr) is a deduction
 c [Note: federal tax includes NIIT=c(173) & deds for ctc]
 c IA 1040 lines 27-31 (2021 Expanded Instr. pp.40-42): federal income
@@ -213,13 +218,9 @@ c refundable credits (2021 CTC, ACTC, EITC, ...), so only the
 c nonrefundable credits c(58) reduce the deduction.
       if(law.le.2022) then 
          fedded=max(0d0,c(52)+c(70)-c(58))+c(173)
+         fedtax=fedded
       endif
           
-c Add! self employment tax
-c 2021-2022 IA 1040 line 17 subtracts the deductible part of SE tax,
-c as in federal AGI (2021, 2022 Expanded Instr. p.24): no add-back.
-      if(law.le.2020) agi=agi+.5*c(175)
-
 c Standard Deduction                                                            
       if(mst.eq.1.or.mst.eq.3.or.mst.eq.6) then                                 
         stded = twn(stnd(law,1)*agi,0.0d0,stnd(law,2))                          
@@ -234,8 +235,11 @@ c Itemized Deduct
       xitded=max(0.0d0,c(30)-d(50))
       if(agi.gt.phas92.and.(law.ge.1991.and.law.le.2017).and.                   
      & c(26).gt.0.) then                                                   
-       xlin3=c(24)-c(20)-d(57)-max(0.0d0,d(61)-.1*agi)          
-       xlin5=c(30)-c(20)-d(57)-max(0.0d0,d(61)-.1*agi)          
+c Iowa rule 701-41.11. Allocate the federal reduction to
+c income tax after removing protected Schedule A deductions.
+       protect=c(20)+c(236)+max(0d0,d(61)-.1d0*agi)
+       xlin3=c(24)-protect
+       xlin5=c(30)-protect
        if(xlin5.gt.0)xitded = max(0.d0,c(24)-d(50)*xlin3/xlin5)         
       endif                                                                     
       if(law.le.1985)xitded = xitded+min(.05*d(65),100.*d(7))             
@@ -262,22 +266,39 @@ c Itemized Deductions
          tmisc = max(0.0d0,d(63)-.02*agix)                                   
          edical = max(0.0d0,d(47)+d(48)+d(49)-.1*agix)                 
          casu = max(0.0d0,max(0.0d0,d(61)-100.)-.1*agix)                     
-         persin = min(d(57),2000.0d0)                                        
-         busint = max(0.0d0,d(57)-persin)                                    
-         xid = max(0.0d0,d(12)+d(14)+c(6))                           
-         dedint = min(xid,busint)                                               
-         deduc1 = char+d(51)+d(54)+d(56)+                              
-     &   tmisc+busint+persin+d(66)+d(26)                                  
-         dedint = d(56)+busint+persin                                        
+c IA 1040 Schedule A line 12 uses federal allowed interest.
+         deduc1=char+d(51)+d(54)+d(56)+tmisc+c(236)+d(66)+d(26)
          deduc2 = casu+edical+d(53)                                          
-         deducp = deduc1+deduc2                                                 
-         dlim1 = .03*max(0.0d0,agi-phas92)                                      
-         dlim2 = .8*max(0.0d0,deduc1-d(57)-d(168))                        
-         dedphs = min(dlim1,dlim2)                                              
-         deduc1 = deduc1 - dedphs                                               
+c 2018 IA Schedule A line 26 uses IA 104. In 2019 line 21
+c sums deductions without the high-income reduction.
+         if(law.eq.2018) then
+            dlim1=.03d0*max(0d0,agi-phas92)
+            dlim2=.8d0*max(0d0,deduc1-c(236)-d(168))
+            deduc1=deduc1-min(dlim1,dlim2)
+         endif
          xitded = max(0.0d0,deduc1+deduc2)                                      
-      elseif(law.ge.2020) then 
-        xitded = d(51)+d(54)+d(56)
+      elseif(law.ge.2020) then
+c IA 1040 Schedule A (2020-22). Iowa Code 422.9(2)(a),(i),(l).
+c Lines 1-8 exclude Iowa income tax and ignore the federal SALT
+c cap. Line 4b requires a federal itemizer electing sales tax.
+         agix = max(0d0,c(2))
+         edical = max(0d0,d(47)+d(48)+d(49)-.075d0*agix)
+         taxes = d(51)+d(54)
+         if(c(26).gt.0d0) taxes = taxes+c(208)
+c Lines 9-13 use mortgage and allowed Form 4952 interest.
+         dedint = d(56)+c(236)
+c Lines 14-17. c(23) includes elected 2020-21 cash gifts.
+c IA 1040 line 24 already accounts for federal line 10b in 2020.
+         char = c(23)
+         if(law.eq.2020) char = max(0d0,char-c(235))
+c In 2022 law87 limits combined gifts to 50% and property to
+c 30%. Cash alone can reach 60% (IRS Pub. 526, Worksheet 2).
+         if(law.eq.2022) char = max(char,min(d(58),.6d0*agix))
+c Line 18 follows Form 4684. As in law87, count d(53) once
+c and keep allowed gambling losses within d(66) on line 19.
+         casu = max(0d0,d(61)-100d0-.1d0*agix)
+         xitded = max(0d0,edical+taxes+dedint+char+casu
+     &                   +d(53)+d(66))
       endif
 c Deductions                                                                    
       ided = int(d(4))                                                       
@@ -299,10 +320,23 @@ c Tax Calculation
          if(agiw.gt.0) then
             stdedh=twn(stnd(law,1)*agi,0.0d0,stnd(law,2))
             stdedw = stdedh 
-            xitdh = xitded*agih/agi
-            xitdw = xitded-xitdh
-            dedh = max(stdedh,xitdh)
-            dedw = max(stdedw,xitdw)
+            if(law.lt.2020) then
+               xitdh = xitded*agih/agi
+               xitdw = xitded-xitdh
+               dedh = max(stdedh,xitdh)
+               dedw = max(stdedw,xitdw)
+c IA Schedule A lines 22-26 and Iowa Code 422.9(4). Both
+c spouses use the same method. Round line 24 under option 88.
+            elseif(xitded.gt.stdedh+stdedw) then
+               share = max(0d0,agih/agi)
+               if(int(extnd(88)).eq.1)
+     &            share = anint(1000d0*share)/1000d0
+               dedh = xitded*share
+               dedw = xitded-dedh
+            else
+               dedh = stdedh
+               dedw = stdedw
+            endif
             feddh = fedded*agih/agi
             feddw = fedded - feddh
             taxinh = max(0.0d0,agih-dedh-feddh-ptdedh)
@@ -405,7 +439,9 @@ c Iowa AMT (Alternative Minimum Tax)
 c        for years 1985+ AMT is calculated using Iowa Form 6251
 c        rat(law) is only a guess for 1986-1995 because of the absence
 c        of Form 6251 for these years
-         addprf = d(51)+c(20)+c(97)+d(81)-c(34)
+c IA 6251 has no medical adjustment to the 2020 deduction.
+         addprf = d(51)+c(97)+d(81)-c(34)
+         if(law.lt.2020) addprf = addprf+c(20)
          alminy = taxinc+addprf
          if(xlin5.gt.0) alminy = alminy-d(50)*xlin3/xlin5
          exclnt = alt1(mst)
@@ -422,12 +458,14 @@ c        of Form 6251 for these years
             altyj = amt_ia(xitded,stded,taxinc,d(51),statj,
      &                     alt1(2),alt2(2),rat(law))
             statj = statj + altyj
+c Apply the same combined election to both AMT calculations.
+            stdsep = stdedh+stdedw
             ptaxh = d(51) * agih / agi
-            altyh = amt_ia(xitdh,stdedh,taxinh,ptaxh,stath,
+            altyh = amt_ia(xitded,stdsep,taxinh,ptaxh,stath,
      &                    alt1(3),alt2(3),rat(law))
             stath = stath + altyh
             ptaxw = d(51) - ptaxh
-            altyw = amt_ia(xitdw,stdedw,taxinw,ptaxw,statw,
+            altyw = amt_ia(xitded,stdsep,taxinw,ptaxw,statw,
      &                     alt1(3),alt2(3),rat(law))
             statw = statw + altyw
             statax = min(statj,stath+statw)
@@ -442,16 +480,18 @@ c        of Form 6251 for these years
          taxbc=min(statj,stath+statw,altaxh+altaxw)+alty
       endif
 c Credits
-c Personal Exemption Credit                                                     
+c 701 IAC 42.2 and Iowa Code 422.12(1)(a)-(e). xmp is the credit
+c per dependent. 1995 Acts ch. 206, secs. 2, 4 raised it from
+c $15 to $40 retroactive to 1995. Personal credits stayed at $20.
+c https://www.legis.iowa.gov/docs/publications/IACS/802424.pdf#page=189
+c https://www.legis.iowa.gov/docs/publications/IACS/802635.pdf#page=86
+c https://www.legis.iowa.gov/DOCS/IACODE/1997/422/12.html
       ndep=d(8)
-      if(law.le.1994) then                                                      
-         gcred = (xmp(law)+5.)*(d(7)+d(9)+d(10))
-         if(nfile.eq.3)gcred = gcred+xmp(law)+5.                                
-      else if(law.ge.1995.and.law.le.1997) then                                 
-         gcred = (xmp(law)/2.)*(d(7)+d(9)+d(10))
-         if(nfile.eq.3)gcred = gcred+xmp(law)/2                                 
+      if(law.lt.1998) then
+         xm = 20d0
+         if(law.le.1994) xm = xmp(law)+5d0
+         gcred = xm*(txp+d(9)+d(10))+ndep*xmp(law)
       else                                                                      
-         if(nfile.eq.3)gcred = gcred+xmp(law)
          xm=xmp(law)
          xma=xmp(law)/2
          gcredh=xm
@@ -471,6 +511,7 @@ c Personal Exemption Credit
             gcred=min(taxbc,gcredh+gcredw+ndep*xmp(law))
          endif
       endif
+c A head of household gets a second personal credit.
       if(nfile.eq.3)gcred = gcred+xm
 
 c dependents filing their own returns: You may claim a $40 exemp crd even       
@@ -487,7 +528,8 @@ c for years 1985+ min tax is calculated using Form 6251
 c rat(law) is only a guess for 1986-1995 because of the absence                 
 c of the form  6251 for these years                                             
       else if(law.ge.1985) then                                                 
-       addprf = d(51)+c(20)+c(97)+d(81)-c(34)              
+       addprf = d(51)+c(97)+d(81)-c(34)
+       if(law.lt.2020) addprf = addprf+c(20)
        alminy = taxinc + addprf     
        if(xlin5.gt.0) alminy = alminy - d(50)*xlin3/xlin5                    
        exclnt = alt1(mst)                                                       
@@ -513,14 +555,44 @@ c child care credit is refundable for 1990+
       else if(law.ge.1993.and.law.le.2005) then                                 
         chcr = c(176)*tablki(chcr93,6,posagi,d)                         
       else if(in(law,2006,2020)) then                                                 
-        chcr = c(176)*tablki(chcr06,7,posagi,d)                         
+c Iowa Code 422.3(5), 422.12B-C. 2011 Acts ch. 41 section 6
+c updates the January 2008 Code only from tax year 2010.
+c Select by eligible people even below the expense limit.
+        if(law.eq.2009.and.min(2d0,c(248)).gt.nfedcare(d)) then
+           iyr=int(d(101))
+           bump=0d0
+           if(.not.ispuf.and.int(extnd(49)).ne.12.and.iyr.gt.1986.and.
+     &        iyr.ne.2001.and.iyr.ne.2002) bump=.001d0
+           if(bump.gt.0d0) then
+              ssadj=0d0
+              if(d(91).gt.0d0) then
+                 exc0=max(0d0,c(2)-bump-d(22)-c(79))
+                 ssb0=min(.5d0*max(0d0,.5d0*d(91)+exc0-pha),
+     &                    .5d0*d(91))
+                 ssb0=ssb0-ssbp(law)*ssb0
+                 ssadj=ssb-ssb0
+              endif
+              posagi=max(0d0,agi-bump-ssadj)
+           endif
+c Section 422.12C uses fixed percentages, including the
+c lower endpoint. Count the six boundaries reached.
+           cuterr=childtol(d,c,law,.false.,abs(penexc))
+           iband=1+count(posagi.ge.chcr06(1,1:6)-cuterr)
+           chcr=c(245)*chcr06(2,iband)
+        else
+           chcr=c(176)*tablki(chcr06,7,posagi,d)
+        endif
       else if(law.ge.2021) then                                                 
         chcr = c(176)*tablki(chcr21,7,posagi,d)                         
       endif
 c Earned Income Credit started in 1990                                          
       earncr = 0.                                                               
       earned = c(37)                                                       
-      if(c(2).lt.eicr(law,1)) earncr = eicr(law,2)*c(59)
+      if(law.eq.2009) then
+         earncr=eicr(law,2)*c(247)
+      elseif(c(2).lt.eicr(law,1)) then
+         earncr=eicr(law,2)*c(59)
+      endif
 c worksheet if additional calculation required                                  
       if(law.eq.2009.and.mst.eq.2.and.earncr.gt.0) then                         
 c       write(*,*)'never',law,mst,earncr
@@ -633,9 +705,9 @@ c Child and Dependent Care parameters from TaxBook
       altax=0d0
       m=int(d(2))
 
-c Step 3 Exemption Credit
-
-      exemp=xmp(1,law)*(d(7)+d(8))+xmp(2,law)*d(9)
+c IA 1040 step 3 allows the $40 credit to dependent filers.
+c https://www.legis.iowa.gov/docs/code/2024/422.12.pdf
+      exemp=xmp(1,law)*(max(1d0,d(7))+d(8))+xmp(2,law)*d(9)
       if(m.eq.4) exemp=exemp+xmp(1,law)
 
 c Step 4 Iowa Taxable Income
@@ -651,7 +723,9 @@ c IA allows a fraction of the qbid
          endif
       endif
       addsen=c(221)
-      taxinc=c(29)-pended-c(79)+d(22)
+c Iowa Code 422.7 starts with federal taxable income, which already
+c includes a taxable state refund. Schedule 1 doesn't adjust it.
+      taxinc=c(29)-pended-c(79)
       taxinc=max(0d0,taxinc)
 
 c Step 5 Tax with income splitting
@@ -690,7 +764,7 @@ c Refundable Credits
       earncr=.15*c(59)
       crdref=chcr+earncr
       statax=max(0d0,taxbc)-crdref
-      credit=exemp+crdref+chcr
+      credit=exemp+crdref
       gcred=exemp
       return
       end

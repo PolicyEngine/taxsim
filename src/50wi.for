@@ -37,7 +37,8 @@ c child care needs a look at for 2024
          statax=taxf
          cf=c
          sf=statev
-         if(law.ge.2025.and.(d(205).ge.67.or.d(206).ge.67)) then 
+         if(law.ge.2025.and.(d(205).ge.67.or.
+     &      (int(d(2)).eq.2.and.d(206).ge.67))) then 
             spec67=.true.
             call witax23(d,c,taxt,law,spec67)
             statax=taxt
@@ -53,13 +54,77 @@ c child care needs a look at for 2024
       return
       end
 
+      logical function wihage(d)
+c Homestead claims, Wis. Stat. 71.09(7)(r)-(s), then 71.53(2)(c)-(d).
+c Either spouse may claim. Zero means unknown. Use the original
+c spouse age because taxsim imputes 40 for ages below one year.
+      implicit none
+      double precision d(255),x(55)
+      common/xcom/x
+      wihage=d(205).eq.0d0.or.d(205).ge.18d0
+      if(d(2).eq.2d0.and.(x(6).eq.0d0.or.x(6).ge.18d0))
+     &   wihage=.true.
+      if(d(105).gt.0d0) wihage=d(205).ge.62d0
+      end
+
+      subroutine wimfsd(law,d101,agi,stepped,stded,stdmax,por,excess)
+c Wisconsin separate returns. Wis. Stat. 71.02(2)(km)2m (1986),
+c then 71.05(22). Index each dollar parameter to the nearest $10.
+      implicit none
+      integer law
+      logical stepped
+      double precision d101,agi,stded,stdmax,por,excess,base,y,edge,lo
+      double precision eicdiv,fdiv
+      double precision start(1986:2025),cap(1986:2025)
+      data start/
+     & 13*4750,4830,
+     & 6920,7160,7350,7480,7640,7850,8130,8440,8610,9070,
+     & 8940,9040,9380,9540,9690,9850,10140,10250,10450,10730,
+     & 10920,11060,11640,12600,13060,13390/
+      data cap/
+     & 3420,3590,11*4230,4300,
+     & 6160,6370,6540,6660,6810,6990,7240,7520,7660,8080,
+     & 7960,8050,8350,8490,8620,8770,9030,9130,9300,9550,
+     & 9720,9850,10370,11220,11630,11930/
+      stdmax=cap(law)
+      base=start(law)
+      por=.19778d0
+      if(law.eq.1986) por=.10667d0
+      if(law.eq.1987) por=.125d0
+c Remove the CSV dividend marker without rounding sub-cent steps
+c in default continuous mode.
+      fdiv=0d0
+      if(int(d101).ge.1987) fdiv=eicdiv()
+      y=agi-fdiv
+c Form 1 tables from 2002. Use the midpoint of the printed $500
+c band, including any short first band. The first reduced band
+c can begin before the Form 1-ES phaseout, especially in 2022.
+      if(stepped.and.law.ge.2002) then
+         y=anint(y)
+         edge=base
+         if(law.eq.2020.or.law.eq.2021.or.law.eq.2023)
+     &      edge=base-1d0
+         if(law.eq.2022.or.law.eq.2024) edge=500d0*aint(base/500)
+         if(y.ge.edge) then
+            lo=500d0*aint(y/500)
+            y=(max(edge,lo)+lo+500d0)/2d0
+         endif
+      endif
+      excess=max(0d0,y-base)
+      stded=max(0d0,stdmax-por*excess)
+      if(stepped.and.law.ge.2002) stded=anint(stded)
+c The 1986 statute also has a cutoff just before the formula zero.
+      if(stepped.and.law.eq.1986.and.y.gt.36810d0) stded=0d0
+      end
+
       subroutine witax23(d,c,statax,law,spec67)
 c https://docs.legis.wisconsin.gov/misc/lfb/informational_papers/january_2023/0002_individual_income_tax_informational_paper_2.pdf
 c chcr from str 13mar2024 tuimax,aif guessed
 c xyz from https://learn.valur.com/wisconsin-income-tax/
       parameter (last=2025,las=1)
       implicit double precision(a-h,o-z)
-      logical in,iselig,is62,spec67
+      logical in,iselig,is62,spec67,wihage
+      common/data51/d51
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
      &earncr,credit,rt,taxbc,rebate,solcrd,ctc,wfcrd,amt,fedtax,
      &rcred,refcrd,taxinh,taxinw,stath,statw
@@ -70,41 +135,27 @@ c xyz from https://learn.valur.com/wisconsin-income-tax/
      & ,excess,por,stdmax,numold,retinc,tablea,pos,hcrd
       dimension d(255),c(255)
       dimension aif22(2022:last)
-      dimension std22(3,4)
-c frp, std ded tables topnumber,ylastequaltotop,ylastnonzero.
-c actual table isn't linear, should find true formula or estimate
-      data std22/
-     & 11790d0,16750d0,114750d0,  21820d0,24250d0,134750d0,
-     & 10370d0,11750d0, 63750d0,  15230d0,16750d0,114750d0/
       data aif22/1d0,1.083d0,las*1.1223d0,1.1526/
 
-c Standard Deduction 
-c https://taxsim.nber.org/historical_state_tax_forms/WI/0002%20-%20Individual%20Income%20Tax%20(Informational%20Paper%202).pdf
-      dimension stdpoa(4)
-      data stdpoa/.12d0,.19778d0,.19778d0,.22515/
-
-c startofphaseout,maxstd,phaseoutrate
-      dimension stda(3,4,2023:last),stdha(2023:last)
+c Start of phaseout, maximum and rate. Separate returns use wimfsd.
+      dimension stda(3,3,2023:last),stdha(2023:last)
       data stda/
      3 18399, 12760, .12000d0, 
      j 26549, 23620, .19778d0, 
-     d 12599, 11220, .19778d0,
-     h 18399, 16480, .12000d0,
+     h 18399, 16480, .22515d0,
      4 19069, 13230, .12000d0,
      j 27519, 24490, .19778d0,
-     d 13059, 11630, .19778d0,
      h 19069, 17090, .22515d0,
      5 19550, 13560, .12000d0,
      j 28210, 25110, .19778d0,  
-     d 13390, 11930, .19778d0,
-     h 19550, 17520, .12000d0/
+     h 19550, 17520, .22515d0/
 
        data stdha/54500,56500,57210/
 
-c msts for s,j,sep. msta for s,j,sep,h
+c msts for s,j,sep. msta for s,j,h with zero for separate.
       dimension msts(7),msta(7)
       data msts/1,2,3,1,1,3,1/
-      data msta/1,2,3,4,1,1,1/
+      data msta/1,2,0,3,1,0,1/
 
 c Higher Education Tuition Expenses 2022 phaseouts are indexed.
       dimension tuia(2,3),tuimax(2022:last)
@@ -125,7 +176,7 @@ c s is for separate, & for sngl, j for joint
      &  304170d0,5.30d0,372.96d0,     1d20,7.65d0, 7520.96d0,
      j   18410d0,3.50d0,     0d0,  36840d0,4.40d0,  165.78d0,
      &  405550d0,5.30d0,497.34d0,     1d20,7.65d0,10027.77d0,
-     s    9210d0,3.50d0,     0d0,  18420d0,4.40d0,   82.89d9,
+     s    9210d0,3.50d0,     0d0,  18420d0,4.40d0,   82.89d0,
      &  202780d0,5.30d0,248.67d0,     1d20,7.65d0, 5014.00d0,
      4   14320d0,3.50d0,     0d0,  28640d0,4.40d0,  128.88d0,
      &  315310d0,5.30d0,386.64d0,     1d20,7.65d0, 7796.43d0,
@@ -151,24 +202,29 @@ c recode before computing Wisconsin subtractions.
 c Retirement Income Subtraction 
 c http://revenue.wi.gov/Pages/FAQS/pcs-retired.aspx
 
+c Schedule SB lines 16-17 (Wis. Stat. 71.05(1)(ae) and (6)(b)54m):
+c age 65+ income-restricted $5,000 subtraction (FAGI < $15k, or
+c < $30k combined for married; MFS tests filer's single record);
+c age 67+ $24,000 credits-restricted election from 2025.
       retinc=d(20)+d(72)
-      numold=0
-      if(d(205).ge.67) then 
-         numold=1
+      num65=0
+      num67=0
+      if(d(205).ge.65) num65=1
+      if(d(205).ge.67) num67=1
+      if(int(d(2)).eq.2) then
+         if(d(206).ge.65) num65=num65+1
+         if(d(206).ge.67) num67=num67+1
       endif
-      if(d(206).ge.67) then 
-         numold=numold+1
+      numold=num65
+      if(law.ge.2025.and.spec67) numold=num67
+      agimax=15000d0
+      if(int(d(2)).eq.2.or.sep.eq.2) agimax=30000d0
+      retded=0d0
+      if(law.ge.2025.and.spec67.and.num67.gt.0) then
+         retded=min(24000d0*num67,retinc)
       endif
-      if(numold.gt.0) then
-         if(law.ge.2025.and.spec67) then 
-            retded=min(24000d0*numold,retinc)
-         elseif(fagi.lt.15000*numold) then
-            retded=min(5000d0*numold,retinc)
-         else
-            retded=0
-         endif
-      else
-         retded=0
+      if(num65.gt.0.and.fagi.lt.agimax) then
+         retded=retded+min(5000d0*num65,max(0d0,retinc-retded))
       endif
 c Unemployment compensation worksheet
       if(int(d(2)).eq.2) then 
@@ -177,7 +233,10 @@ c Unemployment compensation worksheet
          phos=12000d0
       endif
       ui=d(82)
-      excess=max(0d0,fagi-(c(79)+phos+d(22)))
+c Schedule SB line 1 is excluded here and on Form 1.
+      refund=d(22)
+      if(int(extnd(49)).eq.22) refund=0d0
+      excess=max(0d0,fagi-(c(79)+phos+refund))
       excess2=.5d0*excess
       uided=ui-min(excess2,d(82))
 
@@ -196,7 +255,7 @@ c Child Care Deduction
       endif
 
 c Capital gains and losses
-      sb=chcrded+uided+tuided+c(79)+retded
+      sb=chcrded+uided+tuided+c(79)+retded+refund
       agi=fagi
       if(c(5).lt.0d0) then
 c Schedule WD limits the loss to ordinary income before losses.
@@ -218,20 +277,14 @@ c Taxable Income
 
 c Sliding Scale Standard Deduction
       m=msta(int(d(2)))
-      if(d(2).eq.6.and.d(8).gt.0) m=3
-      excess=max(0d0,agi-stda(1,m,law))
-      if(m.eq.4.and.agi.lt.stdha(law)) then
-         por=stdpoa(4)
-         stdmax=stda(2,m,law)
-         stded=max(0d0,stdmax-por*excess)
+      if(m.eq.0) then
+         call wimfsd(law,d(101),agi,extnd(88).gt.0d0,stded,stdmax,por,
+     &               excess)
       else
-         if(m.eq.4) then 
-            por=stdpoa(1)
-            stdmax=stda(2,1,law)
-         else
-            por=stdpoa(m)
-            stdmax=stda(2,m,law)
-         endif
+         if(m.eq.3.and.agi.ge.stdha(law)) m=1
+         excess=max(0d0,agi-stda(1,m,law))
+         stdmax=stda(2,m,law)
+         por=stda(3,m,law)
          stded=max(0d0,stdmax-por*excess)
       endif
 
@@ -239,13 +292,7 @@ c Sliding Scale Standard Deduction
 
 C Tax Calculation
       m=msts(int(d(2)))
-      if(m.eq.3.and.d(8).gt.0.and.law.eq.2023) then
-c Use the rates directly. The second subtraction in the legacy
-c separate table has exponent 9 ($9,210 x 0.009 is $82.89).
-         call look(tab(1:2,:,m,law),taxinc,4,n,tax,1d0,0d0,rt,d)
-      else
-         call tminus(tab(1,1,m,law),4,taxinc,tax,rt)
-      endif
+      call tminus(tab(1,1,m,law),4,taxinc,tax,rt)
 
       taxbc=tax
 
@@ -259,29 +306,30 @@ c Married Couple Tax Credit
       endif
 
 c Itemized Deduction Tax Credit
-      xitded=max(0d0,c(20)+c(21)+c(22)+d(56)-stded)
+c Schedule 1 line 2 includes Schedule A investment interest.
+      xitded=max(0d0,c(20)+c(21)+c(22)+d(56)+c(236)-stded)
       xitcrd=.05*xitded
 
 c Property Tax/Rent Credit
-      ptax=min(1460d0,d(51)+.20*d(160))
-      pcred=.12*min(300d0/sep,ptax)
-      ptax=d(51)+.20*d(160)
-      pcred=min(300d0,.12*d(51))
-      rcred=max(0d0,min(300d0-pcred,.12*.20*d(160)))
+c Form 1 lines 16a and 16b share a $300 limit, $150 if separate.
+      schoolmax=300d0/sep
+      ptax=d51+.20*d(160)
+      pcred=min(schoolmax,.12d0*d51)
+      rcred=max(0d0,min(schoolmax-pcred,.024d0*d(160)))
       
 c Credit for Child and Dependent Care Expenses
       if(in(law,2022,2023)) then 
         chcr=.5*c(176)
       elseif(law.ge.2024.and.d(2).ne.6) then
          chcrexpmax=10000d0*min(2,numlt(13,d))
-         if(d(7).gt.1) then
-            earn=min(c(205),c(206))
-         else
-            earn=c(205)
-         endif
-         child=min(max(0d0,earn),chcrexpmax,d(64))
-         chcrsub=ceiling(max(0d0,agi-15000d0)/2000d0)
-         chr=.01*max(20.0d0,35d0-chcrsub)
+c Schedule WI-2441 lines 7-9 use the federal earnings test.
+         child=min(c(254),chcrexpmax)
+c WI-2441 lines 10-11 use federal AGI and inclusive upper bounds.
+c Keep the statutory steps in both modes and stop at the 20% floor.
+         careagi=cleanfagi(d,c)
+         tol=childtol(d,c,law,.false.,0d0)
+         careex=twn(careagi-15000d0-tol,0d0,30000d0)
+         chr=.01d0*(35-ceiling(careex/2000d0))
          chcr=chr*child
       else
         chcr=0d0
@@ -301,7 +349,8 @@ c Total Non-refundable credits
       crednon=crednon+wfcrd
 
 c Earned Income Tax Credit
-      numkids=int(d(8)-d(209))
+c Form 1 uses the federal EIC qualifying-child count.
+      numkids=int(d(225))
 c A separate return cannot establish the federal living-apart
 c exception with the available inputs. sep comes from d(3).
       if(numkids.le.0.or.sep.eq.2) then
@@ -317,11 +366,11 @@ c exception with the available inputs. sep comes from d(3).
 c Homestead Credit
       hy=d(159)
       is62=(d(205).ge.62d0).or.(d(206).ge.62d0)
-      iselig=((d(105).eq.0d0).and.(d(205).ge.18)).and.
-     & (is62.or.(c(37).gt.0d0))
+      iselig=wihage(d).and.(is62.or.c(37).gt.0d0)
       if(iselig) then
          propmax=1460 
-         ptax=min(propmax,d(51)+.2*d(160))
+c Schedule H line 13 uses net tax on the homestead.
+         ptax=min(propmax,d51+.2*d(160))
          pos=(aif/aif22(2025))*8060
          pos=8060
          tablea=.08785*max(0d0,(hy-500*d(8)-pos))

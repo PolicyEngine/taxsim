@@ -1,0 +1,6 @@
+taxsimid,year,state,mstat,page,pwages,childcare,depx,dep6,dep13,idtl
+# Files with counts by age can't show a January 1 age, so they keep the
+# year-end estimate. The 260-280% row: 6% under 6, 4% from 6.
+1,2024,38,1,40,55000,6000,1,0,1,2
+2,2024,38,1,40,55000,6000,1,1,1,2
+3,2023,38,1,40,23000,6000,1,0,1,2

@@ -3,6 +3,8 @@
       parameter(last=2022,las=1)
       logical in
       common/mrhc/mrh
+      common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
+     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
      &earncr,credit,rt,taxbc,rebate,solcrd,ctc,gcred,amt,fedtax,
      &rcred,refcrd,taxinh,taxinw,stath,statw
@@ -153,7 +155,11 @@ c 2022
 c Personal Credit Form AR1000F personal tax credits
       data pcr/18*20.,21.,22.,6*23.,7*26.,2*29.,las*29.d0/                                
       statax=1e20
+c Act 27 of 1989 (3rd Ex.), secs. 1 and 6. The 65 Special
+c credit starts in 1989. The pcr array starts in 1987.
+      if(spec65.and.law.lt.1989) return
       if(spec65.and.d(205).lt.65.and.d(206).lt.65) return
+      m=max(1,int(d(7)))
       rt=0.                   
       mst = int(d(2))                                                        
       sep = 1                                                                   
@@ -165,6 +171,10 @@ c Personal Credit Form AR1000F personal tax credits
       statw=0.d0
       if(mst.eq.3.or.mst.eq.6) sep =2                                           
       ided = int(d(4))                                                       
+c A rejected federal request must not force the itemizer rate
+c table when Arkansas actually uses its standard deduction.
+      if(ided.eq.-1.and.in(int(d(101)),1982,1986).and.
+     &   c(26).eq.0d0) ided=0
       phas92=100000.d0/sep                                                      
       if(law.ge.1992.and.law.le.2012) phas92=100000.*aif92(law)/sep             
       if(law.ge.2013.and.law.le.2017)                                           
@@ -189,7 +199,7 @@ c 2016 has 55% for a half-year and 50% for another half. I take 50%
       endif                                                                     
 
       divs=d(12)-c(4)                                                   
-      intinc=int(min(xif(law.le.1986,150.*d(7)),d(14)))                   
+      intinc=int(min(xif(law.le.1986,150d0*m),d(14)))
       alimon=d(62)-d(23)                                                  
       pnsion=d(20)+d(72)
       if(law.le.2017) then                                                      
@@ -197,7 +207,10 @@ c 2016 has 55% for a half-year and 50% for another half. I take 50%
       else                                                                      
          pendis = pnsion                                                        
       endif                                                                     
-      agi = d(11)+d(12)+d(14)+d(23)+d(17)+d(19)+                       
+c As in artax21, exclude the dependent's CSV dividend marker.
+      div=d(12)
+      if(d(105).gt.0) div=div-.001d0
+      agi = d(11)+div+d(14)+d(23)+d(17)+d(19)+
      & d(20)+d(72)                
       agi = agi+d(21)-d(26)-d(124)-d(62)+d(24)
       agi = agi+capgn+c(8)-c(14)
@@ -237,11 +250,14 @@ c age at the time of the distribution unless the distribution is because of
 c disability or death of the taxpayer.                                          
 c DEDUCTIONS                                                                    
       if (law.ge.1998) then                                                     
-          stded=std(law)*d(7)                                                
+          stded=std(law)*m
+      else if (mst.eq.1) then
+c Act 328 of 1997 replaced the $1,000 single cap in 1998.
+          stded=twn(.1d0*agi,0d0,1000d0)
       else if (law.ge.1987.and.law.le.1997) then                                
-          stded=twn(.1d0*agi,0.0d0,2000.d0*d(7)/sep)                         
+          stded=twn(.1d0*agi,0.0d0,2000.d0*m/sep)
       else                                                                      
-          stded=twn(.1d0*agi,0.0d0,4000.d0*d(7)/sep)                         
+          stded=twn(.1d0*agi,0.0d0,4000.d0*m/sep)
       endif                                                                     
 c non-itemizer charitable contribution                                          
       if(law.ge.1983.and.law.le.1986)stded=stded+c(81)                     
@@ -251,7 +267,8 @@ c Arkansas has not conformed to certain provisions in TCJA
         agix = max(0.d0,agi)                                                    
         edical = max(0.0d0,d(47)+d(48)+d(49)-.1*agix)                  
         tmisc = max(0.0d0,d(63)-.02*agix)                                    
-        xitded=edical+d(51)+d(54)+d(56)+argift(d,agi,law)+tmisc
+        xitded=edical+d(51)+d(54)+d(56)+tmisc
+     &        +argift(d,agi-armill(d),law)
       endif                                                                     
       if(agi.gt.phas92.and.law.ge.1991.and.law.le.2017) then                    
         reduce = min(.8*xitded,.03*(agi-phas92))                                
@@ -263,7 +280,7 @@ c AR doesn't have 1/3 and 2/3 decreasing of "reduce" in 2006-2008
         endif                                                                   
         xitded = xitded-reduce                                                  
       endif                                                                     
-      if(ided.eq.-2) xitded=0                                                   
+      if(ided.eq.-2.and.(law.lt.2008.or.law.gt.2009)) xitded=0
       deduc = max(stded,xitded)                                                 
       taxinc=max(0.0d0,agi-deduc)                                               
       if(mst.eq.2.and.agi.gt.0) then
@@ -1139,7 +1156,7 @@ c 2021 hoh
       endif
 c Low Income Tax Tables (writes over standard results)
       if(law.ge.2022) then
-         lifs=max(int(d(7)),0)
+         lifs=m
          idep=int(min(d(8),2.d0))
          y1=ylow(1,idep,lifs,law)
          y2=ylow(2,idep,lifs,law)
@@ -1154,11 +1171,12 @@ c Arkansas Capital Gains and Losses Adjustment AR1000DGW
      & statax -  .01*min(taxinc-25000,15000.0d0,max(0.0d0,c(6)))
       taxbc=statax
 
-c Total Personal Credits                                                        
+c Acts 20 of 1957 and 382 of 1987, sec. 24. The single credit
+c and the credit for claiming a dependent are separate.
       if(law.le.1986) then                                                      
-        gcred=17.50*(d(7)+d(9)+d(10))+6.*d(8)                       
+        gcred=17.50*(m+d(9)+d(10))+6.*d(8)
       else                                                                      
-        gcred= pcr(law)*(d(7)+d(9)+d(10)+d(8))
+        gcred=pcr(law)*(m+d(9)+d(10)+d(8))
         if(mst.eq.4.or.mst.eq.7) gcred=gcred+pcr(law)                           
 ctapenade does this make an unnecessary notch? what about small pension?
 c        if(d(20)+d(72).eq.0.d0.and.d(9).gt.0.d0)                       
@@ -1172,7 +1190,10 @@ c general cases
          chcr=0d0
       elseif(in(law,1976,1997)) then
          chcr=max(0d0,.1d0*c(53))
-      elseif(law.ge.1998) then 
+c Act 787 of 2011 sections 33 and 36 update section 21 in 2011.
+      elseif(in(law,2009,2010)) then
+         chcr=.2d0*c(246)
+      elseif(law.ge.1998) then
          chcr=max(0d0,.2d0*c(53))
       endif
 c special cases
@@ -1182,8 +1203,8 @@ c special cases
 
 c Inflationary Relief Income Tax Credit Worksheet (2022+)
       relief=0.d0
-      if(law.eq.2022)relief=max(0.d0,d(7)*150.d0-
-     & max(0.d0,(taxinc-d(7)*87000.d0)/100.d0))                                 
+      if(law.eq.2022)relief=max(0.d0,m*150.d0-
+     & max(0.d0,(taxinc-m*87000.d0)/100.d0))
 c addcrd extended to singles in 2022
       addcrd=0.d0
       if(law.ge.2022) then 

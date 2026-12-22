@@ -1,12 +1,95 @@
       subroutine cttax(d,c,statax,law)
       implicit double precision(a-h,o-z)
-      dimension d(255),c(255)
-      if(law.le.2023) then
-         call cttax77(d,c,statax,law)
-      elseif(law.ge.2024) then
+      dimension d(255),c(255),regular(255)
+      common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
+     &earncr,credit,rt,taxbc,rebate,solcrd,ctc,gcred,amtplus,fedtax,
+     &rcred,refcrd,taxinh,taxinw,stath,statw
+      if(law.ge.2024) then
          call cttax24(d,c,statax,law)
+      elseif(law.lt.2017.or.c(70).le.0d0) then
+         call cttax77(d,c,statax,law)
+      else
+c Get CT-1040 line 6 without the historical AMT calculation.
+c Add line 9 before property tax and refundable credits.
+         regular=c
+         regular(70)=0d0
+         call cttax77(d,regular,statax,law)
+         call ct6251(d,c,law,taxbc,amt)
+         taxbc=taxbc+amt
+         amtplus=amtplus+amt
+         statax=max(0d0,taxbc-pcred)-earncr-rebate
       endif
       return
+      end
+
+c CT-6251 Part I, CGS 12-701(a)(23)-(26), (30). Only federal
+c AMT payers file. Federal AMTI and tentative tax already reflect
+c the allowed medical deduction, including the itemizing election.
+      subroutine ct6251(d,c,law,regtax,amt)
+      implicit double precision(a-h,o-z)
+      dimension d(255),c(255),fd(255),saved(255)
+      common/newshr/fed(255)
+      common/cficachg/foasdi,femtx
+      common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
+     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
+      amt=0d0
+      if(c(70).le.0d0) return
+      amti=c(69)
+      tentative=c(88)+c(89)
+      ftc=d(163)
+      if(int(extnd(49)).eq.163) ftc=0d0
+c Line 4 includes the Social Security subtraction. It excludes
+c state tax refunds and the pension and annuity subtraction.
+      ifed=int(d(101))
+      if(c(79).gt.0d0.and.ifed.ge.1987) then
+         mst=int(d(2))
+         cutoff=filing(mst,75000.,100000.,100000.,75000.)
+         if(law.lt.2019)
+     &      cutoff=filing(mst,50000.,60000.,60000.,50000.)
+         sub=c(79)
+         if(cleanfagi(d,c).ge.cutoff) then
+c Law87 saves the section 86(b)(1) excess, including 2020 UI.
+c Law24 reuses c(218) for gains.
+            excess=c(218)
+            if(ifed.lt.1994.or.ifed.ge.2024)
+     &         excess=max(0d0,c(2)-c(79)+.5d0*c(84)-c(203))
+            sub=max(0d0,sub-.25d0*min(c(84),excess))
+         endif
+c Refigure the exemption and gain rates on adjusted AMTI alone.
+c Use federal-year dollars and restore the federal return.
+         if(sub.gt.0d0) then
+            flate=1d0
+            fd=d
+            iyear=ifed+int(extnd(79))
+            if(iyear.gt.law) then
+               if(int(extnd(21)).gt.1) iyear=int(extnd(21))
+               flate=xndxa(iyear)/xndxa(law)
+               fd(11:99)=d(11:99)*flate
+               fd(111:199)=d(111:199)*flate
+            endif
+            saved=fed
+            soasdi=foasdi
+            semtx=femtx
+            adj=extnd(68)
+            extnd(68)=adj-sub*flate
+            call nlaw_salt(fd,ifed,c(208)*flate)
+            amti=fed(69)/flate
+            tentative=(fed(88)+fed(89))/flate
+            extnd(68)=adj
+            foasdi=soasdi
+            femtx=semtx
+            fed=saved
+         endif
+      endif
+c Lines 14-21. Compare the lesser tax to CT-1040 line 6.
+      if(int(extnd(88)).eq.1) then
+         t1=anint(.19d0*(anint(tentative)-anint(ftc)))
+         t2=anint(.055d0*anint(amti))
+         amt=max(0d0,min(t1,t2)-anint(regtax))
+      else
+         amt=max(0d0,min(.19d0*(tentative-ftc),.055d0*amti)
+     &               -regtax)
+      endif
       end
 
       subroutine cttax24(d,c,statax,law)
@@ -22,12 +105,16 @@ c https://www.ssa.gov/policy/docs/statcomps/supplement/2022/2a29-2a32.html
       equivalence(st,hy)
       dimension st(25),num24st(25)   
       
+      common/data51/d51
+      common/comexe/isexe,agevars,depvars,ispuf
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
+      logical isexe,agevars,depvars,ispuf
+      double precision mill
 
       namelist/ct07/law,agi,mst1,
      & spo,excpe,row,exemp,
-     & taxinc,regtax,regtax2,
+     & taxinc,regtax,
      & recap1,exc2,recap2,exc3,
      & recap3,exc4,recap4,recap,
      & credno,credref,ii,ptc,
@@ -78,8 +165,8 @@ c CT-1040 Table E, inclusive separate-return AGI limits for ptcb.
      7 18800d0, 30000d0,24000d0,  19300d0, 30500d0,24500d0,
      6 19800d0, 31000d0,25000d0,  20300d0, 31500d0,25500d0,
      4 20800d0, 32000d0,26000d0,  21300d0, 32500d0,26500d0,
-     4 22300d0, 33500d0,27500d0,  21800d0, 33000d0,27000d0,
-     3 25000d0, 40000d0,34500d0,  25500d0, 40500d0,34500d0,
+     4 21800d0, 33000d0,27000d0,  22300d0, 33500d0,27500d0,
+     3 25000d0, 40000d0,34000d0,  25500d0, 40500d0,34500d0,
      2 26000d0, 41000d0,35000d0,  26500d0, 41500d0,35500d0,
      1 31300d0, 50000d0,44000d0,  31800d0, 50500d0,44500d0,
      & 32300d0, 51000d0,45000d0,  32800d0, 51500d0,45500d0,
@@ -87,7 +174,7 @@ c CT-1040 Table E, inclusive separate-return AGI limits for ptcb.
      & 60500d0, 96500d0,74500d0,  61000d0, 97000d0,75000d0,
      & 61500d0, 97500d0,75500d0,  62000d0, 98000d0,76000d0,
      & 62500d0, 98500d0,76500d0,  63000d0, 99000d0,77000d0,
-     & 63500d0, 99500d0,78000d0,  64000d0,100000d0,78000d0,
+     & 63500d0, 99500d0,77500d0,  64000d0,100000d0,78000d0,
      & 64500d0,100500d0,78500d0,  3*1d20/
       data ptcb/
      1 .75d0,.70d0,.65d0,.60d0,.55d0,.50d0,.45d0,
@@ -112,16 +199,31 @@ c CT-1040 Table E, inclusive separate-return AGI limits for ptcb.
       amtplus=0d0
       mst=d(2)
       mst1=mst124(mst)
-      if(mst.eq.6.and.d(8).gt.0) mst1=3
+      if(mst.eq.3.or.mst.eq.6) mst1=3
       mst2=mst2a(mst)
       mst4=mst4a(mst)
-      mst5=mst5a(mst)      
+      mst5=mst5a(mst)
+
+c Strip TAXSIM's synthetic $.001 dividend marker before thresholds.
+      mill=0d0
+      ifedyr=int(d(101))
+      if(.not.ispuf.and.int(extnd(49)).ne.12.and.ifedyr.ge.1987.and.
+     &   ifedyr.ne.2001.and.ifedyr.ne.2002) then
+         flate=1d0
+         iyear=ifedyr+int(extnd(79))
+         if(iyear.gt.law) then
+            if(int(extnd(21)).gt.1) iyear=int(extnd(21))
+            flate=xndxa(iyear)/xndxa(law)
+         endif
+         mill=min(.001d0/flate,max(0d0,c(4)))
+      endif
 
 C Social Security and Pension Deductions
-c ssbded recomputed below - this may be unnecessary
+c CT-1040 Pension and Annuity Worksheet: full exclusion applies only
+c strictly below $75,000 ($100,000 MFJ); at the threshold use 85%.
       thres=thresa(mst2)
-      fagi=c(2)
-      if(fagi.le.thres) then 
+      fagi=anint(100d0*(c(2)-mill))/100d0
+      if(fagi.lt.thres) then 
          ssbded=c(79)
          pended=d(20)+d(72)
       else
@@ -135,7 +237,12 @@ c ssbded recomputed below - this may be unnecessary
          excess=max(0d0,compinc-base)
          ssbded=max(0d0,c(79)-min(.25*d(91),excess))
          range=rangea(mst4)
-         frac=tablki(pentab(1,1,mst2),10,fagi,d)
+         if(int(extnd(88)).gt.0) then
+            penagi=fagi
+         else
+            penagi=max(thres,c(2)-mill)
+         endif
+         frac=tablki(pentab(1,1,mst2),10,penagi,d)
          pended=frac*(d(20)+d(72))
       endif
 
@@ -145,9 +252,9 @@ c Social Security Benefit Deduction
          if(mst.eq.2.or.mst.eq.4) then 
             thres=100000
          else
-            thes=75000
+            thres=75000
          endif
-         if(c(2).ge.thres) then    
+         if(fagi.ge.thres) then    
             aa=d(91)
             bb=c(2)-c(79)+.5*d(91)-c(203)
             cc=min(aa,bb)
@@ -159,13 +266,31 @@ c Social Security Benefit Deduction
          endif
       endif
 
-c AGI 
-      agi=c(2)+d(41)-ff-pended
+c AGI: federal AGI with the 12-701(a)(20) modifications only; nontaxable
+c transfers (d(41)) are not in federal AGI and are not an addition.
+c CT-1040 Schedule 1 line 42 follows the federal AGI tests.
+      refund=d(22)
+      if(int(extnd(49)).eq.22) refund=0d0
+      agi=c(2)-refund-ff-pended
+
+c Ignore TAXSIM's $.001 dividend adjustment; round to cents only for
+c stepped schedules so default-mode marginal rates remain continuous.
+      agim=agi-mill
+      ptcagi=anint(100d0*agim)/100d0
+      if(int(extnd(88)).eq.1) then
+         recagi=ptcagi
+      else
+         recagi=agim
+      endif
 
 c Personal Exemption Phaseout starts at twice max exemption
      
       spo=2d0*xmp(mst1)
-      excpe=agi-spo-.02
+      if(int(extnd(88)).eq.1) then
+         excpe=ptcagi-spo
+      else
+         excpe=agi-spo-.02
+      endif
       row=max(0d0,excpe/1000d0)
       if(int(extnd(88)).eq.1.or.mst1.eq.3) then
          row=ceil(row) 
@@ -188,41 +313,41 @@ c Tax Before Credits
       else
          call look(tab24,taxinc,7,n,regtax,1d0,1d0,rt,d)
       endif
-c Addbacks of tax savings from lower initial rates
+c Addbacks of tax savings from lower initial rates (CT-1040 Tables C-D)
 c https://www.cga.ct.gov/current/pub/chap_229.htm#sec_12-700
 c https://www.cga.ct.gov/2025/TOB/H/PDF/2025HB-07272-R00-HB.PDF
       if(int(d(2)).eq.4) then
-         exc1=max(0d0,agi-78000d0)
-         recap1=twn(exc1*50d0/5000d0,0d0,400d0)
-         exc2=max(0d0,agi-168000d0)
-         recap2=twn((40d0/8000d0)*exc2,0d0,400d0) 
-         exc3=max(0d0,agi-320000d0)
-         recap3=twn((140d0/8000d0)*exc3,0d0,4200d0)
-         exc4=max(0d0,agi-800000d0)
-         recap4=twn((80d0/8000d0)*exc4,0d0,720d0)
+         exc1=max(0d0,recagi-pobrk1a(1,4))
+         recap1=twn(ceil(exc1/4000d0)*40d0,0d0,400d0)
+         exc2=max(0d0,recagi-168000d0)
+         recap2=twn(ceil(exc2/8000d0)*40d0,0d0,400d0)
+         exc3=max(0d0,recagi-320000d0)
+         recap3=twn(ceil(exc3/8000d0)*140d0,0d0,4200d0)
+         exc4=max(0d0,recagi-800000d0)
+         recap4=twn(ceil(exc4/8000d0)*80d0,0d0,720d0)
       elseif(int(d(2)).eq.2) then
-         exc1=max(0d0,agi-100500)
+         exc1=max(0d0,recagi-100500d0)
          recap1=twn(ceil(exc1/ 5000d0)* 50d0,0d0, 500d0)
-         exc2=max(0d0,agi-210000d0)
+         exc2=max(0d0,recagi-210000d0)
          recap2=twn(ceil(exc2/10000d0)* 50d0,0d0, 500d0)
-         exc3=max(0d0,agi-400000d0)
+         exc3=max(0d0,recagi-400000d0)
          recap3=twn(ceil(exc3/10000d0)*180d0,0d0,5400d0)
-         exc4=max(0d0,agi-1000000d0)
+         exc4=max(0d0,recagi-1000000d0)
          recap4=twn(ceil(exc4/10000d0)*100d0,0d0, 900d0)
       else
-         exc1=max(0d0,agi-56500d0)
+         exc1=max(0d0,recagi-56500d0)
          if(mst1.eq.3) then
-            exc1=max(0d0,agi-pobrk1a(1,3))
-            recap1=twn(ceil(exc1/2500)*25,0d0,250d0)
+            exc1=max(0d0,recagi-pobrk1a(1,3))
+            recap1=twn(ceil(exc1/2500d0)*25d0,0d0,250d0)
          else
-            recap1=twn(ceil(exc1/5000)*25,0d0,250d0)
+            recap1=twn(ceil(exc1/5000d0)*25d0,0d0,250d0)
          endif
-         exc2=max(0d0,agi-105000d0)
-         recap2=twn((25d0/5000d0)*exc2,0d0,250d0)
-         exc3=max(0d0,agi-200000d0)
-         recap3=twn((90d0/5000d0)*exc3,0d0,2700d0)
-         exc4=max(0d0,agi-500000d0)
-         recap4=twn((50d0/5000d0)*exc4,0d0,450d0)
+         exc2=max(0d0,recagi-105000d0)
+         recap2=twn(ceil(exc2/5000d0)*25d0,0d0,250d0)
+         exc3=max(0d0,recagi-200000d0)
+         recap3=twn(ceil(exc3/5000d0)*90d0,0d0,2700d0)
+         exc4=max(0d0,recagi-500000d0)
+         recap4=twn(ceil(exc4/5000d0)*50d0,0d0,450d0)
       endif
       recap=recap1+recap3+recap4
       if(law.ge.2024) recap=recap+recap2
@@ -231,30 +356,45 @@ c Tax before Credits
       taxbc=regtax+recap
 
 c Personal Tax Credit Use (1-pofrac) times taxbc
-c Ignore TAXSIM's $.001 dividend adjustment, retaining cents.
-      ptcagi=anint(100d0*agi)/100d0
       do i=1,28
          ii=i
          if(mst1.eq.3) then
             if(ptcagi.le.ptcsep(i)) exit
          else
-            if(agi.lt.ptca(mst5,i)) exit
+            if(ptcagi.le.ptca(mst5,i)) exit
          endif
       enddo
       ptc=taxbc*ptcb(ii)
+
+c CT-1040 line 9 follows the personal credit in line 6.
+      call ct6251(d,c,law,taxbc-ptc,amtplus)
+      taxbc=taxbc+amtplus
  
 c Property Tax Credit
-      proptax=min(300d0,d(51))
-      m=mst5a(int(d(2)))
+c CT-1040 Schedule 3, CGS 12-704c(c). Separate returns have
+c half the joint threshold and half the joint band width.
+      proptax=min(300d0,d51)
+      m=mst5
       proppos=propa(m,law)
-      exc=max(0d0,agi-proppos)
-      steps=ceiling(exc/10000d0)
-      pctpt=twn(steps*.15d0,0d0,1d0)
-      pcred=(1d0-pctpt)*proptax
+      width=10000d0
+      if(mst1.eq.3) then
+         proppos=propa(2,law)/2
+         width=5000d0
+      endif
+      exc=max(0d0,recagi-proppos)
+      steps=ceil(exc/width)
+      pctpt=min(100d0,15*steps)
+c Lines 65-68 subtract the rounded reduction from the capped tax.
+      if(int(extnd(88)).eq.1) then
+         proptax=anint(proptax)
+         pcred=proptax-anint(proptax*pctpt/100)
+      else
+         pcred=proptax-proptax*pctpt/100
+      endif
 
 c Earned Income Credit
       earncr=.4d0*c(59)
-      if(law.ge.2025.and.c(59).gt.0.and.d(8)-d(209).gt.0) then
+      if(law.ge.2025.and.c(59).gt.0.and.d(225).gt.0) then
          earncr=earncr+250
       endif
 

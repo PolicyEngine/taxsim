@@ -1,0 +1,106 @@
+taxsimid,year,state,mstat,page,pwages,psemp,nonprop,intrec,ltcg,proptax,mortgage,depx,age1,childcare,mtr,opt1,opt1v,opt2,opt2v,idtl,gssi,otherprop,stcg,pensions,pprofinc,sage,swages,pbusinc
+# Taxable fellowship. Federal standard $5,450 and $0 taxable, no payroll tax.
+1,2024,0,8,19,0,0,5000,0,0,0,0,0,0,0,0,0,0,0,0,2,0,0,0,0,0,0,0,0
+# Taxable fellowship. Federal standard $5,450 and $0 taxable, no payroll tax.
+1022,2025,0,8,19,0,0,5000,0,0,0,0,0,0,0,0,0,0,0,0,2,0,0,0,0,0,0,0,0
+# Taxable fellowship with no wages. Add $300 in 2008 and 2009.
+1023,2008,0,8,19,0,0,5000,0,0,0,0,0,0,0,0,0,0,0,0,2,0,0,0,0,0,0,0,0
+1024,2009,0,8,19,0,0,5000,0,0,0,0,0,0,0,0,0,0,0,0,2,0,0,0,0,0,0,0,0
+# The $5,000 fellowship gives $5,350 in 2021 and $5,400 in 2022 and 2023.
+1025,2021,0,8,19,0,0,5000,0,0,0,0,0,0,0,0,0,0,0,0,2,0,0,0,0,0,0,0,0
+1026,2022,0,8,19,0,0,5000,0,0,0,0,0,0,0,0,0,0,0,0,2,0,0,0,0,0,0,0,0
+1027,2023,0,8,19,0,0,5000,0,0,0,0,0,0,0,0,0,0,0,0,2,0,0,0,0,0,0,0,0
+# M1 and federal taxable $4,600 and $4,550 with a $5,000 prize entered as interest.
+125,2024,24,8,19,13000,-10000,0,5000,0,0,0,0,0,0,0,0,0,0,0,2,0,0,0,0,0,0,0,0
+# Oregon prize as interest. $3,300 AGI, $2,550 state standard and $750 state taxable.
+102,2025,38,8,70,0,0,0,3300,0,0,0,0,0,0,0,0,0,0,0,2,0,0,0,0,0,0,0,0
+# Filed Form 540. Round deduction to $1,351. $50 taxable and $0 table tax at both ends, 0%.
+4,2021,5,8,25,1000.51,0,0,300.25,100.24,0,0,0,0,0,70,52,0.01,51,3,2,0,0,0,0,0,0,0,0
+# Filed Form 540. Round deduction to $1,401. $50 taxable and $0 table tax at both ends, 0%.
+1028,2022,5,8,25,1000.51,0,0,300.25,150.24,0,0,0,0,0,70,52,0.01,51,3,2,0,0,0,0,0,0,0,0
+# Filed Form 540. Round deduction to $1,401. $50 taxable and $0 table tax at both ends, 0%.
+1029,2023,5,8,25,1000.51,0,0,300.25,150.24,0,0,0,0,0,70,52,0.01,51,3,2,0,0,0,0,0,0,0,0
+# Filed Form 540. Round deduction to $1,451. $50 taxable and $0 table tax at both ends, 0%.
+1030,2024,5,8,25,1000.51,0,0,300.25,200.24,0,0,0,0,0,70,52,0.01,51,3,2,0,0,0,0,0,0,0,0
+# Filed Form 540. Round deduction to $1,451. $50 taxable and $0 table tax at both ends, 0%.
+1031,2025,5,8,25,1000.51,0,0,300.25,200.24,0,0,0,0,0,70,52,0.01,51,3,2,0,0,0,0,0,0,0,0
+# MD 502. Retain $1,000 of sales tax. State items $6,000 to $7,000, -4.75% continuous.
+10,2007,21,8,19,14000,0,0,0,0,0,6000,0,0,0,52,51,3,52,1000,2,0,0,0,0,0,0,0,0
+# MD 502. Retain $1,000 of sales tax. State items $6,000 to $7,000, -4.75% continuous.
+1032,2008,21,8,19,14000,0,0,0,0,0,6000,0,0,0,52,51,3,52,1000,2,0,0,0,0,0,0,0,0
+# MD 502. Sales tax stays in items, $6,000 to $7,000. -4.75% continuous (-4.80% filed in 2009).
+1033,2009,21,8,19,14000,0,0,0,0,0,6000,0,0,0,52,51,3,52,1000,2,0,0,0,0,0,0,0,0
+# IT-201. $3,900 exceeds $3,100. $800 taxable, $32 by brackets, $33 by table.
+13,2022,33,8,19,11900,-8000,0,0,0,0,0,0,0,0,0,0,0,0,0,2,0,0,0,0,0,0,0,0
+# Schedule ITC. Filer and child count as two, 100% credit and 0% marginal rate.
+16,2022,18,8,18,13590,0,0,0,0,0,0,1,2,0,85,52,1,51,3,2,0,0,0,0,0,0,0,0
+# IT-201. $3,900 exceeds $3,100. $800 taxable, $32 by brackets, $33 by table.
+1034,2023,33,8,19,11900,-8000,0,0,0,0,0,0,0,0,0,0,0,0,0,2,0,0,0,0,0,0,0,0
+# Schedule ITC. Filer and child count as two, 100% credit and 0% marginal rate.
+1035,2023,18,8,18,14580,0,0,0,0,0,0,1,2,0,85,52,1,51,3,2,0,0,0,0,0,0,0,0
+# IT-201. $3,900 exceeds $3,100. $800 taxable, $32 by brackets, $33 by table.
+1036,2024,33,8,19,11900,-8000,0,0,0,0,0,0,0,0,0,0,0,0,0,2,0,0,0,0,0,0,0,0
+# Schedule ITC. Filer and child count as two, 100% credit and 0% marginal rate.
+1037,2024,18,8,18,15060,0,0,0,0,0,0,1,2,0,85,52,1,51,3,2,0,0,0,0,0,0,0,0
+# IT-201. $3,900 exceeds $3,100. $800 taxable, $32 by brackets, $33 by table.
+1038,2025,33,8,19,11900,-8000,0,0,0,0,0,0,0,0,0,0,0,0,0,2,0,0,0,0,0,0,0,0
+# Schedule ITC. Filer and child count as two, 100% credit and 0% marginal rate.
+1039,2025,18,8,18,15650,0,0,0,0,0,0,1,2,0,85,52,1,51,3,2,0,0,0,0,0,0,0,0
+# M1 minimum $1,050 at zero earnings.
+170,2018,24,8,19,0,0,0,1500,0,100,0,0,0,0,58,52,300,51,3,2,0,0,0,0,0,0,0,0
+# M1 minimum $1,100 at zero earnings.
+1040,2019,24,8,19,0,0,0,1500,0,100,0,0,0,0,58,52,300,51,3,2,0,0,0,0,0,0,0,0
+# M1 minimum $1,100 at zero earnings.
+1041,2020,24,8,19,0,0,0,1500,0,100,0,0,0,0,58,52,300,51,3,2,0,0,0,0,0,0,0,0
+# M1 minimum $1,100 at zero earnings.
+1042,2021,24,8,19,0,0,0,1500,0,100,0,0,0,0,58,52,300,51,3,2,0,0,0,0,0,0,0,0
+# M1 at age 19. With a taxable fellowship the deduction is $1,180.
+17,2022,24,8,19,1530,-1000,300,0,0,100,0,0,0,0,58,52,300,51,3,2,0,0,0,0,0,0,0,0
+# M1 at age 19. Prize as interest, minimum $1,150.
+117,2022,24,8,19,1530,-1000,0,300,0,100,0,0,0,0,58,52,300,51,3,2,0,0,0,0,0,0,0,0
+# M1 at age 70. With a taxable fellowship the deduction is $1,180.
+1043,2022,24,8,70,1530,-1000,300,0,0,100,0,0,0,0,58,52,300,51,3,2,0,0,0,0,0,0,0,0
+# M1 at age 70. Prize as interest, minimum $1,150.
+1044,2022,24,8,70,1530,-1000,0,300,0,100,0,0,0,0,58,52,300,51,3,2,0,0,0,0,0,0,0,0
+# M1 at age 19. With a taxable fellowship the deduction is $1,200.
+1045,2023,24,8,19,1530,-1000,300,0,0,100,0,0,0,0,58,52,300,51,3,2,0,0,0,0,0,0,0,0
+# M1 at age 19. Prize as interest, minimum $1,200.
+1046,2023,24,8,19,1530,-1000,0,300,0,100,0,0,0,0,58,52,300,51,3,2,0,0,0,0,0,0,0,0
+# M1 at age 70. With a taxable fellowship the deduction is $1,200.
+1047,2023,24,8,70,1530,-1000,300,0,0,100,0,0,0,0,58,52,300,51,3,2,0,0,0,0,0,0,0,0
+# M1 at age 70. Prize as interest, minimum $1,200.
+1048,2023,24,8,70,1530,-1000,0,300,0,100,0,0,0,0,58,52,300,51,3,2,0,0,0,0,0,0,0,0
+# M1 at age 19. With a taxable fellowship the deduction is $1,295.
+18,2023,24,8,19,794,-149,300,0,0,500,0,0,0,0,58,52,300,51,3,2,0,0,0,0,0,0,0,0
+# M1 at age 19. Prize as interest, minimum $1,200.
+118,2023,24,8,19,794,-149,0,300,0,500,0,0,0,0,58,52,300,51,3,2,0,0,0,0,0,0,0,0
+# M1 at age 70. With a taxable fellowship the deduction is $1,295.
+1049,2023,24,8,70,794,-149,300,0,0,500,0,0,0,0,58,52,300,51,3,2,0,0,0,0,0,0,0,0
+# M1 at age 70. Prize as interest, minimum $1,200.
+1050,2023,24,8,70,794,-149,0,300,0,500,0,0,0,0,58,52,300,51,3,2,0,0,0,0,0,0,0,0
+# AR1000F. Exact $17,500 after cancellation, $222 before credits (personal credit separate, #402).
+5,2025,4,8,20,132806.20,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,0,-115306.20,0,0,0,0,0,0
+# AR1000F. Exact $17,500 after cancellation, $222 before credits (personal credit separate, #402).
+6,2025,4,8,20,132806,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,0,-115306,0,0,0,0,0,0
+# Form 461. The full $10,000 pprofinc loss is deductible, $20,000 AGI.
+201,2024,0,8,19,30000,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,0,0,0,0,-10000,0,0,0
+# Form 461. The full $10,000 pbusinc loss is deductible, $20,000 AGI.
+202,2024,0,8,19,30000,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,0,0,0,0,0,0,0,-10000
+# Form 461. The full $10,000 pprofinc loss is deductible, $20,000 AGI.
+1051,2025,0,8,19,30000,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,0,0,0,0,-10000,0,0,0
+# Form 461. The full $10,000 pbusinc loss is deductible, $20,000 AGI.
+1052,2025,0,8,19,30000,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,0,0,0,0,0,0,0,-10000
+# IRA adjustment. $3,350 standard and $0 care credit. The 2021 child credit should be $0 (#383).
+2,2021,0,8,18,3000,0,-3000,0,0,0,0,1,2,3000,0,0,0,0,0,2,0,0,0,0,0,0,0,0
+# MD 502. Keep the estimated $200.64 of federal sales tax, for $7,200.64 of items.
+110,2009,21,8,19,10000,0,0,0,0,0,7000,1,2,0,52,51,3,52,1000,2,0,0,0,0,0,0,0,0
+# Negative nonprop reduces AGI only. Taxable income is $1,700.
+1021,2008,0,8,19,3000,0,-3000,5000,0,0,0,0,0,0,0,0,0,0,0,2,0,0,0,0,0,0,0,0
+# Negative nonprop reduces AGI only. Taxable income is $1,700.
+1053,2009,0,8,19,3000,0,-3000,5000,0,0,0,0,0,0,0,0,0,0,0,2,0,0,0,0,0,0,0,0
+# Negative nonprop reduces AGI only. Taxable income is $1,650.
+1054,2021,0,8,19,3000,0,-3000,5000,0,0,0,0,0,0,0,0,0,0,0,2,0,0,0,0,0,0,0,0
+# Negative nonprop reduces AGI only. Taxable income is $1,600.
+1055,2022,0,8,19,3000,0,-3000,5000,0,0,0,0,0,0,0,0,0,0,0,2,0,0,0,0,0,0,0,0
+# Negative nonprop reduces AGI only. Taxable income is $1,600.
+1056,2023,0,8,19,3000,0,-3000,5000,0,0,0,0,0,0,0,0,0,0,0,2,0,0,0,0,0,0,0,0

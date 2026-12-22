@@ -3,6 +3,7 @@ import csv
 import io
 import math
 import re
+from decimal import Decimal, InvalidOperation
 
 # src/out.for appends a compile-date column to either of these headers.
 BASIC = "taxsimid year state fiitax siitax fica frate srate ficar tfica".split()
@@ -14,20 +15,29 @@ FIPS = [i for i in range(57) if i not in (3, 7, 14, 43, 52)]
 DECIMAL = re.compile(r"[+-]?(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)(?:[eE][+-]?[0-9]+)?")
 
 
-def number(value):
-    # float() alone also accepts Python numeric separators, NaN and infinity.
+def decimal_number(value):
+    # Decimal alone also accepts Python numeric separators, NaN and infinity.
     text = str(value).strip()
     if not DECIMAL.fullmatch(text):
         raise ValueError(f"expected a decimal, got {value!r}")
-    result = float(text)
-    if not math.isfinite(result):
+    try:
+        result = Decimal(text)
+    except InvalidOperation:  # Exponent outside Decimal's range
+        raise ValueError(f"expected a decimal, got {value!r}") from None
+    # Retain the finite range check for TAXSIM's double precision fields.
+    if not math.isfinite(float(result)):
         raise ValueError(f"expected a finite decimal, got {value!r}")
     return result
 
 
+def number(value):
+    return float(decimal_number(value))
+
+
 def integer(value):
     # TAXSIM formats identifiers as e.g. "6846.". Don't truncate fractions.
-    text = str(value).strip()
+    # An identity may have horizontal padding, but cannot span records.
+    text = str(value).strip(" \t")
     if not re.fullmatch(r"[+-]?[0-9]+(?:\.0*)?", text):
         raise ValueError(f"expected integer, got {value!r}")
     return int(text.split(".")[0])
@@ -44,7 +54,13 @@ def resolved_state(row, year):
         raise ValueError(f"invalid state {state}")
     # src/check.for checks conflicting codes only within the mapping table.
     # Unassigned entries map to 0. Outside the table an explicit SOI wins.
-    if year < 1977 and (state or 1 <= fips <= 56):
+    # Match check.for. The last option 79 sets the state-year offset,
+    # while the CSV identity continues to use the federal year.
+    state_year = year
+    for option in ("opt1", "opt2"):
+        if int(number(row.get(option) or "0")) == 79:
+            state_year = year + int(number(row.get(option + "v") or "0"))
+    if state_year < 1977 and (state or 1 <= fips <= 56):
         raise ValueError("state tax unavailable before 1977")
     if 1 <= fips <= 56:
         soi = FIPS.index(fips) if fips in FIPS else 0
@@ -57,7 +73,14 @@ def resolved_state(row, year):
 
 
 def duplicate_columns(header):
-    return header is not None and len(header) != len(set(header))
+    # The list-directed read in src/begin.for ignores surrounding spaces.
+    # The subsequent comparisons against variable names are case-sensitive.
+    return header is not None and len(header) != len({name.strip() for name in header})
+
+
+def wrong_width(row):
+    # DictReader collects extra fields under None and pads missing ones with None.
+    return None in row or None in row.values()
 
 
 def layout(text, *, default_id=None):
@@ -69,12 +92,14 @@ def layout(text, *, default_id=None):
     reader = csv.DictReader(lines, strict=True)
     if duplicate_columns(reader.fieldnames):
         raise ValueError(f"duplicate input columns: {reader.fieldnames}")
+    if reader.fieldnames:
+        reader.fieldnames = [name.strip() for name in reader.fieldnames]
     for pos, row in enumerate(reader, 1):
         for field, value in row.items():
             # Blank inputs (including ignored columns) are zero in TAXSIM.
             if value:
                 try:
-                    number(value)
+                    decimal_number(value)
                 except ValueError:
                     raise ValueError(f"input row {pos}: invalid {field} {value!r}") from None
         detail = integer(row.get("idtl") or "0")
@@ -108,7 +133,7 @@ def rows(text, columns=None):
             raise ValueError(f"output row {n}: expected {len(header)} columns, got {len(values)}")
         for field, value in zip(header, values):
             try:
-                number(value)
+                decimal_number(value)
             except ValueError:
                 raise ValueError(f"output row {n}: invalid {field} {value!r}") from None
         if values[-1] != "0":

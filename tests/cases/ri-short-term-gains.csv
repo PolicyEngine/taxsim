@@ -1,0 +1,52 @@
+taxsimid,year,state,mstat,page,pwages,dividends,stcg,ltcg,proptax,idtl,opt1,opt1v
+# Rhode Island, 2003-09: only net capital gain and qualified dividends get the
+# lower rates
+# (R.I. Gen. Laws 44-30-2.6(c)(2)(B)). Short-term gains are taxed like wages.
+# Each odd row has a short-term gain; the next row has the same amount of
+# extra wages and must owe the same siitax.
+1,2003,40,1,40,100000,0,20000,50000,0,2,0,0
+2,2003,40,1,40,120000,0,0,50000,0,2,0,0
+3,2006,40,1,40,100000,0,20000,50000,0,2,0,0
+4,2006,40,1,40,120000,0,0,50000,0,2,0,0
+5,2009,40,2,40,150000,0,30000,40000,0,2,0,0
+6,2009,40,2,40,180000,0,0,40000,0,2,0,0
+7,2006,40,1,40,60000,0,20000,0,0,2,0,0
+8,2006,40,1,40,80000,0,0,0,0,2,0,0
+# A short-term loss reduces the net capital gain: 9 and 10 match.
+9,2006,40,1,40,100000,0,-20000,50000,0,2,0,0
+10,2006,40,1,40,100000,0,0,30000,0,2,0,0
+# A long-term loss reduces a short-term gain: 11 and 12 match.
+11,2006,40,1,40,100000,0,30000,-10000,0,2,0,0
+12,2006,40,1,40,120000,0,0,0,0,2,0,0
+# From 2010 every gain has the ordinary rates.
+13,2010,40,1,40,100000,0,20000,50000,0,2,0,0
+14,2010,40,1,40,120000,0,0,50000,0,2,0,0
+# A large short-term gain: 15 and 16 match.
+15,2009,40,1,40,60000,0,150000,0,0,2,0,0
+16,2009,40,1,40,210000,0,0,0,0,2,0,0
+# Qualified dividends get the lower rates too: 17 and 18 match.
+17,2006,40,1,40,60000,20000,0,0,0,2,0,0
+18,2006,40,1,40,60000,0,0,20000,0,2,0,0
+# The minimum tax is the excess over the regular tax, taken off once.
+# 2006: (100000-37700)*6.5% = 4049.50. 2010: (100000-41850)*6.5% = 3779.75.
+19,2006,40,1,40,99000,0,1000,0,30000,2,88,1
+20,2006,40,1,40,100000,0,0,0,30000,2,88,1
+21,2010,40,1,40,99000,0,1000,0,30000,2,88,1
+22,2010,40,1,40,100000,0,0,0,30000,2,88,1
+# 2010 has no lower rates, so gains stay in the minimum tax's base.
+23,2010,40,1,40,60000,0,0,40000,30000,2,88,1
+# Federal law of 1996 with state law of 2006 (option 79).
+24,1996,40,1,40,60000,0,0,20000,0,2,79,10
+25,1996,40,1,40,60000,0,20000,0,0,2,79,10
+26,1996,40,1,40,80000,0,0,0,0,2,79,10
+# The minimum tax gives gains the lower rates too (Form RI-6251, Part 2),
+# even if the regular taxable income is zero. 27: 22300*6.5% + 30650*2.5%
+# + 9350*5% = 2683.25. 28 has gains in place of the dividends.
+27,2006,40,1,40,60000,40000,0,0,100000,2,88,1
+28,2006,40,1,40,60000,0,0,40000,100000,2,88,1
+29,2006,40,1,40,60000,40000,0,0,30000,2,88,1
+# Option 79 with federal years that left out part of a long-term gain. Only
+# the part in federal AGI gets the lower rates.
+30,1965,40,1,40,60000,0,0,20000,0,2,79,41
+31,1978,40,1,40,60000,0,0,20000,0,2,79,28
+32,1978,40,1,40,60000,0,10000,20000,0,2,79,28

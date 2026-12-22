@@ -248,7 +248,15 @@ c 2020 CARES Act
 c        if(int(c(26)).eq.1) agi = agi + min(300.d0,d(58))              
       endif             
       earncr = 0.                                                               
-      ltg = max(0.0d0,c(6))  
+c 44-30-2.6(c)(2)(B): lower rates on the federal amounts under
+c 26 USC 1(h)(1): net capital gain and qualified dividends, for
+c years ending before 2010. Federal law before 1997 leaves c(15) at
+c zero, so option 79 takes the net long-term gain from the inputs, up
+c to the part in federal AGI: c(6) less a net short-term gain.
+      ltg = max(0.0d0,c(15))
+      if(d(101).lt.1997d0) ltg=max(0d0,min(d(18)+d(70)+min(0d0,d(68)),
+     &     c(6)-max(0d0,d(68))))
+      if(law.ge.2010) ltg=0d0
       if(law.le.2000) then                                                      
 c Convert federal percentage points to a fraction first.
 c This preserves the 7.215% rounding tie at 26% of 27.75%.
@@ -414,25 +422,23 @@ c 2011 -- the elimination of AMT
      &   .25*max(0.0d0,c(69) - phase(nfile,law)/sep))                      
 c Number of lines based on Form RI-6251 for the year 2003                       
         alminy = max(0.0d0,c(69) - exclnt)                                 
-        if(ltg.lt.1) then                                                       
-         if(alminy.lt.175000.d0/sep) then                                       
-          xline4 = .065*alminy                                                  
-         else                                                                   
-          xline4 = max(0.0d0,.07*alminy - 875.d0/sep)                           
-         endif                                                                  
-         xline8 = max(0.0d0,xline4 - .25*d(164))                             
-         xline13 = max(0.0d0,statax - .25*d(34))                             
-         altax = max(0.0d0,xline8 - xline13 - statax)                           
-        else                                                                    
-         almnon = max(0.0d0,alminy - ltg)                                       
-         if(almnon.lt.175000.d0/sep) then                                       
-           amtnon = .065*almnon                                                 
-         else                                                                   
-           amtnon = max(0.0d0,.07*almnon - 875.d0/sep)                          
-         endif                                                                  
-         altax = max(0.0d0,amtnon + tax25 + tax50 - statax)                     
-        endif                                                                   
-      endif                                                                     
+c Part 1: 6.5 and 7 percent of the taxable excess.
+        amtnon = ritent(alminy,dble(sep))
+c Part 2, maximum capital gains rates: they cap the tax imposed by
+c the whole section, 44-30-2.6(c)(2)(B). The gain here is the smaller
+c of the taxable excess and the gain. The 2.5 percent rate has the
+c room the regular tax's other income leaves in its bracket.
+        if(ltg.gt.0d0) then
+           amtg=min(ltg,alminy)
+           room=max(0d0,brack(nfile,law)/sep-max(0d0,taxinc-ltg))
+           amtnon=min(amtnon,ritent(alminy-amtg,dble(sep))
+     &           +.05d0*amtg-.025d0*min(amtg,room))
+        endif
+c 44-30-2.6(c)(2)(F)(1), (3): the excess of the tentative tax, less
+c the minimum tax's foreign tax credit, over the regular tax before
+c credits.
+        altax=max(0d0,amtnon-.25d0*d(164)-statax)
+      endif
       statax=statax+altax         
 c since 2006 RI Alternative Flat Tax                                            
 c 2011 - the elimination of Alternative flat tax method                         
@@ -773,3 +779,11 @@ c reporting the 2021 rebate in its payment year (2022).
       if(int(extnd(30)).eq.140) write(*,ri40)
       return                                                                    
       end                                                                       
+
+c Rhode Island tentative minimum tax, 44-30-2.6(c)(2)(F)(2) and (5):
+c 6.5 percent of the taxable excess and 7 percent above $175,000
+c ($87,500 on a separate return).
+      double precision function ritent(excess,sep)
+      implicit double precision(a-h,o-z)
+      ritent=.065d0*excess+.005d0*max(0d0,excess-175000d0/sep)
+      end

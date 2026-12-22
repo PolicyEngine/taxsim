@@ -1,1 +1,1 @@
-Rhode Island 2011-25: uses the published brackets, and the pension subtraction ends at the income limit.
+Rhode Island: the 2012-25 brackets use each year's published amounts. From 2017 the pension subtraction needs federal income below the limit, not at it.

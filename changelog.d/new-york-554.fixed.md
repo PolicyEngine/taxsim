@@ -1,1 +1,1 @@
-New York: option 88 rounds the high-income reduction of itemized deductions to four decimals, as the worksheets do.
+New York from 1988: option 88 rounds each phase-in fraction to four decimals before it reduces high-income filers' itemized deductions, as the worksheets do.

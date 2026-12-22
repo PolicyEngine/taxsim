@@ -1,1 +1,1 @@
-Colorado: the child care credit follows the allowed federal credit, with the low-income credit only when there is no regular one, and the 2024-25 child tax credit falls smoothly by default.
+Colorado: the child care credit follows the allowed federal credit. The low-income credit applies only when there is no federal one, and counts up to two children under 13.

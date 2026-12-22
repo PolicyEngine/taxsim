@@ -1,1 +1,1 @@
-Oklahoma through 2009: dependents who file use the single filer's income limit for the retirement exclusion.
+Oklahoma: dependents who file get the retirement exclusion, at 65 or over with income up to $25,000 through 2004, up to $37,500 in 2005-06, up to the single filer's limits in 2007-09, and at any income in 2010-21.

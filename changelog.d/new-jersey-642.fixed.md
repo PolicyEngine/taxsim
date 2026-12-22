@@ -1,1 +1,1 @@
-New Jersey: separate filers can't claim the earned income or child care credit, and the 2020-21 credits for filers outside the federal age limits stop at the income limit.
+New Jersey: separate filers can't claim the earned income or child care credit. The 2020-25 fixed credit for filers outside the federal age limits stops at the income limit.

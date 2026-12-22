@@ -1,1 +1,1 @@
-Montana: a filer whose credits cover the tax gets no income tax rebate, instead of a negative one.
+Montana: the income tax rebate is based on tax after nonrefundable credits and can't be negative. Refundable credits don't reduce it.

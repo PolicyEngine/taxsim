@@ -1,1 +1,1 @@
-Missouri: separate and dependent filers can't get the working families credit when option 49 hides their filing status.
+Missouri: with option 49, separate filers can no longer get the working families credit from 2023, or dependents from 2024.

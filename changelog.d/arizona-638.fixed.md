@@ -1,1 +1,1 @@
-Arizona: corrects the 2018-22 tax tables, the 2013 and later capital gain subtraction, the income limits on credits and the Families Tax Rebate's cap of three dependents.
+Arizona: corrects the 2019-22 tax tables, the 2018 standard deduction for joint filers and heads of household, the 2013 and later capital gain subtraction and the income limits on credits.

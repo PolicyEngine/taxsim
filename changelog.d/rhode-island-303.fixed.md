@@ -1,1 +1,1 @@
-Rhode Island 2022-25: a return without ages no longer gets the pension and Social Security subtractions.
+Rhode Island 2022-25: each spouse's own age decides the pension subtraction, and a return without ages gets none.

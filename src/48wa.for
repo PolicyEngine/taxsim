@@ -101,7 +101,8 @@ c phases out on earned income.
             exc=max(0d0,earned-pos)
             po=exc*por
 c DOR ETA 3240: reductions are rounded to the nearest dollar.
-            if(int(extnd(88)).eq.1) po=anint(po)
+c Cents that cancel can leave an exact half dollar just below it.
+            if(int(extnd(88)).eq.1) po=anint(po+etol*por)
             earncr=max(0d0,eicmax-po)
             if(int(extnd(30)).eq.148) write(*,wa48)
             if(fagi-poe.lt.-agitol) earncr=max(50d0,earncr)

@@ -39,3 +39,14 @@ taxsimid,year,state,mstat,page,pwages,dividends,stcg,ltcg,proptax,idtl,opt1,opt1
 24,1996,40,1,40,60000,0,0,20000,0,2,79,10
 25,1996,40,1,40,60000,0,20000,0,0,2,79,10
 26,1996,40,1,40,80000,0,0,0,0,2,79,10
+# The minimum tax gives gains the lower rates too (Form RI-6251, Part 2),
+# even if the regular taxable income is zero. 27: 22300*6.5% + 30650*2.5%
+# + 9350*5% = 2683.25. 28 has gains in place of the dividends.
+27,2006,40,1,40,60000,40000,0,0,100000,2,88,1
+28,2006,40,1,40,60000,0,0,40000,100000,2,88,1
+29,2006,40,1,40,60000,40000,0,0,30000,2,88,1
+# Option 79 with federal years that left out part of a long-term gain. Only
+# the part in federal AGI gets the lower rates.
+30,1965,40,1,40,60000,0,0,20000,0,2,79,41
+31,1978,40,1,40,60000,0,0,20000,0,2,79,28
+32,1978,40,1,40,60000,0,10000,20000,0,2,79,28

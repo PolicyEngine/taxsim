@@ -36,6 +36,12 @@ so a later download can contain unfinished work or debug output.
 | `tools/units.tsv` | Maps each program unit to its `.for` file |
 | `tests/test_split.py` | Checks two join-and-split passes byte for byte and tests import errors |
 | `tools/build.sh` | Joins `src/*.for` into `build/taxsim.f` and compiles it |
+| `tools/version.py` | Computes the next version and the Release notes from `changelog.d/` |
+| `tools/check_build.sh` | Checks an executable's version probe and build stamp |
+| `tools/tag_names_commit.sh` | Checks, for the release job, that a tag still names the commit CI built |
+| `tools/is_latest.sh` | Says, for the release job, whether a tag's Release becomes Latest |
+| `tests/test_version.py`, `tests/test_build_tools.py` | Test the version, build and release scripts on small git repositories and fixtures |
+| `changelog.d/` | Changelog fragments, which `tools/version.py` reads; a pull request that changes the source or a result adds one |
 | `tests/cases/` | Input CSVs, one file per open `PolicyEngine/policyengine-taxsim` issue |
 | `tests/expected/` | Snapshot of this build's output for each case |
 | `tests/pe/` | PolicyEngine output for each case (for comparison only) |
@@ -219,7 +225,9 @@ count maintenance received. For 2021–25 Michigan credits, TAXSIM treats
 positive `nonprop` as taxable alimony and leaves negative values out.
 [MI-1040CR, pp. 27 and 32](https://www.michigan.gov/taxes/-/media/Project/Websites/taxes/Forms/IIT/TY2021/MI1040CR-Instructions.pdf?hash=EDEF68E62473B152C7ED3198F9D026EE&rev=6b79251ae121408d957e78b5a43086a8#page=7)
 includes taxable alimony on line 20 and allows specified adjustments on
-line 30. The input cannot distinguish state tax refunds from alimony or
+line 30. The 1981–82 [Montana elderly credit](src/27mt.for) does the same,
+because its household income counts alimony "without regard to loss" (Laws of
+Montana 1981, ch. 584, sec. 1). The input cannot distinguish state tax refunds from alimony or
 deductible IRA contributions from excluded net operating losses.
 
 For the [federal dependent standard deduction](doc/child-eitc-dep-229-189.md)
@@ -362,10 +370,16 @@ row for it by hand, or remove the routine if TAXSIM doesn't call it.
 1. Change the files in `src/`. A new external routine needs a row in
    `tools/units.tsv` with its name, a tab and its filename. CI fails without it.
 2. Run `tools/build.sh && python3 tests/run.py`. The run fails and lists every changed value.
-3. If every change is intended, run `python3 tests/run.py --update` and commit
-   the source change with the new `tests/expected` files. This refreshes CSV
-   snapshots and existing `.stderr` snapshots. Unexpected stderr still blocks
-   the whole update.
+3. If every change is intended, run `python3 tests/run.py --update`. This
+   refreshes CSV snapshots and existing `.stderr` snapshots. Unexpected stderr
+   still blocks the whole update.
+4. Write one line saying what changed in a
+   [changelog fragment](changelog.d/README.md), such as
+   `changelog.d/fix-ny-2026-rates.fixed.md`. CI fails a pull request into main
+   without one if it changes `src/` or `tools/build.sh`, or changes or removes
+   a `tests/expected` file.
+5. Commit the source change, the new `tests/expected` files and the fragment
+   together.
 
 Comparisons can run together. An update needs exclusive access to the snapshot
 set, so a conflicting run exits immediately. `--update` refuses symbolic links
@@ -376,6 +390,24 @@ Windows builds can run comparisons, but
 `--update` is unavailable on Windows.
 
 CI builds Linux, macOS and Windows executables for branch pushes, pull requests
-and `v*` tags. It uploads each binary as a workflow artifact. On a `v*` tag push,
+and `v` tags. It uploads each binary as a workflow artifact. On a `v` tag push,
 one job attaches all three to a GitHub Release after the three builds, the Linux
-tests and the bounds check pass.
+tests and the bounds check pass, and after the tag matches the version the
+fragments give.
+
+## Versions
+
+TAXSIM will use semantic versions on its CSV interface, starting at 1.0.0.
+The two releases from before versioning, `v2026.12.06` and `v2026.12.08`, carry
+date tags, and CI now rejects a new date tag. To see which build you have, send
+`version` to the executable:
+
+```bash
+printf 'version\n' | build/taxsim
+```
+
+The first three lines give Dan's build number, the release and the commit. The
+two date releases, and any other build from before versioning, give the build
+number but no release or commit.
+[doc/VERSIONS.md](doc/VERSIONS.md) explains how we choose a version, make a
+release and list the results that moved.

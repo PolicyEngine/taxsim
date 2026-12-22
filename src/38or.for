@@ -2,6 +2,8 @@
 c 2024 rates https://or-us.icalculator.com/income-tax-rates/2024.html
 c guessed fed,xcred,surtax,aifst,agimax,eicr                                   
       implicit double precision (A-H,O-Z)
+      logical isexe,agevars,depvars,ispuf
+      common/comexe/isexe,agevars,depvars,ispuf
       parameter(last=2025,las=1)                                       
       logical in
       common/mrhc/mrh
@@ -774,13 +776,18 @@ c Schedule OR-WFHDC counts a filer claimed as a dependent.
             else
                pct=0d0
             endif
-            if(irow.le.23) then 
-               if(numlt(3,d).gt.0) then
-                  pct=pct+2d0
-               elseif(numlt(6,d).gt.0) then
-                  pct=pct
-               else
+c The age columns use January 1, when a child is a year younger
+c than at year end (ORS 315.264(2)). Row W (23) is 6, 6, 4.
+            iage3=3
+            iage6=6
+            if(agevars) iage3=4
+            if(agevars) iage6=7
+            if(irow.le.23) then
+               if(numlt(iage3,d).gt.0) then
+                  if(irow.lt.23) pct=pct+2d0
+               elseif(numlt(iage6,d).le.0) then
                   pct=pct-3d0
+                  if(irow.eq.23) pct=4d0
                endif
             endif
             wfhdc=expens*pct/100d0
@@ -870,6 +877,8 @@ c deductible SE tax. Alimony and IRA adjustments affect AGI only.
       subroutine ortax22(d,c,statax,law)
 c 2024 rates https://or-us.icalculator.com/income-tax-rates/2024.html
       implicit double precision (A-H,O-Z)
+      logical isexe,agevars,depvars,ispuf
+      common/comexe/isexe,agevars,depvars,ispuf
       parameter(last=2025,las=1)                                       
       common/mrhc/mrh
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
@@ -1029,11 +1038,12 @@ c OR-40 line 10 worksheet starts with Form 1040 line 22,
 c including AMT after nonrefundable credits.
       fedtax=max(0d0,c(52)+c(70)-d(44)-c(58))
       fedtax=fedtax+d(34)+d(42)
-c The subtraction is limited by the AGI phaseouts
-      if(mst.eq.2.or.mst.eq.5.or.mst.eq.4.or.mst.eq.7) then 
+c The subtraction is limited by the AGI phaseouts. Separate filers
+c use their full AGI and half the cap (OR-40 instructions, Table 4).
+      if(mst.eq.2.or.mst.eq.5.or.mst.eq.4.or.mst.eq.7) then
          tabval=c(2)/2
       else
-         tabval=c(2)/sep
+         tabval=c(2)
       endif
       fedlim=tablki(fedlima(1,1,law),6,tabval,d)/sep
       fedtax=twn(fedtax,0.0d0,fedlim)                
@@ -1173,13 +1183,18 @@ c Schedule OR-WFHDC line 12 counts a filer claimed as a dependent.
             else
                pct=0d0
             endif
-            if(irow.le.23) then 
-               if(numlt(3,d).gt.0) then
-                  pct=pct+2d0
-               elseif(numlt(6,d).gt.0) then
-                  pct=pct
-               else
+c The age columns use January 1, when a child is a year younger
+c than at year end (ORS 315.264(2)). Row W (23) is 6, 6, 4.
+            iage3=3
+            iage6=6
+            if(agevars) iage3=4
+            if(agevars) iage6=7
+            if(irow.le.23) then
+               if(numlt(iage3,d).gt.0) then
+                  if(irow.lt.23) pct=pct+2d0
+               elseif(numlt(iage6,d).le.0) then
                   pct=pct-3d0
+                  if(irow.eq.23) pct=4d0
                endif
             endif
             wfhdc=expens*pct/100d0

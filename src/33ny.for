@@ -1008,9 +1008,9 @@ c subtraction, deduction and exemption line, and put qualifying
 c surviving spouses (mstat=5, converted to HOH when depx>0) in the
 c joint column.
          schc=d(17)+d(211)+d(214)+d(212)+d(215)
-         frest=(c(2)+c(17))-(d(11)+d(14)+c(4)+d(22)+schc+c(6)+p20+
+         frest=(c(2)+c(17))-(d(11)+d(14)+c(4)+refund+schc+c(6)+p20+
      &         p72+c(8)+c(78)+c(79))
-         rc2=rdol(d(11))+rdol(d(14))+rdol(c(4))+rdol(d(22))+rdol(schc)+
+         rc2=rdol(d(11))+rdol(d(14))+rdol(c(4))+rdol(refund)+rdol(schc)+
      &       rdol(c(6))+rdol(p20)+rdol(p72)+rdol(c(8))+rdol(c(78))+
      &       rdol(c(79))+rdol(frest)-rdol(c(17))
          if(penex.gt.0d0) then

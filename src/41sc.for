@@ -214,7 +214,9 @@ c Social Security amount if taxed by Federal
 c QBI must be added back 2022+
       if(law.ge.2021) agi=agi+c(181)
       
-      agi=agi-d(22)
+c The 2022 rebate replays 2021 law. Subtract only a refund that
+c is in federal income. Option 49 can leave it out.
+      if(int(extnd(49)).ne.22) agi=agi-d(22)
 
       statax=0d0
       if(law.le.1983.and.d(9).gt.0) then                                     

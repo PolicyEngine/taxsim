@@ -13,7 +13,7 @@ c x(i) = z(list(i)) converts ith data element into appropriate place in x
 c z(0) must be zero for this to work for missing data elements
       character(len=16) dnames(nx)
       character(len=1024) line,nmls,uparms,params
-      character(len=16) vars(2,nx)
+      character(len=16) vars(2,nx),wide(nx+1)
       character(len=1) c
       character(len=48) bver,bcmt
       logical isexe,agevars,depvars,ispuf,iend,exist,uisplit
@@ -136,6 +136,17 @@ c Ignored columns share the extra slot outside the tax inputs.
                stop 901
              endif
 9        continue
+c Every slot holds a name. Stop if the header has more, since the
+c program would read the rows without the columns past the last slot.
+         wide(nx+1)=' '
+         read(line,*,end=12) wide
+12       continue
+         if(wide(nx+1).ne.' ') then
+            write(*,'(a,i0,3a)') ' TAXSIM: ERROR The header has over ',
+     &      nx,' columns. Column ''',trim(wide(nx+1)),
+     &      ''' would be ignored.'
+            stop 901
+         endif
 99       continue
          nuse = i-1
       else      

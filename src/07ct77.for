@@ -1,5 +1,4 @@
       subroutine cttax77(d,c,statax,law)                                  
-c check 3%add-back for filing status through many years and sep
       implicit double precision (A-H,O-Z)       
 c phaseout needs explaining possible fix.
       parameter (last=2024,las=1)                                
@@ -31,18 +30,12 @@ c Tax Recapture
       dimension ptcs(29),ptch(29),ptcj(29),ptcr(29),ptc(2,29)
       integer ptcdex
       dimension ptcdex(2000:last),ptcb(2,8)
-      dimension staxpo(3,7)
       common/data51/d51
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
 
       namelist/ct07/rate,taxbc,xtax,rtax,stax,brtax,amcred,rebate
      & ,excess,rebmax,frac
-      data staxpo/
-     1  56500d0,5000d0,200d0,  100500d0,5000d0,400d0,
-     3  50250d0,2500d0,200d0,   78500d0,4000d0,320d0,
-     5 100500d0,5000d0,400d0,   50250d0,2500d0,200d0,
-     7 100500d0,5000d0,400d0/
 c ptcdex, ptca from ctb.for,ctb.do in /home/taxsim/regtest
       data ptcdex/4*2,3*3,4,4*4,5,6,2*7,8*8,las*8/
       data ptcb/
@@ -208,7 +201,6 @@ c PA 77-370, sec. 10. FY 1978 CT State Budget, PDF p. 30.
      & 2*.3d0,.25d0,3*.275d0,4 *.23d0,2*.305d0,3*.4d0/                        
       rt  = 0.                                                                
       mst = int(d(2))        
-      mstat=mst                                                
       stax=0d0
       xtax=0d0
       rtax=0d0
@@ -547,22 +539,15 @@ c Law79 also includes 40% of separate gain distributions.
               else                                                              
        call look(tab15s,taxinc,7,n,xtax,1.0d00,0.0d0,rt,d)  
               endif                                                             
-c 2011 3% tax rate phase out add-back - stax
-c              stax1=filing(mstat,56500.,100500.,78500.,50250.)
-c              stax2=filing(mstat,200.,400.,320.,200.)
-c              stax = min(stax2,.004*max(0.0d0,agi-stax1))          
+c CT-1040 Table C. Use Connecticut AGI without the dividend
+c marker. RUP counts started bands with option 88 and otherwise
+c leaves the excess continuous.
               if(mst.eq.1) then
-        stax = min(200.0d0,20*max(0.0d0,agi - 51250.d0)/5000.d0)
-        if(law.ge.2021) then
-           steps = rup(recagi-56500.d0,5000.d0)/5000.d0
-           stax = min(200.d0, 20.d0 * steps)
-        endif
+                steps=rup(recagi-56500.d0,5000.d0)/5000.d0
+                stax=min(200.d0,20.d0*steps)
               else
-        stax = min(200.0d0,.03*1000*max(0.0d0,agi - 56200.d0)/2500.d0)
-        if(sep.eq.2.and.law.ge.2021) then
-           steps=rup(recagi-staxpo(1,mst),staxpo(2,mst))
-           stax=min(staxpo(3,mst),20*steps/staxpo(2,mst))
-        endif
+                steps=rup(recagi-50250.d0,2500.d0)
+                stax=min(200.d0,20*steps/2500.d0)
               endif
 c 2011+ Tax Recapture for Taxpayers with Higher AGI - rtax                      
         rtax1 = min(rates(law)*max(0.d0,agi-ragis(law)),rmaxs(law))
@@ -578,13 +563,8 @@ c 2011+ Tax Recapture for Taxpayers with Higher AGI - rtax
               else                                                              
                 call look(tab15h,taxinc,7,n,xtax,1.0d00,0.0d0,rt,d)      
               endif              
-c 2011 3% tax rate phase out add-back - stax                                    
-        stax=(staxpo(3,mst)/10d0)*(agi-staxpo(1,mst))/staxpo(2,mst)
-        stax=twn(stax,0d0,staxpo(3,mst))
-        if(law.ge.2021) then
-           steps = rup(recagi-78500.d0,4000.d0)/4000.d0
-           stax = min(320.d0, 32.d0 * steps)
-        endif
+              steps=rup(recagi-78500.d0,4000.d0)/4000.d0
+              stax=min(320.d0,32.d0*steps)
 c 2011 Tax Recapture for Taxpayers with Higher AGI - rtax                       
         rtax = min(rateh(law)*max(0.d0,agi-ragih(law)),rmaxh(law))
             endif              
@@ -594,12 +574,8 @@ c 2011 Tax Recapture for Taxpayers with Higher AGI - rtax
               else                                                              
                 call look(tab15m,taxinc,7,n,xtax,1.0d00,0.0d0,rt,d)
               endif             
-c 2011 3% tax rate phase out add-back - stax                                    
-              stax = min(400.0d0,.03*2000*max(0.0d0,agi - 100500)/5000)         
-              if(law.ge.2021) then
-                 steps=rup(recagi-100500.d0,5000.d0)
-                 stax=min(400.d0,40*steps/5000.d0)
-              endif
+              steps=rup(recagi-100500.d0,5000.d0)
+              stax=min(400.d0,40*steps/5000.d0)
 c 2011 Tax Recapture for Taxpayers with Higher AGI - rtax                       
               rtax = min(rates(law)*max(0.0d0,agi-2*ragis(law)),                
      &       2*rmaxs(law))      

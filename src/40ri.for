@@ -26,14 +26,18 @@ c so far only eitcr has been updated per str. drf 28sep2024
      & ptr(1977:last),retlim(2017:last)                                                           
       dimension eicpr(2003:last),phase(3,2003:2010),excl(3,2003:2010)           
       dimension brack(3,2003:2009),flrate(2006:2010),xmp(2011:last),            
-     & tssi(2,2016:last),pen4ann(2,2017:last),chr(2001:last)                         
+     & tssi(3,2016:2021),pen4ann(2,2017:last),chr(2001:last)
       double precision ltg                                                      
       integer sep                                                               
+c Social Security worksheet line 6: single/head, joint/widow,
+c married separately. See doc/ri-social-security.md.
       data tssi/
-     6  80000d0,100000d0,  80000d0,100000d0,  83550d0,104450d0,
-     9  85150d0,106400d0,  86350d0,107950d0,  88950d0,111200d0,
-     2  95800d0,119750d0, 101000d0,126250d0, 104200d0,130250d0,
-     5 107000d0,133750d0/
+     6  80000,100000,80000,
+     7  81575,101950,81575,
+     8  83550,104450,83550,
+     9  85150,106400,85150,
+     &  86350,107950,86375,
+     1  88950,111200,88975/
       data pen4ann/
      7                     80000d0,100000d0,  81900d0,102400d0,
      9  83450d0,104350d0,  84700d0,105850d0,  87200d0,109050d0,
@@ -202,23 +206,21 @@ c thresholds are rounded independently each year.
       nfile=int(filing(mst,1.,2.,3.,2.))                                        
       sep = 1                                                                   
       if(mst.eq.3.or.mst.eq.6) sep = 2
-c change to penalloc with age 66                                          
-c 2016+ modification worksheet: Taxable Social Security Income                  
-c DECREASING FEDERAL AGI                                                        
       agi=c(2)
       agitol=childtol(d,c,law,.false.,0d0)
       fagi=cleanfagi(d,c)
-      if(law.ge.2016.and.c(79).gt.0.d0.and.d(9).gt.0.d0) then 
-         if(mst.eq.5) then                                                      
-           if(fagi-tssi(1,law).lt.-agitol) agi = agi - c(79)
-         else if(mst.eq.2.and.fagi-tssi(2,law).lt.-agitol) then
-           if(int(d(9)).ge.1) then                                           
-              agi = agi - c(79)
-           endif                                                                
-         else if(mst.eq.1.or.mst.eq.4.or.mst.eq.4.or.sep.eq.2) then             
-           if(fagi-tssi(1,law).lt.-agitol) agi = agi - c(79)
-         endif                                                                  
-      endif          
+c Social Security worksheet lines 5-13. For one eligible spouse
+c attribute the combined benefits to that spouse (full share).
+      if(law.ge.2016.and.c(79).gt.0d0) then
+         ssage=66d0
+         if(law.eq.2021) ssage=66d0+2d0/12d0
+c Option 30 allows for a birthday early in the year, as from 2022.
+         if(extnd(30).gt.0) ssage=ssage-.9999d0
+         iss=int(filing(mst,1.,2.,1.,3.))
+         if(d(205).ge.ssage.or.(mst.eq.2.and.d(206).ge.ssage)) then
+            if(fagi-tssi(iss,law).lt.-agitol) agi=agi-c(79)
+         endif
+      endif
 c No retirement income subtraction before 2017
       subt=0d0
       subs=0d0
@@ -574,7 +576,7 @@ c so far only eitcr has been updated per str. drf 28sep2024
       dimension ptr(2022:last),retlim(2022:last)                                                           
       dimension eicpr(2022:last)           
       dimension xmp(2022:last),            
-     & tssi(2,2022:last),pen4ann(2,2022:last)                         
+     & tssi(3,2022:last),pen4ann(2,2022:last)
       double precision ltg                                                      
       integer sep                                                               
 
@@ -586,9 +588,13 @@ c Form TI-1040H Property Tax Relief Claim
      &             35000.d0,.06d0,  1.e20,0.d0/
       data tablim/35000,37870,39275,40730/
 
+c Social Security worksheet line 6: single/head, joint/widow,
+c married separately. See doc/ri-social-security.md.
       data tssi/
-     2  95800d0,119750d0, 101000d0,126250d0, 104200d0,130250d0,
-     5 107000d0,133750d0/
+     2  95800,119750, 95800,
+     3 101000,126250,101025,
+     4 104200,130250,104225,
+     5 107000,133750,107000/
       data pen4ann/
      2  95800d0,119750d0, 101000d0,126250d0, 104200d0,130250d0,
      5 107000d0,133750d0/
@@ -622,9 +628,28 @@ c RI Tax Rate Schedules for all filing statuses.
       sep = 1
 
       if(mst.eq.3.or.mst.eq.6) sep = 2
-c 2016+ modification worksheet: Taxable Social Security Income                  
-c DECREASING FEDERAL AGI                                                        
-      agi=c(2)       
+      agi=c(2)
+      agitol=childtol(d,c,law,.false.,0d0)
+      fagi=cleanfagi(d,c)
+c Line 5 requires 66 years plus 4, 6, 8 or 10 months at year end.
+c Lines 8-13: assign all benefits to the sole qualifying spouse.
+c Option 30 allows for a birthday early in the year, as below.
+      ssage=66d0+2*(law-2020)/12d0
+      if(extnd(30).gt.0) ssage=ssage-.9999d0
+      iss=int(filing(mst,1.,2.,1.,3.))
+      ssat=0d0
+      ssas=0d0
+      if(c(79).gt.0d0) then
+         if(d(205).ge.ssage) ssat=c(79)
+         if(mst.eq.2.and.d(206).ge.ssage) then
+            ssat=ssat/2d0
+            ssas=c(79)-ssat
+         endif
+      endif
+      sssub=0d0
+      if(fagi-tssi(iss,law).lt.-agitol) sssub=ssat+ssas
+
+c The pension modification has its own age and income tests.
       fra=ssfra(d(205),law)
 c addfactor to compensate for jan v dec assumed birthdate
       if(extnd(30).gt.0) then
@@ -632,35 +657,9 @@ c addfactor to compensate for jan v dec assumed birthdate
       else
          adf=0
       endif
-c Schedule M lines 1s and 1t require the recipient to have
-c reached full retirement age. Test each known age separately.
       oldt=d(205).gt.0.and.d(205)+adf.ge.fra
       olds=mst.eq.2.and.d(206).gt.0.and.
      &     d(206)+adf.ge.ssfra(d(206),law)
-      sssub=0
-      ssat=0d0
-      ssas=0d0
-      agitol=childtol(d,c,law,.false.,0d0)
-      fagi=cleanfagi(d,c)
-      if((oldt.or.olds).and.c(79).gt.0) then
-         if(mst.eq.2) then
-            if(oldt.and..not.olds) then
-               ssat=c(79)
-            elseif(olds.and..not.oldt) then
-               ssas=c(79)
-            else
-               ssat=c(79)/2d0
-               ssas=ssat
-            endif
-            if(fagi-tssi(2,law).lt.-agitol) then
-               if(oldt) sssub=ssat
-               if(olds) sssub=sssub+ssas
-            endif
-         elseif(oldt) then
-            ssat=c(79)
-            if(fagi-tssi(1,law).lt.-agitol) sssub=ssat
-         endif
-      endif
 c Apply the pension limit per qualifying recipient.
       penagilim=pen4ann(im1(d(7)),law)
       pensubt=0

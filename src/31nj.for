@@ -162,8 +162,9 @@ c Separate filers have their own column (25%, 12.5%), 54A:6-10(b)(1)
          frac=tablki(penpoa(1,1,ipo),4,agi,d)
          retmax=75000
          if(d(2).eq.2..or.sep.eq.2) retmax=100000/sep
-c Worksheet D line 1: the cap up to $100,000, else frac of line 27
-         x1=frac*agi
+c Worksheet D line 1: the cap up to $100,000, else frac of line 27.
+c Only the smoothed default share can pass the cap.
+         x1=min(frac*agi,retmax)
          if(frac.ge.1d0) x1=retmax
 c Line 28a: lesser of line 20a and line B (the cap), 54A:6-10(b)(1)
          x2=min(frac*pension,x1)

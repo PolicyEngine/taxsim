@@ -633,7 +633,7 @@ c PA 91-3 sec. 54. Joint limits are twice single limits.
             if(mst.eq.2.or.mst.eq.5) ptcagi=ptcagi/2d0
          endif
 c The 1991 default interpolates at the first whole dollar of
-c each new band. Keep its original weights and dollar offset.
+c each new band. Keep its dollar offset.
          if(law.eq.1991.and.int(extnd(88)).eq.0) then
             credp=tablki(ptc,6,ptcagi-1d0,d)
          else

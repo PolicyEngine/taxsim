@@ -95,23 +95,23 @@ taxsimid,year,state,mstat,page,sage,depx,age1,pwages,pensions,gssi,proptax,mortg
 6810,2020,49,2,45,0,0,0,17240,0,0,0,0,0,2,0,52,0.001,0,0
 # 2020 joint. Smooth default mode (option 88 counterpart 16811 loses 10 points, capped at 999%).
 6811,2020,49,2,45,0,0,0,17240,0,0,0,0,0,2,0,52,0.005,0,0
-# 16800 (option 88): 2020 FTC-1 at $17240 gives 100% credit and a 999% step.
+# 16800 Option 88 keeps the 100% credit on the trial too. Rate 0%.
 16800,2020,49,2,45,0,0,0,17240,0,0,0,0,0,2,0,0,0,88,1
-# 16801 (option 88): 2020 FTC-1 at $17240.01 gives 90% credit and a 0.4% step.
+# 16801 Option 88 keeps the 100% credit on the trial too. Rate 0%.
 16801,2020,49,2,45,0,0,0,17240.01,0,0,0,0,0,2,0,0,0,88,1
-# 16802 (option 88): 2020 FTC-1 at $17540 gives 90% credit and a 999% step.
+# 16802 Option 88 keeps the 90% credit on the trial too. Rate 0.4%.
 16802,2020,49,2,45,0,0,0,17540,0,0,0,0,0,2,0,0,0,88,1
-# 16803 (option 88): 2020 FTC-1 at $17540.01 gives 80% credit and a 0.8% step.
+# 16803 Option 88 keeps the 90% credit on the trial too. Rate 0.4%.
 16803,2020,49,2,45,0,0,0,17540.01,0,0,0,0,0,2,0,0,0,88,1
-# 16804 (option 88): 2020 FTC-1 at $6380 gives 100% credit and a 999% step.
+# 16804 Option 88 keeps the 100% credit on the trial too. Rate 0%.
 16804,2020,49,6,45,0,0,0,6380,0,0,0,0,0,2,0,0,0,88,1
-# 16805 (option 88): 2020 FTC-1 at $6380.01 gives 90% credit and a 0.3% step.
+# 16805 Option 88 keeps the 100% credit on the trial too. Rate 0%.
 16805,2020,49,6,45,0,0,0,6380.01,0,0,0,0,0,2,0,0,0,88,1
-# 16806 (option 88): 2021 FTC-1 at $15580 gives 10% credit and a 999% step.
+# 16806 Option 88 keeps the 10% credit on the trial too. Rate 3.6%.
 16806,2021,49,1,45,0,0,0,15580,0,0,0,0,0,2,0,0,0,88,1
-# 16807 (option 88): 2021 FTC-1 at $15580.01 gives 0% credit and a 4% step.
+# 16807 Option 88 keeps the 10% credit on the trial too. Rate 3.6%.
 16807,2021,49,1,45,0,0,0,15580.01,0,0,0,0,0,2,0,0,0,88,1
-# 16810 (option 88): 2020 joint. The first $0.001 above the base loses 10 points of credit, capped at 999%.
+# 16810 Option 88 keeps the 100% credit on the trial too. Rate 0%.
 16810,2020,49,2,45,0,0,0,17240,0,0,0,0,0,2,0,52,0.001,88,1
-# 16811 (option 88): 2020 joint. The first $0.005 above the base loses 10 points of credit, capped at 999%.
+# 16811 Option 88 keeps the 100% credit on the trial too. Rate 0%.
 16811,2020,49,2,45,0,0,0,17240,0,0,0,0,0,2,0,52,0.005,88,1

@@ -77,10 +77,12 @@ such names can read alike there; `moved-rows.csv` keeps the exact names.
    or a lower-case pre-release of it, such as `v1.0.0-rc.1`. Use at most 32
    characters after the `v`.
 3. After the run finishes, check the Releases page.
-4. Unless the tag is a pre-release, re-run the `version` job on each open pull
-   request that edits a fragment already on main. The tag has just released
-   that fragment, so the edit now breaks the rules, but the pull request keeps
-   its earlier pass until the job runs again.
+4. Unless the tag is a pre-release, update the branch of each open pull request
+   that edits a fragment already on main: merge main into it, or press "Update
+   branch". The tag has just released that fragment, so the edit now breaks the
+   rules, but the pull request keeps its earlier pass until a new run.
+   Re-running the old job isn't enough, since GitHub runs it on the old merge
+   commit, which may not hold the tag.
 
 CI rejects any other `v` tag, including one with a slash, and publishes no
 Release for it. Major versions stay below 1000, since `tools/version.py`

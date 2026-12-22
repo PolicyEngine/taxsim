@@ -152,7 +152,9 @@ intend them all, run `python3 tests/run.py --update`.
 Then write one line saying what the import changes, and stage everything the
 import touched: all of `src/`, including any file it removed, the map, the
 expected results and the changelog file. Use `.added.md` or `.breaking.md`
-instead if [changelog.d/README.md](../changelog.d/README.md) says so.
+instead if [changelog.d/README.md](../changelog.d/README.md) says so. If
+`changelog.d` already has a file with that name from an earlier import, pick
+another.
 
 ```bash
 echo "Say here what the import changes." > changelog.d/import-taxsim.fixed.md

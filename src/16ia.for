@@ -723,7 +723,9 @@ c IA allows a fraction of the qbid
          endif
       endif
       addsen=c(221)
-      taxinc=c(29)-pended-c(79)+d(22)
+c Iowa Code 422.7 starts with federal taxable income, which already
+c includes a taxable state refund. Schedule 1 doesn't adjust it.
+      taxinc=c(29)-pended-c(79)
       taxinc=max(0d0,taxinc)
 
 c Step 5 Tax with income splitting

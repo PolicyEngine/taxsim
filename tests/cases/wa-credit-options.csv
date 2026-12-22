@@ -1,0 +1,25 @@
+taxsimid,year,state,mstat,page,sage,depx,age1,age2,age3,pwages,swages,psemp,stcg,opt1,opt1v,idtl
+# Option 49 leaves one input out of the federal return, so it is not federal
+# earned income. 1: $300 left, full $1,330. 2: $61,554 left, $50 minimum.
+# 3: $44,709 left, $640 less 12.8% of $625.
+1,2025,48,1,40,0,3,4,8,11,61255,0,300,0,49,11,2
+2,2025,48,1,40,0,3,4,8,11,61554,0,-5000,0,49,17,2
+3,2024,48,1,40,0,1,4,0,0,44709,0,-625,0,49,17,2
+# 4: the return in row 1 with nothing left out earns $61,555, the limit.
+4,2025,48,1,40,0,3,4,8,11,61255,0,300,0,0,0,2
+# DOR ETA 3240.2026: reductions are rounded to the nearest dollar. $600 less
+# 12% of $78 is $590.64, which WAC 458-20-285 example 3 rounds to $591.
+# The default stays smooth. Options 88 and 30 round.
+5,2022,48,2,40,40,1,4,0,0,25000,19700,0,-3,0,0,2
+6,2022,48,2,40,40,1,4,0,0,25000,19700,0,-3,88,1,2
+7,2022,48,2,40,40,1,4,0,0,25000,19700,0,-3,30,1,2
+# 8: earnings $8,500 + $40,000 less half the $5,651.82 SE tax.
+8,2024,48,1,40,0,1,4,0,0,8500,0,40000,0,0,0,2
+9,2024,48,2,40,40,1,4,0,0,20000,15000,16000,0,88,1,2
+# 10: earnings $48,124.00 in cents that cancel, $4 over the start. 12.5% is
+# $0.50, which rounds to $1, so $625 becomes $624. 11 is a cent lower ($625),
+# 12 a cent higher ($624), and 13 is row 10 with option 30.
+10,2023,48,2,40,40,1,4,0,0,30000.01,19124.03,-1000.04,0,88,1,2
+11,2023,48,2,40,40,1,4,0,0,30000.01,19124.02,-1000.04,0,88,1,2
+12,2023,48,2,40,40,1,4,0,0,30000.01,19124.04,-1000.04,0,88,1,2
+13,2023,48,2,40,40,1,4,0,0,30000.01,19124.03,-1000.04,0,30,1,2

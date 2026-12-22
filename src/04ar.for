@@ -1,16 +1,22 @@
      
       subroutine artax(d,c,statax,law)
       implicit double precision (A-H,O-Z)
-      dimension d(255),c(255)
+      dimension d(255),c(255),dd(255)
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
 c .true.   forage65 special credit
 c .false.  for deduction
       if(law.le.2020) then
-         call artax77(d,c,statcrd,law,.true.)
-         call artax77(d,c,statax,law,.false.)
+c AR1000F line 19 (2018). Federal Schedule E already includes
+c S corporation income from 1987 on. Keep the separate input
+c if option 49 omitted it. Option 86 supplies the entire total.
+         dd=d
+         if(d(101).ge.1987.and.(int(extnd(49)).ne.213.or.
+     &      extnd(86).gt.0d0)) dd(213)=0d0
+         call artrial(dd,c,statcrd,law,.true.)
+         call artrial(dd,c,statax,law,.false.)
          if(statcrd.lt.statax) then
-            call artax77(d,c,statcrd,law,.true.)
+            call artrial(dd,c,statax,law,.true.)
          endif
       elseif(law.ge.2021) then
        if(extnd(30).eq.104) write(*,*)'spec65 false'
@@ -25,6 +31,33 @@ c .false.  for deduction
       endif
       return
       end
+
+      subroutine artrial(d,c,statax,law,spec65)
+      implicit double precision(a-h,o-z)
+      dimension d(255),c(255),cc(255)
+      logical spec65
+      common/calc/hy,rent,agi,other(22)
+c AR3 lines 1-4. The pension exclusion and the 65 Special
+c credit give different AGIs. Use the AGI from this trial,
+c skipping ineligible trials. From 2018 artax77 uses AR AGI
+c directly for both the medical and miscellaneous floors.
+      call artax77(d,c,statax,law,spec65)
+      if(law.lt.1987.or.law.ge.2018.or.statax.eq.1e20) return
+c Act 382 of 1987 adopted IRC 213. AR3 lines 3A and 3B
+c retain the 7.5% floor for either spouse 65+ through 2016.
+      pct=.075d0
+      if(law.eq.2017.or.(law.ge.2013.and.d(9).lt.1)) pct=.1d0
+      edical=max(0d0,sum(d(47:49))-pct*max(0d0,agi))
+c Replace only the medical amount in gross federal items.
+c Option 79 can select a federal year before slot 230.
+      fedmed=c(230)
+      if(d(101).lt.1977.and.c(30).gt.0d0) fedmed=c(20)
+      if(edical.eq.fedmed) return
+      cc=c
+      cc(30)=c(30)-fedmed+edical
+      call artax77(d,cc,statax,law,spec65)
+      end
+
       subroutine testar
       implicit double precision(a-h,o-z)
       dimension d(255)
@@ -34,13 +67,13 @@ c .false.  for deduction
             d(8)=j
             do k=15000,30000,5000
                agi=k
-               call taxlow(agi,d,2024,tax)
+               call taxlow(agi,d,2024,tax,0d0)
             enddo
          enddo
       enddo
       stop
       end
-      subroutine taxlow(agi,d,law,tlitt)
+      subroutine taxlow(agi,d,law,tlitt,tol)
       implicit double precision(a-h,o-z)
       parameter(last=2025)
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
@@ -87,20 +120,20 @@ c should replace start with 2nd value.
       if((int(extnd(88))).eq.0) then
           tlitt=agi*(ftax/finish)
 c the low income table stops at finish, as in the opt1=30 branch
-          if(agi.gt.finish) tlitt=1d20
+          if(agi.gt.finish+tol) tlitt=1d20
       else
-         if(agi.lt.start) then 
+         if(agi.lt.start-tol) then
             tlitt=0d0
-         elseif(agi.gt.finish) then 
+         elseif(agi.gt.finish+tol) then
             tlitt=1d20
          else
-           exc=agi-start
+           exc=max(0d0,agi-start)
            rate=(ftax-stax)/yrange
            bias=.5*rate*100d0
            tlitt=stax+rate*exc+bias
          endif
          if(law.eq.2025.and.int(d(2)).eq.1) then
-            if(agi.le.14701d0) then 
+            if(agi.le.14701d0+tol) then
                tlitt=29
             endif
          endif
@@ -130,12 +163,12 @@ c      return
 c      end
 
       double precision function atcqif(taxinc,law)
-c Additional Tax Credit for Qualified Indiviuals (Timely filing)
+c Additional credit for timely filers (AR1000F worksheets).
       implicit double precision(a-h,o-z)
       parameter(last=2025)
       dimension atca(2,2022:last)
       data atca/
-     2 24300d0,60d0, 25000d0,60d0, 25800d0,60d0, 26900,60/
+     2 24300d0,60d0, 25000d0,60d0, 25800d0,60d0, 26500,60/
       excess=0d0
       if(law.ge.2022) then
          excess=max(0d0,taxinc-atca(1,law))
@@ -146,18 +179,101 @@ c Additional Tax Credit for Qualified Indiviuals (Timely filing)
       return
       end
 
+c AR1000F lines 27-28. Split the standard deduction equally
+c and itemized deductions in proportion to each spouse's AGI.
+      subroutine arnet21(d,c,agi,agih,agiw,stded,xitded,
+     &                   taxinc,taxinh,taxinw)
+      implicit double precision(a-h,o-z)
+      dimension d(255),c(255)
+      agix=max(0d0,agi)
+      edical=max(0d0,d(47)+d(48)+d(49)-.1d0*agix)
+      tmisc=max(0d0,d(63)-.02d0*agix)
+      xitded=edical+d(51)+d(54)+d(56)+c(23)+tmisc
+      deduc=max(stded,xitded)
+      taxinc=max(0d0,agi-deduc)
+      taxinh=0d0
+      taxinw=0d0
+      if(d(7).ne.2) return
+      share=.5d0
+      if(xitded.ge.stded.and.agih+agiw.ne.0d0)
+     &   share=agih/(agih+agiw)
+      taxinh=max(0d0,agih-deduc*share)
+      taxinw=max(0d0,agiw-deduc*(1d0-share))
+      end
+
+c Inflation relief, Act 1 of 2022 (3rd Ex.), sec. 6 and
+c Act 6 of 2023 (1st Ex.), sec. 4. Column 2 is joint only.
+      double precision function arrelief(taxinc,m,law,tol)
+      implicit double precision(a-h,o-z)
+      double precision icrda(4,2,2022:2023)
+c Maximum credit, reduction per step, step width, threshold.
+      data icrda/
+     2 150,10,1000,87000, 300,20,2000,174000,
+     3 150,10,1000,89600, 300,20,2000,179200/
+
+c Resolve roundoff at whole-dollar boundaries, including $1.
+c Large offsetting inputs must not hide a real $0.001 increase.
+      base=taxinc
+      if(abs(base-anint(base)).le.min(tol,.0005d0)) base=anint(base)
+      arrelief=0d0
+      if(base.lt.1d0) return
+      excess=max(0d0,base-icrda(4,m,law))
+c TAXSIM's ceil leaves fractional steps intact unless option 88=1.
+      steps=excess/icrda(3,m,law)
+      if(steps.ge.icrda(1,m,law)/icrda(2,m,law)) return
+      arrelief=icrda(1,m,law)-icrda(2,m,law)*ceil(steps)
+      end
+
+c AR1000F lines 28-29. See doc/ar-tax-table.md for the printed
+c rows, including the shift above $75,000 and the tie rules.
+      double precision function artable(tab,n,law,net,tol)
+      implicit double precision(a-h,o-z)
+      double precision tab(3,n),net,mid
+      dimension top(2021:2025),base(2021:2025)
+      data top/91000,94000,3*100000/
+      data base/5119,4436,4544,3811,3809/
+
+c Round line 28 half up. Allow arithmetic noise at the half
+c dollar without losing a real mill to large offsetting inputs.
+      y=anint(net+min(tol,.0005d0))
+      if(y.gt.top(law)) then
+c The booklet's excess formula starts at the last printed tax.
+c Multiply by the rate in mills before dividing to preserve ties.
+         rate=anint(tab(2,n)*10d0)
+         artable=base(law)+anint((y-top(law))*rate/1000d0)
+         return
+      endif
+c $74,900 through $75,000 share a row. Subsequent rows start
+c at $75,001, $75,101, ... and use the lower bound plus $50.
+      if(y.lt.75000d0) then
+         mid=100d0*aint(y/100d0)+50d0
+      elseif(y.eq.75000d0) then
+         mid=74950d0
+      else
+         mid=100d0*aint((y-1d0)/100d0)+51d0
+      endif
+      call tminus(tab,n,mid,tax,rate)
+c The 2022 and 2023 tables round exact half-dollar ties down.
+      mills=nint(tax*1000d0)
+      if(law.eq.2022.or.law.eq.2023) then
+         artable=(mills+499)/1000
+      else
+         artable=(mills+500)/1000
+      endif
+      end
+
       subroutine artax21(d,c,statax,law,spec65)
 c lowa is wrong - why defined for 2022+ but not used
 c https://www.arkansasonline.com/news/2021/jun/22/arkansas-individual-income-tax-rates-explained/
       implicit double precision(a-h,o-z)
       parameter(last=2025)
-      logical spec65,in
+      logical spec65,in,relief,isexe,agevars,depvars,ispuf,usetab
+      common/comexe/isexe,agevars,depvars,ispuf
       dimension d(255),c(255)
       dimension stda(2021:last)
-      dimension icrda(4,2,2022:2023)
       dimension pcra(2021:last)
-      dimension tab21(3,12),tab22(3,52),tab23(3,50),
-     &          tab24(3,37),tab25(3,37)
+      dimension tab(3,52,2021:last)
+      integer, parameter :: nrows(2021:last)=[12,52,50,37,37]
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
@@ -165,26 +281,20 @@ c https://www.arkansasonline.com/news/2021/jun/22/arkansas-individual-income-tax
      &rcred,refcrd,taxint,taxins,statt,stats
       namelist/ar04/atcqi,penexc,tlitt,taxinh,taxinw,pecrd,
      & spec65crd,pent,pens,taxinc,taxreg,taxcmb1,
-     & deducc,agih,agiw,excess,pos,por,fcrdmax,fcrdpo,fcrd,
-     & excessh,excessw,fcrdj,fcrdh,fcrdw
+     & agih,agiw,fcrdj,fcrdh,fcrdw
 
       data stda/2200d0,2270d0,2340d0,2410d0,2470d0/
      
 c 
       data pcra/5*29d0/
 
-      data icrda/
-     2 150,10,1000,87000, 300,20,2000,174000, 
-     3 150,10,1000,89600, 300,20,2000,179200/
-c     4 150,10,1000,94438, 300,20,2000,188877/
-
-      data tab21/
+      data tab(:,1:nrows(2021),2021)/
      &  4799,0.0,  0.00,  9499,2.0, 95.98, 14299,3.0,190.97,
      & 23599,3.4,248.17, 39699,5.0,439.96, 84500,5.9,797.25,
      & 85500,5.9,687.50, 86500,5.9,587.50, 87900,5.9,487.50,
      & 89000,5.9,387.50, 90100,5.9,287.50,  1d20,5.9,247.50/
 
-      data tab22/
+      data tab(:,1:nrows(2022),2022)/
      &  5099,0.00,  0.00, 10299,2.00,101.98, 14699,3.00,204.97, 
      & 24299,3.40,263.77, 87000,4.90,628.25, 87100,4.90,627.20, 
      & 87200,4.90,617.20, 87300,4.90,607.20, 87400,4.90,597.20, 
@@ -205,7 +315,7 @@ c     4 150,10,1000,94438, 300,20,2000,188877/
      & 1d20,4.90,167.20/
 
 c DFA 2023 Indexed Tax Brackets: 0% bracket is $0 to $5,299
-      data tab23/
+      data tab(:,1:nrows(2023),2023)/
      &  5299,0.00,  0.00,  10599,2.00,105.98,  15099,3.00,211.97, 
      & 24999,3.40,272.37,  89600,4.70,597.35,  89700,4.70,583.70, 
      & 89800,4.70,573.70,  89900,4.70,563.70,  90000,4.70,553.70, 
@@ -224,7 +334,7 @@ c DFA 2023 Indexed Tax Brackets: 0% bracket is $0 to $5,299
      & 94000,4.70,183.70,  94100,4.70,173.70,  94200,4.70,163.70, 
      &100000,4.70,153.70,   1d20,4.70,153.70/
 
-      data tab24/
+      data tab(:,1:nrows(2024),2024)/
      &  5499,0.00,  0.00, 10899,2.00,109.98, 15599,3.00,218.97,
      & 25699,3.40,281.37, 92300,3.90,409.86, 92400,3.90,397.40,
      & 92500,3.90,387.40, 92600,3.90,377.40, 92700,3.90,367.40,
@@ -240,7 +350,7 @@ c DFA 2023 Indexed Tax Brackets: 0% bracket is $0 to $5,299
      &  1d20,3.90, 87.40/
 
 c From 2025_TaxBrackets.pdf (TI<=,rate,minus adjustment)
-      data tab25/
+      data tab(:,1:nrows(2025),2025)/
      &  5599,0.00,  0.00,  11199,2.00,111.98,  15999,3.00,223.97,
      & 26399,3.40,287.97,  94700,3.90,419.96,  94800,3.90,399.30,
      & 94900,3.90,389.30,  95000,3.90,379.30,  95100,3.90,369.30,
@@ -255,20 +365,18 @@ c From 2025_TaxBrackets.pdf (TI<=,rate,minus adjustment)
      & 97600,3.90,119.30,  97700,3.90,109.30,  97800,3.90, 99.30,
      & 1d20, 3.90, 89.30/      
 
+c nlaw restores the input that option 49 omitted federally.
+      fedabs(i)=merge(0d0,abs(d(i)),i.eq.int(extnd(49)))
+
       statax=1e20
       atcqi=0d0
       m=max(1,int(d(7)))
-      mst=d(7)
+      mst=m
       if(int(d(2)).eq.4) mst=3
       agih=0
       agiw=0
-      excess=0
-      pos=0
-      por=0
-      fcrdmax=0
-      fcrdpo=0
-      excessh=0
-      excessw=0
+      relief=in(law,2022,2023)
+      usetab=extnd(88).ge.1d0
       
 c Pension exclusion can't be taken with pension credit
       pension=d(20)+d(72)
@@ -284,19 +392,23 @@ c Pension exclusion can't be taken with pension credit
       endif
       if(spec65) penexc=0d0
 
-c Capital Gains (big gains will file jointly)
+c AR1000D lines 7-12. The net gain ceiling also applies
+c to a dependent filing a single return (Act 1173 of 2015).
       if(c(6).gt.0) then
          if(d(68).lt.0) then
-            capgn=.5d0*min(d(7)*10d6,d(70)+d(68))
+            capgn=.5d0*min(m*10d6,d(70)+d(68))
          else
-            capgn=.5d0*min(d(7)*10d6,d(70))+d(68)
+            capgn=.5d0*min(m*10d6,d(70))+d(68)
          endif
       else
          capgn = c(6)
       endif
 
-c AGI
-      agi=d(11)+d(12)+d(14)+d(23)+d(17)+d(19)+
+c Leave taxsim.for's added dividend out of the dependent's
+c taxable income before choosing a rate or recapture bracket.
+      div=d(12)
+      if(d(105).gt.0) div=div-.001d0
+      agi=d(11)+div+d(14)+d(23)+d(17)+d(19)+
      &d(21)-d(26)-d(124)-d(62)+d(24)
      &+pension-penexc+capgn+c(8)-c(14)
      &+d(211)+d(212)+d(214)+d(215)
@@ -305,38 +417,87 @@ c AGI
       endif
 
 c Taxable Income
-      stded = stda(law)*d(7)
-      agix = max(0.d0,agi)
-      edical = max(0.0d0,d(47)+d(48)+d(49)-.1*agix)
-      tmisc = max(0.0d0,d(63)-.02*agix)
-      xitded = edical+d(51)+d(54)+d(56)+c(23)+tmisc     
-      deducj=max(stded,xitded)
-      deducc=max(stded,xitded)
-      taxinc=max(0d0,agi-deducj)
-c shouldn't this be taxinc, not agi?
-      atcqi=atcqif(taxinc,law)*d(7)
+c AR1000F line 27. The standard deduction is per taxpayer,
+c including the dependent whether or not there is a Keogh.
+      stded = stda(law)*m
+c Line 18B: each spouse's pension, less his or her own $6,000
+c exemption, goes in that spouse's column (status 4)
+      if(mst.eq.2) call splitagi(agi,penexh,penexs,d,c,agih,agiw)
+      call arnet21(d,c,agi,agih,agiw,stded,xitded,
+     &             taxinc,taxinh,taxinw)
+      atcqi=atcqif(taxinc,law)*m
 
 c Tax
-      select case (law)
-         case(2021)
-            call tminus(tab21,12,taxinc,taxreg,rt)
-         case(2022)
-            call tminus(tab22,52,taxinc,taxreg,rt)
-         case(2023)
-            call tminus(tab23,50,taxinc,taxreg,rt)
-         case(2024)
-            call tminus(tab24,37,taxinc,taxreg,rt)
-         case(2025)
-            if(taxinc.le.100000) then 
-               call tminus(tab25,37,taxinc,taxreg,rt)
-            else
-               taxreg=.039d0*(taxinc-100000)+3809
+c The low table uses AGI. Only the regular table uses the
+c selected deduction. State inputs have been restored by nlaw.
+      tol=0d0
+      taxtol=0d0
+      if(usetab.or.relief.or.(d(105).gt.0.and.law.ge.2022)) then
+         scale=abs(d(85))+abs(d(86))+abs(div)+abs(d(14))
+     &        +abs(d(23))+abs(d(17)-d(216))+abs(d(216))
+     &        +abs(d(19))+abs(d(21))+abs(d(26))+abs(d(124))
+     &        +abs(d(62))+abs(d(24))+abs(d(20))+abs(d(72))
+     &        +abs(penexc)+abs(c(14))+abs(d(211))+abs(d(212))
+     &        +abs(d(214))+abs(d(215))+abs(d(82))
+c Only Schedule E, Keogh and the federal loss use federal inputs.
+         if(extnd(86).gt.0) then
+            scale=scale+abs(c(8))
+         else
+            scale=scale+abs(c(151))+fedabs(74)+fedabs(75)
+     &           +fedabs(76)+fedabs(77)+fedabs(78)+fedabs(213)
+            if(int(extnd(49)).ne.79) then
+               other=d(79)
+               if(extnd(89).gt.0) other=other-d(211)-d(212)
+               scale=scale+abs(other)
             endif
-      end select
-      if(law.eq.2021) then 
+         endif
+c Keep offsetting gains separate unless a ceiling or floor binds.
+         gains=abs(capgn)
+         if(c(6).gt.0) then
+            if(d(70)+min(0d0,d(68)).le.m*10d6)
+     &         gains=abs(d(68))+abs(d(70))
+         elseif(c(5).ge.c(6)) then
+            gains=fedabs(68)+fedabs(70)+fedabs(18)
+         endif
+         if(d(105).gt.0) tol=64d0*epsilon(1d0)*(scale+gains)
+         taxtol=64d0*epsilon(1d0)*(scale+gains+max(stded,xitded))
+      endif
+c Remove the CSV dividend marker before allocating deductions.
+c splitagi shares it equally. The dependent already removed $.001.
+      if(usetab.or.relief) then
+         bump=0d0
+         if(.not.ispuf) then
+            bump=.001d0
+            lawst=int(d(101))+int(extnd(79))
+            if(lawst.gt.last) then
+               lawf=lawst
+               if(int(extnd(21)).gt.1) lawf=int(extnd(21))
+               bump=bump/(xndxa(lawf)/xndxa(last))
+            endif
+         endif
+         if(d(105).gt.0) bump=bump-.001d0
+         call arnet21(d,c,agi-bump,agih-bump/2,agiw-bump/2,
+     &                stded,critems,basej,baseh,basew)
+      endif
+
+c Keep the schedule rate on actual income for v41.
+      n=nrows(law)
+      if(.not.usetab.and.law.eq.2025.and.
+     &   taxinc.gt.100000d0+taxtol) then
+         taxreg=.039d0*(taxinc-100000)+3809
+         if(d(105).gt.0) rt=.039d0
+      else
+         call tminus(tab(:,:,law),n,taxinc,taxreg,rt)
+      endif
+      if(usetab) taxreg=artable(tab(:,:,law),n,law,basej,taxtol)
+      if(d(2).eq.6) then
+c The low-income tables have no separate-return column: "Married
+c couples must file a joint return (Filing Status 2) to qualify".
+         tlitt=taxreg
+      elseif(law.eq.2021) then
          call taxlow21(agi,d,law,tlitt)
       else
-         call taxlow(agi,d,law,tlitt)
+         call taxlow(agi,d,law,tlitt,tol)
       endif
       if(tlitt.lt.taxreg) then
            taxbc=tlitt
@@ -346,43 +507,16 @@ c Tax
 c Separate filing allowed
       taxcmb=1d20
       if(mst.eq.2) then
-c no adjustment for seca
-c Line 18B: each spouse's pension, less his or her own $6,000
-c exemption, goes in that spouse's column (status 4)
-         call splitagi(agi,penexh,penexs,d,c,agih,agiw)
-          if(xitded.lt.stded) then 
-             hdedpc=.5
-          else
-             hdedpc=agih/(agih+agiw)
+          call tminus(tab(:,:,law),n,taxinh,taxh,rt)
+          call tminus(tab(:,:,law),n,taxinw,taxw,rt)
+          if(usetab) then
+             taxh=artable(tab(:,:,law),n,law,baseh,taxtol)
+             taxw=artable(tab(:,:,law),n,law,basew,taxtol)
           endif
-          deduch=deducc*hdedpc
-          deducw=deducc*(1d0-hdedpc)
-          taxinh=max(0d0,agih-deduch)
-          taxinw=max(0d0,agiw-deducw)
-          select case (law)
-             case(2021)
-                call tminus(tab21,12,taxinh,taxh,rt)
-                call tminus(tab21,12,taxinw,taxw,rt)
-             case(2022)
-                call tminus(tab22,52,taxinh,taxh,rt)
-                call tminus(tab22,52,taxinw,taxw,rt)
-             case(2023)
-                call tminus(tab23,50,taxinh,taxh,rt)
-                call tminus(tab23,50,taxinw,taxw,rt)
-             case(2024)
-                call tminus(tab24,37,taxinh,taxh,rt)
-                call tminus(tab24,37,taxinw,taxw,rt)
-             case(2025)
-                call tminus(tab25,37,taxinh,taxh,rt)
-                call tminus(tab25,37,taxinw,taxw,rt)
-          end select
           taxcmb=taxh+taxw
           atcqih=atcqif(taxinh,law)
           atcqiw=atcqif(taxinw,law)
       else
-          taxcmb=1d20
-          taxinh=0
-          taxinw=0
           atcqih=0
           atcqiw=0
       endif
@@ -390,9 +524,9 @@ c exemption, goes in that spouse's column (status 4)
 c Credits (all are non-refundable)
 
 c Child and Dependent Care Credit
-      if(law.eq.2021) then
+      if(law.eq.2021.and.d(2).ne.6) then
          chr=.01*max(20d0,35d0-max((agi-15000d0)/2000d0,0d0))
-         chrmax=min(d(207),2d0)*3000
+         chrmax=min(2,numlt(13,d))*3000d0
          if(d(7).eq.1) then 
            earnmin=c(205)
          else
@@ -404,28 +538,21 @@ c Child and Dependent Care Credit
          chcr=.2*c(197)
       endif
 
-c Personal Tax Credit
-      pecrd=pcra(law)*(d(7)+d(8)+d(9))
+c AR1000F line 7A grants each filer a personal credit, including
+c a dependent filing their own return (sec. 26-51-501(a)(1)).
+      pecrd=pcra(law)*(m+d(8)+d(9))
       if(mst.eq.3) pecrd=pecrd+pcra(law)
 
-c Inflation Relief Credit
+c AR1000F line 28. The status 4 relief worksheet adds the two
+c column credits. Line 38 floors the combined tax at zero.
       fcrdh=0
       fcrdw=0
       fcrdj=0
-      if(in(law,2022,2023)) then 
-         excess=max(0d0,taxinc-icrda(4,m,law))
-         fcrdmax=150*d(7)
-         fcrdpo=10*d(7)*ceil(excess/1000)
-         fcrdj=max(0d0,fcrdmax-fcrdpo)
-         if(mst.eq.2) then 
-            excessh=max(0d0,taxinh-icrda(4,1,law))
-            fcrdpoh=10*ceil(excessh/1000)
-            fcrdmax=150
-            fcrdh=max(0d0,fcrdmax-fcrdpoh)
-            excessw=max(0d0,taxinw-icrda(4,1,law))
-            fcrdpow=10*ceil(excessw/1000)
-            fcrdw=max(0d0,fcrdmax-fcrdpow)
-            fcrdsc=fcrdh+fcrdw
+      if(relief) then
+         fcrdj=arrelief(basej,m,law,taxtol)
+         if(mst.eq.2) then
+            fcrdh=arrelief(baseh,1,law,taxtol)
+            fcrdw=arrelief(basew,1,law,taxtol)
          endif
       endif
 

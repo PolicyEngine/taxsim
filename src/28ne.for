@@ -1,3 +1,32 @@
+      subroutine nefedcap(d,c,law,agiadd,agidec,statax)
+c LB240 secs. 2, 7 (1993). Form 1040N Federal Tax Liability
+c Worksheet. Apply after nonrefundable credits, before refunds.
+      implicit double precision(a-h,o-z)
+      dimension d(255),c(255)
+      adj=agiadd
+      tol=0d0
+c Line 27 instructions first use net adjustments in 2012.
+      if(law.ge.2012) then
+         adj=agiadd-agidec
+         ssdec=agidec-d(22)
+         if(ssdec.gt.0d0.and.c(79).gt.0d0) then
+c Remove only the marker's effect on taxable Social Security
+c from the share deducted, including partial exemptions.
+            offset=c(2)-cleanfagi(d,c)
+            if(offset.gt.0d0)
+     &         adj=adj+(offset-.001d0)*(ssdec/c(79))
+            tol=childtol(d,c,law,.false.,agiadd+agidec)
+         endif
+      endif
+      if(adj.ge.5000d0-tol) return
+c 1996 Form 1040N line 25 includes federal AMT and IRA tax.
+c c(137) includes AMT starting in federal tax year 2000.
+      fedlim=c(137)+d(42)
+      if(int(d(101)).lt.2000) fedlim=fedlim+c(70)
+      statax=max(0d0,min(statax,fedlim))
+      return
+      end
+
       subroutine netax(d,c,statax,law)
       implicit double precision(a-h,o-z)
       dimension d(255),c(255)
@@ -19,12 +48,12 @@
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)      
       namelist/ne28/chcrref,chcrno,gcred,ocred,statax1,statax2
-      namelist/ne28a/numelig,agi,chcrno,care,earnmin,perc,
-     & exc1,perc1,perc2,frac1,exc2,frac2,chcrref,credref,credno
+      namelist/ne28a/numelig,agi,chcrno,care,
+     & exc1,perc1,perc2,frac1,exc2,frac2,chcrref,credno
       dimension d(255),c(255)                                           
       dimension cred(2024:last)                                 
       dimension st(3,2024:last),addst(3,2024:last)                                       
-      dimension tabs(2,4,2024:last),tabm(2,4,2024:last) 
+      dimension tabs(3,4,2024:last)
       dimension tabh(2,4,2024:last),tabj(2,4,2024:last)                      
 
 c Nebraska Personal Exemption Credit form 1040N page 2 in 2022                     
@@ -40,10 +69,13 @@ c calculate from first difference of stdded with 1 or 0 boxes checked
      4          1950d0,1600d0,1950d0,
      5          2000d0,1650d0,2000d0/
                                                                            
-c https://ne-us.icalculator.com/income-tax-rates/2025.html
+c 1040N line 15 Tax Calculation Schedule. Single and separate
+c filers share the same lower bounds, base amounts and rates.
       data tabs/
-     4 3900,2.46d0,23370,3.51d0,37670,5.01d0,1d20,5.84d0,
-     5 4030,2.46d0,24120,3.51d0,38870,5.01d0,1d20,5.2d0/
+     4 0,0,2.46d0,3900,95.94d0,3.51d0,
+     & 23370,779.34d0,5.01d0,37670,1495.77d0,5.84d0,
+     5 0,0,2.46d0,4030,99.14d0,3.51d0,
+     & 24120,804.30d0,5.01d0,38870,1543.28d0,5.20d0/
       data tabj/
      4 7790,2.46d0,46760,3.51d0,75340,5.01d0,1d20,5.84d0,
      5 8040,2.46d0,48250,3.51d0,77730,5.01d0,1d20,5.20d0/
@@ -81,19 +113,52 @@ c Social Security Income in agi for 2015-2020
       nfile = int(filing(mst,1.,2.,3.,2.))                                    
       nblind = int(d(09)+d(10))                                         
       stded = st(nfile,law)/sep+addst(nfile,law)*nblind                    
-      stded=stded
+c 1040N line 6. The separate Schedule 1-A deduction is in c(221).
+c Option 79 can select a federal year that clears c(3) on Schedule A.
+      if(d(105).gt.0d0) stded=min(stded,
+     &   merge(c(177),c(3),c(26).gt.0d0))
       deduc=stded
       if(int(c(26)).eq.1) deduc=max(xitded,stded)
-      taxinc=max(0.0d0,agi-deduc-ssbded)
-      if(mst.eq.1) then                                                     
-         call look(tabs(1,1,law),taxinc,4,n,taxbc,1d0,0d0,rt,d)
+c Keep Schedule I additions out of the federal AGI care tests.
+      agiadd=max(0d0,extnd(36))
+      taxinc=max(0d0,agi+agiadd-deduc-ssbded)
+      if(mst.eq.1.or.sep.eq.2) then
+c Social Security cancels in line 14. Only the dividend marker
+c itself can remain, in the same dollars as the federal inputs.
+         iyr=int(d(101))
+         divoff=0d0
+         if(iyr.ge.1987.and.iyr.ne.2001.and.iyr.ne.2002)
+     &      divoff=eicdiv()
+         lawst=iyr+int(extnd(79))
+         if(lawst.gt.last) then
+            if(int(extnd(21)).gt.1) lawst=int(extnd(21))
+            divoff=divoff*xndxa(last)/xndxa(lawst)
+         endif
+         taxinc=max(0d0,taxinc-divoff)
+c Each band includes its upper endpoint. Accumulate unrounded
+c tax for a continuous schedule unless option 88 selects the
+c printed bases, which round to cents at each bracket.
+         tol=childtol(d,c,law,.false.,agiadd+deduc)
+         taxbc=0d0
+         n=1
+         do i=2,4
+            if(taxinc-tabs(1,i,law).le.tol) exit
+            width=tabs(1,i,law)-tabs(1,n,law)
+            taxbc=taxbc+tabs(3,n,law)*width/100d0
+            n=i
+         enddo
+         if(int(extnd(88)).eq.1) taxbc=tabs(2,n,law)
+         taxbc=taxbc
+     &        +tabs(3,n,law)*(taxinc-tabs(1,n,law))/100d0
+c Round a half-cent tie up on output, even after the tax is
+c added to other items on Schedule A. Retain fractional cents.
+         cents=100d0*taxbc
+         err=64d0*spacing(cents)
+         if(abs(mod(cents,1d0)-.5d0).le.err)
+     &      taxbc=(.5d0*anint(2d0*cents)+err)/100d0
+         rt=tabs(3,n,law)/100d0
       elseif(mst.eq.2) then
          call look(tabj(1,1,law),taxinc,4,n,taxbc,1d0,0.0d0,rt,d)             
-      elseif(mst.eq.3.or.mst.eq.6) then                        
-         taxy=taxinc*2                                                     
-         dagi=c(2)*2                                                  
-         call look(tabj(1,1,law),taxy,4,n,stax,1d0,0.0d0,rt,d)                 
-         taxbc = stax/2                                                   
       elseif(mst.eq.4) then
          call look(tabh(1,1,law),taxinc,4,n,taxbc,1d0,0d0,rt,d)               
       endif      
@@ -104,8 +169,11 @@ c Nebraska Personal Exemption Credit
 c elderly credit                                                                
       ocred=c(54)                                                        
 
-c Non-Refundable Child Care Tax Credit
-      if(agi.gt.29000) then 
+c Form 2441N line 7 uses federal AGI before Nebraska adjustments.
+c Keep the CSV dividend marker out of the eligibility and rate tests.
+      careagi=cleanfagi(d,c)
+      tol=childtol(d,c,law,.false.,0d0)
+      if(careagi-29000d0.gt.tol) then
          chcrno=.25*c(197)
       else
          chcrno=0
@@ -114,7 +182,7 @@ c Non-Refundable Child Care Tax Credit
 
 c refundable child and dependent care expenses credit
 
-      num6=numlt(6,d)
+      num6=ndeplt(6,d)
 c 2024 Form 1040N line 46, child care tax credit for parent or legal
 c guardian (Neb. Rev. Stat. 77-7203): only for a child 5 or younger
 c in licensed or subsidized child care (childcare expenses here) or
@@ -131,25 +199,21 @@ c $1,000 per child to $150,000. povertf counts additional persons.
          endif
       endif
       if(extnd(30).lt.1) chcr46=0
-      if(agi.le.29000) then 
-         numelig=num6
-         if(mst.eq.2) then 
-            earnmin=min(c(205),c(206))
-         else
-            earnmin=c(205)
-         endif
-         care=min(6000d0,d(64),numelig*3000d0,earnmin)
-         exc1=max(0d0,agi-15000d0)
-         perc1=0
-         perc2=0
-         perc1=max(28d0,35d0-ceil(exc1/2000d0))
+      if(careagi-29000d0.le.tol) then
+c Form 2441N lines 2-6. Apply the under-13 cap to expenses
+c limited by each spouse's earnings after self-employment losses.
+         numelig=nfedcare(d)
+         care=min(c(254),3000d0*min(2,numelig))
+         if(sep.eq.2) care=0
+         exc1=max(0d0,careagi-15000d0)
+         perc1=35d0-phaseunits(careagi,15000d0,2000d0,tol)
          frac1=perc1/100d0
-         exc2=max(0d0,agi-22000d0)
-         perc2=max(30d0,100d0-10d0*ceil(exc2/1000d0))
+         exc2=max(0d0,careagi-22000d0)
+         perc2=100d0-10d0*phaseunits(careagi,22000d0,1000d0,tol)
          frac2=perc2/100d0
          chcrref=frac1*frac2*care      
          if(int(extnd(30)).eq.128) write(*,ne28a)
-c line 40 (AGI $29,000 or less) and line 46 are separate credits
+c The parent or guardian credit has its own under-six test.
          chcrref=chcrref+chcr46
       else
          chcrref=chcr46
@@ -157,15 +221,13 @@ c line 40 (AGI $29,000 or less) and line 46 are separate credits
 
       statax1=max(taxbc-credno,0.0d0)
 
-c Federal tax liability worksheet (statax after non-ref credits)                
-      if(agi.gt.5000d0)statax1=max(0d0,min(c(52)+c(70),statax1))     
-
 c 2006 a Nebraska Earned Income Credit - refundable                             
       earncr = .1d0*c(59)                                                               
-c NE tax limited by US tax
       credref=chcrref+earncr
       chcr=chcrref+chcrno
-      statax2=max(0d0,min(statax1,c(137)))
+      agi=agi+agiadd
+      statax2=statax1
+      call nefedcap(d,c,law,agiadd,d(22)+ssbded,statax2)
       statax=statax2 - credref
       credit=credref+credno
       if(int(extnd(30)).eq.128) write(*,ne28)

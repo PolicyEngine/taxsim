@@ -10,7 +10,7 @@
       character(len=4) statenum(0:51)
       character(len=8) lab3(16)
       character(len=1024) cdate
-      logical in,exist,specitem
+      logical in,exist,specitem,primary
       character (len=1024) b
       common/parms/exist,b
       common/newshr/c(255)
@@ -67,9 +67,9 @@ c keep space in comp date to protect it from m4
          s(12) = 0.
          t(12) = 0.
       endif
-      d148=d(148)*100
-      d149=d(149)*100
-      tfica=d(190)
+      ficaout=paydisplay(fica,d(175))
+      basefica=paydisplay(d(75),d(175))
+      tfica=paydisplay(d(190),d(175))
       lawyr = int(data(101))
       write(x0,'(f20.0)') x(1)
       lenx1=1
@@ -85,21 +85,22 @@ c keep space in comp date to protect it from m4
              write(*,"(a)") lab1//trim(cdate)
          endif
          write(line,213) x1(1:lenx1),lawyr,int(data(6)),
-     &     fold,sold ,fica ,frate,srate,ficar,tfica,
+     &     fold,sold,ficaout,frate,srate,ficar,tfica,
      &     '0'
          call putlin(line,1024)
       elseif(idtl.eq.2.or.idtl.eq.4) then
+c State detail from t, the base pass; s holds the marginal-rate pass
          if(idtl.eq.2.and.nrec.eq.1) then
            write(*,"(a)")trim(lab1//lab2)//trim(adjustl(cdate(1:80)))
          endif
          write(line,200) 
      &   x1,int(data(101)),int(data(6)),fold,sold,
-     &   fica,frate,srate,ficar,tfica,
+     &   ficaout,frate,srate,ficar,tfica,
      1   d(  2), d( 78), d( 79), d( 3),
      &   d( 83), d( 39), d( 34), d( 24), d( 29), 
      2   d( 28), d(174), d( 51), d( 81), d( 93), 
      &   d( 53), d( 59), d( 69), d( 70), d( 52), 
-     3   d( 75), (s(i ),i=1,18), d(181), d(173),
+     3   basefica, (t(i ),i=1,18), d(181), d(173),
      4   d(180),d(186),d(93),'0'
 
 c leave "le n" to avoid false editor search matches
@@ -128,7 +129,7 @@ c         le n = 1024
          endif
          write(*,2) '   4. Federal IIT Liability:    ',  fold
          write(*,2) '   5. State IIT Liability:      ',  sold
-         write(*,2) '   6. SS Payroll Tax Liability: ',  fica
+         write(*,2) '   6. SS Payroll Tax Liability: ',  ficaout
          if(mtr.eq.85) then
            write(*,*) 'Marginal Rates wrt  Earner'
          elseif(mtr.eq.86) then
@@ -136,25 +137,17 @@ c         le n = 1024
          elseif(mtr.eq.11) then 
            write(*,*) 'Marginal Rates wrt Weighted Average Earnings'
          elseif(mtr.eq.17) then
-           write(*,*) 'Marginal Rates wrt Other Income'
+           write(*,*) 'Marginal Rates wrt Self-Employment Income'
          elseif(mtr.eq.70) then
            write(*,*) 'Marginal Rates wrt Long-term Gains.'
          elseif(mtr.eq.56) then
            write(*,*) 'Marginal Rates wrt Mortgage and Other Deductions'
          else
-           write(*,*) 'No marginal rates requested'
+           write(*,*) 'Marginal Rates for mtr code',mtr
          endif
          write(*,2) '   7. Federal Marginal Rate:    ',  frate
          write(*,2) '   8. State Marginal Rate:      ',  srate
-         if(mtr.eq.11) then
-           write(*,2) '   9. Weighted Payroll Tax Rate:',  ficar
-         elseif(mtr.eq.85) then
-           write(*,2) '   9. Taxpayer SS Rate:         ',  d148
-         elseif(mtr.eq.86) then
-           write(*,2) '   9. Spouse SS Rate:           ',  d149
-         else
-           write(*,2) '   9. No SS Tax on Other Income:',  0.
-         endif
+         write(*,2) '   9. FICA Marginal Rate:       ',  ficar
          write(*,2) ' '
          write(*,*) 'Federal Tax Calculation:              Base        
      &+$1'
@@ -167,15 +160,13 @@ c         le n = 1024
          write(*,2) '  16. Deduction Phaseout 1991+  ',  d(34),c(34)
          write(*,2) '  17. Itemized Deductions       ',  d(24),c(24)
          if(c(208).gt.0d0)
-     &   write(*,2) '      Sales tax deduction       ',  c(208),d(208)
+     &   write(*,2) '      Sales tax deduction       ',  d(208),c(208)
          write(*,2) '      QBI deduction             ',  d(181),c(181)
          write(*,2) '  18. Federal Taxable Income    ',  d(29),c(29)
          write(*,2) '  19. Federal Regular Tax       ',  d(28),c(28)
-         if(data(101).eq.2000.)
+         if(in(lawyr,2000,2001))
      &    write(*,21) '      (Excludes 2001 Rate Reduction Credit)'
-         if(data(101).eq.2001)
-     &   write(*,21) '      (Includes 2001 Rate Reduction Credit)'
-         write(*,2) '  20. Exemption Surtax 1988-96  ',  d(174),c(174)
+         write(*,2) '  20. Exemption Surtax 1988-90  ',  d(174),c(174)
          write(*,2) '  21. General Tax Credit 1975-8 ',  d(51),c(51)
          write(*,2) '  22. Child Tax Credit 1998+    ',  d(81),c(81)
          write(*,2) '      Additional CTC            ',  d(93),c(93)
@@ -184,6 +175,7 @@ c         le n = 1024
          endif
          write(*,2) '  23  Refundable Part           ',  d(93),c(93)
          write(*,2) '  24. Child Care Credit 1976+   ',  d(53),c(53)
+         write(*,2) '      Tentative Elderly Credit  ',d(54),c(54)
          write(*,2) '  25. Earned Income Credit 1975+',  d(59),c(59)
          write(*,2) '  26. Alternative Min Income:   ',  d(69),c(69)
          write(*,2) '  27. AMT                       ',  d(70),c(70)
@@ -196,8 +188,10 @@ c         le n = 1024
            write(*,2) '      Total Credits             ',  d(58),c(58)
          if(lawyr.ge.2013)
      &     write(*,2) '      Net Investment Income Tax ',  d(173),c(173)
-           write(*,2) '  29. FICA                      ',  d(75),c(75)
-           write(*,2) '      Taxpayer share of FICA    ',d(190),c(190)
+           write(*,2) '  29. FICA                      ',basefica,
+     &                 paydisplay(c(75),c(175))
+           write(*,2) '      Taxpayer share of FICA    ',tfica,
+     &                 paydisplay(c(190),c(175))
          if(data(6).ne.0) then
            write(*,2)
            write(*,*) 'State Tax Calculation:      '
@@ -247,6 +241,43 @@ c         le n = 1024
          if(spec2d.ne.0.or.spec2c.ne.0)
      &     write(*,2) '  47. Optional returned value #2  ',spec2d,spec2c
       
+c Only compare passes when the whole dollar goes to primary wages.
+c Joint mtr=11 splits it by wages, equally if they sum to zero.
+         primary = mtr.eq.85.or.(mtr.eq.11.and.(x(4).ne.2.or.
+     &             (x(11).ne.0.and.x(12).eq.0)))
+         primary = primary.and.int(extnd(54)).gt.0
+c /comold/ holds the base /newshr/ values. Slots 53 and 54 are
+c dollars. rchild (116) covers both child and dependent care,
+c and rold (136) is the elderly credit rate in percentage points.
+         rchild = d(116)
+         rold = d(136)
+         rcht = d(114)
+         raddcr = d(144)
+         reic = d(118)
+         total = d(72)
+c Only law60 subtracts rchild and rzbr. Later laws reuse slot
+c 138 for other purposes, including AMT worksheet dollars.
+         rzbr = 0d0
+         if(lawyr.le.1976) then
+            if(rchild.ne.0d0) rchild = -rchild
+            if(d(138).ne.0d0) rzbr = -d(138)
+         endif
+c Law24 uses stepped care percentages and caps the refundable
+c CTC. Use the actual changes in allowed credits and liability
+c for the primary wage trial. Slot 240 is allowed Schedule R.
+         if(lawyr.ge.2024.and.primary) then
+            rchild = 100d0*(d(53)-c(53))
+c Option 73 moves care out of slot 53 before the tax limit.
+            if(extnd(73).gt.0d0) rchild = 100d0*(d(197)-c(197))
+     &         *max(0d0,1d0-extnd(57))
+            rold = 100d0*(d(240)-c(240))
+            rcht = 100d0*(d(81)-c(81))
+            raddcr = 100d0*(d(93)-c(93))
+            if(int(extnd(88)).eq.1.and.lawyr.le.2025)
+     &         reic = 100d0*(d(59)-c(59))
+c A credit step can exceed line 7's display cap of 999 points.
+            total = 100d0*(c(1)-d(1))
+         endif
          write(*,*)
          write(*,*) 'Decomposition of Federal Marginal Rate'
          write(*,*) '   (taxpayer earned income)'
@@ -256,32 +287,46 @@ c         le n = 1024
          write(*,2) '  Deduction Phaseout:             ',  d(102)
          write(*,2) '  Exemption Phaseout:             ',  d(104)
          write(*,2) '  Social Security Phasein:        ',  d(106)
-         write(*,2) '  Child Tax Credit:               ',  d(114)
-         write(*,2) '  Child Care Credit:              ',  d(116)
-         write(*,2) '  Refundable Part of CTC:         ',  d(144)
-         write(*,2) '  Earned Income Credit:           ',  d(118)
-         write(*,2) '  Surtax on 15% bracket:          ',  d(130)
-         write(*,2) '  Exemption Surtax:               ',  d(132)
+         write(*,2) '  Child Tax Credit:               ',  rcht
+         write(*,2) '  Child Care Credit:              ',  rchild
+         write(*,2) '  Refundable Part of CTC:         ',  raddcr
+         write(*,2) '  Earned Income Credit:           ',  reic
+c Law87 stores rsave and rxmp as fractions.
+         write(*,2) '  Surtax on 15% bracket:          ',100d0*d(130)
+         write(*,2) '  Exemption Surtax:               ',100d0*d(132)
          write(*,2) '  Unemployment Insurance:         ',  d(134)
          if(in(lawyr,1971,1981)) 
      &   write(*,2) '  Max Tax on Earned Income:       ',  d(140)
-         write(*,2) '  Elderly Credit:                 ',  d( 54)
-         write(*,2) '  Dependent Care Credit:          ',  d( 53)
-         write(*,2) '  Percentage Std Deduction:       ',  d(138)
+         write(*,2) '  Elderly Credit:                 ',  rold
+         write(*,2) '  Percentage Std Deduction:       ',  rzbr
          write(*,2) '  Medicare tax on Unearned Income:',  d(167)
          write(*,2) '  Cares Recovery Rebates:         ',  d(187)
          write(*,2)
          write(*,*) 'Alternative Minimum Income Tax  '
          write(*,2) '  AMT Bracket Rate          ', d(99)*100
-         write(*,2)'  AMT Phaseout          ',d(99)*100.d0*(d(9)-1.d0)
+c The AMT multiplier is unset (zero) outside the AMT calculation.
+         write(*,2) '  AMT Phaseout              ',
+     &              d(99)*100d0*max(0d0,d(9)-1d0)
          write(*,2)
          if(d(119).eq.0) then 
            write(*,*) 'Only Regular Tax Relevant'
          else
            write(*,*) 'Only AMT Rate Relevant'
          endif
-         write(*,2) '  Total Marginal Rate:      ', d( 72)
-         write(*,2) '  FICA w Medicare (t,s):    ',  d148,d149
+c Law79 also reports the difference from its analytical total.
+         if(in(lawyr,1977,1986).and.primary) then
+            total = frate
+            if (abs(frate-d(72)).gt..01d0)
+     &         write(*,2) '  Not in the parts above:   ', frate-d(72)
+         endif
+         write(*,2) '  Total Marginal Rate:      ', total
+         write(*,2) '  FICA (selected mtr):      ',  ficar
+         if(lawyr.ge.2024.and.primary) then
+            write(*,*) 'Total uses the uncapped $1 wage change.'
+         else if(.not.(in(lawyr,1977,1986).and.primary)) then
+            write(*,*) 'Total uses the analytical wage rate.'
+            write(*,*) 'Credit limits can make components overlap.'
+         endif
          if(specitem) then 
             write(*,*)' This taxpayer benefits from itemizing'
             write(*,*)' on the Federal return even though they'
@@ -309,4 +354,16 @@ c         le n = 1024
 213   format(a14,",",2(i8,","),6(f14.2,","),f14.2,",",a)
 200   format(a,",",2(i0 ,","),50( f0 .2,","),a8)
       return
+      end
+
+c Schedule SE can leave an exact half cent (46175 * .153).
+c Round ties up for display only, allowing for roundoff when
+c adding OASDI and Medicare. Rates use the unrounded amounts.
+      double precision function paydisplay(amount,setax)
+      implicit double precision(a-h,o-z)
+      paydisplay=amount
+      if(setax.le.0d0) return
+      cents=100d0*amount
+      if(abs(mod(cents,1d0)-.5d0).le.min(.01d0,4d0*spacing(cents)))
+     &   paydisplay=(aint(cents)+1d0)/100d0
       end

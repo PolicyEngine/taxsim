@@ -14,15 +14,15 @@ c Don't let anything here depend on calculations in income tax calculator
       common/stratec/strate(1960:last)
       common/hratec /hrate(1960:last)
       common/shratec/shrate(1960:last)
+      common/cficachg/foasdi,femtx
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       data j/85,17,211,212,86,216,214,215/
-      d85=d(85)
       sen=0
       law=min(last,jlaw)
-      if(d(85)+d(86).eq.0d0) d(85)=d(11)
-      sepret = 1.d0
-      if(int(d(2)).eq.3.or.int(d(2)).eq.6) sepret=2.d0
+c Use combined wages only when both individual amounts are missing.
+c Opposite wages can sum to zero and still have taxable pay.
+      if(d(85).eq.0d0.and.d(86).eq.0d0) d(85)=d(11)
 c c75=fica,c175=setax,c180=addmtx,c190=tfica
       c( 75) = 0.d0
       c(175) = 0.d0
@@ -30,7 +30,11 @@ c c75=fica,c175=setax,c180=addmtx,c190=tfica
       c(183) = 0.d0
       c(184) = 0.d0
       c(190) = 0.d0
+      c(214) = 0.d0
+      c(251:252) = 0.d0
       emtx   = 0.d0
+      foasdi = 0.d0
+      femtx  = 0.d0
 c preserve d17 (temporarily make it taxpayer se, d216 is spouse)
 
       d17=d(17)
@@ -71,9 +75,12 @@ c seg-income amount on se paychecks,sen-after .9235 haircut
             incr=2
          endif
          incr=1
+c Schedule SE lines 1a-3 combine every business's profit or loss, so
+c a loss in one offsets another's profit before the floor at zero
          do i=2,iext,incr
-            seg(k)=seg(k)+max(0.d0,d(j(i,k)))
+            seg(k)=seg(k)+d(j(i,k))
          enddo
+         seg(k)=max(0.d0,seg(k))
          do i=2,iext,incr
             if(extnd(88).gt.0) then            
                if(i.eq.2.and.k.eq.1.and.d(17).gt.400.or.
@@ -99,39 +106,46 @@ c OASDI
 c         empo(k)=wgrto*wage(k)
          txpo(k)=wgrto*min(ssmax(jlaw),wage(k))
          empo(k)=txpo(k)
+c SSA historical rates, note a. The 1984 credit was employee only.
+         if(law.eq.1984) empo(k)=.057d0*min(ssmax(jlaw),wage(k))
+c 2011-2012: the payroll tax holiday cut only the employee's OASDI rate
+         if(law.eq.2011.or.law.eq.2012)
+     &      empo(k)=.062d0*min(ssmax(jlaw),wage(k))
          headroom=max(0d0,ssmax(jlaw)-wage(k))
          seo(k) =serto*min(max(0d0,sent),headroom)
          toto(k)=empo(k)+txpo(k)+seo(k)
 
-c HINS
-         emph(k)=hrate(law)*wage(k)
-         if(sent+wage(k).lt.himax(law)) then 
-           txph(k)= hrate(law)*wage(k)
-           seh(k) =shrate(law)*sent
-         else
-           excess=sent+wage(k)-himax(law)
-           exctxp=min(excess,wage(k))
-           excse =excess-exctxp
-           txph(k)=hrate(law)*himax(law)
-           seh(k)=shrate(law)*(sent-excse)
+c HINS: before 1994 HI had a wage base (himax): the OASDI base through
+c 1990, its own base 1991-93. Wages use it first, for both shares; SE
+c earnings are taxed only up to the base less the year's wages
+         wagh=wage(k)
+         sehi=sent
+         if(law.le.1993) then
+            wagh=min(wagh,himax(law))
+            sehi=min(sent,himax(law)-wagh)
          endif
+         emph(k)=hrate(law)*wagh
+         txph(k)=hrate(law)*wagh
+         seh(k) =shrate(law)*sehi
          toth(k)=emph(k)+txph(k)+seh(k)
-c ADDMDX
-
-         if(law.ge.2013) then 
-            emtx=emtx+wage(k)+sent
-         endif
+         emtx=emtx+wagh+sehi
          c(75) = c(75)+toto(k)+toth(k)
          c(175)= c(175)+seo(k)+seh(k)
          c(190)= c(190)+txpo(k)+txph(k)+seo(k)+seh(k)
       enddo
-      thres=200000.d0
-      if(d(2).eq.2) thres=250000.d0/sepret
-      addmtx=.009*max(0.d0,emtx-thres)
-c      if(c(190).gt.0d0) c(175)=c(175)+addmtx*c(175)/c(190)
+c Keep total OASDI and HI earnings for the marginal calculation.
+      foasdi=sum(toto)
+      femtx=emtx
+      if(law.ge.2013) addmtx=addmedtax(d,emtx)
       c(75)=c(75)+addmtx
       c(190)=c(190)+addmtx
       c(180)= addmtx
+c Form 8959 line 13 is the total less line 7 (wages first).
+c Schedule 8812, IRC 24(d)(2): count employee taxes in full and
+c half of both SE taxes. Save this before options 49 and 87.
+      seadd=0d0
+      if(law.ge.2013) seadd=addmtx-addmedtax(d,sum(wage))
+      c(253)=c(190)-.5d0*(c(175)+seadd)
       c(183)=txpo(1)+txph(1)+seo(1)+seh(1)
       c(184)=txpo(2)+txph(2)+seo(2)+seh(2)
       c(205)=totn(1)
@@ -141,6 +155,13 @@ c      if(c(190).gt.0d0) c(175)=c(175)+addmtx*c(175)/c(190)
       c(211)=totg(1)
       c(212)=totg(2)
       c(213)=seo(1)+seo(2)+seh(1)+seh(2)
+c Schedule SE line 13 after each spouse's OASDI cap
+c (P.L. 111-312 sec. 601(b)(2) and P.L. 112-96 sec. 1001).
+c Keep both deductions for splitagi and their sum for federal AGI.
+      if(law.eq.2011.or.law.eq.2012) then
+         c(251:252)=.596d0*seo+.5d0*seh
+         c(214)=sum(c(251:252))
+      endif
       c(219)=sen(1)
       c(220)=sen(2)
       c(228)=wage(1)+seg(1)
@@ -165,4 +186,34 @@ c      write(*,nml)
 c         write(*,'(26(10f8.0/))') c
       endif
       return
+      end
+
+c Form 8959 lines 5 and 9. Separate returns keep d(3)=2 even
+c when dependents cause d(2) to be recoded to head of household.
+      double precision function addmedtax(d,earnings)
+      implicit double precision (a-h,o-z)
+      dimension d(255)
+      thres=200000.d0
+      if(d(2).eq.2) thres=250000.d0
+      if(d(3).eq.2) thres=125000.d0
+      addmedtax=.009d0*max(0.d0,earnings-thres)
+      end
+
+c Uncapped Medicare tax can be billions of dollars. Subtract the
+c two earnings amounts first to preserve a one-cent increment.
+      double precision function ficachange(boasdi,bemtx,base,c,law)
+      implicit double precision(a-h,o-z)
+      dimension base(255),c(255)
+      common/shratec/shrate(1960:2026)
+      common/cficachg/foasdi,femtx
+      if(law.lt.1994) then
+         ficachange=c(75)-base(75)
+         return
+      endif
+c The combined wage and SE Medicare rates are identical. Use the
+c actual surtax difference for steps across the Form 8959 cutoff.
+      gain=femtx-bemtx
+      extra=c(180)-base(180)
+      if(min(c(180),base(180)).gt.0d0) extra=.009d0*gain
+      ficachange=(foasdi-boasdi)+shrate(law)*gain+extra
       end

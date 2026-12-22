@@ -1,0 +1,9 @@
+taxsimid,year,state,mstat,page,pwages,dividends,intrec,idtl,mtr,opt1,opt1v
+# 1. 1963, first taxable cent after $50. IRC 34 and 116 give 62% less 4% = 58%.
+1,1963,0,1,40,30000,50,0,2,12,52,0.01
+# 2. The 1964 Act doubles the exclusion and halves the credit. The next cent costs 54%.
+2,1964,0,1,40,30000,100,0,2,12,52,0.01
+# 3. The 1960 credit reduces the tax on $100 more dividends from $62 to $58.
+3,1960,0,1,40,30000,1000,500,2,12,52,100
+# 4. First taxable cent in 1978 costs 45%. Remove the input offset only once.
+4,1978,0,1,40,30000,100,0,2,12,52,0.01

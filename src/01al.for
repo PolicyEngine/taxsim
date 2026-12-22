@@ -6,7 +6,7 @@ c https://al-us.icalculator.com/income-tax-calculator/2024.html
       integer sep
       logical in
       dimension tab(2,4),tab82(2,3),xmp(2007:last,2)
-      dimension std77(1977:2006,2),std07(2007:last,4,3)
+      dimension std77(1977:2006,2),std07(2007:last,4,4)
       dimension d(255),c(255)                                          
       dimension ifile(7)
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
@@ -16,10 +16,10 @@ c https://al-us.icalculator.com/income-tax-calculator/2024.html
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       data tab /1000.0d0,1.5d0,3000.d0,3.d0,5000.d0,4.5d0,
      & 1.e20,5.d0/                                                             
-      data ifile/1,2,3,3,2,1,1/
+      data ifile/1,2,4,3,2,4,1/
       data tab82/500.0d0, 2.0d0, 3000.0d0, 4.0d0, 1.e20, 5.0d0/        
       data std77/5*.1d0,25*.2d0,5*1000.d0,25*2000./
-c  (single,joint,hoh)(po start,po end,maxstd,minstd)
+c  (single,joint,hoh,separate)(po start,po end,maxstd,minstd)
       data std07/
      s  12*20500d0,3*23500d0,2*26000d0,las*26000d0,
      b  12*30000d0,3*33000d0,2*35500d0,las*35500d0,
@@ -32,7 +32,12 @@ c  (single,joint,hoh)(po start,po end,maxstd,minstd)
      h  12*20500d0,4*23500d0,  26000d0,las*26000d0,
      2  12*30000d0,4*33000d0,  35500d0,las*35500d0,
      x  15* 4700d0,   5200d0,   5200d0,las* 5200d0,
-     m  15* 2000d0,   2500d0,   2500d0,las* 2500d0/
+     m  15* 2000d0,   2500d0,   2500d0,las* 2500d0,
+c Ala. Code 40-18-15(b)(2)b, (3)b and (4)b. Form 40, page 9.
+     s  12*10000d0,3*10500d0,2*12750d0,las*12750d0,
+     e  12*15000d0,3*15500d0,2*17750d0,las*17750d0,
+     x  15* 3750d0,          2* 4250d0,las* 4250d0,
+     m  15* 2000d0,          2* 2500d0,las* 2500d0/
 
 c first row start agi of reduced xmp, 2nd row further reduction.
       data xmp/14*20000d0, 20000d0,2* 50000d0,las* 50000,
@@ -45,7 +50,8 @@ c AGI
 c no dividend exclusion                                                         
 c Unemployment income is exempt from state taxes                                
 c state tax refund is not taxable                                               
-      agi=c(2)+divexc(d,c,law)-c(78)-d(22)
+c Form 40 Part I takes business losses before federal Form 461.
+      agi=c(2)-c(226)+divexc(d,c,law)-c(78)-d(22)
 
 c Private pensions taxable???
       pension=d(20)+d(72)
@@ -62,23 +68,24 @@ c Private pensions taxable???
       endif
       agi=agi-pent-pens
 
-c setax for 2011-2
-      if(law.eq.2011.or.law.eq.2012) then                                       
-         if(c(175).le.14204.) then                                         
-           agi = agi + .5751*(c(175)+d(44))                             
-         else                                                                  
-           agi = agi + .5*(c(175)+d(44)) + 1067                         
-         endif                                                                 
-      else                                                                      
-         agi = agi + .5*(c(175)+d(44))                                  
-      endif                      
+c Form 40 allows cash gifts only on Schedule A.
+      if(law.eq.2020) agi=agi+c(235)
+
+c Form 40 Part II omits SE tax. Schedule A line 6 takes it below
+c AGI. Reverse the federal deduction using the year before option 79.
+      if(in(int(d(101)),2011,2012)) then
+         agi=agi+c(214)
+      else
+         agi=agi+.5d0*(c(175)+d(44))
+      endif
 
 c The Capital Gains are treated similar to Federal Taxes,                       
 c except that all gains are taxable and all losses are deductible in the year in
       if(c(6).lt.0) agi = agi + c(5) - c(6)
       if(law.le.1981) then                                                      
-        alimon=d(23)+d(62)                                                
-        agi=agi-alimon                                                          
+c Before 1982 Alabama excluded receipts and disallowed payments.
+        agi=agi-d(23)
+        if(int(extnd(49)).ne.62) agi=agi+d(62)
         agi=agi+c(12)+c(14)                                           
       endif 
       if(law.ge.1982.and.law.le.1986) agi=agi+c(32)                        
@@ -88,17 +95,27 @@ c All social security income is exempt from state taxes
 
 c Standard Deduction
       if(law.le.2006) then
-         stded = twn(std77(law,1)*agi,0.d0,d(7)*std77(law,2))
+c Only joint returns double the cap. A dependent files single.
+c Ala. Act 1965-748 and Rule 810-3-15-.19(1) (1982-2006).
+c https://file.admincode.legislature.state.al.us/JCARR/JCARR-JUN-22/
+c REV%20810-3-15-.19.pdf#page=3
+         cap=std77(law,2)*max(1d0,d(7))
+         stded=twn(std77(law,1)*agi,0d0,cap)
       else
-         j=ifile(int(d(2)))
-         if(mst.eq.3) j=2
-         law2=min(law,2023)
+         j=ifile(mst)
          law2=law
-         stdpos=std07(law2,1,j)/sep
-         stdpoe=std07(law2,2,j)/sep
-         stdmax=std07(law2,3,j)/sep
-         stdmin=std07(law2,4,j)/sep
-         if(int(extnd(88)).eq.1) then
+         stdpos=std07(law2,1,j)
+         stdpoe=std07(law2,2,j)
+         stdmax=std07(law2,3,j)
+         stdmin=std07(law2,4,j)
+         if(j.eq.4) then
+c Separate returns lose $88 per full $250, then $78 at the floor.
+c Interpolate between chart entries unless option 88 requests steps.
+            steps=(twn(agi,stdpos,stdpoe)-stdpos)/250d0
+            if(int(extnd(88)).eq.1) steps=aint(steps)
+            stded=stdmax-88d0*steps
+            if(steps.gt.19d0) stded=stdmin+78d0*(20d0-steps)
+         else if(int(extnd(88)).eq.1) then
             stdydf=(stdpoe-stdpos)/20d0
             stdcdf=(stdmax-stdmin)/20d0
             nsteps=int(max(0d0,(agi-stdpos)/stdydf)) 
@@ -113,11 +130,24 @@ c Standard Deduction
 
 c XITDED
       ag=max(0d0,agi)
+c Ala. Code 40-18-15(a)(2), Act 88-954. Section 163 limit
+c from 1988, including its transition amounts through 1990.
+c Before 1988 all interest qualifies (Rule 810-3-15-.03).
+      alint=d(57)
+      if(law.ge.1988) alint=c(236)
+c Form 4952A lines 4 and 6 (forms checked from 2006) count net
+c capital gain and exclude qualified dividends. Item 63 cannot
+c be stepped with item 57 in the CSV interface.
+      if(law.ge.2006) then
+         portinc=c(237)+max(0d0,c(5))
+         alint=min(max(0d0,d(57)),max(0d0,portinc))
+      endif
+      if(int(extnd(49)).eq.57) alint=0d0
       if(law.le.1982) then
-        xitded = d(56)+d(57)+c(23)+d(61)
+        xitded = d(56)+alint+c(23)+d(61)
      &  +max(0.0d0,d(63)-.02*ag)+d(66)
       else
-        xitded = d(56)+d(57)+c(23)+max(0.0d0,d(61)-.1*ag)
+        xitded = d(56)+alint+c(23)+max(0.0d0,d(61)-.1*ag)
      &  +max(0.0d0,d(63)-.02*ag)+d(66)
       endif
       if(law.le.1991) then
@@ -146,8 +176,10 @@ c   tax based on withholding; don't count for credits
          fedtax =max(0d0,c(52)+c(70)-c(58))
 c 2009+ Federal Income Tax deduction worksheet                                  
       elseif(law.ge.2009) then 
-         chcr=c(53)
-         fedtax=max(0d0,c(52)+c(70)+c(173)+c(63)-(c(93)+c(59)+chcr))
+c Form 40 worksheet. Form 1040 line 22 is net of nonrefundable
+c credits. In 2022-25 subtract the ACTC on line 4b as well.
+         base=max(0d0,c(52)+c(70)-c(58))
+         fedtax=max(0d0,base+c(173)+c(63)-c(93)-c(59))
       endif
 
 c Child Tax credit, eic recomputed for 2020                  
@@ -157,7 +189,7 @@ c Child Tax credit, eic recomputed for 2020
          d(101) = 2020                                                        
          d(103) = 2020                                                        
          call nlaw(d,2020)                                                    
-         fedtax=max(0d0,c(52)+c(63)-(c(81)+c(59)+chcr))
+         fedtax=max(0d0,c(52)+c(63)-(c(81)+c(59)+c(53)))
          d(101) = d101                                                        
          d(103) = d103                                                        
          call nlaw(d,2021)                                                    
@@ -169,12 +201,15 @@ c the greater of Part I and Part II (Act 2022-37).
 c Part I: line 22 tax plus NIIT, less EIC and the refundable child tax
 c credit. The 2021 child care credit is refundable (Schedule 3 line
 c 13g), so it is in neither line 22 nor lines 4a-4d.
-         part1=max(0d0,c(52)+c(70)+c(173)+c(63)-(c(81)+c(59)))
+c Line 22 is after nonrefundable credits, including other dependents.
+         part1=max(0d0,c(52)+c(70)-c(58)+c(173)+c(63)
+     &      -c(81)-c(59))
 c Part II: tax recomputed with 2020 child tax, child care and earned
 c income credits. Line 1e: tax before these credits.
          base=max(0d0,c(52)+c(70))
 c Line 4: 2020 Form 2441 credit, 20-35% of up to $3,000 per person
-         nkcc=int(min(d(207),2.0d0))
+         nkcc=min(2,numlt(13,d))
+         if(sep.eq.2) nkcc=0
          ccx20=min(d(64),3000d0*nkcc)
          if(int(d(2)).eq.2) then
             ccx20=max(0d0,min(ccx20,c(205),c(206)))
@@ -184,27 +219,35 @@ c Line 4: 2020 Form 2441 credit, 20-35% of up to $3,000 per person
          chr20=.01*max(20.0d0,35.-max((c(2)-15000.)/2000.,0.0d0))
          if(int(extnd(88)).eq.1) chr20=real(int((chr20+.00001)*100))/100d0
          cc20=min(base,chr20*ccx20)
-c Line 3: 2020 child tax credit, $2,000 per child, reduced by $50 per
-c $1,000 (or fraction) of AGI over $400,000 joint, $200,000 otherwise
+c Line 3: the 2020 worksheet phases out the combined child and other
+c dependent credits. Only individual ages separate 17 from 16 in
+c the 2021 dep17 count. Only children under 17 enter the ACTC cap.
          if(int(d(2)).eq.2) then
             ctcth=400000d0
          else
             ctcth=200000d0
          endif
-         ctc20=max(0d0,2000d0*d(208)
+         nctc20=numlt(17,d)
+         ctc20=max(0d0,2000d0*nctc20
+     &      +500d0*max(0d0,d(8)-nctc20)
      &      -50d0*dble(ceiling(max(0d0,c(2)-ctcth)/1000d0)))
          ctcnr=min(ctc20,max(0d0,base-cc20))
 c Line 9e: 2020 additional child tax credit (Form 8812 line 15)
-         actc20=min(ctc20-ctcnr,1400d0*d(208),
+         actc20=min(ctc20-ctcnr,1400d0*nctc20,
      &      .15d0*max(0d0,c(37)-2500d0))
-c Line 8b: 2020 earned income credit
-         call eiccr(d,2020,c(2),d(11),eic20,rtbs)
+c Line 8b: 2020 earned income credit. Earnings include net self-
+c employment, and a filer without a child must be aged 25-64.
+c Federal years before 1987 (option 79) don't set c(255).
+         eicearn=c(255)
+         if(d(101).lt.1987d0) eicearn=c(37)
+         call eiccount(d,2020,eicearn,eic20,rtbs,int(d(225)),
+     &                 int(d(225)),.false.,.true.,.true.)
+         call eicage(2020,d,eicf)
+         eic20=eic20*eicf
 c Lines 6, 7, 13, 14
          part2=max(0d0,max(0d0,base-cc20-ctcnr)+c(173)+c(63)
      &      -(eic20+actc20))
          fedtax=max(part1,part2)
-      else if(law.ge.2022) then 
-         fedtax=max(0d0,c(52)+c(70)+c(173)+c(63)-(c(81)+c(59)+chcr))
       endif
 
 c     EXEMPTIONS         
@@ -245,12 +288,24 @@ c         exemp=exemp+500*d(8)
         statax = stat
         if(mst.eq.2) statax =stat*2
       endif                                                                     
+c Schedule OC has no individual child and dependent care credit.
+      chcr=0d0
 c deduction for solar energy credit; non-refundable                             
       solcrd=0.                                                                 
       if(law.ge.1981.and.law.le.1986)solcrd=d(38)                            
       taxbc=statax
       statax=max(0.0d0,statax-solcrd)
       credit = solcrd                                                           
+
+c Act 2023-511, sec. 2: refundable grocery tax rebate paid in 2023.
+c Assume a timely 2021 resident return and use this record's filing
+c and dependent status as proxies for 2021.
+      rebate=0d0
+      if(d(105).eq.0d0) then
+         rbamt=merge(300d0,150d0,mst.eq.2)
+         rebate=rebatef(rbamt,law,2021,2023)
+      endif
+      statax=statax-rebate
       return                                                                    
       end                                                                       
       double precision function alosslim(x,xlim)

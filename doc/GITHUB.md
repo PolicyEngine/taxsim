@@ -31,6 +31,8 @@ git pull
 git switch -c fix-ny-2026-rates
 
 # 3. Edit the files in src/  (for example src/33ny.for)
+#    A new external routine also needs a row in tools/units.tsv.
+#    Give its name, a tab and the file it is in. CI fails without it.
 
 # 4. Build and test
 tools/build.sh            # makes build/taxsim
@@ -40,18 +42,24 @@ python3 tests/run.py      # compares every test case with tests/expected
 git status                # which files changed
 git diff                  # the exact lines
 
-# 6. Save the change (a "commit") with a message that says why
-git add src/33ny.for
+# 6. Say what changed, in one line for the Release notes
+#    Name the file after your branch, with - in place of any /. It ends in
+#    .fixed.md for a corrected calculation; changelog.d/README.md lists the
+#    other types and when CI needs the file.
+echo "New York: 2026 tax rates." > changelog.d/fix-ny-2026-rates.fixed.md
+
+# 7. Save the change (a "commit") with a message that says why
+git add src/33ny.for changelog.d/fix-ny-2026-rates.fixed.md
 git commit -m "NY: 2026 tax rates from the 2026 IT-2105-I"
 
-# 7. Send the branch to GitHub
+# 8. Send the branch to GitHub
 git push -u origin fix-ny-2026-rates
 
-# 8. Open a pull request (or use the link that git push prints)
+# 9. Open a pull request (or use the link that git push prints)
 gh pr create --fill
 ```
 
-After step 8, GitHub builds and tests the branch. A green check means it
+After step 9, GitHub builds and tests the branch. A green check means it
 passed. If you push more commits to the same branch, the PR updates itself.
 
 ## When tests/run.py reports a change
@@ -67,16 +75,109 @@ git commit -m "Update expected output for the NY 2026 rates"
 
 If a change is not intended, it is a bug: fix the source first.
 
-## If you keep working in one big taxsim.f
+## Working in one taxsim.f
 
-That works too. Split it into `src/` before you commit:
+### Export a known version
+
+Run these commands from the repository root. Replace `origin/main` with a tag
+or commit if needed. The archive takes the source from that commit even if
+you have local edits.
 
 ```bash
-python3 tools/split.py /path/to/taxsim.f
-git diff --stat           # shows which state files changed
+export LC_ALL=C
+git fetch origin &&
+  base=$(git rev-parse --verify 'origin/main^{commit}') &&
+  mkdir -p build &&
+  work=$(mktemp -d build/exchange.XXXXXX) &&
+  git archive --output="$work/src.tar" "$base" src &&
+  tar -xf "$work/src.tar" -C "$work" &&
+  cat "$work"/src/*.for > "$work/taxsim.f" &&
+  test -s "$work/taxsim.f" &&
+  printf '%s\n' "$base" > "$work/commit.txt" &&
+  (cd "$work" && shasum -a 256 taxsim.f > taxsim.f.sha256) &&
+  echo "$work"
 ```
 
-Then continue at step 4. Remove debugging `write` statements before you split.
+Continue only if the last command prints the exchange directory. Send
+`taxsim.f`, `commit.txt` and `taxsim.f.sha256` together. Keep the original
+export and save the edited file as `returned.f` in that directory.
+
+### Check the return before replacing src/
+
+Start with a clean tree on a branch with the current splitter and map.
+Stay on that branch even for an older export. Older versions of
+`tools/split.py` ignore the destination and overwrite `src/`. In a new shell,
+set `work` to the printed directory. Stop if any command fails.
+
+```bash
+export LC_ALL=C
+(cd "$work" && shasum -a 256 -c taxsim.f.sha256) &&
+  python3 tools/split.py "$work/returned.f" "$work/candidate" &&
+  cat "$work"/candidate/*.for > "$work/rejoined.f" &&
+  cmp "$work/returned.f" "$work/rejoined.f" &&
+  python3 tools/split.py "$work/rejoined.f" "$work/second" &&
+  diff -qr "$work/candidate" "$work/second"
+```
+
+The map must match the returned version. An older commit or another branch
+may have different routines. For an intentional addition, removal or rename,
+edit `tools/units.tsv` by hand. Each row has a unit name, a tab and a
+`.for` filename. Resolve duplicate definitions in the returned file.
+Retry with fresh directory names. If `cmp` fails, check the order of the units.
+
+Review `diff -ru "$work/src" "$work/candidate"` against the exported source.
+Also review `git diff --no-index "$work/taxsim.f" "$work/returned.f"` for
+the exact edits, including any stray debugging `write` statements.
+
+Only replace the tree after both checks pass and you accept the diff. The
+following commands require the current joined source to match the export.
+If it has changed, port the reviewed edits to a new branch from your current
+version, keeping any newer routines and their map rows.
+
+```bash
+export LC_ALL=C
+git diff --quiet HEAD -- src &&
+  cat src/*.for > "$work/current.f" &&
+  cmp "$work/taxsim.f" "$work/current.f" &&
+  test -d "$work/candidate" && test ! -e "$work/before" &&
+  git switch -c import-taxsim &&
+  mv src "$work/before" && mv "$work/candidate" src &&
+  git status --short
+```
+
+The original tree is in `"$work/before"`. Run `python3 tests/test_split.py`,
+`tools/build.sh` and `python3 tests/run.py`. If the run lists changes and you
+intend them all, run `python3 tests/run.py --update`.
+
+Then write one line saying what the import changes, and stage everything the
+import touched: all of `src/`, including any file it removed, the map, the
+expected results and the changelog file. Use `.added.md` or `.breaking.md`
+instead if [changelog.d/README.md](../changelog.d/README.md) says so. If
+`changelog.d` already has a file with that name from an earlier import, pick
+another.
+
+```bash
+echo "Say here what the import changes." > changelog.d/import-taxsim.fixed.md
+git add src tools/units.tsv tests/expected changelog.d/import-taxsim.fixed.md
+git status --short        # nothing you meant to include should be unstaged
+git diff --cached         # the exact lines you are about to commit
+```
+
+Commit only once the staged diff holds the changes you accepted above.
+
+```bash
+git commit -m "Import taxsim.f: say what changed and why"
+git push -u origin import-taxsim
+gh pr create --fill
+```
+
+### What the round trip checks
+
+An identical joined file can still have different file boundaries. Blank lines
+and comments between two units always go to the top of the second unit's file,
+so a split can move them from the end of one file to the start of the next
+while the joined bytes stay the same. That is why the check compares the joined
+bytes (`cmp`) and a second split (`diff -qr`), not individual files.
 
 ## Useful commands
 
@@ -122,3 +223,16 @@ Then continue at step 4. Remove debugging `write` statements before you split.
 For a small edit you can use the website: open the file on GitHub, click the
 pencil icon, edit, and choose "Create a new branch for this commit and start a
 pull request". GitHub then builds and tests it like any other PR.
+
+The pull request also needs a changelog file if it changes `src/` or
+`tools/build.sh`, or changes or removes a file in `tests/expected`. Adding a new
+file to `tests/expected` doesn't need one. The check fails until the file is
+there:
+
+1. Switch to your new branch on GitHub and open `changelog.d/`.
+2. Choose "Add file" and "Create new file". Name it after your branch, with `-`
+   in place of any `/`, since GitHub reads a `/` as a folder. For the branch
+   `fix/ny-rates`, the name is `fix-ny-rates.fixed.md`.
+   [changelog.d/README.md](../changelog.d/README.md) gives the other endings and
+   the characters a name can hold.
+3. Write one line saying what changed, and commit it to the same branch.

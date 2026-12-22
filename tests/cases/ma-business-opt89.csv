@@ -1,0 +1,4 @@
+taxsimid,year,statefip,mstat,page,psemp,rentpaid,opt1,opt1v,idtl
+# Option 89 treats rentpaid as $20,000 of professional income.
+# The $20,000 trade loss offsets all Part B income (Directive 86-28).
+1,1986,25,1,35,-20000,20000,89,1,2

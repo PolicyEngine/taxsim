@@ -1,5 +1,5 @@
       block data blocvars
-      parameter(nx=55)
+      parameter(nx=57)
       character(len=16) vars(2,nx)
       common/varsc/vars
       data vars/
@@ -16,5 +16,6 @@
      1  "opt2"     ,"P", "opt2v"    ," ", "age1"    ,"P","age2"    ,"P",
      5  "age3"     ,"P", "age4"     ,"P", "age5"    ,"P","age6"    ,"P",
      9  "age7"     ,"P", "age8"     ,"P", "age9"    ,"P","age10"   ,"P",
-     3  "psemp"    ," ", "ssemp"   ," ","statefip"," "/
+     3  "psemp"    ," ", "ssemp"   ," ","statefip"," ",
+     6  "charcash" ,"P", "charprop" ,"P"/
        end

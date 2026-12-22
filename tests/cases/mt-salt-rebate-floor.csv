@@ -1,0 +1,5 @@
+taxsimid,year,state,mstat,page,pwages,ltcg,mortgage,idtl,opt1,opt1v
+# Row 1 exhausts tax with the capital gains credit. The rebate and its federal add-back are zero.
+# Row 2 changes only mortgage interest and preserves the add-back of a positive rebate.
+1,2021,27,1,40,50000,30000,70000,2,27,1
+2,2021,27,1,40,50000,30000,20000,2,27,1

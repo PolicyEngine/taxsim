@@ -1,13 +1,86 @@
+      integer function nmadep(d,law)
+c MA Form 1 dependent deduction (line 13), then dependent and
+c child and family credits (line 46). St. 1999 c.127 sec.69,
+c 2021 c.24 sec.29 and 2023 c.50 secs.21-22.
+c Disabled dependents can qualify too. TAXSIM has no such input.
+      implicit none
+      double precision d(255)
+      integer law,ndeplt
+      if(law.ge.2023) then
+         nmadep=ndeplt(13,d)
+      else
+         nmadep=ndeplt(12,d)
+      endif
+c Only count known ages 65-114. With counts alone both terms
+c return depx, so an unknown age is never treated as a senior.
+      if(law.ge.2001) nmadep=nmadep+ndeplt(115,d)-ndeplt(65,d)
+      if(law.le.2022) nmadep=min(2,nmadep)
+      end
+
+      subroutine mabiz(d,c,law,schedc,schede)
+c Form 1 lines 6 and 7. Net both spouses' Schedule C profits
+c and losses separately from Schedule E (DOR Directive 86-28).
+      implicit double precision(a-h,o-z)
+      dimension d(255),c(255)
+      common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
+     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
+      logical etotal
+      schedc=d(17)+d(211)+d(214)+d(212)+d(215)
+      schede=c(8)
+      etotal=d(101).ge.1987.and.extnd(86).gt.0
+c MA recognizes S corporations from 1986 (830 CMR 62.17A.2).
+c Federal c(8) includes them from 1987. Option 79 can shift
+c the state year independently of the federal year d(101).
+      if(.not.etotal.and.int(extnd(49)).ne.213) then
+         if(law.ge.1986.and.d(101).lt.1987) schede=schede+d(213)
+         if(law.lt.1986.and.d(101).ge.1987) schede=schede-d(213)
+      endif
+      end
+
+      double precision function macare(d,c,law)
+c Form 1 line 12 through 2020 and line 45 in 2021-22 use
+c Form 2441 lines 4-5 with Massachusetts ages and expense caps.
+c Include signed profits, even below the Schedule SE threshold.
+c Alimony and S corporation income are not earnings.
+      implicit none
+      integer law,nfedcare
+      double precision d(255),c(255),primary,spouse,cap
+c Federal c(204) already limits expenses to Form 2441 earnings
+c (law87). Its dollar caps exceed MA's $240/$480. In 2021 MA
+c can count a child excluded by the federal relative-age test.
+      if(law.eq.2022.or.(law.eq.2021.and.nfedcare(d).gt.0)) then
+         macare=c(204)
+         return
+      endif
+      primary=d(85)+d(17)-d(216)+d(211)+d(212)
+      spouse=d(86)+d(216)+d(214)+d(215)
+c sstax supplies each spouse's SE tax and, for the payroll tax
+c holiday, the special deduction from Schedule SE line 13.
+      if(law.eq.2011.or.law.eq.2012) then
+         primary=primary-c(251)
+         spouse=spouse-c(252)
+      else if(law.ge.1990) then
+         primary=primary-.5d0*c(209)
+         spouse=spouse-.5d0*c(210)
+      endif
+      cap=primary+spouse
+      if(d(2).eq.2) cap=min(primary,spouse)
+      macare=max(0d0,min(d(64),cap))
+      end
+
       subroutine matax77(d,c,statax,law) 
 c 2024 guessed at xmps,xhpd,xmpo,sec,xmplim,surtax,gnx,sslim,eicr,tab89,add,txph                                 
 c nts,hymax*,
       implicit double precision (A-H,O-Z)                                       
       parameter(last=2025,las=1)
+      common/data51/d51
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
      &earncr,credit,rt,taxbc,rebate,solcrd,ctc,gcred,amt,fedtax,
      &rcred,refcrd,taxinh,taxinw,stath,statw
       common/times/zitem,ptax,txrate,h                                          
       common/xcom/xa(55)
+      logical isexe,agevars,depvars,ispuf
+      common/comexe/isexe,agevars,depvars,ispuf
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       namelist/ma22/bded,excxmp,excxmpd,excxmps,taxinc,xlin2
@@ -21,7 +94,8 @@ c nts,hymax*,
      & statxa,statxb,statxc,taxbin,rnt
       dimension d(255), c(255)                                          
       integer s, sep                                                            
-      logical in
+      logical in,netbiz
+      double precision macare
       double precision blind, bus, ch, fica, rnt, scred, ntscr                  
       double precision ntsr, licrr,loss1,loss2                                  
       dimension xmps(1977:last),xmplim(1977:last),surtax(1977:last)             
@@ -127,7 +201,9 @@ c Exemptions
       txp=xmps(law) 
       if(mst.eq.2) then                                                         
         if(law.le.1986) then                                                    
-          spy=min(d(85),d(86))                                            
+c G.L. c. 62, sec. 3B(b)(2)(A) includes self-employment
+c in the lower earner's income (Elwood, 369 Mass. 193 n.8).
+          spy=careearn(d)
           txp=txp+(spy+sec(law))                                                
           txp=min(txp,xmplim(law))                                              
         else                                                                    
@@ -148,32 +224,17 @@ c Blind and Dependent Exemptions
 c Income part MA Form 1                                                         
 c  calculate B INCOME; taxed at approximately 5%                                
 c  uses federal agi definitions (w/adjustments) from previous years             
-      d17 = d(17)
-c+d(211)+d(213)+d(214)+d(212)+d(215) 
-      d17=max(d17,-250000*d(7))                   
-      b1inc=d(11)+d17+d(21)                                               
+c TIR 23-5. No section 461(l) cap through 2021.
+      call mabiz(d,c,law,schedc,schede)
+      b1inc=d(11)+schedc+d(21)
       b2inc=d(72)+d(24)+d(23)+d(20)+d(19)                       
-      if(law.eq.1977) then                                                      
-        b1inc=b1inc+c(8)                                                   
-        binc=b1inc+b2inc                                                        
-      else if(law.ge.1978.and.law.le.1982) then                                 
-        b1inc=b1inc+c(8)                                                   
-        if(law.eq.1982)b2inc=b2inc+c(78)                                   
-        binc=b1inc+b2inc                                                        
-      else if(law.ge.1983.and.law.le.1985) then                                 
-        b1inc=b1inc+c(8)                                                   
-        b2inc=b2inc+c(78)                                                  
-        binc=b1inc+b2inc                                                        
-      else if(law.eq.1986.or.law.eq.1987) then                                  
-        b1inc=b1inc+(c(8)-d(72))                                        
-        b2inc=b2inc+c(78)                                                  
-        binc=b1inc+b2inc                                                        
-      else if(law.ge.1988.and.law.le.1989) then                                 
-        b1inc=b1inc+c(8)                                                   
-        b2inc=b2inc+c(78)                                                  
-        binc=b1inc+b2inc                                                        
-      else if(law.ge.1990) then                                                 
-        binc = b1inc+b2inc+ c(8)+ c(78)
+      if(law.le.1989) then
+        if(in(law,1986,1987)) schede=schede-d(72)
+        b1inc=b1inc+schede
+        if(law.ge.1982) b2inc=b2inc+c(78)
+        binc=b1inc+b2inc
+      else
+        binc=b1inc+b2inc+schede+c(78)
         if(law.eq.2009) binc = binc - c(78) + d(82)                     
         if(in(law,2020,2021).and.d(82).gt.0) then         
 c 2020+ CARES has $10200 unemployment exemption for a taxpayer(and spouse)      
@@ -190,67 +251,46 @@ c if modified AGI<2*poverty level*household sizelmtax
            endif                            
            binc = binc + d(82) - c(78) - unded                          
         endif                                                                   
-        if(law.ge.1999) binc = binc + max(0.0d0,d(14)-100*d(7))
+      endif
+c Form 1 bank interest and its AGI addback use the same limit.
+c https://malegislature.gov/Bills/192/HD4526.pdf#page=38
+      if(law.ge.1999) then
+        bnkintded=100d0*max(1d0,d(7))
+        binc=binc+max(0d0,d(14)-bnkintded)
+      else
+c Through 1998 TAXSIM taxes d(14) in Part A. Keep its AGI rule.
+        bnkintded=100d0*d(7)
       endif
 c Deductions part MA Form 1                                                    
 c Amount paid to Soc. Sec , Medicare
       call sstax(d,c,law)
       fica=min(2000d0,c(183))+min(2000d0,c(184))
-c dependents are less than 12 y.o. or over 65 y.o.                              
       ch = 0.d0                                                                 
       ch1 = 0.d0                                                                
-      chcred = 0.d0                                                             
-      depcrd = 0.d0                                                             
-c d(207) -- number of children eligible for the Child Care Credit            
-c d(209) -- number of dependents not eligible for EIC                        
-c d(203) -- number of children eligible for the EIC                          
-c d(8)   -- number of dependents                                             
-      ndep13 = int(min(d(207),2.0d0))                                        
-      d209 = max(d(209),d(8) - d(203))                                 
-      ndep = int(min(d209+ndep13,2.d0))
-      ndep1165=numlt(12,d)+(numlt(100,d)-numlt(66,d))
-      if(ndep1165.gt.0.d0) then                                                     
+c Form 1 line 13. Line 12 is an alternative, with its own ages.
+      ndep = nmadep(d,law)
+      if(ndep.gt.0.and.sep.eq.1) then
           if(law.le.1996) ch=600.                                               
           if(law.ge.1997.and.law.le.2000) ch=1200.                              
-          if(law.eq.2001) ch=2400.*ndep13                                       
-          if(law.ge.2002.and.law.le.2020) ch=3600.*ndep13                       
-c 2021 ch deduction is 0, but there is chcred                                   
-          if(law.eq.2021) ch = 0.d0                                             
-          if(law.eq.1982) ch=min(ch,2000.*d(207))
-          if(sep.eq.2) ch = 0.d0                                                
-c dependent care expenses up to $4800 (2010+) for one child                     
-          if(law.lt.2010) then                                                  
-            ch1 = min(d(64),2400.d0*ndep13)                                  
-          else if(law.eq.2010.and.law.le.2020) then                             
-            ch1 = min(d(64),4800.d0*ndep13)                                  
-          else if(in(law,2021,2022)) then                                             
-            chcred =  min(d(64),240.d0*ndep1165)                               
-          endif          
-
-c Limitation on chcred to earned income
-          earned = c(37)                                                   
-          if(mst.ne.2) then                                                     
-             ch1 = max(0.0d0,min(ch1,earned))                                   
-             chcred = max(0.0d0,min(chcred,earned))                             
-          else if(mst.eq.2) then                                                
-            earnww = max(0.d0,earned - d(85) - d(86))                     
-            earnh = d(85) + earnww/2                                         
-            earnw = d(86) + earnww/2                                         
-c qbi for primary taxpayer and spouse separate                                  
-            if(d17.gt.0.d0) then                                                
-              setax = c(175)                                               
-              setaxh = setax*(d(211) + d(212))/d17                        
-              setaxw = setax*(d(214) + d(215))/d17                        
-              seleft = setax - setaxh - setaxw                                  
-              earnww = max(0.0d0,d(17)+d(21)-.5*seleft)                   
-              earnh = max(0.0d0,d(85)+d(211)+d(212)-.5*setaxh)         
-     &        +earnww/2                                                         
-              earnw = max(0.0d0,d(86)+d(214)+d(215)-.5*setaxw)         
-     &        +earnww/2                                                         
-            endif                                                               
-            ch1 = max(0.0d0,min(ch1,earnh,earnw))                               
-            chcred = max(0.0d0,min(chcred,earnh,earnw))                         
-          endif                                                                 
+          if(law.eq.2001) ch=2400.*ndep
+          if(in(law,2002,2020)) ch=3600.*ndep
+      endif
+c TIR 90-4 and 98-8. MA kept the under-15 test through 1997.
+c Counts alone cannot identify ages 13-14. Keep the dep13 proxy.
+      ncare = ndepcare(d)
+      if(agevars.and.law.le.1997) ncare = ndeplt(15,d)
+      if(ncare.gt.0.and.sep.eq.1.and.law.le.2020) then
+c St. 1977 c.599 sec.6, LR 83-76 and TIR 99-19 item 6.
+          if(law.le.1982) then
+            carelim = 2000.d0
+          elseif(law.le.2000) then
+            carelim = 2400.d0
+          elseif(law.eq.2001) then
+            carelim = 3600.d0
+          else
+            carelim = 4800.d0
+          endif
+          ch1 = min(macare(d,c,law),carelim*min(2,ncare))
           ch = max(ch,ch1)                                                      
       endif                                                                     
 c  50% rental deduction                                                         
@@ -270,9 +310,17 @@ c  50% rental deduction
       endif
 c provision actually starts earlier;TAXSIM var does not until 1982              
       if(law.ge.1982)bus=d(27)                                               
-      bded=fica+ch+rnt+bus+d(26)+d(30)+d(62)
+      bded=fica+ch+bus+d(26)+d(30)+d(62)
 c deductions are allowed against 5% income only
-      bded=min(bded,c(37)+d(14)+d(20)+d(72))
+c Keep the 1978 combined floor, including all of Schedule C.
+      netbiz=law.eq.1977.or.in(law,1979,1986)
+      earned=c(37)
+      if(law.eq.1978) earned=max(0d0,d(11)+schedc+d(21))
+      bdedlim=earned+d(14)+d(20)+d(72)
+      if(netbiz) bdedlim=bdedlim+max(0.d0,d(21))
+c 830 CMR 62.3.1. Rent can offset all Part B income,
+c including Schedule E profits. The floor below keeps it in B.
+      bded=min(bded,bdedlim)+rnt
 c Income after deductions                                                       
       tbinc1 = max(0.d0,binc - bded)
 c Income after exemptions                                                       
@@ -314,10 +362,14 @@ c Specific order in which deductions/exemptions must be taken
        if(b1inc.lt.0.)loss1=b1inc                                               
        if(b2inc.lt.0.)loss2=b2inc                                               
        if(law.le.1988) then                                                     
+c Part B AGI precedes section 3B deductions and exemptions
+c (DOR Directive 86-27). A net loss leaves zero Part B AGI.
+         if(netbiz) bagi=max(0.d0,binc)
          binc=max(0.0d0,binc-bded)                                              
          xtra=max(0.0d0,exemp-binc)                                             
          binc=max(0.0d0,binc-exemp)                                             
-         ainc=max(0.0d0,ainc-(x*xtra))                                          
+c Directive 86-39. Separate filers keep exemptions in Part B.
+         if(sep.eq.1) ainc=max(0d0,ainc-x*xtra)
        else if(law.eq.1989) then                                                
 c  calculate 5.375% taxable income                                              
          b1inc=max(0.0d0,b1inc+loss2)                                           
@@ -330,11 +382,11 @@ c  calculate 5% taxable income
          b2inc=max(0.0d0,b2inc-xded)                                            
          xex2=max(0.0d0,xex-b2inc)                                              
          b2inc=max(0.0d0,b2inc-xex)                                             
-c  'x' is  marital status binary variable                                       
-         ainc=max(0.0d0,ainc-(x*xex2))                                          
+         if(sep.eq.1) ainc=max(0d0,ainc-xex2)
        endif                                                                    
       else if(law.ge.1990.and.law.le.1998) then                                 
-        bagi = binc - bded                                                      
+c LR 80-50. A Part B loss cannot increase unused exemptions.
+        bagi = tbinc1
         if(bagi.lt.exemp.and.sep.eq.1) then                                     
            exded = exemp - bagi                                                 
            ainc=max(0.0d0,ainc-exded)                                           
@@ -363,7 +415,8 @@ c Taxpayer has dividends&capital loss
           xlin6 = min(xlin4,xlin5)                                              
           binc1 = divrec-xlin6                                                  
         endif                                                                   
-c Excess exemptions from Basic Income from Part 1 MA Form 1                     
+c G.L. c. 62, sec. 3(A)(b) and (C)(b). Separate filers cannot
+c use excess exemptions on Schedule B or Schedule D line 20.
         if(binc-bded.lt.exemp.and.sep.eq.1)                                     
      &  excxmp = exemp - max(0.0d0,binc-bded)                                   
         if(excxmp.gt.0.d0) then 
@@ -443,7 +496,7 @@ c This is a guess
         wdxl2 = exemp                                                           
         wdxl3 = tbinc1                                                          
         wdxl4 = wdxl2 - wdxl3                                                   
-        if(wdxl4.le.0.d0) then                                                  
+        if(sep.eq.2.or.wdxl4.le.0d0) then
            dxl20 = 0.d0                                                         
         else                  
            wdxl5=wdxl4                                                  
@@ -479,7 +532,9 @@ c Part 4 of MA Schedule B (changes done 10/8/2020)
       endif        
 c Total taxable B income                                                        
       taxbin = tbinc2 + tbinc3
-      if(law.eq.2001) taxbin= max(0.0d0,taxbin-d(58)-d(59))               
+c St. 2001 c. 136: apply section 170 limits even when
+c the federal return takes the standard deduction.
+      if(law.eq.2001) taxbin=max(0d0,taxbin-c(23))
 c State Tax on B income (5%)                                                    
       if(law.ne.1989) then                                                      
         statxb=tab89(law)*max(0.d0,taxbin-excxmpd)  
@@ -524,7 +579,7 @@ c      if(law.ge.1997.and.d(70).ge.0) then
          wdxl2 = exemp                                                          
          wdxl3 = tbinc1                                                         
          wdxl4 = wdxl2 - wdxl3                                                  
-         if(wdxl4.le.0.d0) then                                                 
+         if(sep.eq.2.or.wdxl4.le.0d0) then
            dxl20 = 0.d0                                                         
          else                                                                   
            if(wdxl1.gt.wdxl4) wdxl5 = wdxl4                                     
@@ -590,8 +645,23 @@ c can receive credits: No Tax Status or Limited Income Credit
         endif                                                                   
       endif                                                                     
 
-c Massachusetts AGI                                                             
-      agi = binc+binc1+max(0d0,d(68)+d(70))+min(d(14),100*d(7))   
+c Massachusetts AGI
+      bankadd=min(d(14),bnkintded)
+      if(netbiz) then
+        agi = bagi+max(0d0,d(68)+d(70))+bankadd
+      else if(law.ge.2021) then
+c Schedule B line 35 and Schedule D line 19 include only the
+c remaining gain after losses.
+        agi = max(0d0,binc+bankadd)
+     &      +max(0d0,xl35)+dxl19
+      else if(law.ge.1999) then
+c Form 1 line 27 worksheet. Combine a Part B loss with exempt
+c bank interest before adding unrelated Schedule B and D income.
+        agi = max(0d0,binc+bankadd)+binc1+max(0d0,d(68)+d(70))
+      else
+c Floor ordinary income before unrelated gains in 1989-98 too.
+        agi = max(0d0,binc)+binc1+max(0d0,d(68)+d(70))+bankadd
+      endif
 c no tax status determination and sales tax credit                              
       agi = max(0.d0,agi)        
       if(law.ge.1984.and.law.le.1994) then                                      
@@ -659,14 +729,15 @@ c 2016+ State Earned Income Credit 23% of federal
         credit=credit+earncr
       endif
 
-c Child and Family Credit (CFTC) (Replaces dependent care credit)
+c 2021 dependent care and household dependent credits (TIR 22-5).
       chcr=0
       ctc=0
-      if(law.ge.2021) then 
-        num=min(2,numlt(13,d))
-        chcr=min(c(204),num*ctca(law))
-c Form 1 line 46: $180 per dependent under age 12, not to exceed two
-        ctc=min(2,numlt(12,d))*180
+      if(law.ge.2021.and.sep.eq.1) then
+c In 2021 c.62 sections 1(c) and 6(x) use the 2005 Code.
+        num=min(2,ndeplt(13,d))
+        chcr=min(macare(d,c,law),num*ctca(law))
+c Form 1 lines 45 and 46 are alternatives.
+        ctc=ndep*180
         if(chcr.gt.ctc) then 
            ctc=0
         else
@@ -688,7 +759,8 @@ c Circuit Breaker Credit for property tax of seniors
          else if(mst.eq.4.or.mst.eq.7) then                                     
            hymax = hymaxh(law)                                                  
          endif                                                                  
-         ptax = max(d(51),.25d0*d(160))                     
+c Schedule CB uses real estate tax paid on the principal home.
+         ptax = max(d51,.25d0*d(160))
          hycb = max(0.d0,hy-blind-ageex-depex)
          if(hycb.le.hymax) then                                                 
             cbcred = max(0.d0,ptax - .1*hycb)                                   
@@ -701,12 +773,7 @@ c Circuit Breaker Credit for property tax of seniors
       endif                      
 
       taxinc = taxbin + ainc + cinc
-c rebate https://www.mass.gov/info-details/chapter-62f-taxpayer-refunds#:~:text=In%20general%2C%20eligible%20taxpayers%20will,deadline%20of%20October%2017%2C%202022.
-c rebate should be based on prior year tax
-      rebate=0d0
-      if(law.ge.2021.and.d(105).eq.0d0)rebate=max(0d0,.14031*statax)
-      rebate=rebatef(rebate,law,2021,2022)
-      statax=statax-rebate
+      call ma62f(law,d(105),statax,rebate)
       if(int(extnd(30)).eq.122) write(*,ma22)
       return                                                                    
       end                                                                       
@@ -721,11 +788,24 @@ c rebate should be based on prior year tax
       return
       end
 
+      subroutine ma62f(law,dependent,statax,rebate)
+c Chapter 62F refunded 14.0312% of 2021 liability in 2022.
+c Option 27 defaults to the payment year, using that return as
+c a proxy. Mode 1 uses the 2021 return and mode 2 omits the refund.
+      implicit double precision(a-h,o-z)
+      rebate=0d0
+      if(dependent.eq.0d0)
+     &   rebate=rebatef(.140312d0*max(0d0,statax),law,2021,2022)
+      statax=statax-rebate
+      return
+      end
+
       subroutine matax22(d,c,statax,law) 
 c 2024 guessed at xmps,xhpd,xmpo,xmplim,eicr                                 
 c nts,hymax*,
       implicit double precision (A-H,O-Z)                                       
       parameter(last=2025,las=1)
+      common/data51/d51
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
      &earncr,credit,rt,taxbc,rebate,solcrd,ctc,gcred,amt,fedtax,
      &rcred,refcrd,taxinh,taxinw,stath,statw
@@ -745,6 +825,7 @@ c     & xl36,xl37,xl38,xl39,cinc,cinc1,statax,ainc
       dimension d(255), c(255)                                          
       integer s, sep                                                            
       logical in
+      double precision macare
       double precision blind, bus, ch, fica, rnt, scred, ntscr                  
       double precision ntsr, licrr,loss1,loss2                                  
       dimension xmps(2022:last),xmplim(2022:last)             
@@ -818,12 +899,15 @@ c Blind and Dependent Exemptions
 c Income part MA Form 1                                                         
 c  calculate B INCOME; taxed at approximately 5%                                
 c  uses federal agi definitions (w/adjustments) from previous years             
-      d17 = d(17)+d(211)+d(213)+d(214)+d(212)+d(215) 
-      d17=d17+c(226)
-      b1inc=d(11)+d17+d(21)
+c Schedule X line 6 adds back the federal excess loss from 2022.
+      call mabiz(d,c,law,schedc,schede)
+      b1inc=d(11)+(schedc+schede+c(226))+d(21)
       b2inc=d(72)+d(24)+d(23)+d(20)+d(19)
+c Form 1 line 5b. A dependent gets the same $100 as other singles.
+c https://www.mass.gov/doc/2023-form-1-massachusetts-resident-
+c income-tax-return/download#page=2
       if(law.le.2023) then    
-        bnkintded=100d0*d(7)                   
+        bnkintded=100d0*max(1d0,d(7))
       else
         bnkintded=0
       endif
@@ -833,15 +917,6 @@ c Deductions part MA Form 1
 c Amount paid to Soc. Sec , Medicare
       call sstax(d,c,law)
       fica=min(2000d0,c(183))+min(2000d0,c(184))
-c dependents are less than 12 y.o. or over 65 y.o.                              
-      chcred = 0.d0                                                             
-      depcrd = 0.d0                                                             
-c d(207) -- number of children eligible for the Child Care Credit            
-c d(209) -- number of dependents not eligible for EIC                        
-c d(203) -- number of children eligible for the EIC                          
-c d(8)   -- number of dependents                                             
-      ndep13 = int(min(d(207),2.0d0))                                        
-      d209 = max(d(209),d(8) - d(203))                                 
 
 c  50% rental deduction                                                         
       if(law.ge.2023) then
@@ -850,10 +925,9 @@ c  50% rental deduction
          rnt=min(d(160)*.5,3000.d0/sep) 
       endif
 c deductions for fica, emp bus and moving, oth adj, and alimony
-      bded=fica+rnt+d(27)+d(26)+d(30)+d(62)
-      
-c deductions are allowed against earned and interest income
-      bded=min(bded,c(37)+d(14)+d(20)+d(72)+d(82))
+      bded=fica+d(27)+d(26)+d(30)+d(62)
+c Form 1 line 14. Rent also offsets Schedule E profits in Part B.
+      bded=min(bded,c(37)+d(14)+d(20)+d(72)+d(82))+rnt
 c Income after deductions                                                       
       tbinc1 = max(0.d0,binc - bded)
 
@@ -889,7 +963,8 @@ c Taxpayer has dividends&capital loss
          binc1 = divrec-xlin6                                                  
       endif                                                                   
 
-c Excess exemptions from Basic Income from Part 1 MA Form 1                     
+c G.L. c. 62, sec. 3(A)(b) and (C)(b). Separate filers cannot
+c use excess exemptions on Schedule B or Schedule D line 20.
       if(binc-bded.lt.exemp.and.sep.eq.1)                                     
      &  excxmp = exemp - max(0.0d0,binc-bded)   
       if(excxmp.gt.0.d0) then 
@@ -977,7 +1052,7 @@ c This is a guess
       wdxl2 = exemp                                                           
       wdxl3 = tbinc1                                                          
       wdxl4 = wdxl2 - wdxl3                                                   
-      if(wdxl4.le.0.d0) then                                                  
+      if(sep.eq.2.or.wdxl4.le.0d0) then
          dxl20 = 0.d0                                                         
       else                  
          wdxl5=wdxl4                                                  
@@ -1050,7 +1125,7 @@ c Calculate C INCOME - long term capital gain income since 1997
       wdxl2 = exemp                                                          
       wdxl3 = tbinc1                                                         
       wdxl4 = wdxl2 - wdxl3                                                  
-      if(wdxl4.le.0.d0) then                                                 
+      if(sep.eq.2.or.wdxl4.le.0d0) then
          dxl20 = 0.d0                                                         
       else                                                                   
          if(wdxl1.gt.wdxl4) wdxl5 = wdxl4                                     
@@ -1086,8 +1161,9 @@ c add back the Mass. bank interest deduction (AGI worksheet line 4);
 c the deduction is repealed from 2024, and line 4 is reserved.
 c AGI worksheet line 5 takes Schedule B interest and dividends after
 c the capital loss offsets (xl33), with or without a loss
-      agi = binc+max(0d0,xl33)+max(0d0,d(68)+d(70))
-     &    +min(d(14),bnkintded)
+c As through 2021, a Part B loss cannot offset this income.
+      agi = max(0d0,binc+min(d(14),bnkintded))
+     &    +max(0d0,xl33)+max(0d0,d(68)+d(70))
 
 c no tax status determination and sales tax credit                              
       agi = max(0.d0,agi)        
@@ -1134,13 +1210,13 @@ c 2016+ State Earned Income Credit 23% of federal
       statax=statax-earncr
       credit=credit+earncr
       chcr=0d0
-c line 45 in 2022 credit for child care and other dependent expenses
-c children under age13,or disapbled... Line 46 in 2022.
-      numctc=numlt(13,d)
-      if(in(law,2021,2022)) then                                                      
-         chcr=min(min(2,numctc)*ctca(law),c(204))
-c Form 1 line 46: $180 per dependent under age 12, not to exceed two
-         ctc = min(2,numlt(12,d))*180.d0
+      numctc=nmadep(d,law)
+      if(sep.eq.2) then
+         ctc=0d0
+      elseif(in(law,2021,2022)) then
+c Age 65 alone does not qualify for the line 45 care credit.
+         chcr=min(min(2,numlt(13,d))*ctca(law),macare(d,c,law))
+         ctc=numctc*180.d0
          if(ctc.gt.chcr) then
             chcr=0
          else
@@ -1163,7 +1239,8 @@ c Circuit Breaker Credit for property tax of seniors
          else if(mst.eq.4.or.mst.eq.7) then                                     
            hymax = hymaxh(law)                                                  
          endif                                                                  
-         ptax = max(d(51),.25d0*d(160))                     
+c Schedule CB uses real estate tax paid on the principal home.
+         ptax = max(d51,.25d0*d(160))
          hycb = max(0.d0,hy-blind-ageex-depex)
          if(hycb.le.hymax) then                                                 
             cbcred = max(0.d0,ptax - .1*hycb)                                   
@@ -1176,12 +1253,7 @@ c Circuit Breaker Credit for property tax of seniors
       endif                      
 
       taxinc = taxbin + ainc + cinc
-c rebate https://www.mass.gov/info-details/chapter-62f-taxpayer-refunds#:~:text=In%20general%2C%20eligible%20taxpayers%20will,deadline%20of%20October%2017%2C%202022.
-c rebate should be based on prior year tax
-      rebate=0d0
-      if(law.ge.2021.and.d(105).eq.0d0)rebate=max(0d0,.140312*statax)
-      rebate=rebatef(rebate,law,2021,2022)
-      statax=statax-rebate
+      call ma62f(law,d(105),statax,rebate)
       if(int(extnd(30)).eq.-10) write(8,nml)
       return                                                                    
       end                                                                       

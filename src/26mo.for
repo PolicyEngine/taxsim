@@ -1,4 +1,3 @@
-c property tax/renters credit needs examination.does it do renters right?
       subroutine motax77(d,c,statax,law)                                  
       implicit double precision (A-H,O-Z)                                       
       parameter(last=2025,las=1)
@@ -15,9 +14,8 @@ c property tax/renters credit needs examination.does it do renters right?
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       dimension d(255), c(255)                                          
-      dimension aif92(1991:2012),aif13(2013:2017),aift(2017:2021)               
-      dimension ymax(1977:last),pmax(1977:last),                  
-     & addm (1977:last),perc(2007:last),ssmax(2007:last)                        
+      dimension aif92(1991:2012),aift(2017:2021)
+      dimension perc(2007:last),ssmax(2007:last)
       double precision  motab19(2,9),motab(2,10),motab21(2,9),magi,                          
      & motab22(2,10),motab23(2,8,2023:last)
       integer sep                                                               
@@ -31,7 +29,6 @@ c property tax/renters credit needs examination.does it do renters right?
       
 
       data top19/3*5.4d0,5.3d0,4.95d0/
-      data aif13/1.0d0,1.0168d0,1.033d0,1.0376d0,1.046d0/                       
       data perc/.2d0,.35d0,.5d0,.65d0,.8d0,13*1.0d0,las*1.d0/                            
 c ssmax from MO-A part3 section A line 7
 c maximum social security benefit amount                                        
@@ -85,14 +82,6 @@ c This value is not used in code.
      3           7049.d0, 7254.d0, 2*7347.d0, 7886.d0,7961.d0,                  
      9           8240.d0, 8537.d0,   8614.d0, 9114.d0,9933d0,
      4          las*10469d0 /                                   
-      data addm/ 12*500.d0,   36*2000.d0,las*2000.d0/
-c ymax,pmax from form MO-PTS                                       
-      data ymax/   5*8500.d0, 2*10000.d0,  11000.d0,   11500.d0,                
-     &              12000.d0,   12500.d0,  13000.d0,   13500.d0,                
-     &              14000.d0,   14500.d0,6*15000.d0,10*25000.d0,                
-     &           11*27500.d0,   20000.d0,2*27200.d0,   27200.d0,
-     3         2* 30000d0,las*30000d0/                           
-      data pmax/  8*500.d0,  40*750.d0,las*750.d0/                                         
 c aift from dividing top threshold by 8000.
       data aift /1.008d0,1.028d0,1.053d0,1.073d0,1.088d0/
       mst = int(d(2))                                                        
@@ -103,14 +92,14 @@ c aift from dividing top threshold by 8000.
       ssaxmp=0d0
       if(law.ge.1992.and.law.le.2012)                                           
      &  phas92=100000.*aif92(law)/sep                                           
-      if(law.ge.2013.and.law.le.2017)                                           
-     & phas92 = aif13(law)*250000*filing(mst,1.,1.2,1.1,.6)                     
 c AGI                                                                           
 c almost exactly federal definition of agi                                      
       agi=c(2)-d(22)           
       if(law.ge.2025) then 
          agi=agi-c(6)
       endif
+c A dependent files a single return even when d(7) is zero.
+      filers=max(1d0,d(7))
 c Exemptions                                                                    
       ns=1                                                                      
       if(mst.eq.2.or.mst.eq.3.or.mst.eq.6)ns=2                                  
@@ -119,7 +108,7 @@ c Exemptions
       exemp=0.                                                                  
       if(ns.eq.1.or.ns.eq.2) then                                               
        if(law.le.1997) then
-          exemp=d(7)*1200.d0 + d(8)*400.d0                                
+          exemp=filers*1200.d0 + d(8)*400.d0
        else if(law.eq.1998) then                                                
           exemp=d(7)*1200.d0 + d(8)*1200.d0                               
        else if(law.ge.1999.and.law.le.2017) then                                
@@ -221,18 +210,23 @@ c          endif
 c        endif                                                                   
 c        exemp=exemp+scred    
 c      endif      
-c Private Pensions from schedule MO-A 
+c Private pensions, 2021 MO-A Part 3 B, line 7 per filer.
+c https://dor.mo.gov/forms/MO-A_2021.pdf#page=3
 c https://dor.mo.gov/pdf/pension.pdf suggests min age should be 62
       if(law.ge.1999.and.max(d(205),d(206)).ge.0) then 
         pencon=filing(mst,25000.,32000.,25000.,15000.)
-        pension=min(6000.d0*d(7),d(20)+d(72))
+        pension=min(6000.d0*filers,d(20)+d(72))
         pended=pension-max(0.d0,agi-c(79)-pencon)
         pended=max(0.d0,pended)
       else
         pended=0.d0
       endif
 c      exemp=exemp+pended
-      if(d(105).gt.0.d0) exemp = 0.d0                                        
+c Missouri follows federal eligibility for the self exemption.
+c Dependents could claim it through 1986.
+c https://revisor.mo.gov/main/OneSection.aspx?section=143.151
+c https://www.irs.gov/pub/irs-soi/87inar.pdf#page=9
+      if(law.ge.1987.and.d(105).gt.0d0) exemp=0d0
 
 c Standard Deduction                                                            
 c      if(law.le.2020) then 
@@ -247,30 +241,56 @@ c      endif
        stded=c(3)
 c Itemized Deductions                                                           
       if(c(26).gt.0.) then                                                 
-c         ided = int(d(4))+2
-         if(law.ge.2018) then
-            asalt = d(50) + d(51)
-            cap = saltlimf(law) / sep
-            if(asalt.gt.cap) then
-c           MO-A worksheet logic
-               ratio = d(50) / asalt
-               xnet = ratio * cap
-         else
-c           MO-A line 9 logic
-               xnet = d(50)
+c Option 79 can move the state year across the federal SALT cap.
+         if(law.ge.2013.and.d(101).ge.2018) then
+            asalt = c(217)
+            cap = c(215)
+            ratio = 0.d0
+            xnet = 0.d0
+c Match federal SALT after option 49 to distinguish sales tax.
+            saltinc = d(50)
+            if(int(extnd(49)).ne.51) saltinc = saltinc+d(51)
+            if(int(extnd(49)).ne.54) saltinc = saltinc+d(54)
+            if(d(50).gt.0.d0.and.c(208).eq.0.d0.and.
+     &         int(extnd(49)).ne.50.and.
+     &         abs(asalt-saltinc).le.
+     &         1d-6*max(1d0,abs(asalt))) then
+               if(asalt.gt.cap.and.asalt.gt.0.d0) then
+c              MO-A Part 2 worksheet: Schedule A lines 5a, 5d, 5e.
+                  ratio = d(50) / asalt
+                  xnet = ratio * cap
+               else
+c              MO-A line 9 logic
+                  xnet = d(50)
+               endif
+            endif
+         else if(law.ge.2013) then
+c 2013-17 MO-A Part 2, line 11 worksheet. Remove only income
+c tax, reduced by its share of the federal Pease limitation.
+            xnet=0d0
+            if(c(208).eq.0d0.and.c(215).eq.c(217)) then
+               xnet=c(215)
+               if(c(35).gt.0d0) xnet=xnet*(1d0-c(34)/c(35))
+            endif
          endif
-         ficaded=c(190)+c(180)
-         xitded=max(0.d0,c(30)+ficaded-xnet)
-      endif
+c MO-A Part 2 lines 2-7. Both Form 8959 lines 7 and 13 are
+c already in c(190). Only ordinary SE tax is half deductible
+c in federal AGI. Subtract the federal phaseout below.
+         if(law.ge.2013) then
+            ficaded=c(190)-.5d0*c(175)
+            xitded=max(0d0,c(30)+ficaded-xnet)
+         endif
 
 c Fica is a deduction for MO                                                    
 c State Tax Declaration Phaseout                                                
        stax= d(50)                                                           
-       if(law.ge.1993.and.law.le.2017) then                                     
+       if(law.ge.1993.and.law.le.2012) then
         xlin4=max(0.0d0,d(49)-.075*c(2))                                
         xlin8=d(50)+d(51)+d(46)                                        
         xlin11=d(53)                                                         
-        xlin12=d(56)+d(53)+d(57)                                       
+c Section 68(c)(2) excludes investment interest from the
+c deductions used to prorate the state income tax reduction.
+        xlin12=d(56)+d(53)
         xlin16=d(58)+d(59)+d(60)                                       
         ag = max(0.0d0,c(2))                                               
         xlin17=max(0.0d0,d(61)-.1*ag)                                        
@@ -291,6 +311,10 @@ c State Tax Declaration Phaseout
         endif                                                                   
        endif       
        xitded=max(0.d0,xitded - c(34) + (d(50)-stax))                   
+c MO-A Part 2 line 1 includes allowed investment interest.
+c Before 2013 this branch does not import c(30), so carry
+c that protected amount separately, after the reduction.
+       if(law.lt.2013) xitded=xitded+c(236)
        ided = int(d(4))                                                      
        if(law.eq.1999.and.ided.eq.-2) xitded=0                                  
        deduc=max(stded,xitded)                                                  
@@ -304,19 +328,23 @@ c  don't want to double count for itemizers
       rtf=0.d0
 c should look at this again c(1) version is from mrh
       fedtax=max(0.0d0,c(52)+c(70))
+c RSMo 143.171(1). For the 1987 transition deduct federal
+c liability after the allowed Schedule R credit.
+      if(law.eq.1987) fedtax=max(0d0,fedtax-c(240))
 c 2021+ MO-1040 line 9: Form 1040 line 22 (after nonrefundable
 c credits) minus the earned income credit (line 27/27a)
       if(law.ge.2021) fedtax=max(0d0,c(52)+c(70)-c(58)-c(59))
 c 2019+ tax year, the federal tax deduction is multiplied by a percentage, based
       if(law.ge.2019) then      
-        if(extnd(88).eq.1.or.extnd(30).eq.1.or.extnd(30).eq.126) then
-           if(agi.le.25000.d0) then                                                
+        if(int(extnd(88)).gt.0.or.int(extnd(30)).ge.1) then
+           hagi = anint(100.d0*agi)/100.d0
+           if(hagi.le.25000.d0) then                                                
              rtf = .35d0                                                           
-           else if(agi.le.50000.d0) then                                           
+           else if(hagi.le.50000.d0) then                                           
              rtf = .25d0                                                           
-           else if(agi.le.100000.d0) then                                          
+           else if(hagi.le.100000.d0) then                                          
              rtf = .15d0     
-           else if(agi.le.125000.d0) then                                          
+           else if(hagi.le.125000.d0) then                                          
              rtf = .05d0                                                           
            else                                                                    
              rtf = 0.d0                                                            
@@ -326,9 +354,10 @@ c 2019+ tax year, the federal tax deduction is multiplied by a percentage, based
            rtf=max(0.d0,min(.35d0,.35d0-excess/250000.d0))
         endif
         fedtax = max(0d0,rtf*fedtax)
-        if(law.ge.1994)fedtax=min(fedtax,5000*d(7))
       endif                                                                     
-      fedtax=min(fedtax,d(7)*5000d0)
+c RSMo 143.171 (1994+), $5,000 single or $10,000 combined.
+c https://revisor.mo.gov/main/OneSection.aspx?section=143.171
+      fedtax=min(fedtax,5000d0*filers)
       deduc=max(xitded,deduc)+max(0d0,fedtax)
 
       taxinc=max(0.0d0,agi-deduc-exemp-pended-ssaxmp)
@@ -395,54 +424,6 @@ c        calculate MO income tax for each spouse
          if(taxt+taxs.lt.statax) statax = taxt + taxs
       endif      
       taxbc=statax
-c Property tax credit                                                           
-      pcred=0.                                                                  
-      ded = 0.                                                                  
-      hy1=d(159)-.0015d0                                                             
-c married people have preferences                                               
-      if(mst.eq.2) then                                                         
-       if(law.le.2007) hy1 = max(0.0d0,hy1-addm(law))                           
-       if(law.ge.2008.and.d(51).gt.0.) hy1 = max(0.0d0,hy1-4000.)            
-       if(law.ge.2008.and.d(160).gt.0.)hy1 = max(0.0d0,hy1-addm(law))        
-      endif                                                                     
-      if(law.le.1997) then                                                      
-        base = 4300.                                                            
-      elseif(law.ge.1998.and.law.le.2007) then                                  
-        base = 13000.                                                           
-      else if(law.ge.2008) then                                                 
-        base = 14300.                                                           
-      endif                                                                     
-      ymax1 = ymax(law)                                                         
-      pmax1 = pmax(law)                                                         
-      if(law.ge.2008.and.d(51).gt.0.) then                                   
-c owners have preferences since 2008                                            
-        ymax1 = 30000.                                                          
-        pmax1 = 1100.                                                           
-        number = 54                                                             
-      endif                                                                     
-c                                                                               
-      ptcmax=min(d(51)+.2*d(160),pmax(law))                                
-
-      if(law.eq.2021) then
-         cap = 1100.d0
-         ptcmaxo = min(cap, d(51))
-         ptcmaxr = min(0.2d0*d(160), pmax(law))
-         ptcmax = min(cap, ptcmaxo+ptcmaxr)
-      endif
-
-      if(d(9).gt.0.d0.and.ptcmax.gt.0.d0) then
-         excessy = max(0.d0, hy1 - base)
-         step = 200.d0
-         if(law.ge.1998) step = 300.d0
-         if(extnd(88).eq.1.) then 
-            steps = ceiling(excessy / step)
-            poamt = 0.0625d-2 * steps * hy1
-         else
-            poamt=.0625d-2*hy1
-         endif
-         pcred = max(0.d0, ptcmax - poamt)
-      endif
-      if(law.le.1978) pcred=min(pcred,statax)
 
       if(law.ge.2024) then 
          earncr=min(statax,.2*c(59))
@@ -459,6 +440,79 @@ c  changed for new accounting of prop tax
       subroutine motax(d,c,statax,law)
       implicit double precision(a-h,o-z)
       dimension d(255),c(255)
+      common/data51/d51
+      common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
+     &earncr,credit,rt,taxbc,rebate,solcrd,ctc,gcred,amt,fedtax,
+     &rcred,refcrd,taxyt,taxys,taxt,taxs
+      common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
+     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
+      double precision upper(1977:1997),lower(1977:1997)
+      data upper/2*7500,8500,9000,9500,2*10000,11000,11500,12000,
+     &           12500,13000,13500,14000,14500,6*15000/
+      data lower/3*2400,2600,3*2800,3400,3700,3900,4100,4300,
+     &           5000,5300,5600,6*5900/
+
+c MO-PTC, RSMo 135.010, 135.025 and 135.030. Rent and property
+c tax together indicate part-year ownership with prorated tax.
+      spouse=2000d0
+      paid=d51+min(750d0,.2d0*d(160))
+      if(law.ge.2008) then
+         paid=min(1100d0,paid)
+         base=14300d0
+         if(d51.gt.0d0.and.d(160).eq.0d0) then
+            spouse=4000d0
+            ymax=30000d0
+         else
+            ymax=27500d0
+            if(law.ge.2020) ymax=27200d0
+         endif
+      else if(law.ge.1998) then
+         paid=min(750d0,paid)
+         base=13000d0
+         ymax=25000d0
+      else
+         paid=min(750d0,paid)
+         if(law.le.1984) paid=min(500d0,paid)
+         if(law.le.1988) spouse=500d0
+         base=lower(law)
+         ymax=upper(law)
+      endif
+c Compare cents so the .001 dividend cannot move an income band.
+      hy1=dnint(100d0*d(159))/100d0
+      if(d(2).eq.2) hy1=hy1-spouse
+      pcred=0d0
+      if(d(9).gt.0d0.and.paid.gt.0d0.and.hy1.le.ymax) then
+         if(hy1.le.base) then
+            pcred=paid
+         else
+c RSMo 135.030 raises the rate at each income step. By default
+c the steps are smoothed. Option 88 uses the claim chart, with the
+c midpoints of the income and $25 tax bands, including a short
+c final band at the income ceiling.
+            step=300d0
+            if(law.lt.1998) step=200d0
+            steps=ceil((hy1-base)/step)
+            yred=hy1
+            taxpd=paid
+            if(int(extnd(88)).eq.1) then
+               bottom=base+(steps-1)*step
+               yred=(bottom+min(ymax,bottom+step))/2
+               taxpd=25d0*ceiling(paid/25d0)-12.5d0
+            endif
+c The 1/8 point steps double at 1% through 1978 and at 2%
+c through 1997, up to 4%. From 1998 use 1/16 point per band.
+            if(law.lt.1998) then
+               knee=16
+               if(law.le.1978) knee=8
+               eighth=min(32d0,steps+max(0d0,steps-knee))
+               pcred=max(0d0,taxpd-yred*eighth/800d0)
+            else
+               pcred=max(0d0,taxpd-yred*steps/1600d0)
+            endif
+            if(int(extnd(88)).eq.1) pcred=anint(pcred)
+         endif
+      endif
+
       if(law.le.2021) then
          call motax77(d,c,statax,law)
       else
@@ -485,7 +539,7 @@ c  changed for new accounting of prop tax
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       dimension d(255), c(255)                                          
-      dimension ymax(2022:last),perc(2022:last),ssmax(2022:last)                        
+      dimension perc(2022:last),ssmax(2022:last)
       double precision motab22(2,10),motab23(2,8,2023:last)
       integer sep                                                               
       logical in
@@ -516,9 +570,6 @@ c at least $112, 1.5% of all MO taxable income, so no 0% band.
      5 1313d0,    0d0,2626d0,2d0,3939d0,2.5d0,5252d0, 3.00d0,
      & 6565d0,  3.5d0,7878d0,4d0,9191d0,4.5d0,  1d20, 4.70d0/
 
-c ymax,pmax from form MO-PTS                                       
-      data ymax/27200.d0,2*30000d0,las*30000d0/
-                           
       mst = int(d(2))                                                        
       sep = 1                                                                   
       if(mst.eq.3.or.mst.eq.6) sep = 2                                          
@@ -552,7 +603,16 @@ c 2007+  Social Security Exemption
             xc2=85000
          endif
          xc3=max(0d0,xc1-xc2)
-         xc7=c(79)
+c MO-A Part 3 Section C requires age 62 by December 31.
+c An aged exemption establishes age 65 when both ages are absent.
+         if(d(205).eq.0.and.d(206).eq.0.and.d(9).gt.0) then
+            xc7=c(79)
+         else
+            call penalloc(d,c(79),62,pent,pens)
+            xc7=0d0
+            if(d(205).ge.62) xc7=xc7+pent
+            if(d(206).ge.62) xc7=xc7+pens
+         endif
          ssaxmp=max(0d0,xc7-xc3)
       elseif(law.ge.2024) then
 c         if(d(205).ge.62.or.d(9).ge.1) then
@@ -597,16 +657,30 @@ c      endif
       stded=c(3)
 c Itemized Deductions                                                           
       if(c(26).gt.0.) then                                                 
-         asalt = d(50) + d(51)
-         cap = saltlimf(law) / sep
-         if(asalt.gt.cap) then
-c           MO-A worksheet logic
-            ratio = d(50) / asalt
-            xnet = ratio * cap
-         else
-            xnet=d(50)
+         asalt = c(217)
+         cap = c(215)
+         ratio = 0.d0
+         xnet = 0.d0
+c Match federal SALT after option 49 to distinguish sales tax.
+         saltinc = d(50)
+         if(int(extnd(49)).ne.51) saltinc = saltinc+d(51)
+         if(int(extnd(49)).ne.54) saltinc = saltinc+d(54)
+         if(d(50).gt.0.d0.and.c(208).eq.0.d0.and.
+     &      int(extnd(49)).ne.50.and.
+     &      abs(asalt-saltinc).le.
+     &      1d-6*max(1d0,abs(asalt))) then
+            if(asalt.gt.cap.and.asalt.gt.0.d0) then
+c           MO-A Part 2 worksheet: Schedule A lines 5a, 5d, 5e.
+               ratio = d(50) / asalt
+               xnet = ratio * cap
+            else
+               xnet = d(50)
+            endif
          endif
-         ficaded=c(190)+c(180)
+c MO-A Part 2 lines 2-7: employee payroll tax with the additional
+c Medicare tax once (c(190) includes it); self-employment tax less
+c the federal deduction for half of it (Schedule 1, line 15)
+         ficaded=c(190)-.5d0*c(175)
          xitded=max(0.d0,c(30)+ficaded-xnet)
 
 c Fica is a deduction for MO                                                    
@@ -627,22 +701,40 @@ c MO-1040 line 9: Form 1040 line 22 (after nonrefundable credits)
 c minus the earned income credit (line 27/27a)
       fedtax = max(0.d0,c(52)+c(70)-c(58)-c(59))
 
-c 2019+ tax year, the federal tax deduction is multiplied by a percentage, based
-      if(extnd(88).eq.1.or.extnd(30).eq.1) then
-         if(agi.le.25000.d0) then                                                
-            rtf = .35d0                                                           
-          else if(agi.le.50000.d0) then                                           
-             rtf = .25d0                                                           
-          else if(agi.le.100000.d0) then                                          
-             rtf = .15d0     
-          else if(agi.le.125000.d0) then                                          
-             rtf = .05d0                                                           
-          else                                                                    
-             rtf = 0.d0                                                            
-          endif               
+c RSMo 143.171 federal tax deduction percentage (2019+):
+c Option 88/30 uses the statutory AGI tiers; default mode smooths
+c linearly between band midpoints so marginal rates stay continuous.
+      if(int(extnd(88)).gt.0.or.int(extnd(30)).ge.1) then
+         hagi = anint(100.d0*agi)/100.d0
+         if(hagi.le.25000.d0) then
+            rtf = .35d0
+         else if(hagi.le.50000.d0) then
+            rtf = .25d0
+         else if(hagi.le.100000.d0) then
+            rtf = .15d0
+         else if(hagi.le.125000.d0) then
+            rtf = .05d0
+         else
+            rtf = 0.d0
+         endif
+      else
+         if(agi.le.12500.d0) then
+            rtf = .35d0
+         else if(agi.le.37500.d0) then
+            rtf = .35d0 - .10d0*(agi-12500.d0)/25000.d0
+         else if(agi.le.75000.d0) then
+            rtf = .25d0 - .10d0*(agi-37500.d0)/37500.d0
+         else if(agi.le.112500.d0) then
+            rtf = .15d0 - .10d0*(agi-75000.d0)/37500.d0
+         else if(agi.le.137500.d0) then
+            rtf = .05d0 - .05d0*(agi-112500.d0)/25000.d0
+         else
+            rtf = 0.d0
+         endif
       endif
       fedded = max(0d0,rtf*fedtax)
-      fedded=min(fedded,5000*d(7))
+c https://revisor.mo.gov/main/OneSection.aspx?section=143.171
+      fedded=min(fedded,5000d0*max(1d0,d(7)))
       deduc=max(xitded,deduc)+max(0d0,fedded)
 
       dedtot=deduc+exemp+pended+ssaxmp
@@ -692,45 +784,19 @@ c        calculate MO income tax for each spouse
          if(taxt+taxs.lt.statax) statax = taxt + taxs
       endif      
       taxbc=statax
-c Property tax credit                                                           
-      pcred=0.                                                                  
-      ded = 0.                                                                  
-      hy1=d(159)-.0015d0                                                             
-c married people have preferences                                               
-      if(mst.eq.2) then                                                         
-         if(d( 51).gt.0.) hy1 = max(0.0d0,hy1-4000.)            
-         if(d(160).gt.0.) hy1 = max(0.0d0,hy1-2000)        
-      endif                                                                     
-      base = 14300.                                                           
-      ymax1 = ymax(law)                                                         
-      pmax1 = 750                                                         
-      if(d(51).gt.0.) then                                   
-c owners have preferences since 2008                                            
-         ymax1 = 30000.                                                          
-         pmax1 = 1100.                                                           
-         number = 54                                                             
-      endif                                                                     
-c                                                                               
-      ptcmax=min(d(51)+.2*d(160),750d0)                                
-
-      if(d(9).gt.0.d0.and.ptcmax.gt.0.d0) then
-         excessy = max(0.d0, hy1 - base)
-         step = 300.d0
-         if(extnd(88).eq.1.) then 
-            steps = ceiling(excessy / step)
-            poamt = 0.0625d-2 * steps * hy1
-         else
-            poamt=.0625d-2*hy1
-         endif
-         pcred = max(0.d0, ptcmax - poamt)
-      endif
       earncr=0
 
-      if(law.ge.2023.and.c(179).lt.disqa(law)) then 
-         if(law.eq.2023) then  
-            earncr=min(statax,.1*c(59))
-         elseif(law.ge.2024) then
-            earncr=min(statax,.2*c(59))
+c MO-WFTC line 2. Check the restored filing status even when
+c option 49 removed it for the federal EIC. From 2024 MO-1040
+c also lists claimed dependents as a separate filing status.
+      if(law.ge.2023.and.sep.eq.1.and.
+     &   (law.eq.2023.or.d(105).eq.0d0)) then
+         if(c(179).lt.disqa(law)) then
+            if(law.eq.2023) then
+               earncr=min(statax,.1*c(59))
+            else
+               earncr=min(statax,.2*c(59))
+            endif
          endif
       endif
       credit = pcred+earncr                         

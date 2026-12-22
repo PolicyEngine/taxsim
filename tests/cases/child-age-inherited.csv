@@ -1,0 +1,53 @@
+taxsimid,year,state,mstat,page,depx,age1,age2,age3,pwages,childcare,nonprop,opt1,opt1v,idtl,sage,age4,swages,ssemp,pui,psemp,intrec,pensions
+# 5000 v3 c5000, siitax main / head / law. IA 2009 §§422.12B-C, IRA in nonprop (#267) and continuous EIC. -1001 / -990.50 / -1019.20.
+5000,2009,16,1,12,2,6,12,0,12000,3000,-1000,0,0,2,0,0,0,0,0,0,0,0
+# 15000 v3 c15000, siitax main / head / law. IA 2009 same AGI without IRA, continuous EIC. -1001 / -990.50 / -991.20.
+15000,2009,16,1,12,2,6,12,0,11000,3000,0,0,0,2,0,0,0,0,0,0,0,0
+# 203 v3 d3, v38 main / head / law. DC 2025 §47-1806.15(a)(3), fourth birthday in November. 64 / 0 / 1000.
+203,2025,9,1,4,1,4,0,0,100000,1000,0,0,0,2,0,0,0,0,0,0,0,0
+# 204 v3 d4, v38 main / head / law. DC 2025 same taxable income, three at year end. 1064 / 1000 / 1000.
+204,2025,9,1,3,1,3,0,0,100000,1000,0,0,0,2,0,0,0,0,0,0,0,0
+# 5001 v3 e5001. NE 2025 Forms 2441N and 1040N. $350 care plus $340 continuous EIC gives -$690.
+5001,2025,28,1,17,2,6,18,0,10000,1000,0,0,0,2,0,0,0,0,0,0,0,0
+# 15001 v3 e15001, siitax main / head / law. NE 2025 same AGI without care. -400 / -340 / -341.
+15001,2025,28,1,17,2,6,18,0,10000,0,0,0,0,2,0,0,0,0,0,0,0,0
+# 101 v3 f101, v38 main / head / law. IA 2009 §§422.7, 422.12C, UI add-back. 228.90 / 227.50 / 262.50.
+101,2009,16,2,12,1,12,0,0,3400,1000,0,0,0,2,12,0,3400,0,3000,0,0,0
+# 102 v3 f102, v38 main / head / law. IA 2009 wages at the same $9800 net income. 262.50 / 262.50 / 262.50.
+102,2009,16,2,12,1,12,0,0,6400,1000,0,0,0,2,12,0,3400,0,0,0,0,0
+# 103. IA 2009 §§422.7, 422.12C. Retaining the SE deduction gives $9,888.05675 and a $262.50 care credit, as in row 104.
+103,2009,16,1,12,1,12,0,0,7100,1000,0,0,0,2,0,0,0,0,0,3000,0,0
+# 104 v3 f104, v38 main / head / law. IA 2009 wages at the same $9888.05675 net income. 262.50 / 262.50 / 262.50.
+104,2009,16,1,12,1,12,0,0,9888.05675,1000,0,0,0,2,0,0,0,0,0,0,0,0
+# 1 v3 g1, siitax main / head / law. MA 2024 Acts 2023 c.50, supported senior omitted. -435.20 / 0 / -440.
+1,2024,22,1,17,2,18,66,0,3200,0,0,0,0,2,0,0,0,0,0,0,0,0
+# 2 v3 g2, siitax main / head / law. MA 2024 control, dependent aged 60. -435.20 / 0 / 0.
+2,2024,22,1,17,2,18,60,0,3200,0,0,0,0,2,0,0,0,0,0,0,0,0
+# 3 v3 g3, siitax main / head / law. MA 2024 senior with 19-year-old nonstudent. 0 / 0 / -440.
+3,2024,22,1,17,2,19,66,0,3200,0,0,0,0,2,0,0,0,0,0,0,0,0
+# 4 v3 g4, siitax main / head / law. KS 2025 Notice 25-07, omitted birth exemption. 1744.41 / 1792 / 1663.
+4,2025,17,1,18,2,0.5,18,0,55981,0,0,0,0,2,0,0,0,0,0,0,0,0
+# 5 v3 g5, siitax main / head / law. KS 2025 one-year-old control. 1744.41 / 1792 / 1792.
+5,2025,17,1,18,2,1,18,0,55981,0,0,0,0,2,0,0,0,0,0,0,0,0
+# 6 v3 g6, siitax main / head / law. KS 2025 newborn with 19-year-old nonstudent. 1792 / 1792 / 1663.
+6,2025,17,1,18,2,0.5,19,0,55981,0,0,0,0,2,0,0,0,0,0,0,0,0
+# 7 v3 g7, siitax main / head / law. CA 2024 FTB 3514 table at $201.31. -77 / -68.45 / -77.
+7,2024,5,1,18,3,14,15,18,201.31,0,0,0,0,2,0,0,0,0,0,0,0,0
+# 8 v3 g8, siitax main / head / law. CA 2024 nonstudent at $201.31. -68.45 / -68.45 / -77.
+8,2024,5,1,18,3,14,15,19,201.31,0,0,0,0,2,0,0,0,0,0,0,0,0
+# 10 v3 g10, siitax main / head / law. CO 2025 DR 0104CN, $51000 band and tax table, option 88. -1151.95 / -487.50 / -889.
+10,2025,6,1,18,2,5,18,0,51000,0,0,88,1,2,0,0,0,0,0,0,0,0
+# 11 v3 g11, siitax main / head / law. CO 2025 option 88 control, nonstudent. -487.50 / -487.50 / -889.
+11,2025,6,1,18,2,5,19,0,51000,0,0,88,1,2,0,0,0,0,0,0,0,0
+# 20 v3 g20, siitax main / head / law. CO 2025 default control, nonstudent. -532.50 / -532.50 / -889.
+20,2025,6,1,18,2,5,19,0,51000,0,0,0,0,2,0,0,0,0,0,0,0,0
+# 21 v3 g21, siitax main / head / law. CA 2024 FTB 3514 table at $201. -76.88 / -68.34 / -77.
+21,2024,5,1,18,3,14,15,18,201,0,0,0,0,2,0,0,0,0,0,0,0,0
+# 22 v3 g22, siitax main / head / law. CA 2024 nonstudent at $201. -68.34 / -68.34 / -77.
+22,2024,5,1,18,3,14,15,19,201,0,0,0,0,2,0,0,0,0,0,0,0,0
+# 24 v3 g24, siitax main / head / law. CO 2025 DR 0104CN, $51000 and tax table, default. -1196.95 / -532.50 / -889.
+24,2025,6,1,18,2,5,18,0,51000,0,0,0,0,2,0,0,0,0,0,0,0,0
+# 5421 v3 g5421, siitax main / head / law. NE 2016 Forms 1040N and 2441N, EIC and care rounding. -58.89 / -57.98 / -59.
+5421,2016,28,1,16,3,19,11,17,151,1000,0,27,1,2,0,0,0,0,0,0,0,5000
+# 5422 v3 g5422, siitax main / head / law. NE 2016 nonstudent at same AGI. -57.98 / -57.98 / -59.
+5422,2016,28,1,16,3,19,11,19,151,1000,0,27,1,2,0,0,0,0,0,0,0,5000

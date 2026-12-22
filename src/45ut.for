@@ -9,14 +9,101 @@
       return
       end
 
+c TC-40 line 17 (2009 line 16), single/separate, joint, head.
+c A dependent uses the single threshold.
+      double precision function utphase(law,mst)
+      implicit double precision (A-H,O-Z)
+      real phase(3,2008:2025)
+      data phase/
+     8 12000,24000,18000,
+     9 12511,25022,18767,
+     & 12535,25070,18802,
+     1 12720,25440,19080,
+     2 13029,26058,19543,
+     3 13363,26726,20045,
+     4 13590,27180,20385,
+     5 13805,27610,20707,
+     6 13867,27734,20801,
+     7 13978,27956,20968,
+     8 14256,28512,21384,
+     9 14601,29202,21902,
+     & 14879,29758,22318,
+     1 15095,30190,22643,
+     2 15548,31096,23322,
+     3 16742,33484,25114,
+     4 17652,35304,26478,
+     5 18213,36426,27320/
+      utphase=filing(mst,phase(1,law),phase(2,law),
+     &               phase(3,law),phase(1,law))
+      return
+      end
+
+c TC-40 line 14. Read the elected federal Schedule A, even when
+c option 79 selects a different year for the Utah instructions.
+      double precision function utline14(d,c,law)
+      implicit double precision (a-h,o-z)
+      dimension d(255),c(255)
+      common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
+     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
+      utline14=0d0
+      i49=int(extnd(49))
+c A sales tax election or an omitted payment leaves line 14 blank.
+      if(c(208).gt.0d0.or.i49.eq.50.or.d(50).le.0d0) return
+
+      if(d(101).ge.2018d0) then
+c Schedule A lines 5b and 5c after the federal option 49 omission.
+         realty=d(51)
+         personal=d(54)
+         if(i49.eq.51) realty=0d0
+         if(i49.eq.54) personal=0d0
+c The federal year can supply a higher sales tax than the state
+c pass. Check line 5d, allowing for separate scaling in statax.
+         total=realty+d(50)+personal
+         if(abs(c(217)-total).gt.4d0*epsilon(total)*total) return
+c For 2025 or a shift to HB 359, deduct only the income tax
+c left in line 5e after property taxes.
+         allowed=max(0d0,c(215)-realty-personal)
+      else
+c Before 2018, Schedule A line 5 excludes property. A larger
+c c(215) than c(217) means actual sales tax won the election.
+         if(c(215).ne.c(217)) return
+         allowed=c(215)
+c The line 14 worksheet prorates the itemized deduction limit.
+         if(c(35).gt.0d0) allowed=allowed*(1d0-c(34)/c(35))
+      endif
+
+c Utah Code 59-10-1018(1) uses reported income tax up to $10,000
+c for all filers in 2018-24, even when federal line 5e is smaller.
+      if(law.ge.2018.and.law.le.2024) then
+         utline14=min(10000d0,d(50))
+      else
+         utline14=allowed
+      endif
+      end
+
+c TC-40 lines 11-20. Phase out against Utah taxable income.
+      double precision function utcredit(d,c,law,exemp,taxinc)
+      implicit double precision (a-h,o-z)
+      dimension d(255),c(255)
+      if(c(26).gt.0d0) then
+         xl13=exemp+c(24)
+         xl14=utline14(d,c,law)
+      else
+         xl13=exemp+c(3)
+         xl14=0d0
+      endif
+      xl15=xl13-xl14
+      xl17=utphase(law,int(d(2)))
+      xl18=max(0d0,taxinc-xl17)
+      utcredit=max(0d0,.06d0*xl15-.013d0*xl18)
+      end
+
       subroutine uttax77(d,c,statax,law)                                  
-c rate from str 13mar2024 guessed at aif08,aif21,xmp,ylow
+c rate from str 13mar2024 guessed at aif21,xmp,ylow
       implicit double precision (A-H,O-Z)                                       
       integer sep                                                               
       logical in
       parameter(last=2025,las=1)
-      common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
-     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
      &earncr,credit,rt,taxbc,rebate,solcrd,ctc,gcred,amt,fedtax,
      &rcred,refcrd,taxinh,taxinw,stath,statw
@@ -24,7 +111,7 @@ c rate from str 13mar2024 guessed at aif08,aif21,xmp,ylow
       dimension tabs(2,7),tabm(2,6),tab82(2,6),tab88(2,6),tabm88(2,6)           
       dimension tab96(2,6),tabm96(2,6),tab97(2,6),tabm97(2,6)                   
       dimension tab01(2,6),tabm01(2,6)                                          
-      dimension tab06(2,6),tabm06(2,6),aif08(2008:last)                         
+      dimension tab06(2,6),tabm06(2,6)
       dimension pnsion(1977:2007,2),percen(1977:2007),                          
      & xmp(2018:last),rate(2018:last)                                           
       dimension msi(7),ylow(3,2008:last)
@@ -35,10 +122,6 @@ c "social security credit worksheet" single/30000
       data xmp/565.d0,579.d0,590.d0,1750.d0,1802.d0,1941d0,
      & 2046d0,las*2111d0/                                    
       data rate/4*.0495d0,.0485d0,.0465d0,.0455d0,las*.045d0/ 
-c aif08 taxpayer tax credit thres is (line 17 of tc-40)/12000
-      data aif08/1.0d0,1.0426d0,1.0446d0,1.06d0,1.0857d0,1.114d0,               
-     4  1.1325d0,1.1504d0,1.1556111d0,1.164833d0,1.188d0,1.21675d0,             
-     &  1.2399d0,1.258d0,1.299d0,1.3952d0,1.471d0,las*1.5177d0/                                                       
       data aif92/                                                               
      &     1.0d0,  1.0525d0, 1.0845d0, 1.118d0 , 1.1470d0, 1.1795d0,            
      &   1.212d0,  1.245d0 , 1.2660d0, 1.2895d0, 1.3295d0, 1.373d0 ,            
@@ -83,8 +166,12 @@ c aif08 taxpayer tax credit thres is (line 17 of tc-40)/12000
       data tabm06/                                                              
      &   2000.0d0, 2.3d0 ,  4000.0d0, 3.3d0 ,  6000.0d0, 4.2d0,                 
      &   8000.0d0, 5.2d0 , 11000.0d0, 6.0d0 ,     1.e20, 6.980d0/               
+c Utah SB 9 of 1979 raised the age 65 cap starting in 1980.
+c https://tax.utah.gov/commission/decision/02-0902.pdf#page=7
+c https://files.tax.utah.gov/tax/esu/history/history.pdf#page=201
       data pnsion/                                                              
-     &   10*4800.0d0,2500.0d0,20*4800.0d0,10*6000.0d0,3600.0d0,6000.0d0,        
+     &   10*4800d0,2500d0,20*4800d0,
+     &   3*4800d0,7*6000d0,3600d0,6000d0,
      &   19*7500.0d0/            
 c Qualified Exempt Taxpayer Worksheet
       data ylow/
@@ -156,7 +243,11 @@ c Federal Tax deduction
      &    c(58))*percen(law)                                               
 c State Tax refund included in Federal Income                                   
          stref=d(22)                                                         
-c Retirement income deduction                                                   
+c Retirement limits are per filer. A dependent has d(7)=0.
+c UT HB 103 (1987) and UT Code 59-10-114(3)(a).
+c https://files.tax.utah.gov/tax/esu/history/history.pdf#page=205
+c https://le.utah.gov/~2005/bills/hbillenr/HB0102.pdf#page=23
+         filers = max(1.d0,d(7))
          retded = 0.                                                            
          nold = int(d(9))                                                    
          divren = d(12)+d(14)+d(73)                                    
@@ -173,7 +264,7 @@ c if a taxpayer or both a taxpayer and his wife are under the age 65,
 c they are eligible for retirement income deduction only if they have           
 c qualifying income                                                             
                quainc = min(retinc,pnsion(law,1))                               
-               retded = max(0.0d0,-.5*ret + d(7)*quainc)                     
+               retded = max(0.0d0,-.5*ret + filers*quainc)
             else if(nold.eq.1) then                                             
                retded = max(0.0d0,-.5*ret + pnsion(law,2))                      
             else if(nold.eq.2) then                                             
@@ -188,12 +279,12 @@ c qualifying income
             retinc = d(20)+d(72)+c(79)+                              
      &       divren*min(1.0d0,d(9))                                          
             if(nold.eq.0) then                                                  
-               retded=twn(retinc,0.0d0,d(7)*pnsion(law,1))                   
+               retded=twn(retinc,0.0d0,filers*pnsion(law,1))
             else if(nold.eq.1) then                                             
-               retded=twn(retinc,0.0d0,pnsion(law,2)+(d(7)-1)                
+               retded=twn(retinc,0.0d0,pnsion(law,2)+(filers-1)
      &          *pnsion(law,1))                                                 
             else                                                                
-               retded=twn(retinc,0.0d0,d(7)*pnsion(law,2))                   
+               retded=twn(retinc,0.0d0,filers*pnsion(law,2))
             endif                                                               
          endif                                                                  
 c State Tax Declaration Phaseout                                                
@@ -204,7 +295,9 @@ c State Tax Declaration Phaseout
                xlin4=max(0.0d0,d(49)-.075*ag)                                
                xlin8=d(50)+d(51)+d(46)                                 
                xlin11=d(53)                                                  
-               xlin12=d(56)+d(53)+d(57)                                
+c Section 68(c)(2) excludes investment interest from the
+c deductions used to prorate the state income tax reduction.
+               xlin12=d(56)+d(53)
                xlin16=d(58)+d(59)+d(60)                                
                xlin17=max(0.0d0,d(61)-.1*ag)                                 
                xlin18=d(26)                                                  
@@ -286,42 +379,8 @@ c  xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
          if(law.ge.2018) rt = rate(law)                                         
          statax = rt * taxinc                                                   
          taxbc=statax
-c Taxpayer tax credit -- nonrefundable 2025 line numbers
-c xl15 itemized deductions other than UT state income tax or
-c      zbr before additional senior deduction
-c xl16 credit before phaseout
-c xl17 start of phaseout
-c xl18 income subject to phaseout
-c xl19 phaseout amount
-c credtx taxpayer tax credit                                          
-         credtx=0.d0 
-         if(c(26).gt.0.d0) then                                            
-            xl13=c(24)+exemp                                            
-            if(law.le.2017) then    
-               xl15 = max(0.0d0,xl13)
-            else if(law.ge.2018) then                                           
-               d50=d(50)
-               c24=c(24)
-               call nlaw(d,law)
-               xl14=c24-c(24)
-               d(50)=d50
-               call nlaw(d,law)
-            endif  
-            xl15=xl13-xl14
-         else 
-            xl13=c(3)+exemp
-            xl15=xl13
-         endif                                                                  
-         xl16 = max(0d0,.06*xl15)
-         if(mst.eq.4.or.mst.eq.7) then                                          
-            xl17 = 18000.*aif08(law)                                             
-         else                                                                   
-            xl17 = 12000.*aif08(law)*d(7)                                     
-         endif             
-         xl18=max(0d0,agi-xl17)                    
-         xl19 = .013d0*xl18
-         credtx=max(0d0,xl16-xl19)
-         
+         credtx=utcredit(d,c,law,exemp,taxinc)
+
 c Retirement credit
          ibyr1=99999
          ibyr2=99999
@@ -383,18 +442,16 @@ c Child Tax Credit
       return                                                                    
       end                                                                       
       subroutine uttax21(d,c,statax,law)                                  
-c rate from str 13mar2024 guessed at aif08,aif21,xmp,ylow
+c rate from str 13mar2024 guessed at aif21,xmp,ylow
       implicit double precision (A-H,O-Z)                                       
       integer sep                                                               
       logical in
       parameter(last=2025,las=1)
-      common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
-     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
      &earncr,credit,rt,taxbc,rebate,solcrd,ctc,gcred,amt,fedtax,
      &rcred,refcrd,taxinh,taxinw,stath,statw
       dimension d(255),c(255)
-      dimension aif08(2021:last),xmp(2021:last),rate(2021:last)                                           
+      dimension xmp(2021:last),rate(2021:last)
       dimension msi(7),ylow(3,2021:last)
 c "social security credit worksheet" single/30000
       dimension aif21(2021:last)
@@ -403,9 +460,6 @@ c "social security credit worksheet" single/30000
       data xmp/
      1 1750.d0,1802.d0,1941d0,2046d0,las*2111d0/                                    
       data rate/.0495d0,.0485d0,.0465d0,.0455d0,las*.045d0/ 
-c aif08 taxpayer tax credit thres is (line 17 of tc-40)/12000
-      data aif08/
-     1 1.258d0,1.299d0,1.3952d0,1.471d0,las*1.5177d0/                                                       
 
 c Qualified Exempt Taxpayer Worksheet
       data ylow/
@@ -444,36 +498,7 @@ c Exemptions
       rt = rate(law)                                         
       statax = rt * taxinc                                                   
       taxbc=statax
-c Taxpayer tax credit -- nonrefundable 2025 line numbers
-c xl15 itemized deductions other than UT state income tax or
-c      zbr before additional senior deduction
-c xl16 credit before phaseout
-c xl17 start of phaseout
-c xl18 income subject to phaseout
-c xl19 phaseout amount
-c gcred taxpayer tax credit                                          
-      if(c(26).gt.0.d0) then                                            
-         xl13=c(24)+exemp                                            
-         d50=d(50)
-         c24=c(24)
-         call nlaw(d,law)
-         xl14=c24-c(24)
-         d(50)=d50
-         call nlaw(d,law)
-         xl15=xl13-xl14
-      else 
-         xl13=c(3)+exemp
-         xl15=xl13
-      endif                                                                  
-      xl16 = max(0d0,.06*xl15)
-      if(mst.eq.4.or.mst.eq.7) then                                          
-         xl17 = 18000.*aif08(law)                                             
-      else                                                                   
-         xl17 = 12000.*aif08(law)*d(7)                                     
-      endif             
-      xl18=max(0d0,agi-xl17)                    
-      xl19 = .013d0*xl18
-      gcred=max(0d0,xl16-xl19)
+      gcred=utcredit(d,c,law,exemp,taxinc)
 
 c Retirement credit
       ibyr1=99999
@@ -525,7 +550,10 @@ c (2025 ch 407, retrospective to 2025).
       if(law.ge.2024) then
          ncage=4
          if(law.ge.2025) ncage=6 
-         if(numlt(ncage,d).ge.1) then
+c A section 24(h)(4) other dependent also meets the credit
+c requirement. Apply Utah's age limit to the original ages.
+         nkids=ndeplt(ncage,d)
+         if(nkids.ge.1) then
 c 59-10-1047(4): joint 54000, single or HOH 43000, separate 27000
             if(mst.eq.2) then 
                exc=max(0d0,agi-54000d0)
@@ -534,7 +562,7 @@ c 59-10-1047(4): joint 54000, single or HOH 43000, separate 27000
             else
                exc=max(0d0,agi-43000d0)
             endif 
-            ctc=max(0d0,1000*numlt(ncage,d)-.1*exc)
+            ctc=max(0d0,1000*nkids-.1*exc)
          endif
       else
          ctc=0d0

@@ -1,14 +1,16 @@
 
-      subroutine check(lawyr,idtl,mtr,x,nx,data,vars)
+      subroutine check(lawyr,idtl,mtr,x,nx,data,vars,ifipsoi)
       implicit double precision(a-h,o-z)
-      parameter(last=2026)
+c Last law year that TAXSIM accepts. PolicyEngine covers later years
+c (PolicyEngine/taxsim#46). The cccage/ctcage/eicage arrays in
+c taxsim.for end at 2025, so later years must not reach them.
+      parameter(last=2025)
       dimension x(nx),data(255)
       character(len=20) states(0:55)
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
-      common/newshr/comnew(255)
       common/parms/exist,uparms
-      character(len=8) mslab(8)
+      character(len=8) mslab(0:8)
       logical in,exist
       dimension idtla(0:7)
       character(len=1024) uparms
@@ -18,9 +20,13 @@
       common/cstates/states
       common/comexe/isexe,agevars,depvars,ispuf
       logical isexe,agevars,depvars,ispuf
+      logical has6,has13,has17,has18
+      common/depcols/has6,has13,has17,has18
       character(len=16) vars(2,nx)
       character(len=10) cdatev
-      data mslab/'Single','Married',' ','HoH',3*' ','Separate'/
+      integer depidx(4)
+      data depidx/37,8,9,10/
+      data mslab/' ','Single','Married',' ','HoH',3*' ','Separate'/
       if(idtl.eq.5) then
         if(data(100).lt.0)write(*,6)(x(i),i=1,nx)
 6       format(100(10f8.0/))
@@ -28,8 +34,6 @@
         write(*,*)
      & "NBER TAXSIM @(#) $Version of: " , cdatev,' With TCJA',
      & ' and BBB.'
-        lawyr=-99
-        call statax(data,lawyr,comnew)
         
 c        if(uparms(9:9).ne."/") then 
 c           write(*,'(a)')'User modifications to tax law'
@@ -42,18 +46,18 @@ c        endif
          iext1 = int(x(4))
         if(mtr.eq.85) then
           write(*,*) 'Marginal tax rate wrt taxpayer earnings.'
+        elseif(mtr.eq.11) then
+          write(*,*) 'Marginal tax rate wrt combined wages.'
         elseif(mtr.eq.17) then
-          write(*,*) 'Marginal tax rate wrt non-wage income.'
+          write(*,*) 'Marginal tax rate wrt self-employment income.'
         elseif(mtr.eq.86) then
           write(*,*) 'Marginal tax rate wrt spouse earning.'
         elseif(mtr.eq.70) then
           write(*,*) 'Marginal rate wrt long-term gains.'
         elseif(mtr.eq.56) then
           write(*,*) 'Marginal rate wrt Mortgage Interest Paid.'
-        elseif(mtr.eq.56) then
-          write(*,*) 'Marginal rate wrt Other deductions.'
         else
-          write(*,*) 'Marginal rate not requested.'
+          write(*,*) 'Marginal rate for mtr code',mtr
         endif
       endif
 
@@ -74,30 +78,48 @@ c        endif
          write(*,*) 'TAXSIM: Bad value for mstat',data(2)
          ierr=3
       endif
-      if(lawyr.ge.1998) then
-c drf april 2023
-         if(.not.lawyr.eq.2021.and.data(207).gt.data(208)) then
+c Bound dep6, dep13, dep17 and dep18 by depx in every year, before
+c comparing age bands. Omitted CSV fields are zero.
+      if(depvars) then
+         do j=1,4
+            i=depidx(j)
+            if(x(i).gt.x(7)) then
+               write(*,*) 'TAXSIM: ',trim(vars(1,i)),
+     &            ' exceeds depx:',x(i),x(7)
+               ierr=7
+            endif
+         enddo
+      elseif(data(203).gt.data(8)) then
+         write(*,*) 'TAXSIM: More EIC eligible than depx value ',
+     & int(data(203)),int(data(8))
+         write(*,*) 'TAXSIM: Compare depx, or dep17, dep18 '
+     &    ,'to age1..age9 variables.'
+         ierr=7
+      endif
+      if(ierr.eq.0.and.lawyr.ge.1998.and.lawyr.le.last) then
+c Compare against the next supplied wider count. An omitted column
+c cannot impose a zero limit on a narrower one.
+         eiclim=data(203)
+         ctclim=data(208)
+         if(depvars) then
+            if(.not.has18) eiclim=data(8)
+            if(.not.has17) ctclim=eiclim
+         endif
+         if(lawyr.ne.2021.and.data(207).gt.ctclim) then
             write(*,*) 'TAXSIM: More CCC elegible than CTC elegible'
-     &     ,data(207),data(208),lawyr
+     &     ,data(207),ctclim,lawyr
          write(*,*) 'TAXSIM: Compare depx, or dep17, dep18 '
      &    ,'to age1..age9 variables.' 
             ierr=5
          endif
 
-         if(data(208).gt.data(203)) then
+         if(data(208).gt.eiclim) then
             write(*,*) 'TAXSIM: More CTC elegible than EIC elegible'
-     &     ,data(208),data(203)
+     &     ,data(208),eiclim
          write(*,*) 'TAXSIM: Compare depx, or dep17, dep18 '
      &    ,'to age1..age9 variables.' 
            ierr=6
          endif
-      endif
-      if(data(203).gt.data(8)) then
-         write(*,*) 'TAXSIM: More EIC eligible than depx value ',
-     & int(data(203)),int(data(8))
-         write(*,*) 'TAXSIM: Compare depx, or dep17, dep18 '
-     &    ,'to age1..age9 variables.' 
-         ierr=7
       endif
 
       if(data(8).gt.15.or.data(208).gt.25) then
@@ -166,8 +188,27 @@ c      endif
           ierr=15
       endif
 
-      if(data(6).ne.0.d0.and.
-     &   (x(2).lt.1977)) then
+c Codes 1-56 map to SOI codes, with 0 for unassigned codes. IPUMS
+c codes 57-86 (state groups, Puerto Rico) name no single state, so
+c they leave the state unspecified. An error stops the whole run.
+      ifipsoi = 0
+      if(in(int(x(55)),1,56)) ifipsoi = ifip2irs(int(x(55)))
+      if(x(3).eq.0.and.(x(55).lt.0.or.x(55).gt.86)) then
+         write(*,*) 'TAXSIM: ',x(55),' is not a valid FIPS state code'
+         write(*,*)'TAXSIM:',
+     &     'https://usa.ipums.org/usa-action/variables/STATEFIP'
+         ierr=20
+      elseif(in(int(x(55)),1,56).and.x(3).ne.0.and.
+     &       x(3).ne.ifipsoi) then
+         write(*,*) 'TAXSIM: State and statefip disagree.',x(3),x(55)
+         ierr=21
+      endif
+
+c The state loop has not set data(6) yet. Check this row's SOI
+c request (including -1 for all states) or state FIPS code.
+c Option 79 shifts the year that tcalc2 passes to statax.
+      if(lawyr+int(extnd(79)).lt.1977.and.
+     &   (x(3).ne.0.or.in(int(x(55)),1,56))) then
          write(*,*) 'TAXSIM: State tax calculator available 1977+ only'
          ierr=16
       endif
@@ -177,23 +218,11 @@ c      endif
           write(*,*) 'TAXSIM: See http://taxsim.nber.org/statesoi.html'
           ierr=18
       endif
-   
-
-      if(x(3).eq.0.and.(x(55).lt.0.or.x(55).gt.86)) then
-      write(*,*) 'TAXSIM: ',x(55),' is not a valid FIPS state code'
-      write(*,*)'TAXSIM:',
-     &  'https://usa.ipums.org/usa-action/variables/STATEFIP'
-      ierr=20
-      endif
-
-      if(in(int(x(55)),1,56).and.x(3).ne.0.d0) then 
-        write(*,*)'TAXSIM: State and statefip both nonzero.',x(3),x(55)
-        ierr=21
-      endif
 
       if(x(4).ne.2d0) then 
-c        if(x(11)*x(12).ne.0) then
-        if(x(12)+abs(x(31))+abs(x(32))+x(36)+abs(x(54)).ne.0d0) then
+c Test each amount so a wage or business loss cannot offset income.
+        if(x(12).ne.0d0.or.x(54).ne.0d0.or.x(31).ne.0d0.or.
+     &     x(32).ne.0d0.or.x(36).ne.0d0) then
            write(*,*) 'TAXSIM: Secondary wage ',x(12)
            write(*,*) 'TAXSIM: Secondary SE '  ,x(54)
            write(*,*) 'TAXSIM: Secondary QBI,SSBI ',x(31),x(32)
@@ -215,6 +244,15 @@ c        if(x(11)*x(12).ne.0) then
           write(*,*)'TAXSIM: idtl=',idtl, 'is not one of 0,2-6'
           ierr=24
       endif
+c Match the subscript guard in taxsim before truncating to an integer.
+      do ii=39,41,2
+         if(x(ii).gt.ubound(extnd,1).or.x(ii).ne.dnint(x(ii))) then
+            write(*,*) 'TAXSIM: Unsupported option ',trim(vars(1,ii)),
+     &                 ' = ',x(ii)
+            ierr=25
+         endif
+      enddo
+      if(ierr.eq.25) goto 17
       do 10 i=4,nx
          if(x(i).lt.0.and.vars(2,i).eq."P") then
             ierr=-1
@@ -252,7 +290,7 @@ c8     write(*,*) 'TAXSIM: Record ID                :',int(x(1))
      &    states(min(55,int(x(3))))
         elseif(x(55).gt.0.) then
           write(*,4) ' 3. State (FIPS code):        ',int(x(55)),
-     &    states(ifip2irs(int(x(55))))
+     &    states(ifipsoi)
         else
           write(*,4) ' 3. State not specified'
         endif
@@ -260,10 +298,12 @@ c8     write(*,*) 'TAXSIM: Record ID                :',int(x(1))
         write(*,1) ' 4. Marital Status:        ',  x(4),mslab(ms)
         write(*,2) ' 5. Age (Txpyr/Spouse):    ',  x(5),x(6)
         write(*,2) ' 6. Dependent Exemptions:  ',  x(7)
-        write(*,7) ' 7. Dependent Ages         ',  
-     &     (int(x(ii)),ii=43,42+int(x(8)))
+c Only age1 through age10 exist, even when dep13 is larger.
+        nages=int(min(x(8),10d0))
+        write(*,7) ' 7. Dependent Ages         ',
+     &     (int(x(ii)),ii=43,42+nages)
         write(*,7) '    Birth years            ',
-     &     (int(x(2)-x(ii)),ii=43,42+int(x(8)))
+     &     (int(x(2)-x(ii)),ii=43,42+nages)
         write(*,7) ' 8. #deps for CCC/CTC/EIC: ',  int(data(207)),
      &     int(data(208)),int(data(203))
         write(*,2) ' 9. Wages (Txpyr/Spouse):  ',  x(11),x(12)
@@ -291,6 +331,10 @@ c8     write(*,*) 'TAXSIM: Record ID                :',int(x(1))
      &    '29. opt1/value:              ',x(39),x(40)
         if(x(42).gt.0) write(*,2) 
      &    '30. opt2/value:              ',x(41),x(42)
+        if(x(56).ne.0) write(*,2)
+     &    '31. Cash gifts (charcash): ',x(56)
+        if(x(57).ne.0) write(*,2)
+     &    '32. Property (charprop):   ',x(57)
       endif
       if(ierr.ne.0) stop 1
       return

@@ -15,6 +15,20 @@ c +1 617-617-682-6204
 
 c feenberg@nber.org
 
+c Household income for d(159). The marginal pass can also use
+c this calculation when the increment is not all income.
+      double precision function hhincome(d)
+      implicit double precision(a-h,o-z)
+      dimension d(255)
+      hhincome = d(11) + d(12)  + d(19)  + d(20)
+     &          + d(82)  + d(91)  + d(41)
+     &          + d(14) + d(23)
+     &          + max(0d0,
+     &            d(211) + d(213)  + d(214)
+     &          + d(215) + d(212)) + d(17) + d(79)
+     &          + max(d(68)+d(70),0.d0)
+      end
+
       subroutine splithw(d,c,agih,agiw)
       implicit double precision(a-h,o-z)
       dimension d(255),c(255)
@@ -73,28 +87,6 @@ c function rup rounds a up to a multiple of h and non-negative if extnd88ne0
       return
       end
 
-      double precision function sern(d)
-c function sern returns lessor of earning taxpayer or spouse
-      implicit double precision(a-h,o-z)
-      common/mrhc/mrh
-      dimension d(255)
-      if(mrh.eq.1) then 
-         earnt = max(0.d0,d(85)+d(211)+d(212))
-         earns = max(0.d0,d(86)+d(214)+d(215))
-      else
-         earnt=d(85)
-         earns=d(86)
-      endif
-      
-      if(int(d(2)).eq.2.and.d(85)+d(86).gt.0.d0) then 
-         sern=min(earnt,earns)
-         return
-      else
-         sern=earnt
-      endif
-      return
-      end
-
       integer function itwn(i,imin,imax)
 c funtion itwn returns i between imin and imax
       itwn=min(imax,max(i,imin))
@@ -103,15 +95,24 @@ c funtion itwn returns i between imin and imax
 c                                                                               
 c  Subroutines from Statutil                                                    
 c                                                                               
-      double precision function socsec(data,comnew,law)                         
-c function socsec (obsolete) for fica tax calculation
-      implicit double precision (A-H,O-Z)                                       
-      dimension data(255),comnew(255),rate(1977:2025),ceil(1977:2029)           
-      data rate                                                                 
-     *      /      .0585d0,.0605d0,.0613d0,.0613d0,                             
-     *     .0665d0,.0670d0,.0670d0,.0700d0,.0705d0,                             
-     *     .0715d0,.0715d0,.0751d0,.0751d0,21*.0765d0,                          
-     *       2*.0565d0,13*.0765d0/                                              
+      double precision function socsec(data,comnew,law)
+      implicit double precision (a-h,o-z)
+      dimension data(255),comnew(255)
+c Use the state year for wages and the federal return for SE tax
+c (including an option 87 override) and Additional Medicare Tax.
+      socsec=wagefica(data,law)+comnew(175)+data(44)
+      if(law.ge.2013) socsec=socsec+comnew(180)
+      end
+
+      double precision function wagefica(data,law)
+c Employee FICA only. Option 79 can shift the state year, so the
+c federal total in c(190) need not use these rates or wage bases.
+      implicit double precision (a-h,o-z)
+      parameter(last=2026)
+      common/tratec/trate(1960:last)
+      common/hratec/hrate(1960:last)
+      common/himaxc/himax(1960:last)
+      dimension data(255),wage(2),ceil(1977:2029)
       data ceil                                                                 
      *     /       16500.d0, 17700.d0, 22900.d0, 25900.d0,                      
      *   29700.d0, 32400.d0, 35700.d0, 37800.d0, 39600.d0,                      
@@ -125,27 +126,25 @@ c function socsec (obsolete) for fica tax calculation
      *  142800.d0,147000.d0,153600.d0,159300.d0,165300.d0,                      
      *  171300.d0,177300.d0,183600.d0,190200.d0/                                
 c actual amounts through 2022 (03.21.2022)                                      
-      mst = int(data(2))                                                             
-      if(mst.eq.2) then                                                         
-         fica =  (min(data(85),ceil(law))+min(data(86),ceil(law)))*             
-     &              rate(law)   
-         if(data(85).gt.ceil(law))                                              
-     &   fica = fica + (data(85)-ceil(law))*.0145                               
-         if(data(86).gt.ceil(law))                                              
-     &   fica = fica + (data(86)-ceil(law))*.0145                               
-      else                                                                      
-         fica = min(data(11),ceil(law))*rate(law)                               
-         if(data(11).gt.ceil(law))                                              
-     &   fica = fica + (data(11)-ceil(law))*.0145                               
-      endif                   
-c      socsec =  fica + data(43)+data(44)                                       
-c c175 = setax in sstax                                                         
-       socsec =  fica + comnew(175)+data(44)                                    
-c Additional 0.9% Medicare Tax on Earned Income                                 
-       if(law.ge.2013) socsec = socsec + comnew(180)                            
-      return                    
-      end                                                                       
-                                                                                
+      if(int(data(2)).eq.2) then
+         wage=data(85:86)
+      else
+         wage(1)=data(11)
+         wage(2)=0d0
+      endif
+c Apply each earner's HI ceiling before splitting off wages above
+c the OASDI base. The two ceilings coincide through 1990. Only HI
+c applies up to its higher base in 1991-93 and without limit after.
+      iyr=min(last,law)
+      wage=max(0d0,wage)
+      if(iyr.le.1993) wage=min(himax(iyr),wage)
+      wagefica=trate(iyr)*sum(min(wage,ceil(law)))
+      do k=1,2
+         if(wage(k).gt.ceil(law)) wagefica=wagefica+
+     &      (wage(k)-ceil(law))*hrate(iyr)
+      enddo
+      end
+
       subroutine tplus(table,y,ntab,ii,statax,aif,data2,rt,data)                 
       implicit double precision (A-H,O-Z)                                       
 c aif=annual inflation factor if indexed,otherwise 1.                           
@@ -255,18 +254,14 @@ c table(1,i) threshold, table(2,i) amount up to threshold
       w=-1.d0                   
   210 continue
       if(extnd(30).eq.200)write(*,*)'unum',num,table(2,num)
-      if(num.eq.1) then                                                         
-         tablki = table(2,num)              
-      else if(num.lt.n) then                                                    
+c Above the last finite threshold, use the open-ended band's
+c amount even if more slots follow.
+      if(num.eq.1.or.table(1,num).gt.1d19) then
+         tablki = table(2,num)
+      else
          w=(y-table(1,num-1))/(table(1,num)-table(1,num-1))
-         if(table(2,num).gt.table(2,num-1)) then                                
-           tablki = (1-w)*table(2,num-1) + w*table(2,num)
-         else                                                                   
-           tablki = (1-w)*table(2,num) + w*table(2,num-1)
-         endif                        
-      else if(num.eq.n) then                                                    
-         tablki=table(2,n)                                   
-      endif 
+         tablki = (1-w)*table(2,num-1) + w*table(2,num)
+      endif
       if(int(extnd(88)).gt.0) tablki=table(2,num)
       return                                                                    
       end                                                                       
@@ -407,6 +402,15 @@ c     computes amount of federal disability exclusion
       end                                                                       
 c                                                                               
 c                                                                               
+c MI-1040CR and NY IT-214 use qualifying homestead taxes
+c even when the federal return takes the standard deduction.
+      double precision function d51()
+      implicit double precision (A-H,O-Z)
+      common/data51/paid
+      d51=paid
+      return
+      end
+
       double precision function renter(data,comnew)                             
       implicit double precision (A-H,O-Z)                                       
 c     determines whether a return with no property tax is likely to             
@@ -414,12 +418,16 @@ c     pay rent
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
      &earncr,credit,rt,taxbc,rebate,solcrd,ctc,gcred,amt,fedtax,
      &rcred,refcrd,taxinh,taxinw,stath,statw
+      common/data51/d51
       dimension data(255), comnew(255)                                          
       renter=0.                                                                 
 c      agi=max(0.0d0,comnew(2))                                                 
       y=data(11)+data(23)                                                       
       y=y+comnew(84)                                                            
-      if(data(51).lt.1.and.data(160).gt.0.) renter=1.                           
+c CA Form 540 tests the homeowners' exemption separately.
+c The CSV has no exemption flag. Using property tax as a proxy
+c excludes eligible tenants who paid possessory interest tax.
+      if(d51.lt.1.and.data(160).gt.0.) renter=1.
       return                  
       end
 

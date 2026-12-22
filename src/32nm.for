@@ -1,12 +1,14 @@
 
 
-      subroutine nmtax77(d,c,statax,law)                                  
+
+
+      subroutine nmtax77(d,c,statax,law,modagi,total)
 c Problem in 2022 for 10000 wages one dep, low income credit is off $40
 c cgded from20mar2024 guessed at exlow,eicr,chlim
-c guessed at 2024 lflate (for working family credit)
       implicit double precision (A-H,O-Z)
       parameter (last=2025,las=1)                                       
       logical in,in1825
+      common/data51/d51
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
      &earncr,credit,rt,taxbc,rebate,solcrd,ctc,gcred,amt,fedtax,
      &rcred,refcrd,taxinh,taxinw,stath,statw
@@ -17,10 +19,9 @@ c guessed at 2024 lflate (for working family credit)
       dimension d(255), c(255)                                          
       dimension food(1977:1989),exlow(2,2006:last),eicr(2007:last)              
       double precision low77(0:6,19),low81(0:6,21),low94(0:6,23),               
-     & low98(0:6,24),low21(0:6,24),low24(0:6,24,2024:last)
+     & low98(0:6,24),low21(0:6,24)
       double precision l77(2,19),l81(2,21),l94(2,23)
-      double precision l98(2,24),l21(2,24),l24(2,24)
-      dimension lflate(2021:2024),aif24(2024:last)
+      double precision nmlictr,aif24(2024:last)
       double precision med,medexp,modagi                                    
       integer sep                                                               
       dimension adf(1977:1994), tabs(2,19), tabm(2,19), tabsp(2,19)             
@@ -72,7 +73,8 @@ c exlow from form PIT-1 line 14 instructions
      4           36667.0d0,55000.0d0,                                           
      5           36667.0d0,55000.0d0/                                           
 c eicr from PIT-1 line 25 instructions. Called "working family Credit" in NM                                          
-      data eicr/.08d0,11*.1d0,4*.2d0,2*.25d0,las*.25d0/                                     
+      data eicr/.08d0,11*.1d0,2*.17d0,2*.2d0,
+     &          2*.25d0,las*.25d0/
       data tab77m/  2000.0d0, 0.80d0,  4000.0d0, 1.0d0,  6000.0d0,              
      & 1.40d0,  8000.0d0, 1.80d0,                                               
      & 10000.0d0, 2.20d0, 12000.0d0, 2.60d0, 14000.0d0, 3.0d0,                  
@@ -383,61 +385,9 @@ c Low income comphrehensive tax rebate form RC-5
      &36001.0d0,  15.0d0,  35.0d0,  40.0d0,  55.0d0,  65.0d0,  75.0d0,          
      & 1.e20,6* 0.0d0/                                                          
        
-      data low24/
-     &  1000, 218, 291, 364, 437, 510, 583,
-     &  1500, 246, 353, 454, 566, 639, 757,
-     &  2500, 246, 353, 454, 566, 639, 791,
-     &  7500, 246, 353, 454, 566, 639, 819,
-     &  8000, 230, 347, 437, 555, 645, 819,
-     &  9000, 207, 319, 420, 538, 645, 785,
-     & 10000, 190, 280, 381, 476, 572, 746,
-     & 11500, 162, 235, 308, 403, 499, 673,
-     & 13000, 145, 207, 263, 331, 409, 538,
-     & 14500, 129, 190, 246, 308, 353, 437,
-     & 16500, 117, 173, 207, 263, 319, 375,
-     & 18000, 112, 145, 185, 235, 280, 336,
-     & 19500, 100, 129, 162, 201, 246, 291,
-     & 21000,  89, 117, 157, 185, 207, 258,
-     & 23000,  89, 117, 157, 185, 207, 258,
-     & 24500,  84, 112, 134, 162, 190, 218,
-     & 26000,  72, 100, 129, 157, 173, 201,
-     & 27500,  61,  89, 117, 145, 157, 190,
-     & 29500,  56,  84, 112, 129, 145, 173,
-     & 31000,  44,  61,  89, 112, 129, 145,
-     & 32500,  39,  56,  72,  89, 112, 117,
-     & 34000,  28,  44,  56,  72,  89, 100,
-     & 36000,  16,  39,  44,  61,  72,  34,
-     &  1d20,  6*0d0,
-     &  1000, 224, 298, 373, 448, 522, 597,
-     &  1500, 252, 362, 465, 580, 655, 775,
-     &  2500, 252, 362, 465, 580, 655, 810,
-     &  7500, 252, 362, 465, 580, 655, 839,
-     &  8000, 235, 356, 448, 568, 660, 839,
-     &  9000, 212, 327, 431, 551, 660, 804,
-     & 10000, 195, 287, 390, 488, 586, 764,
-     & 11500, 166, 241, 316, 413, 511, 689,
-     & 13000, 149, 212, 270, 339, 419, 551,
-     & 14500, 132, 195, 252, 316, 362, 448,
-     & 16500, 120, 178, 212, 270, 327, 385,
-     & 18000, 114, 149, 189, 241, 287, 344,
-     & 19500, 103, 132, 166, 206, 252, 298,
-     & 21000,  91, 120, 160, 189, 212, 264,
-     & 23000,  91, 120, 160, 189, 212, 264,
-     & 24500,  86, 114, 137, 166, 195, 224,
-     & 26000,  74, 103, 132, 160, 178, 206,
-     & 27500,  63,  91, 120, 149, 160, 195,
-     & 29500,  57,  86, 114, 132, 149, 178,
-     & 31000,  45,  63,  91, 114, 132, 149,
-     & 32500,  40,  57,  74,  91, 114, 120,
-     & 34000,  28,  45,  57,  74,  91, 103,
-     & 36000,  17,  40,  45,  63,  74,  86,
-     &  1d20,  6*0d0/
-                                             
-      data lflate/1d0,1d0,1.082d0,1.1404/                        
       data l77/38*0.0d0/                                                        
       data l81/42*0.0d0/                                                        
       data l94/46*0.0d0/                                                        
-      data l98/48*0.0d0/                                                        
 c      data std84/2230.,3400.,1700.,2230.,3400.,1700.,2230./                    
 c      data std85/2390.,3540.,1770.,2390.,3540.,1770.,2390./                    
       data std86/3000.0d0,4000.0d0,2000.0d0,3500.0d0,4000.0d0,                  
@@ -508,14 +458,20 @@ c 7-2-34(D): net capital gain as in IRC 1222(11), LTCG over net STCL
 c cgded moved to taxinc
 c NM itemized deductions
       xitded = 0.
-      nold = int(min(d(10)+d(9),d(7)))
+c A dependent is one filer for the age or blindness test.
+      nold = int(min(d(10)+d(9),max(1d0,d(7))))
       if(c(26).gt.0) then
 c        calculate federal standard deduction amount
          fsded = 0.d0
          if(law.eq.2021) then
             m = int(d(2))
-            nold = int(min(d(10)+d(9),d(7)))
-            if(m.eq.2) then
+c PIT-1 line 10 uses the standard deduction before itemizing.
+c https://realfile.tax.newmexico.gov/2021pit-1-ins.pdf#page=23
+c https://www.irs.gov/pub/irs-prior/p929--2021.pdf#page=7
+            if(d(105).gt.0d0.and.d(101).eq.2021) then
+c The federal worksheet caps the basic amount before adding age.
+               fsded = c(244)
+            else if(m.eq.2) then
                fsded = 25100.d0 + nold * 1350.d0
             else if(m.eq.4) then
                fsded = 18800.d0 + nold * 1700.d0
@@ -572,9 +528,8 @@ c Exemption for Persons 65 or older or blind (Form ADJ-5)
         if(mstat.eq.1)elded=tablki(elds85,7,fagi,d)*d(9)                   
         if(mstat.eq.3)elded=tablki(eldm85,7,fagi,d)*d(9)                   
        else if(law.ge.1987) then                                                
-        nold=int(min(d(10)+d(9),d(7)))
         if(mstat.eq.2)elded=tablki(eldp87,9,fagi,d)*nold                      
-        if(mstat.eq.1)elded=tablki(elds87,9,fagi,d)*nold                      
+        if(mstat.eq.1)elded=eldsnm(elds87,fagi,d,c,law)*nold
         if(mstat.eq.3)elded=tablki(eldm87,9,fagi,d)*nold                      
        endif                                                                    
       endif                                                                     
@@ -592,7 +547,9 @@ c Form PIT-1 instructions page 25 in 2022
      &   c(68)*max(0.0d0,2500. - perc*max(0.0d0,c(2)-phase))          
         endif                                                                   
       endif
-      if(d(105).gt.0.d0) exemp = 0.d0 
+c A dependent keeps only the 1987+ PIT-ADJ exemption (7-2-5.2 C).
+c https://realfile.tax.newmexico.gov/2019pit-adj-ins.pdf#page=4
+      if(d(105).gt.0d0) exemp = xif(law.ge.1987,elded)
 c Medical Care Expenses - New in 2000                                           
       med = 0.                                                                  
       if(law.ge.2000) then                                                      
@@ -732,11 +689,6 @@ c  all working family credit is refundable
       credit=0.                                                                 
 c Low Income Comprehensive Tax Rebate                                           
       ncred=int(min(d(7)+d(8)+2*d(9),6.0d0))                   
-      modagi = d(11)+d(91)+d(82)+max(0.0d0,d(17))                   
-     &+max(0.0d0,d(70))+max(0.0d0,d(68))+d(12)+d(14)                
-     &+max(0.0d0,d(24))+d(23)+d(20)+d(72)+d(19)                  
-     &+max(0.0d0,d(211))+max(0.0d0,d(212))+max(0.0d0,d(213))           
-     &+max(0.0d0,d(214))+max(0.0d0,d(215))+d(79)
       ycred=0.                                                                  
       if(ncred.gt.0) then                                                       
        if(law.le.1980) then                                                     
@@ -760,28 +712,10 @@ c 1994 -1997
           l94(2,i) = low94(ncred,i)                                             
 35      continue                                                                
         ycred = tablki(l94,23,modagi,d)                                      
-c 1998 - 2020                                                                   
-       else if(law.ge.1998.and.law.le.2020) then                                
-        do 45 i=1,24                                                            
-          l98(1,i) = low98(0,i)                                                 
-          l98(2,i) = low98(ncred,i)                                             
-45      continue                                                                
-        ycred = tablki(l98,24,modagi,d) 
-c 2021+                                                                         
-       else if(in(law,2021,2023)) then                                                
-        do 55 i=1,23                                                            
-          l21(1,i) = low21(0,i)                                                 
-          l21(2,i) = low21(ncred,i)
-55      continue                
-        l21(1,24)=1.d20
-        l21(2,24)=0.d0
-        ycred = lflate(law)*tablki(l21,24,modagi/lflate(law),d)
-       elseif(law.ge.2024) then 
-        do 56 i=1,24                                                            
-          l24(1,i) = low24(0,i,law)                                                 
-          l24(2,i) = low24(ncred,i,law)
-56      continue                
-        ycred=tablki(l24,24,modagi,d)
+       else if(law.le.2020) then
+        ycred=nmlictr(low98,law,ncred,sep,modagi,total,d)
+       else
+        ycred=nmlictr(low21,law,ncred,sep,modagi,total,d)
        endif                                                                    
       endif          
       if(d(105).gt.0.d0) ycred = 0.d0
@@ -804,38 +738,49 @@ c NM cdcc: child day care credit only since 1981
       exp=0.
       chcr=0.
       if(law.ge.1981) then
-         if(modagi.le.chlim(law)) then
+         if(total.le.chlim(law)+64d0*spacing(chlim(law))) then
             iselig = 0
             earnh = c(205)
             if(mst.eq.2) then
-               earns = d(206)
+               earns = c(206)
                if(earnh.gt.0.d0.and.earns.gt.0.d0) iselig = 1
             else
                if(earnh.gt.0.d0) iselig = 1
             endif
-            if(iselig.eq.1) then
-               child = min(int(d(207)),4)
+c nlaw restores expenses omitted by option 49 before state tax.
+            if(iselig.eq.1.and.int(extnd(49)).ne.64) then
+               child = min(nmcare(d),4)
                avgexp = 0.d0
                if(child.gt.0) avgexp = d(64) / child
                allowexp = min(0.4d0*avgexp, 480.d0)
+c PIT-RC line 21 subtracts Schedule 3 line 2. The federal
+c 2021 credit goes to line 13g, even if option 79 shifts NM.
                fcdcc = min(c(53), c(52))
-               if(law.eq.2021) fcdcc = c(53)
+               if(int(d(101)).eq.2021) fcdcc=0d0
                chcr = max(0.0d0, min(1200.0d0, allowexp*child) - fcdcc)
+c NMSA 7-2-18.1(G) halves the net household credit.
+               if(d(3).eq.2d0) chcr=chcr/2d0
             endif
          endif
       endif 
 c  refundable property tax rebate for persons 65 or over Form RC-1                                  
 c  with a Modified AGI of $16k or less                                          
       pcred=0.                
-      if(d(9).gt.0..and.modagi.le.16000.) then                               
+      if(d(9).gt.0d0.and.
+     &   total.le.16000d0+64d0*spacing(16000d0)) then
        pmax=tablki(proptb,17,modagi-.0015d0,d)                                       
-       ptax=d(51)+.06*d(160)                                              
+c PIT-RC, Section III uses tax billed on the principal residence.
+       ptax=d51+.06*d(160)
        pcred=twn(ptax-pmax,0.0d0,250.d0/sep)                                    
       endif                                                                     
 c Since 2007 -- Working families tax credit                                     
 
       in1825=in(int(d(205)),18,24).or.in(int(d(206)),18,24) 
-      if(in(law,2007,2020)) then 
+c NMSA 7-2-18.15 retains the federal filing status test even
+c for the 2021 age waiver. No evidence of separation is supplied.
+      if(d(3).eq.2d0) then
+         earncr=0d0
+      elseif(in(law,2007,2020)) then
          earncr = eicr(law)*c(59)
       elseif(law.ge.2021.and.in1825) then
          earncr=eicr(law)*c(188)
@@ -844,8 +789,8 @@ c Since 2007 -- Working families tax credit
       else
          earncr=0
       endif
-c Since 2023 Child Tax Credit
-      if(law.ge.2023) then
+c NMSA 7-2-18.34(A) excludes dependent filers.
+      if(law.ge.2023.and.d(105).eq.0d0) then
          nkid=numlt(17,d)
          ctc=aint(tablki(ctca,7,c(2),d)*aif23(law))*nkid
       else
@@ -855,63 +800,124 @@ c Since 2023 Child Tax Credit
       statax = statax-refcrd
       credit=refcrd                
 
-c https://www.nmlegis.gov/Sessions/22%20Regular/final/HB0163.pdf
-
-      rebate1=0
-      rebate2=0
-      rebate3=0
-      rebate4=0
-      if(law.eq.2020.and.earncr.gt.0.and.d(105).eq.0d0) then 
-         if(mst.eq.1.or.mst.eq.3) then 
-             if(agi.le.31200) then 
-                rebate1=600
-             endif
-         else
-             if(agi.le.39000) then 
-                rebate1=600
-             endif
-         endif
-      endif
-c rebate 4 is from 7-2-7.7
-c rebate 3 is from 7-2-7.6
-      if(in(law,2021,2023).and.d(105).eq.0d0) then 
-         if(mst.eq.1.or.mst.eq.3) then 
-            if(agi.lt.75000*d(7)) rebate2=250
-            rebate3=2*250
-            rebate4=500
-         else
-            if(agi.lt.150000) rebate2=500
-            rebate3=2*500
-            rebate4=1000
-         endif
-      endif
-      rebate1=rebatef(rebate1,law,2020,2021)
-      rebate2=rebatef(rebate2,law,2021,2022)
-      rebate3=rebatef(rebate3,law,2021,2023)
-      rebate4=rebatef(rebate4,law,2021,2023)
-      rebate=rebate1+rebate2+rebate3+rebate4
-      statax=statax-rebate
+c One-time payments are applied after federal itemization.
+      rebate=0d0
       gcred=ycred
       return                                                                    
       end                                                                       
 
+      double precision function eldsnm(table,fagi,d,c,law)
+c PIT-ADJ Table 1 includes the top of each single AGI band.
+c At a tie use the printed amount, ignoring the dividend marker.
+c Between cutoffs retain TAXSIM's interpolation and option 88.
+      implicit double precision (a-h,o-z)
+      dimension table(2,9),d(255),c(255)
+      agi=cleanfagi(d,c)
+      tol=childtol(d,c,law,.false.,0d0)
+      do i=1,8
+         if(abs(agi-table(1,i)).le.tol) then
+            eldsnm=table(2,i)
+            return
+         endif
+      enddo
+      eldsnm=tablki(table,9,fagi,d)
+      end
+
+      integer function nmcare(d)
+c PIT-RC counts children under 15. The dep17 band also covers
+c ages 15 and 16, so count only children known to be younger
+c from dep13 or dep6. With ages, use the actual cutoff.
+      implicit none
+      double precision d(255)
+      integer ndeplt
+      logical isexe,agevars,depvars,ispuf
+      common/comexe/isexe,agevars,depvars,ispuf
+c NMSA 7-2-18.1(B) excludes dependent filers in both paths.
+      if(d(105).gt.0d0) then
+         nmcare=0
+      elseif(depvars) then
+         nmcare=int(max(d(207),d(210)))
+      else
+         nmcare=ndeplt(15,d)
+      endif
+      end
+
+      double precision function nmlictr(low,law,ncred,sep,modagi,
+     &                                  total,d)
+c PIT-RC Table 1 (1998 onward). The older tables store the next
+c band's first dollar, the 2024+ tables the inclusive upper limit.
+      implicit double precision (a-h,o-z)
+      double precision low(0:6,24),table(2,24),modagi,d(255)
+      integer sep
+      common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
+     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
+      offset=merge(1d0,0d0,law.lt.2024)
+c The 2023 rebate uses September 2022 / 2021 CPI-U, rounded
+c to 1.082. Starting in 2024 the tables include the adjustment.
+      factor=merge(1.082d0,1d0,law.eq.2023)
+      nmlictr=0d0
+      top=low(0,23)-offset
+      if(total.gt.top+64d0*spacing(top)) return
+c NMSA 7-2-14(A). A separate filer gets half the printed joint
+c amount. Assume a resident spouse with no additional income or
+c dependents. See 2022 PIT-RC lines 2h and 3.
+      ncol=min(6,ncred+sep-1)
+      if(int(extnd(88)).gt.0) then
+         do i=1,23
+            top=low(0,i)-offset
+            if(total.le.top+64d0*spacing(top)) then
+c Nearest dollar reproduces every published 2023 Table 1 cell.
+               nmlictr=anint(factor*low(ncol,i))/sep
+               return
+            endif
+         enddo
+      else
+c Keep TAXSIM's continuous interpolation in default mode.
+         do i=1,24
+            table(1,i)=low(0,i)
+            table(2,i)=low(ncol,i)
+         enddo
+         gross=modagi
+         if(law.ge.2022) gross=modagi-.01d0
+         nmlictr=factor*tablki(table,24,gross,d)/sep
+      endif
+      end
+
       subroutine nmtax(d,c,statax,law)
       implicit double precision(a-h,o-z)
       dimension d(255),c(255)
+      double precision modagi
+      logical isexe,agevars,depvars,ispuf
+      common/comexe/isexe,agevars,depvars,ispuf
+      common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
+     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
+c PIT-RC modified gross income, NMSA 7-2-2(L). Include alimony
+c received, ignoring negative adjustments. The federal calculation
+c restores d(21) after applying option 49.
+      modagi=d(11)+d(91)+d(82)+max(0d0,d(17))
+     &+max(0d0,d(70))+max(0d0,d(68))+d(12)+d(14)
+     &+max(0d0,d(24))+d(23)+d(20)+d(72)+d(19)
+     &+max(0d0,d(211))+max(0d0,d(212))+max(0d0,d(213))
+     &+max(0d0,d(214))+max(0d0,d(215))+d(79)
+      if(int(extnd(49)).ne.21) modagi=modagi+max(0d0,d(21))
+c Sections 7-2-18 and 7-2-18.1 include the ceiling. Remove the
+c CSV dividend marker for these comparisons. Keep the existing
+c offsets for the interpolated rebate tables.
+      total=modagi-merge(0d0,.001d0,ispuf)
       if(law.le.2021) then
-         call nmtax77(d,c,statax,law)
+         call nmtax77(d,c,statax,law,modagi,total)
       else
-         call nmtax22(d,c,statax,law)
+         call nmtax22(d,c,statax,law,modagi,total)
       endif
       return
       end
 
-      subroutine nmtax22(d,c,statax,law)                                  
+      subroutine nmtax22(d,c,statax,law,modagi,total)
 c Problem in 2022 for 10000 wages one dep, low income credit is off $40
-c guessed at 2024 lflate (for working family credit)
       implicit double precision (A-H,O-Z)
       parameter (last=2025,las=1)                                       
       logical in,in1825
+      common/data51/d51
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
      &earncr,credit,rt,taxbc,rebate,solcrd,ctc,gcred,amt,fedtax,
      &rcred,refcrd,taxinh,taxinw,stath,statw
@@ -922,8 +928,7 @@ c guessed at 2024 lflate (for working family credit)
       dimension d(255), c(255)                                          
       dimension eicr(2022:last)              
       double precision low21(0:6,24),low24(0:6,24,2024:last)
-      double precision l21(2,24),l24(2,24)
-      double precision lflate(2022:2024),aif24(2024:last)
+      double precision nmlictr,aif24(2024:last)
       double precision med,medexp,modagi                                    
       integer sep                                                               
       dimension tabs(2,19), tabm(2,19), tabsp(2,19)             
@@ -1033,7 +1038,7 @@ c Low income comphrehensive tax rebate form RC-5
      & 31000,  44,  61,  89, 112, 129, 145,
      & 32500,  39,  56,  72,  89, 112, 117,
      & 34000,  28,  44,  56,  72,  89, 100,
-     & 36000,  16,  39,  44,  61,  72,  34,
+     & 36000,  16,  39,  44,  61,  72,  84,
      &  1d20,  6*0d0,
      &  1000, 224, 298, 373, 448, 522, 597,
      &  1500, 252, 362, 465, 580, 655, 775,
@@ -1060,9 +1065,6 @@ c Low income comphrehensive tax rebate form RC-5
      & 36000,  17,  40,  45,  63,  74,  86,
      &  1d20,  6*0d0/
                                              
-c 7-2-14(F): 2023 rebate = 2021 table times CPI Sep 2022 / Sep 2021
-c (296.808/274.310=1.082, as in nmtax77); fits the 2023 RC-5 Table 1
-      data lflate/1d0,1.082d0,1d20/
       data chlim/                                                               
      & 9*13936.0d0,   15808.0d0,  5*17680.0d0,  18200.0d0,                  
      & 20137.d0,10*21424.d0,27248.0d0,16*30160.d0,las*30160.d0/                 
@@ -1096,7 +1098,6 @@ c PIT-ADJ line 16: greater of 100% up to $1,000, or 40% (2022-2024)
 
 c NM itemized deductions
       xitded = 0.
-      nold = int(min(d(10)+d(9),d(7)))
       if(c(26).gt.0) then
 c        calculate federal standard deduction amount
          fsded = 0.d0
@@ -1130,9 +1131,11 @@ c Exemption for Persons 65 or older or blind (Form ADJ-5)
       if(mst.eq.3.or.mst.eq.6)mstat=2                                           
       if(mst.eq.2.or.mst.eq.4.or.mst.eq.5.or.mst.eq.7)mstat=3                   
       if(d(9)+d(10).gt.0.) then         
-         nold=int(min(d(10)+d(9),d(7)))
+c 2024 PIT-ADJ line 13 and Table 1 count each qualifying filer.
+c https://www.tax.newmexico.gov/forms-publications/
+         nold=int(min(d(10)+d(9),max(1d0,d(7))))
          if(mstat.eq.2)elded=tablki(eldp87,9,fagi,d)*nold                      
-         if(mstat.eq.1)elded=tablki(elds87,9,fagi,d)*nold                      
+         if(mstat.eq.1)elded=eldsnm(elds87,fagi,d,c,law)*nold
          if(mstat.eq.3)elded=tablki(eldm87,9,fagi,d)*nold                      
       endif                                                                     
       exemp=elded
@@ -1140,12 +1143,11 @@ c since 2006 low- and middle-income tax exemption (additional)
 c Form PIT-1 instructions page 25 in 2022
       if(mst.eq.1) agilow =36667d0                                      
       if(mst.ne.1) agilow = 55000d0/sep                                  
-      if(c(2).le.agilow) then                                            
+      if(c(2).le.agilow.and.d(105).eq.0d0) then
          phase = filing(mst,20000.,30000.,30000.,15000.)         
          perc  = filing(mst,.15,.1,.1,.2)                                       
          exemp = exemp+c(68)*max(0d0,2500.d0-perc*max(0d0,c(2)-phase))          
       endif                                                                   
-      if(d(105).gt.0.d0) exemp = 0.d0 
 
 c Medical Care Expenses - New in 2000                                           
       med = 0.                                                                  
@@ -1202,38 +1204,22 @@ c  all working family credit is refundable
       credit=0.                                                                 
 c Low Income Comprehensive Tax Rebate                                           
       ncred=int(min(d(7)+d(8)+2*d(9),6.0d0))                   
-      modagi = d(11)+d(91)+d(82)+max(0.0d0,d(17))                   
-     &+max(0.0d0,d(70))+max(0.0d0,d(68))+d(12)+d(14)                
-     &+max(0.0d0,d(24))+d(23)+d(20)+d(72)+d(19)                  
-     &+max(0.0d0,d(211))+max(0.0d0,d(212))+max(0.0d0,d(213))           
-     &+max(0.0d0,d(214))+max(0.0d0,d(215))+d(79)
       ycred=0.                                                                  
       if(ncred.gt.0) then                                                       
-         if(in(law,2022,2023)) then     
-            do i=1,23                                                            
-               l21(1,i) = low21(0,i)                                                 
-               l21(2,i) = low21(ncred,i)
-            enddo                
-            l21(1,24)=1.d20
-            l21(2,24)=0.d0
-            ycred=lflate(law)*tablki(l21,24,modagi/lflate(law),d)
-            ycred=lflate(law)*tablki(l21,24,modagi-.01,d)
-         elseif(law.ge.2024) then 
-            do i=1,24                                                            
-               l24(1,i) = low24(0,i,law)                                                 
-               l24(2,i) = low24(ncred,i,law)
-            enddo                
-c PIT-RC Table 1 rows are "but not over": a row's top is in that row
-            ycred=tablki(l24,24,modagi-.01d0,d)
-         endif                                                                    
-      endif          
+         if(law.le.2023) then
+            ycred=nmlictr(low21,law,ncred,sep,modagi,total,d)
+         else
+            ycred=nmlictr(low24(0,1,law),law,ncred,sep,modagi,
+     &                    total,d)
+         endif
+      endif
       if(d(105).gt.0.d0) ycred = 0.d0
 
 c cdcc: child day care credit 
       child=0.
       exp=0.
       chcr=0.
-      if(modagi.le.chlim(law)) then
+      if(total.le.chlim(law)+64d0*spacing(chlim(law))) then
          iselig = 0
          earnh = c(205)
          if(mst.eq.2) then
@@ -1242,57 +1228,57 @@ c cdcc: child day care credit
          else
             if(earnh.gt.0.d0) iselig = 1
          endif
-         if(iselig.eq.1) then
-            child = min(int(d(207)),4)
+         if(iselig.eq.1.and.int(extnd(49)).ne.64) then
+            child = min(nmcare(d),4)
             avgexp = 0.d0
 c            if(child.gt.0) avgexp = d(64) / child
             if(child.gt.0) avgexp=min(250d0*8d0,d(64)/child)
             allowexp = min(0.4d0*avgexp, 480.d0)
+c Use the federal year for the Schedule 3 offset, as in nmtax77.
             fcdcc = min(c(53),c(52))
+            if(int(d(101)).eq.2021) fcdcc=0d0
             chcr=max(0.0d0,min(1200.0d0,allowexp*child)-fcdcc)
+            if(d(3).eq.2d0) chcr=chcr/2d0
          endif
       endif
 c  refundable property tax rebate for persons 65 or over Form RC-1                                  
 c  with a Modified AGI of $16k or less                                          
       pcred=0.                
-      if(d(9).gt.0..and.modagi.le.16000.) then                               
+      if(d(9).gt.0d0.and.
+     &   total.le.16000d0+64d0*spacing(16000d0)) then
          pmax=tablki(proptb,17,modagi-.0015d0,d)                                       
-         ptax=d(51)+.06*d(160)                                              
+c PIT-RC, Section III uses tax billed on the principal residence.
+         ptax=d51+.06*d(160)
          pcred=twn(ptax-pmax,0.0d0,250.d0/sep)                                    
       endif                                                                     
 
 c Since 2007 -- Working families tax credit                                     
       earncr = 0.
       in1825=in(int(d(205)),18,24).or.in(int(d(206)),18,24) 
-      if(in1825) then
+c As in nmtax77, d(3) includes legacy separate returns.
+      if(d(3).eq.2d0) then
+         earncr=0d0
+      elseif(in1825) then
          earncr=eicr(law)*c(188)
       else
          earncr=eicr(law)*c(59)
       endif
-c Since 2023 Child Tax Credit
-      if(law.ge.2023) then
-         nkid=numlt(19,d)
+c NMSA 7-2-18.34(A) excludes dependent filers.
+      if(law.ge.2023.and.d(105).eq.0d0) then
+c The child credit uses IRC 152(c) qualifying children.
+         nkid=int(d(225))
+         if(int(extnd(49)).eq.225) nkid=0
          ctc=aint(tablki(ctca,7,c(2)-.1,d)*aif23(law))*nkid
+c NMSA 7-2-18.34(G) halves the joint amount after rounding.
+         if(d(3).eq.2d0) ctc=ctc/2d0
       else
          ctc=0d0
       endif
       refcrd=earncr+pcred+ycred+chcr+ctc
       statax = statax-refcrd
       credit=refcrd                
-c https://www.tax.newmexico.gov/rebates/
-      rebate=0.d0
-      if(d(105).eq.0.d0) then 
-         if(agi.lt.75000*d(7)) then 
-            if(mst.eq.1.or.mst.eq.3) then 
-              rebate=500d0
-            else
-              rebate=1000d0
-            endif
-         endif
-      endif
-      rebate22=rebatef(rebate,law,2021,2022)
-      rebate=rebate22
-      statax=statax-rebate
+c One-time payments are applied after federal itemization.
+      rebate=0d0
       gcred=ycred
       return                                                                    
       end                                                                       

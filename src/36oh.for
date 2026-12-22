@@ -1,10 +1,35 @@
       subroutine ohtax(d,c,statax,law)
       implicit double precision(a-h,o-z)
-      dimension d(255),c(255)
+      dimension d(255),c(255),statec(255)
+      common /psubr/ dummy(13),extnd(0:100)
+c IT 1040 medical care worksheet (1999 onward). Both the tax
+c and joint filing credit use Ohio income after this deduction.
+      statec=c
+      if(law.ge.1999.and.maxval(d(47:49)).gt.0d0) then
+         fagi=max(0d0,cleanfagi(d,c))
+         premium=max(0d0,d(47))
+         care=max(0d0,d(48)+d(49))
+         if(int(extnd(88)).eq.1) then
+            fagi=anint(fagi)
+            premium=anint(premium)
+            care=anint(care)
+         endif
+c ORC 5747.01(A)(11), now (A)(10). Eligibility is unreported.
+c Assume either spouse's wages imply an employer subsidy and
+c age 65 implies Medicare. Only then do net premiums share the
+c 7.5% floor with other costs. Otherwise deduct them in full.
+         if(max(d(85),d(86)).gt.0d0.or.d(9).gt.0d0) then
+            care=care+premium
+            premium=0d0
+         endif
+         flooramt=.075d0*fagi
+         if(int(extnd(88)).eq.1) flooramt=anint(flooramt)
+         statec(2)=c(2)-premium-max(0d0,care-flooramt)
+      endif
       if(law.le.2020) then
-         call ohtax77(d,c,statax,law)
+         call ohtax77(d,statec,statax,law)
       else
-         call ohtax21(d,c,statax,law)
+         call ohtax21(d,statec,statax,law)
       endif
       return
       end
@@ -437,13 +462,15 @@ c (based on TaxACT test in 2015)
       dimension bus15(2,6),sentab(2,6)                          
       dimension tab21(3,5),tab22(3,5),tab23(3,4),tab24(3,3,2024:2025)
 
-      dimension xmp(2,4,2021:last)
+      dimension xmp(2,5,2021:last)
+c The 80000 row repeats so that the default holds 1900 above it.
+c The 750000 limit starts in 2025, RC 5747.025(A).
       data xmp/
-     1 40000,2400,  80000,2150,  750000,1900,  1d20,1900,
-     2 40000,2400,  80000,2150,  750000,1900,  1d20,1900,
-     3 40000,2400,  80000,2150,  750000,1900,  1d20,1900,
-     4 40000,2400,  80000,2150,  750000,1900,  1d20,1900,
-     5 40000,2400,  80000,2150,  750000,1900,  1d20,   0/
+     1 40000,2400, 80000,2150, 80000,1900,   1d20,1900, 1d20,1900,
+     2 40000,2400, 80000,2150, 80000,1900,   1d20,1900, 1d20,1900,
+     3 40000,2400, 80000,2150, 80000,1900,   1d20,1900, 1d20,1900,
+     4 40000,2400, 80000,2150, 80000,1900,   1d20,1900, 1d20,1900,
+     5 40000,2400, 80000,2150, 80000,1900, 750000,1900, 1d20,   0/
 
 c eicr from line 13 instructions                                                
 c business income deduction 
@@ -483,7 +510,7 @@ c AGI
 c state y tx refunds and disability are always subtracted from agi              
       agi = agi-d(22)-c(82)-xjobs(d,law)-c(79)
 c  Exemptions; no deductions 
-      exema=tablki(xmp(1,1,law),4,agi,d)    
+      exema=tablki(xmp(1,1,law),5,agi,d)
       exemp = exema*(d(7) + d(8))                                        
       if(d(105).gt.0.d0) exemp = 0.d0                                        
 

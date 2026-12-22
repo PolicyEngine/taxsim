@@ -1,14 +1,17 @@
       subroutine ndtax(d,c,statax,law)                                  
-c 2024 bracets from https://taxnews.ey.com/news/2023-0849-north-dakota-law-lowers-personal-income-tax-rates-retroactive-to-january-1-2023#
 c 2024 guessed at crmax,earmax,timax,ded
       implicit double precision (A-H,O-Z)                                       
       parameter(last=2025,las=1)
       integer sep                                                               
-      logical in
+      logical in,isexe,agevars,depvars,ispuf
+      logical usetab,exemptss
+      double precision ndtable
+      common/comexe/isexe,agevars,depvars,ispuf
+      common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
+     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
      &earncr,credit,rt,taxbc,rebate,solcrd,ctc,gcred,amt,fedtax,
      &rcred,refcrd,taxinh,taxinw,stath,statw
-      common/taxpar/dum(3),zbrack(7)                                            
       common/times/zitem,ptax,txrate,h                                          
       dimension d(255),c(255)                                           
       dimension tab77(2,7), tab79(2,6), tab83(2,8), tab87(2,8)                  
@@ -53,6 +56,19 @@ c for crmax earmax timax and ded
       data aif/                                                                 
      &       1.0d0, 1.033d0, 1.05d0, 1.073d0, 1.098d0, 1.133d0,                 
      &     1.177d0, 1.203d0/                                                    
+c ND-1 schedules, 2001-06 p. 30, 2007-08 p. 32. The printed
+c tables use the year's actual limits in place of aif.
+c First three limits for single, head and joint (halve for MFS).
+      dimension tab01(2,5),br01(3,3,2001:2008)
+      data br01/
+     1 27050,65550,136750, 36250, 93650,151650, 45200,109250,166500,
+     2 27950,67700,141250, 37450, 96700,156600, 46700,112850,171950,
+     3 28400,68800,143500, 38050, 98250,159100, 47450,114650,174700,
+     4 29050,70350,146750, 38900,100500,162700, 48500,117250,178650,
+     5 29700,71950,150150, 39800,102800,166450, 49600,119950,182800,
+     6 30650,74200,154800, 41050,106000,171650, 51200,123700,188450,
+     7 31850,77100,160850, 42650,110100,178350, 53200,128500,195850,
+     8 32550,78850,164550, 43650,112650,182400, 54400,131450,200300/
       data alt/   2*.075d0, 4*.105d0, 14*.14d0/                                 
       data xmp/   4*750.0d0, 4*1000.0d0, 1040.0d0, 1080.0d0/                    
       data tab77/                                                               
@@ -109,15 +125,15 @@ c 2013-2014
 c 2015+                                                                     
       data tab15/0.d0,1.1d0,0.d0,2.04d0,0.d0,2.27d0,0.d0,2.64d0,                
      & 1.e20,2.9d0/ 
-      dimension aif23(2023:last)
-c Use top bracket threshold for MFJ
-      data aif23/275101d0,289976d0,298076d0/
-      dimension tab23(2,3,4)
-      data tab23/
-     3 44725d0,0d0,225975d0,1.95d0,1d20,2.5d0, 
-     m 74750d0,0d0,275100d0,1.95d0,1d20,2.5d0,
-     c 37375d0,0d0,137550d0,1.95d0,1d20,2.5d0,
-     h 59950d0,0d0,250550d0,1.95d0,1d20,2.5d0/
+c NDCC 57-38-30.3(1). The commissioner indexes each limit.
+c ND-1 schedules, 2023 tables p. 9, 2024 tables p. 8 and
+c 2025 booklet p. 27. Single, joint, separate, head of household.
+      dimension tab23(2,3),br23(2,4,2023:last)
+      data tab23/0d0,0d0,0d0,1.95d0,1d20,2.5d0/
+      data br23/
+     3 44725,225975, 74750,275100, 37375,137550, 59950,250550,
+     4 47150,238200, 78775,289975, 39375,144975, 63175,264100,
+     5 48475,244825, 80975,298075, 40475,149025, 64950,271450/
 
       data tab15t/
      5 37450.d0, 90750.d0,189300.d0,411500.d0,                       
@@ -145,7 +161,11 @@ c Use top bracket threshold for MFJ
      h 55900.d0,144400.d0,233750.d0,458350.d0,
      m 69700.d0,168450.d0,256650.d0,458350.d0/                       
 c                                                                               
-      txp = d(7)                                                             
+c A dependent counts once for interest, Social Security and the
+c resident credit. Long-form personal exemptions still use c(68).
+c https://www.tax.nd.gov/income-tax-update-special-session-2021
+      txp = max(1d0,d(7))
+      usetab=law.ge.2001.and.int(extnd(88)).ge.1
       mst = int(d(2))                                                        
       if(mst.eq.5) mst=1
       costcr=0.d0
@@ -184,10 +204,12 @@ c  AGI
           agi = agi - d(22)                                                  
 c  interest exclusion is in addition to federal int/div excl                    
 c  can't exclude the same interest twice                                        
-          agi = agi - min(d(14),200.0d0*d(7))                             
+c https://ndlegis.gov/assembly/sessionlaws/1981/pdf/TAXES.pdf#page=74
+          agi = agi - min(d(14),200.0d0*txp)
           if(law.eq.1982) agi = agi + divexc(d,c,law)                   
         else if(law.ge.1983) then                                               
           if(law.eq.1985)agi = agi - c(79)                                 
+c https://ndlegis.gov/assembly/sessionlaws/1983/pdf/TAXES.pdf#page=186
           agi=agi-d(22)-min(d(14),300.*txp)                               
         endif                                                                   
 c  Itemized Deductions                                                          
@@ -247,19 +269,64 @@ c 2013+, it became 40%
             if(glong.gt.0..and.gshort.lt.0.) cgltg = fullcg                     
         endif                                                                   
         cgltg = cgltg + d(18)                                                
-        if(law.lt.2013) cgexc = .3*max(0.0d0,cgltg)                             
-        if(law.ge.2013) cgexc = .4*max(0.0d0,cgltg)
-c Qualified dividends exclusion                                                 
-        qdiv = 0.                                                               
-        if(law.ge.2009.and.law.le.2012) qdiv = .3*d(176)                     
-        if(law.ge.2013) qdiv = .4*d(176)
-        taxinc = max(0.0d0,c(29) - cgexc - qdiv)                           
+        offset=0d0
+        if(law.lt.2009) then
+           taxinc = c(29) - .3*max(0d0,cgltg)
+        else
+c Use the same double precision percentage for both exclusions.
+           qrate = .3d0
+           if(law.ge.2013) qrate = .4d0
+           taxinc = c(29) - qrate*max(0d0,cgltg)
+c ND-1 line 13 uses federal qualified dividends. Option 49 can
+c suppress dividends in c(4) even though d(176) was restored.
+c Option 79 may pair ND with a federal year that has already
+c removed the offset. Deflate in projected years and skip PUF.
+           lawst=int(d(101))+int(extnd(79))
+           lawf=lawst
+           if(int(extnd(21)).gt.1) lawf=int(extnd(21))
+           flate=1d0
+           if(lawst.gt.last) flate=xndxa(lawf)/xndxa(last)
+           divoff=0d0
+           if(.not.ispuf) divoff=.001d0/flate
+c Only older federal years still include the offset in slot 176.
+           qdiv = d(176)
+           if(d(101).lt.2003) qdiv = qdiv-divoff
+           qdiv = min(c(4),max(0d0,qdiv))
+           if(d(101).ge.1987.and.c(4).eq.d(12)) offset=divoff
+           taxinc=taxinc-offset
+           taxinc = taxinc - qrate*qdiv
+        endif
+        taxinc = max(0d0,taxinc)
 c 2019-20 taxable ssb deductible if fed agi le 50k or 100k for married          
-        if((law.ge.2019.and.law.le.2020).and.c(2).le.50000.d0*txp)         
-     &  taxinc = max(0.d0,taxinc - c(79))                                  
-c 2021+ taxable ssb deductible                                                  
-        if(law.ge.2021) taxinc = max(0.d0,taxinc - c(79))                  
-        if(law.le.2008) then                                                    
+c Remove TAXSIM's dividend marker at the inclusive AGI limit.
+        exemptss=law.ge.2021
+        if(in(law,2019,2020)) then
+           tol=childtol(d,c,law,.false.,0d0)
+           exemptss=cleanfagi(d,c)-50000d0*txp.le.tol
+        endif
+        if(exemptss) taxinc=max(0d0,taxinc-c(79))
+c ND-1 lines 19-20. Keep cents when choosing the row. Remove
+c the dividend marker only once, including its effect on taxable
+c Social Security when ND does not subtract the entire benefit.
+        if(usetab) then
+           y=taxinc
+           if(law.le.2008.or.(.not.exemptss.and.c(79).gt.0d0))
+     &        y=max(0d0,y+(cleanfagi(d,c)-c(2)+offset))
+c Snap only arithmetic noise at a boundary (including $100,000).
+           tol=childtol(d,c,law,.false.,abs(c(2)-y))
+           if(abs(y-dnint(y)).le.tol) y=dnint(y)
+           usetab=y.lt.100000d0
+           if(usetab) taxinc=y
+        endif
+        if(law.le.2008.and.usetab) then
+           m=3
+           if(mst.eq.1) m=1
+           if(mst.eq.4.or.mst.eq.7) m=2
+           tab01=tab01s
+           tab01(1,1:3)=br01(:,m,law)/sep
+           call look(tab01,taxinc,5,n,statax,1d0,0d0,rt,d)
+           tabletax=ndtable(tab01,taxinc,law,mst)
+        else if(law.le.2008) then
 c 2001-8                                                                        
          if(mst.eq.1) then                                                      
            call look(tab01s,taxinc,5,n,statax,aif(law),0.0d0,rt,d)           
@@ -298,6 +365,7 @@ c 2009-10
 2010        continue                                                            
          endif                                                                  
          call look(tab09,taxinc,5,n,statax,1.0d0,0.0d0,rt,d)                 
+         if(usetab) tabletax=ndtable(tab09,taxinc,law,mst)
         else if(law.ge.2011.and.law.le.2012) then                               
 c 2011-2                                                                        
          if(law.eq.2011) then                                                   
@@ -322,6 +390,7 @@ c 2011-2
 2012        continue                                                            
          endif                                                                  
          call look(tab11,taxinc,5,n,statax,1.0d0,0.0d0,rt,d)                 
+         if(usetab) tabletax=ndtable(tab11,taxinc,law,mst)
        else if(law.ge.2013.and.law.le.2014) then                                
 c 2013-4                                                                        
          if(law.eq.2013) then                                                   
@@ -346,6 +415,7 @@ c 2013-4
 2014        continue                                                            
          endif                                                                  
          call look(tab13,taxinc,5,n,statax,1.0d0,0.0d0,rt,d)                 
+         if(usetab) tabletax=ndtable(tab13,taxinc,law,mst)
         else if(in(law,2015,2022)) then                                               
 c 2015-2022
             do 2015 i=1,4
@@ -358,13 +428,20 @@ c 2015-2022
               endif
 2015        continue
             call look(tab15,taxinc,5,n,statax,1.0d0,0.0d0,rt,d)
+            if(usetab) tabletax=ndtable(tab15,taxinc,law,mst)
          elseif(law.ge.2023) then 
             m=mst
             if(mst.gt.4)m=1
-            call look(tab23(1,1,m),taxinc,3,n,statax,
-     &           aif23(law)/aif23(2023),0d0,rt,d)
+            if(sep.eq.2) m=3
+            tab23(1,1:2)=br23(:,m,law)
+            call look(tab23,taxinc,3,n,statax,1d0,0d0,rt,d)
+            if(usetab) tabletax=ndtable(tab23,taxinc,law,mst)
         endif
       endif
+c Keep look's rate at actual income and its schedule tax for
+c line 10 of the marriage penalty worksheet (ND-1 p. 14).
+      schedtax=statax
+      if(usetab) statax=tabletax
       taxbc=statax
       credit = 0                                                                
 c  Contribution Credit                      
@@ -415,8 +492,7 @@ c Single tax rate schedule
 c tax3 tax on single sched for lessor earner less stdded line7
 c taxin4 all other income  line8
 c tax4  tax on taxin4 on single sched line 9
-c taxbc tax on joint income joint schedule line 10
-c credit is excess of taxbc over sum of tax3 and tax4 up to limit
+c schedtax is the joint schedule tax on line 10
       pension=d(20)+d(72)
       if(law.ge.2007.and.mst.eq.2) then
           call penalloc(d,pension,55,pent,pens)
@@ -434,8 +510,9 @@ c credit is excess of taxbc over sum of tax3 and tax4 up to limit
              if(in(law,2015,2022))                                                    
      &  call look(tab15s,taxin3,5,n,tax3,1.0d0,0.0d0,rt3,d)
              if(law.ge.2023) then
-                aif2=aif23(law)/aif23(2023)  
-                call look(tab23(1,1,1),taxin3,3,n,tax3,aif2,0d0,rt,d)
+c ND-1 marriage penalty credit lines 7 and 9 both use single rates.
+                tab23(1,1:2)=br23(:,1,law)
+                call look(tab23,taxin3,3,n,tax3,1d0,0d0,rt3,d)
              endif
              taxin4 = max(taxinc-taxin3,0.0d0) 
              if(law.le.2008)                                                    
@@ -448,11 +525,9 @@ c credit is excess of taxbc over sum of tax3 and tax4 up to limit
      &  call look(tab13,taxin4,5,n,tax4,1.0d0,0.0d0,rt4,d)                   
              if(in(law,2015,2022))                                                    
      &  call look(tab15s,taxin4,5,n,tax4,1.0d0,0.0d0,rt4,d)
-             if(law.ge.2023) then
-                 aif2=aif23(law)/aif23(2023)  
-                 call look(tab23(1,1,1),taxin4,3,n,tax4,aif2,0d0,rt,d)
-             endif
-             crdmar = max(0.0d0,taxbc-tax3-tax4)
+             if(law.ge.2023)
+     &  call look(tab23,taxin4,3,n,tax4,1d0,0d0,rt4,d)
+             crdmar = max(0.0d0,schedtax-tax3-tax4)
              crdmar = min(crmax(law),crdmar)                                    
              credit = credit + crdmar                                           
              statax = max(0.0d0,statax - crdmar)
@@ -467,3 +542,51 @@ c 2021-22 not refundable tax relief income tax credit for ND residents
       endif
       return                                                                    
       end                                                                       
+
+c NDCC 57-38-30.3 and 57-38-75. ND-1 tax tables below $100,000.
+      double precision function ndtable(tab,y,law,mst)
+      implicit double precision (a-h,o-z)
+      double precision mid
+      dimension tab(2,*)
+c At least the lower bound, less than the upper. From 2023
+c the tables omit or combine the initial zero rows.
+      if(y.lt.5d0) then
+         ndtable=0d0
+         return
+      else if(y.lt.15d0) then
+         mid=10
+      else if(y.lt.25d0) then
+         mid=20
+      else if(y.lt.3000d0) then
+         mid=25*int(y/25d0)+12.5d0
+      else
+         mid=50*int(y/50d0)+25
+      endif
+c Work in basis points to keep half-cent and half-dollar ties
+c exact. The schedule base at the last limit is printed in cents.
+      base=0d0
+      lower=0
+      i=1
+      do while(mid.gt.tab(1,i))
+         base=base+(tab(1,i)-lower)*nint(100d0*tab(2,i))
+         lower=int(tab(1,i))
+         i=i+1
+      enddo
+      tax=100d0*dnint(base/100d0)+(mid-lower)*nint(100d0*tab(2,i))
+c 2001-02 print cents. The first whole-dollar table (2003)
+c rounds cents first. Later tables round directly to dollars.
+      if(law.le.2003) tax=100d0*dnint(tax/100d0)
+      ndtable=dnint(tax/10000d0)
+      if(law.le.2002) ndtable=tax/10000d0
+c Isolated printed cells (2002 pp. 24-25, 2005 p. 21,
+c 2014 p. 27 and 2017 p. 26) differ from the midpoint formula.
+      if(law.eq.2002.and.(mst.eq.4.or.mst.eq.7)) then
+         if(mid.eq.58325) ndtable=1604.57d0
+         if(mid.eq.66775) ndtable=1935.09d0
+      endif
+      if(law.eq.2005.and.(mst.eq.3.or.mst.eq.6).and.
+     &   mid.eq.29025) ndtable=866d0
+      if(law.eq.2014.and.mst.eq.1.and.mid.eq.59875) ndtable=971d0
+      if(law.eq.2017.and.(mst.eq.4.or.mst.eq.7).and.
+     &   mid.eq.50775) ndtable=558d0
+      end

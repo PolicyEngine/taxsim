@@ -1,0 +1,6 @@
+taxsimid,year,state,mstat,page,pwages,idtl
+# HB 1082 (1977). The food credit excludes dependent filers.
+1,1977,6,8,19,8000,2
+2,1979,6,8,19,8000,2
+# The food credit has expired. There is no per-exemption calculation.
+3,1986,6,8,19,8000,2

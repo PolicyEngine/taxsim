@@ -1,0 +1,17 @@
+taxsimid,year,state,mstat,page,depx,age1,psemp,intrec,idtl
+# Issue #497 (Va. Code 58.1-339.8(D)): claiming the Virginia age deduction
+# bars both the Credit for Low-Income Individuals and the Virginia EITC.
+# 1-4: Issue #497 reproduction (age 70 with federal EIC vs interest control).
+1,2017,47,1,70,1,5,37000,0,2
+2,2017,47,1,70,1,5,31000,5576.1135,2
+3,2011,47,1,70,1,5,37000,0,2
+4,2011,47,1,70,1,5,31000,5576.1135,2
+# 5-7: 2022, 2024, 2025 (vatax22): age deduction bars CLI and refundable/nonrefundable EITC.
+5,2022,47,1,70,1,5,37000,0,2
+6,2024,47,1,70,1,5,37000,0,2
+7,2025,47,1,70,1,5,37000,0,2
+# 8-9: Controls without age deduction (age 40 with federal EIC still gets VA EITC).
+8,2017,47,1,40,1,5,37000,0,2
+9,2025,47,1,40,1,5,37000,0,2
+# 10: 2024 low-income age 70 with age deduction: CLI ($300/person) also barred.
+10,2024,47,1,70,1,5,20000,0,2

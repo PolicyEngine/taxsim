@@ -1,1 +1,1 @@
-Missouri now deducts federal tax after applicable credits for 1977–2020 and uses whole-dollar income to select the deduction percentage under options 88 and 30 from 2019.
+Missouri 1977–2020: the federal tax deduction is the tax after the credits the MO-1040 lists, including the earned income credit.

@@ -1,1 +1,1 @@
-Montana 2021-23: spouses who file separately each use the published pension limits, and unemployment benefits go to the spouse who received them when the file says which.
+Montana 2021-23: when spouses on a joint return file in separate columns, each column uses the published pension limits, and unemployment benefits go in the column of the spouse who received them when the file says which.

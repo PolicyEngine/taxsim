@@ -2009,7 +2009,8 @@ c The credit limit can put tax on the AMT schedule without AMT.
       rate=rate-rrslope
 c  Starting in 2001, the Child Tax Credit is refundable to the extent           
 c  of 10 percent of earned income in excess of $10,000                          
-      earnch = max(0.0d0,earny)
+c Section 24(d)(1)(B)(i) uses section 32 earnings, so leave out d(21).
+      earnch = eicinc
       if(ideps.gt.2.and.in(lawyr,1998,2000)) then                                                   
          xline5 = max(0.0d0,ssmtax-earncr)                                 
 c Form 8812 line 8: unused credit after the CTC phaseout.

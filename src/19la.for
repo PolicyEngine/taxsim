@@ -1176,7 +1176,7 @@ c line 3 = line 1 - line 2 (xlin10)
          xa3=xlin10
          xb1=x12
          xb2=x4*1700
-         xb3=earny
+         xb3=eicinc
          if(xb3.gt.2500) then 
             xb4=max(0d0,xb3-2500)
             xb5=.15*xb4
@@ -1355,7 +1355,8 @@ c Phase-out indicator for Almtax
       endif
 c  Starting in 2001, the Child Tax Credit is refundable to the extent           
 c  of 10 percent of earned income in excess of $10,000                          
-      earnch = max(0.0d0,earny)
+c Section 24(d)(1)(B)(i) uses section 32 earnings, so leave out d(21).
+      earnch = eicinc
       earlim = ealim(lawyr)                                                   
       tenpct = eapct(lawyr)*max(0.0d0,earnch - earlim)                        
 c max for aditional child tax credit -- refch	
@@ -1379,7 +1380,7 @@ c      if(x12.le.taxbc) chcr1=0
       x16a=max(0d0,x12-x14)
       x16b=x4*1700
       x17=min(x16a,x16b)
-      x18a=earny
+      x18a=eicinc
       if(x4.gt.0) then 
          x19=max(0d0,x18a-2500)
       else

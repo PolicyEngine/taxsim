@@ -1,7 +1,8 @@
-      subroutine ortax77(d,c,statax,law)
+      subroutine ortax77(d,c,statax,law,upper)
 c 2024 rates https://or-us.icalculator.com/income-tax-rates/2024.html
-c guessed fed,xcred,surtax,aifst,agimax,eicr                                   
+c guessed fed,xcred,surtax,aifst,eicr
       implicit double precision (A-H,O-Z)
+      dimension upper(25)
       logical isexe,agevars,depvars,ispuf
       common/comexe/isexe,agevars,depvars,ispuf
       parameter(last=2025,las=1)                                       
@@ -32,7 +33,7 @@ c guessed fed,xcred,surtax,aifst,agimax,eicr
       dimension unex(1:7), care(2,1:7),aif13(2013:2017),t12(2,2011:2019)        
      &,t05(2,2004:2007),t09(2,2008:2010),tm13(3,2013:2019)                      
       dimension fam97(8,6),aifam(1997:2015),fam(2,7),                           
-     & povert(2,2016:last),perc16(23,2),agimax(2,2016:last),                    
+     & perc16(23,2),
      & eicr(1997:last),eicr022(2017:last),ctcspo(2022:last)
       integer sep,qual,sing                                                     
 c     ipct is indexed from 1,2,..,25 corresponding to A,B,...,Y
@@ -54,72 +55,6 @@ c "percentage of federal EITC"
 c Table 7 in 2022 instructions. Younger than 3 not modeled.                                                   
       data eicr/11*.05d0,6*.06d0,6*.08d0,5*.09d0,las*.09/                               
       data eicr022/3*.11,5*.12,las*.12/
-c Working Family Household and Dependent Care Credit.
-c see http://aspe.hhs.gov/poverty-guidelines 2nd number is 
-c additional per person. 
-      data povert/                                                              
-     6 11800.d0,4160.d0,                                                        
-     7 12060.d0,4180.d0,                                                        
-     8 12140.d0,4320.d0,                                                        
-     9 12490.d0,4420.d0,                                                        
-     & 12760.d0,4480.d0,                                                        
-     1 12880.d0,4540.d0,
-     2 13590.d0,4720.d0,
-     3 14580.d0,5140.d0,
-     4 15060d0,5380d0,
-     5 las*15650d0,las*5500d0/
-c    6 15960d0,5680/                                                      
-c agimax,povert are on schdule OR-WFHDC
-c "agi limit" first row, row2-row1 from OR-WFHDC
-       data agimax/                                                             
-     6 48060.d0,12420.d0,                                                       
-     7 48720.d0,12540.d0,                                                       
-     8 49380.d0,12960.d0,                                                       
-     9 50730.d0,13260.d0,                                                       
-     & 51720.d0,13440.d0,                                                       
-     1 52260.d0,13620.d0,
-     2 54930.d0,14160.d0,                                                       
-     3 59160.d0,15420.d0,
-     4 62355.d0,16253.d0, 
-     5 63450.d0,16500.d0/
-      dimension wftab(25,2:8)
-c From 2024 Publication OR-WFHDC-TB household size 2
-      data wftab/ 
-     2  2044d0,  4088d0,  6132d0,  8176d0, 10220d0,
-     & 12264d0, 14308d0, 16352d0, 18396d0, 22484d0,
-     & 24528d0, 26572d0, 28616d0, 30660d0, 32704d0,
-     & 40880d0, 42924d0, 44968d0, 47012d0, 49056d0,
-     & 51100d0, 53144d0, 57232d0, 61320d0,    1d20,
-     3  2582d0,  5164d0,  7746d0, 10328d0, 12910d0, 
-     & 15492d0, 18074d0, 20626d0, 23238d0, 28402d0,
-     & 30984d0, 33566d0, 36148d0, 38730d0, 41312d0,
-     & 51640d0, 54222d0, 56804d0, 59386d0, 61968d0,
-     & 64550d0, 67132d0, 72296d0, 77460d0,    1d20,
-     4  3120d0,  6240d0,  9360d0, 12480d0, 15600d0,
-     & 18720d0, 21840d0, 24960d0, 28080d0, 34320d0,
-     & 37440d0, 40560d0, 43680d0, 46800d0, 49920d0,
-     & 62400d0, 65520d0, 68640d0, 71760d0, 74880d0,
-     & 78000d0, 81120d0, 87360d0, 93600d0,    1d20,
-     5  3658d0,  7316d0, 10974d0, 14632d0, 18290d0,
-     & 21948d0, 25606d0, 29264d0, 32922d0, 40238d0,
-     & 43896d0, 47554d0, 51212d0, 54870d0, 58528d0,
-     & 73160d0, 76818d0, 80476d0, 84134d0, 87792d0, 
-     & 91450d0, 95108d0,102424d0,109740d0,    1d20,
-     6  4196d0,  8392d0, 12588d0, 16784d0, 20980d0,
-     & 25176d0, 29372d0, 33568d0, 37764d0, 46156d0,
-     & 50352d0, 54548d0, 58744d0, 62940d0, 67136d0,
-     & 83920d0, 88116d0, 92312d0, 96508d0,100704d0,
-     &104900d0,109096d0,117488d0,125880d0,    1d20,
-     7  4734d0,  9468d0, 14202d0, 18936d0, 23670d0, 
-     & 28404d0, 33138d0, 37872d0, 42606d0, 52074d0, 
-     & 56808d0, 61542d0, 66276d0, 71010d0, 75744d0, 
-     & 94680d0, 99414d0,104148d0,108882d0,113616d0,
-     &118616d0,123084d0,132552d0,142020d0,    1d20,
-     8  5272d0, 10544d0, 15816d0, 21088d0, 26360d0,
-     & 31632d0, 36904d0, 42176d0, 47488d0, 57992d0,
-     & 63264d0, 68536d0, 73808d0, 79080d0, 84352d0,
-     &105440d0,110712d0,115984d0,121256d0,126528d0,
-     &131800d0,137072d0,147616d0,158160d0,    1d20/                   
                                                      
       data perc16/                                                              
      1  .00d0, .10d0, .20d0, .30d0, .40d0, .50d0, .60d0, .70d0, .80d0,          
@@ -764,12 +699,7 @@ c v38: dependent care credit plus the Working Family credit
             endif
 
             num = int(c(68))
-            agi24=agip*povert(1,2024)/povert(1,law)
-c corrected for 2021
-            if(law.eq.2021) agi24=agip*158160d0/133980d0
-c Schedule OR-WFHDC counts a filer claimed as a dependent.
-            numh=twn(txp+d(8),2d0,8d0)
-            irow=itablt(wftab(1,numh),25,agi24)
+            irow=itablt(upper,25,agip)
             fp=0d0
             if(irow.le.24) then 
                pct=(1d0-fp)*ipct36(irow)+fp*ipct36(irow+1)
@@ -867,16 +797,30 @@ c deductible SE tax. Alimony and IRA adjustments affect AGI only.
       subroutine ortax(d,c,statax,law)
       implicit double precision(a-h,o-z)
       dimension d(255),c(255)
+      dimension upper(25)
+      integer limits(24)
+      data limits/10,20,30,40,50,60,70,80,90,110,120,130,
+     & 140,150,160,200,210,220,230,240,250,260,280,300/
+c OR-WFHDC-TB counts a filer claimed as a dependent. Households
+c of eight or more share the same poverty guideline.
+      if(law.ge.2016.and.d(64).gt.0d0) then
+         txp=merge(2d0,1d0,int(d(2)).eq.2)
+         numh=twn(txp+d(8),2d0,8d0)
+         pov=povertf(law,numh-1)
+         upper(1:24)=pov*limits/100d0
+         upper(25)=1d20
+      endif
       if(law.le.2021) then
-         call ortax77(d,c,statax,law)
+         call ortax77(d,c,statax,law,upper)
       else
-         call ortax22(d,c,statax,law)
+         call ortax22(d,c,statax,law,upper)
       endif
       return
       end
-      subroutine ortax22(d,c,statax,law)
+      subroutine ortax22(d,c,statax,law,upper)
 c 2024 rates https://or-us.icalculator.com/income-tax-rates/2024.html
       implicit double precision (A-H,O-Z)
+      dimension upper(25)
       logical isexe,agevars,depvars,ispuf
       common/comexe/isexe,agevars,depvars,ispuf
       parameter(last=2025,las=1)                                       
@@ -889,14 +833,13 @@ c 2024 rates https://or-us.icalculator.com/income-tax-rates/2024.html
       common/temp/count                                                         
       namelist/or38/agi,taxy,taxinc,taxbc,m123,
      & polit,ecred,chcr,altcr,gcred,rcred,ctc,
-     & ncccr,expens,earns,num,agi24,numh,irow,
+     & ncccr,expens,earns,num,irow,
      & fp,pct,wfhdc,rebate,pent,pens,retinc,h
       dimension d(255),c(255)     
       dimension tab22(2,4,2022:last)
       dimension fed(2021:last),xcred(2022:last)
       dimension old(1:7)                                      
       dimension aifst(2022:last),                       
-     & povert(2,2022:last),agimax(2,2022:last),                    
      & eicr(2022:last),eicr022(2022:last),ctcspo(2022:last)
       integer sep,qual                                                     
 c     ipct is indexed from 1,2,..,25 corresponding to A,B,...,Y
@@ -920,10 +863,6 @@ c not sure what 31 is all about. We ignore <3 and >6 values, use 3-6 only.
      5 125000,8500, 130000,6800, 135000,5100,
      & 140000,3400, 145000,1700,   1d20,   0/
 
-       dimension aif24(2022:last)
-c Ratios of agi last limit for 8 exemptions to 2024 value
-       data aif24/1.1306,1.0420,1.0,.9735/
-
       data ctca/0,1000,1000,1050/
 
       data ipct612/ 5, 15, 25, 35, 45, 50, 55, 60, 65, 70,
@@ -942,60 +881,6 @@ c "percentage of federal EITC"
 c Table 7 in 2022 instructions. Younger than 3 not modeled.                                                   
       data eicr/3*.09d0,las*.09/                               
       data eicr022/3*.12,las*.12/
-c Working Family Household and Dependent Care Credit.
-c see http://aspe.hhs.gov/poverty-guidelines 2nd number is 
-c additional per person. 
-      data povert/                                                              
-     2 13590.d0,4720.d0,
-     3 14580.d0,5140.d0,
-     4 15060d0,5380d0,
-     5 las*15650d0,las*5500d0/
-c    6 15960d0,5680/                                                      
-c agimax,povert are on schdule OR-WFHDC
-c "agi limit" first row, row2-row1 from OR-WFHDC
-       data agimax/                                                             
-     2 54930.d0,14160.d0,                                                       
-     3 59160.d0,15420.d0,
-     4 62355.d0,16253.d0, 
-     5 63450.d0,16500.d0/
-      dimension wftab(25,2:8)
-c From 2024 Publication OR-WFHDC-TB household size 2
-      data wftab/ 
-     2  2044d0,  4088d0,  6132d0,  8176d0, 10220d0,
-     & 12264d0, 14308d0, 16352d0, 18396d0, 22484d0,
-     & 24528d0, 26572d0, 28616d0, 30660d0, 32704d0,
-     & 40880d0, 42924d0, 44968d0, 47012d0, 49056d0,
-     & 51100d0, 53144d0, 57232d0, 61320d0,    1d20,
-     3  2582d0,  5164d0,  7746d0, 10328d0, 12910d0, 
-     & 15492d0, 18074d0, 20626d0, 23238d0, 28402d0,
-     & 30984d0, 33566d0, 36148d0, 38730d0, 41312d0,
-     & 51640d0, 54222d0, 56804d0, 59386d0, 61968d0,
-     & 64550d0, 67132d0, 72296d0, 77460d0,    1d20,
-     4  3120d0,  6240d0,  9360d0, 12480d0, 15600d0,
-     & 18720d0, 21840d0, 24960d0, 28080d0, 34320d0,
-     & 37440d0, 40560d0, 43680d0, 46800d0, 49920d0,
-     & 62400d0, 65520d0, 68640d0, 71760d0, 74880d0,
-     & 78000d0, 81120d0, 87360d0, 93600d0,    1d20,
-     5  3658d0,  7316d0, 10974d0, 14632d0, 18290d0,
-     & 21948d0, 25606d0, 29264d0, 32922d0, 40238d0,
-     & 43896d0, 47554d0, 51212d0, 54870d0, 58528d0,
-     & 73160d0, 76818d0, 80476d0, 84134d0, 87792d0, 
-     & 91450d0, 95108d0,102424d0,109740d0,    1d20,
-     6  4196d0,  8392d0, 12588d0, 16784d0, 20980d0,
-     & 25176d0, 29372d0, 33568d0, 37764d0, 46156d0,
-     & 50352d0, 54548d0, 58744d0, 62940d0, 67136d0,
-     & 83920d0, 88116d0, 92312d0, 96508d0,100704d0,
-     &104900d0,109096d0,117488d0,125880d0,    1d20,
-     7  4734d0,  9468d0, 14202d0, 18936d0, 23670d0, 
-     & 28404d0, 33138d0, 37872d0, 42606d0, 52074d0, 
-     & 56808d0, 61542d0, 66276d0, 71010d0, 75744d0, 
-     & 94680d0, 99414d0,104148d0,108882d0,113616d0,
-     &118616d0,123084d0,132552d0,142020d0,    1d20,
-     8  5272d0, 10544d0, 15816d0, 21088d0, 26360d0,
-     & 31632d0, 36904d0, 42176d0, 47488d0, 57992d0,
-     & 63264d0, 68536d0, 73808d0, 79080d0, 84352d0,
-     &105440d0,110712d0,115984d0,121256d0,126528d0,
-     &131800d0,137072d0,147616d0,158160d0,    1d20/                   
                                                      
       data aifst/                                                               
      &  1.480d0, 1.5884d0, 1.67967,las*1.72866/     
@@ -1172,11 +1057,7 @@ c non-refundable credits
                expens = max(0.0d0,min(expens,earnh))
             endif
             num = int(c(68))
-c            agi24=agip*povert(1,2024)/povert(1,law)
-            agi24=aif24(law)*agip
-c Schedule OR-WFHDC line 12 counts a filer claimed as a dependent.
-            numh=twn(txp+d(8),2d0,8d0)
-            irow=itablt(wftab(1,numh),25,agi24)
+            irow=itablt(upper,25,agip)
             fp=0d0
             if(irow.le.24) then 
                pct=(1d0-fp)*ipct36(irow)+fp*ipct36(irow+1)

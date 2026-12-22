@@ -15,6 +15,7 @@ c z(0) must be zero for this to work for missing data elements
       character(len=1024) line,nmls,uparms,params
       character(len=16) vars(2,nx)
       character(len=1) c
+      character(len=48) bver,bcmt
       logical isexe,agevars,depvars,ispuf,iend,exist,uisplit
       common/parms/exist,uparms      
       common/uisplitc/uisplit
@@ -139,6 +140,9 @@ c Ignored columns share the extra slot outside the tax inputs.
          nuse = i-1
       else      
          write(*,*) 'TAXSIM: Version of  2026120313'
+         call bldver(bver,bcmt)
+         write(*,'(2a)') ' TAXSIM: Release: ',trim(bver)
+         write(*,'(2a)') ' TAXSIM: Commit: ',trim(bcmt)
          write(*,*) 'TAXSIM: Need at least mstat and year'
          write(*,*) 'line(1:131)='
          write(*,*) line(1:131)

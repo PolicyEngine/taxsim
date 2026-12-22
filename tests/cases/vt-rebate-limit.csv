@@ -4,7 +4,8 @@ taxsimid,year,state,mstat,page,pwages,pensions,rentpaid,idtl,opt1,opt1v
 1,2020,46,1,40,15420,32759.63,26000,2,0,0
 2,2020,46,1,40,15420,32759.63,26000,2,88,1
 3,2020,46,1,40,15420,32759,26000,2,0,0
-# A cent above and below. The ceiling applies before rate-table rounding.
+# A cent above and below. By default a cent above loses the rebate. With
+# option 88 it stays, because Form PR-141 prints whole dollars.
 4,2020,46,1,40,15420,32759.64,26000,2,0,0
 5,2020,46,1,40,15420,32759.64,26000,2,88,1
 6,2020,46,1,40,15420,32759.62,26000,2,0,0
@@ -17,3 +18,12 @@ taxsimid,year,state,mstat,page,pwages,pensions,rentpaid,idtl,opt1,opt1v
 11,2020,46,1,40,9420,16300.63,12000,2,88,1
 12,2020,46,1,40,9420,16300.62,12000,2,0,0
 13,2020,46,1,40,9420,16300.62,12000,2,88,1
+# Payroll tax withheld is $1,178.33 ($954.99 + $223.34), so income is
+# exactly $47,000. TAXSIM computes 1,178.3295.
+14,2020,46,1,40,15403,32775.33,26000,2,0,0
+15,2020,46,1,40,15403,32775.33,26000,2,88,1
+16,2020,46,1,40,15403,32775.33,26000,2,30,1
+17,2020,46,1,40,15403,32775.34,26000,2,0,0
+# The same at $25,000 ($719.48 withheld): $2,520 - $1,250 = $1,270.
+18,2020,46,1,40,9405,16314.48,12000,2,0,0
+19,2020,46,1,40,9405,16314.47,12000,2,0,0

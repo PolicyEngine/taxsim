@@ -1,1 +1,1 @@
-Vermont: the $47,000 household income limit for the renter rebate applies before income is rounded for the rate table.
+Vermont 2020: by default a household with income of exactly $47,000, or $25,000, now gets the renter rebate the law gives it.

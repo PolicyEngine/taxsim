@@ -15,6 +15,10 @@ on:
 permissions:
   contents: read
 
+env:
+  # tools/build.sh adds these itself. The direct gfortran commands need them.
+  REAL8: -fdefault-real-8 -fdefault-double-8
+
 jobs:
   build:
     strategy:
@@ -60,6 +64,10 @@ jobs:
           esac
           export TAXSIM_RELEASE
           tools/build.sh build/${{ matrix.name }}
+      # The version job runs these on Linux; macOS has its own sed and tr.
+      - name: Test the build scripts (macOS)
+        if: matrix.os == 'macos-latest'
+        run: python3 -B tests/test_build_tools.py
       - name: Check the version probe and build stamp
         run: |
           case "$GITHUB_REF" in
@@ -67,18 +75,36 @@ jobs:
             *) release=none ;;
           esac
           tools/check_build.sh build/${{ matrix.name }} "$release" "$GITHUB_SHA"
-      - name: Test (Linux is the reference platform)
-        if: matrix.os == 'ubuntu-latest'
-        run: python3 tests/run.py build/${{ matrix.name }}
       - name: Test HHS poverty guidelines directly
         if: matrix.os == 'ubuntu-latest'
         run: |
-          gfortran -fcheck=bounds tests/povertf.f90 src/povertf.for -o build/test-povertf
+          gfortran $REAL8 -fcheck=bounds tests/povertf.f90 src/povertf.for -o build/test-povertf
           build/test-povertf
+      - name: Test state payroll tax wage bases directly
+        if: matrix.os == 'ubuntu-latest'
+        run: |
+          gfortran $REAL8 -fcheck=bounds tests/socsec.f90 src/{00util,blkfica}.for -o build/test-socsec
+          build/test-socsec
+      - name: Test PTC and Minnesota worksheets with inputs unavailable in CSV
+        if: matrix.os == 'ubuntu-latest'
+        run: |
+          sed '/^        program taxsim$/,/^      end *$/d' build/taxsim.f > build/lib.f
+          gfortran $REAL8 -O0 -w -fcheck=bounds -c build/lib.f -o build/lib.o
+          gfortran $REAL8 -O0 -w -fcheck=bounds build/lib.o tests/ptc.f -o build/test-ptc
+          build/test-ptc
+          gfortran $REAL8 -O0 -w -fcheck=bounds build/lib.o tests/mn-worksheets.f90 -o build/test-mn
+          build/test-mn
+      - name: Test dividend credits before cent rounding
+        if: matrix.os == 'ubuntu-latest'
+        run: |
+          gfortran $REAL8 -O0 -w -fcheck=bounds tests/law60.f90 \
+            src/{law60,bl62,tax62,tax64,tax70,tax74,tax77,tax79,rtax77,rtax79,numlt,earnmin,twn,invint}.for \
+            -o build/test-law60
+          build/test-law60 < tests/cases/law60/dividends.csv | diff -u tests/expected/law60/dividends.csv -
       - name: Check input bounds including rejected requests and verbose reports
         if: matrix.os == 'ubuntu-latest'
         run: |
-          gfortran -O0 -w -fcheck=bounds build/taxsim.f -o build/bounds
+          gfortran $REAL8 -O0 -w -fcheck=bounds build/taxsim.f -o build/bounds
           python3 tests/run.py build/bounds --inputs-only
           build/bounds < tests/cases/dependent-age-slots.csv
       - name: Check for unset local variables (Linux)
@@ -87,6 +113,15 @@ jobs:
           FC: gfortran
           FFLAGS: ${{ matrix.flags }}
         run: cp build/${{ matrix.name }} build/taxsim && tools/uninit_check.sh
+      - name: Test (Linux is the reference platform)
+        if: matrix.os == 'ubuntu-latest'
+        run: |
+          python3 tests/test_runner.py
+          python3 tests/va_itemizer_ties.py build/${{ matrix.name }}
+          python3 tests/run.py build/${{ matrix.name }}
+      - name: Check the tablki table lookup (Linux)
+        if: matrix.os == 'ubuntu-latest'
+        run: python3 tests/tablki_check.py
       - uses: actions/upload-artifact@v4
         with:
           name: ${{ matrix.name }}
@@ -146,10 +181,16 @@ jobs:
       # We release from main, so a pull request into main needs a fragment;
       # one into another branch needs it when that branch merges into main.
       - name: Check this pull request's changelog fragment
-        if: >-
-          github.event_name == 'pull_request' &&
-          github.base_ref == github.event.repository.default_branch
-        run: python3 -B tools/version.py check HEAD^1
+        if: github.event_name == 'pull_request'
+        env:
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+        # The shell tells main from Main; an expression's == doesn't.
+        run: |
+          if [ "$GITHUB_BASE_REF" = "$DEFAULT_BRANCH" ]; then
+            python3 -B tools/version.py check HEAD^1
+          else
+            echo "This pull request goes into $GITHUB_BASE_REF, not $DEFAULT_BRANCH, so it needs no fragment yet."
+          fi
 
   release:
     needs: [build, bounds, version]
@@ -172,11 +213,14 @@ jobs:
         with:
           name: version
           path: build/version
-      - name: Record the binaries' SHA-256s
+      # The version job wrote the notes before the builds finished, so what
+      # CI built goes in here, after they passed.
+      - name: Record the executables' SHA-256s
         run: |
           cd build
           sha256sum taxsim-linux taxsim-macos taxsim-windows.exe > SHA256SUMS
-          printf '\n## SHA-256\n\n```\n' >> version/release-notes.md
+          printf '\n## Executables\n\nCI built these from commit %s. Their SHA-256s:\n\n```\n' \
+            "$GITHUB_SHA" >> version/release-notes.md
           cat SHA256SUMS >> version/release-notes.md
           printf '```\n' >> version/release-notes.md
       - uses: actions/checkout@v4

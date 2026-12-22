@@ -30,13 +30,14 @@ at HEAD at the same path with the same text, and counts as released.
 The Release notes list the fragments and every tests/expected row that
 moved since the last release. If the last release holds no
 tests/expected, or there is no release yet, they compare with the
-newest date tag that does.
+newest date tag from before versioning that does. A date tag on a commit
+that holds changelog.d came later, so CI rejected it and the notes skip it.
 """
 import argparse
 from collections import Counter, deque
 import csv
 import datetime
-from decimal import Decimal, InvalidOperation
+from decimal import Decimal
 import io
 import json
 import re
@@ -66,6 +67,8 @@ DATE_TAG = re.compile(r"v([0-9]{4})\.([0-9]{2})\.([0-9]{2})")
 # tools/build.sh writes the release into a fixed-form Fortran line.
 MAX_RELEASE = 32
 STAMP = re.compile(r"cd[0-9]{10}")
+# A number as TAXSIM prints one. Decimal reads more, such as 1_2 for 12.
+NUMBER = re.compile(r"[+-]?(?:[0-9]+\.?[0-9]*|\.[0-9]+)(?:[Ee][+-]?[0-9]+)?")
 # The active assignment: a fixed-form statement, not a comment line.
 CDATE = re.compile(r'^ +cdatev="([0-9]{10})"', re.M)
 TABLE_ROWS = 50
@@ -250,12 +253,15 @@ def comparison(release_tag, tags):
     """The tag whose tests/expected the notes compare with.
 
     The last release, if it holds tests/expected; otherwise the date tag
-    with the latest date that does. Never a pre-release."""
+    with the latest date that does and holds no changelog.d. CI rejects a
+    date tag pushed since versioning began, and one left in place mustn't
+    hide what moved before it. Never a pre-release."""
     if release_tag and has_expected(f"refs/tags/{release_tag}"):
         return release_tag
     dates = sorted((date, name) for name in tags if (date := tag_date(name)))
     return next((name for _, name in reversed(dates)
-                 if has_expected(f"refs/tags/{name}")), None)
+                 if has_expected(f"refs/tags/{name}")
+                 and not fragment_blobs(f"refs/tags/{name}")), None)
 
 
 def tag_date(name):
@@ -299,22 +305,14 @@ def expected_files(ref):
     return files
 
 
-def number(text):
-    try:
-        value = Decimal(text)
-    except InvalidOperation:
-        return None
-    return value if value.is_finite() else None
-
-
 def canonical(text):
     """An exact key for a value: 1, 1. and 1.0 share one, as do 0 and -0.
 
-    It reads every digit, with no rounding to a precision."""
-    value = number(text)
-    if value is None:
+    It reads every digit, with no rounding to a precision. Anything
+    TAXSIM wouldn't print as a number is text, compared as written."""
+    if not NUMBER.fullmatch(text):
         return "text", text
-    sign, digits, exponent = value.as_tuple()
+    sign, digits, exponent = Decimal(text).as_tuple()
     digits = list(digits)
     while len(digits) > 1 and digits[-1] == 0:
         digits.pop()
@@ -590,9 +588,11 @@ def csv_sentence(compare, totals):
 def write_notes(info, moves, out):
     out.mkdir(parents=True, exist_ok=True)
     version, commit = info["next_version"], info["commit"]
-    stamp = f" Its executables hold build stamp {info['stamp']}." if info["stamp"] else ""
+    # CI writes these before the builds finish, and keeps them if one fails,
+    # so they say nothing about executables. The release job adds that.
+    stamp = f" Its source sets build stamp {info['stamp']}." if info["stamp"] else ""
     if info["release"]:
-        lines = [f"CI built TAXSIM {info['release']} from commit {commit}.{stamp}"]
+        lines = [f"TAXSIM {info['release']} is commit {commit}.{stamp}"]
     elif version is None:
         lines = [f"tools/version.py found no changelog fragment added since "
                  f"{info['last_release']}, so it gives no next version."]

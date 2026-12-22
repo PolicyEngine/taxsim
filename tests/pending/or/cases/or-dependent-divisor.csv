@@ -1,4 +1,0 @@
-taxsimid,year,state,mstat,page,pwages,pensions,pbusinc,psemp,ltcg,idtl,opt1,opt1v,opt2,opt2v
-# See tests/pending/or/README.md for the form lines and amounts.
-6,2023,38,8,19,0,9000,0,0,0,2,0,0,0,0
-7,2024,38,1,63,0,20000,0,0,-3000,2,0,0,0,0

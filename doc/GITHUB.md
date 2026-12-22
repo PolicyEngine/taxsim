@@ -42,18 +42,24 @@ python3 tests/run.py      # compares every test case with tests/expected
 git status                # which files changed
 git diff                  # the exact lines
 
-# 6. Save the change (a "commit") with a message that says why
-git add src/33ny.for
+# 6. Say what changed, in one line for the Release notes
+#    Name the file after your branch. It ends in .fixed.md for a corrected
+#    calculation; changelog.d/README.md lists the other types.
+#    CI fails a change to src/ or tests/expected without one.
+echo "New York: 2026 tax rates." > changelog.d/fix-ny-2026-rates.fixed.md
+
+# 7. Save the change (a "commit") with a message that says why
+git add src/33ny.for changelog.d/fix-ny-2026-rates.fixed.md
 git commit -m "NY: 2026 tax rates from the 2026 IT-2105-I"
 
-# 7. Send the branch to GitHub
+# 8. Send the branch to GitHub
 git push -u origin fix-ny-2026-rates
 
-# 8. Open a pull request (or use the link that git push prints)
+# 9. Open a pull request (or use the link that git push prints)
 gh pr create --fill
 ```
 
-After step 8, GitHub builds and tests the branch. A green check means it
+After step 9, GitHub builds and tests the branch. A green check means it
 passed. If you push more commits to the same branch, the PR updates itself.
 
 ## When tests/run.py reports a change
@@ -140,8 +146,8 @@ git diff --quiet HEAD -- src &&
 ```
 
 The original tree is in `"$work/before"`. Run `python3 tests/test_split.py`,
-`tools/build.sh` and `python3 tests/run.py`. Continue at step 5 above and
-include any map changes in the same commit.
+`tools/build.sh` and `python3 tests/run.py`. Continue at step 5 above, write
+the changelog file in step 6, and include any map changes in the same commit.
 
 ### What the round trip checks
 
@@ -195,3 +201,10 @@ bytes (`cmp`) and a second split (`diff -qr`), not individual files.
 For a small edit you can use the website: open the file on GitHub, click the
 pencil icon, edit, and choose "Create a new branch for this commit and start a
 pull request". GitHub then builds and tests it like any other PR.
+
+A change to `src/` or `tests/expected` also needs a changelog file. Switch to
+your new branch on GitHub, open `changelog.d/`, choose "Add file" and "Create
+new file", and name it after your branch, such as
+`fix-ny-2026-rates.fixed.md`. Write one line saying what changed and commit it
+to the same branch. [changelog.d/README.md](../changelog.d/README.md) lists the
+types. The pull request fails its check until the file is there.

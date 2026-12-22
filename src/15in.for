@@ -1,10 +1,10 @@
       subroutine intax77(d,c,statax,law)                                  
-c guessed at 2024 eicrate, Need to fix eitc 2011+
       implicit double precision (A-H,O-Z)                                       
       parameter(last=2025,las=1)
       integer sep                                                               
       logical in
       double precision modagi                                                   
+      common/data51/d51
       common/mrhc/mrh
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
      &earncr,credit,rt,taxbc,rebate,solcrd,ctc,gcred,amt,fedtax,
@@ -12,33 +12,39 @@ c guessed at 2024 eicrate, Need to fix eitc 2011+
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       dimension d(255),c(255),eld1(2,4), eld2(2,4)                      
-      dimension ptab(2,9),rate(1977:last),eicrate(2021:last)                                       
+      dimension ptab(2,9),rate(1977:last)
       dimension  crmax(2011:2022,0:2), ymax(2011:2022,0:2)                      
       dimension rtbase(2011:2022,0:2), rtless(2011:2022,0:2)                    
-c EITC parameters 2011-2020                                                         
-      data crmax/                                                               
+c Indiana's continuous schedule through 2022. In 2021 and 2022
+c apply 9% and 10% after computing the credit at federal rates
+c with no joint increment (Rev. Procs. 2020-45, sec. 3.07 and
+c 2021-45, sec. 3.06). The state has its own income limits.
+      double precision cutoff(0:2,2021:2022)
+      data cutoff/15900d0,42100d0,47900d0,
+     &            16400d0,43450d0,49399d0/
+      data crmax/
      &  42.0d0,  43.0d0,44.0d0,2*45.0d0,2*46.0d0,47.d0,2*48.d0,
-     &  49.d0,las*56.d0,         
-     1   279.0d0, 285.0d0, 293.0d0,297.0d0,302.d0,304.d0,306.d0,311.d0,         
-     1   317.0d0, 323.0d0,311.d0,las*313.d0,                                               
-     2   460.0d0, 471.0d0, 483.0d0,491.0d0,499.d0,501.d0,505.d0,514.d0,         
-     2   525.0d0, 533.0d0,538.d0,las*616.d0/                                               
-      data ymax/                                                                
-     &  7600.0d0, 7800.0d0, 8000.0d0, 8200.0d0,3* 8400.d0,8500.d0,              
-     &  8650.0d0, 8900.0d0, 8950.d0,las*9250.d0,                                            
-     1 16750.0d0,17150.0d0,17550.0d0,17900.0d0,2*18200.d0,18350.d0,             
-     1 18750.0d0,19100.0d0,19350.0d0,19520.d0,las*20200.d0,                                  
-     2 16750.0d0,17150.0d0,17600.0d0,17950.0d0,2*18200.d0,18400.d0,             
-     2 18700.0d0,19050.0d0,19350.0d0,19520.d0,las*20200.d0/                                  
+     &  543.d0,560.d0,
+     1   279.0d0, 285.0d0, 293.0d0,297.0d0,302.d0,304.d0,306.d0,311.d0,
+     1   317.0d0, 323.0d0,3618.d0,3733.d0,
+     2   460.0d0, 471.0d0, 483.0d0,491.0d0,499.d0,501.d0,505.d0,514.d0,
+     2   525.0d0, 533.0d0,5980.d0,6164.d0/
+      data ymax/
+     &  7600.0d0, 7800.0d0, 8000.0d0, 8200.0d0,3* 8400.d0,8500.d0,
+     &  8650.0d0, 8900.0d0, 8880.d0,9160.d0,
+     1 16750.0d0,17150.0d0,17550.0d0,17900.0d0,2*18200.d0,18350.d0,
+     1 18750.0d0,19100.0d0,19350.0d0,19520.d0,20130.d0,
+     2 16750.0d0,17150.0d0,17600.0d0,17950.0d0,2*18200.d0,18400.d0,
+     2 18700.0d0,19050.0d0,19350.0d0,19520.d0,20130.d0/
 
       data rtbase/
-     & 12*.006885d0,
-     1 12*.030600d0,
-     2 12*.036000d0/
+     & 10*.006885d0,2*.0765d0,
+     1 10*.030600d0,2*.34d0,
+     2 10*.036000d0,2*.40d0/
       data rtless/
-     & 12*.006885d0,
-     1 12*.014382d0,
-     2 12*.018954d0/
+     & 10*.006885d0,2*.0765d0,
+     1 10*.014382d0,2*.1598d0,
+     2 10*.018954d0,2*.2106d0/
 
       data eld1/ 1000.0d0, 65.0d0,3000.0d0, 35.0d0,10000.0d0,                   
      & 25.0d0,1.e20,0.0d0/                                                      
@@ -50,7 +56,6 @@ c added top bracket without access to any docs
      &.20d0, 5000.0d0, .10d0,1d20,0d0 /                                                  
       data rate/3*.02d0,3*.019d0,4*.03d0,.032d0,27*.034d0,2*.033d0,             
      & 5*.0323d0,.0323d0,.0315d0,.0305d0,las*.03d0/
-      data eicrate/.09d0,3*.1d0,las*.1d0/                                                               
 
       rt = rate(law)                                                            
       mst = int(d(2))                                                        
@@ -60,17 +65,15 @@ c AGI
       agi = max(0.0d0,c(2)-d(22))                                       
 c Social Security Benefits are not taxable in Indiana                           
       agi = agi - c(79)      
-c 2020 unemployment compensation                                                
-      if(law.eq.2020) agi = agi + d(82) - c(78)                         
+c Add back only unemployment excluded federally ($2,400 per
+c recipient in 2009). IT-40 Schedule 1, line 7, boxes A - B.
+c https://forms.in.gov/download.aspx?id=7505
+      if(law.eq.2009.or.law.eq.2020) agi = agi + d(82) - c(78)
 c 2020 fed. stded+ cash $300 contribution                                       
       if(law.eq.2020.and.c(26).lt.1.d0)                                    
-     & agi = agi + min(300.d0,d(58)) 
+     & agi = agi + c(235)
       if(law.eq.1981) agi=agi+divexc(d,c,law)-min(d(12),100.*        
      & d(7))                                                                 
-c 2009 you must add back the unemployment compensation                          
-c not included on your federal tax return                                       
-      if(law.eq.2009.and.d(82).gt.0.0d0)                                     
-     & agi = agi + min(d(82),d(7)*2400.0d0)                               
 c Nontaxable portion of unemployment compensation                               
       if(d(82).gt.0.0d0) then                                                
          untax = 12000.                                                         
@@ -84,7 +87,11 @@ c Nontaxable portion of unemployment compensation
          endif                                                                  
          agi = agi - unded                                                      
       endif                  
-c Rent deduction                                                                
+c Renter's deduction (IC 6-3-2-6). IT-40 Schedule 2, line 1
+c allows rent paid up to the annual cap. SEA 408 (2020), sec. 23
+c sets a $1,500 MFS cap from 2021. See both IT-40 booklets, p. 15.
+c 2020 https://forms.in.gov/Download.aspx?id=14769
+c 2021 https://forms.in.gov/Download.aspx?id=15125
       dedr = 0.                                                                 
       if(law.ge.1979.and.law.le.1998) then                                      
          dedr = min(d(160),1500.0d0)                                         
@@ -92,14 +99,20 @@ c Rent deduction
          dedr = min(d(160),2000.0d0)                                         
       else if(law.ge.2003.and.law.le.2007) then                                 
          dedr = min(d(160),2500.0d0)                                         
-      else if(law.ge.2008) then                                                 
+      else if(law.ge.2008.and.law.le.2020) then
          dedr = min(d(160),3000.0d0)                                         
+      else if(law.ge.2021) then
+         dedr = min(d(160),3000.d0/sep)
       endif                  
-      if(sep.eq.2) dedr = dedr/sep                                              
 c New in 1999 Homeowner's Residential Property Tax Deduction                    
       dedown = 0.                                                               
-      if(law.ge.1999) dedown = min(d(51),2500.0d0)                           
-      if(sep.eq.2) dedown = dedown/sep 
+c IT-40 limits the homeowner deduction to $2,500. From 2021
+c the limit is $1,250 on a separate return.
+      if(law.ge.2021) then
+         dedown = min(d51,2500.d0/sep)
+      else if(law.ge.1999) then
+         dedown = min(d51,2500.d0)
+      endif
                                          
 c New 1997-1998 , an earned income tax deduction if agi<$12,000.                
       dedei = 0.                                                                
@@ -111,11 +124,17 @@ c Deductions
       deduc = dedr + dedei+dedown                  
 c Exemptions                                                                    
       exemp=0.                                                                  
-c Additional exemptions for elderly are correct                                 
+c Indiana counts the dependent filer. Federal exemptions in
+c c(68) already include that filer through 1986.
+c https://www.irs.gov/pub/irs-prior/i1040--1979.pdf#page=7
+c https://forms.in.gov/download.aspx?id=2407 (IT-40P, line 9)
+c https://www.in.gov/dor/files/ib117.pdf#page=2
+      filers=d(7)+d(105)
+      countin=c(68)+xif(d(101).ge.1987d0,d(105))
       if(law.le.1979) then                                                      
-        exemp=(d(7)+d(9))*1000.+(d(8)+d(10))*500.                   
+        exemp=(filers+d(9))*1000d0+(d(8)+d(10))*500d0
       else if(law.ge.1980.and.law.le.1984) then                                 
-        exemp=(c(68)+d(9))*500.                                         
+        exemp=(countin+d(9))*500d0
         if(mst.eq.2) then                                                       
           xtra1=twn((agi/3)-500.d0,0.0d0,500.0d0)                               
           xtra2=twn(((agi*2)/3)-500.d0,0.0d0,500.0d0)                           
@@ -125,21 +144,21 @@ c Additional exemptions for elderly are correct
         endif                                                                   
         exemp=exemp+xtra                                                        
       else if(law.eq.1985.or.law.eq.1986) then                                  
-        exemp=c(68)*1000.d0                                                
+        exemp=countin*1000d0
       else if(law.ge.1987) then                                                 
-        exemp=(d(105)+c(68)+d(9)+d(10))*1000.d0                   
+        exemp=(countin+d(9)+d(10))*1000d0
 c Beginning in 1997 , an additional exemption of $500 is allowed for            
 c For 1999,an additional exemption of $500 for elder with fedagi < $40k         
         if(law.ge.1999) exemp = exemp+                                          
      &      xif(c(2).lt.40000.,500.0d0)*d(9)                            
       endif               
 c 1997-1998 additional exemption for Dependent child $500 and $1500 in 1999
-      neic=int(d(8)-d(209))
-      if(d(255).eq.0.d0) neic=int(d(8))     
+      nchild=ndep18(d)
+      if(d(255).eq.0.d0) nchild=int(d(8))
       if(law.eq.1997.or.law.eq.1998) then                                       
-         exemp = exemp + 500.*neic                                           
+         exemp = exemp + 500.*nchild
       elseif(law.ge.1999) then
-         exemp = exemp + 1500.*neic
+         exemp = exemp + 1500.*nchild
       endif                         
 c Calculation of Tax                                                            
       taxinc=max(0.0d0,agi-deduc-exemp)                                         
@@ -148,7 +167,8 @@ c Calculation of Tax
       taxbc=statax
 c Credits                                                                       
 c Credit before 1981                                                            
-      ptax=d(51)+.2*d(160)                                                
+c IT-40P uses property tax paid or the rent equivalent.
+      ptax=d51+.2*d(160)
       pcred=0.                                                                  
       if(law.le.1980.and.d(9).gt.0)pcred=twn(tablki(ptab,9,                  
      &               d(159),d)*ptax,0.0d0,500.0d0)                        
@@ -171,105 +191,84 @@ c 60    continue
                                                                
 c Since 1999, Earned Income Credit: Schedule IN-EIC.                            
       earncr = 0.
-      earny=c(37)                         
-      if(law.ge.1999.and.law.le.2002                                            
-     &   . and.d(8).gt.0.and.(c(37).ge..8*c(65)                    
-     &   .or.c(65).lt.1.d0).and.c(65).lt.12000) then
-         if(c(59).gt.0) earncr = .034*(12000.-max(0.0d0,c(65)))                       
+      if(in(law,1999,2002)) then
+c IN-EIC sections A-D. Use total income before adjustments
+c and earnings before the federal credit's eligibility tests.
+         total=max(0d0,c(65)+(cleanfagi(d,c)-c(2)))
+         earned=c(255)
+         if(d(101).lt.1987d0) then
+c Older federal years omit capital gains from c(65).
+            total=max(0d0,c(2)+c(17))
+            earned=c(37)
+         endif
+         call dolsum(d,c,law,etol,atol)
+         if(d(225).gt.0d0.and.earned.gt.0d0.and.total.lt.12000d0
+     &      .and.earned-.8d0*total.ge.-(etol+.8d0*atol))
+     &      earncr=.034d0*(12000d0-total)
       else if(law.ge.2003.and.law.le.2008) then           
          earncr =  .06*c(59)                                                 
       else if(law.ge.2009.and.law.le.2010) then                              
-         d8 = d(8)                                                         
-         if(d8.gt.2) then                                                     
-           d(8) = 2                                                        
-           call nlaw(d,law)                                                
-         endif                                                                
-         d(8) = d8
-         call nlaw(d,law)
          earncr =  .09*c(59)                                               
-c Earned income credit change 2011 (Is this right???)                                             
-      elseif(in(law,2011,2020)) then
-c        IN EITC decoupled beginning in 2011
-         earncr = 0.d0
-         ieic = int(min(2.0d0,d(8)))
-         elig = 1.d0
-         if(c(59).le.0.d0) elig = 0.d0
-         if(law.eq.2021) then
-            disqy =  d(179)
-         if(mrh.eq.1) disqy =  max(0.0d0,c(6))+c(4)+d(14)+
-     &    max(0.0d0,d(73))+max(0.0d0,d(74))+max(0.0d0,d(75))+
-     &    max(0.0d0,d(76))+max(0.0d0,d(77))+max(0.0d0,d(78))+
-     &    max(0.0d0,d(79))+max(0.0d0,d(19))
-            if(disqy.gt.3650.d0) elig = 0.d0
-         endif
-         if(ieic.eq.0) then
-c           childless adults younger than 25 or older than 64 are ineligible
-c           n205 -- the age of the older taxpayer
-c           n206 -- the age of the younger taxpayer
-            n205 = int(d(205))
-            n206 = int(d(206))
-            if(mst.eq.2) then
-               if((n206.lt.25.and.n205.lt.25).or.
-     &            (n206.gt.64.and.n205.gt.64)) elig = 0.d0
-            else
-               if(n205.lt.25.or.n205.gt.64) elig = 0.d0
-            endif
-         endif
+      elseif(in(law,2011,2022)) then
+c Schedule IN-EIC uses federal qualifying children. Indiana's
+c separate table stops at two (IC 6-3.1-21-6).
+         ieic=min(2,int(d(225)))
+         elig=1d0
+         if(c(59).le.0d0) elig=0d0
+         if(ieic.eq.0.and.d(205)+d(206).gt.0d0.and.
+     &      .not.in(int(d(205)+1d0/365d0+1d-5),25,64).and.
+     &      (mst.ne.2.or.
+     &       .not.in(int(d(206)+1d0/365d0+1d-5),25,64))) elig=0d0
          crm = crmax(law,ieic)
          ym = ymax(law,ieic)
          rtbs = rtbase(law,ieic)
          rtlw = rtless(law,ieic)
-         earny = c(37)
-         modagi = max(0.d0,c(2) + abs(min(0.d0,c(6))))
-         earncr = elig * min(rtbs*earny,crm)
-         eicpo=0.d0
-         if (modagi.gt.ym.or.earny.gt.ym) then
-            eicpo =  rtlw*max(0.0d0,max(modagi,earny)-ym)
-            earncr = min(earncr, max(0.0d0,crm-eicpo))
+         call eicagin(d,c,law,earny,modagi)
+c 2021 IT-40 checklist and 2022 Publication EIC, pp. 4, 12-17.
+c https://forms.in.gov/Download.aspx?id=15432
+c Worksheet 1 counts only passive Schedule E activities. Earnings
+c and modified AGI must each be below the limit before rounding.
+         if(law.ge.2021) then
+            call eicinvest(d,c,disqy,tol)
+            fdiv=0d0
+            if(law.eq.2021) then
+               if(disqy-3650d0.gt.tol) elig=0d0
+               fdiv=agimill(int(d(101)))
+            else
+               if(dnint(100d0*disqy).gt.380000d0) elig=0d0
+            endif
+            call dolsum(d,c,law,etol,atol)
+            if(cutoff(ieic,law)-earny.le.etol.or.
+     &         cutoff(ieic,law)-(modagi-fdiv).le.atol) elig=0d0
          endif
-      elseif(law.eq.2021) then 
-         modagi = max(0.d0,c(2) + abs(min(0.d0,c(6))))
-         if(d(8)-d(209).ge.2) then
-            eicagimax=47900
-         elseif(d(8)-d(209).ge.1) then
-            eicagimax=42100
-         else
-            eicagimax=15900
-         endif
-         if(modagi.lt.eicagimax) earncr=.09*c(59)
-      elseif(law.gt.2021) then 
-         if(c(179).le.3800) then 
-            d7=d(7)
-            d8=d(8)
-            d(7)=1
-            d(8)=min(d(8),2d0)
-            call eiccr(d,law,agi,earny,earncr,rtbs)
-            earncr=eicrate(law)*earncr
-            d(7)=d7
-            d(8)=d8
-            call eiccr(d,law,agi,earny,dummy,rtbs)
-         endif
+         eicpo=rtlw*max(0d0,max(modagi,earny)-ym)
+         earncr=elig*max(0d0,min(rtbs*earny,crm-eicpo))
+         if(law.eq.2021) earncr=.09d0*earncr
+c 2022 Worksheets A and B subtract 10% of federal AMT and
+c limit the result to 10% of the federal credit.
+         if(law.eq.2022) earncr=.10d0*min(c(59),
+     &                                max(0d0,earncr-c(70)))
       endif
       credit = pcred + ecred + earncr
 c  negative tax is refunded; 2/13/91 new accounting for refundable credit
       statax = statax - credit 
-c 2012 year only -- Automatic Taxpayer Refund Credit
-      if(law.eq.2012.and.statax.gt.0) then
-         credit = credit + 111*d(7)
-         statax = statax - 111*d(7)
+c IT-40 line 14 assumes timely 2011 and 2012 resident returns.
+c Step 3 requires positive modified liability. Compare cents
+c so the .001 dividend alone cannot trigger a refund.
+c https://forms.in.gov/download.aspx?id=10879#page=10
+      if(law.eq.2012.and.dnint(statax*100d0).gt.0d0) then
+         credit = credit + 111d0*filers
+         statax = statax - 111d0*filers
       endif                                   
 c  negative tax is refunded; 2/13/91 new accounting for refundable crdt         
       if(law.ge.1980.and.law.le.1994)                                           
      & statax = statax-min(d(38),max(statax,0.0d0))                          
 c The Solar and Wind Energy Carry-Over Credit has been repealed since 1995.     
 c Therefore, no additional carryover credits are allowed.
-c Rebate
-      if(law.ge.2020.and.d(105).eq.0.d0) then
-         rebate=325.d0*d(7)
-         rebate=rebatef(rebate,law,2020,2022)
-      else
-         rebate=0d0
-      endif
+c Both refunds ($125 and $200) follow the timely 2020 return.
+c The dependent restriction applies only to the nonfiler route.
+c https://www.in.gov/dor/files/ib110.pdf#page=2
+      rebate=rebatef(325d0*filers,law,2020,2022)
       statax=statax-rebate
       return                                                                    
       end                                                                       
@@ -290,6 +289,7 @@ c Rebate
       integer sep                                                               
       logical in
       double precision modagi                                                   
+      common/data51/d51
       common/mrhc/mrh
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
      &earncr,credit,rt,taxbc,rebate,solcrd,ctc,gcred,amt,fedtax,
@@ -322,25 +322,27 @@ c Nontaxable portion of unemployment compensation
          agi = agi - unded                                                      
       endif                  
 
-c Rent deduction                                                                
-      dedr = min(d(160),3000.0d0)                                         
-      if(sep.eq.2) dedr = dedr/sep                                              
+c IC 6-3-2-6(b)(2). 2024 IT-40 Schedule 2, line 1 (booklet
+c p. 16) limits separate filers to $1,500 of rent paid.
+c https://forms.in.gov/Download.aspx?id=16353
+      dedr = min(d(160),3000.d0/sep)
 
 c Homeowner's Residential Property Tax Deduction                    
-      dedown = min(d(51),2500.0d0)                           
-      if(sep.eq.2) dedown = dedown/sep 
+c IT-40 Schedule 2 line 2 caps tax paid at $1,250 if separate.
+      dedown = min(d51,2500.d0/sep)
                                          
 c Deductions                                                                    
       deduc = dedr+dedown
                   
 c Exemptions                                                                    
-      exemp=(d(105)+c(68)+d(9)+d(10))*1000.d0                   
+      countin=c(68)+xif(d(101).ge.1987d0,d(105))
+      exemp=(countin+d(9)+d(10))*1000d0
       exemp = exemp+xif(c(2).lt.40000.,500.0d0)*d(9)                            
 
 c 1997-1998 additional exemption for Dependent child $500 and $1500 in 1999
-      neic=int(d(8)-d(209))
-      if(d(255).eq.0.d0) neic=int(d(8))     
-      exemp = exemp + 1500.*neic
+      nchild=ndep18(d)
+      if(d(255).eq.0.d0) nchild=int(d(8))
+      exemp = exemp + 1500.*nchild
 
 c Calculation of Tax                                                            
       taxinc=max(0.0d0,agi-deduc-exemp)                                         
@@ -356,17 +358,46 @@ c Elderly credits for all years
          if(d(9).gt.1.and.mst.eq.2)ecred=ecred + 40.                        
       endif                                                                   
 
-c Earned Income Credit: Schedule IN-EIC.                            
-      earncr=.1*c(59)
+c HEA 1001 sec. 100. Schedule IN-EIC A-1 and A-3 use the
+c federal credit directly from 2023 (no state worksheets).
+      earncr=.10d0*c(59)
       credit=ecred+earncr
       statax = statax - credit
 
-c Rebate
-      if(d(105).eq.0.d0) then
-         rebate=325.d0*d(7)
-         rebate=rebatef(rebate,law,2020,2022)
-      else
-         rebate=0d0
-      endif
+c The automatic taxpayer refunds ended in 2022 (see intax77).
+      rebate=0d0
       return                                                                    
       end                                                                       
+      subroutine eicagin(d,c,law,earny,modagi)
+c Publication EIC, Worksheet 3: modified AGI for Indiana's credit,
+c 2011-22. Capital losses count in full (line 3) and business losses
+c at 75% (line 12). Schedule C stands alone (line 5). Rental real
+c estate, partnerships and S corporations combine first (lines
+c 7-10), so otherprop and scorp, both in c(8), offset each other.
+c TAXSIM has no input for the trust, royalty and personal property
+c losses that count in full (lines 13-16).
+      implicit double precision (A-H,O-Z)
+      common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
+     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
+      dimension d(255),c(255),dd(255)
+      double precision modagi
+c Option 49 drops one input from the federal return and restores it
+c after, so c() excludes it but d() has it back (see eicmagi).
+      dd = d
+      i49 = int(extnd(49))
+      if(i49.ge.1.and.i49.le.255) dd(i49) = 0d0
+      semp = dd(17)+dd(211)+dd(214)+dd(212)+dd(215)
+      bloss=max(0d0,-semp)+max(0d0,-c(8))
+      caploss=max(0d0,-c(6))
+      if(law.eq.2022) then
+c Step 6 and Worksheet B use wages and net SE earnings, excluding
+c nonprop in c(37). Start Worksheet 3 without the dividend marker.
+         earny=max(0d0,dd(11)+semp-.5d0*c(175))
+         fagi=cleanfagi(d,c)
+      else
+         earny=c(255)
+         if(d(101).lt.1987d0) earny=c(37)
+         fagi=c(2)
+      endif
+      modagi=max(0d0,fagi+caploss+.75d0*bloss)
+      end

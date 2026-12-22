@@ -1,0 +1,11 @@
+taxsimid,year,state,mstat,page,pwages,intrec,mortgage,idtl,opt1,opt1v
+# 11 and 12. IRC 1348. The personal-service share changes with wages.
+# The unearned portion keeps its schedule tax. Direct NE rate 10.04%.
+# 13 and 14. IRC 55 and 57. Only 40% enters AMTI, so 18% x 20% x 40% = 1.44%.
+# 3 and 4. IRC 1301. Average from zero prior income. 15% x 18% = 2.70%.
+11,1980,28,1,40,100000,300000,190000,2,0,0
+12,1980,28,1,40,100100,300000,190000,2,0,0
+13,1982,28,1,40,200000,0,198000,2,0,0
+14,1982,28,1,40,200100,0,198000,2,0,0
+3,1980,28,1,40,30000,0,0,2,49,96
+4,1980,28,1,40,30100,0,0,2,49,96

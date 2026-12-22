@@ -1,0 +1,82 @@
+taxsimid,year,state,mstat,page,sage,depx,age1,age2,age3,pwages,swages,childcare,intrec,pensions,idtl,opt1,opt1v,dividends,stcg
+# 1 CA 2009 FTB 3506, pre-2009 IRC. Equal-age sibling, 50% of $350 before the federal tax limit. Tax -$175.
+1,2009,5,1,12,0,1,12,0,0,10000,0,1000,0,0,2,0,0,0,0
+# 930 CA sample, all three dependents older. 2009 FTB 3506 gives 50% of $420. Tax -$210.
+930,2009,5,1,3,0,3,5,12,11,3525,0,1200,100,0,2,0,0,0,0
+# 2 CA 2010 ch. 14, R&TC 17024.5. New test excludes the same sibling. $0 credit.
+2,2010,5,1,12,0,1,12,0,0,10000,0,1000,0,0,2,0,0,0,0
+# 3 Iowa 2009 Code 422.3(5), 422.12B. State keeps 7% of $3,043, federal EITC $0. Tax -$213.01.
+3,2009,16,1,17,0,1,18,0,0,10000,0,0,0,0,2,0,0,0,0
+# 4 AR Act 218 of 2007 §34. Equal-age care gives 20% of $200 allowed by §21. Tax $3,077.50.
+4,2009,4,1,12,0,1,12,0,0,60000,0,1000,0,0,2,0,0,0,0
+# 5 AR Act 787 of 2011 §§33,36 leaves 2010 under the 2007 Code. $40 credit, tax $3,075.50.
+5,2010,4,1,12,0,1,12,0,0,60000,0,1000,0,0,2,0,0,0,0
+# 6 AR Act 787 §§33,36. From 2011 §21 excludes that sibling. $0 care credit.
+6,2011,4,1,12,0,1,12,0,0,60000,0,1000,0,0,2,0,0,0,0
+# 7 DC 2022 Schedule ELC. At $157,200, the $1,045 cap gives $10,717.
+7,2022,9,1,3,0,1,3,0,0,176600,0,1200,0,0,2,0,0,0,0
+# 8 DC 2022 Schedule ELC. A cent over $157,200, no ELC or regular care credit. Tax $11,762.00.
+8,2022,9,1,3,0,1,3,0,0,176600.01,0,1200,0,0,2,0,0,0,0
+# 9 DC 2022 Schedule ELC. A dollar below the income cutoff, tax is $10,716.92.
+9,2022,9,1,3,0,1,3,0,0,176599,0,1200,0,0,2,0,0,0,0
+# 10 IA 2009 §§422.12B-C. $227.50 care plus $213.01 EITC despite zero federal credits. Tax -$440.51.
+10,2009,16,1,12,0,1,12,0,0,10000,0,1000,0,0,2,0,0,0,0
+# 11 IA 2011 Acts ch. 41 §§1,6(1) retroactive to 2010. $0 EITC and $0 care.
+11,2010,16,1,12,0,1,12,0,0,10000,0,1000,0,0,2,0,0,0,0
+# 12 AR Act 218 §34 and §26-51-502(b). No federal tax to offset, so $0 nonrefundable care.
+12,2009,4,1,12,0,1,12,0,0,10000,0,1000,0,0,2,0,0,0,0
+# 13 KY personal credits, 2013 ch. 119 §16 (#336). siitax main / head / law 3128.98 / 3128.98 / 3088.98 (12c3148 3128.98).
+# 13 KY KRS 141.010(3), 141.067, 2009 Special Session ch. 1 §105. $40 care under December 2006 Code.
+13,2009,18,1,12,0,1,12,0,0,60000,0,1000,0,0,2,0,0,0,0
+# 14 KY personal credits, 2013 ch. 119 §16 (#336). siitax main / head / law 3119.12 / 3119.12 / 3079.12 (12c3148 3119.12).
+# 14 KY same $40 care through 2013. 2014 ch. 102 §§2,40 applies the new test only from 2014.
+14,2013,18,1,12,0,1,12,0,0,60000,0,1000,0,0,2,0,0,0,0
+# 15 KY 2014 ch. 102 §§2,40. $0 care under December 2013 Code.
+15,2014,18,1,12,0,1,12,0,0,60000,0,1000,0,0,2,0,0,0,0
+# 16 CA 2009 FTB 3506. One younger and one equal, $6,000 state limit and $3,000 federal. $516 state credit.
+16,2009,5,1,12,0,2,6,12,0,60000,0,6000,0,0,2,0,0,0,0
+# 17 CA 2009 FTB 3506. $1,000 lower spouse earnings cap the joint credit at $86.
+17,2009,5,2,11,12,1,12,0,0,59000,1000,3000,0,0,2,0,0,0,0
+# 18 DC 2025 Schedule ELC. $180,100 taxable still qualifies for $1,200.
+18,2025,9,1,3,0,1,3,0,0,202600,0,1200,0,0,2,0,0,0,0
+# 19 IA §422.12B. One younger, one older. 7% of $4,000, federal EITC $3,043. Tax -$280.
+19,2009,16,1,17,0,2,6,18,0,10000,0,0,0,0,2,0,0,0,0
+# 20 CA 2009 FTB 3506. Option 49 removes expenses before both computations. $0 care.
+20,2009,5,1,12,0,1,12,0,0,10000,0,1000,0,0,2,49,64,0,0
+# 21 IA 2009 Code §422.12B, Rev. Proc. 2008-66 §3.06. $3,100 investment income qualifies. $213.01 EITC.
+21,2009,16,1,17,0,1,18,0,0,10000,0,0,3100,0,2,0,0,0,0
+# 22 IA same rule. A real $0.001 above $3,100 removes the state EITC. $0 credit.
+22,2009,16,1,17,0,1,18,0,0,10000,0,0,3100.001,0,2,0,0,0,0
+# 23 IA option 49 drops dividends including the internal $0.001. Interest still exceeds $3,100. $0 credit.
+23,2009,16,1,17,0,1,18,0,0,10000,0,0,3100.001,0,2,49,12,0,0
+# 24 DC 2022 Schedule ELC. Separate filer above $78,600, no credit at the full $157,200 limit.
+24,2022,9,6,3,0,1,3,0,0,170150,0,1200,0,0,2,0,0,0,0
+# 25 IA 2009, Rev. Proc. 2008-66 §3.06. Dividends, interest and gains total exactly $3,100. $213.01 EITC.
+25,2009,16,1,17,0,1,18,0,0,10000,0,0,2969.51,0,2,0,0,2.73,127.76
+# 26 IA 2009 §422.12C. Mixed income exactly $10,000 enters the 65% band. $227.50 care, tax -$440.51.
+26,2009,16,1,12,0,1,12,0,0,9999.65,0,1000,0.23,0,2,0,0,0.12,0
+# 27 DC 2022 Schedule ELC. Multiple income fields at equality. Tax is $10,717.
+27,2022,9,1,3,0,1,3,0,0,176599.98,0,1200,0.01,0,2,0,0,0.01,0
+# 28 CA 2009 FTB 3506. Mixed income at $40,000. With option 88 the 22% table rate gives 50% of $220.
+28,2009,5,1,12,0,1,12,0,0,39999.98,0,1000,0.01,0,2,88,1,0.01,0
+# 29 DC 2022 Schedule ELC. Status 66 retains the separate-return flag. No ELC at $157,200.
+29,2022,9,66,3,0,1,3,0,0,176600,0,1200,0,0,2,0,0,0,0
+# 30 AR 2009, Act 218 of 2007 §34. Option 49 removes a saved age after the original care count. $40 credit.
+30,2009,4,1,12,0,1,12,0,0,60000,0,1000,0,0,2,49,243,0,0
+# 31 IA 2009 old care count one, federal zero. v38 main / head / law 234.50 / 227.50 / 227.50 (12c3148 227.50).
+# 31 IA 2009 §422.12C. Fixed 65% throughout the band. $227.50 care and no change per extra cent of wages.
+31,2009,16,1,12,0,1,12,0,0,12000,0,1000,0,0,2,0,0,0,0
+# 32 IA 2009 §422.12C. One mill below $25,000 remains at 55% of $150. $82.50 care.
+32,2009,16,1,3,0,1,3,0,0,24999.759,0,500,0.24,0,2,0,0,0,0
+# 33 IA 2009 §422.12C. One younger and one equal-age sibling, $3,000 care. $682.50 and 22.75 cents per extra dollar.
+33,2009,16,1,12,0,2,6,12,0,12000,0,3000,0,0,2,0,0,0,0
+# 34 KY 2010 KRS 141.067, 2007 ch. 52 and 2014 ch. 102 §§2,40 retain $40 care. #336 omits $40 personal credits (2013 ch. 119 §16). siitax main / head / law 3127.82 / 3127.82 / 3087.82 (12c3148 3127.82).
+34,2010,18,1,12,0,1,12,0,0,60000,0,1000,0,0,2,0,0,0,0
+# 35 KY 2011 KRS 141.067, 2007 ch. 52 and 2014 ch. 102 §§2,40 retain $40 care. #336 omits $40 personal credits (2013 ch. 119 §16). siitax main / head / law 3126.08 / 3126.08 / 3086.08 (12c3148 3126.08).
+35,2011,18,1,12,0,1,12,0,0,60000,0,1000,0,0,2,0,0,0,0
+# 36 KY 2012 KRS 141.067, 2007 ch. 52 and 2014 ch. 102 §§2,40 retain $40 care. #336 omits $40 personal credits (2013 ch. 119 §16). siitax main / head / law 3123.18 / 3123.18 / 3083.18 (12c3148 3123.18).
+36,2012,18,1,12,0,1,12,0,0,60000,0,1000,0,0,2,0,0,0,0
+# 37 IA 2009 §422.12C, fixture 31 control. Filer 40, no relative-age exclusion. Interpolation survives. v38 main / head / law 234.50 / 234.50 / 227.50 (12c3148 234.50).
+37,2009,16,1,40,0,1,12,0,0,12000,0,1000,0,0,2,0,0,0,0
+# 38 IA 2009 §422.12C, fixture 31 control. Ages 6, 10, 12. Both counts cap at two. Interpolation survives. v38 main / head / law 234.50 / 234.50 / 227.50 (12c3148 234.50).
+38,2009,16,1,12,0,3,6,10,12,12000,0,1000,0,0,2,0,0,0,0

@@ -1,0 +1,3 @@
+taxsimid,year,state,mstat,page,pwages,pbusinc,idtl
+# Issue #239. Count primary business income once.
+1,1984,0,1,40,13650,825,2

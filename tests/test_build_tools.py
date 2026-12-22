@@ -82,7 +82,27 @@ class CheckBuildTest(unittest.TestCase):
         # The printed number must be the stamp's, too.
         result = self.check(self.fixture(stamps, number="2025010100"))
         self.assertNotEqual(result.returncode, 0)
-        self.assertIn("does not print \" TAXSIM: Version of", result.stderr)
+        self.assertIn('line 1 of the version probe is " TAXSIM: Version of  '
+                      '2025010100"', result.stderr)
+
+    def test_probe_gives_one_answer_first(self):
+        stamps = f'"{STAMP}"'.encode()
+        path = self.fixture(stamps)
+        script = path.read_bytes()
+        # The right lines don't count after wrong ones.
+        wrong = script.replace(
+            b"echo ' TAXSIM: Release: none'",
+            b"echo ' TAXSIM: Release: 2.0.0'\necho ' TAXSIM: Commit: bad'\n"
+            b"echo ' TAXSIM: Release: none'")
+        path.write_bytes(wrong)
+        result = self.check(path)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn('line 2 of the version probe is " TAXSIM: Release: 2.0.0"',
+                      result.stderr)
+        # The probe's other output, after the three lines, does no harm.
+        path.write_bytes(script.replace(
+            b"exit 0", b"echo ' TAXSIM: Need at least mstat and year'\nexit 0"))
+        self.assertEqual(self.check(path).returncode, 0)
 
 
 class BuildScriptTest(unittest.TestCase):
@@ -209,6 +229,25 @@ class BuildScriptTest(unittest.TestCase):
         result, source = self.build(release="1.0.0")
         self.assertIn(b"c moved", source)
         self.assertIn(f"(release none, commit {head}-dirty)", result.stdout)
+
+    def test_any_comment_bytes_build_in_any_locale(self):
+        # tools/split.py keeps a comment that isn't UTF-8. In a UTF-8
+        # locale, macOS's sed stops at one unless the script sets its own.
+        unit = self.tree / "src/bldver.for"
+        header = b"c header \xff \xc2\xa7\n"
+        unit.write_bytes(header + unit.read_bytes())
+        self.git("init", "-q")
+        self.git("add", "-A")
+        self.git("commit", "-q", "-m", "tree")
+        head = self.git("rev-parse", "HEAD")
+        for locale in ("en_US.UTF-8", "C.UTF-8", "C"):
+            with self.subTest(locale=locale):
+                result, source = self.build(
+                    release="1.0.0", env={"LC_ALL": locale, "LANG": locale})
+                self.assertEqual(result.returncode, 0, result.stderr)
+                self.assertIn(f"(release 1.0.0, commit {head})", result.stdout)
+                self.assertTrue(source.startswith(header))
+                self.assertIn(f"      cmt='{head}'\n".encode(), source)
 
     def test_crlf_source_keeps_its_line_endings(self):
         path = self.tree / "src/bldver.for"

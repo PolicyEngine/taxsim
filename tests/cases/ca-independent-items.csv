@@ -1,0 +1,26 @@
+taxsimid,year,state,mstat,page,pwages,proptax,idtl
+# California itemizes the property tax. With state tax included,
+# federal items remain below the federal standard deduction.
+# Stats. 2002 ch. 664 sec. 202, effective Jan. 1, 2003. R&TC
+# 17073(a),(c) and 17024.5(e)(3) provide for separate elections.
+2003,2003,5,1,40,40000,3170,2
+2004,2004,5,1,40,40000,3265,2
+2005,2005,5,1,40,40000,3354,2
+2006,2006,5,1,40,40000,3510,2
+2007,2007,5,1,40,40000,3616,2
+# The federal standard also includes $500 of property tax in 2008-09.
+# https://www.irs.gov/pub/irs-prior/i1040gi--2008.pdf#page=35
+# https://www.irs.gov/pub/irs-prior/f1040sl--2009.pdf
+2008,2008,5,1,40,40000,3792,2
+2009,2009,5,1,40,40000,3737,2
+2010,2010,5,1,40,40000,3770,2
+2011,2011,5,1,40,40000,3869,2
+2012,2012,5,1,40,40000,3941,2
+2013,2013,5,1,40,40000,4006,2
+2014,2014,5,1,40,40000,4092,2
+# Schedule CA (540) lines 38-44. Complete Schedule A even when
+# claiming the federal standard deduction.
+# https://www.ftb.ca.gov/forms/2015/15_540cains.pdf#page=6
+# https://www.ftb.ca.gov/forms/2016/16_540cains.pdf#page=6
+2015,2015,5,1,40,40000,4144,2
+2016,2016,5,1,40,40000,4229,2

@@ -104,7 +104,7 @@ class VersionTest(unittest.TestCase):
         info, notes, _ = self.notes("--tag", "v1.0.0")
         # The tag on HEAD is the release this commit makes, not the last one.
         self.assertIsNone(info["last_release"])
-        self.assertIn("CI built TAXSIM 1.0.0 from commit", notes)
+        self.assertIn(f"TAXSIM 1.0.0 is commit {info['commit']}.", notes)
         # Without --tag, the notes don't pick one of the tags on HEAD.
         self.assertIn("Not a release.", self.notes()[1])
 
@@ -208,8 +208,13 @@ class VersionTest(unittest.TestCase):
         self.tag("v1.0.0-rc.3")
         info, notes, _ = self.notes("--tag", "v1.0.0-rc.3")
         self.assertEqual(info["release"], "1.0.0-rc.3")
-        self.assertIn("CI built TAXSIM 1.0.0-rc.3 from commit", notes)
-        self.assertIn("Its executables hold build stamp cd2026120313.", notes)
+        # CI writes the notes before the builds finish, so they can't say
+        # that a build succeeded.
+        self.assertTrue(notes.startswith(
+            f"TAXSIM 1.0.0-rc.3 is commit {info['commit']}. "
+            "Its source sets build stamp cd2026120313.\n"), notes)
+        self.assertNotIn("executable", notes)
+        self.assertNotIn("built", notes)
         result = self.run_script("notes", "--tag", "v1.0.1")
         self.assertNotEqual(result.returncode, 0)
 
@@ -311,7 +316,7 @@ class VersionTest(unittest.TestCase):
         # after it; no-break spaces at either end stay.
         for written, shown in ((f"  {line} \r\n\r\n", line),
                                (f"\u00a0{line}\u202f", f"\u00a0{line}\u202f")):
-            (self.repo / "changelog.d/a.added.md").write_text(written, newline="")
+            (self.repo / "changelog.d/a.added.md").write_bytes(written.encode())
             self.commit({})
             _, notes, _ = self.notes()
             self.assertIn(f"- {shown}\n", notes)
@@ -576,6 +581,31 @@ class VersionTest(unittest.TestCase):
         info, _, moved = self.notes()
         self.assertEqual(info["compared_with"], "v2026.12.20")
         self.assertEqual(moved[1:], ["case.csv,1.,,changed,fiitax,80.00,60.00"])
+
+    def test_a_date_tag_pushed_since_versioning_is_not_the_comparison(self):
+        self.tag("v2026.12.08")
+        self.commit({"changelog.d/a.fixed.md": "Fix a.\n",
+                     "tests/expected/case.csv": HEADER + "1.,2024,0,200.00,0,0\n"})
+        self.tag("v2026.12.20")
+        self.assertNotEqual(self.run_script("check-tag", "v2026.12.20").returncode, 0)
+        self.commit({"README.md": "docs\n"})
+        info, _, moved = self.notes()
+        self.assertEqual(info["compared_with"], "v2026.12.08")
+        self.assertEqual(moved[1:], ["case.csv,1.,,changed,fiitax,100.00,200.00"])
+
+    def test_only_plain_numbers_compare_by_value(self):
+        # Python's Decimal reads every spelling on the left as the number 12.
+        for text in ("__12__", "1_2", "\uff11\uff12"):
+            self.commit({"tests/expected/case.csv": HEADER + "1.,2024,0,12,0,0\n"})
+            self.git("tag", "-f", "v2026.12.08")
+            self.commit({"tests/expected/case.csv": HEADER + f"1.,2024,0,{text},0,0\n"})
+            self.assertEqual(self.notes()[2][1:],
+                             [f"case.csv,1.,,changed,fiitax,12,{text}"])
+        for text in ("12.", "12.00", "+12", "1.2E+01", "120e-1"):
+            self.commit({"tests/expected/case.csv": HEADER + "1.,2024,0,12,0,0\n"})
+            self.git("tag", "-f", "v2026.12.08")
+            self.commit({"tests/expected/case.csv": HEADER + f"1.,2024,0,{text},0,0\n"})
+            self.assertEqual(self.notes()[2][1:], [], text)
 
     def test_rows_match_by_value_and_number(self):
         self.commit({"tests/expected/case.csv": HEADER

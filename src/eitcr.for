@@ -37,7 +37,7 @@ c  Marital status and sepret
       do i=0,3                                                           
          do j=1,2                                                           
            crmaxa(i,j)  = crmax (lawyr,i,j)                                        
-c           ymaxa(i,j)   = ymax  (lawyr,i,j)                                          
+           ymaxa(i,j) = ymaxf(lawyr,i,j)
            amaxa (i,j)  = amax  (lawyr,i,j)                                        
            rtb(lawyr,i) = rtbase(lawyr,i)                                        
            rtl(lawyr,i) = rtless(lawyr,i)                                        
@@ -91,21 +91,8 @@ c EITC parameters
          am = amaxa(ieic,nearn)                                                 
 c Earned Income for EITC purposes is earny                                      
          if(extnd(89).gt.0) earny = data(98)                                    
-         earncr=min(rtbs*earny,crm)
-         if(earncr.lt.crm.and.max(modagi,earny).lt.ym) then                     
-           peic = 1.                                                            
-           reic = -rtbs*comnew(91)                                              
-         endif                                 
-         eicpo=0d0                                 
-         if (modagi.gt.ym.or.earny.gt.ym) then                                  
-            eicpo =  rtlw*max(0.0d0,max(modagi,earny)- ym)
-            earncr= min(earncr,max(0.0d0,crm - eicpo)) 
-            if(earncr.gt.0) then                                                
-              peic = 1.                                                         
-              reic = rtlw*comnew(91)
-            endif                                                               
-         endif
-         reic=reic*100                                                          
+         call eiclimits(earny,modagi,comnew(91),ym,crm,rtbs,rtlw,
+     &                  am,modagi,eicpo,earncr,peic,reic)
          if (lawyr.le.1993.and.ieic.eq.0) then                                  
           earncr = 0.                                                           
          else                                                                   

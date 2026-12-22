@@ -1,0 +1,30 @@
+taxsimid,year,state,mstat,page,pensions,gssi,pbusinc,idtl,opt1,opt1v
+# OR-17 credit 811. Disable the kicker in payment years to model
+# zero prior-year liability. Credit is 9% of $7,500 on rows 1-4.
+1,2022,38,8,66,9000,0,0,2,0,0
+2,2023,38,8,66,9000,0,0,2,27,2
+3,2024,38,8,66,9000,0,0,2,0,0
+4,2025,38,8,66,9000,0,0,2,27,2
+# Social Security reduces the first base to $1,000.
+5,2024,38,8,62,4500,6500,0,2,0,0
+6,2024,38,8,62,4500,0,0,2,0,0
+# $23,000 household income after limiting the business loss.
+7,2024,38,8,63,24000,0,-3000,2,88,1
+# At $20,000 the $5,000 excess leaves $2,500 of the base.
+3804,2021,38,8,62,20000,0,0,2,0,0
+3805,2024,38,8,62,20000,0,0,2,0,0
+# Under 62 or at $22,500 household income, no credit.
+8,2021,38,8,61,20000,0,0,2,27,2
+9,2024,38,8,61,20000,0,0,2,88,1
+10,2021,38,8,62,22500,0,0,2,27,2
+11,2024,38,8,62,22500,0,0,2,88,1
+# With no other household income, MFS gets $225 on $20,000.
+# Joint gets $450 on $40,000. The primary filer receives the pension.
+12,2021,38,6,62,20000,0,0,2,27,2
+13,2024,38,6,62,20000,0,0,2,88,1
+14,2021,38,2,62,40000,0,0,2,27,2
+15,2024,38,2,62,40000,0,0,2,88,1
+# ID 5 with option 88. Column S tax of $135 less $90 gives $45.
+16,2024,38,8,62,4500,6500,0,2,88,1
+# ID 7 by rates. Household income of $23,000 precludes credit 811.
+17,2024,38,8,63,24000,0,-3000,2,0,0

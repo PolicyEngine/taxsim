@@ -1,0 +1,28 @@
+taxsimid,year,state,mstat,depx,age1,age2,age3,pwages,intrec,pensions,scorp,psemp,nonprop,idtl,opt1,opt1v
+# #193. The 2017 federal phaseout is continuous unless option 88 requests whole steps.
+1,2017,33,2,1,5,0,0,129001,0,0,0,0,0,2,88,0
+2,2017,33,2,1,5,0,0,129001,0,0,0,0,0,2,88,1
+# Worksheet C uses all three federal children. Only two get the NY share.
+3,2018,33,2,3,3,5,6,4000,26630,0,0,0,0,2,51,1
+4,2018,33,2,3,3,5,6,4000,26630,0,0,0,0,2,30,1
+# With two federal children or enough federal EIC, the $150 earnings amount wins.
+5,2018,33,2,2,5,6,0,4000,26630,0,0,0,0,2,51,1
+6,2018,33,2,3,3,5,6,4000,0,26630,0,0,0,2,51,1
+# S corporation profit and loss both stay out of earnings. Contrast Schedule SE.
+7,2021,33,2,2,3,5,0,0,0,0,10000,0,0,2,0,0
+8,2021,33,2,2,3,5,0,10000,0,0,-10000,0,0,2,0,0
+9,2021,33,2,2,3,5,0,0,0,0,0,10000,0,2,0,0
+# Age 17 counts on line 4 in 2021 only. Line 5 always excludes it.
+10,2020,33,2,2,5,17,0,120000,0,0,0,0,0,2,30,1
+11,2021,33,2,2,5,17,0,120000,0,0,0,0,0,2,30,1
+12,2021,33,2,1,17,0,0,120000,0,0,0,0,0,2,30,1
+13,2022,33,2,2,5,17,0,120000,0,0,0,0,0,2,30,1
+# Age 17 also counts for the 2021 payroll test. Check the later routine in 2022.
+14,2021,33,2,3,5,6,17,4000,27730,0,0,0,0,2,30,1
+15,2022,33,2,3,3,5,6,4000,28530,0,0,0,0,2,51,1
+# Half of $565.18 SE tax qualifies. In 17 the $306 alternative is capped at $189.
+16,2018,33,2,3,3,5,6,0,27912.59,0,0,4000,0,2,51,1
+17,2018,33,2,3,5,6,7,4000,46600,0,0,0,0,2,51,1
+# Nonprop and wages omitted by option 49 stay out of Worksheet C.
+18,2021,33,2,2,3,5,0,0,0,0,0,0,10000,2,0,0
+19,2021,33,2,2,3,5,0,10000,0,0,0,0,0,2,49,11

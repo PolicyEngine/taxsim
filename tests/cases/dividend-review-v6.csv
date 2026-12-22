@@ -1,0 +1,10 @@
+taxsimid,year,state,mstat,page,depx,age1,pwages,dividends,gssi,mtr,opt1,opt1v,opt2,opt2v,idtl
+# Review v6 regression tests:
+# 1. 2024 single, gssi=$40k, wages=$166k -> exact $200,000 AGI with .85d0 -> full $2,000 CTC under opt 88=1, opt 49=12.
+6001,2024,0,1,66,1,10,166000,0,40000,85,88,1,49,12,2
+# 2. IN 2021 EIC paired with federal 2001 (opt 79=20): exact $15,820 cutoff must NOT pass by double-stripping .001 -> v39 = 0.
+6002,2001,15,1,30,0,0,15820,0,0,85,79,20,0,0,2
+# 3. WI 2021 EIC investment ceiling paired with federal 2001 (opt 79=20): $3,650.001 dividends > $3,650 -> v39 = 0.
+6003,2001,50,1,30,1,10,10000,3650.001,0,85,79,20,0,0,2
+# 4. ND projected 2026 (year=2025, opt 79=1): deflated .001/flate gives exact 1.17% dividend srate (not 1.19%).
+6004,2025,35,1,40,0,0,100000,0,0,12,79,1,52,.001,2

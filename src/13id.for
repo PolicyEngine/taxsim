@@ -3,8 +3,12 @@ c guessed at gr,dstdadd,dstded
       implicit double precision (A-H,O-Z)                                       
       parameter(last=2025,las=1)
       logical in,idmustfile
+      logical isexe,agevars,depvars,ispuf
+      common/comexe/isexe,agevars,depvars,ispuf
       double precision idbasic
       common/mrhc/mrh
+      common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
+     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
      &earncr,credit,rt,taxbc,rebate,solcrd,ctc,gcred,amt,fedtax,
      &rcred,refcrd,taxinh,taxinw,stath,statw
@@ -14,14 +18,12 @@ c guessed at gr,dstdadd,dstded
      & ageded(1993:last,2), dedj(1993:last),deds(1993:last),                    
      & dedh(1993:last),dedw(1999:last),grsup(1977:last),
      & dstdadd(1987:last) 
-      dimension chcrmax(2003:last),rate23(2023:last)
+      dimension rate23(2023:last)
       double precision itc                                                  
       dimension suba(2023:last)
       integer sep                                                               
       dimension aif92(1992:2012),aif13(2013:2017),dstded(1987:last)             
       data suba/4489d0,4673d0,las*4811d0/
-c Max expenditure for child care per child
-      data chcrmax/19*3000d0,2*6000d0,12000d0,las*12000d0/
 c Standard deduction worksheet for Dependents
       data dstdadd/35*350.d0,3*400.d0,las*450d0/                                  
       data dstded   /4*500.d0,550.d0,3*600.d0,3*650.d0,3*700.d0,                
@@ -156,31 +158,28 @@ c use single rate rate schedule from The TaxBook
 c     AGI                                                                       
 c Basically federal agi definition                                              
       agi=c(2)                 
+c Remove taxsim.for's .001 artificial dividend offset when it entered FAGI.
+      if(law.ge.2018.and.d(101).ge.1987d0.and.int(extnd(49)).ne.12
+     &   .and.int(d(101)).ne.2001.and.int(d(101)).ne.2002) then
+         divoff=.001d0
+         if(int(d(101)).gt.2025)
+     &      divoff=.001d0*xndxa(2025)/xndxa(int(d(101)))
+         agi=agi-divoff
+      endif
+c Idaho Code 63-3022(q)-(r), section 461(l) as of 1/1/20.
+      if(law.ge.2018) agi=agi+(old461(d,law,1d0)-c(226))
+c Idaho Code 63-3022D (1977 Ch. 83). Apply the state year's
+c dollar limits to Form 2441 earnings, even under option 79.
+      if(sep.eq.1) then
+         cap=2000d0
+         if(law.ge.1982) cap=2400d0
+         if(law.ge.2003) cap=3000d0
+         if(law.eq.2021) cap=8000d0
+         agi=agi-min(c(254),cap*min(2,nfedcare(d)))
+      endif
       if(law.ge.1978) then                                                      
 c state tax refunds,alt energy costs                                            
         agi = agi-d(22)-d(38)                                             
-c Child and dependent care expenses                                             
-        if(law.le.2002.and.sep.eq.1) then
-           agi=agi-min(d(64),c(37),2400.*min(2.0d0,d(8)))             
-        elseif(law.ge.2003.and.sep.eq.1) then
-           seinc=d(17)
-           if(mst.eq.2) then 
-              earnh=max(0d0,d(85)+d(211)+d(212)+seinc*.5d0)
-              earnw=max(0d0,d(86)+d(214)+d(215)+seinc*.5d0)
-           else
-              earnh=max(0d0,d(85)+d(211)+d(212)+seinc)
-              earnw=earnh
-           endif
-           if(law.le.2022) then 
-              expense=min(d(64),3000.d0*min(2,numlt(13,d)))
-              chcrded=min(earnh,earnw,expense)
-           elseif(law.ge.2023) then
-              nkid=numlt(14,d)
-              expense=min(d(64),earnh,earnw)
-              chcrded=min(earnh,earnw,expense,chcrmax(law))
-           endif
-           agi=agi-chcrded
-        endif
 c Wages from jobs credit                                                        
         if(law.ge.1979.and.law.le.1986) agi=agi-xjobs(d,law)                 
         if(law.ge.1984)agi=agi-c(79)                                       
@@ -244,9 +243,11 @@ c Standard deduction
          else                                                                    
             stded=dedw(law)/sep                                                  
          endif                                                                   
-      elseif(in(law,2008,2009)) then 
-            stded = stded + min(500.*d(7),d(51)) 
-      elseif(in(law,2010,2024)) then
+      elseif(in(law,2008,2010)) then
+c Idaho Form 40 allows the federal standard deduction including
+c Schedule L even when federal itemized deductions are taken.
+         stded=c(177)
+      elseif(in(law,2011,2024)) then
          basic=idbasic(d,c,law,stda(1,law))
          if(mst.eq.2) then
             stded=basic+stda(6,law)*(d(9)+d(10))
@@ -267,7 +268,7 @@ c nblage- number of age and blind exemptions
            else                                                                 
               stded=5100.+800.*(nblage-1)                                       
            endif                                                                
-      elseif(nblage.ge.1.and.in(law,1993,2009)) then                                  
+      elseif(nblage.ge.1.and.in(law,1993,2007)) then
            if(mst.eq.1.or.mst.eq.4.or.mst.eq.7) then                            
               nmst=1                                                            
            else                                                                 
@@ -275,7 +276,7 @@ c nblage- number of age and blind exemptions
            endif                                                                
            stded=stded+ageded(law,nmst)*nblage                                  
       endif                                                                     
-      if(d(105).gt.0.and.in(law,1987,2009)) then 
+      if(d(105).gt.0.and.in(law,1987,2007)) then
          stded = min(stded,max(dstded(law),c(37)+dstdadd(law)))                    
       endif                                                                     
 
@@ -338,7 +339,11 @@ c  Credits
 c nonref Child Tax Credit 2018+                                                 
       ctc = 0.d0                                                             
       if(law.ge.2018) then                                                      
-         ctc = 205.d0*numlt(17,d)       
+c Corrected 2021 Form 40 line 25 includes age 17. The dep17
+c column already reflects that year. With ages, use state law.
+         nkid=numlt(17,d)
+         if(law.eq.2021.and.agevars) nkid=numlt(18,d)
+         ctc=205d0*nkid
       endif                                                                     
       ctc = min(ctc,statax)
 c  Grocery credit        
@@ -371,7 +376,7 @@ c Investment credit
       polc=0.                                                                   
       if(law.ge.1979)polc=min(.5*d(65),5.*d(7))                           
 
-c Permanent Building Fund 
+c Form 40 exempts blind filers from the Permanent Building Fund.
       bfund=0d0
       gy=hy-d(91)+c(79)
       xlim=1d20
@@ -389,25 +394,19 @@ c Permanent Building Fund
             xage=filing(mst,1700.,1350.,1700.,1300.)
             if(d(9).gt.0) xlim=xlim+xage*d(9)
          endif
-         if(idmustfile(d,law,stded,gy.gt.xlim)) bfund=10d0
+         if(idmustfile(d,c,law,stded,gy.gt.xlim)) bfund=10d0
       endif                                                                     
 
       credit = itc+polc+gcred+ctc
       statax = statax+bfund-credit 
-c Idaho Code 63-3024B. Approximate prior Form 40 line 20 with
-c current income tax before credits and the building fund charge.
+c Idaho Code 63-3024B(2)-(4). Eligibility uses the later of
+c the two required returns. Approximate the earlier Form 40
+c line 20 (2019 or 2020) with current tax before credits.
       filers=max(1d0,d(7))
       people=filers+d(8)
-      rebate=0.d0
-      if(in(law,2020,2021)) then
-         rebate=max(50d0*people,.09d0*taxbc)
-         rebate=rebatef(rebate,law,2020,2021)
-      elseif(law.eq.2022) then
-c The special session minimum is $300 per return, $600 joint.
-         rebate=max(75d0*people,.12d0*taxbc)
-     &         +max(300d0*filers,.10d0*taxbc)
-         rebate=rebatef(rebate,law,2020,2022)
-      endif
+      rebate=rebatef(max(50d0*people,.09d0*taxbc),law,2020,2021)
+     &      +rebatef(max(75d0*people,.12d0*taxbc),law,2021,2022)
+     &      +rebatef(max(300d0*filers,.10d0*taxbc),law,2021,2022)
 
       statax=statax-rebate
       return                                                                    
@@ -430,6 +429,8 @@ c guessed at gr,dstdadd,dstded
       logical in,idmustfile
       double precision idbasic
       common/mrhc/mrh
+      common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
+     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
      &earncr,credit,rt,taxbc,rebate,solcrd,ctc,gcred,amt,fedtax,
      &rcred,refcrd,taxinh,taxinw,stath,statw
@@ -438,7 +439,7 @@ c guessed at gr,dstdadd,dstded
      & ageded(2022:last,2), dedj(2022:last),deds(2022:last),                    
      & dedh(2022:last),dedw(2022:last),
      & dstdadd(1987:last) 
-      dimension chcrmax(2003:last),rate23(2023:last)
+      dimension rate23(2023:last)
       double precision itc                                                  
       dimension suba(2023:last)
       integer sep                                                               
@@ -455,8 +456,6 @@ c sngl,sngl-aged,hoh,hoh-aged,joint,joint-aged
      5 15000,17000,22500,24500,30000,33200/
 
       data suba/4489d0,4673d0,las*4811d0/
-c Max expenditure for child care per child
-      data chcrmax/19*3000d0,6000d0,2*12000d0,las*12000d0/
 c Standard deduction worksheet for Dependents
       data dstdadd/35*350.d0,3*400.d0,las*450d0/                                  
       data dstded   /4*500.d0,550.d0,3*600.d0,3*650.d0,3*700.d0,                
@@ -502,26 +501,19 @@ c use single rate rate schedule from The TaxBook
 c     AGI                                                                       
 c Basically federal agi definition                                              
       agi=c(2)      
+c Remove taxsim.for's .001 artificial dividend offset when it entered FAGI.
+      if(d(101).ge.1987d0.and.int(extnd(49)).ne.12
+     &   .and.int(d(101)).ne.2001.and.int(d(101)).ne.2002) then
+         divoff=.001d0
+         if(int(d(101)).gt.2025)
+     &      divoff=.001d0*xndxa(2025)/xndxa(int(d(101)))
+         agi=agi-divoff
+      endif
 c state tax refunds,alt energy costs                                            
       agi = agi-d(22)-d(38)  
-c Child and dependent care expenses                                             
-      seinc=d(17)
-      if(mst.eq.2) then 
-         earnh=max(0d0,d(85)+d(211)+d(212)+seinc*.5d0)
-         earnw=max(0d0,d(86)+d(214)+d(215)+seinc*.5d0)
-      else
-         earnh=max(0d0,d(85)+d(211)+d(212)+seinc)
-         earnw=earnh
-      endif
-      if(law.eq.2022) then 
-         expense=min(d(64),3000.d0*min(2,numlt(13,d)))
-         chcrded=min(earnh,earnw,expense)
-      elseif(law.ge.2023) then
-         nkid=numlt(14,d)
-         expense=min(d(64),earnh,earnw)
-         chcrded=min(earnh,earnw,expense,chcrmax(law))
-      endif
-      if(sep.eq.1) agi=agi-chcrded
+c Form 39R Part B uses Form 2441 earnings with Idaho's own
+c $12,000 expense limit from 2023 (Idaho Code 63-3022D).
+      if(sep.eq.1.and.nfedcare(d).gt.0) agi=agi-min(c(254),12000d0)
 
 c Wages from jobs credit                                                        
       agi=agi-c(79)                                       
@@ -599,7 +591,7 @@ c Investment credit
       itc=min(d(33),.5*statax)                                               
       polc=min(.5*d(65),5.*d(7))                           
 
-c Permanent Building Fund 
+c Form 40 exempts blind filers from the Permanent Building Fund.
       bfund=0d0
       gy=int(d(159))-d(91)+c(79)
       if(d(10).eq.0) then 
@@ -622,7 +614,10 @@ c Permanent Building Fund
                xlim=pbfja(2,law)
             endif
          endif
-         if(idmustfile(d,law,basic,gy.gt.xlim)) bfund=10d0
+c Include age and blindness even if federal itemization or the
+c extra 2025 senior deduction changes taxable income.
+         cutoff=basic+stda(7,law)*nblage
+         if(idmustfile(d,c,law,cutoff,gy.gt.xlim)) bfund=10d0
       endif                                                                     
       credit = itc+polc+gcred+ctc
       statax = statax+bfund-credit 
@@ -636,10 +631,25 @@ c Form 40 standard deduction worksheet before age and blindness.
       dimension d(255),c(255),stda(7)
       if(d(2).eq.4d0) then
          idbasic=stda(2)
-      elseif(law.ge.2018.and.d(105).gt.0d0) then
-c Dependents use the single cap even with d(7)=0. The Form 1040
-c worksheet subtracts the deductible half of self-employment tax.
-         earned=c(211)-.5d0*c(175)
+      elseif(d(105).gt.0d0) then
+c Form 40 line 16 worksheet. Dependents use the single cap even
+c with d(7)=0. The caller adds age and blindness after the cap.
+c https://tax.idaho.gov/wp-content/uploads/forms/EIN00046/
+c EIN00046_10-30-2017.pdf#page=9
+         if(law.lt.2018) then
+c Form 1040 lines 7, 12 and 18 less line 27. As in law87,
+c positive nonprop represents a taxable fellowship. Schedule SE
+c uses a special deduction in 2011 and 2012.
+c https://www.irs.gov/pub/irs-prior/f1040sse--2012.pdf#page=2
+            semp=d(17)+d(211)+d(214)+d(212)+d(215)
+            seded=.5d0*c(175)
+            if(d(101).eq.2011.or.d(101).eq.2012) seded=c(214)
+            earned=d(11)+semp+max(0d0,d(21))-seded
+         else
+c Include synthetic mtr=86 spouse-wage steps on single dependents.
+            earned=c(211)-.5d0*c(175)
+            if(d(2).eq.1d0) earned=earned+d(86)
+         endif
          idbasic=min(stda(1),max(stda(5),earned+stda(4)))
       else
          idbasic=stda(1)*d(7)
@@ -647,31 +657,88 @@ c worksheet subtracts the deductible half of self-employment tax.
       return
       end
 
-      logical function idmustfile(d,law,basic,fallback)
-c Idaho Code 63-3030 and 63-3082. Use the Form 40 filing charts
-c for singles under 65 with only wages and taxable interest.
+      logical function idmustfile(d,c,law,threshold,fallback)
+c Idaho Code 63-3030 and 63-3082. Form 40 filing charts.
       implicit double precision(a-h,o-z)
-      dimension d(255)
+      dimension d(255),c(255)
       common/xcom/x(55)
-      logical fallback
+      logical fallback,isexe,agevars,depvars,ispuf
+      common/comexe/isexe,agevars,depvars,ispuf
+      common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
+     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       idmustfile=fallback
-      if(law.lt.2018.or.law.gt.2025) return
-      if(d(2).ne.1d0.or.any(d(8:10).ne.0d0)) return
-c Choose the chart from the original row, then test this pass's income.
-      if(min(x(11)+x(12),x(14)).lt.0d0) return
-      if(x(13).ne.0d0.or.any(x(15:20).ne.0d0)) return
-      if(max(x(21),x(35)+x(36)).ne.0d0.or.x(22).ne.0d0) return
-      if(x(53).ne.0d0.or.any(d(211:216).ne.0d0)) return
+      if(law.gt.2025) return
+      cutoff=threshold
+c Form 40 filing chart from 2018. Separate filers of any age
+c must file at $5 gross income, with or without dependents.
+      if(law.ge.2018.and.d(3).eq.2d0) then
+         cutoff=5d0
+      elseif(d(2).ne.1d0.or.d(8).ne.0d0) then
+         return
+      elseif(d(105).gt.0d0.and.d(9)+d(10).gt.0d0) then
+c Idaho adopted IRC 6012(a)(1) in 1996 (Ch. 37). Before the
+c state worksheet starts, use the federal basic plus age/blind
+c amount before itemization and Schedule L additions.
+         if(law.lt.1996) return
+         if(law.lt.2011) then
+            if(law.ne.int(d(101))) return
+            cutoff=c(244)
+         endif
+      else
+c Other singles use the chart for wages, interest and dividends.
+c Select it on the original row before any marginal income step.
+         if(law.lt.2018.or.d(9)+d(10).gt.0d0) return
+         if(min(x(11)+x(12),x(14)).lt.0d0) return
+         if(any(x(15:20).ne.0d0)) return
+         if(max(x(21),x(35)+x(36)).ne.0d0.or.x(22).ne.0d0) return
+         if(x(53).ne.0d0.or.any(d(211:216).ne.0d0)) return
+      endif
 
 c The dependent tests reduce to gross income above the worksheet
-c deduction. Other singles must file at the threshold itself.
-c Remove the .001 dividend offset added by taxsim.for.
-      gross=d(11)+d(14)+(d(12)-.001d0)+d(17)+d(20)+d(21)
-     &     +d(68)+d(70)+d(79)+d(82)
+c deduction including age and blindness after the single cap.
+c Other filers must file at the threshold itself.
+c Form 40 and Form 1040 Chart A count gross receipts and gains.
+c A loss in one category cannot reduce income from another.
+c Use positive business income where receipts are unavailable.
+c Option 49 has restored d(12) by the state filing test. Remove
+c only the CSV dividend marker, including in projected years.
+      divoff=merge(0d0,.001d0,ispuf)
+      lawst=int(d(101))+int(extnd(79))
+      if(lawst.gt.2025) then
+         if(int(extnd(21)).gt.1) lawst=int(extnd(21))
+         divoff=divoff*xndxa(2025)/xndxa(lawst)
+      endif
+      gross=max(0d0,d(11))+max(0d0,d(14))+max(0d0,d(12)-divoff)
+     &     +sum(max(0d0,d(17:24)))+max(0d0,d(68))+max(0d0,d(70))
+     &     +sum(max(0d0,d(72:79)))+max(0d0,d(82))
+     &     +sum(max(0d0,d(211:215)))
+c Count only the taxable part of Social Security. On a benefits
+c probe the single filer's Form 1040 worksheet uses gross income
+c before benefits, without the dividend offset.
+      taxable=c(79)
+      if(taxable.gt.0d0.and.d(3).eq.2d0) then
+c Separate returns use a different Social Security worksheet.
+c Remove only the dividend marker's effect on taxable benefits.
+         taxable=taxable-max(0d0,c(2)-cleanfagi(d,c)-divoff)
+      elseif(taxable.gt.0d0.and.d(101).ge.2018d0) then
+         excess=max(0d0,gross+.5d0*d(91)-c(203))
+         taxable=min(.85d0*d(91),.5d0*min(d(91),9000d0,excess)
+     &           +.85d0*max(0d0,excess-9000d0))
+      endif
+      gross=gross+taxable
+c Compare directly with a binary-roundoff tolerance so exact ties
+c (including half-cent totals and large cancellations) stay tied
+c while genuine fractional-cent steps remain distinct.
+      scale=abs(d(11))+abs(d(14))+abs(d(12))+sum(abs(d(17:24)))
+     &     +abs(d(68))+abs(d(70))+sum(abs(d(72:79)))+abs(d(82))
+     &     +sum(abs(d(211:215)))
+     &     +abs(taxable)+abs(cutoff)+abs(x(11))+abs(x(12))
+     &     +abs(x(13))+abs(x(14))+1d0
+      tol=64d0*epsilon(1d0)*scale
       if(d(105).gt.0d0) then
-         idmustfile=gross.gt.basic
+         idmustfile=gross-cutoff.gt.tol
       else
-         idmustfile=gross.ge.basic
+         idmustfile=gross-cutoff.ge.-tol
       endif
       return
       end

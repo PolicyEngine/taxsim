@@ -1,0 +1,65 @@
+taxsimid,year,state,mstat,page,pwages,pensions,gssi,ui,intrec,mortgage,mtr,opt1,opt1v,opt2,opt2v,idtl,psemp,nonprop
+# 9401 and 9402. Option 49 excludes the pension from AGI. Each has
+# $28,500 taxable and a 0% pension rate. See 2016 Schedule 1 line 25
+# and 2024 Form 4884 line 8, plus MI-1040 lines 9d (2016), 9e (2024).
+9401,2016,23,8,80,30000,10000,0,0,0,0,20,52,100,49,20,2,0,0
+9402,2024,23,8,85,30000,10000,0,0,0,0,20,52,100,49,20,2,0,0
+# 9403. Excluded interest gives 0%. 1995 PA 230 sec. 30(1)(r),
+# (3) and (4) give $28,100 taxable with the senior exemption.
+9403,1996,23,8,65,30000,0,0,0,1000,0,14,52,100,49,14,2,0,0
+# 9404. 2009 PA 134 sec. 30(1)(f)(v),(r) and 2011 MI-1040
+# instructions p. 13. Schedule R falls $25 and investment relief
+# rises $25. All $50 is taxable at 4.35%.
+9404,2011,23,8,80,4850,0,0,0,10150,0,14,52,50,0,0,2,0,0
+# 9405. 2011 MI-1040 lines 9b, 9f, 9g and Schedule 1 line 13.
+# Losing $2,400 on crossing twice UI gives 104.40% by law.
+9405,2011,23,8,65,4950,0,12000,5000,0,0,14,52,100,0,0,2,0,0
+# 9406 and 9407. 2009 PA 134 sec. 30(1)(f),(j),(3),(4),(8).
+# The senior exemption in 9406 and qualifying IRA after age 59 1/2
+# in 9407 leave $0 taxable and 0% on the political contribution.
+9406,2011,23,8,65,3000,0,12000,0,0,4000,65,52,50,0,0,2,0,0
+9407,2011,23,8,64,0,3000,12000,0,0,8000,65,52,50,0,0,2,0,0
+# 9408 and 9409. Federal Schedule R line 19 (1995 and 1996) and
+# 2016 Michigan Schedule 1 lines 22 and 26. With option 79, both
+# subtract $2,000 plus $9,115 and leave $885 taxable.
+9408,1995,23,8,80,3500,0,0,0,10000,0,14,52,100,79,21,2,0,0
+9409,1996,23,8,80,3500,0,0,0,10000,0,14,52,100,79,20,2,0,0
+# 9411. Excluded pension leaves only Schedule R. 2016 Schedule 1
+# lines 22, 25 and 26 give $7,750 taxable. The interest probe
+# reduces Schedule R by $50 while all $100 interest is sheltered.
+9411,2016,23,8,80,12000,4000,0,0,0,0,14,52,100,49,20,2,0,0
+# 9412. First year of the offset. 2007 PA 154 sec. 30(1)(f)(v),(r)
+# and 2007 MI-1040 line 17. All $50 is taxable at 4.01%.
+9412,2007,23,8,80,4850,0,0,0,10150,0,14,52,50,0,0,2,0,0
+# 9413-15. Same probe as 9404. 2009 PA 134 sec. 30(1)(r) and
+# 2011 PA 38 sec. 30(1)(p), annual MI-1040 line 17. The rates are
+# 4.35% in 2009-10 and 4.33% in 2012.
+9413,2009,23,8,80,4850,0,0,0,10150,0,14,52,50,0,0,2,0,0
+9414,2010,23,8,80,4850,0,0,0,10150,0,14,52,50,0,0,2,0,0
+9415,2012,23,8,80,4850,0,0,0,10150,0,14,52,50,0,0,2,0,0
+# 9416. Like 9405 with $1 of actual interest. 2011 MI-1040 lines
+# 9b, 9f, 9g and Schedule 1 line 13 give $3,649 and 104.40%.
+9416,2011,23,8,65,4949,0,12000,5000,1,0,14,52,100,0,0,2,0,0
+# 9417. Same law. $3,000 is already sheltered by lines 9b and 9g.
+# Losing the unemployment exemption leaves $0 taxable and 0%.
+9417,2011,23,8,65,1499,0,12000,1500,1,0,14,52,100,0,0,2,0,0
+# 9418. 2007 MI-1040 lines 9b and 9f, 2007 PA 154 sec. 30(1).
+# With the senior exemption and Schedule R, taxable and rate are 0
+# even though a wage increase reduces the Schedule R subtraction.
+9418,2007,23,8,80,6000,0,0,0,3000,15000,85,52,50,0,0,2,0,0
+# 9419. Option 79 with 1995 AGI and option 49 removing interest.
+# 2016 Schedule 1 line 26 allows $0. Taxable $28,500 and rate 0%.
+9419,1995,23,8,80,30000,0,0,0,10000,0,14,79,21,49,14,2,0,0
+# 9420. 2011 MI-1040 line 9f. At exactly twice taxable UI,
+# another $.001 of interest loses $2,400 (display ceiling 999%).
+9420,2011,23,8,65,4999,0,12000,5000,1,0,14,52,0.001,0,0,2,0,0
+# 9421. 2010 MI-1040 lines 9b and 9f. Schedule SE reduces AGI by
+# $113.0364 to twice taxable UI. Taxable $4,012.04. The $.001 interest
+# probe loses the $2,300 unemployment exemption (display ceiling 999%).
+9421,2010,23,8,65,3512.0364,0,12000,5000,1,0,14,52,0.001,0,0,2,1600,0
+# 9422-23. MCL 206.52, 2022 Schedule SE lines 7-13. Large wages and
+# an offsetting adjustment leave $1,499.999 and $1,500 after the
+# $107.126 deduction. Both are exempt. The $.001 wage probe reaches
+# the limit on 9422 (0%) and exceeds it on 9423 (display ceiling 999%).
+9422,2022,23,8,19,5000000,0,0,0,0,0,85,52,0.001,0,0,2,8000,-5006392.875
+9423,2022,23,8,19,5000000,0,0,0,0,0,85,52,0.001,0,0,2,8000,-5006392.874

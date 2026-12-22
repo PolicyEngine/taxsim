@@ -5,6 +5,9 @@
 # builds do, so the executable runs on machines without gfortran. On
 # Linux, -static needs the static C library (glibc-static on Fedora);
 # set FFLAGS="-O0 -w" to link dynamically instead.
+# The source writes constants such as .153 without d0. gfortran stores those
+# in single precision (15.2999997%) unless told otherwise, so every build
+# must use $real8. FFLAGS doesn't replace it.
 #
 # The version probe (printf 'version\n' | build/taxsim) prints the
 # release and commit written here. The release is TAXSIM_RELEASE, which
@@ -26,10 +29,10 @@ same_as_head() {
   joined=$1
   shift
   # One line per entry of the commit's src/, a line break in a name made a ?.
-  listing=$(git ls-tree -z "$commit:src" | LC_ALL=C tr '\n\000' '?\n') || return 1
-  names=$(printf '%s\n' "$listing" | LC_ALL=C grep -c "$tab[^.].*\\.for\$") || :
+  listing=$(git ls-tree -z "$commit:src" | tr '\n\000' '?\n') || return 1
+  names=$(printf '%s\n' "$listing" | grep -c "$tab[^.].*\\.for\$") || :
   regular=$(printf '%s\n' "$listing" |
-    LC_ALL=C grep -c "^100[67][45][45] blob [0-9a-f]*$tab[^.].*\\.for\$") || :
+    grep -c "^100[67][45][45] blob [0-9a-f]*$tab[^.].*\\.for\$") || :
   [ "$names" = "$regular" ] && [ "$names" = $# ] || return 1
   case $(git ls-tree "$commit" -- tools/build.sh) in
     100644\ blob\ *|100755\ blob\ *) ;;
@@ -39,23 +42,27 @@ same_as_head() {
   missing=$(for name do printf '%s:%s\n' "$commit" "$name"; done |
     git cat-file --batch-check='%(objecttype)') || return 1
   case $missing in *missing*) return 1 ;; esac
-  have=$(LC_ALL=C tr -d '\r' < "$joined" | git hash-object --no-filters --stdin) ||
+  have=$(tr -d '\r' < "$joined" | git hash-object --no-filters --stdin) ||
     return 1
   for name do
     set -- "$@" "$commit:$name"
     shift
   done
-  want=$(git show --no-textconv "$@" | LC_ALL=C tr -d '\r' |
+  want=$(git show --no-textconv "$@" | tr -d '\r' |
     git hash-object --no-filters --stdin) || return 1
   [ "$have" = "$want" ] || return 1
-  have=$(LC_ALL=C tr -d '\r' < tools/build.sh | git hash-object --no-filters --stdin) ||
+  have=$(tr -d '\r' < tools/build.sh | git hash-object --no-filters --stdin) ||
     return 1
-  want=$(git show --no-textconv "$commit:tools/build.sh" | LC_ALL=C tr -d '\r' |
+  want=$(git show --no-textconv "$commit:tools/build.sh" | tr -d '\r' |
     git hash-object --no-filters --stdin) || return 1
   [ "$have" = "$want" ]
 }
 
 set -e
+# Read the source as bytes. In a UTF-8 locale, macOS's sed stops at a
+# comment that isn't UTF-8. C also gives src/*.for the same order everywhere.
+LC_ALL=C
+export LC_ALL
 out=${1:-build/taxsim}
 cd "$(dirname "$0")/.."
 # Git reads this checkout, whatever the caller's environment points it at.
@@ -117,5 +124,6 @@ case "$(uname -s)" in
   Darwin) static="-static-libgfortran -static-libgcc -static-libquadmath" ;;
   *) static="-static" ;;
 esac
-$FC ${FFLAGS:--O0 -w $static} build/taxsim.f -o "$out"
+real8="-fdefault-real-8 -fdefault-double-8"
+$FC ${FFLAGS:--O0 -w $static} $real8 build/taxsim.f -o "$out"
 echo "built $out (release $release, commit $commit)"

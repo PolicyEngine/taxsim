@@ -11,7 +11,7 @@
       end
       subroutine sctax77(d,c,statax,law)  
 c 2024 xyz from ~https://dor.sc.gov/forms-site/Forms/SC1040ES_2024.pdf~
-c xmp,earmax and eicr need updating for 2024
+c xmp and earmax need updating for 2024
       implicit double precision (A-H,O-Z)                                       
       parameter(last=2025,las=1)
       logical in
@@ -47,7 +47,9 @@ c Worksheet for Two Wage Earner Credit
       data earmax/
      & 31*30000.d0,33333.d0,36667.d0,40000.d0,43333.d0,46667.d0,
      3 2*50000d0,las*50000d0/              
-      data eicr/.2083d0,.4167d0,.625d0,.833d0,1.0417,2*1.25d0,
+c SC Act 40 of 2017 sec. 16 (12-6-3632). SCDOR IL 17-15 p. 8
+c gives the rounded percentages for 2018-23. See also sctax22.
+      data eicr/.2083d0,.4167d0,.625d0,.8333d0,1.0417d0,2*1.25d0,
      4 las*1.25d0/                                  
       data aif13/1.0d0,1.0168d0,1.033d0,1.0376d0,1.046d0/                       
       data aif02/                                                               
@@ -166,20 +168,21 @@ c 2009 and 2020 unemployment compensation is taxed in full
          if(law.eq.2021) agi = agi + min(300.d0*d(7),d(58))               
       endif            
       if(law.ge.1979)agi=agi-disab(d,c,law)         
-c retirement exclusion 
+c A dependent is one filer for both the retirement and standard
+c deductions. Keep d(7) unchanged for exemptions and credits.
+      filers=max(1d0,d(7))
+c Act 171 of 1991, Part II sec. 3(A,D,F). Assume taxpayers
+c age 65+ deferred the deduction when an election was required.
+c https://www.scstatehouse.gov/sess109_1991-1992/bills/3650p10.htm
+c https://www.dor.sc.gov/sites/dor/files/forms/Sc1040Instr_2020.pdf
       retded = 0.                                                               
       if(law.ge.1983.and.law.le.1992)                                           
-     &   retded = twn(d(20)+d(72),0.0d0,pnsion(law) *d(7))             
-c ???Since 1993 the algorithm must be :                                         
-c 1. if you take up to r3000 exclusion before 65+ you can                       
-c    claim this exclusion for the rest of your life                             
-c 2. if you take up to r1000 exclusion at 65+.You didn't take                   
-c    retirement exclusions before the age of 65.                                
+     &   retded = twn(d(20)+d(72),0d0,pnsion(law)*filers)
       if(law.ge.1993) then                                                      
          if(int(d(9)).eq.0)  then
-            retded = twn(d(20)+d(72),0.0d0,pnsion(law)*d(7))
+            retded = twn(d(20)+d(72),0d0,pnsion(law)*filers)
          else if(d(9).gt.0.) then                                            
-            retded = twn(d(20)+d(72),0.0d0,pns65(law)*d(7))             
+            retded = twn(d(20)+d(72),0d0,pns65(law)*filers)
             if(d(9).lt.2.and.d(9).gt.0.and.mst.eq.2)                       
      &        retded = twn(d(20)+d(72),0.0d0,pns65(law)+pnsion(law))        
          endif                                                                  
@@ -224,19 +227,34 @@ c QBI must be added back 2022+
  
       if(law.le.1984) then                                                      
         ag=max(0.0d0,agi)                                                       
-        stded=min(.1*ag*aif(law),aif(law)*500.*d(7))                         
+c SC 12-7-710. Act 69 of 1981 doubled the cap from 1982.
+c Act 463 secs. 2-3 double it for joint returns and index
+c dollar amounts only. Indexing first applied in 1984.
+c https://www.scstatehouse.gov/billsearch?billnumbers=284&session=104
+c https://www.scstatehouse.gov/sess104_1981-1982/bills/695.htm
+c https://www.scstatehouse.gov/sess105_1983-1984/bills/414.htm
+c https://www.scstatehouse.gov/sess105_1983-1984/bills/3267q.htm
+        stdcap=merge(1000d0,500d0,law.ge.1982)
+        stded=min(.1d0*ag,dnint(stdcap*filers*aif(law)))
         xitded=max(0.d0,c(30)-c(34)-c(20))              
         jlaw=1980                                                               
         call nlaw(d,jlaw)                                                    
         fedtax=c(1)                                                        
         call nlaw(d,law)                                                     
-        xitded=max(0.d0,xitded-d(60)+twn(fedtax,0.0d0,500.*d(7)))         
+c Law79 omits all gifts from c(30) for 1982-86 nonitemizers.
+c Include current gifts in the state comparison before its cap.
+        contr=d(58)+d(59)
+        if(in(int(d(101)),1982,1986).and.c(26).eq.0d0) then
+           xitded=xitded+contr
+        else
+           xitded=xitded-d(60)
+        endif
+        xitded=max(0.d0,xitded+twn(fedtax,0.0d0,500.*d(7)))
 c assume 10,000 miles driven per taxpayer                                       
         if(law.le.1981) xitded=xitded + (gas(law)*d(7))                      
         ed=d(47)+d(48)+d(49)                                           
         if(law.le.1982)xitded=xitded+max(0.0d0,ed-ag*.05)                       
         if(law.ge.1983)xitded=xitded+max(0.0d0,ed-ag*.03)                       
-        contr=d(58)+d(59)                                                 
         clim=char(law)*ag                                                       
         if(contr.gt.clim)xitded=max(0.d0,xitded-(contr-clim))                   
         chcr=min(d(64),((min(d(8),3.0d0)*1200.)+1200.))                   
@@ -327,7 +345,7 @@ c is allowed for each eligible dependent.
         exemp = 0.d0            
         child6x=0.d0
         if(in(law,2003,2022)) child6x=child6(law)
-        if(law.ge.2018) exemp = xmp(law)*(d(8)+d(210))                    
+        if(law.ge.2018) exemp = xmp(law)*(d(8)+depage5(d))
         taxinc=max(0.0d0,agi+tx-dedgan+add-exemp-adjust)
         if(law.eq.1985.or.law.eq.1986) then                                     
           if(mst.eq.1) then                                                     
@@ -360,7 +378,8 @@ c CREDITS !!!
 c Child and dependent care Credit                                               
         chcr = 0.                                                               
         nccp = min(2,nfedcare(d))
-        expense=min(d(64),earnmin(d,c))          
+c SC Code 12-6-3380. Keep the state caps even in 2021.
+        expense=max(0d0,c(204))
         if(sep.eq.1) then               
           if (law.le.1986) then                                                 
             chcr = .07*min(2000.d0*nccp,expense)                               
@@ -406,19 +425,15 @@ c Total non-refundable credits
         statax = max(0.0d0,statax-credit)
       endif                              
       credit=credit+earncr+chcr                                       
-c https://dor.sc.gov/rebate-2022
-      if(law.eq.2021.and.d(105).eq.0.d0) then 
-         rebate=max(0.d0,min(800.d0,statax))
-      else 
-         rebate=0d0
-      endif
-      rebate=rebatef(rebate,law,2021,2022)
+c SC Act 228 sec. 6. Each return with tax after credits qualifies,
+c including a dependent's return. DOR raised the cap to $800.
+      rebate=rebatef(min(800d0,max(0d0,statax)),law,2021,2022)
       statax=statax-rebate
       return                             
       end                                                                       
       subroutine sctax22(d,c,statax,law)  
 c 2024 xyz from ~https://dor.sc.gov/forms-site/Forms/SC1040ES_2024.pdf~
-c xmp,earmax and eicr need updating for 2024
+c xmp and earmax need updating for 2024
       implicit double precision (A-H,O-Z)                                       
       parameter(last=2025,las=1)
       logical in
@@ -444,7 +459,8 @@ c Worksheet for Two Wage Earner Credit
       data earmax/
      2 46667.d0,2*50000d0,las*50000d0/              
 
-      data eicr/1.0417,2*1.25d0,las*1.25d0/                                  
+c SC TC-60 for 2022 uses 104.17%, then 125% from 2023.
+      data eicr/1.0417d0,2*1.25d0,las*1.25d0/
 
       data tab22/
      2 3199d0,0d0,0d0, 16039d0,3d0, 96.0d0, 1d20,6.5d0,658d0,
@@ -538,7 +554,7 @@ c a federal law change not adopted by South Carolina
 c 2018+ new SC DEPENDENT EXEMPTION (line w of the SC1040) ? $4,110              
 c is allowed for each eligible dependent.                                       
       exemp = 0.d0            
-      child6x=child6a(law)*numlt(6,d)
+      child6x=child6a(law)*ndeplt(6,d)
       exemp = xmp(law)*d(8)        
 
 c QBI,addsen,stded does not conform to OBBB.
@@ -556,7 +572,8 @@ c Credits
 c Child and dependent care Credit                                               
       chcr = 0.                                                               
       nccp = min(2,numlt(13,d))
-      expense=min(d(64),earnmin(d,c))          
+c SC1040 line 11 starts with Form 2441 line 6.
+      expense=max(0d0,c(204))
       if(sep.eq.1) then               
          chcr = min(210.d0*nccp,.07*min(3000.d0*nccp,expense))              
       endif
@@ -583,13 +600,12 @@ c Total non-refundable credits
       earncr=min(statax,earncr)
       chcr=min(statax,chcr)
 
-      credno=min(taxbc,chcr+twocrd+earncr)
-      credref=0
-      credits=credno+credref
-      statax=statax-credits        
-c https://dor.sc.gov/rebate-2022
-      rebate=rebatef(rebate,law,2021,2022)
-      statax=statax-rebate
+c SC1040 lines 11-15. Report the nonrefundable credits used
+c against line 10 tax, including TC-60 via SC1040TC (code 060).
+      credit=min(taxbc,chcr+twocrd+earncr)
+      statax=statax-credit
+c priorrebate applies the 2021 refund after the 2022 SALT passes.
+      rebate=0d0
       if(int(extnd(30)).eq.141) write(0,sc41)
       return                             
       end                                                                       

@@ -1,4 +1,5 @@
 taxsimid,year,state,mstat,page,pwages,psemp,otherprop,nonprop,idtl
+# IDs 10, 13, 16, 19 and 22 use an IRA adjustment. Federal tax is zero.
 1,2018,12,8,19,2200,0,1000,-1000,2
 2,2018,12,8,19,2200,0,1000,0,2
 3,2018,12,8,19,1000,1000,1000,0,2

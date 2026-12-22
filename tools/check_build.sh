@@ -1,12 +1,15 @@
 #!/bin/sh
 # Check what a TAXSIM executable says about itself.
 # Usage: tools/check_build.sh <executable> <release> <commit>
-# The version probe must exit 0, print the release and commit
-# tools/build.sh wrote, and print the build number in src/cdates.for. The
-# executable must hold exactly one build stamp, found the way
-# policyengine-taxsim finds it, and that stamp must be the one in
-# src/cdates.for.
+# The version probe must exit 0, and its first three lines must give the
+# build number in src/cdates.for, then the release and commit
+# tools/build.sh wrote. The executable must hold exactly one build stamp,
+# found the way policyengine-taxsim finds it, and that stamp must be the
+# one in src/cdates.for.
 set -e
+# Read the executable and the source as bytes.
+LC_ALL=C
+export LC_ALL
 exe=$1 release=$2 commit=$3
 root=$(dirname "$0")/..
 status=0
@@ -15,12 +18,6 @@ if ! probe=$(printf 'version\n' | "$exe"); then
   status=1
 fi
 probe=$(printf '%s\n' "$probe" | tr -d '\r')
-for want in " TAXSIM: Release: $release" " TAXSIM: Commit: $commit"; do
-  if ! printf '%s\n' "$probe" | grep -qxF "$want"; then
-    echo "$exe: the version probe does not print \"$want\"" >&2
-    status=1
-  fi
-done
 # policyengine-taxsim (_EMBEDDED_STAMP in core/taxsim_binaries.py) reads
 # a stamp as a double quote, then cd and ten digits or cdate- and letters
 # and digits, then a double quote or a NUL. Turning each double quote
@@ -31,19 +28,25 @@ done
 # with nothing after it, from ending a line.
 soh=$(printf '\001')
 stamps=$({ printf x; cat "$exe"; printf ' '; } |
-  LC_ALL=C tr '\n\000"\001' ' \001\n ' |
-  LC_ALL=C grep -aoE "^(cdate-[0-9A-Za-z]+|cd[0-9]{10})($soh|\$)" |
-  LC_ALL=C tr -d "$soh" | sort -u) || true
+  tr '\n\000"\001' ' \001\n ' |
+  grep -aoE "^(cdate-[0-9A-Za-z]+|cd[0-9]{10})($soh|\$)" |
+  tr -d "$soh" | sort -u) || true
 # The active assignment in src/cdates.for; a line starting in column 1
 # is a comment.
 want=$(sed -n 's/^ \{1,\}cdatev="\([0-9]\{10\}\)".*/cd\1/p' "$root/src/cdates.for" |
   sort -u)
 # src/begin.for prints the number apart from src/cdates.for; keep them
-# together.
-if ! printf '%s\n' "$probe" | grep -qxF " TAXSIM: Version of  ${want#cd}"; then
-  echo "$exe: the version probe does not print \" TAXSIM: Version of  ${want#cd}\"" >&2
-  status=1
-fi
+# together. Other output may follow these three lines.
+n=1
+for line in " TAXSIM: Version of  ${want#cd}" " TAXSIM: Release: $release" \
+  " TAXSIM: Commit: $commit"; do
+  got=$(printf '%s\n' "$probe" | sed -n "${n}p")
+  if [ "$got" != "$line" ]; then
+    echo "$exe: line $n of the version probe is \"$got\", not \"$line\"" >&2
+    status=1
+  fi
+  n=$((n + 1))
+done
 if [ "$(printf '%s\n' "$stamps" | grep -c .)" != 1 ]; then
   echo "$exe: expected one build stamp, found: $stamps" >&2
   status=1

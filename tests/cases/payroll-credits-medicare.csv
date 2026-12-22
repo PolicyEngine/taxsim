@@ -1,0 +1,21 @@
+taxsimid,year,mstat,pwages,swages,psemp,mtr,opt1,opt1v,opt2,opt2v,idtl
+# SSA historical rates, footnote a. In 1984 only employees get the
+# 0.3 point wage credit. The 2.7 point SE credit leaves 11.3%.
+1,1984,1,10000,0,0,85,52,100,0,0,2
+2,1984,1,0,0,10000,17,52,100,0,0,2
+# Each spouse has a $37,800 limit. Wages take priority over SE.
+3,1984,2,38000,10000,10000,86,52,100,0,0,2
+# Keep the preliminary income tax under option 51=4. FICA still
+# changes by $15.30 across this $100 step, and by 14.13% on SE.
+4,2024,1,90000,0,0,85,51,4,52,100,2
+5,2024,1,90100,0,0,85,51,4,52,100,2
+# 2024 Schedule SE lines 4a and 10-12. $46,175 x .153 = $7,064.775.
+6,2024,1,0,0,50000,17,51,4,0,0,2
+# Only $5,000 of HI room remains in 1993. No limit in 1994.
+7,1993,1,130000,0,10000,17,52,100,0,0,2
+8,1994,1,130000,0,10000,17,52,100,0,0,2
+# Both wage shares and SE remain taxable above $90 billion.
+9,2024,1,100000000000,0,0,85,52,100,0,0,2
+10,2024,1,100000000000,0,10000,17,52,100,0,0,2
+11,2024,1,800000000000,0,0,85,0,0,0,0,2
+12,2024,1,0,0,100000000000,17,52,100,0,0,2

@@ -40,7 +40,7 @@ so a later download can contain unfinished work or debug output.
 | `tools/check_build.sh` | Checks an executable's version probe and build stamp |
 | `tools/tag_names_commit.sh` | Checks, for the release job, that a tag still names the commit CI built |
 | `tools/is_latest.sh` | Says, for the release job, whether a tag's Release becomes Latest |
-| `tests/test_version.py`, `tests/test_build_tools.py` | Test `tools/version.py`, `tools/build.sh`, `tools/check_build.sh`, `tools/tag_names_commit.sh` and `tools/is_latest.sh` on small git repositories and fixtures |
+| `tests/test_version.py`, `tests/test_build_tools.py` | Test the version, build and release scripts on small git repositories and fixtures |
 | `changelog.d/` | Changelog fragments, which `tools/version.py` reads; a pull request that changes the source or a result adds one |
 | `tests/cases/` | Input CSVs, one file per open `PolicyEngine/policyengine-taxsim` issue |
 | `tests/expected/` | Snapshot of this build's output for each case |
@@ -52,6 +52,25 @@ so a later download can contain unfinished work or debug output.
 ```bash
 tools/build.sh          # needs gfortran (on macOS 27 with Homebrew: FC=gfortran-14 MACOSX_DEPLOYMENT_TARGET=15.0)
 python3 tests/run.py
+```
+
+Build with `tools/build.sh`, not `gfortran` alone. It adds
+`-fdefault-real-8 -fdefault-double-8`, which store constants such as `.153`
+in double precision. Without them, 15.3% is 15.2999997% and some results
+are off by a cent or more.
+
+An ordinary case fails on any stderr. For expected deduction convergence
+warnings in `tests/cases/<name>.csv`, add `tests/expected/<name>.stderr`.
+The runner requires an exact match, including whitespace. Only the
+`TAXSIM warning: no convergence after 21 passes` lines from `src/tcalc2.for`
+can be saved. An expected rejection must exit with status 1 and print only
+`STOP 1` on stderr. Any stop diagnostic on a successful case or any gfortran
+floating-point note fails, even with a snapshot or during `--update`.
+
+To see a single case's stderr, rerun it with stdout discarded.
+
+```bash
+build/taxsim < tests/cases/de-dependents.csv >/dev/null
 ```
 
 To check array bounds, run each case row in a fresh process so a failure
@@ -77,8 +96,49 @@ when its row passes or leaves the suite. Both cases fail the check.
 The header names the columns for the run. Each row starts with the run's
 defaults and applies `opt1`/`opt1v`, then `opt2`/`opt2v`. A zero option
 number leaves that pair unused. To use an option on several rows, repeat it
-on each one. Settings selected by option 30 also apply only to that row.
+on each one. Option numbers must be integers from 0 through 100. Option
+values can be fractional. Settings selected by option 30 also apply only
+to that row.
 An omitted or zero `mtr` selects the default of 85 (taxpayer wages).
+
+Massachusetts paid its [Chapter 62F refund](https://www.mass.gov/audit/audit-of-the-determination-of-whether-net-state-tax-revenues-exceeded-allowable-state-tax-revenues-0)
+in 2022 at 14.0312% of 2021 liability. TAXSIM uses one return at a time.
+By default (option 27 = 0), it estimates the refund from 2022 liability
+on the 2022 return. Use option 27 = 1 to calculate and report the refund
+on the 2021 return, or 2 to omit it. Option 30 selects mode 1.
+
+For Idaho's [two 2022 rebates](https://legislature.idaho.gov/statutesrules/idstat/Title63/T63CH30/SECT63-3024B/),
+TAXSIM uses income tax before credits on the supplied return as an estimate
+of 2020 Form 40 line 20. The CSV has no prior-year tax field. Changes to
+current deductions can therefore change the estimate. Both rebates appear
+in 2022 by default or in 2021 with option 27 = 1.
+
+For Nebraska from 1987, option 36 supplies the total additions to federal
+adjusted gross income on Nebraska Schedule I. For example, use `opt1=36`
+and `opt1v=5000` for $5,000 of federally exempt out-of-state municipal
+bond interest. Exclude that amount from `intrec`. The option defaults to
+zero and affects only the Nebraska calculation. Enter additions before
+subtracting any Nebraska deductions.
+
+With option 89 positive, enter primary professional income in `rentpaid`
+in place of `pprofinc`. The return then has zero rent expense. Keep
+primary business income in `pbusinc` and property income in `otherprop`.
+Option 89 reports the federal qualified business income deduction in
+`siitax` and its marginal change in `srate`. Use `v32` and `staxbc` to
+compare state AGI and tax before credits with a regular return.
+
+Use `charcash` for gifts to public charities. TAXSIM assumes eligible
+cash gifts and the 2020–21 qualified contribution election. For federal
+tax, TAXSIM pools `charprop` and `charother` as gifts of appreciated
+property and applies a [shared 30% AGI limit](https://www.law.cornell.edu/cfr/text/26/1.170A-8#d)
+starting in 1970. In 1970–86, cash gifts count first toward the 50%
+overall limit. [Massachusetts in 2001](https://malegislature.gov/Laws/SessionLaws/Acts/2001/Chapter136)
+uses federally allowable gifts even when the federal return takes the
+standard deduction.
+
+Enter nonnegative amounts for the current year. TAXSIM does not track
+carryovers between returns. Exclude those same gifts from `otheritem`,
+which bypasses the percentage limits.
 
 Alongside `depx`, give either individual ages (`age1`, `age2`, ...) or
 counts by age. Use `dep6` for children under 6 and `dep13` for children
@@ -131,7 +191,10 @@ Output uses SOI codes.
   conflicts with that request and stops the run. Other FIPS values are
   ignored.
 
-Before 1977, only `state=0` with `statefip=0` or 57–86 is allowed.
+The state law year must be 1977 or later. Option 79 adds its value to
+the federal year, so a 1975 return can use 2022 state law with
+`opt1=79,opt1v=47`. For an earlier state law year, only `state=0`
+with `statefip=0` or 57–86 is allowed.
 
 `fica` includes employee and employer payroll taxes, self-employment tax
 and Additional Medicare Tax. Its marginal rate, `ficar`, equals 100 times
@@ -149,14 +212,74 @@ the entire increase goes to the primary taxpayer unless the return is joint
 each spouse's wages, or equally if total wages are zero. For example, a
 $100 increase changes joint wages of −$1,000 and $1,000 to −$950 and $1,050.
 
+State property and rent credits use the same [household income formula](src/00util.for)
+before and after a marginal increase. Child care and other itemized expenses
+do not increase income. Only positive net capital gains enter the shared
+amount. Michigan applies its loss limit separately.
+
+[`nonprop`](https://taxsim.nber.org/taxsim35/) combines several types of
+income and adjustments, so the shared amount excludes it on both passes.
+States account for it separately. [Wisconsin Schedule H, line 9i](https://www.revenue.wi.gov/TaxForms2021/2021-ScheduleH-inst.pdf#page=14)
+and [D.C. Schedule H, line g](https://otr.cfo.dc.gov/sites/default/files/dc/sites/otr/publication/attachments/otr_2005_schedule_h.pdf#page=2)
+count maintenance received. For 2021–25 Michigan credits, TAXSIM treats
+positive `nonprop` as taxable alimony and leaves negative values out.
+[MI-1040CR, pp. 27 and 32](https://www.michigan.gov/taxes/-/media/Project/Websites/taxes/Forms/IIT/TY2021/MI1040CR-Instructions.pdf?hash=EDEF68E62473B152C7ED3198F9D026EE&rev=6b79251ae121408d957e78b5a43086a8#page=7)
+includes taxable alimony on line 20 and allows specified adjustments on
+line 30. The input cannot distinguish state tax refunds from alimony or
+deductible IRA contributions from excluded net operating losses.
+
+For the [federal dependent standard deduction](doc/child-eitc-dep-229-189.md)
+from 1987, TAXSIM treats positive `nonprop` as taxable nonwage fellowship
+income. Negative values are adjustments to AGI and leave earnings intact.
+Federal EIC earnings exclude both signs. A taxable state refund or alimony
+received can therefore overstate the dependent deduction if entered as
+positive `nonprop`. The CSV has no separate refund amount. Use `mtr=22`
+to measure the effect of a taxable refund on a return without it.
+Kansas's dependent worksheet and West Virginia's earned income exclusion
+treat positive `nonprop` as unearned.
+
+Use `mtr=62` for **deductible alimony paid**. This was an itemized
+deduction through 1976 and has reduced AGI since
+[1977](https://www.irs.gov/pub/irs-prior/i1040--1977.pdf#page=3).
+TAXSIM has no agreement date. After 2018 this probe assumes an
+[agreement that still qualifies](https://www.irs.gov/taxtopics/tc452).
+
+For 1982–86, `mtr=58`, `59` and `60` increase `charcash`, `charprop`
+and `charother` respectively. All three count toward the
+[nonitemizer deduction](https://www.govinfo.gov/content/pkg/STATUTE-95/pdf/STATUTE-95-Pg172.pdf#page=25).
+For 1972–78, `mtr=65` tests a political contribution as a credit on
+standard returns and a deduction on itemized returns. From
+[1979](https://www.irs.gov/pub/irs-prior/i1040--1979.pdf#page=3)
+through 1986 both returns use the credit.
+
 By default, TAXSIM compares two calculations and keeps the lower
 combined federal and state income tax. One requests itemization. The
 other starts with the standard deduction and can switch to itemization
-as state tax feeds back into federal deductions. Each calculation runs
-at least two passes and stops early only when federal income tax, state
-income tax and the state tax deduction all match the previous pass
-exactly. The default marginal rates use a one-cent wage increase, so a
-$0.000001 tax error can shift a rate by 0.01 percentage points.
+as state tax feeds back into federal deductions. For Arizona from 2017
+and Minnesota from 2018, the federal standard trial retains expenses for
+the state's independent deduction election and keeps the federal return
+on the standard deduction through every pass. For Minnesota in 2013–17,
+the federal standard trial retains current charitable gifts and stays
+standard so nonitemizers can claim the Minnesota charitable subtraction.
+In D.C. the standard trial keeps the federal standard deduction through
+every pass and retains actual expenses for Schedule H and for D.C.'s
+independent deduction election through 1988.
+
+Option 51 set to 1 keeps the federal standard election through every
+pass, including when medical bills or state tax exceed that deduction.
+States with an independent election can still use those expenses.
+The [1977–86 dependent calculation](doc/fed-1982-86-itemization.md)
+still uses actual expenses to determine the unused zero bracket amount.
+
+Each calculation runs at least two passes and stops early only when
+federal income tax, state income tax and the state tax deduction all
+match the previous pass exactly. The default marginal rates use a
+one-cent wage increase, so a $0.000001 tax error can shift a rate by
+0.01 percentage points.
+
+For D.C. Schedule H, TAXSIM assumes a filer reporting both rent and
+property tax was renting on December 31. Only the rent share counts
+toward the credit. The input has no year-end housing status.
 
 At 21 passes TAXSIM keeps the last result. The odd limit preserves the
 same side of a two-pass cycle as the original three passes. To allow for
@@ -171,6 +294,34 @@ early stopping or the 21-pass limit. For example, `opt1=91` and `opt1v=3`
 run exactly three passes per choice. Option 30 still forces one pass
 when set to 1 or higher.
 
+## Investment interest
+
+Use `mtr=57` with option 52 to measure the effect of an increase in gross
+investment interest expense. Option 51 set to 2 requests itemization.
+There is no CSV column for the expense itself, for expenses of earning
+investment income, or for unused interest carried forward from another
+year. You can step investment expenses separately with `mtr=63`.
+
+The regular federal deduction is unrestricted through 1971.
+In 1970–71 [Form 4625](https://www.irs.gov/pub/irs-prior/f4625--1971.pdf)
+counts deducted interest above net investment income as a preference.
+In 1983–86 [Form 6251, line 2(e)](https://www.irs.gov/pub/irs-prior/f6251--1984.pdf)
+allows Schedule A investment interest up to qualified net investment
+income even when the regular return takes the zero bracket amount.
+
+From 1972 through 1990, allowances or transition rules can permit a
+deduction above investment income. From 1991, the deduction is limited
+to net investment income. Beginning in 1993 only short-term gain remaining after long-term
+losses counts. From 2003 TAXSIM treats dividends in the `dividends` column
+as qualified and excludes them. It assumes no election to include net
+capital gain or qualified dividends on Form 4952.
+
+TAXSIM counts positive `otherprop` as portfolio income, such as royalties
+or nonqualified dividends. This gives an upper bound because the column
+can also contain passive rents or partnership income that does not qualify.
+For itemizers, the allowed interest also reduces net investment income
+on Form 8960 from 2013.
+
 ## Filing status (`mstat`)
 
 Use `mstat=6` for married filing separately, with or without dependents.
@@ -178,6 +329,11 @@ TAXSIM has no input for spouses living apart, so a separate return with
 dependents does not claim the earned income or dependent care credit.
 A married person who qualifies as head of household under 26 U.S.C.
 § 7703(b) should use `mstat=1` and report the dependents in `depx`.
+
+For [Hawaii's renter and food credits](doc/hi-mn-ca-194-254.md#hawaii),
+the CSV has no field for a separately filing spouse's income. TAXSIM
+assumes the spouse files separately with zero income. A spouse's income
+can change the credit or make the household ineligible.
 
 ## Exchanging a single taxsim.f
 
@@ -212,8 +368,24 @@ row for it by hand, or remove the routine if TAXSIM doesn't call it.
 1. Change the files in `src/`. A new external routine needs a row in
    `tools/units.tsv` with its name, a tab and its filename. CI fails without it.
 2. Run `tools/build.sh && python3 tests/run.py`. The run fails and lists every changed value.
-3. If every change is intended, run `python3 tests/run.py --update` and commit the source change with the new `tests/expected` files.
-4. Add a changelog fragment, such as `changelog.d/<branch>.fixed.md`, with one line saying what changed ([changelog.d/README.md](changelog.d/README.md)). CI fails a pull request into main that changes `src/` or `tools/build.sh`, or changes or removes a `tests/expected` file, without one.
+3. If every change is intended, run `python3 tests/run.py --update`. This
+   refreshes CSV snapshots and existing `.stderr` snapshots. Unexpected stderr
+   still blocks the whole update.
+4. Write one line saying what changed in a
+   [changelog fragment](changelog.d/README.md), such as
+   `changelog.d/fix-ny-2026-rates.fixed.md`. CI fails a pull request into main
+   without one if it changes `src/` or `tools/build.sh`, or changes or removes
+   a `tests/expected` file.
+5. Commit the source change, the new `tests/expected` files and the fragment
+   together.
+
+Comparisons can run together. An update needs exclusive access to the snapshot
+set, so a conflicting run exits immediately. `--update` refuses symbolic links
+at `tests/expected` or anywhere inside it and hard-linked files in that tree.
+Updating existing snapshots requires an atomic directory swap on Linux
+(`renameat2`) or macOS (`renamex_np`) and a filesystem that supports it.
+Windows builds can run comparisons, but
+`--update` is unavailable on Windows.
 
 CI builds Linux, macOS and Windows executables for branch pushes, pull requests
 and `v` tags. It uploads each binary as a workflow artifact. On a `v` tag push,
@@ -223,113 +395,14 @@ fragments give.
 
 ## Versions
 
-We give TAXSIM [semantic versions](https://github.com/semver/semver/blob/f99d5485190a47c0863949e7da810a5553e0ed4d/semver.md)
-on its CSV interface, starting at 1.0.0 ([#257](https://github.com/PolicyEngine/taxsim/issues/257)).
-We raise the major version when we remove or redefine a column or an
-option, the minor when we add an optional column, option, year or state,
-and the patch when we correct a calculation. The two date tags,
-`v2026.12.06` and `v2026.12.08`, predate versioning.
+TAXSIM will use semantic versions on its CSV interface, starting at 1.0.0.
+Until then, releases carry a date tag, such as `v2026.12.08`. To see which
+build you have, send `version` to the executable:
 
-`tools/version.py` reads the fragments added since the last release, the
-highest `vX.Y.Z` tag on an earlier commit in the history, and gives the
-next version; with none added since, it gives none. A tag on the commit
-itself doesn't count, so on a commit just tagged it gives that tag's
-version again. A release's fragments stay at HEAD as they were. We release from one line
-and tag releases on main after merging. To bring in a fix from a release
-on another branch, cherry-pick it with a fragment of its own: the script
-fails on a commit whose history holds a release that the last release
-doesn't, and the check on a pull request into main fails on a change
-that brings in a release its base lacks.
-
-The `version` CI job runs the script's tests, then writes that version
-to the run summary and to the `version` artifact: `version.json`,
-`release-notes.md` and `moved-rows.csv`. It writes none of them if a
-fragment, a tag or a case file breaks the rules here or in
-[changelog.d/README.md](changelog.d/README.md). A case file must be
-rectangular CSV with a `taxsimid` column, no empty lines, and quotes
-only in quoted fields. On a pull request into main, the job then checks
-for a new fragment, so a pull request that needs one, or that removes or
-renames an unreleased fragment, gets the artifact and then fails. A pull
-request into another branch skips that check; the branch needs its
-fragments when it merges into main. CI also runs when a pull request's
-base changes, so one retargeted to main gets the check. [tests/test_version.py](tests/test_version.py) holds the
-cases.
-
-For the notes, `tools/version.py` compares `tests/expected` with the last
-release. Before the first release, or when the last release holds no
-`tests/expected`, it compares with the date tag with the latest date that
-does, now `v2026.12.08`; with neither, it still checks HEAD's case files.
-`moved-rows.csv` gives the old and new value of each result that moved,
-and names each row we added or removed. Rows that share a taxsimid, as in
-a run over all states, pair first with identical rows, then with rows of
-the same year and state in file order, then in file order. Its
-`occurrence` column says which of those rows a line means, counting from
-1 in the old file for a removed row and in the new file otherwise; it is
-blank for a taxsimid on one row. The notes escape unusual characters in
-case file names, so two such names can read alike there;
-`moved-rows.csv` keeps the exact names.
-
-We tag a release with a lower-case `v` and the version the fragments give, or a
-pre-release of it in lower case such as `v1.0.0-rc.1`, in at most 32
-characters after the `v`. Major versions stay below 1000, since
-`tools/version.py` reads `v1000` and up as date tags. CI rejects any
-other `v` tag, including one with a slash, and publishes no Release for
-it. Just before it publishes, the release job checks that the tag still
-names the commit CI built, and marks the Release as Latest only if no
-stable tag is higher, so rerunning an older release leaves Latest alone.
-Release jobs run one at a time across tags, in the order they start
-waiting.
-The repository's Release tags ruleset blocks moving or deleting a `v`
-tag without a slash, which covers every tag CI accepts, so a tag can't
-move between that check and publication.
-If publication fails partway, check the Releases page, since a Release
-may be live without all its files.
-
-These checks cover a tag push that runs this workflow. GitHub starts no
-workflow for tags when one push carries more than three, and a tag on a
-commit from before versioning runs that commit's own workflow, which can
-publish a Release after the builds and the bounds check alone. After
-tagging an older commit, as for
-[#257](https://github.com/PolicyEngine/taxsim/issues/257), check the
-Releases page.
-
-Check the version before you tag, since a rejected tag stays until it's
-deleted. A rejected `v` tag with a slash falls outside the Release tags
-ruleset and deletes as usual. To delete any other, a ruleset admin adds
-just that tag to the ruleset's exclusions, deletes it, then removes the
-exclusion, so the other tags stay protected. Delete it before you push
-another: `tools/version.py` takes the highest earlier `vX.Y.Z` tag in
-the branch's history as the last release and stops when the branch holds
-a lower one outside that release's history, and the release job ranks
-Latest among all stable tags, whether or not CI accepted them.
-
-The version probe's first lines give Dan's stamp, then the build's release and commit:
-
-```text
-$ printf 'version\n' | build/taxsim
- TAXSIM: Version of  2026120313
- TAXSIM: Release: none
- TAXSIM: Commit: <the full commit SHA>
+```bash
+printf 'version\n' | build/taxsim
 ```
 
-`tools/build.sh` writes both. It takes the release from
-`TAXSIM_RELEASE`, which CI sets to the tag's version when it builds the
-Linux, macOS and Windows executables from a `v` tag, and writes `none`
-otherwise. It takes the commit from the checkout's HEAD, whatever
-`GIT_DIR` or `GIT_WORK_TREE` say. It compares the joined `src/*.for`
-files it compiles, and itself, with HEAD's copies byte for byte,
-ignoring carriage returns (a Windows checkout's line endings). When they
-differ, or a source isn't HEAD's, it adds `-dirty` and writes release
-`none`. Run one build at a time in a checkout: two at once share
-`build/taxsim.f`, so one can compile or label the other's source. The label tells builds apart; it trusts the checkout's git
-repository and isn't a signature.
-[tests/test_build_tools.py](tests/test_build_tools.py) holds the cases.
-When it runs outside the top of a git checkout, as in a copy extracted
-from an archive, or in a checkout with SHA-256 commits, it writes commit
-`unknown`. An executable compiled without `tools/build.sh` prints
-`unknown` for both.
-
-The executable holds one build stamp, the one in `src/cdates.for`, since
-policyengine-taxsim rejects an executable that holds none or several. On
-every platform, CI runs `tools/check_build.sh`, which checks the probe's
-three lines and the stamp.
+The first three lines give Dan's build number, the release and the commit.
+[doc/VERSIONS.md](doc/VERSIONS.md) explains how we choose a version, make a
+release and list the results that moved.

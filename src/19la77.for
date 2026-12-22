@@ -1,3 +1,21 @@
+c IT-540 Schedule E, option 2 (1999 line 4J, 2021 line 4I).
+c Truncate the percentage to two places in form mode only.
+      double precision function exempt_share_la(d,c,law,subtr)
+      implicit double precision (a-h,o-z)
+      dimension d(255),c(255)
+      common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
+     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
+      exempt_share_la=min(1d0,subtr/c(2))
+      if(law.lt.1999.or.int(extnd(88)).ne.1) return
+c Strip the dividend mill from AGI and only its effect on taxable
+c Social Security from exempt income. Allow roundoff at exact ties.
+      base=cleanfagi(d,c)
+      if(base.le.0d0) return
+      exempt=subtr-max(0d0,(c(2)-base)-.001d0)
+      tol=childtol(d,c,law,.false.,subtr)
+      exempt_share_la=min(1d0,aint(1d4*(exempt+tol)/base)/1d4)
+      end
+
       subroutine latax77(d,c,statax,law)                                  
       implicit double precision (A-H,O-Z)            
       parameter(last=2024)           
@@ -89,7 +107,7 @@ c included before subtracting nonrefundable credits.
          else                                                                   
            ftadd1 = 8750.d0 + .4*(subtr - 50000.d0)                             
          endif                                                                  
-         perc = min(1.d0,subtr/c(2))                                       
+         perc = exempt_share_la(d,c,law,subtr)
          ftadd2 = fedtax*perc                                                   
          ftadd = min(ftadd1,ftadd2)                                             
       endif                                                                     
@@ -121,9 +139,9 @@ c Excess federal Itemized deductions
         else if(law.eq.2007) then                                               
               deduc = .575*max(0.0d0,c(24) - fedbas)                       
         else if(law.eq.2008) then                                               
-              pded = 0.d0                                                       
-              if(d(51).gt.0) pded = min(500.*d(7),d(51))               
-              deduc = .65 *max(0.0d0,c(24) - (fedbas+pded))                
+c IT-540 lines 8A-D, R.S. 47:293(2). The threshold is the
+c basic amount for the filing status.
+              deduc = .65d0*max(0.0d0,c(24)-fedbas)
         else if(in(law,2009,2021)) then
               deduc = max(0.0d0,c(24)-fedbas)                              
         else if(law.ge.2022) then
@@ -153,8 +171,6 @@ c tax calculation
      &  call look(tab09s,taxinc,3,n,statax,1.0d00,0.0d0,rt,d)
           if(law.ge.2022)
      &  call look(tab22s,taxinc,3,n,statax,1.0d0,0.d0,rt,d)                
-         statax=max(0.0d0,                                                      
-     &  statax-.02*xmpd(law)*(d(8)+d(9)+d(10)))                        
          else if(mst.eq.2.or.mst.eq.5) then                                     
           if(law.le.2002)                                                       
      &  call look(tab83m,taxinc,5,n,statax,1.0d00,0.0d0,rt,d)                
@@ -162,12 +178,8 @@ c tax calculation
      &  call look(tab03m,taxinc,3,n,statax,1.0d00,0.0d0,rt,d)                
            if(law.ge.2009.and.law.le.2021)                                                      
      &  call look(tab09m,taxinc,3,n,statax,1.0d00,0.0d0,rt,d)                
-         statax=max(0.0d0,                                                      
-     &  statax-.02*xmpd(law)*(d(8)+d(9)+d(10)))                        
           if(law.ge.2022)
      &  call look(tab22m,taxinc,3,n,statax,1.0d0,0.d0,rt,d)                
-         statax=max(0.0d0,                                                      
-     &  statax-.02*xmpd(law)*(d(8)+d(9)+d(10)))      
          else                                                                   
 c 1983-2002 ,hoh                                                                
           if(law.le.2002) then                                                  
@@ -192,7 +204,17 @@ c     &  call tplus(tab22hp,taxinc,3,n,statax,1.d0,0.d0,rt,d)
           endif                                                                 
          endif                                                                  
       endif                                                                     
+c R.S. 47:79 and 47:294. Apply the allowance once in the
+c lowest bracket. From 1983 the HOH tables price it above.
+      if(law.le.1982.or.mst.eq.1.or.sep.eq.2.or.
+     &   mst.eq.2.or.mst.eq.5) then
+         units=d(8)
+         if(law.ge.1980) units=units+d(9)+d(10)
+         statax=max(0d0,statax-.02d0*xmpd(law)*units)
+      endif
       if(la_nonfiler(d,c,law)) statax=0d0
+      if(law.ge.1999.and.(statax.eq.0d0.or.
+     &   anint(100d0*taxinc).eq.0d0)) rt=0d0
       taxbc=statax
 c Credits                                                                       
 c credit for child education                                                    

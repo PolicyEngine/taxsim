@@ -101,3 +101,5 @@ taxsimid,year,state,mstat,page,sage,depx,pwages,psemp,pbusinc,pprofinc,intrec,mo
 84,2022,11,1,40,0,0,50000,0,0,0,0,0,2,27,2,30,1
 85,2024,11,1,40,0,0,50000,0,0,0,0,0,2,27,2,30,1
 86,2025,11,1,40,0,0,50000,0,0,0,0,0,2,27,2,30,1
+# #248. ID 55 with option 88 uses the $5 band. ID 55 interpolates to $6.20.
+103,2025,11,1,40,0,0,17000,0,0,0,0,13000,2,27,0,88,1

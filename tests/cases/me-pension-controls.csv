@@ -1,7 +1,13 @@
 taxsimid,year,state,mstat,page,depx,pwages,psemp,pbusinc,pensions,ltcg,intrec,mortgage,idtl,opt1,opt1v
 # 2018 Pub. 501. $1,400 plus $350 and $1,600 leaves $1,000
 # taxable and $58 due. The 2009 itemizer owes $151.86.
-# Schedule SE leaves $18,250 taxable at the 2006 cutoff.
+# ID 3. $7,593 taxable is below $7,600. Both Maine rates are 2%.
+# ID 4. Schedule SE leaves $18,249.9983635, in the 7% bracket.
+# Main / head / law tax $937 / $936.50 / $936.50. One cent crosses $18,250.
+# ID 1 matches me-2014-pension-offset. ID 5 has $2,650 taxable
+# in 2000. Tax of $53 less $7.50 of elderly credit leaves $45.50.
+1,2014,20,8,66,0,0,0,-3000,24000,0,0,0,2,88,1
 2,2018,20,8,65,0,3000,0,-1600,0,0,2950,0,2,88,1
 3,2009,20,3,40,1,0,0,0,0,0,32083,18790,2,88,1
 4,2006,20,6,40,0,24465.07,1006,0,0,0,0,0,2,88,1
+5,2000,20,1,66,0,0,0,0,20000,-3000,0,0,2,88,1

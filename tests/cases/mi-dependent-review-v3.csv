@@ -1,0 +1,13 @@
+taxsimid,year,state,mstat,page,depx,pwages,psemp,pbusinc,pprofinc,scorp,ui,intrec,gssi,dividends,ltcg,otherprop,nonprop,pensions,mtr,opt1,opt1v,opt2,opt2v,idtl
+# Review v3 runnable cases:
+# 9811, 9812, 9831: complete AGI operand scale and 64*eps tolerance recover exact AGI ties.
+# 6001, 6006, 6008: remove indirect .001 dividend effect on IRC 86 taxable Social Security.
+# 9851, 9855: pre-1987 federal dividend/interest exclusions under option 79 do not create MI subtractions.
+9811,2010,23,8,65,0,4998.99,0,65536.02,-65536.01,0,5000,1,12000,0,0,0,0,0,14,52,.01,0,0,2
+9812,2022,23,8,19,1,0,0,524288.04,-484288.04,-35674.09,0,0,0,0,0,0,0,0,85,52,.01,0,0,2
+9831,2024,23,8,19,1,.13,437,0,0,0,68.99306675,.13,0,.10,1024.13,.13,.13,.13,85,52,.01,0,0,2
+6001,2011,23,8,65,0,10124,0,0,0,0,11375,1,12000,0,0,0,0,0,14,52,100,0,0,2
+6006,2024,23,8,80,0,0,1600.36,0,0,0,0,0,47076.15,0,0,0,0,0,85,52,.01,0,0,2
+6008,2024,23,8,80,1,0,1607.77,0,0,0,0,0,47034.89,0,0,0,0,0,85,52,.01,0,0,2
+9851,1986,23,8,85,0,30000,0,0,0,0,0,0,0,80,0,0,0,0,12,79,30,52,1,2
+9855,1981,23,8,85,0,30000,0,0,0,0,0,80,0,0,0,0,0,0,14,79,35,52,1,2

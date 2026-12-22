@@ -75,3 +75,77 @@ c For count inputs use the same under-13 estimate as in later years.
          nfedcare=numlt(13,d)
       endif
       end
+
+      integer function ndeplt(iage,d)
+c State age tests independent of federal qualifying-child status.
+c The original ages are in d. /xcom/ holds the federal ages.
+      implicit none
+      integer iage,numlt
+      double precision d(255)
+      logical isexe,agevars,depvars,ispuf
+      common/comexe/isexe,agevars,depvars,ispuf
+      if(agevars) then
+         ndeplt=count(d(243:252).gt.0d0.and.d(243:252).lt.iage)
+      else
+         ndeplt=numlt(iage,d)
+      endif
+      end
+
+      integer function ndep18(d)
+c Preserve the inclusive age-18 cutoff and the handling of any
+c dependents without an age in the old depx minus over-18 count.
+      implicit none
+      double precision d(255)
+      logical isexe,agevars,depvars,ispuf
+      common/comexe/isexe,agevars,depvars,ispuf
+      if(agevars) then
+         ndep18=int(d(8))-count(d(243:252).ge.19d0)
+      else
+         ndep18=int(d(8)-d(209))
+      endif
+      end
+
+      double precision function depage5(d)
+c Preserve d(210)'s under-6 cutoff (including fractional ages) and raw input.
+      implicit none
+      double precision d(255)
+      logical isexe,agevars,depvars,ispuf
+      common/comexe/isexe,agevars,depvars,ispuf
+      if(agevars) then
+         depage5=count(d(243:252).gt.0d0.and.d(243:252).lt.6d0)
+      else
+         depage5=d(210)
+      endif
+      end
+
+      integer function ndepcare(d)
+c The original care age table includes ages 13 and 14 through
+c 1988. Only the 2009 and later counts test relative age.
+      implicit none
+      integer nfedcare
+      double precision d(255)
+      logical isexe,agevars,depvars,ispuf
+      common/comexe/isexe,agevars,depvars,ispuf
+      if(agevars.and.d(101).ge.2009d0) then
+         ndepcare=count(d(243:252).gt.0d0.and.d(243:252).lt.13d0)
+      else
+         ndepcare=nfedcare(d)
+      endif
+      end
+
+      subroutine oldcounts(d,c,lawyr)
+c Federal credits under the earlier Code need the same three
+c age tests as taxsim.for and numlt, before the relative-age
+c restriction. For counts alone both credits already agree.
+      implicit none
+      double precision d(255),c(255)
+      integer lawyr,ndepcare,ndeplt
+      logical isexe,agevars,depvars,ispuf
+      common/comexe/isexe,agevars,depvars,ispuf
+      if(.not.agevars) return
+      c(248)=ndepcare(d)
+      if(lawyr.eq.2009) then
+         c(249)=ndeplt(19,d)
+         c(250)=c(249)
+      endif
+      end

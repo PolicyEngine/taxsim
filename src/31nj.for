@@ -21,12 +21,35 @@ c Compare cents to ignore TAXSIM's $.001 dividend adjustment.
       return
       end
 
+      logical function njeicwaiver(d,c,law)
+c NJ-1040 line 58 (2020), line 57 (2021). The fixed credit
+c waives only the childless age rule. The caller checks status.
+      implicit double precision(a-h,o-z)
+      dimension d(255),c(255)
+      logical eicunder25
+      njeicwaiver=.false.
+      if(d(105).gt.0d0.or.d(225).ne.0d0) return
+      if(d(202).lt.0d0.or.d(197).lt.0d0) return
+      call eicage(law,d,eicf)
+      if(eicf.ne.0d0) return
+      if(law.eq.2020) then
+         if(.not.eicunder25(d,21)) return
+      elseif(max(d(205),d(206)).lt.18d0) then
+         return
+      endif
+c Pub. 596 uses strict income limits even if the continuous
+c federal credit reaches zero early. c(255) excludes alimony
+c and reflects option 49. Compare investment income in cents.
+      eiclim=amax(law,0,max(1,int(d(7))))
+      njeicwaiver=c(255).ge.1d0.and.max(c(2),c(255)).lt.eiclim
+     &   .and.dnint(100d0*c(179)).le.100d0*dy(law)
+      end
+
       subroutine njtax21(d,c,statax,law)
-c 2024 rates from https://nj-us.icalculator.com/income-tax-rates/2024.html
       implicit double precision(a-h,o-z)
       parameter(last=2025,las=1)
       integer sep
-      logical in,notax,njsepnotax
+      logical in,notax,njsepnotax,njeicwaiver,separate
       dimension d(255),c(255)
       dimension penpoa(2,4,3),penex17(7)
       dimension tab15(2,8,2021:last,2)
@@ -81,8 +104,6 @@ c Joint
      4 150000., 5.525, 500000., 6.37,1000000., 8.97,   1.d20,10.75,
      5  20000., 1.400,  50000., 1.75,  70000., 2.45,  80000., 3.50,
      5 150000., 5.525, 500000., 6.37,1000000., 8.97,   1.d20,10.75/
-
-c Property Tax Deduction on Worksheet H on NJ-1040 instructions
 
       data chcr21/ 30000.d0,.5d0, 60000.d0,.4d0,90000.d0,.3d0,
      &            120000.d0,.2d0,150000.d0,.1d0,1.d20,   .0d0/
@@ -189,93 +210,65 @@ c Calculate tax assuming property tax will be credit
 
 c Credits
 
-c  1990+ Homestead Property Tax credit
-   
-      ptax=d(51)+.18*d(160)
-c hack to allow pcred for non-itemizers
-      if(d51.gt.0.and.d(51).eq.0) then 
-         ptax=d51+.18*d(160)
-      endif
-
-c No tax status, still gets refundable credits
-      thres=10000*m
+c NJ-1040 line 29. The filing threshold includes its last cent.
+      thres=10000d0*m
+      if(mst.eq.5) thres=20000d0
       if(sep.eq.2) then
          notax=njsepnotax(law,agi)
-      elseif(law.eq.2021) then
-c NJ-1040 line 29.
+      else
          notax=dnint(100d0*agi)/100d0.le.thres
-      else
-         notax=agi.le.thres
       endif
 
-c Taxpayers under age 65 and not totally and permanently disabled
-      pcred=0
-      if(.not.notax) then 
-         if(d(51).gt.0.and.agi.lt.40000) then
-            pcred = 90.d0/sep
-         elseif(d(160).gt.0) then
-            pcred = 150.d0/sep
-         endif
-      else
-         pcred=0
-      endif
-
-c Property Tax as a deduction
-c taxid/taxic taxable income with deduction/credit
-      pded =min(15000d0/sep,ptax)
-      taxid = max(0.0d0,taxic-pded)
-     
-      if(notax) then 
-         taxbc=0
-         taxd=0
-      endif
-      call look(tab15(1,1,law,m),taxid,8,n,taxd,1d0,0d0,rt,d)
-      if(ptax.gt.0) then 
-         if((taxc-taxd).ge.50d0/sep) then
+c NJ-1040 Worksheets G and H. Owners and tenants compare the
+c tax saved by deducting home tax and 18% of rent with $50.
+      ptax=d51+.18d0*d(160)
+      pcred=0d0
+      if(notax) then
+c N.J.S.A. 54A:3A-20 allows the credit to elderly, blind or
+c disabled nonfilers. A deduction cannot reduce zero tax.
+         taxbc=0d0
+         if(ptax.gt.0d0.and.d(9)+d(10).gt.0d0) pcred=50d0/sep
+      elseif(ptax.gt.0d0) then
+         pded=min(15000d0/sep,ptax)
+         taxid=max(0d0,taxic-pded)
+         call look(tab15(1,1,law,m),taxid,8,n,taxd,1d0,0d0,rtd,d)
+         if(taxc-taxd.ge.50d0/sep) then
             taxinc=taxid
             taxbc=taxd
-            pcred=0d0
-         else 
-            taxinc=taxic
-            if(extnd(30).gt.0) pcred = 50d0/sep
-            taxbc=taxc
-         endif
-         if(notax) then
-            taxbc=0
-            if(int(d(9)+d(10)).eq.0) pcred=0
+            rt=rtd
+         else
+            pcred=50d0/sep
          endif
       endif
-c Child and dependent care credit
-      chcr=c(53)*tablki(chcr21,6,taxinc-.001d0,d)
+
+c NJ-1040 line 63. TAXSIM cannot establish living apart.
+c d(3) also retains separate status for legacy input 66.
+      separate=sep.eq.2.or.d(3).eq.2d0
+      chcr=0d0
+      if(.not.separate) chcr=c(53)*tablki(chcr21,6,taxinc-.001d0,d)
 
 c Child tax credit
       if(law.ge.2022.and.sep.eq.1) then
-         ctc=d(210)*tablki(child22(1,1,law),6,taxinc,d)
+         ctc=depage5(d)*tablki(child22(1,1,law),6,taxinc,d)
       else
          ctc=0
       endif
 
-c NJEITC Earned Income Credit since 2000
-      earncr=.4d0*c(59)
-c P.L. 2021, c.130. d(3) preserves separate status after HOH recoding.
-c Pub. 596 requires at least $1 earned. Both AGI and earnings
-c must be below the limit.
-c The continuous phaseout can leave a positive c(188) at the cutoff.
-      call eicage(law,d,eicf)
-      eiclim=amax(law,0,max(1,int(d(7))))
-c Exclude alimony in c(37) from wages and net SE earnings.
-      earned=max(0d0,d(11)+d17-.5d0*c(175))
-      if(d(3).eq.2.and.numlt(19,d).eq.0) then
-         earncr=0d0
-      elseif(c(188).gt.0.and.eicf.eq.0.and.max(d(205),d(206)).ge.18
-     &   .and.earned.ge.1d0.and.max(c(2),earned).lt.eiclim) then
-         earncr=eicmin(law)
+c NJEITC including P.L. 2021, c.130.
+      earncr=0d0
+      if(.not.separate) then
+         earncr=.4d0*c(59)
+         if(njeicwaiver(d,c,law)) earncr=eicmin(law)
       endif
 
       credit=earncr+ctc+chcr+pcred
       credref=credit
       credno=0
       statax = taxbc-credref
-      if(int(extnd(30)).eq.131) write(*,nj31)
+      if(int(extnd(30)).eq.131) then
+         earned=c(255)
+         call eicage(law,d,eicf)
+         write(*,nj31)
+      endif
       return
       end

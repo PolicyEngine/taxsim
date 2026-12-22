@@ -1,0 +1,38 @@
+taxsimid,year,state,mstat,page,pwages,mortgage,mtr,idtl,opt1,opt1v,opt2,opt2v
+# Main / 0b364e8 / law. Schedule A medical thresholds enter Form 6251 and ORS 316.037.
+# Medicine trial, preference 9999.994. srate 0.00 / 0.00 / 0.00%.
+1,1979,38,1,40,15000,18940,48,2,91,1,52,699.99
+# Medicine trial, preference 10000.000. srate 0.00 / 16.43 / 0.00%.
+2,1979,38,1,40,15000,18940,48,2,91,1,52,700
+# Medicine trial, preference 10000.006. srate 0.00 / 16.43 / 16.43%.
+3,1979,38,1,40,15000,18940,48,2,91,1,52,700.01
+# Other medical trial, preference 9999.994. srate 0.00 / 0.00 / 0.00%.
+4,1979,38,1,40,15000,18940,49,2,91,1,52,549.99
+# Other medical trial, preference 10000.000. srate 0.00 / 20.91 / 0.00%.
+5,1979,38,1,40,15000,18940,49,2,91,1,52,550
+# Other medical trial, preference 10000.006. srate 0.00 / 20.91 / 20.91%.
+6,1979,38,1,40,15000,18940,49,2,91,1,52,550.01
+# Medicine trial, preference 9999.994. srate 0.00 / 0.00 / 0.00%.
+7,1980,38,1,40,15000,18940,48,2,91,1,52,699.99
+# Medicine trial, preference 10000.000. srate 0.00 / 16.43 / 0.00%.
+8,1980,38,1,40,15000,18940,48,2,91,1,52,700
+# Medicine trial, preference 10000.006. srate 0.00 / 16.43 / 16.43%.
+9,1980,38,1,40,15000,18940,48,2,91,1,52,700.01
+# Other medical trial, preference 9999.994. srate 0.00 / 0.00 / 0.00%.
+10,1980,38,1,40,15000,18940,49,2,91,1,52,549.99
+# Other medical trial, preference 10000.000. srate 0.00 / 20.91 / 0.00%.
+11,1980,38,1,40,15000,18940,49,2,91,1,52,550
+# Other medical trial, preference 10000.006. srate 0.00 / 20.91 / 20.91%.
+12,1980,38,1,40,15000,18940,49,2,91,1,52,550.01
+# Medicine trial, preference 9999.994. srate 0.00 / 0.00 / 0.00%.
+13,1981,38,1,40,15000,18940,48,2,91,1,52,699.99
+# Medicine trial, preference 10000.000. srate 0.00 / 16.43 / 0.00%.
+14,1981,38,1,40,15000,18940,48,2,91,1,52,700
+# Medicine trial, preference 10000.006. srate 0.00 / 16.43 / 16.43%.
+15,1981,38,1,40,15000,18940,48,2,91,1,52,700.01
+# Other medical trial, preference 9999.994. srate 0.00 / 0.00 / 0.00%.
+16,1981,38,1,40,15000,18940,49,2,91,1,52,549.99
+# Other medical trial, preference 10000.000. srate 0.00 / 20.91 / 0.00%.
+17,1981,38,1,40,15000,18940,49,2,91,1,52,550
+# Other medical trial, preference 10000.006. srate 0.00 / 20.91 / 20.91%.
+18,1981,38,1,40,15000,18940,49,2,91,1,52,550.01

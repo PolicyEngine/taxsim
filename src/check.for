@@ -206,7 +206,9 @@ c they leave the state unspecified. An error stops the whole run.
 
 c The state loop has not set data(6) yet. Check this row's SOI
 c request (including -1 for all states) or state FIPS code.
-      if(lawyr.lt.1977.and.(x(3).ne.0.or.in(int(x(55)),1,56))) then
+c Option 79 shifts the year that tcalc2 passes to statax.
+      if(lawyr+int(extnd(79)).lt.1977.and.
+     &   (x(3).ne.0.or.in(int(x(55)),1,56))) then
          write(*,*) 'TAXSIM: State tax calculator available 1977+ only'
          ierr=16
       endif
@@ -218,8 +220,9 @@ c request (including -1 for all states) or state FIPS code.
       endif
 
       if(x(4).ne.2d0) then 
-c        if(x(11)*x(12).ne.0) then
-        if(x(12)+abs(x(31))+abs(x(32))+x(36)+abs(x(54)).ne.0d0) then
+c Test each amount so a wage or business loss cannot offset income.
+        if(x(12).ne.0d0.or.x(54).ne.0d0.or.x(31).ne.0d0.or.
+     &     x(32).ne.0d0.or.x(36).ne.0d0) then
            write(*,*) 'TAXSIM: Secondary wage ',x(12)
            write(*,*) 'TAXSIM: Secondary SE '  ,x(54)
            write(*,*) 'TAXSIM: Secondary QBI,SSBI ',x(31),x(32)
@@ -243,12 +246,13 @@ c        if(x(11)*x(12).ne.0) then
       endif
 c Match the subscript guard in taxsim before truncating to an integer.
       do ii=39,41,2
-         if(x(ii).ge.ubound(extnd,1)+1) then
+         if(x(ii).gt.ubound(extnd,1).or.x(ii).ne.dnint(x(ii))) then
             write(*,*) 'TAXSIM: Unsupported option ',trim(vars(1,ii)),
      &                 ' = ',x(ii)
             ierr=25
          endif
       enddo
+      if(ierr.eq.25) goto 17
       do 10 i=4,nx
          if(x(i).lt.0.and.vars(2,i).eq."P") then
             ierr=-1
@@ -327,6 +331,12 @@ c Only age1 through age10 exist, even when dep13 is larger.
      &    '29. opt1/value:              ',x(39),x(40)
         if(x(42).gt.0) write(*,2) 
      &    '30. opt2/value:              ',x(41),x(42)
+        if(x(56).ne.0) write(*,2)
+     &    '31. Cash gifts (charcash): ',x(56)
+        if(x(57).ne.0) write(*,2)
+     &    '32. Property (charprop):   ',x(57)
+        if(x(58).ne.0) write(*,2)
+     &    '33. Property (charother):  ',x(58)
       endif
       if(ierr.ne.0) stop 1
       return

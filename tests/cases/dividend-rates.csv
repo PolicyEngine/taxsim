@@ -1,0 +1,31 @@
+taxsimid,year,state,mstat,page,pwages,intrec,dividends,ltcg,proptax,idtl,mtr,opt1,opt1v,opt2,opt2v
+# 1. Idaho 2024 under option 79. At $14,600 the $10 filing levy is already due, so 0%.
+1,1986,13,1,40,14600,0,0,0,0,2,12,52,100,79,38
+# 2. The $100 step reaches the same inclusive filing threshold, so 10%.
+2,1986,13,1,40,14500,0,0,0,0,2,12,52,100,79,38
+# 3. Connecticut PA 86-397 exempts AGI below $54,000. $53,999 to $53,999.25 gives 0%.
+3,1986,7,1,40,53099,900,99.25,0,0,2,12,52,1,0,0
+# 4. The explicit endpoint also owes $0. The next dollar reaches the 1% bracket.
+4,1986,7,1,40,53099,900,100.25,0,0,2,12,52,1,0,0
+# 5. At exactly $54,000 AGI, Connecticut taxes the full $1,000 at 1%.
+5,1986,7,1,40,53100,900,100,0,0,2,12,52,1,0,0
+# 6. Form 6251 taxes ordinary dividends at 26% and the $1,000 gain at 20%. Tax is $13,005.
+6,2002,0,1,40,80000,0,5000,1000,35000,2,12,52,100,0,0
+# 7. Another $100 of dividends raises explicit federal tax by $26 to $13,031.
+7,2002,0,1,40,80000,0,5100,1000,35000,2,12,52,100,0,0
+# 8. 2001 Form 6251 gives $13,005, 26%. Law after the $300 rate reduction credit is $12,705 (#458).
+8,2001,0,1,40,80000,0,5000,1000,35000,2,12,52,100,0,0
+# 9. The 2001 endpoint gives $13,031 before the credit, $12,731 after it.
+9,2001,0,1,40,80000,0,5100,1000,35000,2,12,52,100,0,0
+# 10. Passing the amount of the gain during the step leaves the full $100 taxable at 26%.
+10,2002,0,1,40,80000,0,950,1000,35000,2,12,52,100,0,0
+# 11. Option 49 removes dividends. With wages alone the tax stays $1,718 and the rate is 0%.
+11,2023,0,1,40,30000,0,0,0,0,2,12,52,100,49,12
+# 12. The explicit $100 of suppressed dividends also leaves $1,718 of tax.
+12,2023,0,1,40,30000,0,100,0,0,2,12,52,100,49,12
+# 13. Illinois adds excluded dividends back to AGI. The state taxes the first $90 at 2.5%.
+13,1986,14,1,40,30000,0,0,0,0,2,12,52,90,0,0
+# 14. The explicit $90 costs $2.25 in Illinois and remains federally excluded.
+14,1986,14,1,40,30000,0,90,0,0,2,12,52,1,0,0
+# 15. Control for the other 88 codes. The 1986 federal wage rate is 30%.
+15,1986,0,1,40,30000,0,0,0,0,2,85,52,100,0,0

@@ -2226,7 +2226,9 @@ c 2019+ WFC does not depend of EIC eligiblity
         if(.not.ispuf.and.int(extnd(49)).ne.12.and.
      &     int(d(101)).ge.1987.and.int(d(101)).ne.2001.and.
      &     int(d(101)).ne.2002) divadj=.001d0
-        base(1) = c(37)
+c Subd. 1a: earned income has the meaning given in IRC 32(c), so
+c c(255) leaves out nonprop (d(21)), which c(37) includes.
+        base(1) = c(255)
         base(2) = c(2)-divadj
 c 1998-2001: the credit phases out on modified AGI, in the meaning of
 c IRC 32(c) (290.0671 subd. 1a; Laws 1998 c 389 art 6 s 8); from 2002
@@ -2398,9 +2400,9 @@ c Taxpayer with two or more children
        if(in(law,2019,2021)) then
           wfcrate=wfcr(law,nkid)/100.d0
           wfcporate=wfcpor(law,nkid)/100.d0
-          wfcbfpo=min(c(37)*wfcrate,wfcmax(law,nkid))
+          wfcbfpo=min(c(255)*wfcrate,wfcmax(law,nkid))
           wfcbfpo=max(wfcbfpo,0d0)
-          exc=max(c(2)-divadj,c(37))
+          exc=max(c(2)-divadj,c(255))
 c A dependent's return has d(7)=0; it gets no credit (d(105)
 c below), but the index must stay in range
           id7=max(1,int(d(7)))
@@ -2419,7 +2421,7 @@ c M1CWFC); unknown ages count as eligible, as for the federal EIC
      &        .or.in(int(d(206)),19,64).or.d(205)+d(206).eq.0d0)) then
 c line numbers from Form m1cwfc for 2024
 c line2
-          earned=min(eica(law),c(37))
+          earned=min(eica(law),c(255))
 c line4
           earncr1=.04*earned
 c lines 5-6
@@ -2429,7 +2431,7 @@ c line8
 c line9
           a9=earncr2+ctc
 c line10
-          a10=max(agi,c(37))
+          a10=max(agi,c(255))
 c line11
           thres=aif23(law)*29500d0
           if(int(d(2)).eq.2) thres=aif23(law)*35000d0
@@ -3060,7 +3062,7 @@ c be 19-64. Unknown ages count as eligible as for federal EIC.
       if(nkid.ge.1.or.mnwfca(d,law)) then
 c line numbers from Form m1cwfc for 2024
 c line2
-          earned=min(eica(law),c(37))
+          earned=min(eica(law),c(255))
 c line4
           earncr1=.04*earned
 c lines 5-6
@@ -3070,7 +3072,7 @@ c line8
 c line9
           a9=earncr2+ctc
 c line10
-          a10=max(c(2),c(37))
+          a10=max(c(2),c(255))
 c line11
           thres=thrcw(2,law)
           if(int(d(2)).eq.2) thres=thrcw(1,law)

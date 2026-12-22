@@ -464,20 +464,20 @@ c and K-1/S-corp/farm gains (line m) floored separately at zero.
 c 32 V.S.A. 6061(5)(E): asset adjustment for interest and dividends
 c over $10,000 applies only when no claimant/spouse is age 65+.
              if(d(9).eq.0d0) vthy=vthy+max(0.0d0,div+d(14)-10000.0d0)
-             if(d(105).eq.0d0.and.d(160).gt.0d0) then
+c Sec. 6066(b) limits income before rounding for the rate table.
+             tol=64d0*epsilon(1d0)*max(1d0,abs(vthy))
+             if(d(105).eq.0d0.and.d(160).gt.0d0.and.
+     &          vthy.le.47000d0+tol) then
+                vthyr=vthy
                 if(int(extnd(88)).gt.0) then
-                   tol=0d0
-                   if(mill.gt.0d0)
-     &                tol=64d0*epsilon(1d0)*max(1d0,abs(vthy))
+                   if(mill.eq.0d0) tol=0d0
                    vthyr=anint(vthy+tol)
-                   if(vthyr.le.47000.d0) then
-                      frac=tablki(tab06,3,vthyr,d)
-                      pcred=twn(ptax-frac*vthy,0.0d0,3000.0d0)
-                   endif
-                elseif(vthy.le.47000.d0) then
-                   frac=tablki(tab06,3,vthy,d)
-                   pcred=twn(ptax-frac*vthy,0.0d0,3000.0d0)
+c The 5% band starts at $25,000 even with interpolation.
+                elseif(abs(vthy-25000d0).le.tol) then
+                   vthyr=25000d0
                 endif
+                frac=tablki(tab06,3,vthyr,d)
+                pcred=twn(ptax-frac*vthy,0.0d0,3000.0d0)
              endif
           else if (law.ge.2021) then 
              pcred=0d0                            

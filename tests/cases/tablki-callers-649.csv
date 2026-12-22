@@ -8,9 +8,10 @@ taxsimid,year,state,mstat,page,sage,pwages,pensions,mortgage,proptax,idtl,opt1,o
 4,2021,31,2,62,61,3000,96000,0,0,2,0,0
 # 5: both spouses are 62, so all $96,000 counts.
 5,2025,31,2,62,62,3000,96000,0,0,2,88,1
-# AZ elderly property credit: $195 to $2,050 of income, not $250. 1984 factor 1.834.
+# AZ elderly property credit: $195 from $1,951 to $2,050 of income, not $250.
+# 1984 factor 1.834. Row 7 is inside the band.
 6,1984,3,1,70,0,2051,0,0,500,2,0,0
-7,1984,3,1,70,0,2050,0,0,500,2,88,1
+7,1984,3,1,70,0,2049,0,0,500,2,88,1
 8,1984,3,1,70,0,2000,0,0,500,2,88,1
 # NY 1986 family adjustment, IT-201 instructions p. 15, Table A: half of net
 # income less $3,000 above $36,000 and $3,500 above $37,000. Net income $4,000
@@ -22,3 +23,17 @@ taxsimid,year,state,mstat,page,sage,pwages,pensions,mortgage,proptax,idtl,opt1,o
 12,1986,33,2,40,40,37900,0,28300,0,2,88,1
 13,1986,33,2,40,40,36900,0,27300,0,2,0,0
 14,1986,33,2,40,40,37900,0,28300,0,2,0,0
+# NJ line 28a limits include their endpoints: "$0-$100,000", "$100,001-$125,000",
+# "$125,001-$150,000". A couple aged 62 and 61 with $96,000 of pensions, so $48,000
+# counts: tax 805.00, 1,435.04, 2,694.75, 3,357.81, 4,739.00 and 5,402.06.
+15,2025,31,2,62,61,4001,96000,0,0,2,88,1
+16,2025,31,2,62,61,29000,96000,0,0,2,88,1
+17,2025,31,2,62,61,29001,96000,0,0,2,88,1
+18,2025,31,2,62,61,54000,96000,0,0,2,88,1
+19,2025,31,2,62,61,54001,96000,0,0,2,88,1
+# 20-21: the older spouse listed second. 22: the last limit by default.
+20,2025,31,2,61,62,4000,96000,0,0,2,88,1
+21,2025,31,2,61,62,54000,96000,0,0,2,88,1
+22,2025,31,2,62,61,54000,96000,0,0,2,0,0
+# 23: single, $75,000 of $100,000 excluded, tax 332.50.
+23,2025,31,1,70,0,0,100000,0,0,2,88,1

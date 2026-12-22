@@ -91,17 +91,22 @@ used 10% of modified AGI up to $1,000 jointly or $500 per separate
 spouse. [1988 legislation](https://legis.delaware.gov/SessionLaws/Chapter?id=22339)
 and [§1108(a)](https://delcode.delaware.gov/title30/c011/sc02/#1108)
 give each spouse $800 in 1988–98, $2,000 in 1999 and $3,250 from 2000.
-[Case 1](../tests/cases/de-216-standard.csv) now taxes $28,000 each.
-The $238 reduction is twice $2,000 at 5.95%.
+[Case 1](../tests/cases/de-216-standard.csv) taxes $28,000 each. The rates
+in [§1102(a)(8)–(9)](https://delcode.delaware.gov/title30/c011/sc01/) and the
+[$100 personal credit](https://legis.delaware.gov/SessionLaws/Chapter?id=19634)
+give 2 × ($78 + $215 + $520 + $280 + $178.50 − $100) = $2,343.
 
-**Separate rate discrepancy.** The requested $2,579 uses the existing
-TAXSIM rate table. [§1102(a)(8)–(9)](https://delcode.delaware.gov/title30/c011/sc01/#1102)
-and the [1999 personal credit](https://legis.delaware.gov/SessionLaws/Chapter?id=19634)
-give 2 × ($78 + $215 + $520 + $280 + $178.50 − $100) = $2,343 before
-tax-table rounding. This deduction fix leaves historical rates unchanged.
-In particular, 1985–87 TAXSIM rates on the $2,000–$3,000 slice are
-0.1 percentage point below §1102(a)(2)–(4). That difference cancels
-from the deduction changes below.
+## Delaware rates, 1985–99
+
+[§1102(a)(2)–(9)](https://delcode.delaware.gov/title30/c011/sc01/) lists each
+year's schedule. From 1988 the first $2,000 of taxable income is free. Before
+[#651](https://github.com/PolicyEngine/taxsim/issues/651), the 1997–98 and
+1999 tables started every bracket $2,000 too low and taxed that first $2,000.
+Several rates from 1985 to 1998 were off by up to 0.1 point.
+[These cases](../tests/cases/de-statutory-rates.csv) test each 1998 and 1999
+bracket limit. The code applies the schedule, not Delaware's printed tax
+table for those years, which we didn't check. The online statute doesn't give
+separate 1977–79 rates.
 
 ## Audit of all 15 changed rows in existing snapshots
 

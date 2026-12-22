@@ -1,1 +1,1 @@
-Massachusetts: the dependent deduction and credits count only dependents of the ages the law sets.
+Massachusetts: the dependent deduction and credits count only dependents of the ages the law sets. Through 2020, the care deduction uses each year's limits and, on joint returns, the lower earner's income.

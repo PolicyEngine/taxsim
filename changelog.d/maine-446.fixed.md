@@ -1,1 +1,1 @@
-Maine 1978: the elderly property tax refund includes household income exactly at the limit.
+Maine 1978: the elderly property tax refund counts taxable alimony and dividends as income, counts dependents in the household, and includes income exactly at the limit.

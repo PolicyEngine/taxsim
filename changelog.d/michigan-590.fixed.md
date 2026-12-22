@@ -1,1 +1,1 @@
-Michigan: corrects the 1977-94 private pension deduction, the elderly and retirement credits, and dependents' exemption from 2000.
+Michigan: corrects the pension, retirement, senior investment and elderly deductions, dependents' 1987-99 exemptions and the extra exemptions through 2011.

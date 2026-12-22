@@ -1,1 +1,1 @@
-Maryland: corrects the income tests and amounts of the relief payments based on 2019 and 2020 returns.
+Maryland: corrects who gets the 2021 relief payment, based on 2019 returns, and how much. In 2020-21, eligible filers subtract the unemployment pay that federal tax counts.

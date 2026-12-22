@@ -1,1 +1,1 @@
-Maryland: corrects the 2022-25 state income tax adjustment, the 2019-21 child care credit limits, the exemption for older dependents, and dependents' standard deduction before 2019.
+Maryland: corrects the 2022-25 state income tax adjustment, the 2019 child care credit rate, that credit's 2019-21 income limits, the exemption for older dependents, and dependents' standard deduction before 2019.

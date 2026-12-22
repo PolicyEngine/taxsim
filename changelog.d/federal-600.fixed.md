@@ -1,1 +1,1 @@
-Federal 2025: separate returns don't get the senior deduction, and 2024-25 separate returns can use option 86.
+Federal: separate returns don't get the 2025 senior deduction, and in 2024-25 option 86 sets their taxable Social Security.

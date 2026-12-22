@@ -94,20 +94,19 @@ c Pub. 596: test both limits (strictly) before computing the credit.
       if(ecents.lt.1d0.or.ecents.ge.ceiling) return
       agi=fagimd(d,c,law)
       if(agi.ge.ceiling) return
-c Form 502, Instruction 18. With the minimum age waived there
-c is no federal credit to copy. Under option 88 use the Pub. 596
-c zero-child column for earnings and, in the phaseout, the higher
-c of earnings and AGI. Bands crossing the plateau pay the peak.
-      if(eicf.eq.0d0.and.extnd(88).gt.0d0.and.law.le.2025) then
-         call eictable(law,0,m,ecents,agi,eicmd19,eicpo)
-         return
-      endif
 c At the investment limit the federal test can zero c(59) due
 c to the extra .001. Use the Maryland calculation in that case
 c too, as for the age waiver and alimony.
       if(eicf.ne.0d0.and.earned.eq.c(37)) then
          eicmd19=c(59)
          if(c(59).gt.0d0.or.prop.lt.dy(law)) return
+      endif
+c Form 502, Instruction 18. Under option 88 look the credit up in
+c the Pub. 596 table when there is no federal credit to copy, as
+c with the minimum age waived, or when nonprop is in c(37).
+      if(extnd(88).gt.0d0.and.law.le.2025) then
+         call eictable(law,nkids,m,ecents,agi,eicmd19,eicpo)
+         return
       endif
       higher=max(c(2),earned)
       phaseout=rtless(law,nkids)*max(0d0,higher-ymaxf(law,nkids,m))

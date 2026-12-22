@@ -107,7 +107,9 @@ c    can't add fed tax refund or subtract interest on US obligations
 c    adjustment for poor and elderly/can't calculate for disabled               
 
 c Social Security Benefits and State Tax refund are not taxable                 
-      agi=c(2)-c(79)-d(22)    
+      refund=d(22)
+      if(law.ge.2021.and.int(extnd(49)).eq.22) refund=0d0
+      agi=c(2)-c(79)-refund
 
 c unemployment compensation is not taxable in 2021                              
       if(law.eq.2021) agi = agi - d(82) 

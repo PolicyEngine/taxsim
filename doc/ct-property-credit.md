@@ -12,7 +12,13 @@ Each $10,000 of AGI above the filing-status limit ($5,000 for separate
 returns) reduces the eligible amount by 10 percentage points through
 2010 and 15 from [2011, SN 2011(12), p. 3](https://portal.ct.gov/-/media/DRS/Publications/pubssn/2011/SN201112pdf.pdf#page=3).
 Options 88 and 30 count each started band. Default mode uses fractional
-bands for marginal rates.
+bands for marginal rates, up to the table's last band. The credit ends once
+that band starts: the 10th through 2010 and the 7th from 2011. In 1997–2002
+the first $100 stays.
+
+The table's joint column is headed "Filing Jointly or Qualifying
+Widow(er)", so a surviving spouse uses the joint limits. See the
+[2008 booklet, p. 28](https://portal.ct.gov/-/media/DRS/Forms/2008Forms/Incometax/CT1040Bookletpdf.pdf#page=28).
 
 The [corrected 2015 table](https://portal.ct.gov/-/media/DRS/Forms/1-2015/Incometax/PropCreditTablesCorrectedpdf.pdf)
 starts reductions above $70,500 for joint filers, $35,250 for separate

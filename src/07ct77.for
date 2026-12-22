@@ -777,11 +777,16 @@ c CGS 12-704c(c): separate returns have half the joint threshold and
 c half the joint $10,000 phase-out band width; upper ends are inclusive.
          agix = max(0.0d0,recagi)                                                
          width = 10000.d0/sep
-         steps = ceil(max(0.d0,agix-phse)/width)
+         bands = max(0.d0,agix-phse)/width
+         steps = ceil(bands)
 c SN 2011(12), p. 3 increased the reduction per band.
          phrate = .15d0
          if(law.le.2010) phrate = .10d0
          pct = min(1.d0,phrate*steps)
+c The table's last band ends the credit once it starts: the 10th
+c through 2010, the 7th from 2011. Fractional bands stop there too.
+         if(law.le.2010.and.bands.gt.9.d0) pct = 1.d0
+         if(law.ge.2011.and.bands.gt.6.d0) pct = 1.d0
 c 1998 CT-1040, p. 22. SN 2003(21) ended the $100 exclusion.
          phbase = pcred
          if(law.le.2002) phbase = max(0.d0,pcred-100.d0)

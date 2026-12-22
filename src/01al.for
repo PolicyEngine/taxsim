@@ -29,8 +29,8 @@ c  (single,joint,hoh,separate)(po start,po end,maxstd,minstd)
      2  12*30000d0,3*33000d0,2*35500d0,las*35500d0,
      x  15* 7500d0,   8500d0,   8500d0,las* 8500d0,
      m  15* 4001d0,   5000d0,   5000d0,las* 5000d0,
-     h  12*20500d0,4*23500d0,  26000d0,las*26000d0,
-     2  12*30000d0,4*33000d0,  35500d0,las*35500d0,
+     h  12*20500d0,3*23500d0,2*26000d0,las*26000d0,
+     2  12*30000d0,3*33000d0,2*35500d0,las*35500d0,
      x  15* 4700d0,   5200d0,   5200d0,las* 5200d0,
      m  15* 2000d0,   2500d0,   2500d0,las* 2500d0,
 c Ala. Code 40-18-15(b)(2)b, (3)b and (4)b. Form 40, page 9.
@@ -257,10 +257,13 @@ c         exemp=exemp+500*d(8)
           exemp=exemp+300*d(8)
       else      
         e88 = 1.d0 - extnd(88)
-        if(agi.le.xmp(law2,1)) then
-           xmpdep = 1000.d0 - e88*agi/xmp(law2,1)*500.d0
-        elseif(agi.le.xmp(law2,2)) then
-           po = e88*(agi-xmp(law2,1))/(xmp(law2,2)-xmp(law2,1))
+c Form 40 Part III chart: exactly $50,000 or $100,000 keeps the larger
+c amount. Leave out the $.001 dividend marker.
+        xagi = agi - (c(2)-cleanfagi(d,c))
+        if(xagi.le.xmp(law2,1)) then
+           xmpdep = 1000.d0 - e88*xagi/xmp(law2,1)*500.d0
+        elseif(xagi.le.xmp(law2,2)) then
+           po = e88*(xagi-xmp(law2,1))/(xmp(law2,2)-xmp(law2,1))
            xmpdep = 500.d0*(1.d0-po)
         else   
            xmpdep =  300.d0 

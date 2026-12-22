@@ -1,1 +1,1 @@
-TAXSIM repeats the federal and state calculations until the state tax settles before it chooses between the standard and itemized deductions; it stopped after three passes.
+TAXSIM repeats the federal and state calculations up to 21 times, not 3, to settle taxes that depend on each other, and prints a warning if they still don't settle.

@@ -1,1 +1,1 @@
-Indiana 2011-21: the earned income credit counts qualifying children, up to two, and adds back losses.
+Indiana 2011-21: the earned income credit counts qualifying children, up to two, and adds back losses. The 2021 credit uses Indiana's own schedule and $3,650 investment income limit, not 9% of the federal credit.

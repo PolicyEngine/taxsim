@@ -1,1 +1,1 @@
-State property tax credits and deductions no longer depend on whether the filer itemizes on the federal return.
+Taking the federal standard deduction no longer drops property tax from the state credits and deductions that don't require itemizing.

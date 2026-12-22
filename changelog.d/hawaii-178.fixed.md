@@ -1,1 +1,1 @@
-Hawaii from 2018: dependents' standard deduction is limited to their earned income or $500, and they can't claim the renter credit.
+Hawaii from 2018: a dependent's standard deduction is limited to $500 or their earned income, whichever is more, and dependents can't claim the renter credit. Other filers need more than $1,000 of rent.

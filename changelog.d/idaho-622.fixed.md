@@ -1,1 +1,1 @@
-Idaho: dependents who are 65 or over or blind have their own filing test from 1996, and all three 2022 rebates count when option 27 pays them by eligibility year.
+Idaho: from 1996, single dependents aged 65 or over have their own filing test for the $10 building fund tax. With option 27=1, the 2021 rebate counts in 2020 and both 2022 rebates in 2021.

@@ -1,1 +1,1 @@
-Illinois: dependents who file use the single filer's $250,000 income limit for the exemption, credits and 2022 property tax rebate.
+Illinois: dependents who file get the basic exemption through 1991 and the $1,000 age addition from 1990. From 2017 they use the single filer's $250,000 limit for exemptions, credits and the 2022 property tax rebate.

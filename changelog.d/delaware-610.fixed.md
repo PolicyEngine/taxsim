@@ -1,1 +1,1 @@
-Delaware: capital losses no longer cut the pension exclusion, spouses' order no longer changes the tax, and credits are limited in the form's order.
+Delaware: capital losses no longer cut the pension exclusion, spouses' order no longer changes the tax, and credits follow the form's order. From 2000, `v41` and `staxbc` report the filing method that gives the lower tax.

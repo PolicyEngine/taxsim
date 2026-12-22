@@ -1,1 +1,1 @@
-Kansas: dependents who file get the single filer's limits on the federal tax and payroll tax deductions, and the 1986-97 food sales tax refund follows its eligibility rules.
+Kansas: dependents who file get the single filer's limits on federal and payroll tax deductions. The 1983-84 federal tax deduction covers Kansas's share, and the 1986-97 food refund has its own tests and can exceed the tax.

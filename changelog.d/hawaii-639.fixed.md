@@ -1,1 +1,1 @@
-Hawaii: corrects dependents' capital gains tax and separate filers' food credit, and the limit on deducting state income tax starts in 2011, not 2013.
+Hawaii: corrects dependents' capital gains tax and separate filers' food credit. The limit on deducting state income tax starts in 2011, option 49 applies to capital gains, and `v41` reports the regular bracket.

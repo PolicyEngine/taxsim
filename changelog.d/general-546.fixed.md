@@ -1,1 +1,1 @@
-Income exactly at a limit now counts as within it for the federal 2020 unemployment exclusion and for credits in Illinois, Rhode Island, Washington and Hawaii where the law includes the limit.
+Rounding no longer moves income across a limit for the federal 2020 unemployment exclusion, the Hawaii and Illinois rebates, Rhode Island's Social Security subtraction or Washington's Working Families Tax Credit.

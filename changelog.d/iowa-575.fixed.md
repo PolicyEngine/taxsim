@@ -1,1 +1,1 @@
-Iowa: dependents who file get the single filer's pension exclusion, dividend exclusion and personal credit, and 2009 taxes unemployment pay that federal tax excluded.
+Iowa: dependents who file get the single filer's pension exclusion, dividend exclusion and personal credit. The 1981 exclusion covers only dividends, and 2009 taxes the unemployment pay that federal tax excluded.

@@ -1,1 +1,1 @@
-Federal: the earned income credit reads the single filer's table on a dependent's return.
+Federal: dependents aged 19 or over with a qualifying child can claim the earned income credit, dependents without one use the single filer's table, and investment income exactly at the limit qualifies.

@@ -257,19 +257,6 @@ c the marriage penalty subtraction under (4)(j) and (k).
                endif
             endif
             if(c(26).gt.0.and.law.ge.1992) then
-               if(law.le.2020) then
-                  pens=d(20)+d(72)+c(79)
-c CRS 39-22-104(4)(f) gives a single filer, including a dependent,
-c $20,000 from age 55. HB 99-1151 raises the age 65 cap from 2000.
-                  if(mst.eq.1.and.d(205).ge.55d0) then
-                     penlim=20000d0
-                     if(d(205).ge.65d0) penlim=pnsion(law)
-                     penexc=twn(pens,0d0,penlim)
-                  elseif(d(9).gt.0) then
-                     pens=twn(pens,0d0,pnsion(law)*txp)
-                     taxinc=max(0d0,taxinc-pens)
-                  endif
-               endif
 c Schedule A line 5 (5a from 2018). d(50) can contain sales tax.
 c Use the federal year and omit any input excluded by option 49.
                axamt=0d0
@@ -293,11 +280,11 @@ c among the deductions subject to it. c(24) is already net.
                adback=max(0d0,min(axamt,c(24)-fsded))
                taxinc=taxinc+adback
             endif
-c Apply the single filer's subtraction after the state tax addback.
-        capt=0
-        caps=0
-        if(law.ge.2021) then
-c Pension/Retirement Exclusion
+c Pension subtraction, CRS 39-22-104(4)(f), from 1989. Each person
+c aged 55 or older has a cap, whether or not the filer itemizes.
+c HB 99-1151 raises the cap at 65 to $24,000 from 2000.
+        if(law.ge.1989) then
+           cap65=pnsion(law)
            pension=d(20)+d(72)+c(79)
 c Taxable social security is in pension, under the same cap
            ssat=0d0
@@ -316,28 +303,26 @@ c Taxable social security is in pension, under the same cap
                pens=0
            endif
 
-           if(eldt55) capt=20000
-           if(eldt65) capt=24000           
-           if(eldt55) caps=20000
-           if(eldt65) caps=24000           
-         
            pension=d(20)+d(72)+c(79)
            call penalloc(d,pension,55,retirt,retirs)
            if(eldt65) then
-              subtrt=min(max(0d0,24000d0-ssat),retirt)
+              subtrt=min(max(0d0,cap65-ssat),retirt)
            elseif(eldt55) then
               subtrt=min(max(0d0,20000d0-ssat),retirt)
            else
               subtrt=0
            endif
            if(elds65) then
-              subtrs=min(max(0d0,24000d0),retirs)
+              subtrs=min(cap65,retirs)
            elseif(elds55) then
               subtrs=min(max(0d0,20000d0),retirs)
            else
               subtrs=0
            endif
            penexc=subtrt+subtrs
+c Without ages, a count of people 65 or older gives each filer a cap.
+           if(law.le.2020.and.d(205)+d(206).eq.0d0.and.
+     &        d(9).gt.0d0) penexc=twn(pension,0d0,cap65*txp)
          endif
          taxinc=max(0.0d0,taxinc-penexc)
 c 2001+ Qualifying Charitable Contributions                                     

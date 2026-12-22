@@ -91,11 +91,16 @@ c even with large offsets. Only earnings enter this tolerance.
                pos=poe-5000
                por=pora(ndep,law)
             endif
-            exc=max(0d0,c(2)-pos)
+c WAC 458-20-285(4), 10C-D: AGI limits eligibility. The refund
+c phases out on earned income.
+            exc=max(0d0,earned-pos)
             po=exc*por
             earncr=max(0d0,eicmax-po)
             if(int(extnd(30)).eq.148) write(*,wa48)
             if(fagi-poe.lt.-agitol) earncr=max(50d0,earncr)
+c Federal eligibility also needs earnings below the limit
+c (IRS Publication 596, Rule 15).
+            if(earned-poe.ge.-etol) earncr=0d0
          endif
       else 
          earncr=0d0

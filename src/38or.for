@@ -706,12 +706,14 @@ c v38: dependent care credit plus the Working Family credit
             else
                pct=0d0
             endif
-c The age columns use January 1, when a child is a year younger
-c than at year end (ORS 315.264(2)). Row W (23) is 6, 6, 4.
+c From 2018 the age columns use January 1, when a child is a year
+c younger than at year end (Oregon Laws 2017, ch. 638, secs. 2-3).
+c Before that they use the age at the close of the tax year.
+c Row W (23) is 6, 6, 4.
             iage3=3
             iage6=6
-            if(agevars) iage3=4
-            if(agevars) iage6=7
+            if(agevars.and.law.ge.2018) iage3=4
+            if(agevars.and.law.ge.2018) iage6=7
             if(irow.le.23) then
                if(numlt(iage3,d).gt.0) then
                   if(irow.lt.23) pct=pct+2d0

@@ -3,7 +3,8 @@
 The marginal trial adds a federally taxable refund in `d(22)`. No CSV field
 supplies one on the base return. Each state below subtracts the refund once
 from the income it taxes. Option 49 set to 22 omits the refund federally,
-so there is then nothing to subtract.
+so there is then nothing to subtract. Michigan and Oregon still tax the
+refund before 2021.
 
 TAXSIM has no payer field. For Delaware, Michigan and Oregon, assume a
 refund from the filer's own state. Delaware removes it before splitting

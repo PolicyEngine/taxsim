@@ -284,7 +284,8 @@ c Line M subtracts only the excess of L over K.
 c Later schedules use marker-free AGI for their band tests.
       agim=agi-mill
       if(int(extnd(88)).gt.0) then
-         recagi=anint(100d0*agim)/100d0
+c Allow for roundoff when the sum is exactly a half dollar.
+         recagi=anint(agim+8d0*spacing(agim))
       else
          recagi=agim
       endif
@@ -600,6 +601,9 @@ c initial tax in whole dollars before adding Table D recapture.
 c Personal Tax Credits                                                          
 c credp - fraction rate---
       ptc(2,:)=ptcr(:)
+c TABLKI uses strict upper bounds. Include the last whole dollar.
+      ptcagi=agi-.002d0
+      if(int(extnd(88)).gt.0) ptcagi=nearest(recagi,-1d0)
       credp = 0.                                                                
       if(in(law,1991,1994)) then                                     
 c PA 91-3 sec. 54. Joint limits are twice single limits.
@@ -627,21 +631,21 @@ c Its strict comparison must include each exact upper endpoint.
          else                                                                  
             ptc(1,:) = ptcj(:)                                                  
          endif     
-         credp=tablki(ptc,29,agi-.002d0,d)
+         credp=tablki(ptc,29,ptcagi,d)
       elseif(law.ge.2000) then 
          if(mst.eq.1) then 
             indx=ptcdex(law)
             ptc(1,:)=(ptcb(1,indx)*ptcs(:)+ptcb(2,indx))
-            credp=tablki(ptc,29,agi-.002d0,d)
+            credp=tablki(ptc,29,ptcagi,d)
          elseif(mst.eq.4.or.mst.eq.7) then
             ptc(1,:)=ptch(:)
-            credp=tablki(ptc,29,agi-.002,d)
+            credp=tablki(ptc,29,ptcagi,d)
          elseif(sep.eq.2) then
             ptc(1,:)=ptcs(:)
-            credp=tablki(ptc,29,agi-.002,d)
+            credp=tablki(ptc,29,ptcagi,d)
          else 
             ptc(1,:)=ptcj(:)
-            credp=tablki(ptc,29,agi-.002,d)
+            credp=tablki(ptc,29,ptcagi,d)
          endif
       endif
       if(law.ge.1991) then
@@ -751,7 +755,8 @@ c maps one with children to head of household.
          endif                                                                   
 c CGS 12-704c(c): separate returns have half the joint threshold and
 c half the joint $10,000 phase-out band width; upper ends are inclusive.
-         agix = max(0.0d0,recagi)                                                
+         agix=max(0d0,agim)
+         if(int(extnd(88)).gt.0) agix=anint(100d0*agix)/100d0
          width = 10000.d0/sep
          bands = max(0.d0,agix-phse)/width
          steps = ceil(bands)

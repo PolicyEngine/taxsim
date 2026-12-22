@@ -242,7 +242,10 @@ c strictly below $75,000 ($100,000 MFJ); at the threshold use 85%.
          else
             penagi=max(thres,c(2)-mill)
          endif
-         frac=tablki(pentab(1,1,mst2),10,penagi,d)
+c Use federal AGI in cents at the cutoff even when interpolating.
+         frac=0d0
+         if(fagi.lt.pentab(1,9,mst2))
+     &      frac=tablki(pentab(1,1,mst2),10,penagi,d)
          pended=frac*(d(20)+d(72))
       endif
 
@@ -273,14 +276,17 @@ c CT-1040 Schedule 1 line 42 follows the federal AGI tests.
       if(int(extnd(49)).eq.22) refund=0d0
       agi=c(2)-refund-ff-pended
 
-c Ignore TAXSIM's $.001 dividend adjustment; round to cents only for
-c stepped schedules so default-mode marginal rates remain continuous.
+c Strip the dividend marker. Allow for roundoff at half dollars.
+c Keep the property credit's separate cents test.
       agim=agi-mill
-      ptcagi=anint(100d0*agim)/100d0
       if(int(extnd(88)).eq.1) then
-         recagi=ptcagi
+         recagi=anint(agim+8d0*spacing(agim))
+         ptcagi=recagi
+         propagi=anint(100d0*agim)/100d0
       else
          recagi=agim
+         ptcagi=anint(100d0*agim)/100d0
+         propagi=agim
       endif
 
 c Personal Exemption Phaseout starts at twice max exemption
@@ -381,7 +387,7 @@ c half the joint threshold and half the joint band width.
          proppos=propa(2,law)/2
          width=5000d0
       endif
-      exc=max(0d0,recagi-proppos)
+      exc=max(0d0,propagi-proppos)
       steps=ceil(exc/width)
       pctpt=min(100d0,15*steps)
 c Lines 65-68 subtract the rounded reduction from the capped tax.

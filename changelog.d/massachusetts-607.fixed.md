@@ -1,0 +1,1 @@
+Massachusetts through 2021: `pbusinc`, `pprofinc` and the spouse's count like self-employment income, and S corporation income counts from 1986. The 2021-22 care credit uses earnings net of the self-employment tax deduction.

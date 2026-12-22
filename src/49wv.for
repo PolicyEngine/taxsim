@@ -234,12 +234,15 @@ c         agi=agi-ssexmp
 c 1976 HB 904 11-21-12(c)(6): 1977-79 senior subtraction covers
 c qualifying pensions/annuities up to $8,000 per person (before
 c 1980 HB 1384 broadened the deduction to other income).
+c Only pensions included in federal income qualify.
+            if(omit.eq.20) pen=d(72)
+            if(omit.eq.72) pen=d(20)
             sendedt=0d0
             sendeds=0d0
             if(d(205).eq.0d0.and.d(206).eq.0d0.and.d(9).gt.0d0) then
-               sended=twn(d(20)+d(72),0d0,8000d0*d(9))
+               sended=twn(pen,0d0,8000d0*d(9))
             else
-               call penalloc(d,d(20)+d(72),65,pent,pens)
+               call penalloc(d,pen,65,pent,pens)
                if(d(205).ge.65d0) sendedt=twn(pent,0d0,8000d0)
                if(d(206).ge.65d0) sendeds=twn(pens,0d0,8000d0)
                sended=sendedt+sendeds
@@ -517,7 +520,7 @@ c 2008-2021 FTC-1, WV 11-21-22b. Apply $300 steps only
 c under option 88/30; default mode stays continuous.
          if(law.ge.2008) then
             if(int(extnd(88)).ge.1) then
-               excess=max(0d0,ftcagi-fcp-err)
+               excess=max(0d0,dnint(ftcagi+err)-fcp)
                nsteps=ceiling(min(10d0,excess*sep/300d0))
                famcrd=statax*(10-nsteps)/10d0
             else
@@ -788,7 +791,7 @@ c half SE tax (payroll precedes option 49), plus direct trials.
 c In 2020 law87 subtracts Form 1040 line 10b cash gift c(235).
       if(iyr.eq.2020) scale=scale+abs(c(235))
       err=64d0*epsilon(fagi)*scale
-c Compare unrounded AGI. A dependent gets the single limit on
+c A dependent gets the single limit on
 c IT-140 Schedule M, line 33 in 2020 and line 32 in 2021-23.
 c https://tax.wv.gov/Documents/TaxForms/2020/it140.schedule-M.pdf
 c https://tax.wv.gov/Documents/TaxForms/2021/it140.schedule-M.pdf
@@ -796,7 +799,12 @@ c https://tax.wv.gov/Documents/PIT/2023/it140.2023.pdf
 c Above the limit, see https://code.wvlegislature.gov/11-21-12/
 c (c)(8)(C)-(F) for the 2024-25 shares.
       limit=50000*max(1,int(d(7)))
-      ssqual=fagi-limit.le.err
+c IT-140 uses whole dollars. Allow for roundoff at half a dollar.
+      if(int(extnd(88)).ge.1) then
+         ssqual=dnint(fagi+err).le.limit
+      else
+         ssqual=fagi-limit.le.err
+      endif
       end
 
 c Split AGI using the same benefit allocation as Schedule M.
@@ -994,7 +1002,7 @@ c Family Tax Credit is a new credit in 2007
       if(statax.gt.0..and.nexemp.gt.0.and.d(105).lt.1) then                      
          fcp = fcpa(nexemp,law)/sep                                     
          if(int(extnd(88)).ge.1) then
-            excess=max(0d0,ftcagi-fcp-err)
+            excess=max(0d0,dnint(ftcagi+err)-fcp)
             nsteps=ceiling(min(10d0,excess*sep/300d0))
             famcrd=statax*(10-nsteps)/10d0
          else

@@ -42,18 +42,24 @@ python3 tests/run.py      # compares every test case with tests/expected
 git status                # which files changed
 git diff                  # the exact lines
 
-# 6. Save the change (a "commit") with a message that says why
-git add src/33ny.for
+# 6. Say what changed, in one line for the Release notes
+#    Name the file after your branch, with - in place of any /. It ends in
+#    .fixed.md for a corrected calculation; changelog.d/README.md lists the
+#    other types and when CI needs the file.
+echo "New York: 2026 tax rates." > changelog.d/fix-ny-2026-rates.fixed.md
+
+# 7. Save the change (a "commit") with a message that says why
+git add src/33ny.for changelog.d/fix-ny-2026-rates.fixed.md
 git commit -m "NY: 2026 tax rates from the 2026 IT-2105-I"
 
-# 7. Send the branch to GitHub
+# 8. Send the branch to GitHub
 git push -u origin fix-ny-2026-rates
 
-# 8. Open a pull request (or use the link that git push prints)
+# 9. Open a pull request (or use the link that git push prints)
 gh pr create --fill
 ```
 
-After step 8, GitHub builds and tests the branch. A green check means it
+After step 9, GitHub builds and tests the branch. A green check means it
 passed. If you push more commits to the same branch, the PR updates itself.
 
 ## When tests/run.py reports a change
@@ -140,8 +146,30 @@ git diff --quiet HEAD -- src &&
 ```
 
 The original tree is in `"$work/before"`. Run `python3 tests/test_split.py`,
-`tools/build.sh` and `python3 tests/run.py`. Continue at step 5 above and
-include any map changes in the same commit.
+`tools/build.sh` and `python3 tests/run.py`. If the run lists changes and you
+intend them all, run `python3 tests/run.py --update`.
+
+Then write one line saying what the import changes, and stage everything the
+import touched: all of `src/`, including any file it removed, the map, the
+expected results and the changelog file. Use `.added.md` or `.breaking.md`
+instead if [changelog.d/README.md](../changelog.d/README.md) says so. If
+`changelog.d` already has a file with that name from an earlier import, pick
+another.
+
+```bash
+echo "Say here what the import changes." > changelog.d/import-taxsim.fixed.md
+git add src tools/units.tsv tests/expected changelog.d/import-taxsim.fixed.md
+git status --short        # nothing you meant to include should be unstaged
+git diff --cached         # the exact lines you are about to commit
+```
+
+Commit only once the staged diff holds the changes you accepted above.
+
+```bash
+git commit -m "Import taxsim.f: say what changed and why"
+git push -u origin import-taxsim
+gh pr create --fill
+```
 
 ### What the round trip checks
 
@@ -195,3 +223,16 @@ bytes (`cmp`) and a second split (`diff -qr`), not individual files.
 For a small edit you can use the website: open the file on GitHub, click the
 pencil icon, edit, and choose "Create a new branch for this commit and start a
 pull request". GitHub then builds and tests it like any other PR.
+
+The pull request also needs a changelog file if it changes `src/` or
+`tools/build.sh`, or changes or removes a file in `tests/expected`. Adding a new
+file to `tests/expected` doesn't need one. The check fails until the file is
+there:
+
+1. Switch to your new branch on GitHub and open `changelog.d/`.
+2. Choose "Add file" and "Create new file". Name it after your branch, with `-`
+   in place of any `/`, since GitHub reads a `/` as a folder. For the branch
+   `fix/ny-rates`, the name is `fix-ny-rates.fixed.md`.
+   [changelog.d/README.md](../changelog.d/README.md) gives the other endings and
+   the characters a name can hold.
+3. Write one line saying what changed, and commit it to the same branch.

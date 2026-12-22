@@ -1,1 +1,1 @@
-Delaware 1977-99: spouses filing separately on a combined return each get a standard deduction, and `v36` reports both spouses' taxable income. The 1977-87 joint deduction is limited to $1,000, not $2,000.
+Delaware 1977-99: spouses filing separately on a combined return each get a standard deduction, and `v36` reports both spouses' taxable income. The 1977-87 joint deduction, before the addition for age, stops at $1,000.

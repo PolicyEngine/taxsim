@@ -1,1 +1,1 @@
-Federal 1998-2021: by default the child tax credit phases out smoothly, not in $1,000 steps. In 1998-2000 the refundable credit for three or more children can't exceed the unused credit left after the phase-out.
+Federal 1998-2021: the child tax credit phase-out no longer drops a cent of income. In 1998-2000 the refundable credit for three or more children is at most the unused credit left after the phase-out.

@@ -761,9 +761,13 @@ c CGS 12-704c credits local property tax paid on the home.
 c Credit for property taxes paid is subject to limitations since 1997           
       elseif(law.ge.1997) then 
          pcred=min(prop(law),d51)
-         if(mst.eq.1) then                                                       
+c The table puts a surviving spouse in the joint column. The reader
+c maps one with children to head of household.
+         ipc=mst
+         if(isexe.and.mst.eq.4.and.x(4).eq.5d0) ipc=2
+         if(ipc.eq.1) then                                                       
             phse = phses(law)                                                    
-         elseif(mst.eq.4.or.mst.eq.7) then                                      
+         elseif(ipc.eq.4.or.ipc.eq.7) then                                      
             phse = phseh(law)                                                    
          else                                                                    
             phse = phsej(law)/sep                                                

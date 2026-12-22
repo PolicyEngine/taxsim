@@ -73,7 +73,8 @@ c its last dollar ($11,000-11,999), so the next starts at $12,000.
 c thresholds from form 2 tax liability section page 8 in 2022                                                   
       data tabt1 /                                                              
      5 2300.d0,4100.d0,6200.d0, 8400.d0,10800.d0,13900.d0,                      
-     6 2400.d0,4300.d0,6500.d0, 8800.d0,11300.d0,14600.d0,                      
+c MT DOR 2006-08 Biennial Report, p. 42.
+     6 2400.d0,4300.d0,6500.d0, 8800.d0,11300.d0,14500.d0,
      7 2500.d0,4400.d0,6600.d0, 9000.d0,11600.d0,14900.d0,                      
      8 2600.d0,4600.d0,7000.d0, 9500.d0,12200.d0,15600.d0,                      
      9 2600.d0,4500.d0,6900.d0, 9300.d0,12000.d0,15400.d0,                      
@@ -217,11 +218,22 @@ c each taxpayer can deduct up to r360 of annuity, pension and so on.
          agi=agi-min(360.0d0,d(72))                                          
          subtr = subtr + min(360.0d0,d(72))                                  
       endif
-c For aged people (65 or older) there is an exclusion up to $800 of interest
-      excint = 0.        
-      maxage=max(d(205),d(206))                                                       
-      if(law.ge.1981.and.(maxage.ge.65.or.d(9).gt.0))
-     &   excint=max(0d0,min(d(14),800d0*d(9)))
+c ARM 42.15.113 and 2023 Form 2 instructions pp. 5, 21.
+c One spouse age 65 qualifies a joint return for the full limit.
+      excint=0d0
+      coladd=0d0
+      if(law.ge.1981.and.d(9).gt.0d0) then
+         excint=max(0d0,d(14))
+c 1981 Form 1040 line 8e, c(4), combines taxable interest and
+c dividends. Use the federal exclusion against dividends first.
+         if(d(101).eq.1981) excint=min(excint,c(4))
+         if(mst.eq.2) then
+            excint=min(excint,1600d0)
+            if(d(9).eq.1d0) coladd=excint/2d0
+         else
+            excint=min(excint,800d0)
+         endif
+      endif
       agi = agi - excint
       subtr = subtr + excint
 c Exempt Retirement Income                                                      
@@ -284,7 +296,10 @@ c  social security benefits are taxed on a different agi base
       if(law.ge.1984.and.ssb.gt.0) then                                         
         xl6 = .5*ssb+c(2)-c(79)+d(41)                              
         xl8 = subtr + c(17) - d(156)                                    
-        if(xl8.le.xl6) then                                                     
+c Form 2 p. 6, line 8 includes the interest subtraction. If the
+c columns lose half of it, include the resulting taxable benefits
+c in the younger spouse's column as well.
+        do i=1,2
           xl9 = xl6 - xl8                                                       
           if(mst.eq.1.or.mst.eq.4.or.mst.eq.7) then                             
               ssexem=25000.                                                     
@@ -300,10 +315,16 @@ c  social security benefits are taxed on a different agi base
           xl16 = min(.5*ssb,xl15)                                               
           xl17 = .85*xl13                                                       
           xl18 = xl16+xl17                                                      
-          ssagi = min(xl18,.85*ssb)                                             
-        endif                                                                   
-      endif                           
-                                          
+          if(i.eq.1) then
+             ssagi=min(xl18,.85d0*ssb)
+             if(coladd.eq.0d0) exit
+             xl8=xl8-coladd
+          else
+             coladd=coladd+(min(xl18,.85d0*ssb)-ssagi)
+          endif
+        enddo
+      endif
+
       agi = agi - c(79) + ssagi
       subtr = subtr + c(79) - ssagi
 c Standard Deduction                                                            
@@ -466,6 +487,10 @@ c unemployment income. The pension test above uses federal AGI.
          else
             call splitagi(agi,0d0,0d0,d,c,agih,agiw)
          endif
+c splitagi shared the joint exclusion equally, at most $800
+c each. Restore the younger spouse's share to that column only.
+         if(d(205).lt.65) agih=agih+coladd
+         if(d(206).lt.65) agiw=agiw+coladd
 c Form 2 subtractions line 22 and additions line 14. Separate
 c columns replace the joint Form 461 adjustment with each spouse's
 c excess at the single threshold. As in splitagi, split unassigned
@@ -577,6 +602,7 @@ c        make itemization decision when filing separately
             taxw = taxwi
          endif
          if((taxh+taxw).lt.statax) then
+            if(law.lt.2021) agi=agi+coladd
 c Form 2 line 14 includes each column's pension subtraction
 c and excess business loss adjustment when filing separately.
             if(law.ge.2021) agi=agih+agiw

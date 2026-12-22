@@ -214,7 +214,9 @@ c Social Security amount if taxed by Federal
 c QBI must be added back 2022+
       if(law.ge.2021) agi=agi+c(181)
       
-      agi=agi-d(22)
+c The 2022 rebate replays 2021 law. Subtract only a refund that
+c is in federal income. Option 49 can leave it out.
+      if(int(extnd(49)).ne.22) agi=agi-d(22)
 
       statax=0d0
       if(law.le.1983.and.d(9).gt.0) then                                     
@@ -558,11 +560,15 @@ c is allowed for each eligible dependent.
       exemp = xmp(law)*d(8)        
 
 c QBI,addsen,stded does not conform to OBBB.
-      add=tx+c(181)+d(22)+c(221)+stdobbb
+      add=tx+c(181)+c(221)+stdobbb
 
 c CapGain,SocSec,Pension,PE
       ssben=c(79)
-      subtr=dedgan+exemp+child6x+age65x+pended+ssben            
+c SC1040 line f, SC Code 12-6-1120(2): subtract a state income tax
+c refund in federal income. Option 49 can leave it out of c(29).
+      refund=d(22)
+      if(int(extnd(49)).eq.22) refund=0d0
+      subtr=dedgan+exemp+child6x+age65x+pended+ssben+refund
       taxinc=max(0.0d0,c(29)+add-subtr)
       call tminus(tab22(1,1,law),3,taxinc,statax,rt)
       taxbc=statax

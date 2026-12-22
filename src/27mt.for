@@ -201,9 +201,11 @@ c 2020 CARES Act unemployment
 c subtr - Montana subtractions                                                  
       subtr = 0.d0                                                              
 c Reductions of Income                                                          
-c State refund                                                                  
-      agi = agi-d(22)
-      subtr = subtr + d(22)                                                  
+c Form 2 subtractions line 1 also enters the benefits worksheet.
+      refund=d(22)
+      if(law.ge.2021.and.int(extnd(49)).eq.22) refund=0d0
+      agi=agi-refund
+      subtr=subtr+refund
 c Reduction of Income : 40% of capital gains(an installment sale(s) only)       
       if(law.ge.1987.and.law.le.2002) then                                      
          agi = agi-.4*max(.0d0,c(6))                                       
@@ -805,7 +807,10 @@ c Worksheet B limits the addition separately on Schedule I.
 
 c Exemptions
       exemp=d(9)*xmp(law)
-      taxinc=max(0d0,agi-deduc-exemp-c(221)+sitadd)
+c Form 2 Schedule I, Part I, line 10 (2024) or 8 (2025).
+      refund=d(22)
+      if(i49.eq.22) refund=0d0
+      taxinc=max(0d0,agi-deduc-exemp-c(221)+sitadd-refund)
       mst=im1(d(7))
       if(int(d(2)).eq.4) mst=3
         

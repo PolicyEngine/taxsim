@@ -216,7 +216,10 @@ c  surtax
             endif                                                                   
          else if(law.ge.1987) then                                                 
             agi = c(2)                                                       
-            taxinc = max(0.0d0,c(29)-d(22))
+c DR 0104AD line 1 uses the refund included on Schedule 1.
+            refund=d(22)
+            if(law.eq.2021.and.int(extnd(49)).eq.22) refund=0d0
+            taxinc=max(0d0,c(29)-refund)
 c CRS 39-22-104(3)(o) first applies in 2021. Remove TAXSIM's
 c dividend marker before comparing with the filing status limit.
             if(law.eq.2021) then
@@ -980,7 +983,10 @@ c Pension/Retirement Exclusion
 
       ssben=c(79)
       subtr=ssat+ssas+subtrt+subtrs
-      taxinc=max(0.0d0,taxinc1+addback-subtr)
+c DR 0104AD line 1. Federal AMTI already excludes the refund.
+      refund=d(22)
+      if(int(extnd(49)).eq.22) refund=0d0
+      taxinc=max(0d0,taxinc1+addback-subtr-refund)
 
 c 2001+ Qualifying Charitable Contributions                                     
       if(c(26).lt.1.and.d(105).eq.0)

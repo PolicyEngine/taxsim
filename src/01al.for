@@ -68,6 +68,9 @@ c Private pensions taxable???
       endif
       agi=agi-pent-pens
 
+c Form 40 allows cash gifts only on Schedule A.
+      if(law.eq.2020) agi=agi+c(235)
+
 c Form 40 Part II omits SE tax. Schedule A line 6 takes it below
 c AGI. Reverse the federal deduction using the year before option 79.
       if(in(int(d(101)),2011,2012)) then

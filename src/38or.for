@@ -320,8 +320,9 @@ c two taxpayers for the income exclusion and credits below.
 999   continue                                                                  
 1000  continue                                                                  
 c AGI                                                                           
-c      agi=c(2) - d(22)(i am not sure state tax refund is not taxable 05
+c OR-40 line 12 is separate from the federal tax on line 10.
       agi=c(2)                                                             
+      if(law.eq.2021.and.int(extnd(49)).ne.22) agi=agi-d(22)
       if(law.ge.1982.and.law.le.1986) then                                      
         agi=agi+c(32)                                                      
 c Oregon retained the 1980 IRC in 1982. ORS 316.695(6) then
@@ -1023,7 +1024,10 @@ c AGI
       agi=c(2)                                                             
 
 c Social Security Benefits are not taxable in Oregon                            
-      agi=agi-c(79)                                        
+c OR-40 line 12. OR-17 also excludes it from household income.
+      refund=d(22)
+      if(int(extnd(49)).eq.22) refund=0d0
+      agi=agi-c(79)-refund
       agi=max(agi,0.0d0) 
 c OR-40 line 10 worksheet starts with Form 1040 line 22,
 c including AMT after nonrefundable credits.
@@ -1118,7 +1122,7 @@ c Add back only losses still included after Form 461.
       business=d(17)+d(211)+d(214)+d(212)+d(215)
       excess=max(0d0,-1000d0-business)+max(0d0,-1000d0-c(8))
       household=c(2)-c(79)+d(41)+max(0d0,-1000d0-c(6))
-     &         +max(0d0,excess-c(226))
+     &         +max(0d0,excess-c(226))-refund
       if(pension.gt.0.and.household.lt.22500d0*txp) then
          call penalloc(d,pension,55,pent,pens)
          if(d(205).lt.62) pent=0

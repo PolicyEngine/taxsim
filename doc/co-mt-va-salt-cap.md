@@ -31,6 +31,10 @@ separate returns. Status 3 with dependents gives head of household.
   capped 2022 itemized deductions at $30,000 ($60,000 joint) starting at
   $400,000 AGI. The [2023–25 limits](https://tax.colorado.gov/individual-income-tax-guide)
   were $12,000 ($16,000 joint) for either deduction starting at $300,000.
+  In 2022–25 both modes compare federal AGI rounded to cents for these
+  limits and the [QBI add-back](../tests/cases/co-agi-limits.csv).
+  Filers at exactly $500,000 ($1 million joint) keep the QBI deduction.
+  The comparison leaves the AGI used for credits unchanged.
   [SB 22-238](https://leg.colorado.gov/bills/sb22-238) concerns property assessments.
 * **Montana.** [2018](https://taxsim.nber.org/historical_state_tax_forms/MT/2018/Form%202%202018.pdf#page=6)
   through [2023](https://revenue.mt.gov/files/forms/Montana-Individual-Income-Tax-Return-Form-2-Instructions/2023_Montana_Individual_Income_Tax_Return_Form_2_Instructions.pdf#page=37),

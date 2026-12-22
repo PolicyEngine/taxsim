@@ -8,7 +8,7 @@ taxsimid,year,state,mstat,page,pwages,mortgage,proptax,idtl,opt1,opt1v
 3064,2025,26,1,40,565000,32797,0,2,88,1
 # 3065: 2025 single $565k wages with $15k property tax -> pro-rated by line 5a/5d.
 3065,2025,26,1,40,565000,32797,15000,2,88,1
-# 3066: 2025 MFS $282.5k wages (above $250k MFS phaseout, cap $10,250).
+# 3066: 2025 MFS $282.5k wages (above $250k MFS phaseout, cap $15,125).
 3066,2025,26,6,40,282500,20000,0,2,88,1
 # 3067: 2025 single $650k wages (fully phased down to $10k SALT floor).
 3067,2025,26,1,40,650000,35000,0,2,88,1
@@ -18,3 +18,5 @@ taxsimid,year,state,mstat,page,pwages,mortgage,proptax,idtl,opt1,opt1v
 3069,2024,26,1,40,300000,30000,10000,2,88,1
 # 3070: 2023 single $40k wages, $15k mortgage, $2k proptax (sales tax vs income tax).
 3070,2023,26,1,40,40000,15000,2000,2,88,1
+# 3071: Like 3066, but property tax makes the $15,125 cap bind.
+3071,2025,26,6,40,282500,20000,15000,2,88,1

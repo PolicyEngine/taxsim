@@ -219,6 +219,7 @@ c PA 77-370, sec. 10. FY 1978 CT State Budget, PDF p. 30.
       if(mst.eq.3.or.mst.eq.6) sep = 2                                          
 c  AGI                                                                          
       subrac=d(22)+xif(law.le.1993,d(26))                                 
+      if(law.ge.2021.and.int(extnd(49)).eq.22) subrac=0d0
       agi=c(2)
       ctdiv=d(12)
       ifedyr=int(d(101))

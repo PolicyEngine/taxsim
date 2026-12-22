@@ -4,7 +4,7 @@
 compilation date 2026120313
       parameter(last=2025,las=1)
       implicit double precision(a-h,o-z)
-      parameter(nx=58)
+      parameter(nx=57)
       dimension cccage(1960:last),eicage(1960:last),ctcage(1960:last)
       logical lastrec,isexe,agevars,depvars,iend,dchouse
       logical qbiout
@@ -191,7 +191,7 @@ c only the qualified dividends supplied by the filer.
       data(51)  = x(24)
       d51=data(51)
       data(66)  = x(25)
-      data(58:60) = csvrow(56:58)
+      data(58:59) = csvrow(56:57)
       data(64)  = x(26)
       data(56)  = x(27)
       data(210) = x(37)

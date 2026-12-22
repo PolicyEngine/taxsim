@@ -71,3 +71,18 @@ taxsimid,year,state,mstat,page,pwages,dividends,stcg,ltcg,proptax,idtl,opt1,opt1
 # The 2006 worksheet prints 269450 as the income where a single filer's
 # exemption reaches zero: 269450*7% - 875 = 17986.50.
 39,2006,40,1,40,269450,0,0,0,150000,2,88,1
+# Taxable income of exactly zero is zero, although TAXSIM adds a $.001 dividend.
+# 40: 100100 - 93344 - 3456 - 3300. The form gives (100100 - 37700)*6.5% = 4056.
+# 41 has $600 more taxable income, so Part 2 applies.
+40,2006,40,1,40,60100,0,0,40000,93344,2,88,1
+41,2006,40,1,40,60100,0,0,40000,92744,2,88,1
+42,2006,40,1,40,60100,0,0,40000,96800,2,30,1
+# A federal minimum tax of exactly zero is none, so no Form RI-6251: 100050 -
+# 23764 leaves T = 1920.42 + 7% of (69686 - T - 51211.22) = 3003.42.
+43,2006,40,2,40,100050,0,0,0,23764,2,0,0
+44,2006,40,2,40,100050,0,0,0,23764,2,88,1
+45,2006,40,2,40,100050,0,0,0,23763.99,2,88,1
+# With 4 dollars more property tax the federal minimum tax is $1.00, so Form
+# RI-6251 applies: (100050 - 51650)*6.5% = 3146.
+46,2006,40,2,40,100050,0,0,0,23768,2,0,0
+47,2006,40,2,40,100050,0,0,0,23768,2,88,1

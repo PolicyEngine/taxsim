@@ -250,7 +250,10 @@ c        if(int(c(26)).eq.1) agi = agi + min(300.d0,d(58))
       earncr = 0.                                                               
 c Through 2009 the net long-term gain has lower rates. The state's
 c Schedule D takes the smaller of federal Schedule D lines 15 and 16,
-c so it leaves out short-term gains and qualified dividends. Under
+c so it leaves out short-term gains and qualified dividends.
+c 44-30-2.6(c)(2)(B) cites 26 USC 1(h), which since 2003 counts
+c qualified dividends, so the statute can be read either way for
+c 2007-09. This follows the state's forms, the same in each year. Under
 c option 79 only the part of the gain in federal AGI counts: c(6)
 c less a net short-term gain.
       ltg=max(0d0,min(d(18)+d(70)+min(0d0,d(68)),
@@ -417,8 +420,10 @@ c 2011 -- the elimination of AMT
       if((law.ge.2001.and.law.le.2002).and.c(70).gt.0.0d0)                 
      & altax=max(0.0d0,.25*c(70)-statax+.25*d(34))                      
 c Form RI-6251 is for filers with a federal minimum tax: RI-1040
-c instructions, line 9, 2003-10, and 44-30-2.6(c).
-      if(law.ge.2003.and.law.le.2010.and.c(70).gt.0d0) then
+c instructions, line 9, 2003-10, and 44-30-2.6(c). Test it, and
+c taxable income below, in whole cents: TAXSIM's $.001 dividend can
+c leave a fraction of a cent where the return has zero.
+      if(law.ge.2003.and.law.le.2010.and.c(70).ge..005d0) then
         exclnt = max(0.0d0, excl(nfile,law)/sep -                               
      &   .25*max(0.0d0,c(69) - phase(nfile,law)/sep))                      
 c Number of lines based on Form RI-6251 for the year 2003                       
@@ -429,9 +434,12 @@ c Part 2, maximum capital gains rates. The gain here is the smaller
 c of the taxable excess and the gain. The 2.5 percent rate covers no
 c more than it does in the regular tax. A filer with no taxable
 c income doesn't complete Schedule D, so the form gives that filer
-c no Part 2. The default stays smooth and gives the 5 percent rate.
+c no Part 2. The default departs from the form on purpose, to stay
+c smooth: it keeps the 5 percent rate there. For one filer in 2006 the
+c form gives 4049.50 and the default 3449.50 (rows 28 and 33 of
+c tests/cases/ri-short-term-gains.csv).
         if(ltg.gt.0d0.and.
-     &     (taxinc.gt.0d0.or.int(extnd(88)).ne.1)) then
+     &     (taxinc.ge..005d0.or.int(extnd(88)).ne.1)) then
            amtg=min(ltg,alminy)
            room=min(taxinc,brack(nfile,law)/sep)-max(0d0,taxinc-ltg)
            room=max(0d0,room)

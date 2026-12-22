@@ -26,11 +26,6 @@ c calculation resets /newshr/ and /calc/ before using them again.
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       logical wide,separate,eicok
-c Earned income amounts, Rev. Procs. 2018-57 and 2019-44 sec. 3.07.
-c crmax already rounds the maximum credit before phaseout.
-      dimension earncap(0:3,2019:2020)
-      data earncap/6920d0,10370d0,2*14570d0,
-     &             7030d0,10540d0,2*14800d0/
 
       paid=0d0
       id=int(abs(d(6)))
@@ -116,25 +111,7 @@ c Maryland waives the minimum age only (2018 Ch. 611).
      &                  q(205:206).lt.65d0)) return
          endif
 
-c IRS Pub. 596 EIC tables. Bands overlapping the maximum pay it.
-c Otherwise use the $50 midpoint for earnings and phase out on
-c the larger of earnings and AGI. The last band ends at eiclim.
-         rate=rtbase(iy,nkids)
-         cap=earncap(nkids,iy)
-         peak=rate*cap
-         earnband=50d0*int(earned/50d0)
-         fedeic=peak
-         if(earnband+50d0.le.cap) fedeic=rate*(earnband+25d0)
-         band=50d0*int(eicy/50d0)
-         start=ymaxf(iy,nkids,int(q(7)))
-         if(band.ge.start) then
-            eicmid=(band+min(band+50d0,eiclim))/2d0
-            fade=rtless(iy,nkids)*(eicmid-start)
-            fedeic=min(fedeic,peak-fade)
-         endif
-c Keep fractional cents in the table formula until the final
-c rounding. Pub. 596 (2020, p. 34) gives $3,504 for $3,504.499.
-         fedeic=dnint(max(0d0,fedeic))
+         call eictable(iy,nkids,int(q(7)),earned,fagi,fedeic,eicpo)
       endif
 
       select case(id)

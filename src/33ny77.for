@@ -1556,7 +1556,7 @@ c In 2021 use only IT-215 line 2 below. The federal test would
 c count active S corporation income and restored option 49 inputs.
           nkids=int(d(225))
           call eiccount(d,law,earny,eitc,rtbs,nkids,nkids,
-     &                  .false.,law.ne.2021)
+     &                  .false.,law.ne.2021,.true.)
 c IT-215 line 1, Tax Law 606(d) and 607(a). Both years require
 c a filer aged 25-64 only when there is no qualifying child.
 c As in law87, eiccount returns the credit before the age test.

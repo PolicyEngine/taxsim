@@ -247,9 +247,13 @@ c Option 79 can move the state year across the federal SALT cap.
             cap = c(215)
             ratio = 0.d0
             xnet = 0.d0
+c Match federal SALT after option 49 to distinguish sales tax.
+            saltinc = d(50)
+            if(int(extnd(49)).ne.51) saltinc = saltinc+d(51)
+            if(int(extnd(49)).ne.54) saltinc = saltinc+d(54)
             if(d(50).gt.0.d0.and.c(208).eq.0.d0.and.
      &         int(extnd(49)).ne.50.and.
-     &         abs(asalt-(d(50)+d(51)+d(54))).le.
+     &         abs(asalt-saltinc).le.
      &         1d-6*max(1d0,abs(asalt))) then
                if(asalt.gt.cap.and.asalt.gt.0.d0) then
 c              MO-A Part 2 worksheet: Schedule A lines 5a, 5d, 5e.
@@ -657,9 +661,13 @@ c Itemized Deductions
          cap = c(215)
          ratio = 0.d0
          xnet = 0.d0
+c Match federal SALT after option 49 to distinguish sales tax.
+         saltinc = d(50)
+         if(int(extnd(49)).ne.51) saltinc = saltinc+d(51)
+         if(int(extnd(49)).ne.54) saltinc = saltinc+d(54)
          if(d(50).gt.0.d0.and.c(208).eq.0.d0.and.
      &      int(extnd(49)).ne.50.and.
-     &      abs(asalt-(d(50)+d(51)+d(54))).le.
+     &      abs(asalt-saltinc).le.
      &      1d-6*max(1d0,abs(asalt))) then
             if(asalt.gt.cap.and.asalt.gt.0.d0) then
 c           MO-A Part 2 worksheet: Schedule A lines 5a, 5d, 5e.

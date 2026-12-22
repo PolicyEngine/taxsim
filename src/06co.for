@@ -216,7 +216,10 @@ c  surtax
             endif                                                                   
          else if(law.ge.1987) then                                                 
             agi = c(2)                                                       
-            taxinc = max(0.0d0,c(29)-d(22))
+c DR 0104AD line 1 uses the refund included on Schedule 1.
+            refund=d(22)
+            if(law.eq.2021.and.int(extnd(49)).eq.22) refund=0d0
+            taxinc=max(0d0,c(29)-refund)
 c CRS 39-22-104(3)(o) first applies in 2021. Remove TAXSIM's
 c dividend marker before comparing with the filing status limit.
             if(law.eq.2021) then
@@ -825,16 +828,18 @@ c trial omits the dividend increment.
          if(int(extnd(21)).gt.1) iyear=int(extnd(21))
          flate=xndxa(iyear)/xndxa(law)
       endif
+c Compare AGI in cents for both addback limits. Keep the
+c unrounded value for credits in default mode.
       if(coadd.and.law.eq.2022) then
 c Line 3, CRS 39-22-104(3)(o). Only joint returns have the higher
 c threshold. Remove the dividend increment unless option 49 or PUF
-c omitted it; round to cents under option 88 only.
+c omitted it.
          fedagi=agi
          if(.not.ispuf.and.int(extnd(49)).ne.12) fedagi=fedagi-.001d0
-         if(exact) fedagi=anint(100d0*fedagi)/100d0
+         addagi=anint(100d0*fedagi)/100d0
          qbcut=500000d0
          if(mst.eq.2) qbcut=1000000d0
-         if(fedagi.gt.qbcut) qbid=c(181)
+         if(addagi.gt.qbcut) qbid=c(181)
          if(c(26).gt.0d0) then
 c Line 2 excludes sales and property taxes. State income tax is
 c limited to the remaining SALT deduction and the excess over the
@@ -852,7 +857,7 @@ c Schedule A contains only taxes included in the federal trial.
 c Line 4, CRS 39-22-104(3)(p) and 1 CCR 201-2, Rule (3)(p)(2)-(3).
 c Separate and head of household returns use the single limit.
 c Reduce the excess by the individual income tax on line 2.
-            if(fedagi.ge.400000d0) then
+            if(addagi.ge.400000d0) then
                dedlim=30000d0
                if(mst.eq.2) dedlim=60000d0
                dedadd=max(0d0,c(24)-dedlim-stadd)
@@ -868,10 +873,10 @@ c Reduce the excess by the individual income tax on line 2.
          if(ifedyr.ge.1987.and.c(91).gt.0d0.and.c(227).eq.0d0)
      &      slope=c(91)*flate
          fedagi=agi-mill*slope
-         if(exact) fedagi=anint(100d0*fedagi)/100d0
+         addagi=anint(100d0*fedagi)/100d0
          qbcut=500000d0
          if(mst.eq.2) qbcut=1000000d0
-         if(fedagi.gt.qbcut) qbid=c(181)
+         if(addagi.gt.qbcut) qbid=c(181)
          if(c(26).gt.0d0) then
             if(coadd) then
                fd=d
@@ -896,7 +901,7 @@ c estimate in d(50). Only income tax belongs in the addition.
 c CRS 39-22-104(3)(p.5) and 1 CCR 201-2 Rule 39-22-104(3)(p.5):
 c from 2023, add back federal standard or itemized deductions above
 c $12,000 ($16,000 joint) for AGI >= $300,000, reduced by line 2.
-         if(law.ge.2023.and.fedagi.ge.300000d0) then
+         if(law.ge.2023.and.addagi.ge.300000d0) then
             if(c(26).gt.0d0) then
                deduc=c(24)
             else
@@ -907,6 +912,7 @@ c $12,000 ($16,000 joint) for AGI >= $300,000, reduced by line 2.
             dedadd=max(0d0,deduc-dedlim-stadd)
          endif
       endif
+      if(exact) fedagi=addagi
       addback=stadd+dedadd+qbid
 
 c Subraction from Taxable Income
@@ -962,7 +968,10 @@ c Pension/Retirement Exclusion
 
       ssben=c(79)
       subtr=ssat+ssas+subtrt+subtrs
-      taxinc=max(0.0d0,taxinc1+addback-subtr)
+c DR 0104AD line 1. Federal AMTI already excludes the refund.
+      refund=d(22)
+      if(int(extnd(49)).eq.22) refund=0d0
+      taxinc=max(0d0,taxinc1+addback-subtr-refund)
 
 c 2001+ Qualifying Charitable Contributions                                     
       if(c(26).lt.1.and.d(105).eq.0)

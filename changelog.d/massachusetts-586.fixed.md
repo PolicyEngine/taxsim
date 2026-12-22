@@ -1,1 +1,1 @@
-Massachusetts 2001: the deduction for gifts follows the federal limits.
+Massachusetts 2001: the deduction for gifts (`charcash` and `charprop`) follows the federal limits.

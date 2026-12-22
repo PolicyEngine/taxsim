@@ -263,6 +263,9 @@ c Itemized Deductions
          endif                                                                  
          asset = min(.3*agix,asset)                                             
          char = max(0.0d0,min(alim50,cash+asset))                               
+c In 2019 lines 14-16 are the gifts allowed on the federal
+c return, limited by federal AGI (IA 1040 instructions, p. 48).
+         if(law.eq.2019) char=c(23)
          tmisc = max(0.0d0,d(63)-.02*agix)                                   
          edical = max(0.0d0,d(47)+d(48)+d(49)-.1*agix)                 
          casu = max(0.0d0,max(0.0d0,d(61)-100.)-.1*agix)                     

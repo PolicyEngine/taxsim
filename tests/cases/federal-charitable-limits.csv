@@ -37,3 +37,12 @@ taxsimid,year,state,mstat,page,sage,pwages,psemp,ssemp,mortgage,charcash,charpro
 # Wisconsin 2023: 5% itemized credit on gifts the federal limit allows.
 # $20,000 cash and $25,000 property on $60,000 allow $30,000.
 22,2023,50,1,40,0,60000,0,0,0,20000,25000,2
+# Iowa 2019 copies the gifts allowed on the federal return: $55,000
+# here (v35), and in 2018 Iowa still stopped at 50%, $50,000.
+# https://revenue.iowa.gov/media/2492 pp. 47-48, lines 14-16
+23,2018,16,1,40,0,100000,0,0,0,55000,0,2
+24,2019,16,1,40,0,100000,0,0,0,55000,0,2
+25,2019,16,2,40,40,200000,0,0,0,130000,0,2
+# Profit of $100,000 leaves $92,935.23 of federal AGI. Iowa allows
+# 60% of that, $55,761.14.
+26,2019,16,1,40,0,0,100000,0,0,60000,0,2

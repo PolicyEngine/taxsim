@@ -9,6 +9,14 @@ The [1991 worksheet](https://www.irs.gov/pub/irs-prior/i1040--1991.pdf#page=24)
 and [1997 worksheet](https://www.irs.gov/pub/irs-prior/i1040--1997.pdf#page=19)
 give the early thresholds. Qualifying surviving spouses use the joint threshold.
 
+The federal exemption surtax (`v20`) applies only in 1988–90.
+[Public Law 101-508, §11101(b) and (e)](https://www.govinfo.gov/content/pkg/STATUTE-104/pdf/STATUTE-104-Pg1388.pdf#page=405)
+repealed it after 1990. [Section 11104](https://www.govinfo.gov/content/pkg/STATUTE-104/pdf/STATUTE-104-Pg1388.pdf#page=408)
+introduced the phase-out instead. In [row 2](../tests/cases/fed-exemption-surtax-1991-96.csv),
+26 steps reduce the 1991 joint exemptions from $4,300 to $2,064.
+[Schedule Y-1](https://www.irs.gov/pub/irs-prior/i1040--1991.pdf#page=37)
+gives $57,358.66 on $207,236 of taxable income.
+
 * Line 42 worksheet, lines 6–10, divides the loss by 1.5 in
   [2006](https://www.irs.gov/pub/irs-prior/i1040--2006.pdf#page=36) and
   [2007](https://www.irs.gov/pub/irs-prior/i1040--2007.pdf#page=33), and by 3 in

@@ -339,7 +339,9 @@ c after 1989 no longer indexes
 c A.R.S. 43-1072 limits the credit to property tax paid.
           prtax=max(d51,.15*d(160))
           hy=max(0d0,d(159)-d(91))                                                        
-          pcred=min(prtax,tablki(ptab,22,hy,d))
+          band=hy
+          if(law.ge.1990) band=azband(hy,ptab(1,21),d)
+          pcred=min(prtax,tablki(ptab,22,band,d))
       endif                                                                     
 c renters credit; changes after 1989                                            
       if(law.le.1989)rcred=twn(rfrac(law)*d(160),0.0d0,rtab(law))            
@@ -484,6 +486,19 @@ c Individual ages distinguish ages 13-16 from 17.
       steps=ceil(max(0d0,excess)/1000d0)
       ctc=amount*max(0d0,100d0-5d0*steps)/100d0
       if(int(extnd(88)).eq.1) ctc=anint(ctc)
+      end
+
+c Household income for the property credit lookups. The top of a band
+c is in it. By default only the last band ends; the rest is smoothed.
+      double precision function azband(hy,top,d)
+      implicit double precision(a-h,o-z)
+      dimension d(255)
+      common /psubr/ dummy(13),extnd(0:100)
+      cents=wcent(hy-eicdiv()/stflate(d),d)
+      azband=hy
+      if(int(extnd(88)).gt.0.or.
+     &   (hy.ge.top.and.cents.le.top+1d-6)) azband=cents-1d-6
+      azband=max(0d0,azband)
       end
 
       subroutine aztax(d,c,statax,law)
@@ -631,9 +646,11 @@ c A.R.S. 43-1072 limits the credit to property tax paid.
           hy=d(11)+d(12)+d(14)+max(-c(8),0d0)+d(17)+
      &       d(211)+d(212)+d(20)+d(72)+d(82)
           if(d(7).eq.2.or.d(8).gt.0) then 
-             pcred=min(prtax,tablki(ptabm,22,hy,d))                                  
+             band=azband(hy,ptabm(1,21),d)
+             pcred=min(prtax,tablki(ptabm,22,band,d))
           else
-             pcred=min(prtax,tablki(ptabs,22,hy,d))                                  
+             band=azband(hy,ptabs(1,21),d)
+             pcred=min(prtax,tablki(ptabs,22,band,d))
           endif
       endif            
 

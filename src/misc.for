@@ -758,6 +758,17 @@ c removed. nlaw restored option 49's input before calling statax.
       end
 
 c The factor statax divides dollars by in a projected state year.
+c Income in the return's own whole cents, for a test against a limit.
+c d and the limits are in the last law year's dollars, so a projected
+c year is put back first. An exact half cent rounds up. The caller
+c leaves out TAXSIM's $.001 dividend.
+      double precision function wcent(x,d)
+      implicit double precision(a-h,o-z)
+      dimension d(255)
+      flate=stflate(d)
+      wcent=anint(x*flate*100d0+1d-4)/100d0/flate
+      end
+
       double precision function stflate(d)
       implicit double precision(a-h,o-z)
       dimension d(255)

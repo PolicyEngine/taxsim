@@ -508,6 +508,8 @@ c Colorado Child Care Credit 1996+ refundable
          chcr = max(0.0d0,chcare*tablki(ch00,2,agix,d))
          ctc=300*numlt(6,d)          
       elseif(in(law,2002,2010)) then
+         if(int(extnd(88)).gt.0)
+     &      agix=wcent(cleanfagi(d,c),d)-1d-6
          chcr = chcare*tablki(ch96,4,agix,d)
       elseif(law.ge.2011) then
 c DR 0347 Table A includes each upper end through 2018.

@@ -543,6 +543,8 @@ c Schedule 1 SE tax addition and Schedule R subtraction.
       call misubbase(d,c,law,flate,pension,capinc,divadj,schr,
      &               fedagi,tol,sscln,seded)
       agi=c(2)+seded-schr
+c Schedule 1 line 16. Keep federal AGI for the dependent test.
+      if(int(extnd(49)).ne.22) agi=agi-d(22)
 
 c MI-1040 line 9a is zero for a dependent. Worksheet 2 uses this
 c regular exemption, not the separate $1,500 on line 9e.

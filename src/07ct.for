@@ -268,7 +268,10 @@ c Social Security Benefit Deduction
 
 c AGI: federal AGI with the 12-701(a)(20) modifications only; nontaxable
 c transfers (d(41)) are not in federal AGI and are not an addition.
-      agi=c(2)-ff-pended
+c CT-1040 Schedule 1 line 42 follows the federal AGI tests.
+      refund=d(22)
+      if(int(extnd(49)).eq.22) refund=0d0
+      agi=c(2)-refund-ff-pended
 
 c Ignore TAXSIM's $.001 dividend adjustment; round to cents only for
 c stepped schedules so default-mode marginal rates remain continuous.

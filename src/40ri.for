@@ -248,7 +248,13 @@ c 2020 CARES Act
 c        if(int(c(26)).eq.1) agi = agi + min(300.d0,d(58))              
       endif             
       earncr = 0.                                                               
+c 44-30-2.6(c)(2)(B): lower rates on the federal amounts under
+c 26 USC 1(h)(1): net capital gain and qualified dividends, for
+c years ending before 2010. Federal law before 1997 leaves c(15) at
+c zero, so option 79 takes the net long-term gain from the inputs.
       ltg = max(0.0d0,c(15))
+      if(d(101).lt.1997d0) ltg=max(0d0,d(18)+d(70)+min(0d0,d(68)))
+      if(law.ge.2010) ltg=0d0
       if(law.le.2000) then                                                      
 c Convert federal percentage points to a fraction first.
 c This preserves the 7.215% rounding tie at 26% of 27.75%.
@@ -422,7 +428,8 @@ c Number of lines based on Form RI-6251 for the year 2003
          endif                                                                  
          xline8 = max(0.0d0,xline4 - .25*d(164))                             
          xline13 = max(0.0d0,statax - .25*d(34))                             
-         altax = max(0.0d0,xline8 - xline13 - statax)                           
+c 44-30-2.6(c)(2)(E)(1): the excess over the regular tax
+         altax = max(0.0d0,xline8 - xline13)
         else                                                                    
          almnon = max(0.0d0,alminy - ltg)                                       
          if(almnon.lt.175000.d0/sep) then                                       

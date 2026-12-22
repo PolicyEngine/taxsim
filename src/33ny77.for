@@ -952,8 +952,9 @@ c the joint return still gets the higher adjustment.
             famded=tablki(hifam1,7,agi,d)                                    
           endif                                                                 
         else if(law.eq.1986) then                                               
-          lowfam(2,7)=1000.                                                     
-          lowfam(2,8)=500.                                                      
+c 1986 IT-201 instructions, p. 15: half less $3,000 or $3,500 here.
+          lowfam(2,7)=3000d0
+          lowfam(2,8)=3500d0
           if(taxy.le.8000) then                                                 
             famded=max(0.0d0,(.5*taxy)-tablki(lowfam,9,agi,d))               
           else if(taxy.gt.8000.and.taxy.le.38000.) then                         

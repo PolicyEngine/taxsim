@@ -1,8 +1,8 @@
+taxsimid,year,state,mstat,page,sage,depx,pwages,idtl,opt1,opt1v
 # West Virginia family tax credit for five people, 2011 and 2019 (#668).
 # IT-140 booklets, FTC-1 table: 100% to $26,170 in 2011 and $30,170 in 2019,
 # 10 points less for each $300 above that, and none above $28,870 and $32,870.
 # Separate returns use half of each amount. fcp5 had 28,170 and 36,580.
-taxsimid,year,state,mstat,page,sage,depx,pwages,idtl,opt1,opt1v
 # 2011 joint: 100% at 26,170, 90% a dollar above, 70%, 30%, 10% at 28,870, 0.
 1,2011,49,2,40,40,3,26170,2,88,1
 2,2011,49,2,40,40,3,26171,2,88,1

@@ -67,8 +67,9 @@ c ptcdex, ptca from ctb.for,ctb.do in /home/taxsim/regtest
                                                                                 
       data phses /3*52500.d0,53500.d0,3*54500.d0,3*55000.d0, 55500.d0,          
      &         5*56500.d0,60500.d0,  62500.d0,  47500.d0,10*49500.0d0/          
-      data phseh /19* 78500.d0,10*54500.0d0/                                    
-      data phsej /19*100500.d0,10*70500.0d0/                                    
+c CT-1040 Property Tax Credit Table, corrected 3/21/16 for 2015.
+      data phseh /18* 78500.d0,11*54500.d0/
+      data phsej /18*100500.d0,11*70500.d0/
       data xmps/
      1   9*12000d0,12250d0,12750d0,  12500d0,4*12625d0,12750d0,
      9   4*13000d0,13500d0,14000d0,2*14500d0,8*15000d0,
@@ -772,9 +773,14 @@ c half the joint $10,000 phase-out band width; upper ends are inclusive.
          agix = max(0.0d0,recagi)                                                
          width = 10000.d0/sep
          steps = ceil(max(0.d0,agix-phse)/width)
-         pct = min(1.d0,.15d0*steps)
-c Property Tax Credit Limitation  
-         pcred = pcred - pct*pcred                    
+c SN 2011(12), p. 3 increased the reduction per band.
+         phrate = .15d0
+         if(law.le.2010) phrate = .10d0
+         pct = min(1.d0,phrate*steps)
+c 1998 CT-1040, p. 22. SN 2003(21) ended the $100 exclusion.
+         phbase = pcred
+         if(law.le.2002) phbase = max(0.d0,pcred-100.d0)
+         pcred = pcred - pct*phbase
       endif                                                                    
 c In 2017-2021 the property credit requires a filer aged 65
 c or older or a dependent claimed on the federal return.

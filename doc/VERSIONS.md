@@ -35,9 +35,9 @@ run summary and to the `version` artifact: `version.json`,
 `release-notes.md` and `moved-rows.csv`. It writes none of them if a
 fragment, a tag or a case file breaks the rules. A case file must be
 rectangular CSV with a `taxsimid` column, no empty lines, and quotes only
-in quoted fields. The job runs beside the builds and keeps the notes even
-if a build fails, so they say what the source holds and nothing about
-executables.
+in quoted fields, or hold one SHA-256 checksum. The job runs beside the
+builds and keeps the notes even if a build fails, so they say what the
+source holds and nothing about executables.
 
 On a pull request into main, the job then checks for a new fragment. A
 pull request that needs one, or that removes or renames an unreleased one,
@@ -53,6 +53,13 @@ The notes compare `tests/expected` with the last release. Before the first
 release, or when the last release holds no `tests/expected`, they compare
 with the latest date tag that has one and no `changelog.d`, now
 `v2026.12.08`. With neither, the script still checks the case files.
+
+For some cases, `tests/expected` holds one checksum of all the results, in a
+`.csv.sha256` file, because we don't publish their rows. The notes list these
+cases apart from the rest. They say whether the checksum changed, or whether the
+case switched between rows and a checksum, but can't say which rows moved, or
+whether any did when a case switches. `moved-rows.csv` gives the checksums, with
+the taxsimid blank.
 
 `moved-rows.csv` gives the old and new value of each result that moved, and
 names each row we added or removed. Rows that share a taxsimid, as in a run
@@ -70,6 +77,10 @@ such names can read alike there; `moved-rows.csv` keeps the exact names.
    or a lower-case pre-release of it, such as `v1.0.0-rc.1`. Use at most 32
    characters after the `v`.
 3. After the run finishes, check the Releases page.
+4. Unless the tag is a pre-release, re-run the `version` job on each open pull
+   request that edits a fragment already on main. The tag has just released
+   that fragment, so the edit now breaks the rules, but the pull request keeps
+   its earlier pass until the job runs again.
 
 CI rejects any other `v` tag, including one with a slash, and publishes no
 Release for it. Major versions stay below 1000, since `tools/version.py`

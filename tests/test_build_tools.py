@@ -1,5 +1,6 @@
 """Exercise tools/build.sh and tools/check_build.sh without a compiler."""
 
+import json
 import os
 from pathlib import Path
 import re
@@ -13,8 +14,10 @@ CHECK = ROOT / "tools/check_build.sh"
 # policyengine_taxsim/core/taxsim_binaries.py at
 # 44b57dbc7aeadede824774a6a2b0a0450557d455
 EMBEDDED_STAMP = re.compile(rb'"(cdate-[0-9A-Za-z]+|cd\d{10})(?="|\x00)')
-STAMP = "cd" + re.search(r'^ +cdatev="([0-9]{10})"',
-                         (ROOT / "src/cdates.for").read_text(), re.M).group(1)
+# Read as bytes, since a source comment needn't be UTF-8.
+STAMP = "cd" + re.search(rb'^ +cdatev="([0-9]{10})"',
+                         (ROOT / "src/cdates.for").read_bytes(),
+                         re.M).group(1).decode()
 # A different valid stamp, whatever the current one ends in.
 OTHER = STAMP[:-1] + ("8" if STAMP[-1] == "9" else "9")
 
@@ -119,7 +122,10 @@ class BuildScriptTest(unittest.TestCase):
         (tree / "tools").mkdir(parents=True)
         (tree / "src").mkdir()
         shutil.copy(ROOT / "tools/build.sh", tree / "tools/build.sh")
-        shutil.copy(ROOT / "src/bldver.for", tree / "src/bldver.for")
+        # With LF line endings, whatever this checkout's are, so each test
+        # sets the ones it needs.
+        (tree / "src/bldver.for").write_bytes(
+            (ROOT / "src/bldver.for").read_bytes().replace(b"\r\n", b"\n"))
 
     def git(self, *args):
         return subprocess.run(
@@ -444,16 +450,21 @@ class TagCheckTest(unittest.TestCase):
         self.addCleanup(scratch.cleanup)
         self.bin = Path(scratch.name)
         gh = self.bin / "gh"
-        # gh api PATH --jq EXPR prints the fixture for PATH, as the jq
-        # expression would, or fails as a 404 does.
+        # gh api PATH [--paginate] --jq EXPR runs jq, which must be
+        # installed, on the JSON saved for PATH, or fails as a 404 does.
         gh.write_text('#!/bin/sh\nfile="$FIXTURES/$(printf %s "$2" | tr / _)"\n'
                       '[ -f "$file" ] || { echo "HTTP 404" >&2; exit 1; }\n'
-                      'cat "$file"\n')
+                      'shift 2\n[ "$1" = --paginate ] && shift\n'
+                      '[ "$1" = --jq ] || { echo "no --jq" >&2; exit 1; }\n'
+                      'jq -r "$2" "$file"\n')
         gh.chmod(0o755)
 
     def check(self, answers, tag="v1.0.0", commit="c" * 40):
         for path, answer in answers.items():
-            (self.bin / path.replace("/", "_")).write_text(answer + "\n")
+            kind, sha = answer.split()
+            (self.bin / path.replace("/", "_")).write_text(json.dumps(
+                {"ref": f"refs/tags/{tag}", "sha": "not this one",
+                 "object": {"type": kind, "sha": sha, "url": "https://x"}}))
         env = dict(os.environ, PATH=f"{self.bin}{os.pathsep}{os.environ['PATH']}",
                    FIXTURES=str(self.bin), GITHUB_REPOSITORY="o/r")
         return subprocess.run(["sh", ROOT / "tools/tag_names_commit.sh", tag, commit],
@@ -490,8 +501,12 @@ class LatestTest(unittest.TestCase):
 
     def latest(self, tag, refs):
         if refs is not None:
-            (self.bin / self.REFS.replace("/", "_")).write_text(
-                "".join(f"refs/tags/{name}\n" for name in refs))
+            # Two pages, as gh api --paginate reads them.
+            pages = refs[:2], refs[2:]
+            (self.bin / self.REFS.replace("/", "_")).write_text("".join(
+                json.dumps([{"ref": f"refs/tags/{name}", "node_id": "x",
+                             "object": {"type": "tag", "sha": "c" * 40}}
+                            for name in page]) for page in pages))
         env = dict(os.environ, PATH=f"{self.bin}{os.pathsep}{os.environ['PATH']}",
                    FIXTURES=str(self.bin), GITHUB_REPOSITORY="o/r")
         return subprocess.run(["sh", ROOT / "tools/is_latest.sh", tag], env=env,

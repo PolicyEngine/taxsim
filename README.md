@@ -396,13 +396,16 @@ fragments give.
 ## Versions
 
 TAXSIM will use semantic versions on its CSV interface, starting at 1.0.0.
-Until then, releases carry a date tag, such as `v2026.12.08`. To see which
-build you have, send `version` to the executable:
+The two releases from before versioning, `v2026.12.06` and `v2026.12.08`, carry
+date tags, and CI now rejects a new date tag. To see which build you have, send
+`version` to the executable:
 
 ```bash
 printf 'version\n' | build/taxsim
 ```
 
-The first three lines give Dan's build number, the release and the commit.
+The first three lines give Dan's build number, the release and the commit. The
+two date releases, and any other build from before versioning, give the build
+number but no release or commit.
 [doc/VERSIONS.md](doc/VERSIONS.md) explains how we choose a version, make a
 release and list the results that moved.

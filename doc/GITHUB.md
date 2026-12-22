@@ -43,9 +43,9 @@ git status                # which files changed
 git diff                  # the exact lines
 
 # 6. Say what changed, in one line for the Release notes
-#    Name the file after your branch. It ends in .fixed.md for a corrected
-#    calculation; changelog.d/README.md lists the other types.
-#    CI fails a change to src/ or tests/expected without one.
+#    Name the file after your branch, with - in place of any /. It ends in
+#    .fixed.md for a corrected calculation; changelog.d/README.md lists the
+#    other types and when CI needs the file.
 echo "New York: 2026 tax rates." > changelog.d/fix-ny-2026-rates.fixed.md
 
 # 7. Save the change (a "commit") with a message that says why
@@ -146,8 +146,28 @@ git diff --quiet HEAD -- src &&
 ```
 
 The original tree is in `"$work/before"`. Run `python3 tests/test_split.py`,
-`tools/build.sh` and `python3 tests/run.py`. Continue at step 5 above, write
-the changelog file in step 6, and include any map changes in the same commit.
+`tools/build.sh` and `python3 tests/run.py`. If the run lists changes and you
+intend them all, run `python3 tests/run.py --update`.
+
+Then write one line saying what the import changes, and stage everything the
+import touched: all of `src/`, including any file it removed, the map, the
+expected results and the changelog file. Use `.added.md` or `.breaking.md`
+instead if [changelog.d/README.md](../changelog.d/README.md) says so.
+
+```bash
+echo "Say here what the import changes." > changelog.d/import-taxsim.fixed.md
+git add src tools/units.tsv tests/expected changelog.d/import-taxsim.fixed.md
+git status --short        # nothing you meant to include should be unstaged
+git diff --cached         # the exact lines you are about to commit
+```
+
+Commit only once the staged diff holds the changes you accepted above.
+
+```bash
+git commit -m "Import taxsim.f: say what changed and why"
+git push -u origin import-taxsim
+gh pr create --fill
+```
 
 ### What the round trip checks
 
@@ -202,9 +222,15 @@ For a small edit you can use the website: open the file on GitHub, click the
 pencil icon, edit, and choose "Create a new branch for this commit and start a
 pull request". GitHub then builds and tests it like any other PR.
 
-A change to `src/` or `tests/expected` also needs a changelog file. Switch to
-your new branch on GitHub, open `changelog.d/`, choose "Add file" and "Create
-new file", and name it after your branch, such as
-`fix-ny-2026-rates.fixed.md`. Write one line saying what changed and commit it
-to the same branch. [changelog.d/README.md](../changelog.d/README.md) lists the
-types. The pull request fails its check until the file is there.
+The pull request also needs a changelog file if it changes `src/` or
+`tools/build.sh`, or changes or removes a file in `tests/expected`. Adding a new
+file to `tests/expected` doesn't need one. The check fails until the file is
+there:
+
+1. Switch to your new branch on GitHub and open `changelog.d/`.
+2. Choose "Add file" and "Create new file". Name it after your branch, with `-`
+   in place of any `/`, since GitHub reads a `/` as a folder. For the branch
+   `fix/ny-rates`, the name is `fix-ny-rates.fixed.md`.
+   [changelog.d/README.md](../changelog.d/README.md) gives the other endings and
+   the characters a name can hold.
+3. Write one line saying what changed, and commit it to the same branch.

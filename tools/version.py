@@ -28,7 +28,8 @@ last release doesn't fails. Every fragment a release holds must still be
 at HEAD at the same path with the same text, and counts as released.
 
 The Release notes list the fragments and every tests/expected row that
-moved since the last release. If the last release holds no
+moved since the last release. Where tests/expected holds only a case's
+checksum, they say whether the checksum changed. If the last release holds no
 tests/expected, or there is no release yet, they compare with the
 newest date tag from before versioning that does. A date tag on a commit
 that holds changelog.d came later, so CI rejected it and the notes skip it.
@@ -67,6 +68,10 @@ DATE_TAG = re.compile(r"v([0-9]{4})\.([0-9]{2})\.([0-9]{2})")
 # tools/build.sh writes the release into a fixed-form Fortran line.
 MAX_RELEASE = 32
 STAMP = re.compile(r"cd[0-9]{10}")
+# tests/run.py checks a case against case.csv or, where we don't publish
+# its rows, against the SHA-256 in case.csv.sha256.
+CHECKSUM = ".sha256"
+DIGEST = re.compile(r"[0-9a-f]{64}")
 # A number as TAXSIM prints one. Decimal reads more, such as 1_2 for 12.
 NUMBER = re.compile(r"[+-]?(?:[0-9]+\.?[0-9]*|\.[0-9]+)(?:[Ee][+-]?[0-9]+)?")
 # The active assignment: a fixed-form statement, not a comment line.
@@ -285,8 +290,9 @@ def build_stamp():
 
 
 def expected_files(ref):
-    """{path under tests/expected: path} for each case file at ref.
+    """{case file under tests/expected: path} for each case at ref.
 
+    The path ends in .csv, or in .csv.sha256 for a case held as a checksum.
     Fail if tests/expected, its parent or anything in it is a link or a
     submodule, since git lists a link without the files it points to."""
     for entry in listed("ls-tree", "-z", ref, "--", EXPECTED.rsplit("/", 1)[0]):
@@ -300,9 +306,45 @@ def expected_files(ref):
         if meta.split()[0] not in REGULAR:
             raise VersionError(f"{path} at {ref}: make it a regular file "
                                "or directory, not a link or a submodule")
-        if path.endswith(".csv"):
-            files[path[len(EXPECTED) + 1:]] = path
+        name = path[len(EXPECTED) + 1:].removesuffix(CHECKSUM)
+        if name.endswith(".csv"):
+            if name in files:
+                raise VersionError(f"{EXPECTED}/{name} at {ref}: keep its rows "
+                                   "or its checksum, not both")
+            files[name] = path
     return files
+
+
+def read_checksum(ref, path):
+    digest = git("show", f"{ref}:{path}").strip()
+    if not DIGEST.fullmatch(digest):
+        raise VersionError(f"{path} at {ref}: write one SHA-256 in lower-case hex")
+    return digest
+
+
+def moved_checksums(old_ref):
+    """(case file, change, old, new) for each case that either ref holds as
+    a checksum and that differs between them. Old and new are the checksums,
+    blank where the case has none.
+
+    A checksum doesn't say which rows moved. Nor can we tell whether any did
+    when a case switches between rows and a checksum."""
+    old_files, new_files = expected_files(old_ref), expected_files("HEAD")
+    moves = []
+    for name in sorted(set(old_files) | set(new_files)):
+        before, after = old_files.get(name, ""), new_files.get(name, "")
+        old = read_checksum(old_ref, before) if before.endswith(CHECKSUM) else ""
+        new = read_checksum("HEAD", after) if after.endswith(CHECKSUM) else ""
+        if old == new:
+            continue
+        if old and new:
+            change = "checksum changed"
+        elif new:
+            change = "rows replaced by checksum" if before else "checksum added"
+        else:
+            change = "checksum replaced by rows" if after else "checksum removed"
+        moves.append((name, change, old, new))
+    return moves
 
 
 def canonical(text):
@@ -443,10 +485,14 @@ def moved_rows(old_ref):
 
     The first field tells rows apart; moved-rows.csv leaves it out. A
     changed row gives one record per changed value. An added or removed
-    row gives one record naming it; tests/expected holds its values."""
+    row gives one record naming it; tests/expected holds its values. A case
+    that either ref holds as a checksum gives none; see moved_checksums."""
     old_files, new_files = expected_files(old_ref), expected_files("HEAD")
     moves = []
     for name in sorted(set(old_files) | set(new_files)):
+        if any(files.get(name, "").endswith(CHECKSUM)
+               for files in (old_files, new_files)):
+            continue
         old_header, old = (read_rows(old_ref, old_files[name])
                            if name in old_files else ([], {}))
         new_header, new = (read_rows("HEAD", new_files[name])
@@ -585,7 +631,15 @@ def csv_sentence(compare, totals):
     return " ".join(sentences)
 
 
-def write_notes(info, moves, out):
+def table_end(names):
+    """A line for the names past TABLE_ROWS, if any."""
+    more = len(names) - TABLE_ROWS
+    if more <= 0:
+        return []
+    return ["", f"moved-rows.csv lists {more} more case file{'' if more == 1 else 's'}."]
+
+
+def write_notes(info, moves, checksums, out):
     out.mkdir(parents=True, exist_ok=True)
     version, commit = info["next_version"], info["commit"]
     # CI writes these before the builds finish, and keeps them if one fails,
@@ -610,9 +664,9 @@ def write_notes(info, moves, out):
     if compare is None:
         lines.append("No earlier release or date tag holds tests/expected "
                      "to compare with.")
-    elif not files:
-        lines.append(f"No tests/expected row moved since {compare}.")
-    else:
+    elif not files and not checksums:
+        lines.append(f"No tests/expected result moved since {compare}.")
+    if files:
         lines += [summary_sentence(compare, totals), "",
                   csv_sentence(compare, totals), "",
                   "| Case file | Rows changed | Rows added | Rows removed |",
@@ -620,8 +674,17 @@ def write_notes(info, moves, out):
         for name in sorted(files)[:TABLE_ROWS]:
             c = files[name]
             lines.append(f"| {cell(name)} | {len(c['changed'])} | {c['added']} | {c['removed']} |")
-        if len(files) > TABLE_ROWS:
-            lines.append(f"\nmoved-rows.csv lists {len(files) - TABLE_ROWS} more case files.")
+        lines += table_end(files)
+    if checksums:
+        if files:
+            lines.append("")
+        lines += ["For these cases, tests/expected holds one checksum of all the "
+                  f"results in place of the rows, now or in {compare}. The notes "
+                  "can't list which of their rows moved.", "",
+                  "| Case file | Change |", "|---|---|"]
+        lines += [f"| {cell(name)} | {change} |"
+                  for name, change, *_ in checksums[:TABLE_ROWS]]
+        lines += table_end(checksums)
     text = shown("\n".join(lines) + "\n")
     # GitHub keeps 125,000 UTF-16 units of a Release's text; leave room
     # for the checksums CI adds.
@@ -638,7 +701,9 @@ def write_notes(info, moves, out):
         writer.writerow(["case", "taxsimid", "occurrence", "change", "column",
                          "old", "new"])
         writer.writerows(move[1:] for move in moves)
-    summary = dict(info, **totals)
+        writer.writerows((name, "", "", change, "", old, new)
+                         for name, change, old, new in checksums)
+    summary = dict(info, **totals, checksum_cases=len(checksums))
     (out / "version.json").write_text(json.dumps(summary, indent=2) + "\n")
 
 
@@ -710,8 +775,10 @@ def main(argv=None):
             if compare is None:
                 # Nothing to compare with, but check HEAD's case files.
                 for path in expected_files("HEAD").values():
-                    read_rows("HEAD", path)
-            write_notes(info, moved_rows(compare) if compare else [], args.out)
+                    read = read_checksum if path.endswith(CHECKSUM) else read_rows
+                    read("HEAD", path)
+            write_notes(info, moved_rows(compare) if compare else [],
+                        moved_checksums(compare) if compare else [], args.out)
             print(f"next version {info['next_version']}; wrote {args.out}")
         elif args.command == "check":
             check_change(args.base)

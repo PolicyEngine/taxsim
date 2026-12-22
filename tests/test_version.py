@@ -408,6 +408,72 @@ class VersionTest(unittest.TestCase):
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("tests/expected/case.csv at HEAD, line", result.stderr)
 
+    def test_checksum_cases_are_reported_apart_from_rows(self):
+        one, two = "1" * 64 + "\n", "2" * 64 + "\n"
+        rows = HEADER + "9.,2024,0,7.00,0,0\n"
+        self.commit({"tests/expected/hidden.csv": rows,
+                     "tests/expected/gone.csv.sha256": one,
+                     "tests/expected/same.csv.sha256": one,
+                     "tests/expected/shown.csv.sha256": one})
+        self.tag("v2026.12.08")
+        # Replacing a case's rows with a checksum removes no row.
+        self.commit({"changelog.d/a.fixed.md": "Fix a.\n",
+                     "tests/expected/hidden.csv.sha256": one,
+                     "tests/expected/new.csv.sha256": one,
+                     "tests/expected/shown.csv": rows},
+                    remove=("tests/expected/hidden.csv",
+                            "tests/expected/gone.csv.sha256",
+                            "tests/expected/shown.csv.sha256"))
+        info, notes, moved = self.notes()
+        self.assertEqual((info["checksum_cases"], info["case_files"],
+                          info["rows_added"], info["rows_removed"]), (4, 0, 0, 0))
+        self.assertEqual(moved[1:], [
+            f"gone.csv,,,checksum removed,,{one.strip()},",
+            f"hidden.csv,,,rows replaced by checksum,,,{one.strip()}",
+            f"new.csv,,,checksum added,,,{one.strip()}",
+            f"shown.csv,,,checksum replaced by rows,,{one.strip()},"])
+        self.assertIn("| hidden.csv | rows replaced by checksum |", notes)
+        self.assertNotIn("same.csv", notes)
+        self.assertNotIn("we removed", notes)
+        self.tag("v1.0.0")
+        # A changed checksum alone counts as a result that moved.
+        self.commit({"tests/expected/hidden.csv.sha256": two})
+        result = self.run_script("check", "HEAD^1")
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("needs a changelog fragment", result.stderr)
+        self.commit({"changelog.d/b.fixed.md": "Fix b.\n"})
+        info, notes, moved = self.notes()
+        self.assertEqual(moved[1:], [
+            f"hidden.csv,,,checksum changed,,{one.strip()},{two.strip()}"])
+        self.assertIn("| hidden.csv | checksum changed |", notes)
+        self.assertNotIn("No tests/expected result moved", notes)
+        # With rows moved as well, the notes give both.
+        self.commit({"tests/expected/case.csv": HEADER + "1.,2024,0,90.00,0,0\n"})
+        info, notes, _ = self.notes()
+        self.assertEqual((info["rows_changed"], info["checksum_cases"]), (1, 1))
+        self.assertIn("| case.csv | 1 | 0 | 0 |\n\nFor these cases,", notes)
+
+    def test_checksum_files_are_checked(self):
+        # With no date tag and with one, so with and without a comparison.
+        good = "1" * 64 + "\n"
+        self.tag("v2026.12.08")
+        for files, message in (
+                ({"tests/expected/bad.csv.sha256": "abc\n"},
+                 "write one SHA-256 in lower-case hex"),
+                ({"tests/expected/bad.csv.sha256": good,
+                  "tests/expected/bad.csv": HEADER}, "not both")):
+            self.commit(dict(files, **{"changelog.d/a.fixed.md": "Fix a.\n"}))
+            for tagged in (True, False):
+                if not tagged:
+                    self.git("tag", "-d", "v2026.12.08")
+                result = self.run_script("notes")
+                self.assertNotEqual(result.returncode, 0, (files, tagged))
+                self.assertIn("tests/expected/bad.csv", result.stderr)
+                self.assertIn(message, result.stderr)
+                if not tagged:
+                    self.git("tag", "v2026.12.08", "HEAD~1")
+            self.git("reset", "-q", "--hard", "HEAD~1")
+
     def test_case_files_are_checked_with_nothing_to_compare(self):
         # No date tag, so the notes compare with nothing.
         self.commit({"changelog.d/a.fixed.md": "Fix a.\n",

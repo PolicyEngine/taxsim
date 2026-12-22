@@ -393,7 +393,8 @@ c the elimination of additional st ded schedules
             stded = stndm(law)                                                  
         endif                                                                   
         exemp = c(68)*xmp(law)                                  
-        ratio=risteps(agi-c(2)+fagi,phout(1,law),phout(2,law))
+        ratio=risteps(d,agi-c(2)+fagi,phout(1,law),
+     &   phout(2,law))
         ratio=max(.0d0,1-ratio*.2d0)
         stded = ratio*stded                                         
         exemp = ratio*exemp                
@@ -578,7 +579,7 @@ c so far only eitcr has been updated per str. drf 28sep2024
      &rcred,refcrd,taxinh,taxinw,stath,statw
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
-      namelist/ri40/agi,divisor,exc,quot,ratio,stded,exemp,deduc
+      namelist/ri40/agi,divisor,quot,ratio,stded,exemp,deduc
      & ,taxinc,ssat,ssas,fra,pensubt,pensubs,subtr
       dimension d(255),c(255)
       dimension tab(2,3),b1(2022:last),b2(2022:last)
@@ -707,17 +708,10 @@ c Apply the pension limit per qualifying recipient.
       endif                                                                   
       exemp = c(68)*xmp(law)                                  
       divisor=stdpoa(2,law)
-      exc=max(0d0,fagi-stdpoa(1,law))
-      if(exc.gt.0d0) then 
-         quot=risteps(fagi,stdpoa(1,law),divisor)
-         ratio=quot
-         ratio=max(.0d0,1-ratio*.2d0)
-         stded = ratio*stded                                         
-         exemp = ratio*exemp
-      else
-         quot=0
-         ratio=0
-      endif                
+      quot=risteps(d,fagi,stdpoa(1,law),divisor)
+      ratio=max(.0d0,1-quot*.2d0)
+      stded = ratio*stded
+      exemp = ratio*exemp
       deduc = stded/sep                                                       
 c Report the deduction actually used on a separate return.
       if(sep.eq.2) stded=deduc
@@ -791,13 +785,21 @@ c ($87,500 on a separate return).
 
 c Steps of the exemption and standard deduction phase-out. The
 c worksheets round a fraction up to the next whole number, so
-c option 88 does. Income is tested in whole cents without the
-c $.001 dividend. The default stays smooth.
-      double precision function risteps(agi,start,step)
+c option 88 does. It tests the return's own dollars: whole cents,
+c a half cent up, without the $.001 dividend and before statax
+c deflates them. The allowance keeps a half cent from falling just
+c under one in floating point. The default stays smooth.
+      double precision function risteps(d,agi,start,step)
       implicit double precision(a-h,o-z)
+      dimension d(255)
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       exc=agi-start
-      if(int(extnd(88)).eq.1) exc=anint(exc*100d0)/100d0
-      risteps=ceil(max(0d0,exc)/step)
+      width=step
+      if(int(extnd(88)).eq.1) then
+         flate=stflate(d)
+         exc=anint(agi*flate*100d0+1d-4)/100d0-start*flate
+         width=step*flate
+      endif
+      risteps=ceil(max(0d0,exc)/width)
       end

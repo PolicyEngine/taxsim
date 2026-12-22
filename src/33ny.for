@@ -793,9 +793,13 @@ c ages <59.5 receive $0.)
       endif
 c IT-201 line 27 subtracts taxable Social Security at any age
       penex=pensub+c(79)
+c IT-201 line 25, Tax Law 612(c)(7): subtract a state income tax
+c refund in federal AGI. Option 49 can leave it out of c(2).
+      refund=d(22)
+      if(i49.eq.22) refund=0d0
 
 c AGI
-      agi=c(2)-penex
+      agi=c(2)-refund-penex
       if(d(105).gt.0) then
          i49=int(extnd(49))
          iyr=int(d(101))
@@ -1014,7 +1018,7 @@ c joint column.
          else
             rpen=0d0
          endif
-         ragi=rc2-rpen
+         ragi=rc2-rpen-rdol(refund)
          rc2x=max(0d0,rc2)
          rgifts=min(c(23),rc2x)
          call nysalt(d,c,rbase,rtax)

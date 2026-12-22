@@ -13,7 +13,7 @@ c energy efficiency rebate (d(38)) should probably be ignored.
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
      &earncr,credit,rt,taxbc,rebate,solcrd,ctc,gcred,amt,fedtax,
      &rcred,refcrd,taxinh,taxinw,stath,statw
-      dimension tab98(2,6),tab99(2,7)
+      dimension tab98(2,7),tab99(2,7)
       dimension tab(2,17),tab77(17),tab79(17),tab80(17)
       dimension tab85(17),tab86(17),tab87(17),tab88(17),tab96(17)               
       dimension d(255),c(255),xmp(1977:last,3),ded(1977:1986),          
@@ -52,29 +52,29 @@ c 1980
      &           8.0d0, 8.2d0,8.4d0,8.8d0,9.4d0,11.0d0,12.2d0,                  
      &        3*13.5d0/                                                         
 c 1985                                                                          
-      data tab85/1.3d0,1.8d0,2.6d0,3.8d0,4.7d0,5.6d0, 6.5d0,                    
+      data tab85/1.3d0,1.8d0,2.7d0,3.8d0,4.7d0,5.6d0, 6.5d0,                    
      &           7.2d0,7.4d0,7.6d0,7.9d0,8.5d0,9.9d0,                           
      &        4*10.7d0/                                                         
 c 1986                                                                          
-      data tab86/1.2d0,1.6d0,2.4d0,3.5d0,4.3d0,5.1d0,  5.9d0,                   
+      data tab86/1.2d0,1.6d0,2.5d0,3.5d0,4.3d0,5.1d0,  5.9d0,                   
      &           6.6d0,6.7d0,6.9d0,7.2d0,7.7d0,9.0d0,4*9.7d0/                   
 c 1987                                                                          
-      data tab87/1.0d0,1.4d0,2.2d0,3.2d0,3.9d0,4.6d0,  5.4d0,                   
+      data tab87/1.0d0,1.4d0,2.3d0,3.2d0,3.9d0,4.6d0,  5.4d0,                   
      &           6.0d0,6.1d0,6.3d0,6.5d0,7.0d0,8.2d0,4*8.8d0/                   
 c 1988                                                                          
-      data tab88/2*0.0d0,3.1d0,2*3.2d0,3*5.0d0,2*6.0d0,                         
+      data tab88/2*0.0d0,3*3.2d0,3*5.0d0,2*6.0d0,                         
      &             6.6d0,7.0d0,  7.6d0,4*7.7d0/                                 
 c 1996                                                                          
-      data tab96/0.0d0,0.0d0 , 3.1d0,2*3.2d0,3*5.0d0,2*6.0d0,                   
-     &           6.4d0,6.66d0, 7.1d0,4*7.1d0/                                   
-c 1998                                                                          
-      data tab98 /   3000.0d0, 3.10d0, 8000.0d0, 4.860d0,                       
-     & 18000.0d0, 5.80d0, 23000.0d0, 6.20d0,28000.0d0, 6.440d0,                 
-     & 1.e20, 6.90d0/                                                           
-c 1999                                                                          
-      data tab99 /   1000.0d0, 2.50d0,  3000.0d0, 2.60d0, 8000.0d0,             
-     & 4.30d0, 18000.0d0, 5.20d0, 23000.0d0, 5.60d0, 58000.0d0,                 
-     & 5.950d0,1.e20, 6.40d0/                                                   
+      data tab96/2*0.0d0,3*3.2d0,3*5.0d0,2*6.0d0,                   
+     &           6.35d0,6.65d0,7.1d0,4*7.1d0/                                   
+c 1997-98, 30 Del. C. 1102(a)(7)
+      data tab98/ 2000.0d0, 0.0d0,  5000.0d0, 3.10d0,
+     & 10000.0d0, 4.85d0, 20000.0d0, 5.80d0, 25000.0d0, 6.15d0,
+     & 30000.0d0, 6.45d0, 1.e20, 6.90d0/
+c 1999, 30 Del. C. 1102(a)(8)-(9)
+      data tab99/ 2000.0d0, 0.0d0,  5000.0d0, 2.60d0,
+     & 10000.0d0, 4.30d0, 20000.0d0, 5.20d0, 25000.0d0, 5.60d0,
+     & 60000.0d0, 5.95d0, 1.e20, 6.40d0/
       data xmp/
      &  8*600.0d0,800.0d0,2*1000.0d0,8*1250.0d0,27*0.0d0,las*0.d0,                
      &  11*1.0d0,35*0.0d0,las*0.d0,                                     
@@ -290,10 +290,10 @@ c in both columns. A spouse with a loss gets no deduction.
             call look(tab,taxinw,17,n,statw,1d0,0d0,rtw,d)
           endif                                                                 
       else if(law.eq.1997.or.law.eq.1998) then                                  
-          call look(tab98,taxinc,6,n,statax,1.0d0,0.0d0,rt,d)                
+          call look(tab98,taxinc,7,n,statax,1.0d0,0.0d0,rt,d)                
           if(mst.eq.2.and.agi.gt.0) then                                        
-            call look(tab98,taxinh,6,n,stath,1d0,0d0,rth,d)
-            call look(tab98,taxinw,6,n,statw,1d0,0d0,rtw,d)
+            call look(tab98,taxinh,7,n,stath,1d0,0d0,rth,d)
+            call look(tab98,taxinw,7,n,statw,1d0,0d0,rtw,d)
           endif                                                                 
       else if(law.eq.1999) then                                                 
            call look(tab99,taxinc,7,n,statax,1.0d0,0.0d0,rt,d)               

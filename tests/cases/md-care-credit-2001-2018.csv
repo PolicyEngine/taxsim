@@ -66,10 +66,12 @@ taxsimid,year,state,mstat,page,sage,depx,age1,age2,pwages,swages,childcare,propt
 29,2010,21,2,35,33,2,7,8,25000,25000.01,6000,0,2,0,0,0,0
 # The base is the credit allowed after the federal tax limit (Form 2441 line 11): $100 x .325.
 31,2018,21,1,35,0,2,7,8,19000,0,6000,0,2,0,0,0,0
-# That limit includes the alternative minimum tax ($945 regular tax + $1,460): $960 x .195.
+# That limit includes the alternative minimum tax: 26% x ($45,000 - $35,750) = $2,405 in all, more
+# than $960, so $960 x .195. TAXSIM splits it $945 + $1,460 from the rate schedule. The printed tax
+# table splits it $949 + $1,456, with the same credit.
 32,2001,21,1,35,0,2,7,8,45000,0,6000,30000,2,0,0,0,0
 33,2001,21,1,35,0,2,7,8,45000,0,6000,30000,2,88,1,0,0
-# A separate return has no federal credit in TAXSIM, so none here.
+# Control: a separate return has no federal credit in TAXSIM, so none here, before or after #648.
 41,2018,21,6,35,0,2,7,8,23250,0,2400,0,2,0,0,0,0
 # Option 49 = 2 hides the status from the federal return only, which leaves a federal credit. This
 # tests the separate-return amounts: $20,500, half a step, $25,000 and one cent more.
@@ -81,7 +83,7 @@ taxsimid,year,state,mstat,page,sage,depx,age1,age2,pwages,swages,childcare,propt
 53,2018,21,6,35,0,2,7,8,23250,0,2400,0,2,49,2,88,1
 54,2018,21,6,35,0,2,7,8,25000,0,2400,0,2,49,2,88,1
 55,2018,21,6,35,0,2,7,8,25000.01,0,2400,0,2,49,2,88,1
-# Neighbouring years keep their own rules: 25% through $30,000 in 2000, 32% less a point per
+# Controls: neighbouring years keep their own rules: 25% through $30,000 in 2000, 32% less a point per
 # started $2,000 over $30,000 in 2019.
 2000,2000,21,1,35,0,2,7,8,30000,0,6000,0,2,0,0,0,0
 2019,2019,21,1,35,0,2,7,8,45500,0,6000,0,2,0,0,0,0

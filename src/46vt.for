@@ -492,7 +492,10 @@ c $47,000 limit and the $25,000 band. A half cent rounds up.
    15              continue
                    vthyc=anint((vthy-vtcent)*100d0)/100d0
                    if(vthyc.le.47000.d0) then
-                      frac=tablki(tab06,3,vthyc,d)
+c Rounding decides only the side of $25,000, not the rate within it.
+                      if(vthyc.ge.25000d0) vthyr=max(vthy,25000d0)
+                      if(vthyc.lt.25000d0) vthyr=min(vthy,24999.99d0)
+                      frac=tablki(tab06,3,vthyr,d)
                       pcred=twn(ptax-frac*vthy,0.0d0,3000.0d0)
                    endif
                 endif

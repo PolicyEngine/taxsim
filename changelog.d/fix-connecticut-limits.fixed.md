@@ -1,1 +1,1 @@
-Connecticut now ends the pension subtraction at the federal income limit and rounds state income to whole dollars for option 88 table lookups.
+Connecticut now ends the pension subtraction at the federal income limit. With option 88 it tests whole-dollar income against the limits for pensions, Social Security, the personal and property tax credits, the rate add-back and the recapture.

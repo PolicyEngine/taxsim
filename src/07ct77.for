@@ -245,6 +245,10 @@ c in c(152) through the state call. Tax01 reuses that slot.
       endif
       fagi=agi
       if(law.ge.1991) agi=agi-subrac
+c The limits below use federal AGI from CT-1040 line 1, which is in
+c whole dollars. Allow for roundoff at exactly a half dollar.
+      flim=anint(100d0*(fagi-mill))/100d0
+      if(int(extnd(88)).gt.0) flim=anint(flim+8d0*spacing(flim))
 
 c CT-1040 line 48b. Apply the year's pension percentage only
 c below the federal AGI limit, before any state subtractions.
@@ -252,7 +256,7 @@ c below the federal AGI limit, before any state subtractions.
       if(pension.gt.0d0.and.law.ge.2019) then
          npens=1
          if(mst.eq.2.or.mst.eq.5) npens=2
-         if(fagi-mill.lt.penlim(law,npens))
+         if(flim.lt.penlim(law,npens))
      &      agi=agi-pded(law)*pension
       endif
 
@@ -262,7 +266,7 @@ c below the federal AGI limit, before any state subtractions.
          agi=agi-c(79)
       elseif(ssinc.gt.0d0.and.law.ge.1994) then
 c PA 99-173 introduced the full exclusion below the AGI limit.
-         if(law.ge.1999.and.fagi.lt.ssblim(law,nssb)) then
+         if(law.ge.1999.and.flim.lt.ssblim(law,nssb)) then
             agi=agi-ssinc
          elseif(law.le.1999) then
 c 1994 CT-1040 line 36. Compute I from G and H even when
@@ -755,8 +759,7 @@ c maps one with children to head of household.
          endif                                                                   
 c CGS 12-704c(c): separate returns have half the joint threshold and
 c half the joint $10,000 phase-out band width; upper ends are inclusive.
-         agix=max(0d0,agim)
-         if(int(extnd(88)).gt.0) agix=anint(100d0*agix)/100d0
+         agix = max(0.0d0,recagi)                                                
          width = 10000.d0/sep
          bands = max(0.d0,agix-phse)/width
          steps = ceil(bands)

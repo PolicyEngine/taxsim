@@ -526,9 +526,8 @@ c https://tax.vermont.gov/business/child-care-contribution
       statax = max(statax-credit,0.0d0)
       ctcrd=0.d0
       if(law.ge.2022) then 
-        excess=max(0.d0,agi-125000.d0)
         numkid=numlt(6,d)
-        ctcrd=max(0.d0,1000.d0-(.02*excess))*numkid
+        ctcrd=vtctc(d,c)*numkid
       endif
       refcrd=pcred+chcref+ctcrd+earncr
       statax = statax-refcrd    
@@ -641,8 +640,6 @@ c Social Security Exemption Worksheet
          ssbded=ratio*c(79)
       endif                                                                    
       agi = c(2) - d(22) - cgded - ssbded
-c The IN-112 child credit precedes the medical adjustment.
-      creditagi=agi
       call vtdeductions(d,c,law,agi,exemp,stded)
       taxinc = max(0.d0,agi - exemp - stded)
       if(law.eq.2022) then                                                 
@@ -752,13 +749,12 @@ c care contribution) is added after, so credits do not offset it.
       statax = max(statax-credit,0.0d0)
       statax=statax+ccsecon
       ctc=0.d0
-      excess=max(0.d0,creditagi-125000.d0)
       if(law.le.2024) then
          numkid=numlt(6,d)
       else
          numkid=numlt(7,d)
       endif
-      ctc=max(0.d0,1000.d0-(.02*excess))*numkid
+      ctc=vtctc(d,c)*numkid
       refcrd=pcred+chcref+ctc+earncr
       statax = statax-refcrd    
       credit=credit+refcrd                
@@ -767,3 +763,18 @@ c only for Child care credit comparasing to have the amount in /calc/
       if(int(extnd(30)).eq.146) write(*,vt46)
       return                                                                    
       end                                                                       
+
+c 32 V.S.A. 5830f(b): each child's $1,000 falls by $20 for each $1,000
+c "or fraction thereof" of AGI over $125,000. The IN-112 table uses
+c federal AGI (IN-111 line 1), before Vermont's subtractions, in whole
+c dollars. Option 88 follows the table. The default interpolates.
+      double precision function vtctc(d,c)
+      implicit double precision(a-h,o-z)
+      dimension d(255),c(255)
+      common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
+     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
+      steps=max(0d0,c(2)-125000d0)/1000d0
+      if(int(extnd(88)).eq.1) steps=dble(ceiling(max(0d0,
+     &   dnint(cleanfagi(d,c))-125000d0)/1000d0))
+      vtctc=max(0d0,1000d0-20d0*steps)
+      end

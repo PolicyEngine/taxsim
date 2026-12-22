@@ -22,3 +22,9 @@ taxsimid,year,state,mstat,page,sage,pwages,swages,pensions,rentpaid,idtl,psemp
 # 11: income is 24,999.99 with rounded tax and 24,999.9966 without. Both are
 # below 25,000, so the 4.5% band keeps the unrounded income.
 11,2020,46,1,40,0,841.09,0,24223.25,12000,2,0
+# SE tax on $5,565.11 is $786.325000005, so income is $47,000.004999995
+# (row 12) and $24,999.994999995 (row 13): just under the half cent.
+# Row 14 is row 12 with one more cent of pension, over the limit.
+12,2020,46,1,40,0,12,0,42210.13,26000,2,5565.11
+13,2020,46,1,40,0,12,0,20210.12,12000,2,5565.11
+14,2020,46,1,40,0,12,0,42210.14,26000,2,5565.11

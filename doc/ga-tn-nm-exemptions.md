@@ -109,5 +109,5 @@ state tax and the wage marginal rate. All federal amounts are unchanged.
 
 ID 1824 exceeds the [$36,000 limit](https://realfile.tax.newmexico.gov/2021pit-rc-ins.pdf#page=5).
 For the other three, TAXSIM's default interpolation between the $9,001 and
-$10,001 cutoffs gives $184.985015 before rounding. Case 46 checks the
+$10,001 cutoffs gave $184.985015 before rounding, and $170.015 since #649. Case 46 checks the
 printed $170 amount with option 88. ID 1837 keeps its $600 payment.

@@ -1,6 +1,6 @@
 taxsimid,year,state,mstat,page,sage,depx,age1,age2,age3,pwages,swages,childcare,idtl,opt1,opt1v
 # Issue 216. The age-five credit is $300 in both modes.
-# At $29,000, tablki gives $175 by default and $160 with option 88.
+# At $29,000, tablki gives $165 by default and $160 with option 88.
 1,2013,34,1,40,0,1,5,0,0,60000,0,3000,2,0,0
 2,2013,34,1,40,0,1,8,0,0,29000,0,2000,2,0,0
 3,2013,34,1,40,0,1,8,0,0,29000,0,2000,2,88,1

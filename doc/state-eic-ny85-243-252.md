@@ -101,7 +101,7 @@ $809.50 or $624 + $120 = $744.
 
 [1985 line 54](https://www.tax.ny.gov/pdf/1985/inc/it201i_1985.pdf#page=16)
 already returned $40 ÷ 2 = $20 for a separate return under Option 88.
-Default interpolation gives $21.94. The lookup now uses New York income
+Default interpolation gives $20.56. The lookup now uses New York income
 and stops at $25,000. The existing omission of [IT-220 line 25](https://www.tax.ny.gov/pdf/1985/inc/it220_1985.pdf)
 from 1985 household income can still affect filers with tax preferences.
 

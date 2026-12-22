@@ -10,8 +10,8 @@ taxsimid,year,state,mstat,page,pwages,gssi,depx,age1,idtl,mtr,opt1,opt1v,opt2,op
 # 6/106/206 subtract 35% in 2020. 6.5 / 4.225 / 4.225.
 # 7/107/207 subtract 65% in 2021. 6.5 / 2.275 / 2.275.
 # 8/208 and 111 land on $50,000. 6.5 / 0 / 0. 108 crosses. 6.5 / 6.5 / 6.5.
-# 9/109/209 start one cent above the limit. 6.5 / 6.5 / 6.5.
-# 10/110/210 cross from half a cent below the limit. 6.5 / 6.5 / 6.5.
+# 9/109 and 10/110 cross or exceed the limit at 6.5%.
+# 209/210 round both passes to $50,000 under option 88. Rate 0%.
 # 11/211 stay below the limit. 0 / 0 / 0.
 1,2022,49,6,45,45000,12000,1,8,2,92,86,1,52,.01
 2,2022,49,6,45,45000,5000,1,8,2,92,86,1,52,.01

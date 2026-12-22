@@ -691,6 +691,13 @@ def check_verbose_rate_decomposition(exe):
             (label, -1, 5),
             ("Total Marginal Rate:", -1, 33),
         ])
+    # Just inside the old surtax range, between 1991 exemption steps.
+    check_report(exe, "year,state,mstat,page,pwages,opt1,opt1v,idtl\n"
+                 "1991,0,1,40,107835,88,1,5\n", [
+        ("20. Exemption Surtax 1988-90", -2, 0),
+        ("Exemption Surtax:", -1, 0),
+        ("Total Marginal Rate:", -1, 31),
+    ])
 
 
 def check_early_care_rates(exe):

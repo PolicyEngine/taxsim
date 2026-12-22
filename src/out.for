@@ -166,7 +166,7 @@ c         le n = 1024
          write(*,2) '  19. Federal Regular Tax       ',  d(28),c(28)
          if(in(lawyr,2000,2001))
      &    write(*,21) '      (Excludes 2001 Rate Reduction Credit)'
-         write(*,2) '  20. Exemption Surtax 1988-96  ',  d(174),c(174)
+         write(*,2) '  20. Exemption Surtax 1988-90  ',  d(174),c(174)
          write(*,2) '  21. General Tax Credit 1975-8 ',  d(51),c(51)
          write(*,2) '  22. Child Tax Credit 1998+    ',  d(81),c(81)
          write(*,2) '      Additional CTC            ',  d(93),c(93)

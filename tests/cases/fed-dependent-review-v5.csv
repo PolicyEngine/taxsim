@@ -66,13 +66,13 @@ taxsimid,year,state,mstat,page,pwages,psemp,intrec,proptax,mortgage,gssi,ui,pens
 # CA dependent worksheet. Deduction 0 / 1450.49 or 1450 / 1450.
 141,2025,5,8,19,1000.49,0,500,0,0,0,0,0,85,52,0.01,51,3,2,0,0,0,0,0,0
 241,2025,5,8,19,1000.49,0,500,0,0,0,0,0,85,52,0.01,88,1,2,0,0,0,0,0,0
-# KY first endpoint. Tax 54.10 / 54.10 or 0 / 0. Only exact mode includes 13590 in the full credit.
+# KY first endpoint. Tax 54.10 / 0 / 0. Both modes include 13590 in the full credit.
 142,2022,18,8,19,13590,0,0,0,0,0,0,0,85,52,0.01,51,3,2,0,0,0,0,0,0
 242,2022,18,8,19,13590,0,0,0,0,0,0,0,85,52,0.01,88,1,2,0,0,0,0,0,0
 # NY IT-196. Items 13429 / 13428.33 or 13429 / 13429. Round the tax ratio in exact mode.
 143,2025,33,8,19,586100,-1,0,0,30050,0,0,0,85,52,0.01,51,3,2,0,0,0,0,0,0
 243,2025,33,8,19,586100,-1,0,0,30050,0,0,0,85,52,0.01,88,1,2,0,0,0,0,0,0
-# KY capped loss. Only 313000 reaches modified income. Credit percent 0 / about 90 or 90 / 90.
+# KY capped loss. Only 313000 reaches modified income. Credit percent 0 / about 100 or 90 / 90.
 144,2025,18,8,19,328650.01,0,0,0,0,0,0,0,85,52,0.01,51,3,2,-1000000000000,0,0,0,0,0
 244,2025,18,8,19,328650.01,0,0,0,0,0,0,0,85,52,0.01,88,1,2,-1000000000000,0,0,0,0,0
 # NY worksheet 3. Items 21875.13 / 21875.25 or 21876 / 21876 with the filed quarter reduction.

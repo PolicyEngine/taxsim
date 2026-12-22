@@ -42,7 +42,7 @@ and [counts](../tests/cases/nc-216-counts.csv).
 
 Option 88 selects the statutory steps. The default retains the existing
 `childnc` and `tablki` interpolation. At $29,000 an eight-year-old's
-$2,000 gives $160 under option 88 and $175 by default. At $60,000 a
+$2,000 gives $160 under option 88 and $165 by default. At $60,000 a
 five-year-old's $3,000 gives $300 in either mode.
 
 ## Iowa exemption credits

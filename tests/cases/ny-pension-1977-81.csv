@@ -1,0 +1,27 @@
+taxsimid,year,state,mstat,page,sage,pwages,pensions,idtl,opt1,opt1v
+# Issue 1-5: no exclusion. Start with base tax at 55, then deduct
+# each extra age-65 exemption at the net marginal rate. No housing costs.
+# 1: 5412.50 - 650*.15 = 5315
+# 2: 4628 - 700*.12 = 4544
+# 3: 4035 - 750*.10 = 3960
+# 4: 6944 - 1400*.12 = 6776
+# 5: 3960 - 750*.10 = 3885
+1,1977,33,1,65,0,30000,20000,2,88,1
+2,1979,33,1,65,0,30000,20000,2,88,1
+3,1981,33,1,65,0,30000,20000,2,88,1
+4,1979,33,2,65,65,30000,40000,2,88,1
+5,1981,33,2,65,59.25,30000,20000,2,88,1
+# Issue 6: 1982 excludes exactly 20000. The 1982 rows below include a
+# $5 household credit that the law ends at $25,000 of income, a separate
+# defect, so the tax by law is $5 higher on each: 1950 here, not 1945.
+6,1982,33,1,65,0,30000,20000,2,88,1
+# 1981: neither side of age 59.5 gets an exclusion.
+7,1981,33,1,59,0,30000,20000,2,88,1
+8,1981,33,1,60,0,30000,20000,2,88,1
+# 1982: age 59 pays on all income, age 60 excludes up to 20000.
+9,1982,33,1,59,0,30000,10000,2,88,1
+10,1982,33,1,60,0,30000,10000,2,88,1
+11,1982,33,1,60,0,30000,30000,2,88,1
+# 1982 joint: spouse alone qualifies for 20000, both for 40000.
+12,1982,33,2,59,60,30000,40000,2,88,1
+13,1982,33,2,60,60,30000,40000,2,88,1

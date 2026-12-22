@@ -772,8 +772,7 @@ c Line 6 gives a whole-dollar amount per exemption at step 50.
       exphs=exema*xmp-amex                                                      
 c a flag to turn off the personal exemption                                     
       if(extnd(14).eq.1.0d0) amex = 0.                                          
-c Neither rexem nor the capped exemption surtax (rxmp) has
-c a continuous slope from PEP between worksheet steps.
+c rexem has no continuous slope from PEP between worksheet steps.
       pexem=0d0
       if(.not.pepsteps.and.amex.gt.0.and.exphs.gt.0.and.
      &   agi-exmphl.le.122500/sepret) pexem=1d0
@@ -854,13 +853,13 @@ c  difference4
          if(rsave.gt.0) psave = 1.                                              
       endif                                                                     
 c                                                                               
-c     Exemption surtax, only for 1988-1996                                      
+c Exemption surtax, 1988-90. Repealed by PL 101-508, sec. 11101.
 c                                                                               
 c  difference5                                                                  
       tax3 = 0.                                                                 
       rxmp = 0.                                                                 
       pxmp = 0.                                                                 
-      if (in(lawyr,1988,1996)) then                                             
+      if (in(lawyr,1988,1990)) then
          phase = filing(mstat,89560.,149250.,123790.,113300.)*xndx              
          if (taxinc.gt.phase) then                                              
             tax3 = .05*(taxinc-phase)                                           

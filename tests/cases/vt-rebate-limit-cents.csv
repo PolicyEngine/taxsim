@@ -1,0 +1,17 @@
+taxsimid,year,state,mstat,page,sage,pwages,swages,pensions,rentpaid,idtl
+# 2020 32 V.S.A. 6066(b). Income subtracts payroll tax with each earner's
+# Social Security and Medicare rounded to the cent. A cent decides each pair.
+# 1-2: a couple. Each has 620.74 + 145.17 withheld, 1,531.82 in all, where
+# TAXSIM computes 1,531.836. Income is 47,000.02 (no rebate), then 47,000.00.
+1,2020,46,2,40,40,10012,10012,28507.84,26000,2
+2,2020,46,2,40,40,10012,10012,28507.82,26000,2
+# 3-4: single, 753.11 + 176.13 withheld. Income 47,000.01, then 47,000.00.
+3,2020,46,1,60,0,12147,0,35782.25,26000,2
+4,2020,46,1,60,0,12147,0,35782.24,26000,2
+# 5-6: 782.38 + 182.98 withheld. Income 24,999.99 (4.5%), then 25,000 (5%).
+5,2020,46,1,65,0,12619,0,13346.35,12000,2
+6,2020,46,1,65,0,12619,0,13346.36,12000,2
+# 7-8: Medicare tax is exactly 183.425, which rounds up. 784.30 + 183.43
+# withheld. Income 47,000.00, then 47,000.01.
+7,2020,46,1,60,0,12650,0,35317.73,26000,2
+8,2020,46,1,60,0,12650,0,35317.74,26000,2

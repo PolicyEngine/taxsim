@@ -476,13 +476,23 @@ c Schedule HI-144 and Form PR-141 print whole dollars, limit included.
                       pcred=twn(ptax-frac*vthy,0.0d0,3000.0d0)
                    endif
                 else
-c Payroll tax withheld is in whole cents, but socsec isn't rounded.
-c Test the $47,000 limit and the $25,000 band on income to the cent.
-                   vthyc=anint(vthy*100d0)/100d0
+c Each earner's W-2 rounds Social Security and Medicare tax to the
+c cent, but socsec rounds neither. Replace them before testing the
+c $47,000 limit and the $25,000 band. A half cent rounds up.
+                   vtcent=0d0
+                   do 15 k=1,2
+                      vtwage=max(0d0,d(84+k))
+                      if(k.eq.1.and.d(85).eq.0d0.and.d(86).eq.0d0)
+     &                   vtwage=max(0d0,d(11))
+                      vtss=.062d0*min(vtwage,ssmax(law))
+                      vtmed=.0145d0*vtwage
+                      vtcent=vtcent-vtss-vtmed+
+     &                   (anint(vtss*100d0+1d-6)+
+     &                    anint(vtmed*100d0+1d-6))/100d0
+   15              continue
+                   vthyc=anint((vthy-vtcent)*100d0)/100d0
                    if(vthyc.le.47000.d0) then
-                      vthyr=vthy
-                      if(vthyc.eq.25000d0) vthyr=vthyc
-                      frac=tablki(tab06,3,vthyr,d)
+                      frac=tablki(tab06,3,vthyc,d)
                       pcred=twn(ptax-frac*vthy,0.0d0,3000.0d0)
                    endif
                 endif

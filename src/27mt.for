@@ -637,9 +637,12 @@ c Form 2/2EC uses tax billed on the homestead or rent equivalent.
         if(law.ge.1981.and.law.lt.1983) then                                    
 c Laws of Montana 1981, ch. 584, secs. 1(5), 6(3) and 6(4).
 c Household income counts alimony, leaves out Social Security and
-c disregards losses. Positive nonprop is treated as alimony.
+c disregards the loss of each business, so one spouse's loss doesn't
+c offset the other's profit. Positive nonprop is treated as alimony.
            hy81=d(11)+d(12)+d(14)+d(19)+d(20)+d(23)+d(41)+d(82)
-     &         +max(0d0,d(17)+d(211)+d(212)+d(214)+d(215))
+     &         +max(0d0,d(17)-d(216))+max(0d0,d(216))
+     &         +max(0d0,d(211))+max(0d0,d(212))
+     &         +max(0d0,d(214))+max(0d0,d(215))
      &         +max(0d0,d(213))+max(0d0,d(79))+max(0d0,d(21))
      &         +max(0d0,d(68)+d(70))
            prc1=tablki(tab81,12,hy81,d)

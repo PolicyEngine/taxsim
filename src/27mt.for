@@ -23,6 +23,7 @@ c
       dimension tabt1(6,2005:last),tabt(2,7)                                    
      &,aifret(2010:last),eicr(2019:last)                                        
       dimension aif92(1991:2012),tabred(2,12),aif13(2013:2017)                  
+      dimension tab81(2,12)
       double precision ebllim(2021:2023)
       dimension pmax(1983:last)
       dimension retlim(2,2009:last)
@@ -61,6 +62,11 @@ c Pension maximum exclusion amount divided by 3600 page 6 in 2022
      &      4999.d0, .024d0,  5999.d0,  .028d0, 6999.d0, .032d0,                
      &      7999.d0, .035d0,  8999.d0,  .039d0, 9999.d0, .042d0,                
      &     10999.d0, .045d0, 11999.d0,  .048d0,    1.e20, .05d0/                
+c Laws of Montana 1981, ch. 584, sec. 6(3). Each band runs through
+c its last dollar ($11,000-11,999), so the next starts at $12,000.
+      data tab81/2d3,0d0,3d3,.006d0,4d3,.016d0,5d3,.024d0,
+     &     6d3,.028d0,7d3,.032d0,8d3,.035d0,9d3,.039d0,
+     &     1d4,.042d0,11d3,.045d0,12d3,.048d0,1d20,.05d0/
                                                                                 
       data tabt/0.d0,1.d0,0.d0,2.d0,0.d0,3.d0,0.d0,4.d0,0.d0,5.d0,              
      & 0.d0,6.d0,1.e20,6.9d0/
@@ -603,9 +609,15 @@ c Form 2/2EC uses tax billed on the homestead or rent equivalent.
       hy1 = 0.                                                                  
       if(d(9).gt.0.or.max(d(205),d(206)).ge.62) then                                                     
         if(law.ge.1981.and.law.lt.1983) then                                    
-c Laws of Montana 1981, ch. 584, sec. 6(3) and (4)
-           prc1=tablki(tabred,12,hy,d)
-           pcred=min(max(ptax-hy*prc1,0.0d0),150.0d0)
+c Laws of Montana 1981, ch. 584, secs. 1(5), 6(3) and 6(4).
+c Household income counts alimony, leaves out Social Security and
+c disregards losses. Positive nonprop is treated as alimony.
+           hy81=d(11)+d(12)+d(14)+d(19)+d(20)+d(23)+d(41)+d(82)
+     &         +max(0d0,d(17)+d(211)+d(212)+d(214)+d(215))
+     &         +max(0d0,d(213))+max(0d0,d(79))+max(0d0,d(21))
+     &         +max(0d0,d(68)+d(70))
+           prc1=tablki(tab81,12,hy81,d)
+           pcred=min(max(ptax-hy81*prc1,0d0),150d0)
         elseif(law.ge.1983) then                                                
            hy1 = max(0.d0,hy-pmax(law))
 c prc1 -- Household Income Reduction Table                                      

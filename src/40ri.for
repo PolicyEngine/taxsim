@@ -248,7 +248,7 @@ c 2020 CARES Act
 c        if(int(c(26)).eq.1) agi = agi + min(300.d0,d(58))              
       endif             
       earncr = 0.                                                               
-      ltg = max(0.0d0,c(6))  
+      ltg = max(0.0d0,c(15))
       if(law.le.2000) then                                                      
 c Convert federal percentage points to a fraction first.
 c This preserves the 7.215% rounding tie at 26% of 27.75%.

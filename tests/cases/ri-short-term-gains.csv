@@ -1,7 +1,7 @@
 taxsimid,year,state,mstat,page,pwages,dividends,stcg,ltcg,proptax,idtl,opt1,opt1v
-# Rhode Island, 2003-09: only net capital gain and qualified dividends get the
-# lower rates
-# (R.I. Gen. Laws 44-30-2.6(c)(2)(B)). Short-term gains are taxed like wages.
+# Rhode Island, 2003-09: only the net long-term gain gets the lower rates (RI
+# Schedule D, line 2, and the capital gains worksheet, line 2). Short-term gains
+# and qualified dividends are taxed like wages.
 # Each odd row has a short-term gain; the next row has the same amount of
 # extra wages and must owe the same siitax.
 1,2003,40,1,40,100000,0,20000,50000,0,2,0,0
@@ -24,7 +24,8 @@ taxsimid,year,state,mstat,page,pwages,dividends,stcg,ltcg,proptax,idtl,opt1,opt1
 # A large short-term gain: 15 and 16 match.
 15,2009,40,1,40,60000,0,150000,0,0,2,0,0
 16,2009,40,1,40,210000,0,0,0,0,2,0,0
-# Qualified dividends get the lower rates too: 17 and 18 match.
+# Qualified dividends are taxed like wages: 17 owes 1149.38 + 7% of (71550 -
+# 30650) = 4012.38. The long-term gain in 18 gets the lower rates.
 17,2006,40,1,40,60000,20000,0,0,0,2,0,0
 18,2006,40,1,40,60000,0,0,20000,0,2,0,0
 # The minimum tax is the excess over the regular tax, taken off once.
@@ -39,9 +40,9 @@ taxsimid,year,state,mstat,page,pwages,dividends,stcg,ltcg,proptax,idtl,opt1,opt1
 24,1996,40,1,40,60000,0,0,20000,0,2,79,10
 25,1996,40,1,40,60000,0,20000,0,0,2,79,10
 26,1996,40,1,40,80000,0,0,0,0,2,79,10
-# The minimum tax gives gains the lower rates too (Form RI-6251, Part 2),
-# even if the regular taxable income is zero. 27: 22300*6.5% + 30650*2.5%
-# + 9350*5% = 2683.25. 28 has gains in place of the dividends.
+# Form RI-6251, 2006: 62300*6.5% = 4049.50. Dividends get no lower rate (27 and
+# 29). With no taxable income the filer doesn't complete Schedule D, so 28 gets
+# no Part 2.
 27,2006,40,1,40,60000,40000,0,0,100000,2,88,1
 28,2006,40,1,40,60000,0,0,40000,100000,2,88,1
 29,2006,40,1,40,60000,40000,0,0,30000,2,88,1
@@ -50,3 +51,23 @@ taxsimid,year,state,mstat,page,pwages,dividends,stcg,ltcg,proptax,idtl,opt1,opt1
 30,1965,40,1,40,60000,0,0,20000,0,2,79,41
 31,1978,40,1,40,60000,0,0,20000,0,2,79,28
 32,1978,40,1,40,60000,0,10000,20000,0,2,79,28
+# The default doesn't stop Part 2 there. The 2.5% amount is zero, as in the
+# regular tax: 22300*6.5% + 40000*5% = 3449.50.
+33,2006,40,1,40,60000,0,0,40000,100000,2,0,0
+# Part 2, line 22: the 2.5% amount is the regular tax's, here all of taxable
+# income, 16700 less the state tax T that Schedule A deducts. T = 22300*6.5% +
+# 40000*5% - (16700 - T)*2.5%, so T = 3032/.975 = 3109.74.
+34,2006,40,1,40,60000,0,0,40000,80000,2,88,1
+35,2006,40,1,40,60000,0,0,40000,80000,2,0,0
+# No federal minimum tax, so no Form RI-6251 (RI-1040 instructions, line 9).
+# T = 1920 + 7% of (100000 - 23000 - T - 6600 - 51200), so T = 3264/1.07 =
+# 3050.47. TAXSIM gives 3050.13 because it doesn't round its indexed brackets.
+# The form would give 3142.75.
+36,2006,40,2,40,100000,0,0,0,23000,2,88,1
+37,2006,40,2,40,100000,0,0,0,23000,2,0,0
+# The 2006 phase-out starts at 118650 for a single filer. Exemption 37700 -
+# 25% of 21350 = 32362.50, and 107637.50*6.5% = 6996.44.
+38,2006,40,1,40,140000,0,0,0,50000,2,88,1
+# The 2006 worksheet prints 269450 as the income where a single filer's
+# exemption reaches zero: 269450*7% - 875 = 17986.50.
+39,2006,40,1,40,269450,0,0,0,150000,2,88,1

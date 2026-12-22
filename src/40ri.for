@@ -53,7 +53,7 @@ c married separately. See doc/ri-social-security.md.
      3     112500.0d0,150000.0d0,112500.0d0,                                    
      4     112500.0d0,150000.0d0,112500.0d0,                                    
      5     115050.0d0,153450.0d0,115050.0d0,                                    
-     6     118850.0d0,158200.0d0,118850.0d0,                                    
+     6     118650.0d0,158200.0d0,118650.0d0,                                    
      7     123250.0d0,164350.0d0,123250.0d0,                                    
      8     126100.0d0,168150.0d0,126100.0d0,                                    
      9     131450.0d0,175300.0d0,131450.0d0,                                    
@@ -248,13 +248,12 @@ c 2020 CARES Act
 c        if(int(c(26)).eq.1) agi = agi + min(300.d0,d(58))              
       endif             
       earncr = 0.                                                               
-c 44-30-2.6(c)(2)(B): lower rates on the federal amounts under
-c 26 USC 1(h)(1): net capital gain and qualified dividends, for
-c years ending before 2010. Federal law before 1997 leaves c(15) at
-c zero, so option 79 takes the net long-term gain from the inputs, up
-c to the part in federal AGI: c(6) less a net short-term gain.
-      ltg = max(0.0d0,c(15))
-      if(d(101).lt.1997d0) ltg=max(0d0,min(d(18)+d(70)+min(0d0,d(68)),
+c Through 2009 the net long-term gain has lower rates. The state's
+c Schedule D takes the smaller of federal Schedule D lines 15 and 16,
+c so it leaves out short-term gains and qualified dividends. Under
+c option 79 only the part of the gain in federal AGI counts: c(6)
+c less a net short-term gain.
+      ltg=max(0d0,min(d(18)+d(70)+min(0d0,d(68)),
      &     c(6)-max(0d0,d(68))))
       if(law.ge.2010) ltg=0d0
       if(law.le.2000) then                                                      
@@ -417,26 +416,32 @@ c 2011 -- the elimination of AMT
       altax=0.                                                                  
       if((law.ge.2001.and.law.le.2002).and.c(70).gt.0.0d0)                 
      & altax=max(0.0d0,.25*c(70)-statax+.25*d(34))                      
-      if(law.ge.2003.and.law.le.2010) then                                      
+c Form RI-6251 is for filers with a federal minimum tax: RI-1040
+c instructions, line 9, 2003-10, and 44-30-2.6(c).
+      if(law.ge.2003.and.law.le.2010.and.c(70).gt.0d0) then
         exclnt = max(0.0d0, excl(nfile,law)/sep -                               
      &   .25*max(0.0d0,c(69) - phase(nfile,law)/sep))                      
 c Number of lines based on Form RI-6251 for the year 2003                       
         alminy = max(0.0d0,c(69) - exclnt)                                 
 c Part 1: 6.5 and 7 percent of the taxable excess.
         amtnon = ritent(alminy,dble(sep))
-c Part 2, maximum capital gains rates: they cap the tax imposed by
-c the whole section, 44-30-2.6(c)(2)(B). The gain here is the smaller
-c of the taxable excess and the gain. The 2.5 percent rate has the
-c room the regular tax's other income leaves in its bracket.
-        if(ltg.gt.0d0) then
+c Part 2, maximum capital gains rates. The gain here is the smaller
+c of the taxable excess and the gain. The 2.5 percent rate covers no
+c more than it does in the regular tax. A filer with no taxable
+c income doesn't complete Schedule D, so the form gives that filer
+c no Part 2. The default stays smooth and gives the 5 percent rate.
+        if(ltg.gt.0d0.and.
+     &     (taxinc.gt.0d0.or.int(extnd(88)).ne.1)) then
            amtg=min(ltg,alminy)
-           room=max(0d0,brack(nfile,law)/sep-max(0d0,taxinc-ltg))
+           room=min(taxinc,brack(nfile,law)/sep)-max(0d0,taxinc-ltg)
+           room=max(0d0,room)
            amtnon=min(amtnon,ritent(alminy-amtg,dble(sep))
      &           +.05d0*amtg-.025d0*min(amtg,room))
         endif
 c 44-30-2.6(c)(2)(F)(1), (3): the excess of the tentative tax, less
 c the minimum tax's foreign tax credit, over the regular tax before
-c credits.
+c credits. The 2008-10 forms have no line for that credit, but the
+c statute gives it. TAXSIM leaves it at zero.
         altax=max(0d0,amtnon-.25d0*d(164)-statax)
       endif
       statax=statax+altax         

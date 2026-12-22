@@ -116,12 +116,12 @@ def rejection(exe, batch, message, code, control=None):
         f"TAXSIM: State id (SOI/FIPS) : {request['state']} {fips}",
         "TAXSIM: Data record, as converted:",
     ]
-    # The converted record has 58 fields, four per line except the last.
+    # The converted record has 57 fields, four per line except the last.
     record = lines[len(start):-2]
     if (lines[:len(start)] != start or len(record) != 15
             or any(not re.fullmatch(r"TAXSIM:(?: [a-z][a-z0-9]* -?[0-9]+){4}", line)
                    for line in record[:-1])
-            or not re.fullmatch(r"TAXSIM:(?: [a-z][a-z0-9]* -?[0-9]+){2}", record[-1])
+            or not re.fullmatch(r"TAXSIM:(?: [a-z][a-z0-9]* -?[0-9]+){1}", record[-1])
             or lines[-2] != f"TAXSIM: Abandoning processing : {code}"
             or not re.fullmatch(r"TAXSIM: Taxsimtest version of : [0-9]{10}", lines[-1])):
         reason = "pre-1977 state" if code == 16 else message
@@ -1991,18 +1991,17 @@ def check_verbose(exe):
         raise ValueError(f"Unexpected dependent ages for:\n{batch}{report}")
 
     # Echo the amounts entered, even when the federal deduction is capped.
-    header = "year,mstat,pwages,charcash,charprop,charother,idtl\n"
+    header = "year,mstat,pwages,charcash,charprop,idtl\n"
     for gifts, expected in (
-        ("15000,12000,8000", ["31. Cash gifts (charcash): 15000.00",
-                             "32. Property (charprop): 12000.00",
-                             "33. Property (charother): 8000.00"]),
-        ("0,0,40000", ["33. Property (charother): 40000.00"]),
-        ("0,0,0", []),
+        ("15000,12000", ["31. Cash gifts (charcash): 15000.00",
+                         "32. Property (charprop): 12000.00"]),
+        ("0,40000", ["32. Property (charprop): 40000.00"]),
+        ("0,0", []),
     ):
         report = report_for(exe, header + f"2024,1,100000,{gifts},5\n")
         inputs = report.split("Basic Output:")[0]
         lines = [" ".join(line.split()) for line in inputs.splitlines()
-                 if line.strip().startswith(("31.", "32.", "33."))]
+                 if line.strip().startswith(("31.", "32."))]
         if lines != expected:
             raise ValueError(f"Expected gift inputs {expected}, got {lines}")
 
@@ -2661,7 +2660,7 @@ def check_wage_rate_reports(exe):
     check(1971, 100000, 42, charprop=40000)
     check(1972, 100000, 35, charprop=40000)
     check(1972, 80000, 36.42, intrec=20000, charprop=40000)
-    check(1980, 80000, 34.97, intrec=20000, charother=40000)
+    check(1980, 80000, 34.97, intrec=20000, charprop=40000)
     check(1980, 100000.20, 50, charprop=30000.06)
     check(1980, 100000, 35, charcash=20000, charprop=40000)
     check(1980, 100000, 25, charcash=30000, charprop=30000)
@@ -2691,7 +2690,7 @@ def check_wage_rate_reports(exe):
         check(year, 0, pref_rate, ltcg=250000, charprop=40000, otheritem=60000)
     for year in range(1983, 1987):
         check(year, 100000, 14, otheritem=50000, charprop=40000)
-    check(1985, 100000, 10, otheritem=50000, charcash=30000, charother=30000)
+    check(1985, 100000, 10, otheritem=50000, charcash=30000, charprop=30000)
     check(1986, 1000, 21, ui=30000, ltcg=100000, charprop=40000)
 
     # General credit grows by 2% while elderly credit phases out (#241 adds rold).

@@ -128,9 +128,9 @@ Option 89 reports the federal qualified business income deduction in
 compare state AGI and tax before credits with a regular return.
 
 Use `charcash` for gifts to public charities. TAXSIM assumes eligible
-cash gifts and the 2020–21 qualified contribution election. For federal
-tax, TAXSIM pools `charprop` and `charother` as gifts of appreciated
-property and applies a [shared 30% AGI limit](https://www.law.cornell.edu/cfr/text/26/1.170A-8#d)
+cash gifts and the 2020–21 qualified contribution election. Use
+`charprop` for gifts of appreciated property. For federal tax, TAXSIM
+applies a [30% AGI limit](https://www.law.cornell.edu/cfr/text/26/1.170A-8#d)
 starting in 1970. In 1970–86, cash gifts count first toward the 50%
 overall limit. [Massachusetts in 2001](https://malegislature.gov/Laws/SessionLaws/Acts/2001/Chapter136)
 uses federally allowable gifts even when the federal return takes the
@@ -246,8 +246,9 @@ deduction through 1976 and has reduced AGI since
 TAXSIM has no agreement date. After 2018 this probe assumes an
 [agreement that still qualifies](https://www.irs.gov/taxtopics/tc452).
 
-For 1982–86, `mtr=58`, `59` and `60` increase `charcash`, `charprop`
-and `charother` respectively. All three count toward the
+For 1982–86, `mtr=58` increases `charcash` and `mtr=59` increases
+`charprop`. `mtr=60` increases a second property amount, which has no
+input column. All three count toward the
 [nonitemizer deduction](https://www.govinfo.gov/content/pkg/STATUTE-95/pdf/STATUTE-95-Pg172.pdf#page=25).
 For 1972–78, `mtr=65` tests a political contribution as a credit on
 standard returns and a deduction on itemized returns. From

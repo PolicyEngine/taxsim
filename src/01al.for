@@ -237,7 +237,10 @@ c Line 9e: 2020 additional child tax credit (Form 8812 line 15)
      &      .15d0*max(0d0,c(37)-2500d0))
 c Line 8b: 2020 earned income credit. Earnings include net self-
 c employment, and a filer without a child must be aged 25-64.
-         call eiccount(d,2020,c(255),eic20,rtbs,int(d(225)),
+c Federal years before 1987 (option 79) don't set c(255).
+         eicearn=c(255)
+         if(d(101).lt.1987d0) eicearn=c(37)
+         call eiccount(d,2020,eicearn,eic20,rtbs,int(d(225)),
      &                 int(d(225)),.false.,.true.,.true.)
          call eicage(2020,d,eicf)
          eic20=eic20*eicf

@@ -5,7 +5,7 @@ taxsimid,year,state,mstat,page,sage,depx,age1,pwages,swages,psemp,nonprop,idtl,o
 # 7 has no child and keeps its own 2021 worksheet. 2019 and 2022 (8, 9) copy the federal line.
 # 10-19 Alabama Part II, line 8b: the 2020 federal credit. 10: earnings 15,001 give $61. 11, 12: self-employment.
 # 13, 14, 16: no child and not aged 25-64, so no credit. 15 is 25. 17, 18: children; self-employed. 19: separate.
-# 20 is 2020, which has no Part II. 21 pairs federal 1986 with New York 2021.
+# 20 is 2020, which has no Part II. 21 pairs federal 1986 with New York 2021. 22 and 23 pair federal 1978 with Alabama 2021, where wages count.
 1,2020,33,1,30,0,1,8,5001,0,0,1000,2,88,1,0,0
 2,2020,33,1,30,0,1,8,5001,0,0,1000,2,0,0,0,0
 3,2020,33,1,30,0,1,8,5001,0,0,-1000,2,88,1,0,0
@@ -27,3 +27,5 @@ taxsimid,year,state,mstat,page,sage,depx,age1,pwages,swages,psemp,nonprop,idtl,o
 19,2021,1,6,30,0,0,0,15001,0,0,0,2,88,1,0,0
 20,2020,1,1,70,0,0,0,15001,0,0,0,2,88,1,0,0
 21,1986,33,1,30,0,1,8,5001,0,0,1000,2,79,35,0,0
+22,1978,1,1,30,0,0,0,15001,0,0,0,2,79,43,88,1
+23,1978,1,1,30,0,0,0,10000,0,0,0,2,79,43,0,0

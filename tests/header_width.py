@@ -49,7 +49,18 @@ names = [name.ljust(17) for name in names[:-1]] + names[-1:]
 code, out = run(names, values)
 assert code != 0 and "The header is over 1024" in out, (code, out)
 
-# Padding alone doesn't: the gift in column 57 still counts.
+# However far out the name is.
+far = [""] * 20000
+code, out = run(KNOWN + far + ["charprop"], ROW + far + ["30000"])
+assert code != 0 and "The header is over 1024" in out, (code, out)
+
+# A UTF-8 byte-order mark doesn't hide an empty first column.
+code, out = run(["\ufeff"] + KNOWN, [""] + ROW)
+assert code != 0 and "Column 1 has no name" in out, (code, out)
+code, out = run(["\ufeff" + KNOWN[0]] + KNOWN[1:], ROW)
+assert code == 0 and ",13841.00," in out, (code, out)
+
+# Padding alone doesn't stop the run: the gift in column 57 still counts.
 names, values = padded(LIMIT, "charprop", "30000")
 code, out = run(names + ["".ljust(17)] * 60, values)
 assert code == 0 and ",10453.00," in out, (code, out)
@@ -57,4 +68,4 @@ assert code == 0 and ",10453.00," in out, (code, out)
 # Trailing empty names, as spreadsheets write them, are still ignored.
 code, out = run(KNOWN + [""] * 60, ROW + [""] * 60)
 assert code == 0 and ",13841.00," in out, (code, out)
-print("header width: 9 checks passed")
+print("header width: 12 checks passed")

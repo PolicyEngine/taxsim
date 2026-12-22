@@ -8,19 +8,31 @@
       subroutine getline(line,iend)
 c cut is true when a line holds more than line's 1,024 characters.
 c Commas and blanks past that point carry nothing and don't count.
-      character(len=1024) line,nmls
-      character(len=16384) full
+c Read on in pieces to the end of the line, however long it is.
+      character(len=1024) line,nmls,piece
+      integer ios
       common/parms/filenml,nmls
       common/linecut/cut
-      logical iend,filenml,cut
+      logical iend,filenml,cut,first
       
       iend=.false.
 
 1     continue
-         read(*,'(a)',end=99) full
+         cut=.false.
+         first=.true.
+3        continue
+            piece=' '
+            read(*,100,advance='no',iostat=ios) piece
+            if(first) then
+               if(ios.ne.0.and..not.is_iostat_eor(ios)) goto 99
+               line=piece
+            else
+               if(verify(piece,' ,"'//char(9)//char(13)).gt.0)
+     &            cut=.true.
+            endif
+            first=.false.
+         if(ios.eq.0) goto 3
 100      format(a1024)
-         line=full
-         cut=verify(full(1025:),' ,"'//char(9)//char(13)).gt.0
          if(line(1:1).eq.'#'  ) goto  1
          if(line     .eq." "  ) goto  1
          if(index(line,":").gt.0) goto 1    

@@ -105,10 +105,10 @@ c         read(10,taxdat)
      &       index(line,"year").gt.0) then
 c Here for CSV file. Collect only
 c variable list from first line of csv. Write csv header.
+c delete UTF-8 BOM
+         if(line(1:1).eq.char(239)) line=line(4:)
          read(line,*,end=7) dnames
 7        continue
-c delete UTF-8 BOM
-         if(dnames(1)(1:1).eq.char(239))dnames(1)=dnames(1)(4:16)
 c The loop below stops at the first empty name or at the last slot,
 c and the program reads no column after that. Stop if one has a name.
          if(cut) then

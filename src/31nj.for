@@ -159,7 +159,10 @@ c AGI
 c Separate filers have their own column (25%, 12.5%), 54A:6-10(b)(1)
          ipo=max(1,int(d(7)))
          if(sep.eq.2) ipo=3
-         frac=tablki(penpoa(1,1,ipo),4,agi,d)
+c The limits include their endpoints (NJ-1040 line 28a). Half a cent
+c absorbs TAXSIM's $.001 dividend at exactly $100,000.
+         bandagi=agi-.005d0
+         frac=tablki(penpoa(1,1,ipo),4,bandagi,d)
          retmax=75000
          if(d(2).eq.2..or.sep.eq.2) retmax=100000/sep
 c Worksheet D line 1: the cap up to $100,000, else frac of line 27.
@@ -170,7 +173,7 @@ c Line 28a: lesser of line 20a and line B (the cap), 54A:6-10(b)(1).
 c Only the pension of a spouse aged 62 or older counts.
          x2=min(frac*(pent+pens),x1)
          x3=x1-x2
-         if(agi.lt.150000) then 
+         if(bandagi.lt.150000) then 
             penex=x2
          else
             penex=0

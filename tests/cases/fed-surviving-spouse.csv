@@ -1,7 +1,8 @@
 taxsimid,year,state,mstat,page,depx,age1,age2,age3,pwages,intrec,ltcg,pensions,gssi,proptax,mortgage,idtl,opt1,opt1v
 # Issue 371. A surviving spouse is mstat=5 with a dependent. IRC 1(a)(2) and
 # 63(c)(2)(A) give the joint rates and deduction. 2024 Form 1040 instructions,
-# pp. 34, 109. Next two rows: mstat=1 and mstat=2, unchanged by the fix.
+# pp. 34, 109. TAXSIM uses the rate schedules, so below $100,000 fiitax is up to
+# $7 from the printed tax tables. Rows 2 and 3 are controls, mstat=1 and mstat=2.
 1,2024,0,5,40,1,10,0,0,100000,0,0,0,0,0,0,2,0,0
 2,2024,0,1,40,1,10,0,0,100000,0,0,0,0,0,0,2,0,0
 3,2024,0,2,40,1,10,0,0,100000,0,0,0,0,0,0,2,0,0
@@ -36,7 +37,7 @@ taxsimid,year,state,mstat,page,depx,age1,age2,age3,pwages,intrec,ltcg,pensions,g
 # $2,500 for a qualifying widow(er). The second starts at $200,000.
 20,2021,0,5,40,3,4,8,10,180000,0,0,0,0,0,0,2,0,0
 21,2021,0,5,40,3,4,8,10,205000,0,0,0,0,0,0,2,0,0
-# 6428(c)(1), as amended by Pub. L. 116-260 sec. 273(a)(1), and 6428A(d)(1).
+# 6428(c)(1), as amended by Pub. L. 116-260 sec. 273(a)(1), and 6428A(c)(1).
 # 2020 rebates phase out from $150,000 (2020 instructions, p. 59, line 12).
 22,2020,0,5,40,1,10,0,0,150000,0,0,0,0,0,0,2,0,0
 23,2020,0,5,40,1,10,0,0,160000,0,0,0,0,0,0,2,0,0
@@ -61,7 +62,7 @@ taxsimid,year,state,mstat,page,depx,age1,age2,age3,pwages,intrec,ltcg,pensions,g
 35,1988,0,5,40,1,10,0,0,250000,0,0,0,0,0,0,2,0,0
 # 1983 instructions, p. 41, Schedule Y for box 2 or 5.
 36,1983,0,5,40,1,10,0,0,30000,0,0,0,0,0,0,2,0,0
-# Form 1040 1976 line 44 and 1975 line 16. Maximum percentage deductions $2,800
+# Form 1040 1976 line 44 and 1975 line 44(b). Maximum percentage deductions $2,800
 # and $2,600 for box 2 or 5. Rates in Pub. L. 91-172 sec. 803(a), 83 Stat. 679.
 37,1976,0,5,40,1,10,0,0,20000,0,0,0,0,0,0,2,0,0
 38,1975,0,5,40,1,10,0,0,20000,0,0,0,0,0,0,2,0,0

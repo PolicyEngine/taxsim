@@ -2196,22 +2196,23 @@ c A surviving spouse gets one payment and the joint threshold.
         if(mstat.eq.5) phmult = 2d0
         if(d(3).ne.2.and.(mstat.eq.4.or.mstat.eq.7)) phmult = 1.5d0
         phcare = 75000.d0 * phmult
+c phagi is AGI without TAXSIM's $.001 dividend.
         if(lawyr.eq.2020) then                                                  
 c Sections 6428 and 6428A use the same under-17 count as the CTC.
           eip1 = 1200.d0*ncare + 500*ideps
           eip2 =  600.d0*ncare + 600*ideps
-          if(agi.gt.phcare) then                                                
-            eip1 = max(0.0d0,eip1 - .05d0*(agi - phcare))
-            eip2 = max(0.0d0,eip2 - .05d0*(agi - phcare))
+          if(phagi.gt.phcare) then
+            eip1 = max(0d0,eip1-.05d0*(phagi-phcare))
+            eip2 = max(0d0,eip2-.05d0*(phagi-phcare))
             if(eip1+eip2.gt.0.d0) rcare = .05d0
           endif                                                                 
         endif                                                                   
         if(lawyr.eq.2021) then                                                  
           phmax = 80000.d0 * phmult
-          if(agi.lt.phmax) then                                                 
+          if(phagi.lt.phmax) then
             eip3 = 1400.d0*ncare + 1400.d0*d(8)                              
-            if(agi.gt.phcare) then                                              
-              rcare = (phmax-agi)/(phmax-phcare)                                
+            if(phagi.gt.phcare) then
+              rcare = (phmax-phagi)/(phmax-phcare)
               eip3 = eip3*rcare                                                 
             endif                                                               
           endif                                                                 

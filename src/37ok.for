@@ -801,7 +801,7 @@ c including the age test for filers without an EIC child.
          if(d(101).lt.1987d0) earned=c(37)
          nkids=int(d(225))
          call eiccalc(d,c,2020,earned,earncr,rtbs,nkids,nkids,
-     &                .false.,.true.,flate)
+     &                .false.,.true.,flate,.true.)
          earncr=.05d0*earncr
       endif
 

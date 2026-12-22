@@ -1146,32 +1146,14 @@ c https://www.revenue.wi.gov/TaxForms2020/2020-ScheduleI-inst.pdf
          eicrate = rtless(law,ieic)
          eicstart = ymaxf(law,ieic,mwi)
          if(int(extnd(88)).eq.1) then
-c Recompute both EIC table lookups. Federal c(59) is continuous.
+c Recompute both lookups with Wisconsin adjustments.
 c Use law87 earnings without nonprop and AGI before Schedule SB.
 c https://www.irs.gov/pub/irs-prior/p596--2020.pdf#page=31
 c https://www.irs.gov/pub/irs-drop/rp-19-44.pdf#page=10
             earn=dnint(hd(11)+hd(17)+hd(211)+hd(214)
      &                 +hd(212)+hd(215)-.5d0*c(175))
             high=max(earn,dnint(fagiwi-eicdiv()))
-            eicend=amax(law,ieic,mwi)
-            eicfed=0d0
-            if(earn.ge.1d0.and.high.lt.eicend) then
-c As in priorrebate, use $50 midpoints except for bands crossing
-c the plateau. Shorten the last band at the income limit.
-               rate=rtbase(law,ieic)
-               cap=merge(10540d0,14800d0,ieic.eq.1)
-               peak=rate*cap
-               band=50d0*aint(earn/50d0)
-               eicfed=peak
-               if(band+50d0.le.cap) eicfed=rate*(band+25d0)
-               band=50d0*aint(high/50d0)
-               if(band.ge.eicstart) then
-                  eicmid=(band+min(band+50d0,eicend))/2d0
-                  eicpo=eicrate*(eicmid-eicstart)
-                  eicfed=min(eicfed,peak-eicpo)
-               endif
-               eicfed=dnint(max(0d0,eicfed))
-            endif
+            call eictable(law,ieic,mwi,earn,high,eicfed,eicpo)
          else
             eicmax = crmax(law,ieic,mwi)
             eicpo = eicrate*max(0.d0,fagiwi-eicstart)

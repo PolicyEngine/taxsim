@@ -74,8 +74,8 @@ taxsimid,year,state,mstat,page,sage,depx,age1,pwages,rentpaid,proptax,idtl,opt1,
 56,2025,17,1,66,0,0,0,0,0,600,2,0,0,0,26000,0,0,0,0
 # Before the two tax paths split, apply only K-40H.
 57,2022,17,1,66,0,0,0,0,0,600,2,0,0,17000,0,0,0,0,0
-# Issue row 5 under option 88. A $45.50 EIC rounds to $46.
-# Adding $955 of aid crosses $13,000. The rate falls from 72% to 68%.
+# Pub. 596 (2007) p. 46 gives $43. Adding $955 of aid puts K-40H
+# line 10 at $12,998, still in the 72% band.
 58,2007,17,1,60,0,0,0,12000,5000,0,2,88,1,0,0,0,0,0,0
 59,2007,17,1,60,0,0,0,12000,5000,0,2,88,1,0,0,955,0,0,0
 # Schedule RNT rounds 15% of $2,010 to $302. Total allowed tax caps at $700.

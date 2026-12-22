@@ -9,11 +9,66 @@ min(wages × phase-in rate,
 
 The annual tables give the source amounts. S means single or head of household, J means joint and 3 means three or more qualifying children. Dollars are nominal. Each year’s investment limit applies to both statuses and every child count.
 
-* Through 1986, `law60.for` and `law79.for` set the parameters directly. Through 1978 the phase-out reduces the earned credit. From 1979 it limits the maximum. For 1985–86 the continuous calculation uses the exact rate of 11/90. Option 88 uses the 1985–86 table with $50 bands and whole-dollar credits.
-* From 1987, `eiccr` in [misc.for](../src/misc.for) reads the rates from `rtbase` and `rtless`, the phase-out start from `ymaxf` and the investment limit from `dy`. The maximum (`crmax`) caps the phase-in and is the starting credit for the phase-out. There is no separate earned income amount parameter.
-* For 1998–2000, Option 88 uses the [Pub. 596 two-or-more-child column](la-or-actc-ia-247.md#federal-worksheets) and subtracts AMT before Form 8812. Other child counts in those years retain the continuous credit.
+* Through 1986, `law60.for` and `law79.for` set the parameters directly. Through 1978 the phase-out reduces the earned credit. From 1979 it limits the maximum. For 1985–86 the continuous calculation uses the exact rate of 11/90.
+* From 1987, [misc.for](../src/misc.for) reads the rates from `rtbase` and `rtless`, the phase-out start from `ymaxf` and the investment limit from `dy`. The maximum (`crmax`) caps the continuous phase-in and is the starting credit for the continuous phase-out.
+* For 1998–2000, Option 88 retains the [two-or-more-child AMT subtraction](la-or-actc-ia-247.md#federal-worksheets) before Form 8812.
 * The published end (`amax`) appears in federal diagnostics. Rounding the maximum can shift the continuous formula’s zero by a few dollars from this end. Some state calculations use the end directly, including the New Mexico rebate for qualifying year 2020.
 * The correction tables compare the federal parameters with main at `e220dcd`. The rates come from the statutes where the procedures give only dollar amounts. Quoted table entries preserve the source order with whitespace collapsed.
+
+## Option 88 and the printed credit
+
+Options 88 and 30 use the IRS $50 tables for 1979–86 and 1991–2025. The [1978 worksheet, p. 2](https://www.irs.gov/pub/irs-prior/i1040--1978.pdf#page=2) still calculates a percentage. The [1987](https://www.irs.gov/pub/irs-prior/i1040--1987.pdf#page=48), [1988](https://www.irs.gov/pub/irs-prior/i1040--1988.pdf#page=52), [1989](https://www.irs.gov/pub/irs-prior/i1040--1989.pdf#page=52) and [1990](https://www.irs.gov/pub/irs-prior/i1040--1990.pdf#page=58) tables instead use $25 bands, paying $2 and $5 in the first two. These four years retain the formula.
+
+* Through 1986 the headings are “Over” and “But not over”. From 1991 the lower endpoint belongs to the band, starting at $1. Use the smaller of the earnings entry and the applicable AGI entry (modified AGI in 1996–2001). Only an AGI in the phase-out can reduce the first lookup. Exclude TAXSIM’s $0.001 dividend. See [1984 instructions, p. 16](https://www.irs.gov/pub/irs-prior/i1040--1984.pdf#page=16) and [2023 Publication 596, example 2, p. 22](https://www.irs.gov/pub/irs-prior/p596--2023.pdf#page=22).
+* Round the midpoint credit to whole dollars. A band straddling either end of the plateau pays the maximum. Use the unrounded rate times the earned income amount for phase-out through 2023 and the rounded maximum thereafter. Shorten the final declining band at the cutoff, with a $1 minimum through 2002. The [2018 dagger, p. 34](https://www.irs.gov/pub/irs-prior/p596--2018.pdf#page=34) gives joint filers with children $3,461, $5,716 or $6,431 at exactly $24,350.
+* State calculations that work the federal credit out again use the same tables. New York's 2020 IT-215 and, with qualifying children, its 2021 IT-215 copy the federal line. Oklahoma's Form 511-EIC attaches the 2020 table from 2022 on. Alabama's 2021 Part II names the 2020 tables. Maryland's worksheets copy the federal line. Iowa's 2009 alternative credit keeps the formula.
+* [Regression cases](../tests/cases/fed-eitc-table.csv) include both slopes each year. The annual check covered the first bands, both plateau edges and the last band in every column. All 147,884 returns matched the Form 1040 instructions through 1997 (Table A in 1991–93) and Publication 596 thereafter. This covers 35 entries a year through 1986 and every eligible $50 band from 1991, expanding combined rows. Final amounts are dollars in ascending child count, starting at one before 1994 and zero thereafter. “Same” denotes one shared filing-status schedule.
+
+| Year and IRS PDF pages | Returns checked | Final credits, S | Final credits, J |
+|---|---:|---|---|
+| [1979, 45](https://www.irs.gov/pub/irs-prior/i1040--1979.pdf#page=45) | 35 | 3 | same |
+| [1980, 45](https://www.irs.gov/pub/irs-prior/i1040--1980.pdf#page=45) | 35 | 3 | same |
+| [1981, 41](https://www.irs.gov/pub/irs-prior/i1040--1981.pdf#page=41) | 35 | 3 | same |
+| [1982, 41](https://www.irs.gov/pub/irs-prior/i1040--1982.pdf#page=41) | 35 | 3 | same |
+| [1983, 44](https://www.irs.gov/pub/irs-prior/i1040--1983.pdf#page=44) | 35 | 3 | same |
+| [1984, 43](https://www.irs.gov/pub/irs-prior/i1040--1984.pdf#page=43) | 35 | 3 | same |
+| [1985, 48](https://www.irs.gov/pub/irs-prior/i1040--1985.pdf#page=48) | 35 | 3 | same |
+| [1986, 48](https://www.irs.gov/pub/irs-prior/i1040--1986.pdf#page=48) | 35 | 3 | same |
+| [1991, 49–50](https://www.irs.gov/pub/irs-prior/i1040--1991.pdf#page=49) | 850 | 2, 2 | same |
+| [1992, 70–71](https://www.irs.gov/pub/irs-prior/i1040--1992.pdf#page=70) | 896 | 1, 1 | same |
+| [1993, 75–76](https://www.irs.gov/pub/irs-prior/i1040--1993.pdf#page=75) | 922 | 4, 3 | same |
+| [1994, 30–31](https://www.irs.gov/pub/irs-prior/i1040--1994.pdf#page=30) | 1,162 | 2, 1, 4 | same |
+| [1995, 30–31](https://www.irs.gov/pub/irs-prior/i1040--1995.pdf#page=30) | 1,207 | 1, 4, 2 | same |
+| [1996, 28–29](https://www.irs.gov/pub/irs-prior/i1040--1996.pdf#page=28) | 1,262 | 2, 2, 5 | same |
+| [1997, 25–26](https://www.irs.gov/pub/irs-prior/i1040--1997.pdf#page=25) | 1,298 | 1, 1, 4 | same |
+| [1998, 22–24](https://www.irs.gov/pub/irs-prior/p596--1998.pdf#page=22) | 1,333 | 1, 2, 5 | same |
+| [1999, 49–51](https://www.irs.gov/pub/irs-prior/p596--1999.pdf#page=49) | 1,355 | 2, 2, 3 | same |
+| [2000, 47–49](https://www.irs.gov/pub/irs-prior/p596--2000.pdf#page=47) | 1,381 | 1, 1, 1 | same |
+| [2001, 48–50](https://www.irs.gov/pub/irs-prior/p596--2001.pdf#page=48) | 1,424 | 1, 3, 2 | same |
+| [2002, 44–49](https://www.irs.gov/pub/irs-prior/p596--2002.pdf#page=44) | 3,002 | 1, 1, 3 | 1, 1, 3 |
+| [2003, 42–46](https://www.irs.gov/pub/irs-prior/p596--2003.pdf#page=42) | 3,046 | 1, 1, 4 | 1, 1, 4 |
+| [2004, 44–49](https://www.irs.gov/pub/irs-prior/p596--2004.pdf#page=44) | 3,114 | 2, 3, 1 | 2, 3, 1 |
+| [2005, 46–52](https://www.irs.gov/pub/irs-prior/p596--2005.pdf#page=46) | 3,244 | 2, 2, 1 | 2, 2, 1 |
+| [2006, 46–52](https://www.irs.gov/pub/irs-prior/p596--2006.pdf#page=46) | 3,342 | 1, 0, 5 | 1, 0, 5 |
+| [2007, 44–50](https://www.irs.gov/pub/irs-prior/p596--2007.pdf#page=44) | 3,466 | 2, 3, 4 | 2, 3, 4 |
+| [2008, 44–51](https://www.irs.gov/pub/irs-prior/p596--2008.pdf#page=44) | 3,602 | 1, 4, 5 | 1, 4, 5 |
+| [2009, 46–61](https://www.irs.gov/pub/irs-prior/p596--2009.pdf#page=46) | 5,702 | 2, 1, 5, 3 | 2, 1, 5, 3 |
+| [2010, 43–58](https://www.irs.gov/pub/irs-prior/p596--2010.pdf#page=43) | 5,714 | 0, 3, 1, 0 | 1, 4, 2, 1 |
+| [2011, 45–61](https://www.irs.gov/pub/irs-prior/p596--2011.pdf#page=45) | 5,797 | 0, 0, 1, 5 | 2, 3, 5, 3 |
+| [2012, 39–55](https://www.irs.gov/pub/irs-prior/p596--2012.pdf#page=39) | 5,938 | 1, 2, 0, 1 | 2, 2, 1, 2 |
+| [2013, 26–34](https://www.irs.gov/pub/irs-prior/p596--2013.pdf#page=26) | 6,090 | 2, 2, 4, 3 | 1, 1, 3, 2 |
+| [2014, 29–35](https://www.irs.gov/pub/irs-prior/p596--2014.pdf#page=29) | 6,192 | 2, 1, 1, 5 | 1, 3, 4, 3 |
+| [2015, 29–35](https://www.irs.gov/pub/irs-prior/p596--2015.pdf#page=29) | 6,292 | 1, 3, 0, 5 | 1, 0, 2, 2 |
+| [2016, 30–36](https://www.irs.gov/pub/irs-prior/p596--2016.pdf#page=30) | 6,318 | 1, 4, 5, 1 | 1, 4, 5, 1 |
+| [2017, 31–39](https://www.irs.gov/pub/irs-prior/p596--2017.pdf#page=31) | 6,370 | 0, 1, 1, 4 | 2, 0, 5, 3 |
+| [2018, 31–39](https://www.irs.gov/pub/irs-prior/p596--2018.pdf#page=31) | 6,482 | 1, 2, 0, 5 | 2, 1, 4, 4 |
+| [2019, 31–39](https://www.irs.gov/pub/irs-prior/p596--2019.pdf#page=31) | 6,609 | 1, 3, 0, 1 | 1, 3, 5, 0 |
+| [2020, 31–39](https://www.irs.gov/pub/irs-prior/p596--2020.pdf#page=31) | 6,714 | 1, 0, 4, 0 | 0, 4, 3, 5 |
+| [2021, 33–42](https://www.irs.gov/pub/irs-prior/p596--2021.pdf#page=33) | 7,000 | 2, 1, 2, 2 | 2, 1, 2, 2 |
+| [2022, 27–36](https://www.irs.gov/pub/irs-prior/p596--2022.pdf#page=27) | 6,991 | 1, 3, 5, 1 | 0, 2, 3, 4 |
+| [2023, 27–37](https://www.irs.gov/pub/irs-prior/p596--2023.pdf#page=27) | 7,487 | 2, 1, 2, 4 | 0, 2, 3, 5 |
+| [2024, 28–38](https://www.irs.gov/pub/irs-prior/p596--2024.pdf#page=28) | 7,891 | 2, 3, 2, 5 | 0, 0, 4, 2 |
+| [2025, 29–40](https://www.irs.gov/pub/irs-prior/p596--2025.pdf#page=29) | 8,111 | 0, 3, 1, 1 | 1, 0, 3, 3 |
 
 ## 1975–1994
 

@@ -1,0 +1,26 @@
+# Montana elderly homeowner and renter credit, 1981 and 1982 (#660).
+# Laws of Montana 1981, ch. 584, sec. 6: property tax (or 15% of rent) less a
+# share of household income, 0 below $2,000 rising to .050 from $12,000, and
+# at most $150. Main took the share from the 1999 credit multiplier table.
+# 1-4: $400 tax. Reductions 0, 96, 378 and 650, so credits 150, 150, 22 and 0.
+# 5: $3,000 rent is $450 of tax, less 96, capped at 150. 6: aged 61, no credit.
+taxsimid,year,state,mstat,page,sage,pensions,proptax,rentpaid,idtl,opt1,opt1v
+1,1982,27,1,70,0,500,400,0,2,88,1
+2,1982,27,1,70,0,4000,400,0,2,88,1
+3,1982,27,1,70,0,9000,400,0,2,88,1
+4,1982,27,1,70,0,13000,400,0,2,88,1
+5,1982,27,1,70,0,4000,0,3000,2,88,1
+6,1982,27,1,61,0,4000,400,0,2,88,1
+7,1982,27,1,70,0,500,400,0,2,0,0
+8,1982,27,1,70,0,4000,400,0,2,0,0
+9,1982,27,1,70,0,9000,400,0,2,0,0
+10,1982,27,1,70,0,13000,400,0,2,0,0
+# 1981, same schedule. 13: joint, both 70, reduction .035 x 7,500 = 262.50.
+11,1981,27,1,70,0,500,400,0,2,88,1
+12,1981,27,1,70,0,4000,400,0,2,88,1
+13,1981,27,2,70,70,7500,400,0,2,88,1
+14,1981,27,1,70,0,4000,0,3000,2,88,1
+# 1983 uses its own formula and does not change.
+15,1983,27,1,70,0,9000,400,0,2,88,1
+# 16: high income. .050 x 60,000 = 3,000 is more than the $1,500 tax, so no credit.
+16,1982,27,1,70,0,60000,1500,0,2,88,1

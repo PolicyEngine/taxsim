@@ -603,8 +603,9 @@ c Form 2/2EC uses tax billed on the homestead or rent equivalent.
       hy1 = 0.                                                                  
       if(d(9).gt.0.or.max(d(205),d(206)).ge.62) then                                                     
         if(law.ge.1981.and.law.lt.1983) then                                    
-           prc2=tablki(ptab,7,hy,d)           
-           pcred=min(max(ptax-hy*prc2,0.0d0),150.0d0)           
+c Laws of Montana 1981, ch. 584, sec. 6(3) and (4)
+           prc1=tablki(tabred,12,hy,d)
+           pcred=min(max(ptax-hy*prc1,0.0d0),150.0d0)
         elseif(law.ge.1983) then                                                
            hy1 = max(0.d0,hy-pmax(law))
 c prc1 -- Household Income Reduction Table                                      

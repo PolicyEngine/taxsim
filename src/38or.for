@@ -391,17 +391,24 @@ c no misc ded subject to 2% floor in 2018
         xitded=max(0.0d0,c(30) -c(34)- tx)                            
       else                                                                      
         xitded = xtot                                                           
-c 2020 cares act                                                                
-        if(law.eq.2020.and.c(26).lt.1) xitded =                            
-     &  xitded - min(300.d0,d(58))                                           
+c OR-40 excludes the gift taken on federal Form 1040 line 10b.
+        if(law.eq.2020.and.d(254).eq.1) then
+           xitded=xitded-c(235)
+        else if(law.eq.2020.and.c(26).lt.1) then
+           xitded=xitded-min(300.d0,d(58))
+        endif
       endif                                                                     
 c     Itemized Deductions for old  people                                       
       if((law.ge.1992..and.law.le.2017).and.d(9).gt.0) then                  
-        xitded=max(0.0d0,c(30)-c(34)-tx-c(20)+                      
+        if(d(254).eq.0) xlin4=c(20)
+        xitded=max(0.0d0,c(30)-c(34)-tx-xlin4+
      &   min(d(47)+d(48)+d(49),.075d0*c(2)))                      
       endif                                                                     
-c      if(ided.eq.-2.and.law.eq.1999) xitded=0.                                 
-      if(ided.eq.-2.and.(law.lt.2008.or.law.gt.2009)) xitded=0.
+c In 1982-86 law79 keeps nonitemizers' gifts outside c(30).
+      if(d(254).eq.1.and.in(int(d(101)),1982,1986))
+     &   xitded=xitded+c(231)
+      if(ided.eq.-2.and.d(254).eq.0.and..not.in(law,2008,2009))
+     &   xitded=0d0
 c next line is for dctest                                                       
 c      if(agi.le.25000) xitded=0                                                
 c                                                                               
@@ -967,7 +974,7 @@ c Schedule OR-A line 16, taxable portfolio investments.
       xl25=d(66)                                                         
       xtot=xl4+xl8+xl12+xl16+xl17+xl18+xl24+xl25                                                                 
       xitded = xtot                                                           
-      if(ided.eq.-2) xitded=0.
+      if(ided.eq.-2.and.d(254).eq.0) xitded=0d0
       deduc=max(stded,xitded)                                                   
 
       taxinc=max(0.0d0,agi-deduc-fedtax)                                  

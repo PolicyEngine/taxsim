@@ -122,9 +122,18 @@ c since 1992
         if(agi.gt.phas92.and.c(30).gt.0.and.law.le.2017)                   
      &   xitded = max(0.d0,c(30)-c(34) -                              
      &   (d(50) - d(50)*c(34)/c(30)))
-      elseif(law.ge.2021) then                            
+c Form 80-108 lines 1-3 remove income tax before limiting the
+c remaining taxes. In 2020 line 1 includes the line 10b gift.
+         if(d(254).eq.1.and.law.ge.2018) then
+            xitded=c(30)-c(215)+min(10000d0/sep,d(51)+d(54))
+            if(law.eq.2020) xitded=xitded-c(230)
+     &         +max(0d0,sum(d(47:49))-.075d0*max(0d0,c(2)))
+         endif
+      elseif(law.ge.2021) then
          xitded = min(10.d3/sep,d(51))+d(54)
          xitded=xitded+d(55)+d(56)+d(59)+d(60)+d(61)
+c Form 80-108 lines 2 and 5 use a pro forma Schedule A.
+         if(d(254).eq.1) xitded=xitded+c(230)+c(21)
       endif        
       if(law.le.1978) then                                                      
         taxded = d(55)+d(52)                                              
@@ -134,7 +143,7 @@ c since 1992
       endif                                                                     
 c Tax Calculation                                                               
       ided = int(d(4))                                                       
-      if(ided.eq.-2.and.law.eq.1999) xitded=0                                   
+      if(ided.eq.-2.and.law.eq.1999.and.d(254).eq.0) xitded=0
       deduc=max(stded,xitded)                                                   
       taxinc=max(agi-deduc-exemp,0.0d0)                                         
       if(law.le.1982)                                                            
@@ -290,6 +299,8 @@ c Standard deduction
 c Itemized Deduction                                                            
       xitded = min(10.d3/sep,d(51))+d(54)
       xitded=xitded+d(55)+d(56)+d(59)+d(60)+d(61)
+c Form 80-108 lines 2 and 5 use a pro forma Schedule A.
+      if(d(254).eq.1) xitded=xitded+c(230)+c(21)
 
 c Tax Calculation                                                               
       ided = int(d(4))                                                       

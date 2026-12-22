@@ -2132,12 +2132,14 @@ c 2013+ Additional Medicare tax on "unearned" Investment Income
             if(mstat.eq.2.or.sepret.eq.2) thres = 250000.d0/sepret               
             agi8960=agi-min(.001d0,max(0d0,d(12)))
             if(agi8960.gt.thres) then
-c Form 8960 line 4a uses the Schedule E income on Schedule 1.
-               dinc=max(0.0d0,d(14)+max(0d0,d(12)-.001d0)+capgn)
+c Form 8960 line 8 combines Schedule E and the Schedule D loss
+c before allocating expenses. Line 12 floors the net amount.
+               dinc=d(14)+max(0d0,d(12)-.001d0)+capgn
 c pbusinc/sbusinc pay SECA (sstax), so 1411(c)(6) keeps them out of
 c net investment income (Form 8960), as law24
                if(extnd(31).eq.0)dinc=dinc+schede+eblnii
-              
+               dinc=max(0d0,dinc)
+
 c Form 8960 lines 9a-b. Allocate income tax on gross income.
 c The sales tax election excludes only the line 9b deduction.
                expnse=0d0
@@ -2146,6 +2148,11 @@ c The sales tax election excludes only the line 9b deduction.
                      expnse=d(50)
                      if(lawyr.ge.2018) expnse=min(expnse,stxlim)
                      expnse=expnse*min(1d0,dinc/agi8960)
+c 2013-17 Form 8960 instructions p. 16, Part III, lines 4-8.
+c Remove exempt items from Schedule A after the section 68 cut.
+c Investment interest is on line 6a here and Form 8960 line 9a.
+                     if(lawyr.le.2017) expnse=min(expnse,
+     &                  max(0d0,deduc-deduc2-busint-d(168)))
                   endif
                   expnse=expnse+busint
                endif

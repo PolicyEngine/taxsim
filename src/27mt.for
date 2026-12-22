@@ -23,6 +23,7 @@ c
       dimension tabt1(6,2005:last),tabt(2,7)                                    
      &,aifret(2010:last),eicr(2019:last)                                        
       dimension aif92(1991:2012),tabred(2,12),aif13(2013:2017)                  
+      dimension tab81(2,12)
       double precision ebllim(2021:2023)
       dimension pmax(1983:last)
       dimension retlim(2,2009:last)
@@ -61,13 +62,19 @@ c Pension maximum exclusion amount divided by 3600 page 6 in 2022
      &      4999.d0, .024d0,  5999.d0,  .028d0, 6999.d0, .032d0,                
      &      7999.d0, .035d0,  8999.d0,  .039d0, 9999.d0, .042d0,                
      &     10999.d0, .045d0, 11999.d0,  .048d0,    1.e20, .05d0/                
+c Laws of Montana 1981, ch. 584, sec. 6(3). Each band runs through
+c its last dollar ($11,000-11,999), so the next starts at $12,000.
+      data tab81/2d3,0d0,3d3,.006d0,4d3,.016d0,5d3,.024d0,
+     &     6d3,.028d0,7d3,.032d0,8d3,.035d0,9d3,.039d0,
+     &     1d4,.042d0,11d3,.045d0,12d3,.048d0,1d20,.05d0/
                                                                                 
       data tabt/0.d0,1.d0,0.d0,2.d0,0.d0,3.d0,0.d0,4.d0,0.d0,5.d0,              
      & 0.d0,6.d0,1.e20,6.9d0/
 c thresholds from form 2 tax liability section page 8 in 2022                                                   
       data tabt1 /                                                              
      5 2300.d0,4100.d0,6200.d0, 8400.d0,10800.d0,13900.d0,                      
-     6 2400.d0,4300.d0,6500.d0, 8800.d0,11300.d0,14600.d0,                      
+c MT DOR 2006-08 Biennial Report, p. 42.
+     6 2400.d0,4300.d0,6500.d0, 8800.d0,11300.d0,14500.d0,
      7 2500.d0,4400.d0,6600.d0, 9000.d0,11600.d0,14900.d0,                      
      8 2600.d0,4600.d0,7000.d0, 9500.d0,12200.d0,15600.d0,                      
      9 2600.d0,4500.d0,6900.d0, 9300.d0,12000.d0,15400.d0,                      
@@ -195,9 +202,11 @@ c 2020 CARES Act unemployment
 c subtr - Montana subtractions                                                  
       subtr = 0.d0                                                              
 c Reductions of Income                                                          
-c State refund                                                                  
-      agi = agi-d(22)
-      subtr = subtr + d(22)                                                  
+c Form 2 subtractions line 1 also enters the benefits worksheet.
+      refund=d(22)
+      if(law.ge.2021.and.int(extnd(49)).eq.22) refund=0d0
+      agi=agi-refund
+      subtr=subtr+refund
 c Reduction of Income : 40% of capital gains(an installment sale(s) only)       
       if(law.ge.1987.and.law.le.2002) then                                      
          agi = agi-.4*max(.0d0,c(6))                                       
@@ -209,11 +218,22 @@ c each taxpayer can deduct up to r360 of annuity, pension and so on.
          agi=agi-min(360.0d0,d(72))                                          
          subtr = subtr + min(360.0d0,d(72))                                  
       endif
-c For aged people (65 or older) there is an exclusion up to $800 of interest
-      excint = 0.        
-      maxage=max(d(205),d(206))                                                       
-      if(law.ge.1981.and.(maxage.ge.65.or.d(9).gt.0))
-     &   excint=max(0d0,min(d(14),800d0*d(9)))
+c ARM 42.15.113 and 2023 Form 2 instructions pp. 5, 21.
+c One spouse age 65 qualifies a joint return for the full limit.
+      excint=0d0
+      coladd=0d0
+      if(law.ge.1981.and.d(9).gt.0d0) then
+         excint=max(0d0,d(14))
+c 1981 Form 1040 line 8e, c(4), combines taxable interest and
+c dividends. Use the federal exclusion against dividends first.
+         if(d(101).eq.1981) excint=min(excint,c(4))
+         if(mst.eq.2) then
+            excint=min(excint,1600d0)
+            if(d(9).eq.1d0) coladd=excint/2d0
+         else
+            excint=min(excint,800d0)
+         endif
+      endif
       agi = agi - excint
       subtr = subtr + excint
 c Exempt Retirement Income                                                      
@@ -276,7 +296,10 @@ c  social security benefits are taxed on a different agi base
       if(law.ge.1984.and.ssb.gt.0) then                                         
         xl6 = .5*ssb+c(2)-c(79)+d(41)                              
         xl8 = subtr + c(17) - d(156)                                    
-        if(xl8.le.xl6) then                                                     
+c Form 2 p. 6, line 8 includes the interest subtraction. If the
+c columns lose half of it, include the resulting taxable benefits
+c in the younger spouse's column as well.
+        do i=1,2
           xl9 = xl6 - xl8                                                       
           if(mst.eq.1.or.mst.eq.4.or.mst.eq.7) then                             
               ssexem=25000.                                                     
@@ -292,10 +315,16 @@ c  social security benefits are taxed on a different agi base
           xl16 = min(.5*ssb,xl15)                                               
           xl17 = .85*xl13                                                       
           xl18 = xl16+xl17                                                      
-          ssagi = min(xl18,.85*ssb)                                             
-        endif                                                                   
-      endif                           
-                                          
+          if(i.eq.1) then
+             ssagi=min(xl18,.85d0*ssb)
+             if(coladd.eq.0d0) exit
+             xl8=xl8-coladd
+          else
+             coladd=coladd+(min(xl18,.85d0*ssb)-ssagi)
+          endif
+        enddo
+      endif
+
       agi = agi - c(79) + ssagi
       subtr = subtr + c(79) - ssagi
 c Standard Deduction                                                            
@@ -458,6 +487,10 @@ c unemployment income. The pension test above uses federal AGI.
          else
             call splitagi(agi,0d0,0d0,d,c,agih,agiw)
          endif
+c splitagi shared the joint exclusion equally, at most $800
+c each. Restore the younger spouse's share to that column only.
+         if(d(205).lt.65) agih=agih+coladd
+         if(d(206).lt.65) agiw=agiw+coladd
 c Form 2 subtractions line 22 and additions line 14. Separate
 c columns replace the joint Form 461 adjustment with each spouse's
 c excess at the single threshold. As in splitagi, split unassigned
@@ -569,6 +602,7 @@ c        make itemization decision when filing separately
             taxw = taxwi
          endif
          if((taxh+taxw).lt.statax) then
+            if(law.lt.2021) agi=agi+coladd
 c Form 2 line 14 includes each column's pension subtraction
 c and excess business loss adjustment when filing separately.
             if(law.ge.2021) agi=agih+agiw
@@ -603,8 +637,18 @@ c Form 2/2EC uses tax billed on the homestead or rent equivalent.
       hy1 = 0.                                                                  
       if(d(9).gt.0.or.max(d(205),d(206)).ge.62) then                                                     
         if(law.ge.1981.and.law.lt.1983) then                                    
-           prc2=tablki(ptab,7,hy,d)           
-           pcred=min(max(ptax-hy*prc2,0.0d0),150.0d0)           
+c Laws of Montana 1981, ch. 584, secs. 1(5), 6(3) and 6(4).
+c Household income counts alimony, leaves out Social Security and
+c disregards the loss of each business, so one spouse's loss doesn't
+c offset the other's profit. Positive nonprop is treated as alimony.
+           hy81=d(11)+d(12)+d(14)+d(19)+d(20)+d(23)+d(41)+d(82)
+     &         +max(0d0,d(17)-d(216))+max(0d0,d(216))
+     &         +max(0d0,d(211))+max(0d0,d(212))
+     &         +max(0d0,d(214))+max(0d0,d(215))
+     &         +max(0d0,d(213))+max(0d0,d(79))+max(0d0,d(21))
+     &         +max(0d0,d(68)+d(70))
+           prc1=tablki(tab81,12,hy81,d)
+           pcred=min(max(ptax-hy81*prc1,0d0),150d0)
         elseif(law.ge.1983) then                                                
            hy1 = max(0.d0,hy-pmax(law))
 c prc1 -- Household Income Reduction Table                                      
@@ -789,7 +833,10 @@ c Worksheet B limits the addition separately on Schedule I.
 
 c Exemptions
       exemp=d(9)*xmp(law)
-      taxinc=max(0d0,agi-deduc-exemp-c(221)+sitadd)
+c Form 2 Schedule I, Part I, line 10 (2024) or 8 (2025).
+      refund=d(22)
+      if(i49.eq.22) refund=0d0
+      taxinc=max(0d0,agi-deduc-exemp-c(221)+sitadd-refund)
       mst=im1(d(7))
       if(int(d(2)).eq.4) mst=3
         

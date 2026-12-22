@@ -299,7 +299,7 @@ c 44-30-2(a)(1)(v): 1993 schedules by federal income tax liability
              stded = stnds(law) + (d(9)+d(10))*olds(law)                  
           elseif(mst.eq.4.or.mst.eq.7) then                                     
              stded = stndh(law) + (d(9)+d(10))*olds(law)                  
-          elseif(sep.eq.2.and.d(8).gt.0) then
+          elseif(sep.eq.2) then
              stded = stndsep(law) + (d(9)+d(10))*oldm(law)
           else                                                                  
              stded = stndm(law) + (d(9)+d(10))*oldm(law)                  

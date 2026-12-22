@@ -233,7 +233,10 @@ c Unemployment compensation worksheet
          phos=12000d0
       endif
       ui=d(82)
-      excess=max(0d0,fagi-(c(79)+phos+d(22)))
+c Schedule SB line 1 is excluded here and on Form 1.
+      refund=d(22)
+      if(int(extnd(49)).eq.22) refund=0d0
+      excess=max(0d0,fagi-(c(79)+phos+refund))
       excess2=.5d0*excess
       uided=ui-min(excess2,d(82))
 
@@ -252,7 +255,7 @@ c Child Care Deduction
       endif
 
 c Capital gains and losses
-      sb=chcrded+uided+tuided+c(79)+retded
+      sb=chcrded+uided+tuided+c(79)+retded+refund
       agi=fagi
       if(c(5).lt.0d0) then
 c Schedule WD limits the loss to ordinary income before losses.

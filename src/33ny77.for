@@ -1550,7 +1550,10 @@ c New York State earned income credit - refundable
       if(law.ge.1996.and.law.le.2019)                                           
      & earncr = max(0.0d0,earate(law)*c(59)-min(hcred,taxbc))
       if(law.ge.2020) then                                                      
-        earny = c(37)
+c Federal EIC earnings, IRC 32(c)(2), exclude nonprop. Federal
+c years before 1987 (option 79) don't set c(255).
+        earny = c(255)
+        if(d(101).lt.1987d0) earny = c(37)
         if(.not.filed215) then
 c In 2021 use only IT-215 line 2 below. The federal test would
 c count active S corporation income and restored option 49 inputs.
@@ -1574,7 +1577,7 @@ c $543 maximum. The phase-in at $7,100 would otherwise pay $543.15.
           excess=max(0d0,max(earny,modagi)-eicstart)
           eitc=max(0d0,min(.0765d0*earny,543d0-.0765d0*excess))
 c IT-215-I starts at $1. Allow for cancellation only in this
-c test, leaving c(37) and the credit continuous. Count only the
+c test, leaving earny and the credit continuous. Count only the
 c terms in federal earnings after option 49.
           if(earny.lt.1d0) then
             i49=int(extnd(49))
@@ -1584,8 +1587,6 @@ c Each trial wage includes its own share of the marginal step.
      &        +abs(d(85)-x(11))+abs(d(86)-x(12))
             if(i49.ne.17) eicscale=eicscale+abs(x(53))+abs(x(54))
      &        +abs(d(17)-(x(53)+x(54)))
-            if(i49.ne.21) eicscale=eicscale+abs(x(18))
-     &        +abs(d(21)-x(18))
 c Option 79 can shift the state year. Unlike law79, law87 and
 c law24 include business and professional income and deduct
 c the federal SE adjustment (computed separately in 2011-12).

@@ -86,6 +86,8 @@ c Unlike -2, it leaves the expenses for the state's own election.
      &      c(235).gt.0d0) then
             ds=d
             ds(4)=-4
+c Option 49=4 would clear the mark. The first run has left out d(4).
+            if(int(saved49).eq.4) extnd(49)=0d0
             call tcalc2(ds,lawyr,paid)
          endif
          tax=c(1)+c(74)

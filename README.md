@@ -225,7 +225,9 @@ count maintenance received. For 2021–25 Michigan credits, TAXSIM treats
 positive `nonprop` as taxable alimony and leaves negative values out.
 [MI-1040CR, pp. 27 and 32](https://www.michigan.gov/taxes/-/media/Project/Websites/taxes/Forms/IIT/TY2021/MI1040CR-Instructions.pdf?hash=EDEF68E62473B152C7ED3198F9D026EE&rev=6b79251ae121408d957e78b5a43086a8#page=7)
 includes taxable alimony on line 20 and allows specified adjustments on
-line 30. The input cannot distinguish state tax refunds from alimony or
+line 30. The 1981–82 [Montana elderly credit](src/27mt.for) does the same,
+because its household income counts alimony "without regard to loss" (Laws of
+Montana 1981, ch. 584, sec. 1). The input cannot distinguish state tax refunds from alimony or
 deductible IRA contributions from excluded net operating losses.
 
 For the [federal dependent standard deduction](doc/child-eitc-dep-229-189.md)

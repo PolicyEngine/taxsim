@@ -525,6 +525,10 @@ c etc.); deferred IRA/Keogh contributions stay excluded.
       adjadd=max(0d0,c(17)+c(235)-c(12)-c(14))
       if(law.ge.1990) then
          hhy=(c(2)-mill)+bloss+adjadd+(c(84)-c(79))+d(41)
+c Line 8 counts both spouses' benefits. Federal AGI includes
+c only c(78). Option 49 can omit unemployment entirely.
+         if((law.eq.2009.or.law.eq.2020).and.d(101).eq.law
+     &      .and.int(extnd(49)).ne.82) hhy=hhy+(d(82)-c(78))
 c Through 2012 line 9 specifies prior-year or advance EIC
 c received. Include such payments via transfers, d(41).
 c Retain the later forms' current-credit proxy for receipts.

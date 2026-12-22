@@ -17,7 +17,7 @@ taxsimid,year,state,mstat,page,sage,pwages,scorp,gssi,mortgage,proptax,otheritem
 732,2021,6,2,65,65,205995.60,0,40004.60,0,0,0,0,2,88,1,0,0
 733,2021,6,2,66,66,32002,0,11998,0,0,0,0,2,88,1,0,0
 734,2021,6,2,66,66,32002,0,11998,0,0,0,0,2,88,1,49,12
-# #431: 2023-25 $300k deduction add-back, signed negative federal taxable income, and Option 88 vs default continuity.
+# #431: 2023-25 $300k deduction add-back, signed negative federal taxable income, and cent-rounded AGI limits.
 111,2023,6,1,40,0,300000,0,0,40000,0,0,0,2,30,1,49,12
 112,2023,6,1,40,0,300000,0,0,40000,0,0,0,2,0,0,0,0
 113,2023,6,1,40,0,299999.99,0,0,40000,0,0,0,2,0,0,0,0

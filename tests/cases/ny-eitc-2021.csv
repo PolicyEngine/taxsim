@@ -19,7 +19,7 @@ taxsimid,year,state,mstat,page,sage,depx,age1,pwages,intrec,mortgage,psemp,ui,id
 8,2021,33,1,30,0,0,0,8880,0,0,0,0,2
 # 9 Single $1 above start. Main 125.66 / round 12 127.66 / build 127.64 / law 127.64.
 9,2021,33,1,30,0,0,0,8881,0,0,0,0,2
-# 10 Interest makes AGI exceed earnings. Main 88.81 / round 12 91.80 / build 88.35 / law 88.35.
+# 10 Interest makes AGI exceed earnings. Main 88.81 / round 12 91.80 / build 88.35. The law gives 91.80; the default smooths the household credit.
 10,2021,33,1,30,0,0,0,8000,2000,0,0,0,2
 # 11 Dependent age 20 is not an EIC child. Main 432.70 / round 12 90.90 / build 91.30 / law 91.30.
 11,2021,33,1,30,0,1,20,12000,0,0,0,0,2

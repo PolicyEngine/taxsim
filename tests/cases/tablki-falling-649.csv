@@ -2,7 +2,10 @@ taxsimid,year,state,mstat,page,sage,depx,age1,age2,pwages,swages,pensions,childc
 # Issue #649. Default tablki lookups on falling tables run from the amount
 # at the lower threshold to the band's own amount at the upper one.
 # IDs under 100 use the default and ID + 100 the same return with option 88.
-# siitax is default / option 88. The law's bands give the option 88 amount.
+# siitax is default / option 88. Option 88 uses the law's bands with the rate
+# schedule, so where a state requires a printed tax table it can differ by a
+# few dollars. All option 88 rows, and 7, 8, 11, 14, 17, 25, 27 and 32, are
+# controls that give the same result before and after #649.
 # KY 2025 Form 740: 4% of AGI less $3,270. Family size credit (KRS 141.066,
 # DOR 2025 table, size one) 100% to $15,650, 90% to $16,276, 80% to $16,902,
 # 20% to $20,345, 10% to $20,815, then zero.
@@ -26,8 +29,8 @@ taxsimid,year,state,mstat,page,sage,depx,age1,age2,pwages,swages,pensions,childc
 7,2025,18,1,40,0,0,0,0,20816,0,0,0,2,0,0
 107,2025,18,1,40,0,0,0,0,20816,0,0,0,2,88,1
 # CT 2025 pension subtraction (Conn. Gen. Stat. 12-701(a)(20)(B), CT-1040
-# instructions p. 25), single: 100% under $75,000, 70% to $79,999, 55% to
-# $82,499. 8 is below the table. 9-10 have CT AGI (v32) of $29,160 / $36,450
+# instructions p. 25), single: 100% under $75,000, 85% to $77,499, 70%
+# to $79,999, 55% to $82,499. 8 is below the table. 9-10 have CT AGI (v32) of $29,160 / $36,450
 # and $34,440 / $36,900, and tax of $348.25 / $927.23 and $762.39 / $945.45.
 8,2025,7,1,70,0,0,0,0,0,0,74999,0,2,0,0
 108,2025,7,1,70,0,0,0,0,0,0,74999,0,2,88,1
@@ -49,7 +52,8 @@ taxsimid,year,state,mstat,page,sage,depx,age1,age2,pwages,swages,pensions,childc
 114,2025,31,1,70,0,0,0,0,0,0,151000,0,2,88,1
 # CO 2009 child care credit (C.R.S. 39-22-119(1)(a)), joint: 50% of the
 # federal credit to $25,000, 30% to $35,000, 10% to $60,000, then zero.
-# 15-16 are $25.20 / $65.20 and $114.40 / $130.40. 17 is above the table.
+# 15-16 are $25.20 / $65.20 and $114.40 / $130.40. The printed 2009 tables give
+# $62 and $127. 17 is above the table.
 15,2009,6,2,35,35,2,2,4,22000,8000,0,6000,2,0,0
 115,2009,6,2,35,35,2,2,4,22000,8000,0,6000,2,88,1
 16,2009,6,2,35,35,2,2,4,26000,8000,0,6000,2,0,0
@@ -98,7 +102,8 @@ taxsimid,year,state,mstat,page,sage,depx,age1,age2,pwages,swages,pensions,childc
 130,2021,31,6,70,0,0,0,0,0,0,100001,0,2,88,1
 31,2025,31,6,70,0,0,0,0,0,0,105000,0,2,0,0
 131,2025,31,6,70,0,0,0,0,0,0,105000,0,2,88,1
-# The cap doesn't bind in 32-34. 32 is single at $99,999, $332.48 / $332.48.
+# 32 is single at $99,999, where the $75,000 cap binds, $332.48 / $332.48. It
+# doesn't bind in 33-34.
 # 33 is single at $120,000, $1,712.00 / $2,540.75. 34 is joint at $105,000,
 # $0 / $778.75, where the joint cap is $100,000 and the default share is 90%.
 32,2025,31,1,70,0,0,0,0,0,0,99999,0,2,0,0

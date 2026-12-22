@@ -2103,8 +2103,9 @@ c (refundable line 63 of 2009 Form 1040)
            pwpay = 1                                                            
            rate = rate + rwpay                                                  
          endif                                                                  
-c        if(d(91).gt.0.and.earnch.eq.0.)                                     
-         if(d(91).gt.0)                                                      
+c Sec. 36A(c): a recovery payment cuts the credit for the year it is
+c received. Nearly all were paid in 2009 (2010 Schedule M, line 10).
+         if(lawyr.eq.2009.and.d(91).gt.0)
      & wpaycr = max(0.0d0,wpaycr - min(d(91),d(7)*250))                   
       endif                                                                     
       credit = credit+d(34)

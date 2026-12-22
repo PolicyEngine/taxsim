@@ -159,9 +159,9 @@ c AGI
 c Separate filers have their own column (25%, 12.5%), 54A:6-10(b)(1)
          ipo=max(1,int(d(7)))
          if(sep.eq.2) ipo=3
-c The limits include their endpoints (NJ-1040 line 28a). Half a cent
-c absorbs TAXSIM's $.001 dividend at exactly $100,000.
-         bandagi=agi-.005d0
+c The limits include their endpoints (NJ-1040 line 28a), so take
+c off TAXSIM's $.001 dividend and a hair for rounding error.
+         bandagi=agi-.0011d0
          frac=tablki(penpoa(1,1,ipo),4,bandagi,d)
          retmax=75000
          if(d(2).eq.2..or.sep.eq.2) retmax=100000/sep

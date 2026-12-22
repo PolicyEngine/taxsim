@@ -793,9 +793,13 @@ c ages <59.5 receive $0.)
       endif
 c IT-201 line 27 subtracts taxable Social Security at any age
       penex=pensub+c(79)
+c IT-201 line 25, Tax Law 612(c)(7): subtract a state income tax
+c refund in federal AGI. Option 49 can leave it out of c(2).
+      refund=d(22)
+      if(i49.eq.22) refund=0d0
 
 c AGI
-      agi=c(2)-penex
+      agi=c(2)-refund-penex
       if(d(105).gt.0) then
          i49=int(extnd(49))
          iyr=int(d(101))
@@ -1004,9 +1008,9 @@ c subtraction, deduction and exemption line, and put qualifying
 c surviving spouses (mstat=5, converted to HOH when depx>0) in the
 c joint column.
          schc=d(17)+d(211)+d(214)+d(212)+d(215)
-         frest=(c(2)+c(17))-(d(11)+d(14)+c(4)+d(22)+schc+c(6)+p20+
+         frest=(c(2)+c(17))-(d(11)+d(14)+c(4)+refund+schc+c(6)+p20+
      &         p72+c(8)+c(78)+c(79))
-         rc2=rdol(d(11))+rdol(d(14))+rdol(c(4))+rdol(d(22))+rdol(schc)+
+         rc2=rdol(d(11))+rdol(d(14))+rdol(c(4))+rdol(refund)+rdol(schc)+
      &       rdol(c(6))+rdol(p20)+rdol(p72)+rdol(c(8))+rdol(c(78))+
      &       rdol(c(79))+rdol(frest)-rdol(c(17))
          if(penex.gt.0d0) then
@@ -1014,7 +1018,7 @@ c joint column.
          else
             rpen=0d0
          endif
-         ragi=rc2-rpen
+         ragi=rc2-rpen-rdol(refund)
          rc2x=max(0d0,rc2)
          rgifts=min(c(23),rc2x)
          call nysalt(d,c,rbase,rtax)

@@ -531,7 +531,7 @@ c DR 0347 Table A includes each upper end through 2018.
             x8=x3-x7
             x9=coctc(law)*d(210)
             x10=min(x8,x9)
-            x11=c(37)
+            x11=c(255)
             x12=max(x11-2500.d0,0.d0)
             x13=.15*x12
 c DR 0104CN Section C/D: line 21 is the smaller of line 10 and line
@@ -1081,7 +1081,7 @@ c DR 0347 line 7 uses 50 percent at all eligible incomes.
             x8=x3-x7
             x9=coctc(law)*d(210)
             x10=min(x8,x9)
-            x11=c(37)
+            x11=c(255)
             x12=max(x11-2500.d0,0.d0)
             x13=.15*x12
 c DR 0104CN Section C/D: line 21 is the smaller of line 10 and line

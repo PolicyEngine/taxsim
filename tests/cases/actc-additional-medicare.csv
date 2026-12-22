@@ -1,6 +1,7 @@
 taxsimid,year,state,mstat,page,pwages,psemp,nonprop,depx,age1,age2,age3,age4,age5,age6,age7,age8,idtl,opt1,opt1v
-# #246. The earnings alternative is zero. Form 8959 line 13 is $204.84
-# in the first example, so the ACTC is $11,303.64 + $102.42.
+# #246. Form 8959 line 13 is $204.84 in the first example, so the payroll
+# alternative is $11,303.64 + $102.42. Negative nonprop lowers AGI but not
+# earned income, so 15% of earnings is larger and the per-child cap binds.
 1,2024,0,6,40,0,160000,-160000,8,4,5,6,7,8,9,10,11,2,0,0
 2,2023,0,6,40,100000,50000,-150000,8,4,5,6,7,8,9,10,11,2,0,0
 3,2024,0,6,40,130000,20000,-150000,8,4,5,6,7,8,9,10,11,2,0,0

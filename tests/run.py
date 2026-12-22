@@ -1124,19 +1124,25 @@ def check_actc_payroll(exe):
                   f"9,9,9,9,0,5,88,1,{options}\n", rate, rate)
 
     # Below $125,000 each extra dollar moves $1 of SE into Part II.
-    # At the threshold the full wage surtax applies instead.
+    # At the threshold the full wage surtax applies instead. The
+    # negative nonprop does not reduce earned income (section 24(d)(1)),
+    # so the per-child cap binds and the applied rate is zero.
     header = "taxsimid,year,state,mstat,page,pwages,psemp,nonprop,depx,dep17,idtl\n"
     for year in (2023, 2024, 2025):
         for wages, rate in ((124999, -8.10), (125000, -8.55)):
             check(header + f"-1.5,{year},0,6,40,{wages},20000,-145000,8,8,5\n",
-                  rate, rate)
+                  rate, 0)
 
 
 def check_additional_medicare(exe):
     # SSA contribution and benefit bases, https://www.ssa.gov/oact/cola/cbb.html
     caps = (113700, 117000, 118500, 118500, 127200, 128400, 132900,
             137700, 142800, 147000, 160200, 168600, 176100)
-    lines = ["taxsimid,year,state,mstat,page,sage,pwages,swages,psemp,nonprop,"
+    # Section 24(d)(1), (h)(5) and (h)(2) caps on the refund per child
+    child_cap = {**dict.fromkeys(range(2013, 2018), 1000),
+                 **dict.fromkeys(range(2018, 2022), 1400),
+                 2022: 1500, 2023: 1600, 2024: 1700, 2025: 1700}
+    lines = ["taxsimid,year,state,mstat,page,sage,pwages,swages,psemp,ssemp,nonprop,"
              "depx,dep17,dep13,dep18,dep6,mortgage,idtl"]
     expected = {}
     for year, cap in enumerate(caps, 2013):
@@ -1155,17 +1161,30 @@ def check_additional_medicare(exe):
                 pay = f"{status},40,{spouse},{wage - swage},{swage},{profit}"
                 oasdi = .062 * (min(cap, wage - swage + se) + swage)
                 payroll = oasdi + .0145 * (wage + se) + wage_tax
-                # Offset earnings and allow enough children for the payroll
-                # alternative to bind. The 2021 credit was fully refundable.
+                # A spouse's business loss offsets joint earnings, so the
+                # payroll alternative binds. Other returns can only offset
+                # AGI: nonprop is not earned income (section 24(d)(1)), so
+                # they get 15 percent of earnings up to the per-child cap.
+                # The 2021 credit was fully refundable.
                 tid = len(lines)
-                lines.append(f"{tid},{year},0,{pay},{-wage - profit},15,15,15,15,0,0,2")
-                refund = 45000 if year == 2021 else payroll + se_tax / 2
+                offset = -wage - profit
+                losses = f"{offset},0" if status == 2 else f"0,{offset}"
+                lines.append(f"{tid},{year},0,{pay},{losses},15,15,15,15,0,0,2")
+                refund = payroll + se_tax / 2
+                if year == 2021:
+                    refund = 45000
+                elif status != 2:
+                    half_se = (.062 * (min(cap, wage + se) - min(cap, wage))
+                               + .0145 * se)
+                    limit = 3000 if year < 2018 else 2500
+                    refund = min(15 * child_cap[year],
+                                 max(refund, .15 * (wage + profit - half_se - limit)))
                 expected[tid] = dict(addmed=wage_tax + se_tax, actc=refund)
 
                 # MO-A Part 2 lines 6-7 include both surtaxes in full. Keep AGI
                 # at or below the Pease threshold with federal feedback enabled.
                 tid = len(lines)
-                lines.append(f"{tid},{year},26,{pay},0,0,0,0,0,0,30000,2")
+                lines.append(f"{tid},{year},26,{pay},0,0,0,0,0,0,0,30000,2")
                 expected[tid] = dict(addmed=wage_tax + se_tax, v35=30000 + payroll + se_tax)
 
     for (pos, _), row in run_csv(exe, "\n".join(lines) + "\n").items():

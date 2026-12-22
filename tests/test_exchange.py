@@ -10,7 +10,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 GUIDE = (ROOT / "doc/GITHUB.md").read_text().split("## Working in one taxsim.f")[1]
-EXPORT, CHECK, REPLACE = re.findall(r"```bash\n(.*?)```", GUIDE, re.S)
+EXPORT, CHECK, REPLACE, STAGE, SEND = re.findall(r"```bash\n(.*?)```", GUIDE, re.S)
 
 
 class ExchangeTest(unittest.TestCase):
@@ -92,6 +92,37 @@ class ExchangeTest(unittest.TestCase):
         self.assertEqual(replace.returncode, 0, replace.stderr)
         self.assertEqual(self.source.read_bytes(), returned)
         self.assertEqual((work / "before/a.for").read_bytes(), current)
+
+    def test_the_commit_holds_the_whole_import(self):
+        # An import that drops a routine, adds one and changes a result.
+        expected = self.repo / "tests/expected/case.csv"
+        expected.parent.mkdir(parents=True)
+        expected.write_text("old\n")
+        (self.repo / "changelog.d").mkdir()
+        (self.repo / "changelog.d/README.md").write_text("fragments\n")
+        self.git("add", "tests", "changelog.d")
+        self.git("commit", "-qm", "expected results")
+        export = self.shell(EXPORT)
+        self.assertEqual(export.returncode, 0, export.stderr)
+        self.env["work"] = export.stdout.strip()
+        work = self.repo / self.env["work"]
+        (work / "returned.f").write_bytes(b"      subroutine b\n      end\n")
+        (self.repo / "tools/units.tsv").write_text("b\tb.for\n")
+        for commands in (CHECK, REPLACE):
+            result = self.shell(commands)
+            self.assertEqual(result.returncode, 0, result.stderr)
+        expected.write_text("new\n")
+        # Of the last block, run only the commit; the rest goes to GitHub.
+        commit = SEND.splitlines()[0]
+        self.assertTrue(commit.startswith("git commit -m "), commit)
+        result = self.shell("set -e\n" + STAGE + commit)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        held = self.shell("git show --format= --name-status --no-renames HEAD")
+        self.assertEqual(held.stdout.splitlines(), [
+            "A\tchangelog.d/import-taxsim.fixed.md", "D\tsrc/a.for",
+            "A\tsrc/b.for", "M\ttests/expected/case.csv", "M\ttools/units.tsv"])
+        left = self.shell("git status --porcelain --untracked-files=no")
+        self.assertEqual((left.returncode, left.stdout), (0, ""))
 
     def test_readme_split(self):
         command = re.search(r"`(python3 tools/split.py [^`]+)`", (ROOT / "README.md").read_text())

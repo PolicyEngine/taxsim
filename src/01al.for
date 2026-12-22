@@ -233,7 +233,8 @@ c Line 9e: 2020 additional child tax credit (Form 8812 line 15)
          actc20=min(ctc20-ctcnr,1400d0*nctc20,
      &      .15d0*max(0d0,c(37)-2500d0))
 c Line 8b: 2020 earned income credit
-         call eiccr(d,2020,c(2),d(11),eic20,rtbs)
+         call eiccount(d,2020,d(11),eic20,rtbs,int(d(225)),
+     &                 int(d(225)),.false.,.true.,.true.)
 c Lines 6, 7, 13, 14
          part2=max(0d0,max(0d0,base-cc20-ctcnr)+c(173)+c(63)
      &      -(eic20+actc20))

@@ -63,11 +63,15 @@ c and cannot reduce the exclusion for other retirement income.
 
 c Social Security Benefits
       call penalloc(d,c(79),55,ssbent,ssbens)
-      call splitagi(c(2),0d0,0d0,d,c,agip,agin)
+c PIT-RES line 7. Remove the Delaware refund before splitting
+c joint income for the two separate columns.
+      agi=c(2)
+      if(int(extnd(49)).ne.22) agi=agi-d(22)
+      call splitagi(agi,0d0,0d0,d,c,agip,agin)
       agit=agip-x8t-ssbent
       agis=agin-x8s-ssbens
 c   AGI                     
-      agi=c(2)-c(79)-penex
+      agi=agi-c(79)-penex
       call deage(d,d(205),d(206),agi,agit,agis)
 
 c Standard Deduction                                                                

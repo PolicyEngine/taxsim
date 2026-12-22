@@ -13,6 +13,8 @@ c Personal income tax repealed in 1980 after the oil boom.
       logical in,eicok
       dimension wftca(0:3,2,2022:last),wftcm(0:3,2022:last)
       dimension std(2022:last)
+      dimension wftce(6),iern(6)
+      data iern/11,17,211,214,212,215/
       namelist/waeic/mst,ndep,pob,eicmax,por,poe,pos,exc,po,earncr
 c exemption amount for capital gains tax
       data std/250000d0,262000d0,270000d0,278000d0/
@@ -70,8 +72,11 @@ c Like the federal test, allow investment income at the limit.
 c Either spouse can satisfy the age test on a joint return.
 c Signed joint earned income determines federal EITC eligibility.
          call eicage(law,d,eicf)
-         earned=d(11)+d(17)+
-     &      (d(211)+d(214)+d(212)+d(215))/flate-.5d0*c(175)
+c Option 49 can leave one of these inputs out of federal earnings.
+         wftce=(/d(11),d(17),d(211)/flate,d(214)/flate,
+     &      d(212)/flate,d(215)/flate/)
+         where(iern.eq.int(extnd(49))) wftce=0d0
+         earned=sum(wftce)-.5d0*c(175)
 c The federal EIC table starts at $1. Allow for cancellation in
 c earnings (including the split wage step), preserving $.001 gaps
 c even with large offsets. Only earnings enter this tolerance.
@@ -95,6 +100,8 @@ c WAC 458-20-285(4), 10C-D: AGI limits eligibility. The refund
 c phases out on earned income.
             exc=max(0d0,earned-pos)
             po=exc*por
+c DOR ETA 3240: reductions are rounded to the nearest dollar.
+            if(int(extnd(88)).eq.1) po=anint(po)
             earncr=max(0d0,eicmax-po)
             if(int(extnd(30)).eq.148) write(*,wa48)
             if(fagi-poe.lt.-agitol) earncr=max(50d0,earncr)

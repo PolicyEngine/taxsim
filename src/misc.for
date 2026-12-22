@@ -754,14 +754,22 @@ c removed. nlaw restored option 49's input before calling statax.
       dimension d(255),c(255)
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
+      cleanfagi=fagibase(d,c,stflate(d))
+      end
+
+c The factor statax divides dollars by in a projected state year.
+      double precision function stflate(d)
+      implicit double precision(a-h,o-z)
+      dimension d(255)
+      common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
+     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       lawst=int(d(101))+int(extnd(79))
-      flate=1d0
+      stflate=1d0
       if(lawst.gt.2025) then
          lawf=lawst
          if(int(extnd(21)).gt.1) lawf=int(extnd(21))
-         flate=xndxa(lawf)/xndxa(2025)
+         stflate=xndxa(lawf)/xndxa(2025)
       endif
-      cleanfagi=fagibase(d,c,flate)
       end
 
 c The federal pass always uses nominal dollars, even if option

@@ -381,6 +381,16 @@ row for it by hand, or remove the routine if TAXSIM doesn't call it.
 5. Commit the source change, the new `tests/expected` files and the fragment
    together.
 
+Test income limits in whole cents. Where the law compares income with a limit
+or a step, round income to the nearest cent before the comparison, in the
+default mode and with option 88. One cent over the limit is over. Double
+precision arithmetic can put income a tiny fraction of a cent off, and no
+return shows less than a cent. Leave out the $.001 of dividends that TAXSIM
+adds to every return. Where a form rounds to whole dollars first, option 88
+follows the form. This rule covers the comparison only, not how to work out the
+tax or credit. The [1997–2023 Connecticut property tax credit](src/07ct77.for)
+and the [2020 Vermont renter rebate](src/46vt.for) are examples.
+
 Comparisons can run together. An update needs exclusive access to the snapshot
 set, so a conflicting run exits immediately. `--update` refuses symbolic links
 at `tests/expected` or anywhere inside it and hard-linked files in that tree.

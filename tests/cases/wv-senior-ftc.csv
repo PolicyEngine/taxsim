@@ -1,3 +1,4 @@
 taxsimid,year,state,mstat,page,sage,pwages,swages,idtl,opt1,opt1v
-# See tests/pending/wv/README-senior.md for the form lines and amounts.
+# FTC-1: $8,000 + $9,420 = $17,420, the inclusive 100% limit.
+# The credit offsets all $162.60 of tax (3% of $5,420).
 1,2021,49,2,70,60,8000,9420,2,30,1

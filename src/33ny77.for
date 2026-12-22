@@ -821,13 +821,16 @@ c recomputed federal AGI for NYS EIC
 c New York State AGI ----------------
 c NY Tax Law 612(c)(3-a), IT-201 line 29: age 59.5+, up to $20,000
 c per qualifying spouse from pensions included in federal AGI.
+c State and local government pensions were exempt before 1982 too,
+c but the pension inputs do not separate them.
       i49=int(extnd(49))
       pension=0d0
       if(i49.ne.20) pension=pension+d(20)
       if(i49.ne.72) pension=pension+d(72)
       pension=max(0d0,pension)
-      oldt=d(205).ge.59.5d0
-      olds=mst.eq.2.and.d(206).ge.59.5d0
+c Chapter 103 of the Laws of 1981 first applies in 1982.
+      oldt=law.ge.1982.and.d(205).ge.59.5d0
+      olds=law.ge.1982.and.mst.eq.2.and.d(206).ge.59.5d0
       pensub=0d0
       if(oldt.and.olds) then
          pensub=min(pension,40000d0)

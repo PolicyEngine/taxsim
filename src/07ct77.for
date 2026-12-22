@@ -761,8 +761,11 @@ c SN 2011(12), p. 3 increased the reduction per band.
          pct = min(1.d0,phrate*steps)
 c The table's last band ends the credit once it starts: the 10th
 c through 2010, the 7th from 2011. Fractional bands stop there too.
-         if(law.le.2010.and.bands.gt.9.d0) pct = 1.d0
-         if(law.ge.2011.and.bands.gt.6.d0) pct = 1.d0
+c Test it in whole cents: sums of cents can land just over a limit.
+         blast = 6.d0
+         if(law.le.2010) blast = 9.d0
+         if(anint(100.d0*agix).gt.100.d0*(phse+blast*width))
+     &      pct = 1.d0
 c 1998 CT-1040, p. 22. SN 2003(21) ended the $100 exclusion.
          phbase = pcred
          if(law.le.2002) phbase = max(0.d0,pcred-100.d0)

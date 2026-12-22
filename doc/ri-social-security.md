@@ -23,10 +23,13 @@ eligible returns. Otherwise the subtraction is zero.
 **Ages.** TAXSIM compares each year-end age (`page`, and `sage` on a joint
 return) with the age in the table, counting fractional years. It assumes
 no extra months beyond the age supplied. This can miss eligible birthdays
-in the cutoff year, including January 1. A whole age of 65 fails in 2016–20.
-In 2021–25 a whole age of 66 fails and 67 qualifies. A missing age cannot
-establish eligibility. Option 30 adds .9999 to each age, as the pension test
-does from 2022, so a whole age of 66 qualifies in 2021–25 and 65 still fails.
+in the cutoff year, including January 1. A whole age of 65 fails in every
+year, and 67 qualifies. A whole age of 66 qualifies in 2016–21. In 2021 the
+law takes people born by November 1, 1955, ten of the twelve birth months. In
+2022–25 a whole 66 fails by default, though people born early in the year
+qualify: eight months in 2022, six in 2023, four in 2024 and two in 2025.
+Option 30 passes ages of 66 and over in every year. A missing age cannot
+establish eligibility.
 
 **Share.** Lines 8–13 apply the eligible share to federally taxable Social
 Security. An eligible individual or a couple who both qualify use 1.0000.

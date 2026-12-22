@@ -86,7 +86,8 @@ taxsimid,year,state,mstat,page,sage,pwages,gssi,idtl,opt1,opt1v
 83,2020,40,1,65,0,50000,20000,2,30,1
 # 2021-25 need 66 years plus 2, 4, 6, 8 or 10 months, respectively.
 # Each year tests an insufficient age followed by one that qualifies.
-# Option 30 adds .9999 to each age, so both rows qualify under it.
+# A whole age of 66 passes in 2021 (row 84), when ten birth months in
+# twelve qualify. Option 30 passes 66 and over in every year.
 84,2021,40,1,66,0,50000,20000,2,0,0
 85,2021,40,1,66,0,50000,20000,2,30,1
 86,2021,40,1,66.25,0,50000,20000,2,0,0
@@ -117,3 +118,8 @@ taxsimid,year,state,mstat,page,sage,pwages,gssi,idtl,opt1,opt1v
 # No modification before 2016.
 110,2015,40,1,68,0,50000,20000,2,0,0
 111,2015,40,1,68,0,50000,20000,2,30,1
+# In 2021 66 and one month is too young. Option 30 still refuses 65.
+112,2021,40,1,66.1,0,50000,20000,2,0,0
+113,2022,40,1,65.5,0,50000,20000,2,30,1
+114,2025,40,1,65.99,0,50000,20000,2,30,1
+115,2021,40,2,60,66,60000,20000,2,0,0

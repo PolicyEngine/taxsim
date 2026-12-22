@@ -4,7 +4,7 @@ c check all last entries and return las to 1
 c so far only eitcr has been updated per str. drf 28sep2024                                 
       implicit double precision(a-h,o-z)
       parameter(last=2025,las=2)
-      logical in
+      logical in,okage
       common/data51/d51
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
      &earncr,credit,rt,taxbc,rebate,solcrd,ctc,gcred,amt,fedtax,
@@ -212,12 +212,15 @@ c thresholds are rounded independently each year.
 c Social Security worksheet lines 5-13. For one eligible spouse
 c attribute the combined benefits to that spouse (full share).
       if(law.ge.2016.and.c(79).gt.0d0) then
+c In 2021 the age is 66 and two months. A whole age of 66 passes,
+c since ten of the twelve birth months qualify. Option 30 takes 66.
          ssage=66d0
-         if(law.eq.2021) ssage=66d0+2d0/12d0
-c Option 30 allows for a birthday early in the year, as from 2022.
-         if(extnd(30).gt.0) ssage=ssage-.9999d0
+         if(law.eq.2021.and.extnd(30).le.0) ssage=66d0+2d0/12d0
+         okage=d(205).ge.ssage.or.d(205).eq.66d0
+         if(mst.eq.2.and.(d(206).ge.ssage.or.d(206).eq.66d0))
+     &      okage=.true.
          iss=int(filing(mst,1.,2.,1.,3.))
-         if(d(205).ge.ssage.or.(mst.eq.2.and.d(206).ge.ssage)) then
+         if(okage) then
             if(fagi-tssi(iss,law).lt.-agitol) agi=agi-c(79)
          endif
       endif
@@ -633,9 +636,9 @@ c RI Tax Rate Schedules for all filing statuses.
       fagi=cleanfagi(d,c)
 c Line 5 requires 66 years plus 4, 6, 8 or 10 months at year end.
 c Lines 8-13: assign all benefits to the sole qualifying spouse.
-c Option 30 allows for a birthday early in the year, as below.
+c Option 30 allows for a birthday early in the year: 66 passes.
       ssage=66d0+2*(law-2020)/12d0
-      if(extnd(30).gt.0) ssage=ssage-.9999d0
+      if(extnd(30).gt.0) ssage=66d0
       iss=int(filing(mst,1.,2.,1.,3.))
       ssat=0d0
       ssas=0d0

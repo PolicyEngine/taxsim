@@ -118,11 +118,11 @@ The other Delaware marginal changes use §1102 above. Virginia uses
 
 | Snapshot and IDs | Change and check |
 |---|---|
-| de-business-loss-1985 and de-business-loss-order, 1 in each | The joint limit falls from $2,000 to $1,000. Taxable rises to $27,400. At 7.7% tax rises $77 to $1,655.80. The joint bracket replaces 1.2%. |
-| de-business-loss-1985, 2 | Two $500 deductions reduce separate tax by $107 at 10.7%, to $7,540.60. Federal tax rises $48.15 at [45%](https://www.irs.gov/pub/irs-prior/i1040--1985.pdf#page=43). |
-| de-business-loss-order, 2 | The same deductions save $88 at 8.8%, to $6,455.20. Federal tax rises $30.80 at [35%](https://www.irs.gov/pub/irs-prior/i1040--1987.pdf#page=47). |
+| de-business-loss-1985 and de-business-loss-order, 1 in each | The joint limit falls from $2,000 to $1,000. Taxable rises to $27,400. At 7.7% tax rises $77 to $1,656.80. The joint bracket replaces 1.2%. |
+| de-business-loss-1985, 2 | Two $500 deductions reduce separate tax by $107 at 10.7%, to $7,542.60. Federal tax rises $48.15 at [45%](https://www.irs.gov/pub/irs-prior/i1040--1985.pdf#page=43). |
+| de-business-loss-order, 2 | The same deductions save $88 at 8.8%, to $6,457.20. Federal tax rises $30.80 at [35%](https://www.irs.gov/pub/irs-prior/i1040--1987.pdf#page=47). |
 | de-business-loss-rate, 926 | A $100 smaller deduction adds $5.10 to tax. Unrounded taxable income is $5,999.999. The next cent spans 5.1% and 5.9%, giving 5.82% in place of 4.59%. |
-| de-business-loss-rate, 925 | A $1,000 smaller deduction raises taxable income to $18,400. At 6.9% tax rises $69 to $1,000.60. |
+| de-business-loss-rate, 925 | A $1,000 smaller deduction raises taxable income to $18,400. At 6.9% tax rises $69 to $1,001.60. |
 | de-business-loss-rate, 924 | Joint taxable income is zero. Only the bracket changes, from 1.6% to 1.2%. |
 | dep-filers-ct-de-hi-id, 812 | At $10,000 the joint limit binds. The next cent is fully taxable, so 6.93% becomes 7.7% and the bracket is 7.7%. |
 | va-itemizer-boundaries, 903, 910, 911, 912 | Only the bracket changes from 2% to 5.75%. Joint taxable incomes are $84,456, $86,428, $82,156 and $82,156. |

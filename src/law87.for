@@ -30,7 +30,7 @@ c Real property taxes paid before the itemized inputs are cleared.
       common/data51/d51
       common/comexe/isexe,agevars,depvars,ispuf
 c Rate before credits, and whether credits use up the tax.
-      common/befcrd/rtpre,spent
+      common/befcrd/rtpre,rtreg,rtamt,spent
       logical spent
       common /newshr/                                                           
      &tax,agi,zbr,divall,fullcg,  capgn,capded,schede,coeff,retlim,             
@@ -2184,6 +2184,8 @@ c Investment interest is on line 6a here and Form 8960 line 9a.
          taxaft = max(0.0d0,taxbc-credit)+almtax                                       
       endif
       rtpre = rrate + reic
+      rtreg = rrate
+      rtamt = ralm
       spent = .false.
       if(lawyr.lt.1998) then
 c While regular tax less credits is below tentative minimum tax,
@@ -2436,11 +2438,13 @@ c at one cent more primary wages, holding the state deduction fixed.
       common /newshr/ c(255)
       dimension d(255),wages(255),base(255)
       parameter (step=.01d0)
-c This probe must not leave its own rate before credits behind.
-      common/befcrd/rtpre,spent
+c This probe must not leave its own rates before credits behind.
+      common/befcrd/rtpre,rtreg,rtamt,spent
       logical spent,spent0
       base = c
       rtpre0 = rtpre
+      rtreg0 = rtreg
+      rtamt0 = rtamt
       spent0 = spent
       call actcprobe(d,lawyr,step,wages,c)
 c Apply option 49 after payroll, as on the base return.
@@ -2453,6 +2457,8 @@ c Apply option 49 after payroll, as on the base return.
          call law24(wages,lawyr)
       endif
       rtpre = rtpre0
+      rtreg = rtreg0
+      rtamt = rtamt0
       spent = spent0
 c In 1998-2000 AMT can reduce the table EIC and thereby raise
 c the payroll limit on Form 8812. Measure both and their net

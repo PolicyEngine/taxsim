@@ -6,7 +6,7 @@ c so far only eitcr has been updated per str. drf 28sep2024
       parameter(last=2025,las=2)
       logical in,okage
       common/xcom/x(55)
-      common/befcrd/rtpre,spent
+      common/befcrd/rtpre,rtreg,rtamt,spent
       logical spent
       common/data51/d51
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
@@ -266,8 +266,12 @@ c Once credits use up the tax, c(72) lacks the rate before them.
            fedrate=fedrate-c(114)
            if(spent) fedrate=rtpre
         endif
-        if(in(int(d(101)),2020,2021).and.extnd(22).eq.0d0)
-     &     fedrate=fedrate-c(187)
+c From 2001 c(72) also has rates of credits and taxes outside the
+c base, so start from regular tax. c(118) is the EIC slope.
+        if(int(d(101)).ge.2001) then
+           fedrate=rtreg
+           if(law.ge.1979) fedrate=fedrate+c(118)
+        endif
         rt=rate(law)*(fedrate/100d0)
 
 c tax before credits less foreign tax credit, credit for child and dependent    
@@ -298,6 +302,7 @@ c Use its rate from law79 while there is still state tax to pay.
 c 44-30-2(a)(1)(iv): 1992 liability above $15,000 at 29.75%
         if(law.eq.1992) statax=.275d0*min(fedtax,15000d0)
      &    +.2975d0*max(0d0,fedtax-15000d0)
+        if(law.eq.1992.and.fedtax.gt.15000d0) rt=.2975d0*fedrate/100d0
 c 44-30-2(a)(1)(v): 1993 schedules by federal income tax liability
         if(law.eq.1993) then
           j93=1
@@ -306,10 +311,13 @@ c 44-30-2(a)(1)(v): 1993 schedules by federal income tax liability
           if(mst.eq.4.or.mst.eq.7) j93=4
           if(fedtax.gt.r93top(j93)) then
             statax=r93pay(2,j93)+.2505d0*(fedtax-r93top(j93))
+            rt=.2505d0*fedrate/100d0
           elseif(fedtax.gt.r93mid(j93)) then
             statax=r93pay(1,j93)+.2755d0*(fedtax-r93exc(j93))
+            rt=.2755d0*fedrate/100d0
           elseif(fedtax.gt.15000d0) then
             statax=4125d0+.32d0*(fedtax-15000d0)
+            rt=.32d0*fedrate/100d0
           endif
         endif
       else if(law.ge.2001.and.law.le.2010) then                                 

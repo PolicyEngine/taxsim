@@ -1,0 +1,1 @@
+Rhode Island's and Vermont's bracket rates through 2000 leave out federal credits and rebates when option 79 pairs them with a later federal year, and Rhode Island's follow its higher 1992 and 1993 rates.

@@ -27,14 +27,14 @@ c 7.5% floor with other costs. Otherwise deduct them in full.
          statec(2)=c(2)-premium-max(0d0,care-flooramt)
       endif
       if(law.le.2020) then
-         call ohtax77(d,statec,statax,law)
+         call ohtax77(d,statec,statax,law,c(2))
       else
          call ohtax21(d,statec,statax,law)
       endif
       return
       end
 
-      subroutine ohtax77(d,c,statax,law)
+      subroutine ohtax77(d,c,statax,law,fedagi)
 c rates from 
       implicit double precision (A-H,O-Z)                                       
       parameter(last=2025,las=1)
@@ -219,10 +219,11 @@ c before the business income deduction (IT 1040 instructions, page 5).
       businc = 0.                                                               
       statb = 0.                                                                
       if(law.ge.2013) then                                                      
-c Schedule IT BUS nets losses against income and leaves out
-c nonbusiness income (nonprop). The net stops at federal AGI.
+c Form IT SBD (2013-14) and Schedule IT BUS net losses against
+c income and leave out nonbusiness income (nonprop). The net stops
+c at federal AGI. c(2) here is already less medical costs.
          businc=d(17)+c(8)+d(211)+d(212)+d(214)+d(215)
-         businc=max(0d0,min(businc,c(2)))
+         businc=max(0d0,min(businc,fedagi))
          busded = max(0d0,pc13(law)*businc)             
          busded = min(busded,ph13(law)/sep)
          agi = max(0d0,agi - busded)

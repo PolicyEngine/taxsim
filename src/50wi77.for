@@ -13,6 +13,7 @@
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       common/xcom/x(55)
       common/mtrstep/fdiff,mtr
+      common/amtsepa/amtadd
       double precision rise94(3),fall94(3)
       double precision hc(255),pay(255)
       logical recalcse,dup89,roundh,wihage
@@ -360,7 +361,7 @@ c row so equality at a breakpoint selects the next $100 band.
      &             1.e20, 3400.0d0, 3400.0d0/                                   
       data aif/ 1.0d0, 1.10d0, 1.20d0, 4*1.30d0 /                               
       data ltg
-     & /.5d0, 4*.6d0, .4d0, .2d0, 3*.0d0, 22*.4d0,13*.3d0,.3d0/               
+     & /.5d0, 4*.6d0, .4d0, .2d0, 3*.0d0, 22*.6d0,13*.3d0,.3d0/
       data rmax/ 4*149.d0,3*99.d0,158.0d0, 138.0d0, 170.0d0, 9*200.0d0,         
      & 350.0d0,.0d0,22*300.0d0,300.d0/                                                 
 c Homeowners School Property Tax Credit Table
@@ -1190,7 +1191,8 @@ c for years before 1989 EIC was non-refundable
          earncrn=0
          earncrr=earncr
       endif
-      refno=twocrd+xcred+exempc+chcr+spcred+wcred+earncrn
+      refno=xcred+exempc+chcr+spcred+wcred+earncrn
+      if(law.lt.1987) refno=refno+twocrd
       statax=max(0d0,statax-refno)  
 
 c Additional Taxes                                                              
@@ -1204,29 +1206,31 @@ c Wisconsin eliminates AMT, effective for tax years beginning after December 31,
       else if(law.eq.1986) then                                                 
         amt=max(0.0d0,.55*c(70))                                           
       else if(law.ge.1987.and.law.le.2018) then                                 
-c Schedule MT uses the same UI and retirement adjustments.
-        alminy = c(69)-d(22)-c(79)+uirest-retded
-        if(ui.gt.0.d0) alminy = alminy - ui + uitax
-c capital gain subtraction                                                      
-        if(d(68).ge.0.) then                                                 
-         alminy = alminy +(ltg(law)*max(d(70),0.0d0))                        
-        else if(d(68).lt.0) then                                             
-         alminy = alminy +(ltg(law)*max(d(70)+d(68),0.0d0))               
-        endif                                                                   
-        if(mar.eq.1) then                                                       
-          phsout = .25*max(0.0d0,alminy-almphs(law))                            
-          alminy = alminy-max(0.0d0,alms(law)-phsout)                           
-        else if(mar.eq.2) then                                                  
-          phsout = .25*max(0.0d0,alminy-(almphm(law)/sep))                      
-          alminy = alminy-max(0.0d0,almm(law)-phsout)                           
-        endif                                                                   
-c amt -tentative minimum tax                                                    
-        amt = alminy*.065
-      endif                      
+c Schedule MT, and 1987 Act 27: federal AMTI before the addition
+c for separate filers, plus Wisconsin's changes to AGI. Federal
+c AMTI already leaves out the state refund.
+        alminy = c(69)+(agi-c(2))+refund
+        if(int(d(101)).ge.1990) alminy = alminy-amtadd
+        if(mar.eq.1) then
+          phsout = .25d0*max(0.0d0,alminy-almphs(law))
+          alminy = alminy-max(0.0d0,alms(law)-phsout)
+        else
+c A separate return has half the joint amounts. From 1990 it also
+c adds a quarter of AMTI over the income where they run out.
+          if(sep.eq.2.and.law.ge.1990) alminy = alminy+
+     &       min(almm(law)/2,.25d0*max(0d0,
+     &       alminy-almphm(law)/2-2*almm(law)))
+          phsout = .25d0*max(0.0d0,alminy-almphm(law)/sep)
+          alminy = alminy-max(0.0d0,almm(law)/sep-phsout)
+        endif
+        amt = alminy*.065d0
+      endif
 
-c alternative minimum tax through 2018                                          
-      amt = max(0.0d0,amt - statax)                                             
-      statax = statax+amt   
+c The minimum tax is the part above the regular tax.
+      amt = max(0.0d0,amt - statax)
+      statax = statax+amt
+c From 1987 the married couple credit comes after it.
+      if(law.ge.1987) statax = max(0d0,statax-twocrd)
 c IRA, other retirement plans, MSA's penalties                                  
       iratax=0.0d0                                                              
       if(law.ge.1984) iratax = .33*d(42)                                     

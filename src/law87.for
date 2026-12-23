@@ -13,6 +13,7 @@ c
       implicit double precision (A-H,O-Z)                                       
       parameter(last=2024)
       logical amt0102,pepsteps,careprobe,overcent
+      common/amtsepa/amtadd
       common/mtrstep/fdiff,mtr
       integer mpep
       double precision pepmin(2006:2009)
@@ -1152,11 +1153,13 @@ c Alternative tax net operating loss deduction
             alminy = max(0.0d0,alminy - d(166))                              
        endif                                                                    
       endif                                                                     
-c Separate return: additional income 1990 +                                     
-      if(lawyr.ge.1990) then                                                    
-        if(sepret.eq.2)                                                         
-     &  alminy = alminy + min(almspr,.25*max(0.0d0,alminy-amtsp))               
-      endif                                                                     
+c Separate return: additional income 1990 +. Wisconsin's Schedule
+c MT starts from the amount before it.
+      amtadd=0d0
+      if(lawyr.ge.1990.and.sepret.eq.2) then
+        amtadd = min(almspr,.25d0*max(0.0d0,alminy-amtsp))
+        alminy = alminy+amtadd
+      endif
       if(almnpx.eq.1.0d0) alminy=max(0.0d0,alminy-amex)                         
       if(extnd(68).ne.0) alminy = max(0.0d0,alminy + extnd(68))                 
 c QBI deduction starts in 2018                                                  

@@ -1,1 +1,1 @@
-Wisconsin now uses corrected brackets from 2009, applies the printed tax table with options 88 and 30, and reports minimum tax added in 1987–2018.
+Wisconsin: corrects the tax brackets for 2009–2025, leaves 60% of long-term gains out of income for 1987–2008, works out the 1987–2018 minimum tax as Schedule MT does and prints it in `samt`, and uses the printed tax table below $100,000 with options 88 and 30 from 2009.

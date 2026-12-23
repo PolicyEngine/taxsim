@@ -277,6 +277,7 @@ ortax	38or.for
 ortax22	38or.for
 ortax77	38or.for
 patax	39pa.for
+ribase	40ri.for
 risteps	40ri.for
 ritax	40ri.for
 ritax22	40ri.for
@@ -293,6 +294,7 @@ utphase	45ut.for
 uttax	45ut.for
 uttax21	45ut.for
 uttax77	45ut.for
+vtbase	46vt.for
 vtdeductions	46vt.for
 vttax	46vt.for
 vttax22	46vt.for
@@ -438,6 +440,7 @@ actclim	misc.for
 agimill	misc.for
 amax	misc.for
 blocexe	misc.for
+centrate	misc.for
 childtol	misc.for
 chmax	misc.for
 cleanfagi	misc.for
@@ -482,6 +485,7 @@ test	misc.for
 testeic	misc.for
 testfullret	misc.for
 testtminus	misc.for
+wagestep	misc.for
 wcent	misc.for
 bandtop	misc.for
 pickrt	misc.for

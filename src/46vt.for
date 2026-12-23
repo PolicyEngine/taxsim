@@ -46,7 +46,8 @@ c 2024 estimates for ntab, erate, tab23[sjh], ssbx.
       logical in,isexe,agevars,depvars,ispuf
       common/comexe/isexe,agevars,depvars,ispuf
       double precision mill
-      dimension d(255),c(255),crlw82(2,11),crlw77(2,11)                 
+      dimension d(255),c(255),crlw82(2,11),crlw77(2,11)
+      dimension fedby(255,-1:2),shares(-1:2)
       double precision lowcr                                                    
       dimension yl(1986:2022),young(2000:2022),aif(2002:2008)                   
       dimension tab77(2,7),rate(1977:2000),ntab(1977:last),tab85(2,9)           
@@ -220,12 +221,13 @@ c
       rt = 0.                                                                   
       taxinc=c(29)
       if(law.le.2000) then                                                      
-          adj=c(53)+c(54)+d(33)                                         
-c IN-111 starts with federal tax after surtaxes and gain rates.
-c AMT is separate from tax before credits even in 2000.
-          base=c(28)
-          if(law.ge.1988) base=c(52)
-          taxinc=max(0.0d0,base+c(70)+d(39)+d(42)-adj)
+          taxinc=vtbase(law,d,c)
+c Change in that base for another cent of wages
+          call wagestep(d,fedby)
+          do i=-1,2
+            shares(i)=vtbase(law,d,fedby(1,i))
+          enddo
+          fedrt=centrate(shares)
       else if(in(law,2001,2017)) then                                 
           taxinc=c(29)                                                        
           if(in(law,2002,2007)) then 
@@ -274,17 +276,9 @@ c Social Security Exemption Worksheet
 
       if(law.le.1990.or.(law.ge.1994.and.law.le.2000)) then                     
          statax = taxinc*rate(law)                                              
-         rt=rate(law)*c(66)/100
-c c(72) adds the 1988-90 surtaxes, AMT and EIC to the bracket.
-c It also holds the child tax credit, which Vermont doesn't take.
-         if(law.ge.1988) rt=rate(law)*c(72)/100d0
-         if(c(81).gt.0d0) rt=rate(law)*(c(66)+c(118))/100d0
-      else if(law.ge.1991.and.law.le.1993) then                                 
+         rt=rate(law)
+      else if(law.ge.1991.and.law.le.1993) then
         call look(tab91,taxinc,3,n,statax,1.0d00,0.0d0,rt,d)
-c The table taxes federal tax, so scale by the federal rate.
-        fedrt=c(72)-c(187)
-        if(c(81).gt.0d0) fedrt=c(66)+c(118)
-        rt=rt*fedrt/100d0
       else if(law.eq.2001) then                                                 
         if(mst.eq.1) then                                                       
           call look(tab01s,taxinc,5,n,statax,1.0d00,0.0d0,rt,d)              
@@ -367,6 +361,13 @@ c The table taxes federal tax, so scale by the federal rate.
         endif     
       endif                  
                                               
+c Through 2000 rt is so far the share of federal tax. From 1988
+c Vermont also pays its own percentage of the federal EIC.
+      if(law.le.2000) then
+         rt=rt*fedrt
+         if(law.ge.1988) rt=rt-erate(law)*centrate(fedby(59,:))
+         rt=twn(rt,-.99d0,9.99d0)
+      endif
 c If c2>$150k, enter the amount that is higher:    
 c 1) 3% of c(2) or                        
 c 2) tax calculated on Vermont Taxable Income applicable rate sch       
@@ -802,3 +803,16 @@ c only for Child care credit comparasing to have the amount in /calc/
       if(int(extnd(30)).eq.146) write(*,vt46)
       return                                                                    
       end                                                                       
+
+      double precision function vtbase(law,d,c)
+c Federal tax that Vermont took a share of through 2000. IN-111
+c starts with federal tax after surtaxes and gain rates.
+c AMT is separate from tax before credits even in 2000.
+      implicit none
+      integer law
+      double precision d(255),c(255)
+      vtbase=c(28)
+      if(law.ge.1988) vtbase=c(52)
+      vtbase=vtbase+c(70)+d(39)+d(42)-(c(53)+c(54)+d(33))
+      vtbase=max(0d0,vtbase)
+      end

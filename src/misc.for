@@ -1836,3 +1836,47 @@ c columns cost less, then report the higher column's, as look does.
       double precision rt,rth,rtw,joint,apart
       if(apart.lt.joint) rt=max(rth,rtw)
       end
+
+      subroutine wagestep(d,fed)
+c Federal results with one cent less of the primary earner's wages,
+c as they are, and with one and two cents more. Rhode Island and
+c Vermont taxed a share of federal tax through 2000, so their
+c bracket rates need the change in it. No federal rate has just the
+c taxes and credits they count. The state tax deduction stays as
+c it is.
+      implicit double precision(a-h,o-z)
+      common/newshr/c(255)
+      common/cficachg/foasdi,femtx
+      dimension d(255),fed(255,-1:2),wages(255),saved(255)
+      parameter(step=.01d0)
+      lawyr=int(d(101))
+      saved=c
+      boasdi=foasdi
+      bemtx=femtx
+      do i=-1,2
+        wages=d
+        wages([11,85,159])=d([11,85,159])+i*step
+        call nlaw_salt(wages,lawyr,saved(208))
+        fed(:,i)=c
+      enddo
+      foasdi=boasdi
+      femtx=bemtx
+      c=saved
+      end
+
+      double precision function centrate(x)
+c Change per dollar over the next cent, from wagestep's results.
+c If the cent before or after has the same rate, no printed step,
+c limit or bracket edge falls inside it. Past a step or limit, use
+c the cent after. If an edge splits the cent, its rate is a blend of
+c the two beside it, so use the nearer. The last digits of the
+c differences are noise that could move a rate that ends in a five.
+      implicit none
+      double precision x(-1:2),r(3)
+      r=anint((x(0:2)-x(-1:1))*1d8)/1d6+0d0
+      centrate=r(2)
+      if(min(abs(r(2)-r(1)),abs(r(2)-r(3))).lt.1d-4) return
+      centrate=r(3)
+      if(r(2).gt.min(r(1),r(3)).and.r(2).lt.max(r(1),r(3)).and.
+     &   abs(r(2)-r(1)).lt.abs(r(2)-r(3))) centrate=r(1)
+      end

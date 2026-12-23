@@ -295,7 +295,7 @@ c         exemp=exemp+500*d(8)
            xmpdep = 1000.d0 - e88*agi/xmp(law2,1)*500.d0
         elseif(agi.le.xmp(law2,2)) then
            po = e88*(agi-xmp(law2,1))/(xmp(law2,2)-xmp(law2,1))
-           xmpdep = 500.d0*(1.d0-po)
+           xmpdep = 500.d0-200.d0*po
         else   
            xmpdep =  300.d0 
         endif

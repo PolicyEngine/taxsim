@@ -6,6 +6,8 @@ c so far only eitcr has been updated per str. drf 28sep2024
       parameter(last=2025,las=2)
       logical in,okage
       common/xcom/x(55)
+      common/befcrd/rtpre,spent
+      logical spent
       common/data51/d51
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
      &earncr,credit,rt,taxbc,rebate,solcrd,ctc,gcred,amt,fedtax,
@@ -259,10 +261,11 @@ c Convert federal percentage points to a fraction first.
 c This preserves the 7.215% rounding tie at 26% of 27.75%.
 c Federal marginal tax includes credits outside the RI base.
         fedrate=c(72)
-c c(72) lacks the phase-out once credits use up the tax.
-c c(112) is the rate cut from gifts at their income limit.
-        if(in(int(d(101)),1998,2000).and.c(114).gt.0d0)
-     &     fedrate=max(fedrate-c(114),c(66)-c(112)+c(118))
+c Once credits use up the tax, c(72) lacks the rate before them.
+        if(in(int(d(101)),1998,2000)) then
+           fedrate=fedrate-c(114)
+           if(spent) fedrate=rtpre
+        endif
         if(in(int(d(101)),2020,2021).and.extnd(22).eq.0d0)
      &     fedrate=fedrate-c(187)
         rt=rate(law)*(fedrate/100d0)

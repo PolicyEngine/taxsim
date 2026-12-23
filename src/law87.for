@@ -28,6 +28,9 @@ c
 c Real property taxes paid before the itemized inputs are cleared.
       common/data51/d51
       common/comexe/isexe,agevars,depvars,ispuf
+c Rate before credits, and whether credits use up the tax.
+      common/befcrd/rtpre,spent
+      logical spent
       common /newshr/                                                           
      &tax,agi,zbr,divall,fullcg,  capgn,capded,schede,coeff,retlim,             
      1iralim,ira,kghlim,keogh,ltg, dislim,adjust,drugs,hins,edical,             
@@ -2177,6 +2180,8 @@ c Investment interest is on line 6a here and Form 8960 line 9a.
       else                                                                      
          taxaft = max(0.0d0,taxbc-credit)+almtax                                       
       endif
+      rtpre = rrate + reic
+      spent = .false.
       if(lawyr.lt.1998) then
 c While regular tax less credits is below tentative minimum tax,
 c the next dollar bears the minimum tax rate plus any EIC slope.
@@ -2196,6 +2201,7 @@ c cannot unlock any more credit.
      &   ctcred+chcr+elder+edcred+d(34).ge.taxbca).or.
      & (lawyr.eq.2021.and.                                                      
      &   elder+edcred+d(34).ge.taxbca)) then                                 
+         spent = .true.
          credit = taxbca
          if(lawyr.ge.2000) rate = reic + raddcr + rdical                        
          if(lawyr.lt.2000) rate = reic + raddcr + ralm                          

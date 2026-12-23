@@ -318,7 +318,7 @@ c https://taxsim.nber.org/historical_state_tax_forms/HI/2015/n11ins.pdf
          if(fedagi.ge.phfagi) xitded=min(cap,xitded)
       endif
 c Act 22 (1982) shifts the old tables by the zero bracket
-c amount. Deduct only the excess here, then shift both lookups
+c amount. Deduct only the excess here, then shift the lookup
 c before splitting joint income. Keep reported taxinc intact.
       zba=0d0
       if(law.le.1986.and.law.ge.1982) then
@@ -395,6 +395,8 @@ c N-11 allows an extra cash deduction only for 2021.
              endif                                                              
              if(joint)statax=statax*2.
       endif     
+c The 1982-86 tables print a zero rate up to the zero bracket.
+      if(taxinc.lt.zba) rt=0d0
 c Net the gains included in AGI before nlaw restored option 49.
       altcg=d(70)
       if(int(extnd(49)).ne.68) altcg=altcg+min(0d0,d(68))
@@ -414,14 +416,16 @@ c HRS 235-51(f) leaves the brackets below 7.25% at ordinary rates.
       else
          brack=filing(mform,24000.,48000.,36000.,24000.)
       endif
-      if(altcg.gt.0d0.and.taxinc.gt.brack) then
+c Act 239 (1987) began the limit in 1987. Act 22 (1982) had none.
+      if(altcg.gt.0d0.and.taxinc.gt.brack
+     &   .and..not.in(law,1982,1986)) then
 c Keep the bracket on actual taxable income for v41.
            regrt=rt
 c non-gain taxable income                                                       
            taxyng=max(brack,max(0d0,taxinc-altcg))
            taxycg=max(0d0,taxinc-taxyng)
 c The Hawaii capital gains tax on real estate is 7.25%                          
-           taxy=max(0d0,taxyng-zba)
+           taxy=taxyng
            if (mrate.eq.4.or.mrate.eq.7) then
              if(law.le.1986)then                                                
               call look(htab77,taxy,12,n,statng,1.0d00,0.0d0,rt,d)

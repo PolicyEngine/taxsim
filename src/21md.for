@@ -28,6 +28,11 @@ c No age increment on separate returns.
          if(law.eq.2018) threshold=5d0
       elseif(d(2).eq.2d0) then
          threshold=2*threshold+d(9)*limits(4,law)
+      elseif(d(2).eq.4d0.and.mstsurv(int(d(2))).eq.5) then
+c Form 502 has a separate survivor threshold before 2018.
+         threshold=2*threshold
+         if(law.eq.2017) threshold=16750d0
+         if(d(205).ge.65d0) threshold=threshold+limits(4,law)
       else
          if(d(2).eq.4d0) threshold=limits(2,law)
          if(d(205).ge.65d0) threshold=threshold+limits(3,law)
@@ -696,7 +701,9 @@ c Worksheet 14A starts with Schedule A after the federal limit.
 c Use federal AGI before Maryland subtractions. c(35) excludes
 c medical, investment interest, casualty and gambling losses.
             base14=fagimd(d,c,law)
-            call peaselimit(int(d(101)),mst,base14,c(35),cut,cap)
+            msch=mst
+            if(law.ge.2013) msch=mstsurv(mst)
+            call peaselimit(int(d(101)),msch,base14,c(35),cut,cap)
             feditems=c(30)-cut
             if(extnd(61).gt.0d0) feditems=min(feditems,extnd(61))
 c Remove income tax, retaining elected sales tax. From 1993

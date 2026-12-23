@@ -254,7 +254,10 @@ c A taxpayer can elect to use the standard deduction even he uses
 c itemized deductions in the Federal law.                                       
 c EXEMPTIONS                                                                    
       num=int(c(68))                                                       
-      if(law.eq.1989)num=num+int(d(9))                                       
+      if(law.ge.1989.and.law.le.1995) then
+         if(d(205).ge.60d0) num=num+1
+         if(mst.eq.2.and.d(206).ge.60d0) num=num+1
+      endif
       exemp = 0.                                                                
       if(law.le.1987) then                                                      
 c Former 1107(b) allows the federal tax deduction even for a

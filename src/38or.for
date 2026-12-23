@@ -1,6 +1,6 @@
       subroutine ortax77(d,c,statax,law,upper,cap)
 c 2024 rates https://or-us.icalculator.com/income-tax-rates/2024.html
-c guessed fed,xcred,surtax,aifst,eicr
+c guessed fed,xcred,surtax,eicr
       implicit double precision (A-H,O-Z)
       dimension upper(25)
       logical isexe,agevars,depvars,ispuf
@@ -29,7 +29,7 @@ c guessed fed,xcred,surtax,aifst,eicr
       dimension xmp(1977:1982),fed(1977:last),xcred(1983:last),                 
      &xcrmin(2007:2012)                                                         
       dimension surtax(1977:last),old(1:7)                                      
-      dimension stand(1:7), stand02(1:7),aifst(2002:last)                       
+      dimension stand(1:7)                       
       dimension unex(1:7), care(2,1:7),aif13(2013:2017),t12(2,2011:2019)        
      &,t05(2,2004:2007),t09(2,2008:2010),tm13(3,2013:2019)                      
       dimension fam97(8,6),aifam(1997:2015),fam(2,7),                           
@@ -95,11 +95,6 @@ c Table 7 in 2022 instructions. Younger than 3 not modeled.
       data aif13/1.0d0,1.0168d0,1.033d0,1.0376d0,1.046d0/                       
       data child/                                                               
      &        14*2400.0d0,14*3000.0d0/                                          
-      data aifst/                                                               
-     &     1.0d0, 1.02d0  , 1.05d0 , 1.0800d0, 1.122d0, 1.1128d0,               
-     &  1.1370d0, 1.1860d0, 1.189d0, 1.2073d0, 1.235d0, 1.2683d0,               
-     &  1.2900d0, 1.3079d0, 1.314d0, 1.3260d0, 1.350d0, 1.3841d0,               
-     &  1.4116d0, 1.4300d0, 1.480d0, 1.5884d0, 1.67967,las*1.72866/     
       data wfei/                                                                
      &     2*6000.0d0,  6150.0d0,  6300.0d0,  6550.0d0,  6500.0d0,              
      &       6600.0d0,  6750.0d0,  6900.0d0,  7100.0d0,2*7550.0d0,              
@@ -220,17 +215,18 @@ c "this is your exemption credit"
       data unex/20000.0d0, 25000.0d0, 3*20000.0d0, 0.0d0, 20000.0d0/            
       data stand/1800.0d0, 3000.0d0, 1500.0d0, 2640.0d0, 3000.0d0,              
      & 1500.0d0, 2640.0d0/                                                      
-c Standard Deduction is Table 6 in 2022
-c https://digitalcollections.library.oregon.gov/nodes/view/252888
-      data stand02/                                                             
-     &     1640.0d0, 3280.0d0, 1640.0d0, 2640.0d0, 3280.0d0, 1640.0d0,          
-     &     2640.0d0/       
-c Form 40 single standard deduction, the dependent worksheet cap.
       common/xcom/x(55)
-      dimension depcap(2002:2021)
-      data depcap/
-     2 1640,1670,1720,1770,1840,1825,1865,1945,1950,1980,
-     2 2025,2080,2115,2145,2155,2175,2215,2270,2315,2350/
+c ORS 316.695(1)(c): single or separate, joint or surviving spouse,
+c and head of household. Printed amounts, except 2011 and 2012, which
+c follow the statute's index (12 months to August over second quarter
+c 2002, each increase rounded down to $5).
+      dimension basic(3,2002:2021)
+      data basic/
+     2 1640,3280,2640, 1670,3345,2695, 1720,3445,2770, 1770,3545,2855,
+     2 1840,3685,2965, 1825,3650,2940, 1865,3735,3005, 1945,3895,3135,
+     2 1950,3900,3140, 1980,3960,3185, 2025,4055,3265, 2080,4160,3345,
+     2 2115,4230,3405, 2145,4295,3455, 2155,4315,3475, 2175,4350,3500,
+     2 2215,4435,3570, 2270,4545,3655, 2315,4630,3725, 2350,4700,3780/
       data old/ 1200.0d0, 2*1000.0d0, 1200.0d0, 2*1000.0d0,1200.0d0/            
       data care/ 5000.0d0, .30d0, 10000.0d0, .150d0, 15000.0d0,                 
      & .080d0, 25000.0d0, .060d0,                                               
@@ -323,27 +319,24 @@ c The subtraction is limited by the AGI phaseouts
          fedlim=max(0.d0,fedlim-fedpo)
       endif
       fedtax=twn(fedtax,0.0d0,fedlim)                
-c Standard Deduction                                                            
+c Standard Deduction. From 2022 it is in ortax22.
+c The reader converts surviving spouses with children to heads. Here
+c they get the joint amounts.
+      kst=mst
+      if(x(4).eq.5) kst=5
       if(law.le.1986) then                                                      
         stded=twn(.13*agi,1050.0d0/sep,1500.0d0/sep)                            
       else if(law.ge.1987.and.law.le.2001) then                                 
-        stded=stand(mst)+((d(9)+d(10))*old(mst))                          
-        if(d(7).lt.1.)stded=500.0d0                                          
-      else if(law.ge.2002) then                                                 
-        if(d(105).gt.0) then
-           stded=ordepstd(law,d,c,depcap(law))
-c The reader converts surviving spouses with children to heads.
-        else if(mst.eq.2.or.mst.eq.5.or.x(4).eq.5) then
-           stded=2*depcap(law)
-        else if(mst.eq.4.or.mst.eq.7) then
-c OR-40 Table 6 (2021). Keep indexing earlier household amounts.
-           stded=stand02(mst)*aifst(law)
-           if(law.eq.2021) stded=3780d0
-        else
-           stded=depcap(law)
-        endif
-        stded=stded+(d(9)+d(10))*old(mst)
-      endif                                                                     
+        stded=stand(kst)+(d(9)+d(10))*old(kst)
+        if(d(7).lt.1.)stded=500.0d0
+      else if(law.ge.2002) then
+        icol=1
+        if(kst.eq.2.or.kst.eq.5) icol=2
+        if(kst.eq.4.or.kst.eq.7) icol=3
+        stded=basic(icol,law)
+        if(d(105).gt.0) stded=ordepstd(law,d,c,stded)
+        stded=stded+(d(9)+d(10))*old(kst)
+      endif
 c State Tax Declaration Phaseout                                                
       tx = 0.d0                                                                 
       if(law.le.2013) then                                                      
@@ -941,8 +934,9 @@ c "this is your exemption credit"
       data xcred/                                                               
      2      219.0d0, 236.0d0, 249.0d0, 256.0d0/                      
 
+      common/xcom/x(55)
       dimension m123a(7)
-      data m123a/1,2,1,3,1,1,1/
+      data m123a/1,2,1,3,2,1,1/
 
 c Standard Deduction is Table 6 in 2022
 c https://digitalcollections.library.oregon.gov/nodes/view/252888
@@ -978,10 +972,12 @@ c use their full AGI and half the cap (OR-40 instructions, Table 4).
       fedtax=twn(fedtax,0.0d0,fedlim)                
 
 c Standard Deduction   
-      m123=m123a(int(d(2)))                                                         
+      kst=mst
+      if(x(4).eq.5) kst=5
+      m123=m123a(kst)
       stded=stdeda(m123,law)
       if(d(105).gt.0) stded=ordepstd(law,d,c,stded)
-      stded=stded+(d(9)+d(10))*old(mst)
+      stded=stded+(d(9)+d(10))*old(kst)
 
 c State Tax Declaration Phaseout                                                
       tx = 0                                                                 

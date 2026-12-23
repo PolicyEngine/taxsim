@@ -427,13 +427,11 @@ c Renter's Rebate Claim
      &    socsec(d,c,law)+max(0.0d0,d(12)+d(14)-10000)
           if(law.le.1997.and.d(9).gt.0.) then                                
 c Schedule HI-144 deducts $100 per personal exemption from 1996.
-             if(law.ge.1996) vthy=vthy-100d0*c(68)
+             if(law.ge.1996) vthy=max(0d0,vthy-100d0*c(68))
              frac = tablki(tab95,ntab(law),vthy,d)
-c Round only for the income limits. The phaseout lowers the cap.
-             vthyr=anint(vthy)
+c From $44,000 of income the phaseout lowers the cap.
              pcred=twn(ptax-frac*vthy,0d0,1500d0)
-             if(vthyr.gt.44000d0)
-     &          pcred=min(pcred,1500d0-.5d0*(vthyr-44000d0))
+             pcred=min(pcred,1500d0-.5d0*max(0d0,vthy-44000d0))
           else if(in(law,1998,1999)) then
              frac=tablki(tab98,ntab(law),vthy,d)
              pcred = max(ptax-frac*vthy,0.0d0)

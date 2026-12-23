@@ -672,7 +672,6 @@ c Prefer joint on numerical ties, then combined standard.
             taxinc=taxinh+taxinw
 c As in LOOK's separate calculation, report the higher bracket.
             rt=max(rh,rw)
-            if(law.ge.2018) rt=rate(law)
             stath=grossh
             statw=grossw
             taxbc=gross
@@ -715,8 +714,8 @@ c just below the next bracket, including the $75,000 break.
             enddo
          endif
       else
-         tax=rate(law)*amount
-         br=0d0
+         br=rate(law)
+         tax=br*amount
       endif
       end subroutine bracket
       end

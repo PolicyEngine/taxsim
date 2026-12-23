@@ -487,7 +487,8 @@ c on the age route so age and count routes agree.
          endif                                                                  
         else if(law.ge.2014) then                                               
 c flat 5.8% rate for 2014 and 5.75% rate for 2015 and 2016,5.499% for 2017      
-           statax = rt14(law)*taxinc
+           rt=rt14(law)
+           statax=rt*taxinc
         endif                                                                   
       endif                                                                     
                                                                                 
@@ -591,7 +592,7 @@ c Apply the household care credit once to the larger balance.
             if(staxh.gt.staxw)staxh = max(staxh-ecred,0.0d0)                    
             if(staxw.ge.staxh)staxw = max(staxw-ecred,0.0d0)                    
             statax = staxh+staxw                                                
-            rt = (hrt+wrt)/2.                                                   
+            rt=max(hrt,wrt)
         endif                                                                   
         statax = max(0.0d0,statax-ecred)                                        
         credit = credit + ecred                                                 
@@ -731,7 +732,8 @@ c Under option 79, apply the selected NC year's federal age rule.
       endif
       chded=childnc(chd22(1,1,mri),7,fedagi,tol,d)*nkid
       taxinc = max(0.d0,taxinc - chded)                                       
-      taxbc = rt14(law)*taxinc
+      rt=rt14(law)
+      taxbc=rt*taxinc
       statax=taxbc
 c Credits                                                                       
       credit = 0.                                                               

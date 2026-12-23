@@ -913,6 +913,7 @@ c Form 2 Schedule I, Part I, line 10 (2024) or 8 (2025).
       taxinc=max(0d0,agi-deduc-exemp-c(221)+sitadd-refund)
       mst=im1(d(7))
       if(int(d(2)).eq.4) mst=3
+      if(int(d(2)).eq.4.and.mstsurv(4).eq.5) mst=2
         
 c If ltcg>0 calculate tax on non-gain income and add tax on ltcg
 c lower rate on gains less than brk1.

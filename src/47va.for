@@ -653,9 +653,11 @@ c Virginia itemized deductions are less than the standard.
          stded=0d0
 c Part B must use the same dividend-free return for both
 c amounts, including any AGI-limited gifts and taxable benefits.
-         agithd=filing(mst,271700.,326050.,298850.,163025.)
+         agithd=filing(mstsurv(mst),271700.,326050.,298850.,
+     &                 163025.)
          if(law.eq.2021)
-     &      agithd=filing(mst,278450.,334150.,306300.,167075.)
+     &      agithd=filing(mstsurv(mst),278450.,334150.,306300.,
+     &                    167075.)
          if(in(law,1995,2009).or.in(law,2013,2017).or.
      &      law.ge.2019) then
             work=c
@@ -1306,7 +1308,7 @@ c Schedule A line 9 is exempt from the overall limitation.
 c Lines 17-18. Income tax cancels except for its share of the
 c overall reduction. Exempt expenses stay outside that ratio.
          xitded = xlin1+xlin2-stxinc
-         agithd = xphy(ixph(mst),law)
+         agithd = xphy(ixph(mstsurv(mst)),law)
          xlin3 = xlin1-d(168)
          if(fedagi.gt.agithd.and.xlin3.gt.0d0) then
             xlin9=min(.8d0*xlin3,.03d0*(fedagi-agithd))

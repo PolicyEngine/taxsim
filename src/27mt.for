@@ -457,9 +457,8 @@ c blindness and age exemptions apply to all years
       else
         tabt(2,7) = 6.9d0
       endif                                                                     
-c TAXSIM's $.001 dividend, unless option 49 left dividends out.
-      tiny=.001d0
-      if(d(12).eq.0d0.or.int(extnd(49)).eq.12) tiny=0d0
+c TAXSIM's $.001 dividend, if federal AGI still holds it.
+      tiny=agimill(int(d(101)))
       if(law.le.2004) then                                                      
         call look(tab,taxinc,10,n,statax,aif(law),0.0d0,rt,d)                
       else      

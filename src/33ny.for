@@ -830,8 +830,8 @@ c or federally taxable state refunds (IT-201 lines 25 and 27).
             agi=base-pensub
          else
 c Option 79 can pair the state return with earlier federal law.
-            depagi=c(2)-divoff
-            agi=depagi-fed(22)-penex+c(235)
+            depagi=c(2)-divoff+c(235)
+            agi=depagi-fed(22)-penex
          endif
 c Federal wages and SE use totals formed before option 49.
          wages=0d0

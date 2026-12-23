@@ -970,7 +970,7 @@ c Resolve numerical ties before its strict endpoint test.
          endif
       elseif(wcent(max(agi,c(2)),d).gt.fam(1,10)) then
          famcr=0d0
-      elseif(c(2).ge.fam(1,10)) then
+      elseif(max(c(2),agi).ge.fam(1,10)) then
          famcr=.1d0*statax
       else
          famcr=.01*tablki(fam,11,max(c(2),agi),d)*statax

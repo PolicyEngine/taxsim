@@ -968,7 +968,8 @@ c falls by 30% of AGI over $500,000 ($250,000 separate), to $10,000.
       xl11=d(53)                                                         
 c Schedule OR-A line 16, taxable portfolio investments.
       xl12=d(56)+d(53)+c(236)
-      xl16=giftded(d,c)
+c Option 79 can pair these years with federal 2020 and line 10b.
+      xl16=giftded(d,c)-c(235)
       xl17=max(0.0d0,d(61)-.1*ag)                                        
       xl18=d(26)                                                         
       xl24=0.d0                                                           

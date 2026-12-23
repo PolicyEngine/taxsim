@@ -503,7 +503,8 @@ c  Maximum tax on earned income, d94 is personal service income
            ebot = ebsep(lawyr)                                                  
            eacc = easep(lawyr)                                                  
         endif                                                                   
-        psinc = earned + max(0.0d0,d(75))+                                   
+c Form 4726 takes a service loss off all earned income.
+        psinc = d(11) + d17 + max(0.0d0,d(75))+
      &           d(20)+d(72)-d(138)                                    
         if(agi.gt.0) psinc = twn(psinc,0.0d0,agi)                               
         if (sepret.eq.2) go to 444                                              

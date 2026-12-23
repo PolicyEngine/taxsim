@@ -193,7 +193,7 @@ taxsimid,year,state,mstat,page,depx,age1,pwages,idtl,opt1,opt1v
 610,2021,4,2,40,0,0,64950,2,88,1
 611,2020,4,2,40,0,0,64999,2,88,1
 612,2021,4,2,40,0,0,64999,2,88,1
-# First income taxed by each table through 2016, and a cent on each side.
+# Around the end of each zero row through 2016.
 2001,1995,4,1,40,0,0,5499.99,2,0,0
 2002,1995,4,1,40,0,0,5500,2,0,0
 2003,1995,4,1,40,0,0,5500.01,2,0,0

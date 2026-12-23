@@ -8,14 +8,14 @@ Qualifying surviving spouses use the joint column.
 |---|---:|---:|---:|
 | 1987 | $50,000 | None | $50 |
 | 1988 | $50,000 | None | $25 |
-| 1989–1990 | $65,000 | None | $10 |
-| 1991–1995 | $65,000 | $100,000 | $10 |
+| [1989](https://www.tax.ny.gov/pdf/1989/inc/1989_tax_tables.pdf)–1990 | $65,000 | None | $10 |
+| [1991](https://www.tax.ny.gov/pdf/1991/inc/it201i_1991.pdf)–1995 | $65,000 | $100,000 | $10 |
 | 1996–2012 | $65,000 | $100,000 | $13 |
 | [2013](https://www.tax.ny.gov/pdf/2013/inc/it201i_2013.pdf) | $65,000 | $102,900 | $13 |
 | [2014](https://www.tax.ny.gov/pdf/2014/inc/it201i_2014.pdf) | $65,000 | $104,600 | $13 |
 | [2015](https://www.tax.ny.gov/pdf/2015/inc/it201i_2015.pdf) | $65,000 | $106,200 | $13 |
 | [2016](https://www.tax.ny.gov/pdf/2016/inc/it201i_2016.pdf) | $65,000 | $106,950 | $13 |
-| 2017–2025 | $65,000 | $107,650 | $13 |
+| [2017](https://www.tax.ny.gov/pdf/2017/inc/it201i_2017.pdf)–2025 | $65,000 | $107,650 | $13 |
 
 Each band includes its lower endpoint. In 1987 positive income below $50
 pays $1. In 1988 the bands below $50 pay $0 and $1. From 1989 the first three

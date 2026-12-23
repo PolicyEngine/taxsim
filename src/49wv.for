@@ -517,7 +517,7 @@ c Family Tax Credit is a new credit in 2007
          if(nexemp.eq.7) fcp = fcp7(law)/sep                                     
          if(nexemp.ge.8) fcp = fcp8(law)/sep
 c 2008-2021 FTC-1, WV 11-21-22b. Apply $300 steps only
-c under option 88/30; default mode stays continuous.
+c under option 88/30. Smooth only within the eligible range.
          if(law.ge.2008) then
             if(int(extnd(88)).ge.1) then
                excess=max(0d0,dnint(ftcagi+err)-fcp)
@@ -526,6 +526,7 @@ c under option 88/30; default mode stays continuous.
             else
                excess=max(0d0,ftcagi-fcp)
                perc=.01d0*max(0d0,100d0-10d0*excess/(300d0/sep))
+               if(wcent(ftcagi,d).gt.wcent(fcp+2700d0/sep,d)) perc=0d0
                famcrd=perc*statax
             endif
          else if(fagi.le.fcp) then
@@ -1008,6 +1009,7 @@ c Family Tax Credit is a new credit in 2007
          else
             excess=max(0d0,ftcagi-fcp)
             perc=.01d0*max(0d0,100d0-10d0*excess/(300d0/sep))
+            if(wcent(ftcagi,d).gt.wcent(fcp+2700d0/sep,d)) perc=0d0
             famcrd=perc*statax
          endif
       endif

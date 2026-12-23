@@ -233,7 +233,7 @@ c      endif
 c Itemized Deductions                                                           
       if(c(26).gt.0.) then                                                 
 c Option 79 can move the state year across the federal SALT cap.
-         if(law.ge.2013.and.d(101).ge.2018) then
+         if(law.ge.1993.and.d(101).ge.2018) then
             asalt = c(217)
             cap = c(215)
             ratio = 0.d0
@@ -256,7 +256,7 @@ c              MO-A line 9 logic
                endif
             endif
          else if(law.ge.1993) then
-c Form MO-A, 1995-2017. The 1995 instructions (page 7) date
+c Form MO-A, 1995-2017. The 1995 instructions (page 6) date
 c the reduced income tax below from tax year 1993.
 c A sales tax election leaves line 8 zero. Remove only income
 c tax, reduced by its share of the federal Pease limitation.
@@ -268,12 +268,14 @@ c tax, reduced by its share of the federal Pease limitation.
          endif
          if(law.ge.1993) then
 c MO-A lines 2-6. Employee FICA plus SE tax less the federal
-c deduction (1040 line 27). In 2011-12 it exceeds half of SE
-c tax, and c(214) holds it for those federal years alone.
+c deduction (1040 line 27), which starts in 1990. In 2011-12
+c it exceeds half of SE tax, and c(214) holds it then.
 c From 2013 c(190) also includes Additional Medicare Tax.
-            ficaded=c(190)-.5d0*c(175)
+            fedse=0d0
+            if(d(101).ge.1990) fedse=.5d0*c(175)
+            if(in(int(d(101)),2011,2012)) fedse=c(214)
+            ficaded=c(190)-fedse
             if(law.le.2012) then
-               if(c(214).gt.0d0) ficaded=c(190)-c(214)
 c Line 1 already includes investment interest and the Pease cut.
                xitded=max(0d0,c(24)-xnet+ficaded)
 c Federal itemization trials clear c(3) after saving c(177).

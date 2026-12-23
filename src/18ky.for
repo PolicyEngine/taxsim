@@ -478,6 +478,11 @@ c Form 740 switched to the limited credit (line 11) in 2019.
 c Low Income Credit
          num=kyfsize(d,law)
          agimod=max(fagi+d(41),agi)
+         if(in(law,2005,2015)) then
+            fpl=poverty(1,law)+(num-1)*poverty(2,law)
+         elseif(law.ge.2016) then
+            fpl=povertf(law,num-1)
+         endif
          if(law.ge.1990.and.law.le.2004) then                                    
 c KRS 141.066(2)(c) includes the upper end of each band.
              if(agi.le.5000d0+tol) then
@@ -497,11 +502,6 @@ c KRS 141.066(2)(c) includes the upper end of each band.
          elseif(stepfam) then
 c Use the annual Form 740 dollar limits, rounded once. Scaling
 c the 2005 table can put a return in the next lower credit band.
-             if(law.le.2015) then
-                fpl=poverty(1,law)+(num-1)*poverty(2,law)
-             else
-                fpl=povertf(law,num-1)
-             endif
              tol=64d0*epsilon(agi)*(famscale+abs(c(79))
      &           +abs(d(41))+abs(addit)+abs(subtra)+abs(retexc))
              do ii=1,10
@@ -527,6 +527,15 @@ c You may qualify for the Family Size Tax Credit even if you are claimed as a de
              if(num.eq.2) perc=tablki(fam052,11,agimod/aiff2(law),d)         
              if(num.eq.3) perc=tablki(fam053,11,agimod/aiff3(law),d)         
              if(num.ge.4) perc=tablki(fam054,11,agimod/aiff4(law),d)
+c The scaled table approximates the annual limits. End the
+c interpolation at the inclusive Schedule ITC dollar amount.
+             cap=nint(fpl*133d0/100d0)
+             tested=wcent(agimod,d)
+             if(tested.gt.cap) then
+                perc=0d0
+             elseif(tested.eq.cap.or.perc.eq.0d0) then
+                perc=.1d0
+             endif
              famcr = statax * perc
 c 2019-2020 Income Gap Tax Credit for taxpayers who are eligible for Family tax 
 c and have family size of three or less                                         
@@ -954,10 +963,16 @@ c Resolve numerical ties before its strict endpoint test.
                   exit
                endif
             enddo
-            famcr=.01d0*tablki(fam,11,agimod,d)*statax
+            if(agimod.eq.fam(1,10)) then
+               famcr=.1d0*statax
+            else
+               famcr=.01d0*tablki(fam,11,agimod,d)*statax
+            endif
          endif
-      elseif(agi.gt.fam(1,10)) then
+      elseif(wcent(max(agi,c(2)),d).gt.fam(1,10)) then
          famcr=0d0
+      elseif(c(2).ge.fam(1,10)) then
+         famcr=.1d0*statax
       else
          famcr=.01*tablki(fam,11,c(2),d)*statax
       endif

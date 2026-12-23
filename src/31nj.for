@@ -250,7 +250,11 @@ c NJ-1040 line 63. TAXSIM cannot establish living apart.
 c d(3) also retains separate status for legacy input 66.
       separate=sep.eq.2.or.d(3).eq.2d0
       chcr=0d0
-      if(.not.separate) chcr=c(53)*tablki(chcr21,6,taxinc-.001d0,d)
+      if(.not.separate) then
+         band=bandtop(taxinc-.001d0,taxinc-eicdiv()/stflate(d),
+     &      chcr21(1,5),.01d0,d)
+         chcr=c(53)*tablki(chcr21,6,band,d)
+      endif
 
 c Child tax credit
       if(law.ge.2022.and.sep.eq.1) then

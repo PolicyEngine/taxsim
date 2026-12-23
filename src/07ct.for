@@ -6,7 +6,7 @@
      &rcred,refcrd,taxinh,taxinw,stath,statw
       if(law.ge.2024) then
          call cttax24(d,c,statax,law)
-      elseif(law.lt.1994.or.c(70).le.0d0) then
+      elseif(law.lt.1993.or.c(70).le.0d0) then
          call cttax77(d,c,statax,law,ssadj)
       else
 c Get CT-1040 line 6 without the historical AMT calculation.
@@ -22,7 +22,8 @@ c Add line 9 before property tax and refundable credits.
       return
       end
 
-c CT-6251 Part I, CGS 12-701(a)(23)-(26), (30). Only federal
+c CT-6251 Part I, CGS 12-701(a)(23)-(26), (30). The 1994 law's
+c 19% and 5% apply from 1993. Only federal
 c AMT payers file. Federal AMTI and tentative tax already reflect
 c the allowed medical deduction, including the itemizing election.
       subroutine ct6251(d,c,law,regtax,amt,ssadj)

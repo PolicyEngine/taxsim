@@ -701,30 +701,6 @@ c At a half cent the return rounds up, CSV would round to even.
 c---------------------------  
       mst=int(d(2))
       amcred =0.
-c Only 1993 uses the 23 percent minimum tax.
-      if(law.eq.1993.and.c(70).gt.0d0) then
-         xprefs=c(69)-subrac                                               
-         if(mst.eq.3.or.mst.eq.6.and.xprefs.gt.165000.) then                    
-           if(xprefs.gt.255000.)then                                            
-             xprefs=xprefs+22500.                                               
-           else                                                                 
-             xprefs=xprefs+.25*(xprefs-165000.)                                 
-           endif                                                                
-         endif                                                                  
-         xemp=sorm(mst,33750.0d0,45000.0d0/sep)                                 
-         xln9=max(0.0d0,xprefs-sorm(mst,112500.0d0,150000.0d0/sep))*.25         
-         xemp=max(0.0d0,xemp-xln9)                                              
-         xln11=max(0.0d0,xprefs-xemp)
-         if(xln11.gt.0.) then                                                   
-           if(xln11.gt.(175000.d0/sep)) then                                    
-             xln12=(45500.d0/sep)+(xln11-175000.d0/sep)*.28
-           else
-             xln12=xln11*.26
-           endif
-           amt=max(xln12*.23-statax,0d0)
-         endif
-         statax=max(statax,0d0)+amt
-      endif
       taxbc=statax
       amtplus=amt+stax+brtax
 c Credit for property taxes paid on your primary residence and/or               

@@ -268,6 +268,11 @@ In D.C. the standard trial keeps the federal standard deduction through
 every pass and retains actual expenses for Schedule H and for D.C.'s
 independent deduction election through 1988.
 
+In Alabama, Arkansas, Mississippi, Oregon and Wisconsin a third
+calculation pairs the federal standard deduction with state itemized
+deductions. TAXSIM keeps it only if it lowers the combined tax. See
+[the years and sources](doc/state-election-699.md).
+
 Option 51 set to 1 keeps the federal standard election through every
 pass, including when medical bills or state tax exceed that deduction.
 States with an independent election can still use those expenses.
@@ -289,7 +294,7 @@ same side of a two-pass cycle as the original three passes. To allow for
 floating-point roundoff, TAXSIM warns on stderr (Fortran unit 0) if any
 of the three amounts changes by $0.00000001 or more between passes 20
 and 21. The warning identifies the record number, `taxsimid`, year and
-state. It appears once per record and can come from either calculation
+state. It appears once per record and can come from any of these calculations
 or a marginal rate calculation. CSV output stays on stdout.
 
 Set option 91 to a positive integer for a fixed number of passes without

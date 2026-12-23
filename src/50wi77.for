@@ -862,7 +862,10 @@ c Preserve 1986 cents and avoid integer overflow in other years.
       if(law.ne.1986) inrst=aint(inrst)
       contr=d(58)+d(59)+d(60)                                          
       if(law.le.1985) then                                                      
-        xitded=c(30)                                                       
+        xitded=c(30)
+c Federal nonitemizers in law79 retain gifts outside c(30).
+        if(d(254).eq.1.and.in(int(d(101)),1982,1986))
+     &     xitded=xitded+giftded(d,c)
 c       if(law.le.1983)xitded=xitded+c(76)                                 
         if(law.ge.1979.and.law.le.1985) then                                    
           xitded=xitded+min(d(65),100.*txp)                                  
@@ -870,6 +873,10 @@ c       if(law.le.1983)xitded=xitded+c(76)
         endif                                                                   
       else if(law.ge.1986) then                                                 
         health=c(20)
+c Schedule 1 uses the allowable medical amount before election.
+        if(d(254).eq.1) health=c(230)
+c 2020 Form 1 instructions exclude Form 1040 line 10b.
+        if(d(254).eq.1) contr=giftded(d,c)-c(235)
 c Schedule I, Part II: Wisconsin retained the 10% floor
 c through 2020. Schedule 1 uses Wisconsin-adjusted FAGI.
         if(law.eq.2019.or.law.eq.2020) health =
@@ -1058,7 +1065,7 @@ c 1. Personal exemption credits before year 2000.
 c 2. Wisconsin Itemized deduction credit since 1986 Schedule 1, form 1                            
       xcred = 0.d0                                                              
       ided = int(d(4))                                                       
-      if(law.eq.1999.and.ided.eq.-2) xitded=0                                   
+      if(law.eq.1999.and.ided.eq.-2.and.d(254).eq.0) xitded=0
       if(law.ge.1986) xcred = .05*max(0.0d0,xitded - stded)                     
 c 3. School Property Tax Credit                                                 
 c The School property tax/rent credit is 0 for 1999                             

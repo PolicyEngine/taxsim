@@ -413,7 +413,9 @@ c Use the 1998 dependent bar (32 V.S.A. 6066(c)(2)).
           vthy=d(159)
           if(law.ge.1982) then
 c hhincome floors the sum of split businesses, not each one.
-            vthy=vthy+max(0d0,-d(17))+max(0d0,-d(79))
+c A loss can't offset the other spouse's profit either.
+            vthy=vthy+max(0d0,d(216)-d(17))+max(0d0,-d(216))
+     &           +max(0d0,-d(79))
      &           +sum(max(0d0,d(211:215)))
      &           -max(0d0,sum(d(211:215)))
           endif
@@ -449,12 +451,14 @@ c Apply the earnings ceiling to wages first, then Schedule SE.
             frac=tablki(tab87,ntab(law),vthy,d)
             if(law.le.1990) ptax=d51+.24d0*d(160)
             cap=max(0d0,ptax)
+            vthyr=vthy
+            if(int(extnd(88)).eq.1) vthyr=anint(vthy)
             if(law.eq.1990) then
               cap=2000d0
-              if(vthy.ge.60001) cap=0d0
+              if(overcent(vthyr,60000d0)) cap=0d0
             else if(law.ge.1991) then
               cap=1350d0
-              if(anint(vthy).gt.45000d0) cap=0d0
+              if(overcent(vthyr,45000d0)) cap=0d0
             endif
           endif
           pcred=twn(ptax-frac*vthy,0d0,cap)
@@ -467,10 +471,15 @@ c Apply the earnings ceiling to wages first, then Schedule SE.
       else
 c Renter's Rebate Claim                                                         
           ptax = .21*d(160)                                                  
-          vthy = d(23)+d(11)+d(12)+d(14)+d(82)+                  
-     &    max(0.0d0,d(17))+max(0.0d0,c(6))+d(20)+d(72)+           
-     &    d(91)+max(0.0d0,c(8))+max(0.0d0,d(21))+d(22)-           
-     &    socsec(d,c,law)+max(0.0d0,d(12)+d(14)-10000)
+c Business income counts by activity, less the tax on it. Interest
+c and dividends over 10000 count twice only from 2010.
+          vthy = d(23)+d(11)+d(12)+d(14)+d(82)+
+     &    max(0.0d0,d(17)-d(216))+max(0.0d0,d(216))+
+     &    sum(max(0.0d0,d(211:212)))+sum(max(0.0d0,d(214:215)))+
+     &    max(0.0d0,c(6))+d(20)+d(72)+
+     &    d(91)+max(0.0d0,c(8))+max(0.0d0,d(21))+d(22)-
+     &    socsec(d,c,law)
+          vthy=max(0.0d0,vthy)
           if(law.le.1997.and.d(105).le.0) then
              ptax=ptax+d51
 c The exemption deduction lasted one year.

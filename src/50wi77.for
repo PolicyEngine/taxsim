@@ -508,14 +508,14 @@ c law87 already used full UI in the benefits worksheet.
             fagi = cleanfagi(d,c) + (fagiwi-c(2))
             if(law.eq.2009.and.uirest.gt.0.d0.and.
      &         c(84).gt.0.d0.and.c(227).eq.0.d0) then
-               fagi = fagiwi - c(79) - eicdiv()
+               fagi = fagiwi - c(79) - agimill(int(d(101)))
                excess = max(0.d0,fagi+.5d0*c(84)-c(203))
                band = filing(mst,9000.,12000.,9000.,0.)
                fagi = fagi + min(.85d0*c(84),
      &            .5d0*min(c(84),excess,band)
      &            + .85d0*max(0.d0,excess-band))
             endif
-            if(wiretlow(fagi,agimax)) retded = rinc
+            if(wiretlow(d,fagi,agimax)) retded = rinc
             agi = agi - retded
          endif
       endif
@@ -1481,13 +1481,7 @@ c (IRC 86). Under option 86 retain supplied separate benefits.
      &            + .85d0*max(0.d0,excess-band))
           endif
           fagi = fagi + fedss
-          capscale = gainscale
-          if(c(6).gt.c(5)) capscale = abs(c(6))
-          atol = errfac*(shared + capscale + abs(hd(21))
-     &         + abs(hd(22)) + abs(hd(24)) + abs(hd(224))
-     &         + abs(c(151)) + abs(c(78)) + abs(fedss)
-     &         + abs(hadj) + abs(uirest))
-          if(fagi.lt.agimax-atol) wiord = wiord - rinc
+          if(wiretlow(d,fagi,agimax)) wiord = wiord - rinc
         endif
 c law87 includes distributions in c(5) and c(6) from 1997.
         caplss = -c(6)

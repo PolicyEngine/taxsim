@@ -265,7 +265,10 @@ c age 67+ $24,000 credits-restricted election from 2025.
       if(law.ge.2025.and.spec67.and.num67.gt.0) then
          retded=min(24000d0*num67,retinc)
       endif
-      if(num65.gt.0.and.wiretlow(fagi,agimax)) then
+c Test AGI without TAXSIM's $.001 dividend, which also moves the
+c taxable benefits.
+      agitest=fagi-(c(2)-cleanfagi(d,c))
+      if(num65.gt.0.and.wiretlow(d,agitest,agimax)) then
          retded=retded+min(5000d0*num65,max(0d0,retinc-retded))
       endif
 c Unemployment compensation worksheet
@@ -581,18 +584,20 @@ c Self-employment losses count in full against earnings.
       c(59)=earncr
       end
 
-      logical function wiretlow(fagi,agimax)
+      logical function wiretlow(d,fagi,agimax)
 c Is federal AGI below the limit for the $5,000 retirement
 c subtraction? Test whole cents. Form 1 enters whole dollars, so
-c option 88 rounds first, with a half dollar going up.
+c option 88 rounds first, with a half dollar going up. Projected
+c years round the return's own dollars.
       implicit none
-      double precision fagi,agimax,test
+      double precision d(255),fagi,agimax,test,flate,stflate
       double precision xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       logical overcent
-      test=fagi
-      if(extnd(88).gt.0d0) test=anint(anint(fagi*100d0)/100d0+1d-6)
-      wiretlow=overcent(agimax,test)
+      flate=stflate(d)
+      test=anint(fagi*flate*100d0+1d-4)/100d0
+      if(int(extnd(88)).eq.1) test=anint(test+1d-6)
+      wiretlow=overcent(agimax*flate,test)
       end

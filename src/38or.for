@@ -777,18 +777,23 @@ c ORS 316.695(8), Form OR-40 dependent standard deduction.
 c Limit the basic amount before adding amounts for age or blindness.
       double precision function ordepstd(law,d,c,cap)
       implicit double precision (A-H,O-Z)
-      dimension d(255),c(255)
+      dimension d(255),c(255),e(255)
+      common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
+     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       dimension depmin(2002:2025),addon(2002:2025)
       data depmin/2*750,2*800,2*850,900,4*950,2*1000,
      &            4*1050,3*1100,1150,1250,1300,1350/
       data addon/4*250,7*300,9*350,2*400,2*450/
 c Earned income is pay for work and net self-employment less
 c deductible SE tax. As on the federal return, count positive
-c nonprop as taxable fellowship income.
-      semp=d(17)+d(211)+d(214)+d(212)+d(215)
+c nonprop as taxable fellowship income. Leave out option 49's item.
+      e=d
+      i49=int(extnd(49))
+      if(i49.ge.1.and.i49.le.255) e(i49)=0d0
+      semp=e(17)+e(211)+e(214)+e(212)+e(215)
       seded=.5d0*c(175)
       if(law.eq.2011.or.law.eq.2012) seded=c(214)
-      earned=max(0d0,d(11)+semp+max(0d0,d(21))-seded)
+      earned=max(0d0,e(11)+semp+max(0d0,e(21))-seded)
       ordepstd=min(cap,max(depmin(law),earned+addon(law)))
       return
       end
@@ -840,7 +845,9 @@ c left c(226) out of federal income.
          trade=d(17)+d(211)+d(214)+d(212)+d(215)+scorp
          if(i49.eq.17.or.i49.eq.211.or.i49.eq.212.or.
      &      i49.eq.214.or.i49.eq.215) trade=trade-d(i49)
-         rents=c(8)-scorp
+c Schedule E in c(8) holds S corporation income only from 1987.
+         rents=c(8)
+         if(d(101).ge.1987) rents=rents-scorp
          addback=max(0d0,-1000d0-trade)+max(0d0,-1000d0-rents)
          addback=max(0d0,addback-c(226))+max(0d0,-1000d0-c(6))
       endif

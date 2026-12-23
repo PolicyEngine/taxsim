@@ -1068,10 +1068,8 @@ c     marital status for tax rates schedules
       tablemode=in(law,1987,2021).and.int(extnd(88)).eq.1
       if(tablemode.or.in(law,2012,2020)) then
 c Exclude the synthetic dividend from the worksheet amounts so
-c exact thresholds stay in the lower tier. Use a copy because
-c nyagibasis deflates some inputs when state law years differ.
-         dbasis=d
-         call nyagibasis(dbasis,c,law,agi,agieic,divoff,fagi,
+c exact thresholds stay in the lower tier.
+         call nyagibasis(d,c,law,agi,agieic,divoff,fagi,
      &                   nyagi,fscale)
 c Split income can leave a few bits above an exact threshold.
          scale=fscale+abs(agieic-agi)

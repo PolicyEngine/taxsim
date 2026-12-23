@@ -543,15 +543,12 @@ c and computed adjustments. Option 49 runs after payroll.
       dimension d(255),c(255),x(55)
       double precision nyagi,interest
       i49=int(extnd(49))
-c statax deflates c and d(11:99), but not the CSV amounts
-c or the later business slots. Work in the same state dollars.
+c Only the original CSV amounts still need deflating.
       flate=1d0
       iyear=int(d(101))+int(extnd(79))
       if(iyear.gt.law) then
          if(int(extnd(21)).gt.1) iyear=int(extnd(21))
          flate=xndxa(iyear)/xndxa(law)
-         d(211:215)=d(211:215)/flate
-         d(224)=d(224)/flate
       endif
       x=raw/flate
 c law60/law79 (<=1986) and law87 (2001-02) already stripped the mill.
@@ -810,8 +807,6 @@ c AGI
          if(iyear.gt.law) then
             if(int(extnd(21)).gt.1) iyear=int(extnd(21))
             flate=xndxa(iyear)/xndxa(law)
-            q(211:216)=q(211:216)/flate
-            q(224)=q(224)/flate
          endif
          divoff=.001d0/flate
          if(ispuf.or.i49.eq.12.or.c(4).eq.0d0.or.iyr.le.1986.or.

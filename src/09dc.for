@@ -22,7 +22,7 @@ c  ylowj,ylows,ylowh through 2017(2018+ Low Income tax crd eliminated)
       dimension bbrack(3,2018:last),zbrmin(2018:last)                           
       integer dx2,sep                                                           
       dimension reic(2000:last)
-      integer lowtab(10,25),irow,nex
+      integer lowtab(10,53),irow,nex
 c 2014 single, head of household, joint.
       data ((lowtab(i,irow),i=1,10),irow=1,11)/
      & 171,261,349,459,591,726,858,993,1125,1260,
@@ -52,6 +52,37 @@ c 2015 in the same order, then separate. Survivors use joint.
      & 133,223,311,402,534,669,801,936,1068,1203,
      & 113,201,291,379,504,636,771,903,1038,1170,
      &  91,181,269,359,471,606,738,873,1005,1140/
+c 2016 and 2017, D-40 booklets page 17, in the 2015 order.
+      data ((lowtab(i,irow),i=1,10),irow=26,39)/
+     & 135,227,317,414,549,687,822,960,1095,1233,
+     & 127,217,309,399,537,672,810,945,1083,1218,
+     & 117,209,299,391,522,660,795,933,1068,1206,
+     & 133,223,315,408,546,681,819,954,1092,1227,
+     & 123,215,305,397,531,669,804,942,1077,1215,
+     & 115,205,297,387,519,654,792,927,1065,1200,
+     &   0,353,465,603,738,876,1011,1149,1284,1422,
+     &   0,331,435,570,708,843,981,1116,1254,1389,
+     &   0,311,402,540,675,813,948,1086,1221,1359,
+     &   0,289,381,507,645,780,918,1053,1191,1326,
+     &   0,269,359,477,612,750,885,1023,1158,1296,
+     & 135,227,317,414,549,687,822,960,1095,1233,
+     & 115,205,297,387,519,654,792,927,1065,1200,
+     &  93,185,273,367,486,624,759,897,1032,1170/
+      data ((lowtab(i,irow),i=1,10),irow=40,53)/
+     & 119,211,301,393,525,663,798,936,1071,1209,
+     & 111,201,293,383,513,648,786,921,1059,1194,
+     & 101,193,283,375,498,636,771,909,1044,1182,
+     &  83,173,265,355,471,606,744,879,1017,1152,
+     &  73,165,255,347,456,594,729,867,1002,1140,
+     &  65,155,247,337,444,579,717,852,990,1125,
+     &   0,279,371,492,630,765,903,1038,1176,1311,
+     &   0,259,349,462,597,735,870,1008,1143,1281,
+     &   0,237,329,429,567,702,840,975,1113,1248,
+     &   0,217,307,399,534,672,807,945,1080,1218,
+     &   0,195,287,377,504,639,777,912,1050,1185,
+     & 119,211,301,393,525,663,798,936,1071,1209,
+     &  99,189,281,371,495,630,768,903,1041,1176,
+     &  77,169,259,351,462,600,735,873,1008,1146/
       dimension zbrmindep(2018:last)
 c Dependent filer worksheet line 2 (D-40 booklets 2018-2024):
 c earned income plus 350 (2018-21), 400 (2022-23), 450 (2024).
@@ -436,7 +467,7 @@ c the minimum filing requirement under DC Code 47-1806.04(e)(2).
         mfed=mstsurv(mst)
         nf=int(filing(mfed,1.,2.,3.,2.))
         if(law.eq.2014) then
-          addage=1500d0
+          addage=1550d0
           if(nf.eq.2) addage=1200d0
           ceiling=zbrack(nf,law)/sep+addage*(d(9)+d(10))
      &           +exem(law)*(d(7)+d(8))
@@ -455,14 +486,14 @@ c the minimum filing requirement under DC Code 47-1806.04(e)(2).
         if(law.lt.2014) allow=allow+d(10)+d(9)
         dx2=int(d(9)+d(10))
         if(mst.ne.2) dx2=min(dx2,2)
-        if(law.eq.2015.or.(law.eq.2014.and.sep.eq.1
+        if(law.ge.2015.or.(law.eq.2014.and.sep.eq.1
      &     .and.mstsurv(mst).ne.5)) then
 c Age and blindness choose the row, federal exemptions the column.
           irow=1+dx2
           if(mstd.eq.4.or.mstd.eq.7) irow=4+dx2
           if(mstd.eq.2.or.mstd.eq.5) irow=7+dx2
-          if(law.eq.2015) irow=irow+11
-          if(sep.eq.2) irow=23+dx2
+          if(law.ge.2015) irow=irow+11+14*(law-2015)
+          if(sep.eq.2) irow=23+dx2+14*(law-2015)
           nex=int(d(7)+d(8))
           ycr=lowtab(min(nex,10),irow)
           if(nex.gt.10) ycr=ycr+(nex-10)*

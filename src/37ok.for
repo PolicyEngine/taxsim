@@ -244,6 +244,9 @@ c a dependent's private pension. penalloc only assigns income.
             else if(law.le.2006) then
                penlim=37500d0
             endif
+         else if(in(law,2007,2009).and.mst.eq.4.and.
+     &           mstsurv(mst).eq.5) then
+            penlim=2*penlim
          else
             penlim=penlim*d(7)
          endif
@@ -314,7 +317,10 @@ c     Deductions
           stded = 3000.                                                         
         endif                                                                   
       elseif(law.ge.2007) then                                                  
-        if(mst.eq.4.or.mst.eq.7) then                                           
+c Form 511 gives survivors the joint deduction for one filer.
+        if(mst.eq.4.and.mstsurv(mst).eq.5) then
+          stded = 2*ded(2,law)
+        elseif(mst.eq.4.or.mst.eq.7) then
           stded = ded(1,law)                                                    
         elseif(d(105).gt.0.d0) then
 c Form 511, line 10: dependents get the full single deduction.
@@ -727,7 +733,10 @@ c Exemptions
       if(d(105).gt.0.d0) exemp = 0.d0                                        
 
 c     Deductions                                                                
-      if(mst.eq.4.or.mst.eq.7) then                                           
+c Keep status 4 for the shared rate schedule and age limit.
+      if(mst.eq.4.and.mstsurv(mst).eq.5) then
+         stded = 2*ded(2,law)
+      elseif(mst.eq.4.or.mst.eq.7) then
          stded = ded(1,law)                                                    
       elseif(d(105).gt.0.d0) then
 c Form 511, line 10: dependents get the full single deduction.

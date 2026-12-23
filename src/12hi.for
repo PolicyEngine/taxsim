@@ -779,14 +779,14 @@ c     AGI
 c Hawaii does not tax Social Security Benefits and                              
 c some kinds of pensions taxed federally                                        
       agi = c(2) - c(79)                                    
-c HRS 235-2.4(cc). Project business income to N-11 dollars.
+c HRS 235-2.4(cc)
       iyear=int(d(101))+int(extnd(79))
       flate=1d0
       if(iyear.gt.law) then
          if(int(extnd(21)).gt.1) iyear=int(extnd(21))
          flate=xndxa(iyear)/xndxa(law)
       endif
-      agi=agi+(old461(d,law,flate)-c(226))
+      agi=agi+(old461(d,law,1d0)-c(226))
 c (02.23.2017 change) Pensions are not taxable in HI 
 c only non-contrib pensions
        if(extnd(30).eq.1)agi = agi-d(72)-d(20)

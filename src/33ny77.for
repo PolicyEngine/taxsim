@@ -1112,10 +1112,8 @@ c     The state maximum tax rates were reduced year by year
      &  call look(tab09m,taxinc,7,n,statax,1.0d00,0.0d0,rt,d)                
       else if(in(law,2012,2020)) then
 c Exclude the synthetic dividend from the worksheet amounts so
-c exact thresholds stay in the lower tier. Use a copy because
-c nyagibasis deflates some inputs when state law years differ.
-         dbasis=d
-         call nyagibasis(dbasis,c,law,agi,agieic,divoff,fagi,
+c exact thresholds stay in the lower tier.
+         call nyagibasis(d,c,law,agi,agieic,divoff,fagi,
      &                   nyagi,fscale)
 c Split income can leave a few bits above an exact threshold.
          scale=fscale+abs(agieic-agi)

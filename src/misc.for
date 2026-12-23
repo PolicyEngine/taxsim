@@ -516,7 +516,7 @@ c Original Form 461, lines 1-16. State law dollars throughout.
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       double precision input(255),d(255),early(2018:2020)
       data early/250000,255000,259000/
-c Statax deflates the earlier fields. Match the federal omission
+c Only Georgia passes undeflated business income. Match the omission
 c under option 49, without changing any other state calculation.
       d=input
       d(211:215)=d(211:215)/flate
@@ -708,7 +708,7 @@ c A net passive loss is floored away before the comparison.
 c law87 adds only busallow, then any allowed rental loss. law24
 c sums gross terms with the add-back. Option 79 shifts state law
 c only, so select the federal calculation by the original year.
-         business=a(17)+(a(211)+a(212)+a(214)+a(215))/flate+sched
+         business=a(17)+(a(211)+a(212)+a(214)+a(215))+sched
          if(iyear.ge.2021.and.c(226).gt.0d0) then
             allowed=eblf(iyear,d)/flate
             if(i49.eq.2.and.d(2).eq.2d0) allowed=.5d0*allowed

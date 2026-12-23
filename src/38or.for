@@ -1,4 +1,4 @@
-      subroutine ortax77(d,c,statax,law,upper,cap)
+      subroutine ortax77(d,c,statax,law,upper,cap,addback)
 c 2024 rates https://or-us.icalculator.com/income-tax-rates/2024.html
 c guessed fed,xcred,surtax,eicr
       implicit double precision (A-H,O-Z)
@@ -256,7 +256,7 @@ c surviving spouse with a dependent as head of household.
 c AGI                                                                           
 c OR-40 line 12 is separate from the federal tax on line 10.
       agi=c(2)                                                             
-      if(law.eq.2021.and.int(extnd(49)).ne.22) agi=agi-d(22)
+      if(law.ge.2008.and.int(extnd(49)).ne.22) agi=agi-d(22)
       if(law.ge.1982.and.law.le.1986) then                                      
         agi=agi+c(32)                                                      
 c Oregon retained the 1980 IRC in 1982. ORS 316.695(6) then
@@ -272,6 +272,8 @@ c code follows different federal laws
 
 c Social Security Benefits are not taxable in Oregon                            
       if(law.ge.1984) agi=agi-c(79)                                        
+c Keep signed income for the loss limit before flooring AGI.
+      household=agi
       agi=max(agi,0.0d0) 
                      
 c ORS 316.680 and 316.685. Include federal AMT on either
@@ -577,7 +579,9 @@ c child and dependent care credit expired as of January 1, 2016
            chcr=.4*c(53)                                                   
          else                                                                   
            if(c(53).gt.0) then                                             
-              y=max(0.0d0,c(29))                                           
+              y=max(0.0d0,c(29))
+c Each band includes its upper end: "over", "but not over".
+              if(int(extnd(88)).eq.1) y=max(0d0,anint(y)-0.003d0)
               chcr=tablki(care,7,y,d)*                                       
      &     min(c(37),min(d(64),min(2.0d0,d(8))*child(law)))          
            endif                                                                
@@ -587,13 +591,14 @@ c child and dependent care credit expired as of January 1, 2016
 c ORS 316.157. Credit 811 doubles the limits only on joint returns.
       if(law.ge.1991) then 
          pension=d(20)+d(72)
-         if(pension.gt.0.and.agi.le.(22500.*txp)) then
+         household=household+d(41)+addback
+         if(pension.gt.0.and.household.lt.22500d0*txp) then
             call penalloc(d,pension,55,pent,pens)
             if(d(205).lt.62) pent=0
             if(d(206).lt.62) pens=0
             retinc=maX(0.d0,pent+pens)             !xline3
             base=max(0d0,7500.d0*txp-d(91))        !xline6
-            h=max(0d0,agi+d(41)-(15000.d0*txp))    !xline9
+            h=max(0d0,household-15000.d0*txp)    !xline9
             rcred=0.09d0*(min(retinc,max(0.d0,base-h)))
          endif
       endif
@@ -675,7 +680,10 @@ c v38: dependent care credit plus the Working Family credit
       wfhdc = 0.d0
       if(law.ge.2016.and.sep.eq.1.and.ncccr.gt.0.and.
      &   d(64).gt.0.d0) then
-         agip=max(agi,c(2))-0.003d0
+         agip=max(agi,c(2))
+         if(int(extnd(88)).eq.1) agip=anint(agip)
+c Include the upper end of each band in the strict itablt lookup.
+         agip=agip-0.003d0
          if(agip.gt.0d0) then
             expens = min(d(64),12000.0d0*ncccr)
             earnh = d(85)+d(211)+d(212)+d(17)-d(216)
@@ -775,11 +783,12 @@ c Limit the basic amount before adding amounts for age or blindness.
      &            4*1050,3*1100,1150,1250,1300,1350/
       data addon/4*250,7*300,9*350,2*400,2*450/
 c Earned income is pay for work and net self-employment less
-c deductible SE tax. Alimony and IRA adjustments affect AGI only.
+c deductible SE tax. As on the federal return, count positive
+c nonprop as taxable fellowship income.
       semp=d(17)+d(211)+d(214)+d(212)+d(215)
       seded=.5d0*c(175)
       if(law.eq.2011.or.law.eq.2012) seded=c(214)
-      earned=d(11)+semp-seded
+      earned=max(0d0,d(11)+semp+max(0d0,d(21))-seded)
       ordepstd=min(cap,max(depmin(law),earned+addon(law)))
       return
       end
@@ -788,6 +797,8 @@ c deductible SE tax. Alimony and IRA adjustments affect AGI only.
       implicit double precision(a-h,o-z)
       dimension d(255),c(255)
       dimension upper(25)
+      common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
+     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       integer limits(24)
       data limits/10,20,30,40,50,60,70,80,90,110,120,130,
      & 140,150,160,200,210,220,230,240,250,260,280,300/
@@ -818,14 +829,29 @@ c TAXSIM has only one medical expense total for a couple.
          if(fagi.lt.25000d0*scale) cap=1800d0
          cap=cap*nqual
       endif
+c ORS 316.157: household income adds back each kind of loss over
+c $1,000: sales, trade or business, and rents. Form 461 already
+c left c(226) out of federal income.
+      addback=0d0
+      if(law.ge.1991) then
+         i49=int(extnd(49))
+         scorp=d(213)
+         if(i49.eq.213) scorp=0d0
+         trade=d(17)+d(211)+d(214)+d(212)+d(215)+scorp
+         if(i49.eq.17.or.i49.eq.211.or.i49.eq.212.or.
+     &      i49.eq.214.or.i49.eq.215) trade=trade-d(i49)
+         rents=c(8)-scorp
+         addback=max(0d0,-1000d0-trade)+max(0d0,-1000d0-rents)
+         addback=max(0d0,addback-c(226))+max(0d0,-1000d0-c(6))
+      endif
       if(law.le.2021) then
-         call ortax77(d,c,statax,law,upper,cap)
+         call ortax77(d,c,statax,law,upper,cap,addback)
       else
-         call ortax22(d,c,statax,law,upper,cap)
+         call ortax22(d,c,statax,law,upper,cap,addback)
       endif
       return
       end
-      subroutine ortax22(d,c,statax,law,upper,cap)
+      subroutine ortax22(d,c,statax,law,upper,cap,addback)
 c 2024 rates https://or-us.icalculator.com/income-tax-rates/2024.html
       implicit double precision (A-H,O-Z)
       dimension upper(25)
@@ -1029,12 +1055,7 @@ c Child Care
 
 c Retirement Credit
       pension=d(20)+d(72)
-c OR-17, household income. Limit each net loss to $1,000.
-c Add back only losses still included after Form 461.
-      business=d(17)+d(211)+d(214)+d(212)+d(215)
-      excess=max(0d0,-1000d0-business)+max(0d0,-1000d0-c(8))
-      household=c(2)-c(79)+d(41)+max(0d0,-1000d0-c(6))
-     &         +max(0d0,excess-c(226))-refund
+      household=c(2)-c(79)+d(41)+addback-refund
       if(pension.gt.0.and.household.lt.22500d0*txp) then
          call penalloc(d,pension,55,pent,pens)
          if(d(205).lt.62) pent=0
@@ -1066,7 +1087,10 @@ c non-refundable credits
       wfhdc = 0.d0
       ncccr = min(2,numlt(13,d))
       if(sep.eq.1.and.ncccr.gt.0.and.d(64).gt.0.d0) then
-         agip=max(agi,c(2))-0.003d0
+         agip=max(agi,c(2))
+         if(int(extnd(88)).eq.1) agip=anint(agip)
+c Include the upper end of each band in the strict itablt lookup.
+         agip=agip-0.003d0
          if(agip.gt.0d0) then
             expens = min(d(64),12000.0d0*ncccr)
             earnh = d(85)+d(211)+d(212)+d(17)-d(216)

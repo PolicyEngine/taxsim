@@ -53,7 +53,7 @@ c eicr in 2024 from str 17jan2024page9
       data eicr/5*.03d0,las*.10d0/
       data aif13/1.0d0,1.0168d0,1.033d0,1.0376d0,1.046d0/
 c pmax is "standard exclusion" form 2 Elderly Homeowner/Renter Schedule                       
-      data pmax/15*4000.d0,24*6300.d0,12600.d0,2*12600d0/
+      data pmax/14*4000.d0,25*6300.d0,12600.d0,2*12600d0/
       data tabred /                                                             
      &      1999.d0, 0.d0  ,  2999.d0,  .006d0, 3999.d0, .016d0,                
      &      4999.d0, .024d0,  5999.d0,  .028d0, 6999.d0, .032d0,                
@@ -592,8 +592,9 @@ c of line 5. Reserve any excess for the other spouse first.
            viw=viw+reserve
            xitdh = zih+vih
            xitdw = ziw+viw
-         else if(law.ge.2018.and.law.le.2020.and.c(26).eq.0d0) then
-c 2018 Form 2 p. 21 assigns withholding to the earning spouse.
+         else if(law.ge.2018) then
+c The 2018-2023 instructions (line 4a) assign federal tax withheld
+c to the spouse who earned the income.
 c Keep the equal split for the other deductions.
            xitdh=zih+vic/2d0
            xitdw=ziw+vic/2d0
@@ -717,9 +718,10 @@ c choose a band. The credit itself keeps the cents.
 c Only the smooth table uses the historical interpolation knots.
            hyform=hy
            if(int(extnd(88)).gt.0) hyform=anint(hy+1d-6)
-c MCA 15-30-171(8) (1995), applied after the 1991 amendment.
+c Half of retirement benefits, if more, comes off from 1989 (HB 280
+c of 1989) through 1996. HB 591 of 1997 made it a flat $6,300.
            disregard=pmax(law)
-           if(law.ge.1992.and.law.le.1997) disregard=max(disregard,
+           if(law.ge.1989.and.law.le.1996) disregard=max(disregard,
      &        .5d0*(raw(20)+raw(72)+raw(91)))
            hy1=max(0d0,hy-disregard)
 c prc1 -- Household Income Reduction Table

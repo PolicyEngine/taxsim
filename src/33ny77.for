@@ -1834,20 +1834,22 @@ c the rebate is in v40, as in nytax for 2022 and later
          h=.false.
          j=.false.
       endif
-      wkst1=j.and.rin(agi,107650d0,25d6).and.taxinc.lt.161550
+c IT-201-I pp. 52-57. rin includes both ends. At a shared
+c taxable income limit the first matching worksheet wins.
+      wkst1=j.and.agi.gt.107650.and.agi.le.25d6.and.taxinc.le.161550
       wkst2=j.and.rin(agi,16155d1,25d6).and.rin(taxinc,16155d1,3232d2)
       wkst3=j.and.rin(agi,3232d2,25d6).and.rin(taxinc,3232d2,215535d1)        
       wkst4=j.and.rin(agi,2155350d0,25d6).and.rin(taxinc,215535d1,5d6)                                
       wkst5=j.and.rin(agi,5d6,25d6).and.taxinc.gt.5d6
-      wkst6=j.and.agi.gt.25d6.and.taxinc.gt.5d6   
+      wkst6=j.and.agi.gt.25d6
      
-      wkst7=s.and.rin(agi,107650d0,25d6).and.taxinc.le.215400
+      wkst7=s.and.agi.gt.107650.and.agi.le.25d6.and.taxinc.le.215400
       wkst8=s.and.rin(agi,2154d2,25d6).and.rin(taxinc,2154d2,107755d1)
       wkst9=s.and.rin(agi,1077550d0,25d6).and.rin(taxinc,107755d1,5d6)
       wkst10=s.and.rin(agi,5d6,25d6).and.taxinc.gt.5d6
       wkst11=s.and.agi.gt.25d6
-      wkst12=h.and.rin(agi,107650d0,25d6).and.taxinc.le.269300
-      wkst13=h.and.rin(agi,2693d1,25d6).and.rin(taxinc,2693d2,161645d1)
+      wkst12=h.and.agi.gt.107650.and.agi.le.25d6.and.taxinc.le.269300
+      wkst13=h.and.rin(agi,2693d2,25d6).and.rin(taxinc,2693d2,161645d1)
       wkst14=h.and.rin(agi,161645d1,25d6).and.rin(taxinc,161645d1,5d6)
       wkst15=h.and.rin(agi,5d6,25d6).and.taxinc.gt.5d6
       wkst16=h.and.agi.gt.25d6
@@ -1893,7 +1895,7 @@ c the rebate is in v40, as in nytax for 2022 and later
           if(agi.ge.5050000) then                          
               statax = .103d0*taxinc 
           else   
-              excess=.103*taxinc-statax-63086d0
+              excess=.103d0*taxinc-statax-63086d0
               ratio=(agi-5d6)/50000d0
               statax=statax+ratio*excess+63086d0
           endif                                                            
@@ -1912,9 +1914,10 @@ c the rebate is in v40, as in nytax for 2022 and later
               else
                   a6=95586
               endif
+              save=.109d0*taxinc-statax-a6
               excess=(agi-25d6)
               ratio=excess/50000
-              statax=ratio*excess+statax+a6
+              statax=ratio*save+statax+a6
           endif                                                            
       elseif(wkst7) then 
           if(agi.ge.157650) then                          
@@ -1927,16 +1930,16 @@ c the rebate is in v40, as in nytax for 2022 and later
           endif                                                            
       elseif(wkst8) then 
           if(agi.ge.265400) then
-              statax=.0685*taxinc
+              statax=.0685d0*taxinc
           else 
-              save=.0685*taxinc-statax-526
+              save=.0685d0*taxinc-statax-526
               excess=agi-215400d0
               ratio=excess/50000d0
               statax=statax+ratio*save+526
           endif
       elseif(wkst9) then 
           if(agi.ge.1127550d0) then  
-              statax=.0965*taxinc
+              statax=.0965d0*taxinc
           else
               save=.0965d0*taxinc-statax-1646
               excess=agi-1077550
@@ -1945,84 +1948,84 @@ c the rebate is in v40, as in nytax for 2022 and later
           endif
       elseif(wkst10) then 
           if(agi.ge.5050000) then 
-              statax=.103*taxinc
+              statax=.103d0*taxinc
           else
-              save=.103*taxinc-statax-31817
+              save=.103d0*taxinc-statax-31817
               excess=agi-5d6
               ratio=excess/50000
               statax=statax+ratio*save+31817
           endif
       elseif(wkst11) then 
-          if(agi.ge.25050) then 
-              statax=.109*taxinc
+          if(agi.ge.25050000) then
+              statax=.109d0*taxinc
           else
-              if(agi.le.215400) then 
+              if(taxinc.le.215400) then
                   a6=526
-              elseif(agi.le.1077550) then 
+              elseif(taxinc.le.1077550) then
                   a6=1646
-              elseif(agi.le.5d6) then
+              elseif(taxinc.le.5d6) then
                   a6=31817
               else
                   a6=64317
               endif
-              save=.109*taxinc-statax-a6
+              save=.109d0*taxinc-statax-a6
               excess=agi-25d6
               ratio=excess/50000
-              statax=statax+ratio*excess+a6
+              statax=statax+ratio*save+a6
           endif
       elseif(wkst12) then 
           if(agi.ge.157650) then 
-              statax=.0633*taxinc
+              statax=.0633d0*taxinc
           else
-              save=.0633*taxinc-statax
+              save=.0633d0*taxinc-statax
               excess=agi-107650
               ratio=excess/50000
               statax=statax+ratio*save
           endif              
       elseif(wkst13) then 
           if(agi.ge.319300) then 
-              statax=.0685*taxinc
+              statax=.0685d0*taxinc
           else
-              save=.0685*taxinc-statax-742
+              save=.0685d0*taxinc-statax-742
               excess=agi-269300
               ratio=excess/50000
-              statax=statax+ratio*excess+742
+              statax=statax+ratio*save+742
           endif
       elseif(wkst14) then 
           if(agi.ge.1666450) then 
-              statax=.0965*taxinc
+              statax=.0965d0*taxinc
           else
-              save=.0965*taxinc-statax-2143
+              save=.0965d0*taxinc-statax-2143
               excess=agi-1616450
               ratio=excess/50000
-              statax=statax+ratio*excess+2143
+              statax=statax+ratio*save+2143
            endif
       elseif(wkst15) then
-           if(agi.gt.5050000) then 
-              save=.103*taxinc
+           if(agi.ge.5050000) then
+              statax=.103d0*taxinc
            else
-              save=.103*taxinc-statax-47403
+              save=.103d0*taxinc-statax-47403
               excess=agi-5d6
               ratio=excess/50000
-              statax=statax+ratio*excess+47403
+              statax=statax+ratio*save+47403
            endif
       elseif(wkst16) then 
            if(agi.ge.25050000) then 
-               statax=.109*taxinc
+               statax=.109d0*taxinc
            else
-               if(agi.le.269300) then 
+               if(taxinc.le.269300) then
                    a6=742
-               elseif(agi.le.1616450) then 
+               elseif(taxinc.le.1616450) then
                    a6=2143
-               elseif(agi.le.5d6) then 
+               elseif(taxinc.le.5d6) then
                    a6=47403
-               elseif(agi.le.1d20) then 
+               else
                    a6=79903
                endif
-               save=.109*taxinc-statax-a6
+               save=.109d0*taxinc-statax-a6
                excess=agi-25d6
                ratio=excess/50000
-               statax=statax+ratio*excess+a6
+               statax=statax+ratio*save+a6
            endif
       endif
       if(int(extnd(30)).eq.1331) write(*,ny21)

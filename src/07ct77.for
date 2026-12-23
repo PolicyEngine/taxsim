@@ -245,6 +245,11 @@ c in c(152) through the state call. Tax01 reuses that slot.
       endif
       fagi=agi
       if(law.ge.1991) agi=agi-subrac
+c The limits below use federal AGI from CT-1040 line 1. The forms ask
+c for whole dollars; those of the 1990s only allowed them. Allow for
+c roundoff at exactly a half dollar.
+      flim=anint(100d0*(fagi-mill))/100d0
+      if(int(extnd(88)).gt.0) flim=anint(flim+8d0*spacing(flim))
 
 c CT-1040 line 48b. Apply the year's pension percentage only
 c below the federal AGI limit, before any state subtractions.
@@ -252,7 +257,7 @@ c below the federal AGI limit, before any state subtractions.
       if(pension.gt.0d0.and.law.ge.2019) then
          npens=1
          if(mst.eq.2.or.mst.eq.5) npens=2
-         if(fagi-mill.lt.penlim(law,npens))
+         if(flim.lt.penlim(law,npens))
      &      agi=agi-pded(law)*pension
       endif
 
@@ -262,7 +267,7 @@ c below the federal AGI limit, before any state subtractions.
          agi=agi-c(79)
       elseif(ssinc.gt.0d0.and.law.ge.1994) then
 c PA 99-173 introduced the full exclusion below the AGI limit.
-         if(law.ge.1999.and.fagi.lt.ssblim(law,nssb)) then
+         if(law.ge.1999.and.flim.lt.ssblim(law,nssb)) then
             agi=agi-ssinc
          elseif(law.le.1999) then
 c 1994 CT-1040 line 36. Compute I from G and H even when
@@ -284,7 +289,8 @@ c Line M subtracts only the excess of L over K.
 c Later schedules use marker-free AGI for their band tests.
       agim=agi-mill
       if(int(extnd(88)).gt.0) then
-         recagi=anint(100d0*agim)/100d0
+c Allow for roundoff when the sum is exactly a half dollar.
+         recagi=anint(agim+8d0*spacing(agim))
       else
          recagi=agim
       endif
@@ -600,6 +606,9 @@ c initial tax in whole dollars before adding Table D recapture.
 c Personal Tax Credits                                                          
 c credp - fraction rate---
       ptc(2,:)=ptcr(:)
+c TABLKI uses strict upper bounds. Include the last whole dollar.
+      ptcagi=agi-.002d0
+      if(int(extnd(88)).gt.0) ptcagi=nearest(recagi,-1d0)
       credp = 0.                                                                
       if(in(law,1991,1994)) then                                     
 c PA 91-3 sec. 54. Joint limits are twice single limits.
@@ -627,21 +636,21 @@ c Its strict comparison must include each exact upper endpoint.
          else                                                                  
             ptc(1,:) = ptcj(:)                                                  
          endif     
-         credp=tablki(ptc,29,agi-.002d0,d)
+         credp=tablki(ptc,29,ptcagi,d)
       elseif(law.ge.2000) then 
          if(mst.eq.1) then 
             indx=ptcdex(law)
             ptc(1,:)=(ptcb(1,indx)*ptcs(:)+ptcb(2,indx))
-            credp=tablki(ptc,29,agi-.002d0,d)
+            credp=tablki(ptc,29,ptcagi,d)
          elseif(mst.eq.4.or.mst.eq.7) then
             ptc(1,:)=ptch(:)
-            credp=tablki(ptc,29,agi-.002,d)
+            credp=tablki(ptc,29,ptcagi,d)
          elseif(sep.eq.2) then
             ptc(1,:)=ptcs(:)
-            credp=tablki(ptc,29,agi-.002,d)
+            credp=tablki(ptc,29,ptcagi,d)
          else 
             ptc(1,:)=ptcj(:)
-            credp=tablki(ptc,29,agi-.002,d)
+            credp=tablki(ptc,29,ptcagi,d)
          endif
       endif
       if(law.ge.1991) then

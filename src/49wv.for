@@ -388,9 +388,13 @@ c Low Income Earned Income Exclusion (W. Va. Code 11-21-10(b))
 c Round Schedule SE cents only after removing the dividend marker.
       exclagi=ftcagi
       if(law.lt.2008) exclagi=cleanfagi(d,c)
-      exclagi=dnint(100d0*exclagi)/100d0
-c The booklets round every entry to whole dollars.
-      if(int(extnd(88)).ge.1) exclagi=dnint(exclagi)
+c The booklets round every entry to whole dollars, so option 88
+c rounds once, with an allowance for a half dollar held short.
+      if(int(extnd(88)).ge.1) then
+         exclagi=dnint(exclagi+8d0*spacing(exclagi))
+      else
+         exclagi=dnint(100d0*exclagi)/100d0
+      endif
 c Section 11-21-10(c) counts compensation and net SE earnings.
 c Use federal EIC earnings before eligibility, excluding nonprop.
       if(law.ge.1997.and.exclagi.le.10000.d0/sep) then
@@ -974,7 +978,7 @@ c Taxable Income
 c Low Income Earned Income Exclusion (W. Va. Code 11-21-10(b))
 c wvbenefits already removed the marker before state subtractions.
       exclagi=dnint(100d0*ftcagi)/100d0
-      if(int(extnd(88)).ge.1) exclagi=dnint(exclagi)
+      if(int(extnd(88)).ge.1) exclagi=dnint(ftcagi+8d0*spacing(ftcagi))
 c Section 11-21-10(c) counts compensation and net SE earnings.
 c Use federal EIC earnings before eligibility, excluding nonprop.
       if(exclagi.le.10000.d0/sep) then

@@ -498,7 +498,8 @@ c Colorado Child Care Credit 1996+ refundable
       endif
       agix = max(0.d0,c(2))
       if(law.eq.1996.or.law.eq.1997) then                        
-        chcr = chcare* tablki(ch96,4,agix,d)                                 
+        agix=bandtop(agix,cleanfagi(d,c),ch96(1,3),.01d0,d)
+        chcr=chcare*tablki(ch96,4,agix,d)
       elseif(law.eq.1998) then                                                  
          chcr = .5*chcare                                                       
       elseif(law.eq.1999) then                                                  

@@ -507,9 +507,9 @@ c Rates for 2012+
       data tab25s/
      &    1000,2.00d0,    0d0,   2000,3.00d0,  10.00d0,   
      &    3000,4.00d0,   30d0, 100000,4.75d0,  52.50d0, 
-     &  125000,5.00d0,  302d0, 150000,5.25d0, 615.00d0, 
+     &  125000,5.00d0,302.5d0, 150000,5.25d0, 615.00d0,
      &  250000,5.50d0,  990d0, 500000,5.75d0,1615.00d0,
-     & 1000000,6.25d0, 4155d0,   1d20,6.50d0,6615.00d0/
+     & 1000000,6.25d0, 4115d0,   1d20,6.50d0,6615.00d0/
       data tab25m/
      &    1000,2.00d0,      0d0,   2000,3.00d0,  10.00d0,
      &    3000,4.00d0,     30d0, 150000,4.75d0,  52.50d0,
@@ -850,8 +850,13 @@ c including qualifying relatives (TG 10-751).
 c Non-refundable Credit for Child and Dependent Care Expenses                   
       chr = 0.
       if(law.eq.2000) then                                                      
-       chr =.001*max(0.0d0,                                                     
-     &   (250.-max((fagi-30000.d0/sep)/(40.d0/sep),0.0d0)))                
+       if(int(extnd(88)).gt.0) then
+          steps=stepmd(d,c,law,30000d0/sep,1000d0/sep)
+          chr=.25d0*max(0d0,1d0-.1d0*steps)
+       else
+          chr=.001*max(0.0d0,
+     &   (250.-max((fagi-30000.d0/sep)/(40.d0/sep),0.0d0)))
+       endif
       elseif(law.ge.2001.and.law.le.2018) then                                  
 c Tax-General 10-716 until 2019 Ch. 432 and Form 502CR Part B: 32.5%,
 c less a tenth of that per started $1,000 of federal AGI over
@@ -1000,9 +1005,9 @@ c Rates for 2022-2024
       data tab25s/
      &    1000,2.00d0,    0d0,   2000,3.00d0,  10.00d0,   
      &    3000,4.00d0,   30d0, 100000,4.75d0,  52.50d0, 
-     &  125000,5.00d0,  302d0, 150000,5.25d0, 615.00d0, 
+     &  125000,5.00d0,302.5d0, 150000,5.25d0, 615.00d0,
      &  250000,5.50d0,  990d0, 500000,5.75d0,1615.00d0,
-     & 1000000,6.25d0, 4155d0,   1d20,6.50d0,6615.00d0/
+     & 1000000,6.25d0, 4115d0,   1d20,6.50d0,6615.00d0/
       data tab25m/
      &    1000,2.00d0,      0d0,   2000,3.00d0,  10.00d0,
      &    3000,4.00d0,     30d0, 150000,4.75d0,  52.50d0,

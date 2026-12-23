@@ -1015,13 +1015,13 @@ c joint column.
      &         p72+c(8)+c(78)+c(79))
          rc2=rdol(d(11))+rdol(d(14))+rdol(c(4))+rdol(refund)+rdol(schc)+
      &       rdol(c(6))+rdol(p20)+rdol(p72)+rdol(c(8))+rdol(c(78))+
-     &       rdol(c(79))+rdol(frest)-rdol(c(17))
+     &       rdol(c(79))+rdol(frest)-rdol(c(17))+rdol(c(235))
          if(penex.gt.0d0) then
             rpen=rdol(penex-c(79))+rdol(c(79))
          else
             rpen=0d0
          endif
-         ragi=rc2-rpen-rdol(refund)+rdol(c(235))
+         ragi=rc2-rpen-rdol(refund)
          rc2x=max(0d0,rc2)
          rgifts=nygift(c(23),rc2x,law)
          call nysalt(d,c,rbase,rtax)

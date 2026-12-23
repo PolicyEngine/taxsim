@@ -462,8 +462,10 @@ c  they will see it is profitable to give to education.
 c alternate tax calculation  Form 37-S (Short form) 1981-2000                   
 c The majority of taxpayers will benefit by using Form 37-S                     
       if(law.ge.1981.and.law.le.2000) then                                      
-c        fedtax = max(0.0d0,c(52))*pcn                                     
-        fedtax = c(52)                                                     
+c Form 37-S includes both federal minimum taxes through 1982
+c and the alternative minimum tax alone thereafter.
+        fedtax = c(52)+c(70)
+        if(law.le.1982) fedtax = fedtax+c(63)
         tax2 = alt(law)*fedtax
         if(tax2.lt.statax) then                                                 
           statax = tax2

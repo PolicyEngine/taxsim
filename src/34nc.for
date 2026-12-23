@@ -351,9 +351,11 @@ c exemptions with federal AGI greater than phaseout (Worksheet B)
               exemp = c(68)*addback
 c Scale the add-back by the federal exemption left after phaseout.
 c Option 79 can shift the state year away from the federal year.
+c From 2012 G.S. 105-134.6(a1) gives the listed amount in full
+c (S.L. 2011-145, 31A.1(c) and (f)), whatever the federal phaseout.
               iyr = law
               if(law.ge.2006.and.law.le.2009) iyr = int(d(101))
-              if(iyr.ge.1987.and.law.ne.2010) then
+              if(iyr.ge.1987.and.law.ne.2010.and.law.le.2011) then
                  full = exem(iyr)
                  if(full.eq.0.d0) then
                     exemp = 0.d0

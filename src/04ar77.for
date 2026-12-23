@@ -583,9 +583,10 @@ c 1998 - 2002 Working Taxpayer Credit
 c LOW INCOME TAX TABLE                                                          
 c Taxpayers who use the Low Income Table do not qualify for                     
 c the Working Taxpayer Credit                                                   
-c Whole cents: each table row takes in its first and last income,
-c and a cent has the same slope throughout the row.
+c Whole cents, so the last cent of a row has the same slope.
       rawagi=agi
+      regtax=statax
+      statax=1d20
       agi=wcent(agi-armill(d),d)
 c low income tax table before 1991                                              
       if(law.le.1990)then                                                       
@@ -614,62 +615,62 @@ c the low income tax table.
         if(mst.eq.1) then                                                       
 c 1997 and before single                                                        
          if(law.le.1997) then                                                   
-          if(agi.lt.5500) statax=0.                                             
-          if(agi.ge.5500.and.agi.lt.8400)statax = 26 + (agi-5500)*.01           
-          if(agi.ge.8400.and.agi.le.11400)statax=106+(agi-8400)*.02
+          if(agi.le.5550) statax=0.                                             
+          if(agi.gt.5550.and.agi.le.8400)statax = 26 + (agi-5500)*.01           
+          if(agi.gt.8400.and.agi.le.11400)statax=106+(agi-8400)*.02
 c 1998 - 2006 single                                                            
          else if(law.ge.1998.and.law.le.2006) then                              
-          if(agi.lt.7800) statax = 0.                                           
-          if(agi.ge.7800.and.agi.le.11400)statax = 21. + (agi-7800)*.034        
+          if(agi.le.7800) statax = 0.                                           
+          if(agi.gt.7800.and.agi.le.11400)statax = 21. + (agi-7800)*.034        
 c 2007 single                                                                   
          else if(law.eq.2007) then                                              
-          if(agi.lt.10200) statax = 0.                                          
-          if(agi.ge.10200.and.agi.le.13500)statax = 29.+                        
+          if(agi.le.10200) statax = 0.                                          
+          if(agi.gt.10200.and.agi.le.13500)statax = 29.+                        
      &    (agi-10200)*.073939394                                                
 c 2008 single                                                                   
          else if(law.eq.2008) then                                              
-          if(agi.lt.10506) statax = 0.                                          
-          if(agi.ge.10506.and.agi.le.13900)statax = 33. +                       
+          if(agi.le.10506) statax = 0.                                          
+          if(agi.gt.10506.and.agi.le.13900)statax = 33. +                       
      &    (agi-10506)*.07424867                                                 
 c 2009 single                                                                   
          else if(law.eq.2009) then                                              
-          if(agi.lt.10526) statax = 0.                                          
-          if(agi.ge.10526.and.agi.le.13800)statax = 32. +                       
+          if(agi.le.10526) statax = 0.                                          
+          if(agi.gt.10526.and.agi.le.13800)statax = 32. +                       
      &    (agi-10526)*.068                                                      
 c 2010 single                                                                   
          else if(law.eq.2010) then                                              
-          if(agi.lt.10681) statax = 0.                                          
-          if(agi.ge.10681.and.agi.le.14000)statax = 33. +                       
+          if(agi.le.10681) statax = 0.                                          
+          if(agi.gt.10681.and.agi.le.14000)statax = 33. +                       
      &    (agi-10681)*.075                                                      
 c 2011 single                                                                   
          else if(law.eq.2011) then                                              
-          if(agi.lt.10940) statax = 0.                                          
-          if(agi.ge.10940.and.agi.le.14400)statax = 35. +                       
+          if(agi.le.10940) statax = 0.                                          
+          if(agi.gt.10940.and.agi.le.14400)statax = 35. +                       
      &    (agi-10940)*.075                                                      
 c 2012 single                                                                   
          else if(law.eq.2012) then                                              
-          if(agi.lt.11220) statax = 0.                                          
-          if(agi.ge.11220.and.agi.le.14800)statax = 36. +                       
+          if(agi.le.11221) statax = 0.                                          
+          if(agi.gt.11221.and.agi.le.14800)statax = 36. +                       
      &    (agi-11220)*.075                                                      
 c 2013 single                                                                   
          else if(law.eq.2013) then                                              
-          if(agi.lt.11410) statax = 0.                                          
-          if(agi.ge.11410.and.agi.le.15100)statax = 37. +                       
+          if(agi.le.11411) statax = 0.                                          
+          if(agi.gt.11411.and.agi.le.15100)statax = 37. +                       
      &    (agi-11410)*.075                                                      
 c 2014 single                                                                   
          else if(law.eq.2014) then                                              
-          if(agi.lt.11591) statax = 0.                                          
-          if(agi.ge.11591.and.agi.le.15200)statax = 36. +                       
+          if(agi.le.11591) statax = 0.                                          
+          if(agi.gt.11591.and.agi.le.15200)statax = 36. +                       
      &    (agi-11591)*.076                                                      
 c 2015 single                                                                   
          else if(law.eq.2015) then                                              
-          if(agi.lt.11643) statax = 0.                                          
-          if(agi.ge.11643.and.agi.le.15100)statax = 35. +                       
+          if(agi.le.11643) statax = 0.                                          
+          if(agi.gt.11643.and.agi.le.15100)statax = 35. +                       
      &    (agi-11643)*.073                                                      
 c 2016 single                                                                   
          else if(law.eq.2016) then                                              
-          if(agi.lt.11736) statax = 0.                                          
-          if(agi.ge.11736.and.agi.le.15200)statax = 35. +                       
+          if(agi.le.11736) statax = 0.                                          
+          if(agi.gt.11736.and.agi.le.15200)statax = 35. +                       
      &    (agi-11736)*.073                                                      
 c 2017 single                                                                   
          else if(law.eq.2017) then                                              
@@ -683,8 +684,8 @@ c 2018 single
      &    (agi-12260)*.0739                                                     
 c 2019 single                                                                   
          else if(law.eq.2019) then                                              
-          if(agi.lt.12492) statax = 0.                                          
-          if(agi.ge.12492.and.agi.le.14900)statax = 25. +                       
+          if(agi.le.12492) statax = 0.                                          
+          if(agi.gt.12492.and.agi.le.14900)statax = 25. +                       
      &    (agi-12492)*.0692                                                     
 c 2020 single                                                                   
          else if(law.eq.2020) then                                              
@@ -703,167 +704,167 @@ c 2021 single
         else if(mst.eq.2.or.mst.eq.5) then                                      
 c 1997 and before married                                                       
          if(law.le.1997) then                                                   
-          if(agi.lt.10000) statax = 0.                                          
-          if(agi.ge.10000.and.agi.lt.13000)statax = 71. +                       
+          if(agi.le.10000) statax = 0.                                          
+          if(agi.gt.10000.and.agi.le.13000)statax = 71. +                       
      &    (agi-10000)*.01467                                                    
-          if(agi.ge.13000.and.agi.le.16200)statax = 230. +                      
+          if(agi.gt.13000.and.agi.le.16200)statax = 230. +                      
      &    (agi-13000)*.03                                                       
 c 1998 - 2006 married                                                           
          else if(law.ge.1998.and.law.le.2006) then                              
-           if(agi.lt.15500) then                                                
+           if(agi.le.15500) then                                                
               statax = 0.                                                       
-           else if(agi.lt.16000..and.agi.ge.15500) then                         
+           else if(agi.le.16000..and.agi.gt.15500) then                         
               statax = 78.5+(agi-15500)*.015                                    
-           else if(agi.le.16200..and.agi.ge.16000) then                         
+           else if(agi.le.16200..and.agi.gt.16000) then                         
               statax = 114.+(agi-16000)*.02                                     
            endif                                                                
 c 2007 married                                                                  
          else if(law.eq.2007) then                                              
            if(d(8).le.1) then                                                
-             if(agi.lt.17200) then                                              
+             if(agi.le.17200) then                                              
                 statax = 0.                                                     
-             else if(agi.ge.17200.and.agi.le.21400) then                        
+             else if(agi.gt.17200.and.agi.le.21400) then                        
                 statax = 66. + (agi-17200.)*.1121412857                         
              endif                                                              
            else if(d(8).ge.2) then                                           
-             if(agi.lt.20700.) then                                             
+             if(agi.le.20700.) then                                             
                 statax = 0.                                                     
-             else if(agi.ge.20700..and.agi.le.26700) then                       
+             else if(agi.gt.20700..and.agi.le.26700) then                       
                 statax = 97. + (agi-20700)*.123333                              
              endif                                                              
            endif                                                                
 c 2008 married                                                                  
          else if(law.eq.2008) then                                              
            if(d(8).le.1) then                                                
-             if(agi.lt.17716.) then                                             
+             if(agi.le.17716.) then                                             
                 statax = 0.                                                     
-             else if(agi.ge.17716.and.agi.le.22000) then                        
+             else if(agi.gt.17716.and.agi.le.22000) then                        
                 statax = 74. + (agi-17716)*.112745098                           
              endif                                                              
            else if(d(8).ge.2) then                                           
-             if(agi.lt.21321.) then                                             
+             if(agi.le.21321.) then                                             
                 statax = 0.                                                     
-             else if(agi.ge.21321..and.agi.le.27400) then                       
+             else if(agi.gt.21321..and.agi.le.27400) then                       
                 statax = 107. + (agi-21321)*.124198                             
              endif                                                              
            endif                                                                
 c 2009 married                                                                  
          else if(law.eq.2009) then                                              
            if(d(8).le.1) then                                                
-             if(agi.lt.17749.) then                                             
+             if(agi.le.17749.) then                                             
                 statax = 0.                                                     
-             else if(agi.ge.17749..and.agi.le.21900) then                       
+             else if(agi.gt.17749..and.agi.le.21900) then                       
                 statax = 73. + (agi-17749.)*.113                                
              endif                                                              
            else if(d(8).ge.2) then                                           
-             if(agi.lt.21362.) then                                             
+             if(agi.le.21361.) then                                             
                 statax = 0.                                                     
-             else if(agi.ge.21362..and.agi.le.27400) then                       
+             else if(agi.gt.21361..and.agi.le.27400) then                       
                 statax = 107. + (agi-21362.)*.1235                              
              endif                                                              
            endif                                                                
 c 2010 married                                                                  
          else if(law.eq.2010) then                                              
            if(d(8).le.1) then                                                
-             if(agi.lt.18011.) then                                             
+             if(agi.le.18011.) then                                             
                 statax = 0.                                                     
-             else if(agi.ge.18011..and.agi.le.22400) then                       
+             else if(agi.gt.18011..and.agi.le.22400) then                       
                 statax = 76. + (agi-18011.)*.11255                              
              endif                                                              
            else if(d(8).ge.2) then                                           
-             if(agi.lt.21676.) then                                             
+             if(agi.le.21676.) then                                             
                 statax = 0.                                                     
-             else if(agi.ge.21676.and.agi.le.27800) then                        
+             else if(agi.gt.21676.and.agi.le.27800) then                        
                 statax = 108. + (agi-21676)*.124755                             
              endif                                                              
            endif                                                                
 c 2011 married                                                                  
          else if(law.eq.2011) then                                              
            if(d(8).le.1) then                                                
-             if(agi.lt.18448.) then                                             
+             if(agi.le.18448.) then                                             
                 statax = 0.                                                     
-             else if(agi.ge.18448.and.agi.le.22400) then                        
+             else if(agi.gt.18448.and.agi.le.22900) then                        
                 statax = 78. + (agi-18448.)*.1137                               
              endif                                                              
            else if(d(8).ge.2) then                                           
-             if(agi.lt.22202) then                                              
+             if(agi.le.22202) then                                              
                 statax = 0.                                                     
-             else if(agi.ge.22202.and.agi.le.27800) then                        
+             else if(agi.gt.22202.and.agi.le.28700) then                        
                 statax = 112. + (agi-22202)*.1243                               
              endif                                                              
            endif                                                                
 c 2012 married                                                                  
          else if(law.eq.2012) then                                              
            if(d(8).le.1) then                                                
-             if(agi.lt.18992.) then                                             
+             if(agi.le.18922.) then                                             
                 statax = 0.                                                     
-             else if(agi.ge.18922.and.agi.le.23600) then                        
+             else if(agi.gt.18922.and.agi.le.23600) then                        
                 statax = 81. + (agi-18922.)*.113                                
              endif                                                              
            else if(d(8).ge.2) then                                           
-             if(agi.lt.22773) then                                              
+             if(agi.le.22773) then                                              
                 statax = 0.                                                     
-             else if(agi.ge.22773.and.agi.le.29400) then                        
+             else if(agi.gt.22773.and.agi.le.29400) then                        
                 statax = 116. + (agi-22773)*.1257                               
              endif                                                              
            endif                                                                
 c 2013 married                                                                  
          else if(law.eq.2013) then                                              
            if(d(8).le.1) then                                                
-             if(agi.lt.19243.) then                                             
+             if(agi.le.19243.) then                                             
                 statax = 0.                                                     
-             else if(agi.ge.19243.and.agi.le.24000) then                        
+             else if(agi.gt.19243.and.agi.le.24000) then                        
                 statax = 83. + (agi-19243.)*.115                                
              endif                                                              
            else if(d(8).ge.2) then                                           
-             if(agi.lt.23159) then                                              
+             if(agi.le.23159) then                                              
                 statax = 0.                                                     
-             else if(agi.ge.23159.and.agi.le.29900) then                        
+             else if(agi.gt.23159.and.agi.le.29900) then                        
                 statax = 118. + (agi-23159)*.115                                
              endif                                                              
            endif                                                                
 c 2014 married                                                                  
          else if(law.eq.2014) then                                              
            if(d(8).le.1) then                                                
-             if(agi.lt.19547.) then                                             
+             if(agi.le.19547.) then                                             
                 statax = 0.                                                     
-             else if(agi.ge.19547.and.agi.le.24400) then                        
+             else if(agi.gt.19547.and.agi.le.24400) then                        
                 statax = 84. + (agi-19547.)*.114                                
              endif                                                              
            else if(d(8).ge.2) then                                           
-             if(agi.lt.23525) then                                              
+             if(agi.le.23525) then                                              
                 statax = 0.                                                     
-             else if(agi.ge.23525.and.agi.le.30400) then                        
+             else if(agi.gt.23525.and.agi.le.30400) then                        
                 statax = 120. + (agi-23525.)*.125                               
              endif                                                              
            endif                                                                
 c 2015 married                                                                  
          else if(law.eq.2015) then                                              
            if(d(8).le.1) then                                                
-             if(agi.lt.19635.) then                                             
+             if(agi.le.19635.) then                                             
                 statax = 0.                                                     
-             else if(agi.ge.19635.and.agi.le.24200) then                        
+             else if(agi.gt.19635.and.agi.le.24200) then                        
                 statax = 79. + (agi-19635.)*.112                                
              endif                                                              
            else if(d(8).ge.2) then                                           
-             if(agi.lt.23631) then                                              
+             if(agi.le.23631) then                                              
                 statax = 0.                                                     
-             else if(agi.ge.23631.and.agi.le.30200) then                        
+             else if(agi.gt.23631.and.agi.le.30200) then                        
                 statax = 114. + (agi-23631.)*.1267                              
              endif                                                              
            endif                                                                
 c 2016 married                                                                  
          else if(law.eq.2016) then                                              
            if(d(8).le.1) then                                                
-             if(agi.lt.19793.) then                                             
+             if(agi.le.19793.) then                                             
                 statax = 0.                                                     
-             else if(agi.ge.19793.and.agi.le.24300) then                        
+             else if(agi.gt.19793.and.agi.le.24300) then                        
                 statax = 80. + (agi-19793.)*.1138                               
              endif                                                              
            else if(d(8).ge.2) then                                           
-             if(agi.lt.23821) then                                              
+             if(agi.le.23821) then                                              
                 statax = 0.                                                     
-             else if(agi.ge.23821.and.agi.le.30500) then                        
+             else if(agi.gt.23821.and.agi.le.30500) then                        
                 statax = 116. + (agi-23821.)*.12                                
              endif                                                              
            endif                                                                
@@ -891,24 +892,24 @@ c 2018 married
                 statax = 85. + (agi-20675.)*.11337                              
              endif                                                              
            else if(d(8).ge.2) then                                           
-             if(agi.lt.24882) then                                              
+             if(agi.le.24882) then                                              
                 statax = 0.                                                     
-             else if(agi.ge.24882.and.agi.le.31800) then                        
+             else if(agi.gt.24882.and.agi.le.31800) then                        
                 statax = 122. + (agi-24882.)*.1208                              
              endif                                                              
            endif                                                                
 c 2019 married                                                                  
          else if(law.eq.2019) then                                              
            if(d(8).le.1) then                                                
-             if(agi.lt.21067) then                                              
+             if(agi.le.21067) then                                              
                 statax = 0.                                                     
-             else if(agi.ge.21067.and.agi.le.24800) then                        
+             else if(agi.gt.21067.and.agi.le.24800) then                        
                 statax = 66. + (agi-21067.)*.102                                
              endif                                                              
            else if(d(8).ge.2) then                                           
-             if(agi.lt.25355) then                                              
+             if(agi.le.25355) then                                              
                 statax = 0.                                                     
-             else if(agi.ge.25355.and.agi.le.30800) then                        
+             else if(agi.gt.25355.and.agi.le.30800) then                        
                 statax = 95. + (agi-25355.)*.1465                               
              endif                                                              
            endif                                                                
@@ -963,139 +964,139 @@ c           use AR low-income table tax only if beneficial and filing jointly
         else if(mst.eq.4.or.mst.eq.7) then                                      
 c 1997 and before hoh                                                           
          if(law.le.1997) then                                                   
-           if(agi.lt.7200.) then                                                
+           if(agi.le.7200.) then                                                
              statax=0.                                                          
-           else if(agi.lt.11600..and.agi.ge.7200) then                          
+           else if(agi.le.11600..and.agi.gt.7200) then                          
              statax=42.+max(0.0d0,agi-7400)*.0119                               
-           else if(agi.le.16200..and.agi.ge.11600) then                         
+           else if(agi.le.16200..and.agi.gt.11600) then                         
              statax=189.+(agi-11600)*.03                                        
            endif                                                                
 c 1998-2006 hoh                                                                 
          else if (law.ge.1998.and.law.le.2006) then                             
-           if(agi.lt.12100.) then                                               
+           if(agi.le.12100.) then                                               
               statax = 0.                                                       
-           else if(agi.lt.13000..and.agi.ge.12100) then                         
+           else if(agi.le.13000..and.agi.gt.12100) then                         
               statax = 41.+(agi-12100)*.01                                      
-           else if(agi.lt.15200.and.agi.ge.13000) then                          
+           else if(agi.le.15200.and.agi.gt.13000) then                          
                statax = 82.5+(agi-13000)*.015                                   
-           else if(agi.le.16100.and.agi.ge.15200) then                          
+           else if(agi.le.16200.and.agi.gt.15200) then                          
                statax = 200.5+(agi-15200)*.025                                  
            endif                                                                
 c 2007 hoh                                                                      
          else if (law.eq.2007) then                                             
-           if(agi.lt.14500.) then                                               
+           if(agi.le.14500.) then                                               
               statax = 0.                                                       
-           else if(agi.ge.14500..and.agi.le.19000) then                         
+           else if(agi.gt.14500..and.agi.le.19000) then                         
               statax = 59. + (agi-14500.)*.102666                               
            endif                                                                
 c 2008 hoh                                                                      
          else if (law.eq.2008) then                                             
-           if(agi.lt.14935.) then                                               
+           if(agi.le.14935.) then                                               
               statax = 0.                                                       
-           else if(agi.ge.14935..and.agi.le.19400) then                         
+           else if(agi.gt.14935..and.agi.le.19400) then                         
               statax = 67. + (agi-14935.)*.103471                               
            endif                                                                
 c 2009 hoh                                                                      
          else if (law.eq.2009) then                                             
-           if(agi.lt.14963.) then                                               
+           if(agi.le.14963.) then                                               
               statax = 0.                                                       
-           else if(agi.ge.14963..and.agi.le.19300) then                         
+           else if(agi.gt.14963..and.agi.le.19300) then                         
               statax = 66. + (agi-14963.)*.104                                  
            endif                                                                
 c 2010 hoh                                                                      
          else if (law.eq.2010) then                                             
-           if(agi.lt.15184) then                                                
+           if(agi.le.15184) then                                                
               statax = 0.                                                       
-           else if(agi.ge.15184..and.agi.le.19600) then                         
+           else if(agi.gt.15184..and.agi.le.19600) then                         
               statax = 67. + (agi-15184)*.1046                                  
            endif                                                                
 c 2011 hoh                                                                      
          else if (law.eq.2011) then                                             
            if(d(8).le.1) then                                                
-             if(agi.lt.15552) then                                              
+             if(agi.le.15552) then                                              
                 statax = 0.                                                     
-             else if(agi.ge.15552.and.agi.le.20200) then                        
+             else if(agi.gt.15552.and.agi.le.20200) then                        
                 statax = 70. + (agi-15552)*.104                                 
              endif                                                              
            else                                                                 
-             if(agi.lt.18539.) then                                             
+             if(agi.le.18539.) then                                             
                 statax = 0.                                                     
-             else if(agi.ge.18539..and.agi.le.22900) then                       
+             else if(agi.gt.18539..and.agi.le.22900) then                       
                 statax = 97. + (agi-18540)*.1365                                
              endif                                                              
            endif                                                                
 c 2012 hoh                                                                      
          else if (law.eq.2012) then                                             
            if(d(8).le.1) then                                                
-             if(agi.lt.15952.) then                                             
+             if(agi.le.15952.) then                                             
                 statax = 0.                                                     
-             else if(agi.ge.15952.and.agi.le.20800) then                        
+             else if(agi.gt.15952.and.agi.le.20800) then                        
                 statax = 72. + (agi-15952)*.104                                 
              endif                                                              
            else                                                                 
-             if(agi.lt.19016) then                                              
+             if(agi.le.19016) then                                              
                 statax = 0.                                                     
-             else if(agi.ge.19016.and.agi.le.23500) then                        
+             else if(agi.gt.19016.and.agi.le.23500) then                        
                 statax = 100. + (agi-19016)*.136                                
              endif                                                              
            endif                                                                
 c 2013 hoh                                                                      
          else if (law.eq.2013) then                                             
            if(d(8).le.1) then                                                
-             if(agi.lt.16223.) then                                             
+             if(agi.le.16223.) then                                             
                 statax = 0.                                                     
-             else if(agi.ge.16223.and.agi.le.21200) then                        
+             else if(agi.gt.16223.and.agi.le.21200) then                        
                 statax = 74. + (agi-16223)*.105                                 
              endif                                                              
            else                                                                 
-             if(agi.lt.19338) then                                              
+             if(agi.le.19338) then                                              
                 statax = 0.                                                     
-             else if(agi.ge.19338.and.agi.le.23900) then                        
+             else if(agi.gt.19338.and.agi.le.23900) then                        
                 statax = 102. + (agi-19338)*.135                                
              endif                                                              
            endif                                                                
 c 2014 hoh                                                                      
          else if (law.eq.2014) then                                             
            if(d(8).le.1) then                                                
-             if(agi.lt.16479.) then                                             
+             if(agi.le.16479.) then                                             
                 statax = 0.                                                     
-             else if(agi.ge.16479.and.agi.le.21400) then                        
+             else if(agi.gt.16479.and.agi.le.21400) then                        
                 statax = 74. + (agi-16479)*.104                                 
              endif                                                              
            else                                                                 
-             if(agi.lt.19644) then                                              
+             if(agi.le.19644) then                                              
                 statax = 0.                                                     
-             else if(agi.ge.19644.and.agi.le.24200) then                        
+             else if(agi.gt.19644.and.agi.le.24200) then                        
                 statax = 103. + (agi-19644)*.137                                
              endif                                                              
            endif                                                                
 c 2015 hoh                                                                      
          else if (law.eq.2015) then                                             
            if(d(8).le.1) then                                                
-             if(agi.lt.16553.) then                                             
+             if(agi.le.16553.) then                                             
                 statax = 0.                                                     
-             else if(agi.ge.16553.and.agi.le.21300) then                        
+             else if(agi.gt.16553.and.agi.le.21300) then                        
                 statax = 71. + (agi-16553)*.103                                 
              endif                                                              
            else                                                                 
-             if(agi.lt.19733) then                                              
+             if(agi.le.19733) then                                              
                 statax = 0.                                                     
-             else if(agi.ge.19733.and.agi.le.24200) then                        
+             else if(agi.gt.19733.and.agi.le.24200) then                        
                 statax = 99. + (agi-19733)*.139                                 
              endif                                                              
            endif                                                                
 c 2016 hoh                                                                      
          else if (law.eq.2016) then                                             
            if(d(8).le.1) then                                                
-             if(agi.lt.16686.) then                                             
+             if(agi.le.16686.) then                                             
                 statax = 0.                                                     
-             else if(agi.ge.16686.and.agi.le.21400) then                        
+             else if(agi.gt.16686.and.agi.le.21400) then                        
                 statax = 72. + (agi-16686)*.105                                 
              endif                                                              
            else                                                                 
-             if(agi.lt.19891) then                                              
+             if(agi.le.19891) then                                              
                 statax = 0.                                                     
-             else if(agi.ge.19891.and.agi.le.24300) then                        
+             else if(agi.gt.19891.and.agi.le.24300) then                        
                 statax = 100. + (agi-19891)*.139                                
              endif                                                              
            endif                                                                
@@ -1117,30 +1118,30 @@ c 2017 hoh
 c 2018 hoh                                                                      
          else if (law.eq.2018) then                                             
            if(d(8).le.1) then                                                
-             if(agi.lt.17430) then                                              
+             if(agi.le.17430) then                                              
                 statax = 0.                                                     
-             else if(agi.ge.17430.and.agi.le.22500) then                        
+             else if(agi.gt.17430.and.agi.le.22500) then                        
                 statax = 76. + (agi-17430)*.1026                                
              endif                                                              
            else                                                                 
-             if(agi.lt.20777) then                                              
+             if(agi.le.20777) then                                              
                 statax = 0.                                                     
-             else if(agi.ge.20777.and.agi.le.25400) then                        
+             else if(agi.gt.20777.and.agi.le.25400) then                        
                 statax = 105. + (agi-20777)*.138                                
              endif                                                              
            endif                                                                
 c 2019 hoh                                                                      
          else if (law.eq.2019) then                                             
            if(d(8).le.1) then                                                
-             if(agi.lt.17761.) then                                             
+             if(agi.le.17761.) then                                             
                 statax = 0.                                                     
-             else if(agi.ge.17761.and.agi.le.21600) then                        
+             else if(agi.gt.17761.and.agi.le.21600) then                        
                 statax = 58. + (agi-17761)*.093                                 
              endif                                                              
            else                                                                 
-             if(agi.lt.21172.) then                                             
+             if(agi.le.21172.) then                                             
                 statax = 0.                                                     
-             else if(agi.ge.21172.and.agi.le.24800) then                        
+             else if(agi.gt.21172.and.agi.le.24800) then                        
                 statax = 81. + (agi-21172)*.123                                 
              endif                                                              
            endif                                                                
@@ -1193,6 +1194,10 @@ c Low Income Tax Tables (writes over standard results)
          endif
       endif
       agi=rawagi
+c The 2003 and 2004 table instructions add the 3% surcharge.
+c Filers may use the regular table (booklets, 1997-2020).
+      if(in(law,2003,2004)) statax=1.03d0*statax
+      if(law.ge.1991.or.statax.gt.1d19) statax=min(statax,regtax)
 c Arkansas Capital Gains and Losses Adjustment AR1000DGW                        
       if(law.le.1998.and.law.ge.1991.and.taxinc.gt.25000) statax =              
      & statax -  .01*min(taxinc-25000,15000.0d0,max(0.0d0,c(6)))

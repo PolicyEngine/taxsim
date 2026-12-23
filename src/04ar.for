@@ -133,7 +133,7 @@ c the low income table stops at finish, as in the opt1=30 branch
            exc=max(0d0,agi-start)
            rate=(ftax-stax)/yrange
            bias=.5*rate*100d0
-           tlitt=stax+rate*exc+bias
+           tlitt=min(ftax,stax+rate*exc+bias)
          endif
          if(law.eq.2025.and.int(d(2)).eq.1) then
             if(agi.le.14701d0+tol) then

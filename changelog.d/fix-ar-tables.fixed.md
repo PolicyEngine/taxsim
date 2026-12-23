@@ -1,1 +1,1 @@
-Arkansas now includes the last eligible cent in its low-income tables and uses the 2020 regular tax table with option 88.
+Arkansas low-income tables now use the printed limits, include the last income, add the 3% surcharge for 2003 and 2004, and give way to a lower regular tax through 2020; option 88 uses the printed 2020 regular table.

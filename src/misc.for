@@ -52,20 +52,16 @@
             if(agix.lt.18561) then
                tlitt=0   
             elseif(agix.le.22600.) then
-               tlitt= 62.+(agi-18561)*.093    
+               tlitt= 62.+(agix-18561)*.093    
             endif                       
          else                        
-            if(agix.lt.22125) then
+            if(agix.le.22125) then
                tlitt=0.            
             elseif(agix.le.26000) then
-               tlitt=86.+(agi-22125)*.17  
+               tlitt=86.+(agix-22125)*.17  
             endif                        
          endif                   
       elseif(mst.eq.2) then
-c Leave the first and interior steps alone. Only the final
-c ceiling determines whether the joint table is available.
-         finish=merge(26100d0,32200d0,d(8).lt.2)
-         if(agix.ne.finish) agix=agi
          if(int(d(8)).le.1) then
             if(agix.le.22015.d0) then
                istep=1
@@ -88,10 +84,10 @@ c ceiling determines whether the joint table is available.
             tlitt=tlo21j2(istep)
          endif
       else
-         if(agix.lt.13054) then
+         if(agix.le.13054) then
             tlitt=0
          elseif(agix.le.15700) then
-            tlitt=27+(agi-13054)*.0688 
+            tlitt=27+(agix-13054)*.0688 
          endif
       endif        
       return

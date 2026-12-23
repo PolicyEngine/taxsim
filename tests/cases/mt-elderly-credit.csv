@@ -16,7 +16,7 @@ taxsimid,year,state,mstat,page,sage,pwages,swages,proptax,intrec,pensions,ui,idt
 3,2020,27,2,40,40,60000,0,0,0,0,0,2,0,0,0,0
 4,2010,27,2,40,40,60000,0,0,0,0,0,2,0,0,0,0
 5,2020,27,2,40,40,60000,40000,0,0,0,0,2,0,0,0,0
-# Option 88 reduction bands after the income exclusion. Option 30 enables Schedule 2EC in 2024.
+# Option 88 reduction bands after the income exclusion. Option 30 also sets option 88.
 100,1983,27,1,70,0,5000,0,300,0,0,0,2,88,1,0,0
 101,1983,27,1,70,0,5999,0,300,0,0,0,2,88,1,0,0
 102,1983,27,1,70,0,6000,0,300,0,0,0,2,88,1,0,0

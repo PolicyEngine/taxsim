@@ -53,7 +53,7 @@ c eicr in 2024 from str 17jan2024page9
       data eicr/5*.03d0,las*.10d0/
       data aif13/1.0d0,1.0168d0,1.033d0,1.0376d0,1.046d0/
 c pmax is "standard exclusion" form 2 Elderly Homeowner/Renter Schedule                       
-      data pmax/15*4000.d0,24*6300.d0,12600.d0,2*12600d0/
+      data pmax/14*4000.d0,25*6300.d0,12600.d0,2*12600d0/
       data tabred /                                                             
      &      1999.d0, 0.d0  ,  2999.d0,  .006d0, 3999.d0, .016d0,                
      &      4999.d0, .024d0,  5999.d0,  .028d0, 6999.d0, .032d0,                
@@ -195,6 +195,7 @@ c for state subtractions and for both spouses in splitagi.
          d(82)=0d0
          d(180)=0d0
       endif
+      if(iomit.eq.91) d(91)=0d0
       mst = int(d(2))                                                        
       sep = 1                                                                   
       cmbsep=.false.
@@ -250,26 +251,27 @@ c Form 2 worksheet, 2021 p. 6. The first retcap of each spouse's
 c pension is exempt, less $2 per $1 of federal AGI over retagi.
 c Both amounts are indexed separately. retagi is the same for
 c every filing status.
+c 1987 ch. 657 applies the cap per recipient without phaseout.
       retexc=0d0
-      if(law.ge.1991) then
+      if(law.ge.1987) then
          retcap=3600d0
          retagi=30000d0
          if(law.ge.2009) then
             retcap=retlim(1,law)
             retagi=retlim(2,law)
          endif
-c From 2010 each spouse on a joint return excludes only pension
-c received personally: 2015 instructions p. 18, 2023 line 3b. Split
-c pensions between spouses as for the columns below.
+c ARM 42.15.118 limits each spouse to their own pension.
+c Use the same age split as the separate columns.
          retinc=d(20)+d(72)
          pensp=0d0
-         if(law.ge.2010.and.mst.eq.2) then
+         if(mst.eq.2) then
             pensp=.5d0*retinc
             if(d(205).ge.55.and.d(206).lt.55) pensp=0d0
             if(d(205).lt.55.and.d(206).ge.55) pensp=0d0
          endif
          retexc=min(retcap,retinc-pensp)+min(retcap,pensp)
-         retexc=max(0d0,retexc-2d0*max(0d0,c(2)-retagi))
+         if(law.ge.1991)
+     &      retexc=max(0d0,retexc-2d0*max(0d0,c(2)-retagi))
       endif
 c Form 2 lines 7, 11 and 14 carry signed AGI. Floor taxable income.
       agi = agi - retexc
@@ -463,19 +465,12 @@ c 2021, take what Montana doesn't tax from the same column.
          if(d(205).lt.55.and.d(206).ge.55) penshare=0d0
          ssdiff=0d0
          if(law.le.2020) ssdiff=c(79)-ssagi
-         if(law.ge.1991) then
+         if(law.ge.1987) then
 c MCA 15-30-2110(2)(c)(ii)(A): on separate returns (the columns) each
 c spouse's exclusion is the first retcap of own pension, less $2 for
 c every $1 of the federal AGI "shown on the taxpayer's return"; (B)
 c (joint FAGI, retexc above) is for the joint return only. Pension
 c and federal AGI by column as in splitagi.
-            retcap=3600d0
-            retagi=30000d0
-c Form 2, page 6, lines 1 and 5 give the dollar limits per column.
-            if(law.ge.2009) then
-               retcap=retlim(1,law)
-               retagi=retlim(2,law)
-            endif
             penh=penshare*(d(20)+d(72))
             penw=d(20)+d(72)-penh
 c Each spouse has the federal exclusion for 2009 or 2020.
@@ -486,9 +481,14 @@ c Each spouse has the federal exclusion for 2009 or 2020.
                exh=min(uimax,d(82)-d(180))
                exw=min(uimax,d(180))
             endif
-            call splitagi(c(2),exh,exw,d,c,fagih,fagiw)
-            exh=max(0d0,min(retcap,penh)-2d0*max(0d0,fagih-retagi))
-            exw=max(0d0,min(retcap,penw)-2d0*max(0d0,fagiw-retagi))
+            if(law.ge.1991) then
+               call splitagi(c(2),exh,exw,d,c,fagih,fagiw)
+               exh=max(0d0,min(retcap,penh)-2d0*max(0d0,fagih-retagi))
+               exw=max(0d0,min(retcap,penw)-2d0*max(0d0,fagiw-retagi))
+            else
+               exh=min(retcap,penh)
+               exw=min(retcap,penw)
+            endif
 c Form 2 subtractions line 7 follows the recipient of the
 c unemployment income. The pension test above uses federal AGI.
             colagi=agi+retexc-exh-exw
@@ -592,6 +592,12 @@ c of line 5. Reserve any excess for the other spouse first.
            viw=viw+reserve
            xitdh = zih+vih
            xitdw = ziw+viw
+         else if(law.ge.2018) then
+c The 2018-2023 instructions (line 4a) assign federal tax withheld
+c to the spouse who earned the income.
+c Keep the equal split for the other deductions.
+           xitdh=zih+vic/2d0
+           xitdw=ziw+vic/2d0
          else
            xitdh=xitded/2d0
            xitdw=xitdh
@@ -659,10 +665,8 @@ c        make itemization decision when filing separately
          call pickrt(rt,merge(rthi,rths,items.eq.1),
      &               merge(rtwi,rtws,items.eq.1),statax,taxh+taxw)
          if((taxh+taxw).lt.statax) then
-            if(law.lt.2021) agi=agi+coladd
-c Form 2 line 14 includes each column's pension subtraction
-c and excess business loss adjustment when filing separately.
-            if(law.ge.2021) agi=agih+agiw
+c Report both columns after their own subtractions.
+            agi=agih+agiw
             stded = stdedh+stdedw
             xitded = xitdh+xitdw
             if(items.eq.1) then
@@ -714,11 +718,16 @@ c choose a band. The credit itself keeps the cents.
 c Only the smooth table uses the historical interpolation knots.
            hyform=hy
            if(int(extnd(88)).gt.0) hyform=anint(hy+1d-6)
-           hy1=max(0d0,hy-pmax(law))
+c Half of retirement benefits, if more, comes off from 1989 (HB 280
+c of 1989) through 1996. HB 591 of 1997 made it a flat $6,300.
+           disregard=pmax(law)
+           if(law.ge.1989.and.law.le.1996) disregard=max(disregard,
+     &        .5d0*(raw(20)+raw(72)+raw(91)))
+           hy1=max(0d0,hy-disregard)
 c prc1 -- Household Income Reduction Table
            if(int(extnd(88)).gt.0) then
               hy1=wcent(hy1,d)
-              prc1=tablki(tab81,12,hyform-pmax(law),d)
+              prc1=tablki(tab81,12,hyform-disregard,d)
            else
               prc1=tablki(tabred,12,hy1,d)
            endif
@@ -847,6 +856,7 @@ c        ydiff < x
       dimension tab(3,2,3,2024:last),cgthres(3,2024:last)
       dimension hirt(2,12),exact(2,6)
       dimension xmp(2024:last)
+      common/data51/d51
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
      &earncr,credit,rt,taxbc,rebate,solcrd,ctc,gcred,amt,fedtax,
      &rcred,refcrd,taxinh,taxinw,stath,statw
@@ -938,24 +948,24 @@ c lower rate on gains less than brk1.
       endif
       taxbc=taxord+cgtax
 c Property/Rent Credit (Schedule 2EC)
-      if(int(extnd(30)).eq.1) then 
-         isold=d(205).ge.62.or.d(206).ge.62.or.d(9).gt.0
-c Option 30 sets option 88. The form has no cents, so round
-c household income to choose a band.
+      isold=d(205).ge.62.or.d(206).ge.62.or.d(9).gt.0
+      hyform=hy
+c Only the form rounds income before selecting the bands.
+      if(int(extnd(88)).gt.0) then
          flate=stflate(d)
          hyform=anint(hy*flate+1d-6)/flate
-         if(isold.and.hyform.lt.45000d0) then
-            hirate=tablki(hirt,12,hyform-12600d0,d)
-            hinet=hirate*max(0d0,wcent(hy-12600d0,d))
-            ptax=d(51)+.15*rent
-            precrd=max(0d0,min(ptax-hinet,1150d0)) 
-            cm=tablki(exact,6,hyform,d)
-            pcred=precrd*cm
-         else
-            pcred=0d0
-         endif
       endif
-     
+      pcred=0d0
+      if(isold.and.hyform.lt.45000d0) then
+         hirate=tablk(hirt,12,hyform-12600d0,d)
+         hinet=hirate*max(0d0,wcent(hy-12600d0,d))
+c The federal standard deduction trial clears d(51).
+         ptax=d51+.15*rent
+         precrd=max(0d0,min(ptax-hinet,1150d0))
+         cm=tablk(exact,6,hyform,d)
+         pcred=precrd*cm
+      endif
+
 c EIC
       earncr=.1*c(59)
 

@@ -516,7 +516,7 @@ c Original Form 461, lines 1-16. State law dollars throughout.
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       double precision input(255),d(255),early(2018:2020)
       data early/250000,255000,259000/
-c Only Georgia passes undeflated income. Match the federal omission
+c Only Georgia passes undeflated business income. Match the omission
 c under option 49, without changing any other state calculation.
       d=input
       d(211:215)=d(211:215)/flate

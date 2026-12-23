@@ -129,6 +129,8 @@ c
      &   1500.0d0,2*1650.0d0,  1700.0d0,2*2000.0d0/                             
       rt = 0.                                                                   
       mst = int(d(2))                                                        
+c G.S. 105-134.2 and D-401 use the joint column for survivors.
+      if(law.ge.1989.and.mst.eq.4.and.mstsurv(mst).eq.5) mst=2
       sep = 1                                                                   
       if(mst.eq.3.or.mst.eq.6) sep = 2                                          
 c D-400 line 6 and the Schedule S Social Security subtraction.
@@ -338,7 +340,8 @@ c        if(c(2).gt.c(109))exemp = exemp*(1 - c(108))
 c exemptions with federal AGI less than phaseout (Worksheet A)                  
            exemp = c(68)*xexemp(law,1)                                     
 c NC phaseout                                                                   
-           exmphl = filing(mst,60000.,100000.,80000.,50000.)                    
+c Retain the head of household limit for surviving spouses.
+           exmphl=filing(int(d(2)),60000.,100000.,80000.,50000.)
            if(c(2).gt.exmphl) then                                         
 c exemptions with federal AGI greater than phaseout (Worksheet B)               
               exemp = c(68)*xexemp(law,2)                                  
@@ -684,6 +687,8 @@ c "income tax rate of" in D-401 instructions
 
       rt = 0.                                                                   
       mst = int(d(2))                                                        
+c D-401 uses joint standard and child deductions for survivors.
+      if(mst.eq.4.and.mstsurv(mst).eq.5) mst=2
       sep = 1                                                                   
       if(mst.eq.3.or.mst.eq.6) sep = 2                                          
 

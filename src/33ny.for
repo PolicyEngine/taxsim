@@ -803,7 +803,7 @@ c refund in federal AGI. Option 49 can leave it out of c(2).
       if(i49.eq.22) refund=0d0
 
 c AGI
-      agi=c(2)-refund-penex
+      agi=c(2)-refund-penex+c(235)
       if(d(105).gt.0) then
          i49=int(extnd(49))
          iyr=int(d(101))
@@ -830,7 +830,7 @@ c or federally taxable state refunds (IT-201 lines 25 and 27).
             agi=base-pensub
          else
 c Option 79 can pair the state return with earlier federal law.
-            depagi=c(2)-divoff
+            depagi=c(2)-divoff+c(235)
             agi=depagi-fed(22)-penex
          endif
 c Federal wages and SE use totals formed before option 49.
@@ -977,9 +977,10 @@ c IT-196 lines 46-47, worksheets 3-6, single filer.
          endif
          xitded=max(0d0,xitded)
       elseif(d(105).gt.0) then
-         call nyitem(d,c,law,c(2)-penex-fed(22),c(2),pcred,xitded)
+         call nyitem(d,c,law,c(2)-penex-fed(22)+c(235),
+     &               c(2)+c(235),pcred,xitded)
       else
-         call nyitem(d,c,law,agi,c(2),pcred,xitded)
+         call nyitem(d,c,law,agi,c(2)+c(235),pcred,xitded)
       endif
 
 c College Tuition Deduction not implemented
@@ -1014,7 +1015,7 @@ c joint column.
      &         p72+c(8)+c(78)+c(79))
          rc2=rdol(d(11))+rdol(d(14))+rdol(c(4))+rdol(refund)+rdol(schc)+
      &       rdol(c(6))+rdol(p20)+rdol(p72)+rdol(c(8))+rdol(c(78))+
-     &       rdol(c(79))+rdol(frest)-rdol(c(17))
+     &       rdol(c(79))+rdol(frest)-rdol(c(17))+rdol(c(235))
          if(penex.gt.0d0) then
             rpen=rdol(penex-c(79))+rdol(c(79))
          else
@@ -1091,7 +1092,7 @@ C Credits, Non-Refundable
 C Household Credit
       hcred=0d0
       if(int(d(105)).eq.0) then
-         hhagi=c(2)
+         hhagi=c(2)+c(235)
          if(int(extnd(88)).eq.1) hhagi=rc2
          if(x(4).eq.6.or.x(4).eq.66) then
             hcred=hhsepny(law,hhagi,2+int(d(8)),hhca)

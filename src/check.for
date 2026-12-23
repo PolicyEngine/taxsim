@@ -26,7 +26,8 @@ c taxsim.for end at 2025, so later years must not reach them.
       character(len=10) cdatev
       integer depidx(4)
       data depidx/37,8,9,10/
-      data mslab/' ','Single','Married',' ','HoH',3*' ','Separate'/
+      data mslab/' ','Single','Married',' ','HoH',' ',
+     &           'Separate',2*' '/
       if(idtl.eq.5) then
         if(data(100).lt.0)write(*,6)(x(i),i=1,nx)
 6       format(100(10f8.0/))

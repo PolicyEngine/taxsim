@@ -250,7 +250,8 @@ c sline1        - the first line of the state it. ded. worksheet
       endif                                                                     
       if(law.ge.2021) then                                                      
         edical = max(0.d0,d(47)+d(48)+d(49)-.075*ag)                   
-        xitded = edical + d(51)+d(54)+c(23)+d(56)                 
+        xitded = edical + d(51)+d(54)+c(23)+d(56)
+        if(c(235).gt.0d0) xitded=max(0d0,xitded-c(235))
       endif                                                                     
       deduc=max(stded,xitded)                                                   
 
@@ -784,7 +785,8 @@ c if you did not itemize your deductions on your federal return,
 c you must take the stded on your Kansas return(through 2020)                   
       agix = max(0.0d0,agi)                                                       
       edical = max(0.d0,d(47)+d(48)+d(49)-.075*agix)                   
-      xitded = edical + d(51)+d(54)+c(23)+d(56)                 
+      xitded = edical + d(51)+d(54)+c(23)+d(56)
+      if(c(235).gt.0d0) xitded=max(0d0,xitded-c(235))
       deduc=max(stded,xitded)                                                   
 
 c Exemptions                                                                    

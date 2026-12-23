@@ -5,26 +5,29 @@ c
       implicit double precision (A-H,O-Z)                                       
       parameter(last=2026)
       dimension data(255)                                                       
-      common /tab91/  toptab(12),tmrtab(12),acctab(13),ibeg(3)                  
+      common /tab91/ base91(12),tmrtab(12),acctab(13),ibeg(3)
+      dimension toptab(12)
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,              
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)                      
                                                                                 
       common /newshr/ comnew(255)                                               
       integer sepret                                                            
-      itab = ibeg(nfile)                                                        
-      bot28 = toptab(itab+1)/sepret                                             
-      top28 = toptab(itab+2)/sepret                                             
-      acc = 0                                                                   
-c                                                                               
-c index to 1991 levels                                                          
-c                                                                               
-      pcglg=0                                                                   
-c      blowup = xndx/1.124                                                      
-      blowup = xndx/xndxa(1991)                                                 
-                                                                                
-      cglong = min(data(70),data(68)+data(70))/blowup                           
-      taxin2 = taxinc/blowup                                                    
-      taxin3 = taxin2                                                           
+c Use the printed 1992 schedules without changing the 1991 table.
+c Joint limits are halved below for separate returns.
+      toptab = base91
+      if(int(data(101)).eq.1992) then
+         toptab(2:3) = (/35800d0,86500d0/)
+         toptab(6:7) = (/28750d0,74150d0/)
+         toptab(10:11) = (/21450d0,51900d0/)
+      endif
+      itab = ibeg(nfile)
+      bot28 = toptab(itab+1)/sepret
+      top28 = toptab(itab+2)/sepret
+      acc = 0
+      pcglg=0
+      cglong = min(data(70),data(68)+data(70))
+      taxin2 = taxinc
+      taxin3 = taxin2
       faster = taxin3*sepret                                                    
                                                                                 
                                                                                 
@@ -36,8 +39,7 @@ c      blowup = xndx/1.124
       rate = tmrtab(itab)                                                       
       regtax = (acc+rate*(faster-toptab(itab-1)))/sepret                        
                                                                                 
-      regtax = regtax*blowup                                                    
-                                                                                
+
       if (regtax.le.0.) rate = 0.                                               
       acc=0.                                                                    
       itab = ibeg(nfile)                                                        
@@ -57,8 +59,7 @@ c      blowup = xndx/1.124
         tax = tax+.28*excess                                                    
         if(excess.gt.0.and.pcglg.gt.0.and.taxin2-cglong.lt.bot28)               
      &  rate=.28                                                                
-        tax = tax*blowup                                                        
-        if (tax.le.0.) rate = 0.                                                
+        if (tax.le.0.) rate = 0.
       else                                                                      
         tax=regtax                                                              
       endif                                                                     

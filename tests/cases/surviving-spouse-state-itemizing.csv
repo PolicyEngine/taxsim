@@ -2,8 +2,8 @@ taxsimid,year,state,mstat,page,depx,age1,pwages,mortgage,idtl,opt1,opt1v
 # #371, #699. The joint standard deduction replaces federal itemizing at
 # $150,000 of wages, and the state still allows the mortgage interest.
 # Federal: $16,682 on $120,800, less the $2,000 child credit, $14,682.
-# Alabama: $150,000 - $3,300 - $14,682 - $30,475 is $101,543 taxable,
-# and $110 + 5% x $98,543 is $5,037.15.
+# Alabama: $150,000 - $1,800 - $14,682 - $30,475 is $103,043 taxable,
+# and $110 + 5% x $100,043 is $5,112.15.
 1,2024,1,5,40,1,10,150000,19000,2,0,0
 2,2024,1,5,40,1,10,150000,19000,2,88,1
 # Oregon: $150,000 - $8,250 - $12,500 is $129,250 taxable. $408.50 +

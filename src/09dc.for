@@ -153,7 +153,10 @@ c disqualified income limit for the eitc
       mst = int(d(2))                                                        
       sep = 1                                                                   
       if(mst.eq.3.or.mst.eq.6) sep = 2                                          
-      nfile = int(filing(mst,1.,2.,3.,2.))                                      
+c D-40 gives survivors the joint deduction without income splitting.
+      mstd=mst
+      if(law.ge.2015) mstd=mstsurv(mst)
+      nfile = int(filing(mstd,1.,2.,3.,2.))
 
 C  AGI                                  
       addit=0
@@ -194,7 +197,7 @@ c the federal standard deduction.
       else if(law.eq.2014) then                                                 
         stded = 4150.d0/sep                                                     
       else if(law.ge.2015.and.law.le.2016) then                                 
-        if(mst.eq.2.or.mst.eq.5) then                                           
+        if(mst.eq.2.or.mstd.eq.5) then
           stded = 8350.                                                         
         else if(mst.eq.4.or.mst.eq.7) then                                      
           stded = 6500.                                                         
@@ -202,7 +205,7 @@ c the federal standard deduction.
           stded = 5200.                                                         
         endif                                                                   
       else if(law.eq.2017) then                                                 
-        if(mst.eq.2.or.mst.eq.5) then                                           
+        if(mst.eq.2.or.mstd.eq.5) then
           stded = 10275.                                                        
         else if(mst.eq.4.or.mst.eq.7) then                                      
           stded = 7800.                                                         
@@ -213,6 +216,7 @@ c the federal standard deduction.
         blind=0
         if(d(205).ge.65)blind=blind+1
         if(d(206).ge.65)blind=blind+1                                                 
+        if(mstd.ne.mst) blind=d(9)+d(10)
         stded = (zbrack(nfile,law)/sep+bbrack(nfile,law)*blind)
         if(d(105).gt.0) then                                                 
 c   stded calculations for dependent returns                                    
@@ -281,7 +285,7 @@ c  Exemptions
 c  exemptions equal to exemptions of irs code with modifications                
       amnt=xmp(law)                                                             
       exemp=(d(7)+d(8)+d(9)+d(10))*amnt 
-      if(mst.eq.4.or.mst.eq.7)exemp= exemp+ amnt                                
+      if(mstd.eq.4.or.mst.eq.7)exemp= exemp+ amnt
       if(d(105).gt.0) exemp = 0.d0                                           
 c 2015-2017 Exemption phaseout                                                  
       if(law.ge.2015.and.law.le.2017) then                                      
@@ -402,7 +406,11 @@ c     &                             .and.d(105).lt.1) then
         allow = d(8)+d(10)+d(9)                                        
         dx2 = int(d(9)+d(10))                                             
         if(mst.ne.2) dx2 = int(min(d(9)+d(10),2.0d0))                     
-        if(mst.eq.2.or.mst.eq.3.or.mst.eq.6) then                               
+        if(mstd.ne.mst) then
+c Joint table for two exemptions, by age and blindness, then the
+c other dependents.
+          ycr=ylowj(dx2,law)+xtra(law)*(d(8)-1d0)
+        else if(mst.eq.2.or.mst.eq.3.or.mst.eq.6) then
           ycr = ylowj(dx2,law)/sep                                              
           ycr = ycr + xtra(law)*allow                                           
         else if(mst.eq.1) then                                                  
@@ -748,7 +756,8 @@ c income plus $450. 2025 has no dependent worksheet.
       mst = int(d(2))                                                        
       sep = 1                                                                   
       if(mst.eq.3.or.mst.eq.6) sep = 2                                          
-      nfile = int(filing(mst,1.,2.,3.,2.))                                      
+      mstd=mstsurv(mst)
+      nfile = int(filing(mstd,1.,2.,3.,2.))
       blind = d(09)+d(10)                                                 
 C  AGI                                  
       if(d(17).lt.-12000d0) then 
@@ -762,7 +771,9 @@ c  Standard Deduction
       if(law.le.2024) then 
          stded = (zbrack(nfile,law)/sep+bbrack(nfile,law)*blind)
       else
-         if(mst.eq.2) then 
+         if(mstd.ne.mst) then
+            stded=30000+blind*1600
+         elseif(mst.eq.2) then
             stded=30000+d(9)*1600
          elseif(mst.eq.4) then 
             stded=22500+d(9)*2000

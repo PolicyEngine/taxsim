@@ -3,7 +3,7 @@ c stded for 2024 from str 12jun2024,xmp,rtab guessed
       implicit double precision (A-H,O-Z)               
       parameter(last=2025,las=1)                        
       integer sep                                                               
-      logical in,hirentok
+      logical in,hirentok,joint
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
      &earncr,credit,rt,taxbc,rebate,solcrd,ctc,gcred,amt,fedtax,
      &rcred,refcrd,taxinh,taxinw,stath,statw
@@ -206,6 +206,15 @@ c each line is for each marital status and all years
       data food/ 10*    0.0d0,  3*45.0d0,5* 55.0d0,4*27.0d0/                    
       rt=0.                                                                     
       mst = int(d(2))                                                        
+c HRS 235-51(a) gives surviving spouses the joint schedule.
+      mrate=mst
+      if(law.ge.2002.and.mst.eq.4) mrate=mstsurv(mst)
+      joint=mst.eq.2.or.(mst.eq.4.and.mrate.eq.5)
+c Use the joint limits too: IRC 151(d)(3)(C) for exemptions, HRS
+c 235-2.4 for state taxes, Act 97 (2011) for the cap, and HRS
+c 235-51(f) for gains. The 2002-06 gains line is lower for all.
+      mform=mst
+      if(law.ge.2007) mform=mrate
       sep = 1                                                                   
       if(mst.eq.3.or.mst.eq.6) sep = 2                                          
       reduce = 0.                                                               
@@ -229,9 +238,9 @@ c EXEMPTIONS
 c 2009-2015 personal exemption phaseout                                         
       if(law.ge.2009.and.law.le.2015) then                                      
         phex = 119963.                                                          
-        if(mst.eq.1) then                                                       
+        if(mform.eq.1) then                                                     
           phex = phex                                                           
-        else if(mst.eq.4.or.mst.eq.7) then                                      
+        else if(mform.eq.4.or.mform.eq.7) then                                  
           phex = 1.25*phex                                                      
         else                                                                    
           phex = 1.5*phex/sep                                                   
@@ -256,7 +265,7 @@ c disability exemption is exclusive of other exemptions
       endif                                                                     
       if(d(105).gt.0.d0) exemp = 0.d0                                        
 c DEDUCTIONS                                                                    
-      stded=std(law,mst)
+      stded=std(law,mrate)
       if(law.eq.1980) stded=min(max(0.0d0,.1*agi),stded)                        
       if(law.le.1984.and.law.ge.1983) stded=stded                               
      & + (d(58)+d(59))*.25         
@@ -270,7 +279,7 @@ c has been replaced by the standard deduction
       if(law.ge.2008) fedagi=hifagi(d,c,law)
 c Act 97 (2011), parts II and III, use the same federal AGI test.
       if(law.ge.2011) then
-         phfagi=filing(mst,100000.,200000.,150000.,100000.)
+         phfagi=filing(mform,100000.,200000.,150000.,100000.)
          xitded=hiitems(d,c,fedagi.ge.phfagi)
          if(law.ge.2018) xitded=max(0d0,xitded+higift(d,c,law,agi))
       endif
@@ -299,7 +308,7 @@ c https://files.hawaii.gov/tax/news/announce/ann11-20.pdf
 c https://files.hawaii.gov/tax/news/announce/ann13-22.pdf
 c N-11 Total Itemized Deductions Worksheet, p. 38, lines 12-21.
 c https://taxsim.nber.org/historical_state_tax_forms/HI/2015/n11ins.pdf
-         cap=filing(mst,25000.,50000.,37500.,25000.)
+         cap=filing(mform,25000.,50000.,37500.,25000.)
          if(fedagi.ge.phfagi) xitded=min(cap,xitded)
       endif
       if(law.le.1986.and.law.ge.1982) then                                      
@@ -320,7 +329,7 @@ c N-11 allows an extra cash deduction only for 2021.
          agi=agi-cashded
       endif
       taxinc=max(0.0d0,agi - exemp - deduc)
-      if (mst.eq.4.or.mst.eq.7) then                                            
+      if (mrate.eq.4.or.mrate.eq.7) then
              if(law.le.1986)then                                                
               call look(htab77,taxinc,12,n,statax,1.0d00,0.0d0,rt,d)         
              else if(law.eq.1987) then                                          
@@ -346,9 +355,9 @@ c N-11 allows an extra cash deduction only for 2021.
              elseif(law.ge.2025) then                                                               
               call look(htab25,taxinc,12,n,statax,1.0d00,0.0d0,rt,d)
              endif         
-      elseif(mst.ne.4.and.mst.ne.7) then                                        
+      elseif(mrate.ne.4.and.mrate.ne.7) then
              taxy = taxinc                                                      
-             if(mst.eq.2)taxy=taxinc/2                                          
+             if(joint)taxy=taxinc/2
              if(law.le.1986)then                                                
               call look(stab77,taxy,12,n,statax,1.0d00,0.0d0,rt,d)           
              else if(law.eq.1987) then                                          
@@ -374,14 +383,14 @@ c N-11 allows an extra cash deduction only for 2021.
              elseif(law.ge.2025) then            
               call look(stab25,taxy,12,n,statax,1.0d00,0.0d0,rt,d)
              endif                                                              
-             if(mst.eq.2)statax=statax*2.                                    
+             if(joint)statax=statax*2.
       endif     
 c Net the gains included in AGI before nlaw restored option 49.
       altcg=d(70)
       if(int(extnd(49)).ne.68) altcg=altcg+min(0d0,d(68))
       if(int(extnd(49)).eq.70) altcg=0d0
 c N-11 capital gains worksheet uses status even with no exemption.
-      brack=filing(mst,24000.,48000.,36000.,24000.)
+      brack=filing(mform,24000.,48000.,36000.,24000.)
       if(altcg.gt.0d0.and.taxinc.gt.brack) then
 c Keep the bracket on actual taxable income for v41.
            regrt=rt
@@ -389,7 +398,7 @@ c non-gain taxable income
            taxyng=max(brack,max(0d0,taxinc-altcg))
            taxycg=max(0d0,taxinc-taxyng)
 c The Hawaii capital gains tax on real estate is 7.25%                          
-           if (mst.eq.4.or.mst.eq.7) then                                       
+           if (mrate.eq.4.or.mrate.eq.7) then
              if(law.le.1986)then                                                
               call look(htab77,taxyng,12,n,statng,1.0d00,0.0d0,rt,d)         
              else if(law.eq.1987) then                                          
@@ -415,9 +424,9 @@ c The Hawaii capital gains tax on real estate is 7.25%
              elseif(law.ge.2025) then 
               call look(htab25,taxyng,12,n,statng,1.0d00,0.0d0,rt,d)         
              endif                                                              
-           elseif(mst.ne.4.and.mst.ne.7) then                                   
+           elseif(mrate.ne.4.and.mrate.ne.7) then
              taxy = taxyng                                                      
-             if(mst.eq.2)taxy=taxyng/2                                          
+             if(joint)taxy=taxyng/2
              if(law.le.1986)then                                                
               call look(stab77,taxy,12,n,statng,1.0d00,0.0d0,rt,d)           
              else if(law.eq.1987) then                                          
@@ -443,7 +452,7 @@ c The Hawaii capital gains tax on real estate is 7.25%
              elseif(law.ge.2025) then            
               call look(stab25,taxy,12,n,statng,1.0d00,0.0d0,rt,d)           
              endif                                                              
-             if(mst.eq.2)statng=statng*2.        
+             if(joint)statng=statng*2.
            endif                                                                
            statcg = taxycg * .0725                                              
            statax = min(statax,statng + statcg) 
@@ -737,7 +746,7 @@ c stded for 2024 from str 12jun2024,xmp,rtab guessed
       implicit double precision (A-H,O-Z)               
       parameter(last=2025,las=1)                        
       integer sep                                                               
-      logical in,hirentok
+      logical in,hirentok,joint
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
      &earncr,credit,rt,taxbc,rebate,solcrd,ctc,gcred,amt,fedtax,
      &rcred,refcrd,taxinh,taxinw,stath,statw
@@ -794,6 +803,10 @@ c arrays for changing excise tax exemption amounts
 
       rt=0.                                                                     
       mst = int(d(2))                                                        
+c N-11 gives surviving spouses joint rates and deduction limits.
+      mrate=mst
+      if(mst.eq.4) mrate=mstsurv(mst)
+      joint=mst.eq.2.or.(mst.eq.4.and.mrate.eq.5)
       sep = 1                                                                   
       if(mst.eq.3.or.mst.eq.6) sep = 2                                          
       reduce = 0.                                                               
@@ -828,11 +841,11 @@ c disability exemption is exclusive of other exemptions
       if(d(105).gt.0.d0) exemp = 0.d0                                        
 
 c DEDUCTIONS                                                                    
-      stded=std(mst,law)
+      stded=std(mrate,law)
       if(d(105).gt.0d0) stded=hidepstd(d,c,stded)
 
       fedagi=hifagi(d,c,law)
-      phfagi=filing(mst,100000.,200000.,150000.,100000.)
+      phfagi=filing(mrate,100000.,200000.,150000.,100000.)
       xitded=max(0d0,hiitems(d,c,fedagi.ge.phfagi)
      &           +higift(d,c,law,agi))
 c N-11 Worksheet A-1 uses Hawaii AGI. Subtract the federal
@@ -850,28 +863,28 @@ c Schedule A medical amount in c(30) before adding Hawaii's.
       endif       
       deduc=max(xitded,stded)
       taxinc=max(0.0d0,agi - exemp - deduc)
-      if(mst.eq.4.or.mst.eq.7) then
+      if(mrate.eq.4.or.mrate.eq.7) then
          if(law.le.2024) then  
             call look(htab18,taxinc,12,n,statax,1.0d00,0.0d0,rt,d)         
          elseif(law.ge.2025) then                                                               
             call look(htab25,taxinc,12,n,statax,1.0d00,0.0d0,rt,d)
          endif         
-      elseif(mst.ne.4.and.mst.ne.7) then                                        
+      elseif(mrate.ne.4.and.mrate.ne.7) then
          taxy = taxinc                                                      
-         if(mst.eq.2)taxy=taxinc/2                                          
+         if(joint)taxy=taxinc/2
          if(law.le.2024)then                                                
             call look(stab18,taxy,12,n,statax,1.0d00,0.0d0,rt,d)
          elseif(law.ge.2025) then            
             call look(stab25,taxy,12,n,statax,1.0d00,0.0d0,rt,d)
          endif                                                              
-         if(mst.eq.2)statax=statax*2.                                    
+         if(joint)statax=statax*2.
       endif     
 c Net the gains included in AGI before nlaw restored option 49.
       altcg=d(70)
       if(int(extnd(49)).ne.68) altcg=altcg+min(0d0,d(68))
       if(int(extnd(49)).eq.70) altcg=0d0
 c N-11 capital gains worksheet uses status even with no exemption.
-      brack=filing(mst,24000.,48000.,36000.,24000.)
+      brack=filing(mrate,24000.,48000.,36000.,24000.)
       if(altcg.gt.0d0.and.taxinc.gt.brack) then
 c Keep the bracket on actual taxable income for v41.
            regrt=rt
@@ -879,21 +892,21 @@ c non-gain taxable income
            taxyng=max(brack,max(0d0,taxinc-altcg))
            taxycg=max(0d0,taxinc-taxyng)
 c The Hawaii capital gains tax on real estate is 7.25%                          
-           if (mst.eq.4.or.mst.eq.7) then                                       
+           if (mrate.eq.4.or.mrate.eq.7) then
              if(law.le.2024)then                                                
               call look(htab18,taxyng,12,n,statng,1.0d00,0.0d0,rt,d)         
              elseif(law.ge.2025) then 
               call look(htab25,taxyng,12,n,statng,1.0d00,0.0d0,rt,d)         
              endif                                                              
-           elseif(mst.ne.4.and.mst.ne.7) then                                   
+           elseif(mrate.ne.4.and.mrate.ne.7) then
              taxy = taxyng                                                      
-             if(mst.eq.2)taxy=taxyng/2                                          
+             if(joint)taxy=taxyng/2
              if(law.le.2024) then                                           
                 call look(stab18,taxy,12,n,statng,1d0,0d0,rt,d)
              else            
                 call look(stab25,taxy,12,n,statng,1d0,0d0,rt,d)           
              endif                                                              
-             if(mst.eq.2)statng=statng*2.        
+             if(joint)statng=statng*2.
            endif                                                                
            statcg = taxycg * .0725                                              
            statax = min(statax,statng + statcg) 

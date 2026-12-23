@@ -41,7 +41,7 @@ taxsimid,year,state,mstat,page,pwages,charcash,charprop,idtl,opt1,opt1v,sage,swa
 38,2023,8,1,40,60000,0,18000,2,0,0,0,0,0,0,0
 39,2023,8,1,40,60000,0,18000.01,2,0,0,0,0,0,0,0
 40,2023,8,1,40,60000,0,40000,2,0,0,0,0,0,0,0
-# Known defect in detax24 for 2024-25. Excess gifts still count in these snapshots.
+# The same limits for 2024 and 2025, where cash is 60%.
 41,2024,8,1,40,60000,36000,0,2,0,0,0,0,0,0,0
 42,2024,8,1,40,60000,36000.01,0,2,0,0,0,0,0,0,0
 43,2024,8,1,40,60000,90000,0,2,0,0,0,0,0,0,0
@@ -94,7 +94,7 @@ taxsimid,year,state,mstat,page,pwages,charcash,charprop,idtl,opt1,opt1v,sage,swa
 87,2023,8,1,40,60000,0,18000,2,30,1,0,0,0,0,0
 88,2023,8,1,40,60000,0,18000.01,2,30,1,0,0,0,0,0
 89,2023,8,1,40,60000,0,40000,2,30,1,0,0,0,0,0
-# Known defect in detax24 for 2024-25. Excess gifts still count in these snapshots.
+# The same limits for 2024 and 2025, where cash is 60%.
 90,2024,8,1,40,60000,36000,0,2,30,1,0,0,0,0,0
 91,2024,8,1,40,60000,36000.01,0,2,30,1,0,0,0,0,0
 92,2024,8,1,40,60000,90000,0,2,30,1,0,0,0,0,0

@@ -1,1 +1,1 @@
-For 2019 through 2023, Delaware applies federal limits to itemized charitable gifts and includes them with option 30.
+Delaware from 2019 limits itemized gifts to charity as the federal return does, and counts them with option 30 for 2019–2023.

@@ -668,7 +668,11 @@ c Social Security Income in agi for 2015-2020
          if(law.ge.2015.and.law.le.2020) then                                    
             sslimit=ssax(1,law)
             if(mst.eq.2) sslimit=ssax(2,law)
-            if(.not.overcent(c(2),sslimit)) agidec=agidec+c(79)
+            fullss=.not.overcent(c(2),sslimit)
+c Form 1040N takes whole dollars, with an exact half rounded up.
+            if(int(extnd(88)).ne.0)
+     &         fullss=anint(cleanfagi(d,c)+1d-7).le.sslimit
+            if(fullss) agidec=agidec+c(79)
          endif
 c Social Security Income in agi for 2021+                                       
          if(law.eq.2021) then                                                    
@@ -753,20 +757,49 @@ c  std deduction phaseout see instructions p.10,1993
 c  state inc tax refunds                                                        
 c  deduc,state&loc tax flag itmzd                                               
 c  zero bracket amt                                                             
-c  Neb. LB 968 (2006) repealed the 10% phaseout after 2006.
-         if(law.ge.1993.and.law.le.2006) then                                    
+c  Neb. LB 968 (2006) secs. 11, 17 repealed both cuts from 2006.
+         if(law.ge.1993.and.law.le.2005) then
             diff=max(0.0d0,c(2)-phas92)                                     
             stded=max(0.0d0,stded-.1*diff)
-c 2003-2006 diff in fed std and NE std                                          
+c 2003-2005 diff in fed std and NE std
             if(mst.eq.2.or.mst.eq.5.or.mst.eq.3.or.mst.eq.6) then                
                if(law.eq.2003) stded=max(0.0d0,7950.d0/sep-.1*diff)              
                if(law.eq.2004) stded=max(0.0d0,8140.d0/sep-.1*diff)              
                if(law.eq.2005) stded=max(0.0d0,8320.d0/sep-.1*diff)              
-               if(law.eq.2006) stded=max(0.0d0,8580.d0/sep-.1*diff)              
             endif                                                                
             if(mst.eq.1.and.law.eq.2005)stded=max(0.0d0,4980-.1*diff)            
-            if(mst.eq.1.and.law.eq.2006)stded=max(0.0d0,5130-.1*diff)            
-         endif                                                                   
+c 77-2716.03(3)-(4). Start from the federal amount before the
+c federal cut, without state income tax. Medical costs, casualty
+c and gambling losses and investment interest are protected.
+            if(diff.gt.0d0.or.c(34).gt.0d0) then
+               sttax=min(d(50),c(215))
+c Elected sales tax isn't an income tax.
+               if(c(208).gt.0d0.or.c(215).gt.c(217)) sttax=0d0
+               prot=c(20)+c(236)
+               if(in(int(d(101)),1991,2017)) prot=c(30)-c(35)
+               dis=max(0d0,c(30)-prot-sttax)
+               gifts=min(c(23),dis)
+               if(law.ge.1995) then
+c LB 300 (1995) sec. 1. Gifts stay in full.
+                  dis=dis-gifts
+                  xitded=prot+gifts+max(.2d0*dis,dis-.1d0*diff)
+               else
+c LB 240 (1993) sec. 6. Gifts are in the base, but their share
+c loses $1 for every $33 1/3 of excess instead of every $10.
+                  cut=0d0
+                  if(dis.gt.0d0)
+     &               cut=(.1d0*(dis-gifts)+.03d0*gifts)/dis*diff
+                  xitded=prot+max(.2d0*dis,dis-cut)
+               endif
+               xitded=xitded*c(26)
+            endif
+         endif
+c 77-2716.01(2)(c). Indexed amounts for 2006.
+         if(law.eq.2006) then
+            if(mst.eq.1) stded=5130d0
+            if(mst.eq.2.or.mst.eq.5.or.mst.eq.3.or.mst.eq.6)
+     &         stded=8580d0/sep
+         endif
          deduc=stded
          if(int(c(26)).eq.1) deduc=max(xitded,stded)
          exemp = 0.                                                              

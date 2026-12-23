@@ -21,6 +21,21 @@ c With exactly 20% in cash the 30% limit on property binds.
       asset=min(asset,.3d0*base,room)
       end
 
+c Cash and property gifts for a state that works out its own
+c limit. nlaw restores the gift that option 49 leaves out.
+      subroutine stategifts(d,cash,asset)
+      implicit none
+      double precision d(255),cash,asset
+      double precision xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
+     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd
+      common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
+     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
+      integer i49
+      i49=int(extnd(49))
+      cash=merge(0d0,d(58),i49.eq.58)
+      asset=merge(0d0,d(59),i49.eq.59)+merge(0d0,d(60),i49.eq.60)
+      end
+
 c Is x more than y, with each rounded to the nearest cent?
       logical function overcent(x,y)
       implicit none

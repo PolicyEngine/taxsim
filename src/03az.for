@@ -247,7 +247,8 @@ c state income tax is an allowable deduction after 1980
       if(law.le.2018) then                                                      
         deduc=max(stded,xitded)                                                 
       else if(law.eq.2020) then                                                 
-        fedchr = min(300.d0/sep,d(58))                                       
+        call stategifts(d,cash,asset)
+        fedchr = min(300.d0/sep,cash)
         charity = max(0.d0,.25*(c(23)-fedchr))*(1-c(26))                 
         deduc = max(stded+charity,xitded)                                          
       else if(law.ge.2021.or.law.eq.2019) then                                  

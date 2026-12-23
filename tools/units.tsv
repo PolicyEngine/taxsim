@@ -102,6 +102,7 @@ gatax24	11ga.for
 gatax77	11ga.for
 hidepstd	12hi.for
 hifagi	12hi.for
+higift	12hi.for
 hiitems	12hi.for
 hirentok	12hi.for
 hitax	12hi.for
@@ -130,6 +131,7 @@ kstax23	17ks.for
 kstax77	17ks.for
 ky740	18ky.for
 kyfsize	18ky.for
+kygift	18ky.for
 kytax	18ky.for
 kytax22	18ky.for
 kytax77	18ky.for
@@ -400,6 +402,7 @@ testgetline	getline.for
 giftelect	giftlimit.for
 giftlimit	giftlimit.for
 overcent	giftlimit.for
+stategifts	giftlimit.for
 im1	im1.for
 in	in.for
 portprop	invint.for

@@ -253,8 +253,9 @@ c (IA 1040 instructions pp. 50, 54).
          baseagi=agix
          if(law.eq.2018) then
             baseagi=max(0d0,c(2))
-            asset=min(.3d0*baseagi,d(59)+d(60))
-            char=max(0d0,min(.5d0*baseagi,d(58)+asset))
+            call stategifts(d,cash,asset)
+            asset=min(.3d0*baseagi,asset)
+            char=max(0d0,min(.5d0*baseagi,cash+asset))
          else
 c 2019 IA 1040 instructions p. 48 allow federal gifts.
             char=c(23)
@@ -289,7 +290,8 @@ c IA 1040 line 24 already accounts for federal line 10b in 2020.
          char = c(23)
 c In 2022 cash alone can reach 60% (Pub. 526, Worksheet 2), also
 c after a federal standard trial.
-         if(law.eq.2022) char = max(char,min(d(58),.6d0*agix))
+         call stategifts(d,cash,asset)
+         if(law.eq.2022) char = max(char,min(cash,.6d0*agix))
          if(c(235).gt.0d0) char=max(0d0,char-c(235))
 c Line 18 follows Form 4684. As in law87, count d(53) once
 c and keep allowed gambling losses within d(66) on line 19.

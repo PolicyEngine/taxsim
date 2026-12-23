@@ -2,6 +2,7 @@
 c str 8nov2024 provided 2024 stded and rate. aif* generated from fed 
 c adjustment retire just extended as is.
       implicit double precision (A-H,O-Z)                                       
+      double precision kygift
       parameter(last=2025,las=1)
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
      &earncr,credit,rt,taxbc,rebate,solcrd,ctc,gcred,amt,fedtax,
@@ -306,7 +307,7 @@ c Keep the Kentucky amount for ky740's protected items too.
           xitded=xitded+child                                                   
         endif                                                                   
       else if(law.ge.2018) then                                                 
-        xitded = d(56) + c(23)+d(66)                                 
+        xitded = d(56)+kygift(d,agi)+d(66)
 c Form 740 Schedule A restored Form 4952 interest in 2019.
         if(law.ge.2019) xitded=xitded+c(236)
       endif                                                                     
@@ -751,6 +752,18 @@ c Schedule ITC, section C. A dependent still counts as a filer.
       kyfsize=min(4,nkids+max(1,int(d(7))))
       end
 
+c Gifts from 2018, limited by Kentucky AGI (Schedule A:
+c "60 percent of Kentucky Adjusted Gross Income"). The 2020 Form
+c 740 packet, p. 1, doesn't adopt the federal election to deduct
+c cash up to all of AGI.
+      double precision function kygift(d,agi)
+      implicit none
+      double precision d(255),agi,cash,asset,pc1,pc2
+      call stategifts(d,cash,asset)
+      call giftlimit(max(0d0,agi),cash,asset,pc1,pc2)
+      kygift=cash+asset
+      end
+
       subroutine kytax(d,c,statax,law)
       implicit double precision (A-H,O-Z)
       dimension d(255),c(255)
@@ -765,6 +778,7 @@ c Schedule ITC, section C. A dependent still counts as a filer.
       subroutine kytax22(d,c,statax,law)                                  
 c str 8nov2024 provided 2024 stded and rate. aif* generated from fed 
       implicit double precision (A-H,O-Z)                                       
+      double precision kygift
       parameter(last=2025,las=1)
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
@@ -864,7 +878,7 @@ c Deductions
       stded = ded(law)
 
 c Itemized Deduction                                                            
-      xitded = d(56)+c(236)+c(23)+d(66)
+      xitded = d(56)+c(236)+kygift(d,agi)+d(66)
       agih=0d0
       agiw=0d0
       if(mst.eq.2.and.agi.gt.0d0) then

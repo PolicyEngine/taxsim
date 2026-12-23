@@ -845,14 +845,14 @@ c through 2020. Schedule 1 uses Wisconsin-adjusted FAGI.
      &    max(0d0,d(47)+d(48)+d(49)-.1d0*max(0d0,fagiwi))
         xitded=health+contr+inrst
         if(law.ge.1987)xitded=xitded+d(26)+                                  
-     &          max(0.0d0,d(63)-.02*c(2))+d(66)                      
+     &          max(0d0,d(63)-.02*max(0d0,c(2)))+d(66)                      
       endif                                                                     
 c Form 1 Schedule 1. Apply the federal section 68 share only
 c to covered items. Medical and investment interest are exempt.
 c The 2016 and 2017 instructions spare filers who owe federal AMT.
       if(in(law,2013,2017).and.c(35).gt.0d0.and.
      &   (law.le.2015.or.c(70).le.0d0)) then
-         covered=contr+d(56)+max(0d0,d(63)-.02d0*c(2))
+         covered=contr+d(56)+max(0d0,d(63)-.02d0*max(0d0,c(2)))
      &          +d(66)-d(168)
          xitded=xitded-covered*c(34)/c(35)
       endif

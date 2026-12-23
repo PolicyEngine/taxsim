@@ -525,3 +525,47 @@ c State inputs already use 2025 dollars for projected years.
       tax=anint(mid*tab(2,i)/100d0-tab(3,i)+1d-8)
       end subroutine wischedule
       end subroutine witax23
+
+c Schedule I. Wisconsin doesn't limit business losses (section
+c 461(l)). Take the disallowed loss off federal AGI, then refigure
+c what depends on it: taxable Social Security, medical expenses,
+c gifts and the earned income credit. All are in federal dollars.
+      subroutine wischedi(d,c,lawyr)
+      implicit double precision (a-h,o-z)
+      common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
+     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
+      dimension d(255),c(255),v(255)
+      if(c(226).le.0d0) return
+      v=d
+      i49=int(extnd(49))
+      if(i49.ge.1.and.i49.le.255) v(i49)=0d0
+      fagi=c(2)
+      c(2)=c(2)-c(226)
+      if(c(84).gt.0d0.and.c(227).eq.0d0) then
+         m=int(v(2))
+         prov=c(2)-c(79)+.5d0*c(84)
+         call ssbenefits(lawyr,m,c(84),prov,c(203),over,ss,slope)
+         c(218)=over
+         c(2)=c(2)-c(79)+ss
+         c(79)=ss
+      endif
+      if(c(69).gt.0d0) c(69)=max(0d0,c(69)+c(2)-fagi)
+      base=max(0d0,c(2))
+      edical=max(0d0,sum(v(47:49))-.075d0*base)
+      c(20)=edical
+      c(230)=edical
+      call stategifts(d,cash,asset)
+      if(d(12).ne.0d0) base=max(0d0,c(2)-.001d0)
+      if(lawyr.eq.2021) then
+         call giftelect(base,cash,asset)
+      else
+         call giftlimit(base,cash,asset,pc1,pc2)
+      endif
+      c(23)=cash+asset
+c Self-employment losses count in full against earnings.
+      earny=v(11)+v(17)+v(211)+v(214)+v(212)+v(215)-.5d0*c(175)
+      nkids=int(d(225))
+      call eiccalc(d,c,lawyr,max(0d0,earny),earncr,rtbs,nkids,nkids,
+     &             .false.,.true.,1d0,.true.)
+      c(59)=earncr
+      end

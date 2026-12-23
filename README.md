@@ -279,6 +279,12 @@ States with an independent election can still use those expenses.
 The [1977–86 dependent calculation](doc/fed-1982-86-itemization.md)
 still uses actual expenses to determine the unused zero bracket amount.
 
+Option 51 set to 3 takes the larger deduction on the first run. In 2020 a
+standard filer's cash gift can then add the unemployment exclusion, so TAXSIM
+repeats the run and keeps that election, even if state tax rises enough to make
+itemizing larger. Option 51 set to 4 keeps the first federal pass, which tests
+AGI before the gift.
+
 Each calculation runs at least two passes and stops early only when
 federal income tax, state income tax and the state tax deduction all
 match the previous pass exactly. The default marginal rates use a

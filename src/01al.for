@@ -147,7 +147,22 @@ c be stepped with item 57 in the CSV interface.
         xitded = d(56)+alint+c(23)+d(61)
      &  +max(0.0d0,d(63)-.02*ag)+d(66)
       else
-        xitded = d(56)+alint+c(23)+max(0.0d0,d(61)-.1*ag)
+c Rule 810-3-15-.17 uses Alabama AGI for each federal limit.
+c divexc restores d(12) even when option 49 omitted it federally.
+        gift=c(23)
+        if(law.ge.2018.and.law.le.2025) then
+           giftagi=ag
+           if(d(12).ne.0d0) giftagi=max(0d0,agi-.001d0)
+           cash=d(58)
+           asset=d(59)+d(60)
+           if(law.eq.2020.or.law.eq.2021) then
+              call giftelect(giftagi,cash,asset)
+           else
+              call giftlimit(giftagi,cash,asset,pc1,pc2)
+           endif
+           gift=cash+asset
+        endif
+        xitded = d(56)+alint+gift+max(0.0d0,d(61)-.1*ag)
      &  +max(0.0d0,d(63)-.02*ag)+d(66)
       endif
 c In 1982-86 law79 replaces c(23) with the nonitemizer allowance.

@@ -31,6 +31,8 @@ aztax	03az.for
 aztax23	03az.for
 aztax77	03az.for
 arbracket	04ar.for
+argift	04ar.for
+armill	04ar.for
 arnet21	04ar.for
 arrelief	04ar.for
 artable	04ar.for
@@ -45,6 +47,7 @@ ca3526	05ca.for
 cabracktol	05ca.for
 cabusiness	05ca.for
 cachildex	05ca.for
+cagift	05ca.for
 cadepstd	05ca.for
 caeic	05ca.for
 caeic2	05ca.for
@@ -229,6 +232,7 @@ nyagibasis	33ny.for
 nyctc	33ny.for
 nyctc18	33ny.for
 nyitem	33ny.for
+nygift	33ny.for
 nymakewks	33ny.for
 nyminus	33ny.for
 nyratio	33ny.for
@@ -390,6 +394,8 @@ jstat	filing.for
 bnmls	getline.for
 getline	getline.for
 testgetline	getline.for
+giftelect	giftlimit.for
+giftlimit	giftlimit.for
 im1	im1.for
 in	in.for
 portprop	invint.for

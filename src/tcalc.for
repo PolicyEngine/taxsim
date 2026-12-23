@@ -79,6 +79,17 @@ c Compulsory itemization
 c Naive itemization
       if(i51.eq.3) then 
          call tcalc2(d,lawyr,paid)
+c The 2020 unemployment income test subtracts a standard filer's
+c cash gift, c(235). Calculate again with that election marked -4.
+c Unlike -2, it leaves the expenses for the state's own election.
+         if(lawyr.eq.2020.and.d(4).eq.0d0.and.d(82).gt.0d0.and.
+     &      c(235).gt.0d0) then
+            ds=d
+            ds(4)=-4
+c Option 49=4 would clear the mark. The first run has left out d(4).
+            if(int(saved49).eq.4) extnd(49)=0d0
+            call tcalc2(ds,lawyr,paid)
+         endif
          tax=c(1)+c(74)
       endif
 

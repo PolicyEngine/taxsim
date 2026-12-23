@@ -47,7 +47,10 @@ c state tax refunds and the pension and annuity subtraction.
          if(law.lt.2019)
      &      cutoff=filing(mst,50000.,60000.,60000.,50000.)
          sub=c(79)
-         if(cleanfagi(d,c).ge.cutoff) then
+c Cents, or the return's whole dollars with option 88.
+         ssagi=anint(100d0*cleanfagi(d,c))/100d0
+         if(int(extnd(88)).eq.1) ssagi=anint(ssagi+8d0*spacing(ssagi))
+         if(ssagi.ge.cutoff) then
 c Law87 saves the section 86(b)(1) excess, including 2020 UI.
 c Law24 reuses c(218) for gains.
             excess=c(218)
@@ -223,6 +226,9 @@ c CT-1040 Pension and Annuity Worksheet: full exclusion applies only
 c strictly below $75,000 ($100,000 MFJ); at the threshold use 85%.
       thres=thresa(mst2)
       fagi=anint(100d0*(c(2)-mill))/100d0
+c Form CT-1040 line 1 is in whole dollars. The spacings allow for
+c roundoff when the sum is exactly a half dollar.
+      if(int(extnd(88)).eq.1) fagi=anint(fagi+8d0*spacing(fagi))
       if(fagi.lt.thres) then 
          ssbded=c(79)
          pended=d(20)+d(72)
@@ -242,7 +248,10 @@ c strictly below $75,000 ($100,000 MFJ); at the threshold use 85%.
          else
             penagi=max(thres,c(2)-mill)
          endif
-         frac=tablki(pentab(1,1,mst2),10,penagi,d)
+c The cutoff ends the subtraction even when interpolating.
+         frac=0d0
+         if(fagi.lt.pentab(1,9,mst2))
+     &      frac=tablki(pentab(1,1,mst2),10,penagi,d)
          pended=frac*(d(20)+d(72))
       endif
 
@@ -273,14 +282,14 @@ c CT-1040 Schedule 1 line 42 follows the federal AGI tests.
       if(int(extnd(49)).eq.22) refund=0d0
       agi=c(2)-refund-ff-pended
 
-c Ignore TAXSIM's $.001 dividend adjustment; round to cents only for
-c stepped schedules so default-mode marginal rates remain continuous.
+c Strip the dividend marker. Form CT-1040 line 5 is in whole dollars.
       agim=agi-mill
-      ptcagi=anint(100d0*agim)/100d0
       if(int(extnd(88)).eq.1) then
-         recagi=ptcagi
+         recagi=anint(agim+8d0*spacing(agim))
+         ptcagi=recagi
       else
          recagi=agim
+         ptcagi=anint(100d0*agim)/100d0
       endif
 
 c Personal Exemption Phaseout starts at twice max exemption

@@ -211,8 +211,8 @@ c "this is your exemption credit"
      & 1500.0d0, 2640.0d0/                                                      
       common/xcom/x(55)
 c ORS 316.695(1)(c): single or separate, joint or surviving spouse,
-c and head of household. The booklets print these. They follow the
-c statute's index (12 months to the prior August over second
+c and head of household. The booklets print these. From 2007 they
+c follow the statute's index (12 months to the prior August over second
 c quarter 2002, each increase rounded down to $5).
       dimension basic(3,2002:2021)
       data basic/
@@ -616,7 +616,11 @@ c Exemption Credit Phaseout since 2007 and through 2012
         if(kst.eq.4.or.kst.eq.7) phasa=exlim(3,law)
         if(sep.eq.2) phasa=exlim(4,law)
 c The worksheet rounds up, so an exact multiple adds no step.
-        steps=(anint(100d0*cleanfagi(d,c))/100d0-phasa)*sep/2500d0
+c Form 40 line 8 is in whole dollars. The spacings allow for
+c roundoff when the sum is exactly a half dollar.
+        fagi=anint(100d0*cleanfagi(d,c))/100d0
+        if(int(extnd(88)).eq.1) fagi=anint(fagi+8d0*spacing(fagi))
+        steps=(fagi-phasa)*sep/2500d0
         if(steps.gt.0d0) then
 c Minimum credit                                                                
           gcrmin = xcrmin(law) * c(68)                                     

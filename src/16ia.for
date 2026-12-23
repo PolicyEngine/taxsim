@@ -750,7 +750,8 @@ c Step 5 Tax with income splitting
       if(law.le.2024) then 
          call look(tt(1,1,law),taxinc,4,n,regtax,1d0,-d(2),rt,d)
       else
-         regtax=.038*taxinc
+         rt=.038
+         regtax=rt*taxinc
       endif
 c Alternate Tax (See Instructions for Step 5)
       

@@ -1070,13 +1070,20 @@ c joint column.
          mtbl=mtab
          if(int(x(4)).eq.5) mtbl=2
          taxbc=nytable(law,mtbl,rtaxi)
+         if(law.le.2022) then
+            call nyminus(tab22(1,1,mtbl),9,wkst22(1,1,mtbl),7,ragi,
+     &           rtaxi,dum,rt)
+         else
+            call nyminus(tab24(1,1,mtbl),9,wkst24(1,1,mtbl),7,ragi,
+     &           rtaxi,dum,rt)
+         endif
       elseif(law.le.2022) then
          call nyminus(tab22(1,1,mtab),9,wkst22(1,1,mtab),7,agi,taxinc,
-     &        taxbc)
+     &        taxbc,rt)
          if(exact.and.d(105).gt.0) taxbc=anint(taxbc)
       else
          call nyminus(tab24(1,1,mtab),9,wkst24(1,1,mtab),7,agi,taxinc,
-     &        taxbc)
+     &        taxbc,rt)
          if(exact.and.d(105).gt.0) taxbc=anint(taxbc)
       endif
 c Filing Requirement
@@ -1279,7 +1286,8 @@ c      if(int(extnd(30)).eq.133) write(*,nyctca)
       return
       end
  
-      subroutine nyminus(tab,ntab,wkst,nwkst,agi,taxinc,statax)
+      subroutine nyminus(tab,ntab,wkst,nwkst,agi,taxinc,
+     & statax,rt)
       implicit double precision (A-H,O-Z)
       dimension tab(3,ntab),wkst(5,nwkst)
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,

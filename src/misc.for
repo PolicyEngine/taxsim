@@ -1828,3 +1828,11 @@ c replaces a nonitemizer's c(23) and saves the full gift in c(231).
       giftded=c(23)
       if(c(26).eq.0d0.and.in(int(d(101)),1982,1986)) giftded=c(231)
       end
+
+      subroutine pickrt(rt,rth,rtw,joint,apart)
+c The bracket rate for a couple. Keep the joint rate unless two
+c columns cost less, then report the higher column's, as look does.
+      implicit none
+      double precision rt,rth,rtw,joint,apart
+      if(apart.lt.joint) rt=max(rth,rtw)
+      end

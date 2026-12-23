@@ -504,7 +504,7 @@ c Keep the schedule rate on actual income for v41.
       if(.not.usetab.and.law.eq.2025.and.
      &   wcent(basej,d).gt.wcent(100000d0,d)+1d-6) then
          taxreg=.039d0*(taxinc-100000)+3809
-         if(d(105).gt.0) rt=.039d0
+         rt=.039d0
       else
          call arbracket(tab(:,:,law),n,taxinc,basej,d,taxreg,rt)
       endif
@@ -526,8 +526,8 @@ c couples must file a joint return (Filing Status 2) to qualify".
 c Separate filing allowed
       taxcmb=1d20
       if(mst.eq.2) then
-          call arbracket(tab(:,:,law),n,taxinh,baseh,d,taxh,rt)
-          call arbracket(tab(:,:,law),n,taxinw,basew,d,taxw,rt)
+          call arbracket(tab(:,:,law),n,taxinh,baseh,d,taxh,rth)
+          call arbracket(tab(:,:,law),n,taxinw,basew,d,taxw,rtw)
           if(usetab) then
              taxh=artable(tab(:,:,law),n,law,baseh,taxtol)
              taxw=artable(tab(:,:,law),n,law,basew,taxtol)
@@ -589,6 +589,7 @@ c TA and PE get this wrong, spouse is entitled to atcqiw
       taxcmb1=taxcmb-credit-atcqih-atcqiw-fcrdh-fcrdw
       statax=max(0d0,min(taxbc1,taxcmb1))
       if(statax.eq.taxcmb1) then 
+         if(taxcmb1.lt.taxbc1) rt=max(rth,rtw)
          taxbc=taxcmb
          credit=credit+atcqih+atcqiw+fcrdh+fcrdw
          gcred=pecrd+fcrdh+fcrdw

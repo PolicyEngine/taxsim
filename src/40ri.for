@@ -278,20 +278,17 @@ c tax before credits less foreign tax credit, credit for child and dependent
 c care expenses, credit for elderly, earned income credit                       
         if(law.ge.1986) then                                                    
 c RI allows EITC in 1986                                                        
-              fedtax=max(0.0d0,c(52)-                                      
-     &        d(34)-c(53)-c(54)-c(59))                        
-c In 1986 the EIC can exhaust the state base. At a zero balance
-c only a positive change in federal tax can raise state tax.
-              if(law.eq.1986.and.fedtax.eq.0d0) then
-                 rt=max(0d0,rt)
-                 if(c(52)-d(34)-c(53)-c(54).lt.c(59)) rt=0d0
-              endif
-        else                                                                    
+              ribase=c(52)-d(34)-c(53)-c(54)-c(59)
+        else
 c The 1979-85 base omits EIC, so remove its wage slope as well.
               if(law.ge.1979) rt=rate(law)*(fedrate-c(118))/100d0
-              fedtax=max(0.0d0,c(52)-                                      
-     &        d(34)-c(53)-c(54))                                   
-        endif      
+              ribase=c(52)-d(34)-c(53)-c(54)
+        endif
+        fedtax=max(0.0d0,ribase)
+c Credits can use up the state base. At a zero balance only a
+c positive change in federal tax can raise state tax.
+        if(ribase.eq.0d0) rt=max(0d0,rt)
+        if(ribase.lt.0d0) rt=0d0
 c Schedule R reduces this base before the federal general credit.
 c Use its rate from law79 while there is still state tax to pay.
         if(law.le.1978.and.c(54).gt.0) then

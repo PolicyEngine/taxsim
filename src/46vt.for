@@ -227,7 +227,18 @@ c IN-111 starts with federal tax after surtaxes and gain rates.
 c AMT is separate from tax before credits even in 2000.
           base=c(28)
           if(law.ge.1988) base=c(52)
-          taxinc=max(0.0d0,base+c(70)+d(39)+d(42)-adj)
+          vtbase=base+c(70)+d(39)+d(42)-adj
+          taxinc=max(0.0d0,vtbase)
+c From 1988 the federal rate comes in two parts: tax before
+c credits, and the EIC, which has its own percentage (erate).
+c c(72) has both, with the 1988-90 surtaxes and AMT. It also has
+c the child tax credit, which Vermont doesn't take. Later federal
+c years add more rates outside the base. Credits can use it up.
+          fedrt=c(72)-c(118)
+          if(c(81).gt.0d0) fedrt=c(66)
+          if(int(d(101)).ge.2001) fedrt=rtreg+rtamt
+          if(vtbase.eq.0d0) fedrt=max(0d0,fedrt)
+          if(vtbase.lt.0d0) fedrt=0d0
       else if(in(law,2001,2017)) then                                 
           taxinc=c(29)                                                        
           if(in(law,2002,2007)) then 
@@ -277,20 +288,11 @@ c Social Security Exemption Worksheet
       if(law.le.1990.or.(law.ge.1994.and.law.le.2000)) then                     
          statax = taxinc*rate(law)                                              
          rt=rate(law)*c(66)/100
-c c(72) adds the 1988-90 surtaxes, AMT and EIC to the bracket.
-c It also holds the child tax credit, which Vermont doesn't take.
-         if(law.ge.1988) rt=rate(law)*c(72)/100d0
-         if(c(81).gt.0d0) rt=rate(law)*(c(66)+c(118))/100d0
-c Later federal years add rates outside the base to c(72).
-         if(law.ge.1988.and.int(d(101)).ge.2001)
-     &      rt=rate(law)*(rtreg+rtamt+c(118))/100d0
+         if(law.ge.1988) rt=(rate(law)*fedrt+erate(law)*c(118))/100d0
       else if(law.ge.1991.and.law.le.1993) then                                 
         call look(tab91,taxinc,3,n,statax,1.0d00,0.0d0,rt,d)
 c The table taxes federal tax, so scale by the federal rate.
-        fedrt=c(72)
-        if(c(81).gt.0d0) fedrt=c(66)+c(118)
-        if(int(d(101)).ge.2001) fedrt=rtreg+rtamt+c(118)
-        rt=rt*fedrt/100d0
+        rt=(rt*fedrt+erate(law)*c(118))/100d0
       else if(law.eq.2001) then                                                 
         if(mst.eq.1) then                                                       
           call look(tab01s,taxinc,5,n,statax,1.0d00,0.0d0,rt,d)              

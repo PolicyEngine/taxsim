@@ -1,4 +1,4 @@
-      subroutine mttax77(d,c,statax,law)                                  
+      subroutine mttax77(raw,c,statax,law)
 c guessed at 2024 values for tabt1,aifret,retlim,minst,xmp,pmax
 c 
       implicit double precision (A-H,O-Z)                                       
@@ -25,6 +25,7 @@ c
       dimension aif92(1991:2012),tabred(2,12),aif13(2013:2017)                  
       dimension tab81(2,12)
       double precision ebllim(2021:2023)
+      dimension raw(255),exact(2,6)
       dimension pmax(1983:last)
       dimension retlim(2,2009:last)
       double precision minst(1996:last)                                         
@@ -67,6 +68,10 @@ c its last dollar ($11,000-11,999), so the next starts at $12,000.
       data tab81/2d3,0d0,3d3,.006d0,4d3,.016d0,5d3,.024d0,
      &     6d3,.028d0,7d3,.032d0,8d3,.035d0,9d3,.039d0,
      &     1d4,.042d0,11d3,.045d0,12d3,.048d0,1d20,.05d0/
+c MCA 15-30-2340(5). Start the next band one cent after
+c each inclusive interior endpoint.
+      data exact/35000d0,1d0,37500.01d0,.4d0,40000.01d0,.3d0,
+     &           42500.01d0,.2d0,45000d0,.1d0,1d20,0d0/
                                                                                 
       data tabt/0.d0,1.d0,0.d0,2.d0,0.d0,3.d0,0.d0,4.d0,0.d0,5.d0,              
      & 0.d0,6.d0,1.e20,6.9d0/
@@ -183,6 +188,17 @@ c minimum standard deduction form 2 page 7 in 2022
       data ccr/2400.0d0,3600.0d0,4800.0d0/                                      
 c indexing covers brackets,exemptions and standard deduction.                   
       rt = 0.                                                                   
+c Federal AGI omits the option 49 item. Use the same inputs
+c for state subtractions and for both spouses in splitagi.
+      d=raw
+      iomit=int(extnd(49))
+      if(iomit.eq.14) d(14)=0d0
+      if(iomit.eq.20) d(20)=0d0
+      if(iomit.eq.72) d(72)=0d0
+      if(iomit.eq.82) then
+         d(82)=0d0
+         d(180)=0d0
+      endif
       mst = int(d(2))                                                        
       sep = 1                                                                   
       cmbsep=.false.
@@ -569,14 +585,15 @@ c         call mtalloc(exempd,yafth,yaftw,exempdh,exempdw)
 c        compute separate taxes assuming standard deduction
          taxyhs = max(0.d0,agih-stdedh-exemph)
          taxyws = max(0.d0,agiw-stdedw-exempw)
+         rtjoint=rt
          taxhs = 0.d0
          taxws = 0.d0
          if(law.le.2004) then
-         call look2(tab,taxyhs,10,n,taxhs,aif(law),0.d0,rt,d)
-         call look2(tab,taxyws,10,n,taxws,aif(law),0.d0,rt,d)
+            call look2(tab,taxyhs,10,n,taxhs,aif(law),0.d0,rths,d)
+            call look2(tab,taxyws,10,n,taxws,aif(law),0.d0,rtws,d)
          else
-            call look2(tabt,taxyhs,7,n,taxhs,1.d0,0.d0,rt,d)
-            call look2(tabt,taxyws,7,n,taxws,1.d0,0.d0,rt,d)
+            call look2(tabt,taxyhs,7,n,taxhs,1.d0,0.d0,rths,d)
+            call look2(tabt,taxyws,7,n,taxws,1.d0,0.d0,rtws,d)
          endif
 c        compute separate taxes assuming itemized deductions
          taxyhi = max(0.d0,agih-xitdh-exemph)
@@ -584,10 +601,10 @@ c        compute separate taxes assuming itemized deductions
          taxhi = 0.d0
          taxwi = 0.d0
          if(law.le.2004) then
-            call look2(tab,taxyhi,10,n,taxhi,aif(law),0.d0,rt,d)
+            call look2(tab,taxyhi,10,n,taxhi,aif(law),0.d0,rthi,d)
             call look2(tab,taxywi,10,n,taxwi,aif(law),0.d0,rt,d)
          else
-            call look2(tabt,taxyhi,7,n,taxhi,1.d0,0.d0,rt,d)
+            call look2(tabt,taxyhi,7,n,taxhi,1.d0,0.d0,rthi,d)
             call look2(tabt,taxywi,7,n,taxwi,1.d0,0.d0,rt,d)
             if(law.eq.2021) then
 c               call look(tab21,taxyhi,7,n,taxhi,1.d0,0.d0,rt,d)
@@ -602,6 +619,18 @@ c        make itemization decision when filing separately
             items = 1
             taxh = taxhi
             taxw = taxwi
+         endif
+c All brackets have positive rates. If only one column pays
+c tax, report its selected bracket, or the joint rate when
+c filing jointly. Otherwise preserve the last lookup.
+         if((taxh.gt.0d0).neqv.(taxw.gt.0d0)) then
+            if(taxh+taxw.ge.statax) then
+               rt=rtjoint
+            else if(taxh.gt.0d0) then
+               rt=merge(rthi,rths,items.eq.1)
+            else if(items.eq.0) then
+               rt=rtws
+            endif
          endif
          if((taxh+taxw).lt.statax) then
             if(law.lt.2021) agi=agi+coladd
@@ -643,7 +672,9 @@ c Laws of Montana 1981, ch. 584, secs. 1(5), 6(3) and 6(4).
 c Household income counts alimony, leaves out Social Security and
 c disregards the loss of each business, so one spouse's loss doesn't
 c offset the other's profit. Positive nonprop is treated as alimony.
-           hy81=d(11)+d(12)+d(14)+d(19)+d(20)+d(23)+d(41)+d(82)
+c Household income still includes items omitted from federal AGI.
+           hy81=d(11)+d(12)+raw(14)+d(19)+raw(20)+d(23)+d(41)
+     &         +raw(82)
      &         +max(0d0,d(17)-d(216))+max(0d0,d(216))
      &         +max(0d0,d(211))+max(0d0,d(212))
      &         +max(0d0,d(214))+max(0d0,d(215))
@@ -654,7 +685,14 @@ c offset the other's profit. Positive nonprop is treated as alimony.
         elseif(law.ge.1983) then                                                
            hy1 = max(0.d0,hy-pmax(law))
 c prc1 -- Household Income Reduction Table                                      
-           prc1 = tablki(tabred,12,hy1,d)                                      
+c Only the smooth table uses the historical interpolation knots.
+c The 1981 table has the same rates and exact band starts.
+           if(int(extnd(88)).gt.0) then
+              hy1=wcent(hy1,d)
+              prc1=tablki(tab81,12,hy1,d)
+           else
+              prc1=tablki(tabred,12,hy1,d)
+           endif
            hynet = prc1*hy1
            if(law.le.1994) then                                                   
               pcred = min(400.d0,max(0.d0,ptax - hynet))                          
@@ -663,7 +701,12 @@ c prc1 -- Household Income Reduction Table
 c if hy>=35000,a person doesn't qualify for elderly/renter credit in 1998       
               if(law.eq.1998.and.hy.ge.35000) pcred = 0.                          
 c prc2 -- Credit Multiplier Table 1999+                                        
-              prc2 = tablk2(ptab,7,hy,d)
+              prc2=1d0
+              if(int(extnd(88)).gt.0) then
+                 prc2=tablki(exact,6,wcent(hy,d),d)
+              else if(hy.ge.35000d0) then
+                 prc2=tablk2(ptab,7,hy,d)
+              endif
 c if hy>=45000,a person doesn't qualify for elderly/renter credit in 1999+      
              if(law.ge.1999) pcred = prc2*pcred
            endif                                                                  
@@ -773,7 +816,7 @@ c        ydiff < x
       double precision line5,line6,line7,line9
       dimension d(255),c(255)
       dimension tab(3,2,3,2024:last),cgthres(3,2024:last)
-      dimension hirt(2,12),cmt(2,6)
+      dimension hirt(2,12),cmt(2,6),exact(2,6)
       dimension xmp(2024:last)
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
      &earncr,credit,rt,taxbc,rebate,solcrd,ctc,gcred,amt,fedtax,
@@ -797,11 +840,15 @@ c 2025: Form 2 instructions rate tables, single top $21,100 less $253
      5  21100d0,42200d0,31700d0/
 c Household Income Reduction Table (Form 2 instructions)
        data hirt/
-     &  1999d0,   0d0,  2999d0,.006d0, 3999d0,.016d0,
-     &  4999d0,.024d0,  5999d0,.028d0, 6999d0,.032d0,
-     &  7999d0,.035d0,  8999d0,.039d0, 9999d0,.042d0,
-     & 10999d0,.045d0, 11999d0,.048d0,  1.d20,.050d0/
+     &  2000d0,   0d0,  3000d0,.006d0, 4000d0,.016d0,
+     &  5000d0,.024d0,  6000d0,.028d0, 7000d0,.032d0,
+     &  8000d0,.035d0,  9000d0,.039d0, 10000d0,.042d0,
+     & 11000d0,.045d0, 12000d0,.048d0,  1.d20,.050d0/
         
+c MCA 15-30-2340(5). Start the next band one cent after
+c each inclusive interior endpoint.
+      data exact/35000d0,1d0,37500.01d0,.4d0,40000.01d0,.3d0,
+     &           42500.01d0,.2d0,45000d0,.1d0,1d20,0d0/
 c Credit Multiplier Table (Form 2 instructions)
        data cmt/
      & 35000d0,1.d0, 37500d0,.4d0, 40000d0,.3d0,
@@ -869,11 +916,21 @@ c Property/Rent Credit (Schedule 2EC)
          isold=d(205).ge.62.or.d(206).ge.62.or.d(9).gt.0
          if(isold.and.hy.lt.45000d0) then
             a20=hy-12600d0 
-            hirate=tablki(hirt,12,a20,d)
+            if(int(extnd(88)).gt.0) then
+               a20=wcent(a20,d)
+               hirate=tablki(hirt,12,a20,d)
+            else
+c Preserve the original smooth knots ($1,999, $2,999, ...).
+               hirate=tablki(hirt,12,a20+1d0,d)
+            endif
             hinet=hirate*max(0d0,a20)
             ptax=d(51)+.15*rent
             precrd=max(0d0,min(ptax-hinet,1150d0)) 
-            cm=tablki(cmt,6,hy,d)
+            if(int(extnd(88)).gt.0) then
+               cm=tablki(exact,6,wcent(hy,d),d)
+            else
+               cm=tablki(cmt,6,hy,d)
+            endif
             pcred=precrd*cm
          else
             pcred=0d0

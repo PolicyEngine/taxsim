@@ -865,7 +865,7 @@ c Preserve 1986 cents and avoid integer overflow in other years.
         xitded=c(30)
 c Federal nonitemizers in law79 retain gifts outside c(30).
         if(d(254).eq.1.and.in(int(d(101)),1982,1986))
-     &     xitded=xitded+c(231)
+     &     xitded=xitded+giftded(d,c)
 c       if(law.le.1983)xitded=xitded+c(76)                                 
         if(law.ge.1979.and.law.le.1985) then                                    
           xitded=xitded+min(d(65),100.*txp)                                  
@@ -876,7 +876,7 @@ c       if(law.le.1983)xitded=xitded+c(76)
 c Schedule 1 uses the allowable medical amount before election.
         if(d(254).eq.1) health=c(230)
 c 2020 Form 1 instructions exclude Form 1040 line 10b.
-        if(law.eq.2020.and.d(254).eq.1) contr=contr-c(235)
+        if(d(254).eq.1) contr=giftded(d,c)-c(235)
 c Schedule I, Part II: Wisconsin retained the 10% floor
 c through 2020. Schedule 1 uses Wisconsin-adjusted FAGI.
         if(law.eq.2019.or.law.eq.2020) health =

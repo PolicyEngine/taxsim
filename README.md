@@ -268,6 +268,11 @@ In D.C. the standard trial keeps the federal standard deduction through
 every pass and retains actual expenses for Schedule H and for D.C.'s
 independent deduction election through 1988.
 
+In Alabama, Arkansas, Mississippi, Oregon and Wisconsin a third
+calculation pairs the federal standard deduction with state itemized
+deductions. TAXSIM keeps it only if it lowers the combined tax. See
+[the years and sources](doc/state-election-699.md).
+
 Option 51 set to 1 keeps the federal standard election through every
 pass, including when medical bills or state tax exceed that deduction.
 States with an independent election can still use those expenses.

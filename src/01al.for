@@ -152,7 +152,7 @@ c be stepped with item 57 in the CSV interface.
       endif
 c In 1982-86 law79 replaces c(23) with the nonitemizer allowance.
       if(d(254).eq.1.and.in(int(d(101)),1982,1986))
-     &   xitded=xitded+c(231)-c(23)
+     &   xitded=xitded+giftded(d,c)-c(23)
       if(law.le.1991) then
          xitded=xitded+max(0.0d0,max(0.0d0,d(48)-.01*ag)+
      &       d(49)+min(150.0d0,d(47))-.03*ag)

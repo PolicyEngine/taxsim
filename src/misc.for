@@ -1769,3 +1769,13 @@ c     Phaseout begins (year,#children)
       endif
       return
       end
+
+      double precision function giftded(d,c)
+c Gifts within the federal limits, as on Schedule A. In 1982-86 law79
+c replaces c(23) with the allowance for nonitemizers.
+      implicit double precision(a-h,o-z)
+      dimension d(255),c(255)
+      logical in
+      giftded=c(23)
+      if(in(int(d(101)),1982,1986)) giftded=c(231)
+      end

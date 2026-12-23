@@ -7,7 +7,9 @@ result, including unused deductions. Option 51 set to 1 holds the
 federal election fixed. Option 51 set to 3 and option 30 already pass
 expenses to the states and skip this comparison.
 
-## Years covered through 2025
+## Years covered
+
+The comparison continues in projected years after 2025.
 
 * **Alabama from 1982.** [Rule 810-3-15-.19(1), (3), (5), p. 3](https://file.admincode.legislature.state.al.us/JCARR/JCARR-JUN-22/REV%20810-3-15-.19.pdf#page=3)
   allows the standard deduction “instead of itemizing” and separately
@@ -15,11 +17,13 @@ expenses to the states and skip this comparison.
   your deduction both ways” ([2007](https://www.revenue.alabama.gov/wp-content/uploads/2021/10/07f40bk.pdf#page=8), [2020](https://www.revenue.alabama.gov/wp-content/uploads/2021/10/20f40bk.pdf#page=8), [2021](https://www.revenue.alabama.gov/wp-content/uploads/2022/06/21f40bk.pdf#page=8), [2022](https://www.revenue.alabama.gov/wp-content/uploads/2023/01/22f40bk.pdf#page=8), [2023](https://www.revenue.alabama.gov/wp-content/uploads/2024/01/23f40bk.pdf#page=8), [2024](https://www.revenue.alabama.gov/wp-content/uploads/2025/01/24f40bk.pdf#page=8), [2025](https://www.revenue.alabama.gov/wp-content/uploads/2026/01/25f40bk.pdf#page=8)).
 * **Arkansas from 1998.** [Act 328 of 1997 §1, p. 2](https://arkleg.state.ar.us/Home/FTPDocument?path=/ACTS/1997/Public/328.pdf#page=2)
   says “In lieu of itemizing deductions, each taxpayer may elect to use
-  the standard deduction.” [Section 11, p. 11](https://arkleg.state.ar.us/Home/FTPDocument?path=/ACTS/1997/Public/328.pdf#page=11) sets the
-  first year. AR1000F instructions, p. 13, line 27, say to “enter the larger”
+  the standard deduction.” [Section 11, p. 11](https://arkleg.state.ar.us/Home/FTPDocument?path=/ACTS/1997/Public/328.pdf#page=11) applies the
+  act from 1998. The act raised an existing standard deduction, so the
+  choice may be older. No earlier text was found, and earlier years are
+  unchanged. AR1000F instructions, p. 13, line 27, say to “enter the larger”
   ([2018](https://www.dfa.arkansas.gov/wp-content/uploads/AR1000FandAR1000NRInstructions_2018.pdf#page=13), [2019](https://www.dfa.arkansas.gov/wp-content/uploads/2019_AR1000F_and_AR1000NR_Instructions.pdf#page=13), [2020](https://www.dfa.arkansas.gov/wp-content/uploads/2020_AR1000F_and_AR1000NR_Instructions.pdf#page=13)).
   The separate election already worked from 2021.
-* **Mississippi from 1997.** [1997 Laws ch. 304 §§1, 4](https://billstatus.ls.state.ms.us/documents/1997/SB/2100-2199/SB2165SG.htm)
+* **Mississippi from 1996.** [1997 Laws ch. 304 §§1, 4](https://billstatus.ls.state.ms.us/documents/1997/SB/2100-2199/SB2165SG.htm)
   and [2000 Laws ch. 473 §17, p. 38](https://billstatus.ls.state.ms.us/documents/2000/pdf/SB/2200-2299/SB2298SG.pdf#page=38) require that the filer
   be “eligible to elect” federal itemizing. Federal Schedule A, line 5e,
   limits deductible taxes ([2018 p. 1](https://www.irs.gov/pub/irs-prior/f1040sa--2018.pdf#page=1),

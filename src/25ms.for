@@ -122,19 +122,15 @@ c since 1992
         if(agi.gt.phas92.and.c(30).gt.0.and.law.le.2017)                   
      &   xitded = max(0.d0,c(30)-c(34) -                              
      &   (d(50) - d(50)*c(34)/c(30)))
-c Form 80-108 lines 1-3 remove income tax before limiting the
-c remaining taxes. In 2020 line 1 includes the line 10b gift.
-         if(d(254).eq.1.and.law.ge.2018) then
-            xitded=c(30)-c(215)+min(10000d0/sep,d(51)+d(54))
-            if(law.eq.2020) xitded=xitded-c(230)
-     &         +max(0d0,sum(d(47:49))-.075d0*max(0d0,c(2)))
-         endif
+c In 1982-86 law79 keeps nonitemizers' gifts outside c(30).
+         if(d(254).eq.1.and.in(int(d(101)),1982,1986))
+     &      xitded=xitded+giftded(d,c)
       elseif(law.ge.2021) then
          xitded = min(10.d3/sep,d(51))+d(54)
          xitded=xitded+d(55)+d(56)+d(59)+d(60)+d(61)
-c Form 80-108 lines 2 and 5 use a pro forma Schedule A.
-         if(d(254).eq.1) xitded=xitded+c(230)+c(21)
       endif        
+      if(d(254).eq.1.and.law.ge.2018) xitded=amsitm(d,c,law,
+     &   dble(sep))
       if(law.le.1978) then                                                      
         taxded = d(55)+d(52)                                              
         contri = d(58)+d(59)+d(60)-(.2*max(0.0d0,agi))                 
@@ -299,8 +295,8 @@ c Standard deduction
 c Itemized Deduction                                                            
       xitded = min(10.d3/sep,d(51))+d(54)
       xitded=xitded+d(55)+d(56)+d(59)+d(60)+d(61)
-c Form 80-108 lines 2 and 5 use a pro forma Schedule A.
-      if(d(254).eq.1) xitded=xitded+c(230)+c(21)
+      if(d(254).eq.1) xitded=amsitm(d,c,law,
+     &   dble(sep))
 
 c Tax Calculation                                                               
       ided = int(d(4))                                                       
@@ -349,3 +345,19 @@ c ms allows optimal assignment of exemp
       rebate=0.d0
       return                                                                    
       end                                                                       
+
+      double precision function amsitm(d,c,law,sep)
+c Form 80-108 tells a filer with the federal standard deduction to
+c use the federal Schedule A as a worksheet. Line 2 removes income
+c tax before the limit on the other taxes.
+      implicit double precision(a-h,o-z)
+      dimension d(255),c(255)
+      agi=max(0d0,c(2))
+      cap=saltlimf(law)
+c From 2025 the limit falls by 30% of AGI over $500,000.
+      if(law.ge.2025) cap=cap
+     &   -30000d0*twn((agi-500000d0/sep)/100000d0,0d0,1d0)
+      amsitm=max(0d0,sum(d(47:49))-.075d0*agi)
+     &   +min(cap/sep,d(51)+d(54))+d(56)+c(236)+d(53)
+     &   +giftded(d,c)+max(0d0,d(61)-.1d0*agi)+d(66)
+      end

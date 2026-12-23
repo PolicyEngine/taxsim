@@ -12,7 +12,7 @@ c
       subroutine law87(d,lawyr)                                              
       implicit double precision (A-H,O-Z)                                       
       parameter(last=2024)
-      logical amt0102,pepsteps,careprobe
+      logical amt0102,pepsteps,careprobe,overcent
       common/mtrstep/fdiff,mtr
       integer mpep
       double precision pepmin(2006:2009)
@@ -454,9 +454,9 @@ c Option 49 can have removed the entire dividend already.
 c Pub. 526 (2020 and 2021), p. 15: elected cash is limited to
 c AGI less other deductible contributions.
          call giftelect(agix,cash,asset)
-         if(d(58).gt.cash+1d-4) then
+         if(overcent(d(58),cash)) then
             pchar1=1d0
-         else if(d(59)+d(60).gt.asset+1d-4) then
+         else if(overcent(d(59)+d(60),asset)) then
             pchar2=1d0
          endif
          char=cash+asset
@@ -487,7 +487,7 @@ c Share of an extra dollar of AGI that the binding limit on all
 c gifts allows, for the detailed report: 50%, 60% for cash from
 c 2018, or all of it under the 2020-21 election.
       gtop=.5d0
-      if(lawyr.ge.2018.and.cash.gt..5d0*agix+1d-4) gtop=.6d0
+      if(lawyr.ge.2018.and.overcent(cash,.5d0*agix)) gtop=.6d0
       if(lawyr.eq.2020.or.lawyr.eq.2021) gtop=1d0
       pchar=pchar1+pchar2
 c Miscelleneous deduction                                                       

@@ -219,23 +219,15 @@ c before the business income deduction (IT 1040 instructions, page 5).
       businc = 0.                                                               
       statb = 0.                                                                
       if(law.ge.2013) then                                                      
-         businc=max(0d0,d(17))+max(d(21),0d0)
-         do i=211,215
-            businc=businc+max(0d0,d(i))
-         enddo
+c Schedule IT BUS nets losses against income and leaves out
+c nonbusiness income (nonprop). The net stops at federal AGI.
+         businc=d(17)+c(8)+d(211)+d(212)+d(214)+d(215)
+         businc=max(0d0,min(businc,c(2)))
          busded = max(0d0,pc13(law)*businc)             
          busded = min(busded,ph13(law)/sep)
          agi = max(0d0,agi - busded)
          if(law.lt.2019) baseagi=agi
          businc = max(0.0d0,businc-busded)              
-c Until 2015 the balance stays in the ordinary tax base.
-        if(law.le.2014) then
-           businc=0d0
-        else if(law.eq.2015) then
-           call look(bus15,businc,6,n,statb,1d0,0d0,rt,d)                  
-        else
-           statb=.03d0*businc
-        endif
       endif             
 c  Exemptions; no deductions                                                    
       if(law.le.1995) then                                                      
@@ -261,6 +253,18 @@ c  Exemptions; no deductions
        exemp = exema*(d(7) + d(8))                                        
       endif                       
       if(d(105).gt.0.d0) exemp = 0.d0                                        
+c Until 2014 the balance stays in the ordinary tax base. From 2015
+c Schedule IT BUS taxes it, up to IT 1040 line 5.
+      if(law.le.2014) then
+         businc=0d0
+      else
+         businc=min(businc,max(0d0,agi-exemp))
+         if(law.eq.2015) then
+            call look(bus15,businc,6,n,statb,1d0,0d0,rt,d)
+         else
+            statb=.03d0*businc
+         endif
+      endif
 c Taxable Income                                                                
       taxinc = max(0.0d0,agi - businc - exemp)                                  
 c Low Income Tax Credit 2005-2016 : taxpayers                                   

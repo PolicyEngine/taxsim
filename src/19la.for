@@ -1456,8 +1456,9 @@ c Form 8960 line 4a uses the Schedule E income on Schedule 1.
 c Option 86 replaces both passive components with one total.
           passive=d(213)+d(79)
           if(extnd(86).gt.0d0) passive=schede
-          dinc=max(0d0,d(14)+max(0d0,d(12)-.001d0)+capgn
-     &             +passive+eblnii)
+          dinc=d(14)+max(0d0,d(12)-.001d0)+capgn
+          if(extnd(31).eq.0d0) dinc=dinc+passive+eblnii
+          dinc=max(0d0,dinc)
 c Form 8960 lines 9a-b. Allocate income tax on gross income.
 c The sales tax election excludes only the line 9b deduction.
           if(cded.gt.0) then

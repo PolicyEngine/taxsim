@@ -462,7 +462,7 @@ c Taxpayer has dividends&capital loss
         xl31 = xl29 - xl30                                                      
 c Schedule D through line 15                                                    
         dxl13 = d(70)                                                        
-        dxl14 = xl22                                                            
+        dxl14 = xl22 + xl25
         if(dxl13.ge.0.0d0) then                                                 
             dxl15 = dxl13 - dxl14                                               
         else                                                                    
@@ -478,7 +478,7 @@ c Worksheet for xl32 and dxl16
           wxl2 = min(2000.d0,wxl1)                                              
           wxl3 = xl30                                                           
           wxl4 = max(0.d0,wxl2 - wxl3)                                          
-          wxl5 = abs(min(0.d0,d(70) - xl22))                                 
+          wxl5 = -dxl15
           if(wxl4.le.wxl5) then                                                 
             xl32 = wxl4                                                         
           else                                                                  
@@ -556,7 +556,7 @@ c      if(law.ge.1997.and.d(70).ge.0) then
       if(law.ge.1997.and.law.le.1998) cinc = c(15)                         
       if(law.ge.1999) then                                                      
          dxl13 = d(70)                                                       
-         dxl14 = xl22                                                           
+         dxl14 = xl22 + xl25
          if(dxl13.ge.0.0d0) then                                                
             dxl15 = dxl13 - dxl14                                               
          else                                                                   
@@ -568,7 +568,7 @@ c      if(law.ge.1997.and.d(70).ge.0) then
            wdxl2 = min(wdxl1, 2000.d0)                                          
            wdxl3 = abs(min(d(68),0.d0))                                      
            wdxl4 = max(0.d0,wdxl2 - wdxl3)                                      
-           wdxl5 = abs(min(d(70),0.d0))                                      
+           wdxl5 = -dxl15
            wdxl6 = min(wdxl4,wdxl5)                                             
            dxl16 = wdxl6                                                        
          endif                                                                  
@@ -773,6 +773,8 @@ c Schedule CB uses real estate tax paid on the principal home.
       endif                      
 
       taxinc = taxbin + ainc + cinc
+      if(law.ge.1999) taxinc=max(0d0,taxbin-excxmpd)
+     &                      +max(0d0,ainc-excxmps)+cinc
       call ma62f(law,d(105),statax,rebate)
       if(int(extnd(30)).eq.122) write(*,ma22)
       return                                                                    
@@ -1034,7 +1036,7 @@ c Worksheet for xl32 and dxl16
          wxl2 = min(2000.d0,wxl1)                                              
          wxl3 = xl30                                                           
          wxl4 = max(0.d0,wxl2 - wxl3)                                          
-         wxl5 = abs(min(0.d0,d(70) - xl22))                                 
+         wxl5 = -dxl15
          if(wxl4.le.wxl5) then                                                 
             xl32 = wxl4                                                         
          else                                                                  
@@ -1102,7 +1104,7 @@ c State Tax on  A income (12%)
 c Calculate C INCOME - long term capital gain income since 1997                 
       cinc = 0.                                                                 
       dxl13 = d(70)                                                       
-      dxl14 = xl22                                                           
+      dxl14 = xl22 + xl25
       if(dxl13.ge.0.0d0) then                                                
          dxl15 = dxl13 - dxl14                                               
       else                                                                   
@@ -1114,7 +1116,7 @@ c Calculate C INCOME - long term capital gain income since 1997
          wdxl2 = min(wdxl1, 2000.d0)                                          
          wdxl3 = abs(min(d(68),0.d0))                                      
          wdxl4 = max(0.d0,wdxl2 - wdxl3)                                      
-         wdxl5 = abs(min(d(70),0.d0))                                      
+         wdxl5 = -dxl15
          wdxl6 = min(wdxl4,wdxl5)                                             
          dxl16 = wdxl6                                                        
       endif                                                                  
@@ -1252,7 +1254,7 @@ c Schedule CB uses real estate tax paid on the principal home.
          rcred=cbcred
       endif                      
 
-      taxinc = taxbin + ainc + cinc
+      taxinc=max(0d0,taxbin-excxmpd)+max(0d0,ainc-excxmps)+cinc
       call ma62f(law,d(105),statax,rebate)
       if(int(extnd(30)).eq.-10) write(8,nml)
       return                                                                    

@@ -273,7 +273,6 @@ c Act 97 (2011), parts II and III, use the same federal AGI test.
          phfagi=filing(mst,100000.,200000.,150000.,100000.)
          xitded=hiitems(d,c,fedagi.ge.phfagi)
       endif
-      if(law.eq.2020) xitded=max(0d0,xitded-c(235))
 c N-11 Worksheet A-1 uses 7.5% of Hawaii AGI for all ages
 c from 2017 (Acts 27 of 2018, 13 of 2020 and 89 of 2021).
       if(law.ge.2017.and.(int(d(4)).ne.2.or.sep.ne.2)) then
@@ -315,7 +314,7 @@ c N-11 allows an extra cash deduction only for 2021.
       if(stded.gt.xitded.and.law.eq.2021) then
          casmax=300d0
          if(mst.eq.2) casmax=600d0
-         cashded=min(casmax,d(58))
+         cashded=max(0d0,min(casmax,d(58))-c(235))
          agi=agi-cashded
       endif
       taxinc=max(0.0d0,agi - exemp - deduc)
@@ -657,7 +656,7 @@ c Replace capped SALT with uncapped taxes or just property taxes.
             if(i49.ne.52) amount=amount-d(52)
          endif
       endif
-      hiitems=max(0d0,amount)
+      hiitems=max(0d0,amount-c(235))
       end
 
       logical function hirentok(d,c,law,agi,flate,cashded)

@@ -254,7 +254,14 @@ c A taxpayer can elect to use the standard deduction even he uses
 c itemized deductions in the Federal law.                                       
 c EXEMPTIONS                                                                    
       num=int(c(68))                                                       
-      if(law.eq.1989)num=num+int(d(9))                                       
+c Section 1110(a) gives another to each spouse aged 60 or over.
+      exgap=0d0
+      if(in(law,1989,1995)) then
+         ntold=merge(1,0,d(205).ge.60d0)
+         nsold=merge(1,0,mst.eq.2.and.d(206).ge.60d0)
+         num=num+ntold+nsold
+         exgap=.5d0*(ntold-nsold)*xmp(law,1)
+      endif
       exemp = 0.                                                                
       if(law.le.1987) then                                                      
 c Former 1107(b) allows the federal tax deduction even for a
@@ -280,8 +287,8 @@ c in both columns. A spouse with a loss gets no deduction.
             deduch=stdedh
             deducw=stdedw
          endif
-         taxinh=max(0.d0,agit-deduch-.5d0*exemp)
-         taxinw=max(0.d0,agis-deducw-.5d0*exemp)
+         taxinh=max(0.d0,agit-deduch-.5d0*exemp-exgap)
+         taxinw=max(0.d0,agis-deducw-.5d0*exemp+exgap)
       endif
       stath=1d20
       statw=1d20

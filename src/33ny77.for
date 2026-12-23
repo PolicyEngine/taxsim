@@ -517,6 +517,7 @@ c tax rates for NY State Tax
       double precision dbasis(255),nyagi,nyti,nytable
       double precision agilim(2012:2017)
       logical tablemode
+      double precision nyratio,brk(7,3),bps(8),eicdata(255)
       data agilim/100000,102900,104600,106200,106950,107650/
       dimension tab21m(2,10), tab21s(2,10), tab21h(2,10),tab21(2,10)            
       dimension tab22(2,9,3),tab23(2,9,3)                                                                          
@@ -949,7 +950,7 @@ c Itemized Deductions
 c IT-201 subtracts only income tax included on Schedule A.
 c Through 2009 the subtraction excludes elected sales tax.
          sttax=d(50)
-         if(law.ge.1985.and.int(extnd(49)).eq.50) sttax=0d0
+         if(i49.eq.50) sttax=0d0
          if(law.ge.2004.and.law.le.2009.and.d(101).lt.2018
      &      .and.c(215).gt.c(217)) sttax=0d0
          if(law.le.1990) then
@@ -1221,20 +1222,48 @@ c     The state maximum tax rates were reduced year by year
        call look(tab22(1,1,mri),taxinc,9,n,statax,1.d0,0.d0,rt,d)
       endif                                                                     
       if(law.ge.1991.and.law.le.2005) then
-        if(agi.gt.100000.and.agi.le.150000) then                                
-         if(law.le.2002) then                                                   
-          statax = statax +(taxinc * rt - statax) *(agi-100000.)/50000.         
-         else                                                                   
-          if((mri.eq.1.and.taxinc.le.100000).or.                                
-     &       (mri.eq.2.and.taxinc.le.125000).or.                                
-     &       mri.eq.3)                                                          
-     &statax = statax +(taxinc *.0685 - statax) *(agi-100000.)/50000.           
-          if(mri.eq.1.and.taxinc.gt.100000)                                     
-     &     statax = statax +397. *(agi-100000.)/50000.                          
-          if(mri.eq.2.and.taxinc.gt.125000)                                     
-     &     statax = statax +563. *(agi-100000.)/50000.                          
-          endif                                                                 
-        else if(agi.gt.150000.) then                                            
+        recagi=agi
+        if(tablemode.and.law.le.2003) recagi=nyagi
+        if(recagi.gt.100000.and.recagi.le.150000) then
+         excess=recagi-100000d0
+         if(tablemode.and.law.le.2003) then
+c IT-201 Worksheet 1, lines 4 and 7. Use the table before
+c recapture and round the fraction to four decimal places.
+            excess=50000d0*nyratio(nyagi-100000d0,50000d0,scale)
+            if(nyti.lt.65000d0) then
+               mtbl=1
+               if(mri.eq.2) mtbl=3
+               if(mri.eq.3) mtbl=2
+               statax=nytable(law,mtbl,nyti)
+            else if(law.eq.2003.and.mri.eq.1.and.nyti.ge.1d5) then
+c The printed base at $100,000, $6,453, is already exact.
+            else
+c Above the table, round only the schedule base at $65,000.
+c Accumulate in basis points to preserve half-dollar ties.
+               call nybrackets(law,brk,bps)
+               base=0d0
+               lower=0
+               do i=1,7
+                  base=base+(brk(i,mri)-lower)*bps(i)
+                  lower=int(brk(i,mri))
+                  if(lower.eq.65000) exit
+               enddo
+               statax=statax+(anint(base/1d4)-base/1d4)
+            endif
+         endif
+         if(law.le.2002) then
+          statax = statax +(taxinc * rt - statax) *excess/50000d0
+         else
+          if((mri.eq.1.and.taxinc.le.100000).or.
+     &       (mri.eq.2.and.taxinc.le.125000).or.
+     &       mri.eq.3)
+     &statax = statax +(taxinc *.0685 - statax) *excess/50000d0
+          if(mri.eq.1.and.taxinc.gt.100000)
+     &     statax = statax +397. *excess/50000d0
+          if(mri.eq.2.and.taxinc.gt.125000)
+     &     statax = statax +563. *excess/50000d0
+          endif
+        else if(recagi.gt.150000.) then
          if(law.le.2002) then                                                   
           statax = taxinc *rt                                                   
          else                                                                   
@@ -1509,7 +1538,9 @@ c     household credit: not refundable.
       hcred=0.                                                                  
 c IT-201 line 40 uses the same line 19a as IT-215, including
 c when the earned income credit itself has phased out.
-      fedagi = c(2)                                                        
+c IT-215, IT-216 and IT-213 use IT-201 line 19a in 2020.
+      fedagi=c(2)
+      if(law.eq.2020.and.int(d(101)).eq.2020) fedagi=agieic
       if(int(d(105)).ne.1) then
 c Defer 1978-86 until IT-220 below. Federal AGI replaced New
 c York household gross income in 1987 (TSB-M-87(9)I).
@@ -1579,16 +1610,20 @@ c beginning with tax year 1996
          endif   
          chcr = c(176)*percen*c(73)
       elseif(law.ge.2006) then
+c The form reads its table in cents. The default slope is smooth.
+         fcagi=fedagi
+         if(extnd(88).gt.0d0) fcagi=wcent(fedagi,d)
          if(law.ge.2018) then 
 c IT-216 line 10 table (on federal AGI, line 9): .35 to $15,000,
 c less .01 for each $2,000 or part over $15,000, not below .20
-            phaseout=.01*ceil((c(2)-15000)/2000)
+            phaseout=.01*ceil((fcagi-15000)/2000)
             chr=max(.20d0,min(.35d0,.35d0-phaseout))
          elseif(law.le.2017) then
 c IT-216 line 10 (2006-2017): decimal from the Table for line 10 on
 c federal AGI (line 9): .35 up to $15,000, .01 less for each $2,000
 c over $15,000, not less than .20.
-            chr=max(.20d0,.35d0-.01d0*ceil(max(0d0,fedagi-15d3)/2d3))
+            phaseout=max(0d0,fcagi-15d3)/2d3
+            chr=max(.20d0,.35d0-.01d0*ceil(phaseout))
          endif
          if(law.le.2017) then 
             ndep=min(2,numlt(13,d))
@@ -1680,8 +1715,17 @@ c years before 1987 (option 79) don't set c(255).
 c In 2021 use only IT-215 line 2 below. The federal test would
 c count active S corporation income and restored option 49 inputs.
           nkids=int(d(225))
-          call eiccount(d,law,earny,eitc,rtbs,nkids,nkids,
-     &                  .false.,law.ne.2021,.true.)
+          if(law.eq.2020) then
+c Line 19a may differ from federal AGI, which eiccount reads.
+c Give eiccount's worker a private copy of the credit inputs.
+            eicdata=c
+            eicdata(2)=fedagi
+            call eiccalc(d,eicdata,law,earny,eitc,rtbs,nkids,
+     &                   nkids,.false.,.true.,1d0,.true.)
+          else
+            call eiccount(d,law,earny,eitc,rtbs,nkids,nkids,
+     &                    .false.,law.ne.2021,.true.)
+          endif
 c IT-215 line 1, Tax Law 606(d) and 607(a). Both years require
 c a filer aged 25-64 only when there is no qualifying child.
 c As in law87, eiccount returns the credit before the age test.
@@ -1792,8 +1836,7 @@ c        this code due to mrh
 c        Worksheet A for NY Form IT-213, Line 6, by alin? variables
 c        Worksheet C for NY Form IT-213, Line 7, by clin? variables
          alin1 = 1000.d0*nfed
-         alin2 = c(2)
-         if(law.eq.2020) alin2 = alin2+d(82)-c(78)
+         alin2 = fedagi
 c        Worksheet A lines 4-6: round the whole-dollar excess up
 c        to a multiple of $1,000 before applying the 5% reduction.
          alin2 = anint(alin2)
@@ -1894,7 +1937,10 @@ c IT-220 repealed from 2014 (Laws of 2014, Ch. 59, Part J).
 c For 1977-86 use the IT-220 computed with the household credit.
       if(law.le.2013.and..not.in(law,1977,1986)) then
          ded=5000.d0/sep
-         xtinc=max(0d0,d(81)+d(83)+d(88)+d(89)+d(116)-ded-statax)
+c IT-220 line 18 cannot be negative after refundable credits.
+         taxpaid=statax
+         if(law.ge.2006) taxpaid=max(0d0,taxpaid)
+         xtinc=max(0d0,d(81)+d(83)+d(88)+d(89)+d(116)-ded-taxpaid)
          amt=.06d0*xtinc
       endif
       statax=statax+amt

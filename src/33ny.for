@@ -69,15 +69,22 @@ c Household income includes untaxed Social Security and transfers.
 c From 2025 line 8 uses federal AGI. IT-214 requires whole dollars
 c on every money line from 2012 (and Schedule C in 1985-2005).
       whole=law.ge.2012.and.int(extnd(88)).eq.1
+c IT-214 uses IT-201 line 19a before rounding household income.
+c Line 19a adds back a business loss over the limit (IT-558 A-006).
+      y=c(2)
+      if(law.eq.2020) y=y+(old461(d,law,1d0)-c(226))
+      if(law.eq.2020.and.int(d(101)).eq.2020) then
+         y=y+c(235)
+         if(int(extnd(49)).ne.82) y=y+(d(82)-c(78))
+      endif
       if(whole) then
-         y=anint(anint(100d0*c(2))/100d0)
+         y=anint(anint(100d0*y)/100d0)
          if(law.lt.2025) then
             y=y+anint(anint(100d0*(d(91)-c(79)))/100d0)
             y=y+anint(anint(100d0*d(41))/100d0)
          endif
          y=max(0d0,y)
       else
-         y=c(2)
          if(law.lt.2025) y=y+d(91)-c(79)+d(41)
          y=max(0d0,anint(100d0*y)/100d0)
          if(law.ge.1985.and.law.le.2005.and.int(extnd(88)).eq.1)

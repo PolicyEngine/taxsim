@@ -109,6 +109,7 @@ taxsimid,year,state,mstat,page,sage,depx,age1,pwages,dividends,mortgage,idtl,opt
 97,1990,33,2,40,40,0,0,200069,0,40000,2,88,1,0,0
 98,1990,33,2,40,40,0,0,200069,0,40000,2,0,0,0,0
 # The federal return already removes the mill in 2001 and 2002.
+# IT-201 Worksheet 1 rounds 2.50 / 50,000 to .0001 and uses the $4,056 base.
 99,2001,33,1,40,0,0,0,100002.50,0,20000,2,88,1,0,0
 100,2002,33,1,40,0,0,0,100002.50,0,20000,2,88,1,0,0
 # Option 79 projects 2026. Multiply 100002.50 and 100002.4995

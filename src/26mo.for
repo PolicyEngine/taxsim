@@ -256,7 +256,8 @@ c              MO-A line 9 logic
                endif
             endif
          else if(law.ge.1993) then
-c MO-A (2000-12 forms, assumed for 1993-99) and 2013-17.
+c Form MO-A, 1995-2017. The 1995 instructions (page 7) date
+c the reduced income tax below from tax year 1993.
 c A sales tax election leaves line 8 zero. Remove only income
 c tax, reduced by its share of the federal Pease limitation.
             xnet=0d0
@@ -268,10 +269,11 @@ c tax, reduced by its share of the federal Pease limitation.
          if(law.ge.1993) then
 c MO-A lines 2-6. Employee FICA plus SE tax less the federal
 c deduction (1040 line 27). In 2011-12 it exceeds half of SE
-c tax. From 2013 c(190) also includes Additional Medicare Tax.
+c tax, and c(214) holds it for those federal years alone.
+c From 2013 c(190) also includes Additional Medicare Tax.
             ficaded=c(190)-.5d0*c(175)
-            if(in(law,2011,2012)) ficaded=c(190)-c(214)
             if(law.le.2012) then
+               if(c(214).gt.0d0) ficaded=c(190)-c(214)
 c Line 1 already includes investment interest and the Pease cut.
                xitded=max(0d0,c(24)-xnet+ficaded)
 c Federal itemization trials clear c(3) after saving c(177).

@@ -713,8 +713,10 @@ c 4% Surtax on Taxable Income over $1,000,000
       if(law.le.2022) then 
          surt04=0d0
       elseif(law.ge.2023) then 
-         stinc=max(ainc,0d0)+max(taxbin,0d0)+max(cinc,0d0)
-         stinc=max(0d0,stinc-excxmpd)
+c Section 4(d) adds the three parts' taxable income, after each
+c part's own exemption. One part's loss can't reduce another's.
+         stinc=max(0d0,ainc-excxmps)+max(0d0,taxbin-excxmpd)
+     &        +max(0d0,cinc)
          excess=max(0d0,stinc-stthres(law))
          surt04=.04*excess
       endif
@@ -1199,8 +1201,10 @@ c 4% Surtax on Taxable Income over $1,000,000
       if(law.le.2022) then 
          surt04=0d0
       elseif(law.ge.2023) then 
-         stinc=max(ainc,0d0)+max(taxbin,0d0)+max(cinc,0d0)
-         stinc=max(0d0,stinc-excxmpd)
+c Section 4(d) adds the three parts' taxable income, after each
+c part's own exemption. One part's loss can't reduce another's.
+         stinc=max(0d0,ainc-excxmps)+max(0d0,taxbin-excxmpd)
+     &        +max(0d0,cinc)
          excess=max(0d0,stinc-stthres(law))
          surt04=.04*excess
       endif

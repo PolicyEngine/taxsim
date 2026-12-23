@@ -1,1 +1,1 @@
-Apply charitable contribution limits in Oregon, Wisconsin, Mississippi and North Carolina and include eligible medical expenses, taxes, interest and other deductions in Mississippi.
+Oregon, Wisconsin, Mississippi and North Carolina itemized deductions now stop gifts at the federal limits, and Mississippi from 2021 counts cash gifts, medical expenses, investment interest and other deductions.

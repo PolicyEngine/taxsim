@@ -875,10 +875,7 @@ c       if(law.le.1983)xitded=xitded+c(76)
         health=c(20)
 c Schedule 1 uses the allowable medical amount before election.
         if(d(254).eq.1) health=c(230)
-c In 1986 law79 saves a nonitemizer's full gift in c(231)
-c but keeps an itemizer's full gift in c(23).
-        contr=c(23)
-        if(c(26).eq.0d0) contr=giftded(d,c)
+        contr=giftded(d,c)
 c 2020 Form 1 instructions exclude Form 1040 line 10b.
         contr=max(0d0,contr-c(235))
 c Schedule I, Part II: Wisconsin retained the 10% floor

@@ -133,8 +133,11 @@ c indexing is contingent on a general fund surplus.
       nfile = int(filing(mst,1.,2.,3.,2.))                                      
       phas92=100000.d0/sep                                                      
       if(law.ge.1992.and.law.le.2012)phas92=100000.*aif92(law)/sep              
-      if(law.ge.2013)                                                           
-     & phas92 = aif13(law)*250000*filing(mst,1.,1.2,1.1,.6)                     
+c IA 104 uses the joint itemized limit for a surviving spouse.
+      mlimit=mst
+      if(law.eq.2018) mlimit=mstsurv(mst)
+      if(law.ge.2013)
+     & phas92 = aif13(law)*250000*filing(mlimit,1.,1.2,1.1,.6)
 c Iowa Code 422.7 starts from federal AGI. Keep the IRC 164(f)
 c deduction included there since 1990 (IA 1040, 2012 lines 17-26).
 c https://revenue.iowa.gov/media/2888/download?inline=#page=18
@@ -524,7 +527,9 @@ c https://www.legis.iowa.gov/DOCS/IACODE/1997/422/12.html
          endif
       endif
 c A head of household gets a second personal credit.
-      if(nfile.eq.3)gcred = gcred+xm
+      mcredit=mst
+      if(law.ge.2018) mcredit=mstsurv(mst)
+      if(nfile.eq.3.and.mcredit.ne.5) gcred=gcred+xm
 
 c dependents filing their own returns: You may claim a $40 exemp crd even       
 c if you are claimed as a dependent on another person's Iowa return             
@@ -727,7 +732,7 @@ c Child and Dependent Care parameters from TaxBook
 c IA 1040 step 3 allows the $40 credit to dependent filers.
 c https://www.legis.iowa.gov/docs/code/2024/422.12.pdf
       exemp=xmp(1,law)*(max(1d0,d(7))+d(8))+xmp(2,law)*d(9)
-      if(m.eq.4) exemp=exemp+xmp(1,law)
+      if(mstsurv(m).eq.4) exemp=exemp+xmp(1,law)
 
 c Step 4 Iowa Taxable Income
 

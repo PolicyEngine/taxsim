@@ -8,6 +8,9 @@ compilation date 2026120313
       dimension cccage(1960:last),eicage(1960:last),ctcage(1960:last)
       logical lastrec,isexe,agevars,depvars,iend,dchouse
       logical qbiout
+      logical cut
+      common/linecut/cut
+      integer nrow
       integer list(nx),nuse,isgn
       character(len=1024) line
 cftp  character(len=64) arg
@@ -46,6 +49,7 @@ c 29 pbusinc 33 idtl 37 dep6 41 opt2 45 age2 49 age7 53 psemp
 cftp  call getarg(1,arg)
 cftp  if(arg.ne.'') open(5,file=arg)
       nrec = 0
+      nrow = 0
       notpuf=1
       if(isexe) then
 c      do 1 i=0,100
@@ -94,6 +98,12 @@ c      endif
       if(list(1).gt.0.and.isexe) then
         call getline(line,iend)
         if(iend) goto 999
+        nrow=nrow+1
+        if(cut) then
+           write(*,'(a,i0,a)') ' TAXSIM: ERROR Data row ',nrow,
+     &        ' is over 1024 characters.'
+           stop 901
+        endif
         csvrow=0d0
         read(line,*,end=998,err=993) (csvrow(list(i)),i=1,nuse)
 c Keep the original 55 inputs in /xcom/ for state routines.

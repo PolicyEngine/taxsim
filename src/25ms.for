@@ -100,7 +100,13 @@ c Exemptions
       else                                                                      
         exemp = xmp(law,1)                                                      
       endif                                                                     
-      exemp = exemp+(d(8)*dep(law))+((d(9)+d(10))*old(law))            
+c Miss. Code 27-7-21(d): head of family gets $8,000 in 1979-80
+c and $9,500 thereafter, plus dependents beyond the first.
+c From 1981, $8,000 plus $1,500 for every dependent is equivalent.
+      depnum=d(8)
+      if(in(law,1979,1980).and.(mst.eq.4.or.mst.eq.7))
+     &   depnum=max(0d0,depnum-1d0)
+      exemp = exemp+depnum*dep(law)+(d(9)+d(10))*old(law)
       if(sep.eq.2) exemp = exemp/2                                              
 c Standard deduction                                                            
       txp = d(7)                                                             

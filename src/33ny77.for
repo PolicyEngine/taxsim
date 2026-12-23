@@ -1610,16 +1610,19 @@ c beginning with tax year 1996
          endif   
          chcr = c(176)*percen*c(73)
       elseif(law.ge.2006) then
+c The form reads its table in cents. The default slope is smooth.
+         fcagi=fedagi
+         if(extnd(88).gt.0d0) fcagi=wcent(fedagi,d)
          if(law.ge.2018) then 
 c IT-216 line 10 table (on federal AGI, line 9): .35 to $15,000,
 c less .01 for each $2,000 or part over $15,000, not below .20
-            phaseout=.01*ceil((wcent(fedagi,d)-15000)/2000)
+            phaseout=.01*ceil((fcagi-15000)/2000)
             chr=max(.20d0,min(.35d0,.35d0-phaseout))
          elseif(law.le.2017) then
 c IT-216 line 10 (2006-2017): decimal from the Table for line 10 on
 c federal AGI (line 9): .35 up to $15,000, .01 less for each $2,000
 c over $15,000, not less than .20.
-            phaseout=max(0d0,wcent(fedagi,d)-15d3)/2d3
+            phaseout=max(0d0,fcagi-15d3)/2d3
             chr=max(.20d0,.35d0-.01d0*ceil(phaseout))
          endif
          if(law.le.2017) then 

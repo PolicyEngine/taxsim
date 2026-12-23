@@ -173,33 +173,34 @@ c ms allows optimal assignment of exemp
          taxyh = max(agih-xmpdedh,0.0d0)                                        
          taxyw = max(agiw-xmpdedw,0.0d0)
          if(in(law,1977,1982)) then
-            call look2(tab77,taxyh,2,n,taxh,1.0d00,0.0d0,rt,d)               
-            call look2(tab77,taxyw,2,n,taxw,1.0d00,0.0d0,rt,d)               
+            call look2(tab77,taxyh,2,n,taxh,1.0d00,0.0d0,rth,d)
+            call look2(tab77,taxyw,2,n,taxw,1.0d00,0.0d0,rtw,d)
          else if(law.ge.1983.and.law.le.2017) then                              
-            call look2(tab83,taxyh,3,n,taxh,1.0d00,0.0d0,rt,d)               
-            call look2(tab83,taxyw,3,n,taxw,1.0d00,0.0d0,rt,d)               
+            call look2(tab83,taxyh,3,n,taxh,1.0d00,0.0d0,rth,d)
+            call look2(tab83,taxyw,3,n,taxw,1.0d00,0.0d0,rtw,d)
          else if(law.eq.2018) then                                              
-            call look2(tab18,taxyh,4,n,taxh,1.0d00,0.0d0,rt,d)               
-            call look2(tab18,taxyw,4,n,taxw,1.0d00,0.0d0,rt,d)               
+            call look2(tab18,taxyh,4,n,taxh,1.0d00,0.0d0,rth,d)
+            call look2(tab18,taxyw,4,n,taxw,1.0d00,0.0d0,rtw,d)
          else if(law.eq.2019) then                                              
-            call look2(tab19,taxyh,4,n,taxh,1.0d00,0.0d0,rt,d)               
-            call look2(tab19,taxyw,4,n,taxw,1.0d00,0.0d0,rt,d)               
+            call look2(tab19,taxyh,4,n,taxh,1.0d00,0.0d0,rth,d)
+            call look2(tab19,taxyw,4,n,taxw,1.0d00,0.0d0,rtw,d)
          else if(law.eq.2020) then                                              
-            call look2(tab20,taxyh,4,n,taxh,1.0d00,0.0d0,rt,d)               
-            call look2(tab20,taxyw,4,n,taxw,1.0d00,0.0d0,rt,d)               
+            call look2(tab20,taxyh,4,n,taxh,1.0d00,0.0d0,rth,d)
+            call look2(tab20,taxyw,4,n,taxw,1.0d00,0.0d0,rtw,d)
          else if(law.eq.2021) then                                              
-            call look2(tab21,taxyh,4,n,taxh,1.0d00,0.0d0,rt,d)               
-            call look2(tab21,taxyw,4,n,taxw,1.0d00,0.0d0,rt,d)
+            call look2(tab21,taxyh,4,n,taxh,1.0d00,0.0d0,rth,d)
+            call look2(tab21,taxyw,4,n,taxw,1.0d00,0.0d0,rtw,d)
          else if(law.eq.2022) then                                              
-            call look2(tab22,taxyh,3,n,taxh,1.0d00,0.0d0,rt,d)               
-            call look2(tab22,taxyw,3,n,taxw,1.0d00,0.0d0,rt,d)               
+            call look2(tab22,taxyh,3,n,taxh,1.0d00,0.0d0,rth,d)
+            call look2(tab22,taxyw,3,n,taxw,1.0d00,0.0d0,rtw,d)
          else if(in(law,2023,2024)) then                                              
-            call look2(tab23(1,1,law),taxyh,2,n,taxh,1.0d00,0.0d0,rt,d)               
-            call look2(tab23(1,1,law),taxyw,2,n,taxw,1.0d00,0.0d0,rt,d)               
+            call look2(tab23(1,1,law),taxyh,2,n,taxh,1.0d00,0.0d0,rth,d)
+            call look2(tab23(1,1,law),taxyw,2,n,taxw,1.0d00,0.0d0,rtw,d)
          elseif(law.ge.2025) then 
-            call look2(tab25(1,1,law),taxyh,2,n,taxh,1d00,0d0,rt,d)               
-            call look2(tab25(1,1,law),taxyw,2,n,taxw,1d00,0d0,rt,d)               
+            call look2(tab25(1,1,law),taxyh,2,n,taxh,1d00,0d0,rth,d)
+            call look2(tab25(1,1,law),taxyw,2,n,taxw,1d00,0d0,rtw,d)
          endif
+         call pickrt(rt,rth,rtw,statax,taxh+taxw)
          statax = min(statax,taxh+taxw)                                         
       endif
       taxbc=statax                                                                     
@@ -317,15 +318,16 @@ c ms allows optimal assignment of exemp
          taxyw = max(agiw-dedxmpw,0.0d0)
          call dedalloc(agih,agiw,deduc+exemp,taxyh,taxyw)
          if(law.eq.2022) then                                              
-            call look2(tab22,taxyh,3,n,taxh,1.0d00,0.0d0,rt,d)               
-            call look2(tab22,taxyw,3,n,taxw,1.0d00,0.0d0,rt,d)               
+            call look2(tab22,taxyh,3,n,taxh,1.0d00,0.0d0,rth,d)
+            call look2(tab22,taxyw,3,n,taxw,1.0d00,0.0d0,rtw,d)
          else if(in(law,2023,2024)) then                                              
-            call look2(tab23(1,1,law),taxyh,2,n,taxh,1.0d00,0.0d0,rt,d)               
-            call look2(tab23(1,1,law),taxyw,2,n,taxw,1.0d00,0.0d0,rt,d)               
+            call look2(tab23(1,1,law),taxyh,2,n,taxh,1.0d00,0.0d0,rth,d)
+            call look2(tab23(1,1,law),taxyw,2,n,taxw,1.0d00,0.0d0,rtw,d)
          elseif(law.ge.2025) then 
-            call look2(tab25(1,1,law),taxyh,2,n,taxh,1d00,0d0,rt,d)               
-            call look2(tab25(1,1,law),taxyw,2,n,taxw,1d00,0d0,rt,d)               
+            call look2(tab25(1,1,law),taxyh,2,n,taxh,1d00,0d0,rth,d)
+            call look2(tab25(1,1,law),taxyw,2,n,taxw,1d00,0d0,rtw,d)
          endif
+         call pickrt(rt,rth,rtw,statax,taxh+taxw)
          statax = min(statax,taxh+taxw)         
          if(int(extnd(30)).eq.125) write(*,ms25cmb)                                
       endif

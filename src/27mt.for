@@ -642,7 +642,6 @@ c         call mtalloc(exempd,yafth,yaftw,exempdh,exempdw)
 c        compute separate taxes assuming standard deduction
          taxyhs = max(0.d0,agih-stdedh-exemph)
          taxyws = max(0.d0,agiw-stdedw-exempw)
-         rtjoint=rt
          taxhs = 0.d0
          taxws = 0.d0
          if(law.le.2004) then
@@ -659,10 +658,10 @@ c        compute separate taxes assuming itemized deductions
          taxwi = 0.d0
          if(law.le.2004) then
             call look2(tab,taxyhi,10,n,taxhi,aif(law),0.d0,rthi,d)
-            call look2(tab,taxywi,10,n,taxwi,aif(law),0.d0,rt,d)
+            call look2(tab,taxywi,10,n,taxwi,aif(law),0.d0,rtwi,d)
          else
             call look2(tabt,taxyhi,7,n,taxhi,1.d0,0.d0,rthi,d)
-            call look2(tabt,taxywi,7,n,taxwi,1.d0,0.d0,rt,d)
+            call look2(tabt,taxywi,7,n,taxwi,1.d0,0.d0,rtwi,d)
             if(law.eq.2021) then
 c               call look(tab21,taxyhi,7,n,taxhi,1.d0,0.d0,rt,d)
 c               call look(tab21,taxywi,7,n,taxwi,1.d0,0.d0,rt,d)
@@ -677,18 +676,8 @@ c        make itemization decision when filing separately
             taxh = taxhi
             taxw = taxwi
          endif
-c Report the joint rate when filing jointly. With separate columns
-c the last lookup is the wife's itemized rate. If only one column
-c pays tax, report that column's.
-         if(taxh+taxw.ge.statax) then
-            rt=rtjoint
-         else if((taxh.gt.0d0).neqv.(taxw.gt.0d0)) then
-            if(taxh.gt.0d0) then
-               rt=merge(rthi,rths,items.eq.1)
-            else if(items.eq.0) then
-               rt=rtws
-            endif
-         endif
+         call pickrt(rt,merge(rthi,rths,items.eq.1),
+     &               merge(rtwi,rtws,items.eq.1),statax,taxh+taxw)
          if((taxh+taxw).lt.statax) then
             if(law.lt.2021) agi=agi+coladd
 c Form 2 line 14 includes each column's pension subtraction

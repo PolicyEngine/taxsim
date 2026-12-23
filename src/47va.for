@@ -339,8 +339,8 @@ c their owner and assume the primary claims dependents.
      &                -(exemp-exempw))
                if(yw.le.told) yw=0d0
                if(yh.le.told) yh=0d0
-               call look2(tab,yh,4,n,th,1d0,0d0,rate,d)
-               call look2(tab,yw,4,n,tw,1d0,0d0,rate,d)
+               call look2(tab,yh,4,n,th,1d0,0d0,rth,d)
+               call look2(tab,yw,4,n,tw,1d0,0d0,rtw,d)
 c Proposed VR 630-2-335 section 4. Cap each credit at its
 c owner's remaining liability. On a joint return use those
 c same limits unless only one spouse has taxable income
@@ -357,6 +357,7 @@ c (VR 630-2-330 B and Form 760 Part VI).
                if(baljoint-balcomb.gt.baltol) then
                   tax=th+tw
                   used=min(tax,hcr+wcr+combined)
+                  rate=max(rth,rtw)
                endif
             else
                yh=0d0
@@ -998,15 +999,9 @@ c apportioned by income. Keep each age deduction in its column.
                if(taxyw.le.told) taxyw=0d0
                if(taxyh.le.told) taxyh=0d0
             endif
-c With age deductions, report the elected joint bracket or
-c the higher separate bracket in either spouse order.
             call look2(tab,taxyh,4,n,taxh,1d0,0d0,rth,d)
             call look2(tab,taxyw,4,n,taxw,1d0,0d0,rtw,d)
-            if(elder.eq.0d0) then
-               rt=rtw
-            elseif(taxh+taxw.lt.statax) then
-               rt=max(rth,rtw)
-            endif
+            call pickrt(rt,rth,rtw,statax,taxh+taxw)
             statax=min(statax,taxh+taxw)
             if(ageclaim) then
                ocred=min(ageh,taxh)+min(agew,taxw)

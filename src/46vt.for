@@ -280,7 +280,11 @@ c It also holds the child tax credit, which Vermont doesn't take.
          if(law.ge.1988) rt=rate(law)*c(72)/100d0
          if(c(81).gt.0d0) rt=rate(law)*(c(66)+c(118))/100d0
       else if(law.ge.1991.and.law.le.1993) then                                 
-        call look(tab91,taxinc,3,n,statax,1.0d00,0.0d0,rt,d)                 
+        call look(tab91,taxinc,3,n,statax,1.0d00,0.0d0,rt,d)
+c The table taxes federal tax, so scale by the federal rate.
+        fedrt=c(72)-c(187)
+        if(c(81).gt.0d0) fedrt=c(66)+c(118)
+        rt=rt*fedrt/100d0
       else if(law.eq.2001) then                                                 
         if(mst.eq.1) then                                                       
           call look(tab01s,taxinc,5,n,statax,1.0d00,0.0d0,rt,d)              

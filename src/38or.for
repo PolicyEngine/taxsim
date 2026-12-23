@@ -1,4 +1,4 @@
-      subroutine ortax77(d,c,statax,law,upper)
+      subroutine ortax77(d,c,statax,law,upper,cap)
 c 2024 rates https://or-us.icalculator.com/income-tax-rates/2024.html
 c guessed fed,xcred,surtax,aifst,eicr
       implicit double precision (A-H,O-Z)
@@ -226,6 +226,7 @@ c https://digitalcollections.library.oregon.gov/nodes/view/252888
      &     1640.0d0, 3280.0d0, 1640.0d0, 2640.0d0, 3280.0d0, 1640.0d0,          
      &     2640.0d0/       
 c Form 40 single standard deduction, the dependent worksheet cap.
+      common/xcom/x(55)
       dimension depcap(2002:2021)
       data depcap/
      2 1640,1670,1720,1770,1840,1825,1865,1945,1950,1980,
@@ -331,8 +332,15 @@ c Standard Deduction
       else if(law.ge.2002) then                                                 
         if(d(105).gt.0) then
            stded=ordepstd(law,d,c,depcap(law))
-        else
+c The reader converts surviving spouses with children to heads.
+        else if(mst.eq.2.or.mst.eq.5.or.x(4).eq.5) then
+           stded=2*depcap(law)
+        else if(mst.eq.4.or.mst.eq.7) then
+c OR-40 Table 6 (2021). Keep indexing earlier household amounts.
            stded=stand02(mst)*aifst(law)
+           if(law.eq.2021) stded=3780d0
+        else
+           stded=depcap(law)
         endif
         stded=stded+(d(9)+d(10))*old(mst)
       endif                                                                     
@@ -394,17 +402,15 @@ c no misc ded subject to 2% floor in 2018
       else                                                                      
         xitded = xtot                                                           
       endif                                                                     
-c     Itemized Deductions for old  people                                       
-      if((law.ge.1992..and.law.le.2017).and.d(9).gt.0) then                  
-        oldmed=min(d(47)+d(48)+d(49),.075d0*c(2))
-        if(d(254).eq.0) then
-          xitded=max(0.0d0,c(30)-c(34)-tx-c(20)+oldmed)
-        else if(law.le.2012) then
-c ORS 316.695(1)(d) adds the part below the federal floor to
-c Schedule A. From 2013 a separate subtraction replaced it.
-          xitded=xitded+oldmed
-        endif
-      endif                                                                     
+c ORS 316.695(1)(d) through 2012. Schedule A already includes
+c the amount above the floor. Either spouse can qualify.
+      if(law.ge.1991.and.law.le.2012) then
+         minage=min(62,58+(law-1991)/2)
+         if(d(205).ge.minage.or.
+     &      (mst.eq.2.and.d(206).ge.minage)) then
+            xitded=xitded+min(d(47)+d(48)+d(49),.075d0*ag)
+         endif
+      endif
 c In 1982-86 law79 keeps nonitemizers' gifts outside c(30).
       if(d(254).eq.1.and.law.le.2017.and.in(int(d(101)),1982,1986))
      &   xitded=xitded+giftded(d,c)
@@ -414,6 +420,12 @@ c next line is for dctest
 c      if(agi.le.25000) xitded=0                                                
 c                                                                               
       deduc=max(stded,xitded)                                                   
+c Compare both choices with the subtraction for unused expenses.
+      if(cap.gt.0d0) then
+         expenses=d(47)+d(48)+d(49)
+         deduc=max(stded+min(expenses,cap),
+     &             xitded+min(max(0d0,expenses-xlin4),cap))
+      endif
       exemp = 0.                                                                
       if(law.le.1982) exemp=c(68)*xmp(law)                               
       taxinc=max(0.0d0,agi-deduc-exemp-fedtax)                                  
@@ -821,14 +833,32 @@ c of eight or more share the same poverty guideline.
          upper(1:24)=pov*limits/100d0
          upper(25)=1d20
       endif
+c ORS 316.693. Pool the limits of qualifying filers since
+c TAXSIM has only one medical expense total for a couple.
+      cap=0d0
+      if(law.ge.2013.and.d(47)+d(48)+d(49).gt.0d0) then
+         mst=int(d(2))
+         minage=min(66,62+(law-2012)/2)
+         nqual=0
+         if(d(205).ge.minage) nqual=1
+         if(mst.eq.2.and.d(206).ge.minage) nqual=nqual+1
+         scale=1d0
+         if(mst.eq.2.or.mst.eq.4.or.mst.eq.5.or.mst.eq.7)
+     &      scale=2d0
+         fagi=wcent(cleanfagi(d,c),d)
+         if(fagi.le.100000d0*scale) cap=1000d0
+         if(fagi.lt.50000d0*scale) cap=1400d0
+         if(fagi.lt.25000d0*scale) cap=1800d0
+         cap=cap*nqual
+      endif
       if(law.le.2021) then
-         call ortax77(d,c,statax,law,upper)
+         call ortax77(d,c,statax,law,upper,cap)
       else
-         call ortax22(d,c,statax,law,upper)
+         call ortax22(d,c,statax,law,upper,cap)
       endif
       return
       end
-      subroutine ortax22(d,c,statax,law,upper)
+      subroutine ortax22(d,c,statax,law,upper,cap)
 c 2024 rates https://or-us.icalculator.com/income-tax-rates/2024.html
       implicit double precision (A-H,O-Z)
       dimension upper(25)
@@ -978,6 +1008,12 @@ c Option 79 can pair these years with federal 2020 and line 10b.
       xitded = xtot                                                           
       if(ided.eq.-2.and.d(254).eq.0) xitded=0d0
       deduc=max(stded,xitded)                                                   
+c Compare both choices with the subtraction for unused expenses.
+      if(cap.gt.0d0) then
+         expenses=d(47)+d(48)+d(49)
+         deduc=max(stded+min(expenses,cap),
+     &             xitded+min(max(0d0,expenses-xl4),cap))
+      endif
 
       taxinc=max(0.0d0,agi-deduc-fedtax)                                  
       if(d(2).eq.4) then 

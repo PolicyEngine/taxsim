@@ -45,8 +45,14 @@ c     real farmreg(2,9), farmsep(2,9)
                                                                                 
                                                                                 
       dimension reach(1979:2022), teach(1979:2022), rmax(1979:2022)             
-      dimension aifst(2000:2022),alms(1987:2018),almm(1987:2018),               
+      dimension alms(1987:2018),almm(1987:2018),
      &almphs(1987:2018),almphm(1987:2018)             
+c Form 1 dependent worksheet. Federal amounts stand in for
+c 1999, 2000 and 2007.
+      double precision depmin(1997:2022),depinc(1997:2022)
+      data depmin/650,3*700,3*750,2*800,2*850,900,4*950,
+     &            2*1000,4*1050,3*1100,1150/
+      data depinc/0,8*250,7*300,9*350,400/
 c Wisconsin Schedule EICW, 1993 Act 16, sec. 71.07(9e).
       data rise94/.0115d0,.0625d0,.1875d0/
       data fall94/.0082d0,.0447d0,.134d0/
@@ -60,12 +66,6 @@ c max child care expense from Federal 2441
       data chexp/750.0d0,1500.0d0,2250.0d0,8*3000.0d0/                          
       data aif98/1.0d0,1.016d0/                                                 
       data aif19/1.0d0/                                                         
-c Standard deduction table                                                      
-      data aifst/                                                               
-     &       1.0d0, 1.03d0, 1.062d0, 1.082d0, 1.104d0, 1.134d0,                 
-     &     1.175d0, 1.22d0, 1.244d0, 1.311d0, 1.292d0, 1.307d0,                 
-     &     1.355d0,1.3786d0,1.4d0,1.4236d0,1.d0,1.01d0,1.03d0,
-     &     1.058d0, 1.077d0,1.0905d0,1.148/                                           
       data aif01/ 1.d0, 1.0677d0,1.0867d0,1.1105d0/
 c Exemptions (Form 1, line 10 in 2022)                             
       data ex   /600.d0,21*700.d0,700.d0/                                              
@@ -617,146 +617,25 @@ c for years 1988+
           endif                                                                 
         endif                                                                   
       else if(law.ge.2000) then                                                 
-c for year 2000  
-        coeff = aifst(law)                                                      
-c Wis. Stat. 71.05(22)(dp). Index the limits to whole tens.
-        if(law.eq.2013.or.(law.le.2015.and.
-     &     (mst.eq.4.or.mst.eq.7))) then
-           b=10*anint(1038*coeff)
-           xb=max(0d0,agi-b)
-           stded=max(0d0,10*anint(720*coeff)-.12d0*xb)
-           if(mst.eq.4.or.mst.eq.7)
-     &        stded=max(stded,10*anint(930*coeff)-.22515d0*xb)
-           if(mst.eq.2) then
-              b=10*anint(1457*coeff)
-              stded=max(0d0,10*anint(1297*coeff)
-     &                    -.19778d0*max(0d0,agi-b))
-           endif
-        else if(mst.eq.1) then
-c for single                                                                    
-           if(law.lt.2016) then                                                 
-c b=start of phaseout,c=end of phaseout,from standard deduction table
-             b = 10500*coeff                                                    
-             if(agi.le.b) then                                                  
-              stded = 7200*coeff                                                
-             else                                                               
-              stded = max(0.0d0,7200*coeff-(agi-b)*.12)                         
-             endif                                                              
-           else if(law.ge.2016) then                                            
-             b = 14800*coeff                                                    
-             cc = 100383*coeff                                                   
-             if(agi.le.b) then                                                  
-               stded = 10270*coeff     
-             else if(agi.gt.b.and.agi.le.cc) then                                
-               stded = 10270*coeff - .12*(agi-b)
-             else                                                               
-               stded= 0.                                                        
-             endif                                                              
-           endif                                                                
-        else if(mst.eq.4.or.mst.eq.7) then                                      
-c for head of household                                                         
-           b = 14800*coeff                                                      
-c The steep phase-out ends where the single filer's deduction is
-c larger. Taking the larger amount leaves no jump where they meet.
-           xb = max(0d0,agi-b)
-           stded = max(0d0,13260*coeff-.22515d0*xb,
-     &                 10270*coeff-.12d0*xb)
-        else if(mst.eq.2.or.mst.eq.5) then                                      
-c for married jointly                                                           
-         if(law.le.2015) then                                                   
-           if(agi.lt.14500*coeff) then                                          
-              stded = 12970*coeff                                               
-           else if(agi.ge.14500*coeff.and.agi.lt.16500*coeff) then              
-              stded = 12970*coeff - (agi - 14500*coeff)*.166                    
-           else if(agi.ge.16500*coeff.and.agi.lt.80148*coeff) then              
-              stded = max(0.0d0,                                                
-     &        12638*coeff-.19775*max(0.d0,agi - 16500*coeff))                   
-           endif                                                                
-         else if(law.ge.2016) then                                              
-c Joint standard deduction from 2016
-           if(agi.lt.21360*coeff) then                                          
-              stded = 19010*coeff                                               
-           else if(agi.ge.21360*coeff.and.agi.lt.117477*coeff) then             
-              stded = 19010*coeff - (agi - 21360*coeff)*.19778                  
-           else                                                                 
-              stded = 0                                                         
-           endif                                                                
-         endif                                                                  
-        endif                                                                   
+c Option 88 uses the printed $500 bands for 2009-11 and 2013 on.
+c 2001-06, 2008 and 2012 also have tables, not used yet.
+         i=1
+         if(mst.eq.2) i=2
+         if(mst.eq.4.or.mst.eq.7) i=3
+         stded=wiform(law,i,agi,extnd(88).gt.0d0.and.
+     &                law.ge.2009.and.law.ne.2012)
       endif
 
-c new calculation of stded for 2016+
-
-      
-      bpoint=0
-      bpstd=0
-      z=0.
-      if(law.ge.2016) then 
-        fstd = 10270*aifst(law)
-        if(mst.eq.4.) then
-           fstd=fstd*1.29d0
-           bpoint=43237*aifst(law)
-           if(agi.lt.bpoint) then 
-              phase=max(0.d0,agi-fstd-1500.d0*aifst(law))
-              stded1=max(0.d0,fstd-phase*.225d0)
-           else
-              phase=max(0.d0,bpoint-fstd-1500.d0*aifst(law))
-              z=max(0.d0,fstd-phase*.225d0)
-              stded1=max(0.d0,z-max(0.d0,(agi-43237)*.12))
-           endif
-        elseif(mst.eq.2) then 
-           fstd=fstd*1.85d0
-           phase=max(0.d0,agi-fstd-2500.d0*aifst(law))
-           stded1=max(0.d0,fstd-phase*.198d0)
-        else
-           phase=max(0.d0,agi-fstd-4500.d0*aifst(law))
-           stded1=max(0.d0,fstd-phase*.12d0)
-        endif
-      endif
-
-c      2021 standard deduction calculations for other filers
-      if(law.ge.2021.and.sep.eq.1) then
-
-         coef=aifst(law)/aifst(2021)
-         if(mst.eq.1) then
-c           single
-            h = 11.200d3*coef
-            b = 16.150d3*coef
-            r = 0.12d0
-            stded = h
-              if(agi.gt.b) stded = max(0.d0, h-(agi-b)*r)
-         else if(mst.eq.2) then
-c           joint
-            h = 20.730d3*coef
-            b = 23.300d3*coef
-            r = 0.19778d0
-            stded = h
-            if(agi.gt.b) stded = max(0.d0, h-(agi-b)*r)
-         else if(mst.eq.4) then
-c           head of household
-            h = 14.470d3*coef
-            b = 16.150d3*coef
-            r = 0.22515d0
-            hs = 11.200d3*coef
-            rs = 0.12d0
-c Not less than the single filer's deduction
-            xb = max(0d0,agi-b)
-            stded = max(0d0,h-r*xb,hs-rs*xb)
+      if(d(105).gt.0d0) then
+         if(law.ge.1997) then
+c Form 1 worksheet: a scholarship isn't earned income.
+            earned=c(255)
+            if(d(101).lt.1987d0) earned=c(37)
+            stded=min(stded,max(depmin(law),earned+depinc(law)))
+         else
+            stded=min(stded,max(1050d0,c(37)+350d0))
          endif
       endif
-
-      if(extnd(88).gt.0d0.and.sep.eq.1.and.law.ge.2009
-     &   .and.law.ne.2012) then
-         i=1
-         if(mst.eq.2.or.mst.eq.5) i=2
-         if(mst.eq.4.or.mst.eq.7) i=3
-         stded=wiform(law,i,agi)
-      endif
-
-c Standard deduction for Dependents                                             
-      if(d(105).gt.0.d0) then                                                
-        stded = min(stded,max(1050.d0,c(37) + 350.d0))                     
-      endif                                                                     
 c  low income allowance only before 1986                                        
       lowinc = 0.                                                               
       nold = int(d(9))                                                       
@@ -839,16 +718,18 @@ c through 2020. Schedule 1 uses Wisconsin-adjusted FAGI.
         if(law.eq.2019.or.law.eq.2020) health =
      &    max(0d0,d(47)+d(48)+d(49)-.1d0*max(0d0,fagiwi))
         xitded=health+contr+inrst
-        if(law.ge.1987)xitded=xitded+d(26)+                                  
-     &          max(0d0,d(63)-.02*max(0d0,c(2)))+d(66)                      
+c Moving expenses became an adjustment in 1994. Act 9
+c excludes miscellaneous deductions beginning in 2000.
+        if(in(law,1987,1993)) xitded=xitded+d(26)
+        if(in(law,1987,1999)) xitded=xitded+
+     &          max(0d0,d(63)-.02d0*max(0d0,c(2)))+d(66)
       endif                                                                     
 c Form 1 Schedule 1. Apply the federal section 68 share only
 c to covered items. Medical and investment interest are exempt.
 c The 2016 and 2017 instructions spare filers who owe federal AMT.
       if(in(law,2013,2017).and.c(35).gt.0d0.and.
      &   (law.le.2015.or.c(70).le.0d0)) then
-         covered=contr+d(56)+max(0d0,d(63)-.02d0*max(0d0,c(2)))
-     &          +d(66)-d(168)
+         covered=contr+d(56)-d(168)
          xitded=xitded-covered*c(34)/c(35)
       endif
       xitded = max(0.0d0,xitded)                                                

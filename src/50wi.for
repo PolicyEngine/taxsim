@@ -117,22 +117,30 @@ c The 1986 statute also has a cutoff just before the formula zero.
       if(stepped.and.law.eq.1986.and.y.gt.36810d0) stded=0d0
       end
 
-      double precision function wiform(law,m,agi)
-c Form 1 Standard Deduction Table, 2009-25 except 2012. Columns
-c are m=1 single, 2 joint, 3 head of household. A row is $500 of
-c whole-dollar income and shows the amount at its middle. The
-c last joint row stops where the deduction ends, not at $500.
-c Each year's printed maximums are in the booklet's table. The
-c starting incomes are the only $10 amounts that fit every row.
+      double precision function wiform(law,m,agi,stepped)
+c Wis. Stat. 71.05(22)(dp). Form 1 bands use the midpoint
+c of each $500 row, truncating the final joint row.
+c The Legislative Fiscal Bureau's Informational Paper 2, January
+c 2009, Table 13, gives the 2007 amounts.
       implicit none
-      integer law,m,tab(5,2009:2025)
+      logical stepped
+      integer law,m,tab(5,2000:2025)
       double precision agi,y,single,top
 c      start S,H  max S  max H  start J  max J
       data tab/
+     .     10380,  7200,  9300,  14570, 12970,
+     1     10730,  7440,  9620,  15070, 13410,
+     2     11020,  7650,  9880,  15470, 13770,
+     3     11220,  7790, 10060,  15760, 14030,
+     4     11470,  7950, 10270,  16100, 14330,
+     5     11770,  8170, 10550,  16520, 14710,
+     6     12200,  8460, 10930,  17120, 15240,
+     7     12670,  8790, 11350,  17780, 15830,
+     8     12920,  8960, 11570,  18130, 16140,
      9     13610,  9440, 12190,  19100, 17010,
      .     13410,  9300, 12010,  18820, 16750,
      1     13560,  9410, 12150,  19040, 16940,
-     2     5*0,
+     2     14070,  9760, 12610,  19750, 17580,
      3     14310,  9930, 12820,  20090, 17880,
      4     14530, 10080, 13020,  20390, 18150,
      5     14780, 10250, 13240,  20740, 18460,
@@ -146,11 +154,14 @@ c      start S,H  max S  max H  start J  max J
      3     18400, 12760, 16480,  26550, 23620,
      4     19070, 13230, 17090,  27520, 24490,
      5     19550, 13560, 17520,  28210, 25110/
-      y=500d0*aint(anint(agi)/500d0)+250d0
-      if(m.eq.2) then
+      y=agi
+      if(stepped) y=500d0*aint(anint(agi)/500d0)+250d0
+      if(stepped.and.m.eq.2) then
          top=anint(tab(4,law)+tab(5,law)/.19778d0)
          if(anint(agi).ge.top) y=top
          if(anint(agi).lt.top) y=min(y,(y-250d0+top)/2d0)
+      endif
+      if(m.eq.2) then
          wiform=tab(5,law)-.19778d0*max(0d0,y-tab(4,law))
       else
          y=max(0d0,y-tab(1,law))
@@ -158,7 +169,8 @@ c      start S,H  max S  max H  start J  max J
          single=wiform
          if(m.eq.3) wiform=max(single,tab(3,law)-.22515d0*y)
       endif
-      wiform=max(0d0,anint(wiform))
+      if(stepped) wiform=anint(wiform)
+      wiform=max(0d0,wiform)
       end
 
       subroutine witax23(d,c,statax,law,spec67)
@@ -178,6 +190,9 @@ c xyz from https://learn.valur.com/wisconsin-income-tax/
      & crednon,wfcrd,earncr,propmax,ptax,postart,is62,iselig,aif
      & ,excess,por,stdmax,numold,retinc,tablea,pos,hcrd
       dimension d(255),c(255),filed(255)
+c Form 1 dependent standard deduction worksheet.
+      double precision depmin(2023:last),depinc(2023:last)
+      data depmin/1250,1300,1350/,depinc/400,450,450/
       dimension aif22(2022:last)
       data aif22/1d0,1.083d0,las*1.1223d0,1.1526/
 
@@ -316,6 +331,8 @@ c Schedule WD limits the loss to ordinary income before losses.
 
 c Personal Exemption
       exemp=700*c(68)+250*d(9)
+c The age exemption requires the personal exemption.
+      if(d(105).gt.0d0) exemp=0d0
 
 c Taxable Income     
       agi=max(0d0,agi-sb)
@@ -326,7 +343,7 @@ c Sliding Scale Standard Deduction
          call wimfsd(law,d(101),agi,extnd(88).gt.0d0,stded,stdmax,por,
      &               excess)
       else if(extnd(88).gt.0d0) then
-         stded=wiform(law,m,agi)
+         stded=wiform(law,m,agi,.true.)
       else
          excess=max(0d0,agi-stda(1,m,law))
          stded=max(0d0,stda(2,m,law)-stda(3,m,law)*excess)
@@ -335,6 +352,12 @@ c Head of household: not less than the single filer's deduction.
      &      stded=max(stded,stda(2,1,law)-stda(3,1,law)*excess)
       endif
 
+      if(d(105).gt.0d0) then
+c Form 1 worksheet: a scholarship isn't earned income.
+         earned=c(255)
+         if(d(101).lt.1987d0) earned=c(37)
+         stded=min(stded,max(depmin(law),earned+depinc(law)))
+      endif
       taxinc=max(0d0,agi-exemp-stded) 
 
 C Tax Calculation

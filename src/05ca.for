@@ -791,16 +791,10 @@ c routines. nlaw has restored the field omitted by option 49.
       i=int(extnd(49))
       if(i.gt.0.and.i.le.255) q(i)=0d0
 c Line 19 excludes nonwage nonprop. California first included
-c net self-employment in 2017. statax scales only slots 11-199.
+c net self-employment in 2017.
       earned=q(11)
       if(law.ge.2017) then
-         lawst=int(d(101))+int(extnd(79))
-         lawf=lawst
-         if(int(extnd(21)).gt.1) lawf=int(extnd(21))
-         flate=1d0
-         if(law.eq.2025.and.lawst.gt.2025)
-     &      flate=xndxa(lawf)/xndxa(2025)
-         earned=earned+q(17)+(q(211)+q(214)+q(212)+q(215))/flate
+         earned=earned+q(17)+(q(211)+q(214)+q(212)+q(215))
      &          -.5d0*c(175)
       endif
       earned=max(0d0,earned)
@@ -1011,22 +1005,13 @@ c for Dependents. The cap is the single amount even when the
 c filer cannot claim a personal exemption (lines 6 and 7).
       double precision function cadepstd(d,c,law,single)
       implicit double precision (a-h,o-z)
-      parameter(last=2025)
       dimension d(255),c(255),flooramt(2015:2025),extra(2015:2025)
-      common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
-     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       data flooramt/4*1050d0,3*1100d0,1150d0,1250d0,1300d0,1350d0/
       data extra/7*350d0,2*400d0,2*450d0/
-      lawst=int(d(101))+int(extnd(79))
-      lawf=lawst
-      if(int(extnd(21)).gt.1) lawf=int(extnd(21))
-      flate=1d0
-      if(lawst.gt.last) flate=xndxa(lawf)/xndxa(last)
 c Federal dependent worksheet: wages plus net business earnings
 c less deductible SE tax. Exclude nonprop before the zero floor
 c in c(37) so it cannot offset wages or count as earnings.
-c Deflate d(211:215), which statax does not scale in projected years.
-      earned = d(11)+d(17)+(d(211)+d(214)+d(212)+d(215))/flate
+      earned = d(11)+d(17)+(d(211)+d(214)+d(212)+d(215))
      &         -.5d0*c(175)
       cadepstd = min(single,max(flooramt(law),earned+extra(law)))
       return
@@ -1123,17 +1108,13 @@ c nlaw restores the field omitted by option 49.
       q=d
       i=int(extnd(49))
       if(i.gt.0.and.i.le.255) q(i)=0d0
-c Deflate d(211:216) when statax deflated the rest of d and c
-c in projected years. priorrebate calls catax77 with law=2020
-c without deflating.
       lawst=int(d(101))+int(extnd(79))
       lawf=lawst
       if(int(extnd(21)).gt.1) lawf=int(extnd(21))
       flate=1d0
       if(law.eq.2025.and.lawst.gt.2025)
      &   flate=xndxa(lawf)/xndxa(2025)
-      if(flate.ne.1d0) q(211:216)=q(211:216)/flate
-      call cabusiness(d,q,c,flate,biznet,exclude,services,bscale)
+      call cabusiness(d,q,c,biznet,exclude,services,bscale)
       if(i.ne.11) services=services+max(0d0,d(85))+max(0d0,d(86))
 c The qualifying return in priorrebate already removed the offset,
 c as do law79 (<=1986) and law87 (2001-02).
@@ -1177,8 +1158,6 @@ c omits S corporations and 1981 c(4) includes interest.
          agi=fagi-(q(22)+c(78)+c(79))
          biznet=biznet+q(213)
       else if(law.eq.2025.and.lawst.gt.2025) then
-c statax deflates the federal totals, but leaves business
-c fields above slot 199 in current dollars.
          agi=fagi-(q(22)+c(78)+c(79))
       else if(c(78).ne.0d0.or.c(79).ne.0d0.or.q(22).ne.0d0.or.
      &        c(226).gt.0d0.or.law.eq.2019.or.law.eq.2020) then
@@ -1348,7 +1327,7 @@ c through 2020. From 2021 look already doubles the exact X edges.
 c Schedule P Part I line 17, R&TC 17062(b)(4), FTB 6839 Q3.
 c Treat each Schedule C field as a separate service business.
 c Count profits before losses for the child and receipts tests.
-      subroutine cabusiness(d,q,c,flate,biznet,exclude,services,bscale)
+      subroutine cabusiness(d,q,c,biznet,exclude,services,bscale)
       implicit double precision(a-h,o-z)
       dimension d(255),c(255),q(255)
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
@@ -1361,7 +1340,7 @@ c Count profits before losses for the child and receipts tests.
       services=max(0d0,q(211))+max(0d0,q(212))
      &        +max(0d0,q(214))+max(0d0,q(215))
 c d(17) combines both spouses. d(216) is the spouse's share.
-      s216=d(216)/flate
+      s216=d(216)
       if(i.ne.17) services=services+max(0d0,d(17)-s216)
      &                             +max(0d0,s216)
       sche=c(8)
@@ -1378,8 +1357,8 @@ c contains the primary business and professional amounts.
          prop=q(79)
          if(extnd(89).gt.0d0.and.i.ne.79) then
             bscale=bscale+abs(x(3))+abs(x(23))
-            prop=prop-(d(211)+d(212))/flate
-            sche=sche-(d(211)+d(212))/flate
+            prop=prop-(d(211)+d(212))
+            sche=sche-(d(211)+d(212))
          endif
          if(i.ne.79) bscale=bscale+abs(x(17))+abs(prop-x(17))
          receipts=receipts+max(0d0,prop)+max(0d0,q(213))
@@ -1710,10 +1689,6 @@ c and the printed $100 bands; default mode stays continuous.
          flate=1d0
          if(law.eq.2025.and.lawst.gt.2025)
      &      flate=xndxa(lawf)/xndxa(2025)
-         if(flate.ne.1d0) then
-            q(211:216)=q(211:216)/flate
-            q(224)=q(224)/flate
-         endif
          divoff=.001d0/flate
          if(c(4).eq.0d0.or.iyr.le.1986.or.iyr.eq.2001.or.
      &      iyr.eq.2002) divoff=0d0
@@ -1733,9 +1708,9 @@ c Gross Schedule E scale before offsetting components cancel.
             if(i49.ne.79) then
                rother=d(79)
                if(extnd(89).gt.0d0) then
-                  rother=rother-(d(211)+d(212))/flate
+                  rother=rother-(d(211)+d(212))
                   if(i49.eq.211.or.i49.eq.212)
-     &               buse=buse+abs(d(i49))/flate
+     &               buse=buse+abs(d(i49))
                endif
                buse=buse+abs(rother)
             endif

@@ -231,22 +231,22 @@ c since ten of the twelve birth months qualify. Option 30 takes 66.
             if(fagi-tssi(iss,law).lt.-agitol) agi=agi-c(79)
          endif
       endif
-c No retirement income subtraction before 2017
-      subt=0d0
-      subs=0d0
-      if(law.ge.2017) then                                                      
-c Schedule M requires federal AGI strictly below the income limit.
-         if(fagi-pen4ann(im1(d(7)),law).lt.-agitol) then
-            pension=d(20)+d(72)
-            call penalloc(d,pension,66,pent,pens)
-            subt=min(pent,retlim(law))
-            subs=min(pens,retlim(law))
-         else
-            subt=0
-            subs=0   
-         endif 
-      endif              
-      agi = agi-(subt+subs)
+c Schedule M pension modification. See doc/ri-pension-age.md.
+      if(law.ge.2017) then
+         penagilim=pen4ann(im1(d(7)),law)
+         if(law.eq.2021.and.sep.eq.2) penagilim=87225d0
+         if(fagi-penagilim.lt.-agitol) then
+c In 2021 only option 30 assumes an early birthday for age 66.
+            penage=66d0
+            if(law.eq.2021.and.extnd(30).le.0) penage=66d0+2d0/12d0
+c Split the combined pension equally among eligible filers.
+c Each adds one $15,000 cap, including a spouse filing jointly.
+            nqual=0
+            if(d(205).ge.penage) nqual=1
+            if(mst.eq.2.and.d(206).ge.penage) nqual=nqual+1
+            if(nqual.gt.0) agi=agi-min(d(20)+d(72),nqual*retlim(law))
+         endif
+      endif
 c 2009 unemployment compensation is taxed in full                               
       if(law.eq.2009) agi = agi - c(78) + d(82)                         
 c 2020 CARES Act              

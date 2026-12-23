@@ -1,6 +1,6 @@
-      subroutine ortax77(d,c,statax,law,upper)
+      subroutine ortax77(d,c,statax,law,upper,cap)
 c 2024 rates https://or-us.icalculator.com/income-tax-rates/2024.html
-c guessed fed,xcred,surtax,aifst,eicr
+c guessed fed,xcred,surtax,eicr
       implicit double precision (A-H,O-Z)
       dimension upper(25)
       logical isexe,agevars,depvars,ispuf
@@ -14,7 +14,7 @@ c guessed fed,xcred,surtax,aifst,eicr
      &earncr,credit,rt,taxbc,rebate,solcrd,ctc,gcred,amt,fedtax,
      &rcred,refcrd,taxinh,taxinw,stath,statw
       common/temp/count                                                         
-      dimension d(255),c(255), aif92(1991:2012),child(1989:2016)        
+      dimension d(255),c(255), child(1989:2016)        
       dimension tabm77(2,7),tabm82(2,7),tabm87(2,3),tabmin(2,6)
       dimension tabs77(2,7),tabs82(2,7),tabs87(2,3),tbase(2,4)                  
       dimension tab95m(2),tab95s(2),tab00m(2),tab00s(2)                         
@@ -29,8 +29,8 @@ c guessed fed,xcred,surtax,aifst,eicr
       dimension xmp(1977:1982),fed(1977:last),xcred(1983:last),                 
      &xcrmin(2007:2012)                                                         
       dimension surtax(1977:last),old(1:7)                                      
-      dimension stand(1:7), stand02(1:7),aifst(2002:last)                       
-      dimension unex(1:7), care(2,1:7),aif13(2013:2017),t12(2,2011:2019)        
+      dimension stand(1:7)                       
+      dimension unex(1:7), care(2,1:7),t12(2,2011:2019)        
      &,t05(2,2004:2007),t09(2,2008:2010),tm13(3,2013:2019)                      
       dimension fam97(8,6),aifam(1997:2015),fam(2,7),                           
      & perc16(23,2),
@@ -92,14 +92,8 @@ c Table 7 in 2022 instructions. Younger than 3 not modeled.
      5         2600.0d0,6500.0d0,                                               
      6         2750.0d0,6850.0d0,                                               
      7         2850.0d0,7150.0d0/                                               
-      data aif13/1.0d0,1.0168d0,1.033d0,1.0376d0,1.046d0/                       
       data child/                                                               
      &        14*2400.0d0,14*3000.0d0/                                          
-      data aifst/                                                               
-     &     1.0d0, 1.02d0  , 1.05d0 , 1.0800d0, 1.122d0, 1.1128d0,               
-     &  1.1370d0, 1.1860d0, 1.189d0, 1.2073d0, 1.235d0, 1.2683d0,               
-     &  1.2900d0, 1.3079d0, 1.314d0, 1.3260d0, 1.350d0, 1.3841d0,               
-     &  1.4116d0, 1.4300d0, 1.480d0, 1.5884d0, 1.67967,las*1.72866/     
       data wfei/                                                                
      &     2*6000.0d0,  6150.0d0,  6300.0d0,  6550.0d0,  6500.0d0,              
      &       6600.0d0,  6750.0d0,  6900.0d0,  7100.0d0,2*7550.0d0,              
@@ -110,11 +104,6 @@ c Table 7 in 2022 instructions. Younger than 3 not modeled.
      &       2550.0d0,  2600.0d0,  2650.0d0,  2700.0d0,  2800.0d0,              
      &     2*2950.0d0,2*3100.0d0,  3150.0d0,  3200.0d0,  3300.0d0,              
      &       3350.0d0,  3400.0d0/                                               
-      data aif92/                                                               
-     &     1.0d0,  1.0525d0, 1.0845d0, 1.118d0 , 1.147d0 , 1.1795d0,            
-     &  1.2120d0,  1.2450d0, 1.2660d0, 1.2895d0, 1.3295d0, 1.3730d0,            
-     &  1.3950d0,  1.4270d0, 1.4595d0, 1.505d0 , 1.564d0 , 1.5995d0,            
-     &  1.6680d0,2*1.6955d0, 1.7365d0/                                          
       data aifam/                                                               
      &      1.0d0,  1.025d0 , 1.044d0 , 1.06d0 ,  1.45d0  ,  1.50d0 ,           
      &     1.52d0,  1.570d0 , 1.620d0 , 1.654d0,  1.7215d0,  1.755d0,           
@@ -220,16 +209,25 @@ c "this is your exemption credit"
       data unex/20000.0d0, 25000.0d0, 3*20000.0d0, 0.0d0, 20000.0d0/            
       data stand/1800.0d0, 3000.0d0, 1500.0d0, 2640.0d0, 3000.0d0,              
      & 1500.0d0, 2640.0d0/                                                      
-c Standard Deduction is Table 6 in 2022
-c https://digitalcollections.library.oregon.gov/nodes/view/252888
-      data stand02/                                                             
-     &     1640.0d0, 3280.0d0, 1640.0d0, 2640.0d0, 3280.0d0, 1640.0d0,          
-     &     2640.0d0/       
-c Form 40 single standard deduction, the dependent worksheet cap.
-      dimension depcap(2002:2021)
-      data depcap/
-     2 1640,1670,1720,1770,1840,1825,1865,1945,1950,1980,
-     2 2025,2080,2115,2145,2155,2175,2215,2270,2315,2350/
+      common/xcom/x(55)
+c ORS 316.695(1)(c): single or separate, joint or surviving spouse,
+c and head of household. The booklets print these. From 2007 they
+c follow the statute's index (12 months to the prior August over second
+c quarter 2002, each increase rounded down to $5).
+      dimension basic(3,2002:2021)
+      data basic/
+     2 1640,3280,2640, 1670,3345,2695, 1720,3445,2770, 1770,3545,2855,
+     2 1840,3685,2965, 1825,3650,2940, 1865,3735,3005, 1945,3895,3135,
+     2 1950,3900,3140, 1980,3960,3185, 2025,4055,3265, 2080,4160,3345,
+     2 2115,4230,3405, 2145,4295,3455, 2155,4315,3475, 2175,4350,3500,
+     2 2215,4435,3570, 2270,4545,3655, 2315,4630,3725, 2350,4700,3780/
+c Exemption credit limits: single, joint or surviving spouse, head
+c and separate, as the booklets print them.
+      dimension exlim(4,2007:2012)
+      data exlim/
+     7 156400,234600,195500,117300, 159950,239950,199950,119950,
+     9 166750,250150,208450,125050, 167100,250650,208850,125300,
+     1 169550,254350,211950,127150, 173650,260500,217100,130250/
       data old/ 1200.0d0, 2*1000.0d0, 1200.0d0, 2*1000.0d0,1200.0d0/            
       data care/ 5000.0d0, .30d0, 10000.0d0, .150d0, 15000.0d0,                 
      & .080d0, 25000.0d0, .060d0,                                               
@@ -246,11 +244,10 @@ c two taxpayers for the income exclusion and credits below.
       if(mst.eq.3.or.mst.eq.6) sep = 2                                          
       ided = int(d(4))                                                       
       if(mst.eq.1.or.mst.eq.3.or.mst.eq.6)sing = 1                              
-      phas92=100000.d0/sep                                                      
-      if(law.ge.1992.and.law.le.2012)                                           
-     &    phas92=100000.*aif92(law)/sep                                         
-      if(law.ge.2013.and.law.le.2017)                                           
-     & phas92 = aif13(law)*250000*filing(mst,1.,1.2,1.1,.6)                     
+c common/xcom/ keeps the status entered. States otherwise see a
+c surviving spouse with a dependent as head of household.
+      kst=mst
+      if(x(4).eq.5) kst=5
       do 1000 i=1,4                                                             
       do  999 j=1,2                                                             
         tab12(j,i) = tbase(j,i)                                                 
@@ -322,20 +319,22 @@ c The subtraction is limited by the AGI phaseouts
          fedlim=max(0.d0,fedlim-fedpo)
       endif
       fedtax=twn(fedtax,0.0d0,fedlim)                
-c Standard Deduction                                                            
+c Standard Deduction. From 2022 it is in ortax22.
+c The reader converts surviving spouses with children to heads. Here
+c they get the joint amounts.
       if(law.le.1986) then                                                      
         stded=twn(.13*agi,1050.0d0/sep,1500.0d0/sep)                            
       else if(law.ge.1987.and.law.le.2001) then                                 
-        stded=stand(mst)+((d(9)+d(10))*old(mst))                          
-        if(d(7).lt.1.)stded=500.0d0                                          
-      else if(law.ge.2002) then                                                 
-        if(d(105).gt.0) then
-           stded=ordepstd(law,d,c,depcap(law))
-        else
-           stded=stand02(mst)*aifst(law)
-        endif
-        stded=stded+(d(9)+d(10))*old(mst)
-      endif                                                                     
+        stded=stand(kst)+(d(9)+d(10))*old(kst)
+        if(d(7).lt.1.)stded=500.0d0
+      else if(law.ge.2002) then
+        icol=1
+        if(kst.eq.2.or.kst.eq.5) icol=2
+        if(kst.eq.4.or.kst.eq.7) icol=3
+        stded=basic(icol,law)
+        if(d(105).gt.0) stded=ordepstd(law,d,c,stded)
+        stded=stded+(d(9)+d(10))*old(kst)
+      endif
 c State Tax Declaration Phaseout                                                
       tx = 0.d0                                                                 
       if(law.le.2013) then                                                      
@@ -343,68 +342,38 @@ c State Tax Declaration Phaseout
       else if(law.ge.2014.and.law.le.2017) then                                 
         tx = max(d(52),d(50))                                             
       endif                                                                     
-      if(law.ge.1991) then                                                      
-        ag = max(0.0d0,c(2))                                               
+      ag=max(0d0,c(2))
+      if(law.ge.2018) then
 c Schedule OR-A lines 1-4 include premiums and prescriptions,
 c even when the federal return takes the standard deduction.
-        if(law.ge.2018) then
-           xlin4=max(0d0,d(47)+d(48)+d(49)-.075d0*ag)
-        else
-           xlin4=c(230)
-        endif
-        if(law.le.2017) then                                                    
-          xlin8=tx+d(51)+d(54)                                            
-        else                                                                    
-          xlin8=min(10000.d0/sep,d(51)+d(54))                             
-        endif                                                                   
-        xlin11=d(53)                                                         
-c Through 2017 c(30) already carries the allowed interest.
-c It is outside the section 68 base used to prorate Oregon
-c income tax (OAR 150-316-0557, 2017 Pub. OR-17, page 88).
-c From 2018 Schedule OR-A line 16 uses Form 4952 directly.
-        xlin12=d(56)+d(53)
-        if(law.ge.2018) xlin12=xlin12+c(236)
-        xlin16=d(58)+d(59)+d(60)
+         xlin4=max(0d0,d(47)+d(48)+d(49)-.075d0*ag)
+         xlin8=min(10000d0/sep,d(51)+d(54))
+c Line 16 uses Form 4952 directly.
+         xlin12=d(56)+d(53)+c(236)
 c OR-40 excludes the gift taken on federal Form 1040 line 10b.
-        if(law.ge.2018) xlin16=giftded(d,c)-c(235)
-        xlin17=max(0.0d0,d(61)-.1*ag)                                        
-        xlin18=d(26)                                                         
-        if(law.le.2017) then                                                    
-          xlin24=max(d(27)+d(63)-.02*ag,0.0d0)                            
-        else                                                                    
-c no misc ded subject to 2% floor in 2018                                       
-          xlin24=0.d0                                                           
-        endif                                                                   
-        xlin25=d(66)                                                         
-        xtot=xlin4+xlin8+xlin12+xlin16+xlin17+xlin18+xlin24+                    
-     &   xlin25                                                                 
-        xdiff=xtot-xlin4-xlin11-xlin17                                          
-        if(xdiff.gt.0.d0.and.law.le.2017) then                                  
-          xdiff2=c(2) - phas92                                             
-          if(xdiff2.gt.0.) then                                                 
-            xconst=min(.8*xdiff,.03*xdiff2)                                     
-            xlin26=xtot-xconst                                                  
-            xprop=(xdiff-(xtot-xlin26))/xdiff                                   
-            tx=xprop*tx                                                         
-          endif                                                                 
-        endif                                                                   
-      endif     
-      if(law.le.2017) then                                                      
-        xitded=max(0.0d0,c(30) -c(34)- tx)                            
-      else                                                                      
-        xitded = xtot                                                           
-      endif                                                                     
-c     Itemized Deductions for old  people                                       
-      if((law.ge.1992..and.law.le.2017).and.d(9).gt.0) then                  
-        oldmed=min(d(47)+d(48)+d(49),.075d0*c(2))
-        if(d(254).eq.0) then
-          xitded=max(0.0d0,c(30)-c(34)-tx-c(20)+oldmed)
-        else if(law.le.2012) then
-c ORS 316.695(1)(d) adds the part below the federal floor to
-c Schedule A. From 2013 a separate subtraction replaced it.
-          xitded=xitded+oldmed
-        endif
-      endif                                                                     
+         xlin16=giftded(d,c)-c(235)
+         xlin17=max(0d0,d(61)-.1d0*ag)
+         xitded=xlin4+xlin8+xlin12+xlin16+xlin17+d(26)+d(66)
+      else
+         xlin4=c(230)
+c Subtract only the income tax left after the federal limit
+c (Publication OR-17 for 2016, page 90).
+         if(c(35).gt.0d0) then
+            share=1d0-c(34)/c(35)
+            if(int(extnd(88)).eq.1) share=anint(1d3*share)/1d3
+            tx=share*tx
+         endif
+         xitded=max(0d0,c(30)-c(34)-tx)
+      endif
+c ORS 316.695(1)(d) through 2012. Schedule A already includes
+c the amount above the floor. Either spouse can qualify.
+      if(law.ge.1991.and.law.le.2012) then
+         minage=min(62,58+(law-1991)/2)
+         if(d(205).ge.minage.or.
+     &      (mst.eq.2.and.d(206).ge.minage)) then
+            xitded=xitded+min(d(47)+d(48)+d(49),.075d0*ag)
+         endif
+      endif
 c In 1982-86 law79 keeps nonitemizers' gifts outside c(30).
       if(d(254).eq.1.and.law.le.2017.and.in(int(d(101)),1982,1986))
      &   xitded=xitded+giftded(d,c)
@@ -414,6 +383,12 @@ c next line is for dctest
 c      if(agi.le.25000) xitded=0                                                
 c                                                                               
       deduc=max(stded,xitded)                                                   
+c Compare both choices with the subtraction for unused expenses.
+      if(cap.gt.0d0) then
+         expenses=d(47)+d(48)+d(49)
+         deduc=max(stded+min(expenses,cap),
+     &             xitded+min(max(0d0,expenses-xlin4),cap))
+      endif
       exemp = 0.                                                                
       if(law.le.1982) exemp=c(68)*xmp(law)                               
       taxinc=max(0.0d0,agi-deduc-exemp-fedtax)                                  
@@ -636,16 +611,20 @@ c Exemption Credit
       if(law.ge.1983) gcred=orgcred(d,c,law,xcred(law))
 c Exemption Credit Phaseout since 2007 and through 2012                         
       if(law.ge.2007.and.law.le.2012) then                                      
-        phasa = aif92(law) * 100000                                             
-        if(mst.eq.4.or.mst.eq.7) then                                           
-          phasa = 1.25 * phasa                                                  
-        else if(mst.eq.2.or.mst.eq.5.or.sep.eq.2) then                          
-          phasa =   1.5 * phasa/sep                                               
-        endif                                                                   
-        if(c(2).gt.phasa) then                                             
+        phasa=exlim(1,law)
+        if(kst.eq.2.or.kst.eq.5) phasa=exlim(2,law)
+        if(kst.eq.4.or.kst.eq.7) phasa=exlim(3,law)
+        if(sep.eq.2) phasa=exlim(4,law)
+c The worksheet rounds up, so an exact multiple adds no step.
+c Form 40 line 8 is in whole dollars. The spacings allow for
+c roundoff when the sum is exactly a half dollar.
+        fagi=anint(100d0*cleanfagi(d,c))/100d0
+        if(int(extnd(88)).eq.1) fagi=anint(fagi+8d0*spacing(fagi))
+        steps=(fagi-phasa)*sep/2500d0
+        if(steps.gt.0d0) then
 c Minimum credit                                                                
           gcrmin = xcrmin(law) * c(68)                                     
-          nl4 = int((c(2) - phasa)/(2500.d0/sep) + 1)                      
+          nl4=ceiling(steps-1d-9)
           xl5 = nl4 * 0.02                                                      
           gcred = max(gcrmin,gcred * (1-xl5))                                   
         endif                                                                   
@@ -821,14 +800,32 @@ c of eight or more share the same poverty guideline.
          upper(1:24)=pov*limits/100d0
          upper(25)=1d20
       endif
+c ORS 316.693. Pool the limits of qualifying filers since
+c TAXSIM has only one medical expense total for a couple.
+      cap=0d0
+      if(law.ge.2013.and.d(47)+d(48)+d(49).gt.0d0) then
+         mst=int(d(2))
+         minage=min(66,62+(law-2012)/2)
+         nqual=0
+         if(d(205).ge.minage) nqual=1
+         if(mst.eq.2.and.d(206).ge.minage) nqual=nqual+1
+         scale=1d0
+         if(mst.eq.2.or.mst.eq.4.or.mst.eq.5.or.mst.eq.7)
+     &      scale=2d0
+         fagi=wcent(cleanfagi(d,c),d)
+         if(fagi.le.100000d0*scale) cap=1000d0
+         if(fagi.lt.50000d0*scale) cap=1400d0
+         if(fagi.lt.25000d0*scale) cap=1800d0
+         cap=cap*nqual
+      endif
       if(law.le.2021) then
-         call ortax77(d,c,statax,law,upper)
+         call ortax77(d,c,statax,law,upper,cap)
       else
-         call ortax22(d,c,statax,law,upper)
+         call ortax22(d,c,statax,law,upper,cap)
       endif
       return
       end
-      subroutine ortax22(d,c,statax,law,upper)
+      subroutine ortax22(d,c,statax,law,upper,cap)
 c 2024 rates https://or-us.icalculator.com/income-tax-rates/2024.html
       implicit double precision (A-H,O-Z)
       dimension upper(25)
@@ -911,8 +908,9 @@ c "this is your exemption credit"
       data xcred/                                                               
      2      219.0d0, 236.0d0, 249.0d0, 256.0d0/                      
 
+      common/xcom/x(55)
       dimension m123a(7)
-      data m123a/1,2,1,3,1,1,1/
+      data m123a/1,2,1,3,2,1,1/
 
 c Standard Deduction is Table 6 in 2022
 c https://digitalcollections.library.oregon.gov/nodes/view/252888
@@ -948,10 +946,12 @@ c use their full AGI and half the cap (OR-40 instructions, Table 4).
       fedtax=twn(fedtax,0.0d0,fedlim)                
 
 c Standard Deduction   
-      m123=m123a(int(d(2)))                                                         
+      kst=mst
+      if(x(4).eq.5) kst=5
+      m123=m123a(kst)
       stded=stdeda(m123,law)
       if(d(105).gt.0) stded=ordepstd(law,d,c,stded)
-      stded=stded+(d(9)+d(10))*old(mst)
+      stded=stded+(d(9)+d(10))*old(kst)
 
 c State Tax Declaration Phaseout                                                
       tx = 0                                                                 
@@ -978,6 +978,12 @@ c Option 79 can pair these years with federal 2020 and line 10b.
       xitded = xtot                                                           
       if(ided.eq.-2.and.d(254).eq.0) xitded=0d0
       deduc=max(stded,xitded)                                                   
+c Compare both choices with the subtraction for unused expenses.
+      if(cap.gt.0d0) then
+         expenses=d(47)+d(48)+d(49)
+         deduc=max(stded+min(expenses,cap),
+     &             xitded+min(max(0d0,expenses-xl4),cap))
+      endif
 
       taxinc=max(0.0d0,agi-deduc-fedtax)                                  
       if(d(2).eq.4) then 

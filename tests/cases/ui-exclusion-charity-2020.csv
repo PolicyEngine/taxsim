@@ -39,3 +39,24 @@ taxsimid,year,state,mstat,page,sage,pwages,pui,sui,charcash,idtl,opt1,opt1v,gssi
 # Arkansas and Oregon keep their own itemized deduction with option 30.
 29,2020,4,1,40,0,150100,10200,0,300,2,30,1,0,10000
 30,2020,38,1,40,0,150100,10200,0,300,2,30,1,0,10000
+# The federal standard deduction brings the exclusion, and the state still
+# allows the $10,000 mortgage. Mississippi, Arkansas, Alabama, Wisconsin.
+# Mississippi: $60 + $200 + 5% x $134,000 = $6,960.
+# Alabama: $150,100 - $21,013.85 - $1,500 - $27,055.50 is taxable, $4,986.53.
+# Wisconsin: $159,300 x 6.27% - $520.53 - 5% x $10,000 = $8,967.58.
+31,2020,25,1,40,0,150100,10200,0,300,2,0,0,0,10000
+32,2020,4,1,40,0,150100,10200,0,300,2,0,0,0,10000
+33,2020,1,1,40,0,150100,10200,0,300,2,0,0,0,10000
+34,2020,50,1,40,0,150100,10200,0,300,2,0,0,0,10000
+# Oregon: a $13,000 mortgage. The federal standard deduction costs $96
+# more than itemizing and saves about $1,010 of Oregon tax.
+35,2020,38,1,40,0,150100,10200,0,300,2,0,0,0,13000
+# California allows the gift once, as an itemized deduction.
+36,2020,5,1,40,0,150100,10200,0,300,2,0,0,0,10000
+# The same with option 88.
+37,2020,25,1,40,0,150100,10200,0,300,2,88,1,0,10000
+38,2020,4,1,40,0,150100,10200,0,300,2,88,1,0,10000
+39,2020,1,1,40,0,150100,10200,0,300,2,88,1,0,10000
+40,2020,50,1,40,0,150100,10200,0,300,2,88,1,0,10000
+41,2020,38,1,40,0,150100,10200,0,300,2,88,1,0,13000
+42,2020,5,1,40,0,150100,10200,0,300,2,88,1,0,10000

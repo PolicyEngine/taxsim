@@ -1,5 +1,5 @@
       subroutine mttax77(raw,c,statax,law)
-c guessed at 2024 values for tabt1,aifret,retlim,minst,xmp,pmax
+c guessed at 2024 values for tabt1,retlim,minst,xmp,pmax
 c 
       implicit double precision (A-H,O-Z)                                       
       parameter(last=2024,las=1)
@@ -21,7 +21,7 @@ c
       dimension tab(2,10),tbase(2,10),st(1977:2023)
       dimension tabs(9,1990:2004)                                               
       dimension tabt1(6,2005:last),tabt(2,7)                                    
-     &,aifret(2010:last),eicr(2019:last)                                        
+     &,eicr(2019:last)                                        
       dimension aif92(1991:2012),tabred(2,12),aif13(2013:2017)                  
       dimension tab81(2,12)
       double precision ebllim(2021:2023)
@@ -54,11 +54,6 @@ c eicr in 2024 from str 17jan2024page9
       data aif13/1.0d0,1.0168d0,1.033d0,1.0376d0,1.046d0/
 c pmax is "standard exclusion" form 2 Elderly Homeowner/Renter Schedule                       
       data pmax/15*4000.d0,24*6300.d0,12600.d0,2*12600d0/
-c Pension maximum exclusion amount divided by 3600 page 6 in 2022
-      data aifret/                                                              
-     &     1.01111d0, 1.04444d0,  1.06388889d0, 1.083d0,2*1.106d0,              
-     &     1.1306d0 , 1.1417d0,   1.16111111d0, 1.193d0,1.2139d0,               
-     &     1.2222d0,1.288d0,1.4055,1.481397d0/                                                            
       data tabred /                                                             
      &      1999.d0, 0.d0  ,  2999.d0,  .006d0, 3999.d0, .016d0,                
      &      4999.d0, .024d0,  5999.d0,  .028d0, 6999.d0, .032d0,                
@@ -251,42 +246,30 @@ c dividends. Use the federal exclusion against dividends first.
       subtr = subtr + excint
 c Exempt Retirement Income                                                      
 c The 1991 legislature changed the taxability of all retirement income          
-c 2021 Form 2, p. 6, lines 3a, 6 and 7. On a single return,
-c including a dependent's, phase out the capped pension by $2
-c per $1 of excess federal AGI. Both limits are indexed separately.
-c https://revenue.mt.gov/files/Forms/Montana-Individual-Income-Tax-
-c Return-Form-2/2021_Montana_Individual_Income_Tax_Return_Form_2.pdf
+c Form 2 worksheet, 2021 p. 6. The first retcap of each spouse's
+c pension is exempt, less $2 per $1 of federal AGI over retagi.
+c Both amounts are indexed separately. retagi is the same for
+c every filing status.
       retexc=0d0
-      if(law.ge.1991.and.mst.eq.1) then
+      if(law.ge.1991) then
          retcap=3600d0
          retagi=30000d0
          if(law.ge.2009) then
             retcap=retlim(1,law)
             retagi=retlim(2,law)
          endif
-         retmax=min(retcap,d(20)+d(72))
-         retexc=max(0d0,retmax-2d0*max(0d0,c(2)-retagi))
-      else if(law.ge.1991) then
-         retmax = min(3600.0d0,d(20)+d(72))                               
-         agiret = 30000.                                                        
-         delta = 1800*d(7)   
-         d7=max(1d0,d(7))        
-         if(law.ge.2010) then                                                   
-           retmax = min(3600*d7*aifret(law),d(20)+d(72))             
-           delta = delta * aifret(law)                                          
-           agiret = agiret * aifret(law)                                        
-         endif                         
-         d7=max(1d0,d(77))                                         
-         xl3 = min(delta,(d(20)+d(72))/d7)                           
-         xl6 = 2*max(0.d0,c(2)/d7 - agiret)                           
-         retexc = d7*max(0.d0,xl3 - xl6)              
-         if(c(2)/d7.lt.agiret + delta) then                           
-            if(c(2)/d7.lt.agiret) then                                
-               retexc = retmax 
-            else                                                                
-               retexc = max(0.0d0,retmax-2*(c(2) - agiret))
-            endif                                    
+c From 2010 each spouse on a joint return excludes only pension
+c received personally: 2015 instructions p. 18, 2023 line 3b. Split
+c pensions between spouses as for the columns below.
+         retinc=d(20)+d(72)
+         pensp=0d0
+         if(law.ge.2010.and.mst.eq.2) then
+            pensp=.5d0*retinc
+            if(d(205).ge.55.and.d(206).lt.55) pensp=0d0
+            if(d(205).lt.55.and.d(206).ge.55) pensp=0d0
          endif
+         retexc=min(retcap,retinc-pensp)+min(retcap,pensp)
+         retexc=max(0d0,retexc-2d0*max(0d0,c(2)-retagi))
       endif
 c Form 2 lines 7, 11 and 14 carry signed AGI. Floor taxable income.
       agi = agi - retexc
@@ -489,12 +472,9 @@ c and federal AGI by column as in splitagi.
             retcap=3600d0
             retagi=30000d0
 c Form 2, page 6, lines 1 and 5 give the dollar limits per column.
-            if(law.ge.2021) then
+            if(law.ge.2009) then
                retcap=retlim(1,law)
                retagi=retlim(2,law)
-            else if(law.ge.2010) then
-               retcap=retcap*aifret(law)
-               retagi=retagi*aifret(law)
             endif
             penh=penshare*(d(20)+d(72))
             penw=d(20)+d(72)-penh

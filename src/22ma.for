@@ -326,7 +326,10 @@ c Income after deductions
 c Income after exemptions                                                       
       tbinc2 = max(0.d0,tbinc1 - exemp)
 c   calculate A INCOME; taxed at 10%; after 1990 taxed at 12%                   
-c Only through 1996 can losses offset interest and dividends here.
+c cfd is the net capital loss that offsets interest and dividends:
+c up to $1,000 from 1987 (1986 c. 488 s. 27), and with no limit from
+c 1996 (1999 c. 127 ss. 64, 376). The $2,000 limit further down is
+c law from 2002 (2002 c. 364 ss. 4, 21). The code has it from 1999.
       cfd=0d0
       if(law.le.1996) then                                                      
         cg = 0.                                                                 
@@ -344,9 +347,13 @@ c   carryovers already included in gains figures
           cfd = min(1000.0d0,ccg-cg)                                            
           cg = max(0.0d0,cg-ccg)                                                
         endif                                                                   
+        if(law.eq.1996) cfd=max(0d0,-(d(68)+d(70)))
         ainc = cg + max(0.0d0,d(14)+d(12)-cfd) 
       else if(law.eq.1997.or.law.eq.1998) then                                  
-        ainc = d(12) + d(14)                                              
+c The act takes a short-term loss off interest and dividends before
+c long-term gains. Netting the gains first gives the same total.
+        cfd=max(0d0,-(d(68)+d(70)))
+        ainc=max(0d0,d(12)+d(14)-cfd)
       else                                                                      
         ainc = 0.                                                               
         if(d(68).gt.0.d0) ainc = d(68)                                    
@@ -674,7 +681,8 @@ c no tax status determination and sales tax credit
       if(law.lt.1984) then
          scred=(8.*d(7))+(4.*d(8))
       else if(s.ne.0) then
-c Section 5(a) tests whole cents without the .001 dividend.
+c Compare whole cents, without TAXSIM's .001 dividend, so income
+c at a limit doesn't exceed it (section 5(a)).
          testagi=wcent(agi-eicdiv(),d)
          ntsr=nts(law,s)
          licrr=14000d0

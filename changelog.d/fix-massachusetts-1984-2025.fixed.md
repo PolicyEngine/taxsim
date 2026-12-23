@@ -1,1 +1,1 @@
-Massachusetts 1984-2021: Count dividends, interest and income before deductions in the no-tax and limited income tests, apply the 1984-86 income floor, and include income exactly at the credit limit.
+Massachusetts 1984-2021: Count all dividends and interest, less capital losses, and income before deductions in the no-tax and limited income tests, apply the 1984-86 income floor, and include income exactly at the credit limit. From 1996 to 1998, take a net capital loss off taxed interest and dividends without a dollar limit.

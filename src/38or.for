@@ -127,11 +127,11 @@ c Oregon PIT 1999 report, p. 169. Index from 1992 in $50 steps.
 c 1987-2008
       data tab05/                                                               
      &     0.0d0,  5.0d0,   0.0d0,  7.0d0,  1.e20,  9.0d0/                      
-c 2009-2010
+c 2009-2011 (2009 ORS 316.037, note 1)
       data tab09/                                                               
      &      0.0d0, 5.0d0,   0.0d0,  7.0d0, 125000.0d0, 9.0d0,                   
      &    250000.0d0,10.8d0,      1.e20, 11.0d0/                                
-c 2011-2019
+c 2012-2019
       data tab12/
      &         0.0d0, 5.0d0,  0.0d0,  7.0d0, 125000.0d0, 9.0d0,                 
      &         1.e20, 9.9d0/                                                    
@@ -394,7 +394,7 @@ c The temporary surtax expired after 1984 (PIT 1999, p. 169).
          if(law.le.2008) then
             tab05(1,1:2) = edges(:,law)
             call look(tab05,taxy,3,n,statx,1d0,0d0,rt,d)
-         else if(law.le.2010) then
+         else if(law.le.2011) then
             tab09(1,1:2) = edges(:,law)
             call look(tab09,taxy,5,n,statx,1d0,0d0,rt,d)
          else

@@ -382,22 +382,8 @@ c Investment credit
 c Form 40 exempts blind filers from the Permanent Building Fund.
       bfund=0d0
       gy=hy-d(91)+c(79)
-      xlim=1d20
-      if(d(10).eq.0) then 
-         if(law.eq.1977) then 
-            gy=hy-d(91)+c(79)
-            xlim=0d0
-         elseif(in(law,1978,1980)) then
-            xlim=filing(mst,2300.,3400.,2300.,750.)
-         elseif(in(law,1981,2020)) then 
-            xlim=filing(mstd,2300.,3400.,2300.,750.)
-            xlim=xlim+d(9)*1000d0
-         elseif(law.ge.2021) then      
-            xlim=filing(mstd,12550.,25100.,18800.,12550.)
-            xage=filing(mstd,1700.,1350.,1700.,1300.)
-            if(d(9).gt.0) xlim=xlim+xage*d(9)
-         endif
-         if(idmustfile(d,c,law,stded,gy.gt.xlim)) bfund=10d0
+      if(d(10).eq.0) then
+         if(idmustfile(d,c,law,stded,gy)) bfund=10d0
       endif                                                                     
 
       credit = itc+polc+gcred+ctc
@@ -448,16 +434,6 @@ c guessed at gr,dstdadd,dstded
       integer sep                                                               
       dimension dstded(1987:last)            
  
-c Filing requirement income for building fund
-      dimension pbfja(6,2021:2025)
-c sngl,sngl-aged,hoh,hoh-aged,joint,joint-aged
-      data pbfja/
-     1 12550,14250,18800,20500,25100,27800,
-     2 12950,14700,19400,21450,25900,28700,
-     3 13850,15700,20800,22650,27700,30700,
-     4 14600,16550,21900,23850,29200,32200,
-     5 15000,17000,22500,24500,30000,33200/
-
       data suba/4489d0,4673d0,las*4811d0/
 c Standard deduction worksheet for Dependents
       data dstdadd/35*350.d0,3*400.d0,las*450d0/                                  
@@ -598,33 +574,10 @@ c Form 40 exempts blind filers from the Permanent Building Fund.
       bfund=0d0
       gy=int(d(159))-d(91)+c(79)
       if(d(10).eq.0) then 
-         if(mst.eq.2) then 
-            if(d(9).le.0) then 
-               xlim=pbfja(5,law)
-            else
-               xlim=pbfja(6,law)
-            endif
-         elseif(mstsurv(mst).ne.mst) then
-c Column six assumes two older spouses. Count only one.
-            xlim=pbfja(5,law)
-            if(d(9).gt.0) xlim=xlim+stda(6,law)
-         elseif(mst.eq.4) then
-            if(d(9).le.0) then 
-               xlim=pbfja(3,law)
-            else
-               xlim=pbfja(4,law)
-            endif
-         else
-            if(d(9).le.0) then 
-               xlim=pbfja(1,law)
-            else
-               xlim=pbfja(2,law)
-            endif
-         endif
 c Include age and blindness even if federal itemization or the
 c extra 2025 senior deduction changes taxable income.
          cutoff=basic+stda(7,law)*nblage
-         if(idmustfile(d,c,law,cutoff,gy.gt.xlim)) bfund=10d0
+         if(idmustfile(d,c,law,cutoff,gy)) bfund=10d0
       endif                                                                     
       credit = itc+polc+gcred+ctc
       statax = statax+bfund-credit 
@@ -665,17 +618,42 @@ c Include synthetic mtr=86 spouse-wage steps on single dependents.
       return
       end
 
-      logical function idmustfile(d,c,law,threshold,fallback)
+      logical function idmustfile(d,c,law,threshold,gy)
 c Idaho Code 63-3030 and 63-3082. Form 40 filing charts.
       implicit double precision(a-h,o-z)
       dimension d(255),c(255)
       common/xcom/x(55)
-      logical fallback,isexe,agevars,depvars,ispuf
+      logical isexe,agevars,depvars,ispuf
       common/comexe/isexe,agevars,depvars,ispuf
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
-      idmustfile=fallback
-      if(law.gt.2025) return
+      mst=int(d(2))
+      if(law.lt.1996) then
+c Retain the historical thresholds and strict comparison.
+         xlim=filing(mst,2300.,3400.,2300.,750.)
+         if(law.eq.1977) xlim=0d0
+         if(law.ge.1981) xlim=xlim+d(9)*1000d0
+         idmustfile=gy.gt.xlim
+         return
+      endif
+      if(d(105).gt.0d0) then
+c Preserve the single dependent fallback when the worksheet
+c below does not apply.
+         if(law.le.2020) then
+            xlim=2300d0+1000d0*d(9)
+         elseif(law.le.2022) then
+            xlim=12550d0+1700d0*d(9)
+         elseif(law.eq.2025) then
+            xlim=15000d0+2000d0*d(9)
+         else
+            xlim=idlimit(1,int(d(9)),law)
+         endif
+         idmustfile=gy.gt.xlim
+      else
+c IRC 6012 excuses only income below the limit. Compare cents.
+         xlim=idlimit(mstsurv(mst),int(d(9)),law)
+         idmustfile=anint(gy*100d0).ge.xlim*100d0
+      endif
       cutoff=threshold
 c Form 40 filing chart from 2018. Separate filers of any age
 c must file at $5 gross income, with or without dependents.
@@ -687,7 +665,6 @@ c must file at $5 gross income, with or without dependents.
 c Idaho adopted IRC 6012(a)(1) in 1996 (Ch. 37). Before the
 c state worksheet starts, use the federal basic plus age/blind
 c amount before itemization and Schedule L additions.
-         if(law.lt.1996) return
          if(law.lt.2011) then
             if(law.ne.int(d(101))) return
             cutoff=c(244)
@@ -749,4 +726,33 @@ c while genuine fractional-cent steps remain distinct.
          idmustfile=gross-cutoff.ge.-tol
       endif
       return
-      end
+      contains
+      double precision function idlimit(mst,older,law)
+c Idaho Code 63-3030 adopts IRC 6012(a)(1) from 1996.
+c Use federal basic deductions and exemptions before itemizing.
+      implicit none
+      integer mst,older,law
+      double precision zbrack,exem,personal,age(2,1996:2025)
+c Age additions from law87 bbrack and the 2025 Form 40 chart.
+c Single or head, then joint or surviving spouse.
+      data age/
+     & 1000,800, 1000,800, 1050,850, 1050,850, 1100,850,
+     & 1100,900, 1150,900, 1150,950, 1200,950, 1250,1000,
+     & 1250,1000, 1300,1050, 1350,1050, 1400,1100, 1400,1100,
+     & 1450,1150, 1450,1150, 1500,1200, 1550,1200, 1550,1250,
+     & 1550,1250, 1550,1250, 1600,1300, 1650,1300, 1650,1300,
+     & 1700,1350, 1750,1400, 1850,1500, 1950,1550, 2000,1600/
+      personal=exem(law)
+      if(mst.eq.3.or.mst.eq.6) then
+         idlimit=personal
+         if(law.ge.2018) idlimit=5d0
+      elseif(mst.eq.2.or.mst.eq.5) then
+         idlimit=zbrack(2,law)+personal+age(2,law)*older
+         if(mst.eq.2) idlimit=idlimit+personal
+      else
+         idlimit=zbrack(1,law)
+         if(mst.eq.4.or.mst.eq.7) idlimit=zbrack(3,law)
+         idlimit=idlimit+personal+age(1,law)*older
+      endif
+      end function idlimit
+      end function idmustfile

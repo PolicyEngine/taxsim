@@ -211,10 +211,6 @@ c for state subtractions and for both spouses in splitagi.
      & phas92 = aif13(law)*250000*filing(mst,1.,1.2,1.1,.6)                     
 c AGI                                                                           
       agi = c(2)                                                           
-c 2020 CARES Act unemployment                                                   
-      if(law.eq.2020) then                                                      
-         agi = agi + d(82) - c(78)                                      
-      endif                  
 
 c subtr - Montana subtractions                                                  
       subtr = 0.d0                                                              
@@ -296,9 +292,10 @@ c Form 2 lines 7, 11 and 14 carry signed AGI. Floor taxable income.
       agi = agi - retexc
       subtr = subtr + retexc
 
-c Unemployment benefits are not taxable to Montana                              
-      if(law.ge.1984)agi = agi-d(82)                                         
-      subtr = subtr + d(82)             
+c Montana takes out the unemployment benefits that federal income
+c includes. Federal law left some out in 1984-86, 2009 and 2020.
+      if(law.ge.1984) agi = agi-c(78)
+      subtr = subtr + c(78)
 c Additions to Income                                                           
 c Filing separately returns can't claim the marriage deduction.                 
 c So this federal deduction becomes an addition to the Montana AGI              

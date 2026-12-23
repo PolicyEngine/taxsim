@@ -494,19 +494,33 @@ c Form 2, page 6, lines 1 and 5 give the dollar limits per column.
             if(d(205).lt.55.and.d(206).ge.55) penshare=0d0
             penh=penshare*(d(20)+d(72))
             penw=d(20)+d(72)-penh
-            call splitagi(c(2),0d0,0d0,d,c,fagih,fagiw)
+c Each spouse has the federal exclusion for 2009 or 2020.
+            exh=0d0
+            exw=0d0
+            if(uisplit.and.d(82)-c(78).ge..005d0) then
+               uimax=merge(2400d0,10200d0,law.eq.2009)
+               exh=min(uimax,d(82)-d(180))
+               exw=min(uimax,d(180))
+            endif
+            call splitagi(c(2),exh,exw,d,c,fagih,fagiw)
             exh=max(0d0,min(retcap,penh)-2d0*max(0d0,fagih-retagi))
             exw=max(0d0,min(retcap,penw)-2d0*max(0d0,fagiw-retagi))
 c Form 2 subtractions line 7 follows the recipient of the
 c unemployment income. The pension test above uses federal AGI.
             colagi=agi+retexc-exh-exw
-            if(law.ge.2021.and.uisplit) then
+            if(uisplit) then
                exh=exh+(d(82)-d(180))
                exw=exw+d(180)
             endif
             call splitagi(colagi,exh,exw,d,c,agih,agiw)
          else
-            call splitagi(agi,0d0,0d0,d,c,agih,agiw)
+            exh=0d0
+            exw=0d0
+            if(law.ge.1984.and.uisplit) then
+               exh=d(82)-d(180)
+               exw=d(180)
+            endif
+            call splitagi(agi,exh,exw,d,c,agih,agiw)
          endif
 c splitagi shared the joint exclusion equally, at most $800
 c each. Restore the younger spouse's share to that column only.

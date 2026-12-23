@@ -755,7 +755,7 @@ c Schedule ITC, section C. A dependent still counts as a filer.
 
 c Gifts from 2018, limited by Kentucky AGI (Schedule A:
 c "60 percent of Kentucky Adjusted Gross Income"). The 2020 Form
-c 740 packet, p. 2, doesn't adopt the federal election to deduct
+c 740 packet, p. 1, doesn't adopt the federal election to deduct
 c cash up to all of AGI.
       double precision function kygift(d,agi)
       implicit none

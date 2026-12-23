@@ -2433,7 +2433,12 @@ c at one cent more primary wages, holding the state deduction fixed.
       common /newshr/ c(255)
       dimension d(255),wages(255),base(255)
       parameter (step=.01d0)
+c This probe must not leave its own rate before credits behind.
+      common/befcrd/rtpre,spent
+      logical spent,spent0
       base = c
+      rtpre0 = rtpre
+      spent0 = spent
       call actcprobe(d,lawyr,step,wages,c)
 c Apply option 49 after payroll, as on the base return.
       if(i.gt.0) wages(i) = 0d0
@@ -2444,6 +2449,8 @@ c Apply option 49 after payroll, as on the base return.
       else
          call law24(wages,lawyr)
       endif
+      rtpre = rtpre0
+      spent = spent0
 c In 1998-2000 AMT can reduce the table EIC and thereby raise
 c the payroll limit on Form 8812. Measure both and their net
 c effect together, before any rounding in the report.

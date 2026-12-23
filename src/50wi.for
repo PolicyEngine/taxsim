@@ -67,15 +67,14 @@ c spouse age because taxsim imputes 40 for ages below one year.
       if(d(105).gt.0d0) wihage=d(205).ge.62d0
       end
 
-      subroutine wimfsd(law,d101,agi,stepped,stded,stdmax,por,
-     &                  excess,phaseout)
+      subroutine wimfsd(law,d101,agi,stepped,stded,stdmax,por,excess)
 c Wisconsin separate returns. Wis. Stat. 71.02(2)(km)2m (1986),
 c then 71.05(22). Index each dollar parameter to the nearest $10.
       implicit none
       integer law
       logical stepped
       double precision d101,agi,stded,stdmax,por,excess,base,y,edge,lo
-      double precision eicdiv,fdiv,phaseout
+      double precision eicdiv,fdiv
       double precision start(1986:2025),cap(1986:2025)
       data start/
      & 13*4750,4830,
@@ -87,16 +86,11 @@ c then 71.05(22). Index each dollar parameter to the nearest $10.
      & 6160,6370,6540,6660,6810,6990,7240,7520,7660,8080,
      & 7960,8050,8350,8490,8620,8770,9030,9130,9300,9550,
      & 9720,9850,10370,11220,11630,11930/
-c Separate returns use the schedules above. Other Form 1 columns
-c supply their own phaseout start, maximum and rate.
-      base=phaseout
-      if(base.eq.0d0) then
-         stdmax=cap(law)
-         base=start(law)
-         por=.19778d0
-         if(law.eq.1986) por=.10667d0
-         if(law.eq.1987) por=.125d0
-      endif
+      stdmax=cap(law)
+      base=start(law)
+      por=.19778d0
+      if(law.eq.1986) por=.10667d0
+      if(law.eq.1987) por=.125d0
 c Remove the CSV dividend marker without rounding sub-cent steps
 c in default continuous mode.
       fdiv=0d0
@@ -123,6 +117,50 @@ c The 1986 statute also has a cutoff just before the formula zero.
       if(stepped.and.law.eq.1986.and.y.gt.36810d0) stded=0d0
       end
 
+      double precision function wiform(law,m,agi)
+c Form 1 Standard Deduction Table, 2009-25 except 2012. Columns
+c are m=1 single, 2 joint, 3 head of household. A row is $500 of
+c whole-dollar income and shows the amount at its middle. The
+c last joint row stops where the deduction ends, not at $500.
+c Each year's printed maximums are in the booklet's table. The
+c starting incomes are the only $10 amounts that fit every row.
+      implicit none
+      integer law,m,tab(5,2009:2025)
+      double precision agi,y,single,top
+c      start S,H  max S  max H  start J  max J
+      data tab/
+     9     13610,  9440, 12190,  19100, 17010,
+     .     13410,  9300, 12010,  18820, 16750,
+     1     13560,  9410, 12150,  19040, 16940,
+     2     5*0,
+     3     14310,  9930, 12820,  20090, 17880,
+     4     14530, 10080, 13020,  20390, 18150,
+     5     14780, 10250, 13240,  20740, 18460,
+     6     14800, 10270, 13260,  21360, 19010,
+     7     14960, 10380, 13400,  21590, 19210,
+     8     15250, 10580, 13660,  22010, 19580,
+     9     15660, 10860, 14030,  22600, 20110,
+     .     15940, 11050, 14280,  23000, 20470,
+     1     16150, 11200, 14470,  23300, 20730,
+     2     16990, 11790, 15230,  24520, 21820,
+     3     18400, 12760, 16480,  26550, 23620,
+     4     19070, 13230, 17090,  27520, 24490,
+     5     19550, 13560, 17520,  28210, 25110/
+      y=500d0*aint(anint(agi)/500d0)+250d0
+      if(m.eq.2) then
+         top=anint(tab(4,law)+tab(5,law)/.19778d0)
+         if(anint(agi).ge.top) y=top
+         if(anint(agi).lt.top) y=min(y,(y-250d0+top)/2d0)
+         wiform=tab(5,law)-.19778d0*max(0d0,y-tab(4,law))
+      else
+         y=max(0d0,y-tab(1,law))
+         wiform=tab(2,law)-.12d0*y
+         single=wiform
+         if(m.eq.3) wiform=max(single,tab(3,law)-.22515d0*y)
+      endif
+      wiform=max(0d0,anint(wiform))
+      end
+
       subroutine witax23(d,c,statax,law,spec67)
 c https://docs.legis.wisconsin.gov/misc/lfb/informational_papers/january_2023/0002_individual_income_tax_informational_paper_2.pdf
 c chcr from str 13mar2024 tuimax,aif guessed
@@ -144,7 +182,7 @@ c xyz from https://learn.valur.com/wisconsin-income-tax/
       data aif22/1d0,1.083d0,las*1.1223d0,1.1526/
 
 c Start of phaseout, maximum and rate. Separate returns use wimfsd.
-      dimension stda(3,3,2023:last),stdha(2023:last)
+      dimension stda(3,3,2023:last)
       data stda/
      3 18399, 12760, .12000d0, 
      j 26549, 23620, .19778d0, 
@@ -155,8 +193,6 @@ c Start of phaseout, maximum and rate. Separate returns use wimfsd.
      5 19550, 13560, .12000d0,
      j 28210, 25110, .19778d0,  
      h 19550, 17520, .22515d0/
-
-       data stdha/54500,56500,57210/
 
 c msts for s,j,sep. msta for s,j,h with zero for separate.
       dimension msts(7),msta(7)
@@ -285,22 +321,14 @@ c Sliding Scale Standard Deduction
       m=msta(int(d(2)))
       if(m.eq.0) then
          call wimfsd(law,d(101),agi,extnd(88).gt.0d0,stded,stdmax,por,
-     &               excess,0d0)
+     &               excess)
       else if(extnd(88).gt.0d0) then
-         base=10*anint(stda(1,m,law)/10)
-         stdmax=stda(2,m,law)
-         por=stda(3,m,law)
-         call wimfsd(law,d(101),agi,.true.,stded,stdmax,por,
-     &               excess,base)
-         if(m.eq.3) stded=max(stded,
-     &      anint(stda(2,1,law)-stda(3,1,law)*excess))
+         stded=wiform(law,m,agi)
       else
-         if(law.ge.2025.and.m.eq.3.and.agi.ge.stdha(law)) m=1
          excess=max(0d0,agi-stda(1,m,law))
-         stdmax=stda(2,m,law)
-         por=stda(3,m,law)
-         stded=max(0d0,stdmax-por*excess)
-         if(m.eq.3.and.law.le.2024)
+         stded=max(0d0,stda(2,m,law)-stda(3,m,law)*excess)
+c Head of household: not less than the single filer's deduction.
+         if(m.eq.3)
      &      stded=max(stded,stda(2,1,law)-stda(3,1,law)*excess)
       endif
 

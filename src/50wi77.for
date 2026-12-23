@@ -604,7 +604,7 @@ c       get stded from low inc tables
         stded=0.                                                                
       else if(sep.eq.2) then
         call wimfsd(law,d(101),agi,extnd(88).gt.0d0,stded,stdmax,por,
-     &              excess,0d0)
+     &              excess)
       else if(law.eq.1989) then
 c 1989 Wis. Stat. 71.05(22)(d). Heads of household file as single.
         if(mar.eq.1) then
@@ -798,56 +798,12 @@ c Not less than the single filer's deduction
          endif
       endif
 
-c Form 1 table years compared in #795. Use the same indexed
-c parameters throughout a band, including the last nonzero band.
       if(extnd(88).gt.0d0.and.sep.eq.1.and.law.ge.2009
      &   .and.law.ne.2012) then
-         if(law.lt.2016) then
-            b=10380*coeff
-            hs=7200*coeff
-            h=9300*coeff
-            if(mst.eq.2) then
-               b=14570*coeff
-               h=12970*coeff
-            endif
-         else if(law.lt.2020) then
-            b=14800*coeff
-            hs=10270*coeff
-            h=13260*coeff
-            if(mst.eq.2) then
-               b=21360*coeff
-               h=19010*coeff
-            endif
-         else if(law.eq.2020) then
-c Form 1 instructions, page 37.
-            b=15940d0
-            hs=11050d0
-            h=14280d0
-            if(mst.eq.2) then
-               b=23000d0
-               h=20470d0
-            endif
-         else
-c Use the 2021 bases and the relative index calculated above.
-            b=16150*coef
-            hs=11200*coef
-            h=14470*coef
-            if(mst.eq.2) then
-               b=23300*coef
-               h=20730*coef
-            endif
-         endif
-         b=10*anint(b/10)
-         if(mst.eq.2) then
-            stdmax=10*anint(h/10)
-            por=.19778d0
-         else
-            stdmax=10*anint(hs/10)
-            por=.12d0
-         endif
-         call wimfsd(law,d(101),agi,.true.,stded,stdmax,por,xb,b)
-         if(mst.eq.4.or.mst.eq.7)
-     &      stded=max(stded,anint(10*anint(h/10)-.22515d0*xb))
+         i=1
+         if(mst.eq.2.or.mst.eq.5) i=2
+         if(mst.eq.4.or.mst.eq.7) i=3
+         stded=wiform(law,i,agi)
       endif
 
 c Standard deduction for Dependents                                             
@@ -941,7 +897,9 @@ c through 2020. Schedule 1 uses Wisconsin-adjusted FAGI.
       endif                                                                     
 c Form 1 Schedule 1. Apply the federal section 68 share only
 c to covered items. Medical and investment interest are exempt.
-      if(in(law,2013,2017).and.c(70).le.0d0.and.c(35).gt.0d0) then
+c The 2016 and 2017 instructions spare filers who owe federal AMT.
+      if(in(law,2013,2017).and.c(35).gt.0d0.and.
+     &   (law.le.2015.or.c(70).le.0d0)) then
          covered=contr+d(56)+max(0d0,d(63)-.02d0*c(2))
      &          +d(66)-d(168)
          xitded=xitded-covered*c(34)/c(35)

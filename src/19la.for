@@ -838,7 +838,7 @@ c rdical -additional rate because of medical expenses amount
 c rchar - additional rate because of charitable contributions                   
 c gtop, as in law87: 60% when cash alone passes half of AGI.
       gtop=.5d0
-      if(lawyr.le.2025.and.cash.gt..5d0*agix) gtop=.6d0
+      if(lawyr.le.2025.and.cash.gt..5d0*agix+1d-4) gtop=.6d0
       rchar = 0.                                                                
       if(cded.gt.0) then                                                        
         if(pchar1.eq.1)  then                                                   

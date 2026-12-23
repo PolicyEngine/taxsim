@@ -274,6 +274,19 @@ def check_gift_limit_rates(exe):
         for gifts, rate in (("65000,0,10000", 4.80), ("20000,40000,0", 15.40)):
             check_report(exe, header + f"{year},0,1,40,100000,{gifts},86,5\n",
                          [("Total Marginal Rate:", -1, rate)])
+    # Every gift here equals its limit at $120,001 of AGI, so an extra dollar
+    # of AGI adds nothing and the bracket rate applies: 60% in cash, 30% in
+    # property, and 50% in all with property at and below 30%.
+    header = "year,state,mstat,page,pwages,pensions,charcash,charprop,mortgage,mtr,idtl\n"
+    for year in (2019, 2020, 2021, 2023, 2024, 2025):
+        cases = [("0,36000.30", 22)]
+        if year not in (2020, 2021):
+            mixed = 22 if year == 2019 else 12
+            cases += [("72000.60,0", 12), ("24000.20,36000.30", mixed),
+                      ("36000.30,24000.20", mixed)]
+        for gifts, rate in cases:
+            check_report(exe, header + f"{year},0,1,40,100001,20000,{gifts},17000,86,5\n",
+                         [("Total Marginal Rate:", -1, rate)])
 
 
 def check_elderly_thresholds(exe):

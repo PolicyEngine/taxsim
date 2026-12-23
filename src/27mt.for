@@ -356,7 +356,7 @@ c in slot 52 instead of the federal estimate.
       if(law.ge.2018.or.d(101).ge.2018d0) then
          xitemp=c(30)-c(215)
 c 2020 Form 2 itemized line 11 excludes Form 1040 line 10b.
-         if(law.eq.2020) xitemp=max(0d0,xitemp-c(235))
+         if(c(235).gt.0d0) xitemp=max(0d0,xitemp-c(235))
 c Option 79 can pair this schedule with an older federal return.
 c Before 2018 property was separate. Before 1987 slot 215
 c omits d(52) and is zero for federal nonitemizers. Remove

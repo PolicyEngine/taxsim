@@ -1151,14 +1151,14 @@ c Schedule E in federal AGI includes option 89's duplicate.
 c No federal slot stores AGI before UI and Social Security. Use
 c the allowed components when subtracting large excluded amounts
 c or a capped loss would lose precision in the rest of income.
-      agi=fagi
+      agi=fagi+gift
       if(d(101).lt.1987) then
 c Option 79 can pair newer state law with law79. Its c(8)
 c omits S corporations and 1981 c(4) includes interest.
          agi=fagi-(q(22)+c(78)+c(79))
          biznet=biznet+q(213)
       else if(law.eq.2025.and.lawst.gt.2025) then
-         agi=fagi-(q(22)+c(78)+c(79))
+         agi=fagi-(q(22)+c(78)+c(79))+gift
       else if(c(78).ne.0d0.or.c(79).ne.0d0.or.q(22).ne.0d0.or.
      &        c(226).gt.0d0.or.law.eq.2019.or.law.eq.2020) then
          other=q(11)+div+q(14)+q(20)+q(23)+q(72)+c(6)
@@ -1166,7 +1166,7 @@ c omits S corporations and 1981 c(4) includes interest.
          if(c(226).gt.0d0)
      &      fagi=other+bus+q(22)+c(78)+c(79)
 c Schedule CA line 22 reverses line 10b only for state income.
-         if(law.eq.2020) other=other+gift
+         other=other+gift
          agi=other+bus
       endif
 c R&TC 17560.5. Schedule CA 8f, Form 461 (2019) and FTB 3461
@@ -1788,6 +1788,7 @@ c FTB 3526 investment interest replaces federal c(236).
             filedit=max(0d0,filedit-rred)
          endif
          rded=max(rstd,filedit)
+         ragi=ragi+anint(c(235))
          filed=max(0d0,ragi-rded)
          useband=filed.le.100000d0
          if(useband) then

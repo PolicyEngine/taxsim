@@ -797,7 +797,7 @@ c refund in federal AGI. Option 49 can leave it out of c(2).
       if(i49.eq.22) refund=0d0
 
 c AGI
-      agi=c(2)-refund-penex
+      agi=c(2)-refund-penex+c(235)
       if(d(105).gt.0) then
          i49=int(extnd(49))
          iyr=int(d(101))
@@ -825,7 +825,7 @@ c or federally taxable state refunds (IT-201 lines 25 and 27).
          else
 c Option 79 can pair the state return with earlier federal law.
             depagi=c(2)-divoff
-            agi=depagi-fed(22)-penex
+            agi=depagi-fed(22)-penex+c(235)
          endif
 c Federal wages and SE use totals formed before option 49.
          wages=0d0
@@ -971,7 +971,8 @@ c IT-196 lines 46-47, worksheets 3-6, single filer.
          endif
          xitded=max(0d0,xitded)
       elseif(d(105).gt.0) then
-         call nyitem(d,c,law,c(2)-penex-fed(22),c(2),pcred,xitded)
+         call nyitem(d,c,law,c(2)-penex-fed(22)+c(235),
+     &               c(2),pcred,xitded)
       else
          call nyitem(d,c,law,agi,c(2),pcred,xitded)
       endif
@@ -1014,7 +1015,7 @@ c joint column.
          else
             rpen=0d0
          endif
-         ragi=rc2-rpen-rdol(refund)
+         ragi=rc2-rpen-rdol(refund)+rdol(c(235))
          rc2x=max(0d0,rc2)
          rgifts=nygift(c(23),rc2x,law)
          call nysalt(d,c,rbase,rtax)

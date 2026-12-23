@@ -225,8 +225,7 @@ c Form 461-K, lines 1-16, before the 2022 Code update.
       if(law.ge.2018) agi=agi+(old461(d,law,1d0)-c(226))
 c 2009 KY has not adopted federal $2400 for unemployment                        
       if(law.eq.2009.or.law.eq.2020) agi=agi-ui+dd(82)
-      if(law.eq.2020.and.c(26).lt.1.d0)                                    
-     & agi = agi + c(235)
+      agi = agi + c(235)
       if(law.ge.1984.and..not.cleanagi) agi=agi-c(79)
 c KRS 141.010(3) kept the 1985 Code until 1990 (Ky. Acts
 c 1986 ch. 459, 1990 ch. 476). Pre-1987 federal AGI already
@@ -832,7 +831,7 @@ c nlaw restores the input that option 49 omitted federally.
 c     AGI                                                                       
       addit=d(124)                                                           
       subtra=d(22)                                                           
-      agi=c(2)+addit-subtra
+      agi=c(2)+addit-subtra+c(235)
       agi=agi-c(79)
       agi=agi-max(d(29),0.0d0)
       fagi=c(2)+d(41)      

@@ -653,7 +653,8 @@ c below does not apply.
 c IRC 6012 excuses only income below the limit. Compare cents.
 c Form 40 counts income and gains, not losses or transfers.
          xlim=idlimit(mstsurv(mst),int(d(9)),law)
-         gross=max(0d0,d(11))+max(0d0,d(14))+max(0d0,d(12))
+         gross=max(0d0,d(85))+max(0d0,d(86))
+     &        +max(0d0,d(14))+max(0d0,d(12))
      &        +max(0d0,d(17)-d(216))+max(0d0,d(216))
      &        +sum(max(0d0,d(18:24)))+max(0d0,d(68))+max(0d0,d(70))
      &        +sum(max(0d0,d(72:79)))+max(0d0,d(82))

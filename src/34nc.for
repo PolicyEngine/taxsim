@@ -413,8 +413,8 @@ c not to exceed a total of $100,000.
 c 2020 CARES Act                                                                
         if(law.eq.2020) then                                                    
            agi = agi + d(82) - ui
-           if(c(26).lt.1.d0) agi = agi + c(235)
         endif                                                                   
+        agi = agi + c(235)
         if(law.ge.2012)taxinc = max(0.0d0,agi - adjbus - deduc)                 
 c 2018+ new Child Deduction                                                     
         chded = 0.                                                              
@@ -690,7 +690,7 @@ c "income tax rate of" in D-401 instructions
 c D-400 line 6 and Schedule S. Mortgage interest belongs on A.
       call kyncagi(d,c,fedagi,exss,scale,ui)
       tol=64d0*epsilon(1d0)*(scale+abs(fedagi-exss))
-      agi=exss-d(22)
+      agi=exss-d(22)+c(235)
       ch = min(int(d(8)),2)                                                                    
 
 c standard deduction chart in D-401 instructions                                                  

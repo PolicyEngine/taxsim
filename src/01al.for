@@ -41,7 +41,7 @@ c Ala. Code 40-18-15(b)(2)b, (3)b and (4)b. Form 40, page 9.
 
 c first row start agi of reduced xmp, 2nd row further reduction.
       data xmp/14*20000d0, 20000d0,2* 50000d0,las* 50000,
-     &         14*50000d0,100000d0,2*100000d0,las*100000/
+     &         14*100000d0,100000d0,2*100000d0,las*100000/
       rt=0.                                                                     
       mst = int(d(2))
       sep = 1
@@ -69,7 +69,7 @@ c Private pensions taxable???
       agi=agi-pent-pens
 
 c Form 40 allows cash gifts only on Schedule A.
-      if(law.eq.2020) agi=agi+c(235)
+      agi=agi+c(235)
 
 c Form 40 Part II omits SE tax. Schedule A line 6 takes it below
 c AGI. Reverse the federal deduction using the year before option 79.
@@ -174,7 +174,13 @@ c In 1982-86 law79 replaces c(23) with the nonitemizer allowance.
       else if(law.ge.1992) then
          xitded=xitded+max(0.0d0,d(49)-.04*ag)
       endif
-      if(law.ge.1982) then
+      if(law.ge.2025) then
+c Form 40 limits property taxes using Alabama AGI. Payroll
+c tax is separate and state income tax uses none of the cap.
+         excess=max(0d0,agi-eicdiv()/stflate(d)-500000d0/sep)
+         cap=max(10000d0,saltlimf(law)-.30d0*excess)/sep
+         xitded=xitded+min(d(51)+d(54),cap)+c(190)
+      else if(law.ge.1982) then
          xitded=xitded+d(51)+d(54)+c(190)
       else
          xitded=xitded-max(0.0d0,c(23)-ag*.15)
@@ -289,7 +295,7 @@ c         exemp=exemp+500*d(8)
            xmpdep = 1000.d0 - e88*agi/xmp(law2,1)*500.d0
         elseif(agi.le.xmp(law2,2)) then
            po = e88*(agi-xmp(law2,1))/(xmp(law2,2)-xmp(law2,1))
-           xmpdep = 500.d0*(1.d0-po)
+           xmpdep = 500.d0-200.d0*po
         else   
            xmpdep =  300.d0 
         endif

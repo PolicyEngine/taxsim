@@ -654,8 +654,10 @@ c dollars against cancellation, including in the balance.
 c Form 538-H counts only positive rental and business income.
 c Like hy, use the inputs before option 49 omissions.
 c hhincome floors the business total, so restore only losses
-c that offset profits within that group.
-      hloss=max(0d0,-d(17))+max(0d0,-d(79))
+c that offset profits within that group. One spouse's
+c self-employment loss can't offset the other's profit.
+      hloss=max(0d0,d(216)-d(17))+max(0d0,-d(216))
+     &     +max(0d0,-d(79))
      &     +min(sum(max(0d0,d(211:215))),
      &          sum(max(0d0,-d(211:215))))
       if(law.le.2021) then

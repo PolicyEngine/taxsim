@@ -176,7 +176,7 @@ c Oregon ORS 316.695 allows the larger of standard or itemized.
          independent=lawst.ge.1978
       case(40)
 c Rhode Island RI-1040 allows the larger of standard or Schedule A.
-         items=in(lawst,2008,2009)
+         items=in(lawst,2003,2010).and.any(int(d(2)).eq.[2,3,6])
       case(50)
 c Wis. Stats. 71.05(3)(a), then 71.09(6r) and 71.07(5).
          items=in(lawst,2008,2009)

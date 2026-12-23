@@ -294,8 +294,9 @@ c The subtraction is limited by the AGI phaseouts
          fedlim=fedlim*(fed(law)/fed(2021))/sep
       else
          fedlim = fed(law)/sep
-c Measure 66 starts the phase-out in 2009. Keep pre-1985 law.
-         if(law.ge.2009.or.law.lt.1985) then
+c Measure 66 starts the phase-out in 2009. Before that the limit is
+c the same at any income (ORS 316.695, 1983 to 2007 editions).
+         if(law.ge.2009) then
             fedpo=max(0d0,fagi-122500d0*nlim)*fedlim/(nlim*25000d0)
             fedlim=max(0d0,fedlim-fedpo)
          endif

@@ -1,4 +1,4 @@
-      subroutine artax77(d,c,statax,law,spec65)
+      subroutine artax77(d,c,statax,law,spec65,giveup)
       implicit double precision (A-H,O-Z)                                       
       parameter(last=2022,las=1)
       logical in
@@ -12,15 +12,15 @@
       logical mfsep
       dimension tab(2,6),tab99(5),tab00(5),tab01(5),tab02(5),                   
      &tab03(5),tab04(5),tab05(5),tab06(5),tab07(5),tab08(5),                    
-     &tab09(5),tab10(5),tab11(5),tab12(5),tab14(5),tab15(5),                    
-     &tab16(2,8),tbase(2,6)                                                     
+     &tab09(5),tab10(5),tab11(5),tab12(5),tab13(5),tab14(5),
+     &tab15t(3,6),tab16t(3,12),tbase(2,6)
       dimension tab17t(12,3),tab18t(12,3),tab19t(12,3),tab20t(12,3),            
      &tab21t(12,3),tab22t(6,3),ylow(4,0:2,2,2021:2022)
-      dimension tabst1(2,10),tabst2(2,12),std(1998:2022),  
-     & aif13(2013:2017)                                                         
+      dimension tabst1(2,10),tabst2(2,12),std(1998:2022)
+      dimension tabend(5,2003:2020),top98(3),tax98(0:42,3)
       dimension aif92(1992:2016),pcr(1987:2022),pcrcg(1999:last)                
       integer sep
-      logical spec65                                                               
+      logical spec65,giveup
       dimension addcr(3,2022:2022)
       dimension tlo21j1(1:43)
       data tlo21j1 /
@@ -61,7 +61,6 @@ c Additional Tax Credit for Qualified Individuals Worksheet in
       data addcr/24300.d0,60.d0,.05/  
 c Capital gains inclusion percentage from AR1000D
       data pcrcg/16*.7d0,.55d0,6*.5d0,las*.5d0/                                          
-      data aif13/1.0d0,1.0168d0,1.033d0,1.0376d0,1.046d0/
 c Standard deduction from AR1000F instructions under Tax computation                       
       data std/17*2000.0d0,7*2200.0d0,las*2270.d0/                                          
       data tab17t/ 4399.d0, 8699.d0, 13099.d0,21699.d0,36299.d0,                
@@ -124,11 +123,55 @@ c aif92 is real variable
       data tab10 /3900.0d0,7800.0d0,11800.0d0,19600.0d0,32700.0d0/              
       data tab11 /4000.0d0,8000.0d0,11900.0d0,19900.0d0,33200.0d0/              
       data tab12 /4100.0d0,8200.0d0,12200.0d0,20400.0d0,34000.0d0/              
-      data tab14 /4200.0d0,8300.0d0,12400.0d0,20700.0d0,34600.0d0/              
-      data tab15 /4300.0d0,8400.0d0,12700.0d0,21100.0d0,35300.0d0/              
-      data tab16/ 4300.d0, 0.9d0, 8500.d0, 2.4d0, 12700.d0, 3.4d0,              
-     &           21200.d0, 4.4d0,35100.d0, 5.0d0, 75000.d0, 6.0d0,              
-     &           80000.d0,16.9d0,    1.e20, 6.9d0/                              
+      data tab13 /4200.0d0,8300.0d0,12400.0d0,20700.0d0,34600.0d0/
+      data tab14 /4300.0d0,8400.0d0,12600.0d0,21000.0d0,35100.0d0/
+c Last cent, rate and subtraction. The printed 2015 and 2016 tables
+c use lower rates below $21,100 and $21,200. Above $75,000 the 2016
+c subtraction falls by $100 for each $1,000.
+      data tab15t/ 4299.99d0,.9d0,  0.0d0,  8399.99d0,2.4d0, 64.5d0,
+     &            12699.99d0,3.4d0,148.5d0,21099.99d0,4.4d0,275.5d0,
+     &            35299.99d0,6.0d0,596.3d0,      1d20,7.0d0,949.3d0/
+      data tab16t/ 4299.99d0,.9d0,   0.0d0,  8499.99d0,2.4d0,  64.5d0,
+     &            12699.99d0,3.4d0, 149.5d0,21199.99d0,4.4d0, 276.5d0,
+     &            35099.99d0,5.0d0, 383.8d0,75000.99d0,6.0d0, 734.8d0,
+     &            76000.99d0,6.9d0,1349.7d0,77000.99d0,6.9d0,1249.7d0,
+     &            78000.99d0,6.9d0,1149.7d0,79000.99d0,6.9d0,1049.7d0,
+     &            80000.99d0,6.9d0, 949.7d0,      1d20,6.9d0, 909.7d0/
+c Last income in each low income table: single, head and joint, the
+c last two with 0 or 1 dependent and with 2 or more.
+      data tabend/
+     3 11400d0,16200d0,16200d0,16200d0,16200d0,
+     4 11400d0,16200d0,16200d0,16200d0,16200d0,
+     5 11400d0,16200d0,16200d0,16200d0,16200d0,
+     6 11400d0,16200d0,16200d0,16200d0,16200d0,
+     7 13500d0,19000d0,19000d0,21400d0,26700d0,
+     8 13900d0,19400d0,19400d0,22000d0,27400d0,
+     9 13800d0,19300d0,19300d0,21900d0,27400d0,
+     & 14000d0,19600d0,19600d0,22400d0,27800d0,
+     1 14400d0,20200d0,22900d0,22900d0,28700d0,
+     2 14800d0,20800d0,23500d0,23600d0,29400d0,
+     3 15100d0,21200d0,23900d0,24000d0,29900d0,
+     4 15200d0,21400d0,24200d0,24400d0,30400d0,
+     5 15100d0,21300d0,24200d0,24200d0,30200d0,
+     6 15200d0,21400d0,24300d0,24300d0,30500d0,
+     7 15500d0,22000d0,24800d0,24800d0,31000d0,
+     8 15900d0,22500d0,25400d0,25500d0,31800d0,
+     9 14900d0,21600d0,24800d0,24800d0,30800d0,
+     & 15200d0,22000d0,25100d0,25200d0,31300d0/
+c Printed 1998-2006 rows of $100 for option 88: single, head, joint
+c (Act 328 of 1997, sec. 3). top98 is the last tax-free income.
+      data top98/7800d0,12100d0,15500d0/
+      data tax98/0d0,
+     s  21d0, 22d0, 33d0, 35d0, 36d0, 38d0, 39d0, 41d0, 42d0, 44d0,
+     s  45d0, 47d0, 48d0, 50d0, 51d0, 79d0, 81d0, 83d0, 85d0, 87d0,
+     s  89d0, 91d0, 94d0, 96d0, 98d0,100d0,102d0,104d0,106d0,108d0,
+     s 110d0,112d0,115d0,118d0,120d0,123d0, 6*1d20, 0d0,
+     h  42d0, 43d0, 44d0, 45d0, 46d0, 47d0, 48d0, 49d0, 50d0, 84d0,
+     h  85d0, 87d0, 88d0, 90d0, 91d0, 93d0, 94d0, 96d0, 97d0, 99d0,
+     h 100d0,102d0,103d0,105d0,106d0,108d0,109d0,111d0,112d0,114d0,
+     h 115d0,203d0,205d0,208d0,210d0,213d0,215d0,218d0,220d0,223d0,
+     h 225d0, 1d20, 0d0,
+     j  80d0, 81d0, 83d0, 84d0, 86d0,116d0,118d0, 35*1d20/
       data tabst1 /       3000.0d0,  .90d0, 4000.0d0, 1.70d0,                   
      & 5000.0d0, 2.20d0 , 6000.0d0, 2.30d0, 7000.0d0, 2.50d0,                   
      &10000.0d0, 3.150d0,16000.0d0, 4.50d0,17000.0d0, 5.90d0,                   
@@ -176,9 +219,7 @@ c table when Arkansas actually uses its standard deduction.
       if(ided.eq.-1.and.in(int(d(101)),1982,1986).and.
      &   c(26).eq.0d0) ided=0
       phas92=100000.d0/sep                                                      
-      if(law.ge.1992.and.law.le.2012) phas92=100000.*aif92(law)/sep             
-      if(law.ge.2013.and.law.le.2017)                                           
-     &phas92 = filing(mst,250000.,300000.,275000.,150000.)*aif13(law)           
+      if(law.ge.1992.and.law.le.2009) phas92=100000.*aif92(law)/sep
 c AGI                                                                           
       if(law.le.1998) then                                                      
         capgn = c(6)                                                       
@@ -232,14 +273,18 @@ c      if(law.ge.2018.and.law.le.2019) agi=agi+d(82)
       if(law.ge.1989) agi=agi-d(26) 
       if(law.eq.1983)agi=agi-min(1000d0,pnsion)                               
       if(law.eq.1984)agi=agi-min(2000d0,pnsion)                          
-      if(law.ge.1985.and.law.le.1989)agi=agi-min(6000d0,pendis)
-      if(law.ge.1990)then 
-         if(spec65) then
-            agi=agi
-         else                                                      
-            penexc=min(pendis,6000d0)
-            agi=agi-penexc
+      if(law.ge.1985.and.law.le.1988)agi=agi-min(6000d0,pendis)
+      penexc=0d0
+      if(law.eq.1989.or.
+     &   (law.ge.1990.and..not.(spec65.or.giveup))) then
+c "Cannot exceed $6,000 per taxpayer". Split a couple's pension
+c between the spouses as artax21 does.
+         penexc=min(pendis,6000d0)
+         if(mst.eq.2) then
+            call penalloc(d,pendis,55,pent,pens)
+            penexc=min(pent,6000d0)+min(pens,6000d0)
          endif
+         agi=agi-penexc
       endif
 c Act 817 of 1999 extended the $6,000 exemption from income tax for benefits    
 c paid from an employer sponsored retirement plan to distributions from an IRA. 
@@ -270,13 +315,12 @@ c Arkansas has not conformed to certain provisions in TCJA
         xitded=edical+d(51)+d(54)+d(56)+tmisc
      &        +argift(d,agi-armill(d),law)
       endif                                                                     
-      if(agi.gt.phas92.and.law.ge.1991.and.law.le.2017) then                    
+c AR3 dropped the limit in 2010.
+      if(agi.gt.phas92.and.law.ge.1991.and.law.le.2009) then
         reduce = min(.8*xitded,.03*(agi-phas92))                                
 c AR doesn't have 1/3 and 2/3 decreasing of "reduce" in 2006-2008               
         if(law.eq.2009) then                                                    
           reduce = min(.8*xitded,.01*(agi-phas92))                              
-        else if(law.ge.2010.and.law.le.2012) then                               
-          reduce = 0.                                                           
         endif                                                                   
         xitded = xitded-reduce                                                  
       endif                                                                     
@@ -325,7 +369,7 @@ c For taxpayers who take itemized deductions before 1998
            statax = min(statax,stath+statw)                                     
           endif                                                                 
         endif                                                                   
-      else if(law.ge.1998.and.law.le.2015) then                                 
+      else if(law.ge.1998.and.law.le.2014) then
         if(law.eq.1999) then                                                    
           do 1999 i=1,5                                                         
           tab(1,i) = tab99(i)                                                   
@@ -378,25 +422,20 @@ c For taxpayers who take itemized deductions before 1998
           do 2011 i=1,5                                                         
           tab(1,i) = tab11(i)                                                   
 2011      continue                                                              
-        else if(law.eq.2012.or.law.eq.2013) then                                
+        else if(law.eq.2012) then
           do 2012 i=1,5                                                         
           tab(1,i) = tab12(i)                                                   
 2012      continue                                                              
+        else if(law.eq.2013) then
+          do 2013 i=1,5
+          tab(1,i) = tab13(i)
+2013      continue
         else if(law.eq.2014) then                                               
           do 2014 i=1,5                                                         
           tab(1,i) = tab14(i)                                                   
 2014      continue                                                              
-        else if(law.eq.2015) then                                               
-          do 2015 i=1,5                                                         
-          tab(1,i) = tab15(i)                                                   
-2015      continue                                                              
-        endif        
-        if(law.ge.2014) tab(2,1) = .9d0                                         
-        if(law.eq.2015) then                                                    
-           tab(2,2) = 2.4d0                                                     
-           tab(2,3) = 3.4d0                                                     
-           tab(2,4) = 4.4d0                                                     
         endif                                                                   
+        if(law.ge.2014) tab(2,1) = .9d0                                         
         call look(tab,taxinc,6,n,statax,1.0d0,0.0d0,rt,d)                    
         if(mst.eq.2.and.agi.gt.0) then                                          
 
@@ -405,11 +444,22 @@ c For taxpayers who take itemized deductions before 1998
            call pickrt(rt,rth,rtw,statax,stath+statw)
            statax = min(statax,stath+statw)                                     
         endif                     
-      else if(law.eq.2016) then                                                 
-        call look(tab16,taxinc,8,n,statax,1.0d0,0.0d0,rt,d)                  
+      else if(law.eq.2015) then
+c Choose the row without the dividend marker. Spouses share it.
+        bump=armill(d)
+        call arbracket(tab15t,6,taxinc,taxinc-bump,d,statax,rt)
         if(mst.eq.2.and.agi.gt.0) then                                          
-           call look(tab16,taxinh,8,n,stath,1.0d0,0.0d0,rth,d)
-           call look(tab16,taxinw,8,n,statw,1.0d0,0.0d0,rtw,d)
+           call arbracket(tab15t,6,taxinh,taxinh-bump/2,d,stath,rth)
+           call arbracket(tab15t,6,taxinw,taxinw-bump/2,d,statw,rtw)
+           call pickrt(rt,rth,rtw,statax,stath+statw)
+           statax = min(statax,stath+statw)                                     
+        endif                                                                   
+      else if(law.eq.2016) then                                                 
+        bump=armill(d)
+        call arbracket(tab16t,12,taxinc,taxinc-bump,d,statax,rt)
+        if(mst.eq.2.and.agi.gt.0) then                                          
+           call arbracket(tab16t,12,taxinh,taxinh-bump/2,d,stath,rth)
+           call arbracket(tab16t,12,taxinw,taxinw-bump/2,d,statw,rtw)
            call pickrt(rt,rth,rtw,statax,stath+statw)
            statax = min(statax,stath+statw)                                     
         endif                                                                   
@@ -653,7 +703,13 @@ c 1997 and before single
 c 1998 - 2006 single                                                            
          else if(law.ge.1998.and.law.le.2006) then                              
           if(agi.le.7800) statax = 0.                                           
-          if(agi.gt.7800.and.agi.le.11400)statax = 21. + (agi-7800)*.034        
+c Keep the printed jumps at $8,000 and $9,300.
+          if(agi.gt.7800.and.agi.le.8000)
+     &     statax=21d0+(agi-7800)*.01d0
+          if(agi.gt.8000.and.agi.le.9300)
+     &     statax=32.5d0+(agi-8000)*.015d0
+          if(agi.gt.9300.and.agi.le.11400)
+     &     statax=77d0+(agi-9300)*.022d0
 c 2007 single                                                                   
          else if(law.eq.2007) then                                              
           if(agi.le.10200) statax = 0.                                          
@@ -1224,6 +1280,35 @@ c Low Income Tax Tables (writes over standard results)
            c2=ylow(4,idep,lifs,law)
            statax=max(0.d0,(taxinc-y1)*((c2-c1)/(y2-y1)))
          endif
+      endif
+c Table columns: 1 single, 2 head of household, 3 joint.
+      isize=1
+      if(mst.eq.4.or.mst.eq.7) isize=2
+      if(mst.eq.2.or.mst.eq.5) isize=3
+c With option 88 round AGI to a whole dollar for the printed rows.
+      if(sep.eq.1.and.in(law,1998,2006).and.extnd(88).ge.1d0) then
+         agi=anint(rawagi-armill(d)+1d-7)
+         irow=ceiling(min(42d0,max(0d0,(agi-top98(isize))/100d0)))
+         statax=tax98(irow,isize)
+      endif
+c Act 785 of 1993, sec. 6 closes the table to users of the $6,000
+c exemption.
+      if(law.ge.1993.and.penexc.gt.0d0) statax=1d20
+c Income from all sources, taxed or not, must fall within the
+c table (Ark. Code 26-51-301(g)). AGI above subtracts d(26) twice.
+      if(in(law,2003,2020)) then
+         total=rawagi+d(91)+2d0*d(26)+d(124)+d(62)+c(14)
+         if(.not.in(law,2018,2019)) total=total+d(82)
+         if(c(6).gt.0) total=total+max(0d0,d(68)+d(70)-capgn)
+         total=total-armill(d)
+         if(law.le.2006.and.extnd(88).ge.1d0) then
+            total=anint(total+1d-7)
+         else
+            total=wcent(total,d)
+         endif
+         iend=2*isize-1
+         if(isize.gt.1.and.d(8).le.1) iend=iend-1
+         if(total.gt.tabend(iend,law)) statax=1d20
       endif
       agi=rawagi
 c The 2003 and 2004 table instructions add the 3% surcharge.

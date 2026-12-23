@@ -1,0 +1,1 @@
+Arkansas: keep the low income table from filers who take the pension exemption or have too much income from all sources, use its printed 1998-2006 steps, give each spouse a pension exemption before 2021, and use the printed 2013-16 brackets with no cut in itemized deductions.

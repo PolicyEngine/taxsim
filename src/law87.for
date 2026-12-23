@@ -13,6 +13,7 @@ c
       implicit double precision (A-H,O-Z)                                       
       parameter(last=2024)
       logical amt0102,pepsteps,careprobe,overcent
+      common/amtsepa/amtadd
       common/mtrstep/fdiff,mtr
       integer mpep
       double precision pepmin(2006:2009)
@@ -28,6 +29,9 @@ c
 c Real property taxes paid before the itemized inputs are cleared.
       common/data51/d51
       common/comexe/isexe,agevars,depvars,ispuf
+c Rate before credits, and whether credits use up the tax.
+      common/befcrd/rtpre,spent
+      logical spent
       common /newshr/                                                           
      &tax,agi,zbr,divall,fullcg,  capgn,capded,schede,coeff,retlim,             
      1iralim,ira,kghlim,keogh,ltg, dislim,adjust,drugs,hins,edical,             
@@ -1152,11 +1156,13 @@ c Alternative tax net operating loss deduction
             alminy = max(0.0d0,alminy - d(166))                              
        endif                                                                    
       endif                                                                     
-c Separate return: additional income 1990 +                                     
-      if(lawyr.ge.1990) then                                                    
-        if(sepret.eq.2)                                                         
-     &  alminy = alminy + min(almspr,.25*max(0.0d0,alminy-amtsp))               
-      endif                                                                     
+c Separate return: additional income 1990 +. Wisconsin's Schedule
+c MT starts from the amount before it.
+      amtadd=0d0
+      if(lawyr.ge.1990.and.sepret.eq.2) then
+        amtadd = min(almspr,.25d0*max(0.0d0,alminy-amtsp))
+        alminy = alminy+amtadd
+      endif
       if(almnpx.eq.1.0d0) alminy=max(0.0d0,alminy-amex)                         
       if(extnd(68).ne.0) alminy = max(0.0d0,alminy + extnd(68))                 
 c QBI deduction starts in 2018                                                  
@@ -2177,6 +2183,8 @@ c Investment interest is on line 6a here and Form 8960 line 9a.
       else                                                                      
          taxaft = max(0.0d0,taxbc-credit)+almtax                                       
       endif
+      rtpre = rrate + reic
+      spent = .false.
       if(lawyr.lt.1998) then
 c While regular tax less credits is below tentative minimum tax,
 c the next dollar bears the minimum tax rate plus any EIC slope.
@@ -2196,6 +2204,7 @@ c cannot unlock any more credit.
      &   ctcred+chcr+elder+edcred+d(34).ge.taxbca).or.
      & (lawyr.eq.2021.and.                                                      
      &   elder+edcred+d(34).ge.taxbca)) then                                 
+         spent = .true.
          credit = taxbca
          if(lawyr.ge.2000) rate = reic + raddcr + rdical                        
          if(lawyr.lt.2000) rate = reic + raddcr + ralm                          
@@ -2430,7 +2439,12 @@ c at one cent more primary wages, holding the state deduction fixed.
       common /newshr/ c(255)
       dimension d(255),wages(255),base(255)
       parameter (step=.01d0)
+c This probe must not leave its own rate before credits behind.
+      common/befcrd/rtpre,spent
+      logical spent,spent0
       base = c
+      rtpre0 = rtpre
+      spent0 = spent
       call actcprobe(d,lawyr,step,wages,c)
 c Apply option 49 after payroll, as on the base return.
       if(i.gt.0) wages(i) = 0d0
@@ -2441,6 +2455,8 @@ c Apply option 49 after payroll, as on the base return.
       else
          call law24(wages,lawyr)
       endif
+      rtpre = rtpre0
+      spent = spent0
 c In 1998-2000 AMT can reduce the table EIC and thereby raise
 c the payroll limit on Form 8812. Measure both and their net
 c effect together, before any rounding in the report.

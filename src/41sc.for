@@ -163,9 +163,10 @@ c AGI
 
 c 2009 and 2020 unemployment compensation is taxed in full                      
       if(law.eq.2009.or.law.eq.2020) agi = agi - c(78) + d(82)          
-      if(c(26).le.0.d0.and.d(58).gt.0.d0) then                          
-         if(law.eq.2020) agi = agi + min(300.d0/sep,d(58))                   
-         if(law.eq.2021) agi = agi + min(300.d0*d(7),d(58))               
+      call stategifts(d,cash,asset)
+      if(c(26).le.0.d0.and.cash.gt.0.d0) then                          
+         if(law.eq.2020) agi = agi + min(300.d0/sep,cash)                   
+         if(law.eq.2021) agi = agi + min(300.d0*d(7),cash)               
       endif            
       if(law.ge.1979)agi=agi-disab(d,c,law)         
 c A dependent is one filer for both the retirement and standard

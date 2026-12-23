@@ -315,7 +315,8 @@ c N-11 allows an extra cash deduction only for 2021.
       if(stded.gt.xitded.and.law.eq.2021) then
          casmax=300d0
          if(mst.eq.2) casmax=600d0
-         cashded=max(0d0,min(casmax,d(58))-c(235))
+         call stategifts(d,cash,asset)
+         cashded=max(0d0,min(casmax,cash)-c(235))
          agi=agi-cashded
       endif
       taxinc=max(0.0d0,agi - exemp - deduc)

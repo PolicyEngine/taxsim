@@ -326,10 +326,11 @@ c Income after deductions
 c Income after exemptions                                                       
       tbinc2 = max(0.d0,tbinc1 - exemp)
 c   calculate A INCOME; taxed at 10%; after 1990 taxed at 12%                   
+c Only through 1996 can losses offset interest and dividends here.
+      cfd=0d0
       if(law.le.1996) then                                                      
         cg = 0.                                                                 
 c   calculc cap gain using massachusetts exclusion,limit loss carryforward      
-        cfd = 0.                                                                
         ccg = d(67)+d(69)                                                 
 c   carryovers already included in gains figures                                
         if(law.le.1982)cg = d(70)-max(d(70)*gnx(law),0.0d0)               
@@ -364,7 +365,7 @@ c Specific order in which deductions/exemptions must be taken
        if(law.le.1988) then                                                     
 c Part B AGI precedes section 3B deductions and exemptions
 c (DOR Directive 86-27). A net loss leaves zero Part B AGI.
-         if(netbiz) bagi=max(0.d0,binc)
+         if(netbiz.or.law.ge.1987) bagi=max(0.d0,binc)
          binc=max(0.0d0,binc-bded)                                              
          xtra=max(0.0d0,exemp-binc)                                             
          binc=max(0.0d0,binc-exemp)                                             
@@ -647,7 +648,13 @@ c can receive credits: No Tax Status or Limited Income Credit
 
 c Massachusetts AGI
       bankadd=min(d(14),bnkintded)
-      if(netbiz) then
+      if(in(law,1984,1998).and.s.ne.0) then
+c Include Part A interest and dividends after allowable losses.
+c Through 1988 binc has already lost deductions and exemptions.
+        agi=max(0d0,binc)
+        if(law.le.1988) agi=bagi
+        agi=agi+max(0d0,d(68)+d(70))+max(0d0,d(12)+d(14)-cfd)
+      else if(netbiz) then
         agi = bagi+max(0d0,d(68)+d(70))+bankadd
       else if(law.ge.2021) then
 c Schedule B line 35 and Schedule D line 19 include only the
@@ -664,47 +671,36 @@ c Floor ordinary income before unrelated gains in 1989-98 too.
       endif
 c no tax status determination and sales tax credit                              
       agi = max(0.d0,agi)        
-      if(law.ge.1984.and.law.le.1994) then                                      
-       if(s.eq.1) then                                                          
-        if(agi.le.nts(law,1)) then                                              
-          ntscr=pretax                                                          
-        else if((agi.le.14000..and.agi.gt.nts(law,1)).and.                      
-     &    (pretax.ge..1*(agi-nts(law,1))))  then                                
-          txcr=max(pretax-((agi-nts(law,1))*.1),0.0d0)                          
-        endif                                                                   
-       else if(s.eq.2) then                                                     
-        if(agi.le.nts(law,2)) then                                              
-          ntscr=pretax                                                          
-        else if(agi.le.21000..and.agi.gt.nts(law,2)) then                       
-           txcr=max(pretax-((agi-nts(law,2))*.1),0.0d0)                         
-        endif                                                                   
-       endif                                                                    
-      else if(law.ge.1995) then                                                 
-       if(s.eq.1) then                                                          
-          if(agi.le.nts(law,1))then                                             
-             ntscr=pretax                                                       
-          else if(agi.gt.nts(law,1).and.agi.le.14000.) then                     
-             txcr=max(0.0d0,pretax - .1*(agi - nts(law,1)))                     
-          endif                                                                 
-       else if(s.eq.2) then                                                     
-          numdep = int(d(8))                                                 
-          if(mst.eq.7.or.mst.eq.4) then                                         
-            ntsr  = nts  (law,2)                                                
-            licrr = licrh(law)                                                  
-          elseif (mst.eq.2) then                                                
-            ntsr  = nts  (law,2) + add(law)                                     
-            licrr = licrm(law)
-          endif             
-          if (agi.le.ntsr + numdep * 1000.) then 
-             ntscr = pretax     
-          else if(agi.gt.ntsr+numdep*1000.and.                                  
-     &    agi.le.licrr+numdep*1750.)then                                        
-             txcr=max(0.0d0,pretax-0.1*(agi - ntsr - numdep*1000.))
-          endif                                                                 
-       endif
-      else                                                                      
-         scred=(8.*d(7))+(4.*d(8))                                        
-      endif                                                                     
+      if(law.lt.1984) then
+         scred=(8.*d(7))+(4.*d(8))
+      else if(s.ne.0) then
+c Section 5(a) tests whole cents without the .001 dividend.
+         testagi=wcent(agi-eicdiv(),d)
+         ntsr=nts(law,s)
+         licrr=14000d0
+         if(s.eq.2) then
+            if(law.le.1994) then
+               licrr=21000d0
+            else
+               numdep=int(d(8))
+               ntsr=ntsr+numdep*1000d0
+               licrr=licrh(law)+numdep*1750d0
+               if(mst.eq.2) then
+                  ntsr=ntsr+add(law)
+                  licrr=licrm(law)+numdep*1750d0
+               endif
+            endif
+         endif
+c Before 1987 tax could not reduce income below the floor.
+c Subtract 1d-7 from the credit so half cents of tax round up.
+         if(testagi.le.ntsr) then
+            ntscr=pretax
+         else if(law.le.1986) then
+            txcr=max(0d0,pretax-(testagi-ntsr)-1d-7)
+         else if(testagi.le.licrr) then
+            txcr=max(0d0,pretax-.1d0*(testagi-ntsr)-1d-7)
+         endif
+      endif
       taxbc=pretax
 c   tax can not reduce income below a certain point                             
 c     Credits                                                                   

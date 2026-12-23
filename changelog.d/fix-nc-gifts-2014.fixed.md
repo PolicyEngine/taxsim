@@ -1,1 +1,1 @@
-North Carolina now limits charitable deductions for 2014 through 2017 and correctly excludes Social Security for filers with large business losses in projections after 2025.
+North Carolina limits itemized gifts for 2014 to 2017 as federal law does, and after 2025 adjusts the business loss limit for inflation when Social Security is taxable.

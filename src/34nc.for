@@ -314,9 +314,9 @@ c Schedule S uses the federal Schedule A amount through 2017.
      &       d(101).lt.2018d0) then
              gifts=giftded(d,c)
           else
-c Option 79 can pair Schedule S with a different federal limit.
 c D-400 Schedule A excludes the 2020-21 federal cash election.
              base=max(0d0,fedagi)
+c Option 79 can pair a 2014-17 state year with another federal limit.
              if(law.lt.2018) cash=min(cash,.5d0*base)
              call giftlimit(base,cash,asset,pchar1,pchar2)
              gifts=cash+asset

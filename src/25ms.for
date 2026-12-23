@@ -117,7 +117,9 @@ c State Income Taxes have not been deductible on MS itemized deductions Sched
 c since 1992                                                                    
       if(law.le.1991) then                                                      
         xitded = c(30)                                                     
-      elseif(in(law,1992,2020)) then                                                                      
+      elseif(law.ge.2021.or.(law.ge.2018.and.d(254).eq.1)) then
+         xitded=amsitm(d,c,law,dble(sep))
+      else
         xitded = max(0.d0,c(30)-d(50))                                  
         if(agi.gt.phas92.and.c(30).gt.0.and.law.le.2017)                   
      &   xitded = max(0.d0,c(30)-c(34) -                              
@@ -125,12 +127,7 @@ c since 1992
 c In 1982-86 law79 keeps nonitemizers' gifts outside c(30).
          if(d(254).eq.1.and.in(int(d(101)),1982,1986))
      &      xitded=xitded+giftded(d,c)
-      elseif(law.ge.2021) then
-         xitded = min(10.d3/sep,d(51))+d(54)
-         xitded=xitded+d(55)+d(56)+d(59)+d(60)+d(61)
-      endif        
-      if(d(254).eq.1.and.law.ge.2018) xitded=amsitm(d,c,law,
-     &   dble(sep))
+      endif
       if(law.le.1978) then                                                      
         taxded = d(55)+d(52)                                              
         contri = d(58)+d(59)+d(60)-(.2*max(0.0d0,agi))                 
@@ -293,10 +290,7 @@ c Standard deduction
       if(mst.eq.2.or.sep.eq.2) stded = 4600.d0/sep          
 
 c Itemized Deduction                                                            
-      xitded = min(10.d3/sep,d(51))+d(54)
-      xitded=xitded+d(55)+d(56)+d(59)+d(60)+d(61)
-      if(d(254).eq.1) xitded=amsitm(d,c,law,
-     &   dble(sep))
+      xitded=amsitm(d,c,law,dble(sep))
 
 c Tax Calculation                                                               
       ided = int(d(4))                                                       

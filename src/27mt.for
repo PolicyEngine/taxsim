@@ -311,7 +311,9 @@ c  social security benefits are taxed on a different agi base
       ssagi=0.                                                                  
       ssb = d(91)                                                            
       if(law.ge.1984.and.ssb.gt.0) then                                         
-        xl6 = .5*ssb+c(2)-c(79)+d(41)                              
+c Form 2 p. 6, line 3 is total income, before the adjustments that
+c line 7 takes off. Transfers aren't in it.
+        xl6 = .5*ssb+c(2)+c(17)-c(79)
         xl8 = subtr + c(17) - d(156)                                    
 c Form 2 p. 6, line 8 includes the interest subtraction. If the
 c columns lose half of it, include the resulting taxable benefits
@@ -331,7 +333,9 @@ c in the younger spouse's column as well.
           xl15 = .5*xl14                                                        
           xl16 = min(.5*ssb,xl15)                                               
           xl17 = .85*xl13                                                       
-          xl18 = xl16+xl17                                                      
+          xl18 = xl16+xl17
+c The 85% tier began in 1994 (P.L. 103-66, section 13215).
+          if(law.le.1993) xl18 = min(.5d0*xl11,.5d0*ssb)
           if(i.eq.1) then
              ssagi=min(xl18,.85d0*ssb)
              if(coladd.eq.0d0) exit

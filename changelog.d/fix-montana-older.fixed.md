@@ -1,1 +1,1 @@
-Montana: the 1981 exemption is $880, couples in separate columns in 1981–1986 get one extra exemption for age 65 rather than two, and in 2021–2023 each spouse's column has its own Social Security worksheet.
+Montana: the 1981 exemption is $880, couples in separate columns through 1986 get one extra exemption for age 65 rather than two, and taxable Social Security in 1984–2023 follows the state's worksheet, with one for each spouse's column in 2021–2023.

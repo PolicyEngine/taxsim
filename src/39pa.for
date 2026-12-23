@@ -148,6 +148,9 @@ c Dividends exclude the artificial mill in taxsim.for.
          else
             eligy=max(0d0,agi-divmill)+d(23)+spextra
          endif
+c Before 2008 the steps test whole cents, without the $.001 mill.
+      else if(int(extnd(88)).ne.0) then
+         eligy=wcent(eligy,d)
       endif
       remain=max(0d0,eligy-allow)
       if(law.le.1997) then                                                      

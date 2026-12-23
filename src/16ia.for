@@ -639,9 +639,10 @@ c can't find evidence for following code
 c Tax reducing income for single taxpayers                                      
 c      if(mst.eq.1) statax = max(min(agi-exy(law,1),statax),0.0d0)
 c Iowa single-filer tax reduction worksheet
-c IA 1040 instructions (2019 and 2022 p. 37). Dependents
-c test net income and cannot use the single tax reduction.
-      dependent=d(105).gt.0.and.(law.eq.2019.or.law.eq.2022)
+c IA 1040 instructions (2018 p. 42, 2019 and 2022 p. 37, 2021
+c p. 38). Dependents test net income and cannot use the single
+c tax reduction.
+      dependent=d(105).gt.0.and.law.ge.2018
       if(dependent) then
          if(agi.lt.5000d0) statax=0d0
       else if(mst.eq.1.and.(law.ge.2017.or.mrh.eq.1)) then
@@ -760,9 +761,9 @@ c Alternate Tax (See Instructions for Step 5)
             altinc=max(0d0,altagi-13500d0)
          endif
          altax=(altrate(law)/100d0)*altinc
-c IA 1040 instructions (2023 and 2024 pp. 10, 18).
+c IA 1040 instructions (2023 and 2024 pp. 10, 18; 2025 line 4).
 c Use taxable income without addbacks for a dependent.
-      else if(d(105).gt.0.and.law.le.2024) then
+      else if(d(105).gt.0) then
          if(taxinc.ge.5000d0) altax=regtax
       else
          y=taxinc+deduc+c(181)+c(221)

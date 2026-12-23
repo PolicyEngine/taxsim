@@ -1,0 +1,1 @@
+Ohio now taxes the second 2019 band at 2.85%, includes the upper limits of the zero-tax band, the joint filing credit bands and the 2025 $100,000 bracket, and counts business income toward the 2013–2016 $10,000 limit.

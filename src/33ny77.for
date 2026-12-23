@@ -1857,7 +1857,11 @@ c taxable income limit the first matching worksheet wins.
       wkst15=h.and.rin(agx,5d6,25d6).and.tix.gt.5d6
       wkst16=h.and.agx.gt.25d6
  
+c Line 4 plus line 6 of worksheets 6, 11 and 16 is the tax at the
+c full rate just below. The schedule here has no rounded amounts,
+c so keep the sum from falling cents short of it (rlow).
       a6=-9
+      rlow=0d0
       excess=-9
       ratio=-9
       progtax=statax
@@ -1873,7 +1877,8 @@ c taxable income limit the first matching worksheet wins.
           if(agi.ge.211550d0) then                          
               statax = .0633d0*taxinc                                  
           else    
-              a6=474                                                         
+              a6=474
+              rlow=.0597d0
               excess = .0633d0*taxinc - statax - a6         
               ratio = min(50000.0d0,agi-161550)/50000             
               statax = statax + ratio * excess + 474                
@@ -1908,15 +1913,21 @@ c taxable income limit the first matching worksheet wins.
           else                                                             
               if(tix.le.161550) then
                   a6=474
+                  rlow=.0597d0
               elseif(tix.le.323200) then
                   a6=1056
+                  rlow=.0633d0
               elseif(tix.le.2155350) then
                   a6=2736
+                  rlow=.0685d0
               elseif(tix.le.5d6) then
                   a6=63086
+                  rlow=.0965d0
               else
                   a6=95586
+                  rlow=.103d0
               endif
+              a6=max(a6,rlow*taxinc-statax)
               save=.109d0*taxinc-statax-a6
               excess=(agi-25d6)
               ratio=excess/50000
@@ -1964,13 +1975,18 @@ c taxable income limit the first matching worksheet wins.
           else
               if(tix.le.215400) then
                   a6=526
+                  rlow=.0633d0
               elseif(tix.le.1077550) then
                   a6=1646
+                  rlow=.0685d0
               elseif(tix.le.5d6) then
                   a6=31817
+                  rlow=.0965d0
               else
                   a6=64317
+                  rlow=.103d0
               endif
+              a6=max(a6,rlow*taxinc-statax)
               save=.109d0*taxinc-statax-a6
               excess=agi-25d6
               ratio=excess/50000
@@ -2018,13 +2034,18 @@ c taxable income limit the first matching worksheet wins.
            else
                if(tix.le.269300) then
                    a6=742
+                   rlow=.0633d0
                elseif(tix.le.1616450) then
                    a6=2143
+                   rlow=.0685d0
                elseif(tix.le.5d6) then
                    a6=47403
+                   rlow=.0965d0
                else
                    a6=79903
+                   rlow=.103d0
                endif
+               a6=max(a6,rlow*taxinc-statax)
                save=.109d0*taxinc-statax-a6
                excess=agi-25d6
                ratio=excess/50000

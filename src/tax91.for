@@ -5,23 +5,28 @@ c
       implicit double precision (A-H,O-Z)                                       
       parameter(last=2026)
       dimension data(255)                                                       
-      common /tab91/  toptab(12),tmrtab(12),acctab(13),ibeg(3)                  
+      common /tab91/ base91(12),tmrtab(12),acctab(13),ibeg(3)
+      dimension toptab(12)
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,              
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)                      
                                                                                 
       common /newshr/ comnew(255)                                               
       integer sepret                                                            
-      itab = ibeg(nfile)                                                        
-      bot28 = toptab(itab+1)/sepret                                             
-      top28 = toptab(itab+2)/sepret                                             
-      acc = 0                                                                   
-c                                                                               
-c index to 1991 levels                                                          
-c                                                                               
-      pcglg=0                                                                   
-c      blowup = xndx/1.124                                                      
-      blowup = xndx/xndxa(1991)                                                 
-                                                                                
+c Use the printed 1992 schedules without changing the 1991 table.
+c Joint limits are halved below for separate returns.
+      toptab = base91
+      blowup = xndx/xndxa(1991)
+      if(int(data(101)).eq.1992) then
+         blowup = 1d0
+         toptab(2:3) = (/35800d0,86500d0/)
+         toptab(6:7) = (/28750d0,74150d0/)
+         toptab(10:11) = (/21450d0,51900d0/)
+      endif
+      itab = ibeg(nfile)
+      bot28 = toptab(itab+1)/sepret
+      top28 = toptab(itab+2)/sepret
+      acc = 0
+      pcglg=0
       cglong = min(data(70),data(68)+data(70))/blowup                           
       taxin2 = taxinc/blowup                                                    
       taxin3 = taxin2                                                           

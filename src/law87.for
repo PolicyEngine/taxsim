@@ -2229,19 +2229,27 @@ c phagi is AGI without TAXSIM's $.001 dividend.
 c Sections 6428 and 6428A use the same under-17 count as the CTC.
           eip1 = 1200.d0*ncare + 500*ideps
           eip2 =  600.d0*ncare + 600*ideps
+c Compare AGI in cents. Each payment lasts $20 per dollar
+c of initial credit, with no loss on the next dollar at its end.
+          if(.not.overcent(phcare,phagi)) then
+            if(overcent(phcare+20d0*eip1,phagi)) rcare=.05d0
+            if(overcent(phcare+20d0*eip2,phagi)) rcare=rcare+.05d0
+          endif
           if(phagi.gt.phcare) then
             eip1 = max(0d0,eip1-.05d0*(phagi-phcare))
             eip2 = max(0d0,eip2-.05d0*(phagi-phcare))
-            if(eip1+eip2.gt.0.d0) rcare = .05d0
           endif                                                                 
         endif                                                                   
         if(lawyr.eq.2021) then                                                  
           phmax = 80000.d0 * phmult
           if(phagi.lt.phmax) then
             eip3 = 1400.d0*ncare + 1400.d0*d(8)                              
+c The rate uses the full credit. Only the payment is prorated.
+            if(.not.overcent(phcare,phagi).and.
+     &         overcent(phmax,phagi)) rcare=eip3/(phmax-phcare)
             if(phagi.gt.phcare) then
-              rcare = (phmax-phagi)/(phmax-phcare)
-              eip3 = eip3*rcare                                                 
+              share = (phmax-phagi)/(phmax-phcare)
+              eip3 = eip3*share
             endif                                                               
           endif                                                                 
         endif                                                                   

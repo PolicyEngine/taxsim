@@ -329,8 +329,6 @@ c
       common /alm/ almsp,almr1,almr2                                            
       common/comexe/isexe,agevars,depvars,ispuf
       common/amtsepa/amtadd
-      common/befcrd/rtpre,rtreg,rtamt,spent
-      logical spent
       common /newshr/                                                           
      &tax,agi,zbr,divall,fullcg,  capgn,capded,schede,coeff,retlim,             
      1iralim,ira,kghlim,keogh,ltg, dislim,adjust,drugs,hins,edical,             
@@ -1366,9 +1364,6 @@ c Phase-out indicator for Almtax
          if(ralm.gt.0) palm = 1.
          rate = ralm + reic + rcht + rrate
       endif
-c Rates before credits, for states that taxed a share of federal tax
-      rtreg = rrate
-      rtamt = ralm
 c  Starting in 2001, the Child Tax Credit is refundable to the extent           
 c  of 10 percent of earned income in excess of $10,000                          
       earnch = max(0.0d0,earny)

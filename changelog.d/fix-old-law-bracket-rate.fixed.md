@@ -1,1 +1,1 @@
-Rhode Island's and Vermont's bracket rates through 2000 follow each state's own share of the earned income credit, leave out federal credits and rebates when option 79 pairs them with a later federal year, and use Rhode Island's higher 1992 and 1993 rates.
+Rhode Island's and Vermont's bracket rates through 2000 are the change in each state's tax for another cent of wages, so they follow the federal credits, gains rates and deductions that the state's share is based on, and Rhode Island's higher 1992 and 1993 rates.

@@ -6,15 +6,13 @@ c so far only eitcr has been updated per str. drf 28sep2024
       parameter(last=2025,las=2)
       logical in,okage
       common/xcom/x(55)
-      common/befcrd/rtpre,rtreg,rtamt,spent
-      logical spent
       common/data51/d51
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
      &earncr,credit,rt,taxbc,rebate,solcrd,ctc,gcred,amt,fedtax,
      &rcred,refcrd,taxinh,taxinw,stath,statw
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
-      dimension d(255),c(255),rate(1977:2000)
+      dimension d(255),c(255),rate(1977:2000),fed0(255),fed1(255)
       dimension r93mid(4),r93exc(4),r93top(4),r93pay(2,4)
       dimension phout(2,2011:2021)
       dimension tabs77(2,6),tabm77(2,5),tabs84(2,6),tabm84(2,5)                 
@@ -257,49 +255,17 @@ c less a net short-term gain.
      &     c(6)-max(0d0,d(68))))
       if(law.ge.2010) ltg=0d0
       if(law.le.2000) then                                                      
-c Convert federal percentage points to a fraction first.
-c This preserves the 7.215% rounding tie at 26% of 27.75%.
-c Federal marginal tax includes credits outside the RI base.
-        fedrate=c(72)
-c Once credits use up the tax, c(72) lacks the rate before them.
-        if(in(int(d(101)),1998,2000)) then
-           fedrate=fedrate-c(114)
-           if(spent) fedrate=rtpre
-        endif
-c From 2001 c(72) also has rates of credits and taxes outside the
-c base, so start from regular tax. c(118) is the EIC slope.
-        if(int(d(101)).ge.2001) then
-           fedrate=rtreg
-           if(law.ge.1979) fedrate=fedrate+c(118)
-        endif
-        rt=rate(law)*(fedrate/100d0)
-
-c tax before credits less foreign tax credit, credit for child and dependent    
-c care expenses, credit for elderly, earned income credit                       
-        if(law.ge.1986) then                                                    
-c RI allows EITC in 1986                                                        
-              ribase=c(52)-d(34)-c(53)-c(54)-c(59)
-        else
-c The 1979-85 base omits EIC, so remove its wage slope as well.
-              if(law.ge.1979) rt=rate(law)*(fedrate-c(118))/100d0
-              ribase=c(52)-d(34)-c(53)-c(54)
-        endif
-        fedtax=max(0.0d0,ribase)
-c Credits can use up the state base. At a zero balance only a
-c positive change in federal tax can raise state tax.
-        if(ribase.eq.0d0) rt=max(0d0,rt)
-        if(ribase.lt.0d0) rt=0d0
-c Schedule R reduces this base before the federal general credit.
-c Use its rate from law79 while there is still state tax to pay.
-        if(law.le.1978.and.c(54).gt.0) then
-           rt=0.
-           if(fedtax.gt.0) rt=rate(law)*c(145)/100.d0
-        endif
+c The bracket rate is the rate on the last dollar of federal tax
+c times the change in federal tax for another dollar of wages.
+        fedtax=ribase(law,d,c)
+        call wagestep(d,fed0,fed1)
+        fedrt=centrate(ribase(law,d,fed0),ribase(law,d,fed1))
+        rt=rate(law)
         statax=rate(law) * fedtax
 c 44-30-2(a)(1)(iv): 1992 liability above $15,000 at 29.75%
         if(law.eq.1992) statax=.275d0*min(fedtax,15000d0)
      &    +.2975d0*max(0d0,fedtax-15000d0)
-        if(law.eq.1992.and.fedtax.gt.15000d0) rt=.2975d0*fedrate/100d0
+        if(law.eq.1992.and.fedtax.gt.15000d0) rt=.2975d0
 c 44-30-2(a)(1)(v): 1993 schedules by federal income tax liability
         if(law.eq.1993) then
           j93=1
@@ -308,15 +274,16 @@ c 44-30-2(a)(1)(v): 1993 schedules by federal income tax liability
           if(mst.eq.4.or.mst.eq.7) j93=4
           if(fedtax.gt.r93top(j93)) then
             statax=r93pay(2,j93)+.2505d0*(fedtax-r93top(j93))
-            rt=.2505d0*fedrate/100d0
+            rt=.2505d0
           elseif(fedtax.gt.r93mid(j93)) then
             statax=r93pay(1,j93)+.2755d0*(fedtax-r93exc(j93))
-            rt=.2755d0*fedrate/100d0
+            rt=.2755d0
           elseif(fedtax.gt.15000d0) then
             statax=4125d0+.32d0*(fedtax-15000d0)
-            rt=.32d0*fedrate/100d0
+            rt=.32d0
           endif
         endif
+        rt=twn(rt*fedrt,-.99d0,9.99d0)
       else if(law.ge.2001.and.law.le.2010) then                                 
         if(law.le.2002) then                                                    
           taxinc = c(29)                                                   
@@ -815,4 +782,16 @@ c under one in floating point. The default stays smooth.
          width=step*flate
       endif
       risteps=ceil(max(0d0,exc)/width)
+      end
+
+      double precision function ribase(law,d,c)
+c Federal tax that Rhode Island took a share of through 2000: tax
+c before credits less the foreign tax, dependent care and elderly
+c credits and, from 1986, the earned income credit.
+      implicit none
+      integer law
+      double precision d(255),c(255)
+      ribase=c(52)-d(34)-c(53)-c(54)
+      if(law.ge.1986) ribase=ribase-c(59)
+      ribase=max(0d0,ribase)
       end

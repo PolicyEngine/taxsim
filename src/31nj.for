@@ -254,9 +254,8 @@ c d(3) also retains separate status for legacy input 66.
 
 c Child tax credit
       if(law.ge.2022.and.sep.eq.1) then
-         band=taxinc
-         if(int(extnd(88)).gt.0)
-     &      band=wcent(taxinc-eicdiv()/stflate(d),d)-1d-6
+         band=bandtop(taxinc,taxinc-eicdiv()/stflate(d),
+     &      child22(1,5,law),.01d0,d)
          ctc=depage5(d)*tablki(child22(1,1,law),6,band,d)
       else
          ctc=0

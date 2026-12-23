@@ -18,7 +18,8 @@ taxsimid,year,state,mstat,page,sage,pwages,swages,ssemp,proptax,dividends,depx,o
 34,2023,4,2,40,40,190000,0,-5000,0,0,0,88,1,2,0,0
 35,2023,4,2,40,40,200000,0,-5000,0,0,0,88,1,2,0,0
 36,2023,4,2,40,40,210000,0,-5000,0,0,0,88,1,2,0,0
-# Joint thresholds and first step ends, then one cent more.
+# Joint thresholds and first step ends, then one cent more. The form rounds to
+# whole dollars, so with option 88 the extra cent changes nothing.
 41,2022,4,2,40,40,183540,0,-5000,0,0,0,88,1,2,0,0
 42,2022,4,2,40,40,183540.01,0,-5000,0,0,0,88,1,2,0,0
 # The two-cent dividend leaves a binary64 rounding error at 176000.

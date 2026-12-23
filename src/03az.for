@@ -488,17 +488,13 @@ c Individual ages distinguish ages 13-16 from 17.
       if(int(extnd(88)).eq.1) ctc=anint(ctc)
       end
 
-c Household income for the property credit lookups. The top of a band
-c is in it. By default only the last band ends; the rest is smoothed.
+c Household income for the property credit lookups. A.R.S. 43-1072
+c gives the last band to income of "less than" $3,751 or $5,501, and
+c the others start at a whole dollar too.
       double precision function azband(hy,top,d)
       implicit double precision(a-h,o-z)
       dimension d(255)
-      common /psubr/ dummy(13),extnd(0:100)
-      cents=wcent(hy-eicdiv()/stflate(d),d)
-      azband=hy
-      if(int(extnd(88)).gt.0.or.
-     &   (hy.ge.top.and.cents.le.top+1d-6)) azband=cents-1d-6
-      azband=max(0d0,azband)
+      azband=bandtop(hy,hy-eicdiv()/stflate(d),top,0d0,d)
       end
 
       subroutine aztax(d,c,statax,law)

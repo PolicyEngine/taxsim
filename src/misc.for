@@ -757,7 +757,6 @@ c removed. nlaw restored option 49's input before calling statax.
       cleanfagi=fagibase(d,c,stflate(d))
       end
 
-c The factor statax divides dollars by in a projected state year.
 c Income in the return's own whole cents, for a test against a limit.
 c d and the limits are in the last law year's dollars, so a projected
 c year is put back first. An exact half cent rounds up. The caller
@@ -769,6 +768,36 @@ c leaves out TAXSIM's $.001 dividend.
       wcent=anint(x*flate*100d0+1d-4)/100d0/flate
       end
 
+c Income to look up in a tablki table whose bands include their tops.
+c x is the income tablki would smooth, and clean leaves out TAXSIM's
+c $.001 dividend. With option 88 the form's rounding decides: unit is
+c .01 for cents and 1 for the nearest dollar. unit 0 is for a law that
+c starts each band at the next whole dollar, so cents don't count.
+c By default only the top of the last band, where the benefit ends,
+c is exact. A projected limit rounds the same way as the income.
+      double precision function bandtop(x,clean,top,unit,d)
+      implicit double precision(a-h,o-z)
+      dimension d(255)
+      common /psubr/ dummy(13),extnd(0:100)
+      flate=stflate(d)
+      step=.01d0
+      if(int(extnd(88)).gt.0) step=unit
+      if(unit.eq.0d0) then
+         step=1d0
+         y=aint(clean*flate+1d-6)
+      else
+         y=anint((clean*flate+1d-6)/step)
+      endif
+      edge=(y-.49d0)*step/flate
+      bandtop=x
+      if(int(extnd(88)).gt.0) then
+         bandtop=edge
+      elseif(x.ge.top.and.edge.lt.top) then
+         bandtop=top-1d-6
+      endif
+      end
+
+c The factor statax divides dollars by in a projected state year.
       double precision function stflate(d)
       implicit double precision(a-h,o-z)
       dimension d(255)

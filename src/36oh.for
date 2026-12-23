@@ -510,10 +510,11 @@ c AGI
 c state y tx refunds and disability are always subtracted from agi              
       agi = agi-d(22)-c(82)-xjobs(d,law)-c(79)
 c  Exemptions; no deductions 
-c Only the first two limits are inclusive.
-      band=agi
-      if(int(extnd(88)).gt.0.and.agi.lt.80001d0)
-     &   band=wcent(agi-eicdiv()/stflate(d),d)-1d-6
+c The form rounds to the nearest dollar. The first two limits are
+c inclusive; from 2025 the last is "less than" $750,000.
+      band=bandtop(agi,agi-eicdiv()/stflate(d),1d20,1d0,d)
+      if(int(extnd(88)).gt.0.and.agi.gt.80001d0)
+     &   band=band+.49d0/stflate(d)
       exema=tablki(xmp(1,1,law),5,band,d)
       exemp = exema*(d(7) + d(8))                                        
       if(d(105).gt.0.d0) exemp = 0.d0                                        

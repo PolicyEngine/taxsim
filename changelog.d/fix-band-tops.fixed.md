@@ -1,1 +1,1 @@
-Include income at band tops in Arizona, Arkansas, Colorado, New Jersey and Ohio and correct Iowa joint tax details at zero income.
+Include income exactly at the top of a band: Arkansas brackets from 2021, and the last limit of the Arizona property tax credit from 1990, the New Jersey child credit and the 2002–10 Colorado child care credit. With option 88, every band of those credits and of the Ohio exemption from 2021 includes its top. Iowa joint returns with no income or a loss no longer show `1e20` in `v40` and `staxbc`.

@@ -463,6 +463,7 @@ testeic	misc.for
 testfullret	misc.for
 testtminus	misc.for
 wcent	misc.for
+bandtop	misc.for
 xmpalloc	misc.for
 xndxa	misc.for
 ymaxf	misc.for

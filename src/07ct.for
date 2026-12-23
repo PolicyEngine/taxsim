@@ -47,7 +47,10 @@ c state tax refunds and the pension and annuity subtraction.
          if(law.lt.2019)
      &      cutoff=filing(mst,50000.,60000.,60000.,50000.)
          sub=c(79)
-         if(cleanfagi(d,c).ge.cutoff) then
+c Cents, or the return's whole dollars with option 88.
+         ssagi=anint(100d0*cleanfagi(d,c))/100d0
+         if(int(extnd(88)).eq.1) ssagi=anint(ssagi+8d0*spacing(ssagi))
+         if(ssagi.ge.cutoff) then
 c Law87 saves the section 86(b)(1) excess, including 2020 UI.
 c Law24 reuses c(218) for gains.
             excess=c(218)

@@ -245,8 +245,9 @@ c in c(152) through the state call. Tax01 reuses that slot.
       endif
       fagi=agi
       if(law.ge.1991) agi=agi-subrac
-c The limits below use federal AGI from CT-1040 line 1, which is in
-c whole dollars. Allow for roundoff at exactly a half dollar.
+c The limits below use federal AGI from CT-1040 line 1. The forms ask
+c for whole dollars; those of the 1990s only allowed them. Allow for
+c roundoff at exactly a half dollar.
       flim=anint(100d0*(fagi-mill))/100d0
       if(int(extnd(88)).gt.0) flim=anint(flim+8d0*spacing(flim))
 

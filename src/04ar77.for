@@ -319,8 +319,9 @@ c For taxpayers who take standard deductions before 1998
 c For taxpayers who take itemized deductions before 1998                        
           call look(tab,taxinc,6,n,statax,1.0d0,0.0d0,rt,d)                  
           if(mst.eq.2.and.agi.gt.0) then                                        
-           call look(tab,taxinh,6,n,stath,1.0d0,0.0d0,rt,d)                  
-           call look(tab,taxinw,6,n,statw,1.0d0,0.0d0,rt,d)                  
+           call look(tab,taxinh,6,n,stath,1.0d0,0.0d0,rth,d)
+           call look(tab,taxinw,6,n,statw,1.0d0,0.0d0,rtw,d)
+           call pickrt(rt,rth,rtw,statax,stath+statw)
            statax = min(statax,stath+statw)                                     
           endif                                                                 
         endif                                                                   
@@ -399,15 +400,17 @@ c For taxpayers who take itemized deductions before 1998
         call look(tab,taxinc,6,n,statax,1.0d0,0.0d0,rt,d)                    
         if(mst.eq.2.and.agi.gt.0) then                                          
 
-           call look(tab,taxinh,6,n,stath,1.0d0,0.0d0,rt,d)                  
-           call look(tab,taxinw,6,n,statw,1.0d0,0.0d0,rt,d)                  
+           call look(tab,taxinh,6,n,stath,1.0d0,0.0d0,rth,d)
+           call look(tab,taxinw,6,n,statw,1.0d0,0.0d0,rtw,d)
+           call pickrt(rt,rth,rtw,statax,stath+statw)
            statax = min(statax,stath+statw)                                     
         endif                     
       else if(law.eq.2016) then                                                 
         call look(tab16,taxinc,8,n,statax,1.0d0,0.0d0,rt,d)                  
         if(mst.eq.2.and.agi.gt.0) then                                          
-           call look(tab16,taxinh,8,n,stath,1.0d0,0.0d0,rt,d)                
-           call look(tab16,taxinw,8,n,statw,1.0d0,0.0d0,rt,d)                
+           call look(tab16,taxinh,8,n,stath,1.0d0,0.0d0,rth,d)
+           call look(tab16,taxinw,8,n,statw,1.0d0,0.0d0,rtw,d)
+           call pickrt(rt,rth,rtw,statax,stath+statw)
            statax = min(statax,stath+statw)                                     
         endif                                                                   
       else if(law.eq.2017) then                                                 
@@ -415,15 +418,19 @@ c For taxpayers who take itemized deductions before 1998
            if(taxinc.lt.tab17t(i,1)) go to 20                                   
 10       continue                                                               
 20      statax = tab17t(i,2)*taxinc/100 - tab17t(i,3)                           
+         rt=tab17t(i,2)/100
          if(mst.eq.2.and.agi.gt.0) then                                         
             do 11 i=1,12                                                        
               if(taxinh.lt.tab17t(i,1)) go to 21                                
 11          continue                                                            
 21          stath = tab17t(i,2)*taxinh/100 - tab17t(i,3)                        
+         rth=tab17t(i,2)/100
             do 12 i=1,12                                                        
               if(taxinw.lt.tab17t(i,1)) go to 22                                
 12          continue                                                            
 22          statw = tab17t(i,2)*taxinw/100 - tab17t(i,3)                        
+         rtw=tab17t(i,2)/100
+            call pickrt(rt,rth,rtw,statax,stath+statw)
             statax = min(statax,stath+statw)                                    
          endif                                                                  
       else if(law.eq.2018) then                                                 
@@ -431,15 +438,19 @@ c For taxpayers who take itemized deductions before 1998
            if(taxinc.lt.tab18t(i,1)) go to 200                                  
 100       continue                                                              
 200      statax = tab18t(i,2)*taxinc/100 - tab18t(i,3)                          
+         rt=tab18t(i,2)/100
          if(mst.eq.2.and.agi.gt.0) then                                         
             do 110 i=1,12                                                       
              if(taxinh.lt.tab18t(i,1)) go to 210                                
 110          continue                                                           
 210          stath = tab18t(i,2)*taxinh/100 - tab18t(i,3)                       
+         rth=tab18t(i,2)/100
             do 120 i=1,12                                                       
               if(taxinw.lt.tab18t(i,1)) go to 220                               
 120         continue                                                            
 220         statw = tab18t(i,2)*taxinw/100 - tab18t(i,3)                        
+         rtw=tab18t(i,2)/100
+            call pickrt(rt,rth,rtw,statax,stath+statw)
             statax = min(statax,stath+statw)                                    
          endif                                                                  
       else if(law.eq.2019) then                                                 
@@ -447,15 +458,19 @@ c For taxpayers who take itemized deductions before 1998
            if(taxinc.lt.tab19t(i,1)) go to 140                                  
 130      continue                                                               
 140      statax = tab19t(i,2)*taxinc/100 - tab19t(i,3)                          
+         rt=tab19t(i,2)/100
          if(mst.eq.2.and.agi.gt.0) then                                         
             do 150 i=1,12                                                       
              if(taxinh.lt.tab19t(i,1)) go to 160                                
 150         continue                                                            
 160         stath = tab19t(i,2)*taxinh/100 - tab19t(i,3)                        
+         rth=tab19t(i,2)/100
             do 170 i=1,12                                                       
               if(taxinw.lt.tab19t(i,1)) go to 180                               
 170         continue                                                            
 180         statw = tab19t(i,2)*taxinw/100 - tab19t(i,3)                        
+         rtw=tab19t(i,2)/100
+            call pickrt(rt,rth,rtw,statax,stath+statw)
             statax = min(statax,stath+statw)                                    
          endif                                                                  
       else if(law.eq.2020.and.extnd(88).ge.1d0) then
@@ -464,6 +479,18 @@ c rounding line 28, including each spouse's share on status 4.
          bump=armill(d)
          tol=64d0*epsilon(1d0)*(abs(agi)+deduc)
          statax=artable(transpose(tab20t),12,law,taxinc-bump,tol)
+         do i=1,12
+            if(taxinc.lt.tab20t(i,1)) exit
+         enddo
+         rt=tab20t(i,2)/100
+         do i=1,12
+            if(taxinh.lt.tab20t(i,1)) exit
+         enddo
+         rth=tab20t(i,2)/100
+         do i=1,12
+            if(taxinw.lt.tab20t(i,1)) exit
+         enddo
+         rtw=tab20t(i,2)/100
          if(mst.eq.2.and.agi.gt.0) then
             h=agih-bump/2
             w=agiw-bump/2
@@ -477,6 +504,7 @@ c rounding line 28, including each spouse's share on status 4.
      &                    max(0d0,h-dedh),tol)
             statw=artable(transpose(tab20t),12,law,
      &                    max(0d0,w-dedw),tol)
+            call pickrt(rt,rth,rtw,statax,stath+statw)
             statax=min(statax,stath+statw)
          endif
       else if(law.eq.2020) then                                                 
@@ -484,15 +512,19 @@ c rounding line 28, including each spouse's share on status 4.
            if(taxinc.lt.tab20t(i,1)) go to 141                                  
 131      continue                                                               
 141      statax = tab20t(i,2)*taxinc/100 - tab20t(i,3)                          
+         rt=tab20t(i,2)/100
          if(mst.eq.2.and.agi.gt.0) then                                         
             do 151 i=1,12                                                       
              if(taxinh.lt.tab20t(i,1)) go to 161                                
 151         continue                                                            
 161         stath = tab20t(i,2)*taxinh/100 - tab20t(i,3)                        
+         rth=tab20t(i,2)/100
             do 171 i=1,12                                                       
               if(taxinw.lt.tab20t(i,1)) go to 181                               
 171         continue                                                            
 181         statw = tab20t(i,2)*taxinw/100 - tab20t(i,3)                        
+         rtw=tab20t(i,2)/100
+            call pickrt(rt,rth,rtw,statax,stath+statw)
             statax = min(statax,stath+statw)                                    
          endif                                                                  
       else if(law.eq.2021) then                                                 

@@ -340,7 +340,8 @@ c         hloss=min(0d0,agih-dedexh)
 c         taxinh=agih-dedexh+hloss-xa(34)
 c         taxinw=agiw-dedexw+wloss-xa(35)
 c https://github.com/PolicyEngine/policyengine-taxsim/issues/398
-         call dcstax(law,taxinh,taxinw,taxbc,d)
+         call dcstax(law,taxinh,taxinw,taxbc,d,rth,rtw)
+         call pickrt(rt,rth,rtw,statax,taxbc)
          statax = min(statax,taxbc)
       if(int(extnd(30)).eq.109) then 
          write(*,*)'xd0',int(agih),int(agiw)
@@ -506,7 +507,7 @@ c credit to that amount (#361).
       earncr=max(0d0,min(rate*min(earned,peak(law)),limit))
       end
 
-      subroutine dcstax(law,taxyh,taxyw,tax,d)         
+      subroutine dcstax(law,taxyh,taxyw,tax,d,rth,rtw)         
       implicit double precision (A-H,O-Z)
       logical in
       dimension tab77(2,10),tab87(2,3),tab88(2,3),tab08(2,3),tab12(2,4),        
@@ -535,44 +536,44 @@ c credit to that amount (#361).
      &          1e20,    10.75d0/        
 
       if(law.le.1986) then                                                      
-            call look2(tab77,taxyh,10,n,taxh,1.0d0,0.0d0,rt,d)               
-            call look2(tab77,taxyw,10,n,taxw,1.0d0,0.0d0,rt,d)               
+            call look2(tab77,taxyh,10,n,taxh,1.0d0,0.0d0,rth,d)
+            call look2(tab77,taxyw,10,n,taxw,1.0d0,0.0d0,rtw,d)
       else if(law.eq.1987) then                                                 
-            call look2(tab87,taxyh,3,n,taxh,1.0d0,0.0d0,rt,d)                
-            call look2(tab87,taxyw,3,n,taxw,1.0d0,0.0d0,rt,d)                
+            call look2(tab87,taxyh,3,n,taxh,1.0d0,0.0d0,rth,d)
+            call look2(tab87,taxyw,3,n,taxw,1.0d0,0.0d0,rtw,d)
       else if(law.ge.1988.and.law.le.1999) then                                 
-            call look2(tab88,taxyh,3,n,taxh,1.0d0,0.0d0,rt,d)                
-            call look2(tab88,taxyw,3,n,taxw,1.0d0,0.0d0,rt,d)                
+            call look2(tab88,taxyh,3,n,taxh,1.0d0,0.0d0,rth,d)
+            call look2(tab88,taxyw,3,n,taxw,1.0d0,0.0d0,rtw,d)
       else if(law.eq.2000) then                                                 
-            call look2(tab00,taxyh,3,n,taxh,1.0d0,0.0d0,rt,d)                
-            call look2(tab00,taxyw,3,n,taxw,1.0d0,0.0d0,rt,d)                
+            call look2(tab00,taxyh,3,n,taxh,1.0d0,0.0d0,rth,d)
+            call look2(tab00,taxyw,3,n,taxw,1.0d0,0.0d0,rtw,d)
       else if(law.ge.2001.and.law.le.2004) then                                 
-            call look2(tab01,taxyh,3,n,taxh,1.0d0,0.0d0,rt,d)                
-            call look2(tab01,taxyw,3,n,taxw,1.0d0,0.0d0,rt,d)                
+            call look2(tab01,taxyh,3,n,taxh,1.0d0,0.0d0,rth,d)
+            call look2(tab01,taxyw,3,n,taxw,1.0d0,0.0d0,rtw,d)
       else if(law.eq.2005) then                                                 
-            call look2(tab05,taxyh,3,n,taxh,1.0d0,0.0d0,rt,d)                
-            call look2(tab05,taxyw,3,n,taxw,1.0d0,0.0d0,rt,d)                
+            call look2(tab05,taxyh,3,n,taxh,1.0d0,0.0d0,rth,d)
+            call look2(tab05,taxyw,3,n,taxw,1.0d0,0.0d0,rtw,d)
       else if(law.eq.2006) then                                                 
-            call look2(tab06,taxyh,3,n,taxh,1.0d0,0.0d0,rt,d)                
-            call look2(tab06,taxyw,3,n,taxw,1.0d0,0.0d0,rt,d)                
+            call look2(tab06,taxyh,3,n,taxh,1.0d0,0.0d0,rth,d)
+            call look2(tab06,taxyw,3,n,taxw,1.0d0,0.0d0,rtw,d)
       else if(law.eq.2007) then                                                 
-            call look2(tab07,taxyh,3,n,taxh,1.0d0,0.0d0,rt,d)                
-            call look2(tab07,taxyw,3,n,taxw,1.0d0,0.0d0,rt,d)                
+            call look2(tab07,taxyh,3,n,taxh,1.0d0,0.0d0,rth,d)
+            call look2(tab07,taxyw,3,n,taxw,1.0d0,0.0d0,rtw,d)
       else if(law.ge.2008.and.law.le.2011) then                                 
-            call look2(tab08,taxyh,3,n,taxh,1.0d0,0.0d0,rt,d)                
-            call look2(tab08,taxyw,3,n,taxw,1.0d0,0.0d0,rt,d)                
+            call look2(tab08,taxyh,3,n,taxh,1.0d0,0.0d0,rth,d)
+            call look2(tab08,taxyw,3,n,taxw,1.0d0,0.0d0,rtw,d)
       else if(law.ge.2012.and.law.le.2014) then                                 
-            call look2(tab12,taxyh,4,n,taxh,1.0d0,0.0d0,rt,d)                
-            call look2(tab12,taxyw,4,n,taxw,1.0d0,0.0d0,rt,d)                
+            call look2(tab12,taxyh,4,n,taxh,1.0d0,0.0d0,rth,d)
+            call look2(tab12,taxyw,4,n,taxw,1.0d0,0.0d0,rtw,d)
       else if(law.eq.2015) then                                                 
-            call look2(tab15,taxyh,5,n,taxh,1.0d0,0.0d0,rt,d)                
-            call look2(tab15,taxyw,5,n,taxw,1.0d0,0.0d0,rt,d)                
+            call look2(tab15,taxyh,5,n,taxh,1.0d0,0.0d0,rth,d)
+            call look2(tab15,taxyw,5,n,taxw,1.0d0,0.0d0,rtw,d)
       else if(in(law,2016,2021)) then                                                 
-            call look2(tab16,taxyh,6,n,taxh,1.0d0,0.0d0,rt,d)
-            call look2(tab16,taxyw,6,n,taxw,1.0d0,0.0d0,rt,d)                
+            call look2(tab16,taxyh,6,n,taxh,1.0d0,0.0d0,rth,d)
+            call look2(tab16,taxyw,6,n,taxw,1.0d0,0.0d0,rtw,d)
       else if(law.ge.2022) then
-            call look2(tab22,taxyh,7,n,taxh,1.0d0,0.0d0,rt,d)                
-            call look2(tab22,taxyw,7,n,taxw,1.0d0,0.0d0,rt,d)
+            call look2(tab22,taxyh,7,n,taxh,1.0d0,0.0d0,rth,d)
+            call look2(tab22,taxyw,7,n,taxw,1.0d0,0.0d0,rtw,d)
       endif
       tax=taxh+taxw
       return                                                                    
@@ -824,8 +825,8 @@ c  Taxable Income
          dedexw=min(agiw,.5*dedex)
          call dedalloc(agih,agiw,dedex,taxyh,taxyw)
 c https://github.com/PolicyEngine/policyengine-taxsim/issues/398
-         call look2(tab22,taxyh,7,n,taxh,1.0d0,0.0d0,rt,d)                
-         call look2(tab22,taxyw,7,n,taxw,1.0d0,0.0d0,rt,d)
+         call look2(tab22,taxyh,7,n,taxh,1.0d0,0.0d0,rth,d)
+         call look2(tab22,taxyw,7,n,taxw,1.0d0,0.0d0,rtw,d)
          if(int(extnd(30)).eq.109) then 
             write(*,*)"d1",int(agih),int(agiw)
             write(*,*)"d2",int(dedexh),int(dedexw)
@@ -839,6 +840,7 @@ c https://github.com/PolicyEngine/policyengine-taxsim/issues/398
          taxinw=0d0
       endif                                                                     
       
+      call pickrt(rt,rth,rtw,taxbcreg,taxbcmb)
       taxbc=min(taxbcreg,taxbcmb)
  
 c  Credit for child care expenses and Keep Child Care Affordable             

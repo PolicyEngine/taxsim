@@ -379,28 +379,29 @@ c        calculate taxinc for each spouse
          taxys = max(0.d0, agis - deds)
 c        calculate MO income tax for each spouse
          if(law.le.2018) then
-            call look2(motab,taxyt,10,n,taxt,aif,0.0d0,rt,d)
-            call look2(motab,taxys,10,n,taxs,aif,0.0d0,rt,d)
+            call look2(motab,taxyt,10,n,taxt,aif,0.0d0,rth,d)
+            call look2(motab,taxys,10,n,taxs,aif,0.0d0,rtw,d)
          else if(law.eq.2019) then
-            call look2(motab19,taxyt,9,n,taxt,aif,0.d0,rt,d)
-            call look2(motab19,taxys,9,n,taxs,aif,0.d0,rt,d)
+            call look2(motab19,taxyt,9,n,taxt,aif,0.d0,rth,d)
+            call look2(motab19,taxys,9,n,taxs,aif,0.d0,rtw,d)
          else if(law.eq.2020) then
-            call look2(motab19,taxyt,9,n,taxt,aif,0.d0,rt,d)
-            call look2(motab19,taxys,9,n,taxs,aif,0.d0,rt,d)
+            call look2(motab19,taxyt,9,n,taxt,aif,0.d0,rth,d)
+            call look2(motab19,taxys,9,n,taxs,aif,0.d0,rtw,d)
          else if(law.eq.2021) then
-            call look2(motab21,taxyt,9,n,taxt,1.d0,0.d0,rt,d)
-            call look2(motab21,taxys,9,n,taxs,1.d0,0.d0,rt,d)
+            call look2(motab21,taxyt,9,n,taxt,1.d0,0.d0,rth,d)
+            call look2(motab21,taxys,9,n,taxs,1.d0,0.d0,rtw,d)
          else if(law.eq.2022) then
-            call look2(motab22,taxyt,10,n,taxt,1.d0,0.d0,rt,d)
-            call look2(motab22,taxys,10,n,taxs,1.d0,0.d0,rt,d)
+            call look2(motab22,taxyt,10,n,taxt,1.d0,0.d0,rth,d)
+            call look2(motab22,taxys,10,n,taxs,1.d0,0.d0,rtw,d)
          else if(law.ge.2023) then
-            call look2(motab23(1,1,law),taxyt,8,n,taxt,1d0,0d0,rt,d)
-            call look2(motab23(1,1,law),taxys,8,n,taxs,1d0,0d0,rt,d)
+            call look2(motab23(1,1,law),taxyt,8,n,taxt,1d0,0d0,rth,d)
+            call look2(motab23(1,1,law),taxys,8,n,taxs,1d0,0d0,rtw,d)
          endif
          if(in(law,2017,2022)) then
             if(taxyt.le.ztax(law)) taxt = 0.d0
             if(taxys.le.ztax(law)) taxs = 0.d0
          endif
+         call pickrt(rt,rth,rtw,statax,taxt+taxs)
          if(taxt+taxs.lt.statax) statax = taxt + taxs
       endif      
       taxbc=statax
@@ -765,16 +766,17 @@ c        calculate taxinc for each spouse
          endif
 c        calculate MO income tax for each spouse
          if(law.eq.2022) then
-            call look2(motab22,taxyt,10,n,taxt,1.d0,0.d0,rt,d)
-            call look2(motab22,taxys,10,n,taxs,1.d0,0.d0,rt,d)
+            call look2(motab22,taxyt,10,n,taxt,1.d0,0.d0,rth,d)
+            call look2(motab22,taxys,10,n,taxs,1.d0,0.d0,rtw,d)
          else if(law.ge.2023) then
-            call look2(motab23(1,1,law),taxyt,8,n,taxt,1d0,0d0,rt,d)
-            call look2(motab23(1,1,law),taxys,8,n,taxs,1d0,0d0,rt,d)
+            call look2(motab23(1,1,law),taxyt,8,n,taxt,1d0,0d0,rth,d)
+            call look2(motab23(1,1,law),taxys,8,n,taxs,1d0,0d0,rtw,d)
          endif
          if(law.eq.2022) then
             if(taxyt.le.111) taxt = 0.d0
             if(taxys.le.111) taxs = 0.d0
          endif
+         call pickrt(rt,rth,rtw,statax,taxt+taxs)
          if(taxt+taxs.lt.statax) statax = taxt + taxs
       endif      
       taxbc=statax

@@ -90,8 +90,9 @@ c Gifts are limited as on the federal Schedule A.
       if(law.ge.2025) saltlm=max(10000d0,40000d0-.3d0*max(0d0,
      &   c(2)-500000d0/sep))
       sttax = min(saltlm/sep,d(51)+d(52)+d(54)+d(55))
+      gifts=max(0d0,giftded(d,c)-c(235))
       xitded = c(230)+sttax
-     & +d(56)+c(236)+d(53)+giftded(d,c)+max(0d0,d(61)-.1d0*c(2))
+     & +d(56)+c(236)+d(53)+gifts+max(0d0,d(61)-.1d0*c(2))
       xitded = xitded+d(34)
       deduc = max(stded,xitded)
 

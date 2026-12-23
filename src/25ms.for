@@ -87,10 +87,11 @@ c SS benefits and pensions are not taxable in MS
       else                                                                      
          agi = agi + (d(91)-c(79))                                      
       endif                                                                     
+c Form 80-105 has no adjustment for federal line 10b gifts.
+      agi=agi+c(235)
 c 2020 CARES Act                                                                
       if(law.eq.2020) then                                                      
          agi = agi + d(82) - c(78)                                      
-         if(c(26).lt.1.d0) agi = agi + c(235)
       endif                  
 c Exemptions                                                                    
       if(mst.ne.1) then                                                         
@@ -258,6 +259,8 @@ c Schedule of Tax Computation in form 80-100
 c AGI                                                                           
 c Form 80-105 takes the full current loss (Notice 80-19-001).
       agi=c(2)-c(226)+divexc(d,c,law)-d(22)-d(20)-d(72)-c(79)
+c Option 79 can pair 2020's line 10b gift with a later state year.
+      agi=agi+c(235)
 c Option 79 can pair a 2011-12 federal return with the 50% limit.
       if(in(int(d(101)),2011,2012)) agi=agi+c(214)-.5d0*c(175)
       d20=d(20)

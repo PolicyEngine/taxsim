@@ -417,7 +417,7 @@ c Sec. 6066 counts taxes paid and 24% of rent from 1987.
 c Sec. 6066 counts taxes paid and 20% of rent from 1991.
           ptax = d51 + .20*d(160)
           pcred = twn(ptax-frac*d(159),0.0d0,1350.0d0)                       
-          if(d(159).gt.45000.)  pcred = 0.                                   
+          if(anint(d(159)).gt.45000d0) pcred = 0.
       else if(law.ge.1995) then                                                 
 c Renter's Rebate Claim                                                         
           ptax = .21*d(160)                                                  
@@ -426,22 +426,20 @@ c Renter's Rebate Claim
      &    d(91)+max(0.0d0,c(8))+max(0.0d0,d(21))+d(22)-           
      &    socsec(d,c,law)+max(0.0d0,d(12)+d(14)-10000)
           if(law.le.1997.and.d(9).gt.0.) then                                
-             frac = tablki(tab95,ntab(law),vthy,d)                           
-             if(vthy.le.44000.) then                                            
-                pcred = twn(ptax-frac*vthy,0.0d0,1500.0d0)                      
-             else if(vthy.gt.44000..and.vthy.le.47000.)then                     
-                pcred = 1500.-.5*(vthy-44000.)                                  
-             endif                                                              
-c          else if(law.ge.1998.and.law.le.2020) then                                             
-          else if(in(law,1998,1999)) then                                             
-c code commented out to conform to mrh. can't confirm calculation.
-c does not have to be over 62 y.o. (?) 1998+                                    
-             if(law.le.2005) frac=tablki(tab98,ntab(law),vthy,d)             
-             if(law.ge.2006) frac=tablki(tab06,ntab(law),vthy,d)             
+c Schedule HI-144 deducts $100 per personal exemption from 1996.
+             if(law.ge.1996) vthy=max(0d0,vthy-100d0*c(68))
+             frac = tablki(tab95,ntab(law),vthy,d)
+c From $44,000 of income the phaseout lowers the cap.
+             pcred=twn(ptax-frac*vthy,0d0,1500d0)
+             cap=max(0d0,1500d0-.5d0*max(0d0,vthy-44000d0))
+             pcred=min(pcred,cap)
+          else if(in(law,1998,1999)) then
+             frac=tablki(tab98,ntab(law),vthy,d)
              pcred = max(ptax-frac*vthy,0.0d0)
-          else if(law.eq.2020) then
+c Leave 2000-2018 off pending year-specific renter rules.
+          else if(in(law,2019,2020)) then
 c Act 160 of 2020 sec. 9 applies the new renter credit starting in 2021.
-c 2020 keeps 32 V.S.A. secs. 6061(5), 6062(c), 6066(b), and 6067
+c 2019-20 use 32 V.S.A. secs. 6061(5), 6062(c), 6066(b), and 6067
 c (Form PR-141 / Schedule HI-144): 21% of rent less 2%/4.5%/5% of
 c household income up to $47,000, capped at $3,000; dependents barred.
              mill=0d0
@@ -515,7 +513,7 @@ c Rounding decides only the side of $25,000, not the rate within it.
           else if (law.ge.2021) then 
              pcred=0d0                            
           endif                                                                 
-          if(law.ne.2020.and.vthy.gt.47000.) pcred = 0.
+          if(law.le.1999.and.anint(vthy).gt.47000d0) pcred = 0.
 
       endif
 c property tax credit is applied to on income tax forms, but 

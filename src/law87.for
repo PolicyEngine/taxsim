@@ -59,7 +59,7 @@ c Real property taxes paid before the itemized inputs are cleared.
      &comadd2(2),ssmtax,c254,eicinc
 c 09.07.2016 please do not change the name c150 in law87                        
       dimension d(255),eapct(2001:last),exclds(1990:last)                    
-      dimension bbrack(3,1987:last),almsep(1990:last),amtsep(1990:last)         
+      dimension bbrack(3,1987:last),almsep(1988:last),amtsep(1988:last)
       dimension pinta(1987:1991),almspf(2013:last)
       dimension zbrmin(1987:last),
      & phctcm(2018:last),phctch(2018:last)                                      
@@ -125,14 +125,14 @@ c phout is unused
      &     2*6700.d0,6800.d0,  6950.d0,7150.d0,7250.d0,7400.d0,7400.d0,         
      &       7500.d0,7600.d0,  7700.d0,7800.d0,7900.d0,3*8200.d0/                       
       data almsep/                                                              
-     &     3* 20000.d0, 8* 22500.d0, 2* 24500.d0, 3* 29000.d0,                  
+     &     5* 20000.d0, 8* 22500.d0, 2* 24500.d0, 3* 29000.d0,
      &        31275.d0,    33125.d0,    34975.d0,    35475.d0,                  
      &        36225.d0,    37225.d0,    39375.d0,    40400.d0,                  
      &        41050.d0,    41700.d0,    41900.d0,    42250.d0,                  
      &        54700.d0,    55850.d0,    56700.d0,    57300.d0,
      &        59050.d0,    63250.d0,    66650.d0/                  
       data amtsep/                                                              
-     &     3*155000.d0, 8*165000.d0, 2*173000.d0, 3*191000.d0,                  
+     &     5*155000.d0, 8*165000.d0, 2*173000.d0, 3*191000.d0,
      &       200100.d0,   207500.d0,   214900.d0,   216900.d0,                  
      &       219900.d0,   223900.d0,   232500.d0,   238550.d0,                  
      &       242450.d0,   246250.d0,   247450.d0,   249450.d0,                  
@@ -182,8 +182,8 @@ c Schedule L includes qualified new motor vehicle taxes.
         if(in(lawyr,2009,2010)) autosd=max(0d0,d(55))
         if(lawyr.ge.1998) hplm = hopelm(lawyr)                                  
         if(lawyr.ge.1990) exds = exclds(lawyr)                                  
-        if(lawyr.ge.1990) almspr = almsep(lawyr)                                
-        if(lawyr.ge.1990) amtsp = amtsep(lawyr)                                 
+        if(lawyr.ge.1988) almspr = almsep(lawyr)
+        if(lawyr.ge.1988) amtsp = amtsep(lawyr)
       else                                                                      
         exema  = exem(lawend)*xndx/xndxa(lawend)                                
         zbrmia = zbrmin(lawend)*xndx/xndxa(lawend)                              
@@ -1153,10 +1153,10 @@ c Alternative tax net operating loss deduction
             alminy = max(0.0d0,alminy - d(166))                              
        endif                                                                    
       endif                                                                     
-c Separate return: additional income 1990 +. Wisconsin's Schedule
-c MT starts from the amount before it.
+c PL 100-647 sec. 1007(a)(3) applies from calendar 1988.
+c Wisconsin Schedule MT starts before this addition.
       amtadd=0d0
-      if(lawyr.ge.1990.and.sepret.eq.2) then
+      if(lawyr.ge.1988.and.sepret.eq.2) then
         amtadd = min(almspr,.25d0*max(0.0d0,alminy-amtsp))
         alminy = alminy+amtadd
       endif

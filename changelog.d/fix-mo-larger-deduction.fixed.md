@@ -1,1 +1,1 @@
-Missouri now allows the larger deduction for federal itemizers from 2013, deducts federal add-on minimum tax for 1977–1982, and rounds each spouse’s income separately for federal deduction rates from 2019 in options 88 and 30.
+Missouri now allows the larger deduction for federal itemizers from 2013 and deducts the federal add-on minimum tax of 1977–1982.

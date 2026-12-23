@@ -431,7 +431,8 @@ c Schedule HI-144 deducts $100 per personal exemption from 1996.
              frac = tablki(tab95,ntab(law),vthy,d)
 c From $44,000 of income the phaseout lowers the cap.
              pcred=twn(ptax-frac*vthy,0d0,1500d0)
-             pcred=min(pcred,1500d0-.5d0*max(0d0,vthy-44000d0))
+             cap=max(0d0,1500d0-.5d0*max(0d0,vthy-44000d0))
+             pcred=min(pcred,cap)
           else if(in(law,1998,1999)) then
              frac=tablki(tab98,ntab(law),vthy,d)
              pcred = max(ptax-frac*vthy,0.0d0)

@@ -202,6 +202,7 @@ c IT-196-I line 40 worksheet, single, joint, head, separate.
 
       d=input
       mst=int(d(2))
+      if(law.ge.1987) mst=mstsurv(mst)
       i49=int(extnd(49))
 c Keep federal option 49 exclusions on non-restored inputs.
       if(i49.gt.0.and.i49.le.255.and.i49.ne.85.and.i49.ne.86
@@ -771,7 +772,7 @@ c input lines. Subsequent fractions use whole-dollar operands.
 
       exact=int(extnd(88)).gt.0
       mst=d(2)
-      m=int(filing(mst,1.,2.,3.,4.))
+      m=int(filing(mstsurv(mst),1.,2.,3.,4.))
       sep=d(3)
       hy = max(0d0,c(2)+d(91)-c(79)+d(41))
 c Pension Exclusion (NY Tax Law 612(c)(3-a), IT-201 line 29:

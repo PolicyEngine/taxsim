@@ -68,10 +68,10 @@ c its last dollar ($11,000-11,999), so the next starts at $12,000.
       data tab81/2d3,0d0,3d3,.006d0,4d3,.016d0,5d3,.024d0,
      &     6d3,.028d0,7d3,.032d0,8d3,.035d0,9d3,.039d0,
      &     1d4,.042d0,11d3,.045d0,12d3,.048d0,1d20,.05d0/
-c MCA 15-30-2340(5). Start the next band one cent after
-c each inclusive interior endpoint.
-      data exact/35000d0,1d0,37500.01d0,.4d0,40000.01d0,.3d0,
-     &           42500.01d0,.2d0,45000d0,.1d0,1d20,0d0/
+c MCA 15-30-2340(5). Each band starts at a whole dollar ($37,501).
+c Form 2EC has no cents.
+      data exact/35000d0,1d0,37501d0,.4d0,40001d0,.3d0,
+     &           42501d0,.2d0,45000d0,.1d0,1d20,0d0/
                                                                                 
       data tabt/0.d0,1.d0,0.d0,2.d0,0.d0,3.d0,0.d0,4.d0,0.d0,5.d0,              
      & 0.d0,6.d0,1.e20,6.9d0/
@@ -620,13 +620,13 @@ c        make itemization decision when filing separately
             taxh = taxhi
             taxw = taxwi
          endif
-c All brackets have positive rates. If only one column pays
-c tax, report its selected bracket, or the joint rate when
-c filing jointly. Otherwise preserve the last lookup.
-         if((taxh.gt.0d0).neqv.(taxw.gt.0d0)) then
-            if(taxh+taxw.ge.statax) then
-               rt=rtjoint
-            else if(taxh.gt.0d0) then
+c Report the joint rate when filing jointly. With separate columns
+c the last lookup is the wife's itemized rate. If only one column
+c pays tax, report that column's.
+         if(taxh+taxw.ge.statax) then
+            rt=rtjoint
+         else if((taxh.gt.0d0).neqv.(taxw.gt.0d0)) then
+            if(taxh.gt.0d0) then
                rt=merge(rthi,rths,items.eq.1)
             else if(items.eq.0) then
                rt=rtws
@@ -683,13 +683,16 @@ c Household income still includes items omitted from federal AGI.
            prc1=tablki(tab81,12,hy81,d)
            pcred=min(max(ptax-hy81*prc1,0d0),150d0)
         elseif(law.ge.1983) then                                                
-           hy1 = max(0.d0,hy-pmax(law))
-c prc1 -- Household Income Reduction Table                                      
+c Form 2EC has no cents, so option 88 rounds household income to
+c choose a band. The credit itself keeps the cents.
 c Only the smooth table uses the historical interpolation knots.
-c The 1981 table has the same rates and exact band starts.
+           hyform=hy
+           if(int(extnd(88)).gt.0) hyform=anint(hy+1d-6)
+           hy1=max(0d0,hy-pmax(law))
+c prc1 -- Household Income Reduction Table
            if(int(extnd(88)).gt.0) then
               hy1=wcent(hy1,d)
-              prc1=tablki(tab81,12,hy1,d)
+              prc1=tablki(tab81,12,hyform-pmax(law),d)
            else
               prc1=tablki(tabred,12,hy1,d)
            endif
@@ -699,11 +702,11 @@ c The 1981 table has the same rates and exact band starts.
            else            
               pcred = min(pcrdmaxa(law),max(0.d0,ptax - hynet))
 c if hy>=35000,a person doesn't qualify for elderly/renter credit in 1998       
-              if(law.eq.1998.and.hy.ge.35000) pcred = 0.                          
+              if(law.eq.1998.and.hyform.ge.35000) pcred = 0.                          
 c prc2 -- Credit Multiplier Table 1999+                                        
               prc2=1d0
               if(int(extnd(88)).gt.0) then
-                 prc2=tablki(exact,6,wcent(hy,d),d)
+                 prc2=tablki(exact,6,hyform,d)
               else if(hy.ge.35000d0) then
                  prc2=tablk2(ptab,7,hy,d)
               endif
@@ -816,7 +819,7 @@ c        ydiff < x
       double precision line5,line6,line7,line9
       dimension d(255),c(255)
       dimension tab(3,2,3,2024:last),cgthres(3,2024:last)
-      dimension hirt(2,12),cmt(2,6),exact(2,6)
+      dimension hirt(2,12),exact(2,6)
       dimension xmp(2024:last)
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
      &earncr,credit,rt,taxbc,rebate,solcrd,ctc,gcred,amt,fedtax,
@@ -845,14 +848,10 @@ c Household Income Reduction Table (Form 2 instructions)
      &  8000d0,.035d0,  9000d0,.039d0, 10000d0,.042d0,
      & 11000d0,.045d0, 12000d0,.048d0,  1.d20,.050d0/
         
-c MCA 15-30-2340(5). Start the next band one cent after
-c each inclusive interior endpoint.
-      data exact/35000d0,1d0,37500.01d0,.4d0,40000.01d0,.3d0,
-     &           42500.01d0,.2d0,45000d0,.1d0,1d20,0d0/
-c Credit Multiplier Table (Form 2 instructions)
-       data cmt/
-     & 35000d0,1.d0, 37500d0,.4d0, 40000d0,.3d0,
-     & 42500d0,.2d0, 44999d0,.1d0,    1d20,0d0/
+c MCA 15-30-2340(5). Each band starts at a whole dollar ($37,501).
+c Form 2EC has no cents.
+      data exact/35000d0,1d0,37501d0,.4d0,40001d0,.3d0,
+     &           42501d0,.2d0,45000d0,.1d0,1d20,0d0/
 
       agi=c(2)
       
@@ -914,23 +913,16 @@ c lower rate on gains less than brk1.
 c Property/Rent Credit (Schedule 2EC)
       if(int(extnd(30)).eq.1) then 
          isold=d(205).ge.62.or.d(206).ge.62.or.d(9).gt.0
-         if(isold.and.hy.lt.45000d0) then
-            a20=hy-12600d0 
-            if(int(extnd(88)).gt.0) then
-               a20=wcent(a20,d)
-               hirate=tablki(hirt,12,a20,d)
-            else
-c Preserve the original smooth knots ($1,999, $2,999, ...).
-               hirate=tablki(hirt,12,a20+1d0,d)
-            endif
-            hinet=hirate*max(0d0,a20)
+c Option 30 sets option 88. The form has no cents, so round
+c household income to choose a band.
+         flate=stflate(d)
+         hyform=anint(hy*flate+1d-6)/flate
+         if(isold.and.hyform.lt.45000d0) then
+            hirate=tablki(hirt,12,hyform-12600d0,d)
+            hinet=hirate*max(0d0,wcent(hy-12600d0,d))
             ptax=d(51)+.15*rent
             precrd=max(0d0,min(ptax-hinet,1150d0)) 
-            if(int(extnd(88)).gt.0) then
-               cm=tablki(exact,6,wcent(hy,d),d)
-            else
-               cm=tablki(cmt,6,hy,d)
-            endif
+            cm=tablki(exact,6,hyform,d)
             pcred=precrd*cm
          else
             pcred=0d0

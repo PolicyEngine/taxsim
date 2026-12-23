@@ -109,6 +109,8 @@ c "exemption allowance is" in instructions
       data xmp/6*600.0d0,700.0d0,3*800.0d0,38*2000.0d0,las*2000.d0/                      
       data surtax/ 1.090d0, 1.120d0, 1.060d0/                                   
       mst = int(d(2))                                                        
+c Section 11-21-16(c) adds an exemption without raising family size.
+      if(law.ge.1987.and.mst.eq.4) mst=mstsurv(mst)
       sep = 1                                                                   
       if(mst.eq.3.or.mst.eq.6) sep = 2                                          
       rt = 0.                                                                   
@@ -930,6 +932,7 @@ c family tax credit tables (start of phaseout) from form it140
 
 c "exemption allowance is" in instructions
       mst = int(d(2))                                                        
+      if(mst.eq.4) mst=mstsurv(mst)
       sep = 1                                                                   
       if(mst.eq.3.or.mst.eq.6) sep = 2                                          
       rt = 0.                                                                   

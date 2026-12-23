@@ -61,8 +61,8 @@ c      data tab19s/12500.d0,2.d0,50000.d0,4.d0,1.e20,6.d0
 c https://revenue.louisiana.gov/individualincometax
 c note that we have to subtract exemption from these thresholds.
        data tab09s/ 8000.d0,2.00d0, 45500.d0,4.00d0,1.d20,6.00d0/
-       data tab09m/16000.d0,2.00d0,910000.d0,4.00d0,1.d20,6.00d0/
-       data tab09h/ 8000.d0,2.00d0, 45500.d0,4.00d0,1.d20,6.00d0/
+       data tab09m/16000.d0,2.00d0,91000.d0,4.00d0,1.d20,6.00d0/
+       data tab09h/ 3500.d0,2.00d0, 41000.d0,4.00d0,1.d20,6.00d0/
        data tab22s/ 8000.d0,1.85d0, 45500.d0,3.50d0,1.d20,4.25d0/
        data tab22m/16000.d0,1.85d0, 91000.d0,3.50d0,1.d20,4.25d0/
        data tab22h/9000.d0,0.d0,12500.d0,1.85d0,914500.d0,3.50d0,
@@ -81,6 +81,8 @@ c Louisiana combines standard deduction and exemptions
      &             3*400.0d0,42*1000.0d0,1000.d0/                                       
       rt=0.                                                                     
       mst=int(d(2))                                                          
+c IT-540 boxes 2 and 5 share the joint table and allowance.
+      if(law.ge.2009.and.mst.eq.4) mst=mstsurv(mst)
       sep = 1                                                                   
       if(mst.eq.3.or.mst.eq.6) sep = 2                                          
 c AGI                                                                           
@@ -154,6 +156,7 @@ c      txp = d(7)
 c      if(mst.eq.4.or.mst.eq.7) txp = d(7)+1                                 
       txp = 1                                                                   
       if(mst.eq.2.or.mst.eq.4.or.mst.eq.7) txp = 2
+      if(d(2).eq.4.and.mst.eq.5) txp=2
       taxinc = max(0.0d0,taxinc - stxmp(law,txp))                               
       exemp = stxmp(law,txp)                                                    
 c tax calculation                                                               
@@ -197,10 +200,13 @@ c 2003+ , hoh
            if(law.ge.2022)
      & call look(tab22h,taxinc,3,n,statax,1.0d0,0.d0,rt,d)
 c     &  call tplus(tab22hp,taxinc,3,n,statax,1.d0,0.d0,rt,d)
-           statax=max(0.0d0,                                                    
-     &     statax-xmpd(law)*(.02*min(3.0d0,d(8)+d(9)+d(10))+           
-     & .03*min(1.0d0,max(0.0d0,d(8)+d(9)+d(10)-4))+                    
-     & .04*max(0.0d0,d(8)+d(9)+d(10)-5)))                              
+c From 2009 the fourth dependent straddles the 2% edge.
+           units=d(8)+d(9)+d(10)
+           first=4d0
+           if(law.ge.2009) first=3d0
+           statax=max(0d0,statax-xmpd(law)*(.02d0*min(3d0,units)
+     &       +.03d0*min(1d0,max(0d0,units-first))
+     &       +.04d0*max(0d0,units-first-1d0)))
           endif                                                                 
          endif                                                                  
       endif                                                                     

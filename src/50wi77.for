@@ -1081,7 +1081,7 @@ c Schedule MT, and 1987 Act 27: federal AMTI before the addition
 c for separate filers, plus Wisconsin's changes to AGI. Federal
 c AMTI already leaves out the state refund.
         alminy = c(69)+(agi-c(2))+refund
-        if(int(d(101)).ge.1990) alminy = alminy-amtadd
+        if(int(d(101)).ge.1988) alminy = alminy-amtadd
         if(mar.eq.1) then
           phsout = .25d0*max(0.0d0,alminy-almphs(law))
           alminy = alminy-max(0.0d0,alms(law)-phsout)

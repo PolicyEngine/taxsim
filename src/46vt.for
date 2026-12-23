@@ -431,13 +431,16 @@ c Apply the earnings ceiling to wages first, then Schedule SE.
             vthy=vthy-socsec(d,c,law)
           endif
           vthy=max(0d0,vthy)
+c Test the limits without the $.001 dividend.
+          vthyr=vthy
+          if(.not.ispuf) vthyr=vthy-min(.001d0,max(0d0,d(12)))
           if(law.le.1984) then
             cap=500d0
             if(law.lt.1981.and.vthy.ge.tab77(1,4)) then
               frac=tab77(2,5)
             else
               frac=tablki(tab77,ntab(law),vthy,d)
-              if(.not.overcent(tab77(1,6),vthy)) cap=0d0
+              if(.not.overcent(tab77(1,6),vthyr)) cap=0d0
             endif
           else if(law.le.1986) then
             cap=750d0
@@ -446,13 +449,12 @@ c Apply the earnings ceiling to wages first, then Schedule SE.
             else
               frac=tablki(tab86,ntab(law),vthy,d)
             endif
-            if(.not.overcent(tab85(1,8),vthy)) cap=0d0
+            if(.not.overcent(tab85(1,8),vthyr)) cap=0d0
           else
             frac=tablki(tab87,ntab(law),vthy,d)
             if(law.le.1990) ptax=d51+.24d0*d(160)
             cap=max(0d0,ptax)
-            vthyr=vthy
-            if(int(extnd(88)).eq.1) vthyr=anint(vthy)
+            if(int(extnd(88)).eq.1) vthyr=anint(vthyr)
             if(law.eq.1990) then
               cap=2000d0
               if(overcent(vthyr,60000d0)) cap=0d0
@@ -471,13 +473,22 @@ c Apply the earnings ceiling to wages first, then Schedule SE.
       else
 c Renter's Rebate Claim                                                         
           ptax = .21*d(160)                                                  
+c Each rental, S corporation and other activity counts if positive.
+          if(extnd(86).gt.0d0) then
+             sche=max(0.0d0,c(8))
+          else
+             prop79=d(79)
+             if(extnd(89).gt.0d0) prop79=prop79-d(211)-d(212)
+             sche=max(0.0d0,d(73))+sum(max(0.0d0,d(74:78)))+
+     &         max(0.0d0,prop79)+max(0.0d0,d(213))
+          endif
 c Business income counts by activity, less the tax on it. Interest
 c and dividends over 10000 count twice only from 2010.
           vthy = d(23)+d(11)+d(12)+d(14)+d(82)+
      &    max(0.0d0,d(17)-d(216))+max(0.0d0,d(216))+
      &    sum(max(0.0d0,d(211:212)))+sum(max(0.0d0,d(214:215)))+
      &    max(0.0d0,c(6))+d(20)+d(72)+
-     &    d(91)+max(0.0d0,c(8))+max(0.0d0,d(21))+d(22)-
+     &    d(91)+sche+max(0.0d0,d(21))+d(22)-
      &    socsec(d,c,law)
           vthy=max(0.0d0,vthy)
           if(law.le.1997.and.d(105).le.0) then
@@ -503,14 +514,6 @@ c 32 V.S.A. 6061(5)(A) (Act 143 of 2012 sec. 10) nets sole-proprietor
 c gains and losses (HI-144 line i), but keeps rental/royalty (line l)
 c and K-1/S-corp/farm gains (line m) floored separately at zero.
              d17=d(17)+d(211)+d(212)+d(214)+d(215)
-             if(extnd(86).gt.0d0) then
-                sche=max(0.0d0,c(8))
-             else
-                prop79=d(79)
-                if(extnd(89).gt.0d0) prop79=prop79-d(211)-d(212)
-                sche=max(0.0d0,d(73))+sum(max(0.0d0,d(74:78)))+
-     &               max(0.0d0,prop79)+max(0.0d0,d(213))
-             endif
              if(int(d(101)).eq.law.and.extnd(87).le.0d0) then
                 vtfica=c(190)
              else

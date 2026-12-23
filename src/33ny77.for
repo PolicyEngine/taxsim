@@ -521,8 +521,8 @@ c tax rates for NY State Tax
       dimension tab21m(2,10), tab21s(2,10), tab21h(2,10),tab21(2,10)            
       dimension tab22(2,9,3),tab23(2,9,3)                                                                          
       dimension ed(2001:last),perc(2001:last)
-      double precision max78(2,3),max80(2,4),max81(2,5),max85(2,6),             
-     & max86(2,6)
+      double precision max78(2,4),max79(2,3),max80(2,4),max81(2,5)
+      double precision max85(2,6),max86(2,6)
       dimension stdr(1977:1984),stdmax(1977:1984)                               
       dimension stdm(1977:last),stds(1977:last),stdh(1977:last),                
      & stdd(1987:last)                                                          
@@ -829,8 +829,11 @@ c 2022
      &      5000.0d0,  65.0d0 ,   6000.0d0,50.0d0,   7000.0d0, 40.0d0,          
      &     25000.0d0,  35.0d0 ,      1.e20,  .0d0/                              
 c  not                                                                          
-      data max78/                                                               
-     &     21000.0d0,    .0d0 ,  23000.0d0, 1.0d0,      1.e20,  2.0d0/          
+      data max78/
+     &     21000.0d0,    .0d0 ,  23000.0d0, 1.0d0,  30000.0d0,  2.0d0,
+     &         1.e20,   3.0d0/
+      data max79/
+     &     21000.0d0,    .0d0 ,  23000.0d0, 1.0d0,      1.e20,  2.0d0/
       data max80/                                                               
      &     19000.0d0,    .0d0 ,  21000.0d0, 1.0d0,  23000.0d0,  2.0d0,          
      &         1.e20,   3.0d0/                                                  
@@ -903,8 +906,10 @@ c Chapter 103 of the Laws of 1981 first applies in 1982.
          pensub=min(pension,20000d0)
       endif
       agi=agi-d(22)-pensub
-      if(law.eq.1977)  agi=agi+(.2*max(0.0d0,c(5)))                        
-      if(law.ge.1978.and.law.le.1982)agi=agi+(.1*max(0.0d0,c(5)))          
+c Tax Law 612(b)(11) taxed 60% of a 1977 long-term gain and 50% of
+c one from 1978 to 1981 (TSB-M-78(20)I, TSB-M-81(14)I).
+      if(law.eq.1977) agi=agi+c(7)/5d0
+      if(in(law,1978,1981)) agi=agi+c(7)/6d0
       if(law.ge.1984)agi=agi-c(79) 
 
 c Standard Deduction ----------------                                           
@@ -1369,42 +1374,66 @@ c IT-201 line 52 tax on the joint family adjustment
       if(famded.gt.0)                                                           
      & call look(famtab,famded,4,n,famtax,1.0d00,0.0d0,frt,d)                
       statax = statax + famtax    
+c New York items of tax preference, 1977-86: other than capital
+c gains (otherp), and the federal gain deduction (gainp), less a
+c fifth before 1982 (Tax Law 622(b)(4), TSB-M-78(20)I and 81(14)I).
+      otherp=0d0
+      gainp=0d0
+      if(in(law,1977,1986)) then
+         gainp=c(7)
+         if(law.le.1981) gainp=.8d0*c(7)
+         if(i49.ne.81) otherp=otherp+d(81)
+         if(i49.ne.83) otherp=otherp+d(83)
+         if(i49.ne.88) otherp=otherp+d(88)
+         if(i49.ne.89) otherp=otherp+d(89)
+         if(i49.ne.116) otherp=otherp+d(116)
+c The dividend exclusion counts from 1983 (IT-220 line 1).
+         if(law.ge.1983.and.i49.ne.12)
+     &      otherp=otherp+max(0d0,d(12)-eicdiv()-c(4))
+c Adjusted itemized deductions counted through 1982. A reported
+c total d(81) already has them. From 1980 restore disallowed
+c income tax to AGI before the 60% limit (Tax Law 622(b)(5),
+c TSB-M-80(11)I), keeping both bases nonnegative.
+         if(law.le.1982.and.d(101).le.1982.and.d(81).le.0d0) then
+            restored=0d0
+            if(law.ge.1980) then
+               sttax=max(0d0,d(50))
+               if(i49.eq.50) sttax=0d0
+               restored=min(sttax,max(0d0,c(168)+sttax))
+            endif
+            otherp=otherp+max(0d0,c(35)-.6d0*restored)
+         endif
+      endif
 c Maximum Tax on personal service income  ONLY for 1978-1986                    
       save = 0.                                                                 
       if(law.ge.1978.and.law.le.1986) then                                      
-c TSB-M-81(18)I. Count only income included in NY AGI.
+c TSB-M-80(6)I and 81(18)I. Count only income in NY AGI.
 c Apply option 49 before replacing gross pensions.
         dbasis=d
-        if(law.ge.1982) then
-           if(i49.ge.1.and.i49.le.255) dbasis(i49)=0d0
-           dbasis(20)=pension-pensub
-           dbasis(72)=0d0
-        endif
+        if(i49.ge.1.and.i49.le.255) dbasis(i49)=0d0
+        dbasis(20)=pension-pensub
+        dbasis(72)=0d0
         psinc=max(dbasis(94),dbasis(11)+dbasis(17)+dbasis(20)
      &     +dbasis(72)+.3d0*(dbasis(75)+dbasis(79)-dbasis(80)),0d0)
         psinc=max(0d0,psinc-dbasis(26)-c(12)-c(14))
+c IT-250 line 2 takes off the deduction for working couples.
+        if(law.ge.1982.and.d(101).le.1986) psinc=max(0d0,psinc-c(32))
 c                                                                               
         percen = 0.                                                             
         if(agi.gt.0) percen = min(1.d0,psinc/agi)                               
 c IT-250 lines 6 and 8 use IT-201 line 50 after the 1985-86
 c family adjustment. The separate tax on line 52 is unchanged.
         pstinc=percen*(taxy-famded)
-        prefny=max(dbasis(81),c(36))
-c Tax Law 622(b)(5), TSB-M-80(11)I. Restore disallowed income
-c tax to AGI before applying the 60% limit, keeping both bases
-c nonnegative. In 1982 Form 6251 still supplies the adjusted
-c deduction c(35), but there is no Form 4726 total in c(36).
-        if(in(law,1980,1982)) then
-           if(law.eq.1982) prefny=max(0d0,dbasis(81))+c(35)
-           sttax=max(0d0,d(50))
-           if(int(extnd(49)).eq.50) sttax=0d0
-           restored=min(sttax,max(0d0,c(168)+sttax))
-           prefny=max(dbasis(81),prefny-min(c(35),.6d0*restored))
-        endif
+c Capital gains were an item here through 1980 (Tax Law
+c 603-A(c)(2), TSB-M-78(14)I and 81(12)I).
+        prefny=otherp
+        if(law.le.1980) prefny=otherp+gainp
         pstinc=max(0d0,pstinc-prefny)
 c     subtract the 'extra' tax on personal income over a certain level          
-        if(law.eq.1978.or.law.eq.1979) then                                     
-          call look(max78,pstinc,3,n,save,1.0d00,0.0d0,psrt,d)               
+        if(law.eq.1978) then
+          call look(max78,pstinc,4,n,save,1.0d00,0.0d0,psrt,d)
+        else if(law.eq.1979) then
+          call look(max79,pstinc,3,n,save,1.0d00,0.0d0,psrt,d)
         else if(law.eq.1980) then                                               
           call look(max80,pstinc,4,n,save,1.0d00,0.0d0,psrt,d)               
         else if(law.ge.1981.and.law.le.1984) then                               
@@ -1591,19 +1620,9 @@ c 2021 IT-214. Claimable dependents remain ineligible.
       if(law.eq.2021.and.d(105).gt.0) pcred=0d0
 
       amt=0d0
-      if(in(law,1978,1986)) then
-c IT-220 lines 1-2. Tax Law 622(b)(4) takes a fifth off the gain
-c item before 1982 (TSB-M-78(20)I, TSB-M-81(14)I). The dividend
-c exclusion counts from 1983.
-         hhpref=c(7)
-         if(law.le.1981) hhpref=.8d0*c(7)
-         if(i49.ne.81) hhpref=hhpref+d(81)
-         if(i49.ne.83) hhpref=hhpref+d(83)
-         if(i49.ne.88) hhpref=hhpref+d(88)
-         if(i49.ne.89) hhpref=hhpref+d(89)
-         if(i49.ne.116) hhpref=hhpref+d(116)
-         if(law.ge.1983.and.i49.ne.12)
-     &      hhpref=hhpref+max(0d0,d(12)-eicdiv()-c(4))
+      if(in(law,1977,1986)) then
+c IT-220 lines 1-2.
+         hhpref=gainp+otherp
 c Lines 22-28. IT-201 line 53 less care and property credits.
 c The household credit on line 54 does not reduce this offset.
          hhtax=max(0d0,taxbc-chcr-pcred)
@@ -1611,7 +1630,7 @@ c The household credit on line 54 does not reduce this offset.
          amt=.06d0*xtinc
 c The household credit's test adds minimum taxable income to NY
 c income. In 1986 separate filers combine both spouses' exemptions.
-         if(int(d(105)).ne.1) then
+         if(law.ge.1978.and.int(d(105)).ne.1) then
             hhagi=agi+xtinc
             ih=int(c(68))
             if(law.le.1985) then
@@ -1862,8 +1881,8 @@ c there is a difference between 1994 code and 1997 code for 'xtinc' place
 c this diff gives diff in the results for minimum income tax                    
 c    ded - specific deduction                                                   
 c IT-220 repealed from 2014 (Laws of 2014, Ch. 59, Part J).
-c For 1978-86 use the IT-220 computed with the household credit.
-      if(law.le.2013.and..not.in(law,1978,1986)) then
+c For 1977-86 use the IT-220 computed with the household credit.
+      if(law.le.2013.and..not.in(law,1977,1986)) then
          ded=5000.d0/sep
          xtinc=max(0d0,d(81)+d(83)+d(88)+d(89)+d(116)-ded-statax)
          amt=.06d0*xtinc

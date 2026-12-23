@@ -1,0 +1,13 @@
+# Former HRS 235-53(b)(4)(B), 1982-86: when either spouse itemizes, a separate filer adds back the unused zero bracket amount.
+taxsimid,year,state,mstat,page,sage,depx,pwages,mortgage,idtl,opt1,opt1v,opt2,opt2v
+1,1984,12,6,45,0,0,2000,0,2,51,2,88,1
+2,1984,12,6,45,0,0,3500,0,2,51,2,88,1
+3,1984,12,6,45,0,0,3500,0,2,51,2,0,0
+4,1984,12,6,45,0,0,5500,0,2,51,2,88,1
+5,1984,12,6,45,0,0,5500,0,2,51,2,0,0
+6,1986,12,6,45,0,0,3500,0,2,51,2,88,1
+# The $300 of interest and the state tax together are over $500, so nothing is added back.
+7,1984,12,6,45,0,0,20000,300,2,51,2,88,1
+# Controls: the spouse takes the zero bracket amount, and the standard deduction of 1987.
+8,1984,12,6,45,0,0,3500,0,2,0,0,88,1
+9,1987,12,6,45,0,0,3500,0,2,51,2,88,1

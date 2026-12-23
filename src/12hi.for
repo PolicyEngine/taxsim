@@ -3,7 +3,7 @@ c stded for 2024 from str 12jun2024,xmp,rtab guessed
       implicit double precision (A-H,O-Z)               
       parameter(last=2025,las=1)                        
       integer sep                                                               
-      logical in,hirentok,joint
+      logical in,hirentok,joint,hidep86
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
      &earncr,credit,rt,taxbc,rebate,solcrd,ctc,gcred,amt,fedtax,
      &rcred,refcrd,taxinh,taxinw,stath,statw
@@ -240,6 +240,9 @@ c divorced papers finalized after Jan 1,2019
 c      if(law.ge.2019) agi = agi - d(23)                                     
 c EXEMPTIONS                    
       exemp=(d(7)+d(8)+d(9))*xmp(law)                                  
+c Act 239 (1987) sec. 15 ended a dependent's own exemption.
+      hidep86=in(law,1982,1986).and.d(105).gt.0d0
+      if(hidep86.and.d(7).eq.0d0) exemp=exemp+xmp(law)
       exema = exemp          
 c 2009-2015 personal exemption phaseout                                         
       if(law.ge.2009.and.law.le.2015) then                                      
@@ -269,7 +272,7 @@ c disability exemption is exclusive of other exemptions
         if(n10.eq.1.and.n9.eq.2)exemp=9080.                                     
         if(n10.eq.1.and.n9.eq.1)exemp=8040.                                     
       endif                                                                     
-      if(d(105).gt.0.d0) exemp = 0.d0                                        
+      if(d(105).gt.0.d0.and..not.hidep86) exemp = 0.d0
 c DEDUCTIONS                                                                    
       stded=std(law,mrate)
       if(law.eq.1980) stded=min(max(0.0d0,.1*agi),stded)                        
@@ -338,7 +341,12 @@ c N-11 allows an extra cash deduction only for 2021.
          cashded=max(0d0,min(casmax,cash)-c(235))
          agi=agi-cashded
       endif
-      taxinc=max(0.0d0,agi - exemp - deduc)
+c Former HRS 235-53(b)(4)(B): a separate filer whose spouse
+c itemizes adds back the unused zero bracket amount.
+      unzba=0d0
+      if(zba.gt.0d0.and.sep.eq.2.and.int(extnd(51)).eq.2
+     &   .and.d(4).eq.-1d0) unzba=max(0d0,zba-max(0d0,c(30)))
+      taxinc=max(0.0d0,agi - exemp - deduc + unzba)
       taxy=max(0d0,taxinc-zba)
       if (mrate.eq.4.or.mrate.eq.7) then
              if(law.le.1986)then                                                
@@ -395,7 +403,7 @@ c N-11 allows an extra cash deduction only for 2021.
              endif                                                              
              if(joint)statax=statax*2.
       endif     
-c The 1982-86 tables print a zero rate up to the zero bracket.
+c The 1982-86 tables print no tax up to the zero bracket.
       if(taxinc.lt.zba) rt=0d0
 c Net the gains included in AGI before nlaw restored option 49.
       altcg=d(70)

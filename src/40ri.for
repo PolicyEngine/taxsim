@@ -231,22 +231,23 @@ c since ten of the twelve birth months qualify. Option 30 takes 66.
             if(fagi-tssi(iss,law).lt.-agitol) agi=agi-c(79)
          endif
       endif
-c No retirement income subtraction before 2017
-      subt=0d0
-      subs=0d0
-      if(law.ge.2017) then                                                      
-c Schedule M requires federal AGI strictly below the income limit.
-         if(fagi-pen4ann(im1(d(7)),law).lt.-agitol) then
-            pension=d(20)+d(72)
-            call penalloc(d,pension,66,pent,pens)
-            subt=min(pent,retlim(law))
-            subs=min(pens,retlim(law))
-         else
-            subt=0
-            subs=0   
-         endif 
-      endif              
-      agi = agi-(subt+subs)
+c Schedule M pension modification. See doc/ri-pension-age.md.
+      if(law.ge.2017) then
+         penagilim=pen4ann(im1(d(7)),law)
+         if(sep.eq.2.and.(law.eq.2021.or.in(law,2018,2019)))
+     &      penagilim=penagilim+25d0
+         if(fagi-penagilim.lt.-agitol) then
+c The same ages as for Social Security, above.
+            penage=66d0
+            if(law.eq.2021.and.extnd(30).le.0) penage=66d0+2d0/12d0
+c One $15,000 cap for each eligible spouse.
+            nqual=0
+            if(d(205).ge.penage.or.d(205).eq.66d0) nqual=1
+            if(mst.eq.2.and.(d(206).ge.penage.or.d(206).eq.66d0))
+     &         nqual=nqual+1
+            if(nqual.gt.0) agi=agi-min(d(20)+d(72),nqual*retlim(law))
+         endif
+      endif
 c 2009 unemployment compensation is taxed in full                               
       if(law.eq.2009) agi = agi - c(78) + d(82)                         
 c 2020 CARES Act              

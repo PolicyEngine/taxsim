@@ -263,6 +263,9 @@ c Itemized Deductions
          endif                                                                  
          asset = min(.3*agix,asset)                                             
          char = max(0.0d0,min(alim50,cash+asset))                               
+c In 2019 lines 14-16 are the gifts allowed on the federal
+c return, limited by federal AGI (IA 1040 instructions, p. 48).
+         if(law.eq.2019) char=c(23)
          tmisc = max(0.0d0,d(63)-.02*agix)                                   
          edical = max(0.0d0,d(47)+d(48)+d(49)-.1*agix)                 
          casu = max(0.0d0,max(0.0d0,d(61)-100.)-.1*agix)                     
@@ -291,8 +294,8 @@ c Lines 14-17. c(23) includes elected 2020-21 cash gifts.
 c IA 1040 line 24 already accounts for federal line 10b in 2020.
          char = c(23)
          if(law.eq.2020) char = max(0d0,char-c(235))
-c In 2022 law87 limits combined gifts to 50% and property to
-c 30%. Cash alone can reach 60% (IRS Pub. 526, Worksheet 2).
+c In 2022 cash alone can reach 60% (Pub. 526, Worksheet 2), also
+c after a federal standard trial.
          if(law.eq.2022) char = max(char,min(d(58),.6d0*agix))
 c Line 18 follows Form 4684. As in law87, count d(53) once
 c and keep allowed gambling losses within d(66) on line 19.

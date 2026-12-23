@@ -190,7 +190,7 @@ c Line 5 excludes the property taxes in uncapped federal SALT.
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       double precision input(255)
       dimension d(255),c(255)
-      double precision nyagi,nyratio,nytol
+      double precision nyagi,nyratio,nytol,nygift
       logical exact
 c IT-196-I line 40 worksheet, single, joint, head, separate.
       dimension threshold(4,2018:2025)
@@ -215,7 +215,7 @@ c Keep federal option 49 exclusions on non-restored inputs.
 c IT-196 line 19 starts with allowable Schedule A gifts. Even
 c with the 2020-21 cash election, total gifts cannot exceed AGI.
       agix=max(0d0,fagi)
-      gifts=min(c(23),agix)
+      gifts=nygift(c(23),agix,law)
 
 c Tax Law 615(f). IT-201-I and IT-196-I Worksheets 3 and 4
 c round each $50,000 fraction to four places under option 88.
@@ -641,6 +641,7 @@ c numerator with the half point in dollars, then round ties up.
 
       subroutine nytax22(d,c,statax,law,propcr)
       implicit double precision(a-h,o-z)
+      double precision nygift
 
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
@@ -932,7 +933,7 @@ c federal years pair cleanly with NY IT-196.
          else
             rdint=whole(dint,abs(dint))
          endif
-         gifts=min(c(23),fagix)
+         gifts=nygift(c(23),fagix,law)
          if(abs(gifts-(fed(58)+fed(59)+fed(60))).lt.0.005d0) then
             rchar=rounded(fed(58))+rounded(fed(59)+fed(60))
          else
@@ -1020,7 +1021,7 @@ c joint column.
          endif
          ragi=rc2-rpen-rdol(refund)
          rc2x=max(0d0,rc2)
-         rgifts=min(c(23),rc2x)
+         rgifts=nygift(c(23),rc2x,law)
          call nysalt(d,c,rbase,rtax)
          i49=int(extnd(49))
          if(i49.eq.51.or.i49.eq.54.or.i49.eq.56.or.i49.eq.66)
@@ -1490,4 +1491,15 @@ c steps).
          pnycdc=chcra(2,ii)-excess*delta/range
       endif
       return
+      end
+
+c 2018 IT-196-I pp. 3-4 (line 16) keep the federal gift rules of
+c 2017, with cash up to half of federal AGI. From 2019 New York
+c follows the 60% limit.
+      double precision function nygift(gift,agi,law)
+      implicit none
+      double precision gift,agi
+      integer law
+      nygift=min(gift,agi)
+      if(law.eq.2018) nygift=min(gift,.5d0*agi)
       end

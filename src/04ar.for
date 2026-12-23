@@ -181,14 +181,16 @@ c Additional credit for timely filers (AR1000F worksheets).
 
 c AR1000F lines 27-28. Split the standard deduction equally
 c and itemized deductions in proportion to each spouse's AGI.
-      subroutine arnet21(d,c,agi,agih,agiw,stded,xitded,
+c mill is the CSV dividend increment still inside agi.
+      subroutine arnet21(d,c,law,mill,agi,agih,agiw,stded,xitded,
      &                   taxinc,taxinh,taxinw)
       implicit double precision(a-h,o-z)
+      double precision mill
       dimension d(255),c(255)
       agix=max(0d0,agi)
       edical=max(0d0,d(47)+d(48)+d(49)-.1d0*agix)
       tmisc=max(0d0,d(63)-.02d0*agix)
-      xitded=edical+d(51)+d(54)+d(56)+c(23)+tmisc
+      xitded=edical+d(51)+d(54)+d(56)+argift(d,agi-mill,law)+tmisc
       deduc=max(stded,xitded)
       taxinc=max(0d0,agi-deduc)
       taxinh=0d0
@@ -439,7 +441,7 @@ c including the dependent whether or not there is a Keogh.
 c Line 18B: each spouse's pension, less his or her own $6,000
 c exemption, goes in that spouse's column (status 4)
       if(mst.eq.2) call splitagi(agi,penexh,penexs,d,c,agih,agiw)
-      call arnet21(d,c,agi,agih,agiw,stded,xitded,
+      call arnet21(d,c,law,armill(d),agi,agih,agiw,stded,xitded,
      &             taxinc,taxinh,taxinw)
       atcqi=atcqif(taxinc,law)*m
 
@@ -491,7 +493,7 @@ c splitagi shares it equally. The dependent already removed $.001.
          endif
       endif
       if(d(105).gt.0) bump=bump-.001d0
-      call arnet21(d,c,agi-bump,agih-bump/2,agiw-bump/2,
+      call arnet21(d,c,law,0d0,agi-bump,agih-bump/2,agiw-bump/2,
      &                stded,critems,basej,baseh,basew)
 
 c Keep the schedule rate on actual income for v41.
@@ -593,4 +595,28 @@ c TA and PE get this wrong, spouse is entitled to atcqiw
       endif
       if(int(extnd(30)).eq.104) write(*,ar04)
       return
+      end
+
+c AR3 limits gifts before prorating deductions between spouses.
+c Act 155 of 2017 kept 50%. Act 870 of 2019 adopted the 60%
+c cash limit from 2019, without the federal 2020-21 election.
+      double precision function argift(d,agi,law)
+      implicit none
+      integer law
+      double precision d(255),agi,base,cash,asset,pc1,pc2
+      base=max(0d0,agi)
+      cash=d(58)
+      if(law.eq.2018) cash=min(cash,.5d0*base)
+      asset=d(59)+d(60)
+      call giftlimit(base,cash,asset,pc1,pc2)
+      argift=cash+asset
+      end
+
+c The dividend increment, unless no dividend reached the state or
+c a dependent's income already leaves it out.
+      double precision function armill(d)
+      implicit none
+      double precision d(255)
+      armill=0d0
+      if(d(12).ne.0d0.and.d(105).le.0d0) armill=.001d0
       end

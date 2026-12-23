@@ -1,0 +1,6 @@
+taxsimid,year,state,mstat,page,sage,pwages,otheritem,mtr,opt1,opt1v,idtl
+# Gifts the law allows without itemizing. TAXSIM gives 0.00 here.
+# https://www.mass.gov/regulations/830-CMR-6232-charitable-contribution-deduction
+# #432 #340 23. Federal standard deduction, frate 0.00%. MA allows
+# $1,000 x 5% = $50 even without federal itemization, srate -5.00%.
+23,2024,22,1,40,0,30000,0,58,52,1000,2

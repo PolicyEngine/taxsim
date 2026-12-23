@@ -639,27 +639,32 @@ c Charitable contributions
       pchar2=0.                                                                 
       cash = d(58)                                                           
       asset = d(59)+d(60)                                                 
-      alim50 = .5*agix                                                          
-      unchar = 0.                                                               
-      if (agi.lt.0.) then                                                       
-         cash = 0.                                                              
-         asset = 0.                                                             
-      else                                                                      
-         if (cash.gt.alim50) then                                               
-            cash = alim50                                                       
-            asset = 0.                                                          
-            pchar1=1                                                            
-         else                                                                   
-            unchar = alim50 - cash                                              
-            if(asset.gt..3*agi.and.unchar.gt..3*agi) pchar2=1                   
-            if(unchar.lt.asset.and.unchar.lt..3*agi) pchar1=1                   
-c            asset = min(asset,.3*agi,unchar)                                   
-c            asset = max(0.0d0,asset)                                           
-         endif                                                                  
-      endif                                                                     
-      asset = min(.3*agix,asset)                                                
-      char = min(alim50,cash+asset)                                             
-      char = max(0.0d0,char)                                                    
+      if(lawyr.le.2025) then
+         giftagi=agix
+         if(d(12).ne.0d0) giftagi=max(0d0,agi-.001d0)
+         call giftlimit(giftagi,cash,asset,pchar1,pchar2)
+         char=cash+asset
+      else
+         alim50 = .5*agix
+         unchar = 0.
+         if (agi.lt.0.) then
+            cash = 0.
+            asset = 0.
+         else
+            if (cash.gt.alim50) then
+               cash = alim50
+               asset = 0.
+               pchar1=1
+            else
+               unchar = alim50 - cash
+               if(asset.gt..3*agi.and.unchar.gt..3*agi) pchar2=1
+               if(unchar.lt.asset.and.unchar.lt..3*agi) pchar1=1
+            endif
+         endif
+         asset = min(.3*agix,asset)
+         char = min(alim50,cash+asset)
+         char = max(0.0d0,char)
+      endif
       pchar=pchar1+pchar2                                                       
 
 c Miscelleneous deduction                                                       
@@ -831,10 +836,13 @@ c rdical -additional rate because of medical expenses amount
         rdical = .075d0*rgrate*dagidw
       endif                                                                     
 c rchar - additional rate because of charitable contributions                   
+c gtop, as in law87: 60% when cash alone passes half of AGI.
+      gtop=.5d0
+      if(lawyr.le.2025.and.cash.gt..5d0*agix+1d-4) gtop=.6d0
       rchar = 0.                                                                
       if(cded.gt.0) then                                                        
         if(pchar1.eq.1)  then                                                   
-         rchar=.5*rgrate*dagidw                                                 
+         rchar=gtop*rgrate*dagidw
         elseif(pchar2.eq.1) then                                                
          rchar=.3*rgrate*dagidw                                                 
         endif                                                                   
@@ -847,7 +855,7 @@ c Marginal rate for disability
       if(pdisab.eq.1)  rdisab=rgrate                                            
       ddeddw=0                                                                  
       if(cded.gt.0)                                                             
-     &ddeddw=(pdical*.075d0+.1*pcasu+.02*pmisc-.5*pchar1-.3*pchar2+
+     &ddeddw=(pdical*.075d0+.1*pcasu+.02*pmisc-gtop*pchar1-.3*pchar2+
      &.03*pded+.3*.8*pded1+.5*.8*pded2)*dagidw                                  
 c                                                                               
 c Alternative Minimum Tax                                                       
@@ -1337,7 +1345,7 @@ c Phase-out indicator for Almtax
      &        (.03*pded+.3*.8*pded1+.5*.8*pded2)*dagidw)                               
          endif                                                                 
          if(taxbca.lt.credit) ralm=ralm-
-     &      rgrate*(dagidw-.5*pchar1-.3*pchar2)-rded-rmisc-rexem
+     &      rgrate*(dagidw-gtop*pchar1-.3*pchar2)-rded-rmisc-rexem
          if(ltg.gt.alminc+100.) then
             if(amtr25.gt.0) then
                ralm = .25*coeff*100*dagidw
@@ -1348,7 +1356,7 @@ c Phase-out indicator for Almtax
             endif
          endif
          if(tamt.eq.0) ralm= rcht + rchild + rold
-         if(pchar1.eq.1.and.rgrate.eq.0) ralm=ralm*(1-pchar1*.5)
+         if(pchar1.eq.1.and.rgrate.eq.0) ralm=ralm*(1-pchar1*gtop)
          ralm = ralm - rrate
          if(ralm.gt.0) palm = 1.
          rate = ralm + reic + rcht + rrate

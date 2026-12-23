@@ -28,21 +28,26 @@ c Tax Recapture
      &,penlim(2019:2025,2),pded(2019:2025)                                      
       dimension ptc91s(2,6),ptc91h(2,6)                                 
       dimension ptcs(29),ptch(29),ptcj(29),ptcr(29),ptc(2,29)
-      integer ptcdex
-      dimension ptcdex(2000:last),ptcb(2,8)
+      integer period(2000:last),limits(4,9)
       common/data51/d51
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
 
       namelist/ct07/rate,taxbc,xtax,rtax,stax,brtax,amcred,rebate
      & ,excess,rebmax,frac
-c ptcdex, ptca from ctb.for,ctb.do in /home/taxsim/regtest
-      data ptcdex/4*2,3*3,4,4*4,5,6,2*7,8*8,las*8/
-      data ptcb/
-     & 1.0410028d0, -65.138968d0,  1.0507408d0, -49.542833d0, 
-     7 1.0604848d0, -34.202327d0,  1.0791976d0,  16.83212d0, 
-     3 1.1202003d0, -48.306848d0,  1.1608229d0, -83.889885d0, 
-     4 1.2011865d0, -114.86385d0,  1.2400204d0, -66.057765d0/
+c CGS 12-703, single filers. Upper limits at 75%, 35%, 15%
+c and 10%. Each intervening band adds $500.
+      data period/1,3*2,3*3,4,4*5,6,7,2*8,8*9,las*9/
+      data limits/
+     & 15300,20400,25500,49000,
+     & 15600,20800,26000,50000,
+     & 15750,21050,26300,50500,
+     & 15900,21300,26600,51000,
+     & 16300,21700,27100,52000,
+     & 16900,22500,28100,54000,
+     & 17500,23300,29200,56000,
+     & 18100,24200,30200,58000,
+     & 18800,25000,31300,60000/
       dimension d(255),c(255)                                           
       double precision inctax,mill                                              
       integer sep                                                               
@@ -64,7 +69,7 @@ c CT-1040 Property Tax Credit Table, corrected 3/21/16 for 2015.
       data phseh /18* 78500.d0,11*54500.d0/
       data phsej /18*100500.d0,11*70500.d0/
       data xmps/
-     1   9*12000d0,12250d0,12750d0,  12500d0,4*12625d0,12750d0,
+     1   9*12000d0,12250d0,3*12500d0,3*12625d0,12750d0,
      9   4*13000d0,13500d0,14000d0,2*14500d0,8*15000d0,
      4   las*15000d0/
 c replace old rmax (benefit recovery) code.
@@ -311,19 +316,14 @@ c PA 91-3 sec. 53, Table A. Each started $1,000 costs $1,000
 c in stepped mode. RUP keeps the phaseout linear by default.
          xmp=filing(mst,12000.,24000.,19000.,12000.)
          exemp=max(0d0,xmp-rup(recagi-2d0*xmp,1000d0))
+      elseif(law.le.2020) then
+c CGS 12-702. Phaseout starts above twice the full exemption.
+         xmp=xmps(law)
+         if(mst.eq.2) xmp=24000d0
+         if(mst.eq.4.or.mst.eq.7) xmp=19000d0
+         if(sep.eq.2.and.law.ge.2000) xmp=12000d0
+         exemp=max(0d0,xmp-rup(recagi-2d0*xmp,1000d0))
       else
-         if(mst.eq.2) then
-            exemp=twn(24000d0-max(0d0,(agi-47000d0)),0d0,24000d0)
-         elseif(mst.eq.4.or.mst.eq.7)then
-            exemp=twn(19000d0-max(0d0,(agi-37000d0)),0d0,19000d0)
-         elseif(mst.eq.3.or.mst.eq.6.and.law.ge.2000) then
-            exemp=twn(12000d0-max(0d0,(agi-23000d0)),0d0,12000d0)
-         else
-            xmp = xmps(law)
-            exemp = twn(xmp-max(0d0,(agi-2*xmp)),0.0d0,xmp)
-         endif
-      endif
-      if(law.ge.2021) then
 c Table A includes the upper end of each exemption band.
          if(mst.eq.1) then
             steps = rup(recagi-30.d3,1000.d0)
@@ -638,9 +638,17 @@ c Its strict comparison must include each exact upper endpoint.
          endif     
          credp=tablki(ptc,29,ptcagi,d)
       elseif(law.ge.2000) then 
-         if(mst.eq.1) then 
-            indx=ptcdex(law)
-            ptc(1,:)=(ptcb(1,indx)*ptcs(:)+ptcb(2,indx))
+         if(mst.eq.1) then
+            indx=period(law)
+            ptc(1,1)=xmps(law)
+            do i=0,9
+               if(i.lt.8) ptc(1,2+i)=limits(1,indx)+500*i
+               if(i.lt.4) ptc(1,10+i)=limits(2,indx)+500*i
+               if(i.lt.5) ptc(1,14+i)=limits(3,indx)+500*i
+               ptc(1,19+i)=limits(4,indx)+500*i
+            enddo
+            ptc(1,29)=1d20
+            ptcagi=nearest(recagi,-1d0)
             credp=tablki(ptc,29,ptcagi,d)
          elseif(mst.eq.4.or.mst.eq.7) then
             ptc(1,:)=ptch(:)
@@ -724,8 +732,8 @@ c line 7 Form CT-1040 in 1994
               amt1 = .19*(tamt - d(163))                                     
               amt2 = .055*c(69)                                            
               amtfin = min(amt1,amt2)                                           
-              amt = max(0.d0,statax-amtfin)                                     
-              amcred = min(xln12*.19,amt)
+              amt = max(0.d0,amtfin-statax)
+              amcred = 0d0
               call nlaw(d,law)                                                    
              endif                                                              
            endif                                                                

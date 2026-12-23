@@ -348,8 +348,8 @@ c ms allows optimal assignment of exemp
 
       double precision function amsitm(d,c,law,sep)
 c Form 80-108 tells a filer with the federal standard deduction to
-c use the federal Schedule A as a worksheet. Line 2 removes income
-c tax before the limit on the other taxes.
+c use the federal Schedule A as a worksheet. Line 3b removes state
+c income tax before the limit on the other taxes.
       implicit double precision(a-h,o-z)
       dimension d(255),c(255)
       agi=max(0d0,c(2))
@@ -359,5 +359,5 @@ c From 2025 the limit falls by 30% of AGI over $500,000.
      &   -30000d0*twn((agi-500000d0/sep)/100000d0,0d0,1d0)
       amsitm=max(0d0,sum(d(47:49))-.075d0*agi)
      &   +min(cap/sep,d(51)+d(54))+d(56)+c(236)+d(53)
-     &   +giftded(d,c)+max(0d0,d(61)-.1d0*agi)+d(66)
+     &   +giftded(d,c)+max(0d0,d(61)-100d0-.1d0*agi)+d(66)
       end

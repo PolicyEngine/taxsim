@@ -13,8 +13,9 @@ The comparison continues in projected years after 2025.
 
 * **Alabama from 1982.** [Rule 810-3-15-.19(1), (3), (5), p. 3](https://file.admincode.legislature.state.al.us/JCARR/JCARR-JUN-22/REV%20810-3-15-.19.pdf#page=3)
   allows the standard deduction “instead of itemizing” and separately
-  allows federal income tax. Form 40 instructions, p. 8, say to “compute
-  your deduction both ways” ([2007](https://www.revenue.alabama.gov/wp-content/uploads/2021/10/07f40bk.pdf#page=8), [2020](https://www.revenue.alabama.gov/wp-content/uploads/2021/10/20f40bk.pdf#page=8), [2021](https://www.revenue.alabama.gov/wp-content/uploads/2022/06/21f40bk.pdf#page=8), [2022](https://www.revenue.alabama.gov/wp-content/uploads/2023/01/22f40bk.pdf#page=8), [2023](https://www.revenue.alabama.gov/wp-content/uploads/2024/01/23f40bk.pdf#page=8), [2024](https://www.revenue.alabama.gov/wp-content/uploads/2025/01/24f40bk.pdf#page=8), [2025](https://www.revenue.alabama.gov/wp-content/uploads/2026/01/25f40bk.pdf#page=8)).
+  allows federal income tax. Form 40 instructions, p. 8, say to “figure
+  your deduction both ways” ([2007](https://www.revenue.alabama.gov/wp-content/uploads/2021/10/07f40bk.pdf#page=8)) or “compute
+  your deduction both ways” ([2020](https://www.revenue.alabama.gov/wp-content/uploads/2021/10/20f40bk.pdf#page=8), [2021](https://www.revenue.alabama.gov/wp-content/uploads/2022/06/21f40bk.pdf#page=8), [2022](https://www.revenue.alabama.gov/wp-content/uploads/2023/01/22f40bk.pdf#page=8), [2023](https://www.revenue.alabama.gov/wp-content/uploads/2024/01/23f40bk.pdf#page=8), [2024](https://www.revenue.alabama.gov/wp-content/uploads/2025/01/24f40bk.pdf#page=8), [2025](https://www.revenue.alabama.gov/wp-content/uploads/2026/01/25f40bk.pdf#page=8)).
 * **Arkansas from 1998.** [Act 328 of 1997 §1, p. 2](https://arkleg.state.ar.us/Home/FTPDocument?path=/ACTS/1997/Public/328.pdf#page=2)
   says “In lieu of itemizing deductions, each taxpayer may elect to use
   the standard deduction.” [Section 11, p. 11](https://arkleg.state.ar.us/Home/FTPDocument?path=/ACTS/1997/Public/328.pdf#page=11) applies the

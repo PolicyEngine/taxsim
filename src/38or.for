@@ -410,7 +410,7 @@ c Schedule A. From 2013 a separate subtraction replaced it.
         endif
       endif                                                                     
 c In 1982-86 law79 keeps nonitemizers' gifts outside c(30).
-      if(d(254).eq.1.and.in(int(d(101)),1982,1986))
+      if(d(254).eq.1.and.law.le.2017.and.in(int(d(101)),1982,1986))
      &   xitded=xitded+giftded(d,c)
       if(ided.eq.-2.and.d(254).eq.0.and..not.in(law,2008,2009))
      &   xitded=0d0

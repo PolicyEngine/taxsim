@@ -308,8 +308,12 @@ c Married Couple Tax Credit
 c Itemized Deduction Tax Credit
 c Schedule 1 line 2 includes Schedule A investment interest.
       health=c(20)
-      if(d(254).eq.1) health=c(230)
-      xitded=max(0d0,health+c(21)+c(22)+d(56)+c(236)-stded)
+      gifts=c(21)+c(22)
+      if(d(254).eq.1) then
+         health=c(230)
+         gifts=giftded(d,c)
+      endif
+      xitded=max(0d0,health+gifts+d(56)+c(236)-stded)
       xitcrd=.05*xitded
 
 c Property Tax/Rent Credit

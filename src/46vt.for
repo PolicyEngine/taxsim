@@ -48,6 +48,8 @@ c 2024 estimates for ntab, erate, tab23[sjh], ssbx.
       parameter(last=2025,las=1)
       logical in,isexe,agevars,depvars,ispuf
       common/comexe/isexe,agevars,depvars,ispuf
+      logical overcent
+      common/tratec/trate(1960:2026)
       double precision mill
       dimension d(255),c(255),crlw82(2,11),crlw77(2,11)
       dimension fedby(255,-1:2),shares(-1:2)
@@ -403,46 +405,79 @@ c Homeowner or Renter Refund claim
 c 32 V.S.A. sec. 6066 bases the refund on homestead taxes paid.
       ptax = .2*d(160)+d51
       pcred = 0.                                                                
-      if(law.le.1984.and.d(9).gt.0.) then                                    
-          frac = tablki(tab77,ntab(law),d(159),d)                         
-          pcred = twn(ptax-frac*d(159),0.0d0,500.0d0)                        
-      else if(law.eq.1985.and.d(9).gt.0.) then                               
-          frac = tablki(tab85,ntab(law),d(159),d)                         
-          pcred = twn(ptax-frac*d(159),0.0d0,750.0d0)                        
-      else if(law.eq.1986.and.d(9).gt.0.) then                               
-          frac = tablki(tab86,ntab(law),d(159),d)                         
-          pcred = twn(ptax-frac*d(159),0.0d0,750.0d0)                        
-      else if((law.ge.1987.and.law.le.1990).and.d(9).gt.0.) then             
-          frac = tablki(tab87,ntab(law),d(159),d)                         
-c Sec. 6066 counts taxes paid and 24% of rent from 1987.
-          ptax = d51 + .24*d(160)
-          if(law.le.1989) then                                                  
-            pcred = max(ptax-frac*d(159),0.0d0)                              
-          else if(law.eq.1990)then                                              
-            pcred = twn(ptax-frac*d(159),0.0d0,2000.0d0)                     
-            if(d(159).ge.60001) pcred = 0.                                   
-          endif                                                                 
-      else if((law.ge.1991.and.law.le.1994).and.d(9).gt.0.) then             
-          frac = tablki(tab87,ntab(law),d(159),d)                         
-c Sec. 6066 counts taxes paid and 20% of rent from 1991.
-          ptax = d51 + .20*d(160)
-          pcred = twn(ptax-frac*d(159),0.0d0,1350.0d0)                       
-          if(anint(d(159)).gt.45000d0) pcred = 0.
-      else if(law.ge.1995) then                                                 
+c VT Fiscal Facts pp. 74-75 and 1998 JFO study, Appendix B.
+c Before 1982 assume no funds remained for younger claimants.
+c Use the 1998 dependent bar (32 V.S.A. 6066(c)(2)).
+      if(law.le.1994) then
+        if(d(105).le.0.and.(law.ge.1982.or.d(9).gt.0)) then
+          vthy=d(159)
+          if(law.ge.1982) then
+c hhincome floors the sum of split businesses, not each one.
+            vthy=vthy+max(0d0,-d(17))+max(0d0,-d(79))
+     &           +sum(max(0d0,d(211:215)))
+     &           -max(0d0,sum(d(211:215)))
+          endif
+          if(law.eq.1988) then
+c Apply the earnings ceiling to wages first, then Schedule SE.
+            wages=min(8000d0,max(0d0,d(11)))
+            se=max(0d0,d(17)-d(216)+d(211)+d(212))
+     &        +max(0d0,d(216)+d(214)+d(215))
+            vthy=vthy-wages*trate(law)
+            if(se.gt.0d0) vthy=vthy-min(se,8000d0-wages)
+     &                            *c(175)/se
+          else if(law.ge.1989) then
+            vthy=vthy-socsec(d,c,law)
+          endif
+          vthy=max(0d0,vthy)
+          if(law.le.1984) then
+            cap=500d0
+            if(law.lt.1981.and.vthy.ge.tab77(1,4)) then
+              frac=tab77(2,5)
+            else
+              frac=tablki(tab77,ntab(law),vthy,d)
+              if(.not.overcent(tab77(1,6),vthy)) cap=0d0
+            endif
+          else if(law.le.1986) then
+            cap=750d0
+            if(law.eq.1985) then
+              frac=tablki(tab85,ntab(law),vthy,d)
+            else
+              frac=tablki(tab86,ntab(law),vthy,d)
+            endif
+            if(.not.overcent(tab85(1,8),vthy)) cap=0d0
+          else
+            frac=tablki(tab87,ntab(law),vthy,d)
+            if(law.le.1990) ptax=d51+.24d0*d(160)
+            cap=max(0d0,ptax)
+            if(law.eq.1990) then
+              cap=2000d0
+              if(vthy.ge.60001) cap=0d0
+            else if(law.ge.1991) then
+              cap=1350d0
+              if(anint(vthy).gt.45000d0) cap=0d0
+            endif
+          endif
+          pcred=twn(ptax-frac*vthy,0d0,cap)
+          if(max(d(205),d(206)).lt.62.and.d(9).eq.0) then
+            if(law.eq.1990) pcred=.90d0*pcred
+            if(law.eq.1992) pcred=.96d0*pcred
+            if(law.eq.1993) pcred=.79d0*pcred
+          endif
+        endif
+      else
 c Renter's Rebate Claim                                                         
           ptax = .21*d(160)                                                  
           vthy = d(23)+d(11)+d(12)+d(14)+d(82)+                  
      &    max(0.0d0,d(17))+max(0.0d0,c(6))+d(20)+d(72)+           
      &    d(91)+max(0.0d0,c(8))+max(0.0d0,d(21))+d(22)-           
      &    socsec(d,c,law)+max(0.0d0,d(12)+d(14)-10000)
-          if(law.le.1997.and.d(9).gt.0.) then                                
-c Schedule HI-144 deducts $100 per personal exemption from 1996.
-             if(law.ge.1996) vthy=max(0d0,vthy-100d0*c(68))
-             frac = tablki(tab95,ntab(law),vthy,d)
-c From $44,000 of income the phaseout lowers the cap.
-             pcred=twn(ptax-frac*vthy,0d0,1500d0)
+          if(law.le.1997.and.d(105).le.0) then
+             ptax=ptax+d51
+c The exemption deduction lasted one year.
+             if(law.eq.1996) vthy=max(0d0,vthy-100d0*c(68))
+             frac=tablki(tab95,ntab(law),vthy,d)
              cap=max(0d0,1500d0-.5d0*max(0d0,vthy-44000d0))
-             pcred=min(pcred,cap)
+             pcred=twn(ptax-frac*vthy,0d0,cap)
           else if(in(law,1998,1999)) then
              frac=tablki(tab98,ntab(law),vthy,d)
              pcred = max(ptax-frac*vthy,0.0d0)

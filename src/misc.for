@@ -1,5 +1,5 @@
 
-      subroutine taxlow21(agi,d,law,tlitt)
+      subroutine taxlow21(agi,d,law,tlitt,bump)
       implicit double precision(a-h,o-z)
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
@@ -45,23 +45,23 @@
       
       mst=d(2)
       tlitt=1d20
-      agix=max(0d0,agi)
+      agix=wcent(agi-bump,d)
       exc=0
       if(mst.eq.4) then
          if(d(8).le.1) then  
-            if(agi.lt.18561) then  
+            if(agix.lt.18561) then
                tlitt=0   
-            elseif(agi.ge.18561.and.agi.le.22600.) then
-               tlitt= 62.+(agi-18561)*.093    
+            elseif(agix.le.22600.) then
+               tlitt= 62.+(agix-18561)*.093    
             endif                       
          else                        
-            if(agi.lt.22125) then                     
+            if(agix.le.22125) then
                tlitt=0.            
-            elseif(agi.ge.22125.and.agi.le.26000) then   
-               tlitt=86.+(agi-22125)*.17  
+            elseif(agix.le.26000) then
+               tlitt=86.+(agix-22125)*.17  
             endif                        
          endif                   
-      elseif(mst.eq.2) then 
+      elseif(mst.eq.2) then
          if(int(d(8)).le.1) then
             if(agix.le.22015.d0) then
                istep=1
@@ -84,10 +84,10 @@
             tlitt=tlo21j2(istep)
          endif
       else
-         if(agi.lt.13054) then 
+         if(agix.le.13054) then
             tlitt=0
-         elseif(agix.ge.13054.and.agi.le.15700) then
-            tlitt=27+(agi-13054)*.0688 
+         elseif(agix.le.15700) then
+            tlitt=27+(agix-13054)*.0688 
          endif
       endif        
       return

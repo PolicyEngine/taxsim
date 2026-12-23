@@ -167,7 +167,7 @@ c chcr from str 13mar2024 tuimax,aif guessed
 c xyz from https://learn.valur.com/wisconsin-income-tax/
       parameter (last=2025,las=1)
       implicit double precision(a-h,o-z)
-      logical in,iselig,is62,spec67,wihage
+      logical in,iselig,is62,spec67,wihage,wiretlow
       common/data51/d51
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
      &earncr,credit,rt,taxbc,rebate,solcrd,ctc,wfcrd,amt,fedtax,
@@ -265,7 +265,7 @@ c age 67+ $24,000 credits-restricted election from 2025.
       if(law.ge.2025.and.spec67.and.num67.gt.0) then
          retded=min(24000d0*num67,retinc)
       endif
-      if(num65.gt.0.and.fagi.lt.agimax) then
+      if(num65.gt.0.and.wiretlow(fagi,agimax)) then
          retded=retded+min(5000d0*num65,max(0d0,retinc-retded))
       endif
 c Unemployment compensation worksheet
@@ -579,4 +579,20 @@ c Self-employment losses count in full against earnings.
       call eiccalc(d,c,lawf,max(0d0,earny),earncr,rtbs,nkids,nkids,
      &             .false.,.true.,1d0,.true.)
       c(59)=earncr
+      end
+
+      logical function wiretlow(fagi,agimax)
+c Is federal AGI below the limit for the $5,000 retirement
+c subtraction? Test whole cents. Form 1 enters whole dollars, so
+c option 88 rounds first, with a half dollar going up.
+      implicit none
+      double precision fagi,agimax,test
+      double precision xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
+     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd
+      common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
+     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
+      logical overcent
+      test=fagi
+      if(extnd(88).gt.0d0) test=anint(anint(fagi*100d0)/100d0+1d-6)
+      wiretlow=overcent(agimax,test)
       end

@@ -16,7 +16,7 @@
       common/amtsepa/amtadd
       double precision rise94(3),fall94(3)
       double precision hc(255),pay(255)
-      logical recalcse,dup89,roundh,wihage
+      logical recalcse,dup89,roundh,wihage,wiretlow
       double precision hd(255),htol,ptol,stol,seded(2)
       parameter (errfac=64.d0*epsilon(1.d0))
       dimension d(255),c(255)                                           
@@ -515,8 +515,7 @@ c law87 already used full UI in the benefits worksheet.
      &            .5d0*min(c(84),excess,band)
      &            + .85d0*max(0.d0,excess-band))
             endif
-            atol = childtol(d,c,law,.false.,0.d0)
-            if(fagi.lt.agimax-atol) retded = rinc
+            if(wiretlow(fagi,agimax)) retded = rinc
             agi = agi - retded
          endif
       endif

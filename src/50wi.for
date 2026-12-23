@@ -216,7 +216,7 @@ c s is for separate, & for sngl, j for joint
      &  187300d0,5.30d0,205.03d0,     1d20,7.65d0, 4606.58d0,
      3   13810d0,3.50d0,     0d0,  27630d0,4.40d0,  124.29d0,
      &  304170d0,5.30d0,372.96d0,     1d20,7.65d0, 7520.96d0,
-     j   18410d0,3.50d0,     0d0,  36840d0,4.40d0,  165.78d0,
+     j   18420d0,3.50d0,     0d0,  36840d0,4.40d0,  165.78d0,
      &  405550d0,5.30d0,497.34d0,     1d20,7.65d0,10027.77d0,
      s    9210d0,3.50d0,     0d0,  18420d0,4.40d0,   82.89d0,
      &  202780d0,5.30d0,248.67d0,     1d20,7.65d0, 5014.00d0,
@@ -229,7 +229,7 @@ c s is for separate, & for sngl, j for joint
      5   14680d0,3.50d0,     0d0,  50480d0,4.40d0,  132.12d0,
      &  323290d0,5.30d0,586.44d0,     1d20,7.65d0, 8183.76d0,
      j   19580d0,3.50d0,     0d0,  67300d0,4.40d0,  176.22d0,
-     &  431061d0,5.30d0,781.92d0,     1d20,7.65d0,10911.83d0,
+     &  431060d0,5.30d0,781.92d0,     1d20,7.65d0,10911.83d0,
      s    9790d0,3.50d0,     0d0,  33650d0,4.40d0,   88.11d0,
      &  215530d0,5.30d0,390.96d0,     1d20,7.65d0, 5455.92d0/
       sep=d(3)
@@ -306,7 +306,7 @@ c Schedule WD limits the loss to ordinary income before losses.
           caploswi=min(caplosus,agipos)
           agi=agi+caplosus-caploswi
        elseif(c(5).gt.0d0) then 
-          capgn=min(d(70),c(5))
+          capgn=max(0d0,min(d(70),c(5)))
           capded=.3*capgn
           agi=agi-capded
         endif
@@ -336,7 +336,7 @@ c Head of household: not less than the single filer's deduction.
 
 C Tax Calculation
       m=msts(int(d(2)))
-      call tminus(tab(1,1,m,law),4,taxinc,tax,rt)
+      call wischedule(tab(1,1,m,law),4,taxinc,d,extnd(88),tax,rt)
 
       taxbc=tax
 
@@ -438,4 +438,90 @@ c Schedule H line 13 uses net tax on the homestead.
       rebate=0d0
       if(int(extnd(30)).eq.150) write(*,wi50)
       return
-      end
+
+c The legacy return has already set taxinc in /calc/.
+      entry wirates(d,law,statax)
+      call wilegacy(law,msts(int(d(2))),taxinc,d,extnd(88),
+     &              statax,rt)
+      return
+
+      contains
+
+      subroutine wilegacy(law,m,y,d,form,tax,rt)
+c Form 1 brackets in single (including heads), joint, separate order.
+      implicit double precision(a-h,o-z)
+      dimension d(255),tab(3,5),tops(4,3,2009:2022)
+      data tops/
+     & 10220,20440,153280,225000,13620,27250,
+     & 204370,300000,6810,13620,102190,150000,
+     & 10070,20130,151000,221660,13420,26850,
+     & 201340,295550,6710,13420,100670,147770,
+     & 10180,20360,152740,224210,13580,27150,
+     & 203650,298940,6790,13580,101820,149470,
+     & 10570,21130,158500,232660,14090,28180,
+     & 211330,310210,7040,14090,105660,155110,
+     & 10750,21490,236600,0,14330,28650,315460,0,7160,14330,157730,0,
+     & 10910,21820,240190,0,14540,29090,320250,0,7270,14540,160130,0,
+     & 11090,22190,244270,0,14790,29580,325700,0,7400,14790,162850,0,
+     & 11120,22230,244750,0,14820,29640,326330,0,7410,14820,163170,0,
+     & 11230,22470,247350,0,14980,29960,329810,0,7490,14980,164900,0,
+     & 11450,22900,252150,0,15270,30540,336200,0,7630,15270,168100,0,
+     & 11760,23520,258950,0,15680,31360,345270,0,7840,15680,172630,0,
+     & 11970,23930,263480,0,15960,31910,351310,0,7980,15960,175660,0,
+     & 12120,24250,266930,0,16160,32330,355910,0,8080,16160,177960,0,
+     & 12760,25520,280950,0,17010,34030,374600,0,8510,17010,187300,0/
+      n=4
+      if(law.le.2012) then
+         n=5
+         tab(2,:)=(/4.6d0,6.15d0,6.5d0,6.75d0,7.75d0/)
+      else if(law.le.2018) then
+         tab(2,1:4)=(/4d0,5.84d0,6.27d0,7.65d0/)
+         if(law.eq.2013) tab(2,1)=4.4d0
+      else if(law.eq.2019) then
+         tab(2,1:4)=(/3.86d0,5.04d0,6.27d0,7.65d0/)
+      else
+         tab(2,1:4)=(/3.54d0,4.65d0,5.3d0,7.65d0/)
+         if(law.eq.2020) tab(2,3)=6.27d0
+      endif
+c Convert successive marginal slices to worksheet subtractions.
+      tab(1,1:n-1)=tops(1:n-1,m,law)
+      tab(1,n)=1d20
+      tab(3,1)=0d0
+      do i=2,n
+         tab(3,i)=tab(3,i-1)
+     &      +tab(1,i-1)*(tab(2,i)-tab(2,i-1))/100d0
+      enddo
+      call wischedule(tab,n,y,d,form,tax,rt)
+      end subroutine wilegacy
+
+      subroutine wischedule(tab,n,y,d,form,tax,rt)
+      implicit double precision(a-h,o-z)
+      dimension tab(3,n),d(255)
+c Inclusive tops. Compare cents so the added mill cannot change
+c the bracket. Keep the marginal rate even on a table return.
+      x=wcent(y,d)
+      do i=1,n-1
+         if(x.le.wcent(tab(1,i),d)+1d-6) exit
+      enddo
+      rt=tab(2,i)/100d0
+      tax=y*rt-tab(3,i)
+      if(form.le.0d0) return
+c State inputs already use 2025 dollars for projected years.
+      whole=anint(x+1d-7)
+      if(whole.ge.100000d0) return
+      if(whole.lt.20d0) then
+         tax=0d0
+         return
+      else if(whole.lt.40d0) then
+         mid=30
+      else if(whole.lt.100d0) then
+         mid=70
+      else
+         mid=100*int(whole/100d0)+50
+      endif
+      do i=1,n-1
+         if(mid.le.tab(1,i)) exit
+      enddo
+      tax=anint(mid*tab(2,i)/100d0-tab(3,i)+1d-8)
+      end subroutine wischedule
+      end subroutine witax23

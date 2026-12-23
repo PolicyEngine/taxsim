@@ -473,6 +473,13 @@ c for separate returns , filed combined - code due to MRH
              agih=agih+c(79)/2d0
              agiw=agiw-c(79)/2d0
          endif         
+c splitagi gives federally taxable benefits to these shares. Before
+c 2021, take what Montana doesn't tax from the same column.
+         penshare=.5d0
+         if(d(205).ge.55.and.d(206).lt.55) penshare=1d0
+         if(d(205).lt.55.and.d(206).ge.55) penshare=0d0
+         ssdiff=0d0
+         if(law.ge.1984.and.law.le.2020) ssdiff=c(79)-ssagi
          if(law.ge.1991) then
 c MCA 15-30-2110(2)(c)(ii)(A): on separate returns (the columns) each
 c spouse's exclusion is the first retcap of own pension, less $2 for
@@ -489,16 +496,13 @@ c Form 2, page 6, lines 1 and 5 give the dollar limits per column.
                retcap=retcap*aifret(law)
                retagi=retagi*aifret(law)
             endif
-            penshare=.5d0
-            if(d(205).ge.55.and.d(206).lt.55) penshare=1d0
-            if(d(205).lt.55.and.d(206).ge.55) penshare=0d0
             penh=penshare*(d(20)+d(72))
             penw=d(20)+d(72)-penh
 c Each spouse has the federal exclusion for 2009 or 2020.
             exh=0d0
             exw=0d0
             if(uisplit.and.d(82)-c(78).ge..005d0) then
-               uimax=merge(2400d0,10200d0,law.eq.2009)
+               uimax=merge(2400d0,10200d0,int(d(101)).eq.2009)
                exh=min(uimax,d(82)-d(180))
                exw=min(uimax,d(180))
             endif
@@ -512,13 +516,15 @@ c unemployment income. The pension test above uses federal AGI.
                exh=exh+(d(82)-d(180))
                exw=exw+d(180)
             endif
+            exh=exh+penshare*ssdiff
+            exw=exw+(1d0-penshare)*ssdiff
             call splitagi(colagi,exh,exw,d,c,agih,agiw)
          else
-            exh=0d0
-            exw=0d0
+            exh=penshare*ssdiff
+            exw=(1d0-penshare)*ssdiff
             if(law.ge.1984.and.uisplit) then
-               exh=d(82)-d(180)
-               exw=d(180)
+               exh=exh+d(82)-d(180)
+               exw=exw+d(180)
             endif
             call splitagi(agi,exh,exw,d,c,agih,agiw)
          endif

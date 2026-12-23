@@ -85,6 +85,7 @@ c TC-40 lines 11-20. Phase out against Utah taxable income.
       double precision function utcredit(d,c,law,exemp,taxinc)
       implicit double precision (a-h,o-z)
       dimension d(255),c(255)
+      common/xcom/x(55)
       if(c(26).gt.0d0) then
          xl13=exemp+c(24)
          xl14=utline14(d,c,law)
@@ -93,7 +94,9 @@ c TC-40 lines 11-20. Phase out against Utah taxable income.
          xl14=0d0
       endif
       xl15=xl13-xl14
-      xl17=utphase(law,int(d(2)))
+      mst=int(d(2))
+      if(mst.eq.4.and.x(4).eq.5d0) mst=2
+      xl17=utphase(law,mst)
       xl18=max(0d0,taxinc-xl17)
       utcredit=max(0d0,.06d0*xl15-.013d0*xl18)
       end

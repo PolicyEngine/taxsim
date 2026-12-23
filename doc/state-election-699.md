@@ -25,7 +25,9 @@ The comparison continues in projected years after 2025.
   The separate election already worked from 2021.
 * **Mississippi from 1996.** [1997 Laws ch. 304 §§1, 4](https://billstatus.ls.state.ms.us/documents/1997/SB/2100-2199/SB2165SG.htm)
   and [2000 Laws ch. 473 §17, p. 38](https://billstatus.ls.state.ms.us/documents/2000/pdf/SB/2200-2299/SB2298SG.pdf#page=38) require that the filer
-  be “eligible to elect” federal itemizing. Federal Schedule A, line 5e,
+  be “eligible to elect” federal itemizing. The 1997 act underlines its
+  new words. That clause isn't one of them, so it was already law in
+  1996. No earlier text was found. Federal Schedule A, line 5e,
   limits deductible taxes ([2018 p. 1](https://www.irs.gov/pub/irs-prior/f1040sa--2018.pdf#page=1),
   [2019 p. 1](https://www.irs.gov/pub/irs-prior/f1040sa--2019.pdf#page=1)).
   [2020 Form 80-100, p. 15](https://www.dor.ms.gov/sites/default/files/tax-forms/individual/80100201.pdf#page=15)

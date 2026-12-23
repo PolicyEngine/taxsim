@@ -388,7 +388,13 @@ c Low Income Earned Income Exclusion (W. Va. Code 11-21-10(b))
 c Round Schedule SE cents only after removing the dividend marker.
       exclagi=ftcagi
       if(law.lt.2008) exclagi=cleanfagi(d,c)
-      exclagi=dnint(100d0*exclagi)/100d0
+c The booklets round every entry to whole dollars, so option 88
+c rounds once, with an allowance for a half dollar held short.
+      if(int(extnd(88)).ge.1) then
+         exclagi=dnint(exclagi+8d0*spacing(exclagi))
+      else
+         exclagi=dnint(100d0*exclagi)/100d0
+      endif
 c Section 11-21-10(c) counts compensation and net SE earnings.
 c Use federal EIC earnings before eligibility, excluding nonprop.
       if(law.ge.1997.and.exclagi.le.10000.d0/sep) then
@@ -849,6 +855,8 @@ c to that recipient before splitting residual joint income.
       implicit double precision(a-h,o-z)
       dimension d(255),c(255)
       common/data51/d51
+      common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
+     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
 c W. Va. Code 11-21-23(e) bars federal AMT payers starting in 2009.
 c Test in reported cents after undoing statax's deflation. The
 c $0.001 added to dividends can otherwise create sub-cent AMT.
@@ -862,7 +870,9 @@ c the guideline for seven or more people (81 FR 4036).
       if(law.ge.2012) then
          nextra=int(d(8))
          if(d(2).eq.2d0) nextra=nextra+1
-         if(fagi-3d0*povertf(law,nextra).gt.err) return
+         testagi=fagi
+         if(int(extnd(88)).ge.1) testagi=dnint(fagi+err)
+         if(testagi-3d0*povertf(law,nextra).gt.err) return
       endif
 c TAXSIM lacks the inputs for the separate senior credit.
 c Section 11-21-23(a) limits the credit to tax above 4% of income.
@@ -968,6 +978,7 @@ c Taxable Income
 c Low Income Earned Income Exclusion (W. Va. Code 11-21-10(b))
 c wvbenefits already removed the marker before state subtractions.
       exclagi=dnint(100d0*ftcagi)/100d0
+      if(int(extnd(88)).ge.1) exclagi=dnint(ftcagi+8d0*spacing(ftcagi))
 c Section 11-21-10(c) counts compensation and net SE earnings.
 c Use federal EIC earnings before eligibility, excluding nonprop.
       if(exclagi.le.10000.d0/sep) then

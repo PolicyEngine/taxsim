@@ -9,8 +9,9 @@ file jointly to use the [low-income tables](https://www.dfa.arkansas.gov/wp-cont
 In [`artax21`](../src/04ar.for), option 88 ≥ 1 (also set by option 30)
 applies the regular table. The default calculation stays continuous.
 `v41` uses the schedule rate on actual income. The measured `srate`
-reflects changes in liability, including credit changes. Only the regular
-tax calculation rounds line 28 for this lookup.
+reflects changes in liability, including credit changes. The regular tax
+calculation rounds line 28 for this lookup, and with option 88 so does the
+inflation relief for 2022 and 2023.
 
 ## Reproducing the printed rows
 

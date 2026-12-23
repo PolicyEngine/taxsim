@@ -1,0 +1,1 @@
+Nebraska now uses joint rates for surviving spouses from 2010, the published 2014-17 additional tax bands and the 2020 Social Security limits, includes income at the benefit limits, and floors itemized deductions at zero after subtracting state income tax.

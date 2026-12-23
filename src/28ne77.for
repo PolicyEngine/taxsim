@@ -33,6 +33,9 @@ c guessed cred,st,addst,aif14
       dimension tab24s(2,4),tab24j(2,4),tab24h(2,4)
 c                                                                               
       dimension sabj(2,4),sabh(2,4),sabs(2,4)                                   
+      dimension add14s(4,2014:2017),add14j(4,2014:2017)
+      dimension add14h(4,2014:2017),add14m(4,2014:2017)
+      logical overcent
       dimension sab93j(4),sab93h(4),sab93s(4)                                   
       dimension sab94j(4),sab94h(4),sab94s(4)                                   
       dimension sab95j(4),sab95h(4),sab95s(4)                                   
@@ -279,6 +282,28 @@ c
       data sab13s/250000.0d0,  274000.0d0,  425000.0d0,520000.0d0/              
       data sab13j/300000.0d0,  348000.0d0,  650000.0d0,840000.0d0/              
       data sab13h/275000.0d0,  320000.0d0,  555000.0d0,675000.0d0/              
+c Additional Tax Rate Schedule, 1040N booklets for 2014-17, p. 30.
+c Start of the first band, then the end of each band.
+      data add14s/
+     & 254200d0,284200d0,434200d0,544200d0,
+     & 258250d0,288750d0,441050d0,552850d0,
+     & 259400d0,290000d0,443100d0,555300d0,
+     & 261500d0,292400d0,446600d0,559800d0/
+      data add14j/
+     & 305050d0,365050d0,665050d0,885050d0,
+     & 309900d0,370800d0,675600d0,899100d0,
+     & 311300d0,372500d0,678600d0,903100d0,
+     & 313800d0,375500d0,684100d0,910400d0/
+      data add14h/
+     & 279650d0,335650d0,567650d0,709650d0,
+     & 284050d0,340950d0,576650d0,720850d0,
+     & 285350d0,342450d0,579250d0,724150d0,
+     & 287650d0,345250d0,583850d0,729950d0/
+      data add14m/
+     & 152525d0,182525d0,332525d0,442525d0,
+     & 154950d0,185450d0,337750d0,449550d0,
+     & 155650d0,186250d0,339350d0,451550d0,
+     & 156900d0,187800d0,342000d0,455200d0/
 c                                                                               
       data xmp/                                                                 
      &     1100.0d0, 1130.0d0, 1180.0d0,1230.0d0, 1290.0d0, 1360.0d0/           
@@ -286,8 +311,8 @@ c
       data ssax/
      5 43000.d0,58000.d0,1.d0,43000.d0,58000.d0,1.d0,
      7 43000.d0,58000.d0,1.d0,43000.d0,58000.d0,1.d0,
-     9 43000.d0,58000.d0,1.d0,44460.d0,59100.d0,1.d0,
-     1 44460.d0,59560.d0,1.d0,45790.d0,61760.d0,.4d0,
+     9 43000.d0,58000.d0,1.d0,43820.d0,59100.d0,1.d0,
+     1 44460.d0,59960.d0,1.d0,45790.d0,61760.d0,.4d0,
      3 49310d0,66510d0,.6d0/
 c---------------------------------------                                        
 c Form 6251, 1979-81. Tax before credits and next-dollar rate.
@@ -483,7 +508,7 @@ c 2012 ---
 2012   continue                                                                 
       endif                                                                     
 c 2013+ ---                                                                     
-       if(law.ge.2013.and.law.le.2017) then                                     
+      if(law.eq.2013) then
         do 2013 j=1,4                                                           
           sabs(1,j)=sab13s(j)*aif13(law)                                        
           sabj(1,j)=sab13j(j)*aif13(law)                                        
@@ -498,10 +523,24 @@ c-----------------------------------------------
       rt = 0.                                                                   
       sep = 1                                                                   
       if(mst.eq.3.or.mst.eq.6) sep = 2                                          
+      if(in(law,2014,2017)) then
+         do j=1,4
+            sabs(1,j)=add14s(j,law)
+            sabh(1,j)=add14h(j,law)
+            sabj(1,j)=add14j(j,law)
+c Separate returns use twice AGI and halve the resulting tax.
+            if(sep.eq.2) sabj(1,j)=2*add14m(j,law)
+         enddo
+      endif
       phas92=100000.d0/sep                                                      
       if(law.ge.1992.and.law.le.2012) phas92=100000.*aif92(law)/sep             
-      if(law.ge.2013.and.law.le.2017)                                           
-     & phas92 = aif13(law)*250000*filing(mst,1.,1.2,1.1,.6)                     
+      if(law.eq.2013)
+     & phas92 = aif13(law)*250000*filing(mstsurv(mst),1.,1.2,1.1,.6)
+      if(in(law,2014,2017)) then
+         phas92=filing(mstsurv(mst),real(add14s(1,law)),
+     &          real(add14j(1,law)),real(add14h(1,law)),
+     &          real(add14m(1,law)))
+      endif
 c tax before crdt                                    
       agidec=0d0                           
       if(law.le.1986) then                                                      
@@ -627,9 +666,10 @@ c and at zero federal taxable income through 1992.
          if(law.ge.1988) agidec=agidec+d(22)                                        
 c Social Security Income in agi for 2015-2020                                   
          if(law.ge.2015.and.law.le.2020) then                                    
-            if((mst.eq.2.and.c(2).le.58000.d0).or.                           
-     &      (mst.ne.2.and.c(2).le.43000.d0)) agidec=agidec+c(79)
-            endif                                                                   
+            sslimit=ssax(1,law)
+            if(mst.eq.2) sslimit=ssax(2,law)
+            if(.not.overcent(c(2),sslimit)) agidec=agidec+c(79)
+         endif
 c Social Security Income in agi for 2021+                                       
          if(law.eq.2021) then                                                    
             if(mst.eq.2) then                                                     
@@ -658,7 +698,7 @@ c mode compares continuous AGI after removing taxsim.for's $0.001.
                   fullss=(c(2)-divmill).le.ssax(1,law)
                endif
             else
-               fullss=c(2).lt.ssax(max(1,ms),law)
+               fullss=.not.overcent(c(2),ssax(max(1,ms),law))
             endif
             if(fullss) then
                ssaded=c(79)
@@ -675,14 +715,15 @@ c less the state and local income taxes actually deducted.
             xitded=c(24)
             if(int(extnd(49)).ne.50) xitded=max(0d0,xitded-d(50))
          elseif(law.le.2017) then
-            xitded = abs(c(24)-d(50))*c(26)                          
+c Federal limits can leave less than the full state tax.
+            xitded = max(0d0,c(24)-d(50))*c(26)
          else                                                                    
             salt = d(50) + d(51)
             xitm = max(0.d0, c(24)-min(10000.d0/sep,salt))
             xitded = xitm + min(10000.d0/sep,d(51))
          endif                                                                   
-c 1040N uses the joint deduction and rates after the SS test.
-         if(law.ge.2018.and.mst.eq.4.and.mstsurv(mst).eq.5) mst=2
+c Use joint rates for survivors after testing their own SS limit.
+         if(law.ge.2010.and.mst.eq.4.and.mstsurv(mst).eq.5) mst=2
          nfile = int(filing(mst,1.,2.,3.,2.))
          nblind = int(d(09)+d(10))                                         
          if(law.eq.1987) then

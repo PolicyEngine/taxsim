@@ -754,14 +754,22 @@ c removed. nlaw restored option 49's input before calling statax.
       dimension d(255),c(255)
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
+      cleanfagi=fagibase(d,c,stflate(d))
+      end
+
+c The factor statax divides dollars by in a projected state year.
+      double precision function stflate(d)
+      implicit double precision(a-h,o-z)
+      dimension d(255)
+      common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
+     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       lawst=int(d(101))+int(extnd(79))
-      flate=1d0
+      stflate=1d0
       if(lawst.gt.2025) then
          lawf=lawst
          if(int(extnd(21)).gt.1) lawf=int(extnd(21))
-         flate=xndxa(lawf)/xndxa(2025)
+         stflate=xndxa(lawf)/xndxa(2025)
       endif
-      cleanfagi=fagibase(d,c,flate)
       end
 
 c The federal pass always uses nominal dollars, even if option
@@ -1768,4 +1776,14 @@ c     Phaseout begins (year,#children)
          zbrack=zbracka(m,last)*xndxa(law)/xndxa(last)
       endif
       return
+      end
+
+      double precision function giftded(d,c)
+c Gifts within the federal limits, as on Schedule A. In 1982-86 law79
+c replaces c(23) with the allowance for nonitemizers.
+      implicit double precision(a-h,o-z)
+      dimension d(255),c(255)
+      logical in
+      giftded=c(23)
+      if(in(int(d(101)),1982,1986)) giftded=c(231)
       end

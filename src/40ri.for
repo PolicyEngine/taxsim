@@ -13,6 +13,7 @@ c so far only eitcr has been updated per str. drf 28sep2024
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       dimension d(255),c(255),rate(1977:2000),aif(2002:last)            
       dimension r93mid(4),r93exc(4),r93top(4),r93pay(2,4)
+      dimension phout(2,2011:2021)
       dimension tabs77(2,6),tabm77(2,5),tabs84(2,6),tabm84(2,5)                 
       dimension tabs88(2,5),tabm88(2,5),tabs99(2,5),tabm99(2,5)                 
       dimension tabs21(2,5),tabm21(2,5),tabs22(2,5),tabm22(2,5)
@@ -53,7 +54,7 @@ c married separately. See doc/ri-social-security.md.
      3     112500.0d0,150000.0d0,112500.0d0,                                    
      4     112500.0d0,150000.0d0,112500.0d0,                                    
      5     115050.0d0,153450.0d0,115050.0d0,                                    
-     6     118850.0d0,158200.0d0,118850.0d0,                                    
+     6     118650.0d0,158200.0d0,118650.0d0,                                    
      7     123250.0d0,164350.0d0,123250.0d0,                                    
      8     126100.0d0,168150.0d0,126100.0d0,                                    
      9     131450.0d0,175300.0d0,131450.0d0,                                    
@@ -79,6 +80,12 @@ c "the rhode island percentage is" in instructions
       data eicpr/                                                               
      & 2*.05d0,    .1d0,   9*.15d0,.1d0,.125d0,6*.15d0,.15d0,
      5 las*.16/                   
+c Exemption and standard deduction worksheets: the income where the
+c phase-out starts, and the size of each 20 percent step. 2015 and
+c 2019-21 also in the Division's inflation advisories.
+      data phout/175000,5000, 181900,5200, 186550,5350, 189700,5400,
+     5 192700,5500, 193600,5550, 195150,5550, 199000,5700,
+     9 203850,5800, 207700,5950, 210750,6000/
       data stnds/                                                               
      &     4750.0d0,  4850.0d0,  5000.0d0,  5150.0d0,  5350.0d0,                
      &     5450.0d0,  5700.0d0,  5700.0d0,  7500.0d0,  7800.0d0,  
@@ -248,7 +255,17 @@ c 2020 CARES Act
 c        if(int(c(26)).eq.1) agi = agi + min(300.d0,d(58))              
       endif             
       earncr = 0.                                                               
-      ltg = max(0.0d0,c(6))  
+c Through 2009 the net long-term gain has lower rates. The state's
+c Schedule D takes the smaller of federal Schedule D lines 15 and 16,
+c so it leaves out short-term gains and qualified dividends.
+c 44-30-2.6(c)(2)(B) cites 26 USC 1(h), which since 2003 counts
+c qualified dividends, so the statute can be read either way for
+c 2007-09. This follows the state's forms, the same in each year. Under
+c option 79 only the part of the gain in federal AGI counts: c(6)
+c less a net short-term gain.
+      ltg=max(0d0,min(d(18)+d(70)+min(0d0,d(68)),
+     &     c(6)-max(0d0,d(68))))
+      if(law.ge.2010) ltg=0d0
       if(law.le.2000) then                                                      
 c Convert federal percentage points to a fraction first.
 c This preserves the 7.215% rounding tie at 26% of 27.75%.
@@ -378,18 +395,14 @@ c the elimination of additional st ded schedules
             stded = stndm(law)                                                  
         endif                                                                   
         exemp = c(68)*xmp(law)                                  
-        divisor=aif(law)*(195d3-175d3)/4d0
-        divisor=50*int(divisor/50d0)
-        quot=(agi-aif(law)*175000d0)/divisor
-        if(law.eq.2021) quot=(agi-210750.002d0+.1d-4)/6000d0
-        ratio=max(0d0,quot)
-        if(int(extnd(30)).eq.1) ratio=real(ceil(ratio))
+        ratio=risteps(d,agi-c(2)+fagi,phout(1,law),
+     &   phout(2,law))
         ratio=max(.0d0,1-ratio*.2d0)
         stded = ratio*stded                                         
         exemp = ratio*exemp                
 c RI-1040 worksheets for 2011-21 use the single amount for
 c separate returns. Half the joint amount is $25 too high in 2014.
-        if(sep.eq.2.and.d(8).gt.0) then
+        if(sep.eq.2) then
            stded = ratio*stnds(law)
            deduc = stded
         else
@@ -409,30 +422,43 @@ c 2011 -- the elimination of AMT
       altax=0.                                                                  
       if((law.ge.2001.and.law.le.2002).and.c(70).gt.0.0d0)                 
      & altax=max(0.0d0,.25*c(70)-statax+.25*d(34))                      
-      if(law.ge.2003.and.law.le.2010) then                                      
+c Form RI-6251 is for filers with a federal minimum tax: RI-1040
+c instructions, line 9, 2003-10, and 44-30-2.6(c). Test it, and
+c taxable income below, in whole cents: TAXSIM's $.001 dividend can
+c leave a fraction of a cent where the return has zero. The dividend
+c moves this tax by less than $.0001, so it stays in here.
+      if(law.ge.2003.and.law.le.2010.and.c(70).ge..005d0) then
         exclnt = max(0.0d0, excl(nfile,law)/sep -                               
      &   .25*max(0.0d0,c(69) - phase(nfile,law)/sep))                      
 c Number of lines based on Form RI-6251 for the year 2003                       
         alminy = max(0.0d0,c(69) - exclnt)                                 
-        if(ltg.lt.1) then                                                       
-         if(alminy.lt.175000.d0/sep) then                                       
-          xline4 = .065*alminy                                                  
-         else                                                                   
-          xline4 = max(0.0d0,.07*alminy - 875.d0/sep)                           
-         endif                                                                  
-         xline8 = max(0.0d0,xline4 - .25*d(164))                             
-         xline13 = max(0.0d0,statax - .25*d(34))                             
-         altax = max(0.0d0,xline8 - xline13 - statax)                           
-        else                                                                    
-         almnon = max(0.0d0,alminy - ltg)                                       
-         if(almnon.lt.175000.d0/sep) then                                       
-           amtnon = .065*almnon                                                 
-         else                                                                   
-           amtnon = max(0.0d0,.07*almnon - 875.d0/sep)                          
-         endif                                                                  
-         altax = max(0.0d0,amtnon + tax25 + tax50 - statax)                     
-        endif                                                                   
-      endif                                                                     
+c Part 1: 6.5 and 7 percent of the taxable excess.
+        amtnon = ritent(alminy,dble(sep))
+c Part 2, maximum capital gains rates. The gain here is the smaller
+c of the taxable excess and the gain. The 2.5 percent rate covers no
+c more than it does in the regular tax. A filer with no taxable
+c income doesn't complete Schedule D, so the form gives that filer
+c no Part 2. The default departs from the form on purpose, to stay
+c smooth: it keeps the 5 percent rate there. For one filer in 2006 the
+c form gives 4049.50 and the default 3449.50 (rows 28 and 33 of
+c tests/cases/ri-short-term-gains.csv).
+c Take the dividend out of taxable income before that test. The 1d-4
+c keeps an exact half cent, which the dividend's state tax lowers.
+        clean=taxinc-(c(2)-cleanfagi(d,c))+1d-4
+        if(ltg.gt.0d0.and.
+     &     (clean.ge..005d0.or.int(extnd(88)).ne.1)) then
+           amtg=min(ltg,alminy)
+           room=min(taxinc,brack(nfile,law)/sep)-max(0d0,taxinc-ltg)
+           room=max(0d0,room)
+           amtnon=min(amtnon,ritent(alminy-amtg,dble(sep))
+     &           +.05d0*amtg-.025d0*min(amtg,room))
+        endif
+c 44-30-2.6(c)(2)(F)(1), (3): the excess of the tentative tax, less
+c the minimum tax's foreign tax credit, over the regular tax before
+c credits. The 2008-10 forms have no line for that credit, but the
+c statute gives it. TAXSIM leaves it at zero.
+        altax=max(0d0,amtnon-.25d0*d(164)-statax)
+      endif
       statax=statax+altax         
 c since 2006 RI Alternative Flat Tax                                            
 c 2011 - the elimination of Alternative flat tax method                         
@@ -570,7 +596,7 @@ c so far only eitcr has been updated per str. drf 28sep2024
      &rcred,refcrd,taxinh,taxinw,stath,statw
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
-      namelist/ri40/agi,divisor,exc,quot,ratio,stded,exemp,deduc
+      namelist/ri40/agi,divisor,quot,ratio,stded,exemp,deduc
      & ,taxinc,ssat,ssas,fra,pensubt,pensubs,subtr
       dimension d(255),c(255)
       dimension tab(2,3),b1(2022:last),b2(2022:last)
@@ -699,21 +725,13 @@ c Apply the pension limit per qualifying recipient.
       endif                                                                   
       exemp = c(68)*xmp(law)                                  
       divisor=stdpoa(2,law)
-      exc=max(0d0,c(2)-stdpoa(1,law))
-      if(exc.gt.0d0) then 
-         quot=exc/divisor
-         ratio=max(0d0,quot)
-         if(int(extnd(30)).eq.1) ratio=real(ceil(ratio))
-         ratio=max(.0d0,1-ratio*.2d0)
-         stded = ratio*stded                                         
-         exemp = ratio*exemp
-      else
-         quot=0
-         ratio=0
-      endif                
+      quot=risteps(d,fagi,stdpoa(1,law),divisor)
+      ratio=max(.0d0,1-quot*.2d0)
+      stded = ratio*stded
+      exemp = ratio*exemp
       deduc = stded/sep                                                       
 c Report the deduction actually used on a separate return.
-      if(sep.eq.2.and.d(8).gt.0) stded=deduc
+      if(sep.eq.2) stded=deduc
       taxinc = max(0.0d0,agi-deduc-exemp)
       tab(1,1)=b1(law)
       tab(2,1)=3.75d0
@@ -773,3 +791,32 @@ c reporting the 2021 rebate in its payment year (2022).
       if(int(extnd(30)).eq.140) write(*,ri40)
       return                                                                    
       end                                                                       
+
+c Rhode Island tentative minimum tax, 44-30-2.6(c)(2)(F)(2) and (5):
+c 6.5 percent of the taxable excess and 7 percent above $175,000
+c ($87,500 on a separate return).
+      double precision function ritent(excess,sep)
+      implicit double precision(a-h,o-z)
+      ritent=.065d0*excess+.005d0*max(0d0,excess-175000d0/sep)
+      end
+
+c Steps of the exemption and standard deduction phase-out. The
+c worksheets round a fraction up to the next whole number, so
+c option 88 does. It tests the return's own dollars: whole cents,
+c a half cent up, without the $.001 dividend and before statax
+c deflates them. The allowance keeps a half cent from falling just
+c under one in floating point. The default stays smooth.
+      double precision function risteps(d,agi,start,step)
+      implicit double precision(a-h,o-z)
+      dimension d(255)
+      common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
+     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
+      exc=agi-start
+      width=step
+      if(int(extnd(88)).eq.1) then
+         flate=stflate(d)
+         exc=anint(agi*flate*100d0+1d-4)/100d0-start*flate
+         width=step*flate
+      endif
+      risteps=ceil(max(0d0,exc)/width)
+      end

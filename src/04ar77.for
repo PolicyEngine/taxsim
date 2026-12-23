@@ -280,7 +280,8 @@ c AR doesn't have 1/3 and 2/3 decreasing of "reduce" in 2006-2008
         endif                                                                   
         xitded = xitded-reduce                                                  
       endif                                                                     
-      if(ided.eq.-2.and.(law.lt.2008.or.law.gt.2009)) xitded=0
+      if(ided.eq.-2.and.d(254).eq.0.and..not.in(law,2008,2009))
+     &   xitded=0
       deduc = max(stded,xitded)                                                 
       taxinc=max(0.0d0,agi-deduc)                                               
       if(mst.eq.2.and.agi.gt.0) then

@@ -1,0 +1,1 @@
+Connecticut 1977-90: the capital gains and dividends tax uses the right 1977-82 rates, and 1985-90 exempts Social Security, filers below the federal filing threshold and older filers with low incomes.

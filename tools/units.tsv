@@ -196,6 +196,7 @@ mnwfca	24mn.for
 mnwfcq	24mn.for
 mntest	24mn.for
 mntest24	24mn.for
+amsitm	25ms.for
 mstax	25ms.for
 mstax22	25ms.for
 mstax77	25ms.for
@@ -270,9 +271,11 @@ ortax	38or.for
 ortax22	38or.for
 ortax77	38or.for
 patax	39pa.for
+risteps	40ri.for
 ritax	40ri.for
 ritax22	40ri.for
 ritax77	40ri.for
+ritent	40ri.for
 sccg	41sc.for
 sctax	41sc.for
 sctax22	41sc.for
@@ -445,6 +448,7 @@ exem	misc.for
 fagibase	misc.for
 old461	misc.for
 form461	misc.for
+giftded	misc.for
 logline	misc.for
 m123	misc.for
 oldnytax21	misc.for
@@ -458,6 +462,7 @@ rtless	misc.for
 saltlimf	misc.for
 ssfra	misc.for
 ssmax	misc.for
+stflate	misc.for
 taxlow21	misc.for
 test	misc.for
 testeic	misc.for

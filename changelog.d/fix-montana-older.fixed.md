@@ -1,0 +1,1 @@
+Montana: raises the 1981 personal exemption to $880, stops couples from counting an age exemption twice through 1986, and works out each spouse's taxable Social Security when a business loss limit changes one spouse's income in 2021–2023.

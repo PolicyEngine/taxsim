@@ -27,6 +27,7 @@ c
       double precision ebllim(2021:2023)
       dimension raw(255),exact(2,6)
       dimension pmax(1983:last)
+      double precision benefits(2),excess(2),taxable(2)
       dimension retlim(2,2009:last)
       double precision minst(1996:last)                                         
       common/uisplitc/uisplit
@@ -141,7 +142,7 @@ c MT DOR 2006-08 Biennial Report, p. 42.
      &     22900.0d0, 32100.0d0, 45900.0d0, 80300.0d0/                          
 c form 2 taxable income section page 1 in 2022
       data xmp/                                                                 
-     &         2*650.0d0,  1050.0d0, 1250.0d0,  752.0d0,  940.0d0,              
+     &         2*650.0d0,  1050.0d0, 1250.0d0,  880.0d0,  940.0d0,
      &           960.0d0,  1000.0d0, 1040.0d0, 1060.0d0, 1100.0d0,              
      &          1140.0d0,  1200.0d0, 1260.0d0, 1320.0d0, 1360.0d0,              
      &          1400.0d0,  1430.0d0, 1480.0d0, 1520.0d0, 1550.0d0,              
@@ -487,9 +488,10 @@ c Form 2, page 6, lines 1 and 5 give the dollar limits per column.
                retcap=retcap*aifret(law)
                retagi=retagi*aifret(law)
             endif
-            penh=(d(20)+d(72))/2d0
-            if(d(205).ge.55.and.d(206).lt.55) penh=d(20)+d(72)
-            if(d(205).lt.55.and.d(206).ge.55) penh=0d0
+            penshare=.5d0
+            if(d(205).ge.55.and.d(206).lt.55) penshare=1d0
+            if(d(205).lt.55.and.d(206).ge.55) penshare=0d0
+            penh=penshare*(d(20)+d(72))
             penw=d(20)+d(72)-penh
             call splitagi(c(2),0d0,0d0,d,c,fagih,fagiw)
             exh=max(0d0,min(retcap,penh)-2d0*max(0d0,fagih-retagi))
@@ -520,6 +522,33 @@ c Schedule E income equally, including S corporations.
             eblw=max(0d0,-busw-ebllim(law))-c(226)/2
             agih=agih+eblh
             agiw=agiw+eblw
+            if(ssb.gt.0d0.and.(eblh.ne.0d0.or.eblw.ne.0d0)) then
+c Remove joint taxable benefits. splitagi assigned c(79) like
+c pension income and shared the state difference equally.
+               shared=(ssagi-c(79))/2
+               agih=agih-shared-penshare*c(79)
+               agiw=agiw-shared-(1d0-penshare)*c(79)
+c Gross benefits go to the sole spouse aged 65 or older.
+c Undo the joint worksheet increment in coladd, retaining
+c the younger spouse's share of interest.
+               ssh=ssb/2
+               if(d(9).eq.1d0) then
+                  ssh=merge(ssb,0d0,d(205).ge.65)
+                  if(d(205).lt.65) agih=agih-coladd+excint/2
+                  if(d(206).lt.65) agiw=agiw-coladd+excint/2
+               endif
+c Share the remaining worksheet adjustments as in splitagi.
+               other=(d(41)-c(17)+d(156))/2
+c Form 2, page 6. Apply both tiers and the cap per column.
+               benefits=(/ssh,ssb-ssh/)
+               excess=max(0d0,(/agih,agiw/)+other+benefits/2
+     &                    -16000d0)
+               taxable=min(benefits,excess,6000d0)/2
+     &                 +.85d0*max(0d0,excess-6000d0)
+               taxable=min(taxable,.85d0*benefits)
+               agih=agih+taxable(1)
+               agiw=agiw+taxable(2)
+            endif
          endif
          stdedh=min(st(law),stpct*max(0d0,agih))
          stdedw=min(st(law),stpct*max(0d0,agiw))
@@ -575,7 +604,9 @@ c        optimize allocation of dependent exemp amount among spouses
             if(d(205).ge.65) exemph = exemph+xmp(law)
             if(d(206).ge.65) exempw = exempw+xmp(law)
          endif
-         exempd = (c(68)-d(7))*xmp(law)
+c Age exemptions are already in each column and in c(68) through
+c 1986. Only dependents can be allocated between columns.
+         exempd = d(8)*xmp(law)
          yafth = max(0.d0,agih-dedh)
          yaftw = max(0.d0,agiw-dedw)
 c         call mtalloc(exempd,yafth,yaftw,exempdh,exempdw)

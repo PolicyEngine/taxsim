@@ -297,6 +297,60 @@ def check_gift_limit_rates(exe):
                  [("Total Marginal Rate:", -1, 12)])
 
 
+def check_rebate_rates(exe):
+    # #811. Each 2020 payment loses 5%. In 2021 divide the full
+    # payment by the range, adding 5% for the enhanced child credit.
+    header = "taxsimid,year,state,mstat,page,sage,depx,age1,age2,age3,pwages,pensions,mtr,idtl\n"
+
+    def check(year, status, children, agi, rate):
+        ages = ",".join(str(age if i < children else 0) for i, age in enumerate((10, 9, 8)))
+        fields = f"{year},0,{status},40,{40 if status == 2 else 0},{children},{ages},{agi - 20000}"
+        check_report(exe, header + f"1,{fields},20000,86,5\n",
+                     [("Total Marginal Rate:", -1, round(rate, 2))])
+        batch = header + f"1,{fields},20000,86,2\n2,{fields},20001,86,2\n"
+        base, raised = run_csv(exe, batch).values()
+        change = round(100 * (number(raised["fiitax"]) - number(base["fiitax"])))
+        # Each printed tax is rounded to cents.
+        if abs(change - rate) >= 1:
+            raise ValueError(f"Expected {rate}%, got {change}% for:\n{batch}")
+
+    check(2020, 2, 0, 160000, 22 + 5 + 5)
+    check(2020, 1, 0, 78000, 22 + 5 + 5)
+    check(2020, 1, 0, 95000, 22 + 5)
+    check(2021, 2, 0, 155000, 22 + 100 * 2800 / 10000)
+    check(2021, 1, 0, 77000, 22 + 100 * 1400 / 5000)
+    check(2021, 1, 1, 116000, 24 + 5 + 100 * 2800 / 7500)
+    check(2021, 2, 3, 154000, 22 + 5 + 100 * 7000 / 10000)
+
+    # Within half a cent the next dollar starts at the boundary.
+    check(2020, 1, 0, 74999.996, 32)
+    check(2020, 1, 0, 86999.996, 27)
+    check(2020, 1, 0, 98999.996, 24)
+    check(2021, 1, 0, 74999.996, 50)
+    check(2021, 1, 0, 79999.996, 22)
+
+    # Status, children, start, bracket, 2020 endpoints, 2021 width.
+    for status, kids, start, bracket, small, large, width in (
+            (1, 0, 75000, 22, 87000, 99000, 5000),
+            (6, 0, 75000, 22, 87000, 99000, 5000),
+            (2, 0, 150000, 22, 174000, 198000, 10000),
+            (1, 1, 112500, 24, 136500, 146500, 7500),
+            (5, 1, 150000, 22, 174000, 184000, 10000)):
+        credit = 1400 * (1 + (status == 2) + kids)
+        enhanced = 5 if kids else 0
+        for step in (-1, 0, 1):
+            active = step >= 0
+            check(2020, status, kids, start + step, bracket + 10 * active)
+            check(2020, status, kids, small + step, bracket + (5 if active else 10))
+            # Singles, separate and joint cross into 24% before the last payment ends.
+            last = 22 if status == 5 else 24
+            check(2020, status, kids, large + step, last + (0 if active else 5))
+            rebate = 100 * credit / width
+            check(2021, status, kids, start + step, bracket + (enhanced + rebate) * active)
+            check(2021, status, kids, start + width + step,
+                  bracket + enhanced + (0 if active else rebate))
+
+
 def check_elderly_thresholds(exe):
     # #249. The Wisconsin row is a separate return with one dependent.
     # Compare Schedule Y ($4,200) with Schedule X ($5,200) for a single.
@@ -3550,7 +3604,7 @@ TAX_CHECKS = (check_credit_counts, check_eitc, check_eitc_limits,
               check_maximum_tax_rates, check_wage_rate_reports,
               check_forced_standard, check_deduction_passes, check_deduction_limit,
               check_mn_m1m, check_ny_itemized, check_cash_gift_ceiling, check_actc_rates,
-              check_1976_credit_rates, check_gift_limit_rates,
+              check_1976_credit_rates, check_gift_limit_rates, check_rebate_rates,
               check_elderly_thresholds, check_1983_86_brackets,
               check_2001_credit, check_eic_age_rates, check_early_care_rates,
               check_verbose_rate_decomposition, check_dividend_rates,

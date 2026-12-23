@@ -344,6 +344,14 @@ dependents does not claim the earned income or dependent care credit.
 A married person who qualifies as head of household under 26 U.S.C.
 § 7703(b) should use `mstat=1` and report the dependents in `depx`.
 
+Use `mstat=5` with at least one dependent for a qualifying surviving
+spouse. Federal tax uses the joint rates and standard deduction
+([26 U.S.C. §§ 1(a)(2), 2(a) and 63(c)(2)(A)](https://www.govinfo.gov/content/pkg/USCODE-2023-title26/html/USCODE-2023-title26-subtitleA-chap1-subchapA-partI-sec2.htm))
+with one personal exemption for the filer. Limits the law raises only for
+a joint return stay at the unmarried amount, such as the child credit
+threshold. Most state calculations still treat the return as head of
+household. `mstat=5` without a dependent stops the run.
+
 For [Hawaii's renter and food credits](doc/hi-mn-ca-194-254.md#hawaii),
 the CSV has no field for a separately filing spouse's income. TAXSIM
 assumes the spouse files separately with zero income. A spouse's income

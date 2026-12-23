@@ -13,7 +13,6 @@ c
       implicit double precision (A-H,O-Z)                                       
       parameter(last=2024)
       logical amt0102,pepsteps,careprobe
-      common/xcom/x(55)
       common/mtrstep/fdiff,mtr
       integer mpep
       double precision pepmin(2006:2009)
@@ -22,7 +21,7 @@ c
       data saltlim/10000d0/
 
       data cphas /
-     &75000.d0,110000.d0,55000.d0,75000.d0,110000.d0,55000.d0,75000.d0/
+     &75000.d0,110000.d0,55000.d0,75000.d0,75000.d0,55000.d0,75000.d0/
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,              
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)                      
       common /alm/ almsp,almr1,almr2                                            
@@ -162,18 +161,7 @@ c  Marital status and sepret
       mstat = int(d(2))                                                             
       sepret=1                                                                  
       if(mstat.eq.3.or.mstat.eq.6) sepret=2                                     
-c The CSV reader maps a surviving spouse with a child to HOH.
-c Use the joint column for 2001 rates, deductions, AMT and
-c Form 1040 line 47. The child credit still uses the HOH limit.
-      msched=mstat
-      if(lawyr.eq.2001.and.mstat.eq.4.and.isexe) then
-         if(x(4).eq.5d0) msched=5
-      endif
-      nfile = int(filing(msched,1.,2.,3.,2.))
-c Use the joint column for the 1987-88 deduction and rates.
-      if(in(lawyr,1987,1988).and.mstat.eq.4.and.isexe) then
-         if(x(4).eq.5d0) nfile=2
-      endif
+      nfile = int(filing(mstat,1.,2.,3.,2.))
       propsd=0d0
       autosd=0d0
       if(lawyr.le.lawend) then                                                  
@@ -412,9 +400,8 @@ c d(41) holds nontaxable transfers. They do not count as income
 c for the Social Security benefits worksheet under section 86.
          ymod = agi+.5*ssa
          if(lawyr.eq.2020) ymod = ymod + d(82)                               
-         ssexcl = filing(mstat,25000.,32000.,25000.,0.)                         
-         if(extnd(17).ne.0.0d0) ssexcl =                                        
-     &    filing(mstat,25000.,32000.,25000.,0.)*xndxa(lawyr)/xndxa(1984)        
+         ssexcl = filing(jstat(mstat),25000.,32000.,25000.,0.)
+         if(extnd(17).ne.0.0d0) ssexcl = ssexcl*xndxa(lawyr)/xndxa(1984)
          call ssbenefits(lawyr,mstat,ssa,ymod,ssexcl,xlin9,
      &                   ssagi,ssrate)
 c Option 86 supplies fixed benefits on separate returns.
@@ -707,13 +694,7 @@ c Preserve the indexed thresholds and arithmetic in smooth mode.
            amex = max(amex*(1.-ratio),0.0d0)                                    
          endif                                                                  
       elseif(in(lawyr,1991,2017)) then
-c A qualifying surviving spouse uses the joint threshold even
-c when the CSV reader converted a filer with dependents to HOH.
-         mpep=msched
-         if(mstat.eq.4.and.isexe.and.
-     &      (pepsteps.or.lawyr.eq.1997)) then
-            if(x(4).eq.5d0) mpep=5
-         endif
+         mpep=mstat
 c Both modes use the published 1997 worksheet thresholds.
          if(lawyr.le.1997) then
             if(lawyr.eq.1991)
@@ -1062,7 +1043,7 @@ c     & *xndx/xndxa(lawend)
       else if(lawyr.ge.2003.and.lawyr.le.2005) then                             
          excl = filing(mstat,40250.,58000.,40250.,29000.)                       
       else if(lawyr.ge.2001.and.lawyr.le.2002) then                             
-         excl = filing(msched,35750.,49000.,35750.,24500.)
+         excl = filing(mstat,35750.,49000.,35750.,24500.)
       else if(lawyr.ge.1993.and.lawyr.le.2000) then                             
          excl = filing(mstat,33750.,45000.,33750.,22500.)                       
       else                                                                      
@@ -1071,7 +1052,7 @@ c     & *xndx/xndxa(lawend)
       if(gjtrra.ne.0.0d0.and.(lawyr.eq.2003.or.lawyr.eq.2004))                  
      &    excl = filing(mstat,35750.,49000.,35750.,24500.)                      
 c AMT Exclusion Base Phaseout                                                   
-      phase = filing(msched,112500.,150000.,112500.,75000.)
+      phase = filing(mstat,112500.,150000.,112500.,75000.)
       if(lawyr.eq.2013)                                                         
      & phase = filing(mstat,115400.,153900.,115400.,76950.)                     
       if(lawyr.eq.2014)                                                         
@@ -1660,7 +1641,9 @@ c d(210) - number of children under 6 y.o.
 c ideps-d(210) - number of children between 6 y.o. and 17 y.o.               
              ccrmax = d(210)*3600 + (ideps-d(210))*3000                   
              crmx17 = ccrmax - ideps*2000.d0                                    
-             crfile = filing(mstat,6250.,12500.,4375.,6250.)                    
+             crfile = filing(mstat,6250.,12500.,4375.,6250.)
+c 5% of the $150,000-$200,000 range for a surviving spouse.
+             if(mstat.eq.5) crfile = 2500d0
              crmx17 = min(crmx17,crfile)                                        
 c phaseouts                                                                     
              thresh = filing(mstat,75000.,150000.,112500.,75000.)               
@@ -1916,7 +1899,7 @@ c omits the separate line 40 dependent worksheet on p. 33.
       rrcred=0d0
       rrslope=0d0
       if(lawyr.eq.2001.and.egtrra.eq.1d0.and.d(105).le.0d0) then
-         rrlim=filing(msched,6000.,12000.,10000.,6000.)
+         rrlim=filing(mstat,6000.,12000.,10000.,6000.)
          rrpot=.05d0*min(taxinc,rrlim)
          rrcred=min(rrpot,avail)
          avail=avail-rrcred
@@ -2149,7 +2132,8 @@ c     & taxnoa,taxbc,crdnoa,chcr1,chcr,earncr
 c 2013+ Additional Medicare tax on "unearned" Investment Income                 
          if(lawyr.ge.2013) then                                                 
             thres = 200000.d0                                                    
-            if(mstat.eq.2.or.sepret.eq.2) thres = 250000.d0/sepret               
+            if(mstat.eq.2.or.mstat.eq.5.or.sepret.eq.2)
+     &         thres = 250000.d0/sepret
             agi8960=agi-min(.001d0,max(0d0,d(12)))
             if(agi8960.gt.thres) then
 c Form 8960 line 8 combines Schedule E and the Schedule D loss
@@ -2235,25 +2219,28 @@ c 2020-1 Refundable Recovery Rebate Credit
         if(mstat.eq.2) ncare = 2                                                
 c Sections 6428, 6428A and 6428B. A separate return keeps d(3)=2
 c even when dependents make mstat head of household in taxsim.
+c A surviving spouse gets one payment and the joint threshold.
         phmult = ncare
+        if(mstat.eq.5) phmult = 2d0
         if(d(3).ne.2.and.(mstat.eq.4.or.mstat.eq.7)) phmult = 1.5d0
         phcare = 75000.d0 * phmult
+c phagi is AGI without TAXSIM's $.001 dividend.
         if(lawyr.eq.2020) then                                                  
 c Sections 6428 and 6428A use the same under-17 count as the CTC.
           eip1 = 1200.d0*ncare + 500*ideps
           eip2 =  600.d0*ncare + 600*ideps
-          if(agi.gt.phcare) then                                                
-            eip1 = max(0.0d0,eip1 - .05d0*(agi - phcare))
-            eip2 = max(0.0d0,eip2 - .05d0*(agi - phcare))
+          if(phagi.gt.phcare) then
+            eip1 = max(0d0,eip1-.05d0*(phagi-phcare))
+            eip2 = max(0d0,eip2-.05d0*(phagi-phcare))
             if(eip1+eip2.gt.0.d0) rcare = .05d0
           endif                                                                 
         endif                                                                   
         if(lawyr.eq.2021) then                                                  
           phmax = 80000.d0 * phmult
-          if(agi.lt.phmax) then                                                 
+          if(phagi.lt.phmax) then
             eip3 = 1400.d0*ncare + 1400.d0*d(8)                              
-            if(agi.gt.phcare) then                                              
-              rcare = (phmax-agi)/(phmax-phcare)                                
+            if(phagi.gt.phcare) then
+              rcare = (phmax-phagi)/(phmax-phcare)
               eip3 = eip3*rcare                                                 
             endif                                                               
           endif                                                                 
@@ -2372,7 +2359,7 @@ c next-dollar slope, including zero between the two tiers.
       subroutine ssbenefits(lawyr,mstat,ssa,ymod,base,over,
      &                      taxable,slope)
       implicit none
-      integer lawyr,mstat
+      integer lawyr,mstat,jstat
       double precision ssa,ymod,base,over,taxable,slope,span,filing
       over=max(0d0,ymod-base)
       slope=0d0
@@ -2381,7 +2368,7 @@ c next-dollar slope, including zero between the two tiers.
          if(ymod.ge.base.and.over.lt.ssa) slope=.5d0
          return
       endif
-      span=filing(mstat,9000d0,12000d0,9000d0,0d0)
+      span=filing(jstat(mstat),9000d0,12000d0,9000d0,0d0)
       taxable=min(.85d0*ssa,.5d0*min(over,span,ssa)
      &            +.85d0*max(0d0,over-span))
       if(ymod.lt.base.or.taxable.ge..85d0*ssa) return
@@ -2538,7 +2525,7 @@ c supplied benefits in c(227). Keep those amounts unchanged.
          if(lawyr.le.1993) then
             ss=.5d0*min(ssa,prov)
          else
-            span=filing(int(d(2)),9000.,12000.,9000.,0.)
+            span=filing(jstat(int(d(2))),9000.,12000.,9000.,0.)
             ss=min(.85d0*ssa,.5d0*min(prov,span,ssa)
      &         +.85d0*max(0d0,prov-span))
          endif

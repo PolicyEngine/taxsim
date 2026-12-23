@@ -30,7 +30,10 @@ c
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)                      
       dimension data(255)                                                       
       dimension divparts(2)
-      logical in,tableamt
+      logical in,tableamt,qss
+      logical isexe,agevars,depvars,ispuf
+      common/comexe/isexe,agevars,depvars,ispuf
+      common/xcom/x(55)
       integer lawyr                                                             
 c Direct federal calculations start without a sales tax election.
       sales=0d0
@@ -48,7 +51,12 @@ c Schedule A line 5a and Form 8960 line 9b use the same election.
         stop 666                                                                
       endif
       call sstax(data,comnew,lawyr)                                                    
-      mstat = int(data(2))                                                           
+c The CSV reader turns a surviving spouse (mstat=5) with a
+c dependent into a head of household. Use 5 for federal law
+c (IRC 1(a), 2(a) and 63(c)(2)), then give the states 4 again.
+      qss=isexe.and.int(data(2)).eq.4.and.x(4).eq.5d0
+      if(qss) data(2)=5d0
+      mstat = int(data(2))
       if (mstat.lt.1.or.mstat.gt.7) then                                        
 c        write(*,*) 'Marital Status must be in range [1..7] '                      
 c        write(*,*) 'Year',data(103),' Value',mstat,' Record',data(100)           
@@ -133,5 +141,6 @@ c c(238) is net short-term gain. c(179) uses EITC rules.
       comnew(238)=max(0d0,min(data(68),comnew(5)))
       if(i.gt.0) data(i) = datai
       if(i.eq.12) data(176:177) = divparts
-      return                                                                    
+      if(qss) data(2)=4d0
+      return
       end                                                                       

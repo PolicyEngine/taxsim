@@ -168,12 +168,15 @@ c Taxable Social Security Benefits
       ssben=c(79)
 
 c Excess Itemized Deductions
-c Act 395 limits the excess to medical expenses from 2022.
+c Act 395 limits the excess to medical expenses from 2022. Only a
+c federal itemizer has used them. law87 keeps c(20) for the others.
       nfile=msthoh(mst)
       if(law.eq.2021) then
          xitded=max(0d0,c(24)-zbrack(nfile,law)/sep)
-      else
+      elseif(c(26).gt.0d0) then
          xitded=max(0d0,c(20)-zbrack(nfile,law)/sep)
+      else
+         xitded=0d0
       endif
 
 c LA federal income tax deduction

@@ -82,7 +82,7 @@ c Louisiana combines standard deduction and exemptions
       rt=0.                                                                     
       mst=int(d(2))                                                          
 c IT-540 boxes 2 and 5 share the joint table and allowance.
-      if(law.ge.2017.and.mst.eq.4) mst=mstsurv(mst)
+      if(law.ge.2009.and.mst.eq.4) mst=mstsurv(mst)
       sep = 1                                                                   
       if(mst.eq.3.or.mst.eq.6) sep = 2                                          
 c AGI                                                                           

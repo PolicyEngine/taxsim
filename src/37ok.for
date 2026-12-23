@@ -180,6 +180,11 @@ c "household limit is increased to" instructions 511-pkt
      & 3*6600.0d0, 4*7200.0d0, 5*8500.0d0, 8*10000.0d0,27*12000.0d0,
      4 12000d0,las*12000.d0/          
       mst = int(d(2))                                                        
+c Form 511 rounds federal AGI to whole dollars.
+      flate=stflate(d)
+      base=cleanfagi(d,c)
+      fagi=wcent(base,d)
+      if(int(extnd(88)).gt.0) fagi=anint(base*flate+1d-6)/flate
       sep = 1                                                                   
       if(mst.eq.3.or.mst.eq.6) sep = 2                                          
       rt=0.                                                                     
@@ -278,9 +283,9 @@ c Exemptions
           exemp=(d(7)+d(8)+d(10))*1000.d0                              
           old=0.                                                                
           if((mst.eq.2.or.mst.eq.3.or.mst.eq.5.or.mst.eq.6).and.                
-     &      c(2).le.25000.d0/sep) old=1.                                   
-          if(mst.eq.1.and.c(2).le.15000) old=1.                            
-          if((mst.eq.4.or.mst.eq.7).and.c(2).le.19000)old=1.               
+     &      fagi.le.25000.d0/sep) old=1.
+          if(mst.eq.1.and.fagi.le.15000) old=1.
+          if((mst.eq.4.or.mst.eq.7).and.fagi.le.19000)old=1.
           exemp = exemp + (d(9)*old*1000.d0)                                 
       endif                                                                     
       if(d(105).gt.0.d0) exemp = 0.d0                                        
@@ -476,7 +481,6 @@ c IRS CTC is fully refundable in 2021
       chcr=0.                                                                   
       chtax=c(81)
       fctc=c(81)+c(93)
-      fagi = c(2) - .002d0
       if(law.le.2007) then
          chcr=.2*perc2*min(c(53),max(0.0d0,c(52)-d(34)))
       else if(law.ge.2008.and.fagi.le.100000.and.
@@ -504,9 +508,12 @@ c only one Form 508 for 1995 and instrcns for this credit in the booklet 1990.
 c  Credit for property tax relief                                               
       pcred=0.                                                                  
 c OK total gross household income includes federal EIC                          
-      hhy = max(0d0,hy + c(59)-.0015d0*mrh)                                                     
+      hhy=max(0d0,hy+c(59)-eicdiv()/flate)
+      tested=wcent(hhy,d)
+      if(int(extnd(88)).gt.0) tested=anint(hhy*flate+1d-6)/flate
 c Form 538-H uses property taxes paid above 1% of income.
-      if(hhy.lt.ymax(law).and.(d(9).gt.0.or.d(10).gt.0))                  
+      if(tested.le.ymax(law).and.
+     &   (d(9).gt.0.or.d(10).gt.0))
      &   pcred=max(0d0,min(max(0.0d0,d51-.01*hhy),200.0d0))
 c Form 511 line 16 and Schedule 511-G use the allowed federal
 c credit through 2021, including the 2021 childless expansion.
@@ -687,6 +694,11 @@ c (2024 Form 511 p.38: $4,373 plus 0.0475 over $100,000)
      &           9800,2.75, 14400,3.75,  1.d20,4.75/
 
       mst = int(d(2))                                                        
+c Form 511 rounds federal AGI to whole dollars.
+      flate=stflate(d)
+      base=cleanfagi(d,c)
+      fagi=wcent(base,d)
+      if(int(extnd(88)).gt.0) fagi=anint(base*flate+1d-6)/flate
       sep = 1                                                                   
       if(mst.eq.3.or.mst.eq.6) sep = 2                                          
       rt=0.                                                                     
@@ -708,9 +720,9 @@ c Exemptions
       exemp=(d(7)+d(8)+d(10))*1000.d0                              
       old=0.                                                                
       if((mst.eq.2.or.mst.eq.3.or.mst.eq.5.or.mst.eq.6).and.                
-     &      c(2).le.25000.d0/sep) old=1.                                   
-      if(mst.eq.1.and.c(2).le.15000) old=1.                            
-      if((mst.eq.4.or.mst.eq.7).and.c(2).le.19000)old=1.               
+     &      fagi.le.25000.d0/sep) old=1.
+      if(mst.eq.1.and.fagi.le.15000) old=1.
+      if((mst.eq.4.or.mst.eq.7).and.fagi.le.19000)old=1.
       exemp = exemp + (d(9)*old*1000.d0)                                 
       if(d(105).gt.0.d0) exemp = 0.d0                                        
 
@@ -756,7 +768,6 @@ c IRS CTC is fully refundable in 2021
       chcr=0.                                                                   
       chtax=c(81)
       fctc=c(81)+c(93)
-      fagi = c(2) - .002d0
       if(fagi.le.100000.and.fagi.gt.0.and.agi.ge.0) then
          x2=.2d0*c(53)
          x3=min(fctc,max(0.0d0,c(52)-d(34)-c(53))+c(93))
@@ -779,9 +790,12 @@ c only one Form 508 for 1995 and instrcns for this credit in the booklet 1990.
 
 c  Credit for property tax relief                                               
       pcred=0.                                                                  
-      hhy = max(0d0,hy + c(59))                                                     
+      hhy=max(0d0,hy+c(59)-eicdiv()/flate)
+      tested=wcent(hhy,d)
+      if(int(extnd(88)).gt.0) tested=anint(hhy*flate+1d-6)/flate
 c Form 538-H uses property taxes paid above 1% of income.
-      if(hhy.lt.12000.and.(d(9).gt.0.or.d(10).gt.0))                  
+      if(tested.le.12000.and.
+     &   (d(9).gt.0.or.d(10).gt.0))
      &   pcred=max(0d0,min(max(0.0d0,d51-.01*hhy),200.0d0))
 
 c 68 O.S. 2357.43. From 2022 apply the 2020 federal rules,

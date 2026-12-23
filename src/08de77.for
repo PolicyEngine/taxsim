@@ -223,8 +223,7 @@ c Itemized deductions
          allowed = min(10000.d0/sep,d(51)+d(50)+d(54))                   
 c PIT-RSA line 5f caps SALT at $10,000 ($5,000 if married filing separately).
 c 2020 PIT-RSA line 11 excludes gifts already on Form 1040 line 10b.
-         gifts=giftded(d,c)
-         if(law.eq.2020) gifts=max(0d0,gifts-c(235))
+         gifts=max(0d0,giftded(d,c)-c(235))
          xitded = c(230)+min(10000d0/sep,d(51)+d(52)+d(54)+d(55))
      & +d(56)+c(236)+d(53)+gifts+max(0d0,d(61)-.1d0*c(2))
          if(mrh.eq.1) xitded=min(10000d0/sep,d(51))+d(54)+d(56)

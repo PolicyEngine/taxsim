@@ -351,7 +351,10 @@ c income tax before the limit on the other taxes.
 c From 2025 the limit falls by 30% of AGI over $500,000.
       if(law.ge.2025) cap=cap
      &   -30000d0*twn((agi-500000d0/sep)/100000d0,0d0,1d0)
+c Only 2020 state law restores Form 1040 line 10b to income.
+      gifts=giftded(d,c)
+      if(law.ne.2020) gifts=max(0d0,gifts-c(235))
       amsitm=max(0d0,sum(d(47:49))-.075d0*agi)
      &   +min(cap/sep,d(51)+d(54))+d(56)+c(236)+d(53)
-     &   +giftded(d,c)+max(0d0,d(61)-100d0-.1d0*agi)+d(66)
+     &   +gifts+max(0d0,d(61)-100d0-.1d0*agi)+d(66)
       end

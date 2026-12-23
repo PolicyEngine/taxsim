@@ -44,6 +44,8 @@ c first row start agi of reduced xmp, 2nd row further reduction.
      &         14*100000d0,100000d0,2*100000d0,las*100000/
       rt=0.                                                                     
       mst = int(d(2))
+c Rule 810-3-19-.02 excludes surviving spouses from head of family.
+      if(law.ge.1990.and.mst.eq.4.and.mstsurv(mst).eq.5) mst=1
       sep = 1
       if(mst.eq.3.or.mst.eq.6) sep = 2                                          
 c AGI                                                                           
@@ -274,7 +276,7 @@ c Lines 6, 7, 13, 14
       endif
 
 c     EXEMPTIONS         
-      if(int(d(2)).eq.2.or.int(d(2)).eq.4) then                     
+      if(mst.eq.2.or.mst.eq.4) then
         exemp=3000.                                                             
       else                                                                      
         exemp=1500.                                                             

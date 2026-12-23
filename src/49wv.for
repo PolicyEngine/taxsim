@@ -526,7 +526,7 @@ c under option 88/30. Smooth only within the eligible range.
             else
                excess=max(0d0,ftcagi-fcp)
                perc=.01d0*max(0d0,100d0-10d0*excess/(300d0/sep))
-               if(dnint(100d0*excess).gt.270000d0/sep) perc=0d0
+               if(wcent(ftcagi,d).gt.wcent(fcp+2700d0/sep,d)) perc=0d0
                famcrd=perc*statax
             endif
          else if(fagi.le.fcp) then
@@ -1009,7 +1009,7 @@ c Family Tax Credit is a new credit in 2007
          else
             excess=max(0d0,ftcagi-fcp)
             perc=.01d0*max(0d0,100d0-10d0*excess/(300d0/sep))
-            if(dnint(100d0*excess).gt.270000d0/sep) perc=0d0
+            if(wcent(ftcagi,d).gt.wcent(fcp+2700d0/sep,d)) perc=0d0
             famcrd=perc*statax
          endif
       endif

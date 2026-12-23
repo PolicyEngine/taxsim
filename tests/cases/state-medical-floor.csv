@@ -10,8 +10,8 @@ taxsimid,year,state,mstat,page,pwages,gssi,mortgage,proptax,mtr,opt1,opt1v,opt2,
 # Iowa Schedule A. Row 7 keeps the independent 10% floor. Row 9 reaches IA AMT.
 7,2019,16,1,40,100000,0,25000,0,47,52,9000,91,1,2
 8,2020,16,1,40,100000,0,25000,0,47,52,9000,91,1,2
-# The 2020 IA AMT rate in rat is 6.7% (line 29 calls for 6.4%).
-# The $1,500 deduction less $330 of lost federal tax deduction saves $78.39 at 6.7%.
+# IA 6251 lines 29-30. Row 9 pays .064*(26610+50000-26000) = 3239.04.
+# The $1,500 deduction less $330 of lost federal tax deduction saves $74.88.
 9,2020,16,1,40,100000,0,10000,50000,47,52,9000,91,1,2
 10,2021,16,1,40,100000,0,25000,0,47,52,9000,91,1,2
 11,2022,16,1,40,100000,0,25000,0,47,52,9000,91,1,2

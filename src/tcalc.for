@@ -93,8 +93,9 @@ c Schedule A limits apply only to the itemized deduction taken.
 
       contains
       subroutine standardtrial
-      logical items,gifts,current,in
+      logical items,gifts,current,in,independent
       items=.false.
+      independent=.false.
       gifts=.false.
       current=.false.
 c State law can allow expenses without a federal Schedule A.
@@ -102,12 +103,14 @@ c State law can allow expenses without a federal Schedule A.
       case(1)
 c Alabama Form 40 allows the larger of standard or itemized deductions.
          items=in(lawst,2008,2009)
+         independent=lawst.ge.1982
       case(3)
 c Arizona Form 140 Schedule A permits a separate election.
          items=lawst.ge.2000
       case(4)
 c Arkansas AR1000F/AR1000 allows the larger of standard or AR3 items.
          items=lawst.ge.2021.or.in(lawst,2008,2009)
+         independent=in(lawst,1998,2020)
       case(5)
 c California Schedule CA Part II permits a separate election.
          items=lawst.ge.2003
@@ -142,6 +145,9 @@ c Minnesota M1M allows current gifts above $500.
          current=in(lawst,2013,2017)
 c Minnesota M1SA allows a separate election from 2018.
          items=lawst.ge.2018
+      case(25)
+c Mississippi Form 80-108 uses Schedule A as a worksheet.
+         independent=lawst.ge.1996
       case(27)
 c Montana 15-30-2131 allows independent state itemized deductions.
          items=in(lawst,2008,2009).or.in(lawst,2018,2023)
@@ -156,13 +162,19 @@ c North Carolina D-400 Schedule A allows a separate election.
       case(38)
 c Oregon ORS 316.695 allows the larger of standard or itemized.
          items=in(lawst,2008,2009)
+         independent=lawst.ge.1978
       case(40)
 c Rhode Island RI-1040 allows the larger of standard or Schedule A.
          items=in(lawst,2008,2009)
       case(50)
-c Wisconsin 71.07(5) allows itemized credit without federal Schedule A.
+c Wis. Stats. 71.05(3)(a), then 71.09(6r) and 71.07(5).
          items=in(lawst,2008,2009)
+         independent=lawst.ge.1977
       end select
+c No extra comparison where the standard trial already keeps
+c expenses for the state. A dependent may also need them below
+c for the federal zero bracket alone.
+      independent=independent.and..not.items
 
 c Former IRC 63(e)(2) uses the dependent's actual expenses to
 c compute any unused zero bracket even on the standard trial.
@@ -221,5 +233,27 @@ c Before the SALT cap this can move state tax back below the
 c federal standard deduction. Keep the two elections separate.
       if(abs(d(6)).eq.26.and.in(lawst,2013,2017)) ds(4)=-2
       call tcalc2(ds,lawyr,paid)
+
+c Keep the original choice on a tie, including unused deductions
+c and any switch to federal itemization caused by state tax.
+c Slot 254 marks the additional state Schedule A only. Federal
+c law still sees the standard election throughout the feedback.
+      if(.not.independent) return
+      best=c(1)+c(74)
+      if(i51.eq.0) best=min(best,taxitm)
+      cstd=c
+      ststd=st
+      ds=d
+      ds(4)=-2
+      ds(254)=1
+      call tcalc2(ds,lawyr,paid)
+      floorst=st(5)
+c From 2023 Wisconsin reports the excess over standard in st(6).
+      if(abs(d(6)).eq.50.and.lawst.ge.2023) floorst=0d0
+      if(c(26).ne.0d0.or.st(6).le.floorst.or.
+     &   c(1)+c(74).ge.best) then
+         c=cstd
+         st=ststd
+      endif
       end subroutine standardtrial
       end

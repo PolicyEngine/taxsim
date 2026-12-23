@@ -1318,11 +1318,10 @@ c the rate of the bracket that holds taxable income
 
       double precision function nytable(law,mtab,taxinc)
       implicit double precision(a-h,o-z)
-c NY IT-201-I (2022-2025) line 39 New York State Tax Table for
-c taxable income under $65,000 when NY AGI <= $107,650.
-c Printed entries equal the IT-201-I rate schedule at each band
-c midpoint rounded half-up to whole dollars (using the exact
-c cumulative $976.25 MFJ base at $23,600; verified 15,624/15,624).
+c IT-201-I New York State Tax Table, 1987-2025. See doc/ny-table.md.
+      dimension brk(7,3),bps(8)
+      integer col(3)
+      data col/1,3,2/
       dimension top(4,3),base(4,3),rate(4)
       data top/
      &  8500d0, 11700d0, 13900d0,  80650d0,
@@ -1338,17 +1337,32 @@ c cumulative $976.25 MFJ base at $23,600; verified 15,624/15,624).
          return
       endif
       y=taxinc+1.d-10
-      if(y.lt.13d0) then
+      if(y.lt.50d0.and.law.ge.1988) then
+         first=13d0
+         if(law.le.1995) first=10d0
+         if(law.eq.1988) first=25d0
          nytable=0d0
-         return
-      elseif(y.lt.25d0) then
-         nytable=1d0
-         return
-      elseif(y.lt.50d0) then
-         nytable=2d0
+         if(y.ge.first) nytable=1d0
+         if(y.ge.25d0.and.law.gt.1988) nytable=2d0
          return
       endif
       xmid=50d0*floor(y/50d0)+25d0
+      if(law.lt.2022) then
+c Use the printed schedule base (cumulative tax rounded once)
+c and round the tax at the midpoint. Bracket order is S, H, J.
+         call nybrackets(law,brk,bps)
+         xlo=0d0
+         total=0d0
+         do i=1,7
+            hi=brk(i,col(mtab))
+            if(xmid.lt.hi) exit
+            total=total+(hi-xlo)*bps(i)
+            xlo=hi
+         enddo
+         nytable=anint(total/1d4)+anint((xmid-xlo)*bps(i)/1d4)
+         return
+      endif
+c 2022-25 use the exact $976.25 joint base at $23,600.
       r4=rate(4)
       if(law.le.2022) r4=5.85d0
       xlo=0d0

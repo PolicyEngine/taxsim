@@ -522,7 +522,7 @@ c Schedule E income equally, including S corporations.
             eblw=max(0d0,-busw-ebllim(law))-c(226)/2
             agih=agih+eblh
             agiw=agiw+eblw
-            if(ssb.gt.0d0.and.(eblh.ne.0d0.or.eblw.ne.0d0)) then
+            if(ssb.gt.0d0) then
 c Remove joint taxable benefits. splitagi assigned c(79) like
 c pension income and shared the state difference equally.
                shared=(ssagi-c(79))/2
@@ -537,12 +537,9 @@ c the younger spouse's share of interest.
                   if(d(205).lt.65) agih=agih-coladd+excint/2
                   if(d(206).lt.65) agiw=agiw-coladd+excint/2
                endif
-c Share the remaining worksheet adjustments as in splitagi.
-               other=(d(41)-c(17)+d(156))/2
 c Form 2, page 6. Apply both tiers and the cap per column.
                benefits=(/ssh,ssb-ssh/)
-               excess=max(0d0,(/agih,agiw/)+other+benefits/2
-     &                    -16000d0)
+               excess=max(0d0,(/agih,agiw/)+benefits/2-16000d0)
                taxable=min(benefits,excess,6000d0)/2
      &                 +.85d0*max(0d0,excess-6000d0)
                taxable=min(taxable,.85d0*benefits)

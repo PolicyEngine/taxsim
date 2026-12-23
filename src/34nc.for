@@ -33,6 +33,7 @@ c other values unchanged
      & stdm(1989:last),stds(1989:last),stdh(1989:last)                          
       dimension ctc95(1995:2017),eicr(2008:2013),
      &chd18(2,6,3),chd22(2,7,3)                                       
+      logical overcent,overlim
       double precision hcred,wcred,lcred                                        
       common/xcom/x(55)
       dimension caretab(2,3),ch95(4),chlow(4),chhigh(4),rt14(2014:last)
@@ -337,18 +338,16 @@ c exemptions with federal AGI less than phaseout (Worksheet A)
 c NC phaseout                                                                   
 c D-401 gives surviving spouses the joint limit.
            exmphl=filing(mst,60000.,100000.,80000.,50000.)
-           if(c(2).gt.exmphl) then                                         
+c The larger exemption needs AGI "less than" the limit through 2011
+c (S.L. 1995-42) and "up to" it from 2012 (S.L. 2011-145, 31A.1(c)).
+           if(law.le.2011) then
+              overlim=.not.overcent(exmphl,cleanfagi(d,c))
+           else
+              overlim=overcent(cleanfagi(d,c),exmphl)
+           endif
+           if(overlim) then
 c exemptions with federal AGI greater than phaseout (Worksheet B)               
               addback = xexemp(law,2)
-c Keep the old result when only the $.001 dividend put AGI
-c over the limit. The correction applies above the limit only.
-              if(law.eq.2003.or.law.eq.2004) then
-                 tol=childtol(d,c,law,.false.,0d0)
-                 if(cleanfagi(d,c)-exmphl.le.tol) then
-                    if(law.eq.2003) addback=1100.d0
-                    if(law.eq.2004) addback=1200.d0
-                 endif
-              endif
               exemp = c(68)*addback
 c Scale the add-back by the federal exemption left after phaseout.
 c Option 79 can shift the state year away from the federal year.

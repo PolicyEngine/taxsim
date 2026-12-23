@@ -72,8 +72,9 @@ taxsimid,year,state,mstat,page,sage,depx,age1,age2,pwages,intrec,dividends,ltcg,
 315,2003,34,1,40,0,1,16,0,30000,0,0,0,0,0,0,0,0,0,2
 316,2003,34,1,40,0,1,17,0,30000,0,0,0,0,0,0,0,0,0,2
 317,2004,34,1,40,0,1,16,0,30000,0,0,0,0,0,0,0,0,0,2
-# Strict AGI limits through 2013. HOH $80k, joint and surviving spouse
-# $100k, MFS $50k. A real amount just below the cutoff still qualifies.
+# Strict child credit limits through 2013. HOH $80k, joint and surviving
+# spouse $100k, MFS $50k. An amount just below still qualifies. The larger
+# exemption has the same limits, but from 2012 it includes the limit itself.
 320,1998,34,1,40,0,1,18,0,79999.9995,0,0,0,0,0,0,0,0,0,2
 321,2001,34,1,40,0,1,18,0,79999.99,0,0,0,0,0,0,0,0,0,2
 322,2001,34,1,40,0,1,18,0,80000,0,0,0,0,0,0,0,0,0,2

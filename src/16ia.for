@@ -479,7 +479,8 @@ c Apply the same combined election to both AMT calculations.
          endif
       endif
       taxbc=statax
-      if(d(7).gt.1) then
+c Without a split calculation keep the actual joint tax.
+      if(d(7).gt.1.and.agi.gt.0.and.mst.eq.2) then
          taxbc=min(statj,stath+statw,altaxh+altaxw)+alty
       endif
 c Credits

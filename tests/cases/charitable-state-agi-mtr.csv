@@ -282,7 +282,7 @@ taxsimid,year,state,mstat,page,sage,pwages,psemp,ssemp,otherprop,nonprop,dividen
 503,2020,1,1,40,0,0,1000000,0,0,-950000,0,0,0,0,0,0,58,52,30000,0,0,2
 # 507. Wage control for 501. Both allow $30,000 on $50,000.
 # Federal saving at 12% and 10% after replacing the standard deduction.
-# Federal $686.44 saved, frate -2.29%. AL $1,456.88 saved, srate -4.86%.
+# Federal $686.44 saved, frate -2.29%. AL $1,456.93 saved, srate -4.86%.
 507,2020,1,2,40,40,50000,0,0,0,0,0,0,0,0,0,0,58,52,30000,0,0,2
 # 508. Wage control for 502. Both allow $15,000 on $25,000.
 # Federal saving at 12% and 10% after replacing the standard deduction.
@@ -306,7 +306,7 @@ taxsimid,year,state,mstat,page,sage,pwages,psemp,ssemp,otherprop,nonprop,dividen
 603,2021,1,1,40,0,0,1000000,0,0,-950000,0,0,0,0,0,0,58,52,30000,0,0,2
 # 607. Wage control for 601. Both allow $30,000 on $50,000.
 # Federal saving at 12% and 10% after replacing the standard deduction.
-# Federal $648.22 saved, frate -2.16%. AL $1,458.79 saved, srate -4.86%.
+# Federal $648.22 saved, frate -2.16%. AL $1,458.84 saved, srate -4.86%.
 607,2021,1,2,40,40,50000,0,0,0,0,0,0,0,0,0,0,58,52,30000,0,0,2
 # 608. Wage control for 602. Both allow $15,000 on $25,000.
 # Federal saving at 12% and 10% after replacing the standard deduction.

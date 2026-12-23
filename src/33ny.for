@@ -1079,6 +1079,18 @@ c joint column.
      &        taxbc)
          if(exact.and.d(105).gt.0) taxbc=anint(taxbc)
       endif
+c v41 is the schedule rate at taxable income before any rounding.
+c Surviving spouses use the joint schedule.
+      mrt=mtab
+      if(int(x(4)).eq.5) mrt=2
+      do 41 i=9,1,-1
+         if(law.le.2022) then
+            if(i.eq.9.or.taxinc.lt.tab22(1,i,mrt)) rt=tab22(2,i,mrt)
+         else
+            if(i.eq.9.or.taxinc.lt.tab24(1,i,mrt)) rt=tab24(2,i,mrt)
+         endif
+41    continue
+      rt=rt/100d0
 c Filing Requirement
       if(d(105).eq.1) then
 c IT-201, Who must file, Tax Law 651(a)(1)(B). No NY additions.

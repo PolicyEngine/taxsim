@@ -188,9 +188,11 @@ c do not use -d(2) in look for GA -- Inna Shapiro 04.19.2019
           statax = stat/sep                                                     
         endif                       
       elseif(law.eq.2024) then 
-          statax=.0539d0*taxinc
+          rt=.0539d0
+          statax=rt*taxinc
       elseif(law.ge.2025) then 
-          statax=.0519d0*taxinc
+          rt=.0519d0
+          statax=rt*taxinc
       endif                                                                     
       taxbc=statax
 c Credits                                                                       
@@ -397,9 +399,11 @@ c deducted on Schedule A line 5e, including Georgia income tax.
 
       taxinc = max(0.0d0,agi-deduc-exemp)                                       
       if(law.eq.2024) then 
-          statax=.0539d0*taxinc
+          rt=.0539d0
+          statax=rt*taxinc
       elseif(law.ge.2025) then 
-          statax=.0519d0*taxinc
+          rt=.0519d0
+          statax=rt*taxinc
       endif                                                                     
       taxbc=statax
 

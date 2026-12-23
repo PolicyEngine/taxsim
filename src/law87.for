@@ -1660,7 +1660,7 @@ c phaseouts
              ccr17 = ccrmax - min(crmx17,.05*excess)
 c Schedule 8812 line 5 worksheet. Only the enhancement
 c phases out in this band. Rates are percentage points.
-             if(.not.overcent(thresh,phagi).and..05d0*excess.lt.crmx17
+             if(phagi.ge.thresh.and..05d0*excess.lt.crmx17
      &          .and.int(extnd(88)).ne.1) then
                 rcht=5d0*dagidw
                 pcht=1d0

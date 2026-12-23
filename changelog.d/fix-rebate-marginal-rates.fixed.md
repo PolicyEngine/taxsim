@@ -1,1 +1,1 @@
-The detailed report's marginal rate in 2020 and 2021 counts the recovery rebate's loss on the taxable Social Security that an extra dollar brings in. With option 79 and those federal years, Vermont's and Rhode Island's bracket rates through 2000 leave out the rebate and the child credit's phase-out.
+The detailed report's marginal rate in 2020 and 2021 counts the recovery rebate's loss on the taxable Social Security that an extra dollar brings in. With option 79 and those federal years, Vermont's bracket rate through 2000 leaves out the rebate.

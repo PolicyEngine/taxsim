@@ -277,11 +277,8 @@ c Social Security Exemption Worksheet
          rt=rate(law)*c(66)/100
 c c(72) adds the 1988-90 surtaxes, AMT and EIC to the bracket.
 c It also holds the child tax credit, which Vermont doesn't take.
-c Option 79 can reach the 2020-21 rebate, c(187). With option 15
-c in 2021, c(114) holds a phase-out of a child credit not taken.
+c c(187) is the 2020 or 2021 rebate, reached through option 79.
          if(law.ge.1988) rt=rate(law)*(c(72)-c(187))/100d0
-         if(law.ge.1988.and.int(d(101)).eq.2021)
-     &      rt=rt-rate(law)*c(114)/100d0
          if(c(81).gt.0d0) rt=rate(law)*(c(66)+c(118))/100d0
       else if(law.ge.1991.and.law.le.1993) then                                 
         call look(tab91,taxinc,3,n,statax,1.0d00,0.0d0,rt,d)                 

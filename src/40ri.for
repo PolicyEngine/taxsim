@@ -266,8 +266,6 @@ c Once credits use up the tax, c(72) lacks the rate before them.
            fedrate=fedrate-c(114)
            if(spent) fedrate=rtpre
         endif
-c Option 79 can reach the 2021 child credit and the rebates.
-        if(int(d(101)).eq.2021) fedrate=fedrate-c(114)
         if(in(int(d(101)),2020,2021).and.extnd(22).eq.0d0)
      &     fedrate=fedrate-c(187)
         rt=rate(law)*(fedrate/100d0)

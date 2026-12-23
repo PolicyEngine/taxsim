@@ -340,8 +340,8 @@ c        if(c(2).gt.c(109))exemp = exemp*(1 - c(108))
 c exemptions with federal AGI less than phaseout (Worksheet A)                  
            exemp = c(68)*xexemp(law,1)                                     
 c NC phaseout                                                                   
-c Retain the head of household limit for surviving spouses.
-           exmphl=filing(int(d(2)),60000.,100000.,80000.,50000.)
+c D-401 gives surviving spouses the joint limit.
+           exmphl=filing(mst,60000.,100000.,80000.,50000.)
            if(c(2).gt.exmphl) then                                         
 c exemptions with federal AGI greater than phaseout (Worksheet B)               
               exemp = c(68)*xexemp(law,2)                                  

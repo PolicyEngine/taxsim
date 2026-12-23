@@ -170,7 +170,7 @@ c                       1982,    1983, 1984,  1985,  1986,  1987,  1988
      &    86900.d0, 3.465d0, 967.68d0, 108700.d0, 3.960d0, 2473.22d0,              
      &   217400.d0, 4.597d0,3336.50d0,     1.e20, 4.997d0, 8333.44d0/                                 
       data tab19/                                                               
-     1    21750.d0,    0.d0,     0.d0,  43450.d0, 3.326d0,  310.47d0,
+     1    21750.d0,    0.d0,     0.d0,  43450.d0, 2.850d0,  310.47d0,
      9    86900.d0, 3.326d0, 928.92d0, 108700.d0, 3.802d0, 2374.07d0,
      &   217400.d0, 4.413d0,3202.91d0,     1.e20, 4.797d0, 7999.84d0/               
       data tab20/                                                               
@@ -253,10 +253,13 @@ c Taxable Income
       taxinc = max(0.0d0,agi - businc - exemp)                                  
 c Low Income Tax Credit 2005-2016 : taxpayers                                   
 c whose Ohio taxable income is less than or equal  $10000 owe no tax
-      if((law.ge.2005..and.law.le.2016).and.taxinc.le.10000) then
+c The 2013-2016 forms test income before business income comes off.
+      cents=wcent(agi-exemp-eicdiv()/stflate(d),d)
+      if(in(law,2005,2016).and.cents.le.10000d0) then
          statax=0d0
          return    
       endif         
+      cents=wcent(taxinc-eicdiv()/stflate(d),d)
       credit = 0.                                                               
 c Credits from Schedule B                                                       
       regcr=0.                                                                  
@@ -392,28 +395,38 @@ c         method 2
           call look(tab16,taxinc,9,n,statax,1.d0,0.d0,rt,d)                  
         else if(law.eq.2017) then                                               
           call tplus(tab17,taxinc,8,n,statax,1.d0,0.d0,rt,d)                  
-          if(taxinc.le.10650.d0) statax = 0.                                    
+          if(cents.le.tab17(1,1)) statax=0d0
         else if(law.eq.2018) then                                               
           call tplus(tab18,taxinc,8,n,statax,1.d0,0.d0,rt,d)                  
-          if(taxinc.le.10850.d0) statax = 0.                                    
+          if(cents.le.tab18(1,1)) statax=0d0
         else if(law.eq.2019) then                                               
           call tplus(tab19,taxinc,6,n,statax,1.d0,0.d0,rt,d)                  
-          if(taxinc.le.21750.d0) statax = 0.         
+          if(cents.le.tab19(1,1)) statax=0d0
         else if(law.eq.2020) then                                               
           call tplus(tab20,taxinc,6,n,statax,1.d0,0.d0,rt,d)                  
-          if(taxinc.le.22150.d0) statax = 0.                                    
+          if(cents.le.tab20(1,1)) statax=0d0
         else if(law.eq.2021) then                                               
           call tplus(tab21,taxinc,5,n,statax,1.d0,0.d0,rt,d)                  
-          if(taxinc.le.25000.d0) statax=0.d0
+          if(cents.le.tab21(1,1)) statax=0d0
         else if(law.eq.2022) then
           call tplus(tab22,taxinc,5,n,statax,1.d0,0.d0,rt,d)
-c the smallest rate is not 0%                                                   
-          if(taxinc.le.25000.d0) statax = 0.
+          if(cents.le.tab22(1,1)) statax=0d0
         else if(law.eq.2023) then 
-          call tminus(tab23,4,taxinc,statax,rt)
-          if(taxinc.le.26050d0) statax=0d0
+          if(cents.le.tab23(1,1)) then
+             statax=0d0
+          else
+             call tminus(tab23,4,taxinc,statax,rt)
+          endif
         elseif(law.ge.2024) then
-          call tminus(tab24(1,1,law),3,taxinc,statax,rt)
+c tminus excludes band tops. Keep the unrounded tax base.
+          if(cents.le.wcent(tab24(1,1,law),d)) then
+             statax=0d0
+          else if(cents.eq.wcent(tab24(1,2,law),d)) then
+             rt=tab24(2,2,law)/100d0
+             statax=taxinc*rt-tab24(3,2,law)
+          else
+             call tminus(tab24(1,1,law),3,taxinc,statax,rt)
+          endif
         endif
         statax = statax + statb
         taxbc=statax           
@@ -538,6 +551,7 @@ c of line 14 (line 12) and IT 1040 line 5, taxed at 3% on line 16
       statb=.03d0*x15
       x6=x15
       taxinc=x5-x6
+      cents=wcent(taxinc-eicdiv()/stflate(d),d)
 
 c Credits
       credit = 0.                                                               
@@ -578,16 +592,26 @@ c exemption credit - nonrefundable
       dedtx=0.
       if(law.eq.2021) then                                               
          call tplus(tab21,taxinc,5,n,statax,1.d0,0.d0,rt,d)
-         if(taxinc.le.25000.d0) statax=0.d0
+         if(cents.le.tab21(1,1)) statax=0d0
       else if(law.eq.2022) then
          call tplus(tab22,taxinc,5,n,statax,1.d0,0.d0,rt,d)
-c the smallest rate is not 0%                                                   
-         if(taxinc.le.25000.d0) statax = 0.
+         if(cents.le.tab22(1,1)) statax=0d0
       else if(law.eq.2023) then 
-         call tminus(tab23,4,taxinc,statax,rt)
-         if(taxinc.le.26050d0) statax=0d0
+         if(cents.le.tab23(1,1)) then
+            statax=0d0
+         else
+            call tminus(tab23,4,taxinc,statax,rt)
+         endif
       elseif(law.ge.2024) then
-         call tminus(tab24(1,1,law),3,taxinc,statax,rt)
+c tminus excludes band tops. Keep the unrounded tax base.
+         if(cents.le.wcent(tab24(1,1,law),d)) then
+            statax=0d0
+         else if(cents.eq.wcent(tab24(1,2,law),d)) then
+            rt=tab24(2,2,law)/100d0
+            statax=taxinc*rt-tab24(3,2,law)
+         else
+            call tminus(tab24(1,1,law),3,taxinc,statax,rt)
+         endif
       endif
       statax = statax + statb
       taxbc=statax  
@@ -613,8 +637,7 @@ c (based on TaxACT test in 2015)
       implicit double precision (A-H,O-Z)                                       
       double precision jcred                                                    
       dimension d(255),c(255)
-      dimension crtab(2,3),crt83(2,6),crt84(2,4),crt25(2,5)
-      logical in
+      dimension crtab(2,3),crt83(2,6),crt84(2,4)
       common/mrhc/mrh          
       common/xcom/x(55)
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
@@ -626,8 +649,7 @@ c (based on TaxACT test in 2015)
       data crt83/ 10000.,.2,20000.,.16,25000.,.12,50000.,.1,                    
      &            75000.,.07,1.e20,.06/                                         
       data crt84/ 25000.,.2,50000.,.15,75000.,.1,1.e20,.05/
-      data crt25/ 
-     & 25000.,.2, 50000.,.15, 75000.,.1, 750000,.05, 1d20,0d0/
+
       namelist/join36/agih,agiw,agiex,exemp,gcred,jcred,frac,statax
 c in order to receive two-earner joint deduction, each spouse                   
 c must have earned income of at least $500.
@@ -660,10 +682,16 @@ c Joint Filing Credit
             jcred=max(0.0d0,tablki(crtab,3,taxinc,d)*statax)                           
          elseif(law.eq.1983) then
             jcred=max(0.0d0,tablki(crt83,6,taxinc,d)*statax)                           
-         elseif(in(law,1984,2024)) then
-            jcred=max(0.0d0,tablk(crt84,4,agiex,d)*statax) 
-         elseif(law.ge.2025) then 
-            frac=tablk(crt25,5,agiex,d)
+         else
+c The first three bands include their tops. From 2025 the
+c credit requires income strictly below $750,000.
+            cents=wcent(agiex-eicdiv()/stflate(d),d)
+            do i=1,3
+               if(cents.le.wcent(crt84(1,i),d)) exit
+            enddo
+            frac=crt84(2,i)
+            if(law.ge.2025.and.cents.ge.wcent(750000d0,d))
+     &         frac=0d0
             jcred=max(0.0d0,frac*statax)
          endif 
       endif 

@@ -42,3 +42,6 @@ taxsimid,year,state,mstat,page,pwages,ltcg,idtl,opt1,opt1v,sage,depx,age1,childc
 58,1999,46,1,40,12000,0,2,51,1,0,1,5,0,0
 1987,1987,46,2,40,40000,60000,2,51,1,40,0,0,0,0
 2001,2001,46,2,40,40000,60000,2,51,1,40,0,0,0,0
+# Parents: v41 leaves out the child tax credit's phase-out and keeps the EIC's.
+59,1999,46,1,40,80000,0,2,51,1,0,1,10,0,0
+60,2000,46,1,40,20000,0,2,51,1,0,1,10,0,0

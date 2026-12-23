@@ -239,8 +239,11 @@ c charitable contribution deduction for non-itemizers
       endif
 c Itemized Deduct                                                               
       xitded=max(0.0d0,c(30)-d(50))
-      if(agi.gt.phas92.and.(law.ge.1991.and.law.le.2017).and.                   
+      cut=0d0
+c Form 41-104 applies when federal AGI is over the limit.
+      if(c(2).gt.phas92.and.(law.ge.1991.and.law.le.2017).and.
      & c(26).gt.0.) then                                                   
+       cut=c(34)
 c Iowa rule 701-41.11. Allocate the federal reduction to
 c income tax after removing protected Schedule A deductions.
        protect=c(20)+c(236)+max(0d0,d(61)-.1d0*agi)
@@ -276,11 +279,6 @@ c IA 1040 Schedule A line 12 uses federal allowed interest.
 c 2018 IA Schedule A line 26 uses IA 104. In 2019 line 21
 c sums deductions without the high-income reduction.
          if(law.eq.2018) then
-c Keep the unused deduction reported for standard filers.
-            oldlim=aif13(law)*250000*filing(mlimit,1.,1.2,1.1,.6)
-            oldcut=min(.03d0*max(0d0,agi-oldlim),
-     &                 .8d0*max(0d0,deduc1-c(236)-d(168)))
-            oldded=max(0d0,deduc1+deduc2-oldcut)
 c IA 104 includes income tax before allocating the cut.
             sit=d(50)
             if(c(208).gt.0d0) sit=0d0
@@ -468,12 +466,9 @@ c        rat(law) is only a guess for 1986-1995 because of the absence
 c        of Form 6251 for these years
 c IA 6251 has no medical adjustment to the 2020 deduction.
          addprf=d(51)+c(97)+d(81)
-         if(law.eq.2018) then
-c IA 6251 line 5 reverses the full IA 104 line 11 reduction.
-            if(xitded.gt.stded) addprf=addprf-cut
-         else
-            addprf=addprf-c(34)
-         endif
+c The 2018 IA 6251 line 5 reverses the full itemized reduction.
+c A federal standard trial has c(34) but no reduction here.
+         if(xitded.gt.stded) addprf=addprf-cut
          if(law.lt.2020) addprf = addprf+c(20)
          alminy = taxinc+addprf
          exclnt = alt1(mst)
@@ -549,7 +544,9 @@ c In 2021-22 compare the two schedules after credits and AMT.
             altyj=amt_ia(xitded,stded,taxinc,d(51),statj-credj,
      &                   alt1(2),alt2(2),rat(law),room)
             stdsep=stdedh+stdedw
-            ptaxh=d(51)*agih/agi
+c IA 6251 line 1 (2021-22) uses the Schedule A line 24 ratio.
+            ptaxh=0d0
+            if(xitded.gt.stdsep) ptaxh=d(51)*dedh/xitded
             gcredh=min(stath,gcredh)
             gcredw=min(statw,gcredw)
             altyh=amt_ia(xitded,stdsep,taxinh,ptaxh,stath-gcredh,
@@ -702,9 +699,6 @@ c low income have 0 tax 1992+
          if(mst.eq.1.and..not.dependent.and.c(2).le.exy(law,1))
      &      statax=0d0
          if(mst.gt.1.and.c(2).le.exy(law,2)) statax = 0.                   
-      endif
-      if(law.eq.2018) then
-         if(xitded.le.stded.and.oldded.le.stded) xitded=oldded
       endif
       credit=taxbc+amt-statax
       return                                                                    

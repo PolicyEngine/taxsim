@@ -1,0 +1,1 @@
+Alabama: the $500 dependent exemption runs to $100,000 of income in 2007–2020, and property taxes are limited from 2025. Also corrects Colorado's 2021 business deduction limit and Ohio's 1983–1988 joint filing credit.

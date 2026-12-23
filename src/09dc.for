@@ -8,7 +8,7 @@ c guessed bbrack,xmp
      &rcred,refcrd,taxinh,taxinw,stath,statw
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
-      logical in,dcelc
+      logical in,dcelc,lowok
       common/mrhc/mrh
       common/xcom/xa(55)
       dimension xmp(1977:last)
@@ -22,6 +22,36 @@ c  ylowj,ylows,ylowh through 2017(2018+ Low Income tax crd eliminated)
       dimension bbrack(3,2018:last),zbrmin(2018:last)                           
       integer dx2,sep                                                           
       dimension reic(2000:last)
+      integer lowtab(10,25),irow,nex
+c 2014 single, head of household, joint.
+      data ((lowtab(i,irow),i=1,10),irow=1,11)/
+     & 171,261,349,459,591,726,858,993,1125,1260,
+     & 165,253,343,447,582,714,849,981,1116,1248,
+     & 157,247,335,438,570,705,837,972,1077,1239,
+     & 219,307,397,528,663,795,930,1062,1197,1329,
+     & 211,301,389,519,651,786,918,1053,1185,1320,
+     & 205,293,383,507,642,774,909,1041,1176,1308,
+     &   0,355,447,582,714,849,981,1116,1248,1383,
+     &   0,321,417,549,684,816,951,1083,1218,1350,
+     &   0,301,389,519,651,786,918,1053,1185,1320,
+     &   0,279,368,486,621,753,888,1020,1155,1287,
+     &   0,258,347,456,588,723,855,990,1122,1257/
+c 2015 in the same order, then separate. Survivors use joint.
+      data ((lowtab(i,irow),i=1,10),irow=12,25)/
+     & 133,223,311,402,534,669,801,936,1068,1203,
+     & 125,213,303,391,522,654,789,921,1056,1188,
+     & 115,205,293,383,507,642,774,909,1041,1176,
+     & 129,217,307,395,528,660,795,927,1062,1194,
+     & 119,209,297,387,513,648,780,915,1047,1182,
+     & 111,199,289,377,501,633,768,900,1035,1167,
+     &   0,349,456,591,723,858,990,1125,1257,1392,
+     &   0,327,426,558,693,825,960,1092,1227,1359,
+     &   0,307,395,528,660,795,927,1062,1194,1329,
+     &   0,285,375,495,630,762,897,1029,1164,1296,
+     &   0,265,353,465,597,732,864,996,1131,1266,
+     & 133,223,311,402,534,669,801,936,1068,1203,
+     & 113,201,291,379,504,636,771,903,1038,1170,
+     &  91,181,269,359,471,606,738,873,1005,1140/
       dimension zbrmindep(2018:last)
 c Dependent filer worksheet line 2 (D-40 booklets 2018-2024):
 c earned income plus 350 (2018-21), 400 (2022-23), 450 (2024).
@@ -398,15 +428,46 @@ c  Credit for Keep Child Care Affordable
       call dcschedh(d,c,law,hy,pcred)
 c  low income tax credit in DC 1987-2017                                        
       ycr = 0.                                                                  
-c tapenade - can eq be le?                                                      
-c      if(c(52).eq.0.and.(law.ge.1987.and.law.le.2017)                     
-c     &                             .and.d(105).lt.1) then                   
-      if(c(52).le.0.and.(law.ge.1987.and.law.le.2017)                      
-     &                             .and.d(105).lt.1) then                    
-        allow = d(8)+d(10)+d(9)                                        
-        dx2 = int(d(9)+d(10))                                             
-        if(mst.ne.2) dx2 = int(min(d(9)+d(10),2.0d0))                     
-        if(mstd.ne.mst) then
+      lowok=c(52).le.0.and.in(law,1987,2017)
+      if(in(law,2014,2017).and.d(105).eq.0) then
+c DC AGI already excludes state refunds and taxable Social Security.
+c D-40 (2014) counts dependents and blindness. From 2015 use
+c the minimum filing requirement under DC Code 47-1806.04(e)(2).
+        mfed=mstsurv(mst)
+        nf=int(filing(mfed,1.,2.,3.,2.))
+        if(law.eq.2014) then
+          addage=1500d0
+          if(nf.eq.2) addage=1200d0
+          ceiling=zbrack(nf,law)/sep+addage*(d(9)+d(10))
+     &           +exem(law)*(d(7)+d(8))
+        else
+          addage=1550d0
+          if(nf.eq.2) addage=1250d0
+          ceiling=zbrack(nf,law)+addage*d(9)+exem(law)*d(7)
+          if(sep.eq.2) ceiling=exem(law)
+        endif
+        testagi=agi-agimill(int(d(101)))
+        lowok=dnint(100d0*testagi).le.100d0*ceiling
+     &        .and.c(70).eq.0d0
+      endif
+      if(lowok.and.d(105).lt.1) then
+        allow=d(8)
+        if(law.lt.2014) allow=allow+d(10)+d(9)
+        dx2=int(d(9)+d(10))
+        if(mst.ne.2) dx2=min(dx2,2)
+        if(law.eq.2015.or.(law.eq.2014.and.sep.eq.1
+     &     .and.mstsurv(mst).ne.5)) then
+c Age and blindness choose the row, federal exemptions the column.
+          irow=1+dx2
+          if(mstd.eq.4.or.mstd.eq.7) irow=4+dx2
+          if(mstd.eq.2.or.mstd.eq.5) irow=7+dx2
+          if(law.eq.2015) irow=irow+11
+          if(sep.eq.2) irow=23+dx2
+          nex=int(d(7)+d(8))
+          ycr=lowtab(min(nex,10),irow)
+          if(nex.gt.10) ycr=ycr+(nex-10)*
+     &       (lowtab(10,irow)-lowtab(9,irow))
+        else if(mstd.ne.mst) then
 c Joint table for two exemptions, by age and blindness, then the
 c other dependents.
           ycr=ylowj(dx2,law)+xtra(law)*(d(8)-1d0)

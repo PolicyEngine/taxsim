@@ -300,6 +300,8 @@ c Allow for roundoff when the sum is exactly a half dollar.
          recagi=agim
       endif
 
+c Use joint amounts only through the personal credit.
+      if(law.ge.1991.and.mst.eq.4.and.mstsurv(mst).eq.5) mst=2
 c Exemptions
 c CGS 12-506c (as amended in 1975) gives each resident filer $100,
 c including dependents, plus $100 each for age 65+ and blindness.
@@ -588,7 +590,7 @@ c 2011 Tax Recapture for Taxpayers with Higher AGI - rtax
             endif                                                               
          endif                                                                  
       endif
-      m=ma(int(d(2)))
+      m=ma(mst)
       brtax=0d0
       if(in(law,2011,2014)) then 
          steps=max(0d0,ceil((recagi-br11(1,m))/br11(3,m)))
@@ -694,6 +696,7 @@ c At a half cent the return rounds up, CSV would round to even.
      &      statax=nearest(anint(2d0*cents)/200d0,1d0)
       endif
 c---------------------------  
+      mst=int(d(2))
       amcred =0.
       xprefs=0d0                                                                
       if(law.ge.1993.and.c(70).gt.0.d0) then                               

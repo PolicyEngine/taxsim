@@ -919,7 +919,10 @@ c (TSB-M-78(20)I, TSB-M-81(14)I). Option 79 can pair the years.
       if(law.ge.1984)agi=agi-c(79) 
 
 c Standard Deduction ----------------                                           
-      if(law.le.1984) then                                                      
+c Sections 601 and 614 share the joint column.
+      mj=mst
+      if(law.ge.1987) mj=mstsurv(mst)
+      if(law.le.1984) then
           if(mst.eq.1.or.mst.eq.4) then 
              stded=twn(stdr(law)*agi,stds(law),stdmax(law))              
           elseif(mst.eq.2.or.mst.eq.3.or.mst.eq.6) then 
@@ -927,9 +930,9 @@ c Standard Deduction ----------------
              stded=stded/sep                                                       
           endif                                                                   
       else if(law.ge.1985) then                                                 
-        if(mst.eq.1.or.sep.eq.2) then                                           
+        if(mj.eq.1.or.sep.eq.2) then
            stded=stds(law)                                                      
-        else if(mst.eq.4.or.mst.eq.7) then                                      
+        else if(mj.eq.4.or.mj.eq.7) then
            stded=stdh(law)                                                      
 c no head of household amount before 1987: use the single amount
            if(stded.eq.0d0) stded=stds(law)
@@ -1074,9 +1077,9 @@ c  estimated value of property tax to keep home w/in property value limit
 c ------------------                                                            
 c     New York State tax calculation                                            
 c     marital status for tax rates schedules                                    
-      if(mst.eq.1.or.mst.eq.3.or.mst.eq.6)mri=1                                 
-      if(mst.eq.4.or.mst.eq.7)mri=2                                             
-      if(mst.eq.2.or.mst.eq.5)mri=3                                             
+      if(mj.eq.1.or.mj.eq.3.or.mj.eq.6)mri=1
+      if(mj.eq.4.or.mj.eq.7)mri=2
+      if(mj.eq.2.or.mj.eq.5)mri=3
       tablemode=in(law,1987,2021).and.int(extnd(88)).eq.1
       if(tablemode.or.in(law,2012,2020)) then
 c Exclude the synthetic dividend from the worksheet amounts so
@@ -1946,7 +1949,9 @@ c the rebate is in v40, as in nytax for 2022 and later
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
 
       agi=income
+c Match the rate column for survivors mapped to household head.
       mst=d(2)
+      if(mst.eq.4.and.mri.eq.3) mst=2
       if(mst.eq.2) then 
          j=.true.
          h=.false.

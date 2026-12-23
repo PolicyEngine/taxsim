@@ -14,8 +14,8 @@ $40 or $32) below the form.
 | Separate | $50,250 | $20 per $2,500 | $200 |
 | Head of household | $78,500 | $32 per $4,000 | $320 |
 
-TAXSIM treats `mstat=5` with dependents as head of household, so those
-returns get the last row, not the joint row the law gives them (#371).
+TAXSIM uses the joint row for qualifying surviving spouses
+(`mstat=5` with dependents).
 
 For example, at $120,000 on a joint return, Table B gives $4,600 plus
 5.5% of $20,000, or $5,700. Table C adds four increments of $40 under

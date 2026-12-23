@@ -978,9 +978,9 @@ c IT-196 lines 46-47, worksheets 3-6, single filer.
          xitded=max(0d0,xitded)
       elseif(d(105).gt.0) then
          call nyitem(d,c,law,c(2)-penex-fed(22)+c(235),
-     &               c(2),pcred,xitded)
+     &               c(2)+c(235),pcred,xitded)
       else
-         call nyitem(d,c,law,agi,c(2),pcred,xitded)
+         call nyitem(d,c,law,agi,c(2)+c(235),pcred,xitded)
       endif
 
 c College Tuition Deduction not implemented
@@ -1092,7 +1092,7 @@ C Credits, Non-Refundable
 C Household Credit
       hcred=0d0
       if(int(d(105)).eq.0) then
-         hhagi=c(2)
+         hhagi=c(2)+c(235)
          if(int(extnd(88)).eq.1) hhagi=rc2
          if(x(4).eq.6.or.x(4).eq.66) then
             hcred=hhsepny(law,hhagi,2+int(d(8)),hhca)

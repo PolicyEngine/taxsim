@@ -1721,6 +1721,7 @@ c Dependent worksheet (Form 540 line 18): whole-dollar earned lines.
          rstd=min(anint(1000d0*aif(law)),
      &            max(depmin(law),rearn+depadd(law)))
 c Schedule CA income lines rounded individually before summing.
+         rgift=0d0
          if(iyr.lt.1987) then
             ragi=whole(agi,scale)
          else
@@ -1737,7 +1738,6 @@ c Schedule CA income lines rounded individually before summing.
                if(i49.ne.70) rgain=rgain+abs(x(16))+abs(d(70)-x(16))
                if(iyr.ge.1997) rgain=rgain+abs(q(18))
             endif
-            rgift=0d0
             if(iyr.eq.2020.and.c(26).eq.0d0) then
                rcap=300d0
                if(q(2).eq.3.or.q(2).eq.6) rcap=150d0
@@ -1788,7 +1788,7 @@ c FTB 3526 investment interest replaces federal c(236).
             filedit=max(0d0,filedit-rred)
          endif
          rded=max(rstd,filedit)
-         ragi=ragi+anint(c(235))
+         ragi=ragi+rgift
          filed=max(0d0,ragi-rded)
          useband=filed.le.100000d0
          if(useband) then

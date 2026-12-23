@@ -958,7 +958,7 @@ c Resolve numerical ties before its strict endpoint test.
       elseif(agi.gt.fam(1,10)) then
          famcr=0d0
       else
-         famcr=.01*tablki(fam,11,c(2),d)*statax
+         famcr=.01*tablki(fam,11,max(c(2),agi),d)*statax
       endif
       statax=max(0d0,statax-famcr-chcr)
       gcred=gcred+famcr

@@ -1494,8 +1494,7 @@ c credit so the credit cannot affect its own income test.
 c Defer 1986 until IT-220 below. Federal AGI replaced New York
 c household gross income in 1987 (TSB-M-87(9)I).
          else if(law.ge.1987) then
-            hhagi=fedagi
-            if(law.eq.2020) hhagi=agieic
+            hhagi=agieic
             if(tablemode.and.law.ge.2012) hhagi=agi215
             if(x(4).eq.6.or.x(4).eq.66) then
                hcred=hhsepny(law,hhagi,2+int(d(8)),hhca)

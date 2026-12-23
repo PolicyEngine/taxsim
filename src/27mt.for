@@ -457,11 +457,14 @@ c blindness and age exemptions apply to all years
       else
         tabt(2,7) = 6.9d0
       endif                                                                     
+c TAXSIM's $.001 dividend, unless option 49 left dividends out.
+      tiny=.001d0
+      if(d(12).eq.0d0.or.int(extnd(49)).eq.12) tiny=0d0
       if(law.le.2004) then                                                      
         call look(tab,taxinc,10,n,statax,aif(law),0.0d0,rt,d)                
       else      
         call look(tabt,taxinc,7,n,statax,1.0d0,0.0d0,rt,d) 
-        call mtform(law,tabt,taxinc,statax)
+        call mtform(law,tabt,taxinc,tiny,statax)
       endif  
       if(mst.eq.2.and.law.le.2023) then                                                         
 c for separate returns , filed combined - code due to MRH
@@ -651,8 +654,8 @@ c        compute separate taxes assuming standard deduction
          else
             call look2(tabt,taxyhs,7,n,taxhs,1.d0,0.d0,rths,d)
             call look2(tabt,taxyws,7,n,taxws,1.d0,0.d0,rtws,d)
-            call mtform(law,tabt,taxyhs,taxhs)
-            call mtform(law,tabt,taxyws,taxws)
+            call mtform(law,tabt,taxyhs,tiny/2,taxhs)
+            call mtform(law,tabt,taxyws,tiny/2,taxws)
          endif
 c        compute separate taxes assuming itemized deductions
          taxyhi = max(0.d0,agih-xitdh-exemph)
@@ -665,8 +668,8 @@ c        compute separate taxes assuming itemized deductions
          else
             call look2(tabt,taxyhi,7,n,taxhi,1.d0,0.d0,rthi,d)
             call look2(tabt,taxywi,7,n,taxwi,1.d0,0.d0,rtwi,d)
-            call mtform(law,tabt,taxyhi,taxhi)
-            call mtform(law,tabt,taxywi,taxwi)
+            call mtform(law,tabt,taxyhi,tiny/2,taxhi)
+            call mtform(law,tabt,taxywi,tiny/2,taxwi)
             if(law.eq.2021) then
 c               call look(tab21,taxyhi,7,n,taxhi,1.d0,0.d0,rt,d)
 c               call look(tab21,taxywi,7,n,taxwi,1.d0,0.d0,rt,d)
@@ -996,7 +999,7 @@ c EIC
       return
       end
 
-      subroutine mtform(law,tab,taxinc,tax)
+      subroutine mtform(law,tab,taxinc,tiny,tax)
 c Form 2's tax table multiplies taxable income by the rate and
 c subtracts a whole dollar amount, such as $596 above $18,700 in
 c 2020. Checked in the 2015 to 2023 forms. The lower bands' exact
@@ -1004,15 +1007,15 @@ c amounts are already whole dollars.
       implicit none
       integer law,i
       logical overcent
-      double precision tab(2,7),taxinc,tax,sub
+      double precision tab(2,7),taxinc,tiny,tax,sub
       double precision xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       if(int(extnd(88)).ne.1.or.law.lt.2015) return
-c TAXSIM's $.001 dividend must not lift income at the threshold
-c into the top band, so test whole cents.
-      if(.not.overcent(taxinc,tab(1,6))) return
+c Test whole cents, without this return's or column's share of
+c TAXSIM's $.001 dividend (tiny).
+      if(.not.overcent(taxinc-tiny,tab(1,6))) return
 c 2022's exact amount is $602.50, and the form prints $603.
       sub=1d-6
       do 10 i=1,6

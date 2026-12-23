@@ -458,6 +458,27 @@ c For taxpayers who take itemized deductions before 1998
 180         statw = tab19t(i,2)*taxinw/100 - tab19t(i,3)                        
             statax = min(statax,stath+statw)                                    
          endif                                                                  
+      else if(law.eq.2020.and.extnd(88).ge.1d0) then
+c AR1000F regular table. Remove the dividend marker before
+c rounding line 28, including each spouse's share on status 4.
+         bump=armill(d)
+         tol=64d0*epsilon(1d0)*(abs(agi)+deduc)
+         statax=artable(transpose(tab20t),12,law,taxinc-bump,tol)
+         if(mst.eq.2.and.agi.gt.0) then
+            h=agih-bump/2
+            w=agiw-bump/2
+            if(xitded.gt.stded.and.agi.gt.bump) then
+               frac=h/(agi-bump)
+               if(mrh.eq.1) frac=anint(100d0*frac)/100d0
+               dedh=xitded*frac
+               dedw=xitded*(1d0-frac)
+            endif
+            stath=artable(transpose(tab20t),12,law,
+     &                    max(0d0,h-dedh),tol)
+            statw=artable(transpose(tab20t),12,law,
+     &                    max(0d0,w-dedw),tol)
+            statax=min(statax,stath+statw)
+         endif
       else if(law.eq.2020) then                                                 
          do 131 i=1,12                                                          
            if(taxinc.lt.tab20t(i,1)) go to 141                                  
@@ -562,6 +583,10 @@ c 1998 - 2002 Working Taxpayer Credit
 c LOW INCOME TAX TABLE                                                          
 c Taxpayers who use the Low Income Table do not qualify for                     
 c the Working Taxpayer Credit                                                   
+c Use whole cents throughout the low-income tables so the
+c last cent has the same slope as the rest of its row.
+      rawagi=agi
+      agi=wcent(agi-armill(d),d)
 c low income tax table before 1991                                              
       if(law.le.1990)then                                                       
           if(mst.eq.1.and.agi.le.3100.) then                                    
@@ -591,7 +616,7 @@ c 1997 and before single
          if(law.le.1997) then                                                   
           if(agi.le.5500) statax=0.                                             
           if(agi.gt.5500.and.agi.le.8400)statax = 26 + (agi-5500)*.01           
-          if(agi.gt.8400.and.agi.lt.11400)statax = 106 + (agi-8400)*.02         
+          if(agi.gt.8400.and.agi.le.11400)statax=106+(agi-8400)*.02
 c 1998 - 2006 single                                                            
          else if(law.ge.1998.and.law.le.2006) then                              
           if(agi.le.7800) statax = 0.                                           
@@ -1167,6 +1192,7 @@ c Low Income Tax Tables (writes over standard results)
            statax=max(0.d0,(taxinc-y1)*((c2-c1)/(y2-y1)))
          endif
       endif
+      agi=rawagi
 c Arkansas Capital Gains and Losses Adjustment AR1000DGW                        
       if(law.le.1998.and.law.ge.1991.and.taxinc.gt.25000) statax =              
      & statax -  .01*min(taxinc-25000,15000.0d0,max(0.0d0,c(6)))

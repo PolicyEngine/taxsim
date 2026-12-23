@@ -67,13 +67,13 @@ c Option 79 can select a federal year before slot 230.
             d(8)=j
             do k=15000,30000,5000
                agi=k
-               call taxlow(agi,d,2024,tax,0d0)
+               call taxlow(agi,d,2024,tax,0d0,0d0)
             enddo
          enddo
       enddo
       stop
       end
-      subroutine taxlow(agi,d,law,tlitt,tol)
+      subroutine taxlow(agi,d,law,tlitt,tol,bump)
       implicit double precision(a-h,o-z)
       parameter(last=2025)
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
@@ -116,15 +116,18 @@ c should replace start with 2nd value.
       stax =tab(3,idep,itx,law)
       ftax =tab(4,idep,itx,law)
       yrange=finish-start
+c Compare nominal cents at both edges, even in projected years.
+c Keep unrounded AGI for the continuous calculation.
+      whole=wcent(agi-bump,d)
 
       if((int(extnd(88))).eq.0) then
           tlitt=agi*(ftax/finish)
 c the low income table stops at finish, as in the opt1=30 branch
-          if(agi.gt.finish+tol) tlitt=1d20
+          if(whole.gt.wcent(finish,d)) tlitt=1d20
       else
-         if(agi.lt.start-tol) then
+         if(whole.lt.wcent(start,d)) then
             tlitt=0d0
-         elseif(agi.gt.finish+tol) then
+         elseif(whole.gt.wcent(finish,d)) then
             tlitt=1d20
          else
            exc=max(0d0,agi-start)
@@ -234,9 +237,9 @@ c rows, including the shift above $75,000 and the tie rules.
       double precision function artable(tab,n,law,net,tol)
       implicit double precision(a-h,o-z)
       double precision tab(3,n),net,mid
-      dimension top(2021:2025),base(2021:2025)
-      data top/91000,94000,3*100000/
-      data base/5119,4436,4544,3811,3809/
+      dimension top(2020:2025),base(2020:2025)
+      data top/88000,91000,94000,3*100000/
+      data base/4989,5119,4436,4544,3811,3809/
 
 c Round line 28 half up. Allow arithmetic noise at the half
 c dollar without losing a real mill to large offsetting inputs.
@@ -511,9 +514,9 @@ c The low-income tables have no separate-return column: "Married
 c couples must file a joint return (Filing Status 2) to qualify".
          tlitt=taxreg
       elseif(law.eq.2021) then
-         call taxlow21(agi,d,law,tlitt)
+         call taxlow21(agi,d,law,tlitt,bump)
       else
-         call taxlow(agi,d,law,tlitt,tol)
+         call taxlow(agi,d,law,tlitt,tol,bump)
       endif
       if(tlitt.lt.taxreg) then
            taxbc=tlitt

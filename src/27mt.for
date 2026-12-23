@@ -479,7 +479,7 @@ c 2021, take what Montana doesn't tax from the same column.
          if(d(205).ge.55.and.d(206).lt.55) penshare=1d0
          if(d(205).lt.55.and.d(206).ge.55) penshare=0d0
          ssdiff=0d0
-         if(law.ge.1984.and.law.le.2020) ssdiff=c(79)-ssagi
+         if(law.le.2020) ssdiff=c(79)-ssagi
          if(law.ge.1991) then
 c MCA 15-30-2110(2)(c)(ii)(A): on separate returns (the columns) each
 c spouse's exclusion is the first retcap of own pension, less $2 for
@@ -530,8 +530,16 @@ c unemployment income. The pension test above uses federal AGI.
          endif
 c splitagi shared the joint exclusion equally, at most $800
 c each. Restore the younger spouse's share to that column only.
-         if(d(205).lt.65) agih=agih+coladd
-         if(d(206).lt.65) agiw=agiw+coladd
+         ssadd=coladd-excint/2
+         if(law.le.2020.and.coladd.gt.0d0) then
+c The benefits that the lost exclusion makes taxable stay with the
+c spouse whose column has the rest.
+            agih=agih+penshare*ssadd
+            agiw=agiw+(1d0-penshare)*ssadd
+            ssadd=0d0
+         endif
+         if(coladd.gt.0d0.and.d(205).lt.65) agih=agih+excint/2+ssadd
+         if(coladd.gt.0d0.and.d(206).lt.65) agiw=agiw+excint/2+ssadd
 c Form 2 subtractions line 22 and additions line 14. Separate
 c columns replace the joint Form 461 adjustment with each spouse's
 c excess at the single threshold. As in splitagi, split unassigned

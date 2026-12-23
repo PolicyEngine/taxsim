@@ -221,7 +221,11 @@ c
       taxinc=c(29)
       if(law.le.2000) then                                                      
           adj=c(53)+c(54)+d(33)                                         
-          taxinc=max(0.0d0,c(28)+c(70)+d(39)+d(42)-adj)              
+c IN-111 starts with federal tax after surtaxes and gain rates.
+c AMT is separate from tax before credits even in 2000.
+          base=c(28)
+          if(law.ge.1988) base=c(52)
+          taxinc=max(0.0d0,base+c(70)+d(39)+d(42)-adj)
       else if(in(law,2001,2017)) then                                 
           taxinc=c(29)                                                        
           if(in(law,2002,2007)) then 
@@ -270,7 +274,9 @@ c Social Security Exemption Worksheet
 
       if(law.le.1990.or.(law.ge.1994.and.law.le.2000)) then                     
          statax = taxinc*rate(law)                                              
-         rt = rate(law)*c(66)/100                                          
+         rt=rate(law)*c(66)/100
+c The federal rate includes the 1988-90 surtaxes and gains.
+         if(law.ge.1988) rt=rate(law)*c(72)/100d0
       else if(law.ge.1991.and.law.le.1993) then                                 
         call look(tab91,taxinc,3,n,statax,1.0d00,0.0d0,rt,d)                 
       else if(law.eq.2001) then                                                 

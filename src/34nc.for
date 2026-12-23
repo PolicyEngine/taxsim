@@ -307,8 +307,12 @@ c 2014 N.C. itemized deductions are no longer identical to federal itemized dedu
 c and are subject to certain limitations.                                       
           retax = d(51)
           if(law.ge.2018) retax = min(10.d3/sep,d(51))
-          xitded =                                                              
-     &    min(20000.0d0,d(56)+retax)+d(58)+d(59)+d(60)           
+          cash=d(58)
+          asset=d(59)+d(60)
+c D-400 Schedule A excludes the 2020-21 federal cash election.
+          if(law.ge.2018) call giftlimit(max(0d0,fedagi),
+     &       cash,asset,pchar1,pchar2)
+          xitded=min(20000.d0,d(56)+retax)+cash+asset
 c New in 2015: N.C. itemized deductions now include medical and dental expenses.
           if(law.ge.2015.and.law.lt.2018) xitded=xitded+c(20)
 c Schedule A lines 7b-7d use federal AGI before NC adjustments.
@@ -698,7 +702,10 @@ c them or include income taxes. CSV has no foreign exclusions.
          saltlim=max(10000.d0,40000.d0-.30d0*excess)
       endif
       retax=min(d(51),saltlim/sep)
-      xitded=min(20000.d0,d(56)+retax)+d(58)+d(59)+d(60)
+      cash=d(58)
+      asset=d(59)+d(60)
+      call giftlimit(max(0d0,fedagi),cash,asset,pchar1,pchar2)
+      xitded=min(20000.d0,d(56)+retax)+cash+asset
 c Schedule A lines 7b-7d use federal AGI before NC adjustments.
       xitded=xitded+
      &  max(0.d0,d(47)+d(48)+d(49)-.075d0*max(0.d0,fedagi))

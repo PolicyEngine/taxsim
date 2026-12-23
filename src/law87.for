@@ -842,9 +842,8 @@ c  difference4
       tax2 = 0.                                                                 
       saving = 0.                                                               
       if (in(lawyr,1988,1990)) then                                             
-         phase = filing(mstat,43150.,71900.,61650.,35950.)*xndx                 
+         call brackets88(lawyr,nfile,sepret,top88,phase,saving)
          if (taxinc.gt.phase) then                                              
-            saving = filing(mstat,2320.5,3867.5,3107.0,3867.5)*xndx             
             tax2 = .05*(taxinc-phase)                                           
             rsave = .05*dagidw                                                  
             if (tax2.gt.saving) then                                            
@@ -862,16 +861,20 @@ c  difference5
       rxmp = 0.                                                                 
       pxmp = 0.                                                                 
       if (in(lawyr,1988,1990)) then
-         phase = filing(mstat,89560.,149250.,123790.,113300.)*xndx              
+c The worksheet starts when the 5% surtax recovers all savings.
+         phase=phase+20d0*saving
+         cap88=.28d0*amex
+c Separate filers never deduct a spouse exemption.
+         if(sepret.eq.2) cap88=cap88+.28d0*exema
          if (taxinc.gt.phase) then                                              
             tax3 = .05*(taxinc-phase)                                           
             rxmp = .05*dagidw                                                   
-            if (tax3.ge.amex*.28) then                                          
+            if (tax3.ge.cap88) then
               rxmp = 0.                                                         
               if(pexem.eq.1)                                                    
      &    rxmp=-.28*.02*exema*xmp/(2500./sepret)*dagidw                         
             endif                                                               
-            if (tax3.gt.amex*.28) tax3 = amex*.28                               
+            tax3=min(tax3,cap88)
          endif                                                                  
          if(rxmp.ne.0) pxmp = 1.                                                
       endif                                                                     
@@ -889,7 +892,7 @@ c dividends so it cannot move into the ordinary tax brackets.
          call tax87(taxin3,sepret,nfile,regrat,tax11,d)                      
          regtax=tax11                                                           
       elseif   (in(lawyr,1988,1990)) then                                       
-         call tax88(taxin3,sepret,nfile,regrat,tax11)                           
+         call tax88(taxin3,top88,regrat,tax11)
          regtax=tax11                                                           
       elseif (in(lawyr,1991,1992)) then                                         
          call tax91(taxin3,sepret,nfile,regrat,tax11,d,regtax)               
@@ -2229,19 +2232,27 @@ c phagi is AGI without TAXSIM's $.001 dividend.
 c Sections 6428 and 6428A use the same under-17 count as the CTC.
           eip1 = 1200.d0*ncare + 500*ideps
           eip2 =  600.d0*ncare + 600*ideps
+c Compare AGI in cents. Each payment lasts $20 per dollar
+c of initial credit, with no loss on the next dollar at its end.
+          if(.not.overcent(phcare,phagi)) then
+            if(overcent(phcare+20d0*eip1,phagi)) rcare=.05d0
+            if(overcent(phcare+20d0*eip2,phagi)) rcare=rcare+.05d0
+          endif
           if(phagi.gt.phcare) then
             eip1 = max(0d0,eip1-.05d0*(phagi-phcare))
             eip2 = max(0d0,eip2-.05d0*(phagi-phcare))
-            if(eip1+eip2.gt.0.d0) rcare = .05d0
           endif                                                                 
         endif                                                                   
         if(lawyr.eq.2021) then                                                  
           phmax = 80000.d0 * phmult
           if(phagi.lt.phmax) then
             eip3 = 1400.d0*ncare + 1400.d0*d(8)                              
+c The rate uses the full credit. Only the payment is prorated.
+            if(.not.overcent(phcare,phagi).and.
+     &         overcent(phmax,phagi)) rcare=eip3/(phmax-phcare)
             if(phagi.gt.phcare) then
-              rcare = (phmax-phagi)/(phmax-phcare)
-              eip3 = eip3*rcare                                                 
+              share = (phmax-phagi)/(phmax-phcare)
+              eip3 = eip3*share
             endif                                                               
           endif                                                                 
         endif                                                                   

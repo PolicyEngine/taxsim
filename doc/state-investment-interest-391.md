@@ -78,10 +78,10 @@ protects only the deductible amount from the overall limitation.
 * **Missouri** — [MO-A Part 2](https://dor.mo.gov/forms/MO-A_2009.pdf)
   starts with allowed federal items. [12 CSR 10-2.160](https://www.sos.mo.gov/CMSImages/AdRules/csr/previous/12csr/12csr0524/12c10-2.pdf#page=44)
   excludes investment interest from the state-tax proration denominator.
-  The pre-2013 branch lacks the general federal itemized base, so carry
-  `c(236)` separately after the reduction. Other missing items remain outside
-  this fix. The [later branch](https://dor.mo.gov/forms/MO-1040%20Instructions_2024.pdf#page=28)
-  already includes interest once in `c(30)`.
+  From 1993 the federal itemized total already includes the interest once
+  ([2024 instructions](https://dor.mo.gov/forms/MO-1040%20Instructions_2024.pdf#page=28)).
+  Before 1993 the code lacks that total, so carry `c(236)` separately after
+  the reduction.
 * **North Carolina** — [Former §105-147(5)](https://www.ncleg.gov/EnactedLegislation/SessionLaws/PDF/1977-1978/SL1977-657.pdf#page=3)
   allows gross interest on taxable property through 1988. Apply option 49
   there too. [1989–2011](https://www.ncleg.gov/EnactedLegislation/SessionLaws/HTML/1989-1990/SL1989-728.html)

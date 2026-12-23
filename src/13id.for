@@ -146,7 +146,7 @@ c use single rate rate schedule from The TaxBook
      &          3100.0d0,   3200.0d0, 3300.0d0, 3400.0d0,   3500.0d0,           
      &        2*3650.0d0,   3700.0d0, 3800.0d0/                                 
       mst = int(d(2))
-c Form 40 uses joint deductions and filing limits for survivors.
+c Form 40 uses joint deductions for surviving spouses.
       mstd=mst
       if(law.ge.2011) mstd=mstsurv(mst)
       sep = 1                                                                   
@@ -623,7 +623,7 @@ c Idaho Code 63-3030 and 63-3082. Form 40 filing charts.
       implicit double precision(a-h,o-z)
       dimension d(255),c(255)
       common/xcom/x(55)
-      logical isexe,agevars,depvars,ispuf
+      logical isexe,agevars,depvars,ispuf,overcent
       common/comexe/isexe,agevars,depvars,ispuf
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
@@ -633,7 +633,7 @@ c Retain the historical thresholds and strict comparison.
          xlim=filing(mst,2300.,3400.,2300.,750.)
          if(law.eq.1977) xlim=0d0
          if(law.ge.1981) xlim=xlim+d(9)*1000d0
-         idmustfile=gy.gt.xlim
+         idmustfile=overcent(gy,xlim)
          return
       endif
       if(d(105).gt.0d0) then
@@ -648,11 +648,17 @@ c below does not apply.
          else
             xlim=idlimit(1,int(d(9)),law)
          endif
-         idmustfile=gy.gt.xlim
+         idmustfile=overcent(gy,xlim)
       else
 c IRC 6012 excuses only income below the limit. Compare cents.
+c Form 40 counts income and gains, not losses or transfers.
          xlim=idlimit(mstsurv(mst),int(d(9)),law)
-         idmustfile=anint(gy*100d0).ge.xlim*100d0
+         gross=max(0d0,d(11))+max(0d0,d(14))+max(0d0,d(12))
+     &        +max(0d0,d(17)-d(216))+max(0d0,d(216))
+     &        +sum(max(0d0,d(18:24)))+max(0d0,d(68))+max(0d0,d(70))
+     &        +sum(max(0d0,d(72:79)))+max(0d0,d(82))
+     &        +sum(max(0d0,d(211:215)))+c(79)
+         idmustfile=anint(gross*100d0).ge.xlim*100d0
       endif
       cutoff=threshold
 c Form 40 filing chart from 2018. Separate filers of any age

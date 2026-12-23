@@ -145,7 +145,10 @@ c use single rate rate schedule from The TaxBook
      &          2750.0d0,   2800.0d0, 2900.0d0, 3000.0d0,   3050.0d0,           
      &          3100.0d0,   3200.0d0, 3300.0d0, 3400.0d0,   3500.0d0,           
      &        2*3650.0d0,   3700.0d0, 3800.0d0/                                 
-      mst = int(d(2))                                                        
+      mst = int(d(2))
+c Form 40 uses joint deductions and filing limits for survivors.
+      mstd=mst
+      if(law.ge.2011) mstd=mstsurv(mst)
       sep = 1                                                                   
       chcr=0d0
       if(mst.eq.3.or.mst.eq.6) sep = 2                                          
@@ -249,7 +252,7 @@ c Schedule L even when federal itemized deductions are taken.
          stded=c(177)
       elseif(in(law,2011,2024)) then
          basic=idbasic(d,c,law,stda(1,law))
-         if(mst.eq.2) then
+         if(mst.eq.2.or.mstd.ne.mst) then
             stded=basic+stda(6,law)*(d(9)+d(10))
          else
             stded=basic+stda(7,law)*(d(9)+d(10))
@@ -387,11 +390,11 @@ c Form 40 exempts blind filers from the Permanent Building Fund.
          elseif(in(law,1978,1980)) then
             xlim=filing(mst,2300.,3400.,2300.,750.)
          elseif(in(law,1981,2020)) then 
-            xlim=filing(mst,2300.,3400.,2300.,750.)
+            xlim=filing(mstd,2300.,3400.,2300.,750.)
             xlim=xlim+d(9)*1000d0
          elseif(law.ge.2021) then      
-            xlim=filing(mst,12550.,25100.,18800.,12550.)
-            xage=filing(mst,1700.,1350.,1700.,1300.)
+            xlim=filing(mstd,12550.,25100.,18800.,12550.)
+            xage=filing(mstd,1700.,1350.,1700.,1300.)
             if(d(9).gt.0) xlim=xlim+xage*d(9)
          endif
          if(idmustfile(d,c,law,stded,gy.gt.xlim)) bfund=10d0
@@ -532,7 +535,7 @@ c Filing follows the state year's basic deduction even when
 c forced federal itemization sets c(3) to zero.
       basic=idbasic(d,c,law,stda(1,law))
       if(law.le.2024) then
-         if(mst.eq.2) then
+         if(mst.eq.2.or.mstsurv(mst).ne.mst) then
             stded=basic+stda(6,law)*(d(9)+d(10))
          else
             stded=basic+stda(7,law)*(d(9)+d(10))
@@ -601,6 +604,10 @@ c Form 40 exempts blind filers from the Permanent Building Fund.
             else
                xlim=pbfja(6,law)
             endif
+         elseif(mstsurv(mst).ne.mst) then
+c Column six assumes two older spouses. Count only one.
+            xlim=pbfja(5,law)
+            if(d(9).gt.0) xlim=xlim+stda(6,law)
          elseif(mst.eq.4) then
             if(d(9).le.0) then 
                xlim=pbfja(3,law)
@@ -631,6 +638,7 @@ c Form 40 standard deduction worksheet before age and blindness.
       dimension d(255),c(255),stda(7)
       if(d(2).eq.4d0) then
          idbasic=stda(2)
+         if(mstsurv(4).eq.5) idbasic=2d0*stda(1)
       elseif(d(105).gt.0d0) then
 c Form 40 line 16 worksheet. Dependents use the single cap even
 c with d(7)=0. The caller adds age and blindness after the cap.

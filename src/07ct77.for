@@ -1,4 +1,4 @@
-      subroutine cttax77(d,c,statax,law)                                  
+      subroutine cttax77(d,c,statax,law,ssadj)
       implicit double precision (A-H,O-Z)       
 c phaseout needs explaining possible fix.
       parameter (last=2024,las=1)                                
@@ -266,6 +266,7 @@ c below the federal AGI limit, before any state subtractions.
      &      agi=agi-pded(law)*pension
       endif
 
+      ssadj=agi
       nssb=1
       if(mst.eq.2.or.mst.eq.4.or.mst.eq.7.or.mst.eq.5) nssb=2
       if(in(law,1985,1990)) then
@@ -291,6 +292,8 @@ c Line M subtracts only the excess of L over K.
          endif
       endif
 
+c CT-6251 line 4 uses the same benefit subtraction.
+      ssadj=ssadj-agi
 c Later schedules use marker-free AGI for their band tests.
       agim=agi-mill
       if(int(extnd(88)).gt.0) then
@@ -698,8 +701,8 @@ c At a half cent the return rounds up, CSV would round to even.
 c---------------------------  
       mst=int(d(2))
       amcred =0.
-      xprefs=0d0                                                                
-      if(law.ge.1993.and.c(70).gt.0.d0) then                               
+c Only 1993 uses the 23 percent minimum tax.
+      if(law.eq.1993.and.c(70).gt.0d0) then
          xprefs=c(69)-subrac                                               
          if(mst.eq.3.or.mst.eq.6.and.xprefs.gt.165000.) then                    
            if(xprefs.gt.255000.)then                                            
@@ -714,26 +717,14 @@ c---------------------------
          xln11=max(0.0d0,xprefs-xemp)
          if(xln11.gt.0.) then                                                   
            if(xln11.gt.(175000.d0/sep)) then                                    
-             xln12=(45500.d0/sep)+(xln11-175000.d0/sep)*.28 -                   
-     &       xif(law.ge.1994,3500.0d0/sep)                                      
-           else                                                                 
-             xln12=xln11*.26                                                    
-           endif                                                                
-           if(law.le.1993) then                                                 
-             amt=max((xln12*.23)-statax,0.0d0)                                  
-           else if(law.ge.1994) then                                            
-c             amt=max(min(xln12*.19,xprefs*.05)-inctax,0.0d0)                   
-             amt=max(min(xln12*.19,xprefs*.05)-statax,0.0d0)                   
-c amcred - Adjusted Net Connecticut Minimum Tax Credit since 1994               
-c line 7 Form CT-1040 in 1994                                                   
-             amcred = min(xln12*.19,max(-amt,0.0d0))                
-           endif                                                                
-         else                                                                   
-           amt=0.                                                               
-         endif                                                                  
-         statax = max(statax - amcred,0.0d0)            
-         statax=  max(statax + amt   ,0.0d0)
-      endif  
+             xln12=(45500.d0/sep)+(xln11-175000.d0/sep)*.28
+           else
+             xln12=xln11*.26
+           endif
+           amt=max(xln12*.23-statax,0d0)
+         endif
+         statax=max(statax,0d0)+amt
+      endif
       taxbc=statax
       amtplus=amt+stax+brtax
 c Credit for property taxes paid on your primary residence and/or               

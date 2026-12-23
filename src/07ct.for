@@ -6,15 +6,15 @@
      &rcred,refcrd,taxinh,taxinw,stath,statw
       if(law.ge.2024) then
          call cttax24(d,c,statax,law)
-      elseif(law.lt.2013.or.c(70).le.0d0) then
-         call cttax77(d,c,statax,law)
+      elseif(law.lt.1994.or.c(70).le.0d0) then
+         call cttax77(d,c,statax,law,ssadj)
       else
 c Get CT-1040 line 6 without the historical AMT calculation.
 c Add line 9 before property tax and refundable credits.
          regular=c
          regular(70)=0d0
-         call cttax77(d,regular,statax,law)
-         call ct6251(d,c,law,taxbc,amt)
+         call cttax77(d,regular,statax,law,ssadj)
+         call ct6251(d,c,law,taxbc,amt,ssadj)
          taxbc=taxbc+amt
          amtplus=amtplus+amt
          statax=max(0d0,taxbc-pcred)-earncr-rebate
@@ -25,43 +25,46 @@ c Add line 9 before property tax and refundable credits.
 c CT-6251 Part I, CGS 12-701(a)(23)-(26), (30). Only federal
 c AMT payers file. Federal AMTI and tentative tax already reflect
 c the allowed medical deduction, including the itemizing election.
-      subroutine ct6251(d,c,law,regtax,amt)
+      subroutine ct6251(d,c,law,regtax,amt,ssadj)
       implicit double precision(a-h,o-z)
-      dimension d(255),c(255),fd(255),saved(255)
+      dimension d(255),c(255),fd(255),saved(255),basis(255)
       common/newshr/fed(255)
       common/cficachg/foasdi,femtx
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       amt=0d0
       if(c(70).le.0d0) return
-      amti=c(69)
-      tentative=c(88)+c(89)
+      basis=c
+      flate=1d0
       ftc=d(163)
       if(int(extnd(49)).eq.163) ftc=0d0
 c Line 4 includes the Social Security subtraction. It excludes
 c state tax refunds and the pension and annuity subtraction.
       ifed=int(d(101))
       if(c(79).gt.0d0.and.ifed.ge.1987) then
-         mst=int(d(2))
-         cutoff=filing(mst,75000.,100000.,100000.,75000.)
-         if(law.lt.2019)
-     &      cutoff=filing(mst,50000.,60000.,60000.,50000.)
-         sub=c(79)
+         sub=ssadj
+         if(law.ge.2013) then
+            mst=int(d(2))
+            cutoff=filing(mst,75000.,100000.,100000.,75000.)
+            if(law.lt.2019)
+     &         cutoff=filing(mst,50000.,60000.,60000.,50000.)
+            sub=c(79)
 c Cents, or the return's whole dollars with option 88.
-         ssagi=anint(100d0*cleanfagi(d,c))/100d0
-         if(int(extnd(88)).eq.1) ssagi=anint(ssagi+8d0*spacing(ssagi))
-         if(ssagi.ge.cutoff) then
+            ssagi=anint(100d0*cleanfagi(d,c))/100d0
+            if(int(extnd(88)).eq.1)
+     &         ssagi=anint(ssagi+8d0*spacing(ssagi))
+            if(ssagi.ge.cutoff) then
 c Law87 saves the section 86(b)(1) excess, including 2020 UI.
 c Law24 reuses c(218) for gains.
-            excess=c(218)
-            if(ifed.lt.1994.or.ifed.ge.2024)
-     &         excess=max(0d0,c(2)-c(79)+.5d0*c(84)-c(203))
-            sub=max(0d0,sub-.25d0*min(c(84),excess))
+               excess=c(218)
+               if(ifed.lt.1994.or.ifed.ge.2024)
+     &            excess=max(0d0,c(2)-c(79)+.5d0*c(84)-c(203))
+               sub=max(0d0,sub-.25d0*min(c(84),excess))
+            endif
          endif
 c Refigure the exemption and gain rates on adjusted AMTI alone.
 c Use federal-year dollars and restore the federal return.
          if(sub.gt.0d0) then
-            flate=1d0
             fd=d
             iyear=ifed+int(extnd(79))
             if(iyear.gt.law) then
@@ -78,21 +81,34 @@ c Use federal-year dollars and restore the federal return.
             adj=extnd(68)
             extnd(68)=adj-sub*flate
             call nlaw_salt(fd,ifed,c(208)*flate)
-            amti=fed(69)/flate
-            tentative=(fed(88)+fed(89))/flate
+            basis=fed
             extnd(68)=adj
             foasdi=soasdi
             femtx=semtx
             fed=saved
          endif
       endif
+      amti=basis(69)/flate
+c Before 1997 law87 stores taxable AMTI and its rate, but
+c only computes the tentative tax locally (no gain split).
+      if(law.lt.2013.and.ifed.le.1996) then
+         sep=filing(int(d(2)),1.,1.,1.,2.)
+         tentative=basis(98)*basis(99)
+         if(ifed.ge.1993.and.basis(98).gt.175000d0/sep)
+     &      tentative=tentative-3500d0/sep
+      else
+         tentative=basis(88)+basis(89)
+      endif
+      tentative=tentative/flate
+      cap=.055d0
+      if(law.le.2002) cap=.05d0
 c Lines 14-21. Compare the lesser tax to CT-1040 line 6.
       if(int(extnd(88)).eq.1) then
          t1=anint(.19d0*(anint(tentative)-anint(ftc)))
-         t2=anint(.055d0*anint(amti))
+         t2=anint(cap*anint(amti))
          amt=max(0d0,min(t1,t2)-anint(regtax))
       else
-         amt=max(0d0,min(.19d0*(tentative-ftc),.055d0*amti)
+         amt=max(0d0,min(.19d0*(tentative-ftc),cap*amti)
      &               -regtax)
       endif
       end
@@ -381,7 +397,7 @@ c Personal Tax Credit Use (1-pofrac) times taxbc
       ptc=taxbc*ptcb(ii)
 
 c CT-1040 line 9 follows the personal credit in line 6.
-      call ct6251(d,c,law,taxbc-ptc,amtplus)
+      call ct6251(d,c,law,taxbc-ptc,amtplus,0d0)
       taxbc=taxbc+amtplus
  
 c Property Tax Credit

@@ -1484,10 +1484,23 @@ c Federal adjustments already deduct d(27) in AGI. The CSV
 c otheritem amount in d(66) is subject to the 80% limit.
 c Only mtr=57 identifies investment interest separately.
       if(d(101).ge.2018) then
-         caitem=max(0d0,c(30)-c(215)+d(51)+d(54))
+         caitem=max(0d0,c(30)-c(215)+d(51)+d(54)-c(23)+cagift(d,c))
       else
          caitem=max(0d0,c(30)-d(50))
       endif
+      end
+
+c R&TC 17201 keeps the 50% limit on gifts. Schedule CA Part II
+c lines 11-12 take back what federal law allows above half of
+c federal AGI from 2018.
+      double precision function cagift(d,c)
+      implicit double precision(a-h,o-z)
+      dimension d(255),c(255)
+      cagift=c(23)
+      if(d(101).lt.2018) return
+      base=c(2)
+      if(c(4).ne.0d0) base=base-.001d0
+      cagift=min(c(23),.5d0*max(0d0,base))
       end
 
       subroutine catax21(d,c,statax,law)                                 
@@ -1780,6 +1793,7 @@ c FTB 3526 investment interest replaces federal c(236).
          else
             rchar=anint(c(23))
          endif
+         if(cagift(d,c).lt.c(23)) rchar=anint(cagift(d,c))
          if(iyr.ge.2018) then
             rres=c(30)-c(215)-c(230)-c(31)-c(23)
             rscal=abs(c(30))+abs(c(215))+abs(c(230))

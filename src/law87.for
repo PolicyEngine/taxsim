@@ -459,35 +459,50 @@ c Charitable contributions
       pchar2=0.                                                                 
       cash = d(58)                                                           
       asset = d(59)+d(60)                                                 
-      alim50 = .5*agix                                                          
+c Remove the CSV dividend increment from the gift base only.
+c Option 49 can have removed the entire dividend already.
+      if(lawyr.ge.2018.and.d(12).ne.0d0)
+     &   agix=max(0d0,agi-.001d0)
+      if(lawyr.eq.2020.or.lawyr.eq.2021) then
 c Pub. 526 (2020 and 2021), p. 15: elected cash is limited to
 c AGI less other deductible contributions.
-      if(lawyr.eq.2020.or.lawyr.eq.2021) then
-         alim50 = agix
-         othergift = min(.3*agix,max(0d0,asset))
-         cash = min(max(0d0,cash),agix-othergift)
+         call giftelect(agix,cash,asset)
+         if(d(58).gt.cash+1d-4) then
+            pchar1=1d0
+         else if(d(59)+d(60).gt.asset+1d-4) then
+            pchar2=1d0
+         endif
+         char=cash+asset
+      else if(lawyr.ge.2018) then
+         call giftlimit(agix,cash,asset,pchar1,pchar2)
+         char=cash+asset
+      else
+c Keep the historical limits and Pease indicators through 2017.
+         alim50=.5*agix
+         unchar=0.
+         if(agi.lt.0.) then
+            cash=0.
+            asset=0.
+         else if(cash.gt.alim50) then
+            cash=alim50
+            asset=0.
+            pchar1=1
+         else
+            unchar=alim50-cash
+            if(asset.gt..3*agi.and.unchar.gt..3*agi) pchar2=1
+            if(unchar.lt.asset.and.unchar.lt..3*agi) pchar1=1
+         endif
+         asset=min(.3*agix,asset)
+         char=max(0d0,min(alim50,cash+asset))
       endif
-      unchar = 0.                                                               
-      if (agi.lt.0.) then                                                       
-         cash = 0.                                                              
-         asset = 0.                                                             
-      else                                                                      
-         if (cash.gt.alim50) then                                               
-            cash = alim50                                                       
-            asset = 0.                                                          
-            pchar1=1                                                            
-         else                                                                   
-            unchar = alim50 - cash                                              
-            if(asset.gt..3*agi.and.unchar.gt..3*agi) pchar2=1                   
-            if(unchar.lt.asset.and.unchar.lt..3*agi) pchar1=1                   
-c            asset = min(asset,.3*agi,unchar)                                   
-c            asset = max(0.0d0,asset)                                           
-         endif                                                                  
-      endif                                                                     
-      asset = min(.3*agix,asset)                                                
-      char = min(alim50,cash+asset)                                             
-      char = max(0.0d0,char)                                                    
-      pchar=pchar1+pchar2                                                       
+      agix=max(0d0,agi)
+c Share of an extra dollar of AGI that the binding limit on all
+c gifts allows, for the detailed report: 50%, 60% for cash from
+c 2018, or all of it under the 2020-21 election.
+      gtop=.5d0
+      if(lawyr.ge.2018.and.cash.gt..5d0*agix+1d-4) gtop=.6d0
+      if(lawyr.eq.2020.or.lawyr.eq.2021) gtop=1d0
+      pchar=pchar1+pchar2
 c Miscelleneous deduction                                                       
       misc = d(63)                                                           
       misc = max(0.0d0,misc-.02*agix)                                           
@@ -978,7 +993,7 @@ c rchar - additional rate because of charitable contributions
       rchar = 0.                                                                
       if(cded.gt.0) then                                                        
         if(pchar1.eq.1)  then                                                   
-         rchar=.5*rgrate*dagidw                                                 
+         rchar=gtop*rgrate*dagidw
         elseif(pchar2.eq.1) then                                                
          rchar=.3*rgrate*dagidw                                                 
         endif                                                                   
@@ -991,7 +1006,7 @@ c Marginal rate for disability
       if(pdisab.eq.1)  rdisab=rgrate                                            
       ddeddw=0                                                                  
       if(cded.gt.0)                                                             
-     &ddeddw=(pdical*efloor+.1*pcasu+.02*pmisc-.5*pchar1-.3*pchar2+
+     &ddeddw=(pdical*efloor+.1*pcasu+.02*pmisc-gtop*pchar1-.3*pchar2+
      &.03*pded+.3*.8*pded1+.5*.8*pded2)*dagidw                                  
 c                                                                               
 c Alternative Minimum Tax                                                       
@@ -1994,7 +2009,7 @@ c The credit limit can put tax on the AMT schedule without AMT.
           endif                                                                 
          endif                                                                  
          if(taxbca.lt.credit) ralm=ralm-                                        
-     & rgrate*(dagidw-.5*pchar1-.3*pchar2)-rded-rmisc-rexem                     
+     & rgrate*(dagidw-gtop*pchar1-.3*pchar2)-rded-rmisc-rexem
         if((lawyr.eq.1997.and.ltg.gt.alminc).or.
      &     (lawyr.ge.1998.and.ltg.gt.alminc+100.)) then
             if(amtr25.gt.0) then                                                
@@ -2006,7 +2021,7 @@ c The credit limit can put tax on the AMT schedule without AMT.
             endif                                                               
          endif                                                                  
          if(lawyr.ge.1998.and.tamt.eq.0) ralm= rcht + rchild + rold             
-         if(pchar1.eq.1.and.rgrate.eq.0) ralm=ralm*(1-pchar1*.5)                
+         if(pchar1.eq.1.and.rgrate.eq.0) ralm=ralm*(1-pchar1*gtop)
          ralm = ralm - rrate                                                    
          if(ralm.gt.0.or.lawyr.eq.2001) palm = 1.
          rate = ralm + reic + rcht + rrate                                      

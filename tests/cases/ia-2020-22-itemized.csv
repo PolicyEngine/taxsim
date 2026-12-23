@@ -30,8 +30,8 @@ taxsimid,year,state,mstat,page,pwages,swages,nonprop,intrec,mortgage,proptax,oth
 14,2021,16,1,40,120000,0,0,0,20000,0,0,0,5000,60,0,0,2
 15,2022,16,1,40,120000,0,0,0,20000,0,0,0,5000,59,0,0,2
 # 16-24. Option 30 isolates gift limits from sales tax. Elected cash
-# can reach AGI in 2020-21. In 2022 Iowa allows $60,000 even though
-# law87 limits the federal gift to $50,000. Appreciated property shares
+# can reach AGI in 2020-21. In 2022 Iowa allows $60,000, as federal
+# law does. Appreciated property shares
 # one 30% ceiling. Mixed gifts hit 100% in 2020-21 and 50% in 2022.
 # https://www.irs.gov/pub/irs-prior/p526--2020.pdf#page=17
 # https://www.irs.gov/pub/irs-prior/p526--2021.pdf#page=17

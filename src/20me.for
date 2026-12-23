@@ -653,8 +653,13 @@ c Federal 2020-21 suspends the combined ceiling only.
          gift=c(23)
          if(d(101).ge.1987d0)
      &      gift=min(gift,c(21)+.3d0*agix)
-         if(d(101).ne.2020d0.and.d(101).ne.2021d0)
-     &      gift=min(gift,.5d0*agix)
+         if(d(101).ne.2020d0.and.d(101).ne.2021d0) then
+            total=.5d0*agix
+c IRC 170(b)(1)(G). Cash alone can reach 60% from 2018.
+            if(d(101).ge.2018d0)
+     &         total=max(total,min(c(21),.6d0*agix))
+            gift=min(gift,total)
+         endif
          c(24)=max(0d0,c(24)-(c(23)-gift))
          c(23)=gift
       endif

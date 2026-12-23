@@ -842,9 +842,8 @@ c  difference4
       tax2 = 0.                                                                 
       saving = 0.                                                               
       if (in(lawyr,1988,1990)) then                                             
-         phase = filing(mstat,43150.,71900.,61650.,35950.)*xndx                 
+         call brackets88(lawyr,nfile,sepret,top88,phase,saving)
          if (taxinc.gt.phase) then                                              
-            saving = filing(mstat,2320.5,3867.5,3107.0,3867.5)*xndx             
             tax2 = .05*(taxinc-phase)                                           
             rsave = .05*dagidw                                                  
             if (tax2.gt.saving) then                                            
@@ -862,16 +861,20 @@ c  difference5
       rxmp = 0.                                                                 
       pxmp = 0.                                                                 
       if (in(lawyr,1988,1990)) then
-         phase = filing(mstat,89560.,149250.,123790.,113300.)*xndx              
+c The worksheet starts when the 5% surtax recovers all savings.
+         phase=phase+20d0*saving
+         cap88=.28d0*amex
+c Separate filers never deduct a spouse exemption.
+         if(sepret.eq.2) cap88=cap88+.28d0*exema
          if (taxinc.gt.phase) then                                              
             tax3 = .05*(taxinc-phase)                                           
             rxmp = .05*dagidw                                                   
-            if (tax3.ge.amex*.28) then                                          
+            if (tax3.ge.cap88) then
               rxmp = 0.                                                         
               if(pexem.eq.1)                                                    
      &    rxmp=-.28*.02*exema*xmp/(2500./sepret)*dagidw                         
             endif                                                               
-            if (tax3.gt.amex*.28) tax3 = amex*.28                               
+            tax3=min(tax3,cap88)
          endif                                                                  
          if(rxmp.ne.0) pxmp = 1.                                                
       endif                                                                     
@@ -889,7 +892,7 @@ c dividends so it cannot move into the ordinary tax brackets.
          call tax87(taxin3,sepret,nfile,regrat,tax11,d)                      
          regtax=tax11                                                           
       elseif   (in(lawyr,1988,1990)) then                                       
-         call tax88(taxin3,sepret,nfile,regrat,tax11)                           
+         call tax88(taxin3,top88,regrat,tax11)
          regtax=tax11                                                           
       elseif (in(lawyr,1991,1992)) then                                         
          call tax91(taxin3,sepret,nfile,regrat,tax11,d,regtax)               

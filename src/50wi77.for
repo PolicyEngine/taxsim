@@ -875,8 +875,9 @@ c       if(law.le.1983)xitded=xitded+c(76)
         health=c(20)
 c Schedule 1 uses the allowable medical amount before election.
         if(d(254).eq.1) health=c(230)
+        if(d(254).eq.1) contr=giftded(d,c)
 c 2020 Form 1 instructions exclude Form 1040 line 10b.
-        if(d(254).eq.1) contr=giftded(d,c)-c(235)
+        contr=max(0d0,contr-c(235))
 c Schedule I, Part II: Wisconsin retained the 10% floor
 c through 2020. Schedule 1 uses Wisconsin-adjusted FAGI.
         if(law.eq.2019.or.law.eq.2020) health =

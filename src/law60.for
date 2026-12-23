@@ -763,7 +763,7 @@ c Before age 65 only public retirement income qualifies.
         endif
       else if(lawyr.eq.1976) then
         eldbase = 10000.d0
-        if (nfile.ne.2) eldbase = 7500.d0
+        if (nfile.ne.2.or.mstat.eq.5) eldbase = 7500.d0
         exagi = max(0.d0,agi-eldbase)
         if(agi.ge.eldbase.and.pira.eq.0) eldrate = 7.5d0
         eldlim = 2500.

@@ -279,6 +279,12 @@ States with an independent election can still use those expenses.
 The [1977–86 dependent calculation](doc/fed-1982-86-itemization.md)
 still uses actual expenses to determine the unused zero bracket amount.
 
+Option 51 set to 3 takes the larger deduction on the first run. In 2020 a
+standard filer's cash gift can then add the unemployment exclusion, so TAXSIM
+repeats the run and keeps that election, even if state tax rises enough to make
+itemizing larger. Option 51 set to 4 keeps the first federal pass, which tests
+AGI before the gift.
+
 Each calculation runs at least two passes and stops early only when
 federal income tax, state income tax and the state tax deduction all
 match the previous pass exactly. The default marginal rates use a
@@ -337,6 +343,14 @@ TAXSIM has no input for spouses living apart, so a separate return with
 dependents does not claim the earned income or dependent care credit.
 A married person who qualifies as head of household under 26 U.S.C.
 § 7703(b) should use `mstat=1` and report the dependents in `depx`.
+
+Use `mstat=5` with at least one dependent for a qualifying surviving
+spouse. Federal tax uses the joint rates and standard deduction
+([26 U.S.C. §§ 1(a)(2), 2(a) and 63(c)(2)(A)](https://www.govinfo.gov/content/pkg/USCODE-2023-title26/html/USCODE-2023-title26-subtitleA-chap1-subchapA-partI-sec2.htm))
+with one personal exemption for the filer. Limits the law raises only for
+a joint return stay at the unmarried amount, such as the child credit
+threshold. Most state calculations still treat the return as head of
+household. `mstat=5` without a dependent stops the run.
 
 For [Hawaii's renter and food credits](doc/hi-mn-ca-194-254.md#hawaii),
 the CSV has no field for a separately filing spouse's income. TAXSIM

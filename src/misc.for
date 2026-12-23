@@ -623,7 +623,7 @@ c Either spouse can qualify. Age zero means no age was supplied.
       implicit double precision (a-h,o-z)
       dimension d(255)
       call eiccount(d,law,earny,earncr,rtbs,int(d(225)),
-     &              int(d(225)),.false.,.true.)
+     &              int(d(225)),.false.,.true.,.true.)
       end
 
       double precision function childtol(d,c,law,invest,extra)
@@ -754,14 +754,63 @@ c removed. nlaw restored option 49's input before calling statax.
       dimension d(255),c(255)
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
+      cleanfagi=fagibase(d,c,stflate(d))
+      end
+
+c Income in the return's own whole cents, for a test against a limit.
+c d and the limits are in the last law year's dollars, so a projected
+c year is put back first. An exact half cent rounds up. The caller
+c leaves out TAXSIM's $.001 dividend.
+      double precision function wcent(x,d)
+      implicit double precision(a-h,o-z)
+      dimension d(255)
+      flate=stflate(d)
+      wcent=anint(x*flate*100d0+1d-4)/100d0/flate
+      end
+
+c Income to look up in a tablki table whose bands include their tops.
+c x is the income tablki would smooth, and clean leaves out TAXSIM's
+c $.001 dividend. With option 88 the form's rounding decides: unit is
+c .01 for cents and 1 for the nearest dollar. unit 0 is for a law that
+c starts each band at the next whole dollar: by default cents don't
+c count, and with option 88 the form rounds to the nearest dollar.
+c By default only the top of the last band, where the benefit ends,
+c is exact. A projected limit rounds to the same unit as the income.
+      double precision function bandtop(x,clean,top,unit,d)
+      implicit double precision(a-h,o-z)
+      dimension d(255)
+      common /psubr/ dummy(13),extnd(0:100)
+      flate=stflate(d)
+      step=.01d0
+      if(int(extnd(88)).gt.0) step=unit
+      if(unit.eq.0d0) step=1d0
+      if(unit.eq.0d0.and.int(extnd(88)).le.0) then
+         y=aint(clean*flate+1d-6)
+      else
+         y=anint((clean*flate+1d-6)/step)
+      endif
+      edge=(y-.5001d0)*step/flate
+      bandtop=x
+      if(int(extnd(88)).gt.0) then
+         bandtop=edge
+      elseif(x.ge.top.and.edge.lt.top) then
+         bandtop=top-1d-6
+      endif
+      end
+
+c The factor statax divides dollars by in a projected state year.
+      double precision function stflate(d)
+      implicit double precision(a-h,o-z)
+      dimension d(255)
+      common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
+     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       lawst=int(d(101))+int(extnd(79))
-      flate=1d0
+      stflate=1d0
       if(lawst.gt.2025) then
          lawf=lawst
          if(int(extnd(21)).gt.1) lawf=int(extnd(21))
-         flate=xndxa(lawf)/xndxa(2025)
+         stflate=xndxa(lawf)/xndxa(2025)
       endif
-      cleanfagi=fagibase(d,c,flate)
       end
 
 c The federal pass always uses nominal dollars, even if option
@@ -842,55 +891,87 @@ c the phase-in still applies unless the cap is exhausted.
       reic=reic*100d0
       end
 
-c Pub. 596, 1998-2000: the two-or-more-child column used by
-c Form 8812. Compare earnings and modified AGI in cents. The
-c bands include the lower endpoint, starting at one dollar.
-      subroutine eictab98(earn,agi,ym,crm,am,rtbs,rtlw,
-     &                    eicpo,earncr)
-      implicit none
-      double precision earn,agi,ym,crm,am,rtbs,rtlw,eicpo,earncr
-      double precision low,high,mid,rise,fall
-      low=anint(100d0*earn)
-      high=max(low,anint(100d0*agi))
-      earncr=0d0
+c Form 1040 and Pub. 596. See doc/federal-eitc.md for the
+c earned income amounts and the annual printed table checks.
+      subroutine eictable(iy,n,m,earn,agi,credit,eicpo)
+      implicit double precision(a-h,o-z)
+      integer caps(0:2,1991:2025)
+      data caps/
+     &    0, 7140, 7140,    0, 7520, 7520,    0, 7750, 7750,
+     & 4000, 7750, 8425, 4100, 6160, 8640, 4220, 6330, 8890,
+     & 4340, 6500, 9140, 4460, 6680, 9390, 4530, 6800, 9540,
+     & 4610, 6920, 9720, 4760, 7140,10020, 4910, 7370,10350,
+     & 4990, 7490,10510, 5100, 7660,10750, 5220, 7830,11000,
+     & 5380, 8080,11340, 5590, 8390,11790, 5720, 8580,12060,
+     & 5970, 8950,12570, 5980, 8970,12590, 6070, 9100,12780,
+     & 6210, 9320,13090, 6370, 9560,13430, 6480, 9720,13650,
+     & 6580, 9880,13870, 6610, 9920,13930, 6670,10000,14040,
+     & 6780,10180,14290, 6920,10370,14570, 7030,10540,14800,
+     & 9820,10640,14950, 7320,10980,15410, 7840,11750,16510,
+     & 8260,12390,17400, 8490,12730,17880/
+
+      credit=0d0
       eicpo=0d0
-      if(high.ge.100d0*am) then
-         eicpo=crm
-         return
+      high=max(earn,agi)
+      if(iy.le.1986) then
+c "Over ... but not over" through 1986. Compare cents.
+         if(anint(100d0*earn).le.0d0) return
+         rise=50d0*ceil(anint(earn*100d0)/5000d0)-50d0
+         fall=50d0*ceil(anint(high*100d0)/5000d0)-50d0
+         cap=5000d0
+         rate=merge(.11d0,.10d0,iy.ge.1985)
+         start=merge(6500d0,6000d0,iy.ge.1985)
+         slope=merge(11d0/90d0,.125d0,iy.ge.1985)
+         cutoff=merge(11000d0,10000d0,iy.ge.1985)
+      else
+c From 1991 "at least ... but less than", starting at $1.
+         cutoff=amax(iy,n,m)
+         if(high.ge.cutoff) eicpo=crmax(iy,n,m)
+         if(earn.lt.1d0.or.high.ge.cutoff) return
+         rise=50d0*aint(earn/50d0)
+         fall=50d0*aint(high/50d0)
+         cap=caps(min(n,2),iy)
+         rate=rtbase(iy,n)
+         start=ymaxf(iy,n,m)
+         slope=rtless(iy,n)
+c Pub. 596 (2018), dagger on the joint row at exactly $24,350.
+         if(iy.eq.2018.and.m.eq.2.and.n.gt.0.and.
+     &      anint(100d0*high).eq.2435000d0) fall=fall-50d0
       endif
-      if(low.lt.100d0) return
-      low=50d0*aint(low/5000d0)
-      high=50d0*aint(high/5000d0)
-c Use the maximum throughout the bands containing either
-c end of the plateau. The last band stops at the cutoff.
-      rise=crm
-      if(rtbs*(low+50d0).lt.crm) rise=rtbs*(low+25d0)
-      fall=crm
-      if(high.ge.ym) then
-         mid=(high+min(high+50d0,am))/2d0
-         fall=max(1d0,anint(crm-rtlw*(mid-ym)))
+c Bands crossing either end of the plateau pay the peak.
+c From 2024 phase out the rounded maximum. Only AGI in the
+c declining bands can lower the earnings lookup.
+      peak=rate*cap
+      if(iy.ge.2024) peak=crmax(iy,n,m)
+      base=peak
+      if(fall.ge.start) then
+         center=(fall+min(fall+50d0,cutoff))/2d0
+         base=peak-slope*(center-start)
       endif
-      eicpo=crm-fall
-      earncr=min(rise,fall)
+c Short final bands paid at least one dollar through 2002.
+      if(iy.ge.1991.and.iy.le.2002) base=max(1d0,base)
+      eicpo=dnint(peak)-dnint(base)
+      if(rise+50d0.le.cap) base=min(base,rate*(rise+25d0))
+      credit=dnint(max(0d0,base))
       end
 
       subroutine eiccount(d,law,earny,earncr,rtbs,nkids,nrate,old,
-     &                    checkinv)
+     &                    checkinv,federal)
       implicit double precision (a-h,o-z)
       dimension d(255)
-      logical old,checkinv
+      logical old,checkinv,federal
       common /newshr/ c(255)
       call eiccalc(d,c,law,earny,earncr,rtbs,nkids,nrate,old,
-     &             checkinv,1d0)
+     &             checkinv,1d0,federal)
       end
 
 c Use the same year's dollars for earnings, AGI and investment
 c income when a state reruns the federal calculation.
       subroutine eiccalc(d,c,law,earny,earncr,rtbs,nkids,nrate,old,
-     &                   checkinv,flate)
+     &                   checkinv,flate,federal)
       implicit double precision (A-H,O-Z)                                       
       parameter(last=2026,las=1)
-      logical in,old,overlim,checkinv,table
+      logical in,old,overlim,checkinv,table,federal
       logical isexe,agevars,depvars,ispuf
       common/comexe/isexe,agevars,depvars,ispuf
       dimension c(255)
@@ -941,7 +1022,9 @@ c With individual ages keep the EIC age test in taxsim.for.
       am = amax(law,ieic,m)                                                 
 c Keep the continuous phase-out base. Remove the marker and
 c its effect on benefits for the cutoff and table comparisons.
-      table=int(extnd(88)).eq.1.and.in(law,1998,2000).and.ieic.eq.2
+c Iowa's 2009 alternative credit keeps the formula.
+      table=federal.and.int(extnd(88)).eq.1.and.in(law,1991,2025)
+     &      .and.(law.ge.1994.or.ieic.gt.0)
       cutagi=modagi+(fagibase(d,c,flate)-c(2))
 c At a tie, even a floating-point residual can trigger a state
 c credit. Check for cancellation within the last half cent.
@@ -952,11 +1035,18 @@ c credit. Check for cancellation within the last half cent.
       endif
       if(old.or.table) modagi=cutagi
       if(table) then
-c Form 8812 line 4 takes the EIC after the AMT subtraction.
-c The table itself is flat within each band.
-         call eictab98(earny,modagi,ym,crm,am,rtbs,rtlw,
-     &                 eicpo,earncr)
-         earncr=max(0d0,earncr-c(70))
+c Allow for cancellation at band edges. Retain the cent tests
+c and AMT subtraction already used for Form 8812 in 1998-2000.
+         call dolsum(d,c,law,etol,atol)
+         ein=earny+etol
+         adj=modagi+atol
+         if(in(law,1998,2000).and.ieic.eq.2) then
+            ein=anint(100d0*earny)/100d0
+            adj=anint(100d0*modagi)/100d0
+         endif
+         call eictable(law,ieic,m,ein,adj,earncr,eicpo)
+         if(in(law,1998,2000).and.ieic.eq.2)
+     &      earncr=max(0d0,earncr-c(70))
          peic=0d0
          reic=0d0
       else
@@ -1727,4 +1817,14 @@ c     Phaseout begins (year,#children)
          zbrack=zbracka(m,last)*xndxa(law)/xndxa(last)
       endif
       return
+      end
+
+      double precision function giftded(d,c)
+c Gifts within the federal limits, as on Schedule A. In 1982-86 law79
+c replaces c(23) with the allowance for nonitemizers.
+      implicit double precision(a-h,o-z)
+      dimension d(255),c(255)
+      logical in
+      giftded=c(23)
+      if(in(int(d(101)),1982,1986)) giftded=c(231)
       end

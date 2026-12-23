@@ -76,7 +76,7 @@ taxsimid,year,state,mstat,page,sage,depx,age1,age2,age3,pwages,swages,childcare,
 35,2011,18,1,12,0,1,12,0,0,60000,0,1000,0,0,2,0,0,0,0
 # 36 KY 2012 KRS 141.067, 2007 ch. 52 and 2014 ch. 102 §§2,40 retain $40 care. #336 omits $40 personal credits (2013 ch. 119 §16). siitax main / head / law 3123.18 / 3123.18 / 3083.18 (12c3148 3123.18).
 36,2012,18,1,12,0,1,12,0,0,60000,0,1000,0,0,2,0,0,0,0
-# 37 IA 2009 §422.12C, fixture 31 control. Filer 40, no relative-age exclusion. Interpolation survives. v38 main / head / law 234.50 / 234.50 / 227.50 (12c3148 234.50).
+# 37 IA 2009 §422.12C, fixture 31 control. Filer 40, no relative-age exclusion. Interpolation survives. v38 main / head / law 234.50 / 255.50 / 227.50 (12c3148 234.50).
 37,2009,16,1,40,0,1,12,0,0,12000,0,1000,0,0,2,0,0,0,0
-# 38 IA 2009 §422.12C, fixture 31 control. Ages 6, 10, 12. Both counts cap at two. Interpolation survives. v38 main / head / law 234.50 / 234.50 / 227.50 (12c3148 234.50).
+# 38 IA 2009 §422.12C, fixture 31 control. Ages 6, 10, 12. Both counts cap at two. Interpolation survives. v38 main / head / law 234.50 / 255.50 / 227.50 (12c3148 234.50).
 38,2009,16,1,12,0,3,6,10,12,12000,0,1000,0,0,2,0,0,0,0

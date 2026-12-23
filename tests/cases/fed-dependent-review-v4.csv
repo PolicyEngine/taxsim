@@ -1,7 +1,7 @@
 taxsimid,year,state,mstat,page,pwages,psemp,otherprop,childcare,mtr,opt1,opt1v,opt2,opt2v,idtl,dividends,pbusinc,scorp,intrec
 # AR case 5 +1 cent, childcare. Precredit main $307.03, head $226.93, filed law $222. The model switches tables on unrounded AGI.
 1,2025,4,8,20,132806.21,0,-115306.20,1000000000000,85,0,0,0,0,2,0,0,0,0
-# KY 12038 +1 cent, childcare. Tax main $1041, head $54.10, law $54.10 at 90% credit on unrounded income.
+# KY 12038 +1 cent, childcare. Tax main $1041, default $0, law $54.10 at 90% credit on unrounded income.
 2,2022,18,8,19,23590.01,-10000,0,1000000000000,17,52,1,51,3,2,0,0,0,0
 # CA 63 -1 cent, childcare. Precredit main $296.34, default $182.22, law $181. The next cent enters the $183 band.
 3,2025,5,8,18,20356.49,0,0,1000000000000,85,49,12,0,0,2,0,0,0,0

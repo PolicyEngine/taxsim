@@ -1146,11 +1146,7 @@ c as do law79 (<=1986) and law87 (2001-02).
       if(c(4).ne.0d0) fagi=fagi-divoff
 c Federal 2020 nonitemizer cash deduction is outside c(17).
       gift=0d0
-      if(d(101).eq.2020.and.c(26).eq.0d0) then
-         cap=300d0
-         if(q(2).eq.3.or.q(2).eq.6) cap=150d0
-         gift=min(cap,max(0d0,q(58)))
-      endif
+      if(iyr.eq.2020) gift=c(235)
 c Signed income and each spouse's marginal wage increment.
       gross=abs(div)+abs(c(17))+gift+abs(q(19))+abs(q(20))
      &     +abs(q(23))+abs(q(24))+abs(q(72))+abs(q(224))
@@ -1190,6 +1186,8 @@ c fields above slot 199 in current dollars.
      &        +q(21)+q(24)+q(19)+q(224)-c(17)-gift
          if(c(226).gt.0d0)
      &      fagi=other+bus+q(22)+c(78)+c(79)
+c Schedule CA line 22 reverses line 10b only for state income.
+         if(law.eq.2020) other=other+gift
          agi=other+bus
       endif
 c R&TC 17560.5. Schedule CA 8f, Form 461 (2019) and FTB 3461

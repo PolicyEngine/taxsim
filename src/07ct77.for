@@ -1,5 +1,4 @@
       subroutine cttax77(d,c,statax,law)                                  
-c check 3%add-back for filing status through many years and sep
       implicit double precision (A-H,O-Z)       
 c phaseout needs explaining possible fix.
       parameter (last=2024,las=1)                                
@@ -31,18 +30,12 @@ c Tax Recapture
       dimension ptcs(29),ptch(29),ptcj(29),ptcr(29),ptc(2,29)
       integer ptcdex
       dimension ptcdex(2000:last),ptcb(2,8)
-      dimension staxpo(3,7)
       common/data51/d51
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
 
       namelist/ct07/rate,taxbc,xtax,rtax,stax,brtax,amcred,rebate
      & ,excess,rebmax,frac
-      data staxpo/
-     1  56500d0,5000d0,200d0,  100500d0,5000d0,400d0,
-     3  50250d0,2500d0,200d0,   78500d0,4000d0,320d0,
-     5 100500d0,5000d0,400d0,   50250d0,2500d0,200d0,
-     7 100500d0,5000d0,400d0/
 c ptcdex, ptca from ctb.for,ctb.do in /home/taxsim/regtest
       data ptcdex/4*2,3*3,4,4*4,5,6,2*7,8*8,las*8/
       data ptcb/
@@ -67,8 +60,9 @@ c ptcdex, ptca from ctb.for,ctb.do in /home/taxsim/regtest
                                                                                 
       data phses /3*52500.d0,53500.d0,3*54500.d0,3*55000.d0, 55500.d0,          
      &         5*56500.d0,60500.d0,  62500.d0,  47500.d0,10*49500.0d0/          
-      data phseh /19* 78500.d0,10*54500.0d0/                                    
-      data phsej /19*100500.d0,10*70500.0d0/                                    
+c CT-1040 Property Tax Credit Table, corrected 3/21/16 for 2015.
+      data phseh /18* 78500.d0,11*54500.d0/
+      data phsej /18*100500.d0,11*70500.d0/
       data xmps/
      1   9*12000d0,12250d0,12750d0,  12500d0,4*12625d0,12750d0,
      9   4*13000d0,13500d0,14000d0,2*14500d0,8*15000d0,
@@ -207,7 +201,6 @@ c PA 77-370, sec. 10. FY 1978 CT State Budget, PDF p. 30.
      & 2*.3d0,.25d0,3*.275d0,4 *.23d0,2*.305d0,3*.4d0/                        
       rt  = 0.                                                                
       mst = int(d(2))        
-      mstat=mst                                                
       stax=0d0
       xtax=0d0
       rtax=0d0
@@ -252,6 +245,11 @@ c in c(152) through the state call. Tax01 reuses that slot.
       endif
       fagi=agi
       if(law.ge.1991) agi=agi-subrac
+c The limits below use federal AGI from CT-1040 line 1. The forms ask
+c for whole dollars; those of the 1990s only allowed them. Allow for
+c roundoff at exactly a half dollar.
+      flim=anint(100d0*(fagi-mill))/100d0
+      if(int(extnd(88)).gt.0) flim=anint(flim+8d0*spacing(flim))
 
 c CT-1040 line 48b. Apply the year's pension percentage only
 c below the federal AGI limit, before any state subtractions.
@@ -259,7 +257,7 @@ c below the federal AGI limit, before any state subtractions.
       if(pension.gt.0d0.and.law.ge.2019) then
          npens=1
          if(mst.eq.2.or.mst.eq.5) npens=2
-         if(fagi-mill.lt.penlim(law,npens))
+         if(flim.lt.penlim(law,npens))
      &      agi=agi-pded(law)*pension
       endif
 
@@ -269,7 +267,7 @@ c below the federal AGI limit, before any state subtractions.
          agi=agi-c(79)
       elseif(ssinc.gt.0d0.and.law.ge.1994) then
 c PA 99-173 introduced the full exclusion below the AGI limit.
-         if(law.ge.1999.and.fagi.lt.ssblim(law,nssb)) then
+         if(law.ge.1999.and.flim.lt.ssblim(law,nssb)) then
             agi=agi-ssinc
          elseif(law.le.1999) then
 c 1994 CT-1040 line 36. Compute I from G and H even when
@@ -291,7 +289,8 @@ c Line M subtracts only the excess of L over K.
 c Later schedules use marker-free AGI for their band tests.
       agim=agi-mill
       if(int(extnd(88)).gt.0) then
-         recagi=anint(100d0*agim)/100d0
+c Allow for roundoff when the sum is exactly a half dollar.
+         recagi=anint(agim+8d0*spacing(agim))
       else
          recagi=agim
       endif
@@ -546,22 +545,15 @@ c Law79 also includes 40% of separate gain distributions.
               else                                                              
        call look(tab15s,taxinc,7,n,xtax,1.0d00,0.0d0,rt,d)  
               endif                                                             
-c 2011 3% tax rate phase out add-back - stax
-c              stax1=filing(mstat,56500.,100500.,78500.,50250.)
-c              stax2=filing(mstat,200.,400.,320.,200.)
-c              stax = min(stax2,.004*max(0.0d0,agi-stax1))          
+c CT-1040 Table C. Use Connecticut AGI without the dividend
+c marker. RUP counts started bands with option 88 and otherwise
+c leaves the excess continuous.
               if(mst.eq.1) then
-        stax = min(200.0d0,20*max(0.0d0,agi - 51250.d0)/5000.d0)
-        if(law.ge.2021) then
-           steps = rup(recagi-56500.d0,5000.d0)/5000.d0
-           stax = min(200.d0, 20.d0 * steps)
-        endif
+                steps=rup(recagi-56500.d0,5000.d0)/5000.d0
+                stax=min(200.d0,20.d0*steps)
               else
-        stax = min(200.0d0,.03*1000*max(0.0d0,agi - 56200.d0)/2500.d0)
-        if(sep.eq.2.and.law.ge.2021) then
-           steps=rup(recagi-staxpo(1,mst),staxpo(2,mst))
-           stax=min(staxpo(3,mst),20*steps/staxpo(2,mst))
-        endif
+                steps=rup(recagi-50250.d0,2500.d0)
+                stax=min(200.d0,20*steps/2500.d0)
               endif
 c 2011+ Tax Recapture for Taxpayers with Higher AGI - rtax                      
         rtax1 = min(rates(law)*max(0.d0,agi-ragis(law)),rmaxs(law))
@@ -577,13 +569,8 @@ c 2011+ Tax Recapture for Taxpayers with Higher AGI - rtax
               else                                                              
                 call look(tab15h,taxinc,7,n,xtax,1.0d00,0.0d0,rt,d)      
               endif              
-c 2011 3% tax rate phase out add-back - stax                                    
-        stax=(staxpo(3,mst)/10d0)*(agi-staxpo(1,mst))/staxpo(2,mst)
-        stax=twn(stax,0d0,staxpo(3,mst))
-        if(law.ge.2021) then
-           steps = rup(recagi-78500.d0,4000.d0)/4000.d0
-           stax = min(320.d0, 32.d0 * steps)
-        endif
+              steps=rup(recagi-78500.d0,4000.d0)/4000.d0
+              stax=min(320.d0,32.d0*steps)
 c 2011 Tax Recapture for Taxpayers with Higher AGI - rtax                       
         rtax = min(rateh(law)*max(0.d0,agi-ragih(law)),rmaxh(law))
             endif              
@@ -593,12 +580,8 @@ c 2011 Tax Recapture for Taxpayers with Higher AGI - rtax
               else                                                              
                 call look(tab15m,taxinc,7,n,xtax,1.0d00,0.0d0,rt,d)
               endif             
-c 2011 3% tax rate phase out add-back - stax                                    
-              stax = min(400.0d0,.03*2000*max(0.0d0,agi - 100500)/5000)         
-              if(law.ge.2021) then
-                 steps=rup(recagi-100500.d0,5000.d0)
-                 stax=min(400.d0,40*steps/5000.d0)
-              endif
+              steps=rup(recagi-100500.d0,5000.d0)
+              stax=min(400.d0,40*steps/5000.d0)
 c 2011 Tax Recapture for Taxpayers with Higher AGI - rtax                       
               rtax = min(rates(law)*max(0.0d0,agi-2*ragis(law)),                
      &       2*rmaxs(law))      
@@ -623,6 +606,9 @@ c initial tax in whole dollars before adding Table D recapture.
 c Personal Tax Credits                                                          
 c credp - fraction rate---
       ptc(2,:)=ptcr(:)
+c TABLKI uses strict upper bounds. Include the last whole dollar.
+      ptcagi=agi-.002d0
+      if(int(extnd(88)).gt.0) ptcagi=nearest(recagi,-1d0)
       credp = 0.                                                                
       if(in(law,1991,1994)) then                                     
 c PA 91-3 sec. 54. Joint limits are twice single limits.
@@ -634,7 +620,7 @@ c PA 91-3 sec. 54. Joint limits are twice single limits.
             if(mst.eq.2.or.mst.eq.5) ptcagi=ptcagi/2d0
          endif
 c The 1991 default interpolates at the first whole dollar of
-c each new band. Keep its original weights and dollar offset.
+c each new band. Keep its dollar offset.
          if(law.eq.1991.and.int(extnd(88)).eq.0) then
             credp=tablki(ptc,6,ptcagi-1d0,d)
          else
@@ -650,21 +636,21 @@ c Its strict comparison must include each exact upper endpoint.
          else                                                                  
             ptc(1,:) = ptcj(:)                                                  
          endif     
-         credp=tablki(ptc,29,agi-.002d0,d)
+         credp=tablki(ptc,29,ptcagi,d)
       elseif(law.ge.2000) then 
          if(mst.eq.1) then 
             indx=ptcdex(law)
             ptc(1,:)=(ptcb(1,indx)*ptcs(:)+ptcb(2,indx))
-            credp=tablki(ptc,29,agi-.002d0,d)
+            credp=tablki(ptc,29,ptcagi,d)
          elseif(mst.eq.4.or.mst.eq.7) then
             ptc(1,:)=ptch(:)
-            credp=tablki(ptc,29,agi-.002,d)
+            credp=tablki(ptc,29,ptcagi,d)
          elseif(sep.eq.2) then
             ptc(1,:)=ptcs(:)
-            credp=tablki(ptc,29,agi-.002,d)
+            credp=tablki(ptc,29,ptcagi,d)
          else 
             ptc(1,:)=ptcj(:)
-            credp=tablki(ptc,29,agi-.002,d)
+            credp=tablki(ptc,29,ptcagi,d)
          endif
       endif
       if(law.ge.1991) then
@@ -761,9 +747,13 @@ c CGS 12-704c credits local property tax paid on the home.
 c Credit for property taxes paid is subject to limitations since 1997           
       elseif(law.ge.1997) then 
          pcred=min(prop(law),d51)
-         if(mst.eq.1) then                                                       
+c The table puts a surviving spouse in the joint column. The reader
+c maps one with children to head of household.
+         ipc=mst
+         if(isexe.and.mst.eq.4.and.x(4).eq.5d0) ipc=2
+         if(ipc.eq.1) then                                                       
             phse = phses(law)                                                    
-         elseif(mst.eq.4.or.mst.eq.7) then                                      
+         elseif(ipc.eq.4.or.ipc.eq.7) then                                      
             phse = phseh(law)                                                    
          else                                                                    
             phse = phsej(law)/sep                                                
@@ -772,10 +762,23 @@ c CGS 12-704c(c): separate returns have half the joint threshold and
 c half the joint $10,000 phase-out band width; upper ends are inclusive.
          agix = max(0.0d0,recagi)                                                
          width = 10000.d0/sep
-         steps = ceil(max(0.d0,agix-phse)/width)
-         pct = min(1.d0,.15d0*steps)
-c Property Tax Credit Limitation  
-         pcred = pcred - pct*pcred                    
+         bands = max(0.d0,agix-phse)/width
+         steps = ceil(bands)
+c SN 2011(12), p. 3 increased the reduction per band.
+         phrate = .15d0
+         if(law.le.2010) phrate = .10d0
+         pct = min(1.d0,phrate*steps)
+c The table's last band ends the credit once it starts: the 10th
+c through 2010, the 7th from 2011. Fractional bands stop there too.
+c Test it in whole cents: sums of cents can land just over a limit.
+         blast = 6.d0
+         if(law.le.2010) blast = 9.d0
+         if(anint(100.d0*agix).gt.100.d0*(phse+blast*width))
+     &      pct = 1.d0
+c 1998 CT-1040, p. 22. SN 2003(21) ended the $100 exclusion.
+         phbase = pcred
+         if(law.le.2002) phbase = max(0.d0,pcred-100.d0)
+         pcred = pcred - pct*phbase
       endif                                                                    
 c In 2017-2021 the property credit requires a filer aged 65
 c or older or a dependent claimed on the federal return.

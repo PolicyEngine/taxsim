@@ -753,8 +753,7 @@ c Line 6 gives a whole-dollar amount per exemption at step 50.
       exphs=exema*xmp-amex                                                      
 c a flag to turn off the personal exemption                                     
       if(extnd(14).eq.1.0d0) amex = 0.                                          
-c Neither rexem nor the capped exemption surtax (rxmp) has
-c a continuous slope from PEP between worksheet steps.
+c rexem has no continuous slope from PEP between worksheet steps.
       pexem=0d0
       if(.not.pepsteps.and.amex.gt.0.and.exphs.gt.0.and.
      &   agi-exmphl.le.122500/sepret) pexem=1d0
@@ -835,13 +834,13 @@ c  difference4
          if(rsave.gt.0) psave = 1.                                              
       endif                                                                     
 c                                                                               
-c     Exemption surtax, only for 1988-1996                                      
+c Exemption surtax, 1988-90. Repealed by PL 101-508, sec. 11101.
 c                                                                               
 c  difference5                                                                  
       tax3 = 0.                                                                 
       rxmp = 0.                                                                 
       pxmp = 0.                                                                 
-      if (in(lawyr,1988,1996)) then                                             
+      if (in(lawyr,1988,1990)) then
          phase = filing(mstat,89560.,149250.,123790.,113300.)*xndx              
          if (taxinc.gt.phase) then                                              
             tax3 = .05*(taxinc-phase)                                           
@@ -1541,11 +1540,11 @@ c first so the ordinary call sets the federal rate outputs.
          if(oldkids) then
             nrate=int(rawrate)
             call eiccount(d,lawyr,eicinc,eicold,rtbs,nold,nrate,
-     &                    .true.,.true.)
+     &                    .true.,.true.,.false.)
          endif
       endif
       call eiccount(d,lawyr,eicinc,earncr,rtbs,nfedeic,nfedeic,
-     &              .false.,.true.)
+     &              .false.,.true.,.true.)
       eicme=earncr
       call eicage(lawyr,d,eicf)
       earncr=earncr*eicf
@@ -2392,6 +2391,7 @@ c at one cent more primary wages, holding the state deduction fixed.
       subroutine actcamtrate(d,lawyr,i,tableamt)
       implicit double precision (a-h,o-z)
       logical tableamt
+      common /psubr/ dummy(13),extnd(0:100)
       common /newshr/ c(255)
       dimension d(255),wages(255),base(255)
       parameter (step=.01d0)
@@ -2420,7 +2420,10 @@ c effect together, before any rounding in the report.
 c Measure the EIC over the same cent as the ACTC if it runs out
 c within that cent or option 49 removes combined wages. Use the
 c change in both total tax and the Part II-B payroll alternative.
-      if(i.eq.11.or.(base(118).gt.0d0.and.c(59).eq.0d0)) then
+c A table step can also move the payroll limit within that cent.
+      if(i.eq.11.or.(base(118).gt.0d0.and.c(59).eq.0d0).or.
+     &   (int(extnd(88)).eq.1.and.lawyr.ge.1991.and.
+     &    lawyr.le.2025.and.base(59).ne.c(59))) then
          reic = 100d0*(base(59)-c(59))/step
          change = reic - base(118)
          base(118) = reic

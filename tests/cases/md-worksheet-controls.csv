@@ -20,3 +20,10 @@ taxsimid,year,state,mstat,page,depx,age1,age2,pwages,psemp,pbusinc,pprofinc,divi
 9609,2023,21,1,35,2,7,8,103650.00,0,0,0,0,0,0,6000,2,88,1
 # 9610. Same $103,650 filed AGI with interest and dividends. Care credit $241.92. siitax main 3643.33, head 3643.33, law 3644.08.
 9610,2023,21,1,35,2,7,8,103649.98,0,0,0,0.01,0.01,0,6000,2,88,1
+# 9611-9613. Worksheet 21A copies the federal credit. It leaves nonprop
+# out of earnings, so $5,001 of wages gives $1,709 and 45% is $769.05
+# with or without $1,000 of nonprop. At $30,001 plus $1,000 the higher
+# AGI sets the federal credit at $2,482, and 45% is $1,116.90.
+9611,2023,21,1,30,1,8,0,5001,0,0,0,0,0,0,0,2,88,1
+9612,2023,21,1,30,1,8,0,5001,0,0,0,0,0,1000,0,2,88,1
+9613,2023,21,1,30,1,8,0,30001,0,0,0,0,0,1000,0,2,88,1

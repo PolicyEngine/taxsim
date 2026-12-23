@@ -166,7 +166,7 @@ c         le n = 1024
          write(*,2) '  19. Federal Regular Tax       ',  d(28),c(28)
          if(in(lawyr,2000,2001))
      &    write(*,21) '      (Excludes 2001 Rate Reduction Credit)'
-         write(*,2) '  20. Exemption Surtax 1988-96  ',  d(174),c(174)
+         write(*,2) '  20. Exemption Surtax 1988-90  ',  d(174),c(174)
          write(*,2) '  21. General Tax Credit 1975-8 ',  d(51),c(51)
          write(*,2) '  22. Child Tax Credit 1998+    ',  d(81),c(81)
          write(*,2) '      Additional CTC            ',  d(93),c(93)
@@ -253,6 +253,7 @@ c and rold (136) is the elderly credit rate in percentage points.
          rold = d(136)
          rcht = d(114)
          raddcr = d(144)
+         reic = d(118)
          total = d(72)
 c Only law60 subtracts rchild and rzbr. Later laws reuse slot
 c 138 for other purposes, including AMT worksheet dollars.
@@ -272,6 +273,8 @@ c Option 73 moves care out of slot 53 before the tax limit.
             rold = 100d0*(d(240)-c(240))
             rcht = 100d0*(d(81)-c(81))
             raddcr = 100d0*(d(93)-c(93))
+            if(int(extnd(88)).eq.1.and.lawyr.le.2025)
+     &         reic = 100d0*(d(59)-c(59))
 c A credit step can exceed line 7's display cap of 999 points.
             total = 100d0*(c(1)-d(1))
          endif
@@ -287,7 +290,7 @@ c A credit step can exceed line 7's display cap of 999 points.
          write(*,2) '  Child Tax Credit:               ',  rcht
          write(*,2) '  Child Care Credit:              ',  rchild
          write(*,2) '  Refundable Part of CTC:         ',  raddcr
-         write(*,2) '  Earned Income Credit:           ',  d(118)
+         write(*,2) '  Earned Income Credit:           ',  reic
 c Law87 stores rsave and rxmp as fractions.
          write(*,2) '  Surtax on 15% bracket:          ',100d0*d(130)
          write(*,2) '  Exemption Surtax:               ',100d0*d(132)

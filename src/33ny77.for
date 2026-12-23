@@ -821,13 +821,16 @@ c recomputed federal AGI for NYS EIC
 c New York State AGI ----------------
 c NY Tax Law 612(c)(3-a), IT-201 line 29: age 59.5+, up to $20,000
 c per qualifying spouse from pensions included in federal AGI.
+c State and local government pensions were exempt before 1982 too,
+c but the pension inputs do not separate them.
       i49=int(extnd(49))
       pension=0d0
       if(i49.ne.20) pension=pension+d(20)
       if(i49.ne.72) pension=pension+d(72)
       pension=max(0d0,pension)
-      oldt=d(205).ge.59.5d0
-      olds=mst.eq.2.and.d(206).ge.59.5d0
+c Chapter 103 of the Laws of 1981 first applies in 1982.
+      oldt=law.ge.1982.and.d(205).ge.59.5d0
+      olds=law.ge.1982.and.mst.eq.2.and.d(206).ge.59.5d0
       pensub=0d0
       if(oldt.and.olds) then
          pensub=min(pension,40000d0)
@@ -952,8 +955,9 @@ c the joint return still gets the higher adjustment.
             famded=tablki(hifam1,7,agi,d)                                    
           endif                                                                 
         else if(law.eq.1986) then                                               
-          lowfam(2,7)=1000.                                                     
-          lowfam(2,8)=500.                                                      
+c 1986 IT-201 instructions, p. 15: half less $3,000 or $3,500 here.
+          lowfam(2,7)=3000d0
+          lowfam(2,8)=3500d0
           if(taxy.le.8000) then                                                 
             famded=max(0.0d0,(.5*taxy)-tablki(lowfam,9,agi,d))               
           else if(taxy.gt.8000.and.taxy.le.38000.) then                         
@@ -1546,13 +1550,16 @@ c New York State earned income credit - refundable
       if(law.ge.1996.and.law.le.2019)                                           
      & earncr = max(0.0d0,earate(law)*c(59)-min(hcred,taxbc))
       if(law.ge.2020) then                                                      
-        earny = c(37)
+c Federal EIC earnings, IRC 32(c)(2), exclude nonprop. Federal
+c years before 1987 (option 79) don't set c(255).
+        earny = c(255)
+        if(d(101).lt.1987d0) earny = c(37)
         if(.not.filed215) then
 c In 2021 use only IT-215 line 2 below. The federal test would
 c count active S corporation income and restored option 49 inputs.
           nkids=int(d(225))
           call eiccount(d,law,earny,eitc,rtbs,nkids,nkids,
-     &                  .false.,law.ne.2021)
+     &                  .false.,law.ne.2021,.true.)
 c IT-215 line 1, Tax Law 606(d) and 607(a). Both years require
 c a filer aged 25-64 only when there is no qualifying child.
 c As in law87, eiccount returns the credit before the age test.
@@ -1570,7 +1577,7 @@ c $543 maximum. The phase-in at $7,100 would otherwise pay $543.15.
           excess=max(0d0,max(earny,modagi)-eicstart)
           eitc=max(0d0,min(.0765d0*earny,543d0-.0765d0*excess))
 c IT-215-I starts at $1. Allow for cancellation only in this
-c test, leaving c(37) and the credit continuous. Count only the
+c test, leaving earny and the credit continuous. Count only the
 c terms in federal earnings after option 49.
           if(earny.lt.1d0) then
             i49=int(extnd(49))
@@ -1580,8 +1587,6 @@ c Each trial wage includes its own share of the marginal step.
      &        +abs(d(85)-x(11))+abs(d(86)-x(12))
             if(i49.ne.17) eicscale=eicscale+abs(x(53))+abs(x(54))
      &        +abs(d(17)-(x(53)+x(54)))
-            if(i49.ne.21) eicscale=eicscale+abs(x(18))
-     &        +abs(d(21)-x(18))
 c Option 79 can shift the state year. Unlike law79, law87 and
 c law24 include business and professional income and deduct
 c the federal SE adjustment (computed separately in 2011-12).

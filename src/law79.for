@@ -1129,7 +1129,7 @@ c before taking the right-hand slope at zero net earnings.
      &        d(202).ge.0.and.d(197).ge.0
         if((agevars.or.depvars).and.d(225).eq.0d0) eicok=.false.
         highinc=max(agi,earned)
-        eictab=lawyr.ge.1985.and.int(extnd(88)).eq.1
+        eictab=lawyr.ge.1979.and.int(extnd(88)).eq.1
 c Compare cents for the worksheet, retaining the full income
 c change (including Schedule W) in the continuous calculation.
         if(lawyr.le.1978.or.eictab)
@@ -1145,12 +1145,7 @@ c Through 1978 the reduction applies to the earned credit.
                  if(phase.gt.0) reic=reic+rtless
               endif
            else if(eictab) then
-c The 1985-86 table uses $50 bands, upper endpoint included, and
-c whole dollars of credit at the midpoint. No slope within a band.
-              emid=50d0*ceil(anint(earned*100d0)/5000d0)-25d0
-              hmid=50d0*ceil(anint(highinc*100d0)/5000d0)-25d0
-              earncr=max(0d0,anint(min(rtbase*emid,crmax,
-     &                         (amax-hmid)*rtless)))
+              call eictable(lawyr,1,1,earned,agi,earncr,eicpo)
            else
 c PL 95-600 sec. 104 and PL 98-369 sec. 1042. Phase out the
 c maximum, even when the earned credit is still rising.

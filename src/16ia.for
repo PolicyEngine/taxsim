@@ -38,7 +38,7 @@
       dimension dedbf(2019:2022)
       data dedbf/2*.25d0,.5d0,.75d0/
       integer sep                                                               
-      logical in,sepcmb
+      logical in,sepcmb,dependent
       dimension qbifrac(2019:2024)
       data qbifrac/.25,.25,.5,.75,.75,.75/
       data exyr/21*.0898,3*.0853,.0853d0/                                               
@@ -246,28 +246,19 @@ c income tax after removing protected Schedule A deductions.
       if(law.ge.2018.and.law.le.2019) then                                      
 c Itemized Deductions                                                           
          agix = max(0.d0,agi)                                                   
-         cash = d(58)                                                        
-         asset = d(59)+d(60)                                              
-         alim50 = .5*agix                                                       
-         unchar = 0.                                                            
-         if (agi.lt.0.) then                                                    
-            cash = 0.                                                           
-            asset = 0.                                                          
-         else                                                                   
-            if (cash.gt.alim50) then                                            
-             cash = alim50                                                      
-             asset = 0.                                                         
-            else                                                                
-              unchar = alim50 - cash                                            
-            endif                                                               
-         endif                                                                  
-         asset = min(.3*agix,asset)                                             
-         char = max(0.0d0,min(alim50,cash+asset))                               
-c In 2019 lines 14-16 are the gifts allowed on the federal
-c return, limited by federal AGI (IA 1040 instructions, p. 48).
-         if(law.eq.2019) char=c(23)
-         tmisc = max(0.0d0,d(63)-.02*agix)                                   
-         edical = max(0.0d0,d(47)+d(48)+d(49)-.1*agix)                 
+c 2018 IA Schedule A line 2 and gift limits use federal AGI
+c (IA 1040 instructions p. 54). Keep other floors on Iowa AGI.
+         baseagi=agix
+         if(law.eq.2018) then
+            baseagi=max(0d0,c(2))
+            asset=min(.3d0*baseagi,d(59)+d(60))
+            char=max(0d0,min(.5d0*baseagi,d(58)+asset))
+         else
+c 2019 IA 1040 instructions p. 48 allow federal gifts.
+            char=c(23)
+         endif
+         tmisc=max(0d0,d(63)-.02*agix)
+         edical=max(0d0,d(47)+d(48)+d(49)-.1*baseagi)
          casu = max(0.0d0,max(0.0d0,d(61)-100.)-.1*agix)                     
 c IA 1040 Schedule A line 12 uses federal allowed interest.
          deduc1=char+d(51)+d(54)+d(56)+tmisc+c(236)+d(66)+d(26)
@@ -364,39 +355,42 @@ c spouses use the same method. Round line 24 under option 88.
         if(agi.gt.0.and.mst.eq.2) then                                          
         taxinh=max(0.0d0,agih-dedh+c(175)*agih/agi-fedded*agih/agi)        
         taxinw=max(0.0d0,agiw-dedw+c(175)*agiw/agi-fedded*agiw/agi)        
-          call look(tab,taxinh,13,n,stath,aif(law),0.0d0,rt,d)               
-          call look(tab,taxinw,13,n,statw,aif(law),0.0d0,rt,d)               
-          statax = min(statax,stath+statw)      
+          call look(tab,taxinh,13,n,stath,aif(law),0.0d0,rth,d)
+          call look(tab,taxinw,13,n,statw,aif(law),0.0d0,rtw,d)
         endif                                                                   
       else if(law.ge.1987.and.law.le.1997) then                                 
         call look(tab87,taxinc,9,n,statax,aif(law),0.0d0,rt,d)               
         if(agi.gt.0.and.mst.eq.2) then                                          
-          call look(tab87,taxinh,9,n,stath,aif(law),0.0d0,rt,d)              
-          call look(tab87,taxinw,9,n,statw,aif(law),0.0d0,rt,d)              
-          statax = min(statax,stath+statw)                                      
+          call look(tab87,taxinh,9,n,stath,aif(law),0.0d0,rth,d)
+          call look(tab87,taxinw,9,n,statw,aif(law),0.0d0,rtw,d)
         endif                     
       else if(law.ge.1998.and.law.le.2018) then                                 
         call look(tab98,taxinc,9,n,statax,aif(law),0.0d0,rt,d)               
         if(agi.gt.0.and.mst.eq.2) then                                          
-          call look(tab98,taxinh,9,n,stath,aif(law),0.0d0,rt,d)              
-          call look(tab98,taxinw,9,n,statw,aif(law),0.0d0,rt,d)              
-          if(law.le.2020) statax = min(statax,stath+statw)   
+          call look(tab98,taxinh,9,n,stath,aif(law),0.0d0,rth,d)
+          call look(tab98,taxinw,9,n,statw,aif(law),0.0d0,rtw,d)
         endif                                                                   
       elseif(law.ge.2019) then                                                                       
         call look(tab19,taxinc,9,n,statax,aif(law),0.0d0,rt,d)               
         if(agi.gt.0.and.mst.eq.2) then                                          
-          call look(tab19,taxinc,9,n,statj,aif(law),0.0d0,rt,d)               
-          call look(tab19,taxinh,9,n,stath,aif(law),0.0d0,rt,d)              
-          call look(tab19,taxinw,9,n,statw,aif(law),0.0d0,rt,d)
-          if(statj.le.stath+statw) then
-             statax=statj
-          else
-             statax = stath+statw
-             stded=stdedh+stdedw
-             sepcmb=.true.
-          endif
-        endif                                                                   
-      endif 
+          statj=statax
+          call look(tab19,taxinh,9,n,stath,aif(law),0.0d0,rth,d)
+          call look(tab19,taxinw,9,n,statw,aif(law),0.0d0,rtw,d)
+        endif
+      endif
+c Keep the joint rate on ties. For separate schedules use the
+c higher earner's rate, with the primary filer first on ties.
+      if(agi.gt.0.and.mst.eq.2) then
+         rts=merge(rth,rtw,agih.ge.agiw)
+         if(stath+statw.lt.statax) then
+            statax=stath+statw
+            if(law.le.2020) rt=rts
+            if(law.ge.2019) then
+               stded=stdedh+stdedw
+               sepcmb=.true.
+            endif
+         endif
+      endif
 c Iowa Alternate Tax may reduce tax liability
       altaxh=1d20
       altaxw=1d20
@@ -420,11 +414,18 @@ c          reportable social security benefits
            subat=agi+penexc+repssb-subtr
            altax = max(0.0d0,subat*exyr(law))
         endif
+        if(mst.eq.2.and.altax.lt.statax.and.law.le.2020) then
+           rt=.0998d0
+           if(law.ge.1998) rt=exyr(law)
+        endif
         statax = min(statax,altax)
         if(law.ge.2021.and.agi.gt.0.and.mst.eq.2) then
+           if(altax.lt.statj) rt=exyr(law)
            statj = min(statj,altax)
            altaxh = max(0d0,altax*agih/agi)
            altaxw = max(0d0,altax-altaxh)
+           if(altaxh.lt.stath) rth=exyr(law)
+           if(altaxw.lt.statw) rtw=exyr(law)
            stath = min(stath,altaxh)
            statw = min(statw,altaxw)
         endif
@@ -471,6 +472,8 @@ c Apply the same combined election to both AMT calculations.
             altyw = amt_ia(xitded,stdsep,taxinw,ptaxw,statw,
      &                     alt1(3),alt2(3),rat(law))
             statw = statw + altyw
+c In 2021-22 the final comparison includes AMT.
+            if(stath+statw.lt.statj) rt=merge(rth,rtw,agih.ge.agiw)
             statax = min(statj,stath+statw)
          else
             alty = amt_ia(xitded,stded,taxinc,d(51),statax,
@@ -636,7 +639,12 @@ c can't find evidence for following code
 c Tax reducing income for single taxpayers                                      
 c      if(mst.eq.1) statax = max(min(agi-exy(law,1),statax),0.0d0)
 c Iowa single-filer tax reduction worksheet
-      if(mst.eq.1.and.(law.ge.2017.or.mrh.eq.1)) then
+c IA 1040 instructions (2019 and 2022 p. 37). Dependents
+c test net income and cannot use the single tax reduction.
+      dependent=d(105).gt.0.and.(law.eq.2019.or.law.eq.2022)
+      if(dependent) then
+         if(agi.lt.5000d0) statax=0d0
+      else if(mst.eq.1.and.(law.ge.2017.or.mrh.eq.1)) then
          repssb = 0.d0
          if(d(91).gt.0.d0) then
             xinc = c(2) - c(79)
@@ -652,7 +660,8 @@ c Starting 2007 EIC  is refundable at 7% of the Federal EIC
       if(law.ge.2007) statax = statax - earncr - chcr
 c low income have 0 tax 1992+   
       if(statax.gt.0.and.law.ge.1992) then                                      
-         if(mst.eq.1.and.c(2).le.exy(law,1)) statax = 0.                   
+         if(mst.eq.1.and..not.dependent.and.c(2).le.exy(law,1))
+     &      statax=0d0
          if(mst.gt.1.and.c(2).le.exy(law,2)) statax = 0.                   
       endif
       credit=taxbc+amt-statax
@@ -751,7 +760,11 @@ c Alternate Tax (See Instructions for Step 5)
             altinc=max(0d0,altagi-13500d0)
          endif
          altax=(altrate(law)/100d0)*altinc
-      else  
+c IA 1040 instructions (2023 and 2024 pp. 10, 18).
+c Use taxable income without addbacks for a dependent.
+      else if(d(105).gt.0.and.law.le.2024) then
+         if(taxinc.ge.5000d0) altax=regtax
+      else
          y=taxinc+deduc+c(181)+c(221)
          if(d(9).ge.1d0) then
             altax=max(0d0,y-24000d0)
@@ -763,7 +776,7 @@ c Alternate Tax (See Instructions for Step 5)
 c Non-refundable Credits
 
 c Refundable Credits
-      taxbc=min(regtax-exemp,altax)
+      taxbc=max(0d0,min(regtax,altax)-exemp)
       chcr = c(176)*tablki(chcra,7,taxinc,d)
       earncr=.15*c(59)
       crdref=chcr+earncr

@@ -1604,11 +1604,12 @@ c Either spouse may satisfy the positive earned-income test.
       end                                                                       
 c Federally taxable Social Security when other income is y, by the
 c rules of the federal year (IRC 86). law87 and law24 save the
-c filing threshold in c(203). law79 doesn't, so set it here.
+c filing threshold in c(203). law79 doesn't, so set it here. y is
+c net of the two-earner deduction, c(32), which IRC 86 adds back.
       double precision function wissa(d,c,y,ssa)
       implicit none
       integer lawf,m,jstat
-      double precision d(255),c(255),y,ssa,base,over,slope,filing
+      double precision d(255),c(255),y,ssa,base,over,slope,filing,prov
       double precision xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd,xndxa
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
@@ -1618,11 +1619,13 @@ c filing threshold in c(203). law79 doesn't, so set it here.
       if(lawf.lt.1984) return
       m=int(d(2))
       base=c(203)
+      prov=y+.5d0*ssa
       if(lawf.le.1986) then
+         prov=prov+c(32)
          base=filing(jstat(m),25000d0,32000d0,25000d0,0d0)
          if(extnd(17).ne.0d0) base=base*xndxa(lawf)/xndxa(1984)
       endif
-      call ssbenefits(lawf,m,ssa,y+.5d0*ssa,base,over,wissa,slope)
+      call ssbenefits(lawf,m,ssa,prov,base,over,wissa,slope)
       end
 
 c                                                                               

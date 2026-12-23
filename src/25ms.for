@@ -17,6 +17,9 @@ c All updates from instructions
       dimension tab25(2,2,2025:last)
       integer sep                                                               
       logical in
+      logical isexe,agevars,depvars,ispuf
+      common/comexe/isexe,agevars,depvars,ispuf
+      common/xcom/x(55)
       data aif92/                                                               
      &        1.0d0,  1.0525d0, 1.0845d0, 1.118d0 , 1.147d0 , 1.1795d0,         
      &      1.212d0,  1.2450d0, 1.2660d0, 1.2895d0, 1.3295d0, 1.3730d0,         
@@ -100,7 +103,16 @@ c Exemptions
       else                                                                      
         exemp = xmp(law,1)                                                      
       endif                                                                     
-      exemp = exemp+(d(8)*dep(law))+((d(9)+d(10))*old(law))            
+c Miss. Code 27-7-21(d): head of family gets $8,000 in 1979-80
+c and $9,500 thereafter, plus dependents beyond the first.
+c From 1981, $8,000 plus $1,500 for every dependent is equivalent.
+      depnum=d(8)
+      if(in(law,1979,1980).and.(mst.eq.4.or.mst.eq.7)) then
+c Other input codes also map to mst 4. Preserve their treatment.
+         if(.not.isexe.or.x(4).eq.1.or.x(4).eq.5)
+     &      depnum=max(0d0,depnum-1d0)
+      endif
+      exemp = exemp+depnum*dep(law)+(d(9)+d(10))*old(law)
       if(sep.eq.2) exemp = exemp/2                                              
 c Standard deduction                                                            
       txp = d(7)                                                             

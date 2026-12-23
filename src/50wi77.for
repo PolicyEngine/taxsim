@@ -71,7 +71,7 @@ c Standard deduction table
       data aifst/                                                               
      &       1.0d0, 1.03d0, 1.062d0, 1.082d0, 1.104d0, 1.134d0,                 
      &     1.175d0, 1.22d0, 1.244d0, 1.311d0, 1.292d0, 1.307d0,                 
-     &     1.355d0, 1.37d0, 1.4d0  , 1.4236d0,1.d0,1.01d0,1.03d0,               
+     &     1.355d0,1.3786d0,1.4d0,1.4236d0,1.d0,1.01d0,1.03d0,
      &     1.058d0, 1.077d0,1.0905d0,1.148/                                           
       data aif01/ 1.d0, 1.0677d0,1.0867d0,1.1105d0/
 c Exemptions (Form 1, line 10 in 2022)                             
@@ -604,7 +604,7 @@ c       get stded from low inc tables
         stded=0.                                                                
       else if(sep.eq.2) then
         call wimfsd(law,d(101),agi,extnd(88).gt.0d0,stded,stdmax,por,
-     &              excess)
+     &              excess,0d0)
       else if(law.eq.1989) then
 c 1989 Wis. Stat. 71.05(22)(d). Heads of household file as single.
         if(mar.eq.1) then
@@ -672,7 +672,20 @@ c for years 1988+
       else if(law.ge.2000) then                                                 
 c for year 2000  
         coeff = aifst(law)                                                      
-        if(mst.eq.1) then                                                       
+c Wis. Stat. 71.05(22)(dp). Index the limits to whole tens.
+        if(law.eq.2013.or.(law.le.2015.and.
+     &     (mst.eq.4.or.mst.eq.7))) then
+           b=10*anint(1038*coeff)
+           xb=max(0d0,agi-b)
+           stded=max(0d0,10*anint(720*coeff)-.12d0*xb)
+           if(mst.eq.4.or.mst.eq.7)
+     &        stded=max(stded,10*anint(930*coeff)-.22515d0*xb)
+           if(mst.eq.2) then
+              b=10*anint(1457*coeff)
+              stded=max(0d0,10*anint(1297*coeff)
+     &                    -.19778d0*max(0d0,agi-b))
+           endif
+        else if(mst.eq.1) then
 c for single                                                                    
            if(law.lt.2016) then                                                 
 c b=start of phaseout,c=end of phaseout,from standard deduction table
@@ -695,24 +708,12 @@ c b=start of phaseout,c=end of phaseout,from standard deduction table
            endif                                                                
         else if(mst.eq.4.or.mst.eq.7) then                                      
 c for head of household                                                         
-         if(law.le.2015) then                                                   
-           b = 10500*coeff                                                      
-           cc = 30500*coeff                                                      
-           if(agi.le.b) then                                                    
-              stded = 9300*coeff                                                
-           else if (agi.gt.b.and.agi.le.cc) then                                 
-                stded = max(0.0d0,9300*coeff-(agi-b)*.238)                      
-           else                                                                 
-                stded = max(0.0d0,4826*coeff-(agi-cc)*.12)                       
-           endif
-         else if(law.ge.2016) then                                              
            b = 14800*coeff                                                      
 c The steep phase-out ends where the single filer's deduction is
 c larger. Taking the larger amount leaves no jump where they meet.
            xb = max(0d0,agi-b)
            stded = max(0d0,13260*coeff-.22515d0*xb,
      &                 10270*coeff-.12d0*xb)
-         endif                                                                  
         else if(mst.eq.2.or.mst.eq.5) then                                      
 c for married jointly                                                           
          if(law.le.2015) then                                                   
@@ -795,6 +796,58 @@ c Not less than the single filer's deduction
             xb = max(0d0,agi-b)
             stded = max(0d0,h-r*xb,hs-rs*xb)
          endif
+      endif
+
+c Form 1 table years compared in #795. Use the same indexed
+c parameters throughout a band, including the last nonzero band.
+      if(extnd(88).gt.0d0.and.sep.eq.1.and.law.ge.2009
+     &   .and.law.ne.2012) then
+         if(law.lt.2016) then
+            b=10380*coeff
+            hs=7200*coeff
+            h=9300*coeff
+            if(mst.eq.2) then
+               b=14570*coeff
+               h=12970*coeff
+            endif
+         else if(law.lt.2020) then
+            b=14800*coeff
+            hs=10270*coeff
+            h=13260*coeff
+            if(mst.eq.2) then
+               b=21360*coeff
+               h=19010*coeff
+            endif
+         else if(law.eq.2020) then
+c Form 1 instructions, page 37.
+            b=15940d0
+            hs=11050d0
+            h=14280d0
+            if(mst.eq.2) then
+               b=23000d0
+               h=20470d0
+            endif
+         else
+c Use the 2021 bases and the relative index calculated above.
+            b=16150*coef
+            hs=11200*coef
+            h=14470*coef
+            if(mst.eq.2) then
+               b=23300*coef
+               h=20730*coef
+            endif
+         endif
+         b=10*anint(b/10)
+         if(mst.eq.2) then
+            stdmax=10*anint(h/10)
+            por=.19778d0
+         else
+            stdmax=10*anint(hs/10)
+            por=.12d0
+         endif
+         call wimfsd(law,d(101),agi,.true.,stded,stdmax,por,xb,b)
+         if(mst.eq.4.or.mst.eq.7)
+     &      stded=max(stded,anint(10*anint(h/10)-.22515d0*xb))
       endif
 
 c Standard deduction for Dependents                                             
@@ -886,6 +939,13 @@ c through 2020. Schedule 1 uses Wisconsin-adjusted FAGI.
         if(law.ge.1987)xitded=xitded+d(26)+                                  
      &          max(0.0d0,d(63)-.02*c(2))+d(66)                      
       endif                                                                     
+c Form 1 Schedule 1. Apply the federal section 68 share only
+c to covered items. Medical and investment interest are exempt.
+      if(in(law,2013,2017).and.c(70).le.0d0.and.c(35).gt.0d0) then
+         covered=contr+d(56)+max(0d0,d(63)-.02d0*c(2))
+     &          +d(66)-d(168)
+         xitded=xitded-covered*c(34)/c(35)
+      endif
       xitded = max(0.0d0,xitded)                                                
       if(law.le.1985) then                                                      
         deduc = max(xitded,stded)                                               

@@ -67,14 +67,15 @@ c spouse age because taxsim imputes 40 for ages below one year.
       if(d(105).gt.0d0) wihage=d(205).ge.62d0
       end
 
-      subroutine wimfsd(law,d101,agi,stepped,stded,stdmax,por,excess)
+      subroutine wimfsd(law,d101,agi,stepped,stded,stdmax,por,
+     &                  excess,phaseout)
 c Wisconsin separate returns. Wis. Stat. 71.02(2)(km)2m (1986),
 c then 71.05(22). Index each dollar parameter to the nearest $10.
       implicit none
       integer law
       logical stepped
       double precision d101,agi,stded,stdmax,por,excess,base,y,edge,lo
-      double precision eicdiv,fdiv
+      double precision eicdiv,fdiv,phaseout
       double precision start(1986:2025),cap(1986:2025)
       data start/
      & 13*4750,4830,
@@ -86,11 +87,16 @@ c then 71.05(22). Index each dollar parameter to the nearest $10.
      & 6160,6370,6540,6660,6810,6990,7240,7520,7660,8080,
      & 7960,8050,8350,8490,8620,8770,9030,9130,9300,9550,
      & 9720,9850,10370,11220,11630,11930/
-      stdmax=cap(law)
-      base=start(law)
-      por=.19778d0
-      if(law.eq.1986) por=.10667d0
-      if(law.eq.1987) por=.125d0
+c Separate returns use the schedules above. Other Form 1 columns
+c supply their own phaseout start, maximum and rate.
+      base=phaseout
+      if(base.eq.0d0) then
+         stdmax=cap(law)
+         base=start(law)
+         por=.19778d0
+         if(law.eq.1986) por=.10667d0
+         if(law.eq.1987) por=.125d0
+      endif
 c Remove the CSV dividend marker without rounding sub-cent steps
 c in default continuous mode.
       fdiv=0d0
@@ -279,13 +285,23 @@ c Sliding Scale Standard Deduction
       m=msta(int(d(2)))
       if(m.eq.0) then
          call wimfsd(law,d(101),agi,extnd(88).gt.0d0,stded,stdmax,por,
-     &               excess)
+     &               excess,0d0)
+      else if(extnd(88).gt.0d0) then
+         base=10*anint(stda(1,m,law)/10)
+         stdmax=stda(2,m,law)
+         por=stda(3,m,law)
+         call wimfsd(law,d(101),agi,.true.,stded,stdmax,por,
+     &               excess,base)
+         if(m.eq.3) stded=max(stded,
+     &      anint(stda(2,1,law)-stda(3,1,law)*excess))
       else
-         if(m.eq.3.and.agi.ge.stdha(law)) m=1
+         if(law.ge.2025.and.m.eq.3.and.agi.ge.stdha(law)) m=1
          excess=max(0d0,agi-stda(1,m,law))
          stdmax=stda(2,m,law)
          por=stda(3,m,law)
          stded=max(0d0,stdmax-por*excess)
+         if(m.eq.3.and.law.le.2024)
+     &      stded=max(stded,stda(2,1,law)-stda(3,1,law)*excess)
       endif
 
       taxinc=max(0d0,agi-exemp-stded) 

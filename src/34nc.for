@@ -309,10 +309,19 @@ c and are subject to certain limitations.
           if(law.ge.2018) retax = min(10.d3/sep,d(51))
           cash=d(58)
           asset=d(59)+d(60)
+c Schedule S uses the federal Schedule A amount through 2017.
+          if(law.lt.2018.and.d(101).ge.1987d0.and.
+     &       d(101).lt.2018d0) then
+             gifts=giftded(d,c)
+          else
 c D-400 Schedule A excludes the 2020-21 federal cash election.
-          if(law.ge.2018) call giftlimit(max(0d0,fedagi),
-     &       cash,asset,pchar1,pchar2)
-          xitded=min(20000.d0,d(56)+retax)+cash+asset
+             base=max(0d0,fedagi)
+c Option 79 can pair a 2014-17 state year with another federal limit.
+             if(law.lt.2018) cash=min(cash,.5d0*base)
+             call giftlimit(base,cash,asset,pchar1,pchar2)
+             gifts=cash+asset
+          endif
+          xitded=min(20000.d0,d(56)+retax)+gifts
 c New in 2015: N.C. itemized deductions now include medical and dental expenses.
           if(law.ge.2015.and.law.lt.2018) xitded=xitded+c(20)
 c Schedule A lines 7b-7d use federal AGI before NC adjustments.
@@ -803,7 +812,7 @@ c No federal slot retains AGI before benefits. Use the allowed
 c gains, Schedule E, UI and adjustments from this federal pass.
       if(c(79).gt.0d0.and.year.ge.1987) then
          if(year.ge.2021.and.c(226).gt.0d0) then
-            business=eblf(year,d)
+            business=eblf(year,d)/stflate(d)
          else
             business=v(17)+v(211)+v(214)+v(212)+v(215)+c(8)
          endif
@@ -872,9 +881,9 @@ c of an offsetting pair in the calculation.
          scale=scale+abs(v(68))+abs(v(70))
          if(year.ge.1997) scale=scale+abs(v(18))
       endif
-c Form 461. Both law87 and law24 add only the allowed loss eblf.
+c Use the same state dollars for the Form 461 loss and scale.
       if(year.ge.2021.and.c(226).gt.0d0) then
-         scale=scale+abs(eblf(year,d))
+         scale=scale+abs(eblf(year,d)/stflate(d))
       else
          schedc=abs(v(211))+abs(v(212))+abs(v(214))+abs(v(215))
          scale=scale+schedc

@@ -18,5 +18,14 @@ c
       if(joint.lt.0.or.joint.gt.1e7) stop 7
       if(hoh.lt.0.or.hoh.gt.1e7) stop 8
       if(separ.lt.0.or.separ.gt.1e7) stop 8
-      return                                                                    
-      end                                                                       
+      return
+      end
+
+c Filing column when the law favors only a joint return. There a
+c surviving spouse gets the amount for other unmarried filers.
+      integer function jstat(mstat)
+      implicit none
+      integer mstat
+      jstat=mstat
+      if(mstat.eq.5) jstat=1
+      end

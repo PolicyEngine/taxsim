@@ -1,0 +1,14 @@
+taxsimid,year,state,mstat,page,depx,age1,pwages,mortgage,charcash,idtl,opt1,opt1v
+# #371, #792. In 2020 a surviving spouse who takes the joint standard
+# deduction also deducts $300 of the gift on Form 1040 line 10b, and
+# Wisconsin's itemized deduction credit leaves that $300 out.
+# Row 1: $97,290.46 taxable. $423.74 + $556.14 + 6.27% x $73,360.46 is
+# $5,579.58. Less 5% x ($3,700 - $1,009.54), it is $5,445.06.
+# Federal: $8,593 on $74,900, less the $2,000 child credit and $2,900 of
+# rebates, is $3,693.
+1,2020,50,5,40,1,10,100000,0,4000,2,0,0
+2,2020,50,5,40,1,10,100000,0,4000,2,88,1
+# With $6,000 of mortgage interest the credit rises by $300.
+3,2020,50,5,40,1,10,100000,6000,4000,2,0,0
+# Control: in 2021 the federal deduction comes after AGI.
+4,2021,50,5,40,1,10,100000,0,4000,2,0,0

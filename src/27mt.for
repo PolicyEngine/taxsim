@@ -258,9 +258,18 @@ c every filing status.
             retcap=retlim(1,law)
             retagi=retlim(2,law)
          endif
-         if(law.ge.2010) retcap=retcap*max(1d0,d(7))
-         retexc=max(0d0,min(retcap,d(20)+d(72))
-     &         -2d0*max(0d0,c(2)-retagi))
+c From 2010 each spouse on a joint return excludes only pension
+c received personally: 2015 instructions p. 18, 2023 line 3b. Split
+c pensions between spouses as for the columns below.
+         retinc=d(20)+d(72)
+         pensp=0d0
+         if(law.ge.2010.and.mst.eq.2) then
+            pensp=.5d0*retinc
+            if(d(205).ge.55.and.d(206).lt.55) pensp=0d0
+            if(d(205).lt.55.and.d(206).ge.55) pensp=0d0
+         endif
+         retexc=min(retcap,retinc-pensp)+min(retcap,pensp)
+         retexc=max(0d0,retexc-2d0*max(0d0,c(2)-retagi))
       endif
 c Form 2 lines 7, 11 and 14 carry signed AGI. Floor taxable income.
       agi = agi - retexc

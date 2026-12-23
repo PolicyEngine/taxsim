@@ -15,7 +15,7 @@ TAXSIM checks each year-end age separately. A missing age cannot qualify.
 The cutoff is 66 through 2020 and 66 years 2 months in 2021. A whole age
 of 66 passes in 2021, as it does for Social Security, since ten of the
 twelve birth months qualify. For the last two, enter 66 and a fraction
-below 66.16.
+below 66.16. Option 30 passes every age of 66 and over.
 
 The [2021 pension guide, p. 12][guide] says the age test “applies to each
 spouse.” TAXSIM receives one pension total. As in 2022–25, it assigns the

@@ -234,16 +234,17 @@ c since ten of the twelve birth months qualify. Option 30 takes 66.
 c Schedule M pension modification. See doc/ri-pension-age.md.
       if(law.ge.2017) then
          penagilim=pen4ann(im1(d(7)),law)
-         if(law.eq.2021.and.sep.eq.2) penagilim=87225d0
+         if(sep.eq.2.and.(law.eq.2021.or.in(law,2018,2019)))
+     &      penagilim=penagilim+25d0
          if(fagi-penagilim.lt.-agitol) then
-c In 2021 only option 30 assumes an early birthday for age 66.
+c The same ages as for Social Security, above.
             penage=66d0
             if(law.eq.2021.and.extnd(30).le.0) penage=66d0+2d0/12d0
-c Split the combined pension equally among eligible filers.
-c Each adds one $15,000 cap, including a spouse filing jointly.
+c One $15,000 cap for each eligible spouse.
             nqual=0
-            if(d(205).ge.penage) nqual=1
-            if(mst.eq.2.and.d(206).ge.penage) nqual=nqual+1
+            if(d(205).ge.penage.or.d(205).eq.66d0) nqual=1
+            if(mst.eq.2.and.(d(206).ge.penage.or.d(206).eq.66d0))
+     &         nqual=nqual+1
             if(nqual.gt.0) agi=agi-min(d(20)+d(72),nqual*retlim(law))
          endif
       endif

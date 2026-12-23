@@ -116,3 +116,7 @@ taxsimid,year,state,mstat,page,sage,depx,age1,age2,pwages,intrec,gssi,pensions,p
 # PL 1983 c. 571. At 25000, 813 + .092*9400 = 1677.80, rounded to 1678 on the form.
 107,1984,20,1,45,0,0,0,0,28500,0,0,0,0,0,2,0,0
 108,1984,20,1,45,0,0,0,0,28500,0,0,0,0,0,2,88,1
+# Option 79, Maine law of 1991 on a 1986 return. .27*.20*(100000-30000) = 3780.
+109,1986,20,1,40,0,0,0,0,100000,0,0,0,90000,0,2,79,5
+# Option 79, Maine law of 1988 on a 1980 return, federal exemption 20000.
+110,1980,20,1,40,0,0,0,0,0,0,0,0,20000,60000,2,79,8

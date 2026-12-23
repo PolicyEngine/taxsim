@@ -564,6 +564,8 @@ c PL 1985 c. 691. Law79 saves the exemption in slot 62.
       if(law.le.1990) then
          exempt=c(40)
          if(ifed.lt.1987) exempt=c(62)
+c Before 1983 slot 62 holds the add-on tax offset instead.
+         if(ifed.lt.1983) exempt=20000d0/sep
          meminimum=.03d0*max(0d0,income-exempt)
          return
       endif
@@ -588,7 +590,10 @@ c PL 1991 c. 591. Use tentative tax even without federal AMT.
 c Statax preserves the rate in c(99) when scaling dollars.
       meminimum=0d0
       if(income.le.0d0) return
-      if(ifed.lt.1997) then
+      if(ifed.lt.1987) then
+c Option 79. Law79 saves the tentative tax in slot 146.
+         tentative=c(146)
+      elseif(ifed.lt.1997) then
          tentative=c(98)*c(99)
          if(ifed.ge.1993.and.c(98).gt.split)
      &      tentative=tentative-3500d0/sep

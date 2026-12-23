@@ -253,11 +253,13 @@ c Taxable Income
       taxinc = max(0.0d0,agi - businc - exemp)                                  
 c Low Income Tax Credit 2005-2016 : taxpayers                                   
 c whose Ohio taxable income is less than or equal  $10000 owe no tax
-      cents=wcent(taxinc-eicdiv()/stflate(d),d)
+c The 2013-2016 forms test income before business income comes off.
+      cents=wcent(agi-exemp-eicdiv()/stflate(d),d)
       if(in(law,2005,2016).and.cents.le.10000d0) then
          statax=0d0
          return    
       endif         
+      cents=wcent(taxinc-eicdiv()/stflate(d),d)
       credit = 0.                                                               
 c Credits from Schedule B                                                       
       regcr=0.                                                                  

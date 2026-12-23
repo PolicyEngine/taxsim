@@ -327,9 +327,10 @@ c Income after exemptions
       tbinc2 = max(0.d0,tbinc1 - exemp)
 c   calculate A INCOME; taxed at 10%; after 1990 taxed at 12%                   
 c cfd is the net capital loss that offsets interest and dividends:
-c up to $1,000 from 1987 (1986 c. 488 s. 27), and with no limit from
-c 1996 (1999 c. 127 ss. 64, 376). The $2,000 limit further down is
-c law from 2002 (2002 c. 364 ss. 4, 21). The code has it from 1999.
+c up to $1,000 through 1995 (1973 c. 723 s. 2, 1986 c. 488 s. 27),
+c and with no limit from 1996 (1999 c. 127 ss. 64, 376). The $2,000
+c limit further down is law from 2002 (2002 c. 364 ss. 4, 21). The
+c code has it from 1999.
       cfd=0d0
       if(law.le.1996) then                                                      
         cg = 0.                                                                 
@@ -661,6 +662,10 @@ c Through 1988 binc has already lost deductions and exemptions.
         agi=max(0d0,binc)
         if(law.le.1988) agi=bagi
         agi=agi+max(0d0,d(68)+d(70))+max(0d0,d(12)+d(14)-cfd)
+c Through 1995 half of a net long-term gain, less any net short-term
+c loss, comes off too (1983 c. 233 s. 14, 1986 c. 488 s. 27).
+        if(law.le.1995) agi=agi
+     &     -.5d0*max(0d0,min(d(70),d(68)+d(70)))
       else if(netbiz) then
         agi = bagi+max(0d0,d(68)+d(70))+bankadd
       else if(law.ge.2021) then

@@ -62,8 +62,9 @@ c eicr from line 13 instructions
       data eicr/.05d0,5*.1d0,6*.3d0,las*.3d0/                                            
 c business income deduction 
       data pc13/.5d0,2*.75d0, 9*1.d0,las*1.d0/                                                  
-c "deduct the first" form it-1040 business income
-      data ph13/12*250000.d0,las*250000.d0/                                          
+c Largest deduction: 50% of the first $250,000 in 2013, 75% in
+c 2014-15 (IT 1040 instructions 2013 p. 25, 2014 p. 26), then 100%.
+      data ph13/125000d0,2*187500d0,9*250000d0,las*250000d0/                                          
 c "personal and dependent exemptions" it1040 instructions
       data exmp/                                                                
      1    2*2200.0d0, 2250.0d0,2300.d0,2*2350.0d0,5*2400.d0,
@@ -212,7 +213,7 @@ c state y tx refunds and disability are always subtracted from agi
       if(law.ge.1980) agi = agi-xjobs(d,law)                                 
       if(law.ge.1984) agi = agi-c(79)
 c From 2019 exemption and credit limits use Ohio income
-c before the business income deduction (IT 1040, page 5).
+c before the business income deduction (IT 1040 instructions, page 5).
       baseagi=agi
       businc = 0.                                                               
       statb = 0.                                                                

@@ -1163,18 +1163,22 @@ c can receive credits: No Tax Status or Limited Income Credit
 c Massachusetts AGI                                                             
 c add back the Mass. bank interest deduction (AGI worksheet line 4);
 c the deduction is repealed from 2024, and line 4 is reserved.
-c AGI worksheet line 5 takes Schedule B interest and dividends after
-c the capital loss offsets (xl33), with or without a loss
-c As through 2021, a Part B loss cannot offset this income.
+c Keep separate filers' reported AGI. They get neither credit.
       agi = max(0d0,binc+min(d(14),bnkintded))
-     &    +max(0d0,xl33)+max(0d0,d(68)+d(70))
+      if(sep.eq.2) then
+         agi = agi+max(0d0,xl33)+max(0d0,d(68)+d(70))
+      else
+c Section 2(c)(2)(a). Schedules B and D use each loss once,
+c before exemptions. A Part B loss cannot offset either.
+         agi = agi+max(0d0,xl35)+dxl19
+      endif
 
-c no tax status determination and sales tax credit                              
-      agi = max(0.d0,agi)        
-      if(s.eq.1) then                                                          
-         if(agi.le.8000d0)then                                             
+c Section 5(a). Ignore the dividend marker only at the limits.
+      testagi = anint((agi-agimill(int(d(101))))*100d0)/100d0
+      if(s.eq.1) then
+         if(testagi.le.8000d0)then
             ntscr=pretax                                                       
-         else if(agi.gt.8000d0.and.agi.le.14000.) then                     
+         else if(testagi.le.14000d0) then
             txcr=max(0.0d0,pretax - .1*(agi -8000d0))                     
          endif                                                                 
       else if(s.eq.2) then                                                     
@@ -1186,10 +1190,9 @@ c no tax status determination and sales tax credit
             ntsr  = 14400+2000                                     
             licrr = 28700
          endif             
-         if(agi.le.ntsr + numdep * 1000.) then 
-            ntscr = pretax     
-         else if(agi.gt.ntsr+numdep*1000.and.                                  
-     &        agi.le.licrr+numdep*1750.)then                                        
+         if(testagi.le.ntsr+numdep*1000d0) then
+            ntscr=pretax
+         else if(testagi.le.licrr+numdep*1750d0) then
              txcr=max(0.0d0,pretax-0.1*(agi - ntsr - numdep*1000.))
          endif                                                                 
       endif                                                                     

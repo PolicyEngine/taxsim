@@ -1235,6 +1235,8 @@ c recapture and round the fraction to four decimal places.
                if(mri.eq.2) mtbl=3
                if(mri.eq.3) mtbl=2
                statax=nytable(law,mtbl,nyti)
+            else if(law.eq.2003.and.mri.eq.1.and.nyti.ge.1d5) then
+c The printed base at $100,000, $6,453, is already exact.
             else
 c Above the table, round only the schedule base at $65,000.
 c Accumulate in basis points to preserve half-dollar ties.
@@ -1611,13 +1613,14 @@ c beginning with tax year 1996
          if(law.ge.2018) then 
 c IT-216 line 10 table (on federal AGI, line 9): .35 to $15,000,
 c less .01 for each $2,000 or part over $15,000, not below .20
-            phaseout=.01*ceil((fedagi-15000)/2000)
+            phaseout=.01*ceil((wcent(fedagi,d)-15000)/2000)
             chr=max(.20d0,min(.35d0,.35d0-phaseout))
          elseif(law.le.2017) then
 c IT-216 line 10 (2006-2017): decimal from the Table for line 10 on
 c federal AGI (line 9): .35 up to $15,000, .01 less for each $2,000
 c over $15,000, not less than .20.
-            chr=max(.20d0,.35d0-.01d0*ceil(max(0d0,fedagi-15d3)/2d3))
+            phaseout=max(0d0,wcent(fedagi,d)-15d3)/2d3
+            chr=max(.20d0,.35d0-.01d0*ceil(phaseout))
          endif
          if(law.le.2017) then 
             ndep=min(2,numlt(13,d))
@@ -1709,7 +1712,8 @@ c years before 1987 (option 79) don't set c(255).
 c In 2021 use only IT-215 line 2 below. The federal test would
 c count active S corporation income and restored option 49 inputs.
           nkids=int(d(225))
-          if(fedagi.ne.c(2)) then
+          if(law.eq.2020) then
+c Line 19a may differ from federal AGI, which eiccount reads.
 c Give eiccount's worker a private copy of the credit inputs.
             eicdata=c
             eicdata(2)=fedagi

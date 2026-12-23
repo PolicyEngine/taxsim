@@ -70,7 +70,9 @@ c From 2025 line 8 uses federal AGI. IT-214 requires whole dollars
 c on every money line from 2012 (and Schedule C in 1985-2005).
       whole=law.ge.2012.and.int(extnd(88)).eq.1
 c IT-214 uses IT-201 line 19a before rounding household income.
+c Line 19a adds back a business loss over the limit (IT-558 A-006).
       y=c(2)
+      if(law.eq.2020) y=y+(old461(d,law,1d0)-c(226))
       if(law.eq.2020.and.int(d(101)).eq.2020) then
          y=y+c(235)
          if(int(extnd(49)).ne.82) y=y+(d(82)-c(78))

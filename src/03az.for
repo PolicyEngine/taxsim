@@ -218,7 +218,7 @@ c Lines 1-6 restore the remaining medical costs below.
 c Option 79 can pair Arizona with a year missing the worksheet.
           if(.not.in(int(d(101)),1991,2017))
      &       subject=max(0d0,xitded-fedmed-c(236))
-          call peaselimit(law,mst,c(2),subject,reduce,cap)
+          call peaselimit(law,mstsurv(mst),c(2),subject,reduce,cap)
           xitded=max(0d0,xitded-reduce)
         else if(agi.gt.phas92.and.in(law,1991,2012)) then
           reduce = min(.8*xitded,.03*(agi-phas92))                              

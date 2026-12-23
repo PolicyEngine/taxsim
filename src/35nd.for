@@ -168,6 +168,8 @@ c https://www.tax.nd.gov/income-tax-update-special-session-2021
       usetab=law.ge.2001.and.int(extnd(88)).ge.1
       mst = int(d(2))                                                        
       if(mst.eq.5) mst=1
+c NDCC 57-38-30.3(1)(b) includes survivors in the joint schedule.
+      if(law.ge.2001.and.mst.eq.4) mst=mstsurv(mst)
       costcr=0.d0
       relief=0.d0                                                                          
       crdmar=0.
@@ -333,7 +335,7 @@ c 2001-8
          else if(mst.eq.4.or.mst.eq.7) then                                     
            call look(tab01h,taxinc,5,n,statax,aif(law),0.0d0,rt,d)           
          else                                                                   
-         if(mst.eq.2)                                                                 
+         if(mst.eq.2.or.mst.eq.5)
      &     call look(tab01m,taxinc,5,n,statax,aif(law),0.0d0,rt,d)           
           if(mst.eq.3.or.mst.eq.6) then                                         
             taxy = taxinc*2                                                            
@@ -432,6 +434,7 @@ c 2015-2022
          elseif(law.ge.2023) then 
             m=mst
             if(mst.gt.4)m=1
+            if(mst.eq.5)m=2
             if(sep.eq.2) m=3
             tab23(1,1:2)=br23(:,m,law)
             call look(tab23,taxinc,3,n,statax,1d0,0d0,rt,d)

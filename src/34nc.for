@@ -307,8 +307,7 @@ c 2014 N.C. itemized deductions are no longer identical to federal itemized dedu
 c and are subject to certain limitations.                                       
           retax = d(51)
           if(law.ge.2018) retax = min(10.d3/sep,d(51))
-          cash=d(58)
-          asset=d(59)+d(60)
+          call stategifts(d,cash,asset)
 c Schedule S uses the federal Schedule A amount through 2017.
           if(law.lt.2018.and.d(101).ge.1987d0.and.
      &       d(101).lt.2018d0) then
@@ -711,8 +710,7 @@ c them or include income taxes. CSV has no foreign exclusions.
          saltlim=max(10000.d0,40000.d0-.30d0*excess)
       endif
       retax=min(d(51),saltlim/sep)
-      cash=d(58)
-      asset=d(59)+d(60)
+      call stategifts(d,cash,asset)
       call giftlimit(max(0d0,fedagi),cash,asset,pchar1,pchar2)
       xitded=min(20000.d0,d(56)+retax)+cash+asset
 c Schedule A lines 7b-7d use federal AGI before NC adjustments.

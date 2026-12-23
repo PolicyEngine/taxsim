@@ -760,8 +760,7 @@ c cash up to all of AGI.
       double precision function kygift(d,agi)
       implicit none
       double precision d(255),agi,cash,asset,pc1,pc2
-      cash=d(58)
-      asset=d(59)+d(60)
+      call stategifts(d,cash,asset)
       call giftlimit(max(0d0,agi),cash,asset,pc1,pc2)
       kygift=cash+asset
       end

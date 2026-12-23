@@ -671,8 +671,8 @@ c Line 21d first subtracts cash deducted without itemizing, c(235).
       double precision d(255),c(255),agi,base,cash,asset,pc1,pc2
       double precision armill
       base=max(0d0,agi-armill(d))
-      cash=max(0d0,d(58)-c(235))
-      asset=d(59)+d(60)
+      call stategifts(d,cash,asset)
+      cash=max(0d0,cash-c(235))
       if(law.eq.2020.or.law.eq.2021) then
          call giftelect(base,cash,asset)
       else

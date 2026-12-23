@@ -153,8 +153,7 @@ c divexc restores d(12) even when option 49 omitted it federally.
         if(law.ge.2018.and.law.le.2025) then
            giftagi=ag
            if(d(12).ne.0d0) giftagi=max(0d0,agi-.001d0)
-           cash=d(58)
-           asset=d(59)+d(60)
+           call stategifts(d,cash,asset)
            if(law.eq.2020.or.law.eq.2021) then
               call giftelect(giftagi,cash,asset)
            else

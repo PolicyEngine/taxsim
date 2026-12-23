@@ -89,6 +89,7 @@ c almost exactly federal definition of agi
       if(law.ge.2025) then 
          agi=agi-c(6)
       endif
+      call splitagi(agi,0d0,0d0,d,c,agit,agis)
 c A dependent files a single return even when d(7) is zero.
       filers=max(1d0,d(7))
 c Exemptions                                                                    
@@ -121,7 +122,6 @@ c 2017 you qualify for an addit pers exemp of $500(for each qual spouse)
       if(law.eq.2017.and.d(105).lt.1.d0) then                                
        if(mst.eq.2) then                                                        
 c for separate returns, filed combined                                          
-          call splitagi(agi,0d0,0d0,d,c,agit,agis)
           if(agit.lt.20000.d0) exemp = exemp + 500.                             
           if(agis.lt.20000.d0) exemp = exemp + 500.                             
         else                                                                    
@@ -230,6 +230,8 @@ c            stded=stdeda(1,law)*d(7)+(d(9)+d(10))*stdeda(4,law)
 c         endif
 c      endif
        stded=c(3)
+c Federal itemization trials clear c(3) after saving c(177).
+       if(law.ge.1993) stded=c(177)
 c Itemized Deductions                                                           
       if(c(26).gt.0.) then                                                 
 c Option 79 can move the state year across the federal SALT cap.
@@ -278,8 +280,6 @@ c From 2013 c(190) also includes Additional Medicare Tax.
             if(law.le.2012) then
 c Line 1 already includes investment interest and the Pease cut.
                xitded=max(0d0,c(24)-xnet+ficaded)
-c Federal itemization trials clear c(3) after saving c(177).
-               stded=c(177)
             else
                xitded=max(0d0,c(30)+ficaded-xnet)
                xitded=max(0d0,xitded-c(34))
@@ -298,7 +298,7 @@ c Retain the pre-1993 treatment of investment interest.
 c RSMo 143.171 (1972 SB 549, p. 703). Nonrefundable credits
 c already include the allowed 1987 Schedule R amount (c(240)).
       if(law.lt.2000) then
-         fedtax=max(0d0,c(52)+c(70)-c(58)+d(34)-c(59))
+         fedtax=max(0d0,c(52)+c(63)+c(70)-c(58)+d(34)-c(59))
       else if(law.le.2020) then
 c MO-1040 tax from federal return. In 2001 line 11 adds back
 c Form 1040 line 47, so count only the other credits in c(58).
@@ -323,7 +323,7 @@ c 2021 MO-1040 line 9, Form 1040 line 22 less EIC.
 c Use whole dollars only for the MO-1040 percentage lookup.
       if(law.ge.2019) then      
         if(int(extnd(88)).gt.0.or.int(extnd(30)).ge.1) then
-           hagi = anint(agi)
+           hagi = anint(agit)+anint(agis)
            if(hagi.le.25000.d0) then                                                
              rtf = .35d0                                                           
            else if(hagi.le.50000.d0) then                                           
@@ -375,7 +375,6 @@ c https://revisor.mo.gov/main/OneSection.aspx?section=143.171
         if(taxinc.le.ztax(law)) statax = 0.d0
       endif                   
       if(mst.eq.2.and.agi.gt.0.d0) then                                                         
-         call splitagi(agi,0d0,0d0,d,c,agit,agis)
 c        allocate MO deductions among spouses
          dedtot = max(0.d0, agi - taxinc)
          dedt = dedtot * agit / (agit + agis)
@@ -576,10 +575,8 @@ c 2017 you qualify for an addit pers exemp of $500(for each qual spouse)
           exemp=0
        endif
 
-      if(mst.eq.2) then                                                        
-c for separate returns, filed combined                                          
-          call splitagi(agi,0d0,0d0,d,c,agit,agis)
-      endif
+c Split once for the percentage lookup and deduction allocation.
+      call splitagi(agi,0d0,0d0,d,c,agit,agis)
 c 2007+  Social Security Exemption                                              
       if(law.le.2023) then 
          xc1=agi
@@ -640,7 +637,7 @@ c         stded=stdeda(2,law)+(d(9)+d(10))*stdeda(3,law)
 c      else
 c         stded=stdeda(1,law)*d(7)+(d(9)+d(10))*stdeda(4,law)
 c      endif
-      stded=c(3)
+      stded=c(177)
 c Itemized Deductions                                                           
       if(c(26).gt.0.) then                                                 
          asalt = c(217)
@@ -691,7 +688,7 @@ c RSMo 143.171 federal tax deduction percentage (2019+):
 c Option 88/30 uses the statutory AGI tiers; default mode smooths
 c linearly between band midpoints so marginal rates stay continuous.
       if(int(extnd(88)).gt.0.or.int(extnd(30)).ge.1) then
-         hagi = anint(agi)
+         hagi = anint(agit)+anint(agis)
          if(hagi.le.25000.d0) then
             rtf = .35d0
          else if(hagi.le.50000.d0) then
@@ -734,7 +731,6 @@ c https://revisor.mo.gov/main/OneSection.aspx?section=143.171
         if(taxinc.le.111) statax = 0.d0
       endif        
       if(mst.eq.2.and.agi.gt.0.d0) then                                                         
-         call splitagi(agi,0d0,0d0,d,c,agit,agis)
 c        allocate MO deductions among spouses
          dedtot = max(0.d0, agi - taxinc)
          dedt = dedtot * agit / (agit + agis)

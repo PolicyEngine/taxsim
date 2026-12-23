@@ -1003,13 +1003,16 @@ c 2020. Checked in the 2015 to 2023 forms. The lower bands' exact
 c amounts are already whole dollars.
       implicit none
       integer law,i
+      logical overcent
       double precision tab(2,7),taxinc,tax,sub
       double precision xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       if(int(extnd(88)).ne.1.or.law.lt.2015) return
-      if(taxinc.le.tab(1,6)) return
+c TAXSIM's $.001 dividend must not lift income at the threshold
+c into the top band, so test whole cents.
+      if(.not.overcent(taxinc,tab(1,6))) return
 c 2022's exact amount is $602.50, and the form prints $603.
       sub=1d-6
       do 10 i=1,6

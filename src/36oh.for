@@ -182,7 +182,7 @@ c                       1982,    1983, 1984,  1985,  1986,  1987,  1988
      1    88450.d0, 3.226d0,  878.42d0, 110650.d0, 3.668d0, 2304.31d0,  
      &       1.e20, 3.990d0, 3123.05d0/                                  
        data tab22/
-     2  26050.d0,     0.d0,      0.d0, 46101.d0, 2.765d0,  360.39d0, 
+     2  26050.d0,     0.d0,      0.d0, 46101.d0, 2.765d0,  360.69d0,
      2  92150.d0,  3.226d0,  915.07d0,115500.d0, 3.688d0, 2400.64d0,
      &     1.d20,  3.990d0, 3254.41d0/
 
@@ -211,7 +211,9 @@ c state y tx refunds and disability are always subtracted from agi
       endif                  
       if(law.ge.1980) agi = agi-xjobs(d,law)                                 
       if(law.ge.1984) agi = agi-c(79)
-c For tax year 2015, the business income deduction at 75%, continuing           
+c From 2019 exemption and credit limits use Ohio income
+c before the business income deduction (IT 1040, page 5).
+      baseagi=agi
       businc = 0.                                                               
       statb = 0.                                                                
       if(law.ge.2013) then                                                      
@@ -222,9 +224,12 @@ c For tax year 2015, the business income deduction at 75%, continuing
          busded = max(0d0,pc13(law)*businc)             
          busded = min(busded,ph13(law)/sep)
          agi = max(0d0,agi - busded)
+         if(law.lt.2019) baseagi=agi
          businc = max(0.0d0,businc-busded)              
-c taxable business income                                                       
-        if(law.eq.2015) then 
+c Until 2015 the balance stays in the ordinary tax base.
+        if(law.le.2014) then
+           businc=0d0
+        else if(law.eq.2015) then
            call look(bus15,businc,6,n,statb,1d0,0d0,rt,d)                  
         else
            statb=.03d0*businc
@@ -242,8 +247,13 @@ c  Exemptions; no deductions
       else                                                                      
        exema = xmp(law)                                                         
        if(law.ge.2014) then                                                     
-         if(agi.le.40000) exema = exmp(law,1)                                   
-         if(agi.gt.40000.and.agi.le.80000) exema = exmp(law,2)                  
+         clean=baseagi-eicdiv()/stflate(d)
+         if(bandtop(baseagi,clean,40000d0,1d0,d).lt.40000d0) then
+            exema=exmp(law,1)
+         else if(bandtop(baseagi,clean,80000d0,1d0,d)
+     &           .lt.80000d0) then
+            exema=exmp(law,2)
+         endif
        endif
        if(law.ge.2025.and.agi.ge.750000) exema=0d0
        exemp = exema*(d(7) + d(8))                                        
@@ -276,8 +286,8 @@ c child care credit
         else                                                                    
           chcr=c(176)*.25                                                  
         endif                                                                   
-      else if(law.ge.1997.and.agi.lt.40000) then                                
-        if(agi.lt.20000) then                                                   
+      else if(law.ge.1997.and.baseagi.lt.40000) then
+        if(baseagi.lt.20000) then
           chcr = c(176)                                                    
         else                                                                    
           chcr = c(176)*.25                                                
@@ -286,11 +296,11 @@ c child care credit
 c retirement income credit & senior citizen' credit                             
       snrcr=0.                                                                  
       retcr=0.                                                                  
-      if(d(9).gt.0d0.and.(agi-exemp).lt.100000d0) then
+      if(d(9).gt.0d0.and.(baseagi-exemp).lt.100000d0) then
         if(law.le.1982) snrcr=25d0
         if(law.ge.1983) snrcr=50d0
       endif                                                    
-      if(law.ge.1983.and.agi-exemp.lt.100000.d0) then
+      if(law.ge.1983.and.baseagi-exemp.lt.100000.d0) then
           peninc=d(20)+d(72)                            
           retcr=tablki(sentab,6,peninc-.01d0,d)
           if(law.ge.1990) retcr=min(200.0d0,retcr)
@@ -301,7 +311,7 @@ c retirement income credit & senior citizen' credit
 c exemption credit - nonrefundable                                              
       excred = 0.                                                               
       if((law.ge.1983.and.law.le.2012).or.                                      
-     &   (law.ge.2013.and.agi-exemp.lt.30000.0d0))                                 
+     &   (law.ge.2013.and.baseagi-exemp.lt.30000.0d0))
      &    excred = 20.*(d(7) + d(8))                                      
       credit = credit+excred
       if(law.ge.1982.and.law.le.1995) then                                      
@@ -498,7 +508,7 @@ c xmp line 4 Ohio IT 1040
      &       1.e20, 3.990d0, 3123.05d0/                                  
 
        data tab22/
-     2  26050.d0,     0.d0,      0.d0, 46101.d0, 2.765d0,  360.39d0, 
+     2  26050.d0,     0.d0,      0.d0, 46101.d0, 2.765d0,  360.69d0,
      2  92150.d0,  3.226d0,  915.07d0,115300.d0, 3.688d0, 2400.64d0,
      &     1.d20,  3.990d0, 3254.41d0/
 
@@ -673,6 +683,7 @@ c income deduction (x13 in ohtax21) out of qualifying income.
          endif
       endif
       agiex=c(2)-exemp-c(79)
+      if(law.ge.2013.and.law.le.2018) agiex=agi-exemp
       gcred=0d0  
 
 c Joint Filing Credit

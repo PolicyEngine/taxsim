@@ -772,9 +772,10 @@ c Income to look up in a tablki table whose bands include their tops.
 c x is the income tablki would smooth, and clean leaves out TAXSIM's
 c $.001 dividend. With option 88 the form's rounding decides: unit is
 c .01 for cents and 1 for the nearest dollar. unit 0 is for a law that
-c starts each band at the next whole dollar, so cents don't count.
+c starts each band at the next whole dollar: by default cents don't
+c count, and with option 88 the form rounds to the nearest dollar.
 c By default only the top of the last band, where the benefit ends,
-c is exact. A projected limit rounds the same way as the income.
+c is exact. A projected limit rounds to the same unit as the income.
       double precision function bandtop(x,clean,top,unit,d)
       implicit double precision(a-h,o-z)
       dimension d(255)
@@ -782,13 +783,13 @@ c is exact. A projected limit rounds the same way as the income.
       flate=stflate(d)
       step=.01d0
       if(int(extnd(88)).gt.0) step=unit
-      if(unit.eq.0d0) then
-         step=1d0
+      if(unit.eq.0d0) step=1d0
+      if(unit.eq.0d0.and.int(extnd(88)).le.0) then
          y=aint(clean*flate+1d-6)
       else
          y=anint((clean*flate+1d-6)/step)
       endif
-      edge=(y-.49d0)*step/flate
+      edge=(y-.5001d0)*step/flate
       bandtop=x
       if(int(extnd(88)).gt.0) then
          bandtop=edge

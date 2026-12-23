@@ -39,7 +39,8 @@ taxsimid,year,state,mstat,page,sage,pwages,swages,ssemp,proptax,dividends,depx,o
 56,2022,4,6,40,0,90770,0,0,0,0,0,88,1,2,0,0
 57,2023,4,1,40,0,93440,0,0,0,0,1,0,0,2,0,0
 58,2023,4,1,40,0,93440,0,0,0,0,1,88,1,2,0,0
-# Offsetting gains must not hide a cent over the threshold or below $1.
+# Offsetting gains must not change income: a cent over the threshold, which
+# option 88 rounds away, and a cent below $1.
 59,2022,4,1,40,0,89270.01,0,0,0,0,0,88,1,2,-1000000000000,1000000000000
 60,2022,4,1,40,0,2270.99,0,0,0,0,0,0,0,2,-1000000000000,1000000000000
 # Filing separately on one return. Each column uses the single table.

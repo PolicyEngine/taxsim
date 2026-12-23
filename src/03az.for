@@ -490,7 +490,7 @@ c Individual ages distinguish ages 13-16 from 17.
 
 c Household income for the property credit lookups. A.R.S. 43-1072
 c gives the last band to income of "less than" $3,751 or $5,501, and
-c the others start at a whole dollar too.
+c the others start at a whole dollar too. Form 140PTC has no cents.
       double precision function azband(hy,top,d)
       implicit double precision(a-h,o-z)
       dimension d(255)

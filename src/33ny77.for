@@ -1857,9 +1857,11 @@ c taxable income limit the first matching worksheet wins.
       wkst15=h.and.rin(agx,5d6,25d6).and.tix.gt.5d6
       wkst16=h.and.agx.gt.25d6
  
-c Line 4 plus line 6 of worksheets 6, 11 and 16 is the tax at the
-c full rate just below. The schedule here has no rounded amounts,
-c so keep the sum from falling cents short of it (rlow).
+c Line 4 plus line 6 of worksheets 6, 11 and 16 stands for the tax
+c at the full rate of the worksheet below, but can be cents short
+c of it. Use rlow, that rate, as a floor so that tax never falls.
+c Their excess leaves out TAXSIM's $.001 dividend, so that the
+c marginal rate at exactly $25,000,000 is right.
       a6=-9
       rlow=0d0
       excess=-9
@@ -1878,7 +1880,6 @@ c so keep the sum from falling cents short of it (rlow).
               statax = .0633d0*taxinc                                  
           else    
               a6=474
-              rlow=.0597d0
               excess = .0633d0*taxinc - statax - a6         
               ratio = min(50000.0d0,agi-161550)/50000             
               statax = statax + ratio * excess + 474                
@@ -1929,7 +1930,7 @@ c so keep the sum from falling cents short of it (rlow).
               endif
               a6=max(a6,rlow*taxinc-statax)
               save=.109d0*taxinc-statax-a6
-              excess=(agi-25d6)
+              excess=max(0d0,agi-25d6-.001d0)
               ratio=excess/50000
               statax=ratio*save+statax+a6
           endif                                                            
@@ -1988,7 +1989,7 @@ c so keep the sum from falling cents short of it (rlow).
               endif
               a6=max(a6,rlow*taxinc-statax)
               save=.109d0*taxinc-statax-a6
-              excess=agi-25d6
+              excess=max(0d0,agi-25d6-.001d0)
               ratio=excess/50000
               statax=statax+ratio*save+a6
           endif
@@ -2047,7 +2048,7 @@ c so keep the sum from falling cents short of it (rlow).
                endif
                a6=max(a6,rlow*taxinc-statax)
                save=.109d0*taxinc-statax-a6
-               excess=agi-25d6
+               excess=max(0d0,agi-25d6-.001d0)
                ratio=excess/50000
                statax=statax+ratio*save+a6
            endif

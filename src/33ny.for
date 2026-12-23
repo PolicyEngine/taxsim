@@ -1070,22 +1070,27 @@ c joint column.
          mtbl=mtab
          if(int(x(4)).eq.5) mtbl=2
          taxbc=nytable(law,mtbl,rtaxi)
-         if(law.le.2022) then
-            call nyminus(tab22(1,1,mtbl),9,wkst22(1,1,mtbl),7,ragi,
-     &           rtaxi,dum,rt)
-         else
-            call nyminus(tab24(1,1,mtbl),9,wkst24(1,1,mtbl),7,ragi,
-     &           rtaxi,dum,rt)
-         endif
       elseif(law.le.2022) then
          call nyminus(tab22(1,1,mtab),9,wkst22(1,1,mtab),7,agi,taxinc,
-     &        taxbc,rt)
+     &        taxbc)
          if(exact.and.d(105).gt.0) taxbc=anint(taxbc)
       else
          call nyminus(tab24(1,1,mtab),9,wkst24(1,1,mtab),7,agi,taxinc,
-     &        taxbc,rt)
+     &        taxbc)
          if(exact.and.d(105).gt.0) taxbc=anint(taxbc)
       endif
+c v41 is the schedule rate at taxable income before any rounding.
+c Surviving spouses use the joint schedule.
+      mrt=mtab
+      if(int(x(4)).eq.5) mrt=2
+      do 41 i=9,1,-1
+         if(law.le.2022) then
+            if(i.eq.9.or.taxinc.lt.tab22(1,i,mrt)) rt=tab22(2,i,mrt)
+         else
+            if(i.eq.9.or.taxinc.lt.tab24(1,i,mrt)) rt=tab24(2,i,mrt)
+         endif
+41    continue
+      rt=rt/100d0
 c Filing Requirement
       if(d(105).eq.1) then
 c IT-201, Who must file, Tax Law 651(a)(1)(B). No NY additions.
@@ -1286,8 +1291,7 @@ c      if(int(extnd(30)).eq.133) write(*,nyctca)
       return
       end
  
-      subroutine nyminus(tab,ntab,wkst,nwkst,agi,taxinc,
-     & statax,rt)
+      subroutine nyminus(tab,ntab,wkst,nwkst,agi,taxinc,statax)
       implicit double precision (A-H,O-Z)
       dimension tab(3,ntab),wkst(5,nwkst)
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,

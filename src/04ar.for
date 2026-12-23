@@ -588,8 +588,9 @@ c TA and PE get this wrong, spouse is entitled to atcqiw
       taxbc1=taxbc-credit-atcqi-fcrdj
       taxcmb1=taxcmb-credit-atcqih-atcqiw-fcrdh-fcrdw
       statax=max(0d0,min(taxbc1,taxcmb1))
+c Columns whose credits use up the tax can still cost less.
+      call pickrt(rt,rth,rtw,max(0d0,taxbc1),max(0d0,taxcmb1))
       if(statax.eq.taxcmb1) then 
-         if(taxcmb1.lt.taxbc1) rt=max(rth,rtw)
          taxbc=taxcmb
          credit=credit+atcqih+atcqiw+fcrdh+fcrdw
          gcred=pecrd+fcrdh+fcrdw

@@ -34,7 +34,7 @@ c   separate tax rates for single&married and heads of households
      &             10000.0d0,  8.5d0 ,14000.0d0, 9.5d0 ,                        
      &             20000.0d0, 10.0d0 ,30000.0d0,10.5d0 ,                        
      &            100000.0d0, 11.0d0 ,    1.e20,11.0d0/                         
-      data stab87/  1000.0d0, 2.23d0,  2000.0d0, 4.25d0,                        
+      data stab87/  1000.0d0, 2.25d0,  2000.0d0, 4.25d0,                        
      &              3000.0d0, 6.25d0,  5000.0d0, 7.25d0,                        
      &             10000.0d0, 8.25d0, 14000.0d0, 9.25d0,                        
      &             20000.0d0, 9.75d0,     1.e20, 10.0d0/                        
@@ -210,9 +210,9 @@ c HRS 235-51(a) gives surviving spouses the joint schedule.
       mrate=mst
       if(law.ge.2002.and.mst.eq.4) mrate=mstsurv(mst)
       joint=mst.eq.2.or.(mst.eq.4.and.mrate.eq.5)
-c Use the joint limits too: IRC 151(d)(3)(C) for exemptions, HRS
-c 235-2.4 for state taxes, Act 97 (2011) for the cap, and HRS
-c 235-51(f) for gains. The 2002-06 gains line is lower for all.
+c From 2007 use joint limits for exemptions (IRC 151(d)(3)(C)),
+c state taxes (HRS 235-2.4) and the cap (Act 97 of 2011).
+c The gains worksheet follows the joint rates from 2002.
       mform=mst
       if(law.ge.2007) mform=mrate
       sep = 1                                                                   
@@ -390,7 +390,20 @@ c Net the gains included in AGI before nlaw restored option 49.
       if(int(extnd(49)).ne.68) altcg=altcg+min(0d0,d(68))
       if(int(extnd(49)).eq.70) altcg=0d0
 c N-11 capital gains worksheet uses status even with no exemption.
-      brack=filing(mform,24000.,48000.,36000.,24000.)
+c HRS 235-51(f) leaves the brackets below 7.25% at ordinary rates.
+      if(law.eq.1987) then
+         brack=filing(mrate,3000.,6000.,5000.,3000.)
+      elseif(law.eq.1988) then
+         brack=filing(mrate,3200.,6400.,5200.,3200.)
+      elseif(in(law,1989,1998)) then
+         brack=filing(mrate,3500.,7000.,5500.,3500.)
+      elseif(in(law,1999,2001)) then
+         brack=filing(mrate,12000.,24000.,18000.,12000.)
+      elseif(in(law,2002,2006)) then
+         brack=filing(mrate,20000.,40000.,30000.,20000.)
+      else
+         brack=filing(mform,24000.,48000.,36000.,24000.)
+      endif
       if(altcg.gt.0d0.and.taxinc.gt.brack) then
 c Keep the bracket on actual taxable income for v41.
            regrt=rt

@@ -1,0 +1,1 @@
+With option 88 (follow the printed forms) or option 30, the federal earned income credit now comes from the IRS tables for 1979–86 and 1991–2025, and state credits that use it follow. 1987–90 and the default calculation still use the formula.

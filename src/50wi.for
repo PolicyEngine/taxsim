@@ -233,7 +233,10 @@ c Unemployment compensation worksheet
          phos=12000d0
       endif
       ui=d(82)
-      excess=max(0d0,fagi-(c(79)+phos+d(22)))
+c Schedule SB line 1 is excluded here and on Form 1.
+      refund=d(22)
+      if(int(extnd(49)).eq.22) refund=0d0
+      excess=max(0d0,fagi-(c(79)+phos+refund))
       excess2=.5d0*excess
       uided=ui-min(excess2,d(82))
 
@@ -252,7 +255,7 @@ c Child Care Deduction
       endif
 
 c Capital gains and losses
-      sb=chcrded+uided+tuided+c(79)+retded
+      sb=chcrded+uided+tuided+c(79)+retded+refund
       agi=fagi
       if(c(5).lt.0d0) then
 c Schedule WD limits the loss to ordinary income before losses.
@@ -304,7 +307,13 @@ c Married Couple Tax Credit
 
 c Itemized Deduction Tax Credit
 c Schedule 1 line 2 includes Schedule A investment interest.
-      xitded=max(0d0,c(20)+c(21)+c(22)+d(56)+c(236)-stded)
+      health=c(20)
+      gifts=c(21)+c(22)
+      if(d(254).eq.1) then
+         health=c(230)
+         gifts=giftded(d,c)
+      endif
+      xitded=max(0d0,health+gifts+d(56)+c(236)-stded)
       xitcrd=.05*xitded
 
 c Property Tax/Rent Credit

@@ -116,12 +116,12 @@ def rejection(exe, batch, message, code, control=None):
         f"TAXSIM: State id (SOI/FIPS) : {request['state']} {fips}",
         "TAXSIM: Data record, as converted:",
     ]
-    # The converted record has 58 fields, four per line except the last.
+    # The converted record has 57 fields, four per line except the last.
     record = lines[len(start):-2]
     if (lines[:len(start)] != start or len(record) != 15
             or any(not re.fullmatch(r"TAXSIM:(?: [a-z][a-z0-9]* -?[0-9]+){4}", line)
                    for line in record[:-1])
-            or not re.fullmatch(r"TAXSIM:(?: [a-z][a-z0-9]* -?[0-9]+){2}", record[-1])
+            or not re.fullmatch(r"TAXSIM:(?: [a-z][a-z0-9]* -?[0-9]+){1}", record[-1])
             or lines[-2] != f"TAXSIM: Abandoning processing : {code}"
             or not re.fullmatch(r"TAXSIM: Taxsimtest version of : [0-9]{10}", lines[-1])):
         reason = "pre-1977 state" if code == 16 else message
@@ -691,6 +691,13 @@ def check_verbose_rate_decomposition(exe):
             (label, -1, 5),
             ("Total Marginal Rate:", -1, 33),
         ])
+    # Just inside the old surtax range, between 1991 exemption steps.
+    check_report(exe, "year,state,mstat,page,pwages,opt1,opt1v,idtl\n"
+                 "1991,0,1,40,107835,88,1,5\n", [
+        ("20. Exemption Surtax 1988-90", -2, 0),
+        ("Exemption Surtax:", -1, 0),
+        ("Total Marginal Rate:", -1, 31),
+    ])
 
 
 def check_early_care_rates(exe):
@@ -812,14 +819,15 @@ def check_la_or_actc_ia(exe, case, results):
             raise ValueError(f"ID {tid} expected {rate}% ACTC, total and frate, got {rates}")
 
     # The historical table is flat inside the band, but AMT can
-    # still reduce the EIC. In 2023-25 only the declining AGI limit
-    # sees the extra 85% or 50% from taxable Social Security.
+    # still reduce the EIC. IDs 90-92 have AGI of $56,499.60.
+    # The 2023 cent probe stays in that band. Law24 displays
+    # the $1 step, from $721 to $711 or $1,070 to $1,059.
     for tid, eic, actc, total in (
         (64, 0, -7.65, -7.65), (67, 21.06, -28.71, -7.65),
         (75, 11, -18.65, 3.35), (79, 11, -7, 15),
-        (90, 38.96, -46.61, -7.65), (91, 38.96, -15, 23.96), (92, 38.96, -15, 23.96),
-        (93, 31.59, -15, 16.59), (94, 31.59, -15, 16.59), (95, 31.59, -15, 16.59),
-        (96, -45, 0, -45), (97, 0, -7.65, -7.65),
+        (90, 0, -7.65, -7.65), (91, 1000, -15, 985), (92, 1100, -15, 1085),
+        (93, 0, -15, -15), (94, 0, -15, -15), (95, 0, -15, -15),
+        (96, 0, 0, 0), (97, 0, -7.65, -7.65),
     ):
         report(tid, [("Earned Income Credit:", -1, eic),
                      ("Refundable Part of CTC:", -1, actc),
@@ -892,24 +900,37 @@ def check_actc_rates(exe):
         check(f"2023,0,1,45,0,10000,190500,200500,1,{one}", -15, -15)
         check(f"2020,0,2,45,45,80000,320500,347500,3,{three}", 0, 12)
 
-        # taxsim.for adds .001 to dividends. At $46,560 AGI the EIC
+        # Continuous controls. taxsim.for adds .001 to dividends. At $46,560 AGI the EIC
         # phaseout is exactly $3,995. A cent below, +$1 crosses it.
-        check(f"2023,0,1,45,0,1000,45559.999,50000,1,{one}", 0, 0)
+        check(f"2023,0,1,45,0,1000,45559.999,50000,1,{one}", 0, 0, option="0,0")
         check(f"2023,0,1,45,0,1000,45559.989,50000,1,{one}", 0, 15.98,
-              eic=15.98, difference=0.16)
+              eic=15.98, difference=0.16, option="0,0")
 
         # Part II-B subtracts a positive EIC ($71.64) from $191.25
         # of payroll tax. Excess investment income instead bars the EIC.
         check(f"2023,0,1,45,0,2500,54000,60000,3,{three}", -28.71, -7.65,
-              eic=21.06, credit=71.64, refund=119.61)
+              eic=21.06, credit=71.64, refund=119.61, option="0,0")
         # The EIC runs out within $1 but survives the first cent.
         # Schedule 8812 lines 23-26 cancel its local rate even under AMT.
         check(f"2023,0,1,45,0,2500,54337.85,0,3,{three}", -29.62, -7.65,
-              eic=21.97, credit=0.03, refund=191.22, amt=43000)
+              eic=21.97, credit=0.03, refund=191.22, amt=43000, option="0,0")
         # #253. At $0.001 below the $56,838 cutoff, the first cent
         # moves the entire remaining EIC to the payroll alternative.
         check(f"2023,0,1,45,0,2500,54337.999,0,3,{three}", -9.85, -7.65,
-              eic=2.20, refund=191.25, amt=43000)
+              eic=2.20, refund=191.25, amt=43000, option="0,0")
+        # Pub. 596 (2023) pp. 34-36. The $1 trial loses $1 in the
+        # last one-child band. In Part II-B the payroll alternative
+        # absorbs both the $66 credit and the $4 final-band credit.
+        for pension in (45559.999, 45559.989):
+            check(f"2023,0,1,45,0,1000,{pension},50000,1,{one}", 0, 0,
+                  credit=1, difference=100)
+        check(f"2023,0,1,45,0,2500,54000,60000,3,{three}", -7.65, -7.65,
+              credit=66, refund=125.25)
+        check(f"2023,0,1,45,0,2500,54337.85,0,3,{three}", -7.65, -7.65,
+              credit=4, refund=187.25, amt=43000)
+        # The cent probe crosses the cutoff. EIC and ACTC offset.
+        check(f"2023,0,1,45,0,2500,54337.999,0,3,{three}", -40007.65, -7.65,
+              eic=40000, credit=4, refund=187.25, amt=43000)
         for pension in (54338, 54340, 54340.15):
             check(f"2023,0,1,45,0,2500,{pension},0,3,{three}", -7.65, -7.65,
                   refund=191.25, amt=43000)
@@ -1010,7 +1031,7 @@ def check_actc_amt(exe):
             report = report_for(exe, batch)
             base = report.split("comnew=", 1)[1].split()
             rates = tuple(number(base[i - 1]) for i in (116, 144, 72))
-            if rates != (care, 12 + care, 27.98 + care):
+            if rates != (care, 12 + care, 12 + care):
                 raise ValueError(f"Unexpected care, ACTC and total rates {rates} for:\n{batch}")
 
     # Form 6251 Part III: only the first cent faces 15%. The next
@@ -1970,18 +1991,17 @@ def check_verbose(exe):
         raise ValueError(f"Unexpected dependent ages for:\n{batch}{report}")
 
     # Echo the amounts entered, even when the federal deduction is capped.
-    header = "year,mstat,pwages,charcash,charprop,charother,idtl\n"
+    header = "year,mstat,pwages,charcash,charprop,idtl\n"
     for gifts, expected in (
-        ("15000,12000,8000", ["31. Cash gifts (charcash): 15000.00",
-                             "32. Property (charprop): 12000.00",
-                             "33. Property (charother): 8000.00"]),
-        ("0,0,40000", ["33. Property (charother): 40000.00"]),
-        ("0,0,0", []),
+        ("15000,12000", ["31. Cash gifts (charcash): 15000.00",
+                         "32. Property (charprop): 12000.00"]),
+        ("0,40000", ["32. Property (charprop): 40000.00"]),
+        ("0,0", []),
     ):
         report = report_for(exe, header + f"2024,1,100000,{gifts},5\n")
         inputs = report.split("Basic Output:")[0]
         lines = [" ".join(line.split()) for line in inputs.splitlines()
-                 if line.strip().startswith(("31.", "32.", "33."))]
+                 if line.strip().startswith(("31.", "32."))]
         if lines != expected:
             raise ValueError(f"Expected gift inputs {expected}, got {lines}")
 
@@ -2640,7 +2660,7 @@ def check_wage_rate_reports(exe):
     check(1971, 100000, 42, charprop=40000)
     check(1972, 100000, 35, charprop=40000)
     check(1972, 80000, 36.42, intrec=20000, charprop=40000)
-    check(1980, 80000, 34.97, intrec=20000, charother=40000)
+    check(1980, 80000, 34.97, intrec=20000, charprop=40000)
     check(1980, 100000.20, 50, charprop=30000.06)
     check(1980, 100000, 35, charcash=20000, charprop=40000)
     check(1980, 100000, 25, charcash=30000, charprop=30000)
@@ -2670,7 +2690,7 @@ def check_wage_rate_reports(exe):
         check(year, 0, pref_rate, ltcg=250000, charprop=40000, otheritem=60000)
     for year in range(1983, 1987):
         check(year, 100000, 14, otheritem=50000, charprop=40000)
-    check(1985, 100000, 10, otheritem=50000, charcash=30000, charother=30000)
+    check(1985, 100000, 10, otheritem=50000, charcash=30000, charprop=30000)
     check(1986, 1000, 21, ui=30000, ltcg=100000, charprop=40000)
 
     # General credit grows by 2% while elderly credit phases out (#241 adds rold).
@@ -2810,7 +2830,7 @@ def check_pre87_rates(exe, case, results):
         35: -10, 36: 12.5, 37: 12.5, 38: -11, 39: out85, 40: out85,
         41: -11, 42: 0, 43: 0, 44: 0, 45: 12.5,
         # Schedule W makes the next wage dollar add 90 cents to AGI.
-        46: 11.25, 47: 11, 48: 0, 49: 0, 50: 0, 51: 0, 52: -10,
+        46: 11.25, 47: 11, 48: 0, 49: 0, 50: 0, 51: 0, 52: 0,
         53: out85, 54: 18.75, 59: 0, 98: 18.75, 99: -11,
         # The credit loses the 20% AMT slope less 12% regular tax.
         # In 102 the table is flat. In 103 interest eliminates AMT.
@@ -2830,7 +2850,10 @@ def check_pre87_rates(exe, case, results):
                                  f"got peic={peic}, reic={reic}")
             # On 35 and 38 a one-cent bump crosses the tie. On 59
             # option 49 removes the entire combined wage input.
-            if tid not in (35, 38, 59) and abs(number(base[71]) - num(row, "frate")) > .0051:
+            # In 52 the 1983 EIC jumps from $98 to $103 after $1,000.
+            if tid == 52 and (num(row, "v25"), num(row, "frate")) != (98, -99):
+                raise ValueError("1983 EIC did not step above $1,000")
+            if tid not in (35, 38, 52, 59) and abs(number(base[71]) - num(row, "frate")) > .0051:
                 raise ValueError(f"Pre-1987 wage rate differs from measured tax in row {tid}")
         if 91 <= tid <= 97 and num(row, "v41") != num(row, "srate"):
             raise ValueError(f"RI rate disagrees with the change in tax for row {tid}")

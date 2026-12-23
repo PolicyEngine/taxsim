@@ -205,6 +205,7 @@ c Inflation relief, Act 1 of 2022 (3rd Ex.), sec. 6 and
 c Act 6 of 2023 (1st Ex.), sec. 4. Column 2 is joint only.
       double precision function arrelief(taxinc,m,law,tol)
       implicit double precision(a-h,o-z)
+      common /psubr/ dummy(13),extnd(0:100)
       double precision icrda(4,2,2022:2023)
 c Maximum credit, reduction per step, step width, threshold.
       data icrda/
@@ -216,6 +217,8 @@ c Large offsetting inputs must not hide a real $0.001 increase.
       base=taxinc
       if(abs(base-anint(base)).le.min(tol,.0005d0)) base=anint(base)
       arrelief=0d0
+c AR1000F: "Round all amounts to the nearest dollar".
+      if(int(extnd(88)).eq.1) base=anint(base+1d-6)
       if(base.lt.1d0) return
       excess=max(0d0,base-icrda(4,m,law))
 c TAXSIM's ceil leaves fractional steps intact unless option 88=1.
@@ -260,6 +263,19 @@ c The 2022 and 2023 tables round exact half-dollar ties down.
       else
          artable=(mills+500)/1000
       endif
+      end
+
+c Compare marker-free cents but apply the rate to actual income.
+c A projected year's limit is rounded to a cent as well.
+      subroutine arbracket(tab,n,y,base,d,tax,rt)
+      implicit double precision(a-h,o-z)
+      dimension tab(3,n),d(255)
+      cents=wcent(base,d)
+      do i=1,n-1
+         if(cents.le.wcent(tab(1,i),d)+1d-6) exit
+      enddo
+      rt=tab(2,i)/100
+      tax=y*rt-tab(3,i)
       end
 
       subroutine artax21(d,c,statax,law,spec65)
@@ -464,30 +480,28 @@ c Keep offsetting gains separate unless a ceiling or floor binds.
       endif
 c Remove the CSV dividend marker before allocating deductions.
 c splitagi shares it equally. The dependent already removed $.001.
-      if(usetab.or.relief) then
-         bump=0d0
-         if(.not.ispuf) then
-            bump=.001d0
-            lawst=int(d(101))+int(extnd(79))
-            if(lawst.gt.last) then
-               lawf=lawst
-               if(int(extnd(21)).gt.1) lawf=int(extnd(21))
-               bump=bump/(xndxa(lawf)/xndxa(last))
-            endif
+      bump=0d0
+      if(.not.ispuf) then
+         bump=.001d0
+         lawst=int(d(101))+int(extnd(79))
+         if(lawst.gt.last) then
+            lawf=lawst
+            if(int(extnd(21)).gt.1) lawf=int(extnd(21))
+            bump=bump/(xndxa(lawf)/xndxa(last))
          endif
-         if(d(105).gt.0) bump=bump-.001d0
-         call arnet21(d,c,agi-bump,agih-bump/2,agiw-bump/2,
-     &                stded,critems,basej,baseh,basew)
       endif
+      if(d(105).gt.0) bump=bump-.001d0
+      call arnet21(d,c,agi-bump,agih-bump/2,agiw-bump/2,
+     &                stded,critems,basej,baseh,basew)
 
 c Keep the schedule rate on actual income for v41.
       n=nrows(law)
       if(.not.usetab.and.law.eq.2025.and.
-     &   taxinc.gt.100000d0+taxtol) then
+     &   wcent(basej,d).gt.wcent(100000d0,d)+1d-6) then
          taxreg=.039d0*(taxinc-100000)+3809
          if(d(105).gt.0) rt=.039d0
       else
-         call tminus(tab(:,:,law),n,taxinc,taxreg,rt)
+         call arbracket(tab(:,:,law),n,taxinc,basej,d,taxreg,rt)
       endif
       if(usetab) taxreg=artable(tab(:,:,law),n,law,basej,taxtol)
       if(d(2).eq.6) then
@@ -507,8 +521,8 @@ c couples must file a joint return (Filing Status 2) to qualify".
 c Separate filing allowed
       taxcmb=1d20
       if(mst.eq.2) then
-          call tminus(tab(:,:,law),n,taxinh,taxh,rt)
-          call tminus(tab(:,:,law),n,taxinw,taxw,rt)
+          call arbracket(tab(:,:,law),n,taxinh,baseh,d,taxh,rt)
+          call arbracket(tab(:,:,law),n,taxinw,basew,d,taxw,rt)
           if(usetab) then
              taxh=artable(tab(:,:,law),n,law,baseh,taxtol)
              taxw=artable(tab(:,:,law),n,law,basew,taxtol)

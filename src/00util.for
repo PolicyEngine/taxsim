@@ -260,11 +260,7 @@ c amount even if more slots follow.
          tablki = table(2,num)
       else
          w=(y-table(1,num-1))/(table(1,num)-table(1,num-1))
-         if(table(2,num).gt.table(2,num-1)) then                                
-           tablki = (1-w)*table(2,num-1) + w*table(2,num)
-         else                                                                   
-           tablki = (1-w)*table(2,num) + w*table(2,num-1)
-         endif                        
+         tablki = (1-w)*table(2,num-1) + w*table(2,num)
       endif
       if(int(extnd(88)).gt.0) tablki=table(2,num)
       return                                                                    

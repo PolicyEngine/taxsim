@@ -71,9 +71,6 @@ c minimum age for workers without a qualifying child.
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       double precision mdflate
-c IRS earned income amounts, zero children (doc/federal-eitc.md).
-      integer earncap(2018:2025)
-      data earncap/6780,6920,7030,9820,7320,7840,8260,8490/
       eicmd19=0d0
       if(d(3).eq.2d0.or.d(202).lt.0d0.or.d(197).lt.0d0) return
 c Use the federal investment total, net of the dividend bump.
@@ -97,34 +94,19 @@ c Pub. 596: test both limits (strictly) before computing the credit.
       if(ecents.lt.1d0.or.ecents.ge.ceiling) return
       agi=fagimd(d,c,law)
       if(agi.ge.ceiling) return
-c Form 502, Instruction 18. With the minimum age waived there
-c is no federal credit to copy. Under option 88 use the Pub. 596
-c zero-child column for earnings and, in the phaseout, the higher
-c of earnings and AGI. Bands crossing the plateau pay the peak.
-      if(eicf.eq.0d0.and.extnd(88).gt.0d0.and.law.le.2025) then
-         rate=rtbase(law,0)
-         peak=rate*earncap(law)
-c From 2024 the IRS tables phase out the rounded maximum.
-         if(law.ge.2024) peak=crmax(law,0,m)
-         band=50d0*aint(ecents/50d0)
-         base=peak
-         if(band+50d0.le.earncap(law)) base=rate*(band+25d0)
-         band=50d0*aint(max(ecents,agi)/50d0)
-         start=ymaxf(law,0,m)
-         if(band.ge.start) then
-c The last band stops at the eligibility limit.
-            eicmid=(band+min(band+50d0,ceiling))/2d0
-            base=min(base,peak-rate*(eicmid-start))
-         endif
-         eicmd19=dnint(max(0d0,base))
-         return
-      endif
 c At the investment limit the federal test can zero c(59) due
 c to the extra .001. Use the Maryland calculation in that case
 c too, as for the age waiver and alimony.
       if(eicf.ne.0d0.and.earned.eq.c(37)) then
          eicmd19=c(59)
          if(c(59).gt.0d0.or.prop.lt.dy(law)) return
+      endif
+c Form 502, Instruction 18. Under option 88 look the credit up in
+c the Pub. 596 table when there is no federal credit to copy, as
+c with the minimum age waived, or when nonprop is in c(37).
+      if(extnd(88).gt.0d0.and.law.le.2025) then
+         call eictable(law,nkids,m,ecents,agi,eicmd19,eicpo)
+         return
       endif
       higher=max(c(2),earned)
       phaseout=rtless(law,nkids)*max(0d0,higher-ymaxf(law,nkids,m))
@@ -871,8 +853,11 @@ c Non-refundable Credit for Child and Dependent Care Expenses
        chr =.001*max(0.0d0,                                                     
      &   (250.-max((fagi-30000.d0/sep)/(40.d0/sep),0.0d0)))                
       elseif(law.ge.2001.and.law.le.2018) then                                  
-       chr =.001*max(0.0d0,                                                    
-     &(3250.-max((c(2)-41000.d0/sep)/(1000.d0/(325*sep)),0.0d0)))          
+c Tax-General 10-716 until 2019 Ch. 432 and Form 502CR Part B: 32.5%,
+c less a tenth of that per started $1,000 of federal AGI over
+c $41,000, and nothing over $50,000. Separate returns halve these.
+         if(fagimd(d,c,law).le.50000d0/sep) chr=.325d0*(1d0-
+     &      .1d0*stepmd(d,c,law,41000d0/sep,1000d0/sep))
       elseif(law.ge.2019) then                                                  
          m=max(1,int(d(7)))
          if(fagimd(d,c,law).le.chra(m,law)) then
@@ -894,6 +879,10 @@ c https://mgaleg.maryland.gov/2019RS/fnotes/bil_0000/sb0870.pdf#page=2
       if(law.eq.2021) then
 c        US CDCC is fully refundable only in 2021
          chcr = chr*c(53)
+      elseif(law.ge.2001.and.law.le.2018) then
+c Part B line 2 is the credit from Form 2441, whose tax limit
+c includes the alternative minimum tax, c(70).
+         chcr=chr*min(c(53),max(0d0,c(52)+c(70)-d(34)))
       else
          chcr = chr*min(c(53),max(0.0d0,c(52)-d(34)))
       endif

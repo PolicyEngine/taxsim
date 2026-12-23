@@ -68,6 +68,9 @@ c Private pensions taxable???
       endif
       agi=agi-pent-pens
 
+c Form 40 allows cash gifts only on Schedule A.
+      if(law.eq.2020) agi=agi+c(235)
+
 c Form 40 Part II omits SE tax. Schedule A line 6 takes it below
 c AGI. Reverse the federal deduction using the year before option 79.
       if(in(int(d(101)),2011,2012)) then
@@ -147,6 +150,9 @@ c be stepped with item 57 in the CSV interface.
         xitded = d(56)+alint+c(23)+max(0.0d0,d(61)-.1*ag)
      &  +max(0.0d0,d(63)-.02*ag)+d(66)
       endif
+c In 1982-86 law79 replaces c(23) with the nonitemizer allowance.
+      if(d(254).eq.1.and.in(int(d(101)),1982,1986))
+     &   xitded=xitded+giftded(d,c)-c(23)
       if(law.le.1991) then
          xitded=xitded+max(0.0d0,max(0.0d0,d(48)-.01*ag)+
      &       d(49)+min(150.0d0,d(47))-.03*ag)
@@ -232,8 +238,15 @@ c the 2021 dep17 count. Only children under 17 enter the ACTC cap.
 c Line 9e: 2020 additional child tax credit (Form 8812 line 15)
          actc20=min(ctc20-ctcnr,1400d0*nctc20,
      &      .15d0*max(0d0,c(37)-2500d0))
-c Line 8b: 2020 earned income credit
-         call eiccr(d,2020,c(2),d(11),eic20,rtbs)
+c Line 8b: 2020 earned income credit. Earnings include net self-
+c employment, and a filer without a child must be aged 25-64.
+c Federal years before 1987 (option 79) don't set c(255).
+         eicearn=c(255)
+         if(d(101).lt.1987d0) eicearn=c(37)
+         call eiccount(d,2020,eicearn,eic20,rtbs,int(d(225)),
+     &                 int(d(225)),.false.,.true.,.true.)
+         call eicage(2020,d,eicf)
+         eic20=eic20*eicf
 c Lines 6, 7, 13, 14
          part2=max(0d0,max(0d0,base-cc20-ctcnr)+c(173)+c(63)
      &      -(eic20+actc20))

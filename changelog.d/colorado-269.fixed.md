@@ -1,0 +1,1 @@
+Colorado 1977: the property tax credit is refundable. Homeowners who aren't dependents get $25 or 10% of their property tax, if larger, up to the tax that the elderly or disabled rebate leaves uncovered.

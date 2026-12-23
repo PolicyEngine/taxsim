@@ -4,7 +4,7 @@ The first eight [age cases](../tests/cases/state-dependent-care-393.csv) reprodu
 
 | ID | State | Output | Baseline | Verified result |
 |---:|---|---|---:|---:|
-| 102 | KY | `siitax` | $0 | $235.68 (opt 88=1; $191.25 default `tablki`) |
+| 102 | KY | `siitax` | $0 | $235.68 (opt 88=1; $221.19 default `tablki`) |
 | 104 | DC | `siitax` | $1,142.20 | $1,117.20 |
 | 107 | RI | `srebate` | $0 | $250 |
 | 108 | NM | `siitax` | −$1,117 | $0 |
@@ -31,7 +31,7 @@ Both Kentucky routines use `kyfsize`. The federal EIC count `d(225)` stops at 18
 
 For 102, family size one at $18,000 gives a [60% credit](https://revenue.ky.gov/Documents/FSTC%20Table_TY2025.pdf#page=1) under Option 88 (`extnd(88) == 1`, ID 1853). With [Form 740 lines 10–12](https://revenue.ky.gov/Forms/740%20%282025%29.pdf#page=1), ($18,000 − $3,270) × 4% × 40% = $235.68.
 
-In default mode (`extnd(88) == 0`, ID 102), `kytax22` preserves TAXSIM's `tablki` interpolation ($191.25 for family size one, matching `kytax77` and avoiding default-mode 999% marginal-rate spikes at table edges; see `#492`). Under Option 88 (`extnd(88) == 1`), both `kytax77` and `kytax22` use the inclusive published statutory bands for every family size.
+In default mode (`extnd(88) == 0`, ID 102), `kytax22` preserves TAXSIM's `tablki` interpolation ($221.19 for family size one, matching `kytax77` and avoiding default-mode 999% marginal-rate spikes at table edges; see `#492`). Under Option 88 (`extnd(88) == 1`), both `kytax77` and `kytax22` use the inclusive published statutory bands for every family size.
 
 ## District of Columbia · 104
 

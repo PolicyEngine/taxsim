@@ -518,18 +518,8 @@ c Form 538-S sales tax relief.
       mill=min(agimill(int(d(101))),max(0d0,c(4)))
       num = 1
       if(d(8).gt.0.or.d(9).gt.0.or.d(10).gt.0) num = 2
-      bloss=okloss(d,c,1d0)
-c Form 538-S tests gross household income before non-deferred
-c adjustments (SE tax deduction, 2020 line 10b cash charity c(235),
-c etc.); deferred IRA/Keogh contributions stay excluded.
-      adjadd=max(0d0,c(17)+c(235)-c(12)-c(14))
+      call okincome(d,c,law,1d0,mill,earncr,bloss,hhy)
       if(law.ge.1990) then
-         hhy=(c(2)-mill)+bloss+adjadd+(c(84)-c(79))+d(41)
-c Through 2012 line 9 specifies prior-year or advance EIC
-c received. Include such payments via transfers, d(41).
-c Retain the later forms' current-credit proxy for receipts.
-         if(law.ge.2013) hhy=hhy+c(59)+earncr
-         hhy=anint(100d0*hhy)/100d0
          cap=12000d0
          if(law.ge.1999) cap=sale(law,num)
          if(hhy.le.cap) scred=40d0*(d(7)+d(8))
@@ -566,12 +556,12 @@ c Lines 3-11. Medical expenses and gifts are outside the cap.
       okitems=min(adjusted,17000d0+c(20)+c(23))
       end
 
-      double precision function okloss(d,c,flate)
+      subroutine okincome(d,c,law,flate,mill,earncr,bloss,hhy)
 c Form 538-S. Gross receipts are unavailable. Floor reported
 c profits separately so a loss cannot offset another activity
 c or the other spouse's profit. Restore only losses in AGI.
       implicit double precision(a-h,o-z)
-      dimension d(255),c(255),v(255)
+      double precision d(255),c(255),v(255),mill,lines(10)
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       v=d
@@ -585,11 +575,65 @@ c Before 1987 AGI includes S corporations separately from c(8).
          if(extnd(86).gt.0d0) v(213)=0d0
          sched=sched-v(213)
       endif
-      okloss=max(0d0,v(216)-v(17))+max(0d0,-v(216))
+      bloss=max(0d0,v(216)-v(17))+max(0d0,-v(216))
      &      +sum(max(0d0,-v(211:215)))+max(0d0,-sched)
      &      +max(0d0,-c(6))
 c Form 461 has already restored the disallowed loss.
-      if(d(101).ge.2021d0) okloss=max(0d0,okloss-c(226))
+      if(d(101).ge.2021d0) bloss=max(0d0,bloss-c(226))
+
+c Form 538-S tests gross household income before non-deferred
+c adjustments (SE tax deduction, 2020 line 10b cash charity c(235),
+c etc.). Deferred IRA/Keogh contributions stay excluded.
+      adjadd=max(0d0,c(17)+c(235)-c(12)-c(14))
+      hhy=(c(2)-mill)+bloss+adjadd+(c(84)-c(79))+d(41)
+c Line 8 includes excluded benefits unless option 49 omits UI.
+      ui=c(78)
+      if((law.eq.2009.or.law.eq.2020).and.d(101).eq.law
+     &   .and.i49.ne.82) then
+         ui=d(82)
+         hhy=hhy+(ui-c(78))
+      endif
+c Through 2012 prior-year or advance EIC comes via transfers.
+c Later forms use current credits as a proxy for receipts.
+      eic=0d0
+      if(law.ge.2013) then
+         hhy=hhy+c(59)+earncr
+         eic=c(59)+earncr
+      endif
+      if(int(extnd(88)).le.0) then
+         hhy=anint(100d0*hhy)/100d0
+         return
+      endif
+
+c Form 538-S. Gains and S corporation income share a line.
+      lines(8)=max(0d0,c(6))+max(0d0,v(213))
+      if(law.le.2000) then
+c Use the 1999 layout for 1990-98 (forms unavailable).
+c In 1999-2000 royalties go with wages and partnerships, estates
+c and trusts with gains. Otherprop cannot separate these from
+c rent, so keep positive sched with business and farm income.
+         lines(1)=v(11)+(c(4)-mill) ! Wages and dividends
+         lines(2)=v(14)             ! Interest
+      else
+c 2001 onward. Rentals, royalties, partnerships, estates and
+c trusts share the gains line.
+         lines(1)=v(11)             ! Wages
+         lines(2)=v(14)+(c(4)-mill) ! Interest and dividends
+         lines(8)=lines(8)+max(0d0,sched)
+      endif
+c Both layouts, 1990 onward.
+      lines(3)=c(84)                ! Social Security
+      lines(4)=v(20)+v(72)          ! Pensions
+      lines(5)=ui                   ! Unemployment
+      lines(6)=eic                  ! Federal and Oklahoma EIC
+      lines(7)=d(41)                ! Public assistance
+      lines(9)=v(21)                ! Other income
+c Retain loss and AGI addbacks in the business and farm balance.
+      lines(10)=hhy-sum(lines(1:9))
+c Line 14 adds whole dollars in the return year. Guard half
+c dollars against cancellation, including in the balance.
+      lines=lines*flate
+      hhy=sum(anint(lines+sign(1d-7,lines)))/flate
       end
 
       subroutine oktax(d,c,statax,law)
@@ -757,7 +801,7 @@ c including the age test for filers without an EIC child.
          if(d(101).lt.1987d0) earned=c(37)
          nkids=int(d(225))
          call eiccalc(d,c,2020,earned,earncr,rtbs,nkids,nkids,
-     &                .false.,.true.,flate)
+     &                .false.,.true.,flate,.true.)
          earncr=.05d0*earncr
       endif
 
@@ -766,11 +810,7 @@ c Form 538-S sales tax relief.
       mill=min(agimill(ifedyr)/flate,max(0d0,c(4)))
       num = 1
       if(d(8).gt.0.or.d(9).gt.0.or.d(10).gt.0) num = 2
-      bloss=okloss(d,c,flate)
-      adjadd=max(0d0,c(17)+c(235)-c(12)-c(14))
-      hhy=(c(2)-mill)+bloss+adjadd+(c(84)-c(79))+d(41)
-c cash bases for EIC addition to match PE issue #867
-      hhy=anint(100d0*(hhy+c(59)+earncr))/100d0
+      call okincome(d,c,law,flate,mill,earncr,bloss,hhy)
       if(num.eq.1) then
          if(hhy.le.20000) gcred = 40.* d(7)
       elseif(num.eq.2) then

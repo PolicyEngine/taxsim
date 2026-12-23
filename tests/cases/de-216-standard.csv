@@ -1,6 +1,6 @@
 taxsimid,year,state,mstat,page,sage,pwages,swages,mortgage,idtl
 # Issue #216. 30 Del. C. 1108(a). Check both spouses' deductions.
-# The 1999 row taxes $28,000 each under the existing TAXSIM rates.
+# The 1999 row taxes $28,000 each: $2,343 at the statutory rates (#651).
 # https://delcode.delaware.gov/title30/c011/sc02/#1108
 1,1999,8,2,40,40,30000,30000,0,2
 2,1998,8,2,40,40,30000,30000,0,2

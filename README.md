@@ -128,9 +128,9 @@ Option 89 reports the federal qualified business income deduction in
 compare state AGI and tax before credits with a regular return.
 
 Use `charcash` for gifts to public charities. TAXSIM assumes eligible
-cash gifts and the 2020–21 qualified contribution election. For federal
-tax, TAXSIM pools `charprop` and `charother` as gifts of appreciated
-property and applies a [shared 30% AGI limit](https://www.law.cornell.edu/cfr/text/26/1.170A-8#d)
+cash gifts and the 2020–21 qualified contribution election. Use
+`charprop` for gifts of appreciated property. For federal tax, TAXSIM
+applies a [30% AGI limit](https://www.law.cornell.edu/cfr/text/26/1.170A-8#d)
 starting in 1970. In 1970–86, cash gifts count first toward the 50%
 overall limit. [Massachusetts in 2001](https://malegislature.gov/Laws/SessionLaws/Acts/2001/Chapter136)
 uses federally allowable gifts even when the federal return takes the
@@ -225,7 +225,9 @@ count maintenance received. For 2021–25 Michigan credits, TAXSIM treats
 positive `nonprop` as taxable alimony and leaves negative values out.
 [MI-1040CR, pp. 27 and 32](https://www.michigan.gov/taxes/-/media/Project/Websites/taxes/Forms/IIT/TY2021/MI1040CR-Instructions.pdf?hash=EDEF68E62473B152C7ED3198F9D026EE&rev=6b79251ae121408d957e78b5a43086a8#page=7)
 includes taxable alimony on line 20 and allows specified adjustments on
-line 30. The input cannot distinguish state tax refunds from alimony or
+line 30. The 1981–82 [Montana elderly credit](src/27mt.for) does the same,
+because its household income counts alimony "without regard to loss" (Laws of
+Montana 1981, ch. 584, sec. 1). The input cannot distinguish state tax refunds from alimony or
 deductible IRA contributions from excluded net operating losses.
 
 For the [federal dependent standard deduction](doc/child-eitc-dep-229-189.md)
@@ -244,8 +246,9 @@ deduction through 1976 and has reduced AGI since
 TAXSIM has no agreement date. After 2018 this probe assumes an
 [agreement that still qualifies](https://www.irs.gov/taxtopics/tc452).
 
-For 1982–86, `mtr=58`, `59` and `60` increase `charcash`, `charprop`
-and `charother` respectively. All three count toward the
+For 1982–86, `mtr=58` increases `charcash` and `mtr=59` increases
+`charprop`. `mtr=60` increases a second property amount, which has no
+input column. All three count toward the
 [nonitemizer deduction](https://www.govinfo.gov/content/pkg/STATUTE-95/pdf/STATUTE-95-Pg172.pdf#page=25).
 For 1972–78, `mtr=65` tests a political contribution as a credit on
 standard returns and a deduction on itemized returns. From
@@ -264,6 +267,11 @@ standard so nonitemizers can claim the Minnesota charitable subtraction.
 In D.C. the standard trial keeps the federal standard deduction through
 every pass and retains actual expenses for Schedule H and for D.C.'s
 independent deduction election through 1988.
+
+In Alabama, Arkansas, Mississippi, Oregon and Wisconsin a third
+calculation pairs the federal standard deduction with state itemized
+deductions. TAXSIM keeps it only if it lowers the combined tax. See
+[the years and sources](doc/state-election-699.md).
 
 Option 51 set to 1 keeps the federal standard election through every
 pass, including when medical bills or state tax exceed that deduction.
@@ -292,7 +300,7 @@ same side of a two-pass cycle as the original three passes. To allow for
 floating-point roundoff, TAXSIM warns on stderr (Fortran unit 0) if any
 of the three amounts changes by $0.00000001 or more between passes 20
 and 21. The warning identifies the record number, `taxsimid`, year and
-state. It appears once per record and can come from either calculation
+state. It appears once per record and can come from any of these calculations
 or a marginal rate calculation. CSV output stays on stdout.
 
 Set option 91 to a positive integer for a fixed number of passes without
@@ -384,6 +392,17 @@ row for it by hand, or remove the routine if TAXSIM doesn't call it.
    a `tests/expected` file.
 5. Commit the source change, the new `tests/expected` files and the fragment
    together.
+
+Test income limits in whole cents. Where the law compares income with a limit
+or a step, round income to the nearest cent before the comparison, in the
+default mode and with option 88. One cent over the limit is over. Double
+precision arithmetic can put income a tiny fraction of a cent off, and no
+return shows less than a cent. Leave out the $.001 of dividends that TAXSIM
+adds to every return. Where a form rounds to whole dollars first, option 88
+follows the form. This rule covers the comparison only, not how to work out the
+tax or credit. In default mode the
+[1997–2023 Connecticut property tax credit](src/07ct77.for) is an example. So
+is the [2020 Vermont renter rebate](src/46vt.for).
 
 Comparisons can run together. An update needs exclusive access to the snapshot
 set, so a conflicting run exits immediately. `--update` refuses symbolic links

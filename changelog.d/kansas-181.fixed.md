@@ -1,0 +1,1 @@
+Kansas: corrects dependents' standard deduction from 2018 and exemption from 2024, adds the 2018-20 addition for age or blindness, and corrects the 2023 income limits for zero tax and untaxed Social Security.

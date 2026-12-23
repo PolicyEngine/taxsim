@@ -40,20 +40,13 @@ calculation was checked against both ends of the annual table bands
 
 [35 ILCS 5/212](https://ilga.gov/legislation/ilcs/fulltext?DocName=003500050K212)
 sets the Illinois percentage and age exceptions. Under Option 88,
-Illinois now calculates its federal base from the [§32(f) tables](https://uscode.house.gov/us/usc/119-118/t26/s32/)
-for federal years 2000–25. At $8,000, the 17-year-old with a younger
-sibling uses [$2,729](https://www.irs.gov/pub/irs-prior/p596--2023.pdf#page=28)
-× 20% = $545.80. Default mode retains $544. The two lookups use
-[annual IRS parameters](federal-eitc.md), $50 bands and a shortened last
-band. The phaseout uses the rounded maximum starting in 2024. Both
-endpoints of 187,234 numeric IRS table cells matched.
-
-**Federal limitation.** The federal calculator still reports continuous
-`v25` ($2,720 in both modes). Illinois receives a copy of the federal
-return. The state lookup leaves federal liability and rates intact.
-In #185 fixtures 1033 and 1035, the inclusive federal investment test
-already passed, with continuous credits of $166.21 and $150.32. Illinois
-cases 1440 and 1439 verify the corresponding table bases of
+Illinois copies the [federal table amount](federal-eitc.md#option-88-and-the-printed-credit)
+from `c(59)`, or the amount before the federal age test from `c(188)`
+for an age waiver. No second lookup is needed. At $8,000, the
+17-year-old with a younger sibling uses
+[$2,729](https://www.irs.gov/pub/irs-prior/p596--2023.pdf#page=28)
+× 20% = $545.80. Default mode retains $2,720 × 20% = $544.
+Illinois cases 1440 and 1439 verify the federal amounts of
 [$164](https://www.irs.gov/pub/irs-prior/p596--2020.pdf#page=33) and
 [$149](https://www.irs.gov/pub/irs-prior/p596--2019.pdf#page=33).
 
@@ -108,7 +101,7 @@ $809.50 or $624 + $120 = $744.
 
 [1985 line 54](https://www.tax.ny.gov/pdf/1985/inc/it201i_1985.pdf#page=16)
 already returned $40 ÷ 2 = $20 for a separate return under Option 88.
-Default interpolation gives $21.94. The lookup now uses New York income
+Default interpolation gives $20.56. The lookup now uses New York income
 and stops at $25,000. The existing omission of [IT-220 line 25](https://www.tax.ny.gov/pdf/1985/inc/it220_1985.pdf)
 from 1985 household income can still affect filers with tax preferences.
 

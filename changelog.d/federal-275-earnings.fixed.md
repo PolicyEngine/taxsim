@@ -1,0 +1,1 @@
+Federal from 1987: `nonprop` doesn't count as earnings for the earned income credit or the child care credit. In the test for filers without children, people reach an age the day before their birthday.

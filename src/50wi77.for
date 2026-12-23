@@ -468,13 +468,17 @@ c exclusions before Form 1 line 1. See 2009 Form 1, pp. 12-13.
          agi = agi + ui - c(78)
       endif
       fagiwi = agi
+c Schedule SB line 1 and the unemployment worksheet both use
+c the refund included in federal AGI.
+      refund=d(22)
+      if(law.ge.2021) refund=hd(22)
 c Schedule SB unemployment compensation subtraction worksheet
       phas = 0.d0
       uitax = 0.d0
       if(law.eq.2021) then                                                      
          xl5 = 12000.d0                                                          
          if(mst.eq.2) xl5 = 18000.d0                                             
-         xl7 = max(0.d0,c(2)-(xl5+c(79)+d(22)))                     
+         xl7 = max(0.d0,c(2)-(xl5+c(79)+refund))
          xl9 = min(d(82),.5*xl7)                                              
          ucsubt = max(0.d0,d(82)-xl9)                                         
          agi = agi - ucsubt
@@ -489,7 +493,7 @@ c Leave agi paired with the full c(6) add-back on Schedule WD.
             fagiwi = fagiwi + max(0.d0,-c(6)-1500.d0)
          endif
          if(ui.gt.0.d0) then
-            uitax = min(ui,.5d0*max(0.d0,fagiwi-phas-c(79)-d(22)))
+            uitax = min(ui,.5d0*max(0.d0,fagiwi-phas-c(79)-refund))
             agi = agi - ui + uitax
          endif
       endif
@@ -524,7 +528,7 @@ c agi=agi-(c(5)+capded) was before 12.09.2021
          endif                                                                  
       endif   
 c State Income Tax Refund                                                       
-      if(law.ge.1980)agi=agi-d(22)                                           
+      if(law.ge.1980) agi=agi-refund
 c Two-earner deduction in Federal AGI - an addition for Wisconsin AGI           
       if(law.ge.1982.and.law.le.1986)agi=agi+c(32)                         
 c Social Security benefits in AGI are not taxable for 1984,1985                 
@@ -858,7 +862,10 @@ c Preserve 1986 cents and avoid integer overflow in other years.
       if(law.ne.1986) inrst=aint(inrst)
       contr=d(58)+d(59)+d(60)                                          
       if(law.le.1985) then                                                      
-        xitded=c(30)                                                       
+        xitded=c(30)
+c Federal nonitemizers in law79 retain gifts outside c(30).
+        if(d(254).eq.1.and.in(int(d(101)),1982,1986))
+     &     xitded=xitded+giftded(d,c)
 c       if(law.le.1983)xitded=xitded+c(76)                                 
         if(law.ge.1979.and.law.le.1985) then                                    
           xitded=xitded+min(d(65),100.*txp)                                  
@@ -866,6 +873,10 @@ c       if(law.le.1983)xitded=xitded+c(76)
         endif                                                                   
       else if(law.ge.1986) then                                                 
         health=c(20)
+c Schedule 1 uses the allowable medical amount before election.
+        if(d(254).eq.1) health=c(230)
+c 2020 Form 1 instructions exclude Form 1040 line 10b.
+        if(d(254).eq.1) contr=giftded(d,c)-c(235)
 c Schedule I, Part II: Wisconsin retained the 10% floor
 c through 2020. Schedule 1 uses Wisconsin-adjusted FAGI.
         if(law.eq.2019.or.law.eq.2020) health =
@@ -1054,7 +1065,7 @@ c 1. Personal exemption credits before year 2000.
 c 2. Wisconsin Itemized deduction credit since 1986 Schedule 1, form 1                            
       xcred = 0.d0                                                              
       ided = int(d(4))                                                       
-      if(law.eq.1999.and.ided.eq.-2) xitded=0                                   
+      if(law.eq.1999.and.ided.eq.-2.and.d(254).eq.0) xitded=0
       if(law.ge.1986) xcred = .05*max(0.0d0,xitded - stded)                     
 c 3. School Property Tax Credit                                                 
 c The School property tax/rent credit is 0 for 1999                             
@@ -1142,32 +1153,14 @@ c https://www.revenue.wi.gov/TaxForms2020/2020-ScheduleI-inst.pdf
          eicrate = rtless(law,ieic)
          eicstart = ymaxf(law,ieic,mwi)
          if(int(extnd(88)).eq.1) then
-c Recompute both EIC table lookups. Federal c(59) is continuous.
+c Recompute both lookups with Wisconsin adjustments.
 c Use law87 earnings without nonprop and AGI before Schedule SB.
 c https://www.irs.gov/pub/irs-prior/p596--2020.pdf#page=31
 c https://www.irs.gov/pub/irs-drop/rp-19-44.pdf#page=10
             earn=dnint(hd(11)+hd(17)+hd(211)+hd(214)
      &                 +hd(212)+hd(215)-.5d0*c(175))
             high=max(earn,dnint(fagiwi-eicdiv()))
-            eicend=amax(law,ieic,mwi)
-            eicfed=0d0
-            if(earn.ge.1d0.and.high.lt.eicend) then
-c As in priorrebate, use $50 midpoints except for bands crossing
-c the plateau. Shorten the last band at the income limit.
-               rate=rtbase(law,ieic)
-               cap=merge(10540d0,14800d0,ieic.eq.1)
-               peak=rate*cap
-               band=50d0*aint(earn/50d0)
-               eicfed=peak
-               if(band+50d0.le.cap) eicfed=rate*(band+25d0)
-               band=50d0*aint(high/50d0)
-               if(band.ge.eicstart) then
-                  eicmid=(band+min(band+50d0,eicend))/2d0
-                  eicpo=eicrate*(eicmid-eicstart)
-                  eicfed=min(eicfed,peak-eicpo)
-               endif
-               eicfed=dnint(max(0d0,eicfed))
-            endif
+            call eictable(law,ieic,mwi,earn,high,eicfed,eicpo)
          else
             eicmax = crmax(law,ieic,mwi)
             eicpo = eicrate*max(0.d0,fagiwi-eicstart)

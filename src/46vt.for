@@ -466,6 +466,7 @@ c over $10,000 applies only when no claimant/spouse is age 65+.
              if(d(9).eq.0d0) vthy=vthy+max(0.0d0,div+d(14)-10000.0d0)
              if(d(105).eq.0d0.and.d(160).gt.0d0) then
                 if(int(extnd(88)).gt.0) then
+c Schedule HI-144 and Form PR-141 print whole dollars, limit included.
                    tol=0d0
                    if(mill.gt.0d0)
      &                tol=64d0*epsilon(1d0)*max(1d0,abs(vthy))
@@ -474,9 +475,33 @@ c over $10,000 applies only when no claimant/spouse is age 65+.
                       frac=tablki(tab06,3,vthyr,d)
                       pcred=twn(ptax-frac*vthy,0.0d0,3000.0d0)
                    endif
-                elseif(vthy.le.47000.d0) then
-                   frac=tablki(tab06,3,vthy,d)
-                   pcred=twn(ptax-frac*vthy,0.0d0,3000.0d0)
+                else
+c Each earner's W-2 rounds Social Security and Medicare tax to the
+c cent, but socsec rounds neither. Replace them before testing the
+c $47,000 limit and the $25,000 band. A half cent rounds up.
+c SE tax on whole cents moves in steps of 5d-7 cents, so 1d-7
+c absorbs roundoff without lifting income truly under a tie.
+                   vtcent=0d0
+                   do 15 k=1,2
+                      vtwage=max(0d0,d(84+k))
+                      if(k.eq.1.and.d(85).eq.0d0.and.d(86).eq.0d0)
+     &                   vtwage=max(0d0,d(11))
+                      vtss=.062d0*min(vtwage,ssmax(law))
+                      vtmed=.0145d0*vtwage
+                      vtcent=vtcent-vtss-vtmed+
+     &                   (anint(vtss*100d0+1d-6)+
+     &                    anint(vtmed*100d0+1d-6))/100d0
+   15              continue
+                   vthyc=anint((vthy-vtcent)*100d0+1d-7)/100d0
+                   if(vthyc.le.47000.d0) then
+c Rounding decides only the side of $25,000, not the rate within it.
+                      if(vthyc.ge.25000d0) vthyr=max(vthy,25000d0)
+                      if(vthyc.lt.25000d0) vthyr=vthy
+                      if(vthyc.lt.25000d0.and.vthy.ge.25000d0)
+     &                   vthyr=24999.99d0
+                      frac=tablki(tab06,3,vthyr,d)
+                      pcred=twn(ptax-frac*vthy,0.0d0,3000.0d0)
+                   endif
                 endif
              endif
           else if (law.ge.2021) then 

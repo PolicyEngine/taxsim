@@ -216,7 +216,10 @@ c  surtax
             endif                                                                   
          else if(law.ge.1987) then                                                 
             agi = c(2)                                                       
-            taxinc = max(0.0d0,c(29)-d(22))
+c DR 0104AD line 1 uses the refund included on Schedule 1.
+            refund=d(22)
+            if(law.eq.2021.and.int(extnd(49)).eq.22) refund=0d0
+            taxinc=max(0d0,c(29)-refund)
 c CRS 39-22-104(3)(o) first applies in 2021. Remove TAXSIM's
 c dividend marker before comparing with the filing status limit.
             if(law.eq.2021) then
@@ -257,19 +260,6 @@ c the marriage penalty subtraction under (4)(j) and (k).
                endif
             endif
             if(c(26).gt.0.and.law.ge.1992) then
-               if(law.le.2020) then
-                  pens=d(20)+d(72)+c(79)
-c CRS 39-22-104(4)(f) gives a single filer, including a dependent,
-c $20,000 from age 55. HB 99-1151 raises the age 65 cap from 2000.
-                  if(mst.eq.1.and.d(205).ge.55d0) then
-                     penlim=20000d0
-                     if(d(205).ge.65d0) penlim=pnsion(law)
-                     penexc=twn(pens,0d0,penlim)
-                  elseif(d(9).gt.0) then
-                     pens=twn(pens,0d0,pnsion(law)*txp)
-                     taxinc=max(0d0,taxinc-pens)
-                  endif
-               endif
 c Schedule A line 5 (5a from 2018). d(50) can contain sales tax.
 c Use the federal year and omit any input excluded by option 49.
                axamt=0d0
@@ -293,11 +283,11 @@ c among the deductions subject to it. c(24) is already net.
                adback=max(0d0,min(axamt,c(24)-fsded))
                taxinc=taxinc+adback
             endif
-c Apply the single filer's subtraction after the state tax addback.
-        capt=0
-        caps=0
-        if(law.ge.2021) then
-c Pension/Retirement Exclusion
+c Pension subtraction, CRS 39-22-104(4)(f), from 1989. Each person
+c aged 55 or older has a cap, whether or not the filer itemizes.
+c HB 99-1151 raises the cap at 65 to $24,000 from 2000.
+        if(law.ge.1989) then
+           cap65=pnsion(law)
            pension=d(20)+d(72)+c(79)
 c Taxable social security is in pension, under the same cap
            ssat=0d0
@@ -316,28 +306,26 @@ c Taxable social security is in pension, under the same cap
                pens=0
            endif
 
-           if(eldt55) capt=20000
-           if(eldt65) capt=24000           
-           if(eldt55) caps=20000
-           if(eldt65) caps=24000           
-         
            pension=d(20)+d(72)+c(79)
            call penalloc(d,pension,55,retirt,retirs)
            if(eldt65) then
-              subtrt=min(max(0d0,24000d0-ssat),retirt)
+              subtrt=min(max(0d0,cap65-ssat),retirt)
            elseif(eldt55) then
               subtrt=min(max(0d0,20000d0-ssat),retirt)
            else
               subtrt=0
            endif
            if(elds65) then
-              subtrs=min(max(0d0,24000d0),retirs)
+              subtrs=min(cap65,retirs)
            elseif(elds55) then
               subtrs=min(max(0d0,20000d0),retirs)
            else
               subtrs=0
            endif
            penexc=subtrt+subtrs
+c Without ages, a count of people 65 or older gives each filer a cap.
+           if(law.le.2020.and.d(205)+d(206).eq.0d0.and.
+     &        d(9).gt.0d0) penexc=twn(pension,0d0,cap65*txp)
          endif
          taxinc=max(0.0d0,taxinc-penexc)
 c 2001+ Qualifying Charitable Contributions                                     
@@ -520,6 +508,8 @@ c Colorado Child Care Credit 1996+ refundable
          chcr = max(0.0d0,chcare*tablki(ch00,2,agix,d))
          ctc=300*numlt(6,d)          
       elseif(in(law,2002,2010)) then
+c Form 104CR: "Round all dollar amounts to the nearest dollar".
+         agix=bandtop(agix,cleanfagi(d,c),ch96(1,3),1d0,d)
          chcr = chcare*tablki(ch96,4,agix,d)
       elseif(law.ge.2011) then
 c DR 0347 Table A includes each upper end through 2018.
@@ -840,16 +830,18 @@ c trial omits the dividend increment.
          if(int(extnd(21)).gt.1) iyear=int(extnd(21))
          flate=xndxa(iyear)/xndxa(law)
       endif
+c Compare AGI in cents for both addback limits. Keep the
+c unrounded value for credits in default mode.
       if(coadd.and.law.eq.2022) then
 c Line 3, CRS 39-22-104(3)(o). Only joint returns have the higher
 c threshold. Remove the dividend increment unless option 49 or PUF
-c omitted it; round to cents under option 88 only.
+c omitted it.
          fedagi=agi
          if(.not.ispuf.and.int(extnd(49)).ne.12) fedagi=fedagi-.001d0
-         if(exact) fedagi=anint(100d0*fedagi)/100d0
+         addagi=anint(100d0*fedagi)/100d0
          qbcut=500000d0
          if(mst.eq.2) qbcut=1000000d0
-         if(fedagi.gt.qbcut) qbid=c(181)
+         if(addagi.gt.qbcut) qbid=c(181)
          if(c(26).gt.0d0) then
 c Line 2 excludes sales and property taxes. State income tax is
 c limited to the remaining SALT deduction and the excess over the
@@ -867,7 +859,7 @@ c Schedule A contains only taxes included in the federal trial.
 c Line 4, CRS 39-22-104(3)(p) and 1 CCR 201-2, Rule (3)(p)(2)-(3).
 c Separate and head of household returns use the single limit.
 c Reduce the excess by the individual income tax on line 2.
-            if(fedagi.ge.400000d0) then
+            if(addagi.ge.400000d0) then
                dedlim=30000d0
                if(mst.eq.2) dedlim=60000d0
                dedadd=max(0d0,c(24)-dedlim-stadd)
@@ -883,10 +875,10 @@ c Reduce the excess by the individual income tax on line 2.
          if(ifedyr.ge.1987.and.c(91).gt.0d0.and.c(227).eq.0d0)
      &      slope=c(91)*flate
          fedagi=agi-mill*slope
-         if(exact) fedagi=anint(100d0*fedagi)/100d0
+         addagi=anint(100d0*fedagi)/100d0
          qbcut=500000d0
          if(mst.eq.2) qbcut=1000000d0
-         if(fedagi.gt.qbcut) qbid=c(181)
+         if(addagi.gt.qbcut) qbid=c(181)
          if(c(26).gt.0d0) then
             if(coadd) then
                fd=d
@@ -911,7 +903,7 @@ c estimate in d(50). Only income tax belongs in the addition.
 c CRS 39-22-104(3)(p.5) and 1 CCR 201-2 Rule 39-22-104(3)(p.5):
 c from 2023, add back federal standard or itemized deductions above
 c $12,000 ($16,000 joint) for AGI >= $300,000, reduced by line 2.
-         if(law.ge.2023.and.fedagi.ge.300000d0) then
+         if(law.ge.2023.and.addagi.ge.300000d0) then
             if(c(26).gt.0d0) then
                deduc=c(24)
             else
@@ -922,6 +914,7 @@ c $12,000 ($16,000 joint) for AGI >= $300,000, reduced by line 2.
             dedadd=max(0d0,deduc-dedlim-stadd)
          endif
       endif
+      if(exact) fedagi=addagi
       addback=stadd+dedadd+qbid
 
 c Subraction from Taxable Income
@@ -977,7 +970,10 @@ c Pension/Retirement Exclusion
 
       ssben=c(79)
       subtr=ssat+ssas+subtrt+subtrs
-      taxinc=max(0.0d0,taxinc1+addback-subtr)
+c DR 0104AD line 1. Federal AMTI already excludes the refund.
+      refund=d(22)
+      if(int(extnd(49)).eq.22) refund=0d0
+      taxinc=max(0d0,taxinc1+addback-subtr-refund)
 
 c 2001+ Qualifying Charitable Contributions                                     
       if(c(26).lt.1.and.d(105).eq.0)

@@ -247,9 +247,13 @@ c Option 79 can move the state year across the federal SALT cap.
             cap = c(215)
             ratio = 0.d0
             xnet = 0.d0
+c Match federal SALT after option 49 to distinguish sales tax.
+            saltinc = d(50)
+            if(int(extnd(49)).ne.51) saltinc = saltinc+d(51)
+            if(int(extnd(49)).ne.54) saltinc = saltinc+d(54)
             if(d(50).gt.0.d0.and.c(208).eq.0.d0.and.
      &         int(extnd(49)).ne.50.and.
-     &         abs(asalt-(d(50)+d(51)+d(54))).le.
+     &         abs(asalt-saltinc).le.
      &         1d-6*max(1d0,abs(asalt))) then
                if(asalt.gt.cap.and.asalt.gt.0.d0) then
 c              MO-A Part 2 worksheet: Schedule A lines 5a, 5d, 5e.
@@ -317,23 +321,36 @@ c that protected amount separately, after the reduction.
       else                                                                      
         deduc = stded                                                           
       endif
-c  extra federal tax deductions for non- and itemezers                          
-c  subtract other taxes because they are included in c(1);                 
-c  don't want to double count for itemizers                                     
-      fedtax=0.d0
       rtf=0.d0
-c should look at this again c(1) version is from mrh
-      fedtax=max(0.0d0,c(52)+c(70))
-c RSMo 143.171(1). For the 1987 transition deduct federal
-c liability after the allowed Schedule R credit.
-      if(law.eq.1987) fedtax=max(0d0,fedtax-c(240))
-c 2021+ MO-1040 line 9: Form 1040 line 22 (after nonrefundable
-c credits) minus the earned income credit (line 27/27a)
-      if(law.ge.2021) fedtax=max(0d0,c(52)+c(70)-c(58)-c(59))
-c 2019+ tax year, the federal tax deduction is multiplied by a percentage, based
+c RSMo 143.171 (1972 SB 549, p. 703). Nonrefundable credits
+c already include the allowed 1987 Schedule R amount (c(240)).
+      if(law.lt.2000) then
+         fedtax=max(0d0,c(52)+c(70)-c(58)+d(34)-c(59))
+      else if(law.le.2020) then
+c MO-1040 tax from federal return. In 2001 line 11 adds back
+c Form 1040 line 47, so count only the other credits in c(58).
+         fedcred=c(58)
+         if(law.eq.2001.and.d(101).eq.2001)
+     &      fedcred=c(142)+c(56)+c(81)+d(34)
+c Subtract EIC, refundable education, first-time homebuyer,
+c Making Work Pay and net premium credits as listed. Omit
+c additional CTC and the 2008 and 2020 recovery rebates.
+         taxret=c(52)-fedcred-c(59)
+         if(law.ge.2009) taxret=taxret-c(92)
+         if(in(law,2009,2011)) taxret=taxret-d(182)
+         if(in(law,2009,2010)) taxret=taxret-c(94)
+         if(law.ge.2014) taxret=taxret-c(191)
+c Other federal tax adds AMT and foreign tax credit back
+c after the zero floor (2010 lines 10-12, 2020 lines 9-11).
+         fedtax=max(0d0,taxret)+c(70)+d(34)
+      else
+c 2021 MO-1040 line 9, Form 1040 line 22 less EIC.
+         fedtax=max(0d0,c(52)+c(70)-c(58)-c(59))
+      endif
+c Use whole dollars only for the MO-1040 percentage lookup.
       if(law.ge.2019) then      
         if(int(extnd(88)).gt.0.or.int(extnd(30)).ge.1) then
-           hagi = anint(100.d0*agi)/100.d0
+           hagi = anint(agi)
            if(hagi.le.25000.d0) then                                                
              rtf = .35d0                                                           
            else if(hagi.le.50000.d0) then                                           
@@ -657,9 +674,13 @@ c Itemized Deductions
          cap = c(215)
          ratio = 0.d0
          xnet = 0.d0
+c Match federal SALT after option 49 to distinguish sales tax.
+         saltinc = d(50)
+         if(int(extnd(49)).ne.51) saltinc = saltinc+d(51)
+         if(int(extnd(49)).ne.54) saltinc = saltinc+d(54)
          if(d(50).gt.0.d0.and.c(208).eq.0.d0.and.
      &      int(extnd(49)).ne.50.and.
-     &      abs(asalt-(d(50)+d(51)+d(54))).le.
+     &      abs(asalt-saltinc).le.
      &      1d-6*max(1d0,abs(asalt))) then
             if(asalt.gt.cap.and.asalt.gt.0.d0) then
 c           MO-A Part 2 worksheet: Schedule A lines 5a, 5d, 5e.
@@ -697,7 +718,7 @@ c RSMo 143.171 federal tax deduction percentage (2019+):
 c Option 88/30 uses the statutory AGI tiers; default mode smooths
 c linearly between band midpoints so marginal rates stay continuous.
       if(int(extnd(88)).gt.0.or.int(extnd(30)).ge.1) then
-         hagi = anint(100.d0*agi)/100.d0
+         hagi = anint(agi)
          if(hagi.le.25000.d0) then
             rtf = .35d0
          else if(hagi.le.50000.d0) then

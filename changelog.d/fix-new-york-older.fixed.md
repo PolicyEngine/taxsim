@@ -1,0 +1,1 @@
+New York now counts capital gains deductions in minimum tax and household credit calculations for 1978–85 and excluded dividends for 1983–85, and excludes exempt pensions from maximum tax for 1982–84.

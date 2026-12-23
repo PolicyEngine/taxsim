@@ -1372,10 +1372,10 @@ c IT-201 line 52 tax on the joint family adjustment
 c Maximum Tax on personal service income  ONLY for 1978-1986                    
       save = 0.                                                                 
       if(law.ge.1978.and.law.le.1986) then                                      
-c 1985-86 IT-250 lines 1-3. Restore the option 49 omission and
-c include pensions only after the New York exclusion.
+c TSB-M-81(18)I. Count only income included in NY AGI.
+c Apply option 49 before replacing gross pensions.
         dbasis=d
-        if(law.ge.1985) then
+        if(law.ge.1982) then
            if(i49.ge.1.and.i49.le.255) dbasis(i49)=0d0
            dbasis(20)=pension-pensub
            dbasis(72)=0d0
@@ -1395,11 +1395,11 @@ c tax to AGI before applying the 60% limit, keeping both bases
 c nonnegative. In 1982 Form 6251 still supplies the adjusted
 c deduction c(35), but there is no Form 4726 total in c(36).
         if(in(law,1980,1982)) then
-           if(law.eq.1982) prefny=max(0d0,d(81))+c(35)
+           if(law.eq.1982) prefny=max(0d0,dbasis(81))+c(35)
            sttax=max(0d0,d(50))
            if(int(extnd(49)).eq.50) sttax=0d0
            restored=min(sttax,max(0d0,c(168)+sttax))
-           prefny=max(d(81),prefny-min(c(35),.6d0*restored))
+           prefny=max(dbasis(81),prefny-min(c(35),.6d0*restored))
         endif
         pstinc=max(0d0,pstinc-prefny)
 c     subtract the 'extra' tax on personal income over a certain level          
@@ -1470,25 +1470,33 @@ c     household credit: not refundable.
 c IT-201 line 40 uses the same line 19a as IT-215, including
 c when the earned income credit itself has phased out.
       fedagi = c(2)                                                        
-      if(int(d(105)).ne.1) then                                              
-         if(law.ge.1978.and.law.le.1985) then                                    
+c NY Tax Law 622(b), TSB-M-78(14)I and IT-220 lines 1-2.
+c Option 49 restores the omitted input after the federal pass.
+      if(in(law,1978,1985)) then
+         pref=c(7)
+         if(i49.ne.81) pref=pref+d(81)
+         if(i49.ne.83) pref=pref+d(83)
+         if(i49.ne.88) pref=pref+d(88)
+         if(i49.ne.89) pref=pref+d(89)
+         if(i49.ne.116) pref=pref+d(116)
+         if(law.ge.1983.and.i49.ne.12)
+     &      pref=pref+max(0d0,d(12)-eicdiv()-c(4))
+c TSB-M-78(6)I and 1985 IT-201. Compute minimum taxable income
+c before the household credit so it cannot affect its own test.
+         xtinc=max(0d0,pref-5000d0/sep-statax)
+      endif
+      if(int(d(105)).ne.1) then
+         if(in(law,1978,1985)) then
 c Section 606(b) uses exclusive upper bounds. Treat a numerical
 c tie as the exact threshold for the lookup, including $25,000.
-            hhagi=agi
-            if(law.le.1984) then
-c TSB-M-78(6)I. Add minimum taxable income, before the household
-c credit so the credit cannot affect its own income test.
-               pref=d(81)+d(83)+d(88)+d(89)+d(116)
-               xtinc=max(0d0,pref-5000d0/sep-statax)
-               hhagi=agi+xtinc
-               scale=c(166)+abs(fedagi)+abs(agi)+pensub
-     &              +abs(pref)+abs(statax)+abs(hhagi)
-               hhtol=64d0*epsilon(1d0)*scale
-               do i=1,4
-                  if(abs(hhagi-htab1(1,i)).le.hhtol)
-     &               hhagi=htab1(1,i)
-               enddo
-            endif
+            hhagi=agi+xtinc
+            scale=c(166)+abs(fedagi)+abs(agi)+pensub
+     &           +abs(pref)+abs(statax)+abs(hhagi)
+            hhtol=64d0*epsilon(1d0)*scale
+            do i=1,4
+               if(abs(hhagi-htab1(1,i)).le.hhtol)
+     &            hhagi=htab1(1,i)
+            enddo
             if(hhagi.lt.25000d0) hcred=(tablki(htab1,5,hhagi,d)
      &            +xif(law.ge.1982,5.0d0))/sep
 c Defer 1986 until IT-220 below. Federal AGI replaced New York
@@ -1868,7 +1876,7 @@ c this diff gives diff in the results for minimum income tax
 c    ded - specific deduction                                                   
 c IT-220 repealed from 2014 (Laws of 2014, Ch. 59, Part J).
 c For 1986 use the IT-220 computed with the household credit.
-      if(in(law,1978,1984).and.int(d(105)).ne.1) then
+      if(in(law,1978,1985)) then
          amt=.06d0*xtinc
       elseif(law.le.2013.and.law.ne.1986) then
          ded=5000.d0/sep

@@ -423,6 +423,8 @@ c income line before adding. Only IT-215 needs the benefit below.
          if(k.ne.4.and.k.ne.15)
      &      tabagi=tabagi+ny215round(line(k),scale(k))
       enddo
+c Household credit uses the federal total before NY subtractions.
+      fagi=tabagi+ny215round(line(4),scale(4))+anint(c(79))
       if(.not.claim) return
 
 c IRC 86. Compute taxable benefits from unrounded income, using
@@ -504,7 +506,7 @@ c tax rates for NY State Tax
       dimension tab87m(2,8), tab87s(2,8),tab87h(2,8)                            
       dimension tab88m(2,7), tab88s(2,7), tab88h(2,7)
       dimension tab89m(2,5), tab89s(2,5), tab89h(2,5)                           
-      dimension tab95m(2,4), tab95s(2,7), tab95h(2,4)                           
+      dimension tab95m(2,4), tab95s(2,4), tab95h(2,4)
       dimension tab96m(2,5), tab96s(2,5), tab96h(2,5)                           
       dimension tab97m(2,5), tab97s(2,5), tab97h(2,5)                           
       dimension tab03m(2,6), tab03s(2,6), tab03h(2,6)                           
@@ -675,15 +677,15 @@ c 1987
       data tab87m/                                                              
      &       1700.0d0,  2.0d0,  5000.0d0,  3.0d0,  8300.0d0,  4.0d0,            
      &      11700.0d0,  5.0d0, 15000.0d0,  6.0d0, 18300.0d0,  7.0d0,            
-     &      23300.0d0,  8.0d0,     1.e20,  8.5d0/                               
+     &      23300.0d0,  8.0d0,     1.e20,  8.75d0/
       data tab87s/                                                              
      &       1000.0d0,  2.0d0,  3000.0d0,  3.0d0,  5000.0d0,  4.0d0,            
      &       7000.0d0,  5.0d0,  9000.0d0,  6.0d0, 11000.0d0,  7.0d0,            
-     &      14000.0d0,  8.0d0,     1.e20,  8.5d0/                               
+     &      14000.0d0,  8.0d0,     1.e20,  8.75d0/
       data tab87h/                                                              
-     &       1300.0d0,  2.0d0,  3400.0d0,  3.0d0,  5600.0d0,  4.0d0,            
-     &       7800.0d0,  5.0d0, 10100.0d0,  6.0d0, 12400.0d0,  7.0d0,            
-     &      15400.0d0,  8.0d0,     1.e20,  8.5d0/                               
+     &       1200.0d0,  2.0d0,  3400.0d0,  3.0d0,  5600.0d0,  4.0d0,
+     &       7800.0d0,  5.0d0, 10000.0d0,  6.0d0, 12400.0d0,  7.0d0,
+     &      15400.0d0,  8.0d0,     1.e20,  8.75d0/
 c 1988                                                                          
       data tab88m/                                                              
      &      6000.0d0,   3.0d0, 10200.0d0,  4.0d0, 14600.0d0,  5.0d0,            
@@ -708,16 +710,15 @@ c 1989
      &      7500.0d0,   4.0d0, 11000.0d0,  5.0d0, 15000.0d0,  6.0d0,            
      &     17000.0d0,   7.0d0,     1.e20,  7.875d0/                             
 c 1995                                                                          
-      data tab95m/                                                              
-     &     13000.0d0,   4.6d0, 19000.0d0,  5.6d0, 25000.0d0,  6.6d0,            
-     &         1.e20,   7.59375d0/                                              
-      data tab95s/                                                              
-     &      6000.0d0,   4.6d0,   7000.0d0, 5.1d0,  9000.0d0,  5.5d0,            
-     &     10000.0d0,   6.0d0,  12000.0d0, 6.5d0, 13000.0d0,  7.2d0,            
-     &         1.e20,   7.59375d0/                                              
-      data tab95h/                                                              
-     &     10000.0d0,   4.6d0,  14000.0d0, 5.6d0, 19000.0d0,  6.6d0,            
-     &         1.e20,   7.59375d0/                                              
+      data tab95m/
+     &     13000d0,4.55d0, 19000d0,5.55d0, 25000d0,6.55d0,
+     &     1d20,7.59375d0/
+      data tab95s/
+     &      6500d0,4.55d0,  9500d0,5.55d0, 12500d0,6.55d0,
+     &     1d20,7.59375d0/
+      data tab95h/
+     &      9000d0,4.55d0, 14000d0,5.55d0, 19000d0,6.55d0,
+     &     1d20,7.59375d0/
 c 1996                                                                          
       data tab96m/                                                              
      &     11000.0d0,   4.0d0,  16000.0d0, 5.0d0, 22000.0d0,  6.0d0,            
@@ -1140,7 +1141,7 @@ c     The state maximum tax rates were reduced year by year
      &  call look(tab89m,taxinc,5,n,statax,1.0d00,0.0d0,rt,d)                
       else if(law.eq.1995) then                                                 
        if(mri.eq.1)                                                             
-     &  call look(tab95s,taxinc,7,n,statax,1.0d00,0.0d0,rt,d)                
+     &  call look(tab95s,taxinc,4,n,statax,1.0d00,0.0d0,rt,d)
        if(mri.eq.2)                                                             
      &  call look(tab95h,taxinc,4,n,statax,1.0d00,0.0d0,rt,d)                
        if(mri.eq.3)                                                             
@@ -1205,7 +1206,7 @@ c     The state maximum tax rates were reduced year by year
       else if(law.ge.2022) then 
        call look(tab22(1,1,mri),taxinc,9,n,statax,1.d0,0.d0,rt,d)
       endif                                                                     
-      if(law.ge.1989.and.law.le.2005) then                                      
+      if(law.ge.1991.and.law.le.2005) then
         if(agi.gt.100000.and.agi.le.150000) then                                
          if(law.le.2002) then                                                   
           statax = statax +(taxinc * rt - statax) *(agi-100000.)/50000.         
@@ -1322,7 +1323,7 @@ c tax computation worksheet 6
         endif                                                                   
       endif                                                                     
       if(law.eq.2021) then 
-         call nytax21(d,agi,taxinc,mri,statax)
+         call nytax21(d,agi,taxinc,mri,statax,tab21)
       elseif(law.eq.2022) then 
          call nytax22x(agi,taxinc,mri,statax)
       elseif(law.ge.2023) then
@@ -1473,35 +1474,36 @@ c when the earned income credit itself has phased out.
          if(law.ge.1978.and.law.le.1985) then                                    
 c Section 606(b) uses exclusive upper bounds. Treat a numerical
 c tie as the exact threshold for the lookup, including $25,000.
-            hhagi=fedagi
-            if(law.eq.1985) hhagi=agi
-            if(law.le.1981) then
-               hhtol=64d0*epsilon(1d0)*c(166)
+            hhagi=agi
+            if(law.le.1984) then
+c TSB-M-78(6)I. Use the IT-220 base before the household
+c credit so the credit cannot affect its own income test.
+               pref=d(81)+d(83)+d(88)+d(89)+d(116)
+               xtinc=max(0d0,pref-5000d0/sep-statax)
+               hhagi=agi+xtinc
+               scale=c(166)+abs(fedagi)+abs(agi)+pensub
+     &              +abs(pref)+abs(statax)+abs(hhagi)
+               hhtol=64d0*epsilon(1d0)*scale
                do i=1,4
-                  if(abs(fedagi-htab1(1,i)).le.hhtol)
+                  if(abs(hhagi-htab1(1,i)).le.hhtol)
      &               hhagi=htab1(1,i)
                enddo
             endif
-            hcred=(tablki(htab1,5,hhagi,d)
-     &            +xif(law.ge.1982,5.0d0))/sep         
-c 1985 IT-201 line 54. The $5 increase applies only to the
-c four positive bands. The $25,000 cutoff is exclusive.
-            if(law.eq.1985.and.hhagi.ge.25000d0) hcred=0d0
+            if(hhagi.lt.25000d0) hcred=(tablki(htab1,5,hhagi,d)
+     &            +xif(law.ge.1982,5.0d0))/sep
 c Defer 1986 until IT-220 below. Federal AGI replaced New York
 c household gross income in 1987 (TSB-M-87(9)I).
-         else if(law.ge.1987.and.mst.eq.6.and.x(4).eq.6) then
-            hhagi=fedagi
-c 2020 IT-201 Table 3, Note 4 includes the A-011 UI add-back.
-            if(law.eq.2020) hhagi=agieic
-            hcred=hhsepny(law,hhagi,2+int(d(8)),hhca)
          else if(law.ge.1987) then
             hhagi=fedagi
-c 2020 IT-201-I uses recomputed federal AGI (including A-011 UI).
             if(law.eq.2020) hhagi=agieic
-            if(filed215) hhagi=agi215
-            ih=int(d(7)+d(8))
-            hcred=hhcredny(d,c,law,hhagi,mst,sep,ih,hhca)
-         endif                                                                 
+            if(tablemode.and.law.ge.2012) hhagi=agi215
+            if(x(4).eq.6.or.x(4).eq.66) then
+               hcred=hhsepny(law,hhagi,2+int(d(8)),hhca)
+            else
+               ih=int(d(7)+d(8))
+               hcred=hhcredny(d,c,law,hhagi,mst,sep,ih,hhca)
+            endif
+         endif
       endif
       hcred=min(hcred,statax)
       statax = max(0.0d0,statax - hcred)
@@ -1629,7 +1631,7 @@ c income. Separate filers combine both spouses' exemptions.
          if(int(d(105)).ne.1) then
             hhagi=agi+xtinc
             ih=int(c(68))
-            if(mst.eq.6.and.x(4).eq.6) then
+            if(x(4).eq.6.or.x(4).eq.66) then
                hcred=hhsepny(law,hhagi,1+ih,hhca)
             else
                hcred=hhcredny(d,c,law,hhagi,mst,sep,ih,hhca)
@@ -1866,7 +1868,9 @@ c this diff gives diff in the results for minimum income tax
 c    ded - specific deduction                                                   
 c IT-220 repealed from 2014 (Laws of 2014, Ch. 59, Part J).
 c For 1986 use the IT-220 computed with the household credit.
-      if(law.le.2013.and.law.ne.1986) then
+      if(in(law,1978,1984).and.int(d(105)).ne.1) then
+         amt=.06d0*xtinc
+      elseif(law.le.2013.and.law.ne.1986) then
          ded=5000.d0/sep
          xtinc=max(0d0,d(81)+d(83)+d(88)+d(89)+d(116)-ded-statax)
          amt=.06d0*xtinc
@@ -1902,9 +1906,15 @@ c the rebate is in v40, as in nytax for 2022 and later
       credit=credit+rebate
       return                                                                    
       end                                                                       
-      subroutine nytax21(d,agi,taxinc,mst,statax)
+      subroutine nytax21(d,income,taxinc,mri,statax,tab)
       implicit double precision(a-h,o-z)
+      double precision income,tab(2,10),base(10,3)
       dimension d(255)
+      integer mri
+      data base/
+     & 0,340,484,600,1042,4579,13109,72166,450683,2510683,
+     & 0,512,730,901,1568,6072,16304,108584,435097,2495097,
+     & 0,686,976,1202,2093,9170,19403,144905,419414,2479414/
       logical wkst1,wkst2,wkst3,wkst4,wkst5,wkst6
       logical wkst7,wkst8,wkst9,wkst10,wkst11
       logical wkst12,wkst13,wkst14,wkst15,wkst16
@@ -1916,6 +1926,7 @@ c the rebate is in v40, as in nytax for 2022 and later
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
 
+      agi=income
       mst=d(2)
       if(mst.eq.2) then 
          j=.true.
@@ -1935,6 +1946,15 @@ c TAXSIM's $.001 dividend. rin includes both ends. At a shared
 c taxable income limit the first matching worksheet wins.
       agx=anint(agi*100d0+1d-4)/100d0
       tix=anint(taxinc*100d0+1d-4)/100d0
+      if(int(extnd(88)).eq.1) then
+c IT-201-I p. 51. Line 4 starts at the printed dollar amount.
+         lower=0
+         do i=1,10
+            if(tix.le.tab(1,i)) exit
+            lower=int(tab(1,i))
+         enddo
+         statax=base(i,mri)+(taxinc-lower)*tab(2,i)/100d0
+      endif
       wkst1=j.and.agx.gt.107650.and.agx.le.25d6.and.tix.le.161550
       wkst2=j.and.rin(agx,16155d1,25d6).and.rin(tix,16155d1,3232d2)
       wkst3=j.and.rin(agx,3232d2,25d6).and.rin(tix,3232d2,215535d1)
@@ -1958,6 +1978,14 @@ c at the full rate of the worksheet below, but can be cents short
 c of it. Use rlow, that rate, as a floor so that tax never falls.
 c Their excess leaves out TAXSIM's $.001 dividend, so that the
 c marginal rate at exactly $25,000,000 is right.
+      offset=.001d0
+      if(int(extnd(88)).eq.1) then
+c Each phase-in starts at a multiple of $5 and spans $50,000.
+c After selecting the worksheet, round to $5 for a four-place
+c share. Use the same cents as the worksheet tests above.
+         agi=5d0*anint(agx/5d0)
+         offset=0d0
+      endif
       a6=-9
       rlow=0d0
       excess=-9
@@ -2026,7 +2054,7 @@ c marginal rate at exactly $25,000,000 is right.
               endif
               a6=max(a6,rlow*taxinc-statax)
               save=.109d0*taxinc-statax-a6
-              excess=max(0d0,agi-25d6-.001d0)
+              excess=max(0d0,agi-25d6-offset)
               ratio=excess/50000
               statax=ratio*save+statax+a6
           endif                                                            
@@ -2085,7 +2113,7 @@ c marginal rate at exactly $25,000,000 is right.
               endif
               a6=max(a6,rlow*taxinc-statax)
               save=.109d0*taxinc-statax-a6
-              excess=max(0d0,agi-25d6-.001d0)
+              excess=max(0d0,agi-25d6-offset)
               ratio=excess/50000
               statax=statax+ratio*save+a6
           endif
@@ -2144,7 +2172,7 @@ c marginal rate at exactly $25,000,000 is right.
                endif
                a6=max(a6,rlow*taxinc-statax)
                save=.109d0*taxinc-statax-a6
-               excess=max(0d0,agi-25d6-.001d0)
+               excess=max(0d0,agi-25d6-offset)
                ratio=excess/50000
                statax=statax+ratio*save+a6
            endif

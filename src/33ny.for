@@ -343,7 +343,7 @@ c NY Tax Law 606(b)(2), effective taxable years from 1986.
 c For 1986 use c(68) for household size and add IT-220 line 27
 c to NY income before calling the household credit worksheet.
 c Single uses Table 1; joint, surviving spouse and head of household
-c use Table 2 (legacy mstat=66 retains its base/isep + add-on rule).
+c use Table 2. Separate returns use hhsepny.
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       logical isexe,agevars,depvars,ispuf
@@ -372,7 +372,8 @@ c use Table 2 (legacy mstat=66 retains its base/isep + add-on rule).
 c IT-201 rounds federal AGI to the cent through 2011 and to the
 c dollar from 2012. Each statutory band runs "over ... not over".
          hagi=anint(100d0*fagi)/100d0
-         if(law.ge.2012) hagi=anint(hagi)
+c From 2012 the caller supplies the sum of rounded form lines.
+         if(law.ge.2012) hagi=agiin
          if(mst.eq.1) then
             do i=1,6
                if(hagi.le.hhca(1,i,1)) then
@@ -392,9 +393,13 @@ c dollar from 2012. Each statutory band runs "over ... not over".
 c Default mode keeps tablki for the base table and flat per-person
 c add-ons so multi-person households do not drift upward inside bands.
          if(mst.eq.1) then
+c At the final limit tablki enters the open-ended zero band.
+c Keep interpolation inside the table and include the endpoint.
             hhcredny=tablki(hhca(1,1,1),9,fagi,d)
+            if(fagi.eq.hhca(1,6,1)) hhcredny=hhca(2,6,1)
          else
             hhcredny=tablki(hhca(1,1,2),9,fagi,d)/isep
+            if(fagi.eq.hhca(1,8,2)) hhcredny=hhca(2,8,2)/isep
             if(fagi.le.20000d0) then
                hhcredny=hhcredny+15d0*nadd
             elseif(fagi.le.25000d0) then
@@ -1085,12 +1090,13 @@ C Credits, Non-Refundable
 C Household Credit
       hcred=0d0
       if(int(d(105)).eq.0) then
-         if(m.eq.4.and.x(4).eq.6) then
-c Status 66 retains its existing treatment.
-            hcred=hhsepny(law,c(2),2+int(d(8)),hhca)
+         hhagi=c(2)
+         if(int(extnd(88)).eq.1) hhagi=rc2
+         if(x(4).eq.6.or.x(4).eq.66) then
+            hcred=hhsepny(law,hhagi,2+int(d(8)),hhca)
          elseif(m.eq.1.or.m.eq.2.or.m.eq.3) then
             ih=int(d(7)+d(8))
-            hcred=hhcredny(d,c,law,c(2),mst,int(sep),ih,hhca)
+            hcred=hhcredny(d,c,law,hhagi,mst,int(sep),ih,hhca)
          endif
       endif
       gcred=min(hcred,taxbc)      

@@ -350,6 +350,18 @@ def check_rebate_rates(exe):
             check(2021, status, kids, start + width + step,
                   bracket + enhanced + (0 if active else rebate))
 
+    # Less than half a cent under $112,500, the larger child credit falls too.
+    check(2021, 1, 1, 112499.996, 24 + 5 + 100 * 2800 / 7500)
+
+    # #822. While Social Security phases in, a dollar of pension adds $1.85 of AGI.
+    # The printed rate is the change in tax from $100 more. Option 22 has no rebate.
+    header = "taxsimid,year,state,mstat,page,pensions,gssi,mtr,idtl,opt1,opt1v\n"
+    for year, option, rebate, rate in ((2020, 0, 18.50, 59.20), (2021, 0, 51.80, 92.50),
+                                       (2020, 22, 0, 40.70)):
+        check_report(exe, header + f"1,{year},0,1,66,46000,40000,86,5,{option},1\n", [
+            ("Cares Recovery Rebates:", -1, rebate),
+            ("Total Marginal Rate:", -1, rate)])
+
 
 def check_elderly_thresholds(exe):
     # #249. The Wisconsin row is a separate return with one dependent.

@@ -16,7 +16,7 @@
       common/amtsepa/amtadd
       double precision rise94(3),fall94(3)
       double precision hc(255),pay(255)
-      logical recalcse,dup89,roundh,wihage
+      logical recalcse,dup89,roundh,wihage,wiretlow
       double precision hd(255),htol,ptol,stol,seded(2)
       parameter (errfac=64.d0*epsilon(1.d0))
       dimension d(255),c(255)                                           
@@ -508,15 +508,10 @@ c law87 already used full UI in the benefits worksheet.
             fagi = cleanfagi(d,c) + (fagiwi-c(2))
             if(law.eq.2009.and.uirest.gt.0.d0.and.
      &         c(84).gt.0.d0.and.c(227).eq.0.d0) then
-               fagi = fagiwi - c(79) - eicdiv()
-               excess = max(0.d0,fagi+.5d0*c(84)-c(203))
-               band = filing(mst,9000.,12000.,9000.,0.)
-               fagi = fagi + min(.85d0*c(84),
-     &            .5d0*min(c(84),excess,band)
-     &            + .85d0*max(0.d0,excess-band))
+               fagi = fagiwi - c(79) - agimill(int(d(101)))
+               fagi = fagi + wissa(d,c,fagi,c(84))
             endif
-            atol = childtol(d,c,law,.false.,0.d0)
-            if(fagi.lt.agimax-atol) retded = rinc
+            if(wiretlow(d,fagi,agimax)) retded = rinc
             agi = agi - retded
          endif
       endif
@@ -1476,19 +1471,10 @@ c (IRC 86). Under option 86 retain supplied separate benefits.
           fedss = c(79)
           if(grossss.gt.0.d0.and.
      &       (extnd(86).le.0.d0.or.sep.ne.2)) then
-            excess = max(0.d0,fagi+.5d0*grossss-c(203))
-            band = filing(mst,9000.,12000.,9000.,0.)
-            fedss = min(.85d0*grossss,.5d0*min(grossss,excess,band)
-     &            + .85d0*max(0.d0,excess-band))
+            fedss = wissa(d,c,fagi,grossss)
           endif
           fagi = fagi + fedss
-          capscale = gainscale
-          if(c(6).gt.c(5)) capscale = abs(c(6))
-          atol = errfac*(shared + capscale + abs(hd(21))
-     &         + abs(hd(22)) + abs(hd(24)) + abs(hd(224))
-     &         + abs(c(151)) + abs(c(78)) + abs(fedss)
-     &         + abs(hadj) + abs(uirest))
-          if(fagi.lt.agimax-atol) wiord = wiord - rinc
+          if(wiretlow(d,fagi,agimax)) wiord = wiord - rinc
         endif
 c law87 includes distributions in c(5) and c(6) from 1997.
         caplss = -c(6)
@@ -1616,6 +1602,32 @@ c Either spouse may satisfy the positive earned-income test.
       statax = statax - refcrd
       return                                                                    
       end                                                                       
+c Federally taxable Social Security when other income is y, by the
+c rules of the federal year (IRC 86). law87 and law24 save the
+c filing threshold in c(203). law79 doesn't, so set it here. y is
+c net of the two-earner deduction, c(32), which IRC 86 adds back.
+      double precision function wissa(d,c,y,ssa)
+      implicit none
+      integer lawf,m,jstat
+      double precision d(255),c(255),y,ssa,base,over,slope,filing,prov
+      double precision xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
+     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd,xndxa
+      common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
+     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
+      wissa=0d0
+      lawf=int(d(101))
+      if(lawf.lt.1984) return
+      m=int(d(2))
+      base=c(203)
+      prov=y+.5d0*ssa
+      if(lawf.le.1986) then
+         prov=prov+c(32)
+         base=filing(jstat(m),25000d0,32000d0,25000d0,0d0)
+         if(extnd(17).ne.0d0) base=base*xndxa(lawf)/xndxa(1984)
+      endif
+      call ssbenefits(lawf,m,ssa,prov,base,over,wissa,slope)
+      end
+
 c                                                                               
       double precision function witab(tab,m,n,y,ndx,depadd,law,tol)
       implicit double precision(a-h,o-z)

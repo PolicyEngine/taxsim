@@ -3,14 +3,16 @@ c Ordinary public-charity cash reduces the 50% room for both
 c capital gain property inputs.
       subroutine giftlimit(base,cash,asset,pchar1,pchar2)
       implicit none
-      double precision base,cash,asset,pchar1,pchar2,room
+      double precision base,cash,asset,pchar1,pchar2,room,tight
       pchar1=0d0
       pchar2=0d0
       if(cash.gt..6d0*base) pchar1=1d0
       cash=min(cash,.6d0*base)
       room=max(0d0,.5d0*base-cash)
-      if(asset.gt..3d0*base.and.room.gt..3d0*base) pchar2=1d0
-      if(asset.gt.room.and.room.lt..3d0*base.and.
+c With exactly 20% in cash the 30% limit on property binds.
+      tight=.3d0*base-1d-6
+      if(asset.gt..3d0*base.and.room.ge.tight) pchar2=1d0
+      if(asset.gt.room.and.room.lt.tight.and.
      &   cash.le..5d0*base) pchar1=1d0
       asset=min(asset,.3d0*base,room)
       end

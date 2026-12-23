@@ -612,10 +612,11 @@ c cash limit from 2019, without the federal 2020-21 election.
       argift=cash+asset
       end
 
-c The dividend increment, unless no dividend reached the state.
+c The dividend increment, unless no dividend reached the state or
+c a dependent's income already leaves it out.
       double precision function armill(d)
       implicit none
       double precision d(255)
       armill=0d0
-      if(d(12).ne.0d0) armill=.001d0
+      if(d(12).ne.0d0.and.d(105).le.0d0) armill=.001d0
       end

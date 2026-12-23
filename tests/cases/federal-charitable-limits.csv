@@ -62,3 +62,7 @@ taxsimid,year,state,mstat,page,sage,pwages,psemp,ssemp,mortgage,charcash,charpro
 34,2018,20,1,40,0,40000,0,0,0,26000,0,2
 35,2022,20,1,40,0,40000,0,0,0,10000,14000,2
 36,2017,20,1,40,0,40000,0,0,0,24000,0,2
+# Arkansas dependents. Both rows deduct $60,008.59: 60% of $100,000 plus
+# $8.59, and $59,999 plus $9.59. The $.001 dividend comes off once.
+37,2024,4,8,18,0,100000,0,0,8.59,70000,0,2
+38,2024,4,8,18,0,100000,0,0,9.59,59999,0,2

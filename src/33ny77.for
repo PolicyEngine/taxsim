@@ -1476,7 +1476,7 @@ c Section 606(b) uses exclusive upper bounds. Treat a numerical
 c tie as the exact threshold for the lookup, including $25,000.
             hhagi=agi
             if(law.le.1984) then
-c TSB-M-78(6)I. Use the IT-220 base before the household
+c TSB-M-78(6)I. Add minimum taxable income, before the household
 c credit so the credit cannot affect its own income test.
                pref=d(81)+d(83)+d(88)+d(89)+d(116)
                xtinc=max(0d0,pref-5000d0/sep-statax)

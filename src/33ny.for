@@ -368,10 +368,10 @@ c use Table 2. Separate returns use hhsepny.
       fagi=agiin-dmark*slope
       hhcredny=0d0
       nadd=max(0,ih-1)
+      hagi=anint(100d0*fagi)/100d0
       if(int(extnd(88)).gt.0) then
 c IT-201 rounds federal AGI to the cent through 2011 and to the
 c dollar from 2012. Each statutory band runs "over ... not over".
-         hagi=anint(100d0*fagi)/100d0
 c From 2012 the caller supplies the sum of rounded form lines.
          if(law.ge.2012) hagi=agiin
          if(mst.eq.1) then
@@ -393,18 +393,19 @@ c From 2012 the caller supplies the sum of rounded form lines.
 c Default mode keeps tablki for the base table and flat per-person
 c add-ons so multi-person households do not drift upward inside bands.
          if(mst.eq.1) then
-c At the final limit tablki enters the open-ended zero band.
-c Keep interpolation inside the table and include the endpoint.
+c At the final limit tablki enters the open-ended zero band. Keep
+c interpolation inside the table and include the limit, in whole
+c cents because a sum of cents can land just over it.
             hhcredny=tablki(hhca(1,1,1),9,fagi,d)
-            if(fagi.eq.hhca(1,6,1)) hhcredny=hhca(2,6,1)
+            if(hagi.eq.hhca(1,6,1)) hhcredny=hhca(2,6,1)
          else
             hhcredny=tablki(hhca(1,1,2),9,fagi,d)/isep
-            if(fagi.eq.hhca(1,8,2)) hhcredny=hhca(2,8,2)/isep
-            if(fagi.le.20000d0) then
+            if(hagi.eq.hhca(1,8,2)) hhcredny=hhca(2,8,2)/isep
+            if(hagi.le.20000d0) then
                hhcredny=hhcredny+15d0*nadd
-            elseif(fagi.le.25000d0) then
+            elseif(hagi.le.25000d0) then
                hhcredny=hhcredny+10d0*nadd
-            elseif(fagi.le.32000d0) then
+            elseif(hagi.le.32000d0) then
                hhcredny=hhcredny+5d0*nadd
             else
                hhcredny=0d0

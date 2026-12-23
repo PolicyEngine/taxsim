@@ -461,6 +461,7 @@ c blindness and age exemptions apply to all years
         call look(tab,taxinc,10,n,statax,aif(law),0.0d0,rt,d)                
       else      
         call look(tabt,taxinc,7,n,statax,1.0d0,0.0d0,rt,d) 
+        call mtform(law,tabt,taxinc,statax)
       endif  
       if(mst.eq.2.and.law.le.2023) then                                                         
 c for separate returns , filed combined - code due to MRH
@@ -651,6 +652,8 @@ c        compute separate taxes assuming standard deduction
          else
             call look2(tabt,taxyhs,7,n,taxhs,1.d0,0.d0,rths,d)
             call look2(tabt,taxyws,7,n,taxws,1.d0,0.d0,rtws,d)
+            call mtform(law,tabt,taxyhs,taxhs)
+            call mtform(law,tabt,taxyws,taxws)
          endif
 c        compute separate taxes assuming itemized deductions
          taxyhi = max(0.d0,agih-xitdh-exemph)
@@ -663,6 +666,8 @@ c        compute separate taxes assuming itemized deductions
          else
             call look2(tabt,taxyhi,7,n,taxhi,1.d0,0.d0,rthi,d)
             call look2(tabt,taxywi,7,n,taxwi,1.d0,0.d0,rt,d)
+            call mtform(law,tabt,taxyhi,taxhi)
+            call mtform(law,tabt,taxywi,taxwi)
             if(law.eq.2021) then
 c               call look(tab21,taxyhi,7,n,taxhi,1.d0,0.d0,rt,d)
 c               call look(tab21,taxywi,7,n,taxwi,1.d0,0.d0,rt,d)
@@ -1000,4 +1005,26 @@ c EIC
       if(int(extnd(30)).eq.127) write(8,mt27)
       endif
       return
+      end
+
+      subroutine mtform(law,tab,taxinc,tax)
+c Form 2's tax table multiplies taxable income by the rate and
+c subtracts a whole dollar amount, such as $596 above $18,700 in
+c 2020. Checked in the 2015 to 2023 forms. The lower bands' exact
+c amounts are already whole dollars.
+      implicit none
+      integer law,i
+      double precision tab(2,7),taxinc,tax,sub
+      double precision xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
+     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd
+      common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
+     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
+      if(int(extnd(88)).ne.1.or.law.lt.2015) return
+      if(taxinc.le.tab(1,6)) return
+c 2022's exact amount is $602.50, and the form prints $603.
+      sub=1d-6
+      do 10 i=1,6
+         sub=sub+tab(1,i)*(tab(2,i+1)-tab(2,i))/100d0
+10    continue
+      tax=taxinc*tab(2,7)/100d0-anint(sub)
       end

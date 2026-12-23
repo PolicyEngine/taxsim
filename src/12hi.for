@@ -779,7 +779,7 @@ c     AGI
 c Hawaii does not tax Social Security Benefits and                              
 c some kinds of pensions taxed federally                                        
       agi = c(2) - c(79)                                    
-c HRS 235-2.4(cc). Project business income to N-11 dollars.
+c HRS 235-2.4(cc)
       iyear=int(d(101))+int(extnd(79))
       flate=1d0
       if(iyear.gt.law) then

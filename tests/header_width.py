@@ -68,4 +68,16 @@ assert code == 0 and ",10453.00," in out, (code, out)
 # Trailing empty names, as spreadsheets write them, are still ignored.
 code, out = run(KNOWN + [""] * 60, ROW + [""] * 60)
 assert code == 0 and ",13841.00," in out, (code, out)
-print("header width: 12 checks passed")
+
+# Put the last digit of wages at the limit, then beyond it.
+names = KNOWN[:5] + ["idtl", "pwages"]
+lead = "1,2024,0,1,40,2,"
+row = lead + "30000".zfill(1024 - len(lead))
+for tail in ("", " " * 2048):
+    code, out = run(names, [row + tail])
+    assert code == 0 and ",1616.00," in out, (code, out)
+for extra in (1, 4):
+    long_row = lead + "0" * extra + row[len(lead):]
+    code, out = run(names, [row + "\n" + long_row])
+    assert code != 0 and "Data row 2 is over 1024" in out, (code, out)
+print("header and data width checks passed")

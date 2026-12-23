@@ -882,7 +882,7 @@ c SOI variable post-84, when
       agi = c(2)                                                           
       if(law.eq.2020.and.int(extnd(49)).ne.82)
      &   agi=agi+d(82)-c(78)
-      if(law.eq.2020) agi=agi+c(235)
+      agi=agi+c(235)
 c recomputed federal AGI for NYS EIC                                            
       agieic = agi                                                              
 
@@ -906,10 +906,16 @@ c Chapter 103 of the Laws of 1981 first applies in 1982.
          pensub=min(pension,20000d0)
       endif
       agi=agi-d(22)-pensub
-c Tax Law 612(b)(11) taxed 60% of a 1977 long-term gain and 50% of
-c one from 1978 to 1981 (TSB-M-78(20)I, TSB-M-81(14)I).
-      if(law.eq.1977) agi=agi+c(7)/5d0
-      if(in(law,1978,1981)) agi=agi+c(7)/6d0
+c Tax Law 612(b)(11) adds a tenth of a long-term gain, 1/5 of the
+c 50% federal deduction or 1/6 of the 60% one that began in 1978
+c (TSB-M-78(20)I, TSB-M-81(14)I). Option 79 can pair the years.
+      if(in(law,1977,1981)) then
+         if(d(101).lt.1978) then
+            agi=agi+c(7)/5d0
+         else
+            agi=agi+c(7)/6d0
+         endif
+      endif
       if(law.ge.1984)agi=agi-c(79) 
 
 c Standard Deduction ----------------                                           
@@ -1399,9 +1405,11 @@ c TSB-M-80(11)I), keeping both bases nonnegative.
             if(law.ge.1980) then
                sttax=max(0d0,d(50))
                if(i49.eq.50) sttax=0d0
-               restored=min(sttax,max(0d0,c(168)+sttax))
+               restored=.6d0*min(sttax,max(0d0,c(168)+sttax))
+c Through 1978 the federal amount still includes income tax.
+               if(d(101).lt.1979) restored=sttax
             endif
-            otherp=otherp+max(0d0,c(35)-.6d0*restored)
+            otherp=otherp+max(0d0,c(35)-restored)
          endif
       endif
 c Maximum Tax on personal service income  ONLY for 1978-1986                    
@@ -1503,8 +1511,7 @@ c when the earned income credit itself has phased out.
 c Defer 1978-86 until IT-220 below. Federal AGI replaced New
 c York household gross income in 1987 (TSB-M-87(9)I).
          if(law.ge.1987) then
-            hhagi=fedagi
-            if(law.eq.2020) hhagi=agieic
+            hhagi=agieic
             if(tablemode.and.law.ge.2012) hhagi=agi215
             if(x(4).eq.6.or.x(4).eq.66) then
                hcred=hhsepny(law,hhagi,2+int(d(8)),hhca)

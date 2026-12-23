@@ -243,6 +243,8 @@ c income tax after removing protected Schedule A deductions.
        if(xlin5.gt.0)xitded = max(0.d0,c(24)-d(50)*xlin3/xlin5)         
       endif                                                                     
       if(law.le.1985)xitded = xitded+min(.05*d(65),100.*d(7))             
+      if(law.le.2017.and.c(235).gt.0d0)
+     &   xitded=max(0d0,xitded-c(235))
       if(law.ge.2018.and.law.le.2019) then                                      
 c Itemized Deductions                                                           
          agix = max(0.d0,agi)                                                   
@@ -257,6 +259,7 @@ c (IA 1040 instructions pp. 50, 54).
 c 2019 IA 1040 instructions p. 48 allow federal gifts.
             char=c(23)
          endif
+         if(c(235).gt.0d0) char=max(0d0,char-c(235))
          tmisc=max(0d0,d(63)-.02*agix)
          edical=max(0d0,d(47)+d(48)+d(49)-.1*baseagi)
          casu = max(0.0d0,max(0.0d0,d(61)-100.)-.1*agix)                     
@@ -284,10 +287,10 @@ c Lines 9-13 use mortgage and allowed Form 4952 interest.
 c Lines 14-17. c(23) includes elected 2020-21 cash gifts.
 c IA 1040 line 24 already accounts for federal line 10b in 2020.
          char = c(23)
-         if(law.eq.2020) char = max(0d0,char-c(235))
 c In 2022 cash alone can reach 60% (Pub. 526, Worksheet 2), also
 c after a federal standard trial.
          if(law.eq.2022) char = max(char,min(d(58),.6d0*agix))
+         if(c(235).gt.0d0) char=max(0d0,char-c(235))
 c Line 18 follows Form 4684. As in law87, count d(53) once
 c and keep allowed gambling losses within d(66) on line 19.
          casu = max(0d0,d(61)-100d0-.1d0*agix)

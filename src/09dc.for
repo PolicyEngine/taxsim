@@ -407,8 +407,9 @@ c     &                             .and.d(105).lt.1) then
         dx2 = int(d(9)+d(10))                                             
         if(mst.ne.2) dx2 = int(min(d(9)+d(10),2.0d0))                     
         if(mstd.ne.mst) then
-c Joint credit starts at two exemptions, including the filer.
-          ycr=ylowj(0,law)+xtra(law)*(allow-1d0)
+c Joint table for two exemptions, by age and blindness, then the
+c other dependents.
+          ycr=ylowj(dx2,law)+xtra(law)*(d(8)-1d0)
         else if(mst.eq.2.or.mst.eq.3.or.mst.eq.6) then
           ycr = ylowj(dx2,law)/sep                                              
           ycr = ycr + xtra(law)*allow                                           

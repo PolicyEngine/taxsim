@@ -379,14 +379,12 @@ c    &             150000.,  3750., 200000.,  2500.,   1.e20,     0./
 c     data requ/  9*3200., 14*5200.,                                            
 c    &            9*5200., 7200., 5*7560., 8*8900.,                             
 c    &            9*1000., 500., 11*510.,2*524./                                
-      data alms /9*30000.0d0,6*33750.0d0,3*35750.0d0,40250.0d0,                 
+      data alms /7*30000.0d0,8*33750.0d0,3*35750.0d0,40250.0d0,
      &11*33750.0d0,54300.0d0,  70300.0d0/                                       
-      data almm /9*40000.0d0,6*45000.0d0,3*49000.0d0,58000.0d0,                 
+      data almm /7*40000.0d0,8*45000.0d0,3*49000.0d0,58000.0d0,
      &11*45000.0d0,84500.0d0, 109400.0d0/                                       
-      data almphs /2*112500.0d0,155000.0d0,27*112500.d0,120700.0d0,             
-     & 500000.0d0/                                                              
-      data almphm /2*150000.0d0,155000.0d0,27*150000.d0,160900.0d0,             
-     &1000000.0d0/                                                              
+      data almphs /30*112500.d0,120700.0d0,500000.0d0/
+      data almphm /30*150000.d0,160900.0d0,1000000.0d0/
       mst = int(d(2))                                                      
       if(mst.eq.5) mst=1  
       mar = int(sorm(mst,1.0d0,2.0d0))                                          
@@ -1215,9 +1213,9 @@ c AMTI already leaves out the state refund.
           phsout = .25d0*max(0.0d0,alminy-almphs(law))
           alminy = alminy-max(0.0d0,alms(law)-phsout)
         else
-c A separate return has half the joint amounts. From 1990 it also
+c A separate return has half the joint amounts. From 1989 it also
 c adds a quarter of AMTI over the income where they run out.
-          if(sep.eq.2.and.law.ge.1990) alminy = alminy+
+          if(sep.eq.2.and.law.ge.1989) alminy = alminy+
      &       min(almm(law)/2,.25d0*max(0d0,
      &       alminy-almphm(law)/2-2*almm(law)))
           phsout = .25d0*max(0.0d0,alminy-almphm(law)/sep)

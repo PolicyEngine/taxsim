@@ -328,6 +328,7 @@ c
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)                      
       common /alm/ almsp,almr1,almr2                                            
       common/comexe/isexe,agevars,depvars,ispuf
+      common/amtsepa/amtadd
       common /newshr/                                                           
      &tax,agi,zbr,divall,fullcg,  capgn,capded,schede,coeff,retlim,             
      1iralim,ira,kghlim,keogh,ltg, dislim,adjust,drugs,hins,edical,             
@@ -906,8 +907,10 @@ c need to be adjusted
 
 c "d start here for update
 c Separate return: additional income 1990 +                                     
+      amtadd=0d0
       if(sepret.eq.2) then
-         alminy = alminy + min(almspr,.25*max(0.0d0,alminy-amtsp))    
+         amtadd = min(almspr,.25*max(0.0d0,alminy-amtsp))
+         alminy = alminy+amtadd
       endif
       if(almnpx.eq.1.0d0) alminy=max(0.0d0,alminy)                         
       if(extnd(68).ne.0) alminy = max(0.0d0,alminy + extnd(68))                 

@@ -1,1 +1,1 @@
-From 2022, Massachusetts counts a short-term loss once in the no-tax and limited income tests and keeps the credit at the upper limit.
+From 2022, Massachusetts counts a short-term loss once in the no-tax and limited income tests and keeps the credit at the upper limit. State adjusted gross income (`v32`) rises by up to $2,000 on these returns.

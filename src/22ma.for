@@ -1173,13 +1173,14 @@ c before exemptions. A Part B loss cannot offset either.
          agi = agi+max(0d0,xl35)+dxl19
       endif
 
-c Section 5(a). Ignore the dividend marker only at the limits.
-      testagi = anint((agi-agimill(int(d(101))))*100d0)/100d0
+c Section 5(a). Test and tax whole cents, without the .001 dividend.
+c 1d-7 keeps an exact half cent of tax from rounding down.
+      testagi = wcent(agi-agimill(int(d(101))),d)
       if(s.eq.1) then
          if(testagi.le.8000d0)then
             ntscr=pretax                                                       
          else if(testagi.le.14000d0) then
-            txcr=max(0.0d0,pretax - .1*(agi -8000d0))                     
+            txcr=max(0d0,pretax-.1d0*(testagi-8000d0)-1d-7)
          endif                                                                 
       else if(s.eq.2) then                                                     
          numdep = int(d(8))                                                 
@@ -1193,7 +1194,8 @@ c Section 5(a). Ignore the dividend marker only at the limits.
          if(testagi.le.ntsr+numdep*1000d0) then
             ntscr=pretax
          else if(testagi.le.licrr+numdep*1750d0) then
-             txcr=max(0.0d0,pretax-0.1*(agi - ntsr - numdep*1000.))
+            txcr=max(0d0,pretax-1d-7-
+     &           .1d0*(testagi-ntsr-numdep*1000d0))
          endif                                                                 
       endif                                                                     
       taxbc=pretax

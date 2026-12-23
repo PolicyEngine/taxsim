@@ -191,9 +191,10 @@ c Federal Tax deduction for years =<2000
 c      pcn = 1                                                                  
 c      fded=(max(0.0d0,c(1)+d(34)-d(44))) * pcn                      
 c      if(c(2).gt.0.0d0) pcn=twn(agi/c(2),0.0d0,1.0d0)                
+c c(77) already includes the minimum tax.
       if(law.le.2000)                                                           
      & fded = max(0.0d0,c(77)-c(58)+d(34)+d(39)+d(42)        
-     &-c(59)+c(70))                                                   
+     &-c(59))                                                   
 c      fded = max(0.0d0,fded) * pcn                                             
                                                                                 
 c Tax before credits for years 1977-1986                                        
@@ -462,8 +463,10 @@ c  they will see it is profitable to give to education.
 c alternate tax calculation  Form 37-S (Short form) 1981-2000                   
 c The majority of taxpayers will benefit by using Form 37-S                     
       if(law.ge.1981.and.law.le.2000) then                                      
-c        fedtax = max(0.0d0,c(52))*pcn                                     
-        fedtax = c(52)                                                     
+c Form 37-S includes the alternative minimum tax. The federal
+c add-on minimum tax, c(63), ended after 1982.
+        fedtax = c(52)+c(70)
+        if(law.le.1982) fedtax = fedtax+c(63)
         tax2 = alt(law)*fedtax
         if(tax2.lt.statax) then                                                 
           statax = tax2

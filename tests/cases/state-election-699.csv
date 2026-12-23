@@ -75,4 +75,4 @@ taxsimid,year,state,mstat,page,pwages,mortgage,idtl,sage,swages,charcash,proptax
 # Wisconsin counts cash and property gifts together up to 50% of AGI,
 # $10,000 of the $15,000 here. Row 56 stays below the standard deduction.
 56,2024,50,1,40,20000,0,2,0,0,9000,0,0,0,0,0,0,6000
-57,2024,50,1,40,20000,6000,2,0,0,9000,0,0,0,0,0,0,6000
+57,2024,50,1,40,20000,4000,2,0,0,9000,0,51,1,0,0,0,6000

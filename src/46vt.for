@@ -12,7 +12,7 @@
 c Form IN-111 lines 4-6 also set the IN-112 medical threshold.
       subroutine vtdeductions(d,c,law,agi,exemp,stded)
       implicit none
-      integer law,col
+      integer law,col,mstsurv
       double precision d(255),c(255),agi,exemp,stded,filing
       double precision amounts(5,2018:2025)
 c Columns are single/MFS, joint, HOH, age/blind and exemption.
@@ -27,9 +27,12 @@ c Each filing status is indexed separately in the IN-111 chart.
      & 7400,14850,11100,1200,5100,
      & 7650,15300,11450,1250,5300/
 
-      col=int(filing(int(d(2)),1.,2.,3.,1.))
+      col=int(filing(mstsurv(int(d(2))),1.,2.,3.,1.))
       stded=amounts(col,law)+amounts(4,law)*(d(9)+d(10))
       exemp=amounts(5,law)*c(68)
+c 32 V.S.A. 5811(21)(C)(i) gives a surviving spouse one more, for the
+c deceased spouse. So does line 5b of the 2018 form.
+      if(mstsurv(int(d(2))).eq.5) exemp=exemp+amounts(5,law)
 c 2019 Act 71 sec. 2. Subtract IN-111 line 6 from federal
 c Schedule A line 4 only if the federal return itemizes.
 c Use c(20) for the filed amount, including option 79 with
@@ -214,6 +217,8 @@ c brackets:  0.,33950.,82250.,171550.,372950.
      &            185.0d0, .10d0,   1.e20, .0d0/                                
 c                                                                               
       mst = int(d(2))                                                        
+c Joint rates for surviving spouses, but joint-only limits stay put.
+      if(law.ge.2001) mst = mstsurv(mst)
       agi = c(2)
       sep = 1                                  
       gcred=0d0                                 
@@ -643,6 +648,7 @@ c This is confusing
      3 276850d0, 7.60d0,  3861.50d0,        1d20,8.75d0,  7045.28d0/
 
       mst = int(d(2))                                                        
+      mst = mstsurv(mst)
       agi = c(2)
       sep = 1                                  
       gcred=0d0                                 

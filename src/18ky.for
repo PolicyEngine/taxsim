@@ -540,13 +540,19 @@ c interpolation at the inclusive Schedule ITC dollar amount.
 c 2019-2020 Income Gap Tax Credit for taxpayers who are eligible for Family tax 
 c and have family size of three or less                                         
              gapcr = 0.d0                                                       
-             if((law.ge.2019.and.law.le.2020).and.famcr.gt.0.d0) then           
-                if(num.eq.1) gapcr=tablki(gap1,11,agimod/aiff1(law),d)         
-                if(num.eq.2) gapcr=tablki(gap2,11,agimod/aiff2(law),d)         
-                if(num.ge.3) gapcr=tablki(gap3,11,agimod/aiff3(law),d)         
+             if(in(law,2019,2020).and.famcr.gt.0d0) then
+                if(num.eq.1) gapcr=tablki(gap1,11,agimod/aiff1(law),d)
+                if(num.eq.2) gapcr=tablki(gap2,11,agimod/aiff2(law),d)
+                if(num.eq.3) gapcr=tablki(gap3,11,agimod/aiff3(law),d)
+c Between the scaled table's top and the annual limit, keep the
+c last row's credit, as perc does above.
+                if(gapcr.eq.0d0.and.agimod.gt.1.27d0*fpl) then
+                   if(num.eq.1) gapcr=gap1(2,10)
+                   if(num.eq.2) gapcr=gap2(2,10)
+                endif
              endif
-             credit = credit + famcr + chcr + gcred + gapcr                     
-             statax = max(0.0d0,statax - famcr - chcr)
+             credit=credit+famcr+chcr+gcred+gapcr
+             statax=max(0d0,statax-famcr-chcr-gapcr)
          elseif(law.ge.2024) then
              do ii=1,11
                 fam(1,ii)=fam24(num,ii,law)

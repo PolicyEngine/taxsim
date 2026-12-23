@@ -262,11 +262,14 @@ c This preserves the 7.215% rounding tie at 26% of 27.75%.
 c Federal marginal tax includes credits outside the RI base.
         fedrate=c(72)
 c Once credits use up the tax, c(72) lacks the rate before them.
-c Option 79 can pair these laws with a federal year after 2000.
-        if(d(101).ge.1998d0) fedrate=fedrate-c(114)
+        if(in(int(d(101)),1998,2000)) then
+           fedrate=fedrate-c(114)
+           if(spent) fedrate=rtpre
+        endif
+c Option 79 can reach the 2021 child credit and the rebates.
+        if(int(d(101)).eq.2021) fedrate=fedrate-c(114)
         if(in(int(d(101)),2020,2021).and.extnd(22).eq.0d0)
      &     fedrate=fedrate-c(187)
-        if(spent.and.in(int(d(101)),1998,2023)) fedrate=rtpre
         rt=rate(law)*(fedrate/100d0)
 
 c tax before credits less foreign tax credit, credit for child and dependent    

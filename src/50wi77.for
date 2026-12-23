@@ -41,13 +41,6 @@ c     real farmreg(2,9), farmsep(2,9)
       dimension tab06s(2,4), tab06j(2,4)                                        
       dimension tab07s(2,6), tab07j(2,6)                                        
       dimension tab08s(2,5), tab08j(2,5)                                        
-      dimension tab09s(2,5), tab09j(2,5)                                        
-      dimension tab13s(2,4), tab13j(2,4)                                        
-      dimension tab14s(2,4), tab14j(2,4),aif14(2014:2018)                       
-      dimension tab19s(2,4), tab19j(2,4)                                        
-      dimension tab20s(2,4), tab20j(2,4)                                        
-      dimension tab21s(2,4), tab21j(2,4)                                        
-      dimension tab22s(2,4), tab22j(2,4)                                        
                                                                                 
                                                                                 
       dimension reach(1979:2022), teach(1979:2022), rmax(1979:2022)             
@@ -65,7 +58,6 @@ c Tuiexp,aiftui from Tuition Expense Worksheet (Form SB)
 c max child care expense from Federal 2441                        
       data chexp/750.0d0,1500.0d0,2250.0d0,8*3000.0d0/                          
       data aif98/1.0d0,1.016d0/                                                 
-      data aif14/1.0d0,1.017d0,1.019d0,1.03d0,1.05d0/                           
       data aif19/1.0d0/                                                         
 c Standard deduction table                                                      
       data aifst/                                                               
@@ -154,46 +146,6 @@ c
       data tab08j/                                                              
      &     1000.0d0, 4.40d0, 13000.0d0, 4.60d0 ,  27000.0d0, 6.150d0,           
      &   193950.0d0, 6.50d0,     1.e20, 6.75d0/                                 
-      data tab09s/                                                              
-     &    10220.0d0, 4.60d0, 20440.0d0, 6.150d0, 153280.0d0, 6.50d0,            
-     &   225000.0d0, 6.75d0,     1.e20, 7.750d0/                                
-      data tab09j/                                                              
-     &    13300.0d0, 4.60d0, 27000.0d0, 6.150d0, 199300.0d0, 6.50d0,            
-     &   292500.0d0, 6.75d0,     1.e20, 7.750d0/                                
-      data tab13s/                                                              
-     &    10750.0d0, 4.40d0, 21490.0d0, 5.840d0, 236600.0d0, 6.27d0,            
-     &        1.e20, 7.650d0/                                                   
-      data tab13j/                                                              
-     &    14330.0d0, 4.40d0, 28650.0d0, 5.840d0, 315460.0d0, 6.27d0,            
-     &        1.e20, 7.650d0/                                                   
-      data tab14s/                                                              
-     &    10910.0d0, 4.0d0, 21820.0d0, 5.840d0, 240190.0d0, 6.27d0,             
-     &        1.e20, 7.650d0/                                                   
-      data tab14j/                                                              
-     &    14540.0d0, 4.0d0, 29090.0d0, 5.840d0, 320250.0d0, 6.27d0,             
-     &        1.e20, 7.650d0/                                                   
-      data tab19s/                                                              
-     &    11760.0d0, 3.86d0,23520.0d0, 5.040d0, 258950.0d0, 6.27d0,             
-     &        1.e20, 7.650d0/                                                   
-      data tab19j/                                                              
-     &    15680.0d0, 3.86d0,31360.0d0, 5.040d0, 345270.0d0, 6.27d0,             
-     &        1.e20, 7.650d0/                                                   
-      data tab20s/                                                              
-     &    11970.0d0, 3.54d0,23930.0d0, 4.650d0, 263480.0d0, 6.27d0,             
-     &        1.e20, 7.650d0/                                                   
-      data tab20j/                                                              
-     &    15960.0d0, 3.54d0,31910.0d0, 4.650d0, 351310.0d0, 6.27d0,             
-     &        1.e20, 7.650d0/                                                   
-      data tab21s/                                                              
-     &    12120.0d0, 3.54d0,24250.0d0, 4.650d0, 266930.0d0, 5.3d0,              
-     &        1.e20, 7.650d0/                                                   
-      data tab21j/                                                              
-     &    16160.0d0, 3.54d0,32330.0d0, 4.650d0, 355910.0d0, 5.3d0,              
-     &        1.e20, 7.650d0/                                                   
-      data tab22s/
-     &12760.d0,3.54d0,25520.d0,4.65d0,280950d0,5.30d0,1.d20,7.65d0/
-      data tab22j/
-     &17010.d0,3.54d0,34030.d0,4.65d0,374600d0,5.30d0,1.d20,7.65d0/
                                                                               
 c                                                                               
       data dept77/                                                              
@@ -990,64 +942,8 @@ c  joint filing not allowed pre-86
          call look(tab08j,taxy,5,n,stat,1.0d0,0.0d0,rt,d)                    
          statax = stat/sep                                                      
         endif                                                                   
-      else if(law.ge.2009.and.law.le.2012) then                                 
-        if(mst.eq.1.or.mst.eq.4.or.mst.eq.7) then                               
-         call look(tab09s,taxinc,5,n,statax,1.0d0,0.0d0,rt,d)                
-        else                                                                    
-         taxy = taxinc*sep                                                      
-         call look(tab09j,taxy,5,n,stat,1.0d0,0.0d0,rt,d)                    
-         statax = stat/sep                                                      
-        endif                                                                   
-      else if(law.eq.2013) then                                                 
-        if(mst.eq.1.or.mst.eq.4.or.mst.eq.7) then                               
-         call look(tab13s,taxinc,4,n,statax,1.0d0,0.0d0,rt,d)                
-        else                                                                    
-         taxy = taxinc*sep                                                      
-         call look(tab13j,taxy,4,n,stat,1.0d0,0.0d0,rt,d)                    
-         statax = stat/sep                                                      
-        endif                                                                   
-      else if(law.ge.2014.and.law.le.2018) then                                 
-        if(mst.eq.1.or.mst.eq.4.or.mst.eq.7) then                               
-         call look(tab14s,taxinc,4,n,statax,aif14(law),0.0d0,rt,d)           
-        else                                                                    
-         taxy = taxinc*sep                                                      
-c inna 04.30.2018 do not change to ,-d(2),                                   
-         call look(tab14j,taxy,4,n,stat,1.0d0,0.d0,rt,d)                     
-         statax = stat/sep                                                      
-        endif                                                                   
-      else if(law.eq.2019) then                                                 
-        if(mst.eq.1.or.mst.eq.4.or.mst.eq.7) then                               
-         call look(tab19s,taxinc,4,n,statax,1.0d0,0.0d0,rt,d)                
-        else                                                                    
-         taxy = taxinc*sep                                                      
-         call look(tab19j,taxy,4,n,stat,1.0d0,0.d0,rt,d)                     
-         statax = stat/sep                                                      
-        endif                                                                   
-      else if(law.eq.2020) then                                                 
-        if(mst.eq.1.or.mst.eq.4.or.mst.eq.7) then
-         call look(tab20s,taxinc,4,n,statax,1.d0,0.0d0,rt,d)                
-        else                                                                    
-         taxy = taxinc*sep                                                      
-         call look(tab20j,taxy,4,n,stat,1.d0,0.d0,rt,d)                     
-         statax = stat/sep                                                      
-        endif
-
-      else if(law.eq.2021) then                                                 
-        if(mst.eq.1.or.mst.eq.4.or.mst.eq.7) then
-         call look(tab21s,taxinc,4,n,statax,1.d0,0.0d0,rt,d)                
-        else                                                                    
-         taxy = taxinc*sep                                                      
-         call look(tab21j,taxy,4,n,stat,1.d0,0.d0,rt,d)                     
-         statax = stat/sep                                                      
-        endif                                                                   
-      else if(law.eq.2022) then                                                 
-        if(mst.eq.1.or.mst.eq.4.or.mst.eq.7) then
-         call look(tab22s,taxinc,4,n,statax,1.d0,0.0d0,rt,d)                
-        else                                                                    
-         taxy = taxinc*sep                                                      
-         call look(tab22j,taxy,4,n,stat,1.d0,0.d0,rt,d)                     
-         statax = stat/sep                                                      
-        endif                                                                   
+      else
+        call wirates(d,law,statax)
       endif                                                                     
       if(law.eq.1979)statax=statax-min(statax*.16,900.0d0)                      
 c 10% surtax in 1983                                                            
@@ -1325,8 +1221,7 @@ c capital gain subtraction
           alminy = alminy-max(0.0d0,almm(law)-phsout)                           
         endif                                                                   
 c amt -tentative minimum tax                                                    
-        amt = max(0.0d0,alminy*.065 - statax)                                   
-        statax = statax + amt                                                   
+        amt = alminy*.065
       endif                      
 
 c alternative minimum tax through 2018                                          

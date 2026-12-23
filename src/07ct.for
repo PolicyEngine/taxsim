@@ -203,11 +203,14 @@ c CT-1040 Table E, inclusive separate-return AGI limits for ptcb.
       gcred=0
       amtplus=0d0
       mst=d(2)
-      mst1=mst124(mst)
+c Keep the original pension and Social Security indexes.
+      mj=mst
+      if(mst.eq.4.and.mstsurv(mst).eq.5) mj=2
+      mst1=mst124(mj)
       if(mst.eq.3.or.mst.eq.6) mst1=3
       mst2=mst2a(mst)
       mst4=mst4a(mst)
-      mst5=mst5a(mst)
+      mst5=mst5a(mj)
 
 c Strip TAXSIM's synthetic $.001 dividend marker before thresholds.
       mill=0d0
@@ -313,11 +316,11 @@ c Taxable Income
       taxinc=agi-exemp
       
 c Tax Before Credits
-      if(int(d(2)).eq.4) then 
+      if(mj.eq.4) then
          hohinc=taxinc/1.6d0
          call look(tab24,hohinc,7,n,regtax,1d0,1d0,rt,d)
          regtax=1.6d0*regtax
-      elseif(int(d(2)).eq.2) then
+      elseif(mj.eq.2) then
          taxin2=taxinc/2.d0
          call look(tab24,taxin2,7,n,regtax,1d0,1d0,rt,d)
          regtax=regtax*2.d0
@@ -327,7 +330,7 @@ c Tax Before Credits
 c Addbacks of tax savings from lower initial rates (CT-1040 Tables C-D)
 c https://www.cga.ct.gov/current/pub/chap_229.htm#sec_12-700
 c https://www.cga.ct.gov/2025/TOB/H/PDF/2025HB-07272-R00-HB.PDF
-      if(int(d(2)).eq.4) then
+      if(mj.eq.4) then
          exc1=max(0d0,recagi-pobrk1a(1,4))
          recap1=twn(ceil(exc1/4000d0)*40d0,0d0,400d0)
          exc2=max(0d0,recagi-168000d0)
@@ -336,7 +339,7 @@ c https://www.cga.ct.gov/2025/TOB/H/PDF/2025HB-07272-R00-HB.PDF
          recap3=twn(ceil(exc3/8000d0)*140d0,0d0,4200d0)
          exc4=max(0d0,recagi-800000d0)
          recap4=twn(ceil(exc4/8000d0)*80d0,0d0,720d0)
-      elseif(int(d(2)).eq.2) then
+      elseif(mj.eq.2) then
          exc1=max(0d0,recagi-100500d0)
          recap1=twn(ceil(exc1/ 5000d0)* 50d0,0d0, 500d0)
          exc2=max(0d0,recagi-210000d0)

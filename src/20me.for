@@ -91,7 +91,9 @@ c    *** missing values for 85, 86 and 89: guessed
       data child/
      & 9*.15d0,.16d0,.2d0,15*.25d0,3*.215d0,18*.25d0,.25d0,
      5 .25d0/                 
-      mst = int(d(2))                                                        
+      mst = int(d(2))
+c Section 5113 gives survivors joint schedules from 1987.
+      if(law.ge.1987) mst=mstsurv(mst)
       sep = 1                                                                   
       credit=0.d0
       if(mst.eq.3.or.mst.eq.6) sep = 2                                          
@@ -440,11 +442,14 @@ c 36 MRSA 5219-II includes property tax paid on the home.
          base=ptfcb(law)
 c 36 MRSA 5219-KK includes homestead tax in the benefit base.
          ptax=d51+.15d0*d(160)
-         if(law.ge.2017) then 
-           if(mst.eq.4.and.d(8).eq.1.d0) base=base*1.31d0
-           if(mst.eq.4.and.d(8).gt.1.d0) base=base*1.62d0
-           if(mst.eq.2.and.d(8).eq.0.d0) base=base*1.31d0
-           if(mst.eq.2.and.d(8).ge.1.d0) base=base*1.62d0
+         if(law.ge.2017) then
+c In 2017 the base still counts actual exemptions.
+           mp=int(d(2))
+           if(law.ge.2018.and.mst.ne.mp) mp=2
+           if(mp.eq.4.and.d(8).eq.1.d0) base=base*1.31d0
+           if(mp.eq.4.and.d(8).gt.1.d0) base=base*1.62d0
+           if(mp.eq.2.and.d(8).eq.0.d0) base=base*1.31d0
+           if(mp.eq.2.and.d(8).ge.1.d0) base=base*1.62d0
          elseif(in(law,2014,2016)) then
            if(mst.ne.1.and.d(7)+d(8).le.2.d0) base=base*1.3/sep
            if(mst.ne.1.and.d(7)+d(8).gt.2.d0) base=base*1.6/sep
@@ -479,7 +484,9 @@ c 2016+ refundable Sales Tax Fairness Credit ,not separate (STFC)
       poamt=0d0       
       if((law.ge.2016).and.nexem.gt.0.and.nmst.gt.0)                            
      & then                                                                     
-         nexem = min(nexem,4) 
+         nexem = min(nexem,4)
+c From 2018 the joint credit table starts at two exemptions.
+         if(law.ge.2018.and.mst.ne.int(d(2))) nexem=min(nexem+1,4)
          exc=max(0d0,tis-sft(nmst,law))           
         if(exc.gt.0d0) then 
             step=nmsta(1,nmst)
@@ -741,11 +748,6 @@ c Count restored inputs only if they enter those adjustments.
      &      scale=scale+abs(d(213))
       endif
       stol=64d0*epsilon(1d0)*scale
-c The reader maps a surviving spouse with a child to head
-c of household. Use the joint schedules in 1987 and 1988.
-      if(in(law,1987,1988).and.isexe.and.d(2).eq.4d0) then
-         if(x(4).eq.5d0) d(2)=5d0
-      endif
       if(law.le.2021) then
          call metax77(d,c,statax,law,beforeSS,basetol,stol,tis)
       else
@@ -787,7 +789,7 @@ c guessed xmp,child,xitd,pended
       data ptfcb/2200.d0,2300d0,2450d0,2550d0/
 
       dimension m124a(7)                                                  
-      data m124a/1,3,1,2,1,1,1/
+      data m124a/1,3,1,2,3,1,1/
 
       data ptfca/
      2 1000.d0,1500.d0,1.d0, 1000d0,1500d0,1d0,
@@ -825,7 +827,7 @@ c Schedule 2, line 5. Medical and dental expenses are separate.
       data xitmax/31150,33200,35250,36300/
 
       data xmp/4450,4700,5000,5150/
-      mst = int(d(2))                                                        
+      mst=mstsurv(int(d(2)))
       sep = 1                                  
       gcred=0                                 
       credit=0.d0
@@ -907,6 +909,7 @@ c Property tax credit (Line numbers from 2025 Form ptfc)
 c Assume renter pays own utilities.
       if(sep.eq.1) then 
          m124=m124a(mst)
+         if(d(2).eq.5d0) m124=1
          numd=min(2,int(d(8)))
          x5a=d(160)
          x5c=0
@@ -960,7 +963,7 @@ c 2016+ refundable Sales Tax Fairness Credit ,not separate (STFC)
          ichild=max(0d0,c(68)-d(7))
          if(mst.eq.4) then
             stfcmax=sfcr(min(3,max(ichild,1)),law)
-         elseif(mst.eq.2) then
+         elseif(mst.eq.2.or.(mst.eq.5.and.d(2).eq.4d0)) then
             stfcmax=sfcr(min(3,ichild+1),law)
          else
             stfcmax=sfcr(0,law)

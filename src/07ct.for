@@ -69,6 +69,8 @@ c Use federal-year dollars and restore the federal return.
                flate=xndxa(iyear)/xndxa(law)
                fd(11:99)=d(11:99)*flate
                fd(111:199)=d(111:199)*flate
+               fd(211:216)=d(211:216)*flate
+               fd(224)=d(224)*flate
             endif
             saved=fed
             soasdi=foasdi

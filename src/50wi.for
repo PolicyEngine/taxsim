@@ -353,7 +353,7 @@ c Itemized Deduction Tax Credit
 c Schedule 1 line 2 includes Schedule A investment interest.
       health=c(20)
       if(d(254).eq.1) health=c(230)
-      gifts=giftded(d,c)
+      gifts=max(0d0,giftded(d,c)-c(235))
       xitded=max(0d0,health+gifts+d(56)+c(236)-stded)
       xitcrd=.05*xitded
 

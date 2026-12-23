@@ -205,6 +205,7 @@ mstax77	25ms.for
 motax	26mo.for
 motax22	26mo.for
 motax77	26mo.for
+precapmo	26mo.for
 mtalloc	27mt.for
 mttax	27mt.for
 mttax24	27mt.for
@@ -246,6 +247,7 @@ ny215	33ny77.for
 ny215round	33ny77.for
 ny215se	33ny77.for
 ny215sum	33ny77.for
+nybrackets	33ny77.for
 nytax12	33ny77.for
 nytax21	33ny77.for
 nytax22x	33ny77.for

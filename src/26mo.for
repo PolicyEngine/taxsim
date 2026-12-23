@@ -260,13 +260,7 @@ c              MO-A line 9 logic
          else if(law.ge.1993) then
 c Form MO-A, 1995-2017. The 1995 instructions (page 6) date
 c the reduced income tax below from tax year 1993.
-c A sales tax election leaves line 8 zero. Remove only income
-c tax, reduced by its share of the federal Pease limitation.
-            xnet=0d0
-            if(c(208).eq.0d0.and.c(215).eq.c(217)) then
-               xnet=c(215)
-               if(c(35).gt.0d0) xnet=xnet*(1d0-c(34)/c(35))
-            endif
+            xnet=precapmo(c)
          endif
          if(law.ge.1993) then
 c MO-A lines 2-6. Employee FICA plus SE tax less the federal
@@ -423,6 +417,18 @@ c  changed for new accounting of prop tax
       if(int(extnd(30)).eq.126) write(*,mo26)
       return                                                                    
       end                                                                       
+      double precision function precapmo(c)
+c Before 2018 Schedule A separates property tax. Exclude sales
+c tax and reduce income tax by its share of the section 68 cut.
+      implicit double precision(a-h,o-z)
+      dimension c(255)
+      precapmo=0d0
+      if(c(208).eq.0d0.and.c(215).eq.c(217)) then
+         precapmo=c(215)
+         if(c(35).gt.0d0) precapmo=precapmo*(1d0-c(34)/c(35))
+      endif
+      end
+
       subroutine motax(d,c,statax,law)
       implicit double precision(a-h,o-z)
       dimension d(255),c(255)
@@ -651,7 +657,9 @@ c Match federal SALT after option 49 to distinguish sales tax.
          saltinc = d(50)
          if(int(extnd(49)).ne.51) saltinc = saltinc+d(51)
          if(int(extnd(49)).ne.54) saltinc = saltinc+d(54)
-         if(d(50).gt.0.d0.and.c(208).eq.0.d0.and.
+         if(d(101).lt.2018) then
+            xnet=precapmo(c)
+         else if(d(50).gt.0.d0.and.c(208).eq.0.d0.and.
      &      int(extnd(49)).ne.50.and.
      &      abs(asalt-saltinc).le.
      &      1d-6*max(1d0,abs(asalt))) then

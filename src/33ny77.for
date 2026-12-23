@@ -1,13 +1,28 @@
-      subroutine nytax12(law,mri,agi,ti,taxinc,scale,statax,rt)
+      subroutine nybrackets(law,brk,bps)
       implicit double precision(a-h,o-z)
-      common /psubr/ dummy(13),extnd(0:100)
-      double precision nyratio
-      dimension brk(7,3,2012:2017),bps(8,2017:2020)
-      dimension add12(7,2012:2020)
+      dimension brk(7,3),bps(8),indexed(7,3,2012:2017)
+      dimension rates(8,2017:2021)
+      dimension cut87(7,3),cut88(6,3),cut89(4,3),cut95(3,3)
+      dimension cut97(4,3)
+c Only the table brackets are needed before 2012. TSB-M-87(10)I
+c pp. 2-3 and Summary of 1995-96 Tax Provisions, Table V.
+      data cut87/
+     & 1000,3000,5000, 7000, 9000,11000,14000,
+     & 1200,3400,5600, 7800,10000,12400,15400,
+     & 1700,5000,8300,11700,15000,18300,23300/
+      data cut88/
+     & 3000, 5100, 7300, 9400,12400,17000,
+     & 3800, 6000, 8300,10500,13600,18300,
+     & 6000,10200,14600,18800,24800,34000/
+      data cut89/5500,8000,11000,13000,7500,11000,15000,17000,
+     &          11000,16000,22000,26000/
+      data cut95/6500,9500,12500,9000,14000,19000,13000,19000,25000/
+      data cut97/ 8000,11000,13000,20000,11000,15000,17000,30000,
+     &           16000,22000,26000,40000/
 c IT-201-I New York State rate schedules, 2012-2017. Each year
 c lists single/separate, head of household, then joint/widow(er).
-c The 2017 thresholds hold through 2020.
-      data brk/
+c The first five 2017 cutpoints hold through 2021.
+      data indexed/
      &  8000,11000,13000,20000, 75000,200000,1000000,
      & 12000,16500,19500,30000,100000,250000,1500000,
      & 16000,22000,26000,40000,150000,300000,2000000,
@@ -26,12 +41,46 @@ c The 2017 thresholds hold through 2020.
      &  8500,11700,13900,21400, 80650,215400,1077550,
      & 12800,17650,20900,32200,107650,269300,1616450,
      & 17150,23600,27900,43000,161550,323200,2155350/
-c Rates in basis points for 2012-17, 2018, 2019 and 2020.
-      data bps/
+c Rates in basis points for 2012-17, then 2018-21.
+      data rates/
      & 400,450,525,590,645,665,685,882,
      & 400,450,525,590,633,657,685,882,
      & 400,450,525,590,621,649,685,882,
-     & 400,450,525,590,609,641,685,882/
+     & 400,450,525,590,609,641,685,882,
+     & 400,450,525,590,597,633,685,965/
+
+      brk=65000
+      bps=0
+      if(law.eq.1987) then
+         brk=cut87
+         bps=(/200,300,400,500,600,700,800,875/)
+      elseif(law.eq.1988) then
+         brk(1:6,:)=cut88
+         bps(1:6)=(/300,400,500,600,700,800/)
+         bps(7)=837.5d0
+      elseif(law.eq.1995) then
+         brk(1:3,:)=cut95
+         bps(1:3)=(/455,555,655/)
+         bps(4)=759.375d0
+      elseif(law.le.1996) then
+         brk(1:4,:)=cut89
+         bps(1:4)=(/400,500,600,700/)
+         bps(5)=787.5d0
+         if(law.eq.1996) bps(5)=712.5d0
+      elseif(law.le.2011) then
+         brk(1:4,:)=cut97
+         bps(1:5)=(/400,450,525,590,685/)
+      else
+         brk=indexed(:,:,min(law,2017))
+         bps=rates(:,max(law,2017))
+      endif
+      end
+
+      subroutine nytax12(law,mri,agi,ti,taxinc,scale,statax,rt)
+      implicit double precision(a-h,o-z)
+      common /psubr/ dummy(13),extnd(0:100)
+      double precision nyratio
+      dimension brk(7,3),bps(8),add12(7,2012:2020)
 c Line 6 recapture amounts by year. Worksheets 4, 7 and 10
 c list the joint, single/separate and head amounts respectively.
       data add12/
@@ -47,31 +96,30 @@ c list the joint, single/separate and head amounts respectively.
 
 c Use AGI and TI without the dividend marker for thresholds and
 c fractions. Apply the rates to TAXSIM's reported taxable income.
-      ib=min(law,2017)
-      ir=max(law,2017)
+      call nybrackets(law,brk,bps)
 c Worksheets 1, 5 and 8 start at the fifth head-of-household
 c cutpoint. The other starts are the filer's own cutpoints.
-      start=brk(5,2,ib)
+      start=brk(5,2)
       bottom=0d0
       base=0d0
       do i=1,7
-         upper=brk(i,mri,ib)
+         upper=brk(i,mri)
          if(ti.le.upper) exit
-         base=base+(upper-bottom)*bps(i,ir)
+         base=base+(upper-bottom)*bps(i)
          bottom=upper
       enddo
-      rt=bps(i,ir)/1d4
+      rt=bps(i)/1d4
       base=base/1d4
 c Each printed schedule base rounds cumulative tax once. Line 39
 c uses the schedule from $65,000 or on any worksheet. Preserve
-c the continuous approximation below the schedule.
+c the continuous approximation in default mode.
       if(int(extnd(88)).eq.1.and.(agi.gt.start.or.ti.ge.65000))
      &   base=anint(base)
       statax=base+(taxinc-bottom)*rt
       if(agi.le.start) return
 
-      cutoff=brk(6,mri,ib)
-      top=brk(7,mri,ib)
+      cutoff=brk(6,mri)
+      top=brk(7,mri)
       if(agi.gt.top) then
 c Worksheets 4, 7 and 10 take precedence regardless of income
 c on line 2. Each line 6 tier includes its upper endpoint.
@@ -79,7 +127,7 @@ c on line 2. Each line 6 tier includes its upper endpoint.
          k=8
          if(mri.eq.3) then
             add=add12(1,law)
-            if(ti.gt.brk(5,3,ib)) add=add12(2,law)
+            if(ti.gt.brk(5,3)) add=add12(2,law)
             if(ti.gt.cutoff) add=add12(3,law)
          elseif(mri.eq.1) then
             add=add12(4,law)
@@ -95,9 +143,9 @@ c Worksheets 3, 6 and 9.
          if(mri.eq.3) add=add12(2,law)
          if(mri.eq.1) add=add12(4,law)
          if(mri.eq.2) add=add12(6,law)
-      elseif(mri.eq.3.and.ti.gt.brk(5,3,ib)) then
+      elseif(mri.eq.3.and.ti.gt.brk(5,3)) then
 c Worksheet 2.
-         start=brk(5,3,ib)
+         start=brk(5,3)
          k=6
          add=add12(1,law)
       else
@@ -109,7 +157,7 @@ c Worksheets 1, 5 and 8.
 
 c Line 3 stops at start + $50,000. Within the window nyratio
 c rounds line 7 or 9 to four decimal places only under option 88.
-      flat=taxinc*(bps(k,ir)/1d4)
+      flat=taxinc*(bps(k)/1d4)
       if(agi.ge.start+50000d0) then
          statax=flat
       else
@@ -297,7 +345,7 @@ c At zero original wages retain TAXSIM's equal split.
       ny215se=ny215se/100d0
       end
 
-      subroutine ny215(d,c,extnd,credit,fagi)
+      subroutine ny215(d,c,extnd,credit,fagi,law,tabagi,claim)
 c IT-215-I (2021) pp. 2-3 and IT-201-I pp. 3, 14. Form each
 c income line before rounding it to a whole dollar.
       implicit none
@@ -307,7 +355,9 @@ c income line before rounding it to a whole dollar.
       double precision seded,fedded,filing,eblf,other,gross,width
       double precision income,excess,ss,sscale,limit,rent
       double precision earned,eicf,start,earnmid,highmid
-      integer mtr,i49,k,iyr
+      double precision tabagi
+      logical claim
+      integer mtr,i49,k,iyr,law
       common/xcom/x
       common/mtrstep/fdiff,mtr
       step=0d0
@@ -352,6 +402,7 @@ c limits and option 86), UI and NY's recomputed Form 461 amount.
       line(10)=v(20)+v(72)
       line(11)=c(8)
       line(14)=c(78)
+      if(law.eq.2020) line(14)=v(82)
       other=v(24)+v(224)
       line(16)=other+c(226)
       line(18)=(c(17)-fedded)+seded
@@ -363,6 +414,16 @@ c limits and option 86), UI and NY's recomputed Form 461 amount.
      &                                +abs(v(213))
       scale(16)=abs(v(24))+abs(v(224))
       scale(18)=abs(c(17)-fedded)+abs(seded)
+
+c IT-201 lines 1-18. For the state table, the subtraction lines
+c cancel the refund and taxable Social Security. Round each other
+c income line before adding. Only IT-215 needs the benefit below.
+      tabagi=-ny215round(line(18),scale(18))
+      do k=1,16
+         if(k.ne.4.and.k.ne.15)
+     &      tabagi=tabagi+ny215round(line(k),scale(k))
+      enddo
+      if(.not.claim) return
 
 c IRC 86. Compute taxable benefits from unrounded income, using
 c the federal exclusion (including option 17). With a binding
@@ -451,7 +512,10 @@ c tax rates for NY State Tax
       dimension tb04m(2,7), tb04s(2,7), tb04h(2,7)                              
       dimension tab06m(2,5), tab06s(2,5), tab06h(2,5)                           
       dimension tab09m(2,7), tab09s(2,7), tab09h(2,7)                           
-      double precision dbasis(255),nyagi,nyti
+      double precision dbasis(255),nyagi,nyti,nytable
+      double precision agilim(2012:2017)
+      logical tablemode
+      data agilim/100000,102900,104600,106200,106950,107650/
       dimension tab21m(2,10), tab21s(2,10), tab21h(2,10),tab21(2,10)            
       dimension tab22(2,9,3),tab23(2,9,3)                                                                          
       dimension ed(2001:last),perc(2001:last)
@@ -1001,6 +1065,19 @@ c     marital status for tax rates schedules
       if(mst.eq.1.or.mst.eq.3.or.mst.eq.6)mri=1                                 
       if(mst.eq.4.or.mst.eq.7)mri=2                                             
       if(mst.eq.2.or.mst.eq.5)mri=3                                             
+      tablemode=in(law,1987,2021).and.int(extnd(88)).eq.1
+      if(tablemode.or.in(law,2012,2020)) then
+c Exclude the synthetic dividend from the worksheet amounts so
+c exact thresholds stay in the lower tier.
+         call nyagibasis(d,c,law,agi,agieic,divoff,fagi,
+     &                   nyagi,fscale)
+c Split income can leave a few bits above an exact threshold.
+         scale=fscale+abs(agieic-agi)
+         tol=64d0*epsilon(1d0)*scale
+         nyti=max(0d0,nyagi-deduc-exemp)
+         if(abs(nyagi-anint(nyagi)).le.tol) nyagi=anint(nyagi)
+         if(abs(nyti-anint(nyti)).le.tol) nyti=anint(nyti)
+      endif
 c     The state maximum tax rates were reduced year by year                     
       do 998 i=1,15                                                             
       do 997 j=1,2                                                              
@@ -1111,18 +1188,6 @@ c     The state maximum tax rates were reduced year by year
        if(mri.eq.3)                                                             
      &  call look(tab09m,taxinc,7,n,statax,1.0d00,0.0d0,rt,d)                
       else if(in(law,2012,2020)) then
-c Exclude the synthetic dividend from the worksheet amounts so
-c exact thresholds stay in the lower tier. Use a copy because
-c nyagibasis deflates some inputs when state law years differ.
-         dbasis=d
-         call nyagibasis(dbasis,c,law,agi,agieic,divoff,fagi,
-     &                   nyagi,fscale)
-c Split income can leave a few bits above an exact threshold.
-         scale=fscale+abs(agieic-agi)
-         tol=64d0*epsilon(1d0)*scale
-         nyti=max(0d0,nyagi-deduc-exemp)
-         if(abs(nyagi-anint(nyagi)).le.tol) nyagi=anint(nyagi)
-         if(abs(nyti-anint(nyti)).le.tol) nyti=anint(nyti)
          call nytax12(law,mri,nyagi,nyti,taxinc,scale,statax,rt)
       else if(law.eq.2021) then                                                 
        do 2022 i = 1,2                                                          
@@ -1263,6 +1328,41 @@ c tax computation worksheet 6
       elseif(law.ge.2023) then
          call nytax23(agi,taxinc,mri,statax,tab23)
       endif
+      childless21=.false.
+      if(law.eq.2021.and.sep.eq.1) childless21=numlt(19,d).eq.0
+      filed215=childless21.and.extnd(88).eq.1d0
+      if(tablemode.and.law.ge.2012) then
+         call ny215(d,c,extnd,eitc,agi215,law,tabagi,filed215)
+      endif
+c New York State Tax Table. Preserve the schedule rate in rt and
+c the high-AGI worksheets. IT-201 requires whole dollars from 2012,
+c so line 33 meets the AGI limit in whole dollars.
+      if(tablemode) then
+         agicap=100000d0
+         limit=65000
+         if(law.le.1988) limit=50000
+         if(law.ge.2012) then
+            agicap=agilim(min(law,2017))
+            if(int(d(101)).eq.law) then
+               tabagi=tabagi-anint(pensub)
+            else
+c With another federal year, round the total once.
+               tabagi=anint(nyagi)
+            endif
+            nyti=tabagi-anint(deduc)-anint(exemp)
+         else
+            tabagi=nyagi
+         endif
+         if(nyti.lt.limit.and.
+     &      (law.le.1990.or.tabagi.le.agicap)) then
+c Single and separate share column 1. Use the joint column for
+c qualifying surviving spouses even if converted to heads.
+            mtbl=1
+            if(mst.eq.4.or.mst.eq.7) mtbl=3
+            if(mst.eq.2.or.mst.eq.5.or.int(x(4)).eq.5) mtbl=2
+            statax=nytable(law,mtbl,nyti)
+         endif
+      endif
 c IT-201 line 52 tax on the joint family adjustment
       famtax = 0.                                                               
       if(famded.gt.0)                                                           
@@ -1368,10 +1468,6 @@ c     household credit: not refundable.
       hcred=0.                                                                  
 c IT-201 line 40 uses the same line 19a as IT-215, including
 c when the earned income credit itself has phased out.
-      childless21=.false.
-      if(law.eq.2021.and.sep.eq.1) childless21=numlt(19,d).eq.0
-      filed215=childless21.and.extnd(88).eq.1d0
-      if(filed215) call ny215(d,c,extnd,eitc,agi215)
       fedagi = c(2)                                                        
       if(int(d(105)).ne.1) then                                              
          if(law.ge.1978.and.law.le.1985) then                                    

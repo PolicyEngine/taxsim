@@ -1834,25 +1834,28 @@ c the rebate is in v40, as in nytax for 2022 and later
          h=.false.
          j=.false.
       endif
-c IT-201-I pp. 52-57. rin includes both ends. At a shared
+c IT-201-I pp. 52-57. Test the limits in whole cents, which drops
+c TAXSIM's $.001 dividend. rin includes both ends. At a shared
 c taxable income limit the first matching worksheet wins.
-      wkst1=j.and.agi.gt.107650.and.agi.le.25d6.and.taxinc.le.161550
-      wkst2=j.and.rin(agi,16155d1,25d6).and.rin(taxinc,16155d1,3232d2)
-      wkst3=j.and.rin(agi,3232d2,25d6).and.rin(taxinc,3232d2,215535d1)        
-      wkst4=j.and.rin(agi,2155350d0,25d6).and.rin(taxinc,215535d1,5d6)                                
-      wkst5=j.and.rin(agi,5d6,25d6).and.taxinc.gt.5d6
-      wkst6=j.and.agi.gt.25d6
+      agx=anint(agi*100d0+1d-4)/100d0
+      tix=anint(taxinc*100d0+1d-4)/100d0
+      wkst1=j.and.agx.gt.107650.and.agx.le.25d6.and.tix.le.161550
+      wkst2=j.and.rin(agx,16155d1,25d6).and.rin(tix,16155d1,3232d2)
+      wkst3=j.and.rin(agx,3232d2,25d6).and.rin(tix,3232d2,215535d1)
+      wkst4=j.and.rin(agx,2155350d0,25d6).and.rin(tix,215535d1,5d6)
+      wkst5=j.and.rin(agx,5d6,25d6).and.tix.gt.5d6
+      wkst6=j.and.agx.gt.25d6
      
-      wkst7=s.and.agi.gt.107650.and.agi.le.25d6.and.taxinc.le.215400
-      wkst8=s.and.rin(agi,2154d2,25d6).and.rin(taxinc,2154d2,107755d1)
-      wkst9=s.and.rin(agi,1077550d0,25d6).and.rin(taxinc,107755d1,5d6)
-      wkst10=s.and.rin(agi,5d6,25d6).and.taxinc.gt.5d6
-      wkst11=s.and.agi.gt.25d6
-      wkst12=h.and.agi.gt.107650.and.agi.le.25d6.and.taxinc.le.269300
-      wkst13=h.and.rin(agi,2693d2,25d6).and.rin(taxinc,2693d2,161645d1)
-      wkst14=h.and.rin(agi,161645d1,25d6).and.rin(taxinc,161645d1,5d6)
-      wkst15=h.and.rin(agi,5d6,25d6).and.taxinc.gt.5d6
-      wkst16=h.and.agi.gt.25d6
+      wkst7=s.and.agx.gt.107650.and.agx.le.25d6.and.tix.le.215400
+      wkst8=s.and.rin(agx,2154d2,25d6).and.rin(tix,2154d2,107755d1)
+      wkst9=s.and.rin(agx,1077550d0,25d6).and.rin(tix,107755d1,5d6)
+      wkst10=s.and.rin(agx,5d6,25d6).and.tix.gt.5d6
+      wkst11=s.and.agx.gt.25d6
+      wkst12=h.and.agx.gt.107650.and.agx.le.25d6.and.tix.le.269300
+      wkst13=h.and.rin(agx,2693d2,25d6).and.rin(tix,2693d2,161645d1)
+      wkst14=h.and.rin(agx,161645d1,25d6).and.rin(tix,161645d1,5d6)
+      wkst15=h.and.rin(agx,5d6,25d6).and.tix.gt.5d6
+      wkst16=h.and.agx.gt.25d6
  
       a6=-9
       excess=-9
@@ -1903,13 +1906,13 @@ c taxable income limit the first matching worksheet wins.
           if(agi.ge.25050000) then                                           
               statax = .109d0*taxinc                                 
           else                                                             
-              if(taxinc.le.161550) then 
+              if(tix.le.161550) then
                   a6=474
-              elseif(taxinc.le.323200) then 
+              elseif(tix.le.323200) then
                   a6=1056
-              elseif(taxinc.le.2155350) then 
+              elseif(tix.le.2155350) then
                   a6=2736
-              elseif(taxinc.le.5d6) then
+              elseif(tix.le.5d6) then
                   a6=63086
               else
                   a6=95586
@@ -1959,11 +1962,11 @@ c taxable income limit the first matching worksheet wins.
           if(agi.ge.25050000) then
               statax=.109d0*taxinc
           else
-              if(taxinc.le.215400) then
+              if(tix.le.215400) then
                   a6=526
-              elseif(taxinc.le.1077550) then
+              elseif(tix.le.1077550) then
                   a6=1646
-              elseif(taxinc.le.5d6) then
+              elseif(tix.le.5d6) then
                   a6=31817
               else
                   a6=64317
@@ -2013,11 +2016,11 @@ c taxable income limit the first matching worksheet wins.
            if(agi.ge.25050000) then 
                statax=.109d0*taxinc
            else
-               if(taxinc.le.269300) then
+               if(tix.le.269300) then
                    a6=742
-               elseif(taxinc.le.1616450) then
+               elseif(tix.le.1616450) then
                    a6=2143
-               elseif(taxinc.le.5d6) then
+               elseif(tix.le.5d6) then
                    a6=47403
                else
                    a6=79903

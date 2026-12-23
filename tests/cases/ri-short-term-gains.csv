@@ -73,7 +73,7 @@ taxsimid,year,state,mstat,page,pwages,dividends,stcg,ltcg,proptax,idtl,opt1,opt1
 39,2006,40,1,40,269450,0,0,0,150000,2,88,1
 # Taxable income of exactly zero is zero, although TAXSIM adds a $.001 dividend.
 # 40: 100100 - 93344 - 3456 - 3300. The form gives (100100 - 37700)*6.5% = 4056.
-# 41 has $600 more taxable income, so Part 2 applies.
+# 41 has $600 less property tax, so it has taxable income and Part 2 applies.
 40,2006,40,1,40,60100,0,0,40000,93344,2,88,1
 41,2006,40,1,40,60100,0,0,40000,92744,2,88,1
 42,2006,40,1,40,60100,0,0,40000,96800,2,30,1
@@ -86,3 +86,8 @@ taxsimid,year,state,mstat,page,pwages,dividends,stcg,ltcg,proptax,idtl,opt1,opt1
 # RI-6251 applies: (100050 - 51650)*6.5% = 3146.
 46,2006,40,2,40,100050,0,0,0,23768,2,0,0
 47,2006,40,2,40,100050,0,0,0,23768,2,88,1
+# Taxable income of $.0045 is $.00: 100100.70 - 93344.65 - 3300 - 3456.0455.
+# The form gives (100100.70 - 37700)*6.5% = 4056.05. In 49 it is $.01, so Part
+# 2 applies: 22400.70*6.5% + 40000*5% = 3456.05.
+48,2006,40,1,40,60100.70,0,0,40000,93344.65,2,88,1
+49,2006,40,1,40,60100.70,0,0,40000,93344.64,2,88,1

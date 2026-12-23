@@ -425,7 +425,8 @@ c 2011 -- the elimination of AMT
 c Form RI-6251 is for filers with a federal minimum tax: RI-1040
 c instructions, line 9, 2003-10, and 44-30-2.6(c). Test it, and
 c taxable income below, in whole cents: TAXSIM's $.001 dividend can
-c leave a fraction of a cent where the return has zero.
+c leave a fraction of a cent where the return has zero. The dividend
+c moves this tax by less than $.0001, so it stays in here.
       if(law.ge.2003.and.law.le.2010.and.c(70).ge..005d0) then
         exclnt = max(0.0d0, excl(nfile,law)/sep -                               
      &   .25*max(0.0d0,c(69) - phase(nfile,law)/sep))                      
@@ -441,8 +442,11 @@ c no Part 2. The default departs from the form on purpose, to stay
 c smooth: it keeps the 5 percent rate there. For one filer in 2006 the
 c form gives 4049.50 and the default 3449.50 (rows 28 and 33 of
 c tests/cases/ri-short-term-gains.csv).
+c Take the dividend out of taxable income before that test. The 1d-4
+c keeps an exact half cent, which the dividend's state tax lowers.
+        clean=taxinc-(c(2)-cleanfagi(d,c))+1d-4
         if(ltg.gt.0d0.and.
-     &     (taxinc.ge..005d0.or.int(extnd(88)).ne.1)) then
+     &     (clean.ge..005d0.or.int(extnd(88)).ne.1)) then
            amtg=min(ltg,alminy)
            room=min(taxinc,brack(nfile,law)/sep)-max(0d0,taxinc-ltg)
            room=max(0d0,room)

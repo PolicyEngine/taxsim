@@ -6,7 +6,7 @@
      &rcred,refcrd,taxinh,taxinw,stath,statw
       if(law.ge.2024) then
          call cttax24(d,c,statax,law)
-      elseif(law.lt.2017.or.c(70).le.0d0) then
+      elseif(law.lt.2013.or.c(70).le.0d0) then
          call cttax77(d,c,statax,law)
       else
 c Get CT-1040 line 6 without the historical AMT calculation.

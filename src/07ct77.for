@@ -648,7 +648,8 @@ c Its strict comparison must include each exact upper endpoint.
                ptc(1,19+i)=limits(4,indx)+500*i
             enddo
             ptc(1,29)=1d20
-            ptcagi=nearest(recagi,-1d0)
+c A sum of cents can land just over a limit.
+            ptcagi=recagi-1d-6
             credp=tablki(ptc,29,ptcagi,d)
          elseif(mst.eq.4.or.mst.eq.7) then
             ptc(1,:)=ptch(:)
@@ -723,19 +724,6 @@ c             amt=max(min(xln12*.19,xprefs*.05)-inctax,0.0d0)
 c amcred - Adjusted Net Connecticut Minimum Tax Credit since 1994               
 c line 7 Form CT-1040 in 1994                                                   
              amcred = min(xln12*.19,max(-amt,0.0d0))                
-             if(law.gt.2012) then                                               
-              d22 = d(22)                                                    
-              d(22) = 0.d0                                                   
-              call nlaw(d,law)                                               
-              d(22) = d22
-              tamt = c(88) + c(89)                                    
-              amt1 = .19*(tamt - d(163))                                     
-              amt2 = .055*c(69)                                            
-              amtfin = min(amt1,amt2)                                           
-              amt = max(0.d0,amtfin-statax)
-              amcred = 0d0
-              call nlaw(d,law)                                                    
-             endif                                                              
            endif                                                                
          else                                                                   
            amt=0.                                                               

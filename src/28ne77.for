@@ -720,7 +720,8 @@ c less the state and local income taxes actually deducted.
             if(int(extnd(49)).ne.50) xitded=max(0d0,xitded-d(50))
          elseif(law.le.2017) then
 c Federal limits can leave less than the full state tax.
-            xitded = max(0d0,c(24)-d(50))*c(26)
+c Only income taxes come off. Keep an elected sales tax.
+            xitded=max(0d0,c(24)-merge(0d0,d(50),c(208).gt.0d0))*c(26)
          else                                                                    
             salt = d(50) + d(51)
             xitm = max(0.d0, c(24)-min(10000.d0/sep,salt))
@@ -739,12 +740,24 @@ c aged and dependent filers. Follow law87 for surviving spouses.
             stded=filing(mst,2530.,3740.,2530.,1870.)
          elseif(law.le.2017) then
             stded = c(3)
-c Neb. Rev. Stat. 77-2716.01(2)(b)-(c), Form 1040N lines 6-10.
-c Exclude property and vehicle taxes. Federal itemizers may
-c still choose the indexed basic and age or blindness amounts.
-            if(in(law,2008,2010)) then
-               stded=stded-c(242)-c(243)
-               if(c(26).gt.0.and.c(244).gt.0d0) stded=c(244)
+c Neb. Rev. Stat. 77-2716.01(2)(b)-(c), Form 1040N line 6.
+c Exclude property and vehicle taxes.
+            if(in(law,2008,2010)) stded=stded-c(242)-c(243)
+c LB1234 (1988) sec. 2, Form 1040N line 10. Federal itemizers
+c get the greater of the standard and itemized amounts. The
+c itemized trial clears c(3), so take the basic and age or
+c blindness amounts from c(244). Years without it keep c(3).
+            if(c(26).gt.0d0) then
+               if(c(244).gt.0d0) stded=c(244)
+c LB355 (2004) and LB367 (2007). From 2003 the state amount is
+c the limit when option 79 pairs it with a later federal year.
+               fedyr=int(d(101))
+               if(law.ge.2003.and.fedyr.gt.law) then
+                  nfed=int(filing(mstsurv(mst),1.,2.,3.,2.))
+                  basic=zbrack(nfed,law)/sep
+                  extra=zbrack(nfed,fedyr)/sep-basic
+                  stded=max(stded-extra,min(stded,basic))
+               endif
             endif
          else                                                                    
             stded = st(nfile,law)/sep+addst(nfile,law)*nblind                    

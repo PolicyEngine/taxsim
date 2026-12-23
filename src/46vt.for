@@ -30,6 +30,9 @@ c Each filing status is indexed separately in the IN-111 chart.
       col=int(filing(mstsurv(int(d(2))),1.,2.,3.,1.))
       stded=amounts(col,law)+amounts(4,law)*(d(9)+d(10))
       exemp=amounts(5,law)*c(68)
+c 32 V.S.A. 5811(21)(C)(i) gives a surviving spouse one more, for the
+c deceased spouse. So does line 5b of the 2018 form.
+      if(mstsurv(int(d(2))).eq.5) exemp=exemp+amounts(5,law)
 c 2019 Act 71 sec. 2. Subtract IN-111 line 6 from federal
 c Schedule A line 4 only if the federal return itemizes.
 c Use c(20) for the filed amount, including option 79 with

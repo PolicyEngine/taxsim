@@ -353,8 +353,8 @@ with one personal exemption for the filer. Limits the law raises only for
 a joint return stay at the unmarried amount, such as the child credit
 threshold. A state calculation uses the joint amount where the state's law
 or form gives it to a surviving spouse, and otherwise treats the return as
-head of household. Some earlier years haven't been checked against the
-state's own form
+head of household, or as single where the state's law says so. Some
+earlier years haven't been checked against the state's own form
 ([#820](https://github.com/PolicyEngine/taxsim/issues/820)).
 `mstat=5` without a dependent stops the run.
 

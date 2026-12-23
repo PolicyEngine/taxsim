@@ -56,7 +56,7 @@ c               s        hoh      joint
      1         21350.d0,32000.d0,42700.d0,
      2         21850.d0,32800.d0,43700.d0,
      3         23300d0,34950d0,46600d0,
-     4         24558d0,36837d0,49116d0,
+     4         24750d0,37100d0,49500d0,
      5         25450d0,38200d0,50950d0/
 c                 s      1dep   2dep   3+deps                                      
       data sfcr/  100.d0,140.d0,160.d0,180.d0,                                  
@@ -67,7 +67,7 @@ c                 s      1dep   2dep   3+deps
      1            130.d0,180.d0,205.d0,235.d0,
      2            130.d0,185.d0,210.d0,240.d0,                                  
      3            140.d0,200.d0,225.d0,255.d0,
-     4            150d0,210d0,237d0,270d0,                                  
+     4            150d0,210d0,240d0,270d0,
      5            155d0,215d0,250d0,280d0/                                  
 c Maximum Allowable Deduction from Maine Schedule 1S line P2
       data pended/14*6000.d0,8*10000.d0,25000d0,30000d0,45864d0,
@@ -91,9 +91,8 @@ c    *** missing values for 85, 86 and 89: guessed
       data child/
      & 9*.15d0,.16d0,.2d0,15*.25d0,3*.215d0,18*.25d0,.25d0,
      5 .25d0/                 
-      mst = int(d(2))
-c Section 5113 gives survivors joint schedules from 1987.
-      if(law.ge.1987) mst=mstsurv(mst)
+c Section 5113 gives survivors joint rates and deductions.
+      mst=mstsurv(int(d(2)))
       sep = 1                                                                   
       credit=0.d0
       if(mst.eq.3.or.mst.eq.6) sep = 2                                          
@@ -161,7 +160,8 @@ c Standard Deductions and Exemptions
         else if(mst.eq.2.or.mst.eq.5) then                                      
 c PL 1985 c. 535, sec. 15. See the 1986-87 schedules.
            cap=2900d0
-           if(law.ge.1986) cap=3100d0
+           if(law.eq.1984) cap=3000d0
+           if(law.ge.1985) cap=3100d0
            stded=twn(.16d0*agi,2100d0,cap)
         elseif(mst.eq.3.or.mst.eq.6) then                                       
            stded=twn(.16*agi,1100.0d0,1400.0d0)                                   
@@ -272,7 +272,7 @@ c the itemized amount for Maine.
          if(c(26).gt.0d0) fedfloor=xitded+c(83)
          if(agi-fedfloor.le.agitol+err*abs(fedfloor)) taxinc=0d0
       endif                                                                     
-      if(law.le.1985) then
+      if(law.le.1983) then
           tab=tab77
           if(law.eq.1978) then                                                  
              tab(2,3) = 3.5                                                     
@@ -286,21 +286,10 @@ c the itemized amount for Maine.
              tab(2,5) = 6.85                                                    
              tab(2,6) = 7.96                                                    
              tab(2,7) = 9.16                                                    
-          else if(law.eq.1984) then                                             
-             tab(2,2) = 1.975                                                   
-             tab(2,3) = 2.95                                                    
-             tab(2,4) = 5.75                                                    
-             tab(2,5) = 6.85                                                    
-             tab(2,6) = 7.92                                                    
-             tab(2,7) = 9.14                                                    
-          else if(law.eq.1985) then                                             
-             tab(2,3) = 2.9                                                     
-             tab(2,4) = 5.6                                                     
-             tab(2,5) = 6.75                                                    
-             tab(2,6) = 7.88                                                    
-             tab(2,7) = 9.1                                                     
-          endif                                                                 
+          endif
          texp=filing(mst,1.,2.,1.5,1.)
+c PL 1977 c. 686 first gives heads a schedule in 1978.
+         if(law.eq.1977) texp=filing(mst,1.,2.,1.,1.)
 c LOOK compares directly. At a lower bound, clamp only the
 c lookup excess to zero. Test in dollars before status scaling.
          tinc=taxinc/texp
@@ -316,16 +305,11 @@ c lookup excess to zero. Test in dollars before status scaling.
 c ---------------------------------------------------                           
 c    Extra Tax                                                                  
       amt=0.                                                                    
-      if(c(70).gt.0.) then                                                 
-       if(law.le.1985) then                                                     
-          amt=.15*max(0.0d0,c(70)-c(28))                              
-       else if (law.ge.1986.and.law.le.1990) then                               
-          amt=max(0.0d0,.03*c(69)-statax)                                  
-       else if (law.ge.1991.and.law.le.2011) then                               
-c The Maine minimum tax on individuals is eliminated for tax years beginning aft
-          amt=.27*max(0.0d0,c(70)-c(28))                              
-       endif                                                                    
-      endif                                                                     
+      if(law.le.1985) then
+         if(c(70).gt.0d0) amt=.15d0*max(0d0,c(70)-c(28))
+      elseif(law.le.2011.and.extnd(50).le.0d0) then
+         amt=max(0d0,meminimum()-statax)
+      endif
       iratax=0.0d0                                                              
       if(law.ge.1986)iratax=.15*d(42)                                        
       statax=statax+amt+iratax                                                  
@@ -566,6 +550,77 @@ c dependents or minimum-tax filers. Keep tax before credits.
       pcred=pcred+ptfc    
       if(int(extnd(30)).eq.120) write(*,me20)
       return                                                                    
+
+      contains
+c Maine minimum before the offset for regular Maine tax.
+      double precision function meminimum()
+      integer ifed
+      double precision income,low,excluded,exempt,split,phase
+      double precision base,tentative,extra,ordinary,gain,pref
+      double precision room,cheap,high
+      ifed=int(d(101))
+      income=c(69)
+c PL 1985 c. 691. Law79 saves the exemption in slot 62.
+      if(law.le.1990) then
+         exempt=c(40)
+         if(ifed.lt.1987) exempt=c(62)
+         meminimum=.03d0*max(0d0,income-exempt)
+         return
+      endif
+      excluded=c(79)
+      if(law.ge.2000) excluded=excluded+y5t+y5s
+      split=175000d0/sep
+c PL 2003 cc. 479 and 673 freeze the pre-2003 exemption law.
+      if(law.ge.2003) then
+         if(law.ge.2004) income=income-excluded
+         exempt=filing(mst,35750.,49000.,35750.,24500.)
+         if(law.ge.2005)
+     &      exempt=filing(mst,33750.,45000.,33750.,22500.)
+         phase=filing(mst,112500.,150000.,112500.,75000.)
+         exempt=max(0d0,exempt-.25d0*max(0d0,income-phase))
+         if(law.ge.2004) then
+            base=max(0d0,income-exempt)
+            meminimum=.07d0*base+.006d0*max(0d0,base-split)
+            return
+         endif
+      endif
+c PL 1991 c. 591. Use tentative tax even without federal AMT.
+c Statax preserves the rate in c(99) when scaling dollars.
+      meminimum=0d0
+      if(income.le.0d0) return
+      if(ifed.lt.1997) then
+         tentative=c(98)*c(99)
+         if(ifed.ge.1993.and.c(98).gt.split)
+     &      tentative=tentative-3500d0/sep
+      else
+         tentative=c(88)+c(89)
+      endif
+      if(law.eq.2003) then
+c Keep any smaller federal child limit. Only tax the portion
+c of the exemption difference actually used against income.
+         extra=max(0d0,min(income,c(40))-exempt)
+         ordinary=c(98)
+         if(c(15).gt.0d0.and.ifed.ge.1997) then
+c Law87 saves eligible gains in c(139). Fill the remaining
+c gain bands first, using the 2003 Schedule D low-rate room.
+            gain=min(extra,max(0d0,c(139)-c(98)))
+            low=filing(mst,28400.,56800.,38050.,28400.)
+            pref=max(0d0,c(139)-c(138))
+            room=max(0d0,low-max(0d0,c(29)-pref)-c(98))
+            cheap=min(gain,room,max(0d0,pref-c(98)))
+            high=min(gain,max(0d0,pref-c(98)))-cheap
+            tentative=tentative+.05d0*cheap+.15d0*high
+     &               +.25d0*(gain-cheap-high)
+            extra=extra-gain
+            ordinary=max(0d0,c(98)-c(139))
+         endif
+         tentative=tentative+.26d0*extra
+     &      +.02d0*max(0d0,extra-max(0d0,split-ordinary))
+      endif
+c Allocate tentative tax in proportion to taxable AMTI.
+      meminimum=.27d0*tentative*
+     &          max(0d0,min(1d0,1d0-excluded/income))
+      end function meminimum
       end                                                                       
 c Express excess dollars in worksheet steps. Resolve ties in
 c dollars, keeping all real fractional excess.
@@ -808,13 +863,13 @@ c               s        hoh      joint
       data sft/                                      
      2         21850.d0,32800.d0,43700.d0,
      3         23300d0,34950d0,46600d0,
-     4         24558d0,36837d0,49116d0,
+     4         24750d0,37100d0,49500d0,
      5         25450d0,38200d0,50950d0/
 c                 s      1dep   2dep   3+deps                                      
       data sfcr/                                  
      2            130.d0,185.d0,210.d0,240.d0,                                  
      3            140.d0,200.d0,225.d0,255.d0,
-     4            150d0,210d0,237d0,270d0,                                  
+     4            150d0,210d0,240d0,270d0,
      5            155d0,215d0,250d0,280d0/                                  
 
       dimension penmax(2022:last)
@@ -1202,9 +1257,15 @@ c See doc/maine/me-rates.md. Use each new bracket at equality.
       dimension tab90(3,3,1989:1990),tab91(2,4,3),rate91(5)
       dimension tab15(2,2,3,2015:2025),rate15(3),rate16(3)
       dimension bounds(7),bases(4),rates(8)
-      dimension tab87(7,3,1986:1987),tab88(3,3)
-c Indexed schedules 1-3, 1986 and 1987 (PL 1987 c. 430).
+      dimension tab87(7,3,1984:1987),tab88(3,3)
+c Indexed schedules 1-3, PL 1983 c. 571 through PL 1987 c. 430.
       data tab87/
+     & 2000,4200,6200, 8300,10400,15600,25000,
+     & 3200,6200,9400,12500,15600,23400,37500,
+     & 4200,8300,12500,16700,20800,31300,50000,
+     & 2000,4300,6300, 8500,10600,15900,25000,
+     & 3300,6300,9600,12700,15900,23900,37500,
+     & 4300,8500,12700,17000,21200,31900,50000,
      & 2000,4400,6400, 8600,10800,16100,25000,
      & 3300,6400,9700,12900,16100,24300,37500,
      & 4400,8600,12900,17300,21500,32400,50000,
@@ -1280,7 +1341,7 @@ c 2013-15 share the same schedule. Each pair is cutoff, base.
          bounds(:4)=tab91(1,:,j)
          if(exact) bases=tab91(2,:,j)
          rates(:5)=rate91
-      elseif(law.eq.1986.or.law.eq.1987) then
+      elseif(law.ge.1984.and.law.le.1987) then
          n=7
          bounds=tab87(:,j,law)
          rates=(/1d0,2d0,3d0,6d0,7d0,8d0,9.2d0,10d0/)
@@ -1307,7 +1368,7 @@ c Keep fractional cents of tax for the marginal-rate calculation.
          if(taxinc-bounds(i).lt.-tol) exit
 c As in LOOK, accumulate completed bands continuously by
 c default. Exact schedules use printed bases, or a whole
-c dollar per completed bracket in 1986-90 and 1993-2012.
+c dollar per completed bracket in 1984-90 and 1993-2012.
          width=bounds(i)-bottom
          if(.not.exact) then
             base=base+width*(rates(i)/100d0)

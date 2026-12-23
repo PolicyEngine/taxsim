@@ -106,9 +106,8 @@ c separate amount stayed at $4,750 when the joint amount rose.
      &   2*1400.0d0/                                                            
       data oldm /                                                               
      &    2*950.0d0,2*1000.0d0,2*1050.0d0,2*1100.0d0/
-c search google for "rhode island recalculated inflation adjusted amount" 
-c divide top threshold by 125000                            
-      data ptr/                                                                 
+c Largest property tax relief credit.
+      data ptr/
      &    2*150.d0, 5*175.d0, 13*200.d0,  9*250.d0, 8*300.d0,                    
      &      305.d0,   320.d0,    335.d0,    350.d0,   365.d0,                    
      &      385.d0,   400.d0,    415.d0,    600.d0,   675.d0,
@@ -260,7 +259,9 @@ c Convert federal percentage points to a fraction first.
 c This preserves the 7.215% rounding tie at 26% of 27.75%.
 c Federal marginal tax includes credits outside the RI base.
         fedrate=c(72)
-        if(in(int(d(101)),1998,2000)) fedrate=fedrate-c(114)
+c c(72) lacks the phase-out once credits use up the tax.
+        if(in(int(d(101)),1998,2000).and.c(114).gt.0d0)
+     &     fedrate=max(fedrate-c(114),c(66)+c(118))
         if(in(int(d(101)),2020,2021).and.extnd(22).eq.0d0)
      &     fedrate=fedrate-c(187)
         rt=rate(law)*(fedrate/100d0)

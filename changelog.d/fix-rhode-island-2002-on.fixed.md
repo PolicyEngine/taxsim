@@ -1,1 +1,1 @@
-Correct Rhode Island income tax brackets, property tax relief, itemized deductions, surviving spouse treatment and reported bracket rates.
+Rhode Island: corrects the 2002–10 tax brackets, the property tax relief credit's income bands, itemizing after a federal standard deduction in 2008–09, surviving spouses' limits and the reported bracket rate through 2000.

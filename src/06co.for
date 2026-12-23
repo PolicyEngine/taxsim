@@ -224,8 +224,7 @@ c CRS 39-22-104(3)(o) first applies in 2021. Remove TAXSIM's
 c dividend marker before comparing with the filing status limit.
             if(law.eq.2021) then
                fedagi=cleanfagi(d,c)
-               if(int(extnd(88)).gt.0)
-     &            fedagi=anint(100d0*fedagi)/100d0
+               fedagi=anint(100d0*fedagi)/100d0
                qbcut=500000d0
                if(mst.eq.2) qbcut=1000000d0
                if(fedagi.gt.qbcut) taxinc=taxinc+c(181)

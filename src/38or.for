@@ -364,7 +364,9 @@ c income tax (OAR 150-316-0557, 2017 Pub. OR-17, page 88).
 c From 2018 Schedule OR-A line 16 uses Form 4952 directly.
         xlin12=d(56)+d(53)
         if(law.ge.2018) xlin12=xlin12+c(236)
-        xlin16=d(58)+d(59)+d(60)                                       
+        xlin16=d(58)+d(59)+d(60)
+c OR-40 excludes the gift taken on federal Form 1040 line 10b.
+        if(law.ge.2018) xlin16=giftded(d,c)-c(235)
         xlin17=max(0.0d0,d(61)-.1*ag)                                        
         xlin18=d(26)                                                         
         if(law.le.2017) then                                                    
@@ -391,12 +393,6 @@ c no misc ded subject to 2% floor in 2018
         xitded=max(0.0d0,c(30) -c(34)- tx)                            
       else                                                                      
         xitded = xtot                                                           
-c OR-40 excludes the gift taken on federal Form 1040 line 10b.
-        if(d(254).eq.1) then
-           xitded=xitded-xlin16+giftded(d,c)-c(235)
-        else if(law.eq.2020.and.c(26).lt.1) then
-           xitded=xitded-min(300.d0,d(58))
-        endif
       endif                                                                     
 c     Itemized Deductions for old  people                                       
       if((law.ge.1992..and.law.le.2017).and.d(9).gt.0) then                  
@@ -972,12 +968,11 @@ c falls by 30% of AGI over $500,000 ($250,000 separate), to $10,000.
       xl11=d(53)                                                         
 c Schedule OR-A line 16, taxable portfolio investments.
       xl12=d(56)+d(53)+c(236)
-      xl16=d(58)+d(59)+d(60)                                       
+      xl16=giftded(d,c)
       xl17=max(0.0d0,d(61)-.1*ag)                                        
       xl18=d(26)                                                         
       xl24=0.d0                                                           
       xl25=d(66)                                                         
-      if(d(254).eq.1) xl16=giftded(d,c)-c(235)
       xtot=xl4+xl8+xl12+xl16+xl17+xl18+xl24+xl25                                                                 
       xitded = xtot                                                           
       if(ided.eq.-2.and.d(254).eq.0) xitded=0d0

@@ -48,6 +48,12 @@ c income and rent, even on the federal standard deduction trial.
             ds(i) = d(i)/flate                                                  
             ds(i+100) = d(i+100)/flate                                          
          enddo
+c Keep business income and the spouse share of d(17) together.
+c GA, ME, MD and MI convert these inputs in their worksheets.
+         if(.not.any(id.eq.[11,20,21,23])) then
+            ds(211:216)=d(211:216)/flate
+            ds(224)=d(224)/flate
+         endif
          coms = c/flate
 c Keep the itemizer flag, exemption count (68), child counts,
 c and supplied-benefits flag intact. Maine scales 65 itself.
@@ -114,9 +120,6 @@ c change law to lawyr for updated states
       case(21)
       call mdtax(ds,coms,stax,law)                                              
       case(22)
-c Massachusetts combines Schedule C with Schedule E and Form 461
-c in the same dollars on Form 1.
-      if(lawyr.gt.lastat) ds(211:216)=d(211:216)/flate
       call matax(ds,coms,stax,law)                                              
       case(23)
       call mitax(ds,coms,stax,law)                                              

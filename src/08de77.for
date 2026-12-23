@@ -212,19 +212,18 @@ c Section 1108(b). The age addition began in 1987 (66 ch. 93).
 c Before 1988, the two limits can sum to less than the joint
 c deduction. Use their sum for the separate itemization test.
       stdsep=stdedh+stdedw
-c Itemized deductions                                                           
+c Itemized deductions. 2020 PIT-RSA line 11 excludes gifts
+c already on Form 1040 line 10b, which is c(235).
       if(law.le.2017) then                                                      
-        xitded = max(0.0d0,c(30)-d(50))                                 
+        xitded = max(0.0d0,c(30)-d(50)-c(235))
       else if(law.eq.2018) then                                                 
         sttax = min(10000.d0/sep,d(51)+d(50)+d(54))                    
-        xitded = c(30) - min(d(50),sttax - (d(51)+d(54)))         
+        xitded = c(30) - min(d(50),sttax - (d(51)+d(54)))-c(235)
       else if(law.ge.2019) then                                                 
          sttax = min(10000.d0/sep,d(51)+d(50)+d(54))                   
          allowed = min(10000.d0/sep,d(51)+d(50)+d(54))                   
 c PIT-RSA line 5f caps SALT at $10,000 ($5,000 if married filing separately).
-c 2020 PIT-RSA line 11 excludes gifts already on Form 1040 line 10b.
-         gifts=giftded(d,c)
-         if(law.eq.2020) gifts=max(0d0,gifts-c(235))
+         gifts=max(0d0,giftded(d,c)-c(235))
          xitded = c(230)+min(10000d0/sep,d(51)+d(52)+d(54)+d(55))
      & +d(56)+c(236)+d(53)+gifts+max(0d0,d(61)-.1d0*c(2))
          if(mrh.eq.1) xitded=min(10000d0/sep,d(51))+d(54)+d(56)

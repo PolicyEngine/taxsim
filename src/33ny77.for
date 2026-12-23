@@ -509,7 +509,7 @@ c tax rates for NY State Tax
       dimension tab95m(2,4), tab95s(2,4), tab95h(2,4)
       dimension tab96m(2,5), tab96s(2,5), tab96h(2,5)                           
       dimension tab97m(2,5), tab97s(2,5), tab97h(2,5)                           
-      dimension tab03m(2,6), tab03s(2,6), tab03h(2,6)                           
+      dimension tab03m(2,7), tab03s(2,7), tab03h(2,7)
       dimension tab04m(2,7), tab04s(2,7), tab04h(2,7)                           
       dimension tb04m(2,7), tb04s(2,7), tb04h(2,7)                              
       dimension tab06m(2,5), tab06s(2,5), tab06h(2,5)                           
@@ -743,13 +743,16 @@ c 1997
 c 2003                                                                          
       data tab03s/                                                              
      &      8000.0d0,   4.0d0,  11000.0d0, 4.5d0 , 13000.0d0,  5.25d0,          
-     &     20000.0d0,   5.9d0, 100000.0d0, 6.85d0,     1.e20,  7.50d0/          
+     &     20000.0d0,   5.9d0, 100000.0d0, 6.85d0,500000.0d0,  7.50d0,
+     &         1.e20,   7.7d0/
       data tab03m/                                                              
      &     16000.0d0,   4.0d0,  22000.0d0, 4.5d0 , 26000.0d0,  5.25d0,          
-     &     40000.0d0,   5.9d0, 150000.0d0, 6.85d0,     1.e20,  7.50d0/          
+     &     40000.0d0,   5.9d0, 150000.0d0, 6.85d0,500000.0d0,  7.50d0,
+     &         1.e20,   7.7d0/
       data tab03h/                                                              
      &     11000.0d0,   4.0d0,  15000.0d0, 4.5d0 , 17000.0d0,  5.25d0,          
-     &     30000.0d0,   5.9d0, 125000.0d0, 6.85d0,     1.e20,  7.50d0/          
+     &     30000.0d0,   5.9d0, 125000.0d0, 6.85d0,500000.0d0,  7.50d0,
+     &         1.e20,   7.7d0/
 c 2004-2005                                                                     
       data tb04s/                                                               
      &      8000.0d0,   4.0d0,  11000.0d0, 4.5d0 , 13000.0d0,  5.25d0 ,         
@@ -1176,12 +1179,16 @@ c     The state maximum tax rates were reduced year by year
        if(mri.eq.3)                                                             
      &  call look(tab97m,taxinc,5,n,statax,1.0d00,0.0d0,rt,d)                
        else if(law.eq.2003) then                                                
+c The 7.7% bracket starts above $500,000. Don't let the $.001
+c TAXSIM adds to dividends lift an exact $500,000 into it.
+       n03=7
+       if(taxinc.le.500000.005d0) n03=6
        if(mri.eq.1)                                                             
-     &  call look(tab03s,taxinc,6,n,statax,1.0d00,0.0d0,rt,d)                
+     &  call look(tab03s,taxinc,n03,n,statax,1.0d00,0.0d0,rt,d)
        if(mri.eq.2)                                                             
-     &  call look(tab03h,taxinc,6,n,statax,1.0d00,0.0d0,rt,d)                
+     &  call look(tab03h,taxinc,n03,n,statax,1.0d00,0.0d0,rt,d)
        if(mri.eq.3)                                                             
-     &  call look(tab03m,taxinc,6,n,statax,1.0d00,0.0d0,rt,d)                
+     &  call look(tab03m,taxinc,n03,n,statax,1.0d00,0.0d0,rt,d)
       else if(law.ge.2004.and.law.le.2005) then                                 
        if(mri.eq.1)                                                             
      &  call look(tab04s,taxinc,7,n,statax,1.0d00,0.0d0,rt,d)                
@@ -1221,15 +1228,22 @@ c     The state maximum tax rates were reduced year by year
       else if(law.ge.2022) then 
        call look(tab22(1,1,mri),taxinc,9,n,statax,1.d0,0.d0,rt,d)
       endif                                                                     
+c The worksheets for 1991-2002 and 2006-08 tax all taxable income
+c at the year's top rate, even if the filer's own rate rt is lower.
+      toprt=tab97s(2,5)/100d0
+      if(law.le.1994) toprt=tab89s(2,5)/100d0
+      if(law.eq.1995) toprt=tab95s(2,4)/100d0
+      if(law.eq.1996) toprt=tab96s(2,5)/100d0
       if(law.ge.1991.and.law.le.2005) then
         recagi=agi
         if(tablemode.and.law.le.2003) recagi=nyagi
         if(recagi.gt.100000.and.recagi.le.150000) then
          excess=recagi-100000d0
+c IT-201 Worksheet 1, line 7. Round the fraction to four places.
+         if(tablemode)
+     &      excess=50000d0*nyratio(nyagi-100000d0,50000d0,scale)
          if(tablemode.and.law.le.2003) then
-c IT-201 Worksheet 1, lines 4 and 7. Use the table before
-c recapture and round the fraction to four decimal places.
-            excess=50000d0*nyratio(nyagi-100000d0,50000d0,scale)
+c Line 4. Use the table before recapture.
             if(nyti.lt.65000d0) then
                mtbl=1
                if(mri.eq.2) mtbl=3
@@ -1252,7 +1266,7 @@ c Accumulate in basis points to preserve half-dollar ties.
             endif
          endif
          if(law.le.2002) then
-          statax = statax +(taxinc * rt - statax) *excess/50000d0
+          statax = statax +(taxinc * toprt - statax) *excess/50000d0
          else
           if((mri.eq.1.and.taxinc.le.100000).or.
      &       (mri.eq.2.and.taxinc.le.125000).or.
@@ -1265,23 +1279,30 @@ c Accumulate in basis points to preserve half-dollar ties.
           endif
         else if(recagi.gt.150000.) then
          if(law.le.2002) then                                                   
-          statax = taxinc *rt                                                   
+          statax = taxinc *toprt
          else                                                                   
           if(agi.le.500000) then                                                
+c Worksheet 4, line 3. The rate falls each year.
+           rate4=.075d0
+           if(law.eq.2004) rate4=.07375d0
+           if(law.eq.2005) rate4=.0725d0
+           excess=min(50000.0d0,agi - 150000.)
+           if(tablemode)
+     &      excess=50000d0*nyratio(nyagi-150000d0,50000d0,scale)
 c                                                                               
            if((mri.eq.1.and.taxinc.le.100000).or.                               
      &        (mri.eq.2.and.taxinc.le.125000).or.                               
      &        (mri.eq.3.and.taxinc.le.150000)) statax = taxinc * .0685          
 c                                                                               
            if(mri.eq.1.and.taxinc.gt.100000)                                    
-     &     statax = 397.+ statax +(taxinc * .075 - statax-397.)                 
-     &   *min(50000.0d0,agi - 150000.)/50000.                                   
+     &     statax = 397.+ statax +(taxinc * rate4 - statax-397.)
+     &   *excess/50000.
           if(mri.eq.2.and.taxinc.gt.125000)                                     
-     &     statax = 563.+ statax +(taxinc * .075 - statax-563.)                 
-     &   *min(50000.0d0,agi - 150000.)/50000.                                   
+     &     statax = 563.+ statax +(taxinc * rate4 - statax-563.)
+     &   *excess/50000.
           if(mri.eq.3.and.taxinc.gt.150000)                                     
-     &     statax = 794.+ statax +(taxinc * .075 - statax-794.)                 
-     &   *min(50000.0d0,agi - 150000.)/50000.                                   
+     &     statax = 794.+ statax +(taxinc * rate4 - statax-794.)
+     &   *excess/50000.
 c                                                                               
          else                                                                   
            statax = taxinc * .077                                               
@@ -1291,11 +1312,13 @@ c
       endif
       if(law.ge.2006.and.law.le.2008) then                                      
           if(agi.gt.100000.and.agi.le.150000) then                              
-            excess = taxinc * rt - statax                                       
+            excess = taxinc * toprt - statax
             ratio = min(50000.0d0,agi-100000)/50000                             
+            if(tablemode)
+     &         ratio=nyratio(nyagi-100000d0,50000d0,scale)
             statax = statax + ratio * excess                                    
          else if(agi.gt.150000) then                                            
-            statax = taxinc * rt                                                
+            statax = taxinc * toprt
          endif                                                                  
       endif                                                                     
       if(law.ge.2009.and.law.le.2011) then                                      
@@ -1846,7 +1869,24 @@ c        to a multiple of $1,000 before applying the 5% reduction.
          if(alin6.gt.0.d0) then
 c           Part 2 of Worksheet A
             alin7 = c(52)
-            alin8 = d(34)+c(53)+c(54)
+            care = c(53)
+c Line 8 works the care credit out again at IT-201 line 19a.
+c c(176) is the federal credit before the limit to tax, at rate
+c c(73). c(54) stays as filed: with a child under 17 there is no
+c federal tax left at the incomes where it isn't zero.
+            if(law.eq.2020.and.int(d(101)).eq.2020.and.
+     &         c(73).gt.0d0.and.abs(fedagi-c(2)).gt..005d0) then
+               if(int(extnd(88)).eq.1) then
+                  base = cleanfagi(d,c)+(fedagi-c(2))
+                  tol = childtol(d,c,law,.false.,0d0)
+                  pct = cdccrate(2020,base,tol)
+               else
+                  pct = max(0d0,(fedagi-15000d0)/2000d0)
+                  pct = .01d0*max(20d0,35d0-pct)
+               endif
+               care = min(c(176)*pct/c(73),max(0d0,c(52)-d(34)))
+            endif
+            alin8 = d(34)+care+c(54)
             alin9 = max(0d0,alin7-alin8)
             flin6 = min(alin6,alin9)
 c IT-213 Worksheet C caps the larger alternative at unused credit.

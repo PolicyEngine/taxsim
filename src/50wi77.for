@@ -617,7 +617,8 @@ c for years 1988+
           endif                                                                 
         endif                                                                   
       else if(law.ge.2000) then                                                 
-c Use the printed bands only for years with form tables.
+c Option 88 uses the printed $500 bands for 2009-11 and 2013 on.
+c 2001-06, 2008 and 2012 also have tables, not used yet.
          i=1
          if(mst.eq.2) i=2
          if(mst.eq.4.or.mst.eq.7) i=3
@@ -627,7 +628,10 @@ c Use the printed bands only for years with form tables.
 
       if(d(105).gt.0d0) then
          if(law.ge.1997) then
-            stded=min(stded,max(depmin(law),c(37)+depinc(law)))
+c Form 1 worksheet: a scholarship isn't earned income.
+            earned=c(255)
+            if(d(101).lt.1987d0) earned=c(37)
+            stded=min(stded,max(depmin(law),earned+depinc(law)))
          else
             stded=min(stded,max(1050d0,c(37)+350d0))
          endif

@@ -120,7 +120,8 @@ c The 1986 statute also has a cutoff just before the formula zero.
       double precision function wiform(law,m,agi,stepped)
 c Wis. Stat. 71.05(22)(dp). Form 1 bands use the midpoint
 c of each $500 row, truncating the final joint row.
-c For 2007 index the 2000 amounts by 1.22 to the nearest $10.
+c The Legislative Fiscal Bureau's Informational Paper 2, January
+c 2009, Table 13, gives the 2007 amounts.
       implicit none
       logical stepped
       integer law,m,tab(5,2000:2025)
@@ -134,7 +135,7 @@ c      start S,H  max S  max H  start J  max J
      4     11470,  7950, 10270,  16100, 14330,
      5     11770,  8170, 10550,  16520, 14710,
      6     12200,  8460, 10930,  17120, 15240,
-     7     12660,  8780, 11350,  17780, 15820,
+     7     12670,  8790, 11350,  17780, 15830,
      8     12920,  8960, 11570,  18130, 16140,
      9     13610,  9440, 12190,  19100, 17010,
      .     13410,  9300, 12010,  18820, 16750,
@@ -351,8 +352,12 @@ c Head of household: not less than the single filer's deduction.
      &      stded=max(stded,stda(2,1,law)-stda(3,1,law)*excess)
       endif
 
-      if(d(105).gt.0d0)
-     &   stded=min(stded,max(depmin(law),c(37)+depinc(law)))
+      if(d(105).gt.0d0) then
+c Form 1 worksheet: a scholarship isn't earned income.
+         earned=c(255)
+         if(d(101).lt.1987d0) earned=c(37)
+         stded=min(stded,max(depmin(law),earned+depinc(law)))
+      endif
       taxinc=max(0d0,agi-exemp-stded) 
 
 C Tax Calculation

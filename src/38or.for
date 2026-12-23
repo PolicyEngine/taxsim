@@ -15,14 +15,8 @@ c guessed fed,xcred,surtax,eicr
      &rcred,refcrd,taxinh,taxinw,stath,statw
       common/temp/count                                                         
       dimension d(255),c(255), child(1989:2016)        
-      dimension tabm77(2,7),tabm82(2,7),tabm87(2,3),tabmin(2,6)
-      dimension tabs77(2,7),tabs82(2,7),tabs87(2,3),tbase(2,4)                  
-      dimension tab95m(2),tab95s(2),tab00m(2),tab00s(2)                         
-      dimension tab94m(2),tab94s(2)                                             
-      dimension tab96m(2),tab96s(2),tab97m(2),tab97s(2)                         
-      dimension tab98m(2),tab98s(2),tab99m(2),tab99s(2)                         
-      dimension tab01m(2),tab01s(2)                                             
-      dimension tabs(2,3),tabm(2,3)                                             
+      dimension tabm77(2,7),tabm82(2,7),tabmin(2,6)
+      dimension tabs77(2,7),tabs82(2,7),edges(2,1987:2019)
       dimension tab05(2,3),tab09(2,5),tab12(2,4)
       dimension tab20(2,4,2020:last)
       dimension wfei(1997:2015),wfdiv(1997:2015)                                
@@ -30,8 +24,7 @@ c guessed fed,xcred,surtax,eicr
      &xcrmin(2007:2012)                                                         
       dimension surtax(1977:last),old(1:7)                                      
       dimension stand(1:7)                       
-      dimension unex(1:7), care(2,1:7),t12(2,2011:2019)        
-     &,t05(2,2004:2007),t09(2,2008:2010),tm13(3,2013:2019)                      
+      dimension unex(1:7), care(2,1:7)
       dimension fam97(8,6),aifam(1997:2015),fam(2,7),                           
      & perc16(23,2),
      & eicr(1997:last),eicr022(2017:last),ctcspo(2022:last)
@@ -63,35 +56,42 @@ c Table 7 in 2022 instructions. Younger than 3 not modeled.
      2  .05d0, .05d0, .10d0, .20d0, .30d0, .35d0, .40d0, .45d0, .50d0,          
      2  .55d0, .50d0, .45d0, .39d0, .33d0, .28d0, .25d0, .22d0, .20d0,          
      2  .15d0, .10d0, .05d0, .04d0, .00d0/                                      
-      data t12/                                                                 
-     1         3150.0d0,7950.0d0,                                               
-     2         3250.0d0,8150.0d0,                                               
-     3         3300.0d0,8250.0d0,                                               
-     4         3350.0d0,8400.0d0,                                               
-     5         3350.0d0,8400.0d0,                                               
-     6         3350.0d0,8450.0d0,                                               
-     7         3400.0d0,8500.0d0,                                               
-     8         3450.0d0,8700.0d0,                                               
-     9         3550.0d0,8900.0d0/                                               
-                                                                                
-      data tm13/                                                                
-     3         6500.0d0,16300.0d0,250000.d0,                                    
-     4         6700.0d0,16800.0d0,250000.d0,                                    
-     5         6700.0d0,16800.0d0,250000.d0,                                    
-     6         6700.0d0,16900.0d0,250000.d0,                                    
-     7         6800.0d0,17000.0d0,250000.d0,                                    
-     8         6900.0d0,17400.0d0,250000.d0,                                    
-     9         7100.0d0,17800.0d0,250000.d0/                                    
-                                                                                
-      data t09/                                                                 
-     8         3050.0d0,7600.0d0,                                               
-     9         3050.0d0,7650.0d0,                                               
-     1         3100.0d0,7750.0d0/                                               
-      data t05/                                                                 
-     4         2600.0d0,6500.0d0,                                               
-     5         2600.0d0,6500.0d0,                                               
-     6         2750.0d0,6850.0d0,                                               
-     7         2850.0d0,7150.0d0/                                               
+c ORS 316.037. Single brackets, doubled on the joint schedule.
+c Oregon PIT 1999 report, p. 169. Index from 1992 in $50 steps.
+      data edges/
+     &     2000, 5000,  ! 1987
+     &     2000, 5000,  ! 1988
+     &     2000, 5000,  ! 1989
+     &     2000, 5000,  ! 1990
+     &     2000, 5000,  ! 1991
+     &     2000, 5000,  ! 1992
+     &     2050, 5150,  ! 1993
+     &     2100, 5250,  ! 1994
+     &     2150, 5400,  ! 1995
+     &     2200, 5550,  ! 1996
+     &     2250, 5700,  ! 1997
+     &     2300, 5800,  ! 1998
+     &     2350, 5900,  ! 1999
+     &     2450, 6100,  ! 2000
+     &     2500, 6300,  ! 2001
+     &     2500, 6250,  ! 2002
+     &     2550, 6350,  ! 2003
+     &     2600, 6500,  ! 2004
+     &     2650, 6650,  ! 2005
+     &     2750, 6850,  ! 2006
+     &     2850, 7150,  ! 2007
+     &     2900, 7300,  ! 2008
+     &     3050, 7600,  ! 2009
+     &     3050, 7650,  ! 2010
+     &     3100, 7750,  ! 2011
+     &     3150, 7950,  ! 2012
+     &     3250, 8150,  ! 2013
+     &     3300, 8250,  ! 2014
+     &     3350, 8400,  ! 2015
+     &     3350, 8450,  ! 2016
+     &     3400, 8500,  ! 2017
+     &     3450, 8700,  ! 2018
+     &     3550, 8900/  ! 2019
       data child/                                                               
      &        14*2400.0d0,14*3000.0d0/                                          
       data wfei/                                                                
@@ -124,15 +124,15 @@ c Table 7 in 2022 instructions. Younger than 3 not modeled.
      &      500.0d0,  4.2d0,   1000.0d0,  5.3d0,  2000.0d0, 6.5d0,              
      &     3000.0d0,  7.6d0,   4000.0d0,  8.7d0,  5000.0d0, 9.8d0,              
      &        1.e20, 10.8d0/                                                    
-c 2004-2008                                                                     
+c 1987-2008
       data tab05/                                                               
      &     0.0d0,  5.0d0,   0.0d0,  7.0d0,  1.e20,  9.0d0/                      
-c 2009                                                                          
+c 2009-2011 (2009 ORS 316.037, note 1)
       data tab09/                                                               
      &      0.0d0, 5.0d0,   0.0d0,  7.0d0, 125000.0d0, 9.0d0,                   
      &    250000.0d0,10.8d0,      1.e20, 11.0d0/                                
-c 2012-2019                                                                     
-      data tbase/                                                               
+c 2012-2019
+      data tab12/
      &         0.0d0, 5.0d0,  0.0d0,  7.0d0, 125000.0d0, 9.0d0,                 
      &         1.e20, 9.9d0/                                                    
 c 2020+                                                                          
@@ -143,26 +143,7 @@ c 2020+
      3 4050d0,4.75d0,10200d0,6.75d0,125d3,8.75d0,1.d20,9.90d0,
      4 4300d0,4.75d0,10750d0,6.75d0,125d3,8.75d0,1.d20,9.90d0,
      5 4400d0,4.75d0,11050d0,6.75d0,125d3,8.75d0,1.d20,9.90d0/
-      data tabm87/                                                              
-     &      4200.0d0, 5.0d0,  10300.0d0,  7.0d0,      1.e20, 9.0d0/             
-      data tabs87/                                                              
-     &      2000.0d0, 5.0d0,   5000.0d0,  7.0d0,      1.e20, 9.0d0/             
-      data tab94m/  3900.0d0, 10600.0d0/                                        
-      data tab94s/  1800.0d0,   5500.0d0/                                       
-      data tab95m/  4300.0d0,  10800.0d0/                                       
-      data tab95s/  2150.0d0,   5450.0d0/                                       
-      data tab96m/  4400.0d0,  11100.0d0/                                       
-      data tab96s/  2250.0d0,   5550.0d0/                                       
-      data tab97m/  4500.0d0,  11400.0d0/                                       
-      data tab97s/  2350.0d0,   5850.0d0/                                       
-      data tab98m/  4600.0d0,  11600.0d0/                                       
-      data tab98s/  2400.0d0,   5900.0d0/                                       
-      data tab99m/  4700.0d0,  11700.0d0/                                       
-      data tab99s/  2400.0d0,   5950.0d0/                                       
-      data tab00m/  4800.0d0,  11900.0d0/                                       
-      data tab00s/  2400.0d0,   6050.0d0/                                       
-      data tab01m/  5000.0d0,  12600.0d0/                                       
-      data tab01s/  2500.0d0,   6400.0d0/                                       
+
 c        1      2      3      4      5      6      7     8                      
       data fam97/                                                               
      & 11850.0d0,15900.0d0,20000.0d0,24100.0d0,28150.0d0,32250.0d0,             
@@ -205,7 +186,7 @@ c "this is your exemption credit"
      2      219.0d0, 236.0d0, 249.0d0, 256.0d0/                      
       data xcrmin/ 55.0d0, 56.0d0,2*58.0d0,59.0d0,60.0d0/                       
       data surtax/8*1.0d0,.9230d0,1.0d00,.8340d0,1.0d0,                         
-     & 3*.9020d0,33*1.0d0,las*1.d0/                                                      
+     & .9020d0,35*1.0d0,las*1.d0/
       data unex/20000.0d0, 25000.0d0, 3*20000.0d0, 0.0d0, 20000.0d0/            
       data stand/1800.0d0, 3000.0d0, 1500.0d0, 2640.0d0, 3000.0d0,              
      & 1500.0d0, 2640.0d0/                                                      
@@ -248,11 +229,7 @@ c common/xcom/ keeps the status entered. States otherwise see a
 c surviving spouse with a dependent as head of household.
       kst=mst
       if(x(4).eq.5) kst=5
-      do 1000 i=1,4                                                             
-      do  999 j=1,2                                                             
-        tab12(j,i) = tbase(j,i)                                                 
-999   continue                                                                  
-1000  continue                                                                  
+
 c AGI                                                                           
 c OR-40 line 12 is separate from the federal tax on line 10.
       agi=c(2)                                                             
@@ -317,8 +294,12 @@ c The subtraction is limited by the AGI phaseouts
          fedlim=fedlim*(fed(law)/fed(2021))/sep
       else
          fedlim = fed(law)/sep
-         fedpo=max(0.d0,fagi-122500.d0*nlim)*fedlim/(nlim*25000.d0)
-         fedlim=max(0.d0,fedlim-fedpo)
+c Measure 66 starts the phase-out in 2009. Before that the limit is
+c the same at any income (ORS 316.695, 1983 to 2007 editions).
+         if(law.ge.2009) then
+            fedpo=max(0d0,fagi-122500d0*nlim)*fedlim/(nlim*25000d0)
+            fedlim=max(0d0,fedlim-fedpo)
+         endif
       endif
       fedtax=twn(fedtax,0.0d0,fedlim)                
 c Standard Deduction. From 2022 it is in ortax22.
@@ -394,119 +375,33 @@ c Compare both choices with the subtraction for unused expenses.
       exemp = 0.                                                                
       if(law.le.1982) exemp=c(68)*xmp(law)                               
       taxinc=max(0.0d0,agi-deduc-exemp-fedtax)                                  
-      if(law.ge.1994) then                                                      
-         do 22 i=1,2                                                            
-         do 20 j=1,3                                                            
-         tabm(i,j)=tabm87(i,j)                                                  
-         tabs(i,j)=tabs87(i,j)                                                  
-20       continue                                                               
-22       continue                                                               
-         if(law.eq.1994) then                                                   
-           do 40 i=1,2                                                          
-            tabm(1,i)=tab94m(i)                                                 
-            tabs(1,i)=tab94s(i)                                                 
-40         continue                                                             
-         endif                                                                  
-         if(law.eq.1995) then                                                   
-           do 50 i=1,2                                                          
-            tabm(1,i)=tab95m(i)                                                 
-            tabs(1,i)=tab95s(i)                                                 
-50         continue                                                             
-         endif                                                                  
-         if(law.eq.1996) then                                                   
-           do 60 i=1,2                                                          
-            tabm(1,i)=tab96m(i)                                                 
-            tabs(1,i)=tab96s(i)                                                 
-60         continue                                                             
-         endif                                                                  
-         if(law.eq.1997) then                                                   
-           do 70 i=1,2                                                          
-            tabm(1,i)=tab97m(i)                                                 
-            tabs(1,i)=tab97s(i)                                                 
-70         continue                                                             
-         endif                                                                  
-         if(law.eq.1998) then                                                   
-           do 80 i=1,2                                                          
-            tabm(1,i)=tab98m(i)                                                 
-            tabs(1,i)=tab98s(i)                                                 
-80         continue                                                             
-         endif                                                                  
-         if(law.eq.1999) then                                                   
-           do 90 i=1,2                                                          
-            tabm(1,i)=tab99m(i)                                                 
-            tabs(1,i)=tab99s(i)                                                 
-90         continue                                                             
-         endif                                                                  
-         if(law.eq.2000) then                                                   
-           do 100 i=1,2                                                         
-            tabm(1,i)=tab00m(i)                                                 
-            tabs(1,i)=tab00s(i)                                                 
-100        continue                                                             
-         endif                                                                  
-         if(law.ge.2001.and.law.le.2003) then                                   
-           do 101 i=1,2                                                         
-            tabm(1,i)=tab01m(i)                                                 
-            tabs(1,i)=tab01s(i)                                                 
-101        continue                                                             
-         endif                                                                  
-      endif                                                                     
+
       num = 2                                                                   
       if(sing.eq.1) num = 1                                                     
-      if (law.le.1981) then                                                     
+c The temporary surtax expired after 1984 (PIT 1999, p. 169).
+      if(law.le.1981.or.law.eq.1985.or.law.eq.1986) then
          if(sing.eq.0)                                                          
      &    call look(tabm77,taxinc,7,n,statax,1.0d00,0.0d0,rt,d)              
          if(sing.eq.1)                                                          
      &    call look(tabs77,taxinc,7,n,statax,1.0d00,0.0d0,rt,d)              
-      else if(law.ge.1982.and.law.le.1986) then                                 
+      else if(law.le.1984) then
          if(sing.eq.0)                                                          
      &    call look(tabm82,taxinc,7,n,statax,1.0d00,0.0d0,rt,d)              
          if(sing.eq.1)                                                          
      &    call look(tabs82,taxinc,7,n,statax,1.0d00,0.0d0,rt,d)              
-      else if(law.ge.1987.and.law.le.1993) then                                 
-         if(sing.eq.0)                                                          
-     &    call look(tabm87,taxinc,3,n,statax,1.0d00,0.0d0,rt,d)              
-         if(sing.eq.1)                                                          
-     &    call look(tabs87,taxinc,3,n,statax,1.0d00,0.0d0,rt,d)              
-      else if(law.ge.1994.and.law.le.2003) then                                 
-         if(sing.eq.0)                                                          
-     &    call look(tabm,taxinc,3,n,statax,1.0d00,0.0d0,rt,d)                
-         if(sing.eq.1)                                                          
-     &    call look(tabs,taxinc,3,n,statax,1.0d00,0.0d0,rt,d)                
-      else if(law.ge.2004.and.law.lt.2008) then                                 
-         do 2005 i=1,2                                                          
-         tab05(1,i) = t05(i,law)                                                
-2005     continue                                                               
-         taxy = taxinc/num                                                      
-         call look(tab05,taxy,3,n,statx,1.0d00,0.0d0,rt,d)                   
-         statax = num * statx                                                   
-      else if(law.ge.2008.and.law.lt.2011) then                                 
-         do 2009 i=1,2                                                          
-         tab09(1,i) = t09(i,law)                                                
-2009     continue                                                               
-         taxy = taxinc/num                                                      
-         call look(tab09,taxy,5,n,statx,1.0d00,0.0d0,rt,d)                   
-         statax = num * statx                                                   
-      else if(law.ge.2011.and.law.le.2012) then                                 
-         do 2012 i=1,2                                                          
-         tab12(1,i) = t12(i,law)                                                
-2012     continue                                                               
-         taxy = taxinc/num                                                      
-         call look(tab12,taxy,4,n,statx,1.0d00,0.0d0,rt,d)                   
-         statax = num * statx                                                   
-      else if(law.ge.2013.and.law.le.2019) then                                 
-         do 2013 i=1,2                                                          
-         tab12(1,i) = t12(i,law)                                                
-2013     continue                                                               
-c For filing single or married/RDP filing separately                            
-         if(mst.eq.1.or.mst.eq.3.or.mst.eq.6)                                   
-     &    call look(tab12,taxinc,4,n,statax,1.0d00,0.0d0,rt,d)               
-         if(mst.eq.2.or.mst.eq.4.or.mst.eq.5.or.mst.eq.7) then                  
-c For filing jointly, hoh, or qualifying widow with dependent child             
-           do 2014 i=1,3                                                        
-           tab12(1,i) = tm13(i,law)                                             
-2014       continue                                                             
-           call look(tab12,taxinc,4,n,statax,1.0d00,0.0d0,rt,d)              
-         endif                                                                  
+      else if(law.le.2019) then
+         taxy = taxinc/num
+         if(law.le.2008) then
+            tab05(1,1:2) = edges(:,law)
+            call look(tab05,taxy,3,n,statx,1d0,0d0,rt,d)
+         else if(law.le.2011) then
+            tab09(1,1:2) = edges(:,law)
+            call look(tab09,taxy,5,n,statx,1d0,0d0,rt,d)
+         else
+            tab12(1,1:2) = edges(:,law)
+            call look(tab12,taxy,4,n,statx,1d0,0d0,rt,d)
+         endif
+         statax = num * statx
       else if(law.ge.2020) then                                                 
          taxy = taxinc/num                                                      
          if(law.ge.2020) call look                                                        

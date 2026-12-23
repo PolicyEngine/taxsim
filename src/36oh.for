@@ -341,11 +341,13 @@ c exemption credit - nonrefundable
       if(law.le.1981) then                                                      
 c years before 1982                                                             
         call look(tab77,taxinc,6,n,statax,1.0d00,0.0d0,rt,d)                 
+        taxbc=statax
         statax = max(0.0d0,statax-regcr)
         call ohjoin(d,c,statax,law,busded)
 c 1982                                                                          
       else if(law.eq.1982) then                                                 
         call look(tab,taxinc,8,n,statax,1.0d00,0.0d0,rt,d)                   
+        taxbc=statax
         statax = max(0.0d0,statax-regcr)                                        
         call ohjoin(d,c,statax,law,busded)
 c          two extra deduction yield different results; must calculate          
@@ -379,7 +381,6 @@ c with its joint credit for the final credit calculation.
         else
            gcred=gcred1
         endif
-        statax = max(0.0d0,statax - excred)
       else                                                                      
         if(law.ge.1989.and.law.le.1992) then                                    
           call look(tab,taxinc,8,n,statax,1.d0,0.d0,rt,d)                    

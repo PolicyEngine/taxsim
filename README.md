@@ -264,7 +264,7 @@ the state's independent deduction election and keeps the federal return
 on the standard deduction through every pass. For Minnesota in 2013–17,
 the federal standard trial retains current charitable gifts and stays
 standard so nonitemizers can claim the Minnesota charitable subtraction.
-For Missouri in 1993–2017 it also stays standard, so Missouri's payroll tax
+For Missouri in 1977–2017 it also stays standard, so Missouri's payroll tax
 deduction can't switch the federal return.
 In D.C. the standard trial keeps the federal standard deduction through
 every pass and retains actual expenses for Schedule H and for D.C.'s
@@ -351,8 +351,12 @@ spouse. Federal tax uses the joint rates and standard deduction
 ([26 U.S.C. §§ 1(a)(2), 2(a) and 63(c)(2)(A)](https://www.govinfo.gov/content/pkg/USCODE-2023-title26/html/USCODE-2023-title26-subtitleA-chap1-subchapA-partI-sec2.htm))
 with one personal exemption for the filer. Limits the law raises only for
 a joint return stay at the unmarried amount, such as the child credit
-threshold. Most state calculations still treat the return as head of
-household. `mstat=5` without a dependent stops the run.
+threshold. A state calculation uses the joint amount where the state's law
+or form gives it to a surviving spouse, and otherwise treats the return as
+head of household, or as single where the state's law says so. Some
+earlier years haven't been checked against the state's own form
+([#820](https://github.com/PolicyEngine/taxsim/issues/820)).
+`mstat=5` without a dependent stops the run.
 
 For [Hawaii's renter and food credits](doc/hi-mn-ca-194-254.md#hawaii),
 the CSV has no field for a separately filing spouse's income. TAXSIM

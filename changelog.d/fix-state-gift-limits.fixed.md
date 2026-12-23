@@ -1,1 +1,1 @@
-Oregon, Wisconsin, Mississippi and North Carolina itemized deductions now stop gifts at the federal limits, and Mississippi from 2021 counts cash gifts, medical expenses, investment interest and other deductions.
+Oregon, Wisconsin, Mississippi and (from 2018) North Carolina itemized deductions now stop gifts at the federal limits, and Mississippi from 2021 counts cash gifts, medical expenses, investment interest and other deductions.

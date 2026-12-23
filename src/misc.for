@@ -708,7 +708,7 @@ c A net passive loss is floored away before the comparison.
 c law87 adds only busallow, then any allowed rental loss. law24
 c sums gross terms with the add-back. Option 79 shifts state law
 c only, so select the federal calculation by the original year.
-         business=a(17)+(a(211)+a(212)+a(214)+a(215))/flate+sched
+         business=a(17)+(a(211)+a(212)+a(214)+a(215))+sched
          if(iyear.ge.2021.and.c(226).gt.0d0) then
             allowed=eblf(iyear,d)/flate
             if(i49.eq.2.and.d(2).eq.2d0) allowed=.5d0*allowed

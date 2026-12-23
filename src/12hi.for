@@ -786,7 +786,7 @@ c HRS 235-2.4(cc). Project business income to N-11 dollars.
          if(int(extnd(21)).gt.1) iyear=int(extnd(21))
          flate=xndxa(iyear)/xndxa(law)
       endif
-      agi=agi+(old461(d,law,flate)-c(226))
+      agi=agi+(old461(d,law,1d0)-c(226))
 c (02.23.2017 change) Pensions are not taxable in HI 
 c only non-contrib pensions
        if(extnd(30).eq.1)agi = agi-d(72)-d(20)

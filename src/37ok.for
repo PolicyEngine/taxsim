@@ -565,7 +565,6 @@ c or the other spouse's profit. Restore only losses in AGI.
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       v=d
-      v(211:216)=v(211:216)/flate
       i49=int(extnd(49))
       if(i49.ge.1.and.i49.le.255) v(i49)=0d0
       if(i49.eq.17) v(216)=0d0

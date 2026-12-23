@@ -423,7 +423,6 @@ c income line before adding. Only IT-215 needs the benefit below.
          if(k.ne.4.and.k.ne.15)
      &      tabagi=tabagi+ny215round(line(k),scale(k))
       enddo
-      if(law.eq.2020) tabagi=tabagi+anint(c(235))
       if(.not.claim) return
 
 c IRC 86. Compute taxable benefits from unrounded income, using
@@ -1338,7 +1337,8 @@ c tax computation worksheet 6
          call ny215(d,c,extnd,eitc,agi215,law,tabagi,filed215)
       endif
 c New York State Tax Table. Preserve the schedule rate in rt and
-c the high-AGI worksheets. IT-201 requires whole dollars from 2012.
+c the high-AGI worksheets. IT-201 requires whole dollars from 2012,
+c so line 33 meets the AGI limit in whole dollars.
       if(tablemode) then
          agicap=100000d0
          limit=65000
@@ -1348,13 +1348,15 @@ c the high-AGI worksheets. IT-201 requires whole dollars from 2012.
             if(int(d(101)).eq.law) then
                tabagi=tabagi-anint(pensub)
             else
-c For a different state year use the deflated amounts.
+c With another federal year, round the total once.
                tabagi=anint(nyagi)
             endif
             nyti=tabagi-anint(deduc)-anint(exemp)
+         else
+            tabagi=nyagi
          endif
          if(nyti.lt.limit.and.
-     &      (law.le.1990.or.nyagi.le.agicap)) then
+     &      (law.le.1990.or.tabagi.le.agicap)) then
 c Single and separate share column 1. Use the joint column for
 c qualifying surviving spouses even if converted to heads.
             mtbl=1

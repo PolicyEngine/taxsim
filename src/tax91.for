@@ -15,9 +15,7 @@ c
 c Use the printed 1992 schedules without changing the 1991 table.
 c Joint limits are halved below for separate returns.
       toptab = base91
-      blowup = xndx/xndxa(1991)
       if(int(data(101)).eq.1992) then
-         blowup = 1d0
          toptab(2:3) = (/35800d0,86500d0/)
          toptab(6:7) = (/28750d0,74150d0/)
          toptab(10:11) = (/21450d0,51900d0/)
@@ -27,9 +25,9 @@ c Joint limits are halved below for separate returns.
       top28 = toptab(itab+2)/sepret
       acc = 0
       pcglg=0
-      cglong = min(data(70),data(68)+data(70))/blowup                           
-      taxin2 = taxinc/blowup                                                    
-      taxin3 = taxin2                                                           
+      cglong = min(data(70),data(68)+data(70))
+      taxin2 = taxinc
+      taxin3 = taxin2
       faster = taxin3*sepret                                                    
                                                                                 
                                                                                 
@@ -41,8 +39,7 @@ c Joint limits are halved below for separate returns.
       rate = tmrtab(itab)                                                       
       regtax = (acc+rate*(faster-toptab(itab-1)))/sepret                        
                                                                                 
-      regtax = regtax*blowup                                                    
-                                                                                
+
       if (regtax.le.0.) rate = 0.                                               
       acc=0.                                                                    
       itab = ibeg(nfile)                                                        
@@ -62,8 +59,7 @@ c Joint limits are halved below for separate returns.
         tax = tax+.28*excess                                                    
         if(excess.gt.0.and.pcglg.gt.0.and.taxin2-cglong.lt.bot28)               
      &  rate=.28                                                                
-        tax = tax*blowup                                                        
-        if (tax.le.0.) rate = 0.                                                
+        if (tax.le.0.) rate = 0.
       else                                                                      
         tax=regtax                                                              
       endif                                                                     

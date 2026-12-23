@@ -41,7 +41,7 @@ c State credits use property tax in the same year's dollars as
 c income and rent, even on the federal standard deduction trial.
       ds=d
       coms=c
-      if(id.eq.50) call wischedi(d,coms,lawyr)
+      if(id.eq.50) call wischedi(d,coms)
       if(lawyr.gt.lastat) then 
          saved51=d51
          d51=saved51/flate

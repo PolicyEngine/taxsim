@@ -177,7 +177,7 @@ c xyz from https://learn.valur.com/wisconsin-income-tax/
       namelist/wi50/hy,rent,agi,retded,twocrd,xitcrd,pcred,rcred,chcr,
      & crednon,wfcrd,earncr,propmax,ptax,postart,is62,iselig,aif
      & ,excess,por,stdmax,numold,retinc,tablea,pos,hcrd
-      dimension d(255),c(255)
+      dimension d(255),c(255),filed(255)
       dimension aif22(2022:last)
       data aif22/1d0,1.083d0,las*1.1223d0,1.1526/
 
@@ -372,9 +372,14 @@ c Credit for Child and Dependent Care Expenses
 c Schedule WI-2441 lines 7-9 use the federal earnings test.
          child=min(c(254),chcrexpmax)
 c WI-2441 lines 10-11 use federal AGI and inclusive upper bounds.
+c Line 10 copies it from Form 1040, before Schedule I (wischedi).
 c Keep the statutory steps in both modes and stop at the 20% floor.
-         careagi=cleanfagi(d,c)
-         tol=childtol(d,c,law,.false.,0d0)
+         filed=c
+         filed(2)=c(232)
+         filed(79)=c(233)
+         filed(218)=c(234)
+         careagi=cleanfagi(d,filed)
+         tol=childtol(d,filed,law,.false.,0d0)
          careex=twn(careagi-15000d0-tol,0d0,30000d0)
          chr=.01d0*(35-ceiling(careex/2000d0))
          chcr=chr*child
@@ -530,12 +535,18 @@ c Schedule I. Wisconsin doesn't limit business losses (section
 c 461(l)). Take the disallowed loss off federal AGI, then refigure
 c what depends on it: taxable Social Security, medical expenses,
 c gifts and the earned income credit. All are in federal dollars.
-      subroutine wischedi(d,c,lawyr)
+      subroutine wischedi(d,c)
       implicit double precision (a-h,o-z)
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       dimension d(255),c(255),v(255)
+c Keep the filed return's AGI and benefits for the care credit.
+      c(232)=c(2)
+      c(233)=c(79)
+      c(234)=c(218)
       if(c(226).le.0d0) return
+c These are federal rules, so option 79 doesn't move their year.
+      lawf=int(d(101))
       v=d
       i49=int(extnd(49))
       if(i49.ge.1.and.i49.le.255) v(i49)=0d0
@@ -544,7 +555,7 @@ c gifts and the earned income credit. All are in federal dollars.
       if(c(84).gt.0d0.and.c(227).eq.0d0) then
          m=int(v(2))
          prov=c(2)-c(79)+.5d0*c(84)
-         call ssbenefits(lawyr,m,c(84),prov,c(203),over,ss,slope)
+         call ssbenefits(lawf,m,c(84),prov,c(203),over,ss,slope)
          c(218)=over
          c(2)=c(2)-c(79)+ss
          c(79)=ss
@@ -556,7 +567,7 @@ c gifts and the earned income credit. All are in federal dollars.
       c(230)=edical
       call stategifts(d,cash,asset)
       if(d(12).ne.0d0) base=max(0d0,c(2)-.001d0)
-      if(lawyr.eq.2021) then
+      if(lawf.eq.2021) then
          call giftelect(base,cash,asset)
       else
          call giftlimit(base,cash,asset,pc1,pc2)
@@ -565,7 +576,7 @@ c gifts and the earned income credit. All are in federal dollars.
 c Self-employment losses count in full against earnings.
       earny=v(11)+v(17)+v(211)+v(214)+v(212)+v(215)-.5d0*c(175)
       nkids=int(d(225))
-      call eiccalc(d,c,lawyr,max(0d0,earny),earncr,rtbs,nkids,nkids,
+      call eiccalc(d,c,lawf,max(0d0,earny),earncr,rtbs,nkids,nkids,
      &             .false.,.true.,1d0,.true.)
       c(59)=earncr
       end

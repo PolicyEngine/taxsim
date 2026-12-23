@@ -172,6 +172,7 @@ c table A "for each exemption over 6" MI-1040-CR-7 Book
       call misubbase(d,c,law,flate,pension,unearned,divadj,schr,
      &               fedagi,tol,sscln,seded)
       agi=c(2)
+      if(law.ge.2007.and.int(extnd(49)).ne.22) agi=agi-d(22)
       if(law.ge.1982.and.law.le.1986)agi=agi+c(32)                   
 
 c Social Security benefits are not taxable in Michigan 1984+                         

@@ -31,7 +31,7 @@ c other values unchanged
       dimension xemp(1990:1994),xexemp(1995:2013,2),child(1981:2013)            
       dimension xmp(1977:1993),xmp2(1977:1993),xmpc(1977:1993),                 
      & stdm(1989:last),stds(1989:last),stdh(1989:last)                          
-      dimension ctc95(1995:2017),exem(1987:2013),eicr(2008:2013),               
+      dimension ctc95(1995:2017),eicr(2008:2013),
      &chd18(2,6,3),chd22(2,7,3)                                       
       double precision hcred,wcred,lcred                                        
       common/xcom/x(55)
@@ -69,12 +69,6 @@ c 2018 new Child deduction
 c "income tax rate of" in D-401 instructions           
       data rt14 /.058d0,2*.0575d0,2*.05499d0,3*.0525d0,.0499d0,
      3 .0475d0,.045d0,.0425/         
-      data exem /                                                               
-     &      1900.0d0,1950.0d0,2000.0d0,2050.0d0,  2150.0d0,  2300.0d0,          
-     &      2350.0d0,2450.0d0,2500.0d0,2550.0d0,  2650.0d0,  2700.0d0,          
-     &      2750.0d0,2800.0d0,2900.0d0,3000.0d0,  3050.0d0,  3100.0d0,          
-     &      3200.0d0,3300.0d0,3400.0d0,3500.0d0,2*3650.0d0,  3700.0d0,          
-     &      3800.0d0,3900.0d0/                                                  
       data ctc95 /   8*60.0d0,    75.0d0, 14* 100.0d0/                          
 c S.L. 1981-899 (outside care), 1985-656 sec. 10, 2006-18 sec. 9.
 c Double the one-person limit for two or more qualifying children.
@@ -89,7 +83,7 @@ c
      &         1.e20,       7.0d0 /                                             
       data tabs89/12750.0d0, 6.0d0, 1.e20, 7.0d0/                               
       data tabh89/17000.0d0, 6.0d0, 1.e20, 7.0d0/                               
-      data tabm89/21750.0d0, 6.0d0, 1.e20, 7.0d0/                               
+      data tabm89/21250.0d0, 6.0d0, 1.e20, 7.0d0/
       data tabs91/12750.0d0, 6.0d0, 60000.0d0,  7.0d0,  1.e20, 7.75d0/          
       data tabh91/17000.0d0, 6.0d0, 80000.0d0,  7.0d0,  1.e20, 7.75d0/          
       data tabm91/21250.0d0, 6.0d0,100000.0d0,  7.0d0,  1.e20, 7.75d0/          
@@ -125,7 +119,8 @@ c
      &    400.0d0,   500.0d0,   550.0d0,   600.0d0,   700.0d0, 800.0d0,         
      &    900.0d0,  1000.0d0,2*1150.0d0,  1200.0d0,2*2500.0d0,                  
      &    500.0d0,   550.0d0,   650.0d0,   700.0d0,  750.0d0, 800.0d0,          
-     &    900.0d0,  1000.0d0,  1100.0d0,2*1200.0d0, 1300.0d0,1400.0d0,          
+     &    900.0d0,  1000.0d0,  1050.0d0,  1100.0d0, 1200.0d0,
+     &   1300.0d0,  1400.0d0,
      &   1500.0d0,2*1650.0d0,  1700.0d0,2*2000.0d0/                             
       rt = 0.                                                                   
       mst = int(d(2))                                                        
@@ -344,31 +339,29 @@ c D-401 gives surviving spouses the joint limit.
            exmphl=filing(mst,60000.,100000.,80000.,50000.)
            if(c(2).gt.exmphl) then                                         
 c exemptions with federal AGI greater than phaseout (Worksheet B)               
-              exemp = c(68)*xexemp(law,2)                                  
-c Federal exemptions before phaseout                                            
-              fedxf = c(68) * exem(law)                                    
-c a taxpayer is required to complete the Deduct for Exempt W/sheet(fed)         
-              if(fedxf.gt.c(83).and.law.ne.2010) then                      
-                 exemp = xexemp(law,2)*c(83)/exem(law)                     
-c 2006-2009 only special rule for 1/3 and 2/3                                   
-                 if(law.ge.2006.and.law.le.2009) then                           
-                     if (law.eq.2006)                                           
-     &        fedphl = filing(mst,150500.,225750.,188150.,112875.)              
-                     if(law.eq.2007)                                            
-     &        fedphl = filing(mst,156400.,234600.,195500.,117300.)              
-                     if(law.eq.2008)                                            
-     &        fedphl = filing(mst,159950.,239950.,199950.,119975.)              
-                     if(law.eq.2009)                                            
-     &        fedphl = filing(mst,166800.,250200.,208500.,125000.)              
-                     if(c(2).gt.fedphl.and.                                
-     &                  c(2)-fedphl.le.122500.d0/sep) then                 
-                           if(law.eq.2006.or.law.eq.2007)                       
-     &                     exemp = .333*c(68)*xexemp(law,2)                
-                           if(law.eq.2009.or.law.eq.2008)                       
-     &                     exemp = .666*c(68)*xexemp(law,2)                
-                      endif                                                     
-                 endif                                                          
-              endif                                                             
+              addback = xexemp(law,2)
+c Keep the old result when only the $.001 dividend put AGI
+c over the limit. The correction applies above the limit only.
+              if(law.eq.2003.or.law.eq.2004) then
+                 tol=childtol(d,c,law,.false.,0d0)
+                 if(cleanfagi(d,c)-exmphl.le.tol) then
+                    if(law.eq.2003) addback=1100.d0
+                    if(law.eq.2004) addback=1200.d0
+                 endif
+              endif
+              exemp = c(68)*addback
+c Scale the add-back by the federal exemption left after phaseout.
+c Option 79 can shift the state year away from the federal year.
+              iyr = law
+              if(law.ge.2006.and.law.le.2009) iyr = int(d(101))
+              if(iyr.ge.1987.and.law.ne.2010) then
+                 full = exem(iyr)
+                 if(full.eq.0.d0) then
+                    exemp = 0.d0
+                 elseif(c(68)*full.gt.c(83)) then
+                    exemp = addback*c(83)/full
+                 endif
+              endif
            endif                                                                
         endif                                                                   
 c deduc - additions to a federal taxable income                                 
@@ -439,14 +432,14 @@ c on the age route so age and count routes agree.
         endif
         taxinc = max(0.d0,taxinc - chded)                                       
         if(law.le.1990) then                                                    
-         if(mst.eq.2.or.mst.eq.5) then                                          
-           call look(tabm89,taxinc,2,n,statax,1.0d00,-d(2),rt,d)          
-         else if(mst.eq.4.or.mst.eq.7) then                                     
+         if(mst.eq.4.or.mst.eq.7) then
            call look(tabh89,taxinc,2,n,statax,1.0d00,0.0d0,rt,d)             
          else if(mst.eq.1) then                                                 
            call look(tabs89,taxinc,2,n,statax,1.0d00,0.0d0,rt,d)             
          else                                                                   
-           call look(tabm89,taxinc,2,n,statax,1.0d00,-d(2),rt,d)          
+           tax1 = taxinc * sep
+           call look(tabm89,tax1,2,n,stat1,1.0d00,0.0d0,rt,d)
+           statax = stat1/sep
          endif                                                                  
         else if(law.ge.1991.and.law.le.2000) then                               
          if(mst.eq.4.or.mst.eq.7) then                                          

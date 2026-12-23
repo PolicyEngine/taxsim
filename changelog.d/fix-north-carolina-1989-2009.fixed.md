@@ -1,0 +1,1 @@
+North Carolina now uses the statutory 1989-90 brackets for couples and surviving spouses, allows $2,000 per exemption above the income limit in 2003-04, and phases out the 2006-09 add-back in proportion to the federal exemption.

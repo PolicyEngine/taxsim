@@ -434,6 +434,12 @@ c 2020 CARES has $10200 unemployment exemption for a taxpayer(and spouse) if mod
         call agiclean(d,lawyr,uioff,uiagi)
         call phasescale(d,lawyr,uioff,.false.,uiscale)
         uitol=64d0*epsilon(uiagi)*uiscale
+c Lines 5 and 6 of the 2020 exclusion worksheet subtract line 10c,
+c which holds a standard filer's cash gift (line 10b). tcalc marks
+c the standard trial -2 when there is a gift, and the itemized -1.
+c Where one trial takes the larger deduction, tcalc repeats it as -4.
+        if(d(4).eq.-2.or.d(4).eq.-4)
+     &     uiagi=uiagi-min(300d0/sepret,max(0d0,d(58)))
         if(uiagi-150000.d0.lt.-uitol) then
            exclw = min(d(180),uithrs(lawyr))
            exclh = max(0.d0,min(untax - d(180),uithrs(lawyr)))

@@ -210,9 +210,11 @@ c HRS 235-51(a) gives surviving spouses the joint schedule.
       mrate=mst
       if(law.ge.2002.and.mst.eq.4) mrate=mstsurv(mst)
       joint=mst.eq.2.or.(mst.eq.4.and.mrate.eq.5)
-c Use the joint limits on the N-11 worksheets from 2018.
+c Use the joint limits too: IRC 151(d)(3)(C) for exemptions, HRS
+c 235-2.4 for state taxes, Act 97 (2011) for the cap, and HRS
+c 235-51(f) for gains. The 2002-06 gains line is lower for all.
       mform=mst
-      if(law.ge.2018) mform=mrate
+      if(law.ge.2007) mform=mrate
       sep = 1                                                                   
       if(mst.eq.3.or.mst.eq.6) sep = 2                                          
       reduce = 0.                                                               
@@ -236,9 +238,9 @@ c EXEMPTIONS
 c 2009-2015 personal exemption phaseout                                         
       if(law.ge.2009.and.law.le.2015) then                                      
         phex = 119963.                                                          
-        if(mst.eq.1) then                                                       
+        if(mform.eq.1) then                                                     
           phex = phex                                                           
-        else if(mst.eq.4.or.mst.eq.7) then                                      
+        else if(mform.eq.4.or.mform.eq.7) then                                  
           phex = 1.25*phex                                                      
         else                                                                    
           phex = 1.5*phex/sep                                                   
@@ -306,7 +308,7 @@ c https://files.hawaii.gov/tax/news/announce/ann11-20.pdf
 c https://files.hawaii.gov/tax/news/announce/ann13-22.pdf
 c N-11 Total Itemized Deductions Worksheet, p. 38, lines 12-21.
 c https://taxsim.nber.org/historical_state_tax_forms/HI/2015/n11ins.pdf
-         cap=filing(mst,25000.,50000.,37500.,25000.)
+         cap=filing(mform,25000.,50000.,37500.,25000.)
          if(fedagi.ge.phfagi) xitded=min(cap,xitded)
       endif
       if(law.le.1986.and.law.ge.1982) then                                      

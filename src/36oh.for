@@ -356,22 +356,29 @@ c   method 1
         dedy=350*(d(7)+d(8))                                              
         y=max(0.0d0,y-dedy)                                                     
         call look(tab,y,8,n,stax1,1.0d00,0.0d0,rt,d)  
-c       dedy=int(dedy*txrate)                                                   
+        taxbc=stax1
         if(law.eq.1983)stax1 = stax1-regcr                                      
         if(law.ne.1983)stax1 = max(0.0d0,stax1-regcr)                           
 c         this is calculated after credits are subtracted                       
         call ohjoin(d,c,stax1,law,busded)
-        statax = stax1
+        gcred1=gcred
 c         method 2                                                              
         dedtx=20.*(d(7)+d(8))                                             
         call look(tab,taxinc,8,n,stax2,1.0d00,0.0d0,rt2,d)
+        gross2=stax2
         if(law.eq.1983)stax2 = stax2-regcr-dedtx                                
         if(law.ne.1983)stax2 = max(0.0d0,stax2-regcr-dedtx)                     
-        call ohjoin(d,c,statax,law,busded)
-        if(stax2.lt.stax1) then                                                 
-           statax = stax2                                                       
-           rt = rt2                                                             
-        endif     
+        call ohjoin(d,c,stax2,law,busded)
+c ohjoin overwrites gcred. Keep the winning gross tax and rate
+c with its joint credit for the final credit calculation.
+        statax=stax1
+        if(stax2.lt.stax1) then
+           statax=stax2
+           taxbc=gross2
+           rt=rt2
+        else
+           gcred=gcred1
+        endif
         statax = max(0.0d0,statax - excred)
       else                                                                      
         if(law.ge.1989.and.law.le.1992) then                                    

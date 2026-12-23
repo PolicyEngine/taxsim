@@ -18,11 +18,11 @@ taxsimid,year,state,mstat,page,sage,idtl,ltcg,mortgage,pwages,nonprop,intrec,oth
 8,1983,38,2,40,40,2,10000,0,11263.16,0,0,0,0,0,4736.84,91,1,0
 # Spouse wage control. staxbc 1434.31 / 1434.31 / 1434.31.
 9,1983,38,2,40,40,2,10000,0,11263.16,0,0,0,0,4736.84,0,91,1,0
-# Unemployment before Schedule W. staxbc 1552.10 / 1487.10 / regular + 35.
+# 1985 joint rates. Schedule W and unemployment: 1339 + 35 = 1374.
 10,1985,38,2,40,40,2,10000,0,14387,0,0,0,0,300,0,91,1,1999
-# No gain. staxbc 1487.10 / 1487.10 / regular.
+# No gain. staxbc 1339.
 11,1985,38,2,40,40,2,0,0,18387,0,0,0,0,300,0,91,1,1999
-# No deduction control. staxbc 1485.07 / 1520.07 / 1520.07.
+# No deduction control. staxbc 1336 + 35 = 1371.
 12,1985,38,2,40,40,2,10000,0,14667,0,0,0,0,0,0,91,1,1999
-# Control without gain. staxbc 1485.07 / 1485.07 / 1485.07.
+# Control without gain. staxbc 1336.
 13,1985,38,2,40,40,2,0,0,18667,0,0,0,0,0,0,91,1,1999

@@ -272,6 +272,7 @@ c Act 97 (2011), parts II and III, use the same federal AGI test.
       if(law.ge.2011) then
          phfagi=filing(mst,100000.,200000.,150000.,100000.)
          xitded=hiitems(d,c,fedagi.ge.phfagi)
+         if(law.ge.2018) xitded=max(0d0,xitded+higift(d,c,law,agi))
       endif
 c N-11 Worksheet A-1 uses 7.5% of Hawaii AGI for all ages
 c from 2017 (Acts 27 of 2018, 13 of 2020 and 89 of 2021).
@@ -314,7 +315,8 @@ c N-11 allows an extra cash deduction only for 2021.
       if(stded.gt.xitded.and.law.eq.2021) then
          casmax=300d0
          if(mst.eq.2) casmax=600d0
-         cashded=max(0d0,min(casmax,d(58))-c(235))
+         call stategifts(d,cash,asset)
+         cashded=max(0d0,min(casmax,cash)-c(235))
          agi=agi-cashded
       endif
       taxinc=max(0.0d0,agi - exemp - deduc)
@@ -659,6 +661,27 @@ c Replace capped SALT with uncapped taxes or just property taxes.
       hiitems=max(0d0,amount-c(235))
       end
 
+c The change in deductible gifts from using Hawaii AGI, N-11 line
+c 20, for the limits. Hawaii adopted the 60% limit on cash for 2018
+c to 2025 (Act 27, SLH 2018) and the election to deduct cash up to
+c all of AGI for 2020 and 2021 (Act 13, SLH 2020; Act 89, SLH 2021).
+c Line 21d first subtracts cash deducted without itemizing, c(235).
+      double precision function higift(d,c,law,agi)
+      implicit none
+      integer law
+      double precision d(255),c(255),agi,base,cash,asset,pc1,pc2
+      double precision armill
+      base=max(0d0,agi-armill(d))
+      call stategifts(d,cash,asset)
+      cash=max(0d0,cash-c(235))
+      if(law.eq.2020.or.law.eq.2021) then
+         call giftelect(base,cash,asset)
+      else
+         call giftlimit(base,cash,asset,pc1,pc2)
+      endif
+      higift=cash+asset-(c(23)-c(235))
+      end
+
       logical function hirentok(d,c,law,agi,flate,cashded)
       implicit double precision (a-h,o-z)
       dimension d(255),c(255)
@@ -810,7 +833,8 @@ c DEDUCTIONS
 
       fedagi=hifagi(d,c,law)
       phfagi=filing(mst,100000.,200000.,150000.,100000.)
-      xitded=hiitems(d,c,fedagi.ge.phfagi)
+      xitded=max(0d0,hiitems(d,c,fedagi.ge.phfagi)
+     &           +higift(d,c,law,agi))
 c N-11 Worksheet A-1 uses Hawaii AGI. Subtract the federal
 c Schedule A medical amount in c(30) before adding Hawaii's.
       if(int(d(4)).ne.2.or.sep.ne.2) then

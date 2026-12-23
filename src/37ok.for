@@ -1,4 +1,4 @@
-      subroutine oktax77(d,c,statax,law)    
+      subroutine oktax77(d,c,statax,law,hloss)
 c 2024 xyz,ded from 
 c https://answerconnect.cch.com/standalone_document/c9ae837a5ca34049b2e1093dd6ef3f20/201-295-oklahoma-tax-commission-mef-electronic-return-filing-guide-for-software-developers                              
 c 2024 sale,ymax guessed
@@ -514,7 +514,7 @@ c only one Form 508 for 1995 and instrcns for this credit in the booklet 1990.
 c  Credit for property tax relief                                               
       pcred=0.                                                                  
 c OK total gross household income includes federal EIC                          
-      hhy=max(0d0,hy+c(59)-eicdiv()/flate)
+      hhy=max(0d0,hy+c(59)-eicdiv()/flate+hloss)
       tested=wcent(hhy,d)
       if(int(extnd(88)).gt.0) tested=anint(hhy*flate+1d-6)/flate
 c Form 538-H uses property taxes paid above 1% of income.
@@ -651,15 +651,24 @@ c dollars against cancellation, including in the balance.
       subroutine oktax(d,c,statax,law)
       implicit double precision(a-h,o-z)
       dimension d(255),c(255)
+c Form 538-H counts only positive rental and business income.
+c Like hy, use the inputs before option 49 omissions.
+c hhincome floors the business total, so restore only losses
+c that offset profits within that group. One spouse's
+c self-employment loss can't offset the other's profit.
+      hloss=max(0d0,d(216)-d(17))+max(0d0,-d(216))
+     &     +max(0d0,-d(79))
+     &     +min(sum(max(0d0,d(211:215))),
+     &          sum(max(0d0,-d(211:215))))
       if(law.le.2021) then
-         call oktax77(d,c,statax,law)
+         call oktax77(d,c,statax,law,hloss)
       else
-         call oktax22(d,c,statax,law)
+         call oktax22(d,c,statax,law,hloss)
       endif
       return
       end
       
-      subroutine oktax22(d,c,statax,law)    
+      subroutine oktax22(d,c,statax,law,hloss)
 c 2024 xyz,ded from 
 c https://answerconnect.cch.com/standalone_document/c9ae837a5ca34049b2e1093dd6ef3f20/201-295-oklahoma-tax-commission-mef-electronic-return-filing-guide-for-software-developers 
       implicit double precision (A-H,O-Z)   
@@ -799,7 +808,7 @@ c only one Form 508 for 1995 and instrcns for this credit in the booklet 1990.
 
 c  Credit for property tax relief                                               
       pcred=0.                                                                  
-      hhy=max(0d0,hy+c(59)-eicdiv()/flate)
+      hhy=max(0d0,hy+c(59)-eicdiv()/flate+hloss)
       tested=wcent(hhy,d)
       if(int(extnd(88)).gt.0) tested=anint(hhy*flate+1d-6)/flate
 c Form 538-H uses property taxes paid above 1% of income.

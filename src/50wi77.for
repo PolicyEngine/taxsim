@@ -509,11 +509,7 @@ c law87 already used full UI in the benefits worksheet.
             if(law.eq.2009.and.uirest.gt.0.d0.and.
      &         c(84).gt.0.d0.and.c(227).eq.0.d0) then
                fagi = fagiwi - c(79) - agimill(int(d(101)))
-               excess = max(0.d0,fagi+.5d0*c(84)-c(203))
-               band = filing(mst,9000.,12000.,9000.,0.)
-               fagi = fagi + min(.85d0*c(84),
-     &            .5d0*min(c(84),excess,band)
-     &            + .85d0*max(0.d0,excess-band))
+               fagi = fagi + wissa(d,c,fagi,c(84))
             endif
             if(wiretlow(d,fagi,agimax)) retded = rinc
             agi = agi - retded
@@ -1475,10 +1471,7 @@ c (IRC 86). Under option 86 retain supplied separate benefits.
           fedss = c(79)
           if(grossss.gt.0.d0.and.
      &       (extnd(86).le.0.d0.or.sep.ne.2)) then
-            excess = max(0.d0,fagi+.5d0*grossss-c(203))
-            band = filing(mst,9000.,12000.,9000.,0.)
-            fedss = min(.85d0*grossss,.5d0*min(grossss,excess,band)
-     &            + .85d0*max(0.d0,excess-band))
+            fedss = wissa(d,c,fagi,grossss)
           endif
           fagi = fagi + fedss
           if(wiretlow(d,fagi,agimax)) wiord = wiord - rinc
@@ -1609,6 +1602,29 @@ c Either spouse may satisfy the positive earned-income test.
       statax = statax - refcrd
       return                                                                    
       end                                                                       
+c Federally taxable Social Security when other income is y, by the
+c rules of the federal year (IRC 86). law87 and law24 save the
+c filing threshold in c(203). law79 doesn't, so set it here.
+      double precision function wissa(d,c,y,ssa)
+      implicit none
+      integer lawf,m,jstat
+      double precision d(255),c(255),y,ssa,base,over,slope,filing
+      double precision xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
+     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd,xndxa
+      common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
+     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
+      wissa=0d0
+      lawf=int(d(101))
+      if(lawf.lt.1984) return
+      m=int(d(2))
+      base=c(203)
+      if(lawf.le.1986) then
+         base=filing(jstat(m),25000d0,32000d0,25000d0,0d0)
+         if(extnd(17).ne.0d0) base=base*xndxa(lawf)/xndxa(1984)
+      endif
+      call ssbenefits(lawf,m,ssa,y+.5d0*ssa,base,over,wissa,slope)
+      end
+
 c                                                                               
       double precision function witab(tab,m,n,y,ndx,depadd,law,tol)
       implicit double precision(a-h,o-z)

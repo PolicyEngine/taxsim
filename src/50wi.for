@@ -597,7 +597,11 @@ c years round the return's own dollars.
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       logical overcent
       flate=stflate(d)
-      test=anint(fagi*flate*100d0+1d-4)/100d0
-      if(int(extnd(88)).eq.1) test=anint(test+1d-6)
+c Round once, straight to cents or to dollars.
+      if(int(extnd(88)).eq.1) then
+         test=anint(fagi*flate+1d-6)
+      else
+         test=anint(fagi*flate*100d0+1d-4)/100d0
+      endif
       wiretlow=overcent(agimax*flate,test)
       end

@@ -472,7 +472,8 @@ c long term gains taxable in full before 1982
          else if(law.eq.1983) then                                              
             agi = agi + c(7)/3                                             
          else if(law.ge.1987) then                                              
-            capgn = min(c(5),d(70))                                     
+c A long-term loss inside a net gain leaves nothing to exclude.
+            capgn = max(0d0,min(c(5),d(70)))
             capded = ltg(law) * capgn                                           
 c agi=agi-(c(5)+capded) was before 12.09.2021                              
             agi = agi - capded                                                  

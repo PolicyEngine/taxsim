@@ -306,7 +306,7 @@ c Schedule WD limits the loss to ordinary income before losses.
           caploswi=min(caplosus,agipos)
           agi=agi+caplosus-caploswi
        elseif(c(5).gt.0d0) then 
-          capgn=min(d(70),c(5))
+          capgn=max(0d0,min(d(70),c(5)))
           capded=.3*capgn
           agi=agi-capded
         endif

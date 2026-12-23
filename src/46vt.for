@@ -222,7 +222,7 @@ c
       taxinc=c(29)
       if(law.le.2000) then                                                      
           taxinc=vtbase(law,d,c)
-c Change in that base for another dollar of wages
+c Change in that base for another cent of wages
           call wagestep(d,fed0,fed1)
           fedrt=centrate(vtbase(law,d,fed0),vtbase(law,d,fed1))
       else if(in(law,2001,2017)) then                                 
@@ -810,5 +810,6 @@ c AMT is separate from tax before credits even in 2000.
       double precision d(255),c(255)
       vtbase=c(28)
       if(law.ge.1988) vtbase=c(52)
-      vtbase=max(0d0,vtbase+c(70)+d(39)+d(42)-c(53)-c(54)-d(33))
+      vtbase=vtbase+c(70)+d(39)+d(42)-(c(53)+c(54)+d(33))
+      vtbase=max(0d0,vtbase)
       end

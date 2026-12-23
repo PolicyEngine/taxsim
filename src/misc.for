@@ -1838,11 +1838,13 @@ c columns cost less, then report the higher column's, as look does.
       end
 
       subroutine wagestep(d,fed0,fed1)
-c Federal results for this return, and with one more cent of the
-c primary earner's wages. Rhode Island and Vermont taxed a share of
-c federal tax through 2000, so their bracket rates need the change
-c in it. No federal rate has just the taxes and credits they count.
-c The state tax deduction stays as it is, as in other bracket rates.
+c Federal results with one and two more cents of the primary
+c earner's wages. Rhode Island and Vermont taxed a share of federal
+c tax through 2000, so their bracket rates need the change in it.
+c No federal rate has just the taxes and credits they count.
+c Whole-dollar incomes can sit exactly on a printed step or limit.
+c The first cent crosses it, so the change over the second is the
+c rate beyond it. The state tax deduction stays as it is.
       implicit double precision(a-h,o-z)
       common/newshr/c(255)
       common/cficachg/foasdi,femtx
@@ -1853,10 +1855,11 @@ c The state tax deduction stays as it is, as in other bracket rates.
       boasdi=foasdi
       bemtx=femtx
       wages=d
+      wages([11,85,159])=d([11,85,159])+step
       call nlaw_salt(wages,lawyr,saved(208))
       fed0=c
       wages=d
-      wages([11,85,159])=wages([11,85,159])+step
+      wages([11,85,159])=d([11,85,159])+2d0*step
       call nlaw_salt(wages,lawyr,saved(208))
       fed1=c
       foasdi=boasdi
@@ -1869,5 +1872,5 @@ c Change per dollar over wagestep's cent. The last digits of the
 c difference are noise that could move a rate that ends in a five.
       implicit none
       double precision before,after
-      centrate=anint((after-before)*1d8)/1d6
+      centrate=anint((after-before)*1d8)/1d6+0d0
       end

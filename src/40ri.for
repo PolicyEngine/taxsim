@@ -256,7 +256,7 @@ c less a net short-term gain.
       if(law.ge.2010) ltg=0d0
       if(law.le.2000) then                                                      
 c The bracket rate is the rate on the last dollar of federal tax
-c times the change in federal tax for another dollar of wages.
+c times the change in federal tax for another cent of wages.
         fedtax=ribase(law,d,c)
         call wagestep(d,fed0,fed1)
         fedrt=centrate(ribase(law,d,fed0),ribase(law,d,fed1))

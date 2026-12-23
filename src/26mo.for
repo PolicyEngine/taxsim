@@ -230,6 +230,8 @@ c            stded=stdeda(1,law)*d(7)+(d(9)+d(10))*stdeda(4,law)
 c         endif
 c      endif
        stded=c(3)
+c Federal itemization trials clear c(3) after saving c(177).
+       if(law.ge.1993) stded=c(177)
 c Itemized Deductions                                                           
       if(c(26).gt.0.) then                                                 
 c Option 79 can move the state year across the federal SALT cap.
@@ -278,8 +280,6 @@ c From 2013 c(190) also includes Additional Medicare Tax.
             if(law.le.2012) then
 c Line 1 already includes investment interest and the Pease cut.
                xitded=max(0d0,c(24)-xnet+ficaded)
-c Federal itemization trials clear c(3) after saving c(177).
-               stded=c(177)
             else
                xitded=max(0d0,c(30)+ficaded-xnet)
                xitded=max(0d0,xitded-c(34))
@@ -298,7 +298,7 @@ c Retain the pre-1993 treatment of investment interest.
 c RSMo 143.171 (1972 SB 549, p. 703). Nonrefundable credits
 c already include the allowed 1987 Schedule R amount (c(240)).
       if(law.lt.2000) then
-         fedtax=max(0d0,c(52)+c(70)-c(58)+d(34)-c(59))
+         fedtax=max(0d0,c(52)+c(63)+c(70)-c(58)+d(34)-c(59))
       else if(law.le.2020) then
 c MO-1040 tax from federal return. In 2001 line 11 adds back
 c Form 1040 line 47, so count only the other credits in c(58).
@@ -640,7 +640,7 @@ c         stded=stdeda(2,law)+(d(9)+d(10))*stdeda(3,law)
 c      else
 c         stded=stdeda(1,law)*d(7)+(d(9)+d(10))*stdeda(4,law)
 c      endif
-      stded=c(3)
+      stded=c(177)
 c Itemized Deductions                                                           
       if(c(26).gt.0.) then                                                 
          asalt = c(217)

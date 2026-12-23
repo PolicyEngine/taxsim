@@ -39,7 +39,7 @@ c rates from
       implicit double precision (A-H,O-Z)                                       
       parameter(last=2025,las=1)
       integer sep                                                               
-      logical in
+      logical in,eligible
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
      &earncr,credit,rt,taxbc,rebate,solcrd,ctc,gcred,amt,fedtax,
      &rcred,refcrd,taxinh,taxinw,stath,statw
@@ -215,6 +215,7 @@ c state y tx refunds and disability are always subtracted from agi
 c From 2019 exemption and credit limits use Ohio income
 c before the business income deduction (IT 1040 instructions, page 5).
       baseagi=agi
+      busded = 0d0
       businc = 0.                                                               
       statb = 0.                                                                
       if(law.ge.2013) then                                                      
@@ -297,11 +298,13 @@ c child care credit
 c retirement income credit & senior citizen' credit                             
       snrcr=0.                                                                  
       retcr=0.                                                                  
-      if(d(9).gt.0d0.and.(baseagi-exemp).lt.100000d0) then
+c Ohio introduced the income limit for both credits in 2015.
+      eligible=law.lt.2015.or.baseagi-exemp.lt.100000d0
+      if(d(9).gt.0d0.and.eligible) then
         if(law.le.1982) snrcr=25d0
         if(law.ge.1983) snrcr=50d0
       endif                                                    
-      if(law.ge.1983.and.baseagi-exemp.lt.100000.d0) then
+      if(law.ge.1983.and.eligible) then
           peninc=d(20)+d(72)                            
           retcr=tablki(sentab,6,peninc-.01d0,d)
           if(law.ge.1990) retcr=min(200.0d0,retcr)
@@ -334,12 +337,12 @@ c exemption credit - nonrefundable
 c years before 1982                                                             
         call look(tab77,taxinc,6,n,statax,1.0d00,0.0d0,rt,d)                 
         statax = max(0.0d0,statax-regcr)
-        call ohjoin(d,c,statax,law)
+        call ohjoin(d,c,statax,law,busded)
 c 1982                                                                          
       else if(law.eq.1982) then                                                 
         call look(tab,taxinc,8,n,statax,1.0d00,0.0d0,rt,d)                   
         statax = max(0.0d0,statax-regcr)                                        
-        call ohjoin(d,c,statax,law) 
+        call ohjoin(d,c,statax,law,busded)
 c          two extra deduction yield different results; must calculate          
 c           both ways                                                           
       else if(law.ge.1983.and.law.le.1988) then
@@ -352,14 +355,14 @@ c       dedy=int(dedy*txrate)
         if(law.eq.1983)stax1 = stax1-regcr                                      
         if(law.ne.1983)stax1 = max(0.0d0,stax1-regcr)                           
 c         this is calculated after credits are subtracted                       
-        call ohjoin(d,c,stax1,law)                              
+        call ohjoin(d,c,stax1,law,busded)
         statax = stax1
 c         method 2                                                              
         dedtx=20.*(d(7)+d(8))                                             
         call look(tab,taxinc,8,n,stax2,1.0d00,0.0d0,rt2,d)
         if(law.eq.1983)stax2 = stax2-regcr-dedtx                                
         if(law.ne.1983)stax2 = max(0.0d0,stax2-regcr-dedtx)                     
-        call ohjoin(d,c,statax,law) 
+        call ohjoin(d,c,statax,law,busded)
         if(stax2.lt.stax1) then                                                 
            statax = stax2                                                       
            rt = rt2                                                             
@@ -462,7 +465,7 @@ c Starting 2013 nonrefundable EITC
 c OH Joint credit                                                               
 c it is important to subtract 'earncr' after 'ohjoin' calculations              
 c (based on TaxACT test in 2015)              
-        if(mst.eq.2) call ohjoin(d,c,statax,law)
+        if(mst.eq.2) call ohjoin(d,c,statax,law,busded)
         statax = max(0.0d0,statax - earncr)
       endif                                                                     
       credit=taxbc-statax
@@ -639,12 +642,12 @@ c Starting 2013 nonrefundable EITC
 c OH Joint credit                                                               
 c it is important to subtract 'earncr' after 'ohjoin' calculations              
 c (based on TaxACT test in 2015)              
-      if(mst.eq.2) call ohjoin(d,c,statax,law)
+      if(mst.eq.2) call ohjoin(d,c,statax,law,x13)
       statax = max(0.0d0,statax - earncr)
       credit=taxbc-statax
       return                                                                    
       end                                                                       
-      subroutine ohjoin(d,c,statax,law)                          
+      subroutine ohjoin(d,c,statax,law,busded)
       implicit double precision (A-H,O-Z)                                       
       double precision jcred                                                    
       dimension d(255),c(255)
@@ -668,15 +671,11 @@ c must have earned income of at least $500.
       call penalloc(d,pension,55,pent,pens)
       agih=d(85)+pent+d(211)+d(212)+x(35)+d(17)-d(216)
       agiw=d(86)+pens+d(214)+d(215)+x(36)+d(216)
-c 2021+ Schedule of Credits line 12 instructions: amounts deducted on
-c the Schedule of Adjustments are not "qualifying income", and these
-c include business income. Take each spouse's share of the business
-c income deduction (x13 in ohtax21) out of qualifying income.
-      if(law.ge.2021) then
+c Deducted business income does not qualify. Allocate the
+c return's deduction in proportion to positive business income.
+      if(law.ge.2013) then
          bush=d(17)-d(216)+d(211)+d(212)
          busw=d(216)+d(214)+d(215)
-         busall=d(17)+c(8)+d(211)+d(212)+d(214)+d(215)
-         busded=min(max(0d0,min(busall,agi)),250000d0)
          buspos=max(0d0,bush)+max(0d0,busw)+max(0d0,c(8))
          if(buspos.gt.0d0) then
             agih=agih-busded*max(0d0,bush)/buspos
@@ -689,7 +688,11 @@ c income deduction (x13 in ohtax21) out of qualifying income.
 
 c Joint Filing Credit
       jcred=0d0
-      if(agih.ge.500d0.and.agiw.ge.500d0) then               
+      if(law.ge.2013.and.law.le.2020) then
+         agih=wcent(agih,d)
+         agiw=wcent(agiw,d)
+      endif
+      if(agih.ge.500d0.and.agiw.ge.500d0) then
          if(law.lt.1983) then
             jcred=max(0.0d0,tablki(crtab,3,taxinc,d)*statax)                           
          elseif(law.eq.1983) then

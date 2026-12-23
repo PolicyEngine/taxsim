@@ -41,6 +41,7 @@ c State credits use property tax in the same year's dollars as
 c income and rent, even on the federal standard deduction trial.
       ds=d
       coms=c
+      if(id.eq.50) call wischedi(d,coms)
       if(lawyr.gt.lastat) then 
          saved51=d51
          d51=saved51/flate
@@ -54,7 +55,7 @@ c GA, ME, MD and MI convert these inputs in their worksheets.
             ds(211:216)=d(211:216)/flate
             ds(224)=d(224)/flate
          endif
-         coms = c/flate
+         coms=coms/flate
 c Keep the itemizer flag, exemption count (68), child counts,
 c and supplied-benefits flag intact. Maine scales 65 itself.
          coms([26,65,68,227])=c([26,65,68,227])
@@ -171,8 +172,6 @@ c change law to lawyr for updated states
       case(49)
       call wvtax(ds,coms,stax,law,flate)
       case(50)
-c Schedule I removes Form 461 from federal AGI for Wisconsin.
-      coms(2)=coms(2)-coms(226)
       call witax(ds,coms,stax,law)
       case default
       stax=0.d0

@@ -47,7 +47,7 @@ c 2024 estimates for ntab, erate, tab23[sjh], ssbx.
       common/comexe/isexe,agevars,depvars,ispuf
       double precision mill
       dimension d(255),c(255),crlw82(2,11),crlw77(2,11)
-      dimension fed0(255),fed1(255)
+      dimension fedby(255,-1:2),shares(-1:2)
       double precision lowcr                                                    
       dimension yl(1986:2022),young(2000:2022),aif(2002:2008)                   
       dimension tab77(2,7),rate(1977:2000),ntab(1977:last),tab85(2,9)           
@@ -223,8 +223,11 @@ c
       if(law.le.2000) then                                                      
           taxinc=vtbase(law,d,c)
 c Change in that base for another cent of wages
-          call wagestep(d,fed0,fed1)
-          fedrt=centrate(vtbase(law,d,fed0),vtbase(law,d,fed1))
+          call wagestep(d,fedby)
+          do i=-1,2
+            shares(i)=vtbase(law,d,fedby(1,i))
+          enddo
+          fedrt=centrate(shares)
       else if(in(law,2001,2017)) then                                 
           taxinc=c(29)                                                        
           if(in(law,2002,2007)) then 
@@ -362,7 +365,7 @@ c Through 2000 rt is so far the share of federal tax. From 1988
 c Vermont also pays its own percentage of the federal EIC.
       if(law.le.2000) then
          rt=rt*fedrt
-         if(law.ge.1988) rt=rt-erate(law)*centrate(fed0(59),fed1(59))
+         if(law.ge.1988) rt=rt-erate(law)*centrate(fedby(59,:))
          rt=twn(rt,-.99d0,9.99d0)
       endif
 c If c2>$150k, enter the amount that is higher:    

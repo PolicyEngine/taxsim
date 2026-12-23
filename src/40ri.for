@@ -12,7 +12,8 @@ c so far only eitcr has been updated per str. drf 28sep2024
      &rcred,refcrd,taxinh,taxinw,stath,statw
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
-      dimension d(255),c(255),rate(1977:2000),fed0(255),fed1(255)
+      dimension d(255),c(255),rate(1977:2000),fedby(255,-1:2)
+      dimension shares(-1:2)
       dimension r93mid(4),r93exc(4),r93top(4),r93pay(2,4)
       dimension phout(2,2011:2021)
       dimension tabs77(2,6),tabm77(2,5),tabs84(2,6),tabm84(2,5)                 
@@ -258,8 +259,11 @@ c less a net short-term gain.
 c The bracket rate is the rate on the last dollar of federal tax
 c times the change in federal tax for another cent of wages.
         fedtax=ribase(law,d,c)
-        call wagestep(d,fed0,fed1)
-        fedrt=centrate(ribase(law,d,fed0),ribase(law,d,fed1))
+        call wagestep(d,fedby)
+        do i=-1,2
+          shares(i)=ribase(law,d,fedby(1,i))
+        enddo
+        fedrt=centrate(shares)
         rt=rate(law)
         statax=rate(law) * fedtax
 c 44-30-2(a)(1)(iv): 1992 liability above $15,000 at 29.75%

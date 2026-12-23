@@ -5,28 +5,30 @@ c so far only eitcr has been updated per str. drf 28sep2024
       implicit double precision(a-h,o-z)
       parameter(last=2025,las=2)
       logical in,okage
+      common/xcom/x(55)
+      common/befcrd/rtpre,spent
+      logical spent
       common/data51/d51
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
      &earncr,credit,rt,taxbc,rebate,solcrd,ctc,gcred,amt,fedtax,
      &rcred,refcrd,taxinh,taxinw,stath,statw
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
-      dimension d(255),c(255),rate(1977:2000),aif(2002:last)            
+      dimension d(255),c(255),rate(1977:2000)
       dimension r93mid(4),r93exc(4),r93top(4),r93pay(2,4)
       dimension phout(2,2011:2021)
       dimension tabs77(2,6),tabm77(2,5),tabs84(2,6),tabm84(2,5)                 
-      dimension tabs88(2,5),tabm88(2,5),tabs99(2,5),tabm99(2,5)                 
-      dimension tabs21(2,5),tabm21(2,5),tabs22(2,5),tabm22(2,5)
+      dimension tabs88(2,5),tabm88(2,5),tabs99(2,6),tabm99(2,5)
       dimension tabs98(2,5),tabm98(2,5),tabs97(2,5),tabm97(2,5)                 
       dimension tab01s(2,5),tab01h(2,5),tab01m(2,5)                             
-      dimension tab02s(2,5),tab02h(2,5),tab02m(2,5)                             
+      dimension tops(4,4,2002:2010),schedule(2,5)
       dimension tab(2,3),b1(2011:2021),b2(2011:2021)
       dimension stnds(2003:last),stndm(2003:last),stndh(2003:last)              
       dimension stndsep(2003:2010)
       dimension stndd(2003:2010),olds(2003:2010),oldm(2003:2010),               
      & ptr(1977:last),retlim(2017:last)                                                           
       dimension eicpr(2003:last),phase(3,2003:2010),excl(3,2003:2010)           
-      dimension brack(3,2003:2009),flrate(2006:2010),xmp(2011:last),            
+      dimension flrate(2006:2010),xmp(2011:last),
      & tssi(3,2016:2021),pen4ann(2,2017:last),chr(2001:last)
       double precision ltg                                                      
       integer sep                                                               
@@ -59,14 +61,6 @@ c married separately. See doc/ri-social-security.md.
      8     126100.0d0,168150.0d0,126100.0d0,                                    
      9     131450.0d0,175300.0d0,131450.0d0,                                    
      &     131700.0d0,175650.0d0,131700.0d0 /                                   
-      data brack/                                                               
-     3      28400.0d0, 47450.0d0, 38050.0d0,                                    
-     4      29050.0d0, 48500.0d0, 38900.0d0,                                    
-     5      29700.0d0, 49650.0d0, 39800.0d0,                                    
-     6      30650.0d0, 51200.0d0, 41050.0d0,                                    
-     7      31850.0d0, 53150.0d0, 42650.0d0,                                    
-     8      32550.0d0, 54400.0d0, 43650.0d0,                                    
-     9      33950.0d0, 56700.0d0, 45500.0d0/                                    
       data excl /                                                               
      3     35750.0d0,49000.0d0,35750.0d0,                                       
      4     35750.0d0,49000.0d0,35750.0d0,                                       
@@ -114,16 +108,8 @@ c separate amount stayed at $4,750 when the joint amount rose.
      &   2*1400.0d0/                                                            
       data oldm /                                                               
      &    2*950.0d0,2*1000.0d0,2*1050.0d0,2*1100.0d0/
-c search google for "rhode island recalculated inflation adjusted amount" 
-c divide top threshold by 125000                            
-      data aif/                                                                 
-     2     1.0d0, 1.016d0, 1.0385d0, 1.063d0, 1.0966d0,                         
-     7   1.138d0, 1.165d0, 1.2147d0, 1.216d0, 1.0000d0,                            
-     2   1.039d0, 1.066d0, 1.0840d0, 1.101d0, 1.1016d0,                      
-     7   1.115d0, 1.1408d0,1.1648d0, 1.186d0, 1.2044d0, 
-     2   1.2404d0,1.3356d0,1.4084d0,1.4532/ 
-c Property Tax Relief Claim Form RI1040H
-      data ptr/                                                                 
+c Largest property tax relief credit.
+      data ptr/
      &    2*150.d0, 5*175.d0, 13*200.d0,  9*250.d0, 8*300.d0,                    
      &      305.d0,   320.d0,    335.d0,    350.d0,   365.d0,                    
      &      385.d0,   400.d0,    415.d0,    600.d0,   675.d0,
@@ -171,19 +157,10 @@ c 44-30-2(a)(1)(v): 1993 Schedules X, Y-1, Y-2 and Z
       data tabm98/                                                              
      &              6000.0d0, .03d0,  9000.0d0, .04d0, 15000.0d0, .05d0,        
      &             25000.0d0, .06d0,     1.e20, .0d0/                           
-      data tabs99/  6000.d0,.03d0,9000.d0,.04d0,12000.d0,.05d0,                 
-     &             30000.d0,.06d0,  1.e20,0.d0/                                 
-      data tabm99/  6000.d0,.03d0,9000.d0,.04d0,15000.0d0,.05d0,                
-     &             30000.d0,.06d0,  1.e20,0.d0/                                 
-      data tabs21/  6000.d0,.03d0,9000.d0,.04d0,12000.d0,.05d0,                 
-     &             30000.d0,.06d0,  1.e20,0.d0/                                 
-      data tabm21/  6000.d0,.03d0,9000.d0,.04d0,15000.0d0,.05d0,                
-     &             30000.d0,.06d0,  1.e20,0.d0/                                 
-      data tabs22/  6000.d0,.03d0,9000.d0,.04d0,12000.d0,.05d0,                 
-     &             35000.d0,.06d0,  1.e20,0.d0/                                 
-      data tabm22/  6000.d0,.03d0,9000.d0,.04d0,15000.0d0,.05d0,                
-     &             35000.d0,.06d0,  1.e20,0.d0/                                 
-      
+      data tabs99/6000,.03d0,9000,.04d0,12000,.05d0,
+     &            15000,.06d0,30000,.06d0,1d20,0d0/
+      data tabm99/6000,.03d0,9000,.04d0,15000,.05d0,
+     &            30000,.06d0,1d20,0d0/
       data tab01s/                                                              
      &      27050.0d0,3.825d0,  65550.0d0,7.14d0  , 136750.0d0,7.905d0,         
      &     297350.0d0,9.180d0,      1.e20,10.098d0/                             
@@ -193,16 +170,27 @@ c 44-30-2(a)(1)(v): 1993 Schedules X, Y-1, Y-2 and Z
       data tab01m/                                                              
      &      45200.0d0,3.825d0, 109250.0d0,7.14d0  , 166500.0d0,7.905d0,         
      &     297350.0d0,9.18d0 ,      1.e20,10.098d0/                             
-      data tab02s/                                                              
-     &      27950.0d0,3.750d0,  67700.0d0,7.0d0  , 141250.0d0,7.75d0,           
-     &     307050.0d0,9.0d0  ,      1.e20,9.9d0/                                
-      data tab02h/                                                              
-     &      37450.0d0,3.750d0,  96700.0d0,7.0d0  , 156600.0d0,7.75d0,           
-     &     307050.0d0,9.0d0  ,      1.e20,9.90d0/                               
-      data tab02m/ 46700.d0,3.75d0,112850.d0,7.d0,171950.d0,7.75d0,             
-     &            307050.d0,9.0d0 ,    1.e20,9.9d0/                             
-c RI Tax Rate Schedules for all filing statuses. The two
-c thresholds are rounded independently each year.
+c Section 44-30-2.6. Single, joint, head, separate.
+      data tops/
+     2 27950,67700,141250,307050, 46700,112850,171950,307050,
+     & 37450,96700,156600,307050, 23350,56425,85975,153525,
+     3 28400,68800,143500,311950, 47450,114650,174700,311950,
+     & 38050,98250,159100,311950, 23725,57325,87350,155975,
+     4 29050,70350,146750,319100, 48500,117250,178650,319100,
+     & 38900,100500,162700,319100, 24250,58625,89325,159550,
+     5 29700,71950,150150,326450, 49650,119950,182800,326450,
+     & 39800,102800,166450,326450, 24825,59975,91400,163225,
+     6 30650,74200,154800,336550, 51200,123700,188450,336550,
+     & 41050,106000,171650,336550, 25600,61850,94225,168275,
+     7 31850,77100,160850,349700, 53150,128500,195850,349700,
+     & 42650,110100,178350,349700, 26575,64250,97925,174850,
+     8 32550,78850,164550,357700, 54400,131450,200300,357700,
+     & 43650,112650,182400,357700, 27200,65725,100150,178850,
+     9 33950,82250,171550,372950, 56700,137050,208850,372950,
+     & 45500,117450,190200,372950, 28350,68525,104425,186475,
+     & 34000,82400,171850,373650, 56800,137300,209250,373650,
+     & 45550,117650,190550,373650, 28400,68650,104625,186825/
+      data schedule/0,3.75d0,0,7d0,0,7.75d0,0,9d0,1d20,9.9d0/
       data b1/
      1  55000, 57150, 58600, 59600, 60550, 60850,
      7  61300, 62550, 64050, 65250, 66200/
@@ -210,6 +198,7 @@ c thresholds are rounded independently each year.
      1 125000,129900,133250,135500,137650,138300,
      7 139400,142150,145600,148350,150550/
       mst=int(d(2))                                                          
+      if(x(4).eq.5d0) mst=5
       nfile=int(filing(mst,1.,2.,3.,2.))                                        
       sep = 1                                                                   
       if(mst.eq.3.or.mst.eq.6) sep = 2
@@ -233,7 +222,7 @@ c since ten of the twelve birth months qualify. Option 30 takes 66.
       endif
 c Schedule M pension modification. See doc/ri-pension-age.md.
       if(law.ge.2017) then
-         penagilim=pen4ann(im1(d(7)),law)
+         penagilim=pen4ann(int(filing(mst,1.,2.,1.,1.)),law)
          if(sep.eq.2.and.(law.eq.2021.or.in(law,2018,2019)))
      &      penagilim=penagilim+25d0
          if(fagi-penagilim.lt.-agitol) then
@@ -270,7 +259,16 @@ c less a net short-term gain.
       if(law.le.2000) then                                                      
 c Convert federal percentage points to a fraction first.
 c This preserves the 7.215% rounding tie at 26% of 27.75%.
-        rt=rate(law)*(c(72)/100d0)
+c Federal marginal tax includes credits outside the RI base.
+        fedrate=c(72)
+c Once credits use up the tax, c(72) lacks the rate before them.
+        if(in(int(d(101)),1998,2000)) then
+           fedrate=fedrate-c(114)
+           if(spent) fedrate=rtpre
+        endif
+        if(in(int(d(101)),2020,2021).and.extnd(22).eq.0d0)
+     &     fedrate=fedrate-c(187)
+        rt=rate(law)*(fedrate/100d0)
 
 c tax before credits less foreign tax credit, credit for child and dependent    
 c care expenses, credit for elderly, earned income credit                       
@@ -286,7 +284,7 @@ c only a positive change in federal tax can raise state tax.
               endif
         else                                                                    
 c The 1979-85 base omits EIC, so remove its wage slope as well.
-              if(law.ge.1979) rt=rate(law)*(c(72)-c(118))/100d0
+              if(law.ge.1979) rt=rate(law)*(fedrate-c(118))/100d0
               fedtax=max(0.0d0,c(52)-                                      
      &        d(34)-c(53)-c(54))                                   
         endif      
@@ -331,30 +329,23 @@ c 44-30-2(a)(1)(v): 1993 schedules by federal income tax liability
               stded=min(stded,max(stndd(law),c(37)+250.))                  
           endif                                                                 
           xitded = max(0.d0,c(30)-c(34))                              
+          if(c(26).eq.0d0.and.mst.ne.2.and.sep.eq.1) xitded=0d0
           deduc = max(stded,xitded)                                             
           taxinc = max(0.0d0,agi-deduc-c(83))                              
         endif                                                                   
                                                                     
-        if(mst.eq.1) then                                                       
-          if(law.eq.2001) then                                                  
-             call look(tab01s,taxinc,5,n,statax,1.0d00,0.0d0,rt,d)           
-          else if (law.ge.2002.and.law.le.2010) then                            
-             call look(tab02s,taxinc,5,n,statax,aif(law),0.0d0,rt,d)         
-          endif                                                                 
-        else if(mst.eq.4.or.mst.eq.7) then                                      
-          if(law.eq.2001) then                                                  
-             call look(tab01h,taxinc,5,n,statax,1.0d00,0.0d0,rt,d)           
-          else if (law.ge.2002.and.law.le.2010) then                            
-             call look(tab02h,taxinc,5,n,statax,aif(law),0.0d0,rt,d)         
-          endif                                                                 
-        else                                                                    
-          taxy1= taxinc*sep                                                     
-          if(law.eq.2001) then                                                  
-                call look(tab01m,taxy1,5,n,tax1,1.0d00,0.0d0,rt,d)           
-          else if (law.ge.2002.and.law.le.2010) then                            
-                call look(tab02m,taxy1,5,n,tax1,aif(law),0.0d0,rt,d)         
-          endif                                                                 
-          statax = tax1/sep                                                     
+        if(law.ge.2002) then
+          icol=nfile
+          if(sep.eq.2) icol=4
+          schedule(1,1:4)=tops(:,icol,law)
+          call look(schedule,taxinc,5,n,statax,1d0,0d0,rt,d)
+        elseif(mst.eq.1) then
+          call look(tab01s,taxinc,5,n,statax,1d0,0d0,rt,d)
+        elseif(mst.eq.4.or.mst.eq.7) then
+          call look(tab01h,taxinc,5,n,statax,1d0,0d0,rt,d)
+        else
+          call look(tab01m,taxinc*sep,5,n,tax1,1d0,0d0,rt,d)
+          statax=tax1/sep
         endif
 
 c Schedule D Tax Worksheet                                                      
@@ -364,16 +355,8 @@ c using maximum capital gains rates because of complexity
         tax50 = 0.d0                                                            
         if(ltg.gt.0.and.law.ge.2003.and.law.le.2009) then                       
            taxnon = max(0.0d0,taxinc - ltg)                                     
-           if(mst.eq.1) then                                                    
-             call look(tab02s,taxnon,5,n,stanon,aif(law),0.0d0,rt,d)         
-           else if(mst.eq.4.or.mst.eq.7) then                                   
-             call look(tab02h,taxnon,5,n,stanon,aif(law),0.0d0,rt,d)         
-           else                                                                 
-             taxn1 = taxnon*sep                                                 
-             call look(tab02m,taxn1,5,n,staxn1,aif(law),0.0d0,rt,d)          
-             stanon = staxn1/sep                                                
-           endif                                                                
-           br  = min(taxinc,brack(nfile,law)/sep)                               
+           call look(schedule,taxnon,5,n,stanon,1d0,0d0,rt,d)
+           br  = min(taxinc,schedule(1,1))
            taxbr  = min(taxnon,br)                                              
            taxy25 = br - taxbr                                                  
            tax25 = .025*taxy25                                                  
@@ -449,7 +432,7 @@ c keeps an exact half cent, which the dividend's state tax lowers.
         if(ltg.gt.0d0.and.
      &     (clean.ge..005d0.or.int(extnd(88)).ne.1)) then
            amtg=min(ltg,alminy)
-           room=min(taxinc,brack(nfile,law)/sep)-max(0d0,taxinc-ltg)
+           room=min(taxinc,schedule(1,1))-max(0d0,taxinc-ltg)
            room=max(0d0,room)
            amtnon=min(amtnon,ritent(alminy-amtg,dble(sep))
      &           +.05d0*amtg-.025d0*min(amtg,room))
@@ -491,42 +474,34 @@ c property tax relief credit
       if(d(9).gt.0.) then                                                    
 c RI-1040H uses real estate tax on the homestead.
         ptax = d51+d(160)*.2
-        if(c(68).gt.1) then           
-           if(law.le.1983.and.hy.lt.8000.) then                                 
-             frac = tablki(tabm77,5,hy,d)                                    
-           else if(law.ge.1984.and.law.le.1987.and.hy.lt.12500.) then           
-             frac = tablki(tabm84,5,hy,d)                                    
-           else if(law.ge.1988.and.law.le.1996.and.hy.lt.12500.) then           
-             frac = tablki(tabm88,5,hy,d)                                    
-           else if(law.eq.1997.and.hy.lt.18000.) then                           
-             frac = tablki(tabm97,5,hy,d)                                    
-           else if(law.eq.1998.and.hy.le.25000.) then                           
-             frac = tablki(tabm98,5,hy,d)                                    
-           else if(in(law,1999,2020).and.hy.lt.30000.) then                           
-             frac = tablki(tabm99,5,hy,d)
-           else if(law.eq.2021) then 
-             frac=tablki(tabm21,5,hy,d)
-           else if(in(law,2022,last)) then 
-             frac = tablki(tabm22,5,hy*(aif(2022)/aif(law)),d)
-          endif                                                                 
-        else          
-           if(law.le.1983.and.hy.lt.8000) then                                  
-             frac = tablki(tabs77,6,hy,d)                                    
-           else if(law.ge.1984.and.law.le.1987.and.hy.lt.11000.) then           
-             frac = tablki(tabs84,6,hy,d)                                    
-           else if(law.ge.1988.and.law.le.1996.and.hy.lt.12500.) then           
-             frac = tablki(tabs88,5,hy,d)                                    
-           else if(law.eq.1997.and.hy.lt.18000.) then                           
-             frac = tablki(tabs97,5,hy,d)                                    
-           else if(law.eq.1998.and.hy.lt.25000.) then                           
-             frac = tablki(tabs98,5,hy,d)                                    
-           else if(in(law,1999,2020).and.hy.lt.30000.) then                           
-             frac = tablki(tabs99,5,hy,d)
-           else if(law.eq.2021.and.hy.lt.30000) then 
-             frac = tablki(tabs21,5,hy,d)
-           else if(in(law,2022,last)) then
-             frac=tablki(tabs22,5,hy*(aif(2022)/aif(law)),d) 
-          endif                                                                 
+        if(d(7)+d(8).gt.1) then
+           if(law.le.1983) then
+              frac=riband(tabm77,5)
+           elseif(law.le.1987) then
+              frac=riband(tabm84,5)
+           elseif(law.le.1996) then
+              frac=riband(tabm88,5)
+           elseif(law.eq.1997) then
+              frac=riband(tabm97,5)
+           elseif(law.eq.1998) then
+              frac=riband(tabm98,5)
+           else
+              frac=riband(tabm99,5)
+           endif
+        else
+           if(law.le.1983) then
+              frac=riband(tabs77,6)
+           elseif(law.le.1987) then
+              frac=riband(tabs84,6)
+           elseif(law.le.1996) then
+              frac=riband(tabs88,5)
+           elseif(law.eq.1997) then
+              frac=riband(tabs97,5)
+           elseif(law.eq.1998) then
+              frac=riband(tabs98,5)
+           else
+              frac=riband(tabs99,6)
+           endif
         endif
         if(frac.gt.0.0d0) then
            pcred=twn(ptax-frac*hy,0.0d0,ptr(law))
@@ -573,6 +548,14 @@ c for joint returns. Count claimed dependents through age 18.
       rebate=rebatef(rebate,law,2021,2022)
       statax=statax-rebate
       return                                                                    
+
+      contains
+      double precision function riband(bands,nb)
+      dimension bands(2,nb)
+      clean=max(0d0,hy-eicdiv()/stflate(d))
+      y=bandtop(wcent(clean,d),clean,bands(1,nb-1),1d0,d)
+      riband=tablki(bands,nb,y,d)
+      end function
       end                                                                       
        subroutine ritax(d,c,statax,law)
       implicit double precision (A-H,O-Z)
@@ -591,6 +574,7 @@ c so far only eitcr has been updated per str. drf 28sep2024
       implicit double precision (A-H,O-Z)                                       
       parameter(last=2025,las=1)
       logical in,isold,oldt,olds
+      common/xcom/x(55)
       common/data51/d51
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
      &earncr,credit,rt,taxbc,rebate,solcrd,ctc,gcred,amt,fedtax,
@@ -610,16 +594,14 @@ c so far only eitcr has been updated per str. drf 28sep2024
       double precision ltg                                                      
       integer sep                                                               
 
-c Form TI-1040H Property Tax Relief Claim
-      dimension tabs22(2,5),tabm22(2,5),tablim(2022:last)
-      data tabs22/  6000.d0,.03d0,9000.d0,.04d0,12000.d0,.05d0,
-     &             35000.d0,.06d0,  1.e20,0.d0/                             
-      data tabm22/  6000.d0,.03d0,9000.d0,.04d0,15000.0d0,.05d0,            
-     &             35000.d0,.06d0,  1.e20,0.d0/
-      data tablim/35000,37870,39275,40730/
+c RI-1040H household income bands.
+      dimension tops(5,2022:last),bands(2,6)
+      data tops/
+     2 6000, 9000,12000,15000,35000,
+     3 6495, 9740,12985,16230,37870,
+     4 6740,10105,13470,16835,39275,
+     5 6990,10480,13970,17460,40730/
 
-c Social Security worksheet line 6: single/head, joint/widow,
-c married separately. See doc/ri-social-security.md.
       data tssi/
      2  95800,119750, 95800,
      3 101000,126250,101025,
@@ -654,6 +636,7 @@ c RI Tax Rate Schedules for all filing statuses.
       data retlim/15000,20000,20000,las*50000/                                             
 
       mst=int(d(2))                                                          
+      if(x(4).eq.5d0) mst=5
       nfile=int(filing(mst,1.,2.,3.,2.))                                        
       sep = 1
 
@@ -691,7 +674,7 @@ c addfactor to compensate for jan v dec assumed birthdate
       olds=mst.eq.2.and.d(206).gt.0.and.
      &     d(206)+adf.ge.ssfra(d(206),law)
 c Apply the pension limit per qualifying recipient.
-      penagilim=pen4ann(im1(d(7)),law)
+      penagilim=pen4ann(int(filing(mst,1.,2.,1.,1.)),law)
       pensubt=0
       pensubs=0
       pent=0d0
@@ -761,12 +744,19 @@ c property tax relief credit
       if(d(9).gt.0.) then                                                    
 c RI-1040H uses real estate tax on the homestead.
          ptax = d51+d(160)*.2
-         pcredy=sngl(hy*tablim(2022)/tablim(law))
-         if(c(68).gt.1) then           
-            frac=tablki(tabm22,5,pcredy,d)
-         else          
-            frac=tablki(tabs22,5,pcredy,d) 
-         endif          
+         bands(1,1:5)=tops(:,law)
+         bands(1,6)=1d20
+         bands(2,:)=[.03d0,.04d0,.05d0,.06d0,.06d0,0d0]
+         nb=6
+c Larger households combine the middle two bands at five percent.
+         if(d(7)+d(8).gt.1) then
+            bands(1,3:5)=bands(1,4:6)
+            bands(2,5)=0d0
+            nb=5
+         endif
+         clean=max(0d0,hy-eicdiv()/stflate(d))
+         y=bandtop(wcent(clean,d),clean,tops(5,law),1d0,d)
+         frac=tablki(bands,nb,y,d)
          if(frac.gt.0.0d0) then
             pcred=twn(ptax-frac*hy,0.0d0,ptr(law))                
          endif

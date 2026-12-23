@@ -110,7 +110,9 @@ c Social Security Income in agi for 2015-2020
       salt = d(50) + d(51)
       xitm = max(0.d0, c(24)-min(10000.d0/sep,salt))
       xitded = xitm + min(10000.d0/sep,d(51))
-      nfile = int(filing(mst,1.,2.,3.,2.))                                    
+c 1040N uses the joint deduction and rates after the SS test.
+      if(mst.eq.4.and.mstsurv(mst).eq.5) mst=2
+      nfile = int(filing(mst,1.,2.,3.,2.))
       nblind = int(d(09)+d(10))                                         
       stded = st(nfile,law)/sep+addst(nfile,law)*nblind                    
 c 1040N line 6. The separate Schedule 1-A deduction is in c(221).

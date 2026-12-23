@@ -29,3 +29,18 @@ c surviving spouse gets the amount for other unmarried filers.
       jstat=mstat
       if(mstat.eq.5) jstat=1
       end
+
+c taxsim.for hands the state routines a surviving spouse with a
+c dependent as a head of household. For a state whose own law or
+c form gives them the joint column, this returns their status, 5.
+c filing() puts 5 in the joint column. Tests like mst.eq.2 don't.
+      integer function mstsurv(mstat)
+      implicit none
+      integer mstat
+      double precision x
+      logical isexe,agevars,depvars,ispuf
+      common/xcom/x(55)
+      common/comexe/isexe,agevars,depvars,ispuf
+      mstsurv=mstat
+      if(isexe.and.mstat.eq.4.and.x(4).eq.5d0) mstsurv=5
+      end

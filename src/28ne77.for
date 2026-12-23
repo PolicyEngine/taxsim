@@ -681,7 +681,9 @@ c less the state and local income taxes actually deducted.
             xitm = max(0.d0, c(24)-min(10000.d0/sep,salt))
             xitded = xitm + min(10000.d0/sep,d(51))
          endif                                                                   
-         nfile = int(filing(mst,1.,2.,3.,2.))                                    
+c 1040N uses the joint deduction and rates after the SS test.
+         if(law.ge.2018.and.mst.eq.4.and.mstsurv(mst).eq.5) mst=2
+         nfile = int(filing(mst,1.,2.,3.,2.))
          nblind = int(d(09)+d(10))                                         
          if(law.eq.1987) then
 c LB773 sec. 10(2) uses filing status alone, including for

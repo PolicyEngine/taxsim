@@ -1692,7 +1692,11 @@ c indexing covers brackets,standard deduction and general credit.
       if(int(d(2)).eq.4) mst=4
       if(int(d(2)).eq.6) mst=6
 c Separate returns use the married column with divisor sep.
-      nfile = int(filing(mst,1.,2.,3.,2.))
+c Joint rates, deduction and M1MT for surviving spouses.
+c Keep mst for credits and the senior subtraction.
+      mrate=mst
+      if(law.ge.2018) mrate=mstsurv(mst)
+      nfile = int(filing(mrate,1.,2.,3.,2.))
       sep = 1
 c 290.0671 subd. 1a: a qualifying child is one under 26 U.S.C.
 c 32(c). Without student or disability data, count ages under 19.
@@ -1829,7 +1833,7 @@ c M1M (2011-13) and M1 instructions (2014-23). The separate
 c return uses $1,250 steps and its own published threshold.
       sepx = 1d0
       if(law.ge.2011) then
-        if(law.ge.2013) ms=int(d(2))
+        if(in(law,2013,2017)) ms=int(d(2))
         if(ms.eq.3.or.ms.eq.6) sepx = 2d0
         lx = min(law,2023)
         phamex=filing(ms,exph(1,lx),exph(2,lx),exph(3,lx),exph(4,lx))
@@ -1904,7 +1908,7 @@ c and $1,300 for each age or blindness box.
            else                                                                 
             stded = 6500.d0 + 1600.d0*num                                       
            endif                                                                
-         else if(mst.eq.2.or.mst.eq.5) then                                     
+         else if(mrate.eq.2.or.mrate.eq.5) then
             stded = 13000.d0 + 1300.d0*num                                      
          else if(mst.eq.4.or.mst.eq.7) then                                     
             stded = 9550.d0 + 1600.d0*num                                       
@@ -2121,7 +2125,7 @@ c M1MT line 4 includes M1NC line 6.
          altbase = c(2)+giftadd-d(22)-ssbenadj
          xln21 = excl(law,nfile)/sep
          if(sep.eq.2) xln21 = exclms(law)
-         call mndeduc(d,c,mst,law,ssbenadj,subrac,amtitems,
+         call mndeduc(d,c,mrate,law,ssbenadj,subrac,amtitems,
      &                subgift,altbase,xln21,
      &                phase(nfile)/sep,stnd(law,2),
      &                deduc,statax,almtax,crmar)
@@ -2857,7 +2861,9 @@ c child and dependent care form M1CD line 8
       if(int(d(2)).eq.4) mst=4
 c married filing separately keeps mst=6 (sep=2), not the joint return
       if(int(d(2)).eq.6) mst=6
-      nfile = int(filing(int(d(2)),1.,2.,3.,1.))
+c Joint rates, deduction, exemption phase-out and M1MT only.
+      mrate=mstsurv(mst)
+      nfile = int(filing(mstsurv(int(d(2))),1.,2.,3.,1.))
       sep = 1
 c 290.0671 subd. 1a: a qualifying child is one under 26 U.S.C.
 c 32(c). Without student or disability data, count ages under 19.
@@ -2938,7 +2944,7 @@ c  exemptions before phaseout
 c 2019+ exemptions are only allowed for dependents                              
       exemp = exem18(law)*d(8)
 c  exemptions phaseout needs to be checked.                                                  
-      if(mst.eq.2.or.mst.eq.6) then
+      if(mrate.eq.2.or.mrate.eq.5.or.mrate.eq.6) then
          phded = exdepmaxa(1,law)/sep
       else if (mst.eq.4) then
          phded = exdepmaxa(2,law)
@@ -3033,7 +3039,7 @@ c half the joint phase-out start ($75,000)
          xln21 = exclms(law)
          xln22 = phase(2)/sep
       endif
-      call mndeduc(d,c,mst,law,ssbenadj,0d0,amtitems,subgift,
+      call mndeduc(d,c,mrate,law,ssbenadj,0d0,amtitems,subgift,
      &             altbase,xln21,xln22,stnd(law,2),
      &             deduc,statax,almtax,crmar)
       if(d(100).eq.674524)write(8,nml24)

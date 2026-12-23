@@ -264,7 +264,7 @@ the state's independent deduction election and keeps the federal return
 on the standard deduction through every pass. For Minnesota in 2013–17,
 the federal standard trial retains current charitable gifts and stays
 standard so nonitemizers can claim the Minnesota charitable subtraction.
-For Missouri in 1993–2017 it also stays standard, so Missouri's payroll tax
+For Missouri in 1977–2017 it also stays standard, so Missouri's payroll tax
 deduction can't switch the federal return.
 In D.C. the standard trial keeps the federal standard deduction through
 every pass and retains actual expenses for Schedule H and for D.C.'s

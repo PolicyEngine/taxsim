@@ -257,12 +257,8 @@ c              MO-A line 9 logic
                   xnet = d(50)
                endif
             endif
-         else if(d(101).ge.1987) then
-c Remove only the income tax left after federal limits.
-            xnet=precapmo(c)
          else
-c law60 and law79 save d(50) after option 49 in c(215).
-            xnet=c(215)
+            xnet=precapmo(c,law)
          endif
 c Payroll taxes are documented for itemizers from 1980.
          ficaded=0d0
@@ -420,15 +416,18 @@ c  changed for new accounting of prop tax
       if(int(extnd(30)).eq.126) write(*,mo26)
       return                                                                    
       end                                                                       
-      double precision function precapmo(c)
+      double precision function precapmo(c,law)
 c Before 2018 Schedule A separates property tax. Exclude sales
 c tax and reduce income tax by its share of the section 68 cut.
+c The 1995 instructions (page 6) date that reduction from tax year
+c 1993. Before then all state income tax comes off.
       implicit double precision(a-h,o-z)
       dimension c(255)
       precapmo=0d0
       if(c(208).eq.0d0.and.c(215).eq.c(217)) then
          precapmo=c(215)
-         if(c(35).gt.0d0) precapmo=precapmo*(1d0-c(34)/c(35))
+         if(law.ge.1993.and.c(35).gt.0d0)
+     &      precapmo=precapmo*(1d0-c(34)/c(35))
       endif
       end
 
@@ -661,7 +660,7 @@ c Match federal SALT after option 49 to distinguish sales tax.
          if(int(extnd(49)).ne.51) saltinc = saltinc+d(51)
          if(int(extnd(49)).ne.54) saltinc = saltinc+d(54)
          if(d(101).lt.2018) then
-            xnet=precapmo(c)
+            xnet=precapmo(c,law)
          else if(d(50).gt.0.d0.and.c(208).eq.0.d0.and.
      &      int(extnd(49)).ne.50.and.
      &      abs(asalt-saltinc).le.

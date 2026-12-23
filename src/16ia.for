@@ -247,7 +247,7 @@ c income tax after removing protected Schedule A deductions.
 c Itemized Deductions                                                           
          agix = max(0.d0,agi)                                                   
 c 2018 IA Schedule A line 2 and gift limits use federal AGI
-c (IA 1040 instructions p. 54). Keep other floors on Iowa AGI.
+c (IA 1040 instructions pp. 50, 54).
          baseagi=agix
          if(law.eq.2018) then
             baseagi=max(0d0,c(2))
@@ -761,7 +761,7 @@ c Alternate Tax (See Instructions for Step 5)
             altinc=max(0d0,altagi-13500d0)
          endif
          altax=(altrate(law)/100d0)*altinc
-c IA 1040 instructions (2023 and 2024 pp. 10, 18; 2025 line 4).
+c IA 1040 instructions (2023 p. 12, 2024 p. 10, 2025 line 4).
 c Use taxable income without addbacks for a dependent.
       else if(d(105).gt.0) then
          if(taxinc.ge.5000d0) altax=regtax
@@ -777,7 +777,13 @@ c Use taxable income without addbacks for a dependent.
 c Non-refundable Credits
 
 c Refundable Credits
-      taxbc=max(0d0,min(regtax,altax)-exemp)
+c Joint and head of household alternate tax is on line 5, before
+c the credits. The single filer's reduction caps line 12, after them.
+      if(m.eq.2.or.m.eq.4) then
+         taxbc=max(0d0,min(regtax,altax)-exemp)
+      else
+         taxbc=min(max(0d0,regtax-exemp),altax)
+      endif
       chcr = c(176)*tablki(chcra,7,taxinc,d)
       earncr=.15*c(59)
       crdref=chcr+earncr

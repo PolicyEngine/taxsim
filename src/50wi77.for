@@ -860,8 +860,8 @@ c ceiling through 1992 (repealed by 1991 Act 39).
       inrst=d(56)+wiinv
 c Preserve 1986 cents and avoid integer overflow in other years.
       if(law.ne.1986) inrst=aint(inrst)
-      contr=d(58)+d(59)+d(60)                                          
       if(law.le.1985) then                                                      
+        contr=d(58)+d(59)+d(60)
         xitded=c(30)
 c Federal nonitemizers in law79 retain gifts outside c(30).
         if(d(254).eq.1.and.in(int(d(101)),1982,1986))
@@ -875,7 +875,7 @@ c       if(law.le.1983)xitded=xitded+c(76)
         health=c(20)
 c Schedule 1 uses the allowable medical amount before election.
         if(d(254).eq.1) health=c(230)
-        if(d(254).eq.1) contr=giftded(d,c)
+        contr=giftded(d,c)
 c 2020 Form 1 instructions exclude Form 1040 line 10b.
         contr=max(0d0,contr-c(235))
 c Schedule I, Part II: Wisconsin retained the 10% floor

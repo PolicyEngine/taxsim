@@ -14,7 +14,7 @@
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       dimension d(255), c(255)                                          
-      dimension aif92(1991:2012),aift(2017:2021)
+      dimension aift(2017:2021)
       dimension perc(2007:last),ssmax(2007:last)
       double precision  motab19(2,9),motab(2,10),motab21(2,9),magi,                          
      & motab22(2,10),motab23(2,8,2023:last)
@@ -36,12 +36,6 @@ c maximum social security benefit amount
      &            35939.d0,36442.d0,2*36976.d0,37089.d0,                        
      &            37720.d0,38437.d0,39014.d0,39365.d0,
      2            41373d0,44683d0,46381d0,47633d0/                          
-      data aif92/                                                               
-     &         1.0d0, 1.0525d0, 1.0845d0, 1.118d0,  1.147d0 ,                   
-     &     1.17950d0, 1.2120d0, 1.2450d0, 1.266d0,  1.2895d0,                   
-     &     1.32950d0, 1.3730d0, 1.3950d0, 1.427d0,  1.4595d0,                   
-     &     1.5050d0 , 1.5640d0, 1.5995d0, 1.668d0,2*1.6955d0,                   
-     &     1.7365d0/                                                            
       data motab /  1000.d0, 1.5d0,  2000.d0, 2.d0 ,  3000.d0,                  
      & 2.5d0,  4000.d0, 3.d0, 5000.d0, 3.5d0, 6000.d0, 4.d0,                    
      & 7000.d0, 4.5d0,  8000.d0, 5.d0,   9000.d0, 5.5d0,                        
@@ -88,10 +82,7 @@ c aift from dividing top threshold by 8000.
       sep = 1                                                                   
       if(mst.eq.3.or.mst.eq.6) sep = 2                                          
       rt=0.                                                                     
-      phas92=100000.d0/sep                                                      
       ssaxmp=0d0
-      if(law.ge.1992.and.law.le.2012)                                           
-     &  phas92=100000.*aif92(law)/sep                                           
 c AGI                                                                           
 c almost exactly federal definition of agi                                      
       agi=c(2)-d(22)           
@@ -239,10 +230,12 @@ c            stded=stdeda(1,law)*d(7)+(d(9)+d(10))*stdeda(4,law)
 c         endif
 c      endif
        stded=c(3)
+c Federal itemization trials clear c(3) after saving c(177).
+       if(law.ge.1993) stded=c(177)
 c Itemized Deductions                                                           
       if(c(26).gt.0.) then                                                 
 c Option 79 can move the state year across the federal SALT cap.
-         if(law.ge.2013.and.d(101).ge.2018) then
+         if(law.ge.1993.and.d(101).ge.2018) then
             asalt = c(217)
             cap = c(215)
             ratio = 0.d0
@@ -264,8 +257,10 @@ c              MO-A line 9 logic
                   xnet = d(50)
                endif
             endif
-         else if(law.ge.2013) then
-c 2013-17 MO-A Part 2, line 11 worksheet. Remove only income
+         else if(law.ge.1993) then
+c Form MO-A, 1995-2017. The 1995 instructions (page 6) date
+c the reduced income tax below from tax year 1993.
+c A sales tax election leaves line 8 zero. Remove only income
 c tax, reduced by its share of the federal Pease limitation.
             xnet=0d0
             if(c(208).eq.0d0.and.c(215).eq.c(217)) then
@@ -273,48 +268,26 @@ c tax, reduced by its share of the federal Pease limitation.
                if(c(35).gt.0d0) xnet=xnet*(1d0-c(34)/c(35))
             endif
          endif
-c MO-A Part 2 lines 2-7. Both Form 8959 lines 7 and 13 are
-c already in c(190). Only ordinary SE tax is half deductible
-c in federal AGI. Subtract the federal phaseout below.
-         if(law.ge.2013) then
-            ficaded=c(190)-.5d0*c(175)
-            xitded=max(0d0,c(30)+ficaded-xnet)
+         if(law.ge.1993) then
+c MO-A lines 2-6. Employee FICA plus SE tax less the federal
+c deduction (1040 line 27), which starts in 1990. In 2011-12
+c it exceeds half of SE tax, and c(214) holds it then.
+c From 2013 c(190) also includes Additional Medicare Tax.
+            fedse=0d0
+            if(d(101).ge.1990) fedse=.5d0*c(175)
+            if(in(int(d(101)),2011,2012)) fedse=c(214)
+            ficaded=c(190)-fedse
+            if(law.le.2012) then
+c Line 1 already includes investment interest and the Pease cut.
+               xitded=max(0d0,c(24)-xnet+ficaded)
+            else
+               xitded=max(0d0,c(30)+ficaded-xnet)
+               xitded=max(0d0,xitded-c(34))
+            endif
+         else
+c Retain the pre-1993 treatment of investment interest.
+            xitded=max(0d0,xitded-c(34))+c(236)
          endif
-
-c Fica is a deduction for MO                                                    
-c State Tax Declaration Phaseout                                                
-       stax= d(50)                                                           
-       if(law.ge.1993.and.law.le.2012) then
-        xlin4=max(0.0d0,d(49)-.075*c(2))                                
-        xlin8=d(50)+d(51)+d(46)                                        
-        xlin11=d(53)                                                         
-c Section 68(c)(2) excludes investment interest from the
-c deductions used to prorate the state income tax reduction.
-        xlin12=d(56)+d(53)
-        xlin16=d(58)+d(59)+d(60)                                       
-        ag = max(0.0d0,c(2))                                               
-        xlin17=max(0.0d0,d(61)-.1*ag)                                        
-        xlin18=d(26)                                                         
-        xlin24=max(d(27)+d(63)-.02*ag,0.0d0)                              
-        xlin25=d(66)                                                         
-        xtot=xlin4+xlin8+xlin12+xlin16+xlin17+xlin18+xlin24+                    
-     &   xlin25                                                                 
-        xdiff=xtot-xlin4-xlin11-xlin17                                          
-        if(xdiff.gt.0.) then                                                    
-          xdiff2=c(2)-phas92                                               
-          if(xdiff2.gt.0.) then                                                 
-            xconst=min(.8*xdiff,.03*xdiff2)                                     
-            xlin26=xtot-xconst                                                  
-            xprop=(xdiff-(xtot-xlin26))/xdiff                                   
-            stax=xprop*stax                                                     
-          endif                                                                 
-        endif                                                                   
-       endif       
-       xitded=max(0.d0,xitded - c(34) + (d(50)-stax))                   
-c MO-A Part 2 line 1 includes allowed investment interest.
-c Before 2013 this branch does not import c(30), so carry
-c that protected amount separately, after the reduction.
-       if(law.lt.2013) xitded=xitded+c(236)
        ided = int(d(4))                                                      
        if(law.eq.1999.and.ided.eq.-2) xitded=0                                  
        deduc=max(stded,xitded)                                                  
@@ -325,7 +298,7 @@ c that protected amount separately, after the reduction.
 c RSMo 143.171 (1972 SB 549, p. 703). Nonrefundable credits
 c already include the allowed 1987 Schedule R amount (c(240)).
       if(law.lt.2000) then
-         fedtax=max(0d0,c(52)+c(70)-c(58)+d(34)-c(59))
+         fedtax=max(0d0,c(52)+c(63)+c(70)-c(58)+d(34)-c(59))
       else if(law.le.2020) then
 c MO-1040 tax from federal return. In 2001 line 11 adds back
 c Form 1040 line 47, so count only the other credits in c(58).
@@ -368,9 +341,9 @@ c Use whole dollars only for the MO-1040 percentage lookup.
         endif
         fedtax = max(0d0,rtf*fedtax)
       endif                                                                     
-c RSMo 143.171 (1994+), $5,000 single or $10,000 combined.
+c RSMo 143.171. Full liability before 1994, then $5,000 per filer.
 c https://revisor.mo.gov/main/OneSection.aspx?section=143.171
-      fedtax=min(fedtax,5000d0*filers)
+      if(law.ge.1994) fedtax=min(fedtax,5000d0*filers)
       deduc=max(xitded,deduc)+max(0d0,fedtax)
 
       taxinc=max(0.0d0,agi-deduc-exemp-pended-ssaxmp)
@@ -667,7 +640,7 @@ c         stded=stdeda(2,law)+(d(9)+d(10))*stdeda(3,law)
 c      else
 c         stded=stdeda(1,law)*d(7)+(d(9)+d(10))*stdeda(4,law)
 c      endif
-      stded=c(3)
+      stded=c(177)
 c Itemized Deductions                                                           
       if(c(26).gt.0.) then                                                 
          asalt = c(217)

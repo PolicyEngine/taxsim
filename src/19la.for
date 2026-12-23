@@ -137,9 +137,12 @@ c     Louisiana combines standard deduction and exemptions
      4 12500d0,1.85d0,50000d0,3.50d0,1.d20,4.25d0/
 
       data mstsep/1,1,2,1,1,2,1/
-      data msthoh/1,2,2,3,1,2,1/
+      data msthoh/1,2,2,3,2,2,1/
       sep=real(mstsep(int(d(2))))
       mst=d(2)
+c Keep the single amounts for status 5 without a dependent.
+      if(mst.eq.5) mst=1
+      if(mst.eq.4) mst=mstsurv(mst)
       chcref=0d0
       chcnoref=0d0
       frac=0d0
@@ -165,11 +168,15 @@ c Taxable Social Security Benefits
       ssben=c(79)
 
 c Excess Itemized Deductions
-      nfile=msthoh(int(d(2)))
-      if(in(law,2021,2022)) then 
+c Act 395 limits the excess to medical expenses from 2022. Only a
+c federal itemizer has used them. law87 keeps c(20) for the others.
+      nfile=msthoh(mst)
+      if(law.eq.2021) then
+         xitded=max(0d0,c(24)-zbrack(nfile,law)/sep)
+      elseif(c(26).gt.0d0) then
          xitded=max(0d0,c(20)-zbrack(nfile,law)/sep)
-      elseif(law.ge.2023) then
-         xitded=max(0d0,c(20)-zbrack(nfile,law)/sep)
+      else
+         xitded=0d0
       endif
 
 c LA federal income tax deduction
@@ -216,11 +223,11 @@ c direct dividend marker from the 2022-24 bracket calculation.
 
 c Tax Table Income Income
       if(law.le.2024) then 
-         taxinc=max(0d0,agi-fedtax)
+         taxinc=max(0d0,agi-xitded-fedtax)
       else
          stded=12500
-         if(mst.eq.2.or.mst.eq.4) stded=stded*2
-         taxinc=max(0d0,agi-stded)
+         if(mst.eq.2.or.mst.eq.4.or.mst.eq.5) stded=stded*2
+         taxinc=max(0d0,agi-stded-xitded)
       endif
       if(int(extnd(30)).eq.119) write(*,la19b)
 
@@ -231,6 +238,7 @@ c next bracket. Heads get the joint allowance but single widths.
       if(law.le.2024) then
 c IT-540 lines 6A-6B count the filer even when claimed elsewhere.
          units=max(1d0,d(7))
+         if(mst.eq.5) units=2d0
          exemp=xmpt(law)*units
          if(mst.eq.4) exemp=2*xmpt(law)
          exemp=exemp+xmpd(law)*(d(8)+d(9))

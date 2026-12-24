@@ -1,0 +1,11 @@
+taxsimid,year,state,mstat,page,pwages,mortgage,psemp,idtl,opt1,opt1v,opt2,opt2v
+# RSMo 143.131.1: a separate filer whose spouse itemizes (option 51 set to 2) has no Missouri standard deduction.
+# Option 61 caps the federal itemized deductions at $50, the same on each side of the $2,800 exemption.
+# Payroll tax 214.20 + 50 - T, so T = .015*(2800 - 2100 - 264.20 + T) = 6.64.
+1,2000,26,6,40,2799.99,100,0,2,51,2,61,50
+2,2000,26,6,40,2800,100,0,2,51,2,61,50
+3,2000,26,6,40,2800.01,100,0,2,51,2,61,50
+# Missouri law of 2022 on a 2012 and a 1989 federal return. The federal deduction for self-employment tax was
+# 2118.99 of 3684.77 in 2012 and began in 1990.
+4,2012,26,6,40,0,0,30000,2,51,2,79,10
+5,1989,26,6,40,0,0,10000,2,51,2,79,33

@@ -4,7 +4,7 @@ c 2024 guessed at crmax,earmax,timax,ded
       parameter(last=2025,las=1)
       integer sep                                                               
       logical in,isexe,agevars,depvars,ispuf
-      logical usetab,exemptss
+      logical usetab,exemptss,printhead
       double precision ndtable
       common/comexe/isexe,agevars,depvars,ispuf
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
@@ -60,6 +60,11 @@ c ND-1 schedules, 2001-06 p. 30, 2007-08 p. 32. The printed
 c tables use the year's actual limits in place of aif.
 c First three limits for single, head and joint (halve for MFS).
       dimension tab01(2,5),br01(3,3,2001:2008)
+c The fourth head-of-household limit follows the federal
+c schedule in bloc01.for through bloc08.for.
+      dimension top01(2001:2008)
+      data top01/297350,307050,311950,319100,
+     &           326450,336550,349700,357700/
       data br01/
      1 27050,65550,136750, 36250, 93650,151650, 45200,109250,166500,
      2 27950,67700,141250, 37450, 96700,156600, 46700,112850,171950,
@@ -314,6 +319,9 @@ c Remove TAXSIM's dividend marker at the inclusive AGI limit.
 c ND-1 lines 19-20. Keep cents when choosing the row. Remove
 c the dividend marker only once, including its effect on taxable
 c Social Security when ND does not subtract the entire benefit.
+c Keep the printed head schedule when the table ends.
+        printhead=usetab.and.law.le.2008.and.
+     &            (mst.eq.4.or.mst.eq.7)
         if(usetab) then
            y=taxinc
            if(law.le.2008.or.(.not.exemptss.and.c(79).gt.0d0))
@@ -321,17 +329,19 @@ c Social Security when ND does not subtract the entire benefit.
 c Snap only arithmetic noise at a boundary (including $100,000).
            tol=childtol(d,c,law,.false.,abs(c(2)-y))
            if(abs(y-dnint(y)).le.tol) y=dnint(y)
+           if(printhead) y=wcent(y,d)
            usetab=y.lt.100000d0
-           if(usetab) taxinc=y
+           if(usetab.or.printhead) taxinc=y
         endif
-        if(law.le.2008.and.usetab) then
+        if(law.le.2008.and.(usetab.or.printhead)) then
            m=3
            if(mst.eq.1) m=1
            if(mst.eq.4.or.mst.eq.7) m=2
            tab01=tab01s
            tab01(1,1:3)=br01(:,m,law)/sep
+           if(printhead) tab01(1,4)=top01(law)
            call look(tab01,taxinc,5,n,statax,1d0,0d0,rt,d)
-           tabletax=ndtable(tab01,taxinc,law,mst)
+           if(usetab) tabletax=ndtable(tab01,taxinc,law,mst)
         else if(law.le.2008) then
 c 2001-8                                                                        
          if(mst.eq.1) then                                                      

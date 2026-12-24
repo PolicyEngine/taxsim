@@ -1,1 +1,1 @@
-South Carolina 2016 taxes the fifth bracket at 6%, not 7%. North Dakota 2001-08: the first bracket for heads of household starts from $36,250, not $35,250, by default and from $100,000 of taxable income with option 88.
+South Carolina taxes the fifth bracket at 6% in 2016. North Dakota heads of household use a $36,250 starting limit for indexing in 2001-08. Option 88 uses the printed limits for each year.

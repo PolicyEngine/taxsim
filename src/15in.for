@@ -72,8 +72,9 @@ c https://forms.in.gov/download.aspx?id=7505
 c 2020 fed. stded+ cash $300 contribution                                       
       if(law.eq.2020.and.c(26).lt.1.d0)                                    
      & agi = agi + c(235)
-      if(law.eq.1981) agi=agi+divexc(d,c,law)-min(d(12),100.*        
-     & d(7))                                                                 
+c The exclusion to add back is the federal year's.
+      if(law.eq.1981) agi=agi+divexc(d,c,int(d(101)))
+     &   -min(d(12),100.*d(7))
 c Nontaxable portion of unemployment compensation                               
       if(d(82).gt.0.0d0) then                                                
          untax = 12000.                                                         

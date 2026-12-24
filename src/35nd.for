@@ -209,7 +209,8 @@ c  interest exclusion is in addition to federal int/div excl
 c  can't exclude the same interest twice                                        
 c https://ndlegis.gov/assembly/sessionlaws/1981/pdf/TAXES.pdf#page=74
           agi = agi - min(d(14),200.0d0*txp)
-          if(law.eq.1982) agi = agi + divexc(d,c,law)                   
+c The exclusion to add back is the federal year's.
+          if(law.eq.1982) agi = agi + divexc(d,c,int(d(101)))
         else if(law.ge.1983) then                                               
           if(law.eq.1985)agi = agi - c(79)                                 
 c https://ndlegis.gov/assembly/sessionlaws/1983/pdf/TAXES.pdf#page=186

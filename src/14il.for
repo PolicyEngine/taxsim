@@ -49,7 +49,8 @@ c guessed eirt
       rt=rate(law)                                                              
 c AGI                                                                           
 c Illinois agi does not include federal div or cap gns exclusions               
-      agi=c(2)+divexc(d,c,law)+c(7)                           
+c The exclusion to add back is the federal year's.
+      agi=c(2)+divexc(d,c,int(d(101)))+c(7)
 c Illinois does not tax retirement plans                                        
       penson=d(20)+d(72)                                                  
 c     if(law.ge.1982)agi=agi-penson                                             
@@ -148,7 +149,8 @@ c guessed eirt
 
 c AGI                                                                           
 c Illinois agi does not include federal div or cap gns exclusions               
-      agi=c(2)+divexc(d,c,law)+c(7)                           
+c The exclusion to add back is the federal year's.
+      agi=c(2)+divexc(d,c,int(d(101)))+c(7)
 
 c Illinois does not tax retirement plans                                        
       pension=d(20)+d(72)                                                  

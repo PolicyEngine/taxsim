@@ -339,7 +339,20 @@ c c(68) at two, so count the exemptions the return claims.
 c        if(c(2).gt.c(109))exemp = exemp*(1 - c(108))            
         elseif(law.ge.1995.and.law.le.2013) then                                
 c exemptions with federal AGI less than phaseout (Worksheet A)                  
-           exemp = exn*xexemp(law,1)                                     
+c Through 2011 G.S. 105-134.6(c)(4a) adds back the inflation in the
+c federal exemption, less a set amount below the income limit.
+c With option 79 the inflation is the federal year's, over $2,000.
+           iyr = int(d(101))
+           addlow = xexemp(law,1)
+           addback = xexemp(law,2)
+           if(law.le.2011.and.iyr.ne.law) then
+              full = 0d0
+              if(iyr.ge.1987) full = exem(iyr)
+              cut = addback-addlow
+              addback = max(0d0,full-2000d0)
+              addlow = max(0d0,addback-cut)
+           endif
+           exemp = exn*addlow
 c NC phaseout                                                                   
 c D-401 gives surviving spouses the joint limit.
            exmphl=filing(mst,60000.,100000.,80000.,50000.)
@@ -352,15 +365,12 @@ c (S.L. 1995-42) and "up to" it from 2012 (S.L. 2011-145, 31A.1(c)).
            endif
            if(overlim) then
 c exemptions with federal AGI greater than phaseout (Worksheet B)               
-              addback = xexemp(law,2)
               exemp = exn*addback
 c Scale the add-back by the federal exemption left after phaseout.
-c Option 79 can shift the state year away from the federal year.
 c From 2012 G.S. 105-134.6(a1) gives the listed amount in full
 c (S.L. 2011-145, 31A.1(c) and (f)), whatever the federal phaseout.
-              iyr = law
-              if(law.ge.2006.and.law.le.2009) iyr = int(d(101))
-              if(iyr.ge.1987.and.law.ne.2010.and.law.le.2011) then
+              if(iyr.ge.1987.and.law.le.2011.and.
+     &           (law.ne.2010.or.iyr.ne.2010)) then
                  full = exem(iyr)
                  if(full.eq.0.d0) then
                     exemp = 0.d0

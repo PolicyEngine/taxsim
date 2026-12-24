@@ -1,0 +1,1 @@
+With option 79, Alabama, Arizona, Colorado, D.C., Illinois, Indiana, Maine, Maryland, North Dakota and South Carolina add back the dividends and interest that the federal year left out, not the state year's kind. North Carolina 1995-2011 takes the exemption add-back from the federal year too.

@@ -147,7 +147,8 @@ c
      & phas92 = aif13(law)*250000*filing(mst,1.,1.2,1.1,.6)                     
 c AGI                                                                           
       if(law.le.1984) then                                                      
-        agi=c(2)+divexc(d,c,law)+max(0.0d0,d(82)-               
+c The exclusion to add back is the federal year's.
+        agi=c(2)+divexc(d,c,int(d(101)))+max(0.0d0,d(82)-
      &    c(78))
         call sccg(cg,d)        
         agi=agi-max(0.0d0,c(6))+max(0.0d0,cg)                              

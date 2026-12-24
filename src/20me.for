@@ -109,7 +109,8 @@ c AGI
       agi=agi-workded
 c fed and maine have different div and int exclusions in 1981                   
       if(law.eq.1981) then                                                      
-        agi=agi+divexc(d,c,law)                                         
+c The exclusion to add back is the federal year's.
+        agi=agi+divexc(d,c,int(d(101)))
 c PL 1981 c. 463, Part C. Each individual gets the exclusion.
         agi=agi-min(d(12),100d0*txp)
       endif     

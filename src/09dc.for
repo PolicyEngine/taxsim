@@ -228,7 +228,8 @@ C  AGI
       addit=0
       subtra=0                                        
       if(law.le.1981) then                                                      
-        addit=divexc(d,c,law)+c(12)+c(14)+d(30)            
+c The exclusion to add back is the federal year's.
+        addit=divexc(d,c,int(d(101)))+c(12)+c(14)+d(30)
         subtra=c(78)+d(22)+d(26)                                     
         agi=c(2)+addit-subtra                                              
       else                                                                      

@@ -600,7 +600,7 @@ c A downward pension rate step can take either share below zero.
 c Taxable Social Security                                                       
       if(law.ge.1985)agi = agi-c(79)
       if(law.le.1986) agi = agi+.5*max(c(36)-10000.*txp,0.0d0)             
-     &                         +divexc(d,c,law)                         
+     &                         +divexc(d,c,int(d(101)))
       if(law.eq.1980)agi = agi-twn(d(14),0.0d0,200.*d(7))                 
       if(law.ge.1980.and.law.le.1986)agi=agi-min(c(25),50*d(7))         
 

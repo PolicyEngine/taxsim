@@ -193,7 +193,8 @@ c Form 511 rounds federal AGI to whole dollars.
       rt=0.                                                                     
 
 c     AGI                                                                       
-      agi=c(2)+divexc(d,c,law)                                     
+c The exclusion to add back is the federal year's.
+      agi=c(2)+divexc(d,c,int(d(101)))
       if(law.ge.2017) agi = agi - d(22)                                      
 c Comments for interest and dividend deduction are given after                  
 c testing Taxcut and DC test                                                    
@@ -728,7 +729,8 @@ c Form 511 rounds federal AGI to whole dollars.
       rt=0.                                                                     
 
 c     AGI                                                                       
-      agi=c(2)+divexc(d,c,law)-d(22)-min(100.*d(7),d(65))-c(79)                         
+      agi=c(2)+divexc(d,c,int(d(101)))-d(22)
+     &   -min(100.*d(7),d(65))-c(79)                         
 
 c Private Pension/Retirement exclusion                                          
       pension=d(20)+d(72)

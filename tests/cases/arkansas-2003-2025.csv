@@ -288,3 +288,5 @@ taxsimid,year,state,mstat,page,sage,depx,age1,age2,pwages,swages,gssi,pensions,m
 # A wage and a loss that nearly cancel leave roundoff in the last digits. Taxable income is $85,500.005, which rounds up to $85,500.01.
 194,2021,4,1,40,0,0,0,0,32594325.82,0,0,0,0,4318.51,0,0,0,2,0,0,0,-32522975.47,14190.40
 195,2021,4,1,40,0,0,0,0,32594325.82,0,0,0,0,4318.51,0,88,1,2,0,0,0,-32522975.47,14190.40
+# Row 161 with option 49 = 213, which leaves S corporation income out: $15,000 is within the table, which is tax free here.
+196,1986,4,1,40,0,0,0,0,12000,0,3000,0,0,0,0,79,35,2,1000,49,213,0,0

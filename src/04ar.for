@@ -420,7 +420,7 @@ c whether it is the primary's is open (#518), as it is for the
 c household's ui above pui plus sui. Those couples keep the
 c older result, with the table open and the columns as they were.
       halves=mst.eq.2.and.law.ge.2022.and.d(82).gt.0d0.and.
-     &   (.not.uisplit.or.x(21).gt.x(35)+x(36))
+     &   (.not.uisplit.or.x(21).gt.x(35)+x(36)+.005d0)
       
 c Pension exclusion can't be taken with pension credit
       pension=d(20)+d(72)
@@ -460,7 +460,8 @@ c Federal Schedule E includes S corporation income from 1987 on. Add
 c it when option 79 pairs an earlier federal year, except for the
 c couples who keep the older result.
       scorp=0d0
-      if(d(101).lt.1987.and..not.halves) scorp=d(213)
+      if(d(101).lt.1987.and..not.halves.and.
+     &   int(extnd(49)).ne.213) scorp=d(213)
       agi=agi+scorp
       if(law.ge.2018) then 
          if(law.ne.2021) agi=agi+d(82)

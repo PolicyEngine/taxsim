@@ -379,7 +379,7 @@ c Specific order in which deductions/exemptions must be taken
        if(law.le.1988) then                                                     
 c Part B AGI precedes section 3B deductions and exemptions
 c (DOR Directive 86-27). A net loss leaves zero Part B AGI.
-         if(netbiz.or.law.ge.1987) bagi=max(0.d0,binc)
+         bagi=max(0.d0,binc)
          binc=max(0.0d0,binc-bded)                                              
          xtra=max(0.0d0,exemp-binc)                                             
          binc=max(0.0d0,binc-exemp)                                             
@@ -673,7 +673,7 @@ c can receive credits: No Tax Status or Limited Income Credit
 
 c Massachusetts AGI
       bankadd=min(d(14),bnkintded)
-      if(law.eq.1984.or.(in(law,1985,1995).and.s.ne.0)) then
+      if(in(law,1984,1995)) then
 c Include Part A interest and dividends, less up to $1,000 of net
 c capital loss, cfd (1973 c. 723 s. 2, 1986 c. 488 s. 27).
 c Through 1988 binc has already lost deductions and exemptions.
@@ -687,7 +687,8 @@ c off too (1983 c. 233 s. 14, 1986 c. 488 s. 27).
 c The three parts after losses (1994 c. 195 s. 18). The order of the
 c losses doesn't change their sum.
         agi=max(0d0,binc)+max(0d0,divint+d(68)+gain)
-      else if(netbiz) then
+      else if(in(law,1977,1983)) then
+c Report 1978 before deductions like the adjacent years.
         agi = bagi+max(0d0,d(68)+d(70))+bankadd
       else if(law.ge.2021) then
 c Schedule B line 35 and Schedule D line 19 include only the

@@ -142,8 +142,12 @@ c        if(law.ge.1978)agi=agi-c(76)
          if(law.ge.1982.and.law.le.1986)agi=agi+c(32)                       
 c interest and dividend income exclusions                                       
          if(law.ge.1980) then                                                    
-c The exclusion to add back is the federal year's.
-            agi=agi+divexc(d,c,int(d(101)))
+c The exclusion to add back is the federal year's. With option 49 at
+c 14, which leaves interest out of the federal return, stay with the
+c state year's.
+            iexyr=int(d(101))
+            if(int(extnd(49)).eq.14) iexyr=law
+            agi=agi+divexc(d,c,iexyr)
             agi=agi-twn(d(14),0.0d0,200.d0*d(7))                            
             agi=agi-twn(d(12),0.0d0,200.d0*d(7))                            
          endif                                  

@@ -143,8 +143,12 @@ c Social Security Benefits are not taxable in NC
       if(law.ge.1984)agi=agi-c(79)                                         
       if(law.le.1986) then                                                      
 c Federal 1981 pooled interest and dividends, even under option 79.
+c With option 49 at 14, interest stays out of NC income: 1980's rule
+c restores dividends alone.
+        iexyr=int(d(101))
+        if(int(extnd(49)).eq.14) iexyr=1980
         agi=agi+max(0.0d0,c(5)-c(6))+
-     &   max(0.0d0,divexc(d,c,int(d(101))))+(d(82)-c(78))
+     &   max(0.0d0,divexc(d,c,iexyr))+(d(82)-c(78))
         if(law.ge.1983.and.law.le.1986)agi=agi+c(32)                       
       endif                                                                     
       if(law.ge.1989) then                                                      
@@ -163,8 +167,18 @@ c      must divide up income, deductions, etc
 c      before 1989, no joint filing allowed                                     
 c      itemized deductions somewhat different from federal deductions           
       if(law.le.1988) then                                                      
+c G.S. 105-141(b)(28): $200 per person in 1980-81, none if option 49
+c left the interest out. 1982 keeps $100, as its law wasn't read.
+        filers=1d0
+        if(mst.eq.2) filers=2d0
+        savint=0d0
+        if(law.eq.1982) savint=min(100d0,d(14)/filers)
+        if((law.eq.1980.or.law.eq.1981).and.int(extnd(49)).ne.14)
+     &     savint=min(200d0,d(14)/filers)
+c G.S. 105-147(11),(15) use income after the exclusion.
+        ag=max(0d0,agi)
+        if(law.le.1981) ag=max(0d0,agi-filers*savint)
 c no carryover contributions allowed                                            
-        ag = max(0.0d0,agi)                                                     
         char = min((d(58)+d(59)),.15*ag)                                  
         proper=d(51)+d(53)+d(56)                                       
         health=d(47)+d(48)+d(49)                                       
@@ -179,8 +193,6 @@ c Former G.S. 105-147(5) allows all interest on taxable assets.
        else if(law.eq.1979.or.law.eq.1980) then                                 
         xitded=xitded+min(d(64),ch*2000.d0)                                  
        endif                                                                    
-c G.S. 105-141(b)(28): per person. 1982 law not reviewed.
-       savcap=merge(100d0,200d0,law.eq.1982)
        if(mst.eq.2) then                                                        
 c  calculate proportion of income for husbands and wives first                  
 c  with the figures given for certain credits; if there is no                   
@@ -189,8 +201,8 @@ c  information in these, assign arbitrary fraction.
          yw = agi - yh                                                          
 c  interest exclusion                                                           
           if(law.ge.1980.and.law.le.1982) then                                  
-            yh=max(0.0d0,yh-min(savcap,d(14)/2))
-            yw=max(0.0d0,yw-min(savcap,d(14)/2))
+            yh=max(0.0d0,yh-savint)
+            yw=max(0.0d0,yw-savint)
           endif                                                                 
 c  have to figure deductions and exemptions separately                          
           xh=.5*xitded                                                          
@@ -245,7 +257,7 @@ c  husband and wife required to deduct the same way
           statax = staxh + staxw                                                
        else                                                                     
           if(law.ge.1980.and.law.le.1982)
-     &       agi=max(0.0d0,agi-min(savcap,d(14)))
+     &       agi=max(0.0d0,agi-savint)
           if(law.le.1979) then                                                  
             stded=min(.1*max(0.0d0,agi),500.0d0)                                
           else                                                                  
@@ -343,19 +355,18 @@ c        if(c(2).gt.c(109))exemp = exemp*(1 - c(108))
         elseif(law.ge.1995.and.law.le.2013) then                                
 c exemptions with federal AGI less than phaseout (Worksheet A)                  
 c Through 2011 G.S. 105-134.6(c)(4a) adds back the inflation in the
-c federal exemption, less a set amount below the income limit.
-c With option 79 the inflation is the federal year's, over $2,000.
+c federal exemption, its amount over $2,000, less $250 in 1995 and
+c $500 from 1996 below the income limit. It is the federal year's.
            iyr = int(d(101))
            addlow = xexemp(law,1)
            addback = xexemp(law,2)
-           if(law.le.2011.and.iyr.ne.law) then
-              full = 0d0
-              if(iyr.ge.1987) full = exem(iyr)
+           full = 0d0
+           if(iyr.ge.1987) full = exem(iyr)
+           if(law.le.2011) then
               cut = addback-addlow
               addback = max(0d0,full-2000d0)
               addlow = max(0d0,addback-cut)
            endif
-           exemp = exn*addlow
 c NC phaseout                                                                   
 c D-401 gives surviving spouses the joint limit.
            exmphl=filing(mst,60000.,100000.,80000.,50000.)
@@ -366,22 +377,15 @@ c (S.L. 1995-42) and "up to" it from 2012 (S.L. 2011-145, 31A.1(c)).
            else
               overlim=overcent(cleanfagi(d,c),exmphl)
            endif
-           if(overlim) then
-c exemptions with federal AGI greater than phaseout (Worksheet B)               
-              exemp = exn*addback
-c Scale the add-back by the federal exemption left after phaseout.
+c exemptions with federal AGI greater than phaseout (Worksheet B)
+           if(overlim) addlow = addback
+           exemp = exn*addlow
+c Scale the add-back by the federal exemption the return claims,
+c after the federal phaseout, or none with option 14.
 c From 2012 G.S. 105-134.6(a1) gives the listed amount in full
 c (S.L. 2011-145, 31A.1(c) and (f)), whatever the federal phaseout.
-              if(iyr.ge.1987.and.law.le.2011.and.
-     &           (law.ne.2010.or.iyr.ne.2010)) then
-                 full = exem(iyr)
-                 if(full.eq.0.d0) then
-                    exemp = 0.d0
-                 elseif(exn*full.gt.c(83)) then
-                    exemp = addback*c(83)/full
-                 endif
-              endif
-           endif                                                                
+           if(law.le.2011.and.exn*full.gt.c(83))
+     &        exemp = addlow*c(83)/full
         endif                                                                   
 c deduc - additions to a federal taxable income                                 
 c because of difference in ded and exp                                          
@@ -507,20 +511,23 @@ c flat 5.8% rate for 2014 and 5.75% rate for 2015 and 2016,5.499% for 2017
         endif                                                                   
       endif                                                                     
                                                                                 
-c income tax surtax -- 2009-2010                                                
-      if(law.ge.2009.and.law.le.2010) then                                      
-        if(mst.eq.1) then                                                       
-          if(taxinc.gt.60000.and.taxinc.le.150000) statax = 1.02*statax         
-          if(taxinc.gt.150000) statax = 1.03*statax                             
-        else if(mst.eq.4.or.mst.eq.7) then                                      
-          if(taxinc.gt.80000.and.taxinc.le.200000) statax = 1.02*statax         
-          if(taxinc.gt.200000) statax = 1.03*statax                             
-        else                                                                    
-          if(taxinc.gt.100000.d0/sep.and.taxinc.le.250000.d0/sep)               
-     &    statax = 1.02*statax                                                  
-          if(taxinc.gt.250000.d0/sep) statax = 1.03*statax                      
-        endif                                                                   
-      endif                                                                     
+c Income tax surtax, 2009-2010. G.S. 105-134.2A (S.L. 2009-451,
+c 27A.1(b)) starts each rate over its limit. Leave out TAXSIM's
+c $.001 dividend. D-400 line 13 is in whole dollars.
+      if(law.ge.2009.and.law.le.2010) then
+        tested = taxinc-agimill(int(d(101)))
+        if(int(extnd(88)).gt.0) then
+          tested = wdollar(tested,d)
+        else
+          tested = wcent(tested,d)
+        endif
+        start = filing(mst,60000.,100000.,80000.,50000.)
+        if(tested.gt.2.5d0*start) then
+          statax = 1.03*statax
+        elseif(tested.gt.start) then
+          statax = 1.02*statax
+        endif
+      endif
       taxbc = statax
 c Credits                                                                       
       credit = 0.                                                               

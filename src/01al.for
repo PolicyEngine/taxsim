@@ -54,8 +54,12 @@ c no dividend exclusion
 c Unemployment income is exempt from state taxes                                
 c state tax refund is not taxable                                               
 c Form 40 Part I takes business losses before federal Form 461.
-c The exclusion to add back is the federal year's.
-      agi=c(2)-c(226)+divexc(d,c,int(d(101)))-c(78)-d(22)
+c The exclusion to add back is the federal year's. With option 49 at
+c 14, which leaves interest out of the federal return, stay with the
+c state year's.
+      iexyr=int(d(101))
+      if(int(extnd(49)).eq.14) iexyr=law
+      agi=c(2)-c(226)+divexc(d,c,iexyr)-c(78)-d(22)
 
 c Private pensions taxable???
       pension=d(20)+d(72)
@@ -305,9 +309,11 @@ c         exemp=exemp+500*d(8)
           exemp=exemp+300*d(8)
       else      
         e88 = 1.d0 - extnd(88)
-        if(agi.le.xmp(law2,1)) then
+c Both limits include their tops. ragi is whole dollars without the
+c dividend marker in option 88, where the exemption steps.
+        if(ragi.le.xmp(law2,1)) then
            xmpdep = 1000.d0 - e88*agi/xmp(law2,1)*500.d0
-        elseif(agi.le.xmp(law2,2)) then
+        elseif(ragi.le.xmp(law2,2)) then
            po = e88*(agi-xmp(law2,1))/(xmp(law2,2)-xmp(law2,1))
            xmpdep = 500.d0-200.d0*po
         else   

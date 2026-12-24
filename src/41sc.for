@@ -14,7 +14,8 @@ c 2024 xyz from ~https://dor.sc.gov/forms-site/Forms/SC1040ES_2024.pdf~
 c xmp and earmax need updating for 2024
       implicit double precision (A-H,O-Z)                                       
       parameter(last=2025,las=1)
-      logical in
+      logical in,isexe,agevars,depvars,ispuf
+      common/comexe/isexe,agevars,depvars,ispuf
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
      &earncr,credit,rt,taxbc,rebate,solcrd,ctc,gcred,amt,fedtax,
      &rcred,refcrd,taxinh,taxinw,stath,statw
@@ -147,8 +148,12 @@ c
      & phas92 = aif13(law)*250000*filing(mst,1.,1.2,1.1,.6)                     
 c AGI                                                                           
       if(law.le.1984) then                                                      
-c The exclusion to add back is the federal year's.
-        agi=c(2)+divexc(d,c,int(d(101)))+max(0.0d0,d(82)-
+c The exclusion to add back is the federal year's. With option 49 at
+c 14, which leaves interest out of the federal return, stay with the
+c state year's.
+        iexyr=int(d(101))
+        if(int(extnd(49)).eq.14) iexyr=law
+        agi=c(2)+divexc(d,c,iexyr)+max(0.0d0,d(82)-
      &    c(78))
         call sccg(cg,d)        
         agi=agi-max(0.0d0,c(6))+max(0.0d0,cg)                              
@@ -221,11 +226,17 @@ c is in federal income. Option 49 can leave it out.
       if(int(extnd(49)).ne.22) agi=agi-d(22)
 
       statax=0d0
-      if(law.le.1983.and.d(9).gt.0) then                                     
-        if(d(8).gt.0) then                                                   
-          if(agi.le.4000) return                                                
-        else                                                                    
-          if(agi.le.2800) return                                                
+      if(law.le.1983.and.d(9).gt.0) then
+c Test whole cents without TAXSIM's $.001 dividend. From 1982 the
+c exclusion above can already have taken it out.
+        fdiv=.001d0
+        if(ispuf) fdiv=0d0
+        if(law.ge.1982.and.d(12)+d(14).le.200d0*d(7)) fdiv=0d0
+        cents=wcent(agi-fdiv,d)
+        if(d(8).gt.0) then
+          if(cents.le.4000) return
+        else
+          if(cents.le.2800) return
         endif                                                                   
       endif 
  

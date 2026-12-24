@@ -663,20 +663,12 @@ c Marriage credit
       end                                                                       
       subroutine mnrate(mst,taxinc,fedtax,law,statax,rate,d)                 
       implicit double precision (A-H,O-Z)                                       
-      parameter(last=2024,las=1)
       dimension d(255)                                                       
       dimension surtax(1977:1983)                                               
       dimension tab87s(2,4), tab87j(2,4), tab87h(2,4)                           
       dimension tab88s(2,4), tab88j(2,4), tab88h(2,4)                           
-      dimension tab91s(2,3), tab91j(2,3), tab91h(2,3)                           
-      dimension tb91s(2,3), tb91j(2,3), tb91h(2,3)                              
-      dimension tab99s(2,3), tab99j(2,3), tab99h(2,3)                           
-      dimension tab00s(2,3), tab00j(2,3), tab00h(2,3),                          
-     & aif00(2000:2012),aif13(2013:last),aif21(2021:2024)                                        
-      dimension tab13s(2,4), tab13j(2,4), tab13h(2,4)                           
-      dimension tab19s(2,4), tab19j(2,4), tab19h(2,4)                           
-      dimension tab21s(2,4), tab21j(2,4), tab21h(2,4)
-      dimension tab77(2,13),tb77(2,13),aif(1977:1998)                           
+      dimension brk91(2,3,1991:2012),brk13(3,3,2013:2023),rates(4,5)
+      dimension tab77(2,13),tb77(2,13),aif(1977:1986)
       dimension tb85am(2,9),tb85bm(2,16),tb85as(2,11),tb85bs(2,11)              
       integer filer,sep                                                         
       dimension tabms(2,4),sep01(2,2001:2012),brkms(3,2013:2023)
@@ -700,19 +692,52 @@ c and half of the published joint brackets from 2019.
      8 18930,75190,133350, 19385,77010,134505, 19705,78285,136735,
      1 19905,79070,138100, 20525,81530,142405, 21975,87305,152485/
       data surtax/ 5* 1.0d0, 1.070d0,  1.10d0/                                  
-      data aif13/1.0d0,1.0168d0,1.033d0,1.0376d0,1.046d0,1.067d0,          
-     & 1.d0,1.0165d0,1.0267722d0,1.0587d0,1.13359,1.1948d0/                                                  
-      data aif21/1d0,1.0312d0,1.10419d0 ,1.1638d0/                          
-      data aif00/                                                               
-     &        1.0d0,   1.032d0,  1.065d0,  1.082d0 ,   1.106d0 ,                
-     &      1.132d0,   1.167d0,  1.213d0,  1.2407d0,   1.2936d0,                
-     &     1.2959d0,   1.315d0,  1.34696d0/                                     
+c Subds. 2c-2d. Published brackets by year from the DOR Tax
+c Handbooks and the statute, for single, joint and head of
+c household. Indexing one base year misses them.
+      data brk91/
+     1 13620,44750, 19910,79120, 16770,67390,
+     2 14340,47110, 20960,83300, 17660,70950,
+     3 14780,48550, 21600,85830, 18190,73110,
+     4 15230,50030, 22260,88460, 18750,75350,
+     5 15620,51330, 22840,90760, 19240,77310,
+     6 16070,52790, 23490,93340, 19780,79500,
+     7 16510,54250, 24140,95920, 20330,81700,
+     8 16960,55730, 24800,98540, 20890,83930,
+     9 17250,56680, 25220,100200, 21240,85350,
+     & 17570,57710, 25680,102030, 21630,86910,
+     1 18120,59500, 26480,105200, 22300,89610,
+     2 18710,61460, 27350,108660, 23040,92560,
+     3 19010,62440, 27780,110390, 23400,94030,
+     4 19440,63860, 28420,112910, 23940,96180,
+     5 19890,65330, 29070,115510, 24490,98390,
+     6 20510,67360, 29980,119100, 25250,101450,
+     7 21310,69990, 31150,123750, 26230,105410,
+     8 21800,71590, 31860,126580, 26830,107820,
+     9 22730,74650, 33220,131970, 27980,112420,
+     & 22770,74780, 33280,132220, 28030,112620,
+     1 23100,75890, 33770,134170, 28440,114290,
+     2 23670,77730, 34590,137430, 29130,117060/
+      data brk13/
+     3 24270,79730,150000, 35480,140960,250000, 29880,120070,200000,
+     4 24680,81080,152540, 36080,143350,254240, 30390,122110,203390,
+     5 25070,82360,154950, 36650,145620,258260, 30870,124040,206610,
+     6 25180,82740,155650, 36820,146270,259420, 31010,124600,207540,
+     7 25390,83400,156910, 37110,147450,261510, 31260,125600,209210,
+     8 25890,85060,160020, 37850,150380,266700, 31880,128090,213360,
+     9 26520,87110,161720, 38770,154020,269010, 32650,131190,214980,
+     & 26960,88550,164400, 39410,156570,273470, 33190,133360,218540,
+     1 27230,89440,166040, 39810,158140,276200, 33520,134700,220730,
+     2 28080,92230,171220, 41050,163060,284810, 34570,138890,227600,
+     3 30070,98760,183340, 43950,174610,304970, 37010,148730,243720/
+c Rates for 1991-98, 1999, 2000-12, 2013-18 and 2019-23.
+      data rates/6d0,8d0,8.5d0,0d0, 5.5d0,7.25d0,8d0,0d0,
+     & 5.35d0,7.05d0,7.85d0,0d0, 5.35d0,7.05d0,7.85d0,9.85d0,
+     & 5.35d0,6.8d0,7.85d0,9.85d0/
       data aif   /                                                              
      &    2* 1.0d0,   1.1011d0, 1.196d0,  1.306d0,                              
      &     1.332d0,   1.342d0 , 1.379d0,  1.0d0  ,                              
-     &     1.037d0,    5*1.0d0, 1.051d0,  1.085d0,                              
-     &     1.118d0,   1.1471d0, 1.18d0 ,  1.212d0,                              
-     &     1.238d0/                                                             
+     &     1.037d0/
 c tb77 -- base table for years 1977-1984                                        
       data tb77/                                                                
      &           500.0d0,  1.6d0,  1000.0d0,  2.2d0, 2000.0d0,  3.5d0,          
@@ -743,64 +768,24 @@ c 1985 Minn. Stat. 290.06 subd. 2c(d), no federal deduction.
      &          4300.0d0,  4.5d0,  6400.0d0,  6.1d0,  9400.0d0,  7.5d0,         
      &         16200.0d0,  9.3d0,     1.e20,  9.9d0/                            
       data tab87s/                                                              
-     &          3000.0d0,  4.0d0,   7500.0d0, 6.0d0,  16000.0d0,  8.0d0,        
+     &          3000.0d0,  4.0d0,   9000.0d0, 6.0d0,  16000.0d0,  8.0d0,
      &             1.e20,  9.0d0/                                               
       data tab87j/                                                              
      &          4000.0d0,  4.0d0,  11000.0d0, 6.0d0,  21000.0d0,  8.0d0,        
      &             1.e20,  9.0d0/                                               
-      data tab87h/3500.d0, 4.d0,9250.d0,6.d0,18500.d0,8.d0,1.e20,9.d0/          
-      data tab88s/13000.d0,6.d0,42800.d0,8.d0,93000.d0,8.5d0,1.e20,9.d0/        
+      data tab87h/3500.d0,4.d0,10000.d0,6.d0,18500.d0,8.d0,1.e20,9.d0/
+      data tab88s/13000.d0,6.d0,42700.d0,8.d0,93000.d0,8.5d0,1.e20,9.d0/
       data tab88j/19000.d0,6.d0,75500.d0,8.d0,165000.d0,8.5d0,                  
      & 1.e20,9.d0/                                                              
       data tab88h/                                                              
      &         16000.0d0,  6.0d0, 64300.0d0,  8.0d0, 135000.0d0,  8.5d0,        
      &            1.e20,  9.0d0/                                                
-c tb91s,tb91j,tb91h - base for 1991-1998                                        
-      data tb91s/                                                               
-     &         13700.0d0,  6.0d0, 45000.0d0,  8.0d0,      1.e20,  8.5d0/        
-      data tb91j/                                                               
-     &         20000.0d0,  6.0d0, 79120.0d0,  8.0d0,      1.e20,  8.5d0/        
-      data tb91h/                                                               
-     &         16800.0d0,  6.0d0, 67390.0d0,  8.0d0,      1.e20,  8.5d0/        
-      data tab99s/                                                              
-     &         17250.0d0,  5.5d0, 56680.0d0,  7.25d0,      1.e20, 8.0d0/        
-      data tab99j/                                                              
-     &         25220.0d0,  5.5d0,100200.0d0,  7.25d0,      1.e20, 8.0d0/        
-      data tab99h/                                                              
-     &         21240.0d0,  5.5d0, 85350.0d0,  7.25d0,      1.e20, 8.0d0/        
-      data tab00s/                                                              
-     &         17570.0d0, 5.35d0,  57710.0d0, 7.05d0,     1.e20, 7.85d0/        
-      data tab00h/                                                              
-     &         21630.0d0, 5.35d0,  86910.0d0, 7.05d0,     1.e20, 7.85d0/        
-      data tab00j/                                                              
-     &         25680.0d0, 5.35d0, 102030.0d0, 7.05d0,     1.e20, 7.85d0/        
-c 2013: a new income tax rate of 9.85%                                          
-      data tab13s/                                                              
-     & 24210.d0,5.35d0, 79730.d0,7.05d0,150000.d0,7.85d0,1.e20, 9.85d0/         
-      data tab13h/                                                              
-     & 29880.d0,5.35d0,120070.d0,7.05d0,200000.d0,7.85d0,1.e20, 9.85d0/         
-      data tab13j/                                                              
-     & 35480.d0,5.35d0,140960.d0,7.05d0,250000.d0,7.85d0,1.e20, 9.85d0/         
-c 2019                                                                          
-      data tab19s/                                                              
-     & 26520.d0,5.35d0, 87110.d0,6.8d0,161720.d0,7.85d0,1.e20, 9.85d0/          
-      data tab19h/                                                              
-     & 32650.d0,5.35d0,131190.d0,6.8d0,214980.d0,7.85d0,1.e20, 9.85d0/          
-      data tab19j/                                                              
-     & 38770.d0,5.35d0,154020.d0,6.8d0,269010.d0,7.85d0,1.e20, 9.85d0/          
-      data tab21s/
-     & 27230.d0,5.35d0, 89440.d0,6.8d0,166040.d0,7.85d0,1.e20, 9.85d0/
-      data tab21h/
-     & 33520.d0,5.35d0,134700.d0,6.8d0,220730.d0,7.85d0,1.e20, 9.85d0/
-      data tab21j/
-     & 39810.d0,5.35d0,158140.d0,6.8d0,276200.d0,7.85d0,1.e20, 9.85d0/
 
 c regular tax. until 1985 a single schedule with separate                       
 c accounting for husbands and wives. in 1985 joint filing is                    
 c established and the federal income tax deduction is made                      
 c optional.                                                                     
       sep = 1
-      taxy=0.                                                                   
       if(mst.eq.3.or.mst.eq.6) sep = 2                                          
       filer = 1                                                                 
       if(mst.eq.2.or.mst.eq.5)filer = 2                                         
@@ -852,15 +837,9 @@ c original 1985 single and separate breaks are multiples of $10.
           rate=rtb                                                              
         endif                                                                   
       else if(law.eq.1987) then
-c 1985-87 use the single schedule for separate returns. In 1987
-c the second break is $9,000 (290.06 subd. 2c(b)).
-       if(sep.eq.2) then
-         tabms=tab87s
-         tabms(1,2)=9000d0
-         call look(tabms,taxinc,4,n,statax,1d0,0d0,rt,d)
-       else if(filer.eq.1) then
-         call look(tab87s,taxinc,4,n,statax,1d0,0d0,rt,d)
-       endif
+c 1985-87 use the single schedule for separate returns.
+        if(filer.eq.1)
+     &   call look(tab87s,taxinc,4,n,statax,1d0,0d0,rt,d)
         if(filer.eq.2)                                                          
      &   call look(tab87j,taxinc,4,n,statax,1.0d00,0.0d0,rt,d)               
         if(filer.eq.3)                                                          
@@ -883,92 +862,34 @@ c at $82,500 in 1988 and $127,500 in 1989-90 (1989 ch. 28).
         if(filer.eq.3)                                                          
      &   call look(tab88h,taxinc,4,n,statax,1.0d00,0.0d0,rt,d)               
         rate=rt                                                                 
-      else if(law.ge.1991.and.law.le.1998) then                                 
-c xyz table for years 1991-1998                                                 
-        do 13 i=1,3                                                             
-        do 12 j=1,2                                                             
-          tab91s(j,i)=tb91s(j,i)                                                
-          tab91j(j,i)=tb91j(j,i)                                                
-          tab91h(j,i)=tb91h(j,i)                                                
-12      continue                                                                
-13      continue                                                                
-        if(filer.eq.1.and.sep.eq.1)
-     &   call look(tab91s,taxinc,3,n,statax,aif(law),0.0d0,rt,d)
-        if(sep.eq.2) then
-          tab91j(1,1:2)=sep91(:,law)
-          call look(tab91j,taxinc,3,n,statax,1d0,0d0,rt,d)
-        else if(filer.eq.2) then
-          call look(tab91j,taxinc,3,n,statax,aif(law),0d0,rt,d)
+      else if(law.ge.1991) then
+        k=1
+        if(law.ge.1999) k=2
+        if(law.ge.2000) k=3
+        if(law.ge.2013) k=4
+        if(law.ge.2019) k=5
+        tabms(1,:)=1d20
+        tabms(2,:)=rates(:,k)
+        if(law.ge.2013) then
+          nband=4
+          tabms(1,1:3)=brk13(:,filer,law)
+          if(sep.eq.2) tabms(1,1:3)=brkms(:,law)
+        else
+          nband=3
+          tabms(1,1:2)=brk91(:,filer,law)
+          if(sep.eq.2) then
+            if(law.le.1998) then
+              tabms(1,1:2)=sep91(:,law)
+            else if(law.le.2000) then
+              tabms(1,1:2)=brk91(:,2,law)/sep
+            else
+              tabms(1,1:2)=sep01(:,law)
+            endif
+          endif
         endif
-        if(filer.eq.3)                                                          
-     &   call look(tab91h,taxinc,3,n,statax,aif(law),0.0d0,rt,d)             
-        rate=rt                                                                 
-      else if(law.eq.1999) then                                                 
-        if(mst.eq.1) then                                                       
-         call look(tab99s,taxinc,3,n,statax,1.0d00,0.0d0,rt,d)               
-        else if(mst.eq.4.or.mst.eq.7) then                                      
-         call look(tab99h,taxinc,3,n,statax,1.0d00,0.0d0,rt,d)               
-        else                                                                    
-         taxy = taxinc*sep                                                      
-         call look(tab99j,taxy,3,n,statax,1.0d00,0.0d0,rt,d)                 
-         statax = statax/sep                                                    
-        endif                                                                   
-        rate=rt                                                                 
-      else if(law.ge.2000.and.law.le.2012) then                                 
-        if(sep.eq.2.and.law.ge.2001) then
-          tabms(:,1:3)=tab00j
-          tabms(1,1:2)=sep01(:,law)
-          call look(tabms,taxinc,3,n,statax,1d0,0d0,rt,d)
-        else if(mst.eq.1) then
-          call look(tab00s,taxinc,3,n,statax,aif00(law),0.0d0,rt,d)          
-        else if(mst.eq.4.or.mst.eq.7) then                                      
-          call look(tab00h,taxinc,3,n,statax,aif00(law),0.0d0,rt,d)          
-        else                                                                    
-          taxy = taxinc*sep                                                     
-          call look(tab00j,taxy,3,n,statax,aif00(law),0.0d0,rt,d)            
-          statax = statax/sep                                                   
-        endif                                                                   
-        rate=rt                                                                 
-      else if(sep.eq.2) then
-        tabms=tab19j
-        if(law.le.2018) tabms=tab13j
-        tabms(1,1:3)=brkms(:,law)
-        call look(tabms,taxinc,4,n,statax,1d0,0d0,rt,d)
+        call look(tabms,taxinc,nband,n,statax,1d0,0d0,rt,d)
         rate=rt
-      else if(law.ge.2013.and.law.le.2018) then                                 
-        if(mst.eq.1)                                                            
-     &   call look(tab13s,taxinc,4,n,statax,aif13(law),0.0d0,rt,d)           
-        if(filer.eq.2.or.sep.eq.2) then                                         
-         taxy = taxinc*sep                                                      
-         call look(tab13j,taxy,4,n,statax,aif13(law),0.0d0,rt,d)             
-         statax = statax/sep                                                    
-        endif                                                                   
-        if(filer.eq.3)                                                          
-     &   call look(tab13h,taxinc,4,n,statax,aif13(law),0.0d0,rt,d)           
-        rate=rt                                                                 
-      else if(law.ge.2019.and.law.le.2020) then                                                 
-        if(mst.eq.1)                                                            
-     &   call look(tab19s,taxinc,4,n,statax,aif13(law),0.0d0,rt,d)           
-        if(filer.eq.2.or.sep.eq.2) then                                         
-         taxy = taxinc*sep                                                      
-         call look(tab19j,taxy,4,n,statax,aif13(law),0.0d0,rt,d)             
-         statax = statax/sep                                                    
-        endif                                                                   
-        if(filer.eq.3)                                                          
-     &   call look(tab19h,taxinc,4,n,statax,aif13(law),0.0d0,rt,d)           
-        rate=rt                                                                 
-      else if(law.ge.2021) then                       
-        if(mst.eq.1)                                                            
-     &   call look(tab21s,taxinc,4,n,statax,aif21(law),0.0d0,rt,d)           
-        if(filer.eq.2.or.sep.eq.2) then                                         
-         taxy = taxinc*sep                                                      
-         call look(tab21j,taxy,4,n,statax,aif21(law),0.0d0,rt,d)             
-         statax = statax/sep                                                    
-        endif                                                                   
-        if(filer.eq.3)                                                          
-     &   call look(tab21h,taxinc,4,n,statax,aif21(law),0.0d0,rt,d)           
-        rate=rt    
-      endif                                                                     
+      endif
       if(law.le.1983) statax=statax*surtax(law)
       return                                                                    
       end                                                                       
@@ -1692,10 +1613,11 @@ c indexing covers brackets,standard deduction and general credit.
       if(int(d(2)).eq.4) mst=4
       if(int(d(2)).eq.6) mst=6
 c Separate returns use the married column with divisor sep.
-c Joint rates, deduction and M1MT for surviving spouses.
+c Surviving spouses have the joint rates, deduction and M1MT from
+c 1987 (290.06 subd. 2c, Laws 1988 ch. 719 art. 1 sec. 22).
 c Keep mst for credits and the senior subtraction.
       mrate=mst
-      if(law.ge.2018) mrate=mstsurv(mst)
+      if(law.ge.1987) mrate=mstsurv(mst)
       nfile = int(filing(mrate,1.,2.,3.,2.))
       sep = 1
 c 290.0671 subd. 1a: a qualifying child is one under 26 U.S.C.
@@ -1833,7 +1755,6 @@ c M1M (2011-13) and M1 instructions (2014-23). The separate
 c return uses $1,250 steps and its own published threshold.
       sepx = 1d0
       if(law.ge.2011) then
-        if(in(law,2013,2017)) ms=int(d(2))
         if(ms.eq.3.or.ms.eq.6) sepx = 2d0
         lx = min(law,2023)
         phamex=filing(ms,exph(1,lx),exph(2,lx),exph(3,lx),exph(4,lx))
@@ -1896,7 +1817,7 @@ c start with the deduction actually taken on Form 1040.
           else
              stded = stnd(law,nfile)+stnd(law,4)*num
           endif
-       else if(law.eq.2013.and.(mst.eq.2.or.sepx.eq.2d0)) then
+       else if(law.eq.2013.and.(nfile.eq.2.or.sepx.eq.2d0)) then
           stded = stded-2050.d0/sepx
        endif
        if(law.eq.2018) then                                                     
@@ -2088,7 +2009,7 @@ c federal Schedule A exceeds the Minnesota standard deduction.
       taxinc = max(0.0d0, taxinc)                                               
 c** the end of 2011-2012 taxinc additions *********                             
       if(law.lt.2018)
-     &   call mnrate(mst,taxinc,fedtax,law,statax,rt,d)
+     &   call mnrate(mrate,taxinc,fedtax,law,statax,rt,d)
                                                                                 
 c MARK                                                                          
       polcr=0.  
@@ -2563,14 +2484,16 @@ c      call mncred(d,c,law)
 c 2009 only lower income motor fuels tax credit(refundable)                     
       energy = 0.                                                               
       if(law.eq.2009) then                                                      
-        if(mst.eq.1) then                                                       
+        if(mrate.eq.1) then
            nfuel = 1                                                            
-        else if (mst.eq.4.or.mst.eq.7) then                                     
+        else if (mrate.eq.4.or.mrate.eq.7) then
            nfuel = 3                                                            
         else                                                                    
            nfuel = 2                                                            
         endif                                                                   
-        if(taxinc.le.fuel(law,nfuel)/sep) energy = 25.d0/sep                    
+c Test whole cents, without the dividend marker.
+        if(anint(taxinc*100d0)/100d0.le.fuel(law,nfuel)/sep)
+     &     energy = 25.d0/sep
       endif                  
 c Net Investment Income Tax (NIIT)                                                   
       if(law.ge.2024) then
@@ -2886,8 +2809,9 @@ c TAXSIM record cannot say so, so mstat 6 gets no M1R subtraction
          if(                   int(d(9)).eq.1) sspos=14500d0
          if(int(d(2)).eq.2.and.int(d(9)).eq.2) sspos=18000d0
          if(int(d(2)).eq.3.and.int(d(9)).eq.1) sspos= 9000d0
+c M1R: $9,600 for single, head of household, surviving spouse.
          ssmaxex=12000d0/sep
-         if(int(d(2)).eq.1) ssmaxex=9600d0
+         if(int(d(2)).eq.1.or.mst.eq.4) ssmaxex=9600d0
          ssuntax=d(91)-c(79)
          xl8=max(0d0,ssuntax)
          ssexcess=max(0d0,agi-sspos)

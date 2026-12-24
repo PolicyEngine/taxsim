@@ -500,12 +500,14 @@ c HRS 235-55.6(d). Apply the earned income test to each spouse.
       cexp=min(c(254),2400d0*min(2,ndepcare(d)))
       if(in(law,1982,1986)) then
 c HRS 235-55.6(a)(2), Act 25 (1982): one point less for each
-c $2,000 "(or fraction thereof)" of income over $10,000. Option
-c 88 takes whole points, on cents, as the CLI adds .001 of income.
-         points=max(0d0,(agi-10000d0)/2000d0)
-         if(int(extnd(88)).eq.1) points=
-     &      ceiling(anint(100d0*(max(agi,10000d0)-10000d0))/200000d0)
-         crate=.01d0*max(10d0,15d0-points)
+c $2,000 "(or fraction thereof)" of income over $10,000, up to
+c five. Option 88 takes whole points, on income in cents without
+c the $.001 of dividends that the CLI adds.
+         over=agi-agimill(int(d(101)))
+         if(int(extnd(88)).eq.1) over=wcent(over,d)
+         points=min(5d0,max(0d0,over-10000d0)/2000d0)
+         if(int(extnd(88)).eq.1) points=ceiling(points)
+         crate=.01d0*(15d0-points)
       else if(law.le.1989) then
          crate=.01*max(10.0d0,15.-max((agi-21000.)/2000.,0.0d0))
       else if(law.ge.1990.and.law.le.2015) then
@@ -782,7 +784,10 @@ c can still use it on Form 461 or directly in Hawaii AGI.
       else
          agitol=childtol(d,c,law,.false.,extra)
       endif
-      if(law.le.1988) then
+      if(law.ge.1982.and.law.le.1986) then
+c A care credit step can end here too. Test whole cents.
+         hirentok=wcent(hagi,d).lt.20000d0
+      elseif(law.le.1988) then
          hirentok=hagi-20000.d0.lt.-agitol
       else
          hirentok=hagi-30000.d0.lt.-agitol

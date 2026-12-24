@@ -1,5 +1,5 @@
        double precision function amt_ia(xitded,stded,taxinc,ptax,btax,
-     &                                 alt1,alt2,rate)
+     &                                 alt1,alt2,rate,room)
       implicit double precision (A-H,O-Z)
       if(xitded.gt.stded) then
          ainc = taxinc + ptax
@@ -11,7 +11,9 @@
       else
          exc = alt1
       endif
-      amt_ia = max(0.0d0,rate*(ainc-exc)-btax)
+      tentative=max(0d0,rate*(ainc-exc))
+      room=max(0d0,btax-tentative)
+      amt_ia=max(0d0,tentative-btax)
       return
       end
       subroutine iatax77(d,c,statax,law)                                  
@@ -39,6 +41,7 @@
       data dedbf/2*.25d0,.5d0,.75d0/
       integer sep                                                               
       logical in,sepcmb,dependent
+      dimension tabsep(2,9)
       dimension qbifrac(2019:2024)
       data qbifrac/.25,.25,.5,.75,.75,.75/
       data exyr/21*.0898,3*.0853,.0853d0/                                               
@@ -55,7 +58,7 @@
      &              17500.0d0,  26000.0d0 /                                     
       data alt2 /  112500.0d0, 150000.0d0,  75000.0d0,2*112500.0d0,             
      &              75000.0d0, 112500.0d0 /                                     
-      data rat/.09d0,12*.075d0,.068d0,22*.067d0,.064d0,.064d0/                        
+      data rat/.09d0,12*.075d0,21*.067d0,4*.064d0/
       data eicr /13*1.e20, 20264.0d0 , 21250.0d0, 22370.0d0, 23050.0d0,         
      1           28*1.e20,1.e20,                                                      
      2           13*0.d0,.05d0,  .06d0,  15*.065d0,6*.07d0,              
@@ -134,10 +137,11 @@ c indexing is contingent on a general fund surplus.
       phas92=100000.d0/sep                                                      
       if(law.ge.1992.and.law.le.2012)phas92=100000.*aif92(law)/sep              
 c IA 104 uses the joint itemized limit for a surviving spouse.
-      mlimit=mst
-      if(law.eq.2018) mlimit=mstsurv(mst)
-      if(law.ge.2013)
+      mlimit=mstsurv(mst)
+      if(law.ge.2013.and.law.le.2017)
      & phas92 = aif13(law)*250000*filing(mlimit,1.,1.2,1.1,.6)
+      if(law.eq.2018)
+     & phas92=filing(mlimit,266700.,320000.,293350.,160000.)
 c Iowa Code 422.7 starts from federal AGI. Keep the IRC 164(f)
 c deduction included there since 1990 (IA 1040, 2012 lines 17-26).
 c https://revenue.iowa.gov/media/2888/download?inline=#page=18
@@ -236,8 +240,11 @@ c charitable contribution deduction for non-itemizers
       endif
 c Itemized Deduct                                                               
       xitded=max(0.0d0,c(30)-d(50))
-      if(agi.gt.phas92.and.(law.ge.1991.and.law.le.2017).and.                   
+      cut=0d0
+c Form 41-104 applies when federal AGI is over the limit.
+      if(c(2).gt.phas92.and.(law.ge.1991.and.law.le.2017).and.
      & c(26).gt.0.) then                                                   
+       cut=c(34)
 c Iowa rule 701-41.11. Allocate the federal reduction to
 c income tax after removing protected Schedule A deductions.
        protect=c(20)+c(236)+max(0d0,d(61)-.1d0*agi)
@@ -273,9 +280,17 @@ c IA 1040 Schedule A line 12 uses federal allowed interest.
 c 2018 IA Schedule A line 26 uses IA 104. In 2019 line 21
 c sums deductions without the high-income reduction.
          if(law.eq.2018) then
-            dlim1=.03d0*max(0d0,agi-phas92)
-            dlim2=.8d0*max(0d0,deduc1-c(236)-d(168))
-            deduc1=deduc1-min(dlim1,dlim2)
+c IA 104 includes income tax before allocating the cut.
+            sit=d(50)
+            if(c(208).gt.0d0) sit=0d0
+            room=max(0d0,deduc1+sit-c(236)-d(168))
+            cut=min(.8d0*room,.03d0*max(0d0,c(2)-phas92))
+            if(cut.gt.0d0) then
+               share=(room-cut)/room
+               if(int(extnd(88)).eq.1)
+     &            share=anint(1000d0*share)/1000d0
+               deduc1=deduc1+sit-cut-sit*share
+            endif
          endif
          xitded = max(0.0d0,deduc1+deduc2)                                      
       elseif(law.ge.2020) then
@@ -317,6 +332,9 @@ c Taxable Income
 c Tax Calculation   
       if(mst.eq.2.and.agi.gt.0) then 
          call splitagi(agi,0d0,0d0,d,c,agih,agiw)
+c IA Schedule A line 24. Round it under option 88.
+         share = max(0d0,agih/agi)
+         if(int(extnd(88)).eq.1) share = anint(1000d0*share)/1000d0
          ptdedh=ptded*seihfrac
          ptdedw=ptded*(1-seihfrac)
          if(agiw.gt.0) then
@@ -328,11 +346,8 @@ c Tax Calculation
                dedh = max(stdedh,xitdh)
                dedw = max(stdedw,xitdw)
 c IA Schedule A lines 22-26 and Iowa Code 422.9(4). Both
-c spouses use the same method. Round line 24 under option 88.
+c spouses use the same method.
             elseif(xitded.gt.stdedh+stdedw) then
-               share = max(0d0,agih/agi)
-               if(int(extnd(88)).eq.1)
-     &            share = anint(1000d0*share)/1000d0
                dedh = xitded*share
                dedw = xitded-dedh
             else
@@ -386,6 +401,9 @@ c spouses use the same method. Round line 24 under option 88.
           call look(tab19,taxinw,9,n,statw,aif(law),0.0d0,rtw,d)
         endif
       endif
+      tabj=statax
+      rtj=rt
+      stdj=stded
 c Keep the joint rate on ties. For separate schedules use the
 c higher earner's rate, with the primary filer first on ties.
       if(agi.gt.0.and.mst.eq.2) then
@@ -439,9 +457,8 @@ c          reportable social security benefits
         endif
       endif
 c Iowa AMT (Alternative Minimum Tax)
-      if(law.le.1981) then
-         alty = 0.
-      else if(law.eq.1982) then
+      alty=0d0
+      if(law.eq.1982) then
          alty = c(70)*.25
          statax = statax + alty
       else if(law.eq.1983.or.law.eq.1984) then
@@ -452,41 +469,19 @@ c        for years 1985+ AMT is calculated using Iowa Form 6251
 c        rat(law) is only a guess for 1986-1995 because of the absence
 c        of Form 6251 for these years
 c IA 6251 has no medical adjustment to the 2020 deduction.
-         addprf = d(51)+c(97)+d(81)-c(34)
+         addprf=d(51)+c(97)+d(81)
+c The 2018 IA 6251 line 5 reverses the full itemized reduction.
+c A federal standard trial has c(34) but no reduction here.
+         if(xitded.gt.stded) addprf=addprf-cut
          if(law.lt.2020) addprf = addprf+c(20)
          alminy = taxinc+addprf
-         if(xlin5.gt.0) alminy = alminy-d(50)*xlin3/xlin5
          exclnt = alt1(mst)
          if(alminy.gt.alt2(mst)) then
             exclnt = max(0.0d0,alt1(mst)-0.25*(alminy-alt2(mst)))
          endif
-         alty = max(0.0d0,rat(law)*(alminy-exclnt)-statax)
-         statax = statax + alty
-      else
-         alty=0
-      endif
-      if(law.ge.2021) then
-         if(agi.gt.0.and.mst.eq.2) then
-            altyj = amt_ia(xitded,stded,taxinc,d(51),statj,
-     &                     alt1(2),alt2(2),rat(law))
-            statj = statj + altyj
-c Apply the same combined election to both AMT calculations.
-            stdsep = stdedh+stdedw
-            ptaxh = d(51) * agih / agi
-            altyh = amt_ia(xitded,stdsep,taxinh,ptaxh,stath,
-     &                    alt1(3),alt2(3),rat(law))
-            stath = stath + altyh
-            ptaxw = d(51) - ptaxh
-            altyw = amt_ia(xitded,stdsep,taxinw,ptaxw,statw,
-     &                     alt1(3),alt2(3),rat(law))
-            statw = statw + altyw
-c In 2021-22 the final comparison includes AMT.
-            if(stath+statw.lt.statj) rt=merge(rth,rtw,agih.ge.agiw)
-            statax = min(statj,stath+statw)
-         else
-            alty = amt_ia(xitded,stded,taxinc,d(51),statax,
-     &                    alt1(mst),alt2(mst),rat(law))
-            statax = statax + alty
+         if(law.lt.2018) then
+            alty=max(0d0,rat(law)*(alminy-exclnt)-statax)
+            statax=statax+alty
          endif
       endif
       taxbc=statax
@@ -527,38 +522,131 @@ c https://www.legis.iowa.gov/DOCS/IACODE/1997/422/12.html
          endif
       endif
 c A head of household gets a second personal credit.
-      mcredit=mst
-      if(law.ge.2018) mcredit=mstsurv(mst)
+      mcredit=mstsurv(mst)
       if(nfile.eq.3.and.mcredit.ne.5) gcred=gcred+xm
 
-c dependents filing their own returns: You may claim a $40 exemp crd even       
-c if you are claimed as a dependent on another person's Iowa return             
-      statax = max(0.0d0,statax - gcred)
-c alternative minimum tax                                                       
-      if(law.le.1981) then                                                      
-         alty = 0.                                                              
-      else if(law.eq.1982) then                                                 
-         alty = c(70)*.25                                                  
-      else if(law.eq.1983.or.law.eq.1984) then                                  
-         alty = c(70)*.7                                                   
-c for years 1985+ min tax is calculated using Form 6251                         
-c rat(law) is only a guess for 1986-1995 because of the absence                 
-c of the form  6251 for these years                                             
-      else if(law.ge.1985) then                                                 
-       addprf = d(51)+c(97)+d(81)-c(34)
-       if(law.lt.2020) addprf = addprf+c(20)
-       alminy = taxinc + addprf     
-       if(xlin5.gt.0) alminy = alminy - d(50)*xlin3/xlin5                    
-       exclnt = alt1(mst)                                                       
-       if(alminy.gt.alt2(mst))                                                  
-     &  exclnt = max(0.0d0,alt1(mst) - .25*(alminy-alt2(mst)))                  
-       alty = max(0.0d0,rat(law)*(alminy-exclnt) - statax)                      
-      endif                                                                     
-      if((mst.eq.1.and.d(9).lt.1.d0.and.agi.le.exy(law,1)).or.               
-     &   (mst.eq.1.and.d(9).gt.0.d0.and.agi.le.24000.d0).or.                 
-     &   (mst.ne.1.and.d(9).lt.1.d0.and.agi.le.exy(law,2)).or.               
-     &   (mst.ne.1.and.d(9).gt.0.d0.and.agi.le.32000.d0)) alty = 0.d0        
-c      statax = statax + alty   
+c IA 6251 compares tentative tax with regular tax after credits.
+      if(law.ge.2018) then
+         regnet=max(0d0,statax-gcred)
+         if(law.le.2020) then
+            tentative=rat(law)*(alminy-exclnt)
+            if(sepcmb) then
+               call xmpalloc(xm,ndep,smgh,smgw,dcred)
+               allowed=min(statax,gcredh+gcredw+dcred)
+               if(tentative.gt.statax-allowed) then
+                  gcred=allowed
+                  regnet=statax-gcred
+               endif
+            endif
+            alty=max(0d0,tentative-regnet)
+         elseif(mst.ne.2.or.agi.le.0d0) then
+            alty=amt_ia(xitded,stded,taxinc,d(51),regnet,
+     &                  alt1(mst),alt2(mst),rat(law),room)
+         endif
+         if(mst.eq.2.and.agi.gt.0d0) then
+c Compare the two schedules after credits and AMT. Each spouse on
+c the separate schedule fills in an IA 6251 (its instructions).
+            pref=0d0
+            tie=0d0
+            if(law.le.2020) then
+               pref=c(97)+d(81)
+c The totals are equal by construction for equal earners, or once
+c no exemption is left. Don't let floating-point noise decide.
+               tie=1d-7
+c IA 1040 line 37 (2018-19): both spouses itemize or neither does.
+c The regular tax above can still let one itemize alone.
+               if(law.le.2019.and.agiw.gt.0d0) then
+                  dedh=stdedh
+                  dedw=stdedw
+                  if(xitded.gt.stdedh+stdedw) then
+                     dedh=xitded*share
+                     dedw=xitded-dedh
+                  endif
+                  taxinh=max(0d0,agih-dedh-feddh-ptdedh)
+                  taxinw=max(0d0,agiw-dedw-feddw-ptdedw)
+                  tabsep=tab98
+                  if(law.eq.2019) tabsep=tab19
+                  call look(tabsep,taxinh,9,n,stath,aif(law),0d0,rth,d)
+                  call look(tabsep,taxinw,9,n,statw,aif(law),0d0,rtw,d)
+               endif
+c Where the alternate tax is lower, the joint schedule never costs
+c more, so the spouses' amounts leave it out.
+               statj=min(tabj,altax)
+               if(altax.lt.tabj) rtj=exyr(law)
+            endif
+            credj=min(statj,gcredh+gcredw+ndep*xm)
+            altyj=amt_ia(xitded,stded,taxinc,d(51),statj-credj,
+     &                   alt1(2),alt2(2),rat(law),room)
+            if(law.le.2020) altyj=max(0d0,tentative-(statj-credj))
+            stdsep=stdedh+stdedw
+c IA 6251 line 1 (2020-22) uses the Schedule A line 24 ratio.
+c The 2018-19 forms name none, so they use it too. The 2018 line 5
+c cut follows the deduction. No line adds back medical expenses.
+            ptax=d(51)-cut
+            ptaxh=0d0
+            if(xitded.gt.stdsep) ptaxh=ptax*dedh/xitded
+            gcredh=min(stath,gcredh)
+            gcredw=min(statw,gcredw)
+            altyh=amt_ia(xitded,stdsep,taxinh+pref*agih/agi,ptaxh,
+     &                   stath-gcredh,alt1(3),alt2(3),rat(law),roomh)
+            altyw=amt_ia(xitded,stdsep,taxinw+pref*agiw/agi,
+     &                   ptax-ptaxh,statw-gcredw,
+     &                   alt1(3),alt2(3),rat(law),roomw)
+c Allocate dependents where regular tax still exceeds AMT.
+            call xmpalloc(xm,ndep,roomh,roomw,usable)
+            call xmpalloc(xm,ndep,stath-gcredh,statw-gcredw,dcred)
+c In 2018-20 one split sets both the credits and the minimum tax.
+c Of splits that save the same, take the one with more credits.
+            if(law.le.2020) then
+               usable=-1d0
+               do k=0,ndep
+                  crh=min(k*xm,stath-gcredh)
+                  crw=min((ndep-k)*xm,statw-gcredw)
+                  saved=min(crh,roomh)+min(crw,roomw)
+                  if(saved.gt.usable.or.
+     &               (saved.eq.usable.and.crh+crw.gt.dcred)) then
+                     usable=saved
+                     dcred=crh+crw
+                  endif
+               enddo
+            endif
+            creds=gcredh+gcredw+dcred
+            altys=altyh+altyw+max(0d0,dcred-usable)
+c Keep the existing credit allocation when no AMT applies.
+c In 2018-20 alty is still the joint minimum tax above. It can
+c charge couples whose own forms show none.
+            if(alty.gt.0d0.or.altyj.gt.0d0.or.altys.gt.0d0) then
+               if(stath+statw+altys-creds.lt.
+     &            statj+altyj-credj-tie) then
+                  rt=merge(rth,rtw,agih.ge.agiw)
+                  statax=stath+statw
+                  gcred=creds
+                  alty=altys
+                  taxbc=statax
+                  if(law.eq.2019.or.law.eq.2020) stded=stdsep
+               else
+                  statax=statj
+                  gcred=credj
+                  alty=altyj
+                  taxbc=statax
+                  if(law.le.2020) then
+                     rt=rtj
+                     if(law.ge.2019) stded=stdj
+                  endif
+               endif
+            elseif(law.ge.2021.and.stath+statw.lt.statj) then
+               rt=merge(rth,rtw,agih.ge.agiw)
+            endif
+         endif
+c Preserve reported credits on returns without minimum tax.
+         if(alty.gt.0d0) then
+            gcred=min(statax,gcred)
+            taxbc=statax+alty
+            statax=taxbc
+         endif
+      endif
+      statax=max(0d0,statax-gcred)
+
 c child care credit is refundable for 1990+                                     
       posagi = max(agi,0.d0)
       if(law.le.1981) then                                                      

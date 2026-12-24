@@ -269,13 +269,18 @@ c table when Arkansas actually uses its standard deduction.
 c AGI                                                                           
       if(law.le.1998) then                                                      
         capgn = c(6)                                                       
+c Before 1987 c(6) holds only the taxed part of a gain. From 1991
+c Arkansas counts all of it, under a 6% ceiling (26-51-815(b)).
+        if(law.ge.1991.and.int(d(101)).lt.1987.and.c(6).gt.0)
+     &     capgn=d(68)+d(70)
         if(law.le.1990.and.capgn.lt.0) capgn = c(5)                        
       else if(law.ge.1999) then                                                 
         if(c(6).gt.0) then                                                 
           if(d(68).lt.0) then                                                
             capgn = pcrcg(law)*min(10d6,(d(70) + d(68)))                            
           else                                                                  
-            capgn = pcrcg(law)*min(10d6,d(70)) + d(68)                              
+c Only a gain is part exempt (Act 1005 of 1999, AR1000D line 8).
+            capgn=min(d(70),pcrcg(law)*min(10d6,d(70)))+d(68)
 c 2015 has 50% on Jan. and 55% on Feb.- Dec. I take 55%                         
 c 2016 has 55% for a half-year and 50% for another half. I take 50%             
           endif                                                                 
@@ -284,6 +289,11 @@ c 2016 has 55% for a half-year and 50% for another half. I take 50%
         endif                                                                   
         if(law.ge.2014) capgn = min(capgn,10000000.0d0)                         
       endif                                                                     
+c Nor does it hold all of a long-term loss. The booklets allow up to
+c $3,000 of a net loss. Option 49 may have left a gain or loss out.
+      if(law.ge.1991.and.int(d(101)).lt.1987.and.c(6).le.0d0.and.
+     &   int(extnd(49)).ne.68.and.int(extnd(49)).ne.70)
+     &   capgn=max(d(68)+d(70),-3000d0/sep)
 
       divs=d(12)-c(4)                                                   
       intinc=int(min(xif(law.le.1986,150d0*m),d(14)))
@@ -514,10 +524,19 @@ c For taxpayers who take itemized deductions before 1998
         endif                                                                   
         if(law.ge.2014) tab(2,1) = .9d0                                         
         call look(tab,taxinc,6,n,statax,1.0d0,0.0d0,rt,d)                    
+c Section 26-51-815(b) through 1998: tax on a net capital gain is at
+c most 6%. That gain is long-term, less a short-term loss. The rate is
+c 7% above $25,000. In two columns each spouse has half of the gain.
+        cg98=0d0
+        if(law.eq.1998)
+     &     cg98=max(0d0,min(capgn,d(70),d(70)+d(68)))
+        statax=statax-.01d0*min(cg98,max(0d0,taxinc-25000d0))
         if(mst.eq.2.and.agi.gt.0) then                                          
 
            call look(tab,taxinh,6,n,stath,1.0d0,0.0d0,rth,d)
            call look(tab,taxinw,6,n,statw,1.0d0,0.0d0,rtw,d)
+           stath=stath-.01d0*min(.5d0*cg98,max(0d0,taxinh-25000d0))
+           statw=statw-.01d0*min(.5d0*cg98,max(0d0,taxinw-25000d0))
            call pickrt(rt,rth,rtw,statax,stath+statw)
            statax = min(statax,stath+statw)                                     
         endif                     
@@ -1451,8 +1470,8 @@ c The table wins, so the working taxpayer credit isn't used.
          used=0d0
       endif
 c Arkansas Capital Gains and Losses Adjustment AR1000DGW                        
-      if(law.le.1998.and.law.ge.1991.and.taxinc.gt.25000) statax =              
-     & statax -  .01*min(taxinc-25000,15000.0d0,max(0.0d0,c(6)))
+      if(law.le.1997.and.law.ge.1991.and.taxinc.gt.25000) statax =              
+     & statax -  .01*min(taxinc-25000,15000.0d0,max(0.0d0,capgn))
       taxbc=statax+used
 
 c Acts 20 of 1957 and 382 of 1987, sec. 24. The single credit

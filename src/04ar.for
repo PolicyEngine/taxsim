@@ -477,10 +477,16 @@ c to a dependent filing a single return (Act 1173 of 2015).
          if(d(68).lt.0) then
             capgn=.5d0*min(m*10d6,d(70)+d(68))
          else
-            capgn=.5d0*min(m*10d6,d(70))+d(68)
+c Half of a gain is exempt, and no part of a loss (AR1000D line 8).
+            capgn=min(d(70),.5d0*min(m*10d6,d(70)))+d(68)
          endif
       else
          capgn = c(6)
+c Before 1987 c(6) holds only half of a long-term loss. The booklets
+c allow up to $3,000 of a net loss. Option 49 may have left one out.
+         if(int(d(101)).lt.1987.and.int(extnd(49)).ne.68.and.
+     &      int(extnd(49)).ne.70) capgn=max(d(68)+d(70),
+     &      -3000d0/merge(2,1,int(d(2)).eq.3.or.int(d(2)).eq.6))
       endif
 
 c Leave taxsim.for's added dividend out of the dependent's

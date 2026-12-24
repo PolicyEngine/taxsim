@@ -465,7 +465,11 @@ c Starting 2013 nonrefundable EITC
         if(in(law,2013,2018)) then 
            earncr = eicr(law)*c(59)
            earncr=min(earncr,statax)
-           if(taxinc+businc.gt.20000d0) then                                                    
+c RC 5747.71: half the tax if income less exemptions "exceeds
+c twenty thousand dollars". The form rounds to whole dollars.
+           testinc=taxinc+businc
+           clean=testinc-agimill(int(d(101)))
+           if(bandtop(testinc,clean,20000d0,1d0,d).ge.20000d0) then
               earncr=min(earncr,.5*statax)
            endif
         elseif(law.ge.2019) then 

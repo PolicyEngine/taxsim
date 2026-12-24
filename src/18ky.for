@@ -179,9 +179,10 @@ c self-employment tax.
      &      max(0.0d0,c(70)-c(28)))
       endif
 c Only the tax deducted belongs to the later federal year. Take
-c income from Kentucky's own year, as without option 79. For 1981
-c use the 1980 rules: $100 of dividends per person and no interest
-c left out, the best evidence in doc/ky-dividend-exclusion.md.
+c income from Kentucky's year. For 1981 use the 1980 calculation,
+c including its IRA limits. It taxes all interest and excludes
+c $100 of dividends per person instead of pooling the two.
+c The 1981 dividend rule is unverified. See ky-dividend-exclusion.md.
 c Itemized deductions, c(30), and the care credit, c(53), stay
 c with the federal year.
       if(later) then

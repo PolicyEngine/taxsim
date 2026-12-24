@@ -13,6 +13,12 @@ income and sales tax. Current-return credits remain in net tax. This
 distinction applies in both eligibility and payment mode. Changing when
 TAXSIM books a payment does not turn it into a return credit.
 
+Oregon's separate payments, for 1978 to 2006 tax, were on no return, and
+each one rested on the tax of the year before. They don't enter the choice
+between itemizing and the standard deduction: `tcalc.for` subtracts them
+from net tax once, after that choice. Every other state's payment still
+counts in the combined tax that TAXSIM compares.
+
 ## Separate payments (class A)
 
 Years show the eligibility record (option 27=1) and the payment year
@@ -41,13 +47,18 @@ prior-year liability.
 | NM | 2021 → 2022 and 2023 | [HB 163 §4](https://www.nmlegis.gov/Sessions/22%20Regular/final/HB0163.pdf#page=13) is [off the return](https://www.tax.newmexico.gov/wp-content/uploads/2022/03/Rebate-release.pdf). [Special HB 2 §1](https://www.nmlegis.gov/Sessions/22%20Special/final/HB0002.pdf) paid [two installments in 2022](https://www.tax.newmexico.gov/wp-content/uploads/2022/08/Final-rebate-release.pdf). [HB 547 §11](https://www.nmlegis.gov/Sessions/23%20Regular/final/HB0547.pdf#page=31) paid [another in 2023](https://www.tax.newmexico.gov/wp-content/uploads/2023/04/Rebate-release-April.pdf). `priorrebate` groups these on the 2021 eligibility record or separates them by payment year. |
 | NY | 2021 → 2022 | TAXSIM books the [child and earned income supplements](https://www.tax.ny.gov/legal/2022/pit-corp-changes.htm) under [Tax Law §606](https://www.nysenate.gov/legislation/laws/TAX/606) only in 2021 eligibility mode. |
 | NY | 2023 → 2025 | [Tax Law §606(qqq)](https://www.nysenate.gov/legislation/laws/TAX/606) advances the entire inflation credit as an overpayment. TAXSIM books the refund in 2023 eligibility mode or 2025 payment mode. [2025 IT-201 line 25](https://www.tax.ny.gov/forms/html-instructions/2025/it/it201i-2025.htm) addresses possible income inclusion. |
+| OR | 1978 → 1979, 1994 → 1995, 1996 → 1997, 1998 → 1999, 2000 → 2001, 2006 → 2007 | Surplus refunds paid apart from the return. [Oregon Laws 1979, chapter 239](https://www.oregonlegislature.gov/bills_laws/ORS_Archives/1979-Chapter-316.pdf#page=46): "Payment shall be made ... as soon after the filing of the return as is administratively practicable". For the later ones see the state's [1999 statistics](https://www.oregon.gov/dor/programs/gov-research/Documents/PIT99%20Report.pdf#page=23) and [2006 statistics](https://www.oregon.gov/dor/programs/gov-research/Documents/101-406-08.pdf#page=39). The 2006 base is tax before credits. The others use tax after credits. |
 | RI | 2021 → 2022 | [§44-30-103](https://webserver.rilegislature.gov/Statutes/TITLE44/44-30/44-VI/44-30-103.htm) bases the [mailed child rebate](https://tax.ri.gov/sites/g/files/xkgbur541/files/2022-08/Child%20Tax%20Rebate%20FAQs_08012022.pdf) on RI-1040 Schedule E. |
 | SC | 2021 → 2022 | [Act 228 §6 and DOR IL 22-18](https://dor.sc.gov/sites/dor/files/policies/IL22-18%28revised%29.pdf#page=2) authorize a separate refund based on 2021 SC1040 tax. [Payment mode](state-rebates-237.md) estimates that tax with the supplied household's 2021 calculation. |
 | VA | 2021 → 2022, 2024 → 2025 | [2022 item 3-5.22](https://budget.lis.virginia.gov/item/2022/2/HB30/Chapter/3/3-5.22/) and [2025 item 258 GG](https://budget.lis.virginia.gov/item/2025/1/HB1600/Chapter/1/258/) provide additional refunds after calculating [Form 760](https://www.tax.virginia.gov/forms/search?search=760+instructions) liability net of credits. |
 
 ## Current-return credit (class B)
 
-Oregon's entire `srebate` is its kicker. [ORS 291.349(5)(c)–(f)](https://www.oregonlegislature.gov/bills_laws/ors/ors291.html)
+From the 2014 base, on the 2015 return, Oregon's entire `srebate` is its
+kicker. The table above lists the earlier refunds, which were separate
+payments. The [2014 law changes](https://www.oregon.gov/dor/programs/gov-research/Documents/14_tax_law_changes.pdf)
+describe a "refundable tax credit on their 2015 personal income tax return".
+[ORS 291.349(5)(c)–(f)](https://www.oregonlegislature.gov/bills_laws/ors/ors291.html)
 uses prior-year tax to size the credit, applies it against current tax and
 refunds any excess. The 2016, 2018, 2020, 2022 and 2024 bases correspond to
 the [2017](https://www.oregon.gov/obtp/Documents/Oregon%20Pub%2017%20-%202017%20Tax%20Year.pdf#page=7),

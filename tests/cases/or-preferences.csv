@@ -1,4 +1,5 @@
 taxsimid,year,state,mstat,page,pwages,mortgage,idtl,opt1,opt1v,dividends,ltcg
+# The 1979 amounts and srate below are before the 9% surplus refund.
 # ORS 316.037. One pass gives $3,535 plus 1% of the $100 over $3,000, or $3,536.
 1,1980,38,1,40,120000,75100,2,91,1,0,0
 # With federal deduction feedback the same exemption gives $3,765.59.

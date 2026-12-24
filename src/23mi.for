@@ -316,6 +316,7 @@ c post-tax insurance premiums in addition to the SE deduction.
 c MI-1040CR ends the credit at resources of more than all+9000
 c and cuts it by 10% for each $1,000 or part of it over all.
 c Compare whole cents, or the form's whole dollars with option 88.
+      rentalt=0d0
       hr=bandtop(hhy,hhy-eicdiv()/flate,all+9000d0,1d0,d)
       if(hr.lt.all+9000d0) then
         if(law.le.2017) then                                                    
@@ -352,10 +353,15 @@ c percentage for 2012+ for senior claimants
                 hs=hhy
                 if(int(extnd(88)).gt.0) hs=hr+1d0
                 tbl1 = tablki(pcra,12,hs,d)
+c Extend Table A without changing interpolation below $50,001.
+                if(hs.ge.pcra(1,11).and.hs.lt.pcralim(law)+1d0)
+     &             tbl1=pcra(2,11)
                 pcred = pcred*tbl1
-             endif                                                               
-c alternative pcred for senior renters   
-             if(d(160).gt.0) pcred=max(0d0,min(1500d0,d(160)-.4*hhy))
+c Worksheet 4 compares rent with the reduced regular credit.
+                if(d(160).gt.0) rentalt=d(160)-.4d0*hhy
+             else if(d(160).gt.0) then
+                pcred=max(0d0,min(1500d0,d(160)-.4*hhy))
+             endif
           endif                      
         else if(d(10).gt.0) then                                             
 c special blind or veteran's property tax credit                                
@@ -372,6 +378,7 @@ c reduction of credit for hhy over a certain amount
             steps = ceil((hr-all)/1000.d0)
             pcred = pcred*max(0.d0,(1.d0-0.1d0*steps))
         endif                                                                   
+        pcred=max(pcred,min(pmax(law),rentalt))
       endif
 c fuel credit - Home Heating Credit Claim                                       
       fuel = 0.                                                                 
@@ -666,6 +673,17 @@ c alternative pcred for senior renters
 c special blind or veteran's property tax credit                                
 c reduction of credit for hy over a certain amount                             
       x34=.032d0*hy
+c MI-1040CR Table 2 applies one rate to all resources.
+      if(d(9).gt.0d0.and.d(10).lt.1) then
+         do i=1,4
+            top=prtb18(1,i)
+            hp=bandtop(hy,hy-eicdiv()/flate,top,1d0,d)
+            if(hp.lt.top) then
+               x34=prtb18(2,i)*hy
+               exit
+            endif
+         enddo
+      endif
       ptax=d51()+.23*d(160)
       x35 = max(ptax - x34,0.d0)
       x37=0

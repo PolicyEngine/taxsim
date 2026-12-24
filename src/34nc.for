@@ -142,8 +142,9 @@ c D-400 line 6 and the Schedule S Social Security subtraction.
 c Social Security Benefits are not taxable in NC                                
       if(law.ge.1984)agi=agi-c(79)                                         
       if(law.le.1986) then                                                      
-        agi=agi+max(0.0d0,c(5)-c(6))+max(0.0d0,                       
-     &   d(12)-c(4))+ (d(82)-c(78))                             
+c Federal 1981 pooled interest and dividends, even under option 79.
+        agi=agi+max(0.0d0,c(5)-c(6))+
+     &   max(0.0d0,divexc(d,c,int(d(101))))+(d(82)-c(78))
         if(law.ge.1983.and.law.le.1986)agi=agi+c(32)                       
       endif                                                                     
       if(law.ge.1989) then                                                      
@@ -178,6 +179,8 @@ c Former G.S. 105-147(5) allows all interest on taxable assets.
        else if(law.eq.1979.or.law.eq.1980) then                                 
         xitded=xitded+min(d(64),ch*2000.d0)                                  
        endif                                                                    
+c G.S. 105-141(b)(28): per person. 1982 law not reviewed.
+       savcap=merge(100d0,200d0,law.eq.1982)
        if(mst.eq.2) then                                                        
 c  calculate proportion of income for husbands and wives first                  
 c  with the figures given for certain credits; if there is no                   
@@ -186,8 +189,8 @@ c  information in these, assign arbitrary fraction.
          yw = agi - yh                                                          
 c  interest exclusion                                                           
           if(law.ge.1980.and.law.le.1982) then                                  
-            yh=max(0.0d0,yh-min(100.0d0,d(14)/2))                            
-            yw=max(0.0d0,yw-min(100.0d0,d(14)/2))                            
+            yh=max(0.0d0,yh-min(savcap,d(14)/2))
+            yw=max(0.0d0,yw-min(savcap,d(14)/2))
           endif                                                                 
 c  have to figure deductions and exemptions separately                          
           xh=.5*xitded                                                          
@@ -241,8 +244,8 @@ c  husband and wife required to deduct the same way
           taxinc = taxyh+taxyw                                                  
           statax = staxh + staxw                                                
        else                                                                     
-          if(law.ge.1980.and.law.le.1982) agi=(max(0.0d0,                       
-     &                             agi-min(100.0d0,d(14))))                  
+          if(law.ge.1980.and.law.le.1982)
+     &       agi=max(0.0d0,agi-min(savcap,d(14)))
           if(law.le.1979) then                                                  
             stded=min(.1*max(0.0d0,agi),500.0d0)                                
           else                                                                  

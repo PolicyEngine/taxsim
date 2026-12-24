@@ -1865,8 +1865,15 @@ c columns cost less, then report the higher column's, as look does.
       end
 
       subroutine wagestep(d,fed)
-c Federal results with one cent less of the primary earner's wages,
-c as they are, and with one and two cents more. Rhode Island,
+      implicit none
+      double precision d(255),fed(255,-1:2),step
+      call wagegrid(d,fed,2,step)
+      end
+
+      subroutine wagegrid(d,fed,last,step)
+c Federal results one step below the primary earner's wages,
+c at wages, one and two steps above, and for Nebraska and North
+c Dakota also half a step above. Rhode Island,
 c Vermont, Nebraska and North Dakota taxed a share of federal tax
 c in some years through 2000, so their bracket rates need the
 c change in it. No federal rate has just the
@@ -1875,16 +1882,24 @@ c it is.
       implicit double precision(a-h,o-z)
       common/newshr/c(255)
       common/cficachg/foasdi,femtx
-      dimension d(255),fed(255,-1:2),wages(255),saved(255)
-      parameter(step=.01d0)
+      dimension d(255),fed(255,-1:last),wages(255),saved(255)
+c For a midpoint check, keep enough bits in the tax difference
+c even when the spacing of the wage or federal tax grows large.
+      step=.01d0
+      if(last.eq.3) then
+         scale=max(abs(d(11)),abs(d(85)),abs(c(52)),abs(c(70)))
+         step=max(step,spacing(scale)*2d0**21)
+      endif
       lawyr=int(d(101))
       saved=c
       boasdi=foasdi
       bemtx=femtx
-      do i=-1,2
+      do i=-1,last
         wages=d
-        wages([11,85,159])=d([11,85,159])+i*step
-c Wages can't fall below zero. Use the first tenth of a cent.
+        delta=i*step
+        if(i.eq.3) delta=.5d0*step
+        wages([11,85,159])=d([11,85,159])+delta
+c Wages cannot fall below zero. Use a tenth of the step.
         if(i.lt.0.and.d(85).lt.step)
      &    wages([11,85,159])=d([11,85,159])+.1d0*step
         call nlaw_salt(wages,lawyr,saved(208))
@@ -1894,6 +1909,19 @@ c Wages can't fall below zero. Use the first tenth of a cent.
       foasdi=boasdi
       femtx=bemtx
       c=saved
+      end
+
+      double precision function sharerate(x,step)
+c Two edges can enclose one full interval at a distinct rate.
+c Keep it if both halves agree. Otherwise apply the usual rule
+c for a split cent or a jump, with differences scaled to a cent.
+      implicit none
+      double precision x(-1:3),step,centrate
+      if(abs((x(3)-x(0))-(x(1)-x(3))).lt.1d-6*step) then
+         sharerate=anint((x(1)-x(0))/step*1d6)/1d6+0d0
+      else
+         sharerate=centrate((x(-1:2)-x(0))*(.01d0/step))
+      endif
       end
 
       double precision function centrate(x)

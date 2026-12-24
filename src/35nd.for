@@ -26,7 +26,7 @@ c 2024 guessed at crmax,earmax,timax,ded
       dimension tab13s(4), tab13h(4), tab13m(4)                                 
       dimension tab14s(4), tab14h(4), tab14m(4)                                 
       dimension tab15(2,5),tab15t(4,3,2015:2022),tab15s(2,5)
-      dimension fedby(255,-1:2),shares(-1:2)
+      dimension fedby(255,-1:3),shares(-1:3)
       dimension xmp(1977:1986), alt(1981:2000),aif(2001:2008)                   
       dimension crmax(2007:last),earmax(2007:last),timax(2007:last),            
      &ded(2007:last)                                                            
@@ -473,10 +473,10 @@ c add-on minimum tax, c(63), ended after 1982.
           statax = tax2
           taxbc=statax                                                         
 c The change in that federal tax for another cent of wages
-          call wagestep(d,fedby)
+          call wagegrid(d,fedby,3,step)
           shares=fedby(52,:)+fedby(70,:)
           if(law.le.1982) shares=shares+fedby(63,:)
-          rt=alt(law)*(100d0*centrate(shares))/100d0
+          rt=alt(law)*(100d0*sharerate(shares,step))/100d0
         endif    
 c "Energy Cost Relief Credit" up to a maximum of r100 only                      
 c  in 1981 and 1982                                                             

@@ -14,7 +14,7 @@ c guessed cred,st,addst,aif14
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)      
       logical refund
       double precision nebase,nebasetol
-      dimension d(255),c(255),fedby(255,-1:2),shares(-1:2)
+      dimension d(255),c(255),fedby(255,-1:3),shares(-1:3)
       dimension rate(1977:1986),cred(1977:last)                                 
       dimension xmp(1987:1992),arate(1977:2013),                                
      & st(3,2003:last),addst(3,2003:last),ssax(3,2015:2023)
@@ -571,12 +571,12 @@ c tax before crdt
          fedtax=nebase(law,d,c)
 c The bracket rate is the change in that base for another cent of
 c wages, times the state's percentage.
-         call wagestep(d,fedby)
-         do i=-1,2
+         call wagegrid(d,fedby,3,step)
+         do i=-1,3
             shares(i)=nebase(law,d,fedby(1,i))
          enddo
          statax=rate(law)*fedtax
-         rt=rate(law)*centrate(shares)
+         rt=rate(law)*sharerate(shares,step)
          tol=nebasetol(d,c)
       else                                                                      
 c Option 36 supplies Nebraska additions to federal AGI (77-2716).

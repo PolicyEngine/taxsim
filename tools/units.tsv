@@ -479,6 +479,7 @@ refchm	misc.for
 rtbase	misc.for
 rtless	misc.for
 saltlimf	misc.for
+sharerate	misc.for
 ssfra	misc.for
 ssmax	misc.for
 stflate	misc.for
@@ -487,6 +488,7 @@ test	misc.for
 testeic	misc.for
 testfullret	misc.for
 testtminus	misc.for
+wagegrid	misc.for
 wagestep	misc.for
 wcent	misc.for
 wdollar	misc.for

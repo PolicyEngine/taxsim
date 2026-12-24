@@ -3,6 +3,7 @@ c 2025 guessed at retmaxa
       implicit double precision(a-h,o-z)
       parameter(last=2025,las=1)
       integer sep
+      logical overcent,replay
       logical in,notax,senior,separate,njeicwaiver,njsepnotax
       dimension d(255),c(255)
       dimension penex99(7,1999:2003),penex17(7,2017:2020)
@@ -151,6 +152,14 @@ c Property Tax Deduction on Worksheet H on NJ-1040 instructions
      4             60000.d0,400.d0,80000.d0,200.d0,1.d20,0.d0,
      5             30000.d0,1000.d0,40000.d0,800.d0,50000.d0,600.d0,
      5             60000.d0,400.d0,80000.d0,200.d0,1.d20,0.d0/
+c rebatef passes a qualifying return without the dividend.
+      replay=.true.
+      fdiv=0d0
+      go to 10
+      entry njcurrent(d,c,statax,law,offset)
+      replay=.false.
+      fdiv=offset
+   10 continue
 c NJEITC on form NJ-1040
       data eicrt/.1d0,.15d0,.175d0,5*.2d0,.225d0,.25d0,5*.2d0,.3d0,
      & 2*.35d0,.37d0,.39d0,5*.4d0, las*.4d0/
@@ -182,11 +191,6 @@ c rate and breakpoint modifications
             enddo
          enddo
       endif
-c d(12) holds TAXSIM's $.001 dividend, even if option 49 is 12. It
-c is in whole cents without it: on PUF records and on the 2020
-c return that rebatef works out again for the 2021 rebate.
-      fdiv=.001d0
-      if(abs(100d0*d(12)-anint(100d0*d(12))).lt..05d0) fdiv=0d0
 c AGI
       d17=d(17)+d(211)+d(214)+d(212)+d(215)
 c A loss in one category can't reduce another, N.J.S.A. 54A:5-2.
@@ -201,7 +205,9 @@ c income out of c(8), and it stays out here.
          scorp=d(213)
          if(d(101).ge.1987d0) proper=c(8)-scorp
       endif
-      agi=d(11)+d(12)+d(14)+max(0.0d0,d17)+d(18)+
+      wages=d(11)
+      if(law.le.2004.or.replay) wages=max(0d0,wages)
+      agi=wages+(d(12)-fdiv)+d(14)+max(0d0,d17)+d(18)+
      & d(19)+d(23)+d(24)+max(0.0d0,c(6))+
      & max(0.0d0,proper)+max(0d0,scorp)+d(20)+d(72)+d(27)+
      & max(0.0d0,d(21))
@@ -216,7 +222,7 @@ c Cap by year and filing status, N.J.S.A. 54A:6-10(b)(1)
 c 2005-2020: none if gross income is over $100,000, 54A:6-10(b)(2).
 c Compare whole cents without TAXSIM's $.001 dividend.
 c The 2021 partial bands (P.L.2021, c.129) are in njtax21.
-      gross=anint(100d0*rndup(agi-fdiv))/100d0
+      gross=anint(100d0*rndup(agi))/100d0
       if(law.ge.2005.and.gross.gt.100000d0) penmax=0d0
 
 c Retirement Income Exclusion
@@ -227,16 +233,14 @@ c Other income up to the unused cap, 54A:6-15(a); NJ-1040 Worksheet D
          unused=max(0d0,penmax-penex)
 c 54A:6-15(a) counts wages, business profits and partnership or
 c S corporation income. A loss in one doesn't offset another.
-         earned=d(11)+max(0d0,d17)+max(0d0,d(213))
-c Before 2000 keep the old, netted sum where c(8) still holds or
-c omits S corporation income: with options 86 and 49, and through
-c 1993, when New Jersey taxed S corporations like any other.
-         if(law.lt.2000.and.d(213).ne.scorp)
-     &      earned=d(11)+sum(d(211:215))
-         earned=anint(100d0*rndup(earned))/100d0
+c Count the same S share as gross income. Leave ordinary
+c 2005-2020 returns to the separate change for those years.
+         share=scorp
+         if(law.ge.2005.and..not.replay) share=d(213)
+         earned=wages+max(0d0,d17)+max(0d0,share)
 c Only income not already excluded; NJ-1040 line 29 is not negative
          agip=max(0d0,agi-penex)
-         if(earned.le.3000d0) then 
+         if(.not.overcent(earned,3000d0)) then
            retoth=min(unused,agip)
          endif
       endif
@@ -277,7 +281,7 @@ c Taxable Income with no property tax deduction
 
 c N.J.S.A. 54A:2-4. Compare gross income in cents so the
 c dividend adjustment cannot put a nonfiler above the threshold.
-      gross=anint(100d0*rndup(agi-fdiv))/100d0
+      gross=anint(100d0*rndup(agi))/100d0
       notax=.false.
       if(sep.eq.2) then
          notax=njsepnotax(law,gross)
@@ -308,7 +312,7 @@ c separately each get half the nonfiler refund.
 c Secs. 3-5. Only full-year owners or tenants get a minimum.
 c These are statutory floors on either setting of option 88.
 c tablk uses strict upper bounds, so include the final cent.
-            y=(dnint(100d0*taxic)-1d0)/100d0
+            y=(anint(100d0*rndup(taxic))-1d0)/100d0
             pded=ptax
             if(d(160).eq.0d0) then
                pded=max(ptax,tablk(tabown,3,y,d)/sep)
@@ -381,7 +385,7 @@ c P.L. 2001 c.159 applies from tax year 2000.
                cap=500d0
                if(law.eq.2000) cap=750d0
                if(law.ge.2001) cap=775d0
-               xcess=ptax*sep-.05d0*gross
+               xcess=ptax*sep-.05d0*agi
                pcred=max(pcred,min(cap,xcess))
             endif
          else
@@ -394,7 +398,7 @@ c P.L. 1999 c.63 extends the tenant ceiling for 1998 claims.
                pcred=pcred+(1d0-owner)*rentamt
             endif
          endif
-         if(int(extnd(88)).eq.1) pcred=dnint(pcred)
+         if(int(extnd(88)).eq.1) pcred=wdollar(pcred,d)
          pcred=pcred/sep
       elseif(in(law,2003,2008).and.ptax.gt.0d0) then
 c P.L. 2004 c.40 secs. 4-6. Prorate 2003 mixed claims.
@@ -404,8 +408,8 @@ c annual rent for that claim.
          if(law.ge.2004.and.d(160).gt.0d0) owner=0d0
          if(law.eq.2003.and.owner.gt.0d0) then
             paid=d51*sep/owner
-            xcess=paid-.05d0*gross
-            if(int(extnd(88)).eq.1) xcess=dnint(xcess)
+            xcess=paid-.05d0*agi
+            if(int(extnd(88)).eq.1) xcess=wdollar(xcess,d)
             if(senior.and.gross.le.70000d0) then
                pcred=twn(xcess,1000d0,1200d0)
             elseif(gross.le.125000d0) then
@@ -435,8 +439,10 @@ c FY09 and FY10 use $70,000 for all senior tenant claims.
                if(law.ge.2006.and.notax) y=0d0
                if(law.ge.2007) ylim=70000d0
                if(y.le.ylim) then
+                  y=agi
+                  if(law.ge.2006.and.notax) y=0d0
                   xcess=.18d0*d(160)*sep/(1d0-owner)-.05d0*y
-                  if(int(extnd(88)).eq.1) xcess=dnint(xcess)
+                  if(int(extnd(88)).eq.1) xcess=wdollar(xcess,d)
                   rentamt=twn(xcess+50d0,rentamt,cap)
                endif
             elseif(law.eq.2003) then
@@ -505,11 +511,11 @@ c NJ-1040 line 45. Assume spouses filing separately live together.
       if(law.eq.2020.and..not.separate) then
 c Worksheet J and Form 2441 use discrete rates. tablk tests
 c strictly below the bracket end, so include its final cent.
-         y=anint(100d0*rndup(taxinc-fdiv))/100d0
+         y=anint(100d0*rndup(taxinc))/100d0
          pct=tablk(chcr18,6,y-.01d0,d)
          yf=c(2)
          if(fdiv.gt.0d0) yf=cleanfagi(d,c)
-         yf=dnint(100d0*yf)/100d0
+         yf=anint(100d0*rndup(yf))/100d0
          fpct=.01d0*max(20,35-ceiling(
      &        max(0d0,yf-15000d0)/2000d0))
          fcare=min(c(53),fpct*c(204))
@@ -517,11 +523,11 @@ c strictly below the bracket end, so include its final cent.
       elseif(in(law,2018,2019).and..not.separate) then
 c P.L.2018, c.45, sec. 5. Each band includes its top. The credit
 c stops at $500 for one child, $1,000 for more, and at the tax.
-         band=bandtop(taxinc,taxinc-fdiv,chcr18(1,5),.01d0,d)
+         band=bandtop(taxinc,taxinc,chcr18(1,5),.01d0,d)
          chcrnref=min(taxbc,c(53)*tablki(chcr18,6,band,d),
      &      500d0*min(2,nfedcare(d)))
       elseif(law.ge.2021.and..not.separate) then
-         chcrref=c(53)*tablki(chcr21,6,taxinc-.001d0,d)
+         chcrref=c(53)*tablki(chcr21,6,taxinc,d)
       endif
       chcr=chcrref+chcrnref
       credit=rescr+pcred
@@ -562,6 +568,11 @@ c Through 1984 use the capped credit even when no tax is due.
          statax=min(taxbc-ref-pcred,0.d0)
       else
          statax=taxbc-credit
+      endif
+c rebatef tests both amounts in cents on the qualifying return.
+      if(replay) then
+         agi=rndup(agi)
+         taxbc=rndup(taxbc)
       endif
       return
       end

@@ -1,1 +1,1 @@
-New Jersey, before 2000 and from 2021: count wages, business profits and partnership and S corporation income, but not rent, in the $3,000 test for the retirement income exclusion. From 1994, S corporation income and rent no longer offset each other.
+New Jersey, through 2004 and from 2021, counts wages and net business profits separately in the $3,000 retirement exclusion test. Rent does not count. From 1994, S corporation income and rent no longer offset each other.

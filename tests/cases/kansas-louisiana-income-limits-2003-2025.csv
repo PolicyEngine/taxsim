@@ -228,3 +228,9 @@ taxsimid,year,state,mstat,page,sage,depx,age1,age2,pwages,swages,psemp,intrec,gs
 525,2022,19,1,35,0,2,2,4,23000.50,0,0,0,0,6000,2,88,1
 # 10000 wages - 10000 loss = 0 eligible expenses. Tax 465.25 - 0 = 465.25.
 526,2022,19,1,35,0,2,2,4,10000,0,-10000,25000,0,6000,2,88,1
+# Louisiana 2021 with another federal year: half of the federal credit before its tax limit.
+# Federal 2010, 10000 of wages: -200 before the credit, less .5 * .35 * 6000 = 1050.
+527,2010,19,1,35,0,2,2,4,10000,0,0,0,0,6000,2,79,11
+# Federal 2024, 18000 of wages: -210.65 less .5 * .335 * 3000 = 502.50, with the
+# rate smoothed as the default does.
+528,2024,19,1,35,0,1,2,0,18000,0,0,0,0,3000,2,79,-3

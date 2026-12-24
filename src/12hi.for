@@ -325,7 +325,11 @@ c before splitting joint income. Keep reported taxinc intact.
       zba=0d0
       if(law.le.1986.and.law.ge.1982) then
            zba=std(law,mrate)
-           xitded=max(0d0,c(30)-zba)
+c Option 79 can bring the federal cap on state taxes (from 2018)
+c or a sales tax in their place. Hawaii then had neither.
+           if(d(101).ge.2018d0) xitded=xitded-c(215)+
+     &        sum(d([50,51,54]),mask=[50,51,54].ne.int(extnd(49)))
+           xitded=max(0d0,xitded-zba)
            stded=max(0d0,stded-zba)
       endif
       ided = int(d(4))                                                       
@@ -496,15 +500,16 @@ c The Hawaii capital gains tax on real estate is 7.25%
       endif                                                                     
       taxbc = statax
 c   CREDITS                                                                     
+c Income without the $.001 of dividends that the CLI adds.
+      clean=agi-agimill(int(d(101)))
 c HRS 235-55.6(d). Apply the earned income test to each spouse.
       cexp=min(c(254),2400d0*min(2,ndepcare(d)))
       if(in(law,1982,1986)) then
 c HRS 235-55.6(a)(2), Act 25 (1982): one point less for each
 c $2,000 "(or fraction thereof)" of income over $10,000, up to
-c five. Option 88 takes whole points, on income in cents without
-c the $.001 of dividends that the CLI adds.
-         over=agi-agimill(int(d(101)))
-         if(int(extnd(88)).eq.1) over=wcent(over,d)
+c five. Option 88 takes whole points, on income in cents.
+         over=clean
+         if(int(extnd(88)).eq.1) over=wcent(clean,d)
          points=min(5d0,max(0d0,over-10000d0)/2000d0)
          if(int(extnd(88)).eq.1) points=ceiling(points)
          crate=.01d0*(15d0-points)
@@ -575,6 +580,12 @@ c Option 30 subtracts pensions even if masked federally.
          do i=1,11
             if(abs(agi-ex77(1,i)).le.crtol) cragi=ex77(1,i)
          enddo
+c In 1982-86 option 88 looks up whole cents. By default the
+c credit slides between limits, and only its end is exact.
+      elseif(in(law,1982,1986)) then
+         cragi=clean
+         if(int(extnd(88)).gt.0.or.wcent(clean,d).ge.20000d0)
+     &      cragi=wcent(clean,d)
       endif
 c renters credit 30% of fed credit (1990)                                       
 c      rcred=rcred*max(d(9),1.0d0)                                            

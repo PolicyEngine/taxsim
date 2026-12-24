@@ -1,1 +1,1 @@
-Iowa 2018-2020: couples on separate schedules work out the minimum tax once for each spouse, and 2018 joint returns report the joint tax before credits. 2018-2022: with option 88, round the couple's share of income without the marker that TAXSIM adds to dividends, and where that changes the share, limit each spouse's credits to that spouse's tax.
+Iowa 2018-2020: couples who use separate schedules work out the minimum tax once for each spouse, not once on their joint income.

@@ -4,7 +4,8 @@ c https://al-us.icalculator.com/income-tax-calculator/2024.html
       parameter(last=2025,las=2)
       implicit double precision (a-h,o-z)
       integer sep
-      logical in
+      logical in,isexe,agevars,depvars,ispuf
+      common/comexe/isexe,agevars,depvars,ispuf
       dimension tab(2,4),tab82(2,3),xmp(2007:last,2)
       dimension std77(1977:2006,2),std07(2007:last,4,4)
       dimension d(255),c(255)                                          
@@ -111,11 +112,13 @@ c REV%20810-3-15-.19.pdf#page=3
          stdmax=std07(law2,3,j)
          stdmin=std07(law2,4,j)
 c Form 40 is in whole dollars, so option 88 enters the chart that
-c way. The spacings allow for roundoff at an exact half dollar.
+c way. The millionth allows for roundoff at an exact half dollar.
+c Alabama keeps the dividend marker even when option 49 is 12.
          ragi=agi
          if(int(extnd(88)).eq.1) then
-            ragi=agi-eicdiv()/stflate(d)
-            ragi=anint(ragi+8d0*spacing(ragi))
+            divmark=.001d0/stflate(d)
+            if(ispuf) divmark=0d0
+            ragi=anint(agi-divmark+1d-6)
          endif
          if(j.eq.4) then
 c Separate returns lose $88 per full $250, then $78 at the floor.

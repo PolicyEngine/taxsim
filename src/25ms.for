@@ -62,7 +62,8 @@ c taken in the federal year before applying the state percentage.
       halfse=.5d0*c(175)
       if(in(int(d(101)),2011,2012)) halfse=c(214)
 c Notice 80-19-001 allows current losses without the federal cap.
-      agi=c(2)-c(226)+divexc(d,c,law)+halfse
+c The exclusion to add back is the federal year's.
+      agi=c(2)-c(226)+divexc(d,c,int(d(101)))+halfse
       if(law.eq.2017) agi = agi - .17*c(175)                               
       if(law.eq.2018) agi = agi - .34*c(175)                               
       if(law.ge.2019) agi = agi - .5*c(175)                                
@@ -110,7 +111,9 @@ c From 1981, $8,000 plus $1,500 for every dependent is equivalent.
       if(sep.eq.2) exemp = exemp/2                                              
 c Standard deduction                                                            
       txp = d(7)                                                             
-      if(law.le.1978)stded = min(750.*txp,.15*max(0.0d0,agi))                   
+c d(7) is zero for a dependent, who files as one person.
+      if(law.le.1978)
+     &   stded = min(750.*max(1d0,txp),.15*max(0.0d0,agi))
       if(law.eq.1979)stded = min(1500.*txp,.15*max(0.0d0,agi))                  
       if(law.ge.1980)then                                                       
         stded = 2300.d0                                                         
@@ -137,7 +140,12 @@ c In 1982-86 law79 keeps nonitemizers' gifts outside c(30).
       endif
       if(law.le.1978) then                                                      
         taxded = d(55)+d(52)                                              
-        contri = d(58)+d(59)+d(60)-(.2*max(0.0d0,agi))                 
+c Take out the gifts over 20% of income. Unused room under that
+c limit is not a deduction. In 1982-86 law79 leaves c(231), the
+c gifts of a nonitemizer, out of c(30), so room can add only them.
+        room = 0d0
+        if(c(26).eq.0d0.and.in(int(d(101)),1982,1986)) room = c(231)
+        contri = max(-room,sum(d(58:60))-.2d0*max(0d0,agi))
         edical = c(20)-max(d(47)+d(48)+d(49)-2000.,0.0d0)         
         xitded = max(0.d0,xitded-taxded-contri-edical)                          
       endif                                                                     
@@ -265,7 +273,9 @@ c Schedule of Tax Computation in form 80-100
 
 c AGI                                                                           
 c Form 80-105 takes the full current loss (Notice 80-19-001).
-      agi=c(2)-c(226)+divexc(d,c,law)-d(22)-d(20)-d(72)-c(79)
+c The exclusion to add back is the federal year's.
+      agi=c(2)-c(226)+divexc(d,c,int(d(101)))
+     &   -d(22)-d(20)-d(72)-c(79)
 c Option 79 can pair 2020's line 10b gift with a later state year.
       agi=agi+c(235)
 c Option 79 can pair a 2011-12 federal return with the 50% limit.

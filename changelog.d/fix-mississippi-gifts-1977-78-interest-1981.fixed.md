@@ -1,0 +1,1 @@
+Mississippi 1977-78: don't deduct the unused part of the 20% limit on gifts, and give a dependent one person's standard deduction. With option 79, add back the interest and dividends that the federal year left out.

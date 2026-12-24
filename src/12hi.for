@@ -21,19 +21,12 @@ c stded for 2024 from str 12jun2024,xmp,rtab guessed
       dimension htab18(2,12),stab18(2,12)                                       
       dimension htab25(2,12),stab25(2,12)
       dimension food(1977:1998)
-      dimension genj07(2,9),genh07(2,9),gens07(2,6)
       dimension food08(2,8),fd16(2,8),fds16(2,6)
       double precision lowcr                                                    
 c    all are Ok,  except hh(pre 1987) -I kept the old value in                  
       dimension d(255), c(255), std(1977:   last,7),                       
      &   xmp(1977:last),gencrd(1977:1995),rtab(1977:last)                       
       data hiphas /166800./                                                     
-      data genj07/5000.,160.,10000.,150.,15000.,140.,20000.,130.,
-     & 30000.,120.,40000.,110.,50000.,100.,60000.,90.,1e20,0./
-      data genh07/5000.,140.,10000.,130.,15000.,120.,20000.,110.,
-     & 30000.,100.,40000.,90.,50000.,80.,60000.,70.,1e20,0./
-      data gens07/5000.,65.,10000.,55.,15000.,45.,20000.,35.,
-     & 30000.,25.,1e20,0./
 c   separate tax rates for single&married and heads of households               
       data stab77/   500.0d0,  2.25d0, 1000.0d0, 3.25d0,                        
      &              1500.0d0,  4.5d0 , 2000.0d0, 5.0d0 ,                        
@@ -214,11 +207,14 @@ c each line is for each marital status and all years
       rt=0.                                                                     
       mst = int(d(2))                                                        
 c HRS 235-51(a) gives surviving spouses the joint schedule.
+c 1987 to 2001 still use the head of household one here.
       mrate=mst
-      if(law.ge.1982.and.mst.eq.4) mrate=mstsurv(mst)
+      if((in(law,1982,1986).or.law.ge.2002).and.mst.eq.4)
+     &   mrate=mstsurv(mst)
       joint=mst.eq.2.or.(mst.eq.4.and.mrate.eq.5)
 c From 2007 use joint limits for exemptions (IRC 151(d)(3)(C)),
 c state taxes (HRS 235-2.4) and the cap (Act 97 of 2011).
+c The gains worksheet follows the joint rates from 2002.
       mform=mst
       if(law.ge.2007) mform=mrate
       sep = 1                                                                   
@@ -534,17 +530,18 @@ c qualified exemption
       if((law.ge.2001.and.law.le.2006).or.(law.ge.2008.and.law.le.2009))        
      & gencr =  1.*(d(7)+d(8))                                            
 c---------------------------------------------------------                      
-c Act 210 (2007), section 2. Use federal AGI and keep the
-c head of household credit for surviving spouses.
-      if(law.eq.2007) then
-        if(mst.eq.4.or.mst.eq.7) then
-           gencr=tablk3(genh07,9,c(2),d)
-        else if(mst.eq.2.or.mst.eq.5) then
-           gencr=tablk3(genj07,9,c(2),d)
-        else
-           gencr=tablk3(gens07,6,c(2),d)
-        endif
-      endif
+c A General Income Tax Credit for 2007 based on                                 
+c the taxpayer's filing status and amount of federal agi                        
+      if(law.eq.2007) then                                                      
+        if(mst.eq.4.or.mst.eq.7)  then                                          
+c inna made linear function for the table in instructions                       
+           if(c(2).lt.60000) gencr = 140.-70.*c(2)/60000.             
+        else if(mst.eq.2.or.mst.eq.5) then                                      
+           if(c(2).lt.60000) gencr = 160.-90.*c(2)/60000.             
+        else                                                                    
+           if(c(2).lt.30000) gencr = 65.-25.*c(2)/30000.              
+        endif                                                                   
+      endif                      
 c----------------------------------------------------------                     
 c not able to calc energy conservation credit (1990):not in PC Tax files        
 c not able to calc new employee credit(1990):not in PC Tax files                

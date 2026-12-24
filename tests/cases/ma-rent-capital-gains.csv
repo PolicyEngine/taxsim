@@ -28,6 +28,7 @@ taxsimid,year,state,mstat,page,pwages,otherprop,rentpaid,stcg,ltcg,opt1,opt1v,id
 17,2024,22,1,40,10000,-10000,0,0,20000,0,0,2
 18,2021,22,6,40,10000,-10000,0,0,20000,0,0,2
 19,2024,22,6,40,10000,-10000,0,2000,18000,0,0,2
+# Rows 20-21 report half of 20000 = 10000 even on separate returns (1986 c. 488 s. 27).
 20,1986,22,6,40,0,0,0,0,20000,0,0,2
 21,1989,22,6,40,0,0,0,0,20000,0,0,2
 # Chapter 62F. Only 23, 25 and 26 receive 14.0312% of $4,680.

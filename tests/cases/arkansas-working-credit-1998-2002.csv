@@ -42,10 +42,10 @@ taxsimid,year,state,mstat,page,sage,depx,age1,age2,pwages,swages,psemp,ssemp,pbu
 220,2002,4,2,40,40,0,0,0,40000,50000,-10000,0,0,0,0,0,0,0,0,0,0,0,0,0,2,0,0
 221,2002,4,2,40,40,0,0,0,40000,50000,-10000,0,0,0,0,0,0,0,0,0,0,0,88,1,2,0,0
 222,2002,4,2,40,40,0,0,0,50000,40000,0,-10000,0,0,0,0,0,0,0,0,0,0,0,0,2,0,0
-# Control: a spouse whose total income is below zero. No text read says whether that
-# counts against the other's on a joint return, so these couples keep the older
-# result. It nets psemp and ssemp with the wages of one earner: 60000 - 30000 pays
-# 1098 - 40 - 37.50 = 1020.50. Rows 263 to 265 are more of them.
+# A spouse whose total income is below zero. No text read says whether that counts
+# against the other's on a joint return: $37.50 if it does, $50 if not. The older
+# credit nets psemp and ssemp with the wages of one earner, so it is $37.50 and
+# stays: 1098 - 40 - 37.50 = 1020.50.
 228,2002,4,2,40,40,0,0,0,60000,0,0,-30000,0,0,0,0,0,0,0,0,0,0,0,0,2,0,0
 # Row 179 with the profit in another field, for each spouse.
 223,2002,4,2,40,40,0,0,0,0,30000,0,0,0,0,30000,0,0,0,0,0,0,0,0,0,2,0,0
@@ -106,13 +106,22 @@ taxsimid,year,state,mstat,page,sage,depx,age1,age2,pwages,swages,psemp,ssemp,pbu
 260,2002,4,2,40,40,0,0,0,50000,0,0,0,0,500.17,0,0,-200.34,0,0,0,0,0,0,0,2,0,0.01
 261,2002,4,2,40,40,0,0,0,50000,0,0,0,0,500.17,0,0,-200.34,0,0,0,0,0,88,1,2,0,0.01
 262,2002,4,2,40,40,0,0,0,50000,0,0,0,0,500.17,0,0,-200.34,0,0,0,0,0,0,0,2,0,0.02
-# A spouse with a loss of $50,000 has a total income below zero, so the older result
-# stays (see row 228): $16,000 less one exemption of $6,000 is in the tax-free part of
-# the older low income table. In row 265 the older credit leaves sbusinc out:
-# 1098 - 40 - 50 = 1008.
+# A spouse of 62 with a loss of $50,000 and a pension of $6,000. The couple's total is
+# within $20,000, so the older result stays: $16,000 less one exemption of $6,000 is in
+# the tax-free part of the older low income table. In row 265 there is no pension, and
+# the older credit leaves sbusinc out: 1098 - 40 - 50 = 1008.
 263,1999,4,2,40,62,0,0,0,60000,0,0,-50000,0,0,0,0,0,0,0,0,6000,0,0,0,2,0,0
 264,1999,4,2,62,40,0,0,0,0,60000,-50000,0,0,0,0,0,0,0,0,0,6000,0,0,0,2,0,0
 265,2002,4,2,40,40,0,0,0,60000,0,0,0,0,-30000,0,0,0,0,0,0,0,0,0,0,2,0,0
 # Rows 250 and 252 with wages of $40,000 for both: 3846 - 40 - 50 = 3756.
 266,2002,4,2,62,40,0,0,0,40000,40000,0,0,0,0,0,0,0,0,0,0,6000,0,0,0,2,0,0
 267,2002,4,2,40,62,0,0,0,40000,40000,0,0,0,0,0,0,0,0,0,0,6000,0,0,0,2,0,0
+# A pension counts in a spouse's total income. 2002: the older has a loss of $1,000 and
+# a pension of $12,000, less the $6,000 exemption: $5,000. Columns of $3,000 and $38,000
+# pay 30 + 1923. The other spouse has $50: 1953 - 40 - 50 = 1863. Then changed over.
+268,2002,4,2,62,40,0,0,0,0,40000,0,0,-1000,0,0,0,0,0,0,0,12000,0,0,0,2,0,0
+269,2002,4,2,40,62,0,0,0,40000,0,0,0,0,-1000,0,0,0,0,0,0,12000,0,0,0,2,0,0
+# A loss of $50,000 beside wages of $80,000 and a pension of $6,000: the couple's total
+# is over $20,000, so this isn't the older result. Joint, $30,000 - $4,000 = $26,000:
+# 33 + 82.50 + 115.50 + 297 + .06*9500 = 1098. 1098 - 40 - 50 = 1008.
+270,2002,4,2,40,62,0,0,0,80000,0,0,-50000,0,0,0,0,0,0,0,0,6000,0,0,0,2,0,0

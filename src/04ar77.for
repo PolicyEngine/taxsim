@@ -241,9 +241,10 @@ c household's ui, above pui plus sui, is no spouse's either. So do
 c couples of 1998-2002 with nonprop. It may be pay, other income, a
 c loss or an adjustment, and the credit depends on which. Other
 c filers with nonprop keep only the older credit (nonp). Couples of
-c 1998-2002 also keep the older result if one spouse's total income
-c is below zero. No text was read that says whether that counts
-c against the other's in the credit's cap on a joint return. Test
+c 1998-2002 with a pension also keep the older result if one
+c spouse's total income is below zero and the couple's is within
+c $20,000. There the open question about the credit's cap (below) is
+c worth over $25, and the older low income table can offset it. Test
 c the inputs without the cent that mtr adds, so that a return and
 c its marginal pass agree.
       older=(mst.eq.2.and.law.le.1997).or.(widow.and.law.le.2002)
@@ -260,14 +261,19 @@ c its marginal pass agree.
       if(mst.eq.2.and.in(law,2018,2019).and.unemp.gt.0d0.and.
      &   (.not.uisplit.or.x(21).gt.x(35)+x(36)+.005d0)) older=.true.
       if(mst.eq.2.and.in(law,1998,2002).and.other.ne.0d0) older=.true.
-      if(isexe.and.mst.eq.2.and.in(law,1998,2002)) then
+      if(isexe.and.mst.eq.2.and.in(law,1998,2002).and.
+     &   x(19).gt.0d0) then
 c Business and wages are each spouse's own, and the rest is halved.
 c At least 70% of a gain is income, and at most $3,000 of a loss.
+c A pension counts beyond each spouse's own $6,000 exemption.
          share=x(15)+x(16)
          share=max(-3000d0,share-max(0d0,.3d0*share))
          share=.5d0*(share+x(13)+x(14)+x(17)+x(28))
-         if(min(x(11)+x(29)+x(30)+x(53),x(12)+x(31)+x(32)+x(54))
-     &      +share.lt.0d0) older=.true.
+         call penalloc(d,x(19),55,pent,pens)
+         earnh=x(11)+x(29)+x(30)+x(53)+share+max(0d0,pent-6000d0)
+         earnw=x(12)+x(31)+x(32)+x(54)+share+max(0d0,pens-6000d0)
+         if(min(earnh,earnw).lt.0d0.and.
+     &      earnh+earnw.le.20000d0) older=.true.
       endif
       nonp=other.ne.0d0
       if(giveup.and.older) return
@@ -774,11 +780,18 @@ c Total income is before the adjustments that agi takes.
               tot(1)=agi+back
               tot(2)=0d0
            endif                                                                
-           work=0d0
+c The act doesn't say whether one spouse's negative total counts
+c against the other's on a joint return. cap leaves it out and
+c capj counts it. Without a negative total they are the same.
+           cap=0d0
+           capj=0d0
            do i=1,2
               earned=min(pay(i),tot(i))
               if(wcent(earned,d).gt.400d0)
-     &           work=work+min(50d0,.00125d0*earned)
+     &           cap=cap+min(50d0,.00125d0*earned)
+              earned=min(earned,tot(i)+tot(3-i))
+              if(wcent(earned,d).gt.400d0)
+     &           capj=capj+min(50d0,.00125d0*earned)
            enddo
 c 4% of social security tax, not 2%, with gross income within
 c $11,400 or $16,200, the couple's together. Gross income leaves out
@@ -788,7 +801,14 @@ c (2002 booklet, sections 8 and J).
            if(c(6).gt.0) gross=gross+max(0d0,d(68)+d(70)-capgn)
            top=16200d0
            if(mst.eq.1) top=11400d0
-           if(wcent(gross,d).le.top) work=2*work
+           if(wcent(gross,d).le.top) then
+              cap=2*cap
+              capj=2*capj
+           endif                                                                
+c The older credit stands if it is between the two. With a pension
+c it came on top of the exemption, so it is no guide.
+           work=max(capj,min(cap,work))
+           if(pendis.gt.0d0) work=cap
         endif                                                                   
       endif
 c Compare the regular tax less the credit. staxbc is the tax before

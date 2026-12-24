@@ -41,7 +41,7 @@ c c(137) includes AMT starting in federal tax year 2000.
       subroutine netax24(d,c,statax,law)                                  
       implicit double precision (A-H,O-Z)     
       parameter(last=2025,las=1)                                  
-      logical in
+      logical in,refund
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
      &earncr,credit,rt,taxbc,rebate,solcrd,ctc,gcred,amt,fedtax,
      &rcred,refcrd,taxinh,taxinw,stath,statw
@@ -176,9 +176,13 @@ c elderly credit
 
 c Form 2441N line 7 uses federal AGI before Nebraska adjustments.
 c Keep the CSV dividend marker out of the eligibility and rate tests.
+c Form 1040N takes whole dollars (option 88), a half rounded up.
       careagi=cleanfagi(d,c)
+      if(int(extnd(88)).ne.0)
+     &   careagi=anint(careagi*stflate(d)+1d-7)/stflate(d)
       tol=childtol(d,c,law,.false.,0d0)
-      if(careagi-29000d0.gt.tol) then
+      refund=wcent(careagi,d).le.wcent(29000d0,d)+1d-6
+      if(.not.refund) then
          chcrno=.25*c(197)
       else
          chcrno=0
@@ -204,7 +208,7 @@ c $1,000 per child to $150,000. povertf counts additional persons.
          endif
       endif
       if(extnd(30).lt.1) chcr46=0
-      if(careagi-29000d0.le.tol) then
+      if(refund) then
 c Form 2441N lines 2-6. Apply the under-13 cap to expenses
 c limited by each spouse's earnings after self-employment losses.
          numelig=nfedcare(d)

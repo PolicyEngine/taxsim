@@ -528,9 +528,9 @@ c Exemption for Persons 65 or older or blind (Form ADJ-5)
         if(mstat.eq.1)elded=tablki(elds85,7,fagi,d)*d(9)                   
         if(mstat.eq.3)elded=tablki(eldm85,7,fagi,d)*d(9)                   
        else if(law.ge.1987) then                                                
-        if(mstat.eq.2)elded=tablki(eldp87,9,fagi,d)*nold                      
+        if(mstat.eq.2)elded=eldsnm(eldp87,fagi,d,c,law)*nold
         if(mstat.eq.1)elded=eldsnm(elds87,fagi,d,c,law)*nold
-        if(mstat.eq.3)elded=tablki(eldm87,9,fagi,d)*nold                      
+        if(mstat.eq.3)elded=eldsnm(eldm87,fagi,d,c,law)*nold
        endif                                                                    
       endif                                                                     
       exemp=exemp+elded
@@ -807,15 +807,21 @@ c One-time payments are applied after federal itemization.
       end                                                                       
 
       double precision function eldsnm(table,fagi,d,c,law)
-c PIT-ADJ Table 1 includes the top of each single AGI band.
-c At a tie use the printed amount, ignoring the dividend marker.
+c NMSA 7-2-5.2 (1987 on) and PIT-ADJ Table 1 include the top of
+c each AGI band. At a top use the printed amount, ignoring the
+c dividend marker. Compare whole cents. With option 88 compare
+c whole dollars, which PIT-1 requires from 1997.
 c Between cutoffs retain TAXSIM's interpolation and option 88.
       implicit double precision (a-h,o-z)
+      common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
+     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       dimension table(2,9),d(255),c(255)
-      agi=cleanfagi(d,c)
-      tol=childtol(d,c,law,.false.,0d0)
+      flate=stflate(d)
+      units=100d0
+      if(int(extnd(88)).gt.0.and.law.ge.1997) units=1d0
+      agi=anint((cleanfagi(d,c)*flate+1d-6)*units)
       do i=1,8
-         if(abs(agi-table(1,i)).le.tol) then
+         if(agi.eq.anint((table(1,i)*flate+1d-6)*units)) then
             eldsnm=table(2,i)
             return
          endif
@@ -1077,11 +1083,12 @@ c Low income comphrehensive tax rebate form RC-5
 c     AGI                                                                       
       agi = c(2)-d(22)                                                  
 c Social Security Benefits are not taxable in NM 1984-1989,2022+                      
-      if(mst.eq.1) then
-         if(fagi.lt.100000d0) agi=agi-c(79)
-      else
-         if(fagi.lt.150000d0/sep) agi=agi-c(79)
-      endif
+c HB 163 (2022) sec. 7: AGI "shall not exceed" the limit. bandtop
+c tests whole cents, or the PIT-1's whole dollars with option 88.
+      sslim=150000d0/sep
+      if(mst.eq.1) sslim=100000d0
+      clean=cleanfagi(d,c)
+      if(bandtop(clean,clean,sslim,1d0,d).lt.sslim) agi=agi-c(79)
 
 c Net Capital gains deduction                                                   
 c 7-2-34: net capital gain as in IRC 1222(11), LTCG over net STCL;
@@ -1134,9 +1141,9 @@ c Exemption for Persons 65 or older or blind (Form ADJ-5)
 c 2024 PIT-ADJ line 13 and Table 1 count each qualifying filer.
 c https://www.tax.newmexico.gov/forms-publications/
          nold=int(min(d(10)+d(9),max(1d0,d(7))))
-         if(mstat.eq.2)elded=tablki(eldp87,9,fagi,d)*nold                      
+         if(mstat.eq.2)elded=eldsnm(eldp87,fagi,d,c,law)*nold
          if(mstat.eq.1)elded=eldsnm(elds87,fagi,d,c,law)*nold
-         if(mstat.eq.3)elded=tablki(eldm87,9,fagi,d)*nold                      
+         if(mstat.eq.3)elded=eldsnm(eldm87,fagi,d,c,law)*nold
       endif                                                                     
       exemp=elded
 c since 2006 low- and middle-income tax exemption (additional)                  

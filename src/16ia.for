@@ -40,7 +40,7 @@
       dimension dedbf(2019:2022)
       data dedbf/2*.25d0,.5d0,.75d0/
       integer sep                                                               
-      logical in,sepcmb,dependent,compare
+      logical in,sepcmb,dependent,compare,moved
       dimension qbifrac(2019:2024)
       data qbifrac/.25,.25,.5,.75,.75,.75/
       data exyr/21*.0898,3*.0853,.0853d0/                                               
@@ -332,13 +332,19 @@ c Tax Calculation
       if(mst.eq.2.and.agi.gt.0) then 
          call splitagi(agi,0d0,0d0,d,c,agih,agiw)
 c Schedule A line 24: the first spouse's share of net income, to a
-c tenth of a percent. Leave out the dividend marker, half in each.
+c tenth of a percent. Leave out the dividend marker, half in each
+c income. Whole half cents keep the rounding exact at a midpoint.
          shareh=max(0d0,agih/agi)
+         moved=.false.
          if(int(extnd(88)).eq.1) then
-            divmark=agimill(int(d(101)))/stflate(d)
-            if(agi.gt.divmark)
-     &         shareh=max(0d0,(agih-.5d0*divmark)/(agi-divmark))
-            shareh=anint(1000d0*shareh+1d-7)/1000d0
+            divmark=agimill(int(d(101)))
+            halfh=anint(200d0*(agih-.5d0*divmark))
+            total=anint(200d0*(agi-divmark))
+            rounded=anint(1000d0*shareh)/1000d0
+            shareh=rounded
+            if(total.gt.0d0) shareh=aint(max(0d0,
+     &         (2000d0*halfh+total)/(2d0*total)))/1000d0
+            moved=shareh.ne.rounded
          endif
          ptdedh=ptded*seihfrac
          ptdedw=ptded*(1-seihfrac)
@@ -605,23 +611,42 @@ c The 2018-19 forms don't name one, so they use it too.
      &                   stath-gcredh,alt1(3),alt2(3),rat(law),roomh)
             altyw=amt_ia(xitded,stdsep,taxinw+prefw,ptax-ptaxh,
      &                   statw-gcredw,alt1(3),alt2(3),rat(law),roomw)
-c Allocate dependents where regular tax still exceeds AMT.
-            call xmpalloc(xm,ndep,roomh,roomw,usable)
-            call xmpalloc(xm,ndep,stath-gcredh,statw-gcredw,dcred)
+c TAXSIM's .001 dividend moves each total by less than .0001. In
+c 2018-20 don't let it decide between schedules or credit splits.
+            tie=0d0
+            if(law.le.2020)
+     &         tie=max(1d-7,.1d0*agimill(int(d(101))))
+c Allocate dependents where regular tax still exceeds AMT. In
+c 2018-20 one split sets both the credits and the minimum tax. If
+c two save the same, take the one with more credits.
+            if(law.le.2020) then
+               usable=-1d0
+               dcred=0d0
+               do k=0,ndep
+                  crh=min(k*xm,stath-gcredh)
+                  crw=min((ndep-k)*xm,statw-gcredw)
+                  saved=min(crh,roomh)+min(crw,roomw)
+                  if(saved.gt.usable+tie.or.
+     &               (saved.gt.usable-tie.and.crh+crw.gt.dcred)) then
+                     usable=saved
+                     dcred=crh+crw
+                  endif
+               enddo
+            else
+               call xmpalloc(xm,ndep,roomh,roomw,usable)
+               call xmpalloc(xm,ndep,stath-gcredh,statw-gcredw,dcred)
+            endif
             creds=gcredh+gcredw+dcred
             altys=altyh+altyw+max(0d0,dcred-usable)
-c Keep the existing credit allocation when no AMT applies. The
-c CSV driver's .001 dividend gives a spouse with no income half of
-c it, so stay on the joint schedule within a tenth of a cent there.
-            tie=0d0
+c Keep the existing credit allocation when no AMT applies, unless
+c leaving out the marker has changed the share.
             if(law.ge.2021) then
                compare=altyj.gt.0d0.or.altys.gt.0d0
             else
                compare=tentative.gt.max(0d0,statax-allcr).or.
-     &                 (altys.gt.0d0.and.statax.lt.statj)
-               tie=1d-7
-               if(min(agih,agiw).lt..001d0/stflate(d)) tie=.001d0
+     &                 (altys.gt.0d0.and.statax.lt.statj-tie)
             endif
+            if(moved.and.xitded.gt.stdsep) compare=.true.
             if(compare) then
                if(stath+statw+altys-creds.lt.
      &            statj+altyj-credj-tie) then

@@ -1,0 +1,1 @@
+Arkansas gains and losses: from 1999, count a long-term loss in full against a short-term gain, not 50% to 70% of it. In 1998, limit the tax to 6% on long-term gains only, on all of them, and for each spouse in separate columns. With option 79 and a federal year before 1987, count the whole gain under 1991-98 law, and all of a net loss up to $3,000 from 1991.

@@ -6,7 +6,7 @@ c guessed fed,xcred,surtax,eicr
       logical isexe,agevars,depvars,ispuf
       common/comexe/isexe,agevars,depvars,ispuf
       parameter(last=2025,las=1)                                       
-      logical in
+      logical in,keepui
       common/mrhc/mrh
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
@@ -234,19 +234,28 @@ c AGI
 c OR-40 line 12 is separate from the federal tax on line 10.
       agi=c(2)                                                             
       if(law.ge.2008.and.int(extnd(49)).ne.22) agi=agi-d(22)
-      if(law.ge.1982.and.law.le.1986) then                                      
-        agi=agi+c(32)                                                      
-c Oregon retained the 1980 IRC in 1982. ORS 316.695(6) then
-c continued the $200/$400 limit. c(4) is net of federal relief.
-c Federal 1981 already allowed the full combined exclusion. With
-c unemployment compensation in 1982-84 subtract it all the same. The
-c next lines add taxable benefits that agi holds, and it offsets part.
-        uinput=max(x(21),x(35)+x(36))
-        if(int(d(101)).ne.1981.or.(law.le.1984.and.uinput.gt.0d0))
+      keepui=.false.
+      if(law.ge.1982.and.law.le.1986) then
+        agi=agi+c(32)
+c Federal 1981 used the full combined exclusion and already
+c included the benefits taxable under Oregon's 1982 rule.
+        keepui=int(d(101)).eq.1981
+c In 1983-84 keep the old calculation only where the two
+c possible limits give different taxable benefits. Section 85
+c includes all benefits and adds back excluded disability.
+        if(keepui.and.in(law,1983,1984).and.d(82).gt.0d0
+     &     .and.int(extnd(49)).ne.82.and.unex(mst).gt.0d0) then
+          lowlim=12000
+          if(mst.eq.2) lowlim=18000
+          base=cleanfagi(d,c)-c(78)+c(82)
+          keepui=wcent(base+d(82),d).le.lowlim.or.
+     &           wcent(base-d(82),d).ge.unex(mst)
+        endif
+c ORS 316.695(6) limits the combined exclusion to $200/$400.
+        if(.not.keepui)
      &    agi=agi-max(0d0,min(c(4)+d(14),100d0*txp))
-      endif              
-c code follows different federal laws                                           
-      if(law.ge.1981.and.law.le.1984) then                                      
+      endif
+      if(in(law,1981,1984).and..not.keepui) then
         unx=unex(mst)                                                           
         untax=min(.5*max(agi-unx,0.0d0),d(82))                               
         agi=agi+c(78)-untax                                                

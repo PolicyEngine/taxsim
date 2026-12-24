@@ -3,6 +3,9 @@ c guessed at gr,dstdadd,dstded
       implicit double precision (A-H,O-Z)                                       
       parameter(last=2025,las=1)
       logical in,idmustfile,near88
+      logical idyears
+      common/idworksheet/depearn,idyears
+      common/mtrstep/fdiff,mtr
       logical isexe,agevars,depvars,ispuf
       common/comexe/isexe,agevars,depvars,ispuf
       double precision idbasic
@@ -158,6 +161,7 @@ c Idaho 1988 on a federal year with the same kind of exemption.
 c They differ only with option 79.
       iyr=int(d(101))
       near88=law.eq.1988.and.in(iyr,1987,1990)
+      i49=int(extnd(49))
       phas92=100000.d0/sep
       if(law.ge.1992.and.law.le.2012)phas92=100000.*aif92(law)/sep              
       if(law.ge.2013.and.law.le.2017)                                           
@@ -165,6 +169,13 @@ c They differ only with option 79.
 c     AGI                                                                       
 c Basically federal agi definition                                              
       agi=c(2)                 
+      taxable=c(79)
+      if(idyears) then
+         agi=cleanfagi(d,c)
+c Keep taxable benefits on the same basis as federal AGI.
+         if(taxable.gt.0d0)
+     &      taxable=taxable+(agi-(c(2)-agimill(iyr)))
+      endif
 c Remove taxsim.for's .001 artificial dividend offset when it entered FAGI.
       if(law.ge.2018.and.d(101).ge.1987d0.and.int(extnd(49)).ne.12
      &   .and.int(d(101)).ne.2001.and.int(d(101)).ne.2002) then
@@ -186,16 +197,21 @@ c dollar limits to Form 2441 earnings, even under option 79.
       endif
       if(law.ge.1978) then                                                      
 c state tax refunds,alt energy costs                                            
-        agi = agi-d(22)-d(38)                                             
+        if(.not.idyears.or.i49.ne.22) agi=agi-d(22)
+        agi=agi-d(38)
 c Wages from jobs credit                                                        
         if(law.ge.1979.and.law.le.1986) agi=agi-xjobs(d,law)                 
-        if(law.ge.1984)agi=agi-c(79)                                       
+        if(law.ge.1984)agi=agi-taxable
       endif                                 
 c 2020 unemployment compensation taxes in full                                  
       if(law.eq.2020) agi = agi+d(82)-c(78)
 c Deductions                                                                    
       sitax=d(50)
+      if(idyears.and.i49.eq.50) sitax=0d0
       usitded=c(30)
+c Restore Schedule A gifts on law79's nonitemizer trial.
+      if(idyears.and.in(iyr,1982,1986).and.d(4).eq.-2d0)
+     &   usitded=usitded+c(231)
       if(law.ge.2018) then
          usitded = c(30)
          sitax = d(50)
@@ -228,7 +244,7 @@ c that, so they stay.
       elseif(near88) then
 c IRC 63(c) and (f) for 1988. Idaho Code 63-3022(l) lets a
 c taxpayer choose this deduction even after itemizing on the
-c federal return, where c(3) is zero. Option 51=2 says that a
+c federal return, where c(3) can be zero. Option 51=2 says a
 c separate filer's spouse itemizes, so 63(c)(6) allows none.
          nsd=2
          add=600d0
@@ -236,7 +252,9 @@ c separate filer's spouse itemizes, so 63(c)(6) allows none.
          if(mstd.eq.4.or.mstd.eq.7) nsd=3
          if(nsd.ne.2) add=750d0
          stded=zbrack(nsd,law)/sep
-         if(d(105).gt.0d0) stded=min(stded,max(500d0,c(37)))
+c Use law87 earnings before the federal basic deduction cap.
+         if(d(105).gt.0d0.and.i49.ne.105)
+     &      stded=min(stded,max(500d0,depearn))
          stded=stded+add*nblage
          if(sep.eq.2.and.int(extnd(51)).eq.2) stded=0d0
          stded=max(0d0,stded+extnd(75))
@@ -295,8 +313,8 @@ c nblage- number of age and blind exemptions
               stded=3100.+600.*(nblage-1)                                       
            else                                                                 
               stded=5150.+750.*(nblage-1)
-c With option 79 a later year's larger exemptions already
-c allow too much.
+c Preserve the prior result under option 79 when later
+c federal exemption rules differ.
               if(iyr.gt.1987) stded=5100.+800.*(nblage-1)
            endif                                                                
       elseif(nblage.ge.1.and.in(law,1993,2007)) then
@@ -336,6 +354,20 @@ c 79 count exemptions differently and keep the federal amount.
       if(near88) exemp=c(83)*xmp(1988)/exem(iyr)
 c Taxable income                      
       taxinc=max(0.0d0,agi-deduc-exemp-age65ded)
+c Apply the schedule to cents, keeping the full percentage
+c deduction until taxable income is complete.
+      if(idyears.and.law.eq.1977.and.sep.eq.2) then
+c Carry the base return's cent adjustment into the wage probe
+c so the 16 percent slope survives a one-cent increment.
+         base=taxinc
+         if(fdiff.ne.0d0.and.any(mtr.eq.[11,85,86]).and.
+     &      i49.ne.11) then
+            gross=agi-fdiff
+            basic=twn(.16d0*gross,1050d0,1400d0)
+            base=max(0d0,gross-max(basic,xitded)-exemp)
+         endif
+         taxinc=wcent(base,d)+(taxinc-base)
+      endif
 
 c 2018+ Qualified business income deduction                                     
       if(law.ge.2018) taxinc = max(0.0d0,taxinc-c(181))                    
@@ -413,7 +445,8 @@ c Investment credit
 
 c Form 40 exempts blind filers from the Permanent Building Fund.
       bfund=0d0
-      gy=hy-d(91)+c(79)
+      gy=hy-d(91)+taxable
+      if(idyears.and..not.ispuf) gy=gy-.001d0
       if(d(10).eq.0) then
          if(idmustfile(d,c,law,stded,gy)) bfund=10d0
       endif                                                                     

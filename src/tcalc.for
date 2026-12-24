@@ -10,7 +10,9 @@
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       common/specitemc/specitem
       common/data51/d51
-      logical specitem,preferstd
+      logical specitem,preferstd,in
+      logical idyears
+      common/idworksheet/depearn,idyears
       namelist/tcalcnml/tax,taxstd,specitem
 c nlaw has refreshed c even when no state calculation runs.
       st=0
@@ -22,6 +24,12 @@ c nlaw has refreshed c even when no state calculation runs.
 c Use the same qualifying return for both itemization trials.
       lawst=lawyr+int(extnd(79))
       if(int(extnd(21)).gt.1) lawst=int(extnd(21))
+c Idaho compares both deductions for these federal years.
+      idyears=abs(d(6)).eq.13.and.(
+     &   (lawst.eq.1977.and.in(lawyr,1972,1990)).or.
+     &   (lawst.eq.1979.and.in(lawyr,1979,1986)).or.
+     &   (lawst.eq.1987.and.lawyr.le.1987).or.
+     &   (lawst.eq.1988.and.in(lawyr,1987,1990)))
       call priorrebate(d,lawst,paid)
 
 c Option 49 can exclude a federal input. Slot 4 must still
@@ -110,7 +118,7 @@ c Schedule A limits apply only to the itemized deduction taken.
 
       contains
       subroutine standardtrial
-      logical items,gifts,current,in,independent
+      logical items,gifts,current,independent
       items=.false.
       independent=.false.
       gifts=.false.
@@ -144,6 +152,10 @@ c deduction election through 1988.
       case(12)
 c Hawaii N-11 compares state items with the state standard.
          items=lawst.ge.2013
+      case(13)
+c Compare Idaho expenses even on the federal standard trial.
+         independent=idyears
+         items=independent.and.i51.eq.1
       case(16)
 c Iowa Code 422.9 allows the larger Iowa deduction.
          items=in(lawst,1992,2022)

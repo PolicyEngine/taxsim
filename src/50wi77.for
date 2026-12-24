@@ -432,6 +432,22 @@ c agi=agi-(c(5)+capded) was before 12.09.2021
             agi = agi - capded                                                  
          endif                                                                  
       endif   
+c Wis. Stat. 71.05(1)(a)2 also adds back a gain distribution, slot
+c 18, which c(7) omits: all of the part federal AGI leaves out
+c through 1981, 2/3 in 1982 and 1/3 in 1983. That part is half
+c through federal 1977, 60% in 1978-86 and none from 1987. law87
+c omits the whole distribution in 1987-96, so put it back.
+      lawfed=int(d(101))
+      distout=0d0
+      if(law.le.1985) then
+        dist=max(0d0,hd(18))
+        if(lawfed.le.1986) distout=.6d0*dist
+        if(lawfed.le.1977) distout=.5d0*dist
+        if(in(lawfed,1987,1996)) agi=agi+dist
+        if(law.le.1981) agi=agi+distout
+        if(law.eq.1982) agi=agi+2d0*distout/3d0
+        if(law.eq.1983) agi=agi+distout/3d0
+      endif
 c State Income Tax Refund                                                       
       if(law.ge.1980) agi=agi-refund
 c Two-earner deduction in Federal AGI - an addition for Wisconsin AGI           
@@ -510,7 +526,10 @@ c Wis. Stat. 71.05(22). Amounts from the Legislative Fiscal
 c Bureau's Informational Paper 2, January 2009, Table 13.
         if(mar.eq.1) then
 c Heads of household use the single amounts before 1994, and
-c after that wherever the single deduction is larger.
+c after that wherever the single deduction is larger. 1999 Act 9
+c wrote that rule for 1994-99. Until then the head of household
+c formula ran through $25,000 in 1994-98, where it is up to 13
+c cents lower. Option 88 keeps that switch, on AGI in cents.
           first=7500d0
           stdmax=5200d0
           if(law.eq.1999) first=7620d0
@@ -519,12 +538,15 @@ c after that wherever the single deduction is larger.
           if(law.ge.1994.and.(mst.eq.4.or.mst.eq.7)) then
             stdmax=7040d0
             if(law.eq.1999) stdmax=7150d0
-            stded=max(stded,stdmax-.22515d0*max(0d0,agi-first))
+            head=stdmax-.22515d0*max(0d0,agi-first)
+            stded=max(stded,head)
+            if(law.le.1998.and.extnd(88).gt.0d0.and.
+     &         anint(100d0*agi).le.2500000d0) stded=head
           endif
-c The continuous formula reaches zero at $50,833.33. Option 88
-c applies the explicit $50,830 cutoff to AGI in cents so the
-c default $0.001 dividend cannot cross it.
-          if(law.eq.1989.and.extnd(88).gt.0d0.and.
+c Through 1998 the continuous formula reaches zero at $50,833.33.
+c Option 88 applies the explicit $50,830 cutoff to AGI in cents so
+c the default $0.001 dividend cannot cross it.
+          if(law.le.1998.and.extnd(88).gt.0d0.and.
      &       anint(100d0*agi).gt.5083000d0) stded=0d0
         else
           first=10000d0
@@ -625,7 +647,11 @@ c Federal nonitemizers in law79 retain gifts outside c(30).
 c       if(law.le.1983)xitded=xitded+c(76)                                 
         if(law.ge.1979.and.law.le.1985) then                                    
           xitded=xitded+min(d(65),100.*txp)                                  
-          xitded=max(0.d0,xitded-d(50)-d(51)-d(52)-d(55))           
+c Take out the taxes in c(30). From 2018 the federal cap limits
+c them to c(215).
+          taxout=d(50)+d(51)+d(52)+d(55)
+          if(int(d(101)).ge.2018) taxout=c(215)
+          xitded=max(0.d0,xitded-taxout)
         endif                                                                   
       else if(law.ge.1986) then                                                 
         health=c(20)
@@ -972,24 +998,30 @@ c Wisconsin eliminates AMT, effective for tax years beginning after December 31,
       if(law.ge.1981.and.law.le.1985) then
 c Wis. Stat. 71.60 and Schedule MT: 5% of preferences over $10,000
 c for each person, added to the income tax. From 1982 Wisconsin
-c counts the part of a net long-term gain it leaves out. From 1987
-c federal AGI has the whole gain distribution.
+c counts the part of a net long-term gain it leaves out.
         wipref=max(0d0,hd(81))
-        wigain=c(7)
-        if(int(d(101)).le.1986) wigain=wigain+.6d0*max(0d0,hd(18))
+        wigain=c(7)+distout
         if(law.eq.1982) wipref=wipref+wigain/3d0
         if(law.eq.1983) wipref=wipref+2d0*wigain/3d0
         if(law.ge.1984) wipref=wipref+wigain
 c Itemized deductions other than medical and casualty, up to AGI,
-c over 60% of AGI. None with the standard deduction. The casualty
-c floor is the one in the federal year's c(30).
+c over 60% of AGI. None with the standard deduction. Take out the
+c medical and casualty amounts that the federal year put in c(30).
+c law60 has the medical deduction in c(20). The casualty floor is
+c none through 1963, then $100, and from 1983 10% of AGI as well.
+c In 2009 law87 uses the larger of $500 and 10%.
         wiout=0d0
         wioth=0d0
         if(xitded.ge.stded) then
-          wicas=max(0d0,hd(61)-100d0)
-          if(int(d(101)).ge.1983)
-     &       wicas=max(0d0,wicas-.1d0*max(0d0,c(2)))
-          wiout=min(xitded,c(230)+wicas)
+          wimed=c(230)
+          if(lawfed.le.1976) wimed=c(20)
+          tenth=.1d0*max(0d0,c(2))
+          casmin=0d0
+          if(lawfed.ge.1964) casmin=100d0
+          if(lawfed.ge.1983) casmin=100d0+tenth
+          if(lawfed.eq.2009) casmin=max(500d0,tenth)
+          wicas=max(0d0,hd(61)-casmin)
+          wiout=min(xitded,wimed+wicas)
           wioth=xitded-wiout
         endif
         wiaid=max(0d0,min(wioth,max(0d0,agi))-.6d0*max(0d0,agi))

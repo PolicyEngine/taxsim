@@ -1789,6 +1789,10 @@ c $1,200 in 1985 indexes to $1,244.40 in 1986, rounded to $1,200.
         stded=min(cap,.1d0*ag)
       else if(law.ge.1987) then                                                 
         stded=c(3)                                                         
+c Remove Schedule L amounts before the joint cap so the same
+c dollars are not added back twice (290.01 subd. 19a(14)-(15)).
+       if(in(law,2008,2012).and.c(26).eq.0d0)
+     &    stded=stded-c(242)-c(243)
 c 290.01 subd. 19a(10) in 2005, (21) in 2011-12 and (17) in 2013
 c add back what a couple's federal deduction has above an earlier
 c law's amount. Cap it at that amount for the state year, because
@@ -1799,15 +1803,8 @@ c Options 39 and 75 raise the federal deduction and the cap.
      &          +stnd(law,5)*num+extnd(75)
           stded=max(0d0,min(stded,stdcap))
        endif
-c Minn. Stat. 290.01, subd. 19a(2),(14)-(15) excludes federal
-c real property and motor vehicle standard deduction additions.
-       if(in(law,2008,2010)) then
-          if(c(26).eq.0d0) then
-             stded = stded - c(242) - c(243)
-          elseif(c(3).gt.0d0) then
-             stded = c(244)
-          endif
-       endif
+       if(in(law,2008,2010).and.c(26).gt.0d0.and.c(3).gt.0d0)
+     &    stded=c(244)
 c M1 line 2 uses the Minnesota year's table for Schedule A
 c filers. Dependents use the federal worksheet. Standard filers
 c start with the deduction actually taken on Form 1040.
@@ -1961,13 +1958,24 @@ c floor, including each age or blindness box (290.01 subd. 19a).
            oldd=stnd(law,4)*num
            if(nfile.eq.2) oldd=stnd(law,5)*num
            stdmn=stnd(law,nfile)/sep
-c IRC 63(c)(5) limits a dependent's basic amount. In 2000 it is
-c $700, or earned income plus $250 if more.
-           if(law.eq.2000.and.d(105).gt.0d0) then
-              earned=max(0d0,d(11)+d(17)+max(0d0,d(21))-.5d0*c(175))
-              stdmn=min(stdmn,max(700d0,earned+250d0))
+c Keep the full amount before 1998 pending statutory review.
+c Law87 saves the IRC 63(c)(5) worksheet including age in c(244).
+           if(law.ge.1998.and.d(105).gt.0d0) then
+              if(law.eq.int(d(101))) then
+                 stdmn=c(244)
+              else if(law.le.2000) then
+c Option 79 needs the state year's limits. 1998-2000 share them.
+                 earned=max(0d0,d(11)+d(17)+max(0d0,d(21))
+     &                      -.5d0*c(175))
+                 stdmn=min(stdmn,max(700d0,earned+250d0))+oldd
+              else
+c Reuse the federal worksheet in ordepstd. Its first year,
+c 2002, has the same floor and increment as 2001.
+                 stdmn=ordepstd(max(2002,law),d,c,stdmn)+oldd
+              endif
+           else
+              stdmn=stdmn+oldd
            endif
-           stdmn=stdmn+oldd
            add=min(max(c(24)-stdmn,0d0),d(50))
          else if(law.lt.1988) then                                              
            add = d(50)                                                       
@@ -2065,6 +2073,8 @@ c Minn. Stat. 290.091 subd. 2(a), investment interest.
            if(c(26).gt.0d0) amtded=amtded+c(236)
         endif
         alminy = c(2)+giftadd-amtded-d(22)-ssbenadj
+c 290.091 subd. 2(a)(6) includes the regular tax UI addition.
+        if(law.eq.2009) alminy=alminy+(d(82)-c(78))
         alminc = max(0.0d0,alminy - max(0.0d0,excl(law,nfile)/sep -             
      &   .25*max(alminy - phase(nfile)/sep,0.0d0)))                             
         xln21 = excl(law,nfile)/sep                                             

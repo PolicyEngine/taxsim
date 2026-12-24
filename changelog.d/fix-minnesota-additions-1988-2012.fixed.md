@@ -1,0 +1,1 @@
+Minnesota: use the dependent's own standard deduction to limit the state income tax addition (1998-2012), count exempt unemployment pay in the 2009 minimum tax, and add back property and vehicle tax deductions in 2011-12 with option 79.

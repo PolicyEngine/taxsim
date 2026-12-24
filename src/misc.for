@@ -46,46 +46,51 @@
       mst=d(2)
       tlitt=1d20
       agix=wcent(agi-bump,d)
+c The rows hold whole dollars, so 25,800.49 is in the row that ends
+c at 25,800. The end of a table is tested in cents.
+      rowagi=dint(agix+.5d0)
       exc=0
       if(mst.eq.4) then
          if(d(8).le.1) then  
-            if(agix.lt.18561) then
+            if(rowagi.lt.18561) then
                tlitt=0   
             elseif(agix.le.22600.) then
                tlitt= 62.+(agix-18561)*.093    
             endif                       
          else                        
-            if(agix.le.22125.d0) then
+            if(rowagi.le.22125.d0) then
                tlitt=0
             elseif(agix.le.26000.d0) then
-               istep=2+int(ceiling(max(0d0,agix-22200.d0)/100.d0))
+               istep=2+int(ceiling(max(0d0,rowagi-22200.d0)/100.d0))
                tlitt=tlo21h2(istep)
             endif
          endif                   
       elseif(mst.eq.2) then
          if(int(d(8)).le.1) then
-            if(agix.le.22015.d0) then
+            if(agix.gt.26100.d0) rowagi=agix
+            if(rowagi.le.22015.d0) then
                istep=1
-            elseif(agix.le.22100.d0) then
+            elseif(rowagi.le.22100.d0) then
                istep=2
             else
-               exc=agix-22100.d0
+               exc=rowagi-22100.d0
                istep=min(43,2+int(ceiling(exc/100.d0)))
             endif
             tlitt=tlo21j1(istep)
          else
-            if(agix.le.26496.d0) then
+            if(agix.gt.32200.d0) rowagi=agix
+            if(rowagi.le.26496.d0) then
                istep = 1
-            elseif(agix.le.26500.d0) then
+            elseif(rowagi.le.26500.d0) then
                istep = 2
             else
-               exc=agix-26500.d00
+               exc=rowagi-26500.d00
                istep = min(60,2+int(ceiling(exc/100.d0)))
             endif
             tlitt=tlo21j2(istep)
          endif
       else
-         if(agix.le.13054) then
+         if(rowagi.le.13054) then
             tlitt=0
          elseif(agix.le.15700) then
             tlitt=27+(agix-13054)*.0688 

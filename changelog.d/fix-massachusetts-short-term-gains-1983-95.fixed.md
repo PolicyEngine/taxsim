@@ -1,1 +1,1 @@
-Massachusetts 1983 and 1985-95: tax net short-term gains in full and halve only long-term gains remaining after short-term losses.
+Massachusetts 1983 and 1985-95: Tax short-term gains in full and halve only a net long-term gain less any net short-term loss. 1983: Charge no tax on income up to $3,000 ($5,000 for a couple) and never more than the income above that, take unused exemptions off dividends, interest and gains for all but separate filers, and show dividends, interest and half of a net long-term gain in state income (`v32`).

@@ -1,0 +1,21 @@
+taxsimid,year,state,mstat,page,sage,depx,age1,age2,pwages,pensions,idtl,opt1,opt1v
+# 2021, head of household with two dependents: the printed low income table, less 4 credits of 29.
+# 23,918 is in the row 23,901-24,000: 309 - 116 = 193.
+1,2021,4,1,40,0,2,5,8,23918,0,2,0,0
+# The same with the form's printed steps.
+2,2021,4,1,40,0,2,5,8,23918,0,2,88,1
+# 25,800 is the last income of a row of 533, and the next row starts at 732. 533 - 116 = 417.
+3,2021,4,1,40,0,2,5,8,25800,0,2,0,0
+# 732 - 116 = 616.
+4,2021,4,1,40,0,2,5,8,25801,0,2,0,0
+# 24,500 is in the row 24,401-24,500: 371 - 116 = 255.
+5,2021,4,1,40,0,2,5,8,23800,700,2,0,0
+# 2019, couple with two dependents: 95 at 25,355 and 261 at 27,000, less 4 credits of 26.
+# 95 + .1009 x 1,645 = 260.98, less 104 = 156.98.
+6,2019,4,2,40,40,2,5,8,27000,0,2,0,0
+# The next row starts at 450: 450 - 104 = 346.
+7,2019,4,2,40,40,2,5,8,27001,0,2,0,0
+# 2020, the same with 4 credits of 29. 97 + .0991 x 1,574 = 252.98, less 116 = 136.98.
+8,2020,4,2,40,40,2,5,8,27300,0,2,0,0
+# The next row starts at 445: 445 - 116 = 329.
+9,2020,4,2,40,40,2,5,8,27301,0,2,0,0

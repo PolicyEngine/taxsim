@@ -93,9 +93,11 @@ c Rent deduction
       else if(law.ge.2003.and.law.le.2007) then                                 
          dedr = min(d(160),2500.0d0)                                         
       else if(law.ge.2008) then                                                 
-         dedr = min(d(160),3000.0d0)                                         
+         dedr = min(d(160),3000.0d0)     
+      else if(law.ge.2021) then 
+         dedr = min(d(160),3000/sep)                                    
       endif                  
-      if(sep.eq.2) dedr = dedr/sep                                              
+      write(*,*)'d1',law,int(sep),int(d(160)),int(dedr)
 c New in 1999 Homeowner's Residential Property Tax Deduction                    
       dedown = 0.                                                               
       if(law.ge.1999) dedown = min(d(51),2500.0d0)                           

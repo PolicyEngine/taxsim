@@ -1,1 +1,1 @@
-Hawaii 1982-86: a separate filer whose spouse itemizes no longer has a gift counted twice when gifts and other deductions reach the $500 zero bracket amount.
+Hawaii 1982-86: a separate filer whose spouse itemizes no longer has a gift counted twice when gifts and other deductions reach the $500 zero bracket amount. With option 79, that filer's gifts and state taxes follow Hawaii's limits, not those of a federal year before 1970 or after 2017.

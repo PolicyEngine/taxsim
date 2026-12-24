@@ -223,7 +223,7 @@ c Large offsetting inputs must not hide a real $0.001 increase.
       if(abs(base-anint(base)).le.min(tol,.0005d0)) base=anint(base)
       arrelief=0d0
 c AR1000F: "Round all amounts to the nearest dollar".
-      if(int(extnd(88)).eq.1) base=anint(base+1d-6)
+      if(int(extnd(88)).eq.1) base=anint(rndup(base))
       if(base.lt.1d0) return
       excess=max(0d0,base-icrda(4,m,law))
 c TAXSIM's ceil leaves fractional steps intact unless option 88=1.

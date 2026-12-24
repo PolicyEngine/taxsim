@@ -341,12 +341,27 @@ c N-11 allows an extra cash deduction only for 2021.
          agi=agi-cashded
       endif
 c Former HRS 235-53(a)(4)(B): a separate filer whose spouse
-c itemizes adds back the unused zero bracket amount.
+c itemizes adds back the unused zero bracket amount. The filer
+c itemizes too, so drop the nonitemizer's share of the gifts.
       unzba=0d0
       if(zba.gt.0d0.and.sep.eq.2.and.int(extnd(51)).eq.2
      &   .and.d(4).eq.-1d0) then
-         unzba=max(0d0,zba-max(0d0,c(30)))
-c c(30) already holds the gifts, so drop the nonitemizer's share.
+         sched=c(30)
+c c(30) holds the gifts and taxes that the federal year allows.
+c With option 79 that can be 30% of income for all gifts (to 1969)
+c or 60% for cash and a cap on state taxes (from 2018). Hawaii's
+c law of these years has 50%, 30% for property and no cap.
+         iyr=int(d(101))
+         if(iyr.lt.1970.or.iyr.ge.2018) then
+            gbase=max(0d0,c(2)-agimill(iyr))
+            call stategifts(d,cash,asset)
+            asset=min(asset,.3d0*gbase)
+            sched=sched-c(23)+min(.5d0*gbase,cash+asset)
+         endif
+         if(iyr.ge.2018) sched=sched-c(215)+sum(d([50,51,54]),
+     &      mask=[50,51,54].ne.int(extnd(49)))
+         unzba=max(0d0,zba-max(0d0,sched))
+         xitded=max(0d0,sched-zba)
          deduc=xitded
       endif
       taxinc=max(0.0d0,agi - exemp - deduc + unzba)

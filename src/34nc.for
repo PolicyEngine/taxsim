@@ -335,8 +335,19 @@ c c(68) at two, so count the exemptions the return claims.
         if(int(d(2)).eq.2.and.d(101).ge.1987d0)
      &     exn=max(0d0,exn-extnd(74))
         if(law.ge.1990.and.law.le.1994) then                                    
-           exemp=exn*xemp(law)                                           
-c        if(c(2).gt.c(109))exemp = exemp*(1 - c(108))            
+c G.S. 105-134.6(c)(4) phases out the federal inflation increase
+c with the exemption. Keep the old figures before federal 1989
+c and when option 14 alone switches off the exemption.
+           iyr = int(d(101))
+           exemp = exn*xemp(law)
+           if(iyr.ge.1989.and.
+     &        (iyr.ne.law.or.extnd(14).ne.1d0)) then
+              full = exem(iyr)
+              addback = max(0d0,full-2000d0)
+              exemp = exn*addback
+              if(full.gt.0d0.and.exn*full.gt.c(83))
+     &           exemp = addback*c(83)/full
+           endif
         elseif(law.ge.1995.and.law.le.2013) then                                
 c exemptions with federal AGI less than phaseout (Worksheet A)                  
 c Through 2011 G.S. 105-134.6(c)(4a) adds back the inflation in the

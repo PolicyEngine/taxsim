@@ -128,7 +128,8 @@ c the food sales tax credit. The form takes whole dollars.
       if(int(extnd(88)).gt.0) tested=wdollar(cleanfagi(d,c),d)
 c Before 2018 the deduction below is too high for some claimed
 c dependents, which offsets a lost exemption. Keep their old test.
-      if(law.le.2017.and.d(105).gt.0d0) tested=c(2)
+      if((law.le.2012.or.law.eq.2017).and.d(105).gt.0d0)
+     &   tested=c(2)
       if(law.eq.2007.and.tested.le.50000d0) then
          agi=agi-c(79)
       elseif(in(law,2008,2023).and.tested.le.75000d0) then
@@ -164,7 +165,8 @@ c 2018-20 K-40 Worksheet II applies to claimed dependents with
 c income other than earnings. Check dividends, interest, net gains,
 c Schedule E, pensions, taxable unemployment and Social Security
 c separately so losses cannot mask income. Ignore the .001 dividend.
-        if(law.ge.2018.and.d(105).gt.0d0) then
+        if((law.ge.2018.or.in(law,2013,2016)).and.
+     &     d(105).gt.0d0) then
           unearned=max(c(4),d(14),c(6),c(8),d(20),c(78),c(79))
 c K-40 Worksheet II. Nonwage nonprop is unearned. Negative
 c adjustments do not reduce wages or net business earnings.
@@ -179,7 +181,7 @@ c adjustments do not reduce wages or net business earnings.
         stded = aifstd(law)*filing(mst,3500.,8000.,6000.,4000.)
       endif
 c Add the age or blindness amount after any dependent limit.
-      if(law.ge.2018) then
+      if(law.ge.2018.or.in(law,2013,2016)) then
         nxstd = int(d(9)+d(10))                                           
 c Separate filers with dependents have mst=4 but retain d(3)=2.
         mstadd=mst
@@ -395,8 +397,9 @@ c continuous minimum for tax, including in marginal trials.
        call look(tab14,taxinc,2,n,statax,1.0d00,-d(2),rt,d)               
       else if(law.eq.2015.or.law.eq.2016) then                                  
        call look(tab15,taxinc,2,n,statax,1.0d00,-d(2),rt,d)               
-       if(mst.ne.2.and.taxinc.le.5000.0d0) statax = 0.                          
-       if(mst.eq.2.and.taxinc.le.12500.0d0)statax = 0.                          
+c Low incomes pay nothing from 2016 (K-40 booklet of 2016, page 2).
+       if(law.eq.2016.and.mst.ne.2.and.taxinc.le.5000d0) statax=0d0
+       if(law.eq.2016.and.mst.eq.2.and.taxinc.le.12500d0) statax=0d0
       else if(law.eq.2017) then                                                 
        call look(tab17,taxinc,3,n,statax,1.0d00,-d(2),rt,d)               
        if(mst.ne.2.and.taxinc.le.5000.0d0) statax = 0.                          

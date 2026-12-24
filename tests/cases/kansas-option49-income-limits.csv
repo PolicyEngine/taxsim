@@ -20,7 +20,7 @@ taxsimid,year,state,mstat,page,sage,depx,age1,age2,pwages,swages,psemp,intrec,gs
 # 2013, a separate filer: 628.21 - 125 = 503.21.
 536,2013,17,6,56,0,2,20,20,29137,0,-5000,0,0,0,2,49,17,0
 # 2015, alimony left out, income exactly at the limit:
-# .027 * (21321.48 - 12250) = 244.93, less 125 is 119.93.
+# .027 * (21321.48 - 6350 for a head of 65 - 6750) = 221.98, less 125 is 96.98.
 537,2015,17,1,65,0,1,20,0,21321.48,0,10000,0,0,0,2,49,21,3000
 # Without an option: 2014, dependents of 10 and 20. .027 * (25000 - 14500) = 283.50, less 125
 # each for the filer and the child is 33.50.

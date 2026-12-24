@@ -6,8 +6,9 @@ pays the claim from the income tax refund fund. In [17ks.for](../src/17ks.for),
 [Missouri](../src/26mo.for) and [Oklahoma](../src/37ok.for), `v37` reports
 the property claim. On returns with a payment, total credits (`v40`) equal
 tax before credits (`staxbc`) less final tax (`siitax`), before output
-rounding. Kansas's 1986–97 food refund remains in `sptcr`. The food
-calculation and the state EIC rules are unchanged.
+rounding. Kansas's 1986–97 food refund remains in `sptcr`. The state
+earned income credit and the 1998–2012 food refund are also paid above
+the tax, and count in `v40`.
 
 ## Annual limits
 

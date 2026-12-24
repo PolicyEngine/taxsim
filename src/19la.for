@@ -271,9 +271,9 @@ c takes whole dollars. Round income to the return's own cent or
 c dollar and sit half a unit below it, so that a projected limit
 c rounds to the same unit.
       flate=stflate(d)
-      step=.01d0
-      if(int(extnd(88)).gt.0) step=1d0
-      tested=(anint((cleanfagi(d,c)*flate+1d-7)/step)-.5d0)*step/flate
+      tested=wcent(cleanfagi(d,c),d)-.005d0/flate
+      if(int(extnd(88)).gt.0)
+     &   tested=wdollar(cleanfagi(d,c),d)-.5d0/flate
       if(tested.le.25000d0) then
          chcrnoref=0d0
       elseif(tested.le.35000d0) then

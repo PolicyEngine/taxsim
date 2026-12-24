@@ -1,1 +1,1 @@
-Kansas pays the full earned income credit and food sales tax refund for 1998-2012. Only children under 18 qualify a household by dependency, and in 2013-2024 only those children count toward the food credit and filers qualifying by age must be 55 all year.
+Kansas pays the full earned income credit and food sales tax refund for 1998-2012, above the tax. Only a child of 1 to 17 qualifies a household by dependency. For 2013-2024 dependents of 18 or older no longer count toward the food credit, and filers who qualify by age must be 55 all year.

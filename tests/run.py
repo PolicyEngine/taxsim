@@ -1475,6 +1475,9 @@ def check_ks_homestead(exe):
               40500, 42600, 43389)
     rates = (100, 96, 92, 88, 84, 80, 76, 72, 68, 64, 60, 55,
              50, 45, 40, 35, 30, 25, 20, 15, 10, 5)
+    # Food sales tax refund for one filer, paid above the tax through 2012.
+    # At $6,000 the tax is 3.5% of 6000 - 3000 - 2250, or $26.25.
+    food = {2007: 76, 2008: 78, 2009: 82, 2010: 90, 2011: 90, 2012: 94}
     header = "taxsimid,year,state,mstat,page,pensions,proptax,rentpaid,opt1,opt1v,idtl\n"
     cases = []
 
@@ -1506,8 +1509,10 @@ def check_ks_homestead(exe):
         if refund and abs(num(result, "staxbc") - num(result, "v40")
                           - num(result, "siitax")) > .011:
             raise ValueError(f"Kansas credits do not reconcile for {row}{result}")
-        if num(result, "v30") == 6000 and num(result, "siitax") != -refund:
-            raise ValueError(f"Expected Kansas tax of {-refund} for {row}{result}")
+        year = int(row.split(",")[1])
+        tax = 26.25 - food[year] if year in food else 0
+        if num(result, "v30") == 6000 and num(result, "siitax") != tax - refund:
+            raise ValueError(f"Expected Kansas tax of {tax - refund} for {row}{result}")
 
 
 def check_dependent_additions(exe):

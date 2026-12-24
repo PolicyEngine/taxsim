@@ -702,18 +702,37 @@ c 1998 - 2002 Working Taxpayer Credit
       work = 0.                                                                 
       work86 = 0.                                                               
       work85 = 0.                                                               
-      if(law.ge.1998.and.law.le.2002) then                                      
-        if(d(85).gt.0.and.d(86).gt.0) then                                
-           winc85 = max(d(85),d(86))+d(21)+d(17)                    
-           winc86 = min(d(85),d(86))                                      
-           if(winc85.gt.400.) work85 = min(50.0d0,.00125*winc85)                
-           if(winc86.gt.400.) work86 = min(50.0d0,.00125*winc86)                
-           work = work85+work86                                                 
-        else                                                                    
-           winc = d(11)+d(21)+d(17)                                    
-           if(winc.gt.400.) work = min(50.0d0,.00125*winc)                      
-        endif                                                                   
-      endif                                                                     
+      if(law.ge.1998.and.law.le.2002) then
+        if(mst.eq.2) then
+c Each spouse's own wages and business income. The higher earner
+c gets other nonproperty income.
+           winc85 = d(85)+d(17)-d(216)
+           winc86 = d(86)+d(216)
+           if(winc85.ge.winc86) then
+              winc85=winc85+d(21)
+           else
+              winc86=winc86+d(21)
+           endif
+           if(winc85.gt.400.) work85 = min(50.0d0,.00125*winc85)
+           if(winc86.gt.400.) work86 = min(50.0d0,.00125*winc86)
+           work = work85+work86
+        else
+           winc = d(11)+d(21)+d(17)
+           if(winc.gt.400.) work = min(50.0d0,.00125*winc)
+        endif
+c Ark. Code 26-51-510, in Act 1724 of 2003: 4% of social security
+c tax, not 2%, with gross income within the low income table. It "may
+c not be taken" with the pension exemption. A separate return leaves
+c out the other spouse's income, so it keeps the old credit.
+        if(sep.eq.1.and..not.older) then
+           gross=agi+penexc+d(91)+d(82)-armill(d)
+           if(c(6).gt.0) gross=gross+max(0d0,d(68)+d(70)-capgn)
+           top=16200d0
+           if(mst.eq.1) top=11400d0
+           if(wcent(gross,d).le.top) work=2*work
+           if(penexc.gt.0d0) work=0d0
+        endif
+      endif
 c Compare the regular tax less the credit. staxbc is the tax before
 c it, so keep the part used.
       used=min(work,statax)

@@ -1,0 +1,52 @@
+taxsimid,year,state,mstat,page,sage,depx,age1,age2,pwages,swages,psemp,otherprop,gssi,pensions,mortgage,opt1,opt1v,idtl
+# The working taxpayer credit of 1998 to 2002 "may not be taken" with the pension
+# exemption (Ark. Code 26-51-510, printed in Act 1724 of 2003). 1998: 30 + 75 + 35
+# - 20 = 120. Without the exemption $12,000 is over the low income table.
+7,1998,4,1,62,0,0,0,0,9000,0,0,0,0,3000,0,0,0,2
+8,1998,4,1,62,0,0,0,0,9000,0,0,0,0,3000,0,88,1,2
+# 2000: each spouse has a $6,000 exemption, so neither has the credit.
+# 2*1967 - 40 = 3894.
+74,2000,4,2,62,62,0,0,0,40000,40000,0,0,0,12000,0,0,0,2
+75,2000,4,2,62,62,0,0,0,40000,40000,0,0,0,12000,0,88,1,2
+# 2002: each spouse earns a credit on wages and business income up to $40,000.
+# 2*(33 + 82.50 + 115.50 + 297 + 660 + 35) - 40 - 2*37.50 = 2331.
+179,2002,4,2,40,40,0,0,0,0,30000,30000,0,0,0,0,0,0,2
+# The credit is 4% of social security tax, .0025 of earnings, with gross income
+# up to $11,400, or $16,200 for couples and heads. Over that it is 2%. These
+# filers itemize, which is lower than the table. 1998: 30 + 50 - 27.50 - 20 =
+# 32.50 on $11,000. At $11,400, 90 - 28.50 - 20 = 41.50, and a cent over it
+# 90 - 14.25 - 20 = 55.75.
+201,1998,4,1,40,0,0,0,0,11000,0,0,0,0,0,6000,0,0,2
+202,1998,4,1,40,0,0,0,0,11000,0,0,0,0,0,6000,88,1,2
+203,1998,4,1,40,0,0,0,0,11400,0,0,0,0,0,6000,0,0,2
+204,1998,4,1,40,0,0,0,0,11400.01,0,0,0,0,0,6000,0,0,2
+# A couple at $16,200 and a cent over it. The columns pay 60 + .025*2200 = 115.
+# 115 - 40.50 - 40 = 34.50, then 115 - 20.25 - 40 = 54.75.
+205,1998,4,2,40,40,0,0,0,8000,8200,0,0,0,0,8000,0,0,2
+206,1998,4,2,40,40,0,0,0,8000,8200.01,0,0,0,0,8000,0,0,2
+# Head of household: 30 + 75 + 70 - 40 - 60 = 75.
+207,1998,4,1,40,0,1,10,0,16000,0,0,0,0,0,8000,0,0,2
+# Control: a separate return leaves out the other spouse's income, so it keeps 2%.
+# 80 - 13.75 - 20 = 46.25.
+208,1998,4,6,40,0,0,0,0,11000,0,0,0,0,0,6000,0,0,2
+# 2021: half of the self-employment tax isn't an Arkansas deduction, so it moves
+# nothing between the columns. $23,592.05 is under the step at $23,600: the
+# $23,550 row is 553, and $1,878.10 pays nothing. 553 - 145 = 408.
+182,2021,4,2,60,67,2,9,12,0,22896.77,1182.82,1000,0,16790.55,2000,88,1,2
+# 2025: columns of $57,530 and $9,530. .039*57530 - 419.96 + .02*9530 - 111.98
+# - 58 - 60 = 1784.33. With option 88 the rows print 1824 and 79, less 118.
+209,2025,4,2,40,40,0,0,0,0,12000,60000,0,0,0,0,0,0,2
+210,2025,4,2,40,40,0,0,0,0,12000,60000,0,0,0,0,88,1,2
+# 2021 law with a 2012 federal return, whose self-employment deduction is more than
+# half. .059*57800 - 797.25 + .03*9800 - 190.97 - 58 = 2657.98.
+211,2012,4,2,40,40,0,0,0,0,12000,60000,0,0,0,0,79,9,2
+# Arkansas doesn't tax Social Security, so the federally taxable part moves nothing
+# between the columns. 2024: columns of $37,590 and $9,590. .039*37590 - 409.86 +
+# .02*9590 - 109.98 - 116 - 60 = 961.97. Then with a profit of $80,000 and
+# columns of $77,590 and $5,590: 2616.15 + 1.82 - 116 - 60 = 2441.97.
+212,2024,4,2,67,50,0,0,0,40000,12000,0,0,30000,0,0,0,0,2
+213,2024,4,2,67,50,0,0,0,0,8000,80000,0,30000,0,0,0,0,2
+# The same as row 212 with a 1990 federal return, which taxes less of it.
+214,1990,4,2,67,50,0,0,0,40000,12000,0,0,30000,0,0,79,34,2
+# Control: with both spouses 55 or over nothing moved before, so also 961.97.
+215,2024,4,2,67,60,0,0,0,40000,12000,0,0,30000,0,0,0,0,2

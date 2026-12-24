@@ -1,0 +1,1 @@
+Arkansas: give the 1998-2002 working taxpayer credit by its statute (4% of social security tax at low income, not with the pension exemption, one for each spouse), and stop moving half of self-employment tax and of federally taxable Social Security between a couple's columns from 2021.

@@ -460,6 +460,20 @@ c including the dependent whether or not there is a Keogh.
 c Line 18B: each spouse's pension, less his or her own $6,000
 c exemption, goes in that spouse's column (status 4)
       if(mst.eq.2) call splitagi(agi,penexh,penexs,d,c,agih,agiw)
+c splitagi takes half of each spouse's self-employment tax out of
+c that column. Arkansas has no such deduction (booklets, list of
+c adjustments) and agi doesn't take it, so put it back.
+      if(mst.eq.2) then
+         back=.25d0*(c(209)-c(210))
+         if(any(int(d(101)).eq.[2011,2012])) back=.5d0*(c(251)-c(252))
+         agih=agih+back
+         agiw=agiw-back
+c splitagi puts federally taxable Social Security in a column too.
+c Arkansas doesn't tax it and agi leaves it out, so take that back.
+         call penalloc(d,c(79),55,sst,sss)
+         agih=agih-.5d0*(sst-sss)
+         agiw=agiw+.5d0*(sst-sss)
+      endif
       call arnet21(d,c,law,armill(d),agi,agih,agiw,stded,xitded,
      &             taxinc,taxinh,taxinw)
       atcqi=atcqif(taxinc,law)*m

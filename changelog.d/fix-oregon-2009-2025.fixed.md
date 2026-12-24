@@ -1,0 +1,1 @@
+Oregon: with option 88, the federal tax subtraction follows the printed steps for 2009-2020 and looks up whole-dollar income through 2021, separate filers get the full single limit in 2009-2012, and a fraction of option 30 no longer moves the surplus credits of 2016-2024 tax.

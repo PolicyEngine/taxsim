@@ -209,6 +209,18 @@ c and separate, as the booklets print them.
      7 156400,234600,195500,117300, 159950,239950,199950,119950,
      9 166750,250150,208450,125050, 167100,250650,208850,125300,
      1 169550,254350,211950,127150, 173650,260500,217100,130250/
+c Federal tax subtraction limits by federal AGI, for a single filer:
+c under $125,000, then in $5,000 steps to $145,000, where it ends.
+c Full-year booklets (Form 40, OR-40), federal tax liability line.
+      dimension fedstp(5,2009:2021)
+      data fedstp/
+     9 5850,4650,3500,2300,1150, 5850,4700,3500,2350,1150,
+     1 5950,4750,3550,2350,1150, 6100,4850,3650,2400,1200,
+     3 6250,5000,3750,2500,1250, 6350,5050,3800,2500,1250,
+     5 6450,5150,3850,2550,1250, 6500,5200,3900,2600,1300,
+     7 6550,5200,3900,2600,1300, 6650,5300,4000,2650,1300,
+     9 6800,5450,4100,2700,1350, 6950,5550,4150,2750,1350,
+     1 7050,5650,4200,2800,1400/
       data old/ 1200.0d0, 2*1000.0d0, 1200.0d0, 2*1000.0d0,1200.0d0/            
       data care/ 5000.0d0, .30d0, 10000.0d0, .150d0, 15000.0d0,                 
      & .080d0, 25000.0d0, .060d0,                                               
@@ -276,24 +288,19 @@ c 2021 CTC refundable
 c The subtraction is limited by the AGI phaseouts
       nlim = 1                                                                  
       if(mst.eq.2.or.mst.eq.5.or.mst.eq.4.or.mst.eq.7) nlim=2                   
+c Separate filers get half the limit, but the full limit from 2009
+c to 2012 (ORS 316.695(3)(d), 2009 and 2011 editions).
+      fsep=sep
+      if(in(law,2009,2012)) fsep=1d0
       fagi = c(2)
-      if(law.ge.2021.and.int(extnd(88)).eq.1) then
-         if(fagi.lt.125000.*nlim) then
-            fedlim = 7050.d0
-         else if(fagi.lt.130000.*nlim) then
-            fedlim = 5650.d0
-         else if(fagi.lt.135000.*nlim) then
-            fedlim = 4200.d0
-         else if(fagi.lt.140000.*nlim) then
-            fedlim = 2800.d0
-         else if(fagi.lt.145000.*nlim) then
-            fedlim = 1400.d0
-         else
-              fedlim = 0.d0
-         endif
-         fedlim=fedlim*(fed(law)/fed(2021))/sep
+      if(law.ge.2009.and.int(extnd(88)).eq.1) then
+c The form rounds federal AGI to whole dollars.
+         fagi=anint(cleanfagi(d,c)+1d-7)/nlim
+         istep=1+int(twn((fagi-120000d0)/5000d0,0d0,5d0))
+         fedlim=0d0
+         if(istep.le.5) fedlim=fedstp(istep,law)/fsep
       else
-         fedlim = fed(law)/sep
+         fedlim = fed(law)/fsep
 c Measure 66 starts the phase-out in 2009. Before that the limit is
 c the same at any income (ORS 316.695, 1983 to 2007 editions).
          if(law.ge.2009) then
@@ -641,7 +648,7 @@ c 5.6 percent of 2014 tax before credits.
 c 2017 OR-40-FY p.18 line 36: 5.6 percent of 2016 liability.
 c 2019 OR-40-FY p.17 line 34: 17.171 percent of 2018 liability.
 c 2021 OR-40 inst p.18: 17.341 percent of 2020 liability.
-      if(extnd(30).gt.0) then
+      if(int(extnd(30)).ge.1) then
          rebate=0 
          if(law.eq.2017) rebate=.056*taxbc
          if(law.eq.2019) rebate=.17171*taxbc
@@ -1074,7 +1081,8 @@ c The Oregon surplus credit (kicker) -- refundable
 c Every two years, the Oregon DAS determines whether there is                   
 c a surplus and the amount to be returned to taxpayers as a kicker              
       rebate = 0.d0
-      if(extnd(30).gt.0) then 
+c The driver takes option 30 from 1 on.
+      if(int(extnd(30)).ge.1) then
          if(law.eq.2023) rebate=.44280d0*taxbc
          if(law.eq.2025) rebate=.09863d0*taxbc 
       else          

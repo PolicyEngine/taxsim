@@ -393,7 +393,7 @@ c Low Income Credit looks as repealed in 1991
          if(d(68)+d(70).gt.0d0) hh=hh+gainfix(d)
       endif
       vlow=hh
-      if(law.eq.1990) vlow=gainround(hh,d)
+      if(law.eq.1990) vlow=wcent(hh,d)
       if(law.le.1990.and.law.ge.1982.and.vlow.le.7000d0) then
         lowcr = statax * tablki(crlw82,11,statax,d)                          
       else if(((law.le.1981.and.law.ge.1978).and.d(159).le.7000.).           

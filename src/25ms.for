@@ -10,6 +10,9 @@ c guessed xmp,old,aif13
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       common/mrhc/mrh
       common/times/zitem,ptax,txrate,h                                          
+      common/xcom/x(55)
+      common/dindiv/raw(255)
+      common/mtrstep/fdiff,mtr
       dimension d(255),c(255)                            
 c All updates from instructions               
       dimension xmp(1977:last,2),old(1977:last),dep(1977:last)                  
@@ -18,7 +21,7 @@ c All updates from instructions
       dimension tab20(2,4),tab21(2,4),tab22(2,3),tab23(2,2,2023:2024)                                
       dimension tab25(2,2,2025:last)
       integer sep                                                               
-      logical in,keep
+      logical in,fix
       data aif92/                                                               
      &        1.0d0,  1.0525d0, 1.0845d0, 1.118d0 , 1.147d0 , 1.1795d0,         
      &      1.212d0,  1.2450d0, 1.2660d0, 1.2895d0, 1.3295d0, 1.3730d0,         
@@ -63,23 +66,59 @@ c Form 80-105 first allows SE tax in 2017. Reverse the deduction
 c taken in the federal year before applying the state percentage.
       halfse=.5d0*c(175)
       if(in(int(d(101)),2011,2012)) halfse=c(214)
-c The law of 1977-78 hasn't been read. Keep the old amounts where
-c it decides which is nearer: dependents, Social Security benefits
-c and a federal standard deduction taken despite larger expenses,
-c which are hidden here. Option 51 can set it, and it can save the
-c minimum tax of 1977-78 on large gains (c(7) is the untaxed part).
-c Up to $1 can be the step of a marginal rate run.
-      iyr=int(d(101))
-      gifts=sum(d(58:60))
-      keep=law.le.1978.and.(d(105).gt.0d0.or.d(91).gt.1d0.or.
-     &   int(extnd(51)).eq.1.or.
-     &   (iyr.le.1978.and.c(7).gt.5d3/sep))
-c The exclusion to add back is the federal year's. In 1977-78 the
-c limit on gifts can offset the old amount, so gifts keep it too.
-      iexyr=iyr
-      if(keep.or.(law.le.1978.and.gifts.gt.1d0)) iexyr=law
 c Notice 80-19-001 allows current losses without the federal cap.
-      agi=c(2)-c(226)+divexc(d,c,iexyr)+halfse
+      agi=c(2)-c(226)+divexc(d,c,law)+halfse
+c Half of the self-employment tax left federal AGI only from 1990.
+c In an earlier federal year the line above taxes it by mistake. A
+c correction below that raises tax first makes up for that amount.
+      iyr=int(d(101))
+      seover=0d0
+      if(iyr.lt.1990) seover=halfse
+c Returns to correct. Decide from the inputs, which a marginal rate
+c run leaves alone, so both runs decide the same way. With option 49
+c the state can't tell what the federal return left out. The law
+c that taxed benefits and unemployment pay hasn't been read for the
+c early years. Dependents get no standard deduction through 1979 and
+c no pension exclusion through 1993. There one fault can offset
+c another, except that the law of 1981 counted too much interest.
+      fix=int(extnd(49)).eq.0
+      if(law.le.1983.and.law.ne.iyr.and.max(x(21),x(35)+x(36))
+     &   .gt.0d0) fix=.false.
+      if(law.ne.1981) then
+        if(law.le.1983.and.x(20).gt.0d0) fix=.false.
+        if(d(105).gt.0d0.and.(law.le.1979.or.
+     &     (law.le.1993.and.x(19).gt.0d0))) fix=.false.
+      endif
+      if(law.le.1978) then
+c raw has the gifts even when tcalc hides them from a federal
+c standard deduction. Take out the step of a marginal rate run.
+        gifts=sum(raw(58:60))
+        if(in(mtr,58,60)) gifts=gifts-fdiff
+c The federal standard deduction hides expenses. Option 51 can set
+c it, and it can save the minimum tax on large untaxed gains.
+        if(int(extnd(51)).eq.1) fix=.false.
+        if(iyr.le.1978) then
+          untaxd=.6d0
+          if(iyr.eq.1977) untaxd=.5d0
+          if(untaxd*min(x(16),x(15)+x(16)).gt.5d3/sep) fix=.false.
+        else
+c In 1979-82 it can also save the minimum tax on large interest.
+          if(iyr.gt.1986.or.gifts.gt.0d0.or.x(24).ne.0d0.or.
+     &       x(25).ne.0d0.or.x(27).ne.0d0) fix=.false.
+        endif
+      endif
+c The exclusion to add back is the federal year's. divexc counted
+c no interest for 1981 federal returns and counted it twice for
+c other federal years with the law of 1981. The two-earner
+c deduction of 1982-86 isn't added back to the income of 1981.
+      if(fix.and.iyr.eq.1981.and.law.ne.1981) then
+        agi=agi+max(0d0,d(14)-seover)
+        seover=max(0d0,seover-d(14))
+      elseif(fix.and.law.eq.1981.and.iyr.ne.1981) then
+        twoern=0d0
+        if(in(iyr,1982,1986)) twoern=c(32)
+        agi=agi-twn(d(14)+seover-twoern,0d0,max(0d0,d(14)))
+      endif
       if(law.eq.2017) agi = agi - .17*c(175)                               
       if(law.eq.2018) agi = agi - .34*c(175)                               
       if(law.ge.2019) agi = agi - .5*c(175)                                
@@ -155,13 +194,20 @@ c In 1982-86 law79 keeps nonitemizers' gifts outside c(30).
       if(law.le.1978) then                                                      
         taxded = d(55)+d(52)                                              
         contri = d(58)+d(59)+d(60)-(.2*max(0.0d0,agi))                 
-c Unused room under the 20% limit on gifts is not a deduction.
-c Later federal returns don't show all gifts and expenses here.
-        if(.not.keep.and.(in(iyr,1977,1981).or.
-     &     (in(iyr,1982,1986).and.gifts.le.1d0)))
-     &     contri = max(0d0,contri)
         edical = c(20)-max(d(47)+d(48)+d(49)-2000.,0.0d0)         
+        actual = xitded-taxded-edical
         xitded = max(0.d0,xitded-taxded-contri-edical)                          
+c Unused room under the 20% limit on gifts is not a deduction, but
+c leave enough to cover the self-employment tax counted in AGI.
+c Without that tax these are the right deductions. Leave out
+c TAXSIM's $.001 dividend, which can raise the limit past the gifts.
+        if(fix.and.gifts.le..2d0*agi) then
+          own=max(0d0,agi-seover)
+          over=sum(d(58:60))-.2d0*max(0d0,own-eicdiv())
+          stded=min(max(stded,xitded),
+     &       seover+min(750d0*txp,.15d0*own))
+          xitded=min(xitded,seover+max(0d0,actual-max(0d0,over)))
+        endif
       endif                                                                     
 c Tax Calculation                                                               
       ided = int(d(4))                                                       
@@ -287,9 +333,13 @@ c Schedule of Tax Computation in form 80-100
 
 c AGI                                                                           
 c Form 80-105 takes the full current loss (Notice 80-19-001).
-c The exclusion to add back is the federal year's.
-      agi=c(2)-c(226)+divexc(d,c,int(d(101)))
-     &   -d(22)-d(20)-d(72)-c(79)
+      agi=c(2)-c(226)+divexc(d,c,law)-d(22)-d(20)-d(72)-c(79)
+c divexc counts no interest here for a 1981 federal return, which
+c put it under the dividend exclusion. That return didn't deduct
+c half of the self-employment tax either, and this form does. With
+c option 49 the state can't tell what the federal return left out.
+      if(int(d(101)).eq.1981.and.int(extnd(49)).eq.0)
+     &   agi=agi+max(0d0,d(14)-.5d0*c(175))
 c Option 79 can pair 2020's line 10b gift with a later state year.
       agi=agi+c(235)
 c Option 79 can pair a 2011-12 federal return with the 50% limit.

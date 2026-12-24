@@ -344,9 +344,11 @@ c Former HRS 235-53(a)(4)(B): a separate filer whose spouse
 c itemizes adds back the unused zero bracket amount.
       unzba=0d0
       if(zba.gt.0d0.and.sep.eq.2.and.int(extnd(51)).eq.2
-     &   .and.d(4).eq.-1d0) unzba=max(0d0,zba-max(0d0,c(30)))
+     &   .and.d(4).eq.-1d0) then
+         unzba=max(0d0,zba-max(0d0,c(30)))
 c c(30) already holds the gifts, so drop the nonitemizer's share.
-      if(unzba.gt.0d0) deduc=xitded
+         deduc=xitded
+      endif
       taxinc=max(0.0d0,agi - exemp - deduc + unzba)
       taxy=max(0d0,taxinc-zba)
       if (mrate.eq.4.or.mrate.eq.7) then

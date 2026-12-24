@@ -550,44 +550,70 @@ c   actual law treats surviving spouse as joint return
       rcred=0.                                                                  
       xnum=d(7)+d(8)+d(9)                                              
       if(hirentok(d,c,law,agi,1d0,cashded)) rcred=rtab(law)*xnum
-c HRS 235-55.5(b), 235-55.7(c). The excise tables have the
-c same exclusive upper bounds, ending at the renter cutoff.
-c Use the exact edge as the lookup key only on a numerical tie.
+c HRS 235-55.5, 235-55.8 and 235-55.85 use exclusive limits.
+c Remove the dividend marker at the band edges, leaving
+c interpolation away from the limits unchanged.
       cragi=agi
-      if(in(law,1978,1981)) then
-         crscale=c(166)
+      if(in(law,1977,1994).or.in(law,1999,2007)) then
+         crtest=agi
+         extra=0d0
 c Option 30 subtracts pensions even if masked federally.
          if(extnd(30).eq.1) then
-            if(int(extnd(49)).eq.20) crscale=crscale+abs(d(20))
-            if(int(extnd(49)).eq.72) crscale=crscale+abs(d(72))
+            if(int(extnd(49)).eq.20) extra=abs(d(20))
+            if(int(extnd(49)).eq.72) extra=abs(d(72))
          endif
-         crtol=64d0*epsilon(1d0)*crscale
-         do i=1,11
-            if(abs(agi-ex77(1,i)).le.crtol) cragi=ex77(1,i)
-         enddo
+         if(d(101).le.1986) then
+            crtol=64d0*epsilon(1d0)*(c(166)+extra)
+         else
+            if(.not.in(int(d(101)),2001,2002)) crtest=agi-eicdiv()
+            crtol=childtol(d,c,law,.false.,extra)
+         endif
+         if(law.le.1979) then
+            do i=1,11
+               edge=ex77(1,i)
+               if(crtest.lt.edge.and.agi.ge.edge) cragi=crtest
+               if(abs(crtest-edge).le.crtol) cragi=edge
+            enddo
+         elseif(law.le.1987) then
+            do i=1,11
+               edge=ex80(1,i)
+               if(crtest.lt.edge.and.agi.ge.edge) cragi=crtest
+               if(abs(crtest-edge).le.crtol) cragi=edge
+            enddo
+         elseif(law.le.1994) then
+            do i=1,7
+               edge=ex88(1,i)
+               if(crtest.lt.edge.and.agi.ge.edge) cragi=crtest
+               if(abs(crtest-edge).le.crtol) cragi=edge
+            enddo
+         else
+            cragi=crtest
+            do i=10000,20000,5000
+               if(abs(crtest-i).le.crtol) cragi=i
+            enddo
+         endif
       endif
 c renters credit 30% of fed credit (1990)                                       
 c      rcred=rcred*max(d(9),1.0d0)                                            
 c The Excise Credit  is repealed in 1995                                        
       exc=0.                                                                    
       if(law.le.1979)then                                                       
-          exc=tablki(ex77,12,cragi,d)*max(d(9),1.0d0)*d(7)
+          exc=tablki(ex77,12,cragi,d)*(d(7)+d(8)+d(9))
       else if(law.ge.1980.and.law.le.1987) then                                 
-          exc=tablki(ex80,12,cragi,d)*max(d(9),1.0d0)*d(7)
+          exc=tablki(ex80,12,cragi,d)*(d(7)+d(8)+d(9))
       elseif(law.ge.1988.and.law.le.1994) then                                  
-          exc=tablki(ex88,8,agi,d)*max(d(9),1.0d0)*d(7)                
+          exc=tablki(ex88,8,cragi,d)*(d(7)+d(8)+d(9))
       endif
 
 c The Food Tax Credit is no longer available since 1999                         
       foodcr = 0.                                                               
       if(law.le.1998) foodcr=food(law)*(d(7)+d(8))                        
-c Low income refundable tax credit is provided                                  
-c taxpayers with AGI=< $20k  in 1999                                            
+c HRS 235-55.85 pays only below $20,000.
       lowcr = 0.                                                                
       if(law.ge.1999.and.law.le.2007) then                                      
-         if(agi.lt.10000) lowcr = (d(7)+d(8))*35                          
-         if(agi.ge.10000.and.agi.lt.15000) lowcr = (d(7)+d(8))*25         
-         if(agi.ge.15000.and.agi.le.20000) lowcr = (d(7)+d(8))*10         
+         if(cragi.lt.10000) lowcr = (d(7)+d(8))*35
+         if(cragi.ge.10000.and.cragi.lt.15000) lowcr = (d(7)+d(8))*25
+         if(cragi.ge.15000.and.cragi.lt.20000) lowcr = (d(7)+d(8))*10
       endif                                                                     
 c N-311. Interpolate down the schedule unless option 88 steps it.
 c Separate filers use the married steps with zero spouse AGI.

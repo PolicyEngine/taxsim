@@ -6,6 +6,8 @@ c guessed xmp,old,aif13
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
      &earncr,credit,rt,taxbc,rebate,solcrd,ctc,gcred,amt,fedtax,
      &rcred,refcrd,taxyh,taxyw,taxh,taxw
+      common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
+     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       common/mrhc/mrh
       common/times/zitem,ptax,txrate,h                                          
       dimension d(255),c(255)                            
@@ -16,7 +18,7 @@ c All updates from instructions
       dimension tab20(2,4),tab21(2,4),tab22(2,3),tab23(2,2,2023:2024)                                
       dimension tab25(2,2,2025:last)
       integer sep                                                               
-      logical in
+      logical in,keep
       data aif92/                                                               
      &        1.0d0,  1.0525d0, 1.0845d0, 1.118d0 , 1.147d0 , 1.1795d0,         
      &      1.212d0,  1.2450d0, 1.2660d0, 1.2895d0, 1.3295d0, 1.3730d0,         
@@ -61,9 +63,23 @@ c Form 80-105 first allows SE tax in 2017. Reverse the deduction
 c taken in the federal year before applying the state percentage.
       halfse=.5d0*c(175)
       if(in(int(d(101)),2011,2012)) halfse=c(214)
+c The law of 1977-78 hasn't been read. Keep the old amounts where
+c it decides which is nearer: dependents, Social Security benefits
+c and a federal standard deduction taken despite larger expenses,
+c which are hidden here. Option 51 can set it, and it can save the
+c minimum tax of 1977-78 on large gains (c(7) is the untaxed part).
+c Up to $1 can be the step of a marginal rate run.
+      iyr=int(d(101))
+      gifts=sum(d(58:60))
+      keep=law.le.1978.and.(d(105).gt.0d0.or.d(91).gt.1d0.or.
+     &   int(extnd(51)).eq.1.or.
+     &   (iyr.le.1978.and.c(7).gt.5d3/sep))
+c The exclusion to add back is the federal year's. In 1977-78 the
+c limit on gifts can offset the old amount, so gifts keep it too.
+      iexyr=iyr
+      if(keep.or.(law.le.1978.and.gifts.gt.1d0)) iexyr=law
 c Notice 80-19-001 allows current losses without the federal cap.
-c The exclusion to add back is the federal year's.
-      agi=c(2)-c(226)+divexc(d,c,int(d(101)))+halfse
+      agi=c(2)-c(226)+divexc(d,c,iexyr)+halfse
       if(law.eq.2017) agi = agi - .17*c(175)                               
       if(law.eq.2018) agi = agi - .34*c(175)                               
       if(law.ge.2019) agi = agi - .5*c(175)                                
@@ -111,9 +127,7 @@ c From 1981, $8,000 plus $1,500 for every dependent is equivalent.
       if(sep.eq.2) exemp = exemp/2                                              
 c Standard deduction                                                            
       txp = d(7)                                                             
-c d(7) is zero for a dependent, who files as one person.
-      if(law.le.1978)
-     &   stded = min(750.*max(1d0,txp),.15*max(0.0d0,agi))
+      if(law.le.1978)stded = min(750.*txp,.15*max(0.0d0,agi))                   
       if(law.eq.1979)stded = min(1500.*txp,.15*max(0.0d0,agi))                  
       if(law.ge.1980)then                                                       
         stded = 2300.d0                                                         
@@ -140,12 +154,12 @@ c In 1982-86 law79 keeps nonitemizers' gifts outside c(30).
       endif
       if(law.le.1978) then                                                      
         taxded = d(55)+d(52)                                              
-c Take out the gifts over 20% of income. Unused room under that
-c limit is not a deduction. In 1982-86 law79 leaves c(231), the
-c gifts of a nonitemizer, out of c(30), so room can add only them.
-        room = 0d0
-        if(c(26).eq.0d0.and.in(int(d(101)),1982,1986)) room = c(231)
-        contri = max(-room,sum(d(58:60))-.2d0*max(0d0,agi))
+        contri = d(58)+d(59)+d(60)-(.2*max(0.0d0,agi))                 
+c Unused room under the 20% limit on gifts is not a deduction.
+c Later federal returns don't show all gifts and expenses here.
+        if(.not.keep.and.(in(iyr,1977,1981).or.
+     &     (in(iyr,1982,1986).and.gifts.le.1d0)))
+     &     contri = max(0d0,contri)
         edical = c(20)-max(d(47)+d(48)+d(49)-2000.,0.0d0)         
         xitded = max(0.d0,xitded-taxded-contri-edical)                          
       endif                                                                     

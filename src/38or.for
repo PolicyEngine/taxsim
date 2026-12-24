@@ -516,10 +516,9 @@ c Exemption Credit Phaseout since 2007 and through 2012
         if(kst.eq.4.or.kst.eq.7) phasa=exlim(3,law)
         if(sep.eq.2) phasa=exlim(4,law)
 c The worksheet rounds up, so an exact multiple adds no step.
-c Form 40 line 8 is in whole dollars. The spacings allow for
-c roundoff when the sum is exactly a half dollar.
-        fagi=anint(100d0*cleanfagi(d,c))/100d0
-        if(int(extnd(88)).eq.1) fagi=anint(fagi+8d0*spacing(fagi))
+c Form 40 line 8 is in whole dollars.
+        fagi=wcent(cleanfagi(d,c),d)
+        if(int(extnd(88)).eq.1) fagi=wdollar(cleanfagi(d,c),d)
         steps=(fagi-phasa)*sep/2500d0
         if(steps.gt.0d0) then
 c Minimum credit                                                                

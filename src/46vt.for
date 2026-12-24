@@ -454,8 +454,7 @@ c Test the limits without the $.001 dividend.
             frac=tablki(tab87,ntab(law),vthy,d)
             if(law.le.1990) ptax=d51+.24d0*d(160)
             cap=max(0d0,ptax)
-c A half dollar rounds up, also when its binary sum falls short.
-            if(int(extnd(88)).eq.1) vthyr=anint(vthyr+1d-7)
+            if(int(extnd(88)).eq.1) vthyr=wdollar(vthyr,d)
             if(law.eq.1990) then
               cap=2000d0
               if(overcent(vthyr,60000d0)) cap=0d0
@@ -543,8 +542,6 @@ c Schedule HI-144 and Form PR-141 print whole dollars, limit included.
 c Each earner's W-2 rounds Social Security and Medicare tax to the
 c cent, but socsec rounds neither. Replace them before testing the
 c $47,000 limit and the $25,000 band. A half cent rounds up.
-c SE tax on whole cents moves in steps of 5d-7 cents, so 1d-7
-c absorbs roundoff without lifting income truly under a tie.
                    vtcent=0d0
                    do 15 k=1,2
                       vtwage=max(0d0,d(84+k))
@@ -556,7 +553,7 @@ c absorbs roundoff without lifting income truly under a tie.
      &                   (anint(vtss*100d0+1d-6)+
      &                    anint(vtmed*100d0+1d-6))/100d0
    15              continue
-                   vthyc=anint((vthy-vtcent)*100d0+1d-7)/100d0
+                   vthyc=anint(100d0*rndup(vthy-vtcent))/100d0
                    if(vthyc.le.47000.d0) then
 c Rounding decides only the side of $25,000, not the rate within it.
                       if(vthyc.ge.25000d0) vthyr=max(vthy,25000d0)

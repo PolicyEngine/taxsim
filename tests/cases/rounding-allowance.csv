@@ -1,0 +1,22 @@
+taxsimid,year,state,mstat,page,sage,depx,age1,pwages,psemp,gssi,proptax,opt1,opt1v,idtl
+# Half of self-employment tax can leave income a fraction of a millionth of a dollar under a half cent. It rounds down, so the return is at the limit and not over it.
+# The second row of each three is the return, and the others have a cent less and a cent more of wages.
+# Oklahoma 2004, extra exemption at 65 with income up to $25,000. Federal AGI is 25000.0049991475.
+1,2004,37,2,70,40,0,0,17841.65,7702.51,0,1500,0,0,2
+2,2004,37,2,70,40,0,0,17841.66,7702.51,0,1500,0,0,2
+3,2004,37,2,70,40,0,0,17841.67,7702.51,0,1500,0,0,2
+# Ohio 2020, exemption with income up to $80,000. Federal AGI is 80000.0049995875.
+4,2020,36,2,40,40,0,0,53752.16,28243.15,0,0,0,0,2
+5,2020,36,2,40,40,0,0,53752.17,28243.15,0,0,0,0,2
+6,2020,36,2,40,40,0,0,53752.18,28243.15,0,0,0,0,2
+# Ohio 2019 with option 88, exemption with income up to $40,000. Federal AGI is 40000.4999994075.
+7,2019,36,2,40,40,0,0,31700.38,8931.07,0,0,88,1,2
+8,2019,36,2,40,40,0,0,31700.39,8931.07,0,0,88,1,2
+9,2019,36,2,40,40,0,0,31700.40,8931.07,0,0,88,1,2
+# Ohio 2024 with option 88, exemption with income up to $80,000. Federal AGI is 80000.4999998650.
+10,2024,36,2,40,40,0,0,79521.00,515.94,0,0,88,1,2
+11,2024,36,2,40,40,0,0,79521.01,515.94,0,0,88,1,2
+12,2024,36,2,40,40,0,0,79521.02,515.94,0,0,88,1,2
+# An exact half rounds up: half of $20,000 of self-employment income ends in half a cent. Ohio 2020, $80,000 and half a cent, then a cent less.
+13,2020,36,2,40,40,0,0,61412.96,20000,0,0,0,0,2
+14,2020,36,2,40,40,0,0,61412.95,20000,0,0,0,0,2

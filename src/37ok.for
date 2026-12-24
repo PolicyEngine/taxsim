@@ -187,7 +187,7 @@ c Form 511 rounds federal AGI to whole dollars.
       flate=stflate(d)
       base=cleanfagi(d,c)
       fagi=wcent(base,d)
-      if(int(extnd(88)).gt.0) fagi=anint(base*flate+1d-6)/flate
+      if(int(extnd(88)).gt.0) fagi=wdollar(base,d)
       sep = 1                                                                   
       if(mst.eq.3.or.mst.eq.6) sep = 2                                          
       rt=0.                                                                     
@@ -526,7 +526,7 @@ c  Credit for property tax relief
 c OK total gross household income includes federal EIC                          
       hhy=max(0d0,hy+c(59)-eicdiv()/flate+hloss)
       tested=wcent(hhy,d)
-      if(int(extnd(88)).gt.0) tested=anint(hhy*flate+1d-6)/flate
+      if(int(extnd(88)).gt.0) tested=wdollar(hhy,d)
 c Form 538-H uses property taxes paid above 1% of income.
       if(tested.le.ymax(law).and.
      &   (d(9).gt.0.or.d(10).gt.0))
@@ -652,10 +652,11 @@ c Both layouts, 1990 onward.
       lines(9)=v(21)                ! Other income
 c Retain loss and AGI addbacks in the business and farm balance.
       lines(10)=hhy-sum(lines(1:9))
-c Line 14 adds whole dollars in the return year. Guard half
-c dollars against cancellation, including in the balance.
-      lines=lines*flate
-      hhy=sum(anint(lines+sign(1d-7,lines)))/flate
+c Line 14 adds whole dollars in the return year.
+      hhy=0d0
+      do i=1,size(lines)
+         hhy=hhy+anint(rndup(lines(i)*flate))/flate
+      enddo
       end
 
       subroutine oktax(d,c,statax,law)
@@ -723,7 +724,7 @@ c Form 511 rounds federal AGI to whole dollars.
       flate=stflate(d)
       base=cleanfagi(d,c)
       fagi=wcent(base,d)
-      if(int(extnd(88)).gt.0) fagi=anint(base*flate+1d-6)/flate
+      if(int(extnd(88)).gt.0) fagi=wdollar(base,d)
       sep = 1                                                                   
       if(mst.eq.3.or.mst.eq.6) sep = 2                                          
       rt=0.                                                                     
@@ -821,7 +822,7 @@ c  Credit for property tax relief
       pcred=0.                                                                  
       hhy=max(0d0,hy+c(59)-eicdiv()/flate+hloss)
       tested=wcent(hhy,d)
-      if(int(extnd(88)).gt.0) tested=anint(hhy*flate+1d-6)/flate
+      if(int(extnd(88)).gt.0) tested=wdollar(hhy,d)
 c Form 538-H uses property taxes paid above 1% of income.
       if(tested.le.12000.and.
      &   (d(9).gt.0.or.d(10).gt.0))

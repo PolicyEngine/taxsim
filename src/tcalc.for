@@ -250,8 +250,10 @@ c Before the SALT cap this can move state tax back below the
 c federal standard deduction. Keep the two elections separate.
       if(abs(d(6)).eq.26.and.in(lawst,1977,2017)) ds(4)=-2
 c The same for West Virginia's minimum tax, which the state tax
-c deducted on a federal return can bring back.
-      if(abs(d(6)).eq.49.and.in(lawst,1984,2009)) ds(4)=-2
+c deducted on a federal return can bring back. Through 2025 statax
+c takes the law year from option 79 and ignores option 21.
+      if(abs(d(6)).eq.49.and.
+     &   in(lawyr+int(extnd(79)),1984,2009)) ds(4)=-2
       call tcalc2(ds,lawyr,paid)
 
 c Keep the original choice on a tie, including unused deductions

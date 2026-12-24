@@ -758,6 +758,9 @@ c federal limit. An elected sales tax stays. Option 49 can keep the
 c tax out of the federal deductions.
             sttax=d(50)
             if(c(208).gt.0d0.or.int(extnd(49)).eq.50) sttax=0d0
+c Through 2005 only the amount deducted on the federal return
+c comes off (LB1234, 1988, and LB300, 1991).
+            if(law.le.2005) sttax=min(sttax,c(215))
             xitded=max(0d0,c(24)-sttax)*c(26)
          endif
 c Use joint rates for survivors after testing their own SS limit.

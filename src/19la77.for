@@ -24,7 +24,7 @@ c Social Security from exempt income. Allow roundoff at exact ties.
      &rcred,refcrd,taxinh,taxinw,stath,statw
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
-      logical in,la_nonfiler
+      logical in,la_nonfiler,unreduced
       dimension d(255),c(255),tab77(2,3),eicr(2008:2022)                
       dimension tab80(2,3),stxmp(1977:2022,2),xmpd(1977:2022)                   
       dimension   tab83s(2,5),tab83m(2,5),tab03m(2,3),tab03s(2,3),               
@@ -258,14 +258,26 @@ c child care credit since 2003
       chcref = 0.                                                               
       if(law.ge.2003) then                                                      
 c R.S. 47:297.4 includes each limit in the band below it. IT-540
-c takes whole dollars. For 2006 the law gives 25% up to $25,000, not
-c the 50% below, so that limit keeps the old test.
+c takes whole dollars. Preserve the old test for separate returns
+c and federal 2021, when the federal credit was refundable.
         base = wcent(cleanfagi(d,c),d)
         if(int(extnd(88)).gt.0) base=anint(cleanfagi(d,c)+1d-7)
         base25 = base
-        if(law.eq.2006) base25 = c(2)
+        iyr = int(d(101))
+c d(3) keeps separate status even with dependents (code 66).
+        unreduced = law.ge.2006.and.iyr.ne.2021.and.sep.eq.1
+     &              .and.d(3).ne.2d0
+        if(law.eq.2006.and..not.unreduced) base25=c(2)
         if(base25.le.25000d0) then
           chcref = .5*c(53)
+          if(unreduced) then
+c Use the credit before the federal tax limit. With option 79
+c and pre-1987 federal law, c(176) is capped and c(53) is not.
+            care = c(53)
+            if(iyr.ge.1987) care = c(176)
+            chcref = .5*care
+            if(law.eq.2006) chcref = .25*care
+          endif
         elseif(base.le.35000d0) then
           chcr = .3*c(53)
         elseif(base.le.60000d0) then

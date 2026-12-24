@@ -61,7 +61,7 @@ taxsimid,year,state,mstat,page,sage,depx,age1,age2,pwages,swages,intrec,gssi,chi
 312,2004,19,2,35,35,2,2,4,15000.01,10000,0,0,900,2,0,0
 313,2004,19,2,35,35,2,2,4,15000,10000,0,0,900,2,88,1
 314,2004,19,2,35,35,2,2,4,15000.50,10000,0,0,900,2,88,1
-# 2006: the law gives 25% up to $25,000 and TAXSIM gives 50%. Row 315 stays at 30%, or 244.00. The law gives 250.00.
+# 2006: row 315 subtracts 25% of 400 x 30% from 280, leaving 250.
 315,2006,19,2,35,35,2,2,4,15000,10000,0,0,400,2,0,0
 # 2010, head: 50% of a 300 federal credit at 25000. Tax 530 less 150 less an EITC credit of 113.24.
 296,2010,19,1,35,0,2,2,4,25000,0,0,0,1000,2,0,0

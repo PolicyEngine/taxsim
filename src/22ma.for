@@ -55,8 +55,8 @@ c can count a child excluded by the federal relative-age test.
       primary=d(85)+d(17)-d(216)+d(211)+d(212)
       spouse=d(86)+d(216)+d(214)+d(215)
 c sstax supplies each spouse's SE tax and, for the payroll tax
-c holiday, the special deduction from Schedule SE line 13.
-      if(law.eq.2011.or.law.eq.2012) then
+c holiday, the special deduction from Schedule SE line 13, c(214).
+      if(law.ge.1990.and.c(214).gt.0d0) then
          primary=primary-c(251)
          spouse=spouse-c(252)
       else if(law.ge.1990) then
@@ -78,7 +78,6 @@ c nts,hymax*,
      &earncr,credit,rt,taxbc,rebate,solcrd,ctc,gcred,amt,fedtax,
      &rcred,refcrd,taxinh,taxinw,stath,statw
       common/times/zitem,ptax,txrate,h                                          
-      common/mtrstep/fdiff,mtr
       common/xcom/xa(55)
       logical isexe,agevars,depvars,ispuf
       common/comexe/isexe,agevars,depvars,ispuf
@@ -94,8 +93,7 @@ c nts,hymax*,
      & statxa,statxb,statxc,taxbin,rnt
       dimension d(255), c(255)                                          
       integer s, sep                                                            
-      logical in,netbiz,keep,oldsur,oldcap
-      save oldsur,oldcap
+      logical in,netbiz,keep
       double precision macare
       double precision blind, bus, ch, fica, rnt, scred, ntscr                  
       double precision ntsr, licrr,loss1,loss2                                  
@@ -235,8 +233,13 @@ c TIR 23-5. No section 461(l) cap through 2021.
         if(law.ge.1982) b2inc=b2inc+c(78)
         binc=b1inc+b2inc
       else
-        binc=b1inc+b2inc+schede+c(78)
-        if(law.eq.2009) binc = binc - c(78) + d(82)                     
+c Massachusetts counts all unemployment pay. It never took the
+c federal exclusions (TIR 09-21), which c(78) can still hold with
+c option 79. Its own rule for 2020 and 2021 is below.
+        ui=c(78)
+        if(law.eq.2009.or.(in(law,1999,2019).and.
+     &     int(extnd(49)).ne.82)) ui=d(82)
+        binc=b1inc+b2inc+schede+ui
         if(in(law,2020,2021).and.d(82).gt.0) then         
 c 2020+ CARES has $10200 unemployment exemption for a taxpayer(and spouse)      
 c if modified AGI<2*poverty level*household sizelmtax                           
@@ -264,7 +267,11 @@ c Through 1998 TAXSIM taxes d(14) in Part A. Keep its AGI rule.
       endif
 c Deductions part MA Form 1                                                    
 c Amount paid to Soc. Sec , Medicare
-      call sstax(d,c,law)
+c With option 79 the tax withheld is the federal year's. Only 1984
+c and 1999 on are corrected here.
+      lawss=law
+      if(law.eq.1984.or.law.ge.1999) lawss=int(d(101))
+      call sstax(d,c,lawss)
       fica=min(2000d0,c(183))+min(2000d0,c(184))
       ch = 0.d0                                                                 
       ch1 = 0.d0                                                                
@@ -319,6 +326,8 @@ c Keep the 1978 combined floor, including all of Schedule C.
       if(law.eq.1978) earned=max(0d0,d(11)+schedc+d(21))
       bdedlim=earned+d(14)+d(20)+d(72)
       if(netbiz) bdedlim=bdedlim+max(0.d0,d(21))
+c Section 3(B)(a) takes these off all Part B income.
+      if(in(law,1999,2020)) bdedlim=max(bdedlim,binc)
 c 830 CMR 62.3.1. Rent can offset all Part B income,
 c including Schedule E profits. The floor below keeps it in B.
       bded=min(bded,bdedlim)+rnt
@@ -347,12 +356,11 @@ c   carryovers already included in gains figures
         endif                                                                   
         ainc = cg + max(0.0d0,d(14)+d(12)-cfd) 
         if(law.eq.1984) then
-c Only a net long-term gain is halved (1983 c. 233 s. 14). aold is
-c the earlier amount. Leave out TAXSIM's .001 dividend, as below.
+c Only a net long-term gain is halved (1983 c. 233 s. 14).
+c Leave out TAXSIM's .001 dividend, as below.
           divint=d(12)+d(14)-cfd
           if(.not.ispuf) divint=divint-.001d0
           divint=max(0d0,divint)
-          aold=cg+divint
           ainc=max(0d0,d(68)+d(70))
      &      -.5d0*max(0d0,min(d(70),d(68)+d(70)))+divint
         endif
@@ -394,12 +402,9 @@ c (DOR Directive 86-27). A net loss leaves zero Part B AGI.
          xtra=max(0.0d0,exemp-binc)                                             
          binc=max(0.0d0,binc-exemp)                                             
 c Directive 86-39. Separate filers keep exemptions in Part B.
-         if(law.eq.1984) then
 c In 1984 only a married filer needs a joint return for this
 c (Letter Ruling 80-50 and Directive 86-27).
-           if(sep.eq.1) aold=max(0d0,aold-x*xtra)
-           x=1d0
-         endif
+         if(law.eq.1984) x=1d0
          if(sep.eq.1) ainc=max(0d0,ainc-x*xtra)
        else if(law.eq.1989) then                                                
 c  calculate 5.375% taxable income                                              
@@ -433,6 +438,8 @@ c Massachusetts banks) is LOWERED from 12% to 5.95%
       binc1 = 0.d0                                                              
       tbinc3 = 0.d0                                                             
       divrec = max(d(12),d(176)+d(177))                                
+c Leave out TAXSIM's .001 dividend before losses use any of it.
+      if(law.ge.1999.and..not.ispuf) divrec=divrec-.001d0
         excxmp =0.d0                                                             
         excxmpd=0.d0
         excxmps=0.d0
@@ -447,7 +454,7 @@ c use excess exemptions on Schedule B or Schedule D line 20.
         if(binc-bded.lt.exemp.and.sep.eq.1)                                     
      &  excxmp = exemp - max(0.0d0,binc-bded)                                   
         if(excxmp.gt.0.d0) then 
-           excxmpd=min(excxmp,d(12))
+           excxmpd=min(excxmp,divrec)
            excxmp=max(0.d0,excxmp-excxmpd)
         endif
 c Excess exemptions for STCG income
@@ -460,7 +467,7 @@ c Excess exemptions for LTCG income
            excxmpl=excxmp
         endif
 c Part 1 of MA Schedule B                                                       
-        xl9 = max(d(12),d(176) + d(177))                               
+        xl9 = divrec
 c Schedule B through line 31                                                    
         xl19 = d(68)                                                         
         xl20 = 0.d0                                                             
@@ -548,7 +555,7 @@ c Part 4 of MA Schedule B (changes done 10/8/2020)
         xl35 = xl33 + xl34                                                      
         xl36 = wdxl5                                                                   
         xl37 = max(0.d0,xl35 - excxmp)                                          
-        if(xl37.ge.d(12)) then                                               
+        if(xl37.ge.divrec) then
          xl38 = divrec                                                          
         else                                                                    
          xl38 = xl37                                                            
@@ -591,7 +598,7 @@ c      if(law.ge.1997.and.d(70).ge.0) then
          endif                                                                  
          dxl16 = 0.d0                                                           
          if(dxl15.lt.0.d0) then                                                 
-           wdxl1 = d(12)                                                     
+           wdxl1 = divrec
            wdxl2 = min(wdxl1,divcap)
            wdxl3 = abs(min(d(68),0.d0))                                      
            wdxl4 = max(0.d0,wdxl2 - wdxl3)                                      
@@ -648,26 +655,15 @@ c State Tax on C income - long term capital gains income
       elseif(law.ge.2021) then
         statxc = .05*max(0d0,cinc)
       endif                                                                     
-      if(law.ne.1984) then                                                      
-        pretax=(statxa+statxb+statxc) * surtax(law)                             
-c An exact half cent of tax or of credit rounds up. In 1996-98
-c rndup sizes the allowance by the return's incomes.
-        half=1d-7
-        if(in(law,1996,1998)) then
-           half=.5d0*(rndup(pretax)-pretax)
-           if(pretax.gt.0d0) pretax=pretax+2d0*half
-        endif
-      else                                                                      
-        half=0d0
-        plain=statxa+statxb
-        pold=.10*aold
-        if(wcent(binc,d).gt.60000d0) statxb=surtax(law)*statxb
-        if(wcent(ainc,d).gt.60000d0) statxa=surtax(law)*statxa
-        if(fdiff.eq.0d0) oldsur=wcent(aold,d).gt.60000d0
-        if(oldsur) pold=surtax(law)*pold
-        pretax=statxa+statxb
-        if(pretax.gt.0d0) pretax=rndup(pretax)
-        pold=pold+statxb
+c The 7.5% surtax was on all tax through 1985 (1975 c. 684 s. 88,
+c 1986 c. 555).
+      pretax=(statxa+statxb+statxc) * surtax(law)
+c An exact half cent of tax or of credit rounds up. In 1984 and
+c from 1996 rndup sizes the allowance by the return's incomes.
+      half=1d-7
+      if(law.eq.1984.or.law.ge.1996) then
+         half=.5d0*(rndup(pretax)-pretax)
+         if(pretax.gt.0d0) pretax=pretax+2d0*half
       endif
 c only single and joint filers can receive credits                              
 c for 1995 and on only single, joint and head of household                      
@@ -710,8 +706,8 @@ c losses doesn't change their sum.
       else if(law.ge.1999) then
 c G.L. c. 62 s. 2(i). Floor Part B separately and add Schedules
 c B and D after losses but before excess exemptions.
-        agi = max(0d0,binc+bankadd)
-     &      +max(0d0,xl35)+dxl19
+        agi = rndup(max(0d0,binc+bankadd)
+     &      +max(0d0,xl35)+dxl19)
       else
 c Floor ordinary income before unrelated gains in 1989-98 too.
         agi = max(0d0,binc)+binc1+max(0d0,d(68)+d(70))+bankadd
@@ -724,11 +720,8 @@ c no tax status determination and sales tax credit
 c Compare whole cents, without TAXSIM's .001 dividend, so income
 c at a limit doesn't exceed it (section 5(a)).
          testagi=wcent(agi-eicdiv(),d)
-         if(law.eq.1984.or.in(law,1996,1998)) testagi=wcent(agi,d)
+         if(law.eq.1984.or.law.ge.1996) testagi=wcent(agi,d)
          ntsr=nts(law,s)
-c From 1999 a loss can use up the .001 with the other dividends.
-         if(law.ge.1999) testagi=wcent(agi-
-     &      min(eicdiv(),max(0d0,xl35)+dxl19),d)
          licrr=14000d0
          if(s.eq.2) then
             if(law.le.1994) then
@@ -762,25 +755,6 @@ c round up.
             txcr=max(0d0,pretax-.1d0*(testagi-ntsr)-half)
          endif
       endif
-c A 7.5% surtax ran from 1975 through 1985 (State Auditor), and no
-c source is known for the $60,000 above. If the surtax was on all
-c tax, the right tax is thigh. Where the earlier tax, told, is above
-c the new one, lower it only as far below thigh as it was above.
-c told has steps at $60,000 (oldsur) and at licrr (oldcap). Take
-c them from the return itself, not from the marginal pass (fdiff).
-      if(law.eq.1984) then
-         tnew=pretax-ntscr-txcr
-         thigh=surtax(law)*plain
-         told=pold
-         if(s.ne.0) then
-            thigh=min(thigh,max(0d0,testagi-ntsr))
-            agold=wcent(bagi+max(0d0,d(68)+d(70))+bankadd,d)
-            if(fdiff.eq.0d0) oldcap=agold.le.licrr
-            if(oldcap) told=min(pold,.1d0*max(0d0,agold-ntsr))
-         endif
-         tmid=min(told,2d0*thigh-told)
-         if(tmid.gt.tnew) pretax=rndup(tmid)+ntscr+txcr
-      endif
       taxbc=pretax
 c   tax can not reduce income below a certain point                             
 c     Credits                                                                   
@@ -804,8 +778,6 @@ c 2016+ State Earned Income Credit 23% of federal
       if(law.ge.1997) then                                                      
         earncr = eicr(law)*c(59)                                           
         statax=statax-earncr
-c A refund's exact half cent rounds up too, away from zero.
-        if(law.le.1998.and.statax.lt.0d0) statax=statax-4d0*half
         credit=credit+earncr
       endif
 
@@ -851,12 +823,14 @@ c Schedule CB uses real estate tax paid on the principal home.
          credit=credit+cbcred 
          rcred=cbcred
       endif                      
+c A refund's exact half cent rounds up too, away from zero.
+      if(law.ge.1997.and.statax.lt.0d0) statax=statax-4d0*half
 
       taxinc = taxbin + ainc + cinc
-c Reported only. The payroll deduction ends in half cents.
-      if(law.eq.1984.or.in(law,1996,1998)) taxinc=rndup(taxinc)
       if(law.ge.1999) taxinc=max(0d0,taxbin-excxmpd)
      &                      +max(0d0,ainc-excxmps)+cinc
+c Reported only. The payroll deduction ends in half cents.
+      if(law.eq.1984.or.law.ge.1996) taxinc=rndup(taxinc)
       call ma62f(law,d(105),statax,rebate)
       if(int(extnd(30)).eq.122) write(*,ma22)
       return                                                                    

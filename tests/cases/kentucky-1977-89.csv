@@ -98,7 +98,7 @@ taxsimid,year,state,mstat,page,sage,pwages,swages,pbusinc,sbusinc,intrec,stcg,lt
 # Option 49 leaves income out of AGI, so it is not in a column either. Each column of row 2401 is 20000 - 2420.25. Row 2402 has one earner, so the joint method wins: .06 * (20000 - 1665 - 650 - 8000) + 280 - 40 = 821.10.
 2401,1988,18,2,40,40,20000,20000,20000,0,0,0,0,0,0,0,0,0,85,49,211,0,0,2
 2402,1988,18,2,40,40,0,20000,20000,0,0,0,0,0,0,0,0,0,85,49,11,0,0,2
-# Not changed: Kentucky 1977-86 with another federal year, federal years from 1990, and Kentucky from 1990. Social Security, two-earner and gain differences there offset the federal tax deduction.
+# Kentucky 1977-86 with a later federal year from 1982 takes its income from its own year and only the federal tax from the later one. Not changed: an earlier federal year, Kentucky 1987-89 with a federal year from 1990, and Kentucky from 1990.
 9001,1988,18,1,40,0,200000,0,0,0,0,0,0,0,0,20000,80000,0,85,79,-5,0,0,2
 9002,1986,18,1,40,0,50000,0,0,0,0,0,50000,0,0,10000,0,0,85,79,-9,0,0,2
 9003,1986,18,2,40,40,0,30000,30000,0,0,0,0,0,0,0,0,0,85,79,-5,0,0,2

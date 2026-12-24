@@ -1,0 +1,1 @@
+Option 79: Kentucky 1977-86 with a later federal year takes income from Kentucky's own year. It leaves out 60% of a long-term gain (50% in 1977), and it no longer allows the federal two-earner deduction or taxes Social Security.

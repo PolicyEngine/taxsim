@@ -890,7 +890,7 @@ c Form 2EC has no cents.
       data exact/35000d0,1d0,37501d0,.4d0,40001d0,.3d0,
      &           42501d0,.2d0,45000d0,.1d0,1d20,0d0/
 
-      agi=c(2)
+      agi=cleanfagi(d,c)
       
  
 c Form 2 Worksheet A (2024), Worksheet B (2025). An itemizing
@@ -926,28 +926,30 @@ c Form 2 Schedule I, Part I, line 10 (2024) or 8 (2025).
       if(int(d(2)).eq.4) mst=3
       if(int(d(2)).eq.4.and.mstsurv(4).eq.5) mst=2
         
-c If ltcg>0 calculate tax on non-gain income and add tax on ltcg
-c lower rate on gains less than brk1.
+c Use cents for the bracket, but keep the tax continuous within
+c it for the federal and state deduction iteration.
+      gaina=max(0d0,d(70))
+      gainb=min(taxinc,gaina)
+      ordinc=taxinc-gainb
+      cents=wcent(ordinc,d)
+      call tminus(tab(1,1,mst,law),2,cents,taxord,rt)
+      taxord=taxord+rt*(ordinc-cents)
+      cgtax=0d0
       if(d(70).gt.0) then
          line1=taxinc
-         gaina=max(0d0,d(70))
-         gainb=min(taxinc,gaina)
-         ordinc=taxinc-gainb
          brk1=cgthres(mst,law)
-         cg3=max(0d0,brk1-ordinc)
-         cg3=min(gainb,cg3)
-         cgtax3=cg3*.03d0
+         cg3=min(gainb,max(0d0,brk1-cents))
          cg4=gainb-cg3
+         cgtax3=cg3*.03d0
          cgtax4=cg4*.041d0
          cgtax=cgtax3+cgtax4
-         call tminus(tab(1,1,mst,law),2,ordinc,taxord,rt)
-         taxbc=taxord+cgtax
          if(int(extnd(30)).eq.127) write(*,mtcg)
-      else
-        call tminus(tab(1,1,mst,law),2,taxinc,taxord,rt)
-        cgtax=0d0
       endif
       taxbc=taxord+cgtax
+      if(taxbc.gt.0d0) taxbc=rndup(taxbc)
+c Show half cents up without rounding the inputs to the schedule.
+      agi=wcent(agi,d)
+      taxinc=wcent(taxinc,d)
 c Property/Rent Credit (Schedule 2EC)
 c In a projected year d(159) and d(160) are in 2025 dollars, like the
 c limits and d51. statax set hy and rent before it divided them.

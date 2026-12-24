@@ -1,1 +1,1 @@
-Montana: the property tax credit in projected years tests household income and counts rent in the same year's dollars as its limits, and the bracket rate is no longer multiplied by the projection factor.
+Montana's projected property tax credit uses income and rent in the same year's dollars as its limits. The bracket rate uses taxable income in cents and stays at the statutory percentage.

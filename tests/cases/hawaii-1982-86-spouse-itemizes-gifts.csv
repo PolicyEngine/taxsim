@@ -59,3 +59,5 @@ taxsimid,year,state,mstat,page,sage,depx,pwages,proptax,mortgage,charcash,charpr
 39,1986,12,6,45,0,0,8000,0,600,1500,0,2,51,2,49,2,0
 40,1986,12,6,45,0,0,8000,0,600,1500,0,2,51,2,0,0,0
 41,1981,12,6,45,0,0,8000,0,600,1500,0,2,51,2,79,5,0
+# Expenses over the federal zero bracket amount, and no taxable income. v35 counts the gift once: 3000+1000-500 = 3500.
+42,1986,12,6,45,0,0,2000,0,3000,1000,0,2,51,2,49,2,0

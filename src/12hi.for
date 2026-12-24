@@ -358,10 +358,12 @@ c makes taxable, aren't income, so work out the gifts without them.
          gbase=max(0d0,cleanfagi(d,c))
          call stategifts(d,cash,asset)
          asset=min(asset,.3d0*gbase)
-c A federal nonitemizer's c(30) of 1982-86 has no gifts in it.
-c That happens here when option 49 hides the filing status.
-         held=c(23)
-         if(c(26).eq.0d0.and.in(iyr,1982,1986)) held=0d0
+c In 1982-86 c(30) has no gifts when federal expenses are within
+c the federal zero bracket amount, c(3), and the return doesn't
+c itemize. Here that takes option 49, which can hide the status.
+         held=giftded(d,c)
+         if(c(26).eq.0d0.and.c(30).le.c(3).and.
+     &      in(iyr,1982,1986)) held=0d0
          sched=c(30)+(min(.5d0*gbase,cash+asset)-held)
          if(iyr.ge.2018) sched=sched-c(215)+sum(d([50,51,54]),
      &      mask=[50,51,54].ne.int(extnd(49)))

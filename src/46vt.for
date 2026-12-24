@@ -375,18 +375,21 @@ c Vermont also pays its own percentage of the federal EIC.
          if(law.ge.1988) rt=rt-erate(law)*centrate(fedby(59,:))
          rt=twn(rt,-.99d0,9.99d0)
       endif
-c If c2>$150k, enter the amount that is higher:    
-c 1) 3% of c(2) or                        
-c 2) tax calculated on Vermont Taxable Income applicable rate sch       
 c 32 V.S.A. 5822(a)(6): "exceeds $150,000.00". Compare whole cents
 c without the $.001 dividend. The 2015-2017 IN-111 is in whole
 c dollars, so option 88 compares those.
       vtagi=0d0
-      if(law.ge.2015) vtagi=wcent(cleanfagi(d,c),d)
+      if(law.ge.2015) then
+         vtfagi=cleanfagi(d,c)
+         vtagi=wcent(vtfagi,d)
+      endif
       if(in(law,2015,2017).and.int(extnd(88)).gt.0)
-     &   vtagi=wdollar(cleanfagi(d,c),d)
+     &   vtagi=wdollar(vtfagi,d)
       if(vtagi.gt.150000d0) then
-         amt=max(0d0,.03*c(2)-statax)
+c Only the test uses rounded income. Keep 2018 onward unchanged.
+         vtmin=.03d0*c(2)
+         if(law.le.2017) vtmin=rndup(.03d0*vtfagi)
+         amt=max(0d0,vtmin-statax)
          statax=statax+amt
       endif               
       taxbc=statax 

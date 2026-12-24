@@ -304,19 +304,18 @@ c 2018+ state tax addback if itemizing on federal return
         endif                                                                   
 c Net gain on assets held two or more years has been allowed subtraction        
 c since 1990 : 14% in 1990, 29% in 1991-1994 and 44% since 1995                 
-c adding d(68) new by drf nov2025
-        dedgan = d(70)-d(88)
-        if(d(68).lt.0d0) then 
-           dedgan=max(0d0,dedgan-(-d(68)))
-        else
-           dedgan=max(0d0,dedgan) 
-        endif
+c Federal taxable income omits the slot restored by nlaw.
+        gshort = d(68)
+        glong = d(70)
+        if(int(extnd(49)).eq.68) gshort = 0d0
+        if(int(extnd(49)).eq.70) glong = 0d0
+        dedgan = max(0d0,glong-d(88)+min(0d0,gshort))
         if(law.eq.1990) then                                                    
            dedgan = .14*dedgan                       
         elseif(in(law,1991,1992)) then                               
            dedgan = .29*dedgan               
         elseif(in(law,1993,1994)) then          
-           dedgan = .29*max(0d0,d(70)-d(68)-d(88)-d(83))             
+           dedgan = .29*max(0d0,glong-gshort-d(88)-d(83))
         elseif(law.ge.1995) then                                               
            dedgan = .44*dedgan              
         endif       
@@ -542,13 +541,12 @@ c Difference in standard deduction from OBBB
       endif
 c Net gain on assets held two or more years has been allowed subtraction        
 c since 1990 : 14% in 1990, 29% in 1991-1994 and 44% since 1995                 
-c adding d(68) new by drf nov2025
-      dedgan = d(70)-d(88)
-      if(d(68).lt.0d0) then 
-         dedgan=max(0d0,dedgan-(-d(68)))
-      else
-         dedgan=max(0d0,dedgan) 
-      endif
+c Federal taxable income omits the slot restored by nlaw.
+      gshort = d(68)
+      glong = d(70)
+      if(int(extnd(49)).eq.68) gshort = 0d0
+      if(int(extnd(49)).eq.70) glong = 0d0
+      dedgan = max(0d0,glong-d(88)+min(0d0,gshort))
       dedgan = .44*dedgan              
 
 c Married filers claiming standard deduction in 2003                            

@@ -263,8 +263,11 @@ c Tax before credits for years 2001+
       else if(law.ge.2001) then                                                 
 c 30% of the excess of net long-term capital gain over a net short-term capital 
 c 2013+, it became 40%                                                          
-        gshort = d(68)                                                       
-        glong = d(70)                                                        
+c Federal taxable income omits the slot restored by nlaw.
+        gshort = d(68)
+        glong = d(70)
+        if(int(extnd(49)).eq.68) gshort = 0d0
+        if(int(extnd(49)).eq.70) glong = 0d0
         fullcg = gshort+glong                                                   
         cgltg = 0.                                                              
         if(fullcg.gt.0.) then                                                   

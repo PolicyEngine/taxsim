@@ -841,6 +841,8 @@ c low income tax table after 1991:numbers approximate w/in $10
 c for years 1998-2002 NOTE: The standard deduction and                          
 c the working taxpayer credit are incorporated into                             
 c the low income tax table.                                                     
+c The rows of 2019 and 2020 hold whole dollars.
+      rowagi=dint(agi+.5d0)
       if(sep.eq.1.and.law.ge.1991)then                                          
         if(mst.eq.1) then                                                       
 c 1997 and before single                                                        
@@ -920,13 +922,13 @@ c 2018 single
      &    (agi-12260)*.0739                                                     
 c 2019 single                                                                   
          else if(law.eq.2019) then                                              
-          if(agi.le.12492) statax = 0.                                          
-          if(agi.gt.12492.and.agi.le.14900)statax = 25. +                       
+          if(rowagi.le.12492) statax = 0.                                          
+          if(rowagi.gt.12492.and.agi.le.14900)statax = 25. +                       
      &    (agi-12492)*.0692                                                     
 c 2020 single                                                                   
          else if(law.eq.2020) then                                              
-          if(agi.lt.12675) statax = 0.                                          
-          if(agi.ge.12675.and.agi.le.15200)statax = 26. +                       
+          if(rowagi.lt.12675) statax = 0.                                          
+          if(rowagi.ge.12675.and.agi.le.15200)statax = 26. +                       
      &    (agi-12675)*.0693                                                     
 c 2021 single                                                                   
          else if(law.ge.2021) then   
@@ -1137,36 +1139,36 @@ c 2018 married
 c 2019 married                                                                  
          else if(law.eq.2019) then                                              
            if(d(8).le.1) then                                                
-             if(agi.le.21067) then                                              
+             if(rowagi.le.21067) then                                              
                 statax = 0.                                                     
-             else if(agi.gt.21067.and.agi.le.24800) then                        
+             else if(rowagi.gt.21067.and.agi.le.24800) then                        
                 statax = 66. + (agi-21067.)*.102                                
              endif                                                              
            else if(d(8).ge.2) then                                           
-             if(agi.le.25355) then                                              
+             if(rowagi.le.25355) then                                              
                 statax = 0.                                                     
-c The printed tax jumps from 261 to 450 at 27,000.
-             else if(agi.gt.25355.and.agi.le.27000) then
+c The printed tax jumps from 261 to 450 after 27,000.
+             else if(rowagi.gt.25355.and.rowagi.le.27000) then
                 statax = 95. + (agi-25355.)*.10091
-             else if(agi.gt.27000.and.agi.le.30800) then
+             else if(rowagi.gt.27000.and.agi.le.30800) then
                 statax = 450. + (agi-27001.)*.11687
              endif                                                              
            endif                                                                
 c 2020 married                                                                  
          else if(law.eq.2020) then                                              
            if(d(8).le.1) then                                                
-             if(agi.lt.21375) then                                              
+             if(rowagi.lt.21375) then                                              
                 statax = 0.                                                     
-             else if(agi.ge.21375.and.agi.le.25200) then                        
+             else if(rowagi.ge.21375.and.agi.le.25200) then                        
                 statax = 67. + (agi-21375.)*.1033                               
              endif                                                              
            else if(d(8).ge.2) then                                           
-             if(agi.lt.25726) then                                              
+             if(rowagi.lt.25726) then                                              
                 statax = 0.                                                     
-c The printed tax jumps from 253 to 445 at 27,300.
-             else if(agi.ge.25726.and.agi.le.27300) then
+c The printed tax jumps from 253 to 445 after 27,300.
+             else if(rowagi.ge.25726.and.rowagi.le.27300) then
                 statax = 97. + (agi-25726.)*.09911
-             else if(agi.gt.27300.and.agi.le.31300) then
+             else if(rowagi.gt.27300.and.agi.le.31300) then
                 statax = 445. + (agi-27301.)*.11703
              endif                                                              
            endif                                                                
@@ -1375,30 +1377,30 @@ c 2018 hoh
 c 2019 hoh                                                                      
          else if (law.eq.2019) then                                             
            if(d(8).le.1) then                                                
-             if(agi.le.17761.) then                                             
+             if(rowagi.le.17761) then                                             
                 statax = 0.                                                     
-             else if(agi.gt.17761.and.agi.le.21600) then                        
+             else if(rowagi.gt.17761.and.agi.le.21600) then                        
                 statax = 58. + (agi-17761)*.093                                 
              endif                                                              
            else                                                                 
-             if(agi.le.21172.) then                                             
+             if(rowagi.le.21172) then                                             
                 statax = 0.                                                     
-             else if(agi.gt.21172.and.agi.le.24800) then                        
+             else if(rowagi.gt.21172.and.agi.le.24800) then                        
                 statax = 81. + (agi-21172)*.123                                 
              endif                                                              
            endif                                                                
 c 2020 hoh                                                                      
          else if (law.eq.2020) then                                             
            if(d(8).le.1) then                                                
-             if(agi.lt.18021.) then                                             
+             if(rowagi.lt.18021) then                                             
                 statax = 0.                                                     
-             else if(agi.ge.18021.and.agi.le.22000.) then                       
+             else if(rowagi.ge.18021.and.agi.le.22000.) then                       
                 statax = 59. + (agi-18021)*.0922                                
              endif                                                              
            else                                                                 
-             if(agi.lt.21482) then                                              
+             if(rowagi.lt.21482) then                                              
                 statax = 0.                                                     
-             else if(agi.ge.21482.and.agi.le.25100) then                        
+             else if(rowagi.ge.21482.and.agi.le.25100) then                        
                 statax = 83. + (agi-21482)*.123                                 
              endif                                                              
            endif                                                                

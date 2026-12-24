@@ -647,10 +647,16 @@ c Federal nonitemizers in law79 retain gifts outside c(30).
 c       if(law.le.1983)xitded=xitded+c(76)                                 
         if(law.ge.1979.and.law.le.1985) then                                    
           xitded=xitded+min(d(65),100.*txp)                                  
-c Take out the taxes in c(30). From 2018 the federal cap limits
-c them to c(215).
-          taxout=d(50)+d(51)+d(52)+d(55)
-          if(int(d(101)).ge.2018) taxout=c(215)
+c Wis. Stat. 71.02(2)(f) leaves out section 164 taxes from 1979.
+c Take out those the federal year put in c(30), without an input
+c that option 49 omitted. c(215) has the income or sales tax from
+c 1987 and every tax, capped, from 2018. A standard federal return
+c has no property tax in d(51), but hd(51) keeps it for credits.
+          taxout=c(215)
+          if(lawfed.le.1986) taxout=hd(50)+hd(52)+hd(55)
+          if(lawfed.le.2017) taxout=taxout+hd(54)
+          if(lawfed.le.2017.and.i49.ne.51) taxout=taxout+d(51)
+          if(in(lawfed,2009,2010)) taxout=taxout+hd(55)
           xitded=max(0.d0,xitded-taxout)
         endif                                                                   
       else if(law.ge.1986) then                                                 

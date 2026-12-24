@@ -845,12 +845,19 @@ c 79 requests a projected state return.
       double precision function fagibase(d,c,flate)
       implicit double precision(a-h,o-z)
       dimension d(255),c(255)
+      fagibase=fagiless(d,c,flate,agimill(int(d(101)))/flate)
+      end
+
+c Federal AGI after taking off dollars of ordinary income, with the
+c change that makes in taxable Social Security.
+      double precision function fagiless(d,c,flate,off)
+      implicit double precision(a-h,o-z)
+      dimension d(255),c(255)
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       iyear=int(d(101))
       i49=int(extnd(49))
-      off=agimill(iyear)/flate
-      fagibase=c(2)-off
+      fagiless=c(2)-off
       if(off.eq.0d0) return
 c tax01 overwrites c(152), so use law87's saved xlin9 in c(218)
 c for 1994-2023 and recover provisional income from c(2) in
@@ -859,13 +866,13 @@ c option 86 supplied MFS benefits.
       if(c(79).gt.0d0.and.c(227).eq.0d0) then
          ssa=c(84)
          if(iyear.le.1993) then
-            prov=max(0d0,fagibase-c(79)+.5d0*ssa-c(203))
+            prov=max(0d0,fagiless-c(79)+.5d0*ssa-c(203))
             ss=.5d0*min(ssa,prov)
          else
             if(iyear.le.2023) then
                prov=max(0d0,c(218)-off)
             else
-               prov=max(0d0,fagibase-c(79)+.5d0*ssa-c(203))
+               prov=max(0d0,fagiless-c(79)+.5d0*ssa-c(203))
             endif
             mstat=int(d(2))
             if(i49.eq.2) mstat=0
@@ -873,8 +880,60 @@ c option 86 supplied MFS benefits.
             ss=min(.85d0*ssa,.5d0*min(prov,span,ssa)
      &         +.85d0*max(0d0,prov-span))
          endif
-         fagibase=fagibase+(ss-c(79))
+         fagiless=fagiless+(ss-c(79))
       endif
+      end
+
+c What to add to d(68)+d(70) to get the net gain in exact cents. A
+c gain of $1,200,000,000.12 less a loss of $1,200,000,000 computes to
+c $.1199998856. A net that isn't in whole cents stays as it is.
+      double precision function gainfix(d)
+      implicit double precision(a-h,o-z)
+      dimension d(255)
+      gain=d(68)+d(70)
+      gainfix=anint(100d0*gain)/100d0-gain
+      if(abs(gainfix).gt.4d0*epsilon(1d0)*(abs(d(68))+abs(d(70))))
+     &   gainfix=0d0
+      end
+
+c y in whole dollars, after gainfix. A net gain in whole cents is then
+c exact, so rndup's allowance needs only the other amounts.
+      double precision function gaindollar(y,d)
+      implicit double precision(a-h,o-z)
+      logical isexe,agevars,depvars,ispuf
+      dimension d(255)
+      common/comexe/isexe,agevars,depvars,ispuf
+      common/xcom/x(55)
+      gaindollar=anint(rndup(y))
+      size=abs(d(68))+abs(d(70))
+      gain=d(68)+d(70)
+      if(ispuf.or.abs(anint(100d0*gain)/100d0-gain).gt.
+     &   4d0*epsilon(1d0)*size) return
+      other=sum(abs(x(11:14)))+sum(abs(x(17:21)))+sum(abs(x(28:32)))
+     &   +abs(x(35))+abs(x(36))+abs(x(53))+abs(x(54))
+      gaindollar=anint(min(rndup(y),
+     &   y+4d0*epsilon(1d0)*max(abs(y),other)))
+      end
+
+c Federal AGI in whole dollars for a limit under option 88. Before
+c 1987 only part of a gain is in AGI, so keep the full allowance.
+      double precision function fagidollar(d,c)
+      implicit double precision(a-h,o-z)
+      dimension d(255),c(255)
+      common /psubr/ dummy(13),extnd(0:100)
+      iyear=int(d(101))
+      if(iyear.lt.1987) then
+         fagidollar=wdollar(cleanfagi(d,c),d)
+         return
+      endif
+c A net loss over the limit and gains that option 49 leaves out
+c aren't in AGI.
+      fix=0d0
+      i49=int(extnd(49))
+      if(i49.ne.68.and.i49.ne.70.and.
+     &   d(68)+d(70).gt.-filing(int(d(2)),3000.,3000.,3000.,1500.))
+     &   fix=gainfix(d)
+      fagidollar=gaindollar(fagiless(d,c,1d0,agimill(iyear)-fix),d)
       end
 
 c IRC 32(a). Earnings set the rising limit. Only the declining

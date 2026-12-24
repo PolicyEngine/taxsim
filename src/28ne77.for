@@ -701,20 +701,13 @@ c Social Security Income in agi for 2015-2020
             if(mst.eq.2) sslimit=ssax(2,law)
             fullss=.not.overcent(c(2),sslimit)
 c Form 1040N takes whole dollars, with an exact half rounded up.
-c Allow no more than 1d-7 for lost digits, however large the amounts.
-            if(int(extnd(88)).ne.0) then
-               ssagi=cleanfagi(d,c)
-               fullss=anint(min(rndup(ssagi),ssagi+1d-7)).le.sslimit
-            endif
+            if(int(extnd(88)).ne.0) fullss=fagidollar(d,c).le.sslimit
             if(fullss) agidec=agidec+c(79)
          endif
 c Social Security Income in agi for 2021+                                       
          if(law.eq.2021) then                                                    
 c The 1040N takes whole dollars, with an exact half rounded up.
-            if(int(extnd(88)).ne.0) then
-               ssagi=cleanfagi(d,c)
-               fagi=anint(min(rndup(ssagi),ssagi+1d-7))
-            endif
+            if(int(extnd(88)).ne.0) fagi=fagidollar(d,c)
             if(mst.eq.2) then                                                     
                if(fagi.le.59960.d0)agidec=agidec+c(79)                         
                if(fagi.gt.59960.d0)agidec=agidec+.05*c(79)                     

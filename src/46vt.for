@@ -454,9 +454,10 @@ c Test the limits without the $.001 dividend.
             frac=tablki(tab87,ntab(law),vthy,d)
             if(law.le.1990) ptax=d51+.24d0*d(160)
             cap=max(0d0,ptax)
-c Allow no more than 1d-7 for lost digits, however large the amounts.
-            if(int(extnd(88)).eq.1)
-     &         vthyr=anint(min(rndup(vthyr),vthyr+1d-7))
+            if(int(extnd(88)).eq.1) then
+               if(d(68)+d(70).gt.0d0) vthyr=vthyr+gainfix(d)
+               vthyr=gaindollar(vthyr,d)
+            endif
             if(law.eq.1990) then
               cap=2000d0
               if(overcent(vthyr,60000d0)) cap=0d0

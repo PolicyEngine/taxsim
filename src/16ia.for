@@ -40,7 +40,7 @@
       dimension dedbf(2019:2022)
       data dedbf/2*.25d0,.5d0,.75d0/
       integer sep                                                               
-      logical in,dependent
+      logical in,dependent,exempt
       dimension qbifrac(2019:2024)
       data qbifrac/.25,.25,.5,.75,.75,.75/
       data exyr/21*.0898,3*.0853,.0853d0/                                               
@@ -333,11 +333,12 @@ c Tax Calculation
 c IA Schedule A line 24. Round it under option 88.
          share = max(0d0,agih/agi)
 c Leave out the .001 dividend, half of it in each spouse's income.
-c The 1d-9 is for roundoff: an exact half step rounds up.
+c An exact half step rounds up. The 4d-15 is about the precision
+c of the arithmetic, so a share under the half step stays down.
          if(int(extnd(88)).eq.1) then
             bump=agimill(int(d(101)))
             if(agi.gt.bump) share=max(0d0,(agih-.5d0*bump)/(agi-bump))
-            share=anint(1000d0*share+1d-9)/1000d0
+            share=anint(1000d0*share*(1d0+4d-15))/1000d0
          endif
          ptdedh=ptded*seihfrac
          ptdedw=ptded*(1-seihfrac)
@@ -415,6 +416,7 @@ c higher earner's rate, with the primary filer first on ties.
          endif
       endif
 c Iowa Alternate Tax may reduce tax liability
+      exempt=.false.
       if(law.ge.1987.and.mst.ne.1) then
         if(law.le.1997) then
            altax = max(0.0d0,(agi-exy(law,2))*.0998)
@@ -434,6 +436,10 @@ c          reportable social security benefits
            endif
            subat=agi+penexc+repssb-subtr
            altax = max(0.0d0,subat*exyr(law))
+c Iowa Code 422.5(3) and (3B): no tax at all up to this income, so
+c no minimum tax. A separate filer's test needs the spouse's income.
+           exempt=law.ge.2018.and.mst.ne.6.and.wcent(agi+penexc+
+     &            repssb-agimill(int(d(101))),d).le.subtr
         endif
         if(mst.eq.2.and.altax.lt.statax.and.law.le.2020) then
            rt=.0998d0
@@ -503,9 +509,14 @@ c on line 4b, c(208), is still left out.
          pref=0d0
          if(law.le.2020) pref=c(97)+d(81)
          ptax=d(51)+d(54)-cut
+         if(exempt) then
+            pref=0d0
+            ptax=0d0
+         endif
          regnet=max(0d0,statax-gcred)
          alty=amt_ia(xitded,stded,taxinc+pref,ptax,regnet,
      &               alt1(mst),alt2(mst),rat(law),room)
+         if(exempt) alty=0d0
          if(mst.eq.2.and.agi.gt.0d0) then
 c Compare the two schedules after credits and AMT. Each spouse on
 c the separate schedule fills in an IA 6251 (its instructions).

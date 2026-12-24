@@ -15,6 +15,7 @@ c guessed bbrack,xmp
 c  ylowj,ylows,ylowh through 2017(2018+ Low Income tax crd eliminated)          
       dimension ylowj(0:4,1987:2017),xtra(1987:2017)                            
       dimension ylows(0:2,1987:2017), ylowh(0:2,1987:2017)                      
+      dimension v(255),cc(255)
       dimension d(255),c(255),aif92(1992:2012)                          
       dimension tab77(2,10), tab87(2,3), tab88(2,3)                             
      &,tab00(2,3),tab01(2,3),tab05(2,3),tab06(2,3),tab07(2,3),tab12(2,4)        
@@ -398,13 +399,44 @@ c  Taxable Income
             pui=0
             sui=0
          endif
-         call splitagi(agi+d(82)-c(78),pui,sui,d,c,agih,agiw)
+         v=d
+         cc=c
+         ownh=0d0
+         ownw=0d0
+         if(law.eq.2004.or.law.eq.2007) then
+c D-40 Schedule S, Calculation J. Other years keep the older split.
+c Line d: agi already leaves out taxable benefits, so splitagi must
+c not add them to the older spouse's column.
+            cc(79)=0d0
+c nlaw restored option 49's input. agi doesn't have it.
+            i49=int(extnd(49))
+            if(any(i49.eq.[17,20,72,211,212,214,215])) v(i49)=0d0
+            if(i49.eq.11) v(85:86)=0d0
+            if(i49.eq.17) v(216)=0d0
+c With option 79 the federal year can exclude some unemployment.
+c Give each spouse the taxable part.
+            uiex=0d0
+            if(int(d(101)).eq.2009) uiex=2400d0
+            if(int(d(101)).eq.2020) uiex=10200d0
+            if(c(78).lt.d(82)) v(180)=max(0d0,v(180)-uiex)
+            v(180)=min(v(180),c(78))
+            v(82)=c(78)
+c Line g: each spouse's own exemptions, with the one for age 65.
+c The form doesn't say whose the dependents' are. They stay with
+c the deduction, which line f lets the couple share as they like.
+            ownh=amnt
+            ownw=amnt
+            if(d(205).ge.65d0) ownh=2d0*amnt
+            if(d(206).ge.65d0) ownw=2d0*amnt
+         endif
+         call splitagi(agi+v(82)-c(78),pui,sui,v,cc,agih,agiw)
 c         agih=agih-xa(35)
 c         agiw=agiw-xa(36)
          dedex=deduc+exemp
 c         dedexh=min(agih,.5*dedex)
 c         dedexw=min(agiw,.5*dedex)
-         call dedalloc(agih,agiw,dedex,taxinh,taxinw)
+         call dedalloc(agih-ownh,agiw-ownw,dedex-ownh-ownw,
+     &                 taxinh,taxinw)
 c         wloss=min(0d0,agiw-dedexw)
 c         hloss=min(0d0,agih-dedexh)
 c         taxinh=agih-dedexh+hloss-xa(34)
@@ -544,7 +576,8 @@ c     &.and.c(3)-stded.gt.0.and.d(105).gt.0) then
        else if(law.ge.2022) then
         call look(tab22,c(3)-stded,6,n,ycr,1.0d0,-d(2),rt,d)
        endif                                                                    
-c Keep the historical v41 lookup separate from the credit.
+c This lookup only sets v41. It keeps the rate in 2000's table,
+c which is wrong after 2000.
        if(law.gt.2000) then
         call look(tab00,c(3)-stded,3,n,tmp,1.0d0,-d(2),rt,d)
        endif

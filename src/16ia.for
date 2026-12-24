@@ -331,6 +331,15 @@ c Taxable Income
 c Tax Calculation   
       if(mst.eq.2.and.agi.gt.0) then 
          call splitagi(agi,0d0,0d0,d,c,agih,agiw)
+c Schedule A line 24: the first spouse's share of net income, to a
+c tenth of a percent. Leave out the dividend marker, half in each.
+         shareh=max(0d0,agih/agi)
+         if(int(extnd(88)).eq.1) then
+            divmark=agimill(int(d(101)))/stflate(d)
+            if(agi.gt.divmark)
+     &         shareh=max(0d0,(agih-.5d0*divmark)/(agi-divmark))
+            shareh=anint(1000d0*shareh+1d-7)/1000d0
+         endif
          ptdedh=ptded*seihfrac
          ptdedw=ptded*(1-seihfrac)
          if(agiw.gt.0) then
@@ -344,10 +353,7 @@ c Tax Calculation
 c IA Schedule A lines 22-26 and Iowa Code 422.9(4). Both
 c spouses use the same method. Round line 24 under option 88.
             elseif(xitded.gt.stdedh+stdedw) then
-               share = max(0d0,agih/agi)
-               if(int(extnd(88)).eq.1)
-     &            share = anint(1000d0*share)/1000d0
-               dedh = xitded*share
+               dedh = xitded*shareh
                dedw = xitded-dedh
             else
                dedh = stdedh
@@ -548,13 +554,10 @@ c In 2018-19 the regular tax above can let one spouse itemize
 c alone. IA 1040 line 37: both do or neither does. Schedule A
 c divides the deduction by net income, to a tenth of a percent.
                if(law.le.2019.and.agiw.gt.0d0) then
-                  share=max(0d0,agih/agi)
-                  if(int(extnd(88)).eq.1)
-     &               share=anint(1000d0*share)/1000d0
                   dedh=stdedh
                   dedw=stdedw
                   if(xitded.gt.stdsep) then
-                     dedh=xitded*share
+                     dedh=xitded*shareh
                      dedw=xitded-dedh
                   endif
                   taxinh=max(0d0,agih-dedh-feddh-ptdedh)
@@ -609,14 +612,15 @@ c Allocate dependents where regular tax still exceeds AMT.
             altys=altyh+altyw+max(0d0,dcred-usable)
 c Keep the existing credit allocation when no AMT applies. The
 c CSV driver's .001 dividend gives a spouse with no income half of
-c it, so stay on the joint schedule within a tenth of a cent.
+c it, so stay on the joint schedule within a tenth of a cent there.
             tie=0d0
             if(law.ge.2021) then
                compare=altyj.gt.0d0.or.altys.gt.0d0
             else
                compare=tentative.gt.max(0d0,statax-allcr).or.
      &                 (altys.gt.0d0.and.statax.lt.statj)
-               tie=.001d0
+               tie=1d-7
+               if(min(agih,agiw).lt..001d0/stflate(d)) tie=.001d0
             endif
             if(compare) then
                if(stath+statw+altys-creds.lt.

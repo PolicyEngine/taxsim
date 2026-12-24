@@ -353,10 +353,10 @@ taxsimid,year,state,mstat,page,sage,depx,age1,pwages,proptax,charcash,mortgage,p
 # Control. 2010 single, under 167100.
 269,2010,28,1,45,0,0,0,167000,0,0,0,0,0,2,0,0,0,0
 270,2010,28,1,45,0,0,0,167000,0,0,0,0,0,2,88,1,0,0
-# 77-2716.01(4), 1040N line 8. The whole income tax comes off, though the federal limit allows 10000 with property tax. 30000 - 7728.84 = 22271.16.
+# 77-2716.01(4), 1040N line 8. The whole income tax comes off, though the federal limit allows 10000 with property tax. 30000 - 7729.75 = 22270.25.
 271,2018,28,1,45,0,0,0,150000,6000,0,20000,0,0,2,0,0,0,0
 272,2018,28,1,45,0,0,0,150000,6000,0,20000,0,0,2,88,1,0,0
-# 2021 joint. 50000 - 16062.02 = 33937.98.
+# 2021 joint. 50000 - 16066.27 = 33933.73.
 273,2021,28,2,45,45,0,0,300000,0,0,40000,0,0,2,0,0,0,0
 274,2021,28,2,45,45,0,0,300000,0,0,40000,0,0,2,88,1,0,0
 # 2019 separate, federal limit 5000.
@@ -386,7 +386,7 @@ taxsimid,year,state,mstat,page,sage,depx,age1,pwages,proptax,charcash,mortgage,p
 # Control. 2021 single, taxes under the federal limit.
 291,2021,28,1,45,0,0,0,100000,4000,0,20000,0,0,2,0,0,0,0
 292,2021,28,1,45,0,0,0,100000,4000,0,20000,0,0,2,88,1,0,0
-# Control. 2018 single, taxes of 9747.39.
+# Control. 2018 single, taxes of 9748.24.
 293,2018,28,1,45,0,0,0,150000,2000,0,20000,0,0,2,0,0,0,0
 294,2018,28,1,45,0,0,0,150000,2000,0,20000,0,0,2,88,1,0,0
 # Control. 2024 survivor with a dependent, joint as before.

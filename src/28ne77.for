@@ -29,6 +29,7 @@ c guessed cred,st,addst,aif14
       dimension tab06s(2,4),tab06j(2,4),tab06h(2,4)                             
       dimension tab07s(2,4),tab07j(2,4),tab07h(2,4)                             
       dimension tab13s(2,4),tab13j(2,4),tab13h(2,4)                             
+      dimension brackets(3,3,2015:2023)
       dimension tab14s(2,4),tab14j(2,4),tab14h(2,4)                             
       dimension tab24s(2,4),tab24j(2,4),tab24h(2,4)
 c                                                                               
@@ -216,6 +217,19 @@ c head of household 1993: $3,800-24,000 (NE DOR bracket history)
      & 1.e20, 6.84d0/                                                           
       data tab14h/5600.d0,2.46d0,28800.d0,3.51d0,43000.d0,5.01d0,               
      & 1.e20, 6.84d0/                                                           
+c NE 77-2715.03 rounds each limit to $10. Single, joint, head.
+c Use twice the single third limit for joint in 2015 and
+c 2019-21 where the tax tables do not pin it down.
+      data brackets/
+     & 3050,18280,29460, 6090,36570,58920, 5690,29260,43680, ! 2015
+     & 3060,18370,29590, 6120,36730,59180, 5710,29390,43880, ! 2016
+     & 3090,18510,29830, 6170,37030,59660, 5760,29620,44230, ! 2017
+     & 3150,18880,30420, 6290,37770,60840, 5870,30210,45110, ! 2018
+     & 3230,19330,31160, 6440,38680,62320, 6020,30940,46200, ! 2019
+     & 3290,19700,31750, 6570,39410,63500, 6130,31530,47080, ! 2020
+     & 3340,19990,32210, 6660,39990,64420, 6220,31990,47760, ! 2021
+     & 9*0, ! 2022 keeps the indexed schedule
+     & 3700,22170,35730, 7390,44350,71460, 6900,35480,52980/ ! 2023
       data tab24s/3900d0,2.46d0,23370d0,3.51d0,37670d0,5.01,
      & 1d20,5.84/
       data tab24j/7790d0,2.46d0,46760d0,3.51d0,75340d0,5.01d0,
@@ -927,21 +941,23 @@ c 1993+
 6            continue                                                           
 61           continue                                                           
           else if(in(law,2014,2023)) then                                             
-             do 7 i=1,4                                                         
-              tabs(1,i) = tab14s(1,i)*aif14(law)                                
-              tabj(1,i) = tab14j(1,i)*aif14(law)                                
-              tabh(1,i) = tab14h(1,i)*aif14(law)                                
-7            continue                                                           
-             do 8 i=1,4                                                         
-              tabs(2,i) = tab14s(2,i)                                           
-              tabj(2,i) = tab14j(2,i)                                           
-              tabh(2,i) = tab14h(2,i)                                           
-              if(law.ge.2023) then 
+             tabs=tab14s
+             tabj=tab14j
+             tabh=tab14h
+             if(law.eq.2014.or.law.eq.2022) then
+                tabs(1,:)=tab14s(1,:)*aif14(law)
+                tabj(1,:)=tab14j(1,:)*aif14(law)
+                tabh(1,:)=tab14h(1,:)*aif14(law)
+             else
+                tabs(1,1:3)=brackets(:,1,law)
+                tabj(1,1:3)=brackets(:,2,law)
+                tabh(1,1:3)=brackets(:,3,law)
+             endif
+             if(law.eq.2023) then
                 tabs(2,4)=6.64d0
                 tabj(2,4)=6.64d0
                 tabh(2,4)=6.64d0
-              endif
-8            continue
+             endif
           elseif(law.ge.2024) then 
               tabs=tab24s
               tabj=tab24j

@@ -248,7 +248,26 @@ c As in splitagi, 2011 and 2012 have their own amounts.
                ses=c(252)
             endif
          endif
+         d20=d(20)
+         d72=d(72)
+         d82=d(82)
+         d180=d(180)
+         if(adjust) then
+c Share out only the pension and unemployment pay in agi.
+            d(20)=0d0
+            d(72)=0d0
+            if(law.le.1989) d(20)=max(0d0,retiry-5d3*d(7))
+            if(in(law,1990,1993)) d(20)=max(0d0,retiry-6d3*d(7))
+            if(law.ne.2020.and.d82.gt.0d0) then
+               d(82)=c(78)
+               d(180)=d180*c(78)/d82
+            endif
+         endif
          call splitagi(agi,-seh,-ses,d,c,agih,agiw)
+         d(20)=d20
+         d(72)=d72
+         d(82)=d82
+         d(180)=d180
 c ms allows optimal assignment of exemp
          call optalloc(exemp+deduc,agih,agiw,xmpdedh,xmpdedw)
          taxyh = max(agih-xmpdedh,0.0d0)                                        
@@ -381,9 +400,19 @@ c Option 79 can pair a 2011-12 federal return with the 50% limit.
       d72=d(72)
       d(20)=0
       d(72)=0
+c A 1981 federal return taxes only part of unemployment pay.
+      d82=d(82)
+      d180=d(180)
+      if(int(d(101)).eq.1981.and.int(saved49).eq.0.and.
+     &   d82.gt.0d0) then
+         d(82)=c(78)
+         d(180)=d180*c(78)/d82
+      endif
       call splitagi(agi,0d0,0d0,d,c,agih,agiw)
       d(20)=d20
       d(72)=d72
+      d(82)=d82
+      d(180)=d180
 
 c Generally, retirement income, pensions, annuities are not subject to MS Income
 c if recipient has met the retirement plan requirements.                        

@@ -1145,8 +1145,11 @@ c 2019 married
            else if(d(8).ge.2) then                                           
              if(agi.le.25355) then                                              
                 statax = 0.                                                     
-             else if(agi.gt.25355.and.agi.le.30800) then                        
-                statax = 95. + (agi-25355.)*.1465                               
+c The printed tax jumps from 261 to 450 at 27,000.
+             else if(agi.gt.25355.and.agi.le.27000) then
+                statax = 95. + (agi-25355.)*.10091
+             else if(agi.gt.27000.and.agi.le.30800) then
+                statax = 450. + (agi-27001.)*.11687
              endif                                                              
            endif                                                                
 c 2020 married                                                                  
@@ -1160,8 +1163,11 @@ c 2020 married
            else if(d(8).ge.2) then                                           
              if(agi.lt.25726) then                                              
                 statax = 0.                                                     
-             else if(agi.ge.25726.and.agi.le.31300.) then                       
-                statax = 97. + (agi-25726.)*.1464                               
+c The printed tax jumps from 253 to 445 at 27,300.
+             else if(agi.ge.25726.and.agi.le.27300) then
+                statax = 97. + (agi-25726.)*.09911
+             else if(agi.gt.27300.and.agi.le.31300) then
+                statax = 445. + (agi-27301.)*.11703
              endif                                                              
            endif                                                                
 c 2021 married                                                                  

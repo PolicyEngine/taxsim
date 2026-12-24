@@ -55,11 +55,12 @@
                tlitt= 62.+(agix-18561)*.093    
             endif                       
          else                        
-            if(agix.le.22125) then
-               tlitt=0.            
-            elseif(agix.le.26000) then
-               tlitt=86.+(agix-22125)*.17  
-            endif                        
+            if(agix.le.22125.d0) then
+               tlitt=0
+            elseif(agix.le.26000.d0) then
+               istep=2+int(ceiling(max(0d0,agix-22200.d0)/100.d0))
+               tlitt=tlo21h2(istep)
+            endif
          endif                   
       elseif(mst.eq.2) then
          if(int(d(8)).le.1) then

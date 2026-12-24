@@ -234,8 +234,14 @@ c credit for child education
        edcr=25*d(8)                                                          
       endif                                                                     
 c R.S. 47:297(D). Use reported ages 5-17 to estimate K-12 attendance.
-      if(law.ge.2006.and.law.le.2014.and.agevars)
+c The child must be on federal line 6C. A filer claimed by someone
+c else has none there (IRC 152(b)(1)).
+      if(in(law,2006,2014).and.agevars.and.d(105).le.0d0)
      &   edcr=25d0*(ndeplt(18,d)-ndeplt(5,d))
+c To 2008 the brackets above take up to $25 too little from heads
+c of household (#1094), which offsets this credit. Until that is
+c fixed, leave it out for them, but not for surviving spouses.
+      if(in(law,2006,2008).and.mstsurv(mst).eq.4) edcr=0d0
       if((law.eq.2015.or.law.eq.2016).and.d(8).ge.1) edcr=18*d(8)         
 c 2017+ education credit is no longer available                                 
 c 10% of federal credits given                                                  
@@ -266,7 +272,10 @@ c R.S. 47:297.4 includes each limit in the band below it. IT-540
 c takes whole dollars. For 2006 the law gives 25% up to $25,000, not
 c the 50% below, so that limit keeps the old test.
         base = wcent(cleanfagi(d,c),d)
-        if(int(extnd(88)).gt.0) base=anint(cleanfagi(d,c)+1d-7)
+        if(int(extnd(88)).gt.0) base=wdollar(cleanfagi(d,c),d)
+c To 2008 the brackets above take up to $25 too little from heads,
+c which offsets a small lost credit. Heads keep the old test.
+        if(law.le.2008.and.(mst.eq.4.or.mst.eq.7)) base = c(2)
         base25 = base
         if(law.eq.2006) base25 = c(2)
         if(base25.le.25000d0) then
@@ -277,6 +286,13 @@ c the 50% below, so that limit keeps the old test.
           chcr = .1*c(53)
         else
           chcr = min(.1*c(53),25.0d0)
+        endif
+c The 2006 credit should be 25% of the federal credit before its
+c tax limit, c(176), not 50% (#1093). Give the education credit
+c only past that excess, so the two faults don't add up.
+        if(law.eq.2006.and.base.le.25000d0) then
+          over=chcref+chcr-.25d0*c(176)
+          if(over.gt.0d0) edcr=max(0d0,min(edcr,statax-chcr)-over)
         endif
       endif                                                                     
 c credits can not exceed tax amounts - non-refundable                           

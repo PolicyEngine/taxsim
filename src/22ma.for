@@ -641,8 +641,8 @@ c State Tax on C income - long term capital gains income
       if(law.ne.1984) then                                                      
         pretax=(statxa+statxb+statxc) * surtax(law)                             
 c An exact half cent of tax or of credit rounds up. Cents times
-c the rates end within ten decimals, so less than 1d-10 can't lift
-c an amount that is under a half cent.
+c the rates end within ten decimals, so for tax up to about
+c $10,000 this can't lift an amount that is under a half cent.
         half=1d-7
         if(in(law,1996,1998)) then
            half=4d-11+1d-15*pretax
@@ -733,7 +733,8 @@ c corrected for those years.
      &      keep=abs(testagi-licrr).lt..005d0
          if(keep) testagi=agi
 c Before 1987 tax could not reduce income below the floor.
-c Subtract 1d-7 from the credit so half cents of tax round up.
+c Subtract 1d-7 (half in 1996-98, see above) from the credit so
+c half cents of tax round up.
          if(testagi.le.ntsr) then
             ntscr=pretax
          else if(keep) then
@@ -767,6 +768,8 @@ c 2016+ State Earned Income Credit 23% of federal
       if(law.ge.1997) then                                                      
         earncr = eicr(law)*c(59)                                           
         statax=statax-earncr
+c A refund's exact half cent rounds up too, away from zero.
+        if(law.le.1998.and.statax.lt.0d0) statax=statax-4d0*half
         credit=credit+earncr
       endif
 
@@ -814,6 +817,8 @@ c Schedule CB uses real estate tax paid on the principal home.
       endif                      
 
       taxinc = taxbin + ainc + cinc
+c Reported only. The payroll deduction ends in half cents.
+      if(in(law,1996,1998)) taxinc=taxinc+1d-7
       if(law.ge.1999) taxinc=max(0d0,taxbin-excxmpd)
      &                      +max(0d0,ainc-excxmps)+cinc
       call ma62f(law,d(105),statax,rebate)

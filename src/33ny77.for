@@ -2072,8 +2072,9 @@ c Match the rate column for survivors mapped to household head.
          h=.false.
          j=.false.
       endif
-c IT-201-I pp. 52-57. Test the limits in whole cents, which drops
-c TAXSIM's $.001 dividend. rin includes both ends. At a shared
+c IT-201-I pp. 52-57. Test the limits in whole cents. That drops
+c TAXSIM's $.001 dividend, unless self-employment tax leaves the
+c income just under a half cent. rin includes both ends. At a shared
 c taxable income limit the first matching worksheet wins.
       agx=anint(100d0*rndup(agi))/100d0
       tix=anint(100d0*rndup(taxinc))/100d0

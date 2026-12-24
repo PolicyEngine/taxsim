@@ -779,18 +779,20 @@ c unrounded income. Half a dollar rounds up.
 
 c y dollars plus an allowance for lost digits, so that an exact half
 c cent or dollar rounds up. Half of self-employment tax can end a real
-c income within 25d-10 dollars of a half cent, so allow no more than
-c 8 epsilons of the inputs, or of y if that is more, and never over a
-c ten-thousandth of a cent. Federal AGI loses about 4 epsilons.
+c income within 25d-10 dollars of a half cent, and with taxable Social
+c Security within 125d-12. So allow no more than 3 epsilons of the
+c inputs, or of y if that is more, and never over a ten-thousandth of
+c a cent. Federal AGI loses less than 2 epsilons. Rent isn't income,
+c and transfers count only through y.
       double precision function rndup(y)
       implicit double precision(a-h,o-z)
       logical isexe,agevars,depvars,ispuf
       common/comexe/isexe,agevars,depvars,ispuf
       common/xcom/x(55)
       scale=abs(y)
-      if(.not.ispuf) scale=max(scale,sum(abs(x(11:23)))+
+      if(.not.ispuf) scale=max(scale,sum(abs(x(11:21)))+
      &   sum(abs(x(28:32)))+abs(x(35))+abs(x(36))+abs(x(53))+abs(x(54)))
-      rndup=y+min(1d-6,8d0*epsilon(1d0)*scale)
+      rndup=y+min(1d-6,3d0*epsilon(1d0)*scale)
       end
 
 c Income to look up in a tablki table whose bands include their tops.

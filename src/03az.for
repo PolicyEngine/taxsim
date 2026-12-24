@@ -5,6 +5,8 @@ c 2024 from https://azdor.gov/sites/default/files/2024-01/ind_updates-2401.pdf
       integer sep                                                              
       logical in,wide,filed,isexe,agevars,depvars,ispuf
       common/comexe/isexe,agevars,depvars,ispuf
+      logical has6,has13,has17,has18
+      common/depcols/has6,has13,has17,has18
       common/data51/d51
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
      &earncr,credit,rt,taxbc,rebate,solcrd,ctc,famcred,amt,fedtax,
@@ -246,18 +248,27 @@ c state income tax is an allowable deduction after 1980
       if(law.ge.2015.and.law.le.2018) aiflk = aif15(law)                        
       if(law.le.2018) then                                                      
         deduc=max(stded,xitded)                                                 
-      else if(law.eq.2020) then                                                 
-        call stategifts(d,cash,asset)
-        fedchr = min(300.d0/sep,cash)
-        charity = max(0.d0,.25*(c(23)-fedchr))*(1-c(26))                 
-        deduc = max(stded+charity,xitded)                                          
-      else if(law.ge.2021.or.law.eq.2019) then                                  
-        deduc = max(stded+.25*c(23),xitded)                                
-      endif      
-      taxinc=max(agi - deduc,0.0d0)
+      else
+c Only federal 2020 deducted cash gifts in AGI (Form 1040, 10b).
+        fedchr=0d0
+        if(int(d(101)).eq.2020) fedchr=c(235)
+        gift20=max(0d0,c(23)-fedchr)*(1d0-c(26))
+        charity=merge(gift20,c(23),law.eq.2020)
+        deduc=max(stded+.25d0*charity,xitded)
+      endif
+      taxinc=max(agi-deduc,0d0)
       filed=int(extnd(88)).eq.1.and.law.ge.2018
       tol=childtol(d,c,law,.false.,cgded)
-      if(filed) taxinc=anint(max(0d0,taxinc-bump)+tol)
+      if(law.ge.2019) then
+         taxinc=azti(agi-bump,deduc)
+c Keep the default tax continuous when it feeds its own deduction.
+c Otherwise two adjacent cents can alternate on successive passes.
+         basis=taxinc
+         if(.not.filed.and.deduc.eq.xitded.and.d(50).gt.0d0)
+     &      basis=max(0d0,agi-bump-deduc)
+      else if(filed) then
+         taxinc=anint(max(0d0,taxinc-bump)+tol)
+      endif
       if(law.le.1989) then                                                      
        call look(tab,taxinc,7,n,statax,brkif(law),0.d0,rt,d)                 
       else if(law.ge.1990.and.law.le.1993)then                                  
@@ -309,11 +320,14 @@ c state income tax is an allowable deduction after 1980
         call look(tab07s,taxinc,5,n,statax,aiflk,0.d0,rt,d)                  
        endif                                                                    
       else if(law.le.2022) then
-        call azrates(law,wide,filed,taxinc,statax,rt)
+        call azrates(law,wide,filed,basis,statax,rt)
       else
         rt=.025d0
-        statax=rt*taxinc
+        statax=rt*basis
       endif
+c Keep an exact half cent on the high side for printed tax.
+      if(law.ge.2019.and..not.filed.and.statax.gt.0d0)
+     &   statax=rndup(100d0*statax)/100d0
       if(filed) statax=anint(statax)
 
 c Credits
@@ -376,6 +390,11 @@ c three credit thresholds, including option 49 and PUF records.
       fedagi=cleanfagi(d,c)
       famagi=fedagi
       if(law.ge.1998) famagi=agi+exemp-bump
+      if(law.ge.2019) then
+         famagi=wcent(famagi,d)
+         fedagi=wcent(fedagi,d)
+         tol=0d0
+      endif
       if(law.ge.1995.and.famagi.le.fagi+tol)
      &   famcr=min(famlim,(nchild+filers)*ex(law))
       ctc=0d0
@@ -407,6 +426,9 @@ c assume the same dependents in every year.
             if(agevars) newborn=ndeplt(lag,d)
             nchild=int(d(8))-newborn
             if(lag.gt.0) nyoung=ndeplt(17+lag,d)-newborn
+c Federal 2021 dep17 includes age 17, exactly under 17 in 2020.
+            if(lag.eq.1.and.int(d(101)).eq.2021.and.depvars
+     &         .and.has17) nyoung=numlt(17,d)
 c Without a dependent this parent had another filing status.
             if(wide.and.mst.ne.2.and.nchild.le.0) exit
             ctciy=(100d0*nyoung+25d0*(nchild-nyoung))*share
@@ -418,18 +440,23 @@ c Count up to three dependents of 2021, youngest group first.
             stdiy=std(iy)
             if(mst.eq.2) stdiy=2d0*stdiy
             if(mst.eq.4.or.mst.eq.7) stdiy=zbrack(3,iy)
-            tiiy=max(0d0,agi-bump-max(stdiy+.25d0*c(23),xitded))
-            if(filed) tiiy=wdollar(tiiy,d)
+c Undo only known seniors who had not turned 65 yet.
+            newer=count(d(205:206).ge.65d0.and.
+     &                  d(205:206).lt.65d0+lag)
+            agiiy=agi-bump+2100d0*min(senior,dble(newer))
+            charity=merge(gift20,c(23),iy.eq.2020)
+            dediy=max(stdiy+.25d0*charity,xitded)
+            tiiy=azti(agiiy,dediy)
             call azrates(iy,wide,filed,tiiy,taxiy,rtiy)
             if(filed) taxiy=anint(taxiy)
 
             if(mst.eq.2) fagi=fag98m(itwn(nchild,1,4))
             if(mst.eq.4.or.mst.eq.7) fagi=fag98h(itwn(nchild,1,5))
             famiy=0d0
-            if(wcent(famagi,d).le.fagi)
+            if(famagi.le.fagi)
      &         famiy=min(famlim,(nchild+filers)*40d0)
             exciy=0d0
-            if(wcent(fedagi,d).le.12500*numb)
+            if(fedagi.le.12500*numb)
      &         exciy=min(25d0*(d(7)+nchild),100d0)
             due=max(due,max(0d0,taxiy-solcrd-famiy-ctciy)
      &                  -pcred-rcred-exciy)
@@ -438,9 +465,23 @@ c Count up to three dependents of 2021, youngest group first.
       endif
       statax=statax-rebate
       credit = credit + famcr + ctc+rebate
+c Report clean Arizona AGI after using full precision for income.
+      if(law.ge.2019) agi=wcent(agi-bump,d)
   
-      return                                                                    
-      end                                                                       
+      contains
+
+c Round taxable income once, including for the prior-year test.
+      double precision function azti(income,deduction)
+      implicit none
+      double precision income,deduction,x,wdollar,wcent
+      x=max(0d0,income-deduction)
+      if(filed) then
+         azti=wdollar(x,d)
+      else
+         azti=wcent(x,d)
+      endif
+      end function azti
+      end subroutine aztax77
 
 c Form 140 Tables X and Y. Use published cutoffs in both modes.
       subroutine azrates(law,wide,filed,income,tax,rt)
@@ -540,7 +581,6 @@ c the others start at a whole dollar too. Form 140PTC has no cents.
       subroutine aztax(d,c,statax,law)
       implicit double precision(a-h,o-z)
       dimension d(255),c(255)
-      logical in
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
 c A.R.S. 43-1022(22). Assume assets acquired after 2011.
@@ -553,9 +593,7 @@ c Form 140 excludes short-term gains and losses from the worksheet.
       if(int(extnd(49)).eq.70) cgded=0d0
 c Remove the CSV mill before rounding. Under option 79 the federal
 c year can predate the marker or already exclude it from AGI.
-      bump=0d0
-      if(d(101).ge.1987d0.and..not.in(int(d(101)),2001,2002))
-     &   bump=eicdiv()
+      bump=agimill(int(d(101)))
       if(law.le.2023) then
          call aztax77(d,c,statax,law,cgded,bump)
       else

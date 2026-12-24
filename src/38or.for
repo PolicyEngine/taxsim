@@ -6,7 +6,7 @@ c guessed fed,xcred,surtax,eicr
       logical isexe,agevars,depvars,ispuf
       common/comexe/isexe,agevars,depvars,ispuf
       parameter(last=2025,las=1)                                       
-      logical in,stim
+      logical in
       common/mrhc/mrh
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
@@ -277,10 +277,7 @@ c income tax (IRC 56) before applying the separate or full cap.
       if(law.ge.1981)fedtax=fedtax+d(42)
 c The tax rebates (economic stimulus payments) from the IRS may reduce          
 c 2008 federal tax subtraction. A federal 2021 return has none.
-c Other pairs with option 79 stay as they were: a federal 2008
-c return keeps the payments in fedtax with another state year.
       iyr=int(d(101))
-      stim=iyr.eq.2008.and.law.ne.2008
       if(law.eq.2008.and.iyr.ne.2021) fedtax =
      &   max(0.0d0,fedtax - 600*d(7) - 300*d(8))                          
 c 2009-2010 please use Making work pay credit                                   
@@ -289,10 +286,10 @@ c 2020 recovery stimulus credit
       fedtax = max(0.0d0,fedtax - c(186))
 c The child and care credits were refundable on the federal return of
 c 2021 (2021 OR-40 instructions, federal tax worksheet). With other
-c federal years c(58) holds the care credit already. The law of 2021
-c still takes both off a 2008 return, whose payments fedtax holds.
-      if(iyr.eq.2021.or.(stim.and.law.eq.2021))
-     &   fedtax = max(0.0d0,fedtax-c(93)-c(53))
+c federal years c(58) holds the care credit already.
+      if(iyr.eq.2021) fedtax=max(0d0,fedtax-c(93)-c(53))
+      if(iyr.eq.2008.and.law.eq.2021)
+     &   fedtax=max(0d0,fedtax-c(202))
 c The subtraction is limited by the AGI phaseouts
       nlim = 1                                                                  
       if(mst.eq.2.or.mst.eq.5.or.mst.eq.4.or.mst.eq.7) nlim=2                   
@@ -316,15 +313,12 @@ c the same at any income (ORS 316.695, 1983 to 2007 editions).
             fedlim=max(0d0,fedlim-fedpo)
          endif
       endif
-c With stim, fedtax still holds the payments of 2008 (IRC 6428).
-c Where the limit is above the straight line, with half for separate
-c filers, go over that line only as far as the tax without them.
-      if(stim.and.in(law,2009,2020)) then
-         paymt=max(0d0,600d0*d(7)+300d0*d(8)
-     &      -.05d0*max(0d0,c(2)-75000d0*d(7)))
+c For a higher cap, allow only the increase left after the
+c actual federal rebate. Only qualifying children add $300.
+      if(iyr.eq.2008.and.in(law,2009,2020)) then
          oldlim=fed(law)/sep*(1d0
      &      -twn((c(2)-122500d0*nlim)/(nlim*25000d0),0d0,1d0))
-         fedtax=max(min(fedtax,oldlim),fedtax-paymt)
+         fedtax=max(min(fedtax,oldlim),fedtax-c(202))
       endif
       fedtax=twn(fedtax,0.0d0,fedlim)                
 c Standard Deduction. From 2022 it is in ortax22.

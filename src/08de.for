@@ -21,7 +21,10 @@ c the dividend in AGI and the limits on Schedule A deductions.
 
 c Both the federal total and PIT-RSA include gifts. Reapply the
 c caps without the dividend or its effect on taxable benefits.
-      base=max(0d0,fedagi)
+c Law87 limits gifts before it takes the 2020 cash gift of Form 1040
+c line 10b, c(235), off AGI.
+      base=max(0d0,fedagi+c(235))
+      fedold=max(0d0,c(2)+c(235))
       call stategifts(d,cash,asset)
       if(iy.le.2017) then
          asset=min(asset,.3d0*base)
@@ -45,16 +48,16 @@ c Schedule A medical floor (law87). Option 49 restores the input.
       if(iy.ge.2013.and.iy.le.2016.and.d(9).lt.1d0)
      &   floorpct=.1d0
       adjust=adjust+max(0d0,expenses-floorpct*base)
-     &   -max(0d0,expenses-floorpct*max(0d0,c(2)))
+     &   -max(0d0,expenses-floorpct*fedold)
 c Through 2018 the federal total also supplies casualty losses.
       if(law.le.2018.and.i49.ne.61) then
          amount=d(61)-100d0
          if(iy.eq.2009) then
             adjust=adjust+max(0d0,d(61)-max(500d0,.1d0*base))
-     &         -max(0d0,d(61)-max(500d0,.1d0*c(2)))
+     &         -max(0d0,d(61)-max(500d0,.1d0*fedold))
          else
             adjust=adjust+max(0d0,amount-.1d0*base)
-     &         -max(0d0,amount-.1d0*max(0d0,c(2)))
+     &         -max(0d0,amount-.1d0*fedold)
          endif
       endif
 

@@ -1,1 +1,1 @@
-Oregon 2022-25: with option 88, taxable income is rounded to whole dollars before the printed tax table, which now also applies for option values between 1 and 2. The income limits of the working family care credit no longer count a $.001 dividend.
+Oregon filers in 2022-25 with option 88 from 1 up to 2 now use whole-dollar income for the exemption credit and printed single and separate tax table. The table excludes the extra $.001 dividend from income and the federal tax subtraction. The working family care credit also excludes it.

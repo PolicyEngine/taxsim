@@ -717,13 +717,20 @@ c on taxable Social Security before testing the inclusive limit.
       double precision function orgcred(d,c,law,amount)
       implicit double precision (a-h,o-z)
       dimension d(255),c(255)
+      common /psubr/ dummy(13),extnd(0:100)
+      logical overcent
       orgcred=amount*c(68)
       if(law.lt.2013) return
       mst=int(d(2))
       ngcred=int(d(7))
       if(mst.eq.4.or.mst.eq.7.or.mst.eq.5) ngcred=2
-      agitol=childtol(d,c,law,.false.,0d0)
-      if(cleanfagi(d,c)-100000d0*ngcred.gt.agitol) orgcred=0d0
+      fagi=cleanfagi(d,c)
+      if(law.ge.2022.and.int(extnd(88)).eq.1) then
+         if(overcent(wdollar(fagi,d),100000d0*ngcred)) orgcred=0d0
+      else
+         agitol=childtol(d,c,law,.false.,0d0)
+         if(fagi-100000d0*ngcred.gt.agitol) orgcred=0d0
+      endif
       end
 
 c ORS 316.695(8), Form OR-40 dependent standard deduction.
@@ -811,10 +818,12 @@ c Schedule E in c(8) holds S corporation income only from 1987.
       endif
       return
       end
+
       subroutine ortax22(d,c,statax,law,upper,cap,addback)
 c 2024 rates https://or-us.icalculator.com/income-tax-rates/2024.html
       implicit double precision (A-H,O-Z)
-      dimension upper(25)
+      dimension upper(25),clean(255)
+      logical columnS
       logical isexe,agevars,depvars,ispuf
       common/comexe/isexe,agevars,depvars,ispuf
       parameter(last=2025,las=1)                                       
@@ -907,7 +916,6 @@ c indexing never went into effect.
       mst = int(d(2))                                             
       sep = 1                                                                   
       if(mst.eq.3.or.mst.eq.6) sep = 2                                          
-      ided = int(d(4))                                                       
 c AGI                                                                           
       agi=c(2)                                                             
 
@@ -917,10 +925,6 @@ c OR-40 line 12. OR-17 also excludes it from household income.
       if(int(extnd(49)).eq.22) refund=0d0
       agi=agi-c(79)-refund
       agi=max(agi,0.0d0) 
-c OR-40 line 10 worksheet starts with Form 1040 line 22,
-c including AMT after nonrefundable credits.
-      fedtax=max(0d0,c(52)+c(70)-d(44)-c(58))
-      fedtax=fedtax+d(34)+d(42)
 c The subtraction is limited by the AGI phaseouts. Separate filers
 c use their full AGI and half the cap (OR-40 instructions, Table 4).
       if(mst.eq.2.or.mst.eq.5.or.mst.eq.4.or.mst.eq.7) then
@@ -928,11 +932,13 @@ c use their full AGI and half the cap (OR-40 instructions, Table 4).
       else
          nlim=1
       endif
-      tabval=c(2)/nlim
+      fagi=cleanfagi(d,c)
+      tabval=wcent(fagi,d)/nlim
 c The form rounds federal AGI to whole dollars, once.
-      if(int(extnd(88)).gt.0) tabval=wdollar(cleanfagi(d,c),d)/nlim
+      if(int(extnd(88)).gt.0) tabval=wdollar(fagi,d)/nlim
       fedlim=tablki(fedlima(1,1,law),6,tabval,d)/sep
-      fedtax=twn(fedtax,0.0d0,fedlim)                
+      fedtax=orsub(c)
+
 
 c Standard Deduction   
       kst=mst
@@ -942,38 +948,7 @@ c Standard Deduction
       if(d(105).gt.0) stded=ordepstd(law,d,c,stded)
       stded=stded+(d(9)+d(10))*old(kst)
 
-c State Tax Declaration Phaseout                                                
-      tx = 0                                                                 
-      ag = max(0.0d0,c(2))                                               
-c Schedule OR-A uses 7.5% of federal AGI even when the federal
-c return takes the standard deduction and clears c(20).
-      xl4=max(0d0,d(47)+d(48)+d(49)-.075d0*ag)
-c Schedule OR-A line 9 uses the federal limit, which from 2025
-c falls by 30% of AGI over $500,000 ($250,000 separate), to $10,000.
-      saltlim=saltlimf(law)
-      if(law.ge.2025) saltlim=saltlim
-     &   -30000d0*twn((c(2)-500000d0/sep)/100000d0,0d0,1d0)
-      xl8=min(saltlim/sep,d(51)+d(54))
-      xl11=d(53)                                                         
-c Schedule OR-A line 16, taxable portfolio investments.
-      xl12=d(56)+d(53)+c(236)
-c Option 79 can pair these years with federal 2020 and line 10b.
-      xl16=giftded(d,c)-c(235)
-      xl17=max(0.0d0,d(61)-.1*ag)                                        
-      xl18=d(26)                                                         
-      xl24=0.d0                                                           
-      xl25=d(66)                                                         
-      xtot=xl4+xl8+xl12+xl16+xl17+xl18+xl24+xl25                                                                 
-      xitded = xtot                                                           
-      if(ided.eq.-2.and.d(254).eq.0) xitded=0d0
-      deduc=max(stded,xitded)                                                   
-c Compare both choices with the subtraction for unused expenses.
-      if(cap.gt.0d0) then
-         expenses=d(47)+d(48)+d(49)
-         deduc=max(stded+min(expenses,cap),
-     &             xitded+min(max(0d0,expenses-xl4),cap))
-      endif
-
+      call orded22(c,xitded,deduc)
       taxinc=max(0.0d0,agi-deduc-fedtax)                                  
       if(d(2).eq.4) then 
         num=2
@@ -986,9 +961,16 @@ c OR-40 line 20, column S (single, including dependents, or
 c separate). Keep the schedule rate for v41. The printed tax
 c rounds each bracket's tax separately at the band midpoint.
 c Line 19 is in whole dollars. Leave out the $.001 dividend.
-      taxtab=wdollar(taxinc-agimill(int(d(101)))/stflate(d),d)
-      if(int(extnd(88)).eq.1.and.(mst.eq.1.or.sep.eq.2)
-     &   .and.taxtab.lt.50000d0) then
+      columnS=int(extnd(88)).eq.1.and.(mst.eq.1.or.sep.eq.2)
+      if(columnS) then
+         call orfed()
+         sub=orsub(clean)
+         call orded22(clean,tabitems,tabded)
+         base=clean(2)-clean(79)-refund
+         taxtab=wdollar(max(0d0,base-tabded-sub),d)
+         columnS=taxtab.lt.50000d0
+      endif
+      if(columnS) then
          if(taxtab.lt.20d0) then
             midpt=10
          else if(taxtab.lt.50d0) then
@@ -1020,7 +1002,8 @@ c Child Care
 
 c Retirement Credit
       pension=d(20)+d(72)
-      household=c(2)-c(79)+d(41)+addback-refund
+      oragi=c(2)-c(79)-agimill(int(d(101)))/stflate(d)-refund
+      household=wcent(oragi+d(41)+addback,d)
       if(pension.gt.0.and.household.lt.22500d0*txp) then
          call penalloc(d,pension,55,pent,pens)
          if(d(205).lt.62) pent=0
@@ -1052,10 +1035,13 @@ c non-refundable credits
       wfhdc = 0.d0
       ncccr = min(2,numlt(13,d))
       if(sep.eq.1.and.ncccr.gt.0.and.d(64).gt.0.d0) then
-         agip=max(agi,c(2))
-         if(int(extnd(88)).eq.1) agip=wdollar(cleanfagi(d,c),d)
-c Include the upper end of each band in the strict itablt lookup.
-         agip=agip-0.003d0
+         agip=wcent(max(oragi,fagi),d)
+c The care bands include their upper ends.
+         if(int(extnd(88)).eq.1) then
+            agip=bandtop(agip,fagi,upper(24),1d0,d)
+         else
+            agip=agip-.005d0
+         endif
          if(agip.gt.0d0) then
             expens = min(d(64),12000.0d0*ncccr)
             earnh = d(85)+d(211)+d(212)+d(17)-d(216)
@@ -1097,7 +1083,7 @@ c Oregon Kids Credit
       numkid=numlt(6,d)
       if(sep.eq.2) numkid=0
       ctcmax=min(5,numkid)*ctca(law)
-      factor=twn((agi-(ctcspo(law)))/5000d0,0d0,1d0)
+      factor=twn((wcent(oragi,d)-ctcspo(law))/5000d0,0d0,1d0)
       ctc=ctcmax*(1d0-factor)
       statax=statax-wfhdc-ctc
       credit = credit + wfhdc+ctc
@@ -1122,4 +1108,84 @@ c     extnd(27)=extnd27
       statax = statax - rebate   
       if(int(extnd(30)).eq.138) write(*,or38)
       return                                                                    
-      end                                                                       
+      contains
+
+c OR-40 line 10 starts with Form 1040 line 22, including AMT
+c after nonrefundable credits.
+      double precision function orsub(f)
+      implicit none
+      double precision f(255),tax,twn
+      tax=max(0d0,f(52)+f(70)-d(44)-f(58))
+      orsub=twn(tax+d(34)+d(42),0d0,fedlim)
+      end function orsub
+
+c Recompute line 10 without the dividend, including its effect
+c on taxable benefits. Keep the federal election and restore the
+c original return for the schedule and reported amounts.
+      subroutine orfed()
+      implicit none
+      double precision fd(255),saved(255),federal(255)
+      double precision soasdi,semtx,foasdi,femtx,flate
+      double precision eicdiv,stflate
+      common/newshr/federal
+      common/cficachg/foasdi,femtx
+      clean=c
+      if(eicdiv().eq.0d0) return
+      fd=d
+      flate=stflate(d)
+      fd(11:99)=d(11:99)*flate
+      fd(111:199)=d(111:199)*flate
+      fd(211:216)=d(211:216)*flate
+      fd(224)=d(224)*flate
+      fd(12)=fd(12)-eicdiv()
+      if(extnd(86).le.0d0.or.d(176).eq.d(12)) fd(176)=fd(12)
+      saved=federal
+      soasdi=foasdi
+      semtx=femtx
+      ispuf=.true.
+      call nlaw_salt(fd,int(d(101)),c(208)*flate)
+      ispuf=.false.
+      clean=federal/flate
+      foasdi=soasdi
+      femtx=semtx
+      federal=saved
+      end subroutine orfed
+
+c Use the same Schedule OR-A deductions on both federal returns.
+      subroutine orded22(c,xitded,deduc)
+      implicit none
+      double precision c(255),xitded,deduc,ag,xl4,xl8,xl12,xl16
+      double precision xl17,xl18,xl24,xl25,xtot,expenses,saltlim
+      double precision giftded,saltlimf,twn,wcent
+      integer ided
+      ided=int(d(4))
+      ag = max(0.0d0,c(2))
+c Schedule OR-A uses 7.5% of federal AGI even when the federal
+c return takes the standard deduction and clears c(20).
+      xl4=max(0d0,d(47)+d(48)+d(49)-.075d0*ag)
+c Schedule OR-A line 9 uses the federal limit, which from 2025
+c falls by 30% of AGI over $500,000 ($250,000 separate), to $10,000.
+      saltlim=saltlimf(law)
+      if(law.ge.2025) saltlim=saltlim
+     &   -30000d0*twn((wcent(fagi,d)-500000d0/sep)/100000d0,0d0,1d0)
+      xl8=min(saltlim/sep,d(51)+d(54))
+c Schedule OR-A line 16, taxable portfolio investments.
+      xl12=d(56)+d(53)+c(236)
+c Option 79 can pair these years with federal 2020 and line 10b.
+      xl16=giftded(d,c)-c(235)
+      xl17=max(0.0d0,d(61)-.1*ag)
+      xl18=d(26)
+      xl24=0.d0
+      xl25=d(66)
+      xtot=xl4+xl8+xl12+xl16+xl17+xl18+xl24+xl25
+      xitded = xtot
+      if(ided.eq.-2.and.d(254).eq.0) xitded=0d0
+      deduc=max(stded,xitded)
+c Compare both choices with the subtraction for unused expenses.
+      if(cap.gt.0d0) then
+         expenses=d(47)+d(48)+d(49)
+         deduc=max(stded+min(expenses,cap),
+     &             xitded+min(max(0d0,expenses-xl4),cap))
+      endif
+      end subroutine orded22
+      end subroutine ortax22

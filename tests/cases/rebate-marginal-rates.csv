@@ -1,3 +1,4 @@
+taxsimid,year,state,mstat,page,sage,depx,age1,pwages,pensions,gssi,scorp,pbusinc,ltcg,childcare,mortgage,mtr,idtl,opt1,opt1v,opt2,opt2v
 # Federal marginal rates around the 2020 and 2021 rebates (#822).
 # frate is measured, so it was right before. tests/run.py runs the same
 # returns with idtl=5 and checks the detailed report's total rate.
@@ -8,7 +9,6 @@
 # dollar more adds 1.85 of AGI. AGI is 77,700. Both 2020 rebates are
 # phasing out from 75,000, at 5% each. Taxable income 63,650 is in the
 # 22% bracket. (22 + 10) * 1.85 = 59.20.
-taxsimid,year,state,mstat,page,sage,depx,age1,pwages,pensions,gssi,scorp,pbusinc,ltcg,childcare,mortgage,mtr,idtl,opt1,opt1v,opt2,opt2v
 1,2020,0,1,66,0,0,0,0,46000,40000,0,0,0,0,0,86,2,0,0,0,0
 # Row 2: the 2021 rebate of 1,400 ends over 5,000 of AGI, 28%.
 # (22 + 28) * 1.85 = 92.50.

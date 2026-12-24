@@ -25,16 +25,16 @@ c 2024 sale,ymax guessed
      & tabs88(2,11),tabm88(2,11),                                               
      & tabs90(2,11),tabm90(2,11),                                               
      & ymax(1977:last),  sale(1999:last,2)                                      
-      dimension tss04(2,8),tmm04(2,8),tss56(2,8),tmm56(2,8)                                           
-      dimension tss07(2,7),tmm07(2,7),tss08(2,7),tmm08(2,7)                                           
-      dimension tss09(2,7),tmm09(2,7),tss12(2,7),tmm12(2,7)                                           
+      dimension tss02(2,8),tmm02(2,8),tss04(2,8),tmm04(2,8)
+      dimension tss06(2,8),tmm06(2,8),tss07(2,7),tmm07(2,7)
+      dimension tss08(2,7),tmm08(2,7),tss12(2,7),tmm12(2,7)
       dimension tss14(2,6),tmm14(2,6),tss16(2,6),tmm16(2,6)
       dimension tss22(2,6),tmm22(2,6),tss24(2,6),tmm24(2,6)
       namelist/ok37/chcr,chtax,fctc,fagi,perc,chcare
      &,hhy,bloss,gcred
 c "oklahoma standard deduction"  from schedule 511-e                                                       
       data ded/                                                                 
-     7 4125.d0, 2750.d0, 4875.d0, 3250.d0, 6325.d0, 4250.d0,                                                
+     7 4125.d0, 2750.d0, 4875.d0, 3250.d0, 6375.d0, 4250.d0,
      & 8400.d0, 5700.d0, 8500.d0, 5800.d0, 8700.d0, 5950.d0,                                                
      3 8950.d0, 6100.d0, 9100.d0, 6200.d0, 9250.d0, 6300.d0,                                                
      6 9300.d0, 6300.d0, 9350.d0, 6350.d0, 9350.d0, 6350.d0,                                                
@@ -110,43 +110,46 @@ c "household limit is increased to" instructions 511-pkt
      &     2000.0d0, .5d0, 5000.0d0, 1.0d0, 7500.0d0, 2.0d0,                    
      &     9800.0d0,3.0d0,12200.0d0, 4.0d0,15000.0d0, 5.0d0,                    
      &    21000.0d0,6.0d0,    1.e20, 6.75d0/                                    
-      data tss04/                                                               
+c Form 511 rates. Each name ends in its table's first year.
+c The top rate is 7% in 2002-03 and 6.65% in 2004-05 (method 1),
+c 6.25% in 2006, 5.65% in 2007 and 5.5% in 2008-11.
+      data tss02/
      &     1000.0d0, .5d0, 2500.0d0, 1.0d0, 3750.0d0, 2.0d0,                    
      &     4900.0d0,3.0d0, 6200.0d0, 4.0d0, 7700.0d0, 5.0d0,                    
      &    10000.0d0,6.0d0,    1.e20,7.0d0/                                      
-      data tmm04/                                                               
+      data tmm02/
      &     2000.0d0,  .5d0, 5000.0d0, 1.0d0, 7500.0d0, 2.0d0,                   
      &     9800.0d0, 3.0d0,12200.0d0, 4.0d0,15000.0d0, 5.0d0,                   
      &    21000.0d0, 6.0d0,    1.e20, 7.0d0/                                    
-      data tss56/                                                               
+      data tss04/
      &     1000.0d0, .5d0, 2500.0d0, 1.0d0, 3750.0d0, 2.0d0,                    
      &     4900.0d0,3.0d0, 6200.0d0, 4.0d0, 7700.0d0, 5.0d0,                    
      &    10000.0d0,6.0d0,    1.e20, 6.65d0/                                    
-      data tmm56/                                                               
+      data tmm04/
      &     2000.0d0, .5d0, 5000.0d0, 1.0d0, 7500.0d0, 2.0d0,                    
      &     9800.0d0,3.0d0,12200.0d0, 4.0d0,15000.0d0, 5.0d0,                    
      &    21000.0d0,6.0d0,    1.e20, 6.65d0/                                    
-      data tss07/                                                               
-     &     1000.0d0,  .5d0, 2500.0d0, 1.0d0, 3750.0d0, 2.0d0,                   
-     &     4900.0d0, 3.0d0, 7200.0d0, 4.0d0, 8700.0d0, 5.0d0,                   
-     &        1.e20, 6.25d0/                                                    
-      data tmm07/                                                               
-     &     2000.0d0,  .5d0, 5000.0d0, 1.0d0, 7500.0d0, 2.0d0,                   
-     &     9800.0d0, 3.0d0,12200.0d0, 4.0d0,15000.0d0, 5.0d0,                   
-     &        1.e20, 6.25d0/                                                    
-      data tss08/                                                               
+      data tss06/
+     &     1000.0d0,  .5d0, 2500.0d0, 1.0d0, 3750.0d0, 2.0d0,
+     &     4900.0d0, 3.0d0, 7200.0d0, 4.0d0, 8700.0d0, 5.0d0,
+     &    10500.0d0, 6.0d0,    1.e20, 6.25d0/
+      data tmm06/
+     &     2000.0d0,  .5d0, 5000.0d0, 1.0d0, 7500.0d0, 2.0d0,
+     &     9800.0d0, 3.0d0,12200.0d0, 4.0d0,15000.0d0, 5.0d0,
+     &    21000.0d0, 6.0d0,    1.e20, 6.25d0/
+      data tss07/
      &     1000.0d0, .5d0, 2500.0d0, 1.0d0, 3750.0d0, 2.0d0,                    
      &     4900.0d0,3.0d0, 7200.0d0, 4.0d0, 8700.0d0, 5.0d0,                    
      &        1.e20,5.65d0/                                                     
-      data tmm08/                                                               
+      data tmm07/
      &     2000.0d0,  .5d0, 5000.0d0, 1.0d0, 7500.0d0, 2.0d0,                   
      &     9800.0d0, 3.0d0,12200.0d0, 4.0d0,15000.0d0, 5.0d0,                   
      &        1.e20, 5.65d0/                                                    
-      data tss09/                                                               
+      data tss08/
      &     1000.0d0, .5d0, 2500.0d0, 1.0d0, 3750.0d0, 2.0d0,                    
      &     4900.0d0,3.0d0, 7200.0d0, 4.0d0, 8700.0d0, 5.0d0,                    
      &        1.e20,5.5d0/                                                      
-      data tmm09/                                                               
+      data tmm08/
      &     2000.0d0, .5d0, 5000.0d0, 1.0d0, 7500.0d0, 2.0d0,                    
      &     9800.0d0,3.0d0,12200.0d0, 4.0d0,15000.0d0, 5.0d0,                    
      &        1.e20,5.5d0/                                                      
@@ -184,13 +187,14 @@ c Form 511 rounds federal AGI to whole dollars.
       flate=stflate(d)
       base=cleanfagi(d,c)
       fagi=wcent(base,d)
-      if(int(extnd(88)).gt.0) fagi=anint(base*flate+1d-6)/flate
+      if(int(extnd(88)).gt.0) fagi=wdollar(base,d)
       sep = 1                                                                   
       if(mst.eq.3.or.mst.eq.6) sep = 2                                          
       rt=0.                                                                     
 
 c     AGI                                                                       
-      agi=c(2)+divexc(d,c,law)                                     
+c The exclusion to add back is the federal year's.
+      agi=c(2)+divexc(d,c,int(d(101)))
       if(law.ge.2017) agi = agi - d(22)                                      
 c Comments for interest and dividend deduction are given after                  
 c testing Taxcut and DC test                                                    
@@ -209,7 +213,11 @@ c Private Pension/Retirement exclusion
       penlim = 1d20                                                          
       pension=d(20)+d(72)
       if(pension.gt.0) then 
-         if(in(law,1977,1998)) then 
+         if(in(law,1977,1996)) then
+            penmax=2200
+         elseif(law.eq.1997) then
+            penmax=1100
+         elseif(law.eq.1998) then
             penmax=2200
          elseif(law.eq.1999) then 
             penmax=3300
@@ -233,21 +241,24 @@ c Private Pension/Retirement exclusion
          elseif(law.ge.2010) then 
             penmax=10000
          endif
-c Schedule 511-A line 6. A dependent uses the single ceiling.
+c 68 O.S. 2358(E)(14) and Schedule 511-A line 6. Through 2004 only
+c a filer of 65 or over qualifies. An age of zero counts as under
+c 65. For 1977-96 only the dependent's rule is applied here,
+c OAC 710:50-15-49(d).
+         if(in(law,1997,2004).or.
+     &      (law.le.1996.and.d(105).gt.0d0)) then
+            penlim=25000d0
+            if(d(9).eq.0d0) penmax=0d0
+         elseif(in(law,2005,2006)) then
+            penlim=37500d0
+         endif
+c Double the limit for joint returns and surviving spouses. A
+c dependent uses the single ceiling.
 c https://oksenate.gov/sites/default/files/2019-12/sb881_enr.pdf#page=28
-         if(d(105).gt.0d0) then
-c OAC 710:50-15-49(d). Check the early limits before allowing
-c a dependent's private pension. penalloc only assigns income.
-            if(law.le.2004) then
-               penlim=25000d0
-               if(d(9).eq.0d0) penmax=0d0
-            else if(law.le.2006) then
-               penlim=37500d0
-            endif
-         else if(in(law,2007,2009).and.mst.eq.4.and.
-     &           mstsurv(mst).eq.5) then
+         if(in(law,1997,2009).and.mst.eq.4.and.
+     &      mstsurv(mst).eq.5) then
             penlim=2*penlim
-         else
+         elseif(d(105).eq.0d0) then
             penlim=penlim*d(7)
          endif
 c The income limits are inclusive. divexc restores the CSV
@@ -260,9 +271,12 @@ c 68 O.S. 2358(E)(14)(a): before 2005 the exclusion is for an
 c "individual sixty-five (65) years of age or older"; from 2005 for
 c any "individual", no age test. Who owns the household pension is a
 c convention: give it to a spouse 55+ when the other is under 55, as
-c oktax22 and splitagi (62 here split a 58/47 couple's pension).
+c oktax22 and splitagi. In 1997-2004 give it to the spouse of 65 or
+c over, the only one who can exclude it. Through 1996 keep 62.
             if(law.ge.2005) then
                call penalloc(d,pension,55,pent,pens)
+            elseif(law.ge.1997) then
+               call penalloc(d,pension,65,pent,pens)
             else
                call penalloc(d,pension,62,pent,pens)
             endif
@@ -383,23 +397,23 @@ c New in 2006: a second tax table has been eliminated
           if(mst.eq.1.or.mst.eq.3.or.mst.eq.6) then                             
               if(law.le.1998) then                                              
                  call look(tss90,taxya,8,n,stax1,1.0d00,0.0d0,rt,d)          
-              elseif (law.ge.1999.and.law.le.2002) then                         
-                 call look(tss99,taxya,8,n,stax1,1.0d00,0.0d0,rt,d)          
-              elseif (law.eq.2004) then                                         
-                 call look(tss04,taxya,8,n,stax1,1.0d00,0.0d0,rt,d)          
-              else if(law.eq.2003.or.law.eq.2005.or.law.eq.2006) then           
-                 call look(tss56,taxya,8,n,stax1,1.0d00,0.0d0,rt,d)          
+              elseif(law.le.2001) then
+                 call look(tss99,taxya,8,n,stax1,1.0d00,0.0d0,rt,d)
+              elseif(law.le.2003) then
+                 call look(tss02,taxya,8,n,stax1,1.0d00,0.0d0,rt,d)
+              elseif(law.le.2005) then
+                 call look(tss04,taxya,8,n,stax1,1.0d00,0.0d0,rt,d)
               endif                                                             
               call look(tabs90,taxyb,11,n,stax2,1.0d00,0.0d0,rt2,d)          
           else                                                                  
               if(law.le.1998) then                                              
                  call look(tmm90,taxya,8,n,stax1,1.0d00,0.0d0,rt,d)          
-              else if(law.ge.1999.and.law.le.2002) then                         
-                 call look(tmm99,taxya,8,n,stax1,1.0d00,0.0d0,rt,d)          
-              else if(law.eq.2004) then                                         
-                 call look(tmm04,taxya,8,n,stax1,1.0d00,0.0d0,rt,d)          
-              else if(law.eq.2003.or.law.eq.2005.or.law.eq.2006) then           
-                 call look(tmm56,taxya,8,n,stax1,1.0d00,0.0d0,rt,d)          
+              else if(law.le.2001) then
+                 call look(tmm99,taxya,8,n,stax1,1.0d00,0.0d0,rt,d)
+              else if(law.le.2003) then
+                 call look(tmm02,taxya,8,n,stax1,1.0d00,0.0d0,rt,d)
+              else if(law.le.2005) then
+                 call look(tmm04,taxya,8,n,stax1,1.0d00,0.0d0,rt,d)
               endif                                                             
               call look(tabm90,taxyb,11,n,stax2,1.0d00,0.0d0,rt2,d)          
           endif                                                                 
@@ -436,13 +450,11 @@ c 2016-17 Form 511 line 10B, before the Schedule A SALT limit.
        if(c(2).gt.0) taxinc=max(0.0d0,agi-deduc-exemp)
        if(mst.eq.1.or.mst.eq.3.or.mst.eq.6) then                                
         if(law.eq.2006)then                                                     
-         call look(tss56,taxinc,8,n,statax,1.0d0,0.0d0,rt,d)                 
+         call look(tss06,taxinc,8,n,statax,1.0d0,0.0d0,rt,d)
         else if(law.eq.2007) then                                               
          call look(tss07,taxinc,7,n,statax,1.0d0,0.0d0,rt,d)                 
-        else if(law.eq.2008) then                                               
-         call look(tss08,taxinc,7,n,statax,1.0d0,0.0d0,rt,d)                 
-        else if(law.ge.2009.and.law.le.2011) then                               
-         call look(tss09,taxinc,7,n,statax,1.0d0,0.0d0,rt,d)                 
+        else if(law.ge.2008.and.law.le.2011) then
+         call look(tss08,taxinc,7,n,statax,1.0d0,0.0d0,rt,d)
         else if(law.ge.2012.and.law.le.2015) then                               
          call look(tss12,taxinc,7,n,statax,1.0d0,0.0d0,rt,d)                 
         else if(law.ge.2014.and.law.le.2015) then                                               
@@ -456,13 +468,11 @@ c 2016-17 Form 511 line 10B, before the Schedule A SALT limit.
         endif                                                                   
        else                                                                     
         if(law.eq.2006)then                                                     
-         call look(tmm56,taxinc,8,n,statax,1.0d0,0.0d0,rt,d)                 
+         call look(tmm06,taxinc,8,n,statax,1.0d0,0.0d0,rt,d)
         else if(law.eq.2007) then                                               
          call look(tmm07,taxinc,7,n,statax,1.0d0,0.0d0,rt,d)                 
-        else if(law.eq.2008) then                                               
-         call look(tmm08,taxinc,7,n,statax,1.0d0,0.0d0,rt,d)                 
-        else if(law.ge.2009.and.law.le.2011) then                               
-         call look(tmm09,taxinc,7,n,statax,1.0d0,0.0d0,rt,d)                 
+        else if(law.ge.2008.and.law.le.2011) then
+         call look(tmm08,taxinc,7,n,statax,1.0d0,0.0d0,rt,d)
         else if(law.ge.2012.and.law.le.2015) then                               
          call look(tmm12,taxinc,7,n,statax,1.0d0,0.0d0,rt,d)                 
         else if(law.ge.2014.and.law.le.2015) then                                               
@@ -516,7 +526,7 @@ c  Credit for property tax relief
 c OK total gross household income includes federal EIC                          
       hhy=max(0d0,hy+c(59)-eicdiv()/flate+hloss)
       tested=wcent(hhy,d)
-      if(int(extnd(88)).gt.0) tested=anint(hhy*flate+1d-6)/flate
+      if(int(extnd(88)).gt.0) tested=wdollar(hhy,d)
 c Form 538-H uses property taxes paid above 1% of income.
       if(tested.le.ymax(law).and.
      &   (d(9).gt.0.or.d(10).gt.0))
@@ -713,13 +723,14 @@ c Form 511 rounds federal AGI to whole dollars.
       flate=stflate(d)
       base=cleanfagi(d,c)
       fagi=wcent(base,d)
-      if(int(extnd(88)).gt.0) fagi=anint(base*flate+1d-6)/flate
+      if(int(extnd(88)).gt.0) fagi=wdollar(base,d)
       sep = 1                                                                   
       if(mst.eq.3.or.mst.eq.6) sep = 2                                          
       rt=0.                                                                     
 
 c     AGI                                                                       
-      agi=c(2)+divexc(d,c,law)-d(22)-min(100.*d(7),d(65))-c(79)                         
+      agi=c(2)+divexc(d,c,int(d(101)))-d(22)
+     &   -min(100.*d(7),d(65))-c(79)                         
 
 c Private Pension/Retirement exclusion                                          
       pension=d(20)+d(72)
@@ -810,7 +821,7 @@ c  Credit for property tax relief
       pcred=0.                                                                  
       hhy=max(0d0,hy+c(59)-eicdiv()/flate+hloss)
       tested=wcent(hhy,d)
-      if(int(extnd(88)).gt.0) tested=anint(hhy*flate+1d-6)/flate
+      if(int(extnd(88)).gt.0) tested=wdollar(hhy,d)
 c Form 538-H uses property taxes paid above 1% of income.
       if(tested.le.12000.and.
      &   (d(9).gt.0.or.d(10).gt.0))

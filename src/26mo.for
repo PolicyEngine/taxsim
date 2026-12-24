@@ -19,7 +19,7 @@
       double precision  motab19(2,9),motab(2,10),motab21(2,9),magi,                          
      & motab22(2,10),motab23(2,8,2023:last)
       integer sep                                                               
-      logical in
+      logical in,mustitem
       dimension top19(2019:2023),ztax(2017:2022)
       dimension stdeda(4,2021:last)
       data stdeda/
@@ -232,8 +232,12 @@ c      endif
        stded=c(3)
 c Federal itemization trials clear c(3) after saving c(177).
        if(law.ge.1993.or.c(26).gt.0d0) stded=c(177)
+c RSMo 143.131 from 1990. A separate filer whose spouse itemizes
+c (option 51 set to 2) must itemize and has no standard deduction.
+       mustitem=law.ge.1990.and.sep.eq.2.and.int(extnd(51)).eq.2
+       if(mustitem) stded=0d0
 c Itemized Deductions                                                           
-      if(c(26).gt.0.) then                                                 
+      if(c(26).gt.0d0.or.mustitem) then
 c Option 79 can move the state year across the federal SALT cap.
          if(d(101).ge.2018) then
             asalt = c(217)
@@ -265,7 +269,7 @@ c Payroll taxes are documented for itemizers from 1980.
          if(law.ge.1980) then
 c MO-A lines 2-6. Employee FICA plus SE tax less the federal
 c deduction (1040 line 27), which starts in 1990. In 2011-12
-c it exceeds half of SE tax, and c(214) holds it then.
+c it can exceed half of SE tax, and c(214) holds it then.
 c From 2013 c(190) also includes Additional Medicare Tax.
             fedse=0d0
             if(d(101).ge.1990) fedse=.5d0*c(175)
@@ -275,7 +279,16 @@ c From 2013 c(190) also includes Additional Medicare Tax.
          if(law.le.2012) then
 c Slot 24 includes investment interest and any Pease cut.
 c Before 1987 it holds the full amount, not just the excess.
-            xitded=max(0d0,c(24)-xnet+ficaded)
+c The federal routine clears slot 24, not slot 30, when income is
+c below the exemptions. This spouse must still itemize for Missouri.
+            sched=c(24)
+            if(c(26).le.0d0) then
+               sched=c(30)-c(34)
+c Slot 24 carries option 61's limit on the deduction (law87).
+               if(in(int(d(101)),1987,2023).and.extnd(61).gt.0d0)
+     &            sched=min(sched,extnd(61))
+            endif
+            xitded=max(0d0,sched-xnet+ficaded)
          else
             xitded=max(0d0,c(30)+ficaded-xnet)
             xitded=max(0d0,xitded-c(34))
@@ -536,7 +549,7 @@ c through 1997, up to 4%. From 1998 use 1/16 point per band.
       dimension perc(2022:last),ssmax(2022:last)
       double precision motab22(2,10),motab23(2,8,2023:last)
       integer sep                                                               
-      logical in
+      logical in,mustitem
       dimension stdeda(4,2022:last)
 
       dimension disqa(2023:last)
@@ -649,8 +662,12 @@ c      else
 c         stded=stdeda(1,law)*d(7)+(d(9)+d(10))*stdeda(4,law)
 c      endif
       stded=c(177)
+c RSMo 143.131 from 1990. A separate filer whose spouse itemizes
+c (option 51 set to 2) must itemize and has no standard deduction.
+      mustitem=sep.eq.2.and.int(extnd(51)).eq.2
+      if(mustitem) stded=0d0
 c Itemized Deductions                                                           
-      if(c(26).gt.0.) then                                                 
+      if(c(26).gt.0d0.or.mustitem) then
          asalt = c(217)
          cap = c(215)
          ratio = 0.d0
@@ -676,7 +693,12 @@ c           MO-A Part 2 worksheet: Schedule A lines 5a, 5d, 5e.
 c MO-A Part 2 lines 2-7: employee payroll tax with the additional
 c Medicare tax once (c(190) includes it); self-employment tax less
 c the federal deduction for half of it (Schedule 1, line 15)
-         ficaded=c(190)-.5d0*c(175)
+c Option 79 can pair these years with an earlier federal one. The
+c deduction starts in 1990, and c(214) holds it for 2011-12.
+         fedse=0d0
+         if(d(101).ge.1990) fedse=.5d0*c(175)
+         if(in(int(d(101)),2011,2012)) fedse=c(214)
+         ficaded=c(190)-fedse
          xitded=max(0.d0,c(30)+ficaded-xnet)
 
 c Fica is a deduction for MO                                                    

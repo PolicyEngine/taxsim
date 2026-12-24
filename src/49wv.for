@@ -109,8 +109,9 @@ c "exemption allowance is" in instructions
       data xmp/6*600.0d0,700.0d0,3*800.0d0,38*2000.0d0,las*2000.d0/                      
       data surtax/ 1.090d0, 1.120d0, 1.060d0/                                   
       mst = int(d(2))                                                        
-c Section 11-21-16(c) adds an exemption without raising family size.
-      if(law.ge.1987.and.mst.eq.4) mst=mstsurv(mst)
+c Joint rates under W. Va. Code 11-21-4c(b) and 11-21-4d(c),
+c 1983 SB 310.
+      if(mst.eq.4) mst=mstsurv(mst)
       sep = 1                                                                   
       if(mst.eq.3.or.mst.eq.6) sep = 2                                          
       rt = 0.                                                                   
@@ -362,6 +363,7 @@ c In 1981 negative interest can offset dividends inside c(4).
 c WV 11-21-16(a). The selected federal year determines entitlement.
 c WV sets its value, including the substitute in 1988 HB 4472.
       exemp=c(68)*xmp(law)
+c Section 11-21-16(c) adds an exemption without raising family size.
       if(law.ge.1987.and.mst.eq.5) exemp = exemp + xmp(law)                     
       if(law.ge.1987.and.fedyr.ge.1987.and.d(105).gt.0d0)
      &   exemp=500d0

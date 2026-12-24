@@ -97,6 +97,12 @@ c Option 4 keeps the preliminary income tax. Recompute payroll
 c on each pass so the wage or SE increment reaches the FICA rate.
       if(i51.eq.4) call sstax(d,c,lawyr)
 
+c Oregon paid its refunds of 1978-2006 tax apart from the return.
+c Take them off after every election and pass, so they change
+c neither the choice of deductions nor the state tax deducted.
+      if(int(abs(d(6))).eq.38.and.lawyr+int(extnd(79)).lt.2014)
+     &   c(74)=c(74)-st(14)
+
       extnd(49)=saved49
 c Schedule A limits apply only to the itemized deduction taken.
       if(c(26).eq.0) c(34)=0d0

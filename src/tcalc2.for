@@ -70,8 +70,10 @@ c Sales tax is a deduction if greater than state income tax
 c Schedule A line 5a: separate rebate payments (Georgia's surplus
 c refunds, Minnesota's direct rebate, Alabama's 2023 rebate and the
 c rest in doc/salt-rebates.md) reduce net tax c(74), not income tax
-c paid. Oregon's st(14) is the current OR-40 kicker credit
-c (ORS 291.349(5)(e)-(f)), which does reduce the year's tax.
+c paid. Oregon's kicker from 2014 tax on is a credit on the next
+c return (now ORS 291.349(5)(e)-(f)), which does reduce the tax
+c paid. Its earlier refunds aren't in c(74) yet. tcalc subtracts
+c them after the last pass.
              d(50)=c(74)
              if(int(abs(d(6))).ne.38) d(50)=d(50)+max(0d0,st(14))
              if(c(208).gt.d(50)) then

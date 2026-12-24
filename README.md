@@ -258,7 +258,9 @@ through 1986 both returns use the credit.
 By default, TAXSIM compares two calculations and keeps the lower
 combined federal and state income tax. One requests itemization. The
 other starts with the standard deduction and can switch to itemization
-as state tax feeds back into federal deductions. For Arizona from 2017
+as state tax feeds back into federal deductions. The refunds Oregon paid
+apart from the return, in 1979 to 2007, don't count in the comparison
+([details](doc/salt-rebates.md)). For Arizona from 2017
 and Minnesota from 2018, the federal standard trial retains expenses for
 the state's independent deduction election and keeps the federal return
 on the standard deduction through every pass. For Minnesota in 2013–17,

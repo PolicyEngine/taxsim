@@ -487,6 +487,8 @@ testfullret	misc.for
 testtminus	misc.for
 wagestep	misc.for
 wcent	misc.for
+wdollar	misc.for
+rndup	misc.for
 bandtop	misc.for
 pickrt	misc.for
 xmpalloc	misc.for

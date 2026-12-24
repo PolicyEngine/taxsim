@@ -1095,7 +1095,11 @@ c Split income can leave a few bits above an exact threshold.
          tol=64d0*epsilon(1d0)*scale
          nyti=max(0d0,nyagi-deduc-exemp)
          if(abs(nyagi-anint(nyagi)).le.tol) nyagi=anint(nyagi)
-         nyti=wcent(nyti,d)
+         if(in(law,1991,2011)) then
+            nyti=wcent(nyti,d)
+         elseif(abs(nyti-anint(nyti)).le.tol) then
+            nyti=anint(nyti)
+         endif
       endif
 c Compare income with limits in whole cents, without the $.001
 c TAXSIM adds to dividends. Straight lines use cagi, not rounded.

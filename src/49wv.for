@@ -477,7 +477,11 @@ c https://code.wvlegislature.gov/11-21-3/ (Signed Bills, 1983)
 c Section 11-21-3(a)(3). 2009 HB 2401 ends the minimum tax after
 c 2009. Its start on April 1, 1983 leaves the 1983 amount open.
 c Federal years before 1983 can also have the add-on tax, c(63).
-      if(in(law,1984,2009)) then
+c Through 1986 law79 drops an itemizer's deductions when no regular
+c tax is due, from the minimum tax too. That tax is too high, so
+c leave West Virginia's out.
+      if(in(law,1984,2009).and..not.(fedyr.le.1986.and.
+     &   c(26).eq.0d0.and.c(29).le.0d0.and.c(30).gt.c(3))) then
         amt=max(0d0,.25d0*(c(63)+c(70))-statax)
         statax=statax+amt
       endif

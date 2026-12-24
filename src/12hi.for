@@ -344,16 +344,19 @@ c Former HRS 235-53(a)(4)(B): a separate filer whose spouse
 c itemizes adds back the unused zero bracket amount. The filer
 c itemizes too, so drop the nonitemizer's share of the gifts.
       unzba=0d0
+      divmark=0d0
       if(zba.gt.0d0.and.sep.eq.2.and.int(extnd(51)).eq.2
      &   .and.d(4).eq.-1d0) then
          sched=c(30)
 c c(30) holds the gifts and taxes that the federal year allows.
 c With option 79 that can be 30% of income for all gifts (to 1969)
-c or 60% for cash and a cap on state taxes (from 2018). Hawaii's
+c or 60% and more for cash and a cap on state taxes (from 2018).
+c The dividend that TAXSIM adds isn't income here. Hawaii's
 c law of these years has 50%, 30% for property and no cap.
          iyr=int(d(101))
+         divmark=agimill(iyr)
          if(iyr.lt.1970.or.iyr.ge.2018) then
-            gbase=max(0d0,c(2)-agimill(iyr))
+            gbase=max(0d0,c(2)-divmark)
             call stategifts(d,cash,asset)
             asset=min(asset,.3d0*gbase)
             sched=sched-c(23)+min(.5d0*gbase,cash+asset)
@@ -364,7 +367,7 @@ c law of these years has 50%, 30% for property and no cap.
          xitded=max(0d0,sched-zba)
          deduc=xitded
       endif
-      taxinc=max(0.0d0,agi - exemp - deduc + unzba)
+      taxinc=max(0.0d0,agi - divmark - exemp - deduc + unzba)
       taxy=max(0d0,taxinc-zba)
       if (mrate.eq.4.or.mrate.eq.7) then
              if(law.le.1986)then                                                

@@ -595,7 +595,20 @@ c  low income allowance only before 1986
       lowinc = 0.                                                               
       nold = int(d(9))                                                       
       idep = int(d(8))+2                                                     
-      if(law.le.1985.and.d(105).gt.0d0) earned=max(0d0,c(37))
+      if(law.le.1985.and.d(105).gt.0d0) then
+c Subd. 6 uses IRC 911(b) as of 1976: pay and business income. A
+c fellowship isn't pay, and no self-employment tax comes off.
+         earned=max(0d0,hd(11)+hd(17)+sum(hd(211:212))+
+     &                  sum(hd(214:215)))
+      endif
+      if(law.le.1985.and.sep.eq.1) then
+c The bands use income in cents. By default the straight line for
+c each dependent uses unrounded income, up to its end at 12000.
+         wiagi=wcent(agi-agimill(int(d(101))),d)
+         y=wiagi
+         if(int(extnd(88)).le.0.and.wiagi.lt.12000d0) y=agi
+         depadd=tablki(dept79,9,y,d)
+      endif
       if(law.le.1978) then
 c WI subtracts UI and can use the capital loss inputs even
 c when option 49 masked them for the federal calculation.
@@ -604,8 +617,8 @@ c Only an active loss adjustment uses federally masked capital inputs.
          if(cgsub.gt.0d0)
      &      wiscale=wiscale+abs(d(68))+abs(d(70))
          witol=64d0*epsilon(1d0)*wiscale
-         wiagi=agi
          if(sep.eq.2) then
+            wiagi=agi
             stded=twn(.15d0*agi,0d0,2000d0)+tablki(sep77,7,agi,d)
             do i=1,5
                if(abs(wiagi-sep77(1,i)).le.witol) wiagi=sep77(1,i)
@@ -613,16 +626,17 @@ c Only an active loss adjustment uses federally masked capital inputs.
             depadd=tablki(sep77,7,wiagi,d)
          else
 c Section 71.02(2)(gq) caps only the percentage at $2,000.
-            wiagi=anint(100d0*agi)/100d0
-            depadd=tablki(dept79,9,wiagi,d)
             pctbase=agi
-            if(d(105).gt.0d0) pctbase=earned
+            if(d(105).gt.0d0) pctbase=min(agi,earned)
             stded=twn(.15d0*pctbase,0d0,2000d0)+d(8)*depadd
          endif
+c Take steps for a person someone else can claim, in either mode.
+         depstep=depadd
+         if(d(105).gt.0d0) depstep=tablk(dept79,9,wiagi,d)
         if(mar.eq.1.and.nold.eq.0) then                                         
-          lowinc=witab(s077,8,11,wiagi,idep,depadd,law,witol,sep)
+          lowinc=witab(s077,8,11,wiagi,idep,depstep,law,witol,sep)
         else if(mar.eq.1.and.nold.eq.1) then                                    
-          lowinc=witab(s177,5,14,wiagi,idep,depadd,law,witol,sep)
+          lowinc=witab(s177,5,14,wiagi,idep,depstep,law,witol,sep)
         else if(mar.eq.2.and.nold.eq.0) then                                    
           lowinc=witab(m077,9,17,wiagi,idep,depadd,law,witol,sep)
         else if(mar.eq.2.and.nold.eq.1) then                                    
@@ -636,11 +650,18 @@ c Section 71.02(2)(gq) caps only the percentage at $2,000.
      &             depadd,law,witol,sep)
           endif
         endif                                                                   
+        if(d(105).gt.0d0) then
+c The 1300 has no upper limit. The tables end at 8667, where 15%
+c of all income passes it, but here the 15% is of earnings only.
+c Subd. 6 caps the allowance and not the percentage deduction.
+          if(wiagi.gt.8667d0) lowinc=1300d0+d(8)*depstep
+          lowinc=min(lowinc,earned)
+        endif
       else if(law.ge.1979.and.law.le.1985) then                                 
-c Compare cents even when option 79 leaves a dividend marker.
-        wiagi=agi
-        if(sep.eq.1) wiagi=anint(100d0*agi)/100d0
-        depadd=tablki(dept79,9,wiagi,d)
+        if(sep.eq.2) then
+          wiagi=agi
+          depadd=tablki(dept79,9,agi,d)
+        endif
         if(mar.eq.1.and.nold.eq.0) then                                         
           lowinc=witab(s079,3,11,wiagi,idep,depadd,law,0d0,sep)
         else if(mar.eq.1.and.nold.eq.1) then                                    
@@ -654,7 +675,8 @@ c Compare cents even when option 79 leaves a dividend marker.
         endif                                                                   
       endif               
       stded=max(stded,lowinc)
-      if(law.le.1985.and.d(105).gt.0d0) stded=min(stded,earned)
+c From 1979 subd. 6 caps the whole deduction.
+      if(in(law,1979,1985).and.d(105).gt.0d0) stded=min(stded,earned)
 c    Itemized Deductions                                                        
 c    become credit after 1986                                                   
 c Schedule 1 uses federal Schedule A interest. Ordinary loans
@@ -787,6 +809,7 @@ c just the rate does.
           rt=y
         endif
       endif                                                                     
+      tax79=statax
       if(law.eq.1979)statax=statax-min(statax*.16,900.0d0)                      
 c 10% surtax in 1983                                                            
       if(law.eq.1983)statax=statax*1.1                                          
@@ -835,6 +858,8 @@ c The School property tax/rent credit is 0 for 1999
 c WI Tax Bulletin 9 bases the 1978 credit on tax accrued.
           spcred = twn(.1*d51,40.0d0,100.0d0)
         endif                                                                   
+c It also refuses the credit to a dependent under 62.
+        if(d(105).gt.0d0.and.d(205).lt.62d0) spcred=0d0
       else if(law.ge.1979) then                                                 
 c Form 1 school credit includes rent with heat. From 1986
 c separate returns have half the combined limit (Act 261).
@@ -1036,6 +1061,13 @@ c for years before 1989 EIC was non-refundable
       refno=xcred+exempc+chcr+spcred+wcred+earncrn
       if(law.lt.1987) refno=refno+twocrd
       statax=max(0d0,statax-refno)  
+      if(law.eq.1979) then
+c The 16% credit came after the exemptions and the property credit.
+c Supplement to Wisconsin Tax Bulletin 13, items I.B and I.E:
+c https://www.revenue.wi.gov/WisconsinTaxBulletin/013law.pdf
+        statax=max(0d0,tax79-refno)
+        statax=statax-min(.16d0*statax,900d0)
+      endif
 
 c Additional Taxes                                                              
 c alternative minimum tax                                                       

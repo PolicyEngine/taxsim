@@ -717,7 +717,7 @@ c Form 2EC has no cents, so option 88 rounds household income to
 c choose a band. The credit itself keeps the cents.
 c Only the smooth table uses the historical interpolation knots.
            hyform=hy
-           if(int(extnd(88)).gt.0) hyform=anint(hy+1d-6)
+           if(int(extnd(88)).gt.0) hyform=wdollar(hy,d)
 c Half of retirement benefits, if more, comes off from 1989 (HB 280
 c of 1989) through 1996. HB 591 of 1997 made it a flat $6,300.
            disregard=pmax(law)
@@ -951,10 +951,7 @@ c Property/Rent Credit (Schedule 2EC)
       isold=d(205).ge.62.or.d(206).ge.62.or.d(9).gt.0
       hyform=hy
 c Only the form rounds income before selecting the bands.
-      if(int(extnd(88)).gt.0) then
-         flate=stflate(d)
-         hyform=anint(hy*flate+1d-6)/flate
-      endif
+      if(int(extnd(88)).gt.0) hyform=wdollar(hy,d)
       pcred=0d0
       if(isold.and.hyform.lt.45000d0) then
          hirate=tablk(hirt,12,hyform-12600d0,d)

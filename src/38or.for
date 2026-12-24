@@ -516,10 +516,11 @@ c Exemption Credit Phaseout since 2007 and through 2012
         if(kst.eq.4.or.kst.eq.7) phasa=exlim(3,law)
         if(sep.eq.2) phasa=exlim(4,law)
 c The worksheet rounds up, so an exact multiple adds no step.
-c Form 40 line 8 is in whole dollars. The spacings allow for
-c roundoff when the sum is exactly a half dollar.
+c Form 40 line 8 is in whole dollars. The cents take no allowance:
+c in 2011 and 2012 half of self-employment tax can leave income
+c within 2d-11 dollars of a half cent.
         fagi=anint(100d0*cleanfagi(d,c))/100d0
-        if(int(extnd(88)).eq.1) fagi=anint(fagi+8d0*spacing(fagi))
+        if(int(extnd(88)).eq.1) fagi=wdollar(cleanfagi(d,c),d)
         steps=(fagi-phasa)*sep/2500d0
         if(steps.gt.0d0) then
 c Minimum credit                                                                

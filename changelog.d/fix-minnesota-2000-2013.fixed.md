@@ -1,0 +1,1 @@
+Minnesota: with option 79, limit a couple's 2005 and 2011-2013 standard deduction to the state year's amount. Use the 2000 standard deductions ($4,400, $7,350, $6,450 and $1,100 for age, less for some dependents) to limit the income tax added back, and give a head of household the $49,860 exclusion from the 2009 minimum tax.

@@ -1260,8 +1260,7 @@ c Schedule M1MT, Alternative Minimum Tax
 c M1MT line 21 rounds the separate exemption independently.
       dimension exclms(2018:2023)
       data exclms/37880d0,38800d0,39440d0,39840d0,41080d0,43990d0/
-c stadd 2011-2013 only                                                          
-      dimension aif01(2001:2008),stadd(2011:2013),aif91(2013:2022) 
+      dimension aif01(2001:2008),aif91(2013:2022)
 c Exemption phaseout thresholds: single, joint, head, separate
       real exph(4,2011:2023)
       data exph/169550.,254350.,211950.,127175.,
@@ -1307,7 +1306,6 @@ c 2022 guessed from ratio of top bracket to 2021
       data aif91/1.7815d0, 1.8115d0, 1.84d0 ,  1.8485d0, 1.8635d0,              
      &           1.9005d0, 1.9465d0, 1.9785d0, 1.9985d0,2.116d0/                        
       data aif21/1.d0,1.0302d0,1.1741d0,1.18350d0/
-      data stadd/1950.0d0,2000.0d0,2050.0d0/
 c 2022 worksheet for line 4 standard deduction limitation                                    
       data ph /169550.d0,173650.d0,178150.d0,181150.d0,184000.d0,               
      &         184850.d0,186350.d0,190050.d0,194650.d0,197850.d0,               
@@ -1328,7 +1326,7 @@ c  schedule M1MT, LRWENricw Minimum tax line 21 in 2022
      2          74280.0d0,   75760.0d0,    77590.0d0,  78880.0d0,               
      2          79660.0d0,   82150.d0 ,    87960d0,    92710.d0,           
      3        5*30000.0d0,   45000.0d0,    46760.0d0,  47830.0d0,               
-     3          49960.0d0,   49960.0d0,    50700.0d0,  51930.0d0,               
+     3          49860.0d0,   49960.0d0,    50700.0d0,  51930.0d0,
      3          53260.0d0,   54160.0d0,    55020.0d0,  55270.0d0,               
      3          55710.0d0,   56820.0d0,    58190.0d0,  59150.0d0,               
      3          59750.0d0,   61610.d0,     65970d0 ,   69532d0/                    
@@ -1499,7 +1497,7 @@ c standard deductions for 2022 from instructions for line 7 of form M1
 c single 0 boxes"enter on line 4"                                                                
      1         3000.0d0,   3100.0d0, 3250.0d0,  3400.0d0,   3600.0d0,           
      1         3700.0d0,   3800.0d0, 3900.0d0,  4000.0d0,   4150.0d0,           
-     1         4250.0d0,   4300.0d0, 4350.0d0,  4550.0d0,   4700.0d0,           
+     1         4250.0d0,   4300.0d0, 4400.0d0,  4550.0d0,   4700.0d0,
      1         4750.0d0,   4850.0d0, 5000.0d0,  5150.0d0,   5350.0d0,           
      1         5450.0d0, 2*5700.0d0, 5800.0d0,  5950.0d0,   6100.0d0,           
      1         6200.0d0, 2*6300.0d0, 6350.0d0,  6500.0d0,  12200.0d0,           
@@ -1507,7 +1505,7 @@ c single 0 boxes"enter on line 4"
 c qualified widow
      2         5000.0d0,   5200.0d0, 5450.0d0,  5700.0d0,   6000.0d0,           
      2         6200.0d0,   6350.0d0, 6550.0d0,  6700.0d0,   6900.0d0,           
-     2         7100.0d0,   7200.0d0, 7250.0d0,  7600.0d0,   7850.0d0,           
+     2         7100.0d0,   7200.0d0, 7350.0d0,  7600.0d0,   7850.0d0,
 c In 2005 the Minnesota joint amount is $8,700 ($4,350 separate).
      2         9500.0d0,   9700.0d0, 8700.0d0, 10300.0d0,  10700.0d0,
      2        10900.0d0,2*11400.0d0, 9650.0d0,  9900.0d0,  10150.0d0,           
@@ -1516,7 +1514,7 @@ c In 2005 the Minnesota joint amount is $8,700 ($4,350 separate).
 c c head of household
      3         4400.0d0,   4550.0d0, 4750.0d0,  5000.0d0,   5250.0d0,           
      3         5450.0d0,   5600.0d0, 5750.0d0,  5900.0d0,   6050.0d0,           
-     3         6250.0d0,   6350.0d0, 6350.0d0,  6650.0d0,   6900.0d0,           
+     3         6250.0d0,   6350.0d0, 6450.0d0,  6650.0d0,   6900.0d0,
      3         7000.0d0,   7150.0d0, 7300.0d0,  7550.0d0,   7850.0d0,           
      3         8000.0d0,   8350.0d0, 8400.0d0,  8500.0d0,   8700.0d0,           
      3         8950.0d0,   9100.0d0, 9250.0d0,  9300.0d0,   9350.0d0,           
@@ -1524,7 +1522,7 @@ c c head of household
      3         20800d0,   21900d0,                 
 c difference between 1 and 2 boxes   
      4        2*750.0d0,    800.0d0,  850.0d0, 2*900.0d0,  2*950.0d0,           
-     4       2*1000.0d0, 3*1050.0d0, 1100.0d0,2*1150.0d0,   1200.0d0,           
+     4     2*1000.0d0,2*1050.0d0,2*1100.0d0,2*1150.0d0,1200.0d0,
      4       2*1250.0d0,   1300.0d0, 1350.0d0,2*1400.0d0, 2*1450.0d0,           
      4         1500.0d0, 4*1550.0d0, 1600.0d0,3* 1650.0d0,  1700.d0 ,
      4         1850d0, 1950d0,                  
@@ -1791,11 +1789,15 @@ c $1,200 in 1985 indexes to $1,244.40 in 1986, rounded to $1,200.
         stded=min(cap,.1d0*ag)
       else if(law.ge.1987) then                                                 
         stded=c(3)                                                         
-c 290.01 subd. 19a(10) in 2005 and (21) in 2011-12.
-c A forced Schedule A trial can have zero federal standard.
-       if(nfile.eq.2) then
-          if(law.eq.2005) stded=max(0d0,stded-1300d0/sep)
-          if(in(law,2011,2012)) stded=max(0d0,stded-stadd(law)/sep)
+c 290.01 subd. 19a(10) in 2005, (21) in 2011-12 and (17) in 2013
+c add back what a couple's federal deduction has above an earlier
+c law's amount. Cap it at that amount for the state year, because
+c option 79 can take the deduction from another federal year.
+c Options 39 and 75 raise the federal deduction and the cap.
+       if(nfile.eq.2.and.(law.eq.2005.or.in(law,2011,2013))) then
+          stdcap=(stnd(law,2)+2d0*max(0d0,extnd(39)))/sep
+     &          +stnd(law,5)*num+extnd(75)
+          stded=max(0d0,min(stded,stdcap))
        endif
 c Minn. Stat. 290.01, subd. 19a(2),(14)-(15) excludes federal
 c real property and motor vehicle standard deduction additions.
@@ -1817,8 +1819,6 @@ c start with the deduction actually taken on Form 1040.
           else
              stded = stnd(law,nfile)+stnd(law,4)*num
           endif
-       else if(law.eq.2013.and.(nfile.eq.2.or.sepx.eq.2d0)) then
-          stded = stded-2050.d0/sepx
        endif
        if(law.eq.2018) then                                                     
 c 2018 M1SA standard deduction table: separate uses $6,500
@@ -1960,7 +1960,14 @@ c floor, including each age or blindness box (290.01 subd. 19a).
          if(law.ge.1988) then
            oldd=stnd(law,4)*num
            if(nfile.eq.2) oldd=stnd(law,5)*num
-           stdmn=stnd(law,nfile)/sep+oldd
+           stdmn=stnd(law,nfile)/sep
+c IRC 63(c)(5) limits a dependent's basic amount. In 2000 it is
+c $700, or earned income plus $250 if more.
+           if(law.eq.2000.and.d(105).gt.0d0) then
+              earned=max(0d0,d(11)+d(17)+max(0d0,d(21))-.5d0*c(175))
+              stdmn=min(stdmn,max(700d0,earned+250d0))
+           endif
+           stdmn=stdmn+oldd
            add=min(max(c(24)-stdmn,0d0),d(50))
          else if(law.lt.1988) then                                              
            add = d(50)                                                       

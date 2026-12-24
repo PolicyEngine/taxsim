@@ -1,1 +1,1 @@
-Option 88: large offsetting gains and losses no longer change how Nebraska's Social Security limits and Vermont's household income limits round.
+Large offsetting gains and losses are less likely to push income above Nebraska's Social Security limits (2015-2021) or Vermont's property tax credit limits (1990-1994). Vermont also excludes TAXSIM's extra $0.001 dividend from the credit calculation.

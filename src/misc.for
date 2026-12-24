@@ -896,34 +896,44 @@ c $.1199998856. A net that isn't in whole cents stays as it is.
      &   gainfix=0d0
       end
 
-c y in whole dollars, after gainfix. A net gain in whole cents is then
-c exact, so rndup's allowance needs only the other amounts.
-      double precision function gaindollar(y,d)
+c After gainfix, only the other amounts need an allowance.
+c Go straight to the form unit, even just below a half dollar.
+      double precision function gainround(y,d)
       implicit double precision(a-h,o-z)
       logical isexe,agevars,depvars,ispuf
       dimension d(255)
       common/comexe/isexe,agevars,depvars,ispuf
       common/xcom/x(55)
-      gaindollar=anint(rndup(y))
+      common /psubr/ dummy(13),extnd(0:100)
+      scale=100d0
+      if(int(extnd(88)).gt.0) scale=1d0
+      upper=rndup(y)
       size=abs(d(68))+abs(d(70))
       gain=d(68)+d(70)
-      if(ispuf.or.abs(anint(100d0*gain)/100d0-gain).gt.
-     &   4d0*epsilon(1d0)*size) return
-      other=sum(abs(x(11:14)))+sum(abs(x(17:21)))+sum(abs(x(28:32)))
-     &   +abs(x(35))+abs(x(36))+abs(x(53))+abs(x(54))
-      gaindollar=anint(min(rndup(y),
-     &   y+4d0*epsilon(1d0)*max(abs(y),other)))
+      if(.not.ispuf.and.abs(anint(100d0*gain)/100d0-gain)
+     &   .le.4d0*epsilon(1d0)*size) then
+         other=sum(abs(x(11:14)))+sum(abs(x(17:21)))
+     &      +sum(abs(x(28:32)))+abs(x(35))+abs(x(36))
+     &      +abs(x(53))+abs(x(54))
+         upper=min(upper,y+4d0*epsilon(1d0)*max(abs(y),other))
+      endif
+      gainround=anint(scale*upper)/scale
       end
 
-c Federal AGI in whole dollars for a limit under option 88. Before
-c 1987 only part of a gain is in AGI, so keep the full allowance.
-      double precision function fagidollar(d,c)
+c Before 1987 only part of a gain is in federal AGI.
+      double precision function fagiround(d,c,clean,benefit)
       implicit double precision(a-h,o-z)
       dimension d(255),c(255)
       common /psubr/ dummy(13),extnd(0:100)
       iyear=int(d(101))
       if(iyear.lt.1987) then
-         fagidollar=wdollar(cleanfagi(d,c),d)
+         clean=cleanfagi(d,c)
+         benefit=c(79)
+         if(int(extnd(88)).gt.0) then
+            fagiround=wdollar(clean,d)
+         else
+            fagiround=wcent(clean,d)
+         endif
          return
       endif
 c A net loss over the limit and gains that option 49 leaves out
@@ -933,7 +943,10 @@ c aren't in AGI.
       if(i49.ne.68.and.i49.ne.70.and.
      &   d(68)+d(70).gt.-filing(int(d(2)),3000.,3000.,3000.,1500.))
      &   fix=gainfix(d)
-      fagidollar=gaindollar(fagiless(d,c,1d0,agimill(iyear)-fix),d)
+      off=agimill(iyear)-fix
+      clean=fagiless(d,c,1d0,off)
+      benefit=c(79)+(clean-(c(2)-off))
+      fagiround=gainround(clean,d)
       end
 
 c IRC 32(a). Earnings set the rising limit. Only the declining

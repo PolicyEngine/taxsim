@@ -695,27 +695,19 @@ c and at zero federal taxable income through 1992.
          endif
          agi=agi+agiadd
          if(law.ge.1988) agidec=agidec+d(22)                                        
-c Social Security Income in agi for 2015-2020                                   
-         if(law.ge.2015.and.law.le.2020) then                                    
+c Test clean federal AGI once, in cents or form dollars.
+         if(in(law,2015,2021).and.c(79).gt.0d0) then
             sslimit=ssax(1,law)
             if(mst.eq.2) sslimit=ssax(2,law)
-            fullss=.not.overcent(c(2),sslimit)
-c Form 1040N takes whole dollars, with an exact half rounded up.
-            if(int(extnd(88)).ne.0) fullss=fagidollar(d,c).le.sslimit
-            if(fullss) agidec=agidec+c(79)
+c Remove both the marker and its share of taxable benefits.
+            ssagi=fagiround(d,c,clean,benefit)
+            agi=clean+agiadd
+            if(.not.overcent(ssagi,sslimit)) then
+               agidec=agidec+benefit
+            else if(law.eq.2021) then
+               agidec=agidec+.05d0*benefit
+            endif
          endif
-c Social Security Income in agi for 2021+                                       
-         if(law.eq.2021) then                                                    
-c The 1040N takes whole dollars, with an exact half rounded up.
-            if(int(extnd(88)).ne.0) fagi=fagidollar(d,c)
-            if(mst.eq.2) then                                                     
-               if(fagi.le.59960.d0)agidec=agidec+c(79)                         
-               if(fagi.gt.59960.d0)agidec=agidec+.05*c(79)                     
-            else                                                                  
-               if(fagi.le.44460.d0)agidec=agidec+c(79)                         
-               if(fagi.gt.44460.d0)agidec=agidec+.05*c(79)                     
-            endif                                                                 
-         endif                     
          agi=agi-agidec
          ms=int(d(7))                           
          ssaded=0.d0                   

@@ -550,49 +550,15 @@ c   actual law treats surviving spouse as joint return
       rcred=0.                                                                  
       xnum=d(7)+d(8)+d(9)                                              
       if(hirentok(d,c,law,agi,1d0,cashded)) rcred=rtab(law)*xnum
-c HRS 235-55.5, 235-55.8 and 235-55.85 use exclusive limits.
-c Remove the dividend marker at the band edges, leaving
-c interpolation away from the limits unchanged.
-      cragi=agi
-      if(in(law,1977,1994).or.in(law,1999,2007)) then
-         crtest=agi
-         extra=0d0
-c Option 30 subtracts pensions even if masked federally.
-         if(extnd(30).eq.1) then
-            if(int(extnd(49)).eq.20) extra=abs(d(20))
-            if(int(extnd(49)).eq.72) extra=abs(d(72))
-         endif
-         if(d(101).le.1986) then
-            crtol=64d0*epsilon(1d0)*(c(166)+extra)
-         else
-            if(.not.in(int(d(101)),2001,2002)) crtest=agi-eicdiv()
-            crtol=childtol(d,c,law,.false.,extra)
-         endif
-         if(law.le.1979) then
-            do i=1,11
-               edge=ex77(1,i)
-               if(crtest.lt.edge.and.agi.ge.edge) cragi=crtest
-               if(abs(crtest-edge).le.crtol) cragi=edge
-            enddo
-         elseif(law.le.1987) then
-            do i=1,11
-               edge=ex80(1,i)
-               if(crtest.lt.edge.and.agi.ge.edge) cragi=crtest
-               if(abs(crtest-edge).le.crtol) cragi=edge
-            enddo
-         elseif(law.le.1994) then
-            do i=1,7
-               edge=ex88(1,i)
-               if(crtest.lt.edge.and.agi.ge.edge) cragi=crtest
-               if(abs(crtest-edge).le.crtol) cragi=edge
-            enddo
-         else
-            cragi=crtest
-            do i=10000,20000,5000
-               if(abs(crtest-i).le.crtol) cragi=i
-            enddo
-         endif
-      endif
+c HRS 235-55.5, 235-55.8 and 235-55.85 pay "under" each limit.
+c Test income in whole cents, without TAXSIM's $.001 dividend.
+c By default the excise credit slides from limit to limit, and
+c only the last one, where it ends, is exact.
+      cragi=agi-agimill(int(d(101)))
+      cents=wcent(cragi,d)
+      exctop=20000d0
+      if(law.ge.1988) exctop=30000d0
+      if(int(extnd(88)).gt.0.or.cents.ge.exctop) cragi=cents
 c renters credit 30% of fed credit (1990)                                       
 c      rcred=rcred*max(d(9),1.0d0)                                            
 c The Excise Credit  is repealed in 1995                                        
@@ -611,9 +577,9 @@ c The Food Tax Credit is no longer available since 1999
 c HRS 235-55.85 pays only below $20,000.
       lowcr = 0.                                                                
       if(law.ge.1999.and.law.le.2007) then                                      
-         if(cragi.lt.10000) lowcr = (d(7)+d(8))*35
-         if(cragi.ge.10000.and.cragi.lt.15000) lowcr = (d(7)+d(8))*25
-         if(cragi.ge.15000.and.cragi.lt.20000) lowcr = (d(7)+d(8))*10
+         if(cents.lt.10000) lowcr = (d(7)+d(8))*35
+         if(cents.ge.10000.and.cents.lt.15000) lowcr = (d(7)+d(8))*25
+         if(cents.ge.15000.and.cents.lt.20000) lowcr = (d(7)+d(8))*10
       endif                                                                     
 c N-311. Interpolate down the schedule unless option 88 steps it.
 c Separate filers use the married steps with zero spouse AGI.
@@ -797,7 +763,8 @@ c can still use it on Form 461 or directly in Hawaii AGI.
          agitol=childtol(d,c,law,.false.,extra)
       endif
       if(law.le.1988) then
-         hirentok=hagi-20000.d0.lt.-agitol
+c An excise credit band ends here too. Use its whole cents.
+         hirentok=wcent(hagi,d).lt.20000d0
       else
          hirentok=hagi-30000.d0.lt.-agitol
       endif

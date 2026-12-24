@@ -1095,8 +1095,14 @@ c Split income can leave a few bits above an exact threshold.
          tol=64d0*epsilon(1d0)*scale
          nyti=max(0d0,nyagi-deduc-exemp)
          if(abs(nyagi-anint(nyagi)).le.tol) nyagi=anint(nyagi)
-         if(abs(nyti-anint(nyti)).le.tol) nyti=anint(nyti)
+         nyti=wcent(nyti,d)
       endif
+c Compare income with limits in whole cents, without the $.001
+c TAXSIM adds to dividends. Straight lines use cagi, not rounded.
+      off=agimill(int(d(101)))
+      cagi=agi-off
+      agix=wcent(cagi,d)
+      tix=wcent(taxinc-off,d)
 c     The state maximum tax rates were reduced year by year                     
       do 998 i=1,15                                                             
       do 997 j=1,2                                                              
@@ -1132,6 +1138,9 @@ c     The state maximum tax rates were reduced year by year
         tab04m(2,6)=7.25d0                                                      
         tab04h(2,6)=7.25d0                                                      
       endif                                                                     
+c From 2003 to 2005 the 7.7% bracket starts above $500,000.
+      ntop=7
+      if(tix.le.500000d0) ntop=6
       if(law.le.1985) then                                                      
        call look(tab,taxinc,15,n,statax,1.0d00,0.0d0,rt,d)                   
       else if(law.eq.1986) then                                                 
@@ -1178,24 +1187,20 @@ c     The state maximum tax rates were reduced year by year
      &  call look(tab97h,taxinc,5,n,statax,1.0d00,0.0d0,rt,d)                
        if(mri.eq.3)                                                             
      &  call look(tab97m,taxinc,5,n,statax,1.0d00,0.0d0,rt,d)                
-       else if(law.eq.2003) then                                                
-c The 7.7% bracket starts above $500,000. Don't let the $.001
-c TAXSIM adds to dividends lift an exact $500,000 into it.
-       n03=7
-       if(taxinc.le.500000.005d0) n03=6
+      else if(law.eq.2003) then
        if(mri.eq.1)                                                             
-     &  call look(tab03s,taxinc,n03,n,statax,1.0d00,0.0d0,rt,d)
+     &  call look(tab03s,taxinc,ntop,n,statax,1.0d00,0.0d0,rt,d)
        if(mri.eq.2)                                                             
-     &  call look(tab03h,taxinc,n03,n,statax,1.0d00,0.0d0,rt,d)
+     &  call look(tab03h,taxinc,ntop,n,statax,1.0d00,0.0d0,rt,d)
        if(mri.eq.3)                                                             
-     &  call look(tab03m,taxinc,n03,n,statax,1.0d00,0.0d0,rt,d)
+     &  call look(tab03m,taxinc,ntop,n,statax,1.0d00,0.0d0,rt,d)
       else if(law.ge.2004.and.law.le.2005) then                                 
        if(mri.eq.1)                                                             
-     &  call look(tab04s,taxinc,7,n,statax,1.0d00,0.0d0,rt,d)                
+     &  call look(tab04s,taxinc,ntop,n,statax,1.0d00,0.0d0,rt,d)
        if(mri.eq.2)                                                             
-     &  call look(tab04h,taxinc,7,n,statax,1.0d00,0.0d0,rt,d)                
+     &  call look(tab04h,taxinc,ntop,n,statax,1.0d00,0.0d0,rt,d)
        if(mri.eq.3)                                                             
-     &  call look(tab04m,taxinc,7,n,statax,1.0d00,0.0d0,rt,d)                
+     &  call look(tab04m,taxinc,ntop,n,statax,1.0d00,0.0d0,rt,d)
       else if(law.ge.2006.and.law.le.2008) then                                 
        if(mri.eq.1)                                                             
      &  call look(tab06s,taxinc,5,n,statax,1.0d00,0.0d0,rt,d)                
@@ -1235,10 +1240,8 @@ c at the year's top rate, even if the filer's own rate rt is lower.
       if(law.eq.1995) toprt=tab95s(2,4)/100d0
       if(law.eq.1996) toprt=tab96s(2,5)/100d0
       if(law.ge.1991.and.law.le.2005) then
-        recagi=agi
-        if(tablemode.and.law.le.2003) recagi=nyagi
-        if(recagi.gt.100000.and.recagi.le.150000) then
-         excess=recagi-100000d0
+        if(agix.gt.100000.and.agix.le.150000) then
+         excess=min(50000d0,cagi-100000d0)
 c IT-201 Worksheet 1, line 7. Round the fraction to four places.
          if(tablemode)
      &      excess=50000d0*nyratio(nyagi-100000d0,50000d0,scale)
@@ -1268,39 +1271,39 @@ c Accumulate in basis points to preserve half-dollar ties.
          if(law.le.2002) then
           statax = statax +(taxinc * toprt - statax) *excess/50000d0
          else
-          if((mri.eq.1.and.taxinc.le.100000).or.
-     &       (mri.eq.2.and.taxinc.le.125000).or.
+          if((mri.eq.1.and.tix.le.100000).or.
+     &       (mri.eq.2.and.tix.le.125000).or.
      &       mri.eq.3)
      &statax = statax +(taxinc *.0685 - statax) *excess/50000d0
-          if(mri.eq.1.and.taxinc.gt.100000)
+          if(mri.eq.1.and.tix.gt.100000)
      &     statax = statax +397. *excess/50000d0
-          if(mri.eq.2.and.taxinc.gt.125000)
+          if(mri.eq.2.and.tix.gt.125000)
      &     statax = statax +563. *excess/50000d0
           endif
-        else if(recagi.gt.150000.) then
+        else if(agix.gt.150000) then
          if(law.le.2002) then                                                   
           statax = taxinc *toprt
          else                                                                   
-          if(agi.le.500000) then                                                
+          if(agix.le.500000) then
 c Worksheet 4, line 3. The rate falls each year.
            rate4=.075d0
            if(law.eq.2004) rate4=.07375d0
            if(law.eq.2005) rate4=.0725d0
-           excess=min(50000.0d0,agi - 150000.)
+           excess=min(50000d0,cagi-150000d0)
            if(tablemode)
      &      excess=50000d0*nyratio(nyagi-150000d0,50000d0,scale)
 c                                                                               
-           if((mri.eq.1.and.taxinc.le.100000).or.                               
-     &        (mri.eq.2.and.taxinc.le.125000).or.                               
-     &        (mri.eq.3.and.taxinc.le.150000)) statax = taxinc * .0685          
+           if((mri.eq.1.and.tix.le.100000).or.
+     &        (mri.eq.2.and.tix.le.125000).or.
+     &        (mri.eq.3.and.tix.le.150000)) statax = taxinc * .0685
 c                                                                               
-           if(mri.eq.1.and.taxinc.gt.100000)                                    
+           if(mri.eq.1.and.tix.gt.100000)
      &     statax = 397.+ statax +(taxinc * rate4 - statax-397.)
      &   *excess/50000.
-          if(mri.eq.2.and.taxinc.gt.125000)                                     
+          if(mri.eq.2.and.tix.gt.125000)
      &     statax = 563.+ statax +(taxinc * rate4 - statax-563.)
      &   *excess/50000.
-          if(mri.eq.3.and.taxinc.gt.150000)                                     
+          if(mri.eq.3.and.tix.gt.150000)
      &     statax = 794.+ statax +(taxinc * rate4 - statax-794.)
      &   *excess/50000.
 c                                                                               
@@ -1311,29 +1314,29 @@ c
        endif                                                                    
       endif
       if(law.ge.2006.and.law.le.2008) then                                      
-          if(agi.gt.100000.and.agi.le.150000) then                              
+          if(agix.gt.100000.and.agix.le.150000) then
             excess = taxinc * toprt - statax
-            ratio = min(50000.0d0,agi-100000)/50000                             
+            ratio = min(50000d0,cagi-100000d0)/50000
             if(tablemode)
      &         ratio=nyratio(nyagi-100000d0,50000d0,scale)
             statax = statax + ratio * excess                                    
-         else if(agi.gt.150000) then                                            
+         else if(agix.gt.150000) then
             statax = taxinc * toprt
          endif                                                                  
       endif                                                                     
       if(law.ge.2009.and.law.le.2011) then                                      
-        if(agi.gt.100000.and.agi.le.150000) then                                
+        if(agix.gt.100000.and.agix.le.150000) then
 c tax computation worksheet 1                                                   
            excess = taxinc * .0685d0 - statax
-           ratio = min(50000.0d0,agi-100000)/50000
-           if(int(extnd(88)).ne.0) ratio = anint(ratio*1d4)/1d4
+           ratio = min(50000d0,cagi-100000d0)/50000
+           if(int(extnd(88)).ne.0) ratio=anint(ratio*1d4+1d-7)/1d4
            statax = statax + ratio * excess
-        else if(agi.gt.150000.and.agi.le.500000) then                           
+        else if(agix.gt.150000.and.agix.le.500000) then
 c Worksheet 3, lines 8-10 are zero for AGI up to $300,000.
-            ratio = twn(agi-300000,0d0,50000d0)/50000
-            if(int(extnd(88)).ne.0) ratio = anint(ratio*1d4)/1d4
+            ratio = twn(cagi-300000d0,0d0,50000d0)/50000
+            if(int(extnd(88)).ne.0) ratio=anint(ratio*1d4+1d-7)/1d4
             if(mri.eq.3) then                                                   
-               if(taxinc.le.300000) then                                        
+               if(tix.le.300000) then
 c tax computation worksheet 2                                                   
                  statax = taxinc * .0685                                        
                else                                                             
@@ -1342,24 +1345,24 @@ c tax computation worksheet 3
                  statax = statax + ratio * excess + 794                         
                endif                                                            
             else if (mri.eq.1) then                                             
-               if(taxinc.le.200000) then                                        
+               if(tix.le.200000) then
                  statax = taxinc * .0685                                        
                else                                                             
                  excess = taxinc * .0785d0 - statax - 397
                  statax = statax + ratio * excess + 397                         
                endif                                                            
             else if (mri.eq.2) then                                             
-               if(taxinc.le.250000) then                                        
+               if(tix.le.250000) then
                  statax = taxinc * .0685                                        
                else                                                             
                  excess = taxinc * .0785d0 - statax - 563
                  statax = statax + ratio * excess + 563                         
                endif                                                            
             endif                                                               
-        else if(agi.gt.500000.and.agi.le.550000) then                           
+        else if(agix.gt.500000.and.agix.le.550000) then
 c Worksheets 4 and 5 use the same AGI fraction for all filers.
-            ratio = min(50000d0,agi-500000)/50000
-            if(int(extnd(88)).ne.0) ratio = anint(ratio*1d4)/1d4
+            ratio = min(50000d0,cagi-500000d0)/50000
+            if(int(extnd(88)).ne.0) ratio=anint(ratio*1d4+1d-7)/1d4
             if(mri.eq.3) then
                cutoff = 300000
                base4 = 794
@@ -1374,7 +1377,7 @@ c Worksheets 4 and 5 use the same AGI fraction for all filers.
                base5 = 3063
             endif
             taxmax = taxinc * .0897d0
-            if(taxinc.le.cutoff) then
+            if(tix.le.cutoff) then
 c Worksheet 4 floors line 7 at zero and limits line 12 to line 3.
                excess = max(0d0,taxmax - statax - base4)
                statax = min(taxmax,statax + ratio * excess + base4)
@@ -1383,7 +1386,7 @@ c tax computation worksheet 5
                excess = taxmax - statax - base5
                statax = statax + ratio * excess + base5
             endif
-        else if(agi.gt.550000) then                                             
+        else if(agix.gt.550000) then
 c tax computation worksheet 6                                                   
             statax = taxinc * .0897
         endif                                                                   
@@ -1418,7 +1421,7 @@ c With another federal year, round the total once.
             endif
             nyti=tabagi-anint(deduc)-anint(exemp)
          else
-            tabagi=nyagi
+            tabagi=agix
          endif
          if(nyti.lt.limit.and.
      &      (law.le.1990.or.tabagi.le.agicap)) then
@@ -1589,29 +1592,31 @@ c beginning with tax year 1996
       if(law.eq.1977) chcr=.2*c(176)                                       
       if(law.gt.1977.and.law.le.1995) chcr=min(statax,.2*c(176))           
       if(law.eq.1996) then                                                      
-         chcr = c(176)*tablki(chld96,12,agi,d)                           
+c IT-216 line 12. Each band includes its top.
+         top96=bandtop(agi,cagi,13999d0,.01d0,d)
+         chcr = c(176)*tablki(chld96,12,top96,d)
       else if(law.eq.1997) then                                                 
-         if(agi.le.10000.) then                                                  
+         if(agix.le.10000d0) then
             percen = .6                                                           
-         else if(agi.gt.10000.and.agi.lt.14000.) then                            
+         else if(agix.lt.14000d0) then
             percen = .595 - .0001*(agi - 10100.)                                  
          else                                                                    
             percen = .2                                                           
          endif                                                                   
          chcr = c(176)*percen                                               
       elseif(law.eq.1998) then                                                 
-         if(agi.le.17000.) then                                                  
+         if(agix.le.17000d0) then
             percen = 1.                                                           
-         else if(agi.gt.17000.and.agi.lt.30000.) then                            
+         else if(agix.lt.30000d0) then
             percen = .997 - .0000615*(agi - 17100.)                               
          else                                                                    
             percen = .2                                                           
          endif                                                                   
          chcr = c(176)*percen                                               
       elseif(law.eq.1999) then                                                  
-         if(agi.le.35000.) then                                                  
+         if(agix.le.35000d0) then
             percen = 1.                                                           
-         else if(agi.gt.35000.and.agi.lt.50000.) then                            
+         else if(agix.lt.50000d0) then
             percen = .997 - .00005*(agi - 35100.)                                 
          else                                                                    
             percen = .2                                                           
@@ -1670,6 +1675,8 @@ c down to 1.00 at $40,000, 1.00 to $50,000, down to .20 at $65,000.
          else
 c IT-216 line 13: NYS child and dependent care credit limitation table
             frac=pnycdc(agi)
+c The table jumps at multiples of $5,000, which end their bands.
+            if(mod(agix,5000d0).eq.0d0) frac=pnycdc(agix-1d-6)
          endif
          chcr=min(chcrmax,chcrmin)*frac*chr
          if(sep.eq.2) chcr=0
@@ -1968,7 +1975,8 @@ c Additional Empire State Tax Credit for 2023 https://www.nysenate.gov/legislati
 c Family Tax Relief Credit-refundable-with a dependent under 17 y.o.            
       famref = 0.                                                               
       if((law.ge.2015..and.law.le.2016).and.statax.ge.0.d0.and.                 
-     &(agi.ge.40000.d0.and.agi.le.300000.d0).and.ndeplt(17,d).gt.0) then
+     &(agix.ge.40000d0.and.agix.le.300000d0).and.ndeplt(17,d).gt.0)
+     & then
          famref = 350.d0                                                        
          statax = statax - famref                                               
       endif

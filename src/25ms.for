@@ -231,15 +231,22 @@ c Tax Calculation
          call look(tab25(1,1,law),taxinc,2,n,statax,1d0,0d0,rt,d)
       endif                   
       if(mst.eq.2.and.agi.gt.0) then                                            
-c Cancel splitagi's per-spouse deduction where none was taken.
+c Cancel splitagi's per-spouse deduction where none was taken or
+c Mississippi adds it back (before 2017).
          seh=0d0
          ses=0d0
-         if(adjust.and.iyr.lt.1990.and.law.lt.2019) then
+         if(adjust.and.law.lt.2019.and.
+     &      (iyr.lt.1990.or.law.lt.2017)) then
             undo=.5d0
             if(law.eq.2017) undo=.33d0
             if(law.eq.2018) undo=.16d0
             seh=undo*c(209)
             ses=undo*c(210)
+c As in splitagi, 2011 and 2012 have their own amounts.
+            if(in(iyr,2011,2012)) then
+               seh=c(251)
+               ses=c(252)
+            endif
          endif
          call splitagi(agi,-seh,-ses,d,c,agih,agiw)
 c ms allows optimal assignment of exemp

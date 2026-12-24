@@ -904,11 +904,11 @@ c including AMT after nonrefundable credits.
       fedtax=fedtax+d(34)+d(42)
 c The subtraction is limited by the AGI phaseouts. Separate filers
 c use their full AGI and half the cap (OR-40 instructions, Table 4).
-      if(mst.eq.2.or.mst.eq.5.or.mst.eq.4.or.mst.eq.7) then
-         tabval=c(2)/2
-      else
-         tabval=c(2)
-      endif
+      tabval=c(2)
+c OR-40 rounds federal AGI before applying the doubled limits.
+      if(int(extnd(88)).eq.1) tabval=anint(cleanfagi(d,c)+1d-7)
+      if(mst.eq.2.or.mst.eq.5.or.mst.eq.4.or.mst.eq.7)
+     &   tabval=tabval/2
       fedlim=tablki(fedlima(1,1,law),6,tabval,d)/sep
       fedtax=twn(fedtax,0.0d0,fedlim)                
 
@@ -963,7 +963,7 @@ c Compare both choices with the subtraction for unused expenses.
 c OR-40 line 20, column S (single, including dependents, or
 c separate). Keep the schedule rate for v41. The printed tax
 c rounds each bracket's tax separately at the band midpoint.
-      if(extnd(88).eq.1d0.and.(mst.eq.1.or.sep.eq.2)
+      if(int(extnd(88)).eq.1.and.(mst.eq.1.or.sep.eq.2)
      &   .and.taxinc.lt.50000d0) then
          if(taxinc.lt.20d0) then
             midpt=10

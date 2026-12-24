@@ -279,7 +279,7 @@ c DEDUCTIONS
      & + (d(58)+d(59))*.25         
       if(law.eq.1985) stded=stded + (d(58)+d(59))*.5                      
       if(law.eq.1986) stded=stded + d(58)+d(59)
-      if(law.ge.2018.and.d(105).gt.0d0) stded=hidepstd(d,c,stded)
+      if(law.ge.1989.and.d(105).gt.0d0) stded=hidepstd(d,c,stded,law)
 
 c For tax years beginning after 1986, the zero bracket amount                   
 c has been replaced by the standard deduction                                   
@@ -649,14 +649,17 @@ c No nonrefundable credits on this path
       return
       end
 
-      double precision function hidepstd(d,c,full)
+      double precision function hidepstd(d,c,full,law)
       implicit double precision (a-h,o-z)
       dimension d(255),c(255)
-c HRS 235-2.4(a)(3), N-11 line 23 (2018-2025). Count wages and
-c signed business income less half the SE tax. Before 2021 c(37)
+c HRS 235-2.4(a), Act 13 of 1989. Before 2021 c(37)
 c includes nonprop, which can be a deductible IRA contribution.
       semp=d(17)+d(211)+d(214)+d(212)+d(215)
-      earned=d(11)+semp-.5d0*c(175)
+      earned=d(11)+semp
+c The SE deduction began in federal 1990. Preserve the existing
+c 2018-onward result even with an earlier option 79 federal year.
+      if(int(d(101)).ge.1990.or.law.ge.2018)
+     &   earned=earned-.5d0*c(175)
       hidepstd=min(full,max(500d0,earned))
       return
       end
@@ -878,7 +881,7 @@ c disability exemption is exclusive of other exemptions
 
 c DEDUCTIONS                                                                    
       stded=std(mrate,law)
-      if(d(105).gt.0d0) stded=hidepstd(d,c,stded)
+      if(d(105).gt.0d0) stded=hidepstd(d,c,stded,law)
 
       fedagi=hifagi(d,c,law)
       phfagi=filing(mrate,100000.,200000.,150000.,100000.)

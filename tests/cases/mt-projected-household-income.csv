@@ -1,4 +1,36 @@
-taxsimid,year,state,mstat,page,pwages,proptax,opt1,opt1v,idtl
-# Issue #1145. Row 1 applies projected Montana 2030 law to a 2025 return.
-1,2025,27,1,70,45000,5000,79,5,2
-2,2025,27,1,70,45000,5000,0,0,2
+taxsimid,year,state,mstat,page,sage,pwages,swages,rentpaid,proptax,mtr,opt1,opt1v,opt2,opt2v,idtl
+# Montana's property tax credit in projected years (#1145). v37 is the credit.
+# 2030 law is 2025 law times f = 3.10173 * 1.03**4 / 3.01137 = 1.1592811382.
+# Household income y in 2025 dollars is income / f. The credit in 2025 dollars is
+# min($1,150, property tax + 15% of rent - rate * (y - $12,600)) * share, times f.
+# Row 1: y = 45,000 / f = 38,817.16, share .3. Property tax is 4,313.02 and
+# .05 * 26,217.16 = 1,310.86, so the cap applies: 1,150 * .3 * f = 399.95.
+# Tax before credits is 690.36, so siitax = 290.41.
+1,2025,27,1,70,0,45000,0,0,5000,0,79,5,0,0,2
+# Row 2: 2025 law, income at the $45,000 limit. No credit.
+2,2025,27,1,70,0,45000,0,0,5000,0,0,0,0,0,2
+# The $45,000 limit is 52,167.6512 in 2030. Below it 1,150 * .1 * f = 133.32, above it 0.
+# One more cent of wages (srate) loses the whole credit in row 10.
+10,2025,27,1,70,0,52167.65,0,0,5000,0,79,5,0,0,2
+11,2025,27,1,70,0,52167.66,0,0,5000,0,79,5,0,0,2
+# Option 88 rounds income to 52,167 (133.32), then 52,168 (0).
+12,2025,27,1,70,0,52167.49,0,0,5000,0,79,5,88,1,2
+13,2025,27,1,70,0,52167.50,0,0,5000,0,79,5,88,1,2
+# The $40,001 band starts at 46,372.4048: share .3 gives 399.95, .2 gives 266.63.
+14,2025,27,1,70,0,46372.40,0,0,5000,0,79,5,0,0,2
+15,2025,27,1,70,0,46372.41,0,0,5000,0,79,5,0,0,2
+16,2025,27,1,70,0,46372.49,0,0,5000,0,79,5,88,1,2
+17,2025,27,1,70,0,46372.50,0,0,5000,0,79,5,88,1,2
+# The reduction rate goes from .045 to .048 at y - 12,600 = 11,000, income 27,359.0349.
+# 12,600 * f = 14,606.94. Row 18: 1,000 - .045 * 12,752.09 = 426.16.
+# Row 19: 1,000 - .048 * 12,752.10 = 387.90.
+18,2025,27,1,70,0,27359.03,0,0,1000,0,79,5,0,0,2
+19,2025,27,1,70,0,27359.04,0,0,1000,0,79,5,0,0,2
+# Rent is divided too: y - 12,600 = 4,652.07, rate .024.
+# 1,200 - .024 * (20,000 - 14,606.94) = 1,070.57.
+20,2025,27,1,70,0,20000,0,8000,0,0,79,5,0,0,2
+# Control, 2025 law: 1,200 - .035 * 7,400 = 941.
+21,2025,27,1,70,0,20000,0,8000,0,0,0,0,0,0,2
+# Nobody is 62: no credit. Row 23 is a joint return with a spouse of 62: 399.95.
+22,2025,27,1,61,0,45000,0,0,5000,0,79,5,0,0,2
+23,2025,27,2,40,62,25000,20000,0,5000,0,79,5,0,0,2

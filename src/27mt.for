@@ -948,14 +948,20 @@ c lower rate on gains less than brk1.
       endif
       taxbc=taxord+cgtax
 c Property/Rent Credit (Schedule 2EC)
+c In a projected year d(159) and d(160) are in 2025 dollars, like the
+c limits and d51. statax set hy and rent before it divided them.
+      hy=d(159)
+      rent=d(160)
       isold=d(205).ge.62.or.d(206).ge.62.or.d(9).gt.0
-      hyform=hy
+c Leave out TAXSIM's $.001 dividend.
+      hyc=hy-eicdiv()/stflate(d)
+      hyform=wcent(hyc,d)
 c Only the form rounds income before selecting the bands.
-      if(int(extnd(88)).gt.0) hyform=wdollar(hy,d)
+      if(int(extnd(88)).gt.0) hyform=wdollar(hyc,d)
       pcred=0d0
       if(isold.and.hyform.lt.45000d0) then
          hirate=tablk(hirt,12,hyform-12600d0,d)
-         hinet=hirate*max(0d0,wcent(hy-12600d0,d))
+         hinet=hirate*max(0d0,wcent(hyc-12600d0,d))
 c The federal standard deduction trial clears d(51).
          ptax=d51+.15*rent
          precrd=max(0d0,min(ptax-hinet,1150d0))

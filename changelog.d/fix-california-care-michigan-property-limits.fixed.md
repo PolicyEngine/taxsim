@@ -1,1 +1,1 @@
-Include income exactly at the limit in the California care credit bands (2000–2025), the Michigan property tax credit phase-out (1982–2025) and the 1996–2020 Michigan percentages for people of 65 or older.
+Include income exactly at the limit in the California care credit bands (2000–2025), the Michigan property tax credit phase-out (1982–2025) and the 1996–2020 Michigan percentages for people of 65 or older, and keep Michigan's property tax credit for homeowners of 65 or older up to the $60,000 limit in 2018–2020.

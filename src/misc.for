@@ -55,10 +55,13 @@
                tlitt= 62.+(agix-18561)*.093    
             endif                       
          else                        
-            if(agix.le.22125.d0) then
+c The rows hold whole dollars: 25,800.49 is still in the last row
+c before the jump.
+            rowagi=dint(agix+.5d0)
+            if(rowagi.le.22125.d0) then
                tlitt=0
-            elseif(agix.le.26000.d0) then
-               istep=2+int(ceiling(max(0d0,agix-22200.d0)/100.d0))
+            elseif(rowagi.le.26000.d0) then
+               istep=2+int(ceiling(max(0d0,rowagi-22200.d0)/100.d0))
                tlitt=tlo21h2(istep)
             endif
          endif                   

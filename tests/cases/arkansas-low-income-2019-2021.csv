@@ -22,3 +22,10 @@ taxsimid,year,state,mstat,page,sage,depx,age1,age2,pwages,pensions,idtl,opt1,opt
 # The ends of the two tables: 894 - 104 = 790 at 30,800, and 913 - 116 = 797 at 31,300.
 10,2019,4,2,40,40,2,5,8,30800,0,2,0,0
 11,2020,4,2,40,40,2,5,8,31300,0,2,0,0
+# The rows hold whole dollars, so 49 cents over the jump still take the lower side: 157.05, 137.05 and 417.
+12,2019,4,2,40,40,2,5,8,27000.49,0,2,0,0
+13,2020,4,2,40,40,2,5,8,27300.49,0,2,0,0
+14,2021,4,1,40,0,2,5,8,25800.49,0,2,0,0
+# From 50 cents the income is the next dollar: 450 + .11687 x (27000.50 - 27001) - 104 = 345.94, and 616.
+15,2019,4,2,40,40,2,5,8,27000.50,0,2,0,0
+16,2021,4,1,40,0,2,5,8,25800.50,0,2,0,0

@@ -119,7 +119,12 @@ c indexing covers everything.
       if(law.ge.1992.and.law.le.2012)phas92=100000.*aif92(law)/sep              
 c AGI                                                                           
       agi=c(2)-d(22)                                                
-      if(law.le.1980)agi=agi+divexc(d,c,int(d(101)))
+c The exclusion to add back is the federal year's. With option 49 at
+c 14, which leaves interest out of the federal return, stay with the
+c state year's.
+      iexyr=int(d(101))
+      if(int(extnd(49)).eq.14) iexyr=law
+      if(law.le.1980)agi=agi+divexc(d,c,iexyr)
       if(law.ge.1982.and.law.le.1986) agi=agi+c(32)  
 c     federal tax deduction is only for withholding and estimated               
 c     tax payments; don't include credits for this reason                       

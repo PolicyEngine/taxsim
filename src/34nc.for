@@ -335,35 +335,33 @@ c c(68) at two, so count the exemptions the return claims.
         if(int(d(2)).eq.2.and.d(101).ge.1987d0)
      &     exn=max(0d0,exn-extnd(74))
         if(law.ge.1990.and.law.le.1994) then                                    
-c G.S. 105-134.6(c)(4) phases out the federal inflation increase
-c with the exemption. Keep the old figures before federal 1989
-c and when option 14 alone switches off the exemption.
+c G.S. 105-134.6(c)(4) adds back the inflation in the federal
+c exemption, its amount over $2,000, cut like the exemption the
+c return claims (S.L. 1991-689, sec. 254, from 1991). It is the
+c federal year's. Before federal 1989 keep the state year's amount.
            iyr = int(d(101))
            exemp = exn*xemp(law)
-           if(iyr.ge.1989.and.
-     &        (iyr.ne.law.or.extnd(14).ne.1d0)) then
+           if(iyr.ge.1989) then
               full = exem(iyr)
               addback = max(0d0,full-2000d0)
               exemp = exn*addback
-              if(full.gt.0d0.and.exn*full.gt.c(83))
-     &           exemp = addback*c(83)/full
+              if(exn*full.gt.c(83)) exemp = addback*c(83)/full
            endif
         elseif(law.ge.1995.and.law.le.2013) then                                
 c exemptions with federal AGI less than phaseout (Worksheet A)                  
 c Through 2011 G.S. 105-134.6(c)(4a) adds back the inflation in the
-c federal exemption, less a set amount below the income limit.
-c With option 79 the inflation is the federal year's, over $2,000.
+c federal exemption, its amount over $2,000, less $250 in 1995 and
+c $500 from 1996 below the income limit. It is the federal year's.
            iyr = int(d(101))
            addlow = xexemp(law,1)
            addback = xexemp(law,2)
-           if(law.le.2011.and.iyr.ne.law) then
-              full = 0d0
-              if(iyr.ge.1987) full = exem(iyr)
+           full = 0d0
+           if(iyr.ge.1987) full = exem(iyr)
+           if(law.le.2011) then
               cut = addback-addlow
               addback = max(0d0,full-2000d0)
               addlow = max(0d0,addback-cut)
            endif
-           exemp = exn*addlow
 c NC phaseout                                                                   
 c D-401 gives surviving spouses the joint limit.
            exmphl=filing(mst,60000.,100000.,80000.,50000.)
@@ -374,22 +372,15 @@ c (S.L. 1995-42) and "up to" it from 2012 (S.L. 2011-145, 31A.1(c)).
            else
               overlim=overcent(cleanfagi(d,c),exmphl)
            endif
-           if(overlim) then
-c exemptions with federal AGI greater than phaseout (Worksheet B)               
-              exemp = exn*addback
-c Scale the add-back by the federal exemption left after phaseout.
+c exemptions with federal AGI greater than phaseout (Worksheet B)
+           if(overlim) addlow = addback
+           exemp = exn*addlow
+c Scale the add-back by the federal exemption the return claims,
+c after the federal phaseout, or none with option 14.
 c From 2012 G.S. 105-134.6(a1) gives the listed amount in full
 c (S.L. 2011-145, 31A.1(c) and (f)), whatever the federal phaseout.
-              if(iyr.ge.1987.and.law.le.2011.and.
-     &           (law.ne.2010.or.iyr.ne.2010)) then
-                 full = exem(iyr)
-                 if(full.eq.0.d0) then
-                    exemp = 0.d0
-                 elseif(exn*full.gt.c(83)) then
-                    exemp = addback*c(83)/full
-                 endif
-              endif
-           endif                                                                
+           if(law.le.2011.and.exn*full.gt.c(83))
+     &        exemp = addlow*c(83)/full
         endif                                                                   
 c deduc - additions to a federal taxable income                                 
 c because of difference in ded and exp                                          
@@ -515,20 +506,23 @@ c flat 5.8% rate for 2014 and 5.75% rate for 2015 and 2016,5.499% for 2017
         endif                                                                   
       endif                                                                     
                                                                                 
-c income tax surtax -- 2009-2010                                                
-      if(law.ge.2009.and.law.le.2010) then                                      
-        if(mst.eq.1) then                                                       
-          if(taxinc.gt.60000.and.taxinc.le.150000) statax = 1.02*statax         
-          if(taxinc.gt.150000) statax = 1.03*statax                             
-        else if(mst.eq.4.or.mst.eq.7) then                                      
-          if(taxinc.gt.80000.and.taxinc.le.200000) statax = 1.02*statax         
-          if(taxinc.gt.200000) statax = 1.03*statax                             
-        else                                                                    
-          if(taxinc.gt.100000.d0/sep.and.taxinc.le.250000.d0/sep)               
-     &    statax = 1.02*statax                                                  
-          if(taxinc.gt.250000.d0/sep) statax = 1.03*statax                      
-        endif                                                                   
-      endif                                                                     
+c Income tax surtax, 2009-2010. G.S. 105-134.2A (S.L. 2009-451,
+c 27A.1(b)) starts each rate over its limit. Leave out TAXSIM's
+c $.001 dividend. D-400 line 13 is in whole dollars.
+      if(law.ge.2009.and.law.le.2010) then
+        tested = taxinc-agimill(int(d(101)))
+        if(int(extnd(88)).gt.0) then
+          tested = wdollar(tested,d)
+        else
+          tested = wcent(tested,d)
+        endif
+        start = filing(mst,60000.,100000.,80000.,50000.)
+        if(tested.gt.2.5d0*start) then
+          statax = 1.03*statax
+        elseif(tested.gt.start) then
+          statax = 1.02*statax
+        endif
+      endif
       taxbc = statax
 c Credits                                                                       
       credit = 0.                                                               

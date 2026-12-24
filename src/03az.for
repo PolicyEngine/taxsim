@@ -392,45 +392,49 @@ c Credit For Increased Excise Taxes  2001+  refunadable
       credit = pcred+rcred+excise
          
       statax = statax-credit
-c 2023 ch. 147 sec. 3(A) and (N)(4). Use this return's income
-c for 2021, with no fallback to 2020 or 2019.
+c 2023 Laws ch. 147 sec. 3(A), (D), (E) and (N)(4). The rebate asks
+c for a 2021 dependent credit, and $1 of tax after all credits in
+c 2021, 2020 or 2019. This return's income and filing status stand
+c in for those of each year.
       if((law.eq.2021.or.law.eq.2023).and.d(105).le.0) then
-         due=statax
-         duecr=ctc
-c 2023 Laws ch. 147 sec. 3(D)-(E). Count up to three dependents,
-c youngest group first, at their 2021 ages. Exclude later births
-c where known. Otherwise assume the same dependents in both years.
-         if(law.eq.2023) then
+         due=0d0
+         payout=0d0
+         do iy=2021,2019,-1
+c Use ages in year iy. Exclude later births where known. Otherwise
+c assume the same dependents in every year.
+            lag=law-iy
             newborn=0
-            if(agevars) newborn=ndeplt(2,d)
-            nchild=nchild-newborn
-            nyoung=ndeplt(19,d)-newborn
+            if(agevars) newborn=ndeplt(lag,d)
+            nchild=int(d(8))-newborn
+            if(lag.gt.0) nyoung=ndeplt(17+lag,d)-newborn
+c Without a dependent this parent had another filing status.
+            if(wide.and.mst.ne.2.and.nchild.le.0) exit
+            ctciy=(100d0*nyoung+25d0*(nchild-nyoung))*share
+            if(filed) ctciy=anint(ctciy)
+c Count up to three dependents of 2021, youngest group first.
+            if(iy.eq.2021.and.ctciy.gt.0d0)
+     &         payout=100*min(3,nchild)+150*min(3,nchild,nyoung)
 
-            std21=std(2021)
-            if(mst.eq.2) std21=2d0*std21
-            if(mst.eq.4.or.mst.eq.7) std21=zbrack(3,2021)
-            ti21=max(0d0,agi-max(std21+.25d0*c(23),xitded))
-            if(filed) ti21=anint(max(0d0,ti21-bump)+tol)
-            call azrates(2021,wide,filed,ti21,due,rt21)
-            if(filed) due=anint(due)
-            duecr=(100d0*nyoung+25d0*(nchild-nyoung))*share
-            if(filed) duecr=anint(duecr)
+            stdiy=std(iy)
+            if(mst.eq.2) stdiy=2d0*stdiy
+            if(mst.eq.4.or.mst.eq.7) stdiy=zbrack(3,iy)
+            tiiy=max(0d0,agi-bump-max(stdiy+.25d0*c(23),xitded))
+            if(filed) tiiy=wdollar(tiiy,d)
+            call azrates(iy,wide,filed,tiiy,taxiy,rtiy)
+            if(filed) taxiy=anint(taxiy)
 
-c Later births also affect the family and excise credits.
             if(mst.eq.2) fagi=fag98m(itwn(nchild,1,4))
             if(mst.eq.4.or.mst.eq.7) fagi=fag98h(itwn(nchild,1,5))
-            famc21=0d0
-            if(famagi.le.fagi+tol)
-     &         famc21=min(famlim,(nchild+filers)*40d0)
-            exc21=0d0
-            if(fedagi.le.12500*numb+tol)
-     &         exc21=min(25d0*(d(7)+nchild),100d0)
-            due=max(0d0,due-solcrd-famc21-duecr)-pcred-rcred-exc21
-         endif
-         if(anint(100d0*due).ge.100d0.and.duecr.gt.0d0) then
-            rebate=100*min(3,nchild)+150*min(3,nchild,nyoung)
-            rebate=rebatef(rebate,law,2021,2023)
-         endif
+            famiy=0d0
+            if(wcent(famagi,d).le.fagi)
+     &         famiy=min(famlim,(nchild+filers)*40d0)
+            exciy=0d0
+            if(wcent(fedagi,d).le.12500*numb)
+     &         exciy=min(25d0*(d(7)+nchild),100d0)
+            due=max(due,max(0d0,taxiy-solcrd-famiy-ctciy)
+     &                  -pcred-rcred-exciy)
+         enddo
+         if(wcent(due,d).ge.1d0) rebate=rebatef(payout,law,2021,2023)
       endif
       statax=statax-rebate
       credit = credit + famcr + ctc+rebate
@@ -511,10 +515,13 @@ c Individual ages distinguish ages 13-16 from 17.
       young=merge(125d0,100d0,law.ge.2026)
       amount=young*nyoung+25d0*(d(8)-nyoung)
       excess=fedagi-200000d0*max(1d0,d(7))
+      cents=anint(100d0*rndup(excess))
       if(int(extnd(88)).eq.1) excess=excess-tol
       steps=ceil(max(0d0,excess)/1000d0)
-c A.R.S. 43-1073.01(C) ends even the smooth credit after $19,000.
-      if(anint(100d0*excess).gt.1.9d6) steps=20d0
+c A.R.S. 43-1073.01(C) ends even the smooth credit after $19,000,
+c counted in whole cents.
+      steps=min(steps,19d0)
+      if(cents.gt.1.9d6) steps=20d0
       pct=max(0d0,100d0-5d0*steps)
       share=pct/100d0
       ctc=amount*pct/100d0

@@ -159,9 +159,11 @@ c and refunds count in 1990. Neither is an input. Report zero
 c for the federal deduction in the verbose calculation too.
       if(law.eq.1990) then
          fedtax=0d0
-      else if(in(law,1987,1989)) then
-c KRS 141.010(8): c(70) is already the additional minimum tax.
-         fedtax=max(0d0,c(1)-c(175)-c(70))
+      else if(law.le.1989) then
+c KRS 141.010(8) allows only tax on section 63 taxable income.
+c Leave out minimum tax, c(63) and c(70), and net investment
+c tax, c(173). c(1) doesn't hold self-employment tax.
+         fedtax=max(0d0,c(1)-c(63)-c(70)-c(173))
       else
          fedtax=max(0.0d0,c(1)-c(175)-
      &      max(0.0d0,c(70)-c(28)))
@@ -258,14 +260,18 @@ c Use splitagi's ownership estimate (55 is not an age test).
          retexc=exclh+excls
       endif
       agi = agi-retexc
-c 1987-1989 KY gives a 60% exclusion for long term capital gains                
+c Kentucky left out 50% of a net long-term gain in 1977 and 60%
+c in 1978-89 (former IRC 1202). Federal AGI through 1986 leaves
+c out the federal year's share, so take only the difference.
       cgexc=0d0
-      if(law.ge.1987.and.law.le.1989.and.c(6).gt.0) then                   
+      if(law.le.1989.and.c(6).gt.0) then
+        cgpct=merge(.5d0,.6d0,law.le.1977)
+        if(iyr.le.1986) cgpct=cgpct-merge(.5d0,.6d0,iyr.le.1977)
 c Former IRC 1202 nets short-term losses. NLaw restores
 c inputs omitted federally by option 49.
         gainlt=merge(0d0,d(70),i49.eq.70)
         gainst=merge(0d0,d(68),i49.eq.68)
-        cgexc=.6d0*max(0d0,min(gainlt,gainlt+gainst))
+        cgexc=cgpct*max(0d0,min(gainlt,gainlt+gainst))
         agi=agi-cgexc
       endif                  
 c Deductions                                                                    
@@ -348,6 +354,9 @@ c excess in the federal 2009 household total (issue 479).
 c Schedule M has already removed taxable benefits. Do not
 c add them to pensions and subtract them again in each column.
          if(law.ge.1984) cc(79)=0d0
+c Federal AGI leaves out half of self-employment tax from 1990.
+c Before then splitagi must not take it off a spouse's column.
+         if(iyr.lt.1990) cc(209:210)=0d0
          call splitagi(agi,exclh,excls,dd,cc,agih,agiw)
       endif
 
@@ -440,7 +449,8 @@ c Security enters and leaves AGI only through 2003 (2004 uses exss).
         endif
         if(law.le.1989) scale=scale+fedtax+divexc
         if(law.eq.1985) scale=scale+abs(excli)
-        if(law.ge.1987) scale=scale+max(d(29),0d0)+cgexc
+        if(law.ge.1987) scale=scale+max(d(29),0d0)
+        scale=scale+abs(cgexc)
         if(law.ge.1990) scale=scale+abs(addit)+abs(subtra)
         scale=scale+abs(retexc)
 c The credit uses AGI. Only the bracket uses the deduction

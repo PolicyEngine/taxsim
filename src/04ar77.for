@@ -362,6 +362,19 @@ c AR doesn't have 1/3 and 2/3 decreasing of "reduce" in 2006-2008
          endif
          taxinh=max(0.0d0,agih-dedh)                                             
          taxinw=max(0.0d0,agiw-dedw)
+c Both without the dividend marker, shares of the deduction included,
+c to choose the 2015 and 2016 rows.
+         bump=armill(d)
+         baseh=agih-bump/2
+         basew=agiw-bump/2
+         if(xitded.gt.stded.and.agi.gt.bump) then
+            frac=baseh/(agi-bump)
+            if(mrh.eq.1) frac=anint(100d0*frac)/100d0
+            dedh=xitded*frac
+            dedw=xitded*(1d0-frac)
+         endif
+         baseh=max(0d0,baseh-dedh)
+         basew=max(0d0,basew-dedw)
       endif
       do 999 i=1,6                                                              
       do 998 j=1,2                                                              
@@ -462,12 +475,12 @@ c For taxpayers who take itemized deductions before 1998
            statax = min(statax,stath+statw)                                     
         endif                     
       else if(law.eq.2015) then
-c Choose the row without the dividend marker. Spouses share it.
+c Choose the row without the dividend marker.
         bump=armill(d)
         call arbracket(tab15t,6,taxinc,taxinc-bump,d,statax,rt)
         if(mst.eq.2.and.agi.gt.0) then                                          
-           call arbracket(tab15t,6,taxinh,taxinh-bump/2,d,stath,rth)
-           call arbracket(tab15t,6,taxinw,taxinw-bump/2,d,statw,rtw)
+           call arbracket(tab15t,6,taxinh,baseh,d,stath,rth)
+           call arbracket(tab15t,6,taxinw,basew,d,statw,rtw)
            call pickrt(rt,rth,rtw,statax,stath+statw)
            statax = min(statax,stath+statw)                                     
         endif                                                                   
@@ -475,8 +488,8 @@ c Choose the row without the dividend marker. Spouses share it.
         bump=armill(d)
         call arbracket(tab16t,12,taxinc,taxinc-bump,d,statax,rt)
         if(mst.eq.2.and.agi.gt.0) then                                          
-           call arbracket(tab16t,12,taxinh,taxinh-bump/2,d,stath,rth)
-           call arbracket(tab16t,12,taxinw,taxinw-bump/2,d,statw,rtw)
+           call arbracket(tab16t,12,taxinh,baseh,d,stath,rth)
+           call arbracket(tab16t,12,taxinw,basew,d,statw,rtw)
            call pickrt(rt,rth,rtw,statax,stath+statw)
            statax = min(statax,stath+statw)                                     
         endif                                                                   

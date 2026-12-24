@@ -445,11 +445,9 @@ c taxable income before choosing a rate or recapture bracket.
      &+pension-penexc+capgn+c(8)-c(14)
      &+d(211)+d(212)+d(214)+d(215)
 c Federal Schedule E includes S corporation income from 1987 on. Add
-c it when option 79 pairs an earlier federal year, or option 49 left
-c it out, as artax does through 2020.
+c it when option 79 pairs an earlier federal year.
       scorp=0d0
-      if(d(101).lt.1987.or.(int(extnd(49)).eq.213.and.
-     &   extnd(86).le.0d0)) scorp=d(213)
+      if(d(101).lt.1987) scorp=d(213)
       agi=agi+scorp
       if(law.ge.2018) then 
          if(law.ne.2021) agi=agi+d(82)

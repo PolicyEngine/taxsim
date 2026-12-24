@@ -554,11 +554,11 @@ c  Low Income Credit for Single Taxpayers
         else                                                                    
           ycr = ylowh(dx2,law) + xtra(law)*allow                                
         endif                                                                   
-c tapenade eq should be le??                                                    
-c      else if(c(52).eq.0.and.(law.ge.1987.and.law.le.2017)                
-c     &.and.c(3)-stded.gt.0.and.d(105).gt.0) then                       
-      else if(c(52).le.0.and.(law.ge.1987.and.law.le.2017)                 
-     &.and.c(3)-stded.gt.0.and.d(105).gt.0) then                        
+      else if(d(105).gt.0.and.in(law,1987,2017)
+     &        .and.wcent(c(52),d).le.0d0
+     &        .and.wcent(c(3)-stded,d).gt.0d0) then
+c The credit uses a different income. Keep the filer's bracket.
+       filerate=rt
        if(law.eq.1987) then                                                     
         call look(tab87,c(3)-stded,3,n,ycr,1.0d00,-d(2),rt,d)        
        else if(law.ge.1988.and.law.le.1999) then                                
@@ -582,15 +582,9 @@ c     &.and.c(3)-stded.gt.0.and.d(105).gt.0) then
        else if(law.ge.2022) then
         call look(tab22,c(3)-stded,6,n,ycr,1.0d0,-d(2),rt,d)
        endif                                                                    
-c This lookup only sets v41. It keeps the rate in 2000's table,
-c which is wrong after 2000.
-       if(law.gt.2000) then
-        call look(tab00,c(3)-stded,3,n,tmp,1.0d0,-d(2),rt,d)
-       endif
-c Calculation of eligibility of the low income credit:
-c the credit is not allowable if federal agi exceeds                            
-c the federal minimum income requirements                                       
-       if(c(2).gt.c(3) + exem(law)*d(7)) ycr = 0.                  
+       rt=filerate
+c Test the federal filing limit without the dividend marker.
+       if(wcent(cleanfagi(d,c),d).gt.c(3)+exem(law)*d(7)) ycr=0d0
       endif 
       credit = credit + chcr + polcr                                            
       statax=max(0.0d0,statax-credit)

@@ -94,7 +94,7 @@ c nts,hymax*,
      & statxa,statxb,statxc,taxbin,rnt
       dimension d(255), c(255)                                          
       integer s, sep                                                            
-      logical in,netbiz
+      logical in,netbiz,keep
       double precision macare
       double precision blind, bus, ch, fica, rnt, scred, ntscr                  
       double precision ntsr, licrr,loss1,loss2                                  
@@ -647,7 +647,7 @@ c can receive credits: No Tax Status or Limited Income Credit
 
 c Massachusetts AGI
       bankadd=min(d(14),bnkintded)
-      if(in(law,1984,1995).and.s.ne.0) then
+      if(in(law,1985,1995).and.s.ne.0) then
 c Include Part A interest and dividends, less up to $1,000 of net
 c capital loss, cfd (1973 c. 723 s. 2, 1986 c. 488 s. 27).
 c Through 1988 binc has already lost deductions and exemptions.
@@ -680,8 +680,6 @@ c no tax status determination and sales tax credit
 c Compare whole cents, without TAXSIM's .001 dividend, so income
 c at a limit doesn't exceed it (section 5(a)).
          testagi=wcent(agi-eicdiv(),d)
-c 1996-98 keep the earlier test until their tax is corrected too.
-         if(in(law,1996,1998)) testagi=agi
          ntsr=nts(law,s)
          licrr=14000d0
          if(s.eq.2) then
@@ -697,14 +695,21 @@ c 1996-98 keep the earlier test until their tax is corrected too.
                endif
             endif
          endif
+c 1984 and 1996-98 keep the earlier test until their tax is
+c corrected too. So do couples exactly at the limit in 2002 and
+c 2005, until add is corrected for those years.
+         keep=law.eq.1984.or.in(law,1996,1998)
+         if((law.eq.2002.or.law.eq.2005).and.mst.eq.2)
+     &      keep=abs(testagi-licrr).lt..005d0
+         if(keep) testagi=agi
 c Before 1987 tax could not reduce income below the floor.
 c Subtract 1d-7 from the credit so half cents of tax round up.
          if(testagi.le.ntsr) then
             ntscr=pretax
+         else if(keep) then
+            if(testagi.le.licrr) txcr=max(0d0,pretax-.1*(testagi-ntsr))
          else if(law.le.1986) then
             txcr=max(0d0,pretax-(testagi-ntsr)-1d-7)
-         else if(testagi.le.licrr.and.in(law,1996,1998)) then
-            txcr=max(0d0,pretax-.1*(testagi-ntsr))
          else if(testagi.le.licrr) then
             txcr=max(0d0,pretax-.1d0*(testagi-ntsr)-1d-7)
          endif

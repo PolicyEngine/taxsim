@@ -40,7 +40,7 @@
       dimension dedbf(2019:2022)
       data dedbf/2*.25d0,.5d0,.75d0/
       integer sep                                                               
-      logical in,sepcmb,dependent
+      logical in,sepcmb,dependent,compare
       dimension qbifrac(2019:2024)
       data qbifrac/.25,.25,.5,.75,.75,.75/
       data exyr/21*.0898,3*.0853,.0853d0/                                               
@@ -389,6 +389,7 @@ c spouses use the same method. Round line 24 under option 88.
       else if(law.ge.1998.and.law.le.2018) then                                 
         call look(tab98,taxinc,9,n,statax,aif(law),0.0d0,rt,d)               
         if(agi.gt.0.and.mst.eq.2) then                                          
+          if(law.eq.2018) statj=statax
           call look(tab98,taxinh,9,n,stath,aif(law),0.0d0,rth,d)
           call look(tab98,taxinw,9,n,statw,aif(law),0.0d0,rtw,d)
         endif                                                                   
@@ -402,6 +403,8 @@ c spouses use the same method. Round line 24 under option 88.
       endif
 c Keep the joint rate on ties. For separate schedules use the
 c higher earner's rate, with the primary filer first on ties.
+      rtj=rt
+      stdj=stded
       if(agi.gt.0.and.mst.eq.2) then
          rts=merge(rth,rtw,agih.ge.agiw)
          if(stath+statw.lt.statax) then
@@ -524,54 +527,114 @@ c A head of household gets a second personal credit.
 c IA 6251 compares tentative tax with regular tax after credits.
       if(law.ge.2018) then
          regnet=max(0d0,statax-gcred)
-         if(law.le.2020) then
-            tentative=rat(law)*(alminy-exclnt)
-            if(sepcmb) then
-               call xmpalloc(xm,ndep,smgh,smgw,dcred)
-               allowed=min(statax,gcredh+gcredw+dcred)
-               if(tentative.gt.statax-allowed) then
-                  gcred=allowed
-                  regnet=statax-gcred
-               endif
+         if(law.le.2020) tentative=rat(law)*(alminy-exclnt)
+         if(mst.ne.2.or.agi.le.0d0) then
+            if(law.le.2020) then
+               alty=max(0d0,tentative-regnet)
+            else
+               alty=amt_ia(xitded,stded,taxinc,d(51),regnet,
+     &                     alt1(mst),alt2(mst),rat(law),room)
             endif
-            alty=max(0d0,tentative-regnet)
-         elseif(mst.ne.2.or.agi.le.0d0) then
-            alty=amt_ia(xitded,stded,taxinc,d(51),regnet,
-     &                  alt1(mst),alt2(mst),rat(law),room)
          else
-c In 2021-22 compare the two schedules after credits and AMT.
-            credj=min(statj,gcredh+gcredw+ndep*xm)
-            altyj=amt_ia(xitded,stded,taxinc,d(51),statj-credj,
-     &                   alt1(2),alt2(2),rat(law),room)
+c Compare the two schedules after credits and AMT. Each spouse on
+c the separate schedule fills in an IA 6251 (its instructions).
+            allcr=gcredh+gcredw+ndep*xm
             stdsep=stdedh+stdedw
-c IA 6251 line 1 (2021-22) uses the Schedule A line 24 ratio.
+            ptax=d(51)
+            prefh=0d0
+            prefw=0d0
+            if(law.le.2020) then
+c In 2018-19 the regular tax above can let one spouse itemize
+c alone. IA 1040 line 37: both do or neither does. Schedule A
+c divides the deduction by net income, to a tenth of a percent.
+               if(law.le.2019.and.agiw.gt.0d0) then
+                  share=max(0d0,agih/agi)
+                  if(int(extnd(88)).eq.1)
+     &               share=anint(1000d0*share)/1000d0
+                  dedh=stdedh
+                  dedw=stdedw
+                  if(xitded.gt.stdsep) then
+                     dedh=xitded*share
+                     dedw=xitded-dedh
+                  endif
+                  taxinh=max(0d0,agih-dedh-feddh-ptdedh)
+                  taxinw=max(0d0,agiw-dedw-feddw-ptdedw)
+                  if(law.eq.2018) then
+                     call look(tab98,taxinh,9,n,stath,
+     &                         aif(law),0d0,rth,d)
+                     call look(tab98,taxinw,9,n,statw,
+     &                         aif(law),0d0,rtw,d)
+                  else
+                     call look(tab19,taxinh,9,n,stath,
+     &                         aif(law),0d0,rth,d)
+                     call look(tab19,taxinw,9,n,statw,
+     &                         aif(law),0d0,rtw,d)
+                  endif
+               endif
+c IA 1040 line 39 prorates a lower alternate tax by net income.
+               if(altax.lt.stath+statw) then
+                  stath=max(0d0,altax*agih/agi)
+                  statw=max(0d0,altax-stath)
+               endif
+               if(altax.lt.statj) rtj=exyr(law)
+               statj=min(statj,altax)
+c The 2018 line 5 cut follows the deduction. The form has no line
+c for medical expenses, so the spouses' amounts leave them out.
+c The joint amount above still adds them back through 2019.
+               ptax=d(51)-cut
+               prefh=(c(97)+d(81))*min(1d0,max(0d0,agih/agi))
+               prefw=c(97)+d(81)-prefh
+            endif
+            credj=min(statj,allcr)
+            if(law.le.2020) then
+               altyj=max(0d0,tentative-(statj-credj))
+            else
+               altyj=amt_ia(xitded,stded,taxinc,d(51),statj-credj,
+     &                      alt1(2),alt2(2),rat(law),room)
+            endif
+c IA 6251 line 1 (2020-22) uses the Schedule A line 24 ratio.
+c The 2018-19 forms don't name one, so they use it too.
             ptaxh=0d0
-            if(xitded.gt.stdsep) ptaxh=d(51)*dedh/xitded
+            if(xitded.gt.stdsep) ptaxh=ptax*dedh/xitded
             gcredh=min(stath,gcredh)
             gcredw=min(statw,gcredw)
-            altyh=amt_ia(xitded,stdsep,taxinh,ptaxh,stath-gcredh,
-     &                   alt1(3),alt2(3),rat(law),roomh)
-            altyw=amt_ia(xitded,stdsep,taxinw,d(51)-ptaxh,
+            altyh=amt_ia(xitded,stdsep,taxinh+prefh,ptaxh,
+     &                   stath-gcredh,alt1(3),alt2(3),rat(law),roomh)
+            altyw=amt_ia(xitded,stdsep,taxinw+prefw,ptax-ptaxh,
      &                   statw-gcredw,alt1(3),alt2(3),rat(law),roomw)
 c Allocate dependents where regular tax still exceeds AMT.
             call xmpalloc(xm,ndep,roomh,roomw,usable)
             call xmpalloc(xm,ndep,stath-gcredh,statw-gcredw,dcred)
             creds=gcredh+gcredw+dcred
             altys=altyh+altyw+max(0d0,dcred-usable)
-c Keep the existing credit allocation when no AMT applies.
-            if(altyj.gt.0d0.or.altys.gt.0d0) then
-               if(stath+statw+altys-creds.lt.statj+altyj-credj) then
+c Keep the existing credit allocation when no AMT applies. The
+c CSV driver's .001 dividend gives a spouse with no income half of
+c it, so stay on the joint schedule within a tenth of a cent.
+            tie=0d0
+            if(law.ge.2021) then
+               compare=altyj.gt.0d0.or.altys.gt.0d0
+            else
+               compare=tentative.gt.max(0d0,statax-allcr).or.
+     &                 (altys.gt.0d0.and.statax.lt.statj)
+               tie=.001d0
+            endif
+            if(compare) then
+               if(stath+statw+altys-creds.lt.
+     &            statj+altyj-credj-tie) then
                   rt=merge(rth,rtw,agih.ge.agiw)
                   statax=stath+statw
                   gcred=creds
                   alty=altys
+                  if(law.eq.2019.or.law.eq.2020) stded=stdsep
                else
+                  if(law.le.2020) rt=rtj
                   statax=statj
                   gcred=credj
                   alty=altyj
+                  if(law.eq.2019.or.law.eq.2020) stded=stdj
                endif
                taxbc=statax
-            elseif(stath+statw.lt.statj) then
+            elseif(law.ge.2021.and.stath+statw.lt.statj) then
                rt=merge(rth,rtw,agih.ge.agiw)
             endif
          endif

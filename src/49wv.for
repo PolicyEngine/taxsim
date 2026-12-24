@@ -560,6 +560,9 @@ c under option 88/30. Smooth only within the eligible range.
             perc = .01*max(0.0d0,50-5*(fagi-fcp)/(300.d0/sep))
             famcrd = perc * statax
          endif
+c Section 11-21-22 bars federal AMT payers starting in 2009.
+c Restore federal dollars before rounding to cents.
+         if(law.ge.2009.and.c(70)*flate.ge..005d0) famcrd=0d0
          if(d(105).gt.0.d0) famcrd = 0.d0                                     
          statax = max(0.d0,statax - famcrd-chcr)
       endif
@@ -650,7 +653,8 @@ c portion (deduc1 less investment interest) at this payment.
       phrate=1d0
       if(fedyr.ge.2006.and.fedyr.le.2007) phrate=2d0/3
       if(fedyr.ge.2008.and.fedyr.le.2009) phrate=1d0/3
-      mst=int(d(2))
+c Section 68 gives surviving spouses the joint threshold.
+      mst=mstsurv(int(d(2)))
       select case(fedyr)
       case(1991:2009)
         start=phase(fedyr)/sep
@@ -1032,7 +1036,9 @@ c Child Care Credit
 
 c Family Tax Credit is a new credit in 2007                                     
       nexemp = min(8,int(c(68)))                                                  
-      if(statax.gt.0..and.nexemp.gt.0.and.d(105).lt.1) then                      
+c Section 11-21-22 bars those owing federal AMT in whole cents.
+      if(statax.gt.0..and.nexemp.gt.0.and.d(105).lt.1
+     &   .and.c(70)*flate.lt..005d0) then
          fcp = fcpa(nexemp,law)/sep                                     
          if(int(extnd(88)).ge.1) then
             excess=max(0d0,dnint(ftcagi+err)-fcp)

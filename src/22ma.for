@@ -199,6 +199,8 @@ c  'x' is  marital status binary variable
       if(law.ge.1985.and.(mst.ne.3.or.mst.ne.6))x=1.                            
 c Exemptions                                                                    
       txp=xmps(law) 
+c Separate filers first got the single amount in 1987 (1986 c. 488).
+      if(sep.eq.2.and.law.le.1986) txp=.5d0*txp
       if(mst.eq.2) then                                                         
         if(law.le.1986) then                                                    
 c G.L. c. 62, sec. 3B(b)(2)(A) includes self-employment
@@ -647,7 +649,11 @@ c State Tax on C income - long term capital gains income
         pretax=(statxa+statxb+statxc) * surtax(law)                             
       else                                                                      
         plain=statxa+statxb
-        if(binc.gt.60000.) statxb = surtax(law)*statxb                          
+c Keep the disputed surtax test on its previous income base.
+c The smaller exemption alone must not trigger tax on all wages.
+        btest=binc
+        if(sep.eq.2) btest=tbinc1-(exemp+txp)
+        if(btest.gt.60000d0) statxb=surtax(law)*statxb
         if(ainc.gt.60000.) statxa = surtax(law)*statxa                          
         pretax = statxa + statxb                                                
         pold=.10*aold

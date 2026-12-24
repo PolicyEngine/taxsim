@@ -30,6 +30,7 @@ taxsimid,year,state,mstat,page,sage,depx,age1,age2,pwages,swages,dividends,intre
 24,1984,22,1,40,0,0,0,0,20000,0,0,0,0,10000,2,88,1,0,0
 25,1984,22,1,40,0,0,0,0,20000,0,0,0,10000,-4000,2,0,0,0,0
 26,1984,22,1,40,0,0,0,0,20000,0,0,0,10000,-4000,2,88,1,0,0
+# Separate filers keep gains in Part A. Row 27 pays (20000 - 1340 - 1100) x .05 + 1000 = 1878.
 27,1984,22,6,40,0,0,0,0,20000,0,0,0,10000,0,2,0,0,0,0
 28,1984,22,6,40,0,0,0,0,20000,0,0,0,10000,0,2,88,1,0,0
 29,1984,22,1,40,0,0,0,0,2700,0,0,0,0,2000,2,0,0,0,0
@@ -40,6 +41,6 @@ taxsimid,year,state,mstat,page,sage,depx,age1,age2,pwages,swages,dividends,intre
 # The 7.5% surtax is in doubt for 1984. Row 33 is 1780 without it and 1913.50 with it. The earlier 2000 stays.
 33,1984,22,1,40,0,0,0,0,0,0,0,0,0,40000,2,0,0,0,0
 34,1984,22,1,40,0,0,0,0,0,0,0,0,0,40000,2,88,1,0,0
-# 1985 c. 593 s. 4. v32 counts dividends for separate filers too. Row 35 has 20000 + 3000 = 23000. The tax doesn't move.
+# 1985 c. 593 s. 4. v32 counts dividends for separate filers too. Row 35 has 20000 + 3000 = 23000. Tax is (20000 - 1340 - 1100) x .05 + 300 = 1178.
 35,1984,22,6,40,0,0,0,0,20000,0,3000,0,0,0,2,0,0,0,0
 36,1984,22,6,40,0,0,0,0,20000,0,3000,0,0,0,2,88,1,0,0

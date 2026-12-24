@@ -350,9 +350,10 @@ c 1999 c. 127 ss. 64, 376. A short-term loss comes off interest and
 c dividends, then off long-term gains. A long-term loss comes off
 c short-term gains, then off the rest of interest and dividends.
 c Long-term gains, gainc, are taxed apart from 1996 (1994 c. 195).
-c Without TAXSIM's .001 dividend, which can tip the cent. The 1d-6
-c left keeps half cents of tax rounding up.
-        divint=d(12)+d(14)-eicdiv()+1d-6
+c Without TAXSIM's .001 dividend, which can tip the cent. It is in
+c d(12) here even when option 49 leaves dividends out federally.
+        divint=d(12)+d(14)
+        if(.not.ispuf) divint=divint-.001d0
         gain=d(70)+d(18)
         sloss=max(0d0,-d(68))
         closs=max(0d0,-gain)
@@ -639,6 +640,14 @@ c State Tax on C income - long term capital gains income
       endif                                                                     
       if(law.ne.1984) then                                                      
         pretax=(statxa+statxb+statxc) * surtax(law)                             
+c An exact half cent of tax or of credit rounds up. Cents times
+c the rates end within ten decimals, so less than 1d-10 can't lift
+c an amount that is under a half cent.
+        half=1d-7
+        if(in(law,1996,1998)) then
+           half=4d-11+1d-15*pretax
+           if(pretax.gt.0d0) pretax=pretax+2d0*half
+        endif
       else                                                                      
         if(binc.gt.60000.) statxb = surtax(law)*statxb                          
         if(ainc.gt.60000.) statxa = surtax(law)*statxa                          
@@ -732,7 +741,7 @@ c Subtract 1d-7 from the credit so half cents of tax round up.
          else if(law.le.1986) then
             txcr=max(0d0,pretax-(testagi-ntsr)-1d-7)
          else if(testagi.le.licrr) then
-            txcr=max(0d0,pretax-.1d0*(testagi-ntsr)-1d-7)
+            txcr=max(0d0,pretax-.1d0*(testagi-ntsr)-half)
          endif
       endif
       taxbc=pretax

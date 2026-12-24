@@ -371,6 +371,8 @@ c taxable income twice, first without it. 1d-9 is for roundoff only.
       endif
 c     AGI                                                                       
       agi=c(2)                                                             
+c Keep the dividend marker out of the deduction and its limits.
+      if(law.le.1985) agi=cleanfagi(d,c)
       txp=d(7)                                                               
 c Keep the inputs for Form 1, EIC and Schedule H consistent.
 c nlaw restored the input omitted under option 49.
@@ -604,7 +606,7 @@ c fellowship isn't pay, and no self-employment tax comes off.
       if(law.le.1985.and.sep.eq.1) then
 c The bands use income in cents. By default the straight line for
 c each dependent uses unrounded income, up to its end at 12000.
-         wiagi=wcent(agi-agimill(int(d(101))),d)
+         wiagi=wcent(agi,d)
          y=wiagi
          if(int(extnd(88)).le.0.and.wiagi.lt.12000d0) y=agi
          depadd=tablki(dept79,9,y,d)
@@ -642,12 +644,11 @@ c Take steps for a person someone else can claim, in either mode.
         else if(mar.eq.2.and.nold.eq.1) then                                    
           lowinc=witab(m177,5,21,wiagi,idep,depadd,law,witol,sep)
         else if(mar.eq.2.and.nold.eq.2) then                                    
-          if(int(extnd(88)).eq.1) then
-            lowinc=witab(m277,9,25,wiagi,idep,depadd,law,witol,sep)
+c Both modes need each $100 band. The first starts at $7,200.
+          if(wiagi.lt.7200d0) then
+            lowinc=5700d0+d(8)*tablk(dept79,9,wiagi,d)
           else
-            lowinc=witab(m277(:,(/1,3,5,7,9,11,13,15,16,17,
-     &             18,19,21,22,23,24,25/)),9,17,wiagi,idep,
-     &             depadd,law,witol,sep)
+            lowinc=witab(m277,9,25,wiagi,idep,depadd,law,witol,sep)
           endif
         endif                                                                   
         if(d(105).gt.0d0) then
@@ -852,9 +853,9 @@ c 3. School Property Tax Credit
 c The School property tax/rent credit is 0 for 1999                             
       spcred = 0.d0                                                             
       if(law.eq.1978) then                                                      
-        if(d(160).gt.0.0d0) then                                             
+        if(wcent(d(160),d).gt.0d0) then
           spcred = 40.d0                                                        
-        else                                                                    
+        else if(wcent(d51,d).gt.0d0) then
 c WI Tax Bulletin 9 bases the 1978 credit on tax accrued.
           spcred = twn(.1*d51,40.0d0,100.0d0)
         endif                                                                   
@@ -1520,6 +1521,11 @@ c Either spouse may satisfy the positive earned-income test.
      &   (mst.ne.2.or.(d(206).lt.62.and.earns.le.stol))) pcred = 0.d0
       refcrd=pcred+earncrr          
       statax = statax - refcrd
+c Report each amount from its own unrounded value after tax.
+      if(law.le.1985) then
+        stded=wcent(stded,d)
+        taxinc=wcent(taxinc,d)
+      endif
       return                                                                    
       end                                                                       
 c Federally taxable Social Security when other income is y, by the

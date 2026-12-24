@@ -498,7 +498,15 @@ c The Hawaii capital gains tax on real estate is 7.25%
 c   CREDITS                                                                     
 c HRS 235-55.6(d). Apply the earned income test to each spouse.
       cexp=min(c(254),2400d0*min(2,ndepcare(d)))
-      if(law.le.1989) then
+      if(in(law,1982,1986)) then
+c HRS 235-55.6(a)(2), Act 25 (1982): one point less for each
+c $2,000 "(or fraction thereof)" of income over $10,000. Option
+c 88 takes whole points, on cents, as the CLI adds .001 of income.
+         points=max(0d0,(agi-10000d0)/2000d0)
+         if(int(extnd(88)).eq.1) points=
+     &      ceiling(anint(100d0*(max(agi,10000d0)-10000d0))/200000d0)
+         crate=.01d0*max(10d0,15d0-points)
+      else if(law.le.1989) then
          crate=.01*max(10.0d0,15.-max((agi-21000.)/2000.,0.0d0))
       else if(law.ge.1990.and.law.le.2015) then
          crate=.01*max(15.0d0,25.-max((agi-22000.)/2000.,0.0d0))
@@ -617,6 +625,10 @@ c the refundable credits, food/excise, renters and child care
       elseif(law.ge.2023) then 
         earncr=.4*c(59)
       endif
+c Through 1984 HRS 235-55.6(b) held the child care credit to the
+c tax less the other credits. Act 19 (1985) struck the limit.
+      if(in(law,1982,1984))
+     &   chcr=min(chcr,max(0d0,statax-gencr-exc-rcred))
       gcred=gencr+exc+foodcr+lowcr
       credref = gcred+rcred+chcr+earncr
 c No nonrefundable credits on this path

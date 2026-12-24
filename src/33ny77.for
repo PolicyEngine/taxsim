@@ -1901,8 +1901,7 @@ c        The limit is tested in whole cents.
          if(d(3).eq.2) then
             steps = max(0d0,ceil((c(2)-cphase-.01d0)/1000d0))
             if(int(extnd(88)).eq.1.and.kyr.ge.1997)
-     &         steps = phaseunits(anint(100d0*fbase)/100d0,cphase,
-     &                            1000d0,ftol)
+     &         steps = phaseunits(wcent(fbase,d),cphase,1000d0,ftol)
             flin8 = min(flin8,max(0d0,1000d0*nfed-50d0*steps))
          endif
       else if(in(law,2018,2023).and.numctc.gt.0) then
@@ -2118,8 +2117,9 @@ c Match the rate column for survivors mapped to household head.
          h=.false.
          j=.false.
       endif
-c IT-201-I pp. 52-57. Test the limits in whole cents, which drops
-c TAXSIM's $.001 dividend. rin includes both ends. At a shared
+c IT-201-I pp. 52-57. Test the limits in whole cents. That drops
+c TAXSIM's $.001 dividend, unless self-employment tax leaves the
+c income just under a half cent. rin includes both ends. At a shared
 c taxable income limit the first matching worksheet wins.
       agx=anint(agi*100d0+1d-4)/100d0
       tix=anint(taxinc*100d0+1d-4)/100d0

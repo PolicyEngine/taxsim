@@ -217,9 +217,8 @@ c head of household 1993: $3,800-24,000 (NE DOR bracket history)
      & 1.e20, 6.84d0/                                                           
       data tab14h/5600.d0,2.46d0,28800.d0,3.51d0,43000.d0,5.01d0,               
      & 1.e20, 6.84d0/                                                           
-c NE 77-2715.03 rounds each limit to $10. Single, joint, head.
-c Use twice the single third limit for joint in 2015 and
-c 2019-21 where the tax tables do not pin it down.
+c 77-2715.03(3) rounds each limit to $10. Single, joint, head, from
+c NE DOR, History of Individual Income Tax Rates by Brackets.
       data brackets/
      & 3050,18280,29460, 6090,36570,58920, 5690,29260,43680, ! 2015
      & 3060,18370,29590, 6120,36730,59180, 5710,29390,43880, ! 2016
@@ -227,7 +226,7 @@ c 2019-21 where the tax tables do not pin it down.
      & 3150,18880,30420, 6290,37770,60840, 5870,30210,45110, ! 2018
      & 3230,19330,31160, 6440,38680,62320, 6020,30940,46200, ! 2019
      & 3290,19700,31750, 6570,39410,63500, 6130,31530,47080, ! 2020
-     & 3340,19990,32210, 6660,39990,64420, 6220,31990,47760, ! 2021
+     & 3340,19990,32210, 6660,39990,64430, 6220,31990,47760, ! 2021
      & 9*0, ! 2022 keeps the indexed schedule
      & 3700,22170,35730, 7390,44350,71460, 6900,35480,52980/ ! 2023
       data tab24s/3900d0,2.46d0,23370d0,3.51d0,37670d0,5.01,
@@ -713,9 +712,10 @@ c cents. With option 88 compare whole dollars, as Form 1040N says,
 c with an exact half rounded up.
          fullss=.false.
          if(in(law,2015,2023)) then
-            fagi=cleanfagi(d,c)
-            if(int(extnd(88)).ne.0) fagi=anint(fagi+1d-7)
-            fullss=.not.overcent(fagi,ssax(merge(2,1,mst.eq.2),law))
+            sslimit=ssax(merge(2,1,mst.eq.2),law)
+            fullss=.not.overcent(cleanfagi(d,c),sslimit)
+            if(int(extnd(88)).ne.0)
+     &         fullss=wdollar(cleanfagi(d,c),d).le.sslimit
          endif
          if(in(law,2015,2020).and.fullss) agidec=agidec+c(79)
 c Social Security Income in agi for 2021+
@@ -952,6 +952,9 @@ c 1993+
                 tabs(1,1:3)=brackets(:,1,law)
                 tabj(1,1:3)=brackets(:,2,law)
                 tabh(1,1:3)=brackets(:,3,law)
+c Separate filers have the single limits. The tax below is half the
+c tax on twice their income. Half the joint limits can be $10 off.
+                if(sep.eq.2) tabj(1,1:3)=2*brackets(:,1,law)
              endif
              if(law.eq.2023) then
                 tabs(2,4)=6.64d0
@@ -1146,27 +1149,37 @@ c less) and the switch to the nonrefundable credit.
       refund=.false.
       if(in(law,1998,2023)) then
          careagi=cleanfagi(d,c)
+         refund=.not.overcent(careagi,29000d0)
 c The 1040N booklets from 2010 take whole dollars, a half up.
 c Those for 1998-2009 weren't found, so use whole cents.
          if(int(extnd(88)).ne.0) then
             if(law.ge.2010) then
-               careagi=anint(careagi+1d-7)
+               careagi=wdollar(careagi,d)
             else
                careagi=wcent(careagi,d)
             endif
+            refund=careagi.le.29000d0
          endif
          tol=childtol(d,c,law,.false.,0d0)
-         refund=.not.overcent(careagi,29000d0)
-         if(refund.and.sep.eq.1) then
-c c(254) already limits paid expenses to the lower earnings.
-            cap=merge(2400d0,3000d0,law.le.2002)
-            if(law.eq.2021) cap=8000d0
-            care=min(c(254),cap*min(2,nfedcare(d)))
 c Option 88 steps both percentages. Otherwise interpolate.
-            frac1=cdccrate(law,careagi,tol)
-            units=phaseunits(careagi,22000d0,1000d0,tol)
-            frac2=(100d0-10d0*units)/100d0
-            chcref=frac1*frac2*care
+         units=phaseunits(careagi,22000d0,1000d0,tol)
+         frac2=(100d0-10d0*units)/100d0
+         if(refund.and.law.le.2020) then
+c The law takes a share of the federal credit before the tax limit,
+c so use the federal year's rate and expenses with option 79 too.
+c c(204) is already zero on a separate federal return. c(73) holds
+c the federal rate from 1987. It was a flat 20% through 1981.
+            fedyr=int(d(101))
+            frac1=c(73)
+            if(int(extnd(88)).ne.0.or.fedyr.le.1986)
+     &         frac1=cdccrate(fedyr,careagi,tol)
+            if(fedyr.le.1981) frac1=.2d0
+            chcref=frac1*frac2*c(204)
+         elseif(refund.and.sep.eq.1) then
+c c(254) already limits paid expenses to the lower earnings.
+            cap=merge(8000d0,3000d0,law.eq.2021)
+            care=min(c(254),cap*min(2,nfedcare(d)))
+            chcref=cdccrate(law,careagi,tol)*frac2*care
          endif
       elseif(law.ge.2024) then
          numelig=ndeplt(6,d)

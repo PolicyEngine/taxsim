@@ -816,12 +816,14 @@ c Between cutoffs retain TAXSIM's interpolation and option 88.
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       dimension table(2,9),d(255),c(255)
-      flate=stflate(d)
-      units=100d0
-      if(int(extnd(88)).gt.0.and.law.ge.1997) units=1d0
-      agi=anint((cleanfagi(d,c)*flate+1d-6)*units)
+      logical dollar
+      dollar=int(extnd(88)).gt.0.and.law.ge.1997
+      agi=wcent(cleanfagi(d,c),d)
+      if(dollar) agi=wdollar(cleanfagi(d,c),d)
       do i=1,8
-         if(agi.eq.anint((table(1,i)*flate+1d-6)*units)) then
+         top=wcent(table(1,i),d)
+         if(dollar) top=wdollar(table(1,i),d)
+         if(agi.eq.top) then
             eldsnm=table(2,i)
             return
          endif

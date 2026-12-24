@@ -356,7 +356,7 @@ taxsimid,year,state,mstat,page,sage,depx,age1,pwages,proptax,charcash,mortgage,p
 # 77-2716.01(4), 1040N line 8. The whole income tax comes off, though the federal limit allows 10000 with property tax. 30000 - 7729.75 = 22270.25.
 271,2018,28,1,45,0,0,0,150000,6000,0,20000,0,0,2,0,0,0,0
 272,2018,28,1,45,0,0,0,150000,6000,0,20000,0,0,2,88,1,0,0
-# 2021 joint. 50000 - 16066.27 = 33933.73.
+# 2021 joint. 50000 - 16066.07 = 33933.93.
 273,2021,28,2,45,45,0,0,300000,0,0,40000,0,0,2,0,0,0,0
 274,2021,28,2,45,45,0,0,300000,0,0,40000,0,0,2,88,1,0,0
 # 2019 separate, federal limit 5000.

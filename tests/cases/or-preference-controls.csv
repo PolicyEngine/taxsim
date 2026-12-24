@@ -1,4 +1,5 @@
 taxsimid,year,state,mstat,page,sage,idtl,ltcg,mortgage,pwages,nonprop,intrec,otherprop,proptax,swages,ssemp,opt1,opt1v,ui
+# The 1979 amounts and srate below are before the 9% surplus refund.
 # Main / 0b364e8 / law. Inherited Oregon errors. ORS 316.037, 316.068 and 316.680.
 # Federal itemization precludes Oregon standard. siitax 4155 / 4125 / 4275.
 1,1977,38,1,40,0,2,80000,0,0,0,0,0,0,0,0,0,0,0

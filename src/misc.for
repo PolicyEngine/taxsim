@@ -1866,9 +1866,10 @@ c columns cost less, then report the higher column's, as look does.
 
       subroutine wagestep(d,fed)
 c Federal results with one cent less of the primary earner's wages,
-c as they are, and with one and two cents more. Rhode Island and
-c Vermont taxed a share of federal tax through 2000, so their
-c bracket rates need the change in it. No federal rate has just the
+c as they are, and with one and two cents more. Rhode Island,
+c Vermont, Nebraska and North Dakota taxed a share of federal tax
+c in some years through 2000, so their bracket rates need the
+c change in it. No federal rate has just the
 c taxes and credits they count. The state tax deduction stays as
 c it is.
       implicit double precision(a-h,o-z)
@@ -1883,9 +1884,13 @@ c it is.
       do i=-1,2
         wages=d
         wages([11,85,159])=d([11,85,159])+i*step
+c Wages can't fall below zero. Use the first tenth of a cent.
+        if(i.lt.0.and.d(85).lt.step)
+     &    wages([11,85,159])=d([11,85,159])+.1d0*step
         call nlaw_salt(wages,lawyr,saved(208))
         fed(:,i)=c
       enddo
+      if(d(85).lt.step) fed(:,-1)=fed(:,0)-10d0*(fed(:,-1)-fed(:,0))
       foasdi=boasdi
       femtx=bemtx
       c=saved

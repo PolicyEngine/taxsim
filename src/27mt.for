@@ -850,13 +850,14 @@ c        ydiff < x
       subroutine mttax24(d,c,statax,law)
       parameter(last=2025)
       implicit double precision(a-h,o-z)
-      logical in,isold
+      logical in,isold,isexe,agevars,depvars,ispuf
       double precision line5,line6,line7,line9
       dimension d(255),c(255)
       dimension tab(3,2,3,2024:last),cgthres(3,2024:last)
       dimension hirt(2,12),exact(2,6)
       dimension xmp(2024:last)
       common/data51/d51
+      common/comexe/isexe,agevars,depvars,ispuf
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
      &earncr,credit,rt,taxbc,rebate,solcrd,ctc,gcred,amt,fedtax,
      &rcred,refcrd,taxinh,taxinw,stath,statw
@@ -953,8 +954,10 @@ c limits and d51. statax set hy and rent before it divided them.
       hy=d(159)
       rent=d(160)
       isold=d(205).ge.62.or.d(206).ge.62.or.d(9).gt.0
-c Leave out TAXSIM's $.001 dividend.
-      hyc=hy-eicdiv()/stflate(d)
+c Leave out TAXSIM's $.001 dividend. Option 49 takes dividends out
+c of federal income only, so eicdiv() doesn't tell if it is here.
+      hyc=hy
+      if(.not.ispuf) hyc=hy-.001d0/stflate(d)
       hyform=wcent(hyc,d)
 c Only the form rounds income before selecting the bands.
       if(int(extnd(88)).gt.0) hyform=wdollar(hyc,d)

@@ -178,10 +178,14 @@ c Form 2441N line 7 uses federal AGI before Nebraska adjustments.
 c Keep the CSV dividend marker out of the eligibility and rate tests.
 c Form 1040N takes whole dollars (option 88), a half rounded up.
       careagi=cleanfagi(d,c)
-      if(int(extnd(88)).ne.0)
-     &   careagi=anint(careagi*stflate(d)+1d-7)/stflate(d)
+      refund=wcent(careagi,d).le.wcent(29000d0,d)
       tol=childtol(d,c,law,.false.,0d0)
-      refund=wcent(careagi,d).le.wcent(29000d0,d)+1d-6
+      if(int(extnd(88)).ne.0) then
+         careagi=wdollar(careagi,d)
+         refund=careagi.le.wdollar(29000d0,d)
+c A projected limit rounds to whole dollars too.
+         tol=.5d0/stflate(d)
+      endif
       if(.not.refund) then
          chcrno=.25*c(197)
       else

@@ -352,6 +352,21 @@ c
 20     continue                                                                 
       endif                                                                     
       rt=0.                                                                     
+c The 2000 to 2008 bracket and printed table are looked up without the
+c $.001 TAXSIM adds to dividends. It also moves taxable benefits, the
+c unemployment and tuition subtractions and the deduction, so work out
+c taxable income twice, first without it. 1d-9 is for roundoff only.
+      hc=c
+      clean=0d0
+      ifirst=1
+      if(in(law,2000,2008)) ifirst=0
+      do 30 ipass=ifirst,1
+      c=hc
+      if(ipass.eq.0) then
+        c(2)=cleanfagi(d,hc)
+        c(79)=hc(79)-(hc(2)-agimill(int(d(101)))-c(2))
+        c(2)=c(2)+1d-9
+      endif
 c     AGI                                                                       
       agi=c(2)                                                             
       txp=d(7)                                                               
@@ -519,8 +534,9 @@ c for years 1979 - 1985
 c       get stded from low inc tables                                           
         stded=0.                                                                
       else if(sep.eq.2) then
-        call wimfsd(law,d(101),agi,extnd(88).gt.0d0,stded,stdmax,por,
-     &              excess)
+c wimfsd takes the $.001 off itself. Year 0 stops that on pass 0.
+        call wimfsd(law,d(101)*ipass,agi,extnd(88).gt.0d0,stded,stdmax,
+     &              por,excess)
       else if(law.ge.1986.and.law.le.1999) then
 c Wis. Stat. 71.05(22). Amounts from the Legislative Fiscal
 c Bureau's Informational Paper 2, January 2009, Table 13.
@@ -699,6 +715,8 @@ c Deduction for Exemptions since 2000
      &+exold(law)*(d(9)+d(10))                                            
       if(d(105).gt.0.d0) exemp = 0.d0                                        
       taxinc=max(taxinc-exemp,0.0d0)                                            
+      if(ipass.eq.0) clean=anint(100d0*taxinc)/100d0
+30    continue
 c Joint filing began in 1986. Before that each spouse paid tax on
 c their own wages and business income. Split the rest of AGI
 c evenly. A couple could divide its deductions as it chose (Wis.
@@ -746,7 +764,18 @@ c difference in earnings, less any that option 49 left out of AGI.
         if(mar.eq.1)                                                            
      &   call look(tabs98,taxinc,3,n,statax,aif98(law),0.0d0,rt,d)           
       else
+        y=taxinc
+        if(law.le.2008) taxinc=clean
         call wirates(d,law,statax)
+        taxinc=y
+c Only the table's tax uses clean. By default, and from $100,000,
+c just the rate does.
+        if(law.le.2008.and.(extnd(88).le.0d0.or.clean.ge.99999.5d0))
+     &     then
+          y=rt
+          call wirates(d,law,statax)
+          rt=y
+        endif
       endif                                                                     
       if(law.eq.1979)statax=statax-min(statax*.16,900.0d0)                      
 c 10% surtax in 1983                                                            
@@ -1013,15 +1042,17 @@ c counts the part of a net long-term gain it leaves out.
 c Itemized deductions other than medical and casualty, up to AGI,
 c over 60% of AGI. None with the standard deduction. Take out the
 c medical and casualty amounts that the federal year put in c(30).
-c law60 has the medical deduction in c(20). The casualty floor is
-c none through 1963, then $100, and from 1983 10% of AGI as well.
+c wischedi keeps the federal medical deduction in c(225) and AGI in
+c c(232), before it takes off a disallowed business loss. law60 has
+c the medical deduction in c(20). The casualty floor is none through
+c 1963, then $100, and from 1983 10% of AGI as well.
 c In 2009 law87 uses the larger of $500 and 10%.
         wiout=0d0
         wioth=0d0
         if(xitded.ge.stded) then
-          wimed=c(230)
+          wimed=c(225)
           if(lawfed.le.1976) wimed=c(20)
-          tenth=.1d0*max(0d0,c(2))
+          tenth=.1d0*max(0d0,c(232))
           casmin=0d0
           if(lawfed.ge.1964) casmin=100d0
           if(lawfed.ge.1983) casmin=100d0+tenth

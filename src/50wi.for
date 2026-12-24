@@ -584,6 +584,9 @@ c Keep the filed return's AGI and benefits for the care credit.
       c(232)=c(2)
       c(233)=c(79)
       c(234)=c(218)
+c Keep its medical deduction for the 1981-85 minimum tax. No state
+c reads the federal payment that was in 225.
+      c(225)=c(230)
       if(c(226).le.0d0) return
 c These are federal rules, so option 79 doesn't move their year.
       lawf=int(d(101))

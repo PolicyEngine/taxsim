@@ -640,13 +640,11 @@ c State Tax on C income - long term capital gains income
       endif                                                                     
       if(law.ne.1984) then                                                      
         pretax=(statxa+statxb+statxc) * surtax(law)                             
-c An exact half cent of tax or of credit rounds up. Without
-c self-employment tax, cents times the rates end within ten
-c decimals, so for tax up to about $10,000 this can't lift an
-c amount that is under a half cent.
+c An exact half cent of tax or of credit rounds up. In 1996-98
+c rndup sizes the allowance by the return's incomes.
         half=1d-7
         if(in(law,1996,1998)) then
-           half=4d-11+1d-15*pretax
+           half=.5d0*(rndup(pretax)-pretax)
            if(pretax.gt.0d0) pretax=pretax+2d0*half
         endif
       else                                                                      
@@ -819,7 +817,7 @@ c Schedule CB uses real estate tax paid on the principal home.
 
       taxinc = taxbin + ainc + cinc
 c Reported only. The payroll deduction ends in half cents.
-      if(in(law,1996,1998)) taxinc=taxinc+1d-7
+      if(in(law,1996,1998)) taxinc=rndup(taxinc)
       if(law.ge.1999) taxinc=max(0d0,taxbin-excxmpd)
      &                      +max(0d0,ainc-excxmps)+cinc
       call ma62f(law,d(105),statax,rebate)

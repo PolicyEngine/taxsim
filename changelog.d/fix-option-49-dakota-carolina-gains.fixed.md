@@ -1,1 +1,1 @@
-North Dakota and South Carolina no longer subtract part of a gain that option 49 leaves out of federal taxable income.
+With option 49, North Dakota from 2001 and South Carolina from 1985 no longer subtract part of a long-term gain that is left out of federal income. In North Dakota from 2001 and South Carolina from 1990, a short-term gain or loss left out no longer changes that subtraction.

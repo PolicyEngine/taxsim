@@ -90,7 +90,7 @@ c First three limits for single, head and joint (halve for MFS).
      &   27050.0d0, 2.1d0  ,  65550.0d0, 3.92d0, 136750.0d0, 4.34d0,            
      &  297350.0d0, 5.04d0 ,      1.e20, 5.54d0/                                
       data tab01h/                                                              
-     &   35250.0d0, 2.1d0  ,  93650.0d0, 3.92d0, 151650.0d0, 4.34d0,            
+     &   36250.0d0, 2.1d0  ,  93650.0d0, 3.92d0, 151650.0d0, 4.34d0,            
      &  297350.0d0, 5.04d0 ,      1.e20, 5.54d0/                                
       data tab01m/                                                              
      &   45200.0d0, 2.1d0  , 109250.0d0, 3.92d0, 166500.0d0, 4.34d0,            
@@ -264,8 +264,8 @@ c Tax before credits for years 2001+
 c 30% of the excess of net long-term capital gain over a net short-term capital 
 c 2013+, it became 40%                                                          
 c Federal taxable income omits the slot restored by nlaw.
-        gshort = d(68)
-        glong = d(70)
+        gshort = d(68)                                                       
+        glong = d(70)                                                        
         if(int(extnd(49)).eq.68) gshort = 0d0
         if(int(extnd(49)).eq.70) glong = 0d0
         fullcg = gshort+glong                                                   

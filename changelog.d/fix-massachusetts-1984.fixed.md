@@ -1,0 +1,1 @@
+Massachusetts 1984: Count dividends, interest and half of a net long-term gain in the no-tax income test, apply the 1984 income floor, take unused exemptions off dividends, interest and gains for single filers and heads of household, tax short-term gains in full, and show dividends, interest and half of a net long-term gain in state income (`v32`) for separate filers.

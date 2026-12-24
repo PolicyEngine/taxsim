@@ -344,6 +344,10 @@ c   carryovers already included in gains figures
           cfd = min(1000.0d0,ccg-cg)                                            
           cg = max(0.0d0,cg-ccg)                                                
         endif                                                                   
+        aold=cg+max(0d0,d(14)+d(12)-cfd)
+c Only a net long-term gain is halved (1983 c. 233 s. 14).
+        if(law.eq.1984) cg=max(0d0,d(68)+d(70))
+     &    -.5d0*max(0d0,min(d(70),d(68)+d(70)))
         ainc = cg + max(0.0d0,d(14)+d(12)-cfd) 
       else if(law.le.1998) then
 c 1999 c. 127 ss. 64, 376. A short-term loss comes off interest and
@@ -380,6 +384,10 @@ c (DOR Directive 86-27). A net loss leaves zero Part B AGI.
          xtra=max(0.0d0,exemp-binc)                                             
          binc=max(0.0d0,binc-exemp)                                             
 c Directive 86-39. Separate filers keep exemptions in Part B.
+         if(sep.eq.1) aold=max(0d0,aold-x*xtra)
+c In 1984 only a married filer needs a joint return for this
+c (Letter Ruling 80-50 and Directive 86-27).
+         if(law.eq.1984) x=1d0
          if(sep.eq.1) ainc=max(0d0,ainc-x*xtra)
        else if(law.eq.1989) then                                                
 c  calculate 5.375% taxable income                                              
@@ -638,9 +646,13 @@ c State Tax on C income - long term capital gains income
       if(law.ne.1984) then                                                      
         pretax=(statxa+statxb+statxc) * surtax(law)                             
       else                                                                      
+        plain=statxa+statxb
         if(binc.gt.60000.) statxb = surtax(law)*statxb                          
         if(ainc.gt.60000.) statxa = surtax(law)*statxa                          
         pretax = statxa + statxb                                                
+        pold=.10*aold
+        if(aold.gt.60000d0) pold=surtax(law)*pold
+        pold=pold+statxb
       endif
 c only single and joint filers can receive credits                              
 c for 1995 and on only single, joint and head of household                      
@@ -661,7 +673,7 @@ c can receive credits: No Tax Status or Limited Income Credit
 
 c Massachusetts AGI
       bankadd=min(d(14),bnkintded)
-      if(in(law,1985,1995).and.s.ne.0) then
+      if(law.eq.1984.or.(in(law,1985,1995).and.s.ne.0)) then
 c Include Part A interest and dividends, less up to $1,000 of net
 c capital loss, cfd (1973 c. 723 s. 2, 1986 c. 488 s. 27).
 c Through 1988 binc has already lost deductions and exemptions.
@@ -713,10 +725,9 @@ c at a limit doesn't exceed it (section 5(a)).
                endif
             endif
          endif
-c 1984 keeps the earlier test until its tax is corrected too. So
-c do couples exactly at the limit in 2002 and 2005, until add is
-c corrected for those years.
-         keep=law.eq.1984
+c Couples exactly at the limit in 2002 and 2005 keep the earlier
+c test until add is corrected for those years.
+         keep=.false.
          if((law.eq.2002.or.law.eq.2005).and.mst.eq.2)
      &      keep=abs(testagi-licrr).lt..005d0
          if(keep) testagi=agi
@@ -730,6 +741,33 @@ c Subtract 1d-7 from the credit so half cents of tax round up.
             txcr=max(0d0,pretax-(testagi-ntsr)-1d-7)
          else if(testagi.le.licrr) then
             txcr=max(0d0,pretax-.1d0*(testagi-ntsr)-1d-7)
+         endif
+      endif
+c A 7.5% surtax ran from 1975 through 1985 (State Auditor), and no
+c source is known for the $60,000 above. The right tax lies between
+c tlow, without it, and thigh, with it on all tax. Keep the earlier
+c tax, told, where the new one could be further from the right one.
+      if(law.eq.1984) then
+         tnew=pretax-ntscr-txcr
+         tlow=plain
+         thigh=surtax(law)*plain
+         told=pold
+         if(s.ne.0) then
+            room=max(0d0,testagi-ntsr)
+            tlow=min(tlow,room)
+            thigh=min(thigh,room)
+            agold=bagi+max(0d0,d(68)+d(70))+bankadd
+            if(agold.le.ntsr) then
+               told=0d0
+            else if(agold.le.licrr) then
+               told=min(pold,.1*(agold-ntsr))
+            endif
+         endif
+         if(told.gt.2d0*tlow-tnew.and.told.lt.2d0*thigh-tnew) then
+            ainc=aold
+            pretax=pold
+            ntscr=0d0
+            txcr=pold-told
          endif
       endif
       taxbc=pretax

@@ -83,8 +83,7 @@ c nts,hymax*,
       common/comexe/isexe,agevars,depvars,ispuf
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
-      namelist/ma22/bded,excxmp,excxmpd,excxmps,taxinc,xlin2
-     & xlin3,xlin4,xlin5,xlin6,binc1,
+      namelist/ma22/bded,excxmp,excxmpd,excxmps,taxinc,divcap,
      & xl19,xl21,xl22,xl23,xl24,xl25,xl26,xl27,xl28,
      & xl29,xl30,xl31,dxl13,dxl14,dxl15,xl32,xl33,xl35,wxl1,
      & wxl2,wxl3,wxl4,wxl5,dxl16,dxl17,dxl18,dxl19,dxl20,
@@ -426,17 +425,10 @@ c Massachusetts banks) is LOWERED from 12% to 5.95%
         excxmps=0.d0
         excxmpl=0.d0
       if(law.ge.1999) then                                                      
-        if(c(6).ge.0) then                                                 
-          binc1 = divrec                                                        
-        else                                                                    
-c Taxpayer has dividends&capital loss                                           
-          xlin2 = min(divrec,2000.0d0)                                          
-          xlin3 = abs(min(d(68),0.0d0))                                      
-          xlin4 = max(0.0d0,xlin2 - xlin3)                                      
-          xlin5 = abs(c(6))                                                
-          xlin6 = min(xlin4,xlin5)                                              
-          binc1 = divrec-xlin6                                                  
-        endif                                                                   
+c St. 2002 c. 364 ss. 4, 21 limits combined losses against
+c dividends. Before 2002 only the dividends limit the offset.
+        divcap=divrec
+        if(law.ge.2002) divcap=min(divrec,2000d0)
 c G.L. c. 62, sec. 3(A)(b) and (C)(b). Separate filers cannot
 c use excess exemptions on Schedule B or Schedule D line 20.
         if(binc-bded.lt.exemp.and.sep.eq.1)                                     
@@ -466,7 +458,7 @@ c guess
         wdxl5=0d0
         if(d(68).lt.0.d0) then                                               
 c Taxpayer has dividends&capital loss                                           
-          xl20 = min(2000.d0,min(divrec,abs(d(68))))                         
+          xl20 = min(divcap,abs(d(68)))
           xl21 = d(68) + xl20                                                
           if(xl21.lt.0.d0.and.d(70).gt.0.d0)                                 
      &    xl22 = min(abs(xl21),d(70))                                        
@@ -497,7 +489,7 @@ c Schedule D through line 15
         if(xl31.gt.0.d0.and.dxl15.lt.0) then                                    
 c Worksheet for xl32 and dxl16                                                  
           wxl1 = xl29                                                           
-          wxl2 = min(2000.d0,wxl1)                                              
+          wxl2 = divcap
           wxl3 = xl30                                                           
           wxl4 = max(0.d0,wxl2 - wxl3)                                          
           wxl5 = -dxl15
@@ -587,7 +579,7 @@ c      if(law.ge.1997.and.d(70).ge.0) then
          dxl16 = 0.d0                                                           
          if(dxl15.lt.0.d0) then                                                 
            wdxl1 = d(12)                                                     
-           wdxl2 = min(wdxl1, 2000.d0)                                          
+           wdxl2 = min(wdxl1,divcap)
            wdxl3 = abs(min(d(68),0.d0))                                      
            wdxl4 = max(0.d0,wdxl2 - wdxl3)                                      
            wdxl5 = -dxl15
@@ -689,15 +681,11 @@ c losses doesn't change their sum.
         agi=max(0d0,binc)+max(0d0,divint+d(68)+gain)
       else if(netbiz) then
         agi = bagi+max(0d0,d(68)+d(70))+bankadd
-      else if(law.ge.2021) then
-c Schedule B line 35 and Schedule D line 19 include only the
-c remaining gain after losses.
+      else if(law.ge.1999) then
+c G.L. c. 62 s. 2(i). Floor Part B separately and add Schedules
+c B and D after losses but before excess exemptions.
         agi = max(0d0,binc+bankadd)
      &      +max(0d0,xl35)+dxl19
-      else if(law.ge.1999) then
-c Form 1 line 27 worksheet. Combine a Part B loss with exempt
-c bank interest before adding unrelated Schedule B and D income.
-        agi = max(0d0,binc+bankadd)+binc1+max(0d0,d(68)+d(70))
       else
 c Floor ordinary income before unrelated gains in 1989-98 too.
         agi = max(0d0,binc)+binc1+max(0d0,d(68)+d(70))+bankadd

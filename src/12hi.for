@@ -231,11 +231,12 @@ c some kinds of pensions taxed federally
 c Act 173 (1978) kept the federal deduction of half of a long-term
 c gain for all of 1978. Act 62 (1979) took the new 60%. Replace
 c c(7), the federal year's deduction, which differs only in 1978
-c or under option 79.
+c or under option 79. Income leaves out the $.001 of dividends
+c that the CLI adds to federal years from 1987.
       if(law.le.1981) then
          cgded=.5d0*max(0d0,altcg)
          if(law.ge.1979) cgded=.6d0*max(0d0,altcg)
-         agi=agi+(c(7)-cgded)
+         agi=agi+(c(7)-cgded)-agimill(int(d(101)))
       endif
 c Act 25 (1982) sec. 1 leaves out the federal deduction for
 c two-earner couples (IRC 221), which ended after 1986.
@@ -290,6 +291,9 @@ c DEDUCTIONS
 c HRS 235-2.3(d) kept the federal 10% of AGI of June 7, 1957.
 c Act 208 (1981) ended it after 1981.
       if(law.le.1981) stded=min(max(0.0d0,.1*agi),stded)
+c Section 142(a) of that day gave none to a separate filer whose
+c spouse itemizes.
+      if(law.le.1981.and.sep.eq.2.and.int(extnd(51)).eq.2) stded=0d0
       if(law.le.1984.and.law.ge.1983) stded=stded                               
      & + (d(58)+d(59))*.25         
       if(law.eq.1985) stded=stded + (d(58)+d(59))*.5                      
@@ -299,6 +303,10 @@ c Act 208 (1981) ended it after 1981.
 c For tax years beginning after 1986, the zero bracket amount                   
 c has been replaced by the standard deduction                                   
       xitded = c(30)
+c Option 79 can bring the federal cap on state taxes (from 2018)
+c or a sales tax in their place. Hawaii then had neither.
+      if(law.le.1981.and.d(101).ge.2018d0) xitded=xitded-c(215)+
+     &   sum(d([50,51,54]),mask=[50,51,54].ne.int(extnd(49)))
       if(law.ge.2008) fedagi=hifagi(d,c,law)
 c Act 97 (2011), parts II and III, use the same federal AGI test.
       if(law.ge.2011) then
@@ -366,16 +374,14 @@ c c(30) already holds the gifts, so drop the nonitemizer's share.
       taxy=max(0d0,taxinc-zba)
 c Acts 10 (1974) and 62 (1979) print the head of household tax on
 c $60,000 as $5,757, not the $5,767 that the rates add up to.
-c Follow them with option 88, on income in cents without the $.001
-c of dividends that the CLI adds. Act 22 (1982) prints $5,767.
+c Follow them with option 88, on income in cents. Act 22 (1982)
+c prints $5,767.
       hohcut=0d0
       if(law.le.1981.and.int(extnd(88)).eq.1) hohcut=10d0
-      dmill=agimill(int(d(101)))
       if (mrate.eq.4.or.mrate.eq.7) then
              if(law.le.1986)then                                                
               call look(htab77,taxy,12,n,statax,1.0d00,0.0d0,rt,d)
-              if(wcent(taxy-dmill,d).gt.60000d0)
-     &           statax=statax-hohcut
+              if(wcent(taxy,d).gt.60000d0) statax=statax-hohcut
              else if(law.eq.1987) then                                          
               call look(htab87,taxinc,8,n,statax,1.0d00,0.0d0,rt,d)          
              elseif(law.eq.1988) then                                           
@@ -436,18 +442,14 @@ c ended the alternative tax. Income holds altcg less cgded.
          taxyng=max(0d0,taxinc-(altcg-cgded))
          if(mrate.eq.4.or.mrate.eq.7) then
             call look(htab77,taxyng,12,n,statng,1d0,0d0,altrt,d)
-            if(wcent(taxyng-dmill,d).gt.60000d0)
-     &         statng=statng-hohcut
+            if(wcent(taxyng,d).gt.60000d0) statng=statng-hohcut
          else
             if(joint) taxyng=taxyng/2
             call look(stab77,taxyng,12,n,statng,1d0,0d0,altrt,d)
             if(joint) statng=statng*2
          endif
-         statng=statng+.04d0*altcg
-         if(statng.lt.statax) then
-            statax=statng
-            rt=altrt
-         endif
+c v41 keeps the bracket of the whole taxable income.
+         statax=min(statax,statng+.04d0*altcg)
       endif
 c N-11 capital gains worksheet uses status even with no exemption.
 c HRS 235-51(f) leaves the brackets below 7.25% at ordinary rates.
@@ -598,28 +600,24 @@ c   actual law treats surviving spouse as joint return
       if(hirentok(d,c,law,agi,1d0,cashded)) rcred=rtab(law)*xnum
 c HRS 235-55.5(b), 235-55.7(c). The excise tables have the
 c same exclusive upper bounds, ending at the renter cutoff.
-c Use the exact edge as the lookup key only on a numerical tie.
+c Through 1981 option 88 looks up whole cents, and each exemption
+c counts, with a second for a filer aged 65. By default the credit
+c slides between limits, and only its end is exact.
       cragi=agi
-      if(in(law,1978,1981)) then
-         crscale=c(166)
-c Option 30 subtracts pensions even if masked federally.
-         if(extnd(30).eq.1) then
-            if(int(extnd(49)).eq.20) crscale=crscale+abs(d(20))
-            if(int(extnd(49)).eq.72) crscale=crscale+abs(d(72))
-         endif
-         crtol=64d0*epsilon(1d0)*crscale
-         do i=1,11
-            if(abs(agi-ex77(1,i)).le.crtol) cragi=ex77(1,i)
-         enddo
+      excnum=max(d(9),1.0d0)*d(7)
+      if(law.le.1981) then
+         if(int(extnd(88)).gt.0.or.wcent(agi,d).ge.20000d0)
+     &      cragi=wcent(agi,d)
+         excnum=d(7)+d(8)+d(9)
       endif
 c renters credit 30% of fed credit (1990)                                       
 c      rcred=rcred*max(d(9),1.0d0)                                            
 c The Excise Credit  is repealed in 1995                                        
       exc=0.                                                                    
       if(law.le.1979)then                                                       
-          exc=tablki(ex77,12,cragi,d)*max(d(9),1.0d0)*d(7)
+          exc=tablki(ex77,12,cragi,d)*excnum
       else if(law.ge.1980.and.law.le.1987) then                                 
-          exc=tablki(ex80,12,cragi,d)*max(d(9),1.0d0)*d(7)
+          exc=tablki(ex80,12,cragi,d)*excnum
       elseif(law.ge.1988.and.law.le.1994) then                                  
           exc=tablki(ex88,8,agi,d)*max(d(9),1.0d0)*d(7)                
       endif
@@ -669,7 +667,8 @@ c after the other credits.
       if(law.le.1981)
      &   chcr=min(chcr,max(0d0,statax-gcred-rcred))
       credref = gcred+rcred+chcr+earncr
-c No nonrefundable credits on this path
+c The child care credit is already held to the tax through 1981.
+c Every credit left here is paid out.
       credno = 0d0
       statax=statax-credref
       
@@ -797,8 +796,8 @@ c eicdiv returns zero for PUF data and option 49 = 12.
 c Use the federal year even when option 79 shifts Hawaii law.
       iyear=int(d(101))
       hagi=agi
-      if(iyear.gt.1986.and.iyear.ne.2001.and.iyear.ne.2002)
-     &   hagi=agi-eicdiv()/flate
+      if(iyear.gt.1986.and.iyear.ne.2001.and.iyear.ne.2002
+     &   .and.law.gt.1981) hagi=agi-eicdiv()/flate
 
 c Include the 2021 cash deduction. For Hawaii's Form 461, add
 c the disallowed loss to the allowed loss counted by childtol.
@@ -820,7 +819,10 @@ c can still use it on Form 461 or directly in Hawaii AGI.
       else
          agitol=childtol(d,c,law,.false.,extra)
       endif
-      if(law.le.1988) then
+      if(law.le.1981) then
+c An excise credit band ends here too. Test the same cents.
+         hirentok=wcent(hagi,d).lt.20000d0
+      elseif(law.le.1988) then
          hirentok=hagi-20000.d0.lt.-agitol
       else
          hirentok=hagi-30000.d0.lt.-agitol

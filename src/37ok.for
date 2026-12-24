@@ -1,4 +1,4 @@
-      subroutine oktax77(d,c,statax,law,hloss)
+      subroutine oktax77(d,c,statax,law,hloss,rounded)
 c 2024 xyz,ded from 
 c https://answerconnect.cch.com/standalone_document/c9ae837a5ca34049b2e1093dd6ef3f20/201-295-oklahoma-tax-commission-mef-electronic-return-filing-guide-for-software-developers                              
 c 2024 sale,ymax guessed
@@ -526,7 +526,7 @@ c  Credit for property tax relief
 c OK total gross household income includes federal EIC                          
       hhy=max(0d0,hy+c(59)-eicdiv()/flate+hloss)
       tested=wcent(hhy,d)
-      if(int(extnd(88)).gt.0) tested=anint(hhy*flate+1d-6)/flate
+      if(int(extnd(88)).gt.0) tested=rounded
 c Form 538-H uses property taxes paid above 1% of income.
       if(tested.le.ymax(law).and.
      &   (d(9).gt.0.or.d(10).gt.0))
@@ -660,7 +660,11 @@ c dollars against cancellation, including in the balance.
 
       subroutine oktax(d,c,statax,law)
       implicit double precision(a-h,o-z)
-      dimension d(255),c(255)
+      double precision d(255),c(255),lines(11),mill
+      logical isexe,agevars,depvars,ispuf
+      common/comexe/isexe,agevars,depvars,ispuf
+      common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
+     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
 c Form 538-H counts only positive rental and business income.
 c Like hy, use the inputs before option 49 omissions.
 c hhincome floors the business total, so restore only losses
@@ -670,15 +674,36 @@ c self-employment loss can't offset the other's profit.
      &     +max(0d0,-d(79))
      &     +min(sum(max(0d0,d(211:215))),
      &          sum(max(0d0,-d(211:215))))
+c Round each line in the requested year only for eligibility.
+      rounded=0d0
+      if(int(extnd(88)).gt.0) then
+         flate=stflate(d)
+         mill=0d0
+         if(.not.ispuf) mill=.001d0/flate
+         lines(1)=d(11)                ! Wages
+         lines(2)=d(14)+(d(12)-mill)  ! Interest and dividends
+         lines(3)=d(91)                ! Social Security
+         lines(4)=d(20)                ! Pensions
+         lines(5)=d(82)                ! Unemployment
+         lines(6)=d(19)+d(23)         ! Other income
+         lines(7)=d(41)                ! Public assistance
+         lines(8)=max(0d0,d(68)+d(70)) ! Gains
+         lines(9)=max(0d0,d(79))       ! Rental income
+         lines(10)=c(59)              ! Federal EIC
+c Keep the same loss floors in the business balance.
+         lines(11)=d(159)-mill+hloss-sum(lines(1:9))
+         lines=lines*flate
+         rounded=sum(anint(lines+sign(1d-7,lines)))/flate
+      endif
       if(law.le.2021) then
-         call oktax77(d,c,statax,law,hloss)
+         call oktax77(d,c,statax,law,hloss,rounded)
       else
-         call oktax22(d,c,statax,law,hloss)
+         call oktax22(d,c,statax,law,hloss,rounded)
       endif
       return
       end
       
-      subroutine oktax22(d,c,statax,law,hloss)
+      subroutine oktax22(d,c,statax,law,hloss,rounded)
 c 2024 xyz,ded from 
 c https://answerconnect.cch.com/standalone_document/c9ae837a5ca34049b2e1093dd6ef3f20/201-295-oklahoma-tax-commission-mef-electronic-return-filing-guide-for-software-developers 
       implicit double precision (A-H,O-Z)   
@@ -821,7 +846,7 @@ c  Credit for property tax relief
       pcred=0.                                                                  
       hhy=max(0d0,hy+c(59)-eicdiv()/flate+hloss)
       tested=wcent(hhy,d)
-      if(int(extnd(88)).gt.0) tested=anint(hhy*flate+1d-6)/flate
+      if(int(extnd(88)).gt.0) tested=rounded
 c Form 538-H uses property taxes paid above 1% of income.
       if(tested.le.12000.and.
      &   (d(9).gt.0.or.d(10).gt.0))

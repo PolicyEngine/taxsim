@@ -17,7 +17,7 @@ c guessed cred,st,addst,aif14
       dimension d(255),c(255)                                           
       dimension rate(1977:1986),cred(1977:last)                                 
       dimension xmp(1987:1992),arate(1977:2013),                                
-     & st(3,2018:last),addst(3,2018:last),ssax(3,2015:2023)                                       
+     & st(3,2003:last),addst(3,2003:last),ssax(3,2015:2023)
       dimension tabs(2,4), tabm(2,4), tabh(2,4), tabj(2,4)                      
       dimension tab87s(2,4), tab87m(2,4), tab87h(2,4), tab87j(2,4)              
       dimension tab89s(2,4), tab89m(2,4), tab89h(2,4), tab89j(2,4)              
@@ -57,10 +57,7 @@ c
       dimension sab11j(4),sab11h(4),sab11s(4)                                   
       dimension sab12j(4),sab12h(4),sab12s(4)                                   
       dimension sab13j(4),sab13h(4),sab13s(4)                                   
-      dimension aif92(1992:2012),aif13(2013:2017),aif14(2014:2024),             
-     &tinc93(1993:2017)                                                         
-      data tinc93/17*46750.d0,4*54000.d0,58000.d0,58920.d0,59180.d0,            
-     &59660.d0/                                                                 
+      dimension aif92(1992:2012),aif13(2013:2017),aif14(2014:2024)
       data aif13/1.0d0,1.0168d0,1.033d0,1.0376d0,1.08d0/                        
 c aif14 calculated from ratio of top bracket thresholds.
       data aif14/1.0d0,1.016d0 ,1.02d0, 1.0285d0,1.05d0,1.0767d0,               
@@ -68,7 +65,7 @@ c aif14 calculated from ratio of top bracket thresholds.
       data aif92/1.0525d0, 1.0845d0, 1.118d0, 1.147d0,                          
      & 1.1795d0, 1.212d0, 1.245d0,  1.266d0, 1.2895d0,                          
      & 1.3295d0, 1.373d0, 1.395d0,  1.427d0, 1.4595d0,                          
-     & 1.505d0 , 1.564d0, 1.5995d0, 1.668d0,2*1.6955d0,                         
+     & 1.505d0 , 1.564d0, 1.5995d0, 1.668d0,1.671d0,1.6955d0,
      & 1.7365d0/                                                                
 c NE DOR, History of Nebraska Income Tax and Sales Tax Rates,
 c p. 1. Annual rates and food credits through 1983 (cred below).
@@ -82,8 +79,26 @@ c Nebraska Personal Exemption Credit form 1040N page 2 in 2022
      &           113.d0,2*118.d0, 120.d0, 123.d0, 126.d0,  128.d0,              
      &           130.d0,  131.d0, 132.d0, 134.d0, 137.d0,  140.d0,              
      &           142.d0,  146.d0, 157.d0, 166.d0, 171d0/
-c Standard deduction from page 1 of tax form in 2022                                                        
-      data st/                                                                  
+c Standard deduction, single, joint and head of household. 2003 is
+c LB596 (2003). 2004-2006 are indexed from 2002 prices and rounded
+c up to $10. 2007-2017 (LB367) equal the federal amounts. From 2018
+c see page 1 of the 2022 form.
+      data st/
+     3          4750d0, 7950d0,7000d0,
+     4          4860d0, 8140d0,7160d0,
+     5          4980d0, 8320d0,7330d0,
+     6          5130d0, 8580d0,7560d0,
+     7          5350d0,10700d0,7850d0,
+     8          5450d0,10900d0,8000d0,
+     9          5700d0,11400d0,8350d0,
+     &          5700d0,11400d0,8400d0,
+     1          5800d0,11600d0,8500d0,
+     2          5950d0,11900d0,8700d0,
+     3          6100d0,12200d0,8950d0,
+     4          6200d0,12400d0,9100d0,
+     5          6300d0,12600d0,9250d0,
+     6          6300d0,12600d0,9300d0,
+     7          6350d0,12700d0,9350d0,
      8          6750.d0,13500.d0, 9900.d0,                                      
      9          6900.d0,13800.d0,10100.d0,                                      
      &          7000.d0,14000.d0,10300.d0,                                      
@@ -93,8 +108,24 @@ c Standard deduction from page 1 of tax form in 2022
      4          8350d0,16700d0,12250d0,
      5          8600d0,17200d0,12600d0/
 
+c Each age 65 or blindness addition. 2003 is LB355 (2004). From 2018
 c calculate from first difference of stdded with 1 or 0 boxes checked
-      data addst/                                                               
+      data addst/
+     3          1150d0, 950d0,1150d0,
+     4          1180d0, 980d0,1180d0,
+     5          1210d0,1000d0,1210d0,
+     6          1250d0,1030d0,1250d0,
+     7          1300d0,1050d0,1300d0,
+     8          1350d0,1050d0,1350d0,
+     9          1400d0,1100d0,1400d0,
+     &          1400d0,1100d0,1400d0,
+     1          1450d0,1150d0,1450d0,
+     2          1450d0,1150d0,1450d0,
+     3          1500d0,1200d0,1500d0,
+     4          1550d0,1200d0,1550d0,
+     5          1550d0,1250d0,1550d0,
+     6          1550d0,1250d0,1550d0,
+     7          1550d0,1250d0,1550d0,
      8          1600.d0,1300.d0,1600.d0,                                        
      9          1600.d0,1300.d0,1600.d0,                                        
      &          1650.d0,1350.d0,1650.d0,                                        
@@ -244,7 +275,7 @@ c
       data sab03h/139500.0d0,  177500.0d0,  379500.0d0,489500.0d0/              
 c                                                                               
       data sab04s/142700.0d0,  166700.0d0,  312700.0d0,407700.0d0/              
-      data sab04j/142700.0d0,  182700.0d0,  442700.0d0,610700.0d0/              
+      data sab04j/142700.0d0,  182700.0d0,  442700.0d0,610200.0d0/
       data sab04h/142700.0d0,  180700.0d0,  382700.0d0,492700.0d0/              
 c                                                                               
       data sab05s/145950.0d0,  169950.0d0,  315950.0d0,410950.0d0/              
@@ -676,6 +707,8 @@ c Form 1040N takes whole dollars, with an exact half rounded up.
          endif
 c Social Security Income in agi for 2021+                                       
          if(law.eq.2021) then                                                    
+c The 1040N takes whole dollars, with an exact half rounded up.
+            if(int(extnd(88)).ne.0) fagi=anint(cleanfagi(d,c)+1d-7)
             if(mst.eq.2) then                                                     
                if(fagi.le.59960.d0)agidec=agidec+c(79)                         
                if(fagi.gt.59960.d0)agidec=agidec+.05*c(79)                     
@@ -718,17 +751,20 @@ c LB773 sec. 10. Only federal itemizers can claim Schedule A
 c less the state and local income taxes actually deducted.
             xitded=c(24)
             if(int(extnd(49)).ne.50) xitded=max(0d0,xitded-d(50))
-         elseif(law.le.2017) then
-c Federal limits can leave less than the full state tax.
-c Only income taxes come off. Keep an elected sales tax.
-            xitded=max(0d0,c(24)-merge(0d0,d(50),c(208).gt.0d0))*c(26)
-         else                                                                    
-            salt = d(50) + d(51)
-            xitm = max(0.d0, c(24)-min(10000.d0/sep,salt))
-            xitded = xitm + min(10000.d0/sep,d(51))
-         endif                                                                   
+         else
+c 77-2716.01(3), from 2018 (4), and 1040N line 8. All the state
+c income tax in federal deductions comes off, even the part over a
+c federal limit. An elected sales tax stays. Option 49 can keep the
+c tax out of the federal deductions.
+            sttax=d(50)
+            if(c(208).gt.0d0.or.int(extnd(49)).eq.50) sttax=0d0
+            xitded=max(0d0,c(24)-sttax)*c(26)
+         endif
 c Use joint rates for survivors after testing their own SS limit.
-         if(law.ge.2010.and.mst.eq.4.and.mstsurv(mst).eq.5) mst=2
+c LB773 (1987) sec. 8 takes the federal schedules. Since LB240
+c (1993) sec. 3 each federal filing status has one schedule, and
+c the 2010-2017 booklets give survivors the joint column.
+         if(law.ge.1988.and.mstsurv(mst).eq.5) mst=2
          nfile = int(filing(mst,1.,2.,3.,2.))
          nblind = int(d(09)+d(10))                                         
          if(law.eq.1987) then
@@ -738,33 +774,24 @@ c aged and dependent filers. Follow law87 for surviving spouses.
                if(x(4).eq.5d0) mst=2
             endif
             stded=filing(mst,2530.,3740.,2530.,1870.)
-         elseif(law.le.2017) then
-            stded = c(3)
-c Neb. Rev. Stat. 77-2716.01(2)(b)-(c), Form 1040N line 6.
-c Exclude property and vehicle taxes.
-            if(in(law,2008,2010)) stded=stded-c(242)-c(243)
-c LB1234 (1988) sec. 2, Form 1040N line 10. Federal itemizers
-c get the greater of the standard and itemized amounts. The
-c itemized trial clears c(3), so take the basic and age or
-c blindness amounts from c(244). Years without it keep c(3).
-            if(c(26).gt.0d0) then
-               if(c(244).gt.0d0) stded=c(244)
-c LB355 (2004) and LB367 (2007). From 2003 the state amount is
-c the limit when option 79 pairs it with a later federal year.
-               fedyr=int(d(101))
-               if(law.ge.2003.and.fedyr.gt.law) then
-                  nfed=int(filing(mstsurv(mst),1.,2.,3.,2.))
-                  basic=zbrack(nfed,law)/sep
-                  extra=zbrack(nfed,fedyr)/sep-basic
-                  stded=max(stded-extra,min(stded,basic))
-               endif
+         else
+c 77-2716.01, Form 1040N lines 6 and 10. The property and vehicle
+c taxes on federal Schedule L don't count. Federal itemizers get
+c the greater of the standard and itemized amounts. The itemized
+c trial clears c(3), so take the federal amount, with age and
+c blindness and any dependent limit, from c(244). Federal years
+c without it leave c(3) whole.
+            stded=c(3)-c(242)-c(243)
+            if((c(26).gt.0d0.or.c(3).le.0d0).and.c(244).gt.0d0)
+     &         stded=c(244)
+c From 2003 the law allows the smaller of the federal amount and
+c the state's own. From 2018 only a dependent's federal amount is
+c smaller, except with option 79.
+            if(law.ge.2003) then
+               own=st(nfile,law)/sep+addst(nfile,law)*nblind
+               stded=min(stded,own)
+               if(law.ge.2018.and.d(105).le.0d0) stded=own
             endif
-         else                                                                    
-            stded = st(nfile,law)/sep+addst(nfile,law)*nblind                    
-c 1040N line 6 compares both amounts including age and blindness.
-c Use the federal pre-election amount for Schedule A filers.
-            if(d(105).gt.0d0) stded=min(stded,
-     &         merge(c(177),c(3),c(26).gt.0d0))
          endif
 c  std deduction phaseout see instructions p.10,1993                            
 c  state inc tax refunds                                                        
@@ -774,13 +801,6 @@ c  Neb. LB 968 (2006) secs. 11, 17 repealed both cuts from 2006.
          if(law.ge.1993.and.law.le.2005) then
             diff=max(0.0d0,c(2)-phas92)                                     
             stded=max(0.0d0,stded-.1*diff)
-c 2003-2005 diff in fed std and NE std
-            if(mst.eq.2.or.mst.eq.5.or.mst.eq.3.or.mst.eq.6) then                
-               if(law.eq.2003) stded=max(0.0d0,7950.d0/sep-.1*diff)              
-               if(law.eq.2004) stded=max(0.0d0,8140.d0/sep-.1*diff)              
-               if(law.eq.2005) stded=max(0.0d0,8320.d0/sep-.1*diff)              
-            endif                                                                
-            if(mst.eq.1.and.law.eq.2005)stded=max(0.0d0,4980-.1*diff)            
 c 77-2716.03(3)-(4). Start from the federal amount before the
 c federal cut, without state income tax. Medical costs, casualty
 c and gambling losses and investment interest are protected.
@@ -806,12 +826,6 @@ c loses $1 for every $33 1/3 of excess instead of every $10.
                endif
                xitded=xitded*c(26)
             endif
-         endif
-c 77-2716.01(2)(c). Indexed amounts for 2006.
-         if(law.eq.2006) then
-            if(mst.eq.1) stded=5130d0
-            if(mst.eq.2.or.mst.eq.5.or.mst.eq.3.or.mst.eq.6)
-     &         stded=8580d0/sep
          endif
          deduc=stded
          if(int(c(26)).eq.1) deduc=max(xitded,stded)
@@ -952,11 +966,15 @@ c 1993+
               tabj=tab24j
               tabh=tab24h
           endif                                                                 
+c 77-2716.03, now subsection (2). The additional tax takes back the
+c lower brackets on 10% of the income over the threshold. With less
+c taxable income than that, the top rate applies to all of it (1040N
+c special instructions).
           if(mst.eq.1) then                                                     
             call look(tabs,taxinc,4,n,statax,1d0,0d0,rt,d)
             if(law.le.2017) then                                                
              if(dagi.gt.phas92) then                                            
-              if(taxinc.ge.tinc93(law)) then
+              if(taxinc.ge..1d0*(c(2)-phas92)) then
                if(dagi.le.sabs(1,4)) then                                      
                   call look(sabs,dagi,4,n,surtx,1d0,0d0,surrt,d)        
                   statax=statax+surtx                                           
@@ -967,7 +985,8 @@ c 1993+
                   statax=statax+surtx                                           
                endif                                                            
               else                                                              
-               if(taxinc.lt..1d0*(c(2)-phas92))statax = rt*taxinc          
+               rt=tabs(2,4)/100d0
+               statax=rt*taxinc
               endif                                                             
              endif                                                              
             endif                                                               
@@ -979,7 +998,7 @@ c 1993+
               statax = stax/2                                                   
               if(law.le.2017) then                                              
                if(dagi.gt.phas92) then                                          
-                if(taxinc.ge.tinc93(law)) then                                  
+                if(taxinc.ge..1d0*(c(2)-phas92)) then
                  if(dagi.le.sabj(1,4)) then                                     
                   call look(sabj,dagi,4,n,surtx,1d0,0d0,surrt,d)        
                   statax=statax+surtx/2                                         
@@ -990,7 +1009,8 @@ c 1993+
                   statax=statax+surtx/2                                         
                  endif                                                          
                 else                                                            
-                 if(taxinc.lt..1d0*(c(2)-phas92))statax = rt*taxinc        
+                 rt=tabj(2,4)/100d0
+                 statax=rt*taxinc
                 endif                                                           
                endif                                                            
               endif                                                             
@@ -998,7 +1018,7 @@ c 1993+
               call look(tabj,taxinc,4,n,statax,1d0,0.0d0,rt,d)             
               if(law.le.2017) then                                              
                if(dagi.gt.phas92) then                                          
-                if(taxinc.ge.tinc93(law)) then                                  
+                if(taxinc.ge..1d0*(c(2)-phas92)) then
                  if(dagi.le.sabj(1,4)) then                                     
                   call look(sabj,dagi,4,n,surtx,1d0,0.0d0,surrt,d)        
                   statax=statax+surtx                                           
@@ -1009,7 +1029,8 @@ c 1993+
                   statax=statax+surtx                                           
                  endif                                                          
                 else                                                            
-                 if(taxinc.lt..1d0*(c(2)-phas92))statax = rt*taxinc        
+                 rt=tabj(2,4)/100d0
+                 statax=rt*taxinc
                 endif                                                           
                endif                                                            
               endif                                                             
@@ -1020,7 +1041,7 @@ c hoh
                                                                                 
             if(law.le.2017) then                                                
              if(dagi.gt.phas92) then                                            
-               if(taxinc.ge.tinc93(law)) then                                   
+               if(taxinc.ge..1d0*(c(2)-phas92)) then
                 if(dagi.le.sabh(1,4)) then                                      
                  call look(sabh,dagi,4,n,surtx,1d0,0.0d0,surrt,d)         
                  statax=statax+surtx                                            
@@ -1031,7 +1052,8 @@ c hoh
                  statax=statax+surtx                                            
                 endif                                                           
                else                                                             
-                if(taxinc.lt..1d0*(c(2)-phas92))statax = rt*taxinc         
+                rt=tabh(2,4)/100d0
+                statax=rt*taxinc
                endif                                                            
              endif                                                              
             endif                                                               
@@ -1090,7 +1112,12 @@ c per resident, excluding extra age and blindness exemptions.
 c Personal Exemption credit for 2006 will no longer be phased out               
 c at higher incomes                                                             
         if(law.ge.2006) agdiff = 0.                                             
-        xcred=max(0.0d0,cred(law)-5*(agdiff/(5000.d0/sep)))                     
+c 77-2716.01(1), LB240 (1993) sec. 5. $5 for each $5,000 over the
+c limit "or portion thereof". Separate filers have half the joint
+c limit, but the same $5,000. Option 88 counts a started step.
+        steps=phaseunits(agdiff-(c(2)-cleanfagi(d,c)),0d0,5000d0,
+     &     .005d0)
+        xcred=max(0.0d0,cred(law)-5*steps)
         stxcr=xcred*c(68)                                                  
       endif
 

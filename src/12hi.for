@@ -305,7 +305,7 @@ c has been replaced by the standard deduction
       xitded = c(30)
 c Option 79 can bring the federal cap on state taxes (from 2018)
 c or a sales tax in their place. Hawaii then had neither.
-      if(law.le.1981.and.d(101).ge.2018d0) xitded=xitded-c(215)+
+      if(law.le.1986.and.d(101).ge.2018d0) xitded=xitded-c(215)+
      &   sum(d([50,51,54]),mask=[50,51,54].ne.int(extnd(49)))
       if(law.ge.2008) fedagi=hifagi(d,c,law)
 c Act 97 (2011), parts II and III, use the same federal AGI test.
@@ -348,7 +348,7 @@ c before splitting joint income. Keep reported taxinc intact.
       zba=0d0
       if(law.le.1986.and.law.ge.1982) then
            zba=std(law,mrate)
-           xitded=max(0d0,c(30)-zba)
+           xitded=max(0d0,xitded-zba)
            stded=max(0d0,stded-zba)
       endif
       ided = int(d(4))                                                       
@@ -537,11 +537,26 @@ c The Hawaii capital gains tax on real estate is 7.25%
       endif                                                                     
       taxbc = statax
 c   CREDITS                                                                     
+c Income without the $.001 of dividends that the CLI adds, which
+c agi already leaves out through 1981, and the same in whole cents.
+      clean=agi
+      if(law.ge.1982) clean=agi-agimill(int(d(101)))
+      cents=wcent(clean,d)
 c HRS 235-55.6(d). Apply the earned income test to each spouse.
       cexp=min(c(254),2400d0*min(2,ndepcare(d)))
-      if(law.le.1989) then
-         crate=.01*max(10.0d0,15.-max((agi-21000.)/2000.,0.0d0))
-      else if(law.ge.1990.and.law.le.2015) then
+      if(in(law,1982,1994)) then
+c HRS 235-55.6(a)(2): one point less for each $2,000 "(or
+c fraction thereof)" of income over $10,000 (Act 25 of 1982) or,
+c from 1989, $22,000 (Act 321). 15% falls to 10%, and from 1990
+c 25% to 15% (Act 322). Option 88 takes whole points.
+         over=clean
+         if(int(extnd(88)).eq.1) over=cents
+         over=max(0d0,over-merge(10000d0,22000d0,law.le.1988))
+         points=over/2000d0
+         if(int(extnd(88)).eq.1) points=ceiling(min(points,10d0))
+         crate=.01d0*max(10d0,15d0-points)
+         if(law.ge.1990) crate=.01d0*max(15d0,25d0-points)
+      else if(in(law,1995,2015)) then
          crate=.01*max(15.0d0,25.-max((agi-22000.)/2000.,0.0d0))
       else if(law.ge.2016) then
          if(agi.le.25.d3) then
@@ -598,14 +613,10 @@ c   actual law treats surviving spouse as joint return
       rcred=0.                                                                  
       xnum=d(7)+d(8)+d(9)                                              
       if(hirentok(d,c,law,agi,1d0,cashded)) rcred=rtab(law)*xnum
-c HRS 235-55.5, 235-55.8 and 235-55.85 pay "under" each limit.
-c Test income in whole cents, without TAXSIM's $.001 dividend.
-c Through 1981 agi already leaves it out.
-c By default the excise credit slides from limit to limit, and
-c only the last one, where it ends, is exact.
-      cragi=agi
-      if(law.ge.1982) cragi=agi-agimill(int(d(101)))
-      cents=wcent(cragi,d)
+c HRS 235-55.5, 235-55.8 and 235-55.85 pay "under" each limit,
+c in whole cents. By default the excise credit slides from limit
+c to limit, and only the last one, where it ends, is exact.
+      cragi=clean
       exctop=20000d0
       if(law.ge.1988) exctop=30000d0
       if(int(extnd(88)).gt.0.or.cents.ge.exctop) cragi=cents
@@ -660,12 +671,12 @@ c the refundable credits, food/excise, renters and child care
         earncr=.4*c(59)
       endif
       gcred=gencr+exc+foodcr+lowcr
-c Act 196 (1977) stops the child care credit at the tax left
-c after the other credits.
-      if(law.le.1981)
+c HRS 235-55.6(b), Act 196 (1977), held the child care credit to
+c the tax less the other credits. Act 19 (1985) struck that.
+      if(law.le.1984)
      &   chcr=min(chcr,max(0d0,statax-gcred-rcred))
       credref = gcred+rcred+chcr+earncr
-c The child care credit is already held to the tax through 1981.
+c The child care credit is already held to the tax through 1984.
 c Every credit left here is paid out.
       credno = 0d0
       statax=statax-credref

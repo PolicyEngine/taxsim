@@ -640,9 +640,10 @@ c State Tax on C income - long term capital gains income
       endif                                                                     
       if(law.ne.1984) then                                                      
         pretax=(statxa+statxb+statxc) * surtax(law)                             
-c An exact half cent of tax or of credit rounds up. Cents times
-c the rates end within ten decimals, so for tax up to about
-c $10,000 this can't lift an amount that is under a half cent.
+c An exact half cent of tax or of credit rounds up. Without
+c self-employment tax, cents times the rates end within ten
+c decimals, so for tax up to about $10,000 this can't lift an
+c amount that is under a half cent.
         half=1d-7
         if(in(law,1996,1998)) then
            half=4d-11+1d-15*pretax

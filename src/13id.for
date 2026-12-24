@@ -146,10 +146,9 @@ c use single rate rate schedule from The TaxBook
      &          3100.0d0,   3200.0d0, 3300.0d0, 3400.0d0,   3500.0d0,           
      &        2*3650.0d0,   3700.0d0, 3800.0d0/                                 
       mst = int(d(2))
-c From 1993 a surviving spouse gets the federal joint standard
-c deduction and age amount (Idaho Code 63-3022(j)(1), IRC 63(c)).
-      mstd=mst
-      if(law.ge.1993) mstd=mstsurv(mst)
+c A surviving spouse gets the federal joint standard deduction
+c and age amount (Idaho Code 63-3022, IRC 63(c), 141 in 1977).
+      mstd=mstsurv(mst)
       sep = 1                                                                   
       chcr=0d0
       if(mst.eq.3.or.mst.eq.6) sep = 2                                          
@@ -212,7 +211,7 @@ c      xitded=max(0.d0,c(30)-d(50))
 
 c Standard deduction 
       if(law.eq.1977) then                                                      
-         if(mst.eq.1.or.mst.eq.4.or.mst.eq.7) then                               
+         if(mstd.eq.1.or.mstd.eq.4.or.mstd.eq.7) then
             stded=twn(.16*agi,1700.0d0,2400.0d0)                                  
          else                                                                    
             stded=twn(.16*agi,2100.0d0,2800.0d0)                                  
@@ -266,7 +265,7 @@ c nblage- number of age and blind exemptions
       if(nblage.ge.1.and.law.eq.1987) then                                      
            if(mst.eq.1) then                                                    
               stded=3750.+750.*(nblage-1)                                       
-           else if(mst.eq.2.or.mst.eq.5) then                                   
+           else if(mstd.eq.2.or.mstd.eq.5) then
               stded=5600.+600.*(nblage-1)                                       
            else if(mst.eq.3.or.mst.eq.6) then                                   
               stded=3100.+600.*(nblage-1)                                       

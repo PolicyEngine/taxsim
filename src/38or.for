@@ -6,7 +6,7 @@ c guessed fed,xcred,surtax,eicr
       logical isexe,agevars,depvars,ispuf
       common/comexe/isexe,agevars,depvars,ispuf
       parameter(last=2025,las=1)                                       
-      logical in
+      logical in,stim
       common/mrhc/mrh
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
@@ -276,15 +276,23 @@ c income tax (IRC 56) before applying the separate or full cap.
       if(law.ge.1980)fedtax=fedtax+d(34) 
       if(law.ge.1981)fedtax=fedtax+d(42)
 c The tax rebates (economic stimulus payments) from the IRS may reduce          
-c 2008 federal tax subtraction.                                                 
-      if(law.eq.2008) fedtax =                                                  
+c 2008 federal tax subtraction. A federal 2021 return has none.
+c Other pairs with option 79 stay as they were: a federal 2008
+c return keeps the payments in fedtax with another state year.
+      iyr=int(d(101))
+      stim=iyr.eq.2008.and.law.ne.2008
+      if(law.eq.2008.and.iyr.ne.2021) fedtax =
      &   max(0.0d0,fedtax - 600*d(7) - 300*d(8))                          
 c 2009-2010 please use Making work pay credit                                   
       fedtax = max(0.0d0,fedtax - c(94))
 c 2020 recovery stimulus credit                                                 
       fedtax = max(0.0d0,fedtax - c(186))
-c 2021 CTC refundable                                                           
-      if(law.eq.2021) fedtax = max(0.0d0,fedtax-c(93)-c(53))                   
+c The child and care credits were refundable on the federal return of
+c 2021 (2021 OR-40 instructions, federal tax worksheet). With other
+c federal years c(58) holds the care credit already. The law of 2021
+c still takes both off a 2008 return, whose payments fedtax holds.
+      if(iyr.eq.2021.or.(stim.and.law.eq.2021))
+     &   fedtax = max(0.0d0,fedtax-c(93)-c(53))
 c The subtraction is limited by the AGI phaseouts
       nlim = 1                                                                  
       if(mst.eq.2.or.mst.eq.5.or.mst.eq.4.or.mst.eq.7) nlim=2                   
@@ -294,8 +302,8 @@ c to 2012 (ORS 316.695(3)(d), 2009 and 2011 editions).
       if(in(law,2009,2012)) fsep=1d0
       fagi = c(2)
       if(law.ge.2009.and.int(extnd(88)).eq.1) then
-c The form rounds federal AGI to whole dollars.
-         fagi=anint(cleanfagi(d,c)+1d-7)/nlim
+c The form rounds federal AGI to whole dollars, once.
+         fagi=wdollar(cleanfagi(d,c),d)/nlim
          istep=1+int(twn((fagi-120000d0)/5000d0,0d0,5d0))
          fedlim=0d0
          if(istep.le.5) fedlim=fedstp(istep,law)/fsep
@@ -307,6 +315,16 @@ c the same at any income (ORS 316.695, 1983 to 2007 editions).
             fedpo=max(0d0,fagi-122500d0*nlim)*fedlim/(nlim*25000d0)
             fedlim=max(0d0,fedlim-fedpo)
          endif
+      endif
+c With stim, fedtax still holds the payments of 2008 (IRC 6428).
+c Where the limit is above the straight line, with half for separate
+c filers, go over that line only as far as the tax without them.
+      if(stim.and.in(law,2009,2020)) then
+         paymt=max(0d0,600d0*d(7)+300d0*d(8)
+     &      -.05d0*max(0d0,c(2)-75000d0*d(7)))
+         oldlim=fed(law)/sep*(1d0
+     &      -twn((c(2)-122500d0*nlim)/(nlim*25000d0),0d0,1d0))
+         fedtax=max(min(fedtax,oldlim),fedtax-paymt)
       endif
       fedtax=twn(fedtax,0.0d0,fedlim)                
 c Standard Deduction. From 2022 it is in ortax22.
@@ -523,10 +541,11 @@ c Exemption Credit Phaseout since 2007 and through 2012
         if(kst.eq.4.or.kst.eq.7) phasa=exlim(3,law)
         if(sep.eq.2) phasa=exlim(4,law)
 c The worksheet rounds up, so an exact multiple adds no step.
-c Form 40 line 8 is in whole dollars. The spacings allow for
-c roundoff when the sum is exactly a half dollar.
+c Form 40 line 8 is in whole dollars. The cents take no allowance:
+c in 2011 and 2012 half of self-employment tax can leave income
+c within 2d-11 dollars of a half cent.
         fagi=anint(100d0*cleanfagi(d,c))/100d0
-        if(int(extnd(88)).eq.1) fagi=anint(fagi+8d0*spacing(fagi))
+        if(int(extnd(88)).eq.1) fagi=wdollar(cleanfagi(d,c),d)
         steps=(fagi-phasa)*sep/2500d0
         if(steps.gt.0d0) then
 c Minimum credit                                                                
@@ -673,7 +692,7 @@ c Leave the dividend marker, taxed at the bracket rate, out of the
 c test, with its effect on taxable Social Security.
       refund=.09d0*taxac
       due=taxac-rt*(c(2)-cleanfagi(d,c))
-      if(anint(9d0*due+1d-7).lt.100d0) refund=0d0
+      if(wcent(.09d0*due,d).lt.1d0) refund=0d0
 c 1994, 1996 and 1998 tax: DOR PIT 1999 report, page 23 of the file.
 c 2000 and 2006 tax: DOR 2006 statistics (101-406-08), page 39 of the
 c file. The 2007 Legislature moved the base to tax before credits.
@@ -904,11 +923,14 @@ c including AMT after nonrefundable credits.
       fedtax=fedtax+d(34)+d(42)
 c The subtraction is limited by the AGI phaseouts. Separate filers
 c use their full AGI and half the cap (OR-40 instructions, Table 4).
-      tabval=c(2)
-c OR-40 rounds federal AGI before applying the doubled limits.
-      if(int(extnd(88)).eq.1) tabval=anint(cleanfagi(d,c)+1d-7)
-      if(mst.eq.2.or.mst.eq.5.or.mst.eq.4.or.mst.eq.7)
-     &   tabval=tabval/2
+      if(mst.eq.2.or.mst.eq.5.or.mst.eq.4.or.mst.eq.7) then
+         nlim=2
+      else
+         nlim=1
+      endif
+      tabval=c(2)/nlim
+c The form rounds federal AGI to whole dollars, once.
+      if(int(extnd(88)).gt.0) tabval=wdollar(cleanfagi(d,c),d)/nlim
       fedlim=tablki(fedlima(1,1,law),6,tabval,d)/sep
       fedtax=twn(fedtax,0.0d0,fedlim)                
 
@@ -963,16 +985,18 @@ c Compare both choices with the subtraction for unused expenses.
 c OR-40 line 20, column S (single, including dependents, or
 c separate). Keep the schedule rate for v41. The printed tax
 c rounds each bracket's tax separately at the band midpoint.
+c Line 19 is in whole dollars. Leave out the $.001 dividend.
+      taxtab=wdollar(taxinc-agimill(int(d(101)))/stflate(d),d)
       if(int(extnd(88)).eq.1.and.(mst.eq.1.or.sep.eq.2)
-     &   .and.taxinc.lt.50000d0) then
-         if(taxinc.lt.20d0) then
+     &   .and.taxtab.lt.50000d0) then
+         if(taxtab.lt.20d0) then
             midpt=10
-         else if(taxinc.lt.50d0) then
+         else if(taxtab.lt.50d0) then
             midpt=35
-         else if(taxinc.lt.100d0) then
+         else if(taxtab.lt.100d0) then
             midpt=75
          else
-            midpt=100*int(taxinc/100d0)+50
+            midpt=100*int(taxtab/100d0)+50
          endif
          statx=0d0
          bottom=0d0
@@ -1029,7 +1053,7 @@ c non-refundable credits
       ncccr = min(2,numlt(13,d))
       if(sep.eq.1.and.ncccr.gt.0.and.d(64).gt.0.d0) then
          agip=max(agi,c(2))
-         if(int(extnd(88)).eq.1) agip=anint(agip)
+         if(int(extnd(88)).eq.1) agip=wdollar(cleanfagi(d,c),d)
 c Include the upper end of each band in the strict itablt lookup.
          agip=agip-0.003d0
          if(agip.gt.0d0) then

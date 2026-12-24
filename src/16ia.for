@@ -332,7 +332,13 @@ c Tax Calculation
          call splitagi(agi,0d0,0d0,d,c,agih,agiw)
 c IA Schedule A line 24. Round it under option 88.
          share = max(0d0,agih/agi)
-         if(int(extnd(88)).eq.1) share = anint(1000d0*share)/1000d0
+c Leave out the .001 dividend, half of it in each spouse's income.
+c The 1d-9 is for roundoff: an exact half step rounds up.
+         if(int(extnd(88)).eq.1) then
+            bump=agimill(int(d(101)))
+            if(agi.gt.bump) share=max(0d0,(agih-.5d0*bump)/(agi-bump))
+            share=anint(1000d0*share+1d-9)/1000d0
+         endif
          ptdedh=ptded*seihfrac
          ptdedw=ptded*(1-seihfrac)
          if(agiw.gt.0) then

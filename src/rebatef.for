@@ -26,6 +26,8 @@ c calculation resets /newshr/ and /calc/ before using them again.
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       logical wide,separate,eicok
+      logical isexe,agevars,depvars,ispuf
+      common/comexe/isexe,agevars,depvars,ispuf
 
       paid=0d0
       id=int(abs(d(6)))
@@ -74,7 +76,12 @@ c rebatef selects payment year, eligibility year, or neither.
       q(103)=iy
       q(50)=0d0
 c Remove taxsim's .001 dividend from the qualifying return only.
-      q(12)=dnint(100d0*q(12))/100d0
+      if(id.eq.31) then
+c Keep fractional dividends until New Jersey totals income.
+         if(.not.ispuf) q(12)=q(12)-.001d0
+      else
+         q(12)=dnint(100d0*q(12))/100d0
+      endif
       q(176)=q(12)
 c d(3) preserves separate status even with dependents.
       separate=q(3).eq.2d0.or.q(2).eq.3d0.or.q(2).eq.6d0
@@ -159,11 +166,11 @@ c Form 502 Worksheet 18A, line 2.
 c NJ 54A:9-30. Use the qualifying-child count as a proxy for
 c section 152(c). NJ-1040 line 50 precedes refundable credits.
          if(q(225).le.0d0) return
-         call njtax77(q,f,xtax,iy)
-         gross=dnint(100d0*s(3))/100d0
+         call njreplay77(q,f,xtax,iy,0d0)
+         gross=s(3)
          rlim=75000d0
          if(wide) rlim=150000d0
-         bal=dnint(100d0*(s(13)-s(9)))/100d0
+         bal=wcent(s(13)-s(9),q)
          if(gross.le.rlim.and.bal.ge.1d0)
      &      paid=r21*min(500d0,bal)
 

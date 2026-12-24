@@ -125,7 +125,10 @@ c law (<=1986, 2001-02) already excluded it.
 c K-40 line 1 against the inclusive limits for Social Security and
 c the food sales tax credit. The form takes whole dollars.
       tested=wcent(cleanfagi(d,c),d)
-      if(int(extnd(88)).gt.0) tested=anint(cleanfagi(d,c)+1d-7)
+      if(int(extnd(88)).gt.0) tested=wdollar(cleanfagi(d,c),d)
+c Before 2018 the deduction below is too high for some claimed
+c dependents, which offsets a lost exemption. Keep their old test.
+      if(law.le.2017.and.d(105).gt.0d0) tested=c(2)
       if(law.eq.2007.and.tested.le.50000d0) then
          agi=agi-c(79)
       elseif(in(law,2008,2023).and.tested.le.75000d0) then
@@ -505,9 +508,10 @@ c Homestead refund
       else if(law.eq.1996.or.law.eq.1995.and.d(159).le.17200.)then           
          pr1=d51+.15*d(160)
          if(d(159).le.3400.) then                                            
-c K.S.A. 79-4509 caps combined tax and rent at $600.
-c Above $3,400 the $590 table cap drops the maximum by $10
-c plus the income clawback.
+c K.S.A. 79-4509 counts at most $600 of tax and rent.
+c The older $590 cap above $3,400 makes the refund drop by $10
+c plus the claw. K.S.A. 79-4508 has no such step: see 1997
+c Session Laws, ch. 41, sec. 17, for the 1979-96 schedule.
             pcred = min(600d0,pr1)
          else if(d(159).gt.3400) then                                        
             if(d(159).le.4200.) then                                         
@@ -785,7 +789,7 @@ c fractional cents from Schedule SE. Line 2 removes taxable SS.
       if(law.eq.2023) agi=agi-agimill(int(d(101)))
 c K-40 line 1 against the inclusive limits, as in kstax77.
       tested=wcent(cleanfagi(d,c),d)
-      if(int(extnd(88)).gt.0) tested=anint(cleanfagi(d,c)+1d-7)
+      if(int(extnd(88)).gt.0) tested=wdollar(cleanfagi(d,c),d)
       if(law.eq.2023.and.tested.le.75000d0) then
          agi=agi-c(79)
       elseif(law.ge.2024) then

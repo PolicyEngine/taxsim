@@ -6,8 +6,10 @@ taxsimid,year,state,mstat,page,sage,depx,age1,age2,age3,age4,pwages,swages,pensi
 4,1997,17,1,70,0,0,0,0,0,0,0,0,3000,0,1000,0,0,0,0,2
 # K.S.A. 79-4509. Row 5 counts min(5000 x 15%,600) + 40 = 640.
 5,1995,17,1,70,0,0,0,0,0,0,0,0,3000,0,0,5000,0,0,0,2
-# K.S.A. 79-4509. At 3400 the internal .001 dividend still puts
-# row 6 above the cutoff. Row 7 gets 590 - .02 x .011 + 40 = 630 rounded.
+# Rows 3, 6 and 7 record the older schedule above $3,400, left as it
+# is: 590 less 2% of the excess. The .001 dividend puts row 6 above
+# the limit. K.S.A. 79-4508 before 1997 takes 1% over 3000 to 3500
+# from 600, so by law they are -635, -636 and -636.
 6,1995,17,1,70,0,0,0,0,0,0,0,0,3400,0,1000,0,0,0,0,2
 7,1995,17,1,70,0,0,0,0,0,0,0,0,3400.01,0,1000,0,0,0,0,2
 # K.S.A. 79-4509. Row 9 counts min(600.01,600) + 40 = 640.
@@ -22,8 +24,10 @@ taxsimid,year,state,mstat,page,sage,depx,age1,age2,age3,age4,pwages,swages,pensi
 14,1997,17,1,70,0,0,0,0,0,0,0,0,3000,0,1000,0,0,88,1,2
 # K.S.A. 79-4509. Row 15 counts min(5000 x 15%,600) + 40 = 640.
 15,1995,17,1,70,0,0,0,0,0,0,0,0,3000,0,0,5000,0,88,1,2
-# K.S.A. 79-4509. At 3400 the internal .001 dividend still puts
-# row 16 above the cutoff. Row 17 gets 590 - .02 x .011 + 40 = 630 rounded.
+# Rows 13, 16 and 17 record the older schedule above $3,400, left as it
+# is: 590 less 2% of the excess. The .001 dividend puts row 16 above
+# the limit. K.S.A. 79-4508 before 1997 takes 1% over 3000 to 3500
+# from 600, so by law they are -635, -636 and -636.
 16,1995,17,1,70,0,0,0,0,0,0,0,0,3400,0,1000,0,0,88,1,2
 17,1995,17,1,70,0,0,0,0,0,0,0,0,3400.01,0,1000,0,0,88,1,2
 # K.S.A. 79-4509. Row 19 counts min(600.01,600) + 40 = 640.

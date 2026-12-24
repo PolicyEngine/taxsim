@@ -234,12 +234,13 @@ c for those years. So do filers through 1997 with expenses who take
 c the federal standard deduction, since no text was read that says
 c whether they may itemize for Arkansas alone. So do couples with
 c taxed unemployment pay in 2018-19 and no sui column: TAXSIM splits
-c it in halves, and whether it is the primary's is open (#518).
+c it in halves, and whether it is the primary's is open (#518). The
+c household's ui, above pui plus sui, is no spouse's either.
       older=(mst.eq.2.and.law.le.1997).or.(widow.and.law.le.2002)
       if(isexe.and.law.le.1997.and.c(26).eq.0d0.and.
      &   sum(raw([51,56,58,59,66])).gt.0d0) older=.true.
       if(mst.eq.2.and.in(law,2018,2019).and.d(82).gt.0d0.and.
-     &   .not.uisplit) older=.true.
+     &   (.not.uisplit.or.x(21).gt.x(35)+x(36))) older=.true.
       if(giveup.and.older) return
       ided = int(d(4))                                                       
 c A rejected federal request must not force the itemizer rate

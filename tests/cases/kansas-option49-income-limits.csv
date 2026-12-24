@@ -14,3 +14,13 @@ taxsimid,year,state,mstat,page,sage,depx,age1,age2,pwages,swages,psemp,intrec,gs
 # 533: age 55 at year end does not qualify. 405 + .046 * (25364.99 - 15000) = 881.79.
 533,2015,17,1,55,0,0,0,0,30614.99,0,-5000,0,0,0,2,49,17,0
 534,2015,17,1,54,0,1,18,0,30614.99,0,-5000,0,0,0,2,49,17,0
+# Dependents of 18 or more bring no food credit. 2014, two of them, a loss left out:
+# 405 + .048 * (30614.99 - 14500 - 15000) = 458.52, less 125 for the filer is 333.52.
+535,2014,17,1,56,0,2,20,20,30614.99,0,-5000,0,0,0,2,49,17,0
+# 2013, a separate filer: 628.21 - 125 = 503.21.
+536,2013,17,6,56,0,2,20,20,29137,0,-5000,0,0,0,2,49,17,0
+# 2015, alimony left out, income exactly at the limit: 244.93 - 125 = 119.93.
+537,2015,17,1,65,0,1,20,0,21321.48,0,10000,3000,0,0,2,49,21,0
+# Without an option: 2014, dependents of 10 and 20. .027 * (25000 - 14500) = 283.50, less 125
+# each for the filer and the child is 33.50.
+538,2014,17,1,56,0,2,10,20,0,0,0,25000,0,0,2,0,0,0

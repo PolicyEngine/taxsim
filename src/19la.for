@@ -295,9 +295,9 @@ c Earned Income
 c Child Care
       if(tested.le.25000d0) then
          iyr=int(d(101))
-c Use the actual federal credit for Louisiana 2021. A federal
-c 2021 return also has no tax limit on its care credit.
-         if(law.eq.2021.or.iyr.eq.2021) then
+c R.S. 47:297.4: half of the federal credit before its tax limit.
+c A federal 2021 return has no such limit.
+         if(iyr.eq.2021) then
             chcref=.5d0*c(53)
          elseif(iyr.lt.2003) then
 c Earlier federal years used a different pre-limit schedule.

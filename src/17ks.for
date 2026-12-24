@@ -576,16 +576,24 @@ c with no child under 18. Check eligibility before counting.
                   fd = food(law)*exemps
                endif
             else if(law.ge.2013) then
-c The credit below also counts dependents of 18 or more, a filer who
-c turned 55 in the year and some filers claimed by others. K.S.A.
-c 79-32,271 doesn't, so those cases keep the old test at the limit.
-               if(ndeplt(18,d).ne.int(d(8)).or.d(105).gt.0d0.or.
+c K.S.A. 79-32,271(d): "no exemption shall be counted for a dependent
+c unless the dependent is a child under 18".
+               adults=0d0
+               if(law.le.2016) then
+                  adults=int(d(8))-ndeplt(18,d)
+                  if(d(105).gt.0d0) tested=c(2)
+c From 2017 the credit still counts them, a filer who turned 55 in the
+c year and some filers claimed by others. The act doesn't, so those
+c cases keep the old test at the limit.
+               else if(ndeplt(18,d).ne.int(d(8)).or.d(105).gt.0d0.or.
      &            (d(8).eq.0d0.and.d(10).eq.0d0.and.
-     &            max(d(205),d(206)).lt.56d0)) tested=c(2)
+     &            max(d(205),d(206)).lt.56d0)) then
+                  tested=c(2)
+               endif
                if(tested.le.agimax(law)) then
                   hoh = 0
 c                  if(mst.eq.4) hoh = 1
-                  fd = food(law) * (c(68) + hoh)
+                  fd = food(law) * (c(68) - adults + hoh)
                endif
             endif
          endif

@@ -16,7 +16,7 @@ c adjustment retire just extended as is.
       double precision lowcrd                                            
       common/uisplitc/uisplit
       common/newshr/comnew(255)
-      dimension dd(255),cc(255)
+      dimension dd(255),cc(255),past(255)
       logical in,uisplit,stepfam,cleanagi,samecode,later
       integer poverty(2,2005:2015),band(10)
       dimension gap1(2,11),gap2(2,11),gap3(2,11)                                
@@ -179,13 +179,25 @@ c self-employment tax.
      &      max(0.0d0,c(70)-c(28)))
       endif
 c Only the tax deducted belongs to the later federal year. Take
-c income from Kentucky's own year, as without option 79. The 1980
-c rules equal 1981's except its exclusion for interest. Itemized
-c deductions, c(30), stay with the federal year.
+c income from Kentucky's own year, as without option 79. For 1981
+c use the 1980 rules: $100 of dividends per person and no interest
+c left out, the best evidence in doc/ky-dividend-exclusion.md.
+c Itemized deductions, c(30), and the care credit, c(53), stay
+c with the federal year.
       if(later) then
+         past=d
+         if(i49.ge.1.and.i49.le.252) past(i49)=0d0
+c From 2003 d(176) lacks the $.001 that law79 takes off.
+         if(iyr.ge.2003) past(176:177)=[past(12),0d0]
+c Law79 counts negative earnings as a negative IRA deduction.
+c Enter them as other income, d(19), instead.
+         short=min(0d0,past(11)+max(0d0,past(17)+past(211)
+     &             +past(212)+past(214)+past(215)))
+         past(11)=past(11)-short
+         past(19)=past(19)+short
          iyr=merge(1980,law,law.eq.1981)
-         call nlaw(d,iyr)
-         comnew([30,215])=c([30,215])
+         call nlaw(past,iyr)
+         comnew([30,53,215])=c([30,53,215])
          c=comnew
       endif
       rt=0.                                                                     

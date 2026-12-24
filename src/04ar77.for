@@ -20,7 +20,10 @@
       dimension tabend(5,2003:2020),top98(3),tax98(0:42,3)
       dimension aif92(1992:2016),pcr(1987:2022),pcrcg(1999:last)                
       integer sep
-      logical spec65,giveup
+      logical spec65,giveup,widow,older
+      logical isexe,agevars,depvars,ispuf
+      common/comexe/isexe,agevars,depvars,ispuf
+      common/xcom/x(55)
       dimension addcr(3,2022:2022)
       dimension tlo21j1(1:43)
       data tlo21j1 /
@@ -215,6 +218,17 @@ c credit starts in 1989. The pcr array starts in 1987.
       stath=0.d0
       statw=0.d0
       if(mst.eq.3.or.mst.eq.6) sep =2                                           
+c The CSV reader turns a surviving spouse with a child into a head.
+c The 2003-06 booklets put surviving spouses in the joint column of
+c the low income table. Act 195 of 2007 puts them with heads.
+      widow=mst.eq.5.or.(isexe.and.mst.eq.4.and.x(4).eq.5d0)
+c These keep the older low income table result: couples through 1997,
+c since look taxes a joint standard filer as two equal halves there
+c and no text on that or on a second exemption was read, and
+c surviving spouses through 2002, since no table naming them was read
+c for those years.
+      older=(mst.eq.2.and.law.le.1997).or.(widow.and.law.le.2002)
+      if(giveup.and.older) return
       ided = int(d(4))                                                       
 c A rejected federal request must not force the itemizer rate
 c table when Arkansas actually uses its standard deduction.
@@ -280,9 +294,8 @@ c      if(law.ge.2018.and.law.le.2019) agi=agi+d(82)
       if(law.eq.1989.or.
      &   (law.ge.1990.and..not.(spec65.or.giveup))) then
 c "Cannot exceed $6,000 per taxpayer". Split a couple's pension
-c between the spouses as artax21 does. Before 1998 look taxes a
-c joint standard filer as two equal halves. No text on that was
-c read, so couples keep one exemption there.
+c between the spouses as artax21 does. Couples keep one exemption
+c before 1998 (see older).
          penexc=min(pendis,6000d0)
          if(mst.eq.2.and.law.ge.1998) then
             call penalloc(d,pendis,55,pent,pens)
@@ -665,7 +678,10 @@ c 1998 - 2002 Working Taxpayer Credit
            if(winc.gt.400.) work = min(50.0d0,.00125*winc)                      
         endif                                                                   
       endif                                                                     
-      statax=max(statax-work,0.0d0)
+c Compare the regular tax less the credit. staxbc is the tax before
+c it, so keep the part used.
+      used=min(work,statax)
+      statax=statax-used
 c LOW INCOME TAX TABLE                                                          
 c Taxpayers who use the Low Income Table do not qualify for                     
 c the Working Taxpayer Credit                                                   
@@ -674,6 +690,8 @@ c Whole cents, so the last cent of a row has the same slope.
       regtax=statax
       statax=1d20
       agi=wcent(agi-armill(d),d)
+      msave=mst
+      if(widow.and.in(law,2003,2006)) mst=5
 c low income tax table before 1991                                              
       if(law.le.1990)then                                                       
           if(mst.eq.1.and.agi.le.3100.) then                                    
@@ -1292,18 +1310,16 @@ c Table columns: 1 single, 2 head of household, 3 joint.
 c With option 88 round AGI to a whole dollar to pick the printed row.
 c The end of the table is tested in cents above: 1d20 is over it.
       if(sep.eq.1.and.in(law,1998,2006).and.extnd(88).ge.1d0.and.
-     &   statax.lt.1d19) then
+     &   statax.lt.1d19.and..not.older) then
          agi=anint(rawagi-armill(d)+1d-7)
          irow=ceiling(min(42d0,max(0d0,(agi-top98(isize))/100d0)))
          statax=tax98(irow,isize)
       endif
 c Act 785 of 1993, sec. 6 closes the table to users of the $6,000
-c exemption. Joint and surviving spouse returns keep the old result
-c through 1997, for the reason given at penexc. The act also bars
-c filers who itemize. From 1998 a filer may give up itemizing for
-c the table. For 1993-97 no text on that choice was read.
-      if(penexc.gt.0d0.and.(law.ge.1998.or.
-     &   (law.ge.1993.and.isize.ne.3))) statax=1d20
+c exemption. The act also bars filers who itemize. From 1998 a filer
+c may give up itemizing for the table. For 1993-97 no text on that
+c choice was read.
+      if(law.ge.1993.and.penexc.gt.0d0.and..not.older) statax=1d20
 c Income from all sources, taxed or not, must fall within the
 c table (Ark. Code 26-51-301(g)). AGI above subtracts d(26) twice.
       if(in(law,2003,2020)) then
@@ -1316,14 +1332,21 @@ c table (Ark. Code 26-51-301(g)). AGI above subtracts d(26) twice.
          if(total.gt.tabend(iend,law)) statax=1d20
       endif
       agi=rawagi
+      mst=msave
 c The 2003 and 2004 table instructions add the 3% surcharge.
 c Filers may use the regular table (booklets, 1997-2020).
       if(in(law,2003,2004)) statax=1.03d0*statax
-      if(law.ge.1991.or.statax.gt.1d19) statax=min(statax,regtax)
+      if(statax.gt.regtax.and.(law.ge.1991.or.statax.gt.1d19)) then
+         statax=regtax
+      else
+c The table wins, so the working taxpayer credit isn't used.
+         work=0d0
+         used=0d0
+      endif
 c Arkansas Capital Gains and Losses Adjustment AR1000DGW                        
       if(law.le.1998.and.law.ge.1991.and.taxinc.gt.25000) statax =              
      & statax -  .01*min(taxinc-25000,15000.0d0,max(0.0d0,c(6)))
-      taxbc=statax
+      taxbc=statax+used
 
 c Acts 20 of 1957 and 382 of 1987, sec. 24. The single credit
 c and the credit for claiming a dependent are separate.

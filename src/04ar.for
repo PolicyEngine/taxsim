@@ -444,6 +444,13 @@ c taxable income before choosing a rate or recapture bracket.
      &d(21)-d(26)-d(124)-d(62)+d(24)
      &+pension-penexc+capgn+c(8)-c(14)
      &+d(211)+d(212)+d(214)+d(215)
+c Federal Schedule E includes S corporation income from 1987 on. Add
+c it when option 79 pairs an earlier federal year, or option 49 left
+c it out, as artax does through 2020.
+      scorp=0d0
+      if(d(101).lt.1987.or.(int(extnd(49)).eq.213.and.
+     &   extnd(86).le.0d0)) scorp=d(213)
+      agi=agi+scorp
       if(law.ge.2018) then 
          if(law.ne.2021) agi=agi+d(82)
       endif
@@ -470,7 +477,7 @@ c selected deduction. State inputs have been restored by nlaw.
      &        +abs(d(19))+abs(d(21))+abs(d(26))+abs(d(124))
      &        +abs(d(62))+abs(d(24))+abs(d(20))+abs(d(72))
      &        +abs(penexc)+abs(c(14))+abs(d(211))+abs(d(212))
-     &        +abs(d(214))+abs(d(215))+abs(d(82))
+     &        +abs(d(214))+abs(d(215))+abs(d(82))+abs(scorp)
 c Only Schedule E, Keogh and the federal loss use federal inputs.
          if(extnd(86).gt.0) then
             scale=scale+abs(c(8))

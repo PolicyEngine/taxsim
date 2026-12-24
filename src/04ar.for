@@ -286,7 +286,10 @@ c A projected year's limit is rounded to a cent as well.
       subroutine arbracket(tab,n,y,base,d,tax,rt)
       implicit double precision(a-h,o-z)
       dimension tab(3,n),d(255)
-      cents=wcent(base,d)
+c A column's income can end in .00499999, inside wcent's allowance,
+c so allow only for roundoff in the last digits.
+      flate=stflate(d)
+      cents=anint(base*flate*100d0+1d-7)/100d0/flate
       do i=1,n-1
          if(cents.le.wcent(tab(1,i),d)+1d-6) exit
       enddo
@@ -300,6 +303,8 @@ c https://www.arkansasonline.com/news/2021/jun/22/arkansas-individual-income-tax
       implicit double precision(a-h,o-z)
       parameter(last=2025)
       logical spec65,in,relief,isexe,agevars,depvars,ispuf,usetab
+      logical uisplit,halves
+      common/uisplitc/uisplit
       common/comexe/isexe,agevars,depvars,ispuf
       dimension d(255),c(255)
       dimension stda(2021:last)
@@ -409,6 +414,11 @@ c nlaw restores the input that option 49 omitted federally.
       agiw=0
       relief=in(law,2022,2023)
       usetab=extnd(88).ge.1d0
+c Without a sui column splitagi halves taxed unemployment pay, and
+c whether it is the primary's is open (#518). Those couples keep the
+c older result, with the table open and the columns as they were.
+      halves=mst.eq.2.and.law.ge.2022.and.d(82).gt.0d0.and.
+     &   .not.uisplit
       
 c Pension exclusion can't be taken with pension credit
       pension=d(20)+d(72)
@@ -529,7 +539,7 @@ c Keep the schedule rate on actual income for v41.
 c The low-income tables have no separate-return column: "Married
 c couples must file a joint return (Filing Status 2) to qualify".
          tlitt=taxreg
-      elseif(penexc.gt.0d0) then
+      elseif(penexc.gt.0d0.and..not.halves) then
 c The low income table is closed to users of the $6,000 exemption.
          tlitt=1d20
       else
@@ -546,7 +556,7 @@ c not (Ark. Code 26-51-301(g)). Look it up to find the end.
             call taxlow(agi,d,law,tlitt,tol,bump)
          endif
 c The joint tables for 2021 end in 999.d9, the others in 1d20.
-         if(tltop.gt.1d10) tlitt=1d20
+         if(tltop.gt.1d10.and..not.halves) tlitt=1d20
       endif
       if(tlitt.lt.taxreg) then
            taxbc=tlitt

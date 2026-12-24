@@ -232,10 +232,14 @@ c and no text on that or on a second exemption was read, and
 c surviving spouses through 2002, since no table naming them was read
 c for those years. So do filers through 1997 with expenses who take
 c the federal standard deduction, since no text was read that says
-c whether they may itemize for Arkansas alone.
+c whether they may itemize for Arkansas alone. So do couples with
+c taxed unemployment pay in 2018-19 and no sui column: TAXSIM splits
+c it in halves, and whether it is the primary's is open (#518).
       older=(mst.eq.2.and.law.le.1997).or.(widow.and.law.le.2002)
       if(isexe.and.law.le.1997.and.c(26).eq.0d0.and.
      &   sum(raw([51,56,58,59,66])).gt.0d0) older=.true.
+      if(mst.eq.2.and.in(law,2018,2019).and.d(82).gt.0d0.and.
+     &   .not.uisplit) older=.true.
       if(giveup.and.older) return
       ided = int(d(4))                                                       
 c A rejected federal request must not force the itemizer rate
@@ -308,7 +312,7 @@ c "Cannot exceed $6,000 per taxpayer". Split a couple's pension
 c between the spouses as artax21 does. Couples keep one exemption
 c before 1998 (see older).
          penexc=min(pendis,6000d0)
-         if(mst.eq.2.and.law.ge.1998) then
+         if(mst.eq.2.and.law.ge.1998.and..not.older) then
             penh=min(pent,6000d0)
             penw=min(pens,6000d0)
             penexc=penh+penw
@@ -363,7 +367,7 @@ c AR doesn't have 1/3 and 2/3 decreasing of "reduce" in 2006-2008
 c "Business income may not be split between you and your spouse"
 c (booklets). It goes to the earner, as in artax21, and so does
 c each spouse's pension less exemption.
-         if(law.ge.1998) then
+         if(law.ge.1998.and..not.older) then
             earnh=earnh+d(17)-d(216)+pent-penh
             earnw=earnw+d(216)+pens-penw
             if(uisplit.and.in(law,2018,2019)) then
@@ -1358,7 +1362,7 @@ c choice was read.
       if(law.ge.1993.and.penexc.gt.0d0.and..not.older) statax=1d20
 c Income from all sources, taxed or not, must fall within the
 c table (Ark. Code 26-51-301(g)). AGI above subtracts d(26) twice.
-      if(in(law,2003,2020)) then
+      if(in(law,2003,2020).and..not.older) then
          total=rawagi+d(91)+2d0*d(26)+d(124)+d(62)+c(14)
          if(.not.in(law,2018,2019)) total=total+d(82)
          if(c(6).gt.0) total=total+max(0d0,d(68)+d(70)-capgn)

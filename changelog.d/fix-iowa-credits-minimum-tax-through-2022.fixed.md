@@ -1,0 +1,1 @@
+Iowa: couples' credits follow each spouse's own tax from 2018 to 2022, the minimum tax adds back the taxes on Schedule A and not medical expenses, and couples' reported credits through 2020 are the ones they use.

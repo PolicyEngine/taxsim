@@ -228,6 +228,9 @@ c     AGI
 c Hawaii does not tax Social Security Benefits and                              
 c some kinds of pensions taxed federally                                        
       agi = c(2) - c(79)                                    
+c Act 25 (1982) sec. 1 leaves out the federal deduction for
+c two-earner couples (IRC 221), which ended after 1986.
+      if(in(law,1982,1986)) agi=agi+c(32)
 c Act 13 (2020), section 3. Apply section 461 as of 12/31/19.
       if(law.ge.2018) agi=agi+(old461(d,law,1d0)-c(226))
 c 2020-2021 full unemployment compensation is taxable                           
@@ -341,11 +344,13 @@ c N-11 allows an extra cash deduction only for 2021.
          cashded=max(0d0,min(casmax,cash)-c(235))
          agi=agi-cashded
       endif
-c Former HRS 235-53(b)(4)(B): a separate filer whose spouse
+c Former HRS 235-53(a)(4)(B): a separate filer whose spouse
 c itemizes adds back the unused zero bracket amount.
       unzba=0d0
       if(zba.gt.0d0.and.sep.eq.2.and.int(extnd(51)).eq.2
      &   .and.d(4).eq.-1d0) unzba=max(0d0,zba-max(0d0,c(30)))
+c c(30) already holds the gifts, so drop the nonitemizer's share.
+      if(unzba.gt.0d0) deduc=xitded
       taxinc=max(0.0d0,agi - exemp - deduc + unzba)
       taxy=max(0d0,taxinc-zba)
       if (mrate.eq.4.or.mrate.eq.7) then

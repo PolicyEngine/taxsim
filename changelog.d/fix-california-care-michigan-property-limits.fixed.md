@@ -1,0 +1,1 @@
+Include income exactly at the limit in the California care credit bands (2000–2025), the Michigan property tax credit phase-out (1982–2025) and the 1996–2020 Michigan percentages for people of 65 or older.

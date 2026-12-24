@@ -652,11 +652,10 @@ c Both layouts, 1990 onward.
       lines(9)=v(21)                ! Other income
 c Retain loss and AGI addbacks in the business and farm balance.
       lines(10)=hhy-sum(lines(1:9))
-c Line 14 adds whole dollars in the return year.
-      hhy=0d0
-      do i=1,size(lines)
-         hhy=hhy+anint(rndup(lines(i)*flate))/flate
-      enddo
+c Line 14 adds whole dollars in the return year. Guard half
+c dollars against cancellation, including in the balance.
+      lines=lines*flate
+      hhy=sum(anint(lines+sign(1d-7,lines)))/flate
       end
 
       subroutine oktax(d,c,statax,law)

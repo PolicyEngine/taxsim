@@ -329,7 +329,9 @@ c Keep the printed head schedule when the table ends.
 c Snap only arithmetic noise at a boundary (including $100,000).
            tol=childtol(d,c,law,.false.,abs(c(2)-y))
            if(abs(y-dnint(y)).le.tol) y=dnint(y)
-           if(printhead) y=wcent(y,d)
+c No table row depends on it from $100,000, and a rate needs the
+c income as it is.
+           if(printhead.and.y.lt.100000d0) y=wcent(y,d)
            usetab=y.lt.100000d0
            if(usetab.or.printhead) taxinc=y
         endif

@@ -1,1 +1,1 @@
-New York 1977-1982 with option 79: count itemized deductions above 60% of income in the minimum tax for every federal year, and from 2018 federal law don't subtract income tax when the return deducted sales tax (New York through 1990).
+New York 1977-1982 with option 79: count deductions above 60% of income using the federal casualty deduction, including the 2009 rule. Test household credit income to the cent in 1978-1985. Through 1990, do not subtract income tax when a federal return from 2018 onward deducted sales tax.

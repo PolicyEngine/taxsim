@@ -884,7 +884,9 @@ c SOI variable post-84, when
       mst = int(d(2))                                                        
       sep = 1                                                                   
       if(mst.eq.3.or.mst.eq.6) sep = 2                                          
-      agi = c(2)                                                           
+      agi = c(2)
+c Keep the dividend marker out of both taxes in IT-220 income.
+      if(in(law,1977,1982)) agi=cleanfagi(d,c)
       if(law.eq.2020.and.int(extnd(49)).ne.82)
      &   agi=agi+d(82)-c(78)
       agi=agi+c(235)
@@ -1113,6 +1115,7 @@ c Split income can leave a few bits above an exact threshold.
 c Compare income with limits in whole cents, without the $.001
 c TAXSIM adds to dividends. Straight lines use cagi, not rounded.
       off=agimill(int(d(101)))
+      if(in(law,1977,1982)) off=0d0
       cagi=agi-off
       agix=wcent(cagi,d)
       tix=wcent(taxinc-off,d)
@@ -1742,15 +1745,10 @@ c income. In 1986 separate filers combine both spouses' exemptions.
             hhagi=agi+xtinc
             ih=int(c(68))
             if(law.le.1985) then
-c Section 606(b) uses exclusive upper bounds. Treat a numerical
-c tie as the exact threshold for the lookup, including $25,000.
-               scale=c(166)+abs(fedagi)+abs(agi)+pensub
-     &              +abs(hhpref)+abs(taxbc)+abs(hhagi)
-               hhtol=64d0*epsilon(1d0)*scale
-               do i=1,4
-                  if(abs(hhagi-htab1(1,i)).le.hhtol)
-     &               hhagi=htab1(1,i)
-               enddo
+c Section 606(b) tests the combined income at exclusive limits.
+               if(law.ge.1983) hhagi=cleanfagi(d,c)+(agi-c(2))
+     &            +xtinc
+               hhagi=wcent(hhagi,d)
                if(hhagi.lt.25000d0) hcred=(tablki(htab1,5,hhagi,d)
      &            +xif(law.ge.1982,5.0d0))/sep
             elseif(x(4).eq.6.or.x(4).eq.66) then
@@ -2388,13 +2386,17 @@ c and sttax is the state income tax New York takes off c(24).
       if(i49.ge.1.and.i49.le.255) dd(i49)=0d0
       lawfed=int(d(101))
 c Medical and casualty deductions never count.
+      fagi=cleanfagi(d,c)
       casu=dd(61)
       if(lawfed.ge.1964) casu=casu-100d0
-      if(lawfed.ge.1983) casu=casu-.1d0*max(0d0,c(2))
+      if(lawfed.ge.1983) casu=casu-.1d0*max(0d0,fagi)
+c In 2009 Schedule A takes the larger reduction only.
+      if(lawfed.eq.2009) casu=dd(61)-
+     &   max(500d0,.1d0*max(0d0,fagi))
       out=c(20)+max(0d0,casu)
       if(law.le.1978) then
 c Form 4625: total deductions up to AGI. Taxes count.
-         fagi=max(0d0,c(2))
+         fagi=max(0d0,fagi)
          adjitemny=max(0d0,min(fagi,c(24)-out)-.6d0*fagi)
          return
       endif
@@ -2411,7 +2413,7 @@ c sales tax from 1987, and all taxes up to the limit from 2018.
       else
          taxes=c(215)
       endif
-      base=c(2)-out-taxes
+      base=fagi-out-taxes
       if(law.ge.1980) base=base+min(taxes,sttax)
       adjitemny=max(0d0,c(24)-out-taxes-.6d0*max(0d0,base))
       end

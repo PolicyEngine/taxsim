@@ -511,7 +511,8 @@ c floor as Schedule A (IRC 56(b)(1)(B)).
 c Casuaty or Theft Losses                                                       
       casu = max(0.0d0,d(61)-100.)                                           
       casu = max(0.0d0,casu-.1*agix)                                            
-      if(lawyr.eq.2009) casu = max(0.0d0,d(61)-max(500.0d0,.1*agix))         
+c Use the same marker-free AGI as the state preference.
+      if(lawyr.eq.2009) casu=max(0d0,d(61)-max(500d0,.1d0*phagi))
 c Form 4952. Separate gross personal interest first. The
 c miscellaneous expense above the 2% floor reduces line 6.
       persin=min(d(57),2000d0)

@@ -350,7 +350,9 @@ c 1999 c. 127 ss. 64, 376. A short-term loss comes off interest and
 c dividends, then off long-term gains. A long-term loss comes off
 c short-term gains, then off the rest of interest and dividends.
 c Long-term gains, gainc, are taxed apart from 1996 (1994 c. 195).
-        divint=d(12)+d(14)
+c Without TAXSIM's .001 dividend, which can tip the cent. The 1d-6
+c left keeps half cents of tax rounding up.
+        divint=d(12)+d(14)-eicdiv()+1d-6
         gain=d(70)+d(18)
         sloss=max(0d0,-d(68))
         closs=max(0d0,-gain)
@@ -698,6 +700,7 @@ c no tax status determination and sales tax credit
 c Compare whole cents, without TAXSIM's .001 dividend, so income
 c at a limit doesn't exceed it (section 5(a)).
          testagi=wcent(agi-eicdiv(),d)
+         if(in(law,1996,1998)) testagi=wcent(agi,d)
          ntsr=nts(law,s)
          licrr=14000d0
          if(s.eq.2) then

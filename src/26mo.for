@@ -269,7 +269,7 @@ c Payroll taxes are documented for itemizers from 1980.
          if(law.ge.1980) then
 c MO-A lines 2-6. Employee FICA plus SE tax less the federal
 c deduction (1040 line 27), which starts in 1990. In 2011-12
-c it exceeds half of SE tax, and c(214) holds it then.
+c it can exceed half of SE tax, and c(214) holds it then.
 c From 2013 c(190) also includes Additional Medicare Tax.
             fedse=0d0
             if(d(101).ge.1990) fedse=.5d0*c(175)

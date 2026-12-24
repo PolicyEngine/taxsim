@@ -1,0 +1,1 @@
+Kansas 2007-24 and Louisiana 2003-25: income exactly at a limit counts as inside it, for Kansas's Social Security exemption and food sales tax credit and for Louisiana's child care credit (except at $25,000 in 2006). With option 88 these limits use whole dollars, as the forms do. From 2021, Louisiana income a cent over a limit counts as over it.

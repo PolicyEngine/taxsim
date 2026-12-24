@@ -122,9 +122,13 @@ c law (<=1986, 2001-02) already excluded it.
       agi=fagi-d(22)  
       if(law.le.1987)agi=agi-xjobs(d,law)                                    
 
-      if(law.eq.2007.and.c(2).le.50000d0) then
+c K-40 line 1 against the inclusive limits for Social Security and
+c the food sales tax credit. The form takes whole dollars.
+      tested=wcent(cleanfagi(d,c),d)
+      if(int(extnd(88)).gt.0) tested=anint(cleanfagi(d,c)+1d-7)
+      if(law.eq.2007.and.tested.le.50000d0) then
          agi=agi-c(79)
-      elseif(in(law,2008,2023).and.c(2).le.75000d0) then 
+      elseif(in(law,2008,2023).and.tested.le.75000d0) then
          agi=agi-c(79)
       elseif(law.ge.2024) then
          agi=agi-c(79) 
@@ -559,7 +563,13 @@ c from household income when testing the inclusive $13,000 ceiling.
                   fd = food(law)*exemps
                endif
             else if(law.ge.2013) then
-               if(c(2).le.agimax(law)) then
+c The credit below also counts dependents of 18 or more, a filer who
+c turned 55 in the year and some filers claimed by others. K.S.A.
+c 79-32,271 doesn't, so those cases keep the old test at the limit.
+               if(ndeplt(18,d).ne.int(d(8)).or.d(105).gt.0d0.or.
+     &            (d(8).eq.0d0.and.d(10).eq.0d0.and.
+     &            max(d(205),d(206)).lt.56d0)) tested=c(2)
+               if(tested.le.agimax(law)) then
                   hoh = 0
 c                  if(mst.eq.4) hoh = 1
                   fd = food(law) * (c(68) + hoh)
@@ -739,6 +749,8 @@ c 2024 values from https://klrd.gov/2024/06/18/summary-of-special-session-sb-1/
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
      &earncr,credit,rt,taxbc,rebate,solcrd,ctc,gcred,amt,fedtax,
      &rcred,refcrd,taxinh,taxinw,stath,statw
+      common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
+     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       dimension tab18(2,3)          
       dimension tab24(2,2,2,2024:last)
       dimension d(255),c(255)                
@@ -768,7 +780,10 @@ c AGI
 c K-40 line 7. Exclude the dividend marker before rounding
 c fractional cents from Schedule SE. Line 2 removes taxable SS.
       if(law.eq.2023) agi=agi-agimill(int(d(101)))
-      if(law.eq.2023.and.cleanfagi(d,c).le.75000d0) then
+c K-40 line 1 against the inclusive limits, as in kstax77.
+      tested=wcent(cleanfagi(d,c),d)
+      if(int(extnd(88)).gt.0) tested=anint(cleanfagi(d,c)+1d-7)
+      if(law.eq.2023.and.tested.le.75000d0) then
          agi=agi-c(79)
       elseif(law.ge.2024) then
          agi=agi-c(79) 
@@ -842,7 +857,11 @@ c Kansas food sales tax refund
          elders = 0
          if(int(d(205)).ge.55.or.int(d(206)).ge.55) elders = 1
          if(kids.gt.0.or.elders.gt.0) then
-            if(c(2).le.30615) then
+c Keep the old test for the same three cases as kstax77.
+            if(ndeplt(18,d).ne.int(d(8)).or.d(105).gt.0d0.or.
+     &         (d(8).eq.0d0.and.d(10).eq.0d0.and.
+     &         max(d(205),d(206)).lt.56d0)) tested=c(2)
+            if(tested.le.30615d0) then
 c 2024 eligibility for claimed filers is unverified. K-40 lines
 c E-H use Kansas exemptions, but K.S.A. 79-32,271(d) specifies
 c federal exemptions. Retain the federal count pending clarification.

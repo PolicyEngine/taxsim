@@ -266,13 +266,21 @@ c Act 11 replaces exemptions with the standard deduction in 2025.
 
 c Nonrefundable Credits
       agip=max(c(2)-.02,0d0)
-      if(agip.le.25000d0) then
+c R.S. 47:297.4 includes each limit in the band below it. IT-540
+c takes whole dollars. Round income to the return's own cent or
+c dollar and sit half a unit below it, so that a projected limit
+c rounds to the same unit.
+      flate=stflate(d)
+      step=.01d0
+      if(int(extnd(88)).gt.0) step=1d0
+      tested=(anint((cleanfagi(d,c)*flate+1d-7)/step)-.5d0)*step/flate
+      if(tested.le.25000d0) then
          chcrnoref=0d0
-      elseif(agip.gt.25000d0.and.agip.le.35000d0) then 
+      elseif(tested.le.35000d0) then
          chcrnoref=.3*c(53)
-      elseif(agip.gt.35000d0.and.agip.le.60000d0) then
+      elseif(tested.le.60000d0) then
          chcrnoref=.1*c(53)
-      elseif(agip.gt.60000d0) then
+      else
          chcrnoref=min(.1d0*c(53),25d0)
       endif
       blindcr=(1-mrh)*d(10)*100d0
@@ -291,14 +299,14 @@ c Child Care
       if(law.eq.2021) then 
          expense=min(d(64),8000d0*min(2,numlt(13,d)))
          if(mst.eq.6) expense=0
-         if(c(2).le.25000) then 
+         if(tested.le.25000d0) then
             x8=.5
          else
             x8=0
          endif
          chcref=.5*x8*min(expense,earnmin)
       else
-         if(agip.le.25000d0) then 
+         if(tested.le.25000d0) then
             excess=max(0d0,agip-15000d0)
             frac=.35d0-.05d0*excess/10000d0
             if(numlt(13,d).gt.0) then

@@ -463,7 +463,10 @@ c Keep unrounded income for the refund itself.
             if(.not.overcent(tab85(1,8),vthyr)) cap=0d0
           else
             vtband=vthy
-            if(law.ge.1990.and.int(extnd(88)).gt.0) vtband=vthyr
+c The rate steps from 4.5% to 5% at $12,000 also by default. Look it
+c up in whole cents there.
+            if(law.ge.1990.and.(int(extnd(88)).gt.0.or.
+     &         vthyr.ge.12000d0)) vtband=vthyr
             frac=tablki(tab87,ntab(law),vtband,d)
             if(law.le.1990) ptax=d51+.24d0*d(160)
             cap=max(0d0,ptax)

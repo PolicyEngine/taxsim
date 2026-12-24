@@ -1,0 +1,1 @@
+Arkansas: count a long-term capital loss in full against a short-term gain from 1999 on, not 50% to 70% of it, and count the whole gain under 1991-98 law when option 79 pairs it with a federal year before 1987.

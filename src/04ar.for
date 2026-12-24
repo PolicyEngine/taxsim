@@ -477,7 +477,8 @@ c to a dependent filing a single return (Act 1173 of 2015).
          if(d(68).lt.0) then
             capgn=.5d0*min(m*10d6,d(70)+d(68))
          else
-            capgn=.5d0*min(m*10d6,d(70))+d(68)
+c Half of a gain is exempt, and no part of a loss (AR1000D line 8).
+            capgn=min(d(70),.5d0*min(m*10d6,d(70)))+d(68)
          endif
       else
          capgn = c(6)

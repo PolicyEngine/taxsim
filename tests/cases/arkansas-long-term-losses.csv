@@ -1,0 +1,31 @@
+taxsimid,year,state,mstat,page,sage,depx,pwages,swages,pbusinc,stcg,ltcg,pensions,opt1,opt1v,opt2,opt2v,idtl
+# Arkansas exempts part of a net capital gain: 30% from 1999, 45% from February 2015, 50%
+# from July 2016 (Ark. Code 26-51-815(b); Acts 1005 of 1999 and 1173 of 2015). A long-term
+# loss isn't a gain, so it counts in full: "if a gain multiply Line 7b by 50 percent (.50),
+# otherwise enter loss" (AR1000D of 2018, line 8). 11000 - 10000 = 1000 of short-term gain.
+# 2002: the pension is exempt. 40000 + 1000 - 2000 = 39000: .07*39000 - 737 = 1993, less
+# 20 is 1973. No working taxpayer credit with the exemption. Row 3 has the 1000 outright.
+1,2002,4,1,62,0,0,40000,0,0,11000,-10000,6000,0,0,0,0,2
+2,2002,4,1,62,0,0,40000,0,0,11000,-10000,6000,88,1,0,0,2
+3,2002,4,1,62,0,0,40000,0,0,1000,0,6000,0,0,0,0,2
+# 2012: .07*39000 - 911.50 - 23 = 1795.50. 2015: .07*38800 - 949.30 - 26 = 1740.70.
+4,2012,4,1,40,0,0,40000,0,0,11000,-10000,0,0,0,0,0,2
+5,2015,4,1,40,0,0,40000,0,0,11000,-10000,0,0,0,0,0,2
+# 2024: 41000 - 2410 = 38590: .039*38590 - 409.86 - 29 = 1066.15. In the printed table
+# 38,500 to 38,600 has 1094, less 29 is 1065.
+6,2024,4,1,40,0,0,40000,0,0,11000,-10000,0,0,0,0,0,2
+7,2024,4,1,40,0,0,40000,0,0,11000,-10000,0,88,1,0,0,2
+# A couple of 2024 in two columns: 40500 - 2410 = 38090 each: 2*(.039*38090 - 409.86) -
+# 58 = 2093.30.
+8,2024,4,2,40,40,0,40000,40000,0,11000,-10000,0,0,0,0,0,2
+# Controls for 2024. A gain of 10000 still counts half: .039*42590 - 409.86 - 29 = 1222.15.
+# A short-term loss comes off a long-term gain first: half of 11000 - 1000, the same.
+9,2024,4,1,40,0,0,40000,0,0,0,10000,0,0,0,0,0,2
+10,2024,4,1,40,0,0,40000,0,0,-1000,11000,0,0,0,0,0,2
+# 1998 counts all of a gain (the act's older text caps the rate on it at 6%). 26000 - 2000
+# = 24000: 30 + 75 + 105 + 270 + 540 = 1020, less 20 and 22000*.00125 is 972.50. The same
+# with a federal return of 1986, which taxes 40% of the gain, of 1987 and of 1998.
+11,1986,4,1,40,0,0,0,0,22000,0,4000,0,79,12,0,0,2
+12,1986,4,1,40,0,0,0,0,22000,0,4000,0,79,12,88,1,2
+13,1987,4,1,40,0,0,0,0,22000,0,4000,0,79,11,0,0,2
+14,1998,4,1,40,0,0,0,0,22000,0,4000,0,0,0,0,0,2

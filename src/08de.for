@@ -21,6 +21,8 @@ c salt seems confused
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       common/xcom/x(55)
+      common/comexe/isexe,agevars,depvars,ispuf
+      logical form,isexe,agevars,depvars,ispuf
       
        namelist/de08/agi,agih,agiw,agip,agin,agit,agis,
      & x1t,x1s,x5,x7,x8t,x8s
@@ -38,6 +40,12 @@ c salt seems confused
       sep = 1                                                                   
       if(mst.eq.3.or.mst.eq.6) sep = 2                                          
       phas92=100000.d0/sep                                                      
+c With option 88 the PIT-RES in whole dollars applies (delook).
+c off is the $.001 dividend that taxsim.for adds, still in AGI.
+      form=int(extnd(88)).eq.1.and.
+     &     int(d(101))+int(extnd(79)).eq.law
+      off=0d0
+      if(form) off=agimill(int(d(101)))
 
 c Pension exclusion
       pension=d(20)+d(72)
@@ -45,7 +53,9 @@ c Pension exclusion
       call penalloc(d,pension,55,x1t,x1s)
 c PIT-RES line 6 counts net gains. A loss stays in federal AGI
 c and cannot reduce the exclusion for other retirement income.
-      x5=(d(12)+d(14)+max(0d0,c(6)))/max(1d0,d(7))
+      x5=d(12)+d(14)+max(0d0,c(6))
+      if(form.and..not.ispuf) x5=x5-.001d0
+      x5=x5/max(1d0,d(7))
       x7=12500
       if(d(205).lt.60) then 
          x8t=min(x1t,2000d0)
@@ -100,7 +110,9 @@ c Taxable Income
       taxinc = max(0.0d0,agi-deduc)
 
 c Tax
-      call delook(d,law,taxinc,sjntbc,rt)
+      yj=taxinc
+      if(form) yj=wdollar(max(0d0,taxinc-off),d)
+      call delook(d,law,form,yj,sjntbc,rt)
 
 c Personal Exemption Credit (part 1)
       pcr=110d0
@@ -116,14 +128,15 @@ c 30 Del. C. 1110(b)-(c) preserves the separate age credit.
 
 c PIT-RES lines 31-33. Limit care to tax left after line 27.
       care=min(3000d0,.5d0*c(53))
+      if(form) care=dnint(rndup(care))
       chcr=min(care,sjntbc-gcred)
       taxbc=sjntbc
       statax=taxbc-gcred-chcr
 
 c Combined separate filing. Line 13 apportions joint expenses
 c by each spouse's share of positive Delaware income.
-      agih=max(0d0,agit)
-      agiw=max(0d0,agis)
+      agih=max(0d0,agit-.5d0*off)
+      agiw=max(0d0,agis-.5d0*off)
       sepcaft=0d0
       if(mst.eq.2) then
          if(xitded.gt.stded.and.agih+agiw.gt.0d0) then
@@ -137,9 +150,15 @@ c by each spouse's share of positive Delaware income.
          endif
          taxinh=max(0d0,agit-deduch)
          taxinw=max(0d0,agis-deducw)
-         call delook(d,law,taxinh,stath,rth)
-         call delook(d,law,taxinw,statw,rtw)
-         call desep(taxinh,taxinw,stath,statw,numt*pcr,nums*pcr,
+         yh=taxinh
+         yw=taxinw
+         if(form) then
+            yh=wdollar(max(0d0,taxinh-.5d0*off),d)
+            yw=wdollar(max(0d0,taxinw-.5d0*off),d)
+         endif
+         call delook(d,law,form,yh,stath,rth)
+         call delook(d,law,form,yw,statw,rtw)
+         call desep(yh,yw,stath,statw,numt*pcr,nums*pcr,
      &              numd,pcr,care,sepcaft,sepcare)
          if(sepcaft.lt.statax) then
             agi=agit+agis
@@ -154,7 +173,12 @@ c Report the higher of the two elected brackets in either order.
       endif
 c Line 34 compares refundable and nonrefundable EITC.
       eicref=.045d0*c(59)
-      eicnon=min(statax,.20d0*c(59))
+      eicnon=.20d0*c(59)
+      if(form) then
+         eicref=dnint(rndup(eicref))
+         eicnon=dnint(rndup(eicnon))
+      endif
+      eicnon=min(statax,eicnon)
       stataxnon=max(0d0,statax-eicnon)
       stataxref=statax-eicref
       if(stataxnon.lt.stataxref) then 
@@ -199,12 +223,11 @@ c a return at the line 10 limit. Line 12 can be negative.
 
 c 30 Del. C. 1102(a)(10)-(14). Since 2000 only the rate above
 c $60,000 varies. Keep the existing continuous schedules.
-      subroutine delook(d,law,y,tax,rt)
+c With option 88 y is taxable income in whole dollars.
+      subroutine delook(d,law,form,y,tax,rt)
       implicit double precision(a-h,o-z)
       dimension d(255),tab(2,7),tab14(3,7)
       logical form
-      common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
-     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       data tab/
      &  2000d0,0d0,  5000d0,2.2d0, 10000d0,3.9d0,
      & 20000d0,4.8d0, 25000d0,5.2d0, 60000d0,5.55d0,
@@ -215,13 +238,10 @@ c $60,000 varies. Keep the existing continuous schedules.
      & 25000d0, 5.2d0,  299d0, 60000d0,5.55d0, 386.5d0,
      &    1d20, 6.6d0,1016.5d0/
 
-c PIT-RES pp. 4, 8. Round line 23 for the table lookup only.
+c PIT-RES pp. 4, 8. Below $60,000 use the middle of the table row.
 c Projected years use the last schedule in constant dollars.
       base=y
-      form=int(extnd(88)).eq.1.and.
-     &       int(d(101))+int(extnd(79)).eq.law
-      if(form.and.y.lt.60000d0) base=dnint(y)
-      if(form.and.base.lt.60000d0) base=50*int(base/50d0)+25
+      if(form.and.y.lt.60000d0) base=50*int(y/50d0)+25
 
       if(law.ge.2014.and.law.le.2023) then
          call tminus(tab14,7,base,tax,rt)
@@ -232,7 +252,7 @@ c Projected years use the last schedule in constant dollars.
          if(law.le.2009) tab(2,7)=5.95d0
          call look(tab,base,7,n,tax,1d0,0d0,rt,d)
       endif
-c PIT-RES p. 4. Round each column for both table and schedule.
+c PIT-RES p. 4. Round the tax from the table and the schedule.
       if(form) tax=dnint(tax)
       return
       end

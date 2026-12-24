@@ -6,6 +6,8 @@ c energy efficiency rebate (d(38)) should probably be ignored.
       parameter(last=2024,las=1)
       integer sep                                                               
       logical in,mfs,sepcmb
+      logical form,isexe,agevars,depvars,ispuf
+      common/comexe/isexe,agevars,depvars,ispuf
       common/mrhc/mrh
       common/xcom/xa(55)
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
@@ -102,6 +104,13 @@ c 1999, 30 Del. C. 1102(a)(8)-(9)
       if(law.ge.1992.and.law.le.2012)phas92=100000.*aif92(law)/sep              
       if(law.ge.2013.and.law.le.2017)                                           
      & phas92 = aif13(law)*250000*filing(mst,1.,1.2,1.1,.6)                     
+c Since 2000, with option 88 the return in whole dollars applies
+c (delook). off is the $.001 dividend that taxsim.for adds, still
+c in federal AGI.
+      form=law.ge.2000.and.int(extnd(88)).eq.1.and.
+     &     int(d(101))+int(extnd(79)).eq.law
+      off=0d0
+      if(form) off=agimill(int(d(101)))
 c   AGI                                                                         
 c    can't add fed tax refund or subtract interest on US obligations            
 c    adjustment for poor and elderly/can't calculate for disabled               
@@ -136,6 +145,7 @@ c retirement exclusion for those 60 and over  (line 39 in 2006)
 c Line 6 includes positive net gains only. Keep capital losses
 c in AGI without reducing the exclusion for pensions or interest.
       cret=d(12)+d(14)+max(0d0,c(6))
+      if(form.and..not.ispuf) cret=cret-.001d0
 c 30 Del.C. 1106(b)(3): eligible retirement income (interest,
 c dividends, capital gains) counts only for a person age 60 or older;
 c under 60 only pensions, up to $2,000. Joint: 1/2 each (f.1.B).
@@ -230,6 +240,15 @@ c PIT-RSA line 5f caps SALT at $10,000 ($5,000 if married filing separately).
      &                       +c(236)+gifts
       endif                                                                     
       if(law.ge.1981) xitded = xitded+d(34)                                  
+c Through 2017 law87 holds gifts to 50% of AGI, and property to
+c 30%, with off in it. Take that share of off out of the gifts.
+      if(form.and.int(d(101)).le.2017) then
+         if(c(23).ge..5d0*c(2)) then
+            xitded=xitded-.5d0*off
+         elseif(c(22).ge..3d0*c(2)) then
+            xitded=xitded-.3d0*off
+         endif
+      endif
       if(law.le.1986) then                                                      
           ylimi = ded(law)                                                      
           char = d(58)+d(59)+d(60)                                     
@@ -278,8 +297,8 @@ c since 1996 only personal exemption credit exists, no exemptions
       if(mst.eq.2.and.agi.gt.0) then
 c Prorate itemized expenses on the same positive income basis
 c in both columns. A spouse with a loss gets no deduction.
-         agih=max(0d0,agit)
-         agiw=max(0d0,agis)
+         agih=max(0d0,agit-.5d0*off)
+         agiw=max(0d0,agis-.5d0*off)
          if(xitded.gt.stdsep.and.agih+agiw.gt.0d0) then
             deduch=xitded*agih/(agih+agiw)
             deducw=xitded*agiw/(agih+agiw)
@@ -289,6 +308,15 @@ c in both columns. A spouse with a loss gets no deduction.
          endif
          taxinh=max(0.d0,agit-deduch-.5d0*exemp-exgap)
          taxinw=max(0.d0,agis-deducw-.5d0*exemp+exgap)
+      endif
+c Taxable income in whole dollars, each column by itself
+      yj=taxinc
+      yh=taxinh
+      yw=taxinw
+      if(form) then
+         yj=wdollar(max(0d0,taxinc-off),d)
+         yh=wdollar(max(0d0,taxinh-.5d0*off),d)
+         yw=wdollar(max(0d0,taxinw-.5d0*off),d)
       endif
       stath=1d20
       statw=1d20
@@ -311,10 +339,10 @@ c in both columns. A spouse with a loss gets no deduction.
              call look(tab99,taxinw,7,n,statw,1d0,0d0,rtw,d)
            endif                                                                
       else
-         call delook(d,law,taxinc,statax,rt)
+         call delook(d,law,form,yj,statax,rt)
          if(mst.eq.2.and.agi.gt.0) then
-            call delook(d,law,taxinh,stath,rth)
-            call delook(d,law,taxinw,statw,rtw)
+            call delook(d,law,form,yh,stath,rth)
+            call delook(d,law,form,yw,statw,rtw)
          endif
       endif
 c combined separate (status 4) is chosen below, after the personal
@@ -345,11 +373,12 @@ c allocate person exemption credit
 c Limit nonrefundable credits before comparing filing statuses.
       care=c(53)*xmp(law,3)
       if(law.ge.1999) care=min(care,chlim(law))
+      if(form) care=dnint(rndup(care))
       gcred=min(gcred,taxbc)
       chcr=min(care,taxbc-gcred)
       statax=taxbc-gcred-chcr
       if(sepbc.lt.1d19) then
-         call desep(taxinh,taxinw,stath,statw,gcredt,gcreds,
+         call desep(yh,yw,stath,statw,gcredt,gcreds,
      &              int(d(8)),pcrd,care,stats,chcrs)
          if(stats.lt.statax) then
             sepcmb=.true.
@@ -369,12 +398,17 @@ c since 2006, EITC - non-refundable
       earncr = 0.                                                               
       if(law.ge.2006.and.law.le.2020) then                                      
          earncr = .2*c(59)                                                 
+         if(form) earncr=dnint(rndup(earncr))
          statax=max(0.0d0,statax-earncr)
          credit = earncr
       else if(law.ge.2021) then                                                 
 c ref crdt of 4.5% of the fed eic or a nonref crdt of 20% of the fed eic        
          eicref =.045d0*c(59)
          eicnon =.2d0*c(59)
+         if(form) then
+            eicref=dnint(rndup(eicref))
+            eicnon=dnint(rndup(eicnon))
+         endif
          statax1=statax-eicref
          statax2=max(0d0,statax-eicnon)
          if(statax1.lt.statax2) then 

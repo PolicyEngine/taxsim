@@ -23,11 +23,13 @@ sets the rates and delegates the tables to the Director of Revenue.
 [2024 PIT-RES pp. 4 and 8](https://revenuefiles.delaware.gov/2024/PIT_2024_Forms/PIT_Instructions/PIT-RES_TY24_2024-01_Instructions.pdf#page=4)
 require nearest-dollar entries, with 50 cents rounded up, and the
 table below $60,000. Under option 88, also enabled by option 30,
-`delook` rounds line 23 for lookup without changing reported taxable
-income. It applies the schedule at the midpoint of the containing
+line 23 is rounded for the tax without changing reported taxable
+income. `delook` applies the schedule at the midpoint of the containing
 $50 band, then rounds the tax to dollars. The two broader zero bands
-below $2,000 produce the same zero. At $60,000 the existing schedule
-takes over, starting at $2,943.50. Default mode keeps continuous rates.
+below $2,000 produce the same zero. At $60,000 the schedule takes
+over, starting at $2,943.50, which rounds to $2,944. The child care
+and earned income credits are in whole dollars too. Default mode keeps
+continuous rates and cents.
 
 This midpoint rule reproduces all 1,160 positive-tax rows in each
 checked table, including [2009](https://taxsim.nber.org/historical_state_tax_forms/DE/2009/TY09_TaxTable.pdf),
@@ -78,7 +80,7 @@ that crosses a step can yield the model's reported maximum of 999%.
   In 11–12 the age credit exhausts this balance. In
   `de-retirement-controls` 1 and 4, $252 and $310 of personal credits
   cover all tax. In 5, the $166 refund comes entirely from EITC.
-  The existing EITC calculation after line 33 is unchanged.
+  The EITC is chosen as before, after line 33.
 
 ## Pending case audit
 

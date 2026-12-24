@@ -379,7 +379,7 @@ c three credit thresholds, including option 49 and PUF records.
       if(law.ge.1995.and.famagi.le.fagi+tol)
      &   famcr=min(famlim,(nchild+filers)*ex(law))
       ctc=0d0
-      if(law.ge.2019) call azctc(d,law,fedagi,tol,ctc,nyoung)
+      if(law.ge.2019) call azctc(d,law,fedagi,tol,ctc,nyoung,share)
       statax = max(0.0d0,statax-famcr-ctc)
 c Credit For Increased Excise Taxes  2001+  refunadable                         
       excise = 0.                                                               
@@ -392,7 +392,11 @@ c Credit For Increased Excise Taxes  2001+  refunadable
       credit = pcred+rcred+excise
          
       statax = statax-credit
-      if(law.ge.2021.and.d(105).le.0.and.statax.gt.0) then 
+c 2023 ch. 147 sec. 3(A) and (N)(4). Use this return's income
+c for 2021, with no fallback to 2020 or 2019.
+      if((law.eq.2021.or.law.eq.2023).and.d(105).le.0) then
+         due=statax
+         duecr=ctc
 c 2023 Laws ch. 147 sec. 3(D)-(E). Count up to three dependents,
 c youngest group first, at their 2021 ages. Exclude later births
 c where known. Otherwise assume the same dependents in both years.
@@ -401,9 +405,32 @@ c where known. Otherwise assume the same dependents in both years.
             if(agevars) newborn=ndeplt(2,d)
             nchild=nchild-newborn
             nyoung=ndeplt(19,d)-newborn
+
+            std21=std(2021)
+            if(mst.eq.2) std21=2d0*std21
+            if(mst.eq.4.or.mst.eq.7) std21=zbrack(3,2021)
+            ti21=max(0d0,agi-max(std21+.25d0*c(23),xitded))
+            if(filed) ti21=anint(max(0d0,ti21-bump)+tol)
+            call azrates(2021,wide,filed,ti21,due,rt21)
+            if(filed) due=anint(due)
+            duecr=(100d0*nyoung+25d0*(nchild-nyoung))*share
+            if(filed) duecr=anint(duecr)
+
+c Later births also affect the family and excise credits.
+            if(mst.eq.2) fagi=fag98m(itwn(nchild,1,4))
+            if(mst.eq.4.or.mst.eq.7) fagi=fag98h(itwn(nchild,1,5))
+            famc21=0d0
+            if(famagi.le.fagi+tol)
+     &         famc21=min(famlim,(nchild+filers)*40d0)
+            exc21=0d0
+            if(fedagi.le.12500*numb+tol)
+     &         exc21=min(25d0*(d(7)+nchild),100d0)
+            due=max(0d0,due-solcrd-famc21-duecr)-pcred-rcred-exc21
          endif
-         rebate=100*min(3,nchild)+150*min(3,nchild,nyoung)
-         rebate=rebatef(rebate,law,2021,2023)
+         if(anint(100d0*due).ge.100d0.and.duecr.gt.0d0) then
+            rebate=100*min(3,nchild)+150*min(3,nchild,nyoung)
+            rebate=rebatef(rebate,law,2021,2023)
+         endif
       endif
       statax=statax-rebate
       credit = credit + famcr + ctc+rebate
@@ -468,7 +495,7 @@ c The printed single columns depart from the midpoint here.
       end
 
 c A.R.S. 43-1073.01. Option 88 counts each started $1,000 once.
-      subroutine azctc(d,law,fedagi,tol,ctc,nyoung)
+      subroutine azctc(d,law,fedagi,tol,ctc,nyoung,share)
       implicit double precision(a-h,o-z)
       dimension d(255)
       logical isexe,agevars,depvars,ispuf,has6,has13,has17,has18
@@ -486,7 +513,11 @@ c Individual ages distinguish ages 13-16 from 17.
       excess=fedagi-200000d0*max(1d0,d(7))
       if(int(extnd(88)).eq.1) excess=excess-tol
       steps=ceil(max(0d0,excess)/1000d0)
-      ctc=amount*max(0d0,100d0-5d0*steps)/100d0
+c A.R.S. 43-1073.01(C) ends even the smooth credit after $19,000.
+      if(anint(100d0*excess).gt.1.9d6) steps=20d0
+      pct=max(0d0,100d0-5d0*steps)
+      share=pct/100d0
+      ctc=amount*pct/100d0
       if(int(extnd(88)).eq.1) ctc=anint(ctc)
       end
 
@@ -670,7 +701,7 @@ c Family income Credit since 1995 --  non-refundable
       if(famagi*flate.le.fagi+tol)
      &   famcr=min(famlim,(nchild+filers)*40)/flate
 
-      call azctc(d,lawst,fedagi*flate,tol,ctc,nyoung)
+      call azctc(d,lawst,fedagi*flate,tol,ctc,nyoung,share)
       ctc=ctc/flate
       statax = max(0.0d0,statax-famcr-ctc)
 

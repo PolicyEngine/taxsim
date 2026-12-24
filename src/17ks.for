@@ -139,7 +139,10 @@ c dependents, which offsets a lost exemption. Keep their old test.
 
 c 2013-2016 Schedule S Part A -- income modifications                           
       if(law.ge.2013.and.law.le.2016) then                                      
-        agi = agi + .5*c(175) - c(8) - d(17) - d(21)            
+c Option 49 restores the input, but it never entered federal AGI.
+        agi = agi + .5*c(175) - c(8)
+        if(int(extnd(49)).ne.17) agi=agi-d(17)
+        if(int(extnd(49)).ne.21) agi=agi-d(21)
       endif                  
 c Standard Deduction                                                            
       if(law.le.1987) then                                                      
@@ -558,6 +561,13 @@ c from household income when testing the inclusive $13,000 ceiling.
          kids = int(d(8) + d(9) + d(10))
          elders = 0
          if(int(d(205)).ge.55.or.int(d(206)).ge.55) elders = 1
+c In the business exclusion years a restored loss could hide
+c a food credit for a filer under 55 at the start of the year
+c with no child under 18. Check eligibility before counting.
+         if(in(law,2013,2016)) then
+            kids=ndeplt(18,d)+int(d(10))
+            if(max(d(205),d(206)).lt.56d0) elders=0
+         endif
          if(kids.gt.0.or.elders.gt.0) then
             if(law.le.2012) then
                if(agi.le.agimax(law)) then

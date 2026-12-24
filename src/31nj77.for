@@ -197,8 +197,10 @@ c Cap by year and filing status, N.J.S.A. 54A:6-10(b)(1)
       if(in(law,2004,2016)) penmax=penex99(mst,2003)
       if(in(law,2017,last)) penmax=penex17(mst,min(law,2020))
 c 2005-2020: none if gross income is over $100,000, 54A:6-10(b)(2).
+c Compare cents (1d7 is $100,000) to ignore TAXSIM's $.001
+c dividend adjustment.
 c The 2021 partial bands (P.L.2021, c.129) are in njtax21.
-      if(law.ge.2005.and.agi.gt.100000d0) penmax=0d0
+      if(law.ge.2005.and.dnint(100d0*agi).gt.1d7) penmax=0d0
 
 c Retirement Income Exclusion
 c Other income up to the unused cap, 54A:6-15(a); NJ-1040 Worksheet D
@@ -210,6 +212,9 @@ c Other income up to the unused cap, 54A:6-15(a); NJ-1040 Worksheet D
          do i=211,215
             earned=d(i)+earned
          enddo
+c P.L.2005, c.130 counts wages, business profits and partnership
+c or S corporation income. A loss in one doesn't offset another.
+         if(law.ge.2005) earned=d(11)+max(0d0,d17)+max(0d0,d(213))
 c Only income not already excluded; NJ-1040 line 29 is not negative
          agip=max(0d0,agi-penex)
          if(earned.le.3000d0) then 
@@ -489,7 +494,12 @@ c strictly below the bracket end, so include its final cent.
          fcare=min(c(53),fpct*c(204))
          chcrnref=min(taxbc,pct*fcare,500d0*min(2,numlt(13,d)))
       elseif(in(law,2018,2019).and..not.separate) then
-         chcrnref=c(53)*tablki(chcr18,6,taxinc,d)
+c P.L.2018, c.45, sec. 5. Each band includes its top. The credit
+c stops at $500 for one child, $1,000 for more, and at the tax.
+         band=bandtop(taxinc,taxinc-eicdiv()/stflate(d),
+     &      chcr18(1,5),.01d0,d)
+         chcrnref=min(taxbc,c(53)*tablki(chcr18,6,band,d),
+     &      500d0*min(2,nfedcare(d)))
       elseif(law.ge.2021.and..not.separate) then
          chcrref=c(53)*tablki(chcr21,6,taxinc-.001d0,d)
       endif
@@ -509,7 +519,7 @@ c Child tax credit
 c NJEITC Earned Income Credit since 2000
       earncr=0d0
       if(.not.separate.and.law.ge.2000.and.(law.ge.2007.or.
-     &   (agi.le.20000d0.and.d(225).gt.0d0))) then
+     &   (gross.le.20000d0.and.d(225).gt.0d0))) then
          earncr = eicrt(law)*c(59)
          if(law.eq.2020) then
 c P.L. 2020, c.98. Only ages 21-24 qualify for the fixed amount.

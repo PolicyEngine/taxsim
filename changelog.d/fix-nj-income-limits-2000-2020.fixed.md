@@ -1,0 +1,1 @@
+New Jersey: income of exactly $100,000 keeps the 2005-2020 retirement exclusions, exactly $20,000 keeps the 2000-06 earned income credit, and the 2018-19 child care credit bands include their tops. The care credit no longer exceeds the tax in those two years, and self-employment income counts toward the 2005-2020 $3,000 earnings test.

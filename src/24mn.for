@@ -2109,20 +2109,12 @@ c Dependent exemptions are r40 each.
       else if(law.ge.1987) then                                                 
         gcred=0.                                                                
       endif                                                                     
-c homemaker credit                                                              
-c credit for homemakers with at least one dependent                             
-      hcred=0.                                                                  
-      if(law.ge.1978.and.law.le.1984) then                                      
-        hcred=50.                                                               
-        if(txp.eq.1) then                                                       
-          if(d(11).gt.50.or.d(17).gt.0)hcred=0.                           
-        endif                                                                   
-        if(d(85).gt.50.or.d(86).gt.50)hcred=0.                            
-        if(mst.eq.3.or.mst.eq.6)hcred=0.                                        
-        if(d(8).lt.1)hcred=0.                                                
-        if(c(2).gt.(25000.d0/sep))hcred=0.                                 
-        if(d(105).lt.1.d0) hcred = 0.d0                                      
-      endif                                                                     
+c Preserve the old treatment of filers claimed as dependents.
+      hcred=0d0
+      if(in(law,1978,1984).and.d(105).eq.1d0) then
+         if(d(85).le.50.and.d(86).le.50.and.sep.eq.1.and.
+     &      d(8).ge.1.and.c(2).le.25000d0) hcred=50d0
+      endif
 c residential energy credit                                                     
       encred=0.                                                                 
       if(law.ge.1979.and.law.le.1984)encred=.7*d(38)                         
@@ -2395,13 +2387,13 @@ c federal eligibility. TAXSIM assumes spouses did not live apart.
       chcr=0d0
       nqual=nfedcare(d)
       deps=min(2,nqual)
-      if(deps.gt.0.and.sep.eq.1.and.d(3).ne.2) then
 c Discard the .001 dividend added by taxsim before testing brackets.
-         divadj=0d0
-         if(.not.ispuf.and.int(extnd(49)).ne.12.and.
-     &      int(d(101)).ge.1987.and.int(d(101)).ne.2001.and.
-     &      int(d(101)).ne.2002) divadj=.001d0
-         fagi=anint((c(2)-divadj)*100d0)/100d0
+      divadj=0d0
+      if(.not.ispuf.and.int(extnd(49)).ne.12.and.
+     &   int(d(101)).ge.1987.and.int(d(101)).ne.2001.and.
+     &   int(d(101)).ne.2002) divadj=.001d0
+      fagi=anint((c(2)-divadj)*100d0)/100d0
+      if(deps.gt.0.and.sep.eq.1.and.d(3).ne.2) then
          divhy=merge(0d0,.001d0,ispuf)
          cdcy=anint((hy-divhy)*100d0)/100d0
          stepped=int(extnd(88)).eq.1.and.in(law,1984,2016)
@@ -2481,6 +2473,24 @@ c 1989 1Sp c 1 art 10 s 17 and 2016 M1CD line 7
                   chcr=min(cost,max(0d0,cap))
                endif
             endif
+         endif
+      endif
+
+c Minn. Stat. 290.06 subd. 3e. In 1984 check the state care
+c credit first. Without ages, depx alone cannot show eligibility.
+      if(in(law,1978,1984).and.txp.gt.0.and.sep.eq.1
+     &   .and.d(3).ne.2
+     &   .and.agevars.and.d(8).ge.1.and.
+     &   (law.ne.1984.or.chcr.eq.0d0)) then
+         if(ndeplt(merge(15,13,law.eq.1984),d).gt.0.and.
+     &      fagi.le.25000d0) then
+c Check each parent's wages and businesses separately.
+            if(d(85).le.50.and.d(17).eq.d(216).and.
+     &         d(211).eq.0.and.d(212).eq.0) hcred=50d0
+            if(txp.eq.2.and.d(86).le.50.and.d(216).eq.0.and.
+     &         d(214).eq.0.and.d(215).eq.0) hcred=50d0
+c The low-income credit fills only the remaining shortfall.
+            credit=credit+max(0d0,hcred-crlow)
          endif
       endif
 

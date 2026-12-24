@@ -439,16 +439,17 @@ c          reportable social security benefits
            altax = max(0.0d0,subat*exyr(law))
 c Iowa Code 422.5(3) and (3B): no tax at all up to this income, so
 c no minimum tax. A separate filer's test needs the spouse's income.
-c Whole cents, without the .001 dividend in either income. Half of
-c self-employment tax ends in fractions of a cent, so allow only
-c for roundoff.
+c The step 4 worksheet for reportable benefits adds half of all
+c benefits before it takes off the threshold. Whole cents, without
+c the .001 dividend in either income.
            if(law.ge.2018.and.mst.ne.6) then
               bump=agimill(int(d(101)))
               repx=0d0
               if(d(91).gt.0d0)
-     &           repx=.5d0*min(d(91),max(0d0,xinc-bump-thd))
+     &           repx=.5d0*min(d(91),
+     &                max(0d0,xinc-bump+.5d0*d(91)-thd))
               exinc=agi+penexc+repx-bump
-              exempt=anint(100d0*exinc+3d-9).le.100d0*subtr
+              exempt=anint(100d0*rndup(exinc)).le.100d0*subtr
            endif
         endif
         if(mst.eq.2.and.altax.lt.statax.and.law.le.2020) then

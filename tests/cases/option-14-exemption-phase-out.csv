@@ -23,10 +23,13 @@ taxsimid,year,state,mstat,page,sage,depx,age1,age2,pwages,opt1,opt1v,opt2,opt2v,
 # 149. 1993 separate: 100,000 - 3,100 - 2,350 = 94,550. 2,767.50 +
 # 7,315 + 31% of 25,425 + 36% of 24,550 = 26,802.25.
 149,1993,0,6,40,0,0,0,0,100000,14,2,0,0,2
-# 150. 141 in Rhode Island, 27.5% of federal tax to 15,000 and 29.75%
-# above: 4,125 + 7,557.39 = 11,682.39.
+# 150. 141 in Rhode Island. State tax S is over the standard deduction,
+# so the filer itemizes and loses 3% of 45,000, 1,350. Federal tax is
+# 11,743.50 + 31% of (150,250 - S + 1,350 - 2,300 - 51,900), or
+# 41,937.50 - .31 S. S is 29.75% of that less 337.50 (27.5% applies to
+# the first 15,000). So S = 12,138.91 / 1.092225 = 11,113.92.
 150,1992,40,1,40,0,0,0,0,150250,14,2,0,0,2
-# 151. 150 with 1997 state law, 27.5%: 11,110.83.
+# 151. 150 with 1997 state law, 27.5%: S = 11,532.81 / 1.08525 = 10,626.87.
 151,1992,40,1,40,0,0,0,0,150250,14,2,79,5,2
 # 152, control. Option 14 = 1 removes the exemption: 41,116.00.
 152,1992,0,1,40,0,0,0,0,150250,14,1,0,0,2

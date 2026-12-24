@@ -1,0 +1,10 @@
+taxsimid,year,state,mstat,page,pwages,pensions,intrec,opt1,opt1v,opt2,opt2v,idtl
+# Option 79 puts a later Oklahoma law on a 1981 federal return, which left out up to $200 of interest and dividends.
+# Oklahoma adds that back before it tests its limits. Row 1 has income of 37500.01, a cent over the limit of the
+# 2006 pension exclusion: 354.50 + .0625*(34500.01 - 10500) = 1854.50. Row 3 is exactly at the limit.
+1,1981,37,1,60,0,37500,.01,79,25,0,0,2
+2,1981,37,1,60,0,37500,.01,79,25,88,1,2
+3,1981,37,1,60,0,37499.99,.01,79,25,0,0,2
+# The same for the law of 2025, with $500 of interest.
+4,1981,37,1,40,30000,0,500,79,44,0,0,2
+5,1981,37,1,40,30000,0,500,79,44,88,1,2

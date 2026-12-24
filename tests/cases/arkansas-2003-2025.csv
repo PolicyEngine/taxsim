@@ -290,3 +290,5 @@ taxsimid,year,state,mstat,page,sage,depx,age1,age2,pwages,swages,gssi,pensions,m
 195,2021,4,1,40,0,0,0,0,32594325.82,0,0,0,0,4318.51,0,88,1,2,0,0,0,-32522975.47,14190.40
 # Row 161 with option 49 = 213, which leaves S corporation income out: $15,000 is within the table, which is tax free here.
 196,1986,4,1,40,0,0,0,0,12000,0,3000,0,0,0,0,79,35,2,1000,49,213,0,0
+# 2021 law with a federal year through 1986, S corporation income and unemployment pay.
+197,1983,4,2,40,40,0,0,0,0,0,0,0,0,0,47000,79,38,2,20000,0,0,60000,30000

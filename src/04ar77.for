@@ -20,12 +20,13 @@
       dimension tabend(5,2003:2020),top98(3),tax98(0:42,3)
       dimension aif92(1992:2016),pcr(1987:2022),pcrcg(1999:last)                
       integer sep
-      logical spec65,giveup,widow,older
+      logical spec65,giveup,widow,older,nonp
       logical isexe,agevars,depvars,ispuf
       common/comexe/isexe,agevars,depvars,ispuf
       common/xcom/x(55)
 c raw is the CSV input. uisplit: each spouse's unemployment pay.
       common/dindiv/raw(255)
+      common/mtrstep/fdiff,mtr
       common/uisplitc/uisplit
       logical uisplit
       dimension addcr(3,2022:2022)
@@ -236,14 +237,26 @@ c whether they may itemize for Arkansas alone. So do couples with
 c taxed unemployment pay in 2018-19 and no sui column: TAXSIM splits
 c it in halves, and whether it is the primary's is open (#518). The
 c household's ui, above pui plus sui, is no spouse's either. So do
-c couples of 1998-2002 with a negative nonprop: it may be a loss or
-c an adjustment, and on one reading they'd end further from the law.
+c couples of 1998-2002 with nonprop. It may be pay, other income, a
+c loss or an adjustment, and the credit depends on which. Other
+c filers with nonprop keep only the older credit (nonp). Test
+c the inputs without the cent that mtr adds, so that a return and
+c its marginal pass agree.
       older=(mst.eq.2.and.law.le.1997).or.(widow.and.law.le.2002)
-      if(isexe.and.law.le.1997.and.c(26).eq.0d0.and.
-     &   sum(raw([51,56,58,59,66])).gt.0d0) older=.true.
-      if(mst.eq.2.and.in(law,2018,2019).and.d(82).gt.0d0.and.
+      other=d(21)
+      unemp=d(82)
+      spent=0d0
+      if(isexe) then
+         other=x(18)
+         unemp=max(x(21),x(35)+x(36))
+         spent=sum(raw([51,56,58,59,66]))
+         if(any(mtr.eq.[51,56,58,59,66])) spent=spent-fdiff
+      endif
+      if(law.le.1997.and.c(26).eq.0d0.and.spent.gt.0d0) older=.true.
+      if(mst.eq.2.and.in(law,2018,2019).and.unemp.gt.0d0.and.
      &   (.not.uisplit.or.x(21).gt.x(35)+x(36)+.005d0)) older=.true.
-      if(mst.eq.2.and.in(law,1998,2002).and.d(21).lt.0d0) older=.true.
+      if(mst.eq.2.and.in(law,1998,2002).and.other.ne.0d0) older=.true.
+      nonp=other.ne.0d0
       if(giveup.and.older) return
       ided = int(d(4))                                                       
 c A rejected federal request must not force the itemizer rate
@@ -726,47 +739,33 @@ c Total income is before the adjustments that agi takes.
 c Each taxpayer's own wages and net business income. "In no event
 c shall the credit exceed" the credit on total income, so a loss can
 c lower it. A spouse's negative total counts against the other's.
-c nonprop may be pay or not, and other income or an adjustment, so
-c take the least and the most it allows. The credit above, which is
-c the older one, stands where it lies between them.
-        if(sep.eq.1.and..not.older) then
-           do i=0,1
-              pay=i*max(0d0,d(21))
-              back=adj-armill(d)-i*min(0d0,d(21))
-              if(mst.eq.2.and.agi.gt.0) then
-                 winc85=d(85)+max(0d0,d(17)-d(216)+d(211)+d(212))
-                 winc86=d(86)+max(0d0,d(216)+d(214)+d(215))
-                 if(winc85.ge.winc86) then
-                    winc85=winc85+pay
-                 else
-                    winc86=winc86+pay
-                 endif
-                 toth=agih+.5d0*back
-                 totw=agiw+.5d0*back
-                 winc85=min(winc85,toth+min(0d0,totw))
-                 winc86=min(winc86,totw+min(0d0,toth))
-              else
-                 winc85=min(agi+back,d(11)+pay
-     &                      +max(0d0,d(17)+d(211)+d(212)))
-                 winc86=0d0
-              endif
-              credit=0d0
-              if(winc85.gt.400.) credit=min(50d0,.00125d0*winc85)
-              if(winc86.gt.400.)
-     &           credit=credit+min(50d0,.00125d0*winc86)
-              if(i.eq.0) work=max(work,credit)
-              if(i.eq.1) work=min(work,credit)
-           enddo
+c rndup keeps lost digits from lifting $400.00 over $400.
+        if(sep.eq.1.and..not.(older.or.nonp)) then
+           back=adj-armill(d)
+           if(mst.eq.2.and.agi.gt.0) then
+              winc85=d(85)+max(0d0,d(17)-d(216)+d(211)+d(212))
+              winc86=d(86)+max(0d0,d(216)+d(214)+d(215))
+              toth=agih+.5d0*back
+              totw=agiw+.5d0*back
+              winc85=min(winc85,toth+min(0d0,totw))
+              winc86=min(winc86,totw+min(0d0,toth))
+           else
+              winc85=min(agi+back,d(11)+max(0d0,d(17)+d(211)+d(212)))
+              winc86=0d0
+           endif
+           work=0d0
+           if(winc85.gt.rndup(400d0)) work=min(50d0,.00125d0*winc85)
+           if(winc86.gt.rndup(400d0))
+     &        work=work+min(50d0,.00125d0*winc86)
         endif
 c Ark. Code 26-51-510, in Act 1724 of 2003: 4% of social security
 c tax, not 2%, with gross income within the low income table. It "may
 c not be taken" with the pension exemption. A separate return leaves
 c out the other spouse's income, so it keeps the old credit. Gross
 c income leaves out Social Security and unemployment pay (2002
-c booklet, sections 8 and J). A negative d(21) may be an
-c adjustment, which doesn't lower gross income, so add it back.
-        if(sep.eq.1.and..not.older) then
-           gross=agi+penexc+adj-armill(d)-min(0d0,d(21))
+c booklet, sections 8 and J).
+        if(sep.eq.1.and..not.(older.or.nonp)) then
+           gross=agi+penexc+adj-armill(d)
            if(c(6).gt.0) gross=gross+max(0d0,d(68)+d(70)-capgn)
            top=16200d0
            if(mst.eq.1) top=11400d0

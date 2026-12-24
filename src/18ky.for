@@ -159,6 +159,9 @@ c and refunds count in 1990. Neither is an input. Report zero
 c for the federal deduction in the verbose calculation too.
       if(law.eq.1990) then
          fedtax=0d0
+      else if(in(law,1987,1989)) then
+c KRS 141.010(8): c(70) is already the additional minimum tax.
+         fedtax=max(0d0,c(1)-c(175)-c(70))
       else
          fedtax=max(0.0d0,c(1)-c(175)-
      &      max(0.0d0,c(70)-c(28)))
@@ -258,7 +261,11 @@ c Use splitagi's ownership estimate (55 is not an age test).
 c 1987-1989 KY gives a 60% exclusion for long term capital gains                
       cgexc=0d0
       if(law.ge.1987.and.law.le.1989.and.c(6).gt.0) then                   
-        cgexc=.6*max(0.0d0,min(d(70),d(70)+d(60)))
+c Former IRC 1202 nets short-term losses. NLaw restores
+c inputs omitted federally by option 49.
+        gainlt=merge(0d0,d(70),i49.eq.70)
+        gainst=merge(0d0,d(68),i49.eq.68)
+        cgexc=.6d0*max(0d0,min(gainlt,gainlt+gainst))
         agi=agi-cgexc
       endif                  
 c Deductions                                                                    

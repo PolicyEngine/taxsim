@@ -234,7 +234,7 @@ c Large offsetting inputs must not hide a real $0.001 increase.
       if(abs(base-anint(base)).le.min(tol,.0005d0)) base=anint(base)
       arrelief=0d0
 c AR1000F: "Round all amounts to the nearest dollar".
-      if(int(extnd(88)).eq.1) base=anint(base+1d-6)
+      if(int(extnd(88)).eq.1) base=anint(rndup(base))
       if(base.lt.1d0) return
       excess=max(0d0,base-icrda(4,m,law))
 c TAXSIM's ceil leaves fractional steps intact unless option 88=1.
@@ -286,10 +286,7 @@ c A projected year's limit is rounded to a cent as well.
       subroutine arbracket(tab,n,y,base,d,tax,rt)
       implicit double precision(a-h,o-z)
       dimension tab(3,n),d(255)
-c A column's income can end in .00499999, inside wcent's allowance,
-c so allow only for roundoff in the last digits.
-      flate=stflate(d)
-      cents=anint(base*flate*100d0+1d-5)/100d0/flate
+      cents=wcent(base,d)
       do i=1,n-1
          if(cents.le.wcent(tab(1,i),d)+1d-6) exit
       enddo
@@ -419,7 +416,10 @@ c Without a sui column splitagi halves taxed unemployment pay, and
 c whether it is the primary's is open (#518), as it is for the
 c household's ui above pui plus sui. Those couples keep the
 c older result, with the table open and the columns as they were.
-      halves=mst.eq.2.and.law.ge.2022.and.d(82).gt.0d0.and.
+c The CSV's own amount leaves out the cent that mtr=82 adds.
+      unemp=d(82)
+      if(isexe) unemp=max(x(21),x(35)+x(36))
+      halves=mst.eq.2.and.law.ge.2022.and.unemp.gt.0d0.and.
      &   (.not.uisplit.or.x(21).gt.x(35)+x(36)+.005d0)
       
 c Pension exclusion can't be taken with pension credit
@@ -457,8 +457,8 @@ c taxable income before choosing a rate or recapture bracket.
      &+pension-penexc+capgn+c(8)-c(14)
      &+d(211)+d(212)+d(214)+d(215)
 c Federal Schedule E includes S corporation income from 1987 on. Add
-c it when option 79 pairs an earlier federal year, except for the
-c couples who keep the older result.
+c it when option 79 pairs an earlier federal year, except with option
+c 49=213 and for the couples who keep the older result.
       scorp=0d0
       if(d(101).lt.1987.and..not.halves.and.
      &   int(extnd(49)).ne.213) scorp=d(213)

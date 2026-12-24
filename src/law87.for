@@ -260,10 +260,16 @@ c extnd(86) : use d(142) instead of schede
          schede = d(142)                                                     
          rent = 0.                                                              
       endif                                                                     
-      untax = d(82)                                                          
 c Unemployment compensation exclusion -- ARRA 2009                              
-      if(lawyr.eq.2009.and.extnd(44).eq.0.and.untax.gt.0)                       
-     & untax = max(0.0d0,untax -uithrs(lawyr))                                  
+      untax=d(82)                                                          
+      puntax=d(82)-d(180)
+      suntax=d(180)
+      if(lawyr.eq.2009.and.extnd(44).eq.0.and.untax.gt.0) then 
+         puntaxex=min(puntax,2400d0)                                  
+         suntaxex=min(suntax,2400d0)
+         untax=untax-puntaxex-suntaxex                                 
+      endif
+
 c Schedule C profit is income whatever its size (Schedule 1 line 3)
 c the $400 floor is for SE tax only (Schedule SE line 4c), as law24
       d17 = d(17)+d(211)+d(214)+d(212)+d(215)

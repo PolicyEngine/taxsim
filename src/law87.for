@@ -822,9 +822,9 @@ c Reg. 1.199A-3(b)(1)(vi); Form 8995-A instr. "Determining your QBI"
         sesst=sesst/2d0
         sebus=sen/2d0-sesst
         ptded  =.2d0*((ptsst-sesst)*(1.d0-perc)+ptbus-sebus)
-c At the limit each dollar of taxable income adds 20 cents.
+c Past the limit each dollar of taxable income adds 20 cents.
 c Below it a smaller SE tax deduction adds 20% of itself.
-        if(ptlim.gt.0d0.and.ptlim.lt.ptded) then
+        if(ptlim.gt.0d0.and.overcent(5d0*ptded,5d0*ptlim)) then
            qbislope=.8d0
         else if(ptded.gt.0d0) then
            dagise=.8d0*dagise

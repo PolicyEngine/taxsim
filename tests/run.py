@@ -352,7 +352,7 @@ def check_rebate_rates(exe):
 
     # #822. The case file works these totals out by hand.
     totals = {1: 59.20, 2: 92.50, 5: 66.33, 6: 24, 7: 66.33, 8: 41.81, 9: 48.43,
-              10: 32, 11: -8, 12: 0, 13: 32, 14: 22}
+              10: 32, 11: -8, 12: 0, 13: 32, 14: 22, 15: 40}
     rebates = {1: 18.50, 2: 51.80, 5: 37.33, 6: 0, 13: 10, 14: 0}
     with (TESTS / "cases/rebate-marginal-rates.csv").open() as f:
         for row in csv.DictReader(line for line in f if not line.startswith("#")):

@@ -52,3 +52,7 @@ taxsimid,year,state,mstat,page,sage,depx,age1,pwages,pensions,gssi,scorp,pbusinc
 13,2020,0,1,40,0,0,0,80000,0,0,0,0,0,0,0,86,2,0,0,0,0
 # Row 14, control: row 13 with option 22, no rebates: 22.
 14,2020,0,1,40,0,0,0,80000,0,0,0,0,0,0,0,86,2,22,1,0,0
+# Row 15: business income 37,000 equals taxable income before the
+# deduction (75,000 - 38,000). The next dollar isn't limited. AGI is at
+# the start of the rebate's phase-out: 12 + 28 = 40.
+15,2021,0,1,66,0,0,0,0,38000,0,37000,0,0,0,38000,85,2,0,0,0,0

@@ -424,7 +424,14 @@ c      data std85/2390.,3540.,1770.,2390.,3540.,1770.,2390./
         endif                                                                   
       endif                                                                     
 c     AGI                                                                       
-      agi = c(2)-d(22)                                                  
+c Only eligibility uses rounded AGI. Keep the dividend marker
+c out of both the 2006 phaseout and taxable income.
+      clean=c(2)
+      if(law.eq.2006) then
+         clean=cleanfagi(d,c)
+         fagi=clean
+      endif
+      agi=clean-d(22)
 c Social Security Benefits are not taxable in NM 1984-1989,2022+                      
       if(law.ge.1984.and.law.le.1989) then 
          agi = agi + c(79)    
@@ -541,10 +548,9 @@ c Form PIT-1 instructions page 25 in 2022
         if(mst.ne.1) agilow = exlow(2,law)/sep                                  
 c HB 410 (2005) sec. 5 includes the 2006 limits. The separate one
 c is $20,333, not half of $40,667. PIT-1 rounds to whole dollars.
-        agilowtest=c(2)
+        agilowtest=clean
         if(law.eq.2006) then
            if(sep.eq.2) agilow=20333d0
-           clean=cleanfagi(d,c)
            agilowtest=wcent(clean,d)
            if(int(extnd(88)).gt.0) agilowtest=wdollar(clean,d)
         endif
@@ -553,7 +559,7 @@ c is $20,333, not half of $40,667. PIT-1 rounds to whole dollars.
          if(law.ge.2007)phase = filing(mst,20000.,30000.,30000.,15000.)         
          perc  = filing(mst,.15,.1,.1,.2)                                       
          exemp = exemp +                                                        
-     &   c(68)*max(0.0d0,2500. - perc*max(0.0d0,c(2)-phase))          
+     &   c(68)*max(0.0d0,2500. - perc*max(0.0d0,clean-phase))
         endif                                                                   
       endif
 c A dependent keeps only the 1987+ PIT-ADJ exemption (7-2-5.2 C).
@@ -567,7 +573,8 @@ c Medical Care Expenses - New in 2000
         else                                                                    
           medexp=d(47)+d(48)+d(49)-c(20)                          
         endif                       
-        fagi=c(2)                                            
+        fagi=clean
+        if(law.eq.2006) fagi=agilowtest
         if(medexp.gt.0) then
            if(mst.eq.4.or.mst.eq.7) then                                        
               if(fagi.lt.20000) med=.25*medexp                                   

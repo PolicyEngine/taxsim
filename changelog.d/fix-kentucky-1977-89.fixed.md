@@ -1,1 +1,1 @@
-Kentucky 1977-89: deduct only federal regular income tax, without taking self-employment tax off it or counting minimum tax, and, with option 79, leave out only Kentucky's own share of a long-term gain.
+Kentucky 1977-89: deduct federal regular income tax only, without taking self-employment tax off it or counting minimum tax. Kentucky 1987-89 follows the 1985 federal code for net long-term losses and unemployment benefits, and option 79 with an earlier federal year leaves out a long-term gain once.

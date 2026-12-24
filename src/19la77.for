@@ -288,10 +288,13 @@ c which offsets a small lost credit. Heads keep the old test.
           chcr = min(.1*c(53),25.0d0)
         endif
 c The 2006 credit should be 25% of the federal credit before its
-c tax limit, c(176), not 50% (#1093). Give the education credit
+c tax limit, not 50% (#1093). Give the education credit
 c only past that excess, so the two faults don't add up.
         if(law.eq.2006.and.base.le.25000d0) then
-          over=chcref+chcr-.25d0*c(176)
+c Through federal 1986 only c(53) holds the unlimited credit.
+          carepre=c(176)
+          if(int(d(101)).le.1986) carepre=c(53)
+          over=chcref+chcr-.25d0*carepre
           if(over.gt.0d0) edcr=max(0d0,min(edcr,statax-chcr)-over)
         endif
       endif                                                                     

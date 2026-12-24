@@ -125,7 +125,10 @@ c law (<=1986, 2001-02) already excluded it.
 c K-40 line 1 against the inclusive limits for Social Security and
 c the food sales tax credit. The form takes whole dollars.
       tested=wcent(cleanfagi(d,c),d)
-      if(int(extnd(88)).gt.0) tested=anint(cleanfagi(d,c)+1d-7)
+      if(int(extnd(88)).gt.0) tested=wdollar(cleanfagi(d,c),d)
+c Before 2018 the deduction below is too high for some claimed
+c dependents, which offsets a lost exemption. Keep their old test.
+      if(law.le.2017.and.d(105).gt.0d0) tested=c(2)
       if(law.eq.2007.and.tested.le.50000d0) then
          agi=agi-c(79)
       elseif(in(law,2008,2023).and.tested.le.75000d0) then
@@ -782,7 +785,7 @@ c fractional cents from Schedule SE. Line 2 removes taxable SS.
       if(law.eq.2023) agi=agi-agimill(int(d(101)))
 c K-40 line 1 against the inclusive limits, as in kstax77.
       tested=wcent(cleanfagi(d,c),d)
-      if(int(extnd(88)).gt.0) tested=anint(cleanfagi(d,c)+1d-7)
+      if(int(extnd(88)).gt.0) tested=wdollar(cleanfagi(d,c),d)
       if(law.eq.2023.and.tested.le.75000d0) then
          agi=agi-c(79)
       elseif(law.ge.2024) then

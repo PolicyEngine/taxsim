@@ -261,7 +261,10 @@ c R.S. 47:297.4 includes each limit in the band below it. IT-540
 c takes whole dollars. For 2006 the law gives 25% up to $25,000, not
 c the 50% below, so that limit keeps the old test.
         base = wcent(cleanfagi(d,c),d)
-        if(int(extnd(88)).gt.0) base=anint(cleanfagi(d,c)+1d-7)
+        if(int(extnd(88)).gt.0) base=wdollar(cleanfagi(d,c),d)
+c To 2008 the brackets above take up to $25 too little from heads,
+c which offsets a small lost credit. Heads keep the old test.
+        if(law.le.2008.and.(mst.eq.4.or.mst.eq.7)) base = c(2)
         base25 = base
         if(law.eq.2006) base25 = c(2)
         if(base25.le.25000d0) then

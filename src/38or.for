@@ -663,9 +663,9 @@ c mode 1, so it books them in the year they were based on.
 c 1978 tax: Oregon Laws 1979 ch. 239, 9 percent of tax after credits.
 c Ch. 581 sec. 7 pays nothing under $1. Test whole cents.
 c Leave the dividend marker, taxed at the bracket rate, out of the
-c test. It isn't in federal income for every federal year.
+c test, with its effect on taxable Social Security.
       refund=.09d0*taxac
-      due=taxac-rt*agimill(int(d(101)))/stflate(d)
+      due=taxac-rt*(c(2)-cleanfagi(d,c))
       if(anint(9d0*due+1d-7).lt.100d0) refund=0d0
 c 1994, 1996 and 1998 tax: DOR PIT 1999 report, page 23 of the file.
 c 2000 and 2006 tax: DOR 2006 statistics (101-406-08), page 39 of the

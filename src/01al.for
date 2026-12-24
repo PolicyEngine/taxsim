@@ -112,13 +112,14 @@ c REV%20810-3-15-.19.pdf#page=3
          stdmax=std07(law2,3,j)
          stdmin=std07(law2,4,j)
 c Form 40 is in whole dollars, so option 88 enters the chart that
-c way. The millionth allows for roundoff at an exact half dollar.
+c way. Whole cents first: income is known to the cent, and large
+c amounts that cancel out leave roundoff.
 c Alabama keeps the dividend marker even when option 49 is 12.
          ragi=agi
          if(int(extnd(88)).eq.1) then
             divmark=.001d0/stflate(d)
             if(ispuf) divmark=0d0
-            ragi=anint(agi-divmark+1d-6)
+            ragi=anint(wcent(agi-divmark,d)+1d-6)
          endif
          if(j.eq.4) then
 c Separate returns lose $88 per full $250, then $78 at the floor.

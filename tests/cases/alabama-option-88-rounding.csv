@@ -1,10 +1,11 @@
-taxsimid,year,state,mstat,page,sage,pwages,dividends,otherprop,idtl,opt1,opt1v,opt2,opt2v
-# Alabama Form 40 chart, option 88: income of $20,499.50 rounds to $20,500 even when large amounts cancel out.
-# 220 + .05*(20499.50 - 7325 - 3000 - 6000) = 428.73. A cent less rounds to 20,499: 419.97.
-1,2016,1,2,40,40,20499.50,242000.42,-242000.42,2,88,1,0,0
-2,2016,1,2,40,40,20499.50,242000.43,-242000.43,2,88,1,0,0
-3,2016,1,2,40,40,20499.50,0,0,2,88,1,0,0
-4,2016,1,2,40,40,20499.49,242000.42,-242000.42,2,88,1,0,0
+taxsimid,year,state,mstat,page,sage,pwages,dividends,intrec,otherprop,idtl,opt1,opt1v,opt2,opt2v
+# Alabama Form 40 chart, option 88: income is taken in whole cents and then in whole dollars, also when large amounts cancel out.
+# $20,499.50 rounds to $20,500: 220 + .05*(20499.50 - 7325 - 3000 - 6000) = 428.73. A cent less rounds to 20,499: 419.97.
+1,2016,1,2,40,40,20499.50,242000.42,0,-242000.42,2,88,1,0,0
+2,2016,1,2,40,40,20499.50,242000.43,0,-242000.43,2,88,1,0,0
+3,2016,1,2,40,40,20499.50,0,0,0,2,88,1,0,0
+4,2016,1,2,40,40,20499.49,242000.42,0,-242000.42,2,88,1,0,0
+7,2016,1,2,40,40,20499.40,9000000000.05,.05,-9000000000,2,88,1,0,0
 # Option 49 set to 12 leaves dividends out of the federal return only. The marker TAXSIM adds to dividends must not round income up.
-5,2016,1,2,40,40,20499.4995,0,0,2,88,1,49,12
-6,2016,1,2,40,40,20499.4995,0,0,2,88,1,0,0
+5,2016,1,2,40,40,20499.4949,0,0,0,2,88,1,49,12
+6,2016,1,2,40,40,20499.4949,0,0,0,2,88,1,0,0

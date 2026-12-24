@@ -78,6 +78,7 @@ c nts,hymax*,
      &earncr,credit,rt,taxbc,rebate,solcrd,ctc,gcred,amt,fedtax,
      &rcred,refcrd,taxinh,taxinw,stath,statw
       common/times/zitem,ptax,txrate,h                                          
+      common/mtrstep/fdiff,mtr
       common/xcom/xa(55)
       logical isexe,agevars,depvars,ispuf
       common/comexe/isexe,agevars,depvars,ispuf
@@ -94,7 +95,8 @@ c nts,hymax*,
      & statxa,statxb,statxc,taxbin,rnt
       dimension d(255), c(255)                                          
       integer s, sep                                                            
-      logical in,netbiz,keep
+      logical in,netbiz,keep,oldsur,oldcap
+      save oldsur,oldcap
       double precision macare
       double precision blind, bus, ch, fica, rnt, scred, ntscr                  
       double precision ntsr, licrr,loss1,loss2                                  
@@ -344,17 +346,26 @@ c   carryovers already included in gains figures
           cfd = min(1000.0d0,ccg-cg)                                            
           cg = max(0.0d0,cg-ccg)                                                
         endif                                                                   
-        aold=cg+max(0d0,d(14)+d(12)-cfd)
-c Only a net long-term gain is halved (1983 c. 233 s. 14).
-        if(law.eq.1984) cg=max(0d0,d(68)+d(70))
-     &    -.5d0*max(0d0,min(d(70),d(68)+d(70)))
         ainc = cg + max(0.0d0,d(14)+d(12)-cfd) 
+        if(law.eq.1984) then
+c Only a net long-term gain is halved (1983 c. 233 s. 14). aold is
+c the earlier amount. Leave out TAXSIM's .001 dividend, as below.
+          divint=d(12)+d(14)-cfd
+          if(.not.ispuf) divint=divint-.001d0
+          divint=max(0d0,divint)
+          aold=cg+divint
+          ainc=max(0d0,d(68)+d(70))
+     &      -.5d0*max(0d0,min(d(70),d(68)+d(70)))+divint
+        endif
       else if(law.le.1998) then
 c 1999 c. 127 ss. 64, 376. A short-term loss comes off interest and
 c dividends, then off long-term gains. A long-term loss comes off
 c short-term gains, then off the rest of interest and dividends.
 c Long-term gains, gainc, are taxed apart from 1996 (1994 c. 195).
+c Without TAXSIM's .001 dividend, which can tip the cent. It is in
+c d(12) here even when option 49 leaves dividends out federally.
         divint=d(12)+d(14)
+        if(.not.ispuf) divint=divint-.001d0
         gain=d(70)+d(18)
         sloss=max(0d0,-d(68))
         closs=max(0d0,-gain)
@@ -384,10 +395,12 @@ c (DOR Directive 86-27). A net loss leaves zero Part B AGI.
          xtra=max(0.0d0,exemp-binc)                                             
          binc=max(0.0d0,binc-exemp)                                             
 c Directive 86-39. Separate filers keep exemptions in Part B.
-         if(sep.eq.1) aold=max(0d0,aold-x*xtra)
+         if(law.eq.1984) then
 c In 1984 only a married filer needs a joint return for this
 c (Letter Ruling 80-50 and Directive 86-27).
-         if(law.eq.1984) x=1d0
+           if(sep.eq.1) aold=max(0d0,aold-x*xtra)
+           x=1d0
+         endif
          if(sep.eq.1) ainc=max(0d0,ainc-x*xtra)
        else if(law.eq.1989) then                                                
 c  calculate 5.375% taxable income                                              
@@ -645,13 +658,23 @@ c State Tax on C income - long term capital gains income
       endif                                                                     
       if(law.ne.1984) then                                                      
         pretax=(statxa+statxb+statxc) * surtax(law)                             
+c An exact half cent of tax or of credit rounds up. In 1996-98
+c rndup sizes the allowance by the return's incomes.
+        half=1d-7
+        if(in(law,1996,1998)) then
+           half=.5d0*(rndup(pretax)-pretax)
+           if(pretax.gt.0d0) pretax=pretax+2d0*half
+        endif
       else                                                                      
+        half=0d0
         plain=statxa+statxb
-        if(binc.gt.60000.) statxb = surtax(law)*statxb                          
-        if(ainc.gt.60000.) statxa = surtax(law)*statxa                          
-        pretax = statxa + statxb                                                
         pold=.10*aold
-        if(aold.gt.60000d0) pold=surtax(law)*pold
+        if(wcent(binc,d).gt.60000d0) statxb=surtax(law)*statxb
+        if(wcent(ainc,d).gt.60000d0) statxa=surtax(law)*statxa
+        if(fdiff.eq.0d0) oldsur=wcent(aold,d).gt.60000d0
+        if(oldsur) pold=surtax(law)*pold
+        pretax=statxa+statxb
+        if(pretax.gt.0d0) pretax=rndup(pretax)
         pold=pold+statxb
       endif
 c only single and joint filers can receive credits                              
@@ -673,7 +696,10 @@ c can receive credits: No Tax Status or Limited Income Credit
 
 c Massachusetts AGI
       bankadd=min(d(14),bnkintded)
-      if(law.eq.1984.or.(in(law,1985,1995).and.s.ne.0)) then
+      if(law.eq.1984) then
+c Both parts before exemptions (1983 c. 233 s. 21).
+        agi=rndup(bagi+ainc1)
+      else if(in(law,1985,1995).and.s.ne.0) then
 c Include Part A interest and dividends, less up to $1,000 of net
 c capital loss, cfd (1973 c. 723 s. 2, 1986 c. 488 s. 27).
 c Through 1988 binc has already lost deductions and exemptions.
@@ -710,6 +736,7 @@ c no tax status determination and sales tax credit
 c Compare whole cents, without TAXSIM's .001 dividend, so income
 c at a limit doesn't exceed it (section 5(a)).
          testagi=wcent(agi-eicdiv(),d)
+         if(law.eq.1984.or.in(law,1996,1998)) testagi=wcent(agi,d)
          ntsr=nts(law,s)
          licrr=14000d0
          if(s.eq.2) then
@@ -732,43 +759,36 @@ c test until add is corrected for those years.
      &      keep=abs(testagi-licrr).lt..005d0
          if(keep) testagi=agi
 c Before 1987 tax could not reduce income below the floor.
-c Subtract 1d-7 from the credit so half cents of tax round up.
+c Subtract half, set above, from the credit so half cents of tax
+c round up.
          if(testagi.le.ntsr) then
             ntscr=pretax
          else if(keep) then
             if(testagi.le.licrr) txcr=max(0d0,pretax-.1*(testagi-ntsr))
          else if(law.le.1986) then
-            txcr=max(0d0,pretax-(testagi-ntsr)-1d-7)
+            txcr=max(0d0,pretax-(testagi-ntsr)-half)
          else if(testagi.le.licrr) then
-            txcr=max(0d0,pretax-.1d0*(testagi-ntsr)-1d-7)
+            txcr=max(0d0,pretax-.1d0*(testagi-ntsr)-half)
          endif
       endif
 c A 7.5% surtax ran from 1975 through 1985 (State Auditor), and no
-c source is known for the $60,000 above. The right tax lies between
-c tlow, without it, and thigh, with it on all tax. Keep the earlier
-c tax, told, where the new one could be further from the right one.
+c source is known for the $60,000 above. If the surtax was on all
+c tax, the right tax is thigh. Where the earlier tax, told, is above
+c the new one, lower it only as far below thigh as it was above.
+c told has steps at $60,000 (oldsur) and at licrr (oldcap). Take
+c them from the return itself, not from the marginal pass (fdiff).
       if(law.eq.1984) then
          tnew=pretax-ntscr-txcr
-         tlow=plain
          thigh=surtax(law)*plain
          told=pold
          if(s.ne.0) then
-            room=max(0d0,testagi-ntsr)
-            tlow=min(tlow,room)
-            thigh=min(thigh,room)
-            agold=bagi+max(0d0,d(68)+d(70))+bankadd
-            if(agold.le.ntsr) then
-               told=0d0
-            else if(agold.le.licrr) then
-               told=min(pold,.1*(agold-ntsr))
-            endif
+            thigh=min(thigh,max(0d0,testagi-ntsr))
+            agold=wcent(bagi+max(0d0,d(68)+d(70))+bankadd,d)
+            if(fdiff.eq.0d0) oldcap=agold.le.licrr
+            if(oldcap) told=min(pold,.1d0*max(0d0,agold-ntsr))
          endif
-         if(told.gt.2d0*tlow-tnew.and.told.lt.2d0*thigh-tnew) then
-            ainc=aold
-            pretax=pold
-            ntscr=0d0
-            txcr=pold-told
-         endif
+         tmid=min(told,2d0*thigh-told)
+         if(tmid.gt.tnew) pretax=rndup(tmid)+ntscr+txcr
       endif
       taxbc=pretax
 c   tax can not reduce income below a certain point                             
@@ -793,6 +813,8 @@ c 2016+ State Earned Income Credit 23% of federal
       if(law.ge.1997) then                                                      
         earncr = eicr(law)*c(59)                                           
         statax=statax-earncr
+c A refund's exact half cent rounds up too, away from zero.
+        if(law.le.1998.and.statax.lt.0d0) statax=statax-4d0*half
         credit=credit+earncr
       endif
 
@@ -840,6 +862,8 @@ c Schedule CB uses real estate tax paid on the principal home.
       endif                      
 
       taxinc = taxbin + ainc + cinc
+c Reported only. The payroll deduction ends in half cents.
+      if(law.eq.1984.or.in(law,1996,1998)) taxinc=rndup(taxinc)
       if(law.ge.1999) taxinc=max(0d0,taxbin-excxmpd)
      &                      +max(0d0,ainc-excxmps)+cinc
       call ma62f(law,d(105),statax,rebate)

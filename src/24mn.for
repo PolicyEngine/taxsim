@@ -1628,9 +1628,11 @@ c Keep mst for credits and the senior subtraction.
       nfile = int(filing(mrate,1.,2.,3.,2.))
 c Itemizers' and gift rules below that apply to every filer in
 c 2000 and 2009, a dependent in 1998-2012, and with option 79 a
-c couple in 2005 and everyone in 2011-12. Without them the amounts
+c couple in 2005, federal 2009 in 2010 and everyone in 2011-12.
+c Gifts can offset the unemployment addition. Without them amounts
 c corrected for these filers could leave some further from the law.
       exact = law.eq.2000.or.law.eq.2009.or.
+     &   (law.eq.2010.and.ifed.eq.2009).or.
      &   (in(law,1998,2012).and.d(105).gt.0d0).or.
      &   (ifed.ne.law.and.(in(law,2011,2012).or.
      &    (law.eq.2005.and.nfile.eq.2)))
@@ -1648,9 +1650,15 @@ c 32(c). Without student or disability data, count ages under 19.
       if(mst.eq.3.or.mst.eq.6) sep = 2
       txp = int(d(7))                                                        
 c  AGI                                                                          
-      agi = c(2)-d(22)
-c 2009 and 2020 unemployment compensation is taxed in full
-      if(law.eq.2009) agi = agi-c(78)+d(82)
+      fedagi=c(2)
+      if(in(law,1998,2012)) fedagi=cleanfagi(d,c)
+c 290.01 subd. 19a(17) counts only IRC 85(c). Federal 2009
+c excludes up to $2,400 per recipient. Option 49 restores d(82)
+c after the federal calculation, but no exclusion was taken.
+      uiadd=0d0
+      if(ifed.eq.2009.and.in(law,2009,2012).and.i49.ne.82)
+     &   uiadd=max(0d0,d(82)-c(78))
+      agi=fedagi-d(22)+uiadd
       if(law.eq.2020) agi = agi+d(82)-c(78)
       giftadd = 0d0
       if(law.ge.2013) then
@@ -1721,7 +1729,7 @@ c none, as in mntax24.
 c Taxable pensions already enter federal AGI. Only nontaxable
 c benefits reduce the base directly (M1R lines 4-8).
          untaxed=d(91)-c(79)
-         yless=.5d0*max(0d0,c(2)-eldlim)
+         yless=.5d0*max(0d0,fedagi-eldlim)
          eldded=max(0d0,eldbase-untaxed-yless)
          if(law.eq.1988) eldded=min(eldded,max(0d0,c(29)))
 c 1994 Minn. Laws ch. 587, art. 1, secs. 15-16. The alternative
@@ -1776,7 +1784,8 @@ c return uses $1,250 steps and its own published threshold.
 c AGI to the cent: the .001 dividend TAXSIM adds must not count as
 c a step when AGI equals the threshold under option 88
         centagi = anint(c(2)*100d0)/100d0
-        if(int(extnd(88)).eq.1) then
+        if(law.le.2012) centagi=wcent(fedagi,d)
+        if(law.le.2012.or.int(extnd(88)).eq.1) then
            excess = max(0d0,centagi-phamex)
         else
            excess = max(0d0,c(2)-phamex)
@@ -2004,7 +2013,9 @@ c texts before 1998 weren't read: those years keep the full amount.
               stdmn=min(stdmn,max(depmin(law),earned+depadd))
            endif
            stdmn=stdmn+oldd
-           add=min(max(c(24)-stdmn,0d0),d(50))
+c Only state income tax deducted on Schedule A can be added.
+           if(i49.ne.50.or.law.lt.1998)
+     &        add=min(max(c(24)-stdmn,0d0),d(50))
          else if(law.lt.1988) then                                              
            add = d(50)                                                       
            if(c(24)-d(50).lt.c(3))                                 
@@ -2040,7 +2051,7 @@ c up to 50% of AGI and 30% for property (IRC 170(b)).
             prop = max(0d0,given(59))
             if(i49.eq.58) cash = 0d0
             if(i49.eq.59) prop = 0d0
-            giftagi = max(0d0,c(2))
+            giftagi = max(0d0,fedagi)
             gifts = max(gifts,min(.5d0*giftagi,
      &              cash+min(.3d0*giftagi,prop)))
          endif
@@ -2054,10 +2065,10 @@ c art. 1, secs. 10-11, and ch. 308, art. 4, sec. 11, effective 2013).
       if(law.ge.2011.and.law.le.2012) then
 c Line 2. Limit the combined additions to the amount by which
 c federal Schedule A exceeds the Minnesota standard deduction.
-         if(c(26).eq.1.and.c(2).gt.ph(law)/sep) then
-            xl2=c(20)+c(236)+max(0d0,d(61)-.1d0*c(2))
+         if(c(26).eq.1.and.centagi.gt.ph(law)/sep) then
+            xl2=c(20)+c(236)+max(0d0,d(61)-.1d0*fedagi)
             xl4=.8d0*max(0d0,c(24)-xl2)
-            xl8=.03d0*(c(2)-ph(law)/sep)
+            xl8=.03d0*(fedagi-ph(law)/sep)
             room=max(0d0,c(24)-stdmn-add)
             taxinc=taxinc+min(xl4,xl8,room)
          endif
@@ -2114,19 +2125,17 @@ c Schedule A filers deduct their gifts. From 2008 others take off
 c the subtraction above (290.091 subd. 2(a), 290.01 subd. 19b(6)).
            amtded = 0d0
            if(c(26).gt.0d0.or..not.exact) then
-              amtded = max(0d0,c(23)-perc(law)*max(0d0,c(2)))
+              amtded = max(0d0,c(23)-perc(law)*max(0d0,fedagi))
            else if(law.ge.2008) then
               amtded = giftsub
            endif
            amtded = amtded+c(20)
-     &             -min(.025*max(0d0,c(2)),c(20))+d(53)+d(61)
+     &             -min(.025*max(0d0,fedagi),c(20))+d(53)+d(61)
 c Minn. Stat. 290.091 subd. 2(a), investment interest.
            if(c(26).gt.0d0) amtded=amtded+c(236)
         endif
-        alminy = c(2)+giftadd-amtded-d(22)-ssbenadj
-c 290.091 subd. 2(a)(6) counts the $2,400 of 2009 unemployment pay
-c that federal AGI leaves out.
-        if(law.eq.2009.and.i49.ne.82) alminy = alminy-c(78)+d(82)
+c 290.091 subd. 2(a)(6) includes the same clause (17) addition.
+        alminy=fedagi+uiadd+giftadd-amtded-d(22)-ssbenadj
         alminc = max(0.0d0,alminy - max(0.0d0,excl(law,nfile)/sep -             
      &   .25*max(alminy - phase(nfile)/sep,0.0d0)))                             
         xln21 = excl(law,nfile)/sep                                             
@@ -2147,6 +2156,12 @@ c Through 2017 M1MA also uses the regular tax before M1MT.
      &   call crmarr1(d,c,taxinc,fedtax,statax,crmar,law,stded)
       amt = almtax
       statax = statax + almtax
+c Keep exact half cents on the high side for output without
+c rounding the tax used for marginal rates to whole cents.
+      if(in(law,1998,2012)) then
+         if(statax.gt.0d0) statax=rndup(statax)
+         if(amt.gt.0d0) amt=rndup(amt)
+      endif
       taxbc=statax
 
 c Non-Refundable Credits                                                        
@@ -2561,7 +2576,7 @@ c 2009 only lower income motor fuels tax credit(refundable)
            nfuel = 2                                                            
         endif                                                                   
 c Test whole cents, without the dividend marker.
-        if(anint(taxinc*100d0)/100d0.le.fuel(law,nfuel)/sep)
+        if(wcent(taxinc,d).le.fuel(law,nfuel)/sep)
      &     energy = 25.d0/sep
       endif                  
 c Net Investment Income Tax (NIIT)                                                   

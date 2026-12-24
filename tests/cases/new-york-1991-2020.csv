@@ -1,7 +1,8 @@
 taxsimid,year,state,mstat,page,sage,depx,age1,age2,pwages,swages,intrec,pensions,pui,sui,charcash,mortgage,childcare,idtl,opt1,opt1v,opt2,opt2v
 # Recapture above $100,000 of AGI. IT-201-I tax computation worksheets, 1991-2002 and 2006-08: all taxable
-# income at the top rate, 7.875% (1991-94), 7.59375% (1995), 7.125% (1996) or 6.85%, less the lower brackets,
-# phased in over $50,000 of AGI. Each row comes by default and then with option 88 (tax table through 2003).
+# income at the top rate, 7.875% (1991-94), 7.59375% (1995), 7.125% (1996) or 6.85%. What that adds to the
+# schedule's tax phases in over $50,000 of AGI. Each row comes by default and then with option 88 (tax table
+# through 2003).
 # Row 5: schedule 1,651.00 on 35,000, then 1,651 + .4 * (.0685 * 35,000 - 1,651) = 1,949.60.
 1,1994,33,2,40,40,0,0,0,105000,0,0,0,0,0,0,85000,0,2,0,0,0,0
 2,1994,33,2,40,40,0,0,0,105000,0,0,0,0,0,0,85000,0,2,88,1,0,0
@@ -101,3 +102,29 @@ taxsimid,year,state,mstat,page,sage,depx,age1,age2,pwages,swages,intrec,pensions
 74,2020,33,1,40,0,2,5,7,6000,0,35250,0,0,0,300,0,6000,2,0,0,51,1
 # Control: option 49 leaves unemployment pay out of line 19a too, so line 8 stays as filed.
 75,2020,33,1,40,0,2,5,7,6000,0,35250,0,10200,0,0,0,6000,2,49,82,51,1
+# Line 8 also works the elderly credit out again at line 19a (2020 Schedule R, lines 14 to 20). TAXSIM itemizes
+# these returns though the standard deduction is larger, because more tax on line 7 raises the New York credit.
+# The one deduction is TAXSIM's estimate of sales tax, $208.75 on the first row, so line 7 is 1,612.95.
+# First row: .15 * (5,000 - .5 * 8,500) = 112.50 as filed at 16,000, and 0 at 26,200. Care falls from .34 to .29
+# of 3,000. Line 9 = 1,612.95 - 870 = 742.95, worksheet C adds 150, and the credit is .33 * 892.95 = 294.67.
+# With option 88, then by default.
+76,2020,33,1,68,0,1,5,0,4000,0,12000,0,10200,0,0,0,3000,2,88,1,0,0
+77,2020,33,1,68,0,1,5,0,4000,0,12000,0,10200,0,0,0,3000,2,0,0,0,0
+# Joint, one spouse 66: 450 as filed at 14,000 and 150 at 18,000. Line 9 = 1,379.84 - 660 - 150 = 569.84.
+78,2020,33,2,66,40,1,5,0,2500,2500,9000,0,4000,0,0,0,2000,2,88,1,0,0
+79,2020,33,2,66,40,1,5,0,2500,2500,9000,0,4000,0,0,0,2000,2,0,0,0,0
+# Surviving spouse: 412.50 as filed at 12,000 and 187.50 at 15,000. Care is at .35 either way.
+80,2020,33,5,70,0,1,8,0,4000,0,8000,0,3000,0,0,0,1200,2,88,1,0,0
+81,2020,33,5,70,0,1,8,0,4000,0,8000,0,3000,0,0,0,1200,2,0,0,0,0
+# Control: the first of these returns without unemployment pay, so line 8 stays as filed.
+82,2020,33,1,68,0,1,5,0,4000,0,12000,0,0,0,0,0,3000,2,88,1,0,0
+83,2020,33,1,68,0,1,5,0,4000,0,12000,0,0,0,0,0,3000,2,0,0,0,0
+# TAXSIM picks the federal deduction with the lowest federal and New York tax together. Here the higher New York
+# credit moves that pick from itemized to standard, so the federal amounts change too. Free, then locked to the
+# standard deduction and to itemized deductions (option 51), where they don't. With option 88, then by default.
+84,2020,33,1,40,0,1,5,0,4535,0,27688,0,10200,0,0,8439,3000,2,88,1,0,0
+85,2020,33,1,40,0,1,5,0,4535,0,27688,0,10200,0,0,8439,3000,2,88,1,51,1
+86,2020,33,1,40,0,1,5,0,4535,0,27688,0,10200,0,0,8439,3000,2,88,1,51,2
+87,2020,33,1,40,0,1,5,0,4535,0,27688,0,10200,0,0,8439,3000,2,0,0,0,0
+88,2020,33,1,40,0,1,5,0,4535,0,27688,0,10200,0,0,8439,3000,2,51,1,0,0
+89,2020,33,1,40,0,1,5,0,4535,0,27688,0,10200,0,0,8439,3000,2,51,2,0,0

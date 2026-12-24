@@ -1870,12 +1870,16 @@ c        to a multiple of $1,000 before applying the 5% reduction.
 c           Part 2 of Worksheet A
             alin7 = c(52)
             care = c(53)
-c Line 8 works the care credit out again at IT-201 line 19a.
-c c(176) is the federal credit before the limit to tax, at rate
-c c(73). c(54) stays as filed: with a child under 17 there is no
-c federal tax left at the incomes where it isn't zero.
+            eld = c(54)
+c Line 8 works the federal care and elderly credits out again at
+c IT-201 line 19a. TAXSIM has no inputs for its other credits.
+c c(176) is the care credit before the limit to tax, at rate
+c c(73). Schedule R lines 14-20 cut the elderly credit by 7.5% of
+c income over $7,500, or $10,000 joint. c(55) is that excess as
+c filed. Leave out dependent filers, who can't claim a child.
             if(law.eq.2020.and.int(d(101)).eq.2020.and.
-     &         c(73).gt.0d0.and.abs(fedagi-c(2)).gt..005d0) then
+     &         d(105).le.0d0.and.c(73).gt.0d0.and.
+     &         abs(fedagi-c(2)).gt..005d0) then
                if(int(extnd(88)).eq.1) then
                   base = cleanfagi(d,c)+(fedagi-c(2))
                   tol = childtol(d,c,law,.false.,0d0)
@@ -1885,8 +1889,13 @@ c federal tax left at the incomes where it isn't zero.
                   pct = .01d0*max(20d0,35d0-pct)
                endif
                care = min(c(176)*pct/c(73),max(0d0,c(52)-d(34)))
+               if(c(54).gt.0d0) then
+                  excess = max(0d0,fedagi-7500d0)
+                  if(mst.eq.2) excess = max(0d0,fedagi-10000d0)
+                  eld = max(0d0,c(54)-.075d0*(excess-c(55)))
+               endif
             endif
-            alin8 = d(34)+care+c(54)
+            alin8 = d(34)+care+eld
             alin9 = max(0d0,alin7-alin8)
             flin6 = min(alin6,alin9)
 c IT-213 Worksheet C caps the larger alternative at unused credit.

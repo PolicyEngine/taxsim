@@ -1,1 +1,1 @@
-Michigan property tax credit at 65 or over: allow it from $50,001 to $60,000 of household income in 2018-20, give renters the larger of the two calculations in 2012-20, and use the 0% to 3% rates up to $6,000 from 2021.
+Michigan property tax credit at 65 or over: give renters the larger of the two calculations in 2012–2020, and use the 0% to 3% rates on household income up to $6,000 from 2021.

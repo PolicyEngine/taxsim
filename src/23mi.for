@@ -6,7 +6,8 @@ c guessed xmp,pallow,cin2,fuelc3,frt,oldded,pended,pmax,reic
       implicit double precision (A-H,O-Z)                       
       parameter(last=2025,las=1)                
       integer sep
-      logical in,dependent,senior
+      logical in,dependent,senior,isexe,agevars,depvars,ispuf
+      common/comexe/isexe,agevars,depvars,ispuf
       common/mrhc/mrh
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
      &earncr,credit,rt,taxbc,rebate,solcrd,ctc,gcred,amt,fedtax,
@@ -307,6 +308,7 @@ c  solar energy credit
 c  regular property tax credit is refundable                                    
       ptax=0.                                                                   
       pcred=0.                                                                  
+      rentalt=0.
 c MCL 206.510 since 1977. MI-1040CR and MI-1040CR-7 subtract
 c post-tax insurance premiums in addition to the SE deduction.
       hhy=max(0d0,d(159)-seded-max(0d0,d(47)))
@@ -316,8 +318,11 @@ c post-tax insurance premiums in addition to the SE deduction.
 c MI-1040CR ends the credit at resources of more than all+9000
 c and cuts it by 10% for each $1,000 or part of it over all.
 c Compare whole cents, or the form's whole dollars with option 88.
-      rentalt=0d0
-      hr=bandtop(hhy,hhy-eicdiv()/flate,all+9000d0,1d0,d)
+c d(159) holds the CLI's $.001 dividend even if option 49 takes
+c dividends out of federal income. hq is the income for the steps.
+      hhmill=merge(0d0,.001d0,ispuf)/flate
+      hr=bandtop(hhy,hhy-hhmill,all+9000d0,1d0,d)
+      hq=merge(hr,hhy,int(extnd(88)).gt.0)
       if(hr.lt.all+9000d0) then
         if(law.le.2017) then                                                    
            ptax=d51()+xif(law.le.1993,.17*d(160))
@@ -341,7 +346,7 @@ c MCL 206.522(1)(c): each band includes its top. The words are
 c known from 1996.
              hp=hhy
              if(law.ge.1996)
-     &          hp=bandtop(hhy,hhy-eicdiv()/flate,6000d0,1d0,d)
+     &          hp=bandtop(hhy,hhy-hhmill,6000d0,1d0,d)
              if(law.le.2017) then                                                
                 tbl2 = tablki(proptb,5,hp,d)
              else                                                                
@@ -350,15 +355,18 @@ c known from 1996.
              pcred = max(ptax - tbl2*hhy,0.d0)
              if(law.ge.2012) then                                                
 c percentage for 2012+ for senior claimants                                     
+c pcra starts each band a dollar above the limit in the law. MCL
+c 206.522(1)(b)(xi) gives 60% at any income over $30,000. The last
+c income with a credit, tested above, went to $60,000 in 2018.
                 hs=hhy
                 if(int(extnd(88)).gt.0) hs=hr+1d0
+                hs=min(hs,pcra(1,11)-1d-6)
                 tbl1 = tablki(pcra,12,hs,d)
-c Extend Table A without changing interpolation below $50,001.
-                if(hs.ge.pcra(1,11).and.hs.lt.pcralim(law)+1d0)
-     &             tbl1=pcra(2,11)
                 pcred = pcred*tbl1
-c Worksheet 4 compares rent with the reduced regular credit.
+c MCL 206.520(9)-(10): a senior renter's credit is the larger of
+c this one after the cuts below and rent above 40% of income.
                 if(d(160).gt.0) rentalt=d(160)-.4d0*hhy
+c The same rule wasn't read for years before 2012.
              else if(d(160).gt.0) then
                 pcred=max(0d0,min(1500d0,d(160)-.4*hhy))
              endif
@@ -374,8 +382,8 @@ c           pcred=min(pcred,1500.0d0)
 c        endif          
         pcred=min(pcred,pmax(law))
 c reduction of credit for hhy over a certain amount                             
-        if(hr.gt.all) then
-            steps = ceil((hr-all)/1000.d0)
+        if(hq.gt.all) then
+            steps = ceil((hq-all)/1000.d0)
             pcred = pcred*max(0.d0,(1.d0-0.1d0*steps))
         endif                                                                   
         pcred=max(pcred,min(pmax(law),rentalt))
@@ -448,7 +456,8 @@ c guessed xmp,fuelc3,frt,oldded,pended,mxobyr,pmax,reic
       implicit double precision (A-H,O-Z)                       
       parameter(last=2025,las=1)                
       integer sep                                                               
-      logical in,is65,dependent
+      logical in,is65,dependent,isexe,agevars,depvars,ispuf
+      common/comexe/isexe,agevars,depvars,ispuf
       common/mrhc/mrh
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
      &earncr,credit,rt,taxbc,rebate,solcrd,ctc,gcred,amt,fedtax,
@@ -663,7 +672,9 @@ c SE deduction and post-tax premiums before testing resources.
      &   -max(0d0,d(47)))
 c The same comparisons as in mitax77. pcra starts each band a
 c dollar above the limit in the law.
-      hr=bandtop(hy,hy-eicdiv()/flate,pcratb(law),1d0,d)
+      hhmill=merge(0d0,.001d0,ispuf)/flate
+      hr=bandtop(hy,hy-hhmill,pcratb(law),1d0,d)
+      hq=merge(hr,hy,int(extnd(88)).gt.0)
       hs=hy
       if(int(extnd(88)).gt.0) hs=hr+1d0
 c special old age property tax credit                                           
@@ -673,12 +684,12 @@ c alternative pcred for senior renters
 c special blind or veteran's property tax credit                                
 c reduction of credit for hy over a certain amount                             
       x34=.032d0*hy
-c MI-1040CR Table 2 applies one rate to all resources.
+c MCL 206.522(1)(c): at 65 or over the rate is lower on income up
+c to $6,000. One rate applies to all of it, by default as well.
       if(d(9).gt.0d0.and.d(10).lt.1) then
          do i=1,4
             top=prtb18(1,i)
-            hp=bandtop(hy,hy-eicdiv()/flate,top,1d0,d)
-            if(hp.lt.top) then
+            if(bandtop(hy,hy-hhmill,top,1d0,d).lt.top) then
                x34=prtb18(2,i)*hy
                exit
             endif
@@ -705,8 +716,8 @@ c MI-1040CR Table 2 applies one rate to all resources.
          pcred=.6d0*x35
       endif                                                                   
       pcred=min(pcred,pmax(law))
-      if(hr.gt.pcrb(law)) then
-         steps = ceil((hr-pcrb(law))/1000.d0)
+      if(hq.gt.pcrb(law)) then
+         steps = ceil((hq-pcrb(law))/1000.d0)
          pcred = pcred*max(0.d0,(1.d0-0.1d0*steps))
       endif
       if(max(d(205),d(206)).gt.62.and.d(160).gt.0d0) then

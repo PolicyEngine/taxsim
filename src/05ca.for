@@ -509,10 +509,14 @@ c The pre-1987 calculation reads the CSV dividend directly.
       endif
       if(law.ge.2000) then
 c R&TC 17052.6(b), FTB 3506 line 9: each band includes its top.
-c Take AGI in whole cents, or in the form's whole dollars with
-c option 88, and compare from just under half a unit below it.
-         unit=merge(1d0,.01d0,int(extnd(88)).gt.0)
-         fagi=(anint((cleanfagi(d,c)+1d-6)/unit)-.5001d0)*unit
+c Take federal AGI in whole cents, or in the form's whole dollars
+c with option 88.
+         fagi=cleanfagi(d,c)
+         if(int(extnd(88)).gt.0) then
+            fagi=wdollar(fagi,d)
+         else
+            fagi=wcent(fagi,d)
+         endif
       endif
       if(law.le.1984) then
         chmax=2000d0*min(2,nfedcare(d))
@@ -1851,9 +1855,14 @@ c FTB 3506 lines 3-6. Form 2441 expenses already reflect each
 c spouse's wages, SE profit or loss and deductible SE tax.
 c California kept its $3,000/$6,000 limits and rates in 2021.
 c Lines 7 and 9 include the top of each band, as in catax77.
-      unit=merge(1d0,.01d0,int(extnd(88)).gt.0)/stflate(d)
-      fagi=(anint((cleanfagi(d,c)+1d-6/stflate(d))/unit)-.5001d0)
-     &     *unit
+c Compare from just under half a unit below, as bandtop does, so
+c that a projected limit rounds to the same unit as the income.
+      fagi=cleanfagi(d,c)
+      if(int(extnd(88)).gt.0) then
+         fagi=wdollar(fagi,d)-.5001d0/stflate(d)
+      else
+         fagi=wcent(fagi,d)-.005001d0/stflate(d)
+      endif
       child=min(c(204),3000d0*min(2,numlt(13,d)))
       if(sep.eq.2) child=0d0
       if(fagi.le.15.0d3) then

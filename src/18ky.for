@@ -162,6 +162,36 @@ c Option 79 can pair Kentucky with another federal year. Correct
 c only the pairs with Kentucky 1987-89, which used the 1985 Code.
       samecode=law.le.1989.and.(iyr.eq.law.or.
      &         (law.ge.1987.and.in(iyr,1977,1989)))
+      mst=int(d(2))
+      adjint=0d0
+      cgloss=0d0
+      if(samecode.and.law.ge.1987) then
+c Kentucky excluded dividends only. Federal 1981 pooled them
+c with interest. Restore the difference before testing losses.
+         if(iyr.eq.1981) then
+            div=merge(0d0,d(12)-eicdiv(),i49.eq.12)
+            div=max(0d0,div-100d0*max(1d0,d(7)))
+            adjint=div+merge(0d0,d(14),i49.eq.14)-c(4)
+         endif
+         gainlt=merge(0d0,d(70),i49.eq.70)
+         gainst=merge(0d0,d(68),i49.eq.68)
+         cgnet=gainlt+gainst
+         if(cgnet.lt.0d0) then
+c Former IRC 1211(b). Net first, then count half the remaining
+c long-term loss. Law79's income limit precedes unemployment.
+            cgloss=cgnet-.5d0*max(cgnet,min(0d0,gainlt))
+            cgloss=max(cgloss,merge(-1500d0,-3000d0,
+     &             mst.eq.3.or.mst.eq.6))
+            avail=c(65)+adjint
+            if(iyr.ge.1987) avail=cleanfagi(d,c)+c(17)-c(6)
+     &         -c(78)-c(79)-min(100d0*max(1d0,d(7)),
+     &                          max(0d0,c(4)-eicdiv()))
+c Keep the prior calculation where the disputed income limit
+c would change the Kentucky loss.
+            if(wcent(avail+cgloss,d).lt.0d0) samecode=.false.
+            cgloss=cgloss-c(6)
+         endif
+      endif
       if(law.eq.1990) then
          fedtax=0d0
       else if(samecode) then
@@ -176,7 +206,6 @@ c self-employment tax.
      &      max(0.0d0,c(70)-c(28)))
       endif
       rt=0.                                                                     
-      mst = int(d(2))                                                        
       gapcr=0.d0
       famcr=0.d0
       gcred=0.d0
@@ -280,7 +309,6 @@ c Kentucky used the 1985 Code in 1987-89. It left out 60% of a
 c net long-term gain (former IRC 1202). Federal AGI through 1986
 c already leaves out 50% (1977) or 60%. Take only the difference.
       cgexc=0d0
-      cgloss=0d0
       uitax=c(78)
       if(law.ge.1987.and.law.le.1989) then
 c Former IRC 1202 nets short-term losses. NLaw restores
@@ -293,24 +321,10 @@ c inputs omitted federally by option 49.
      &       cgpct=merge(.1d0,0d0,iyr.le.1977)
           cgexc=cgpct*max(0d0,min(gainlt,gainlt+gainst))
           agi=agi-cgexc
-        else if(samecode.and..not.in(iyr,1978,1986)) then
-c The 1985 Code counted half of a net long-term loss, up to
-c $3,000 of loss in all (former IRC 1211(b)). Federal AGI counts
-c the whole loss from 1987 and stops at $2,000 in 1977.
-          cgnet=gainlt+gainst
-          cgloss=cgnet-.5d0*max(cgnet,min(0d0,gainlt))
-          cgloss=max(cgloss,merge(-1500d0,-3000d0,
-     &               mst.eq.3.or.mst.eq.6))-c(6)
+        else if(samecode) then
           agi=agi+cgloss
         endif
-c It excluded dividends only (former IRC 116). The 1981 federal
-c exclusion also covered interest, which c(4) then includes.
-        if(samecode.and.iyr.eq.1981) then
-          div=0d0
-          if(i49.ne.12) div=max(0d0,d(12)-.001d0)
-          div=max(0d0,div-100d0*max(1d0,d(7)))
-          agi=agi-c(4)+div+merge(0d0,d(14),i49.eq.14)
-        endif
+        if(samecode) agi=agi+adjint
 c It taxed unemployment benefits up to half of income over $12,000
 c ($18,000 joint), as law79 does for 1982-86 (former IRC 85).
         if(samecode.and..not.in(iyr,1982,1986).and.

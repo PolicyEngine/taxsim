@@ -12,7 +12,7 @@ c guessed cred,st,addst,aif14
      &rcred,refcrd,taxinh,taxinw,stath,statw
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)      
-      logical uses79,refund
+      logical uses79,refund,published
       integer fedyr
       dimension d(255),c(255)                                           
       dimension rate(1977:1986),cred(1977:last)                                 
@@ -697,7 +697,10 @@ c LB273 (1985) secs. 49, 71. Form 1040N line 6 includes IRA tax.
       else                                                                      
 c Option 36 supplies Nebraska additions to federal AGI (77-2716).
          agiadd=max(0d0,extnd(36))
-         agi=c(2)         
+         published=in(law,2015,2021).or.law.eq.2023
+         fagi=c(2)
+         if(published) fagi=cleanfagi(d,c)
+         agi=fagi
 c Exclude the CSV dividend marker at the 1987 bracket breaks
 c and at zero federal taxable income through 1992.
          if(law.le.1992) then
@@ -738,6 +741,13 @@ c Social Security Income in agi for 2021+
             ssaded=c(79)
          endif
          agi=agi-ssaded
+c Clean AGI already excludes the marker's effect on taxable SS.
+c Restore the exempt share here. nefedcap adjusts its own copy.
+         if(published.and.c(79).gt.0d0) then
+            ssdec=agidec+ssaded-d(22)
+            offset=c(2)-fagi-agimill(int(d(101)))/stflate(d)
+            agi=agi+offset*(ssdec/c(79))
+         endif
          if(law.eq.1987) then
 c LB773 sec. 10. Only federal itemizers can claim Schedule A
 c less the state and local income taxes actually deducted.
@@ -827,6 +837,12 @@ c loses $1 for every $33 1/3 of excess instead of every $10.
          exemp = 0.                                                              
          if(law.ge.1987.and.law.le.1992) exemp = c(68)*xmp(law)
          taxinc=max(0.0d0,agi - exemp - deduc)
+c The schedule and the marginal cent use cents in both modes.
+c Round before doubling a separate filer's income.
+         if(published) then
+            taxinc=wcent(taxinc,d)
+            fagi=wcent(fagi,d)
+         endif
          if(law.le.1992) then                                                    
          if(law.eq.1987.or.law.eq.1988) then                                  
              do 2987 i=1,4                                                      
@@ -891,7 +907,7 @@ c on the excess. Only the 3.15% band adds fractional dollars.
          endif                                                                 
       else                                                                    
 c 1993+	                                                                        
-          dagi=c(2)                                                        
+          dagi=fagi
           if(law.ge.1993.and.law.le.1996) then                                  
              do 11 i=1,4                                                        
              do 1 j=1,2                                                         
@@ -974,7 +990,7 @@ c special instructions).
             call look(tabs,taxinc,4,n,statax,1d0,0d0,rt,d)
             if(law.le.2017) then                                                
              if(dagi.gt.phas92) then                                            
-              if(taxinc.ge..1d0*(c(2)-phas92)) then
+              if(taxinc.ge..1d0*(fagi-phas92)) then
                if(dagi.le.sabs(1,4)) then                                      
                   call look(sabs,dagi,4,n,surtx,1d0,0d0,surrt,d)        
                   statax=statax+surtx                                           
@@ -993,12 +1009,12 @@ c special instructions).
           else if(mst.eq.2.or.mst.eq.3.or.mst.eq.6) then                        
             if(mst.ne.2) then                                                   
               taxy=taxinc*2                                                     
-              dagi=c(2)*2                                                  
+              dagi=fagi*2
               call look(tabj,taxy,4,n,stax,1d0,0.0d0,rt,d)                 
               statax = stax/2                                                   
               if(law.le.2017) then                                              
                if(dagi.gt.phas92) then                                          
-                if(taxinc.ge..1d0*(c(2)-phas92)) then
+                if(taxinc.ge..1d0*(fagi-phas92)) then
                  if(dagi.le.sabj(1,4)) then                                     
                   call look(sabj,dagi,4,n,surtx,1d0,0d0,surrt,d)        
                   statax=statax+surtx/2                                         
@@ -1018,7 +1034,7 @@ c special instructions).
               call look(tabj,taxinc,4,n,statax,1d0,0.0d0,rt,d)             
               if(law.le.2017) then                                              
                if(dagi.gt.phas92) then                                          
-                if(taxinc.ge..1d0*(c(2)-phas92)) then
+                if(taxinc.ge..1d0*(fagi-phas92)) then
                  if(dagi.le.sabj(1,4)) then                                     
                   call look(sabj,dagi,4,n,surtx,1d0,0.0d0,surrt,d)        
                   statax=statax+surtx                                           
@@ -1041,7 +1057,7 @@ c hoh
                                                                                 
             if(law.le.2017) then                                                
              if(dagi.gt.phas92) then                                            
-               if(taxinc.ge..1d0*(c(2)-phas92)) then
+               if(taxinc.ge..1d0*(fagi-phas92)) then
                 if(dagi.le.sabh(1,4)) then                                      
                  call look(sabh,dagi,4,n,surtx,1d0,0.0d0,surrt,d)         
                  statax=statax+surtx                                            

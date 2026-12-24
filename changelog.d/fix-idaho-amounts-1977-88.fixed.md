@@ -1,1 +1,1 @@
-Idaho: halve separate filers' 1977 standard deduction limits, use exemptions of $750 in 1979 and $1,900 in 1988, and give heads of household aged 65 or older a $5,150 deduction in 1987.
+Idaho: halve separate filers' 1977 standard deduction limits, use exemptions of $750 in 1979 and $1,900 in 1988, give heads of household aged 65 or older a $5,150 deduction in 1987, and in 1988 allow the standard deduction to people who itemize on the federal return and $600 for age to separate filers.

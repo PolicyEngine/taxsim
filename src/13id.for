@@ -2,7 +2,7 @@
 c guessed at gr,dstdadd,dstded
       implicit double precision (A-H,O-Z)                                       
       parameter(last=2025,las=1)
-      logical in,idmustfile
+      logical in,idmustfile,near88
       logical isexe,agevars,depvars,ispuf
       common/comexe/isexe,agevars,depvars,ispuf
       double precision idbasic
@@ -153,8 +153,12 @@ c and age amount (Idaho Code 63-3022, IRC 63(c), 141 in 1977).
       chcr=0d0
       if(mst.eq.3.or.mst.eq.6) sep = 2                                          
       rt=0.                                                                     
-      nblage = int(d(9)+d(10))                                            
-      phas92=100000.d0/sep                                                      
+      nblage = int(d(9)+d(10))
+c Idaho 1988 on a federal year with the same kind of exemption.
+c They differ only with option 79.
+      iyr=int(d(101))
+      near88=law.eq.1988.and.in(iyr,1987,1990)
+      phas92=100000.d0/sep
       if(law.ge.1992.and.law.le.2012)phas92=100000.*aif92(law)/sep              
       if(law.ge.2013.and.law.le.2017)                                           
      & phas92 = aif13(law)*250000*filing(mst,1.,1.2,1.1,.6)                     
@@ -214,10 +218,30 @@ c Standard deduction
          if(mstd.eq.1.or.mstd.eq.4.or.mstd.eq.7) then
             stded=twn(.16*agi,1700.0d0,2400.0d0)                                  
          else                                                                    
-            stded=twn(.16*agi,2100.d0/sep,2800.d0/sep)
+c IRC 141(b)-(c) as of 1/1/77. With option 79, other federal
+c years can allow smaller exemptions. The joint limits offset
+c that, so they stay.
+            nsep=1
+            if(in(iyr,1972,1990)) nsep=sep
+            stded=twn(.16*agi,2100.d0/nsep,2800.d0/nsep)
          endif                                                                   
-      elseif(in(law,1978,1992)) then                                 
-         stded=c(3)                                                         
+      elseif(near88) then
+c IRC 63(c) and (f) for 1988. Idaho Code 63-3022(l) lets a
+c taxpayer choose this deduction even after itemizing on the
+c federal return, where c(3) is zero. Option 51=2 says that a
+c separate filer's spouse itemizes, so 63(c)(6) allows none.
+         nsd=2
+         add=600d0
+         if(mstd.eq.1) nsd=1
+         if(mstd.eq.4.or.mstd.eq.7) nsd=3
+         if(nsd.ne.2) add=750d0
+         stded=zbrack(nsd,law)/sep
+         if(d(105).gt.0d0) stded=min(stded,max(500d0,c(37)))
+         stded=stded+add*nblage
+         if(sep.eq.2.and.int(extnd(51)).eq.2) stded=0d0
+         stded=max(0d0,stded+extnd(75))
+      elseif(in(law,1978,1992)) then
+         stded=c(3)
          if(in(law,1982,1986)) stded=stded+c(23)                   
          if(sep.eq.2) then                                                       
             if(law.ge.1988.and.law.le.1989) then                                  
@@ -271,6 +295,9 @@ c nblage- number of age and blind exemptions
               stded=3100.+600.*(nblage-1)                                       
            else                                                                 
               stded=5150.+750.*(nblage-1)
+c With option 79 a later year's larger exemptions already
+c allow too much.
+              if(iyr.gt.1987) stded=5100.+800.*(nblage-1)
            endif                                                                
       elseif(nblage.ge.1.and.in(law,1993,2007)) then
            if(mstd.eq.1.or.mstd.eq.4.or.mstd.eq.7) then
@@ -280,7 +307,7 @@ c nblage- number of age and blind exemptions
            endif                                                                
            stded=stded+ageded(law,nmst)*nblage                                  
       endif                                                                     
-      if(d(105).gt.0.and.in(law,1987,2007)) then
+      if(d(105).gt.0.and.in(law,1987,2007).and..not.near88) then
          stded = min(stded,max(dstded(law),c(37)+dstdadd(law)))                    
       endif                                                                     
 
@@ -300,16 +327,13 @@ c Enhanced deduction for seniors probably a mistake
       endif
       deduc=max(xitded,stded)
 
-c Idaho kept its own amount per federal exemption in these years.
+c The federal exemptions at Idaho's own amount in 1979 (ch. 255)
+c and 1988 (ch. 373). Older and later federal years under option
+c 79 count exemptions differently and keep the federal amount.
       exemp = c(83)
-      if(law.eq.1979.or.law.eq.1988) then
-         exn=c(68)
-c From 1987 option 74 drops the spouse from c(83) but not c(68).
-         if(d(101).ge.1987d0.and.mst.eq.2.and.d(105).eq.0d0)
-     &      exn=max(0d0,exn-extnd(74))
-         if(c(83).eq.0d0) exn=0d0
-         exemp=exn*xmp(law)
-      endif
+      if(law.eq.1979.and.in(iyr,1979,1986))
+     &   exemp=c(83)*xmp(1979)/max(1000d0,xmp(iyr))
+      if(near88) exemp=c(83)*xmp(1988)/exem(iyr)
 c Taxable income                      
       taxinc=max(0.0d0,agi-deduc-exemp-age65ded)
 

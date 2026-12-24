@@ -347,20 +347,18 @@ c itemizes too, so drop the nonitemizer's share of the gifts.
       divmark=0d0
       if(zba.gt.0d0.and.sep.eq.2.and.int(extnd(51)).eq.2
      &   .and.d(4).eq.-1d0) then
-         sched=c(30)
 c c(30) holds the gifts and taxes that the federal year allows.
 c With option 79 that can be 30% of income for all gifts (to 1969)
 c or 60% and more for cash and a cap on state taxes (from 2018).
-c The dividend that TAXSIM adds isn't income here. Hawaii's
-c law of these years has 50%, 30% for property and no cap.
+c Hawaii's law of these years has 50%, 30% for property and no
+c cap. The dividend that TAXSIM adds, and the Social Security it
+c makes taxable, aren't income, so work out the gifts without them.
          iyr=int(d(101))
          divmark=agimill(iyr)
-         if(iyr.lt.1970.or.iyr.ge.2018) then
-            gbase=max(0d0,c(2)-divmark)
-            call stategifts(d,cash,asset)
-            asset=min(asset,.3d0*gbase)
-            sched=sched-c(23)+min(.5d0*gbase,cash+asset)
-         endif
+         gbase=max(0d0,cleanfagi(d,c))
+         call stategifts(d,cash,asset)
+         asset=min(asset,.3d0*gbase)
+         sched=c(30)-c(23)+min(.5d0*gbase,cash+asset)
          if(iyr.ge.2018) sched=sched-c(215)+sum(d([50,51,54]),
      &      mask=[50,51,54].ne.int(extnd(49)))
          unzba=max(0d0,zba-max(0d0,sched))

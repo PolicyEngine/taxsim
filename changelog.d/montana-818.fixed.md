@@ -1,1 +1,1 @@
-Montana with option 88, 2015-2022: above the top threshold, subtract the whole dollars Form 2 prints, such as $596 in 2020.
+Montana, 2015-2023, excludes the synthetic dividend from income and deductible federal tax. Options 88 and 30 use the whole dollars Form 2 prints above the top threshold.

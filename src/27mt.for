@@ -197,11 +197,11 @@ c for state subtractions and for both spouses in splitagi.
       endif
       if(iomit.eq.91) d(91)=0d0
       c=cin
-c mtform tests taxable income in cents, so take TAXSIM's $.001
-c dividend out of federal AGI and of taxable benefits first.
-      if(int(extnd(88)).gt.0.and.law.ge.2015) then
-         c(2)=cleanfagi(raw,cin)
-         c(79)=cin(79)+c(2)-cin(2)+agimill(int(d(101)))
+c The dividend can change both income and deductible federal
+c tax. Use the same clean return for both spouses and credits.
+      if(law.ge.2015) then
+         hy=hy-armill(raw)
+         if(agimill(int(raw(101))).gt.0d0) call mtfed(raw,c)
       endif
       mst = int(d(2))                                                        
       sep = 1                                                                   
@@ -847,6 +847,53 @@ c        ydiff < x
       endif
       return
       end
+c Repeat this pass with the original dividends and SALT choice.
+c As in tcalc2, suppress a second removal by federal worksheets.
+      subroutine mtfed(raw,c)
+      implicit double precision(a-h,o-z)
+      dimension raw(255),c(255),fd(255),saved(255)
+      common/psubr/dummy(13),extnd(0:100)
+      common/newshr/fed(255)
+      common/cficachg/foasdi,femtx
+      logical isexe,agevars,depvars,ispuf
+      common/comexe/isexe,agevars,depvars,ispuf
+      fd=raw
+      fd(12)=raw(12)-eicdiv()
+      if(raw(176).eq.raw(12)) fd(176)=fd(12)
+      saved=fed
+      soasdi=foasdi
+      semtx=femtx
+      ispuf=.true.
+      iyear=int(raw(101))
+      call nlaw_salt(fd,iyear,c(208))
+c With real dividends the federal gift worksheet still takes
+c off a mill. Restore any lost deduction before computing tax.
+      if(iyear.ge.2018.and.iyear.le.2025.and.fd(12).ne.0d0) then
+         call stategifts(raw,cash,asset)
+         base=max(0d0,fed(2))
+         if(iyear.eq.2020) base=base+fed(235)
+         if(iyear.eq.2020.or.iyear.eq.2021) then
+            call giftelect(base,cash,asset)
+         else
+            call giftlimit(base,cash,asset,pc1,pc2)
+         endif
+         extra=cash+asset-fed(23)
+         if(extra.gt.0d0) then
+c Carry the difference as an uncapped Schedule A deduction.
+c Use the slot that option 49 will leave in place.
+            j=66
+            if(int(extnd(49)).eq.66) j=53
+            fd(j)=raw(j)+extra
+            call nlaw_salt(fd,iyear,c(208))
+         endif
+      endif
+      ispuf=.false.
+      c=fed
+      fed=saved
+      foasdi=soasdi
+      femtx=semtx
+      end
+
 c Option 88: Form 2 multiplies taxable income above the top
 c threshold by the rate and subtracts whole dollars, such as $596 in
 c 2020. In 2015-23 that is the exact amount to the nearest dollar.

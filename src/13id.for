@@ -214,7 +214,7 @@ c Standard deduction
          if(mstd.eq.1.or.mstd.eq.4.or.mstd.eq.7) then
             stded=twn(.16*agi,1700.0d0,2400.0d0)                                  
          else                                                                    
-            stded=twn(.16*agi,2100.0d0,2800.0d0)                                  
+            stded=twn(.16*agi,2100.d0/sep,2800.d0/sep)
          endif                                                                   
       elseif(in(law,1978,1992)) then                                 
          stded=c(3)                                                         
@@ -270,7 +270,7 @@ c nblage- number of age and blind exemptions
            else if(mst.eq.3.or.mst.eq.6) then                                   
               stded=3100.+600.*(nblage-1)                                       
            else                                                                 
-              stded=5100.+800.*(nblage-1)                                       
+              stded=5150.+750.*(nblage-1)
            endif                                                                
       elseif(nblage.ge.1.and.in(law,1993,2007)) then
            if(mstd.eq.1.or.mstd.eq.4.or.mstd.eq.7) then
@@ -300,9 +300,16 @@ c Enhanced deduction for seniors probably a mistake
       endif
       deduc=max(xitded,stded)
 
-c Your Idaho exemption amount should be the same as your                        
-c federal exemption amount                                                      
+c Idaho kept its own amount per federal exemption in these years.
       exemp = c(83)
+      if(law.eq.1979.or.law.eq.1988) then
+         exn=c(68)
+c From 1987 option 74 drops the spouse from c(83) but not c(68).
+         if(d(101).ge.1987d0.and.mst.eq.2.and.d(105).eq.0d0)
+     &      exn=max(0d0,exn-extnd(74))
+         if(c(83).eq.0d0) exn=0d0
+         exemp=exn*xmp(law)
+      endif
 c Taxable income                      
       taxinc=max(0.0d0,agi-deduc-exemp-age65ded)
 

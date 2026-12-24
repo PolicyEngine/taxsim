@@ -238,7 +238,9 @@ c OR-40 line 12 is separate from the federal tax on line 10.
         agi=agi+c(32)                                                      
 c Oregon retained the 1980 IRC in 1982. ORS 316.695(6) then
 c continued the $200/$400 limit. c(4) is net of federal relief.
-        agi=agi-max(0d0,min(c(4)+d(14),100d0*txp))
+c Federal 1981 already allowed the full combined exclusion.
+        if(int(d(101)).ne.1981)
+     &    agi=agi-max(0d0,min(c(4)+d(14),100d0*txp))
       endif              
 c code follows different federal laws                                           
       if(law.ge.1981.and.law.le.1984) then                                      

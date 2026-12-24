@@ -193,7 +193,10 @@ c https://www.legis.iowa.gov/docs/publications/IACS/802195.pdf#page=72
 c Replace federal combined interest and dividends less the exclusion.
         div = d(12)
         if(.not.ispuf) div = div-.001d0
-        agi = agi-c(4)+d(14)+max(0d0,div-100d0*txp)
+        agi = agi-c(4)
+c Only the 1981 federal return included interest in c(4).
+        if(int(d(101)).eq.1981) agi = agi+d(14)
+        agi = agi+max(0d0,div-100d0*txp)
       endif                                                                     
 c Iowa pension exclusion (assuming spouses are same age)
       penexc = 0.d0

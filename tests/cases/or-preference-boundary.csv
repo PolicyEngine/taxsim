@@ -1,4 +1,5 @@
 taxsimid,year,state,mstat,page,pwages,mortgage,ltcg,idtl,opt1,opt1v,opt2,opt2v
+# The 1979 amounts and srate below are before the 9% surplus refund.
 # ORS 316.037(2)-(5). See or-dependent-preferences.md. Hold the
 # federal deduction fixed. The one-cent forward step crosses the
 # threshold only on the rows immediately below it (srate = 999).

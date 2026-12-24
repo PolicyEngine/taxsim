@@ -631,9 +631,13 @@ c Oregon Kids Credit
       credit = credit + wfhdc+ctc
       surt=statax*(1d0-surtax(law))
       if(statax.gt.0) statax=statax*surtax(law)
+c Tax after credits, the base of the refunds of 1978-2000 tax.
+      taxac=max(0d0,statax)
 c The Oregon surplus credit (kicker) -- refundable                              
 c https://digitalcollections.library.oregon.gov/nodes/view/197628
 c Add the kickers, so a later one does not overwrite an earlier one.
+c DOR 2014 law changes: a refundable credit on the 2015 return of
+c 5.6 percent of 2014 tax before credits.
 c 2017 OR-40-FY p.18 line 36: 5.6 percent of 2016 liability.
 c 2019 OR-40-FY p.17 line 34: 17.171 percent of 2018 liability.
 c 2021 OR-40 inst p.18: 17.341 percent of 2020 liability.
@@ -647,8 +651,36 @@ c 2021 OR-40 inst p.18: 17.341 percent of 2020 liability.
      &         +rebatef(.17171*taxbc,law,2018,2019)
      &         +rebatef(.17341*taxbc,law,2020,2021)
       endif
+c The 2015 credit. The driver takes option 30 from 1 on.
+      credit15=.056d0*taxbc
+      if(int(extnd(30)).ge.1) then
+         if(law.eq.2015) rebate=rebate+credit15
+      else
+         rebate=rebate+rebatef(credit15,law,2014,2015)
+      endif
+c Earlier refunds were paid apart from the return. Option 30 selects
+c mode 1, so it books them in the year they were based on.
+c 1978 tax: Oregon Laws 1979 ch. 239, 9 percent of tax after credits.
+c Ch. 581 sec. 7 pays nothing under $1. Test whole cents.
+c Leave the dividend marker, taxed at the bracket rate, out of the
+c test, with its effect on taxable Social Security.
+      refund=.09d0*taxac
+      due=taxac-rt*(c(2)-cleanfagi(d,c))
+      if(anint(9d0*due+1d-7).lt.100d0) refund=0d0
+c 1994, 1996 and 1998 tax: DOR PIT 1999 report, page 23 of the file.
+c 2000 and 2006 tax: DOR 2006 statistics (101-406-08), page 39 of the
+c file. The 2007 Legislature moved the base to tax before credits.
+      rebate=rebate+rebatef(refund,law,1978,1979)
+     &             +rebatef(.0627d0*taxac,law,1994,1995)
+     &             +rebatef(.1437d0*taxac,law,1996,1997)
+     &             +rebatef(.0457d0*taxac,law,1998,1999)
+     &             +rebatef(.0602d0*taxac,law,2000,2001)
+     &             +rebatef(.186d0*taxbc,law,2006,2007)
 
-      statax = statax - rebate   
+c A credit on the return, from 2014 tax on, lowers the tax here. The
+c earlier payments were on no return, so tcalc subtracts them, once,
+c after it has chosen the deductions.
+      if(law.ge.2014) statax=statax-rebate
       credit = credit + rebate + surt
       return                                                                    
       end                                                                       

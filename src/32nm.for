@@ -539,7 +539,15 @@ c Form PIT-1 instructions page 25 in 2022
       if(law.ge.2006) then                                                      
         if(mst.eq.1) agilow = exlow(1,law)                                      
         if(mst.ne.1) agilow = exlow(2,law)/sep                                  
-        if(c(2).le.agilow) then                                            
+c HB 410 sec. 5 includes the 2006 limit. PIT-1 rounds dollars.
+        agilowtest=c(2)
+        if(law.eq.2006) then
+c Round income only. The separate limit is half of $40,667.
+           clean=cleanfagi(d,c)
+           agilowtest=wcent(clean,d)
+           if(int(extnd(88)).gt.0) agilowtest=anint(clean+1d-6)
+        endif
+        if(agilowtest.le.agilow) then
          if(law.eq.2006)phase = filing(mst,16000.,24000.,24000.,12000.)         
          if(law.ge.2007)phase = filing(mst,20000.,30000.,30000.,15000.)         
          perc  = filing(mst,.15,.1,.1,.2)                                       
@@ -1275,7 +1283,11 @@ c NMSA 7-2-18.34(A) excludes dependent filers.
 c The child credit uses IRC 152(c) qualifying children.
          nkid=int(d(225))
          if(int(extnd(49)).eq.225) nkid=0
-         ctc=aint(tablki(ctca,7,c(2)-.1,d)*aif23(law))*nkid
+c 2025 PIT-RC Table 4 includes each top after PIT-1 rounding.
+         ctcagi=c(2)-.1
+         if(law.eq.2025.and.int(extnd(88)).gt.0)
+     &      ctcagi=bandtop(clean,clean,ctca(1,6),1d0,d)
+         ctc=aint(tablki(ctca,7,ctcagi,d)*aif23(law))*nkid
 c NMSA 7-2-18.34(G) halves the joint amount after rounding.
          if(d(3).eq.2d0) ctc=ctc/2d0
       else

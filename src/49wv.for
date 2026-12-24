@@ -545,7 +545,7 @@ c 2008-2021 FTC-1, WV 11-21-22b. Apply $300 steps only
 c under option 88/30. Smooth only within the eligible range.
          if(law.ge.2008) then
             if(int(extnd(88)).ge.1) then
-               excess=max(0d0,dnint(ftcagi+err)-fcp)
+               excess=max(0d0,wdollar(ftcagi,d)-fcp)
                nsteps=ceiling(min(10d0,excess*sep/300d0))
                famcrd=statax*(10-nsteps)/10d0
             else
@@ -561,13 +561,7 @@ c under option 88/30. Smooth only within the eligible range.
             famcrd = perc * statax
          endif
 c Section 11-21-22 bars federal AMT payers starting in 2009.
-c Restore federal dollars before rounding to cents. Law87 gives
-c young joint filers the child exemption, c(40), but IRC 59(j)
-c leaves them the joint one, c(49). Below its phase-out, c(241),
-c such a couple's AMT isn't due and doesn't bar the credit.
-         if(law.ge.2009.and.c(70)*flate.ge..005d0.and..not.
-     &      (mst.eq.2.and.in(fedyr,1990,2017).and.
-     &       c(40).lt.c(49).and.c(69).le.c(241))) famcrd=0d0
+         if(law.ge.2009.and.wcent(c(70),d).gt.0d0) famcrd=0d0
          if(d(105).gt.0.d0) famcrd = 0.d0                                     
          statax = max(0.d0,statax - famcrd-chcr)
       endif
@@ -723,13 +717,54 @@ c and items fall short. The filing threshold does not apply.
       subroutine wvtax(d,c,statax,law,flate)
       implicit double precision(a-h,o-z)
       dimension d(255),c(255)
+      if(law.ge.2009) call wvfederalamt()
       if(law.le.2021) then
          call wvtax77(d,c,statax,law,flate)
       else
          call wvtax22(d,c,statax,law,flate)
       endif
-      return
-      end
+      contains
+c Reprice Form 6251 for WV only. Keep the federal election,
+c gain rates, exemption phase-out and regular tax comparison.
+      subroutine wvfederalamt()
+      implicit double precision(a-h,o-z)
+      dimension fd(255),saved(255)
+      common/newshr/fed(255)
+      common/cficachg/foasdi,femtx
+      common/psubr/ dummy(13),extnd(0:100)
+      logical isexe,agevars,depvars,ispuf,waspuf
+      common/comexe/isexe,agevars,depvars,ispuf
+      ifed=int(d(101))
+      if(ifed.lt.1987.or.c(70).le.0d0) return
+c Undo statax scaling before applying federal law and option 49.
+      fd=d
+      fd(11:99)=d(11:99)*flate
+      fd(111:199)=d(111:199)*flate
+      fd(211:216)=d(211:216)*flate
+      fd(224)=d(224)*flate
+c IRC 1(g)(2)(C) and 59(j). The child cap does not apply on
+c a joint return. Law87 uses slot 205 only for this age test.
+      if(int(d(2)).eq.2.and.ifed.ge.1990.and.ifed.le.2017)
+     &   fd(205)=max(24d0,fd(205))
+c As for Maine Schedule R, remove the dividend once, including
+c from the exemption phase-out, before testing cents of AMT.
+      waspuf=ispuf
+      if(.not.ispuf) then
+         fd(12)=fd(12)-.001d0
+         if(extnd(86).le.0d0.or.d(176).eq.d(12)) fd(176)=fd(12)
+         ispuf=.true.
+      endif
+      saved=fed
+      soasdi=foasdi
+      semtx=femtx
+      call nlaw_salt(fd,ifed,c(208)*flate)
+      c(70)=fed(70)/flate
+      fed=saved
+      foasdi=soasdi
+      femtx=semtx
+      ispuf=waspuf
+      end subroutine wvfederalamt
+      end subroutine wvtax
 
 c W. Va. Code 11-21-12(c)(8), Schedule M. The dividend added by
 c taxsim affects both AGI and the section 86 benefits worksheet.
@@ -891,7 +926,7 @@ c Test in reported cents after undoing statax's deflation. The
 c $0.001 added to dividends can otherwise create sub-cent AMT.
       wvhomestead=0d0
       if(law.lt.2008) return
-      if(law.ge.2009.and.dnint(c(70)*flate*100d0).gt.0d0) return
+      if(law.ge.2009.and.wcent(c(70),d).gt.0d0) return
 c Section 11-21-23(g),(h)(2). HEPTC-1 Part I uses federal AGI
 c including equality. wvbenefits removes the dividend marker.
 c Use HHS even in 2016 when the form's flat increment understates
@@ -1042,15 +1077,11 @@ c Child Care Credit
 c Family Tax Credit is a new credit in 2007                                     
       nexemp = min(8,int(c(68)))                                                  
 c Section 11-21-22 bars those owing federal AMT in whole cents.
-c As in wvtax77, ignore AMT from the child exemption, c(40), on
-c a joint return.
       if(statax.gt.0..and.nexemp.gt.0.and.d(105).lt.1
-     &   .and.(c(70)*flate.lt..005d0.or.
-     &   (mst.eq.2.and.in(int(d(101)),1990,2017).and.
-     &    c(40).lt.c(49).and.c(69).le.c(241)))) then
+     &   .and.wcent(c(70),d).eq.0d0) then
          fcp = fcpa(nexemp,law)/sep                                     
          if(int(extnd(88)).ge.1) then
-            excess=max(0d0,dnint(ftcagi+err)-fcp)
+            excess=max(0d0,wdollar(ftcagi,d)-fcp)
             nsteps=ceiling(min(10d0,excess*sep/300d0))
             famcrd=statax*(10-nsteps)/10d0
          else

@@ -333,12 +333,13 @@ c Tax Calculation
 c IA Schedule A line 24. Round it under option 88.
          share = max(0d0,agih/agi)
 c Leave out the .001 dividend, half of it in each spouse's income.
-c An exact half step rounds up. The 4d-15 is about the precision
-c of the arithmetic, so a share under the half step stays down.
+c An exact half step rounds up. Both incomes carry the roundoff of
+c the total, about 1d-15 of it, whatever the share. A share closer
+c than that to a half step can't be told from it.
          if(int(extnd(88)).eq.1) then
             bump=agimill(int(d(101)))
             if(agi.gt.bump) share=max(0d0,(agih-.5d0*bump)/(agi-bump))
-            share=anint(1000d0*share*(1d0+4d-15))/1000d0
+            share=anint(1000d0*(share+2d-15))/1000d0
          endif
          ptdedh=ptded*seihfrac
          ptdedw=ptded*(1-seihfrac)
@@ -438,8 +439,17 @@ c          reportable social security benefits
            altax = max(0.0d0,subat*exyr(law))
 c Iowa Code 422.5(3) and (3B): no tax at all up to this income, so
 c no minimum tax. A separate filer's test needs the spouse's income.
-           exempt=law.ge.2018.and.mst.ne.6.and.wcent(agi+penexc+
-     &            repssb-agimill(int(d(101))),d).le.subtr
+c Whole cents, without the .001 dividend in either income. Half of
+c self-employment tax ends in fractions of a cent, so allow only
+c for roundoff.
+           if(law.ge.2018.and.mst.ne.6) then
+              bump=agimill(int(d(101)))
+              repx=0d0
+              if(d(91).gt.0d0)
+     &           repx=.5d0*min(d(91),max(0d0,xinc-bump-thd))
+              exinc=agi+penexc+repx-bump
+              exempt=anint(100d0*exinc+3d-9).le.100d0*subtr
+           endif
         endif
         if(mst.eq.2.and.altax.lt.statax.and.law.le.2020) then
            rt=.0998d0

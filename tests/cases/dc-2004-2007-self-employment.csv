@@ -1,0 +1,8 @@
+taxsimid,year,state,mstat,page,sage,pwages,swages,psemp,ssemp,opt1,opt1v,opt2,opt2v,idtl
+# D.C. law of 2004 with a federal return of 1989, which took no self-employment tax off income.
+# 5% x (10000 - 1370) = 431.50 and 2000 + 9% x (60000 - 1370 - 2000 - 30000) = 4396.70: 4828.20.
+1,1989,9,2,40,40,10000,0,0,60000,79,15,0,0,2
+# The spouses exchanged, with option 88.
+2,1989,9,2,40,40,0,10000,60000,0,79,15,88,1,2
+# From 1990 the federal deduction counts, so a year later the tax is lower.
+3,1990,9,2,40,40,10000,0,0,60000,79,14,0,0,2

@@ -917,13 +917,14 @@ c "d start here for update
 c Separate return: additional income 1990 +                                     
       amtadd=0d0
       if(sepret.eq.2) then
+c Form 6251 starts from income after the QBI deduction.
+         alminy=max(0d0,alminy-ptded)
          amtadd = min(almspr,.25*max(0.0d0,alminy-amtsp))
          alminy = alminy+amtadd
       endif
       if(almnpx.eq.1.0d0) alminy=max(0.0d0,alminy)                         
       if(extnd(68).ne.0) alminy = max(0.0d0,alminy + extnd(68))                 
-c QBI deduction starts in 2018                                                  
-      alminy=max(0.0d0,alminy-ptded)                         
+      if(sepret.ne.2) alminy=max(0d0,alminy-ptded)
       pref = max(0.0d0,addprf-zbr)                                              
 c Preserve the Form 6251 phase-out start in c(241) for states.
       amtphase=phase
@@ -999,7 +1000,7 @@ c line14 from sch D worksheet
          amtr25=.25*(alminc-amtnon-xl47-(xl46-min(xl45,xl46)))              
          if(taxinc.le.0.0d0) amtr25 = 0.                                        
          tamt2 = amtr5 + amtr15 + amtr25   
-         if(sepret.eq.2.and.d(8).gt.0) then
+         if(sepret.eq.2) then
 c Form 6251 Part III, same separate 15% limits as tax01.
             if(lawyr.eq.2024) topbrk=291850d0
             if(lawyr.eq.2025) topbrk=300000d0

@@ -1,1 +1,1 @@
-Hawaii 1989-2017: limit a dependent's standard deduction to the greater of $500 or earned income, as from 2018.
+Hawaii 1989-2017: limit a dependent's standard deduction to the greater of $500 or earned income, as from 2018, and count a dependent's Hawaii itemized deductions when the federal return takes the standard deduction.

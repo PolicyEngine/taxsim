@@ -1,5 +1,5 @@
 
-      subroutine kstax77(d,c,statax,law)                                  
+      subroutine kstax77(d,c,statax,law,foodex)
 c 2024 values from https://klrd.gov/2024/06/18/summary-of-special-session-sb-1/
 c guessed at eicr,xmp,agimax food aifit
       implicit double precision (A-H,O-Z)          
@@ -552,39 +552,37 @@ c from household income when testing the inclusive $13,000 ceiling.
             endif
          endif
       else if(in(law,1998,2024)) then              
-         kids = int(d(8) + d(9) + d(10))
-         elders = 0
-         if(int(d(205)).ge.55.or.int(d(206)).ge.55) elders = 1
-         if(kids.gt.0.or.elders.gt.0) then
-            if(law.le.2012) then
+c Before 2013 a minor qualifies the household, but every
+c Kansas exemption counts toward the refund.
+         if(law.le.2012) then
+            kids=ndeplt(18,d)
+            if(d(105).gt.0d0) kids=int(d(8)+d(9))
+            if(max(d(205),d(206)).ge.55d0.or.d(10).gt.0d0.or.
+     &         kids.gt.0) then
                if(agi.le.agimax(law)) then
                   fd = 2*food(law)*exemps
                else if(agi.le.2*agimax(law)) then
                   fd = food(law)*exemps
                endif
-            else if(law.ge.2013) then
-c The credit below also counts dependents of 18 or more, a filer who
-c turned 55 in the year and some filers claimed by others. K.S.A.
-c 79-32,271 doesn't, so those cases keep the old test at the limit.
-               if(ndeplt(18,d).ne.int(d(8)).or.d(105).gt.0d0.or.
-     &            (d(8).eq.0d0.and.d(10).eq.0d0.and.
-     &            max(d(205),d(206)).lt.56d0)) tested=c(2)
-               if(tested.le.agimax(law)) then
-                  hoh = 0
-c                  if(mst.eq.4) hoh = 1
-                  fd = food(law) * (c(68) + hoh)
-               endif
             endif
+         else
+            if(d(105).gt.0d0) tested=c(2)
+            if(tested.le.agimax(law)) fd=food(law)*foodex
          endif
-
-      endif                                                                     
+      endif
 c Earned Income Credit  - new in 1998                                           
 c Kansas allows a State Earned Income Credit based on                           
 c a percentage of the federal EIC                                               
-c partial refundability of eic is gotten wrong.
 
       earncr = 0.
       if(law.ge.1998) earncr = eicr(law) * c(59)
+c K-40 payments through 2012 include both credits in full.
+      if(in(law,1998,2012).and.d(105).eq.0d0) then
+         credit=min(statax,chcr+encred)+earncr+fd
+         statax=statax-credit
+         rebate=0d0
+         return
+      endif
       if(earncr.gt.0) then 	
          x4=earncr-(taxbc-min(taxbc,chcr))
          if(x4.ge.0) then 
@@ -618,10 +616,25 @@ c partial refundability of eic is gotten wrong.
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
      &earncr,credit,rt,taxbc,rebate,solcrd,ctc,gcred,amt,fedtax,
      &rcred,refcrd,taxinh,taxinw,stath,statw
+c K.S.A. 79-32,271(c)-(d). Age 55 all year, and only children
+c under 18 count as dependents for the 2013-24 food credit.
+      foodex=0d0
+      if(law.ge.2013.and.law.le.2024) then
+         if(d(105).gt.0d0) then
+c Keep the old rules for filers claimed on another return.
+            if(max(d(205),d(206)).ge.55d0.or.
+     &         int(d(8)+d(9)+d(10)).gt.0) foodex=c(68)
+         else
+            kids=ndeplt(18,d)
+            if(max(d(205),d(206)).ge.56d0.or.d(10).gt.0d0.or.
+     &         kids.gt.0) foodex=c(68)-d(8)+kids
+         endif
+      endif
+
       if(law.le.2022) then
-         call kstax77(d,c,statax,law)
+         call kstax77(d,c,statax,law,foodex)
       else
-         call kstax23(d,c,statax,law)
+         call kstax23(d,c,statax,law,foodex)
       endif
 
 c K.S.A. 79-4502(e), K-40H lines 1-3. Either spouse may qualify.
@@ -741,7 +754,7 @@ c changed from 12 points to 4 in 2006 (2006 ch. 205, sec. 13).
       if(refund.lt.5d0) refund=0d0
       end
 
-      subroutine kstax23(d,c,statax,law)                                  
+      subroutine kstax23(d,c,statax,law,foodex)
 c 2024 values from https://klrd.gov/2024/06/18/summary-of-special-session-sb-1/
       implicit double precision (A-H,O-Z)          
       parameter(last=2025,las=1)                             
@@ -853,23 +866,10 @@ c ignoring the .001 dividend.
 c Kansas food sales tax refund                                                  
       fd=0.                                                                     
       if(law.le.2024) then              
-         kids = int(d(8) + d(9) + d(10))
-         elders = 0
-         if(int(d(205)).ge.55.or.int(d(206)).ge.55) elders = 1
-         if(kids.gt.0.or.elders.gt.0) then
-c Keep the old test for the same three cases as kstax77.
-            if(ndeplt(18,d).ne.int(d(8)).or.d(105).gt.0d0.or.
-     &         (d(8).eq.0d0.and.d(10).eq.0d0.and.
-     &         max(d(205),d(206)).lt.56d0)) tested=c(2)
-            if(tested.le.30615d0) then
-c 2024 eligibility for claimed filers is unverified. K-40 lines
-c E-H use Kansas exemptions, but K.S.A. 79-32,271(d) specifies
-c federal exemptions. Retain the federal count pending clarification.
-               fd = 125*c(68)
-            endif
-         endif
-      endif 
-                                                                    
+         if(d(105).gt.0d0) tested=c(2)
+         if(tested.le.30615d0) fd=125d0*foodex
+      endif
+
 c Earned Income Credit 
 c partial refundability of eic is gotten wrong.
 

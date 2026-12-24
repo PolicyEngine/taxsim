@@ -2491,7 +2491,9 @@ c 2009 only lower income motor fuels tax credit(refundable)
         else                                                                    
            nfuel = 2                                                            
         endif                                                                   
-        if(taxinc.le.fuel(law,nfuel)/sep) energy = 25.d0/sep                    
+c Test whole cents, without the dividend marker.
+        if(anint(taxinc*100d0)/100d0.le.fuel(law,nfuel)/sep)
+     &     energy = 25.d0/sep
       endif                  
 c Net Investment Income Tax (NIIT)                                                   
       if(law.ge.2024) then

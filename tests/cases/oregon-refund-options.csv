@@ -6,7 +6,7 @@ taxsimid,year,state,mstat,page,pwages,psemp,gssi,idtl,opt1,opt1v,opt2,opt2v
 3,1990,38,1,40,1850.56,512,0,2,79,-11,49,12
 4,1990,38,1,40,1850.55,512,0,2,79,-11,0,0
 5,1990,38,1,40,1850.57,512,0,2,79,-11,0,0
-# Benefits phasing into federal income: (2076.388641 - 1800)*.04*.09 is 99.49991 cents.
+# Benefits phasing into federal income: (1801.388641 - 525 - 1000)*.04*.09 is 99.49991 cents.
 11,1990,38,6,40,221.38,516,3000,2,79,-11,0,0
 12,1990,38,6,40,221.38,516,3000,2,79,-11,88,1
 # Option 30 counts from 1 on. Half of it leaves option 27 in charge of the 2015 credit.

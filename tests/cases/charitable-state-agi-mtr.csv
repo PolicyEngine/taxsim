@@ -28,7 +28,6 @@ taxsimid,year,state,mstat,page,sage,pwages,psemp,ssemp,otherprop,nonprop,dividen
 # 1. Joint business net of spouse loss. Allow $28,071.85 federal,
 # $30,000 on $50,000 AR AGI. Joint filing, 10% federal band.
 # Federal $261.75 saved, frate -0.87%. AR $1,477.77 saved, srate -4.93%.
-# TAXSIM splits the net profit equally in 2020, giving srate -2.80%.
 1,2020,4,2,40,40,0,1000000,-950000,0,0,0,0,0,0,0,0,58,52,30000,0,0,2
 # 2. Fully deductible property loss. Allow $13,114.91 federal,
 # $15,000 on $25,000 AR AGI. Federal 10% band.

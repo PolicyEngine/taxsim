@@ -24,6 +24,10 @@
       logical isexe,agevars,depvars,ispuf
       common/comexe/isexe,agevars,depvars,ispuf
       common/xcom/x(55)
+c raw is the CSV input. uisplit: each spouse's unemployment pay.
+      common/dindiv/raw(255)
+      common/uisplitc/uisplit
+      logical uisplit
       dimension addcr(3,2022:2022)
       dimension tlo21j1(1:43)
       data tlo21j1 /
@@ -226,8 +230,12 @@ c These keep the older low income table result: couples through 1997,
 c since look taxes a joint standard filer as two equal halves there
 c and no text on that or on a second exemption was read, and
 c surviving spouses through 2002, since no table naming them was read
-c for those years.
+c for those years. So do filers through 1997 with expenses who take
+c the federal standard deduction, since no text was read that says
+c whether they may itemize for Arkansas alone.
       older=(mst.eq.2.and.law.le.1997).or.(widow.and.law.le.2002)
+      if(isexe.and.law.le.1997.and.c(26).eq.0d0.and.
+     &   sum(raw([51,56,58,59,66])).gt.0d0) older=.true.
       if(giveup.and.older) return
       ided = int(d(4))                                                       
 c A rejected federal request must not force the itemizer rate
@@ -291,6 +299,9 @@ c      if(law.ge.2018.and.law.le.2019) agi=agi+d(82)
       if(law.eq.1984)agi=agi-min(2000d0,pnsion)                          
       if(law.ge.1985.and.law.le.1988)agi=agi-min(6000d0,pendis)
       penexc=0d0
+      penh=0d0
+      penw=0d0
+      if(mst.eq.2) call penalloc(d,pendis,55,pent,pens)
       if(law.eq.1989.or.
      &   (law.ge.1990.and..not.(spec65.or.giveup))) then
 c "Cannot exceed $6,000 per taxpayer". Split a couple's pension
@@ -298,8 +309,9 @@ c between the spouses as artax21 does. Couples keep one exemption
 c before 1998 (see older).
          penexc=min(pendis,6000d0)
          if(mst.eq.2.and.law.ge.1998) then
-            call penalloc(d,pendis,55,pent,pens)
-            penexc=min(pent,6000d0)+min(pens,6000d0)
+            penh=min(pent,6000d0)
+            penw=min(pens,6000d0)
+            penexc=penh+penw
          endif
          agi=agi-penexc
       endif
@@ -348,6 +360,17 @@ c AR doesn't have 1/3 and 2/3 decreasing of "reduce" in 2006-2008
       if(mst.eq.2.and.agi.gt.0) then
          earnh = d(85)+d(211)+d(212)
          earnw = d(86)+d(214)+d(215)                                            
+c "Business income may not be split between you and your spouse"
+c (booklets). It goes to the earner, as in artax21, and so does
+c each spouse's pension less exemption.
+         if(law.ge.1998) then
+            earnh=earnh+d(17)-d(216)+pent-penh
+            earnw=earnw+d(216)+pens-penw
+            if(uisplit.and.in(law,2018,2019)) then
+               earnh=earnh+d(82)-d(180)
+               earnw=earnw+d(180)
+            endif
+         endif
          share=agi-earnh-earnw
          agih = earnh+.5d0*share                      
          agiw = earnw+.5d0*share

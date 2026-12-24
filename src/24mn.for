@@ -656,7 +656,12 @@ c Marriage credit
           eamb = eam(law)                                                       
           cel1 = ceil(law)                                                      
           statm = statax                                                        
-          if(taxinc.lt.cel1.or.earn.lt.eamb) statm = 0.                         
+          if(law.le.2012) then
+             if(wcent(taxinc,d).lt.cel1.or.wcent(earn,d).lt.eamb)
+     &          statm=0d0
+          else if(taxinc.lt.cel1.or.earn.lt.eamb) then
+             statm=0d0
+          endif
           crmar = min(crmax1(law),max(0.0d0,statm-(x1+x2)))                     
       endif       
       return                                                                    
@@ -1229,7 +1234,7 @@ c so TAXSIM's .001 dividend cannot start a new step.
       parameter(last=2024,lamn=2024,las=2)
       integer deps,sep,txp,nqual,mnolder,mnwfcq
       logical in,is1964,mnwfca,stepped,isexe,agevars,depvars,ispuf
-      logical exact
+      logical exact,overcent,mngift
 
       common/xcom/x(55)
       common/comexe/isexe,agevars,depvars,ispuf
@@ -1643,9 +1648,30 @@ c 32(c). Without student or disability data, count ages under 19.
       if(mst.eq.3.or.mst.eq.6) sep = 2
       txp = int(d(7))                                                        
 c  AGI                                                                          
-      agi = c(2)-d(22)
+c Keep the unrounded federal base through M1M and M1MT.
+      mngift=in(law,1999,2012)
+      fedbase=c(2)
+      if(mngift) then
+         fedbase=cleanfagi(d,c)
+c Remove the part of the marker in taxable Social Security too.
+         if(c(79).gt.0d0)
+     &      c(79)=c(79)+(fedbase-(c(2)-agimill(ifed)))
+c The state receives a copy of the federal worksheet. Remove
+c the marker from Schedule A limits before using that copy.
+         if(c(26).gt.0d0.and.in(ifed,1987,2017)) then
+            giftbase=max(0d0,fedbase)
+            gifts=min(.5d0*giftbase,c(21)+min(c(22),.3d0*giftbase))
+            delta=gifts-c(23)
+            c(23)=gifts
+            call peaselimit(ifed,mrate,fedbase,
+     &                      max(0d0,c(35)+delta),cut,cap)
+            c(24)=max(0d0,c(30)+delta-cut)
+            if(extnd(61).gt.0d0) c(24)=min(c(24),extnd(61))
+         endif
+      endif
+      agi = fedbase-d(22)
 c 2009 and 2020 unemployment compensation is taxed in full
-      if(law.eq.2009) agi = agi-c(78)+d(82)
+      if(law.eq.2009.and.i49.ne.82) agi = agi-c(78)+d(82)
       if(law.eq.2020) agi = agi+d(82)-c(78)
       giftadd = 0d0
       if(law.ge.2013) then
@@ -1716,7 +1742,7 @@ c none, as in mntax24.
 c Taxable pensions already enter federal AGI. Only nontaxable
 c benefits reduce the base directly (M1R lines 4-8).
          untaxed=d(91)-c(79)
-         yless=.5d0*max(0d0,c(2)-eldlim)
+         yless=.5d0*max(0d0,fedbase-eldlim)
          eldded=max(0d0,eldbase-untaxed-yless)
          if(law.eq.1988) eldded=min(eldded,max(0d0,c(29)))
 c 1994 Minn. Laws ch. 587, art. 1, secs. 15-16. The alternative
@@ -1770,11 +1796,15 @@ c return uses $1,250 steps and its own published threshold.
         phamex=filing(ms,exph(1,lx),exph(2,lx),exph(3,lx),exph(4,lx))
 c AGI to the cent: the .001 dividend TAXSIM adds must not count as
 c a step when AGI equals the threshold under option 88
-        centagi = anint(c(2)*100d0)/100d0
+        if(mngift) then
+           centagi=wcent(fedbase,d)
+        else
+           centagi=anint(c(2)*100d0)/100d0
+        endif
         if(int(extnd(88)).eq.1) then
            excess = max(0d0,centagi-phamex)
         else
-           excess = max(0d0,c(2)-phamex)
+           excess = max(0d0,fedbase-phamex)
         endif
         ratio = min(1.0d0,.02*ceil(excess/(2500.d0/sepx)))
 c Through 2012 M1M line 3 adds the disallowed portion back
@@ -1999,6 +2029,7 @@ c deduction and without option 49's input.
            endif
            stdmn=stdmn+oldd
            add=min(max(c(24)-stdmn,0d0),d(50))
+           if(mngift.and.i49.eq.50) add=0d0
          else if(law.lt.1988) then                                              
            add = d(50)                                                       
            if(c(24)-d(50).lt.c(3))                                 
@@ -2023,12 +2054,15 @@ c and 2.5% of AGI for itemizers age 65 or older (Form 6251).
       endif
 c M1M counts current gifts only (2012 Schedule A lines 16-17).
       giftsub=0d0
-      if(in(law,1999,2012).and.c(26).eq.0d0.and.stded.gt.xitded) then
-         current = min(c(22),d(59))
+      if(mngift.and.c(26).eq.0d0.and.stded.gt.xitded) then
+c Apply both limits before rounding. Federal c(22) can include
+c 30 percent of the dividend marker.
+         giftbase=max(0d0,fedbase+c(235))
+         current = min(c(22),d(59),.3d0*giftbase)
          if(i49.eq.59) current = 0d0
 c All gifts together stop at 50% of AGI (IRC 170(b)(1)). c(235)
 c is the 2020 cash gift that federal AGI has already lost.
-         gifts = min(c(21)+current,.5d0*max(0d0,c(2)+c(235)))
+         gifts = min(c(21)+current,.5d0*giftbase)
          giftsub = .5d0*max(0d0,gifts-500d0)
          subrac = subrac+giftsub
       endif
@@ -2039,10 +2073,10 @@ c art. 1, secs. 10-11, and ch. 308, art. 4, sec. 11, effective 2013).
       if(law.ge.2011.and.law.le.2012) then
 c Line 2. Limit the combined additions to the amount by which
 c federal Schedule A exceeds the Minnesota standard deduction.
-         if(c(26).eq.1.and.c(2).gt.ph(law)/sep) then
-            xl2=c(20)+c(236)+max(0d0,d(61)-.1d0*c(2))
+         if(c(26).eq.1.and.overcent(fedbase,ph(law)/sep)) then
+            xl2=c(20)+c(236)+max(0d0,d(61)-.1d0*fedbase)
             xl4=.8d0*max(0d0,c(24)-xl2)
-            xl8=.03d0*(c(2)-ph(law)/sep)
+            xl8=.03d0*(fedbase-ph(law)/sep)
             room=max(0d0,c(24)-stdmn-add)
             taxinc=taxinc+min(xl4,xl8,room)
          endif
@@ -2081,6 +2115,9 @@ c
           polcr=min(.5*d(65),plmax(law)*txp)                                 
         endif                                                                   
       endif              
+c Through 2017 M1MA also uses the regular tax before M1MT.
+      if(law.lt.2018)
+     &   call crmarr1(d,c,taxinc,fedtax,statax,crmar,law,stded)
 c Alternative Minimum Tax (Schedule M1MT). In 1999 and 2000 it has
 c the exemptions of 2001. The rate is 6.5% in 1999 and 6.4% from
 c 2000 (290.091, Laws 1999 ch. 243 art. 2, Laws 2000 ch. 490 art. 4).
@@ -2101,16 +2138,16 @@ c the subtraction above (290.091 subd. 2(a), 290.01 subd. 19b(6)).
 c Before 2008 others take nothing off for gifts.
            amtded = 0d0
            if(c(26).gt.0d0) then
-              amtded = max(0d0,c(23)-perc(law)*max(0d0,c(2)))
+              amtded = max(0d0,c(23)-perc(law)*max(0d0,fedbase))
            else if(law.ge.2008) then
               amtded = giftsub
            endif
            amtded = amtded+c(20)
-     &             -min(.025*max(0d0,c(2)),c(20))+d(53)+d(61)
+     &             -min(.025*max(0d0,fedbase),c(20))+d(53)+d(61)
 c Minn. Stat. 290.091 subd. 2(a), investment interest.
            if(c(26).gt.0d0) amtded=amtded+c(236)
         endif
-        alminy = c(2)+giftadd-amtded-d(22)-ssbenadj
+        alminy = fedbase+giftadd-amtded-d(22)-ssbenadj
 c 290.091 subd. 2(a)(6) counts the $2,400 of 2009 unemployment pay
 c that federal AGI leaves out.
         if(law.eq.2009.and.i49.ne.82) alminy = alminy-c(78)+d(82)
@@ -2123,17 +2160,17 @@ c that federal AGI leaves out.
         xln25 = xln21 - xln24   
 c        alminc=max(0d0,alminy-xln25)
 c       alminc = alminy - xln25                                                 
+c 290.091 subd. 2(d) compares with tax after the marriage
+c credit. M1 still reports and deducts that credit below.
+        if(mngift) regular=max(0d0,statax-crmar)
         if(law.eq.1999) then
-          almtax = max(0d0,.065d0*alminc-statax)
+          almtax = max(0d0,.065d0*alminc-regular)
         else if(law.le.2012) then
-          almtax = max(0.0d0,.064*alminc - statax)                              
+          almtax = max(0d0,.064d0*alminc-regular)
         else                                                                    
           almtax = max(0.0d0,.0675*alminc - statax)                             
         endif                                                                   
       endif                          
-c Through 2017 M1MA also uses the regular tax before M1MT.
-      if(law.lt.2018)
-     &   call crmarr1(d,c,taxinc,fedtax,statax,crmar,law,stded)
       amt = almtax
       statax = statax + almtax
       taxbc=statax
@@ -2205,12 +2242,10 @@ c 1991 credit for working family - refundable
 c Eligibility for the federal EIC causes the eligibility for
 c the Minnesota Working Family Credit
 c 2019+ WFC does not depend of EIC eligiblity
-        divadj=0d0
-        if(.not.ispuf.and.int(extnd(49)).ne.12.and.
-     &     int(d(101)).ge.1987.and.int(d(101)).ne.2001.and.
-     &     int(d(101)).ne.2002) divadj=.001d0
+        divadj=agimill(ifed)
         base(1) = c(37)
         base(2) = c(2)-divadj
+        if(mngift) base(2)=fedbase
 c 1998-2001: the credit phases out on modified AGI, in the meaning of
 c IRC 32(c) (290.0671 subd. 1a; Laws 1998 c 389 art 6 s 8); from 2002
 c subd. 1a uses AGI (Laws 1Sp2001 c 5 art 10 s 8)
@@ -2437,7 +2472,12 @@ c filers did not live apart, so they cannot claim this credit.
       if(d(105).gt.0.d0.or.sep.eq.2.or.d(3).eq.2) earncr = 0.d0
       if(law.ge.1996) then
          disqy=d(12)+d(14)+max(0d0,c(6))+max(0d0,c(8))
-         if(anint(disqy*100d0).gt.dy(law)*100d0) earncr=0d0
+         if(mngift) then
+            if(.not.ispuf) disqy=disqy-.001d0
+            if(overcent(disqy,dy(law))) earncr=0d0
+         else if(anint(disqy*100d0).gt.dy(law)*100d0) then
+            earncr=0d0
+         endif
       endif
 
 c 290.067 follows federal eligibility (IRC 44A, then 21).
@@ -2448,13 +2488,14 @@ c federal eligibility. TAXSIM assumes spouses did not live apart.
       deps=min(2,nqual)
       if(deps.gt.0.and.sep.eq.1.and.d(3).ne.2) then
 c Discard the .001 dividend added by taxsim before testing brackets.
-         divadj=0d0
-         if(.not.ispuf.and.int(extnd(49)).ne.12.and.
-     &      int(d(101)).ge.1987.and.int(d(101)).ne.2001.and.
-     &      int(d(101)).ne.2002) divadj=.001d0
-         fagi=anint((c(2)-divadj)*100d0)/100d0
          divhy=merge(0d0,.001d0,ispuf)
-         cdcy=anint((hy-divhy)*100d0)/100d0
+         if(mngift) then
+            fagi=wcent(fedbase,d)
+            cdcy=wcent(hy-divhy,d)
+         else
+            fagi=anint((c(2)-agimill(ifed))*100d0)/100d0
+            cdcy=anint((hy-divhy)*100d0)/100d0
+         endif
          stepped=int(extnd(88)).eq.1.and.in(law,1984,2016)
 c The original 1984-86 table and the 2017+ phaseout use AGI.
          if(law.ge.2017.or.stepped) cdcy=fagi
@@ -2463,7 +2504,8 @@ c M1CD lines 1-6: household income includes untaxed benefits,
 c deductible retirement contributions and allowed passive losses.
 c Treat transfers as countable aid and otherprop as passive income.
 c Use active d(79) so MTR perturbations on otherprop update losses.
-            cdcy=c(2)-divadj
+            cdcy=c(2)-agimill(ifed)
+            if(mngift) cdcy=fedbase
             if(law.le.1990) cdcy=max(0d0,cdcy)
             cdcy=cdcy+max(0d0,d(91)-c(79))+c(12)+c(14)+d(41)
      &           +max(0d0,d(82)-c(78))
@@ -2474,7 +2516,13 @@ c Use active d(79) so MTR perturbations on otherprop update losses.
             endif
          endif
 c M1CD p. 4 rounds household income to whole dollars for the table.
-         if(stepped) cdcy=max(0d0,anint(cdcy))
+         if(stepped) then
+            if(mngift) then
+               cdcy=max(0d0,wdollar(cdcy,d))
+            else
+               cdcy=max(0d0,anint(cdcy))
+            endif
+         endif
 c The stepped maximum falls to zero after the last inclusive band.
          if(stepped.or.cdcy.lt.cymax(law,deps)) then
             over=max(0d0,cdcy-cded(law))
@@ -2538,7 +2586,9 @@ c 1989 1Sp c 1 art 10 s 17 and 2016 M1CD line 7
 c pcred calculation removed per mrh pointing out it isn't on M1 form.                                                            
 c      call mncred(d,c,law)                                              
                                                                                 
-      edcred=mneduc(d,hy,law)
+      edbase=hy
+      if(mngift.and..not.ispuf) edbase=hy-.001d0
+      edcred=mneduc(d,edbase,law)
 c 2009 only lower income motor fuels tax credit(refundable)                     
       energy = 0.                                                               
       if(law.eq.2009) then                                                      
@@ -2550,7 +2600,7 @@ c 2009 only lower income motor fuels tax credit(refundable)
            nfuel = 2                                                            
         endif                                                                   
 c Test whole cents, without the dividend marker.
-        if(anint(taxinc*100d0)/100d0.le.fuel(law,nfuel)/sep)
+        if(.not.overcent(taxinc,fuel(law,nfuel)/sep))
      &     energy = 25.d0/sep
       endif                  
 c Net Investment Income Tax (NIIT)                                                   
@@ -2573,6 +2623,15 @@ c $260, up to three: d(8), not nkid, which counts EIC children.
          endif
       endif
       statax=statax-rebate
+c Report cents only after computing tax on the full amount.
+      if(mngift) then
+         taxinc=wcent(taxinc,d)
+         agi=wcent(agi,d)
+         if(statax.gt.0d0) statax=rndup(statax)
+         if(taxbc.gt.0d0) taxbc=rndup(taxbc)
+         if(amt.gt.0d0) amt=rndup(amt)
+         if(credit.gt.0d0) credit=rndup(credit)
+      endif
       credit = credit+chcr+earncr+pcred+edcred+energy+ctc+rebate
       return                                                                    
       end                                                                       

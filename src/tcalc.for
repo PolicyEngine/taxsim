@@ -10,7 +10,7 @@
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       common/specitemc/specitem
       common/data51/d51
-      logical specitem,preferstd
+      logical specitem,preferstd,in
       namelist/tcalcnml/tax,taxstd,specitem
 c nlaw has refreshed c even when no state calculation runs.
       st=0
@@ -106,11 +106,16 @@ c neither the choice of deductions nor the state tax deducted.
       extnd(49)=saved49
 c Schedule A limits apply only to the itemized deduction taken.
       if(c(26).eq.0) c(34)=0d0
+c Minnesota reconstructed the same Schedule A without the
+c dividend marker. Report that amount on both lines.
+      if(abs(d(6)).eq.24.and.in(i51,0,3).and.c(26).gt.0d0.and.
+     &   in(lawyr+int(extnd(79)),1999,2012).and.in(lawyr,1987,2017))
+     &   c(24)=st(6)
       return
 
       contains
       subroutine standardtrial
-      logical items,gifts,current,in,independent
+      logical items,gifts,current,independent,overcent
       items=.false.
       independent=.false.
       gifts=.false.
@@ -162,7 +167,7 @@ c Minnesota M1M allows half of current gifts above $500.
          current=in(lawst,1999,2017)
 c Gifts up to $500 subtract nothing. Through 2012 leave that
 c standard trial as it was.
-         if(lawst.le.2012.and.d(58)+d(59).le.500d0)
+         if(lawst.le.2012.and..not.overcent(d(58)+d(59),500d0))
      &      current=.false.
 c Minnesota M1SA allows a separate election from 2018.
          items=lawst.ge.2018

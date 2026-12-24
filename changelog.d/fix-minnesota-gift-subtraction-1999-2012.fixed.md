@@ -1,1 +1,1 @@
-Minnesota 1999-2012: subtract half of charitable gifts over $500 for people who take the federal standard deduction, up to the federal limits; charge the 1999 minimum tax; and count half of those gifts (from 2008) and all 2009 unemployment pay in the minimum tax.
+Minnesota 1999-2012: Give federal nonitemizers half of allowable current gifts over $500. Exclude the rate calculation's dividend from gift limits and taxable income. Apply the marriage credit before the minimum tax, including in 1999. Count the subtraction from 2008 and all 2009 unemployment pay in the minimum tax.

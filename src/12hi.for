@@ -365,15 +365,15 @@ c c(30) already holds the gifts, so drop the nonitemizer's share.
              elseif(law.ge.2002.and.law.le.2006) then                           
               call look(htab02,taxinc,9,n,statax,1.0d00,0.0d0,rt,d)          
              elseif(law.ge.2007.and.law.le.2008) then                           
-              call look(htab07,taxinc,9,n,statax,1.0d00,0.0d0,rt,d)          
+              call hilook(htab07,taxinc,9,statax)
              elseif(law.ge.2009.and.law.le.2015) then                           
-              call look(htab09,taxinc,12,n,statax,1.0d00,0.0d0,rt,d)         
+              call hilook(htab09,taxinc,12,statax)
              elseif(law.eq.2016.or.law.eq.2017) then                            
-              call look(htab16,taxinc,9,n,statax,1.0d00,0.0d0,rt,d)          
+              call hilook(htab16,taxinc,9,statax)
              elseif(in(law,2018,2024)) then                                           
-              call look(htab18,taxinc,12,n,statax,1.0d00,0.0d0,rt,d)         
+              call hilook(htab18,taxinc,12,statax)
              elseif(law.ge.2025) then                                                               
-              call look(htab25,taxinc,12,n,statax,1.0d00,0.0d0,rt,d)
+              call hilook(htab25,taxinc,12,statax)
              endif         
       elseif(mrate.ne.4.and.mrate.ne.7) then
              if(joint)taxy=taxy/2
@@ -392,15 +392,15 @@ c c(30) already holds the gifts, so drop the nonitemizer's share.
              elseif(law.ge.2002.and.law.le.2006) then                           
               call look(stab02,taxy,9,n,statax,1.0d00,0.0d0,rt,d)            
              elseif(law.ge.2007.and.law.le.2008) then                           
-              call look(stab07,taxy,9,n,statax,1.0d00,0.0d0,rt,d)            
+              call hilook(stab07,taxy,9,statax)
              elseif(law.ge.2009.and.law.le.2015) then                           
-              call look(stab09,taxy,12,n,statax,1.0d00,0.0d0,rt,d)           
+              call hilook(stab09,taxy,12,statax)
              elseif(law.eq.2016.or.law.eq.2017) then                            
-              call look(stab16,taxy,9,n,statax,1.0d00,0.0d0,rt,d)            
+              call hilook(stab16,taxy,9,statax)
              elseif(in(law,2018,2024)) then                                           
-              call look(stab18,taxy,12,n,statax,1.0d00,0.0d0,rt,d)
+              call hilook(stab18,taxy,12,statax)
              elseif(law.ge.2025) then            
-              call look(stab25,taxy,12,n,statax,1.0d00,0.0d0,rt,d)
+              call hilook(stab25,taxy,12,statax)
              endif                                                              
              if(joint)statax=statax*2.
       endif     
@@ -451,15 +451,15 @@ c The Hawaii capital gains tax on real estate is 7.25%
              elseif(law.ge.2002.and.law.le.2006) then                           
               call look(htab02,taxyng,9,n,statng,1.0d00,0.0d0,rt,d)          
              elseif(law.ge.2007.and.law.le.2008) then                           
-              call look(htab07,taxyng,9,n,statng,1.0d00,0.0d0,rt,d)          
+              call hilook(htab07,taxyng,9,statng)
              elseif(law.ge.2009.and.law.le.2015) then                           
-              call look(htab09,taxyng,12,n,statng,1.0d00,0.0d0,rt,d)         
+              call hilook(htab09,taxyng,12,statng)
              elseif(law.eq.2016.or.law.eq.2017) then                            
-              call look(htab16,taxyng,9,n,statng,1.0d00,0.0d0,rt,d)          
+              call hilook(htab16,taxyng,9,statng)
              elseif(in(law,2018,2024)) then                                           
-              call look(htab18,taxyng,12,n,statng,1.0d00,0.0d0,rt,d)         
+              call hilook(htab18,taxyng,12,statng)
              elseif(law.ge.2025) then 
-              call look(htab25,taxyng,12,n,statng,1.0d00,0.0d0,rt,d)         
+              call hilook(htab25,taxyng,12,statng)
              endif                                                              
            elseif(mrate.ne.4.and.mrate.ne.7) then
              if(joint)taxy=taxy/2
@@ -478,15 +478,15 @@ c The Hawaii capital gains tax on real estate is 7.25%
              elseif(law.ge.2002.and.law.le.2006) then                           
               call look(stab02,taxy,9,n,statng,1.0d00,0.0d0,rt,d)            
              elseif(law.ge.2007.and.law.le.2008) then                           
-              call look(stab07,taxy,9,n,statng,1.0d00,0.0d0,rt,d)            
+              call hilook(stab07,taxy,9,statng)
              elseif(law.ge.2009.and.law.le.2015) then                           
-              call look(stab09,taxy,12,n,statng,1.0d00,0.0d0,rt,d)           
+              call hilook(stab09,taxy,12,statng)
              elseif(law.eq.2016.or.law.eq.2017) then                            
-              call look(stab16,taxy,9,n,statng,1.0d00,0.0d0,rt,d)            
+              call hilook(stab16,taxy,9,statng)
              elseif(in(law,2018,2024)) then                                           
-              call look(stab18,taxy,12,n,statng,1.0d00,0.0d0,rt,d)
+              call hilook(stab18,taxy,12,statng)
              elseif(law.ge.2025) then            
-              call look(stab25,taxy,12,n,statng,1.0d00,0.0d0,rt,d)           
+              call hilook(stab25,taxy,12,statng)
              endif                                                              
              if(joint)statng=statng*2.
            endif                                                                
@@ -637,7 +637,29 @@ c No nonrefundable credits on this path
          statax=statax-rebate
       endif  
       return                                                                    
-      end                                                                       
+
+      contains
+c Act 110 (2006). Round the bracket base once, on the full
+c joint amount before returning half to the caller.
+      subroutine hilook(table,y,ntab,tax)
+      implicit double precision (a-h,o-z)
+      dimension table(2,ntab)
+      integer i,n
+
+      call look(table,y,ntab,n,tax,1d0,0d0,rt,d)
+      if(extnd(88).ne.1d0) return
+      scale=1d0
+      if(joint) scale=2d0
+      base=0d0
+      edge=0d0
+      do i=1,ntab-1
+         if(y.lt.table(1,i)) exit
+         base=base+(table(1,i)-edge)*table(2,i)/100d0
+         edge=table(1,i)
+      enddo
+      tax=anint(scale*base+1d-7)/scale+rt*(y-edge)
+      end subroutine hilook
+      end subroutine hitax77
       subroutine hitax(d,c,statax,law)
       implicit double precision(a-h,o-z)
       dimension d(255),c(255)
@@ -901,17 +923,17 @@ c Schedule A medical amount in c(30) before adding Hawaii's.
       taxinc=max(0.0d0,agi - exemp - deduc)
       if(mrate.eq.4.or.mrate.eq.7) then
          if(law.le.2024) then  
-            call look(htab18,taxinc,12,n,statax,1.0d00,0.0d0,rt,d)         
+            call hilook(htab18,taxinc,12,statax)
          elseif(law.ge.2025) then                                                               
-            call look(htab25,taxinc,12,n,statax,1.0d00,0.0d0,rt,d)
+            call hilook(htab25,taxinc,12,statax)
          endif         
       elseif(mrate.ne.4.and.mrate.ne.7) then
          taxy = taxinc                                                      
          if(joint)taxy=taxinc/2
          if(law.le.2024)then                                                
-            call look(stab18,taxy,12,n,statax,1.0d00,0.0d0,rt,d)
+            call hilook(stab18,taxy,12,statax)
          elseif(law.ge.2025) then            
-            call look(stab25,taxy,12,n,statax,1.0d00,0.0d0,rt,d)
+            call hilook(stab25,taxy,12,statax)
          endif                                                              
          if(joint)statax=statax*2.
       endif     
@@ -930,17 +952,17 @@ c non-gain taxable income
 c The Hawaii capital gains tax on real estate is 7.25%                          
            if (mrate.eq.4.or.mrate.eq.7) then
              if(law.le.2024)then                                                
-              call look(htab18,taxyng,12,n,statng,1.0d00,0.0d0,rt,d)         
+              call hilook(htab18,taxyng,12,statng)
              elseif(law.ge.2025) then 
-              call look(htab25,taxyng,12,n,statng,1.0d00,0.0d0,rt,d)         
+              call hilook(htab25,taxyng,12,statng)
              endif                                                              
            elseif(mrate.ne.4.and.mrate.ne.7) then
              taxy = taxyng                                                      
              if(joint)taxy=taxyng/2
              if(law.le.2024) then                                           
-                call look(stab18,taxy,12,n,statng,1d0,0d0,rt,d)
+                call hilook(stab18,taxy,12,statng)
              else            
-                call look(stab25,taxy,12,n,statng,1d0,0d0,rt,d)           
+                call hilook(stab25,taxy,12,statng)
              endif                                                              
              if(joint)statng=statng*2.
            endif                                                                
@@ -996,4 +1018,26 @@ c 2018-2022 a new nonrefundable EITC equal to 20% of fed EITC
 c      rebate=rebatef(rebate,law,2021,2022)
 c      statax=statax-rebate
       return                                                                    
-      end                                                                       
+
+      contains
+c Act 110 (2006). Round the bracket base once, on the full
+c joint amount before returning half to the caller.
+      subroutine hilook(table,y,ntab,tax)
+      implicit double precision (a-h,o-z)
+      dimension table(2,ntab)
+      integer i,n
+
+      call look(table,y,ntab,n,tax,1d0,0d0,rt,d)
+      if(extnd(88).ne.1d0) return
+      scale=1d0
+      if(joint) scale=2d0
+      base=0d0
+      edge=0d0
+      do i=1,ntab-1
+         if(y.lt.table(1,i)) exit
+         base=base+(table(1,i)-edge)*table(2,i)/100d0
+         edge=table(1,i)
+      enddo
+      tax=anint(scale*base+1d-7)/scale+rt*(y-edge)
+      end subroutine hilook
+      end subroutine hitax23

@@ -326,15 +326,10 @@ c Income after deductions
 c Income after exemptions                                                       
       tbinc2 = max(0.d0,tbinc1 - exemp)
 c   calculate A INCOME; taxed at 10%; after 1990 taxed at 12%                   
-c cfd is the net capital loss that offsets interest and dividends:
-c up to $1,000 through 1995 (1973 c. 723 s. 2, 1986 c. 488 s. 27),
-c and with no limit from 1996 (1999 c. 127 ss. 64, 376). The $2,000
-c limit further down is law from 2002 (2002 c. 364 ss. 4, 21). The
-c code has it from 1999.
-      cfd=0d0
       if(law.le.1996) then                                                      
         cg = 0.                                                                 
 c   calculc cap gain using massachusetts exclusion,limit loss carryforward      
+        cfd = 0.                                                                
         ccg = d(67)+d(69)                                                 
 c   carryovers already included in gains figures                                
         if(law.le.1982)cg = d(70)-max(d(70)*gnx(law),0.0d0)               
@@ -348,13 +343,9 @@ c   carryovers already included in gains figures
           cfd = min(1000.0d0,ccg-cg)                                            
           cg = max(0.0d0,cg-ccg)                                                
         endif                                                                   
-        if(law.eq.1996) cfd=max(0d0,-(d(68)+d(70)))
         ainc = cg + max(0.0d0,d(14)+d(12)-cfd) 
       else if(law.eq.1997.or.law.eq.1998) then                                  
-c The act takes a short-term loss off interest and dividends before
-c long-term gains. Netting the gains first gives the same total.
-        cfd=max(0d0,-(d(68)+d(70)))
-        ainc=max(0d0,d(12)+d(14)-cfd)
+        ainc = d(12) + d(14)                                              
       else                                                                      
         ainc = 0.                                                               
         if(d(68).gt.0.d0) ainc = d(68)                                    
@@ -656,16 +647,16 @@ c can receive credits: No Tax Status or Limited Income Credit
 
 c Massachusetts AGI
       bankadd=min(d(14),bnkintded)
-      if(in(law,1984,1998).and.s.ne.0) then
-c Include Part A interest and dividends after allowable losses.
+      if(in(law,1984,1995).and.s.ne.0) then
+c Include Part A interest and dividends, less up to $1,000 of net
+c capital loss, cfd (1973 c. 723 s. 2, 1986 c. 488 s. 27).
 c Through 1988 binc has already lost deductions and exemptions.
         agi=max(0d0,binc)
         if(law.le.1988) agi=bagi
         agi=agi+max(0d0,d(68)+d(70))+max(0d0,d(12)+d(14)-cfd)
-c Through 1995 half of a net long-term gain, less any net short-term
-c loss, comes off too (1983 c. 233 s. 14, 1986 c. 488 s. 27).
-        if(law.le.1995) agi=agi
-     &     -.5d0*max(0d0,min(d(70),d(68)+d(70)))
+c Half of a net long-term gain, less any net short-term loss, comes
+c off too (1983 c. 233 s. 14, 1986 c. 488 s. 27).
+        agi=agi-.5d0*max(0d0,min(d(70),d(68)+d(70)))
       else if(netbiz) then
         agi = bagi+max(0d0,d(68)+d(70))+bankadd
       else if(law.ge.2021) then
@@ -689,6 +680,8 @@ c no tax status determination and sales tax credit
 c Compare whole cents, without TAXSIM's .001 dividend, so income
 c at a limit doesn't exceed it (section 5(a)).
          testagi=wcent(agi-eicdiv(),d)
+c 1996-98 keep the earlier test until their tax is corrected too.
+         if(in(law,1996,1998)) testagi=agi
          ntsr=nts(law,s)
          licrr=14000d0
          if(s.eq.2) then
@@ -710,6 +703,8 @@ c Subtract 1d-7 from the credit so half cents of tax round up.
             ntscr=pretax
          else if(law.le.1986) then
             txcr=max(0d0,pretax-(testagi-ntsr)-1d-7)
+         else if(testagi.le.licrr.and.in(law,1996,1998)) then
+            txcr=max(0d0,pretax-.1*(testagi-ntsr))
          else if(testagi.le.licrr) then
             txcr=max(0d0,pretax-.1d0*(testagi-ntsr)-1d-7)
          endif

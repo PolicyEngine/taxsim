@@ -346,7 +346,9 @@ c   carryovers already included in gains figures
         endif                                                                   
         aold=cg+max(0d0,d(14)+d(12)-cfd)
 c Only a net long-term gain is halved (1983 c. 233 s. 14).
-        if(law.eq.1984) cg=max(0d0,d(68)+d(70))
+c Keep the old calculation for the 1984 surtax comparison.
+        if(law.eq.1984.or.(law.ge.1983.and.d(68).gt.0d0
+     &    .and.d(68)+d(70).gt.0d0)) cg=max(0d0,d(68)+d(70))
      &    -.5d0*max(0d0,min(d(70),d(68)+d(70)))
         ainc = cg + max(0.0d0,d(14)+d(12)-cfd) 
       else if(law.le.1998) then

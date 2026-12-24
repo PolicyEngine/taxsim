@@ -282,7 +282,12 @@ c Before 1987 it holds the full amount, not just the excess.
 c The federal routine clears slot 24, not slot 30, when income is
 c below the exemptions. This spouse must still itemize for Missouri.
             sched=c(24)
-            if(c(26).le.0d0) sched=c(30)-c(34)
+            if(c(26).le.0d0) then
+               sched=c(30)-c(34)
+c Slot 24 carries option 61's limit on the deduction (law87).
+               if(in(int(d(101)),1987,2023).and.extnd(61).gt.0d0)
+     &            sched=min(sched,extnd(61))
+            endif
             xitded=max(0d0,sched-xnet+ficaded)
          else
             xitded=max(0d0,c(30)+ficaded-xnet)
@@ -688,7 +693,12 @@ c           MO-A Part 2 worksheet: Schedule A lines 5a, 5d, 5e.
 c MO-A Part 2 lines 2-7: employee payroll tax with the additional
 c Medicare tax once (c(190) includes it); self-employment tax less
 c the federal deduction for half of it (Schedule 1, line 15)
-         ficaded=c(190)-.5d0*c(175)
+c Option 79 can pair these years with an earlier federal one. The
+c deduction starts in 1990, and c(214) holds it for 2011-12.
+         fedse=0d0
+         if(d(101).ge.1990) fedse=.5d0*c(175)
+         if(in(int(d(101)),2011,2012)) fedse=c(214)
+         ficaded=c(190)-fedse
          xitded=max(0.d0,c(30)+ficaded-xnet)
 
 c Fica is a deduction for MO                                                    

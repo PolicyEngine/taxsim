@@ -233,6 +233,11 @@ c credit for child education
       endif                                                                     
       if((law.eq.2015.or.law.eq.2016).and.d(8).ge.1) edcr=18*d(8)         
 c 2017+ education credit is no longer available                                 
+c The $18 is for kindergarten through 12th grade (2015 IT-540 line
+c 13, 2016 line 12). Leave out ages under 5 and over 18.
+      if((law.eq.2015.or.law.eq.2016).and.d(8).ge.1) edcr=edcr-18d0*
+     &   count(d(243:252).ge.19d0.or.
+     &        (d(243:252).gt.0d0.and.d(243:252).lt.5d0))
 c 10% of federal credits given                                                  
 c can't find doc for next 7 lines
       if(law.le.1979) then                                                      
@@ -258,23 +263,34 @@ c child care credit since 2003
       chcref = 0.                                                               
       if(law.ge.2003) then                                                      
 c R.S. 47:297.4 includes each limit in the band below it. IT-540
-c takes whole dollars. Preserve the old test for separate returns
-c and federal 2021, when the federal credit was refundable.
+c takes whole dollars.
         base = wcent(cleanfagi(d,c),d)
-        if(int(extnd(88)).gt.0) base=anint(cleanfagi(d,c)+1d-7)
+        if(int(extnd(88)).gt.0) base=wdollar(cleanfagi(d,c),d)
         base25 = base
+c To 2008 the brackets above take up to $25 too little from heads,
+c which offsets a small lost credit. Heads keep the old test
+c for the claimed credit.
+        if(law.le.2008.and.(mst.eq.4.or.mst.eq.7)) base = c(2)
         iyr = int(d(101))
-c d(3) keeps separate status even with dependents (code 66).
+c Keep the old credit for separate returns (d(3) is 2 for code 66
+c too), for federal 2021, when the federal credit was refundable,
+c and for filers someone else claims: from 2005 IRC 152(b)(1) gives
+c them no dependents, so there is no credit to restore.
         unreduced = law.ge.2006.and.iyr.ne.2021.and.sep.eq.1
      &              .and.d(3).ne.2d0
+     &              .and.(d(105).le.0d0.or.iyr.lt.2005)
+        if(.not.unreduced) base25 = base
         if(law.eq.2006.and..not.unreduced) base25=c(2)
         if(base25.le.25000d0) then
           chcref = .5*c(53)
           if(unreduced) then
 c Use the credit before the federal tax limit. With option 79
 c and pre-1987 federal law, c(176) is capped and c(53) is not.
+c The state worksheet looks up the rate, c(73), in whole dollars.
             care = c(53)
             if(iyr.ge.1987) care = c(176)
+            if(iyr.ge.1987.and.int(extnd(88)).gt.0) care = care*
+     &         cdccrate(iyr,wdollar(cleanfagi(d,c),d),0d0)/c(73)
             chcref = .5*care
             if(law.eq.2006) chcref = .25*care
           endif

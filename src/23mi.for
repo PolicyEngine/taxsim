@@ -365,7 +365,9 @@ c income with a credit, tested above, went to $60,000 in 2018.
                 pcred = pcred*tbl1
 c MCL 206.520(9)-(10): a senior renter's credit is the larger of
 c this one after the cuts below and rent above 40% of income.
-                if(d(160).gt.0) rentalt=d(160)-.4d0*hhy
+c Exclude the CLI dividend before applying the 40% rate.
+                if(d(160).gt.0) rentalt=d(160)
+     &             -.4d0*max(0d0,hhy-hhmill)
 c The same rule wasn't read for years before 2012.
              else if(d(160).gt.0) then
                 pcred=max(0d0,min(1500d0,d(160)-.4*hhy))

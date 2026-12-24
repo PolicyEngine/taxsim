@@ -1,0 +1,1 @@
+New York 1977-1982 with option 79: count itemized deductions above 60% of income in the minimum tax for every federal year, and from 2018 federal law don't subtract income tax when the return deducted sales tax (New York through 1990).

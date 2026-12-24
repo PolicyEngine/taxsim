@@ -505,7 +505,10 @@ c Homestead refund
       else if(law.eq.1996.or.law.eq.1995.and.d(159).le.17200.)then           
          pr1=d51+.15*d(160)
          if(d(159).le.3400.) then                                            
-            pcred = pr1                                                         
+c K.S.A. 79-4509 caps combined tax and rent at $600.
+c Above $3,400 the $590 table cap drops the maximum by $10
+c plus the income clawback.
+            pcred = min(600d0,pr1)
          else if(d(159).gt.3400) then                                        
             if(d(159).le.4200.) then                                         
                claw =max(0.0d0,(d(159)-3400.)*.02)                           

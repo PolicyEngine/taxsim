@@ -379,9 +379,13 @@ c If c2>$150k, enter the amount that is higher:
 c 1) 3% of c(2) or                        
 c 2) tax calculated on Vermont Taxable Income applicable rate sch       
 c 32 V.S.A. 5822(a)(6): "exceeds $150,000.00". Compare whole cents
-c without the $.001 dividend.
-      if(law.ge.2015.and.
-     &   wcent(cleanfagi(d,c),d).gt.150000.d0) then
+c without the $.001 dividend. The 2015-2017 IN-111 is in whole
+c dollars, so option 88 compares those.
+      vtagi=0d0
+      if(law.ge.2015) vtagi=wcent(cleanfagi(d,c),d)
+      if(in(law,2015,2017).and.int(extnd(88)).gt.0)
+     &   vtagi=wdollar(cleanfagi(d,c),d)
+      if(vtagi.gt.150000d0) then
          amt=max(0d0,.03*c(2)-statax)
          statax=statax+amt
       endif               
@@ -457,8 +461,7 @@ c Test the limits without the $.001 dividend.
             frac=tablki(tab87,ntab(law),vthy,d)
             if(law.le.1990) ptax=d51+.24d0*d(160)
             cap=max(0d0,ptax)
-c A half dollar rounds up, also when its binary sum falls short.
-            if(int(extnd(88)).eq.1) vthyr=anint(vthyr+1d-7)
+            if(int(extnd(88)).eq.1) vthyr=wdollar(vthyr,d)
             if(law.eq.1990) then
               cap=2000d0
               if(overcent(vthyr,60000d0)) cap=0d0
@@ -556,8 +559,8 @@ c absorbs roundoff without lifting income truly under a tie.
                       vtss=.062d0*min(vtwage,ssmax(law))
                       vtmed=.0145d0*vtwage
                       vtcent=vtcent-vtss-vtmed+
-     &                   (anint(vtss*100d0+1d-6)+
-     &                    anint(vtmed*100d0+1d-6))/100d0
+     &                   (anint(100d0*rndup(vtss))+
+     &                    anint(100d0*rndup(vtmed)))/100d0
    15              continue
                    vthyc=anint((vthy-vtcent)*100d0+1d-7)/100d0
                    if(vthyc.le.47000.d0) then

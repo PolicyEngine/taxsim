@@ -2323,7 +2323,7 @@ c (d(21)). Add Social Security only after netting the losses.
         endif
 c Lines 23-29: only joint returns double the phaseout threshold.
 c Assume no prior stimulus payment.
-        call agiclean(d,lawyr,off,base)
+        base=agilate(d)
         b08po=.05d0*max(0d0,base-75000d0*d(7))
         t08crd=max(0.d0,b08crd-b08po)
         tax=tax-t08crd
@@ -2551,6 +2551,15 @@ c supplied benefits in c(227). Keep those amounts unchanged.
          endif
          base=base+(ss-c(79))
       endif
+      end
+
+c The same after tax01 has overwritten c(152), which agiclean needs.
+c fagibase reads the copy in c(218).
+      double precision function agilate(d)
+      implicit double precision(a-h,o-z)
+      dimension d(255)
+      common/newshr/c(255)
+      agilate=fagibase(d,c,1d0)
       end
 
 c Gross dollar scale of inputs reaching federal AGI in law87/law24.

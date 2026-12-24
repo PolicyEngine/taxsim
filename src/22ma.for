@@ -94,7 +94,7 @@ c nts,hymax*,
      & statxa,statxb,statxc,taxbin,rnt
       dimension d(255), c(255)                                          
       integer s, sep                                                            
-      logical in,netbiz
+      logical in,netbiz,keep
       double precision macare
       double precision blind, bus, ch, fica, rnt, scred, ntscr                  
       double precision ntsr, licrr,loss1,loss2                                  
@@ -143,13 +143,13 @@ c
       data txph/2*3400.0d0,4520.0d0,4065.0d0,7385.0d0,3*6800.0d0,               
      & 3*5100.0d0,5525.0d0,5950.0d0,6375.0d0,17*6800.0d0,
      5 las*6800d0/                       
-      data licrh/19250.0d0,21210.0d0,20414.0d0,26224.0d0,                       
+      data licrh/19250.0d0,21210.0d0,20413.75d0,26223.75d0,
      & 3*25200.0d0,3*22225.0d0,22969.0d0,23713.0d0,24456.0d0,                   
      & 17*25200.0d0,las*25200d0/                                                            
       data add/1000.0d0,1330.0d0,1195.0d0,2175.0d0,3*2000.0d0,                  
      & 1750.0d0,2*1500.0d0,1635.0d0,1750.0d0,1875.0d0,17*2000.0d0,
      5 las*2000d0/              
-      data licrm/21000.0d0,23536.0d0,22505.0d0,30030.0d0,                       
+      data licrm/21000.0d0,23537.5d0,22505.0d0,30030.0d0,
      & 3*28700.0d0,3*24850.0d0,25813.0d0,26775.0d0,27738.0d0,                   
      & 17*28700.0d0,las*287000d0/                                                            
       data xmps/5*2000.d0,14*2200.d0,2925.d0,2630.d0,4780.d0,                   
@@ -171,7 +171,7 @@ c
      s  7*3000.0d0, 3600.0d0, 4400.0d0,  6000.0d0, 38*8000.0d0,
      5  8000d0,                 
      m  7*5000.0d0, 6100.0d0, 7200.0d0, 10000.0d0, 8*12000.0d0,
-     m 11000.0d0,12120.0d0,11665.0d0,14965.0d0,3*14400.0d0,                     
+     m 11000.0d0,12120.0d0,11665.0d0,14985.0d0,3*14400.0d0,
      m 3*12700.0d0,13125.0d0,13550.0d0,13975.0d0,17*14400.0d0,
      5 14400d0/                  
       data tab89/ 12*.05d0, .05375d0,.0595d0,.0625d0,8*.0595d0,                 
@@ -326,7 +326,8 @@ c Income after deductions
 c Income after exemptions                                                       
       tbinc2 = max(0.d0,tbinc1 - exemp)
 c   calculate A INCOME; taxed at 10%; after 1990 taxed at 12%                   
-      if(law.le.1996) then                                                      
+      gainc=0d0
+      if(law.le.1995) then
         cg = 0.                                                                 
 c   calculc cap gain using massachusetts exclusion,limit loss carryforward      
         cfd = 0.                                                                
@@ -344,8 +345,21 @@ c   carryovers already included in gains figures
           cg = max(0.0d0,cg-ccg)                                                
         endif                                                                   
         ainc = cg + max(0.0d0,d(14)+d(12)-cfd) 
-      else if(law.eq.1997.or.law.eq.1998) then                                  
-        ainc = d(12) + d(14)                                              
+      else if(law.le.1998) then
+c 1999 c. 127 ss. 64, 376. A short-term loss comes off interest and
+c dividends, then off long-term gains. A long-term loss comes off
+c short-term gains, then off the rest of interest and dividends.
+c Long-term gains, gainc, are taxed apart from 1996 (1994 c. 195).
+c Without TAXSIM's .001 dividend, which can tip the cent. It is in
+c d(12) here even when option 49 leaves dividends out federally.
+        divint=d(12)+d(14)
+        if(.not.ispuf) divint=divint-.001d0
+        gain=d(70)+d(18)
+        sloss=max(0d0,-d(68))
+        closs=max(0d0,-gain)
+        gainc=max(0d0,gain-max(0d0,sloss-divint))
+        ainc=max(0d0,divint-sloss-max(0d0,closs-max(0d0,d(68))))
+     &    +max(0d0,d(68)-closs)
       else                                                                      
         ainc = 0.                                                               
         if(d(68).gt.0.d0) ainc = d(68)                                    
@@ -364,7 +378,7 @@ c Specific order in which deductions/exemptions must be taken
        if(law.le.1988) then                                                     
 c Part B AGI precedes section 3B deductions and exemptions
 c (DOR Directive 86-27). A net loss leaves zero Part B AGI.
-         if(netbiz) bagi=max(0.d0,binc)
+         if(netbiz.or.law.ge.1987) bagi=max(0.d0,binc)
          binc=max(0.0d0,binc-bded)                                              
          xtra=max(0.0d0,exemp-binc)                                             
          binc=max(0.0d0,binc-exemp)                                             
@@ -389,6 +403,9 @@ c LR 80-50. A Part B loss cannot increase unused exemptions.
         bagi = tbinc1
         if(bagi.lt.exemp.and.sep.eq.1) then                                     
            exded = exemp - bagi                                                 
+c What interest, dividends and short-term gains don't use comes off
+c long-term gains (1994 c. 195 s. 19).
+           gainc=max(0d0,gainc-max(0d0,exded-ainc))
            ainc=max(0.0d0,ainc-exded)                                           
         endif                                                                   
       endif
@@ -550,10 +567,10 @@ c State Tax on  A income (12%)
       elseif(law.ge.2023) then
          statxa=.085*max(0.d0,ainc-excxmps)
       endif
-c Calculate C INCOME - long term capital gain income since 1997                 
+c Calculate C INCOME - long term capital gain income since 1996
       cinc = 0.                                                                 
 c      if(law.ge.1997.and.d(70).ge.0) then                                   
-      if(law.ge.1997.and.law.le.1998) cinc = c(15)                         
+      if(in(law,1996,1998)) cinc=gainc
       if(law.ge.1999) then                                                      
          dxl13 = d(70)                                                       
          dxl14 = xl22 + xl25
@@ -604,7 +621,7 @@ c if(law.ge.1997.and.d(70).ge.0)cinc=max(0.d0,c(6)-exdedc)
                                                                                 
 c State Tax on C income - long term capital gains income                        
       statxc = 0.                                                               
-      if(law.ge.1997.and.law.le.2002) then                                      
+      if(law.ge.1996.and.law.le.2002) then
         statxc = .05*max(0.0d0,cinc)                                            
       elseif(law.ge.2003.and.law.le.2011) then                                  
         statxc = .053*max(0.0d0,cinc)                                           
@@ -623,6 +640,13 @@ c State Tax on C income - long term capital gains income
       endif                                                                     
       if(law.ne.1984) then                                                      
         pretax=(statxa+statxb+statxc) * surtax(law)                             
+c An exact half cent of tax or of credit rounds up. In 1996-98
+c rndup sizes the allowance by the return's incomes.
+        half=1d-7
+        if(in(law,1996,1998)) then
+           half=.5d0*(rndup(pretax)-pretax)
+           if(pretax.gt.0d0) pretax=pretax+2d0*half
+        endif
       else                                                                      
         if(binc.gt.60000.) statxb = surtax(law)*statxb                          
         if(ainc.gt.60000.) statxa = surtax(law)*statxa                          
@@ -647,7 +671,21 @@ c can receive credits: No Tax Status or Limited Income Credit
 
 c Massachusetts AGI
       bankadd=min(d(14),bnkintded)
-      if(netbiz) then
+      if(in(law,1985,1995).and.s.ne.0) then
+c Include Part A interest and dividends, less up to $1,000 of net
+c capital loss, cfd (1973 c. 723 s. 2, 1986 c. 488 s. 27).
+c Through 1988 binc has already lost deductions and exemptions.
+        agi=max(0d0,binc)
+        if(law.le.1988) agi=bagi
+        agi=agi+max(0d0,d(68)+d(70))+max(0d0,d(12)+d(14)-cfd)
+c Half of a net long-term gain, less any net short-term loss, comes
+c off too (1983 c. 233 s. 14, 1986 c. 488 s. 27).
+        agi=agi-.5d0*max(0d0,min(d(70),d(68)+d(70)))
+      else if(in(law,1996,1998)) then
+c The three parts after losses (1994 c. 195 s. 18). The order of the
+c losses doesn't change their sum.
+        agi=max(0d0,binc)+max(0d0,divint+d(68)+gain)
+      else if(netbiz) then
         agi = bagi+max(0d0,d(68)+d(70))+bankadd
       else if(law.ge.2021) then
 c Schedule B line 35 and Schedule D line 19 include only the
@@ -664,47 +702,48 @@ c Floor ordinary income before unrelated gains in 1989-98 too.
       endif
 c no tax status determination and sales tax credit                              
       agi = max(0.d0,agi)        
-      if(law.ge.1984.and.law.le.1994) then                                      
-       if(s.eq.1) then                                                          
-        if(agi.le.nts(law,1)) then                                              
-          ntscr=pretax                                                          
-        else if((agi.le.14000..and.agi.gt.nts(law,1)).and.                      
-     &    (pretax.ge..1*(agi-nts(law,1))))  then                                
-          txcr=max(pretax-((agi-nts(law,1))*.1),0.0d0)                          
-        endif                                                                   
-       else if(s.eq.2) then                                                     
-        if(agi.le.nts(law,2)) then                                              
-          ntscr=pretax                                                          
-        else if(agi.le.21000..and.agi.gt.nts(law,2)) then                       
-           txcr=max(pretax-((agi-nts(law,2))*.1),0.0d0)                         
-        endif                                                                   
-       endif                                                                    
-      else if(law.ge.1995) then                                                 
-       if(s.eq.1) then                                                          
-          if(agi.le.nts(law,1))then                                             
-             ntscr=pretax                                                       
-          else if(agi.gt.nts(law,1).and.agi.le.14000.) then                     
-             txcr=max(0.0d0,pretax - .1*(agi - nts(law,1)))                     
-          endif                                                                 
-       else if(s.eq.2) then                                                     
-          numdep = int(d(8))                                                 
-          if(mst.eq.7.or.mst.eq.4) then                                         
-            ntsr  = nts  (law,2)                                                
-            licrr = licrh(law)                                                  
-          elseif (mst.eq.2) then                                                
-            ntsr  = nts  (law,2) + add(law)                                     
-            licrr = licrm(law)
-          endif             
-          if (agi.le.ntsr + numdep * 1000.) then 
-             ntscr = pretax     
-          else if(agi.gt.ntsr+numdep*1000.and.                                  
-     &    agi.le.licrr+numdep*1750.)then                                        
-             txcr=max(0.0d0,pretax-0.1*(agi - ntsr - numdep*1000.))
-          endif                                                                 
-       endif
-      else                                                                      
-         scred=(8.*d(7))+(4.*d(8))                                        
-      endif                                                                     
+      if(law.lt.1984) then
+         scred=(8.*d(7))+(4.*d(8))
+      else if(s.ne.0) then
+c Compare whole cents, without TAXSIM's .001 dividend, so income
+c at a limit doesn't exceed it (section 5(a)).
+         testagi=wcent(agi-eicdiv(),d)
+         if(in(law,1996,1998)) testagi=wcent(agi,d)
+         ntsr=nts(law,s)
+         licrr=14000d0
+         if(s.eq.2) then
+            if(law.le.1994) then
+               licrr=21000d0
+            else
+               numdep=int(d(8))
+               ntsr=ntsr+numdep*1000d0
+               licrr=licrh(law)+numdep*1750d0
+               if(mst.eq.2) then
+                  ntsr=ntsr+add(law)
+                  licrr=licrm(law)+numdep*1750d0
+               endif
+            endif
+         endif
+c 1984 keeps the earlier test until its tax is corrected too. So
+c do couples exactly at the limit in 2002 and 2005, until add is
+c corrected for those years.
+         keep=law.eq.1984
+         if((law.eq.2002.or.law.eq.2005).and.mst.eq.2)
+     &      keep=abs(testagi-licrr).lt..005d0
+         if(keep) testagi=agi
+c Before 1987 tax could not reduce income below the floor.
+c Subtract 1d-7 (half in 1996-98, see above) from the credit so
+c half cents of tax round up.
+         if(testagi.le.ntsr) then
+            ntscr=pretax
+         else if(keep) then
+            if(testagi.le.licrr) txcr=max(0d0,pretax-.1*(testagi-ntsr))
+         else if(law.le.1986) then
+            txcr=max(0d0,pretax-(testagi-ntsr)-1d-7)
+         else if(testagi.le.licrr) then
+            txcr=max(0d0,pretax-.1d0*(testagi-ntsr)-half)
+         endif
+      endif
       taxbc=pretax
 c   tax can not reduce income below a certain point                             
 c     Credits                                                                   
@@ -728,6 +767,8 @@ c 2016+ State Earned Income Credit 23% of federal
       if(law.ge.1997) then                                                      
         earncr = eicr(law)*c(59)                                           
         statax=statax-earncr
+c A refund's exact half cent rounds up too, away from zero.
+        if(law.le.1998.and.statax.lt.0d0) statax=statax-4d0*half
         credit=credit+earncr
       endif
 
@@ -775,6 +816,8 @@ c Schedule CB uses real estate tax paid on the principal home.
       endif                      
 
       taxinc = taxbin + ainc + cinc
+c Reported only. The payroll deduction ends in half cents.
+      if(in(law,1996,1998)) taxinc=rndup(taxinc)
       if(law.ge.1999) taxinc=max(0d0,taxbin-excxmpd)
      &                      +max(0d0,ainc-excxmps)+cinc
       call ma62f(law,d(105),statax,rebate)

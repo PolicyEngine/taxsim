@@ -1,1 +1,0 @@
-North Dakota from 2001 and South Carolina from 1990 exclude gains and losses omitted by option 49 when computing the capital gain deduction. South Carolina no longer deducts net gains in 1985-89, even without option 49.

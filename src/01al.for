@@ -4,7 +4,8 @@ c https://al-us.icalculator.com/income-tax-calculator/2024.html
       parameter(last=2025,las=2)
       implicit double precision (a-h,o-z)
       integer sep
-      logical in
+      logical in,isexe,agevars,depvars,ispuf
+      common/comexe/isexe,agevars,depvars,ispuf
       dimension tab(2,4),tab82(2,3),xmp(2007:last,2)
       dimension std77(1977:2006,2),std07(2007:last,4,4)
       dimension d(255),c(255)                                          
@@ -28,7 +29,7 @@ c  (single,joint,hoh,separate)(po start,po end,maxstd,minstd)
      j  12*20500d0,3*23500d0,2*26000d0,las*26000d0,
      2  12*30000d0,3*33000d0,2*35500d0,las*35500d0,
      x  15* 7500d0,   8500d0,   8500d0,las* 8500d0,
-     m  15* 4001d0,   5000d0,   5000d0,las* 5000d0,
+     m  15* 4000d0,   5000d0,   5000d0,las* 5000d0,
      h  12*20500d0,4*23500d0,  26000d0,las*26000d0,
      2  12*30000d0,4*33000d0,  35500d0,las*35500d0,
      x  15* 4700d0,   5200d0,   5200d0,las* 5200d0,
@@ -110,19 +111,30 @@ c REV%20810-3-15-.19.pdf#page=3
          stdpoe=std07(law2,2,j)
          stdmax=std07(law2,3,j)
          stdmin=std07(law2,4,j)
+c Form 40 is in whole dollars, so option 88 enters the chart that
+c way. Whole cents first: income is known to the cent, and large
+c amounts that cancel out leave roundoff.
+c Alabama keeps the dividend marker even when option 49 is 12.
+         ragi=agi
+         if(int(extnd(88)).eq.1) then
+            divmark=.001d0/stflate(d)
+            if(ispuf) divmark=0d0
+            ragi=anint(wcent(agi-divmark,d)+1d-6)
+         endif
          if(j.eq.4) then
 c Separate returns lose $88 per full $250, then $78 at the floor.
 c Interpolate between chart entries unless option 88 requests steps.
-            steps=(twn(agi,stdpos,stdpoe)-stdpos)/250d0
+            steps=(twn(ragi,stdpos,stdpoe)-stdpos)/250d0
             if(int(extnd(88)).eq.1) steps=aint(steps)
             stded=stdmax-88d0*steps
             if(steps.gt.19d0) stded=stdmin+78d0*(20d0-steps)
          else if(int(extnd(88)).eq.1) then
-            stdydf=(stdpoe-stdpos)/20d0
-            stdcdf=(stdmax-stdmin)/20d0
-            nsteps=int(max(0d0,(agi-stdpos)/stdydf)) 
-            clawback=stdcdf*nsteps
-            stded =max(stdmin,stdmax-clawback)
+c Form 40, page 9: the first cut comes at the start itself, then
+c one more for every $500, 20 in all.
+            nsteps=0
+            if(ragi.ge.stdpos) nsteps=int(min(20d0,
+     &         (ragi-stdpos)/500d0+1d0))
+            stded=stdmax-nsteps*(stdmax-stdmin)/20d0
          else
             stdpor=((stdmax-stdmin)/(stdpoe-stdpos))
             excess=max(0d0,agi-stdpos)

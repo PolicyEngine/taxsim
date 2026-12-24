@@ -630,8 +630,6 @@ c charge couples whose own forms show none.
                   alty=altyj
                   taxbc=statax
                   if(law.le.2020) then
-c Report the table tax, and a lower alternate tax as a credit.
-                     taxbc=tabj
                      rt=rtj
                      if(law.ge.2019) stded=stdj
                   endif

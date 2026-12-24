@@ -126,17 +126,19 @@ c aif92 is real variable
       data tab13 /4200.0d0,8300.0d0,12400.0d0,20700.0d0,34600.0d0/
       data tab14 /4300.0d0,8400.0d0,12600.0d0,21000.0d0,35100.0d0/
 c Last cent, rate and subtraction. The printed 2015 and 2016 tables
-c use lower rates below $21,100 and $21,200. Above $75,000 the 2016
-c subtraction falls by $100 for each $1,000.
+c use lower rates below $21,100 and $21,200. The 6.9% table is for
+c "more than" $75,000 (Act 22 of 2015, sec. 2). Its subtraction falls
+c by $100 above $76,000, $77,000, $78,000 and $79,000 and by $40
+c above $80,000.
       data tab15t/ 4299.99d0,.9d0,  0.0d0,  8399.99d0,2.4d0, 64.5d0,
      &            12699.99d0,3.4d0,148.5d0,21099.99d0,4.4d0,275.5d0,
      &            35299.99d0,6.0d0,596.3d0,      1d20,7.0d0,949.3d0/
       data tab16t/ 4299.99d0,.9d0,   0.0d0,  8499.99d0,2.4d0,  64.5d0,
      &            12699.99d0,3.4d0, 149.5d0,21199.99d0,4.4d0, 276.5d0,
-     &            35099.99d0,5.0d0, 383.8d0,75000.99d0,6.0d0, 734.8d0,
-     &            76000.99d0,6.9d0,1349.7d0,77000.99d0,6.9d0,1249.7d0,
-     &            78000.99d0,6.9d0,1149.7d0,79000.99d0,6.9d0,1049.7d0,
-     &            80000.99d0,6.9d0, 949.7d0,      1d20,6.9d0, 909.7d0/
+     &            35099.99d0,5.0d0, 383.8d0, 75000.0d0,6.0d0, 734.8d0,
+     &             76000.0d0,6.9d0,1349.7d0, 77000.0d0,6.9d0,1249.7d0,
+     &             78000.0d0,6.9d0,1149.7d0, 79000.0d0,6.9d0,1049.7d0,
+     &             80000.0d0,6.9d0, 949.7d0,      1d20,6.9d0, 909.7d0/
 c Last income in each low income table: single, head and joint, the
 c last two with 0 or 1 dependent and with 2 or more.
       data tabend/
@@ -278,9 +280,11 @@ c      if(law.ge.2018.and.law.le.2019) agi=agi+d(82)
       if(law.eq.1989.or.
      &   (law.ge.1990.and..not.(spec65.or.giveup))) then
 c "Cannot exceed $6,000 per taxpayer". Split a couple's pension
-c between the spouses as artax21 does.
+c between the spouses as artax21 does. Before 1998 look taxes a
+c joint standard filer as two equal halves. No text on that was
+c read, so couples keep one exemption there.
          penexc=min(pendis,6000d0)
-         if(mst.eq.2) then
+         if(mst.eq.2.and.law.ge.1998) then
             call penalloc(d,pendis,55,pent,pens)
             penexc=min(pent,6000d0)+min(pens,6000d0)
          endif
@@ -1285,27 +1289,28 @@ c Table columns: 1 single, 2 head of household, 3 joint.
       isize=1
       if(mst.eq.4.or.mst.eq.7) isize=2
       if(mst.eq.2.or.mst.eq.5) isize=3
-c With option 88 round AGI to a whole dollar for the printed rows.
-      if(sep.eq.1.and.in(law,1998,2006).and.extnd(88).ge.1d0) then
+c With option 88 round AGI to a whole dollar to pick the printed row.
+c The end of the table is tested in cents above: 1d20 is over it.
+      if(sep.eq.1.and.in(law,1998,2006).and.extnd(88).ge.1d0.and.
+     &   statax.lt.1d19) then
          agi=anint(rawagi-armill(d)+1d-7)
          irow=ceiling(min(42d0,max(0d0,(agi-top98(isize))/100d0)))
          statax=tax98(irow,isize)
       endif
 c Act 785 of 1993, sec. 6 closes the table to users of the $6,000
-c exemption.
-      if(law.ge.1993.and.penexc.gt.0d0) statax=1d20
+c exemption. Joint and surviving spouse returns keep the old result
+c through 1997, for the reason given at penexc. The act also bars
+c filers who itemize. From 1998 a filer may give up itemizing for
+c the table. For 1993-97 no text on that choice was read.
+      if(penexc.gt.0d0.and.(law.ge.1998.or.
+     &   (law.ge.1993.and.isize.ne.3))) statax=1d20
 c Income from all sources, taxed or not, must fall within the
 c table (Ark. Code 26-51-301(g)). AGI above subtracts d(26) twice.
       if(in(law,2003,2020)) then
          total=rawagi+d(91)+2d0*d(26)+d(124)+d(62)+c(14)
          if(.not.in(law,2018,2019)) total=total+d(82)
          if(c(6).gt.0) total=total+max(0d0,d(68)+d(70)-capgn)
-         total=total-armill(d)
-         if(law.le.2006.and.extnd(88).ge.1d0) then
-            total=anint(total+1d-7)
-         else
-            total=wcent(total,d)
-         endif
+         total=wcent(total-armill(d),d)
          iend=2*isize-1
          if(isize.gt.1.and.d(8).le.1) iend=iend-1
          if(total.gt.tabend(iend,law)) statax=1d20

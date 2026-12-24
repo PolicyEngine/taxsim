@@ -232,10 +232,14 @@ c and no text on that or on a second exemption was read, and
 c surviving spouses through 2002, since no table naming them was read
 c for those years. So do filers through 1997 with expenses who take
 c the federal standard deduction, since no text was read that says
-c whether they may itemize for Arkansas alone.
+c whether they may itemize for Arkansas alone. So do couples with
+c taxed unemployment pay in 2018-19 and no sui column: TAXSIM splits
+c it in halves, and whether it is the primary's is open (#518).
       older=(mst.eq.2.and.law.le.1997).or.(widow.and.law.le.2002)
       if(isexe.and.law.le.1997.and.c(26).eq.0d0.and.
      &   sum(raw([51,56,58,59,66])).gt.0d0) older=.true.
+      if(mst.eq.2.and.in(law,2018,2019).and.d(82).gt.0d0.and.
+     &   .not.uisplit) older=.true.
       if(giveup.and.older) return
       ided = int(d(4))                                                       
 c A rejected federal request must not force the itemizer rate
@@ -308,7 +312,7 @@ c "Cannot exceed $6,000 per taxpayer". Split a couple's pension
 c between the spouses as artax21 does. Couples keep one exemption
 c before 1998 (see older).
          penexc=min(pendis,6000d0)
-         if(mst.eq.2.and.law.ge.1998) then
+         if(mst.eq.2.and.law.ge.1998.and..not.older) then
             penh=min(pent,6000d0)
             penw=min(pens,6000d0)
             penexc=penh+penw
@@ -363,7 +367,7 @@ c AR doesn't have 1/3 and 2/3 decreasing of "reduce" in 2006-2008
 c "Business income may not be split between you and your spouse"
 c (booklets). It goes to the earner, as in artax21, and so does
 c each spouse's pension less exemption.
-         if(law.ge.1998) then
+         if(law.ge.1998.and..not.older) then
             earnh=earnh+d(17)-d(216)+pent-penh
             earnw=earnw+d(216)+pens-penw
             if(uisplit.and.in(law,2018,2019)) then
@@ -703,11 +707,19 @@ c 1998 - 2002 Working Taxpayer Credit
       work86 = 0.                                                               
       work85 = 0.                                                               
       if(law.ge.1998.and.law.le.2002) then
-        if(mst.eq.2) then
-c Each spouse's own wages and business income. The higher earner
-c gets other nonproperty income.
-           winc85 = d(85)+d(17)-d(216)
-           winc86 = d(86)+d(216)
+c Total income is before the adjustments that agi takes.
+        adj=2d0*d(26)+d(124)+d(62)+c(14)
+        if(mst.eq.2.and.agi.gt.0) then
+c Each spouse's own wages and net business income. The higher
+c earner gets other nonproperty income. "In no event shall the
+c credit exceed" the credit on the taxpayer's total income, so a
+c loss can lower it. A negative total counts against the other's.
+           toth=agih+.5d0*adj
+           totw=agiw+.5d0*adj
+           winc85 = d(85)+max(0d0,d(17)-d(216)+d(211)+d(212))
+           winc86 = d(86)+max(0d0,d(216)+d(214)+d(215))
+           winc85 = min(winc85,max(0d0,toth+min(0d0,totw)))
+           winc86 = min(winc86,max(0d0,totw+min(0d0,toth)))
            if(winc85.ge.winc86) then
               winc85=winc85+d(21)
            else
@@ -718,14 +730,19 @@ c gets other nonproperty income.
            work = work85+work86
         else
            winc = d(11)+d(21)+d(17)
+           if(sep.eq.1.and..not.older)
+     &        winc=min(agi+adj,
+     &                 d(11)+d(21)+max(0d0,d(17)+d(211)+d(212)))
            if(winc.gt.400.) work = min(50.0d0,.00125*winc)
         endif
 c Ark. Code 26-51-510, in Act 1724 of 2003: 4% of social security
 c tax, not 2%, with gross income within the low income table. It "may
 c not be taken" with the pension exemption. A separate return leaves
-c out the other spouse's income, so it keeps the old credit.
+c out the other spouse's income, so it keeps the old credit. Gross
+c income leaves out Social Security and unemployment pay (2002
+c booklet, sections 8 and J).
         if(sep.eq.1.and..not.older) then
-           gross=agi+penexc+d(91)+d(82)-armill(d)
+           gross=agi+penexc+adj-armill(d)
            if(c(6).gt.0) gross=gross+max(0d0,d(68)+d(70)-capgn)
            top=16200d0
            if(mst.eq.1) top=11400d0
@@ -1377,7 +1394,7 @@ c choice was read.
       if(law.ge.1993.and.penexc.gt.0d0.and..not.older) statax=1d20
 c Income from all sources, taxed or not, must fall within the
 c table (Ark. Code 26-51-301(g)). AGI above subtracts d(26) twice.
-      if(in(law,2003,2020)) then
+      if(in(law,2003,2020).and..not.older) then
          total=rawagi+d(91)+2d0*d(26)+d(124)+d(62)+c(14)
          if(.not.in(law,2018,2019)) total=total+d(82)
          if(c(6).gt.0) total=total+max(0d0,d(68)+d(70)-capgn)

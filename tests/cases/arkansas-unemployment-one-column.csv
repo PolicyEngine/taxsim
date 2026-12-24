@@ -1,0 +1,19 @@
+taxsimid,year,state,mstat,page,sage,depx,age1,age2,pwages,swages,psemp,ssemp,pensions,pui,opt1,opt1v,idtl
+# This file has no sui column, so TAXSIM splits a couple's unemployment pay in
+# halves. Whether it is all the primary's is open (#518). Until that is settled
+# these couples keep the older result, faults included.
+# 2019: halves of the pay and of the profit give columns of $60,000 and $30,000.
+# .06*57800 - 800.45 + .05*27800 - 421.46 - 52 = 3584.09.
+1,2019,4,2,40,40,0,0,0,40000,10000,0,20000,0,20000,0,0,2
+# 2018, the same: .06*57800 - 777.95 + .05*27800 - 405.96 - 52 = 3622.09.
+2,2018,4,2,40,40,0,0,0,40000,10000,0,20000,0,20000,0,0,2
+# 2019, a pension: still one exemption for the couple, though the law gives each
+# spouse one. Columns of $43,500 and $13,500: .06*41300 - 800.45 + .03*11300 -
+# 182.97 - 52 = 1781.58.
+3,2019,4,2,62,62,0,0,0,40000,10000,0,0,12000,1000,0,0,2
+# 2024: half of the self-employment tax, $4,238.87, still moves between the columns.
+# They are $60,380.57 and $16,619.43: 1850.99 + 207.31 - 58 - 60 = 1940.31.
+4,2024,4,2,40,40,0,0,0,0,12000,60000,0,0,5000,0,0,2
+# 2025: the low income table stays open with the pension exemption. $26,000 is tax
+# free in it. The regular tax would be 275 - 116 - 120 = 39.
+5,2025,4,2,62,62,2,9,12,12000,0,0,0,22000,4000,88,1,2

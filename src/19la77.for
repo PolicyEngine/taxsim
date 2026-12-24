@@ -24,6 +24,8 @@ c Social Security from exempt income. Allow roundoff at exact ties.
      &rcred,refcrd,taxinh,taxinw,stath,statw
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
+      logical isexe,agevars,depvars,ispuf
+      common/comexe/isexe,agevars,depvars,ispuf
       logical in,la_nonfiler
       dimension d(255),c(255),tab77(2,3),eicr(2008:2022)                
       dimension tab80(2,3),stxmp(1977:2022,2),xmpd(1977:2022)                   
@@ -231,6 +233,9 @@ c credit for child education
      &    (law.ge.1996.and.law.le.1999)).and.d(8).ge.1) then                 
        edcr=25*d(8)                                                          
       endif                                                                     
+c R.S. 47:297(D). Use reported ages 5-17 to estimate K-12 attendance.
+      if(law.ge.2006.and.law.le.2014.and.agevars)
+     &   edcr=25d0*(ndeplt(18,d)-ndeplt(5,d))
       if((law.eq.2015.or.law.eq.2016).and.d(8).ge.1) edcr=18*d(8)         
 c 2017+ education credit is no longer available                                 
 c 10% of federal credits given                                                  

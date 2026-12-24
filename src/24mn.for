@@ -1950,7 +1950,11 @@ c 290.0122 subd. 2(c) halves both bands, leaving dedb unchanged.
 c A Schedule A filer has no standard deduction. On the itemized
 c trial c(3) can still hold option 75's amount (federal law of
 c 1987-2023) or the full standard deduction (from 2024).
-      if(exact.and.ifed.ge.1987.and.c(26).gt.0d0) deduc=xitded
+c Nor has one whose option 49 leaves out state tax, or 2009
+c unemployment pay.
+      if((exact.or.(i49.eq.50.and.in(law,1988,2012)).or.
+     &   (law.eq.2009.and.i49.eq.82)).and.ifed.ge.1987.and.
+     &   c(26).gt.0d0) deduc=xitded
 c 290.0131 subds. 3 and 12: the combined additions cannot
 c exceed the positive excess of Schedule A over the standard.
       if(in(law,2013,2017).and.c(26).gt.0d0) then
@@ -2000,8 +2004,16 @@ c deduction and without option 49's input.
               stdmn=min(stdmn,max(700d0,earned+250d0))
            endif
            stdmn=stdmn+oldd
-c Option 49 restored state tax that Schedule A never deducted.
-           if(i49.ne.50) add=min(max(c(24)-stdmn,0d0),d(50))
+c Option 49 restored state tax that Schedule A never deducted. From
+c 2018 Schedule A takes sales tax then, and since 2005 Minnesota adds
+c that back (290.01 subd. 19a(2)).
+           addtax=d(50)
+           if(i49.eq.50) then
+              addtax=0d0
+              if(law.ge.2005.and.ifed.ge.2018)
+     &           addtax=max(0d0,min(c(215),c(217)-d(51)-d(54)))
+           endif
+           add=min(max(c(24)-stdmn,0d0),addtax)
          else if(law.lt.1988) then                                              
            add = d(50)                                                       
            if(c(24)-d(50).lt.c(3))                                 

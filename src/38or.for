@@ -643,22 +643,30 @@ c 2019 OR-40-FY p.17 line 34: 17.171 percent of 2018 liability.
 c 2021 OR-40 inst p.18: 17.341 percent of 2020 liability.
       if(extnd(30).gt.0) then
          rebate=0 
-         if(law.eq.2015) rebate=.056d0*taxbc
          if(law.eq.2017) rebate=.056*taxbc
          if(law.eq.2019) rebate=.17171*taxbc
          if(law.eq.2021) rebate=.17341*taxbc
       else
-         rebate=rebatef(.056d0*taxbc,law,2014,2015)
-     &         +rebatef(.056*taxbc,law,2016,2017)
+         rebate=rebatef(.056*taxbc,law,2016,2017)
      &         +rebatef(.17171*taxbc,law,2018,2019)
      &         +rebatef(.17341*taxbc,law,2020,2021)
+      endif
+c The 2015 credit. The driver takes option 30 from 1 on.
+      credit15=.056d0*taxbc
+      if(int(extnd(30)).ge.1) then
+         if(law.eq.2015) rebate=rebate+credit15
+      else
+         rebate=rebate+rebatef(credit15,law,2014,2015)
       endif
 c Earlier refunds were paid apart from the return. Option 30 selects
 c mode 1, so it books them in the year they were based on.
 c 1978 tax: Oregon Laws 1979 ch. 239, 9 percent of tax after credits.
 c Ch. 581 sec. 7 pays nothing under $1. Test whole cents.
+c Leave the dividend marker, taxed at the bracket rate, out of the
+c test. It isn't in federal income for every federal year.
       refund=.09d0*taxac
-      if(anint(100d0*refund).lt.100d0) refund=0d0
+      due=taxac-rt*agimill(int(d(101)))/stflate(d)
+      if(anint(9d0*due+1d-7).lt.100d0) refund=0d0
 c 1994, 1996 and 1998 tax: DOR PIT 1999 report, page 23 of the file.
 c 2000 and 2006 tax: DOR 2006 statistics (101-406-08), page 39 of the
 c file. The 2007 Legislature moved the base to tax before credits.

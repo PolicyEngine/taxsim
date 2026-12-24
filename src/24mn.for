@@ -1647,7 +1647,7 @@ c 32(c). Without student or disability data, count ages under 19.
 c  AGI                                                                          
       agi = c(2)-d(22)
 c 2009 and 2020 unemployment compensation is taxed in full
-      if(law.eq.2009) agi = agi-c(78)+d(82)
+      if(law.eq.2009.and.i49.ne.82) agi = agi-c(78)+d(82)
       if(law.eq.2020) agi = agi+d(82)-c(78)
       giftadd = 0d0
       if(law.ge.2013) then
@@ -2001,8 +2001,7 @@ c deduction and without option 49's input.
            endif
            stdmn=stdmn+oldd
 c Option 49 restored state tax that Schedule A never deducted.
-           if(law.ne.2000.or.i49.ne.50)
-     &        add=min(max(c(24)-stdmn,0d0),d(50))
+           if(i49.ne.50) add=min(max(c(24)-stdmn,0d0),d(50))
          else if(law.lt.1988) then                                              
            add = d(50)                                                       
            if(c(24)-d(50).lt.c(3))                                 

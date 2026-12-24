@@ -158,10 +158,10 @@ c even when the federal return takes the standard deduction.
 c Massachusetts 830 CMR 62.3.2 allows current gifts.
          current=lawst.eq.2001
       case(24)
-c Minnesota M1M allows current gifts above $500.
+c Minnesota M1M allows half of current gifts above $500.
          current=in(lawst,1999,2017)
-c Through 2012 M1MT also reads retained gifts. Leave gifts
-c below the M1M threshold out of the standard trial.
+c Gifts up to $500 subtract nothing. Through 2012 leave that
+c standard trial as it was.
          if(lawst.le.2012.and.d(58)+d(59).le.500d0)
      &      current=.false.
 c Minnesota M1SA allows a separate election from 2018.

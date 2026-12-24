@@ -263,9 +263,10 @@ apart from the return, in 1979 to 2007, don't count in the comparison
 ([details](doc/salt-rebates.md)). For Arizona from 2017
 and Minnesota from 2018, the federal standard trial retains expenses for
 the state's independent deduction election and keeps the federal return
-on the standard deduction through every pass. For Minnesota in 2013–17,
+on the standard deduction through every pass. For Minnesota in 1999–2017,
 the federal standard trial retains current charitable gifts and stays
 standard so nonitemizers can claim the Minnesota charitable subtraction.
+Through 2012 it does so only for gifts over $500.
 For Missouri in 1977–2017 it also stays standard, so Missouri's payroll tax
 deduction can't switch the federal return.
 In D.C. the standard trial keeps the federal standard deduction through

@@ -17,7 +17,7 @@ taxsimid,year,state,mstat,page,sage,pwages,charcash,charprop,mortgage,opt1,opt1v
 12,2013,24,1,40,0,30000,2000,0,0,88,1,2
 13,1998,24,1,40,0,40000,1500,0,0,0,0,2
 14,1998,24,1,40,0,40000,1500,0,0,88,1,2
-# 2001 M1M, section 290.01 subd. 19b. Half a cent above the threshold is deductible.
+# 2001 M1M, section 290.01 subd. 19b. A cent over 500 subtracts half a cent.
 # The couple itemizes. Property reduces 22550 by (2000 - 500)/2 to 21800.
 # The claimed dependent gets the same subtraction without a personal exemption.
 15,2001,24,1,40,0,30000,500.01,0,0,0,0,2
@@ -28,7 +28,7 @@ taxsimid,year,state,mstat,page,sage,pwages,charcash,charprop,mortgage,opt1,opt1v
 20,2001,24,1,40,0,30000,0,2000,0,88,1,2
 21,2001,24,8,19,0,30000,2000,0,0,0,0,2
 22,2001,24,8,19,0,30000,2000,0,0,88,1,2
-# 2005 M1M, section 290.01 subd. 19b. Half a cent above the threshold is deductible.
+# 2005 M1M, section 290.01 subd. 19b. A cent over 500 subtracts half a cent.
 # The couple itemizes. Property reduces 21800 by (2000 - 500)/2 to 21050.
 # The claimed dependent gets the same subtraction without a personal exemption.
 23,2005,24,1,40,0,30000,500.01,0,0,0,0,2
@@ -39,7 +39,7 @@ taxsimid,year,state,mstat,page,sage,pwages,charcash,charprop,mortgage,opt1,opt1v
 28,2005,24,1,40,0,30000,0,2000,0,88,1,2
 29,2005,24,8,19,0,30000,2000,0,0,0,0,2
 30,2005,24,8,19,0,30000,2000,0,0,88,1,2
-# 2010 M1M, section 290.01 subd. 19b. Half a cent above the threshold is deductible.
+# 2010 M1M, section 290.01 subd. 19b. A cent over 500 subtracts half a cent.
 # The couple itemizes. Property reduces 20650 by (2000 - 500)/2 to 19900.
 # The claimed dependent gets the same subtraction without a personal exemption.
 31,2010,24,1,40,0,30000,500.01,0,0,0,0,2

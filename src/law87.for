@@ -417,6 +417,13 @@ c Option 86 supplies fixed benefits on separate returns.
       pssa=merge(1d0,0d0,ssrate.gt.0d0)
       dagidw=1d0+ssrate+pdisab
      &+ prent*abs(max(d(73),-25000.0d0/sepret))/(50000.0d0/sepret)           
+c Wages that use up the Social Security base of self-employment
+c income cut that tax by 12.4%, and half of it was deductible.
+      dagise=0d0
+      room=ssmax(lawyr)-max(0d0,d(85))
+      if(lawyr.ge.2018.and.room.gt.0d0.and.senett.gt.room.and.
+     &   extnd(87).le.0d0) dagise=.062d0*dagidw
+      dagidw=dagidw+dagise
 c 2020 CARES has $10200 unemployment exemption for a taxpayer(and spouse) if mod
       if(lawyr.eq.2020.and.untax.gt.0.d0) then
         call agiclean(d,lawyr,uioff,uiagi)
@@ -788,6 +795,7 @@ c tied itemization trials.
          taxin1=yad-amex-zbr
       endif
       taxinc = taxin1
+      qbislope=1d0
       ptded = 0.d0                                                             
 c 2018+ pass-through income qualifies for 20% deduction                         
 c income after fica and phaseout for sstb + scorp only
@@ -814,6 +822,13 @@ c Reg. 1.199A-3(b)(1)(vi); Form 8995-A instr. "Determining your QBI"
         sesst=sesst/2d0
         sebus=sen/2d0-sesst
         ptded  =.2d0*((ptsst-sesst)*(1.d0-perc)+ptbus-sebus)
+c At the limit each dollar of taxable income adds 20 cents.
+c Below it a smaller SE tax deduction adds 20% of itself.
+        if(ptlim.gt.0d0.and.ptlim.lt.ptded) then
+           qbislope=.8d0
+        else if(ptded.gt.0d0) then
+           dagise=.8d0*dagise
+        endif
         ptded  =max(0.d0,min(ptded,ptlim))
         taxinc=max(0d0,taxinc-ptded)
       endif
@@ -918,6 +933,10 @@ c dividends so it cannot move into the ordinary tax brackets.
      &                  regtax,taxng,taxltg,ltg)                                
       elseif(lawyr.ge.2001) then                                                
         if(egtrra.eq.1.0d0) then                                                
+c A cent more, for the rate below. The second call resets the rest.
+         if(lawyr.ge.2018.and.ltg.gt.0d0) call tax01
+     &   (lawyr,taxin3+.01d0,sepret,nfile,regrat,taxup,d,brac15,
+     &   regtax,taxng,taxltg,ltg,sch10,sch20,sch25,addtax,cglong)
          call tax01                                                             
      &   (lawyr,taxin3,sepret,nfile,regrat,tax11,d,brac15,                   
      &   regtax,taxng,taxltg,ltg,sch10,sch20,sch25,addtax,cglong)                  
@@ -932,7 +951,12 @@ c
       if(lawyr.ge.2000) taxbc = taxbc + d(46)                                
 c      write(0,*) 'taxinc taxbc',taxinc,taxbc                                   
       if(taxin1.lt.0) regrat=0.                                                 
+c regrat is the highest of the ordinary and gain rates. An
+c ordinary dollar can bear both when it moves gains to a higher
+c rate. Use the sum here, and put regrat back in c(66) below.
       rgrate = regrat*100                                                       
+      if(lawyr.ge.2018.and.egtrra.eq.1d0.and.ltg.gt.0d0.and.
+     &   taxin1.ge.0d0) rgrate=1d4*(taxup-tax11)
 c rexem- additional rate because of exemptions phaseout                         
       rexem= 0.                                                                 
       if(pexem.eq.1)
@@ -1485,7 +1509,8 @@ c Form 2441 includes wages and business earnings; alimony is unearned.
       child=max(0d0,min(child,carelim))
 c Form 2441 uses the smaller earned income on a joint return.
 c For the rate, only the primary earner's wages increase.
-      careprobe=lawyr.lt.1998.or.lawyr.eq.2021.or.int(extnd(88)).eq.1
+      careprobe=lawyr.lt.1998.or.lawyr.ge.2018.or.
+     &          int(extnd(88)).eq.1
       if(careprobe) then
          if(mstat.eq.2) then
             careup=max(0d0,min(careup,earnh+1d0,earnw))
@@ -1508,6 +1533,7 @@ c Exclude the CSV dividend adjustment from the table comparison.
         chr = .01*max(20.0d0,30.-max((agi-10000.)/2000.,0.0d0))                 
       else
         chr = .01*max(20.0d0,35.-max((agi-15000.)/2000.,0.0d0))                 
+        if(careprobe) careup=careup*cdccrate(lawyr,phagi+dagidw,agitol)
       endif
 c 2021 chcr is refundable       
       chcr = chr*child
@@ -1537,7 +1563,10 @@ c Indicator for Child Care Credit Phaseout!
       endif
 c Account for both 2021 ramps and option 88 steps.
       if(careprobe) then
-         rchild=100d0*max(0d0,1d0-extnd(57))*(chcrst-careup)
+         carenow=chcrst
+c Leave out the dividend marker, as careup does.
+         if(lawyr.ge.2018) carenow=child*cdccrate(lawyr,phagi,agitol)
+         rchild=100d0*max(0d0,1d0-extnd(57))*(carenow-careup)
          pchild=0d0
          if(rchild.ne.0d0) pchild=1d0
       endif
@@ -1663,7 +1692,8 @@ c phaseouts
              ccr17 = ccrmax - min(crmx17,.05*excess)
 c Schedule 8812 line 5 worksheet. Only the enhancement
 c phases out in this band. Rates are percentage points.
-             if(phagi.ge.thresh.and..05d0*excess.lt.crmx17
+c Compare AGI in cents, as for the rebates below.
+             if(.not.overcent(thresh,phagi).and..05d0*excess.lt.crmx17
      &          .and.int(extnd(88)).ne.1) then
                 rcht=5d0*dagidw
                 pcht=1d0
@@ -1950,6 +1980,7 @@ c Apply the cap before ralm to avoid subtracting that rate twice.
       endif                          
 c Section 86 is independent of EIC eligibility.
       rssa=ssrate*rgrate
+      rse=dagise*rgrate
 c Phase out indicator for elderly credit                                        
       if(exagi.gt.0.and.elder.gt.0) then                                        
         pold=1.                                                                 
@@ -1976,9 +2007,13 @@ c Phase-out Indicator for ira
          rira = 0.                                                              
        endif                                                                    
 c                                                                               
-      rrate = rssa+rira+rrent+rchild+rold+rdisab                                
+      rrate = rssa+rira+rrent+rchild+rold+rdisab+rse
      &+rgrate+rdical+(rsave+rxmp)*100+rded+rexem                                
      &-rchar+rcasu+rmisc+redu                                                   
+c The business income deduction grows with taxable income.
+      if(qbislope.lt.1d0) rrate=rrate-(1d0-qbislope)*
+     & (rssa+rse+rira+rrent+rdisab+rgrate+rdical+rded+rexem
+     & -rchar+rcasu+rmisc)
       rate = rrate + reic + rcht                                                
 c Phase-out indicator for Almtax                                                
       palm = 0.                                                                 
@@ -2088,7 +2123,7 @@ c dollar of wages shifts credit from refundable to nonrefundable.
             if(chcr1.eq.ctcred-chcred) then
                raddcr=rcht
                if(chcred.gt.0d0) then
-                  raddcr=raddcr+rgrate+rssa-rrslope
+                  raddcr=raddcr+qbislope*(rgrate+rssa+rse)-rrslope
                   if(chcred.eq.xlin10) raddcr=raddcr+rchild
                endif
 c At the per-child cap the refund is flat. Below it, use the
@@ -2204,9 +2239,11 @@ c cannot unlock any more credit.
      & (lawyr.ne.2021.and.ctcred.gt.0.and.rrcred.eq.0d0.and.
      &   ctcred+chcr+elder+edcred+d(34).ge.taxbca).or.
      & (lawyr.eq.2021.and.                                                      
-     &   elder+edcred+d(34).ge.taxbca)) then                                 
+     &   elder+edcred+d(34)+odcred.ge.taxbca)) then
          credit = taxbca
          if(lawyr.ge.2000) rate = reic + raddcr + rdical                        
+c The 2021 child and care credits are refundable.
+         if(lawyr.eq.2021) rate = rate + rcht + rchild
          if(lawyr.lt.2000) rate = reic + raddcr + ralm                          
       endif                                                                     
 c The refundable PTC still applies when credits exhaust tax.
@@ -2267,10 +2304,14 @@ c The rate uses the full credit. Only the payment is prorated.
         endif                                                                   
         if(extnd(22).eq.0.) then                                                
            cares = eip1 + eip2 + eip3
-           rcare = rcare*100
+c Taxable benefits add up to 85 cents of AGI to each dollar.
+           rcare = rcare*100*dagidw
            rate = rate + rcare                                              
+        else
+           rcare = 0d0
         endif                                                                   
       endif     
+      rgrate=regrat*100d0
       if(int(extnd(22)).eq.0)tax = tax - cares
 c  taxsoi is the SOI definition of Total Tax, it does not include the           
 c  refundable portion of the EITC                                               

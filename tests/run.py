@@ -350,6 +350,22 @@ def check_rebate_rates(exe):
             check(2021, status, kids, start + width + step,
                   bracket + enhanced + (0 if active else rebate))
 
+    # #822. The case file works these totals out by hand.
+    totals = {1: 59.20, 2: 92.50, 5: 66.33, 6: 24, 7: 66.33, 8: 41.81, 9: 48.43,
+              10: 32, 11: -8, 12: 0, 13: 32, 14: 22}
+    rebates = {1: 18.50, 2: 51.80, 5: 37.33, 6: 0, 13: 10, 14: 0}
+    with (TESTS / "cases/rebate-marginal-rates.csv").open() as f:
+        for row in csv.DictReader(line for line in f if not line.startswith("#")):
+            tid = int(row["taxsimid"])
+            if tid not in totals:
+                continue
+            row["idtl"] = 5
+            batch = ",".join(row) + "\n" + ",".join(map(str, row.values())) + "\n"
+            checks = [("Total Marginal Rate:", -1, totals[tid])]
+            if tid in rebates:
+                checks.append(("Cares Recovery Rebates:", -1, rebates[tid]))
+            check_report(exe, batch, checks)
+
 
 def check_elderly_thresholds(exe):
     # #249. The Wisconsin row is a separate return with one dependent.

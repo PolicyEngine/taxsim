@@ -1,7 +1,54 @@
-taxsimid,year,state,mstat,page,sage,depx,age1,pwages,pensions,gssi,scorp,mortgage,mtr,idtl,opt1,opt1v,opt2,opt2v
-1,2020,0,1,66,0,0,0,0,46000,40000,0,0,86,2,0,0,0,0
-2,2021,0,1,66,0,0,0,0,46000,40000,0,0,86,2,0,0,0,0
-3,2020,40,1,40,0,0,0,58000,20000,0,0,0,86,2,79,-20,0,0
-4,2021,40,1,40,0,0,0,57000,20000,0,0,0,86,2,79,-21,0,0
-5,2021,0,1,40,0,1,10,92499.996,20000,0,0,0,86,2,0,0,0,0
-6,2020,0,1,66,0,0,0,0,0,60000,52000,46000,86,2,0,0,0,0
+# Federal marginal rates around the 2020 and 2021 rebates (#822).
+# frate is measured, so it was right before. tests/run.py runs the same
+# returns with idtl=5 and checks the detailed report's total rate.
+# All rates below were worked by hand before the first run.
+#
+# Row 1: single, 66. Provisional income is 46,000 + 20,000 = 66,000, so
+# taxable benefits are .85*(66,000 - 34,000) + 4,500 = 31,700, and a
+# dollar more adds 1.85 of AGI. AGI is 77,700. Both 2020 rebates are
+# phasing out from 75,000, at 5% each. Taxable income 63,650 is in the
+# 22% bracket. (22 + 10) * 1.85 = 59.20.
+taxsimid,year,state,mstat,page,sage,depx,age1,pwages,pensions,gssi,scorp,pbusinc,ltcg,childcare,mortgage,mtr,idtl,opt1,opt1v,opt2,opt2v
+1,2020,0,1,66,0,0,0,0,46000,40000,0,0,0,0,0,86,2,0,0,0,0
+# Row 2: the 2021 rebate of 1,400 ends over 5,000 of AGI, 28%.
+# (22 + 28) * 1.85 = 92.50.
+2,2021,0,1,66,0,0,0,0,46000,40000,0,0,0,0,0,86,2,0,0,0,0
+# Rows 3 and 4: Rhode Island law of 2000, 26% of the 22% bracket: v41 is
+# 5.72 without the rebate. #875 and #901 corrected these.
+3,2020,40,1,40,0,0,0,58000,20000,0,0,0,0,0,0,86,2,79,-20,0,0
+4,2021,40,1,40,0,0,0,57000,20000,0,0,0,0,0,0,86,2,79,-21,0,0
+# Row 5: head of household, one child of 10, AGI 112,499.996, which is
+# 112,500.00 in cents. The next dollar bears 24%, 5% of the larger child
+# credit and 2,800/7,500 of the rebate: 24 + 5 + 37.33 = 66.33. frate
+# can differ, as it takes its cent from the fraction.
+5,2021,0,1,40,0,1,10,92499.996,20000,0,0,0,0,0,0,86,2,0,0,0,0
+# Row 6: a cent below the limit, 112,499.99. No phase-out yet: 24.00.
+6,2021,0,1,40,0,1,10,92499.99,20000,0,0,0,0,0,0,86,2,0,0,0,0
+# Row 7: exactly 112,500. The same as row 5: 66.33.
+7,2021,0,1,40,0,1,10,92500,20000,0,0,0,0,0,0,86,2,0,0,0,0
+# Row 8: provisional income 82,000, taxable benefits 45,300, AGI 97,300.
+# Only the 1,200 rebate is left (to 99,000). Taxable income before the
+# business deduction is 51,300, under the 52,000 of business income, so
+# the deduction is 20% of 51,300 and 41,040 is taxed, at 22%.
+# 22 * .8 * 1.85 + 5 * 1.85 = 32.56 + 9.25 = 41.81.
+8,2020,0,1,66,0,0,0,0,0,60000,52000,0,0,0,46000,86,2,0,0,0,0
+# Row 9: couple, business income 165,000. Net earnings 152,377.50 are over
+# the 142,800 wage limit, so a dollar of wages cuts the 12.4% tax and its
+# deduction by 6.2 cents: AGI rises 1.062. Half of the tax is 11,063.07
+# and AGI 153,936.93. The deduction is 20% of taxable income 128,836.93.
+# The rebate of 2,800 ends over 10,000. (22 * .8 + 28) * 1.062 = 48.43.
+9,2021,0,2,40,40,0,0,0,0,0,0,165000,0,0,0,85,2,0,0,0,0
+# Row 10: wages 30,000 and gains 60,000. Ordinary income 17,600 is taxed
+# at 12% and moves gains from the 0% rate to 15%. AGI 90,000 is past
+# 87,000, so only the first rebate falls. 12 + 15 + 5 = 32.
+10,2020,0,1,40,0,0,0,30000,0,0,0,0,60000,0,0,85,2,0,0,0,0
+# Row 11: one child, care 3,000 and no earnings. The first dollar of
+# wages is taxed at 12% and allows a dollar of care at 20%: 12 - 20 = -8.
+11,2022,0,1,40,0,1,8,0,60000,0,0,0,0,3000,0,85,2,0,0,0,0
+# Row 12: a dependent of 19. Tax is 10% of 22,000 - 18,800 = 320, and the
+# 500 credit for other dependents covers it and the next dollar: 0.
+12,2021,0,1,40,0,1,19,0,22000,0,0,0,0,0,0,85,2,0,0,0,0
+# Row 13, control: AGI 80,000, both rebates falling. 22 + 10 = 32.
+13,2020,0,1,40,0,0,0,80000,0,0,0,0,0,0,0,86,2,0,0,0,0
+# Row 14, control: row 13 with option 22, no rebates: 22.
+14,2020,0,1,40,0,0,0,80000,0,0,0,0,0,0,0,86,2,22,1,0,0

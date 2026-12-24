@@ -286,8 +286,14 @@ c K is the 1993 taxable amount. PA 97-309 halves it in 1998.
             if(law.ge.1998) ssk=.5d0*ssk
 c Line M subtracts only the excess of L over K.
             agi=agi-max(0d0,ssinc-ssk)
-         elseif(c(203).gt.0d0) then
-            xf=max(0d0,ssinc-.25d0*min(d(91),c(218)))
+         elseif(c(203).gt.0d0.or.
+     &      (sep.eq.2.and.ifedyr.ge.1987)) then
+c Section 86(b)(1) excess. The base is zero for separate filers.
+c Slot 218 holds it in law87 from 1994 and holds gains from 2024.
+            excess=c(218)
+            if(in(ifedyr,1987,1993).or.ifedyr.ge.2024)
+     &         excess=max(0d0,c(2)-c(79)+.5d0*c(84)-c(203))
+            xf=max(0d0,ssinc-.25d0*min(d(91),excess))
             agi=max(0d0,agi-xf)
          endif
       endif

@@ -1,7 +1,8 @@
 taxsimid,year,state,mstat,page,pwages,ui,intrec,mortgage,mtr,opt1,opt1v,opt2,opt2v,idtl,otheritem,sage,pui,sui,pensions,charcash,pbusinc
 # https://github.com/PolicyEngine/taxsim/issues/463
 # 1-5 use the issue's intrec and mortgage columns. Iowa allows
-# $3,000 in 2019 and $600 in 2018. All $9,000 of interest qualifies
+# $3,000 in 2019. IA 104 in 2018 allows 3000*(1-2499/23823.27)
+# = $2,685.31 on row 2. All $9,000 of interest qualifies
 # in Virginia. Both NY returns have $80,000 of recomputed AGI.
 1,2019,16,1,40,349000,0,1000,3000,85,0,0,0,0,2,0,0,0,0,0,0,0
 2,2018,16,1,40,349000,0,1000,3000,85,0,0,0,0,2,0,0,0,0,0,0,0
@@ -17,6 +18,7 @@ taxsimid,year,state,mstat,page,pwages,ui,intrec,mortgage,mtr,opt1,opt1v,opt2,opt
 14,2020,33,1,40,70000,10000,0,0,61,51,2,52,8100,2,20000,0,0,0,0,0,0
 15,2020,33,1,40,80000,0,0,0,61,51,2,52,8100,2,20000,0,0,0,0,0,0
 # IA Schedule A. Only 2018 line 26 refers to IA 104 (80% cap).
+# Row 21 keeps 6000*(1-5400/37850.11) = 5143.99, above the $5,000 standard.
 # In 2019 and 2020 line 21 sums eligible deductions directly.
 # https://revenue.iowa.gov/media/2298/download?inline=
 # https://revenue.iowa.gov/media/2490/download?inline=

@@ -1,1 +1,1 @@
-Hawaii 1977-81: drop the 7.25% limit on long-term gains, which began in 1987, and give 1977 and 1978 the 4% method.
+Hawaii 1977-81: drop the 7.25% limit on long-term gains, which began in 1987, give 1977 and 1978 the 4% method, and follow the law of those years for surviving spouses, dependents, the standard deduction, the 1978 share of a gain and child care.

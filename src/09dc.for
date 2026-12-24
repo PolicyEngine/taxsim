@@ -415,11 +415,17 @@ c nlaw restored option 49's input. agi doesn't have it.
             if(i49.eq.17) v(216)=0d0
 c With option 79 the federal year can exclude some unemployment.
 c Give each spouse the taxable part.
-            uiex=0d0
-            if(int(d(101)).eq.2009) uiex=2400d0
-            if(int(d(101)).eq.2020) uiex=10200d0
-            if(c(78).lt.d(82)) v(180)=max(0d0,v(180)-uiex)
-            v(180)=min(v(180),c(78))
+c Through 1986 the federal exclusion applies to the household.
+c Prorate by receipts. Without sui, splitagi halves the total.
+            if(int(d(101)).le.1986) then
+               if(d(82).gt.0d0) v(180)=c(78)*(d(180)/d(82))
+            else
+               uiex=0d0
+               if(int(d(101)).eq.2009) uiex=2400d0
+               if(int(d(101)).eq.2020) uiex=10200d0
+               if(c(78).lt.d(82)) v(180)=max(0d0,v(180)-uiex)
+               v(180)=min(v(180),c(78))
+            endif
             v(82)=c(78)
 c Line g: each spouse's own exemptions, with the one for age 65.
 c The form doesn't say whose the dependents' are. They stay with

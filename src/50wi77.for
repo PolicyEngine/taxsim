@@ -372,7 +372,8 @@ c taxable income twice, first without it. 1d-9 is for roundoff only.
 c     AGI                                                                       
       agi=c(2)                                                             
 c Keep the dividend marker out of the deduction and its limits.
-      if(law.le.1985) agi=cleanfagi(d,c)
+c Separate returns keep it: their bands need it at an exact edge.
+      if(law.le.1985.and.sep.eq.1) agi=cleanfagi(d,c)
       txp=d(7)                                                               
 c Keep the inputs for Form 1, EIC and Schedule H consistent.
 c nlaw restored the input omitted under option 49.
@@ -853,12 +854,12 @@ c 3. School Property Tax Credit
 c The School property tax/rent credit is 0 for 1999                             
       spcred = 0.d0                                                             
       if(law.eq.1978) then                                                      
-        if(wcent(d(160),d).gt.0d0) then
-          spcred = 40.d0                                                        
-        else if(wcent(d51,d).gt.0d0) then
-c WI Tax Bulletin 9 bases the 1978 credit on tax accrued.
+        if(wcent(d(160),d).gt.0d0.or.wcent(d51,d).gt.0d0) then
+c WI Tax Bulletin 9 bases the 1978 credit on tax accrued: 10% of it,
+c from $40 to $100, also for people who paid rent too. Rent alone
+c gives $40.
           spcred = twn(.1*d51,40.0d0,100.0d0)
-        endif                                                                   
+        endif
 c It also refuses the credit to a dependent under 62.
         if(d(105).gt.0d0.and.d(205).lt.62d0) spcred=0d0
       else if(law.ge.1979) then                                                 

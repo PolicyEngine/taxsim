@@ -97,6 +97,12 @@ c Option 4 keeps the preliminary income tax. Recompute payroll
 c on each pass so the wage or SE increment reaches the FICA rate.
       if(i51.eq.4) call sstax(d,c,lawyr)
 
+c Oregon paid its refunds of 1978-2006 tax apart from the return.
+c Take them off after every election and pass, so they change
+c neither the choice of deductions nor the state tax deducted.
+      if(int(abs(d(6))).eq.38.and.lawyr+int(extnd(79)).lt.2014)
+     &   c(74)=c(74)-st(14)
+
       extnd(49)=saved49
 c Schedule A limits apply only to the itemized deduction taken.
       if(c(26).eq.0) c(34)=0d0
@@ -137,7 +143,11 @@ c deduction election through 1988.
          items=.true.
       case(12)
 c Hawaii N-11 compares state items with the state standard.
-         items=lawst.ge.2013
+c Before 2013 keep only a dependent's expenses. 12hi.for counts
+c them up to the amount other standard filers get.
+         items=lawst.ge.2013.or.(lawyr+int(extnd(79)).ge.1989.and.
+     &      in(lawyr,1987,2017).and.d(105).gt.0d0.and.
+     &      any(d([51,56,58,59,66]).ne.0d0))
       case(16)
 c Iowa Code 422.9 allows the larger Iowa deduction.
          items=in(lawst,1992,2022)

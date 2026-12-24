@@ -279,7 +279,7 @@ c DEDUCTIONS
      & + (d(58)+d(59))*.25         
       if(law.eq.1985) stded=stded + (d(58)+d(59))*.5                      
       if(law.eq.1986) stded=stded + d(58)+d(59)
-      if(law.ge.2018.and.d(105).gt.0d0) stded=hidepstd(d,c,stded)
+      if(law.ge.1989.and.d(105).gt.0d0) stded=hidepstd(d,c,stded,law)
 
 c For tax years beginning after 1986, the zero bracket amount                   
 c has been replaced by the standard deduction                                   
@@ -328,8 +328,19 @@ c before splitting joint income. Keep reported taxinc intact.
            xitded=max(0d0,c(30)-zba)
            stded=max(0d0,stded-zba)
       endif
-      ided = int(d(4))                                                       
-      if(ided.eq.-2.and.law.eq.1999) xitded=0                                   
+      ided = int(d(4))
+      if(ided.eq.-2.and.in(law,1989,2012).and.d(105).gt.0d0
+     &   .and.in(int(d(101)),1987,2017)) then
+c Before 2013 federal standard filers get no more than the state's
+c standard deduction or the state income tax. Count a dependent's
+c items up to there. Option 21 from 2013 already keeps all items.
+         top=d(50)
+         if(law.eq.1999.and.int(extnd(51)).eq.1) top=0d0
+         if(int(extnd(21)).lt.2013)
+     &      xitded=min(xitded,max(std(law,mrate),top))
+      elseif(ided.eq.-2.and.law.eq.1999) then
+         xitded=0
+      endif
       deduc=max(xitded,stded)  
 c N-11 allows an extra cash deduction only for 2021.
       cashded=0d0
@@ -649,14 +660,33 @@ c No nonrefundable credits on this path
       return
       end
 
-      double precision function hidepstd(d,c,full)
+      double precision function hidepstd(d,c,full,law)
       implicit double precision (a-h,o-z)
       dimension d(255),c(255)
-c HRS 235-2.4(a)(3), N-11 line 23 (2018-2025). Count wages and
-c signed business income less half the SE tax. Before 2021 c(37)
-c includes nonprop, which can be a deductible IRA contribution.
+      logical in
+      hidepstd=full
+      if(law.lt.2018) then
+c Before 2005 a dependent could still claim a child (HRS 235-54,
+c IRC 151). hitax77 allows no exemption for the child, so leave the
+c full deduction. Do the same if option 79 uses federal law from
+c before 1987 or after 2017, when c(30) treats gifts differently.
+         if(law.lt.2005.and.d(8).gt.0d0) return
+         if(.not.in(int(d(101)),1987,2017)) return
+      endif
+c HRS 235-2.4(a), Act 13 of 1989, and N-11 line 23. Count wages and
+c signed business income, less the deduction for SE tax. Before
+c 2021 c(37) includes negative nonprop, such as an IRA contribution.
       semp=d(17)+d(211)+d(214)+d(212)+d(215)
       earned=d(11)+semp-.5d0*c(175)
+c Through 2017 follow law87: positive nonprop is a taxable
+c fellowship, and the federal year sets the SE tax deduction.
+      if(law.lt.2018) then
+         iyear=int(d(101))
+         seded=0d0
+         if(iyear.ge.1990) seded=.5d0*c(175)
+         if(in(iyear,2011,2012)) seded=c(214)
+         earned=d(11)+semp+max(0d0,d(21))-seded
+      endif
       hidepstd=min(full,max(500d0,earned))
       return
       end
@@ -878,7 +908,7 @@ c disability exemption is exclusive of other exemptions
 
 c DEDUCTIONS                                                                    
       stded=std(mrate,law)
-      if(d(105).gt.0d0) stded=hidepstd(d,c,stded)
+      if(d(105).gt.0d0) stded=hidepstd(d,c,stded,law)
 
       fedagi=hifagi(d,c,law)
       phfagi=filing(mrate,100000.,200000.,150000.,100000.)

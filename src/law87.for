@@ -1157,13 +1157,19 @@ c PL 100-647 sec. 1007(a)(3) applies from calendar 1988.
 c Wisconsin Schedule MT starts before this addition.
       amtadd=0d0
       if(lawyr.ge.1988.and.sepret.eq.2) then
+c CT-6251 recomputes the addition after line 4 through 2016.
+        if(lawyr.le.2016.and.extnd(68).ne.0)
+     &     alminy=max(0d0,alminy+extnd(68))
+c Form 6251 starts from income after the QBI deduction.
+        if(lawyr.ge.2018) alminy=max(0d0,alminy-ptded)
         amtadd = min(almspr,.25d0*max(0.0d0,alminy-amtsp))
         alminy = alminy+amtadd
       endif
       if(almnpx.eq.1.0d0) alminy=max(0.0d0,alminy-amex)                         
-      if(extnd(68).ne.0) alminy = max(0.0d0,alminy + extnd(68))                 
-c QBI deduction starts in 2018                                                  
-      if(lawyr.ge.2018) alminy=max(0.0d0,alminy-ptded)                         
+      if(extnd(68).ne.0.and.(sepret.ne.2.or.lawyr.lt.1988
+     &   .or.lawyr.ge.2017)) alminy=max(0d0,alminy+extnd(68))
+      if(lawyr.ge.2018.and.sepret.ne.2)
+     &   alminy=max(0d0,alminy-ptded)
       pref = max(0.0d0,addprf-zbr)                                              
 c Preserve the Form 6251 phase-out start in c(241) for states.
       amtphase=phase

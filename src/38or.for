@@ -669,7 +669,10 @@ c file. The 2007 Legislature moved the base to tax before credits.
      &             +rebatef(.0602d0*taxac,law,2000,2001)
      &             +rebatef(.186d0*taxbc,law,2006,2007)
 
-      statax = statax - rebate   
+c A credit on the return, from 2014 tax on, lowers the tax here. The
+c earlier payments were on no return, so tcalc subtracts them, once,
+c after it has chosen the deductions.
+      if(law.ge.2014) statax=statax-rebate
       credit = credit + rebate + surt
       return                                                                    
       end                                                                       

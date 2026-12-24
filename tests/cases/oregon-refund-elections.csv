@@ -1,0 +1,44 @@
+taxsimid,year,state,mstat,page,sage,pwages,mortgage,idtl,opt1,opt1v,opt2,opt2v
+# Oregon paid its refunds of 1978-2006 tax apart from the return, so
+# they don't enter the choice between itemizing and the standard
+# deduction. Rows 1-6 itemize for Oregon with and without the refund.
+# The refund of 2006 tax, paid in 2007, is 18.6% of tax before credits.
+# Row 1: federal 1990 with Oregon 2007. Itemizing leaves 1300 of Oregon
+# income: 65 tax, less a 165 credit, is zero. The standard deduction
+# costs 3.75 of federal tax. Refund 65 x 18.6% = 12.09.
+1,1990,38,6,40,0,4800,3500,2,79,17,0,0
+# 2007, separate, single and joint. Row 2: 5% of 1600 = 80 and 14.88 of
+# refund. The standard deduction gives 172.25 less 165, or 7.25.
+2,2007,38,6,40,0,5100,3500,2,0,0,0,0
+3,2007,38,1,40,0,5100,3500,2,0,0,0,0
+4,2007,38,2,40,40,10250,7050,2,0,0,0,0
+# The same refund in the year it was based on, option 27=1.
+5,2006,38,6,40,0,5100,3500,2,27,1,0,0
+# Option 51=1 keeps the federal standard deduction. Oregon's own choice
+# is still to itemize.
+6,2007,38,6,40,0,5100,3500,2,51,1,0,0
+# A tie: the credits use up the Oregon tax either way. The standard
+# deduction wins a tie. 286.75 x 18.6% = 53.34.
+7,2007,38,2,40,40,9375,8425,2,0,0,0,0
+# No refund. Rows 8 and 9 are rows 1 and 2 with option 27=2, and must
+# give the same federal tax and staxbc. None was paid in 2003.
+8,1990,38,6,40,0,4800,3500,2,79,17,27,2
+9,2007,38,6,40,0,5100,3500,2,27,2,0,0
+10,2003,38,6,40,0,5100,3500,2,0,0,0,0
+# The refund of 1996 tax is a share of tax after credits. None is left.
+11,1997,38,6,40,0,5100,3500,2,0,0,0,0
+# The credit on the 2015 return is part of that return's tax, so it does
+# count: 5% of 2955 = 147.75, less a 194 credit, and 5.6% back.
+12,2015,38,6,40,0,5100,3500,2,0,0,0,0
+# Option 88. The same returns. In rows 15, 16 and 19 the printed table
+# sets the federal earned income credit, and Oregon adds 5% of it.
+13,1990,38,6,40,0,4800,3500,2,79,17,88,1
+14,2007,38,6,40,0,5100,3500,2,88,1,0,0
+15,2007,38,1,40,0,5100,3500,2,88,1,0,0
+16,2007,38,2,40,40,10250,7050,2,88,1,0,0
+17,2006,38,6,40,0,5100,3500,2,27,1,88,1
+18,2007,38,6,40,0,5100,3500,2,51,1,88,1
+19,2007,38,2,40,40,9375,8425,2,88,1,0,0
+20,2003,38,6,40,0,5100,3500,2,88,1,0,0
+21,1997,38,6,40,0,5100,3500,2,88,1,0,0
+22,2015,38,6,40,0,5100,3500,2,88,1,0,0

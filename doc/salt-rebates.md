@@ -13,6 +13,12 @@ income and sales tax. Current-return credits remain in net tax. This
 distinction applies in both eligibility and payment mode. Changing when
 TAXSIM books a payment does not turn it into a return credit.
 
+Oregon's separate payments, for 1978 to 2006 tax, were on no return, and
+each one rested on the tax of the year before. They don't enter the choice
+between itemizing and the standard deduction: `tcalc.for` subtracts them
+from net tax once, after that choice. Every other state's payment still
+counts in the combined tax that TAXSIM compares.
+
 ## Separate payments (class A)
 
 Years show the eligibility record (option 27=1) and the payment year

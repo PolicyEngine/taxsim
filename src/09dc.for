@@ -408,6 +408,8 @@ c D-40 Schedule S, Calculation J. Other years keep the older split.
 c Line d: agi already leaves out taxable benefits, so splitagi must
 c not add them to the older spouse's column.
             cc(79)=0d0
+c Federal AGI had no self-employment tax deduction before 1990.
+            if(int(d(101)).lt.1990) cc(209:210)=0d0
 c nlaw restored option 49's input. agi doesn't have it.
             i49=int(extnd(49))
             if(any(i49.eq.[17,20,72,211,212,214,215])) v(i49)=0d0

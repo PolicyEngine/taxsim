@@ -779,8 +779,8 @@ c unrounded income. Half a dollar rounds up.
 
 c y dollars plus an allowance for lost digits, so that an exact half
 c cent or dollar rounds up. Half of self-employment tax can end a real
-c income within 25d-10 dollars of a half cent, and with taxable Social
-c Security within 125d-12. So allow no more than 4 epsilons of the
+c income within 25d-10 dollars of a half cent (2d-11 in 2011 and
+c 2012), and with taxable Social Security within 125d-12. So allow no more than 4 epsilons of the
 c inputs, or of y if that is more, and never over a ten-thousandth of
 c a cent. Federal AGI can lose 3.4 epsilons. Rent isn't income, and
 c transfers count only through y.

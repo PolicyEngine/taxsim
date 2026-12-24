@@ -542,6 +542,8 @@ c Schedule HI-144 and Form PR-141 print whole dollars, limit included.
 c Each earner's W-2 rounds Social Security and Medicare tax to the
 c cent, but socsec rounds neither. Replace them before testing the
 c $47,000 limit and the $25,000 band. A half cent rounds up.
+c SE tax on whole cents moves in steps of 5d-7 cents, so 1d-7
+c absorbs roundoff without lifting income truly under a tie.
                    vtcent=0d0
                    do 15 k=1,2
                       vtwage=max(0d0,d(84+k))
@@ -553,7 +555,7 @@ c $47,000 limit and the $25,000 band. A half cent rounds up.
      &                   (anint(vtss*100d0+1d-6)+
      &                    anint(vtmed*100d0+1d-6))/100d0
    15              continue
-                   vthyc=anint(100d0*rndup(vthy-vtcent))/100d0
+                   vthyc=anint((vthy-vtcent)*100d0+1d-7)/100d0
                    if(vthyc.le.47000.d0) then
 c Rounding decides only the side of $25,000, not the rate within it.
                       if(vthyc.ge.25000d0) vthyr=max(vthy,25000d0)

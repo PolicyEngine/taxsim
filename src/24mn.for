@@ -2000,7 +2000,9 @@ c deduction and without option 49's input.
               stdmn=min(stdmn,max(700d0,earned+250d0))
            endif
            stdmn=stdmn+oldd
-           add=min(max(c(24)-stdmn,0d0),d(50))
+c Option 49 restored state tax that Schedule A never deducted.
+           if(law.ne.2000.or.i49.ne.50)
+     &        add=min(max(c(24)-stdmn,0d0),d(50))
          else if(law.lt.1988) then                                              
            add = d(50)                                                       
            if(c(24)-d(50).lt.c(3))                                 

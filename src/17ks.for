@@ -125,7 +125,7 @@ c law (<=1986, 2001-02) already excluded it.
 c K-40 line 1 against the inclusive limits for Social Security and
 c the food sales tax credit. The form takes whole dollars.
       tested=wcent(cleanfagi(d,c),d)
-      if(int(extnd(88)).gt.0) tested=anint(cleanfagi(d,c)+1d-7)
+      if(int(extnd(88)).gt.0) tested=wdollar(cleanfagi(d,c),d)
       if(law.eq.2007.and.tested.le.50000d0) then
          agi=agi-c(79)
       elseif(in(law,2008,2023).and.tested.le.75000d0) then
@@ -134,9 +134,13 @@ c the food sales tax credit. The form takes whole dollars.
          agi=agi-c(79) 
       endif
 
-c 2013-2016 Schedule S Part A -- income modifications                           
+c 2013-2016 Schedule S Part A leaves out Schedules C, E and F and
+c the deduction for self-employment tax, K.S.A. 79-32,117(b)(xix),
+c (b)(xx) and (c)(xx). c(239) is that income in federal AGI.
       if(law.ge.2013.and.law.le.2016) then                                      
-        agi = agi + .5*c(175) - c(8) - d(17) - d(21)            
+        business=c(239)
+        if(d(101).lt.1987d0) business=c(8)+d(17)
+        agi=agi+.5d0*c(175)-business
       endif                  
 c Standard Deduction                                                            
       if(law.le.1987) then                                                      
@@ -154,16 +158,19 @@ c Standard Deduction
         stded = filing(mst,3000.,6000.,4500.,3000.)                             
         if(law.ge.2013.and.law.le.2020)                                         
      &  stded = filing(mst,3000.,7500.,5500.,3750.)                             
-c Keep the full amount for 1998-2001. The first verified K-40
-c Worksheet II (2002) limits claimed dependents with
-c income other than earnings. Check dividends, interest, net gains,
+c K-40 Worksheet II limits claimed dependents with income other
+c than earnings. The booklets for 1998-2001 weren't found, so keep
+c the full amount there. Check dividends, interest, net gains,
 c Schedule E, pensions, taxable unemployment and Social Security
 c separately so losses cannot mask income. Ignore the .001 dividend.
         if(law.ge.2002.and.d(105).gt.0d0) then
-          unearned=max(c(4),d(14),c(6),c(8),d(20),c(78),c(79))
-c K-40 Worksheet II. Nonwage nonprop is unearned. Negative
-c adjustments do not reduce wages or net business earnings.
-          if(int(extnd(49)).ne.21) unearned=max(unearned,d(21))
+          unearned=max(c(4),c(6),c(8),c(78),c(79))
+c Nonwage nonprop is unearned. Negative adjustments do not reduce
+c wages or net business earnings. nlaw restored the option 49 input.
+          i49=int(extnd(49))
+          if(i49.ne.14) unearned=max(unearned,d(14))
+          if(i49.ne.20) unearned=max(unearned,d(20))
+          if(i49.ne.21) unearned=max(unearned,d(21))
           if(dnint(100d0*unearned).gt.0d0) then
             earned=c(255)
             if(d(101).lt.1987d0) earned=c(37)
@@ -390,12 +397,8 @@ c continuous minimum for tax, including in marginal trials.
        call look(tab14,taxinc,2,n,statax,1.0d00,-d(2),rt,d)               
       else if(law.eq.2015.or.law.eq.2016) then                                  
        call look(tab15,taxinc,2,n,statax,1.0d00,-d(2),rt,d)               
-       if(mst.ne.2.and.taxinc.le.5000.0d0) statax = 0.                          
-       if(mst.eq.2.and.taxinc.le.12500.0d0)statax = 0.                          
       else if(law.eq.2017) then                                                 
        call look(tab17,taxinc,3,n,statax,1.0d00,-d(2),rt,d)               
-       if(mst.ne.2.and.taxinc.le.5000.0d0) statax = 0.                          
-       if(mst.eq.2.and.taxinc.le.12500.0d0)statax = 0.                          
       else if(in(law,2018,2023)) then                                                 
        call look(tab18,taxinc,3,n,statax,1.0d00,-d(2),rt,d)
           if(mst.ne.2.and.taxinc.le.2500.0d0) statax = 0.                          
@@ -406,6 +409,16 @@ c continuous minimum for tax, including in marginal trials.
           if(mst.ne.2.and.taxinc.le.2500.0d0) statax = 0.                          
           if(mst.eq.2.and.taxinc.le.5000.0d0) statax = 0.
       endif                                                                     
+c No tax in 2016 and 2017 on taxable income of $5,000 or less
+c ($12,500 joint). The 2015 tax table has no such rule. Compare
+c cents, or the form's whole dollars, without the .001 dividend.
+      if(in(law,2016,2017)) then
+         dmill=.002d0-agimill(int(d(101)))
+         taxed=wcent(taxinc+dmill,d)
+         if(int(extnd(88)).gt.0) taxed=wdollar(agi+dmill,d)
+     &      -wdollar(deduc,d)-exemp
+         if(taxed.le.merge(12500d0,5000d0,mst.eq.2)) statax=0d0
+      endif
       taxbc=statax
 
 c Credits                                                                       
@@ -783,7 +796,7 @@ c fractional cents from Schedule SE. Line 2 removes taxable SS.
       if(law.eq.2023) agi=agi-agimill(int(d(101)))
 c K-40 line 1 against the inclusive limits, as in kstax77.
       tested=wcent(cleanfagi(d,c),d)
-      if(int(extnd(88)).gt.0) tested=anint(cleanfagi(d,c)+1d-7)
+      if(int(extnd(88)).gt.0) tested=wdollar(cleanfagi(d,c),d)
       if(law.eq.2023.and.tested.le.75000d0) then
          agi=agi-c(79)
       elseif(law.ge.2024) then

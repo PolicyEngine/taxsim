@@ -782,7 +782,7 @@ c under one in floating point. The default stays smooth.
       width=step
       if(int(extnd(88)).eq.1) then
          flate=stflate(d)
-         exc=anint(agi*flate*100d0+1d-4)/100d0-start*flate
+         exc=anint(100d0*rndup(agi*flate))/100d0-start*flate
          width=step*flate
       endif
       risteps=ceil(max(0d0,exc)/width)

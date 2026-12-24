@@ -1229,8 +1229,11 @@ c so TAXSIM's .001 dividend cannot start a new step.
       parameter(last=2024,lamn=2024,las=2)
       integer deps,sep,txp,nqual,mnolder,mnwfcq
       logical in,is1964,mnwfca,stepped,isexe,agevars,depvars,ispuf
+      logical exact
 
       common/xcom/x(55)
+c The return's inputs, before tcalc's standard trial clears gifts.
+      common/dindiv/given(255)
       common/comexe/isexe,agevars,depvars,ispuf
       common/mrhc/mrh
       common/spec65c/spec65
@@ -1242,7 +1245,7 @@ c block /fed/ with these names, never filled, used to hide them)
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
 
-      dimension d(255),c(255)
+      dimension d(255),c(255),e(255)
       dimension exem18(2018:lamn)                                           
       dimension dedlima(2018:lamn),dedrnga(2023:last),dedb(2023:last)
       dimension stdpo23(2,2023:last)
@@ -1256,7 +1259,7 @@ c M1 line 4 dependent minimum, Minn. Stat. 290.0123 subds. 3, 6
       data dedb/1000000d0,1053750d0/
       common/temp/count                                                         
 c Schedule M1MT, Alternative Minimum Tax                                        
-      dimension phase(3),excl(2001:lamn,3),perc(2001:lamn)
+      dimension phase(3),excl(2000:lamn,3),perc(2000:lamn)
 c M1MT line 21 rounds the separate exemption independently.
       dimension exclms(2018:2023)
       data exclms/37880d0,38800d0,39440d0,39840d0,41080d0,43990d0/
@@ -1311,21 +1314,21 @@ c 2022 worksheet for line 4 standard deduction limitation
      &         184850.d0,186350.d0,190050.d0,194650.d0,197850.d0,               
      &         199850.d0,206050.d0/
       data fuel/ 22730.d0,33220.d0,27980.d0/                                    
-      data perc/      .0d0,  .013d0,3* .01d0, 18*.0d0,0.d0/                         
+      data perc/   2* .0d0,  .013d0,3* .01d0, 18*.0d0,0.d0/                         
       data phase/112500.d0,150000.d0,112500.d0/                                 
 c  schedule M1MT, LRWENricw Minimum tax line 21 in 2022
       data excl /                                                               
-     1        5*30000.0d0,   45000.0d0,    46760.0d0,  47830.0d0,               
+     1        6*30000.0d0,   45000.0d0,    46760.0d0,  47830.0d0,               
      1          49860.0d0,   49960.0d0,    50700.0d0,  51930.0d0,               
      1          53260.0d0,   54160.0d0,    55020.0d0,  55270.0d0,               
      1          55710.0d0,   56820.0d0,    58190.0d0,  59150.0d0,               
      1          59750.0d0,   61610.d0 ,    65970d0,    69532d0,    
-     2        5*40000.0d0,   60000.0d0,    62340.0d0,  63770.0d0,               
+     2        6*40000.0d0,   60000.0d0,    62340.0d0,  63770.0d0,               
      2          66490.0d0,   66610.0d0,    67590.0d0,  69230.0d0,               
      2          71010.0d0,   72220.0d0,    73360.0d0,  73690.0d0,               
      2          74280.0d0,   75760.0d0,    77590.0d0,  78880.0d0,               
      2          79660.0d0,   82150.d0 ,    87960d0,    92710.d0,           
-     3        5*30000.0d0,   45000.0d0,    46760.0d0,  47830.0d0,               
+     3        6*30000.0d0,   45000.0d0,    46760.0d0,  47830.0d0,               
      3          49860.0d0,   49960.0d0,    50700.0d0,  51930.0d0,
      3          53260.0d0,   54160.0d0,    55020.0d0,  55270.0d0,               
      3          55710.0d0,   56820.0d0,    58190.0d0,  59150.0d0,               
@@ -1605,6 +1608,10 @@ c Same order as eld94: both joint, one joint, single/HOH, separate.
       data ssphase/75000,60000,60000,37500/
 
 c indexing covers brackets,standard deduction and general credit.               
+c Option 79 pairs state year law with federal year ifed.
+c Option 49 leaves out input i49.
+      ifed = int(d(101))
+      i49 = int(extnd(49))
       rt = 0.
       amt = 0d0
       mst = min(2,int(d(2)))
@@ -1617,6 +1624,13 @@ c Keep mst for credits and the senior subtraction.
       mrate=mst
       if(law.ge.1987) mrate=mstsurv(mst)
       nfile = int(filing(mrate,1.,2.,3.,2.))
+c Itemizers' and gift rules below that apply to every filer in
+c 2000, a head of household in 2009, and with option 79 a couple in
+c 2005 and 2011-12. Without them the amounts corrected for these
+c filers could leave some further from the law.
+      exact = law.eq.2000.or.(law.eq.2009.and.nfile.eq.3).or.
+     &   (nfile.eq.2.and.ifed.ne.law.and.
+     &    (law.eq.2005.or.in(law,2011,2012)))
       sep = 1
 c 290.0671 subd. 1a: a qualifying child is one under 26 U.S.C.
 c 32(c). Without student or disability data, count ages under 19.
@@ -1791,13 +1805,19 @@ c $1,200 in 1985 indexes to $1,244.40 in 1986, rounded to $1,200.
         stded=c(3)                                                         
 c 290.01 subd. 19a(10) in 2005, (21) in 2011-12 and (17) in 2013
 c add back what a couple's federal deduction has above an earlier
-c law's amount. Cap it at that amount for the state year, because
-c option 79 can take the deduction from another federal year.
-c Options 39 and 75 raise the federal deduction and the cap.
+c law's amount.
        if(nfile.eq.2.and.(law.eq.2005.or.in(law,2011,2013))) then
-          stdcap=(stnd(law,2)+2d0*max(0d0,extnd(39)))/sep
-     &          +stnd(law,5)*num+extnd(75)
-          stded=max(0d0,min(stded,stdcap))
+          if(ifed.eq.law) then
+             stded=max(0d0,stded-(zbrack(2,law)-stnd(law,2))/sep)
+          else
+c Option 79 takes the deduction from another federal year. Cap it
+c at the state year's amount. Options 39 and 75 raise the federal
+c deduction in 1987-2023, and the cap with it.
+             stdcap=stnd(law,2)/sep+stnd(law,5)*num
+             if(in(ifed,1987,2023)) stdcap=stdcap+extnd(75)
+     &          +2d0*max(0d0,extnd(39))/sep
+             stded=max(0d0,min(stded,stdcap))
+          endif
        endif
 c Minn. Stat. 290.01, subd. 19a(2),(14)-(15) excludes federal
 c real property and motor vehicle standard deduction additions.
@@ -1927,6 +1947,10 @@ c 290.0122 subd. 2(c) halves both bands, leaving dedb unchanged.
       endif
       xitded = max(0d0,xitded - max(0d0,dedphs))
       deduc=max(stded,xitded)
+c A Schedule A filer has no standard deduction. On the itemized
+c trial c(3) can still hold option 75's amount (federal law of
+c 1987-2023) or the full standard deduction (from 2024).
+      if(exact.and.ifed.ge.1987.and.c(26).gt.0d0) deduc=xitded
 c 290.0131 subds. 3 and 12: the combined additions cannot
 c exceed the positive excess of Schedule A over the standard.
       if(in(law,2013,2017).and.c(26).gt.0d0) then
@@ -1962,9 +1986,17 @@ c floor, including each age or blindness box (290.01 subd. 19a).
            if(nfile.eq.2) oldd=stnd(law,5)*num
            stdmn=stnd(law,nfile)/sep
 c IRC 63(c)(5) limits a dependent's basic amount. In 2000 it is
-c $700, or earned income plus $250 if more.
-           if(law.eq.2000.and.d(105).gt.0d0) then
-              earned=max(0d0,d(11)+d(17)+max(0d0,d(21))-.5d0*c(175))
+c $700, or earned income plus $250 if more. Take earned income as
+c the federal return does, with its year's self-employment
+c deduction and without option 49's input.
+           if(law.eq.2000.and.d(105).gt.0d0.and.i49.ne.105) then
+              e=d
+              if(i49.gt.0) e(i49)=0d0
+              seded=0d0
+              if(ifed.ge.1990) seded=.5d0*c(175)
+              if(in(ifed,2011,2012)) seded=c(214)
+              earned=e(11)+e(17)+e(211)+e(212)+e(214)+e(215)
+              earned=max(0d0,earned+max(0d0,e(21))-seded)
               stdmn=min(stdmn,max(700d0,earned+250d0))
            endif
            stdmn=stdmn+oldd
@@ -1992,10 +2024,24 @@ c and 2.5% of AGI for itemizers age 65 or older (Form 6251).
          endif
       endif
 c M1M counts current gifts only (2012 Schedule A lines 16-17).
+      giftsub=0d0
       if(in(law,1999,2012).and.c(26).eq.0d0.and.stded.gt.xitded) then
          current = min(c(22),d(59))
-         if(int(extnd(49)).eq.59) current = 0d0
-         subrac = subrac+.5d0*max(0d0,c(21)+current-500d0)
+         if(i49.eq.59) current = 0d0
+         gifts = c(21)+current
+c tcalc's standard trial has cleared the gifts. Read them again,
+c up to 50% of AGI and 30% for property (IRC 170(b)).
+         if(exact) then
+            cash = max(0d0,given(58))
+            prop = max(0d0,given(59))
+            if(i49.eq.58) cash = 0d0
+            if(i49.eq.59) prop = 0d0
+            giftagi = max(0d0,c(2))
+            gifts = max(gifts,min(.5d0*giftagi,
+     &              cash+min(.3d0*giftagi,prop)))
+         endif
+         giftsub = .5d0*max(0d0,gifts-500d0)
+         subrac = subrac+giftsub
       endif
       taxinc = taxinc - subrac + add
 c 2011-2012 Schedule M1M. From 2013 the state limits on itemized
@@ -2046,7 +2092,8 @@ c
           polcr=min(.5*d(65),plmax(law)*txp)                                 
         endif                                                                   
       endif              
-c Since 2001, Alternative Minimum Tax (Schedule M1MT)                           
+c Alternative Minimum Tax (Schedule M1MT). In 2000 it has the
+c rate and exemptions of 2001 (290.091, Laws 2000 ch. 490 art. 4).
       almtax = 0.                                                               
       if(law.ge.2018) then
 c M1MT line 4 includes M1NC line 6.
@@ -2057,14 +2104,26 @@ c M1MT line 4 includes M1NC line 6.
      &                subgift,altbase,xln21,
      &                phase(nfile)/sep,stnd(law,2),
      &                deduc,statax,almtax,crmar)
-      else if(law.ge.2001) then
+      else if(law.ge.2000) then
         if(law.le.2012) then
-           amtded = max(0d0,c(23)-perc(law)*max(0d0,c(2)))
-     &            +c(20)-min(.025*max(0d0,c(2)),c(20))+d(53)+d(61)
+c Schedule A filers deduct their gifts. From 2008 others take off
+c the subtraction above (290.091 subd. 2(a), 290.01 subd. 19b(6)).
+           amtded = 0d0
+           if(c(26).gt.0d0.or..not.exact) then
+              amtded = max(0d0,c(23)-perc(law)*max(0d0,c(2)))
+           else if(law.ge.2008) then
+              amtded = giftsub
+           endif
+           amtded = amtded+c(20)
+     &             -min(.025*max(0d0,c(2)),c(20))+d(53)+d(61)
 c Minn. Stat. 290.091 subd. 2(a), investment interest.
            if(c(26).gt.0d0) amtded=amtded+c(236)
         endif
         alminy = c(2)+giftadd-amtded-d(22)-ssbenadj
+c 290.091 subd. 2(a)(6) counts the $2,400 of 2009 unemployment pay
+c that federal AGI leaves out. Other filers still miss it.
+        if(law.eq.2009.and.nfile.eq.3.and.i49.ne.82)
+     &     alminy = alminy-c(78)+d(82)
         alminc = max(0.0d0,alminy - max(0.0d0,excl(law,nfile)/sep -             
      &   .25*max(alminy - phase(nfile)/sep,0.0d0)))                             
         xln21 = excl(law,nfile)/sep                                             
@@ -2387,13 +2446,13 @@ c federal eligibility. TAXSIM assumes spouses did not live apart.
       chcr=0d0
       nqual=nfedcare(d)
       deps=min(2,nqual)
-c Discard the .001 dividend added by taxsim before testing brackets.
-      divadj=0d0
-      if(.not.ispuf.and.int(extnd(49)).ne.12.and.
-     &   int(d(101)).ge.1987.and.int(d(101)).ne.2001.and.
-     &   int(d(101)).ne.2002) divadj=.001d0
-      fagi=anint((c(2)-divadj)*100d0)/100d0
       if(deps.gt.0.and.sep.eq.1.and.d(3).ne.2) then
+c Discard the .001 dividend added by taxsim before testing brackets.
+         divadj=0d0
+         if(.not.ispuf.and.int(extnd(49)).ne.12.and.
+     &      int(d(101)).ge.1987.and.int(d(101)).ne.2001.and.
+     &      int(d(101)).ne.2002) divadj=.001d0
+         fagi=anint((c(2)-divadj)*100d0)/100d0
          divhy=merge(0d0,.001d0,ispuf)
          cdcy=anint((hy-divhy)*100d0)/100d0
          stepped=int(extnd(88)).eq.1.and.in(law,1984,2016)
@@ -2476,22 +2535,32 @@ c 1989 1Sp c 1 art 10 s 17 and 2016 M1CD line 7
          endif
       endif
 
-c Minn. Stat. 290.06 subd. 3e. In 1984 check the state care
-c credit first. Without ages, depx alone cannot show eligibility.
-      if(in(law,1978,1984).and.txp.gt.0.and.sep.eq.1
-     &   .and.d(3).ne.2
-     &   .and.agevars.and.d(8).ge.1.and.
-     &   (law.ne.1984.or.chcr.eq.0d0)) then
+c Minn. Stat. 290.06 subd. 3e. The child must be 12 or younger, or
+c under 15 in 1984. Without ages, depx alone cannot show that.
+      if(in(law,1978,1984).and.txp.gt.0.and.sep.eq.1.and.d(3).ne.2
+     &   .and.agevars.and.d(8).ge.1) then
          if(ndeplt(merge(15,13,law.eq.1984),d).gt.0.and.
-     &      fagi.le.25000d0) then
-c Check each parent's wages and businesses separately.
-            if(d(85).le.50.and.d(17).eq.d(216).and.
+     &      wcent(cleanfagi(d,c),d).le.25000d0) then
+c One parent has no job or business. Read pay as entered in x, so
+c that the marginal pass cannot end the credit.
+            if(x(11).le.50.and.x(53).eq.0.and.
      &         d(211).eq.0.and.d(212).eq.0) hcred=50d0
-            if(txp.eq.2.and.d(86).le.50.and.d(216).eq.0.and.
+            if(txp.eq.2.and.x(12).le.50.and.x(54).eq.0.and.
      &         d(214).eq.0.and.d(215).eq.0) hcred=50d0
-c The low-income credit fills only the remaining shortfall.
-            credit=credit+max(0d0,hcred-crlow)
          endif
+c The low-income credit fills only the remaining shortfall.
+         hcred=max(0d0,hcred-crlow)
+c In 1984 a family may claim this or the refundable care credit,
+c not both (Laws 1984 ch. 514 art. 2 sec. 11). Take the larger.
+         if(law.eq.1984) then
+            hcred=min(hcred,max(0d0,statax-credit))
+            if(hcred.gt.chcr) then
+               chcr=0d0
+            else
+               hcred=0d0
+            endif
+         endif
+         credit=credit+hcred
       endif
 
 c pcred calculation removed per mrh pointing out it isn't on M1 form.                                                            

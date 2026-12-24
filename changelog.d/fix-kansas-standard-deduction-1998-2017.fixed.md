@@ -1,0 +1,1 @@
+Kansas 1998-2017: add $850 for single filers and heads of household or $700 for married filers per age or blindness box, and from 2002 cap the standard deduction for claimed dependents with unearned income at the larger of $500 and earnings before adding those amounts.

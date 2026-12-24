@@ -154,11 +154,12 @@ c Standard Deduction
         stded = filing(mst,3000.,6000.,4500.,3000.)                             
         if(law.ge.2013.and.law.le.2020)                                         
      &  stded = filing(mst,3000.,7500.,5500.,3750.)                             
-c 2018-20 K-40 Worksheet II applies to claimed dependents with
+c Keep the full amount for 1998-2001. The first verified K-40
+c Worksheet II (2002) limits claimed dependents with
 c income other than earnings. Check dividends, interest, net gains,
 c Schedule E, pensions, taxable unemployment and Social Security
 c separately so losses cannot mask income. Ignore the .001 dividend.
-        if(law.ge.2018.and.d(105).gt.0d0) then
+        if(law.ge.2002.and.d(105).gt.0d0) then
           unearned=max(c(4),d(14),c(6),c(8),d(20),c(78),c(79))
 c K-40 Worksheet II. Nonwage nonprop is unearned. Negative
 c adjustments do not reduce wages or net business earnings.
@@ -173,7 +174,7 @@ c adjustments do not reduce wages or net business earnings.
         stded = aifstd(law)*filing(mst,3500.,8000.,6000.,4000.)
       endif
 c Add the age or blindness amount after any dependent limit.
-      if(law.ge.2018) then
+      if(law.ge.1998) then
         nxstd = int(d(9)+d(10))                                           
 c Separate filers with dependents have mst=4 but retain d(3)=2.
         mstadd=mst

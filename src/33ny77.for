@@ -1646,15 +1646,18 @@ c IT-216 line 12. Each band includes its top.
       elseif(in(law,2000,2005)) then                                                  
 c IT-216 line 13 on New York AGI: 1.10 up to $25,000, down to 1.00
 c at $40,000, 1.00 to $50,000, down to .20 at $65,000. The printed
-c table has the share at the middle of each $200 band. c(176) is
-c line 11, which already has the federal rate.
+c table has the share at the middle of each $200 band. Line 11 is
+c the federal credit before the limit to tax. With option 79 a
+c federal year through 1986 has that in c(53), later years in c(176).
          rinc=agi
          if(int(extnd(88)).eq.1)
      &      rinc=24900d0+200d0*ceiling((agix-25000d0)/200d0)
          percen=1.1d0-.1d0*twn((rinc-25000d0)/15000d0,0d0,1d0)
      &         -.8d0*twn((rinc-50000d0)/15000d0,0d0,1d0)
          if(int(extnd(88)).eq.1) percen=anint(1000d0*percen)/1000d0
-         chcr = c(176)*percen
+         care = c(176)
+         if(int(d(101)).le.1986) care = c(53)
+         chcr = care*percen
       elseif(law.ge.2006) then
 c The form reads its table in cents. The default slope is smooth.
          fcagi=fedagi
@@ -1868,6 +1871,9 @@ c With dependents, d(2) can be head of household on a separate return.
       if(in(law,2006,2017)) then
 c        IT-213 lines 6-8: federal CTC plus additional CTC.
          flin8 = c(81)+c(93)
+c With option 79 a 2021 federal credit is all refundable, and both
+c slots hold the whole of it.
+         if(int(d(101)).eq.2021) flin8 = c(93)
          alin2 = anint(c(2))
 c        Cap the combined credit at the separate-return limit.
 c        Match law87's phaseout, including option 88 rounding.

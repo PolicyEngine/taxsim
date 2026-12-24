@@ -575,7 +575,10 @@ c Filers claimed by others keep their old test.
             endif
             if(foodex.gt.0d0) then
                if(tested.le.agimax(law)) then
-                  fd = 2*food(law)*exemps
+c The 2006 K-40 pays $75 through the first limit, not twice $37.
+                  lowrate=2*food(law)
+                  if(law.eq.2006) lowrate=75
+                  fd=lowrate*exemps
                else if(tested.le.2*agimax(law)) then
                   fd = food(law)*exemps
                endif
@@ -651,9 +654,14 @@ c Keep the old rules for filers claimed on another return.
             nadult=int(d(8))-kids
 c A missing age is no proof that a dependent is an adult.
             if(agevars) nadult=count(d(243:252).ge.18d0)
-c Option 49 can leave dependents out of c(68).
-            if(int(extnd(49)).eq.8) nadult=0
+c With depx alone the reader supplies fictitious ages of ten.
+            if(.not.agevars.and..not.depvars) kids=0
             kids=kids-count(d(243:252).gt.0d0.and.d(243:252).lt.1d0)
+c From 2013 a child must also be claimed on the federal return.
+            if(int(extnd(49)).eq.8) then
+               nadult=0
+               if(law.ge.2013) kids=0
+            endif
          endif
          if(max(d(205),d(206)).ge.minage.or.d(10).gt.0d0.or.
      &      kids.gt.0) foodex=c(68)
@@ -904,7 +912,6 @@ c Earned Income Credit
 c partial refundability of eic is gotten wrong.
 
       earncr = .17*c(59)
-      credit = chcr + fd + earncr
 
 c KS EITC is only partially refundable in 2013+
 c KS Food Sales Tax Credit is non-refundable in 2013+
@@ -912,6 +919,8 @@ c KS Food Sales Tax Credit is non-refundable in 2013+
       ref_eitc = earncr - xnoref_eitc
       statax = max(0.d0, statax - chcr - xnoref_eitc - fd)
       statax = statax - ref_eitc
+c Report only the credits used, including any refundable EIC.
+      credit=taxbc-statax
       rebate=0.d0                                                                          
       return                                                                    
       end                                                                       

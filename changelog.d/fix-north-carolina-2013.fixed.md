@@ -1,1 +1,1 @@
-North Carolina 2013: give the full $2,000 exemption at high incomes, instead of cutting it by the federal phase-out. With option 74, North Carolina's exemptions for 1990-2013 leave out the spouse, as the federal ones do.
+North Carolina 2013: give the full $2,000 exemption at high incomes, instead of cutting it by the federal phase-out. When option 74 removes the spouse's federal exemption (federal years from 1987), leave the spouse out of North Carolina's exemptions for 1990-2013 too.

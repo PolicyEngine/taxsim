@@ -438,7 +438,7 @@ c Where one trial takes the larger deduction, tcalc repeats it as -4.
         ti = ti + untax
       endif  
       agix = max(0.0d0,agi)               
-      if(lawyr.ge.1997.or.int(extnd(88)).eq.1)
+      if(lawyr.ge.1991.or.int(extnd(88)).eq.1)
      &   call phasebase(d,lawyr,phagi,agitol)
 c Itemized Deductions                                                           
 c Charitable contributions                                                      
@@ -690,8 +690,9 @@ c Preserve the indexed thresholds and arithmetic in smooth mode.
       if(in(lawyr,1991,1996).and..not.pepsteps) then
          exmphl =                                                               
      &     filing(mstat,100000.,150000.,125000.,75000.)*xndx/1.143              
-         if (agi.gt.exmphl) then                                                
-           ratio = 0.02*max(0.0d0,(agi-exmphl)/(2500./sepret))                  
+c Use clean AGI for the limit and keep the smooth slope.
+         if(extnd(14).ne.2d0.and.overcent(phagi,exmphl)) then
+           ratio = 0.02*max(0.0d0,(phagi-exmphl)/(2500./sepret))
            amex = max(amex*(1.-ratio),0.0d0)                                    
          endif                                                                  
       elseif(in(lawyr,1991,2017)) then

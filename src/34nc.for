@@ -33,7 +33,7 @@ c other values unchanged
      & stdm(1989:last),stds(1989:last),stdh(1989:last)                          
       dimension ctc95(1995:2017),eicr(2008:2013),
      &chd18(2,6,3),chd22(2,7,3)                                       
-      logical overcent,overlim
+      logical overcent,overlim,in
       double precision hcred,wcred,lcred                                        
       common/xcom/x(55)
       dimension caretab(2,3),ch95(4),chlow(4),chhigh(4),rt14(2014:last)
@@ -346,6 +346,14 @@ c federal year's. Before federal 1989 keep the state year's amount.
               addback = max(0d0,full-2000d0)
               exemp = exn*addback
               if(exn*full.gt.c(83)) exemp = addback*c(83)/full
+c At step 50 the worksheet rounds each federal exemption.
+c Apply the statutory fraction to inflation before that rounding.
+              if(int(extnd(88)).eq.1.and.in(iyr,2007,2009)) then
+                 share=2d0/3d0
+                 if(iyr.eq.2007) share=1d0/3d0
+                 if(c(83).eq.exn*anint(full*share))
+     &              exemp=exn*addback*share
+              endif
            endif
         elseif(law.ge.1995.and.law.le.2013) then                                
 c exemptions with federal AGI less than phaseout (Worksheet A)                  

@@ -32,7 +32,7 @@ taxsimid,year,state,mstat,page,sage,depx,age1,pwages,ltcg,opt1,opt1v,idtl
 # HRS 235-51(f) Above both thresholds, 2678 + .0825*2790.30 + .0725*45000 - 1 = 6169.70
 21,2004,12,1,50,0,0,0,50000,45000,88,1,2
 22,2004,12,1,50,0,0,0,50000,45000,0,0,2
-# HRS 235-51(f) 1354 + .0725*(55334.27-24000) = 3625.73
+# HRS 235-51(f) 1353.60 + .0725*(55334.64-24000) = 3625.36
 23,2007,12,1,50,0,0,0,15000,45000,88,1,2
 24,2007,12,1,50,0,0,0,15000,45000,0,0,2
 # Low wages: income without the gain is under the start, so the start itself decides the tax.

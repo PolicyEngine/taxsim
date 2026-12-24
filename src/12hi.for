@@ -639,25 +639,31 @@ c No nonrefundable credits on this path
       return                                                                    
 
       contains
-c Act 110 (2006). Round the bracket base once, on the full
-c joint amount before returning half to the caller.
+c HRS 235-51, Act 110 (2006), "over $19,200 but not over $24,000".
+c With option 88 start the bracket at its printed dollar amount,
+c rounded on the full joint income. The top of a bracket belongs
+c to it, and the gains limit starts there. The form requires whole
+c dollars, so test those, without the $.001 dividend. The rate
+c still applies to unrounded income.
       subroutine hilook(table,y,ntab,tax)
       implicit double precision (a-h,o-z)
       dimension table(2,ntab)
+      double precision scale,dollar,base,edge
       integer i,n
 
       call look(table,y,ntab,n,tax,1d0,0d0,rt,d)
       if(extnd(88).ne.1d0) return
       scale=1d0
       if(joint) scale=2d0
+      dollar=wdollar(scale*y-agimill(int(d(101)))/stflate(d),d)
       base=0d0
       edge=0d0
       do i=1,ntab-1
-         if(y.lt.table(1,i)) exit
+         if(dollar.le.wdollar(scale*table(1,i),d)) exit
          base=base+(table(1,i)-edge)*table(2,i)/100d0
          edge=table(1,i)
       enddo
-      tax=anint(scale*base+1d-7)/scale+rt*(y-edge)
+      tax=anint(scale*base)/scale+table(2,i)/100d0*(y-edge)
       end subroutine hilook
       end subroutine hitax77
       subroutine hitax(d,c,statax,law)
@@ -1020,24 +1026,30 @@ c      statax=statax-rebate
       return                                                                    
 
       contains
-c Act 110 (2006). Round the bracket base once, on the full
-c joint amount before returning half to the caller.
+c HRS 235-51, Act 110 (2006), "over $19,200 but not over $24,000".
+c With option 88 start the bracket at its printed dollar amount,
+c rounded on the full joint income. The top of a bracket belongs
+c to it, and the gains limit starts there. The form requires whole
+c dollars, so test those, without the $.001 dividend. The rate
+c still applies to unrounded income.
       subroutine hilook(table,y,ntab,tax)
       implicit double precision (a-h,o-z)
       dimension table(2,ntab)
+      double precision scale,dollar,base,edge
       integer i,n
 
       call look(table,y,ntab,n,tax,1d0,0d0,rt,d)
       if(extnd(88).ne.1d0) return
       scale=1d0
       if(joint) scale=2d0
+      dollar=wdollar(scale*y-agimill(int(d(101)))/stflate(d),d)
       base=0d0
       edge=0d0
       do i=1,ntab-1
-         if(y.lt.table(1,i)) exit
+         if(dollar.le.wdollar(scale*table(1,i),d)) exit
          base=base+(table(1,i)-edge)*table(2,i)/100d0
          edge=table(1,i)
       enddo
-      tax=anint(scale*base+1d-7)/scale+rt*(y-edge)
+      tax=anint(scale*base)/scale+table(2,i)/100d0*(y-edge)
       end subroutine hilook
       end subroutine hitax23

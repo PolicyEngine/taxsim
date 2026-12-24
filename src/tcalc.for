@@ -26,7 +26,7 @@ c Use the same qualifying return for both itemization trials.
       if(int(extnd(21)).gt.1) lawst=int(extnd(21))
 c Idaho compares both deductions for these federal years.
       idyears=abs(d(6)).eq.13.and.(
-     &   (lawst.eq.1977.and.in(lawyr,1972,1990)).or.
+     &   (lawst.eq.1977.and.in(lawyr,1977,1978)).or.
      &   (lawst.eq.1979.and.in(lawyr,1979,1986)).or.
      &   (lawst.eq.1987.and.lawyr.le.1987).or.
      &   (lawst.eq.1988.and.in(lawyr,1987,1990)))

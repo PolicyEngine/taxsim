@@ -235,10 +235,10 @@ c Standard deduction
             stded=twn(.16*agi,1700.0d0,2400.0d0)                                  
          else                                                                    
 c IRC 141(b)-(c) as of 1/1/77. With option 79, other federal
-c years can allow smaller exemptions. The joint limits offset
-c that, so they stay.
+c years can allow other exemptions or drop expenses. The joint
+c limits offset that, so they stay.
             nsep=1
-            if(in(iyr,1972,1990)) nsep=sep
+            if(in(iyr,1977,1978)) nsep=sep
             stded=twn(.16*agi,2100.d0/nsep,2800.d0/nsep)
          endif                                                                   
       elseif(near88) then
@@ -360,8 +360,8 @@ c deduction until taxable income is complete.
 c Carry the base return's cent adjustment into the wage probe
 c so the 16 percent slope survives a one-cent increment.
          base=taxinc
-         if(fdiff.ne.0d0.and.any(mtr.eq.[11,85,86]).and.
-     &      i49.ne.11) then
+         if(fdiff.ne.0d0.and.i49.ne.11.and.i49.ne.mtr.and.
+     &      any(mtr.eq.[11,14,17,20,21,85,86])) then
             gross=agi-fdiff
             basic=twn(.16d0*gross,1050d0,1400d0)
             base=max(0d0,gross-max(basic,xitded)-exemp)

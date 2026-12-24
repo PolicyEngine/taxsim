@@ -28,7 +28,8 @@ c Social Security from exempt income. Allow roundoff at exact ties.
       dimension d(255),c(255),tab77(2,3),eicr(2008:2022)                
       dimension tab80(2,3),stxmp(1977:2022,2),xmpd(1977:2022)                   
       dimension   tab83s(2,5),tab83m(2,5),tab03m(2,3),tab03s(2,3),               
-     &tab03h(2,3),tab02h(2,3),tab09m(2,3),tab09s(2,3),tab09h(2,3),               
+     &tab03h(2,3),tab02h(2,3),tab06h(2,3),
+     &tab09m(2,3),tab09s(2,3),tab09h(2,3),
      &tab22s(2,3),tab22m(2,3),tab22h(2,4),tab22hp(3,3)
       integer txp,sep                                                           
       data eicr/11*.035d0,3*.05d0,.05d0/                                              
@@ -48,6 +49,7 @@ c Social Security from exempt income. Allow roundoff at exact ties.
      &          8000.0d0, 2.0d0,20000.0d0, 4.0d0,     1.e20, 6.0d0/             
       data tab03h/                                                              
      &          3750.0d0, 2.0d0,17000.0d0, 4.0d0,     1.e20, 6.0d0/             
+      data tab06h/3500d0,2d0,16000d0,4d0,1d20,6d0/
       data tab02h/                                                              
      &          2000.0d0, 2.75d0,41000.0d0,4.0d0,     1.e20, 6.0d0/             
 c      data tab09s/                                                              
@@ -84,7 +86,7 @@ c Louisiana combines standard deduction and exemptions
       rt=0.                                                                     
       mst=int(d(2))                                                          
 c IT-540 boxes 2 and 5 share the joint table and allowance.
-      if(law.ge.2009.and.mst.eq.4) mst=mstsurv(mst)
+      if(law.ge.2006.and.mst.eq.4) mst=mstsurv(mst)
       sep = 1                                                                   
       if(mst.eq.3.or.mst.eq.6) sep = 2                                          
 c AGI                                                                           
@@ -195,17 +197,19 @@ c 1983-2002 ,hoh
           endif                                                                 
 c 2003+ , hoh                                                                   
           if(law.ge.2003) then                                                  
-           if(law.le.2008)                                                      
-     & call look(tab03h,taxinc,3,n,statax,1.0d00,0.0d0,rt,d)                 
+           if(law.le.2005)
+     & call look(tab03h,taxinc,3,n,statax,1d0,0d0,rt,d)
+           if(law.ge.2006.and.law.le.2008)
+     & call look(tab06h,taxinc,3,n,statax,1d0,0d0,rt,d)
            if(law.ge.2009.and.law.le.2021)
      & call look(tab09h,taxinc,3,n,statax,1.0d00,0.0d0,rt,d)
            if(law.ge.2022)
      & call look(tab22h,taxinc,3,n,statax,1.0d0,0.d0,rt,d)
 c     &  call tplus(tab22hp,taxinc,3,n,statax,1.d0,0.d0,rt,d)
-c From 2009 the fourth dependent straddles the 2% edge.
+c From 2006 the fourth dependent straddles the 2% edge.
            units=d(8)+d(9)+d(10)
            first=4d0
-           if(law.ge.2009) first=3d0
+           if(law.ge.2006) first=3d0
            statax=max(0d0,statax-xmpd(law)*(.02d0*min(3d0,units)
      &       +.03d0*min(1d0,max(0d0,units-first))
      &       +.04d0*max(0d0,units-first-1d0)))
@@ -231,6 +235,14 @@ c credit for child education
      &    (law.ge.1996.and.law.le.1999)).and.d(8).ge.1) then                 
        edcr=25*d(8)                                                          
       endif                                                                     
+c The old head table partly offset the missing K-12 credit.
+c Use ages 5 through 17 where the table or 2006 rate changed.
+c A claimed filer has no dependents under IRC 152(b)(1).
+      if((law.eq.2006.or.(in(law,2007,2008).and.
+     &   (mst.eq.4.or.mst.eq.5.or.mst.eq.7))).and.
+     &   (d(105).le.0d0.or.d(101).lt.2005d0))
+     &   edcr=25d0*min(d(8),dble(count(d(243:252).ge.5d0.and.
+     &                                d(243:252).lt.18d0)))
       if((law.eq.2015.or.law.eq.2016).and.d(8).ge.1) edcr=18*d(8)         
 c 2017+ education credit is no longer available                                 
 c The $18 is for kindergarten through 12th grade (2015 IT-540 line
@@ -266,11 +278,8 @@ c R.S. 47:297.4 includes each limit in the band below it. IT-540
 c takes whole dollars.
         base = wcent(cleanfagi(d,c),d)
         if(int(extnd(88)).gt.0) base=wdollar(cleanfagi(d,c),d)
-        base25 = base
-c To 2008 the brackets above take up to $25 too little from heads,
-c which offsets a small lost credit. Heads keep the old test
-c for the claimed credit.
-        if(law.le.2008.and.(mst.eq.4.or.mst.eq.7)) base = c(2)
+c Preserve the earlier head table and claimed credit together.
+        if(law.lt.2006.and.(mst.eq.4.or.mst.eq.7)) base=c(2)
         iyr = int(d(101))
 c Keep the old credit for separate returns (d(3) is 2 for code 66
 c too), for federal 2021, when the federal credit was refundable,
@@ -279,18 +288,21 @@ c them no dependents, so there is no credit to restore.
         unreduced = law.ge.2006.and.iyr.ne.2021.and.sep.eq.1
      &              .and.d(3).ne.2d0
      &              .and.(d(105).le.0d0.or.iyr.lt.2005)
-        if(.not.unreduced) base25 = base
+        base25 = base
         if(law.eq.2006.and..not.unreduced) base25=c(2)
         if(base25.le.25000d0) then
           chcref = .5*c(53)
           if(unreduced) then
 c Use the credit before the federal tax limit. With option 79
 c and pre-1987 federal law, c(176) is capped and c(53) is not.
-c The state worksheet looks up the rate, c(73), in whole dollars.
+c Law79 saves eligible expenses in c(204), but no rate.
+c Stepped rates start in 1982.
             care = c(53)
             if(iyr.ge.1987) care = c(176)
+            if(in(iyr,1982,1986).and.int(extnd(88)).gt.0)
+     &         care=c(204)*cdccrate(iyr,base,0d0)
             if(iyr.ge.1987.and.int(extnd(88)).gt.0) care = care*
-     &         cdccrate(iyr,wdollar(cleanfagi(d,c),d),0d0)/c(73)
+     &         cdccrate(iyr,base,0d0)/c(73)
             chcref = .5*care
             if(law.eq.2006) chcref = .25*care
           endif

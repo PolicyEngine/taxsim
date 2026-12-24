@@ -380,7 +380,7 @@ c 1) 3% of c(2) or
 c 2) tax calculated on Vermont Taxable Income applicable rate sch       
 c 32 V.S.A. 5822(a)(6): "exceeds $150,000.00". Compare whole cents
 c without the $.001 dividend.
-      if(law.ge.2018.and.
+      if(law.ge.2015.and.
      &   wcent(cleanfagi(d,c),d).gt.150000.d0) then
          amt=max(0d0,.03*c(2)-statax)
          statax=statax+amt

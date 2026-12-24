@@ -252,7 +252,7 @@ c state income tax is an allowable deduction after 1980
 c Only federal 2020 deducted cash gifts in AGI (Form 1040, 10b).
         fedchr=0d0
         if(int(d(101)).eq.2020) fedchr=c(235)
-        gift20=max(0d0,c(23)-fedchr)*(1d0-c(26))
+        gift20=max(0d0,c(23)-fedchr)
         charity=merge(gift20,c(23),law.eq.2020)
         deduc=max(stded+.25d0*charity,xitded)
       endif

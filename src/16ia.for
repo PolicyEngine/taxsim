@@ -40,7 +40,7 @@
       dimension dedbf(2019:2022)
       data dedbf/2*.25d0,.5d0,.75d0/
       integer sep                                                               
-      logical in,dependent,exempt
+      logical in,dependent,exempt,singlecap
       dimension qbifrac(2019:2024)
       data qbifrac/.25,.25,.5,.75,.75,.75/
       data exyr/21*.0898,3*.0853,.0853d0/                                               
@@ -169,6 +169,7 @@ c Iowa retains the 2020 line 10b deduction in federal AGI.
 c federal tax refunds are included in agi, but are not in the program           
       agi = agi - d(22)
 c Iowa doesn't tax Social Security benefits in the same manner as IRS           
+      ssb = 0d0
       pha = 0.                                                                  
       if(sep.eq.1) pha = 25000.                                                 
       if(mst.eq.2) pha = 32000.                                                 
@@ -467,6 +468,27 @@ c Whole cents, rounded once, without the .001 dividend.
         endif
         statax = min(statax,altax)
       endif
+c Section 422.5. A dependent needs the claimant's income.
+      singlecap=mst.eq.1.and.d(105).eq.0d0.and.in(law,2005,2016)
+      if(singlecap.or.(in(law,2007,2017).and.d(9).gt.0d0
+     &   .and.(mst.eq.2.or.mst.eq.4.or.mst.eq.5))) then
+c Replace benefits already taxed through 2013 with the full
+c reportable amount. Include excluded pensions and omit the mill.
+         bump=agimill(int(d(101)))
+         repx=.5d0*min(d(91),max(0d0,c(2)-c(79)-bump
+     &        +.5d0*d(91)-pha))
+         exinc=wcent(agi+penexc-ssb+repx-bump,d)
+         if(singlecap) then
+            threshold=exy(law,1)
+            if(d(205).ge.65.and.law.ge.2007) then
+               threshold=18000d0
+               if(law.ge.2009) threshold=24000d0
+            endif
+         else
+c IA 6251 excuses exempt returns, even with tax preferences.
+            exempt=exinc.le.subtr
+         endif
+      endif
 c Iowa AMT (Alternative Minimum Tax)
       alty=0d0
       if(law.eq.1982) then
@@ -489,6 +511,7 @@ c A federal standard trial has c(34) but no reduction here.
             exclnt = max(0.0d0,alt1(mst)-0.25*(alminy-alt2(mst)))
          endif
          alty=max(0d0,rat(law)*(alminy-exclnt)-statax)
+         if(exempt) alty=0d0
          statax=statax+alty
       endif
       taxbc=statax
@@ -706,6 +729,9 @@ c tax reduction.
       dependent=d(105).gt.0.and.law.ge.2018
       if(dependent) then
          if(agi.lt.5000d0) statax=0d0
+      else if(singlecap) then
+c Cap regular and minimum tax together before refundable credits.
+         statax=min(statax,max(0d0,exinc-threshold))
       else if(mst.eq.1.and.(law.ge.2017.or.mrh.eq.1)) then
          repssb = 0.d0
          if(d(91).gt.0.d0) then

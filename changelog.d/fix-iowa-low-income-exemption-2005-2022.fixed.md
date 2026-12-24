@@ -1,0 +1,1 @@
+Iowa: limit single filers’ tax to income above the exemption from 2005, raise it at age 65 to $18,000 in 2007 and $24,000 in 2009, and exempt eligible older couples, heads of household and surviving spouses from minimum tax in 2007–17.

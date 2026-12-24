@@ -2027,7 +2027,9 @@ c and 2.5% of AGI for itemizers age 65 or older (Form 6251).
       endif
 c M1M counts current gifts only (2012 Schedule A lines 16-17).
       giftsub=0d0
-      if(in(law,1999,2012).and.c(26).eq.0d0.and.stded.gt.xitded) then
+c A zero standard deduction still counts as a standard election.
+      if(in(law,1999,2012).and.c(26).eq.0d0.and.
+     &   (exact.or.stded.gt.xitded)) then
          current = min(c(22),d(59))
          if(i49.eq.59) current = 0d0
          gifts = c(21)+current
@@ -2038,7 +2040,7 @@ c up to 50% of AGI and 30% for property (IRC 170(b)).
             prop = max(0d0,given(59))
             if(i49.eq.58) cash = 0d0
             if(i49.eq.59) prop = 0d0
-            giftagi = max(0d0,c(2))
+            giftagi = max(0d0,cleanfagi(d,c))
             gifts = max(gifts,min(.5d0*giftagi,
      &              cash+min(.3d0*giftagi,prop)))
          endif

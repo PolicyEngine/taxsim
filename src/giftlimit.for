@@ -39,8 +39,8 @@ c limit. nlaw restores the gift that option 49 leaves out.
 c Is x more than y, with each rounded to the nearest cent?
       logical function overcent(x,y)
       implicit none
-      double precision x,y
-      overcent=anint(x*100d0+1d-4).gt.anint(y*100d0+1d-4)
+      double precision x,y,rndup
+      overcent=anint(100d0*rndup(x)).gt.anint(100d0*rndup(y))
       end
 
 c CARES Act Sec. 2205 and CAA 2021 Div. EE Sec. 213.

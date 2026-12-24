@@ -2541,11 +2541,11 @@ c under 15 in 1984. Without ages, depx alone cannot show that.
      &   .and.agevars.and.d(8).ge.1) then
          if(ndeplt(merge(15,13,law.eq.1984),d).gt.0.and.
      &      wcent(cleanfagi(d,c),d).le.25000d0) then
-c One parent has no job or business. Read pay as entered in x, so
-c that the marginal pass cannot end the credit.
-            if(x(11).le.50.and.x(53).eq.0.and.
+c Use current earnings so the marginal pass can end eligibility.
+c d(17) includes both spouses. d(216) is the spouse's share.
+            if(d(85).eq.0.and.d(17).eq.d(216).and.
      &         d(211).eq.0.and.d(212).eq.0) hcred=50d0
-            if(txp.eq.2.and.x(12).le.50.and.x(54).eq.0.and.
+            if(txp.eq.2.and.d(86).eq.0.and.d(216).eq.0.and.
      &         d(214).eq.0.and.d(215).eq.0) hcred=50d0
          endif
 c The low-income credit fills only the remaining shortfall.

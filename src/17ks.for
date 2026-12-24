@@ -504,27 +504,31 @@ c            pcred=max(0.0d0,min(490.0d0,int(pr1/10)*10.)-claw)
             pcred=max(0.0d0,min(490.0d0,pr1)-claw)                              
 c            if(pcred.lt.5.) pcred=0.                                           
          endif                  
-c Homestead refund                                                              
-      else if(law.eq.1996.or.law.eq.1995.and.d(159).le.17200.)then           
-         pr1=d51+.15*d(160)
-         if(d(159).le.3400.) then                                            
-c K.S.A. 79-4509 counts at most $600 of tax and rent.
-c The older $590 cap above $3,400 makes the refund drop by $10
-c plus the claw. K.S.A. 79-4508 has no such step: see 1997
-c Session Laws, ch. 41, sec. 17, for the 1979-96 schedule.
-            pcred = min(600d0,pr1)
-         else if(d(159).gt.3400) then                                        
-            if(d(159).le.4200.) then                                         
-               claw =max(0.0d0,(d(159)-3400.)*.02)                           
-            else if(d(159).gt.4200.and.d(159).le.4600.)  then             
-               claw = 16.+ max(0.0d0,(d(159)-4200)*.04)                      
-            else                                                                
-               claw = 32.+ max(0.0d0,(d(159)-4600)*.045)                     
-            endif                                                               
-c            pcred=max(0.0d0,min(590.0d0,int(pr1/10)*10.)-claw)                 
-            pcred=max(0.0d0,min(590.0d0,pr1)-claw)                              
-c            if(pcred.lt.5.) pcred=0.                                           
-         endif               
+      else if(in(law,1995,1996)) then
+c Remove the rate dividend before rounding household income.
+         rawhy=d(159)-armill(d)
+         hycent=wcent(rawhy,d)
+         hhy=hycent
+         if(int(extnd(88)).gt.0) hhy=wdollar(rawhy,d)
+         pr1=d51+.15d0*d(160)
+c K.S.A. 79-4509 caps the combined claim before the reduction.
+c See 1997 Session Laws, ch. 41, sec. 17 for 79-4508.
+         if(hhy.le.3500d0) then
+            claw=.01d0*max(0d0,hhy-3000d0)
+            pcred=max(0d0,min(600d0,pr1)-claw)
+c Send half cents up at output without losing the rate slope.
+            if(pcred.gt.0d0) pcred=rndup(pcred)
+c Keep the existing higher bands on their cents basis.
+         else if(law.eq.1996.or.hycent.le.17200d0) then
+            if(hycent.le.4200d0) then
+               claw=(hycent-3400d0)*.02d0
+            else if(hycent.le.4600d0) then
+               claw=16d0+(hycent-4200d0)*.04d0
+            else
+               claw=32d0+(hycent-4600d0)*.045d0
+            endif
+            pcred=max(0d0,min(590d0,pr1)-claw)
+         endif
       else if(in(law,1997,2004)) then
          ptax=min(600d0,d51+.2d0*d(160))
          if(hy.lt.prop(law)) pcred=ptax*tablki(hom98,23,hy,d)
@@ -549,7 +553,11 @@ c 1998_S_Min_ATX_0203.pdf#page=9
 c Count the filer even if claimed elsewhere. Drop the .001 dividend
 c from household income when testing the inclusive $13,000 ceiling.
             others=txp+d(8)-1d0
-            hhy=dnint(100d0*d(159))/100d0
+            if(in(law,1995,1996)) then
+               hhy=hycent
+            else
+               hhy=dnint(100d0*d(159))/100d0
+            endif
             if(hhy.lt.5000d0) then
                gcred=40d0+30d0*others
             else if(hhy.lt.10000d0) then

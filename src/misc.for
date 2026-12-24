@@ -759,13 +759,40 @@ c removed. nlaw restored option 49's input before calling statax.
 
 c Income in the return's own whole cents, for a test against a limit.
 c d and the limits are in the last law year's dollars, so a projected
-c year is put back first. An exact half cent rounds up. The caller
-c leaves out TAXSIM's $.001 dividend.
+c year is put back first. The caller leaves out TAXSIM's $.001
+c dividend.
       double precision function wcent(x,d)
       implicit double precision(a-h,o-z)
       dimension d(255)
       flate=stflate(d)
-      wcent=anint(x*flate*100d0+1d-4)/100d0/flate
+      wcent=anint(100d0*rndup(x*flate))/100d0/flate
+      end
+
+c The same for a form in whole dollars. Round once, straight from the
+c unrounded income. Half a dollar rounds up.
+      double precision function wdollar(x,d)
+      implicit double precision(a-h,o-z)
+      dimension d(255)
+      flate=stflate(d)
+      wdollar=anint(rndup(x*flate))/flate
+      end
+
+c y dollars plus an allowance for lost digits, so that an exact half
+c cent or dollar rounds up. Half of self-employment tax can end a real
+c income within 25d-10 dollars of a half cent (2d-11 in 2011 and
+c 2012), and with taxable Social Security within 125d-12. So allow no more than 4 epsilons of the
+c inputs, or of y if that is more, and never over a ten-thousandth of
+c a cent. Federal AGI can lose 3.4 epsilons. Rent isn't income, and
+c transfers count only through y.
+      double precision function rndup(y)
+      implicit double precision(a-h,o-z)
+      logical isexe,agevars,depvars,ispuf
+      common/comexe/isexe,agevars,depvars,ispuf
+      common/xcom/x(55)
+      scale=abs(y)
+      if(.not.ispuf) scale=max(scale,sum(abs(x(11:21)))+
+     &   sum(abs(x(28:32)))+abs(x(35))+abs(x(36))+abs(x(53))+abs(x(54)))
+      rndup=y+min(1d-6,4d0*epsilon(1d0)*scale)
       end
 
 c Income to look up in a tablki table whose bands include their tops.
@@ -785,9 +812,9 @@ c is exact. A projected limit rounds to the same unit as the income.
       if(int(extnd(88)).gt.0) step=unit
       if(unit.eq.0d0) step=1d0
       if(unit.eq.0d0.and.int(extnd(88)).le.0) then
-         y=aint(clean*flate+1d-6)
+         y=aint(rndup(clean*flate))
       else
-         y=anint((clean*flate+1d-6)/step)
+         y=anint(rndup(clean*flate)/step)
       endif
       edge=(y-.5001d0)*step/flate
       bandtop=x

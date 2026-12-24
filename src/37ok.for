@@ -187,7 +187,7 @@ c Form 511 rounds federal AGI to whole dollars.
       flate=stflate(d)
       base=cleanfagi(d,c)
       fagi=wcent(base,d)
-      if(int(extnd(88)).gt.0) fagi=anint(base*flate+1d-6)/flate
+      if(int(extnd(88)).gt.0) fagi=wdollar(base,d)
       sep = 1                                                                   
       if(mst.eq.3.or.mst.eq.6) sep = 2                                          
       rt=0.                                                                     
@@ -526,7 +526,11 @@ c  Credit for property tax relief
 c OK total gross household income includes federal EIC                          
       hhy=max(0d0,hy+c(59)-eicdiv()/flate+hloss)
       tested=wcent(hhy,d)
-      if(int(extnd(88)).gt.0) tested=rounded
+      if(int(extnd(88)).gt.0) tested=wdollar(hhy,d)
+c The form's EIC line may include Oklahoma's 5%, which hhy leaves
+c out. With an EIC both sums must be within the limit.
+      if(rounded.ge.0d0) tested=max(rounded,
+     &   merge(tested,0d0,1.05d0*c(59)*flate.ge.0.5d0))
 c Form 538-H uses property taxes paid above 1% of income.
       if(tested.le.ymax(law).and.
      &   (d(9).gt.0.or.d(10).gt.0))
@@ -660,7 +664,7 @@ c dollars against cancellation, including in the balance.
 
       subroutine oktax(d,c,statax,law)
       implicit double precision(a-h,o-z)
-      double precision d(255),c(255),lines(11),mill
+      double precision d(255),c(255),lines(10),mill
       logical isexe,agevars,depvars,ispuf
       common/comexe/isexe,agevars,depvars,ispuf
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
@@ -674,26 +678,32 @@ c self-employment loss can't offset the other's profit.
      &     +max(0d0,-d(79))
      &     +min(sum(max(0d0,d(211:215))),
      &          sum(max(0d0,-d(211:215))))
-c Round each line in the requested year only for eligibility.
-      rounded=0d0
-      if(int(extnd(88)).gt.0) then
+c With option 88 round each line of Form 538-H, then add. No line
+c is negative. The limit is $12,000 in 2026 too, so a projected
+c year adds its own dollars. Through 2012 the form counts the
+c prior year's EIC, which isn't an input: keep the rounded total.
+      rounded=-1d0
+      if(int(extnd(88)).gt.0.and.law.ge.2013) then
          flate=stflate(d)
-         mill=0d0
-         if(.not.ispuf) mill=.001d0/flate
-         lines(1)=d(11)                ! Wages
-         lines(2)=d(14)+(d(12)-mill)  ! Interest and dividends
-         lines(3)=d(91)                ! Social Security
-         lines(4)=d(20)                ! Pensions
-         lines(5)=d(82)                ! Unemployment
-         lines(6)=d(19)+d(23)         ! Other income
-         lines(7)=d(41)                ! Public assistance
-         lines(8)=max(0d0,d(68)+d(70)) ! Gains
-         lines(9)=max(0d0,d(79))       ! Rental income
-         lines(10)=c(59)              ! Federal EIC
-c Keep the same loss floors in the business balance.
-         lines(11)=d(159)-mill+hloss-sum(lines(1:9))
-         lines=lines*flate
-         rounded=sum(anint(lines+sign(1d-7,lines)))/flate
+         mill=merge(0d0,.001d0,ispuf)/flate
+         lines(1)=sum(max(0d0,d(85:86)))             ! Wages
+         lines(2)=max(0d0,d(14))+max(0d0,d(12)-mill) ! Int. and div.
+         lines(3)=d(91)                              ! Soc. Security
+         lines(4)=d(20)                              ! Pensions
+         lines(5)=d(82)                              ! Unemployment
+         lines(6)=c(59)                              ! Federal EIC
+         lines(7)=d(41)                              ! Nontaxable
+c Line 11: rent, partnerships and gains, with S corporations as
+c in okincome. Line 12: business and farm. Line 13: other.
+         lines(8)=max(0d0,d(79))+max(0d0,d(213))
+     &           +max(0d0,d(68)+d(70))
+         lines(9)=sum(max(0d0,d([211,212,214,215])))
+     &           +max(0d0,d(17)-d(216))+max(0d0,d(216))
+         lines(10)=max(0d0,d(21))
+         rounded=0d0
+         do i=1,size(lines)
+            rounded=rounded+anint(rndup(lines(i)*flate))
+         enddo
       endif
       if(law.le.2021) then
          call oktax77(d,c,statax,law,hloss,rounded)
@@ -748,7 +758,7 @@ c Form 511 rounds federal AGI to whole dollars.
       flate=stflate(d)
       base=cleanfagi(d,c)
       fagi=wcent(base,d)
-      if(int(extnd(88)).gt.0) fagi=anint(base*flate+1d-6)/flate
+      if(int(extnd(88)).gt.0) fagi=wdollar(base,d)
       sep = 1                                                                   
       if(mst.eq.3.or.mst.eq.6) sep = 2                                          
       rt=0.                                                                     
@@ -846,7 +856,11 @@ c  Credit for property tax relief
       pcred=0.                                                                  
       hhy=max(0d0,hy+c(59)-eicdiv()/flate+hloss)
       tested=wcent(hhy,d)
-      if(int(extnd(88)).gt.0) tested=rounded
+      if(int(extnd(88)).gt.0) tested=wdollar(hhy,d)
+c The form's EIC line may include Oklahoma's 5%, which hhy leaves
+c out. With an EIC both sums must be within the limit.
+      if(rounded.ge.0d0) tested=max(rounded,
+     &   merge(tested,0d0,1.05d0*c(59)*flate.ge.0.5d0))
 c Form 538-H uses property taxes paid above 1% of income.
       if(tested.le.12000.and.
      &   (d(9).gt.0.or.d(10).gt.0))

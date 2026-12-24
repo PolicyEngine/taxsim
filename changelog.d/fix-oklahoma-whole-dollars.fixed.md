@@ -1,1 +1,1 @@
-Oklahoma with option 88 or 30: round each line of household income to whole dollars before testing the sales and property tax relief limits. Default results don't change.
+Oklahoma with option 88 or 30: from 2013, round each line of household income to whole dollars before testing the $12,000 limit for property tax relief. No line is negative, and `nonprop` counts. Default results don't change.

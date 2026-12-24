@@ -630,7 +630,7 @@ c subtraction? Test whole cents. Form 1 enters whole dollars, so
 c option 88 rounds first, with a half dollar going up. Projected
 c years round the return's own dollars.
       implicit none
-      double precision d(255),fagi,agimax,test,flate,stflate
+      double precision d(255),fagi,agimax,test,flate,stflate,rndup
       double precision xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
@@ -639,9 +639,9 @@ c years round the return's own dollars.
       flate=stflate(d)
 c Round once, straight to cents or to dollars.
       if(int(extnd(88)).eq.1) then
-         test=anint(fagi*flate+1d-6)
+         test=anint(rndup(fagi*flate))
       else
-         test=anint(fagi*flate*100d0+1d-4)/100d0
+         test=anint(100d0*rndup(fagi*flate))/100d0
       endif
       wiretlow=overcent(agimax*flate,test)
       end

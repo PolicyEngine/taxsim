@@ -480,9 +480,20 @@ c The legacy return has already set taxinc in /calc/.
 
       subroutine wilegacy(law,m,y,d,form,tax,rt)
 c Form 1 brackets in single (including heads), joint, separate order.
+c 2000-08: Legislative Fiscal Bureau, Informational Paper 2,
+c January 2009, Table 12.
       implicit double precision(a-h,o-z)
-      dimension d(255),tab(3,5),tops(4,3,2009:2022)
+      dimension d(255),tab(3,5),tops(4,3,2000:2022)
       data tops/
+     & 7790,15590,116890,0,10390,20780,155850,0,5200,10390,77930,0,
+     & 8060,16130,116330,0,10750,21500,155100,0,5380,10750,77550,0,
+     & 8280,16560,124200,0,11040,22080,165600,0,5520,11040,82800,0,
+     & 8430,16860,126420,0,11240,22480,168560,0,5620,11240,84280,0,
+     & 8610,17220,129150,0,11480,22960,172200,0,5740,11480,86100,0,
+     & 8840,17680,132580,0,11780,23570,176770,0,5890,11780,88390,0,
+     & 9160,18320,137410,0,12210,24430,183210,0,6110,12210,91600,0,
+     & 9510,19020,142650,0,12680,25360,190210,0,6340,12680,95100,0,
+     & 9700,19400,145460,0,12930,25860,193950,0,6470,12930,96980,0,
      & 10220,20440,153280,225000,13620,27250,
      & 204370,300000,6810,13620,102190,150000,
      & 10070,20130,151000,221660,13420,26850,
@@ -502,7 +513,10 @@ c Form 1 brackets in single (including heads), joint, separate order.
      & 12120,24250,266930,0,16160,32330,355910,0,8080,16160,177960,0,
      & 12760,25520,280950,0,17010,34030,374600,0,8510,17010,187300,0/
       n=4
-      if(law.le.2012) then
+      if(law.le.2008) then
+         tab(2,1:4)=(/4.6d0,6.15d0,6.5d0,6.75d0/)
+         if(law.eq.2000) tab(2,1:4)=(/4.73d0,6.33d0,6.55d0,6.75d0/)
+      else if(law.le.2012) then
          n=5
          tab(2,:)=(/4.6d0,6.15d0,6.5d0,6.75d0,7.75d0/)
       else if(law.le.2018) then
@@ -570,6 +584,9 @@ c Keep the filed return's AGI and benefits for the care credit.
       c(232)=c(2)
       c(233)=c(79)
       c(234)=c(218)
+c Keep its medical deduction for the 1981-85 minimum tax. No state
+c reads the federal payment that was in 225.
+      c(225)=c(230)
       if(c(226).le.0d0) return
 c These are federal rules, so option 79 doesn't move their year.
       lawf=int(d(101))

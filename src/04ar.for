@@ -632,9 +632,12 @@ c Separate filing allowed
           endif
           taxcmb=taxh+taxw
 c A couple must file a joint return if one spouse's total income is
-c negative (booklets, status 4). That is before the exemption.
-          if(.not.halves.and.min(wcent(agih-bump/2+penexh,d),
-     &       wcent(agiw-bump/2+penexs,d)).lt.0d0) taxcmb=1d20
+c negative (booklets, status 4). That is before the exemption and
+c the adjustments, which splitagi halves. A negative nonprop may be
+c a loss or an adjustment, so it closes no columns.
+          back=.5d0*(d(26)+d(124)+d(62)+c(14)+max(0d0,-d(21)))-bump/2
+          if(.not.halves.and.min(wcent(agih+back+penexh,d),
+     &       wcent(agiw+back+penexs,d)).lt.0d0) taxcmb=1d20
           atcqih=atcqif(taxinh,baseh,law)
           atcqiw=atcqif(taxinw,basew,law)
       else

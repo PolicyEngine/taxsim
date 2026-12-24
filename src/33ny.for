@@ -759,6 +759,8 @@ c Household Credit
       logical oldt,olds,in,exact,usetab
       double precision nytable,rdol,hhcredny
       rdol(v)=anint(anint(100d0*v)/100d0)
+c Whole dollars straight from the amount, not by way of cents.
+      rone(v)=sign(anint(rndup(abs(v))),v)
 
 c nlaw restores the input that option 49 omitted federally.
       fed(i)=merge(0d0,q(i),i.eq.int(extnd(49)))
@@ -1004,6 +1006,7 @@ c married filing separately - filing status 1 and 3").
       if(int(extnd(88)).eq.1) then
          if(d(105).gt.0) then
             ragi=stateagi
+            rcare=stateagi
             rtaxi=max(0d0,ragi-deduc-anint(exemp))
             usetab=ragi.le.107650d0.and.rtaxi.lt.65000d0
          else
@@ -1023,6 +1026,12 @@ c joint column.
             rpen=0d0
          endif
          ragi=rc2-rpen-rdol(refund)
+c The same lines for the child care credit, each rounded once.
+         rcare=rone(d(11))+rone(d(14))+rone(c(4))+rone(schc)+
+     &       rone(c(6))+rone(p20)+rone(p72)+rone(c(8))+rone(c(78))+
+     &       rone(c(79))+rone(frest)-rone(c(17))+rone(c(235))
+         if(penex.gt.0d0)
+     &      rcare=rcare-rone(penex-c(79))-rone(c(79))
          rc2x=max(0d0,rc2)
          rgifts=nygift(c(23),rc2x,law)
          call nysalt(d,c,rbase,rtax)
@@ -1142,7 +1151,7 @@ c The table jumps at multiples of $5,000, which end their bands.
 c With option 88 use whole-dollar income, as on the form.
       agix=wcent(agi-agimill(int(d(101))),d)
       if(int(extnd(88)).eq.1) then
-         agix=ragi
+         agix=rcare
          percen=pnycdc(agix)
       endif
       if(mod(agix,5000d0).eq.0d0) percen=pnycdc(agix-1d-6)

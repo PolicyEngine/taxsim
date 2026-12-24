@@ -764,18 +764,14 @@ c Total income is before the adjustments that agi takes.
               tot(1)=agi+back
               tot(2)=0d0
            endif                                                                
-c The act doesn't say whether one spouse's negative total counts
-c against the other's on a joint return. cap leaves it out and
-c capj counts it. Without a negative total they are the same.
+c The credit is each taxpayer's own, so the cap is the credit on his
+c or her own total income. On a joint return the act doesn't say in
+c so many words that the other's loss stays out of it (#1199).
            cap=0d0
-           capj=0d0
            do i=1,2
               earned=min(pay(i),tot(i))
               if(wcent(earned,d).gt.400d0)
      &           cap=cap+min(50d0,.00125d0*earned)
-              earned=min(earned,tot(i)+tot(3-i))
-              if(wcent(earned,d).gt.400d0)
-     &           capj=capj+min(50d0,.00125d0*earned)
            enddo
 c 4% of social security tax, not 2%, with gross income within
 c $11,400 or $16,200, the couple's together. Gross income leaves out
@@ -785,14 +781,8 @@ c (2002 booklet, sections 8 and J).
            if(c(6).gt.0) gross=gross+max(0d0,d(68)+d(70)-capgn)
            top=16200d0
            if(mst.eq.1) top=11400d0
-           if(wcent(gross,d).le.top) then
-              cap=2*cap
-              capj=2*capj
-           endif                                                                
-c The older credit stands if it is between the two. With a pension
-c it came on top of the exemption, so it is no guide.
-           work=max(capj,min(cap,work))
-           if(pendis.gt.0d0) work=cap
+           work=cap
+           if(wcent(gross,d).le.top) work=2*cap
         endif                                                                   
       endif
 c Compare the regular tax less the credit. staxbc is the tax before

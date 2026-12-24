@@ -266,7 +266,8 @@ c Large offsetting inputs must not hide a real $0.001 increase.
       arrelief=0d0
 c AR1000F: "Round all amounts to the nearest dollar".
       if(int(extnd(88)).eq.1) base=anint(rndup(base))
-      if(base.lt.1d0) return
+c The credit needs $1 of net income, in cents or whole dollars.
+      if(anint(100*rndup(base))/100.lt.1d0) return
       excess=max(0d0,base-icrda(4,m,law))
 c TAXSIM's ceil leaves fractional steps intact unless option 88=1.
       steps=excess/icrda(3,m,law)
@@ -630,6 +631,10 @@ c Separate filing allowed
              taxw=artable(tab(:,:,law),n,law,basew,taxtol)
           endif
           taxcmb=taxh+taxw
+c A couple must file a joint return if one spouse's total income is
+c negative (booklets, status 4). That is before the exemption.
+          if(.not.halves.and.min(wcent(agih-bump/2+penexh,d),
+     &       wcent(agiw-bump/2+penexs,d)).lt.0d0) taxcmb=1d20
           atcqih=atcqif(taxinh,baseh,law)
           atcqiw=atcqif(taxinw,basew,law)
       else

@@ -42,10 +42,8 @@ taxsimid,year,state,mstat,page,sage,depx,age1,age2,pwages,swages,psemp,ssemp,pbu
 220,2002,4,2,40,40,0,0,0,40000,50000,-10000,0,0,0,0,0,0,0,0,0,0,0,0,0,2,0,0
 221,2002,4,2,40,40,0,0,0,40000,50000,-10000,0,0,0,0,0,0,0,0,0,0,0,88,1,2,0,0
 222,2002,4,2,40,40,0,0,0,50000,40000,0,-10000,0,0,0,0,0,0,0,0,0,0,0,0,2,0,0
-# A spouse whose total income is below zero. No text read says whether that counts
-# against the other's on a joint return: $37.50 if it does, $50 if not. The older
-# credit nets psemp and ssemp with the wages of one earner, so it is $37.50 and
-# stays: 1098 - 40 - 37.50 = 1020.50.
+# A spouse whose total income is below zero. The credit is each taxpayer's own, so the
+# loss doesn't lower the other's (#1199): 1098 - 40 - 50 = 1008.
 228,2002,4,2,40,40,0,0,0,60000,0,0,-30000,0,0,0,0,0,0,0,0,0,0,0,0,2,0,0
 # Row 179 with the profit in another field, for each spouse.
 223,2002,4,2,40,40,0,0,0,0,30000,0,0,0,0,30000,0,0,0,0,0,0,0,0,0,2,0,0
@@ -144,3 +142,10 @@ taxsimid,year,state,mstat,page,sage,depx,age1,age2,pwages,swages,psemp,ssemp,pbu
 # $100 when each total stands alone: 147 - 40 - 100 = 7. If the loss counted against it,
 # the credit would be smaller. No text read settles that.
 277,2002,4,2,62,40,0,0,0,0,40000,0,0,-30000,0,0,0,0,0,0,0,12000,8500,0,0,2,0,0
+# No pension. One spouse has a total of $40,000 and the other of -$23,800. $16,200 less
+# $8,900 is $7,300: 33 + 82.50 + 24.50 = 140. At 4% the first has a credit of $100, and
+# the other none: 140 - 40 - 100 = 0. Then option 88, other wages, and changed over.
+278,2002,4,2,40,40,0,0,0,40000,40000,0,-63800,0,0,0,0,0,0,0,0,0,8900,0,0,2,0,0
+279,2002,4,2,40,40,0,0,0,40000,40000,0,-63800,0,0,0,0,0,0,0,0,0,8900,88,1,2,0,0
+280,2002,4,2,40,40,0,0,0,40000,32000,0,-55800,0,0,0,0,0,0,0,0,0,8900,0,0,2,0,0
+281,2002,4,2,40,40,0,0,0,32000,40000,-55800,0,0,0,0,0,0,0,0,0,0,8900,88,1,2,0,0

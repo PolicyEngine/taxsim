@@ -12,7 +12,7 @@ c
       subroutine law87(d,lawyr)                                              
       implicit double precision (A-H,O-Z)                                       
       parameter(last=2024)
-      logical amt0102,pepsteps,careprobe,overcent
+      logical amt0102,pepsteps,careprobe,overcent,odleft
       common/amtsepa/amtadd
       common/mtrstep/fdiff,mtr
       integer mpep
@@ -419,9 +419,11 @@ c Option 86 supplies fixed benefits on separate returns.
      &+ prent*abs(max(d(73),-25000.0d0/sepret))/(50000.0d0/sepret)           
 c Wages that use up the Social Security base of self-employment
 c income cut that tax by 12.4%, and half of it was deductible.
+c Use the primary SE tax after Schedule SE applies its $400 floor.
       dagise=0d0
       room=ssmax(lawyr)-max(0d0,d(85))
-      if(lawyr.ge.2018.and.room.gt.0d0.and.senett.gt.room.and.
+      if(lawyr.ge.2018.and.room.gt.0d0.and.
+     &   seficap.gt.0d0.and.senett.gt.room.and.
      &   extnd(87).le.0d0) dagise=.062d0*dagidw
       dagidw=dagidw+dagise
 c 2020 CARES has $10200 unemployment exemption for a taxpayer(and spouse) if mod
@@ -796,6 +798,7 @@ c tied itemization trials.
       endif
       taxinc = taxin1
       qbislope=1d0
+      qbise=0d0
       ptded = 0.d0                                                             
 c 2018+ pass-through income qualifies for 20% deduction                         
 c income after fica and phaseout for sstb + scorp only
@@ -827,6 +830,7 @@ c Below it a smaller SE tax deduction adds 20% of itself.
         if(ptlim.gt.0d0.and.overcent(5d0*ptded,5d0*ptlim)) then
            qbislope=.8d0
         else if(ptded.gt.0d0) then
+           qbise=.2d0*dagise
            dagise=.8d0*dagise
         endif
         ptded  =max(0.d0,min(ptded,ptlim))
@@ -1511,17 +1515,20 @@ c Form 2441 uses the smaller earned income on a joint return.
 c For the rate, only the primary earner's wages increase.
       careprobe=lawyr.lt.1998.or.lawyr.ge.2018.or.
      &          int(extnd(88)).eq.1
+c Probe one cent locally, keeping the dollar for printed steps.
+      carestep=1d0
+      if(lawyr.ge.2018.and.int(extnd(88)).ne.1) carestep=.01d0
       if(careprobe) then
          if(mstat.eq.2) then
-            careup=max(0d0,min(careup,earnh+1d0,earnw))
+            careup=max(0d0,min(careup,earnh+carestep,earnw))
          else
-            careup=max(0d0,min(careup,careinc+1d0))
+            careup=max(0d0,min(careup,careinc+carestep))
          endif
       endif
       chr = 0.                                                                  
       if(lawyr.eq.2021.or.int(extnd(88)).eq.1) then
          chr=cdccrate(lawyr,phagi,agitol)
-         careup=careup*cdccrate(lawyr,phagi+dagidw,agitol)
+         careup=careup*cdccrate(lawyr,phagi+carestep*dagidw,agitol)
       else if(lawyr.lt.1998) then
 c Exclude the CSV dividend adjustment from the table comparison.
          careagi=agi-eicdiv()
@@ -1533,7 +1540,8 @@ c Exclude the CSV dividend adjustment from the table comparison.
         chr = .01*max(20.0d0,30.-max((agi-10000.)/2000.,0.0d0))                 
       else
         chr = .01*max(20.0d0,35.-max((agi-15000.)/2000.,0.0d0))                 
-        if(careprobe) careup=careup*cdccrate(lawyr,phagi+dagidw,agitol)
+        if(careprobe) careup=careup*cdccrate(lawyr,
+     &                    phagi+carestep*dagidw,agitol)
       endif
 c 2021 chcr is refundable       
       chcr = chr*child
@@ -1567,6 +1575,7 @@ c Account for both 2021 ramps and option 88 steps.
 c Leave out the dividend marker, as careup does.
          if(lawyr.ge.2018) carenow=child*cdccrate(lawyr,phagi,agitol)
          rchild=100d0*max(0d0,1d0-extnd(57))*(carenow-careup)
+     &          /carestep
          pchild=0d0
          if(rchild.ne.0d0) pchild=1d0
       endif
@@ -1953,7 +1962,10 @@ c The slope follows regular taxable income even under AMT.
      &         5d0*dagidw*.02d0*exema*xmp/(2500d0/sepret)
          endif
       endif
-      if(lawyr.eq.2021) then 
+c Only unused credit can absorb tax on the next cent of wages.
+      odleft=.false.
+      if(lawyr.eq.2021) then
+         odleft=odcred.gt.avail
          odcred=min(avail,odcred)
          avail=avail-odcred
        endif                                           
@@ -2038,6 +2050,23 @@ c The credit limit can put tax on the AMT schedule without AMT.
             endif                                                               
           endif                                                                 
          endif                                                                  
+c Form 6251 deducts QBI before phasing out the exemption.
+         if(lawyr.ge.2018) then
+            reginc=dagidw+ddeddw
+            dqbi=(1d0-qbislope)*reginc+qbise
+            ralm=ralm-coeff*100d0*almrat*dqbi
+c Regular ordinary income sets the room in each gains band.
+            if(ltg.gt.0d0.and.alminc.ge.ltg.and.
+     &         .not.overcent(ltg,taxin3)) then
+               shift=reginc-dqbi
+               if(overcent(brac15,schd7).and.
+     &            .not.overcent(brac15,schd7+almcg))
+     &            ralm=ralm+100d0*(cgrate-cgrat1)*shift
+               if(overcent(topbrk,schd7).and.
+     &            .not.overcent(topbrk,schd7+almcg))
+     &            ralm=ralm+5d0*shift
+            endif
+         endif
          if(taxbca.lt.credit) ralm=ralm-                                        
      & rgrate*(dagidw-gtop*pchar1-.3*pchar2)-rded-rmisc-rexem
         if((lawyr.eq.1997.and.ltg.gt.alminc).or.
@@ -2239,7 +2268,7 @@ c cannot unlock any more credit.
      & (lawyr.ne.2021.and.ctcred.gt.0.and.rrcred.eq.0d0.and.
      &   ctcred+chcr+elder+edcred+d(34).ge.taxbca).or.
      & (lawyr.eq.2021.and.                                                      
-     &   elder+edcred+d(34)+odcred.ge.taxbca)) then
+     &   (odleft.or.elder+edcred+d(34).ge.taxbca))) then
          credit = taxbca
          if(lawyr.ge.2000) rate = reic + raddcr + rdical                        
 c The 2021 child and care credits are refundable.

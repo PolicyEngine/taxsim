@@ -1,7 +1,7 @@
 taxsimid,year,state,mstat,page,sage,depx,age1,pwages,pensions,gssi,scorp,pbusinc,ltcg,childcare,mortgage,mtr,idtl,opt1,opt1v,opt2,opt2v
 # Federal marginal rates around the 2020 and 2021 rebates (#822).
-# frate is measured, so it was right before. tests/run.py runs the same
-# returns with idtl=5 and checks the detailed report's total rate.
+# frate is measured. Check the detailed total with idtl=5, one row
+# at a time. tests/run.py checks the original federal examples.
 # All rates below were worked by hand before the first run.
 #
 # Row 1: single, 66. Provisional income is 46,000 + 20,000 = 66,000, so
@@ -56,3 +56,13 @@ taxsimid,year,state,mstat,page,sage,depx,age1,pwages,pensions,gssi,scorp,pbusinc
 # deduction (75,000 - 38,000). The next dollar isn't limited. AGI is at
 # the start of the rebate's phase-out: 12 + 28 = 40.
 15,2021,0,1,66,0,0,0,0,38000,0,37000,0,0,0,38000,85,2,0,0,0,0
+# Row 16: (23800 - 18800) * .10 = 500. No credit left. Rate 10.
+16,2021,0,1,40,0,1,19,0,23800,0,0,0,0,0,0,85,2,0,0,0,0
+# Row 17: 200 * .9235 = 184.70 < 400. No SE deduction. Rate 24.
+17,2021,0,1,40,0,0,0,142700,0,0,0,200,0,0,0,85,2,0,0,0,0
+# Row 18: AMT plus displaced gains: (28 * 1.25 + 5) * .8 * 1.062 = 33.984.
+18,2020,0,6,66,0,0,0,1000,0,0,0,220000,400000,0,0,85,2,0,0,0,0
+# Row 19: 44999.50 + .01 < 45000. Rate 12 + 3000 / 2000 = 13.50.
+19,2022,0,1,40,0,1,8,44999.5,0,0,0,0,0,3000,0,85,2,0,0,0,0
+# Row 20: -.50 + .01 < 0. No care expenses allowed. Rate 12.
+20,2022,0,1,40,0,1,8,0,60000,0,0,-0.5,0,3000,0,85,2,0,0,0,0

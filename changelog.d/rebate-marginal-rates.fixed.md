@@ -1,1 +1,1 @@
-Federal, 2018-2023: the detailed report's total marginal rate counts the rebates lost on taxable Social Security, the business income deduction's income limit, gains moved to a higher rate and other missing parts.
+Federal, 2018-2023: the detailed report's total marginal rate accounts for rebates lost on taxable Social Security, the business income deduction, gains under regular tax and AMT, the self-employment tax minimum, care expenses and unused dependent credits.

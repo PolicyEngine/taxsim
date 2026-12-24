@@ -1,0 +1,5 @@
+taxsimid,year,state,mstat,page,sage,depx,age1,pwages,swages,intrec,gssi,proptax,mtr,opt1,opt1v,idtl
+# Alternate tax and reportable Social Security (IA 1040 instructions for 2020, step 4, p. 10): half of what other income and half of the benefits exceed $32,000 by
+# ($25,000 for a head of household), up to half of the benefits. Row 1: .5*(34000 + 10000 - 25000) = 9500. .0853*(34000 + 9500 - 32000) = 980.95, less 140 of credits = 840.95.
+1,2020,16,1,67,0,1,10,34000,0,0,20000,5000,85,0,0,2
+2,2020,16,1,67,0,1,10,34000,0,0,20000,5000,85,88,1,2

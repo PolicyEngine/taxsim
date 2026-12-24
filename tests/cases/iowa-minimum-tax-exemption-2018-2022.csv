@@ -6,24 +6,26 @@ taxsimid,year,state,mstat,page,sage,depx,age1,pwages,swages,pensions,gssi,propta
 4,2020,16,2,70,70,0,0,15000,15000,0,0,50000,0,0,0,0,0,2,0,0,0
 5,2018,16,2,70,60,0,0,15000,15000,0,0,50000,0,0,0,0,0,2,0,0,0
 6,2020,16,1,70,0,1,10,28000,0,0,0,50000,0,0,0,0,0,2,0,0,0
-# At the limit, and a cent over it, where the minimum tax applies: .064*(60000 - 35000) = 1600.
+# At the limit, and a cent over it. The minimum tax alone is .064*(60000 - 35000) = 1600, but Iowa Code 422.5(3B) reduces the tax so that $32,000 is left: 0.01.
 7,2020,16,2,70,70,0,0,16000,16000,0,0,60000,0,0,0,0,0,2,0,0,0
 8,2020,16,2,70,70,0,0,16000,16000.01,0,0,60000,0,0,0,0,0,2,0,0,0
 # Controls: both under 65, whose limit is $13,500; and $12,000 of pension, which counts, so the income is $43,000.
 9,2020,16,2,60,60,0,0,15000,15000,0,0,50000,0,0,0,0,0,2,0,0,0
 10,2020,16,2,67,67,0,0,26000,5000,12000,0,50000,0,0,0,0,0,2,0,0,0
-# With half of self-employment tax: row 12 has 32000.0049998, which is $32,000.00. Row 13 has a cent more and pays .064*(60000 - 35000).
+# With half of self-employment tax: row 12 has 32000.0049998, which is $32,000.00. Row 13 has a cent more and pays 0.01 (422.5(3B)).
 12,2020,16,2,67,67,0,0,31440.6,0,0,0,60000,0,0,0,0,0,2,0,601.93,0
 13,2020,16,2,67,67,0,0,31440.61,0,0,0,60000,0,0,0,0,0,2,0,601.93,0
 # Reportable Social Security is half of what half the benefits and other income exceed $32,000 by ($25,000 for a head of household), up to half the benefits.
 # Row 11: .5*(5000 + 29666.67 - 25000) = 4833.34, so the income is $34,500.00 and minimum tax applies: .064*(60000 - 26000) = 2176 less the credits.
 11,2020,16,1,67,0,1,10,29201.91,0,0,10000,60000,0,88,1,0,0,2,500.09,0,2000
-# Row 14: 30000 + .5*(12000 + 30000 - 32000) = 35000, over the limit. Row 15: 30000 + .5*(6000 + 30000 - 32000) = 32000, at it. Row 16 has a cent more of wages: 32000.015.
+# Row 14: 30000 + .5*(12000 + 30000 - 32000) = 35000, over the limit. Row 15: 30000 + .5*(6000 + 30000 - 32000) = 32000, at it. Row 16 has a cent more of wages: 32000.015, which is $32,000.02, so the tax is 0.02 (422.5(3B)).
 14,2020,16,2,70,70,0,0,15000,15000,0,24000,60000,0,0,0,0,0,2,0,0,0
 15,2020,16,2,70,70,0,0,15000,15000,0,12000,60000,0,0,0,0,0,2,0,0,0
 16,2020,16,2,70,70,0,0,15000,15000.01,0,12000,60000,0,0,0,0,0,2,0,0,0
-# Head of household. Row 17: 28000.0033 of other income and 4000.0016 of benefits make 32000.0049, which is $32,000.00. Row 18 has a cent more.
+# Head of household. Row 17: 28000.0033 of other income and 4000.0016 of benefits make 32000.0049, which is $32,000.00. Row 18 has $32,000.02, so 0.02 of tax less a refundable credit of 233.25 = -233.23.
 17,2020,16,1,67,0,1,10,27535.29,0,0,10000,60000,0,88,1,0,0,2,500.04,0,0
 18,2020,16,1,67,0,1,10,27535.3,0,0,10000,60000,0,88,1,0,0,2,500.04,0,0
 # Row 19: 26000 + .5*(12000 + 26000 - 32000) = 29000, under the limit.
 19,2020,16,2,70,70,0,0,13000,13000,0,24000,60000,0,0,0,0,0,2,0,0,0
+# Row 8 with $1,000 more of other taxes (item 54): the cap doesn't move, so srate is 0.
+20,2020,16,2,70,70,0,0,16000,16000.01,0,0,60000,54,52,1000,0,0,2,0,0,0

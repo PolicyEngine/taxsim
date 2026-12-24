@@ -332,13 +332,21 @@ c Tax Calculation
          call splitagi(agi,0d0,0d0,d,c,agih,agiw)
 c IA Schedule A line 24. Round it under option 88.
          share = max(0d0,agih/agi)
-c Leave out the .001 dividend, half of it in each spouse's income.
-c An exact half step rounds up. Both incomes carry the roundoff of
-c the total, about 1d-15 of it, whatever the share. A share closer
-c than that to a half step can't be told from it.
+c Leave out the .001 dividend and the federal taxable benefits it
+c adds. splitagi gives those benefits to a spouse of 55 or over when
+c the other is younger, and takes half back from each. That adds
+c half of them to the older spouse's income and takes the same from
+c the younger one's. An exact half step rounds up. Both incomes
+c carry the roundoff of the total, about 1d-15 of it, whatever the
+c share. A share closer than that to a half step can't be told from
+c it.
          if(int(extnd(88)).eq.1) then
             bump=agimill(int(d(101)))
-            if(agi.gt.bump) share=max(0d0,(agih-.5d0*bump)/(agi-bump))
+            ssup=c(2)-bump-cleanfagi(d,c)
+            off=.5d0*bump
+            if(d(205).ge.55.and.d(206).lt.55) off=off+.5d0*ssup
+            if(d(205).lt.55.and.d(206).ge.55) off=off-.5d0*ssup
+            if(agi.gt.bump) share=max(0d0,(agih-off)/(agi-bump))
             share=anint(1000d0*(share+2d-15))/1000d0
          endif
          ptdedh=ptded*seihfrac
@@ -418,6 +426,7 @@ c higher earner's rate, with the primary filer first on ties.
       endif
 c Iowa Alternate Tax may reduce tax liability
       exempt=.false.
+      taxcap=1d20
       if(law.ge.1987.and.mst.ne.1) then
         if(law.le.1997) then
            altax = max(0.0d0,(agi-exy(law,2))*.0998)
@@ -427,29 +436,29 @@ c Iowa Alternate Tax may reduce tax liability
               if(law.le.2008) subtr = 24000.
               if(law.ge.2009) subtr = 32000.
            endif
-c          reportable social security benefits
+c Reportable Social Security. From 2018 follow the step 4 worksheet
+c of the IA 1040 instructions. It adds half of all benefits before it
+c takes off the threshold. Leave out the .001 dividend.
+           bump=0d0
+           if(law.ge.2018) bump=agimill(int(d(101)))
            repssb = 0.d0
            if(d(91).gt.0.d0) then
               xinc = c(2) - c(79)
               thd = 25.d3
               if(mst.eq.2) thd = 32.d3
+              if(law.ge.2018) xinc=xinc-bump+.5d0*d(91)
               repssb = 0.5d0 * min(d(91),max(0.d0,xinc-thd))
            endif
            subat=agi+penexc+repssb-subtr
            altax = max(0.0d0,subat*exyr(law))
 c Iowa Code 422.5(3) and (3B): no tax at all up to this income, so
-c no minimum tax. A separate filer's test needs the spouse's income.
-c The step 4 worksheet for reportable benefits adds half of all
-c benefits before it takes off the threshold. Whole cents, without
-c the .001 dividend in either income.
+c no minimum tax. Above it the tax can't take more than the income
+c over the limit. A separate filer's test needs the spouse's income.
+c Whole cents, rounded once, without the .001 dividend.
            if(law.ge.2018.and.mst.ne.6) then
-              bump=agimill(int(d(101)))
-              repx=0d0
-              if(d(91).gt.0d0)
-     &           repx=.5d0*min(d(91),
-     &                max(0d0,xinc-bump+.5d0*d(91)-thd))
-              exinc=agi+penexc+repx-bump
-              exempt=anint(100d0*rndup(exinc)).le.100d0*subtr
+              exinc=anint(100d0*rndup(agi+penexc+repssb-bump))
+              exempt=exinc.le.100d0*subtr
+              taxcap=max(0d0,exinc-100d0*subtr)/100d0
            endif
         endif
         if(mst.eq.2.and.altax.lt.statax.and.law.le.2020) then
@@ -593,7 +602,13 @@ c Preserve reported credits on returns without minimum tax.
             statax=taxbc
          endif
       endif
+c The limit covers the regular and the minimum tax together, before
+c the refundable credits.
       statax=max(0d0,statax-gcred)
+      if(statax.gt.taxcap) then
+         taxbc=taxcap+gcred
+         statax=taxcap
+      endif
 
 c child care credit is refundable for 1990+                                     
       posagi = max(agi,0.d0)

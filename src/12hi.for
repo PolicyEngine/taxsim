@@ -410,6 +410,23 @@ c Net the gains included in AGI before nlaw restored option 49.
       altcg=d(70)
       if(int(extnd(49)).ne.68) altcg=altcg+min(0d0,d(68))
       if(int(extnd(49)).eq.70) altcg=0d0
+c Acts 10 (1974) and 173 (1978), HRS 235-51(c). Act 62 (1979)
+c ended the alternative tax. c(7) is the federal gain deduction.
+      if(in(law,1977,1978).and.altcg.gt.0d0) then
+         taxyng=max(0d0,taxinc-(altcg-c(7)))
+         if(mrate.eq.4.or.mrate.eq.7) then
+            call look(htab77,taxyng,12,n,statng,1d0,0d0,altrt,d)
+         else
+            if(joint) taxyng=taxyng/2
+            call look(stab77,taxyng,12,n,statng,1d0,0d0,altrt,d)
+            if(joint) statng=statng*2
+         endif
+         statng=statng+.04d0*altcg
+         if(statng.lt.statax) then
+            statax=statng
+            rt=altrt
+         endif
+      endif
 c N-11 capital gains worksheet uses status even with no exemption.
 c HRS 235-51(f) leaves the brackets below 7.25% at ordinary rates.
       if(law.eq.1987) then
@@ -427,7 +444,7 @@ c HRS 235-51(f) leaves the brackets below 7.25% at ordinary rates.
       endif
 c Act 239 (1987) began the limit in 1987. Act 22 (1982) had none.
       if(altcg.gt.0d0.and.taxinc.gt.brack
-     &   .and..not.in(law,1982,1986)) then
+     &   .and.law.ge.1987) then
 c Keep the bracket on actual taxable income for v41.
            regrt=rt
 c non-gain taxable income                                                       

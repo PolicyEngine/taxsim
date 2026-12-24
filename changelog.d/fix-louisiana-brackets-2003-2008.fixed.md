@@ -1,1 +1,1 @@
-Louisiana 2003-08: use bracket edges of $20,500 for single and separate filers and $3,500 and $16,000 for heads of household, and give a head of household’s fourth dependent $30.
+Louisiana 2003-08: use bracket edges of $20,500 for single and separate filers and $3,500 and $16,000 for heads of household, and give a head of household's fourth dependent $30. Heads with income exactly at a limit of the child care credit keep the larger credit (except at $25,000 in 2006), and surviving spouses use the joint brackets.

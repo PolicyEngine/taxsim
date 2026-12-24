@@ -28,6 +28,8 @@ c guessed at eicr,xmp,agimax food aifit
       dimension prop(1997:2004),hom98(2,23)
       double precision fedded,fedtax                                            
       integer sep                                                               
+      logical isexe,agevars,depvars,ispuf
+      common/comexe/isexe,agevars,depvars,ispuf
       logical in
       data prop/7*25001.d0,26301.d0/
       data hom98/                                                               
@@ -109,39 +111,41 @@ c  tab24(limeinxyz,incomebracket,filetype,year)
       sep = 1                                                                   
       if(mst.eq.3.or.mst.eq.6) sep = 2                                          
 c AGI                                                                           
-      if(in(law,1988,1991)) then
-c Remove TAXSIM's dividend offset unless option 49 or federal
-c law (<=1986, 2001-02) already excluded it.
-        fagi=c(2)
-        iyr=int(d(101))
-        if(c(4).ne.0d0.and.iyr.ge.1987.and.iyr.ne.2001.and.
-     &     iyr.ne.2002) fagi=fagi-.001d0
-      else
-        fagi = c(2) -.002d0
+      iyr=int(d(101))
+      i49=int(extnd(49))
+      offset=agimill(iyr)/stflate(d)
+      rawagi=c(2)-offset
+      fagi=cleanfagi(d,c)
+      benefits=c(79)+(fagi-rawagi)
+      tested=wcent(fagi,d)
+      if(int(extnd(88)).gt.0) tested=wdollar(fagi,d)
+      agi=fagi
+c Remove exempt benefits from the same AGI that included them.
+      if((law.eq.2007.and.tested.le.50000d0).or.
+     &   (law.ge.2008.and.tested.le.75000d0).or.law.ge.2024) then
+         agi=rawagi-c(79)
       endif
-      agi=fagi-d(22)  
-      if(law.le.1987)agi=agi-xjobs(d,law)                                    
+      if(i49.ne.22) agi=agi-d(22)
+      if(law.le.1987) agi=agi-xjobs(d,law)
 
-c K-40 line 1 against the inclusive limits for Social Security and
-c the food sales tax credit. The form takes whole dollars.
-      tested=wcent(cleanfagi(d,c),d)
-      if(int(extnd(88)).gt.0) tested=wdollar(cleanfagi(d,c),d)
-      if(law.eq.2007.and.tested.le.50000d0) then
-         agi=agi-c(79)
-      elseif(in(law,2008,2023).and.tested.le.75000d0) then
-         agi=agi-c(79)
-      elseif(law.ge.2024) then
-         agi=agi-c(79) 
+c Schedule S, K.S.A. 79-32,117(b)(xix)-(xx) and (c)(xx).
+c Reverse only business income and SE deductions in federal AGI.
+      if(in(law,2013,2016)) then
+         if(iyr.ge.1987) then
+c law87 limits losses and takes rental losses separately.
+            business=c(239)+c(226)+min(0d0,c(151))
+         else
+c law60 and law79 add Schedule C and S corporations outside
+c Schedule E. Undo nlaw's restoration of the omitted input.
+            dd=d
+            if(i49.gt.0.and.i49.le.255) dd(i49)=0d0
+            business=c(8)+dd(17)+sum(dd(211:215))
+         endif
+         seded=0d0
+         if(iyr.ge.1990) seded=.5d0*c(175)
+         if(in(iyr,2011,2012)) seded=c(214)
+         agi=agi+seded-business
       endif
-
-c 2013-2016 Schedule S Part A leaves out Schedules C, E and F and
-c the deduction for self-employment tax, K.S.A. 79-32,117(b)(xix),
-c (b)(xx) and (c)(xx). c(239) is that income in federal AGI.
-      if(law.ge.2013.and.law.le.2016) then                                      
-        business=c(239)
-        if(d(101).lt.1987d0) business=c(8)+d(17)
-        agi=agi+.5d0*c(175)-business
-      endif                  
 c Standard Deduction                                                            
       if(law.le.1987) then                                                      
         if(mst.ne.2.and.mst.ne.3.and.mst.ne.6) then                             
@@ -164,14 +168,15 @@ c the full amount there. Check dividends, interest, net gains,
 c Schedule E, pensions, taxable unemployment and Social Security
 c separately so losses cannot mask income. Ignore the .001 dividend.
         if(law.ge.2002.and.d(105).gt.0d0) then
-          unearned=max(c(4),c(6),c(8),c(78),c(79))
+          unearned=max(c(4)-offset,c(6),c(8),
+     &       c(78),benefits)
 c Nonwage nonprop is unearned. Negative adjustments do not reduce
 c wages or net business earnings. nlaw restored the option 49 input.
-          i49=int(extnd(49))
-          if(i49.ne.14) unearned=max(unearned,d(14))
-          if(i49.ne.20) unearned=max(unearned,d(20))
+c Keep the existing 2018-20 worksheet trigger for omitted income.
+          if(law.ge.2018.or.i49.ne.14) unearned=max(unearned,d(14))
+          if(law.ge.2018.or.i49.ne.20) unearned=max(unearned,d(20))
           if(i49.ne.21) unearned=max(unearned,d(21))
-          if(dnint(100d0*unearned).gt.0d0) then
+          if(wcent(unearned,d).gt.0d0) then
             earned=c(255)
             if(d(101).lt.1987d0) earned=c(37)
             stded=min(stded,max(500d0,earned))
@@ -207,7 +212,7 @@ c Apply the limit to the Kansas share of federal liability.
         fedded=min(share,max(5000d0*txp,.5d0*share))
         fedtax=fedded
       else if(law.ge.1985.and.law.le.1986) then                                 
-        fedded=fedtax*max(agi,0.0d0)/max(c(2),1.0d0)                       
+        fedded=fedtax*max(agi,0.0d0)/max(fagi,1.0d0)
       else
         fedded=0d0
       endif                                                                     
@@ -232,13 +237,13 @@ c 1987_H_Min_TAX_0128.pdf#page=32
         else if(law.ge.1988.and.law.le.1990) then                               
           xitded=max(0.d0,c(24)-d(50))                                  
         else if(law.ge.1991.and.law.le.2009) then                               
-          if(c(2).le.100000.*aif(law)/sep) then                            
+          if(tested.le.100000.*aif(law)/sep) then
              xitded=max(0.d0,c(24)-d(50))                               
           else                                                                  
              fline3 = max(0.0d0,                                                
      &  c(24)-c(20)-max(d(61)-.1*ag,0.0d0))                        
              if(fline3.gt.0.) then                                              
-               fline9 = min(.03*max(c(2)-100000.*aif(law),0.0d0),          
+               fline9 = min(.03*max(fagi-100000.*aif(law),0.0d0),
      &           .8 *fline3)                                                    
                sline1 = fline9/fline3                                           
 c fline3,fline9 - lines 3 and 9 of the federal it.ded. worksheet                
@@ -306,7 +311,6 @@ c at the full liability. Keep the ordinary schedule on a tie.
 c Scale the tie allowance by the terms of AGI and the amounts
 c actually deducted. nlaw restored the slot omitted by option 49.
        dd=d
-       i49=int(extnd(49))
        if(i49.gt.0.and.i49.le.255) dd(i49)=0d0
        iyr=int(d(101))
        div=c(4)
@@ -401,23 +405,19 @@ c continuous minimum for tax, including in marginal trials.
        call look(tab17,taxinc,3,n,statax,1.0d00,-d(2),rt,d)               
       else if(in(law,2018,2023)) then                                                 
        call look(tab18,taxinc,3,n,statax,1.0d00,-d(2),rt,d)
-          if(mst.ne.2.and.taxinc.le.2500.0d0) statax = 0.                          
-          if(mst.eq.2.and.taxinc.le.5000.0d0) statax = 0.
       elseif(law.ge.2024) then 
        call look(tab24(1,1,im1(d(7)),law),
      &      taxinc,2,n,statax,1d0,0d0,rt,d)                          
-          if(mst.ne.2.and.taxinc.le.2500.0d0) statax = 0.                          
-          if(mst.eq.2.and.taxinc.le.5000.0d0) statax = 0.
       endif                                                                     
-c No tax in 2016 and 2017 on taxable income of $5,000 or less
-c ($12,500 joint). The 2015 tax table has no such rule. Compare
-c cents, or the form's whole dollars, without the .001 dividend.
-      if(in(law,2016,2017)) then
-         dmill=.002d0-agimill(int(d(101)))
-         taxed=wcent(taxinc+dmill,d)
-         if(int(extnd(88)).gt.0) taxed=wdollar(agi+dmill,d)
+c The low-income exemption starts in 2016. The form subtracts
+c the whole-dollar deduction from whole-dollar income.
+      if(law.ge.2016) then
+         limit=2500*txp
+         if(law.le.2017) limit=merge(12500,5000,mst.eq.2)
+         taxed=wcent(taxinc,d)
+         if(int(extnd(88)).gt.0) taxed=wdollar(agi,d)
      &      -wdollar(deduc,d)-exemp
-         if(taxed.le.merge(12500d0,5000d0,mst.eq.2)) statax=0d0
+         if(taxed.le.limit) statax=0d0
       endif
       taxbc=statax
 
@@ -556,7 +556,7 @@ c 1998_S_Min_ATX_0203.pdf#page=9
 c Count the filer even if claimed elsewhere. Drop the .001 dividend
 c from household income when testing the inclusive $13,000 ceiling.
             others=txp+d(8)-1d0
-            hhy=dnint(100d0*d(159))/100d0
+            hhy=wcent(d(159),d)
             if(hhy.lt.5000d0) then
                gcred=40d0+30d0*others
             else if(hhy.lt.10000d0) then
@@ -571,23 +571,36 @@ c from household income when testing the inclusive $13,000 ceiling.
          if(int(d(205)).ge.55.or.int(d(206)).ge.55) elders = 1
          if(kids.gt.0.or.elders.gt.0) then
             if(law.le.2012) then
-               if(agi.le.agimax(law)) then
+               tested=wcent(agi,d)
+               if(int(extnd(88)).gt.0) tested=wdollar(agi,d)
+               if(tested.le.agimax(law)) then
                   fd = 2*food(law)*exemps
-               else if(agi.le.2*agimax(law)) then
+               else if(tested.le.2*agimax(law)) then
                   fd = food(law)*exemps
                endif
-            else if(law.ge.2013) then
-c The credit below also counts dependents of 18 or more, a filer who
-c turned 55 in the year and some filers claimed by others. K.S.A.
-c 79-32,271 doesn't, so those cases keep the old test at the limit.
-               if(ndeplt(18,d).ne.int(d(8)).or.d(105).gt.0d0.or.
-     &            (d(8).eq.0d0.and.d(10).eq.0d0.and.
-     &            max(d(205),d(206)).lt.56d0)) tested=c(2)
-               if(tested.le.agimax(law)) then
-                  hoh = 0
-c                  if(mst.eq.4) hoh = 1
-                  fd = food(law) * (c(68) + hoh)
+            else
+c K.S.A. 79-32,271. A child must be under 18 all year.
+c Unknown ages cannot qualify the family or prove adulthood.
+               nadult=0
+               if(d(105).gt.0d0) then
+c Keep the existing eligibility rule for claimed filers.
+                  kids=1
+               else
+                  kids=ndeplt(18,d)
+                  nadult=int(d(8))-kids
+                  if(agevars) nadult=count(d(243:252).ge.18d0)
+                  if(.not.agevars.and..not.depvars) kids=0
+                  kids=kids-count(d(243:252).gt.0d0.and.
+     &                            d(243:252).lt.1d0)
+                  if(i49.eq.8) then
+                     nadult=0
+                     kids=0
+                  endif
+                  if(max(d(205),d(206)).ge.56d0.or.d(10).gt.0d0)
+     &               kids=1
                endif
+               if(kids.gt.0.and.tested.le.agimax(law))
+     &            fd=food(law)*max(0d0,c(68)-nadult)
             endif
          endif
 

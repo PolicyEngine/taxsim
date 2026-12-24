@@ -55,3 +55,7 @@ taxsimid,year,state,mstat,page,sage,depx,pwages,proptax,mortgage,charcash,charpr
 # Controls: rows 32 and 36 on the federal law of 1982, where TAXSIM adds no dividend.
 37,1982,12,6,45,0,0,20000.26,0,0,0,6500,2,51,2,0,0,0
 38,1982,12,6,45,0,0,20000.80,0,0,12000,0,2,51,2,0,0,0
+# Option 49 set to 2 leaves the filing status out of the federal return, which then doesn't itemize. The gift still counts here: 8000-1040-(600+1500+T-500) = 5360-T, so T = 140+.075*(1860-T)-33 = 229.3023. Row 40: the same without option 49. Row 41: federal law of 1981.
+39,1986,12,6,45,0,0,8000,0,600,1500,0,2,51,2,49,2,0
+40,1986,12,6,45,0,0,8000,0,600,1500,0,2,51,2,0,0,0
+41,1981,12,6,45,0,0,8000,0,600,1500,0,2,51,2,79,5,0

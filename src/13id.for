@@ -146,9 +146,9 @@ c use single rate rate schedule from The TaxBook
      &          3100.0d0,   3200.0d0, 3300.0d0, 3400.0d0,   3500.0d0,           
      &        2*3650.0d0,   3700.0d0, 3800.0d0/                                 
       mst = int(d(2))
-c Form 40 uses joint deductions for surviving spouses.
-      mstd=mst
-      if(law.ge.2011) mstd=mstsurv(mst)
+c A surviving spouse gets the federal joint standard deduction
+c and age amount (Idaho Code 63-3022, IRC 63(c), 141 in 1977).
+      mstd=mstsurv(mst)
       sep = 1                                                                   
       chcr=0d0
       if(mst.eq.3.or.mst.eq.6) sep = 2                                          
@@ -211,7 +211,7 @@ c      xitded=max(0.d0,c(30)-d(50))
 
 c Standard deduction 
       if(law.eq.1977) then                                                      
-         if(mst.eq.1.or.mst.eq.4.or.mst.eq.7) then                               
+         if(mstd.eq.1.or.mstd.eq.4.or.mstd.eq.7) then
             stded=twn(.16*agi,1700.0d0,2400.0d0)                                  
          else                                                                    
             stded=twn(.16*agi,2100.0d0,2800.0d0)                                  
@@ -229,19 +229,20 @@ c Standard deduction
             endif                                                                 
          endif                                                                   
       elseif(in(law,1993,1998)) then                                 
-         if(mst.eq.1) then                                                       
+         if(mstd.eq.1) then
             stded=deds(law)                                                      
-         else if(mst.eq.4.or.mst.eq.7) then                                      
+         else if(mstd.eq.4.or.mstd.eq.7) then
             stded=dedh(law)                                                      
          else                                                                    
             stded=dedj(law)/sep                                                  
          endif                                                                   
       else if(in(law,1999,2007)) then                                                 
-         if(mst.eq.1) then                                                       
+         if(mstd.eq.1) then
             stded=deds(law)                                                      
-         else if(mst.eq.4.or.mst.eq.7) then                                      
+         else if(mstd.eq.4.or.mstd.eq.7) then
             stded=dedh(law)                                                      
-         else if(mst.eq.2) then                                                  
+c 63-3022N adds to a joint return only, not a surviving spouse.
+         else if(mstd.eq.2) then
             stded=dedj(law)                                                      
          else                                                                    
             stded=dedw(law)/sep                                                  
@@ -264,7 +265,7 @@ c nblage- number of age and blind exemptions
       if(nblage.ge.1.and.law.eq.1987) then                                      
            if(mst.eq.1) then                                                    
               stded=3750.+750.*(nblage-1)                                       
-           else if(mst.eq.2.or.mst.eq.5) then                                   
+           else if(mstd.eq.2.or.mstd.eq.5) then
               stded=5600.+600.*(nblage-1)                                       
            else if(mst.eq.3.or.mst.eq.6) then                                   
               stded=3100.+600.*(nblage-1)                                       
@@ -272,7 +273,7 @@ c nblage- number of age and blind exemptions
               stded=5100.+800.*(nblage-1)                                       
            endif                                                                
       elseif(nblage.ge.1.and.in(law,1993,2007)) then
-           if(mst.eq.1.or.mst.eq.4.or.mst.eq.7) then                            
+           if(mstd.eq.1.or.mstd.eq.4.or.mstd.eq.7) then
               nmst=1                                                            
            else                                                                 
               nmst=2                                                            

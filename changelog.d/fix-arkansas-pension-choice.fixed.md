@@ -1,1 +1,1 @@
-Arkansas: from 1998, let one spouse take the pension exemption and the other the credit at 65, or leave the exemption unused, when that is the lowest tax.
+Arkansas couples in 1998 to 2025: each spouse with a pension chooses between the $6,000 exemption and the credits that a claim ends, the 65 Special credit and through 2002 the working taxpayer credit. TAXSIM tried only both or neither. Couples whose unemployment pay or `nonprop` it can't place keep the older choice. With option 88 the additional tax credit from 2022 falls in the form's $5 steps.

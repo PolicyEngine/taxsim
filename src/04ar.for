@@ -200,9 +200,13 @@ c      endif
 c      return
 c      end
 
-      double precision function atcqif(taxinc,law)
-c Additional credit for timely filers (AR1000F worksheets).
+      double precision function atcqif(taxinc,base,law)
+c Additional credit for timely filers (AR1000F worksheets). It
+c falls $5 for each $100, or part of it, over the limit. With
+c option 88 use those steps on whole-dollar income (base, which
+c leaves out the added dividend). The default is smooth.
       implicit double precision(a-h,o-z)
+      common /psubr/ dummy(13),extnd(0:100)
       parameter(last=2025)
       dimension atca(2,2022:last)
       data atca/
@@ -210,6 +214,9 @@ c Additional credit for timely filers (AR1000F worksheets).
       excess=0d0
       if(law.ge.2022) then
          excess=max(0d0,taxinc-atca(1,law))
+         if(extnd(88).ge.1d0) excess=100d0*
+     &      ceiling(min(1d2,max(0d0,anint(rndup(base))-atca(1,law))
+     &      /100d0))
          atcqif=max(0d0,atca(2,law)-(5d0/100d0)*excess)
       else
          atcqif=0d0
@@ -522,7 +529,6 @@ c The same for unemployment pay, exempt in 2021 (Act 154 of 2021).
       endif
       call arnet21(d,c,law,armill(d),agi,agih,agiw,stded,xitded,
      &             taxinc,taxinh,taxinw)
-      atcqi=atcqif(taxinc,law)*m
 
 c Tax
 c The low table uses AGI. Only the regular table uses the
@@ -574,6 +580,7 @@ c splitagi shares it equally. The dependent already removed $.001.
       if(d(105).gt.0) bump=bump-.001d0
       call arnet21(d,c,law,0d0,agi-bump,agih-bump/2,agiw-bump/2,
      &                stded,critems,basej,baseh,basew)
+      atcqi=atcqif(taxinc,basej,law)*m
 
 c Keep the schedule rate on actual income for v41.
       n=nrows(law)
@@ -623,8 +630,8 @@ c Separate filing allowed
              taxw=artable(tab(:,:,law),n,law,basew,taxtol)
           endif
           taxcmb=taxh+taxw
-          atcqih=atcqif(taxinh,law)
-          atcqiw=atcqif(taxinw,law)
+          atcqih=atcqif(taxinh,baseh,law)
+          atcqiw=atcqif(taxinw,basew,law)
       else
           atcqih=0
           atcqiw=0

@@ -240,13 +240,9 @@ c it in halves, and whether it is the primary's is open (#518). The
 c household's ui, above pui plus sui, is no spouse's either. So do
 c couples of 1998-2002 with nonprop. It may be pay, other income, a
 c loss or an adjustment, and the credit depends on which. Other
-c filers with nonprop keep only the older credit (nonp). Couples of
-c 1998-2002 with a pension also keep the older result if one
-c spouse's total income is below zero and the couple's is within
-c $20,000. There the open question about the credit's cap (below) is
-c worth over $25, and the older low income table can offset it. Test
-c the inputs without the cent that mtr adds, so that a return and
-c its marginal pass agree.
+c filers with nonprop keep only the older credit (nonp). Test the
+c inputs without the cent that mtr adds, so that a return and its
+c marginal pass agree.
       older=(mst.eq.2.and.law.le.1997).or.(widow.and.law.le.2002)
       other=d(21)
       unemp=d(82)
@@ -261,20 +257,6 @@ c its marginal pass agree.
       if(mst.eq.2.and.in(law,2018,2019).and.unemp.gt.0d0.and.
      &   (.not.uisplit.or.x(21).gt.x(35)+x(36)+.005d0)) older=.true.
       if(mst.eq.2.and.in(law,1998,2002).and.other.ne.0d0) older=.true.
-      if(isexe.and.mst.eq.2.and.in(law,1998,2002).and.
-     &   x(19).gt.0d0) then
-c Business and wages are each spouse's own, and the rest is halved.
-c At least 70% of a gain is income, and at most $3,000 of a loss.
-c A pension counts beyond each spouse's own $6,000 exemption.
-         share=x(15)+x(16)
-         share=max(-3000d0,share-max(0d0,.3d0*share))
-         share=.5d0*(share+x(13)+x(14)+x(17)+x(28))
-         call penalloc(d,x(19),55,pent,pens)
-         earnh=x(11)+x(29)+x(30)+x(53)+share+max(0d0,pent-6000d0)
-         earnw=x(12)+x(31)+x(32)+x(54)+share+max(0d0,pens-6000d0)
-         if(min(earnh,earnw).lt.0d0.and.
-     &      earnh+earnw.le.20000d0) older=.true.
-      endif
       nonp=other.ne.0d0
       if((giveup.or.lone.gt.0).and.older) return
       ided = int(d(4))                                                       

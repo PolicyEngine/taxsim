@@ -47,10 +47,10 @@ taxsimid,year,state,mstat,page,sage,pwages,swages,ltcg,stcg,idtl,opt1,opt1v,opt2
 # SC rebuilds gains through 1984. Half of 10000 adds 5000 to AGI.
 31,1984,41,1,40,0,60000,0,10000,0,2,88,1,49,70
 32,1984,41,1,40,0,60000,0,0,0,2,88,1,0,0
-# SC 1985-89 uses the unscaled amount. Omission leaves 0 of 10000.
+# SC 1985-89. No general gain deduction, with or without the omitted gain.
 33,1986,41,1,40,0,60000,0,10000,0,2,49,70,0,0
 34,1986,41,1,40,0,60000,0,0,0,2,0,0,0,0
-# SC 1985-89 uses the unscaled amount. Omission leaves 0 of 10000.
+# SC 1985-89. No general gain deduction, with or without the omitted gain.
 35,1986,41,1,40,0,60000,0,10000,0,2,88,1,49,70
 36,1986,41,1,40,0,60000,0,0,0,2,88,1,0,0
 # SC 1990. The 14% subtraction falls from 1400 to 0.
@@ -113,13 +113,15 @@ taxsimid,year,state,mstat,page,sage,pwages,swages,ltcg,stcg,idtl,opt1,opt1v,opt2
 # Joint. With slot 68 omitted, 44% of 10000 is 4400.
 75,2023,41,2,40,40,60000,30000,10000,-2000,2,88,1,49,68
 76,2023,41,2,40,40,60000,30000,10000,0,2,88,1,0,0
-# SC 1993-94 deducts 29% of net capital gain (Act 164 of 1993, sec. 67). A short-term gain doesn't reduce it. 29% of 10000 is 2900.
+# Act 164 of 1993, sec. 67 defines net capital gain. A short gain does not reduce it.
+# TAXSIM infers 29% for 1993. Bill 4820, part 2 sets 29% for 1994.
+# 70000 - 3700 - 2350 - .29 * 10000 = 61050. Tax 455.51 + .07 * (61050 - 11110) = 3951.31.
 77,1993,41,1,40,0,60000,0,10000,2000,2,49,68,0,0
 78,1993,41,1,40,0,60000,0,10000,0,2,0,0,0,0
-# SC 1993-94 deducts 29% of net capital gain (Act 164 of 1993, sec. 67). A short-term gain doesn't reduce it. 29% of 10000 is 2900.
+# Option 88 uses the same inferred 29% of 10000 = 2900.
 79,1993,41,1,40,0,60000,0,10000,2000,2,88,1,49,68
 80,1993,41,1,40,0,60000,0,10000,0,2,88,1,0,0
-# SC 1993-94, slot 70 omitted. A short-term loss alone is no net capital gain, so 29% of 0 comes off (Act 164 of 1993, sec. 67).
+# SC 1993-94, slot 70 omitted. A short-term loss alone leaves 0 net gain.
 # 60000 - 3000 loss - 2350 - 3700 = 50950. Tax 455.51 + .07 * (50950 - 11110) = 3244.31.
 81,1993,41,1,40,0,60000,0,-5000,-4000,2,49,70,0,0
 82,1993,41,1,40,0,60000,0,-5000,-4000.01,2,49,70,0,0
@@ -139,17 +141,20 @@ taxsimid,year,state,mstat,page,sage,pwages,swages,ltcg,stcg,idtl,opt1,opt1v,opt2
 94,1994,41,1,40,0,60000,0,10000,-4000,2,49,68,0,0
 95,1993,41,1,40,0,60000,0,-5000,-4000,2,49,68,0,0
 96,1993,41,1,40,0,60000,0,0,-4000,2,49,68,0,0
-# SC 1985-89, slot 68 omitted. TAXSIM subtracts all of the net gain, but the first deduction, 14%, was for 1990 (Act 189 of 1989).
-# Omitting the loss would enlarge that subtraction, so these rows still subtract 10000 - 2000 = 8000. With no deduction row 97 would be 2173.50.
+# Act 189 of 1989 first allows the deduction in 1990. No gain deduction in 1985-89.
+# 97-100 and 105. 40000 - 4950 = 35050. Tax 420 + .07 * (35050 - 10000) = 2173.50.
 97,1988,41,1,40,0,30000,0,10000,-2000,2,49,68,0,0
 98,1988,41,1,40,0,30000,0,10000,-2000.01,2,49,68,0,0
 99,1988,41,1,40,0,30000,0,10000,-1999.99,2,49,68,0,0
 100,1988,41,1,40,0,30000,0,10000,-2000,2,88,1,49,68
+# 438 + .07 * (30570 - 2400 - 10600) = 1667.90.
 101,1985,41,1,40,0,30000,0,10000,-2000,2,49,68,0,0
+# 438 + .07 * (30440 - 2550 - 10600) = 1648.30.
 102,1986,41,1,40,0,30000,0,10000,-2000,2,49,68,0,0
+# 420 + .07 * (42440 - 10000) = 2690.80.
 103,1987,41,2,40,40,40000,0,10000,-2000,2,49,68,0,0
+# 420 + .07 * (25400 - 10000) = 1498.00.
 104,1989,41,6,40,0,20000,0,10000,-2000,2,49,68,0,0
-# The loss exceeds the gain, so nothing comes off and the tax is right.
 105,1988,41,1,40,0,30000,0,10000,-12000,2,49,68,0,0
 # SC 1985-89, slot 70 omitted. No long-term gain, so nothing comes off. 30000 - 2000 - 1950 - 3000 = 23050, and 420 + .07 * 13050 = 1333.50.
 106,1988,41,1,40,0,30000,0,10000,-2000,2,49,70,0,0

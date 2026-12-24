@@ -1,1 +1,1 @@
-With option 49, North Dakota from 2001 and South Carolina from 1985 no longer subtract part of a long-term gain that is left out of federal income. In North Dakota from 2001 and South Carolina from 1990, a short-term gain or loss left out no longer changes that subtraction.
+North Dakota from 2001 and South Carolina from 1990 exclude gains and losses omitted by option 49 when computing the capital gain deduction. South Carolina no longer deducts net gains in 1985-89, even without option 49.

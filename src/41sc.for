@@ -307,12 +307,12 @@ c since 1990 : 14% in 1990, 29% in 1991-1994 and 44% since 1995
 c Federal taxable income omits the slot restored by nlaw.
         gshort = d(68)
         glong = d(70)
-c TAXSIM subtracts all of the net gain in 1985-89. Leaving out a
-c short-term loss there would only enlarge that, so keep the loss.
-        if(law.ge.1990.and.int(extnd(49)).eq.68) gshort = 0d0
+        if(int(extnd(49)).eq.68) gshort = 0d0
         if(int(extnd(49)).eq.70) glong = 0d0
         dedgan = max(0d0,glong-d(88)+min(0d0,gshort))
-        if(law.eq.1990) then                                                    
+        if(law.lt.1990) then
+           dedgan = 0d0
+        elseif(law.eq.1990) then
            dedgan = .14*dedgan                       
         elseif(in(law,1991,1992)) then                               
            dedgan = .29*dedgan               

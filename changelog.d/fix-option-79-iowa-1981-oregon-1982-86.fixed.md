@@ -1,1 +1,1 @@
-Option 79 counts interest once under Iowa's 1981 law and gives no further Oregon interest exclusion (1982-86) with a 1981 federal return.
+Option 79 counts interest once under Iowa's 1981 law. With a 1981 federal return it gives no further Oregon interest exclusion under the law of 1982 to 1986, except to returns with unemployment compensation under the law of 1982 to 1984.

@@ -238,8 +238,11 @@ c OR-40 line 12 is separate from the federal tax on line 10.
         agi=agi+c(32)                                                      
 c Oregon retained the 1980 IRC in 1982. ORS 316.695(6) then
 c continued the $200/$400 limit. c(4) is net of federal relief.
-c Federal 1981 already allowed the full combined exclusion.
-        if(int(d(101)).ne.1981)
+c Federal 1981 already allowed the full combined exclusion. With
+c unemployment compensation in 1982-84 subtract it all the same. The
+c next lines add taxable benefits that agi holds, and it offsets part.
+        uinput=max(x(21),x(35)+x(36))
+        if(int(d(101)).ne.1981.or.(law.le.1984.and.uinput.gt.0d0))
      &    agi=agi-max(0d0,min(c(4)+d(14),100d0*txp))
       endif              
 c code follows different federal laws                                           
@@ -518,10 +521,11 @@ c Exemption Credit Phaseout since 2007 and through 2012
         if(kst.eq.4.or.kst.eq.7) phasa=exlim(3,law)
         if(sep.eq.2) phasa=exlim(4,law)
 c The worksheet rounds up, so an exact multiple adds no step.
-c Form 40 line 8 is in whole dollars. The spacings allow for
-c roundoff when the sum is exactly a half dollar.
+c Form 40 line 8 is in whole dollars. The cents take no allowance:
+c in 2011 and 2012 half of self-employment tax can leave income
+c within 2d-11 dollars of a half cent.
         fagi=anint(100d0*cleanfagi(d,c))/100d0
-        if(int(extnd(88)).eq.1) fagi=anint(fagi+8d0*spacing(fagi))
+        if(int(extnd(88)).eq.1) fagi=wdollar(cleanfagi(d,c),d)
         steps=(fagi-phasa)*sep/2500d0
         if(steps.gt.0d0) then
 c Minimum credit                                                                

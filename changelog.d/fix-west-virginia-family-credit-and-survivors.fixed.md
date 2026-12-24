@@ -1,1 +1,1 @@
-West Virginia: deny the family tax credit to federal minimum tax payers from 2009 and use the joint itemized deduction limit for surviving spouses with option 79.
+West Virginia: from 2009, refuse the family tax credit to people who owe the federal minimum tax, and with option 79 use the joint limit for a surviving spouse's itemized deductions.

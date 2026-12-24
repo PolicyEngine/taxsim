@@ -561,8 +561,13 @@ c under option 88/30. Smooth only within the eligible range.
             famcrd = perc * statax
          endif
 c Section 11-21-22 bars federal AMT payers starting in 2009.
-c Restore federal dollars before rounding to cents.
-         if(law.ge.2009.and.c(70)*flate.ge..005d0) famcrd=0d0
+c Restore federal dollars before rounding to cents. Law87 gives
+c young joint filers the child exemption, c(40), but IRC 59(j)
+c leaves them the joint one, c(49). Below its phase-out, c(241),
+c such a couple's AMT isn't due and doesn't bar the credit.
+         if(law.ge.2009.and.c(70)*flate.ge..005d0.and..not.
+     &      (mst.eq.2.and.in(fedyr,1990,2017).and.
+     &       c(40).lt.c(49).and.c(69).le.c(241))) famcrd=0d0
          if(d(105).gt.0.d0) famcrd = 0.d0                                     
          statax = max(0.d0,statax - famcrd-chcr)
       endif
@@ -1037,8 +1042,12 @@ c Child Care Credit
 c Family Tax Credit is a new credit in 2007                                     
       nexemp = min(8,int(c(68)))                                                  
 c Section 11-21-22 bars those owing federal AMT in whole cents.
+c As in wvtax77, ignore AMT from the child exemption, c(40), on
+c a joint return.
       if(statax.gt.0..and.nexemp.gt.0.and.d(105).lt.1
-     &   .and.c(70)*flate.lt..005d0) then
+     &   .and.(c(70)*flate.lt..005d0.or.
+     &   (mst.eq.2.and.in(int(d(101)),1990,2017).and.
+     &    c(40).lt.c(49).and.c(69).le.c(241)))) then
          fcp = fcpa(nexemp,law)/sep                                     
          if(int(extnd(88)).ge.1) then
             excess=max(0d0,dnint(ftcagi+err)-fcp)

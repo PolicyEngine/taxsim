@@ -521,25 +521,30 @@ c only one Form 508 for 1995 and instrcns for this credit in the booklet 1990.
       elseif(law.ge.1995) then                                                  
         ecred = min(7500.0d0,.3*min(25000.0d0,d(38)))                        
       endif                                                                     
-c  Credit for property tax relief                                               
-      pcred=0.                                                                  
-c OK total gross household income includes federal EIC                          
-      hhy=max(0d0,hy+c(59)-eicdiv()/flate+hloss)
-      tested=wcent(hhy,d)
-      if(int(extnd(88)).gt.0) tested=wdollar(hhy,d)
-c The form's EIC line may include Oklahoma's 5%, which hhy leaves
-c out. With an EIC both sums must be within the limit.
-      if(rounded.ge.0d0) tested=max(rounded,
-     &   merge(tested,0d0,1.05d0*c(59)*flate.ge.0.5d0))
-c Form 538-H uses property taxes paid above 1% of income.
-      if(tested.le.ymax(law).and.
-     &   (d(9).gt.0.or.d(10).gt.0))
-     &   pcred=max(0d0,min(max(0.0d0,d51-.01*hhy),200.0d0))
 c Form 511 line 16 and Schedule 511-G use the allowed federal
 c credit through 2021, including the 2021 childless expansion.
       earncr=0d0
       if(law.ge.2002.and.c(2).gt.0d0)
      &   earncr=.05d0*c(59)*agi/c(2)
+c  Credit for property tax relief                                               
+      pcred=0.                                                                  
+c OK total gross household income includes federal EIC                          
+c hy includes the dividend marker even when option 49 omits it.
+      mill=merge(0d0,.001d0,ispuf)/flate
+      hhy=max(0d0,hy+c(59)-mill+hloss)
+      tested=wcent(hhy,d)
+      if(int(extnd(88)).gt.0) tested=wdollar(hhy,d)
+c If the two credits together reach a dollar after rounding,
+c keep any denial by the existing test. In projected years
+c that test combines nominal hy with the deflated federal EIC.
+      if(rounded.ge.0d0) then
+         if(wdollar(c(59)+earncr,d).eq.0d0) tested=0d0
+         tested=max(rounded,tested)
+      endif
+c Form 538-H uses property taxes paid above 1% of income.
+      if(tested.le.ymax(law).and.
+     &   (d(9).gt.0.or.d(10).gt.0))
+     &   pcred=max(0d0,min(max(0.0d0,d51-.01*hhy),200.0d0))
 c Form 538-S sales tax relief.
       scred = 0.
       mill=min(agimill(int(d(101))),max(0d0,c(4)))
@@ -686,8 +691,8 @@ c prior year's EIC, which isn't an input: keep the rounded total.
       if(int(extnd(88)).gt.0.and.law.ge.2013) then
          flate=stflate(d)
          mill=merge(0d0,.001d0,ispuf)/flate
-         lines(1)=sum(max(0d0,d(85:86)))             ! Wages
-         lines(2)=max(0d0,d(14))+max(0d0,d(12)-mill) ! Int. and div.
+         lines(1)=max(0d0,sum(d(85:86)))             ! Wages
+         lines(2)=max(0d0,d(14)+d(12)-mill)          ! Int. and div.
          lines(3)=d(91)                              ! Soc. Security
          lines(4)=d(20)                              ! Pensions
          lines(5)=d(82)                              ! Unemployment
@@ -852,29 +857,9 @@ c what about solar energy credit?
 c only one Form 508 for 1995 and instrcns for this credit in the booklet 1990.  
       ecred = min(7500.0d0,.3*min(25000.0d0,d(38)))                        
 
-c  Credit for property tax relief                                               
-      pcred=0.                                                                  
-      hhy=max(0d0,hy+c(59)-eicdiv()/flate+hloss)
-      tested=wcent(hhy,d)
-      if(int(extnd(88)).gt.0) tested=wdollar(hhy,d)
-c The form's EIC line may include Oklahoma's 5%, which hhy leaves
-c out. With an EIC both sums must be within the limit.
-      if(rounded.ge.0d0) tested=max(rounded,
-     &   merge(tested,0d0,1.05d0*c(59)*flate.ge.0.5d0))
-c Form 538-H uses property taxes paid above 1% of income.
-      if(tested.le.12000.and.
-     &   (d(9).gt.0.or.d(10).gt.0))
-     &   pcred=max(0d0,min(max(0.0d0,d51-.01*hhy),200.0d0))
-
 c 68 O.S. 2357.43. From 2022 apply the 2020 federal rules,
 c including the age test for filers without an EIC child.
       ifedyr=int(d(101))
-      flate=1d0
-      iyear=ifedyr+int(extnd(79))
-      if(iyear.gt.law) then
-         if(int(extnd(21)).gt.1) iyear=int(extnd(21))
-         flate=xndxa(iyear)/xndxa(law)
-      endif
       call eicage(2020,d,eicf)
       earncr=0d0
       if(eicf.gt.0d0) then
@@ -885,6 +870,25 @@ c including the age test for filers without an EIC child.
      &                .false.,.true.,flate,.true.)
          earncr=.05d0*earncr
       endif
+
+c  Credit for property tax relief
+      pcred=0.
+c hy includes the dividend marker even when option 49 omits it.
+      mill=merge(0d0,.001d0,ispuf)/flate
+      hhy=max(0d0,hy+c(59)-mill+hloss)
+      tested=wcent(hhy,d)
+      if(int(extnd(88)).gt.0) tested=wdollar(hhy,d)
+c If the two credits together reach a dollar after rounding,
+c keep any denial by the existing test. In projected years
+c that test combines nominal hy with the deflated federal EIC.
+      if(rounded.ge.0d0) then
+         if(wdollar(c(59)+earncr,d).eq.0d0) tested=0d0
+         tested=max(rounded,tested)
+      endif
+c Form 538-H uses property taxes paid above 1% of income.
+      if(tested.le.12000.and.
+     &   (d(9).gt.0.or.d(10).gt.0))
+     &   pcred=max(0d0,min(max(0.0d0,d51-.01*hhy),200.0d0))
 
 c Form 538-S sales tax relief.
       gcred = 0.

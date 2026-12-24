@@ -63,3 +63,8 @@ taxsimid,year,state,mstat,page,sage,pwages,psemp,pensions,gssi,stcg,ltcg,proptax
 # Vermont 1991: 11,999.50 reaches the 12,000 band. Use 5% of
 # 11,999.50 for the refund: 1,000 - 599.975 = 400.025, or 400.03.
 27,1991,46,1,62,0,0,0,11999.50,0,0,0,1000,88,1,2
+# Vermont 1991 by default, income of exactly 12000: the rate is 5% and the refund
+# 1000 - 600 = 400.00. The $.001 dividend no longer decides it.
+28,1991,46,1,70,0,0,0,221.04,0,11778.96,0,1000,0,0,2
+# The same after payroll tax: 1827.75 + 7784.24 + 3627.71 less 1239.70 is 12000.00 in cents.
+29,1991,46,1,70,0,1827.75,7784.24,3627.71,0,0,0,1000,0,0,2

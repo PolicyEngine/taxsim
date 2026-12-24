@@ -126,3 +126,13 @@ taxsimid,year,state,mstat,page,sage,depx,age1,age2,dividends,pwages,psemp,pbusin
 100,1999,31,1,35,0,0,0,0,0,10000.0045,0,0,0,0,0,0,0,0,0,0,0,0,0,2
 # Row 101: 5000.0045 to cents = 5000.00. No separate filing tax.
 101,1999,31,6,35,0,0,0,0,0,5000.0045,0,0,0,0,0,0,0,0,0,88,1,0,0,2
+# Option 79 with a 2013 federal return and New Jersey law of 2021. The rebate looks at the
+# 2020 return, whatever the shift. 150000.00 isn't over 150000: 5374.38 - 500 = 4874.38.
+102,2013,31,1,35,0,1,5,0,0,150000,0,0,0,0,0,0,0,0,0,79,8,0,0,2
+103,2013,31,1,35,0,1,5,0,0,150000,0,0,0,0,0,0,0,0,0,79,8,88,1,2
+# 80000 of pension is excluded at 100000.00 of income. The 20000 left has no 2020 tax to
+# give back, so there is no rebate.
+104,2013,31,2,66,66,1,5,0,0,20000,0,0,0,0,0,80000,0,0,0,79,8,0,0,2
+105,2013,31,2,66,66,1,5,0,0,20000,0,0,0,0,0,80000,0,0,0,79,8,88,1,2
+# A cent over 150000: no rebate, 5374.38 + .0637 of a cent = 5374.38.
+106,2013,31,1,35,0,1,5,0,0,150000.01,0,0,0,0,0,0,0,0,0,79,8,0,0,2

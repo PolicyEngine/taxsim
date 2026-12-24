@@ -166,11 +166,16 @@ c Form 502 Worksheet 18A, line 2.
 c NJ 54A:9-30. Use the qualifying-child count as a proxy for
 c section 152(c). NJ-1040 line 50 precedes refundable credits.
          if(q(225).le.0d0) return
+c The return is for 2020, so option 79 must not shift it further:
+c wcent would round to cents of a projected year.
+         shift=extnd(79)
+         extnd(79)=0d0
          call njreplay77(q,f,xtax,iy,0d0)
          gross=s(3)
          rlim=75000d0
          if(wide) rlim=150000d0
          bal=wcent(s(13)-s(9),q)
+         extnd(79)=shift
          if(gross.le.rlim.and.bal.ge.1d0)
      &      paid=r21*min(500d0,bal)
 

@@ -1874,6 +1874,21 @@ c        IT-213 lines 6-8: federal CTC plus additional CTC.
 c With option 79 a 2021 federal credit is all refundable, and both
 c slots hold the whole of it.
          if(int(d(101)).eq.2021) flin8 = c(93)
+c From 2018 the federal amount also holds $500 for each dependent
+c who isn't a qualifying child. Line 6 is the child tax credit, so
+c keep no more than the children's own part after the phaseout.
+         if(in(int(d(101)),2018,2026).and.int(d(101)).ne.2021) then
+            odc = 500d0*max(0d0,d(8)-nfed)
+            if(odc.gt.0d0) then
+               child = chmax(int(d(101)))*nfed
+               top = 200000d0
+               if(int(d(2)).eq.2) top = 400000d0
+               steps = max(0d0,ceil((c(2)-top-.01d0)/1000d0))
+               cut = min(50d0*steps,child+odc)
+               child = child*(1d0-cut/(child+odc))
+               flin8 = min(flin8,child)
+            endif
+         endif
          alin2 = anint(c(2))
 c        Cap the combined credit at the separate-return limit.
 c        Match law87's phaseout, including option 88 rounding.

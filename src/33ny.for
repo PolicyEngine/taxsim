@@ -1141,7 +1141,10 @@ c factors, so no further multiplier is applied)
 c The table jumps at multiples of $5,000, which end their bands.
 c With option 88 use whole-dollar income, as on the form.
       agix=wcent(agi-agimill(int(d(101))),d)
-      if(int(extnd(88)).eq.1) agix=ragi
+      if(int(extnd(88)).eq.1) then
+         agix=ragi
+         percen=pnycdc(agix)
+      endif
       if(mod(agix,5000d0).eq.0d0) percen=pnycdc(agix-1d-6)
       num=numlt(13,d)
       if(num.eq.0) then 

@@ -202,7 +202,7 @@ c $60,000 varies. Keep the existing continuous schedules.
       subroutine delook(d,law,y,tax,rt)
       implicit double precision(a-h,o-z)
       dimension d(255),tab(2,7),tab14(3,7)
-      logical usetab
+      logical form
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       data tab/
@@ -218,11 +218,10 @@ c $60,000 varies. Keep the existing continuous schedules.
 c PIT-RES pp. 4, 8. Round line 23 for the table lookup only.
 c Projected years use the last schedule in constant dollars.
       base=y
-      usetab=int(extnd(88)).eq.1.and.
+      form=int(extnd(88)).eq.1.and.
      &       int(d(101))+int(extnd(79)).eq.law
-      if(usetab.and.y.lt.60000d0) base=dnint(y)
-      usetab=usetab.and.base.lt.60000d0
-      if(usetab) base=50*int(base/50d0)+25
+      if(form.and.y.lt.60000d0) base=dnint(y)
+      if(form.and.base.lt.60000d0) base=50*int(base/50d0)+25
 
       if(law.ge.2014.and.law.le.2023) then
          call tminus(tab14,7,base,tax,rt)
@@ -233,7 +232,8 @@ c Projected years use the last schedule in constant dollars.
          if(law.le.2009) tab(2,7)=5.95d0
          call look(tab,base,7,n,tax,1d0,0d0,rt,d)
       endif
-      if(usetab) tax=dnint(tax)
+c PIT-RES p. 4. Round each column for both table and schedule.
+      if(form) tax=dnint(tax)
       return
       end
 

@@ -206,10 +206,10 @@ c each line is for each marital status and all years
       data food/ 10*    0.0d0,  3*45.0d0,5* 55.0d0,4*27.0d0/                    
       rt=0.                                                                     
       mst = int(d(2))                                                        
-c HRS 235-51(a) gives surviving spouses the joint schedule.
-c 1987 to 2001 still use the head of household one here.
+c HRS 235-52, and 235-51(a) from 1982, give surviving spouses the
+c joint schedule. 1987 to 2001 still use the head of household one.
       mrate=mst
-      if((in(law,1982,1986).or.law.ge.2002).and.mst.eq.4)
+      if((law.le.1986.or.law.ge.2002).and.mst.eq.4)
      &   mrate=mstsurv(mst)
       joint=mst.eq.2.or.(mst.eq.4.and.mrate.eq.5)
 c From 2007 use joint limits for exemptions (IRC 151(d)(3)(C)),
@@ -220,10 +220,24 @@ c The gains worksheet follows the joint rates from 2002.
       sep = 1                                                                   
       if(mst.eq.3.or.mst.eq.6) sep = 2                                          
       reduce = 0.                                                               
+c Net the gains included in AGI before nlaw restored option 49.
+      altcg=d(70)
+      if(int(extnd(49)).ne.68) altcg=altcg+min(0d0,d(68))
+      if(int(extnd(49)).eq.70) altcg=0d0
 c     AGI                                                                       
 c Hawaii does not tax Social Security Benefits and                              
 c some kinds of pensions taxed federally                                        
       agi = c(2) - c(79)                                    
+c Act 173 (1978) kept the federal deduction of half of a long-term
+c gain for all of 1978. Act 62 (1979) took the new 60%. Replace
+c c(7), the federal year's deduction, which differs only in 1978
+c or under option 79. Income leaves out the $.001 of dividends
+c that the CLI adds to federal years from 1987.
+      if(law.le.1981) then
+         cgded=.5d0*max(0d0,altcg)
+         if(law.ge.1979) cgded=.6d0*max(0d0,altcg)
+         agi=agi+(c(7)-cgded)-agimill(int(d(101)))
+      endif
 c Act 25 (1982) sec. 1 leaves out the federal deduction for
 c two-earner couples (IRC 221), which ended after 1986.
       if(in(law,1982,1986)) agi=agi+c(32)
@@ -240,7 +254,7 @@ c      if(law.ge.2019) agi = agi - d(23)
 c EXEMPTIONS                    
       exemp=(d(7)+d(8)+d(9))*xmp(law)                                  
 c Act 239 (1987) sec. 15 ended a dependent's own exemption.
-      hidep86=in(law,1982,1986).and.d(105).gt.0d0
+      hidep86=law.le.1986.and.d(105).gt.0d0
       if(hidep86.and.d(7).eq.0d0) exemp=exemp+xmp(law)
       exema = exemp          
 c 2009-2015 personal exemption phaseout                                         
@@ -274,7 +288,12 @@ c disability exemption is exclusive of other exemptions
       if(d(105).gt.0.d0.and..not.hidep86) exemp = 0.d0
 c DEDUCTIONS                                                                    
       stded=std(law,mrate)
-      if(law.eq.1980) stded=min(max(0.0d0,.1*agi),stded)                        
+c HRS 235-2.3(d) kept the federal 10% of AGI of June 7, 1957.
+c Act 208 (1981) ended it after 1981.
+      if(law.le.1981) stded=min(max(0.0d0,.1*agi),stded)
+c Section 142(a) of that day gave none to a separate filer whose
+c spouse itemizes.
+      if(law.le.1981.and.sep.eq.2.and.int(extnd(51)).eq.2) stded=0d0
       if(law.le.1984.and.law.ge.1983) stded=stded                               
      & + (d(58)+d(59))*.25         
       if(law.eq.1985) stded=stded + (d(58)+d(59))*.5                      
@@ -284,6 +303,10 @@ c DEDUCTIONS
 c For tax years beginning after 1986, the zero bracket amount                   
 c has been replaced by the standard deduction                                   
       xitded = c(30)
+c Option 79 can bring the federal cap on state taxes (from 2018)
+c or a sales tax in their place. Hawaii then had neither.
+      if(law.le.1981.and.d(101).ge.2018d0) xitded=xitded-c(215)+
+     &   sum(d([50,51,54]),mask=[50,51,54].ne.int(extnd(49)))
       if(law.ge.2008) fedagi=hifagi(d,c,law)
 c Act 97 (2011), parts II and III, use the same federal AGI test.
       if(law.ge.2011) then
@@ -349,9 +372,16 @@ c c(30) already holds the gifts, so drop the nonitemizer's share.
       if(unzba.gt.0d0) deduc=xitded
       taxinc=max(0.0d0,agi - exemp - deduc + unzba)
       taxy=max(0d0,taxinc-zba)
+c Acts 10 (1974) and 62 (1979) print the head of household tax on
+c $60,000 as $5,757, not the $5,767 that the rates add up to.
+c Follow them with option 88, on income in cents. Act 22 (1982)
+c prints $5,767.
+      hohcut=0d0
+      if(law.le.1981.and.int(extnd(88)).eq.1) hohcut=10d0
       if (mrate.eq.4.or.mrate.eq.7) then
              if(law.le.1986)then                                                
               call look(htab77,taxy,12,n,statax,1.0d00,0.0d0,rt,d)
+              if(wcent(taxy,d).gt.60000d0) statax=statax-hohcut
              else if(law.eq.1987) then                                          
               call look(htab87,taxinc,8,n,statax,1.0d00,0.0d0,rt,d)          
              elseif(law.eq.1988) then                                           
@@ -406,10 +436,21 @@ c c(30) already holds the gifts, so drop the nonitemizer's share.
       endif     
 c The 1982-86 tables print no tax up to the zero bracket.
       if(taxinc.lt.zba) rt=0d0
-c Net the gains included in AGI before nlaw restored option 49.
-      altcg=d(70)
-      if(int(extnd(49)).ne.68) altcg=altcg+min(0d0,d(68))
-      if(int(extnd(49)).eq.70) altcg=0d0
+c Acts 10 (1974) and 173 (1978), HRS 235-51(c). Act 62 (1979)
+c ended the alternative tax. Income holds altcg less cgded.
+      if(in(law,1977,1978).and.altcg.gt.0d0) then
+         taxyng=max(0d0,taxinc-(altcg-cgded))
+         if(mrate.eq.4.or.mrate.eq.7) then
+            call look(htab77,taxyng,12,n,statng,1d0,0d0,altrt,d)
+            if(wcent(taxyng,d).gt.60000d0) statng=statng-hohcut
+         else
+            if(joint) taxyng=taxyng/2
+            call look(stab77,taxyng,12,n,statng,1d0,0d0,altrt,d)
+            if(joint) statng=statng*2
+         endif
+c v41 keeps the bracket of the whole taxable income.
+         statax=min(statax,statng+.04d0*altcg)
+      endif
 c N-11 capital gains worksheet uses status even with no exemption.
 c HRS 235-51(f) leaves the brackets below 7.25% at ordinary rates.
       if(law.eq.1987) then
@@ -427,7 +468,7 @@ c HRS 235-51(f) leaves the brackets below 7.25% at ordinary rates.
       endif
 c Act 239 (1987) began the limit in 1987. Act 22 (1982) had none.
       if(altcg.gt.0d0.and.taxinc.gt.brack
-     &   .and..not.in(law,1982,1986)) then
+     &   .and.law.ge.1987) then
 c Keep the bracket on actual taxable income for v41.
            regrt=rt
 c non-gain taxable income                                                       
@@ -512,6 +553,13 @@ c HRS 235-55.6(d). Apply the earned income test to each spouse.
             crate = 0.15d0
          endif
       endif
+c Act 196 (1977): 5% of up to $2,000 for each of two children.
+c Act 234 (1981) made it 10%.
+      if(law.le.1981) then
+         crate=.05d0
+         if(law.eq.1981) crate=.1d0
+         cexp=min(cexp,2000d0*min(2,ndepcare(d)))
+      endif
       chcr = crate*cexp
 c HRS 235-55.6(a)(1) excludes dependent filers since 1977.
       if(sep.eq.2.or.d(105).gt.0d0) chcr=0d0
@@ -552,9 +600,11 @@ c   actual law treats surviving spouse as joint return
       if(hirentok(d,c,law,agi,1d0,cashded)) rcred=rtab(law)*xnum
 c HRS 235-55.5, 235-55.8 and 235-55.85 pay "under" each limit.
 c Test income in whole cents, without TAXSIM's $.001 dividend.
+c Through 1981 agi already leaves it out.
 c By default the excise credit slides from limit to limit, and
 c only the last one, where it ends, is exact.
-      cragi=agi-agimill(int(d(101)))
+      cragi=agi
+      if(law.ge.1982) cragi=agi-agimill(int(d(101)))
       cents=wcent(cragi,d)
       exctop=20000d0
       if(law.ge.1988) exctop=30000d0
@@ -610,8 +660,13 @@ c the refundable credits, food/excise, renters and child care
         earncr=.4*c(59)
       endif
       gcred=gencr+exc+foodcr+lowcr
+c Act 196 (1977) stops the child care credit at the tax left
+c after the other credits.
+      if(law.le.1981)
+     &   chcr=min(chcr,max(0d0,statax-gcred-rcred))
       credref = gcred+rcred+chcr+earncr
-c No nonrefundable credits on this path
+c The child care credit is already held to the tax through 1981.
+c Every credit left here is paid out.
       credno = 0d0
       statax=statax-credref
       
@@ -739,8 +794,8 @@ c eicdiv returns zero for PUF data and option 49 = 12.
 c Use the federal year even when option 79 shifts Hawaii law.
       iyear=int(d(101))
       hagi=agi
-      if(iyear.gt.1986.and.iyear.ne.2001.and.iyear.ne.2002)
-     &   hagi=agi-eicdiv()/flate
+      if(iyear.gt.1986.and.iyear.ne.2001.and.iyear.ne.2002
+     &   .and.law.gt.1981) hagi=agi-eicdiv()/flate
 
 c Include the 2021 cash deduction. For Hawaii's Form 461, add
 c the disallowed loss to the allowed loss counted by childtol.

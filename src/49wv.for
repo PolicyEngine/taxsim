@@ -289,7 +289,14 @@ c itemizer may elect WV itemization without any income taxes.
       xitded=0d0
       if(law.le.1982) then
          stded=min(.1*max(0d0,agi),1000d0)
-         xitded=(c(24)-d(55))*c(26)
+c Through 1990 c(24) holds all of the state tax in d(50). Later
+c a limit or sales tax can change that part, so leave it in.
+c Option 49 may have kept either tax out of the federal items.
+         fd=d
+         if(omit.gt.0) fd(omit)=0d0
+         othtax=fd(55)
+         if(fedyr.le.1990) othtax=othtax+fd(50)
+         xitded=max(0d0,c(24)-othtax)*c(26)
       else if(law.le.1986) then
 c Option 49 clears one slot for nlaw, then restores it before
 c the state call. Slots 11 and 17 already combine spouses.
@@ -456,6 +463,14 @@ c https://code.wvlegislature.gov/11-21-3/ (Signed Bills, 1983)
         cut=10000d0
         if(mst.eq.2) cut=20000d0
         if(taxinc-cut.gt.tol) statax=surtax(law)*statax
+      endif
+
+c Section 11-21-3(a)(3). 2009 HB 2401 ends the minimum tax after
+c 2009. Its start on April 1, 1983 leaves the 1983 amount open.
+c Federal years before 1983 can also have the add-on tax, c(63).
+      if(in(law,1984,2009)) then
+        amt=max(0d0,.25d0*(c(63)+c(70))-statax)
+        statax=statax+amt
       endif
 
 c Price the federal election with this candidate's WV tax.
@@ -661,7 +676,8 @@ c Use the federal election regime even when WV law differs.
       dimension d(255),c(255)
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
-      mst=int(d(2))
+c nlaw gives a surviving spouse the joint bracket (IRC 1(a)).
+      mst=mstsurv(int(d(2)))
       direct=0d0
       omit=int(extnd(49))
 c IRC 63. The automatic trial compares full items against the

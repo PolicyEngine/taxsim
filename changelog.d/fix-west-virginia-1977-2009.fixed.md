@@ -1,0 +1,1 @@
+West Virginia: itemized deductions for 1977-82 leave out West Virginia's own income tax. In 1985 and 1986 a surviving spouse itemizes only if the federal return does. For 1984-2009, tax is at least 25% of the federal minimum tax.

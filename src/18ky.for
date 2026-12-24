@@ -15,8 +15,9 @@ c adjustment retire just extended as is.
       dimension d(255),c(255)                                           
       double precision lowcrd                                            
       common/uisplitc/uisplit
+      common/newshr/comnew(255)
       dimension dd(255),cc(255)
-      logical in,uisplit,stepfam,cleanagi,samecode
+      logical in,uisplit,stepfam,cleanagi,samecode,later
       integer poverty(2,2005:2015),band(10)
       dimension gap1(2,11),gap2(2,11),gap3(2,11)                                
       dimension ch(1982:1986,2),ded(1977:last),retire(1995:last,2)
@@ -159,8 +160,10 @@ c and refunds count in 1990. Neither is an input. Report zero
 c for the federal deduction in the verbose calculation too.
       iyr=int(d(101))
 c Option 79 can pair Kentucky with another federal year. Correct
-c only the pairs with Kentucky 1987-89, which used the 1985 Code.
-      samecode=law.le.1989.and.(iyr.eq.law.or.
+c the pairs with Kentucky 1987-89, which used the 1985 Code, and
+c those with Kentucky 1977-86 and a later federal year from 1982.
+      later=law.le.1986.and.iyr.gt.law.and.iyr.ge.1982
+      samecode=law.le.1989.and.(iyr.eq.law.or.later.or.
      &         (law.ge.1987.and.in(iyr,1977,1989)))
       if(law.eq.1990) then
          fedtax=0d0
@@ -174,6 +177,16 @@ c self-employment tax.
       else
          fedtax=max(0.0d0,c(1)-c(175)-
      &      max(0.0d0,c(70)-c(28)))
+      endif
+c Only the tax deducted belongs to the later federal year. Take
+c income from Kentucky's own year, as without option 79. The 1980
+c rules equal 1981's except its exclusion for interest. Itemized
+c deductions, c(30), stay with the federal year.
+      if(later) then
+         iyr=merge(1980,law,law.eq.1981)
+         call nlaw(d,iyr)
+         comnew([30,215])=c([30,215])
+         c=comnew
       endif
       rt=0.                                                                     
       mst = int(d(2))                                                        
@@ -330,6 +343,7 @@ c Deductions
         stded=stded+(min(char*ch(law,1),ch(law,2)))                              
       endif                                                                     
 c Itemized Deduction                                                            
+      iyr=int(d(101))
       cc=c
       if(law.le.2017) then                                                      
 c Remove only the tax included federally. Option 49 can
@@ -353,16 +367,19 @@ c Keep the Kentucky amount for ky740's protected items too.
            xitded=max(0d0,c(30)-sttax)
         endif
         if(law.le.1989)then                                                     
-          child=0                                                               
-          ytest=agi+fedtax                                                      
-          if(ytest.le.44600d0) then
-            if(d(8).gt.0..and.d(8).lt.2.) then                            
-              child=min(2400.0d0,c(53))                                    
-            else if(d(8).gt.1.and.d(8).lt.3.) then                        
-              child=min(3600.0d0,c(53))                                    
-            else if(d(8).gt.2.) then                                         
-              child=min(4800.0d0,c(53))                                    
-            endif                                                               
+c Kentucky deducted the expenses. c(254) is their amount up to
+c earned income, and c(53) the federal credit. Keep the credit in
+c 1977-78, since the law's first year isn't settled, and for the
+c option 79 pairs whose income isn't corrected above. Count the
+c children the federal credit does, up to three.
+          child=0
+          ytest=agi+fedtax
+          if(ytest.le.44600d0.and.mst.ne.3.and.mst.ne.6) then
+            nkids=min(3,nfedcare(d))
+            child=c(254)
+            if(law.le.1978.or..not.samecode) child=c(53)
+            if(nkids.le.0) child=0
+            child=min(1200d0*(nkids+1),child)
             if(ytest.gt.35000d0)
      &         child=max(0d0,child-(ytest-35000d0)/2d0)
           endif                                                                 

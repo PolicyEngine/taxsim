@@ -1,0 +1,1 @@
+Kentucky 1979-89: deduct child care expenses instead of the federal credit. With option 79, Kentucky 1977-86 with a later federal year takes income from Kentucky's own year, so it no longer taxes Social Security or a long-term gain in full, or allows the two-earner deduction.

@@ -208,13 +208,11 @@ c Other income up to the unused cap, 54A:6-15(a); NJ-1040 Worksheet D
          pension=d(20)+d(72)
          penex=min(penmax,pension)
          unused=max(0d0,penmax-penex)
-         earned=d(11)
-         do i=211,215
-            earned=d(i)+earned
-         enddo
 c P.L.2005, c.130 counts wages, business profits and partnership
 c or S corporation income. A loss in one doesn't offset another.
-         if(law.ge.2005) earned=d(11)+max(0d0,d17)+max(0d0,d(213))
+         earned=d(11)+max(0d0,d17)+max(0d0,d(213))
+c Compare whole cents through 2004. Keep the 2005-20 test as is.
+         if(law.lt.2005) earned=dnint(100d0*earned)/100d0
 c Only income not already excluded; NJ-1040 line 29 is not negative
          agip=max(0d0,agi-penex)
          if(earned.le.3000d0) then 

@@ -181,9 +181,10 @@ c Only the pension of a spouse aged 62 or older counts.
 c other retirement exclusion
          unused=x3
          if(unused.gt.0) then 
-            x4567=d(11)+max(0d0,d(17))+max(c(8),0d0)
-            
-            if(x4567.gt.3000) then 
+c Worksheet D counts net business profits and S corporation
+c income separately. Rent in c(8) is outside the earnings test.
+            x4567=d(11)+max(0d0,d17)+max(0d0,d(213))
+            if(dnint(100d0*x4567).gt.300000d0) then
                retoth=0
             else
 c Only income not already excluded; NJ-1040 line 29 is not negative

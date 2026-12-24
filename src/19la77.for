@@ -24,7 +24,8 @@ c Social Security from exempt income. Allow roundoff at exact ties.
      &rcred,refcrd,taxinh,taxinw,stath,statw
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
-      logical in,la_nonfiler
+      logical in,la_nonfiler,survivor
+      dimension tab03w(2,3)
       dimension d(255),c(255),tab77(2,3),eicr(2008:2022)                
       dimension tab80(2,3),stxmp(1977:2022,2),xmpd(1977:2022)                   
       dimension   tab83s(2,5),tab83m(2,5),tab03m(2,3),tab03s(2,3),               
@@ -44,10 +45,14 @@ c Social Security from exempt income. Allow roundoff at exact ties.
      &         91500.0d0, 5.3d0,    1.e20, 6.0d0/                               
       data tab03m/                                                              
      &         16000.0d0, 2.0d0,41000.0d0, 4.0d0,     1.e20, 6.0d0/             
-      data tab03s/                                                              
-     &          8000.0d0, 2.0d0,20000.0d0, 4.0d0,     1.e20, 6.0d0/             
-      data tab03h/                                                              
-     &          3750.0d0, 2.0d0,17000.0d0, 4.0d0,     1.e20, 6.0d0/             
+c IT-540B: subtract 4500 or 9000 from 12500 and 25000.
+      data tab03s/
+     &          8000.0d0, 2.0d0,20500.0d0, 4.0d0,     1.e20, 6.0d0/
+      data tab03h/
+     &          3500.0d0, 2.0d0,16000.0d0, 4.0d0,     1.e20, 6.0d0/
+c Keep the old survivor calculation pending joint treatment (#820).
+      data tab03w/
+     &          3750.0d0, 2.0d0,17000.0d0, 4.0d0,     1.e20, 6.0d0/
       data tab02h/                                                              
      &          2000.0d0, 2.75d0,41000.0d0,4.0d0,     1.e20, 6.0d0/             
 c      data tab09s/                                                              
@@ -195,17 +200,24 @@ c 1983-2002 ,hoh
           endif                                                                 
 c 2003+ , hoh                                                                   
           if(law.ge.2003) then                                                  
-           if(law.le.2008)                                                      
-     & call look(tab03h,taxinc,3,n,statax,1.0d00,0.0d0,rt,d)                 
+           survivor=.false.
+           if(law.le.2008) then
+             survivor=mstsurv(mst).eq.5
+             if(survivor) then
+               call look(tab03w,taxinc,3,n,statax,1d0,0d0,rt,d)
+             else
+               call look(tab03h,taxinc,3,n,statax,1d0,0d0,rt,d)
+             endif
+           endif
            if(law.ge.2009.and.law.le.2021)
      & call look(tab09h,taxinc,3,n,statax,1.0d00,0.0d0,rt,d)
            if(law.ge.2022)
      & call look(tab22h,taxinc,3,n,statax,1.0d0,0.d0,rt,d)
 c     &  call tplus(tab22hp,taxinc,3,n,statax,1.d0,0.d0,rt,d)
-c From 2009 the fourth dependent straddles the 2% edge.
+c From 2003 the fourth dependent straddles the 2% edge.
            units=d(8)+d(9)+d(10)
-           first=4d0
-           if(law.ge.2009) first=3d0
+           first=3d0
+           if(survivor) first=4d0
            statax=max(0d0,statax-xmpd(law)*(.02d0*min(3d0,units)
      &       +.03d0*min(1d0,max(0d0,units-first))
      &       +.04d0*max(0d0,units-first-1d0)))

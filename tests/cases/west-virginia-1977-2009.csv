@@ -39,9 +39,12 @@ taxsimid,year,state,mstat,page,sage,depx,age1,pwages,psemp,mortgage,proptax,ltcg
 40,1986,49,5,45,0,1,10,0,-60000,0,0,150000,2,0,0,0,0
 # Property tax of $480,000 is a federal deduction. 25% x 136500. 2009 HB
 # 2401 ends the tax after 2009, so row 37 is a control. Row 135 itemizes
-# under option 51=2.
+# under option 51=2. By default (row 35) the standard deduction is cheaper:
+# 139318.67 + 30115 against 136500 + 34125. It brings no federal minimum tax,
+# so the property tax credit takes $1,000 off 31115.
 34,1995,49,2,45,45,0,0,500000,0,0,480000,0,2,0,0,0,0
 135,2009,49,2,45,45,0,0,500000,0,0,480000,0,2,51,2,0,0
+35,2009,49,2,45,45,0,0,500000,0,0,480000,0,2,0,0,0,0
 37,2010,49,2,45,45,0,0,500000,0,0,480000,0,2,0,0,0,0
 # Option 51=2 itemizes. The state tax and the federal minimum tax settle.
 131,1984,49,5,45,0,1,10,0,0,0,60000,200000,2,51,2,0,0

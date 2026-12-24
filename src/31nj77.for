@@ -182,11 +182,28 @@ c rate and breakpoint modifications
             enddo
          enddo
       endif
+c d(12) holds TAXSIM's $.001 dividend, even if option 49 is 12. It
+c is in whole cents without it: on PUF records and on the 2020
+c return that rebatef works out again for the 2021 rebate.
+      fdiv=.001d0
+      if(abs(100d0*d(12)-anint(100d0*d(12))).lt..05d0) fdiv=0d0
 c AGI
       d17=d(17)+d(211)+d(214)+d(212)+d(215)
+c A loss in one category can't reduce another, N.J.S.A. 54A:5-2.
+c From 1987 federal Schedule E, c(8), nets S corporation income
+c with rents and royalties. Before that it leaves S corporations
+c out. Option 86 replaces c(8). Option 49 at 213 takes S corporation
+c income out of c(8), and it stays out here.
+      scorp=0d0
+      proper=c(8)
+      if(law.ge.1994.and.extnd(86).le.0d0.and.
+     &   int(extnd(49)).ne.213) then
+         scorp=d(213)
+         if(d(101).ge.1987d0) proper=c(8)-scorp
+      endif
       agi=d(11)+d(12)+d(14)+max(0.0d0,d17)+d(18)+
      & d(19)+d(23)+d(24)+max(0.0d0,c(6))+
-     & max(0.0d0,c(8))+d(20)+d(72)+d(27)+
+     & max(0.0d0,proper)+max(0d0,scorp)+d(20)+d(72)+d(27)+
      & max(0.0d0,d(21))
        ti=agi
 
@@ -197,10 +214,10 @@ c Cap by year and filing status, N.J.S.A. 54A:6-10(b)(1)
       if(in(law,2004,2016)) penmax=penex99(mst,2003)
       if(in(law,2017,last)) penmax=penex17(mst,min(law,2020))
 c 2005-2020: none if gross income is over $100,000, 54A:6-10(b)(2).
-c Compare cents (1d7 is $100,000) to ignore TAXSIM's $.001
-c dividend adjustment.
+c Compare whole cents without TAXSIM's $.001 dividend.
 c The 2021 partial bands (P.L.2021, c.129) are in njtax21.
-      if(law.ge.2005.and.dnint(100d0*agi).gt.1d7) penmax=0d0
+      gross=anint(100d0*rndup(agi-fdiv))/100d0
+      if(law.ge.2005.and.gross.gt.100000d0) penmax=0d0
 
 c Retirement Income Exclusion
 c Other income up to the unused cap, 54A:6-15(a); NJ-1040 Worksheet D
@@ -208,11 +225,15 @@ c Other income up to the unused cap, 54A:6-15(a); NJ-1040 Worksheet D
          pension=d(20)+d(72)
          penex=min(penmax,pension)
          unused=max(0d0,penmax-penex)
-c P.L.2005, c.130 counts wages, business profits and partnership
-c or S corporation income. A loss in one doesn't offset another.
+c 54A:6-15(a) counts wages, business profits and partnership or
+c S corporation income. A loss in one doesn't offset another.
          earned=d(11)+max(0d0,d17)+max(0d0,d(213))
-c Compare whole cents through 2004. Keep the 2005-20 test as is.
-         if(law.lt.2005) earned=dnint(100d0*earned)/100d0
+c Before 2000 keep the old, netted sum where c(8) still holds or
+c omits S corporation income: with options 86 and 49, and through
+c 1993, when New Jersey taxed S corporations like any other.
+         if(law.lt.2000.and.d(213).ne.scorp)
+     &      earned=d(11)+sum(d(211:215))
+         earned=anint(100d0*rndup(earned))/100d0
 c Only income not already excluded; NJ-1040 line 29 is not negative
          agip=max(0d0,agi-penex)
          if(earned.le.3000d0) then 
@@ -256,10 +277,10 @@ c Taxable Income with no property tax deduction
 
 c N.J.S.A. 54A:2-4. Compare gross income in cents so the
 c dividend adjustment cannot put a nonfiler above the threshold.
-      gross=dnint(100d0*agi)/100d0
+      gross=anint(100d0*rndup(agi-fdiv))/100d0
       notax=.false.
       if(sep.eq.2) then
-         notax=njsepnotax(law,agi)
+         notax=njsepnotax(law,gross)
       elseif(law.ge.1985) then
          thres=taxnoa(max(1993,min(law,2001)))
          if(m.eq.2.or.mst.eq.5) then
@@ -484,9 +505,11 @@ c NJ-1040 line 45. Assume spouses filing separately live together.
       if(law.eq.2020.and..not.separate) then
 c Worksheet J and Form 2441 use discrete rates. tablk tests
 c strictly below the bracket end, so include its final cent.
-         y=dnint(100d0*taxinc)/100d0
+         y=anint(100d0*rndup(taxinc-fdiv))/100d0
          pct=tablk(chcr18,6,y-.01d0,d)
-         yf=dnint(100d0*c(2))/100d0
+         yf=c(2)
+         if(fdiv.gt.0d0) yf=cleanfagi(d,c)
+         yf=dnint(100d0*yf)/100d0
          fpct=.01d0*max(20,35-ceiling(
      &        max(0d0,yf-15000d0)/2000d0))
          fcare=min(c(53),fpct*c(204))
@@ -494,8 +517,7 @@ c strictly below the bracket end, so include its final cent.
       elseif(in(law,2018,2019).and..not.separate) then
 c P.L.2018, c.45, sec. 5. Each band includes its top. The credit
 c stops at $500 for one child, $1,000 for more, and at the tax.
-         band=bandtop(taxinc,taxinc-eicdiv()/stflate(d),
-     &      chcr18(1,5),.01d0,d)
+         band=bandtop(taxinc,taxinc-fdiv,chcr18(1,5),.01d0,d)
          chcrnref=min(taxbc,c(53)*tablki(chcr18,6,band,d),
      &      500d0*min(2,nfedcare(d)))
       elseif(law.ge.2021.and..not.separate) then

@@ -133,9 +133,20 @@ c Separate filers with dependents retain the separate rate schedule.
 
 c AGI
       d17=d(17)+d(211)+d(214)+d(212)+d(215)
+c A loss in one category can't reduce another, N.J.S.A. 54A:5-2.
+c Federal Schedule E, c(8), nets S corporation income with rents
+c and royalties, but before 1987 it leaves S corporations out.
+c Option 86 replaces c(8). Option 49 at 213 takes S corporation
+c income out of c(8), and it stays out here.
+      scorp=0d0
+      proper=c(8)
+      if(extnd(86).le.0d0.and.int(extnd(49)).ne.213) then
+         scorp=d(213)
+         if(d(101).ge.1987d0) proper=c(8)-scorp
+      endif
       agi=d(11)+d(12)+d(14)+max(0.0d0,d17)+d(18)+
      & d(19)+d(23)+d(24)+max(0.0d0,c(6))+
-     & max(0.0d0,c(8))+d(20)+d(72)+d(27)+
+     & max(0.0d0,proper)+max(0d0,scorp)+d(20)+d(72)+d(27)+
      & max(0.0d0,d(21))
        ti=agi
       pension=d(20)+d(72)
@@ -181,10 +192,10 @@ c Only the pension of a spouse aged 62 or older counts.
 c other retirement exclusion
          unused=x3
          if(unused.gt.0) then 
-c Worksheet D counts net business profits and S corporation
-c income separately. Rent in c(8) is outside the earnings test.
-            x4567=d(11)+max(0d0,d17)+max(0d0,d(213))
-            if(dnint(100d0*x4567).gt.300000d0) then
+c Worksheet D counts wages, net business profits and S corporation
+c income, each at least zero, in whole cents. Rent doesn't count.
+            x4567=wcent(d(11)+max(0d0,d17)+max(0d0,scorp),d)
+            if(x4567.gt.3000d0) then
                retoth=0
             else
 c Only income not already excluded; NJ-1040 line 29 is not negative

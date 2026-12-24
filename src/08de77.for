@@ -1,5 +1,5 @@
 
-      subroutine detax77(d,c,statax,law)                                  
+      subroutine detax77(d,c,statax,law,form,off,fedagi,adjust)
 c guessed at 2024 chlim,xmp
 c energy efficiency rebate (d(38)) should probably be ignored.
       implicit double precision (A-H,O-Z)                                       
@@ -104,13 +104,6 @@ c 1999, 30 Del. C. 1102(a)(8)-(9)
       if(law.ge.1992.and.law.le.2012)phas92=100000.*aif92(law)/sep              
       if(law.ge.2013.and.law.le.2017)                                           
      & phas92 = aif13(law)*250000*filing(mst,1.,1.2,1.1,.6)                     
-c Since 2000, with option 88 the return in whole dollars applies
-c (delook). off is the $.001 dividend that taxsim.for adds, still
-c in federal AGI.
-      form=law.ge.2000.and.int(extnd(88)).eq.1.and.
-     &     int(d(101))+int(extnd(79)).eq.law
-      off=0d0
-      if(form) off=agimill(int(d(101)))
 c   AGI                                                                         
 c    can't add fed tax refund or subtract interest on US obligations            
 c    adjustment for poor and elderly/can't calculate for disabled               
@@ -186,7 +179,7 @@ c taxable Social Security from the same column as splitagi.
          agis=0
       endif
       agi=agi-retded
-      call deage(d,tage,sage,agi,agit,agis)
+      call deage(d,tage,sage,agi,agit,agis,off)
 
 c     DEDUCTIONS                                                                
 c     when 1987 data is in use; after 1988 separate filers are allowed          
@@ -235,20 +228,12 @@ c already on Form 1040 line 10b, which is c(235).
 c PIT-RSA line 5f caps SALT at $10,000 ($5,000 if married filing separately).
          gifts=max(0d0,giftded(d,c)-c(235))
          xitded = c(230)+min(10000d0/sep,d(51)+d(52)+d(54)+d(55))
-     & +d(56)+c(236)+d(53)+gifts+max(0d0,d(61)-.1d0*c(2))
+     & +d(56)+c(236)+d(53)+gifts+max(0d0,d(61)-.1d0*fedagi)
          if(mrh.eq.1) xitded=min(10000d0/sep,d(51))+d(54)+d(56)
      &                       +c(236)+gifts
       endif                                                                     
       if(law.ge.1981) xitded = xitded+d(34)                                  
-c Through 2017 law87 holds gifts to 50% of AGI, and property to
-c 30%, with off in it. Take that share of off out of the gifts.
-      if(form.and.int(d(101)).le.2017) then
-         if(c(23).ge..5d0*c(2)) then
-            xitded=xitded-.5d0*off
-         elseif(c(22).ge..3d0*c(2)) then
-            xitded=xitded-.3d0*off
-         endif
-      endif
+      if(form) xitded=xitded+adjust
       if(law.le.1986) then                                                      
           ylimi = ded(law)                                                      
           char = d(58)+d(59)+d(60)                                     
@@ -256,10 +241,13 @@ c 30%, with off in it. Take that share of off out of the gifts.
       endif                                                                     
       if(law.eq.1987) xitded = xitded * 1.12                                    
       if(law.ge.1991.and.law.le.2017) then                                      
-          if(agi.gt.phas92) then                                                
+          phase=agi-off
+          testagi=phase
+          if(form) testagi=wcent(phase,d)
+          if(testagi.gt.phas92) then
 c Section 68(c)(2) protects the investment interest in c(30).
             subject=max(0d0,xitded-c(236))
-            reduce=min(.8d0*subject,.03d0*(agi-phas92))
+            reduce=min(.8d0*subject,.03d0*(phase-phas92))
             if(law.eq.2006.or.law.eq.2007) reduce = 2*reduce/3                  
             if(law.eq.2008.or.law.eq.2009) reduce = reduce/3                    
             if(law.ge.2010.and.law.le.2012) reduce = 0                          

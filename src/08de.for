@@ -1,15 +1,71 @@
-        subroutine detax(d,c,statax,law)
-        implicit double precision(a-h,o-z)
-        dimension d(255),c(255)
-        if(law.le.2023) then 
-           call detax77(d,c,statax,law)
-        elseif(law.ge.2024) then 
-           call detax24(d,c,statax,law)
-        endif
-        return 
-        end
+      subroutine detax(d,c,statax,law)
+      implicit double precision(a-h,o-z)
+      dimension d(255),c(255)
+      logical form
+      common/mrhc/mrh
+      common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
+     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
+c Option 79 shifts state law only. The federal year determines
+c the dividend in AGI and the limits on Schedule A deductions.
+      iy=int(d(101))
+      i49=int(extnd(49))
+      form=law.ge.2000.and.int(extnd(88)).eq.1.and.
+     &     iy+int(extnd(79)).eq.law
+      off=0d0
+      fedagi=c(2)
+      adjust=0d0
+      if(.not.form) goto 10
+      off=agimill(iy)
+      fedagi=cleanfagi(d,c)
+      if(fedagi.eq.c(2)) goto 10
 
-        subroutine detax24(d,c,statax,law)                                  
+c Both the federal total and PIT-RSA include gifts. Reapply the
+c caps without the dividend or its effect on taxable benefits.
+      base=max(0d0,fedagi)
+      call stategifts(d,cash,asset)
+      if(iy.le.2017) then
+         asset=min(asset,.3d0*base)
+         gifts=min(cash+asset,.5d0*base)
+      else
+         if(iy.eq.2020.or.iy.eq.2021) then
+            call giftelect(base,cash,asset)
+         else
+            call giftlimit(base,cash,asset,pc1,pc2)
+         endif
+         gifts=cash+asset
+      endif
+      adjust=max(0d0,gifts-c(235))-max(0d0,c(23)-c(235))
+c Schedule A medical floor (law87). Option 49 restores the input.
+      if(mrh.eq.1.and.law.ge.2019.and.law.le.2023) goto 10
+      expenses=0d0
+      do i=47,49
+         if(i.ne.i49) expenses=expenses+d(i)
+      enddo
+      floorpct=.075d0
+      if(iy.ge.2013.and.iy.le.2016.and.d(9).lt.1d0)
+     &   floorpct=.1d0
+      adjust=adjust+max(0d0,expenses-floorpct*base)
+     &   -max(0d0,expenses-floorpct*max(0d0,c(2)))
+c Through 2018 the federal total also supplies casualty losses.
+      if(law.le.2018.and.i49.ne.61) then
+         amount=d(61)-100d0
+         if(iy.eq.2009) then
+            adjust=adjust+max(0d0,d(61)-max(500d0,.1d0*base))
+     &         -max(0d0,d(61)-max(500d0,.1d0*c(2)))
+         else
+            adjust=adjust+max(0d0,amount-.1d0*base)
+     &         -max(0d0,amount-.1d0*max(0d0,c(2)))
+         endif
+      endif
+
+   10 if(law.le.2023) then
+         call detax77(d,c,statax,law,form,off,fedagi,adjust)
+      else
+         call detax24(d,c,statax,law,form,off,fedagi,adjust)
+      endif
+      end
+
+      subroutine detax24(d,c,statax,law,form,off,fedagi,adjust)
 c energy efficiency rebate (d(38)) should probably be ignored.
 c salt seems confused
       implicit double precision (A-H,O-Z)                                       
@@ -40,13 +96,6 @@ c salt seems confused
       sep = 1                                                                   
       if(mst.eq.3.or.mst.eq.6) sep = 2                                          
       phas92=100000.d0/sep                                                      
-c With option 88 the PIT-RES in whole dollars applies (delook).
-c off is the $.001 dividend that taxsim.for adds, still in AGI.
-      form=int(extnd(88)).eq.1.and.
-     &     int(d(101))+int(extnd(79)).eq.law
-      off=0d0
-      if(form) off=agimill(int(d(101)))
-
 c Pension exclusion
       pension=d(20)+d(72)
       bexp=d(9)+d(10)
@@ -82,7 +131,7 @@ c joint income for the two separate columns.
       agis=agin-x8s-ssbens
 c   AGI                     
       agi=agi-c(79)-penex
-      call deage(d,d(205),d(206),agi,agit,agis)
+      call deage(d,d(205),d(206),agi,agit,agis,off)
 
 c Standard Deduction                                                                
 c 30 Del. C. 1108(a)(3) gives a dependent the single deduction.
@@ -97,13 +146,17 @@ c Separate filers use a $250,000 threshold in 2025 and halve
 c the resulting limit in both years.
 c Gifts are limited as on the federal Schedule A.
       saltlm=10000d0
-      if(law.ge.2025) saltlm=max(10000d0,40000d0-.3d0*max(0d0,
-     &   c(2)-500000d0/sep))
+      if(law.ge.2025) then
+         excess=max(0d0,fedagi-500000d0/sep)
+         if(form.and.wcent(fedagi,d).le.500000d0/sep) excess=0d0
+         saltlm=max(10000d0,40000d0-.3d0*excess)
+      endif
       sttax = min(saltlm/sep,d(51)+d(52)+d(54)+d(55))
       gifts=max(0d0,giftded(d,c)-c(235))
       xitded = c(230)+sttax
-     & +d(56)+c(236)+d(53)+gifts+max(0d0,d(61)-.1d0*c(2))
+     & +d(56)+c(236)+d(53)+gifts+max(0d0,d(61)-.1d0*fedagi)
       xitded = xitded+d(34)
+      if(form) xitded=xitded+adjust
       deduc = max(stded,xitded)
 
 c Taxable Income
@@ -195,18 +248,18 @@ c Line 34 compares refundable and nonrefundable EITC.
 c 30 Del. C. 1106(b)(2), PIT-RES line 11. Test wages plus
 c signed business profits. Line 10 already deducts the federal
 c SE tax adjustment and the retirement exclusion.
-      subroutine deage(d,tage,sage,agi,agit,agis)
+      subroutine deage(d,tage,sage,agi,agit,agis,off)
       implicit double precision(a-h,o-z)
       dimension d(255)
       earnt=d(85)+d(17)-d(216)+d(211)+d(212)
       earns=d(86)+d(216)+d(214)+d(215)
       if(d(2).eq.2d0) then
-         agi=agi-deageamt(min(tage,sage),earnt+earns,agi,2)
+         agi=agi-deageamt(min(tage,sage),earnt+earns,agi-off,2)
 c Filing status 4 uses a separate worksheet in each column.
-         agit=agit-deageamt(tage,earnt,agit,1)
-         agis=agis-deageamt(sage,earns,agis,1)
+         agit=agit-deageamt(tage,earnt,agit-.5d0*off,1)
+         agis=agis-deageamt(sage,earns,agis-.5d0*off,1)
       else
-         agi=agi-deageamt(tage,earnt+earns,agi,1)
+         agi=agi-deageamt(tage,earnt+earns,agi-off,1)
       endif
       return
       end

@@ -31,6 +31,11 @@ over, starting at $2,943.50, which rounds to $2,944. The child care
 and earned income credits are in whole dollars too. Default mode keeps
 continuous rates and cents.
 
+With option 88, an extra cent of wages usually leaves the tax unchanged
+and `srate` is zero. An upward tax step can print 999. A downward step
+can print -99. For example, equal whole-dollar incomes let either spouse
+use the care credit. Reaching a tie can increase the usable credit.
+
 This midpoint rule reproduces all 1,160 positive-tax rows in each
 checked table, including [2009](https://taxsim.nber.org/historical_state_tax_forms/DE/2009/TY09_TaxTable.pdf),
 [2010](https://revenuefiles.delaware.gov/docs/TY10_TaxTable.pdf),

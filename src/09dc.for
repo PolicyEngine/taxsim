@@ -373,9 +373,9 @@ c  Taxable Income
         call look(tab88,taxinc,3,n,statax,1.0d0,0.0d0,rt,d)                  
       else if(law.eq.2000) then                                                 
         call look(tab00,taxinc,3,n,statax,1.0d0,0.0d0,rt,d)                  
-      else if(law.ge.2001.and.law.le.2004) then                                 
+      else if(law.ge.2001.and.law.le.2003) then
         call look(tab01,taxinc,3,n,statax,1.0d0,0.0d0,rt,d)                  
-      else if(law.eq.2005) then                                                 
+      else if(law.ge.2004.and.law.le.2005) then
         call look(tab05,taxinc,3,n,statax,1.0d0,0.0d0,rt,d)                  
       else if(law.eq.2006) then                                                 
         call look(tab06,taxinc,3,n,statax,1.0d0,0.0d0,rt,d)                  
@@ -525,11 +525,11 @@ c     &.and.c(3)-stded.gt.0.and.d(105).gt.0) then
         call look(tab87,c(3)-stded,3,n,ycr,1.0d00,-d(2),rt,d)        
        else if(law.ge.1988.and.law.le.1999) then                                
         call look(tab88,c(3)-stded,3,n,ycr,1.0d00,-d(2),rt,d)        
-       else if(law.ge.2000) then                                                
+       else if(law.eq.2000) then
         call look(tab00,c(3)-stded,3,n,ycr,1.0d00,-d(2),rt,d)        
-       else if(law.ge.2001.and.law.le.2004) then                                
+       else if(law.ge.2001.and.law.le.2003) then
         call look(tab01,c(3)-stded,3,n,ycr,1.0d0,-d(2),rt,d)         
-       else if(law.eq.2005) then                                                
+       else if(law.ge.2004.and.law.le.2005) then
         call look(tab05,c(3)-stded,3,n,ycr,1.0d0,-d(2),rt,d)         
        else if(law.eq.2006) then                                                
         call look(tab06,c(3)-stded,3,n,ycr,1.0d0,-d(2),rt,d)         
@@ -544,7 +544,11 @@ c     &.and.c(3)-stded.gt.0.and.d(105).gt.0) then
        else if(law.ge.2022) then
         call look(tab22,c(3)-stded,6,n,ycr,1.0d0,-d(2),rt,d)
        endif                                                                    
-c Calculation of eligibility of the low income credit:                          
+c Keep the historical v41 lookup separate from the credit.
+       if(law.gt.2000) then
+        call look(tab00,c(3)-stded,3,n,tmp,1.0d0,-d(2),rt,d)
+       endif
+c Calculation of eligibility of the low income credit:
 c the credit is not allowable if federal agi exceeds                            
 c the federal minimum income requirements                                       
        if(c(2).gt.c(3) + exem(law)*d(7)) ycr = 0.                  
@@ -616,7 +620,7 @@ c credit to that amount (#361).
       implicit double precision (A-H,O-Z)
       logical in
       dimension tab77(2,10),tab87(2,3),tab88(2,3),tab08(2,3),tab12(2,4),        
-     &tab00(2,3),tab01(2,3),tab05(2,3),tab06(2,3),tab07(2,3),tab15(2,5),        
+     &tab00(2,3),tab01(2,3),tab05(2,3),tab06(2,3),tab15(2,5),
      &d(255),tab16(2,6),tab22(2,7)                                                      
       data tab77 /  1000.0d0, 2.0d0,  2000.0d0, 3.0d0,  3000.0d0, 4.0d0,        
      &              4000.0d0, 5.0d0,  5000.0d0, 6.0d0, 10000.0d0, 7.0d0,        
@@ -628,7 +632,6 @@ c credit to that amount (#361).
       data tab01/  10000.0d0, 5.0d0, 30000.0d0, 7.5d0, 1.e20,  9.3d0/           
       data tab05/  10000.0d0, 5.0d0, 30000.0d0, 7.5d0, 1.e20,  9.0d0/           
       data tab06/  10000.0d0, 4.5d0, 40000.0d0, 7.0d0, 1.e20,  8.7d0/           
-      data tab07/  10000.0d0, 4.5d0, 40000.0d0, 7.0d0, 1.e20,  8.5d0/           
       data tab08/  10000.0d0, 4.0d0, 40000.0d0, 6.0d0, 1.e20,  8.5d0/           
       data tab12/  10000.0d0, 4.0d0, 40000.0d0, 6.0d0,                          
      &            350000.0d0, 8.5d0,     1.e20, 8.95d0/                         
@@ -652,19 +655,16 @@ c credit to that amount (#361).
       else if(law.eq.2000) then                                                 
             call look2(tab00,taxyh,3,n,taxh,1.0d0,0.0d0,rth,d)
             call look2(tab00,taxyw,3,n,taxw,1.0d0,0.0d0,rtw,d)
-      else if(law.ge.2001.and.law.le.2004) then                                 
+      else if(law.ge.2001.and.law.le.2003) then
             call look2(tab01,taxyh,3,n,taxh,1.0d0,0.0d0,rth,d)
             call look2(tab01,taxyw,3,n,taxw,1.0d0,0.0d0,rtw,d)
-      else if(law.eq.2005) then                                                 
+      else if(law.ge.2004.and.law.le.2005) then
             call look2(tab05,taxyh,3,n,taxh,1.0d0,0.0d0,rth,d)
             call look2(tab05,taxyw,3,n,taxw,1.0d0,0.0d0,rtw,d)
       else if(law.eq.2006) then                                                 
             call look2(tab06,taxyh,3,n,taxh,1.0d0,0.0d0,rth,d)
             call look2(tab06,taxyw,3,n,taxw,1.0d0,0.0d0,rtw,d)
-      else if(law.eq.2007) then                                                 
-            call look2(tab07,taxyh,3,n,taxh,1.0d0,0.0d0,rth,d)
-            call look2(tab07,taxyw,3,n,taxw,1.0d0,0.0d0,rtw,d)
-      else if(law.ge.2008.and.law.le.2011) then                                 
+      else if(law.ge.2007.and.law.le.2011) then
             call look2(tab08,taxyh,3,n,taxh,1.0d0,0.0d0,rth,d)
             call look2(tab08,taxyw,3,n,taxw,1.0d0,0.0d0,rtw,d)
       else if(law.ge.2012.and.law.le.2014) then                                 

@@ -539,13 +539,14 @@ c Form PIT-1 instructions page 25 in 2022
       if(law.ge.2006) then                                                      
         if(mst.eq.1) agilow = exlow(1,law)                                      
         if(mst.ne.1) agilow = exlow(2,law)/sep                                  
-c HB 410 sec. 5 includes the 2006 limit. PIT-1 rounds dollars.
+c HB 410 (2005) sec. 5 includes the 2006 limits. The separate one
+c is $20,333, not half of $40,667. PIT-1 rounds to whole dollars.
         agilowtest=c(2)
         if(law.eq.2006) then
-c Round income only. The separate limit is half of $40,667.
+           if(sep.eq.2) agilow=20333d0
            clean=cleanfagi(d,c)
            agilowtest=wcent(clean,d)
-           if(int(extnd(88)).gt.0) agilowtest=anint(clean+1d-6)
+           if(int(extnd(88)).gt.0) agilowtest=wdollar(clean,d)
         endif
         if(agilowtest.le.agilow) then
          if(law.eq.2006)phase = filing(mst,16000.,24000.,24000.,12000.)         
@@ -824,12 +825,14 @@ c Between cutoffs retain TAXSIM's interpolation and option 88.
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       dimension table(2,9),d(255),c(255)
-      flate=stflate(d)
-      units=100d0
-      if(int(extnd(88)).gt.0.and.law.ge.1997) units=1d0
-      agi=anint((cleanfagi(d,c)*flate+1d-6)*units)
+      logical dollar
+      dollar=int(extnd(88)).gt.0.and.law.ge.1997
+      agi=wcent(cleanfagi(d,c),d)
+      if(dollar) agi=wdollar(cleanfagi(d,c),d)
       do i=1,8
-         if(agi.eq.anint((table(1,i)*flate+1d-6)*units)) then
+         top=wcent(table(1,i),d)
+         if(dollar) top=wdollar(table(1,i),d)
+         if(agi.eq.top) then
             eldsnm=table(2,i)
             return
          endif

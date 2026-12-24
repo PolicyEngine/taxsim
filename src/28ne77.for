@@ -699,9 +699,10 @@ c cents. With option 88 compare whole dollars, as Form 1040N says,
 c with an exact half rounded up.
          fullss=.false.
          if(in(law,2015,2023)) then
-            fagi=cleanfagi(d,c)
-            if(int(extnd(88)).ne.0) fagi=anint(fagi+1d-7)
-            fullss=.not.overcent(fagi,ssax(merge(2,1,mst.eq.2),law))
+            sslimit=ssax(merge(2,1,mst.eq.2),law)
+            fullss=.not.overcent(cleanfagi(d,c),sslimit)
+            if(int(extnd(88)).ne.0)
+     &         fullss=wdollar(cleanfagi(d,c),d).le.sslimit
          endif
          if(in(law,2015,2020).and.fullss) agidec=agidec+c(79)
 c Social Security Income in agi for 2021+
@@ -1130,27 +1131,37 @@ c less) and the switch to the nonrefundable credit.
       refund=.false.
       if(in(law,1998,2023)) then
          careagi=cleanfagi(d,c)
+         refund=.not.overcent(careagi,29000d0)
 c The 1040N booklets from 2010 take whole dollars, a half up.
 c Those for 1998-2009 weren't found, so use whole cents.
          if(int(extnd(88)).ne.0) then
             if(law.ge.2010) then
-               careagi=anint(careagi+1d-7)
+               careagi=wdollar(careagi,d)
             else
                careagi=wcent(careagi,d)
             endif
+            refund=careagi.le.29000d0
          endif
          tol=childtol(d,c,law,.false.,0d0)
-         refund=.not.overcent(careagi,29000d0)
-         if(refund.and.sep.eq.1) then
-c c(254) already limits paid expenses to the lower earnings.
-            cap=merge(2400d0,3000d0,law.le.2002)
-            if(law.eq.2021) cap=8000d0
-            care=min(c(254),cap*min(2,nfedcare(d)))
 c Option 88 steps both percentages. Otherwise interpolate.
-            frac1=cdccrate(law,careagi,tol)
-            units=phaseunits(careagi,22000d0,1000d0,tol)
-            frac2=(100d0-10d0*units)/100d0
-            chcref=frac1*frac2*care
+         units=phaseunits(careagi,22000d0,1000d0,tol)
+         frac2=(100d0-10d0*units)/100d0
+         if(refund.and.law.le.2020) then
+c The law takes a share of the federal credit before the tax limit,
+c so use the federal year's rate and expenses with option 79 too.
+c c(204) is already zero on a separate federal return. c(73) holds
+c the federal rate from 1987. It was a flat 20% through 1981.
+            fedyr=int(d(101))
+            frac1=c(73)
+            if(int(extnd(88)).ne.0.or.fedyr.le.1986)
+     &         frac1=cdccrate(fedyr,careagi,tol)
+            if(fedyr.le.1981) frac1=.2d0
+            chcref=frac1*frac2*c(204)
+         elseif(refund.and.sep.eq.1) then
+c c(254) already limits paid expenses to the lower earnings.
+            cap=merge(8000d0,3000d0,law.eq.2021)
+            care=min(c(254),cap*min(2,nfedcare(d)))
+            chcref=cdccrate(law,careagi,tol)*frac2*care
          endif
       elseif(law.ge.2024) then
          numelig=ndeplt(6,d)

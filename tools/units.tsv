@@ -209,12 +209,16 @@ motax22	26mo.for
 motax77	26mo.for
 precapmo	26mo.for
 mtalloc	27mt.for
+mtfed	27mt.for
+mtform	27mt.for
 mttax	27mt.for
 mttax24	27mt.for
 mttax77	27mt.for
 nefedcap	28ne.for
 netax	28ne.for
 netax24	28ne.for
+nebase	28ne77.for
+nebasetol	28ne77.for
 netax77	28ne77.for
 nhtax	30nh.for
 njeicwaiver	31nj.for
@@ -245,6 +249,7 @@ nytax	33ny.for
 nytax22	33ny.for
 nytaxp	33ny.for
 pnycdc	33ny.for
+adjitemny	33ny77.for
 ny215	33ny77.for
 ny215round	33ny77.for
 ny215se	33ny77.for
@@ -425,6 +430,7 @@ actcamtrate	law87.for
 actcpayrate	law87.for
 actcprobe	law87.for
 agiclean	law87.for
+agilate	law87.for
 cdccrate	law87.for
 divsplit	law87.for
 law87	law87.for
@@ -463,6 +469,10 @@ eictable	misc.for
 eicunder25	misc.for
 exem	misc.for
 fagibase	misc.for
+fagiless	misc.for
+gainfix	misc.for
+gainround	misc.for
+fagiround	misc.for
 old461	misc.for
 form461	misc.for
 giftded	misc.for
@@ -477,6 +487,7 @@ refchm	misc.for
 rtbase	misc.for
 rtless	misc.for
 saltlimf	misc.for
+sharerate	misc.for
 ssfra	misc.for
 ssmax	misc.for
 stflate	misc.for
@@ -485,6 +496,7 @@ test	misc.for
 testeic	misc.for
 testfullret	misc.for
 testtminus	misc.for
+wagegrid	misc.for
 wagestep	misc.for
 wcent	misc.for
 wdollar	misc.for

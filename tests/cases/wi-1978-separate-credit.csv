@@ -1,0 +1,8 @@
+taxsimid,year,state,mstat,page,sage,depx,pwages,proptax,rentpaid,mtr,idtl,opt1,opt1v
+# Separate returns of 1978 keep the credit of 40 without rent or property tax: the deduction for
+# dependents needs both spouses' incomes, which a separate return doesn't have.
+5,1978,50,6,40,0,3,9500,0,0,85,2,88,1
+6,1978,50,6,65,0,11,9887.84,0,0,85,2,88,1
+# With rent, and with property tax.
+7,1978,50,6,40,0,0,9500,0,2000,85,2,88,1
+8,1978,50,6,40,0,0,9500,600,0,85,2,88,1

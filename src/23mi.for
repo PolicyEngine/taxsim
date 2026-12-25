@@ -317,6 +317,11 @@ c back. A capital loss counts up to $3,000 ($1,500 separate).
       hhy=d(159)
       if(law.ge.2012) hhy=hhy+busnet(d)-min(0d0,d(79))
      &   +max(-3000d0/sep,min(0d0,d(68)+d(70)))+max(0d0,d(21))
+c Former MCL 206.510(1), 1996-2011: federal AGI plus exempt income.
+c d(159) leaves out nonprop, a net loss of partnerships and S
+c corporations and a net capital loss.
+      if(law.ge.1996.and.law.le.2011) hhy=hhy+min(0d0,sum(d(211:215)))
+     &   +max(-3000d0/sep,min(0d0,d(68)+d(70)))+max(0d0,d(21))
       hhy=max(0d0,hhy-seded-max(0d0,d(47)))
       hy=mrh*d(159)+(1-mrh)*hhy
       all = 0.d0                                                                

@@ -72,7 +72,9 @@ taxsimid,year,state,mstat,page,sage,pbusinc,pensions,idtl,opt1,opt1v
 58,2021,6,1,40,0,202147,55414.01,2,88,1
 59,2021,6,1,40,0,202147,55416,2,0,0
 60,2021,6,1,40,0,202147,55416,2,88,1
-# 2021 joint, AGI 193,000.50, in dollars 193,001: 2 x 74 and not 2 x 68.
+# 2021 joint, AGI 193,000.50, in dollars 193,001. With option 88 the refund
+# is 2 x 74 and not 2 x 68. By default TAXSIM moves between tiers gradually
+# and has 2 x 68 here.
 61,2021,6,2,40,40,168243,35863.99,2,0,0
 62,2021,6,2,40,40,168243,35863.99,2,88,1
 63,2021,6,2,40,40,168243,35864,2,0,0

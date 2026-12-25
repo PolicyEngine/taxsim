@@ -29,13 +29,13 @@ c A probe can enter a trial skipped by this return's base pass.
       d51=d(51)
 c Use the same qualifying return for both itemization trials.
       lawst=lawyr+int(extnd(79))
-      if(int(extnd(21)).gt.1) lawst=int(extnd(21))
-c Idaho compares both deductions for these federal years.
+c Idaho uses the year passed to statax, even with option 21.
       idyears=abs(d(6)).eq.13.and.(
      &   (lawst.eq.1977.and.in(lawyr,1977,1978)).or.
      &   (lawst.eq.1979.and.in(lawyr,1979,1986)).or.
      &   (lawst.eq.1987.and.(lawyr.le.1978.or.lawyr.eq.1987)).or.
      &   (lawst.eq.1988.and.in(lawyr,1987,1990)))
+      if(int(extnd(21)).gt.1) lawst=int(extnd(21))
       call priorrebate(d,lawst,paid)
 
 c Option 49 can exclude a federal input. Slot 4 must still

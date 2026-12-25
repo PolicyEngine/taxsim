@@ -558,16 +558,20 @@ c No refund with more than $17,200 of household income.
          if(hhy.le.17200d0) pcred=max(0d0,min(600d0,pr1)-claw)
 c Send half cents up at output without losing the rate slope.
          if(pcred.gt.0d0) pcred=rndup(pcred)
+c Kansas paid no claim under $5, and K.S.A. 79-4508 took claims to
+c the nearest dollar, so $4.50 is $5. The refund itself keeps cents.
+         if(anint(pcred).lt.5d0) pcred=0d0
       else if(in(law,1997,2004)) then
 c Option 49 at 51 leaves the property tax out here too.
          ptax=d51
          if(i49.eq.51.and.law.ge.1998) ptax=0d0
          ptax=min(600d0,ptax+.2d0*d(160))
 c K.S.A. 79-4502(a), 1997 ch. 41 sec. 15. Household income
-c omits each spouse's business loss and other property losses.
+c omits a net loss from business and other property. As in
+c kshome, a loss still offsets the household's other profits.
+c hhincome already floors partnerships and S corporations.
 c The 1997 food refund uses the same K-40H income.
-         bloss=max(0d0,-d(216))+max(0d0,d(216)-d(17))
-     &          +max(0d0,-d(79))
+         bloss=max(0d0,-(d(17)+d(79)+max(0d0,sum(d(211:215)))))
          if(bloss.gt.0d0) then
 c CSV household income includes the mill even for dependents
 c and when option 49 omits dividends from federal income.

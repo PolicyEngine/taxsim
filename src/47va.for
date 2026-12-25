@@ -491,7 +491,6 @@ c income or earned income credit. Work the return out both ways and
 c keep the lower tax. On a tie the filer keeps the deduction. Compare
 c on Virginia income as the return shows it, without TAXSIM's $.001
 c dividend. One cent of income is then at least $.0002 of tax.
-c Subsection B 1 gives a dependent no credit.
       subroutine vapick(d,c,statax,law,lawyr,itemize,tscale,divinc)
       implicit double precision(a-h,o-z)
       dimension d(255),c(255),form(255)
@@ -499,8 +498,8 @@ c Subsection B 1 gives a dependent no credit.
       waive=.false.
       claimed=0d0
       given=1d0
-      if(law.ge.2000.and.d(105).le.0d0.and.
-     &   (max(d(205),d(206)).ge.62d0.or.d(9)+d(10).gt.0d0)) then
+      if(law.ge.2000.and.(max(d(205),d(206)).ge.62d0.or.
+     &   d(9)+d(10).gt.0d0)) then
          vagi=c(2)-c(78)-c(79)-d(22)
          change=vaform(vagi-divinc,law,d)-vagi
          form=c
@@ -512,8 +511,9 @@ c Subsection B 1 gives a dependent no credit.
          waive=given.lt.claimed-5d-5
       endif
       call vaboth(d,c,statax,law,lawyr,itemize,tscale,divinc,waive)
-c The dividend in a tie must not move the federal election.
-      if(abs(given-claimed).le.5d-5) statax=min(statax,claimed)
+c If both ways cost nothing, the dividend must not move the federal
+c election.
+      if(max(abs(given),abs(claimed)).le.5d-5) statax=min(statax,0d0)
       end
 
       subroutine vaboth(d,c,statax,law,lawyr,itemize,tscale,divinc,
@@ -1115,8 +1115,9 @@ c The filing test already removed the synthetic dividend.
          credref=0
       endif
 c Va. Code 58.1-339.8(D): claiming the age deduction or an $800
-c age/blind exemption bars both CLI and the Virginia EITC.
-      if(elder.gt.0.d0.or.aged.gt.0.d0) then
+c age/blind exemption bars both CLI and the Virginia EITC. (B)(1)
+c gives neither to a dependent.
+      if(elder.gt.0.d0.or.aged.gt.0.d0.or.d(105).gt.0d0) then
          crlow = 0.d0
          eicnot = 0.d0
          eicref = 0.d0
@@ -1429,8 +1430,9 @@ c Form 760, Schedule ADJ line 11 uses the HHS poverty guidelines.
       endif
 
 c Va. Code 58.1-339.8(D): claiming the age deduction or an $800
-c age/blind exemption bars both CLI and the Virginia EITC.
-      if(elded.gt.0.d0.or.aged.gt.0.d0) then
+c age/blind exemption bars both CLI and the Virginia EITC. (B)(1)
+c gives neither to a dependent.
+      if(elded.gt.0.d0.or.aged.gt.0.d0.or.d(105).gt.0d0) then
          crlow = 0.d0
          x13 = 0.d0
          x14 = 0.d0

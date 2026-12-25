@@ -9,7 +9,7 @@ taxsimid,year,state,mstat,page,sage,depx,age1,age2,age3,pwages,swages,psemp,divi
 3006,1984,18,1,70,0,0,0,0,0,0,0,0,0,0,0,0,40000,10000,0,0,0,85,79,-1,0,0,2
 3007,1986,18,1,70,0,0,0,0,0,0,0,0,0,0,0,0,30000,8000,0,0,0,85,79,-6,0,0,2
 3008,1984,18,1,70,0,0,0,0,0,0,0,0,0,0,0,0,40000,10000,0,0,0,85,0,0,0,0,2
-# The limit for one child is 2400. A cent less care costs .06 * (.01 + .0025) more. Rows 3012-3013 repeat row 3001 with option 88 and with care as the marginal item (.06 less .06 * .25 = 4.5 cents).
+# The limit for one child is 2400. A cent less care costs .06 * (.01 - .0025) more. Rows 3012-3013 repeat row 3001 with option 88 and with care as the marginal item (.06 less .06 * .25 = 4.5 cents).
 3010,1985,18,1,40,0,1,5,0,0,20000,0,0,0,0,0,0,0,0,0,2399.99,0,85,0,0,0,0,2
 3011,1985,18,1,40,0,1,5,0,0,20000,0,0,0,0,0,0,0,0,0,2400,0,85,0,0,0,0,2
 3012,1985,18,1,40,0,1,5,0,0,20000,0,0,0,0,0,0,0,0,0,2000,0,85,88,1,0,0,2

@@ -30,7 +30,7 @@ c The caller already removed the marker from both amounts.
      &rcred,refcrd,taxinh,taxinw,stath,statw
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
-      logical in,la_nonfiler,form,period
+      logical in,la_nonfiler,form,period,own
       logical isexe,agevars,depvars,ispuf
       common/comexe/isexe,agevars,depvars,ispuf
       dimension d(255),c(255),tab77(2,3),eicr(2008:2022)                
@@ -98,6 +98,9 @@ c Louisiana combines standard deduction and exemptions
       mst=int(d(2))                                                          
 c IT-540 boxes 2 and 5 share the joint table and allowance.
       if(law.ge.2003.and.mst.eq.4) mst=mstsurv(mst)
+c From 2005 a claimed filer has no dependents (IRC 152(b)(1)), but
+c the tax still counts any that are given.
+      own=d(105).le.0d0.or.iyr.lt.2005.or.d(8).le.0d0
       sep = 1                                                                   
       if(mst.eq.3.or.mst.eq.6) sep = 2                                          
 c AGI                                                                           
@@ -109,7 +112,9 @@ c Taxable social security benefits
       ssi = 0                                                                   
       if(law.ge.1985) ssi = c(79)                                          
 c Option 49 restores the omitted pension after federal tax.
-      if(law.ge.2003) then
+c With option 79, 2009+, a claimed filer's dependents keep both
+c older faults: repairing one alone moves the tax further off.
+      if(law.ge.2003.and.(own.or.law.le.2008.or.law.eq.iyr)) then
          if(int(extnd(49)).eq.20) penexc=twn(d(72),0d0,6000*d(9))
          if(int(extnd(49)).eq.72) penexc=twn(d(20),0d0,6000*d(9))
       endif
@@ -153,10 +158,8 @@ c Excess federal Itemized deductions
           nfile = 2                                                             
         endif                                                                   
 c Option 79 shifts only the Louisiana deduction percentage. From
-c 2009 claimed filers keep the state year, because their
-c dependents still take off too much tax.
-        if(in(law,2007,2008).or.(law.ge.2009.and.
-     &     (d(105).le.0d0.or.iyr.lt.2005))) then
+c 2009 claimed filers with dependents keep the state year.
+        if(in(law,2007,2008).or.(law.ge.2009.and.own)) then
            fedbas=c(3)
            if(iyr.ge.1987) fedbas=zbrack(nfile,iyr)/sep
         else if(law.ge.1987) then
@@ -248,10 +251,13 @@ c lowest bracket. From 1983 the HOH tables price it above.
      &   mst.eq.2.or.mst.eq.5) then
          units=d(8)
          if(law.ge.1980) units=units+d(9)+d(10)
-c From 2003 a separate filer's 2% bracket holds eight units. The
-c rest comes off the 4% bracket (IT-540B worksheet, line G).
+c From 2003 the 2% bracket holds eight units, or 16 on a joint
+c return. The rest comes off the 4% bracket (IT-540B, line G).
          past=0d0
-         if(law.ge.2003.and.sep.eq.2) past=max(0d0,units-8d0)
+         room=8d0
+         if(mst.eq.2.or.mst.eq.5) room=16d0
+         if(law.ge.2003.and.(sep.eq.2.or.own))
+     &      past=max(0d0,units-room)
          statax=max(0d0,statax-.02d0*xmpd(law)*(units+past))
       endif
 c Keep continuous marginal rates on the smoothed worksheet.

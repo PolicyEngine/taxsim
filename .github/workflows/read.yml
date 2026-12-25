@@ -1,0 +1,40 @@
+name: What the set of households holds little of (one time)
+on:
+  push:
+    branches: ['tmp/chain-1225-read-thin*']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  thin:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/checkout@v6
+        with: {ref: main, path: taxsim, fetch-depth: 0}
+      - uses: fortran-lang/setup-fortran@v1
+        with: {compiler: gcc, version: 14}
+      - uses: actions/download-artifact@v7
+        with: {name: set, path: set, run-id: 51857549369, github-token: '${{ github.token }}'}
+      - run: |
+          mkdir -p out; cd taxsim; git checkout -q 64cfd1f15ba6fe3b3bb8731545940f60d3063cd0; FC=gfortran FFLAGS='-O0 -w -static' sh tools/build.sh build/taxsim; cp build/taxsim /tmp/main; cd ..
+          python3 read/thin.py set /tmp/main | tee out/thin.txt
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with: {name: thin, path: out, retention-days: 14}
+  extra:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/checkout@v6
+        with: {ref: main, path: taxsim, fetch-depth: 0}
+      - uses: fortran-lang/setup-fortran@v1
+        with: {compiler: gcc, version: 14}
+      - run: |
+          cd read; python3 extra.py ../set; cd ..; du -sh set
+          python3 read/shown.py taxsim set 0 1 out
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with: {name: shown-extra, path: out, retention-days: 14}

@@ -742,6 +742,12 @@ c the .001 dividend. Add the 2009 unemployment pay Iowa taxed.
 c Claimed dependents before 2018 keep the older test for now.
       if(statax.gt.0.and.in(law,1992,2017).and.d(105).gt.0d0.and.
      &   mst.eq.1.and.c(2).le.exy(law,1)) statax=0d0
+c So do people of 2009 whom the added pay puts over the limit. The
+c limits at 65 and the cap on tax just above the limit are missing.
+      if(statax.gt.0.and.law.eq.2009.and.d(82)-c(78).gt..005d0) then
+         if(mst.eq.1.and.c(2).le.exy(law,1)) statax=0d0
+         if(mst.gt.1.and.c(2).le.exy(law,2)) statax=0d0
+      endif
       credit=taxbc+amt-statax
       return                                                                    
       end                                                                       

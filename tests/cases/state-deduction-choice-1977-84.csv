@@ -37,3 +37,11 @@ taxsimid,year,state,mstat,page,sage,depx,age1,pwages,psemp,mortgage,proptax,char
 # Gifts count once and up to 20% of income: 3310 - 629 - 662 - 1200 = 819,
 # at 1.4%.
 21,1982,8,6,45,0,1,10,3310,0,629,0,1375,0,2,0,0,0,0
+# 22-24: the federal standard deduction with $130,000 of state expenses,
+# as itemizing would add the mortgage back. 3000 + 120000 - 3300 = 119700.
+# .10*99700 + .10*59700 = 15940, and .05*19700 = 985 more before 1982.
+# State tax 0. With the state's standard deduction it would be 21 in
+# North Carolina and 30 in Delaware.
+22,1979,34,1,45,0,0,0,0,-77000,130000,0,0,200000,2,0,0,0,0
+23,1980,8,1,45,0,0,0,0,-77000,130000,0,0,200000,2,0,0,0,0
+24,1982,41,1,45,0,0,0,0,-77000,130000,0,0,200000,2,0,0,0,0

@@ -1,0 +1,9 @@
+taxsimid,year,state,mstat,page,sage,depx,age1,pwages,psemp,gssi,proptax,otheritem,mortgage,idtl,opt1,opt1v
+# K.S.A. 79-32,120(a)(2) allows gifts, half of home mortgage interest and half of property tax from 2015. Other items don't count.
+# 2015, single, without the loss in Kansas income. .5 x (2000 + 8000) = 5000 of deductions, more than the standard 3000.
+1,2015,17,1,40,0,0,0,60000,-10000,0,2000,20000,8000,2,49,17
+2,2015,17,1,40,0,0,0,100000,-30000,0,2000,60000,8000,2,49,17
+# 2016, federal income of exactly 75000: benefits stay out of Kansas income.
+3,2016,17,1,60,0,0,0,62250,0,15000,2000,20000,8000,2,0,0
+# 2017 keeps its earlier result for people with other itemized expenses.
+4,2017,17,1,60,0,0,0,62250,0,15000,2000,20000,8000,2,0,0

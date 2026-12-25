@@ -1,1 +1,1 @@
-North Carolina 1980-88: correct the exemptions, the 1986-88 low-income credit and the split of couples' self-employment income, and add back the federal two-earner deduction. In 1977-86 option 49 at 12 now leaves dividends out.
+North Carolina 1980-88: correct the exemptions, the 1986-88 low-income credit and the split of couples' self-employment income, and tax what federal law to 1986 left out. In 1977-86 option 49 at 12 now leaves dividends out.

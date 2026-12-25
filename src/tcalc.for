@@ -10,6 +10,7 @@
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       common/specitemc/specitem
       common/data51/d51
+      common/msoption/saved49
       logical specitem,preferstd,in
       namelist/tcalcnml/tax,taxstd,specitem
 c nlaw has refreshed c even when no state calculation runs.

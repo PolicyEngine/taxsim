@@ -1,0 +1,1 @@
+Maryland joint returns for 2022 to 2025 with one spouse 65 or older and the other 55 to 64 no longer get a two-income subtraction for pension income that is excluded. With option 49, income left out of the federal return, such as unemployment benefits, no longer counts in that subtraction from 1993, or comes off twice in 2020 and 2021.

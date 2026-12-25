@@ -8,7 +8,7 @@ taxsimid,year,state,mstat,page,sage,pwages,swages,ssemp,intrec,dividends,ltcg,mt
 3,1983,38,1,40,0,15886,0,0,0,0,10000,85,2,91,1,89,1,0
 # Without option. staxbc 1489.02 / 1489.02 / regular.
 4,1983,38,1,40,0,15886,0,0,0,0,10000,85,2,91,1,0,0,0
-# 49 removes wages but retains deduction. staxbc 1403.48 / 1403.48 / regular + 35.
+# 49 removes wages and the two-earner deduction. staxbc 1402.99 / 1437.99 / regular + 35.
 5,1983,38,2,40,40,1000,240,0,16000,0,10000,85,2,91,1,49,11,0
 # Zero wages. staxbc 1402.99 / 1437.99 / regular + 35.
 6,1983,38,2,40,40,0,0,0,16000,0,10000,85,2,91,1,49,11,0

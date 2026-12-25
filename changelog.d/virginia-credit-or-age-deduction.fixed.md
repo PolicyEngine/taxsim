@@ -1,1 +1,1 @@
-Virginia from 2000: filers with an age deduction get the low-income or earned income credit instead when that lowers their tax. At all ages, `v39` now leaves out the low-income credit and stops at the tax left after the spouse tax adjustment.
+Virginia from 2000: filers with an age deduction get the low-income or earned income credit instead when that lowers their tax. At all ages, `v39` leaves out the low-income credit and, before 2022, credit above the tax after the spouse adjustment.

@@ -1,0 +1,1 @@
+Maine’s 1977–88 property tax credit now recognizes either spouse from age 62, counts dependents toward household size and includes income at each limit. The higher 1980 and 1981 limits now apply in the correct years.

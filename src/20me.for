@@ -13,7 +13,8 @@ c guessed xmp,child,xitd,pended
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       integer txp,sep                                                           
-      logical in,eicunder25
+      logical in,eicunder25,older,isexe,agevars,depvars,ispuf
+      common/comexe/isexe,agevars,depvars,ispuf
       dimension d(255),c(255)
       dimension xmp(1977:last),hylim(1977:1994,2),child(1977:last)
       dimension eicr(2000:last),expense(8)
@@ -85,9 +86,10 @@ c Schedule 2, line 5. Later caps are in metax22.
      4        5*0.d0,4150.d0,4200.d0,2*4300.d0,4450.d0,4700d0,5000d0,
      5        5150/
 c    *** missing values for 85, 86 and 89: guessed                              
-      data hylim/4500.0d0, 3*5000.0d0, 5600.0d0, 3*6200.0d0,                    
-     & 3*7400.0d0,7*0.0d0, 5000.0d0, 3*6000.0d0, 6700.0d0,                      
-     & 3*7400.0d0,3*9200.0d0,7*0.0d0/                                           
+c PL 1981 ch. 538 applies the first increase to 1980 income.
+      data hylim/4500d0,2*5000d0,5600d0,4*6200d0,
+     & 3*7400d0,7*0d0,5000d0,2*6000d0,6700d0,
+     & 4*7400d0,3*9200d0,7*0d0/
       data child/
      & 9*.15d0,.16d0,.2d0,15*.25d0,3*.215d0,18*.25d0,.25d0,
      5 .25d0/                 
@@ -362,53 +364,36 @@ c Property tax credit
       pcred=0.                                                                  
 c 36 MRSA chs. 901 and 907 use tax on the homestead.
       ptax=max(d51,.25*d(160))
-      qual=0.                                                                   
-      if(d(25).gt.0)qual=1.                                                  
-      if(law.le.1987) then
-        hy=max(0d0,d(159))                                                      
-c PL 1977 ch. 686, sec. 16. The limit includes its last cent.
-c Household members include dependents (36 MRSA sec. 6103).
-c Include taxable alimony (PL 1971 ch. 503, sec. 6103(5)) and
-c use taxable dividends matching Maine AGI (c(4)).
-        if(law.eq.1978) then
-          hy=max(0d0,d(159)-d(12)+c(4)+max(0d0,d(21)))
-          hy=anint(hy*100d0)/100d0
-          if(d(8).gt.0) txp=2
+c Sections 6103 and 6111 count dependents and either spouse.
+      if(law.le.1988) then
+        older=max(d(205),d(206)).ge.62d0
+        if(d(8).gt.0) txp=2
+c Household income retains the CSV mill even with option 49.
+        hy=d(159)-merge(0d0,.001d0,ispuf)
+c In 1978 taxable dividends already exclude the mill. Include
+c taxable alimony as before (PL 1971 ch. 503, sec. 6103).
+        if(law.eq.1978)
+     &    hy=d(159)-d(12)+c(4)+max(0d0,d(21))
+        hy=wcent(max(0d0,hy),d)
+        if(law.eq.1977) then
+          if(older.and.hy.le.hylim(law,txp))
+     &      pcred=twn(ptax-.1d0*max(0d0,hy-3000d0),0d0,400d0)
+        else if(older.or.d(10).gt.0) then
+          if(law.le.1987) then
+            if(hy.le.hylim(law,txp)) pcred=twn(ptax,0d0,400d0)
+          else if(txp.eq.1) then
+            if(hy.le.7400) pcred=min(100d0,.25d0*ptax)
+            if(hy.le.7200) pcred=min(200d0,.50d0*ptax)
+            if(hy.le.7000) pcred=min(300d0,.75d0*ptax)
+            if(hy.le.6800) pcred=min(400d0,ptax)
+          else
+            if(hy.le.9200) pcred=min(100d0,.25d0*ptax)
+            if(hy.le.8800) pcred=min(200d0,.50d0*ptax)
+            if(hy.le.8500) pcred=min(300d0,.75d0*ptax)
+            if(hy.le.8100) pcred=min(400d0,ptax)
+          endif
         endif
-        if(hy.le.hylim(law,txp)) then                                    
-          if(law.eq.1977) then                                                  
-            pcred=twn(ptax-.1*max(0.0d0,d(159)-3000.),0.0d0,400.0d0)         
-            pcred=pcred*twn(d(9),0.0d0,1.0d0)                                
-          else if(law.ge.1978.and.law.le.1987) then                             
-            pcred=twn(ptax,0.0d0,400.0d0)                                       
-            pcred=pcred*twn(d(9)+d(10)+qual,0.0d0,1.0d0)                  
-          endif                                                                 
-        endif                                                                   
-      else if(law.eq.1988) then                                                 
-        if(d(9)+d(10).gt.0) then                                          
-          if(txp.eq.1) then                                                     
-            if(d(159).le.6800)pcred=min(400.0d0,ptax)                        
-            if(d(159).gt.6800.and.d(159).le.7000)                         
-     &                 pcred=min(300.0d0,.75*ptax)                              
-            if(d(159).gt.7000.and.d(159).le.7200)                         
-     &                 pcred=min(200.0d0,.50*ptax)                              
-            if(d(159).gt.7200.and.d(159).le.7400)                         
-     &                 pcred=min(100.0d0,.25*ptax)                              
-          else if(txp.eq.2) then                                                
-            if(d(159).le.8100)pcred=min(400.0d0,ptax)                        
-            if(d(159).gt.8100.and.d(159).le.8500)                         
-     &                 pcred=min(300.0d0,.75*ptax)                              
-            if(d(159).gt.8500.and.d(159).le.8800)                         
-     &                 pcred=min(200.0d0,.50*ptax)                              
-            if(d(159).gt.8800.and.d(159).le.9200)                         
-     &                 pcred=min(100.0d0,.25*ptax)                              
-          endif                                                                 
-        endif                                                                   
-c          there is a table for people with hy.lt.28000                         
-      else if(law.ge.1989) then                                                 
-        pcred=0.                                                                
-      endif                                                                     
-      pcred=pcred*twn(d(9)+d(10),0.0d0,1.0d0) 
+      endif
 c 2013+ Refundable Property Tax Fairness Credit (PTFC)                          
 c      tix = max(0.d0,c(65)+d(91)-c(79)+d(41)                   
 c     &  - min(0.d0,c(6))-min(0.d0,d(17))-min(0.d0,c(8)))          

@@ -593,7 +593,8 @@ c from household income when testing the inclusive $13,000 ceiling.
                endif
             else
 c K.S.A. 79-32,271. A child must be under 18 all year.
-c Unknown ages cannot qualify the family or prove adulthood.
+c With depx alone every dependent counts as a child, as elsewhere.
+c An unknown age can't prove adulthood.
                nadult=0
                if(law.ge.2017.and.d(105).gt.0d0) then
 c From 2017 keep the earlier eligibility rule for claimed filers.
@@ -602,7 +603,6 @@ c From 2017 keep the earlier eligibility rule for claimed filers.
                   kids=ndeplt(18,d)
                   nadult=int(d(8))-kids
                   if(agevars) nadult=count(d(243:252).ge.18d0)
-                  if(.not.agevars.and..not.depvars) kids=0
                   kids=kids-count(d(243:252).gt.0d0.and.
      &                            d(243:252).lt.1d0)
                   if(i49.eq.8) then
@@ -713,8 +713,10 @@ c Line 10, inclusive. Each row starts a five-year period.
 c Lines 11-13. Assume qualifying occupied property, appraised
 c at most $350,000 from 2007. Use tax before itemization trials.
       paid=d51
-c Option 49 at 51 leaves the tax out here too.
-      if(int(extnd(49)).eq.51) paid=0d0
+c Option 49 at 51 leaves the tax out here too. In other years a
+c missing age deduction or credit would make that worse.
+      if(int(extnd(49)).eq.51.and.(in(law,2013,2016).or.
+     &     law.ge.2018)) paid=0d0
       rent=0d0
       if(law.le.2012) rent=d(160)
       if(whole) then

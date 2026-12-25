@@ -1236,6 +1236,7 @@ c so TAXSIM's .001 dividend cannot start a new step.
       logical in,is1964,mnwfca,stepped,isexe,agevars,depvars,ispuf
       logical exact,overcent,mngift
 
+      common/dindiv/given(255)
       common/xcom/x(55)
       common/comexe/isexe,agevars,depvars,ispuf
       common/mrhc/mrh

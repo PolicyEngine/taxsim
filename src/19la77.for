@@ -296,25 +296,29 @@ c 13, 2016 line 12). Leave out ages under 5 and over 18.
       if(in(law,2015,2016).and..not.agevars.and.
      &   (d(105).le.0d0.or.iyr.lt.2005))
      &   edcr=18d0*ndeplt(19,d)
-c 10% of federal credits given                                                  
-c can't find doc for next 7 lines
-      if(law.le.1979) then                                                      
-         fedcr=0.                                                               
-      elseif(law.le.2002) then                                                                      
-         fedcr=.1*(d(34)+c(53)+c(54))
-      elseif(law.ge.2003) then
-         fedcr=.1*(d(34)+c(54))
-      endif                                                                     
-      if(law.ge.1986)fedcr=min(fedcr,25.0d0)                                    
-
 c Special Allowable Credit (part 4 schedule A 1980)
+      fedcr=0d0
       if(in(law,1980,1984)) then
          fedcr=.1d0*(c(58)+c(59))
-      else
-         fedcr=0d0
+      else if(in(law,2005,2019)) then
+c R.S. 47:297(B). Schedule R in c(240) is already limited
+c after care. Count foreign, candidate, jobs and energy credits
+c only to the extent used. Refundable care takes no tax in 2021.
+         room=c(52)+c(70)
+         if(iyr.ne.2021) room=room-c(53)
+         used=c(240)+d(34)+d(35)+d(37)+d(38)
+         used=max(0d0,min(room,used))
+         if(form) used=wcent(used,d)
+         if(law.le.2014) then
+            fedcr=min(25d0,.10d0*used)
+         else if(law.le.2016) then
+            fedcr=min(18d0,.072d0*used)
+         else
+            fedcr=min(18d0,.07d0*used)
+         endif
       endif
 
-c credits for blindness and other disabilties                                   
+c credits for blindness and other disabilties
       bcr=d(10)*100.                                                         
 c child care credit since 2003                                                  
       chcr = 0.                                                                 

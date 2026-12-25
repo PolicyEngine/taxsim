@@ -1636,8 +1636,8 @@ c Keep mst for credits and the senior subtraction.
       nfile = int(filing(mrate,1.,2.,3.,2.))
 c Itemizers' rules below that apply to every filer in
 c 2000 and 2009, a dependent or a federal year from 2018 in
-c 1998-2012, and with option 79 a couple in 2005, federal 2009 or 2020 in 2010 and everyone in
-c 2011-12.
+c 1998-2012, and with option 79 a couple in 2005, federal 2009 or
+c 2020 in 2010 and everyone in 2011-12.
 c Without them amounts corrected for these filers could leave some
 c further from the law.
       exact = law.eq.2000.or.law.eq.2009.or.

@@ -207,10 +207,9 @@ c each line is for each marital status and all years
       rt=0.                                                                     
       mst = int(d(2))                                                        
 c HRS 235-52, and 235-51(a) from 1982, give surviving spouses the
-c joint schedule. 1987 to 2001 still use the head of household one.
+c joint schedule.
       mrate=mst
-      if((law.le.1986.or.law.ge.2002).and.mst.eq.4)
-     &   mrate=mstsurv(mst)
+      if(mst.eq.4) mrate=mstsurv(mst)
       joint=mst.eq.2.or.(mst.eq.4.and.mrate.eq.5)
 c From 2007 use joint limits for exemptions (IRC 151(d)(3)(C)),
 c state taxes (HRS 235-2.4) and the cap (Act 97 of 2011).
@@ -231,16 +230,21 @@ c some kinds of pensions taxed federally
 c Act 173 (1978) kept the federal deduction of half of a long-term
 c gain for all of 1978. Act 62 (1979) took the new 60%. Replace
 c c(7), the federal year's deduction, which differs only in 1978
-c or under option 79. Income leaves out the $.001 of dividends
-c that the CLI adds to federal years from 1987.
-      if(law.le.1981) then
-         cgded=.5d0*max(0d0,altcg)
-         if(law.ge.1979) cgded=.6d0*max(0d0,altcg)
-         agi=agi+(c(7)-cgded)-agimill(int(d(101)))
-      endif
-c Act 25 (1982) sec. 1 leaves out the federal deduction for
-c two-earner couples (IRC 221), which ended after 1986.
-      if(in(law,1982,1986)) agi=agi+c(32)
+c or under option 79. All of a gain counts from 1987 (Act 239).
+c Through 1986 income leaves out the $.001 of dividends that the
+c CLI adds to federal years from 1987.
+      cgded=0d0
+      if(law.le.1986) cgded=.5d0*max(0d0,altcg)
+      if(in(law,1979,1986)) cgded=.6d0*max(0d0,altcg)
+      if(law.le.2007) agi=agi+(c(7)-cgded)
+      if(law.le.1986) agi=agi-agimill(int(d(101)))
+c Act 25 (1982) sec. 1 leaves out the deduction for two-earner
+c couples (IRC 221), which federal law had only in 1982-86. For
+c 2008-12 leave it until Hawaii's own expenses count there (#1014).
+      iyr=int(d(101))
+      earn2=0d0
+      if(in(iyr,1982,1986).and..not.in(law,2008,2012)) earn2=c(32)
+      agi=agi+earn2
 c Act 13 (2020), section 3. Apply section 461 as of 12/31/19.
       if(law.ge.2018) agi=agi+(old461(d,law,1d0)-c(226))
 c 2020-2021 full unemployment compensation is taxable                           
@@ -294,10 +298,22 @@ c Act 208 (1981) ended it after 1981.
 c Section 142(a) of that day gave none to a separate filer whose
 c spouse itemizes.
       if(law.le.1981.and.sep.eq.2.and.int(extnd(51)).eq.2) stded=0d0
-      if(law.le.1984.and.law.ge.1983) stded=stded                               
-     & + (d(58)+d(59))*.25         
-      if(law.eq.1985) stded=stded + (d(58)+d(59))*.5                      
-      if(law.eq.1986) stded=stded + d(58)+d(59)
+c Gifts within Hawaii's limits of half of income, and 30% for
+c property. Income is the federal amount with Hawaii's share of a
+c gain, without the $.001 and the federal two-earner deduction.
+      gifts=0d0
+      if(law.le.2007) then
+         base=max(0d0,cleanfagi(d,c)+(c(7)-cgded)+earn2)
+         call stategifts(d,cash,asset)
+         gifts=min(.5d0*base,cash+min(asset,.3d0*base))
+      endif
+c Former IRC 170(i) gives nonitemizers a share of those gifts. It
+c is 25% of up to $100, or $300 in 1984, and half of that on a
+c separate return (P.L. 97-34, section 121).
+      if(in(law,1982,1983)) stded=stded+.25d0*min(gifts,100d0/sep)
+      if(law.eq.1984) stded=stded+.25d0*min(gifts,300d0/sep)
+      if(law.eq.1985) stded=stded+.5d0*gifts
+      if(law.eq.1986) stded=stded+gifts
       if(law.ge.2018.and.d(105).gt.0d0) stded=hidepstd(d,c,stded)
 
 c For tax years beginning after 1986, the zero bracket amount                   
@@ -305,8 +321,18 @@ c has been replaced by the standard deduction
       xitded = c(30)
 c Option 79 can bring the federal cap on state taxes (from 2018)
 c or a sales tax in their place. Hawaii then had neither.
-      if(law.le.1986.and.d(101).ge.2018d0) xitded=xitded-c(215)+
+      if(law.le.2007.and.iyr.ge.2018) xitded=xitded-c(215)+
      &   sum(d([50,51,54]),mask=[50,51,54].ne.int(extnd(49)))
+c c(30) holds the gifts that the federal year allows. Those limits
+c can differ under option 79: 30% of income for all gifts to 1969,
+c 60% or more for cash from 2018, and the federal share of a gain.
+      if(law.le.1986.or.(law.le.2007.and.
+     &   (iyr.le.1986.or.iyr.ge.2018))) then
+         held=c(23)
+c law79 moves a nonitemizer's gifts from c(23) to c(231).
+         if(in(iyr,1977,1986)) held=max(c(23),c(231))
+         xitded=xitded+(gifts-held)
+      endif
       if(law.ge.2008) fedagi=hifagi(d,c,law)
 c Act 97 (2011), parts II and III, use the same federal AGI test.
       if(law.ge.2011) then
@@ -346,13 +372,13 @@ c Act 22 (1982) shifts the old tables by the zero bracket
 c amount. Deduct only the excess here, then shift the lookup
 c before splitting joint income. Keep reported taxinc intact.
       zba=0d0
+      sched=xitded
       if(law.le.1986.and.law.ge.1982) then
            zba=std(law,mrate)
            xitded=max(0d0,xitded-zba)
            stded=max(0d0,stded-zba)
       endif
       ided = int(d(4))                                                       
-      if(ided.eq.-2.and.law.eq.1999) xitded=0                                   
       deduc=max(xitded,stded)  
 c N-11 allows an extra cash deduction only for 2021.
       cashded=0d0
@@ -367,34 +393,12 @@ c Former HRS 235-53(a)(4)(B): a separate filer whose spouse
 c itemizes adds back the unused zero bracket amount. The filer
 c itemizes too, so drop the nonitemizer's share of the gifts.
       unzba=0d0
-      divmark=0d0
       if(zba.gt.0d0.and.sep.eq.2.and.int(extnd(51)).eq.2
      &   .and.d(4).eq.-1d0) then
-c c(30) holds the gifts and taxes that the federal year allows.
-c With option 79 that can be 30% of income for all gifts (to 1969)
-c or 60% and more for cash and a cap on state taxes (from 2018).
-c Hawaii's law of these years has 50%, 30% for property and no
-c cap. The dividend that TAXSIM adds, and the Social Security it
-c makes taxable, aren't income, so work out the gifts without them.
-         iyr=int(d(101))
-         divmark=agimill(iyr)
-         gbase=max(0d0,cleanfagi(d,c))
-         call stategifts(d,cash,asset)
-         asset=min(asset,.3d0*gbase)
-c In 1982-86 c(30) has no gifts when federal expenses are within
-c the federal zero bracket amount, c(3), and the return doesn't
-c itemize. Here that takes option 49, which can hide the status.
-         held=giftded(d,c)
-         if(c(26).eq.0d0.and.c(30).le.c(3).and.
-     &      in(iyr,1982,1986)) held=0d0
-         sched=c(30)+(min(.5d0*gbase,cash+asset)-held)
-         if(iyr.ge.2018) sched=sched-c(215)+sum(d([50,51,54]),
-     &      mask=[50,51,54].ne.int(extnd(49)))
          unzba=max(0d0,zba-max(0d0,sched))
-         xitded=max(0d0,sched-zba)
          deduc=xitded
       endif
-      taxinc=max(0.0d0,agi - divmark - exemp - deduc + unzba)
+      taxinc=max(0.0d0,agi - exemp - deduc + unzba)
       taxy=max(0d0,taxinc-zba)
 c Acts 10 (1974) and 62 (1979) print the head of household tax on
 c $60,000 as $5,757, not the $5,767 that the rates add up to.
@@ -562,9 +566,9 @@ c The Hawaii capital gains tax on real estate is 7.25%
       taxbc = statax
 c   CREDITS                                                                     
 c Income without the $.001 of dividends that the CLI adds, which
-c agi already leaves out through 1981, and the same in whole cents.
+c agi already leaves out through 1986, and the same in whole cents.
       clean=agi
-      if(law.ge.1982) clean=agi-agimill(int(d(101)))
+      if(law.ge.1987) clean=agi-agimill(int(d(101)))
       cents=wcent(clean,d)
 c HRS 235-55.6(d). Apply the earned income test to each spouse.
       cexp=min(c(254),2400d0*min(2,ndepcare(d)))
@@ -830,7 +834,7 @@ c Use the federal year even when option 79 shifts Hawaii law.
       iyear=int(d(101))
       hagi=agi
       if(iyear.gt.1986.and.iyear.ne.2001.and.iyear.ne.2002
-     &   .and.law.gt.1981) hagi=agi-eicdiv()/flate
+     &   .and.law.gt.1986) hagi=agi-eicdiv()/flate
 
 c Include the 2021 cash deduction. For Hawaii's Form 461, add
 c the disallowed loss to the allowed loss counted by childtol.
@@ -941,6 +945,8 @@ c HRS 235-2.4(cc)
          flate=xndxa(iyear)/xndxa(law)
       endif
       agi=agi+(old461(d,law,1d0)-c(226))
+c Leave out the two-earner deduction of a federal year 1982-86.
+      if(in(int(d(101)),1982,1986)) agi=agi+c(32)
 c (02.23.2017 change) Pensions are not taxable in HI 
 c only non-contrib pensions
        if(extnd(30).eq.1)agi = agi-d(72)-d(20)

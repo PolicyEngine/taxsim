@@ -60,10 +60,10 @@ c so a sum of zero is two amounts that cancel.
      &   min(max(0d0,d17),max(0d0,bus))
       end
 
-c NJ-1040 line 29 for a split pension: line 27 less lines 28a and
-c 28b, each rounded once, to dollars with option 88. If the cap
-c binds, line 28b is what line 28a leaves of it. agi leaves out
-c TAXSIM's $.001 dividend.
+c NJ-1040 line 29 for a split pension, and with option 88: line 27
+c less lines 28a and 28b, each rounded once, to dollars with option
+c 88. If the cap binds, line 28b is what line 28a leaves of it. agi
+c leaves out TAXSIM's $.001 dividend.
       double precision function formnj29(agi,penex,retoth,unused,d)
       implicit double precision(a-h,o-z)
       dimension d(255)
@@ -79,7 +79,7 @@ c TAXSIM's $.001 dividend.
       else
          x=wcent(agi,d)-wcent(y,d)-wcent(z,d)
       endif
-      formnj29=wcent(x,d)
+      formnj29=max(0d0,wcent(x,d))
       end
 
       logical function njeicwaiver(d,c,law)
@@ -111,7 +111,7 @@ c and reflects option 49. Compare investment income in cents.
       implicit double precision(a-h,o-z)
       parameter(last=2025,las=1)
       integer sep
-      logical in,notax,njsepnotax,njeicwaiver,separate,split
+      logical in,notax,njsepnotax,njeicwaiver,separate,split,whole
       dimension d(255),c(255)
       dimension penpoa(2,4,3),penex17(7)
       dimension tab15(2,8,2021:last,2)
@@ -187,7 +187,10 @@ c NJEITC on form NJ-1040
 c Separate filers with dependents retain the separate rate schedule.
       if(law.eq.2021.and.d(3).eq.2d0) mst=6
       retoth=0d0
+      unused=0d0
       split=.false.
+c A filer who rounds does so for all lines (instructions, p. 4).
+      whole=int(extnd(88)).gt.0
       penex=0d0
       if(mst.eq.3.or.mst.eq.6) sep=2
       m=1
@@ -236,7 +239,7 @@ c Separate filers have their own column (25%, 12.5%), 54A:6-10(b)(1)
          ipo=max(1,int(d(7)))
          if(sep.eq.2) ipo=3
 c Include the last cent of each band. Keep the default slope.
-         bandagi=bandtop(agi,agi,penpoa(1,3,ipo),.01d0,d)
+         bandagi=bandtop(agi,agi,penpoa(1,3,ipo),1d0,d)
 c Start the slide only above the last cent of the full exclusion.
          if(wcent(agi,d).le.100000d0) bandagi=min(bandagi,100000d0)
          frac=tablki(penpoa(1,1,ipo),4,bandagi,d)
@@ -266,8 +269,9 @@ c other retirement exclusion
          unused=x3
          if(unused.gt.0) then 
 c Worksheet D counts wages, net business profits and S corporation
-c income, each at least zero, in whole cents. Rent doesn't count.
-            x4567=wcent(wages+max(0d0,d17)+max(0d0,scorp),d)
+c income, each at least zero. Rent doesn't count.
+            x4567=wages+max(0d0,d17)+max(0d0,scorp)
+            x4567=merge(wdollar(x4567,d),wcent(x4567,d),whole)
             if(x4567.gt.3000d0) then
                retoth=0
             else
@@ -277,10 +281,11 @@ c Only income not already excluded; NJ-1040 line 29 is not negative
          else
             retoth=0
          endif
-c Rates need full precision. Round only for the filing limit.
-         if(split) form=formnj29(agi,penex,retoth,unused,d)
       endif
       agi=agi-penex-retoth
+c Rates need full precision. Round only to test line 29.
+      form=wcent(agi,d)
+      if(split.or.whole) form=formnj29(ti,penex,retoth,unused,d)
       agip=max(0d0,agi) 
 c Exemptions
       exemp=1000d0*(max(1d0,d(7))+d(8)+d(9)+d(10))
@@ -306,9 +311,8 @@ c NJ-1040 line 29. The filing threshold includes its last cent.
       thres=10000d0*m
       if(mst.eq.5) thres=20000d0
       if(sep.eq.2) then
-         notax=njsepnotax(law,wcent(agi,d))
+         notax=njsepnotax(law,form)
       else
-         if(.not.split) form=wcent(agi,d)
          notax=form.le.thres
       endif
 
@@ -337,16 +341,19 @@ c disabled nonfilers. A deduction cannot reduce zero tax.
 c NJ-1040 line 63. TAXSIM cannot establish living apart.
 c d(3) also retains separate status for legacy input 66.
       separate=sep.eq.2.or.d(3).eq.2d0
+c With option 88 the credits look up line 42 in whole dollars.
+      y=taxinc
+      if(whole) y=form-wdollar(exemp+edical,d)-wdollar(taxic-taxinc,d)
       chcr=0d0
       if(.not.separate) then
-         band=bandtop(taxinc,taxinc,
+         band=bandtop(taxinc,y,
      &      chcr21(1,5),.01d0,d)
          chcr=c(53)*tablki(chcr21,6,band,d)
       endif
 
 c Child tax credit
       if(law.ge.2022.and.sep.eq.1) then
-         band=bandtop(taxinc,taxinc,
+         band=bandtop(taxinc,y,
      &      child22(1,5,law),.01d0,d)
          ctc=depage5(d)*tablki(child22(1,1,law),6,band,d)
       else

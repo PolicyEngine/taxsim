@@ -1,1 +1,1 @@
-Minnesota 1982: charge the minimum tax when gifts pass 30% of income, in cash or property, and take that 30% from Minnesota gross income in the regular tax too.
+Minnesota 1982: charge the minimum tax when gifts pass 30% of income, cash or property. Take that 30% from Minnesota gross income in the regular tax too. A net loss or a short-term gain no longer changes income by a tenth of its amount.

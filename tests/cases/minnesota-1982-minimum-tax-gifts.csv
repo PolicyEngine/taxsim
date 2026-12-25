@@ -74,3 +74,10 @@ taxsimid,year,state,mstat,page,sage,depx,age1,age2,pwages,swages,intrec,stcg,ltc
 # Only property: 48000 on the federal return, .3 x 200000 in Minnesota.
 # No preference. S = 20597.04.
 39,1982,24,1,45,0,0,0,0,0,0,0,0,400000,0,0,0,0,0,0,0,0,0,0,2,100000,0
+# Minnesota adds back a sixth of the deducted gain, so nothing for a
+# loss or a short-term gain. With 3000 of loss: income 70000, limit
+# 21000. S = 5515.20. Gain of 20000: income 80000, limit 24000.
+# S = 5566.79. The loss without gifts: S = 4677.57.
+40,1982,24,1,45,0,0,0,0,73000,0,0,-28000,0,0,0,0,0,0,41000,0,0,0,0,2,0,0
+41,1982,24,1,45,0,0,0,0,60000,0,0,20000,0,0,0,0,0,0,30000,0,0,0,0,2,0,0
+42,1982,24,1,45,0,0,0,0,60000,0,0,-28000,0,0,0,0,0,0,0,0,0,0,0,2,0,0

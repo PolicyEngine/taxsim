@@ -1,1 +1,1 @@
-South Carolina now uses the gain deduction for the applicable year and excludes gains omitted from federal income. The calculation also corrects the 2016 tax bracket and the state income tax added back by itemizers.
+South Carolina now uses the gain deduction for the applicable year and excludes gains omitted from federal income. The calculation also corrects the 2016 tax bracket and the state income or sales tax added back by itemizers.

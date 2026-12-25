@@ -561,7 +561,7 @@ c 2008-2021 FTC-1, WV 11-21-22b. Apply $300 steps only
 c under option 88/30. Smooth only within the eligible range.
          if(law.ge.2008) then
             if(int(extnd(88)).ge.1) then
-               excess=max(0d0,dnint(ftcagi+err)-fcp)
+               excess=max(0d0,wdollar(ftcagi,d)-fcp)
                nsteps=ceiling(min(10d0,excess*sep/300d0))
                famcrd=statax*(10-nsteps)/10d0
             else
@@ -576,6 +576,11 @@ c under option 88/30. Smooth only within the eligible range.
             perc = .01*max(0.0d0,50-5*(fagi-fcp)/(300.d0/sep))
             famcrd = perc * statax
          endif
+c Section 11-21-22 bars federal AMT payers starting in 2009. The
+c minimum tax of federal years before 1987 can miss deductions,
+c so it doesn't take the credit away.
+         if(law.ge.2009.and.d(101).ge.1987d0.and.
+     &      wcent(c(70),d).gt.0d0) famcrd=0d0
          if(d(105).gt.0.d0) famcrd = 0.d0                                     
          statax = max(0.d0,statax - famcrd-chcr)
       endif
@@ -666,7 +671,8 @@ c portion (deduc1 less investment interest) at this payment.
       phrate=1d0
       if(fedyr.ge.2006.and.fedyr.le.2007) phrate=2d0/3
       if(fedyr.ge.2008.and.fedyr.le.2009) phrate=1d0/3
-      mst=int(d(2))
+c Section 68 gives surviving spouses the joint threshold.
+      mst=mstsurv(int(d(2)))
       select case(fedyr)
       case(1991:2009)
         start=phase(fedyr)/sep
@@ -730,13 +736,50 @@ c and items fall short. The filing threshold does not apply.
       subroutine wvtax(d,c,statax,law,flate)
       implicit double precision(a-h,o-z)
       dimension d(255),c(255)
+      if(law.ge.2009) call wvfederalamt()
       if(law.le.2021) then
          call wvtax77(d,c,statax,law,flate)
       else
          call wvtax22(d,c,statax,law,flate)
       endif
-      return
-      end
+      contains
+c Reprice Form 6251 for WV only. Keep the federal election,
+c gain rates, exemption phase-out and regular tax comparison.
+      subroutine wvfederalamt()
+      implicit double precision(a-h,o-z)
+      dimension fd(255),saved(255)
+      common/newshr/fed(255)
+      common/cficachg/foasdi,femtx
+      common/psubr/ dummy(13),extnd(0:100)
+      logical isexe,agevars,depvars,ispuf,waspuf
+      common/comexe/isexe,agevars,depvars,ispuf
+      ifed=int(d(101))
+      if(ifed.lt.1987.or.c(70).le.0d0) return
+c Undo statax scaling before applying federal law and option 49.
+      fd=d
+      fd(11:99)=d(11:99)*flate
+      fd(111:199)=d(111:199)*flate
+      fd(211:216)=d(211:216)*flate
+      fd(224)=d(224)*flate
+c As for Maine Schedule R, remove the dividend once, including
+c from the exemption phase-out, before testing cents of AMT.
+      waspuf=ispuf
+      if(.not.ispuf) then
+         fd(12)=fd(12)-.001d0
+         if(extnd(86).le.0d0.or.d(176).eq.d(12)) fd(176)=fd(12)
+         ispuf=.true.
+      endif
+      saved=fed
+      soasdi=foasdi
+      semtx=femtx
+      call nlaw_salt(fd,ifed,c(208)*flate)
+      c(70)=fed(70)/flate
+      fed=saved
+      foasdi=soasdi
+      femtx=semtx
+      ispuf=waspuf
+      end subroutine wvfederalamt
+      end subroutine wvtax
 
 c W. Va. Code 11-21-12(c)(8), Schedule M. The dividend added by
 c taxsim affects both AGI and the section 86 benefits worksheet.
@@ -898,7 +941,7 @@ c Test in reported cents after undoing statax's deflation. The
 c $0.001 added to dividends can otherwise create sub-cent AMT.
       wvhomestead=0d0
       if(law.lt.2008) return
-      if(law.ge.2009.and.dnint(c(70)*flate*100d0).gt.0d0) return
+      if(law.ge.2009.and.wcent(c(70),d).gt.0d0) return
 c Section 11-21-23(g),(h)(2). HEPTC-1 Part I uses federal AGI
 c including equality. wvbenefits removes the dividend marker.
 c Use HHS even in 2016 when the form's flat increment understates
@@ -1048,10 +1091,12 @@ c Child Care Credit
 
 c Family Tax Credit is a new credit in 2007                                     
       nexemp = min(8,int(c(68)))                                                  
-      if(statax.gt.0..and.nexemp.gt.0.and.d(105).lt.1) then                      
+c Section 11-21-22 bars those owing federal AMT in whole cents.
+      if(statax.gt.0..and.nexemp.gt.0.and.d(105).lt.1
+     &   .and.(d(101).lt.1987d0.or.wcent(c(70),d).eq.0d0)) then
          fcp = fcpa(nexemp,law)/sep                                     
          if(int(extnd(88)).ge.1) then
-            excess=max(0d0,dnint(ftcagi+err)-fcp)
+            excess=max(0d0,wdollar(ftcagi,d)-fcp)
             nsteps=ceiling(min(10d0,excess*sep/300d0))
             famcrd=statax*(10-nsteps)/10d0
          else

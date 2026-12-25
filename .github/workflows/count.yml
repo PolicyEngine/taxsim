@@ -1,0 +1,24 @@
+name: Count households that some changes move (one time)
+on:
+  push:
+    branches: ['tmp/chain-1225-count*']
+permissions:
+  contents: read
+jobs:
+  count:
+    strategy: {fail-fast: false, max-parallel: 8, matrix: {i: [0,1,2,3,4,5,6,7]}}
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/checkout@v6
+        with: {ref: 64cfd1f15ba6fe3b3bb8731545940f60d3063cd0, path: taxsim, fetch-depth: 0}
+      - uses: fortran-lang/setup-fortran@v1
+        with: {compiler: gcc, version: 14}
+      - env: {GH_TOKEN: '${{ github.token }}', DEC: '0'}
+        run: |
+          mkdir dec; gh release download full-ecps-comparison-20261209 -R PolicyEngine/policyengine-taxsim -p 'comparison_results_*.csv.gz' -D dec
+          python3 count/count.py taxsim dec 64cfd1f15ba6fe3b3bb8731545940f60d3063cd0 out ${{ matrix.i }} 8
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with: {name: 'count-${{ matrix.i }}', path: out, retention-days: 14}

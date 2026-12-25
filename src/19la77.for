@@ -294,6 +294,10 @@ c only past that excess, so the two faults don't add up.
 c Through federal 1986 only c(53) holds the unlimited credit.
           carepre=c(176)
           if(int(d(101)).le.1986) carepre=c(53)
+c A federal election can leave no claimed credit. Keep the 25%
+c floor except for heads and surviving spouses on the old table.
+          if(edcr.gt.0d0.and.mst.ne.4.and.mst.ne.7)
+     &     chcref=max(chcref,.25d0*carepre-chcr)
           over=chcref+chcr-.25d0*carepre
           if(over.gt.0d0) edcr=max(0d0,min(edcr,statax-chcr)-over)
         endif

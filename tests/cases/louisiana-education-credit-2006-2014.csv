@@ -1,4 +1,4 @@
-taxsimid,year,state,mstat,page,sage,depx,age1,age2,age3,age4,pwages,swages,pensions,intrec,proptax,rentpaid,childcare,opt1,opt1v,opt2,opt2v,idtl
+taxsimid,year,state,mstat,page,sage,depx,age1,age2,age3,age4,pwages,swages,pensions,gssi,proptax,rentpaid,childcare,opt1,opt1v,opt2,opt2v,idtl
 # R.S. 47:297(D), $25 per K-12 dependent (ages 5-17). Row 1: 1200.50 - 25 = 1175.50.
 1,2008,19,2,45,45,1,10,0,0,0,50000,0,0,0,0,0,0,0,0,0,0,2
 2,2008,19,2,45,45,1,10,0,0,0,50000,0,0,0,0,0,0,88,1,0,0,2
@@ -91,3 +91,12 @@ taxsimid,year,state,mstat,page,sage,depx,age1,age2,age3,age4,pwages,swages,pensi
 72,1986,19,2,45,45,2,8,10,0,0,8800,7200,0,0,12000,0,200,79,20,0,0,2
 # 73: Three steps give 27%. 85.60 - 50 - 25% x (27% x 200) = 22.10.
 73,1986,19,2,45,45,2,8,10,0,0,8800,7200,0,0,12000,0,200,79,20,88,1,2
+# 74: Standard deduction. 238.16 - 50 - 25% x (31% x 1500) = 71.91.
+74,2006,19,2,30,35,2,12,9,0,0,14934.93,7973,0,0,0,0,1500,88,1,0,0,2
+# 75: Lower earnings cap care. 225.37 - 50 - 25% x (31.36575% x 1133) = 86.53.
+75,2006,19,2,30,35,2,12,14,0,0,21135.5,1133,0,0,0,0,6000,0,0,0,0,2
+# 76: 25000.01 is 25000 on IT-540. 260 - 75 - 25% x (29% x 2172.01) = 27.53.
+76,2006,19,2,30,35,3,10,17,6,0,2172.01,22828,0,0,0,0,6000,88,1,0,0,2
+# 77: Surviving spouse. Joint table gives 117.38 - 50 - 25% x 900 = -157.62.
+# Until #820 and #1093, the old table gives 219.76 - 50 - 50% x 95.34 = 122.09.
+77,2011,19,5,65,0,2,14,5,0,0,15868.93,0,8000,6000,0,0,3000,79,-5,88,1,2

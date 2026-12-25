@@ -1,0 +1,1 @@
+Arkansas: give the 1998-2002 working taxpayer credit by its statute: one for each spouse on his or her own wages and net business income, 4% of social security tax at low income, none for a spouse who claims the pension exemption, and capped by total income. Married people who file separately, surviving spouses and returns with `nonprop` keep the older credit.

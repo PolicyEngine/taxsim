@@ -6,11 +6,7 @@ c guessed fed,xcred,surtax,eicr
       logical isexe,agevars,depvars,ispuf
       common/comexe/isexe,agevars,depvars,ispuf
       parameter(last=2025,las=1)                                       
-<<<<<<< 0966bf886e4c34d51d8d5023869519dc4ad87e9f
-      logical in,keepui,invok
-=======
-      logical in,keepui,orui
->>>>>>> 626db0afe94ce8a82f79428b7b8a350bbdcdbd03
+      logical in,keepui,orui,invok
       common/mrhc/mrh
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
@@ -107,7 +103,8 @@ c Oregon PIT 1999 report, p. 169. Index from 1992 in $50 steps.
       data wfdiv/                                                               
      &       2200.0d0,  2300.0d0,  2350.0d0,  2400.0d0,  2450.0d0,              
      &       2550.0d0,  2600.0d0,  2650.0d0,  2700.0d0,  2800.0d0,              
-     &     2*2950.0d0,2*3100.0d0,  3150.0d0,  3200.0d0,  3300.0d0,              
+     &       2900.0d0,  2950.0d0,2*3100.0d0,  3150.0d0,  3200.0d0,
+     &       3300.0d0,
      &       3350.0d0,  3400.0d0/                                               
       data aifam/1d0,1.025d0,1.044d0,1.06d0/
 c HHS base and increment before povertf starts (see 47va.for).
@@ -620,10 +617,12 @@ c ORS 315.262(1)(f) requires a qualifying child under 13.
         else
 c ORS 315.262 excludes only investment income above the limit.
           invok=wcent(divinc-armill(d)/stflate(d),d).le.wfdiv(law)
+c The statute uses the household's own poverty level, past eight too.
+          nhh=max(1,int(c(68)))
           if(law.lt.2012) then
-            pov=guideline(1,law)+(numhh-1)*guideline(2,law)
+            pov=guideline(1,law)+(nhh-1)*guideline(2,law)
           else
-            pov=povertf(law,numhh-1)
+            pov=povertf(law,nhh-1)
           endif
 c Schedule WFC prints 200 through 250 percent to the nearest $50.
           do i=1,6

@@ -1,0 +1,8 @@
+taxsimid,year,state,mstat,page,sage,psemp,otherprop,pensions,proptax,idtl,opt1,opt1v
+# Kansas homestead refund. K.S.A. 79-4502(a) doesn't count losses in household income (v37).
+# 1. 6000 of pension, not 4000 after a business loss. 600 - (30 + 4% of 1500) = 510.
+1,1996,17,1,70,0,-2000,0,6000,1000,2,0,0
+# 2. The same with a rental loss.
+2,1996,17,1,70,0,0,-2000,6000,1000,2,0,0
+# 3. Without the loss.
+3,1996,17,1,70,0,0,0,6000,1000,2,0,0

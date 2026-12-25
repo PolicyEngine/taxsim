@@ -1,0 +1,1 @@
+Oklahoma property tax relief with option 88 or 30 from 2013 uses whole dollars for each completed income line, including nonprop. The eligibility test also checks for Oklahoma earned income credit when federal credit is zero. Option 49 no longer leaves the dividend marker in the property tax calculation.

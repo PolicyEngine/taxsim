@@ -301,9 +301,8 @@ c 2016 has 55% for a half-year and 50% for another half. I take 50%
         if(law.ge.2014) capgn = min(capgn,10000000.0d0)                         
       endif                                                                     
 c Nor does it hold all of a long-term loss. The booklets allow up to
-c $3,000 of a net loss. Option 49 may have left a gain or loss out.
-      if(law.ge.1991.and.int(d(101)).lt.1987.and.c(6).le.0d0.and.
-     &   int(extnd(49)).ne.68.and.int(extnd(49)).ne.70)
+c $3,000 of a net loss.
+      if(law.ge.1991.and.int(d(101)).lt.1987.and.c(6).le.0d0)
      &   capgn=max(d(68)+d(70),-3000d0/sep)
 
       divs=d(12)-c(4)                                                   

@@ -18,11 +18,19 @@ the federal return to qualify the household. Option 49 with value 8
 removes those exemptions. With only `depx`, the food credit and the
 homestead calculation assume that the dependents are children.
 
-From 2002 a filer claimed by someone else has no Kansas exemptions, so
-no food credit. In 2024 the filer keeps the exemption of $9,160 and
-one $125 credit if at least 55 all year or blind, but enters no
-dependents. The K-40 booklets of 1998-2001 weren't found. In those
-years the dependents still count, as they do on the federal return.
+The K-40 booklets of 2002-2023 give a filer claimed by someone else no
+Kansas exemptions, so no food refund or credit. Line E of the 2013-17
+food credit asks for the exemptions on the federal return instead.
+Under option 79, federal years through 2004 had some for dependents,
+so the credit stays there. In 2024 the filer keeps the exemption of
+$9,160 and one $125 credit if at least 55 all year, but enters no
+dependents. The booklets of 1998-2001 weren't found. In those years
+the dependents still count, as they do on the federal return.
+
+For 2002-2004 the statutes are more generous than the booklets.
+K.S.A. 79-32,121, as amended in 1998, gives $2,250 for each federal
+exemption, and a claimed filer had one for each dependent until 2004.
+TAXSIM follows the booklets.
 
 Option 49 with value 51 omits property tax from the property refunds
 from 1998.

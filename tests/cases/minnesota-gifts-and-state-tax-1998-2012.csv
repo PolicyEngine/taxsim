@@ -55,3 +55,10 @@ taxsimid,year,state,mstat,page,sage,depx,age1,pwages,charcash,charprop,mortgage,
 # AGI 38542 - 300 caps property at 11472.60. The subtraction is
 # 6086.30. Tax on 16005.70 is 856.30495 without the dividend marker.
 38,2020,24,1,40,0,0,0,38542,1200,11472.61,0,79,-4,51,1,2
+# 39-42. Federal 2024-25: c(3) holds the full standard deduction on a
+# Schedule A return below it. 400000 - 20000 + 10000 of state tax =
+# 390000 by law, tax 29323.24, not 370000 + 10000 from 29200.
+39,2024,24,2,40,40,0,0,400000,0,0,10000,79,-23,51,2,2
+40,2024,24,2,40,40,0,0,400000,0,0,15000,79,-23,51,2,2
+41,2025,24,1,40,0,0,0,300000,0,0,4000,79,-24,51,2,2
+42,2025,24,2,40,40,0,0,400000,0,0,14000,79,-24,0,0,2

@@ -775,6 +775,9 @@ c business income also have slots of their own.
          if(i49.eq.11) v(85:86)=0d0
          if(i49.eq.17) v(216)=0d0
          if(i49.eq.82) v(180)=0d0
+c Slots 11 and 17 still include these earnings. Keep each part
+c with the spouse who earned it for separate schedules.
+         if(in(i49,85,86).or.i49.eq.216) v(i49)=d(i49)
          call iatax77(v,c,statax,law)
       elseif(law.le.2022) then
          call iatax77(d,c,statax,law)

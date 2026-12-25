@@ -311,6 +311,9 @@ c Take the federal credit before the tax limit from 2006.
         else
            base=wcent(base,d)
         endif
+c A claimed filer has no dependents (IRC 152(b)(1)), so any credit
+c here is too much. Keep the narrower band for them.
+        if(d(105).gt.0d0.and.iyr.ge.2005) base=c(2)
         if(base.le.25000d0) then
           care=c(53)
 c The federal 2021 credit was already refundable.

@@ -2261,12 +2261,48 @@ c Minn. Stat. 290.091. Through 1984 add a share of federal
 c minimum tax. Leave 1978-79 and unresolved preferences alone.
       if(law.eq.1977.or.in(law,1980,1984)) then
          if(in(ifed,1977,1982)) then
-c The 1982 preference leaves out gifts over 30% of income
-c (290.091, clause 5). Keep the old result for those returns.
-            if((law.eq.1982.and.(c(35).eq.0d0.or.
-     &          c(23).le..3d0*max(0d0,c(2)))).or.(c(35).eq.0d0.and.
-     &          (law.eq.1977.or.c(7).eq.0d0)))
-     &         almtax=.4d0*(c(63)+c(70))
+c Clause 5 removes only the excess gifts included in the
+c Form 6251 preference. Keep Form 4625 and federal offsets.
+            if(law.eq.1982.and.in(ifed,1979,1982).and.
+     &         c(22).eq.0d0) then
+               fagi=cleanfagi(d,c)
+               giftbase=wcent(fagi,d)
+               if(int(extnd(88)).eq.1) giftbase=wdollar(fagi,d)
+               cap=.3d0*max(0d0,giftbase)
+               almtax=.4d0*(c(63)+c(70))
+               if(c(35).gt.0d0.and.overcent(c(23),cap)) then
+                  altbase=c(69)-min(c(35),c(23)-cap)
+                  full=amt79(c(69),sep,ifed)
+                  reduced=amt79(altbase,sep,ifed)
+c Apply the 1981 gain ceiling to both tentative taxes.
+                  if(ifed.eq.1981) then
+                     gain=c(7)/.6d0
+                     if(i49.ne.18) gain=gain+max(0d0,d(18))
+                     full=min(full,amt79(c(69)-gain,sep,ifed)
+     &                       +.2d0*min(gain,max(0d0,c(69))))
+                     reduced=min(reduced,
+     &                     amt79(altbase-gain,sep,ifed)
+     &                     +.2d0*min(gain,max(0d0,altbase)))
+                  endif
+                  almtax=.4d0*(c(63)+max(0d0,c(70)-
+     &                       (full-reduced)))
+               endif
+               if(c(35).gt.0d0.and.(overcent(c(23),cap).or.
+     &            c(23).gt..3d0*max(0d0,c(2)))) then
+c Protect exact half cents without shifting the federal
+c deduction on every pass.
+                  tie=(aint(100d0*almtax)+.5d0)/100d0
+                  scale=max(abs(c(69)),c(35))
+                  if(abs(almtax-tie).le.rndup(scale)-scale)
+     &               almtax=rndup(tie)
+               endif
+c Keep earlier forms and property gifts unchanged.
+            else if((law.eq.1982.and.
+     &               c(23).le..3d0*max(0d0,c(2))).or.
+     &              (c(35).eq.0d0.and.(law.eq.1977.or.
+     &               law.eq.1982.or.c(7).eq.0d0))) then
+               almtax=.4d0*(c(63)+c(70))
+            endif
          else if(in(ifed,1983,1986).and.law.ge.1983) then
 c Minnesota allows its own tax in the federal 20% calculation.
 c d(50) includes the add-on from the preceding pass.

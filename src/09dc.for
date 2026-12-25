@@ -344,7 +344,10 @@ c property taxes. Give property taxes first use of the cap.
        endif                                                                    
        if(law.ge.2011) then
           call dcitemlim(d,c,agi,sep,xitded,int(extnd(49)))
-       else if(agi.gt.200000.d0/sep) then
+c The 5% limit began in 2011 (D.C. Law 19-21). Years other than
+c 2004 and 2007 keep it with the older split.
+       else if(agi.gt.200000.d0/sep.and.law.ne.2004.and.
+     &         law.ne.2007) then
           excess = agi-200000.d0/sep
           d61=d(61)
           if(int(extnd(49)).eq.61) d61=0d0
@@ -521,7 +524,8 @@ c  Credit for Keep Child Care Affordable
       call dcschedh(d,c,law,hy,pcred)
 c  low income tax credit in DC 1987-2017                                        
       ycr = 0.                                                                  
-      lowok=c(52).le.0.and.in(law,1987,2017)
+c The $.001 dividend adds under .0005 of tax, a cent of income more.
+      lowok=c(52).le.5d-4.and.in(law,1987,2017)
       if(in(law,2014,2017).and.d(105).eq.0) then
 c DC AGI already excludes state refunds and taxable Social Security.
 c D-40 (2014) counts dependents and blindness. From 2015 use

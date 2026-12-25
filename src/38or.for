@@ -1191,6 +1191,7 @@ c original return for the schedule and reported amounts.
       fd(111:199)=d(111:199)*flate
       fd(211:216)=d(211:216)*flate
       fd(224)=d(224)*flate
+      call keptpay(fd,1d0)
       fd(12)=fd(12)-eicdiv()
       if(extnd(86).le.0d0.or.d(176).eq.d(12)) fd(176)=fd(12)
       saved=federal

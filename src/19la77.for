@@ -101,6 +101,14 @@ c IT-540 boxes 2 and 5 share the joint table and allowance.
 c From 2005 a claimed filer has no dependents (IRC 152(b)(1)), but
 c the tax still counts any that are given.
       own=d(105).le.0d0.or.iyr.lt.2005.or.d(8).le.0d0
+c With option 79 the wrong year's deduction (fedbas) used to offset
+c a pension that option 49 left in. Without that pension, give these
+c filers no dependents, which uses the right year too.
+      if(.not.own.and.law.ge.2009.and.law.ne.iyr.and.
+     &   any(int(extnd(49)).eq.[20,72])) then
+         d(8)=0d0
+         own=.true.
+      endif
       sep = 1                                                                   
       if(mst.eq.3.or.mst.eq.6) sep = 2                                          
 c AGI                                                                           
@@ -111,13 +119,6 @@ c Annual retirement income exemption for taxpayers 65 and over.
 c Taxable social security benefits                                              
       ssi = 0                                                                   
       if(law.ge.1985) ssi = c(79)                                          
-c Option 49 restores the omitted pension after federal tax.
-c With option 79, 2009+, a claimed filer's dependents keep both
-c older faults: repairing one alone moves the tax further off.
-      if(law.ge.2003.and.(own.or.law.le.2008.or.law.eq.iyr)) then
-         if(int(extnd(49)).eq.20) penexc=twn(d(72),0d0,6000*d(9))
-         if(int(extnd(49)).eq.72) penexc=twn(d(20),0d0,6000*d(9))
-      endif
       if(period) then
          agi=cleanfagi(d,c)
          if(ssi.gt.0d0)

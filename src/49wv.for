@@ -761,6 +761,7 @@ c Undo statax scaling before applying federal law and option 49.
       fd(111:199)=d(111:199)*flate
       fd(211:216)=d(211:216)*flate
       fd(224)=d(224)*flate
+      call keptpay(fd,1d0)
 c As for Maine Schedule R, remove the dividend once, including
 c from the exemption phase-out, before testing cents of AMT.
       waspuf=ispuf

@@ -48,7 +48,7 @@ taxsimid,year,state,mstat,page,sage,depx,age1,age2,age3,age4,pwages,swages,pensi
 # Rows 29-31 use the higher bands: 1997 Session Laws, ch. 41, sec. 17.
 # Row 29: 600 - (5 + 2% of 0.01) = 594.9998, up to 595. Add 40.
 29,1996,17,1,70,0,0,0,0,0,0,0,0,3500.01,0,1000,0,0,0,0,2
-# Row 30: 600 - (30 + 4% of 2500) = 470. Add 40 for food.
+# Row 30: 600 - (30 + 4% of 2500) = 470. Add 30 for food.
 30,1996,17,1,70,0,0,0,0,0,0,0,0,7000,0,1000,0,0,0,0,2
-# Row 31: 600 - (130 + 4.5% of 1000) = 425. Add 40 for food.
+# Row 31: 600 - (130 + 4.5% of 1000) = 425. Add 30 for food.
 31,1996,17,1,70,0,0,0,0,0,0,0,0,8000,0,1000,0,0,0,0,2

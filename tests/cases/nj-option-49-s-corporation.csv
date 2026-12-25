@@ -1,0 +1,16 @@
+taxsimid,year,state,mstat,page,pwages,psemp,pbusinc,intrec,scorp,idtl,opt1,opt1v,opt2,opt2v
+# Option 49 at 213 leaves S corporation income out of the 3000 earnings test for the other retirement income exclusion too. Each return owes what the same return without that income owes.
+1,2020,31,1,66,0,0,-3000,42000,5000,2,49,213,0,0
+2,2020,31,1,66,0,0,-3000,42000,0,2,0,0,0,0
+3,2020,31,1,66,0,0,-3000,42000,5000,2,49,213,88,1
+4,2018,31,1,66,1000,-3000,-3000,95000,5000,2,49,213,0,0
+5,2018,31,1,66,1000,-3000,-3000,95000,0,2,0,0,0,0
+# With the income counted, 5000 is over the limit.
+6,2020,31,1,66,0,0,-3000,42000,5000,2,0,0,0,0
+# Option 86 replaces Schedule E, S corporation income included, from federal 1987 on. So that income is no part of the 3000 either.
+7,2020,31,1,66,0,0,-3000,42000,5000,2,86,1,0,0
+8,2020,31,1,66,0,0,-3000,42000,5000,2,86,1,88,1
+# Earnings 2999, gross income 90999. 90999 - 75000 - 2000 = 13999 at 1.4% = 195.99.
+9,2020,31,1,66,2999,3001,-6000,88000,3001,2,86,1,88,1
+# Control: a 1986 federal return keeps S corporation income outside Schedule E, so 5000 counts. New Jersey 2005: 47000 - 2000 = 45000, tax 993.75.
+10,1986,31,1,66,0,0,-3000,42000,5000,2,79,19,86,1

@@ -108,10 +108,12 @@ c Annual retirement income exemption for taxpayers 65 and over.
 c Taxable social security benefits                                              
       ssi = 0                                                                   
       if(law.ge.1985) ssi = c(79)                                          
-      if(period) then
 c Option 49 restores the omitted pension after federal tax.
+      if(law.ge.2003) then
          if(int(extnd(49)).eq.20) penexc=twn(d(72),0d0,6000*d(9))
          if(int(extnd(49)).eq.72) penexc=twn(d(20),0d0,6000*d(9))
+      endif
+      if(period) then
          agi=cleanfagi(d,c)
          if(ssi.gt.0d0)
      &      ssi=ssi-max(0d0,c(2)-agi-agimill(iyr)/stflate(d))
@@ -150,8 +152,11 @@ c Excess federal Itemized deductions
         else                                                                    
           nfile = 2                                                             
         endif                                                                   
-        if(in(law,2007,2008)) then
-c Option 79 shifts only the Louisiana deduction percentage.
+c Option 79 shifts only the Louisiana deduction percentage. From
+c 2009 claimed filers keep the state year, because their
+c dependents still take off too much tax.
+        if(in(law,2007,2008).or.(law.ge.2009.and.
+     &     (d(105).le.0d0.or.iyr.lt.2005))) then
            fedbas=c(3)
            if(iyr.ge.1987) fedbas=zbrack(nfile,iyr)/sep
         else if(law.ge.1987) then
@@ -274,10 +279,12 @@ c by someone else has none there (IRC 152(b)(1), from 2005).
 c 2017+ education credit is no longer available                                 
 c The $18 is for kindergarten through 12th grade (2015 IT-540 line
 c 13, 2016 line 12). Leave out ages under 5 and over 18.
-      if((law.eq.2015.or.law.eq.2016).and.d(8).ge.1) edcr=edcr-18d0*
+      if(in(law,2015,2016).and.d(8).ge.1.and.
+     &   (d(105).le.0d0.or.iyr.lt.2005)) edcr=edcr-18d0*
      &   count(d(243:252).ge.19d0.or.
      &        (d(243:252).gt.0d0.and.d(243:252).lt.5d0))
-      if(in(law,2015,2016).and..not.agevars)
+      if(in(law,2015,2016).and..not.agevars.and.
+     &   (d(105).le.0d0.or.iyr.lt.2005))
      &   edcr=18d0*ndeplt(19,d)
 c 10% of federal credits given                                                  
 c can't find doc for next 7 lines
@@ -303,7 +310,7 @@ c child care credit since 2003
       chcr = 0.                                                                 
       chcref = 0.                                                               
       if(law.ge.2003) then                                                      
-c R.S. 47:297.4 includes each limit in the band below it. IT-540
+c R.S. 47:297.4 includes each limit in the band below it.
 c Take the federal credit before the tax limit from 2006.
         base=cleanfagi(d,c)
         if(form) then
@@ -311,9 +318,6 @@ c Take the federal credit before the tax limit from 2006.
         else
            base=wcent(base,d)
         endif
-c A claimed filer has no dependents (IRC 152(b)(1)), so any credit
-c here is too much. Keep the narrower band for them.
-        if(d(105).gt.0d0.and.iyr.ge.2005) base=c(2)
         if(base.le.25000d0) then
           care=c(53)
 c The federal 2021 credit was already refundable.

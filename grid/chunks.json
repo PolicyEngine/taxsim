@@ -1,0 +1,72 @@
+[
+{
+"name": "equal-late",
+"mode": "test",
+"fraction": 1,
+"full": true,
+"args": "1209 1205",
+"commits": [
+[
+"1209",
+"fd837926a37807fab54f16ba5ab4f343c2c784b8",
+"cf14f04f75c79c698e78cee860022bde4a01ec5e"
+],
+[
+"1205",
+"50538048443d2d45bc2e0a82b818a826bfcbba3f",
+"fd837926a37807fab54f16ba5ab4f343c2c784b8"
+]
+]
+},
+{
+"name": "equal-gifts",
+"mode": "test",
+"fraction": 1,
+"full": true,
+"args": "343 451",
+"commits": [
+[
+"343",
+"43d41f710d3adac394ebf8681e8a24e469c3672d",
+"1a78a6530f46097b609c98d18204a2600a111ee5"
+],
+[
+"451",
+"ab65f64d2e6485d96f3b6901b955f9a7b16d984f",
+"43d41f710d3adac394ebf8681e8a24e469c3672d"
+]
+]
+},
+{
+"name": "speed",
+"mode": "chain",
+"fraction": 0.5,
+"commits": [
+[
+"a7cd3076",
+"a7cd30763f346b7aaca5667fa3de688670bff9a7",
+"d95702edea872e15ab6ca386a3a602f2e38ae539"
+],
+[
+"7fe65dbf",
+"7fe65dbf2a26a39c76043c24caea4487176fd638",
+"a7cd30763f346b7aaca5667fa3de688670bff9a7"
+],
+[
+"9c00b11f",
+"9c00b11f567b563576647d64e345fac13746fb5a",
+"7fe65dbf2a26a39c76043c24caea4487176fd638"
+],
+[
+"1e85745f",
+"1e85745f04dd06db44f4989c74592ec6602cc940",
+"43d53443fb0558560cd9b46158170dbf872efdab"
+]
+]
+},
+{
+"name": "release-main",
+"mode": "pair",
+"args": "9465d26410e1adc4cb0aebf2d70de0ee8c435fa3 64cfd1f15ba6fe3b3bb8731545940f60d3063cd0"
+}
+]

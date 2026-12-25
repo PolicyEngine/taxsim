@@ -289,7 +289,11 @@ c disability exemption is exclusive of other exemptions
         if(n10.eq.1.and.n9.eq.2)exemp=9080.                                     
         if(n10.eq.1.and.n9.eq.1)exemp=8040.                                     
       endif                                                                     
-      if(d(105).gt.0.d0.and..not.hidep86) exemp = 0.d0
+c A dependent could still claim a child until P.L. 108-311.
+      if(d(105).gt.0d0.and..not.hidep86) then
+         exemp=0d0
+         if(law.le.2004) exemp=d(8)*xmp(law)
+      endif
 c DEDUCTIONS                                                                    
       stded=std(law,mrate)
 c HRS 235-2.3(d) kept the federal 10% of AGI of June 7, 1957.
@@ -667,7 +671,7 @@ c The Food Tax Credit is no longer available since 1999
       if(law.le.1998) foodcr=food(law)*(d(7)+d(8))                        
 c HRS 235-55.85 pays only below $20,000.
       lowcr = 0.                                                                
-      if(law.ge.1999.and.law.le.2007) then                                      
+      if(in(law,1999,2007).and.d(105).eq.0d0) then
          if(cents.lt.10000) lowcr = (d(7)+d(8))*35
          if(cents.ge.10000.and.cents.lt.15000) lowcr = (d(7)+d(8))*25
          if(cents.ge.15000.and.cents.lt.20000) lowcr = (d(7)+d(8))*10
@@ -740,11 +744,24 @@ c Every credit left here is paid out.
       double precision function hidepstd(d,c,full)
       implicit double precision (a-h,o-z)
       dimension d(255),c(255)
-c HRS 235-2.4(a)(3), N-11 line 23 (2018-2025). Count wages and
-c signed business income less half the SE tax. Before 2021 c(37)
-c includes nonprop, which can be a deductible IRA contribution.
+      common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
+     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
+c N-11 line 23 counts taxable fellowships. As on the federal
+c worksheet, only positive nonprop represents a fellowship.
+c Option 49 restores the omitted input before state tax.
+      i49=int(extnd(49))
       semp=d(17)+d(211)+d(214)+d(212)+d(215)
-      earned=d(11)+semp-.5d0*c(175)
+      if(any(i49.eq.[17,211,214,212,215])) semp=semp-d(i49)
+      earned=semp-.5d0*c(175)
+      if(i49.ne.11) earned=earned+d(11)
+      if(i49.ne.21.and.d(21).gt.0d0) then
+         earned=earned+d(21)
+         if(int(extnd(88)).eq.1) then
+            earned=wdollar(earned,d)
+         else
+            earned=wcent(earned,d)
+         endif
+      endif
       hidepstd=min(full,max(500d0,earned))
       return
       end
@@ -821,13 +838,9 @@ c Line 21d first subtracts cash deducted without itemizing, c(235).
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
 c HRS 235-55.7(b)-(c) excludes dependents and requires rent
-c over $1,000. Keep the earlier inclusive rent test.
+c over $1,000 since Act 15 (1977 special session).
       hirentok=.false.
-      if(law.ge.2018) then
-         if(d(105).ne.0d0.or.d(160).le.1000d0) return
-      else
-         if(d(160).lt.1000d0) return
-      endif
+      if(d(105).ne.0d0.or.wcent(d(160),d).le.1000d0) return
 
 c Subtracting c(79) already cancels the SS phase-in shift.
 c Only the dividend marker remains, in state-year dollars.

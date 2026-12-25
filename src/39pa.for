@@ -51,8 +51,8 @@ c PA exlcudes all pensions from taxable income
        pens=0
        if(pension.gt.0) then 
           call penalloc(d,pension,55,pent,pens)
-          if(d(205).lt.60) agi=agi+pent
-          if(d(206).lt.60) agi=agi+pens
+c          if(d(205).lt.60) agi=agi+pent
+c          if(d(206).lt.60) agi=agi+pens
        endif
 
 c law allows deduction of emp bus exp for all years; TAXSIM                     
@@ -63,7 +63,7 @@ c      if(law.ge.1982)agi=agi-d(26)
       statax = taxinc * rt
       taxbc=statax
 c Forgiveness Credit                                                            
-      eligy=taxinc+d(23)                                                     
+      eligy=taxinc+d(23)+d(41)+d(82)+pension                                                     
 c     Can't determine if there are two earners in the family; count             
 c     the spouse as a dependent, figuring if he/she weren't, the couple         
 c     would still derive financial benefit by filing separately.                
@@ -159,7 +159,7 @@ c Before 2008 the steps test whole cents, without the $.001 mill.
          steps=rup(remain,250.d0)/250.d0                                     
       endif                                                                     
       porate=min(1.d0,.1d0*steps)
-      perc=statax*(1.d0-porate)
+      gcred=statax*(1.d0-porate)
 
 c Section 1603-W(a) requires a federal credit (2441 line 11).
 c Schedule DC, Section III uses line 9a for the amount even
@@ -193,7 +193,7 @@ c Earned income credit
       else
          earncr=0
       endif
-      credit = perc+chcr+earncr
+      credit = gcred+chcr+earncr
       statax = statax - credit   
       return                                                                    
       end                    

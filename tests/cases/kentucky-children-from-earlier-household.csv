@@ -7,7 +7,7 @@ taxsimid,year,state,mstat,page,sage,depx,pwages,swages,mortgage,childcare,idtl
 3,1988,18,1,40,0,1,30000,0,4000,5000,2
 4,1988,18,1,40,0,2,30000,0,4000,5000,2
 5,1988,18,1,40,0,1,30000,0,4000,5000,2
-# After ten children: without children there is no deduction, and with one child it is at most 2400. Married filing separately never deducts. Row 6 pays federal minimum tax, .21 * (60000 - 40000) = 4200.
+# After ten children: without children there is no deduction, and with one child it is at most 2400. Married filing separately never deducts. In row 6 the federal care credit stops at the tentative minimum tax, .21 * (60000 - 40000) = 4200.
 6,1988,18,2,40,40,10,30000,30000,0,9000,2
 7,1988,18,1,40,0,0,30000,0,4000,5000,2
 8,1988,18,2,40,40,0,20000,20000,0,5000,2

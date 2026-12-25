@@ -1,0 +1,7 @@
+taxsimid,year,state,mstat,pwages,swages,childcare,depx,idtl
+# #193. IT-220 line 18 floors tax at zero in 2013. IT-220 ended in 2014.
+1,2013,33,2,9000,9000,9000,10,2
+2,2014,33,2,9000,9000,9000,10,2
+# Omit age columns so all five children qualify for care.
+3,2018,33,2,9000,9000,9000,5,2
+4,2021,33,2,9000,9000,9000,5,2

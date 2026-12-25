@@ -1,0 +1,13 @@
+taxsimid,year,state,statefip,mstat,page,sage,depx,age1,pwages,nonprop,otherprop,scorp,rentpaid,pensions,gssi,pprofinc,idtl,opt1,opt1v
+# IN Worksheet 3. Taxable Social Security, a rental loss and $6000
+# professional income give $30464.17 modified AGI and $168 filed.
+4,2021,0,18,1,65,0,1,8,18000,0,-12000,0,0,8400,16000,6000,2,0,0
+# Modified AGI rounds to $30449 and $30450, giving $169 and $168
+# on either side of a phaseout band (2021 IT-40 p. 40).
+9,2021,15,0,1,30,0,1,8,18000,0,0,0,0,12449.48,0,0,2,0,0
+10,2021,15,0,1,30,0,1,8,18000,0,0,0,0,12449.50,0,0,2,0,0
+# Add 1000 to the ID for the option 88 control. Indiana uses the
+# continuous formula in both modes. The table amounts above apply to both.
+1004,2021,0,18,1,65,0,1,8,18000,0,-12000,0,0,8400,16000,6000,2,88,1
+1009,2021,15,0,1,30,0,1,8,18000,0,0,0,0,12449.48,0,0,2,88,1
+1010,2021,15,0,1,30,0,1,8,18000,0,0,0,0,12449.50,0,0,2,88,1

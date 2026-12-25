@@ -1,0 +1,16 @@
+taxsimid,year,state,mstat,page,depx,dep13,dep17,dep18,pwages,opt1,opt1v,idtl,opt2,opt2v
+# 2021 dep17 includes age 17. The under-13 count identifies younger children.
+# Two 17-year-olds, one of each, then two younger dependents.
+62,2021,3,1,40,2,0,2,2,26525,30,1,2,0,0
+63,2021,3,1,40,2,1,2,2,60000,30,1,2,0,0
+64,2021,3,1,40,2,2,2,2,60000,30,1,2,0,0
+# Age 17 in 2023 counts as 15 for the rebate. Prioritize younger dependents.
+65,2023,3,1,40,2,1,1,2,60000,88,1,2,0,0
+66,2023,3,1,40,4,1,1,2,60000,88,1,2,0,0
+# The regular 2022 dep17 count excludes age 17.
+67,2022,3,1,40,2,0,1,2,60000,88,1,2,0,0
+# Age 18 in 2021, 17 in 2020. 1010 x .0259 - 25 = 1.16.
+# In 2021, 860 x .0259 is below 25, leaving 0 - 100 = -100.
+68,2021,3,6,40,1,0,0,1,13410,27,1,2,0,0
+# Table on 1010 gives 27 - 25 = 2. In 2021, 23 < 25, again -100.
+69,2021,3,6,40,1,0,0,1,13410,27,1,2,88,1

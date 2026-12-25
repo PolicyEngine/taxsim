@@ -1,0 +1,1 @@
+Wisconsin: separate returns get no earned income credit. From 1987, the limit on capital losses uses income after the state's other adjustments: $500 through 2022, then $3,000, or $1,500 on a separate return.

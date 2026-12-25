@@ -1,0 +1,24 @@
+taxsimid,year,state,mstat,page,pwages,swages,sage,dividends,intrec,ltcg,mortgage,idtl,opt1,opt1v,opt2,opt2v
+# The 1979 amounts and srate below are before the 9% surplus refund.
+# ORS 316.037(2),(4)(a). One pass. At $20000 federal AGI add $10. With continuous federal tax ($476 vs $472 Table A -> $151.96), main / f8cc88b / continuous ref $141.68 / $141.68 / $151.68 and 5.74 / 999 / 5.14%.
+1,1979,38,1,40,10000,0,0,10069.99,30.01,0,16000,2,91,1,52,1
+# Add $1 of wages. Main / f8cc88b / continuous ref $141.74 / $151.73 / $151.73.
+2,1979,38,1,40,10001,0,0,10069.99,30.01,0,16000,2,91,1,52,1
+# Shift one cent from interest to dividends at equality. Main / f8cc88b / continuous ref $141.68 / $151.68 / $151.68.
+3,1979,38,1,40,10000,0,0,10070,30,0,16000,2,91,1,52,1
+# $20100 federal AGI and $6000 preference. Main / f8cc88b / continuous ref $1474.86 / $1409.86 / $1444.86 and 7.78 / 999 / 7.78%.
+4,1983,38,1,40,15000.13,0,0,1199.87,0,10000,0,2,91,1,52,1
+# Add $1 of wages. Main / f8cc88b / continuous ref $1474.94 / $1444.94 / $1444.94.
+5,1983,38,1,40,15001.13,0,0,1199.87,0,10000,0,2,91,1,52,1
+# At the same federal AGI replace the gain with wages. Main / f8cc88b / continuous ref $1409.86 each. Row 4 should add $35.
+6,1983,38,1,40,19000.13,0,0,1199.87,0,0,0,2,91,1,52,1
+# Move 13 cents to dividends. Main / f8cc88b / continuous ref $1474.86 / $1444.86 / $1444.86.
+7,1983,38,1,40,15000,0,0,1200,0,10000,0,2,91,1,52,1
+# The $24 two-earner deduction leaves $19976 federal AGI. Main / f8cc88b / continuous ref staxbc $1425.08 / $1460.08 / $1425.08.
+8,1983,38,2,40,15760,240,40,0,0,10000,0,2,91,1,52,1
+# Same federal AGI without gain. Main / f8cc88b / continuous ref staxbc $1425.08 each.
+9,1983,38,2,40,19760,240,40,0,0,0,0,2,91,1,52,1
+# $20024 federal AGI qualifies before the Oregon subtraction. Main / f8cc88b / continuous ref $1412.05 / $1412.05 / $1447.05 and 7.78 / 999 / 7.78%.
+10,1983,38,1,40,15999,0,0,125,0,10000,0,2,91,1,52,1
+# $20025 also qualifies. Main / f8cc88b / continuous ref $1412.13 / $1447.13 / $1447.13.
+11,1983,38,1,40,16000,0,0,125,0,10000,0,2,91,1,52,1

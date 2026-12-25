@@ -1,0 +1,13 @@
+taxsimid,year,state,mstat,page,sage,pwages,intrec,ltcg,gssi,idtl,opt1,opt1v
+# 1991 Schedule 394. At $10,000 excluding gains, three $100
+# exemptions leave $3,700 of taxable gain and $175.75 tax.
+# Schedule 394 line 3 removes taxable Social Security. ID 3 uses
+# line 1 for the cap ($66,000 x 3.4%) plus $990 ordinary tax.
+# IDs 4-7 add $30 interest tax starting at $54,000 on line 3.
+1,1991,7,2,40,65,9999,0,4000,0,2,0,0
+2,1991,7,2,40,65,10000,0,4000,0,2,0,0
+3,1991,7,8,60,0,0,0,60000,12000,2,0,0
+4,1991,7,8,66,0,49999.99,4000,0,12000,2,88,0
+5,1991,7,8,66,0,50000,4000,0,12000,2,88,0
+6,1991,7,8,66,0,49999.99,4000,0,12000,2,88,1
+7,1991,7,8,66,0,50000,4000,0,12000,2,88,1

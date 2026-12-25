@@ -1,0 +1,5 @@
+taxsimid,year,state,mstat,page,pwages,pprofinc,mortgage,pbusinc,ltcg,idtl
+# 1979 Forms 4726 and 6251 give $55,727 with personal fees counted once. #239 corrects the business inputs.
+1,1979,0,1,40,320000,2000,199750,0,0,2
+# 1977 Form 4625 gives $15,635 with $10,000 of business income counted once. Snapshot includes the inherited #239 error.
+2,1977,0,1,40,0,0,0,10000,60000,2

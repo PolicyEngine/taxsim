@@ -1,0 +1,11 @@
+taxsimid,year,state,mstat,page,sage,pwages,dividends,proptax,idtl,opt1,opt1v
+# Wages and dividends whose cents add up to exactly the last limit:
+# $65,250 separate and $160,500 joint keep $30, $146,500 single keeps $50.
+1,2023,7,6,40,0,64249.98,1000.02,600,2,0,0
+2,2023,7,6,40,0,64249.98,1000.02,600,2,88,1
+3,2011,7,2,40,40,159499.98,1000.02,600,2,0,0
+4,2008,7,1,40,0,145499.98,1000.02,600,2,0,0
+# One cent more is over the limit.
+5,2023,7,6,40,0,64249.99,1000.02,600,2,0,0
+6,2011,7,2,40,40,159499.99,1000.02,600,2,0,0
+7,2008,7,1,40,0,145499.99,1000.02,600,2,0,0

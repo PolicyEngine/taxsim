@@ -1,0 +1,29 @@
+taxsimid,year,state,mstat,page,sage,pwages,nonprop,rentpaid,proptax,mtr,opt1,opt1v,idtl
+# 1977 Wis. Stat. 71.09(7). The credit falls from $520 to $519.88, a 12% slope. Main omits maintenance from the base.
+1,1978,50,2,40,40,5000,0,4000,0,21,52,1,2
+2,1978,50,2,40,40,5000,1,4000,0,21,52,1,2
+# DC Law 2-130 section 6. The statutory slope is 1.425%. Main interpolates 1.54% (#388). Count the increment once.
+3,1980,9,1,40,0,500,0,0,450,21,52,1,2
+4,1980,9,1,40,0,500,1,0,450,21,52,1,2
+# DC Law 2-130 section 6. At $2,880 household income the credit is 95% of ($450 - $43.20) = $386.46.
+5,1980,9,1,40,0,2400,480,0,450,0,0,0,2
+# 1978 Wisconsin maintenance and the senior reduction cancel. The credit is $640 (#362).
+6,1978,50,1,70,0,4000,600,0,800,0,0,0,2
+# Wis. Stat. 71.09(7)(s). A dependent under 62 gets no homestead credit, nor the special 1978 property tax credit (Tax Bulletin 9). The regular rate is 7.6% x 0.85 = 6.46%.
+7,1978,50,8,20,0,9300,0,4000,0,0,0,0,2
+# Wis. Stat. 71.09(7). The 1978 minimum is $10. The 1981 phaseout leaves $600. Main retains both errors pending #331.
+8,1978,50,1,40,0,9250,50,4000,0,0,0,0,2
+9,1981,50,1,40,0,7000,1000,0,1000,0,0,0,2
+# At $14,000 the Wisconsin credit is zero. Regular rates are 6.89%, 8.20% and 8.20% in 1979, 1980 and 1981.
+10,1979,50,1,70,0,14000,0,0,2000,0,0,0,2
+11,1980,50,1,70,0,14000,0,0,2000,0,0,0,2
+12,1981,50,1,70,0,14000,0,0,2000,0,0,0,2
+# 1978 senior at $9,300. With the $600 reduction, 80% of $95 gives $76 (#362). Main omits the reduction.
+13,1978,50,1,70,0,9300,0,0,2000,0,0,0,2
+# 1984 Schedule R and table give about $102.23 and $972.28. Keep main continuous amounts $103.67 and $972.13 (#331).
+14,1984,50,1,70,0,9583,0,1200,0,0,0,0,2
+15,1984,50,1,70,0,13277,0,3100,0,0,0,0,2
+# 1981 Table, $6,000. With alimony suppressed, law gives $599. Main grants age 40 a $375 credit (#264), leaving $219.48 continuous.
+16,1981,50,1,40,0,7000,1000,0,1000,0,49,21,2
+# 1981 Table and Schedule R. $599 less $337.50 gives $261.50. Preserve main's continuous $256.98 and $533.60 WI credit ($600 by law).
+17,1981,50,1,70,0,8000,0,0,2000,0,0,0,2

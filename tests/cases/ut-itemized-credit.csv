@@ -1,0 +1,23 @@
+taxsimid,year,state,mstat,page,sage,intrec,pwages,mortgage,pensions,proptax,idtl,opt1,opt1v,opt2,opt2v
+# TC-40 lines 13-15. Remove the income tax included on Schedule A.
+1,2018,45,8,19,0,16000,0,800,0,0,2,0,0,0,0
+2,2025,45,2,40,40,0,80000,35000,0,0,2,0,0,0,0
+3,2019,45,8,19,0,18000,0,500,0,0,2,0,0,0,0
+# The projected state return leaves federal pension income intact.
+4,2025,45,8,19,0,0,0,0,20000,0,2,51,2,79,1
+# Line 14 is zero for sales tax or when property tax fills line 5e.
+5,2025,45,1,40,0,0,25000,18000,0,0,2,0,0,0,0
+6,2025,45,2,40,40,0,80000,35000,0,40000,2,0,0,0,0
+# 2018 interest cases with and without option 88.
+7,2018,45,8,19,0,18000,0,500,0,0,2,88,1,0,0
+8,2018,45,8,19,0,18000,0,500,0,0,2,0,0,0,0
+# Before 2018 line 14 also excludes the deducted state tax.
+9,2017,45,8,19,0,18000,0,500,0,0,2,88,1,0,0
+10,2017,45,8,19,0,18000,0,500,0,0,2,0,0,0,0
+11,2017,45,8,40,0,0,65000,20000,0,0,2,0,0,0,0
+# Line 14 worksheet apportions the overall itemized deduction limit.
+12,2017,45,1,40,0,0,400000,110000,0,3000,2,0,0,0,0
+# For separate filers the federal $5,000 limit applies to line 5e.
+# Utah uses line 5a up to $10,000 for all filers in 2018-2024.
+13,2020,45,6,40,0,0,160000,50000,0,0,2,0,0,0,0
+14,2024,45,6,40,0,0,160000,50000,0,0,2,0,0,0,0

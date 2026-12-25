@@ -1,0 +1,6 @@
+taxsimid,year,state,mstat,page,pwages,intrec,pbusinc,ltcg,idtl
+# #384 (issue #353). Form 461 allows the full $2,000 loss.
+# Maine taxes $21,650 at the scheduled rates for $1,255.70.
+1,2021,20,8,19,10000,22000,-2000,0,2
+# #395. Schedule R allows no credit. Maine tax $65, rate 2%.
+2,2012,20,1,66,0,0,0,13500,2

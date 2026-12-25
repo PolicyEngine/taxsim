@@ -1,0 +1,1 @@
+Connecticut 2011–20: the 3% rate add-back follows the CT-1040's income thresholds and amounts. Tax falls for many single and joint filers. For separate filers it rises below about $68,100 and falls from there to about $75,250. Option 88 now uses the form's steps.

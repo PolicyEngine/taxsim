@@ -1,0 +1,10 @@
+taxsimid,year,state,mstat,page,pwages,dividends,gssi,proptax,mtr,opt1,opt1v,opt2,opt2v,idtl
+# 1985, 1984 and 1986 Form 1040. Each pair replaces taxable dividends with wages.
+# 5-6, 15-16, 25-26. $500 taxable benefits. NC 2022 uses $22,500 for its medical floor.
+# $1,062.50 more than the standard deduction saves $53.02. Rate -0.96%.
+5,1985,34,1,40,21900,200,8000,10000,47,79,37,52,5500,2
+6,1985,34,1,40,22000,0,8000,10000,47,79,37,52,5500,2
+15,1984,34,1,40,21900,200,8000,10000,47,79,38,52,5500,2
+16,1984,34,1,40,22000,0,8000,10000,47,79,38,52,5500,2
+25,1986,34,1,40,21900,200,8000,10000,47,79,36,52,5500,2
+26,1986,34,1,40,22000,0,8000,10000,47,79,36,52,5500,2

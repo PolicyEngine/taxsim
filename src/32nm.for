@@ -467,9 +467,9 @@ c NM itemized deductions
       xitded = 0.
 c A dependent is one filer for the age or blindness test.
       nold = int(min(d(10)+d(9),max(1d0,d(7))))
-c PIT-1 line 8 takes the federal amount. SB 10 (2010 special
+c PIT-1 (1996), line 11 takes the federal amount. SB 10 (2010 special
 c session), sections 7 and 14, starts the exclusion in 2010.
-      if(in(law,1997,2009).and.c(26).gt.0) then
+      if(in(law,1996,2009).and.c(26).gt.0) then
          xitded = c(24)
       elseif(c(26).gt.0) then
 c        calculate federal standard deduction amount
@@ -1315,9 +1315,9 @@ c NMSA 7-2-18.34(A) excludes dependent filers.
 c The child credit uses IRC 152(c) qualifying children.
          nkid=int(d(225))
          if(int(extnd(49)).eq.225) nkid=0
-c 2025 PIT-RC Table 4 includes each top after PIT-1 rounding.
+c PIT-8453 requires whole dollars on PIT-1 for the band test.
          ctcagi=c(2)-.1
-         if(law.eq.2025.and.int(extnd(88)).gt.0)
+         if((law.eq.2024.or.law.eq.2025).and.int(extnd(88)).gt.0)
      &      ctcagi=bandtop(clean,clean,ctca(1,6),1d0,d)
          ctc=aint(tablki(ctca,7,ctcagi,d)*aif23(law))*nkid
 c NMSA 7-2-18.34(G) halves the joint amount after rounding.

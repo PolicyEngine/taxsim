@@ -324,9 +324,11 @@ c Exclude disallowed d(60) from gift before applying the 15% cap.
            xitded=xitded-d60-c(25)
      &        -max(gift-.15d0*max(agi,0d0),0d0)
         endif
-       else if (law.le.2017) then
-        xitded=max(0.0d0,c(24)-d(50)*c(24)/c(30))             
-        if(law.eq.2004.or.law.eq.2007) then
+       else if(law.le.2017.or.int(extnd(49)).eq.50) then
+        xitded=max(0.0d0,c(24)-d(50)*c(24)/c(30))
+c Option 49 at 50 leaves the state tax out of the federal
+c deductions, so D.C. has none to take out in any year.
+        if(law.eq.2004.or.law.eq.2007.or.int(extnd(49)).eq.50) then
 c From 2018 Schedule A caps income or sales tax together with
 c property taxes. Give property taxes first use of the cap.
           if(d(101).ge.2018) then
@@ -534,17 +536,26 @@ c (at most 15%) is none.
       lowok=c(52).le.taxtol.and.in(law,1987,2017)
 c Income over the federal standard deduction and exemptions gets no
 c credit, though a gain taxed at 0% or itemizing can leave no federal
-c tax (D.C. Law 7-29; D-40 booklets, federal AGI until 2009, then
-c D.C. AGI). The booklets count whole dollars, as does option 88.
+c tax (D.C. Law 7-29). The D-40 booklets test federal AGI until 2009
+c (2001: gross income) and D.C. AGI from 2010. At exactly the limit
+c those of 2001-09 give no credit ("less than"). Those from 2010 do
+c ("less than or equal"). So do the Law, the 1997 and the 1999
+c booklet, which ask for no federal tax after those two amounts.
+c The forms are in whole dollars, as is this test with option 88.
       if(lowok.and.law.le.2013) then
         testagi=cleanfagi(d,c)
         if(law.ge.2010) testagi=agi-agimill(int(d(101)))/stflate(d)
+        ceiling=c(177)+c(83)
+        if(d(105).gt.0) ceiling=c(3)+exem(law)*d(7)
         if(int(extnd(88)).gt.0) then
           testagi=wdollar(testagi,d)
+          ceiling=wdollar(ceiling,d)
         else
           testagi=wcent(testagi,d)
+          ceiling=wcent(ceiling,d)
         endif
-        lowok=testagi.le.wcent(c(177)+c(83),d)
+        lowok=testagi.lt.ceiling.or.
+     &        (testagi.eq.ceiling.and..not.in(law,2001,2009))
       endif
       if(in(law,2014,2017).and.d(105).eq.0) then
 c DC AGI already excludes state refunds and taxable Social Security.
@@ -597,8 +608,7 @@ c  Low Income Credit for Single Taxpayers
         else                                                                    
           ycr = ylowh(dx2,law) + xtra(law)*allow                                
         endif                                                                   
-      else if(d(105).gt.0.and.in(law,1987,2017)
-     &        .and.wcent(c(52),d).le.0d0
+      else if(lowok.and.d(105).gt.0
      &        .and.wcent(c(3)-stded,d).gt.0d0) then
 c The credit uses a different income. Keep the filer's bracket.
        filerate=rt
@@ -627,7 +637,7 @@ c The credit uses a different income. Keep the filer's bracket.
        endif                                                                    
        rt=filerate
 c Test the federal filing limit without the dividend marker.
-       if(wcent(cleanfagi(d,c),d).gt.
+       if(law.ge.2014.and.wcent(cleanfagi(d,c),d).gt.
      &    wcent(c(3)+exem(law)*d(7),d)) ycr=0d0
       endif 
       credit = credit + chcr + polcr                                            

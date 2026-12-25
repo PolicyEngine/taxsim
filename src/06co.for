@@ -19,9 +19,6 @@ c income limit. Why is pmax(2,*) not used?
      &rcred,refcrd,taxinh,taxinw,stath,statw
       double precision foodcr,foody,fuelcr,minex,itc                            
       integer ym,dm,sep                                                         
-      dimension fd(255),saved(255)
-      common/newshr/fed(255)
-      common/cficachg/foasdi,femtx
       logical in,eldt55,eldt65,elds55,elds65
       logical isexe,agevars,depvars,ispuf
       common/comexe/isexe,agevars,depvars,ispuf
@@ -523,9 +520,13 @@ c Colorado Child Care Credit 1996+ refundable
       elseif(in(law,1998,2001)) then
          n6=numlt(6,d)
          ifedyr=int(d(101))
-c Keep prior treatment when no tax remains for the federal CTC.
+c A federal credit counts from one cent. Less can come from
+c TAXSIM's $.001 dividend or from the cent added for the rate.
+         fedctc=anint(100d0*c(81))
+         fedref=anint(100d0*c(93))
+c Keep prior treatment when only the refundable credit is left.
          if(n6.gt.0.and.ifedyr.ge.1998.and.c(81).le.0d0.and.
-     &      (c(52).le.c(53)+d(34).or.c(93).gt.0d0)) then
+     &      fedref.gt.0d0) then
             if(law.eq.1998) then
                chcr=.5d0*chcare
             elseif(law.eq.1999) then
@@ -540,27 +541,10 @@ c and 64001. Federal care already reflects earnings and tax.
             agix=wcent(cleanfagi(d,c),d)
             chcare=c(53)
             if(ifedyr.le.1986) chcare=c(176)
-            if(ifedyr.lt.1998.or.c(81).le.0d0) n6=0
-c Do not make itemizing worthwhile solely by creating
-c federal tax where the standard deduction left none.
-            if(law.lt.2000.and.n6.gt.0.and.d(4).eq.-1d0.and.
-     &         int(extnd(51)).eq.0.and.c(24).lt.c(177).and.
-     &         200d0*n6.gt..5d0*chcare) then
-               saved=fed
-               soasdi=foasdi
-               semtx=femtx
-               fd=d
-               fd(4)=-2d0
-               call nlaw(fd,ifedyr)
-c An itemizer already ahead on care alone can claim both.
-               stdtax=fed(1)+rt*max(0d0,fed(29)-refund)
-     &                -.5d0*fed(53)
-               if(fed(81).le.0d0.and.fed(52).le.fed(53)+fd(34)
-     &            .and.c(1)+statax-.5d0*chcare.ge.stdtax) n6=0
-               foasdi=soasdi
-               femtx=semtx
-               fed=saved
-            endif
+c The child credit goes to those who claim the federal one, with
+c either deduction (IRC 63(e)).
+            if(ifedyr.lt.1998.or.(fedctc.le.0d0.and.
+     &         (law.lt.2000.or.fedref.le.0d0))) n6=0
             if(agix.lt.60001d0) then
                ctc=200d0*n6
                chcr=max(0d0,.5d0*chcare-ctc)

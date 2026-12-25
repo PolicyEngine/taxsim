@@ -1,0 +1,1 @@
+Colorado, 1998-2001: the child credit for children of five or younger follows a federal child tax credit that the parent claims, with either deduction. An artificial thousandth of a dollar of income no longer creates $200 or more a child.

@@ -121,6 +121,8 @@ c     AGI
 c Option 79 shifts WV law, but nlaw used the federal year.
       fedyr=int(d(101))
       omit=int(extnd(49))
+c Keep the dividend marker out of the WV deduction and tax base.
+      if(law.le.1982.and.in(fedyr,1987,1990)) agi=cleanfagi(d,c)
       if(in(law,1983,1986)) then
 c WV 1984 SB 82 excludes taxable benefits back to 1983.
 c Remove only the taxable part of taxsim's artificial dividend.
@@ -289,14 +291,21 @@ c itemizer may elect WV itemization without any income taxes.
       xitded=0d0
       if(law.le.1982) then
          stded=min(.1*max(0d0,agi),1000d0)
-c Through 1990 c(24) holds all of the state tax in d(50). Later
-c a limit or sales tax can change that part, so leave it in.
-c Option 49 may have kept either tax out of the federal items.
+c Option 49 may already have removed an income tax.
          fd=d
          if(omit.gt.0) fd(omit)=0d0
-         othtax=fd(55)
-         if(fedyr.le.1990) othtax=othtax+fd(50)
-         xitded=max(0d0,c(24)-othtax)*c(26)
+c Law87 saves uncapped items in c(30) and omits d(55).
+c Apply option 61 only after excluding state income tax.
+         if(in(fedyr,1987,1990)) then
+            xitded=max(0d0,c(30)-fd(50))
+            if(extnd(61).gt.0d0) xitded=min(xitded,extnd(61))
+         else
+c After 1990 limits or sales tax can change the state payment.
+            othtax=fd(55)
+            if(fedyr.le.1986) othtax=othtax+fd(50)
+            xitded=max(0d0,c(24)-othtax)
+         endif
+         xitded=xitded*c(26)
       else if(law.le.1986) then
 c Option 49 clears one slot for nlaw, then restores it before
 c the state call. Slots 11 and 17 already combine spouses.
@@ -468,7 +477,14 @@ c https://code.wvlegislature.gov/11-21-3/ (Signed Bills, 1983)
 c Section 11-21-3(a)(3). 2009 HB 2401 ends the minimum tax after
 c 2009. Its start on April 1, 1983 leaves the 1983 amount open.
 c Federal years before 1983 can also have the add-on tax, c(63).
-      if(in(law,1984,2009)) then
+c Through 1982 law79 drops an itemizer's deductions when no regular
+c tax is due, from the minimum tax too. That tax is too high, so
+c leave West Virginia's out. State tax alone doesn't count here: it
+c would switch this test on and off from pass to pass.
+      othded=c(30)
+      if(omit.ne.50) othded=othded-d(50)
+      if(in(law,1984,2009).and..not.(fedyr.le.1982.and.
+     &   c(26).eq.0d0.and.c(29).le.0d0.and.othded.gt.c(3))) then
         amt=max(0d0,.25d0*(c(63)+c(70))-statax)
         statax=statax+amt
       endif

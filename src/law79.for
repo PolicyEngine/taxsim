@@ -11,6 +11,8 @@ c
       integer nfile,lawyr,dyr,sepret                                         
       double precision min77,cr77(5)
       double precision seinc(2),workinc(2),basis(2)
+      logical idyears
+      common/idworksheet/depearn,idyears
       logical isexe,agevars,depvars,ispuf
       common/comexe/isexe,agevars,depvars,ispuf
       dimension ebs(1977:1981),ebm(1977:1981),ebh(1977:1981),                   
@@ -178,6 +180,8 @@ c Treat active businesses as services unless separately identified
 c as S corporation income. No capital share is supplied.
 c The earned income credit excludes alimony and passive rents.
       earned = max(0.d0,d(11)+d17)
+c Earnings of a claimed filer for Idaho's 1987 worksheet.
+      depearn=max(0d0,d(11)+d17+max(0d0,d(21)))
       cglim = min(clslim,max(ti,0.0d0))
       cgtol = 64.d0*epsilon(1.d0)*(abs(d(68))+abs(d(70))+abs(ti))
       if (capgn.lt.0.d0) then

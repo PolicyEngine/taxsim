@@ -530,10 +530,12 @@ c            if(pcred.lt.5.) pcred=0.
 c Remove the rate dividend before rounding household income.
          rawhy=d(159)-armill(d)
          hycent=wcent(rawhy,d)
-c K.S.A. 79-4502(a) doesn't count losses. hycent stays as it is
-c for the food refund below.
+c K.S.A. 79-4502(a) doesn't count losses, one spouse's against
+c the other's included. hycent stays as it is for the food
+c refund below.
          rawhy=rawhy+max(0d0,d(216)-d(17))+max(0d0,-d(216))
-     &        +max(0d0,-d(79))
+     &        +max(0d0,-d(79))+sum(max(0d0,d(211:215)))
+     &        -max(0d0,sum(d(211:215)))
          hhy=wcent(rawhy,d)
          if(int(extnd(88)).gt.0) hhy=wdollar(rawhy,d)
          pr1=d51+.15d0*d(160)
@@ -594,10 +596,10 @@ c from household income when testing the inclusive $13,000 ceiling.
          kids = int(d(8) + d(9) + d(10))
          elders = 0
          if(int(d(205)).ge.55.or.int(d(206)).ge.55) elders = 1
-c In the business exclusion years a restored loss could hide
-c a food credit for a filer under 55 at the start of the year
-c with no child under 18. Check eligibility before counting.
-         if(in(law,2013,2016)) then
+c K.S.A. 79-32,271(c): 55 for the whole year, or a child under 18.
+c 2017 keeps its older test, because its deduction from age 65 is
+c missing.
+         if(law.ge.2013.and.law.ne.2017) then
             kids=ndeplt(18,d)+int(d(10))
             if(max(d(205),d(206)).lt.56d0) elders=0
          endif
@@ -612,10 +614,10 @@ c with no child under 18. Check eligibility before counting.
 c K.S.A. 79-32,271(d): "no exemption shall be counted for a dependent
 c unless the dependent is a child under 18".
                adults=0d0
-               if(law.le.2016) then
+               if(law.ne.2017) then
                   adults=int(d(8))-ndeplt(18,d)
                   if(d(105).gt.0d0) tested=c(2)
-c From 2017 the credit still counts them, a filer who turned 55 in the
+c In 2017 the credit still counts them, a filer who turned 55 in the
 c year and some filers claimed by others. The act doesn't, so those
 c cases keep the old test at the limit.
                else if(ndeplt(18,d).ne.int(d(8)).or.d(105).gt.0d0.or.
@@ -626,7 +628,8 @@ c cases keep the old test at the limit.
                if(tested.le.agimax(law)) then
                   hoh = 0
 c                  if(mst.eq.4) hoh = 1
-                  fd = food(law) * (c(68) - adults + hoh)
+c A claimed filer has no exemptions, so stop at zero.
+                  fd = food(law)*max(0d0,c(68)-adults+hoh)
                endif
             endif
          endif
@@ -916,19 +919,17 @@ c Option 49 at 51 leaves the property tax out.
 c Kansas food sales tax refund                                                  
       fd=0.                                                                     
       if(law.le.2024) then              
-         kids = int(d(8) + d(9) + d(10))
+c The same people as in kstax77: K.S.A. 79-32,271(c) and (d).
+         kids = ndeplt(18,d) + int(d(10))
          elders = 0
-         if(int(d(205)).ge.55.or.int(d(206)).ge.55) elders = 1
+         if(max(d(205),d(206)).ge.56d0) elders = 1
          if(kids.gt.0.or.elders.gt.0) then
-c Keep the old test for the same three cases as kstax77.
-            if(ndeplt(18,d).ne.int(d(8)).or.d(105).gt.0d0.or.
-     &         (d(8).eq.0d0.and.d(10).eq.0d0.and.
-     &         max(d(205),d(206)).lt.56d0)) tested=c(2)
+            if(d(105).gt.0d0) tested=c(2)
             if(tested.le.30615d0) then
 c 2024 eligibility for claimed filers is unverified. K-40 lines
 c E-H use Kansas exemptions, but K.S.A. 79-32,271(d) specifies
 c federal exemptions. Retain the federal count pending clarification.
-               fd = 125*c(68)
+               fd = 125*max(0d0,c(68)-int(d(8))+ndeplt(18,d))
             endif
          endif
       endif 

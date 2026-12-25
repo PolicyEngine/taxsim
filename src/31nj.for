@@ -196,6 +196,8 @@ c Separate filers have their own column (25%, 12.5%), 54A:6-10(b)(1)
          if(sep.eq.2) ipo=3
 c Include the last cent of each band. Keep the default slope.
          bandagi=bandtop(agi,agi,penpoa(1,3,ipo),.01d0,d)
+c Start the slide only above the last cent of the full exclusion.
+         if(wcent(agi,d).le.100000d0) bandagi=min(bandagi,100000d0)
          frac=tablki(penpoa(1,1,ipo),4,bandagi,d)
          retmax=75000
          if(d(2).eq.2..or.sep.eq.2) retmax=100000/sep

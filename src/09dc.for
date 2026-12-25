@@ -912,13 +912,16 @@ c income plus $450. 2025 has no dependent worksheet.
       nfile = int(filing(mstd,1.,2.,3.,2.))
       blind = d(09)+d(10)                                                 
 C  AGI                                  
-      if(d(17).lt.-12000d0) then 
-         sedis= (-d(17)-12000d0)
-      else
-         sedis=0d0
-      endif
-c Option 49 leaves the loss out, so nothing comes back.
-      if(int(extnd(49)).eq.17) sedis=0d0
+c nlaw restored option 49's input. Federal income doesn't have it.
+      v=d
+      i49=int(extnd(49))
+      if(any(i49.eq.[17,20,(k,k=72,79),(k,k=211,215)])) v(i49)=0d0
+      if(i49.eq.11) v(85:86)=0d0
+      if(i49.eq.17) v(216)=0d0
+c Schedule I, Calculation A, line 6: a business loss counts up to
+c $12,000. Only the loss that federal income allows can come back.
+      call dcallowloss(v)
+      sedis=max(0d0,-v(17)-12000d0)
       agi=c(2)-d(22)-c(79)-c(78)+sedis                                                  
 
 c  Standard Deduction                                                           
@@ -979,14 +982,8 @@ c unemployment pay.
          cc=c
          cc(79)=0d0
          if(int(d(101)).lt.1990) cc(209:210)=0d0
-         v=d
          v(82)=0d0
          v(180)=0d0
-c Keep inputs omitted from federal income out of the split.
-         i49=int(extnd(49))
-         if(any(i49.eq.[17,20,72,211,212,214,215])) v(i49)=0d0
-         if(i49.eq.11) v(85:86)=0d0
-         if(i49.eq.17) v(216)=0d0
 c Line b: a loss above $12,000 comes back to the spouse who has it.
          if(sedis.gt.0d0) then
             share=min(0d0,v(216))
@@ -1040,6 +1037,37 @@ c D-40 lines 27d-e. A dependent parent is not an EIC child.
       statax = max(0d0,taxbc-credno)-credref
       return                                                                    
       end                                                                       
+
+      subroutine dcallowloss(v)
+c Limit each business loss in v to the part that federal income
+c allows. Section 461(l) limits the total and names no order. Cut
+c the other losses first, so that all of a self-employment loss can
+c come back whenever the federal return can have deducted it.
+      implicit double precision (A-H,O-Z)
+      common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
+     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
+      dimension v(255)
+      other=sum(v(74:79))+v(213)+max(0d0,v(73))
+      eloss=sum(max(0d0,-v(74:79)))
+      if(extnd(86).gt.0d0) then
+         other=v(142)
+         eloss=max(0d0,-other)-max(0d0,-v(213))
+      endif
+      call form461(v,int(v(101)),other,extnd(86).gt.0d0,
+     &             bus,over,eblnii,ptbus,ptsst)
+      if(over.le.0d0) return
+      eloss=eloss+sum(max(0d0,-v(211:215)))
+      cut=min(over,eloss)
+      if(cut.gt.0d0) v(211:215)=v(211:215)
+     &   +cut/eloss*max(0d0,-v(211:215))
+      if(over.le.cut) return
+c The limit is above zero, so self-employment losses exceed the rest.
+      sloss=max(0d0,-v(216))
+      hloss=max(0d0,v(216)-v(17))
+      share=(over-cut)/(hloss+sloss)
+      v(216)=v(216)+share*sloss
+      v(17)=v(17)+share*(hloss+sloss)
+      end
 
       subroutine dcschedh(d,c,law,hy,pcred)
 c Schedule H, Homeowner and Renter Property Tax Credit

@@ -1,0 +1,1 @@
+Arkansas from 2003: people whose gross income is under the state's exemption amount for their filing status owe no tax, also with Social Security, other untaxed income or the $6,000 pension exemption.

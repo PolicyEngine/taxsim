@@ -1,1 +1,1 @@
-Louisiana 2003-08 uses the corrected single and head of household brackets, counts the fourth dependent, and gives surviving spouses the joint brackets. It uses the federal year's standard deduction, corrects education and child care credits for 2006-08, and uses the documented 2006 and 2008 tax table intervals in form mode.
+Louisiana 2003-08: correct the single and head of household brackets, count the fourth dependent, give surviving spouses the joint brackets, and use the standard deduction of the federal year.

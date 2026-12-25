@@ -1,1 +1,1 @@
-Louisiana families can claim up to $25 per dependent aged 5 to 17 for 2006-14, starting in 2009 for heads of household. For eligible couples with income up to $25,000 in 2006, choosing the federal standard deduction no longer wipes out the state care credit.
+Louisiana 2006-14: families get up to $25 for each dependent aged 5 to 17. In 2015-16 known ages under 5 and over 18 no longer count for the $18 credit.

@@ -98,7 +98,7 @@ jobs:
         if: matrix.os == 'ubuntu-latest'
         run: |
           gfortran $REAL8 -O0 -w -fcheck=bounds tests/law60.f90 \
-            src/{law60,bl62,tax62,tax64,tax70,tax74,tax77,tax79,rtax77,rtax79,numlt,earnmin,sstax,twn,invint}.for \
+            src/{law60,bl62,tax62,tax64,tax70,tax74,tax77,tax79,rtax77,rtax79,numlt,earnmin,twn,invint}.for \
             -o build/test-law60
           build/test-law60 < tests/cases/law60/dividends.csv | diff -u tests/expected/law60/dividends.csv -
       - name: Check input bounds including rejected requests and verbose reports

@@ -518,6 +518,7 @@ c tax rates for NY State Tax
       double precision agilim(2012:2017)
       logical tablemode
       double precision nyratio,brk(7,3),bps(8),eicdata(255)
+      dimension tabv(2,7,3)
       data agilim/100000,102900,104600,106200,106950,107650/
       dimension tab21m(2,10), tab21s(2,10), tab21h(2,10),tab21(2,10)            
       dimension tab22(2,9,3),tab23(2,9,3)                                                                          
@@ -1237,6 +1238,22 @@ c From 2003 to 2005 the 7.7% bracket starts above $500,000.
       else if(law.ge.2022) then 
        call look(tab22(1,1,mri),taxinc,9,n,statax,1.d0,0.d0,rt,d)
       endif                                                                     
+c v41 for 2003-11. Each bracket includes its upper limit, so read
+c the rate half a cent under taxable income in whole cents. The tax
+c above stays on unrounded income. Columns follow mri.
+      if(in(law,2003,2011)) then
+         ntabv=7
+         tabv=reshape([tab09s,tab09h,tab09m],[2,7,3])
+         if(law.eq.2003) tabv=reshape([tab03s,tab03h,tab03m],[2,7,3])
+         if(in(law,2004,2005))
+     &      tabv=reshape([tab04s,tab04h,tab04m],[2,7,3])
+         if(in(law,2006,2008)) then
+            ntabv=5
+            tabv(:,1:5,:)=reshape([tab06s,tab06h,tab06m],[2,5,3])
+         endif
+         call look(tabv(1,1,mri),max(0d0,tix-.005d0),ntabv,n,vtax,
+     &             1d0,0d0,rt,d)
+      endif
 c The worksheets for 1991-2002 and 2006-08 tax all taxable income
 c at the year's top rate, even if the filer's own rate rt is lower.
       toprt=tab97s(2,5)/100d0
@@ -1627,20 +1644,20 @@ c IT-216 line 12. Each band includes its top.
          endif                                                                   
          chcr = c(176)*percen                                               
       elseif(in(law,2000,2005)) then                                                  
-         if(agi.le.25000.) then                                                  
-            percen = 1.1                                                          
-         else if(agi.gt.25000.and.agi.lt.40000.) then                            
-            percen = 1.1 - .0000066*(agi - 25000.)                                
-         else if(agi.ge.40000.and.agi.lt.50000.) then                            
-            percen = 1.                                                           
-         else if(agi.ge.50000.and.agi.lt.65000.) then                            
-            percen = 1. - .000053*(agi - 50000.)                                  
-         else if(agi.ge.65000d0.and.law.ge.2018) then 
-            percen = .6d0
-         else                                                                    
-            percen = .2                                                           
-         endif   
-         chcr = c(176)*percen*c(73)
+c IT-216 line 13 on New York AGI: 1.10 up to $25,000, down to 1.00
+c at $40,000, 1.00 to $50,000, down to .20 at $65,000. The printed
+c table has the share at the middle of each $200 band. Line 11 is
+c the federal credit before the limit to tax. With option 79 a
+c federal year through 1986 has that in c(53), later years in c(176).
+         rinc=agi
+         if(int(extnd(88)).eq.1)
+     &      rinc=24900d0+200d0*ceiling((agix-25000d0)/200d0)
+         percen=1.1d0-.1d0*twn((rinc-25000d0)/15000d0,0d0,1d0)
+     &         -.8d0*twn((rinc-50000d0)/15000d0,0d0,1d0)
+         if(int(extnd(88)).eq.1) percen=anint(1000d0*percen)/1000d0
+         care = c(176)
+         if(int(d(101)).le.1986) care = c(53)
+         chcr = care*percen
       elseif(law.ge.2006) then
 c The form reads its table in cents. The default slope is smooth.
          fcagi=fedagi
@@ -1854,11 +1871,37 @@ c With dependents, d(2) can be head of household on a separate return.
       if(in(law,2006,2017)) then
 c        IT-213 lines 6-8: federal CTC plus additional CTC.
          flin8 = c(81)+c(93)
+c With option 79 a 2021 federal credit is all refundable, and both
+c slots hold the whole of it.
+         if(int(d(101)).eq.2021) flin8 = c(93)
+c From 2018 the federal amount also holds $500 for each dependent
+c who isn't a qualifying child. Line 6 is the child tax credit, so
+c keep no more than the children's own part after the phaseout,
+c worked out as on the federal return.
+         kyr = int(d(101))
+         if(kyr.ge.1997) call phasebase(d,kyr,fbase,ftol)
+         if(in(kyr,2018,2026).and.kyr.ne.2021) then
+            odc = 500d0*max(0d0,d(8)-nfed)
+            if(odc.gt.0d0) then
+               child = chmax(kyr)
+               if(int(extnd(7)).eq.1.and.kyr.le.2023) child = 800d0
+               child = child*nfed
+               top = 200000d0
+               if(int(d(2)).eq.2) top = 400000d0
+               over = 1000d0*phaseunits(fbase,top,1000d0,ftol)
+               cut = min(.05d0*over,child+odc)
+               child = child*(1d0-cut/(child+odc))
+               flin8 = min(flin8,child)
+            endif
+         endif
          alin2 = anint(c(2))
 c        Cap the combined credit at the separate-return limit.
 c        Match law87's phaseout, including option 88 rounding.
+c        The limit is tested in whole cents.
          if(d(3).eq.2) then
             steps = max(0d0,ceil((c(2)-cphase-.01d0)/1000d0))
+            if(int(extnd(88)).eq.1.and.kyr.ge.1997)
+     &         steps = phaseunits(wcent(fbase,d),cphase,1000d0,ftol)
             flin8 = min(flin8,max(0d0,1000d0*nfed-50d0*steps))
          endif
       else if(in(law,2018,2023).and.numctc.gt.0) then
@@ -1879,8 +1922,11 @@ c        to a multiple of $1,000 before applying the 5% reduction.
          alin6 = max(0d0,alin1-alin5)
          if(alin6.gt.0.d0) then
 c           Part 2 of Worksheet A
-            alin7 = c(52)
+            alin7 = c(52)+c(70)
             care = c(53)
+c The 2021 federal care credit is refundable, so none is on
+c Schedule 3 line 2, the only care credit on line 8.
+            if(int(d(101)).eq.2021) care = 0d0
             eld = c(54)
 c Line 8 works the federal care and elderly credits out again at
 c IT-201 line 19a. TAXSIM has no inputs for its other credits.
@@ -1899,7 +1945,7 @@ c filed. Leave out dependent filers, who can't claim a child.
                   pct = max(0d0,(fedagi-15000d0)/2000d0)
                   pct = .01d0*max(20d0,35d0-pct)
                endif
-               care = min(c(176)*pct/c(73),max(0d0,c(52)-d(34)))
+               care = min(c(176)*pct/c(73),max(0d0,alin7-d(34)))
                if(c(54).gt.0d0) then
                   excess = max(0d0,fedagi-7500d0)
                   if(mst.eq.2) excess = max(0d0,fedagi-10000d0)
@@ -1973,7 +2019,6 @@ c Additional Empire State Tax Credit for 2023 https://www.nysenate.gov/legislati
              eschcr=1.25d0*eschcr
          endif
       endif
-      if(extnd(30).gt.0) call nyctc18(d,c,law,eschcr)
       ctc=eschcr
       statax = statax - earncr - edcred - eschcr - pcred                        
 c Family Tax Relief Credit-refundable-with a dependent under 17 y.o.            

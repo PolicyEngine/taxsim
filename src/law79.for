@@ -619,11 +619,17 @@ c Limits for elderly
       if (lawyr.ge.1984) eldlim = 2.*eldlim                                     
       eldlim = .15*(eldlim-(.5*exagi+d(91)-ssagi))                           
       if (eldlim.lt.0.) eldlim = 0.                                             
-      if(ispuf) then 
-         elder = min(eldlim,d(32))                                              
-      else
+c Schedule R needs a taxpayer of 65 (d(9) counts them), and a joint
+c return from spouses. CSV cannot show disability.
+      if(sepret.eq.2) then
+         elder=0d0
+      else if(ispuf) then
+         elder = min(eldlim,d(32))
+      else if(d(9).gt.0d0) then
          elder=eldlim
-      endif 
+      else
+         elder=0d0
+      endif
 
 c     Polical campaign credit                                                   
       canlim = 25.                                                              

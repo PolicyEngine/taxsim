@@ -714,7 +714,6 @@ c Laws of Montana 1981, ch. 584, secs. 1(5), 6(3) and 6(4).
 c Household income counts alimony, leaves out Social Security and
 c disregards the loss of each business, so one spouse's loss doesn't
 c offset the other's profit. Positive nonprop is treated as alimony.
-c Household income still includes items omitted from federal AGI.
            hy81=d(11)+d(12)+raw(14)+d(19)+raw(20)+d(23)+d(41)
      &         +raw(82)
      &         +max(0d0,d(17)-d(216))+max(0d0,d(216))
@@ -858,6 +857,7 @@ c As in tcalc2, suppress a second removal by federal worksheets.
       logical isexe,agevars,depvars,ispuf
       common/comexe/isexe,agevars,depvars,ispuf
       fd=raw
+      call keptpay(fd,stflate(raw))
       fd(12)=raw(12)-eicdiv()
       if(raw(176).eq.raw(12)) fd(176)=fd(12)
       saved=fed
@@ -1035,8 +1035,8 @@ c limits and d51. statax set hy and rent before it divided them.
       hy=d(159)
       rent=d(160)
       isold=d(205).ge.62.or.d(206).ge.62.or.d(9).gt.0
-c Leave out TAXSIM's $.001 dividend. Option 49 takes dividends out
-c of federal income only, so eicdiv() doesn't tell if it is here.
+c Leave out TAXSIM's $.001 dividend. It is here even when option 49
+c takes dividends out, and eicdiv() is zero then.
       hyc=hy
       if(.not.ispuf) hyc=hy-.001d0/stflate(d)
       hyform=wcent(hyc,d)

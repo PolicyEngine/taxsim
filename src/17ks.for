@@ -266,13 +266,19 @@ c and property tax. Nothing else. Option 49 leaves out its own item.
      &    + c(23)                                                          
                                                                                 
         else if(law.ge.2018) then                                               
-          txpaid = d(51)+d(54)                                            
-          xitded = aifit(law)*(c(20)+txpaid+d(56))+c(23)           
+c Option 49 leaves out its own item.
+          own=d(51)+d(54)+d(56)
+          i49=int(extnd(49))
+          if(i49.eq.51.or.i49.eq.54.or.i49.eq.56) own=own-d(i49)
+          xitded = aifit(law)*(c(20)+own)+c(23)
         endif                                                                   
       endif                                                                     
       if(law.ge.2021) then                                                      
         edical = max(0.d0,d(47)+d(48)+d(49)-.075*ag)                   
-        xitded = edical + d(51)+d(54)+c(23)+d(56)
+        own=d(51)+d(54)+d(56)
+        i49=int(extnd(49))
+        if(i49.eq.51.or.i49.eq.54.or.i49.eq.56) own=own-d(i49)
+        xitded = edical + own+c(23)
         if(c(235).gt.0d0) xitded=max(0d0,xitded-c(235))
       endif                                                                     
       deduc=max(stded,xitded)                                                   
@@ -834,7 +840,10 @@ c if you did not itemize your deductions on your federal return,
 c you must take the stded on your Kansas return(through 2020)                   
       agix = max(0.0d0,agi)                                                       
       edical = max(0.d0,d(47)+d(48)+d(49)-.075*agix)                   
-      xitded = edical + d(51)+d(54)+c(23)+d(56)
+      own=d(51)+d(54)+d(56)
+      i49=int(extnd(49))
+      if(i49.eq.51.or.i49.eq.54.or.i49.eq.56) own=own-d(i49)
+      xitded = edical + own+c(23)
       if(c(235).gt.0d0) xitded=max(0d0,xitded-c(235))
       deduc=max(stded,xitded)                                                   
 

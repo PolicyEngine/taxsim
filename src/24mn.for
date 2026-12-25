@@ -1635,14 +1635,15 @@ c Keep mst for credits and the senior subtraction.
       if(law.ge.1987) mrate=mstsurv(mst)
       nfile = int(filing(mrate,1.,2.,3.,2.))
 c Itemizers' rules below that apply to every filer in
-c 2000 and 2009, a dependent in 1998-2012, and with option 79 a
-c couple in 2005, federal 2009 or 2020 in 2010 and everyone in
+c 2000 and 2009, a dependent or a federal year from 2018 in
+c 1998-2012, and with option 79 a couple in 2005, federal 2009 or 2020 in 2010 and everyone in
 c 2011-12.
 c Without them amounts corrected for these filers could leave some
 c further from the law.
       exact = law.eq.2000.or.law.eq.2009.or.
      &   (law.eq.2010.and.(ifed.eq.2009.or.ifed.eq.2020)).or.
-     &   (in(law,1998,2012).and.d(105).gt.0d0).or.
+     &   (in(law,1998,2012).and.
+     &    (d(105).gt.0d0.or.ifed.ge.2018)).or.
      &   (ifed.ne.law.and.(in(law,2011,2012).or.
      &    (law.eq.2005.and.nfile.eq.2)))
       sep = 1

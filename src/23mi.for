@@ -366,21 +366,13 @@ c income with a credit, tested above, went to $60,000 in 2018.
                 hs=min(hs,pcra(1,11)-1d-6)
                 tbl1 = tablki(pcra,12,hs,d)
                 pcred = pcred*tbl1
-<<<<<<< 0a905c1ec59c2081ba2c7c66dc8439862de8918a
-             endif                                                               
-c alternative pcred for senior renters   
-             if(d(160).gt.0) pcred=max(0d0,min(1500d0,d(160)-.4*hres))
-=======
 c MCL 206.520(9)-(10): a senior renter's credit is the larger of
 c this one after the cuts below and rent above 40% of income.
-c Exclude the CLI dividend before applying the 40% rate.
-                if(d(160).gt.0) rentalt=d(160)
-     &             -.4d0*max(0d0,hhy-hhmill)
+                if(d(160).gt.0) rentalt=d(160)-.4d0*hres
 c The same rule wasn't read for years before 2012.
              else if(d(160).gt.0) then
-                pcred=max(0d0,min(1500d0,d(160)-.4*hhy))
+                pcred=max(0d0,min(1500d0,d(160)-.4*hres))
              endif
->>>>>>> a45631a8a65d0efda77938b7a660f78bec60251e
           endif                      
         else if(d(10).gt.0) then                                             
 c special blind or veteran's property tax credit                                
@@ -695,22 +687,18 @@ c percentage for 2012+ for senior claimants
 c alternative pcred for senior renters                                          
 c special blind or veteran's property tax credit                                
 c reduction of credit for hy over a certain amount                             
-<<<<<<< 0a905c1ec59c2081ba2c7c66dc8439862de8918a
       x34=.032d0*hres
-=======
-      x34=.032d0*hy
 c MCL 206.522(1)(c): at 65 or over the rate is lower on income up
 c to $6,000. One rate applies to all of it, by default as well.
       if(d(9).gt.0d0.and.d(10).lt.1) then
          do i=1,4
             top=prtb18(1,i)
-            if(bandtop(hy,hy-hhmill,top,1d0,d).lt.top) then
-               x34=prtb18(2,i)*hy
+            if(bandtop(hres,hres,top,1d0,d).lt.top) then
+               x34=prtb18(2,i)*hres
                exit
             endif
          enddo
       endif
->>>>>>> a45631a8a65d0efda77938b7a660f78bec60251e
       ptax=d51()+.23*d(160)
       x35 = max(ptax - x34,0.d0)
       x37=0

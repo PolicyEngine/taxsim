@@ -144,7 +144,7 @@ c Before 1989 NC omits benefits, including any marker effect.
          fedagi=fedagi-bump
       endif
       agi=fedagi
-      if(law.le.1988)agi=agi+ d(62)                                          
+      if(law.le.1988)agi=agi+d(62)+c(235)
 c Social Security Benefits are not taxable in NC                                
       if(law.ge.1984)agi=agi-c(79)                                         
       if(law.le.1986) then                                                      

@@ -425,6 +425,8 @@ c Medical deduction marginal rate
         endif                                                                   
       endif                                                                     
 c Nonitemizers get only the year's share of allowable gifts.
+      giftall=giftpct
+      if(cash+asset.eq.0d0) giftall=0d0
       if(cded.eq.0d0) giftpct=giftpct*stdpct
       if(char.eq.0d0) giftpct=0d0
       pchar=0d0
@@ -1279,8 +1281,10 @@ c Above-the-line expenses are already netted in income.
          endif
          if(cded.gt.0) then
            prfded = prfded+max(0d0,edical-.05*agix)+char+d(61)
-         else if(lawyr.eq.1986) then
-           prfded = prfded+charni
+         else
+c Schedule A gifts count "whether or not you completed it" for
+c the regular tax (1984 Form 6251, instructions for line 2).
+           prfded = prfded+cash+asset
          endif                                                                  
          c169=abs(d(68))+abs(d(70))+abs(d(18))+abs(d(81))
          pref = capded+d(81)+(1.-caprat)*max(0.0d0,d(18))                 
@@ -1361,14 +1365,16 @@ c With a positive preference, prfddy floors adjusted AGI at zero.
       ralm=0.                                                                   
       if(almtax.gt.0) palm= 1                                                   
       if(palm.gt.0.) then                                                       
-c Form 6251 uses Schedule A gifts, plus nonitemizer gifts
-c only in 1986. Through 1982 the adjusted deduction preference
+c Form 6251 counts Schedule A gifts from 1983, itemized or not.
+c Through 1982 the adjusted deduction preference
 c adds back the increase in gifts when it binds. amtrt already
 c includes the corresponding reduction for adjusted AGI.
         if(lawyr.le.1982) almrat=amtrt
         rach=0d0
-        if(cded.gt.0d0.or.lawyr.eq.1986) then
-           if(lawyr.ge.1983.or.exded.le.amtol) rach=giftpct
+        if(lawyr.ge.1983) then
+           rach=giftall
+        elseif(cded.gt.0d0.and.exded.le.amtol) then
+           rach=giftpct
         endif
         ralm=almrat*dagi*100
         rate=ralm

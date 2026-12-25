@@ -1067,10 +1067,26 @@ c 2013 married
                 statax = 83. + (agi-19243.)*.115                                
              endif                                                              
            else if(d(8).ge.2) then                                           
-             if(agi.le.23159) then                                              
-                statax = 0.                                                     
-             else if(agi.gt.23159.and.agi.le.29900) then                        
-                statax = 118. + (agi-23159)*.115                                
+             rowagi=agi
+             if(mst.eq.2.and.extnd(88).ge.1d0)
+     &          rowagi=wdollar(rawagi-armill(d),d)
+             if(rowagi.le.23159) then
+                statax = 0.
+             else if(agi.le.29900) then
+c Interpolate between the three known printed rows.
+                if(mst.ne.2) then
+                   statax = 118. + (agi-23159)*.115
+                else if(rowagi.le.23200) then
+                   statax = 118.
+                else if(rowagi.lt.26901) then
+                   statax = 118. + (rowagi-23200)*471/3701
+                else if(rowagi.le.27000) then
+                   statax = 589.
+                else if(rowagi.lt.29801) then
+                   statax = 589. + (rowagi-27000)*377/2801
+                else
+                   statax = 966.
+                endif
              endif                                                              
            endif                                                                
 c 2014 married                                                                  

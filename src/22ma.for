@@ -199,6 +199,9 @@ c  'x' is  marital status binary variable
       if(law.ge.1985.and.(mst.ne.3.or.mst.ne.6))x=1.                            
 c Exemptions                                                                    
       txp=xmps(law) 
+c 1982 c. 377 s. 1 gives a separate filer 1100, half of the single
+c amount. The two were equal from 1987 (1986 c. 488 s. 31).
+      if(sep.eq.2.and.in(law,1983,1986)) txp=.5d0*txp
       if(mst.eq.2) then                                                         
         if(law.le.1986) then                                                    
 c G.L. c. 62, sec. 3B(b)(2)(A) includes self-employment

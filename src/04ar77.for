@@ -1466,10 +1466,17 @@ c may give up itemizing for the table. For 1993-97 no text on that
 c choice was read.
       if(law.ge.1993.and.penexc.gt.0d0.and..not.older) statax=1d20
 c Income from all sources, taxed or not, must fall within the
-c table (Ark. Code 26-51-301(g)).
+c table (Ark. Code 26-51-301(g), new in Act 195 of 2007). For
+c 2003-06 Act 328 of 1997 opens the tables by gross income, which
+c leaves out Social Security and unemployment pay. It doesn't name
+c surviving spouses. Only the booklets give them a table, and with
+c the rule on all sources.
       if(in(law,2003,2020).and..not.older) then
-         total=rawagi+d(91)+d(26)+d(124)+d(62)+c(14)
-         if(.not.in(law,2018,2019)) total=total+d(82)
+         total=rawagi+d(26)+d(124)+d(62)+c(14)
+         if(law.ge.2007.or.widow) then
+            total=total+d(91)
+            if(.not.in(law,2018,2019)) total=total+d(82)
+         endif
          if(c(6).gt.0) total=total+max(0d0,d(68)+d(70)-capgn)
          total=wcent(total-armill(d),d)
          iend=2*isize-1

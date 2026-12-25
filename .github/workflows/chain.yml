@@ -1,0 +1,48 @@
+name: Commits one after another on the fixed set of households (one time)
+on:
+  push:
+    branches: ['tmp/chain-1225-rest-*']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  list:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs: {names: '${{ steps.p.outputs.names }}'}
+    steps:
+      - uses: actions/checkout@v6
+      - id: p
+        run: |
+          echo "names=$(python3 -c "import json;print(json.dumps([dict(name=c['name'],mode=c['mode'],args=c.get('args',''),only=c.get('only','')) for c in json.load(open('grid/chunks.json'))]))")" >> $GITHUB_OUTPUT
+  chain:
+    needs: list
+    strategy: {fail-fast: false, max-parallel: 11, matrix: {c: '${{ fromJSON(needs.list.outputs.names) }}'}}
+    name: ${{ matrix.c.name }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/checkout@v6
+        with: {ref: main, path: taxsim, fetch-depth: 0}
+      - uses: fortran-lang/setup-fortran@v1
+        with: {compiler: gcc, version: 14}
+      - uses: actions/download-artifact@v7
+        with: {name: set, path: set, run-id: 51853552171, github-token: '${{ github.token }}'}
+      - env: {NAME: '${{ matrix.c.name }}', MODE: '${{ matrix.c.mode }}', ARGS: '${{ matrix.c.args }}', ONLY: '${{ matrix.c.only }}'}
+        run: |
+          cmp grid/manifest.json set/manifest.json
+          mkdir -p out/small out/full
+          if [ "$MODE" = pair ]; then time python3 grid/compare.py taxsim set out/small "$NAME" $ARGS; else time python3 grid/chain.py taxsim set out "$NAME"; fi
+          if [ "$MODE" = test ]; then for n in $ARGS; do mkdir -p out/own; python3 - "$n" "$NAME" <<'P' > /tmp/args
+          import json,sys
+          c=next(c for c in json.load(open('grid/chunks.json')) if c['name']==sys.argv[2]); print(*next(x for x in c['commits'] if x[0]==sys.argv[1]))
+          P
+          read a sha parent < /tmp/args; python3 grid/compare.py taxsim set out/own/$n $n $parent $sha > /tmp/own.log; tail -3 /tmp/own.log
+          cmp out/own/$n/cells.csv out/full/$n/cells.csv; cmp <(zcat out/own/$n/moved.csv.gz) <(zcat out/full/$n/moved.csv.gz); cmp out/own/$n/summary.json out/full/$n/summary.json; diff out/own/$n/report.md out/full/$n/report.md | head -4; echo "EQUAL $n"; done; fi
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with: {name: 'small-${{ matrix.c.name }}', path: out/small, retention-days: 30}
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with: {name: 'full-${{ matrix.c.name }}', path: out/full, retention-days: 14}

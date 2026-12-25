@@ -1080,19 +1080,13 @@ c The sign of gap identifies the older spouse's tax.
           b79=taxhigh-20d0
           if(merge(d(206),d(205),gap.ge.0d0).ge.65d0) a79=a79-5d0
           if(merge(d(205),d(206),gap.ge.0d0).ge.65d0) b79=b79-5d0
-          small=wcent(min(a79,b79),d)
-          big79=wcent(max(a79,b79),d)
-c I.E: put property or rent credit against tax above the caps
-c first. Keep the old result if assigning dependents differently
-c could change the reduction.
-          excess=max(0d0,small-5625d0)+max(0d0,big79-5625d0)
-          dep79=20d0*d(8)
-          if(small.gt.0d0.and.small.ge.dep79.and.
-     &       (dep79.eq.0d0.or.small-dep79.ge.5625d0.or.
-     &        excess.le.wcent(spcred,d))) then
-            cut79=.16d0*min(statax,min(a79,5625d0)
-     &                            +min(b79,5625d0))
-          endif
+c I.E lets spouses put the property or rent credit where it saves
+c most. The split of dependents is open: take them from the lower
+c tax, the smallest reduction that any split gives.
+          small=min(a79,b79)-20d0*d(8)
+          big79=max(a79,b79)
+          cut79=.16d0*min(statax,max(0d0,min(small,5625d0)
+     &                           +min(big79,5625d0)))
         endif
         statax=statax-cut79
       endif

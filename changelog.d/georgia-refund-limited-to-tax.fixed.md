@@ -1,0 +1,1 @@
+Georgia: the surplus refunds are capped by the tax before credits of the earlier return that each law names, under that year's rules. They were capped by this year's tax, and could make a household that owes nothing itemize.

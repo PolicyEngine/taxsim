@@ -1,1 +1,1 @@
-Maryland: the two-income subtraction is worked out as it was before #1231.
+Maryland: the two-income subtraction, and the pension exclusion with option 49 = 20, are worked out as they were before #1231.

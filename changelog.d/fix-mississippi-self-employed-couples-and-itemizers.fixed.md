@@ -1,0 +1,1 @@
+Mississippi, self-employed people with a federal year before 1990: count only actual income for itemizers too, and leave a couple's excluded pension, benefits and unemployment pay out of the split between the spouses. With option 49, Mississippi leaves the same input out of its own calculation.

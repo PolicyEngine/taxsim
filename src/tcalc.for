@@ -290,6 +290,10 @@ c In Missouri, itemizing unlocks the MO-A payroll deduction.
 c Before the SALT cap this can move state tax back below the
 c federal standard deduction. Keep the two elections separate.
       if(abs(d(6)).eq.26.and.in(lawst,1977,2017)) ds(4)=-2
+c The same for South Carolina's separate filers, whose itemized
+c state tax is added back in full.
+      if(abs(d(6)).eq.41.and.d(2).eq.6d0.and.in(lawst,1991,1994))
+     &   ds(4)=-2
 c The same for West Virginia's minimum tax, which the state tax
 c deducted on a federal return can bring back. Through 2025 statax
 c takes the law year from option 79 and ignores option 21.

@@ -164,7 +164,9 @@ c California Schedule CA Part II permits a separate election.
 c Colorado 39-22-104(4)(m) allows gifts over $500.
          gifts=lawst.ge.2011
       case(8)
-c Delaware 30 Del. C. 1109 allows a separate election.
+c Delaware 30 Del. C. 1109 allows a separate election. For 1977-84
+c see 59 Del. Laws ch. 19, 63 ch. 122 and 64 ch. 410.
+         independent=in(lawst,1977,1984)
          items=lawst.ge.2013
       case(9)
 c D.C. uses actual expenses for Schedule H and for its own
@@ -211,8 +213,9 @@ c Montana 15-30-2131 allows independent state itemized deductions.
 c New York IT-196 permits a separate election from 2018.
          items=lawst.ge.2018
       case(34)
-c S.L. 1979-801 sec. 44 gives NC its own election, 1980-88.
-         independent=in(lawst,1980,1988)
+c NC has its own election: S.L. 1957-1340 sec. 4(at) through 1979
+c and S.L. 1979-801 sec. 44 for 1980-88.
+         independent=in(lawst,1977,1988)
 c North Carolina 105-151.26 credits current gifts.
          current=in(lawst,1997,2013)
 c North Carolina D-400 Schedule A allows a separate election.
@@ -224,6 +227,10 @@ c Oregon ORS 316.695 allows the larger of standard or itemized.
       case(40)
 c Rhode Island RI-1040 allows the larger of standard or Schedule A.
          items=in(lawst,2003,2010).and.any(int(d(2)).eq.[2,3,6])
+      case(41)
+c S.C. Code 12-7-710 (Acts 69 of 1981, 463 of 1982 and 496 of
+c 1984) gives the state its own election.
+         independent=in(lawst,1982,1984)
       case(50)
 c Wis. Stats. 71.05(3)(a), then 71.09(6r) and 71.07(5).
          items=in(lawst,2008,2009)

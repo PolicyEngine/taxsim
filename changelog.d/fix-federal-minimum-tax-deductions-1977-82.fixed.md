@@ -1,1 +1,1 @@
-For 1977 through 1982, filers with long-term capital gains and large losses may owe less federal minimum tax. TAXSIM now counts itemized deductions that it could drop when no regular income tax was due.
+For 1977-82, filers with long-term gains and large losses may owe less federal minimum tax: itemized deductions now count. Delaware through 1984, North Carolina 1977-79 and South Carolina 1982-84 let federal standard filers itemize.

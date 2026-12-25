@@ -365,11 +365,17 @@ c Form 1040 line 36, 1985 and 1986.
       if (taxinc.lt.0.) taxinc = 0.                                             
 c Keep compulsory elections even if no regular tax is due.
 c Through 1982 deductions can still offset minimum tax preferences.
+c The standard trial has only state tax left to itemize. It stays
+c standard then, or it would leave out the other expenses.
+c South Carolina through 1981 stays as it was until the state's own
+c choice of deductions is settled.
 c Minnesota 1977 skips its federal share for an unresolved
 c Form 4625 itemized preference. Preserve that election.
       if(cded.gt.0d0.and.taxinc.eq.0d0.and.agi-amex-zbr-charni
      &   .le.0d0.and..not.spitem.and.unused.eq.0d0
      &   .and.(lawyr.ge.1983.or.capded+d(81).le.0d0.or.
+     &   (d(4).ne.-1d0.and.int(extnd(51)).ne.3).or.
+     &   (int(abs(d(6))).eq.41.and.lawyr+int(extnd(79)).le.1981).or.
      &   (lawyr.le.1978.and.int(abs(d(6))).eq.24.and.
      &    lawyr+int(extnd(79)).eq.1977.and.
      &    min(agi,deduc-edical-casu).gt..6d0*agix))) then
@@ -1200,8 +1206,16 @@ c Section 4(c) applies from 1980 despite the printed 1980 form.
          crlimit = amt79(crbase,sepret,lawyr)
          amtcr = min(crlimit,max(0.d0,credit-d(34)))
       endif
-      if (lawyr.le.1981) then                                                   
-         offset = .5*(tax+d(39)+d(40)+d(42))                           
+c IRC 55(b)(1), PL 96-222 sec. 104(a)(4)(A). Expenses don't count
+c as far as they make a net operating loss, which can be carried.
+c Under IRC 172(d)(4) that loss is the business loss, or all of
+c the negative income if smaller. Count rents and S corporations.
+      carry = 0.d0
+      if (in(lawyr,1979,1982).and.exded.gt.0.d0)
+     &   carry = max(0.d0,min(excess+zbr-agi-cgded,
+     &                -(d(11)+d17+d(213)+schede)))
+      if (lawyr.le.1981) then
+         offset = .5*(tax+d(39)+d(40)+d(42))
          if (offset.lt.10000./sepret) offset = 10000./sepret                    
          if (lawyr.le.1978) then
 c Form 4625 lines 8-19. Restore preferences to income before
@@ -1230,7 +1244,7 @@ c the 60% floor rises with AGI. Above AGI, the cap binds.
 c From 1979 gains and adjusted deductions move to Form 6251.
            if(d(155).gt.0) addmin =
      &        max(0.d0,.15d0*(d(81)-offset)-credm)
-           alminy = agi-amex-excess-zbr+cgded+exded
+           alminy = agi-amex-excess-zbr+cgded+exded+carry
            almtax = amt79(alminy,sepret,lawyr)
 c 1981 Form 6251 lines 22-27, ERTA sec. 102(b). No sale dates
 c in TAXSIM. Treat all gains and losses as after June 9, as for
@@ -1265,7 +1279,7 @@ c         credm = chcr+candid+elder+d(38)
      &  offset.gt.10000/sepret) rate=rate*(1-.15*.5)                            
          endif                                                                  
          tax = tax+addmin                                                       
-         alminy = agi - excess - zbr - amex + cgded + exded
+         alminy = agi - excess - zbr - amex + cgded + exded + carry
          almtax = amt79(alminy,sepret,lawyr)
          almtax=max(0.d0,almtax-taxaft-addmin-d(39)-amtcr)
          tax=tax+almtax                                                         
@@ -1370,7 +1384,11 @@ c IRC 55, 57. Above the adjusted itemized deduction threshold
 c each extra dollar cuts the preference by sixty cents.
             if (lawyr.le.1982.and.exded.gt.amtol) then
 c With a positive preference, prfddy floors adjusted AGI at zero.
-               if (c168+amtol.ge.0.d0) amtrt=.4d0*amtrt
+c Another dollar also frees a dollar of expenses that were carried.
+               slope=1.d0
+               if (carry.gt.amtol) slope=0.d0
+               if (c168+amtol.ge.0.d0) slope=slope-.6d0
+               amtrt=slope*amtrt
             endif
          endif
       endif

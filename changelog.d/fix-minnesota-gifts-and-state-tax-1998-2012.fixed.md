@@ -1,0 +1,1 @@
+Minnesota law of 1998 to 2017 with option 79 limits gifts by income after the 2020 cash gift and adds back only the state tax deducted federally. With option 75, a standard deduction of zero keeps the gift subtraction.

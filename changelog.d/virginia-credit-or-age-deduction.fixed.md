@@ -1,1 +1,1 @@
-Virginia from 2000: filers who are 65 or older (62 before 2004) get the low-income or earned income credit when that lowers their tax more than the age deduction and the $800 exemption, which they then give up.
+Virginia from 2000: filers with an age deduction get the low-income or earned income credit instead when that lowers their tax. At all ages, `v39` now leaves out the low-income credit and stops at the tax left after the spouse tax adjustment.

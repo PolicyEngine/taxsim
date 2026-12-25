@@ -5,13 +5,19 @@ c Truncate the percentage to two places in form mode only.
       dimension d(255),c(255)
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
-      exempt_share_la=min(1d0,subtr/c(2))
-      if(law.lt.1999.or.int(extnd(88)).ne.1) return
-c Strip the dividend mill from AGI and only its effect on taxable
-c Social Security from exempt income. Allow roundoff at exact ties.
-      base=cleanfagi(d,c)
-      if(base.le.0d0) return
-      exempt=subtr-max(0d0,(c(2)-base)-.001d0)
+      if(law.ge.2003.and.law.le.2008) then
+c The caller already removed the marker from both amounts.
+         base=cleanfagi(d,c)
+         exempt_share_la=min(1d0,subtr/base)
+         if(int(extnd(88)).ne.1) return
+         exempt=subtr
+      else
+         exempt_share_la=min(1d0,subtr/c(2))
+         if(law.lt.1999.or.int(extnd(88)).ne.1) return
+         base=cleanfagi(d,c)
+         if(base.le.0d0) return
+         exempt=subtr-max(0d0,(c(2)-base)-.001d0)
+      endif
       tol=childtol(d,c,law,.false.,subtr)
       exempt_share_la=min(1d0,aint(1d4*(exempt+tol)/base)/1d4)
       end
@@ -24,7 +30,9 @@ c Social Security from exempt income. Allow roundoff at exact ties.
      &rcred,refcrd,taxinh,taxinw,stath,statw
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
-      logical in,la_nonfiler
+      logical in,la_nonfiler,form,period,printed
+      logical isexe,agevars,depvars,ispuf
+      common/comexe/isexe,agevars,depvars,ispuf
       dimension d(255),c(255),tab77(2,3),eicr(2008:2022)                
       dimension tab80(2,3),stxmp(1977:2022,2),xmpd(1977:2022)                   
       dimension   tab83s(2,5),tab83m(2,5),tab03m(2,3),tab03s(2,3),               
@@ -83,6 +91,9 @@ c Louisiana combines standard deduction and exemptions
       data xmpd/                                                                
      &             3*400.0d0,42*1000.0d0,1000.d0/                                       
       rt=0.                                                                     
+      period=in(law,2003,2008)
+      form=int(extnd(88)).gt.0
+      iyr=int(d(101))
       mst=int(d(2))                                                          
 c IT-540 boxes 2 and 5 share the joint table and allowance.
       if(law.ge.2003.and.mst.eq.4) mst=mstsurv(mst)
@@ -96,6 +107,14 @@ c Annual retirement income exemption for taxpayers 65 and over.
 c Taxable social security benefits                                              
       ssi = 0                                                                   
       if(law.ge.1985) ssi = c(79)                                          
+      if(period) then
+c Option 49 restores the omitted pension after federal tax.
+         if(int(extnd(49)).eq.20) penexc=twn(d(72),0d0,6000*d(9))
+         if(int(extnd(49)).eq.72) penexc=twn(d(20),0d0,6000*d(9))
+         agi=cleanfagi(d,c)
+         if(ssi.gt.0d0)
+     &      ssi=ssi-max(0d0,c(2)-agi-agimill(iyr)/stflate(d))
+      endif
       subtr = ssi + penexc                                                      
 c IT-540 Schedule E uses the federal deduction before refundable
 c credits. In 2020 this is Form 1040 line 22 plus NIIT: AMT is
@@ -106,7 +125,7 @@ c included before subtracting nonrefundable credits.
          fedtax = max(0d0,c(52)+c(70)-c(58))+c(173)
       endif
       ftadd=0.d0
-      if(c(2).gt.0.d0.and.fedtax.gt.0.d0.and.subtr.gt.0.d0)then            
+      if(agi.gt.0d0.and.fedtax.gt.0d0.and.subtr.gt.0d0)then
          if(subtr.le.50000.d0) then                                             
            ftadd1 = .25*max(0.d0,subtr-15000.d0)                                
          else                                                                   
@@ -130,7 +149,11 @@ c Excess federal Itemized deductions
         else                                                                    
           nfile = 2                                                             
         endif                                                                   
-        if(law.ge.1987) then                                                    
+        if(in(law,2007,2008)) then
+c Option 79 shifts only the Louisiana deduction percentage.
+           fedbas=c(3)
+           if(iyr.ge.1987) fedbas=zbrack(nfile,iyr)/sep
+        else if(law.ge.1987) then
            fedbas = zbrack(nfile,law)/sep                                       
         else                                                                    
            fedbas = c(3)                                                   
@@ -154,6 +177,20 @@ c basic amount for the filing status.
         endif                                                                   
       endif   
       taxinc = max(0.0d0,agi - deduc - fedtax)
+c Round the income once. Use the IT-540B worksheet where
+c no printed IT-540 interval is available.
+      printed=.false.
+      if(period.and.form) then
+         taxinc=wdollar(taxinc,d)
+         if(law.eq.2006.or.law.eq.2008) then
+            band=250d0*aint(taxinc/250d0)
+            units=d(8)+d(9)+d(10)
+            printed=((mst.eq.1.or.sep.eq.2).and.units.eq.0d0
+     &               .and.band.eq.30000d0).or.
+     &              ((mst.eq.4.or.mst.eq.7).and.units.le.5d0
+     &               .and.band.eq.40000d0)
+         endif
+      endif
 c Exemptions                                                                    
 c      txp = d(7)                                                            
 c      if(mst.eq.4.or.mst.eq.7) txp = d(7)+1                                 
@@ -162,6 +199,8 @@ c      if(mst.eq.4.or.mst.eq.7) txp = d(7)+1
       if(d(2).eq.4.and.mst.eq.5) txp=2
       taxinc = max(0.0d0,taxinc - stxmp(law,txp))                               
       exemp = stxmp(law,txp)                                                    
+      basis=taxinc
+      if(printed) basis=band+125d0-exemp
 c tax calculation                                                               
       if(law.ge.1977.and.law.le.1979) then                                      
            call look(tab77,taxinc,3,n,statax,1.0d00,0.0d0,rt,d)              
@@ -172,7 +211,7 @@ c tax calculation
           if(law.le.2002)                                                       
      &  call look(tab83s,taxinc,5,n,statax,1.0d00,0.0d0,rt,d)                
           if(law.ge.2003.and.law.le.2008)                                       
-     &  call look(tab03s,taxinc,3,n,statax,1.0d00,0.0d0,rt,d)                
+     &  call look(tab03s,basis,3,n,statax,1.0d00,0.0d0,rt,d)
           if(law.ge.2009.and.law.le.2021)                                                       
      &  call look(tab09s,taxinc,3,n,statax,1.0d00,0.0d0,rt,d)
           if(law.ge.2022)
@@ -197,7 +236,7 @@ c 1983-2002 ,hoh
 c 2003+ , hoh                                                                   
           if(law.ge.2003) then                                                  
            if(law.le.2008)                                                      
-     & call look(tab03h,taxinc,3,n,statax,1.0d00,0.0d0,rt,d)                 
+     & call look(tab03h,basis,3,n,statax,1.0d00,0.0d0,rt,d)
            if(law.ge.2009.and.law.le.2021)
      & call look(tab09h,taxinc,3,n,statax,1.0d00,0.0d0,rt,d)
            if(law.ge.2022)
@@ -219,9 +258,13 @@ c lowest bracket. From 1983 the HOH tables price it above.
          if(law.ge.1980) units=units+d(9)+d(10)
          statax=max(0d0,statax-.02d0*xmpd(law)*units)
       endif
+c Keep continuous marginal rates on the smoothed worksheet.
+      if(period.and..not.form) taxinc=wcent(taxinc,d)
+      if(printed) statax=anint(rndup(statax))
       if(la_nonfiler(d,c,law)) statax=0d0
       if(law.ge.1999.and.(statax.eq.0d0.or.
      &   anint(100d0*taxinc).eq.0d0)) rt=0d0
+      if(period.and.statax.gt.0d0) statax=rndup(statax)
       taxbc=statax
 c Credits                                                                       
 c credit for child education                                                    
@@ -230,6 +273,15 @@ c credit for child education
      &    (law.ge.1996.and.law.le.1999)).and.d(8).ge.1) then                 
        edcr=25*d(8)                                                          
       endif                                                                     
+c R.S. 47:297(D). Approximate K-12 attendance with ages 5-17.
+      if(in(law,2006,2008).and.
+     &   (d(105).le.0d0.or.iyr.lt.2005)) then
+         nschool=0
+         if(agevars) nschool=ndeplt(18,d)-ndeplt(5,d)
+         if(depvars) nschool=max(0,int(max(d(207),d(208)))
+     &                           -ndeplt(6,d))
+         edcr=25d0*min(d(8),dble(nschool))
+      endif
       if((law.eq.2015.or.law.eq.2016).and.d(8).ge.1) edcr=18*d(8)         
 c 2017+ education credit is no longer available                                 
 c 10% of federal credits given                                                  
@@ -257,14 +309,27 @@ c child care credit since 2003
       chcref = 0.                                                               
       if(law.ge.2003) then                                                      
 c R.S. 47:297.4 includes each limit in the band below it. IT-540
-c takes whole dollars. For 2006 the law gives 25% up to $25,000, not
-c the 50% below, so that limit keeps the old test.
-        base = wcent(cleanfagi(d,c),d)
-        if(int(extnd(88)).gt.0) base=wdollar(cleanfagi(d,c),d)
-        base25 = base
-        if(law.eq.2006) base25 = c(2)
-        if(base25.le.25000d0) then
-          chcref = .5*c(53)
+c Take the federal credit before the tax limit from 2006.
+        base=cleanfagi(d,c)
+        if(form) then
+           base=wdollar(base,d)
+        else
+           base=wcent(base,d)
+        endif
+        if(base.le.25000d0) then
+          care=c(53)
+          if(in(law,2006,2008).and.iyr.ne.2021.and.sep.eq.1
+     &       .and.(d(105).le.0d0.or.iyr.lt.2005)) then
+c Before 1987 c(53) is already unreduced. For stepped rates
+c use the whole-dollar income on the form.
+             if(iyr.ge.1987) care=c(176)
+             if(form.and.in(iyr,1982,1986))
+     &          care=c(204)*cdccrate(iyr,base,0d0)
+             if(form.and.iyr.ge.1987.and.c(73).gt.0d0)
+     &          care=care*cdccrate(iyr,base,0d0)/c(73)
+          endif
+          chcref=.5d0*care
+          if(law.eq.2006) chcref=.25d0*care
         elseif(base.le.35000d0) then
           chcr = .3*c(53)
         elseif(base.le.60000d0) then

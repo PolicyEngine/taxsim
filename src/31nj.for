@@ -237,8 +237,9 @@ c income out of c(8), and it stays out here.
 c Separate filers have their own column (25%, 12.5%), 54A:6-10(b)(1)
          ipo=max(1,int(d(7)))
          if(sep.eq.2) ipo=3
-c A split pension cannot qualify again as other income. Line 28b
-c covers only the income of the spouse who is 62 or older.
+c Worksheet D is read as income other than a pension, so what line
+c 28a leaves of a split pension stays taxed. Line 28b covers only
+c the income of the spouse who is 62 or older.
          split=mst.eq.2.and.pension.gt.0d0.and.
      &      min(d(205),d(206)).ge.55d0.and.
      &      min(d(205),d(206)).lt.62d0
@@ -274,9 +275,9 @@ c other retirement exclusion
          unused=x3
          if(unused.gt.0) then 
 c Worksheet D counts wages, net business profits and S corporation
-c income, each at least zero, in whole cents. Rent doesn't count.
+c income, each at least zero. Rent doesn't count.
             x4567=wages+max(0d0,d17)+max(0d0,scorp)
-c These lines of the return are already in dollars with option 88.
+c With option 88 it adds lines that are already in dollars.
             if(whole) x4567=wdollar(wages,d)+
      &         wdollar(max(0d0,d17),d)+wdollar(max(0d0,scorp),d)
             x4567=merge(wdollar(x4567,d),wcent(x4567,d),whole)
@@ -286,7 +287,8 @@ c Only income not already excluded; NJ-1040 line 29 is not negative
          else
             retoth=0
          endif
-c Rates need full precision. Round only for the filing limit.
+c Rates need full precision. Round only for the filing limit and
+c the bands of the credits.
          if(split) form=formnj29(agi,penex,other,cap,d)
       endif
       agi=agi-penex-retoth

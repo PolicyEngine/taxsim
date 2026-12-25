@@ -252,7 +252,7 @@ c Other income up to the unused cap, 54A:6-15(a); NJ-1040 Worksheet D
          unused=max(0d0,penmax-penex)
 c Worksheet D counts the same S share as gross income.
          earned=wages+max(0d0,d17)+max(0d0,scorp)
-c These lines of the return are already in dollars with option 88.
+c With option 88 it adds lines that are already in dollars.
          if(whole) earned=wdollar(wages,d)+
      &      wdollar(max(0d0,d17),d)+wdollar(max(0d0,scorp),d)
          earned=merge(wdollar(earned,d),wcent(earned,d),whole)
@@ -263,7 +263,8 @@ c and the mill in income on both sides of the $3,000 test.
          if(split) agip=max(0d0,agi-fdiv-pension-younger(d))
          if(earned.gt.3000d0) agip=0d0
          retoth=min(unused,agip)
-c Rates need full precision. Round only for the filing limit.
+c Rates need full precision. Round only for the filing limit and
+c the bands of the care credit.
          if(split) form=formnj29(agi-fdiv,penex,agip,penmax,d)
       endif
 c Special Exclusion for those never eligible for SS Bens

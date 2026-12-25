@@ -1,0 +1,39 @@
+name: One comparison of merged changes (one time)
+on:
+  push:
+    branches: ['tmp/chain-1225*']
+permissions:
+  contents: read
+jobs:
+  set:
+    runs-on: ubuntu-latest
+    outputs: {chunks: '${{ steps.c.outputs.chunks }}'}
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/checkout@v6
+        with: {ref: main, path: taxsim, fetch-depth: 0}
+      - env: {GH_TOKEN: '${{ github.token }}'}
+        run: |
+          mkdir dec; gh release download full-ecps-comparison-20261209 -R PolicyEngine/policyengine-taxsim -p 'comparison_results_*.csv.gz' -D dec
+          python3 chain/gen.py dec taxsim/tests/cases set; cp -r taxsim/tests/cases set/cases; du -sh set
+      - id: c
+        run: echo "chunks=$(python3 -c "import json;n=int(open('chain/chunks').read());print(json.dumps(list(range(n))))")" >> $GITHUB_OUTPUT
+      - uses: actions/upload-artifact@v7
+        with: {name: set, path: set, retention-days: 7}
+  chain:
+    needs: set
+    strategy: {fail-fast: false, matrix: {i: '${{ fromJSON(needs.set.outputs.chunks) }}'}}
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/checkout@v6
+        with: {ref: main, path: taxsim, fetch-depth: 0}
+      - uses: fortran-lang/setup-fortran@v1
+        with: {compiler: gcc, version: 14}
+      - uses: actions/download-artifact@v7
+        with: {name: set, path: set}
+      - run: python3 chain/chain.py taxsim set $PWD/set/cases out ${{ matrix.i }} $(cat chain/chunks) chain/commits.txt
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with: {name: 'out-${{ matrix.i }}', path: out, retention-days: 7}

@@ -328,7 +328,11 @@ c Keep the 1978 combined floor, including all of Schedule C.
       bdedlim=earned+d(14)+d(20)+d(72)
       if(netbiz) bdedlim=bdedlim+max(0.d0,d(21))
 c Section 3(B)(a) takes these off all Part B income.
+<<<<<<< ea05e1100a968ee1580574c42b3e7923fcbf9cbc
       if(in(law,1983,1995)) bdedlim=max(bdedlim,binc)
+=======
+      if(law.eq.1984) bdedlim=max(bdedlim,binc)
+>>>>>>> d8a0811fb8885450c3a4104f51b59bbb3baeccff
 c 830 CMR 62.3.1. Rent can offset all Part B income,
 c including Schedule E profits. The floor below keeps it in B.
       bded=min(bded,bdedlim)+rnt

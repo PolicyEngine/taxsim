@@ -2005,12 +2005,14 @@ c deduction and without option 49's input.
            endif
            stdmn=stdmn+oldd
 c Option 49 restored state tax that Schedule A never deducted. From
-c 2018 Schedule A takes sales tax then, and since 2005 Minnesota adds
-c that back (290.01 subd. 19a(2)).
+c 2018 Schedule A takes sales tax then, and since 2004 Minnesota adds
+c that back (290.01 subd. 19a(2); 2005 1st Special Session ch. 3).
+c Add back no more state tax than Schedule A allows under its cap.
            addtax=d(50)
+           if(exact.and.ifed.ge.2018) addtax=min(addtax,c(215))
            if(i49.eq.50) then
               addtax=0d0
-              if(law.ge.2005.and.ifed.ge.2018)
+              if(law.ge.2004.and.ifed.ge.2018)
      &           addtax=max(0d0,min(c(215),c(217)-d(51)-d(54)))
            endif
            add=min(max(c(24)-stdmn,0d0),addtax)

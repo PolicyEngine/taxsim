@@ -438,13 +438,13 @@ c Only the filing test removes TAXSIM's dividend increment.
 
 c Form 760 Spouse Tax Adjustment Worksheet (2000 onward).
       subroutine vaspouse(d,c,tab,agi,eldedt,eldeds,personal,
-     &                    taxinc,taxbc,rt,spa)
+     &                    taxinc,taxbc,rt,spa,waive)
       implicit double precision(a-h,o-z)
       dimension d(255),c(255),tab(2,4)
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       common/uisplitc/uisplit
-      logical uisplit
+      logical uisplit,waive
       namelist/vaspa/agit,dedt,agis,deds,taxint,taxins,taxymin,
      & eldedt,eldeds,taxyoth,halftaxy,taxyles,taxybig,taxbig,
      & taxles,spa
@@ -465,8 +465,8 @@ c these amounts enter the shared residual.
       call splitagi(agi,exclt,excls,d,c,agit,agis)
       dedt=personal
       deds=personal
-      if(d(205).ge.65) dedt=dedt+800d0
-      if(d(206).ge.65) deds=deds+800d0
+      if(d(205).ge.65.and..not.waive) dedt=dedt+800d0
+      if(d(206).ge.65.and..not.waive) deds=deds+800d0
 c Part 1 line 3. Stop if either column is exhausted. Unused
 c age relief cannot reduce the other spouse's separate income.
       spa=0d0
@@ -484,7 +484,37 @@ c age relief cannot reduce the other spouse's separate income.
       if(int(extnd(30)).eq.147) write(*,vaspa)
       end
 
-      subroutine vatax77(d,c,statax,law,itemize,tscale,divinc)
+c Va. Code 58.1-339.8(D) bars the low income and earned income
+c credits only if either spouse claims the age deduction or an $800
+c exemption for age or blindness. Work the return out both ways and
+c keep the lower tax. On a tie the filer keeps the deduction.
+      subroutine vapick(d,c,statax,law,lawyr,itemize,tscale,divinc)
+      implicit double precision(a-h,o-z)
+      dimension d(255),c(255),saved(25)
+      common/calc/state(25)
+      logical itemize
+      if(law.le.2021) then
+         call vatax77(d,c,statax,law,itemize,tscale,divinc,.false.)
+      else
+         call vatax22(d,c,statax,law,lawyr,itemize,divinc,.false.)
+      endif
+      if(law.lt.2000.or.(max(d(205),d(206)).lt.62d0.and.
+     &   d(9)+d(10).le.0d0)) return
+      claimed=statax
+      saved=state
+      if(law.le.2021) then
+         call vatax77(d,c,statax,law,itemize,tscale,divinc,.true.)
+      else
+         call vatax22(d,c,statax,law,lawyr,itemize,divinc,.true.)
+      endif
+      if(statax.lt.claimed) return
+      statax=claimed
+      state=saved
+      end
+
+c With waive the filer gives up the age deduction and the $800
+c exemptions for age and blindness (called from vapick).
+      subroutine vatax77(d,c,statax,law,itemize,tscale,divinc,waive)
       implicit double precision (A-H,O-Z)                                       
       parameter(last=2025,las=1)
       integer sep                                                               
@@ -496,7 +526,7 @@ c age relief cannot reduce the other spouse's separate income.
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       common/xcom/x(55)
       common/uisplitc/uisplit
-      logical in,limited,itemize,uisplit,ageclaim
+      logical in,limited,itemize,uisplit,ageclaim,waive
       dimension d(255),c(255),u(255)
       double precision tab(2,4),most(1977:last)
 c most(law) has to be updated every year                                        
@@ -620,7 +650,7 @@ c income equals eblf(iyear,d) without loss cancellation.
               agi=agi+business+c(78)-c(17)-cash-d(22)
            endif
         endif
-      elseif(law.ge.1990) then
+      elseif(law.ge.1990.and..not.waive) then
 c Restore taxable unemployment for the AFAGI test from 2004.
          call vaageded(d,law,baseagi+c(78),c(84),divinc,eldedt,
      &                 eldeds,filingadj)
@@ -774,17 +804,19 @@ c over care. law79 caps c(176) at tax before credits (c(52)).
       if(law.le.1978.and..not.itemize) child=0d0
       deduc=max(stded,xitded)+child
 c Exemptions                                                                    
+      aged=d(9)+d(10)
+      if(waive) aged=0d0
 c Virginia follows federal entitlement. A dependent could claim
 c one self exemption through 1986. Leave d(7)=0 for later years.
 c https://register.dls.virginia.gov/vol03/iss06/v03i06.pdf#page=54
 c https://www.irs.gov/pub/irs-prior/f1040x--1988.pdf#page=2
       if(law.le.2004) then                                                      
-       exemp = (d(7)+d(8)+d(9)+d(10))*xmp(law)                      
+       exemp = (d(7)+d(8)+aged)*xmp(law)                      
        if(law.le.1986.and.lawyr.le.1986.and.d(105).gt.0d0)
      &    exemp=exemp+xmp(law)
       else                                                                      
 c A dependent's own $930 exemption is unverified. Keep d(7)=0.
-       exemp = (d(7)+d(8))*xmp(law)+(d(9)+d(10))*800.               
+       exemp = (d(7)+d(8))*xmp(law)+aged*800.               
       endif                                                                     
 
       ocred=0d0
@@ -1021,7 +1053,7 @@ c CREDITS
 c Spouse Tax Adjustment since 2000                                              
       if(law.ge.2000.and.taxinc.gt.3000.and.mst.eq.2) then                      
          call vaspouse(d,c,tab,agi,eldedt,eldeds,xmp(law),
-     &                 taxinc,taxbc,rt,twocrd)
+     &                 taxinc,taxbc,rt,twocrd,waive)
          statax=max(0d0,taxbc-twocrd)
       endif
 c -- Energy credit for 1983-1986                                                
@@ -1059,7 +1091,7 @@ c The filing test already removed the synthetic dividend.
       endif
 c Va. Code 58.1-339.8(D): claiming the age deduction or an $800
 c age/blind exemption bars both CLI and the Virginia EITC.
-      if(elder.gt.0.d0.or.d(9).gt.0.d0.or.d(10).gt.0.d0) then
+      if(elder.gt.0.d0.or.aged.gt.0.d0) then
          crlow = 0.d0
          eicnot = 0.d0
          eicref = 0.d0
@@ -1138,7 +1170,7 @@ c the zero bracket on the next pass. Test that payment first.
          if(ordinary.and.in(iyear,1982,1986).and.
      &      d(4).eq.-1d0.and.extnd(91).ne.1d0.and.
      &      c(30).le.c(3)) itemize=.true.
-         call vatax77(d,c,statax,law,itemize,tscale,divinc)
+         call vapick(d,c,statax,law,lawyr,itemize,tscale,divinc)
 c A mandatory itemizer cannot switch to the standard election.
          if(spitem.or.(in(iyear,1977,1986).and..not.ordinary)) return
 c In 1977-78 only itemizers deduct care. Lower Virginia tax
@@ -1166,13 +1198,14 @@ c Slot 4 in the private run is our override, not the input.
                if(mask.eq.4) extnd(49)=0d0
                call nlaw(trial,iyear)
                extnd(49)=opt49
-               call vatax77(trial,fed,statax,law,.false.,tscale,divinc)
+               call vapick(trial,fed,statax,law,lawyr,.false.,
+     &                     tscale,divinc)
                if(statax.eq.d(50)) then
                   c=fed
                   return
                endif
             endif
-            call vatax77(d,c,statax,law,itemize,tscale,divinc)
+            call vapick(d,c,statax,law,lawyr,itemize,tscale,divinc)
 c statax passes a copy of the original federal results in c.
             fed=c
          endif
@@ -1188,7 +1221,8 @@ c including any increase in deductible state tax.
             excess=vaexcess(trial,work,iyear,total,max(paid,d(50)),
      &                      tscale,mask)
             if(excess.eq.0d0) then
-               call vatax77(d,c,statax,law,.false.,tscale,divinc)
+               call vapick(d,c,statax,law,lawyr,.false.,tscale,
+     &                     divinc)
             elseif(d(4).eq.-1d0.and.extnd(91).le.0d0.and.
      &         mask.ne.50.and.statax.lt.d(50).and.
      &         vaexcess(trial,work,iyear,work(30)+change,paid,
@@ -1199,28 +1233,29 @@ c standard tax and the itemized computation repeats exactly.
                trial=d
                trial(50)=statax
                call nlaw(trial,iyear)
-               call vatax77(trial,fed,paid,law,.true.,tscale,divinc)
+               call vapick(trial,fed,paid,law,lawyr,.true.,
+     &                     tscale,divinc)
                excess=vaexcess(trial,fed,iyear,fed(30),trial(50),
      &                         tscale,mask)
                if(excess.eq.0d0.and.paid.eq.trial(50)) then
-                  call vatax77(trial,fed,statax,law,.false.,
-     &                         tscale,divinc)
+                  call vapick(trial,fed,statax,law,lawyr,.false.,
+     &                        tscale,divinc)
                   if(statax.eq.d(50)) then
                      c=fed
                      return
                   endif
                endif
-               call vatax77(d,c,statax,law,itemize,tscale,divinc)
+               call vapick(d,c,statax,law,lawyr,itemize,tscale,divinc)
                fed=c
             endif
          endif
       else
-         call vatax22(d,c,statax,law,lawyr,itemize,divinc)
+         call vapick(d,c,statax,law,lawyr,itemize,tscale,divinc)
       endif
       return
       end
 
-      subroutine vatax22(d,c,statax,law,lawyr,itemize,divinc)
+      subroutine vatax22(d,c,statax,law,lawyr,itemize,divinc,waive)
       implicit double precision (A-H,O-Z)                                       
       parameter(last=2025,las=1)
       integer sep                                                               
@@ -1231,7 +1266,7 @@ c standard tax and the itemized computation repeats exactly.
      &rcred,refcrd,taxyh,taxyw,taxh,taxww
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
-      logical in,itemize
+      logical in,itemize,waive
       dimension d(255),c(255)                                           
       double precision tab(2,4)             
       dimension ixph(7),xphy(4,2022:last)
@@ -1268,6 +1303,12 @@ c     AGI
       agi=agi-c(79)-c(78)
       call vaageded(d,law,c(2)-c(79),c(84),divinc,eldedt,
      &              eldeds,filingadj)
+      aged=d(9)+d(10)
+      if(waive) then
+         eldedt=0d0
+         eldeds=0d0
+         aged=0d0
+      endif
       elded=eldedt+eldeds
       agi=agi-elded
 
@@ -1327,7 +1368,7 @@ c option 79 pairs Virginia law with the larger 2021 federal cap.
 
 c Exemptions                                                                    
 c A dependent's own $930 exemption is unverified. Keep d(7)=0.
-      exemp = (d(7)+d(8))*930d0+(d(9)+d(10))*800d0               
+      exemp = (d(7)+d(8))*930d0+aged*800d0               
 
 c Taxable Income                                                                
       taxinc = max(0.0d0,agi - deduc - exemp)
@@ -1353,7 +1394,7 @@ c CREDITS
 c Spouse Tax Adjustment since 2000 
       if(taxinc.gt.3000.and.mst.eq.2) then                      
          call vaspouse(d,c,tab,agi,eldedt,eldeds,930d0,
-     &                 taxinc,taxbc,rt,twocrd)
+     &                 taxinc,taxbc,rt,twocrd,waive)
          statax=max(0d0,taxbc-twocrd)
       endif
 
@@ -1375,7 +1416,7 @@ c Form 760, Schedule ADJ line 11 uses the HHS poverty guidelines.
 
 c Va. Code 58.1-339.8(D): claiming the age deduction or an $800
 c age/blind exemption bars both CLI and the Virginia EITC.
-      if(elded.gt.0.d0.or.d(9).gt.0.d0.or.d(10).gt.0.d0) then
+      if(elded.gt.0.d0.or.aged.gt.0.d0) then
          crlow = 0.d0
          x13 = 0.d0
          x14 = 0.d0

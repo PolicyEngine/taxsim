@@ -262,6 +262,8 @@ c         data(210)=x(37)
 c drf nov 2025
           data(210)=0
 c Only age1 through age10 have slots, even when depx is larger.
+c Clear them first, or a larger family's children stay for later rows.
+          data(243:252)=0d0
           do ii=43,42+int(min(data(8),10d0))
              data(200+ii)=10
           enddo

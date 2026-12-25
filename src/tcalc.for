@@ -211,6 +211,8 @@ c Montana 15-30-2131 allows independent state itemized deductions.
 c New York IT-196 permits a separate election from 2018.
          items=lawst.ge.2018
       case(34)
+c S.L. 1979-801 sec. 44 gives NC its own election, 1980-88.
+         independent=in(lawst,1980,1988)
 c North Carolina 105-151.26 credits current gifts.
          current=in(lawst,1997,2013)
 c North Carolina D-400 Schedule A allows a separate election.

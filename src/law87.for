@@ -429,6 +429,9 @@ c Use the primary SE tax after Schedule SE applies its $400 floor.
       if(lawyr.ge.2018.and.room.gt.0d0.and.
      &   seficap.gt.0d0.and.senett.gt.room.and.
      &   extnd(87).le.0d0) dagise=.062d0*dagidw
+c Wages move the tax, dividends don't. States take TAXSIM's $.001
+c dividend out of AGI with c(91), so put this back at the end.
+      agislope=dagidw
       dagidw=dagidw+dagise
 c 2020 CARES has $10200 unemployment exemption for a taxpayer(and spouse) if mod
       if(lawyr.eq.2020.and.untax.gt.0.d0) then
@@ -2418,6 +2421,7 @@ c Assume no prior stimulus payment.
         t08crd=max(0.d0,b08crd-b08po)
         tax=tax-t08crd
       endif
+      dagidw=agislope
       return                                      
       end                                                                       
 

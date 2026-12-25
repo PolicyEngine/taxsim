@@ -2,7 +2,7 @@
       subroutine artax(d,c,statax,law)
       implicit double precision (A-H,O-Z)
       dimension d(255),c(255),dd(255)
-      logical arfree
+      logical arfree,exempt,in
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       common/calc/first(12),taxbc,rest(12)
@@ -18,13 +18,16 @@ c and must beat the others by more than lost digits.
       one=1d20
       two=1d20
       lone=1
+c Option 49 takes a gain, Schedule E or S corporation income out of
+c the Arkansas return too. nlaw has put it back in d.
+      dd=d
+      i49=int(extnd(49))
+      if(any(i49.eq.[68,70,213]).or.in(i49,73,79)) dd(i49)=0d0
+      exempt=arfree(dd,c,law)
       if(law.le.2020) then
 c AR1000F line 19 (2018). Federal Schedule E already includes
-c S corporation income from 1987 on. Keep the separate input
-c if option 49 omitted it. Option 86 supplies the entire total.
-         dd=d
-         if(d(101).ge.1987.and.(int(extnd(49)).ne.213.or.
-     &      extnd(86).gt.0d0)) dd(213)=0d0
+c S corporation income from 1987 on. Option 86 supplies the total.
+         if(d(101).ge.1987) dd(213)=0d0
          pension=dd(20)+dd(72)
          if(law.le.2017) pension=pension+c(82)
          call penalloc(dd,pension,55,pent,pens)
@@ -48,25 +51,25 @@ c if option 49 omitted it. Option 86 supplies the entire total.
       elseif(law.ge.2021) then
 c No giveup trial is needed here. The spec65 one has no age test.
 c It gives up the exemption, and under 65 its credit is zero.
-         call penalloc(d,d(20)+d(72),55,pent,pens)
+         call penalloc(dd,dd(20)+dd(72),55,pent,pens)
          if(min(pent,pens).gt.0d0) then
-            call artax21(d,c,one,law,.false.,1)
-            call artax21(d,c,two,law,.false.,2)
+            call artax21(dd,c,one,law,.false.,1)
+            call artax21(dd,c,two,law,.false.,2)
             if(two.lt.one) lone=2
          endif
        if(extnd(30).eq.104) write(*,*)'spec65 false'
-         call artax21(d,c,statax,law,.false.,0)
+         call artax21(dd,c,statax,law,.false.,0)
        if(extnd(30).eq.104) write(*,*)'spec65 true'
-         call artax21(d,c,statcrd,law,.true.,0)
+         call artax21(dd,c,statcrd,law,.true.,0)
          if(min(one,two).lt.min(statcrd,statax)-1d-7) then
-            call artax21(d,c,statax,law,.false.,lone)
+            call artax21(dd,c,statax,law,.false.,lone)
          elseif(statax.lt.statcrd) then
-            call artax21(d,c,statax,law,.false.,0)
+            call artax21(dd,c,statax,law,.false.,0)
          else 
-            call artax21(d,c,statax,law,.true.,0)
+            call artax21(dd,c,statax,law,.true.,0)
          endif
       endif
-      if(arfree(d,c,law)) then
+      if(exempt) then
          statax=0d0
          taxbc=0d0
       endif
@@ -92,7 +95,10 @@ c separate filers. Through 2002 the table itself gives this zero.
 c Single, head with 0 or 1 dependents and with 2 or more, joint with
 c 0 or 1 and with 2 or more. Income has to be "less than" the limit
 c from 2010. Before, it "does not exceed" a whole dollar (Acts 328
-c of 1997 and 195 of 2007). 2003-06 are the booklets' amounts.
+c of 1997 and 195 of 2007). For 2003-06 Act 328 exempts 7,700 and
+c 12,000. Its reduced tables, open by gross income alone, tax the
+c next $100 of income by $20 and $40, which is what the personal
+c credits take off. The booklets print these rows as tax free.
       data limit/
      3  7800.01d0,12100.01d0,12100.01d0,15500.01d0,15500.01d0,
      4  7800.01d0,12100.01d0,12100.01d0,15500.01d0,15500.01d0,
@@ -126,34 +132,35 @@ c income table is tax free through 29,722.
       if(mst.ge.4) i=2
       if(mst.eq.2) i=4
       if(i.gt.1.and.d(8).ge.2) i=i+1
-c The booklets of 2003-06 give surviving spouses the joint amount.
+      top=limit(i,law)
+c Act 328 doesn't name surviving spouses. The booklets of 2003-06
+c ask them for a return from $15,500 on.
       if(law.le.2006.and.(mst.eq.5.or.
-     &   (isexe.and.mst.eq.4.and.x(4).eq.5d0))) i=4
+     &   (isexe.and.mst.eq.4.and.x(4).eq.5d0))) top=15500d0
 c Gross income is "all income (before deductions)" but what the
 c booklets list as exempt: Social Security, and unemployment pay
 c through 2017 and in 2020 and 2021. The $6,000 exemption counts, and
 c so does all of a gain. "Subtractions should not be made for ...
 c losses" (Reg. 3.26-51-404(a)(1)) or for adjustments. TAXSIM has
-c only net amounts, so take the positive part of each input.
-      gross=max(0d0,d(12)-.001d0/stflate(d))+d(11)
+c only net amounts, so take the positive part of each input, and of
+c each spouse's wages. artax has set what option 49 leaves out to 0.
+      gross=max(0d0,d(12)-.001d0/stflate(d))
+     &     +max(0d0,d(11)-min(0d0,d(85))-min(0d0,d(86)))
      &     +sum(max(0d0,d([14,19,20,21,23,24,72])))
      &     +max(0d0,d(17)-d(216))+max(0d0,d(216))
      &     +max(0d0,d(211))+max(0d0,d(212))
      &     +max(0d0,d(214))+max(0d0,d(215))
       if(in(law,2018,2019).or.law.ge.2022) gross=gross+d(82)
-c Gains, then Schedule E. Leave out what option 49 omitted from it.
-c Option 86 supplies all of Schedule E.
+c Gains, then Schedule E. Option 86 supplies all of Schedule E.
       do k=1,10
-         j=list(k)
-         if(j.eq.int(extnd(49))) cycle
          if(k.gt.2.and.extnd(86).gt.0d0) exit
-         gross=gross+max(0d0,d(j))
+         gross=gross+max(0d0,d(list(k)))
       enddo
       if(extnd(86).gt.0d0) gross=gross+max(0d0,c(8))
       if(extnd(88).ge.1d0) then
-         arfree=wdollar(gross,d).lt.wcent(limit(i,law),d)
+         arfree=wdollar(gross,d).lt.wcent(top,d)
       else
-         arfree=wcent(gross,d).lt.wcent(limit(i,law),d)
+         arfree=wcent(gross,d).lt.wcent(top,d)
       endif
       end
 
@@ -578,9 +585,8 @@ c Half of a gain is exempt, and no part of a loss (AR1000D line 8).
       else
          capgn = c(6)
 c Before 1987 c(6) holds only half of a long-term loss. The booklets
-c allow up to $3,000 of a net loss. Option 49 may have left one out.
-         if(int(d(101)).lt.1987.and.int(extnd(49)).ne.68.and.
-     &      int(extnd(49)).ne.70) capgn=max(d(68)+d(70),
+c allow up to $3,000 of a net loss.
+         if(int(d(101)).lt.1987) capgn=max(d(68)+d(70),
      &      -3000d0/merge(2,1,int(d(2)).eq.3.or.int(d(2)).eq.6))
       endif
 
@@ -593,11 +599,10 @@ c taxable income before choosing a rate or recapture bracket.
      &+pension-penexc+capgn+c(8)-c(14)
      &+d(211)+d(212)+d(214)+d(215)
 c Federal Schedule E includes S corporation income from 1987 on. Add
-c it when option 79 pairs an earlier federal year, except with option
-c 49=213 and for the couples who keep the older result.
+c it when option 79 pairs an earlier federal year, except for the
+c couples who keep the older result.
       scorp=0d0
-      if(d(101).lt.1987.and..not.halves.and.
-     &   int(extnd(49)).ne.213) scorp=d(213)
+      if(d(101).lt.1987.and..not.halves) scorp=d(213)
       agi=agi+scorp
       if(law.ge.2018) then 
          if(law.ne.2021) agi=agi+d(82)

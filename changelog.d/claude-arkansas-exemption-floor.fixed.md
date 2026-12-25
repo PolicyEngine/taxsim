@@ -1,1 +1,1 @@
-Arkansas from 2003: people whose gross income is under the state's exemption amount for their filing status owe no tax, also with Social Security, other untaxed income or the $6,000 pension exemption.
+Arkansas from 2003: people whose gross income is under the exemption amount owe no tax, also with Social Security or a pension. Option 49 takes capital gains and S corporation income out of the Arkansas return too.

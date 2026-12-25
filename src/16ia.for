@@ -497,8 +497,8 @@ c benefits with reportable benefits, even during the phase-out.
          else
             threshold=subtr
          endif
-         exlimit=max(0d0,wcent(exinc,d)-threshold)
-         exempt=exlimit.eq.0d0
+         exlimit=max(0d0,exinc-threshold)
+         exempt=wcent(exinc,d).le.threshold
       endif
 c Iowa AMT (Alternative Minimum Tax)
       alty=0d0
@@ -758,13 +758,26 @@ c Include minimum tax. Apply refundable credits after the cap.
          if(int(d(205)).ge.65) threshold = 24.d3
          statax = min(max(0.d0,xmodinc-threshold),statax)
       endif
-c Child care is refundable from 1990, the EIC from 2007.
-      if(law.ge.2007) statax = statax - earncr - chcr
-c low income have 0 tax 1992+   
+c Test Iowa income in cents before refundable credits. Leave out
+c the .001 dividend. Add the 2009 unemployment pay Iowa taxed.
       if(.not.lowtest.and.statax.gt.0.and.law.ge.1992) then
-         if(mst.eq.1.and..not.dependent.and.c(2).le.exy(law,1))
+         fedinc=cleanfagi(d,c)
+         if(law.eq.2009) fedinc=fedinc+(d(82)-c(78))
+         fedinc=wcent(fedinc,d)
+         if(mst.eq.1.and.d(105).le.0d0.and.fedinc.le.exy(law,1))
      &      statax=0d0
-         if(mst.gt.1.and.c(2).le.exy(law,2)) statax = 0.                   
+         if(mst.gt.1.and.fedinc.le.exy(law,2)) statax=0d0
+      endif
+      if(law.ge.2007) statax = statax - earncr - chcr
+c Claimed dependents before 2018 keep the older test for now.
+      if(statax.gt.0.and.in(law,1992,2017).and.d(105).gt.0d0.and.
+     &   mst.eq.1.and.c(2).le.exy(law,1)) statax=0d0
+c So do separate filers and dependents of 2009 whom the added
+c pay puts over the limit.
+      if(.not.lowtest.and.statax.gt.0.and.law.eq.2009.and.
+     &   d(82)-c(78).gt..005d0) then
+         if(mst.eq.1.and.c(2).le.exy(law,1)) statax=0d0
+         if(mst.gt.1.and.c(2).le.exy(law,2)) statax=0d0
       endif
       credit=taxbc+amt-statax
       return                                                                    
@@ -805,6 +818,9 @@ c business income also have slots of their own.
          if(i49.eq.11) v(85:86)=0d0
          if(i49.eq.17) v(216)=0d0
          if(i49.eq.82) v(180)=0d0
+c Slots 11 and 17 still include these earnings. Keep each part
+c with the spouse who earned it for separate schedules.
+         if(in(i49,85,86).or.i49.eq.216) v(i49)=d(i49)
          call iatax77(v,c,statax,law)
       elseif(law.le.2022) then
          call iatax77(d,c,statax,law)

@@ -15,6 +15,8 @@ c
       logical hasbiz,usetab
       double precision medpct,medlim
       integer sepret, lawyr                                                     
+      logical idyears
+      common/idworksheet/depearn,idyears
       logical isexe,agevars,depvars,ispuf
       common/comexe/isexe,agevars,depvars,ispuf
       double precision kghlim,ira,keogh,ints,iralim,iramax                      
@@ -130,6 +132,8 @@ c Schedule C profits and losses are already in d17 below.
       earned = d(11)+max(0.d0,d17)
 c Net Schedule C losses against wages (1976 Form 1040, line 23c).
       if (lawyr.ge.1975.or.hasbiz) earned = max(0.d0,d(11)+d17)
+c Earnings of a claimed filer for Idaho's 1987 worksheet.
+      depearn=max(0d0,d(11)+d17+max(0d0,d(21)))
       unearn = ti-earned                                                        
 c  Adjustments to income 1960-79                                                
       bus=d17+d(75)+d(79)+d(21)

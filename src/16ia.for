@@ -231,16 +231,17 @@ c charitable contribution deduction for non-itemizers
         stded = stded+twn(.25*(d(58)+d(59)+d(60)),0.0d0,75.0d0)        
       endif
 c Itemized Deduct                                                               
-      xitded=max(0.0d0,c(30)-d(50))
+c Option 49 at 50 has already left Iowa income tax out of c(30).
+      sit=d(50)
+      if(int(extnd(49)).eq.50) sit=0d0
+      xitded=max(0d0,c(30)-sit)
       cut=0d0
 c Rule 701-41.11 requires Schedule A even on a federal standard
 c return. Use the federal year and test AGI without the dividend.
 c Slot 35 excludes medical expenses and other protected items.
       if(in(law,1991,2017).and.c(34).gt.0d0) then
-         baseagi=wcent(cleanfagi(d,c),d)
+         baseagi=cleanfagi(d,c)
          call peaselimit(int(d(101)),mlimit,baseagi,c(35),cut,cap)
-         sit=d(50)
-         if(int(extnd(49)).eq.50) sit=0d0
          feditems=c(30)-cut
          if(extnd(61).gt.0d0.and.c(26).gt.0d0)
      &      feditems=min(feditems,extnd(61))

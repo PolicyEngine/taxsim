@@ -524,28 +524,31 @@ c the food refund below.
          rawhy=rawhy-c(79)+d(91)+d(41)+c(59)
          hhy=wcent(rawhy,d)
          if(int(extnd(88)).gt.0) hhy=wdollar(rawhy,d)
+c Test the limits in cents, but take the reduction from the full
+c amount. The EIC and half of SE tax add parts of a cent, and a
+c rounded amount gives a wrong marginal rate.
+         hyred=rawhy
+         if(int(extnd(88)).gt.0) hyred=hhy
 c Option 49 at 51 leaves the property tax out here too.
          pr1=.15d0*d(160)
          if(int(extnd(49)).ne.51) pr1=pr1+d51
 c K.S.A. 79-4509 caps the combined claim before the reduction.
 c 1997 Session Laws, ch. 41, sec. 17 prints the 1979-96 schedule.
-         if(hhy.le.3500d0) then
-            claw=.01d0*max(0d0,hhy-3000d0)
-         else if(hhy.le.4000d0) then
-            claw=5d0+.02d0*(hhy-3500d0)
-         else if(hhy.le.4500d0) then
-            claw=15d0+.03d0*(hhy-4000d0)
-         else if(hhy.le.7000d0) then
-            claw=30d0+.04d0*(hhy-4500d0)
+         if(hyred.le.3500d0) then
+            claw=.01d0*max(0d0,hyred-3000d0)
+         else if(hyred.le.4000d0) then
+            claw=5d0+.02d0*(hyred-3500d0)
+         else if(hyred.le.4500d0) then
+            claw=15d0+.03d0*(hyred-4000d0)
+         else if(hyred.le.7000d0) then
+            claw=30d0+.04d0*(hyred-4500d0)
          else
-            claw=130d0+.045d0*(hhy-7000d0)
+            claw=130d0+.045d0*(hyred-7000d0)
          endif
-c K.S.A. 79-4509 raised both limits in 1992. The department
-c reported no check at exactly $17,200 for the earlier claims.
+c K.S.A. 79-4509 raised both limits in 1992. Each is inclusive.
          if(law.le.1991) then
             if(hhy.le.15000d0) pcred=max(0d0,min(500d0,pr1)-claw)
-         else if(hhy.lt.17200d0.or.
-     &           (law.ge.1995.and.hhy.eq.17200d0)) then
+         else if(hhy.le.17200d0) then
             pcred=max(0d0,min(600d0,pr1)-claw)
          endif
 c Send half cents up at output without losing the rate slope.

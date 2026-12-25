@@ -1,0 +1,12 @@
+{
+  "changes": {},
+  "uses": {
+    "Iowa couple's business income share is 0/0": {
+      "file": "16ia.for",
+      "line": "seihfrac=seih/(c(219)+c(220))",
+      "header": "ages",
+      "example": {"year": 2019, "state": 16, "mstat": 2, "page": 30, "sage": 33, "pwages": 42374,
+                  "swages": 39346.55, "ssemp": -13400.97, "sbusinc": 11779, "idtl": 2}
+    }
+  }
+}

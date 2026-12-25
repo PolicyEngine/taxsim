@@ -49,7 +49,8 @@ program test_mn_worksheets
   d(10) = 1
   d(50) = 8000
   d(101) = 2012
-  c(2) = 120000
+  ! Federal AGI includes TAXSIM's .001 dividend.
+  c(2) = 120000.001d0
   c(24) = 10000
   c(26) = 1
   c(83) = 3800

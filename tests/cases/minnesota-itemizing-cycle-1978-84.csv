@@ -1,0 +1,8 @@
+taxsimid,year,state,mstat,page,sage,depx,age1,pwages,mortgage,opt1,opt1v,idtl
+# Minnesota 1978-84: itemized deductions that pass the federal zero bracket only with the state tax in them.
+# Without Schedule A the state tax rises and brings it back, so no amount settles. TAXSIM keeps the cheaper side.
+1,1979,24,2,35,33,1,1,12253,3016,88,1,2
+2,1978,24,2,35,33,1,1,11587,2736,0,0,2
+# 3-4. The same without a child.
+3,1979,24,2,35,33,0,0,12253,3016,88,1,2
+4,1978,24,2,35,33,0,0,11587,2736,0,0,2

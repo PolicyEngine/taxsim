@@ -441,14 +441,24 @@ c  Grocery credit
             gcred=(d78)*20+d(9)*15
          else if(law.gt.2007) then
             gcred = d78*gr(law)
-            if(taxinc.le.1000.and.law.le.2014) then
+c Separate filers also get the credit (Idaho Code 63-3024A).
+c For the restored credit, test line 19 without the dividend.
+            ginc=taxinc
+            if(in(law,2012,2014).and.sep.eq.2.and.d(9).lt.1) then
+c Idaho excludes taxable benefits, so only the mill remains.
+               base=agi-agimill(iyr)-deduc-exemp
+               if(i49.eq.22) base=base+d(22)
+               if(int(extnd(88)).gt.0) then
+                  ginc=wdollar(base,d)
+               else
+                  ginc=wcent(base,d)
+               endif
+            endif
+            if(ginc.le.1000.and.law.le.2014) then
                if(law.le.2013)gcred = gcred + d78*20
                if(law.eq.2014)gcred = gcred + d78*10
             endif
             if(law.le.2024) gcred = gcred + d(9)*20
-            if(in(law,2012,2016)) then
-              if(sep.eq.2.and.d(9).lt.1d0) gcred = 0.d0
-            endif
          endif
       endif
 c no grocery credit for dependent returns                                       

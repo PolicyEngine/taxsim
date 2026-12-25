@@ -13,8 +13,7 @@ c guessed xmp,child,xitd,pended
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       integer txp,sep                                                           
-      logical in,eicunder25,older,isexe,agevars,depvars,ispuf
-      common/comexe/isexe,agevars,depvars,ispuf
+      logical in,eicunder25,older
       dimension d(255),c(255)
       dimension xmp(1977:last),hylim(1977:1994,2),child(1977:last)
       dimension eicr(2000:last),expense(8)
@@ -368,12 +367,14 @@ c Sections 6103 and 6111 count dependents and either spouse.
       if(law.le.1988) then
         older=max(d(205),d(206)).ge.62d0
         if(d(8).gt.0) txp=2
-c Household income retains the CSV mill even with option 49.
-        hy=d(159)-merge(0d0,.001d0,ispuf)
-c In 1978 taxable dividends already exclude the mill. Include
-c taxable alimony as before (PL 1971 ch. 503, sec. 6103).
-        if(law.eq.1978)
-     &    hy=d(159)-d(12)+c(4)+max(0d0,d(21))
+c Maine AGI plus the items in PL 1971 ch. 503, sec. 6103(5), and
+c PL 1987 ch. 516, sec. 6201(9). Alimony counts, dividends left
+c out of AGI don't, and a net capital loss counts up to its limit.
+        divtax=c(4)
+        if(int(d(101)).ge.1987) divtax=max(0d0,c(4)-.001d0)
+        if(law.eq.1981)
+     &    divtax=max(0d0,d(12)-.001d0-100d0*max(1d0,d(7)))
+        hy=d(159)-d(12)+divtax+max(0d0,d(21))+min(0d0,c(6))
         hy=wcent(max(0d0,hy),d)
         if(law.eq.1977) then
           if(older.and.hy.le.hylim(law,txp))

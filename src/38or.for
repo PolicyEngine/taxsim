@@ -209,6 +209,18 @@ c and separate, as the booklets print them.
      7 156400,234600,195500,117300, 159950,239950,199950,119950,
      9 166750,250150,208450,125050, 167100,250650,208850,125300,
      1 169550,254350,211950,127150, 173650,260500,217100,130250/
+c Federal tax subtraction limits by federal AGI, for a single filer:
+c under $125,000, then in $5,000 steps to $145,000, where it ends.
+c Full-year booklets (Form 40, OR-40), federal tax liability line.
+      dimension fedstp(5,2009:2021)
+      data fedstp/
+     9 5850,4650,3500,2300,1150, 5850,4700,3500,2350,1150,
+     1 5950,4750,3550,2350,1150, 6100,4850,3650,2400,1200,
+     3 6250,5000,3750,2500,1250, 6350,5050,3800,2500,1250,
+     5 6450,5150,3850,2550,1250, 6500,5200,3900,2600,1300,
+     7 6550,5200,3900,2600,1300, 6650,5300,4000,2650,1300,
+     9 6800,5450,4100,2700,1350, 6950,5550,4150,2750,1350,
+     1 7050,5650,4200,2800,1400/
       data old/ 1200.0d0, 2*1000.0d0, 1200.0d0, 2*1000.0d0,1200.0d0/            
       data care/ 5000.0d0, .30d0, 10000.0d0, .150d0, 15000.0d0,                 
      & .080d0, 25000.0d0, .060d0,                                               
@@ -232,7 +244,11 @@ c surviving spouse with a dependent as head of household.
 
 c AGI                                                                           
 c OR-40 line 12 is separate from the federal tax on line 10.
-      agi=c(2)                                                             
+c Oregon excludes taxable Social Security below. Remove only the
+c original mill here, since c(79) includes its effect on benefits.
+      iyr=int(d(101))
+      agi=c(2)
+      if(law.ge.2008) agi=agi-agimill(iyr)/stflate(d)
       if(law.ge.2008.and.int(extnd(49)).ne.22) agi=agi-d(22)
       keepui=.false.
       if(law.ge.1982.and.law.le.1986) then
@@ -278,42 +294,48 @@ c income tax (IRC 56) before applying the separate or full cap.
       if(law.ge.1980)fedtax=fedtax+d(34) 
       if(law.ge.1981)fedtax=fedtax+d(42)
 c The tax rebates (economic stimulus payments) from the IRS may reduce          
-c 2008 federal tax subtraction.                                                 
-      if(law.eq.2008) fedtax =                                                  
+c 2008 federal tax subtraction. A federal 2021 return has none.
+      if(law.eq.2008.and.iyr.ne.2021) fedtax =
      &   max(0.0d0,fedtax - 600*d(7) - 300*d(8))                          
 c 2009-2010 please use Making work pay credit                                   
       fedtax = max(0.0d0,fedtax - c(94))
 c 2020 recovery stimulus credit                                                 
       fedtax = max(0.0d0,fedtax - c(186))
-c 2021 CTC refundable                                                           
-      if(law.eq.2021) fedtax = max(0.0d0,fedtax-c(93)-c(53))                   
+c The child and care credits were refundable on the federal return of
+c 2021 (2021 OR-40 instructions, federal tax worksheet). With other
+c federal years c(58) holds the care credit already.
+      if(iyr.eq.2021) fedtax=max(0d0,fedtax-c(93)-c(53))
+      if(iyr.eq.2008.and.law.eq.2021)
+     &   fedtax=max(0d0,fedtax-c(202))
 c The subtraction is limited by the AGI phaseouts
       nlim = 1                                                                  
       if(mst.eq.2.or.mst.eq.5.or.mst.eq.4.or.mst.eq.7) nlim=2                   
-      fagi = c(2)
-      if(law.ge.2021.and.int(extnd(88)).eq.1) then
-         if(fagi.lt.125000.*nlim) then
-            fedlim = 7050.d0
-         else if(fagi.lt.130000.*nlim) then
-            fedlim = 5650.d0
-         else if(fagi.lt.135000.*nlim) then
-            fedlim = 4200.d0
-         else if(fagi.lt.140000.*nlim) then
-            fedlim = 2800.d0
-         else if(fagi.lt.145000.*nlim) then
-            fedlim = 1400.d0
-         else
-              fedlim = 0.d0
-         endif
-         fedlim=fedlim*(fed(law)/fed(2021))/sep
+c Separate filers get half the limit, but the full limit from 2009
+c to 2012 (ORS 316.695(3)(d), 2009 and 2011 editions).
+      fsep=sep
+      if(in(law,2009,2012)) fsep=1d0
+      fagi = cleanfagi(d,c)
+      if(law.ge.2009.and.int(extnd(88)).eq.1) then
+c The form rounds federal AGI to whole dollars, once.
+         fagi=wdollar(fagi,d)/nlim
+         istep=1+int(twn((fagi-120000d0)/5000d0,0d0,5d0))
+         fedlim=0d0
+         if(istep.le.5) fedlim=fedstp(istep,law)/fsep
       else
-         fedlim = fed(law)/sep
+         fedlim = fed(law)/fsep
 c Measure 66 starts the phase-out in 2009. Before that the limit is
 c the same at any income (ORS 316.695, 1983 to 2007 editions).
          if(law.ge.2009) then
             fedpo=max(0d0,fagi-122500d0*nlim)*fedlim/(nlim*25000d0)
             fedlim=max(0d0,fedlim-fedpo)
          endif
+      endif
+c For a higher cap, allow only the increase left after the
+c actual federal rebate. Only qualifying children add $300.
+      if(iyr.eq.2008.and.in(law,2009,2020)) then
+         oldlim=fed(law)/sep*(1d0
+     &      -twn((cleanfagi(d,c)-122500d0*nlim)/(nlim*25000d0),0d0,1d0))
+         fedtax=max(min(fedtax,oldlim),fedtax-c(202))
       endif
       fedtax=twn(fedtax,0.0d0,fedlim)                
 c Standard Deduction. From 2022 it is in ortax22.
@@ -340,6 +362,7 @@ c State Tax Declaration Phaseout
         tx = max(d(52),d(50))                                             
       endif                                                                     
       ag=max(0d0,c(2))
+      if(law.ge.2008) ag=max(0d0,cleanfagi(d,c))
       if(law.ge.2018) then
 c Schedule OR-A lines 1-4 include premiums and prescriptions,
 c even when the federal return takes the standard deduction.
@@ -490,7 +513,12 @@ c child and dependent care credit expired as of January 1, 2016
            if(c(53).gt.0) then                                             
               y=max(0.0d0,c(29))
 c Each band includes its upper end: "over", "but not over".
-              if(int(extnd(88)).eq.1) y=max(0d0,anint(y)-0.003d0)
+              if(law.ge.2008) then
+                 y=max(0d0,y-(c(2)-cleanfagi(d,c)))
+                 y=max(0d0,bandtop(y,y,45000d0,1d0,d))
+              else if(int(extnd(88)).eq.1) then
+                 y=max(0d0,anint(y)-0.003d0)
+              endif
               chcr=tablki(care,7,y,d)*                                       
      &     min(c(37),min(d(64),min(2.0d0,d(8))*child(law)))          
            endif                                                                
@@ -561,13 +589,16 @@ c WFC expired as of Jan 1, 2016.1997-2002 nonref;2003-2015 refund
 c ORS 315.262(1)(f) requires a qualifying child under 13.
       ncccr = min(2,numlt(13,d))
       if(in(law,1997,2015).and.sep.eq.1.and.ncccr.gt.0) then
-        if(c(37).ge.wfei(law).and.                                         
-     &       d(12)+d(14)+max(0.0d0,c(6)).lt.wfdiv(law)) then         
+        divinc=d(12)+d(14)+max(0d0,c(6))
+        if(law.ge.2008) divinc=wcent(divinc-armill(d)/stflate(d),d)
+        if(c(37).ge.wfei(law).and.divinc.lt.wfdiv(law)) then
         do 1 i=1,6                                                              
           fam(1,i) = 0.                                                         
           if(law.ge.1997) fam(1,i) = fam97(numhh,i)*aifam(law)                  
 1       continue                                                                
-        famcr = d(64) * tablki(fam,7,c(2),d)                         
+        famagi=c(2)
+        if(law.ge.2008) famagi=cleanfagi(d,c)
+        famcr=d(64)*tablki(fam,7,famagi,d)
        endif                                                                    
       endif              
 c non-refundable credits
@@ -590,8 +621,12 @@ c v38: dependent care credit plus the Working Family credit
       wfhdc = 0.d0
       if(law.ge.2016.and.sep.eq.1.and.ncccr.gt.0.and.
      &   d(64).gt.0.d0) then
-         agip=max(agi,c(2))
-         if(int(extnd(88)).eq.1) agip=anint(agip)
+         agip=max(agi,cleanfagi(d,c))
+         if(int(extnd(88)).eq.1) then
+            agip=wdollar(agip,d)
+         else
+            agip=wcent(agip,d)
+         endif
 c Include the upper end of each band in the strict itablt lookup.
          agip=agip-0.003d0
          if(agip.gt.0d0) then
@@ -656,7 +691,7 @@ c 5.6 percent of 2014 tax before credits.
 c 2017 OR-40-FY p.18 line 36: 5.6 percent of 2016 liability.
 c 2019 OR-40-FY p.17 line 34: 17.171 percent of 2018 liability.
 c 2021 OR-40 inst p.18: 17.341 percent of 2020 liability.
-      if(extnd(30).gt.0) then
+      if(int(extnd(30)).ge.1) then
          rebate=0 
          if(law.eq.2017) rebate=.056*taxbc
          if(law.eq.2019) rebate=.17171*taxbc
@@ -681,7 +716,7 @@ c Leave the dividend marker, taxed at the bracket rate, out of the
 c test, with its effect on taxable Social Security.
       refund=.09d0*taxac
       due=taxac-rt*(c(2)-cleanfagi(d,c))
-      if(anint(9d0*due+1d-7).lt.100d0) refund=0d0
+      if(wcent(.09d0*due,d).lt.1d0) refund=0d0
 c 1994, 1996 and 1998 tax: DOR PIT 1999 report, page 23 of the file.
 c 2000 and 2006 tax: DOR 2006 statistics (101-406-08), page 39 of the
 c file. The 2007 Legislature moved the base to tax before credits.
@@ -711,8 +746,7 @@ c on taxable Social Security before testing the inclusive limit.
       mst=int(d(2))
       ngcred=int(d(7))
       if(mst.eq.4.or.mst.eq.7.or.mst.eq.5) ngcred=2
-      agitol=childtol(d,c,law,.false.,0d0)
-      if(cleanfagi(d,c)-100000d0*ngcred.gt.agitol) orgcred=0d0
+      if(wcent(cleanfagi(d,c),d).gt.100000d0*ngcred) orgcred=0d0
       end
 
 c ORS 316.695(8), Form OR-40 dependent standard deduction.
@@ -898,13 +932,12 @@ c indexing never went into effect.
       if(mst.eq.3.or.mst.eq.6) sep = 2                                          
       ided = int(d(4))                                                       
 c AGI                                                                           
-      agi=c(2)                                                             
-
+      orbase=c(2)-c(79)-agimill(int(d(101)))/stflate(d)
 c Social Security Benefits are not taxable in Oregon                            
 c OR-40 line 12. OR-17 also excludes it from household income.
       refund=d(22)
       if(int(extnd(49)).eq.22) refund=0d0
-      agi=agi-c(79)-refund
+      agi=orbase-refund
       agi=max(agi,0.0d0) 
 c OR-40 line 10 worksheet starts with Form 1040 line 22,
 c including AMT after nonrefundable credits.
@@ -913,10 +946,13 @@ c including AMT after nonrefundable credits.
 c The subtraction is limited by the AGI phaseouts. Separate filers
 c use their full AGI and half the cap (OR-40 instructions, Table 4).
       if(mst.eq.2.or.mst.eq.5.or.mst.eq.4.or.mst.eq.7) then
-         tabval=c(2)/2
+         nlim=2
       else
-         tabval=c(2)
+         nlim=1
       endif
+      tabval=cleanfagi(d,c)/nlim
+c The form rounds federal AGI to whole dollars, once.
+      if(int(extnd(88)).gt.0) tabval=wdollar(cleanfagi(d,c),d)/nlim
       fedlim=tablki(fedlima(1,1,law),6,tabval,d)/sep
       fedtax=twn(fedtax,0.0d0,fedlim)                
 
@@ -930,7 +966,7 @@ c Standard Deduction
 
 c State Tax Declaration Phaseout                                                
       tx = 0                                                                 
-      ag = max(0.0d0,c(2))                                               
+      ag=max(0d0,cleanfagi(d,c))
 c Schedule OR-A uses 7.5% of federal AGI even when the federal
 c return takes the standard deduction and clears c(20).
       xl4=max(0d0,d(47)+d(48)+d(49)-.075d0*ag)
@@ -938,7 +974,7 @@ c Schedule OR-A line 9 uses the federal limit, which from 2025
 c falls by 30% of AGI over $500,000 ($250,000 separate), to $10,000.
       saltlim=saltlimf(law)
       if(law.ge.2025) saltlim=saltlim
-     &   -30000d0*twn((c(2)-500000d0/sep)/100000d0,0d0,1d0)
+     &   -30000d0*twn((ag-500000d0/sep)/100000d0,0d0,1d0)
       xl8=min(saltlim/sep,d(51)+d(54))
       xl11=d(53)                                                         
 c Schedule OR-A line 16, taxable portfolio investments.
@@ -1004,7 +1040,7 @@ c Child Care
 
 c Retirement Credit
       pension=d(20)+d(72)
-      household=c(2)-c(79)+d(41)+addback-refund
+      household=orbase+d(41)+addback-refund
       if(pension.gt.0.and.household.lt.22500d0*txp) then
          call penalloc(d,pension,55,pent,pens)
          if(d(205).lt.62) pent=0
@@ -1036,8 +1072,12 @@ c non-refundable credits
       wfhdc = 0.d0
       ncccr = min(2,numlt(13,d))
       if(sep.eq.1.and.ncccr.gt.0.and.d(64).gt.0.d0) then
-         agip=max(agi,c(2))
-         if(int(extnd(88)).eq.1) agip=anint(agip)
+         agip=max(agi,cleanfagi(d,c))
+         if(int(extnd(88)).eq.1) then
+            agip=wdollar(agip,d)
+         else
+            agip=wcent(agip,d)
+         endif
 c Include the upper end of each band in the strict itablt lookup.
          agip=agip-0.003d0
          if(agip.gt.0d0) then
@@ -1089,7 +1129,8 @@ c The Oregon surplus credit (kicker) -- refundable
 c Every two years, the Oregon DAS determines whether there is                   
 c a surplus and the amount to be returned to taxpayers as a kicker              
       rebate = 0.d0
-      if(extnd(30).gt.0) then 
+c The driver takes option 30 from 1 on.
+      if(int(extnd(30)).ge.1) then
          if(law.eq.2023) rebate=.44280d0*taxbc
          if(law.eq.2025) rebate=.09863d0*taxbc 
       else          

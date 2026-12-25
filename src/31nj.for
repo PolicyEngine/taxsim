@@ -42,6 +42,51 @@ c The caller supplies income in cents.
       return
       end
 
+c Wages and business income of the spouse under 62, GIT-1&2 p. 25.
+c Losses count as zero on each line, so take no more than the
+c couple's own line.
+      double precision function njyounger(d)
+      implicit double precision(a-h,o-z)
+      dimension d(255)
+      common /psubr/ dummy(13),extnd(0:100)
+      s216=d(216)
+c Option 49 leaves the couple's Schedule C out of d(17).
+      if(int(extnd(49)).eq.17) s216=0d0
+      wage=d(86)
+      bus=s216+d(214)+d(215)
+      if(d(205).lt.62d0) then
+         wage=d(85)
+         bus=d(17)-s216+d(211)+d(212)
+      endif
+      d17=d(17)+d(211)+d(214)+d(212)+d(215)
+      njyounger=min(max(0d0,d(11)),max(0d0,wage))+
+     &   min(max(0d0,d17),max(0d0,bus))
+      end
+
+c NJ-1040 line 29 for a split pension: line 27 less lines 28a and
+c 28b as the form rounds them, to dollars with option 88. If all
+c the other income of the older spouse comes off, it leaves both
+c lines whole. If the cap binds, both exclusions make up the cap.
+      double precision function njline29(agi,fdiv,penex,retoth,
+     &   unused,d)
+      implicit double precision(a-h,o-z)
+      dimension d(255)
+      common /psubr/ dummy(13),extnd(0:100)
+      x=agi-fdiv
+      y=penex
+      if(retoth.ge.unused) then
+         y=penex+retoth
+      elseif(retoth.gt.0d0) then
+c The other income includes the dividend mark.
+         x=agi-retoth
+      endif
+      if(int(extnd(88)).gt.0) then
+         njline29=wcent(wdollar(x,d)-wdollar(y,d),d)
+      else
+         njline29=wcent(wcent(x,d)-wcent(y,d),d)
+      endif
+      end
+
       logical function njeicwaiver(d,c,law)
 c NJ-1040 line 58 (2020), line 57 (2021). The fixed credit
 c waives only the childless age rule. The caller checks status.
@@ -71,7 +116,7 @@ c and reflects option 49. Compare investment income in cents.
       implicit double precision(a-h,o-z)
       parameter(last=2025,las=1)
       integer sep
-      logical in,notax,njsepnotax,njeicwaiver,separate
+      logical in,notax,njsepnotax,njeicwaiver,separate,split
       dimension d(255),c(255)
       dimension penpoa(2,4,3),penex17(7)
       dimension tab15(2,8,2021:last,2)
@@ -147,7 +192,7 @@ c NJEITC on form NJ-1040
 c Separate filers with dependents retain the separate rate schedule.
       if(law.eq.2021.and.d(3).eq.2d0) mst=6
       retoth=0d0
-      tie=0d0
+      split=.false.
       penex=0d0
       if(mst.eq.3.or.mst.eq.6) sep=2
       m=1
@@ -210,16 +255,12 @@ c Line 28a: lesser of line 20a and line B (the cap), 54A:6-10(b)(1).
 c Only the pension of a spouse aged 62 or older counts.
          x2=min(frac*(pent+pens),x1)
          other=agi-x2
-c A split pension cannot qualify again as other income.
-         if(mst.eq.2.and.pension.gt.0d0.and.
+c A split pension cannot qualify again as other income. Line 28b
+c covers only the income of the spouse who is 62 or older.
+         split=mst.eq.2.and.pension.gt.0d0.and.
      &      min(d(205),d(206)).ge.55d0.and.
-     &      min(d(205),d(206)).lt.62d0) then
-            other=agi-pension
-c Rates need full precision. Round only for the filing limit.
-            tie=wcent(x2,d)-x2
-            if(int(extnd(88)).gt.0) tie=(agi-x2)-
-     &         (wdollar(agi,d)-wdollar(x2,d))
-         endif
+     &      min(d(205),d(206)).lt.62d0
+         if(split) other=agi-pension-njyounger(d)
          x3=x1-x2
          if(bandagi.lt.150000) then 
             penex=x2
@@ -241,6 +282,8 @@ c Only income not already excluded; NJ-1040 line 29 is not negative
          else
             retoth=0
          endif
+c Rates need full precision. Round only for the filing limit.
+         if(split) form=njline29(agi,0d0,penex,retoth,unused,d)
       endif
       agi=agi-penex-retoth
       agip=max(0d0,agi) 
@@ -270,7 +313,8 @@ c NJ-1040 line 29. The filing threshold includes its last cent.
       if(sep.eq.2) then
          notax=njsepnotax(law,wcent(agi,d))
       else
-         notax=wcent(agi-tie,d).le.thres
+         if(.not.split) form=wcent(agi,d)
+         notax=form.le.thres
       endif
 
 c NJ-1040 Worksheets G and H. Owners and tenants compare the

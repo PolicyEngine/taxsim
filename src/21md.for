@@ -451,8 +451,12 @@ c The taxable benefit in c(2) cancels in full, including any
 c phase-in from the dividend. Remove just the dividend itself.
       call splitagi(fed-mdbump(d),uit,uis,fd,c,h,w)
       call penalloc(d,c(79),55,ht,wt)
+c A spouse owns at least the pension excluded on Worksheet 13A
+c (Tax-General 10-209(b)). Move what splitagi's share lacks.
+      call penalloc(d,fd(20)+fd(72),55,ownt,owns)
+      extra=max(0d0,pt-ownt)-max(0d0,ps-owns)
       shared=(fd(22)+care)/2
-      two=max(0d0,min(h-ht-pt,w-wt-ps)-shared)
+      two=max(0d0,min(h-ht-pt+extra,w-wt-ps-extra)-shared)
       end
 
 c Form 502 line 9 (Tax-General 10-208(e), 1978 Md. Ch. 42).
@@ -1114,17 +1118,6 @@ c Taxable Social Security
 c Worksheet 13D starts with federal income before subtractions.
       if (mst.eq.2.and.c(2).gt.0.d0) then
         call mdtwo(d,c,0d0,0d0,0d0,chexp,subt,subs,twoear)
-c mdtwo halves pensions from age 55, but only a spouse of 65 can
-c exclude them. If more than half comes off, that would leave the
-c other spouse income that isn't there. Split what remains instead.
-        young=min(d(205),d(206))
-        old=max(d(205),d(206))
-        if(old.ge.65d0.and.young.lt.65d0.and.young.ge.55d0.and.
-     &     penexc.gt.retinc/2) then
-          call splitagi(agi,0d0,0d0,d,c,agih,agiw)
-          twoear=max(0d0,min(agih-subt,agiw-subs)
-     &       -.5d0*(d(22)+chexp+c(79)))
-        endif
         twoear=min(1200d0,twoear)
         agi = max(0.0d0,agi-twoear)
       endif

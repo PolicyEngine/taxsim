@@ -1665,7 +1665,8 @@ c the marker from Schedule A limits before using that copy.
             c(23)=gifts
             call peaselimit(ifed,mrate,fedbase,
      &                      max(0d0,c(35)+delta),cut,cap)
-            c(24)=max(0d0,c(30)+delta-cut)
+c Restore the federal section 68 cut before applying the new one.
+            c(24)=max(0d0,c(24)+delta-cut+c(34))
             if(extnd(61).gt.0d0) c(24)=min(c(24),extnd(61))
          endif
       endif

@@ -1,1 +1,1 @@
-Minnesota 1982: charge the minimum tax, with its 7% surtax, when gifts pass 30% of income. Use that limit in the regular tax too. Deduct a quarter of self-employment tax. A net loss or short-term gain no longer changes income by a tenth.
+Minnesota 1982: charge the minimum tax and its surtax when gifts pass 30% of income, and use that limit in the regular tax. Exclude pensions. Deduct a quarter of self-employment tax. Stop adding or subtracting a tenth of short-term gains and losses.

@@ -349,13 +349,11 @@ c input, so $65 is a proxy for the owner rebate.
          if(d51.gt.0d0) then
             pcred=65d0
 c P.L. 1976 c.47, N.J.S.A. 54A:4-3. A tenant gets $65, or
-c $100 at 65 or older. Without rent, keep $35.
+c $100 at 65 or older. Only tenants qualify for this credit.
          else if(d(160).gt.0d0) then
             pcred=65d0
             if(d(9).gt.0d0) pcred=100d0
             pcred=pcred/sep
-         else
-            pcred=35d0
          endif
       endif
 

@@ -1,8 +1,10 @@
-taxsimid,year,state,mstat,page,depx,pensions,idtl,opt1,opt1v
+taxsimid,year,state,mstat,page,depx,pensions,idtl,opt1,opt1v,proptax
 # Without age columns, use the same rule as rows 113-114. Tax less zero is 0 or 583.125.
-117,2012,17,1,40,1,6000,2,0,0
-118,2022,17,1,40,1,30000,2,0,0
-119,2012,17,1,40,1,6000,2,88,1
-120,2022,17,1,40,1,30000,2,88,1
+117,2012,17,1,40,1,6000,2,0,0,0
+118,2022,17,1,40,1,30000,2,0,0,0
+119,2012,17,1,40,1,6000,2,88,1,0
+120,2022,17,1,40,1,30000,2,88,1,0
 # At age 60 an unknown age is not proof of adulthood. 583.125 - 2 x 125 = 333.125.
-121,2022,17,1,60,1,30000,2,0,0
+121,2022,17,1,60,1,30000,2,0,0,0
+# No age columns. No food refund, but homestead pays 100% of 500. Tax is 0 - 500.
+132,2012,17,1,40,1,0,2,0,0,500

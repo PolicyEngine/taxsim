@@ -17,7 +17,14 @@ the household alone. This applies both to a zero age and to `depx`
 without ages or age counts. If someone else qualifies, the dependent
 still counts as an exemption. From 2013, a child must be claimed on
 the federal return to qualify the household. Option 49 with value 8
-removes those exemptions.
+removes those exemptions. With only `depx`, the homestead calculation
+still assumes the dependents are children.
+
+Option 49 with value 51 omits property tax from both property refunds.
+For 2005 through 2012, if a filer or spouse is at least 65 and this
+option omits positive property tax, TAXSIM keeps the prior homestead,
+food and earned income credits together. The homestead payment can
+offset the missing extra standard deduction for age in those years.
 
 ## Annual limits
 

@@ -1,5 +1,5 @@
 
-      subroutine kstax77(d,c,statax,law,foodex)
+      subroutine kstax77(d,c,statax,law,foodex,oldhome)
 c 2024 values from https://klrd.gov/2024/06/18/summary-of-special-session-sb-1/
 c guessed at eicr,xmp,agimax food aifit
       implicit double precision (A-H,O-Z)          
@@ -28,7 +28,7 @@ c guessed at eicr,xmp,agimax food aifit
       dimension prop(1997:2004),hom98(2,23)
       double precision fedded,fedtax                                            
       integer sep                                                               
-      logical in
+      logical in,oldhome
       data prop/7*25001.d0,26301.d0/
       data hom98/                                                               
      &          3001.0d0, 1.0d0 , 4001.0d0, .88d0,  5001.0d0, .84d0,            
@@ -126,12 +126,10 @@ c K-40 line 1 against the inclusive limits for Social Security and
 c the food sales tax credit. The form takes whole dollars.
       tested=wcent(cleanfagi(d,c),d)
       if(int(extnd(88)).gt.0) tested=wdollar(cleanfagi(d,c),d)
-c In 2017 the deduction below counts other itemized expenses that
-c Kansas does not allow. Keep the old test for these filers too.
-c Through 2012 and in 2017 it is too high for some claimed
-c dependents, which offsets a lost exemption. Keep their old test.
-      if((law.le.2012.or.law.eq.2017).and.d(105).gt.0d0)
-     &   tested=c(2)
+c Through 2012 a claimed filer's deduction can offset a lost
+c exemption. Keep the old test there and for 2017 itemizers
+c whose other expenses are still included below.
+      if(law.le.2012.and.d(105).gt.0d0) tested=c(2)
       if(law.eq.2017.and.c(26).gt.0d0.and.d(66).ne.0d0) tested=c(2)
       if(law.eq.2007.and.tested.le.50000d0) then
          agi=agi-c(79)
@@ -164,12 +162,11 @@ c Standard Deduction
         stded = filing(mst,3000.,6000.,4500.,3000.)                             
         if(law.ge.2013.and.law.le.2020)                                         
      &  stded = filing(mst,3000.,7500.,5500.,3750.)                             
-c K-40 Worksheet II, here for 2013-16 and 2018-20, applies to claimed dependents with
+c K-40 Worksheet II applies to claimed dependents with
 c income other than earnings. Check dividends, interest, net gains,
 c Schedule E, pensions, taxable unemployment and Social Security
 c separately so losses cannot mask income. Ignore the .001 dividend.
-        if((law.ge.2018.or.in(law,2013,2016)).and.
-     &     d(105).gt.0d0) then
+        if(law.ge.2013.and.d(105).gt.0d0) then
           unearned=max(c(4),d(14),c(6),c(8),d(20),c(78),c(79))
 c K-40 Worksheet II. Nonwage nonprop is unearned. Negative
 c adjustments do not reduce wages or net business earnings.
@@ -184,7 +181,7 @@ c adjustments do not reduce wages or net business earnings.
         stded = aifstd(law)*filing(mst,3500.,8000.,6000.,4000.)
       endif
 c Add the age or blindness amount after any dependent limit.
-      if(law.ge.2018.or.in(law,2013,2016)) then
+      if(law.ge.2013) then
         nxstd = int(d(9)+d(10))                                           
 c Separate filers with dependents have mst=4 but retain d(3)=2.
         mstadd=mst
@@ -583,7 +580,7 @@ c sec. 32) to the cent, or in whole-dollar lines with option 88.
 c Filers claimed by others keep their old test.
          if(law.le.2012) then
             tested=agi
-            if(d(105).eq.0d0) then
+            if(d(105).eq.0d0.and..not.oldhome) then
                full=cleanfagi(d,c)-d(22)
                tested=full
                ssub=fagi-d(22)-agi
@@ -599,7 +596,7 @@ c Filers claimed by others keep their old test.
                if(tested.le.agimax(law)) then
 c The 2006 K-40 pays $75 through the first limit, not twice $37.
                   lowrate=2*food(law)
-                  if(law.eq.2006) lowrate=75
+                  if(law.eq.2006.and..not.oldhome) lowrate=75
                   fd=lowrate*exemps
                else if(tested.le.2*agimax(law)) then
                   fd = food(law)*exemps
@@ -617,7 +614,7 @@ c a percentage of the federal EIC
       earncr = 0.
       if(law.ge.1998) earncr = eicr(law) * c(59)
 c K-40 payments through 2012 include both credits in full.
-      if(in(law,1998,2012).and.d(105).eq.0d0) then
+      if(in(law,1998,2012).and.d(105).eq.0d0.and..not.oldhome) then
          credit=min(statax,chcr+encred)+earncr+fd
          statax=statax-credit
          rebate=0d0
@@ -660,6 +657,12 @@ c K-40 payments through 2012 include both credits in full.
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       logical isexe,agevars,depvars,ispuf
       common/comexe/isexe,agevars,depvars,ispuf
+      common/data51/d51
+      logical oldhome
+c Through 2012 an omitted property tax refund can offset the
+c missing age deduction. Keep both old credit rules together.
+      oldhome=law.ge.2005.and.law.le.2012.and.d51.gt.0d0.and.
+     &   int(extnd(49)).eq.51.and.d(9).gt.0d0
 c Exemptions for the food credit, zero if nobody qualifies. From
 c 2013 the filer must be 55 all year (K.S.A. 79-32,271(c)). The
 c K-40 asks for a child under 18 who lived there all year, so a
@@ -692,7 +695,7 @@ c 79-32,271(d) counts no dependent of 18 or older.
       endif
 
       if(law.le.2022) then
-         call kstax77(d,c,statax,law,foodex)
+         call kstax77(d,c,statax,law,foodex,oldhome)
       else
          call kstax23(d,c,statax,law,foodex)
       endif
@@ -713,7 +716,7 @@ c disability or survivor status.
 c Only one claim per household. Compare K-40H with the K-40PT
 c already calculated for 2023 onward, as Kansas WebFile does.
       if(law.ge.2005) then
-         call kshome(d,c,law,refund)
+         call kshome(d,c,law,refund,oldhome)
          pcred=max(pcred,refund)
       endif
 c K.S.A. 79-4504. Pay the full claim, even with no tax due.
@@ -725,14 +728,14 @@ c and the separate food sales tax refund (gcred) intact.
       endif
       end
 
-      subroutine kshome(d,c,law,refund)
+      subroutine kshome(d,c,law,refund,oldhome)
 c Kansas K-40H. Annual forms and assumptions in doc/ks-homestead.md.
       implicit double precision(a-h,o-z)
       common/data51/d51
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       dimension d(255),c(255),upper(2005:2025)
-      logical whole,isexe,agevars,depvars,ispuf
+      logical whole,isexe,agevars,depvars,ispuf,oldhome
       common/comexe/isexe,agevars,depvars,ispuf
 c Line 10, inclusive. Each row starts a five-year period.
       data upper/
@@ -746,10 +749,7 @@ c Line 10, inclusive. Each row starts a five-year period.
 c Lines 11-13. Assume qualifying occupied property, appraised
 c at most $350,000 from 2007. Use tax before itemization trials.
       paid=d51
-c Option 49 at 51 leaves the tax out here too. In other years a
-c missing age deduction or credit would make that worse.
-      if(int(extnd(49)).eq.51.and.law.ge.2013.and.law.ne.2017)
-     &     paid=0d0
+      if(int(extnd(49)).eq.51.and..not.oldhome) paid=0d0
       rent=0d0
       if(law.le.2012) rent=d(160)
       if(whole) then

@@ -175,6 +175,7 @@ c The qualifying return already removed the mill before nlaw.
 c Separate filers with dependents retain the separate rate schedule.
       if(law.eq.2020.and.d(3).eq.2d0) mst=6
       retoth=0d0
+      tie=0d0
       penex=0d0
       if(mst.eq.3.or.mst.eq.6) sep=2
       m=1
@@ -245,13 +246,14 @@ c From 2017 only the qualifying spouse's pension counts.
             call penalloc(d,pension,55,pent,pens)
             eligible=pent
             if(d(205).lt.62d0) eligible=pens
-            if(int(extnd(88)).gt.0) then
-               eligible=wdollar(eligible,d)
-            else
-               eligible=wcent(eligible,d)
-            endif
          endif
          penex=min(penmax,eligible)
+c Rates need full precision. Round only for the filing limit.
+         if(eligible.lt.pension) then
+            tie=wcent(penex,d)-penex
+            if(int(extnd(88)).gt.0) tie=(pension-penex)-
+     &         (wdollar(pension,d)-wdollar(penex,d))
+         endif
          unused=max(0d0,penmax-penex)
 c Worksheet D counts the same S share as gross income.
          earned=wcent(wages+max(0d0,d17)+max(0d0,scorp),d)
@@ -307,7 +309,7 @@ c The unused exclusion cannot take income below zero.
 
 c N.J.S.A. 54A:2-4. Compare gross income in cents so the
 c dividend adjustment cannot put a nonfiler above the threshold.
-      gross=wcent(agi,d)
+      gross=wcent(agi-tie,d)
       notax=.false.
       if(sep.eq.2) then
          notax=njsepnotax(law,gross)

@@ -1,9 +1,9 @@
 taxsimid,year,state,mstat,page,sage,depx,age1,pwages,swages,psemp,ssemp,sbusinc,idtl,opt1,opt1v,opt2,opt2v
 # Option 49 leaves one income out. Only the other counts, for the spouse who has it.
-# 1, 2, 6, 7: one spouse has 20000: 20000-1100-1650=17250, 480+.07*7250=987.50.
+# 1, 2, 6, 7: one spouse has 20000: 20000-550-2200=17250, 480+.07*7250=987.50.
 1,1984,34,2,40,40,0,0,20000,0,0,20000,0,2,49,11,0,0
 2,1984,34,2,40,40,0,0,20000,0,0,20000,0,2,49,17,0,0
-# 3: 12000-1100-1650=9250, 240+.06*3250=435.
+# 3: 12000-550-2200=9250, 240+.06*3250=435.
 3,1984,34,2,40,40,0,0,20000,10000,12000,0,0,2,49,11,0,0
 # 4: as row 1. The spouse of 70 has no income.
 4,1984,34,2,70,40,0,0,20000,0,0,20000,0,2,49,11,0,0

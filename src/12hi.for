@@ -4,6 +4,9 @@ c stded for 2024 from str 12jun2024,xmp,rtab guessed
       parameter(last=2025,las=1)                        
       integer sep                                                               
       logical in,hirentok,joint,hidep86
+      logical idyears
+      common/idworksheet/depearn,idyears
+      common/dindiv/raw(255)
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
      &earncr,credit,rt,taxbc,rebate,solcrd,ctc,gcred,amt,fedtax,
      &rcred,refcrd,taxinh,taxinw,stath,statw
@@ -316,6 +319,25 @@ c separate return (P.L. 97-34, section 121).
       if(law.eq.1984) stded=stded+.25d0*min(gifts,300d0/sep)
       if(law.eq.1985) stded=stded+.5d0*gifts
       if(law.eq.1986) stded=stded+gifts
+c Acts 239 (1987) and 13 (1989), HRS 235-2.4(a). The federal
+c worksheet already excludes option 49 and uses the federal
+c year for the SE deduction. Before 2005 keep the old result
+c where the missing child exemption offsets the deduction.
+      if(in(law,1987,2017).and.d(105).gt.0d0.and.
+     &   (law.ge.2005.or.d(8).eq.0d0)) then
+         earned=wcent(depearn,d)
+         if(int(extnd(88)).eq.1) earned=wdollar(depearn,d)
+c The payroll tax holiday changed the federal deduction. Keep
+c the old result if using half the tax changes the limit.
+         other=earned
+         if(in(iyr,2011,2012)) then
+            alt=depearn+c(214)-.5d0*c(175)
+            other=wcent(alt,d)
+            if(int(extnd(88)).eq.1) other=wdollar(alt,d)
+         endif
+         if(max(500d0,earned).eq.max(500d0,other))
+     &      stded=min(stded,max(500d0,earned))
+      endif
       if(law.ge.2018.and.d(105).gt.0d0) stded=hidepstd(d,c,stded)
 
 c For tax years beginning after 1986, the zero bracket amount                   
@@ -381,6 +403,19 @@ c before splitting joint income. Keep reported taxinc intact.
            stded=max(0d0,stded-zba)
       endif
       ided = int(d(4))                                                       
+c The 2008-12 federal standard trial clears Schedule A. Count
+c missing expenses only up to the deduction being replaced,
+c so reducing the standard cannot discard a larger election.
+      if(in(law,2008,2012).and.stded.lt.std(law,mrate).and.
+     &   d(105).gt.0d0) then
+         extra=0d0
+         do k=51,66
+            if(.not.any(k.eq.[51,56,58,59,66])) cycle
+            if(k.ne.int(extnd(49))) extra=extra+raw(k)-d(k)
+         enddo
+         xitded=xitded+min(max(0d0,extra),
+     &      max(0d0,std(law,mrate)-xitded))
+      endif
       deduc=max(xitded,stded)  
 c N-11 allows an extra cash deduction only for 2021.
       cashded=0d0

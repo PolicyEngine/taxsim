@@ -238,19 +238,16 @@ c mill is the CSV dividend increment still inside agi.
       edical=max(0d0,d(47)+d(48)+d(49)-.1d0*agix)
       tmisc=max(0d0,d(63)-.02d0*agix)
       xitded=edical+d(51)+d(54)+d(56)+argift(d,agi-mill,law)+tmisc
-      itemize=xitded.ge.stded
-      if(law.ge.2022) then
 c Test line 27 without the dividend in either AGI floor.
-         clean=max(0d0,agi-mill)
-         amount=xitded-edical-tmisc
-     &      +max(0d0,d(47)+d(48)+d(49)-.1d0*clean)
-     &      +max(0d0,d(63)-.02d0*clean)
+      clean=max(0d0,agi-mill)
+      amount=xitded-edical-tmisc
+     &   +max(0d0,d(47)+d(48)+d(49)-.1d0*clean)
+     &   +max(0d0,d(63)-.02d0*clean)
 c Only a larger deduction is prorated between the columns.
-         if(extnd(88).ge.1d0) then
-            itemize=wdollar(amount,d).gt.wdollar(stded,d)
-         else
-            itemize=wcent(amount,d).gt.wcent(stded,d)
-         endif
+      if(extnd(88).ge.1d0) then
+         itemize=wdollar(amount,d).gt.wdollar(stded,d)
+      else
+         itemize=wcent(amount,d).gt.wcent(stded,d)
       endif
       deduc=stded
       if(itemize) deduc=xitded

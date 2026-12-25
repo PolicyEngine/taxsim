@@ -1,0 +1,1 @@
+South Carolina 2025: itemizers add back federally deducted property tax above $10,000 ($5,000 if separate). The add-back of state income tax stops at the 2025 federal standard deduction, not the one of 2021.

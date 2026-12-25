@@ -20,11 +20,13 @@ taxsimid,year,state,mstat,page,pwages,gssi,rentpaid,opt1,opt1v,idtl
 # Option 52 reaches the same amount on the trial. Both passes qualify.
 13,2021,12,1,67,29999.99,30000.07,2000,52,0.0095,2
 14,2024,12,1,67,29999.99,30000.07,2000,52,0.0095,2
-# At $20,000 the separate excise credit still changes on the wage trial
-# in 1984 and 1988, even with rent set to zero. Only 1987 qualifies here.
+# At $20,000 the 1984 excise credit ends and 1988 starts its last band.
+# Row 17 is $20,000.00 in whole cents, so 1987 pays neither the excise
+# nor the renter credit. A cent under (row 23) pays 2 x 8 and $100.
 15,1984,12,1,67,20000,61072.05,2000,0,0,2
 16,1988,12,1,67,20000,61072.05,2000,49,12,2
 17,1987,12,1,67,19999.9995,61072.05,2000,0,0,2
+23,1987,12,1,67,19999.99,61072.05,2000,0,0,2
 # Federal years without the mill, including shifts to later Hawaii law.
 18,1986,12,1,67,30000,60000.52,2000,79,38,2
 19,2001,12,1,67,30000,60000.52,2000,0,0,2

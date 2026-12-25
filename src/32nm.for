@@ -496,23 +496,17 @@ c        follow NM Line 10 Worksheet
          xline3 = 0.d0
          if(xline2.gt.0.d0) xline3 = xline1 / xline2
          xline4 = min(xline2, 10.d3/sep)
-c SB 10 removes Schedule A income tax. IRC 164(b)(6) first
-c caps SALT in federal 2018, even under a different state law.
-         if(in(law,2010,2017).and.int(d(101)).lt.2018.and.
-     &      wcent(xline2,d).gt.10.d3/sep) then
-c Keep the existing result where Pease requires proration.
-            call peaselimit(int(d(101)),mstsurv(mst),
-     &           wcent(cleanfagi(d,c),d),c(35),cut,cap)
-            if(cut.eq.0.d0) then
-c The 2012 worksheet limits the addback to the excess over
-c the standard deduction saved before the federal election.
-               if(law.ge.2012) fsded = c(177)
-c Leave 2011 unchanged if a standard deduction floor matters.
-               if(law.ne.2011.or.c(24)-xline1.ge.c(177))
-     &            xline4 = xline2
-c Option 49 restores slot 50 after computing Schedule A.
-               if(int(extnd(49)).eq.50) xline4 = 0.d0
-            endif
+c SB 10 (2010) takes out the state tax of Schedule A line 5. IRC
+c 164(b)(6) first caps it in federal 2018, whatever the state law.
+         if(in(law,2010,2017).and.int(d(101)).lt.2018) then
+c c(215) is that line. Option 49 can have left slot 50 out of it.
+            xline4 = max(0.d0,c(215))
+c Worksheet lines 3-5: scale it as IRC 68 cut Schedule A.
+            xline3 = 1.d0
+            if(law.ge.2013.and.c(30).gt.0.d0)
+     &         xline3 = min(1.d0,c(24)/c(30))
+c The worksheets from 2011 stop at the standard deduction.
+            if(law.ge.2011) fsded = max(0.d0,c(177)+extnd(75))
          endif
          xline5 = xline4 * xline3
          xline6 = min(xline4, xline5)

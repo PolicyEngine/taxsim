@@ -1,0 +1,10 @@
+taxsimid,year,state,mstat,page,sage,pwages,psemp,pbusinc,ltcg,pensions,opt1,opt1v,idtl
+# New Jersey taxes a net gain in full, whatever the federal return of a year before 1987 leaves of it.
+# 2005 law: 50000 - 15000 - 2000 = 33000: 280 + .0175 x 13000 = 507.50.
+1,1986,31,1,66,0,0,-20000,10000,50000,0,79,19,2
+2,1986,31,2,66,66,0,-30000,20000,150000,0,79,34,2
+# 106000 of income is over 100000: no pension exclusion.
+3,1986,31,1,66,0,50000,0,0,10000,46000,79,19,2
+# 10000.61 and 3000.61 are over the filing limits.
+4,1986,31,1,35,0,9999.6,0,0,1.01,0,79,13,2
+5,1986,31,1,35,0,2999.6,0,0,1.01,0,0,0,2

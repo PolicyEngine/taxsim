@@ -1,0 +1,18 @@
+taxsimid,year,state,mstat,page,sage,pwages,swages,gssi,proptax,mortgage,opt1,opt1v,opt2,opt2v,idtl
+# Property fills the cap. 2000 + .09 x (78957 - 28000 - 4110 - 30000) = 3516.23.
+7,2019,9,2,40,70,78957,0,20000,10000,18000,79,-15,0,0,2
+# Option 49 leaves sales tax on Schedule A. Only interest stays in DC.
+# 400 + .06 x (60000 - 20000 - 1500 - 10000) = 2110.
+9,2019,9,1,40,0,60000,0,0,0,20000,79,-12,49,50,2
+# One dollar of income tax fits. Each pays 400 + .06 x (33500.50 - 10000) = 1810.03.
+10,2019,9,2,40,40,50000,50000,0,9999,20000,79,-12,0,0,2
+# Omitted property tax uses no cap. As in row 9, 400 + .06 x 28500 = 2110.
+11,2019,9,1,40,0,60000,0,0,10000,20000,79,-12,49,51,2
+# In 2025 all property fits. 2000 + .09 x (100000 - 32000 - 1370 - 30000) = 5296.70.
+12,2025,9,1,40,0,100000,0,0,12000,20000,79,-21,0,0,2
+# 13. No 5% limit over 200000 before 2011 (D.C. Law 19-21). 30000 less the federal cut of 1982, times .956588, = 28697.64. 2200 + 8.5% of (230000 - 3000 - 28697.64 - 40000) = 15655.70.
+13,2007,9,2,62,50,0,230000,30000,0,30000,0,0,0,0,2
+14,2019,9,2,62,50,0,230000,30000,0,40000,79,-12,0,0,2
+# 15-16. Income exactly at the filing limit gets the low income credit: 587 - 566 = 21. A cent less, the same.
+15,2004,9,2,20,20,14600,1300,0,0,0,0,0,0,0,2
+16,2004,9,2,20,20,14600,1299.99,0,0,0,0,0,0,0,2

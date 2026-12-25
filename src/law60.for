@@ -216,6 +216,7 @@ c      if(lawyr.eq.1973.or.lawyr.eq.1975) deduc = deduc+d(62)
       if(lawyr.le.1976) deduc = deduc+d(62)                                  
 c Section 214 and Form 2441. Assume qualifying work-related
 c expenses, with no disability or living-apart exception.
+      careded=0d0
       ncccr=nfedcare(d)
       if(lawyr.lt.1964) ncccr=numlt(12,d)
       if(sepret.eq.2) ncccr=0
@@ -235,7 +236,8 @@ c caller. The $35,000 threshold excludes calendar 1975.
             carepct=.5d0
          endif
          careamt=min(carecap,d(64))-carepct*max(0d0,agi-carelim)
-         deduc=deduc+max(0d0,careamt)
+         careded=max(0d0,careamt)
+         deduc=deduc+careded
          if(agi.lt.carelim.or.careamt.le.0d0) carepct=0d0
       endif
 c zbr for [1977,1979]                                                           
@@ -311,6 +313,8 @@ c  tax rate calculations if the value is -1 or -2
 c Use actual Schedule A expenses on the itemized trial, even
 c when a separate filer has less than the standard deduction.
 c Alimony through 1976 belongs on Schedule A only.
+c Hawaii elects on its own expenses, and had a credit for care.
+      hided=deduc-careded
       if(d(4).eq.-2d0) deduc=0d0
       taxy=0.                                                                   
       pzbr=0                                                                    
@@ -345,6 +349,7 @@ c subtract ira so that when ira is limited by earnings, tax be smooth
       endif                                                                     
 c                                                                               
       deducp = deduc                                                            
+      if(int(abs(d(6))).eq.12) deducp=hided
       dedphs = 0.                                                               
       if(lawyr.le.1970.and.sepret.eq.2) then                                    
          nfile1 = 1                                                             
@@ -720,6 +725,8 @@ c  Child care credit   chr = 20% for 1976-1979
       chwage = 0.                                                               
       chmax = 0.                                                                
       ncccr=min(2,ncccr)
+      if(lawyr.le.1975.and.int(abs(d(6))).eq.12)
+     &   call savecare(d(64),careearn(d))
       if (lawyr.ge.1976) then                                                   
           if (ncccr.eq.1) chmax = 2000.                                         
           if (ncccr.eq.2) chmax = 4000.                                         

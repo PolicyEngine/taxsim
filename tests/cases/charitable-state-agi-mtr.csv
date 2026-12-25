@@ -28,7 +28,6 @@ taxsimid,year,state,mstat,page,sage,pwages,psemp,ssemp,otherprop,nonprop,dividen
 # 1. Joint business net of spouse loss. Allow $28,071.85 federal,
 # $30,000 on $50,000 AR AGI. Joint filing, 10% federal band.
 # Federal $261.75 saved, frate -0.87%. AR $1,477.77 saved, srate -4.93%.
-# TAXSIM splits the net profit equally in 2020, giving srate -2.80%.
 1,2020,4,2,40,40,0,1000000,-950000,0,0,0,0,0,0,0,0,58,52,30000,0,0,2
 # 2. Fully deductible property loss. Allow $13,114.91 federal,
 # $15,000 on $25,000 AR AGI. Federal 10% band.
@@ -219,7 +218,7 @@ taxsimid,year,state,mstat,page,sage,pwages,psemp,ssemp,otherprop,nonprop,dividen
 306,2024,1,1,40,0,0,100000,0,0,0,0,0,0,0,0,0,60,52,40000,0,0,2
 # 311. AR 2018 caps the $51,000 cash step at $50,000 on profit.
 # Federal 60% room permits all $51,000, crossing the 22% and 12% bands.
-# Federal $6,559.64 saved, frate -12.86%. AR $3,543.41 saved, srate -6.95%.
+# Federal $6,559.64 saved, frate -12.86%. AR $3,563.41 saved, srate -6.99%.
 311,2018,4,1,40,0,0,100000,0,0,0,0,0,0,0,0,0,58,52,51000,0,0,2
 # Zero declared dividends with option 49=12. Exclude the internal
 # $0.001 marker from each gift ceiling. State AGI is $100,000.
@@ -227,7 +226,7 @@ taxsimid,year,state,mstat,page,sage,pwages,psemp,ssemp,otherprop,nonprop,dividen
 # 24%, 22% and 12% across the change in 2018 and 2020-21, then 22% and
 # 12% in 2024. AR taxable income falls to $50,000 in 2018, $40,000 later.
 # 401. Allow $60,000 federal and $50,000 AR.
-# Federal $11,063.53 saved, frate -17.02%. AR $3,543.41 saved, srate -5.45%.
+# Federal $11,063.53 saved, frate -17.02%. AR $3,563.41 saved, srate -5.48%.
 401,2018,4,1,40,0,100000,0,0,0,0,0,0,0,0,0,0,58,52,65000,49,12,2
 # 402. Allow $60,000 federal and $60,000 AL.
 # Federal $10,951.51 saved, frate -16.85%. AL $2,452.43 saved, srate -3.77%.
@@ -252,11 +251,11 @@ taxsimid,year,state,mstat,page,sage,pwages,psemp,ssemp,otherprop,nonprop,dividen
 408,2024,1,1,40,0,100000,0,0,0,0,0,0,0,0,0,0,58,52,65000,49,12,2
 # 421. Business income. AR 2018 allows $50,000 on $100,000,
 # federal 60% allows $55,761.14 after the SE tax adjustment.
-# Federal $7,016.71 saved, frate -11.69%. AR $3,543.41 saved, srate -5.91%.
+# Federal $7,016.71 saved, frate -11.69%. AR $3,563.41 saved, srate -5.94%.
 421,2018,4,1,40,0,0,100000,0,0,0,0,0,0,0,0,0,58,52,60000,0,0,2
 # 422. Wage control for 421. AR still allows $50,000.
 # Federal 60% room rises to $60,000.
-# Federal $11,063.53 saved, frate -18.44%. AR $3,543.41 saved, srate -5.91%.
+# Federal $11,063.53 saved, frate -18.44%. AR $3,563.41 saved, srate -5.94%.
 422,2018,4,1,40,0,100000,0,0,0,0,0,0,0,0,0,0,58,52,60000,0,0,2
 # 431. Pre-2018 control. Both allow $50,000 on $100,000.
 # Extra deductions save 25% federally after the standard deduction.
@@ -334,9 +333,9 @@ taxsimid,year,state,mstat,page,sage,pwages,psemp,ssemp,otherprop,nonprop,dividen
 622,2021,1,1,40,0,0,100000,0,0,0,0,0,0,0,20000,0,59,52,40000,0,0,2
 # 631. Profit of $100,000.22. AR 2018 allows exactly $50,000.11.
 # Federal 60% room permits the full $51,000 cash step.
-# Federal $6,559.66 saved, frate -12.86%. AR $3,543.42 saved, srate -6.95%.
+# Federal $6,559.66 saved, frate -12.86%. AR $3,563.42 saved, srate -6.99%.
 631,2018,4,1,40,0,0,100000.22,0,0,0,0,0,0,0,0,0,58,52,51000,0,0,2
 # 632. Wages of $100,000.22. AR 2018 allows exactly $50,000.11.
 # Federal 60% room permits the full $51,000 cash step.
-# Federal $9,173.14 saved, frate -17.99%. AR $3,543.42 saved, srate -6.95%.
+# Federal $9,173.14 saved, frate -17.99%. AR $3,563.42 saved, srate -6.99%.
 632,2018,4,1,40,0,100000.22,0,0,0,0,0,0,0,0,0,0,58,52,51000,0,0,2

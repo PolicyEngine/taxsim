@@ -6,7 +6,7 @@ c guessed fed,xcred,surtax,eicr
       logical isexe,agevars,depvars,ispuf
       common/comexe/isexe,agevars,depvars,ispuf
       parameter(last=2025,las=1)                                       
-      logical in,keepui
+      logical in,keepui,orui
       common/mrhc/mrh
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
@@ -250,6 +250,8 @@ c original mill here, since c(79) includes its effect on benefits.
       agi=c(2)
       if(law.ge.2008) agi=agi-agimill(iyr)/stflate(d)
       if(law.ge.2008.and.int(extnd(49)).ne.22) agi=agi-d(22)
+      orui=in(law,1981,1984).and.d(82).gt.0d0.and.
+     &     int(extnd(49)).ne.82
       keepui=.false.
       if(law.ge.1982.and.law.le.1986) then
         agi=agi+c(32)
@@ -268,14 +270,35 @@ c includes all benefits and adds back excluded disability.
      &           wcent(base-d(82),d).ge.unex(mst)
         endif
 c ORS 316.695(6) limits the combined exclusion to $200/$400.
-        if(.not.keepui)
-     &    agi=agi-max(0d0,min(c(4)+d(14),100d0*txp))
+        if(.not.keepui) then
+c Do not exclude interest again from the benefit calculation
+c when option 49 already removed it from federal income.
+          orint=d(14)
+          if(orui.and.iyr.ne.1981
+     &       .and.int(extnd(49)).eq.14) orint=0d0
+          agi=agi-max(0d0,min(c(4)+orint,100d0*txp))
+        endif
       endif
-      if(in(law,1981,1984).and..not.keepui) then
-        unx=unex(mst)                                                           
-        untax=min(.5*max(agi-unx,0.0d0),d(82))                               
-        agi=agi+c(78)-untax                                                
-      endif                                                                     
+c ORS 316.012 retained the 1980 IRC through 1982. Replace
+c federal taxable benefits once. Section 85 tests income
+c before the disability exclusion and before taxable benefits.
+      if(orui.and.law.le.1982.and..not.keepui) then
+        base=cleanfagi(d,c)-c(78)+(agi-c(2))
+        total=base+d(82)
+        if(in(iyr,1979,1983)) total=total+c(82)
+        if(law.eq.1981.and.in(iyr,1982,1986))
+     &     total=total+c(32)
+        untax=0d0
+        if(wcent(total,d).gt.unex(mst))
+     &     untax=min(.5d0*(total-unex(mst)),d(82))
+        agi=base+untax
+c From 1983 follow federal AGI. Preserve the unresolved
+c federal 1981 cases where the two limits disagree.
+      else if(in(law,1983,1984).and.in(iyr,1979,1981).and.
+     &        unex(mst).gt.0d0.and..not.keepui) then
+        untax=min(.5d0*max(agi-unex(mst),0d0),d(82))
+        agi=agi+c(78)-untax
+      endif
 
 c Social Security Benefits are not taxable in Oregon                            
       if(law.ge.1984) agi=agi-c(79)                                        

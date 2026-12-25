@@ -550,6 +550,9 @@ c reported no check at exactly $17,200 for the earlier claims.
          endif
 c Send half cents up at output without losing the rate slope.
          if(pcred.gt.0d0) pcred=rndup(pcred)
+c Kansas paid no claim under $5, and K.S.A. 79-4508 took claims to
+c the nearest dollar, so $4.50 is $5. The refund itself keeps cents.
+         if(anint(pcred).lt.5d0) pcred=0d0
       else if(in(law,1997,2004)) then
 c Option 49 at 51 leaves the property tax out here too.
          ptax=d51

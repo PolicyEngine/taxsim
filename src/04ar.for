@@ -8,6 +8,14 @@ c .true.   forage65 special credit
 c .false.  for deduction
 c giveup leaves the pension exemption unused, without the credit,
 c to open the low income table (Act 785 of 1993, sec. 6).
+c lone is the only spouse who claims the exemption, 1 or 2. The
+c other may take the credit: "Any taxpayer age 65 or over not
+c claiming a retirement income exemption" (booklets). Each spouse
+c has had an own exemption since 1998. These trials come first,
+c and must beat the others by more than lost digits.
+      one=1d20
+      two=1d20
+      lone=1
       if(law.le.2020) then
 c AR1000F line 19 (2018). Federal Schedule E already includes
 c S corporation income from 1987 on. Keep the separate input
@@ -17,33 +25,49 @@ c if option 49 omitted it. Option 86 supplies the entire total.
      &      extnd(86).gt.0d0)) dd(213)=0d0
          pension=dd(20)+dd(72)
          if(law.le.2017) pension=pension+c(82)
+         call penalloc(dd,pension,55,pent,pens)
+         if(law.ge.1998.and.min(pent,pens).gt.0d0) then
+            call artrial(dd,c,one,law,.false.,.false.,1)
+            call artrial(dd,c,two,law,.false.,.false.,2)
+            if(two.lt.one) lone=2
+         endif
          statup=1d20
-         call artrial(dd,c,statcrd,law,.true.,.false.)
+         call artrial(dd,c,statcrd,law,.true.,.false.,0)
          if(law.ge.1993.and.pension.gt.0d0)
-     &      call artrial(dd,c,statup,law,.false.,.true.)
-         call artrial(dd,c,statax,law,.false.,.false.)
-         if(statup.lt.min(statcrd,statax)) then
-            call artrial(dd,c,statax,law,.false.,.true.)
+     &      call artrial(dd,c,statup,law,.false.,.true.,0)
+         call artrial(dd,c,statax,law,.false.,.false.,0)
+         if(min(one,two).lt.min(statcrd,statup,statax)-1d-7) then
+            call artrial(dd,c,statax,law,.false.,.false.,lone)
+         elseif(statup.lt.min(statcrd,statax)) then
+            call artrial(dd,c,statax,law,.false.,.true.,0)
          elseif(statcrd.lt.statax) then
-            call artrial(dd,c,statax,law,.true.,.false.)
+            call artrial(dd,c,statax,law,.true.,.false.,0)
          endif
       elseif(law.ge.2021) then
-c Two trials are enough here. The spec65 one has no age test. It
-c gives up the exemption, and under 65 its credit is zero.
+c No giveup trial is needed here. The spec65 one has no age test.
+c It gives up the exemption, and under 65 its credit is zero.
+         call penalloc(d,d(20)+d(72),55,pent,pens)
+         if(min(pent,pens).gt.0d0) then
+            call artax21(d,c,one,law,.false.,1)
+            call artax21(d,c,two,law,.false.,2)
+            if(two.lt.one) lone=2
+         endif
        if(extnd(30).eq.104) write(*,*)'spec65 false'
-         call artax21(d,c,statax,law,.false.) 
+         call artax21(d,c,statax,law,.false.,0)
        if(extnd(30).eq.104) write(*,*)'spec65 true'
-         call artax21(d,c,statcrd,law,.true.)
-         if(statax.lt.statcrd) then
-            call artax21(d,c,statax,law,.false.)
+         call artax21(d,c,statcrd,law,.true.,0)
+         if(min(one,two).lt.min(statcrd,statax)-1d-7) then
+            call artax21(d,c,statax,law,.false.,lone)
+         elseif(statax.lt.statcrd) then
+            call artax21(d,c,statax,law,.false.,0)
          else 
-            call artax21(d,c,statax,law,.true.)
+            call artax21(d,c,statax,law,.true.,0)
          endif
       endif
       return
       end
 
-      subroutine artrial(d,c,statax,law,spec65,giveup)
+      subroutine artrial(d,c,statax,law,spec65,giveup,lone)
       implicit double precision(a-h,o-z)
       dimension d(255),c(255),cc(255)
       logical spec65,giveup
@@ -52,7 +76,7 @@ c AR3 lines 1-4. The pension exclusion and the 65 Special
 c credit give different AGIs. Use the AGI from this trial,
 c skipping ineligible trials. From 2018 artax77 uses AR AGI
 c directly for both the medical and miscellaneous floors.
-      call artax77(d,c,statax,law,spec65,giveup)
+      call artax77(d,c,statax,law,spec65,giveup,lone)
       if(law.lt.1987.or.law.ge.2018.or.statax.eq.1e20) return
 c Act 382 of 1987 adopted IRC 213. AR3 lines 3A and 3B
 c retain the 7.5% floor for either spouse 65+ through 2016.
@@ -66,7 +90,7 @@ c Option 79 can select a federal year before slot 230.
       if(edical.eq.fedmed) return
       cc=c
       cc(30)=c(30)-fedmed+edical
-      call artax77(d,cc,statax,law,spec65,giveup)
+      call artax77(d,cc,statax,law,spec65,giveup,lone)
       end
 
       subroutine testar
@@ -176,9 +200,13 @@ c      endif
 c      return
 c      end
 
-      double precision function atcqif(taxinc,law)
-c Additional credit for timely filers (AR1000F worksheets).
+      double precision function atcqif(taxinc,base,law)
+c Additional credit for timely filers (AR1000F worksheets). It
+c falls $5 for each $100, or part of it, over the limit. With
+c option 88 use those steps on whole-dollar income (base, which
+c leaves out the added dividend). The default is smooth.
       implicit double precision(a-h,o-z)
+      common /psubr/ dummy(13),extnd(0:100)
       parameter(last=2025)
       dimension atca(2,2022:last)
       data atca/
@@ -186,6 +214,9 @@ c Additional credit for timely filers (AR1000F worksheets).
       excess=0d0
       if(law.ge.2022) then
          excess=max(0d0,taxinc-atca(1,law))
+         if(extnd(88).ge.1d0) excess=100d0*
+     &      ceiling(min(1d2,max(0d0,anint(rndup(base))-atca(1,law))
+     &      /100d0))
          atcqif=max(0d0,atca(2,law)-(5d0/100d0)*excess)
       else
          atcqif=0d0
@@ -235,7 +266,8 @@ c Large offsetting inputs must not hide a real $0.001 increase.
       arrelief=0d0
 c AR1000F: "Round all amounts to the nearest dollar".
       if(int(extnd(88)).eq.1) base=anint(rndup(base))
-      if(base.lt.1d0) return
+c The credit needs $1 of net income, in cents or whole dollars.
+      if(anint(100*rndup(base))/100.lt.1d0) return
       excess=max(0d0,base-icrda(4,m,law))
 c TAXSIM's ceil leaves fractional steps intact unless option 88=1.
       steps=excess/icrda(3,m,law)
@@ -294,7 +326,7 @@ c A projected year's limit is rounded to a cent as well.
       tax=y*rt-tab(3,i)
       end
 
-      subroutine artax21(d,c,statax,law,spec65)
+      subroutine artax21(d,c,statax,law,spec65,lone)
 c lowa is wrong - why defined for 2022+ but not used
 c https://www.arkansasonline.com/news/2021/jun/22/arkansas-individual-income-tax-rates-explained/
       implicit double precision(a-h,o-z)
@@ -323,11 +355,16 @@ c https://www.arkansasonline.com/news/2021/jun/22/arkansas-individual-income-tax
 c 
       data pcra/5*29d0/
 
+c The 2021 sheet prints whole dollars too: up to 49 cents over the
+c last dollar of a bracket keep its rate.
       data tab(:,1:nrows(2021),2021)/
-     &  4799,0.0,  0.00,  9499,2.0, 95.98, 14299,3.0,190.97,
-     & 23599,3.4,248.17, 39699,5.0,439.96, 84500,5.9,797.25,
-     & 85500,5.9,687.50, 86500,5.9,587.50, 87900,5.9,487.50,
-     & 89000,5.9,387.50, 90100,5.9,287.50,  1d20,5.9,247.50/
+     & 4799.49d0,0.0,0.00, 9499.49d0,2.0,95.98,
+     & 14299.49d0,3.0,190.97, 23599.49d0,3.4,248.17,
+     & 39699.49d0,5.0,439.96, 84500.49d0,5.9,797.25,
+     & 85500.49d0,5.9,687.50, 86500.49d0,5.9,587.50,
+     & 87900.49d0,5.9,487.50, 89000.49d0,5.9,387.50,
+     & 90100.49d0,5.9,287.50,
+     & 1d20,5.9,247.50/
 
       data tab(:,1:nrows(2022),2022)/
      &  5099,0.00,  0.00, 10299,2.00,101.98, 14699,3.00,204.97, 
@@ -421,6 +458,7 @@ c The CSV's own amount leaves out the cent that mtr=82 adds.
       if(isexe) unemp=max(x(21),x(35)+x(36))
       halves=mst.eq.2.and.law.ge.2022.and.unemp.gt.0d0.and.
      &   (.not.uisplit.or.x(21).gt.x(35)+x(36)+.005d0)
+      if(lone.gt.0.and.halves) return
       
 c Pension exclusion can't be taken with pension credit
       pension=d(20)+d(72)
@@ -432,6 +470,8 @@ c Pension exclusion can't be taken with pension credit
       if(pension.gt.0d0.and..not.spec65) then
          penexh=min(pent,6000d0)
          if(d(7).gt.1)penexs=min(pens,6000d0)
+         if(lone.eq.1) penexs=0d0
+         if(lone.eq.2) penexh=0d0
          penexc=penexh+penexs
       endif
       if(spec65) penexc=0d0
@@ -442,10 +482,16 @@ c to a dependent filing a single return (Act 1173 of 2015).
          if(d(68).lt.0) then
             capgn=.5d0*min(m*10d6,d(70)+d(68))
          else
-            capgn=.5d0*min(m*10d6,d(70))+d(68)
+c Half of a gain is exempt, and no part of a loss (AR1000D line 8).
+            capgn=min(d(70),.5d0*min(m*10d6,d(70)))+d(68)
          endif
       else
          capgn = c(6)
+c Before 1987 c(6) holds only half of a long-term loss. The booklets
+c allow up to $3,000 of a net loss. Option 49 may have left one out.
+         if(int(d(101)).lt.1987.and.int(extnd(49)).ne.68.and.
+     &      int(extnd(49)).ne.70) capgn=max(d(68)+d(70),
+     &      -3000d0/merge(2,1,int(d(2)).eq.3.or.int(d(2)).eq.6))
       endif
 
 c Leave taxsim.for's added dividend out of the dependent's
@@ -474,9 +520,27 @@ c including the dependent whether or not there is a Keogh.
 c Line 18B: each spouse's pension, less his or her own $6,000
 c exemption, goes in that spouse's column (status 4)
       if(mst.eq.2) call splitagi(agi,penexh,penexs,d,c,agih,agiw)
+c splitagi takes half of each spouse's self-employment tax out of
+c that column. Arkansas has no such deduction (booklets, list of
+c adjustments) and agi doesn't take it, so put it back.
+      if(mst.eq.2.and..not.halves) then
+         back=.25d0*(c(209)-c(210))
+         if(any(int(d(101)).eq.[2011,2012])) back=.5d0*(c(251)-c(252))
+         agih=agih+back
+         agiw=agiw-back
+c splitagi puts federally taxable Social Security in a column too.
+c Arkansas doesn't tax it and agi leaves it out, so take that back.
+         call penalloc(d,c(79),55,sst,sss)
+         agih=agih-.5d0*(sst-sss)
+         agiw=agiw+.5d0*(sst-sss)
+c The same for unemployment pay, exempt in 2021 (Act 154 of 2021).
+         if(law.eq.2021.and.uisplit) then
+            agih=agih-.5d0*(d(82)-2d0*d(180))
+            agiw=agiw+.5d0*(d(82)-2d0*d(180))
+         endif
+      endif
       call arnet21(d,c,law,armill(d),agi,agih,agiw,stded,xitded,
      &             taxinc,taxinh,taxinw)
-      atcqi=atcqif(taxinc,law)*m
 
 c Tax
 c The low table uses AGI. Only the regular table uses the
@@ -528,6 +592,7 @@ c splitagi shares it equally. The dependent already removed $.001.
       if(d(105).gt.0) bump=bump-.001d0
       call arnet21(d,c,law,0d0,agi-bump,agih-bump/2,agiw-bump/2,
      &                stded,critems,basej,baseh,basew)
+      atcqi=atcqif(taxinc,basej,law)*m
 
 c Keep the schedule rate on actual income for v41.
       n=nrows(law)
@@ -577,8 +642,15 @@ c Separate filing allowed
              taxw=artable(tab(:,:,law),n,law,basew,taxtol)
           endif
           taxcmb=taxh+taxw
-          atcqih=atcqif(taxinh,law)
-          atcqiw=atcqif(taxinw,law)
+c A couple must file a joint return if one spouse's total income is
+c negative (booklets, status 4). That is before the exemption and
+c the adjustments, which splitagi halves. A negative nonprop may be
+c a loss or an adjustment, so it closes no columns.
+          back=.5d0*(d(26)+d(124)+d(62)+c(14)+max(0d0,-d(21)))-bump/2
+          if(.not.halves.and.min(wcent(agih+back+penexh,d),
+     &       wcent(agiw+back+penexs,d)).lt.0d0) taxcmb=1d20
+          atcqih=atcqif(taxinh,baseh,law)
+          atcqiw=atcqif(taxinw,basew,law)
       else
           atcqih=0
           atcqiw=0
@@ -624,6 +696,10 @@ c Additional Tax Credit for Qualified Individuals
 c TA and PE get this wrong, spouse is entitled to atcqiw
       if(spec65) then 
          spec65crd=pcra(law)*d(9)
+         pecrd=pecrd+spec65crd
+      elseif(lone.gt.0.and.d(207-lone).ge.65) then
+c d(205) and d(206) are the ages. The credit is the other spouse's.
+         spec65crd=pcra(law)
          pecrd=pecrd+spec65crd
       else
          spec65crd=0d0

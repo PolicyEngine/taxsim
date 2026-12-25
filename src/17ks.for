@@ -538,7 +538,9 @@ c refund below.
      &        -max(0d0,sum(d(211:215)))
          hhy=wcent(rawhy,d)
          if(int(extnd(88)).gt.0) hhy=wdollar(rawhy,d)
-         pr1=d51+.15d0*d(160)
+c Option 49 at 51 leaves the property tax out here too.
+         pr1=.15d0*d(160)
+         if(int(extnd(49)).ne.51) pr1=pr1+d51
 c K.S.A. 79-4509 caps the combined claim before the reduction.
 c 1997 Session Laws, ch. 41, sec. 17 prints the 1979-96 schedule.
          if(hhy.le.3500d0) then

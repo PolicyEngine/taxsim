@@ -35,7 +35,6 @@ c other values unchanged
      &chd18(2,6,3),chd22(2,7,3)                                       
       logical overcent,overlim
       logical itemize
-      common /dindiv/ original(255)
       double precision hcred,wcred,lcred                                        
       common/xcom/x(55)
       dimension caretab(2,3),ch95(4),chlow(4),chhigh(4),rt14(2014:last)
@@ -191,12 +190,7 @@ c G.S. 105-147(11),(15) use income after the exclusion.
         ag=max(0d0,agi)
         if(law.le.1981) ag=max(0d0,agi-filers*savint)
 c no carryover contributions allowed                                            
-c The federal standard trial clears gifts before the NC election.
         gifts=d(58)+d(59)
-        if(isexe.and..not.ispuf.and.
-     &     (law.eq.1980.or.law.eq.1981.or.law.ge.1986.or.
-     &     int(d(101)).eq.1981))
-     &     gifts=original(58)+original(59)
         char=min(gifts,.15d0*ag)
         proper=d(51)+d(53)+d(56)                                       
         health=d(47)+d(48)+d(49)                                       

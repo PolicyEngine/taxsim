@@ -321,6 +321,9 @@ c Exclude disallowed d(60) from gift before applying the 15% cap.
         endif
        else if (law.le.2017) then
         xitded=max(0.0d0,c(24)-d(50)*c(24)/c(30))             
+c Option 49 left the state tax out of the federal deductions.
+        if((law.eq.2004.or.law.eq.2007).and.
+     &     int(extnd(49)).eq.50) xitded=c(24)
        else if (law.ge.2018) then                                               
         sttax = min(10000.d0/sep,d(51)+d(50)+d(54))                    
         xitded = c(30) - min(d(50),sttax - (d(51)+d(54)))         

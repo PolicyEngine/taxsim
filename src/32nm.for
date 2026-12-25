@@ -467,9 +467,9 @@ c NM itemized deductions
       xitded = 0.
 c A dependent is one filer for the age or blindness test.
       nold = int(min(d(10)+d(9),max(1d0,d(7))))
-c PIT-1 line 8 takes the federal amount. SB 10 (2010 special
+c PIT-1 (1996), line 11 takes the federal amount. SB 10 (2010 special
 c session), sections 7 and 14, starts the exclusion in 2010.
-      if(in(law,1997,2009).and.c(26).gt.0) then
+      if(in(law,1996,2009).and.c(26).gt.0) then
          xitded = c(24)
       elseif(c(26).gt.0) then
 c        calculate federal standard deduction amount
@@ -496,23 +496,17 @@ c        follow NM Line 10 Worksheet
          xline3 = 0.d0
          if(xline2.gt.0.d0) xline3 = xline1 / xline2
          xline4 = min(xline2, 10.d3/sep)
-c SB 10 removes Schedule A income tax. IRC 164(b)(6) first
-c caps SALT in federal 2018, even under a different state law.
-         if(in(law,2010,2017).and.int(d(101)).lt.2018.and.
-     &      wcent(xline2,d).gt.10.d3/sep) then
-c Keep the existing result where Pease requires proration.
-            call peaselimit(int(d(101)),mstsurv(mst),
-     &           wcent(cleanfagi(d,c),d),c(35),cut,cap)
-            if(cut.eq.0.d0) then
-c The 2012 worksheet limits the addback to the excess over
-c the standard deduction saved before the federal election.
-               if(law.ge.2012) fsded = c(177)
-c Leave 2011 unchanged if a standard deduction floor matters.
-               if(law.ne.2011.or.c(24)-xline1.ge.c(177))
-     &            xline4 = xline2
-c Option 49 restores slot 50 after computing Schedule A.
-               if(int(extnd(49)).eq.50) xline4 = 0.d0
-            endif
+c SB 10 (2010) takes out the state tax of Schedule A line 5. IRC
+c 164(b)(6) first caps it in federal 2018, whatever the state law.
+         if(in(law,2010,2017).and.int(d(101)).lt.2018) then
+c c(215) is that line. Option 49 can have left slot 50 out of it.
+            xline4 = max(0.d0,c(215))
+c Worksheet lines 3-5: scale it as IRC 68 cut Schedule A.
+            xline3 = 1.d0
+            if(law.ge.2013.and.c(30).gt.0.d0)
+     &         xline3 = min(1.d0,c(24)/c(30))
+c The worksheets from 2011 stop at the standard deduction.
+            if(law.ge.2011) fsded = max(0.d0,c(177)+extnd(75))
          endif
          xline5 = xline4 * xline3
          xline6 = min(xline4, xline5)
@@ -1315,9 +1309,9 @@ c NMSA 7-2-18.34(A) excludes dependent filers.
 c The child credit uses IRC 152(c) qualifying children.
          nkid=int(d(225))
          if(int(extnd(49)).eq.225) nkid=0
-c 2025 PIT-RC Table 4 includes each top after PIT-1 rounding.
+c PIT-8453 requires whole dollars on PIT-1 for the band test.
          ctcagi=c(2)-.1
-         if(law.eq.2025.and.int(extnd(88)).gt.0)
+         if((law.eq.2024.or.law.eq.2025).and.int(extnd(88)).gt.0)
      &      ctcagi=bandtop(clean,clean,ctca(1,6),1d0,d)
          ctc=aint(tablki(ctca,7,ctcagi,d)*aif23(law))*nkid
 c NMSA 7-2-18.34(G) halves the joint amount after rounding.

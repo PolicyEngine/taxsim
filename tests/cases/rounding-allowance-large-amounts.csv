@@ -5,21 +5,21 @@ taxsimid,year,state,mstat,page,sage,pwages,psemp,pensions,gssi,stcg,ltcg,proptax
 # Row 1, Nebraska 2021, benefits exempt with income up to 44,460. Other income is
 # 22,527.02 + 11,770.67 - 831.5713514925 = 33,466.1186485075. Taxable benefits are 4,500
 # + .85 * (33,466.1186485075 + 8,174.33 - 34,000) = 10,994.3813. AGI 44,460.49999973887 is 44,460.
-# Exempt: taxable 24,716.12, brackets 3,339.26 and 20,035.55 at 2.46%, 3.51% and 5.01%,
-# tax 902.68 less the 142 credit = 760.68. Row 2 has no gain and loss. Row 3 has a cent more
-# of wages: 5% exempt, taxable 35,160.80, tax 1,478.69 - 142 = 1,336.69.
+# Exempt: taxable 24,716.12, brackets 3,340 and 19,990 at 2.46%, 3.51% and 5.01%,
+# tax 903.36 less the 142 credit = 761.36. Row 2 has no gain and loss. Row 3 has a cent more
+# of wages: 5% exempt, taxable 35,160.80, tax 1,480.64 - 142 = 1,338.64.
 1,2021,28,1,70,0,22527.02,11770.67,0,16348.66,-300000000,300000000,0,88,1,2
 2,2021,28,1,70,0,22527.02,11770.67,0,16348.66,0,0,0,88,1,2
 3,2021,28,1,70,0,22527.03,11770.67,0,16348.66,-300000000,300000000,0,88,1,2
 # An exact half dollar still rounds up. AGI is 44,460.50: 33,845.175 + 10,615.325.
-# 5% exempt: taxable 35,179.73, tax 1,479.98 - 142 = 1,337.98.
+# 5% exempt: taxable 35,179.73, tax 1,481.93 - 142 = 1,339.93.
 4,2021,28,1,70,0,15258.13,20000,0,14698.65,-300000000,300000000,0,88,1,2
 # Couple, limit 59,960, AGI 59,960.499999682877. Exempt: taxable 26,659.63, brackets
-# 6,678.52 and 40,071.10, tax 865.63 - 284 = 581.63.
+# 6,660 and 39,990, tax 865.82 - 284 = 581.82.
 5,2021,28,2,70,70,38317.98,5640.11,0,25353.38,-300000000,300000000,0,88,1,2
 # Nebraska 2019, limit 43,000, AGI 43,000.499999473. Exempt: taxable 24,120.46, brackets
-# 3,230.10 and 19,380.60, tax 883.81 - 137 = 746.81. Row 7, a cent more: nothing exempt,
-# taxable 34,500.52, 1,463.81 - 137 = 1,326.81.
+# 3,230 and 19,330, tax 884.57 - 137 = 747.57. Row 7, a cent more: nothing exempt,
+# taxable 34,500.52, 1,465.74 - 137 = 1,328.74.
 6,2019,28,1,70,0,29097.88,3790.36,0,16594.47,-300000000,300000000,0,88,1,2
 7,2019,28,1,70,0,29097.89,3790.36,0,16594.47,-300000000,300000000,0,88,1,2
 # Vermont 1991 property tax credit, household income up to 45,000. Income after
@@ -38,7 +38,7 @@ taxsimid,year,state,mstat,page,sage,pwages,psemp,pensions,gssi,stcg,ltcg,proptax
 # Nebraska 2019: 34,500.38 + .12 + 8,500 = 43,000.50 is 43,001, over the limit. Taxable 34,500.50.
 13,2019,28,1,70,0,0,0,34500.38,10000,-1200000000,1200000000.12,0,88,1,2
 14,2019,28,1,70,0,0,0,34500.38,10000,0,.12,0,88,1,2
-# Nebraska 2021: 33,845.115 + .06 + 10,615.325 = 44,460.50 is 44,461, as in row 4: 1,337.98.
+# Nebraska 2021: 33,845.115 + .06 + 10,615.325 = 44,460.50 is 44,461, as in row 4: 1,339.93.
 15,2021,28,1,70,0,15258.07,20000,0,14698.65,-600000000,600000000.06,0,88,1,2
 16,2021,28,1,70,0,15258.07,20000,0,14698.65,0,.06,0,88,1,2
 # Vermont 1991 and 1994: 45,000.38 + .12 = 45,000.50 is 45,001. No credit.

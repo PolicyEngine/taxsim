@@ -424,9 +424,10 @@ c Keep the federal trial smooth below the itemization floor.
         if(law.eq.2016.and.wcent(taxinc-(c(2)-cleanfagi(d,c)),
      &     d).gt.11720d0) roundsc=.true.
         if(law.ge.1995.and.c(26).gt.0d0) roundsc=tx.gt.0d0
-        if(in(law,1991,1994).and.c(26).gt.0d0.and.sep.eq.2) then
-           if(tx.gt.0d0) roundsc=.true.
-        endif
+c Separate itemizers round to dollars with option 88. Rounding to
+c cents by default would spoil the marginal rate.
+        if(in(law,1991,1994).and.c(26).gt.0d0.and.sep.eq.2.and.
+     &     tx.gt.0d0.and.int(extnd(88)).gt.0) roundsc=.true.
         if(in(law,1991,1994).and.c(26).gt.0d0.and.tx.le.0d0)
      &     roundsc=.false.
         if(roundsc) then

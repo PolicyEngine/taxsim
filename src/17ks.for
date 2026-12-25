@@ -713,6 +713,8 @@ c Line 10, inclusive. Each row starts a five-year period.
 c Lines 11-13. Assume qualifying occupied property, appraised
 c at most $350,000 from 2007. Use tax before itemization trials.
       paid=d51
+c Option 49 at 51 leaves the tax out here too.
+      if(int(extnd(49)).eq.51) paid=0d0
       rent=0d0
       if(law.le.2012) rent=d(160)
       if(whole) then
@@ -888,7 +890,9 @@ c kstax compares this SAFESR amount with the K-40H claim.
 c K-40PT lines 3-12 require age 65 all year (66 at year-end).
 c Include federal EIC and compare cents at the inclusive limit,
 c ignoring the .001 dividend.
-      if(max(d(205),d(206)).ge.66d0.and.d51.gt.0d0) then
+c Option 49 at 51 leaves the property tax out.
+      if(max(d(205),d(206)).ge.66d0.and.d51.gt.0d0.and.
+     &   int(extnd(49)).ne.51) then
          hhy=dnint(100d0*d(159))+dnint(100d0*c(59))
          if(hhy.le.100d0*hyprc(law)) pcred=.75d0*d51
       endif

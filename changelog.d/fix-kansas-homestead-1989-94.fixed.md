@@ -1,1 +1,1 @@
-Kansas homestead refunds for 1989 through 1994 now use the property tax caps, income limits and income reductions for those years.
+Kansas homestead refund, 1989 to 1994: use the property tax caps, income limits and reductions of those years, count the federal earned income credit in household income, and pay no claim under $5.

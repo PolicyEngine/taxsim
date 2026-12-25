@@ -585,15 +585,11 @@ c 1998_S_Min_ATX_0203.pdf#page=9
 c Count the filer even if claimed elsewhere. Drop the .001 dividend
 c from household income when testing the inclusive $13,000 ceiling.
             others=txp+d(8)-1d0
-<<<<<<< 97c56d400bf1a594c4a04e45f3c3fa4e74a2b05f
-            hhy=wcent(d(159),d)
-=======
             if(in(law,1995,1996)) then
                hhy=hycent
             else
-               hhy=dnint(100d0*d(159))/100d0
+               hhy=wcent(d(159),d)
             endif
->>>>>>> 64a0bdf69db503fd09ac1fdb09af8f28d02c77ba
             if(hhy.lt.5000d0) then
                gcred=40d0+30d0*others
             else if(hhy.lt.10000d0) then

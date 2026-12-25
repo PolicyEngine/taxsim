@@ -15,8 +15,9 @@ c adjustment retire just extended as is.
       dimension d(255),c(255)                                           
       double precision lowcrd                                            
       common/uisplitc/uisplit
-      dimension dd(255),cc(255)
-      logical in,uisplit,stepfam,cleanagi,samecode
+      common/newshr/comnew(255)
+      dimension dd(255),cc(255),past(255)
+      logical in,uisplit,stepfam,cleanagi,samecode,later
       integer poverty(2,2005:2015),band(10)
       dimension gap1(2,11),gap2(2,11),gap3(2,11)                                
       dimension ch(1982:1986,2),ded(1977:last),retire(1995:last,2)
@@ -159,8 +160,10 @@ c and refunds count in 1990. Neither is an input. Report zero
 c for the federal deduction in the verbose calculation too.
       iyr=int(d(101))
 c Option 79 can pair Kentucky with another federal year. Correct
-c only the pairs with Kentucky 1987-89, which used the 1985 Code.
-      samecode=law.le.1989.and.(iyr.eq.law.or.
+c the pairs with Kentucky 1987-89, which used the 1985 Code, and
+c those with Kentucky 1977-86 and a later federal year from 1982.
+      later=law.le.1986.and.iyr.gt.law.and.iyr.ge.1982
+      samecode=law.le.1989.and.(iyr.eq.law.or.later.or.
      &         (law.ge.1987.and.in(iyr,1977,1989)))
       mst=int(d(2))
       adjint=0d0
@@ -196,14 +199,49 @@ c would change the Kentucky loss.
          fedtax=0d0
       else if(samecode) then
 c KRS 141.010(8) allows only tax on section 63 taxable income.
-c Leave out minimum tax, c(63) and c(70). c(1) doesn't hold
-c self-employment tax.
-         fedtax=max(0d0,c(1)-c(63)-c(70))
+c Exclude minimum tax and net investment income tax.
+c Self-employment tax is already outside c(1).
+         fedtax=max(0d0,c(1)-c(63)-c(70)-c(173))
       else if(in(law,1987,1989)) then
          fedtax=max(0d0,c(1)-c(175)-c(70))
       else
          fedtax=max(0.0d0,c(1)-c(175)-
      &      max(0.0d0,c(70)-c(28)))
+      endif
+c Only the tax deducted belongs to the later federal year. Take
+c income from Kentucky's year. For 1981 use the 1980 calculation,
+c including its IRA limits. It taxes all interest and excludes
+c $100 of dividends per person instead of pooling the two.
+c The 1981 dividend rule is unverified. See ky-dividend-exclusion.md.
+c Itemized deductions, c(30), and the care credit, c(53), stay
+c with the federal year.
+      if(later) then
+         past=d
+         if(i49.ge.1.and.i49.le.252) past(i49)=0d0
+c From 2003 d(176) lacks the $.001 that law79 takes off.
+         if(iyr.ge.2003) past(176:177)=[past(12),0d0]
+c Law79 counts negative earnings as a negative IRA deduction.
+c Use other income in a slot option 49 will keep.
+         short=min(0d0,past(11)+max(0d0,past(17)+past(211)
+     &             +past(212)+past(214)+past(215)))
+         past(11)=past(11)-short
+         k=merge(23,19,i49.eq.19)
+         past(k)=past(k)+short
+         iyr=merge(1980,law,law.eq.1981)
+         call nlaw(past,iyr)
+         comnew([30,53,215])=c([30,53,215])
+         c=comnew
+c Kentucky 1982-85 used the federal code of December 31, 1981,
+c before Public Law 97-248, section 611, lowered these limits.
+         if(in(law,1982,1985).and.past(82).gt.0d0) then
+            uitop=20000d0
+            if(int(d(2)).eq.2) uitop=25000d0
+            if(int(d(2)).eq.6) uitop=0d0
+            uiky=c(2)-c(78)-c(79)+c(32)+past(82)-uitop
+            uiky=min(past(82),.5d0*max(0d0,uiky))
+            c(2)=c(2)-c(78)+uiky
+            c(78)=uiky
+         endif
       endif
       rt=0.                                                                     
       gapcr=0.d0
@@ -344,6 +382,7 @@ c Deductions
         stded=stded+(min(char*ch(law,1),ch(law,2)))                              
       endif                                                                     
 c Itemized Deduction                                                            
+      iyr=int(d(101))
       cc=c
       if(law.le.2017) then                                                      
 c Remove only the tax included federally. Option 49 can
@@ -367,16 +406,27 @@ c Keep the Kentucky amount for ky740's protected items too.
            xitded=max(0d0,c(30)-sttax)
         endif
         if(law.le.1989)then                                                     
-          child=0                                                               
-          ytest=agi+fedtax                                                      
+c Kentucky deducted the expenses. c(254) is their amount up to
+c earned income. Count children under 15 through 1988 (Public Law
+c 92-178, section 210), up to three. Keep the federal credit, c(53), and the count of all
+c dependents in 1977-78, since the law's first year isn't settled,
+c and for the option 79 pairs whose income isn't corrected above.
+          child=0
+          ytest=agi+fedtax
+          if(samecode.and.law.ge.1979) ytest=wcent(ytest,d)
           if(ytest.le.44600d0) then
-            if(d(8).gt.0..and.d(8).lt.2.) then                            
-              child=min(2400.0d0,c(53))                                    
-            else if(d(8).gt.1.and.d(8).lt.3.) then                        
-              child=min(3600.0d0,c(53))                                    
-            else if(d(8).gt.2.) then                                         
-              child=min(4800.0d0,c(53))                                    
-            endif                                                               
+            nkids=nfedcare(d)
+            if(law.le.1988) nkids=max(nkids,count(d(243:252).gt.0d0
+     &                      .and.d(243:252).lt.15d0))
+            nkids=min(3,nkids)
+            child=c(254)
+            if(mst.eq.3.or.mst.eq.6) child=0
+            if(law.le.1978.or..not.samecode) then
+              nkids=min(3,int(d(8)))
+              child=c(53)
+            endif
+            if(nkids.le.0) child=0
+            child=min(1200d0*(nkids+1),child)
             if(ytest.gt.35000d0)
      &         child=max(0d0,child-(ytest-35000d0)/2d0)
           endif                                                                 

@@ -1078,7 +1078,23 @@ c The 16% credit came after the exemptions and the property credit.
 c Supplement to Wisconsin Tax Bulletin 13, items I.B and I.E:
 c https://www.revenue.wi.gov/WisconsinTaxBulletin/013law.pdf
         statax=max(0d0,tax79-refno)
-        statax=statax-min(.16d0*statax,900d0)
+        cut79=min(.16d0*statax,900d0)
+        if(mst.eq.2.and.wcent(statax,d).gt.5625d0) then
+c Bulletin 13, I.B: each spouse has a separate $900 limit.
+c The sign of gap identifies the older spouse's tax.
+          a79=taxlow-20d0
+          b79=taxhigh-20d0
+          if(merge(d(206),d(205),gap.ge.0d0).ge.65d0) a79=a79-5d0
+          if(merge(d(205),d(206),gap.ge.0d0).ge.65d0) b79=b79-5d0
+c I.E lets spouses put the property or rent credit where it saves
+c most. The split of dependents is open: take them from the lower
+c tax, the smallest reduction that any split gives.
+          small=min(a79,b79)-20d0*d(8)
+          big79=max(a79,b79)
+          cut79=.16d0*min(statax,max(0d0,min(small,5625d0))
+     &                           +min(big79,5625d0))
+        endif
+        statax=statax-cut79
       endif
 
 c Additional Taxes                                                              

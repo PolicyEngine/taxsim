@@ -745,9 +745,10 @@ c Remove both the marker and its share of taxable benefits.
             ssaded=c(79)
          endif
          agi=agi-ssaded
-c Clean AGI already excludes the marker's effect on taxable SS.
-c Restore the exempt share here. nefedcap adjusts its own copy.
-         if(published.and.c(79).gt.0d0) then
+c In 2023 the benefits subtracted above still hold the marker's
+c effect. Restore their share here. The benefits of 2015-21 are
+c clean already, and nefedcap adjusts its own copy.
+         if(law.eq.2023.and.c(79).gt.0d0) then
             ssdec=agidec+ssaded-d(22)
             offset=c(2)-fagi-agimill(int(d(101)))/stflate(d)
             agi=agi+offset*(ssdec/c(79))

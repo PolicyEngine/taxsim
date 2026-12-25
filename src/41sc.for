@@ -411,6 +411,9 @@ c Before the exem table, federal exemptions were not limited.
            if(ify.lt.1987.and.c(68).gt.0d0) child6x=c(83)/c(68)
            if(in(ify,1987,2017)) child6x=exem(ify)
            exemp=depage5(d)*child6x*min(1d0,.25d0*(law-1993))
+c IRC 152(b)(1): from 2005 a filer whom someone else can claim has
+c no dependents, so none is claimable on the federal return.
+           if(d(105).gt.0d0.and.ify.ge.2005) exemp=0d0
         endif
         if(law.ge.2018) exemp = xmp(law)*(d(8)+depage5(d))
         taxinc=max(0.0d0,agi+tx-dedgan+add-exemp-adjust)

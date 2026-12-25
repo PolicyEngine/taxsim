@@ -341,11 +341,9 @@ c federal exemption rules differ.
 c IRC 63(c)(5), (f), (h). Limit the basic amount before age.
          basic=zbrack(1,1987)
          if(nblage.gt.0) basic=zbrack(1,1988)
-c c(37) leaves nonprop out through 1978. It counts as earnings
-c here, as in doc/fed-dependent-fellowship.md.
-         earn=c(37)
-         if(i49.ne.21) earn=earn+max(0d0,d(21))
-         stded=min(basic,max(500d0,earn))+750d0*nblage
+c Nonprop counts as earnings, as in
+c doc/fed-dependent-fellowship.md.
+         stded=min(basic,max(500d0,depearn))+750d0*nblage
       elseif(d(105).gt.0.and.in(law,1987,2007).and..not.near88) then
          stded = min(stded,max(dstded(law),c(37)+dstdadd(law)))                    
       endif                                                                     

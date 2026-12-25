@@ -284,8 +284,11 @@ c Option 49 leaves out its own item.
 
 c Exemptions                                                                    
       if(law.le.2023) then
-         exemps = c(68)                                                       
-         if(mst.eq.4.or.mst.eq.7) exemps = exemps+1                                
+         exemps = c(68)
+         if(mst.eq.4.or.mst.eq.7) exemps = exemps+1
+c K-40 booklets from 2002: a filer claimed by someone else enters 0
+c exemptions, dependents included. Those for 1998-2001 weren't found.
+         if(law.ge.2002.and.d(105).gt.0d0) exemps=0d0
          exemp = exemps*xmp(law)
       elseif(law.ge.2024) then
          exemp=9160d0*d(7)+2320d0*d(8)
@@ -631,8 +634,7 @@ c a percentage of the federal EIC
 
       earncr = 0.
       if(law.ge.1998) earncr = eicr(law) * c(59)
-c K-40 payments through 2012 include both credits in full. A filer
-c claimed by someone else counts only a dependent's exemption.
+c K-40 payments through 2012 include both credits in full.
       if(in(law,1998,2012)) then
          credit=min(statax,chcr+encred)+earncr+fd
          statax=statax-credit
@@ -700,6 +702,13 @@ c The child must also be claimed on the federal return.
      &      kids.gt.0) foodex=c(68)
 c 79-32,271(d) counts no dependent of 18 or older.
          if(law.ge.2013) foodex=max(0d0,foodex-nadult)
+c A filer claimed by someone else enters 0 exemptions from 2002. The
+c 2024 booklet keeps the filer's own and drops only the dependents.
+         if(law.ge.2002.and.d(105).gt.0d0) then
+            foodex=0d0
+            if(law.eq.2024.and.(max(d(205),d(206)).ge.minage.or.
+     &         d(10).gt.0d0)) foodex=1d0
+         endif
       endif
 
       if(law.le.2022) then
@@ -899,8 +908,10 @@ c Exemptions
          if(mst.eq.4.or.mst.eq.7) exemps = exemps+1                                
          exemp = exemps*2250
       elseif(law.ge.2024) then
-c K.S.A. 79-32,121 gives each filer $9,160 even if claimed.
-         exemp=9160d0*txp+2320d0*d(8)
+c K.S.A. 79-32,121 gives each filer $9,160 even if claimed. The K-40
+c allows a claimed filer no dependents.
+         exemp=9160d0*txp
+         if(d(105).eq.0d0) exemp=exemp+2320d0*d(8)
          if(mst.eq.4.or.mst.eq.7) exemp=exemp+2320d0                                
       endif                                                   
 c Taxable Income                                                                
@@ -944,7 +955,6 @@ c Option 49 at 51 leaves the property tax out.
 c Kansas food sales tax refund                                                  
       fd=0.                                                                     
       if(law.le.2024) then              
-         if(d(105).gt.0d0) tested=c(2)
          if(tested.le.30615d0) fd=125d0*foodex
       endif
 

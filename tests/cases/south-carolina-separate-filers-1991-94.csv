@@ -79,3 +79,7 @@ taxsimid,year,state,mstat,page,pwages,proptax,mortgage,idtl,opt1,opt1v,stcg,depx
 51,1993,41,6,40,60000,0,1500,2,51,2,0,0,0,0,0,0,0
 # 46150.50 rounds to 46151. Tax 2908.38.
 52,1993,41,6,40,50000.5,0,1500,2,88,1,0,0,0,0,0,0,0
+# 53-54. Federal 2023 caps the deducted tax at 5000. In 53 property tax fills it, so no state
+# tax is added back. 136156.37 - 5000 - 6436.05 = 124720.32. Tax 8408.23. In 54 it leaves 4000.
+53,2023,41,6,72,136156.37,5218.74,6436.05,2,79,-30,0,1,10,0,0,51,2
+54,2023,41,6,40,100000,1000,6000,2,79,-30,0,0,0,0,0,51,2

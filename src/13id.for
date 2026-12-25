@@ -2,7 +2,7 @@
 c guessed at gr,dstdadd,dstded
       implicit double precision (A-H,O-Z)                                       
       parameter(last=2025,las=1)
-      logical in,idmustfile,near88,dep87
+      logical in,idmustfile,near88,dep87,mustfile
       logical idyears
       common/idworksheet/depearn,idyears
       common/idearly/earlyitems
@@ -463,9 +463,17 @@ c Form 40 exempts blind filers from the Permanent Building Fund.
       bfund=0d0
       gy=hy-d(91)+taxable
       if(idyears.and..not.ispuf) gy=gy-.001d0
-      if(d(10).eq.0) then
-         if(idmustfile(d,c,law,stded,gy)) bfund=10d0
-      endif                                                                     
+      mustfile=.false.
+      if(law.le.1996.or.d(10).eq.0d0)
+     &   mustfile=idmustfile(d,c,law,stded,gy)
+c 1977 Ch. 104 suspended the tax for one year.
+      if(mustfile.and.law.ne.1977.and.d(10).eq.0d0) bfund=10d0
+c Idaho Code 63-3024A. Nonfilers get only personal relief.
+      if(law.le.1996.and..not.mustfile.and.d(105).eq.0d0) then
+         nolder=count(d(205:204+int(d(7))).gt.62d0)
+         gcred=15d0*max(nolder,int(d(9)),int(d(10)))
+     &        +d(9)*merge(5d0,15d0,law.eq.1977)
+      endif
 
       credit = itc+polc+gcred+ctc
       statax = statax+bfund-credit 
@@ -710,11 +718,38 @@ c Idaho Code 63-3030 and 63-3082. Form 40 filing charts.
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       mst=int(d(2))
       if(law.lt.1996) then
-c Retain the historical thresholds and strict comparison.
-         xlim=filing(mst,2300.,3400.,2300.,750.)
-         if(law.eq.1977) xlim=0d0
-         if(law.ge.1981) xlim=xlim+d(9)*1000d0
-         idmustfile=overcent(gy,xlim)
+c Idaho Code 63-3030(a)(1), 1977 Ch. 85 and 1981 Ch. 291.
+c Only unmarried and joint limits increase with age.
+         mst=mstsurv(mst)
+         if(law.lt.1981) then
+            xlim=filing(mst,2350.,3400.,2350.,750.)
+            if(d(3).ne.2d0) xlim=xlim+750d0*d(9)
+            if(mst.eq.5) xlim=2650d0
+         else
+            xlim=filing(mst,3300.,5400.,3300.,1000.)
+            if(d(3).ne.2d0) xlim=xlim+1000d0*d(9)
+            if(mst.eq.5) xlim=4400d0
+         endif
+c Count gains separately from losses, including each spouse.
+         gross=max(0d0,d(85))+max(0d0,d(86))
+     &        +max(0d0,d(17)-d(216))+max(0d0,d(216))
+     &        +sum(max(0d0,d(18:24)))+max(0d0,d(68))+max(0d0,d(70))
+     &        +sum(max(0d0,d(72:79)))+sum(max(0d0,d(211:215)))
+c Federal taxable unemployment and Social Security. Before
+c 1987 c(4) excludes exempt dividends and in 1981 includes
+c interest under the combined exclusion. Use the federal year.
+         iyr=int(d(101))
+         gross=gross+c(78)+c(79)
+         if(iyr.ne.1981) gross=gross+max(0d0,d(14))
+         if(iyr.lt.1987) then
+            gross=gross+c(4)
+         else
+            divoff=merge(0d0,.001d0,ispuf)
+            gross=gross+max(0d0,d(12)-divoff)
+            if(c(79).gt.0d0)
+     &         gross=gross+cleanfagi(d,c)-c(2)+agimill(iyr)
+         endif
+         idmustfile=wcent(gross,d).ge.xlim
          return
       endif
       if(d(105).gt.0d0) then

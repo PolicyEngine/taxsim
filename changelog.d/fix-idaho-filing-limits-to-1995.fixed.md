@@ -1,0 +1,1 @@
+Idaho now uses the 1977 through 1995 gross income filing limits and skips the $10 building fund tax in 1977. Through 1996, people below the filing limit receive only applicable personal grocery credits.

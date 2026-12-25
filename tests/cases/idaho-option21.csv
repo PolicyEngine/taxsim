@@ -1,5 +1,5 @@
 taxsimid,year,state,mstat,page,sage,depx,age1,age2,pwages,charcash,mortgage,opt1,opt1v,opt2,opt2v,mtr,idtl
 # Option 21 leaves Idaho in 1988. 1387.50+.082*(40000-8000-1900-20000)-5 = 2210.70.
 55,1988,13,1,40,0,0,0,0,40000,0,8000,21,1979,51,1,0,2
-# Idaho takes 3000 over 1400. 225+.075*(20000-3000-750-5000)-5 = 1063.75.
+# Idaho takes 3000 over 1400. 225+.075*(20000-3000-750-5000)-15 = 1053.75.
 58,1977,13,6,40,0,0,0,0,20000,0,3000,21,1988,51,1,0,2

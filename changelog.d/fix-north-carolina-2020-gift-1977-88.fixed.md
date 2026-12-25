@@ -1,0 +1,1 @@
+When option 79 pairs federal 2020 with North Carolina law for 1977 through 1988, the state now adds back the cash gift deducted on federal Form 1040 line 10b before calculating its own deductions and credits.

@@ -251,8 +251,9 @@ c limits offset that, so they stay.
             stded=twn(.16*agi,2100.d0/nsep,2800.d0/nsep)
          endif                                                                   
       elseif(idyears.and.law.eq.1979) then
-c Use the 1979 zero bracket, before federal indexing.
-         stded=filing(mst,2300d0,3400d0,2300d0,1700d0)
+c Use the 1979 zero bracket, before federal indexing. A
+c surviving spouse has the joint amount, IRC 63(d)(1)(B).
+         stded=filing(mstd,2300d0,3400d0,2300d0,1700d0)
       elseif(near88) then
 c IRC 63(c) and (f) for 1988. Idaho Code 63-3022(l) lets a
 c taxpayer choose this deduction even after itemizing on the

@@ -1,0 +1,1 @@
+South Carolina's 2025 calculation now adds back federally deducted property tax above $10,000 ($5,000 if married filing separately). For itemizers, it uses the federal standard deduction allowed by the state worksheet when limiting the state tax add-back.

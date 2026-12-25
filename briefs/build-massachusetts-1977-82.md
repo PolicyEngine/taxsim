@@ -235,6 +235,7 @@ Make no full repository copy: read single files with `git show`, add a worktree 
 
 ## Working alone in the cloud
 
+- A new function or subroutine needs its own line in `tools/units.tsv` (its name, a tab, its file). For that you may change that file too.
 - Nobody can answer questions. Push `claude/massachusetts-1977-82` after each finished step, so that nothing is lost, and open the draft pull request as soon as the fix passes its own rows. Correct its description at the end.
 - Push to no other branch, merge nothing, mark nothing ready and write no comments.
 - **Your last message holds at most 1,800 characters:** the pull request's number and head commit, whether every check passed, the counts of returns that end further from the law with the largest amount, and what you left out. Everything else belongs in the description, which doesn't mention reviews, prompts or sessions.

@@ -295,7 +295,7 @@ c dividend adjustment cannot put a nonfiler above the threshold.
       notax=.false.
       if(sep.eq.2) then
          notax=njsepnotax(law,gross)
-      elseif(law.ge.1985) then
+      else
          thres=taxnoa(max(1993,min(law,2001)))
          if(m.eq.2.or.mst.eq.5) then
             if(law.eq.2000) thres=15000d0
@@ -348,6 +348,12 @@ c home value and the municipal effective rate. Neither is an
 c input, so $65 is a proxy for the owner rebate.
          if(d51.gt.0d0) then
             pcred=65d0
+c P.L. 1976 c.47, N.J.S.A. 54A:4-3. A tenant gets $65, or
+c $100 at 65 or older. Without rent, keep $35.
+         else if(d(160).gt.0d0) then
+            pcred=65d0
+            if(d(9).gt.0d0) pcred=100d0
+            pcred=pcred/sep
          else
             pcred=35d0
          endif

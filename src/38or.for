@@ -316,10 +316,8 @@ c income tax (IRC 56) before applying the separate or full cap.
      &   fedtax=fedtax+c(63)
       if(law.ge.1980)fedtax=fedtax+d(34) 
       if(law.ge.1981)fedtax=fedtax+d(42)
-c The tax rebates (economic stimulus payments) from the IRS may reduce          
-c 2008 federal tax subtraction. A federal 2021 return has none.
-      if(law.eq.2008.and.iyr.ne.2021) fedtax =
-     &   max(0.0d0,fedtax - 600*d(7) - 300*d(8))                          
+c Form 40 line 13 uses the federal rebate after the phaseout.
+      if(law.eq.2008) fedtax=max(0d0,fedtax-c(202))
 c 2009-2010 please use Making work pay credit                                   
       fedtax = max(0.0d0,fedtax - c(94))
 c 2020 recovery stimulus credit                                                 

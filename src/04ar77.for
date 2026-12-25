@@ -337,7 +337,8 @@ c      if(law.ge.2018.and.law.le.2019) agi=agi+d(82)
         agi=agi+max((c(14)-7500.),0.0d0)                                   
       endif                  
       if(law.lt.1983) agi=agi+alimon                                            
-      if(law.ge.1989) agi=agi-d(26) 
+c Keep the old treatment before the 1994 move from itemizing.
+      if(in(law,1989,1993)) agi=agi-d(26)
       if(law.eq.1983)agi=agi-min(1000d0,pnsion)                               
       if(law.eq.1984)agi=agi-min(2000d0,pnsion)                          
       if(law.ge.1985.and.law.le.1988)agi=agi-min(6000d0,pendis)
@@ -778,7 +779,7 @@ c The older code does, and that stays. A separate return leaves out
 c the other spouse's income, so it keeps the older credit above.
         if(sep.eq.1.and..not.(older.or.nonp)) then
 c Total income is before the adjustments that agi takes.
-           back=2d0*d(26)+d(124)+d(62)+c(14)-armill(d)
+           back=d(26)+d(124)+d(62)+c(14)-armill(d)
            pay(1)=0d0
            pay(2)=0d0
            if(mst.eq.2.and.agi.gt.0) then
@@ -1466,9 +1467,9 @@ c may give up itemizing for the table. For 1993-97 no text on that
 c choice was read.
       if(law.ge.1993.and.penexc.gt.0d0.and..not.older) statax=1d20
 c Income from all sources, taxed or not, must fall within the
-c table (Ark. Code 26-51-301(g)). AGI above subtracts d(26) twice.
+c table (Ark. Code 26-51-301(g)).
       if(in(law,2003,2020).and..not.older) then
-         total=rawagi+d(91)+2d0*d(26)+d(124)+d(62)+c(14)
+         total=rawagi+d(91)+d(26)+d(124)+d(62)+c(14)
          if(.not.in(law,2018,2019)) total=total+d(82)
          if(c(6).gt.0) total=total+max(0d0,d(68)+d(70)-capgn)
          total=wcent(total-armill(d),d)

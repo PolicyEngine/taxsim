@@ -13,6 +13,8 @@
       common/msoption/saved49
       common/idearly/earlyitems
       logical specitem,preferstd,in
+      common/mtrstep/fdiff,mtr
+      common/idround/resid(0:4,0:1)
       logical idyears
       common/idworksheet/depearn,idyears
       namelist/tcalcnml/tax,taxstd,specitem
@@ -21,6 +23,8 @@ c nlaw has refreshed c even when no state calculation runs.
       specitem=.false.
       if(d(2).eq.0.) return
 
+c A probe can enter a trial skipped by this return's base pass.
+      if(fdiff.eq.0d0) resid=0d0
       i51=int(extnd(51))
       d51=d(51)
 c Use the same qualifying return for both itemization trials.

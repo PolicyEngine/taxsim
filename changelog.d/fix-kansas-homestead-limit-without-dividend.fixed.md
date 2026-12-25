@@ -1,0 +1,1 @@
+Kansas homestead refund income limits now count the federal earned income credit without the extra dividend TAXSIM uses to calculate marginal rates. This can reduce or eliminate a refund just above a limit.

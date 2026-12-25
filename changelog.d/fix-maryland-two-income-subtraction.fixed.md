@@ -1,1 +1,1 @@
-Maryland now uses each spouse's own taxable Social Security and pension exclusion when calculating the two-income subtraction from 1993. From 2022, it also stops deducting those amounts and child care expenses twice in that calculation.
+Maryland from 1993: the two-income subtraction still takes half of a couple's taxable Social Security and child care expenses off each spouse's income.

@@ -157,11 +157,16 @@ c Remove the marker from both gross and taxable dividends.
         grossmill=0d0
         if(.not.ispuf.and.d(12).ne.0d0)
      &     grossmill=.001d0/stflate(d)
+c With option 49 at 12, dividends stay out of NC income as well.
+        if(int(extnd(49)).eq.12) grossmill=d(12)
         restored=divexc(d,c,iexyr)-grossmill+bump
         agi=agi+max(0.0d0,c(5)-c(6))+
      &   max(0.0d0,restored)+(d(82)-c(78))
-        if(law.ge.1983.and.law.le.1986)agi=agi+c(32)                       
       endif                                                                     
+c G.S. 105-141.3 takes only expenses of earning the income off
+c gross income, not the federal deduction for two earners, 1982-86.
+      if(law.ge.1980.and.law.le.1988.and.
+     &   in(int(d(101)),1982,1986)) agi=agi+c(32)
       if(law.ge.1989) then                                                      
         agi=agi-d(22)                                                        
 c        agi=max(0.0d0,agi-min(d(20)+d(72),0.0d0,d(9)*2000.))          

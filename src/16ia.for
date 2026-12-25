@@ -36,7 +36,7 @@
       dimension alt1(7),alt2(7),rat(1985:2022)                                  
       dimension d(255),c(255),stnd(1977:2022,3)                         
      &,exy(1977:2022,2),ssbp(2007:2013),pen(1995:2022)                          
-      dimension aif92(1992:2012),aif13(2013:2022),exyr(1998:2022)               
+      dimension exyr(1998:2022)
       dimension dedbf(2019:2022)
       dimension v(255),cc(255)
       data dedbf/2*.25d0,.5d0,.75d0/
@@ -45,13 +45,6 @@
       dimension qbifrac(2019:2024)
       data qbifrac/.25,.25,.5,.75,.75,.75/
       data exyr/21*.0898,3*.0853,.0853d0/                                               
-      data aif13/1.0d0,1.0168d0,1.033d0,1.0376d0,1.046d0,1.067d0,               
-     & 3*1.0d0,1.d0 /                                                                
-      data aif92/                                                               
-     &       1.0525d0, 1.0845d0, 1.118d0,  1.147d0 , 1.1795d0,                  
-     &       1.212d0 , 1.2450d0, 1.266d0,  1.2895d0, 1.3295d0,                  
-     &       1.373d0 , 1.3950d0, 1.427d0,  1.4595d0, 1.5050d0,                  
-     &       1.564d0 , 1.5995d0, 1.668d0,2*1.6955d0, 1.7365d0/                  
       data ssbp /   2*.68d0,  .57d0,   .55d0, .67d0, .77d0, .89d0/              
       data pen /    3*3000.0d0,3*5000.0d0,21*6000.0d0,6000.d0/                          
       data alt1 /   26000.0d0,  35000.0d0,  17500.0d0,2*26000.0d0,              
@@ -133,12 +126,8 @@ c indexing is contingent on a general fund surplus.
       nkid=int(d(8))                                                         
       if(mst.eq.3.or.mst.eq.6) sep = 2                                          
       nfile = int(filing(mst,1.,2.,3.,2.))                                      
-      phas92=100000.d0/sep                                                      
-      if(law.ge.1992.and.law.le.2012)phas92=100000.*aif92(law)/sep              
 c IA 104 uses the joint itemized limit for a surviving spouse.
       mlimit=mstsurv(mst)
-      if(law.ge.2013.and.law.le.2017)
-     & phas92 = aif13(law)*250000*filing(mlimit,1.,1.2,1.1,.6)
       if(law.eq.2018)
      & phas92=filing(mlimit,266700.,320000.,293350.,160000.)
 c Iowa Code 422.7 starts from federal AGI. Keep the IRC 164(f)
@@ -244,17 +233,14 @@ c charitable contribution deduction for non-itemizers
 c Itemized Deduct                                                               
       xitded=max(0.0d0,c(30)-d(50))
       cut=0d0
-c Form 41-104 applies when federal AGI is over the limit.
-      if(c(2).gt.phas92.and.(law.ge.1991.and.law.le.2017).and.
-     & c(26).gt.0.) then                                                   
-       cut=c(34)
-c Iowa rule 701-41.11. Allocate the federal reduction to
-c income tax after removing protected Schedule A deductions.
-       protect=c(20)+c(236)+max(0d0,d(61)-.1d0*agi)
-       xlin3=c(24)-protect
-       xlin5=c(30)-protect
-       if(xlin5.gt.0)xitded = max(0.d0,c(24)-d(50)*xlin3/xlin5)         
-      endif                                                                     
+c Iowa rule 701-41.11 (1991-2017) applies the federal cut, c(34), in
+c the years federal law has one, also after a federal standard
+c deduction. c(30) and c(35) hold all deductions and those subject
+c to the cut on either return. Iowa income tax bears its share.
+      if(in(law,1991,2017).and.c(34).gt.0d0) then
+         cut=c(34)
+         xitded=max(0d0,c(30)-cut-d(50)*(1d0-cut/c(35)))
+      endif
       if(law.le.1985)xitded = xitded+min(.05*d(65),100.*d(7))             
       if(law.le.2017.and.c(235).gt.0d0)
      &   xitded=max(0d0,xitded-c(235))

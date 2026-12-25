@@ -1,0 +1,1 @@
+Iowa 1992–2017: the federal cut to itemized deductions also applies to filers who take the federal standard deduction and itemize for Iowa. The cut uses the federal year's income limit and the deductions that federal law cuts.

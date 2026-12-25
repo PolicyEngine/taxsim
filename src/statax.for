@@ -39,21 +39,26 @@ c DO NOT FORGET TO UPDATE parameter(lastat) EVERY YEAR
                                                                                   
 c State credits use property tax in the same year's dollars as
 c income and rent, even on the federal standard deduction trial.
+      saved51=d51
       ds=d
+      call omit49(ds)
+c Montana counts original household income for its credit.
+      if(id.eq.27) ds(159)=d(159)
+      s(1)=ds(159)
+      s(2)=ds(160)
       coms=c
-      if(id.eq.50) call wischedi(d,coms)
+      if(id.eq.50) call wischedi(ds,coms)
       if(lawyr.gt.lastat) then 
-         saved51=d51
-         d51=saved51/flate
+         d51=d51/flate
          do i=11,99                                                            
-            ds(i) = d(i)/flate                                                  
-            ds(i+100) = d(i+100)/flate                                          
+            ds(i) = ds(i)/flate
+            ds(i+100) = ds(i+100)/flate
          enddo
 c Keep business income and the spouse share of d(17) together.
 c GA, ME, MD and MI convert these inputs in their worksheets.
          if(.not.any(id.eq.[11,20,21,23])) then
-            ds(211:216)=d(211:216)/flate
-            ds(224)=d(224)/flate
+            ds(211:216)=ds(211:216)/flate
+            ds(224)=ds(224)/flate
          endif
          coms=coms/flate
 c Keep the itemizer flag, exemption count (68), child counts,
@@ -176,7 +181,7 @@ c change law to lawyr for updated states
       case default
       stax=0.d0
       end select
-      if(lawyr.gt.lastat) d51=saved51
+      d51=saved51
       c(74) = stax*flate
       bracket=s(12)
       do i=1,25

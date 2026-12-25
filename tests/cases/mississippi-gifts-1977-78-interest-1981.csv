@@ -73,10 +73,9 @@ taxsimid,year,state,mstat,page,sage,depx,age1,pwages,swages,psemp,dividends,intr
 51,1978,25,1,40,0,0,0,20000,0,0,0,0,0,0,0,0,3999.99,0,6000,2,58,0,0,0,0,0
 52,1978,25,1,40,0,0,0,20000,0,0,0,0,0,0,0,0,4000,0,6000,2,58,0,0,0,0,0
 53,1978,25,1,40,0,0,0,20000,0,0,0,0,0,0,0,0,4000.01,0,6000,2,58,0,0,0,0,0
-# Rows 54-60: with option 49 the state can't tell what the federal
-# return left out, so main's amount stays. In rows 54 and 55 that is
-# also right if the gift counts: 1.04 T = 250, T = 240.38. In row 58
-# the interest counts once: 20500 - 2300 - 6000 = 12200, so 438.
+# Rows 54-56 omit the gift. The 1978 calculation gives 170 / 1.04
+# = 163.46. Row 58 omits interest, leaving 20000 - 8300 = 11700.
+# Tax is 150 + .04 * 6700 = 418.
 54,1978,25,1,40,0,0,0,20000,0,0,0,0,0,0,0,0,2000,0,6000,2,0,49,58,0,0,0
 55,1978,25,1,40,0,0,0,20000,0,0,0,0,0,0,0,0,2000,0,6000,2,0,49,58,88,1,0
 56,1978,25,1,40,0,0,0,20000,0,0,0,0,0,0,0,0,0,2000,6000,2,0,49,59,0,0,0

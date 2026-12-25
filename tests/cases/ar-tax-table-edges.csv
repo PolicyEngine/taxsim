@@ -13,7 +13,7 @@ taxsimid,year,state,mstat,page,sage,depx,pwages,swages,dividends,proptax,stcg,lt
 13,2025,4,6,40,0,0,8069,0,0,0,0,0,2,88,1,0,0
 14,2025,4,6,40,0,0,8070,0,0,0,0,0,2,88,1,0,0
 # $6,299.50 rounds to $6,300. Keep real mills, remove the dividend marker
-# once, and allow for cancellation at the half dollar. Option 49 restores d(12).
+# once, and allow for cancellation at the half dollar. Row 24 omits .04, leaving 6299.46.
 20,2021,4,6,40,0,0,8499.49,0,0,0,0,0,2,88,1,0,0
 21,2021,4,6,40,0,0,8499.499,0,0,0,0,0,2,88,1,0,0
 22,2021,4,6,40,0,0,8499.5,0,0,0,0,0,2,88,1,0,0

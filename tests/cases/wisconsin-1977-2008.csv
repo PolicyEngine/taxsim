@@ -316,10 +316,8 @@ taxsimid,year,state,mstat,page,sage,depx,age1,pwages,swages,psemp,ssemp,ltcg,mor
 221,2012,50,1,40,0,0,0,50000,0,0,0,0,20000,2,79,-28,55,88,1
 222,2009,50,1,40,0,0,0,50000,0,0,0,0,20000,2,79,-25,55,0,0
 223,2009,50,1,40,0,0,0,50000,0,0,0,0,20000,2,79,-25,55,88,1
-# Option 49 with the slot itself. The federal pass has no such tax, so
-# nothing is taken out. The school property tax credit stays: 10% of the
-# tax, at most 99. 5000 of property tax (51) saves 99/5000 = 1.98%, and a
-# cent more saves 10%. The other slots change nothing. 54 is a control.
+# Option 49 removes property tax from both returns. Increasing it
+# earns no school property tax credit. Slot 54 is a control.
 224,1984,50,1,40,0,0,0,50000,0,0,0,0,20000,2,49,51,51,52,5000
 225,1970,50,1,40,0,0,0,50000,0,0,0,0,20000,2,79,14,51,49,51
 226,1990,50,1,40,0,0,0,50000,0,0,0,0,20000,2,79,-6,51,49,51

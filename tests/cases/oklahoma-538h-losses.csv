@@ -5,7 +5,7 @@ taxsimid,year,state,mstat,page,sage,otherprop,gssi,transfers,proptax,pbusinc,sbu
 # At $12,000, Form 538-H allows min($200, $1,000 - $120).
 3,2024,37,1,66,0,-15000,12000,0,1000,0,0,0,0,2,0,0
 4,2024,37,1,66,0,-15000,12000,0,1000,0,0,0,0,2,88,1
-# Form 538-H counts transfers. $12,000 + $5,000 exceeds the limit.
+# With transfers omitted, $12,000 qualifies for $200 relief.
 5,2024,37,1,66,0,0,12000,5000,1000,0,0,0,0,2,49,41
 # Form 538-H line 12 counts only profit. $8,000 + $10,000 = $18,000.
 6,2024,37,2,66,66,0,8000,0,1000,10000,-10000,0,0,2,0,0

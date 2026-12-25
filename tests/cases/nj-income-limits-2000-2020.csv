@@ -95,7 +95,7 @@ taxsimid,year,state,mstat,page,sage,depx,age1,age2,dividends,pwages,psemp,pbusin
 # Rows 82-83: the $3,000 test had the same words before 2005 (P.L.2005, c.130, sec. 2). Row 82: 7,000 of earnings, no exclusion, tax on 35,000 = 542.50. Row 83: business losses and profits of 4,000 net to nothing, so 15,000 of the interest is excluded: 1.4% x 13,000 = 182.
 82,2004,31,1,66,0,0,0,0,0,2000,5000,0,30000,0,0,0,0,0,0,0,0,0,0,2
 83,2004,31,1,66,0,0,0,0,0,0,-4000,4000,30000,0,0,0,0,0,0,0,0,0,0,2
-# Rows 84-90: TAXSIM's $.001 dividend can't decide between two cents. Rows 84-87: taxable income 66,100.01 - 2,500 - 18% x 20,000.03 = 60,000.0046 rounds to 60,000.00: 1,050 - 10% x 600 = 990. Option 49 at 12 takes dividends off the federal return only.
+# Rows 84-90: TAXSIM's $.001 dividend can't decide between two cents. Rows 84-87: taxable income 66,100.01 - 2,500 - 18% x 20,000.03 = 60,000.0046 rounds to 60,000.00: 1,050 - 10% x 600 = 990. Option 49 at 12 takes dividends off both returns.
 84,2018,31,1,35,0,1,5,0,0,66100.01,0,0,0,0,0,0,0,20000.03,3000,0,0,0,0,2
 85,2018,31,1,35,0,1,5,0,0,66100.01,0,0,0,0,0,0,0,20000.03,3000,49,12,0,0,2
 86,2018,31,1,35,0,1,5,0,0,66100.01,0,0,0,0,0,0,0,20000.03,3000,49,12,88,1,2

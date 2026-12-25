@@ -66,7 +66,7 @@ taxsimid,year,state,mstat,page,sage,depx,pwages,psemp,ssemp,intrec,dividends,gss
 # property credit: 3 x $40 + 5% x $3,210. $1 less of gssi allows $200.
 48,2024,37,1,66,0,2,8000.49,0,0,0,0,790.49,0,0,0,0,0,1000,2,88,1,0,0,0
 49,2024,37,1,66,0,2,8000.49,0,0,0,0,789.49,0,0,0,0,0,1000,2,88,1,0,0,0
-# Without the $.001 dividend marker, $0.499 rounds to zero with option 49.
+# Omitting dividends leaves $0.25 of interest, rounded to zero.
 50,2024,37,1,66,0,0,0,0,0,0.25,0.249,6000,6000,0,0,0,0,1000,2,88,1,49,12,0
 # Through 2012 the total is rounded: $12,000.00, then $12,000.98.
 51,2012,37,1,66,0,0,0,0,0,0,0,6000.5,5999.5,0,0,0,0,1000,2,88,1,0,0,0
@@ -92,6 +92,6 @@ taxsimid,year,state,mstat,page,sage,depx,pwages,psemp,ssemp,intrec,dividends,gss
 62,2013,37,1,66,0,2,8000.49,0,0,3500,0,500.49,0,0,0,0,0,1000,2,88,1,79,11,0
 # 2015 federal EIC $0. $12,000.98 gives $12,001. -$120 - $160.50.
 63,2015,37,1,66,0,2,8000.49,0,0,3500,0,500.49,0,0,0,0,0,1000,2,88,1,79,9,0
-# Option 49 omits dividends federally. $12,000.004 is $12,000.00
+# Option 49 omits dividends on both returns. $12,000.004 is $12,000.00
 # without the marker. -$40 - $200 = -$240 in default mode.
 64,2024,37,1,66,0,0,0,0,0,0,0,6000.004,6000,0,0,0,0,1000,2,49,12,0,0,0

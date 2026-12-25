@@ -1,5 +1,6 @@
 taxsimid,year,state,mstat,page,sage,pwages,proptax,mortgage,otheritem,pensions,gssi,idtl,opt1,opt1v,opt2,opt2v,mtr
-# rev240-r7 P1: IT-214 household income ($19,000 > $18,000) disqualifies credit; IT-196 preserves full real estate tax and otheritem (impairment-related work expenses) under NY IT-201 tax table.
+# Household income of $19,000 bars IT-214. Option 49 removes otheritem
+# from IT-196, leaving the same $9,000 deduction in rows 870002-870005.
 870001,2024,33,1,70,0,17000,1975,7000,0,0,2000,2,49,66,30,1,0
 870002,2024,33,1,70,0,17000,1975,7025,2575,0,2000,2,49,66,30,1,0
 870003,2024,33,1,70,0,17000,1975,7025,2500,0,2000,2,49,66,30,1,0

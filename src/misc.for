@@ -2018,3 +2018,31 @@ c differences are noise that could move a rate that ends in a five.
       if(r(2).gt.min(r(1),r(3)).and.r(2).lt.max(r(1),r(3)).and.
      &   abs(r(2)-r(1)).lt.abs(r(2)-r(3))) centrate=r(1)
       end
+
+      subroutine omit49(d)
+c nlaw restores the omitted amount. Remove it from the state
+c copy before computing deductions or converting to 2025 dollars.
+      implicit double precision(a-h,o-z)
+      dimension d(255)
+      logical isexe,agevars,depvars,ispuf
+      common/comexe/isexe,agevars,depvars,ispuf
+      common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
+     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
+      common/data51/paid
+      i=int(extnd(49))
+c A spouse component leaves the federal total intact.
+      if(i.eq.85.or.i.eq.86.or.i.eq.216) return
+      if(.not.(any(i.eq.[160,176,224]).or.(i.ge.11.and.i.le.99).or.
+     &   (i.ge.211.and.i.le.215))) return
+      d(i)=0d0
+      if(i.eq.11) d(85:86)=0d0
+      if(i.eq.17) d(216)=0d0
+      if(i.eq.12) then
+c Match zero CSV dividends. States strip the marker themselves.
+         if(.not.ispuf) d(12)=.001d0
+         d(176:177)=0d0
+      endif
+      if(i.eq.82) d(180)=0d0
+      if(i.eq.51) paid=0d0
+      if(i.ne.160) d(159)=hhincome(d)
+      end

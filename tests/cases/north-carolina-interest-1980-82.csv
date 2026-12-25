@@ -102,8 +102,8 @@ taxsimid,year,state,mstat,page,sage,pwages,swages,dividends,intrec,idtl,opt1,opt
 79,1981,34,1,40,0,9900,0,0,100,2,79,5,88,1,0,0
 # 20000-2750 and 10000-1650. 480+.07*7250 + 381-20 = 1348.50.
 80,1981,34,2,40,40,19950,9950,0,100,2,79,5,0,0,0,0
-# 81-82. The federal return takes the standard deduction. The state then leaves the gifts out, as before.
-# 81. 480+.07*(15000-550-1100-10000) = 714.50.
+# 81-82. The federal return takes the standard deduction. NC counts the gift in 1980. 82. The gifts are below both standard deductions.
+# 81. 1100 < .15*15000. 480+.07*(15000-1100-1100-10000) = 676.
 81,1987,34,1,40,0,15000,0,0,100,2,79,-7,0,0,1100,0
 # 82. Higher earner: 480+.07*(15000-550-2200-10000)-15 = 622.50.
 82,1981,34,2,40,40,14950,0,0,100,2,79,5,0,0,560.02,0

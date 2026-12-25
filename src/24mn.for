@@ -2233,12 +2233,20 @@ c Dependent exemptions are r40 each.
       else if(law.ge.1987) then                                                 
         gcred=0.                                                                
       endif                                                                     
-c Preserve the old treatment of filers claimed as dependents.
-      hcred=0d0
-      if(in(law,1978,1984).and.d(105).eq.1d0) then
-         if(d(85).le.50.and.d(86).le.50.and.sep.eq.1.and.
-     &      d(8).ge.1.and.c(2).le.25000d0) hcred=50d0
-      endif
+c homemaker credit                                                              
+c credit for homemakers with at least one dependent                             
+      hcred=0.                                                                  
+      if(law.ge.1978.and.law.le.1984) then                                      
+        hcred=50.                                                               
+        if(txp.eq.1) then                                                       
+          if(d(11).gt.50.or.d(17).gt.0)hcred=0.                           
+        endif                                                                   
+        if(d(85).gt.50.or.d(86).gt.50)hcred=0.                            
+        if(mst.eq.3.or.mst.eq.6)hcred=0.                                        
+        if(d(8).lt.1)hcred=0.                                                
+        if(c(2).gt.(25000.d0/sep))hcred=0.                                 
+        if(d(105).lt.1.d0) hcred = 0.d0                                      
+      endif                                                                     
 c residential energy credit                                                     
       encred=0.                                                                 
       if(law.ge.1979.and.law.le.1984)encred=.7*d(38)                         
@@ -2261,7 +2269,10 @@ c Minn. Stat. 290.091. Through 1984 add a share of federal
 c minimum tax. Leave 1978-79 and unresolved preferences alone.
       if(law.eq.1977.or.in(law,1980,1984)) then
          if(in(ifed,1977,1982)) then
-            if(law.eq.1982.or.(c(35).eq.0d0.and.
+c The 1982 preference leaves out gifts over 30% of income
+c (290.091, clause 5). Keep the old result for those returns.
+            if((law.eq.1982.and.(c(35).eq.0d0.or.
+     &          c(23).le..3d0*max(0d0,c(2)))).or.(c(35).eq.0d0.and.
      &          (law.eq.1977.or.c(7).eq.0d0)))
      &         almtax=.4d0*(c(63)+c(70))
          else if(in(ifed,1983,1986).and.law.ge.1983) then
@@ -2280,7 +2291,8 @@ c treatment of 1985-86 interest would decide the deduction.
          altbase=fagi
          if(in(ifed,1983,1986)) then
 c Form 6251 preferences already reflect net losses and option 49.
-            altbase=altbase+c(36)
+c A preference item can't be negative.
+            altbase=altbase+max(0d0,c(36))
          else if(in(ifed,1977,1982)) then
             altbase=altbase+c(7)
          else if(ifed.ge.1987) then
@@ -2316,7 +2328,7 @@ c The 2000 exemptions are the original federal amounts.
       endif
       if(law.le.1998.and.almtax.gt.0d0) then
 c Nonrefundable credits cannot offset the excess tax.
-         if(law.ge.1985) credit=min(credit,statax)
+         credit=min(credit,statax)
          amt=almtax
          statax=statax+amt
          taxbc=statax
@@ -2673,34 +2685,6 @@ c 1989 1Sp c 1 art 10 s 17 and 2016 M1CD line 7
                endif
             endif
          endif
-      endif
-
-c Minn. Stat. 290.06 subd. 3e. The child must be 12 or younger, or
-c under 15 in 1984. Without ages, depx alone cannot show that.
-      if(in(law,1978,1984).and.txp.gt.0.and.sep.eq.1.and.d(3).ne.2
-     &   .and.agevars.and.d(8).ge.1) then
-         if(ndeplt(merge(15,13,law.eq.1984),d).gt.0.and.
-     &      wcent(cleanfagi(d,c),d).le.25000d0) then
-c Use current earnings so the marginal pass can end eligibility.
-c d(17) includes both spouses. d(216) is the spouse's share.
-            if(d(85).eq.0.and.d(17).eq.d(216).and.
-     &         d(211).eq.0.and.d(212).eq.0) hcred=50d0
-            if(txp.eq.2.and.d(86).eq.0.and.d(216).eq.0.and.
-     &         d(214).eq.0.and.d(215).eq.0) hcred=50d0
-         endif
-c The low-income credit fills only the remaining shortfall.
-         hcred=max(0d0,hcred-crlow)
-c In 1984 a family may claim this or the refundable care credit,
-c not both (Laws 1984 ch. 514 art. 2 sec. 11). Take the larger.
-         if(law.eq.1984) then
-            hcred=min(hcred,max(0d0,statax-credit))
-            if(hcred.gt.chcr) then
-               chcr=0d0
-            else
-               hcred=0d0
-            endif
-         endif
-         credit=credit+hcred
       endif
 
 c pcred calculation removed per mrh pointing out it isn't on M1 form.                                                            

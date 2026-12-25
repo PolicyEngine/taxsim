@@ -1,1 +1,1 @@
-TAXSIM now includes Minnesota minimum tax on more returns from 1977 through 1998. This can raise state tax for people with large capital gains, large itemized deductions, or many dependents.
+Minnesota 1977 and 1982-98, except 1993: TAXSIM now charges the state's minimum tax. State tax goes up for some people with large capital gains, large itemized deductions or many dependents.

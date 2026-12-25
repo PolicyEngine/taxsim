@@ -1,0 +1,9 @@
+taxsimid,year,state,mstat,page,pwages,psemp,pbusinc,intrec,scorp,idtl,opt1,opt1v,opt2,opt2v
+# Option 49 at 213 leaves S corporation income out of the 3000 earnings test for the other retirement income exclusion too. Each return owes what the same return without that income owes.
+1,2020,31,1,66,0,0,-3000,42000,5000,2,49,213,0,0
+2,2020,31,1,66,0,0,-3000,42000,0,2,0,0,0,0
+3,2020,31,1,66,0,0,-3000,42000,5000,2,49,213,88,1
+4,2018,31,1,66,1000,-3000,-3000,95000,5000,2,49,213,0,0
+5,2018,31,1,66,1000,-3000,-3000,95000,0,2,0,0,0,0
+# With the income counted, 5000 is over the limit.
+6,2020,31,1,66,0,0,-3000,42000,5000,2,0,0,0,0

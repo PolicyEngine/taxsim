@@ -345,10 +345,13 @@ c federal year's. Before federal 1989 keep the state year's amount.
               full = exem(iyr)
               addback = max(0d0,full-2000d0)
               exemp = exn*addback
-              if(exn*full.gt.c(83)) exemp = addback*c(83)/full
+c The 1990 law has no cut. Option 14 at 1 claims no exemption.
+              if(exn*full.gt.c(83).and.(law.gt.1990.or.
+     &           extnd(14).eq.1d0)) exemp = addback*c(83)/full
 c At step 50 the worksheet rounds each federal exemption.
 c Apply the statutory fraction to inflation before that rounding.
-              if(int(extnd(88)).eq.1.and.in(iyr,2007,2009)) then
+              if(law.gt.1990.and.int(extnd(88)).eq.1.and.
+     &           in(iyr,2007,2009)) then
                  share=2d0/3d0
                  if(iyr.eq.2007) share=1d0/3d0
                  if(c(83).eq.exn*anint(full*share))

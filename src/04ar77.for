@@ -237,8 +237,8 @@ c credit starts in 1989. The pcr array starts in 1987.
       statw=0.d0
       if(mst.eq.3.or.mst.eq.6) sep =2                                           
 c The CSV reader turns a surviving spouse with a child into a head.
-c The 2003-06 booklets put surviving spouses in the joint column of
-c the low income table. Act 195 of 2007 puts them with heads.
+c Act 195 of 2007 puts surviving spouses with heads in the low
+c income table. The law of 2003-06 gives them no table (see below).
       widow=mst.eq.5.or.(isexe.and.mst.eq.4.and.x(4).eq.5d0)
 c These keep the older low income table result: couples through 1997,
 c since look taxes a joint standard filer as two equal halves there
@@ -828,8 +828,6 @@ c Whole cents, so the last cent of a row has the same slope.
       regtax=statax
       statax=1d20
       agi=wcent(agi-armill(d),d)
-      msave=mst
-      if(widow.and.in(law,2003,2006)) mst=5
 c low income tax table before 1991                                              
       if(law.le.1990)then                                                       
           if(mst.eq.1.and.agi.le.3100.) then                                    
@@ -1470,8 +1468,7 @@ c Income from all sources, taxed or not, must fall within the
 c table (Ark. Code 26-51-301(g), new in Act 195 of 2007). For
 c 2003-06 only the booklets have that rule. Act 328 of 1997 opens
 c the table by gross income (arinc), without Social Security and
-c unemployment pay. It doesn't name surviving spouses. The
-c booklets give them the table, so their rule stays for them.
+c unemployment pay.
       if(in(law,2003,2020).and..not.older) then
          total=rawagi+d(91)+d(26)+d(124)+d(62)+c(14)
          if(.not.in(law,2018,2019)) total=total+d(82)
@@ -1479,11 +1476,16 @@ c booklets give them the table, so their rule stays for them.
          total=wcent(total-armill(d),d)
          iend=2*isize-1
          if(isize.gt.1.and.d(8).le.1) iend=iend-1
-         if(law.le.2006.and..not.widow) total=min(total,wcent(arinc,d))
+         if(law.le.2006) total=min(total,wcent(arinc,d))
          if(total.gt.tabend(iend,law)) statax=1d20
       endif
+c Ark. Code 26-51-301 through 2006 opens the table to single people,
+c couples filing jointly and heads. "All other persons" pay the
+c regular rates (f)(2). Its heads are those of IRC 2(b), which leaves
+c out surviving spouses. The 2003-06 booklets put them in the
+c couples' column. The act decides.
+      if(widow.and.in(law,2003,2006)) statax=1d20
       agi=rawagi
-      mst=msave
 c The 2003 and 2004 table instructions add the 3% surcharge.
 c Filers may use the regular table (booklets, 1997-2020).
       if(in(law,2003,2004)) statax=1.03d0*statax

@@ -173,7 +173,6 @@ c The qualifying return already removed the mill before nlaw.
 c Separate filers with dependents retain the separate rate schedule.
       if(law.eq.2020.and.d(3).eq.2d0) mst=6
       retoth=0d0
-      tie=0d0
       penex=0d0
       if(mst.eq.3.or.mst.eq.6) sep=2
       m=1
@@ -235,29 +234,12 @@ c Retirement Income Exclusion
 c Other income up to the unused cap, 54A:6-15(a); NJ-1040 Worksheet D
       if(max(d(205),d(206)).ge.62d0) then
          pension=d(20)+d(72)
-         eligible=pension
-c From 2017 only the qualifying spouse's pension counts.
-         if(law.ge.2017.and.mst.eq.2.and.pension.gt.0d0.and.
-     &      min(d(205),d(206)).ge.55d0.and.
-     &      min(d(205),d(206)).lt.62d0) then
-            call penalloc(d,pension,55,pent,pens)
-            eligible=pent
-            if(d(205).lt.62d0) eligible=pens
-         endif
-         penex=min(penmax,eligible)
-c Rates need full precision. Round only for the filing limit.
-         if(eligible.lt.pension) then
-            tie=wcent(penex,d)-penex
-            if(int(extnd(88)).gt.0) tie=(agi-fdiv-penex)-
-     &         (wdollar(agi-fdiv,d)-wdollar(penex,d))
-         endif
+         penex=min(penmax,pension)
          unused=max(0d0,penmax-penex)
 c Worksheet D counts the same S share as gross income.
          earned=wcent(wages+max(0d0,d17)+max(0d0,scorp),d)
 c Only income not already excluded; NJ-1040 line 29 is not negative
          agip=max(0d0,agi-penex)
-c Keep the younger spouse's pension out of Worksheet D.
-         if(eligible.lt.pension) agip=max(0d0,agi-pension)
          if(earned.le.3000d0) then
            retoth=min(unused,agip)
          endif
@@ -308,7 +290,7 @@ c Option 88 taxes the form income without the mill.
 
 c N.J.S.A. 54A:2-4. Compare gross income in cents so the
 c dividend adjustment cannot put a nonfiler above the threshold.
-      gross=wcent(agi-tie,d)
+      gross=wcent(agi,d)
       notax=.false.
       if(sep.eq.2) then
          notax=njsepnotax(law,gross)

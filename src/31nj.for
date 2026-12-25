@@ -147,7 +147,6 @@ c NJEITC on form NJ-1040
 c Separate filers with dependents retain the separate rate schedule.
       if(law.eq.2021.and.d(3).eq.2d0) mst=6
       retoth=0d0
-      tie=0d0
       penex=0d0
       if(mst.eq.3.or.mst.eq.6) sep=2
       m=1
@@ -209,17 +208,6 @@ c Only the smoothed default share can pass the cap.
 c Line 28a: lesser of line 20a and line B (the cap), 54A:6-10(b)(1).
 c Only the pension of a spouse aged 62 or older counts.
          x2=min(frac*(pent+pens),x1)
-         other=agi-x2
-c A split pension cannot qualify again as other income.
-         if(mst.eq.2.and.pension.gt.0d0.and.
-     &      min(d(205),d(206)).ge.55d0.and.
-     &      min(d(205),d(206)).lt.62d0) then
-            other=agi-pension
-c Rates need full precision. Round only for the filing limit.
-            tie=wcent(x2,d)-x2
-            if(int(extnd(88)).gt.0) tie=(agi-x2)-
-     &         (wdollar(agi,d)-wdollar(x2,d))
-         endif
          x3=x1-x2
          if(bandagi.lt.150000) then 
             penex=x2
@@ -236,7 +224,7 @@ c income, each at least zero, in whole cents. Rent doesn't count.
                retoth=0
             else
 c Only income not already excluded; NJ-1040 line 29 is not negative
-               retoth=min(x3,max(0d0,other))
+               retoth=min(x3,max(0d0,agi-penex))
             endif
          else
             retoth=0
@@ -270,7 +258,7 @@ c NJ-1040 line 29. The filing threshold includes its last cent.
       if(sep.eq.2) then
          notax=njsepnotax(law,wcent(agi,d))
       else
-         notax=wcent(agi-tie,d).le.thres
+         notax=wcent(agi,d).le.thres
       endif
 
 c NJ-1040 Worksheets G and H. Owners and tenants compare the

@@ -1,0 +1,1 @@
+For 1977 through 1982, filers with long-term capital gains and large losses may owe less federal minimum tax. TAXSIM now counts itemized deductions that it could drop when no regular income tax was due.

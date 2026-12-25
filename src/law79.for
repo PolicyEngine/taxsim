@@ -364,8 +364,15 @@ c Form 1040 line 36, 1985 and 1986.
       if (taxy.lt.0.) taxy = 0.                                                 
       if (taxinc.lt.0.) taxinc = 0.                                             
 c Keep compulsory elections even if no regular tax is due.
+c Through 1982 deductions can still offset minimum tax preferences.
+c Minnesota 1977 skips its federal share for an unresolved
+c Form 4625 itemized preference. Preserve that election.
       if(cded.gt.0d0.and.taxinc.eq.0d0.and.agi-amex-zbr-charni
-     &   .le.0d0.and..not.spitem.and.unused.eq.0d0) then
+     &   .le.0d0.and..not.spitem.and.unused.eq.0d0
+     &   .and.(lawyr.ge.1983.or.capded+d(81).le.0d0.or.
+     &   (lawyr.le.1978.and.int(abs(d(6))).eq.24.and.
+     &    lawyr+int(extnd(79)).eq.1977.and.
+     &    min(agi,deduc-edical-casu).gt..6d0*agix))) then
          cded = 0                                                               
          deduc= 0                                                               
          ungift = char

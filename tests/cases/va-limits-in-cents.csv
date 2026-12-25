@@ -214,16 +214,15 @@ taxsimid,year,state,mstat,page,sage,depx,age1,age2,age3,age4,age5,pwages,swages,
 183,2024,47,5,66,0,4,30,30,30,30,0,25950.5,0,0,0,2,88,1
 184,2024,47,5,66,0,4,30,30,30,30,0,25951,0,0,0,2,88,1
 # v41 is the bracket on v36 for a couple. 1: $19,951 without both deductions, 5.75%. Tax $889.68
-# less $152.14 less 15% x $5,115.13. 2: couple of 40 and 38, $19,951, 5.75%.
+# less $152.14 less 15% x $5,115.16. 2: couple of 40 and 38, $19,951, 5.75%.
 185,2024,47,2,65,70,4,8,9,10,11,0,21266,21265,0,0,2,0,0
 186,2024,47,2,40,38,4,8,9,10,11,0,21266,21265,0,0,2,0,0
-# Va. Code 58.1-339.8(B)(1): a dependent gets no credit, so a claimed filer of 66 with children keeps
-# the deduction. $30,000: $6,840 taxed, $212. Section 58.1-321 at $11,950 as before.
-187,2024,47,8,66,0,2,8,10,0,0,0,30000,0,0,0,2,0,0
-# The same for a claimed filer of 40 with two children. 2024, $20,000: $9,640 taxed, $352. 2010, $15,500:
-# $10,640 taxed, $402.
-188,2024,47,8,40,0,2,8,10,0,0,0,20000,0,0,0,2,0,0
-189,2010,47,8,40,0,2,8,10,0,0,0,15500,0,0,0,2,0,0
+# Filers claimed as a dependent, without dependents of their own. No exemption and no credit.
+# 2024, 66, $30,000 less $12,000, $8,500 and $800: $8,700 taxed, $305. 40, $20,000 less $8,500: $11,500, $445.
+# 2010, 40, $15,500 less $3,000: $12,500, $495.
+187,2024,47,8,66,0,0,0,0,0,0,0,30000,0,0,0,2,0,0
+188,2024,47,8,40,0,0,0,0,0,0,0,20000,0,0,0,2,0,0
+189,2010,47,8,40,0,0,0,0,0,0,0,15500,0,0,0,2,0,0
 # 63, single, no deduction in 2024: nothing to choose, so option 88 changes nothing. $30,000.49: $20,570.49 taxed, $925.30.
 190,2024,47,1,63,0,0,0,0,0,0,0,30000.49,0,0,0,2,0,0
 191,2024,47,1,63,0,0,0,0,0,0,0,30000.49,0,0,0,2,88,1

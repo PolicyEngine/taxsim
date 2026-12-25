@@ -490,7 +490,8 @@ c deduction or an $800 exemption for age or blindness gets no low
 c income or earned income credit. Work the return out both ways and
 c keep the lower tax. On a tie the filer keeps the deduction. Compare
 c on Virginia income as the return shows it, without TAXSIM's $.001
-c dividend. One cent of income is then at least $.0002 of tax.
+c dividend. One cent of income is then at least $.0002 of tax. The
+c return without the deduction takes the federal credit from vaeic.
       subroutine vapick(d,c,statax,law,lawyr,itemize,tscale,divinc)
       implicit double precision(a-h,o-z)
       dimension d(255),c(255),form(255)
@@ -498,6 +499,7 @@ c dividend. One cent of income is then at least $.0002 of tax.
       waive=.false.
       claimed=0d0
       given=1d0
+      eic=c(59)
       if(law.ge.2000.and.(max(d(205),d(206)).ge.62d0.or.
      &   d(9)+d(10).gt.0d0)) then
          vagi=c(2)-c(78)-c(79)-d(22)
@@ -505,12 +507,15 @@ c dividend. One cent of income is then at least $.0002 of tax.
          form=c
          form(2)=c(2)+change
          form(4)=c(4)+change
+         form(59)=vaeic(d,c)
          call vaboth(d,form,claimed,law,lawyr,itemize,tscale,0d0,
      &               .false.)
          call vaboth(d,form,given,law,lawyr,itemize,tscale,0d0,.true.)
          waive=given.lt.claimed-5d-5
+         if(waive) c(59)=form(59)
       endif
       call vaboth(d,c,statax,law,lawyr,itemize,tscale,divinc,waive)
+      c(59)=eic
 c If both ways cost nothing, the dividend must not move the federal
 c election.
       if(max(abs(given),abs(claimed)).le.5d-5) statax=min(statax,0d0)
@@ -536,6 +541,33 @@ c dollars with option 88 (the 2006, 2012 and 2021-25 forms).
       common /psubr/ dummy(13),extnd(0:100)
       vaform=wcent(x,d)
       if(int(extnd(88)).gt.0.and.law.ge.2006) vaform=wdollar(x,d)
+      end
+
+c The federal earned income credit on Schedule ADJ line 14 in the
+c return without the age deduction. With option 88 it comes from the
+c federal $50 table, which c(59) reads on income in cents. The forms
+c have whole dollars, so read the table again on those. Keep c(59)
+c if the table doesn't give it back on cents (option 49 can do that).
+      double precision function vaeic(d,c)
+      implicit double precision(a-h,o-z)
+      logical in
+      dimension d(255),c(255)
+      common /psubr/ dummy(13),extnd(0:100)
+      iyear=int(d(101))
+      vaeic=c(59)
+      if(int(extnd(88)).ne.1.or..not.in(iyear,2002,2025).or.
+     &   c(59).le.0d0) return
+      nkids=min(3,int(d(225)))
+      if(iyear.le.2008) nkids=min(2,nkids)
+      m=max(1,int(d(7)))
+      flate=stflate(d)
+      earned=rndup(c(255)*flate)
+      agi=rndup(cleanfagi(d,c)*flate)
+      call eictable(iyear,nkids,m,earned,agi,credit,phase)
+      if(abs(credit-c(59)*flate).gt..005d0) return
+      call eictable(iyear,nkids,m,anint(earned),anint(agi),credit,
+     &              phase)
+      vaeic=credit/flate
       end
 
 c With waive the filer gives up the age deduction and the $800

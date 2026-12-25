@@ -1,0 +1,5 @@
+taxsimid,year,state,mstat,page,sage,pwages,swages,ui,idtl,opt1,opt1v
+# D.C. taxes no unemployment pay from 2021. Without a sui column too:
+# 60000 and 90000 - 25900 = 64100 pay 3500 + 3848.50 = 7348.50.
+1,2022,9,2,40,40,60000,90000,20000,2,0,0
+2,2022,9,2,40,40,60000,90000,20000,2,88,1

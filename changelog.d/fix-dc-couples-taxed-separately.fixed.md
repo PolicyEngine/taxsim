@@ -1,1 +1,1 @@
-D.C. now keeps taxable Social Security out of each spouse’s income when comparing joint and separate tax on one return. Through 2017, each spouse keeps their own personal and age exemptions in that comparison.
+D.C. couples taxed separately on one return: Social Security, unemployment pay, business losses and, through 2017, exemptions now go to the right spouse, and the two incomes add up to D.C. income.

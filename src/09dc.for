@@ -412,13 +412,6 @@ c  Taxable Income
         call look(tab22,taxinc,7,n,statax,1.0d0,0.0d0,rt,d)
       endif      
       if(mst.eq.2.and.agi.gt.0) then
-         if(law.ge.2021) then 
-            pui=d(82)-d(180)
-            sui=d(180)                                            
-         else
-            pui=0
-            sui=0
-         endif
          v=d
          cc=c
          ownh=0d0
@@ -426,33 +419,30 @@ c  Taxable Income
 c Calculation J, line d. Leave benefits out of both columns
 c when they have already come out of District income.
          if(law.ge.1984) cc(79)=0d0
-         if(law.eq.2004.or.law.eq.2007) then
 c Federal AGI had no self-employment tax deduction before 1990.
-            if(int(d(101)).lt.1990) cc(209:210)=0d0
-         endif
-         if(exemp.gt.0d0.or.c(79).gt.0d0.or.law.eq.2004.or.
-     &      law.eq.2007) then
+         if(int(d(101)).lt.1990) cc(209:210)=0d0
 c nlaw restored option 49's input. agi doesn't have it.
-            i49=int(extnd(49))
-            if(any(i49.eq.[17,20,72,211,212,214,215])) v(i49)=0d0
-            if(i49.eq.11) v(85:86)=0d0
-            if(i49.eq.17) v(216)=0d0
-         endif
-         if(law.eq.2004.or.law.eq.2007) then
-c With option 79 the federal year can exclude some unemployment.
-c Give each spouse the taxable part.
+         i49=int(extnd(49))
+         if(any(i49.eq.[17,20,72,211,212,214,215])) v(i49)=0d0
+         if(i49.eq.11) v(85:86)=0d0
+         if(i49.eq.17) v(216)=0d0
+c Give each spouse the federally taxable part of unemployment pay.
 c Through 1986 the federal exclusion applies to the household.
 c Prorate by receipts. Without sui, splitagi halves the total.
-            if(int(d(101)).le.1986) then
-               if(d(82).gt.0d0) v(180)=c(78)*(d(180)/d(82))
-            else
-               uiex=0d0
-               if(int(d(101)).eq.2009) uiex=2400d0
-               if(int(d(101)).eq.2020) uiex=10200d0
-               if(c(78).lt.d(82)) v(180)=max(0d0,v(180)-uiex)
-               v(180)=min(v(180),c(78))
-            endif
-            v(82)=c(78)
+         if(int(d(101)).le.1986) then
+            if(d(82).gt.0d0) v(180)=c(78)*(d(180)/d(82))
+         else
+            uiex=0d0
+            if(int(d(101)).eq.2009) uiex=2400d0
+            if(int(d(101)).eq.2020) uiex=10200d0
+            if(c(78).lt.d(82)) v(180)=max(0d0,v(180)-uiex)
+            v(180)=min(v(180),c(78))
+         endif
+         v(82)=c(78)
+c District income has no unemployment pay through 1981 or from 2021.
+         if(law.le.1981.or.law.ge.2021) then
+            v(82)=0d0
+            v(180)=0d0
          endif
          if(exemp.gt.0d0) then
 c Apply any phaseout to each exemption in the same proportion.
@@ -465,7 +455,7 @@ c the deduction, which line f lets the couple share as they like.
             if(d(205).ge.65d0) ownh=2d0*amnt
             if(d(206).ge.65d0) ownw=2d0*amnt
          endif
-         call splitagi(agi+v(82)-c(78),pui,sui,v,cc,agih,agiw)
+         call splitagi(agi,0d0,0d0,v,cc,agih,agiw)
 c         agih=agih-xa(35)
 c         agiw=agiw-xa(36)
          dedex=deduc+exemp
@@ -891,7 +881,6 @@ c guessed bbrack,xmp
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       logical in,dcelc
       common/mrhc/mrh
-      common/xcom/xa(55)
       dimension cc(255),v(255)
       dimension d(255),c(255),tab22(2,7)                                                    
       dimension bbrack(3,2024:last),zbrmin(2024:last)                           
@@ -928,6 +917,8 @@ C  AGI
       else
          sedis=0d0
       endif
+c Option 49 leaves the loss out, so nothing comes back.
+      if(int(extnd(49)).eq.17) sedis=0d0
       agi=c(2)-d(22)-c(79)-c(78)+sedis                                                  
 
 c  Standard Deduction                                                           
@@ -983,22 +974,27 @@ c  Taxable Income
       call look(tab22,taxinc,7,n,taxbcreg,1.0d0,0.0d0,rt,d)
       taxbcmb=1d20
       if(mst.eq.2.and.agi.gt.0) then                                            
-         pui=d(82)-d(180)
-         sui=d(180)
-c Line d removes each spouse's taxable benefits, at any age.
+c Line d removes each spouse's taxable benefits, at any age, and
+c unemployment pay.
          cc=c
          cc(79)=0d0
+         if(int(d(101)).lt.1990) cc(209:210)=0d0
          v=d
+         v(82)=0d0
+         v(180)=0d0
 c Keep inputs omitted from federal income out of the split.
-         if(c(79).gt.0d0) then
-            i49=int(extnd(49))
-            if(any(i49.eq.[17,20,72,211,212,214,215])) v(i49)=0d0
-            if(i49.eq.11) v(85:86)=0d0
-            if(i49.eq.17) v(216)=0d0
+         i49=int(extnd(49))
+         if(any(i49.eq.[17,20,72,211,212,214,215])) v(i49)=0d0
+         if(i49.eq.11) v(85:86)=0d0
+         if(i49.eq.17) v(216)=0d0
+c Line b: a loss above $12,000 comes back to the spouse who has it.
+         if(sedis.gt.0d0) then
+            share=min(0d0,v(216))
+            share=share/(share+min(0d0,v(17)-v(216)))
+            v(216)=v(216)+sedis*share
+            v(17)=v(17)+sedis
          endif
-         call splitagi(c(2)-c(79),0d0,0d0,v,cc,agih,agiw)
-         agih=agih-xa(35)
-         agiw=agiw-xa(36)
+         call splitagi(agi,0d0,0d0,v,cc,agih,agiw)
          dedex=deduc+exemp
          dedexh=min(agih,.5*dedex)
          dedexw=min(agiw,.5*dedex)

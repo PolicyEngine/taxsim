@@ -1747,7 +1747,13 @@ c prorated by minnesota agi / federal agi
       if(c(2).gt.0.and.agi.ge.0) then                                      
         fedtax=fedtax*min(1.0d0,((agi+d(22))/c(2)))                     
       endif                                                                     
-      if(law.le.1984)agi=agi-fedtax                                             
+c Minn. Stat. 1982, 290.21 subd. 3(f): gifts of cash and property
+c count up to 30% of gross income. That is income before the federal
+c tax (290.01 subds. 20 and 23). Leave out TAXSIM's $.001 dividend.
+      giftcap=0d0
+      if(law.eq.1982)
+     &   giftcap=.3d0*max(0d0,agi-(c(2)-cleanfagi(d,c)))
+      if(law.le.1984)agi=agi-fedtax
 c  Form M1R deduction for the elderly and disabled                                       
       eldded=0.                                                                 
       num=int(d(9)+d(10))
@@ -1947,8 +1953,9 @@ c c(230) is the medical deduction included in gross items.
        if(law.le.1981)xitded=max(0.d0,xitded-                                   
      &     c(20)+d(47)+d(48)+d(49))                               
        if(law.le.1982)xitded=xitded + min(d(65),100.0d0*txp)                 
-       if(law.le.1984)xitded=max(0.d0,                                          
-     &  xitded-max(c(23)-.3*ag,0.0d0))                                     
+       if(law.ne.1982) giftcap=.3*ag
+       if(law.le.1984)xitded=max(0.d0,
+     &  xitded-max(c(23)-giftcap,0.0d0))
       else if(law.ge.1987.and.law.le.2012) then                                 
        xitded=c(24)*c(26)                                             
       else if(law.le.2017.and.c(26).eq.0d0) then
@@ -2275,15 +2282,10 @@ c minimum tax. Leave 1978-79 and unresolved preferences alone.
          if(in(ifed,1977,1982)) then
 c Clause 5 removes only the excess gifts included in the
 c Form 6251 preference. Keep Form 4625 and federal offsets.
-            if(law.eq.1982.and.in(ifed,1979,1982).and.
-     &         c(22).eq.0d0) then
-               fagi=cleanfagi(d,c)
-               giftbase=wcent(fagi,d)
-               if(int(extnd(88)).eq.1) giftbase=wdollar(fagi,d)
-               cap=.3d0*max(0d0,giftbase)
+            if(law.eq.1982.and.in(ifed,1979,1982)) then
                almtax=.4d0*(c(63)+c(70))
-               if(c(35).gt.0d0.and.overcent(c(23),cap)) then
-                  altbase=c(69)-min(c(35),c(23)-cap)
+               if(c(35).gt.0d0.and.overcent(c(23),giftcap)) then
+                  altbase=c(69)-min(c(35),c(23)-giftcap)
                   full=amt79(c(69),sep,ifed)
                   reduced=amt79(altbase,sep,ifed)
 c Apply the 1981 gain ceiling to both tentative taxes.
@@ -2298,9 +2300,6 @@ c Apply the 1981 gain ceiling to both tentative taxes.
                   endif
                   almtax=.4d0*(c(63)+max(0d0,c(70)-
      &                       (full-reduced)))
-               endif
-               if(c(35).gt.0d0.and.(overcent(c(23),cap).or.
-     &            c(23).gt..3d0*max(0d0,c(2)))) then
 c Protect exact half cents without shifting the federal
 c deduction on every pass.
                   tie=(aint(100d0*almtax)+.5d0)/100d0
@@ -2308,7 +2307,7 @@ c deduction on every pass.
                   if(abs(almtax-tie).le.rndup(scale)-scale)
      &               almtax=rndup(tie)
                endif
-c Keep earlier forms and property gifts unchanged.
+c Keep earlier forms unchanged.
             else if((law.eq.1982.and.
      &               c(23).le..3d0*max(0d0,c(2))).or.
      &              (c(35).eq.0d0.and.(law.eq.1977.or.

@@ -368,6 +368,8 @@ c Keep the earlier itemization and phaseout rules through 1994.
      &        tx=d(50)-c(34)*d(50)/c(30)
             tx=min(tx,max(0d0,c(24)-c(177)))
           endif
+c Option 49 kept this tax out of the federal deduction.
+          if(int(extnd(49)).eq.50) tx=0d0
         endif
 c For 2003, this adjustment is necessary due to                                 
 c a federal law change not adopted by South Carolina                            

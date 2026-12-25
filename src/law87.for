@@ -690,14 +690,9 @@ c Preserve the indexed thresholds and arithmetic in smooth mode.
       if(in(lawyr,1991,1996).and..not.pepsteps) then
          exmphl =                                                               
      &     filing(mstat,100000.,150000.,125000.,75000.)*xndx/1.143              
-<<<<<<< 0a905c1ec59c2081ba2c7c66dc8439862de8918a
-         if (agi.gt.exmphl.and.extnd(14).ne.2d0) then
-           ratio = 0.02*max(0.0d0,(agi-exmphl)/(2500./sepret))                  
-=======
 c Use clean AGI for the limit and keep the smooth slope.
          if(extnd(14).ne.2d0.and.overcent(phagi,exmphl)) then
            ratio = 0.02*max(0.0d0,(phagi-exmphl)/(2500./sepret))
->>>>>>> feee7e93481e4aa28c8095440e2fb327e83b6483
            amex = max(amex*(1.-ratio),0.0d0)                                    
          endif                                                                  
       elseif(in(lawyr,1991,2017)) then

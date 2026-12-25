@@ -3218,7 +3218,8 @@ def check_dc_schedule_h_1978_81(exe):
             add(40, 20000.01, 0, tax=1200)
             for omit in (0, 12):
                 add(70, 19999.99, 500, tax=1000, dividends=.01, omit=omit)
-                add(70, 19999.99, 0, tax=1000, dividends=.02, omit=omit)
+                # Without the dividends, income is $19,999.99 again.
+                add(70, 19999.99, 500 if omit else 0, tax=1000, dividends=.02, omit=omit)
             # For $700 tax, both modes follow the statutory brackets
             # (already restored by #232 across 1978-2013).
             add(61, 0, 665)
@@ -3482,19 +3483,26 @@ def check_ny_itemized(exe):
                   srate=-6.85 * max(0, deduction - 8000) / cost)
 
     # IT-196 allows qualifying attendant care under either federal election.
+    # Option 49 on it gives the return without that care.
     for year in range(2018, 2026):
         for care in (0, 150, 10000, 20000, 30000):
             base = f"{year},33,1,40,90000,30000,0,{care},0,0,2,"
             control = check(base + "0,0,30,1,0", v35=30000 + care)
-            check(base + "49,66,30,1,0", **{k: number(control[k]) for k in ("v35", "v36", "siitax")})
+            if care == 0:
+                without = {k: number(control[k]) for k in ("v35", "v36", "siitax")}
+            check(base + "49,66,30,1,0", **without)
 
     # Line 6 first includes IT-214 in 2022. Table A changed in 2025.
     for year, credit in ((2021, 0), (2022, 103), (2023, 103), (2024, 103), (2025, 150)):
-        check(f"{year},33,1,70,17000,1975,7000,100,0,0,2,49,66,30,1,0", v35=9075 - credit)
+        check(f"{year},33,1,70,17000,1975,7000,100,0,0,2,0,0,30,1,0", v35=9075 - credit)
+        check(f"{year},33,1,70,17000,1975,7000,100,0,0,2,49,66,30,1,0", v35=8975 - credit)
     for cost in range(50, 301, 50):
         tax = .04 * (17000 - (8975 - 150 + cost)) - 45 - 150
-        check(f"2025,33,1,70,17000,1975,7000,{cost},0,0,2,49,66,30,1,0", siitax=tax)
-        check(f"2025,33,1,70,17000,8975,{cost},0,0,0,2,49,56,30,1,0", siitax=tax)
+        check(f"2025,33,1,70,17000,1975,7000,{cost},0,0,2,0,0,30,1,0", siitax=tax)
+        check(f"2025,33,1,70,17000,8975,{cost},0,0,0,2,0,0,30,1,0", siitax=tax)
+        # Option 49 leaves the cost out: .04 * (17000 - 8825) - 45 - 150 = 132.
+        check(f"2025,33,1,70,17000,1975,7000,{cost},0,0,2,49,66,30,1,0", siitax=132)
+        check(f"2025,33,1,70,17000,8975,{cost},0,0,0,2,49,56,30,1,0", siitax=132)
 
 
 def differences(path, new):

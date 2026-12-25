@@ -2,7 +2,7 @@
 c guessed at gr,dstdadd,dstded
       implicit double precision (A-H,O-Z)                                       
       parameter(last=2025,las=1)
-      logical in,idmustfile,near88,dep87
+      logical in,idmustfile,near88,dep87,fedstd
       logical idyears
       common/idworksheet/depearn,idyears
       common/idearly/earlyitems
@@ -30,7 +30,8 @@ c guessed at gr,dstdadd,dstded
       dimension aif92(1992:2012),aif13(2013:2017),dstded(1987:last)             
       data suba/4489d0,4673d0,las*4811d0/
 c Standard deduction worksheet for Dependents
-      data dstdadd/35*350.d0,3*400.d0,las*450d0/                                  
+      data dstdadd/11*0d0,8*250d0,2*300d0,14*350d0,
+     &             3*400d0,las*450d0/
       data dstded   /4*500.d0,550.d0,3*600.d0,3*650.d0,3*700.d0,                
      &  3*750.d0,2*800.d0,3*850.d0,900.d0,3*950.d0,2*1000.d0,4*1050.d0,         
      &  3*1100.d0,1150.d0,1250d0,1317d0,1350d0/                                                              
@@ -163,6 +164,9 @@ c Idaho 1988 on a federal year with the same kind of exemption.
 c They differ only with option 79.
       iyr=int(d(101))
       near88=law.eq.1988.and.in(iyr,1987,1990)
+c Law87 saves the basic amount after the dependent limit plus
+c age, before the election. Keep the separate 1988 worksheet.
+      fedstd=iyr.ge.1987.and.in(law,1987,1992).and.law.ne.1988
 c Before 1979 the federal exemption includes a claimed filer
 c and age. Neither counts under Idaho's 1987 law.
       dep87=law.eq.1987.and.iyr.le.1978.and.
@@ -270,7 +274,13 @@ c Use law87 earnings before the federal basic deduction cap.
          stded=stded+add*nblage
          if(sep.eq.2.and.int(extnd(51)).eq.2) stded=0d0
          stded=max(0d0,stded+extnd(75))
+      elseif(fedstd) then
+c Idaho Code 63-3022(l). Federal itemizing can zero c(3).
+c The married age amount and half the joint basic amount
+c already include the separate filer rules, also in 1990.
+         stded=max(0d0,c(244)+extnd(75))
       elseif(in(law,1978,1992)) then
+c Preserve earlier federal years without the Law87 worksheet.
          stded=c(3)
          if(in(law,1982,1986)) stded=stded+c(23)                   
          if(sep.eq.2) then                                                       
@@ -316,7 +326,17 @@ c Schedule L even when federal itemized deductions are taken.
          stded=c(3)
       endif
 c nblage- number of age and blind exemptions                                    
-      if(nblage.ge.1.and.law.eq.1987) then                                      
+c IRC 63(c)(5). Limit only the basic amount. Law87 earnings
+c already exclude the input omitted by option 49.
+      if(in(law,1993,2007).and.d(105).gt.0d0.and.i49.ne.105) then
+         earned=wcent(depearn,d)
+         if(int(extnd(88)).eq.1) earned=wdollar(depearn,d)
+         stded=min(stded,max(dstded(law),earned+dstdadd(law)))
+      endif
+c Keep the prior cross-year age amounts, except where Law87
+c already limited a dependent before adding the age amount.
+      if(nblage.ge.1.and.law.eq.1987.and.iyr.ne.1987
+     &   .and.(iyr.lt.1987.or.d(105).eq.0d0)) then
            if(mst.eq.1) then                                                    
               stded=3750.+750.*(nblage-1)                                       
            else if(mstd.eq.2.or.mstd.eq.5) then
@@ -344,9 +364,14 @@ c IRC 63(c)(5), (f), (h). Limit the basic amount before age.
 c Nonprop counts as earnings, as in
 c doc/fed-dependent-fellowship.md.
          stded=min(basic,max(500d0,depearn))+750d0*nblage
-      elseif(d(105).gt.0.and.in(law,1987,2007).and..not.near88) then
-         stded = min(stded,max(dstded(law),c(37)+dstdadd(law)))                    
+      elseif(d(105).gt.0.and.in(law,1987,1992).and..not.near88
+     &       .and..not.fedstd) then
+         stded=min(stded,max(dstded(law),c(37)+350d0))
       endif                                                                     
+
+c A separately filing spouse who itemizes bars the deduction.
+      if(in(law,1987,2007).and.sep.eq.2.and.int(extnd(51)).eq.2)
+     &   stded=0d0
 
 c Enhanced deduction for seniors probably a mistake
       if(.false.) then

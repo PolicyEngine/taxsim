@@ -1,0 +1,1 @@
+Idaho now keeps the standard deduction available to federal itemizers in 1987 and 1989 through 1992 and corrects the amount for separate filers. For 1993 through 2007, it applies the dependent earnings limit before adding the age allowance.

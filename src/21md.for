@@ -351,15 +351,13 @@ c rounding the income would distort the one-cent marginal rate.
       stepmd=rup(over,width)/width
       end
 
-c Personal exemption. With option 88, income at the top of a band
-c stays in it (Tax-General 10-211(c)); tablk3 would move it up.
+c Use Maryland cents so a capped loss cannot shift a half cent.
+c Keep the inclusive top of the last band in both modes.
+c Earlier bands interpolate unless option 88 selects steps.
       double precision function exmd(table,d,c,law)
       implicit double precision(a-h,o-z)
       dimension table(2,6),d(255),c(255)
-      common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
-     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
-      y=c(2)
-      if(int(extnd(88)).ne.0) y=fagimd(d,c,law)-.005d0
+      y=bandtop(c(2),fagimd(d,c,law),table(1,5),.01d0,d)
       exmd=tablk3(table,6,y,d)
       end
 

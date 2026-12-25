@@ -713,8 +713,10 @@ c Line 10, inclusive. Each row starts a five-year period.
 c Lines 11-13. Assume qualifying occupied property, appraised
 c at most $350,000 from 2007. Use tax before itemization trials.
       paid=d51
-c Option 49 at 51 leaves the tax out here too.
-      if(int(extnd(49)).eq.51) paid=0d0
+c Option 49 at 51 leaves the tax out here too. In other years a
+c missing age deduction or credit would make that worse.
+      if(int(extnd(49)).eq.51.and.(in(law,2013,2016).or.
+     &     law.ge.2018)) paid=0d0
       rent=0d0
       if(law.le.2012) rent=d(160)
       if(whole) then

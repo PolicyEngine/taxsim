@@ -1,0 +1,1 @@
+Option 79 counts interest once under Iowa's 1981 law. Oregon's 1982 to 1986 laws give no extra exclusion on a 1981 federal return and count taxable unemployment benefits once. The old calculation remains for 1983 and 1984 when the two possible unemployment limits give different amounts.

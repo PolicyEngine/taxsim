@@ -9,7 +9,7 @@ taxsimid,year,state,mstat,page,sage,pwages,nonprop,rentpaid,proptax,mtr,opt1,opt
 5,1980,9,1,40,0,2400,480,0,450,0,0,0,2
 # 1978 Wisconsin maintenance and the senior reduction cancel. The credit is $640 (#362).
 6,1978,50,1,70,0,4000,600,0,800,0,0,0,2
-# Wis. Stat. 71.09(7)(s). A dependent under 62 gets no credit. The regular rate here is 5.32%.
+# Wis. Stat. 71.09(7)(s). A dependent under 62 gets no homestead credit, nor the special 1978 property tax credit (Tax Bulletin 9). The regular rate is 7.6% x 0.85 = 6.46%.
 7,1978,50,8,20,0,9300,0,4000,0,0,0,0,2
 # Wis. Stat. 71.09(7). The 1978 minimum is $10. The 1981 phaseout leaves $600. Main retains both errors pending #331.
 8,1978,50,1,40,0,9250,50,4000,0,0,0,0,2

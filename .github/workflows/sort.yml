@@ -1,0 +1,21 @@
+name: Sort review findings by their examples (one time)
+on:
+  push:
+    branches: ['tmp/chain-1225-sort*']
+permissions:
+  contents: read
+jobs:
+  sort:
+    strategy: {fail-fast: false, max-parallel: 8, matrix: {i: [0,1,2,3,4,5,6,7]}}
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/checkout@v6
+        with: {ref: 64cfd1f15ba6fe3b3bb8731545940f60d3063cd0, path: taxsim, fetch-depth: 0}
+      - uses: fortran-lang/setup-fortran@v1
+        with: {compiler: gcc, version: 14}
+      - run: python3 sort/sort.py taxsim sort/findings.json ${{ matrix.i }} 8 64cfd1f15ba6fe3b3bb8731545940f60d3063cd0 out
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with: {name: 'sorted-${{ matrix.i }}', path: out, retention-days: 14}

@@ -342,6 +342,24 @@ class VersionTest(unittest.TestCase):
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("over the 120,000 that fit", result.stderr)
 
+    def test_long_notes_shorten_the_longest_entries(self):
+        first = "Under Minn. Stat. 290.06 the credit is right."
+        self.commit({
+            "changelog.d/a.fixed.md": f"{first} " + "X" * 90_000 + "\n",
+            "changelog.d/b.fixed.md": "Ohio: new rates. A second sentence.\n",
+            "changelog.d/c.breaking.md": "Drop v99. " + "y" * 91_000 + "\n"})
+        _, notes, _ = self.notes()
+        self.assertLessEqual(len(notes), 120_000)
+        self.assertIn(f"- {first} [\u2026]\n", notes)
+        self.assertIn("- Ohio: new rates. A second sentence.\n", notes)
+        self.assertIn("- Drop v99. " + "y" * 91_000 + "\n", notes)
+        self.assertEqual(notes.count("changelog.d at this commit"), 1)
+        # Notes that fit keep every word and don't mention shortening.
+        self.commit({"changelog.d/a.fixed.md": f"{first} More.\n"})
+        _, notes, _ = self.notes()
+        self.assertIn(f"- {first} More.\n", notes)
+        self.assertNotIn("changelog.d at this commit", notes)
+
     def test_case_files_need_a_taxsimid_and_quoted_quotes(self):
         self.tag("v2026.12.08")
         for text, error in (

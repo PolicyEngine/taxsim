@@ -2096,7 +2096,7 @@
   },
   "losses-ages": {
    "rows": 84259,
-   "sha256": "89a43e275689f0fc208b4c7109db6be47ac966e5a1e4f49e290464a4518feab0",
+   "sha256": "04fe42266298e2e40fef3889fdc6d415bd5db92550739fd7f9ea6f0d93082149",
    "kind": {
     "dividends and a loss": 14006,
     "intrec and a loss": 14000,
@@ -2257,7 +2257,7 @@
   },
   "losses-counts": {
    "rows": 8069,
-   "sha256": "b02336298cf5e6f05fad7db7d2148984a7fcc0bbbaa0064ad97b8c36c713288c",
+   "sha256": "a74375ab104dac8ec3936cebb7df5e3fb46bf1db0a334ef67444721193797062",
    "kind": {
     "dividends and a loss": 1375,
     "intrec and a loss": 1328,
@@ -2419,7 +2419,7 @@
   },
   "losses-other": {
    "rows": 5147,
-   "sha256": "6a348aa82d27f7a13e6bccd0e60439b88211f1c326b5fd7abd93bca2eead4d2e",
+   "sha256": "0473d6d023cfb261d3074a9b15158ae2b6692bdd08ef6e28756fd54e16863731",
    "kind": {
     "dividends and a loss": 894,
     "intrec and a loss": 856,
@@ -2580,7 +2580,7 @@
   },
   "losses-plain": {
    "rows": 5125,
-   "sha256": "7571a10b55aa700c17bb64dfd12d05a3c128ae7ed883fb281d13046e10ee5c68",
+   "sha256": "95f062f7e15af3959142c063df12cb6e733790226c12cae568299e1e27f9da45",
    "kind": {
     "dividends and a loss": 815,
     "intrec and a loss": 856,

@@ -211,7 +211,7 @@ def losses(n=40):                                                 # income from 
             g=G('losses',s,y,i); r=people(g); c=g.w([(1,10),(2,40),(4,35),(5,12),(6,3)]); u=g.pick(GAIN); l=g.pick(LOSS)
             while l.startswith(u): l=g.pick(LOSS)
             add(r,*value(g,u,c)); x,v=value(g,l,max(0,c-g.n(0,2))); add(r,x,v)
-            for d in {g.pick(GIVE) for _ in range(g.n(0,3))}: add(r,*value(g,d,c))
+            for d in sorted({g.pick(GIVE) for _ in range(g.n(0,3))}): add(r,*value(g,d,c))
             if g.p(.35): add(r,'pwages',g.log(*CLASS[g.n(0,2)]))
             yield emit(g,r,y,s,i,u+' and a loss',l)
 def older(n=24):                                                  # Social Security under, between and over the amounts at which it is taxed, with pensions, wages, interest

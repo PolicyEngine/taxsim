@@ -93,7 +93,7 @@ c nts,hymax*,
      & statxa,statxb,statxc,taxbin,rnt
       dimension d(255), c(255)                                          
       integer s, sep                                                            
-      logical in,netbiz,keep
+      logical in,netbiz
       double precision macare
       double precision blind, bus, ch, fica, rnt, scred, ntscr                  
       double precision ntsr, licrr,loss1,loss2                                  
@@ -142,17 +142,18 @@ c
       data txph/2*3400.0d0,4520.0d0,4065.0d0,7385.0d0,3*6800.0d0,               
      & 3*5100.0d0,5525.0d0,5950.0d0,6375.0d0,17*6800.0d0,
      5 las*6800d0/                       
+c The credit ends at 1.75 times nts (plus add for couples).
       data licrh/19250.0d0,21210.0d0,20413.75d0,26223.75d0,
-     & 3*25200.0d0,3*22225.0d0,22969.0d0,23713.0d0,24456.0d0,                   
+     & 3*25200.0d0,3*22225.0d0,22968.75d0,23712.5d0,24456.25d0,
      & 17*25200.0d0,las*25200d0/                                                            
       data add/1000.0d0,1330.0d0,1195.0d0,2175.0d0,3*2000.0d0,                  
-     & 1750.0d0,2*1500.0d0,1635.0d0,1750.0d0,1875.0d0,17*2000.0d0,
+     & 3*1500.0d0,1625.0d0,1750.0d0,1875.0d0,17*2000.0d0,
      5 las*2000d0/              
       data licrm/21000.0d0,23537.5d0,22505.0d0,30030.0d0,
-     & 3*28700.0d0,3*24850.0d0,25813.0d0,26775.0d0,27738.0d0,                   
-     & 17*28700.0d0,las*287000d0/                                                            
+     & 3*28700.0d0,3*24850.0d0,25812.5d0,26775.0d0,27737.5d0,
+     & 17*28700.0d0,las*28700d0/
       data xmps/5*2000.d0,14*2200.d0,2925.d0,2630.d0,4780.d0,                   
-     & 3*4400.d0,3*3300.d0,3575.d0,3850.d0,4185.d0,17*4400.d0,
+     & 3*4400.d0,3*3300.d0,3575.d0,3850.d0,4125.d0,17*4400.d0,
      5 las*4400d0/                  
       data xmpd/600.0d0, 9*700.0d0,38*1000.0d0,las*1000d0/                                 
       data xmpo/600.0d0, 47*700.0d0,las*700d0/                                            
@@ -735,19 +736,11 @@ c at a limit doesn't exceed it (section 5(a)).
                endif
             endif
          endif
-c Couples exactly at the limit in 2002 and 2005 keep the earlier
-c test until add is corrected for those years.
-         keep=.false.
-         if((law.eq.2002.or.law.eq.2005).and.mst.eq.2)
-     &      keep=abs(testagi-licrr).lt..005d0
-         if(keep) testagi=agi
 c Before 1987 tax could not reduce income below the floor.
 c Subtract half, set above, from the credit so half cents of tax
 c round up.
          if(testagi.le.ntsr) then
             ntscr=pretax
-         else if(keep) then
-            if(testagi.le.licrr) txcr=max(0d0,pretax-.1*(testagi-ntsr))
          else if(law.le.1986) then
             txcr=max(0d0,pretax-(testagi-ntsr)-half)
          else if(testagi.le.licrr) then

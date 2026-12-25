@@ -19,3 +19,6 @@ taxsimid,year,state,mstat,page,pwages,gssi,proptax,mortgage,idtl,opt1,opt1v,opt2
 # 2023, age 66: 20000 - 4350 - 2250 = 13400 at 3.1% = 415.40, less 125 = 290.40. No refund of 75% of the tax either.
 13,2023,17,1,66,20000,0,4000,0,2,49,51,0,0
 14,2023,17,1,66,20000,0,0,0,2,0,0,0,0
+# 15-16. 2008 and 2017: the refund still counts the tax left out, because the deduction from age 65 is missing.
+15,2008,17,1,70,21000,0,143.91,0,2,49,51,0,0
+16,2017,17,1,66,20000,0,1000,0,2,49,51,0,0

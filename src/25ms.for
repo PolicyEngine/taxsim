@@ -161,8 +161,9 @@ c Compare gifts and the limit in cents before computing deductions.
 c Keep the comparison return and unresolved 1977-78 gift cases.
 c In other years a missing two-earner add-back can offset SE.
       sefix=iyr.lt.1990.and.c(175).gt.0d0.and..not.adjust
-      if(sefix.and.(law.le.1978.or.(twoern.gt.0d0.and.
-     &   .not.in(law,1982,1986)))) then
+c The marginal run's extra cent is no second income.
+      if(sefix.and.(law.le.1978.or.(overcent(twoern-.1d0*fdiff,
+     &   0d0).and..not.in(law,1982,1986)))) then
          agi=agi+.5d0*c(175)
          sefix=.false.
       endif
@@ -194,8 +195,11 @@ c Standard deduction
 
 c Before 1992 state tax itself can offset the excess income.
 c Keep the old result when that unsettled deduction matters.
+c The standard trial hides the expenses. Count them there too, so
+c the choice between the two trials doesn't move.
+      given=sum(raw(51:61))+raw(63)+raw(66)
       if(sefix.and.law.le.1991.and.d(50).gt.0d0.and.
-     &   c(30).gt.stded) then
+     &   max(c(30),d(50)+given).gt.stded) then
          agi=agi+.5d0*c(175)
          sefix=.false.
       endif
@@ -381,6 +385,7 @@ c 2024 rates https://www.dor.ms.gov/individual/tax-rates
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       common/mrhc/mrh
       common/msoption/saved49
+      common/mtrstep/fdiff,mtr
       common/times/zitem,ptax,txrate,h                                          
       namelist/ms25cmb/agih,agiw,taxyh,taxyw,taxh,taxw,
      & exch,excw,dedxmph,dedxmpw
@@ -413,7 +418,8 @@ c In 1981 federal AGI left out interest and dividends together.
 c Mississippi allows half even if federal AGI predates 164(f).
 c Leave the offsetting two-earner deduction unresolved.
       sefix=iyr.lt.1990.and.c(175).gt.0d0
-      if(in(iyr,1982,1986).and.c(32).gt.0d0) sefix=.false.
+      if(in(iyr,1982,1986).and.overcent(c(32)-.1d0*fdiff,0d0))
+     &   sefix=.false.
       if(sefix) then
          agi=agi-.5d0*c(175)
          if(iyr.ne.1981.or.int(saved49).ne.0)

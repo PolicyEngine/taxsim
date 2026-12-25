@@ -69,33 +69,43 @@ c raw is the CSV input. uisplit: each spouse's unemployment pay.
 c Additional Tax Credit for Qualified Individuals Worksheet in 
       data addcr/24300.d0,60.d0,.05/  
 c Capital gains inclusion percentage from AR1000D
-      data pcrcg/16*.7d0,.55d0,6*.5d0,las*.5d0/                                          
+      data pcrcg/16*.7d0,.55d0,6*.5d0,las*.5d0/
 c Standard deduction from AR1000F instructions under Tax computation                       
       data std/17*2000.0d0,7*2200.0d0,las*2270.d0/                                          
-      data tab17t/ 4399.d0, 8699.d0, 13099.d0,21699.d0,36299.d0,                
-     &            77400.d0,78400.d0, 79400.d0,80600.d0,81600.d0,                
-     &             82600.d0, 1.e20,                                             
+c The sheets of 2017-2020 print whole dollars: "But Not More Than
+c $22,599", and the next rate from $22,600. 50 cents round up.
+      data tab17t/
+     & 4399.5d0,8699.5d0,13099.5d0,21699.5d0,
+     & 36299.5d0,77400.5d0,78400.5d0,79400.5d0,
+     & 80600.5d0,81600.5d0,82600.5d0,
+     & 1.e20,
      2             0.9d0, 2.4d0, 3.4d0,  4.4d0, 5.0d0,6.0d0,6*6.9d0,            
      3             0.d0,65.99d0,152.98d0, 283.97d0,396.86d0,759.85d0,           
      3          1380.54d0,1280.54d0,1180.54d0,1080.54d0,980.54d0,               
      3          940.54d0/                                                       
-      data tab18t/ 4499.d0, 8899.d0, 13399.d0,22199.d0,37199.d0,                
-     &            79300.d0,80300.d0, 81300.d0,82500.d0,83600.d0,                
-     &             84600.d0, 1.e20,                                             
+      data tab18t/
+     & 4499.5d0,8899.5d0,13399.5d0,22199.5d0,
+     & 37199.5d0,79300.5d0,80300.5d0,81300.5d0,
+     & 82500.5d0,83600.5d0,84600.5d0,
+     & 1.e20,
      2             0.9d0, 2.4d0, 3.4d0,  4.4d0, 5.0d0,6.0d0,6*6.9d0,            
      3             0.d0,67.49d0,156.48d0, 290.47d0,405.96d0,777.95d0,           
      3          1402.74d0,1302.74d0,1202.74d0,1102.74d0,1002.74d0,              
-     3          982.74d0/                                                       
-      data tab19t/ 4599.d0, 9099.d0, 13699.d0,22599.d0,37899.d0,                
-     &            80800.d0,81800.d0, 82800.d0,84100.d0,85200.d0,                
-     &            86200.d0, 1.e20,                                              
+     3          962.74d0/                                                       
+      data tab19t/
+     & 4599.5d0,9099.5d0,13699.5d0,22599.5d0,
+     & 37899.5d0,80800.5d0,81800.5d0,82800.5d0,
+     & 84100.5d0,85200.5d0,86200.5d0,
+     & 1.e20,
      2             0.d0, 2.d0, 3.d0,  3.4d0, 5.0d0,6.0d0,6*6.9d0,               
      3             0.d0,91.98d0,182.97d0, 237.77d0,421.46d0,800.45d0,           
      3          1421.64d0,1321.64d0,1221.64d0,1121.64d0,1021.64d0,              
      3          981.64d0/                                                       
-      data tab20t/ 4699.d0, 9199.d0, 13899.d0,22899.d0,38499.d0,                
-     &            82000.d0,83000.d0, 84000.d0,85300.d0,86400.d0,                
-     &            87500.d0, 1.e20,                                              
+      data tab20t/
+     & 4699.5d0,9199.5d0,13899.5d0,22899.5d0,
+     & 38499.5d0,82000.5d0,83000.5d0,84000.5d0,
+     & 85300.5d0,86400.5d0,87500.5d0,
+     & 1.e20,
      2             0.d0, 2.d0, 3.d0,  3.4d0, 5.0d0,5.9d0,6*6.6d0,               
      3             0.d0,93.98d0,185.97d0, 241.57d0,427.71d0,774.2d0,            
      3          1255.7d0,1155.7d0,1055.7d0,955.7d0,855.7d0, 815.7d0/            
@@ -104,7 +114,7 @@ c Standard deduction from AR1000F instructions under Tax computation
      &            90100.d0, 1.e20,                                              
      2             0.d0, 2.d0, 3.d0,  3.4d0, 5.0d0,7*5.9d0,                     
      3             0.d0,95.98d0,190.97d0,248.17d0,439.96d0,797.25d0,            
-     3          687.5d0,587.5d0,487.5d0 ,387.5d0 ,287.5d0 ,247.5d0/             
+     3          687.5d0,587.5d0,487.5d0 ,387.5d0 ,287.5d0 ,247.5d0/
 
        data tab22t/
      &  5099.d0, 10299.d0, 14699.d0, 24299.d0, 87000.d0,    1.d20,
@@ -139,15 +149,16 @@ c use lower rates below $21,100 and $21,200. The 6.9% table is for
 c "more than" $75,000 (Act 22 of 2015, sec. 2). Its subtraction falls
 c by $100 above $76,000, $77,000, $78,000 and $79,000 and by $40
 c above $80,000.
-      data tab15t/ 4299.99d0,.9d0,  0.0d0,  8399.99d0,2.4d0, 64.5d0,
-     &            12699.99d0,3.4d0,148.5d0,21099.99d0,4.4d0,275.5d0,
-     &            35299.99d0,6.0d0,596.3d0,      1d20,7.0d0,949.3d0/
-      data tab16t/ 4299.99d0,.9d0,   0.0d0,  8499.99d0,2.4d0,  64.5d0,
-     &            12699.99d0,3.4d0, 149.5d0,21199.99d0,4.4d0, 276.5d0,
-     &            35099.99d0,5.0d0, 383.8d0, 75000.0d0,6.0d0, 734.8d0,
-     &             76000.0d0,6.9d0,1349.7d0, 77000.0d0,6.9d0,1249.7d0,
-     &             78000.0d0,6.9d0,1149.7d0, 79000.0d0,6.9d0,1049.7d0,
-     &             80000.0d0,6.9d0, 949.7d0,      1d20,6.9d0, 909.7d0/
+c Whole dollars, as the sheets of 2015 and 2016 print them.
+      data tab15t/ 4299.49d0,.9d0,  0.0d0,  8399.49d0,2.4d0, 64.5d0,
+     &            12699.49d0,3.4d0,148.5d0,21099.49d0,4.4d0,275.5d0,
+     &            35299.49d0,6.0d0,596.3d0,      1d20,7.0d0,949.3d0/
+      data tab16t/ 4299.49d0,.9d0,   0.0d0,  8499.49d0,2.4d0,  64.5d0,
+     &            12699.49d0,3.4d0, 149.5d0,21199.49d0,4.4d0, 276.5d0,
+     &            35099.49d0,5.0d0, 383.8d0, 75000.49d0,6.0d0, 734.8d0,
+     &             76000.49d0,6.9d0,1349.7d0, 77000.49d0,6.9d0,1249.7d0,
+     &             78000.49d0,6.9d0,1149.7d0, 79000.49d0,6.9d0,1049.7d0,
+     &             80000.49d0,6.9d0, 949.7d0,      1d20,6.9d0, 909.7d0/
 c Last income in each low income table: single, head and joint, the
 c last two with 0 or 1 dependent and with 2 or more.
       data tabend/
@@ -269,13 +280,18 @@ c table when Arkansas actually uses its standard deduction.
 c AGI                                                                           
       if(law.le.1998) then                                                      
         capgn = c(6)                                                       
+c Before 1987 c(6) holds only the taxed part of a gain. From 1991
+c Arkansas counts all of it, under a 6% ceiling (26-51-815(b)).
+        if(law.ge.1991.and.int(d(101)).lt.1987.and.c(6).gt.0)
+     &     capgn=d(68)+d(70)
         if(law.le.1990.and.capgn.lt.0) capgn = c(5)                        
       else if(law.ge.1999) then                                                 
         if(c(6).gt.0) then                                                 
           if(d(68).lt.0) then                                                
             capgn = pcrcg(law)*min(10d6,(d(70) + d(68)))                            
           else                                                                  
-            capgn = pcrcg(law)*min(10d6,d(70)) + d(68)                              
+c Only a gain is part exempt (Act 1005 of 1999, AR1000D line 8).
+            capgn=min(d(70),pcrcg(law)*min(10d6,d(70)))+d(68)
 c 2015 has 50% on Jan. and 55% on Feb.- Dec. I take 55%                         
 c 2016 has 55% for a half-year and 50% for another half. I take 50%             
           endif                                                                 
@@ -284,6 +300,11 @@ c 2016 has 55% for a half-year and 50% for another half. I take 50%
         endif                                                                   
         if(law.ge.2014) capgn = min(capgn,10000000.0d0)                         
       endif                                                                     
+c Nor does it hold all of a long-term loss. The booklets allow up to
+c $3,000 of a net loss. Option 49 may have left a gain or loss out.
+      if(law.ge.1991.and.int(d(101)).lt.1987.and.c(6).le.0d0.and.
+     &   int(extnd(49)).ne.68.and.int(extnd(49)).ne.70)
+     &   capgn=max(d(68)+d(70),-3000d0/sep)
 
       divs=d(12)-c(4)                                                   
       intinc=int(min(xif(law.le.1986,150d0*m),d(14)))
@@ -396,7 +417,7 @@ c each spouse's pension less exemption.
             endif
          endif
          share=agi-earnh-earnw
-         agih = earnh+.5d0*share                      
+         agih = earnh+.5d0*share
          agiw = earnw+.5d0*share
          if(xitded.gt.stded) then
             frac=agih/agi
@@ -514,10 +535,19 @@ c For taxpayers who take itemized deductions before 1998
         endif                                                                   
         if(law.ge.2014) tab(2,1) = .9d0                                         
         call look(tab,taxinc,6,n,statax,1.0d0,0.0d0,rt,d)                    
+c Section 26-51-815(b) through 1998: tax on a net capital gain is at
+c most 6%. That gain is long-term, less a short-term loss. The rate is
+c 7% above $25,000. In two columns each spouse has half of the gain.
+        cg98=0d0
+        if(law.eq.1998)
+     &     cg98=max(0d0,min(capgn,d(70),d(70)+d(68)))
+        statax=statax-.01d0*min(cg98,max(0d0,taxinc-25000d0))
         if(mst.eq.2.and.agi.gt.0) then                                          
 
            call look(tab,taxinh,6,n,stath,1.0d0,0.0d0,rth,d)
            call look(tab,taxinw,6,n,statw,1.0d0,0.0d0,rtw,d)
+           stath=stath-.01d0*min(.5d0*cg98,max(0d0,taxinh-25000d0))
+           statw=statw-.01d0*min(.5d0*cg98,max(0d0,taxinw-25000d0))
            call pickrt(rt,rth,rtw,statax,stath+statw)
            statax = min(statax,stath+statw)                                     
         endif                     
@@ -822,6 +852,8 @@ c low income tax table after 1991:numbers approximate w/in $10
 c for years 1998-2002 NOTE: The standard deduction and                          
 c the working taxpayer credit are incorporated into                             
 c the low income tax table.                                                     
+c The rows of 2019 and 2020 hold whole dollars.
+      rowagi=dint(agi+.5d0)
       if(sep.eq.1.and.law.ge.1991)then                                          
         if(mst.eq.1) then                                                       
 c 1997 and before single                                                        
@@ -901,13 +933,13 @@ c 2018 single
      &    (agi-12260)*.0739                                                     
 c 2019 single                                                                   
          else if(law.eq.2019) then                                              
-          if(agi.le.12492) statax = 0.                                          
-          if(agi.gt.12492.and.agi.le.14900)statax = 25. +                       
+          if(rowagi.le.12492) statax = 0.                                          
+          if(rowagi.gt.12492.and.agi.le.14900)statax = 25. +                       
      &    (agi-12492)*.0692                                                     
 c 2020 single                                                                   
          else if(law.eq.2020) then                                              
-          if(agi.lt.12675) statax = 0.                                          
-          if(agi.ge.12675.and.agi.le.15200)statax = 26. +                       
+          if(rowagi.lt.12675) statax = 0.                                          
+          if(rowagi.ge.12675.and.agi.le.15200)statax = 26. +                       
      &    (agi-12675)*.0693                                                     
 c 2021 single                                                                   
          else if(law.ge.2021) then   
@@ -1118,31 +1150,37 @@ c 2018 married
 c 2019 married                                                                  
          else if(law.eq.2019) then                                              
            if(d(8).le.1) then                                                
-             if(agi.le.21067) then                                              
+             if(rowagi.le.21067) then                                              
                 statax = 0.                                                     
-             else if(agi.gt.21067.and.agi.le.24800) then                        
+             else if(rowagi.gt.21067.and.agi.le.24800) then                        
                 statax = 66. + (agi-21067.)*.102                                
              endif                                                              
            else if(d(8).ge.2) then                                           
-             if(agi.le.25355) then                                              
+             if(rowagi.le.25355) then                                              
                 statax = 0.                                                     
-             else if(agi.gt.25355.and.agi.le.30800) then                        
-                statax = 95. + (agi-25355.)*.1465                               
+c The printed tax jumps from 261 to 450 after 27,000.
+             else if(rowagi.gt.25355.and.rowagi.le.27000) then
+                statax = 95. + (agi-25355.)*.10091
+             else if(rowagi.gt.27000.and.agi.le.30800) then
+                statax = 450. + (agi-27001.)*.11687
              endif                                                              
            endif                                                                
 c 2020 married                                                                  
          else if(law.eq.2020) then                                              
            if(d(8).le.1) then                                                
-             if(agi.lt.21375) then                                              
+             if(rowagi.lt.21375) then                                              
                 statax = 0.                                                     
-             else if(agi.ge.21375.and.agi.le.25200) then                        
+             else if(rowagi.ge.21375.and.agi.le.25200) then                        
                 statax = 67. + (agi-21375.)*.1033                               
              endif                                                              
            else if(d(8).ge.2) then                                           
-             if(agi.lt.25726) then                                              
+             if(rowagi.lt.25726) then                                              
                 statax = 0.                                                     
-             else if(agi.ge.25726.and.agi.le.31300.) then                       
-                statax = 97. + (agi-25726.)*.1464                               
+c The printed tax jumps from 253 to 445 after 27,300.
+             else if(rowagi.ge.25726.and.rowagi.le.27300) then
+                statax = 97. + (agi-25726.)*.09911
+             else if(rowagi.gt.27300.and.agi.le.31300) then
+                statax = 445. + (agi-27301.)*.11703
              endif                                                              
            endif                                                                
 c 2021 married                                                                  
@@ -1350,30 +1388,30 @@ c 2018 hoh
 c 2019 hoh                                                                      
          else if (law.eq.2019) then                                             
            if(d(8).le.1) then                                                
-             if(agi.le.17761.) then                                             
+             if(rowagi.le.17761) then                                             
                 statax = 0.                                                     
-             else if(agi.gt.17761.and.agi.le.21600) then                        
+             else if(rowagi.gt.17761.and.agi.le.21600) then                        
                 statax = 58. + (agi-17761)*.093                                 
              endif                                                              
            else                                                                 
-             if(agi.le.21172.) then                                             
+             if(rowagi.le.21172) then                                             
                 statax = 0.                                                     
-             else if(agi.gt.21172.and.agi.le.24800) then                        
+             else if(rowagi.gt.21172.and.agi.le.24800) then                        
                 statax = 81. + (agi-21172)*.123                                 
              endif                                                              
            endif                                                                
 c 2020 hoh                                                                      
          else if (law.eq.2020) then                                             
            if(d(8).le.1) then                                                
-             if(agi.lt.18021.) then                                             
+             if(rowagi.lt.18021) then                                             
                 statax = 0.                                                     
-             else if(agi.ge.18021.and.agi.le.22000.) then                       
+             else if(rowagi.ge.18021.and.agi.le.22000.) then                       
                 statax = 59. + (agi-18021)*.0922                                
              endif                                                              
            else                                                                 
-             if(agi.lt.21482) then                                              
+             if(rowagi.lt.21482) then                                              
                 statax = 0.                                                     
-             else if(agi.ge.21482.and.agi.le.25100) then                        
+             else if(rowagi.ge.21482.and.agi.le.25100) then                        
                 statax = 83. + (agi-21482)*.123                                 
              endif                                                              
            endif                                                                
@@ -1451,8 +1489,8 @@ c The table wins, so the working taxpayer credit isn't used.
          used=0d0
       endif
 c Arkansas Capital Gains and Losses Adjustment AR1000DGW                        
-      if(law.le.1998.and.law.ge.1991.and.taxinc.gt.25000) statax =              
-     & statax -  .01*min(taxinc-25000,15000.0d0,max(0.0d0,c(6)))
+      if(law.le.1997.and.law.ge.1991.and.taxinc.gt.25000) statax =              
+     & statax -  .01*min(taxinc-25000,15000.0d0,max(0.0d0,capgn))
       taxbc=statax+used
 
 c Acts 20 of 1957 and 382 of 1987, sec. 24. The single credit

@@ -355,11 +355,16 @@ c https://www.arkansasonline.com/news/2021/jun/22/arkansas-individual-income-tax
 c 
       data pcra/5*29d0/
 
+c The 2021 sheet prints whole dollars too: up to 49 cents over the
+c last dollar of a bracket keep its rate.
       data tab(:,1:nrows(2021),2021)/
-     &  4799,0.0,  0.00,  9499,2.0, 95.98, 14299,3.0,190.97,
-     & 23599,3.4,248.17, 39699,5.0,439.96, 84500,5.9,797.25,
-     & 85500,5.9,687.50, 86500,5.9,587.50, 87900,5.9,487.50,
-     & 89000,5.9,387.50, 90100,5.9,287.50,  1d20,5.9,247.50/
+     & 4799.49d0,0.0,0.00, 9499.49d0,2.0,95.98,
+     & 14299.49d0,3.0,190.97, 23599.49d0,3.4,248.17,
+     & 39699.49d0,5.0,439.96, 84500.49d0,5.9,797.25,
+     & 85500.49d0,5.9,687.50, 86500.49d0,5.9,587.50,
+     & 87900.49d0,5.9,487.50, 89000.49d0,5.9,387.50,
+     & 90100.49d0,5.9,287.50,
+     & 1d20,5.9,247.50/
 
       data tab(:,1:nrows(2022),2022)/
      &  5099,0.00,  0.00, 10299,2.00,101.98, 14699,3.00,204.97, 
@@ -477,10 +482,16 @@ c to a dependent filing a single return (Act 1173 of 2015).
          if(d(68).lt.0) then
             capgn=.5d0*min(m*10d6,d(70)+d(68))
          else
-            capgn=.5d0*min(m*10d6,d(70))+d(68)
+c Half of a gain is exempt, and no part of a loss (AR1000D line 8).
+            capgn=min(d(70),.5d0*min(m*10d6,d(70)))+d(68)
          endif
       else
          capgn = c(6)
+c Before 1987 c(6) holds only half of a long-term loss. The booklets
+c allow up to $3,000 of a net loss. Option 49 may have left one out.
+         if(int(d(101)).lt.1987.and.int(extnd(49)).ne.68.and.
+     &      int(extnd(49)).ne.70) capgn=max(d(68)+d(70),
+     &      -3000d0/merge(2,1,int(d(2)).eq.3.or.int(d(2)).eq.6))
       endif
 
 c Leave taxsim.for's added dividend out of the dependent's

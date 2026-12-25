@@ -2263,8 +2263,9 @@ c minimum tax. Leave 1978-79 and unresolved preferences alone.
          if(in(ifed,1977,1982)) then
 c The 1982 preference leaves out gifts over 30% of income
 c (290.091, clause 5). Keep the old result for those returns.
-            if((law.eq.1982.and.(c(35).eq.0d0.or.
-     &          c(23).le..3d0*max(0d0,c(2)))).or.(c(35).eq.0d0.and.
+c Test the gifts alone: c(35) moves with the state tax.
+            if((law.eq.1982.and.c(23).le..3d0*max(0d0,c(2))).or.
+     &         (law.ne.1982.and.c(35).eq.0d0.and.
      &          (law.eq.1977.or.c(7).eq.0d0)))
      &         almtax=.4d0*(c(63)+c(70))
          else if(in(ifed,1983,1986).and.law.ge.1983) then

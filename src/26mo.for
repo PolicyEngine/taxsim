@@ -549,7 +549,7 @@ c through 1997, up to 4%. From 1998 use 1/16 point per band.
       dimension perc(2022:last),ssmax(2022:last)
       double precision motab22(2,10),motab23(2,8,2023:last)
       integer sep                                                               
-      logical in,mustitem
+      logical in,mustitem,eligible
       dimension stdeda(4,2022:last)
 
       dimension disqa(2023:last)
@@ -810,7 +810,15 @@ c option 49 removed it for the federal EIC. From 2024 MO-1040
 c also lists claimed dependents as a separate filing status.
       if(law.ge.2023.and.sep.eq.1.and.
      &   (law.eq.2023.or.d(105).eq.0d0)) then
-         if(c(179).lt.disqa(law)) then
+c RSMo 143.177: 26 U.S.C. 32(i) bars investment income that
+c "exceeds" the limit. The 2023 form also bars the limit itself.
+         if(law.eq.2023) then
+            eligible=c(179).lt.disqa(law)
+         else
+            eligible=wcent(c(179)-eicdiv()/stflate(d),d)
+     &               .le.wcent(disqa(law),d)
+         endif
+         if(eligible) then
             if(law.eq.2023) then
                earncr=min(statax,.1*c(59))
             else

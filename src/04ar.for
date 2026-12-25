@@ -6,6 +6,8 @@
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
 c .true.   forage65 special credit
 c .false.  for deduction
+c giveup leaves the pension exemption unused, without the credit,
+c to open the low income table (Act 785 of 1993, sec. 6).
       if(law.le.2020) then
 c AR1000F line 19 (2018). Federal Schedule E already includes
 c S corporation income from 1987 on. Keep the separate input
@@ -13,12 +15,21 @@ c if option 49 omitted it. Option 86 supplies the entire total.
          dd=d
          if(d(101).ge.1987.and.(int(extnd(49)).ne.213.or.
      &      extnd(86).gt.0d0)) dd(213)=0d0
-         call artrial(dd,c,statcrd,law,.true.)
-         call artrial(dd,c,statax,law,.false.)
-         if(statcrd.lt.statax) then
-            call artrial(dd,c,statax,law,.true.)
+         pension=dd(20)+dd(72)
+         if(law.le.2017) pension=pension+c(82)
+         statup=1d20
+         call artrial(dd,c,statcrd,law,.true.,.false.)
+         if(law.ge.1993.and.pension.gt.0d0)
+     &      call artrial(dd,c,statup,law,.false.,.true.)
+         call artrial(dd,c,statax,law,.false.,.false.)
+         if(statup.lt.min(statcrd,statax)) then
+            call artrial(dd,c,statax,law,.false.,.true.)
+         elseif(statcrd.lt.statax) then
+            call artrial(dd,c,statax,law,.true.,.false.)
          endif
       elseif(law.ge.2021) then
+c Two trials are enough here. The spec65 one has no age test. It
+c gives up the exemption, and under 65 its credit is zero.
        if(extnd(30).eq.104) write(*,*)'spec65 false'
          call artax21(d,c,statax,law,.false.) 
        if(extnd(30).eq.104) write(*,*)'spec65 true'
@@ -32,16 +43,16 @@ c if option 49 omitted it. Option 86 supplies the entire total.
       return
       end
 
-      subroutine artrial(d,c,statax,law,spec65)
+      subroutine artrial(d,c,statax,law,spec65,giveup)
       implicit double precision(a-h,o-z)
       dimension d(255),c(255),cc(255)
-      logical spec65
+      logical spec65,giveup
       common/calc/hy,rent,agi,other(22)
 c AR3 lines 1-4. The pension exclusion and the 65 Special
 c credit give different AGIs. Use the AGI from this trial,
 c skipping ineligible trials. From 2018 artax77 uses AR AGI
 c directly for both the medical and miscellaneous floors.
-      call artax77(d,c,statax,law,spec65)
+      call artax77(d,c,statax,law,spec65,giveup)
       if(law.lt.1987.or.law.ge.2018.or.statax.eq.1e20) return
 c Act 382 of 1987 adopted IRC 213. AR3 lines 3A and 3B
 c retain the 7.5% floor for either spouse 65+ through 2016.
@@ -55,7 +66,7 @@ c Option 79 can select a federal year before slot 230.
       if(edical.eq.fedmed) return
       cc=c
       cc(30)=c(30)-fedmed+edical
-      call artax77(d,cc,statax,law,spec65)
+      call artax77(d,cc,statax,law,spec65,giveup)
       end
 
       subroutine testar
@@ -289,6 +300,9 @@ c https://www.arkansasonline.com/news/2021/jun/22/arkansas-individual-income-tax
       implicit double precision(a-h,o-z)
       parameter(last=2025)
       logical spec65,in,relief,isexe,agevars,depvars,ispuf,usetab
+      logical uisplit,halves
+      common/uisplitc/uisplit
+      common/xcom/x(55)
       common/comexe/isexe,agevars,depvars,ispuf
       dimension d(255),c(255)
       dimension stda(2021:last)
@@ -398,6 +412,15 @@ c nlaw restores the input that option 49 omitted federally.
       agiw=0
       relief=in(law,2022,2023)
       usetab=extnd(88).ge.1d0
+c Without a sui column splitagi halves taxed unemployment pay, and
+c whether it is the primary's is open (#518), as it is for the
+c household's ui above pui plus sui. Those couples keep the
+c older result, with the table open and the columns as they were.
+c The CSV's own amount leaves out the cent that mtr=82 adds.
+      unemp=d(82)
+      if(isexe) unemp=max(x(21),x(35)+x(36))
+      halves=mst.eq.2.and.law.ge.2022.and.unemp.gt.0d0.and.
+     &   (.not.uisplit.or.x(21).gt.x(35)+x(36)+.005d0)
       
 c Pension exclusion can't be taken with pension credit
       pension=d(20)+d(72)
@@ -433,6 +456,13 @@ c taxable income before choosing a rate or recapture bracket.
      &d(21)-d(26)-d(124)-d(62)+d(24)
      &+pension-penexc+capgn+c(8)-c(14)
      &+d(211)+d(212)+d(214)+d(215)
+c Federal Schedule E includes S corporation income from 1987 on. Add
+c it when option 79 pairs an earlier federal year, except with option
+c 49=213 and for the couples who keep the older result.
+      scorp=0d0
+      if(d(101).lt.1987.and..not.halves.and.
+     &   int(extnd(49)).ne.213) scorp=d(213)
+      agi=agi+scorp
       if(law.ge.2018) then 
          if(law.ne.2021) agi=agi+d(82)
       endif
@@ -459,7 +489,7 @@ c selected deduction. State inputs have been restored by nlaw.
      &        +abs(d(19))+abs(d(21))+abs(d(26))+abs(d(124))
      &        +abs(d(62))+abs(d(24))+abs(d(20))+abs(d(72))
      &        +abs(penexc)+abs(c(14))+abs(d(211))+abs(d(212))
-     &        +abs(d(214))+abs(d(215))+abs(d(82))
+     &        +abs(d(214))+abs(d(215))+abs(d(82))+abs(scorp)
 c Only Schedule E, Keogh and the federal loss use federal inputs.
          if(extnd(86).gt.0) then
             scale=scale+abs(c(8))
@@ -513,10 +543,24 @@ c Keep the schedule rate on actual income for v41.
 c The low-income tables have no separate-return column: "Married
 c couples must file a joint return (Filing Status 2) to qualify".
          tlitt=taxreg
-      elseif(law.eq.2021) then
-         call taxlow21(agi,d,law,tlitt,bump)
+      elseif(penexc.gt.0d0.and..not.halves) then
+c The low income table is closed to users of the $6,000 exemption.
+         tlitt=1d20
       else
-         call taxlow(agi,d,law,tlitt,tol,bump)
+c Income from all sources must fall within the table, taxed or
+c not (Ark. Code 26-51-301(g)). Look it up to find the end.
+         total=agi+d(91)+d(26)+d(124)+d(62)+c(14)
+         if(law.eq.2021) total=total+d(82)
+         if(c(6).gt.0) total=total+max(0d0,d(68)+d(70)-capgn)
+         if(law.eq.2021) then
+            call taxlow21(total,d,law,tltop,bump)
+            call taxlow21(agi,d,law,tlitt,bump)
+         else
+            call taxlow(total,d,law,tltop,tol,bump)
+            call taxlow(agi,d,law,tlitt,tol,bump)
+         endif
+c The joint tables for 2021 end in 999.d9, the others in 1d20.
+         if(tltop.gt.1d10.and..not.halves) tlitt=1d20
       endif
       if(tlitt.lt.taxreg) then
            taxbc=tlitt
@@ -588,9 +632,10 @@ c TA and PE get this wrong, spouse is entitled to atcqiw
       taxbc1=taxbc-credit-atcqi-fcrdj
       taxcmb1=taxcmb-credit-atcqih-atcqiw-fcrdh-fcrdw
       statax=max(0d0,min(taxbc1,taxcmb1))
-c Columns whose credits use up the tax can still cost less.
-      call pickrt(rt,rth,rtw,max(0d0,taxbc1),max(0d0,taxcmb1))
-      if(statax.eq.taxcmb1) then 
+c Print the columns the couple uses, also when credits cover them,
+c with the higher column's bracket rate, as pickrt does.
+      if(taxcmb1.le.taxbc1) then
+         rt=max(rth,rtw)
          taxbc=taxcmb
          credit=credit+atcqih+atcqiw+fcrdh+fcrdw
          gcred=pecrd+fcrdh+fcrdw

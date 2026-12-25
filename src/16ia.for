@@ -232,11 +232,24 @@ c nonrefundable credits c(58) reduce the deduction.
       endif
           
 c Standard Deduction                                                            
-      if(mst.eq.1.or.mst.eq.3.or.mst.eq.6) then                                 
-        stded = twn(stnd(law,1)*agi,0.0d0,stnd(law,2))                          
-      else                                                                      
-        stded = twn(stnd(law,1)*agi,0.0d0,stnd(law,3))                          
+      stdlim=stnd(law,2)
+      stdbase=agi
+c Iowa Code 422.9(1). Keep the old treatment of heads and
+c surviving spouses until their 1977-78 limit is known.
+      if(law.le.1986.and.(law.ge.1979.or.mst.eq.1.or.
+     &   mst.eq.2.or.sep.eq.2)) then
+         if(law.le.1978) stdlim=500d0
+c In 1981 Iowa already replaced the dividend line above.
+         stdmill=c(2)-cleanfagi(d,c)
+         if(law.eq.1981) stdmill=0d0
+         after=max(0d0,agi-stdmill-fedded)
+         stdbase=wcent(after,d)
+         if(int(extnd(88)).eq.1) stdbase=wdollar(after,d)
       endif
+      cap=stnd(law,3)
+      if(mst.eq.1) cap=stnd(law,2)
+      if(sep.eq.2) cap=stdlim
+      stded=twn(stnd(law,1)*stdbase,0d0,cap)
 c charitable contribution deduction for non-itemizers                           
       if(law.ge.1984.and.law.le.1986) then                                      
         stded = stded+twn(.25*(d(58)+d(59)+d(60)),0.0d0,75.0d0)        
@@ -361,8 +374,25 @@ c be told from it.
          ptdedh=ptded*seihfrac
          ptdedw=ptded*(1-seihfrac)
          if(agiw.gt.0) then
-            stdedh=twn(stnd(law,1)*agi,0.0d0,stnd(law,2))
-            stdedw = stdedh 
+            feddh = fedded*agih/agi
+            feddw = fedded - feddh
+            if(law.le.1986) then
+c Splitagi divides unassigned income equally.
+               ah=max(0d0,agih-.5d0*stdmill-feddh)
+               aw=max(0d0,agiw-.5d0*stdmill-feddw)
+               if(int(extnd(88)).eq.1) then
+                  ah=wdollar(ah,d)
+                  aw=wdollar(aw,d)
+               else
+                  ah=wcent(ah,d)
+                  aw=wcent(aw,d)
+               endif
+               stdedh=min(stdlim,stnd(law,1)*ah)
+               stdedw=min(stdlim,stnd(law,1)*aw)
+            else
+               stdedh=twn(stnd(law,1)*agi,0d0,stdlim)
+               stdedw=stdedh
+            endif
             if(law.lt.2018) then
                xitdh = xitded*agih/agi
                xitdw = xitded-xitdh
@@ -377,8 +407,6 @@ c spouses use the same method.
                dedh = stdedh
                dedw = stdedw
             endif
-            feddh = fedded*agih/agi
-            feddw = fedded - feddh
             taxinh = max(0.0d0,agih-dedh-feddh-ptdedh)
             taxinw = max(0.0d0,agiw-dedw-feddw-ptdedw)
          else 

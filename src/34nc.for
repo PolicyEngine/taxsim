@@ -376,7 +376,11 @@ c D-401 gives surviving spouses the joint limit.
 c The larger exemption needs AGI "less than" the limit through 2011
 c (S.L. 1995-42) and "up to" it from 2012 (S.L. 2011-145, 31A.1(c)).
            if(law.le.2011) then
-              overlim=.not.overcent(exmphl,cleanfagi(d,c))
+              if(int(extnd(88)).gt.0) then
+                 overlim=wdollar(cleanfagi(d,c),d).ge.exmphl
+              else
+                 overlim=.not.overcent(exmphl,cleanfagi(d,c))
+              endif
            else
               overlim=overcent(cleanfagi(d,c),exmphl)
            endif
@@ -384,7 +388,7 @@ c exemptions with federal AGI greater than phaseout (Worksheet B)
            if(overlim) addlow = addback
            exemp = exn*addlow
 c Scale the add-back by the federal exemption the return claims,
-c after the federal phaseout, or none with option 14.
+c after the federal phaseout, or none with 14=1.
 c From 2012 G.S. 105-134.6(a1) gives the listed amount in full
 c (S.L. 2011-145, 31A.1(c) and (f)), whatever the federal phaseout.
            if(law.le.2011.and.exn*full.gt.c(83))

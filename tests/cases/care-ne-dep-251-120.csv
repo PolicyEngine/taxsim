@@ -15,7 +15,8 @@ taxsimid,year,state,mstat,page,sage,depx,age1,age2,pwages,intrec,dividends,ltcg,
 111,1983,22,1,40,0,2,5,9,30000,0,0,0,4800,0,0,0,0,0,2
 112,1983,22,1,40,0,2,5,9,30000,0,0,0,5000,0,0,0,0,0,2
 # NE Form 2441N. $3,000 x 50% x 95% (default) or 90% (option 88).
-# Steps at the next cent after $22k and $23k. $29k is refundable only.
+# Form 1040N takes whole dollars, so with option 88 a cent over $22k,
+# $23k or $29k stays in the lower band. $29k is refundable only.
 201,2021,28,1,40,0,1,5,0,22500,0,0,0,3000,0,0,0,0,0,2
 202,2021,28,1,40,0,1,5,0,22500,0,0,0,3000,0,88,1,0,0,2
 203,2021,28,1,40,0,1,5,0,22000,0,0,0,3000,0,88,1,0,0,2
@@ -24,14 +25,15 @@ taxsimid,year,state,mstat,page,sage,depx,age1,age2,pwages,intrec,dividends,ltcg,
 206,2021,28,1,40,0,1,5,0,23000.01,0,0,0,3000,0,88,1,0,0,2
 207,2021,28,1,40,0,1,5,0,29000,0,0,0,3000,0,88,1,0,0,2
 208,2021,28,1,40,0,1,5,0,29000.01,0,0,0,3000,0,88,1,0,0,2
-# No dividend marker under option 49=12. A real half mill still steps.
+# No dividend marker under option 49=12. A real half mill rounds away.
 # One and two children reach the 2021 expense caps. No MFS credit.
 209,2021,28,1,40,0,1,5,0,23000,0,0,0,3000,0,88,1,49,12,2
 210,2021,28,1,40,0,1,5,0,23000.0005,0,0,0,3000,0,88,1,49,12,2
 211,2021,28,1,40,0,1,5,0,22500,0,0,0,9000,0,88,1,0,0,2
 212,2021,28,1,40,0,2,5,8,22500,0,0,0,17000,0,88,1,0,0,2
 213,2021,28,6,40,0,1,5,0,22500,0,0,0,3000,0,88,1,0,0,2
-# Option 79 selects the 2441N year. $3,000 x 31% or $4,000 x 50%, times 90%.
+# Option 79 keeps federal expenses and rates. $4,000 x 50% or
+# $3,000 x 31%, times the Nebraska share of 90%.
 214,2021,28,1,40,0,1,5,0,22500,0,0,0,4000,0,79,1,88,1,2
 215,2022,28,1,40,0,1,5,0,22500,0,0,0,4000,0,79,-1,88,1,2
 # 2022-25. At $22,500, continuous $890.625 vs stepped $837.

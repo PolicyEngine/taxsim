@@ -370,7 +370,9 @@ c Keep the earlier itemization and phaseout rules through 1994.
         if(law.lt.1995.and.c(26).gt.0d0) then
           tx=d(50)
           if(law.ge.1991) then
-            if(c(2).gt.phas92.and.c(30).gt.0)
+c c(34) is the federal year's reduction, zero below its limit. With
+c option 79 that limit isn't the state year's.
+            if((sep.eq.2.or.c(2).gt.phas92).and.c(30).gt.0)
      &        tx=d(50)-c(34)*d(50)/c(30)
 c Separate itemizers have no standard deduction on the worksheet.
             fsded=c(177)

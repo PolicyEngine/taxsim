@@ -390,7 +390,14 @@ c without the $.001 dividend.
 cNon-refundable credits                                                         
 c Low Income Credit looks as repealed in 1991                                   
       lowcr = 0.                                                                
-      if((law.le.1990.and.law.ge.1982).and.d(159).le.7000.) then             
+      hh=d(159)
+      if(law.ge.1990.and.law.le.1994) then
+         if(.not.ispuf) hh=hh-armill(d)
+         if(d(68)+d(70).gt.0d0) hh=hh+gainfix(d)
+      endif
+      vlow=hh
+      if(law.eq.1990) vlow=wcent(hh,d)
+      if(law.le.1990.and.law.ge.1982.and.vlow.le.7000d0) then
         lowcr = statax * tablki(crlw82,11,statax,d)                          
       else if(((law.le.1981.and.law.ge.1978).and.d(159).le.7000.).           
      &  or.(law.eq.1977.and.d(9).gt.0.and.d(159).lt.6000.))then           
@@ -413,7 +420,7 @@ c Before 1982 assume no funds remained for younger claimants.
 c Use the 1998 dependent bar (32 V.S.A. 6066(c)(2)).
       if(law.le.1994) then
         if(d(105).le.0.and.(law.ge.1982.or.d(9).gt.0)) then
-          vthy=d(159)
+          vthy=hh
           if(law.ge.1982) then
 c hhincome floors the sum of split businesses, not each one.
 c A loss can't offset the other spouse's profit either.
@@ -434,9 +441,13 @@ c Apply the earnings ceiling to wages first, then Schedule SE.
             vthy=vthy-socsec(d,c,law)
           endif
           vthy=max(0d0,vthy)
-c Test the limits without the $.001 dividend.
+c Keep unrounded income for the refund itself.
           vthyr=vthy
-          if(.not.ispuf) vthyr=vthy-min(.001d0,max(0d0,d(12)))
+          if(law.ge.1990) then
+             vthyr=gainround(vthy,d)
+          else if(.not.ispuf) then
+             vthyr=vthy-min(.001d0,max(0d0,d(12)))
+          endif
           if(law.le.1984) then
             cap=500d0
             if(law.lt.1981.and.vthy.ge.tab77(1,4)) then
@@ -454,10 +465,14 @@ c Test the limits without the $.001 dividend.
             endif
             if(.not.overcent(tab85(1,8),vthyr)) cap=0d0
           else
-            frac=tablki(tab87,ntab(law),vthy,d)
+            vtband=vthy
+c The rate steps from 4.5% to 5% at $12,000 also by default. Look it
+c up in whole cents there.
+            if(law.ge.1990.and.(int(extnd(88)).gt.0.or.
+     &         vthyr.ge.12000d0)) vtband=vthyr
+            frac=tablki(tab87,ntab(law),vtband,d)
             if(law.le.1990) ptax=d51+.24d0*d(160)
             cap=max(0d0,ptax)
-            if(int(extnd(88)).eq.1) vthyr=wdollar(vthyr,d)
             if(law.eq.1990) then
               cap=2000d0
               if(overcent(vthyr,60000d0)) cap=0d0
@@ -472,6 +487,10 @@ c Test the limits without the $.001 dividend.
             if(law.eq.1992) pcred=.96d0*pcred
             if(law.eq.1993) pcred=.79d0*pcred
           endif
+c Protect half cents after the age reduction. Keep the unrounded
+c refund for the federal deduction.
+          if(law.ge.1990.and.pcred.gt.0d0.and.pcred.lt.cap)
+     &       pcred=min(rndup(pcred),pcred+4d0*epsilon(1d0)*ptax)
         endif
       else
 c Renter's Rebate Claim                                                         

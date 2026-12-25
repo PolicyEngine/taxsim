@@ -455,11 +455,6 @@ c phase-in from the dividend. Remove just the dividend itself.
       call penalloc(d,c(79),55,ht,wt)
       shared=(fd(22)+care)/2
       two=max(0d0,min(h-ht-pt,w-wt-ps)-shared)
-      if(extnd(88).gt.0d0) then
-         two=wdollar(two,d)
-      else
-         two=wcent(two,d)
-      endif
       end
 
 c Form 502 line 9 (Tax-General 10-208(e), 1978 Md. Ch. 42).

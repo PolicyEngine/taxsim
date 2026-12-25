@@ -9,7 +9,7 @@ taxsimid,year,state,mstat,page,sage,pwages,swages,pensions,gssi,idtl,depx,age1,c
 # 6. Benefits leave zero. 7. Both wages exceed 1200, so AGI is 80000-1200.
 6,2023,21,2,68,50,0,60000,0,30000,2,0,0,0,0,0,0
 7,2023,21,2,40,40,40000,40000,0,0,2,0,0,0,0,0,0
-# 8-12. Age 55 gets all benefits. Remove them and subtract wages capped at 1200. 1199.495 rounds to 1199.50 or directly to 1199.
+# 8-12. Age 55 gets all benefits. Remove them and subtract wages capped at 1200.
 8,2021,21,2,55,54,1199.99,60000,0,30000,2,0,0,0,0,0,0
 9,2021,21,2,55,54,1200,60000,0,30000,2,0,0,0,0,0,0
 10,2021,21,2,55,54,1200.01,60000,0,30000,2,0,0,0,0,0,0
@@ -23,14 +23,14 @@ taxsimid,year,state,mstat,page,sage,pwages,swages,pensions,gssi,idtl,depx,age1,c
 16,1993,21,2,54,55,60000,0,0,30000,2,0,0,0,0,0,0
 # 17. One child. Lower share 2000-2000/2 = 1000. AGI 62000-2000-1000.
 17,2023,21,2,40,40,60000,2000,0,0,2,1,7,2000,0,0,0
-# 18-20. Exclude up to 36200-20000 = 16200. Only the last pension leaves 0.01 before rounding.
+# 18-20. Exclude up to 36200-20000 = 16200. Only the last pension leaves 0.01.
 18,2023,21,2,65,54,0,60000,16199.99,20000,2,0,0,0,0,0,0
 19,2023,21,2,65,54,0,60000,16200,20000,2,0,0,0,0,0,0
 20,2023,21,2,65,54,0,60000,16200.01,20000,2,0,0,0,0,0,0
 # 21. Spouse excludes 10000, leaving zero. 22. A shared loss leaves 1000-800/2 = 600.
 21,2021,21,2,54,65,60000,0,10000,20000,2,0,0,0,0,0,0
 22,2023,21,2,54,55,60000,1000,0,20000,2,0,0,0,-800,0,0
-# Repeat rows 1-22 in whole dollars under option 88.
+# Repeat rows 1-22 with option 88. The subtraction itself isn't rounded.
 23,2021,21,2,68,50,0,60000,0,30000,2,0,0,0,0,88,1
 24,2010,21,2,68,50,0,60000,0,30000,2,0,0,0,0,88,1
 25,2021,21,2,68,50,0,60000,10000,20000,2,0,0,0,0,88,1

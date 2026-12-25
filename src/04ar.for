@@ -2,8 +2,10 @@
       subroutine artax(d,c,statax,law)
       implicit double precision (A-H,O-Z)
       dimension d(255),c(255),dd(255)
+      logical arfree
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
+      common/calc/first(12),taxbc,rest(12)
 c .true.   forage65 special credit
 c .false.  for deduction
 c giveup leaves the pension exemption unused, without the credit,
@@ -64,7 +66,95 @@ c It gives up the exemption, and under 65 its credit is zero.
             call artax21(d,c,statax,law,.true.,0)
          endif
       endif
+      if(arfree(d,c,law)) then
+         statax=0d0
+         taxbc=0d0
+      endif
       return
+      end
+
+c Ark. Code 26-51-301(b): "exempt from state individual income tax"
+c below a gross income set by filing status. (g) and (h) bar people
+c with other income, with the $6,000 exemption and with itemized
+c deductions only from the low income table. The statute names no
+c separate filers. Through 2002 the table itself gives this zero.
+      logical function arfree(d,c,law)
+      implicit double precision(a-h,o-z)
+      parameter(last=2025)
+      logical isexe,agevars,depvars,ispuf,in
+      common/comexe/isexe,agevars,depvars,ispuf
+      common/xcom/x(55)
+      common /psubr/ dummy(13),extnd(0:100)
+      dimension d(255),c(255),limit(5,2003:last)
+      double precision limit
+      integer list(10)
+      data list/68,70,73,74,75,76,77,78,79,213/
+c Single, head with 0 or 1 dependents and with 2 or more, joint with
+c 0 or 1 and with 2 or more. Income has to be "less than" the limit
+c from 2010. Before, it "does not exceed" a whole dollar (Acts 328
+c of 1997 and 195 of 2007). 2003-06 are the booklets' amounts.
+      data limit/
+     3  7800.01d0,12100.01d0,12100.01d0,15500.01d0,15500.01d0,
+     4  7800.01d0,12100.01d0,12100.01d0,15500.01d0,15500.01d0,
+     5  7800.01d0,12100.01d0,12100.01d0,15500.01d0,15500.01d0,
+     6  7800.01d0,12100.01d0,12100.01d0,15500.01d0,15500.01d0,
+     7 10200.01d0,14500.01d0,14500.01d0,17200.01d0,20700.01d0,
+     8 10506.01d0,14935.01d0,14935.01d0,17716.01d0,21321.01d0,
+     9 10526.01d0,14963.01d0,14963.01d0,17749.01d0,21361.01d0,
+     & 10682d0,15185d0,15185d0,18012d0,21677d0,
+     1 10941d0,15553d0,18540d0,18449d0,22203d0,
+     2 11222d0,15953d0,19017d0,18923d0,22774d0,
+     3 11412d0,16224d0,19339d0,19244d0,23160d0,
+     4 11592d0,16480d0,19645d0,19548d0,23526d0,
+     5 11644d0,16554d0,19734d0,19636d0,23632d0,
+     6 11737d0,16687d0,19892d0,19794d0,23822d0,
+     7 11970d0,17019d0,20287d0,20187d0,24295d0,
+     8 12260d0,17431d0,20778d0,20675d0,24883d0,
+     9 12493d0,17762d0,21173d0,21068d0,25356d0,
+     & 12675d0,18021d0,21482d0,21375d0,25726d0,
+     1 13055d0,18561d0,22126d0,22016d0,26497d0,
+     2 13447d0,19118d0,22790d0,22676d0,27292d0,
+     3 13850d0,19692d0,23473d0,23357d0,28111d0,
+     4 14266d0,20283d0,24177d0,24058d0,28954d0,
+c The 2025 booklet prints 28,723 in its filing table, but its low
+c income table is tax free through 29,722.
+     5 14644d0,20821d0,24819d0,24696d0,29723d0/
+      arfree=.false.
+      mst=int(d(2))
+      if(law.lt.2003.or.mst.eq.3.or.mst.eq.6) return
+      i=1
+      if(mst.ge.4) i=2
+      if(mst.eq.2) i=4
+      if(i.gt.1.and.d(8).ge.2) i=i+1
+c The booklets of 2003-06 give surviving spouses the joint amount.
+      if(law.le.2006.and.(mst.eq.5.or.
+     &   (isexe.and.mst.eq.4.and.x(4).eq.5d0))) i=4
+c Gross income is "all income (before deductions)" but what the
+c booklets list as exempt: Social Security, and unemployment pay
+c through 2017 and in 2020 and 2021. The $6,000 exemption counts, and
+c so does all of a gain. "Subtractions should not be made for ...
+c losses" (Reg. 3.26-51-404(a)(1)) or for adjustments. TAXSIM has
+c only net amounts, so take the positive part of each input.
+      gross=max(0d0,d(12)-.001d0/stflate(d))+d(11)
+     &     +sum(max(0d0,d([14,19,20,21,23,24,72])))
+     &     +max(0d0,d(17)-d(216))+max(0d0,d(216))
+     &     +max(0d0,d(211))+max(0d0,d(212))
+     &     +max(0d0,d(214))+max(0d0,d(215))
+      if(in(law,2018,2019).or.law.ge.2022) gross=gross+d(82)
+c Gains, then Schedule E. Leave out what option 49 omitted from it.
+c Option 86 supplies all of Schedule E.
+      do k=1,10
+         j=list(k)
+         if(j.eq.int(extnd(49))) cycle
+         if(k.gt.2.and.extnd(86).gt.0d0) exit
+         gross=gross+max(0d0,d(j))
+      enddo
+      if(extnd(86).gt.0d0) gross=gross+max(0d0,c(8))
+      if(extnd(88).ge.1d0) then
+         arfree=wdollar(gross,d).lt.wcent(limit(i,law),d)
+      else
+         arfree=wcent(gross,d).lt.wcent(limit(i,law),d)
+      endif
       end
 
       subroutine artrial(d,c,statax,law,spec65,giveup,lone)

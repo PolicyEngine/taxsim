@@ -371,9 +371,21 @@ c Keep the earlier itemization and phaseout rules through 1994.
         if(law.lt.1995.and.c(26).gt.0d0) then
           tx=d(50)
           if(law.ge.1991) then
-            if(c(2).gt.phas92.and.c(30).gt.0)
+c c(34) is the federal year's reduction, zero below its limit. With
+c option 79 that limit isn't the state year's.
+            if((sep.eq.2.or.c(2).gt.phas92).and.c(30).gt.0)
      &        tx=d(50)-c(34)*d(50)/c(30)
-            tx=min(tx,max(0d0,c(24)-c(177)))
+c Separate itemizers have no standard deduction on the worksheet.
+            fsded=c(177)
+            if(sep.eq.2) fsded=0d0
+            tx=min(tx,max(0d0,c(24)-fsded))
+c From 2018 Schedule A line 5e caps the tax. Property goes first.
+            if(sep.eq.2.and.int(d(101)).ge.2018) then
+               prop=d(51)+d(54)
+               if(int(extnd(49)).eq.51) prop=prop-d(51)
+               if(int(extnd(49)).eq.54) prop=prop-d(54)
+               tx=min(tx,max(0d0,c(215)-prop))
+            endif
           endif
 c Option 49 kept this tax out of the federal deduction.
           if(int(extnd(49)).eq.50) tx=0d0
@@ -425,6 +437,10 @@ c Keep the federal trial smooth below the itemization floor.
         if(law.eq.2016.and.wcent(taxinc-(c(2)-cleanfagi(d,c)),
      &     d).gt.11720d0) roundsc=.true.
         if(law.ge.1995.and.c(26).gt.0d0) roundsc=tx.gt.0d0
+c Separate itemizers round to dollars with option 88. Rounding to
+c cents by default would spoil the marginal rate.
+        if(in(law,1991,1994).and.c(26).gt.0d0.and.sep.eq.2.and.
+     &     tx.gt.0d0.and.int(extnd(88)).gt.0) roundsc=.true.
         if(in(law,1991,1994).and.c(26).gt.0d0.and.tx.le.0d0)
      &     roundsc=.false.
 c Leave the trial smooth when state tax can lower its own base.

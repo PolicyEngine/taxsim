@@ -1001,13 +1001,15 @@ c Form 2 Schedule I, Part I, line 10 (2024) or 8 (2025).
       if(int(d(2)).eq.4) mst=3
       if(int(d(2)).eq.4.and.mstsurv(4).eq.5) mst=2
         
+c Form 2 uses the smaller of Schedule D lines 15 and 16.
+c Ignore gains and losses excluded from federal income.
+      gaina=d(70)
+      if(i49.ne.68) gaina=gaina+min(0d0,d(68))
+      if(i49.eq.70) gaina=0d0
+      gainb=min(taxinc,max(0d0,gaina))
+      ordinc=taxinc-gainb
 c Use cents for the bracket, but keep the tax continuous within
 c it for the federal and state deduction iteration.
-      gaina=max(0d0,d(70))
-c An excluded gain is already out of federal income.
-      if(i49.eq.70) gaina=0d0
-      gainb=min(taxinc,gaina)
-      ordinc=taxinc-gainb
       cents=wcent(ordinc,d)
       call tminus(tab(1,1,mst,law),2,cents,taxord,rt)
       taxord=taxord+rt*(ordinc-cents)

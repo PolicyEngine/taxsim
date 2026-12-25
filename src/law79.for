@@ -11,6 +11,7 @@ c
       integer nfile,lawyr,dyr,sepret                                         
       logical isexe,agevars,depvars,ispuf
       common/comexe/isexe,agevars,depvars,ispuf
+      common/xcom/xa(55)
       dimension ebs(1977:1981),ebm(1977:1981),ebh(1977:1981),                   
      & ebsep(1977:1981)                                                         
       dimension eas(1977:1981),eam(1977:1981),eah(1977:1981),                   
@@ -619,11 +620,15 @@ c Limits for elderly
       if (lawyr.ge.1984) eldlim = 2.*eldlim                                     
       eldlim = .15*(eldlim-(.5*exagi+d(91)-ssagi))                           
       if (eldlim.lt.0.) eldlim = 0.                                             
-      if(ispuf) then 
-         elder = min(eldlim,d(32))                                              
-      else
+c The credit is for taxpayers of 65 and over. The input's ages
+c decide, so leaving out d(9) with option 49 doesn't change who.
+      if(ispuf) then
+         elder = min(eldlim,d(32))
+      else if(xa(5).ge.65d0.or.xa(6).ge.65d0) then
          elder=eldlim
-      endif 
+      else
+         elder=0d0
+      endif
 
 c     Polical campaign credit                                                   
       canlim = 25.                                                              

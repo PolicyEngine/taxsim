@@ -438,7 +438,7 @@ c Only the filing test removes TAXSIM's dividend increment.
 
 c Form 760 Spouse Tax Adjustment Worksheet (2000 onward).
       subroutine vaspouse(d,c,tab,agi,eldedt,eldeds,personal,
-     &                    taxinc,taxbc,rt,spa,waive)
+     &                    taxinc,taxbc,spa,waive)
       implicit double precision(a-h,o-z)
       dimension d(255),c(255),tab(2,4)
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
@@ -478,8 +478,9 @@ c age relief cannot reduce the other spouse's separate income.
       halftaxy=taxinc/2d0
       taxyles=min(taxymin,halftaxy)
       taxybig=max(taxyoth,halftaxy)
-      call look(tab,taxyles,4,n,taxles,1d0,0d0,rt,d)
-      call look(tab,taxybig,4,n,taxbig,1d0,0d0,rt,d)
+c v41 is the bracket on joint income, so drop these two rates.
+      call look(tab,taxyles,4,n,taxles,1d0,0d0,rate,d)
+      call look(tab,taxybig,4,n,taxbig,1d0,0d0,rate,d)
       spa=min(259d0,max(0d0,taxbc-(taxbig+taxles)))
       if(int(extnd(30)).eq.147) write(*,vaspa)
       end
@@ -487,32 +488,54 @@ c age relief cannot reduce the other spouse's separate income.
 c Va. Code 58.1-339.8(D): a couple or filer who claims the age
 c deduction or an $800 exemption for age or blindness gets no low
 c income or earned income credit. Work the return out both ways and
-c keep the lower tax. On a tie the filer keeps the deduction.
-c TAXSIM's $.001 dividend moves either tax by less than 15% of it.
-c One cent of income moves the tax by more, at least 2% of a cent.
+c keep the lower tax. On a tie the filer keeps the deduction. Compare
+c on Virginia income as the return shows it, without TAXSIM's $.001
+c dividend. One cent of income is then at least $.0002 of tax.
+c Subsection B 1 gives a dependent no credit.
       subroutine vapick(d,c,statax,law,lawyr,itemize,tscale,divinc)
       implicit double precision(a-h,o-z)
-      dimension d(255),c(255),saved(25)
-      common/calc/state(25)
-      logical itemize
-      if(law.le.2021) then
-         call vatax77(d,c,statax,law,itemize,tscale,divinc,.false.)
-      else
-         call vatax22(d,c,statax,law,lawyr,itemize,divinc,.false.)
+      dimension d(255),c(255),form(255)
+      logical itemize,waive
+      waive=.false.
+      claimed=0d0
+      given=1d0
+      if(law.ge.2000.and.d(105).le.0d0.and.
+     &   (max(d(205),d(206)).ge.62d0.or.d(9)+d(10).gt.0d0)) then
+         vagi=c(2)-c(78)-c(79)-d(22)
+         change=vaform(vagi-divinc,law,d)-vagi
+         form=c
+         form(2)=c(2)+change
+         form(4)=c(4)+change
+         call vaboth(d,form,claimed,law,lawyr,itemize,tscale,0d0,
+     &               .false.)
+         call vaboth(d,form,given,law,lawyr,itemize,tscale,0d0,.true.)
+         waive=given.lt.claimed-5d-5
       endif
-      if(law.lt.2000.or.(max(d(205),d(206)).lt.62d0.and.
-     &   d(9)+d(10).le.0d0)) return
-      claimed=statax
-      saved=state
+      call vaboth(d,c,statax,law,lawyr,itemize,tscale,divinc,waive)
+c The dividend in a tie must not move the federal election.
+      if(abs(given-claimed).le.5d-5) statax=min(statax,claimed)
+      end
+
+      subroutine vaboth(d,c,statax,law,lawyr,itemize,tscale,divinc,
+     &                  waive)
+      implicit double precision(a-h,o-z)
+      dimension d(255),c(255)
+      logical itemize,waive
       if(law.le.2021) then
-         call vatax77(d,c,statax,law,itemize,tscale,divinc,.true.)
+         call vatax77(d,c,statax,law,itemize,tscale,divinc,waive)
       else
-         call vatax22(d,c,statax,law,lawyr,itemize,divinc,.true.)
+         call vatax22(d,c,statax,law,lawyr,itemize,divinc,waive)
       endif
-      if(statax.lt.claimed-.15d0*divinc-1d-6) return
-c The lower amount keeps this tie from moving the federal election.
-      statax=min(statax,claimed)
-      state=saved
+      end
+
+c Income or a limit in the units of Form 760: whole cents, or whole
+c dollars with option 88 (the 2006, 2012 and 2021-25 forms).
+      double precision function vaform(x,law,d)
+      implicit double precision(a-h,o-z)
+      dimension d(255)
+      common /psubr/ dummy(13),extnd(0:100)
+      vaform=wcent(x,d)
+      if(int(extnd(88)).gt.0.and.law.ge.2006) vaform=wdollar(x,d)
       end
 
 c With waive the filer gives up the age deduction and the $800
@@ -1005,8 +1028,7 @@ c v41 reports the bracket on v36. srate reflects the exemption.
 c Before 1987 the separate test needs the absent spouse's income.
             thresh=0d0
          endif
-         tol=64d0*epsilon(1d0)*(vscale+thresh)
-         if(filingagi-thresh.lt.-tol) statax=0d0
+         if(vaform(filingagi,law,d).lt.vaform(thresh,law,d)) statax=0d0
          if(mst.eq.2.and.law.le.1999.and.agi.gt.0d0) then
 c Separate computations on one return (58.1-324 C 3-5).
 c Share deductions by income. Keep personal and age exemptions
@@ -1056,7 +1078,7 @@ c CREDITS
 c Spouse Tax Adjustment since 2000                                              
       if(law.ge.2000.and.taxinc.gt.3000.and.mst.eq.2) then                      
          call vaspouse(d,c,tab,agi,eldedt,eldeds,xmp(law),
-     &                 taxinc,taxbc,rt,twocrd,waive)
+     &                 taxinc,taxbc,twocrd,waive)
          statax=max(0d0,taxbc-twocrd)
       endif
 c -- Energy credit for 1983-1986                                                
@@ -1075,8 +1097,8 @@ c In 2016 the increment varies with family size through eight.
             hymax=cli(law)+(d(8)+d(7)-1)*cli1(law)
          endif
 c The filing test already removed the synthetic dividend.
-         tol=64d0*epsilon(1d0)*(vscale+hymax)
-         if(filingagi-hymax.le.tol) crlow=300d0*(d(8)+d(7))
+         if(vaform(filingagi,law,d).le.vaform(hymax,law,d))
+     &      crlow=300d0*(d(8)+d(7))
       endif
       if(in(law,2006,2021)) then
          eicnot=0.20d0*c(59)
@@ -1305,9 +1327,11 @@ c     AGI
          eldedt=0d0
          eldeds=0d0
          aged=0d0
+         filingadj=0d0
       endif
       elded=eldedt+eldeds
       agi=agi-elded
+      filingagi=agi-divinc-filingadj
 
 c Standard Deductions      
       if(itemize) then
@@ -1376,11 +1400,9 @@ c Calculation of State Tax
 
 c For dependents, add back the age deduction under our reading
 c of 58.1-321(A)(1). Printed Form 760 line 9 tests income after it.
-      if(d(105).gt.0d0) then
-         if(agi+elded.lt.11950d0) statax=0d0
-      elseif(agi.lt.11950d0*d(7)) then
-         statax=0d0
-      endif
+      if(d(105).gt.0d0) filingagi=agi+elded-divinc
+      if(vaform(filingagi,law,d).lt.
+     &   vaform(11950d0*max(1d0,d(7)),law,d)) statax=0d0
 
 c CREDITS
       taxbc=statax
@@ -1391,7 +1413,7 @@ c CREDITS
 c Spouse Tax Adjustment since 2000 
       if(taxinc.gt.3000.and.mst.eq.2) then                      
          call vaspouse(d,c,tab,agi,eldedt,eldeds,930d0,
-     &                 taxinc,taxbc,rt,twocrd,waive)
+     &                 taxinc,taxbc,twocrd,waive)
          statax=max(0d0,taxbc-twocrd)
       endif
 
@@ -1400,8 +1422,7 @@ c Credit for low income individuals since 2000
       earncr = 0.                                                               
 c Form 760, Schedule ADJ line 11 uses the HHS poverty guidelines.
       hymax=povertf(law,int(d(7)+d(8))-1)
-      tol=childtol(d,c,law,.false.,hymax+abs(d(22)))
-      if(agi-divinc-hymax.le.tol) then
+      if(vaform(filingagi,law,d).le.vaform(hymax,law,d)) then
          x13=300.*(d(8)+d(7))
       else
          x13=0

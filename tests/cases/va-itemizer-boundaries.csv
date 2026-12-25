@@ -9,9 +9,9 @@ taxsimid,year,state,mstat,page,sage,depx,age1,age2,pwages,swages,psemp,intrec,di
 318,2017,47,2,40,40,0,0,0,23000.01,800.01,0,99.98,0,0,0,0,0,0,0,0,2,49,12,0,0
 # 319 Move one cent to interest at the joint threshold. Same $672 and 5%.
 319,2017,47,2,40,40,0,0,0,23000,800.01,0,99.99,0,0,0,0,0,0,0,0,2,49,12,0,0
-# 901 After the SE and age deductions, income is just below $11,950. No tax.
+# 901 After the SE and age deductions, income is $11,949.9993, so $11,950.00. $8,220 taxed, $281.
 901,2017,47,1,66,0,0,0,0,23484.97,0,500.38,0,0,0,0,0,0,0,0,2000,2,51,2,27,2
-# 902 Removing dividends with option 49 leaves the same exemption. No tax.
+# 902 Removing dividends with option 49 leaves the same income. $281.
 902,2017,47,1,66,0,0,0,0,23484.97,0,500.38,0,0,0,0,0,0,0,0,2000,2,51,2,49,12
 # 984 Worksheet rule. $787.71 / $15,004 rounds to .053. Deduct $4,746.29. Tax $16,936.77.
 # 984 Default tax 16937.05, srate 5.81%.

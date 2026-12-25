@@ -201,7 +201,13 @@ effect on income-tested age relief. If taxable unemployment or Social
 Security would be subtracted again, use the federal components before
 both additions to avoid losing precision.
 
-Filing thresholds, Schedule A midpoints and zero-bracket elections use
+Compare income with the filing threshold, and from 2000 with the poverty
+guideline of the low-income credit, as the return shows it: in whole cents,
+or with option 88 in whole dollars from 2006 (`vaform`). The
+[2006 Form 760](https://www.tax.virginia.gov/sites/default/files/taxforms/individual-income-tax/2006/760-2006.pdf)
+is the earliest one read that has whole dollars.
+
+Schedule A midpoints and zero-bracket elections use
 64 times double precision epsilon times the sum of absolute amounts
 entering the comparison. Count each spouse’s wages and business income
 before they offset. When the federal loss limit binds, count only

@@ -1,1 +1,1 @@
-Virginia from 2000: filers with an age deduction get the low-income or earned income credit instead when that lowers their tax. At all ages, `v39` leaves out the low-income credit and, before 2022, credit above the tax after the spouse adjustment.
+Virginia: filers with an age deduction from 2000 get the low-income or earned income credit instead when that lowers their tax. Filing and poverty limits are tested in whole cents. `v39` holds only earned income credit; `v41` is the joint bracket.

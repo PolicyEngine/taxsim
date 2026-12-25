@@ -210,8 +210,10 @@ c Deductions
       sitax=d(50)
       if(idyears.and.i49.eq.50) sitax=0d0
       usitded=c(30)
-c Restore Schedule A gifts on law79's nonitemizer trial.
-      if(idyears.and.in(iyr,1982,1986).and.d(4).eq.-2d0)
+c Law79 leaves gifts out of Schedule A on the standard trial
+c and in automatic mode when it takes a nonitemizer allowance.
+      if(idyears.and.in(iyr,1982,1986).and.
+     &   (d(4).eq.-2d0.or.c(23).gt.0d0))
      &   usitded=usitded+c(231)
       if(law.ge.2018) then
          usitded = c(30)
@@ -242,6 +244,9 @@ c limits offset that, so they stay.
             if(in(iyr,1977,1978)) nsep=sep
             stded=twn(.16*agi,2100.d0/nsep,2800.d0/nsep)
          endif                                                                   
+      elseif(idyears.and.law.eq.1979) then
+c Use the 1979 zero bracket, before federal indexing.
+         stded=filing(mst,2300d0,3400d0,2300d0,1700d0)
       elseif(near88) then
 c IRC 63(c) and (f) for 1988. Idaho Code 63-3022(l) lets a
 c taxpayer choose this deduction even after itemizing on the

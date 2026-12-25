@@ -844,6 +844,8 @@ c loses $1 for every $33 1/3 of excess instead of every $10.
 c The additional tax tests income in cents in both modes. Round
 c before doubling a separate filer's income. Taxable income stays
 c unrounded: a rounded one distorts the marginal rate.
+c The amount of the additional tax stays unrounded too.
+         aagi=fagi
          if(published) then
             fagi=wcent(fagi,d)
          endif
@@ -996,7 +998,7 @@ c special instructions).
              if(dagi.gt.phas92) then                                            
               if(taxinc.ge..1d0*(fagi-phas92)) then
                if(dagi.le.sabs(1,4)) then                                      
-                  call look(sabs,dagi,4,n,surtx,1d0,0d0,surrt,d)        
+                  call look(sabs,aagi,4,n,surtx,1d0,0d0,surrt,d)        
                   statax=statax+surtx                                           
                else                                                             
                   surtx = (sabs(1,4)-sabs(1,3))*sabs(2,4)/100+                  
@@ -1014,13 +1016,14 @@ c special instructions).
             if(mst.ne.2) then                                                   
               taxy=taxinc*2                                                     
               dagi=fagi*2
+              aagi=aagi*2
               call look(tabj,taxy,4,n,stax,1d0,0.0d0,rt,d)                 
               statax = stax/2                                                   
               if(law.le.2017) then                                              
                if(dagi.gt.phas92) then                                          
                 if(taxinc.ge..1d0*(fagi-phas92)) then
                  if(dagi.le.sabj(1,4)) then                                     
-                  call look(sabj,dagi,4,n,surtx,1d0,0d0,surrt,d)        
+                  call look(sabj,aagi,4,n,surtx,1d0,0d0,surrt,d)        
                   statax=statax+surtx/2                                         
                  else                                                           
                   surtx = (sabj(1,4)-sabj(1,3))*sabj(2,4)/100+                  
@@ -1040,7 +1043,7 @@ c special instructions).
                if(dagi.gt.phas92) then                                          
                 if(taxinc.ge..1d0*(fagi-phas92)) then
                  if(dagi.le.sabj(1,4)) then                                     
-                  call look(sabj,dagi,4,n,surtx,1d0,0.0d0,surrt,d)        
+                  call look(sabj,aagi,4,n,surtx,1d0,0.0d0,surrt,d)        
                   statax=statax+surtx                                           
                  else                                                           
                   surtx = (sabj(1,4)-sabj(1,3))*sabj(2,4)/100+                  
@@ -1063,7 +1066,7 @@ c hoh
              if(dagi.gt.phas92) then                                            
                if(taxinc.ge..1d0*(fagi-phas92)) then
                 if(dagi.le.sabh(1,4)) then                                      
-                 call look(sabh,dagi,4,n,surtx,1d0,0.0d0,surrt,d)         
+                 call look(sabh,aagi,4,n,surtx,1d0,0.0d0,surrt,d)         
                  statax=statax+surtx                                            
                 else                                                            
                  surtx = (sabh(1,4)-sabh(1,3))*sabh(2,4)/100+                   

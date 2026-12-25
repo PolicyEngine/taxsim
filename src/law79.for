@@ -122,7 +122,7 @@ c total income through d17. S corporation income stays separate.
       if (lawyr.ge.1981) iramax = 4000./sepret                                  
       if (nfile.ne.2.or.mstat.eq.5) iramax = iramax/2.
       busnet = max(0.0d0,bus-keogh)                                             
-      iralim = min(d(11)+busnet,iramax)                                      
+      iralim = max(0d0,min(d(11)+busnet,iramax))
       ira = min(d(29),iralim)                                                
 c                                                                               
       schede = d(73)+d(74)+d(75)+d(76)+                             

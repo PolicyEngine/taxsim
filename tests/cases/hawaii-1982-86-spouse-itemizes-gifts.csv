@@ -55,9 +55,11 @@ taxsimid,year,state,mstat,page,sage,depx,pwages,proptax,mortgage,charcash,charpr
 # Controls: rows 32 and 36 on the federal law of 1982, where TAXSIM adds no dividend.
 37,1982,12,6,45,0,0,20000.26,0,0,0,6500,2,51,2,0,0,0
 38,1982,12,6,45,0,0,20000.80,0,0,12000,0,2,51,2,0,0,0
-# Option 49 set to 2 leaves the filing status out of the federal return, which then doesn't itemize. The gift still counts here: 8000-1040-(600+1500+T-500) = 5360-T, so T = 140+.075*(1860-T)-33 = 229.3023. Row 40: the same without option 49. Row 41: federal law of 1981.
+# Option 49 set to 2 leaves the filing status out of the federal return, which then doesn't itemize with 2480 or less of expenses. The gift still counts here: 8000-1040-(600+1500+T-500) = 5360-T, so T = 140+.075*(1860-T)-33 = 229.3023. Row 40: the same without option 49. Row 41: federal law of 1981.
 39,1986,12,6,45,0,0,8000,0,600,1500,0,2,51,2,49,2,0
 40,1986,12,6,45,0,0,8000,0,600,1500,0,2,51,2,0,0,0
 41,1981,12,6,45,0,0,8000,0,600,1500,0,2,51,2,79,5,0
-# Expenses over the federal zero bracket amount, and no taxable income. v35 counts the gift once: 3000+1000-500 = 3500.
+# Rows 42 and 43: expenses over the federal zero bracket amount of 2480 hold the gift. v35 counts it once: 3000+1000-500 = 3500 and 1500+985-500 = 1985.
 42,1986,12,6,45,0,0,2000,0,3000,1000,0,2,51,2,49,2,0
+# Row 43: 3550-1040-1985 = 525, so the tax is .0225*25 = 0.5625, less 49 of credits.
+43,1986,12,6,45,0,0,3550,0,1500,985,0,2,51,2,49,2,0

@@ -2079,6 +2079,9 @@ c Add back no more state tax than Schedule A allows under its cap.
            if(c(24)-d(50).lt.c(3))                                 
      &       add = c(24) - c(3)                                       
          endif                                                                  
+c Before 2004 the addition names only income tax (Laws 1987,
+c ch. 268), so an elected sales tax stays deducted.
+         if(in(law,1987,2003).and.c(208).gt.0d0) add=0d0
       endif                                                                     
                                                                                 
 c     subrac=d(22)+eldded                                                    

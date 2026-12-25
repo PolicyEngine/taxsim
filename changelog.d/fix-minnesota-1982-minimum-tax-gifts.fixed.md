@@ -1,0 +1,1 @@
+Minnesota 1982: charge the minimum tax and its surtax when gifts pass 30% of income, and use that limit in the regular tax. Exclude pensions. Deduct a quarter of self-employment tax. Stop adding or subtracting a tenth of short-term gains and losses.

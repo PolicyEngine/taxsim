@@ -174,8 +174,8 @@ c Iowa doesn't tax Social Security benefits in the same manner as IRS
       if(sep.eq.1) pha = 25000.                                                 
       if(mst.eq.2) pha = 32000.                                                 
       agi = agi - c(79)
-c 2014+ Iowa will fully exempt ssb                                              
-      if(law.le.2013.and.d(91).gt.0.d0) then                                 
+c IRC 86 first taxed benefits in 1984. Iowa exempted all in 2014.
+      if(law.ge.1984.and.law.le.2013.and.d(91).gt.0.d0) then
          exc = max(0.0d0,agi)                                                   
          ssb = min(.5* max(0.0d0,.5*d(91)+exc-pha),.5*d(91))              
 c 2007-2013 -- Social Security Phase-out                                        
@@ -336,6 +336,8 @@ c Tax Calculation
       if(mst.eq.2.and.agi.gt.0) then 
          v=d
          cc=c
+c With option 79, keep later federal benefits out of both shares.
+         if(law.lt.1984) cc(79)=0d0
          if(law.ge.2018) then
 c Iowa's income leaves out Social Security, part of a pension and the
 c unemployment pay left out of federal AGI (2020 IRC 85(c)). Keep them

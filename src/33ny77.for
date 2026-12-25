@@ -884,7 +884,9 @@ c SOI variable post-84, when
       mst = int(d(2))                                                        
       sep = 1                                                                   
       if(mst.eq.3.or.mst.eq.6) sep = 2                                          
-      agi = c(2)                                                           
+      agi = c(2)
+c Keep the dividend marker out of both taxes in IT-220 income.
+      if(in(law,1977,1982)) agi=cleanfagi(d,c)
       if(law.eq.2020.and.int(extnd(49)).ne.82)
      &   agi=agi+d(82)-c(78)
       agi=agi+c(235)
@@ -957,6 +959,14 @@ c Through 2009 the subtraction excludes elected sales tax.
          if(i49.eq.50) sttax=0d0
          if(law.ge.2004.and.law.le.2009.and.d(101).lt.2018
      &      .and.c(215).gt.c(217)) sttax=0d0
+c Option 79: a federal return from 2018 can deduct sales tax
+c instead. c(217) is the total before the federal limit.
+         if(law.le.1990.and.d(101).ge.2018d0) then
+            sales=c(217)-sttax
+            if(i49.ne.51) sales=sales-d(51)
+            if(i49.ne.54) sales=sales-d(54)
+            if(sales.gt..005d0) sttax=0d0
+         endif
          if(law.le.1990) then
             xitded=max(0d0,c(24)-sttax)
          else
@@ -1105,6 +1115,7 @@ c Split income can leave a few bits above an exact threshold.
 c Compare income with limits in whole cents, without the $.001
 c TAXSIM adds to dividends. Straight lines use cagi, not rounded.
       off=agimill(int(d(101)))
+      if(in(law,1977,1982)) off=0d0
       cagi=agi-off
       agix=wcent(cagi,d)
       tix=wcent(taxinc-off,d)
@@ -1479,7 +1490,8 @@ c Adjusted itemized deductions counted through 1982. A reported
 c total d(81) already has them. From 1980 restore disallowed
 c income tax to AGI before the 60% limit (Tax Law 622(b)(5),
 c TSB-M-80(11)I), keeping both bases nonnegative.
-         if(law.le.1982.and.d(101).le.1982.and.d(81).le.0d0) then
+         if(law.le.1982.and.d(81).le.0d0) then
+          if(in(int(d(101)),1976,1982)) then
             restored=0d0
             if(law.ge.1980) then
                sttax=max(0d0,d(50))
@@ -1489,6 +1501,9 @@ c Through 1978 the federal amount still includes income tax.
                if(d(101).lt.1979) restored=sttax
             endif
             otherp=otherp+max(0d0,c(35)-restored)
+          else
+            otherp=otherp+adjitemny(law,d,c,sttax)
+          endif
          endif
       endif
 c Maximum Tax on personal service income  ONLY for 1978-1986                    
@@ -1730,16 +1745,13 @@ c income. In 1986 separate filers combine both spouses' exemptions.
             hhagi=agi+xtinc
             ih=int(c(68))
             if(law.le.1985) then
-c Section 606(b) uses exclusive upper bounds. Treat a numerical
-c tie as the exact threshold for the lookup, including $25,000.
-               scale=c(166)+abs(fedagi)+abs(agi)+pensub
-     &              +abs(hhpref)+abs(taxbc)+abs(hhagi)
-               hhtol=64d0*epsilon(1d0)*scale
-               do i=1,4
-                  if(abs(hhagi-htab1(1,i)).le.hhtol)
-     &               hhagi=htab1(1,i)
-               enddo
-               if(hhagi.lt.25000d0) hcred=(tablki(htab1,5,hhagi,d)
+c Section 606(b) tests the combined income at exclusive limits.
+               if(law.ge.1983) hhagi=cleanfagi(d,c)+(agi-c(2))
+     &            +xtinc
+c Test whole cents. The smoothed table keeps the exact income.
+               if(int(extnd(88)).gt.0) hhagi=wcent(hhagi,d)
+               if(wcent(hhagi,d).lt.25000d0)
+     &            hcred=(tablki(htab1,5,hhagi,d)
      &            +xif(law.ge.1982,5.0d0))/sep
             elseif(x(4).eq.6.or.x(4).eq.66) then
                hcred=hhsepny(law,hhagi,1+ih,hhca)
@@ -2356,4 +2368,54 @@ c share. Use the same cents as the worksheet tests above.
       endif
       if(int(extnd(30)).eq.1331) write(*,ny21)
       return
+      end
+
+c Adjusted itemized deductions above 60% of income, for New York
+c 1977-82 law when option 79 pairs it with a federal year that has
+c no such preference, before 1976 or after 1982. The New York year
+c decides which deductions count. d and c are the federal year's,
+c and sttax is the state income tax New York takes off c(24).
+      double precision function adjitemny(law,d,c,sttax)
+      implicit double precision(a-h,o-z)
+      logical isexe,agevars,depvars,ispuf
+      common/comexe/isexe,agevars,depvars,ispuf
+      common /psubr/ dummy(13),extnd(0:100)
+      dimension d(255),c(255),dd(255)
+      adjitemny=0d0
+      if(c(26).le.0d0) return
+      dd=d
+      i49=int(extnd(49))
+      if(i49.ge.1.and.i49.le.255) dd(i49)=0d0
+      lawfed=int(d(101))
+c Medical and casualty deductions never count.
+      fagi=cleanfagi(d,c)
+      casu=dd(61)
+      if(lawfed.ge.1964) casu=casu-100d0
+      if(lawfed.ge.1983) casu=casu-.1d0*max(0d0,fagi)
+c In 2009 Schedule A takes the larger reduction only.
+      if(lawfed.eq.2009) casu=dd(61)-
+     &   max(500d0,.1d0*max(0d0,fagi))
+      out=c(20)+max(0d0,casu)
+      if(law.le.1978) then
+c Form 4625: total deductions up to AGI. Taxes count.
+         fagi=max(0d0,fagi)
+         adjitemny=max(0d0,min(fagi,c(24)-out)-.6d0*fagi)
+         return
+      endif
+c Form 6251 line 4a takes taxes off deductions and AGI. In the CSV
+c otheritem goes with them, as in law79. From 1980 New York leaves
+c its income tax in AGI (TSB-M-80(11)I). c(215) has the income or
+c sales tax from 1987, and all taxes up to the limit from 2018.
+      if(.not.ispuf) out=out+dd(66)
+      taxes=dd(51)+dd(54)
+      if(lawfed.lt.1987) then
+         taxes=taxes+sttax+dd(52)+dd(55)
+      elseif(lawfed.lt.2018) then
+         taxes=taxes+c(215)
+      else
+         taxes=c(215)
+      endif
+      base=fagi-out-taxes
+      if(law.ge.1980) base=base+min(taxes,sttax)
+      adjitemny=max(0d0,c(24)-out-taxes-.6d0*max(0d0,base))
       end

@@ -321,8 +321,11 @@ c Compare whole cents, or the form's whole dollars with option 88.
 c d(159) holds the CLI's $.001 dividend even if option 49 takes
 c dividends out of federal income. hq is the income for the steps.
       hhmill=merge(0d0,.001d0,ispuf)/flate
-      hr=bandtop(hhy,hhy-hhmill,all+9000d0,1d0,d)
-      hq=merge(hr,hhy,int(extnd(88)).gt.0)
+c Keep the unrounded amount for percentages and the default slide.
+      hres=max(0d0,hhy-hhmill)
+      if(law.lt.1982) hres=hhy
+      hr=bandtop(hres,hres,all+9000d0,1d0,d)
+      hq=merge(hr,hres,int(extnd(88)).gt.0)
       if(hr.lt.all+9000d0) then
         if(law.le.2017) then                                                    
            ptax=d51()+xif(law.le.1993,.17*d(160))
@@ -332,9 +335,9 @@ c dividends out of federal income. hq is the income for the steps.
         endif    
         if(old.lt.1.) then                                                      
           if(law.le.2017) then                                                  
-             pcred=.6*max(ptax-.035d0*hhy,0.0d0)                                
+             pcred=.6*max(ptax-.035d0*hres,0.0d0)
           else                                                                  
-             pcred=.6*max(ptax-.032d0*hhy,0.0d0)
+             pcred=.6*max(ptax-.032d0*hres,0.0d0)
           endif                                                                 
         else if(d(9).gt.0.and.d(10).lt.1.) then                           
 c special old age property tax credit                                           
@@ -346,31 +349,29 @@ c MCL 206.522(1)(c): each band includes its top. The words are
 c known from 1996.
              hp=hhy
              if(law.ge.1996)
-     &          hp=bandtop(hhy,hhy-hhmill,6000d0,1d0,d)
+     &          hp=bandtop(hres,hres,6000d0,1d0,d)
              if(law.le.2017) then                                                
                 tbl2 = tablki(proptb,5,hp,d)
              else                                                                
                 tbl2 = tablki(prtb18,5,hp,d)
              endif                                                               
-             pcred = max(ptax - tbl2*hhy,0.d0)
+             pcred = max(ptax - tbl2*hres,0.d0)
              if(law.ge.2012) then                                                
 c percentage for 2012+ for senior claimants                                     
 c pcra starts each band a dollar above the limit in the law. MCL
 c 206.522(1)(b)(xi) gives 60% at any income over $30,000. The last
 c income with a credit, tested above, went to $60,000 in 2018.
-                hs=hhy
+                hs=hres
                 if(int(extnd(88)).gt.0) hs=hr+1d0
                 hs=min(hs,pcra(1,11)-1d-6)
                 tbl1 = tablki(pcra,12,hs,d)
                 pcred = pcred*tbl1
 c MCL 206.520(9)-(10): a senior renter's credit is the larger of
 c this one after the cuts below and rent above 40% of income.
-c Exclude the CLI dividend before applying the 40% rate.
-                if(d(160).gt.0) rentalt=d(160)
-     &             -.4d0*max(0d0,hhy-hhmill)
+                if(d(160).gt.0) rentalt=d(160)-.4d0*hres
 c The same rule wasn't read for years before 2012.
              else if(d(160).gt.0) then
-                pcred=max(0d0,min(1500d0,d(160)-.4*hhy))
+                pcred=max(0d0,min(1500d0,d(160)-.4*hres))
              endif
           endif                      
         else if(d(10).gt.0) then                                             
@@ -675,9 +676,10 @@ c SE deduction and post-tax premiums before testing resources.
 c The same comparisons as in mitax77. pcra starts each band a
 c dollar above the limit in the law.
       hhmill=merge(0d0,.001d0,ispuf)/flate
-      hr=bandtop(hy,hy-hhmill,pcratb(law),1d0,d)
-      hq=merge(hr,hy,int(extnd(88)).gt.0)
-      hs=hy
+      hres=max(0d0,hy-hhmill)
+      hr=bandtop(hres,hres,pcratb(law),1d0,d)
+      hq=merge(hr,hres,int(extnd(88)).gt.0)
+      hs=hres
       if(int(extnd(88)).gt.0) hs=hr+1d0
 c special old age property tax credit                                           
 c assume state equalized value of homestead less than 13500.                    
@@ -685,14 +687,14 @@ c percentage for 2012+ for senior claimants
 c alternative pcred for senior renters                                          
 c special blind or veteran's property tax credit                                
 c reduction of credit for hy over a certain amount                             
-      x34=.032d0*hy
+      x34=.032d0*hres
 c MCL 206.522(1)(c): at 65 or over the rate is lower on income up
 c to $6,000. One rate applies to all of it, by default as well.
       if(d(9).gt.0d0.and.d(10).lt.1) then
          do i=1,4
             top=prtb18(1,i)
-            if(bandtop(hy,hy-hhmill,top,1d0,d).lt.top) then
-               x34=prtb18(2,i)*hy
+            if(bandtop(hres,hres,top,1d0,d).lt.top) then
+               x34=prtb18(2,i)*hres
                exit
             endif
          enddo
@@ -709,7 +711,7 @@ c to $6,000. One rate applies to all of it, by default as well.
          x41=.6d0*x35                                 
          x39=min(x35,1900d0)
          x42=x38
-         x43=tablki(pcra,12,hy-pcratb(law),d) 
+         x43=tablki(pcra,12,hres-pcratb(law),d)
          x44=x42*x43
          pcred=x44
       elseif(d(10).gt.0) then                                             
@@ -731,7 +733,7 @@ c Alternative property tax credit for renters age 65 and over.
       if(is65.and.d(160).gt.0d0.and.hr.lt.pcratb(law)) then
          xa=pcred
          xb=d(160)
-         xc=.4*hy
+         xc=.4*hres
          xd=max(0d0,xb-xc)
          xe=max(xa,xd)
          pcred=max(pcred,min(pmax(law),xe))

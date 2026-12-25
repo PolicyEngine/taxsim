@@ -1,0 +1,8 @@
+taxsimid,year,state,mstat,page,sage,depx,age1,age2,pwages,swages,dividends,stcg,ltcg,proptax,mortgage,idtl,opt1,opt1v,opt2,opt2v
+# Itemizers of two different years: the difference between two years' exemptions isn't a phaseout.
+# Federal 1986 with 1988 law: 60000 - 10000 - 4 x 1080 = 45680. 420 + 7% of 35680 = 2917.60.
+1,1986,41,2,40,40,2,10,10,60000,0,0,0,0,0,10000,2,49,50,79,2
+# Federal 2018 with 2016 law, a separate return: 3338.95.
+2,2018,41,6,45,0,0,0,0,75048,0,0,0,0,9438,15233,2,79,-2,0,0
+# Federal 1990 with 1992 law.
+3,1990,41,1,45,0,2,10,10,93936,0,0,-2769,5626,5734,552,2,79,2,0,0

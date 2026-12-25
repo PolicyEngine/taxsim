@@ -382,11 +382,15 @@ c a federal law change not adopted by South Carolina
 c       if(law.ge.2008.and.d(51).gt.0)add = min(500*d(7),d(51))        
 c SC Phase-out Adjustment                                                       
         adjust = 0.d0                                                           
-        if((law.ge.1987.and.law.le.2017).and.c(26).gt.0.d0) then           
-           xl4 = c(30)+c(68)*exem(law)
-           xl7 = c(24)+c(83)                                          
-           adjust =  max(0.0d0,xl4 - xl7)                                       
-        endif                   
+c The exemption is the federal year's, as in c(83). A federal year
+c without a phaseout has nothing to give back.
+        ify=int(d(101))
+        if(in(law,1987,2017).and.in(ify,1987,2017).and.
+     &     c(26).gt.0.d0) then
+           xl4 = c(30)+c(68)*exem(ify)
+           xl7 = c(24)+c(83)
+           adjust =  max(0.0d0,xl4 - xl7)
+        endif
 c 2018+ new SC DEPENDENT EXEMPTION (line w of the SC1040) ? $4,110              
 c is allowed for each eligible dependent.                                       
         exemp = 0.d0            

@@ -1,0 +1,1 @@
+New Mexico itemizers under 2010 through 2017 law could pay too little tax because TAXSIM applied the federal $10,000 limit before 2018. The correction leaves returns subject to the federal high-income itemized deduction reduction unchanged.

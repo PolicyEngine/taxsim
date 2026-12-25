@@ -226,6 +226,9 @@ c for years past LASTYR, use LASTYR and deflate data
       else                                                                      
          iy = lawyr                                                             
       endif                                                                     
+c Alaska, Delaware, Montana, New Hampshire and Oregon have no state
+c sales tax. Their coefficients are zero, and exp(0) would be $1.
+      if(x(1,is,iy).eq.0d0.and.x(2,is,iy).eq.0d0) return
       hy = comnew(2)+data(91)-comnew(79)+data(41)                               
       dhy = (xndxa(iy)/xndxa(lawyr))*hy                                         
       if(hy.gt.0.and.data(7)+data(8).gt.0.) then                                

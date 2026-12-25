@@ -61,21 +61,22 @@ c so a sum of zero is two amounts that cancel.
       end
 
 c NJ-1040 line 29 for a split pension: line 27 less lines 28a and
-c 28b, each rounded once, to dollars with option 88. If the cap
-c binds, line 28b is what line 28a leaves of it. agi leaves out
-c TAXSIM's $.001 dividend.
-      double precision function formnj29(agi,penex,retoth,unused,d)
+c 28b, each rounded once, to dollars with option 88. oth is the
+c income that line 28b can cover. If the cap (in dollars with
+c option 88) binds, line 28b is what line 28a leaves of it. agi
+c leaves out TAXSIM's $.001 dividend.
+      double precision function formnj29(agi,penex,oth,cap,d)
       implicit double precision(a-h,o-z)
       dimension d(255)
       common /psubr/ dummy(13),extnd(0:100)
       y=penex
-      z=retoth
-      if(retoth.ge.unused) then
-         y=penex+retoth
+      z=oth
+      if(oth.ge.cap-penex) then
+         y=penex+(cap-penex)
          z=0d0
       endif
       if(int(extnd(88)).gt.0) then
-         x=wdollar(agi,d)-wdollar(y,d)-wdollar(z,d)
+         x=wdollar(agi,d)-min(cap,wdollar(penex,d)+wdollar(oth,d))
       else
          x=wcent(agi,d)-wcent(y,d)-wcent(z,d)
       endif
@@ -255,11 +256,14 @@ c Worksheet D line 1: the cap up to $100,000, else frac of line 27.
 c Only the smoothed default share can pass the cap.
          x1=min(frac*agi,retmax)
          if(frac.ge.1d0) x1=retmax
+c With option 88 the form takes it from line 27 in dollars.
+         cap=x1
+         if(whole) cap=wdollar(min(frac*wdollar(agi,d),retmax),d)
 c Line 28a: lesser of line 20a and line B (the cap), 54A:6-10(b)(1).
 c Only the pension of a spouse aged 62 or older counts.
          x2=min(frac*(pent+pens),x1)
          other=agi-x2
-         if(split) other=agi-pension-younger(d)
+         if(split) other=max(0d0,agi-pension-younger(d))
          x3=x1-x2
          if(bandagi.lt.150000) then 
             penex=x2
@@ -272,18 +276,18 @@ c other retirement exclusion
 c Worksheet D counts wages, net business profits and S corporation
 c income, each at least zero, in whole cents. Rent doesn't count.
             x4567=wages+max(0d0,d17)+max(0d0,scorp)
+c These lines of the return are already in dollars with option 88.
+            if(whole) x4567=wdollar(wages,d)+
+     &         wdollar(max(0d0,d17),d)+wdollar(max(0d0,scorp),d)
             x4567=merge(wdollar(x4567,d),wcent(x4567,d),whole)
-            if(x4567.gt.3000d0) then
-               retoth=0
-            else
+            if(x4567.gt.3000d0) other=0d0
 c Only income not already excluded; NJ-1040 line 29 is not negative
-               retoth=min(x3,max(0d0,other))
-            endif
+            retoth=min(x3,max(0d0,other))
          else
             retoth=0
          endif
 c Rates need full precision. Round only for the filing limit.
-         if(split) form=formnj29(agi,penex,retoth,unused,d)
+         if(split) form=formnj29(agi,penex,other,cap,d)
       endif
       agi=agi-penex-retoth
       agip=max(0d0,agi) 

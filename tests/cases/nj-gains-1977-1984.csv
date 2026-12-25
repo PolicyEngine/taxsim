@@ -1,8 +1,8 @@
 taxsimid,year,state,mstat,page,depx,pwages,ltcg,rentpaid,opt1,opt1v,idtl
-# State years before 1985 keep the federal share of a gain, 40% in 1980.
-# 10000 + 2166.67 = 12166.67, less exemptions of 2000, at 2%, less the tenant credit of 35: 168.33.
+# The whole gain counts in every year (N.J.S.A. 54A:5-1(c)).
+# 10000 + 5416.67 = 15416.67, less exemptions of 2000, at 2%, less the tenant credit of 35: 233.33.
 1,1980,31,1,66,0,10000,5416.67,3000,0,0,2
-# 1000 + 800 = 1800, less 2000: no tax.
+# 1000 + 2000 = 3000, less 1000, at 2%, less the tenant credit of 35: 5. New Jersey charged no tax on income up to 3000, which TAXSIM still leaves out.
 2,1980,31,1,35,0,1000,2000,0,0,0,2
 # The same tenant in 1985, with the whole gain.
 3,1985,31,1,66,0,10000,5416.67,3000,0,0,2

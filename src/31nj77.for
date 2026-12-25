@@ -185,7 +185,8 @@ c rate and breakpoint modifications
       if(in(law,1977,1982)) then 
         tab7790(2,3)=2.5d0
       elseif(in(law,1983,1990)) then 
-         tab7790(2,3)=2.5    
+c P.L. 1982, c.229: 3.5% over $50,000 from 1983.
+         tab7790(2,3)=3.5d0
       elseif(in(law,1991,2003)) then 
          do mm=1,2
             do i=1,6
@@ -209,11 +210,9 @@ c NJ treated S corporations as C corporations through 1993.
          if(law.ge.1994) scorp=d(213)
          if(int(d(101)).ge.1987) proper=c(8)-d(213)
       endif
-c Net gains count in full, N.J.S.A. 54A:5-1(c). c(6) is the federal
-c share of them before 1987. It stays for state years before 1985,
-c where the tenant credit and the $3,000 filing limit are too low.
+c Net gains count in full, N.J.S.A. 54A:5-1(c). c(6) is only the
+c federal share of them before 1987.
       gain=c(5)
-      if(law.lt.1985) gain=c(6)
       wages=d(11)
       if(law.le.2004.or.replay) wages=max(0d0,wages)
       agi=wages+d(12)+d(14)+max(0.0d0,d17)+d(18)+

@@ -1,0 +1,8 @@
+taxsimid,year,state,mstat,page,sage,gssi,pwages,idtl,opt1,opt1v
+# Nebraska 2015-17: the additional tax uses unrounded income, so the marginal rate stays right.
+# 1-2. Each dollar of wages adds 1.85 of income: 1.85 x (6.84% + 0.438%) = 13.46%. 100 dollars add 13.46 of tax.
+1,2015,28,1,66,0,220000,110000,2,0,0
+2,2015,28,1,66,0,220000,110100,2,0,0
+3,2015,28,1,66,0,220000,110000.03,2,0,0
+4,2015,28,1,66,0,220000,110000.03,2,88,1
+5,2017,28,6,66,0,220000,110000.03,2,0,0

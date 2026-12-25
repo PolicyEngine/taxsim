@@ -118,7 +118,8 @@ taxsimid,year,state,mstat,page,sage,depx,age1,age2,age3,age4,pwages,nonprop,pens
 98,2008,17,1,60,0,0,0,0,0,0,0,0,8687.95,0,0,0,0,0,0,2,6953.3,0,0,0,0
 99,2008,17,1,60,0,0,0,0,0,0,0,0,11028.43,0,0,0,0,0,0,2,4434.89,0,0,0,0
 100,2008,17,1,60,0,0,0,0,0,0,0,0,11028.42,0,0,0,0,0,0,2,4434.89,0,0,0,0
-# A filer claimed on another return keeps the old treatment: 236.25 - 60 = 176.25, and the refund stops at the tax.
+# A filer claimed on another return has no exemption of their own. Until 2005 a child still gives one, which pays $60:
+# 236.25 - 60 = 176.25. Rows 103 and 104: 26.25 - 60 = -33.75.
 101,2000,17,8,60,0,1,10,0,0,0,0,0,12000,0,0,0,0,0,0,2,0,0,0,0,0
 102,2000,17,8,60,0,1,10,0,0,0,0,0,12000,0,0,0,0,88,1,2,0,0,0,0,0
 103,2000,17,8,60,0,1,10,0,0,0,0,0,6000,0,0,0,0,0,0,2,0,0,0,0,0
@@ -159,3 +160,7 @@ taxsimid,year,state,mstat,page,sage,depx,age1,age2,age3,age4,pwages,nonprop,pens
 130,2006,17,1,40,0,1,8,0,0,0,18000,0,0,0,300,0,0,49,51,2,0,0,0,0,0
 # No tax, and no homestead refund for the property tax left out. Food refund 94.
 131,2012,17,1,66,0,0,0,0,0,0,0,0,6000,0,500,0,0,49,51,2,0,0,0,0,0
+# Claimed, with a left-out tax (option 49 at 51): the property tax doesn't count, and the credits are still paid in full.
+132,2000,17,8,60,0,1,10,0,0,0,6000,0,0,0,800,0,0,49,51,2,0,0,0,0,0
+# Option 49 at 8 takes the child's exemption away, so nobody qualifies for the food refund in 2005.
+133,2005,17,1,40,0,1,10,0,0,0,6000,0,0,0,0,0,0,49,8,2,0,0,0,0,0

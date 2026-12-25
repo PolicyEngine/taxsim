@@ -608,8 +608,9 @@ c a percentage of the federal EIC
 
       earncr = 0.
       if(law.ge.1998) earncr = eicr(law) * c(59)
-c K-40 payments through 2012 include both credits in full.
-      if(in(law,1998,2012).and.d(105).eq.0d0) then
+c K-40 payments through 2012 include both credits in full. A filer
+c claimed by someone else counts only a dependent's exemption.
+      if(in(law,1998,2012)) then
          credit=min(statax,chcr+encred)+earncr+fd
          statax=statax-credit
          rebate=0d0
@@ -667,10 +668,10 @@ c A missing age is no proof that a dependent is an adult. With depx
 c alone every dependent counts as a child, as elsewhere.
          if(agevars) nadult=count(d(243:252).ge.18d0)
          kids=kids-count(d(243:252).gt.0d0.and.d(243:252).lt.1d0)
-c From 2013 a child must also be claimed on the federal return.
+c The child must also be claimed on the federal return.
          if(int(extnd(49)).eq.8) then
             nadult=0
-            if(law.ge.2013) kids=0
+            kids=0
          endif
          if(max(d(205),d(206)).ge.minage.or.d(10).gt.0d0.or.
      &      kids.gt.0) foodex=c(68)

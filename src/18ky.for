@@ -243,8 +243,7 @@ c Kentucky 1982-85 used the federal code of December 31, 1981,
 c before Public Law 97-248, section 611, lowered these limits.
 c For a later federal year c already holds the law79 replay.
       kyui=in(law,1982,1985).and.iyr.ge.1982.and.d(82).gt.0d0
-     &     .and.i49.ne.82.and.(later.or.
-     &     (i49.ne.180.and.mst.ne.6))
+     &     .and.i49.ne.82.and.(later.or.mst.ne.6)
       if(kyui) then
          uitop=20000d0
          if(mst.eq.2) uitop=25000d0
@@ -252,7 +251,7 @@ c For a later federal year c already holds the law79 replay.
 c Section 85 precedes taxable Social Security and disregards
 c the two-earner deduction. Law79 already removed the mill.
          uibase=fagi-ui-c(79)+c(32)+d(82)
-         if(iyr.le.1983.and.i49.ne.180) uibase=uibase+c(82)
+         if(iyr.le.1983) uibase=uibase+c(82)
          uiky=.5d0*max(0d0,uibase-uitop)
          uiky=min(d(82),uiky)
          fagi=fagi-ui+uiky

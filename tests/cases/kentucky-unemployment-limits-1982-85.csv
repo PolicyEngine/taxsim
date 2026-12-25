@@ -47,7 +47,8 @@ taxsimid,year,state,mstat,page,sage,pwages,pui,sui,swages,stcg,depx,opt1,opt1v,o
 # 19000 + 3000 + 6000 = 28000. Split 1500 as 500 and 1000.
 37,1985,18,2,40,40,19000,2000,4000,3000,0,0,0,0,0,0,2
 38,1985,18,2,40,40,19000,2000,4000,3000,0,0,88,1,0,0,2
-# 49 omits household benefits (82) or the spouse slot (180). Keep base.
+# 49 omits household benefits (82). The spouse slot (180) leaves the
+# household's total, so the higher limits hold, also with no spouse (47).
 39,1984,18,1,40,0,16000,6000,0,0,0,0,49,82,0,0,2
 40,1985,18,2,40,40,19000,2000,4000,3000,0,0,49,180,0,0,2
 # Federal 1986 and 1982 with Kentucky 1984 both include 1000 in KY.
@@ -58,3 +59,6 @@ taxsimid,year,state,mstat,page,sage,pwages,pui,sui,swages,stcg,depx,opt1,opt1v,o
 44,1983,18,1,40,0,16000.99,4000,0,0,0,0,88,1,0,0,2
 45,1983,18,1,40,0,16001,4000,0,0,0,0,0,0,0,0,2
 46,1983,18,1,40,0,16001,4000,0,0,0,0,88,1,0,0,2
+47,1983,18,1,40,0,16001,4000,0,0,0,0,49,180,0,0,2
+48,1983,18,2,40,40,16000,4000,2000,8000,0,0,49,180,0,0,2
+49,1983,18,2,40,40,16000,4000,2000,8000,0,0,0,0,0,0,2

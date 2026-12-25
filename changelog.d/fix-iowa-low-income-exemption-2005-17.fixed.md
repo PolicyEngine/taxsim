@@ -1,0 +1,1 @@
+Iowa 2005-17: apply the low-income exemption, with the higher limits at 65 from 2007; cap tax just above the limit for single people; count reportable Social Security; no minimum tax for exempt households.

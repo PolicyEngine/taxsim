@@ -1,1 +1,1 @@
-Oregon now uses the annual poverty guidelines for the working family child care credit and includes the investment income limit for 2001 through 2015. The dependent care credit includes federal taxable income of exactly $45,000 for 1989 through 2015.
+Oregon's working family child care credit now uses each year's poverty guideline and allows investment income up to the limit (2001-2015). The dependent care credit now includes federal taxable income of exactly $45,000 (1989-2007).

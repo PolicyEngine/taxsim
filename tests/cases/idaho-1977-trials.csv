@@ -1,0 +1,5 @@
+taxsimid,year,state,mstat,page,pwages,opt1,opt1v,mtr,idtl
+# 6562.73*.84-750 rounds to 4762.69. Marginal rate .84*6.5 = 5.46.
+1,1977,13,6,40,6562.73,51,1,85,2
+# 20000-1400-750 = 17850. A political gift changes neither deduction nor tax. Rate 0.
+2,1977,13,6,40,20000,0,0,65,2

@@ -217,12 +217,20 @@ c deduction. Use their sum for the separate itemization test.
       stdsep=stdedh+stdedw
 c Itemized deductions. 2020 PIT-RSA line 11 excludes gifts
 c already on Form 1040 line 10b, which is c(235).
-      if(law.le.2017) then                                                      
-        xitded = max(0.0d0,c(30)-d(50)-c(235))
-      else if(law.eq.2018) then                                                 
-        sttax = min(10000.d0/sep,d(51)+d(50)+d(54))                    
-        xitded = c(30) - min(d(50),sttax - (d(51)+d(54)))-c(235)
-      else if(law.ge.2019) then                                                 
+c Schedule A lines 5d and 5e use the paired federal year's cap.
+c Take out only the state income tax that the cap let in.
+      iy=int(d(101))
+      if(law.eq.2018.and.in(iy,2018,2024)) then
+         sttax=min(10000d0/sep,d(51)+d(50)+d(54))
+         xitded=c(30)-min(d(50),sttax-(d(51)+d(54)))-c(235)
+      else if(law.le.2018) then
+         own=d(50)
+         if(int(extnd(49)).eq.50.and.
+     &      (iy.ge.2018.or.law.eq.2018)) own=0d0
+         own=max(0d0,own-max(0d0,c(217)-c(215)))
+         xitded=c(30)-own-c(235)
+         if(law.le.2017) xitded=max(0d0,xitded)
+      else
          sttax = min(10000.d0/sep,d(51)+d(50)+d(54))                   
          allowed = min(10000.d0/sep,d(51)+d(50)+d(54))                   
 c PIT-RSA line 5f caps SALT at $10,000 ($5,000 if married filing separately).
@@ -255,7 +263,7 @@ c Section 68(c)(2) protects the investment interest in c(30).
           endif                                                                 
       endif     
       ided = int(d(4))                                                       
-      if(ided.eq.-2.and.law.eq.1999) xitded=0                                   
+      if(ided.eq.-2.and.law.eq.1999) xitded=0
       deduc=max(stded,xitded)
 c A taxpayer can elect to use the standard deduction even he uses               
 c itemized deductions in the Federal law.                                       

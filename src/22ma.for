@@ -332,7 +332,7 @@ c Keep the 1978 combined floor, including all of Schedule C.
       bdedlim=earned+d(14)+d(20)+d(72)
       if(netbiz) bdedlim=bdedlim+max(0.d0,d(21))
 c Section 3(B)(a) takes these off all Part B income.
-      if(in(law,1983,1995).or.in(law,1999,2020))
+      if(law.le.1995.or.in(law,1999,2020))
      &   bdedlim=max(bdedlim,binc)
 c 830 CMR 62.3.1. Rent can offset all Part B income,
 c including Schedule E profits. The floor below keeps it in B.
@@ -730,12 +730,13 @@ c at a limit doesn't exceed it (section 5(a)).
                endif
             endif
          endif
-c In 1983-86 tax could not reduce income below the floor.
+c Through 1986 tax could not reduce income below the floor
+c (Kargman v. Commissioner, 389 Mass. 784).
 c Subtract half, set above, from the credit so half cents of tax
 c round up.
          if(testagi.le.ntsr) then
             ntscr=pretax
-         else if(in(law,1983,1986)) then
+         else if(law.le.1986) then
             txcr=max(0d0,pretax-(testagi-ntsr)-half)
          else if(law.ge.1987.and.testagi.le.licrr) then
             txcr=max(0d0,pretax-.1d0*(testagi-ntsr)-half)

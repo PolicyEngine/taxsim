@@ -97,7 +97,7 @@ taxsimid,year,state,mstat,page,sage,depx,age1,pwages,intrec,proptax,mortgage,opt
 # 2000 minimum tax (290.091, Laws 2000 ch. 490 art. 4): 6.4% of income
 # over $30,000, or $40,000 on a joint return and $20,000 on a separate
 # one. The exemption falls by 25% of income over $112,500, $150,000
-# and $75,000. TAXSIM has none in 1999 (row 476).
+# and $75,000. The 1999 rate is 6.5% (row 476).
 469,2000,24,1,45,0,0,0,100000,0,0,60000,0,0,0,0,2,0,0,0,0,0,85
 470,2000,24,1,45,0,0,0,100000,0,0,60000,88,1,0,0,2,0,0,0,0,0,85
 471,2000,24,2,45,45,0,0,150000,0,0,90000,0,0,0,0,2,0,0,0,0,0,85

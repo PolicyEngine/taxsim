@@ -308,9 +308,16 @@ c  solar energy credit
 c  regular property tax credit is refundable                                    
       ptax=0.                                                                   
       pcred=0.                                                                  
+      rentalt=0.
 c MCL 206.510 since 1977. MI-1040CR and MI-1040CR-7 subtract
 c post-tax insurance premiums in addition to the SE deduction.
-      hhy=max(0d0,d(159)-seded-max(0d0,d(47)))
+c MCL 206.508(4), from 2012: all income counts, as in mitax21.
+c A net business loss and a net rental or royalty loss are added
+c back. A capital loss counts up to $3,000 ($1,500 separate).
+      hhy=d(159)
+      if(law.ge.2012) hhy=hhy+busnet(d)-min(0d0,d(79))
+     &   +max(-3000d0/sep,min(0d0,d(68)+d(70)))+max(0d0,d(21))
+      hhy=max(0d0,hhy-seded-max(0d0,d(47)))
       hy=mrh*d(159)+(1-mrh)*hhy
       all = 0.d0                                                                
       all = pallow(law)                                                         
@@ -365,9 +372,13 @@ c income with a credit, tested above, went to $60,000 in 2018.
                 hs=min(hs,pcra(1,11)-1d-6)
                 tbl1 = tablki(pcra,12,hs,d)
                 pcred = pcred*tbl1
-             endif                                                               
-c alternative pcred for senior renters   
-             if(d(160).gt.0) pcred=max(0d0,min(1500d0,d(160)-.4*hres))
+c MCL 206.520(9)-(10): a senior renter's credit is the larger of
+c this one after the cuts below and rent above 40% of income.
+                if(d(160).gt.0) rentalt=d(160)-.4d0*hres
+c The same rule wasn't read for years before 2012.
+             else if(d(160).gt.0) then
+                pcred=max(0d0,min(1500d0,d(160)-.4*hres))
+             endif
           endif                      
         else if(d(10).gt.0) then                                             
 c special blind or veteran's property tax credit                                
@@ -384,6 +395,7 @@ c reduction of credit for hhy over a certain amount
             steps = ceil((hq-all)/1000.d0)
             pcred = pcred*max(0.d0,(1.d0-0.1d0*steps))
         endif                                                                   
+        pcred=max(pcred,min(pmax(law),rentalt))
       endif
 c fuel credit - Home Heating Credit Claim                                       
       fuel = 0.                                                                 
@@ -405,7 +417,8 @@ c fuel credits are unevenly adjusted 1985-2005
          else
             fc=fuelc3(law)+max(0.0d0,amex-1)*cin2(law)              
          endif
-         fuel=max(0.0d0,fc-.035d0*hhy)
+c From 2012 leave out the $.001 dividend, as the credit above does.
+         fuel=max(0.0d0,fc-.035d0*merge(hres,hhy,law.ge.2012))
         endif                                                                   
       endif          
 
@@ -443,6 +456,16 @@ c only regularly non-refundable credit
          call mitax21(d,c,statax,law,flate)
       endif
       return
+      end
+
+c What d(159) lacks to hold business income after netting: it adds
+c sole proprietor income to partnerships and S corporations, whose
+c total can't be under zero there. A net loss counts as zero.
+      double precision function busnet(d)
+      implicit double precision(a-h,o-z)
+      dimension d(255)
+      pass=sum(d(211:215))
+      busnet=max(0d0,pass+d(17))-max(0d0,pass)-d(17)
       end
 
       subroutine mitax21(d,c,statax,law,flate)
@@ -656,7 +679,7 @@ c  regular property tax credit is refundable
       ptax=0.                                                                   
       pcred=0.                                                                  
 c Non-negative total household resources
-      busloss=-min(0d0,d(17))
+      busloss=busnet(d)
 c MI-1040CR-7 line 24 (also MI-1040CR): net capital gains and losses,
 c losses not over $3,000 ($1,500 married filing separately). d(159)
 c leaves losses out.
@@ -665,8 +688,8 @@ c MI-1040CR line 20. Treat positive nonprop as taxable alimony.
 c Slot 159 excludes nonprop because state definitions differ.
 c MI-1040CR lines 30-31 and MI-1040CR-7 subtract the federal
 c SE deduction and post-tax premiums before testing resources.
-      hy=max(0d0,d(159)+busloss+caplos+max(0d0,d(21))-seded
-     &   -max(0d0,d(47)))
+      hy=max(0d0,d(159)+busloss-min(0d0,d(79))+caplos
+     &   +max(0d0,d(21))-seded-max(0d0,d(47)))
 c The same comparisons as in mitax77. pcra starts each band a
 c dollar above the limit in the law.
       hhmill=merge(0d0,.001d0,ispuf)/flate
@@ -682,6 +705,17 @@ c alternative pcred for senior renters
 c special blind or veteran's property tax credit                                
 c reduction of credit for hy over a certain amount                             
       x34=.032d0*hres
+c MCL 206.522(1)(c): at 65 or over the rate is lower on income up
+c to $6,000. One rate applies to all of it, by default as well.
+      if(d(9).gt.0d0.and.d(10).lt.1) then
+         do i=1,4
+            top=prtb18(1,i)
+            if(bandtop(hres,hres,top,1d0,d).lt.top) then
+               x34=prtb18(2,i)*hres
+               exit
+            endif
+         enddo
+      endif
       ptax=d51()+.23*d(160)
       x35 = max(ptax - x34,0.d0)
       x37=0
@@ -729,10 +763,10 @@ c Home Heating Credit Claim MI1040CR-7
 c Home Heating Credit MI-1040CR-7
 c Standard Credit
       hhmaxhy=hhcrda(3,law)+max(1,nexemp)*hhcrda(4,law)
-      if(hy.lt.hhmaxhy) then               
+      if(hres.lt.hhmaxhy) then               
          each=max(0,nexemp)
          xhh36=hhcrda(1,law)+each*hhcrda(2,law)
-         xhh37=.035d0*hy
+         xhh37=.035d0*hres
          hhstd=x47a(law)*max(0d0,xhh36-xhh37)
       else
          xhh36=0
@@ -741,10 +775,10 @@ c Standard Credit
       endif
 c Alternate credit
       hhaltmaxy=hhalta(min(nexemp,4),law)
-      if(hy.lt.hhaltmaxy) then
+      if(hres.lt.hhaltmaxy) then
          xhh40=hhalta(0,law)
 c         xhh40=0
-         xhh41=.11d0*hy
+         xhh41=.11d0*hres
          xhh42=max(0d0,xhh40-xhh41)
          hhalt=.7d0*xhh42
       else

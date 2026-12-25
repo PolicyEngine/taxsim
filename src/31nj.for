@@ -9,7 +9,7 @@ c Option 49 restores the dividend before the state calculation.
       fdiv=0d0
       if(.not.ispuf) fdiv=.001d0/stflate(d)
       if(law.le.2020) then
-         call njcurrent(d,c,statax,law,fdiv)
+         call njtax77(d,c,statax,law)
       elseif(law.ge.2021) then
          call njtax21(d,c,statax,law,fdiv)
       endif
@@ -162,13 +162,14 @@ c Option 86 replaces c(8). Option 49 at 213 takes S corporation
 c income out of c(8), and it stays out here.
       scorp=0d0
       proper=c(8)
-      if(extnd(86).le.0d0.and.int(extnd(49)).ne.213) then
+      if(int(extnd(49)).ne.213.and.
+     &   (int(d(101)).lt.1987.or.extnd(86).le.0d0)) then
          scorp=d(213)
          if(d(101).ge.1987d0) proper=c(8)-scorp
       endif
       wages=max(0d0,d(11))
       agi=wages+(d(12)-fdiv)+d(14)+max(0d0,d17)+d(18)+
-     & d(19)+d(23)+d(24)+max(0.0d0,c(6))+
+     & d(19)+d(23)+d(24)+max(0.0d0,c(5))+
      & max(0.0d0,proper)+max(0d0,scorp)+d(20)+d(72)+d(27)+
      & max(0.0d0,d(21))
        ti=agi

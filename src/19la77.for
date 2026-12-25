@@ -30,13 +30,14 @@ c The caller already removed the marker from both amounts.
      &rcred,refcrd,taxinh,taxinw,stath,statw
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
-      logical in,la_nonfiler,form,period,printed
+      logical in,la_nonfiler,form,period
       logical isexe,agevars,depvars,ispuf
       common/comexe/isexe,agevars,depvars,ispuf
       dimension d(255),c(255),tab77(2,3),eicr(2008:2022)                
       dimension tab80(2,3),stxmp(1977:2022,2),xmpd(1977:2022)                   
       dimension   tab83s(2,5),tab83m(2,5),tab03m(2,3),tab03s(2,3),               
-     &tab03h(2,3),tab02h(2,3),tab09m(2,3),tab09s(2,3),tab09h(2,3),               
+     &tab03h(2,3),tab02h(2,3),
+     &tab09m(2,3),tab09s(2,3),tab09h(2,3),
      &tab22s(2,3),tab22m(2,3),tab22h(2,4),tab22hp(3,3)
       integer txp,sep                                                           
       data eicr/11*.035d0,3*.05d0,.05d0/                                              
@@ -177,20 +178,8 @@ c basic amount for the filing status.
         endif                                                                   
       endif   
       taxinc = max(0.0d0,agi - deduc - fedtax)
-c Round the income once. Use the IT-540B worksheet where
-c no printed IT-540 interval is available.
-      printed=.false.
-      if(period.and.form) then
-         taxinc=wdollar(taxinc,d)
-         if(law.eq.2006.or.law.eq.2008) then
-            band=250d0*aint(taxinc/250d0)
-            units=d(8)+d(9)+d(10)
-            printed=((mst.eq.1.or.sep.eq.2).and.units.eq.0d0
-     &               .and.band.eq.30000d0).or.
-     &              ((mst.eq.4.or.mst.eq.7).and.units.le.5d0
-     &               .and.band.eq.40000d0)
-         endif
-      endif
+c Round the income once, and use the IT-540B worksheet.
+      if(period.and.form) taxinc=wdollar(taxinc,d)
 c Exemptions                                                                    
 c      txp = d(7)                                                            
 c      if(mst.eq.4.or.mst.eq.7) txp = d(7)+1                                 
@@ -199,8 +188,6 @@ c      if(mst.eq.4.or.mst.eq.7) txp = d(7)+1
       if(d(2).eq.4.and.mst.eq.5) txp=2
       taxinc = max(0.0d0,taxinc - stxmp(law,txp))                               
       exemp = stxmp(law,txp)                                                    
-      basis=taxinc
-      if(printed) basis=band+125d0-exemp
 c tax calculation                                                               
       if(law.ge.1977.and.law.le.1979) then                                      
            call look(tab77,taxinc,3,n,statax,1.0d00,0.0d0,rt,d)              
@@ -211,7 +198,7 @@ c tax calculation
           if(law.le.2002)                                                       
      &  call look(tab83s,taxinc,5,n,statax,1.0d00,0.0d0,rt,d)                
           if(law.ge.2003.and.law.le.2008)                                       
-     &  call look(tab03s,basis,3,n,statax,1.0d00,0.0d0,rt,d)
+     &  call look(tab03s,taxinc,3,n,statax,1.0d00,0.0d0,rt,d)
           if(law.ge.2009.and.law.le.2021)                                                       
      &  call look(tab09s,taxinc,3,n,statax,1.0d00,0.0d0,rt,d)
           if(law.ge.2022)
@@ -236,7 +223,7 @@ c 1983-2002 ,hoh
 c 2003+ , hoh                                                                   
           if(law.ge.2003) then                                                  
            if(law.le.2008)                                                      
-     & call look(tab03h,basis,3,n,statax,1.0d00,0.0d0,rt,d)
+     & call look(tab03h,taxinc,3,n,statax,1.0d00,0.0d0,rt,d)
            if(law.ge.2009.and.law.le.2021)
      & call look(tab09h,taxinc,3,n,statax,1.0d00,0.0d0,rt,d)
            if(law.ge.2022)
@@ -260,7 +247,6 @@ c lowest bracket. From 1983 the HOH tables price it above.
       endif
 c Keep continuous marginal rates on the smoothed worksheet.
       if(period.and..not.form) taxinc=wcent(taxinc,d)
-      if(printed) statax=anint(rndup(statax))
       if(la_nonfiler(d,c,law)) statax=0d0
       if(law.ge.1999.and.(statax.eq.0d0.or.
      &   anint(100d0*taxinc).eq.0d0)) rt=0d0
@@ -273,8 +259,10 @@ c credit for child education
      &    (law.ge.1996.and.law.le.1999)).and.d(8).ge.1) then                 
        edcr=25*d(8)                                                          
       endif                                                                     
-c R.S. 47:297(D). Approximate K-12 attendance with ages 5-17.
-      if(in(law,2006,2008).and.
+c R.S. 47:297(D), 2006-14. Approximate K-12 attendance with ages
+c 5-17. The child must be on federal line 6C, and a filer claimed
+c by someone else has none there (IRC 152(b)(1), from 2005).
+      if(in(law,2006,2014).and.
      &   (d(105).le.0d0.or.iyr.lt.2005)) then
          nschool=0
          if(agevars) nschool=ndeplt(18,d)-ndeplt(5,d)
@@ -284,6 +272,13 @@ c R.S. 47:297(D). Approximate K-12 attendance with ages 5-17.
       endif
       if((law.eq.2015.or.law.eq.2016).and.d(8).ge.1) edcr=18*d(8)         
 c 2017+ education credit is no longer available                                 
+c The $18 is for kindergarten through 12th grade (2015 IT-540 line
+c 13, 2016 line 12). Leave out ages under 5 and over 18.
+      if((law.eq.2015.or.law.eq.2016).and.d(8).ge.1) edcr=edcr-18d0*
+     &   count(d(243:252).ge.19d0.or.
+     &        (d(243:252).gt.0d0.and.d(243:252).lt.5d0))
+      if(in(law,2015,2016).and..not.agevars)
+     &   edcr=18d0*ndeplt(19,d)
 c 10% of federal credits given                                                  
 c can't find doc for next 7 lines
       if(law.le.1979) then                                                      
@@ -318,7 +313,8 @@ c Take the federal credit before the tax limit from 2006.
         endif
         if(base.le.25000d0) then
           care=c(53)
-          if(in(law,2006,2008).and.iyr.ne.2021.and.sep.eq.1
+c The federal 2021 credit was already refundable.
+          if(law.ge.2006.and.iyr.ne.2021.and.sep.eq.1
      &       .and.(d(105).le.0d0.or.iyr.lt.2005)) then
 c Before 1987 c(53) is already unreduced. For stepped rates
 c use the whole-dollar income on the form.

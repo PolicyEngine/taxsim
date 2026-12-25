@@ -24,9 +24,9 @@ c     tab names denote /S ingle or M arried/,/# of people over 65/,
 c       and the /year/                                                          
       double precision s077(8,11),s177(5,14)                                    
       double precision m077(9,17),m177(5,21),m277(9,25)
-      dimension s079(3,10),s179(3,14)
+      dimension s079(3,11),s179(3,14)
       double precision m079(3,12),m179(3,15),m279(3,19),lowinc                  
-      dimension dept77(2,7), dept79(2,9),
+      dimension sep77(2,7), dept79(2,9),
      &chexp(2011:2021),tuiexp(1998:2022),aiftui(1998:2022)                      
       double precision ltg(1977:2022),iratax                                    
       dimension ex(2000:2022),exold(2000:2022)
@@ -103,7 +103,8 @@ c Table 12.
      &     7500.0d0,  4.77d0, 15000.0d0, 6.370d0,  1.e20, 6.770d0/              
                                                                               
 c                                                                               
-      data dept77/                                                              
+c Preserve separate returns: the other spouse's AGI is unknown.
+      data sep77/
      &    5000.0d0, 800.0d0, 6000.0d0, 700.0d0, 7000.0d0, 600.0d0,              
      &    8000.0d0, 500.0d0, 9000.0d0, 400.0d0, 9669.0d0, 300.0d0,              
      &       1.e20,   0.0d0/                                                    
@@ -250,6 +251,7 @@ c row so equality at a breakpoint selects the next $100 band.
      &          7000.0d0, 2300.0d0, 2900.0d0,                                   
      &          8000.0d0, 2300.0d0, 2800.0d0,                                   
      &          9000.0d0, 2300.0d0, 2700.0d0,                                   
+     &         10000.0d0, 2300.0d0, 2600.0d0,
      &         11000.0d0, 2300.0d0, 2500.0d0,                                   
      &         12000.0d0, 2300.0d0, 2400.0d0,                                   
      &             1.e20, 2300.0d0, 2300.0d0/                                   
@@ -304,7 +306,7 @@ c row so equality at a breakpoint selects the next $100 band.
      &          7600.0d0, 4650.0d0, 5150.0d0,                                   
      &          7700.0d0, 4450.0d0, 4950.0d0,                                   
      &          7800.0d0, 4200.0d0, 4700.0d0,                                   
-     &          7900.0d0, 4050.0d0, 4500.0d0,                                   
+     &          7900.0d0, 4050.0d0, 4550.0d0,
      &          8000.0d0, 3850.0d0, 4350.0d0,                                   
      &          8100.0d0, 3650.0d0, 4050.0d0,                                   
      &          8200.0d0, 3450.0d0, 3850.0d0,                                   
@@ -369,6 +371,9 @@ c taxable income twice, first without it. 1d-9 is for roundoff only.
       endif
 c     AGI                                                                       
       agi=c(2)                                                             
+c Keep the dividend marker out of the deduction and its limits.
+c Separate returns keep it: their bands need it at an exact edge.
+      if(law.le.1985.and.sep.eq.1) agi=cleanfagi(d,c)
       txp=d(7)                                                               
 c Keep the inputs for Form 1, EIC and Schedule H consistent.
 c nlaw restored the input omitted under option 49.
@@ -524,15 +529,8 @@ c $500 limit through 2022 also applies to separate returns.
          agi = agi - min(caplss,500.d0,max(0.d0,agi))
       endif
 c Standard Deduction
-      if(law.le.1978)depadd=tablki(dept77,7,agi,d)                           
-      if(law.ge.1979)depadd=tablki(dept79,9,agi,d)                           
-      if(law.le.1978) then                                                      
-c for years before 1978                                                         
-          stded=twn(.15*agi,0.0d0,2000.0d0)+depadd                              
-      else if(law.ge.1979.and.law.le.1985) then                                 
-c for years 1979 - 1985                                                         
-c       get stded from low inc tables                                           
-        stded=0.                                                                
+      if(law.le.1985) then
+        stded=0d0
       else if(sep.eq.2) then
 c wimfsd takes the $.001 off itself. Year 0 stops that on pass 0.
         call wimfsd(law,d(101)*ipass,agi,extnd(88).gt.0d0,stded,stdmax,
@@ -592,7 +590,7 @@ c Form 1 worksheet: a scholarship isn't earned income.
             earned=c(255)
             if(d(101).lt.1987d0) earned=c(37)
             stded=min(stded,max(depmin(law),earned+depinc(law)))
-         else
+         else if(law.ge.1986) then
             stded=min(stded,max(1050d0,c(37)+350d0))
          endif
       endif
@@ -600,6 +598,20 @@ c  low income allowance only before 1986
       lowinc = 0.                                                               
       nold = int(d(9))                                                       
       idep = int(d(8))+2                                                     
+      if(law.le.1985.and.d(105).gt.0d0) then
+c Subd. 6 uses IRC 911(b) as of 1976: pay and business income. A
+c fellowship isn't pay, and no self-employment tax comes off.
+         earned=max(0d0,hd(11)+hd(17)+sum(hd(211:212))+
+     &                  sum(hd(214:215)))
+      endif
+      if(law.le.1985.and.sep.eq.1) then
+c The bands use income in cents. By default the straight line for
+c each dependent uses unrounded income, up to its end at 12000.
+         wiagi=wcent(agi,d)
+         y=wiagi
+         if(int(extnd(88)).le.0.and.wiagi.lt.12000d0) y=agi
+         depadd=tablki(dept79,9,y,d)
+      endif
       if(law.le.1978) then
 c WI subtracts UI and can use the capital loss inputs even
 c when option 49 masked them for the federal calculation.
@@ -608,43 +620,65 @@ c Only an active loss adjustment uses federally masked capital inputs.
          if(cgsub.gt.0d0)
      &      wiscale=wiscale+abs(d(68))+abs(d(70))
          witol=64d0*epsilon(1d0)*wiscale
-         wiagi=agi
-c Only dependents beyond the width of a table use depadd.
-         do i=1,5
-            if(abs(wiagi-dept77(1,i)).le.witol) wiagi=dept77(1,i)
-         enddo
-         depadd=tablki(dept77,7,wiagi,d)
+         if(sep.eq.2) then
+            wiagi=agi
+            stded=twn(.15d0*agi,0d0,2000d0)+tablki(sep77,7,agi,d)
+            do i=1,5
+               if(abs(wiagi-sep77(1,i)).le.witol) wiagi=sep77(1,i)
+            enddo
+            depadd=tablki(sep77,7,wiagi,d)
+         else
+c Section 71.02(2)(gq) caps only the percentage at $2,000.
+            pctbase=agi
+            if(d(105).gt.0d0) pctbase=min(agi,earned)
+            stded=twn(.15d0*pctbase,0d0,2000d0)+d(8)*depadd
+         endif
+c Take steps for a person someone else can claim, in either mode.
+         depstep=depadd
+         if(d(105).gt.0d0) depstep=tablk(dept79,9,wiagi,d)
         if(mar.eq.1.and.nold.eq.0) then                                         
-          lowinc=witab(s077,8,11,wiagi,idep,depadd,law,witol)
+          lowinc=witab(s077,8,11,wiagi,idep,depstep,law,witol,sep)
         else if(mar.eq.1.and.nold.eq.1) then                                    
-          lowinc=witab(s177,5,14,wiagi,idep,depadd,law,witol)
+          lowinc=witab(s177,5,14,wiagi,idep,depstep,law,witol,sep)
         else if(mar.eq.2.and.nold.eq.0) then                                    
-          lowinc=witab(m077,9,17,wiagi,idep,depadd,law,witol)
+          lowinc=witab(m077,9,17,wiagi,idep,depadd,law,witol,sep)
         else if(mar.eq.2.and.nold.eq.1) then                                    
-          lowinc=witab(m177,5,21,wiagi,idep,depadd,law,witol)
+          lowinc=witab(m177,5,21,wiagi,idep,depadd,law,witol,sep)
         else if(mar.eq.2.and.nold.eq.2) then                                    
-          if(int(extnd(88)).eq.1) then
-            lowinc=witab(m277,9,25,wiagi,idep,depadd,law,witol)
+c Both modes need each $100 band. The first starts at $7,200.
+          if(wiagi.lt.7200d0) then
+            lowinc=5700d0+d(8)*tablk(dept79,9,wiagi,d)
           else
-            lowinc=witab(m277(:,(/1,3,5,7,9,11,13,15,16,17,
-     &             18,19,21,22,23,24,25/)),9,17,wiagi,idep,
-     &             depadd,law,witol)
+            lowinc=witab(m277,9,25,wiagi,idep,depadd,law,witol,sep)
           endif
         endif                                                                   
+        if(d(105).gt.0d0) then
+c The 1300 has no upper limit. The tables end at 8667, where 15%
+c of all income passes it, but here the 15% is of earnings only.
+c Subd. 6 caps the allowance and not the percentage deduction.
+          if(wiagi.gt.8667d0) lowinc=1300d0+d(8)*depstep
+          lowinc=min(lowinc,earned)
+        endif
       else if(law.ge.1979.and.law.le.1985) then                                 
+        if(sep.eq.2) then
+          wiagi=agi
+          depadd=tablki(dept79,9,agi,d)
+        endif
         if(mar.eq.1.and.nold.eq.0) then                                         
-          lowinc=witab(s079,3,10,agi,idep,depadd,law,0d0)
+          lowinc=witab(s079,3,11,wiagi,idep,depadd,law,0d0,sep)
         else if(mar.eq.1.and.nold.eq.1) then                                    
-          lowinc=witab(s179,3,14,agi,idep,depadd,law,0d0)
+          lowinc=witab(s179,3,14,wiagi,idep,depadd,law,0d0,sep)
         else if(mar.eq.2.and.nold.eq.0) then                                    
-          lowinc=witab(m079,3,12,agi,idep,depadd,law,0d0)
+          lowinc=witab(m079,3,12,wiagi,idep,depadd,law,0d0,sep)
         else if(mar.eq.2.and.nold.eq.1) then                                    
-          lowinc=witab(m179,3,15,agi,idep,depadd,law,0d0)
+          lowinc=witab(m179,3,15,wiagi,idep,depadd,law,0d0,sep)
         else if(mar.eq.2.and.nold.eq.2) then                                    
-          lowinc=witab(m279,3,19,agi,idep,depadd,law,0d0)
+          lowinc=witab(m279,3,19,wiagi,idep,depadd,law,0d0,sep)
         endif                                                                   
       endif               
-      stded=max(stded,lowinc)                                                   
+      stded=max(stded,lowinc)
+c From 1979 subd. 6 caps the whole deduction.
+      if(in(law,1979,1985).and.d(105).gt.0d0) stded=min(stded,earned)
 c    Itemized Deductions                                                        
 c    become credit after 1986                                                   
 c Schedule 1 uses federal Schedule A interest. Ordinary loans
@@ -777,6 +811,7 @@ c just the rate does.
           rt=y
         endif
       endif                                                                     
+      tax79=statax
       if(law.eq.1979)statax=statax-min(statax*.16,900.0d0)                      
 c 10% surtax in 1983                                                            
       if(law.eq.1983)statax=statax*1.1                                          
@@ -787,6 +822,7 @@ c  non-refundable credits, taken pre-amnt, ira tax
 c 1. Personal exemption credits before year 2000.                               
       exempc = 0.                                                               
       if(law.le.1985) then                                                      
+          if(d(105).gt.0d0) txp=max(1d0,txp)
           exempc=(20.*txp) + (5*d(9)) + (20*d(8))                         
           if(mst.eq.4.or.mst.eq.7) exempc = exempc + 20.                        
       elseif(law.gt.1985.and.law.le.1996) then                                  
@@ -818,12 +854,18 @@ c 3. School Property Tax Credit
 c The School property tax/rent credit is 0 for 1999                             
       spcred = 0.d0                                                             
       if(law.eq.1978) then                                                      
-        if(d(160).gt.0.0d0) then                                             
-          spcred = 40.d0                                                        
-        else                                                                    
-c WI Tax Bulletin 9 bases the 1978 credit on tax accrued.
+        if(sep.eq.2) then
+c Separate returns keep it: the deduction needs both incomes.
+          spcred = 40.d0
+          if(d(160).le.0d0) spcred = twn(.1*d51,40.0d0,100.0d0)
+        else if(wcent(d(160),d).gt.0d0.or.wcent(d51,d).gt.0d0) then
+c WI Tax Bulletin 9 bases the 1978 credit on tax accrued: 10% of it,
+c from $40 to $100, also for people who paid rent too. Rent alone
+c gives $40.
           spcred = twn(.1*d51,40.0d0,100.0d0)
-        endif                                                                   
+        endif
+c It also refuses the credit to a dependent under 62.
+        if(d(105).gt.0d0.and.d(205).lt.62d0) spcred=0d0
       else if(law.ge.1979) then                                                 
 c Form 1 school credit includes rent with heat. From 1986
 c separate returns have half the combined limit (Act 261).
@@ -1025,6 +1067,13 @@ c for years before 1989 EIC was non-refundable
       refno=xcred+exempc+chcr+spcred+wcred+earncrn
       if(law.lt.1987) refno=refno+twocrd
       statax=max(0d0,statax-refno)  
+      if(law.eq.1979) then
+c The 16% credit came after the exemptions and the property credit.
+c Supplement to Wisconsin Tax Bulletin 13, items I.B and I.E:
+c https://www.revenue.wi.gov/WisconsinTaxBulletin/013law.pdf
+        statax=max(0d0,tax79-refno)
+        statax=statax-min(.16d0*statax,900d0)
+      endif
 
 c Additional Taxes                                                              
 c alternative minimum tax                                                       
@@ -1477,6 +1526,11 @@ c Either spouse may satisfy the positive earned-income test.
      &   (mst.ne.2.or.(d(206).lt.62.and.earns.le.stol))) pcred = 0.d0
       refcrd=pcred+earncrr          
       statax = statax - refcrd
+c Report each amount from its own unrounded value after tax.
+      if(law.le.1985) then
+        stded=wcent(stded,d)
+        taxinc=wcent(taxinc,d)
+      endif
       return                                                                    
       end                                                                       
 c Federally taxable Social Security when other income is y, by the
@@ -1506,7 +1560,7 @@ c net of the two-earner deduction, c(32), which IRC 86 adds back.
       end
 
 c                                                                               
-      double precision function witab(tab,m,n,y,ndx,depadd,law,tol)
+      double precision function witab(tab,m,n,y,ndx,depadd,law,tol,isep)
       implicit double precision(a-h,o-z)
       dimension tab(m,n)
 c Wis. Stat. 71.02(2)(gq)3.a-e and 4.a use exclusive upper
@@ -1519,6 +1573,8 @@ c the switch to the percentage deduction, not a statutory edge.
             else
                if(y-tab(1,j).lt.-tol) exit
             endif
+         else if(law.ge.1979.and.isep.eq.1) then
+            if(y.lt.tab(1,j)) exit
          else
             if(y.le.tab(1,j)) exit
          endif

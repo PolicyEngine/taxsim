@@ -1004,9 +1004,16 @@ c Social Security Exclusion
 c 39-22-104(4)(f)(III)(A): from 2025 the $20,000 cap for ages 55-64
 c rises to the taxable social security if AGI is at most $75,000
 c ($95,000 if filing jointly)
+c Both limits include the endpoint. Round once without the mill.
+      agix=cleanfagi(d,c)
+      if(exact) then
+         agix=wdollar(agix,d)
+      else
+         agix=wcent(agix,d)
+      endif
       ss55lim=75000d0
       if(mst.eq.2) ss55lim=95000d0
-      ss55all=law.ge.2025.and.agi.le.ss55lim
+      ss55all=law.ge.2025.and.agix.le.ss55lim
       if(age65t) then
          ssat=ssbent
       elseif(age55t.and.ss55all) then  
@@ -1150,7 +1157,7 @@ c DR 0347 line 7 uses 50 percent at all eligible incomes.
       if(in(law,2022,2023)) then
          ctcx=0.d0
          if(mst.eq.2) ctcx=10000.d0
-         if(c(2).lt.75000.d0+ctcx) then 
+         if(agix.le.75000.d0+ctcx) then
             x3=d(210)*2000.d0
             x4=c(52)
             x5=c(53)
@@ -1170,9 +1177,9 @@ c (social security and Medicare taxes less the EIC), as Schedule 8812
             if(x9.ge.4500d0) x19=max(x13,max(0d0,c(190)-c(59)))
             x21=min(x10,x19)
             x22=x7+x21
-            if(c(2).lt.25000.d0+ctcx) then
+            if(agix.le.25000.d0+ctcx) then
                ctcpc=.6d0
-            elseif(c(2).lt.50000.d0+ctcx) then
+            elseif(agix.le.50000.d0+ctcx) then
                ctcpc=.3d0
             else
                ctcpc=.1d0

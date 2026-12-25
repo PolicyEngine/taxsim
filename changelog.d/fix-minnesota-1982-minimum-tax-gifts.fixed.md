@@ -1,1 +1,1 @@
-Minnesota now accounts for cash gifts above 30% of income when calculating the 1982 minimum tax. This can raise state tax and change the federal deduction for state tax.
+Minnesota 1982: charge the minimum tax when gifts pass 30% of income, in cash or property, and take that 30% from Minnesota gross income in the regular tax too.

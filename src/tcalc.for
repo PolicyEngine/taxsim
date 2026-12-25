@@ -68,6 +68,15 @@ c Try the federal standard deduction.
          cstd=c
          ststd=st
          taxstd=cstd(1)+cstd(74)
+c Georgia's refund is capped by line 16 of an earlier return, so
+c this year's choice can't raise it (O.C.G.A. 48-7-20.1 to 20.4).
+c Compare without it. Equal totals keep the standard deduction.
+         if(int(abs(d(6))).eq.11) then
+            taxitm=taxitm+stitm(14)
+            taxstd=taxstd+ststd(14)
+            if(max(stitm(14),ststd(14)).gt.0d0.and.
+     &         abs(taxstd-taxitm).lt.1d-6) taxstd=taxitm
+         endif
 c         write(*,100) (int(cstd(i)),i=1,200)
 c         write(*,100) (int(citm(i)),i=1,200)
 100      format(20(10i8/))

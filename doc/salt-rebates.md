@@ -16,8 +16,10 @@ TAXSIM books a payment does not turn it into a return credit.
 Oregon's separate payments, for 1978 to 2006 tax, were on no return, and
 each one rested on the tax of the year before. They don't enter the choice
 between itemizing and the standard deduction: `tcalc.for` subtracts them
-from net tax once, after that choice. Every other state's payment still
-counts in the combined tax that TAXSIM compares.
+from net tax once, after that choice. Georgia's refunds are capped by the
+tax of an earlier return too, and `tcalc.for` leaves them out of the
+comparison. Every other state's payment still counts in the combined tax
+that TAXSIM compares.
 
 ## Separate payments (class A)
 

@@ -1989,7 +1989,9 @@ c and less 50% of agi above xl10.
 
 c mrh is to allow matching to mrh tests zero if testing
    
-      taxinc = max(0d0,agi-deduc-exemp-ssbenadj)
+c Apply the zero floor after the additions (290.01 subd. 19).
+      taxinc = agi-deduc-exemp-ssbenadj
+      if(.not.in(law,1998,2012)) taxinc=max(0d0,taxinc)
       
 c M1 line 2 and M1M line 2 share the same standard deduction
 c floor, including each age or blindness box (290.01 subd. 19a).

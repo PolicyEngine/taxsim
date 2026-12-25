@@ -1,15 +1,15 @@
 taxsimid,year,state,mstat,page,sage,pwages,swages,proptax,mortgage,charcash,idtl,opt1,opt1v,opt2,opt2v,depx,age1,ltcg,intrec
 # 170010 taxable. 2943.50 + .066 * 110010 rounds to 10204 less 110.
 1,2018,8,1,40,0,200010,0,0,30000,0,2,88,1,79,-1,0,0,0,0
-# 61369.98 less .03 * 336687.94 leaves 51269.3418. Tax on 535419 less 110 is 34924.
+# Property tax counts up to 10000. 51818.17 less .03 * 336687.94 leaves 41717.53. Tax on 544970 less 110 is 35569.
 2,2018,8,1,40,0,586687.94,0,19551.81,23448.10,18370.07,2,88,1,79,-5,0,0,0,0
 # Uncapped federal tax comes out in full. Same 30000 mortgage and 10094 tax.
 3,2016,8,1,40,0,200010,0,0,30000,0,2,88,1,79,2,0,0,0,0
 # 2025 cap leaves the full tax deductible federally. Same 10094 tax.
 4,2025,8,1,40,0,200010,0,0,30000,0,2,88,1,79,-7,0,0,0,0
-# Standard gives 195767 taxable and 10802 tax. Itemizing wins overall.
-# 14292.55 - .01 * (202567.24 - 159950) = 13866.3776.
-# 188701 taxable gives 10601 - 220 = 10381.
+# A federal standard filer may itemize in Delaware (2010-12 booklets, line 2b).
+# 14292.55 - 300 - .01 * (202267.24 - 159950) = 13569.38.
+# 188698 taxable gives 10601 - 220 = 10381.
 5,2020,8,2,40,40,202567.24,0,0,0,14292.55,2,88,1,79,-12,0,0,0,0
 # Continuous schedule on 170010 gives 10094.16 after credit.
 6,2018,8,1,40,0,200010,0,0,30000,0,2,0,0,79,-1,0,0,0,0
@@ -21,7 +21,7 @@ taxsimid,year,state,mstat,page,sage,pwages,swages,proptax,mortgage,charcash,idtl
 10,2018,8,1,40,0,171896,0,1885.99,30000,0,2,88,1,79,-1,0,0,0,0
 11,2018,8,1,40,0,171896,0,1886,30000,0,2,88,1,79,-1,0,0,0,0
 12,2018,8,1,40,0,171896,0,1886.01,30000,0,2,88,1,79,-1,0,0,0,0
-# Property alone at 10000. Taxable 160010 gives 9544 less 110.
+# Property alone at 10000. Any more isn't deductible. Taxable 160010 gives 9544 less 110.
 13,2018,8,1,40,0,200010,0,9999.99,30000,0,2,88,1,79,-1,0,0,0,0
 14,2018,8,1,40,0,200010,0,10000,30000,0,2,88,1,79,-1,0,0,0,0
 15,2018,8,1,40,0,200010,0,10000.01,30000,0,2,88,1,79,-1,0,0,0,0
@@ -50,14 +50,18 @@ taxsimid,year,state,mstat,page,sage,pwages,swages,proptax,mortgage,charcash,idtl
 # Same-year controls. 170010 taxable in either mode.
 31,2018,8,1,40,0,200010,0,0,30000,0,2,0,0,79,0,0,0,0,0
 32,2018,8,1,40,0,200010,0,0,30000,0,2,88,1,79,0,0,0,0,0
-# Force the standard election from row 5. 195767.24 taxable less credits gives 10801.65.
+# The federal standard deduction forced (option 51). Delaware still itemizes, as in row 9.
 33,2020,8,2,40,40,202567.24,0,0,0,14292.55,2,51,1,79,-12,0,0,0,0
-# Slot 50 is already absent. Restore 15000 - 10000 of property tax.
-# 155010 taxable gives 9214.16 less 110.
+# Slot 50 is already absent. Property tax counts up to 10000.
+# 160010 taxable gives 9544.16 less 110.
 34,2018,8,1,40,0,200010,0,15000,30000,0,2,49,50,79,-1,0,0,0,0
-# Standard wins even after losing the gift. 99700 - 6500 gives 4699 after credits.
+# Delaware itemizes the rest of the gift. 99700 - 8700 = 91000 gives 4568 after credits.
 35,2020,8,2,40,40,100000,0,0,0,9000,2,88,1,79,-12,0,0,0,0
-# 2025 cap. Restore property tax in excess of 40000. 130010 taxable gives 7454.
+# 2025 cap. Property tax over 40000 isn't deductible. 130010 taxable gives 7454.
 36,2025,8,1,40,0,200010,0,39999.99,30000,0,2,88,1,79,-7,0,0,0,0
 37,2025,8,1,40,0,200010,0,40000,30000,0,2,88,1,79,-7,0,0,0,0
 38,2025,8,1,40,0,200010,0,40000.01,30000,0,2,88,1,79,-7,0,0,0,0
+# Federal 2018, Delaware 2017: property tax counts up to 10000. 90000 taxable gives 4923.50 less 110.
+39,2018,8,1,40,0,100000,0,30000,0,0,2,0,0,79,-1,0,0,0,0
+# Federal 2020, Delaware 2012: 17277.80 less 300 of gifts itemized in Delaware. Right is 4232.96.
+40,2020,8,2,40,40,88515.94,18935.77,0,0,17277.8,2,0,0,79,-8,0,0,0,0

@@ -12,19 +12,15 @@ the tax, and count in `v40`. Filers claimed on another return keep
 the earlier treatment. From 2013 through 2024, only the food credit
 used against tax counts in `v40`.
 
-For the food credit, a dependent with an unknown age cannot qualify
-the household alone. This applies both to a zero age and to `depx`
-without ages or age counts. If someone else qualifies, the dependent
+For the food credit, a dependent whose age is given as zero cannot
+qualify the household alone. If someone else qualifies, the dependent
 still counts as an exemption. From 2013, a child must be claimed on
 the federal return to qualify the household. Option 49 with value 8
-removes those exemptions. With only `depx`, the homestead calculation
-still assumes the dependents are children.
+removes those exemptions. With only `depx`, the food credit and the
+homestead calculation assume that the dependents are children.
 
-Option 49 with value 51 omits property tax from both property refunds.
-For 2005 through 2012, if a filer or spouse is at least 65 and this
-option omits positive property tax, TAXSIM keeps the prior homestead,
-food and earned income credits together. The homestead payment can
-offset the missing extra standard deduction for age in those years.
+Option 49 with value 51 omits property tax from the property refunds
+from 1998.
 
 ## Annual limits
 

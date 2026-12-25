@@ -12,9 +12,10 @@ c guessed cred,st,addst,aif14
      &rcred,refcrd,taxinh,taxinw,stath,statw
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)      
-      logical uses79,refund,published
+      logical refund,published
       integer fedyr
-      dimension d(255),c(255)                                           
+      double precision nebase,nebasetol
+      dimension d(255),c(255),fedby(255,-1:3),shares(-1:3)
       dimension rate(1977:1986),cred(1977:last)                                 
       dimension xmp(1987:1992),arate(1977:2013),                                
      & st(3,2003:last),addst(3,2003:last),ssax(3,2015:2023)
@@ -359,13 +360,6 @@ c
      1 44460.d0,59960.d0,1.d0,45790.d0,61760.d0,.4d0,
      3 49310d0,66510d0,.6d0/
 c---------------------------------------                                        
-c Form 6251, 1979-81. Tax before credits and next-dollar rate.
-      gross79(a)=.10d0*(max(0d0,a-20000d0/sep)
-     &                 +max(0d0,a-60000d0/sep))
-     &          +.05d0*max(0d0,a-100000d0/sep)
-      slope79(a)=.10d0*merge(1,0,a.ge.20000d0/sep)
-     &          +.10d0*merge(1,0,a.ge.60000d0/sep)
-     &          +.05d0*merge(1,0,a.ge.100000d0/sep)
       sabs(2,1) = 0.                                                            
       sabj(2,1) = 0.                                                            
       sabh(2,1) = 0.                                                            
@@ -587,113 +581,16 @@ c Separate returns use twice AGI and halve the resulting tax.
 c tax before crdt                                    
       agidec=0d0                           
       if(law.le.1986) then                                                      
-c Sec. 77-2715(1), 1983 Form 1040N lines 15-16. Use the elected
-c federal tax before credits. c(77) can undo income averaging,
-c maximum tax on earnings or the alternative tax on gains.
-         fedtax=c(52)
-c Option 79 shifts state law only. Other federal routines use
-c the saved law79 slots for different amounts.
-         fedyr=int(d(101))
-         uses79=in(fedyr,1977,1986)
-         bracket=c(66)/100.d0
-         if(uses79) then
-            bracket=c(141)
-c Preserve the full federal input scale when large inputs cancel.
-            tol=64d0*epsilon(1d0)*max(c(166)+abs(c(169))+abs(c(24))
-     &          +abs(c(80))+abs(c(83))+abs(c(3))+abs(c(7))+abs(c(35))
-     &          +abs(c(69)),1d0)
-         else
-            tol=64d0*epsilon(1d0)*max(abs(c(2))+abs(c(24))+abs(c(52))
-     &          +abs(c(70)),1d0)
-         endif
-c Reverse only the 1981 rate reduction from IRC 6428 (saved in c(143)).
-         if(uses79.and.fedyr.eq.1981) fedtax=fedtax+c(143)
-c IRC 56(b), 58(h). No prior income to absorb a loss. Only
-c preferences above the shortfall in unfloored taxable income
-c can benefit this return. Form 4625 lines 1a, 1k and 8-16.
-         if(law.le.1978) then
-            agi77=c(2)
-            if(uses79.and.fedtax.eq.c(28).and.fedyr.le.1978.and.
-     &         abs(c(27)-c(3)).le.tol) bracket=.14d0
-            offset=max(10000d0/sep,.5d0*fedtax)
-            base=agi77-c(83)-c(80)-c(3)
-            prefs=c(35)+c(7)+min(0d0,base)
-            if(prefs.ge.offset-tol) then
-               slope=0d0
-               if(base.lt.-tol) slope=1d0
-c Sec. 57. The deduction preference is capped at 40% of AGI.
-               if(c(35).gt.tol) then
-                  slope=slope-.6d0
-                  if(c(24)-c(20)-max(0d0,d(61)-100d0).gt.agi77+tol)
-     &               slope=slope+1d0
-               endif
-               if(.5d0*fedtax+tol.ge.offset)
-     &            slope=slope-.5d0*bracket
-               if(prefs.gt.offset+tol) then
-                  if(uses79) bracket=bracket+.15d0*slope
-                  fedtax=fedtax+.15d0*(prefs-offset)
-               else if(uses79.and.slope.gt.0d0) then
-                  bracket=bracket+.15d0*slope
-               endif
-            endif
-         else
-c RR 22-10-4 p. 2. With no sec. 77-2716 adjustments, compare
-c tentative minimum tax with pre-credit regular plus add-on.
-c c(70) is net of credits. law79 saves gross tax in c(146).
-            fedtax=fedtax+c(63)
-            amtrate=0d0
-            if(uses79) then
-               tentative=c(146)
-               amtrate=c(142)
-c Recompute 1979-82 AMT bands with full state tolerance for ties.
-               if(in(fedyr,1979,1981).and.amtrate.gt.0d0) then
-                  amti=c(69)
-                  tentative=gross79(amti)
-                  amtrate=slope79(amti+tol)
-c ERTA sec. 102 and PL 97-448 sec. 101(aa). A binding
-c ceiling limits the gain to AMTI. Take the lower slope
-c at a tie, holding the state deduction fixed.
-                  if(fedyr.eq.1981.and.c(7).gt.0d0) then
-                     gain=c(7)/.6d0
-                     ordinary=amti-gain
-                     ceiling=gross79(ordinary)+.2d0*min(gain,amti)
-                     if(ceiling.le.tentative+tol) then
-                        tentative=min(ceiling,tentative)
-                        amtrate=slope79(ordinary+tol)
-                        if(ordinary.lt.-tol) amtrate=.2d0
-                     endif
-                  endif
-c With positive adjusted deductions, c(168) is adjusted AGI.
-                  if(c(35).gt.tol.and.c(168)+tol.ge.0d0)
-     &               amtrate=.4d0*amtrate
-               else if(fedyr.eq.1982.and.amtrate.gt.0d0) then
-                  amti=c(69)
-                  amtrate=merge(.2d0,.1d0,amti+tol.ge.60000d0/sep)
-                  if(c(35).gt.tol.and.c(168)+tol.ge.0d0)
-     &               amtrate=.4d0*amtrate
-               endif
-               if(tentative.gt.fedtax+tol) then
-                  fedtax=tentative
-                  bracket=amtrate
-               else if(amtrate.gt.0d0.and.
-     &                 abs(tentative-fedtax).le.tol) then
-                  bracket=max(bracket,amtrate)
-               endif
-            else
-               tentative=c(52)-c(58)+c(63)+c(70)
-               if(c(70).gt.0d0.and.tentative.gt.fedtax+tol) then
-                  fedtax=tentative
-                  bracket=c(99)
-               else if(c(70).gt.0d0.and.
-     &                 abs(tentative-fedtax).le.tol) then
-                  bracket=max(bracket,c(99))
-               endif
-            endif
-         endif
-c LB273 (1985) secs. 49, 71. Form 1040N line 6 includes IRA tax.
-         if(law.ge.1985) fedtax=fedtax+d(42)
+         fedtax=nebase(law,d,c)
+c The bracket rate is the change in that base for another cent of
+c wages, times the state's percentage.
+         call wagegrid(d,fedby,3,step)
+         do i=-1,3
+            shares(i)=nebase(law,d,fedby(1,i))
+         enddo
          statax=rate(law)*fedtax
-         rt=rate(law)*bracket
+         rt=rate(law)*sharerate(shares,step)
+         tol=nebasetol(d,c)
       else                                                                      
 c Option 36 supplies Nebraska additions to federal AGI (77-2716).
          agiadd=max(0d0,extnd(36))
@@ -1253,3 +1150,82 @@ c only for comparison -- should be the last line before return
       
       return                                                                    
       end                                                                       
+
+      double precision function nebase(law,d,c)
+c Federal tax that Nebraska took a share of through 1986.
+c Sec. 77-2715(1), 1983 Form 1040N lines 15-16. Use the elected
+c federal tax before credits. c(77) can undo income averaging,
+c maximum tax on earnings or the alternative tax on gains.
+      implicit double precision(a-h,o-z)
+      logical in,uses79
+      integer fedyr
+      double precision nebasetol
+      dimension d(255),c(255)
+c Form 6251, 1979-81. Tax before credits.
+      gross79(a)=.10d0*(max(0d0,a-20000d0/sep)
+     &                 +max(0d0,a-60000d0/sep))
+     &          +.05d0*max(0d0,a-100000d0/sep)
+      sep=1d0
+      if(int(d(2)).eq.3.or.int(d(2)).eq.6) sep=2d0
+      fedtax=c(52)
+c Option 79 shifts state law only. Other federal routines use
+c the saved law79 slots for different amounts.
+      fedyr=int(d(101))
+      uses79=in(fedyr,1977,1986)
+      tol=nebasetol(d,c)
+c Reverse only the 1981 rate reduction from IRC 6428 (saved in c(143)).
+      if(uses79.and.fedyr.eq.1981) fedtax=fedtax+c(143)
+c IRC 56(b), 58(h). No prior income to absorb a loss. Only
+c preferences above the shortfall in unfloored taxable income
+c can benefit this return. Form 4625 lines 1a, 1k and 8-16.
+      if(law.le.1978) then
+         offset=max(10000d0/sep,.5d0*fedtax)
+         base=c(2)-c(83)-c(80)-c(3)
+         prefs=c(35)+c(7)+min(0d0,base)
+         if(prefs.gt.offset+tol) fedtax=fedtax+.15d0*(prefs-offset)
+      else
+c RR 22-10-4 p. 2. With no sec. 77-2716 adjustments, compare
+c tentative minimum tax with pre-credit regular plus add-on.
+c c(70) is net of credits. law79 saves gross tax in c(146).
+         fedtax=fedtax+c(63)
+         if(uses79) then
+            tentative=c(146)
+c Recompute 1979-82 AMT bands with full state tolerance for ties.
+            if(in(fedyr,1979,1981).and.c(142).gt.0d0) then
+               amti=c(69)
+               tentative=gross79(amti)
+c ERTA sec. 102 and PL 97-448 sec. 101(aa). A binding
+c ceiling limits the gain to AMTI.
+               if(fedyr.eq.1981.and.c(7).gt.0d0) then
+                  gain=c(7)/.6d0
+                  ceiling=gross79(amti-gain)+.2d0*min(gain,amti)
+                  if(ceiling.le.tentative+tol)
+     &               tentative=min(ceiling,tentative)
+               endif
+            endif
+            if(tentative.gt.fedtax+tol) fedtax=tentative
+         else
+            tentative=c(52)-c(58)+c(63)+c(70)
+            if(c(70).gt.0d0.and.tentative.gt.fedtax+tol)
+     &         fedtax=tentative
+         endif
+      endif
+c LB273 (1985) secs. 49, 71. Form 1040N line 6 includes IRA tax.
+      if(law.ge.1985) fedtax=fedtax+d(42)
+      nebase=fedtax
+      end
+
+      double precision function nebasetol(d,c)
+c Roundoff in that base. From the full federal input scale, in case
+c large inputs cancel.
+      implicit double precision(a-h,o-z)
+      dimension d(255),c(255)
+      logical in
+      if(in(int(d(101)),1977,1986)) then
+         scale=c(166)+abs(c(169))+abs(c(24))+abs(c(80))+abs(c(83))
+     &       +abs(c(3))+abs(c(7))+abs(c(35))+abs(c(69))
+      else
+         scale=abs(c(2))+abs(c(24))+abs(c(52))+abs(c(70))
+      endif
+      nebasetol=64d0*epsilon(1d0)*max(scale,1d0)
+      end

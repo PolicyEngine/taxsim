@@ -1,0 +1,1 @@
+Colorado now includes income exactly at each 2022 and 2023 child tax credit limit in the higher credit band. In 2025, filers ages 55 to 64 at the income limit can subtract all taxable Social Security benefits.

@@ -76,6 +76,7 @@ c Use federal-year dollars and restore the federal return.
                fd(211:216)=d(211:216)*flate
                fd(224)=d(224)*flate
             endif
+            call keptpay(fd,1d0)
             saved=fed
             soasdi=foasdi
             semtx=femtx

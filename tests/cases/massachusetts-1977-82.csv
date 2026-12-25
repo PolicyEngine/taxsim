@@ -45,7 +45,7 @@ taxsimid,year,state,mstat,page,sage,depx,age1,pwages,swages,dividends,intrec,stc
 32,1987,22,6,40,0,0,0,20000,0,0,0,0,0,2,0,0,0,0,0,0
 33,1984,22,1,40,0,0,0,20200,0,0,0,0,0,2,0,0,0,0,0,0
 # 1978 counts all 1500 interest plus dividends for the limit, independently of v32.
-# Tax can't take income below the limit, so one cent over it owes at most that cent (Kargman, 389 Mass. 784).
+# Tax can't take income below the limit, so one cent over it owes at most that cent (ACIR, Significant Features 1979-80, p. 113).
 34,1978,22,1,40,0,0,0,0,0,1499.99,1500,0,0,2,0,0,0,0,0,0
 35,1978,22,1,40,0,0,0,0,0,1500,1500,0,0,2,0,0,0,0,0,0
 36,1978,22,1,40,0,0,0,0,0,1500.01,1500,0,0,2,0,0,0,0,0,0
@@ -56,7 +56,7 @@ taxsimid,year,state,mstat,page,sage,depx,age1,pwages,swages,dividends,intrec,stc
 40,1982,22,1,40,0,0,0,0,0,5000,0,-1000.01,0,2,0,0,0,0,0,0
 41,1982,22,1,40,0,0,0,0,0,5000,0,-1000,0,2,0,0,0,0,0,0
 42,1982,22,1,40,0,0,0,0,0,5000,0,-999.99,0,2,0,0,0,0,0,0
-# 1400 + (10000 - 6000) x .40 = 3000. One cent more leaves 800.01 taxable, but tax can't take income below 3000.
+# The limit counts the whole net gain: 1400 + 4000 = 5400. Tax (1400 + 1600 - 2200) x .1075 - 8 = 78.
 43,1982,22,1,40,0,0,0,0,0,1399.99,0,-6000,10000,2,0,0,0,0,0,0
 44,1982,22,1,40,0,0,0,0,0,1400,0,-6000,10000,2,0,0,0,0,0,0
 45,1982,22,1,40,0,0,0,0,0,1400.01,0,-6000,10000,2,0,0,0,0,0,0
@@ -70,7 +70,7 @@ taxsimid,year,state,mstat,page,sage,depx,age1,pwages,swages,dividends,intrec,stc
 # Option 79 uses federal payroll of 91.95 and 1340 with state exemptions 2200 and 1000.
 50,1979,22,1,40,0,0,0,1500,0,3000,0,0,0,2,79,3,0,0,0,0
 51,1982,22,6,40,0,0,0,20000,0,0,0,0,0,2,79,-3,0,0,0,0
-# 5000.01 x .60 rounds to 3000.01. At .40, 7500.01 and 7500.02 round to 3000 and 3000.01.
+# The limit counts the whole gain. (3000.01 - 2000) x .1075 - 8 = 99.50, and (3000 - 2200) x .1075 - 8 = 78.
 52,1981,22,1,40,0,0,0,0,0,0,0,0,5000.01,2,0,0,0,0,0,0
 53,1982,22,1,40,0,0,0,0,0,0,0,0,7500.01,2,0,0,0,0,0,0
 54,1982,22,1,40,0,0,0,0,0,0,0,0,7500.02,2,0,0,0,0,0,0
@@ -138,3 +138,9 @@ taxsimid,year,state,mstat,page,sage,depx,age1,pwages,swages,dividends,intrec,stc
 113,1981,22,6,40,0,0,0,30000,0,0,0,0,0,2,88,1,0,0,-30000,40000
 # Tax can't be more than income over the limit: income 3010 - 3000 = 10.
 114,1981,22,1,40,0,0,0,0,0,0,3010,0,0,2,0,0,0,0,0,0
+# The limit counts dividends before a capital loss: 3500. Tax (2500 - 2200) x .1075 - 8 = 24.25. Then 3000 is exempt.
+115,1982,22,1,40,0,0,0,0,0,3500,0,-1000,0,2,0,0,0,0,0,0
+116,1982,22,1,40,0,0,0,0,0,3000,0,-1000,0,2,0,0,0,0,0,0
+# A gain of 3010 is 10 over the limit, so the tax is 10 and not 408 x .1075 = 43.86.
+117,1980,22,1,40,0,0,0,0,0,0,0,0,3010,2,0,0,0,0,0,0
+118,1982,22,1,40,0,0,0,0,0,3500,0,-1000,0,2,88,1,0,0,0,0

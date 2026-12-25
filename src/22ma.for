@@ -331,7 +331,7 @@ c Keep the 1978 combined floor, including all of Schedule C.
       if(law.eq.1978) earned=max(0d0,d(11)+schedc+d(21))
       bdedlim=earned+d(14)+d(20)+d(72)
       if(netbiz) bdedlim=bdedlim+max(0.d0,d(21))
-c Section 3(B)(a) takes these off all Part B income.
+c Section 3(B)(a) takes these off all Part B income (LR 79-18).
       if(law.le.1995.or.in(law,1999,2020))
      &   bdedlim=max(bdedlim,binc)
 c 830 CMR 62.3.1. Rent can offset all Part B income,
@@ -714,7 +714,14 @@ c Letter Rulings 81-3 and 81-5 give limits of 3000 and 5000.
 c Compare whole cents, without TAXSIM's .001 dividend, so income
 c at a limit doesn't exceed it (section 5(a)).
          testagi=wcent(agi,d)
-         if(law.eq.1978) testagi=wcent(bagi+ainc1,d)
+         if(law.le.1982) then
+c The rulings don't define total income before 1983. Count a whole
+c net gain, and dividends and interest before any net loss.
+            divint=d(12)+d(14)
+            if(.not.ispuf) divint=divint-.001d0
+            testagi=wcent(bagi+max(0d0,divint)
+     &         +max(0d0,d(68)+d(70)),d)
+         endif
          ntsr=nts(law,s)
          licrr=14000d0
          if(s.eq.2) then
@@ -730,15 +737,16 @@ c at a limit doesn't exceed it (section 5(a)).
                endif
             endif
          endif
-c Through 1986 tax could not reduce income below the floor
-c (Kargman v. Commissioner, 389 Mass. 784).
+c Through 1986 tax could not reduce income below the floor. For
+c 1976 and 1980 see ACIR, Significant Features of Fiscal Federalism,
+c 1976-77 (vol. II, p. 196) and 1979-80 (p. 113).
 c Subtract half, set above, from the credit so half cents of tax
 c round up.
          if(testagi.le.ntsr) then
             ntscr=pretax
          else if(law.le.1986) then
             txcr=max(0d0,pretax-(testagi-ntsr)-half)
-         else if(law.ge.1987.and.testagi.le.licrr) then
+         else if(testagi.le.licrr) then
             txcr=max(0d0,pretax-.1d0*(testagi-ntsr)-half)
          endif
       endif

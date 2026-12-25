@@ -1,0 +1,1 @@
+With option 79, Delaware through 2018 now uses the paired federal return's limit when removing state income tax from itemized deductions. For Delaware law from 1999 through 2012, federal standard filers no longer itemize gifts kept for a federal deduction.

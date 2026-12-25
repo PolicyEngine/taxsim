@@ -1,0 +1,1 @@
+North Dakota from 2001 excludes gains and losses left out by option 49 when it computes the capital gain deduction. Heads of household use a $36,250 starting limit for indexing in 2001-08, and with option 88 each year's printed limits.

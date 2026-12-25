@@ -220,10 +220,7 @@ c already on Form 1040 line 10b, which is c(235).
 c Schedule A lines 5d and 5e use the paired federal year's cap.
 c Take out only the state income tax that the cap let in.
       iy=int(d(101))
-      if(law.eq.2018.and.in(iy,2018,2024)) then
-         sttax=min(10000d0/sep,d(51)+d(50)+d(54))
-         xitded=c(30)-min(d(50),sttax-(d(51)+d(54)))-c(235)
-      else if(law.le.2018) then
+      if(law.le.2018) then
          own=d(50)
          if(int(extnd(49)).eq.50.and.
      &      (iy.ge.2018.or.law.eq.2018)) own=0d0

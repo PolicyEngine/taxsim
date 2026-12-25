@@ -343,19 +343,8 @@ c property taxes. Give property taxes first use of the cap.
         xitded = c(30) - min(d(50),sttax - (d(51)+d(54)))         
        endif                                                                    
        if(law.ge.2011) then
+c D.C. Law 19-21 introduced the 5% limit in 2011.
           call dcitemlim(d,c,agi,sep,xitded,int(extnd(49)))
-c The 5% limit began in 2011 (D.C. Law 19-21). Years other than
-c 2004 and 2007 keep it with the older split.
-       else if(agi.gt.200000.d0/sep.and.law.ne.2004.and.
-     &         law.ne.2007) then
-          excess = agi-200000.d0/sep
-          d61=d(61)
-          if(int(extnd(49)).eq.61) d61=0d0
-          casu = max(0.0d0,d61-100.)
-          casu = max(0.0d0,casu-.1*max(0d0,agi))
-          exempt = min(max(0d0,xitded),c(20)+casu)
-          xitded = exempt+
-     &    max(0.d0,xitded-exempt-.05*excess)
        endif                                                                    
        tol=64d0*epsilon(1d0)*(abs(c(30))+abs(d(50))+abs(d(60))+
      &    abs(c(25))+abs(agi)+abs(stded))

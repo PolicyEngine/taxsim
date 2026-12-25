@@ -1748,8 +1748,10 @@ c income. In 1986 separate filers combine both spouses' exemptions.
 c Section 606(b) tests the combined income at exclusive limits.
                if(law.ge.1983) hhagi=cleanfagi(d,c)+(agi-c(2))
      &            +xtinc
-               hhagi=wcent(hhagi,d)
-               if(hhagi.lt.25000d0) hcred=(tablki(htab1,5,hhagi,d)
+c Test whole cents. The smoothed table keeps the exact income.
+               if(int(extnd(88)).gt.0) hhagi=wcent(hhagi,d)
+               if(wcent(hhagi,d).lt.25000d0)
+     &            hcred=(tablki(htab1,5,hhagi,d)
      &            +xif(law.ge.1982,5.0d0))/sep
             elseif(x(4).eq.6.or.x(4).eq.66) then
                hcred=hhsepny(law,hhagi,1+ih,hhca)

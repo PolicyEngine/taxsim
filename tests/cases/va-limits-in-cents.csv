@@ -220,5 +220,12 @@ taxsimid,year,state,mstat,page,sage,depx,age1,age2,age3,age4,age5,pwages,swages,
 # Va. Code 58.1-339.8(B)(1): a dependent gets no credit, so a claimed filer of 66 with children keeps
 # the deduction. $30,000: $6,840 taxed, $212. Section 58.1-321 at $11,950 as before.
 187,2024,47,8,66,0,2,8,10,0,0,0,30000,0,0,0,2,0,0
+# The same for a claimed filer of 40 with two children. 2024, $20,000: $9,640 taxed, $352. 2010, $15,500:
+# $10,640 taxed, $402.
+188,2024,47,8,40,0,2,8,10,0,0,0,20000,0,0,0,2,0,0
+189,2010,47,8,40,0,2,8,10,0,0,0,15500,0,0,0,2,0,0
+# 63, single, no deduction in 2024: nothing to choose, so option 88 changes nothing. $30,000.49: $20,570.49 taxed, $925.30.
+190,2024,47,1,63,0,0,0,0,0,0,0,30000.49,0,0,0,2,0,0
+191,2024,47,1,63,0,0,0,0,0,0,0,30000.49,0,0,0,2,88,1
 # 2008. Virginia takes $0 either way, so the federal itemized return with the larger recovery rebate wins.
-188,2008,47,3,65,0,5,8,8,8,8,8,24772,0,0,0,2,0,0
+192,2008,47,3,65,0,5,8,8,8,8,8,24772,0,0,0,2,0,0

@@ -526,6 +526,20 @@ c  low income tax credit in DC 1987-2017
       ycr = 0.                                                                  
 c The $.001 dividend adds under .0005 of tax, a cent of income more.
       lowok=c(52).le.5d-4.and.in(law,1987,2017)
+c Income over the federal standard deduction and exemptions gets no
+c credit, though a gain taxed at 0% or itemizing can leave no federal
+c tax (D.C. Law 7-29; D-40 booklets, federal AGI until 2009, then
+c D.C. AGI). The booklets count whole dollars, as does option 88.
+      if(lowok.and.law.le.2013) then
+        testagi=cleanfagi(d,c)
+        if(law.ge.2010) testagi=agi-agimill(int(d(101)))/stflate(d)
+        if(int(extnd(88)).gt.0) then
+          testagi=wdollar(testagi,d)
+        else
+          testagi=wcent(testagi,d)
+        endif
+        lowok=testagi.le.wcent(c(177)+c(83),d)
+      endif
       if(in(law,2014,2017).and.d(105).eq.0) then
 c DC AGI already excludes state refunds and taxable Social Security.
 c D-40 (2014) counts dependents and blindness. From 2015 use

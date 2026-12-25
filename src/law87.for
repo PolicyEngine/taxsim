@@ -2035,6 +2035,10 @@ c The credit limit can put tax on the AMT schedule without AMT.
      &    tamt.gt.0)).and.d(105).ne.1) then
          coeff=1.                                                               
          if(exclnt.gt.0.and.phaout.gt.0) coeff=1.25                             
+c Separate filers add back 25% of income above a second limit.
+         if(lawyr.ge.2018.and.sepret.eq.2) then
+            if(amtadd.gt.0d0.and.amtadd.lt.almspr) coeff=1.25
+         endif
          if(lawyr.ge.1997.and.alminc.lt.ltg) almrat = 0.                        
          ralm=coeff*almrat*100*dagidw                                           
          if(cded.gt.0) then                                                     
@@ -2079,6 +2083,8 @@ c Regular ordinary income sets the room in each gains band.
                ralm = cgrat1*coeff*100*dagidw                                   
             endif                                                               
          endif                                                                  
+c The child care and elderly credits stay with the minimum tax.
+         if(lawyr.ge.2018) ralm=ralm+rchild+rold
          if(lawyr.ge.1998.and.tamt.eq.0) ralm= rcht + rchild + rold             
          if(pchar1.eq.1.and.rgrate.eq.0) ralm=ralm*(1-pchar1*gtop)
          ralm = ralm - rrate                                                    

@@ -66,8 +66,7 @@ taxsimid,year,state,mstat,page,sage,pwages,ui,idtl,swages,depx,age1,psemp,intrec
 # 61-64: preserve #1140 when 10400 and 12000 disagree.
 # 39200 - 100 + 10400 - (39100-20000)/2 = 39950.
 # 65-66: 1983 to 1981, (30000-25000)/2 = 2500.
-# 67-70: 18001 + .50 rounds up to 18002, 18000.33 + .165
-# rounds to 18000.50 in cents but directly to 18000 in dollars.
+# 67-70: half of a dollar or a cent stays in income: 18001.50 and 18000.495.
 49,1982,38,1,40,0,24000,8000,2,0,0,0,-6000,0,0,0,0,0
 50,1982,38,1,40,0,24000,8000,2,0,0,0,-6000,0,88,1,0,0
 51,1982,38,2,40,40,14000,10000,2,8000,1,8,0,0,0,0,0,0
@@ -96,3 +95,6 @@ taxsimid,year,state,mstat,page,sage,pwages,ui,idtl,swages,depx,age1,psemp,intrec
 72,1982,38,1,40,0,28000,12000,2,0,0,0,0,500,88,1,49,14
 73,1983,38,1,40,0,28000,12000,2,0,0,0,0,500,49,14,0,0
 74,1983,38,1,40,0,28000,12000,2,0,0,0,0,500,88,1,49,14
+# Federal 1980 with Oregon 1983: the two limits disagree, as in 61-64, so the amount stays.
+75,1980,38,1,40,0,28000,12000,2,0,0,0,0,0,79,3,0,0
+76,1979,38,1,40,0,28000,12000,2,0,0,0,0,0,79,4,0,0

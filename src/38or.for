@@ -294,23 +294,14 @@ c before the disability exclusion and before taxable benefits.
         agi=base+untax
 c From 1983 follow federal AGI. Preserve the unresolved
 c federal 1981 cases where the two limits disagree.
-      else if(in(law,1983,1984).and.iyr.eq.1981.and.
-     &        .not.keepui) then
+      else if(in(law,1983,1984).and.in(iyr,1979,1981).and.
+     &        unex(mst).gt.0d0.and..not.keepui) then
         untax=min(.5d0*max(agi-unex(mst),0d0),d(82))
         agi=agi+c(78)-untax
       endif
 
 c Social Security Benefits are not taxable in Oregon                            
       if(law.ge.1984) agi=agi-c(79)                                        
-c Round the resulting income once. Leave the federal 1981
-c carryover and the unresolved calculation above unchanged.
-      if(orui.and.(iyr.ne.1981.or.law.eq.1981)) then
-        if(int(extnd(88)).eq.1) then
-          agi=wdollar(agi,d)
-        else
-          agi=wcent(agi,d)
-        endif
-      endif
 c Keep signed income for the loss limit before flooring AGI.
       household=agi
       agi=max(agi,0.0d0) 

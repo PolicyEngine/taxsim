@@ -47,6 +47,7 @@ FILLS = {
     "high": ["-finit-real=inf", "-finit-integer=77777", "-finit-logical=true"],
     "low": ["-finit-real=-inf", "-finit-integer=-77777", "-finit-logical=false"],
     "one": ["-finit-real=zero", "-finit-integer=1", "-finit-logical=true"],
+    "few": ["-finit-real=zero", "-finit-integer=5"],
     "commons": [],
     "trace": ["-finit-real=snan", "-finit-integer=-99999999", "-ffpe-trap=invalid",
               "-fno-backtrace", "-g"],
@@ -210,7 +211,20 @@ def main():
                                           columns=row_order.changed(plain.get(n), found.get(n)))
     print(f"{len(rows)} rows in {len(programs)} builds, {len(rows) - len(plain)} rows refused.")
 
-    failed = len(rows) - len(plain) > len(rows) // 100
+    failed = len(rows) - len(plain) > 14
+    sample = [(kind, line) for kind, part in parts for line in part[::60]]
+    for name, exe in programs.items():
+        if name in ("plain", "trace"):
+            continue
+        for kind, (n, text) in sample:
+            cells = text.split(",")
+            cells[row_order.HEADERS[kind].index("idtl")] = "5"
+            a, b = (row_order.run(x, kind, [",".join(cells)]).stdout for x in (programs["plain"], exe))
+            if a != b:
+                print(f"UNSET VALUE CHANGES A DETAILED REPORT: build {name}: {kind} {text}")
+                print(*[f"    {x.decode(errors='replace')} | {y.decode(errors='replace')}" for x, y in zip(a.splitlines(), b.splitlines()) if x != y][:3], sep="\n")
+                failed = True
+                break
     if failed:
         print("TOO MANY REFUSED ROWS")
     groups, seen = collections.defaultdict(list), collections.Counter()

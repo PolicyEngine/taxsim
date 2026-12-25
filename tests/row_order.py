@@ -66,6 +66,7 @@ OPTIONS = [(o, v) for o in range(1, 101) if o not in (21, 49, 79)
            for v in VALUES.get(o, (1,))]
 OPTIONS += [(49, slot) for slot in SLOTS]
 OPTIONS += [(21, None)] * 2 + [(79, None)] * 6 + [(30, 1), (88, 1)] * 3
+FIPS = [n for n in range(1, 57) if n not in (3, 7, 14, 43, 52)]
 MTR = (0, 11, 12, 14, 17, 20, 21, 22, 41, 51, 54, 55, 56, 58, 60, 62, 64, 66,
        68, 70, 79, 82, 86, 91)
 
@@ -94,6 +95,7 @@ FAULTY = [
     ("one cell", 1, "stop"),
     ("a blank line", "", "ignored"),
     ("a comment", "# note", "ignored"),
+    ("a comment of 1,500 characters", "# " + "x" * 1500, "ignored"),
     ("a line with a colon", "note: 5", "ignored"),
     ("a detailed report, idtl 5", dict(idtl=5), "ends"),
 ]
@@ -197,6 +199,10 @@ def made_up(seed):
                                     if row.get(f"opt{i}") == 79)
                         if year < 1977 <= year + shift and len(chosen) == 1:
                             row["state"] = rng.randint(1, 51)
+                    if row.get("opt1") and not row.get("opt2") and rng.random() < .3:
+                        row["opt2"], row["opt2v"] = row.pop("opt1"), row.pop("opt1v")
+                    if row["state"] and rng.random() < .2:
+                        row["statefip"], row["state"] = FIPS[row["state"] - 1], 0
                     ages = row.pop("ages")
                     kind = rng.choice(("ages",) * 4 + ("counts", "depx"))
                     if kind == "ages":
@@ -289,6 +295,22 @@ def changed(own, other):
     return columns
 
 
+def blank(text):
+    """The same row with blank cells for zeros. The first five and the last cell stay."""
+    cells = text.split(",")
+    return ",".join(cells[:5] + [x if x != "0" else "" for x in cells[5:-1]] + cells[-1:])
+
+
+def same_id(exe, kind, rows, own):
+    """Rows that differ when every row has taxsimid 0, as in a file without that column."""
+    result = run(exe, kind, ["0" + text[text.index(","):] for _, text in rows])
+    lines = [m[0].decode().strip() for m in ANSWER.finditer(result.stdout)]
+    if len(lines) != len(rows):
+        return [(rows[0][0], own[rows[0][0]], f"{len(lines)} answers for {len(rows)} rows with one taxsimid")]
+    return [(n, own[n], text) for (n, _), text in zip(rows, lines)
+            if own[n].split(",", 1)[1] != text.split(",", 1)[1]]
+
+
 def shorten(exe, kind, before, row, own):
     """The fewest rows before this one that still change its answer."""
     def differs(rows):
@@ -330,9 +352,15 @@ def compare(exe, rows, jobs, seed, shuffles):
                 other = mine[:]
                 random.Random(seed + i).shuffle(other)
                 orders.append((f"shuffle {i + 1}", other))
+            orders.append(("blank cells", [(n, blank(text)) for n, text in orders[-1][1]]))
+            for n, a, b in same_id(exe, kind, mine, own):
+                differences.setdefault(n, dict(kind=kind, order="one taxsimid", row=dict(mine)[n], own=a, found=b,
+                                               file=mine[:1], place=0, columns=changed(a, b)))
             size = max(1, min(20000, -(-len(mine) // jobs)))
             tasks = [(name, (exe, kind, part)) for name, order in orders
                      for part in chunks(order, size)]
+            if mine:
+                tasks.append(("one file", (exe, kind, orders[2][1] if len(orders) > 3 else mine)))
             for (name, task), result in zip(
                     tasks, pool.map(together, [task for _, task in tasks])):
                 found, status, message = result
@@ -352,7 +380,8 @@ def compare(exe, rows, jobs, seed, shuffles):
 def faulty_rows(exe):
     """Put each faulty row between good ones. Returns a list of problems."""
     problems, kind = [], "ages"
-    good = [line(kind, dict(GOOD, taxsimid=n, state=n, year=1990 + n, pwages=9000 * n))
+    good = [line(kind, dict(GOOD, taxsimid=n, state=n, year=1990 + n, pwages=9000 * n,
+                            pensions=8000, page=67, mstat=1 + n % 2, sage=70 * (n % 2)))
             for n in range(1, 21)]
     own = [answers(run(exe, kind, [text])) for text in good]
     own = {n: text for part in own for n, text in part.items()}
@@ -388,8 +417,8 @@ def faulty_rows(exe):
 
 def reports(exe, rows, count):
     """A detailed report after other rows must equal the report alone."""
-    problems, step = [], max(1, len(rows) // count)
-    for i in range(step, len(rows), step):
+    problems = []
+    for i in random.Random(1).sample(range(20, len(rows)), min(count, len(rows) - 20)):
         kind, row = rows[i]
         before = [line(k, dict(r, taxsimid=7)) for k, r in rows[i - 20:i] if k == kind]
         text = line(kind, dict(row, taxsimid=99, idtl=5))
@@ -412,7 +441,8 @@ def known_issue(known, difference):
     year = float(row["year"]) + sum(
         float(row[f"opt{i}v"]) for i in (1, 2) if float(row[f"opt{i}"]) == 79)
     for name, entry in known.items():
-        if (int(float(row["state"])) in entry["states"]
+        if (difference["kind"] == entry["header"]
+                and int(float(row["state"])) in entry["states"]
                 and entry["years"][0] <= year <= entry["years"][1]
                 and set(difference["columns"]) <= set(entry["columns"])):
             return name
@@ -478,11 +508,11 @@ def main():
         exe, cases + made, args.jobs, args.seed, args.shuffles)
     print(f"{len(cases)} case rows and {len(made)} made-up rows alone, "
           f"{runs} rows in files, {len(refused)} rows refused.")
-    if len(refused) > len(cases + made) // 100:  # they check nothing
+    if len(refused) > 14:  # the ones of tests/cases
         print("TOO MANY REFUSED ROWS, such as", *refused[:3], sep="\n")
         failed = True
 
-    different_reports = reports(exe, made, 600)
+    different_reports = reports(exe, made, 6000)
     for kind, rows, lines in different_reports[:5]:
         print("DETAILED REPORT changes after other rows:")
         print(",".join(HEADERS[kind]), *rows, *lines, sep="\n    ")

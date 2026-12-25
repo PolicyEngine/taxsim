@@ -576,8 +576,11 @@ c under option 88/30. Smooth only within the eligible range.
             perc = .01*max(0.0d0,50-5*(fagi-fcp)/(300.d0/sep))
             famcrd = perc * statax
          endif
-c Section 11-21-22 bars federal AMT payers starting in 2009.
-         if(law.ge.2009.and.wcent(c(70),d).gt.0d0) famcrd=0d0
+c Section 11-21-22 bars federal AMT payers starting in 2009. The
+c minimum tax of federal years before 1987 can miss deductions,
+c so it doesn't take the credit away.
+         if(law.ge.2009.and.d(101).ge.1987d0.and.
+     &      wcent(c(70),d).gt.0d0) famcrd=0d0
          if(d(105).gt.0.d0) famcrd = 0.d0                                     
          statax = max(0.d0,statax - famcrd-chcr)
       endif
@@ -758,10 +761,6 @@ c Undo statax scaling before applying federal law and option 49.
       fd(111:199)=d(111:199)*flate
       fd(211:216)=d(211:216)*flate
       fd(224)=d(224)*flate
-c IRC 1(g)(2)(C) and 59(j). The child cap does not apply on
-c a joint return. Law87 uses slot 205 only for this age test.
-      if(int(d(2)).eq.2.and.ifed.ge.1990.and.ifed.le.2017)
-     &   fd(205)=max(24d0,fd(205))
 c As for Maine Schedule R, remove the dividend once, including
 c from the exemption phase-out, before testing cents of AMT.
       waspuf=ispuf
@@ -1094,7 +1093,7 @@ c Family Tax Credit is a new credit in 2007
       nexemp = min(8,int(c(68)))                                                  
 c Section 11-21-22 bars those owing federal AMT in whole cents.
       if(statax.gt.0..and.nexemp.gt.0.and.d(105).lt.1
-     &   .and.wcent(c(70),d).eq.0d0) then
+     &   .and.(d(101).lt.1987d0.or.wcent(c(70),d).eq.0d0)) then
          fcp = fcpa(nexemp,law)/sep                                     
          if(int(extnd(88)).ge.1) then
             excess=max(0d0,wdollar(ftcagi,d)-fcp)

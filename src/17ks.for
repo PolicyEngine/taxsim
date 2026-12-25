@@ -526,23 +526,38 @@ c            pcred=max(0.0d0,min(490.0d0,int(pr1/10)*10.)-claw)
             pcred=max(0.0d0,min(490.0d0,pr1)-claw)                              
 c            if(pcred.lt.5.) pcred=0.                                           
          endif                  
-c Homestead refund                                                              
-      else if(law.eq.1996.or.law.eq.1995.and.d(159).le.17200.)then           
-         pr1=d51+.15*d(160)
-         if(d(159).le.3400.) then                                            
-            pcred = pr1                                                         
-         else if(d(159).gt.3400) then                                        
-            if(d(159).le.4200.) then                                         
-               claw =max(0.0d0,(d(159)-3400.)*.02)                           
-            else if(d(159).gt.4200.and.d(159).le.4600.)  then             
-               claw = 16.+ max(0.0d0,(d(159)-4200)*.04)                      
-            else                                                                
-               claw = 32.+ max(0.0d0,(d(159)-4600)*.045)                     
-            endif                                                               
-c            pcred=max(0.0d0,min(590.0d0,int(pr1/10)*10.)-claw)                 
-            pcred=max(0.0d0,min(590.0d0,pr1)-claw)                              
-c            if(pcred.lt.5.) pcred=0.                                           
-         endif               
+      else if(in(law,1995,1996)) then
+c Remove the rate dividend before rounding household income.
+         rawhy=d(159)-armill(d)
+         hycent=wcent(rawhy,d)
+c K.S.A. 79-4502(a) started from adjusted gross income, so losses
+c count as far as AGI takes them. 1997 Session Laws, ch. 41,
+c sec. 15 left them out only for claims from October 16, 1997.
+c The department also counted the EIC. hycent stays as it is for
+c the food refund below.
+         rawhy=cleanfagi(d,c)-d(22)-c(79)+d(91)+d(41)+c(59)
+         hhy=wcent(rawhy,d)
+         if(int(extnd(88)).gt.0) hhy=wdollar(rawhy,d)
+c Option 49 at 51 leaves the property tax out here too.
+         pr1=.15d0*d(160)
+         if(int(extnd(49)).ne.51) pr1=pr1+d51
+c K.S.A. 79-4509 caps the combined claim before the reduction.
+c 1997 Session Laws, ch. 41, sec. 17 prints the 1979-96 schedule.
+         if(hhy.le.3500d0) then
+            claw=.01d0*max(0d0,hhy-3000d0)
+         else if(hhy.le.4000d0) then
+            claw=5d0+.02d0*(hhy-3500d0)
+         else if(hhy.le.4500d0) then
+            claw=15d0+.03d0*(hhy-4000d0)
+         else if(hhy.le.7000d0) then
+            claw=30d0+.04d0*(hhy-4500d0)
+         else
+            claw=130d0+.045d0*(hhy-7000d0)
+         endif
+c No refund with more than $17,200 of household income.
+         if(hhy.le.17200d0) pcred=max(0d0,min(600d0,pr1)-claw)
+c Send half cents up at output without losing the rate slope.
+         if(pcred.gt.0d0) pcred=rndup(pcred)
       else if(in(law,1997,2004)) then
 c Option 49 at 51 leaves the property tax out here too.
          ptax=d51
@@ -570,7 +585,11 @@ c 1998_S_Min_ATX_0203.pdf#page=9
 c Count the filer even if claimed elsewhere. Drop the .001 dividend
 c from household income when testing the inclusive $13,000 ceiling.
             others=txp+d(8)-1d0
-            hhy=wcent(d(159),d)
+            if(in(law,1995,1996)) then
+               hhy=hycent
+            else
+               hhy=wcent(d(159),d)
+            endif
             if(hhy.lt.5000d0) then
                gcred=40d0+30d0*others
             else if(hhy.lt.10000d0) then

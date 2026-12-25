@@ -206,10 +206,13 @@ c Option 49 at 213 leaves S corporation income out.
          scorp=d(213)
          if(int(d(101)).ge.1987) proper=c(8)-scorp
       endif
-c Net gains count in full, N.J.S.A. 54A:5-1(c). c(6) would be
-c the federal share of them before 1987.
+c Net gains count in full, N.J.S.A. 54A:5-1(c). c(6) is the federal
+c share of them before 1987. It stays for state years before 1985,
+c where the tenant credit and the $3,000 filing limit are too low.
+      gain=c(5)
+      if(law.lt.1985) gain=c(6)
       agi=d(11)+d(12)+d(14)+max(0.0d0,d17)+d(18)+
-     & d(19)+d(23)+d(24)+max(0.0d0,c(5))+
+     & d(19)+d(23)+d(24)+max(0.0d0,gain)+
      & max(0.0d0,proper)+max(0d0,scorp)+d(20)+d(72)+d(27)+
      & max(0.0d0,d(21))
        ti=agi

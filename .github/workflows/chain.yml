@@ -1,0 +1,71 @@
+name: One comparison of merged changes (one time)
+on:
+  push:
+    branches: ['tmp/chain-1225*']
+permissions:
+  contents: read
+jobs:
+  set:
+    runs-on: ubuntu-latest
+    outputs: {chunks: '${{ steps.c.outputs.chunks }}', ends: '${{ steps.c.outputs.ends }}'}
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/checkout@v6
+        with: {ref: 64cfd1f15ba6fe3b3bb8731545940f60d3063cd0, path: taxsim, fetch-depth: 0}
+      - env: {GH_TOKEN: '${{ github.token }}'}
+        run: |
+          mkdir dec; gh release download full-ecps-comparison-20261209 -R PolicyEngine/policyengine-taxsim -p 'comparison_results_*.csv.gz' -D dec
+          CASES=1 python3 chain/gen.py dec taxsim/tests/cases set; cp -r taxsim/tests/cases set/cases
+          SEED=77 H=4000 ROWS=0,4000,8000 python3 chain/gen.py dec taxsim/tests/cases set-live
+          [ -s chain/commits.txt ] && cp chain/commits.txt set/commits.txt || git -C taxsim log --first-parent --format=%H 9465d26410e1adc4cb0aebf2d70de0ee8c435fa3..HEAD -- src > set/commits.txt
+          wc -l set/commits.txt; du -sh set set-live
+      - id: c
+        run: |
+          echo "ends=$(cat chain/ends)" >> $GITHUB_OUTPUT
+          echo "chunks=$(python3 -c "import json;n=int(open('chain/chunks').read());print(json.dumps(list(range(n))))")" >> $GITHUB_OUTPUT
+      - uses: actions/upload-artifact@v7
+        with: {name: set, path: set, retention-days: 14}
+      - uses: actions/upload-artifact@v7
+        with: {name: set-live, path: set-live, retention-days: 14}
+  chain:
+    needs: set
+    strategy: {fail-fast: false, max-parallel: 12, matrix: {i: '${{ fromJSON(needs.set.outputs.chunks) }}'}}
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/checkout@v6
+        with: {ref: 64cfd1f15ba6fe3b3bb8731545940f60d3063cd0, path: taxsim, fetch-depth: 0}
+      - uses: fortran-lang/setup-fortran@v1
+        with: {compiler: gcc, version: 14}
+      - uses: actions/download-artifact@v7
+        with: {name: set, path: set}
+      - run: python3 chain/chain.py taxsim set $PWD/set/cases out ${{ matrix.i }} $(cat chain/chunks) set/commits.txt 64cfd1f15ba6fe3b3bb8731545940f60d3063cd0
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with: {name: 'out-${{ matrix.i }}', path: out, retention-days: 14}
+  ends:
+    needs: set
+    if: ${{ needs.set.outputs.ends == '1' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/checkout@v6
+        with: {ref: 64cfd1f15ba6fe3b3bb8731545940f60d3063cd0, path: taxsim, fetch-depth: 0}
+      - uses: fortran-lang/setup-fortran@v1
+        with: {compiler: gcc, version: 14}
+      - uses: actions/download-artifact@v7
+        with: {name: set-live, path: set-live}
+      - env: {GH_TOKEN: '${{ github.token }}'}
+        shell: bash
+        run: |
+          set -o pipefail
+          for v in 3.3.5 3.4.0; do pip download -q policyengine-taxsim==$v --no-deps --only-binary :all: --python-version 3.11 -d w$v; mkdir u$v; unzip -q w$v/*.whl -d u$v; p=$(find u$v -name 'taxsimtest-linux.exe' | grep 'policyengine_taxsim\|resources' | head -1); echo $p; cp $p prog$v; chmod +x prog$v; done
+          printf '3f3322be  prog3.3.5\n7e9b52f0  prog3.4.0\n' | while read h f; do [ "$(sha256sum $f | cut -c1-8)" = $h ] || { echo "wrong program $f"; exit 1; }; done
+          gh run download 51841717912 -R PolicyEngine/taxsim -n taxsim-linux -D wp; cp wp/taxsim-linux progpatch; chmod +x progpatch; [ "$(sha256sum progpatch | cut -c1-8)" = e1f73c65 ] || { echo wrong patch; exit 1; }
+          cd taxsim && FC=gfortran FFLAGS='-O0 -w -static' sh tools/build.sh build/taxsim >/dev/null && cp build/taxsim ../progmain; cd ..
+          python3 chain/live.py set-live $PWD/prog3.3.5 $PWD/progpatch $PWD/progmain out | tee live.txt; mv live.txt out/
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with: {name: ends, path: out, retention-days: 14}

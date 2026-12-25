@@ -1,0 +1,1 @@
+North Dakota 1981-2000 and Nebraska 1977-86: the bracket rate v41 is the state's share of the change in federal tax, and with no wages Rhode Island's and Vermont's v41 no longer takes the next bracket a cent early.

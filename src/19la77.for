@@ -22,6 +22,8 @@ c Social Security from exempt income. Allow roundoff at exact ties.
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
      &earncr,credit,rt,taxbc,rebate,solcrd,ctc,gcred,amt,fedtax,
      &rcred,refcrd,taxinh,taxinw,stath,statw
+      common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
+     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       logical in,la_nonfiler
       dimension d(255),c(255),tab77(2,3),eicr(2008:2022)                
       dimension tab80(2,3),stxmp(1977:2022,2),xmpd(1977:2022)                   
@@ -255,11 +257,25 @@ c child care credit since 2003
       chcr = 0.                                                                 
       chcref = 0.                                                               
       if(law.ge.2003) then                                                      
-        base = max(0.0d0,c(2))                                             
-        if(base.le.25000) chcref = .5*c(53)                                
-        if(base.gt.25000.and.base.le.35000) chcr = .3*c(53)                
-        if(base.gt.35000.and.base.le.60000) chcr = .1*c(53)                
-        if(base.gt.60000) chcr = min(.1*c(53),25.0d0)
+c R.S. 47:297.4 includes each limit in the band below it. IT-540
+c takes whole dollars. For 2006 the law gives 25% up to $25,000, not
+c the 50% below, so that limit keeps the old test.
+        base = wcent(cleanfagi(d,c),d)
+        if(int(extnd(88)).gt.0) base=wdollar(cleanfagi(d,c),d)
+c To 2008 the brackets above take up to $25 too little from heads,
+c which offsets a small lost credit. Heads keep the old test.
+        if(law.le.2008.and.(mst.eq.4.or.mst.eq.7)) base = c(2)
+        base25 = base
+        if(law.eq.2006) base25 = c(2)
+        if(base25.le.25000d0) then
+          chcref = .5*c(53)
+        elseif(base.le.35000d0) then
+          chcr = .3*c(53)
+        elseif(base.le.60000d0) then
+          chcr = .1*c(53)
+        else
+          chcr = min(.1*c(53),25.0d0)
+        endif
       endif                                                                     
 c credits can not exceed tax amounts - non-refundable                           
       credit = fedcr+edcr+bcr+chcr                                              

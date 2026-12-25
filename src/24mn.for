@@ -1236,6 +1236,7 @@ c so TAXSIM's .001 dividend cannot start a new step.
       logical in,is1964,mnwfca,stepped,isexe,agevars,depvars,ispuf
       logical exact,overcent,mngift
 
+      common/dindiv/given(255)
       common/xcom/x(55)
       common/comexe/isexe,agevars,depvars,ispuf
       common/mrhc/mrh
@@ -2256,6 +2257,74 @@ c        ndx=nint(min(law-1976.,4.0d0))
       endif                                                                     
       credit=credit+crlow
       credit = credit + crmar                
+c Minn. Stat. 290.091. Through 1984 add a share of federal
+c minimum tax. Leave 1978-79 and unresolved preferences alone.
+      if(law.eq.1977.or.in(law,1980,1984)) then
+         if(in(ifed,1977,1982)) then
+c The 1982 preference leaves out gifts over 30% of income
+c (290.091, clause 5). Keep the old result for those returns.
+            if((law.eq.1982.and.(c(35).eq.0d0.or.
+     &          c(23).le..3d0*max(0d0,c(2)))).or.(c(35).eq.0d0.and.
+     &          (law.eq.1977.or.c(7).eq.0d0)))
+     &         almtax=.4d0*(c(63)+c(70))
+         else if(in(ifed,1983,1986).and.law.ge.1983) then
+c Minnesota allows its own tax in the federal 20% calculation.
+c d(50) includes the add-on from the preceding pass.
+            paid=max(0d0,d(50))
+            if(i49.eq.50) paid=0d0
+            almtax=.4d0*max(0d0,c(70)-.2d0*paid)
+         endif
+c Keep the old result where the recipient of a gift or the
+c treatment of 1985-86 interest would decide the deduction.
+      else if(in(law,1985,1998).and.law.ne.1993.and.
+     &        all(given(58:60).le.0d0).and.
+     &        (law.ge.1987.or.all(given(56:57).le.0d0))) then
+         fagi=cleanfagi(d,c)
+         altbase=fagi
+         if(in(ifed,1983,1986)) then
+c Form 6251 preferences already reflect net losses and option 49.
+c A preference item can't be negative.
+            altbase=altbase+max(0d0,c(36))
+         else if(in(ifed,1977,1982)) then
+            altbase=altbase+c(7)
+         else if(ifed.ge.1987) then
+            if(law.ge.1987.and.i49.ne.22) altbase=altbase-d(22)
+            if(i49.ne.81) altbase=altbase+d(81)
+            if(i49.ne.116) altbase=altbase+d(116)
+         endif
+c Restore itemized deductions except allowed medical expenses
+c and, in 1998, casualty losses. Use the federal year's floor.
+         if(law.ge.1991.and.c(26).gt.0d0) then
+            amed=c(20)
+            if(in(ifed,1987,2016).and.
+     &         (ifed.lt.2013.or.d(9).gt.0d0))
+     &         amed=max(0d0,amed-.025d0*max(0d0,fagi))
+            altbase=altbase-amed
+            if(law.eq.1998.and.i49.ne.61)
+     &         altbase=altbase-max(0d0,d(61)-100d0-
+     &                            .1d0*max(0d0,fagi))
+         endif
+         alminy=wcent(altbase,d)
+         if(int(extnd(88)).eq.1) alminy=wdollar(altbase,d)
+c The 2000 exemptions are the original federal amounts.
+         exempt=excl(2000,nfile)/sep
+         pct=.04d0
+         if(law.ge.1987) then
+            exempt=max(0d0,exempt-.25d0*
+     &                 max(0d0,alminy-phase(nfile)/sep))
+            pct=.06d0
+            if(law.ge.1991) pct=.07d0
+         endif
+         tentative=pct*max(0d0,alminy-exempt)
+         almtax=max(0d0,tentative-max(0d0,statax-credit))
+      endif
+      if(law.le.1998.and.almtax.gt.0d0) then
+c Nonrefundable credits cannot offset the excess tax.
+         credit=min(credit,statax)
+         amt=almtax
+         statax=statax+amt
+         taxbc=statax
+      endif
 c 1991 credit for working family - refundable                                   
       earncr = 0.
       work=0.                                                               

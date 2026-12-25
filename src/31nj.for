@@ -44,19 +44,16 @@ c The caller supplies income in cents.
 
 c Wages and business income of the spouse under 62, GIT-1&2 p. 25.
 c Losses count as zero on each line, so take no more than the
-c couple's own line.
+c couple's own line. nlaw has put back what option 49 left out,
+c so a sum of zero is two amounts that cancel.
       double precision function younger(d)
       implicit double precision(a-h,o-z)
       dimension d(255)
-      common /psubr/ dummy(13),extnd(0:100)
-      s216=d(216)
-c Option 49 can leave out d(17) but not the spouse's part of it.
-      if(int(extnd(49)).eq.17.and.d(17).eq.0d0) s216=0d0
       wage=d(86)
-      bus=s216+d(214)+d(215)
+      bus=d(216)+d(214)+d(215)
       if(d(205).lt.62d0) then
          wage=d(85)
-         bus=d(17)-s216+d(211)+d(212)
+         bus=d(17)-d(216)+d(211)+d(212)
       endif
       d17=d(17)+d(211)+d(214)+d(212)+d(215)
       younger=min(max(0d0,d(11)),max(0d0,wage))+

@@ -89,7 +89,14 @@ c them after the last pass.
              d(50)=c(74)
              if(int(abs(d(6))).ne.38) d(50)=d(50)+max(0d0,st(14))
              if(c(208).gt.d(50)) then
-                d(50)=c(208)
+c From 2018 the federal routines find the sales tax themselves.
+c State law before 2004 takes d(50) for income tax. A refund
+c isn't a deduction.
+                if(lawyr.lt.2018.or.lawst.ge.2004) then
+                   d(50)=c(208)
+                else
+                   d(50)=max(0d0,d(50))
+                endif
              else
                 c(208)=0d0
              endif

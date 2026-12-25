@@ -983,6 +983,10 @@ c excludes the CARES Act suspension only for 2020.
          other = other+gifts
          current = cash+min(asset,max(0d0,d(59)))
       else
+c The 2020 cash deduction lowers AGI for the property limit.
+         if(c(235).gt.0d0) gifts=min(gifts,max(0d0,d(58))+
+     &      min(.3d0*max(0d0,cleanfagi(d,c)),
+     &          max(0d0,d(59)+d(60))))
          current = min(gifts,max(0d0,d(58))+max(0d0,d(59)))
       endif
 c M1M counts only current gifts (Schedule A lines 16-17 through
@@ -1234,7 +1238,7 @@ c so TAXSIM's .001 dividend cannot start a new step.
       parameter(last=2024,lamn=2024,las=2)
       integer deps,sep,txp,nqual,mnolder,mnwfcq
       logical in,is1964,mnwfca,stepped,isexe,agevars,depvars,ispuf
-      logical exact,overcent,mngift
+      logical exact,overcent,mngift,capgift
 
       common/dindiv/given(255)
       common/xcom/x(55)
@@ -1631,14 +1635,15 @@ c Keep mst for credits and the senior subtraction.
       if(law.ge.1987) mrate=mstsurv(mst)
       nfile = int(filing(mrate,1.,2.,3.,2.))
 c Itemizers' rules below that apply to every filer in
-c 2000 and 2009, a dependent in 1998-2012, and with option 79 a
-c couple in 2005, federal 2009 or 2020 in 2010 and everyone in
-c 2011-12.
+c 2000 and 2009, a dependent or a federal year from 2018 in
+c 1998-2012, and with option 79 a couple in 2005, federal 2009 or
+c 2020 in 2010 and everyone in 2011-12.
 c Without them amounts corrected for these filers could leave some
 c further from the law.
       exact = law.eq.2000.or.law.eq.2009.or.
      &   (law.eq.2010.and.(ifed.eq.2009.or.ifed.eq.2020)).or.
-     &   (in(law,1998,2012).and.d(105).gt.0d0).or.
+     &   (in(law,1998,2012).and.
+     &    (d(105).gt.0d0.or.ifed.ge.2018)).or.
      &   (ifed.ne.law.and.(in(law,2011,2012).or.
      &    (law.eq.2005.and.nfile.eq.2)))
       sep = 1
@@ -1687,9 +1692,18 @@ c but no exclusion was taken.
       agi=fedbase-d(22)+uiadd
       if(law.eq.2020) agi = agi+d(82)-c(78)
       giftadd = 0d0
+      capgift = .false.
       if(law.ge.2013) then
          call mnitems(d,c,law,int(extnd(49)),other,salt,prop,
      &                excluded,amtitems,subgift,giftadd)
+c When the new limit cuts current gifts, keep the dividend
+c marker out of the income taxed on M1 and M1MT as well.
+         if(law.le.2017.and.giftadd.gt.0d0.and.i49.ne.59) then
+            capgift=subgift.lt..5d0*max(0d0,
+     &         min(c(23),d(58)+d(59))-500d0)
+            if(capgift) fedbase=cleanfagi(d,c)
+            if(capgift) agi=fedbase-d(22)+uiadd
+         endif
          agi = agi+giftadd
       endif
       if(law.le.1982)agi=agi-d(33)                                           
@@ -2053,7 +2067,7 @@ c 2018 Schedule A takes sales tax then, and since 2004 Minnesota adds
 c that back (290.01 subd. 19a(2); 2005 1st Special Session ch. 3).
 c Add back no more state tax than Schedule A allows under its cap.
            addtax=d(50)
-           if(exact.and.ifed.ge.2018) addtax=min(addtax,c(215))
+           if(law.ge.1998.and.ifed.ge.2018) addtax=min(addtax,c(215))
            if(i49.eq.50) then
               addtax=0d0
               if(law.ge.2004.and.ifed.ge.2018)
@@ -2085,15 +2099,13 @@ c and 2.5% of AGI for itemizers age 65 or older (Form 6251).
 c M1M counts current gifts only (2012 Schedule A lines 16-17).
       giftsub=0d0
 c A zero standard deduction still counts as a standard election.
-      if(mngift.and.c(26).eq.0d0.and.
-     &   (exact.or.stded.gt.xitded)) then
+      if(mngift.and.c(26).eq.0d0) then
 c Apply both limits before rounding. Federal c(22) can include
 c 30 percent of the dividend marker.
-         giftbase=max(0d0,fedbase+c(235))
+         giftbase=max(0d0,fedbase)
          current = min(c(22),d(59),.3d0*giftbase)
          if(i49.eq.59) current = 0d0
-c All gifts together stop at 50% of AGI (IRC 170(b)(1)). c(235)
-c is the 2020 cash gift that federal AGI has already lost.
+c Both IRC 170(b)(1) limits use AGI after the 2020 cash gift.
          gifts = min(c(21)+current,.5d0*giftbase)
          giftsub = .5d0*max(0d0,gifts-500d0)
          subrac = subrac+giftsub
@@ -2748,7 +2760,7 @@ c $260, up to three: d(8), not nkid, which counts EIC children.
       endif
       statax=statax-rebate
 c Report cents only after computing tax on the full amount.
-      if(mngift) then
+      if(mngift.or.capgift) then
          taxinc=wcent(taxinc,d)
          agi=wcent(agi,d)
          if(statax.gt.0d0) statax=rndup(statax)

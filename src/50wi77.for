@@ -1085,8 +1085,8 @@ c most. The split of dependents is open: take them from the lower
 c tax, the smallest reduction that any split gives.
           small=min(a79,b79)-20d0*d(8)
           big79=max(a79,b79)
-          cut79=.16d0*min(statax,max(0d0,min(small,5625d0)
-     &                           +min(big79,5625d0)))
+          cut79=.16d0*min(statax,max(0d0,min(small,5625d0))
+     &                           +min(big79,5625d0))
         endif
         statax=statax-cut79
       endif

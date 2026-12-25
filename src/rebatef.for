@@ -53,6 +53,47 @@ c The state year shift has already selected the payment year.
          extnd=saved
          return
       endif
+      if(id.eq.11) then
+c O.C.G.A. 48-7-20.1 to 20.4 return line 16 of an earlier Form
+c 500, up to a cap. Work that return out by its own year's law,
+c with the deduction that costs less in all. Liability years are
+c 2020, 2021, 2023 and 2024, paid two years later or, with option
+c 27=1, booked with the second return that the law requires.
+         iy=0
+         do k=2022,2026
+            if(k.ne.2024.and.rebatef(1d0,law,k-1,k).gt.0d0) iy=k-2
+         enddo
+         i51=int(extnd(51))
+         if(iy.eq.0.or.i51.eq.4) return
+c HB 1302 leaves out claimed dependents.
+         if(iy.eq.2020.and.d(105).gt.0d0) return
+         cap=250d0*max(1d0,d(7))
+c Separate filers retain d(3)=2 even when recoded as heads.
+         if(int(filing(int(d(2)),1.,2.,3.,2.)).eq.3.and.
+     &      d(3).ne.2d0) cap=375d0
+         saved=extnd
+         extnd(21)=0d0
+         extnd(27)=2d0
+         if(int(extnd(49)).eq.4.and.i51.ne.3) extnd(49)=0d0
+         extnd(79)=0d0
+         best=huge(best)
+c Slot 4 is -2 for the standard deduction and -1 for itemizing.
+         do k=2,1,-1
+            if(any(i51.eq.[1,2]).and.k.eq.i51) cycle
+            q=d
+            q(101)=iy
+            q(103)=iy
+            if(i51.ne.3) q(4)=-k
+            call tcalc2(q,iy,0d0)
+            if(f(1)+f(74).ge.best-1d-6) cycle
+            best=f(1)+f(74)
+            paid=min(cap,s(13))
+c The later acts admit claimed dependents who earned income.
+            if(d(105).gt.0d0.and.f(205).le.0d0) paid=0d0
+         enddo
+         extnd=saved
+         return
+      endif
       if(id.ne.5.and.id.ne.21.and.id.ne.31.and.id.ne.32)
      &   return
       if(d(105).ne.0d0) return

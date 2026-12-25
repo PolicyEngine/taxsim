@@ -731,7 +731,7 @@ c benefits already cancels their share of the dividend marker.
          endif
          xmodinc = agi + penexc + repssb
          if(law.ge.2018.and.d(91).gt.0d0)
-     &      xmodinc=wcent(xmodinc-bump,d)
+     &      xmodinc=rndup(xmodinc-bump)
          threshold = exy(law,1)
          if(int(d(205)).ge.65) threshold = 24.d3
          statax = min(max(0.d0,xmodinc-threshold),statax)

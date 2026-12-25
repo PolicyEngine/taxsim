@@ -65,3 +65,8 @@ taxsimid,year,state,mstat,page,sage,depx,pwages,pensions,gssi,age1,otherprop,div
 # Option 79 selects Iowa 2018 and 2022. Federal wages of 21000.01 plus 3000.005 give a cap of .02.
 52,2017,16,1,65,0,0,21000.01,0,20000,0,0,0,79,1,2
 53,2023,16,1,65,0,0,21000.01,0,20000,0,0,0,79,-1,2
+# The marginal rate counts half a cent of benefits per cent: 150.
+# 55: 21210 + (21210 + 10000 - 25000)/2 - 24000 = 315.
+54,2022,16,1,65,0,0,19333.34,0,30000,0,0,0,0,0,2
+55,2020,16,1,65,0,0,21210,0,20000,0,0,0,0,0,2
+56,2020,16,3,67,0,0,24000,0,20000,0,0,0,0,0,2

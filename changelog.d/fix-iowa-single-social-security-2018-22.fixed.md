@@ -1,1 +1,1 @@
-Iowa's 2018-2022 Tax Reduction Worksheet now includes half of Social Security benefits when calculating the reportable amount for single filers. This can increase tax for filers near the income limit.
+Iowa's 2018-2022 Tax Reduction Worksheet now adds half of Social Security benefits when it works out the reportable amount for single filers. Single people with benefits and income near the limit can owe more tax.

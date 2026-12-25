@@ -147,6 +147,7 @@ c NJEITC on form NJ-1040
 c Separate filers with dependents retain the separate rate schedule.
       if(law.eq.2021.and.d(3).eq.2d0) mst=6
       retoth=0d0
+      tie=0d0
       penex=0d0
       if(mst.eq.3.or.mst.eq.6) sep=2
       m=1
@@ -214,11 +215,10 @@ c A split pension cannot qualify again as other income.
      &      min(d(205),d(206)).ge.55d0.and.
      &      min(d(205),d(206)).lt.62d0) then
             other=agi-pension
-            if(int(extnd(88)).gt.0) then
-               x2=wdollar(x2,d)
-            else
-               x2=wcent(x2,d)
-            endif
+c Rates need full precision. Round only for the filing limit.
+            tie=wcent(x2,d)-x2
+            if(int(extnd(88)).gt.0) tie=(pension-x2)-
+     &         (wdollar(pension,d)-wdollar(x2,d))
          endif
          x3=x1-x2
          if(bandagi.lt.150000) then 
@@ -270,7 +270,7 @@ c NJ-1040 line 29. The filing threshold includes its last cent.
       if(sep.eq.2) then
          notax=njsepnotax(law,wcent(agi,d))
       else
-         notax=wcent(agi,d).le.thres
+         notax=wcent(agi-tie,d).le.thres
       endif
 
 c NJ-1040 Worksheets G and H. Owners and tenants compare the

@@ -255,15 +255,6 @@ c the two-earner deduction. Law79 already removed the mill.
          if(iyr.le.1983.and.i49.ne.180) uibase=uibase+c(82)
          uiky=.5d0*max(0d0,uibase-uitop)
          uiky=min(d(82),uiky)
-c Preserve the prior replay when option 49 omits spouse UI.
-         if(i49.ne.180.and.mst.ne.6) then
-            if(wcent(uibase,d).le.uitop) uiky=0d0
-            if(extnd(88).gt.0d0) then
-               uiky=wdollar(uiky,d)
-            else
-               uiky=wcent(uiky,d)
-            endif
-         endif
          fagi=fagi-ui+uiky
          ui=uiky
       endif

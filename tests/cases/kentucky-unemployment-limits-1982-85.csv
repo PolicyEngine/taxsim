@@ -23,8 +23,8 @@ taxsimid,year,state,mstat,page,sage,pwages,pui,sui,swages,stcg,depx,opt1,opt1v,o
 17,1985,18,1,40,0,30000,4000,0,0,0,0,88,1,0,0,2
 18,1986,18,1,40,0,10000,4000,0,0,0,0,88,1,0,0,2
 # At 12000 and 18000 plus or minus .01 Kentucky still includes zero.
-# At 20000 and 25000 minus .01 include zero. Plus .01 gives .005,
-# rounded to .01 by default and zero on the whole-dollar form.
+# At 20000 and 25000 minus .01 include zero. Plus .01 includes half
+# a cent, too little to change the tax.
 19,1983,18,1,40,0,7999.99,4000,0,0,0,0,0,0,0,0,2
 20,1983,18,1,40,0,7999.99,4000,0,0,0,0,88,1,0,0,2
 21,1983,18,1,40,0,8000.01,4000,0,0,0,0,0,0,0,0,2
@@ -53,7 +53,7 @@ taxsimid,year,state,mstat,page,sage,pwages,pui,sui,swages,stcg,depx,opt1,opt1v,o
 # Federal 1986 and 1982 with Kentucky 1984 both include 1000 in KY.
 41,1986,18,1,40,0,16000,6000,0,0,0,0,79,-2,0,0,2
 42,1982,18,1,40,0,16000,6000,0,0,0,0,79,2,88,1,2
-# 20000.99 gives .495, rounding directly to .50 or zero. 20001 gives $1 on form.
+# 20000.99 includes .495, 20001 includes .50.
 43,1983,18,1,40,0,16000.99,4000,0,0,0,0,0,0,0,0,2
 44,1983,18,1,40,0,16000.99,4000,0,0,0,0,88,1,0,0,2
 45,1983,18,1,40,0,16001,4000,0,0,0,0,0,0,0,0,2

@@ -195,16 +195,19 @@ c Preserve separate returns: the other spouse's AGI is unknown.
      &            1.e20 ,4*-3000.0d0/                                           
 c Figure 71.02(2)(gq)3.e steps every $100. Keep each intervening
 c row so equality at a breakpoint selects the next $100 band.
+c Subd. 4.a adds $500 per dependent below $8,000 in these
+c bands, even when the allowance exceeds the band limit.
        data m277/                                                               
-     1 7300.0d0, 5600.0d0, 6100.0d0, 6600.0d0, 7100.0d0,4*7300.0d0,             
+     1 7300.0d0, 5600.0d0, 6100.0d0, 6600.0d0, 7100.0d0,
+     & 7600.0d0, 8100.0d0, 8600.0d0, 9100.0d0,
      & 7400.0d0, 5300.0d0, 5800.0d0, 6300.0d0, 6800.0d0, 7300.0d0,
      & 7800.0d0, 8300.0d0, 8800.0d0,
      2 7500.0d0, 4950.0d0, 5450.0d0, 5950.0d0, 6450.0d0,  6950.0d0,             
-     & 7450.0d0, 7500.0d0, 7500.0d0,                                            
+     & 7450.0d0, 7950.0d0, 8450.0d0,
      & 7600.0d0, 4650.0d0, 5150.0d0, 5650.0d0, 6150.0d0, 6650.0d0,
      & 7150.0d0, 7650.0d0, 8150.0d0,
      3 7700.0d0, 4450.0d0, 4950.0d0, 5450.0d0, 5950.0d0,  6450.0d0,             
-     & 6950.0d0, 7450.0d0, 7700.0d0,                                            
+     & 6950.0d0, 7450.0d0, 7950.0d0,
      & 7800.0d0, 4200.0d0, 4700.0d0, 5200.0d0, 5700.0d0, 6200.0d0,
      & 6700.0d0, 7200.0d0, 7700.0d0,
      4 7900.0d0, 4050.0d0, 4550.0d0, 5050.0d0, 5550.0d0,  6050.0d0,             
@@ -649,7 +652,10 @@ c Both modes need each $100 band. The first starts at $7,200.
           if(wiagi.lt.7200d0) then
             lowinc=5700d0+d(8)*tablk(dept79,9,wiagi,d)
           else
-            lowinc=witab(m277,9,25,wiagi,idep,depadd,law,witol,sep)
+c Beyond seven dependents, continue the same $500 step as
+c in the table. Keep the percentage deduction's smoothing.
+            if(wiagi.lt.8000d0) depstep=500d0
+            lowinc=witab(m277,9,25,wiagi,idep,depstep,law,witol,sep)
           endif
         endif                                                                   
         if(d(105).gt.0d0) then
@@ -1584,11 +1590,7 @@ c bounds. The last finite entry in each 1977-78 table is only
 c the switch to the percentage deduction, not a statutory edge.
       do j=1,n-1
          if(law.le.1978.and.j.lt.n-1) then
-            if(tab(1,j+1)-tab(1,j).eq.200d0) then
-               if(y-tab(1,j).le.tol) exit
-            else
-               if(y-tab(1,j).lt.-tol) exit
-            endif
+            if(y-tab(1,j).lt.-tol) exit
          else if(law.ge.1979.and.isep.eq.1) then
             if(y.lt.tab(1,j)) exit
          else

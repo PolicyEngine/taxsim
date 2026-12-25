@@ -370,11 +370,13 @@ c Sections 6103 and 6111 count dependents and either spouse.
 c Maine AGI plus the items in PL 1971 ch. 503, sec. 6103(5), and
 c PL 1987 ch. 516, sec. 6201(9). Alimony counts, dividends left
 c out of AGI don't, and a net capital loss counts up to its limit.
+c Business losses and the two-earner deduction lower AGI too.
         divtax=c(4)
         if(int(d(101)).ge.1987) divtax=max(0d0,c(4)-.001d0)
         if(law.eq.1981)
      &    divtax=max(0d0,d(12)-.001d0-100d0*max(1d0,d(7)))
         hy=d(159)-d(12)+divtax+max(0d0,d(21))+min(0d0,c(6))
+     &     -c(32)+min(0d0,sum(d(211:215)))
         hy=wcent(max(0d0,hy),d)
         if(law.eq.1977) then
           if(older.and.hy.le.hylim(law,txp))

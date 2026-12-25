@@ -48,8 +48,7 @@ c c(137) includes AMT starting in federal tax year 2000.
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)      
       namelist/ne28/chcrref,chcrno,gcred,ocred,statax1,statax2
-      namelist/ne28a/numelig,agi,chcrno,care,
-     & exc1,perc1,perc2,frac1,exc2,frac2,chcrref,credno
+      namelist/ne28a/agi,chcrno,fedcare,perc2,frac2,chcrref,credno
       dimension d(255),c(255)                                           
       dimension cred(2024:last)                                 
       dimension st(3,2024:last),addst(3,2024:last)                                       
@@ -178,13 +177,15 @@ c Form 2441N line 7 uses federal AGI before Nebraska adjustments.
 c Keep the CSV dividend marker out of the eligibility and rate tests.
 c Form 1040N takes whole dollars (option 88), a half rounded up.
       careagi=cleanfagi(d,c)
-      refund=wcent(careagi,d).le.wcent(29000d0,d)
       tol=childtol(d,c,law,.false.,0d0)
       if(int(extnd(88)).ne.0) then
          careagi=wdollar(careagi,d)
          refund=careagi.le.wdollar(29000d0,d)
 c A projected limit rounds to whole dollars too.
          tol=.5d0/stflate(d)
+      else
+         careagi=wcent(careagi,d)
+         refund=careagi.le.wcent(29000d0,d)
       endif
       if(.not.refund) then
          chcrno=.25*c(197)
@@ -213,18 +214,18 @@ c $1,000 per child to $150,000. povertf counts additional persons.
       endif
       if(extnd(30).lt.1) chcr46=0
       if(refund) then
-c Form 2441N lines 2-6. Apply the under-13 cap to expenses
-c limited by each spouse's earnings after self-employment losses.
-         numelig=nfedcare(d)
-         care=min(c(254),3000d0*min(2,numelig))
-         if(sep.eq.2) care=0
-         exc1=max(0d0,careagi-15000d0)
-         perc1=35d0-phaseunits(careagi,15000d0,2000d0,tol)
-         frac1=perc1/100d0
-         exc2=max(0d0,careagi-22000d0)
+c Form 2441N uses federal qualifying expenses before the tax
+c limit. Keep the federal year under option 79 and the option
+c 49 omissions in c(204). Law87 and law24 apply option 57.
+         iyr=int(d(101))
+         frac1=cdccrate(iyr,careagi,tol)
+         if(iyr.le.1981) frac1=.2d0
+         fedcare=frac1*c(204)
+         if(iyr.ge.1987)
+     &      fedcare=fedcare*max(0d0,1d0-extnd(57))
          perc2=100d0-10d0*phaseunits(careagi,22000d0,1000d0,tol)
          frac2=perc2/100d0
-         chcrref=frac1*frac2*care      
+         chcrref=fedcare*frac2
          if(int(extnd(30)).eq.128) write(*,ne28a)
 c The parent or guardian credit has its own under-six test.
          chcrref=chcrref+chcr46

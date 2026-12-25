@@ -36,6 +36,8 @@ c guessed eirt
       common/data51/d51
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
+      logical isexe,agevars,depvars,ispuf
+      common/comexe/isexe,agevars,depvars,ispuf
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
      &earncr,credit,rt,taxbc,rebate,solcrd,ctc,gcred,amt,fedtax,
      &rcred,refcrd,taxinh,taxinw,stath,statw
@@ -66,13 +68,14 @@ c Social Security benefits are not taxable in Illinois
       agi = agi - c(79)                                                    
 c Exemptions                                                                    
 c IL-1040 line 10a. Since 1992 a dependent loses only the
-c basic amount above that year's threshold. Compare cents to
-c ignore the .001 dividend included in Illinois base income.
+c basic amount above that year's threshold.
 c https://www.ilga.gov/legislation/ilcs/fulltext?DocName=003500050K204
       exemp=c(68)*xmp(law)
       if(d(105).gt.0.d0) then                                                
+c Illinois restores dividends even with 49=12. PUF has no marker.
+         if(law.ge.1992.and..not.ispuf) agi=agi-.001d0/stflate(d)
          exemp=0d0
-         if(law.lt.1992.or.dnint(100d0*agi).le.100d0*xmp(law))
+         if(law.lt.1992.or.wcent(agi,d).le.wcent(xmp(law),d))
      &      exemp=xmp(law)
       endif 
       if(law.ge.1990) exemp=exemp+1000d0*(d(9)+d(10))
@@ -143,6 +146,8 @@ c guessed eirt
       common/data51/d51
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
+      logical isexe,agevars,depvars,ispuf
+      common/comexe/isexe,agevars,depvars,ispuf
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
      &earncr,credit,rt,taxbc,rebate,solcrd,ctc,gcred,amt,fedtax,
      &rcred,refcrd,taxinh,taxinw,stath,statw
@@ -172,8 +177,9 @@ c Exemptions
 c IL-1040 lines 10a-c and Schedule ICR, as in iltax77.
       exemp=xmp(law)*c(68)
       if(d(105).gt.0.d0) then                                                
+         if(.not.ispuf) agi=agi-.001d0/stflate(d)
          exemp=0d0
-         if(dnint(100d0*agi).le.100d0*xmp(law)) exemp=xmp(law)
+         if(wcent(agi,d).le.wcent(xmp(law),d)) exemp=xmp(law)
       endif 
       exemp=exemp+1000d0*(d(9)+d(10))
       agitol=childtol(d,c,law,.false.,0d0)

@@ -101,7 +101,7 @@ c xmp and earmax need updating for 2024
      & xmp(2018:last), child6(2003:2022)                                                           
       dimension pnsion(1977:last),pns65(1993:last),char(1977:1984)              
       double precision irales,keoles                                            
-      logical roundsc
+      logical roundsc,overcent
       integer sep                               
 c Worksheet for South Carolina Dependent Exemption                                
       data xmp /4110.d0,4190.d0,4260.d0,4300.d0,4430.d0,
@@ -388,6 +388,17 @@ c code of 1987-90 adopted federal law from before they began.
            xl4 = c(30)+c(68)*exem(ify)
            xl7 = c(24)+c(83)
            adjust =  max(0.0d0,xl4 - xl7)
+c Section 12-6-50(17) also applies without Schedule A.
+        elseif(in(law,2013,2017).and.in(ify,1991,2017)
+     &         .and.sep.eq.1.and.mstsurv(mst).ne.5
+     &         .and.extnd(14).ne.1d0.and.c(39).gt.0d0) then
+           xl4=filing(mst,250000d0,300000d0,275000d0,0d0)
+           if(overcent(cleanfagi(d,c),xl4)) then
+c Option 85 can remove exemptions before the federal phaseout.
+              adjust=c(39)
+              if(extnd(85).gt.0d0)
+     &           adjust=max(0d0,adjust-d(7)*exem(ify))
+           endif
         endif
 c 2018+ new SC DEPENDENT EXEMPTION (line w of the SC1040) ? $4,110              
 c is allowed for each eligible dependent.                                       
@@ -399,6 +410,7 @@ c is allowed for each eligible dependent.
 c Keep the federal trial smooth below the itemization floor.
         roundsc=dedgan.gt.0d0.or.(law.lt.1995.and.d(70).gt.0d0
      &          .and.int(extnd(49)).ne.70)
+        if(c(26).eq.0d0.and.adjust.gt.0d0) roundsc=.true.
         if(law.eq.2016.and.wcent(taxinc-(c(2)-cleanfagi(d,c)),
      &     d).gt.11720d0) roundsc=.true.
         if(law.ge.1995.and.c(26).gt.0d0) roundsc=tx.gt.0d0

@@ -59,9 +59,15 @@ c The larger of income and sales tax is added back.
          paid=max(0d0,c(215)-prop)
       elseif(fedyr.ge.1987) then
          paid=max(0d0,c(215))
-         if(c(30).gt.0d0) paid=paid*(1d0-c(34)/c(30))
+c The worksheets of 2013-17 take Schedule A before the federal
+c limit: the whole tax and the whole total.
+         if(c(30).gt.0d0.and.(law.lt.2013.or.law.gt.2017))
+     &      paid=paid*(1d0-c(34)/c(30))
       endif
-      excess=max(0d0,c(24)-fsded)
+      gross=c(24)
+      if(law.ge.2013.and.law.le.2017.and.fedyr.le.2017)
+     &   gross=c(24)+c(34)
+      excess=max(0d0,gross-fsded)
 c Keep the prior worksheet where IL 26-4 leaves the property
 c adjustment or the choice of standard deduction unresolved.
       if(law.eq.2025.and.fedyr.ge.2025.and.
@@ -384,10 +390,11 @@ c SC Phase-out Adjustment
         adjust = 0.d0                                                           
 c The exemption is the federal year's, as in c(83). A federal year
 c without a phaseout has nothing to give back. South Carolina
-c refused the federal phaseouts from 2013 (Act 10 of 2013).
+c refused the federal phaseouts from 2013 (Act 10 of 2013). The
+c code of 1987-90 adopted federal law from before they began.
         ify=int(d(101))
-        if(in(law,2013,2017).and.in(ify,2013,2017).and.
-     &     c(26).gt.0.d0) then
+        if((in(law,1987,1990).or.in(law,2013,2017)).and.
+     &     in(ify,1991,2017).and.c(26).gt.0.d0) then
            xl4 = c(30)+c(68)*exem(ify)
            xl7 = c(24)+c(83)
            adjust =  max(0.0d0,xl4 - xl7)

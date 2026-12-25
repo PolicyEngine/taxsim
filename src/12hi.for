@@ -623,18 +623,32 @@ c qualified exemption
       if((law.ge.2001.and.law.le.2006).or.(law.ge.2008.and.law.le.2009))        
      & gencr =  1.*(d(7)+d(8))                                            
 c---------------------------------------------------------                      
-c A General Income Tax Credit for 2007 based on                                 
-c the taxpayer's filing status and amount of federal agi                        
-      if(law.eq.2007) then                                                      
-        if(mst.eq.4.or.mst.eq.7)  then                                          
-c inna made linear function for the table in instructions                       
-           if(c(2).lt.60000) gencr = 140.-70.*c(2)/60000.             
-        else if(mst.eq.2.or.mst.eq.5) then                                      
-           if(c(2).lt.60000) gencr = 160.-90.*c(2)/60000.             
-        else                                                                    
-           if(c(2).lt.30000) gencr = 65.-25.*c(2)/30000.              
-        endif                                                                   
-      endif                      
+c Act 210 (2007), section 2. Each band cuts the credit by $10.
+      if(law.eq.2007) then
+        if(mst.eq.4.and.mrate.eq.5) then
+c The act does not place surviving spouses. Keep their old line.
+           if(c(2).lt.60000) gencr = 140.-70.*c(2)/60000.
+        else
+           fedagi=max(0d0,wcent(cleanfagi(d,c),d))
+           top=filing(mst,30000.,60000.,60000.,30000.)
+           if(fedagi.lt.top) then
+              if(int(extnd(88)).eq.1) then
+                 steps=int(fedagi/5000d0)
+                 if(fedagi.ge.20000d0)
+     &              steps=4+int((fedagi-20000d0)/10000d0)
+              else
+c Join band centers, holding the first and last amounts flat.
+                 steps=max(0d0,(fedagi-2500d0)/5000d0)
+                 if(fedagi.gt.17500d0)
+     &              steps=3d0+(fedagi-17500d0)/7500d0
+                 if(fedagi.gt.25000d0)
+     &              steps=4d0+(fedagi-25000d0)/10000d0
+                 steps=min(steps,merge(4d0,7d0,top.eq.30000d0))
+              endif
+              gencr=filing(mst,65.,160.,140.,65.)-10d0*steps
+           endif
+        endif
+      endif
 c----------------------------------------------------------                     
 c not able to calc energy conservation credit (1990):not in PC Tax files        
 c not able to calc new employee credit(1990):not in PC Tax files                

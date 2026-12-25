@@ -1,1 +1,1 @@
-New Jersey from 2017: when only one spouse is 62 or older and the pension is split, the filing limit counts what the form rounds, and the other retirement exclusion no longer covers the younger spouse's wages or business income.
+New Jersey from 2017, couples with one spouse of 62 or older, the other 55 to 61, and a pension: the other retirement income exclusion no longer covers the younger spouse's wages or business income, and the filing limit rounds as the form does.

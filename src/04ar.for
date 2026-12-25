@@ -133,10 +133,11 @@ c income table is tax free through 29,722.
 c Gross income is "all income (before deductions)" but what the
 c booklets list as exempt: Social Security, and unemployment pay
 c through 2017 and in 2020 and 2021. The $6,000 exemption counts, and
-c so does all of a gain. "Subtractions should not be made for ...
-c losses" (Reg. 3.26-51-404(a)(1)) or for adjustments. TAXSIM has
-c only net amounts, so take the positive part of each input, and of
-c each spouse's wages. artax has set what option 49 leaves out to 0.
+c so does all of a gain. A loss or an adjustment is a deduction. Reg.
+c 3.26-51-404(a)(1) says so for businesses that make, sell or mine
+c goods. Treat all losses alike. TAXSIM has only net amounts, so take
+c the positive part of each input, and of each spouse's wages. artax
+c has set what option 49 leaves out to 0.
       double precision function argross(d,c,law)
       implicit double precision(a-h,o-z)
       logical in

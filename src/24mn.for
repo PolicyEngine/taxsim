@@ -1738,6 +1738,10 @@ c reader has changed status 5 with dependents to head of household.
       if(isexe.and.ms.eq.4.and.x(4).eq.5d0) ms=5
       ssbenadj=mnss(ms,c,law)
 
+c 290.01 subd. 20b(6): up to $11,000 of pensions, less federal
+c income over $17,000. The CSV doesn't say which spouse has the
+c pension, so use the couple's income.
+      if(law.eq.1982) agi=agi-penexc
 c     use old ira and keough limits for some years                              
       if(law.ge.1982.and.law.le.1984) then                                      
         agi=agi+keoles(d,c,1981)                                        

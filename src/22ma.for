@@ -199,9 +199,9 @@ c  'x' is  marital status binary variable
       if(law.ge.1985.and.(mst.ne.3.or.mst.ne.6))x=1.                            
 c Exemptions                                                                    
       txp=xmps(law) 
-c 1982 c. 377 s. 1 gives a separate filer 1100, half of the single
-c amount. The two were equal from 1987 (1986 c. 488 s. 31).
-      if(sep.eq.2.and.in(law,1983,1986)) txp=.5d0*txp
+c Separate filers got half the single amount (1979 c. 409 s. 3,
+c 1982 c. 377 s. 1) until 1987 (1986 c. 488 s. 31).
+      if(sep.eq.2.and.in(law,1979,1986)) txp=.5d0*txp
       if(mst.eq.2) then                                                         
         if(law.le.1986) then                                                    
 c G.L. c. 62, sec. 3B(b)(2)(A) includes self-employment
@@ -273,10 +273,9 @@ c Through 1998 TAXSIM taxes d(14) in Part A. Keep its AGI rule.
       endif
 c Deductions part MA Form 1                                                    
 c Amount paid to Soc. Sec , Medicare
-c With option 79 the tax withheld is the federal year's. Only
-c 1983-95 and 1999 on are corrected here.
+c With option 79 the tax withheld is the federal year's.
       lawss=law
-      if(in(law,1983,1995).or.law.ge.1999) lawss=int(d(101))
+      if(law.le.1995.or.law.ge.1999) lawss=int(d(101))
       call sstax(d,c,lawss)
       fica=min(2000d0,c(183))+min(2000d0,c(184))
       ch = 0.d0                                                                 
@@ -332,8 +331,8 @@ c Keep the 1978 combined floor, including all of Schedule C.
       if(law.eq.1978) earned=max(0d0,d(11)+schedc+d(21))
       bdedlim=earned+d(14)+d(20)+d(72)
       if(netbiz) bdedlim=bdedlim+max(0.d0,d(21))
-c Section 3(B)(a) takes these off all Part B income.
-      if(in(law,1983,1995).or.in(law,1999,2020))
+c Section 3(B)(a) takes these off all Part B income (LR 79-18).
+      if(law.le.1995.or.in(law,1999,2020))
      &   bdedlim=max(bdedlim,binc)
 c 830 CMR 62.3.1. Rent can offset all Part B income,
 c including Schedule E profits. The floor below keeps it in B.
@@ -350,8 +349,9 @@ c   calculc cap gain using massachusetts exclusion,limit loss carryforward
         cfd = 0.                                                                
         ccg = d(67)+d(69)                                                 
 c   carryovers already included in gains figures                                
-        if(law.le.1982)cg = d(70)-max(d(70)*gnx(law),0.0d0)               
-     &   +d(68)+ccg                                                          
+c LR 80-84. Take the deduction after a short-term loss.
+        if(law.le.1982) cg=d(68)+d(70)+ccg
+     &    -gnx(law)*max(0d0,min(d(70),d(68)+d(70)))
         if(law.ge.1983)cg = d(70)+d(68)                                   
      &    -max((d(70)+d(68))*gnx(law),0.0d0)+ccg                          
         if(ccg.le.cg) then                                                      
@@ -361,13 +361,14 @@ c   carryovers already included in gains figures
           cfd = min(1000.0d0,ccg-cg)                                            
           cg = max(0.0d0,cg-ccg)                                                
         endif                                                                   
-        ainc = cg + max(0.0d0,d(14)+d(12)-cfd) 
-        if(law.ge.1983) then
+c Leave out TAXSIM's .001 dividend before flooring the balance.
+        divint=d(12)+d(14)-cfd
+        if(.not.ispuf) divint=divint-.001d0
+        divint=max(0d0,divint)
+        if(law.le.1982) then
+          ainc=cg+divint
+        else
 c Only a net long-term gain is halved (1983 c. 233 s. 14).
-c Leave out TAXSIM's .001 dividend, as below.
-          divint=d(12)+d(14)-cfd
-          if(.not.ispuf) divint=divint-.001d0
-          divint=max(0d0,divint)
           ainc=max(0d0,d(68)+d(70))
      &      -.5d0*max(0d0,min(d(70),d(68)+d(70)))+divint
         endif
@@ -404,15 +405,13 @@ c Specific order in which deductions/exemptions must be taken
        if(law.le.1988) then                                                     
 c Part B AGI precedes section 3B deductions and exemptions
 c (DOR Directive 86-27). A net loss leaves zero Part B AGI.
-         if(netbiz.or.law.ge.1987) bagi=max(0.d0,binc)
+         bagi=max(0.d0,binc)
          binc=max(0.0d0,binc-bded)                                              
          xtra=max(0.0d0,exemp-binc)                                             
          binc=max(0.0d0,binc-exemp)                                             
 c Directive 86-39. Separate filers keep exemptions in Part B.
-c From 1983 only a married filer needs a joint return for this
-c (Letter Ruling 80-50 and Directive 86-27).
-         if(in(law,1983,1984)) x=1d0
-         if(sep.eq.1) ainc=max(0d0,ainc-x*xtra)
+c LR 80-50 and Directive 86-27 allow the rest to use the excess.
+         if(sep.eq.1) ainc=max(0d0,ainc-xtra)
        else if(law.eq.1989) then                                                
 c  calculate 5.375% taxable income                                              
          b1inc=max(0.0d0,b1inc+loss2)                                           
@@ -665,17 +664,13 @@ c State Tax on C income - long term capital gains income
 c The 7.5% surtax was on all tax through 1985 (1975 c. 684 s. 88,
 c 1986 c. 555).
       pretax=(statxa+statxb+statxc) * surtax(law)
-c An exact half cent of tax or of credit rounds up. From 1983
-c rndup sizes the allowance by the return's incomes.
-      half=1d-7
-      if(law.ge.1983) then
-         half=.5d0*(rndup(pretax)-pretax)
-         if(pretax.gt.0d0) pretax=pretax+2d0*half
-      endif
+c Round exact half cents up, including tax after the surtax.
+      half=.5d0*(rndup(pretax)-pretax)
+      if(pretax.gt.0d0) pretax=pretax+2d0*half
 c only single and joint filers can receive credits                              
 c for 1995 and on only single, joint and head of household                      
 c can receive credits: No Tax Status or Limited Income Credit                   
-      if(in(law,1983,1994)) then
+      if(law.le.1994) then
         if(mst.eq.1.or.mst.eq.7.or.mst.eq.4) then                               
           s=1                                                                   
         else if(mst.eq.2) then                                                  
@@ -691,7 +686,7 @@ c can receive credits: No Tax Status or Limited Income Credit
 
 c Massachusetts AGI
       bankadd=min(d(14),bnkintded)
-      if(in(law,1983,1995)) then
+      if(law.le.1995.and.law.ne.1978) then
 c Both parts before deductions and exemptions, for every filing
 c status (1983 c. 233 s. 21, 1985 c. 593 s. 4). Part A is less up to
 c $1,000 of net capital loss (1973 c. 723 s. 2, 1986 c. 488 s. 27).
@@ -702,25 +697,31 @@ c Through 1988 binc has already lost deductions and exemptions.
 c The three parts after losses (1994 c. 195 s. 18). The order of the
 c losses doesn't change their sum.
         agi=max(0d0,binc)+max(0d0,divint+d(68)+gain)
-      else if(netbiz) then
-        agi = bagi+max(0d0,d(68)+d(70))+bankadd
       else if(law.ge.1999) then
 c G.L. c. 62 s. 2(i). Floor Part B separately and add Schedules
 c B and D after losses but before excess exemptions.
         agi = rndup(max(0d0,binc+bankadd)
      &      +max(0d0,xl35)+dxl19)
       else
-c Floor ordinary income before unrelated gains in 1989-98 too.
+c Keep the reported 1978 amount apart from the income test.
         agi = max(0d0,binc)+binc1+max(0d0,d(68)+d(70))+bankadd
       endif
 c no tax status determination and sales tax credit                              
       agi = max(0.d0,agi)        
       if(law.lt.1984) scred=(8.*d(7))+(4.*d(8))
-c Letter Ruling 81-3 gives the 1983 limits, 3000 and 5000.
+c Letter Rulings 81-3 and 81-5 give limits of 3000 and 5000.
       if(s.ne.0) then
 c Compare whole cents, without TAXSIM's .001 dividend, so income
 c at a limit doesn't exceed it (section 5(a)).
          testagi=wcent(agi,d)
+         if(law.le.1982) then
+c The rulings don't define total income before 1983. Count a whole
+c net gain, and dividends and interest before any net loss.
+            divint=d(12)+d(14)
+            if(.not.ispuf) divint=divint-.001d0
+            testagi=wcent(bagi+max(0d0,divint)
+     &         +max(0d0,d(68)+d(70)),d)
+         endif
          ntsr=nts(law,s)
          licrr=14000d0
          if(s.eq.2) then
@@ -736,7 +737,9 @@ c at a limit doesn't exceed it (section 5(a)).
                endif
             endif
          endif
-c Before 1987 tax could not reduce income below the floor.
+c Through 1986 tax could not reduce income below the floor. For
+c 1976 and 1980 see ACIR, Significant Features of Fiscal Federalism,
+c 1976-77 (vol. II, p. 196) and 1979-80 (p. 113).
 c Subtract half, set above, from the credit so half cents of tax
 c round up.
          if(testagi.le.ntsr) then
@@ -822,7 +825,7 @@ c A refund's exact half cent rounds up too, away from zero.
       if(law.ge.1999) taxinc=max(0d0,taxbin-excxmpd)
      &                      +max(0d0,ainc-excxmps)+cinc
 c Reported only. The payroll deduction ends in half cents.
-      if(law.ge.1983) taxinc=rndup(taxinc)
+      taxinc=rndup(taxinc)
       call ma62f(law,d(105),statax,rebate)
       if(int(extnd(30)).eq.122) write(*,ma22)
       return                                                                    

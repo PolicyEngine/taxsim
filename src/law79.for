@@ -122,7 +122,7 @@ c total income through d17. S corporation income stays separate.
       if (lawyr.ge.1981) iramax = 4000./sepret                                  
       if (nfile.ne.2.or.mstat.eq.5) iramax = iramax/2.
       busnet = max(0.0d0,bus-keogh)                                             
-      iralim = min(d(11)+busnet,iramax)                                      
+      iralim = max(0d0,min(d(11)+busnet,iramax))
       ira = min(d(29),iralim)                                                
 c                                                                               
       schede = d(73)+d(74)+d(75)+d(76)+                             
@@ -338,9 +338,11 @@ c in both the regular and minimum tax calculations.
          charni=0d0
       else
          if(lawyr.ge.1982) then
-c Retain full gifts for the D.C., Kentucky and Virginia trials.
+c Retain full gifts for the D.C., Kentucky and Virginia trials,
+c and for Hawaii law through 2007.
             istate=int(abs(d(6)))
             if(istate.ne.18.and.istate.ne.47.and.
+     &         (istate.ne.12.or.lawyr+int(extnd(79)).ge.2008).and.
      &         (istate.ne.9.or.lawyr+int(extnd(79)).ge.1989))
      &         deducp=deduc
             ungift=char

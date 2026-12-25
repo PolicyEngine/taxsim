@@ -1,0 +1,1 @@
+Hawaii now requires rent above $1,000 for the renter credit and excludes dependent filers from both the renter and low-income credits. Dependent filers now keep their children's exemptions for 1987 through 2004 and count positive nonprop as taxable fellowship earnings for the standard deduction from 2018.

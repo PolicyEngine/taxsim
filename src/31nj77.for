@@ -3,7 +3,7 @@ c 2025 guessed at retmaxa
       implicit double precision(a-h,o-z)
       parameter(last=2025,las=1)
       integer sep
-      logical isexe,agevars,depvars,ispuf
+      logical isexe,agevars,depvars,ispuf,replay
       common/comexe/isexe,agevars,depvars,ispuf
       logical in,notax,senior,separate,njeicwaiver,njsepnotax
       dimension d(255),c(255)
@@ -157,11 +157,13 @@ c NJEITC on form NJ-1040
       data eicrt/.1d0,.15d0,.175d0,5*.2d0,.225d0,.25d0,5*.2d0,.3d0,
      & 2*.35d0,.37d0,.39d0,5*.4d0, las*.4d0/
 c Option 49 restores the state dividend, including the mill.
+      replay=.false.
       fdiv=.001d0
       if(ispuf) fdiv=0d0
       go to 1
 c The qualifying return already removed the mill before nlaw.
       entry njreplay77(d,c,statax,law,divmark)
+      replay=.true.
       fdiv=divmark
 1     continue
       sep=1
@@ -201,10 +203,11 @@ c out. Only from 1987 does option 86 replace Schedule E.
 c Option 49 at 213 leaves S corporation income out.
       scorp=0d0
       proper=c(8)
-      if(law.ge.1994.and.int(extnd(49)).ne.213.and.
+c NJ treated S corporations as C corporations through 1993.
+      if(int(extnd(49)).ne.213.and.
      &   (int(d(101)).lt.1987.or.extnd(86).le.0d0)) then
-         scorp=d(213)
-         if(int(d(101)).ge.1987) proper=c(8)-scorp
+         if(law.ge.1994) scorp=d(213)
+         if(int(d(101)).ge.1987) proper=c(8)-d(213)
       endif
 c Net gains count in full, N.J.S.A. 54A:5-1(c). c(6) is the federal
 c share of them before 1987. It stays for state years before 1985,
@@ -212,7 +215,7 @@ c where the tenant credit and the $3,000 filing limit are too low.
       gain=c(5)
       if(law.lt.1985) gain=c(6)
       wages=d(11)
-      if(law.le.2004.or.fdiv.eq.0d0) wages=max(0d0,wages)
+      if(law.le.2004.or.replay) wages=max(0d0,wages)
       agi=wages+d(12)+d(14)+max(0.0d0,d17)+d(18)+
      & d(19)+d(23)+d(24)+max(0.0d0,gain)+
      & max(0.0d0,proper)+max(0d0,scorp)+d(20)+d(72)+d(27)+

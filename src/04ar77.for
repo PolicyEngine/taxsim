@@ -29,6 +29,7 @@ c raw is the CSV input. uisplit: each spouse's unemployment pay.
       common/dindiv/raw(255)
       common/mtrstep/fdiff,mtr
       common/uisplitc/uisplit
+      common/arincc/arinc
       logical uisplit
       dimension addcr(3,2022:2022)
       dimension tlo21j1(1:43)
@@ -1466,7 +1467,11 @@ c may give up itemizing for the table. For 1993-97 no text on that
 c choice was read.
       if(law.ge.1993.and.penexc.gt.0d0.and..not.older) statax=1d20
 c Income from all sources, taxed or not, must fall within the
-c table (Ark. Code 26-51-301(g)).
+c table (Ark. Code 26-51-301(g), new in Act 195 of 2007). For
+c 2003-06 only the booklets have that rule. Act 328 of 1997 opens
+c the table by gross income (arinc), without Social Security and
+c unemployment pay. It doesn't name surviving spouses. The
+c booklets give them the table, so their rule stays for them.
       if(in(law,2003,2020).and..not.older) then
          total=rawagi+d(91)+d(26)+d(124)+d(62)+c(14)
          if(.not.in(law,2018,2019)) total=total+d(82)
@@ -1474,6 +1479,7 @@ c table (Ark. Code 26-51-301(g)).
          total=wcent(total-armill(d),d)
          iend=2*isize-1
          if(isize.gt.1.and.d(8).le.1) iend=iend-1
+         if(law.le.2006.and..not.widow) total=min(total,wcent(arinc,d))
          if(total.gt.tabend(iend,law)) statax=1d20
       endif
       agi=rawagi

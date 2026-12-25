@@ -6,6 +6,8 @@
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       common/calc/first(12),taxbc,rest(12)
+c Gross income, for the low income table of 2003-06 in artax77.
+      common/arincc/arinc
 c .true.   forage65 special credit
 c .false.  for deduction
 c giveup leaves the pension exemption unused, without the credit,
@@ -23,7 +25,8 @@ c the Arkansas return too. nlaw has put it back in d.
       dd=d
       i49=int(extnd(49))
       if(any(i49.eq.[68,70,213]).or.in(i49,73,79)) dd(i49)=0d0
-      exempt=arfree(dd,c,law)
+      arinc=argross(dd,c,law)
+      exempt=arfree(dd,arinc,law)
       if(law.le.2020) then
 c AR1000F line 19 (2018). Federal Schedule E already includes
 c S corporation income from 1987 on. Option 86 supplies the total.
@@ -80,30 +83,18 @@ c Ark. Code 26-51-301(b): "exempt from state individual income tax"
 c below a gross income set by filing status. (g) and (h) bar people
 c with other income, with the $6,000 exemption and with itemized
 c deductions only from the low income table. The statute names no
-c separate filers. Through 2002 the table itself gives this zero.
-      logical function arfree(d,c,law)
+c separate filers. Through 2006 the table itself gives this zero.
+      logical function arfree(d,gross,law)
       implicit double precision(a-h,o-z)
       parameter(last=2025)
-      logical isexe,agevars,depvars,ispuf,in
-      common/comexe/isexe,agevars,depvars,ispuf
-      common/xcom/x(55)
       common /psubr/ dummy(13),extnd(0:100)
-      dimension d(255),c(255),limit(5,2003:last)
+      dimension d(255),limit(5,2007:last)
       double precision limit
-      integer list(10)
-      data list/68,70,73,74,75,76,77,78,79,213/
 c Single, head with 0 or 1 dependents and with 2 or more, joint with
 c 0 or 1 and with 2 or more. Income has to be "less than" the limit
-c from 2010. Before, it "does not exceed" a whole dollar (Acts 328
-c of 1997 and 195 of 2007). For 2003-06 Act 328 exempts 7,700 and
-c 12,000. Its reduced tables, open by gross income alone, tax the
-c next $100 of income by $20 and $40, which is what the personal
-c credits take off. The booklets print these rows as tax free.
+c from 2010. Before, it "does not exceed" a whole dollar (Act 195
+c of 2007).
       data limit/
-     3  7800.01d0,12100.01d0,12100.01d0,15500.01d0,15500.01d0,
-     4  7800.01d0,12100.01d0,12100.01d0,15500.01d0,15500.01d0,
-     5  7800.01d0,12100.01d0,12100.01d0,15500.01d0,15500.01d0,
-     6  7800.01d0,12100.01d0,12100.01d0,15500.01d0,15500.01d0,
      7 10200.01d0,14500.01d0,14500.01d0,17200.01d0,20700.01d0,
      8 10506.01d0,14935.01d0,14935.01d0,17716.01d0,21321.01d0,
      9 10526.01d0,14963.01d0,14963.01d0,17749.01d0,21361.01d0,
@@ -127,16 +118,18 @@ c income table is tax free through 29,722.
      5 14644d0,20821d0,24819d0,24696d0,29723d0/
       arfree=.false.
       mst=int(d(2))
-      if(law.lt.2003.or.mst.eq.3.or.mst.eq.6) return
+      if(law.lt.2007.or.mst.eq.3.or.mst.eq.6) return
       i=1
       if(mst.ge.4) i=2
       if(mst.eq.2) i=4
       if(i.gt.1.and.d(8).ge.2) i=i+1
-      top=limit(i,law)
-c Act 328 doesn't name surviving spouses. The booklets of 2003-06
-c ask them for a return from $15,500 on.
-      if(law.le.2006.and.(mst.eq.5.or.
-     &   (isexe.and.mst.eq.4.and.x(4).eq.5d0))) top=15500d0
+      if(extnd(88).ge.1d0) then
+         arfree=wdollar(gross,d).lt.wcent(limit(i,law),d)
+      else
+         arfree=wcent(gross,d).lt.wcent(limit(i,law),d)
+      endif
+      end
+
 c Gross income is "all income (before deductions)" but what the
 c booklets list as exempt: Social Security, and unemployment pay
 c through 2017 and in 2020 and 2021. The $6,000 exemption counts, and
@@ -144,6 +137,13 @@ c so does all of a gain. "Subtractions should not be made for ...
 c losses" (Reg. 3.26-51-404(a)(1)) or for adjustments. TAXSIM has
 c only net amounts, so take the positive part of each input, and of
 c each spouse's wages. artax has set what option 49 leaves out to 0.
+      double precision function argross(d,c,law)
+      implicit double precision(a-h,o-z)
+      logical in
+      common /psubr/ dummy(13),extnd(0:100)
+      dimension d(255),c(255)
+      integer list(10)
+      data list/68,70,73,74,75,76,77,78,79,213/
       gross=max(0d0,d(12)-.001d0/stflate(d))
      &     +max(0d0,d(11)-min(0d0,d(85))-min(0d0,d(86)))
      &     +sum(max(0d0,d([14,19,20,21,23,24,72])))
@@ -157,11 +157,7 @@ c Gains, then Schedule E. Option 86 supplies all of Schedule E.
          gross=gross+max(0d0,d(list(k)))
       enddo
       if(extnd(86).gt.0d0) gross=gross+max(0d0,c(8))
-      if(extnd(88).ge.1d0) then
-         arfree=wdollar(gross,d).lt.wcent(top,d)
-      else
-         arfree=wcent(gross,d).lt.wcent(top,d)
-      endif
+      argross=gross
       end
 
       subroutine artrial(d,c,statax,law,spec65,giveup,lone)

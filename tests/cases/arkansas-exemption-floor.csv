@@ -62,10 +62,11 @@ taxsimid,year,state,mstat,page,sage,depx,age1,age2,pwages,swages,psemp,intrec,st
 # 123 - 89.
 41,2025,4,6,40,0,0,0,0,14000,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2
 42,2025,4,6,40,0,0,0,0,14000,0,0,0,0,0,0,0,0,0,0,0,88,1,0,0,2
-# 2005: Act 328 of 1997 exempts $7,700. Its Table A, open by gross income alone,
-# takes $20 through $7,800, less than the credit of $21. The booklet's table is
-# tax free there. $7,900 is over it: 35 + .025*2400 - 63 = 32. A surviving
-# spouse is free under $15,500.
+# 2003 to 2006: Act 328 of 1997 opens its reduced tables by gross income, which
+# leaves out Social Security. The rule on income from all sources is from 2007.
+# 2005, $7,800 is tax free and $7,900 is $21, less than the credits of $42. The act
+# doesn't name surviving spouses, and the booklet lets them use the table only with
+# income from all sources within it. So 35 + 87.50 + 122.50 + .045*2500 - 63 = 294.50.
 43,2005,4,1,66,0,0,0,0,7000,0,0,800,0,0,0,0,0,5000,0,0,0,0,0,0,2
 44,2005,4,1,66,0,0,0,0,7000,0,0,800,0,0,0,0,0,5000,0,0,88,1,0,0,2
 45,2005,4,1,66,0,0,0,0,7100,0,0,800,0,0,0,0,0,5000,0,0,0,0,0,0,2
@@ -122,10 +123,29 @@ taxsimid,year,state,mstat,page,sage,depx,age1,age2,pwages,swages,psemp,intrec,st
 77,2021,4,1,40,0,0,0,0,-1000,0,0,13000,0,0,0,0,0,30000,0,0,0,0,0,0,2
 78,2021,4,2,40,40,0,0,0,23016,-2000,0,0,0,0,0,0,0,30000,0,0,0,0,0,0,2
 79,2021,4,2,40,40,0,0,0,22000,-2000,0,0,0,0,0,0,0,30000,0,0,0,0,0,0,2
-# 2005: a head of household is free through $12,100 (Table C takes $40, the credits
-# $63), then 35 + 87.5 + .035*3200 - 63 = 171.50 at $12,200. The booklet asks a surviving
-# spouse for a return from $15,500 on: 35 + 87.5 + 122.5 + .045*3000 - 63 = 317.
+# 2005: a head of household is free through $12,100, and at $12,200 Table C takes $42,
+# less than the credits of $63. A surviving spouse with Social Security pays the regular
+# tax: 35 + 87.5 + 122.5 + .045*3000 - 63 = 317.
 80,2005,4,1,40,0,1,10,0,12100,0,0,0,0,0,0,0,0,5000,0,0,0,0,0,0,2
 81,2005,4,1,40,0,1,10,0,12200,0,0,0,0,0,0,0,0,5000,0,0,0,0,0,0,2
 82,2005,4,5,40,0,1,10,0,15499.99,0,0,0,0,0,0,0,0,5000,0,0,0,0,0,0,2
 83,2005,4,5,40,0,1,10,0,15500,0,0,0,0,0,0,0,0,5000,0,0,0,0,0,0,2
+# 2005, the same with a claimed filer and with unemployment pay: $7,900 is 21 - 21 = 0.
+# A couple of $15,600 is 80 - 42 = 38, by default 78.50 + 1.50 - 42 = 38. With two
+# children $15,501 is 80 - 84. $9,000 is 47 - 21 = 26, by default 47.50 - 21 = 26.50.
+84,2005,4,8,20,0,0,0,0,7900,0,0,0,0,0,0,0,0,5000,0,0,88,1,0,0,2
+85,2005,4,1,40,0,0,0,0,7900,0,0,0,0,0,0,0,0,0,5000,0,88,1,0,0,2
+86,2005,4,2,40,40,0,0,0,15600,0,0,0,0,0,0,0,0,5000,0,0,0,0,0,0,2
+87,2005,4,2,40,40,0,0,0,15600,0,0,0,0,0,0,0,0,5000,0,0,88,1,0,0,2
+88,2005,4,2,40,40,2,10,8,15501,0,0,0,0,0,0,0,0,5000,0,0,88,1,0,0,2
+89,2005,4,1,40,0,0,0,0,9000,0,0,0,0,0,0,0,0,5000,0,0,0,0,0,0,2
+90,2005,4,1,40,0,0,0,0,9000,0,0,0,0,0,0,0,0,5000,0,0,88,1,0,0,2
+# Giving up the exemption of a $200 pension opens the table: $7,900 is 21 - 21 = 0.
+91,2005,4,1,40,0,0,0,0,7700,0,0,0,0,0,0,0,200,5000,0,0,88,1,0,0,2
+# Over the table's end of $11,400: 35 + 87.5 + .035*2500 - 21 = 189. So is $8,000 with a
+# gain of $4,000, since the exempt 30% of it is gross income: 122.5 + .035*1800 - 21 =
+# 164.50. A loss of $1,000 doesn't lower a gross income of $11,500: 122.5 + .035*1500 -
+# 21 = 154.
+92,2005,4,1,40,0,0,0,0,11500,0,0,0,0,0,0,0,0,5000,0,0,0,0,0,0,2
+93,2005,4,1,40,0,0,0,0,8000,0,0,0,0,4000,0,0,0,5000,0,0,0,0,0,0,2
+94,2005,4,1,40,0,0,0,0,11500,0,0,0,-1000,0,0,0,0,5000,0,0,0,0,0,0,2

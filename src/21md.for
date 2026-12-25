@@ -424,9 +424,10 @@ c Both tests allow equality, in cents. SE tax has fractional cents.
      &   ptcr=min(.05d0*earned,taxbc-eicno)
       return
 
-c Form 502 Worksheet 13D. Match splitagi's age 55 allocation
-c so each spouse removes only benefits included in that share.
-      entry mdtwo(d,c,uided,puiex,suiex,care,pt,ps,two)
+c Worksheet 13D uses the pension shares from Worksheet 13A,
+c including any pension received by a spouse under 65.
+      entry mdtwo(d,c,uided,puiex,suiex,care,pent,pens,
+     &            pt,ps,two)
       fed=c(2)-uided
 c Preserve the existing calculation outside these subtractions.
       if(d(91).eq.0d0.and.pt+ps+care.eq.0d0.and.
@@ -452,6 +453,14 @@ c nlaw restores excluded amounts before the state calculation.
 c The taxable benefit in c(2) cancels in full, including any
 c phase-in from the dividend. Remove just the dividend itself.
       call splitagi(fed-mdbump(d),puiex,suiex,fd,c,h,w)
+c With a spouse of 65 or older, use the exclusion's pension split.
+c Nobody younger has an exclusion, so splitagi's age 55 split
+c stays. Benefits stay at 55.
+      if(max(d(205),d(206)).ge.65d0) then
+         call penalloc(d,fd(20)+fd(72),55,oldp,olds)
+         h=h+(pent-oldp)
+         w=w+(pens-olds)
+      endif
       call penalloc(d,c(79),55,ht,wt)
       shared=(fd(22)+care)/2
       two=max(0d0,min(h-ht-pt,w-wt-ps)-shared)
@@ -627,12 +636,12 @@ c      endif
       endif
       call penalloc(d,retinc,59,pent,pens)
       call penalloc(d, d(91),65,ssit,ssis)
-      if(d(205).lt.65) pent=0
-      if(d(206).lt.65) pens=0
 c Form 502 Worksheet 13A uses each spouse's own benefits.
 c A downward pension rate step can take either share below zero.
       subt=twn(pex(law)-ssit,0d0,max(0d0,pent))
       subs=twn(pex(law)-ssis,0d0,max(0d0,pens))
+      if(d(205).lt.65) subt=0
+      if(d(206).lt.65) subs=0
       penexc=subt+subs
       agi = max(0.d0,agi-penexc)
 c Taxable Social Security                                                       
@@ -675,8 +684,8 @@ c wages and net self-employment as personal service compensation.
           twoear=careearn(d)
         elseif(law.ge.1993) then
 c 1993 ch. 256 substitutes each spouse's modified Maryland AGI.
-          call mdtwo(d,c,uided,puiex,suiex,chexp,subt,subs,
-     &               twoear)
+          call mdtwo(d,c,uided,puiex,suiex,chexp,pent,pens,
+     &               subt,subs,twoear)
         endif
         twoear=min(1200d0,twoear)
         if(in(law,1992,1994)) then
@@ -1102,11 +1111,11 @@ c Pension exclusion - unsure about age limit
          if(int(extnd(49)).eq.72) retinc=d(20)
       endif
       call penalloc(d,retinc,65,pent,pens)
-      if(d(205).lt.65) pent=0
-      if(d(206).lt.65) pens=0
       call penalloc(d, d(91),55,ssit,ssis)
       subt=twn(pex(law)-ssit,0d0,max(0d0,pent))
       subs=twn(pex(law)-ssis,0d0,max(0d0,pens))
+      if(d(205).lt.65) subt=0
+      if(d(206).lt.65) subs=0
       penexc=subt+subs
       agi = max(0.d0,agi-penexc)
 
@@ -1115,7 +1124,8 @@ c Taxable Social Security
 
 c Worksheet 13D starts with federal income before subtractions.
       if (mst.eq.2.and.c(2).gt.0.d0) then
-        call mdtwo(d,c,0d0,0d0,0d0,chexp,subt,subs,twoear)
+        call mdtwo(d,c,0d0,0d0,0d0,chexp,pent,pens,
+     &             subt,subs,twoear)
         twoear=min(1200d0,twoear)
         agi = max(0.0d0,agi-twoear)
       endif

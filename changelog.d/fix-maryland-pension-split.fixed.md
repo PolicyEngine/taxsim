@@ -1,0 +1,1 @@
+Maryland from 1993: when a spouse is 65 or older, a couple's pension is now split the same way for the pension exclusion and the two-income subtraction. State tax on some joint returns falls or rises.

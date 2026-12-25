@@ -1,0 +1,1 @@
+Maryland joint returns from 1993 no longer get the two-income subtraction for a fully excluded pension when one spouse is 65 or older and the other is 55 to 64 (55 to 58 through 2021), or for unemployment benefits already left out with option 49.

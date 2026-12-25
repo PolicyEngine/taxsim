@@ -520,10 +520,13 @@ c Colorado Child Care Credit 1996+ refundable
       elseif(in(law,1998,2001)) then
          n6=numlt(6,d)
          ifedyr=int(d(101))
-c Keep prior treatment when only the refundable federal credit
-c c(93) is left.
+c A federal credit counts from one cent. Less can come from
+c TAXSIM's $.001 dividend or from the cent added for the rate.
+         fedctc=anint(100d0*c(81))
+         fedref=anint(100d0*c(93))
+c Keep prior treatment when only the refundable credit is left.
          if(n6.gt.0.and.ifedyr.ge.1998.and.c(81).le.0d0.and.
-     &      c(93).gt.0d0) then
+     &      fedref.gt.0d0) then
             if(law.eq.1998) then
                chcr=.5d0*chcare
             elseif(law.eq.1999) then
@@ -539,10 +542,9 @@ c and 64001. Federal care already reflects earnings and tax.
             chcare=c(53)
             if(ifedyr.le.1986) chcare=c(176)
 c The child credit goes to those who claim the federal one, with
-c either deduction (IRC 63(e)). Less than half a cent of it comes
-c from TAXSIM's $.001 dividend alone.
-            if(ifedyr.lt.1998.or.(anint(100d0*c(81)).le.0d0.and.
-     &         (law.lt.2000.or.c(93).le.0d0))) n6=0
+c either deduction (IRC 63(e)).
+            if(ifedyr.lt.1998.or.(fedctc.le.0d0.and.
+     &         (law.lt.2000.or.fedref.le.0d0))) n6=0
             if(agix.lt.60001d0) then
                ctc=200d0*n6
                chcr=max(0d0,.5d0*chcare-ctc)

@@ -1,1 +1,1 @@
-Wisconsin 1977-85: without options, the standard deduction now adds the law's fixed amount for each dependent, such as $100 each from $11,000 to under $12,000 of income. TAXSIM used a sliding amount up to $100 higher, so the tax was too low.
+Wisconsin 1977-85: without options, the standard deduction now adds the law's fixed amount for each dependent, such as $100 each from $11,000 to under $12,000 of income, except on separate returns. TAXSIM used a sliding amount up to $100 higher, so the tax was too low.

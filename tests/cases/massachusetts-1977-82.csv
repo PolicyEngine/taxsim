@@ -18,7 +18,7 @@ taxsimid,year,state,mstat,page,sage,depx,age1,pwages,swages,dividends,intrec,stc
 # 3000 is exempt. Above it (4000 - 2200) x .1075 - 8 = 185.50.
 12,1981,22,1,68,0,0,0,0,0,3000,0,0,0,2,0,0,0,0,0,0
 13,1982,22,1,40,0,0,0,0,0,4000,0,0,0,2,0,0,0,0,0,0
-# (6000 - 2000 - 700) x .1075 - 12 = 342.75.
+# (6000 - 2000 - 700) x .1075 = 354.75 above the credit limit.
 14,1980,22,1,40,0,1,15,0,0,6000,0,0,0,2,0,0,0,0,0,0
 # 2200 - (1500 - 100.50) = 800.50 unused. 2199.50 x .1075 - 8 = 228.45.
 15,1982,22,1,40,0,0,0,1500,0,3000,0,0,0,2,0,0,0,0,0,0
@@ -141,6 +141,6 @@ taxsimid,year,state,mstat,page,sage,depx,age1,pwages,swages,dividends,intrec,stc
 # The limit counts dividends before a capital loss: 3500. Tax (2500 - 2200) x .1075 - 8 = 24.25. Then 3000 is exempt.
 115,1982,22,1,40,0,0,0,0,0,3500,0,-1000,0,2,0,0,0,0,0,0
 116,1982,22,1,40,0,0,0,0,0,3000,0,-1000,0,2,0,0,0,0,0,0
-# A gain of 3010 is 10 over the limit, so the tax is 10 and not 408 x .1075 = 43.86.
+# A gain of 3010 is 10 over the limit, so tax after the credit is 10 - 4 = 6.
 117,1980,22,1,40,0,0,0,0,0,0,0,0,3010,2,0,0,0,0,0,0
 118,1982,22,1,40,0,0,0,0,0,3500,0,-1000,0,2,88,1,0,0,0,0

@@ -364,13 +364,37 @@ c N-11 allows an extra cash deduction only for 2021.
          agi=agi-cashded
       endif
 c Former HRS 235-53(a)(4)(B): a separate filer whose spouse
-c itemizes adds back the unused zero bracket amount.
+c itemizes adds back the unused zero bracket amount. The filer
+c itemizes too, so drop the nonitemizer's share of the gifts.
       unzba=0d0
+      divmark=0d0
       if(zba.gt.0d0.and.sep.eq.2.and.int(extnd(51)).eq.2
-     &   .and.d(4).eq.-1d0) unzba=max(0d0,zba-max(0d0,c(30)))
-c c(30) already holds the gifts, so drop the nonitemizer's share.
-      if(unzba.gt.0d0) deduc=xitded
-      taxinc=max(0.0d0,agi - exemp - deduc + unzba)
+     &   .and.d(4).eq.-1d0) then
+c c(30) holds the gifts and taxes that the federal year allows.
+c With option 79 that can be 30% of income for all gifts (to 1969)
+c or 60% and more for cash and a cap on state taxes (from 2018).
+c Hawaii's law of these years has 50%, 30% for property and no
+c cap. The dividend that TAXSIM adds, and the Social Security it
+c makes taxable, aren't income, so work out the gifts without them.
+         iyr=int(d(101))
+         divmark=agimill(iyr)
+         gbase=max(0d0,cleanfagi(d,c))
+         call stategifts(d,cash,asset)
+         asset=min(asset,.3d0*gbase)
+c In 1982-86 c(30) has no gifts when federal expenses are within
+c the federal zero bracket amount, c(3), and the return doesn't
+c itemize. Here that takes option 49, which can hide the status.
+         held=giftded(d,c)
+         if(c(26).eq.0d0.and.c(30).le.c(3).and.
+     &      in(iyr,1982,1986)) held=0d0
+         sched=c(30)+(min(.5d0*gbase,cash+asset)-held)
+         if(iyr.ge.2018) sched=sched-c(215)+sum(d([50,51,54]),
+     &      mask=[50,51,54].ne.int(extnd(49)))
+         unzba=max(0d0,zba-max(0d0,sched))
+         xitded=max(0d0,sched-zba)
+         deduc=xitded
+      endif
+      taxinc=max(0.0d0,agi - divmark - exemp - deduc + unzba)
       taxy=max(0d0,taxinc-zba)
 c Acts 10 (1974) and 62 (1979) print the head of household tax on
 c $60,000 as $5,757, not the $5,767 that the rates add up to.

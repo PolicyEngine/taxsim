@@ -2,14 +2,92 @@
       subroutine sctax(d,c,statax,law)
       implicit double precision(a-h,o-z)
       dimension d(255),c(255)
-      if(law.le.2021) then 
-         call sctax77(d,c,statax,law)
+      common /psubr/ dummy(13),extnd(0:100)
+      double precision tx,dedgan,stdobbb
+      logical legacy
+      call scmods
+      if(law.le.2021) then
+         call sctax77(d,c,statax,law,tx,dedgan)
       else
-         call sctax22(d,c,statax,law)
+         call sctax22(d,c,statax,law,tx,dedgan,stdobbb,legacy)
       endif
       return
+
+      contains
+c SC1040 additions and capital gain subtraction, both schedules.
+      subroutine scmods
+      integer sep,fedyr
+      i49=int(extnd(49))
+      sep=1
+      if(d(2).eq.3d0.or.d(2).eq.6d0) sep=2
+
+c Act 189 sec. 62. Only from 1993 does a short loss reduce
+c the base (IL 93-18). nlaw has restored the omitted input.
+      glong=d(70)
+      if(i49.eq.70) glong=0d0
+      if(i49.ne.88) glong=glong-d(88)
+      if(law.ge.1993.and.i49.ne.68) glong=glong+min(0d0,d(68))
+      rate=0d0
+      if(law.eq.1990) rate=.14d0
+      if(law.ge.1991) rate=.29d0
+      if(law.ge.1995) rate=.44d0
+      dedgan=rate*max(0d0,glong)
+
+      legacy=.false.
+      tx=0d0
+      stdobbb=0d0
+      if(law.lt.1995) return
+      fedyr=int(d(101))
+      mst=int(d(2))
+      if(law.eq.2025.and.fedyr.ge.2025)
+     &   stdobbb=filing(mst,750.,1500.,1125.,750.)
+      if(c(26).eq.0d0) return
+
+c Section 12-6-1130(2). The itemized trial can zero c(3).
+c c(177) retains the federal standard deduction including age.
+      fsded=c(177)
+      if(sep.eq.2) fsded=0d0
+      prop=d(51)+d(54)
+      if(i49.eq.51) prop=prop-d(51)
+      if(i49.eq.54) prop=prop-d(54)
+      paid=max(0d0,d(50))
+      if(i49.eq.50) paid=0d0
+      if(fedyr.ge.2018) then
+c Schedule A line 5e already applies the federal year's cap
+c and phaseout. Property uses the available room first.
+c The larger of income and sales tax is added back.
+         paid=max(0d0,c(215)-prop)
+      elseif(fedyr.ge.1987) then
+         paid=max(0d0,c(215))
+c The worksheets of 2013-17 take Schedule A before the federal
+c limit: the whole tax and the whole total.
+         if(c(30).gt.0d0.and.(law.lt.2013.or.law.gt.2017))
+     &      paid=paid*(1d0-c(34)/c(30))
+      endif
+      gross=c(24)
+      if(law.ge.2013.and.law.le.2017.and.fedyr.le.2017)
+     &   gross=c(24)+c(34)
+      excess=max(0d0,gross-fsded)
+c Keep the prior worksheet where IL 26-4 leaves the property
+c adjustment or the choice of standard deduction unresolved.
+      if(law.eq.2025.and.fedyr.ge.2025.and.
+     &   (wcent(prop,d).gt.10000d0/sep.or.
+     &    (wcent(excess,d).lt.wcent(paid,d).and.
+     &     wcent(c(24),d).gt.fsded-stdobbb))) then
+         legacy=.true.
+         oldstd=filing(mst,12550.,25100.,18800.,12550.)
+     &          +filing(mst,1700.,1350.,1700.,1700.)*d(9)
+         tx=min(d(50),max(0d0,c(24)-oldstd),
+     &          max(0d0,10000d0/sep-d(51)-d(54)))
+         dedgan=.44d0*max(0d0,d(70)-d(88)+min(0d0,d(68)))
+         return
+      endif
+      stdobbb=0d0
+      tx=min(paid,excess)
+      end subroutine scmods
       end
-      subroutine sctax77(d,c,statax,law)  
+
+      subroutine sctax77(d,c,statax,law,tx,dedgan)
 c 2024 xyz from ~https://dor.sc.gov/forms-site/Forms/SC1040ES_2024.pdf~
 c xmp and earmax need updating for 2024
       implicit double precision (A-H,O-Z)                                       
@@ -33,6 +111,7 @@ c xmp and earmax need updating for 2024
      & xmp(2018:last), child6(2003:2022)                                                           
       dimension pnsion(1977:last),pns65(1993:last),char(1977:1984)              
       double precision irales,keoles                                            
+      logical roundsc
       integer sep                               
 c Worksheet for South Carolina Dependent Exemption                                
       data xmp /4110.d0,4190.d0,4260.d0,4300.d0,4430.d0,
@@ -109,7 +188,7 @@ c gives the rounded percentages for 2018-23. See also sctax22.
      5   2920.d0,0.d0,  5840.d0,3.d0, 8760.d0,4.d0,
      &  11680.d0,5.d0, 14600.d0,6.d0,   1.d20,7.d0,
      6   2930.d0,0.d0,  5860.d0,3.d0, 8790.d0,4.d0,
-     &  11720.d0,5.d0, 14650.d0,7.d0,   1.d20,7.d0,
+     &  11720.d0,5.d0, 14650.d0,6.d0,   1.d20,7.d0,
      7   2970.d0,0.d0,  5940.d0,3.d0, 8910.d0,4.d0,
      &  11880.d0,5.d0, 14860.d0,6.d0,   1.d20,7.d0,
      8   3070.d0,0.d0,  6150.d0,3.d0, 9230.d0,4.d0,
@@ -287,52 +366,17 @@ c Exemptions
         statax=statax-foodcr                                                    
         credit = foodcr                                                         
       else if(law.ge.1985) then                                                 
-        tx = 0.                                                                 
-c if you deducted state and local income taxes while itemizing                  
-c on your federal return , you are required to add all or part of               
-c this amount                                                                   
-        if(c(26).gt.0.) then                                               
-          if(law.le.2017) then                                                  
-            tx = d(50)                                                       
-            xtot = c(24)                                                   
-            if(law.ge.1991.and.law.le.2017) then                                
-              if(c(2).gt.phas92.and.c(30).gt.0)                       
-     &        tx=d(50)-c(34)*d(50)/c(30)                        
-              tx = min(tx,xtot-c(3))                                       
-            endif                                                               
-          else                                                                  
-c 2018+ state tax addback if itemizing on federal return
-            fsded=c(3)
-            if(law.ge.2021) then
-               fsded=filing(mst,12550.,25100.,18800.,12550.)
-               xsded=filing(mst, 1700., 1350., 1700., 1700.)
-               fsded=fsded+xsded*d(9)
-            endif                        
-            exc1 = max(0.0d0,c(24)-fsded)                              
-            exc2 = max(0.0d0,10000.d0/sep-d(51)-d(54))                    
-            exc3 = min(exc1,exc2)                                               
-            tx = min(d(50),exc3)                                             
+c Keep the earlier itemization and phaseout rules through 1994.
+        if(law.lt.1995.and.c(26).gt.0d0) then
+          tx=d(50)
+          if(law.ge.1991) then
+            if(c(2).gt.phas92.and.c(30).gt.0)
+     &        tx=d(50)-c(34)*d(50)/c(30)
+            tx=min(tx,max(0d0,c(24)-c(177)))
           endif
-        endif                                                                   
-c Net gain on assets held two or more years has been allowed subtraction        
-c since 1990 : 14% in 1990, 29% in 1991-1994 and 44% since 1995                 
-c adding d(68) new by drf nov2025
-        dedgan = d(70)-d(88)
-        if(d(68).lt.0d0) then 
-           dedgan=max(0d0,dedgan-(-d(68)))
-        else
-           dedgan=max(0d0,dedgan) 
+c Option 49 kept this tax out of the federal deduction.
+          if(int(extnd(49)).eq.50) tx=0d0
         endif
-        if(law.eq.1990) then                                                    
-           dedgan = .14*dedgan                       
-        elseif(in(law,1991,1992)) then                               
-           dedgan = .29*dedgan               
-        elseif(in(law,1993,1994)) then          
-           dedgan = .29*max(0d0,d(70)-d(68)-d(88)-d(83))             
-        elseif(law.ge.1995) then                                               
-           dedgan = .44*dedgan              
-        endif       
-c Married filers claiming standard deduction in 2003                            
 c For 2003, this adjustment is necessary due to                                 
 c a federal law change not adopted by South Carolina                            
         add = 0.                                                                
@@ -340,21 +384,21 @@ c a federal law change not adopted by South Carolina
      &    then                                                                  
           add =  min(c(3),max(c(2)-c(83),0d0))                   
           add =  max(0.0d0,add-7950)/sep                                        
-          elseif(law.ge.2025) then 
-             if(mst.eq.4) then 
-                add=1125
-             else
-                add=750*d(7)
-             endif                                                                 
-        endif                                                                   
+        endif
 c       if(law.ge.2008.and.d(51).gt.0)add = min(500*d(7),d(51))        
 c SC Phase-out Adjustment                                                       
         adjust = 0.d0                                                           
-        if((law.ge.1987.and.law.le.2017).and.c(26).gt.0.d0) then           
-           xl4 = c(30)+c(68)*exem(law)
-           xl7 = c(24)+c(83)                                          
-           adjust =  max(0.0d0,xl4 - xl7)                                       
-        endif                   
+c The exemption is the federal year's, as in c(83). A federal year
+c without a phaseout has nothing to give back. South Carolina
+c refused the federal phaseouts from 2013 (Act 10 of 2013). The
+c code of 1987-90 adopted federal law from before they began.
+        ify=int(d(101))
+        if((in(law,1987,1990).or.in(law,2013,2017)).and.
+     &     in(ify,1991,2017).and.c(26).gt.0.d0) then
+           xl4 = c(30)+c(68)*exem(ify)
+           xl7 = c(24)+c(83)
+           adjust =  max(0.0d0,xl4 - xl7)
+        endif
 c 2018+ new SC DEPENDENT EXEMPTION (line w of the SC1040) ? $4,110              
 c is allowed for each eligible dependent.                                       
         exemp = 0.d0            
@@ -362,6 +406,22 @@ c is allowed for each eligible dependent.
         if(in(law,2003,2022)) child6x=child6(law)
         if(law.ge.2018) exemp = xmp(law)*(d(8)+depage5(d))
         taxinc=max(0.0d0,agi+tx-dedgan+add-exemp-adjust)
+c Keep the federal trial smooth below the itemization floor.
+        roundsc=dedgan.gt.0d0.or.(law.lt.1995.and.d(70).gt.0d0
+     &          .and.int(extnd(49)).ne.70)
+        if(law.eq.2016.and.wcent(taxinc-(c(2)-cleanfagi(d,c)),
+     &     d).gt.11720d0) roundsc=.true.
+        if(law.ge.1995.and.c(26).gt.0d0) roundsc=tx.gt.0d0
+        if(in(law,1991,1994).and.c(26).gt.0d0.and.tx.le.0d0)
+     &     roundsc=.false.
+        if(roundsc) then
+           base=max(0d0,taxinc-(c(2)-cleanfagi(d,c)))
+           if(int(extnd(88)).gt.0) then
+              taxinc=wdollar(base,d)
+           else
+              taxinc=wcent(base,d)
+           endif
+        endif
         if(law.eq.1985.or.law.eq.1986) then                                     
           if(mst.eq.1) then                                                     
            taxinc = max(0.0d0,taxinc - exs(law))                                
@@ -386,6 +446,12 @@ c is allowed for each eligible dependent.
         else if(law.ge.2022) then                                               
            call tminus(tab22(1,1,law),3,taxinc,statax,rt)
         endif        
+c Nudge only half-cent ties to avoid changing the federal trial.
+        if(roundsc) then
+           half=(aint(statax*100d0)+.5d0)/100d0
+           if(abs(statax-half).le.rndup(statax)-statax)
+     &      statax=rndup(statax)
+        endif
         taxbc=statax
 
 c CREDITS !!!                                                                   
@@ -446,7 +512,8 @@ c including a dependent's return. DOR raised the cap to $800.
       statax=statax-rebate
       return                             
       end                                                                       
-      subroutine sctax22(d,c,statax,law)  
+
+      subroutine sctax22(d,c,statax,law,tx,dedgan,stdobbb,legacy)
 c 2024 xyz from ~https://dor.sc.gov/forms-site/Forms/SC1040ES_2024.pdf~
 c xmp and earmax need updating for 2024
       implicit double precision (A-H,O-Z)                                       
@@ -462,6 +529,7 @@ c xmp and earmax need updating for 2024
       dimension eicr(2022:last),earmax(2022:last),                   
      & xmp(2022:last)                                                         
       double precision irales,keoles                                            
+      logical legacy,roundsc
       integer sep                               
       namelist/sc41/agi,pension,pent,pens,pendedt,pendeds,
      & pended,stdobbb,add,subtr,dedgan,exemp,age65x,ssben,
@@ -533,41 +601,6 @@ c deduction that person claims under (A), not the couple's total
         endif                                                                   
       endif 
  
-c if you deducted state and local income taxes while itemizing                  
-c on your federal return , you are required to add all or part of               
-c this amount                                                                   
-c 2018+ state tax addback if itemizing on federal return
-      fsded=c(3)
-      fsded=filing(mst,12550.,25100.,18800.,12550.)
-      xsded=filing(mst, 1700., 1350., 1700., 1700.)
-      fsded=fsded+xsded*d(9)
-      exc1 = max(0.0d0,c(24)-fsded)                              
-      exc2 = max(0.0d0,10000.d0/sep-d(51)-d(54))                    
-      exc3 = min(exc1,exc2)                                               
-      tx = min(d(50),exc3)        
-                                     
-c Difference in standard deduction from OBBB
-      if(law.ge.2025) then 
-         stdobbb=filing(mst,750.,1500.,1125.,750.)
-      else
-         stdobbb=0
-      endif
-c Net gain on assets held two or more years has been allowed subtraction        
-c since 1990 : 14% in 1990, 29% in 1991-1994 and 44% since 1995                 
-c adding d(68) new by drf nov2025
-      dedgan = d(70)-d(88)
-      if(d(68).lt.0d0) then 
-         dedgan=max(0d0,dedgan-(-d(68)))
-      else
-         dedgan=max(0d0,dedgan) 
-      endif
-      dedgan = .44*dedgan              
-
-c Married filers claiming standard deduction in 2003                            
-c For 2003, this adjustment is necessary due to                                 
-c a federal law change not adopted by South Carolina                            
-c 2018+ new SC DEPENDENT EXEMPTION (line w of the SC1040) ? $4,110              
-c is allowed for each eligible dependent.                                       
       exemp = 0.d0            
       child6x=child6a(law)*ndeplt(6,d)
       exemp = xmp(law)*d(8)        
@@ -583,7 +616,23 @@ c refund in federal income. Option 49 can leave it out of c(29).
       if(int(extnd(49)).eq.22) refund=0d0
       subtr=dedgan+exemp+child6x+age65x+pended+ssben+refund
       taxinc=max(0.0d0,c(29)+add-subtr)
+      roundsc=.not.legacy.and.(tx.gt.0d0.or.
+     &        (c(26).eq.0d0.and.dedgan.gt.0d0))
+      if(roundsc) then
+         base=max(0d0,taxinc-(c(2)-cleanfagi(d,c)))
+         if(int(extnd(88)).gt.0) then
+            taxinc=wdollar(base,d)
+         else
+            taxinc=wcent(base,d)
+         endif
+      endif
       call tminus(tab22(1,1,law),3,taxinc,statax,rt)
+c Nudge only half-cent ties to avoid changing the federal trial.
+      if(roundsc) then
+         half=(aint(statax*100d0)+.5d0)/100d0
+         if(abs(statax-half).le.rndup(statax)-statax)
+     &      statax=rndup(statax)
+      endif
       taxbc=statax
 
 c Credits

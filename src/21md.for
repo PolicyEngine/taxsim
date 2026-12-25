@@ -599,8 +599,13 @@ c A downward pension rate step can take either share below zero.
       agi = max(0.d0,agi-penexc)
 c Taxable Social Security                                                       
       if(law.ge.1985)agi = agi-c(79)
+c The exclusion to add back is the federal year's. With option 49 at
+c 14, which leaves interest out of the federal return, stay with the
+c state year's.
+      iexyr=int(d(101))
+      if(int(extnd(49)).eq.14) iexyr=law
       if(law.le.1986) agi = agi+.5*max(c(36)-10000.*txp,0.0d0)             
-     &                         +divexc(d,c,law)                         
+     &                         +divexc(d,c,iexyr)
       if(law.eq.1980)agi = agi-twn(d(14),0.0d0,200.*d(7))                 
       if(law.ge.1980.and.law.le.1986)agi=agi-min(c(25),50*d(7))         
 

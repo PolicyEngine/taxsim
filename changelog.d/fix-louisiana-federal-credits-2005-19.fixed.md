@@ -1,0 +1,1 @@
+Louisiana now allows a nonrefundable credit for certain federal credits taken in 2005 through 2019, including the credit for the elderly. The maximum is $25 through 2014 and $18 from 2015 through 2019.

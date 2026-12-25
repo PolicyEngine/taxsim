@@ -214,7 +214,7 @@ c  information in these, assign arbitrary fraction.
 c Wages and self-employment income belong to one spouse. Split the
 c rest evenly, because no input names its owner.
             call carejoint(d,int(d(101)),earnp,earns)
-c Option 49 left its input out of agi, but d still holds it.
+c Option 49 took this income out of agi. Take it out here too.
             i49=int(extnd(49))
             if(i49.eq.11) then
                earnp=earnp-d(85)
@@ -622,9 +622,19 @@ c S.L. 1985-656, sec. 12 tests income after exemptions. From 1988
 c S.L. 1987-1039 gives a couple one credit, on both incomes
 c together, and none if gross income is over $30,000.
 c Keep the earlier calculation for unresolved separate returns.
+c The law limits this credit to the tax less all other credits, so
+c work out child care first: G.S. 105-151.11, S.L. 1981-899.
+      chcr=0d0
+      if(law.ge.1981.and.law.le.1988) then
+c Through 1988 an eligible child was under 15. The exemption
+c split above can leave ch holding only one spouse's share.
+         ncare=min(2,numlt(13,d))
+         if(agevars) ncare=min(2,numlt(15,d))
+         chcr=.07d0*min(ncare*child(law),d(64))
+      endif
       if(law.ge.1986.and.law.le.1988.and.d(105).le.0d0) then
-        gross=wcent(agi,d)
-        if(int(extnd(88)).gt.0) gross=wdollar(agi,d)
+        gross=wcent(ncgross(agi),d)
+        if(int(extnd(88)).gt.0) gross=wdollar(ncgross(agi),d)
         if(law.eq.1988.and.sep.eq.1.and.gross.gt.30000d0) then
           continue
         else if(mst.ne.2) then
@@ -633,18 +643,22 @@ c Keep the earlier calculation for unresolved separate returns.
           credit = credit + lcred
         else if(law.eq.1988) then
           lcred=nclow(taxinc)
-c Half each, or all to the larger tax if that is worth as much.
-          hcred=min(.5d0*lcred,staxh)
-          wcred=min(.5d0*lcred,staxw)
-          if(min(lcred,max(staxh,staxw)).ge.hcred+wcred) then
-            hcred=0d0
-            wcred=0d0
-            if(staxh.ge.staxw) then
-              hcred=min(lcred,staxh)
-            else
-              wcred=min(lcred,staxw)
+c All to the larger tax, half each, or all to the smaller one.
+c Take the lowest tax left after child care, the first on a tie.
+          best=huge(best)
+          big=merge(1d0,0d0,staxh.ge.staxw)
+          do i=0,2
+            part=big+.5d0*i*(1d0-2d0*big)
+            hc=min(part*lcred,staxh)
+            wc=min((1d0-part)*lcred,staxw)
+            owed=staxh-hc+staxw-wc
+            owed=owed-min(chcr,max(staxh-hc,staxw-wc))
+            if(owed.lt.best-1d-9) then
+              best=owed
+              hcred=hc
+              wcred=wc
             endif
-          endif
+          enddo
           staxh=staxh-hcred
           staxw=staxw-wcred
           credit = credit + lcred
@@ -658,13 +672,7 @@ c Half each, or all to the larger tax if that is worth as much.
         endif                                                                   
       endif
 c G.S. 105-151.11. S.L. 1981-899 through repeal by 2013-316.
-      chcr=0d0
       if(law.ge.1981.and.law.le.1988) then
-c Through 1988 an eligible child was under 15. The exemption
-c split above can leave ch holding only one spouse's share.
-         ncare=min(2,numlt(13,d))
-         if(agevars) ncare=min(2,numlt(15,d))
-         chcr=.07d0*min(ncare*child(law),d(64))
          if(mst.eq.2) chcr=min(chcr,max(staxh,staxw))
       elseif(law.ge.1989.and.law.le.2013.and.c(176).gt.0d0) then
 c S.L. 1989-728 sec. 1.16 requires eligibility under IRC 21.
@@ -790,6 +798,21 @@ c Each spouse uses the same inclusive low-income credit bands.
       if(tested.le.10000d0) nclow=20d0
       if(tested.le.5000d0) nclow=25d0
       end function nclow
+
+      double precision function ncgross(income)
+c G.S. 105-141(a): gross income holds the income of a business and
+c the gains on property. A loss comes off later, so put it back.
+      double precision income,own(255)
+      own=d
+      i49=int(extnd(49))
+      if(i49.gt.0) own(i49)=0d0
+      if(i49.eq.11) own(85:86)=0d0
+      if(i49.eq.17) own(216)=0d0
+      own(17)=own(17)-own(216)
+      ncgross=income-sum(min(0d0,own([17,20,21,79,85,86])))
+     &   -sum(min(0d0,own(211:216)))
+     &   +max(0d0,own(68))+max(0d0,own(70))-c(6)
+      end function ncgross
       end subroutine nctax77
 
       subroutine nctax22(d,c,statax,law)

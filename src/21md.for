@@ -369,6 +369,7 @@ c apply the filing test before computing nonrefundable credits.
       implicit double precision(a-h,o-z)
       dimension d(255),c(255)
       logical mdmustfile
+      double precision mdbump,fd(255)
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       integer, parameter :: business(*)=(/17,211,214,212,215/)
@@ -421,6 +422,44 @@ c Both tests allow equality, in cents. SE tax has fractional cents.
       guideline=povertf(law,int(d(7)+d(8))-1)
       if(max(fagimd(d,c,law),ecents).le.guideline)
      &   ptcr=min(.05d0*earned,taxbc-eicno)
+      return
+
+c Form 502 Worksheet 13D. Match splitagi's age 55 allocation
+c so each spouse removes only benefits included in that share.
+      entry mdtwo(d,c,uided,puiex,suiex,care,pt,ps,two)
+      fed=c(2)-uided
+c Preserve the existing calculation outside these subtractions.
+      if(d(91).eq.0d0.and.pt+ps+care.eq.0d0.and.
+     &   d(20).eq.0d0.and.d(72).eq.0d0) then
+         call splitagi(fed,puiex,suiex,d,c,h,w)
+         two=max(0d0,min(h,w)-d(22)/2)
+         return
+      endif
+      fd=d
+      i=int(extnd(49))
+c nlaw restores excluded amounts before the state calculation.
+      if(i.eq.20.or.i.eq.72.or.i.eq.22) fd(i)=0d0
+      if(i.eq.11) fd(85:86)=0d0
+      if(i.eq.82) then
+         fd(82)=0d0
+         fd(180)=0d0
+      endif
+      if(i.eq.17) then
+         fd(17)=0d0
+         fd(216)=0d0
+      endif
+      if(i.eq.211.or.i.eq.212.or.i.eq.214.or.i.eq.215) fd(i)=0d0
+c The taxable benefit in c(2) cancels in full, including any
+c phase-in from the dividend. Remove just the dividend itself.
+      call splitagi(fed-mdbump(d),puiex,suiex,fd,c,h,w)
+      call penalloc(d,c(79),55,ht,wt)
+      shared=(fd(22)+care)/2
+      two=max(0d0,min(h-ht-pt,w-wt-ps)-shared)
+      if(extnd(88).gt.0d0) then
+         two=wdollar(two,d)
+      else
+         two=wcent(two,d)
+      endif
       end
 
 c Form 502 line 9 (Tax-General 10-208(e), 1978 Md. Ch. 42).
@@ -587,6 +626,10 @@ c         subw = penexc
 c      endif                                                                     
 
       retinc=d(20)+d(72)
+      if(mst.eq.2.and.law.ge.1993) then
+         if(int(extnd(49)).eq.20) retinc=d(72)
+         if(int(extnd(49)).eq.72) retinc=d(20)
+      endif
       call penalloc(d,retinc,59,pent,pens)
       call penalloc(d, d(91),65,ssit,ssis)
       if(d(205).lt.65) pent=0
@@ -637,15 +680,8 @@ c wages and net self-employment as personal service compensation.
           twoear=careearn(d)
         elseif(law.ge.1993) then
 c 1993 ch. 256 substitutes each spouse's modified Maryland AGI.
-          call splitagi(c(2)-uided,puiex,suiex,d,c,agih,agiw)
-          subtr = d(22) + penexc + chexp + c(79)
-          twoh = max(0.0d0,agih - .5*subtr)
-          twow = max(0.0d0,agiw - .5*subtr)
-          if(d(9).eq.1.and.penexc.gt.0)then
-            twoh = max(0.0d0,agih - .5*(d(22)+chexp+c(79))-subt)
-            twow = max(0.0d0,agiw - .5*(d(22)+chexp+c(79))-subs)
-          endif
-          if(agih*agiw.gt.0) twoear=min(twoh,twow)
+          call mdtwo(d,c,uided,puiex,suiex,chexp,subt,subs,
+     &               twoear)
         endif
         twoear=min(1200d0,twoear)
         if(in(law,1992,1994)) then
@@ -1065,7 +1101,11 @@ c Taxable refunds
       agi=max(0.d0,agi-chexp)
 
 c Pension exclusion - unsure about age limit
-      retinc=d(20)+d(72)                               
+      retinc=d(20)+d(72)
+      if(mst.eq.2) then
+         if(int(extnd(49)).eq.20) retinc=d(72)
+         if(int(extnd(49)).eq.72) retinc=d(20)
+      endif
       call penalloc(d,retinc,65,pent,pens)
       if(d(205).lt.65) pent=0
       if(d(206).lt.65) pens=0
@@ -1078,25 +1118,10 @@ c Pension exclusion - unsure about age limit
 c Taxable Social Security                                                       
       agi = agi-c(79)
 
-c two-income married couple subraction                                          
-      if (mst.eq.2.and.c(2).gt.0.d0) then                                  
-         twoear = 0.                                                             
-         call splitagi(agi,0d0,0d0,d,c,agih,agiw)
-         subtr = d(22) + penexc + chexp + c(79)                          
-         twoh = max(0.0d0,agih - .5*subtr)                                       
-         twow = max(0.0d0,agiw - .5*subtr)                                       
-         if(d(9).eq.1.and.penexc.gt.0)then                                    
-            twoh = max(0.0d0,agih - .5*(d(22)+chexp+c(79))-subt)          
-            twow = max(0.0d0,agiw - .5*(d(22)+chexp+c(79))-subs)          
-         endif 
-         twoear=min(1200d0,max(0d0,min(twoh,twow)))
-c        cinc=d(12)+d(14)+max(0d0,d(17))+max(0d0,d(213))+c(79)
-c        cinc=cinc+max(0d0,c(6))
-c        twoh=d(85)+d(211)+d(212)+.5*cinc+x(35)
-c        twow=d(86)+d(214)+d(215)+.5*cinc+x(36)
-c        if(twoh*twow.gt.0) then                                 
-c           twoear = min(1200d0,twoh,twow)
-c        endif
+c Worksheet 13D starts with federal income before subtractions.
+      if (mst.eq.2.and.c(2).gt.0.d0) then
+        call mdtwo(d,c,0d0,0d0,0d0,chexp,subt,subs,twoear)
+        twoear=min(1200d0,twoear)
         agi = max(0.0d0,agi-twoear)
       endif
       agi = agi-xjobs(d,law)

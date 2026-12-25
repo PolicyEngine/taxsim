@@ -147,7 +147,8 @@ c Before 1989 NC omits benefits, including any marker effect.
       if(law.le.1988)agi=agi+d(62)+c(235)
 c Social Security Benefits are not taxable in NC                                
       if(law.ge.1984)agi=agi-c(79)                                         
-      if(law.le.1986) then                                                      
+      if(law.le.1988) then                                                      
+c North Carolina taxes what the federal law to 1986 leaves out.
 c Federal 1981 pooled interest and dividends, even under option 79.
 c With option 49 at 14, interest stays out of NC income: 1980's rule
 c restores dividends alone.
@@ -816,7 +817,7 @@ c the gains on property. A loss comes off later, so put it back.
       own(17)=own(17)-own(216)
       ncgross=income-sum(min(0d0,own([17,20,21,79,85,86])))
      &   -sum(min(0d0,own(211:216)))
-     &   +max(0d0,own(68))+max(0d0,own(70))-c(6)
+     &   +max(0d0,own(68))+max(0d0,own(70))-max(c(5),c(6))
       end function ncgross
       end subroutine nctax77
 

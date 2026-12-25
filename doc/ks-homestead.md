@@ -18,6 +18,12 @@ the federal return to qualify the household. Option 49 with value 8
 removes those exemptions. With only `depx`, the food credit and the
 homestead calculation assume that the dependents are children.
 
+From 2002 a filer claimed by someone else has no Kansas exemptions, so
+no food credit. In 2024 the filer keeps the exemption of $9,160 and
+one $125 credit if at least 55 all year or blind, but enters no
+dependents. The K-40 booklets of 1998-2001 weren't found. In those
+years the dependents still count, as they do on the federal return.
+
 Option 49 with value 51 omits property tax from the property refunds
 from 1998.
 

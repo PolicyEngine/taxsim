@@ -441,9 +441,18 @@ c  Grocery credit
             gcred=(d78)*20+d(9)*15
          else if(law.gt.2007) then
             gcred = d78*gr(law)
-            if(taxinc.le.1000.and.law.le.2014) then
-               if(law.le.2013)gcred = gcred + d78*20
-               if(law.eq.2014)gcred = gcred + d78*10
+c Idaho excludes the artificial dividend and includes the limit.
+            if(law.le.2014) then
+               groceryinc=taxinc-agimill(iyr)
+               if(int(extnd(88)).gt.0) then
+                  groceryinc=wdollar(groceryinc,d)
+               else
+                  groceryinc=wcent(groceryinc,d)
+               endif
+               if(groceryinc.le.1000d0) then
+                  if(law.le.2013)gcred = gcred + d78*20
+                  if(law.eq.2014)gcred = gcred + d78*10
+               endif
             endif
             if(law.le.2024) gcred = gcred + d(9)*20
             if(in(law,2012,2016)) then

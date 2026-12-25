@@ -20,7 +20,8 @@
       dimension tabend(5,2003:2020),top98(3),tax98(0:42,3)
       dimension aif92(1992:2016),pcr(1987:2022),pcrcg(1999:last)                
       integer sep
-      logical spec65,giveup,widow,older
+      logical spec65,giveup,widow,older,nonp
+      dimension pay(2),tot(2)
       logical isexe,agevars,depvars,ispuf
       common/comexe/isexe,agevars,depvars,ispuf
       common/xcom/x(55)
@@ -238,9 +239,10 @@ c taxed unemployment pay in 2018-19 and no sui column: TAXSIM splits
 c it in halves, and whether it is the primary's is open (#518). The
 c household's ui, above pui plus sui, is no spouse's either. So do
 c couples of 1998-2002 with nonprop. It may be pay, other income, a
-c loss or an adjustment, and the credit depends on which. Test
-c the inputs without the cent that mtr adds, so that a return and
-c its marginal pass agree.
+c loss or an adjustment, and the credit depends on which. Other
+c filers with nonprop keep only the older credit (nonp). Test the
+c inputs without the cent that mtr adds, so that a return and its
+c marginal pass agree.
       older=(mst.eq.2.and.law.le.1997).or.(widow.and.law.le.2002)
       other=d(21)
       unemp=d(82)
@@ -255,6 +257,7 @@ c its marginal pass agree.
       if(mst.eq.2.and.in(law,2018,2019).and.unemp.gt.0d0.and.
      &   (.not.uisplit.or.x(21).gt.x(35)+x(36)+.005d0)) older=.true.
       if(mst.eq.2.and.in(law,1998,2002).and.other.ne.0d0) older=.true.
+      nonp=other.ne.0d0
       if(giveup.and.older) return
       ided = int(d(4))                                                       
 c A rejected federal request must not force the itemizer rate
@@ -732,7 +735,54 @@ c 1998 - 2002 Working Taxpayer Credit
            winc = d(11)+d(21)+d(17)                                    
            if(winc.gt.400.) work = min(50.0d0,.00125*winc)                      
         endif                                                                   
-      endif                                                                     
+c Ark. Code 26-51-510, as Act 1724 of 2003 prints it. Each spouse
+c is a taxpayer with an own credit, on own wages and net business
+c income up to $40,000. A business loss doesn't reduce the wages.
+c But "in no event shall the credit exceed" the credit on the
+c taxpayer's total income. It "may not be taken if the taxpayer
+c claims" the pension exemption. That ends the credit of the spouse
+c who claims it, and not the other's. The act doesn't ask for $400.
+c The older code does, and that stays. A separate return leaves out
+c the other spouse's income, so it keeps the older credit above.
+        if(sep.eq.1.and..not.(older.or.nonp)) then
+c Total income is before the adjustments that agi takes.
+           back=2d0*d(26)+d(124)+d(62)+c(14)-armill(d)
+           pay(1)=0d0
+           pay(2)=0d0
+           if(mst.eq.2.and.agi.gt.0) then
+              if(penh.le.0d0)
+     &           pay(1)=d(85)+max(0d0,d(17)-d(216)+d(211)+d(212))
+              if(penw.le.0d0)
+     &           pay(2)=d(86)+max(0d0,d(216)+d(214)+d(215))
+              tot(1)=agih+.5d0*back
+              tot(2)=agiw+.5d0*back
+           else                                                                 
+              if(penexc.le.0d0)
+     &           pay(1)=d(11)+max(0d0,d(17)+d(211)+d(212))
+              tot(1)=agi+back
+              tot(2)=0d0
+           endif                                                                
+c The credit is each taxpayer's own, so the cap is the credit on his
+c or her own total income. On a joint return the act doesn't say in
+c so many words that the other's loss stays out of it (#1199).
+           cap=0d0
+           do i=1,2
+              earned=min(pay(i),tot(i))
+              if(wcent(earned,d).gt.400d0)
+     &           cap=cap+min(50d0,.00125d0*earned)
+           enddo
+c 4% of social security tax, not 2%, with gross income within
+c $11,400 or $16,200, the couple's together. Gross income leaves out
+c Social Security, unemployment pay and the exempt part of a pension
+c (2002 booklet, sections 8 and J).
+           gross=agi+back
+           if(c(6).gt.0) gross=gross+max(0d0,d(68)+d(70)-capgn)
+           top=16200d0
+           if(mst.eq.1) top=11400d0
+           work=cap
+           if(wcent(gross,d).le.top) work=2*cap
+        endif                                                                   
+      endif
 c Compare the regular tax less the credit. staxbc is the tax before
 c it, so keep the part used.
       used=min(work,statax)

@@ -1,0 +1,1 @@
+Colorado, 2021-2023: high business income within a cent of an income limit is again tested without the self-employment tax adjustment. A single filer just over $500,000 in 2023 paid $4,278 too little.

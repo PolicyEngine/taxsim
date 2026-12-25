@@ -1,0 +1,10 @@
+taxsimid,year,state,mstat,page,depx,pensions,idtl
+# Kansas food credit with depx and no ages: every dependent counts as a child (README).
+# 1. 2015, head of household, 40: 30000 - 5500 - 4 x 2250 = 15500. 405 + .046 x 500 = 428, less 3 x 125 = 53.
+1,2015,17,1,40,2,30000,2
+# 2. The same in 2016, less 375.
+2,2016,17,1,40,2,30000,2
+# 3. 2020, separate, 40: 30000 - 4000 - 3 x 2250 = 19250. 465 + .0525 x 4250 = 688.13, less 375 = 313.13.
+3,2020,17,6,40,2,30000,2
+# 4. No dependent and under 55: no credit. 30000 - 3000 - 2250 = 24750. 405 + .046 x 9750 = 853.50.
+4,2015,17,1,40,0,30000,2

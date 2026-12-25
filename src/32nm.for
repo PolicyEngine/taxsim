@@ -467,9 +467,9 @@ c NM itemized deductions
       xitded = 0.
 c A dependent is one filer for the age or blindness test.
       nold = int(min(d(10)+d(9),max(1d0,d(7))))
-c PIT-1 line 8 takes the federal amount. SB 10 (2010 special
+c PIT-1 (1996), line 11 takes the federal amount. SB 10 (2010 special
 c session), sections 7 and 14, starts the exclusion in 2010.
-      if(in(law,1997,2009).and.c(26).gt.0) then
+      if(in(law,1996,2009).and.c(26).gt.0) then
          xitded = c(24)
       elseif(c(26).gt.0) then
 c        calculate federal standard deduction amount

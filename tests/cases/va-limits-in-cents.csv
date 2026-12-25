@@ -206,7 +206,7 @@ taxsimid,year,state,mstat,page,sage,depx,age1,age2,age3,age4,age5,pwages,swages,
 176,2000,47,1,65,0,4,8,10,12,0,0,19331.61,0,504,0,2,49,12
 177,2000,47,1,65,0,4,8,10,12,0,0,19331.61,0,504,0,2,88,1
 # 2024, surviving spouse, 66, four dependents of 30. $25,950 leaves no tax with the deduction.
-# With option 88 a tie lasts up to $25,950.49. Without the deduction $510, covered by $1,500.
+# With option 88 a tie lasts up to $25,950.49, where 2% of 49 cents is $0.01. Without the deduction $510, covered by $1,500.
 178,2024,47,5,66,0,4,30,30,30,30,0,25950,0,0,0,2,0,0
 179,2024,47,5,66,0,4,30,30,30,30,0,25950.01,0,0,0,2,0,0
 180,2024,47,5,66,0,4,30,30,30,30,0,25950,0,0,0,2,88,1
@@ -229,3 +229,7 @@ taxsimid,year,state,mstat,page,sage,depx,age1,age2,age3,age4,age5,pwages,swages,
 191,2024,47,1,63,0,0,0,0,0,0,0,30000.49,0,0,0,2,88,1
 # 2008. Virginia takes $0 either way, so the federal itemized return with the larger recovery rebate wins.
 192,2008,47,3,65,0,5,8,8,8,8,8,24772,0,0,0,2,0,0
+# 2024, 63, one child of 8, no age deduction. Option 88 leaves Virginia on the federal credit for income in cents.
+# $22,040.49: $11,680.49 taxed, $454.02 less 20% x $2,253 is $3.42. A cent more: $3.43.
+193,2024,47,1,63,0,1,8,0,0,0,0,6649.5,0,0,15390.99,2,88,1
+194,2024,47,1,63,0,1,8,0,0,0,0,6649.51,0,0,15390.99,2,88,1

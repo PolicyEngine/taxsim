@@ -492,6 +492,7 @@ c keep the lower tax. On a tie the filer keeps the deduction. Compare
 c on Virginia income as the return shows it, without TAXSIM's $.001
 c dividend. One cent of income is then at least $.0002 of tax. The
 c return without the deduction takes the federal credit from vaeic.
+c A filer with neither relief has nothing to choose.
       subroutine vapick(d,c,statax,law,lawyr,itemize,tscale,divinc)
       implicit double precision(a-h,o-z)
       dimension d(255),c(255),form(255)
@@ -499,9 +500,14 @@ c return without the deduction takes the federal credit from vaeic.
       waive=.false.
       claimed=0d0
       given=1d0
+      bare=huge(1d0)
+      relief=0d0
       eic=c(59)
-      if(law.ge.2000.and.(max(d(205),d(206)).ge.62d0.or.
-     &   d(9)+d(10).gt.0d0)) then
+      if(law.ge.2000) then
+         call vaageded(d,law,c(2)-c(79),c(84),0d0,eldt,elds,adj)
+         relief=eldt+elds+d(9)+d(10)
+      endif
+      if(relief.gt.0d0) then
          vagi=c(2)-c(78)-c(79)-d(22)
          change=vaform(vagi-divinc,law,d)-vagi
          form=c
@@ -513,12 +519,20 @@ c return without the deduction takes the federal credit from vaeic.
          call vaboth(d,form,given,law,lawyr,itemize,tscale,0d0,.true.)
          waive=given.lt.claimed-5d-5
          if(waive) c(59)=form(59)
+c If both ways cost nothing, the dividend must not move the federal
+c election. Work the tax out without it. Less than $.0001 is nothing.
+         if(max(abs(given),abs(claimed)).le.5d-5) then
+            form=c
+            form(2)=c(2)-divinc
+            form(4)=c(4)-divinc
+            call vaboth(d,form,bare,law,lawyr,itemize,tscale,0d0,
+     &                  .false.)
+            if(bare.lt.1d-4) bare=0d0
+         endif
       endif
       call vaboth(d,c,statax,law,lawyr,itemize,tscale,divinc,waive)
       c(59)=eic
-c If both ways cost nothing, the dividend must not move the federal
-c election.
-      if(max(abs(given),abs(claimed)).le.5d-5) statax=min(statax,0d0)
+      statax=min(statax,bare)
       end
 
       subroutine vaboth(d,c,statax,law,lawyr,itemize,tscale,divinc,

@@ -211,7 +211,8 @@ calculation (`va89tax`) still compares unrounded income with the threshold.
 With option 88 a filer who gives up the age deduction for the earned income
 credit gets Virginia's share of the federal credit for income in whole dollars
 (`vaeic`). TAXSIM's federal credit reads the $50 table on income in cents, and
-Virginia's credit for other filers follows it.
+Virginia's credit for other filers follows it. So does this one with federal
+years before 2002 (option 79) and with earnings under one dollar.
 
 Schedule A midpoints and zero-bracket elections use
 64 times double precision epsilon times the sum of absolute amounts

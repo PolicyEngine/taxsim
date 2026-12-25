@@ -230,6 +230,9 @@ c Take out only the state income tax that the cap let in.
          own=max(0d0,own-max(0d0,c(217)-c(215)))
          xitded=c(30)-own-c(235)
          if(law.le.2017) xitded=max(0d0,xitded)
+c Law79 leaves all gifts of nonitemizers out of c(30) in 1982-86.
+         if(law.le.1984.and.c(26).eq.0d0.and.in(iy,1982,1986))
+     &      xitded=xitded+giftded(d,c)
       else
          sttax = min(10000.d0/sep,d(51)+d(50)+d(54))                   
          allowed = min(10000.d0/sep,d(51)+d(50)+d(54))                   

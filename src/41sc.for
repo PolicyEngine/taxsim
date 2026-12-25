@@ -414,6 +414,10 @@ c Keep the federal trial smooth below the itemization floor.
         if(law.ge.1995.and.c(26).gt.0d0) roundsc=tx.gt.0d0
         if(in(law,1991,1994).and.c(26).gt.0d0.and.tx.le.0d0)
      &     roundsc=.false.
+c Leave the trial smooth when state tax can lower its own base.
+        if(law.ge.1987.and.int(extnd(88)).gt.0.and.
+     &     (c(26).eq.0d0.or.tx.gt.0d0.or.(law.lt.2018.and.
+     &      int(extnd(49)).eq.50))) roundsc=.true.
         if(roundsc) then
            base=max(0d0,taxinc-(c(2)-cleanfagi(d,c)))
            if(int(extnd(88)).gt.0) then
@@ -529,7 +533,7 @@ c xmp and earmax need updating for 2024
       dimension eicr(2022:last),earmax(2022:last),                   
      & xmp(2022:last)                                                         
       double precision irales,keoles                                            
-      logical legacy,roundsc
+      logical legacy,roundsc,formsc
       integer sep                               
       namelist/sc41/agi,pension,pent,pens,pendedt,pendeds,
      & pended,stdobbb,add,subtr,dedgan,exemp,age65x,ssben,
@@ -618,10 +622,25 @@ c refund in federal income. Option 49 can leave it out of c(29).
       taxinc=max(0.0d0,c(29)+add-subtr)
       roundsc=.not.legacy.and.(tx.gt.0d0.or.
      &        (c(26).eq.0d0.and.dedgan.gt.0d0))
-      if(roundsc) then
+c From 2018 property alone can fill the federal SALT cap.
+      formsc=.false.
+      if(.not.legacy.and.int(extnd(88)).gt.0) then
+         prop=0d0
+         if(int(d(101)).ge.2018) then
+            if(int(extnd(49)).ne.51) prop=d(51)
+            if(int(extnd(49)).ne.54) prop=prop+d(54)
+         endif
+         formsc=c(26).eq.0d0.or.c(215).le.prop
+      endif
+      if(roundsc.or.formsc) then
          base=max(0d0,taxinc-(c(2)-cleanfagi(d,c)))
          if(int(extnd(88)).gt.0) then
-            taxinc=wdollar(base,d)
+            whole=wdollar(base,d)
+c Keep the prior result where the second bracket gives
+c negative tax and the credit calculation reverses its sign.
+            if(whole.lt.tab22(1,1,law).or.whole*tab22(2,2,law)
+     &         .ge.100d0*tab22(3,2,law)) roundsc=.true.
+            if(roundsc) taxinc=whole
          else
             taxinc=wcent(base,d)
          endif

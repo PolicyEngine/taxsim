@@ -237,12 +237,28 @@ c Retirement Income Exclusion
 c Other income up to the unused cap, 54A:6-15(a); NJ-1040 Worksheet D
       if(max(d(205),d(206)).ge.62d0) then
          pension=d(20)+d(72)
-         penex=min(penmax,pension)
+         eligible=pension
+c From 2017 only the qualifying spouse's pension counts.
+         if(law.ge.2017.and.mst.eq.2.and.pension.gt.0d0.and.
+     &      min(d(205),d(206)).ge.55d0.and.
+     &      min(d(205),d(206)).lt.62d0) then
+            call penalloc(d,pension,55,pent,pens)
+            eligible=pent
+            if(d(205).lt.62d0) eligible=pens
+            if(int(extnd(88)).gt.0) then
+               eligible=wdollar(eligible,d)
+            else
+               eligible=wcent(eligible,d)
+            endif
+         endif
+         penex=min(penmax,eligible)
          unused=max(0d0,penmax-penex)
 c Worksheet D counts the same S share as gross income.
          earned=wcent(wages+max(0d0,d17)+max(0d0,scorp),d)
 c Only income not already excluded; NJ-1040 line 29 is not negative
          agip=max(0d0,agi-penex)
+c Keep the younger spouse's pension out of Worksheet D.
+         if(eligible.lt.pension) agip=max(0d0,agi-pension)
          if(earned.le.3000d0) then
            retoth=min(unused,agip)
          endif

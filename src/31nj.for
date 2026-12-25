@@ -208,6 +208,18 @@ c Only the smoothed default share can pass the cap.
 c Line 28a: lesser of line 20a and line B (the cap), 54A:6-10(b)(1).
 c Only the pension of a spouse aged 62 or older counts.
          x2=min(frac*(pent+pens),x1)
+         other=agi-x2
+c A split pension cannot qualify again as other income.
+         if(mst.eq.2.and.pension.gt.0d0.and.
+     &      min(d(205),d(206)).ge.55d0.and.
+     &      min(d(205),d(206)).lt.62d0) then
+            other=agi-pension
+            if(int(extnd(88)).gt.0) then
+               x2=wdollar(x2,d)
+            else
+               x2=wcent(x2,d)
+            endif
+         endif
          x3=x1-x2
          if(bandagi.lt.150000) then 
             penex=x2
@@ -224,7 +236,7 @@ c income, each at least zero, in whole cents. Rent doesn't count.
                retoth=0
             else
 c Only income not already excluded; NJ-1040 line 29 is not negative
-               retoth=min(x3,max(0d0,agi-penex))
+               retoth=min(x3,max(0d0,other))
             endif
          else
             retoth=0

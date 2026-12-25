@@ -378,7 +378,10 @@ c Vermont also pays its own percentage of the federal EIC.
 c If c2>$150k, enter the amount that is higher:    
 c 1) 3% of c(2) or                        
 c 2) tax calculated on Vermont Taxable Income applicable rate sch       
-      if(law.ge.2018.and.c(2).gt.150000.d0) then
+c 32 V.S.A. 5822(a)(6): "exceeds $150,000.00". Compare whole cents
+c without the $.001 dividend.
+      if(law.ge.2018.and.
+     &   wcent(cleanfagi(d,c),d).gt.150000.d0) then
          amt=max(0d0,.03*c(2)-statax)
          statax=statax+amt
       endif               
@@ -571,8 +574,8 @@ c absorbs roundoff without lifting income truly under a tie.
                       vtss=.062d0*min(vtwage,ssmax(law))
                       vtmed=.0145d0*vtwage
                       vtcent=vtcent-vtss-vtmed+
-     &                   (anint(vtss*100d0+1d-6)+
-     &                    anint(vtmed*100d0+1d-6))/100d0
+     &                   (anint(100d0*rndup(vtss))+
+     &                    anint(100d0*rndup(vtmed)))/100d0
    15              continue
                    vthyc=anint((vthy-vtcent)*100d0+1d-7)/100d0
                    if(vthyc.le.47000.d0) then
@@ -607,8 +610,12 @@ c From 2001 apply the nonrefundable credit under 32 VSA 5822(d).
 c The refundable alternative under 5828c starts in 2003.
       chcr=0d0
       chcref=0d0
-      if(law.ge.2003.and.((mst.eq.2.and.c(2).le.39999.d0).or.
-     &     (mst.ne.2.and.c(2).le.29999.d0))) then
+c Until 2022 it needs federal AGI "less than $30,000.00 (or
+c $40,000.00 for married, filing jointly)". Compare whole cents
+c without the $.001 dividend.
+      carelim=30000d0
+      if(mst.eq.2) carelim=40000d0
+      if(law.ge.2003.and.wcent(cleanfagi(d,c),d).lt.carelim) then
          chcref=.5d0*c(53)
       else if(law.ge.2001) then
          chcr=.24d0*c(53)
@@ -798,7 +805,9 @@ c The IN-112 child credit precedes the medical adjustment.
 c If c2>$150k, enter the amount that is higher:    
 c 1) 3% of c(2) or                        
 c 2) tax calculated on Vermont Taxable Income applicable rate sch       
-      if(c(2).gt.150000.d0) then
+c 32 V.S.A. 5822(a)(6): "exceeds $150,000.00". Compare whole cents
+c without the $.001 dividend.
+      if(wcent(cleanfagi(d,c),d).gt.wcent(150000d0,d)) then
          amt=max(0d0,.03*c(2)-statax)
          statax=statax+amt
       endif               

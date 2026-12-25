@@ -368,8 +368,9 @@ c apply the filing test before computing nonrefundable credits.
       subroutine mdworksheets(d,c,law,sub,taxbc,eicno,eicref,ptcr)
       implicit double precision(a-h,o-z)
       dimension d(255),c(255)
-      logical mdmustfile
-      double precision mdbump,fd(255)
+      logical mdmustfile,uisplit
+      double precision mdbump,mdflate,fd(255)
+      common/uisplitc/uisplit
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       integer, parameter :: business(*)=(/17,211,214,212,215/)
@@ -431,6 +432,15 @@ c so each spouse removes only benefits included in that share.
       fd=d
       uit=puiex
       uis=suiex
+c Unless Maryland takes off all the benefits, each recipient has
+c the federal exclusion of 2009 or 2020 (IRC 85(c)).
+      iyr=int(d(101))
+      if(uisplit.and.(iyr.eq.2009.or.iyr.eq.2020).and.
+     &   uit+uis.eq.0d0.and.d(82)-c(78).ge..005d0) then
+         uilim=merge(2400d0,10200d0,iyr.eq.2009)/mdflate(d)
+         uit=min(uilim,d(82)-d(180))
+         uis=min(uilim,d(180))
+      endif
       i=int(extnd(49))
 c nlaw restores excluded amounts before the state calculation.
       if(i.eq.20.or.i.eq.72.or.i.eq.22) fd(i)=0d0
@@ -446,7 +456,18 @@ c The benefits aren't in c(2), so there are none to take off.
          fd(17)=0d0
          fd(216)=0d0
       endif
-      if(i.eq.211.or.i.eq.212.or.i.eq.214.or.i.eq.215) fd(i)=0d0
+      if(i.ge.211.and.i.le.215.or.i.ge.74.and.i.le.79) fd(i)=0d0
+c Form 461 (2021+) adds back a business loss above the limit. The
+c spouses get it by their own losses, and halve Schedule E's part.
+      if(c(226).gt.0d0) then
+         blosst=max(0d0,fd(216)-fd(17))+sum(max(0d0,-fd(211:212)))
+         blosss=max(0d0,-fd(216))+sum(max(0d0,-fd(214:215)))
+         bloss=blosst+blosss+sum(max(0d0,-fd(74:79)))
+     &        +max(0d0,-fd(213))
+         addback=c(226)/max(c(226),bloss)
+         uit=uit-addback*blosst
+         uis=uis-addback*blosss
+      endif
 c The taxable benefit in c(2) cancels in full, including any
 c phase-in from the dividend. Remove just the dividend itself.
       call splitagi(fed-mdbump(d),uit,uis,fd,c,h,w)

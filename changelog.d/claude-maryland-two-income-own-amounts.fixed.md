@@ -1,0 +1,1 @@
+Maryland's two-income subtraction now takes the unemployment benefits that federal law left untaxed in 2009 and 2020 off the spouse who received them, when the input has a `sui` column, instead of half off each spouse. From 2021, a business loss above the federal limit is added back to the spouse who has the loss. Both change couples in which one spouse has little income.

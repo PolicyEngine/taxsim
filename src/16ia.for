@@ -728,14 +728,20 @@ c tax reduction.
          if(int(d(205)).ge.65) threshold = 24.d3
          statax = min(max(0.d0,xmodinc-threshold),statax)
       endif
-c Test clean federal income in cents before refundable credits.
+c Test Iowa income in cents before refundable credits. Leave out
+c the .001 dividend. Add the 2009 unemployment pay Iowa taxed.
       if(statax.gt.0.and.law.ge.1992) then
-         fedinc=wcent(cleanfagi(d,c),d)
-         if(mst.eq.1.and..not.dependent.and.fedinc.le.exy(law,1))
+         fedinc=cleanfagi(d,c)
+         if(law.eq.2009) fedinc=fedinc+(d(82)-c(78))
+         fedinc=wcent(fedinc,d)
+         if(mst.eq.1.and.d(105).le.0d0.and.fedinc.le.exy(law,1))
      &      statax=0d0
          if(mst.gt.1.and.fedinc.le.exy(law,2)) statax=0d0
       endif
       if(law.ge.2007) statax = statax - earncr - chcr
+c Claimed dependents before 2018 keep the older test for now.
+      if(statax.gt.0.and.in(law,1992,2017).and.d(105).gt.0d0.and.
+     &   mst.eq.1.and.c(2).le.exy(law,1)) statax=0d0
       credit=taxbc+amt-statax
       return                                                                    
       end                                                                       

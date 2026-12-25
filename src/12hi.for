@@ -589,10 +589,11 @@ c 25% to 15% (Act 322). Option 88 takes whole points.
       else if(in(law,2008,2015)) then
          crate=.01*max(15.0d0,25.-max((agi-22000.)/2000.,0.0d0))
       else if(law.ge.2016) then
-         if(agi.le.25.d3) then
+c Act 235 (2016) includes the top cent of each band.
+         if(cents.le.25.d3) then
             crate = 0.25d0
-         else if(agi.le.50.d3) then
-            steps = ceiling((agi-25.d3)/5.d3)
+         else if(cents.le.50.d3) then
+            steps = ceiling((cents-25.d3)/5.d3)
             crate = 0.25d0 - steps*0.01d0
          else
             crate = 0.15d0
@@ -1044,10 +1045,12 @@ c The Hawaii capital gains tax on real estate is 7.25%
 c CREDITS                                                                     
 c Schedule X lines 22-25 use Hawaii's higher expense limit.
       cexp=min(c(254),10000d0*min(2,ndeplt(13,d)))
+c Above the existing $25,000 allowance, use inclusive cents.
+      cents=wcent(agi-agimill(int(d(101)))/flate,d)
       if(agi.le.25.d3+.1) then
          crate = 0.25d0
-      else if(agi.le.50.d3) then
-         steps = ceiling((agi-25.d3)/5.d3)
+      else if(cents.le.50.d3) then
+         steps = ceiling((cents-25.d3)/5.d3)
          crate = 0.25d0 - steps*0.01d0
       else
          crate = 0.15d0

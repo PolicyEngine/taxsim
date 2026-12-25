@@ -148,7 +148,7 @@ c     kghlim=min(retlim,7500.0d0)*d(7)
       if(lawyr.ge.1975) then                                                    
         iramax=3000.d0/sepret                                                   
         busnet=max(0.0d0,bus-keogh)                                             
-        iralim=min(d(11)+busnet,iramax)                                      
+        iralim=max(0d0,min(d(11)+busnet,iramax))
         ira=min(d(29),iralim)                                                
       endif                                                                     
 c Income before the disability exclusion. The section 105(d)

@@ -386,6 +386,8 @@ c 2015-2017 Exemption phaseout
       endif                    
 c  Taxable Income                                                               
       taxinc=max(0.0d0,agi-deduc-exemp)                                         
+c The cut to 9% planned for 2004 came in 2005. The 2004 D-40
+c booklet, page 11, has 9.3% (DC Code 47-1806.03(a)(5) and (6)).
       if(law.le.1986) then                                                      
         call look(tab77,taxinc,10,n,statax,1.0d0,0.0d0,rt,d)                 
       else if(law.eq.1987) then                                                 
@@ -394,9 +396,9 @@ c  Taxable Income
         call look(tab88,taxinc,3,n,statax,1.0d0,0.0d0,rt,d)                  
       else if(law.eq.2000) then                                                 
         call look(tab00,taxinc,3,n,statax,1.0d0,0.0d0,rt,d)                  
-      else if(law.ge.2001.and.law.le.2003) then
+      else if(law.ge.2001.and.law.le.2004) then
         call look(tab01,taxinc,3,n,statax,1.0d0,0.0d0,rt,d)                  
-      else if(law.ge.2004.and.law.le.2005) then
+      else if(law.eq.2005) then
         call look(tab05,taxinc,3,n,statax,1.0d0,0.0d0,rt,d)                  
       else if(law.eq.2006) then                                                 
         call look(tab06,taxinc,3,n,statax,1.0d0,0.0d0,rt,d)                  
@@ -606,9 +608,9 @@ c The credit uses a different income. Keep the filer's bracket.
         call look(tab88,c(3)-stded,3,n,ycr,1.0d00,-d(2),rt,d)        
        else if(law.eq.2000) then
         call look(tab00,c(3)-stded,3,n,ycr,1.0d00,-d(2),rt,d)        
-       else if(law.ge.2001.and.law.le.2003) then
+       else if(law.ge.2001.and.law.le.2004) then
         call look(tab01,c(3)-stded,3,n,ycr,1.0d0,-d(2),rt,d)         
-       else if(law.ge.2004.and.law.le.2005) then
+       else if(law.eq.2005) then
         call look(tab05,c(3)-stded,3,n,ycr,1.0d0,-d(2),rt,d)         
        else if(law.eq.2006) then                                                
         call look(tab06,c(3)-stded,3,n,ycr,1.0d0,-d(2),rt,d)         
@@ -730,10 +732,10 @@ c credit to that amount (#361).
       else if(law.eq.2000) then                                                 
             call look2(tab00,taxyh,3,n,taxh,1.0d0,0.0d0,rth,d)
             call look2(tab00,taxyw,3,n,taxw,1.0d0,0.0d0,rtw,d)
-      else if(law.ge.2001.and.law.le.2003) then
+      else if(law.ge.2001.and.law.le.2004) then
             call look2(tab01,taxyh,3,n,taxh,1.0d0,0.0d0,rth,d)
             call look2(tab01,taxyw,3,n,taxw,1.0d0,0.0d0,rtw,d)
-      else if(law.ge.2004.and.law.le.2005) then
+      else if(law.eq.2005) then
             call look2(tab05,taxyh,3,n,taxh,1.0d0,0.0d0,rth,d)
             call look2(tab05,taxyw,3,n,taxw,1.0d0,0.0d0,rtw,d)
       else if(law.eq.2006) then                                                 

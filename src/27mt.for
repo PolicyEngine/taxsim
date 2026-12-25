@@ -929,13 +929,15 @@ c Form 2 Schedule I, Part I, line 10 (2024) or 8 (2025).
 c Use cents for the bracket, but keep the tax continuous within
 c it for the federal and state deduction iteration.
       gaina=max(0d0,d(70))
+c An excluded gain is already out of federal income.
+      if(i49.eq.70) gaina=0d0
       gainb=min(taxinc,gaina)
       ordinc=taxinc-gainb
       cents=wcent(ordinc,d)
       call tminus(tab(1,1,mst,law),2,cents,taxord,rt)
       taxord=taxord+rt*(ordinc-cents)
       cgtax=0d0
-      if(d(70).gt.0) then
+      if(gaina.gt.0d0) then
          line1=taxinc
          brk1=cgthres(mst,law)
          cg3=min(gainb,max(0d0,brk1-cents))

@@ -1,0 +1,1 @@
+Colorado sales tax refunds now include the upper limit of each income tier in 1997 through 2001 and 2015, with lower tiers still smoothed by default. The 1997 and 1998 refunds use federal adjusted gross income alone, and eligible surviving spouses receive the double amount in 1997.

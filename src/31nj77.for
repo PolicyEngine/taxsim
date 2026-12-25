@@ -3,6 +3,8 @@ c 2025 guessed at retmaxa
       implicit double precision(a-h,o-z)
       parameter(last=2025,las=1)
       integer sep
+      logical isexe,agevars,depvars,ispuf
+      common/comexe/isexe,agevars,depvars,ispuf
       logical in,notax,senior,separate,njeicwaiver,njsepnotax
       dimension d(255),c(255)
       dimension penex99(7,1999:2003),penex17(7,2017:2020)
@@ -154,6 +156,14 @@ c Property Tax Deduction on Worksheet H on NJ-1040 instructions
 c NJEITC on form NJ-1040
       data eicrt/.1d0,.15d0,.175d0,5*.2d0,.225d0,.25d0,5*.2d0,.3d0,
      & 2*.35d0,.37d0,.39d0,5*.4d0, las*.4d0/
+c Option 49 restores the state dividend, including the mill.
+      fdiv=.001d0
+      if(ispuf) fdiv=0d0
+      go to 1
+c The qualifying return already removed the mill before nlaw.
+      entry njreplay77(d,c,statax,law,divmark)
+      fdiv=divmark
+1     continue
       sep=1
       child=0d0
       refno=0d0
@@ -184,9 +194,26 @@ c rate and breakpoint modifications
       endif
 c AGI
       d17=d(17)+d(211)+d(214)+d(212)+d(215)
+c A loss in one category can't reduce another, N.J.S.A. 54A:5-2.
+c From 1987 federal Schedule E, c(8), nets S corporation income
+c with rents and royalties. Before that it leaves S corporations
+c out. Only from 1987 does option 86 replace Schedule E.
+c Option 49 at 213 leaves S corporation income out.
+      scorp=0d0
+      proper=c(8)
+      if(law.ge.2000.and.int(extnd(49)).ne.213.and.
+     &   (int(d(101)).lt.1987.or.extnd(86).le.0d0)) then
+         scorp=d(213)
+         if(int(d(101)).ge.1987) proper=c(8)-scorp
+      endif
+c Net gains count in full, N.J.S.A. 54A:5-1(c). c(6) is the federal
+c share of them before 1987. It stays for state years before 1985,
+c where the tenant credit and the $3,000 filing limit are too low.
+      gain=c(5)
+      if(law.lt.1985) gain=c(6)
       agi=d(11)+d(12)+d(14)+max(0.0d0,d17)+d(18)+
-     & d(19)+d(23)+d(24)+max(0.0d0,c(6))+
-     & max(0.0d0,c(8))+d(20)+d(72)+d(27)+
+     & d(19)+d(23)+d(24)+max(0.0d0,gain)+
+     & max(0.0d0,proper)+max(0d0,scorp)+d(20)+d(72)+d(27)+
      & max(0.0d0,d(21))
        ti=agi
 
@@ -197,8 +224,10 @@ c Cap by year and filing status, N.J.S.A. 54A:6-10(b)(1)
       if(in(law,2004,2016)) penmax=penex99(mst,2003)
       if(in(law,2017,last)) penmax=penex17(mst,min(law,2020))
 c 2005-2020: none if gross income is over $100,000, 54A:6-10(b)(2).
+c Compare whole cents without TAXSIM's $.001 dividend.
 c The 2021 partial bands (P.L.2021, c.129) are in njtax21.
-      if(law.ge.2005.and.agi.gt.100000d0) penmax=0d0
+      gross=wcent(agi-fdiv,d)
+      if(law.ge.2005.and.gross.gt.100000d0) penmax=0d0
 
 c Retirement Income Exclusion
 c Other income up to the unused cap, 54A:6-15(a); NJ-1040 Worksheet D
@@ -210,6 +239,13 @@ c Other income up to the unused cap, 54A:6-15(a); NJ-1040 Worksheet D
          do i=211,215
             earned=d(i)+earned
          enddo
+c 54A:6-15(a) counts wages, business profits and partnership or
+c S corporation income. A loss in one doesn't offset another.
+         if(law.ge.2000) then
+c scorp above is zero where options 49 and 86 leave it out.
+            earned=d(11)+max(0d0,d17)+max(0d0,scorp)
+            earned=wcent(earned,d)
+         endif
 c Only income not already excluded; NJ-1040 line 29 is not negative
          agip=max(0d0,agi-penex)
          if(earned.le.3000d0) then 
@@ -249,14 +285,21 @@ c Taxable Income with no property tax deduction
 
       taxic=agi-exemp-edical
       taxic=max(taxic,0d0)
-      taxinc=taxic
+c Keep the continuous tax and rate calculation. For the form,
+c remove the mill before computing the medical deduction.
+      smooth=taxic
+      agi=agi-fdiv
+c The unused exclusion cannot take income below zero.
+      if(retoth.gt.0d0) agi=max(0d0,agi)
+      edical=max(0d0,d(47)+d(48)+d(49)-.02d0*max(0d0,agi))
+      taxinc=max(0d0,agi-exemp-edical)
 
 c N.J.S.A. 54A:2-4. Compare gross income in cents so the
 c dividend adjustment cannot put a nonfiler above the threshold.
-      gross=dnint(100d0*agi)/100d0
+      gross=wcent(agi,d)
       notax=.false.
       if(sep.eq.2) then
-         notax=njsepnotax(law,agi)
+         notax=njsepnotax(law,gross)
       elseif(law.ge.1985) then
          thres=taxnoa(max(1993,min(law,2001)))
          if(m.eq.2.or.mst.eq.5) then
@@ -284,7 +327,7 @@ c separately each get half the nonfiler refund.
 c Secs. 3-5. Only full-year owners or tenants get a minimum.
 c These are statutory floors on either setting of option 88.
 c tablk uses strict upper bounds, so include the final cent.
-            y=(dnint(100d0*taxic)-1d0)/100d0
+            y=wcent(taxinc,d)-.01d0
             pded=ptax
             if(d(160).eq.0d0) then
                pded=max(ptax,tablk(tabown,3,y,d)/sep)
@@ -294,7 +337,7 @@ c tablk uses strict upper bounds, so include the final cent.
 c Sec. 6 refunds only the excess at the lowest tax rate.
             pcred=.02d0*max(0d0,pded-taxic)
             taxic=max(0d0,taxic-pded)
-            taxinc=taxic
+            taxinc=max(0d0,taxinc-pded)
          endif
 c Secs. 13 and 15. The refundable tenant credit is in addition
 c to either the nonfiler refund or the deduction and its excess.
@@ -465,7 +508,8 @@ c and taxable income from the column with the lower net tax.
             call look(tab15(1,1,law,m),taxid,8,n,taxd,1d0,0d0,rtd,d)
          endif
          if(statax-taxd.ge.propmin(law)/sep) then
-            taxinc=taxid
+            smooth=taxid
+            taxinc=max(0d0,taxinc-pded)
             taxbc=taxd
             rt=rtd
          else
@@ -481,17 +525,23 @@ c NJ-1040 line 45. Assume spouses filing separately live together.
       if(law.eq.2020.and..not.separate) then
 c Worksheet J and Form 2441 use discrete rates. tablk tests
 c strictly below the bracket end, so include its final cent.
-         y=dnint(100d0*taxinc)/100d0
+         y=wcent(taxinc,d)
          pct=tablk(chcr18,6,y-.01d0,d)
-         yf=dnint(100d0*c(2))/100d0
+         yf=c(2)
+         if(fdiv.gt.0d0) yf=cleanfagi(d,c)
+         yf=wcent(yf,d)
          fpct=.01d0*max(20,35-ceiling(
      &        max(0d0,yf-15000d0)/2000d0))
          fcare=min(c(53),fpct*c(204))
          chcrnref=min(taxbc,pct*fcare,500d0*min(2,numlt(13,d)))
       elseif(in(law,2018,2019).and..not.separate) then
-         chcrnref=c(53)*tablki(chcr18,6,taxinc,d)
+c P.L.2018, c.45, sec. 5. Each band includes its top. The credit
+c stops at $500 for one child, $1,000 for more, and at the tax.
+         band=bandtop(smooth,taxinc,chcr18(1,5),.01d0,d)
+         chcrnref=min(taxbc,c(53)*tablki(chcr18,6,band,d),
+     &      500d0*min(2,nfedcare(d)))
       elseif(law.ge.2021.and..not.separate) then
-         chcrref=c(53)*tablki(chcr21,6,taxinc-.001d0,d)
+         chcrref=c(53)*tablki(chcr21,6,taxinc,d)
       endif
       chcr=chcrref+chcrnref
       credit=rescr+pcred
@@ -509,7 +559,7 @@ c Child tax credit
 c NJEITC Earned Income Credit since 2000
       earncr=0d0
       if(.not.separate.and.law.ge.2000.and.(law.ge.2007.or.
-     &   (agi.le.20000d0.and.d(225).gt.0d0))) then
+     &   (gross.le.20000d0.and.d(225).gt.0d0))) then
          earncr = eicrt(law)*c(59)
          if(law.eq.2020) then
 c P.L. 2020, c.98. Only ages 21-24 qualify for the fixed amount.
@@ -533,5 +583,8 @@ c Through 1984 use the capped credit even when no tax is due.
       else
          statax=taxbc-credit
       endif
+c Report the same cents used by the income tests.
+      agi=gross
+      taxinc=wcent(taxinc,d)
       return
       end

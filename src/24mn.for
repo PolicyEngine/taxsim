@@ -1229,7 +1229,7 @@ c so TAXSIM's .001 dividend cannot start a new step.
       parameter(last=2024,lamn=2024,las=2)
       integer deps,sep,txp,nqual,mnolder,mnwfcq
       logical in,is1964,mnwfca,stepped,isexe,agevars,depvars,ispuf
-      logical exact
+      logical exact,ui09
 
       common/xcom/x(55)
 c The return's inputs, before tcalc's standard trial clears gifts.
@@ -1646,7 +1646,20 @@ c 32(c). Without student or disability data, count ages under 19.
       txp = int(d(7))                                                        
 c  AGI                                                                          
       agi = c(2)-d(22)
-c 2009 and 2020 unemployment compensation is taxed in full
+c 290.01 subd. 19a(17) retains the federal 2009 exclusion
+c add-back through 2012. Option 49 can omit the pay entirely.
+      ui09 = in(law,2010,2012).and.ifed.eq.2009.and.
+     &       i49.ne.82.and.d(82).gt.c(78)
+c A trial cent for mtr=82 is not pay on a zero-pay return.
+      if(ui09.and.isexe) ui09 = max(x(21),x(35)+x(36)).gt.0d0
+      if(ui09) then
+         agi = cleanfagi(d,c)-d(22)+(d(82)-c(78))
+         if(int(extnd(88)).eq.1) then
+            agi = wdollar(agi,d)
+         else
+            agi = wcent(agi,d)
+         endif
+      endif
       if(law.eq.2009.and.i49.ne.82) agi = agi-c(78)+d(82)
       if(law.eq.2020) agi = agi+d(82)-c(78)
       giftadd = 0d0
@@ -2137,8 +2150,8 @@ c Minn. Stat. 290.091 subd. 2(a), investment interest.
            if(c(26).gt.0d0) amtded=amtded+c(236)
         endif
         alminy = c(2)+giftadd-amtded-d(22)-ssbenadj
-c 290.091 subd. 2(a)(6) counts the $2,400 of 2009 unemployment pay
-c that federal AGI leaves out. Other filers still miss it.
+c 290.091 subd. 2(a) includes the same addition in M1MT.
+        if(ui09) alminy = agi-amtded-ssbenadj
         if(law.eq.2009.and.nfile.eq.3.and.i49.ne.82)
      &     alminy = alminy-c(78)+d(82)
         alminc = max(0.0d0,alminy - max(0.0d0,excl(law,nfile)/sep -             
@@ -2161,6 +2174,8 @@ c Through 2017 M1MA also uses the regular tax before M1MT.
      &   call crmarr1(d,c,taxinc,fedtax,statax,crmar,law,stded)
       amt = almtax
       statax = statax + almtax
+c Without the dividend, exact half cents can print a cent low.
+      if(ui09.and.statax.gt.0d0) statax=rndup(100d0*statax)/100d0
       taxbc=statax
 
 c Non-Refundable Credits                                                        

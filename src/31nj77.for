@@ -251,8 +251,8 @@ c From 2017 only the qualifying spouse's pension counts.
 c Rates need full precision. Round only for the filing limit.
          if(eligible.lt.pension) then
             tie=wcent(penex,d)-penex
-            if(int(extnd(88)).gt.0) tie=(pension-penex)-
-     &         (wdollar(pension,d)-wdollar(penex,d))
+            if(int(extnd(88)).gt.0) tie=(agi-fdiv-penex)-
+     &         (wdollar(agi-fdiv,d)-wdollar(penex,d))
          endif
          unused=max(0d0,penmax-penex)
 c Worksheet D counts the same S share as gross income.

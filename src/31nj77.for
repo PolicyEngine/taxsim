@@ -5,7 +5,8 @@ c 2025 guessed at retmaxa
       integer sep
       logical isexe,agevars,depvars,ispuf
       common/comexe/isexe,agevars,depvars,ispuf
-      logical in,notax,senior,separate,njeicwaiver,njsepnotax,split
+      logical in,notax,senior,separate,njeicwaiver,njsepnotax,split,
+     &   whole
       dimension d(255),c(255)
       dimension penex99(7,1999:2003),penex17(7,2017:2020)
       dimension taxnoa(1993:2001)
@@ -173,7 +174,6 @@ c The qualifying return already removed the mill before nlaw.
 c Separate filers with dependents retain the separate rate schedule.
       if(law.eq.2020.and.d(3).eq.2d0) mst=6
       retoth=0d0
-      split=.false.
       penex=0d0
       if(mst.eq.3.or.mst.eq.6) sep=2
       m=1
@@ -226,9 +226,16 @@ c Cap by year and filing status, N.J.S.A. 54A:6-10(b)(1)
       if(in(law,2004,2016)) penmax=penex99(mst,2003)
       if(in(law,2017,last)) penmax=penex17(mst,min(law,2020))
 c 2005-2020: none if gross income is over $100,000, 54A:6-10(b)(2).
-c Compare whole cents without TAXSIM's $.001 dividend.
+c Compare whole cents without TAXSIM's $.001 dividend. A couple
+c with a split pension rounds all lines or none (2017 instructions,
+c p. 13; 2018-20, p. 4). From 2017 only the pension of the spouse
+c who is 62 or older counts.
 c The 2021 partial bands (P.L.2021, c.129) are in njtax21.
-      gross=wcent(agi-fdiv,d)
+      split=law.ge.2017.and.mst.eq.2.and.d(20)+d(72).gt.0d0.and.
+     &   max(d(205),d(206)).ge.62d0.and.
+     &   min(d(205),d(206)).ge.55d0.and.min(d(205),d(206)).lt.62d0
+      whole=split.and.int(extnd(88)).gt.0
+      gross=merge(wdollar(agi-fdiv,d),wcent(agi-fdiv,d),whole)
       if(law.ge.2005.and.gross.gt.100000d0) penmax=0d0
 
 c Retirement Income Exclusion
@@ -236,10 +243,6 @@ c Other income up to the unused cap, 54A:6-15(a); NJ-1040 Worksheet D
       if(max(d(205),d(206)).ge.62d0) then
          pension=d(20)+d(72)
          eligible=pension
-c From 2017 only the qualifying spouse's pension counts.
-         split=law.ge.2017.and.mst.eq.2.and.pension.gt.0d0.and.
-     &      min(d(205),d(206)).ge.55d0.and.
-     &      min(d(205),d(206)).lt.62d0
          if(split) then
             call penalloc(d,pension,55,pent,pens)
             eligible=pent
@@ -248,7 +251,8 @@ c From 2017 only the qualifying spouse's pension counts.
          penex=min(penmax,eligible)
          unused=max(0d0,penmax-penex)
 c Worksheet D counts the same S share as gross income.
-         earned=wcent(wages+max(0d0,d17)+max(0d0,scorp),d)
+         earned=wages+max(0d0,d17)+max(0d0,scorp)
+         earned=merge(wdollar(earned,d),wcent(earned,d),whole)
 c Only income not already excluded; NJ-1040 line 29 is not negative
          agip=max(0d0,agi-penex)
 c Keep the younger spouse's pension and earnings out of line 28b,
@@ -537,10 +541,14 @@ c Child and dependent care credit
       chcrref=0.d0
 c NJ-1040 line 45. Assume spouses filing separately live together.
       separate=sep.eq.2.or.d(3).eq.2d0
+c Taxable income to look up in the credits' bands
+      y=taxinc
+      if(whole)
+     &   y=gross-wdollar(exemp+edical,d)-wdollar(taxic-smooth,d)
       if(law.eq.2020.and..not.separate) then
 c Worksheet J and Form 2441 use discrete rates. tablk tests
 c strictly below the bracket end, so include its final cent.
-         y=wcent(taxinc,d)
+         y=wcent(y,d)
          pct=tablk(chcr18,6,y-.01d0,d)
          yf=c(2)
          if(fdiv.gt.0d0) yf=cleanfagi(d,c)
@@ -552,7 +560,7 @@ c strictly below the bracket end, so include its final cent.
       elseif(in(law,2018,2019).and..not.separate) then
 c P.L.2018, c.45, sec. 5. Each band includes its top. The credit
 c stops at $500 for one child, $1,000 for more, and at the tax.
-         band=bandtop(smooth,taxinc,chcr18(1,5),.01d0,d)
+         band=bandtop(smooth,y,chcr18(1,5),.01d0,d)
          chcrnref=min(taxbc,c(53)*tablki(chcr18,6,band,d),
      &      500d0*min(2,nfedcare(d)))
       elseif(law.ge.2021.and..not.separate) then

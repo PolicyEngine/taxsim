@@ -22,7 +22,7 @@ c All updates from instructions
       dimension tab20(2,4),tab21(2,4),tab22(2,3),tab23(2,2,2023:2024)                                
       dimension tab25(2,2,2025:last)
       integer sep                                                               
-      logical in,fix,overcent,adjust,repair
+      logical in,fix,overcent,adjust,repair,sefix
       data aif92/                                                               
      &        1.0d0,  1.0525d0, 1.0845d0, 1.118d0 , 1.147d0 , 1.1795d0,         
      &      1.212d0,  1.2450d0, 1.2660d0, 1.2895d0, 1.3295d0, 1.3730d0,         
@@ -65,11 +65,13 @@ c Schedule of Tax Computation in form 80-100
 c AGI                                                                           
 c Form 80-105 first allows SE tax in 2017. Reverse the deduction
 c taken in the federal year before applying the state percentage.
+      iyr=int(d(101))
       halfse=.5d0*c(175)
-      if(in(int(d(101)),2011,2012)) halfse=c(214)
+c Section 164(f) first applied in federal year 1990.
+      if(iyr.lt.1990) halfse=0d0
+      if(in(iyr,2011,2012)) halfse=c(214)
 c Notice 80-19-001 allows current losses without the federal cap.
       agi=c(2)-c(226)+divexc(d,c,law)+halfse
-      iyr=int(d(101))
 c Returns to correct. Decide from the inputs, which a marginal rate
 c run leaves alone, so both runs decide the same way. With option 49
 c the state can't tell what the federal return left out. The law
@@ -111,14 +113,13 @@ c For 1977-78 check the gift cap below before changing income.
       twoern=0d0
       if(in(iyr,1982,1986)) twoern=c(32)
 c Keep main when double interest offsets the missing add-back.
-      if(law.eq.1981.and.twoern.gt.0d0.and.halfse.eq.0d0
+      if(law.eq.1981.and.twoern.gt.0d0.and.c(175).eq.0d0
      &   .and..not.overcent(d(14),twoern)) adjust=.false.
       change=0d0
       if(adjust.or.(fix.and.law.le.1978)) then
 c divexc restores gross dividends including the CSV marker.
         change=divexc(d,c,iyr)-divexc(d,c,law)
      &         -eicdiv()/stflate(d)+twoern
-        if(iyr.lt.1990) change=change-halfse
       endif
       if(law.gt.1978) agi=agi+change
       if(law.eq.2017) agi = agi - .17*c(175)                               
@@ -157,6 +158,14 @@ c Compare gifts and the limit in cents before computing deductions.
         adjust=.not.overcent(gifts,cap)
         if(adjust) agi=agi+change
       endif
+c Keep the comparison return and unresolved 1977-78 gift cases.
+c In other years a missing two-earner add-back can offset SE.
+      sefix=iyr.lt.1990.and.c(175).gt.0d0.and..not.adjust
+      if(sefix.and.(law.le.1978.or.(twoern.gt.0d0.and.
+     &   .not.in(law,1982,1986)))) then
+         agi=agi+.5d0*c(175)
+         sefix=.false.
+      endif
 c Exemptions
       if(mst.ne.1) then                                                         
         exemp = xmp(law,2)                                                      
@@ -183,6 +192,14 @@ c Standard deduction
         if(law.ge.1999.and.(mst.eq.2.or.sep.eq.2)) stded = 4600.d0/sep          
       endif          
 
+c Before 1992 state tax itself can offset the excess income.
+c Keep the old result when that unsettled deduction matters.
+      if(sefix.and.law.le.1991.and.d(50).gt.0d0.and.
+     &   c(30).gt.stded) then
+         agi=agi+.5d0*c(175)
+         sefix=.false.
+      endif
+      if(sefix) agi=agi-eicdiv()/stflate(d)
 c Itemized Deduction                                                            
 c State Income Taxes have not been deductible on MS itemized deductions Sched   
 c since 1992                                                                    
@@ -235,7 +252,7 @@ c Cancel splitagi's per-spouse deduction where none was taken or
 c Mississippi adds it back (before 2017).
          seh=0d0
          ses=0d0
-         if(adjust.and.law.lt.2019.and.
+         if((adjust.or.sefix).and.law.lt.2019.and.
      &      (iyr.lt.1990.or.law.lt.2017)) then
             undo=.5d0
             if(law.eq.2017) undo=.33d0
@@ -304,10 +321,11 @@ c ms allows optimal assignment of exemp
          statax = min(statax,taxh+taxw)                                         
       endif
 c Keep half cents through the split, then round each output once.
-      if(adjust) then
+      if(adjust.or.sefix) then
          agi=wcent(agi,d)
          taxinc=wcent(taxinc,d)
       endif
+      if(sefix.and.statax.gt.0d0) statax=rndup(statax)
       taxbc=statax                                                                     
       if(law.ge.2023.and.
      & .not.overcent(cleanfagi(d,c),50000d0)) then
@@ -371,7 +389,7 @@ c All updates from instructions
       dimension tab22(2,3),tab23(2,2,2023:2024)                                
       dimension tab25(2,2,2025:last)
       integer sep                                                               
-      logical in,overcent
+      logical in,overcent,sefix
     
 
       data tab22/  5000.0d0, 0.0d0, 10000.d0, 4.0d0, 1.e20, 5.0d0/              
@@ -388,10 +406,19 @@ c Schedule of Tax Computation in form 80-100
 c AGI                                                                           
 c Form 80-105 takes the full current loss (Notice 80-19-001).
       agi=c(2)-c(226)+divexc(d,c,law)-d(22)-d(20)-d(72)-c(79)
+      iyr=int(d(101))
 c In 1981 federal AGI left out interest and dividends together.
-c This form deducts half of SE tax. Federal AGI did not.
-      if(int(d(101)).eq.1981.and.int(saved49).eq.0)
-     &   agi=agi+d(14)-.5d0*c(175)-eicdiv()/stflate(d)
+      if(iyr.eq.1981.and.int(saved49).eq.0)
+     &   agi=agi+d(14)-eicdiv()/stflate(d)
+c Mississippi allows half even if federal AGI predates 164(f).
+c Leave the offsetting two-earner deduction unresolved.
+      sefix=iyr.lt.1990.and.c(175).gt.0d0
+      if(in(iyr,1982,1986).and.c(32).gt.0d0) sefix=.false.
+      if(sefix) then
+         agi=agi-.5d0*c(175)
+         if(iyr.ne.1981.or.int(saved49).ne.0)
+     &      agi=agi-eicdiv()/stflate(d)
+      endif
 c Option 79 can pair 2020's line 10b gift with a later state year.
       agi=agi+c(235)
 c Option 79 can pair a 2011-12 federal return with the 50% limit.
@@ -473,6 +500,11 @@ c ms allows optimal assignment of exemp
          statax = min(statax,taxh+taxw)         
          if(int(extnd(30)).eq.125) write(*,ms25cmb)                                
       endif
+      if(sefix) then
+         agi=wcent(agi,d)
+         taxinc=wcent(taxinc,d)
+      endif
+      if(sefix.and.statax.gt.0d0) statax=rndup(statax)
       taxbc=statax                             
       chcr=0                                        
       if(law.ge.2023.and.

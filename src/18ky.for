@@ -209,7 +209,10 @@ c self-employment tax.
      &      max(0.0d0,c(70)-c(28)))
       endif
 c Only the tax deducted belongs to the later federal year. Take
-c income from Kentucky's own year, as without option 79.
+c income from Kentucky's year. For 1981 use the 1980 calculation,
+c including its IRA limits. It taxes all interest and excludes
+c $100 of dividends per person instead of pooling the two.
+c The 1981 dividend rule is unverified. See ky-dividend-exclusion.md.
 c Itemized deductions, c(30), and the care credit, c(53), stay
 c with the federal year.
       if(later) then
@@ -223,15 +226,7 @@ c Enter them as other income, d(19), instead.
      &             +past(212)+past(214)+past(215)))
          past(11)=past(11)-short
          past(19)=past(19)+short
-c Keep interest out of the 1981 dividend exclusion but in
-c income for the unemployment test. NLaw omits option 49's
-c target again, so use a taxable slot it will keep.
-         if(law.eq.1981) then
-            k=merge(23,19,i49.eq.19)
-            past(k)=past(k)+past(14)
-            past(14)=0d0
-         endif
-         iyr=law
+         iyr=merge(1980,law,law.eq.1981)
          call nlaw(past,iyr)
          comnew([30,53,215])=c([30,53,215])
          c=comnew
@@ -978,6 +973,7 @@ c nlaw restores the input that option 49 omitted federally.
       fedtax=max(0.0d0,c(1)-c(175)-                                   
      & max(0.0d0,c(70)-c(28)))                                        
       rt=0.                                                                     
+      mst = int(d(2))                                                        
       famcr=0d0
 c     AGI                                                                       
       addit=d(124)                                                           

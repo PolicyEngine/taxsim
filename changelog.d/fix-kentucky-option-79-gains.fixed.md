@@ -1,0 +1,1 @@
+With option 79 and a later federal year from 1982, Kentucky 1977-86 takes income from Kentucky's own year. It excludes Social Security and 60% of a net long-term gain (50% in 1977) and allows no federal two-earner deduction. Kentucky 1981 uses the 1980 rules. Its $100 dividend exclusion per person is unverified.

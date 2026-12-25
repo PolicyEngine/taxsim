@@ -548,7 +548,6 @@ c 2013+ ---
       endif                                                                     
 
 c-----------------------------------------------                                
-      fagi=c(2)-.002d0                              
       credit=0.                                                                 
       mst = int(d(2))                                                        
       rt = 0.                                                                   
@@ -695,48 +694,28 @@ c and at zero federal taxable income through 1992.
          endif
          agi=agi+agiadd
          if(law.ge.1988) agidec=agidec+d(22)                                        
-c Social Security Income in agi for 2015-2020                                   
-         if(law.ge.2015.and.law.le.2020) then                                    
-            sslimit=ssax(1,law)
-            if(mst.eq.2) sslimit=ssax(2,law)
-            fullss=.not.overcent(c(2),sslimit)
-c Form 1040N takes whole dollars, with an exact half rounded up.
+c 77-2716(13), 2015-2023: AGI of the limit "or less". Compare whole
+c cents. With option 88 compare whole dollars, as Form 1040N says,
+c with an exact half rounded up.
+         fullss=.false.
+         if(in(law,2015,2023)) then
+            sslimit=ssax(merge(2,1,mst.eq.2),law)
+            fullss=.not.overcent(cleanfagi(d,c),sslimit)
             if(int(extnd(88)).ne.0)
      &         fullss=wdollar(cleanfagi(d,c),d).le.sslimit
-            if(fullss) agidec=agidec+c(79)
          endif
-c Social Security Income in agi for 2021+                                       
-         if(law.eq.2021) then                                                    
-c The 1040N takes whole dollars, with an exact half rounded up.
-            if(int(extnd(88)).ne.0) fagi=wdollar(cleanfagi(d,c),d)
-            if(mst.eq.2) then                                                     
-               if(fagi.le.59960.d0)agidec=agidec+c(79)                         
-               if(fagi.gt.59960.d0)agidec=agidec+.05*c(79)                     
-            else                                                                  
-               if(fagi.le.44460.d0)agidec=agidec+c(79)                         
-               if(fagi.gt.44460.d0)agidec=agidec+.05*c(79)                     
-            endif                                                                 
-         endif                     
+         if(in(law,2015,2020).and.fullss) agidec=agidec+c(79)
+c Social Security Income in agi for 2021+
+         if(law.eq.2021) then
+            if(fullss) then
+               agidec=agidec+c(79)
+            else
+               agidec=agidec+.05*c(79)
+            endif
+         endif
          agi=agi-agidec
-         ms=int(d(7))                           
          ssaded=0.d0                   
          if(in(law,2022,2023)) then
-c 2023 Schedule I line 28 includes nonjoint AGI of $49,310.
-c Form 1040N whole-dollar rounding stays under option 88; default
-c mode compares continuous AGI after removing taxsim.for's $0.001.
-            if(law.eq.2023.and.ms.ne.2) then
-               divmill=.001d0
-               if(ispuf.or.int(extnd(49)).eq.12.or.
-     &            int(d(101)).le.1986.or.int(d(101)).eq.2001.or.
-     &            int(d(101)).eq.2002) divmill=0.d0
-               if(int(extnd(88)).ne.0) then
-                  fullss=anint(c(2)-divmill).le.ssax(1,law)
-               else
-                  fullss=(c(2)-divmill).le.ssax(1,law)
-               endif
-            else
-               fullss=.not.overcent(c(2),ssax(max(1,ms),law))
-            endif
             if(fullss) then
                ssaded=c(79)
             else
@@ -1146,26 +1125,35 @@ c child care credit nonrefundable until 1998
       chcref = 0.                                                               
       if(law.ge.1989) chcr=.25*c(53)                                       
 
-c Form 2441N lines 7-11. Test the same federal AGI for the
-c refundable credit and the switch to the nonrefundable credit.
-      refund=law.ge.1998.and.c(2).le.29000d0
-      if(in(law,2021,2023)) then
+c Form 2441N lines 7-11 and 77-2715.07(2), from LB1028 (1998).
+c Test the same federal AGI for the refundable credit ($29,000 or
+c less) and the switch to the nonrefundable credit.
+      refund=.false.
+      if(in(law,1998,2023)) then
          careagi=cleanfagi(d,c)
-         tol=childtol(d,c,law,.false.,0d0)
-         refund=careagi-29000d0.le.tol
-         if(refund.and.sep.eq.1) then
-c c(254) already limits paid expenses to the lower earnings.
-            cap=merge(8000d0,3000d0,law.eq.2021)
-            care=min(c(254),cap*min(2,nfedcare(d)))
-c Option 88 steps both percentages. Otherwise interpolate.
-            frac1=cdccrate(law,careagi,tol)
-            units=phaseunits(careagi,22000d0,1000d0,tol)
-            frac2=(100d0-10d0*units)/100d0
-            chcref=frac1*frac2*care
+c The 1040N booklets from 2010 take whole dollars, a half up.
+c Those for 1998-2009 weren't found, so use whole cents.
+         if(int(extnd(88)).ne.0.and.law.ge.2010) then
+            careagi=wdollar(careagi,d)
+         else
+            careagi=wcent(careagi,d)
          endif
-      elseif(refund.and.law.le.2020) then
-         chr=c(73)*twn(1d0-.01d0*((fagi-22000d0)/1000d0),0d0,1d0)
-         chcref = max(0d0,chr*c(204))                                                
+         refund=careagi.le.29000d0
+         tol=childtol(d,c,law,.false.,0d0)
+c Option 88 steps both percentages. Otherwise interpolate.
+         units=phaseunits(careagi,22000d0,1000d0,tol)
+         frac2=(100d0-10d0*units)/100d0
+         if(refund) then
+c c(204) keeps federal eligibility and expenses under options
+c 49 and 79. Apply option 57 before the federal tax limit.
+            fedyr=int(d(101))
+            frac1=cdccrate(fedyr,careagi,tol)
+            if(fedyr.le.1981) frac1=.2d0
+            fedcare=frac1*c(204)
+            if(fedyr.ge.1987)
+     &         fedcare=fedcare*max(0d0,1d0-extnd(57))
+            chcref=fedcare*frac2
+         endif
       elseif(law.ge.2024) then
          numelig=ndeplt(6,d)
          if(mst.eq.2) then 

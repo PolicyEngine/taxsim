@@ -708,7 +708,9 @@ c Keep the reported 1978 amount apart from the income test.
       endif
 c no tax status determination and sales tax credit                              
       agi = max(0.d0,agi)        
-      if(law.lt.1984) scred=(8.*d(7))+(4.*d(8))
+c Keep the old credit for separate filers and 1981-83.
+      if(law.lt.1984.and.(law.gt.1980.or.s.eq.0))
+     &   scred=8d0*d(7)+4d0*d(8)
 c Letter Rulings 81-3 and 81-5 give limits of 3000 and 5000.
       if(s.ne.0) then
 c Compare whole cents, without TAXSIM's .001 dividend, so income
@@ -766,6 +768,15 @@ c part's own exemption. One part's loss can't reduce another's.
          surt04=.04*excess
       endif
       statax=max(0.0d0,pretax-credit+surt04)
+c ACIR 1976-77 Table 111 and 1979-80 Table 82. Carry the 1976
+c limit forward on income before exemptions. Refund any excess.
+      if(law.le.1980.and.s.ne.0) then
+         if(testagi.le.5000d0) then
+            scred=4d0*d(7)+8d0*d(8)
+            statax=statax-scred
+            credit=credit+scred
+         endif
+      endif
 c 1997-2000 State Earned Income Credit 10% of federal                          
 c 2001-2015 State Earned Income Credit 15% of federal                           
 c 2016+ State Earned Income Credit 23% of federal                               

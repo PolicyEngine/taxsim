@@ -23,10 +23,12 @@ taxsimid,year,state,mstat,page,sage,pwages,swages,pensions,idtl,depx,age1,otherp
 17,2023,21,2,65,55,1200.01,50000,30000,2,0,0,0,0,0
 # 18. Shared loss leaves 1000-800/2 = 600. One dependent. AGI 49600.
 18,2023,21,2,60,65,50000,1000,30000,2,1,7,-800,0,0
-# 19. Younger spouse has zero. 20. Both under 65 split 30000, so subtract 1200.
+# 19. Younger spouse has zero.
+# 20. Nobody is 65: the spouse of 64 has the pension, the other has zero.
 19,2023,21,2,65,60,50000,0,60000,2,0,0,0,0,0
 20,2023,21,2,64,54,50000,0,30000,2,0,0,0,0,0
-# 21-22. Age 59 gets all in 2019, age 58 splits with 54. Subtract 0 and 1200.
+# 21-22. Nobody is 65. 59 and 58 have half each, subtract 1200.
+# At 58 and 54 the older has it all, subtract 0.
 21,2019,21,2,59,58,50000,0,30000,2,0,0,0,0,0
 22,2019,21,2,58,54,50000,0,30000,2,0,0,0,0,0
 # 23-44. Repeat 1-22 with option 88. The subtraction keeps cents.

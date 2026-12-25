@@ -1,1 +1,1 @@
-Maryland now assigns a couple's pension to the same spouses when calculating the pension exclusion and the two-income subtraction. This can raise or lower state tax on joint returns from 1993 onward.
+Maryland from 1993: when a spouse is 65 or older, a couple's pension is now split the same way for the pension exclusion and the two-income subtraction. State tax on some joint returns falls or rises.

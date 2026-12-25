@@ -317,6 +317,11 @@ c back. A capital loss counts up to $3,000 ($1,500 separate).
       hhy=d(159)
       if(law.ge.2012) hhy=hhy+busnet(d)-min(0d0,d(79))
      &   +max(-3000d0/sep,min(0d0,d(68)+d(70)))+max(0d0,d(21))
+c Former MCL 206.510(1), 1996-2011: federal AGI plus exempt income.
+c d(159) leaves out nonprop, a net loss of partnerships and S
+c corporations and a net capital loss.
+      if(law.ge.1996.and.law.le.2011) hhy=hhy+min(0d0,sum(d(211:215)))
+     &   +max(-3000d0/sep,min(0d0,d(68)+d(70)))+max(0d0,d(21))
       hhy=max(0d0,hhy-seded-max(0d0,d(47)))
       hy=mrh*d(159)+(1-mrh)*hhy
       all = 0.d0                                                                
@@ -372,10 +377,11 @@ c income with a credit, tested above, went to $60,000 in 2018.
                 hs=min(hs,pcra(1,11)-1d-6)
                 tbl1 = tablki(pcra,12,hs,d)
                 pcred = pcred*tbl1
-c MCL 206.520(9)-(10): a senior renter's credit is the larger of
-c this one after the cuts below and rent above 40% of income.
+             endif
+c MCL 206.520(9)-(10), from 1996. Compare rent above 40% of
+c income with the regular credit after its reduction below.
+             if(law.ge.1996) then
                 if(d(160).gt.0) rentalt=d(160)-.4d0*hres
-c The same rule wasn't read for years before 2012.
              else if(d(160).gt.0) then
                 pcred=max(0d0,min(1500d0,d(160)-.4*hres))
              endif

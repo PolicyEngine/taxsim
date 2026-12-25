@@ -453,10 +453,14 @@ c nlaw restores excluded amounts before the state calculation.
 c The taxable benefit in c(2) cancels in full, including any
 c phase-in from the dividend. Remove just the dividend itself.
       call splitagi(fed-mdbump(d),puiex,suiex,fd,c,h,w)
-c Replace only splitagi's pension split. Benefits stay at 55.
-      call penalloc(d,fd(20)+fd(72),55,oldp,olds)
-      h=h+(pent-oldp)
-      w=w+(pens-olds)
+c With a spouse of 65 or older, use the exclusion's pension split.
+c Nobody younger has an exclusion, so splitagi's age 55 split
+c stays. Benefits stay at 55.
+      if(max(d(205),d(206)).ge.65d0) then
+         call penalloc(d,fd(20)+fd(72),55,oldp,olds)
+         h=h+(pent-oldp)
+         w=w+(pens-olds)
+      endif
       call penalloc(d,c(79),55,ht,wt)
       shared=(fd(22)+care)/2
       two=max(0d0,min(h-ht-pt,w-wt-ps)-shared)

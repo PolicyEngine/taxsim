@@ -1,4 +1,4 @@
-      subroutine mttax77(raw,c,statax,law)
+      subroutine mttax77(raw,cin,statax,law)
 c guessed at 2024 values for tabt1,retlim,minst,xmp,pmax
 c 
       implicit double precision (A-H,O-Z)                                       
@@ -25,7 +25,7 @@ c
       dimension aif92(1991:2012),tabred(2,12),aif13(2013:2017)                  
       dimension tab81(2,12)
       double precision ebllim(2021:2023)
-      dimension raw(255),exact(2,6)
+      dimension raw(255),cin(255),exact(2,6)
       dimension pmax(1983:last)
       double precision benefits(2),excess(2),taxable(2)
       dimension retlim(2,2009:last)
@@ -196,6 +196,13 @@ c for state subtractions and for both spouses in splitagi.
          d(180)=0d0
       endif
       if(iomit.eq.91) d(91)=0d0
+      c=cin
+c The dividend can change both income and deductible federal
+c tax. Use the same clean return for both spouses and credits.
+      if(law.ge.2015) then
+         hy=hy-armill(raw)
+         if(agimill(int(raw(101))).gt.0d0) call mtfed(raw,c)
+      endif
       mst = int(d(2))                                                        
       sep = 1                                                                   
       cmbsep=.false.
@@ -446,6 +453,7 @@ c blindness and age exemptions apply to all years
         call look(tab,taxinc,10,n,statax,aif(law),0.0d0,rt,d)                
       else      
         call look(tabt,taxinc,7,n,statax,1.0d0,0.0d0,rt,d) 
+        call mtform(law,tabt,taxinc,statax)
       endif  
       if(mst.eq.2.and.law.le.2023) then                                                         
 c for separate returns , filed combined - code due to MRH
@@ -635,7 +643,9 @@ c        compute separate taxes assuming standard deduction
             call look2(tab,taxyws,10,n,taxws,aif(law),0.d0,rtws,d)
          else
             call look2(tabt,taxyhs,7,n,taxhs,1.d0,0.d0,rths,d)
+            call mtform(law,tabt,taxyhs,taxhs)
             call look2(tabt,taxyws,7,n,taxws,1.d0,0.d0,rtws,d)
+            call mtform(law,tabt,taxyws,taxws)
          endif
 c        compute separate taxes assuming itemized deductions
          taxyhi = max(0.d0,agih-xitdh-exemph)
@@ -647,7 +657,9 @@ c        compute separate taxes assuming itemized deductions
             call look2(tab,taxywi,10,n,taxwi,aif(law),0.d0,rtwi,d)
          else
             call look2(tabt,taxyhi,7,n,taxhi,1.d0,0.d0,rthi,d)
+            call mtform(law,tabt,taxyhi,taxhi)
             call look2(tabt,taxywi,7,n,taxwi,1.d0,0.d0,rtwi,d)
+            call mtform(law,tabt,taxywi,taxwi)
             if(law.eq.2021) then
 c               call look(tab21,taxyhi,7,n,taxhi,1.d0,0.d0,rt,d)
 c               call look(tab21,taxywi,7,n,taxwi,1.d0,0.d0,rt,d)
@@ -835,6 +847,69 @@ c        ydiff < x
       endif
       return
       end
+c Repeat this pass with the original dividends and SALT choice.
+c As in tcalc2, suppress a second removal by federal worksheets.
+      subroutine mtfed(raw,c)
+      implicit double precision(a-h,o-z)
+      dimension raw(255),c(255),fd(255),saved(255)
+      common/psubr/dummy(13),extnd(0:100)
+      common/newshr/fed(255)
+      common/cficachg/foasdi,femtx
+      logical isexe,agevars,depvars,ispuf
+      common/comexe/isexe,agevars,depvars,ispuf
+      fd=raw
+      fd(12)=raw(12)-eicdiv()
+      if(raw(176).eq.raw(12)) fd(176)=fd(12)
+      saved=fed
+      soasdi=foasdi
+      semtx=femtx
+      ispuf=.true.
+      iyear=int(raw(101))
+      call nlaw_salt(fd,iyear,c(208))
+c With real dividends the federal gift worksheet still takes
+c off a mill. Restore any lost deduction before computing tax.
+      if(iyear.ge.2018.and.iyear.le.2025.and.fd(12).ne.0d0) then
+         call stategifts(raw,cash,asset)
+         base=max(0d0,fed(2))
+         if(iyear.eq.2020) base=base+fed(235)
+         if(iyear.eq.2020.or.iyear.eq.2021) then
+            call giftelect(base,cash,asset)
+         else
+            call giftlimit(base,cash,asset,pc1,pc2)
+         endif
+         extra=cash+asset-fed(23)
+         if(extra.gt.0d0) then
+c Carry the difference as an uncapped Schedule A deduction.
+c Use the slot that option 49 will leave in place.
+            j=66
+            if(int(extnd(49)).eq.66) j=53
+            fd(j)=raw(j)+extra
+            call nlaw_salt(fd,iyear,c(208))
+         endif
+      endif
+      ispuf=.false.
+      c=fed
+      fed=saved
+      foasdi=soasdi
+      femtx=semtx
+      end
+
+c Option 88: Form 2 multiplies taxable income above the top
+c threshold by the rate and subtracts whole dollars, such as $596 in
+c 2020. In 2015-23 that is the exact amount to the nearest dollar.
+c The lower bands' exact amounts are whole dollars already.
+      subroutine mtform(law,tab,taxinc,tax)
+      implicit double precision(a-h,o-z)
+      logical overcent
+      dimension tab(2,7)
+      common /psubr/ dummy(13),extnd(0:100)
+      if(int(extnd(88)).le.0.or.law.lt.2015) return
+      if(.not.overcent(taxinc,tab(1,6))) return
+      sub=sum(tab(1,1:6)*(tab(2,2:7)-tab(2,1:6)))/100d0
+c 2022's exact amount is $602.50, and the form prints $603.
+      tax=taxinc*tab(2,7)/100d0-anint(sub+1d-6)
+      end
+
       subroutine mttax(d,c,statax,law)
       implicit double precision(a-h,o-z)
       dimension d(255),c(255)
@@ -850,13 +925,14 @@ c        ydiff < x
       subroutine mttax24(d,c,statax,law)
       parameter(last=2025)
       implicit double precision(a-h,o-z)
-      logical in,isold
+      logical in,isold,isexe,agevars,depvars,ispuf
       double precision line5,line6,line7,line9
       dimension d(255),c(255)
       dimension tab(3,2,3,2024:last),cgthres(3,2024:last)
       dimension hirt(2,12),exact(2,6)
       dimension xmp(2024:last)
       common/data51/d51
+      common/comexe/isexe,agevars,depvars,ispuf
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
      &earncr,credit,rt,taxbc,rebate,solcrd,ctc,gcred,amt,fedtax,
      &rcred,refcrd,taxinh,taxinw,stath,statw
@@ -889,7 +965,7 @@ c Form 2EC has no cents.
       data exact/35000d0,1d0,37501d0,.4d0,40001d0,.3d0,
      &           42501d0,.2d0,45000d0,.1d0,1d20,0d0/
 
-      agi=c(2)
+      agi=cleanfagi(d,c)
       
  
 c Form 2 Worksheet A (2024), Worksheet B (2025). An itemizing
@@ -925,37 +1001,47 @@ c Form 2 Schedule I, Part I, line 10 (2024) or 8 (2025).
       if(int(d(2)).eq.4) mst=3
       if(int(d(2)).eq.4.and.mstsurv(4).eq.5) mst=2
         
-c If ltcg>0 calculate tax on non-gain income and add tax on ltcg
-c lower rate on gains less than brk1.
+c Use cents for the bracket, but keep the tax continuous within
+c it for the federal and state deduction iteration.
+      gaina=max(0d0,d(70))
+      gainb=min(taxinc,gaina)
+      ordinc=taxinc-gainb
+      cents=wcent(ordinc,d)
+      call tminus(tab(1,1,mst,law),2,cents,taxord,rt)
+      taxord=taxord+rt*(ordinc-cents)
+      cgtax=0d0
       if(d(70).gt.0) then
          line1=taxinc
-         gaina=max(0d0,d(70))
-         gainb=min(taxinc,gaina)
-         ordinc=taxinc-gainb
          brk1=cgthres(mst,law)
-         cg3=max(0d0,brk1-ordinc)
-         cg3=min(gainb,cg3)
-         cgtax3=cg3*.03d0
+         cg3=min(gainb,max(0d0,brk1-cents))
          cg4=gainb-cg3
+         cgtax3=cg3*.03d0
          cgtax4=cg4*.041d0
          cgtax=cgtax3+cgtax4
-         call tminus(tab(1,1,mst,law),2,ordinc,taxord,rt)
-         taxbc=taxord+cgtax
          if(int(extnd(30)).eq.127) write(*,mtcg)
-      else
-        call tminus(tab(1,1,mst,law),2,taxinc,taxord,rt)
-        cgtax=0d0
       endif
       taxbc=taxord+cgtax
+      if(taxbc.gt.0d0) taxbc=rndup(taxbc)
+c Show half cents up without rounding the inputs to the schedule.
+      agi=wcent(agi,d)
+      taxinc=wcent(taxinc,d)
 c Property/Rent Credit (Schedule 2EC)
+c In a projected year d(159) and d(160) are in 2025 dollars, like the
+c limits and d51. statax set hy and rent before it divided them.
+      hy=d(159)
+      rent=d(160)
       isold=d(205).ge.62.or.d(206).ge.62.or.d(9).gt.0
-      hyform=hy
+c Leave out TAXSIM's $.001 dividend. Option 49 takes dividends out
+c of federal income only, so eicdiv() doesn't tell if it is here.
+      hyc=hy
+      if(.not.ispuf) hyc=hy-.001d0/stflate(d)
+      hyform=wcent(hyc,d)
 c Only the form rounds income before selecting the bands.
-      if(int(extnd(88)).gt.0) hyform=wdollar(hy,d)
+      if(int(extnd(88)).gt.0) hyform=wdollar(hyc,d)
       pcred=0d0
       if(isold.and.hyform.lt.45000d0) then
          hirate=tablk(hirt,12,hyform-12600d0,d)
-         hinet=hirate*max(0d0,wcent(hy-12600d0,d))
+         hinet=hirate*max(0d0,wcent(hyc-12600d0,d))
 c The federal standard deduction trial clears d(51).
          ptax=d51+.15*rent
          precrd=max(0d0,min(ptax-hinet,1150d0))

@@ -1,0 +1,1 @@
+Federal minimum tax, 1977-82: itemized deductions now count for filers with large gains and losses, unless they can be carried to another year. State itemizing no longer depends on the federal choice in DE (1977-84), NC (1977-79) or SC (1982-84).

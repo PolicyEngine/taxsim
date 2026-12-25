@@ -126,10 +126,13 @@ c K-40 line 1 against the inclusive limits for Social Security and
 c the food sales tax credit. The form takes whole dollars.
       tested=wcent(cleanfagi(d,c),d)
       if(int(extnd(88)).gt.0) tested=wdollar(cleanfagi(d,c),d)
-c Before 2018 the deduction below is too high for some claimed
+c In 2017 the deduction below counts other itemized expenses that
+c Kansas does not allow. Keep the old test for these filers too.
+c Through 2012 and in 2017 it is too high for some claimed
 c dependents, which offsets a lost exemption. Keep their old test.
       if((law.le.2012.or.law.eq.2017).and.d(105).gt.0d0)
      &   tested=c(2)
+      if(law.eq.2017.and.c(26).gt.0d0.and.d(66).ne.0d0) tested=c(2)
       if(law.eq.2007.and.tested.le.50000d0) then
          agi=agi-c(79)
       elseif(in(law,2008,2023).and.tested.le.75000d0) then
@@ -161,7 +164,7 @@ c Standard Deduction
         stded = filing(mst,3000.,6000.,4500.,3000.)                             
         if(law.ge.2013.and.law.le.2020)                                         
      &  stded = filing(mst,3000.,7500.,5500.,3750.)                             
-c 2018-20 K-40 Worksheet II applies to claimed dependents with
+c K-40 Worksheet II, here for 2013-16 and 2018-20, applies to claimed dependents with
 c income other than earnings. Check dividends, interest, net gains,
 c Schedule E, pensions, taxable unemployment and Social Security
 c separately so losses cannot mask income. Ignore the .001 dividend.
@@ -250,6 +253,13 @@ c sline1        - the first line of the state it. ded. worksheet
           endif                                                                 
         else if(law.ge.2010.and.law.le.2012) then                               
              xitded = max(c(24)-d(50),0.0d0)                            
+        else if(in(law,2015,2016)) then
+c K.S.A. 79-32,120(a)(2): gifts, and a share of home mortgage interest
+c and property tax. Nothing else. Option 49 leaves out its own item.
+             own=d(51)+d(54)+d(56)
+             i49=int(extnd(49))
+             if(i49.eq.51.or.i49.eq.54.or.i49.eq.56) own=own-d(i49)
+             xitded=aifit(law)*own+c(23)
         else if(law.ge.2013.and.law.le.2017) then                               
              xitded = aifit(law)*                                               
      &       max(c(30)-d(50)-c(23),0.0d0)                          

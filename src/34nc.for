@@ -183,7 +183,8 @@ c left the interest out. 1982 keeps $100, as its law wasn't read.
         filers=1d0
         if(mst.eq.2) filers=2d0
         savint=0d0
-        if(law.eq.1982) savint=min(100d0,d(14)/filers)
+        if(law.eq.1982.and.int(extnd(49)).ne.14)
+     &     savint=min(100d0,d(14)/filers)
         if((law.eq.1980.or.law.eq.1981).and.int(extnd(49)).ne.14)
      &     savint=min(200d0,d(14)/filers)
 c G.S. 105-147(11),(15) use income after the exclusion.
@@ -221,8 +222,6 @@ c Report the same net income used for the gift limit.
 c  have to figure deductions and exemptions separately                          
           xh=.5*xitded                                                          
           xw=.5*xitded                                                          
-          eh=xmp2(law)                                                          
-          ew=xmp(law)                                                           
           if(d(9).gt.1) then                                                 
             oh=1.                                                               
             ow=1.                                                               
@@ -243,11 +242,23 @@ c  have to figure deductions and exemptions separately
             bh=0.                                                               
             bw=0.                                                               
           endif                                                                 
-c  also divided dependent exemptions                                            
-          ch=nint(d(8)*.5)                                                   
-          cw=d(8)-ch                                                         
-          eh=eh+((oh+bh)*xmp(law))+(ch*xmpc(law))                               
-          ew=ew+((ow+bw)*xmp(law))+(cw*xmpc(law))                               
+c S.L. 1979-801, secs. 36-43. The larger earner claims
+c the double exemption and all children. Keep age with its owner.
+          if(law.ge.1980) then
+            if(d(9).eq.1d0.and.
+     &         ((d(85).ge.d(86).and.d(206).ge.65d0).or.
+     &          (d(85).lt.d(86).and.d(205).ge.65d0))) then
+              oh=0d0
+              ow=1d0
+            endif
+            eh=(2d0+oh+bh)*xmp2(law)+d(8)*xmpc(law)
+            ew=(1d0+ow+bw)*xmp2(law)
+          else
+            ch=nint(d(8)*.5)
+            cw=d(8)-ch
+            eh=xmp2(law)+(oh+bh)*xmp(law)+ch*xmpc(law)
+            ew=xmp(law)+(ow+bw)*xmp(law)+cw*xmpc(law)
+          endif
           if(law.le.1979) then                                                  
             sth=min(.1*yh,500.0d0)                                              
             stw=min(.1*yw,500.0d0)                                              
@@ -284,8 +295,13 @@ c Compare totals once. A tie keeps both standard deductions.
             stded=min(.1*max(0.0d0,agi),550.0d0)                                
           endif                                                                 
           deduc=max(stded,xitded)                                               
-          exemp=xmp(law)+(d(9)+d(10))*xmp2(law)+                          
-     &            (d(8)*xmpc(law))               
+c Separate filers do not identify the larger earner.
+          personal=xmp(law)
+          if(law.ge.1980.and.sep.eq.1) then
+            personal=xmp2(law)
+            if(mst.eq.4.or.mst.eq.7) personal=2d0*xmp2(law)
+          endif
+          exemp=personal+(d(9)+d(10))*xmp2(law)+d(8)*xmpc(law)
           delta=filing(mst,20000.,40000.,15000.,20000.)
           taxinc=max(0.0d0,agi-deduc-exemp)                                     
           call look(tab77,taxinc,5,n,statax,1.0d00,0.0d0,rt,d)               
@@ -579,17 +595,18 @@ c Credits
       lcred = 0.                                                                
       hcred = 0.                                                                
       wcred = 0.                                                                
-c first credit to be taken, low income credit through 1988.                     
-      if(law.ge.1986.and.law.le.1988) then                                      
-        if(mst.ne.2)then                                                        
-          lcred=nclow(agi)
+c S.L. 1985-656, sec. 12 tests income after exemptions.
+c Keep the earlier calculation for unresolved separate returns.
+      if(law.ge.1986.and.law.le.1988.and.d(105).le.0d0) then
+        if(mst.ne.2)then
+          lcred=nclow(merge(agi,taxinc,sep.eq.2))
           statax=max(statax-lcred,0.0d0)                                        
           credit = credit + lcred                                               
         else if(mst.eq.2)then                                                   
-          hcred=nclow(yh)
+          hcred=nclow(taxyh)
           staxh=max(staxh-hcred,0.0d0)                                          
           credit = credit + hcred                                               
-          wcred=nclow(yw)
+          wcred=nclow(taxyw)
           staxw=max(staxw-wcred,0.0d0)                                          
           credit = credit + wcred                                               
         endif                                                                   

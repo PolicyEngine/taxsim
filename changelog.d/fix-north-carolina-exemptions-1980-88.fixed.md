@@ -1,0 +1,1 @@
+Corrected North Carolina personal exemptions for single filers, heads of household and couples filing jointly in TAXSIM for 1980 through 1988. For these returns in 1986 through 1988, the low-income credit now uses income after deductions and exemptions and excludes filers who can be claimed as dependents.

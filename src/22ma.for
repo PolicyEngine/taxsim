@@ -659,9 +659,9 @@ c State Tax on C income - long term capital gains income
         statxc = .0515*max(0.0d0,cinc)                                          
       elseif(law.ge.2016.and.law.le.2018) then                                  
         statxc = .051*max(0.0d0,cinc)                                           
-      elseif(in(law,2019,2020)) then                                                  
+      elseif(law.eq.2019) then
         statxc = .0505*max(0.0d0,cinc)                                          
-      elseif(law.ge.2021) then
+      elseif(law.ge.2020) then
         statxc = .05*max(0d0,cinc)
       endif                                                                     
 c The 7.5% surtax was on all tax through 1985 (1975 c. 684 s. 88,

@@ -122,9 +122,20 @@ c law (<=1986, 2001-02) already excluded it.
       agi=fagi-d(22)  
       if(law.le.1987)agi=agi-xjobs(d,law)                                    
 
-      if(law.eq.2007.and.c(2).le.50000d0) then
+c K-40 line 1 against the inclusive limits for Social Security and
+c the food sales tax credit. The form takes whole dollars.
+      tested=wcent(cleanfagi(d,c),d)
+      if(int(extnd(88)).gt.0) tested=wdollar(cleanfagi(d,c),d)
+c In 2017 the deduction below counts other itemized expenses that
+c Kansas does not allow. Keep the old test for these filers too.
+c Through 2012 and in 2017 it is too high for some claimed
+c dependents, which offsets a lost exemption. Keep their old test.
+      if((law.le.2012.or.law.eq.2017).and.d(105).gt.0d0)
+     &   tested=c(2)
+      if(law.eq.2017.and.c(26).gt.0d0.and.d(66).ne.0d0) tested=c(2)
+      if(law.eq.2007.and.tested.le.50000d0) then
          agi=agi-c(79)
-      elseif(in(law,2008,2023).and.c(2).le.75000d0) then 
+      elseif(in(law,2008,2023).and.tested.le.75000d0) then
          agi=agi-c(79)
       elseif(law.ge.2024) then
          agi=agi-c(79) 
@@ -132,7 +143,10 @@ c law (<=1986, 2001-02) already excluded it.
 
 c 2013-2016 Schedule S Part A -- income modifications                           
       if(law.ge.2013.and.law.le.2016) then                                      
-        agi = agi + .5*c(175) - c(8) - d(17) - d(21)            
+c Option 49 restores the input, but it never entered federal AGI.
+        agi = agi + .5*c(175) - c(8)
+        if(int(extnd(49)).ne.17) agi=agi-d(17)
+        if(int(extnd(49)).ne.21) agi=agi-d(21)
       endif                  
 c Standard Deduction                                                            
       if(law.le.1987) then                                                      
@@ -150,11 +164,12 @@ c Standard Deduction
         stded = filing(mst,3000.,6000.,4500.,3000.)                             
         if(law.ge.2013.and.law.le.2020)                                         
      &  stded = filing(mst,3000.,7500.,5500.,3750.)                             
-c 2018-20 K-40 Worksheet II applies to claimed dependents with
+c K-40 Worksheet II, here for 2013-16 and 2018-20, applies to claimed dependents with
 c income other than earnings. Check dividends, interest, net gains,
 c Schedule E, pensions, taxable unemployment and Social Security
 c separately so losses cannot mask income. Ignore the .001 dividend.
-        if(law.ge.2018.and.d(105).gt.0d0) then
+        if((law.ge.2018.or.in(law,2013,2016)).and.
+     &     d(105).gt.0d0) then
           unearned=max(c(4),d(14),c(6),c(8),d(20),c(78),c(79))
 c K-40 Worksheet II. Nonwage nonprop is unearned. Negative
 c adjustments do not reduce wages or net business earnings.
@@ -169,7 +184,7 @@ c adjustments do not reduce wages or net business earnings.
         stded = aifstd(law)*filing(mst,3500.,8000.,6000.,4000.)
       endif
 c Add the age or blindness amount after any dependent limit.
-      if(law.ge.2018) then
+      if(law.ge.2018.or.in(law,2013,2016)) then
         nxstd = int(d(9)+d(10))                                           
 c Separate filers with dependents have mst=4 but retain d(3)=2.
         mstadd=mst
@@ -238,19 +253,32 @@ c sline1        - the first line of the state it. ded. worksheet
           endif                                                                 
         else if(law.ge.2010.and.law.le.2012) then                               
              xitded = max(c(24)-d(50),0.0d0)                            
+        else if(in(law,2015,2016)) then
+c K.S.A. 79-32,120(a)(2): gifts, and a share of home mortgage interest
+c and property tax. Nothing else. Option 49 leaves out its own item.
+             own=d(51)+d(54)+d(56)
+             i49=int(extnd(49))
+             if(i49.eq.51.or.i49.eq.54.or.i49.eq.56) own=own-d(i49)
+             xitded=aifit(law)*own+c(23)
         else if(law.ge.2013.and.law.le.2017) then                               
              xitded = aifit(law)*                                               
      &       max(c(30)-d(50)-c(23),0.0d0)                          
      &    + c(23)                                                          
                                                                                 
         else if(law.ge.2018) then                                               
-          txpaid = d(51)+d(54)                                            
-          xitded = aifit(law)*(c(20)+txpaid+d(56))+c(23)           
+c Option 49 leaves out its own item.
+          own=d(51)+d(54)+d(56)
+          i49=int(extnd(49))
+          if(i49.eq.51.or.i49.eq.54.or.i49.eq.56) own=own-d(i49)
+          xitded = aifit(law)*(c(20)+own)+c(23)
         endif                                                                   
       endif                                                                     
       if(law.ge.2021) then                                                      
         edical = max(0.d0,d(47)+d(48)+d(49)-.075*ag)                   
-        xitded = edical + d(51)+d(54)+c(23)+d(56)
+        own=d(51)+d(54)+d(56)
+        i49=int(extnd(49))
+        if(i49.eq.51.or.i49.eq.54.or.i49.eq.56) own=own-d(i49)
+        xitded = edical + own+c(23)
         if(c(235).gt.0d0) xitded=max(0d0,xitded-c(235))
       endif                                                                     
       deduc=max(stded,xitded)                                                   
@@ -385,8 +413,9 @@ c continuous minimum for tax, including in marginal trials.
        call look(tab14,taxinc,2,n,statax,1.0d00,-d(2),rt,d)               
       else if(law.eq.2015.or.law.eq.2016) then                                  
        call look(tab15,taxinc,2,n,statax,1.0d00,-d(2),rt,d)               
-       if(mst.ne.2.and.taxinc.le.5000.0d0) statax = 0.                          
-       if(mst.eq.2.and.taxinc.le.12500.0d0)statax = 0.                          
+c Low incomes pay nothing from 2016 (K-40 booklet of 2016, page 2).
+       if(law.eq.2016.and.mst.ne.2.and.taxinc.le.5000d0) statax=0d0
+       if(law.eq.2016.and.mst.eq.2.and.taxinc.le.12500d0) statax=0d0
       else if(law.eq.2017) then                                                 
        call look(tab17,taxinc,3,n,statax,1.0d00,-d(2),rt,d)               
        if(mst.ne.2.and.taxinc.le.5000.0d0) statax = 0.                          
@@ -551,6 +580,13 @@ c from household income when testing the inclusive $13,000 ceiling.
          kids = int(d(8) + d(9) + d(10))
          elders = 0
          if(int(d(205)).ge.55.or.int(d(206)).ge.55) elders = 1
+c K.S.A. 79-32,271(c): 55 for the whole year, or a child under 18.
+c 2017 keeps its older test, because its deduction from age 65 is
+c missing.
+         if(law.ge.2013.and.law.ne.2017) then
+            kids=ndeplt(18,d)+int(d(10))
+            if(max(d(205),d(206)).lt.56d0) elders=0
+         endif
          if(kids.gt.0.or.elders.gt.0) then
             if(law.le.2012) then
                if(agi.le.agimax(law)) then
@@ -559,10 +595,25 @@ c from household income when testing the inclusive $13,000 ceiling.
                   fd = food(law)*exemps
                endif
             else if(law.ge.2013) then
-               if(c(2).le.agimax(law)) then
+c K.S.A. 79-32,271(d): "no exemption shall be counted for a dependent
+c unless the dependent is a child under 18".
+               adults=0d0
+               if(law.ne.2017) then
+                  adults=int(d(8))-ndeplt(18,d)
+                  if(d(105).gt.0d0) tested=c(2)
+c In 2017 the credit still counts them, a filer who turned 55 in the
+c year and some filers claimed by others. The act doesn't, so those
+c cases keep the old test at the limit.
+               else if(ndeplt(18,d).ne.int(d(8)).or.d(105).gt.0d0.or.
+     &            (d(8).eq.0d0.and.d(10).eq.0d0.and.
+     &            max(d(205),d(206)).lt.56d0)) then
+                  tested=c(2)
+               endif
+               if(tested.le.agimax(law)) then
                   hoh = 0
 c                  if(mst.eq.4) hoh = 1
-                  fd = food(law) * (c(68) + hoh)
+c A claimed filer has no exemptions, so stop at zero.
+                  fd = food(law)*max(0d0,c(68)-adults+hoh)
                endif
             endif
          endif
@@ -663,6 +714,10 @@ c Line 10, inclusive. Each row starts a five-year period.
 c Lines 11-13. Assume qualifying occupied property, appraised
 c at most $350,000 from 2007. Use tax before itemization trials.
       paid=d51
+c Option 49 at 51 leaves the tax out here too. In other years a
+c missing age deduction or credit would make that worse.
+      if(int(extnd(49)).eq.51.and.law.ge.2013.and.law.ne.2017)
+     &     paid=0d0
       rent=0d0
       if(law.le.2012) rent=d(160)
       if(whole) then
@@ -739,6 +794,8 @@ c 2024 values from https://klrd.gov/2024/06/18/summary-of-special-session-sb-1/
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
      &earncr,credit,rt,taxbc,rebate,solcrd,ctc,gcred,amt,fedtax,
      &rcred,refcrd,taxinh,taxinw,stath,statw
+      common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
+     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       dimension tab18(2,3)          
       dimension tab24(2,2,2,2024:last)
       dimension d(255),c(255)                
@@ -768,7 +825,10 @@ c AGI
 c K-40 line 7. Exclude the dividend marker before rounding
 c fractional cents from Schedule SE. Line 2 removes taxable SS.
       if(law.eq.2023) agi=agi-agimill(int(d(101)))
-      if(law.eq.2023.and.cleanfagi(d,c).le.75000d0) then
+c K-40 line 1 against the inclusive limits, as in kstax77.
+      tested=wcent(cleanfagi(d,c),d)
+      if(int(extnd(88)).gt.0) tested=wdollar(cleanfagi(d,c),d)
+      if(law.eq.2023.and.tested.le.75000d0) then
          agi=agi-c(79)
       elseif(law.ge.2024) then
          agi=agi-c(79) 
@@ -785,7 +845,10 @@ c if you did not itemize your deductions on your federal return,
 c you must take the stded on your Kansas return(through 2020)                   
       agix = max(0.0d0,agi)                                                       
       edical = max(0.d0,d(47)+d(48)+d(49)-.075*agix)                   
-      xitded = edical + d(51)+d(54)+c(23)+d(56)
+      own=d(51)+d(54)+d(56)
+      i49=int(extnd(49))
+      if(i49.eq.51.or.i49.eq.54.or.i49.eq.56) own=own-d(i49)
+      xitded = edical + own+c(23)
       if(c(235).gt.0d0) xitded=max(0d0,xitded-c(235))
       deduc=max(stded,xitded)                                                   
 
@@ -830,7 +893,9 @@ c kstax compares this SAFESR amount with the K-40H claim.
 c K-40PT lines 3-12 require age 65 all year (66 at year-end).
 c Include federal EIC and compare cents at the inclusive limit,
 c ignoring the .001 dividend.
-      if(max(d(205),d(206)).ge.66d0.and.d51.gt.0d0) then
+c Option 49 at 51 leaves the property tax out.
+      if(max(d(205),d(206)).ge.66d0.and.d51.gt.0d0.and.
+     &   int(extnd(49)).ne.51) then
          hhy=dnint(100d0*d(159))+dnint(100d0*c(59))
          if(hhy.le.100d0*hyprc(law)) pcred=.75d0*d51
       endif
@@ -838,15 +903,17 @@ c ignoring the .001 dividend.
 c Kansas food sales tax refund                                                  
       fd=0.                                                                     
       if(law.le.2024) then              
-         kids = int(d(8) + d(9) + d(10))
+c The same people as in kstax77: K.S.A. 79-32,271(c) and (d).
+         kids = ndeplt(18,d) + int(d(10))
          elders = 0
-         if(int(d(205)).ge.55.or.int(d(206)).ge.55) elders = 1
+         if(max(d(205),d(206)).ge.56d0) elders = 1
          if(kids.gt.0.or.elders.gt.0) then
-            if(c(2).le.30615) then
+            if(d(105).gt.0d0) tested=c(2)
+            if(tested.le.30615d0) then
 c 2024 eligibility for claimed filers is unverified. K-40 lines
 c E-H use Kansas exemptions, but K.S.A. 79-32,271(d) specifies
 c federal exemptions. Retain the federal count pending clarification.
-               fd = 125*c(68)
+               fd = 125*max(0d0,c(68)-int(d(8))+ndeplt(18,d))
             endif
          endif
       endif 

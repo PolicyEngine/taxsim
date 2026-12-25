@@ -1,1 +1,1 @@
-North Carolina filers for 1980 can now itemize state deductions even when they take the federal standard deduction.
+North Carolina 1980-88: filers can itemize on the state return even when the federal return takes the standard deduction.

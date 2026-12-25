@@ -372,10 +372,11 @@ c income with a credit, tested above, went to $60,000 in 2018.
                 hs=min(hs,pcra(1,11)-1d-6)
                 tbl1 = tablki(pcra,12,hs,d)
                 pcred = pcred*tbl1
-c MCL 206.520(9)-(10): a senior renter's credit is the larger of
-c this one after the cuts below and rent above 40% of income.
+             endif
+c MCL 206.520(9)-(10), from 1996. Compare rent above 40% of
+c income with the regular credit after its reduction below.
+             if(law.ge.1996) then
                 if(d(160).gt.0) rentalt=d(160)-.4d0*hres
-c The same rule wasn't read for years before 2012.
              else if(d(160).gt.0) then
                 pcred=max(0d0,min(1500d0,d(160)-.4*hres))
              endif

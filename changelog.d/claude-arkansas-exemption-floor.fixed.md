@@ -1,1 +1,1 @@
-Arkansas from 2003: people whose gross income is under the exemption amount owe no tax, also with Social Security or a pension. Option 49 takes capital gains and S corporation income out of the Arkansas return too.
+Arkansas from 2007: people whose gross income is under the exemption amount owe no tax, also with Social Security or a pension. For 2003 to 2006 Social Security and unemployment pay no longer close the low income table. Option 49 takes capital gains and S corporation income out of the Arkansas return too.

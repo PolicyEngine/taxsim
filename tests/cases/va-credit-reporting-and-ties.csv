@@ -28,7 +28,7 @@ taxsimid,year,state,mstat,page,sage,depx,age1,age2,age3,age4,age5,pwages,swages,
 # $17,380 taxed, $741.85. Without it $1,477.85 less $736.00, the same, so the deduction stays.
 12,2024,47,1,68,0,3,8,10,11,0,0,42399.99,0,2,88,1
 13,2024,47,1,68,0,3,8,10,11,0,0,42400,0,2,88,1
-# 14-16. 2025, 66 and 50, two children. $39,999.49 is $39,999: federal credit $5,150, $822.32 less 20% is -$207.68.
+# 14-16. 2025, 66 and 50, two children. $39,999.49 is $39,999: federal credit $5,150, $822.32 of tax on the cents, less 20%, is -$207.68.
 # $39,999.99 is $40,000: $5,140, $822.35 less 20% is -$205.65.
 14,2025,47,2,66,50,2,8,10,0,0,0,39999.49,0,2,88,1
 15,2025,47,2,66,50,2,8,10,0,0,0,39999.99,0,2,88,1

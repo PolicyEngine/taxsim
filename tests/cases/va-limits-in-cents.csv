@@ -6,6 +6,7 @@ taxsimid,year,state,mstat,page,sage,depx,age1,age2,age3,age4,age5,pwages,swages,
 # Va. Code 58.1-339.8: the low income credit if income does not exceed the guideline.
 # Filing limit $11,950 in 2024, one child of 8, federal credit 34% x $3,474.68.
 # 1-10 single 66. Below, 15% of the credit is paid: -$177.21. At the limit $31.80 of tax: -$145.41.
+# With option 88 the federal table gives $1,182: -$177.30 and -$145.50.
 1,2024,47,1,66,0,1,8,0,0,0,0,3010,0,500,8474.32,2,0,0
 2,2024,47,1,66,0,1,8,0,0,0,0,3010,0,500,8475.31,2,0,0
 3,2024,47,1,66,0,1,8,0,0,0,0,3010,0,500,8475.32,2,0,0
@@ -38,7 +39,7 @@ taxsimid,year,state,mstat,page,sage,depx,age1,age2,age3,age4,age5,pwages,swages,
 28,2024,47,5,66,0,1,8,0,0,0,0,3010,0,500,8475.32,2,88,1
 29,2024,47,5,66,0,1,8,0,0,0,0,3010,0,500,8475.33,2,88,1
 30,2024,47,5,66,0,1,8,0,0,0,0,3010,0,500,8476.32,2,88,1
-# Couple of 66 and 50, limit $23,900. Tax at the limit $93.30, so -$177.21 and -$83.91.
+# Couple of 66 and 50, limit $23,900. Tax at the limit $93.30, so -$177.21 and -$83.91, or -$177.30 and -$84.00 with option 88.
 31,2024,47,2,66,50,1,8,0,0,0,0,3010,0,500,20424.32,2,0,0
 32,2024,47,2,66,50,1,8,0,0,0,0,3010,0,500,20425.31,2,0,0
 33,2024,47,2,66,50,1,8,0,0,0,0,3010,0,500,20425.32,2,0,0
@@ -90,7 +91,7 @@ taxsimid,year,state,mstat,page,sage,depx,age1,age2,age3,age4,age5,pwages,swages,
 73,2024,47,1,66,0,5,8,8,8,8,8,41491.61,0,504,0,2,88,1
 74,2024,47,1,66,0,5,8,8,8,8,8,41491.62,0,504,0,2,88,1
 75,2024,47,1,66,0,5,8,8,8,8,8,41492.61,0,504,0,2,88,1
-# Couple of 66 and 50, four dependents of 30, $41,960. Above, the deduction leaves $179.
+# Couple of 66 and 50, four dependents of 30, $41,960. Above, the deduction leaves $199.
 76,2024,47,2,66,50,4,30,30,30,30,0,41490.61,0,504,0,2,0,0
 77,2024,47,2,66,50,4,30,30,30,30,0,41491.6,0,504,0,2,0,0
 78,2024,47,2,66,50,4,30,30,30,30,0,41491.61,0,504,0,2,0,0

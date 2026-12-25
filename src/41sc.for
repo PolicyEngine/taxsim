@@ -77,6 +77,17 @@ c senior deduction c(221) counts: sctax22 adds it back whole.
       end subroutine scmods
       end
 
+c TAXSIM's $.001 dividend as it stands in South Carolina income.
+c The extra benefits it makes taxable are in c(29) and in the c(79)
+c taken off. A federal taxable income of zero holds neither.
+      double precision function scmill(d,c)
+      implicit double precision(a-h,o-z)
+      dimension d(255),c(255)
+      off=c(2)-cleanfagi(d,c)
+      scmill=min(off,max(0d0,c(29)))
+     &       -(off-agimill(int(d(101)))/stflate(d))
+      end
+
       subroutine sctax77(d,c,statax,law,tx,dedgan)
 c 2024 xyz from ~https://dor.sc.gov/forms-site/Forms/SC1040ES_2024.pdf~
 c xmp and earmax need updating for 2024
@@ -432,8 +443,12 @@ c cents by default would spoil the marginal rate.
      &     tx.gt.0d0.and.int(extnd(88)).gt.0) roundsc=.true.
         if(in(law,1991,1994).and.c(26).gt.0d0.and.tx.le.0d0)
      &     roundsc=.false.
+c Leave the trial smooth when state tax can lower its own base.
+        if(law.ge.1987.and.int(extnd(88)).gt.0.and.
+     &     (c(26).eq.0d0.or.tx.gt.0d0.or.(law.lt.2018.and.
+     &      int(extnd(49)).eq.50))) roundsc=.true.
         if(roundsc) then
-           base=max(0d0,taxinc-(c(2)-cleanfagi(d,c)))
+           base=max(0d0,taxinc-scmill(d,c))
            if(int(extnd(88)).gt.0) then
               taxinc=wdollar(base,d)
            else
@@ -547,7 +562,7 @@ c xmp and earmax need updating for 2024
       dimension eicr(2022:last),earmax(2022:last),                   
      & xmp(2022:last)                                                         
       double precision irales,keoles                                            
-      logical roundsc
+      logical roundsc,formsc
       integer sep                               
       namelist/sc41/agi,pension,pent,pens,pendedt,pendeds,
      & pended,stdobbb,add,subtr,dedgan,exemp,age65x,ssben,
@@ -640,10 +655,25 @@ c Keep the smooth zero-addition trial except in form mode.
      &         int(extnd(88)).gt.0.and.c(26).gt.0d0.and.
      &         sep.eq.1.and.wcent(c(24),d).lt.c(177)).or.
      &        (c(26).eq.0d0.and.dedgan.gt.0d0)
-      if(roundsc) then
-         base=max(0d0,taxinc-(c(2)-cleanfagi(d,c)))
+c From 2018 property alone can fill the federal SALT cap.
+      formsc=.false.
+      if(int(extnd(88)).gt.0) then
+         prop=0d0
+         if(int(d(101)).ge.2018) then
+            if(int(extnd(49)).ne.51) prop=d(51)
+            if(int(extnd(49)).ne.54) prop=prop+d(54)
+         endif
+         formsc=c(26).eq.0d0.or.c(215).le.prop
+      endif
+      if(roundsc.or.formsc) then
+         base=max(0d0,taxinc-scmill(d,c))
          if(int(extnd(88)).gt.0) then
-            taxinc=wdollar(base,d)
+            whole=wdollar(base,d)
+c Keep the prior result where the second bracket gives
+c negative tax and the credit calculation reverses its sign.
+            if(whole.lt.tab22(1,1,law).or.whole*tab22(2,2,law)
+     &         .ge.100d0*tab22(3,2,law)) roundsc=.true.
+            if(roundsc) taxinc=whole
          else
             taxinc=wcent(base,d)
          endif

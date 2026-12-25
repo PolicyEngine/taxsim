@@ -295,15 +295,17 @@ c DEDUCTIONS
 c HRS 235-2.3(d) kept the federal 10% of AGI of June 7, 1957.
 c Act 208 (1981) ended it after 1981.
       if(law.le.1981) stded=min(max(0.0d0,.1*agi),stded)
-c Section 142(a) of that day gave none to a separate filer whose
-c spouse itemizes.
-      if(law.le.1981.and.sep.eq.2.and.int(extnd(51)).eq.2) stded=0d0
+c Section 142(a) of that day, and section 63(c)(6) from 1987,
+c give none to a separate filer whose spouse itemizes.
+      if((law.le.1981.or.in(law,1987,2007)).and.sep.eq.2.and.
+     &   int(extnd(51)).eq.2) stded=0d0
 c Gifts within Hawaii's limits of half of income, and 30% for
-c property. Income is the federal amount with Hawaii's share of a
-c gain, without the $.001 and the federal two-earner deduction.
+c property. Income is Hawaii's: HRS 235-2.3(b) leaves out section
+c 86, so no benefits are in it. Leave out the $.001 as well.
       gifts=0d0
       if(law.le.2007) then
-         base=max(0d0,cleanfagi(d,c)+(c(7)-cgded)+earn2)
+         base=max(0d0,agi)
+         if(law.ge.1987) base=max(0d0,agi-agimill(iyr)/stflate(d))
          call stategifts(d,cash,asset)
          gifts=min(.5d0*base,cash+min(asset,.3d0*base))
       endif
@@ -325,9 +327,9 @@ c or a sales tax in their place. Hawaii then had neither.
      &   sum(d([50,51,54]),mask=[50,51,54].ne.int(extnd(49)))
 c c(30) holds the gifts that the federal year allows. Those limits
 c can differ under option 79: 30% of income for all gifts to 1969,
-c 60% or more for cash from 2018, and the federal share of a gain.
-      if(law.le.1986.or.(law.le.2007.and.
-     &   (iyr.le.1986.or.iyr.ge.2018))) then
+c 60% or more for cash from 2018, and the federal share of a gain
+c or of benefits.
+      if(law.le.2007) then
          held=c(23)
 c law79 moves a nonitemizer's gifts from c(23) to c(231).
          if(in(iyr,1977,1986)) held=max(c(23),c(231))

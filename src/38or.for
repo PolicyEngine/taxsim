@@ -6,7 +6,7 @@ c guessed fed,xcred,surtax,eicr
       logical isexe,agevars,depvars,ispuf
       common/comexe/isexe,agevars,depvars,ispuf
       parameter(last=2025,las=1)                                       
-      logical in,keepui
+      logical in,keepui,invok
       common/mrhc/mrh
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
@@ -25,7 +25,8 @@ c guessed fed,xcred,surtax,eicr
       dimension surtax(1977:last),old(1:7)                                      
       dimension stand(1:7)                       
       dimension unex(1:7), care(2,1:7)
-      dimension fam97(8,6),aifam(1997:2015),fam(2,7),                           
+      dimension fam97(8,6),aifam(1997:2000),fam(2,7),
+     & guideline(2,2001:2011),
      & perc16(23,2),
      & eicr(1997:last),eicr022(2017:last),ctcspo(2022:last)
       integer sep,qual,sing                                                     
@@ -104,10 +105,12 @@ c Oregon PIT 1999 report, p. 169. Index from 1992 in $50 steps.
      &       2550.0d0,  2600.0d0,  2650.0d0,  2700.0d0,  2800.0d0,              
      &     2*2950.0d0,2*3100.0d0,  3150.0d0,  3200.0d0,  3300.0d0,              
      &       3350.0d0,  3400.0d0/                                               
-      data aifam/                                                               
-     &      1.0d0,  1.025d0 , 1.044d0 , 1.06d0 ,  1.45d0  ,  1.50d0 ,           
-     &     1.52d0,  1.570d0 , 1.620d0 , 1.654d0,  1.7215d0,  1.755d0,           
-     &  2*1.827d0,  1.840d0 , 1.886d0 , 1.916d0,  1.97d0  ,  2.003d0/           
+      data aifam/1d0,1.025d0,1.044d0,1.06d0/
+c HHS base and increment before povertf starts (see 47va.for).
+      data guideline/
+     & 8590,3020,8860,3080,8980,3140,9310,3180,9570,3260,
+     & 9800,3400,10210,3480,10400,3600,10830,3740,10830,3740,
+     & 10890,3820/
       data tabm77/                                                              
      &     1000.0d0,  4.0d0,   2000.0d0,  5.0d0, 4000.0d0,  6.0d0,              
      &     6000.0d0,  7.0d0,   8000.0d0,  8.0d0,10000.0d0,  9.0d0,              
@@ -511,14 +514,9 @@ c child and dependent care credit expired as of January 1, 2016
            chcr=.4*c(53)                                                   
          else                                                                   
            if(c(53).gt.0) then                                             
-              y=max(0.0d0,c(29))
-c Each band includes its upper end: "over", "but not over".
-              if(law.ge.2008) then
-                 y=max(0d0,y-(c(2)-cleanfagi(d,c)))
-                 y=max(0d0,bandtop(y,y,45000d0,1d0,d))
-              else if(int(extnd(88)).eq.1) then
-                 y=max(0d0,anint(y)-0.003d0)
-              endif
+c ORS 316.078 includes $45,000. Remove only the federal marker.
+              y=max(0d0,c(29)-(c(2)-cleanfagi(d,c)))
+              y=max(0d0,bandtop(wcent(y,d),y,45000d0,1d0,d))
               chcr=tablki(care,7,y,d)*                                       
      &     min(c(37),min(d(64),min(2.0d0,d(8))*child(law)))          
            endif                                                                
@@ -590,17 +588,28 @@ c ORS 315.262(1)(f) requires a qualifying child under 13.
       ncccr = min(2,numlt(13,d))
       if(in(law,1997,2015).and.sep.eq.1.and.ncccr.gt.0) then
         divinc=d(12)+d(14)+max(0d0,c(6))
-        if(law.ge.2008) divinc=wcent(divinc-armill(d)/stflate(d),d)
-        if(c(37).ge.wfei(law).and.divinc.lt.wfdiv(law)) then
-        do 1 i=1,6                                                              
-          fam(1,i) = 0.                                                         
-          if(law.ge.1997) fam(1,i) = fam97(numhh,i)*aifam(law)                  
-1       continue                                                                
-        famagi=c(2)
-        if(law.ge.2008) famagi=cleanfagi(d,c)
-        famcr=d(64)*tablki(fam,7,famagi,d)
-       endif                                                                    
-      endif              
+        if(law.lt.2001) then
+          invok=divinc.lt.wfdiv(law)
+          fam(1,1:6)=fam97(numhh,:)*aifam(law)
+          famagi=c(2)
+        else
+c ORS 315.262 excludes only investment income above the limit.
+          invok=wcent(divinc-armill(d)/stflate(d),d).le.wfdiv(law)
+          if(law.lt.2012) then
+            pov=guideline(1,law)+(numhh-1)*guideline(2,law)
+          else
+            pov=povertf(law,numhh-1)
+          endif
+c Schedule WFC prints 200 through 250 percent to the nearest $50.
+          do i=1,6
+            fam(1,i)=50d0*anint(pov*(19+i)/500d0)
+          enddo
+          fagi=cleanfagi(d,c)
+          famagi=bandtop(wcent(fagi,d),fagi,fam(1,6),1d0,d)
+        endif
+        if(c(37).ge.wfei(law).and.invok)
+     &    famcr=d(64)*tablki(fam,7,famagi,d)
+      endif
 c non-refundable credits
       credit=polit+ecred+chcr+altcr+gcred+rcred
       if(law.ge.1997.and.law.le.2005) then                                      

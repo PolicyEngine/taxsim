@@ -1,11 +1,13 @@
 
-      subroutine detax77(d,c,statax,law)                                  
+      subroutine detax77(d,c,statax,law,form,off,fedagi,adjust)
 c guessed at 2024 chlim,xmp
 c energy efficiency rebate (d(38)) should probably be ignored.
       implicit double precision (A-H,O-Z)                                       
       parameter(last=2024,las=1)
       integer sep                                                               
       logical in,mfs,sepcmb
+      logical form,isexe,agevars,depvars,ispuf
+      common/comexe/isexe,agevars,depvars,ispuf
       common/mrhc/mrh
       common/xcom/xa(55)
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
@@ -136,6 +138,7 @@ c retirement exclusion for those 60 and over  (line 39 in 2006)
 c Line 6 includes positive net gains only. Keep capital losses
 c in AGI without reducing the exclusion for pensions or interest.
       cret=d(12)+d(14)+max(0d0,c(6))
+      if(form.and..not.ispuf) cret=cret-.001d0
 c 30 Del.C. 1106(b)(3): eligible retirement income (interest,
 c dividends, capital gains) counts only for a person age 60 or older;
 c under 60 only pensions, up to $2,000. Joint: 1/2 each (f.1.B).
@@ -176,7 +179,7 @@ c taxable Social Security from the same column as splitagi.
          agis=0
       endif
       agi=agi-retded
-      call deage(d,tage,sage,agi,agit,agis)
+      call deage(d,tage,sage,agi,agit,agis,off)
 
 c     DEDUCTIONS                                                                
 c     when 1987 data is in use; after 1988 separate filers are allowed          
@@ -214,22 +217,31 @@ c deduction. Use their sum for the separate itemization test.
       stdsep=stdedh+stdedw
 c Itemized deductions. 2020 PIT-RSA line 11 excludes gifts
 c already on Form 1040 line 10b, which is c(235).
-      if(law.le.2017) then                                                      
-        xitded = max(0.0d0,c(30)-d(50)-c(235))
-      else if(law.eq.2018) then                                                 
-        sttax = min(10000.d0/sep,d(51)+d(50)+d(54))                    
-        xitded = c(30) - min(d(50),sttax - (d(51)+d(54)))-c(235)
-      else if(law.ge.2019) then                                                 
+c Schedule A lines 5d and 5e use the paired federal year's cap.
+c Take out only the state income tax that the cap let in.
+      iy=int(d(101))
+      if(law.eq.2018.and.in(iy,2018,2024)) then
+         sttax=min(10000d0/sep,d(51)+d(50)+d(54))
+         xitded=c(30)-min(d(50),sttax-(d(51)+d(54)))-c(235)
+      else if(law.le.2018) then
+         own=d(50)
+         if(int(extnd(49)).eq.50.and.
+     &      (iy.ge.2018.or.law.eq.2018)) own=0d0
+         own=max(0d0,own-max(0d0,c(217)-c(215)))
+         xitded=c(30)-own-c(235)
+         if(law.le.2017) xitded=max(0d0,xitded)
+      else
          sttax = min(10000.d0/sep,d(51)+d(50)+d(54))                   
          allowed = min(10000.d0/sep,d(51)+d(50)+d(54))                   
 c PIT-RSA line 5f caps SALT at $10,000 ($5,000 if married filing separately).
          gifts=max(0d0,giftded(d,c)-c(235))
          xitded = c(230)+min(10000d0/sep,d(51)+d(52)+d(54)+d(55))
-     & +d(56)+c(236)+d(53)+gifts+max(0d0,d(61)-.1d0*c(2))
+     & +d(56)+c(236)+d(53)+gifts+max(0d0,d(61)-.1d0*fedagi)
          if(mrh.eq.1) xitded=min(10000d0/sep,d(51))+d(54)+d(56)
      &                       +c(236)+gifts
       endif                                                                     
       if(law.ge.1981) xitded = xitded+d(34)                                  
+      if(form) xitded=xitded+adjust
       if(law.le.1986) then                                                      
           ylimi = ded(law)                                                      
           char = d(58)+d(59)+d(60)                                     
@@ -237,10 +249,13 @@ c PIT-RSA line 5f caps SALT at $10,000 ($5,000 if married filing separately).
       endif                                                                     
       if(law.eq.1987) xitded = xitded * 1.12                                    
       if(law.ge.1991.and.law.le.2017) then                                      
-          if(agi.gt.phas92) then                                                
+          phase=agi-off
+          testagi=phase
+          if(form) testagi=wcent(phase,d)
+          if(testagi.gt.phas92) then
 c Section 68(c)(2) protects the investment interest in c(30).
             subject=max(0d0,xitded-c(236))
-            reduce=min(.8d0*subject,.03d0*(agi-phas92))
+            reduce=min(.8d0*subject,.03d0*(phase-phas92))
             if(law.eq.2006.or.law.eq.2007) reduce = 2*reduce/3                  
             if(law.eq.2008.or.law.eq.2009) reduce = reduce/3                    
             if(law.ge.2010.and.law.le.2012) reduce = 0                          
@@ -248,7 +263,7 @@ c Section 68(c)(2) protects the investment interest in c(30).
           endif                                                                 
       endif     
       ided = int(d(4))                                                       
-      if(ided.eq.-2.and.law.eq.1999) xitded=0                                   
+      if(ided.eq.-2.and.law.eq.1999) xitded=0
       deduc=max(stded,xitded)
 c A taxpayer can elect to use the standard deduction even he uses               
 c itemized deductions in the Federal law.                                       
@@ -278,8 +293,8 @@ c since 1996 only personal exemption credit exists, no exemptions
       if(mst.eq.2.and.agi.gt.0) then
 c Prorate itemized expenses on the same positive income basis
 c in both columns. A spouse with a loss gets no deduction.
-         agih=max(0d0,agit)
-         agiw=max(0d0,agis)
+         agih=max(0d0,agit-.5d0*off)
+         agiw=max(0d0,agis-.5d0*off)
          if(xitded.gt.stdsep.and.agih+agiw.gt.0d0) then
             deduch=xitded*agih/(agih+agiw)
             deducw=xitded*agiw/(agih+agiw)
@@ -289,6 +304,15 @@ c in both columns. A spouse with a loss gets no deduction.
          endif
          taxinh=max(0.d0,agit-deduch-.5d0*exemp-exgap)
          taxinw=max(0.d0,agis-deducw-.5d0*exemp+exgap)
+      endif
+c Taxable income in whole dollars, each column by itself
+      yj=taxinc
+      yh=taxinh
+      yw=taxinw
+      if(form) then
+         yj=wdollar(max(0d0,taxinc-off),d)
+         yh=wdollar(max(0d0,taxinh-.5d0*off),d)
+         yw=wdollar(max(0d0,taxinw-.5d0*off),d)
       endif
       stath=1d20
       statw=1d20
@@ -311,10 +335,10 @@ c in both columns. A spouse with a loss gets no deduction.
              call look(tab99,taxinw,7,n,statw,1d0,0d0,rtw,d)
            endif                                                                
       else
-         call delook(d,law,taxinc,statax,rt)
+         call delook(d,law,form,yj,statax,rt)
          if(mst.eq.2.and.agi.gt.0) then
-            call delook(d,law,taxinh,stath,rth)
-            call delook(d,law,taxinw,statw,rtw)
+            call delook(d,law,form,yh,stath,rth)
+            call delook(d,law,form,yw,statw,rtw)
          endif
       endif
 c combined separate (status 4) is chosen below, after the personal
@@ -345,11 +369,12 @@ c allocate person exemption credit
 c Limit nonrefundable credits before comparing filing statuses.
       care=c(53)*xmp(law,3)
       if(law.ge.1999) care=min(care,chlim(law))
+      if(form) care=dnint(rndup(care))
       gcred=min(gcred,taxbc)
       chcr=min(care,taxbc-gcred)
       statax=taxbc-gcred-chcr
       if(sepbc.lt.1d19) then
-         call desep(taxinh,taxinw,stath,statw,gcredt,gcreds,
+         call desep(yh,yw,stath,statw,gcredt,gcreds,
      &              int(d(8)),pcrd,care,stats,chcrs)
          if(stats.lt.statax) then
             sepcmb=.true.
@@ -369,12 +394,17 @@ c since 2006, EITC - non-refundable
       earncr = 0.                                                               
       if(law.ge.2006.and.law.le.2020) then                                      
          earncr = .2*c(59)                                                 
+         if(form) earncr=dnint(rndup(earncr))
          statax=max(0.0d0,statax-earncr)
          credit = earncr
       else if(law.ge.2021) then                                                 
 c ref crdt of 4.5% of the fed eic or a nonref crdt of 20% of the fed eic        
          eicref =.045d0*c(59)
          eicnon =.2d0*c(59)
+         if(form) then
+            eicref=dnint(rndup(eicref))
+            eicnon=dnint(rndup(eicnon))
+         endif
          statax1=statax-eicref
          statax2=max(0d0,statax-eicnon)
          if(statax1.lt.statax2) then 

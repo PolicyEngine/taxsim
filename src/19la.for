@@ -265,14 +265,24 @@ c Act 11 replaces exemptions with the standard deduction in 2025.
       endif
 
 c Nonrefundable Credits
-      agip=max(c(2)-.02,0d0)
-      if(agip.le.25000d0) then
+c R.S. 47:297.4 includes each limit in the band below it. IT-540
+c takes whole dollars. Round income to the return's own cent or
+c dollar and sit half a unit below it, so that a projected limit
+c rounds to the same unit.
+      flate=stflate(d)
+      agip=wcent(cleanfagi(d,c),d)
+      tested=agip-.005d0/flate
+      if(int(extnd(88)).gt.0) then
+         agip=wdollar(cleanfagi(d,c),d)
+         tested=agip-.5d0/flate
+      endif
+      if(tested.le.25000d0) then
          chcrnoref=0d0
-      elseif(agip.gt.25000d0.and.agip.le.35000d0) then 
+      elseif(tested.le.35000d0) then
          chcrnoref=.3*c(53)
-      elseif(agip.gt.35000d0.and.agip.le.60000d0) then
+      elseif(tested.le.60000d0) then
          chcrnoref=.1*c(53)
-      elseif(agip.gt.60000d0) then
+      else
          chcrnoref=min(.1d0*c(53),25d0)
       endif
       blindcr=(1-mrh)*d(10)*100d0
@@ -283,32 +293,28 @@ c Earned Income
       earncr=.05*c(59)
 
 c Child Care
-      if(mst.eq.2) then 
-         earnmin=min(c(205),c(206))
-      else
-         earnmin=c(205) 
-      endif
-      if(law.eq.2021) then 
-         expense=min(d(64),8000d0*min(2,numlt(13,d)))
-         if(mst.eq.6) expense=0
-         if(c(2).le.25000) then 
-            x8=.5
+      if(tested.le.25000d0) then
+         iyr=int(d(101))
+c R.S. 47:297.4: half of the federal credit before its tax limit.
+c A federal 2021 return has no such limit.
+         if(iyr.eq.2021) then
+            chcref=.5d0*c(53)
+         elseif(iyr.lt.2003) then
+c Earlier federal years used a different pre-limit schedule.
+            chcref=.5d0*c(176)
          else
-            x8=0
-         endif
-         chcref=.5*x8*min(expense,earnmin)
-      else
-         if(agip.le.25000d0) then 
-            excess=max(0d0,agip-15000d0)
-            frac=.35d0-.05d0*excess/10000d0
-            if(numlt(13,d).gt.0) then
-               expense=c(204)
-               chcref=min(earnmin,.5d0*frac*expense)
+c Form 2441 expenses already reflect both spouses' earnings.
+c Step the rate on the form and keep default smoothing.
+            expense=c(204)
+            if(int(extnd(88)).gt.0) then
+               frac=cdccrate(iyr,agip,0d0)
+            else
+               excess=max(0d0,agip-15000d0)
+               frac=.35d0-.05d0*excess/10000d0
             endif
-         else
-            chcref=0d0
+            chcref=.5d0*frac*expense
          endif
-      endif  
+      endif
       chcr=chcref+chcrnoref
 
 c State Tax after credits      

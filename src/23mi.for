@@ -6,7 +6,8 @@ c guessed xmp,pallow,cin2,fuelc3,frt,oldded,pended,pmax,reic
       implicit double precision (A-H,O-Z)                       
       parameter(last=2025,las=1)                
       integer sep
-      logical in,dependent,senior
+      logical in,dependent,senior,isexe,agevars,depvars,ispuf
+      common/comexe/isexe,agevars,depvars,ispuf
       common/mrhc/mrh
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
      &earncr,credit,rt,taxbc,rebate,solcrd,ctc,gcred,amt,fedtax,
@@ -307,13 +308,31 @@ c  solar energy credit
 c  regular property tax credit is refundable                                    
       ptax=0.                                                                   
       pcred=0.                                                                  
+      rentalt=0.
 c MCL 206.510 since 1977. MI-1040CR and MI-1040CR-7 subtract
 c post-tax insurance premiums in addition to the SE deduction.
-      hhy=max(0d0,d(159)-seded-max(0d0,d(47)))
+c MCL 206.508(4), from 2012: all income counts, as in mitax21.
+c A net business loss and a net rental or royalty loss are added
+c back. A capital loss counts up to $3,000 ($1,500 separate).
+      hhy=d(159)
+      if(law.ge.2012) hhy=hhy+busnet(d)-min(0d0,d(79))
+     &   +max(-3000d0/sep,min(0d0,d(68)+d(70)))+max(0d0,d(21))
+      hhy=max(0d0,hhy-seded-max(0d0,d(47)))
       hy=mrh*d(159)+(1-mrh)*hhy
       all = 0.d0                                                                
       all = pallow(law)                                                         
-      if(hhy.le.all+9000.d0) then                                               
+c MI-1040CR ends the credit at resources of more than all+9000
+c and cuts it by 10% for each $1,000 or part of it over all.
+c Compare whole cents, or the form's whole dollars with option 88.
+c d(159) holds the CLI's $.001 dividend even if option 49 takes
+c dividends out of federal income. hq is the income for the steps.
+      hhmill=merge(0d0,.001d0,ispuf)/flate
+c Keep the unrounded amount for percentages and the default slide.
+      hres=max(0d0,hhy-hhmill)
+      if(law.lt.1982) hres=hhy
+      hr=bandtop(hres,hres,all+9000d0,1d0,d)
+      hq=merge(hr,hres,int(extnd(88)).gt.0)
+      if(hr.lt.all+9000d0) then
         if(law.le.2017) then                                                    
            ptax=d51()+xif(law.le.1993,.17*d(160))
      &          +xif(law.ge.1994,.2*d(160))                                  
@@ -322,9 +341,9 @@ c post-tax insurance premiums in addition to the SE deduction.
         endif    
         if(old.lt.1.) then                                                      
           if(law.le.2017) then                                                  
-             pcred=.6*max(ptax-.035d0*hhy,0.0d0)                                
+             pcred=.6*max(ptax-.035d0*hres,0.0d0)
           else                                                                  
-             pcred=.6*max(ptax-.032d0*hhy,0.0d0)
+             pcred=.6*max(ptax-.032d0*hres,0.0d0)
           endif                                                                 
         else if(d(9).gt.0.and.d(10).lt.1.) then                           
 c special old age property tax credit                                           
@@ -332,19 +351,34 @@ c assume state equalized value of homestead less than r3500.
           if(law.lt.1980) then                                                  
              pcred=ptax                                                          
           else if(law.ge.1980) then                                             
+c MCL 206.522(1)(c): each band includes its top. The words are
+c known from 1996.
+             hp=hhy
+             if(law.ge.1996)
+     &          hp=bandtop(hres,hres,6000d0,1d0,d)
              if(law.le.2017) then                                                
-                tbl2 = tablki(proptb,5,hhy,d)                                  
+                tbl2 = tablki(proptb,5,hp,d)
              else                                                                
-                tbl2 = tablki(prtb18,5,hhy,d)  
+                tbl2 = tablki(prtb18,5,hp,d)
              endif                                                               
-             pcred = max(ptax - tbl2*hhy,0.d0)
+             pcred = max(ptax - tbl2*hres,0.d0)
              if(law.ge.2012) then                                                
 c percentage for 2012+ for senior claimants                                     
-                tbl1 = tablki(pcra,12,hhy,d)                                   
-                pcred = pcred*tablki(pcra,12,hhy,d) 
-             endif                                                               
-c alternative pcred for senior renters   
-             if(d(160).gt.0) pcred=max(0d0,min(1500d0,d(160)-.4*hhy))
+c pcra starts each band a dollar above the limit in the law. MCL
+c 206.522(1)(b)(xi) gives 60% at any income over $30,000. The last
+c income with a credit, tested above, went to $60,000 in 2018.
+                hs=hres
+                if(int(extnd(88)).gt.0) hs=hr+1d0
+                hs=min(hs,pcra(1,11)-1d-6)
+                tbl1 = tablki(pcra,12,hs,d)
+                pcred = pcred*tbl1
+c MCL 206.520(9)-(10): a senior renter's credit is the larger of
+c this one after the cuts below and rent above 40% of income.
+                if(d(160).gt.0) rentalt=d(160)-.4d0*hres
+c The same rule wasn't read for years before 2012.
+             else if(d(160).gt.0) then
+                pcred=max(0d0,min(1500d0,d(160)-.4*hres))
+             endif
           endif                      
         else if(d(10).gt.0) then                                             
 c special blind or veteran's property tax credit                                
@@ -357,10 +391,11 @@ c           pcred=min(pcred,1500.0d0)
 c        endif          
         pcred=min(pcred,pmax(law))
 c reduction of credit for hhy over a certain amount                             
-        if(hhy.gt.all) then                                                     
-            steps = ceil((hhy-all)/1000.d0)
+        if(hq.gt.all) then
+            steps = ceil((hq-all)/1000.d0)
             pcred = pcred*max(0.d0,(1.d0-0.1d0*steps))
         endif                                                                   
+        pcred=max(pcred,min(pmax(law),rentalt))
       endif
 c fuel credit - Home Heating Credit Claim                                       
       fuel = 0.                                                                 
@@ -382,7 +417,8 @@ c fuel credits are unevenly adjusted 1985-2005
          else
             fc=fuelc3(law)+max(0.0d0,amex-1)*cin2(law)              
          endif
-         fuel=max(0.0d0,fc-.035d0*hhy)
+c From 2012 leave out the $.001 dividend, as the credit above does.
+         fuel=max(0.0d0,fc-.035d0*merge(hres,hhy,law.ge.2012))
         endif                                                                   
       endif          
 
@@ -422,6 +458,16 @@ c only regularly non-refundable credit
       return
       end
 
+c What d(159) lacks to hold business income after netting: it adds
+c sole proprietor income to partnerships and S corporations, whose
+c total can't be under zero there. A net loss counts as zero.
+      double precision function busnet(d)
+      implicit double precision(a-h,o-z)
+      dimension d(255)
+      pass=sum(d(211:215))
+      busnet=max(0d0,pass+d(17))-max(0d0,pass)-d(17)
+      end
+
       subroutine mitax21(d,c,statax,law,flate)
 cpension exclusion needs work
 c rate from str13mar2024
@@ -430,7 +476,8 @@ c guessed xmp,fuelc3,frt,oldded,pended,mxobyr,pmax,reic
       implicit double precision (A-H,O-Z)                       
       parameter(last=2025,las=1)                
       integer sep                                                               
-      logical in,is65,dependent
+      logical in,is65,dependent,isexe,agevars,depvars,ispuf
+      common/comexe/isexe,agevars,depvars,ispuf
       common/mrhc/mrh
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
      &earncr,credit,rt,taxbc,rebate,solcrd,ctc,gcred,amt,fedtax,
@@ -632,7 +679,7 @@ c  regular property tax credit is refundable
       ptax=0.                                                                   
       pcred=0.                                                                  
 c Non-negative total household resources
-      busloss=-min(0d0,d(17))
+      busloss=busnet(d)
 c MI-1040CR-7 line 24 (also MI-1040CR): net capital gains and losses,
 c losses not over $3,000 ($1,500 married filing separately). d(159)
 c leaves losses out.
@@ -641,28 +688,47 @@ c MI-1040CR line 20. Treat positive nonprop as taxable alimony.
 c Slot 159 excludes nonprop because state definitions differ.
 c MI-1040CR lines 30-31 and MI-1040CR-7 subtract the federal
 c SE deduction and post-tax premiums before testing resources.
-      hy=max(0d0,d(159)+busloss+caplos+max(0d0,d(21))-seded
-     &   -max(0d0,d(47)))
+      hy=max(0d0,d(159)+busloss-min(0d0,d(79))+caplos
+     &   +max(0d0,d(21))-seded-max(0d0,d(47)))
+c The same comparisons as in mitax77. pcra starts each band a
+c dollar above the limit in the law.
+      hhmill=merge(0d0,.001d0,ispuf)/flate
+      hres=max(0d0,hy-hhmill)
+      hr=bandtop(hres,hres,pcratb(law),1d0,d)
+      hq=merge(hr,hres,int(extnd(88)).gt.0)
+      hs=hres
+      if(int(extnd(88)).gt.0) hs=hr+1d0
 c special old age property tax credit                                           
 c assume state equalized value of homestead less than 13500.                    
 c percentage for 2012+ for senior claimants                                     
 c alternative pcred for senior renters                                          
 c special blind or veteran's property tax credit                                
 c reduction of credit for hy over a certain amount                             
-      x34=.032d0*hy
+      x34=.032d0*hres
+c MCL 206.522(1)(c): at 65 or over the rate is lower on income up
+c to $6,000. One rate applies to all of it, by default as well.
+      if(d(9).gt.0d0.and.d(10).lt.1) then
+         do i=1,4
+            top=prtb18(1,i)
+            if(bandtop(hres,hres,top,1d0,d).lt.top) then
+               x34=prtb18(2,i)*hres
+               exit
+            endif
+         enddo
+      endif
       ptax=d51()+.23*d(160)
       x35 = max(ptax - x34,0.d0)
       x37=0
       x38=0
       x41=0
-      if(d(9).gt.0d0.and.d(10).lt.1.and.hy.le.pcratb(law)) then
+      if(d(9).gt.0d0.and.d(10).lt.1.and.hs.lt.pcratb(law)) then
          pcra(1,11)=pcratb(law)                                               
-         x37 = tablki(pcra,12,hy,d)
+         x37 = tablki(pcra,12,hs,d)
          x38=min(x37*x35,pcrmax(law))
          x41=.6d0*x35                                 
          x39=min(x35,1900d0)
          x42=x38
-         x43=tablki(pcra,12,hy-pcratb(law),d) 
+         x43=tablki(pcra,12,hres-pcratb(law),d)
          x44=x42*x43
          pcred=x44
       elseif(d(10).gt.0) then                                             
@@ -671,8 +737,8 @@ c reduction of credit for hy over a certain amount
          pcred=.6d0*x35
       endif                                                                   
       pcred=min(pcred,pmax(law))
-      if(hy.gt.pcrb(law)) then                                                     
-         steps = ceil((hy-pcrb(law))/1000.d0)
+      if(hq.gt.pcrb(law)) then
+         steps = ceil((hq-pcrb(law))/1000.d0)
          pcred = pcred*max(0.d0,(1.d0-0.1d0*steps))
       endif
       if(max(d(205),d(206)).gt.62.and.d(160).gt.0d0) then
@@ -681,10 +747,10 @@ c        pcred=max(0d0,1900-tablki(ptaxrnta,5,hy,d)*hy)
 c worksheet 5 of
 c Alternative property tax credit for renters age 65 and over.
       is65=max(d(205),d(206)).ge.65 
-      if(is65.and.d(160).gt.0d0.and.hy.le.pcratb(law)) then
+      if(is65.and.d(160).gt.0d0.and.hr.lt.pcratb(law)) then
          xa=pcred
          xb=d(160)
-         xc=.4*hy
+         xc=.4*hres
          xd=max(0d0,xb-xc)
          xe=max(xa,xd)
          pcred=max(pcred,min(pmax(law),xe))
@@ -697,10 +763,10 @@ c Home Heating Credit Claim MI1040CR-7
 c Home Heating Credit MI-1040CR-7
 c Standard Credit
       hhmaxhy=hhcrda(3,law)+max(1,nexemp)*hhcrda(4,law)
-      if(hy.lt.hhmaxhy) then               
+      if(hres.lt.hhmaxhy) then               
          each=max(0,nexemp)
          xhh36=hhcrda(1,law)+each*hhcrda(2,law)
-         xhh37=.035d0*hy
+         xhh37=.035d0*hres
          hhstd=x47a(law)*max(0d0,xhh36-xhh37)
       else
          xhh36=0
@@ -709,10 +775,10 @@ c Standard Credit
       endif
 c Alternate credit
       hhaltmaxy=hhalta(min(nexemp,4),law)
-      if(hy.lt.hhaltmaxy) then
+      if(hres.lt.hhaltmaxy) then
          xhh40=hhalta(0,law)
 c         xhh40=0
-         xhh41=.11d0*hy
+         xhh41=.11d0*hres
          xhh42=max(0d0,xhh40-xhh41)
          hhalt=.7d0*xhh42
       else

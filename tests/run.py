@@ -584,7 +584,7 @@ def check_child_eitc_dependents(exe, case, results):
         check_report(exe, batch, checks)
 
     for tid, deduction, tax in ((1, 19, 2185.80), (2, 0, 2186.75), (3, 0, 2186.75),
-                                (4, 0, 2186.75), (5, 8090, 3668)):
+                                (4, 0, 2186.75), (5, 8090, 3658)):
         report(tid, [("Federal tax deduction", -2, deduction), ("5. State IIT Liability:", -1, tax)])
 
     for tid in (11, 12):

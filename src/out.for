@@ -11,6 +11,8 @@
       character(len=8) lab3(16)
       character(len=1024) cdate
       logical in,exist,specitem,primary
+      logical isexe,agevars,depvars,ispuf
+      common/comexe/isexe,agevars,depvars,ispuf
       character (len=1024) b
       common/parms/exist,b
       common/newshr/c(255)
@@ -71,6 +73,12 @@ c keep space in comp date to protect it from m4
       basefica=paydisplay(d(75),d(175))
       tfica=paydisplay(d(190),d(175))
       lawyr = int(data(101))
+c taxsim restores household income after the Montana calculation.
+      if(data(6).eq.27.and.lawyr+int(extnd(79)).ge.2024
+     &   .and..not.ispuf) then
+         t(1)=rndup(t(1)-.001d0)
+         s(1)=rndup(s(1)-.001d0)
+      endif
       write(x0,'(f20.0)') x(1)
       lenx1=1
       x1=" "

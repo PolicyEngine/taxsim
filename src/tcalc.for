@@ -28,7 +28,7 @@ c Idaho compares both deductions for these federal years.
       idyears=abs(d(6)).eq.13.and.(
      &   (lawst.eq.1977.and.in(lawyr,1977,1978)).or.
      &   (lawst.eq.1979.and.in(lawyr,1979,1986)).or.
-     &   (lawst.eq.1987.and.lawyr.le.1987).or.
+     &   (lawst.eq.1987.and.(lawyr.le.1978.or.lawyr.eq.1987)).or.
      &   (lawst.eq.1988.and.in(lawyr,1987,1990)))
       call priorrebate(d,lawst,paid)
 

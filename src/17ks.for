@@ -811,7 +811,7 @@ c Compare the combined amount in cents. The sum of several
 c fractional amounts can land just above the inclusive limit.
       tested=dnint(100d0*hhy)
 c Correct the limit test only, retaining the smooth percentage.
-      if(.not.whole.and.eic.gt.0d0.and.tested.eq.100d0*upper(law))
+      if(.not.whole.and.tested.eq.100d0*upper(law))
      &   tested=dnint(100d0*rndup(base+cleaneic(d,c)+exemptui+ss+aid))
       if(tested.gt.100d0*upper(law)) return
 
@@ -942,8 +942,14 @@ c ignoring the .001 dividend.
 c Option 49 at 51 leaves the property tax out.
       if(max(d(205),d(206)).ge.66d0.and.d51.gt.0d0.and.
      &   int(extnd(49)).ne.51) then
-         hhy=dnint(100d0*d(159))
-     &       +dnint(100d0*rndup(cleaneic(d,c)))
+c K-40PT line 4 starts from AGI, so take off the SE deduction
+c (from 1990) and the .001 dividend. Round the total once.
+         iyr=int(d(101))
+         seded=0d0
+         if(iyr.ge.1990) seded=.5d0*c(175)
+         if(iyr.eq.2011.or.iyr.eq.2012) seded=c(214)
+         hhy=dnint(100d0*rndup(d(159)-min(.001d0,max(0d0,d(12)))
+     &       -seded+cleaneic(d,c)))
          if(hhy.le.100d0*hyprc(law)) pcred=.75d0*d51
       endif
 

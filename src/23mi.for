@@ -417,7 +417,8 @@ c fuel credits are unevenly adjusted 1985-2005
          else
             fc=fuelc3(law)+max(0.0d0,amex-1)*cin2(law)              
          endif
-         fuel=max(0.0d0,fc-.035d0*hhy)
+c From 2012 leave out the $.001 dividend, as the credit above does.
+         fuel=max(0.0d0,fc-.035d0*merge(hres,hhy,law.ge.2012))
         endif                                                                   
       endif          
 
@@ -762,10 +763,10 @@ c Home Heating Credit Claim MI1040CR-7
 c Home Heating Credit MI-1040CR-7
 c Standard Credit
       hhmaxhy=hhcrda(3,law)+max(1,nexemp)*hhcrda(4,law)
-      if(hy.lt.hhmaxhy) then               
+      if(hres.lt.hhmaxhy) then               
          each=max(0,nexemp)
          xhh36=hhcrda(1,law)+each*hhcrda(2,law)
-         xhh37=.035d0*hy
+         xhh37=.035d0*hres
          hhstd=x47a(law)*max(0d0,xhh36-xhh37)
       else
          xhh36=0
@@ -774,10 +775,10 @@ c Standard Credit
       endif
 c Alternate credit
       hhaltmaxy=hhalta(min(nexemp,4),law)
-      if(hy.lt.hhaltmaxy) then
+      if(hres.lt.hhaltmaxy) then
          xhh40=hhalta(0,law)
 c         xhh40=0
-         xhh41=.11d0*hy
+         xhh41=.11d0*hres
          xhh42=max(0d0,xhh40-xhh41)
          hhalt=.7d0*xhh42
       else

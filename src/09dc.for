@@ -229,7 +229,12 @@ C  AGI
       addit=0
       subtra=0                                        
       if(law.le.1981) then                                                      
-        addit=divexc(d,c,law)+c(12)+c(14)+d(30)            
+c The exclusion to add back is the federal year's. With option 49 at
+c 14, which leaves interest out of the federal return, stay with the
+c state year's.
+        iexyr=int(d(101))
+        if(int(extnd(49)).eq.14) iexyr=law
+        addit=divexc(d,c,iexyr)+c(12)+c(14)+d(30)
         subtra=c(78)+d(22)+d(26)                                     
         agi=c(2)+addit-subtra                                              
       else                                                                      

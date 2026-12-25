@@ -209,6 +209,8 @@ motax22	26mo.for
 motax77	26mo.for
 precapmo	26mo.for
 mtalloc	27mt.for
+mtfed	27mt.for
+mtform	27mt.for
 mttax	27mt.for
 mttax24	27mt.for
 mttax77	27mt.for
@@ -425,6 +427,7 @@ actcamtrate	law87.for
 actcpayrate	law87.for
 actcprobe	law87.for
 agiclean	law87.for
+agilate	law87.for
 cdccrate	law87.for
 divsplit	law87.for
 law87	law87.for
@@ -463,6 +466,10 @@ eictable	misc.for
 eicunder25	misc.for
 exem	misc.for
 fagibase	misc.for
+fagiless	misc.for
+gainfix	misc.for
+gainround	misc.for
+fagiround	misc.for
 old461	misc.for
 form461	misc.for
 giftded	misc.for

@@ -210,7 +210,16 @@ c Former G.S. 105-147(5) allows all interest on taxable assets.
 c  calculate proportion of income for husbands and wives first                  
 c  with the figures given for certain credits; if there is no                   
 c  information in these, assign arbitrary fraction.                             
-         yh = min(agi,max(d(85),d(86)) + (agi-d(11))/2.)               
+         if(law.ge.1980) then
+c Wages and self-employment income belong to one spouse. Split the
+c rest evenly, because no input names its owner.
+            call carejoint(d,int(d(101)),earnp,earns)
+            yh=max(earnp,earns)
+     &         +.5d0*(agi-d(11)-(earnp-d(85))-(earns-d(86)))
+            yh=min(agi,yh)
+         else
+            yh = min(agi,max(d(85),d(86)) + (agi-d(11))/2.)
+         endif
          yw = agi - yh                                                          
 c  interest exclusion                                                           
           if(law.ge.1980.and.law.le.1982) then                                  
@@ -242,12 +251,12 @@ c  have to figure deductions and exemptions separately
             bh=0.                                                               
             bw=0.                                                               
           endif                                                                 
-c S.L. 1979-801, secs. 36-43. The larger earner claims
+c S.L. 1979-801, secs. 48-55 and 65. The larger earner claims
 c the double exemption and all children. Keep age with its owner.
           if(law.ge.1980) then
             if(d(9).eq.1d0.and.
-     &         ((d(85).ge.d(86).and.d(206).ge.65d0).or.
-     &          (d(85).lt.d(86).and.d(205).ge.65d0))) then
+     &         ((earnp.ge.earns.and.d(206).ge.65d0).or.
+     &          (earnp.lt.earns.and.d(205).ge.65d0))) then
               oh=0d0
               ow=1d0
             endif
@@ -595,14 +604,37 @@ c Credits
       lcred = 0.                                                                
       hcred = 0.                                                                
       wcred = 0.                                                                
-c S.L. 1985-656, sec. 12 tests income after exemptions.
+c S.L. 1985-656, sec. 12 tests income after exemptions. From 1988
+c S.L. 1987-1039 gives a couple one credit, on both incomes
+c together, and none if gross income is over $30,000.
 c Keep the earlier calculation for unresolved separate returns.
       if(law.ge.1986.and.law.le.1988.and.d(105).le.0d0) then
-        if(mst.ne.2)then
+        gross=wcent(agi,d)
+        if(int(extnd(88)).gt.0) gross=wdollar(agi,d)
+        if(law.eq.1988.and.sep.eq.1.and.gross.gt.30000d0) then
+          continue
+        else if(mst.ne.2) then
           lcred=nclow(merge(agi,taxinc,sep.eq.2))
-          statax=max(statax-lcred,0.0d0)                                        
-          credit = credit + lcred                                               
-        else if(mst.eq.2)then                                                   
+          statax=max(statax-lcred,0.0d0)
+          credit = credit + lcred
+        else if(law.eq.1988) then
+          lcred=nclow(taxinc)
+c Half each, or all to the larger tax if that is worth as much.
+          hcred=min(.5d0*lcred,staxh)
+          wcred=min(.5d0*lcred,staxw)
+          if(min(lcred,max(staxh,staxw)).ge.hcred+wcred) then
+            hcred=0d0
+            wcred=0d0
+            if(staxh.ge.staxw) then
+              hcred=min(lcred,staxh)
+            else
+              wcred=min(lcred,staxw)
+            endif
+          endif
+          staxh=staxh-hcred
+          staxw=staxw-wcred
+          credit = credit + lcred
+        else
           hcred=nclow(taxyh)
           staxh=max(staxh-hcred,0.0d0)                                          
           credit = credit + hcred                                               

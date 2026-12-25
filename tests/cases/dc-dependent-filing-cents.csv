@@ -1,0 +1,5 @@
+taxsimid,year,state,mstat,page,pwages,psemp,idtl
+# Earned income after half the SE tax is also the filing limit.
+# 867 + 3227 - 3227 x .9235 x .153 / 2 = 3866.02 rounded.
+# The credit covers 6% x (3866.02 - 2000) = 111.96. Net tax is zero.
+1,1996,9,8,16,867,3227,2

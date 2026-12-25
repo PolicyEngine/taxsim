@@ -3,7 +3,7 @@ c 2025 guessed at retmaxa
       implicit double precision(a-h,o-z)
       parameter(last=2025,las=1)
       integer sep
-      logical isexe,agevars,depvars,ispuf
+      logical isexe,agevars,depvars,ispuf,replay
       common/comexe/isexe,agevars,depvars,ispuf
       logical in,notax,senior,separate,njeicwaiver,njsepnotax
       dimension d(255),c(255)
@@ -157,11 +157,13 @@ c NJEITC on form NJ-1040
       data eicrt/.1d0,.15d0,.175d0,5*.2d0,.225d0,.25d0,5*.2d0,.3d0,
      & 2*.35d0,.37d0,.39d0,5*.4d0, las*.4d0/
 c Option 49 restores the state dividend, including the mill.
+      replay=.false.
       fdiv=.001d0
       if(ispuf) fdiv=0d0
       go to 1
 c The qualifying return already removed the mill before nlaw.
       entry njreplay77(d,c,statax,law,divmark)
+      replay=.true.
       fdiv=divmark
 1     continue
       sep=1
@@ -183,7 +185,8 @@ c rate and breakpoint modifications
       if(in(law,1977,1982)) then 
         tab7790(2,3)=2.5d0
       elseif(in(law,1983,1990)) then 
-         tab7790(2,3)=2.5    
+c P.L. 1982, c.229: 3.5% over $50,000 from 1983.
+         tab7790(2,3)=3.5d0
       elseif(in(law,1991,2003)) then 
          do mm=1,2
             do i=1,6
@@ -201,17 +204,18 @@ c out. Only from 1987 does option 86 replace Schedule E.
 c Option 49 at 213 leaves S corporation income out.
       scorp=0d0
       proper=c(8)
-      if(law.ge.2000.and.int(extnd(49)).ne.213.and.
+c NJ treated S corporations as C corporations through 1993.
+      if(int(extnd(49)).ne.213.and.
      &   (int(d(101)).lt.1987.or.extnd(86).le.0d0)) then
-         scorp=d(213)
-         if(int(d(101)).ge.1987) proper=c(8)-scorp
+         if(law.ge.1994) scorp=d(213)
+         if(int(d(101)).ge.1987) proper=c(8)-d(213)
       endif
-c Net gains count in full, N.J.S.A. 54A:5-1(c). c(6) is the federal
-c share of them before 1987. It stays for state years before 1985,
-c where the tenant credit and the $3,000 filing limit are too low.
+c Net gains count in full, N.J.S.A. 54A:5-1(c). c(6) is only the
+c federal share of them before 1987.
       gain=c(5)
-      if(law.lt.1985) gain=c(6)
-      agi=d(11)+d(12)+d(14)+max(0.0d0,d17)+d(18)+
+      wages=d(11)
+      if(law.le.2004.or.replay) wages=max(0d0,wages)
+      agi=wages+d(12)+d(14)+max(0.0d0,d17)+d(18)+
      & d(19)+d(23)+d(24)+max(0.0d0,gain)+
      & max(0.0d0,proper)+max(0d0,scorp)+d(20)+d(72)+d(27)+
      & max(0.0d0,d(21))
@@ -235,20 +239,11 @@ c Other income up to the unused cap, 54A:6-15(a); NJ-1040 Worksheet D
          pension=d(20)+d(72)
          penex=min(penmax,pension)
          unused=max(0d0,penmax-penex)
-         earned=d(11)
-         do i=211,215
-            earned=d(i)+earned
-         enddo
-c 54A:6-15(a) counts wages, business profits and partnership or
-c S corporation income. A loss in one doesn't offset another.
-         if(law.ge.2000) then
-c scorp above is zero where options 49 and 86 leave it out.
-            earned=d(11)+max(0d0,d17)+max(0d0,scorp)
-            earned=wcent(earned,d)
-         endif
+c Worksheet D counts the same S share as gross income.
+         earned=wcent(wages+max(0d0,d17)+max(0d0,scorp),d)
 c Only income not already excluded; NJ-1040 line 29 is not negative
          agip=max(0d0,agi-penex)
-         if(earned.le.3000d0) then 
+         if(earned.le.3000d0) then
            retoth=min(unused,agip)
          endif
       endif
@@ -300,7 +295,7 @@ c dividend adjustment cannot put a nonfiler above the threshold.
       notax=.false.
       if(sep.eq.2) then
          notax=njsepnotax(law,gross)
-      elseif(law.ge.1985) then
+      else
          thres=taxnoa(max(1993,min(law,2001)))
          if(m.eq.2.or.mst.eq.5) then
             if(law.eq.2000) thres=15000d0
@@ -353,6 +348,12 @@ c home value and the municipal effective rate. Neither is an
 c input, so $65 is a proxy for the owner rebate.
          if(d51.gt.0d0) then
             pcred=65d0
+c P.L. 1976 c.47, N.J.S.A. 54A:4-3. A tenant gets $65, or
+c $100 at 65 or older. Without rent, keep $35.
+         else if(d(160).gt.0d0) then
+            pcred=65d0
+            if(d(9).gt.0d0) pcred=100d0
+            pcred=pcred/sep
          else
             pcred=35d0
          endif

@@ -9,6 +9,7 @@ c guessed at gr,dstdadd,dstded
       logical isexe,agevars,depvars,ispuf
       common/comexe/isexe,agevars,depvars,ispuf
       double precision idbasic
+      double precision, save :: resid(0:4,0:1)=0d0
       common/mrhc/mrh
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
@@ -357,16 +358,12 @@ c Taxable income
 c Apply the schedule to cents, keeping the full percentage
 c deduction until taxable income is complete.
       if(idyears.and.law.eq.1977.and.sep.eq.2) then
-c Carry the base return's cent adjustment into the wage probe
-c so the 16 percent slope survives a one-cent increment.
-         base=taxinc
-         if(fdiff.ne.0d0.and.i49.ne.11.and.i49.ne.mtr.and.
-     &      any(mtr.eq.[11,14,17,20,21,85,86])) then
-            gross=agi-fdiff
-            basic=twn(.16d0*gross,1050d0,1400d0)
-            base=max(0d0,gross-max(basic,xitded)-exemp)
-         endif
-         taxinc=wcent(base,d)+(taxinc-base)
+c Reuse the base return's cent adjustment in the marginal
+c rate pass, for the same deduction trial.
+         k=min(4,max(0,int(-d(4))))
+         l=min(1,max(0,int(d(254))))
+         if(fdiff.eq.0d0) resid(k,l)=wcent(taxinc,d)-taxinc
+         taxinc=taxinc+resid(k,l)
       endif
 
 c 2018+ Qualified business income deduction                                     

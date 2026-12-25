@@ -231,6 +231,17 @@ c Use other income in a slot option 49 will keep.
          call nlaw(past,iyr)
          comnew([30,53,215])=c([30,53,215])
          c=comnew
+c Kentucky 1982-85 used the federal code of December 31, 1981,
+c before Public Law 97-248, section 611, lowered these limits.
+         if(in(law,1982,1985).and.past(82).gt.0d0) then
+            uitop=20000d0
+            if(int(d(2)).eq.2) uitop=25000d0
+            if(int(d(2)).eq.6) uitop=0d0
+            uiky=c(2)-c(78)-c(79)+c(32)+past(82)-uitop
+            uiky=min(past(82),.5d0*max(0d0,uiky))
+            c(2)=c(2)-c(78)+uiky
+            c(78)=uiky
+         endif
       endif
       rt=0.                                                                     
       gapcr=0.d0
@@ -396,15 +407,18 @@ c Keep the Kentucky amount for ky740's protected items too.
         endif
         if(law.le.1989)then                                                     
 c Kentucky deducted the expenses. c(254) is their amount up to
-c earned income. Count the children the federal credit does, up
-c to three. Keep the federal credit, c(53), and the count of all
+c earned income. Count children under 15 through 1988 (Public Law
+c 92-178, section 210), up to three. Keep the federal credit, c(53), and the count of all
 c dependents in 1977-78, since the law's first year isn't settled,
 c and for the option 79 pairs whose income isn't corrected above.
           child=0
           ytest=agi+fedtax
           if(samecode.and.law.ge.1979) ytest=wcent(ytest,d)
           if(ytest.le.44600d0) then
-            nkids=min(3,nfedcare(d))
+            nkids=nfedcare(d)
+            if(law.le.1988) nkids=max(nkids,count(d(243:252).gt.0d0
+     &                      .and.d(243:252).lt.15d0))
+            nkids=min(3,nkids)
             child=c(254)
             if(mst.eq.3.or.mst.eq.6) child=0
             if(law.le.1978.or..not.samecode) then

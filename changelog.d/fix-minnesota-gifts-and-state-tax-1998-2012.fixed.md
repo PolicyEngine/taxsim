@@ -1,0 +1,1 @@
+Minnesota now uses income after the 2020 federal cash gift deduction for gift limits under 1999–2017 law and allows the 1999–2012 gift subtraction even when the standard deduction is zero. Under 1998–2012 law, the state income tax added back for itemizers now respects the federal deduction cap.

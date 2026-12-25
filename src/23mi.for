@@ -311,7 +311,12 @@ c  regular property tax credit is refundable
       rentalt=0.
 c MCL 206.510 since 1977. MI-1040CR and MI-1040CR-7 subtract
 c post-tax insurance premiums in addition to the SE deduction.
-      hhy=max(0d0,d(159)-seded-max(0d0,d(47)))
+c MCL 206.508(4), from 2012: all income counts, and business,
+c rental and royalty losses are added back, as in mitax21.
+      hhy=d(159)
+      if(law.ge.2012) hhy=hhy-min(0d0,d(17))-min(0d0,d(79))
+     &   +max(0d0,d(21))
+      hhy=max(0d0,hhy-seded-max(0d0,d(47)))
       hy=mrh*d(159)+(1-mrh)*hhy
       all = 0.d0                                                                
       all = pallow(law)                                                         
@@ -671,8 +676,8 @@ c MI-1040CR line 20. Treat positive nonprop as taxable alimony.
 c Slot 159 excludes nonprop because state definitions differ.
 c MI-1040CR lines 30-31 and MI-1040CR-7 subtract the federal
 c SE deduction and post-tax premiums before testing resources.
-      hy=max(0d0,d(159)+busloss+caplos+max(0d0,d(21))-seded
-     &   -max(0d0,d(47)))
+      hy=max(0d0,d(159)+busloss-min(0d0,d(79))+caplos
+     &   +max(0d0,d(21))-seded-max(0d0,d(47)))
 c The same comparisons as in mitax77. pcra starts each band a
 c dollar above the limit in the law.
       hhmill=merge(0d0,.001d0,ispuf)/flate

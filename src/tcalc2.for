@@ -91,8 +91,9 @@ c them after the last pass.
              if(c(208).gt.d(50)) then
 c From 2018 the federal routines find the sales tax themselves.
 c State law before 2004 takes d(50) for income tax. A refund
-c isn't a deduction.
-                if(lawyr.lt.2018.or.lawst.ge.2004) then
+c isn't a deduction. Option 49 on slot 50 leaves out the estimate.
+                if(lawst.ge.2004.or.(lawyr.lt.2018.and.
+     &             int(extnd(49)).ne.50)) then
                    d(50)=c(208)
                 else
                    d(50)=max(0d0,d(50))

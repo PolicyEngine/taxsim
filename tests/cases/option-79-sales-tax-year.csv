@@ -54,3 +54,6 @@ taxsimid,year,state,mstat,page,sage,pwages,swages,mortgage,opt1,opt1v,idtl,opt2,
 28,2012,41,5,40,0,400000,0,420000,79,-23,2,0,0,1,10,0,0
 29,2004,41,6,52,0,38637.70,0,31197.77,79,-5,2,0,0,1,0,0,3603.25
 30,2012,24,6,40,0,18000,0,20000,79,-10,2,88,1,0,0,0,0
+# 31. Option 49 on slot 50 keeps all state tax out of the federal
+# deduction, so Kansas has none to take off: 20000-18100-2000 < 0.
+31,2012,17,1,40,0,20000,0,18100,79,-17,2,49,50,0,0,0,0

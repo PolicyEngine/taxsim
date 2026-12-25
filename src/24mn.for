@@ -2269,7 +2269,10 @@ c Minn. Stat. 290.091. Through 1984 add a share of federal
 c minimum tax. Leave 1978-79 and unresolved preferences alone.
       if(law.eq.1977.or.in(law,1980,1984)) then
          if(in(ifed,1977,1982)) then
-            if(law.eq.1982.or.(c(35).eq.0d0.and.
+c The 1982 preference leaves out gifts over 30% of income
+c (290.091, clause 5). Keep the old result for those returns.
+            if((law.eq.1982.and.(c(35).eq.0d0.or.
+     &          c(23).le..3d0*max(0d0,c(2)))).or.(c(35).eq.0d0.and.
      &          (law.eq.1977.or.c(7).eq.0d0)))
      &         almtax=.4d0*(c(63)+c(70))
          else if(in(ifed,1983,1986).and.law.ge.1983) then
@@ -2288,7 +2291,8 @@ c treatment of 1985-86 interest would decide the deduction.
          altbase=fagi
          if(in(ifed,1983,1986)) then
 c Form 6251 preferences already reflect net losses and option 49.
-            altbase=altbase+c(36)
+c A preference item can't be negative.
+            altbase=altbase+max(0d0,c(36))
          else if(in(ifed,1977,1982)) then
             altbase=altbase+c(7)
          else if(ifed.ge.1987) then
@@ -2324,7 +2328,7 @@ c The 2000 exemptions are the original federal amounts.
       endif
       if(law.le.1998.and.almtax.gt.0d0) then
 c Nonrefundable credits cannot offset the excess tax.
-         if(law.ge.1985) credit=min(credit,statax)
+         credit=min(credit,statax)
          amt=almtax
          statax=statax+amt
          taxbc=statax

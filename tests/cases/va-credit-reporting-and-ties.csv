@@ -23,3 +23,13 @@ taxsimid,year,state,mstat,page,sage,depx,age1,age2,age3,age4,age5,pwages,swages,
 10,2024,47,2,66,60,5,8,9,10,14,16,23670,23600,2,0,0
 # 11. $694.50 less $130 leaves $564.50. The refundable 15% x $5,648.18 is more.
 11,2024,47,2,66,60,5,8,9,10,14,16,20000,20000,2,0,0
+# Option 88 at a step of the federal credit table. Virginia's credit reads the table in whole dollars.
+# 12-13. 2024, 68, three children. $42,399.99 is $42,400 on the forms: federal credit $3,680. With the deduction
+# $17,380 taxed, $741.85. Without it $1,477.85 less $736.00, the same, so the deduction stays.
+12,2024,47,1,68,0,3,8,10,11,0,0,42399.99,0,2,88,1
+13,2024,47,1,68,0,3,8,10,11,0,0,42400,0,2,88,1
+# 14-16. 2025, 66 and 50, two children. $39,999.49 is $39,999: federal credit $5,150, $822.32 less 20% is -$207.68.
+# $39,999.99 is $40,000: $5,140, $822.35 less 20% is -$205.65.
+14,2025,47,2,66,50,2,8,10,0,0,0,39999.49,0,2,88,1
+15,2025,47,2,66,50,2,8,10,0,0,0,39999.99,0,2,88,1
+16,2025,47,2,66,50,2,8,10,0,0,0,40000,0,2,88,1

@@ -205,7 +205,13 @@ Compare income with the filing threshold, and from 2000 with the poverty
 guideline of the low-income credit, as the return shows it: in whole cents,
 or with option 88 in whole dollars from 2006 (`vaform`). The
 [2006 Form 760](https://www.tax.virginia.gov/sites/default/files/taxforms/individual-income-tax/2006/760-2006.pdf)
-is the earliest one read that has whole dollars.
+is the earliest one read that has whole dollars. The separate 1989
+calculation (`va89tax`) still compares unrounded income with the threshold.
+
+With option 88 a filer who gives up the age deduction for the earned income
+credit gets Virginia's share of the federal credit for income in whole dollars
+(`vaeic`). TAXSIM's federal credit reads the $50 table on income in cents, and
+Virginia's credit for other filers follows it.
 
 Schedule A midpoints and zero-bracket elections use
 64 times double precision epsilon times the sum of absolute amounts

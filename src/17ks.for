@@ -436,7 +436,8 @@ c child care credit
       chcr = 0.d0                                                               
       chcare = c(53)
       if(law.le.1987) then                                                      
-         chcr=chcare*tablki(child,11,agi,d)                                  
+c K-40 1986, page 23: each band includes its upper end.
+         chcr=chcare*tablki(child,11,agi-.001d0,d)
       else if((law.ge.1988.and.law.le.2012)) then                
          chcr=.25*chcare                                                        
       else if(in(law,2013,2018)) then 

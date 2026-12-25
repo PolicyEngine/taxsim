@@ -77,6 +77,17 @@ c senior deduction c(221) counts: sctax22 adds it back whole.
       end subroutine scmods
       end
 
+c TAXSIM's $.001 dividend as it stands in South Carolina income.
+c The extra benefits it makes taxable are in c(29) and in the c(79)
+c taken off. A federal taxable income of zero holds neither.
+      double precision function scmill(d,c)
+      implicit double precision(a-h,o-z)
+      dimension d(255),c(255)
+      off=c(2)-cleanfagi(d,c)
+      scmill=min(off,max(0d0,c(29)))
+     &       -(off-agimill(int(d(101)))/stflate(d))
+      end
+
       subroutine sctax77(d,c,statax,law,tx,dedgan)
 c 2024 xyz from ~https://dor.sc.gov/forms-site/Forms/SC1040ES_2024.pdf~
 c xmp and earmax need updating for 2024
@@ -421,7 +432,7 @@ c Leave the trial smooth when state tax can lower its own base.
      &     (c(26).eq.0d0.or.tx.gt.0d0.or.(law.lt.2018.and.
      &      int(extnd(49)).eq.50))) roundsc=.true.
         if(roundsc) then
-           base=max(0d0,taxinc-(c(2)-cleanfagi(d,c)))
+           base=max(0d0,taxinc-scmill(d,c))
            if(int(extnd(88)).gt.0) then
               taxinc=wdollar(base,d)
            else
@@ -639,7 +650,7 @@ c From 2018 property alone can fill the federal SALT cap.
          formsc=c(26).eq.0d0.or.c(215).le.prop
       endif
       if(roundsc.or.formsc) then
-         base=max(0d0,taxinc-(c(2)-cleanfagi(d,c)))
+         base=max(0d0,taxinc-scmill(d,c))
          if(int(extnd(88)).gt.0) then
             whole=wdollar(base,d)
 c Keep the prior result where the second bracket gives

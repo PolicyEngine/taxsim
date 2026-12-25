@@ -763,6 +763,29 @@ c removed. nlaw restored option 49's input before calling statax.
       cleanfagi=fagibase(d,c,stflate(d))
       end
 
+c Remove only the effect of the dividend on federal EIC. Keep
+c other federal adjustments and the original marginal rates.
+      double precision function cleaneic(d,c)
+      implicit double precision(a-h,o-z)
+      dimension d(255),c(255),w(255)
+      common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
+     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
+      cleaneic=c(59)
+      if(c(59).le.0d0.or.stflate(d).ne.1d0) return
+      iyr=int(d(101))
+      if(agimill(iyr).eq.0d0) return
+c The printed table already excludes the dividend.
+      if(int(extnd(88)).eq.1.and.iyr.le.2025) return
+      n=int(d(225))
+      if(int(extnd(49)).eq.225) n=0
+      w=c
+      call eiccalc(d,w,iyr,c(255),eic0,rtbs,n,n,.false.,.false.,
+     &             1d0,.true.)
+      call eiccalc(d,w,iyr,c(255),eic1,rtbs,n,n,.true.,.false.,
+     &             1d0,.true.)
+      cleaneic=eic1+(c(59)-eic0)
+      end
+
 c Income in the return's own whole cents, for a test against a limit.
 c d and the limits are in the last law year's dollars, so a projected
 c year is put back first. The caller leaves out TAXSIM's $.001

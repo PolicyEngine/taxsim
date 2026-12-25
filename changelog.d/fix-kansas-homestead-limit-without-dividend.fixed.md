@@ -1,0 +1,1 @@
+Kansas homestead refunds test the income limit with the federal earned income credit before TAXSIM's extra $0.001 dividend. The 2023-25 refund for people 65 or older also leaves the self-employment tax deduction out of income.

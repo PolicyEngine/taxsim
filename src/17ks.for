@@ -535,9 +535,12 @@ c count as far as AGI takes them. 1997 Session Laws, ch. 41,
 c sec. 15 left them out only for claims from October 16, 1997.
 c The department also counted the EIC. hycent stays as it is for
 c the food refund below.
-         rawhy=cleanfagi(d,c)-d(22)-c(79)+d(91)+d(41)+c(59)
-         hhy=wcent(rawhy,d)
-         if(int(extnd(88)).gt.0) hhy=wdollar(rawhy,d)
+         rawhy=cleanfagi(d,c)-c(79)+d(91)+d(41)
+         if(i49.ne.22) rawhy=rawhy-d(22)
+c Keep the smooth clawback below the limit.
+         hhy=wcent(rawhy+c(59),d)
+         if(hhy.eq.17200d0) hhy=wcent(rawhy+cleaneic(d,c),d)
+         if(int(extnd(88)).gt.0) hhy=wdollar(rawhy+c(59),d)
 c Option 49 at 51 leaves the property tax out here too.
          pr1=.15d0*d(160)
          if(int(extnd(49)).ne.51) pr1=pr1+d51
@@ -775,7 +778,8 @@ c Restore net capital and operating losses allowed in federal AGI
 c and any excluded unemployment. Replace taxable SS with the
 c K-40H share. Use this year's federal EIC for the amount received.
       business=c(239)+c(226)+min(0d0,c(151))
-      base=c(2)-d(22)-c(79)-min(0d0,c(6))-min(0d0,business)
+      base=c(2)-c(79)-min(0d0,c(6))-min(0d0,business)
+      if(int(extnd(49)).ne.22) base=base-d(22)
 c Remove the .001 CSV dividend in the same dollars as federal
 c AGI. Keep the full marginal increment even in projected years.
       iyr=int(d(101))
@@ -808,7 +812,11 @@ c The dividend offset can also depress a half-dollar EIC.
       hhy=base+eic+exemptui+ss+aid
 c Compare the combined amount in cents. The sum of several
 c fractional amounts can land just above the inclusive limit.
-      if(dnint(100d0*hhy).gt.100d0*upper(law)) return
+      tested=dnint(100d0*hhy)
+c Correct the limit test only, retaining the smooth percentage.
+      if(.not.whole.and.tested.eq.100d0*upper(law))
+     &   tested=dnint(100d0*rndup(base+cleaneic(d,c)+exemptui+ss+aid))
+      if(tested.gt.100d0*upper(law)) return
 
 c Lines 14-15, K.S.A. 79-4508. ceil interpolates by default and
 c counts each started $1,000 under option 88. The first reduction
@@ -937,7 +945,14 @@ c ignoring the .001 dividend.
 c Option 49 at 51 leaves the property tax out.
       if(max(d(205),d(206)).ge.66d0.and.d51.gt.0d0.and.
      &   int(extnd(49)).ne.51) then
-         hhy=dnint(100d0*d(159))+dnint(100d0*c(59))
+c K-40PT line 4 starts from AGI, so take off the SE deduction
+c (from 1990) and the .001 dividend. Round the total once.
+         iyr=int(d(101))
+         seded=0d0
+         if(iyr.ge.1990) seded=.5d0*c(175)
+         if(iyr.eq.2011.or.iyr.eq.2012) seded=c(214)
+         hhy=dnint(100d0*rndup(d(159)-min(.001d0,max(0d0,d(12)))
+     &       -seded+cleaneic(d,c)))
          if(hhy.le.100d0*hyprc(law)) pcred=.75d0*d51
       endif
 

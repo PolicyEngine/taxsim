@@ -11,6 +11,7 @@
       common/specitemc/specitem
       common/data51/d51
       common/msoption/saved49
+      common/idearly/earlyitems
       logical specitem,preferstd,in
       logical idyears
       common/idworksheet/depearn,idyears
@@ -38,6 +39,16 @@ c enforce the deduction election through every pass.
       saved49=extnd(49)
       if(int(saved49).eq.4.and.i51.ne.3) extnd(49)=0d0
 
+c Law60 clears Schedule A on a standard trial. Compute it once
+c without state income tax for Idaho's 1987 dependent worksheet.
+      earlyitems=0d0
+      if(idyears.and.lawyr.le.1976.and.d(105).gt.0d0) then
+         ds=d
+         ds(4)=-1d0
+         ds(50)=0d0
+         call nlaw(ds,lawyr)
+         earlyitems=c(30)
+      endif
 c Optimal choice, default
 c Take each unrounded total after tcalc2 settles or runs out of passes.
       if(i51.eq.0) then 

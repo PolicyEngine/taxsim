@@ -2,9 +2,10 @@
 c guessed at gr,dstdadd,dstded
       implicit double precision (A-H,O-Z)                                       
       parameter(last=2025,las=1)
-      logical in,idmustfile,near88
+      logical in,idmustfile,near88,dep87
       logical idyears
       common/idworksheet/depearn,idyears
+      common/idearly/earlyitems
       common/mtrstep/fdiff,mtr
       logical isexe,agevars,depvars,ispuf
       common/comexe/isexe,agevars,depvars,ispuf
@@ -162,6 +163,10 @@ c Idaho 1988 on a federal year with the same kind of exemption.
 c They differ only with option 79.
       iyr=int(d(101))
       near88=law.eq.1988.and.in(iyr,1987,1990)
+c Before 1979 the federal exemption includes a claimed filer
+c and age. Neither counts under Idaho's 1987 law.
+      dep87=law.eq.1987.and.iyr.le.1978.and.
+     &      d(105).gt.0d0.and.int(extnd(49)).ne.105
       i49=int(extnd(49))
       phas92=100000.d0/sep
       if(law.ge.1992.and.law.le.2012)phas92=100000.*aif92(law)/sep              
@@ -224,6 +229,7 @@ c and in automatic mode when it takes a nonitemizer allowance.
          if(usitax.gt.cap) sitax = max(0.d0,cap-retax)
       endif
       xitded = max(0.d0,usitded-sitax)
+      if(dep87.and.iyr.le.1976) xitded=max(xitded,earlyitems)
 
 c State Tax Declaration Phaseout                                                
 c      xitded=max(0.d0,c(30)-d(50))
@@ -331,7 +337,12 @@ c federal exemption rules differ.
            endif                                                                
            stded=stded+ageded(law,nmst)*nblage                                  
       endif                                                                     
-      if(d(105).gt.0.and.in(law,1987,2007).and..not.near88) then
+      if(dep87) then
+c IRC 63(c)(5), (f), (h). Limit the basic amount before age.
+         basic=zbrack(1,1987)
+         if(nblage.gt.0) basic=zbrack(1,1988)
+         stded=min(basic,max(500d0,c(37)))+750d0*nblage
+      elseif(d(105).gt.0.and.in(law,1987,2007).and..not.near88) then
          stded = min(stded,max(dstded(law),c(37)+dstdadd(law)))                    
       endif                                                                     
 
@@ -355,6 +366,7 @@ c The federal exemptions at Idaho's own amount in 1979 (ch. 255)
 c and 1988 (ch. 373). Older and later federal years under option
 c 79 count exemptions differently and keep the federal amount.
       exemp = c(83)
+      if(dep87) exemp=d(8)*exem(1987)
       if(law.eq.1979.and.in(iyr,1979,1986))
      &   exemp=c(83)*xmp(1979)/max(1000d0,xmp(iyr))
       if(near88) exemp=c(83)*xmp(1988)/exem(iyr)

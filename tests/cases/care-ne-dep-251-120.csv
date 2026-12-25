@@ -32,7 +32,8 @@ taxsimid,year,state,mstat,page,sage,depx,age1,age2,pwages,intrec,dividends,ltcg,
 211,2021,28,1,40,0,1,5,0,22500,0,0,0,9000,0,88,1,0,0,2
 212,2021,28,1,40,0,2,5,8,22500,0,0,0,17000,0,88,1,0,0,2
 213,2021,28,6,40,0,1,5,0,22500,0,0,0,3000,0,88,1,0,0,2
-# Option 79 selects the 2441N year. $3,000 x 31% or $4,000 x 50%, times 90%.
+# Option 79 keeps federal expenses and rates. $4,000 x 50% or
+# $3,000 x 31%, times the Nebraska share of 90%.
 214,2021,28,1,40,0,1,5,0,22500,0,0,0,4000,0,79,1,88,1,2
 215,2022,28,1,40,0,1,5,0,22500,0,0,0,4000,0,79,-1,88,1,2
 # 2022-25. At $22,500, continuous $890.625 vs stepped $837.

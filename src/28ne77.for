@@ -837,10 +837,10 @@ c loses $1 for every $33 1/3 of excess instead of every $10.
          exemp = 0.                                                              
          if(law.ge.1987.and.law.le.1992) exemp = c(68)*xmp(law)
          taxinc=max(0.0d0,agi - exemp - deduc)
-c The schedule and the marginal cent use cents in both modes.
-c Round before doubling a separate filer's income.
+c The additional tax tests income in cents in both modes. Round
+c before doubling a separate filer's income. Taxable income stays
+c unrounded: a rounded one distorts the marginal rate.
          if(published) then
-            taxinc=wcent(taxinc,d)
             fagi=wcent(fagi,d)
          endif
          if(law.le.1992) then                                                    
@@ -1165,37 +1165,28 @@ c less) and the switch to the nonrefundable credit.
       refund=.false.
       if(in(law,1998,2023)) then
          careagi=cleanfagi(d,c)
-         refund=.not.overcent(careagi,29000d0)
 c The 1040N booklets from 2010 take whole dollars, a half up.
 c Those for 1998-2009 weren't found, so use whole cents.
-         if(int(extnd(88)).ne.0) then
-            if(law.ge.2010) then
-               careagi=wdollar(careagi,d)
-            else
-               careagi=wcent(careagi,d)
-            endif
-            refund=careagi.le.29000d0
+         if(int(extnd(88)).ne.0.and.law.ge.2010) then
+            careagi=wdollar(careagi,d)
+         else
+            careagi=wcent(careagi,d)
          endif
+         refund=careagi.le.29000d0
          tol=childtol(d,c,law,.false.,0d0)
 c Option 88 steps both percentages. Otherwise interpolate.
          units=phaseunits(careagi,22000d0,1000d0,tol)
          frac2=(100d0-10d0*units)/100d0
-         if(refund.and.law.le.2020) then
-c The law takes a share of the federal credit before the tax limit,
-c so use the federal year's rate and expenses with option 79 too.
-c c(204) is already zero on a separate federal return. c(73) holds
-c the federal rate from 1987. It was a flat 20% through 1981.
+         if(refund) then
+c c(204) keeps federal eligibility and expenses under options
+c 49 and 79. Apply option 57 before the federal tax limit.
             fedyr=int(d(101))
-            frac1=c(73)
-            if(int(extnd(88)).ne.0.or.fedyr.le.1986)
-     &         frac1=cdccrate(fedyr,careagi,tol)
+            frac1=cdccrate(fedyr,careagi,tol)
             if(fedyr.le.1981) frac1=.2d0
-            chcref=frac1*frac2*c(204)
-         elseif(refund.and.sep.eq.1) then
-c c(254) already limits paid expenses to the lower earnings.
-            cap=merge(8000d0,3000d0,law.eq.2021)
-            care=min(c(254),cap*min(2,nfedcare(d)))
-            chcref=cdccrate(law,careagi,tol)*frac2*care
+            fedcare=frac1*c(204)
+            if(fedyr.ge.1987)
+     &         fedcare=fedcare*max(0d0,1d0-extnd(57))
+            chcref=fedcare*frac2
          endif
       elseif(law.ge.2024) then
          numelig=ndeplt(6,d)

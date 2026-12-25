@@ -119,9 +119,6 @@ c AGI
       benefits=c(79)+(fagi-rawagi)
       tested=wcent(fagi,d)
       if(int(extnd(88)).gt.0) tested=wdollar(fagi,d)
-c In 2017 the deduction below counts other itemized expenses that
-c Kansas does not allow. Keep the old test for these filers.
-      if(law.eq.2017.and.c(26).gt.0d0.and.d(66).ne.0d0) tested=c(2)
       agi=fagi
 c Remove exempt benefits from the same AGI that included them.
       if((law.eq.2007.and.tested.le.50000d0).or.
@@ -258,13 +255,13 @@ c sline1        - the first line of the state it. ded. worksheet
           endif                                                                 
         else if(law.ge.2010.and.law.le.2012) then                               
              xitded = max(c(24)-d(50),0.0d0)                            
-        else if(in(law,2015,2016)) then
+        else if(in(law,2015,2017)) then
 c K.S.A. 79-32,120(a)(2): gifts, and a share of home mortgage interest
 c and property tax. Nothing else. Option 49 leaves out its own item.
              own=d(51)+d(54)+d(56)
              if(i49.eq.51.or.i49.eq.54.or.i49.eq.56) own=own-d(i49)
              xitded=aifit(law)*own+c(23)
-        else if(law.ge.2013.and.law.le.2017) then                               
+        else if(in(law,2013,2014)) then
              xitded = aifit(law)*                                               
      &       max(c(30)-d(50)-c(23),0.0d0)                          
      &    + c(23)                                                          
@@ -546,7 +543,10 @@ c            pcred=max(0.0d0,min(590.0d0,int(pr1/10)*10.)-claw)
 c            if(pcred.lt.5.) pcred=0.                                           
          endif               
       else if(in(law,1997,2004)) then
-         ptax=min(600d0,d51+.2d0*d(160))
+c Option 49 at 51 leaves the property tax out here too.
+         ptax=d51
+         if(i49.eq.51.and.law.ge.1998) ptax=0d0
+         ptax=min(600d0,ptax+.2d0*d(160))
          if(hy.lt.prop(law)) pcred=ptax*tablki(hom98,23,hy,d)
       endif
 c Kansas food sales tax refund
@@ -595,23 +595,17 @@ c from household income when testing the inclusive $13,000 ceiling.
 c K.S.A. 79-32,271. A child must be under 18 all year.
 c With depx alone every dependent counts as a child, as elsewhere.
 c An unknown age can't prove adulthood.
-               nadult=0
-               if(law.ge.2017.and.d(105).gt.0d0) then
-c From 2017 keep the earlier eligibility rule for claimed filers.
-                  kids=1
-               else
-                  kids=ndeplt(18,d)
-                  nadult=int(d(8))-kids
-                  if(agevars) nadult=count(d(243:252).ge.18d0)
-                  kids=kids-count(d(243:252).gt.0d0.and.
-     &                            d(243:252).lt.1d0)
-                  if(i49.eq.8) then
-                     nadult=0
-                     kids=0
-                  endif
-                  if(max(d(205),d(206)).ge.56d0.or.d(10).gt.0d0)
-     &               kids=1
+               kids=ndeplt(18,d)
+               nadult=int(d(8))-kids
+               if(agevars) nadult=count(d(243:252).ge.18d0)
+               kids=kids-count(d(243:252).gt.0d0.and.
+     &                         d(243:252).lt.1d0)
+               if(i49.eq.8) then
+                  nadult=0
+                  kids=0
                endif
+               if(max(d(205),d(206)).ge.56d0.or.d(10).gt.0d0)
+     &            kids=1
                if(kids.gt.0.and.tested.le.agimax(law))
      &            fd=food(law)*max(0d0,c(68)-nadult)
             endif
@@ -713,10 +707,8 @@ c Line 10, inclusive. Each row starts a five-year period.
 c Lines 11-13. Assume qualifying occupied property, appraised
 c at most $350,000 from 2007. Use tax before itemization trials.
       paid=d51
-c Option 49 at 51 leaves the tax out here too. In other years a
-c missing age deduction or credit would make that worse.
-      if(int(extnd(49)).eq.51.and.law.ge.2013.and.law.ne.2017)
-     &     paid=0d0
+c Option 49 at 51 leaves the tax out here too.
+      if(int(extnd(49)).eq.51) paid=0d0
       rent=0d0
       if(law.le.2012) rent=d(160)
       if(whole) then

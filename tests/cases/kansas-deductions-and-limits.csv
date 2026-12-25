@@ -13,9 +13,9 @@ taxsimid,year,state,mstat,page,sage,depx,age1,age2,pwages,psemp,pensions,nonprop
 5,2017,17,8,60,0,0,0,0,0,0,58000,0,20000,0,0,0,2,0,0,0,0
 # 6. siitax 3484.00: a cent over: 75000.01 - 500 = 74500.01; 1170 + .052 x 44500.01
 6,2017,17,8,60,0,0,0,0,0,0,58000.01,0,20000,0,0,0,2,0,0,0,0
-# 7. siitax 2613.00: 2017 itemizer with otheritem at 75000 keeps the old test: 75000 - 15000 - 2250 = 57750. The right tax is 2470.00
+# 7. siitax 2470.00: 2017 itemizer at 75000: otheritem doesn't count and benefits are exempt. 62250 - 5000 - 2250 = 55000; 1170 + .052 x 25000
 7,2017,17,1,70,0,0,0,0,62250,0,0,0,15000,2000,20000,8000,2,0,0,0,0
-# 8. siitax 1950.00: a cent under: 62249.99 - 15000 - 2250 = 44999.99; 1170 + .052 x 14999.99
+# 8. siitax 2470.00: a cent under: 54999.99
 8,2017,17,1,70,0,0,0,0,62249.99,0,0,0,15000,2000,20000,8000,2,0,0,0,0
 # 9. siitax 54.00: 429.00 less 3 x 125: a dependent without an age is not taken off
 9,2014,17,1,60,0,2,10,0,0,0,30000,0,0,0,0,0,2,0,0,0,0
@@ -38,3 +38,5 @@ taxsimid,year,state,mstat,page,sage,depx,age1,age2,pwages,psemp,pensions,nonprop
 17,2022,17,1,60,0,2,10,20,0,0,30615,0,0,0,0,0,2,0,0,0,0
 # 18. siitax 490.41: the mortgage left out by option 49 isn't deducted: 17865 gives 615.41; the filer's 125 at exactly 30615
 18,2022,17,1,60,0,1,20,0,30615,0,0,0,0,0,0,25000,2,49,56,0,0
+# 19. siitax 1140.41: claimed filer of 30, only an adult dependent, income exactly 30615: no food credit. 27865 gives 465 + .0525 x 12865
+19,2004,17,8,30,0,1,20,0,0,0,30615,0,0,0,0,0,2,79,14,0,0

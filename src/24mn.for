@@ -2289,8 +2289,9 @@ c d(50) includes the add-on from the preceding pass.
 c Keep the old result where the recipient of a gift or the
 c treatment of 1985-86 interest would decide the deduction.
       else if(in(law,1985,1998).and.law.ne.1993.and.
-     &        all(given(58:60).le.0d0).and.
-     &        (law.ge.1987.or.all(given(56:57).le.0d0))) then
+     &        all(given(58:60).le.0d0.or.[58,59,60].eq.i49).and.
+     &        (law.ge.1987.or.
+     &        all(given(56:57).le.0d0.or.[56,57].eq.i49))) then
          fagi=cleanfagi(d,c)
          altbase=fagi
          if(in(ifed,1983,1986)) then

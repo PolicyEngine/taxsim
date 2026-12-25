@@ -455,7 +455,7 @@ c household's ui above pui plus sui. Those couples keep the
 c older result, with the table open and the columns as they were.
 c The CSV's own amount leaves out the cent that mtr=82 adds.
       unemp=d(82)
-      if(isexe) unemp=max(x(21),x(35)+x(36))
+      if(isexe.and.int(extnd(49)).ne.82) unemp=max(x(21),x(35)+x(36))
       halves=mst.eq.2.and.law.ge.2022.and.unemp.gt.0d0.and.
      &   (.not.uisplit.or.x(21).gt.x(35)+x(36)+.005d0)
       if(lone.gt.0.and.halves) return

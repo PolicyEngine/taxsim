@@ -1,5 +1,6 @@
 taxsimid,year,state,mstat,page,sage,depx,age1,pwages,psemp,mortgage,proptax,charcash,ltcg,idtl,opt1,opt1v,opt2,opt2v
-# People with the federal standard deduction itemize $2,000 for the state.
+# Each state lets people itemize whatever they do on the federal return.
+# 1-14: the federal standard deduction with $2,000 of state expenses.
 # 1-3 North Carolina: 10000 - 2000 - 2000 = 6000, tax 240 (standard 330).
 1,1977,34,1,45,0,0,0,10000,0,0,2000,0,0,2,0,0,0,0
 2,1978,34,1,45,0,0,0,10000,0,0,2000,0,0,2,0,0,0,0
@@ -32,3 +33,7 @@ taxsimid,year,state,mstat,page,sage,depx,age1,pwages,psemp,mortgage,proptax,char
 18,1978,34,1,45,0,0,0,10000,0,0,2000,0,0,2,88,1,0,0
 19,1980,8,1,45,0,0,0,10000,0,0,2000,0,0,2,88,1,0,0
 20,1982,41,1,45,0,0,0,10000,0,0,2000,0,0,2,88,1,0,0
+# 21: Delaware 1982, separate. The income is below the federal exemptions.
+# Gifts count once and up to 20% of income: 3310 - 629 - 662 - 1200 = 819,
+# at 1.4%.
+21,1982,8,6,45,0,1,10,3310,0,629,0,1375,0,2,0,0,0,0

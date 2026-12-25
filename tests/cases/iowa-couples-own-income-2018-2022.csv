@@ -1,0 +1,29 @@
+taxsimid,year,state,mstat,page,sage,depx,age1,age2,age3,pwages,swages,psemp,pensions,gssi,pui,sui,proptax,mortgage,opt1,opt1v,opt2,opt2v,idtl
+# Income Iowa leaves out isn't in either spouse's column. Each spouse has their own income and half of the shared income.
+# Row 1: Iowa taxes only the spouse's $73,200, so there is nothing to divide. 73200 - 23027 - 857.12 = 49315.88, tax 2468.36, less 5 credits of 40 = 2268.36.
+1,2022,16,2,55,54,3,5,10,10,0,73200,0,0,15609,0,0,2731,20296,0,0,0,0,2
+# Row 2: the $10,000 pension is all excluded (up to $12,000), so 20000 and 40000. Less 2210 each and federal tax of 1627 and 3254: 16163 and 34536, taxes 483.46 + 1545.56 - 80 = 1949.02.
+2,2022,16,2,60,50,0,0,0,0,20000,40000,0,10000,0,0,0,0,0,0,0,0,0,2
+# Row 3: $8,000 of the $20,000 pension is taxed, all to the spouse of 60, so 28000 and 40000. Taxes on 23286.06 and 34212.94: 884.49 + 1526.30 - 80 = 2330.79.
+3,2022,16,2,60,50,0,0,0,0,20000,40000,0,20000,0,0,0,0,0,0,0,0,0,2
+# Row 4: 2020, unemployment pay of 15000 - 10200 = 4800 is taxed, so 14800 and 50000. Taxes on 11683.92 and 44491.08: 299.45 + 2193.93 - 80 = 2413.38.
+4,2020,16,2,40,40,0,0,0,0,10000,50000,0,0,0,15000,0,0,0,0,0,0,0,2
+# Row 5: with option 88 the share is 14800/64800 = 22.8% of itemized 20000: 4560 and 15440. Taxes on 9233.92 and 31161.08: 198.02 + 1367.06 - 80 = 1485.09.
+5,2020,16,2,40,40,0,0,0,0,10000,50000,0,0,0,15000,0,5000,15000,88,1,0,0,2
+# Option 49 leaves an input out of both returns. Rows 6 and 7 leave out unemployment pay (82) and a pension (20). Both are the couple with 20000 and 40000: 524.84 + 1618.67 - 80 = 2063.51.
+6,2021,16,2,40,40,0,0,0,0,20000,40000,0,0,0,20000,0,0,0,49,82,0,0,2
+7,2021,16,2,60,50,0,0,0,0,20000,40000,0,20000,0,0,0,0,0,49,20,0,0,2
+# Row 8 leaves out the business income (17), but half of its tax still comes off: 10000 - 2119.43 = 7880.57 and 50000. Taxes 59.897 + 2210.695 - 80 = 2190.59.
+8,2021,16,2,40,40,0,0,0,0,10000,50000,30000,0,0,0,0,0,0,49,17,0,0,2
+# Row 9 leaves out Social Security (91), so none is reportable. Alternate tax .0853*(40000 - 32000) = 682.40, less 120 = 562.40.
+9,2021,16,2,70,70,0,0,0,0,20000,20000,0,0,30000,0,0,0,0,49,91,0,0,2
+# Row 10 leaves out the property tax (51), so there is no minimum tax: 70000 - 30000 - 4409.71 = 35590.29, tax 1634.11 less 40 = 1594.11.
+10,2021,16,1,40,0,0,0,0,0,70000,0,0,0,0,0,0,40000,30000,49,51,0,0,2
+# Schedule A line 8 includes the general sales tax on line 4b, so the minimum tax adds it back (IA 6251 line 1).
+# Row 11: sales tax 585.75, taxable income 0. .064*(31000 + 585.75 - 26000) = 357.49.
+11,2020,16,1,40,0,0,0,0,0,42000,0,0,0,0,0,0,31000,28000,0,0,0,0,2
+# Row 12: sales tax 961.67. Taxable 7047.81 and 7228.52, taxes of 16765.89 and 17195.78 added back: .064*(23813.70 - 17500) + .064*(24424.30 - 17500) = 847.23.
+12,2021,16,2,40,40,0,0,0,0,39000,40000,0,0,0,0,0,33000,26000,0,0,0,0,2
+# Row 13: with benefits, one spouse of 67 and one of 60, three children, and the sales tax of 1207.26 added back. Taxable 4429.36 and 27731.95. The first tax, 41.00, is less than that spouse's credit of 60.
+# The other column owes the minimum tax: .064*(27731.95 + 6370.04 - 17500) = 1062.53, more than 1159.75 - 40 - 120 = 999.75.
+13,2021,16,2,67,60,3,10,10,10,9051.80,56672.76,0,0,24793.70,0,0,6180.20,19368.61,0,0,0,0,2

@@ -11,17 +11,30 @@
       common/specitemc/specitem
       common/data51/d51
       common/msoption/saved49
+      common/idearly/earlyitems
       logical specitem,preferstd,in
+      common/mtrstep/fdiff,mtr
+      common/idround/resid(0:4,0:1)
+      logical idyears
+      common/idworksheet/depearn,idyears
       namelist/tcalcnml/tax,taxstd,specitem
 c nlaw has refreshed c even when no state calculation runs.
       st=0
       specitem=.false.
       if(d(2).eq.0.) return
 
+c A probe can enter a trial skipped by this return's base pass.
+      if(fdiff.eq.0d0) resid=0d0
       i51=int(extnd(51))
       d51=d(51)
 c Use the same qualifying return for both itemization trials.
       lawst=lawyr+int(extnd(79))
+c Idaho uses the year passed to statax, even with option 21.
+      idyears=abs(d(6)).eq.13.and.(
+     &   (lawst.eq.1977.and.in(lawyr,1977,1978)).or.
+     &   (lawst.eq.1979.and.in(lawyr,1979,1986)).or.
+     &   (lawst.eq.1987.and.(lawyr.le.1978.or.lawyr.eq.1987)).or.
+     &   (lawst.eq.1988.and.in(lawyr,1987,1990)))
       if(int(extnd(21)).gt.1) lawst=int(extnd(21))
       call priorrebate(d,lawst,paid)
 
@@ -30,6 +43,16 @@ c enforce the deduction election through every pass.
       saved49=extnd(49)
       if(int(saved49).eq.4.and.i51.ne.3) extnd(49)=0d0
 
+c Law60 clears Schedule A on a standard trial. Compute it once
+c without state income tax for Idaho's 1987 dependent worksheet.
+      earlyitems=0d0
+      if(idyears.and.lawyr.le.1976.and.d(105).gt.0d0) then
+         ds=d
+         ds(4)=-1d0
+         ds(50)=0d0
+         call nlaw(ds,lawyr)
+         earlyitems=c(30)
+      endif
 c Optimal choice, default
 c Take each unrounded total after tcalc2 settles or runs out of passes.
       if(i51.eq.0) then 
@@ -150,6 +173,10 @@ c deduction election through 1988.
       case(12)
 c Hawaii N-11 compares state items with the state standard.
          items=lawst.ge.2013
+      case(13)
+c Compare Idaho expenses even on the federal standard trial.
+         independent=idyears
+         items=independent.and.i51.eq.1
       case(16)
 c Iowa Code 422.9 allows the larger Iowa deduction.
          items=in(lawst,1992,2022)
@@ -259,6 +286,11 @@ c In Missouri, itemizing unlocks the MO-A payroll deduction.
 c Before the SALT cap this can move state tax back below the
 c federal standard deduction. Keep the two elections separate.
       if(abs(d(6)).eq.26.and.in(lawst,1977,2017)) ds(4)=-2
+c The same for West Virginia's minimum tax, which the state tax
+c deducted on a federal return can bring back. Through 2025 statax
+c takes the law year from option 79 and ignores option 21.
+      if(abs(d(6)).eq.49.and.
+     &   in(lawyr+int(extnd(79)),1984,2009)) ds(4)=-2
       call tcalc2(ds,lawyr,paid)
 
 c Keep the original choice on a tie, including unused deductions

@@ -171,8 +171,10 @@ c D.C. uses actual expenses for Schedule H and for its own
 c deduction election through 1988.
          items=.true.
       case(12)
-c Hawaii N-11 compares state items with the state standard.
-         items=lawst.ge.2013
+c Hawaii N-11 compares state items with the state standard. HRS
+c 235-2.3 and 235-2.4 give the election Hawaii's own amounts, and
+c through 1981 Hawaii had its own (Rule 18-235-2.3(d)).
+         items=.not.in(lawst,2008,2012)
       case(13)
 c Compare Idaho expenses even on the federal standard trial.
          independent=idyears

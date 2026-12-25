@@ -1,0 +1,30 @@
+taxsimid,year,state,mstat,page,sage,depx,age1,age2,age3,pwages,swages,pensions,idtl
+# Va. Code 58.1-339.8(D) bars the low income and earned income credits only
+# for a filer who claims the age deduction or the $800 exemption for age.
+# siitax is the lower of both returns.
+# 1. No tax either way. Without the deduction 15% of the $632 federal credit is paid.
+1,2024,47,2,68,61,0,0,0,0,12000,0,0,2
+# 2. In 2021 the credit isn't refundable, so nothing changes.
+2,2021,47,2,68,61,0,0,0,0,12000,0,0,2
+# 3. With the deduction $194. Without it $851.10 less up to 20% of $4,778, so $0.
+3,2024,47,2,66,50,2,8,10,0,40000,0,0,2
+# 4. The deduction is worth more: $977.60 against $1,389.76.
+4,2024,47,2,66,50,2,8,10,0,55000,0,0,2
+# 5. Both 65+. Tax $380.50, spouse tax adjustment $130, credit $623.32.
+5,2024,47,2,66,67,1,10,0,0,15000,15000,0,2
+# 6. One spouse 65+ with the pension. The same amounts.
+6,2024,47,2,70,40,1,10,0,0,0,20000,10000,2
+# 7. Age 63 in 2001. The $6,000 deduction leaves $220. The low income credit leaves $0.
+7,2001,47,1,63,0,4,8,10,12,20000,0,0,2
+# 8. The same choice in 2005 at age 66: $84 or $0.
+8,2005,47,1,66,0,5,8,10,12,25000,0,0,2
+# 9. 2010, three children. $194 with the deduction, $851.10 less $730.95 without it.
+9,2010,47,1,66,0,3,8,10,12,26000,0,0,2
+# 10. Separate return, low income credit. The other spouse's income isn't an input.
+10,2024,47,6,66,0,5,8,10,12,35000,0,0,2
+# 11. 2025, 20% refundable. Tax $822.35 less $1,029. The deduction leaves $0 after the rebate.
+11,2025,47,2,66,50,2,8,10,0,40000,0,0,2
+# 12. 2022. The rebate covers the tax either way, so the deduction stays.
+12,2022,47,2,66,50,2,8,10,0,40000,0,0,2
+# 13. A dependent filer gets no credit.
+13,2024,47,8,66,0,0,0,0,0,14000,0,0,2

@@ -1,0 +1,1 @@
+Virginia from 2000: filers who are 65 or older (62 before 2004) get the low-income or earned income credit when that lowers their tax more than the age deduction and the $800 exemption, which they then give up.

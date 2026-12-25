@@ -199,9 +199,9 @@ c would change the Kentucky loss.
          fedtax=0d0
       else if(samecode) then
 c KRS 141.010(8) allows only tax on section 63 taxable income.
-c Leave out minimum tax, c(63) and c(70). c(1) doesn't hold
-c self-employment tax.
-         fedtax=max(0d0,c(1)-c(63)-c(70))
+c Exclude minimum tax and net investment income tax.
+c Self-employment tax is already outside c(1).
+         fedtax=max(0d0,c(1)-c(63)-c(70)-c(173))
       else if(in(law,1987,1989)) then
          fedtax=max(0d0,c(1)-c(175)-c(70))
       else
@@ -221,11 +221,12 @@ c with the federal year.
 c From 2003 d(176) lacks the $.001 that law79 takes off.
          if(iyr.ge.2003) past(176:177)=[past(12),0d0]
 c Law79 counts negative earnings as a negative IRA deduction.
-c Enter them as other income, d(19), instead.
+c Use other income in a slot option 49 will keep.
          short=min(0d0,past(11)+max(0d0,past(17)+past(211)
      &             +past(212)+past(214)+past(215)))
          past(11)=past(11)-short
-         past(19)=past(19)+short
+         k=merge(23,19,i49.eq.19)
+         past(k)=past(k)+short
          iyr=merge(1980,law,law.eq.1981)
          call nlaw(past,iyr)
          comnew([30,53,215])=c([30,53,215])
@@ -401,6 +402,7 @@ c dependents in 1977-78, since the law's first year isn't settled,
 c and for the option 79 pairs whose income isn't corrected above.
           child=0
           ytest=agi+fedtax
+          if(samecode.and.law.ge.1979) ytest=wcent(ytest,d)
           if(ytest.le.44600d0) then
             nkids=min(3,nfedcare(d))
             child=c(254)

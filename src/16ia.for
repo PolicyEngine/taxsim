@@ -728,13 +728,25 @@ c tax reduction.
          if(int(d(205)).ge.65) threshold = 24.d3
          statax = min(max(0.d0,xmodinc-threshold),statax)
       endif
-c Starting 2007 EIC  is refundable at 7% of the Federal EIC                     
-      if(law.ge.2007) statax = statax - earncr - chcr
-c low income have 0 tax 1992+   
-      if(statax.gt.0.and.law.ge.1992) then                                      
-         if(mst.eq.1.and..not.dependent.and.c(2).le.exy(law,1))
+c Test Iowa income in cents before refundable credits. Leave out
+c the .001 dividend. Add the 2009 unemployment pay Iowa taxed.
+      if(statax.gt.0.and.law.ge.1992) then
+         fedinc=cleanfagi(d,c)
+         if(law.eq.2009) fedinc=fedinc+(d(82)-c(78))
+         fedinc=wcent(fedinc,d)
+         if(mst.eq.1.and.d(105).le.0d0.and.fedinc.le.exy(law,1))
      &      statax=0d0
-         if(mst.gt.1.and.c(2).le.exy(law,2)) statax = 0.                   
+         if(mst.gt.1.and.fedinc.le.exy(law,2)) statax=0d0
+      endif
+      if(law.ge.2007) statax = statax - earncr - chcr
+c Claimed dependents before 2018 keep the older test for now.
+      if(statax.gt.0.and.in(law,1992,2017).and.d(105).gt.0d0.and.
+     &   mst.eq.1.and.c(2).le.exy(law,1)) statax=0d0
+c So do people of 2009 whom the added pay puts over the limit. The
+c limits at 65 and the cap on tax just above the limit are missing.
+      if(statax.gt.0.and.law.eq.2009.and.d(82)-c(78).gt..005d0) then
+         if(mst.eq.1.and.c(2).le.exy(law,1)) statax=0d0
+         if(mst.gt.1.and.c(2).le.exy(law,2)) statax=0d0
       endif
       credit=taxbc+amt-statax
       return                                                                    

@@ -1,0 +1,35 @@
+taxsimid,year,state,mstat,page,sage,depx,pwages,swages,mortgage,childcare,idtl
+# Only depx is given, so every child counts as under 15. Each return must pay what it pays alone, whatever family stands before it.
+# Row 1 stands first and has nothing before it. Limits: 2400 for one child, 3600 for two, 4800 for three. Federal tax .15 * (30000 - 3900 - 4000 - S) - 480, Kentucky S = 280 + .06 * (30000 - federal - 6400 - 8000) - 40: 2682.74 and 1015.04.
+1,1988,18,1,40,0,1,30000,0,4000,5000,2
+2,1988,18,1,40,0,3,30000,0,4000,5000,2
+# The same return after three children, two children, and one child again.
+3,1988,18,1,40,0,1,30000,0,4000,5000,2
+4,1988,18,1,40,0,2,30000,0,4000,5000,2
+5,1988,18,1,40,0,1,30000,0,4000,5000,2
+# After ten children: without children there is no deduction, and with one child it is at most 2400. Married filing separately never deducts. Row 6 pays federal minimum tax, .21 * (60000 - 40000) = 4200.
+6,1988,18,2,40,40,10,30000,30000,0,9000,2
+7,1988,18,1,40,0,0,30000,0,4000,5000,2
+8,1988,18,2,40,40,0,20000,20000,0,5000,2
+9,1988,18,2,40,40,1,20000,20000,0,5000,2
+10,1988,18,3,40,0,0,30000,0,0,5000,2
+11,1988,18,3,40,0,1,30000,0,0,5000,2
+12,1988,18,5,40,0,1,30000,0,0,5000,2
+13,1988,18,6,40,0,0,20000,0,0,5000,2
+14,1988,18,6,40,0,1,20000,0,0,5000,2
+15,1988,18,8,40,0,0,20000,0,0,5000,2
+# Income 37000 takes 1000 off the limit: 2600 for two children, 1400 for one.
+16,1988,18,1,40,0,1,37000,0,4000,5000,2
+17,1988,18,1,40,0,2,37000,0,4000,5000,2
+# 1984 and 1979, the first year the program deducts the expenses. TAXSIM interpolates the 1984 federal credit rate: 27.5% in row 19. In 1989 only children under 13 count, by the federal rule, and depx alone counts all of them.
+18,1984,18,1,40,0,0,15000,0,4000,2000,2
+19,1984,18,1,40,0,1,15000,0,4000,3000,2
+20,1979,18,1,40,0,0,15000,0,4000,3000,2
+21,1979,18,1,40,0,1,15000,0,4000,3000,2
+22,1979,18,2,40,40,1,12000,9000,0,3000,2
+23,1989,18,1,40,0,1,30000,0,4000,5000,2
+24,1989,18,1,40,0,0,30000,0,4000,5000,2
+25,1989,18,1,40,0,3,30000,0,4000,5000,2
+# Smaller families again after three children.
+26,1984,18,1,40,0,1,15000,0,4000,3000,2
+27,1984,18,1,40,0,0,15000,0,4000,2000,2

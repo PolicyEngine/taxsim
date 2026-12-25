@@ -128,7 +128,7 @@ c 91A-3606 and O.C.G.A. 48-7-26. See 2022 IT-511, page 13.
            exemp=2*xmp23(2,law)+d(8)*xmp23(3,law)
         elseif(mst.eq.4) then
            exemp=1*xmp23(1,law)+d(8)*xmp23(3,law)
-        elseif(sep.eq.2.and.d(8).gt.0) then
+        elseif(sep.eq.2) then
            exemp=xmp23(2,law)+d(8)*xmp23(3,law)
         endif
       elseif(law.ge.2024) then
@@ -231,10 +231,6 @@ c Low-Income Credit does not exist 1987-1991
         statax=max(0.0d0,statax-chcr-solar-ycred)
       endif                                                                     
       credit = chcr + solar + ycred
-      if(law.ge.2021.and.taxbc.gt.0d0) then
-         rebate=gasurplus(d,c,nfile,taxbc,law,1d0)
-         statax=statax-rebate
-      endif
       return                                                                    
       end                                                                       
 
@@ -429,34 +425,6 @@ c Georgia Resident Itemizer Tax Credit, O.C.G.A. 48-7-27.1.
 c Form 500 lines 22-23 limit credits used to line 16 tax.
       credit=min(taxbc,chcr+solar+ycred+gritc)
       statax=taxbc-credit
-      if(taxbc.gt.0d0) then
-         rebate=gasurplus(d,c,nfile,taxbc,lawyr,flate)
-         statax=statax-rebate
-      endif
       if(int(extnd(30)).eq.111) write(*,ga11)
       return                                                                    
-      end                                                                       
-
-      double precision function gasurplus(d,c,nfile,taxbc,law,flate)
-      implicit double precision (a-h,o-z)
-      dimension d(255),c(255)
-c Georgia Code 48-7-20.1 through 20.4. A single return approximates
-c the liability year's Form 500 line 16 (before credits), filing
-c status and earnings with those of the modeled year. Divide the
-c caps by flate because statax scales projected dollars back up.
-      cap=250d0*d(7)
-c Separate filers retain d(3)=2 even when recoded as heads.
-      if(nfile.eq.3.and.d(3).ne.2d0) cap=375d0
-c HB 1302 excludes all claimed dependents (d(7)=0). HB 162,
-c HB 112 and HB 1000 allow dependents with earned income.
-      hb1302=twn(taxbc,0d0,cap/flate)
-      if(d(105).gt.0d0.and.c(205).gt.0d0) cap=250d0
-      base=twn(taxbc,0d0,cap/flate)
-c Book in the payment year by default. Option 27=1 uses the second
-c required return year. Liability years are 2020, 2021, 2023, 2024.
-      gasurplus=rebatef(hb1302,law,2021,2022)
-     &         +rebatef(base,law,2022,2023)
-     &         +rebatef(base,law,2024,2025)
-     &         +rebatef(base,law,2025,2026)
-      return
       end

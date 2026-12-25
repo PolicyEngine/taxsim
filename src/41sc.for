@@ -69,10 +69,11 @@ c limit: the whole tax and the whole total.
       stdobbb=0d0
       tx=min(paid,excess)
 c IL 26-4 item 6, SC1040 lines e and r. Restore only property
-c deducted above the 2024 cap, net of unused deductions.
+c deducted above the 2024 cap, net of unused deductions. The
+c senior deduction c(221) counts: sctax22 adds it back whole.
       if(law.eq.2025.and.fedyr.ge.2025)
      &   tx=tx+max(0d0,min(prop,c(215))-10000d0/sep
-     &             -max(0d0,c(24)-c(2)))
+     &             -max(0d0,c(24)+c(221)-c(2)))
       end subroutine scmods
       end
 

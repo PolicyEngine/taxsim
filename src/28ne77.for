@@ -12,7 +12,7 @@ c guessed cred,st,addst,aif14
      &rcred,refcrd,taxinh,taxinw,stath,statw
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)      
-      logical refund
+      logical refund,published
       integer fedyr
       double precision nebase,nebasetol
       dimension d(255),c(255),fedby(255,-1:3),shares(-1:3)
@@ -30,6 +30,7 @@ c guessed cred,st,addst,aif14
       dimension tab06s(2,4),tab06j(2,4),tab06h(2,4)                             
       dimension tab07s(2,4),tab07j(2,4),tab07h(2,4)                             
       dimension tab13s(2,4),tab13j(2,4),tab13h(2,4)                             
+      dimension brackets(3,3,2015:2023)
       dimension tab14s(2,4),tab14j(2,4),tab14h(2,4)                             
       dimension tab24s(2,4),tab24j(2,4),tab24h(2,4)
 c                                                                               
@@ -217,6 +218,18 @@ c head of household 1993: $3,800-24,000 (NE DOR bracket history)
      & 1.e20, 6.84d0/                                                           
       data tab14h/5600.d0,2.46d0,28800.d0,3.51d0,43000.d0,5.01d0,               
      & 1.e20, 6.84d0/                                                           
+c 77-2715.03(3) rounds each limit to $10. Single, joint, head, from
+c NE DOR, History of Individual Income Tax Rates by Brackets.
+      data brackets/
+     & 3050,18280,29460, 6090,36570,58920, 5690,29260,43680, ! 2015
+     & 3060,18370,29590, 6120,36730,59180, 5710,29390,43880, ! 2016
+     & 3090,18510,29830, 6170,37030,59660, 5760,29620,44230, ! 2017
+     & 3150,18880,30420, 6290,37770,60840, 5870,30210,45110, ! 2018
+     & 3230,19330,31160, 6440,38680,62320, 6020,30940,46200, ! 2019
+     & 3290,19700,31750, 6570,39410,63500, 6130,31530,47080, ! 2020
+     & 3340,19990,32210, 6660,39990,64430, 6220,31990,47760, ! 2021
+     & 9*0, ! 2022 keeps the indexed schedule
+     & 3700,22170,35730, 7390,44350,71460, 6900,35480,52980/ ! 2023
       data tab24s/3900d0,2.46d0,23370d0,3.51d0,37670d0,5.01,
      & 1d20,5.84/
       data tab24j/7790d0,2.46d0,46760d0,3.51d0,75340d0,5.01d0,
@@ -581,7 +594,10 @@ c wages, times the state's percentage.
       else                                                                      
 c Option 36 supplies Nebraska additions to federal AGI (77-2716).
          agiadd=max(0d0,extnd(36))
-         agi=c(2)         
+         published=in(law,2015,2021).or.law.eq.2023
+         fagi=c(2)
+         if(published) fagi=cleanfagi(d,c)
+         agi=fagi
 c Exclude the CSV dividend marker at the 1987 bracket breaks
 c and at zero federal taxable income through 1992.
          if(law.le.1992) then
@@ -626,6 +642,14 @@ c Remove both the marker and its share of taxable benefits.
             ssaded=c(79)
          endif
          agi=agi-ssaded
+c In 2023 the benefits subtracted above still hold the marker's
+c effect. Restore their share here. The benefits of 2015-21 are
+c clean already, and nefedcap adjusts its own copy.
+         if(law.eq.2023.and.c(79).gt.0d0) then
+            ssdec=agidec+ssaded-d(22)
+            offset=c(2)-fagi-agimill(int(d(101)))/stflate(d)
+            agi=agi+offset*(ssdec/c(79))
+         endif
          if(law.eq.1987) then
 c LB773 sec. 10. Only federal itemizers can claim Schedule A
 c less the state and local income taxes actually deducted.
@@ -715,6 +739,14 @@ c loses $1 for every $33 1/3 of excess instead of every $10.
          exemp = 0.                                                              
          if(law.ge.1987.and.law.le.1992) exemp = c(68)*xmp(law)
          taxinc=max(0.0d0,agi - exemp - deduc)
+c The additional tax tests income in cents in both modes. Round
+c before doubling a separate filer's income. Taxable income stays
+c unrounded: a rounded one distorts the marginal rate.
+c The amount of the additional tax stays unrounded too.
+         aagi=fagi
+         if(published) then
+            fagi=wcent(fagi,d)
+         endif
          if(law.le.1992) then                                                    
          if(law.eq.1987.or.law.eq.1988) then                                  
              do 2987 i=1,4                                                      
@@ -779,7 +811,7 @@ c on the excess. Only the 3.15% band adds fractional dollars.
          endif                                                                 
       else                                                                    
 c 1993+	                                                                        
-          dagi=c(2)                                                        
+          dagi=fagi
           if(law.ge.1993.and.law.le.1996) then                                  
              do 11 i=1,4                                                        
              do 1 j=1,2                                                         
@@ -829,21 +861,26 @@ c 1993+
 6            continue                                                           
 61           continue                                                           
           else if(in(law,2014,2023)) then                                             
-             do 7 i=1,4                                                         
-              tabs(1,i) = tab14s(1,i)*aif14(law)                                
-              tabj(1,i) = tab14j(1,i)*aif14(law)                                
-              tabh(1,i) = tab14h(1,i)*aif14(law)                                
-7            continue                                                           
-             do 8 i=1,4                                                         
-              tabs(2,i) = tab14s(2,i)                                           
-              tabj(2,i) = tab14j(2,i)                                           
-              tabh(2,i) = tab14h(2,i)                                           
-              if(law.ge.2023) then 
+             tabs=tab14s
+             tabj=tab14j
+             tabh=tab14h
+             if(law.eq.2014.or.law.eq.2022) then
+                tabs(1,:)=tab14s(1,:)*aif14(law)
+                tabj(1,:)=tab14j(1,:)*aif14(law)
+                tabh(1,:)=tab14h(1,:)*aif14(law)
+             else
+                tabs(1,1:3)=brackets(:,1,law)
+                tabj(1,1:3)=brackets(:,2,law)
+                tabh(1,1:3)=brackets(:,3,law)
+c Separate filers have the single limits. The tax below is half the
+c tax on twice their income. Half the joint limits can be $10 off.
+                if(sep.eq.2) tabj(1,1:3)=2*brackets(:,1,law)
+             endif
+             if(law.eq.2023) then
                 tabs(2,4)=6.64d0
                 tabj(2,4)=6.64d0
                 tabh(2,4)=6.64d0
-              endif
-8            continue
+             endif
           elseif(law.ge.2024) then 
               tabs=tab24s
               tabj=tab24j
@@ -857,9 +894,9 @@ c special instructions).
             call look(tabs,taxinc,4,n,statax,1d0,0d0,rt,d)
             if(law.le.2017) then                                                
              if(dagi.gt.phas92) then                                            
-              if(taxinc.ge..1d0*(c(2)-phas92)) then
+              if(taxinc.ge..1d0*(fagi-phas92)) then
                if(dagi.le.sabs(1,4)) then                                      
-                  call look(sabs,dagi,4,n,surtx,1d0,0d0,surrt,d)        
+                  call look(sabs,aagi,4,n,surtx,1d0,0d0,surrt,d)        
                   statax=statax+surtx                                           
                else                                                             
                   surtx = (sabs(1,4)-sabs(1,3))*sabs(2,4)/100+                  
@@ -876,14 +913,15 @@ c special instructions).
           else if(mst.eq.2.or.mst.eq.3.or.mst.eq.6) then                        
             if(mst.ne.2) then                                                   
               taxy=taxinc*2                                                     
-              dagi=c(2)*2                                                  
+              dagi=fagi*2
+              aagi=aagi*2
               call look(tabj,taxy,4,n,stax,1d0,0.0d0,rt,d)                 
               statax = stax/2                                                   
               if(law.le.2017) then                                              
                if(dagi.gt.phas92) then                                          
-                if(taxinc.ge..1d0*(c(2)-phas92)) then
+                if(taxinc.ge..1d0*(fagi-phas92)) then
                  if(dagi.le.sabj(1,4)) then                                     
-                  call look(sabj,dagi,4,n,surtx,1d0,0d0,surrt,d)        
+                  call look(sabj,aagi,4,n,surtx,1d0,0d0,surrt,d)        
                   statax=statax+surtx/2                                         
                  else                                                           
                   surtx = (sabj(1,4)-sabj(1,3))*sabj(2,4)/100+                  
@@ -901,9 +939,9 @@ c special instructions).
               call look(tabj,taxinc,4,n,statax,1d0,0.0d0,rt,d)             
               if(law.le.2017) then                                              
                if(dagi.gt.phas92) then                                          
-                if(taxinc.ge..1d0*(c(2)-phas92)) then
+                if(taxinc.ge..1d0*(fagi-phas92)) then
                  if(dagi.le.sabj(1,4)) then                                     
-                  call look(sabj,dagi,4,n,surtx,1d0,0.0d0,surrt,d)        
+                  call look(sabj,aagi,4,n,surtx,1d0,0.0d0,surrt,d)        
                   statax=statax+surtx                                           
                  else                                                           
                   surtx = (sabj(1,4)-sabj(1,3))*sabj(2,4)/100+                  
@@ -924,9 +962,9 @@ c hoh
                                                                                 
             if(law.le.2017) then                                                
              if(dagi.gt.phas92) then                                            
-               if(taxinc.ge..1d0*(c(2)-phas92)) then
+               if(taxinc.ge..1d0*(fagi-phas92)) then
                 if(dagi.le.sabh(1,4)) then                                      
-                 call look(sabh,dagi,4,n,surtx,1d0,0.0d0,surrt,d)         
+                 call look(sabh,aagi,4,n,surtx,1d0,0.0d0,surrt,d)         
                  statax=statax+surtx                                            
                 else                                                            
                  surtx = (sabh(1,4)-sabh(1,3))*sabh(2,4)/100+                   

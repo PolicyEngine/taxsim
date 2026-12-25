@@ -530,27 +530,29 @@ c            if(pcred.lt.5.) pcred=0.
 c Remove the rate dividend before rounding household income.
          rawhy=d(159)-armill(d)
          hycent=wcent(rawhy,d)
-         hhy=hycent
+c K.S.A. 79-4502(a) doesn't count losses. hycent stays as it is
+c for the food refund below.
+         rawhy=rawhy+max(0d0,d(216)-d(17))+max(0d0,-d(216))
+     &        +max(0d0,-d(79))
+         hhy=wcent(rawhy,d)
          if(int(extnd(88)).gt.0) hhy=wdollar(rawhy,d)
          pr1=d51+.15d0*d(160)
 c K.S.A. 79-4509 caps the combined claim before the reduction.
-c See 1997 Session Laws, ch. 41, sec. 17 for 79-4508.
+c 1997 Session Laws, ch. 41, sec. 17 prints the 1979-96 schedule.
          if(hhy.le.3500d0) then
             claw=.01d0*max(0d0,hhy-3000d0)
-            pcred=max(0d0,min(600d0,pr1)-claw)
-c Send half cents up at output without losing the rate slope.
-            if(pcred.gt.0d0) pcred=rndup(pcred)
-c Keep the existing higher bands on their cents basis.
-         else if(law.eq.1996.or.hycent.le.17200d0) then
-            if(hycent.le.4200d0) then
-               claw=(hycent-3400d0)*.02d0
-            else if(hycent.le.4600d0) then
-               claw=16d0+(hycent-4200d0)*.04d0
-            else
-               claw=32d0+(hycent-4600d0)*.045d0
-            endif
-            pcred=max(0d0,min(590d0,pr1)-claw)
+         else if(hhy.le.4000d0) then
+            claw=5d0+.02d0*(hhy-3500d0)
+         else if(hhy.le.4500d0) then
+            claw=15d0+.03d0*(hhy-4000d0)
+         else if(hhy.le.7000d0) then
+            claw=30d0+.04d0*(hhy-4500d0)
+         else
+            claw=130d0+.045d0*(hhy-7000d0)
          endif
+         pcred=max(0d0,min(600d0,pr1)-claw)
+c Send half cents up at output without losing the rate slope.
+         if(pcred.gt.0d0) pcred=rndup(pcred)
       else if(in(law,1997,2004)) then
          ptax=min(600d0,d51+.2d0*d(160))
          if(hy.lt.prop(law)) pcred=ptax*tablki(hom98,23,hy,d)
@@ -725,6 +727,10 @@ c Line 10, inclusive. Each row starts a five-year period.
 c Lines 11-13. Assume qualifying occupied property, appraised
 c at most $350,000 from 2007. Use tax before itemization trials.
       paid=d51
+c Option 49 at 51 leaves the tax out here too. In other years a
+c missing age deduction or credit would make that worse.
+      if(int(extnd(49)).eq.51.and.law.ge.2013.and.law.ne.2017)
+     &     paid=0d0
       rent=0d0
       if(law.le.2012) rent=d(160)
       if(whole) then
@@ -900,7 +906,9 @@ c kstax compares this SAFESR amount with the K-40H claim.
 c K-40PT lines 3-12 require age 65 all year (66 at year-end).
 c Include federal EIC and compare cents at the inclusive limit,
 c ignoring the .001 dividend.
-      if(max(d(205),d(206)).ge.66d0.and.d51.gt.0d0) then
+c Option 49 at 51 leaves the property tax out.
+      if(max(d(205),d(206)).ge.66d0.and.d51.gt.0d0.and.
+     &   int(extnd(49)).ne.51) then
          hhy=dnint(100d0*d(159))+dnint(100d0*c(59))
          if(hhy.le.100d0*hyprc(law)) pcred=.75d0*d51
       endif

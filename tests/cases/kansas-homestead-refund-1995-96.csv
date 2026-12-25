@@ -1,8 +1,6 @@
 taxsimid,year,state,mstat,page,sage,depx,age1,age2,age3,age4,pwages,swages,pensions,intrec,proptax,rentpaid,childcare,opt1,opt1v,idtl
 # K.S.A. 79-4508. Rows 3 and 13 subtract 1% of 500 from 600.
 # Rows 6, 7, 16 and 17 subtract 4 to the cent. Add 40 for food.
-# Above 3500 the old schedule remains. The extra cent for the
-# marginal rate in row 3 crosses that boundary.
 # K.S.A. 79-4509. Row 1 counts min(1000,600) plus 40 food = 640.
 1,1996,17,1,70,0,0,0,0,0,0,0,0,3000,0,1000,0,0,0,0,2
 2,1996,17,1,70,0,0,0,0,0,0,0,0,3000,0,500,0,0,0,0,2
@@ -47,3 +45,10 @@ taxsimid,year,state,mstat,page,sage,depx,age1,age2,age3,age4,pwages,swages,pensi
 27,1995,17,1,70,0,0,0,0,0,0,0,0,3399.50,0,1000,0,0,0,0,2
 # Row 28: 3399.50 goes to 3400. Then 600 - 1% of 400 + 40 = 636.
 28,1995,17,1,70,0,0,0,0,0,0,0,0,3399.50,0,1000,0,0,88,1,2
+# Rows 29-31 use the higher bands: 1997 Session Laws, ch. 41, sec. 17.
+# Row 29: 600 - (5 + 2% of 0.01) = 594.9998, up to 595. Add 40.
+29,1996,17,1,70,0,0,0,0,0,0,0,0,3500.01,0,1000,0,0,0,0,2
+# Row 30: 600 - (30 + 4% of 2500) = 470. Add 40 for food.
+30,1996,17,1,70,0,0,0,0,0,0,0,0,7000,0,1000,0,0,0,0,2
+# Row 31: 600 - (130 + 4.5% of 1000) = 425. Add 40 for food.
+31,1996,17,1,70,0,0,0,0,0,0,0,0,8000,0,1000,0,0,0,0,2

@@ -1,5 +1,5 @@
 taxsimid,year,state,mstat,page,sage,depx,pwages,ltcg,otheritem,mortgage,charcash,idtl
-# 1982: Minnesota removes 40000 from federal AMTI. Add .4 x 1711.47.
+# 1982: Minnesota removes 40000 from federal AMTI. Add .428 x 1709.57.
 1,1982,24,1,45,0,0,200000,0,0,100000,100000,2
 # 1985: a capital loss is no negative preference. 4% of (97000 - 30000) = 2680.
 2,1985,24,1,45,0,0,100000,-50000,90000,0,0,2

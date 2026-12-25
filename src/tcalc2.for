@@ -73,7 +73,12 @@ c federal deduction and NIIT together across those calls.
           endif
 c Sales tax is a deduction if greater than state income tax
           if(iters.gt.1) then 
-             c(208)=saletx(d,lawst)
+c Preserve the pre-1987 treatment before the federal election.
+             if(lawyr.lt.1987) then
+                c(208)=saletx(d,lawst)
+             else
+                c(208)=saletx(d,lawyr)
+             endif
 c Schedule A line 5a: separate rebate payments (Georgia's surplus
 c refunds, Minnesota's direct rebate, Alabama's 2023 rebate and the
 c rest in doc/salt-rebates.md) reduce net tax c(74), not income tax

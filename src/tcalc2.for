@@ -12,7 +12,7 @@
       integer, save :: lastwarn=-1
 c A one-cent wage bump magnifies tax differences by 10,000.
       double precision, parameter :: warntol=1.d-8
-      logical mncyc
+      logical mncyc,again
       logical fixed,settled,schr,meschedr,isexe,agevars,depvars,ispuf,
      &        waspuf
       d(50)=0.
@@ -103,10 +103,15 @@ c rate rounding. At the limit, allow for floating-point roundoff.
           write(90,1)(d(j),j=1,210),(c(j),j=1,180)
           write(90,'(12f10.2)') st
         endif
-        if(settled) exit
-        if(mncyc.and.i.eq.21) then
-           if(c(1)+c(74).le.prevfed+prevstate) exit
+        if(mncyc.and.i.gt.1) then
+           again=i.gt.2.and.abs(c(1)+c(74)-twoago).lt.warntol
+           twoago=prevfed+prevstate
+           if(i.eq.21.and.change.lt.warntol) settled=.true.
+           if(again.and.(i.eq.22.or.
+     &        (i.eq.21.and.c(1)+c(74).le.twoago))) settled=.true.
+           if(i.eq.21.and..not.again) exit
         endif
+        if(settled) exit
         prevfed=c(1)
         prevstate=c(74)
         prevded=d(50)

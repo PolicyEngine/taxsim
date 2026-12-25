@@ -426,8 +426,8 @@ c Both tests allow equality, in cents. SE tax has fractional cents.
 
 c Form 502 Worksheet 13D. Match splitagi's age 55 allocation
 c so each spouse removes only benefits included in that share.
-c iage is the caller's age for dividing pensions on Worksheet 13A.
-      entry mdtwo(d,c,uided,puiex,suiex,care,iage,pt,ps,two)
+      entry mdtwo(d,c,uided,puiex,suiex,care,pt,ps,two)
+      fed=c(2)-uided
       fd=d
       uit=puiex
       uis=suiex
@@ -438,6 +438,7 @@ c nlaw restores excluded amounts before the state calculation.
       if(i.eq.82) then
          fd(82)=0d0
          fd(180)=0d0
+c The benefits aren't in c(2), so there are none to take off.
          uit=0d0
          uis=0d0
       endif
@@ -448,18 +449,10 @@ c nlaw restores excluded amounts before the state calculation.
       if(i.eq.211.or.i.eq.212.or.i.eq.214.or.i.eq.215) fd(i)=0d0
 c The taxable benefit in c(2) cancels in full, including any
 c phase-in from the dividend. Remove just the dividend itself.
-c Once a spouse can exclude a pension (Tax-General 10-209(b)),
-c its owner here must be its owner on Worksheet 13A.
-      pension=fd(20)+fd(72)
-      fd(20)=0d0
-      fd(72)=0d0
-      iown=55
-      if(max(d(205),d(206)).ge.65d0) iown=iage
-      call penalloc(d,pension,iown,ownt,owns)
-      call splitagi(c(2)-uided-mdbump(d)-pension,uit,uis,fd,c,h,w)
+      call splitagi(fed-mdbump(d),uit,uis,fd,c,h,w)
       call penalloc(d,c(79),55,ht,wt)
       shared=(fd(22)+care)/2
-      two=max(0d0,min(h-ht+ownt-pt,w-wt+owns-ps)-shared)
+      two=max(0d0,min(h-ht-pt,w-wt-ps)-shared)
       end
 
 c Form 502 line 9 (Tax-General 10-208(e), 1978 Md. Ch. 42).
@@ -680,7 +673,7 @@ c wages and net self-employment as personal service compensation.
           twoear=careearn(d)
         elseif(law.ge.1993) then
 c 1993 ch. 256 substitutes each spouse's modified Maryland AGI.
-          call mdtwo(d,c,uided,puiex,suiex,chexp,59,subt,subs,
+          call mdtwo(d,c,uided,puiex,suiex,chexp,subt,subs,
      &               twoear)
         endif
         twoear=min(1200d0,twoear)
@@ -1120,7 +1113,18 @@ c Taxable Social Security
 
 c Worksheet 13D starts with federal income before subtractions.
       if (mst.eq.2.and.c(2).gt.0.d0) then
-        call mdtwo(d,c,0d0,0d0,0d0,chexp,65,subt,subs,twoear)
+        call mdtwo(d,c,0d0,0d0,0d0,chexp,subt,subs,twoear)
+c mdtwo halves pensions from age 55, but only a spouse of 65 can
+c exclude them. If more than half comes off, that would leave the
+c other spouse income that isn't there. Split what remains instead.
+        young=min(d(205),d(206))
+        old=max(d(205),d(206))
+        if(old.ge.65d0.and.young.lt.65d0.and.young.ge.55d0.and.
+     &     penexc.gt.retinc/2) then
+          call splitagi(agi,0d0,0d0,d,c,agih,agiw)
+          twoear=max(0d0,min(agih-subt,agiw-subs)
+     &       -.5d0*(d(22)+chexp+c(79)))
+        endif
         twoear=min(1200d0,twoear)
         agi = max(0.0d0,agi-twoear)
       endif

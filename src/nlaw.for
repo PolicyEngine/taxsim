@@ -29,7 +29,7 @@ c
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,              
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)                      
       dimension data(255)                                                       
-      dimension divparts(2)
+      dimension divparts(2),wageparts(2)
       logical in,tableamt,qss
       logical isexe,agevars,depvars,ispuf
       common/comexe/isexe,agevars,depvars,ispuf
@@ -101,6 +101,16 @@ c Keep both parts excluded through the ACTC wage probe as well.
          divparts = data(176:177)
          data(176:177) = 0d0
       endif
+c A joint earnings test must omit both parts of an excluded total.
+      if(mstat.eq.2.and.lawyr.ge.1976) then
+         if(i.eq.11) then
+            wageparts = data(85:86)
+            data(85:86) = 0d0
+         elseif(i.eq.17) then
+            separt = data(216)
+            data(216) = 0d0
+         endif
+      endif
       if(lawyr.le.1976) then
           call law60(data,lawyr)
       elseif(lawyr.ge.1977.and.lawyr.le.1986) then 
@@ -141,6 +151,10 @@ c c(238) is net short-term gain. c(179) uses EITC rules.
       comnew(238)=max(0d0,min(data(68),comnew(5)))
       if(i.gt.0) data(i) = datai
       if(i.eq.12) data(176:177) = divparts
+      if(mstat.eq.2.and.lawyr.ge.1976) then
+         if(i.eq.11) data(85:86) = wageparts
+         if(i.eq.17) data(216) = separt
+      endif
       if(qss) data(2)=4d0
       return
       end                                                                       

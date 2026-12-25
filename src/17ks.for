@@ -530,10 +530,12 @@ c            if(pcred.lt.5.) pcred=0.
 c Remove the rate dividend before rounding household income.
          rawhy=d(159)-armill(d)
          hycent=wcent(rawhy,d)
-c K.S.A. 79-4502(a) doesn't count losses. hycent stays as it is
-c for the food refund below.
+c K.S.A. 79-4502(a) doesn't count losses, one spouse's against
+c the other's included. hycent stays as it is for the food
+c refund below.
          rawhy=rawhy+max(0d0,d(216)-d(17))+max(0d0,-d(216))
-     &        +max(0d0,-d(79))
+     &        +max(0d0,-d(79))+sum(max(0d0,d(211:215)))
+     &        -max(0d0,sum(d(211:215)))
          hhy=wcent(rawhy,d)
          if(int(extnd(88)).gt.0) hhy=wdollar(rawhy,d)
          pr1=d51+.15d0*d(160)

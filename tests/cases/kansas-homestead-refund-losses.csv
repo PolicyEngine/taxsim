@@ -1,8 +1,12 @@
-taxsimid,year,state,mstat,page,sage,psemp,otherprop,pensions,proptax,idtl,opt1,opt1v
+taxsimid,year,state,mstat,page,sage,psemp,otherprop,pensions,pbusinc,sbusinc,proptax,idtl,opt1,opt1v
 # Kansas homestead refund. K.S.A. 79-4502(a) doesn't count losses in household income (v37).
 # 1. 6000 of pension, not 4000 after a business loss. 600 - (30 + 4% of 1500) = 510.
-1,1996,17,1,70,0,-2000,0,6000,1000,2,0,0
+1,1996,17,1,70,0,-2000,0,6000,0,0,1000,2,0,0
 # 2. The same with a rental loss.
-2,1996,17,1,70,0,0,-2000,6000,1000,2,0,0
+2,1996,17,1,70,0,0,-2000,6000,0,0,1000,2,0,0
 # 3. Without the loss.
-3,1996,17,1,70,0,0,0,6000,1000,2,0,0
+3,1996,17,1,70,0,0,0,6000,0,0,1000,2,0,0
+# 4. One spouse's business loss against the other's income: 7000 + 2000 = 9000. 600 - (130 + 4.5% of 2000) = 380, and 55 for food.
+4,1996,17,2,70,66,0,0,7000,2000,-2000,1000,2,0,0
+# 5. The same with option 88.
+5,1996,17,2,70,66,0,0,7000,2000,-2000,1000,2,88,1

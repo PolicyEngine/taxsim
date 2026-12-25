@@ -376,6 +376,13 @@ c Separate itemizers have no standard deduction on the worksheet.
             fsded=c(177)
             if(sep.eq.2) fsded=0d0
             tx=min(tx,max(0d0,c(24)-fsded))
+c From 2018 Schedule A line 5e caps the tax. Property goes first.
+            if(sep.eq.2.and.int(d(101)).ge.2018) then
+               prop=d(51)+d(54)
+               if(int(extnd(49)).eq.51) prop=prop-d(51)
+               if(int(extnd(49)).eq.54) prop=prop-d(54)
+               tx=min(tx,max(0d0,c(215)-prop))
+            endif
           endif
 c Option 49 kept this tax out of the federal deduction.
           if(int(extnd(49)).eq.50) tx=0d0

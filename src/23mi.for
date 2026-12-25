@@ -311,11 +311,12 @@ c  regular property tax credit is refundable
       rentalt=0.
 c MCL 206.510 since 1977. MI-1040CR and MI-1040CR-7 subtract
 c post-tax insurance premiums in addition to the SE deduction.
-c MCL 206.508(4), from 2012: all income counts, and business,
-c rental and royalty losses are added back, as in mitax21.
+c MCL 206.508(4), from 2012: all income counts, as in mitax21.
+c A net business loss and a net rental or royalty loss are added
+c back. A capital loss counts up to $3,000 ($1,500 separate).
       hhy=d(159)
-      if(law.ge.2012) hhy=hhy-min(0d0,d(17))-min(0d0,d(79))
-     &   +max(0d0,d(21))
+      if(law.ge.2012) hhy=hhy+busnet(d)-min(0d0,d(79))
+     &   +max(-3000d0/sep,min(0d0,d(68)+d(70)))+max(0d0,d(21))
       hhy=max(0d0,hhy-seded-max(0d0,d(47)))
       hy=mrh*d(159)+(1-mrh)*hhy
       all = 0.d0                                                                
@@ -454,6 +455,16 @@ c only regularly non-refundable credit
          call mitax21(d,c,statax,law,flate)
       endif
       return
+      end
+
+c What d(159) lacks to hold business income after netting: it adds
+c sole proprietor income to partnerships and S corporations, whose
+c total can't be under zero there. A net loss counts as zero.
+      double precision function busnet(d)
+      implicit double precision(a-h,o-z)
+      dimension d(255)
+      pass=sum(d(211:215))
+      busnet=max(0d0,pass+d(17))-max(0d0,pass)-d(17)
       end
 
       subroutine mitax21(d,c,statax,law,flate)
@@ -667,7 +678,7 @@ c  regular property tax credit is refundable
       ptax=0.                                                                   
       pcred=0.                                                                  
 c Non-negative total household resources
-      busloss=-min(0d0,d(17))
+      busloss=busnet(d)
 c MI-1040CR-7 line 24 (also MI-1040CR): net capital gains and losses,
 c losses not over $3,000 ($1,500 married filing separately). d(159)
 c leaves losses out.

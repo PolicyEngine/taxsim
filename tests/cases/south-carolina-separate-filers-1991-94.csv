@@ -75,7 +75,7 @@ taxsimid,year,state,mstat,page,pwages,proptax,mortgage,idtl,opt1,opt1v,stcg,depx
 49,1993,41,6,40,50000,0,1500,2,79,-2,0,0,0,0,0,0,0
 # Joint control. 50000 - 7000 - 4700 = 38300. Tax 2358.81 less 0.7% x 10000 = 2288.81.
 50,1993,41,2,40,40000,0,7000,2,0,0,0,0,0,40,10000,0,0
-# Mixed phaseout control. Keep the old floor. 60000 - 3100 - 2350 = 54550. Tax 3496.31.
+# Mixed deductions under the federal limit. No standard deduction here either. Tax 3611.87.
 51,1993,41,6,40,60000,0,1500,2,51,2,0,0,0,0,0,0,0
 # 46150.50 rounds to 46151. Tax 2908.38.
 52,1993,41,6,40,50000.5,0,1500,2,88,1,0,0,0,0,0,0,0

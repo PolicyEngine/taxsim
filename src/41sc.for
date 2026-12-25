@@ -373,15 +373,8 @@ c Keep the earlier itemization and phaseout rules through 1994.
             if(c(2).gt.phas92.and.c(30).gt.0)
      &        tx=d(50)-c(34)*d(50)/c(30)
 c Separate itemizers have no standard deduction on the worksheet.
-c Keep the old cap for mixed deductions under the federal limit.
             fsded=c(177)
-            if(sep.eq.2) then
-               cut=0d0
-               if(c(34).gt.0d0.and.c(30).gt.d(50))
-     &            call peaselimit(int(d(101)),mst,
-     &               wcent(cleanfagi(d,c),d),c(30),cut,cap)
-               if(cut.eq.0d0) fsded=0d0
-            endif
+            if(sep.eq.2) fsded=0d0
             tx=min(tx,max(0d0,c(24)-fsded))
           endif
 c Option 49 kept this tax out of the federal deduction.
@@ -423,7 +416,7 @@ c Keep the federal trial smooth below the itemization floor.
      &     d).gt.11720d0) roundsc=.true.
         if(law.ge.1995.and.c(26).gt.0d0) roundsc=tx.gt.0d0
         if(in(law,1991,1994).and.c(26).gt.0d0.and.sep.eq.2) then
-           if(cut.eq.0d0.and.tx.gt.0d0) roundsc=.true.
+           if(tx.gt.0d0) roundsc=.true.
         endif
         if(in(law,1991,1994).and.c(26).gt.0d0.and.tx.le.0d0)
      &     roundsc=.false.

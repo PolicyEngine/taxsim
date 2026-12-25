@@ -214,8 +214,20 @@ c  information in these, assign arbitrary fraction.
 c Wages and self-employment income belong to one spouse. Split the
 c rest evenly, because no input names its owner.
             call carejoint(d,int(d(101)),earnp,earns)
-            yh=max(earnp,earns)
-     &         +.5d0*(agi-d(11)-(earnp-d(85))-(earns-d(86)))
+c Option 49 left its input out of agi, but d still holds it.
+            i49=int(extnd(49))
+            if(i49.eq.11) then
+               earnp=earnp-d(85)
+               earns=earns-d(86)
+            elseif(i49.eq.17) then
+               earnp=earnp-(d(17)-d(216))
+               earns=earns-d(216)
+            elseif(i49.eq.211.or.i49.eq.212) then
+               earnp=earnp-d(i49)
+            elseif(i49.eq.214.or.i49.eq.215) then
+               earns=earns-d(i49)
+            endif
+            yh=max(earnp,earns)+.5d0*(agi-earnp-earns)
             yh=min(agi,yh)
          else
             yh = min(agi,max(d(85),d(86)) + (agi-d(11))/2.)

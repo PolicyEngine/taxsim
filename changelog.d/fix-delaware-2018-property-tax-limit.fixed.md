@@ -1,0 +1,1 @@
+Delaware's 2018 calculation no longer adds back property tax above the federal itemized deduction limit of $10,000 ($5,000 for married taxpayers filing separately) when paired with federal years 2018 through 2024.

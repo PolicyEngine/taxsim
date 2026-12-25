@@ -222,7 +222,15 @@ c Take out only the state income tax that the cap let in.
       iy=int(d(101))
       if(law.eq.2018.and.in(iy,2018,2024)) then
          sttax=min(10000d0/sep,d(51)+d(50)+d(54))
-         xitded=c(30)-min(d(50),sttax-(d(51)+d(54)))-c(235)
+         room=sttax-(d(51)+d(54))
+c Keep the reported subtotal when the standard deduction wins.
+         if(room.lt.0d0.and.
+     &      c(30)-room-c(235)+d(34)+adjust.gt.stded) then
+            room=0d0
+c Property excluded from Schedule A used none of the cap.
+            if(int(extnd(49)).eq.51) room=max(0d0,sttax-d(54))
+         endif
+         xitded=c(30)-min(d(50),room)-c(235)
       else if(law.le.2018) then
          own=d(50)
          if(int(extnd(49)).eq.50.and.

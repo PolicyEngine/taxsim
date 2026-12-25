@@ -728,14 +728,14 @@ c tax reduction.
          if(int(d(205)).ge.65) threshold = 24.d3
          statax = min(max(0.d0,xmodinc-threshold),statax)
       endif
-c Starting 2007 EIC  is refundable at 7% of the Federal EIC                     
-      if(law.ge.2007) statax = statax - earncr - chcr
-c low income have 0 tax 1992+   
-      if(statax.gt.0.and.law.ge.1992) then                                      
-         if(mst.eq.1.and..not.dependent.and.c(2).le.exy(law,1))
+c Test clean federal income in cents before refundable credits.
+      if(statax.gt.0.and.law.ge.1992) then
+         fedinc=wcent(cleanfagi(d,c),d)
+         if(mst.eq.1.and..not.dependent.and.fedinc.le.exy(law,1))
      &      statax=0d0
-         if(mst.gt.1.and.c(2).le.exy(law,2)) statax = 0.                   
+         if(mst.gt.1.and.fedinc.le.exy(law,2)) statax=0d0
       endif
+      if(law.ge.2007) statax = statax - earncr - chcr
       credit=taxbc+amt-statax
       return                                                                    
       end                                                                       

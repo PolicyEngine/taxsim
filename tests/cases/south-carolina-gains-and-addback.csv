@@ -246,7 +246,7 @@ taxsimid,year,state,mstat,page,sage,pwages,stcg,ltcg,proptax,mortgage,idtl,opt1,
 228,2024,41,2,40,40,120000,-4000,10000,3000,23000,2,79,-3,0,0,1
 229,2024,41,2,40,40,120000,-4000,10000,3000,23000,2,79,1,0,0,1
 230,2025,41,2,40,40,120000,-4000,10000,3000,23000,2,79,-1,0,0,1
-# Option 49 leaves no state income tax in Schedule A for slot 50. Removing property frees the full cap.
+# Option 49 at 50 leaves the sales tax on line 5a, and it is added back. Removing property frees the full cap.
 231,2024,41,1,40,0,100000,0,0,9000,20000,2,49,50,0,0,0
 232,2024,41,1,40,0,100000,0,0,9000,20000,2,49,51,0,0,0
 # Repeat extra unoptioned rows with whole dollar rounding at the same limits.

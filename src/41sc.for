@@ -51,14 +51,14 @@ c c(177) retains the federal standard deduction including age.
       if(i49.eq.51) prop=prop-d(51)
       if(i49.eq.54) prop=prop-d(54)
       paid=max(0d0,d(50))
-      if(i49.eq.50.or.c(208).gt.0d0) paid=0d0
+      if(i49.eq.50) paid=0d0
       if(fedyr.ge.2018) then
 c Schedule A line 5e already applies the federal year's cap
 c and phaseout. Property uses the available room first.
-         if(wcent(c(217),d).gt.wcent(prop+d(50),d)) paid=0d0
-         paid=min(paid,max(0d0,c(215)-prop))
+c The larger of income and sales tax is added back.
+         paid=max(0d0,c(215)-prop)
       elseif(fedyr.ge.1987) then
-         if(c(215).gt.c(217)) paid=0d0
+         paid=max(0d0,c(215))
          if(c(30).gt.0d0) paid=paid*(1d0-c(34)/c(30))
       endif
       excess=max(0d0,c(24)-fsded)
@@ -366,7 +366,7 @@ c Keep the earlier itemization and phaseout rules through 1994.
           if(law.ge.1991) then
             if(c(2).gt.phas92.and.c(30).gt.0)
      &        tx=d(50)-c(34)*d(50)/c(30)
-            tx=min(tx,c(24)-c(3))
+            tx=min(tx,max(0d0,c(24)-c(177)))
           endif
         endif
 c For 2003, this adjustment is necessary due to                                 
@@ -398,6 +398,8 @@ c Keep the federal trial smooth below the itemization floor.
         if(law.eq.2016.and.wcent(taxinc-(c(2)-cleanfagi(d,c)),
      &     d).gt.11720d0) roundsc=.true.
         if(law.ge.1995.and.c(26).gt.0d0) roundsc=tx.gt.0d0
+        if(in(law,1991,1994).and.c(26).gt.0d0.and.tx.le.0d0)
+     &     roundsc=.false.
         if(roundsc) then
            base=max(0d0,taxinc-(c(2)-cleanfagi(d,c)))
            if(int(extnd(88)).gt.0) then

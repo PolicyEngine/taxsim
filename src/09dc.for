@@ -603,7 +603,8 @@ c The credit uses a different income. Keep the filer's bracket.
        endif                                                                    
        rt=filerate
 c Test the federal filing limit without the dividend marker.
-       if(wcent(cleanfagi(d,c),d).gt.c(3)+exem(law)*d(7)) ycr=0d0
+       if(wcent(cleanfagi(d,c),d).gt.
+     &    wcent(c(3)+exem(law)*d(7),d)) ycr=0d0
       endif 
       credit = credit + chcr + polcr                                            
       statax=max(0.0d0,statax-credit)

@@ -259,10 +259,13 @@ c marginal pass agree.
       unemp=d(82)
       spent=0d0
       if(isexe) then
-         other=x(18)
-         unemp=max(x(21),x(35)+x(36))
-         spent=sum(raw([51,56,58,59,66]))
-         if(any(mtr.eq.[51,56,58,59,66])) spent=spent-fdiff
+c Option 49's amount is no longer in d and doesn't count here.
+         i49=int(extnd(49))
+         if(i49.ne.21) other=x(18)
+         if(i49.ne.82) unemp=max(x(21),x(35)+x(36))
+         spent=sum(raw([51,56,58,59,66]),[51,56,58,59,66].ne.i49)
+         if(any(mtr.eq.[51,56,58,59,66]).and.mtr.ne.i49)
+     &      spent=spent-fdiff
       endif
       if(law.le.1997.and.c(26).eq.0d0.and.spent.gt.0d0) older=.true.
       if(mst.eq.2.and.in(law,2018,2019).and.unemp.gt.0d0.and.

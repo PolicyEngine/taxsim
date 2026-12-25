@@ -194,7 +194,8 @@ c   condition for receiving extra exemptions
       rt=0.                                                                     
 c  'x' is  marital status binary variable                                       
       x=0.                                                                      
-      hy=c(2)+d(91)-c(79)+d(41)+xa(22)                
+      hy=c(2)+d(91)-c(79)+d(41)
+      if(int(extnd(49)).ne.41) hy=hy+xa(22)
       if(law.le.1984.and.mst.eq.2)x=1.                                          
       if(law.ge.1985.and.(mst.ne.3.or.mst.ne.6))x=1.                            
 c Exemptions                                                                    
@@ -923,7 +924,8 @@ c   condition for receiving extra exemptions
       rt=0.                                                                     
 c  'x' is  marital status binary variable                                       
       x=0.                                                                      
-      hy=c(2)+d(91)-c(79)+d(41)+xa(22)                
+      hy=c(2)+d(91)-c(79)+d(41)
+      if(int(extnd(49)).ne.41) hy=hy+xa(22)
       if(mst.ne.3.or.mst.ne.6) x=1.                            
 
 c Exemptions                      

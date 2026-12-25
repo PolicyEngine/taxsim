@@ -22,7 +22,7 @@ taxsimid,year,state,mstat,page,sage,pwages,psemp,ssemp,otherprop,nonprop,dividen
 # 2020-21. Cash uses up to federal AGI and AL AGI. AR stops at 60%.
 # At $100,000 AR AGI, the $60,000 deduction replaces $2,200, moving
 # from $97,800 to $40,000 across the high and middle schedules.
-# Option 49=12 omits dividends federally but restores them for the state.
+# Option 49 removes the dividends from both returns.
 # Federal tax then falls on the $30,000 of wages alone. Interest controls
 # use option 51=2 to itemize even on the no-gift pass.
 # 1. Joint business net of spouse loss. Allow $28,071.85 federal,
@@ -37,16 +37,15 @@ taxsimid,year,state,mstat,page,sage,pwages,psemp,ssemp,otherprop,nonprop,dividen
 # $30,000 on $50,000 AR AGI. Federal 10% and 12% bands.
 # Federal $1,307.00 saved, frate -4.36%. AR $1,607.57 saved, srate -5.36%.
 3,2020,4,1,40,0,0,1000000,0,0,-950000,0,0,0,0,0,0,58,52,30000,0,0,2
-# 4. Restored dividend. Allow $30,000 federal, $60,000 on $100,000 AR AGI.
-# Federal $1,914.50 saved, frate -3.19%. AR $4,053.30 saved, srate -6.76%.
+# 4. AR limits gifts to 60% of $30,000, or $18,000.
+# Federal rate -3.19%, state rate -1.31%.
 4,2020,4,1,40,0,30000,0,0,0,0,70000,0,0,0,0,0,58,52,60000,49,12,2
 # 5. Profit before SE tax deduction. Allow $92,935.23 federal,
 # $95,000 on $100,000 AL AGI. Both taxable incomes fall to zero.
 # Federal $9,964.20 saved, frate -10.49%. AL $3,680.31 saved, srate -3.87%.
 5,2020,1,1,40,0,0,100000,0,0,0,0,0,0,0,0,0,58,52,95000,0,0,2
-# 6. Restored dividend. Allow $30,000 federal, $60,000 on $100,000 AL AGI.
-# Federal $1,914.50 saved, frate -3.19%. AL $3,000 less 5% of that,
-# $2,904.28 saved, srate -4.84%.
+# 6. AL starts at $30,000 without dividends. The gift eliminates
+# $1,174.53 of state tax, or 1.96% of $60,000.
 6,2020,1,1,40,0,30000,0,0,0,0,70000,0,0,0,0,0,58,52,60000,49,12,2
 # 7. Wage control for 1. Both allow $30,000 on $50,000,
 # crossing the federal 12% and 10% bands.
@@ -85,16 +84,14 @@ taxsimid,year,state,mstat,page,sage,pwages,psemp,ssemp,otherprop,nonprop,dividen
 # $30,000 on $50,000 AR AGI. Federal 10% and 12% bands.
 # Federal $1,260.74 saved, frate -4.20%. AR $1,591.12 saved, srate -5.30%.
 103,2021,4,1,40,0,0,1000000,0,0,-950000,0,0,0,0,0,0,58,52,30000,0,0,2
-# 104. Restored dividend. Allow $30,000 federal, $60,000 on $100,000 AR AGI.
-# Federal $1,895.00 saved, frate -3.16%. AR $3,959.95 saved, srate -6.60%.
+# 104. AR allows $18,000 as in row 4. Federal rate -3.16%, state -1.30%.
 104,2021,4,1,40,0,30000,0,0,0,0,70000,0,0,0,0,0,58,52,60000,49,12,2
 # 105. Profit before SE tax deduction. Allow $92,935.23 federal,
 # $95,000 on $100,000 AL AGI. Both taxable incomes fall to zero.
 # Federal $9,896.30 saved, frate -10.42%. AL $3,683.71 saved, srate -3.88%.
 105,2021,1,1,40,0,0,100000,0,0,0,0,0,0,0,0,0,58,52,95000,0,0,2
-# 106. Restored dividend. Allow $30,000 federal, $60,000 on $100,000 AL AGI.
-# Federal $1,895.00 saved, frate -3.16%. AL $3,000 less 5% of that,
-# $2,905.25 saved, srate -4.84%.
+# 106. AL starts at $30,000. The gift eliminates $1,175.50 of state tax,
+# or 1.96% of $60,000.
 106,2021,1,1,40,0,30000,0,0,0,0,70000,0,0,0,0,0,58,52,60000,49,12,2
 # 107. Wage control for 101. Both allow $30,000 on $50,000,
 # crossing the federal 12% and 10% bands.

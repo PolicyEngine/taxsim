@@ -686,8 +686,12 @@ c in order to receive two-earner joint deduction, each spouse
 c must have earned income of at least $500.
       pension=d(20)+d(72)
       call penalloc(d,pension,55,pent,pens)
-      agih=d(85)+pent+d(211)+d(212)+x(35)+d(17)-d(216)
-      agiw=d(86)+pens+d(214)+d(215)+x(36)+d(216)
+      agih=d(85)+pent+d(211)+d(212)+d(17)-d(216)
+      agiw=d(86)+pens+d(214)+d(215)+d(216)
+      if(int(extnd(49)).ne.82) then
+         agih=agih+x(35)
+         agiw=agiw+x(36)
+      endif
 c Deducted business income does not qualify. Allocate the
 c return's deduction in proportion to positive business income.
       if(law.ge.2013) then

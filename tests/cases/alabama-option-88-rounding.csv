@@ -6,6 +6,6 @@ taxsimid,year,state,mstat,page,sage,pwages,dividends,intrec,otherprop,idtl,opt1,
 3,2016,1,2,40,40,20499.50,0,0,0,2,88,1,0,0
 4,2016,1,2,40,40,20499.49,242000.42,0,-242000.42,2,88,1,0,0
 7,2016,1,2,40,40,20499.40,9000000000.05,.05,-9000000000,2,88,1,0,0
-# Option 49 set to 12 leaves dividends out of the federal return only. The marker TAXSIM adds to dividends must not round income up.
+# Option 49 set to 12 leaves dividends out of both returns. The marker TAXSIM adds to dividends must not round income up.
 5,2016,1,2,40,40,20499.4949,0,0,0,2,88,1,49,12
 6,2016,1,2,40,40,20499.4949,0,0,0,2,88,1,0,0

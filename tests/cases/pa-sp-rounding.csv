@@ -19,7 +19,7 @@ taxsimid,year,state,mstat,page,sage,pwages,intrec,dividends,stcg,ltcg,idtl,opt1,
 26,2023,39,1,40,0,6500,0,0,0,0,2,0,0,0,0
 27,2023,39,1,40,0,6499.99,0,0,0,0,2,0,0,0,0
 28,2023,39,1,40,0,6500,0,0,0,0,2,49,12,0,0
-# Option 49 still restores d(12) before statax; exact half-dollar tie in c(5);
+# Row 29 omits dividends and leaves $6,899.50 of wages. Row 30 has a half-dollar tie.
 # option 79 deflates the dividend mill by flate.
 29,2023,39,1,40,0,6899.50,0,100.499,0,0,2,49,12,88,1
 30,2023,39,1,40,0,0,0,0,8192.55,-1692.05,2,88,1,0,0

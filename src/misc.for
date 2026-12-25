@@ -2018,3 +2018,48 @@ c differences are noise that could move a rate that ends in a five.
       if(r(2).gt.min(r(1),r(3)).and.r(2).lt.max(r(1),r(3)).and.
      &   abs(r(2)-r(1)).lt.abs(r(2)-r(3))) centrate=r(1)
       end
+
+      subroutine omit49(d)
+c nlaw restores the omitted amount. Remove it from the state
+c copy before computing deductions or converting to 2025 dollars.
+      implicit double precision(a-h,o-z)
+      dimension d(255)
+      logical isexe,agevars,depvars,ispuf
+      common/comexe/isexe,agevars,depvars,ispuf
+      common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
+     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
+      common/data51/paid
+      logical leftout
+      i=int(extnd(49))
+      if(.not.leftout(i)) return
+      d(i)=0d0
+      if(i.eq.11) d(85:86)=0d0
+      if(i.eq.17) d(216)=0d0
+      if(i.eq.12) then
+c Match zero CSV dividends. States strip the marker themselves.
+         if(.not.ispuf) d(12)=.001d0
+         d(176:177)=0d0
+      endif
+      if(i.eq.82) d(180)=0d0
+      if(i.eq.51) paid=0d0
+      if(i.ne.160) d(159)=hhincome(d)
+      end
+
+      logical function leftout(i)
+c Does option 49 take slot i out of the state return? A spouse
+c component (85, 86, 216) leaves the total intact.
+      leftout=(i.ge.11.and.i.le.99.and.i.ne.85.and.i.ne.86).or.
+     &   (i.ge.211.and.i.le.215).or.any(i.eq.[160,176,224])
+      end
+
+      subroutine keptpay(fd,flate)
+c A state's own federal pass starts without option 49's amount.
+c Give back omitted earnings for payroll tax and the deduction for
+c half of it. nlaw leaves them out of income itself.
+      implicit double precision(a-h,o-z)
+      dimension fd(255)
+      common/psubr/dummy(13),extnd(0:100)
+      common/kept49/paybase(9)
+      if(any(int(extnd(49)).eq.[11,17,211,212,214,215]))
+     &   fd([11,17,85,86,211,212,214,215,216])=paybase/flate
+      end

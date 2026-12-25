@@ -7,6 +7,9 @@ c subroutine calls appropirate state routine based on d(6)
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)                      
       common/calc/s(25)
       common/data51/d51
+      common/kept49/paybase(9)
+      common/cficachg/foasdi,femtx
+      dimension pay(255)
       dimension d(255),c(255)                                           
       dimension ds(255),coms(255)                                               
 c DO NOT FORGET TO UPDATE parameter(lastat) EVERY YEAR                     
@@ -39,21 +42,40 @@ c DO NOT FORGET TO UPDATE parameter(lastat) EVERY YEAR
                                                                                   
 c State credits use property tax in the same year's dollars as
 c income and rent, even on the federal standard deduction trial.
+      saved51=d51
       ds=d
+c keptpay gives these to a state's own federal pass.
+      paybase=d([11,17,85,86,211,212,214,215,216])
+      call omit49(ds)
+      s(1)=ds(159)
+      s(2)=ds(160)
       coms=c
-      if(id.eq.50) call wischedi(d,coms)
+c The federal pass kept omitted earnings for payroll tax. Credits
+c and limits that depend on earnings must not count them. Michigan
+c reads them only to check the deduction for half of SE tax.
+      if(id.ne.23.and.
+     &   any(int(extnd(49)).eq.[11,17,211,212,214,215])) then
+         pay=c
+         soasdi=foasdi
+         semtx=femtx
+         call sstax(ds,pay,int(d(101)))
+         foasdi=soasdi
+         femtx=semtx
+         coms(205:206)=pay(205:206)
+         coms(211:212)=pay(211:212)
+      endif
+      if(id.eq.50) call wischedi(ds,coms)
       if(lawyr.gt.lastat) then 
-         saved51=d51
-         d51=saved51/flate
+         d51=d51/flate
          do i=11,99                                                            
-            ds(i) = d(i)/flate                                                  
-            ds(i+100) = d(i+100)/flate                                          
+            ds(i) = ds(i)/flate
+            ds(i+100) = ds(i+100)/flate
          enddo
 c Keep business income and the spouse share of d(17) together.
 c GA, ME, MD and MI convert these inputs in their worksheets.
          if(.not.any(id.eq.[11,20,21,23])) then
-            ds(211:216)=d(211:216)/flate
-            ds(224)=d(224)/flate
+            ds(211:216)=ds(211:216)/flate
+            ds(224)=ds(224)/flate
          endif
          coms=coms/flate
 c Keep the itemizer flag, exemption count (68), child counts,
@@ -176,7 +198,7 @@ c change law to lawyr for updated states
       case default
       stax=0.d0
       end select
-      if(lawyr.gt.lastat) d51=saved51
+      d51=saved51
       c(74) = stax*flate
       bracket=s(12)
       do i=1,25

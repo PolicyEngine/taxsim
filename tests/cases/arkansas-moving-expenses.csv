@@ -27,7 +27,7 @@ taxsimid,year,state,mstat,page,sage,depx,pwages,swages,ltcg,mtr,idtl,opt1,opt1v
 # 2020: $120,000 - $2,200 is in the 6.6% bracket. With 88 the cent leaves rounded income unchanged.
 21,2020,4,1,40,0,0,120000,0,0,26,2,0,0
 22,2020,4,1,40,0,0,120000,0,0,26,2,88,1
-# Arkansas starts from its own income. Omitting slot 26 federally still leaves one state deduction at 7%.
+# Omitting moving expenses removes the deduction on both returns.
 23,2010,4,1,40,0,0,40000,0,0,26,2,49,26
 # Federal 1993 plus one year gives Arkansas 1994. One cent at 6% saves $0.0006.
 24,1993,4,1,40,0,0,20000,0,0,26,2,79,1

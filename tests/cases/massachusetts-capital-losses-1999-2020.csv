@@ -95,7 +95,7 @@ taxsimid,year,state,mstat,page,sage,pwages,dividends,stcg,ltcg,pbusinc,idtl,opt1
 # v32 and v36 leave out TAXSIM's .001 dividend too. Row 71 has 20000 + 5000.004 - 2500 = 22500.004 and 22500.004 - 1530 - 4400 = 16570.004. Tax is 5.85% of that, 969.35.
 71,2000,22,1,20,0,20000,5000.004,-2500,0,0,2,0,0,0,0,0,0,0
 72,2000,22,1,20,0,20000,5000.004,-2500,0,0,2,88,1,0,0,0,0,0
-# Option 49 leaves dividends out of the federal return only. Row 73 has 9000.044 + 1500 = 10500.04 in cents, so 10% of 2500.04 = 250.00. Row 75 has 11000.04, so 300.00.
+# Without dividends the taxable amount is $1,000. Tax at 10% is $100.
 73,2000,22,1,20,0,9000.044,4000,-2500,0,0,2,49,12,0,0,0,0,0
 74,2000,22,1,20,0,9000.044,4000,-2500,0,0,2,49,12,0,0,0,88,1
 75,2010,22,1,20,0,9000.044,4000,-2500,0,0,2,49,12,0,0,0,0,0

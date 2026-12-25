@@ -1205,7 +1205,9 @@ c Preserve the Form 6251 phase-out start in c(241) for states.
       amtphase=phase
       phaout = .25*max(0.0d0,alminy-phase)                                      
       exclnt = max(0.0d0,excl-phaout)                                           
-      if(lawyr.ge.1990) then                                                    
+c From 2006, section 1(g)(2)(C) excludes joint returns
+c from the section 59(j) child exemption limit.
+      if(lawyr.ge.1990.and.(lawyr.lt.2006.or.mstat.ne.2)) then
         if(lawyr.le.lawend)  then                                               
           nagep = amtage(lawyr)                                                 
         else                                                                    

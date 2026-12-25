@@ -496,6 +496,18 @@ c        follow NM Line 10 Worksheet
          xline3 = 0.d0
          if(xline2.gt.0.d0) xline3 = xline1 / xline2
          xline4 = min(xline2, 10.d3/sep)
+c SB 10 (2010) takes out the state tax of Schedule A line 5. IRC
+c 164(b)(6) first caps it in federal 2018, whatever the state law.
+         if(in(law,2010,2017).and.int(d(101)).lt.2018) then
+c c(215) is that line. Option 49 can have left slot 50 out of it.
+            xline4 = max(0.d0,c(215))
+c Worksheet lines 3-5: scale it as IRC 68 cut Schedule A.
+            xline3 = 1.d0
+            if(law.ge.2013.and.c(30).gt.0.d0)
+     &         xline3 = min(1.d0,c(24)/c(30))
+c The worksheets from 2011 stop at the standard deduction.
+            if(law.ge.2011) fsded = max(0.d0,c(177)+extnd(75))
+         endif
          xline5 = xline4 * xline3
          xline6 = min(xline4, xline5)
          xline7 = fsded

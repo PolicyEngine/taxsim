@@ -1,0 +1,1 @@
+New Mexico itemizers now add back their full state income tax under 2010 to 2017 law, as far as each year's form asks. TAXSIM applied the federal $10,000 limit of 2018 too early, and left out the standard deduction floor and the high-income step.

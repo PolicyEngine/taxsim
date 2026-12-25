@@ -299,6 +299,9 @@ c The same for South Carolina's separate filers, whose itemized
 c state tax is added back in full.
       if(abs(d(6)).eq.41.and.d(2).eq.6d0.and.
      &   in(lawyr+int(extnd(79)),1991,1994)) ds(4)=-2
+c The same for New Mexico in 2010, whose form adds back all of the
+c state tax, with no floor at the standard deduction.
+      if(abs(d(6)).eq.32.and.lawyr+int(extnd(79)).eq.2010) ds(4)=-2
       call tcalc2(ds,lawyr,paid)
 
 c Keep the original choice on a tie, including unused deductions

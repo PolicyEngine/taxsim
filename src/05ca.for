@@ -507,7 +507,17 @@ c The pre-1987 calculation reads the CSV dividend directly.
          careagi=agi
          if(.not.ispuf.and.d(12).ne.0d0) careagi=agi-divadj
       endif
-      if(law.ge.2000) fagi=c(2)
+      if(law.ge.2000) then
+c R&TC 17052.6(b), FTB 3506 line 9: each band includes its top.
+c Take federal AGI in whole cents, or in the form's whole dollars
+c with option 88.
+         fagi=cleanfagi(d,c)
+         if(int(extnd(88)).gt.0) then
+            fagi=wdollar(fagi,d)
+         else
+            fagi=wcent(fagi,d)
+         endif
+      endif
       if(law.le.1984) then
         chmax=2000d0*min(2,nfedcare(d))
         steps=max(0d0,careagi-15000d0)/100d0
@@ -534,20 +544,14 @@ c Form 540 line 26 uses federal AGI, without the CSV offset.
       else if(law.ge.2003.and.law.le.2020) then                                                 
 c R&TC 17024.5, 17052.6. January 2005 Code through 2009.
         fedcare=c(176)
-        cuterr=0d0
 c Select by eligible people even below the expense limit.
-        if(law.eq.2009.and.min(2d0,c(248)).gt.nfedcare(d)) then
-           fedcare=c(245)
-           iyr=int(d(101))
-           if(.not.ispuf.and.int(extnd(49)).ne.12.and.iyr.gt.1986.and.
-     &        iyr.ne.2001.and.iyr.ne.2002) fagi=fagi-.001d0
-           cuterr=childtol(d,c,law,.false.,0d0)
-        endif
-        if(fagi.le.40000d0+cuterr) then
+        if(law.eq.2009.and.min(2d0,c(248)).gt.nfedcare(d))
+     &     fedcare=c(245)
+        if(fagi.le.40000d0) then
            chcr=.50*fedcare
-        elseif(fagi.le.70000d0+cuterr) then
+        elseif(fagi.le.70000d0) then
            chcr=.43*fedcare
-        elseif(fagi.le.100000d0+cuterr) then
+        elseif(fagi.le.100000d0) then
            chcr=.34*fedcare
         endif
       endif                     
@@ -1850,7 +1854,15 @@ c since 1992
 c FTB 3506 lines 3-6. Form 2441 expenses already reflect each
 c spouse's wages, SE profit or loss and deductible SE tax.
 c California kept its $3,000/$6,000 limits and rates in 2021.
-      fagi=c(2)
+c Lines 7 and 9 include the top of each band, as in catax77.
+c Compare from just under half a unit below, as bandtop does, so
+c that a projected limit rounds to the same unit as the income.
+      fagi=cleanfagi(d,c)
+      if(int(extnd(88)).gt.0) then
+         fagi=wdollar(fagi,d)-.5001d0/stflate(d)
+      else
+         fagi=wcent(fagi,d)-.005001d0/stflate(d)
+      endif
       child=min(c(204),3000d0*min(2,numlt(13,d)))
       if(sep.eq.2) child=0d0
       if(fagi.le.15.0d3) then

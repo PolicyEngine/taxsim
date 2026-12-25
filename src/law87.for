@@ -699,7 +699,7 @@ c Preserve the indexed thresholds and arithmetic in smooth mode.
       if(in(lawyr,1991,1996).and..not.pepsteps) then
          exmphl =                                                               
      &     filing(mstat,100000.,150000.,125000.,75000.)*xndx/1.143              
-         if (agi.gt.exmphl) then                                                
+         if (agi.gt.exmphl.and.extnd(14).ne.2d0) then
            ratio = 0.02*max(0.0d0,(agi-exmphl)/(2500./sepret))                  
            amex = max(amex*(1.-ratio),0.0d0)                                    
          endif                                                                  
@@ -2035,6 +2035,10 @@ c The credit limit can put tax on the AMT schedule without AMT.
      &    tamt.gt.0)).and.d(105).ne.1) then
          coeff=1.                                                               
          if(exclnt.gt.0.and.phaout.gt.0) coeff=1.25                             
+c Separate filers add back 25% of income above a second limit.
+         if(lawyr.ge.2018.and.sepret.eq.2) then
+            if(amtadd.gt.0d0.and.amtadd.lt.almspr) coeff=1.25
+         endif
          if(lawyr.ge.1997.and.alminc.lt.ltg) almrat = 0.                        
          ralm=coeff*almrat*100*dagidw                                           
          if(cded.gt.0) then                                                     
@@ -2079,6 +2083,8 @@ c Regular ordinary income sets the room in each gains band.
                ralm = cgrat1*coeff*100*dagidw                                   
             endif                                                               
          endif                                                                  
+c The child care and elderly credits stay with the minimum tax.
+         if(lawyr.ge.2018) ralm=ralm+rchild+rold
          if(lawyr.ge.1998.and.tamt.eq.0) ralm= rcht + rchild + rold             
          if(pchar1.eq.1.and.rgrate.eq.0) ralm=ralm*(1-pchar1*gtop)
          ralm = ralm - rrate                                                    
@@ -2376,10 +2382,8 @@ c Option 86 supplies only the Schedule E total.
         endif
 c Subtract the final Schedule E total including any rental loss
 c allowed into ti. Other losses cannot offset positive amounts.
-        gross08=max(0d0,ti-d17-schede-capgn-min(0d0,d(21)))
+        gross08=max(0d0,ti-divoff-d17-schede-capgn-min(0d0,d(21)))
      &         +grossc08+grosse08+max(0d0,d(68))+max(0d0,d(70))
-c Compare cents to ignore the dividend offset.
-        gross08=dnint(100d0*gross08)/100d0
         limit08=filing(mstat,8950.,17900.,11500.,8950.)
         if(mstat.eq.5) limit08=14400
         if(d(3).eq.2) limit08=8950
@@ -2388,13 +2392,15 @@ c and the child supplement. Otherwise line 9 goes straight to 22.
 c Worksheet B line 4b includes SE losses and excludes alimony
 c (d(21)). Add Social Security only after netting the losses.
         c08y=d(11)+d17-seded+d(91)
-        if(c08y.ge.3000d0.or.
-     &     (dnint(100d0*b08crd).gt.0d0.and.gross08.gt.limit08)) then
+        if(.not.overcent(3000d0,c08y).or.
+     &     (overcent(b08crd,0d0).and.
+     &      overcent(gross08,dble(limit08)))) then
            b08crd=max(b08crd,300d0*d(7))+300d0*ideps
         endif
 c Lines 23-29: only joint returns double the phaseout threshold.
 c Assume no prior stimulus payment.
-        b08po=.05d0*max(0.d0,agi-75000.d0*d(7))
+        base=agilate(d)
+        b08po=.05d0*max(0d0,base-75000d0*d(7))
         t08crd=max(0.d0,b08crd-b08po)
         tax=tax-t08crd
       endif
@@ -2621,6 +2627,15 @@ c supplied benefits in c(227). Keep those amounts unchanged.
          endif
          base=base+(ss-c(79))
       endif
+      end
+
+c The same after tax01 has overwritten c(152), which agiclean needs.
+c fagibase reads the copy in c(218).
+      double precision function agilate(d)
+      implicit double precision(a-h,o-z)
+      dimension d(255)
+      common/newshr/c(255)
+      agilate=fagibase(d,c,1d0)
       end
 
 c Gross dollar scale of inputs reaching federal AGI in law87/law24.

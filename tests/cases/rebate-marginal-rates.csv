@@ -66,3 +66,10 @@ taxsimid,year,state,mstat,page,sage,depx,age1,pwages,pensions,gssi,scorp,pbusinc
 19,2022,0,1,40,0,1,8,44999.5,0,0,0,0,0,3000,0,85,2,0,0,0,0
 # Row 20: -.50 + .01 < 0. No care expenses allowed. Rate 12.
 20,2022,0,1,40,0,1,8,0,60000,0,0,-0.5,0,3000,0,85,2,0,0,0,0
+# Row 21: minimum tax with the care credit. Exemption phase-out: 26 * 1.25
+# = 32.5. Ordinary income moves gains from 15% to 20%: 15 + 5. Investment
+# income tax 3.8, and a dollar of care at 20%: 32.5 + 20 + 3.8 - 20 = 36.30.
+21,2022,0,1,40,0,1,8,0,50000,0,0,0,700000,3000,0,85,2,0,0,0,0
+# Row 22: separate filer. The business deduction takes 20% of a dollar of
+# wages, and the 25% add-back makes it a whole one: 28 + 3.8 = 31.80.
+22,2019,0,6,40,0,0,0,0,0,0,350000,0,480000,0,20000,85,2,0,0,0,0

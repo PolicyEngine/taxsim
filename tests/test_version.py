@@ -345,7 +345,7 @@ class VersionTest(unittest.TestCase):
     def test_long_notes_shorten_the_longest_entries(self):
         first = "Under Minn. Stat. 290.06 the credit is right."
         self.commit({
-            "changelog.d/a.fixed.md": f"{first} " + "x" * 90_000 + "\n",
+            "changelog.d/a.fixed.md": f"{first} " + "X" * 90_000 + "\n",
             "changelog.d/b.fixed.md": "Ohio: new rates. A second sentence.\n",
             "changelog.d/c.breaking.md": "Drop v99. " + "y" * 91_000 + "\n"})
         _, notes, _ = self.notes()

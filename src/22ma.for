@@ -199,6 +199,9 @@ c  'x' is  marital status binary variable
       if(law.ge.1985.and.(mst.ne.3.or.mst.ne.6))x=1.                            
 c Exemptions                                                                    
       txp=xmps(law) 
+c 1982 c. 377 s. 1 gives a separate filer 1100, half of the single
+c amount. The two were equal from 1987 (1986 c. 488 s. 31).
+      if(sep.eq.2.and.in(law,1983,1986)) txp=.5d0*txp
       if(mst.eq.2) then                                                         
         if(law.le.1986) then                                                    
 c G.L. c. 62, sec. 3B(b)(2)(A) includes self-employment
@@ -328,11 +331,7 @@ c Keep the 1978 combined floor, including all of Schedule C.
       bdedlim=earned+d(14)+d(20)+d(72)
       if(netbiz) bdedlim=bdedlim+max(0.d0,d(21))
 c Section 3(B)(a) takes these off all Part B income.
-<<<<<<< ea05e1100a968ee1580574c42b3e7923fcbf9cbc
       if(in(law,1983,1995)) bdedlim=max(bdedlim,binc)
-=======
-      if(law.eq.1984) bdedlim=max(bdedlim,binc)
->>>>>>> d8a0811fb8885450c3a4104f51b59bbb3baeccff
 c 830 CMR 62.3.1. Rent can offset all Part B income,
 c including Schedule E profits. The floor below keeps it in B.
       bded=min(bded,bdedlim)+rnt

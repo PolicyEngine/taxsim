@@ -89,3 +89,6 @@ taxsimid,year,state,mstat,page,pwages,proptax,mortgage,idtl,opt1,opt1v,stcg,depx
 # both sides of the 1994 limit of 55900. The cut falls on state tax and mortgage in proportion.
 56,1991,41,6,40,55899.99,0,1500,2,79,3,0,0,0,0,0,51,2
 57,1991,41,6,40,55900.01,0,1500,2,79,3,0,0,0,0,0,51,2
+# The marginal rate where the federal limit cuts deductions:
+# 7% x (1 + .03 x 8000 / (8000 + state tax)) = 7.16%.
+58,1991,41,6,40,50002.83,0,8000,2,51,2,0,0,0,0,0,0,0

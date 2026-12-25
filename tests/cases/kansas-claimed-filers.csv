@@ -1,5 +1,5 @@
 taxsimid,year,state,mstat,page,depx,age1,age2,pwages,pensions,gssi,idtl,opt1,opt1v,opt2,opt2v
-# Kansas filers claimed by someone else. K-40 booklets of 2002 to 2023: "enter 0 in the Total Kansas exemptions box", so no exemption on line 5 and no food sales tax refund.
+# Kansas filers claimed by someone else. K-40 booklets of 2002 to 2023: "enter 0 in the Total Kansas exemptions box", so no exemption on line 5 and no food sales tax refund or credit. Rows 53-82: the food credit of 2013 to 2017 counts the federal exemptions instead.
 # Rows 1-2: 500 of pension less the deduction of 500 is 0, and there is no refund.
 1,2002,17,8,60,1,10,0,0,500,0,2,0,0,0,0
 2,2002,17,8,60,1,10,0,0,500,0,2,88,1,0,0
@@ -67,3 +67,43 @@ taxsimid,year,state,mstat,page,depx,age1,age2,pwages,pensions,gssi,idtl,opt1,opt
 # Rows 51-52: 2004 income under 2023 law, 1101.0375 again.
 51,2004,17,8,60,1,10,0,0,30615,0,2,79,19,0,0
 52,2004,17,8,60,1,10,0,0,30615,0,2,79,19,88,1
+# K-40 booklets of 2013 to 2017, line E of the food credit: "Enter the number of exemptions you claimed on your federal income tax return. Do not use the total Kansas exemptions." Until 2004 a claimed filer had federal exemptions for dependents, so with option 79 the credit stays: 125 for each, without those of 18 or older. Line 5 stays 0.
+# Rows 53-54: 20000 - 500 = 19500. 2013: 450 + 4.9% of 4500 = 670.50, less 125. Rows 55-57: 2015, 2016 and 2017, 612, 612 and 655.50 less 125.
+53,2004,17,8,30,1,8,0,0,20000,0,2,79,9,0,0
+54,2004,17,8,30,1,8,0,0,20000,0,2,79,9,88,1
+55,2004,17,8,30,1,8,0,0,20000,0,2,79,11,0,0
+56,2004,17,8,30,1,8,0,0,20000,0,2,79,12,0,0
+57,2004,17,8,30,1,8,0,0,20000,0,2,79,13,0,0
+# Rows 58-61: two children; a filer of 60 with a child and an adult; of 56 with an adult only; of 60 with no dependent.
+58,2004,17,8,30,2,17,8,0,20000,0,2,79,11,0,0
+59,2004,17,8,60,2,8,20,0,20000,0,2,79,9,0,0
+60,2004,17,8,56,1,20,0,0,20000,0,2,79,9,0,0
+61,2004,17,8,60,0,0,0,0,20000,0,2,79,9,0,0
+# Rows 62-64: a baby alone does not qualify the household, but counts with an older child. A dependent without an age counts if the filer is old enough.
+62,2004,17,8,40,1,0.5,0,0,20000,0,2,79,11,0,0
+63,2004,17,8,40,2,0.5,8,0,20000,0,2,79,11,0,0
+64,2004,17,8,60,1,0,0,0,20000,0,2,79,9,0,0
+# Rows 65-69: the income limit of 30615, included. 2015: 405 + 4.6% of 15115 = 1100.29, less 125. Rows 70-71: the same in whole dollars.
+65,2004,17,8,30,1,8,0,0,30614,0,2,79,11,0,0
+66,2004,17,8,30,1,8,0,0,30614.99,0,2,79,11,0,0
+67,2004,17,8,30,1,8,0,0,30615,0,2,79,11,0,0
+68,2004,17,8,30,1,8,0,0,30615.01,0,2,79,11,0,0
+69,2004,17,8,30,1,8,0,0,30616,0,2,79,11,0,0
+70,2004,17,8,30,1,8,0,0,30615.49,0,2,79,11,88,1
+71,2004,17,8,30,1,8,0,0,30615.5,0,2,79,11,88,1
+# Rows 72-73: the credit stops at the tax: 4000 x 3% = 120 and 4500 x 3% = 135.
+72,2004,17,8,30,1,8,0,0,4500,0,2,79,9,0,0
+73,2004,17,8,30,1,8,0,0,5000,0,2,79,9,0,0
+# Row 74: wages of 25000 less 3000 give 793, less 17% of a federal earned income credit of 852.59, 144.94, less 125: 523.06.
+74,2004,17,8,30,1,8,0,25000,0,0,2,79,9,0,0
+# Row 75: a federal return of 1986 still had the filer's own exemption: 670.50 less 2 x 125.
+75,1986,17,8,30,1,8,0,0,20000,0,2,79,27,0,0
+# Rows 76-79: from 2005 a claimed filer has no federal exemption for dependents, so no credit under the laws of 2013, 2015 and 2017.
+76,2005,17,8,30,1,8,0,0,20000,0,2,79,8,0,0
+77,2005,17,8,60,1,8,0,0,20000,0,2,79,10,0,0
+78,2024,17,8,30,1,8,0,0,20000,0,2,79,-7,0,0
+79,2025,17,8,60,1,8,0,0,20000,0,2,79,-8,0,0
+# Rows 80-82: the forms of 2012, 2018 and 2023 count the Kansas exemptions, 0: 806.25, 465 + 5.25% of 4500, and (20000 - 3500) 465 + 5.25% of 1500.
+80,2004,17,8,30,1,8,0,0,20000,0,2,79,8,0,0
+81,2004,17,8,30,1,8,0,0,20000,0,2,79,14,0,0
+82,2024,17,8,30,1,8,0,0,20000,0,2,79,-1,0,0

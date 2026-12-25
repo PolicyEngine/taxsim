@@ -702,9 +702,13 @@ c The child must also be claimed on the federal return.
      &      kids.gt.0) foodex=c(68)
 c 79-32,271(d) counts no dependent of 18 or older.
          if(law.ge.2013) foodex=max(0d0,foodex-nadult)
-c A filer claimed by someone else enters 0 exemptions from 2002. The
-c 2024 booklet keeps the filer's own and drops only the dependents.
-         if(law.ge.2002.and.d(105).gt.0d0) then
+c A filer claimed by someone else enters 0 Kansas exemptions from
+c 2002, and the food credit uses that number except in 2013-17, when
+c line E asks for the exemptions on the federal return. Until 2004 a
+c claimed filer had some there (option 79). The 2024 booklet keeps the
+c filer's own exemption and drops only the dependents.
+         if(d(105).gt.0d0.and.law.ge.2002.and.(law.lt.2013.or.
+     &      law.gt.2017.or.d(101).gt.2004d0)) then
             foodex=0d0
             if(law.eq.2024.and.(max(d(205),d(206)).ge.minage.or.
      &         d(10).gt.0d0)) foodex=1d0

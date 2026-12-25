@@ -21,9 +21,9 @@ taxsimid,year,state,mstat,page,sage,depx,age1,age2,pwages,psemp,pensions,nonprop
 9,2014,17,1,60,0,2,10,0,0,0,30000,0,0,0,0,0,2,0,0,0,0
 # 10. siitax 344.25: a baby alone doesn't qualify the household: 12750 x .027
 10,2015,17,1,40,0,1,0.5,0,0,0,25000,0,0,0,0,0,2,0,0,0,0
-# 11. siitax 621.00: claimed filer, so no exemptions and no food credit. 20000 - 500 = 19500; 405 + .048 x 4500
+# 11. siitax 621.00: claimed filer with only an adult dependent: no exemptions and no food credit. 20000 - 500 = 19500; 405 + .048 x 4500
 11,2004,17,8,30,0,1,20,0,0,0,20000,0,0,0,0,0,2,79,10,0,0
-# 12. siitax 1130.52: claimed filer with a child of 8, income exactly 30615. 30615 - 500 = 30115; 405 + .048 x 15115, no food credit
+# 12. siitax 1005.52: claimed filer with a child of 8, income exactly 30615. 30615 - 500 = 30115; 405 + .048 x 15115 = 1130.52, less 125 for the child, an exemption on the federal return
 12,2004,17,8,30,0,1,8,0,0,0,30615,0,0,0,0,0,2,79,10,0,0
 # 13. siitax 337.51: 24500.40 - 12000 = 12500.40, over the 12500 limit in cents
 13,2016,17,2,40,40,0,0,0,24500.40,0,0,0,0,0,0,0,2,0,0,0,0

@@ -1,0 +1,9 @@
+taxsimid,year,state,mstat,page,sage,depx,pwages,intrec,opt1,opt1v,idtl
+# The low income credit's limit of 7000 is tested in whole cents, with option 88 too. 7000 - 3250 - 2050 = 1700:
+# 15% is 255 of federal tax, and 25% of that 63.75. The credit is 90% of it: 6.375 is left, 6.38.
+30,1990,46,1,50,0,0,7000,0,88,1,2
+# A cent more: no credit.
+31,1990,46,1,50,0,0,7000.01,0,88,1,2
+32,1990,46,1,50,0,0,7000.49,0,88,1,2
+# By default, exactly 7000 has the credit too.
+33,1990,46,1,50,0,0,7000,0,0,0,2

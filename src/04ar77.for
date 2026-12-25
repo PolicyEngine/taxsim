@@ -69,33 +69,43 @@ c raw is the CSV input. uisplit: each spouse's unemployment pay.
 c Additional Tax Credit for Qualified Individuals Worksheet in 
       data addcr/24300.d0,60.d0,.05/  
 c Capital gains inclusion percentage from AR1000D
-      data pcrcg/16*.7d0,.55d0,6*.5d0,las*.5d0/                                          
+      data pcrcg/16*.7d0,.55d0,6*.5d0,las*.5d0/
 c Standard deduction from AR1000F instructions under Tax computation                       
       data std/17*2000.0d0,7*2200.0d0,las*2270.d0/                                          
-      data tab17t/ 4399.d0, 8699.d0, 13099.d0,21699.d0,36299.d0,                
-     &            77400.d0,78400.d0, 79400.d0,80600.d0,81600.d0,                
-     &             82600.d0, 1.e20,                                             
+c The sheets of 2017-2020 print whole dollars: "But Not More Than
+c $22,599", and the next rate from $22,600. 50 cents round up.
+      data tab17t/
+     & 4399.5d0,8699.5d0,13099.5d0,21699.5d0,
+     & 36299.5d0,77400.5d0,78400.5d0,79400.5d0,
+     & 80600.5d0,81600.5d0,82600.5d0,
+     & 1.e20,
      2             0.9d0, 2.4d0, 3.4d0,  4.4d0, 5.0d0,6.0d0,6*6.9d0,            
      3             0.d0,65.99d0,152.98d0, 283.97d0,396.86d0,759.85d0,           
      3          1380.54d0,1280.54d0,1180.54d0,1080.54d0,980.54d0,               
      3          940.54d0/                                                       
-      data tab18t/ 4499.d0, 8899.d0, 13399.d0,22199.d0,37199.d0,                
-     &            79300.d0,80300.d0, 81300.d0,82500.d0,83600.d0,                
-     &             84600.d0, 1.e20,                                             
+      data tab18t/
+     & 4499.5d0,8899.5d0,13399.5d0,22199.5d0,
+     & 37199.5d0,79300.5d0,80300.5d0,81300.5d0,
+     & 82500.5d0,83600.5d0,84600.5d0,
+     & 1.e20,
      2             0.9d0, 2.4d0, 3.4d0,  4.4d0, 5.0d0,6.0d0,6*6.9d0,            
      3             0.d0,67.49d0,156.48d0, 290.47d0,405.96d0,777.95d0,           
      3          1402.74d0,1302.74d0,1202.74d0,1102.74d0,1002.74d0,              
      3          982.74d0/                                                       
-      data tab19t/ 4599.d0, 9099.d0, 13699.d0,22599.d0,37899.d0,                
-     &            80800.d0,81800.d0, 82800.d0,84100.d0,85200.d0,                
-     &            86200.d0, 1.e20,                                              
+      data tab19t/
+     & 4599.5d0,9099.5d0,13699.5d0,22599.5d0,
+     & 37899.5d0,80800.5d0,81800.5d0,82800.5d0,
+     & 84100.5d0,85200.5d0,86200.5d0,
+     & 1.e20,
      2             0.d0, 2.d0, 3.d0,  3.4d0, 5.0d0,6.0d0,6*6.9d0,               
      3             0.d0,91.98d0,182.97d0, 237.77d0,421.46d0,800.45d0,           
      3          1421.64d0,1321.64d0,1221.64d0,1121.64d0,1021.64d0,              
      3          981.64d0/                                                       
-      data tab20t/ 4699.d0, 9199.d0, 13899.d0,22899.d0,38499.d0,                
-     &            82000.d0,83000.d0, 84000.d0,85300.d0,86400.d0,                
-     &            87500.d0, 1.e20,                                              
+      data tab20t/
+     & 4699.5d0,9199.5d0,13899.5d0,22899.5d0,
+     & 38499.5d0,82000.5d0,83000.5d0,84000.5d0,
+     & 85300.5d0,86400.5d0,87500.5d0,
+     & 1.e20,
      2             0.d0, 2.d0, 3.d0,  3.4d0, 5.0d0,5.9d0,6*6.6d0,               
      3             0.d0,93.98d0,185.97d0, 241.57d0,427.71d0,774.2d0,            
      3          1255.7d0,1155.7d0,1055.7d0,955.7d0,855.7d0, 815.7d0/            
@@ -104,7 +114,7 @@ c Standard deduction from AR1000F instructions under Tax computation
      &            90100.d0, 1.e20,                                              
      2             0.d0, 2.d0, 3.d0,  3.4d0, 5.0d0,7*5.9d0,                     
      3             0.d0,95.98d0,190.97d0,248.17d0,439.96d0,797.25d0,            
-     3          687.5d0,587.5d0,487.5d0 ,387.5d0 ,287.5d0 ,247.5d0/             
+     3          687.5d0,587.5d0,487.5d0 ,387.5d0 ,287.5d0 ,247.5d0/
 
        data tab22t/
      &  5099.d0, 10299.d0, 14699.d0, 24299.d0, 87000.d0,    1.d20,
@@ -406,7 +416,7 @@ c each spouse's pension less exemption.
             endif
          endif
          share=agi-earnh-earnw
-         agih = earnh+.5d0*share                      
+         agih = earnh+.5d0*share
          agiw = earnw+.5d0*share
          if(xitded.gt.stded) then
             frac=agih/agi

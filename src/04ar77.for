@@ -1067,10 +1067,23 @@ c 2013 married
                 statax = 83. + (agi-19243.)*.115                                
              endif                                                              
            else if(d(8).ge.2) then                                           
-             if(agi.le.23159) then                                              
-                statax = 0.                                                     
-             else if(agi.gt.23159.and.agi.le.29900) then                        
-                statax = 118. + (agi-23159)*.115                                
+             rowagi=agi
+             if(mst.eq.2.and.extnd(88).ge.1d0)
+     &          rowagi=wdollar(rawagi-armill(d),d)
+             if(rowagi.le.23159) then
+                statax = 0.
+             else if(agi.le.29900) then
+c Printed rows rise by $11.50 per $100 up to $24,700 (a half dollar
+c is dropped) and by $13 after it. The default follows both slopes.
+                if(mst.eq.2.and.extnd(88).ge.1d0) then
+                   irow=max(0,ceiling((rowagi-23200)/100))
+                   statax=aint(118.5d0+11.5d0*irow)
+                   if(irow.gt.15) statax=303+13*(irow-16)
+                else
+                   statax = 118. + (agi-23159)*.115
+                   if(mst.eq.2) statax=max(statax,
+     &                303d0+(agi-24750.5d0)*.13d0)
+                endif
              endif                                                              
            endif                                                                
 c 2014 married                                                                  

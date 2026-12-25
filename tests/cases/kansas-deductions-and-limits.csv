@@ -1,0 +1,40 @@
+taxsimid,year,state,mstat,page,sage,depx,age1,age2,pwages,psemp,pensions,nonprop,gssi,proptax,otheritem,mortgage,idtl,opt1,opt1v,opt2,opt2v
+# Returns where the standard deduction, the income limits and the food credit meet.
+# 1. siitax 2371.50: nonprop stays and otheritem doesn't count in 2015: 65000 - 5000 - 2250 = 57750; 405 + .046 x 42750
+# 1. v35 5000.00: half of 2000 + 8000
+1,2015,17,1,40,0,0,0,0,60000,0,0,5000,0,2000,20000,8000,2,0,0,0,0
+# 2. siitax 1129.50: federal 2011, Kansas 2016: the whole SE deduction comes back, itemized .5 x 14000 = 7000: 40000 - 7000 - 2250 = 30750
+2,2011,17,1,40,0,0,0,0,0,20000,40000,0,0,2000,0,12000,2,79,5,0,0
+# 3. siitax 0.00: 12250 - 5000 - 2250 = 5000, exactly at the 2016 limit
+3,2016,17,1,40,0,0,0,0,0,0,12250,0,0,4000,3000,6000,2,0,0,0,0
+# 4. siitax 135.00: 5000.01 x .027
+4,2016,17,1,40,0,0,0,0,0,0,12250.01,0,0,4000,3000,6000,2,0,0,0,0
+# 5. siitax 2600.00: claimed filer at 75000 in 2017: benefits exempt, 58000 - 500 = 57500; 435 + 735 + .052 x 27500
+5,2017,17,8,60,0,0,0,0,0,0,58000,0,20000,0,0,0,2,0,0,0,0
+# 6. siitax 3484.00: a cent over: 75000.01 - 500 = 74500.01; 1170 + .052 x 44500.01
+6,2017,17,8,60,0,0,0,0,0,0,58000.01,0,20000,0,0,0,2,0,0,0,0
+# 7. siitax 2613.00: 2017 itemizer with otheritem at 75000 keeps the old test: 75000 - 15000 - 2250 = 57750. The right tax is 2470.00
+7,2017,17,1,70,0,0,0,0,62250,0,0,0,15000,2000,20000,8000,2,0,0,0,0
+# 8. siitax 1950.00: a cent under: 62249.99 - 15000 - 2250 = 44999.99; 1170 + .052 x 14999.99
+8,2017,17,1,70,0,0,0,0,62249.99,0,0,0,15000,2000,20000,8000,2,0,0,0,0
+# 9. siitax 54.00: 429.00 less 3 x 125: a dependent without an age is not taken off
+9,2014,17,1,60,0,2,10,0,0,0,30000,0,0,0,0,0,2,0,0,0,0
+# 10. siitax 344.25: a baby alone doesn't qualify the household: 12750 x .027
+10,2015,17,1,40,0,1,0.5,0,0,0,25000,0,0,0,0,0,2,0,0,0,0
+# 11. siitax 513.00: claimed filer, only an adult dependent: no food credit. 20000 - 500 - 2250 = 17250; 405 + .048 x 2250
+11,2004,17,8,30,0,1,20,0,0,0,20000,0,0,0,0,0,2,79,10,0,0
+# 12. siitax 897.52: claimed filer with a child of 8, income exactly 30615: 1022.52 less 125
+12,2004,17,8,30,0,1,8,0,0,0,30615,0,0,0,0,0,2,79,10,0,0
+# 13. siitax 337.51: 24500.40 - 12000 = 12500.40, over the 12500 limit in cents
+13,2016,17,2,40,40,0,0,0,24500.40,0,0,0,0,0,0,0,2,0,0,0,0
+# 14. siitax 0.00: whole dollars: 24500 - 7500 - 4500 = 12500, at the limit
+14,2016,17,2,40,40,0,0,0,24500.40,0,0,0,0,0,0,0,2,88,1,0,0
+# 15. siitax 756.79: 25615 + 5000 = 30615, at the food limit, nonprop stays: 405 + .046 x 10365 = 881.79, less 125
+15,2015,17,1,60,0,0,0,0,25615,0,0,5000,0,0,0,0,2,0,0,0,0
+# 16. siitax 0.00: 17700 - 6350 - 6750 = 4600, under 5000 in 2017
+# 16. v34 6350.00: head of household 5500 + 850
+16,2017,17,1,66,0,1,20,0,17700,0,0,0,0,0,0,0,2,0,0,0,0
+# 17. siitax 247.29: 465 + .0525 x 615 = 497.29, less 125 each for the filer and the child, at exactly 30615
+17,2022,17,1,60,0,2,10,20,0,0,30615,0,0,0,0,0,2,0,0,0,0
+# 18. siitax 490.41: the mortgage left out by option 49 isn't deducted: 17865 gives 615.41; the filer's 125 at exactly 30615
+18,2022,17,1,60,0,1,20,0,30615,0,0,0,0,0,0,25000,2,49,56,0,0

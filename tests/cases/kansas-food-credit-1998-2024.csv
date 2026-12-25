@@ -1,0 +1,14 @@
+taxsimid,year,state,mstat,page,sage,depx,age1,age2,age3,pwages,swages,intrec,proptax,mortgage,idtl,opt1,opt1v,opt2,opt2v
+# Kansas food credit, K.S.A. 79-32,271: 125 for each filer and each child under 18, for income of 30615 or less, when a filer is 55 all year or a child is under 18.
+# 1. 2022, option 49 leaves out the property tax. 465 + 5.25% of (30615 - 6000 - 6750 - 15000) = 615.41, less 125 for the filer.
+1,2022,17,1,60,0,1,20,0,0,30615,0,0,5000,0,2,49,51,0,0
+# 2. 2021, option 49 leaves out the mortgage. 3.1% of (30615 - 8700 - 6750) = 470.12, less 250 for two filers and the 35 refund.
+2,2021,17,2,30,75,1,20,0,0,30615,0,0,5000,12000,2,49,56,0,0
+# 3. 2019, whole dollars. 3.1% of (30615 - 8200 - 11250) = 346.12, less than the 375 credit.
+3,2019,17,2,30,66,3,12,20,24,20000,0,10615.49,8000,12000,2,49,51,88,1
+# 4. 2015, claimed by someone else, a dependent of 20: no credit and no charge. 405 + 4.6% of 2000.
+4,2015,17,8,60,0,1,20,0,0,20000,0,0,0,0,2,0,0,0,0
+# 5. The same with a child of 10 too: 497 less 519.69 of earned income credit.
+5,2015,17,8,60,0,2,10,20,0,20000,0,0,0,0,2,0,0,0,0
+# 6. 2022, a filer who turned 55 in the year and a dependent of 20: no credit. 615.41.
+6,2022,17,1,55,0,1,20,0,0,30615,0,0,0,0,2,0,0,0,0

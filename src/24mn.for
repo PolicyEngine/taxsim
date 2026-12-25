@@ -1709,7 +1709,11 @@ c marker out of the income taxed on M1 and M1MT as well.
       if(law.le.1982)agi=agi-d(33)                                           
       if(law.le.1984)agi=agi-xjobs(d,law)                                    
 c lower capital gains deduction                                                 
-      if(law.ge.1979.and.law.le.1982)agi=agi + (.1*c(5))                   
+      if(law.ge.1979.and.law.le.1981)agi=agi + (.1*c(5))
+c Minn. Stat. 1981, 290.01 subd. 20(a)(16): add a sixth of the gain
+c deducted on the federal return. A net loss or a short-term gain
+c has no deduction. Without dates, treat sales as made by June 30.
+      if(law.eq.1982) agi=agi+c(7)/6d0
       if(law.ge.1979.and.law.le.1986)agi=agi-c(78)                         
       if(law.ge.1982.and.law.le.1985)agi=agi+c(32)                         
       if(law.ge.1984) then
@@ -1743,6 +1747,9 @@ c federal tax deduction
       fedtax=max(0.0d0,c(1)-(c(175)*seless(law)))                     
       fedtax=max(0.0d0,fedtax-                                                  
      & max(((1.-seless(law))*c(175))-semax(law),0.0d0))                    
+c Minn. Stat. 1982, 290.10(8) and 290.18 subd. 2: a quarter of the
+c self-employment tax counts too. c(1) doesn't include that tax.
+      if(law.eq.1982) fedtax=max(0d0,c(1)+.25d0*c(175))
 c prorated by minnesota agi / federal agi                                       
       if(c(2).gt.0.and.agi.ge.0) then                                      
         fedtax=fedtax*min(1.0d0,((agi+d(22))/c(2)))                     
@@ -1950,6 +1957,8 @@ c c(230) is the medical deduction included in gross items.
       endif
       if(law.le.1986) then                                                      
        xitded=max(0.0d0,c(24)-d(50))                                    
+c Option 49 already left state tax out of c(24).
+       if(law.eq.1982.and.i49.eq.50) xitded=c(24)
        if(law.le.1981)xitded=max(0.d0,xitded-                                   
      &     c(20)+d(47)+d(48)+d(49))                               
        if(law.le.1982)xitded=xitded + min(d(65),100.0d0*txp)                 
@@ -2370,6 +2379,8 @@ c The 2000 exemptions are the original federal amounts.
          tentative=pct*max(0d0,alminy-exempt)
          almtax=max(0d0,tentative-max(0d0,statax-credit))
       endif
+c Subd. 2e of 290.06 puts the 7% surtax on this tax too.
+      if(law.eq.1982) almtax=1.07d0*almtax
       if(law.le.1998.and.almtax.gt.0d0) then
 c Nonrefundable credits cannot offset the excess tax.
          credit=min(credit,statax)

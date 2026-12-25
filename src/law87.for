@@ -13,6 +13,8 @@ c
       implicit double precision (A-H,O-Z)                                       
       parameter(last=2024)
       logical amt0102,pepsteps,careprobe,overcent,odleft
+      logical idyears
+      common/idworksheet/depearn,idyears
       common/amtsepa/amtadd
       common/mtrstep/fdiff,mtr
       integer mpep
@@ -315,6 +317,8 @@ c in 1990. The EIC earnings in c(255) exclude both signs.
          if(lawyr.ge.1990) earny=earny-seded
          earny=max(0d0,earny)
       endif
+c Share this pass's earnings after option 49 with Idaho.
+      depearn=earny
 c Total adjustments
       adjust = disab+keogh+d(30)+d(62)+d(124)+amov+d(27)
       if(lawyr.ge.1990) adjust = adjust+seded
@@ -446,7 +450,13 @@ c Where one trial takes the larger deduction, tcalc repeats it as -4.
         agi = agi + untax
         ti = ti + untax
       endif  
-      agix = max(0.0d0,agi)               
+c Idaho uses Schedule A even on a federal standard return.
+c Remove the dividend marker before applying expense limits.
+      schedagi=agi
+      if(abs(d(6)).eq.13) then
+         if(idyears) call agiclean(d,lawyr,off,schedagi)
+      endif
+      agix=max(0d0,schedagi)
       if(lawyr.ge.1991.or.int(extnd(88)).eq.1)
      &   call phasebase(d,lawyr,phagi,agitol)
 c Itemized Deductions                                                           
@@ -477,7 +487,7 @@ c AGI less other deductible contributions.
 c Keep the historical limits and Pease indicators through 2017.
          alim50=.5*agix
          unchar=0.
-         if(agi.lt.0.) then
+         if(schedagi.lt.0.) then
             cash=0.
             asset=0.
          else if(cash.gt.alim50) then
@@ -486,13 +496,13 @@ c Keep the historical limits and Pease indicators through 2017.
             pchar1=1
          else
             unchar=alim50-cash
-            if(asset.gt..3*agi.and.unchar.gt..3*agi) pchar2=1
-            if(unchar.lt.asset.and.unchar.lt..3*agi) pchar1=1
+            if(asset.gt..3*agix.and.unchar.gt..3*agix) pchar2=1
+            if(unchar.lt.asset.and.unchar.lt..3*agix) pchar1=1
          endif
          asset=min(.3*agix,asset)
          char=max(0d0,min(alim50,cash+asset))
       endif
-      agix=max(0d0,agi)
+      agix=max(0d0,schedagi)
 c Share of an extra dollar of AGI that the binding limit on all
 c gifts allows, for the detailed report: 50%, 60% for cash from
 c 2018, or all of it under the 2020-21 election.

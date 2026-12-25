@@ -2,11 +2,11 @@ taxsimid,year,state,mstat,page,depx,pwages,ltcg,rentpaid,opt1,opt1v,idtl
 # The whole gain counts in every year (N.J.S.A. 54A:5-1(c)).
 # 10000 + 5416.67 = 15416.67, less exemptions of 2000, at 2%, less the tenant credit of 100 at 65 or older (N.J.S.A. 54A:4-3): 168.33.
 1,1980,31,1,66,0,10000,5416.67,3000,0,0,2
-# 1000 + 2000 = 3000. No tax up to 3000 (N.J.S.A. 54A:2-4).
+# 1000 + 2000 = 3000. No tax up to 3000 (N.J.S.A. 54A:2-4). No rent, so no tenant credit.
 2,1980,31,1,35,0,1000,2000,0,0,0,2
 # The same tenant in 1985, with the whole gain.
 3,1985,31,1,66,0,10000,5416.67,3000,0,0,2
-# One dollar over the limit: 2001 x 2% - 35 = 5.02. Tenants under 65 get 65: 9000 x 2% - 65 = 115, and half of it on a separate return: 147.50.
+# One dollar over the limit: 2001 x 2% = 40.02. Tenants under 65 get 65: 9000 x 2% - 65 = 115, and half of it on a separate return: 147.50.
 4,1980,31,1,35,0,3001,0,0,0,0,2
 5,1980,31,1,35,0,10000,0,3000,0,0,2
 6,1980,31,6,35,0,10000,0,3000,0,0,2

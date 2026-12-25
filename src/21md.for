@@ -426,16 +426,11 @@ c Both tests allow equality, in cents. SE tax has fractional cents.
 
 c Form 502 Worksheet 13D. Match splitagi's age 55 allocation
 c so each spouse removes only benefits included in that share.
-      entry mdtwo(d,c,uided,puiex,suiex,care,pt,ps,two)
-      fed=c(2)-uided
-c Preserve the existing calculation outside these subtractions.
-      if(d(91).eq.0d0.and.pt+ps+care.eq.0d0.and.
-     &   d(20).eq.0d0.and.d(72).eq.0d0) then
-         call splitagi(fed,puiex,suiex,d,c,h,w)
-         two=max(0d0,min(h,w)-d(22)/2)
-         return
-      endif
+c iage is the caller's age for dividing pensions on Worksheet 13A.
+      entry mdtwo(d,c,uided,puiex,suiex,care,iage,pt,ps,two)
       fd=d
+      uit=puiex
+      uis=suiex
       i=int(extnd(49))
 c nlaw restores excluded amounts before the state calculation.
       if(i.eq.20.or.i.eq.72.or.i.eq.22) fd(i)=0d0
@@ -443,6 +438,8 @@ c nlaw restores excluded amounts before the state calculation.
       if(i.eq.82) then
          fd(82)=0d0
          fd(180)=0d0
+         uit=0d0
+         uis=0d0
       endif
       if(i.eq.17) then
          fd(17)=0d0
@@ -451,10 +448,18 @@ c nlaw restores excluded amounts before the state calculation.
       if(i.eq.211.or.i.eq.212.or.i.eq.214.or.i.eq.215) fd(i)=0d0
 c The taxable benefit in c(2) cancels in full, including any
 c phase-in from the dividend. Remove just the dividend itself.
-      call splitagi(fed-mdbump(d),puiex,suiex,fd,c,h,w)
+c Once a spouse can exclude a pension (Tax-General 10-209(b)),
+c its owner here must be its owner on Worksheet 13A.
+      pension=fd(20)+fd(72)
+      fd(20)=0d0
+      fd(72)=0d0
+      iown=55
+      if(max(d(205),d(206)).ge.65d0) iown=iage
+      call penalloc(d,pension,iown,ownt,owns)
+      call splitagi(c(2)-uided-mdbump(d)-pension,uit,uis,fd,c,h,w)
       call penalloc(d,c(79),55,ht,wt)
       shared=(fd(22)+care)/2
-      two=max(0d0,min(h-ht-pt,w-wt-ps)-shared)
+      two=max(0d0,min(h-ht+ownt-pt,w-wt+owns-ps)-shared)
       end
 
 c Form 502 line 9 (Tax-General 10-208(e), 1978 Md. Ch. 42).
@@ -675,7 +680,7 @@ c wages and net self-employment as personal service compensation.
           twoear=careearn(d)
         elseif(law.ge.1993) then
 c 1993 ch. 256 substitutes each spouse's modified Maryland AGI.
-          call mdtwo(d,c,uided,puiex,suiex,chexp,subt,subs,
+          call mdtwo(d,c,uided,puiex,suiex,chexp,59,subt,subs,
      &               twoear)
         endif
         twoear=min(1200d0,twoear)
@@ -1115,7 +1120,7 @@ c Taxable Social Security
 
 c Worksheet 13D starts with federal income before subtractions.
       if (mst.eq.2.and.c(2).gt.0.d0) then
-        call mdtwo(d,c,0d0,0d0,0d0,chexp,subt,subs,twoear)
+        call mdtwo(d,c,0d0,0d0,0d0,chexp,65,subt,subs,twoear)
         twoear=min(1200d0,twoear)
         agi = max(0.0d0,agi-twoear)
       endif

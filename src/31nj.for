@@ -217,8 +217,8 @@ c A split pension cannot qualify again as other income.
             other=agi-pension
 c Rates need full precision. Round only for the filing limit.
             tie=wcent(x2,d)-x2
-            if(int(extnd(88)).gt.0) tie=(pension-x2)-
-     &         (wdollar(pension,d)-wdollar(x2,d))
+            if(int(extnd(88)).gt.0) tie=(agi-x2)-
+     &         (wdollar(agi,d)-wdollar(x2,d))
          endif
          x3=x1-x2
          if(bandagi.lt.150000) then 

@@ -484,10 +484,12 @@ c age relief cannot reduce the other spouse's separate income.
       if(int(extnd(30)).eq.147) write(*,vaspa)
       end
 
-c Va. Code 58.1-339.8(D) bars the low income and earned income
-c credits only if either spouse claims the age deduction or an $800
-c exemption for age or blindness. Work the return out both ways and
+c Va. Code 58.1-339.8(D): a couple or filer who claims the age
+c deduction or an $800 exemption for age or blindness gets no low
+c income or earned income credit. Work the return out both ways and
 c keep the lower tax. On a tie the filer keeps the deduction.
+c TAXSIM's $.001 dividend moves either tax by less than 15% of it.
+c One cent of income moves the tax by more, at least 2% of a cent.
       subroutine vapick(d,c,statax,law,lawyr,itemize,tscale,divinc)
       implicit double precision(a-h,o-z)
       dimension d(255),c(255),saved(25)
@@ -507,7 +509,7 @@ c keep the lower tax. On a tie the filer keeps the deduction.
       else
          call vatax22(d,c,statax,law,lawyr,itemize,divinc,.true.)
       endif
-      if(statax.lt.claimed) return
+      if(statax.lt.claimed-.15d0*divinc-1d-6) return
       statax=claimed
       state=saved
       end
@@ -1097,25 +1099,19 @@ c age/blind exemption bars both CLI and the Virginia EITC.
          eicref = 0.d0
       endif
 
-c Form 760ADJ  
+c Schedule ADJ line 16 takes the larger credit, line 17 caps it at
+c the tax after the spouse adjustment. earncr holds only the EITC.
       crednot=min(cred89+twocrd+ocred+encred,taxbc)
-      stax1=max(0d0,taxbc-crednot-crlow)
-      stax2=max(0d0,taxbc-crednot-eicnot)
-      stax3=taxbc-crednot-eicref
-      if(stax1.lt.min(stax2,stax3)) then 
-         earncr=0
-         gcred=min(crlow,taxbc)
-         crednot=gcred
-         credref=0
-      elseif(stax2.le.min(stax1,stax3)) then
-         earncr=min(eicnot,taxbc)
-         gcred=0
+      due=taxbc-crednot
+      earncr=0d0
+      credref=0d0
+      if(crlow.gt.eicnot.and.min(crlow,due).ge.eicref) then
+         crednot=min(taxbc,crednot+crlow)
+      elseif(min(eicnot,due).ge.eicref) then
+         earncr=min(eicnot,due)
          crednot=crednot+eicnot
-         credref=0
-      elseif(stax3.le.min(stax1,stax2)) then
-         gcred=0d0
+      else
          earncr=eicref
-         crednot=crednot
          credref=eicref
       endif
       rebate=varebate(law,mst,taxbc-crednot)
@@ -1401,9 +1397,6 @@ c Spouse Tax Adjustment since 2000
 c Credit for low income individuals since 2000                                  
       crlow = 0.                                                                
       earncr = 0.                                                               
-      staxax1=1d20
-      statax2=1d20
-      earncr=0d0
 c Form 760, Schedule ADJ line 11 uses the HHS poverty guidelines.
       hymax=povertf(law,int(d(7)+d(8))-1)
       tol=childtol(d,c,law,.false.,hymax+abs(d(22)))
@@ -1412,7 +1405,6 @@ c Form 760, Schedule ADJ line 11 uses the HHS poverty guidelines.
       else
          x13=0
       endif
-      x13=min(x13,taxbc-twocrd)
 
 c Va. Code 58.1-339.8(D): claiming the age deduction or an $800
 c age/blind exemption bars both CLI and the Virginia EITC.
@@ -1424,16 +1416,22 @@ c age/blind exemption bars both CLI and the Virginia EITC.
          x14 = c(59)
       endif
       x15=.2*x14
-      x16a=max(x13,x15)
 c Schedule ADJ line 16b: refundable 15% of federal EIC, 20% for
 c 2025 (2025 Form 760 instr. p.31: "Line 16b Multiply Line 14 by 20%")
       x16b=eicr(law)*x14
-      x17=max(min(taxbc-twocrd,x15),x16b)
-      earncr=max(x13,x17)
+c Line 17: the larger of lines 13 and 15 up to the tax, or line 16b.
+c Only an earned income credit goes to earncr (v39).
+      x16a=min(max(x13,x15),taxbc-twocrd)
+      x17=max(x16a,x16b)
+      if(x13.gt.x15.and.x16a.ge.x16b) then
+         crlow=x17
+      else
+         earncr=x17
+      endif
       encred=0
       ocred=0
-      statax=statax-earncr
-      credit=earncr+twocrd+crlow
+      statax=statax-x17
+      credit=x17+twocrd
 c Use the requested state year so projections do not repeat a
 c one-time rebate from the last year of the tax tables.
       rebate=varebate(lawyr,mst,statax)

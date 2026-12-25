@@ -1,6 +1,6 @@
 taxsimid,year,state,mstat,page,sage,depx,age1,age2,age3,pwages,swages,pensions,idtl
-# Va. Code 58.1-339.8(D) bars the low income and earned income credits only
-# for a filer who claims the age deduction or the $800 exemption for age.
+# Va. Code 58.1-339.8(D): a filer who claims the age deduction or the $800
+# exemption for age gets no low income or earned income credit.
 # siitax is the lower of both returns.
 # 1. No tax either way. Without the deduction 15% of the $632 federal credit is paid.
 1,2024,47,2,68,61,0,0,0,0,12000,0,0,2
@@ -20,7 +20,7 @@ taxsimid,year,state,mstat,page,sage,depx,age1,age2,age3,pwages,swages,pensions,i
 8,2005,47,1,66,0,5,8,10,12,25000,0,0,2
 # 9. 2010, three children. $194 with the deduction, $851.10 less $730.95 without it.
 9,2010,47,1,66,0,3,8,10,12,26000,0,0,2
-# 10. Separate return, low income credit. The other spouse's income isn't an input.
+# 10. Separate return, low income credit, so v39 is $0. The other spouse's income isn't an input.
 10,2024,47,6,66,0,5,8,10,12,35000,0,0,2
 # 11. 2025, 20% refundable. Tax $822.35 less $1,029. The deduction leaves $0 after the rebate.
 11,2025,47,2,66,50,2,8,10,0,40000,0,0,2

@@ -64,9 +64,9 @@ taxsimid,year,state,mstat,page,sage,depx,age1,age2,age3,pwages,childcare,idtl,op
 45,1998,6,6,35,0,2,5,5,0,11650.04,0,2,88,1
 46,1998,6,6,35,0,2,5,5,0,11651,0,2,0,0
 47,1998,6,6,35,0,2,5,5,0,11651,0,2,88,1
-# Separate, three children, 1998: exemptions 10,800. Itemizing leaves tax of
-# .0015 at 10,800.01, no child credit in cents. From .04 it is .01, and
-# .002 - 600 - 142. The refundable federal credit stays the same.
+# Separate, three children, 1998: exemptions 10,800. No tax to credit, but the
+# refundable part of the federal credit, .0765 x 10,800 = 826.20, is a claim under
+# section 24 too (24(d)): 0 - 600 - 142.
 48,1998,6,6,35,0,3,5,3,3,10800,0,2,0,0
 49,1998,6,6,35,0,3,5,3,3,10800,0,2,88,1
 50,1998,6,6,35,0,3,5,3,3,10800.01,0,2,0,0

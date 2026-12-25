@@ -574,7 +574,7 @@ c agi already leaves out through 1986, and the same in whole cents.
       cents=wcent(clean,d)
 c HRS 235-55.6(d). Apply the earned income test to each spouse.
       cexp=min(c(254),2400d0*min(2,ndepcare(d)))
-      if(in(law,1982,1994)) then
+      if(in(law,1982,2007)) then
 c HRS 235-55.6(a)(2): one point less for each $2,000 "(or
 c fraction thereof)" of income over $10,000 (Act 25 of 1982) or,
 c from 1989, $22,000 (Act 321). 15% falls to 10%, and from 1990
@@ -586,7 +586,7 @@ c 25% to 15% (Act 322). Option 88 takes whole points.
          if(int(extnd(88)).eq.1) points=ceiling(min(points,10d0))
          crate=.01d0*max(10d0,15d0-points)
          if(law.ge.1990) crate=.01d0*max(15d0,25d0-points)
-      else if(in(law,1995,2015)) then
+      else if(in(law,2008,2015)) then
          crate=.01*max(15.0d0,25.-max((agi-22000.)/2000.,0.0d0))
       else if(law.ge.2016) then
          if(agi.le.25.d3) then

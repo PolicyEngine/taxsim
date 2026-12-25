@@ -59,3 +59,11 @@ taxsimid,year,state,mstat,page,sage,depx,age1,age2,pwages,swages,psemp,childcare
 # From 2018 the federal return here deducts a sales tax of $414.35, more than the income tax. Hawaii's deducts its income tax: 30000-1040-(25000+T-800) = 4760-T, so T = 140+.075*(960-T)-1 = 196.2791. Row 45: the same on 1986 law alone.
 44,2019,12,1,45,0,0,0,0,30000,0,0,0,0,2,88,1,79,-33,25000
 45,1986,12,1,45,0,0,0,0,30000,0,0,0,0,2,88,1,0,0,25000
+# Through 2007 the same words hold from $22,000: 25% less a point for each $2,000 or fraction. Rows 46-49 have 23, 24, 23 and 23%.
+46,2005,12,2,40,40,2,5,7,12050,12050,0,4800,0,2,88,1,0,0,0
+47,1999,12,1,40,0,2,5,7,24000,0,0,4800,0,2,88,1,0,0,0
+48,1999,12,1,40,0,2,5,7,24000.01,0,0,4800,0,2,88,1,0,0,0
+49,1999,12,1,40,0,2,5,7,24001,0,0,4800,0,2,88,1,0,0,3000
+# Without option 88 the rate slides. Row 51: 17% of $4,800; the 2007 credit of row 51 is still a line (#975).
+50,1999,12,1,40,0,2,5,7,24001,0,0,4800,0,2,0,0,0,0,3000
+51,2007,12,1,45,0,2,12,10,36052,0,0,5958,0,2,88,1,0,0,3016

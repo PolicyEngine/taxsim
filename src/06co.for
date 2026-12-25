@@ -431,21 +431,35 @@ c https://tax.colorado.gov/income-qualified-senior-housing-income-tax-credit
       endif
 
 c 1997-2001 and 2005, 2015 State Sales Tax Refund      
-c Modified CO AGI includes Gross SSB                                            
-      coagi = c(2) - c(79) + d(91)                                 
+c CRS 39-22-120(4) uses federal AGI. From 1999, 39-22-2003(1.5)
+c adds excluded benefits, so taxable SS and its phase-in cancel.
+      if(law.eq.1997.or.law.eq.1998) then
+         raw=c(2)
+         clean=cleanfagi(d,c)
+      else if(in(law,1999,2001).or.law.eq.2015) then
+         raw=c(2)-c(79)+d(91)
+         clean=raw-agimill(int(d(101)))
+      endif
+c Keep interpolation below the last inclusive tier in smooth mode.
       if(law.eq.1997)  then                                                     
+        coagi=bandtop(raw,clean,ref97(1,2),1d0,d)
         stref = tablki(ref97,3,coagi,d)                                         
       else if (law.eq.1998)  then                                               
+        coagi=bandtop(raw,clean,ref98(1,3),1d0,d)
         stref = tablki(ref98,4,coagi,d)                                         
       else if (law.eq.1999)  then                                               
+        coagi=bandtop(raw,clean,ref99(1,5),1d0,d)
         stref = tablki(ref99,6,coagi,d)                                         
       else if (law.eq.2000)  then                                               
+        coagi=bandtop(raw,clean,ref00(1,5),1d0,d)
         stref = tablki(ref00,6,coagi,d)                                         
       else if (law.eq.2001)  then                                               
+        coagi=bandtop(raw,clean,ref01(1,5),1d0,d)
         stref = tablki(ref01,6,coagi,d)                                         
       else if (law.eq.2005)  then                                               
         stref = 15.d0                                                              
       else if (law.eq.2015)  then                                               
+        coagi=bandtop(raw,clean,ref15(1,5),1d0,d)
         stref = tablki(ref15,6,coagi,d)                                         
       else if (law.eq.2021)  then
 c 2021 DR 0104 lines 27-28 add whole-dollar federal AGI and nontaxable
@@ -699,7 +713,10 @@ c for a refund of those payments. Wages alone do not establish one.
       implicit none
       integer law
       double precision d(255),c(255),taxinc,altax,gross,cutoff,exem
-      logical required
+      logical required,isexe,agevars,depvars,ispuf
+      common/comexe/isexe,agevars,depvars,ispuf
+      double precision x(55)
+      common/xcom/x
 c Section 39-22-104 regular tax starts above $10 in the DR 0104
 c tables. Both joint filers share this liability before credits.
       required=anint(taxinc).gt.10d0
@@ -727,6 +744,11 @@ c an omitted primary age is adult unless filing as a dependent.
      &   (d(205).eq.0d0.and.d(105).eq.0d0)) ncotabor=1
       if(d(2).eq.2d0.and.(required.or.d(206).ge.19d0))
      &   ncotabor=ncotabor+1
+c 1997 CRS 39-22-120(4)(b) doubles a surviving spouse's refund.
+c The CSV reader maps a survivor with a dependent to head.
+      if(law.eq.1997.and.(d(2).eq.5d0.or.
+     &   (isexe.and.d(2).eq.4d0.and.x(4).eq.5d0)))
+     &   ncotabor=2*ncotabor
       end
 
       subroutine cotax22(d,c,statax,law)

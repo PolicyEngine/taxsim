@@ -720,10 +720,18 @@ c tax reduction.
          repssb = 0.d0
          if(d(91).gt.0.d0) then
             xinc = c(2) - c(79)
+c Step 4 adds half the benefits. Removing federal taxable
+c benefits already cancels their share of the dividend marker.
+            if(law.ge.2018) then
+               bump=agimill(int(d(101)))
+               xinc=xinc-bump+.5d0*d(91)
+            endif
             thd = 25.d3
             repssb = 0.5d0 * min(d(91),max(0.d0,xinc-thd))
          endif
          xmodinc = agi + penexc + repssb
+         if(law.ge.2018.and.d(91).gt.0d0)
+     &      xmodinc=wcent(xmodinc-bump,d)
          threshold = exy(law,1)
          if(int(d(205)).ge.65) threshold = 24.d3
          statax = min(max(0.d0,xmodinc-threshold),statax)

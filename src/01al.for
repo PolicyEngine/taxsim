@@ -54,7 +54,12 @@ c no dividend exclusion
 c Unemployment income is exempt from state taxes                                
 c state tax refund is not taxable                                               
 c Form 40 Part I takes business losses before federal Form 461.
-      agi=c(2)-c(226)+divexc(d,c,law)-c(78)-d(22)
+c The exclusion to add back is the federal year's. With option 49 at
+c 14, which leaves interest out of the federal return, stay with the
+c state year's.
+      iexyr=int(d(101))
+      if(int(extnd(49)).eq.14) iexyr=law
+      agi=c(2)-c(226)+divexc(d,c,iexyr)-c(78)-d(22)
 
 c Private pensions taxable???
       pension=d(20)+d(72)
@@ -111,15 +116,19 @@ c REV%20810-3-15-.19.pdf#page=3
          stdpoe=std07(law2,2,j)
          stdmax=std07(law2,3,j)
          stdmin=std07(law2,4,j)
-c Form 40 is in whole dollars, so option 88 enters the chart that
-c way. Whole cents first: income is known to the cent, and large
-c amounts that cancel out leave roundoff.
+c Form 40 uses whole dollars. Rounding to cents first can
+c move income just below a half dollar into the next band.
 c Alabama keeps the dividend marker even when option 49 is 12.
          ragi=agi
          if(int(extnd(88)).eq.1) then
             divmark=.001d0/stflate(d)
             if(ispuf) divmark=0d0
-            ragi=anint(wcent(agi-divmark,d)+1d-6)
+c When large dividends cancel losses, one spacing can exceed
+c rndup's allowance for lost precision at a half dollar.
+            clean=agi-divmark
+            if(spacing(d(12)).gt.1d-6.and.d(12).gt.abs(agi))
+     &         clean=clean+spacing(d(12))
+            ragi=wdollar(clean,d)
          endif
          if(j.eq.4) then
 c Separate returns lose $88 per full $250, then $78 at the floor.
@@ -304,9 +313,11 @@ c         exemp=exemp+500*d(8)
           exemp=exemp+300*d(8)
       else      
         e88 = 1.d0 - extnd(88)
-        if(agi.le.xmp(law2,1)) then
+c Both limits include their tops. ragi is whole dollars without the
+c dividend marker in option 88, where the exemption steps.
+        if(ragi.le.xmp(law2,1)) then
            xmpdep = 1000.d0 - e88*agi/xmp(law2,1)*500.d0
-        elseif(agi.le.xmp(law2,2)) then
+        elseif(ragi.le.xmp(law2,2)) then
            po = e88*(agi-xmp(law2,1))/(xmp(law2,2)-xmp(law2,1))
            xmpdep = 500.d0-200.d0*po
         else   

@@ -178,8 +178,12 @@ c change law to lawyr for updated states
       end select
       if(lawyr.gt.lastat) d51=saved51
       c(74) = stax*flate
+      bracket=s(12)
       do i=1,25
          s(i)=s(i)*flate
       enddo    
+c The bracket rate is a percentage, not dollars. The other states
+c still need checking.
+      if(id.eq.27) s(12)=bracket
       return                                                                    
       end                                                                       

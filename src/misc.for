@@ -46,45 +46,51 @@
       mst=d(2)
       tlitt=1d20
       agix=wcent(agi-bump,d)
+c The rows hold whole dollars, so 25,800.49 is in the row that ends
+c at 25,800. The end of a table is tested in cents.
+      rowagi=dint(agix+.5d0)
       exc=0
       if(mst.eq.4) then
          if(d(8).le.1) then  
-            if(agix.lt.18561) then
+            if(rowagi.lt.18561) then
                tlitt=0   
             elseif(agix.le.22600.) then
                tlitt= 62.+(agix-18561)*.093    
             endif                       
          else                        
-            if(agix.le.22125) then
-               tlitt=0.            
-            elseif(agix.le.26000) then
-               tlitt=86.+(agix-22125)*.17  
-            endif                        
+            if(rowagi.le.22125.d0) then
+               tlitt=0
+            elseif(agix.le.26000.d0) then
+               istep=2+int(ceiling(max(0d0,rowagi-22200.d0)/100.d0))
+               tlitt=tlo21h2(istep)
+            endif
          endif                   
       elseif(mst.eq.2) then
          if(int(d(8)).le.1) then
-            if(agix.le.22015.d0) then
+            if(agix.gt.26100.d0) rowagi=agix
+            if(rowagi.le.22015.d0) then
                istep=1
-            elseif(agix.le.22100.d0) then
+            elseif(rowagi.le.22100.d0) then
                istep=2
             else
-               exc=agix-22100.d0
+               exc=rowagi-22100.d0
                istep=min(43,2+int(ceiling(exc/100.d0)))
             endif
             tlitt=tlo21j1(istep)
          else
-            if(agix.le.26496.d0) then
+            if(agix.gt.32200.d0) rowagi=agix
+            if(rowagi.le.26496.d0) then
                istep = 1
-            elseif(agix.le.26500.d0) then
+            elseif(rowagi.le.26500.d0) then
                istep = 2
             else
-               exc=agix-26500.d00
+               exc=rowagi-26500.d00
                istep = min(60,2+int(ceiling(exc/100.d0)))
             endif
             tlitt=tlo21j2(istep)
          endif
       else
-         if(agix.le.13054) then
+         if(rowagi.le.13054) then
             tlitt=0
          elseif(agix.le.15700) then
             tlitt=27+(agix-13054)*.0688 
@@ -845,12 +851,19 @@ c 79 requests a projected state return.
       double precision function fagibase(d,c,flate)
       implicit double precision(a-h,o-z)
       dimension d(255),c(255)
+      fagibase=fagiless(d,c,flate,agimill(int(d(101)))/flate)
+      end
+
+c Federal AGI after taking off dollars of ordinary income, with the
+c change that makes in taxable Social Security.
+      double precision function fagiless(d,c,flate,off)
+      implicit double precision(a-h,o-z)
+      dimension d(255),c(255)
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       iyear=int(d(101))
       i49=int(extnd(49))
-      off=agimill(iyear)/flate
-      fagibase=c(2)-off
+      fagiless=c(2)-off
       if(off.eq.0d0) return
 c tax01 overwrites c(152), so use law87's saved xlin9 in c(218)
 c for 1994-2023 and recover provisional income from c(2) in
@@ -859,13 +872,13 @@ c option 86 supplied MFS benefits.
       if(c(79).gt.0d0.and.c(227).eq.0d0) then
          ssa=c(84)
          if(iyear.le.1993) then
-            prov=max(0d0,fagibase-c(79)+.5d0*ssa-c(203))
+            prov=max(0d0,fagiless-c(79)+.5d0*ssa-c(203))
             ss=.5d0*min(ssa,prov)
          else
             if(iyear.le.2023) then
                prov=max(0d0,c(218)-off)
             else
-               prov=max(0d0,fagibase-c(79)+.5d0*ssa-c(203))
+               prov=max(0d0,fagiless-c(79)+.5d0*ssa-c(203))
             endif
             mstat=int(d(2))
             if(i49.eq.2) mstat=0
@@ -873,8 +886,73 @@ c option 86 supplied MFS benefits.
             ss=min(.85d0*ssa,.5d0*min(prov,span,ssa)
      &         +.85d0*max(0d0,prov-span))
          endif
-         fagibase=fagibase+(ss-c(79))
+         fagiless=fagiless+(ss-c(79))
       endif
+      end
+
+c What to add to d(68)+d(70) to get the net gain in exact cents. A
+c gain of $1,200,000,000.12 less a loss of $1,200,000,000 computes to
+c $.1199998856. A net that isn't in whole cents stays as it is.
+      double precision function gainfix(d)
+      implicit double precision(a-h,o-z)
+      dimension d(255)
+      gain=d(68)+d(70)
+      gainfix=anint(100d0*gain)/100d0-gain
+      if(abs(gainfix).gt.4d0*epsilon(1d0)*(abs(d(68))+abs(d(70))))
+     &   gainfix=0d0
+      end
+
+c After gainfix, only the other amounts need an allowance.
+c Go straight to the form unit, even just below a half dollar.
+      double precision function gainround(y,d)
+      implicit double precision(a-h,o-z)
+      logical isexe,agevars,depvars,ispuf
+      dimension d(255)
+      common/comexe/isexe,agevars,depvars,ispuf
+      common/xcom/x(55)
+      common /psubr/ dummy(13),extnd(0:100)
+      scale=100d0
+      if(int(extnd(88)).gt.0) scale=1d0
+      upper=rndup(y)
+      size=abs(d(68))+abs(d(70))
+      gain=d(68)+d(70)
+      if(.not.ispuf.and.abs(anint(100d0*gain)/100d0-gain)
+     &   .le.4d0*epsilon(1d0)*size) then
+         other=sum(abs(x(11:14)))+sum(abs(x(17:21)))
+     &      +sum(abs(x(28:32)))+abs(x(35))+abs(x(36))
+     &      +abs(x(53))+abs(x(54))
+         upper=min(upper,y+4d0*epsilon(1d0)*max(abs(y),other))
+      endif
+      gainround=anint(scale*upper)/scale
+      end
+
+c Before 1987 only part of a gain is in federal AGI.
+      double precision function fagiround(d,c,clean,benefit)
+      implicit double precision(a-h,o-z)
+      dimension d(255),c(255)
+      common /psubr/ dummy(13),extnd(0:100)
+      iyear=int(d(101))
+      if(iyear.lt.1987) then
+         clean=cleanfagi(d,c)
+         benefit=c(79)
+         if(int(extnd(88)).gt.0) then
+            fagiround=wdollar(clean,d)
+         else
+            fagiround=wcent(clean,d)
+         endif
+         return
+      endif
+c A net loss over the limit and gains that option 49 leaves out
+c aren't in AGI.
+      fix=0d0
+      i49=int(extnd(49))
+      if(i49.ne.68.and.i49.ne.70.and.
+     &   d(68)+d(70).gt.-filing(int(d(2)),3000.,3000.,3000.,1500.))
+     &   fix=gainfix(d)
+      off=agimill(iyear)-fix
+      clean=fagiless(d,c,1d0,off)
+      benefit=c(79)+(clean-(c(2)-off))
+      fagiround=gainround(clean,d)
       end
 
 c IRC 32(a). Earnings set the rising limit. Only the declining

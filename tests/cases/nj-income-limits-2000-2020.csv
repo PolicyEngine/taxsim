@@ -84,7 +84,7 @@ taxsimid,year,state,mstat,page,sage,depx,age1,age2,dividends,pwages,psemp,pbusin
 74,2012,31,1,66,0,0,0,0,0,100.01,1000.07,1899.92,42000,0,0,0,0,0,0,0,0,0,0,2
 75,2012,31,1,66,0,0,0,0,0,100.02,1000.07,1899.92,42000,0,0,0,0,0,0,0,0,0,0,2
 76,2021,31,1,66,0,1,5,0,0,100.01,1000.07,1899.92,42000,0,0,0,0,0,0,0,0,0,0,2
-# Rows 77-80: a loss in one category can't reduce another (N.J.S. 54A:5-2), so an S corporation loss of 5,000 leaves royalties of 5,000 in gross income, and a rental loss leaves S corporation income. Gross income 105,000, no exclusion: tax on 103,000 = 4,434.85.
+# Rows 77-80: a loss in one category can't reduce another (N.J.S. 54A:5-2), so an S corporation loss of 5,000 leaves royalties of 5,000 in gross income, and a rental loss leaves S corporation income. Rows 77-79: gross income 105,000, no exclusion, tax on 103,000 = 4,434.85.
 77,2012,31,1,66,0,0,0,0,0,85000,0,0,0,-5000,5000,15000,0,0,0,0,0,0,0,2
 78,2012,31,1,66,0,0,0,0,0,85000,0,0,0,5000,-5000,15000,0,0,0,0,0,0,0,2
 79,2012,31,1,66,0,0,0,0,0,85000,0,0,0,-5000,5000,15000,0,0,0,88,1,0,0,2

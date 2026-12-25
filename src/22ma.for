@@ -686,7 +686,7 @@ c can receive credits: No Tax Status or Limited Income Credit
 
 c Massachusetts AGI
       bankadd=min(d(14),bnkintded)
-      if(law.le.1995.and.law.ne.1978) then
+      if(law.le.1995) then
 c Both parts before deductions and exemptions, for every filing
 c status (1983 c. 233 s. 21, 1985 c. 593 s. 4). Part A is less up to
 c $1,000 of net capital loss (1973 c. 723 s. 2, 1986 c. 488 s. 27).
@@ -697,14 +697,11 @@ c Through 1988 binc has already lost deductions and exemptions.
 c The three parts after losses (1994 c. 195 s. 18). The order of the
 c losses doesn't change their sum.
         agi=max(0d0,binc)+max(0d0,divint+d(68)+gain)
-      else if(law.ge.1999) then
+      else
 c G.L. c. 62 s. 2(i). Floor Part B separately and add Schedules
 c B and D after losses but before excess exemptions.
         agi = rndup(max(0d0,binc+bankadd)
      &      +max(0d0,xl35)+dxl19)
-      else
-c Keep the reported 1978 amount apart from the income test.
-        agi = max(0d0,binc)+binc1+max(0d0,d(68)+d(70))+bankadd
       endif
 c no tax status determination and sales tax credit                              
       agi = max(0.d0,agi)        

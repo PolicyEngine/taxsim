@@ -34,6 +34,7 @@ c other values unchanged
       dimension ctc95(1995:2017),eicr(2008:2013),
      &chd18(2,6,3),chd22(2,7,3)                                       
       logical overcent,overlim,in
+      logical itemize
       double precision hcred,wcred,lcred                                        
       common/xcom/x(55)
       dimension caretab(2,3),ch95(4),chlow(4),chhigh(4),rt14(2014:last)
@@ -137,13 +138,28 @@ c D-400 line 6 and the Schedule S Social Security subtraction.
          call kyncagi(d,c,fedagi,exss,scale,ui)
          tol=64d0*epsilon(1d0)*(scale+abs(fedagi-exss))
       endif
+c Before 1989 NC omits benefits, including any marker effect.
+      if(law.le.1988) then
+         bump=agimill(int(d(101)))/stflate(d)
+         fedagi=fedagi-bump
+      endif
       agi=fedagi
       if(law.le.1988)agi=agi+ d(62)                                          
 c Social Security Benefits are not taxable in NC                                
       if(law.ge.1984)agi=agi-c(79)                                         
       if(law.le.1986) then                                                      
-        agi=agi+max(0.0d0,c(5)-c(6))+max(0.0d0,                       
-     &   d(12)-c(4))+ (d(82)-c(78))                             
+c Federal 1981 pooled interest and dividends, even under option 79.
+c With option 49 at 14, interest stays out of NC income: 1980's rule
+c restores dividends alone.
+        iexyr=int(d(101))
+        if(int(extnd(49)).eq.14) iexyr=1980
+c Remove the marker from both gross and taxable dividends.
+        grossmill=0d0
+        if(.not.ispuf.and.d(12).ne.0d0)
+     &     grossmill=.001d0/stflate(d)
+        restored=divexc(d,c,iexyr)-grossmill+bump
+        agi=agi+max(0.0d0,c(5)-c(6))+
+     &   max(0.0d0,restored)+(d(82)-c(78))
         if(law.ge.1983.and.law.le.1986)agi=agi+c(32)                       
       endif                                                                     
       if(law.ge.1989) then                                                      
@@ -162,9 +178,20 @@ c      must divide up income, deductions, etc
 c      before 1989, no joint filing allowed                                     
 c      itemized deductions somewhat different from federal deductions           
       if(law.le.1988) then                                                      
+c G.S. 105-141(b)(28): $200 per person in 1980-81, none if option 49
+c left the interest out. 1982 keeps $100, as its law wasn't read.
+        filers=1d0
+        if(mst.eq.2) filers=2d0
+        savint=0d0
+        if(law.eq.1982) savint=min(100d0,d(14)/filers)
+        if((law.eq.1980.or.law.eq.1981).and.int(extnd(49)).ne.14)
+     &     savint=min(200d0,d(14)/filers)
+c G.S. 105-147(11),(15) use income after the exclusion.
+        ag=max(0d0,agi)
+        if(law.le.1981) ag=max(0d0,agi-filers*savint)
 c no carryover contributions allowed                                            
-        ag = max(0.0d0,agi)                                                     
-        char = min((d(58)+d(59)),.15*ag)                                  
+        gifts=d(58)+d(59)
+        char=min(gifts,.15d0*ag)
         proper=d(51)+d(53)+d(56)                                       
         health=d(47)+d(48)+d(49)                                       
         casu = d(61)                                                         
@@ -186,8 +213,10 @@ c  information in these, assign arbitrary fraction.
          yw = agi - yh                                                          
 c  interest exclusion                                                           
           if(law.ge.1980.and.law.le.1982) then                                  
-            yh=max(0.0d0,yh-min(100.0d0,d(14)/2))                            
-            yw=max(0.0d0,yw-min(100.0d0,d(14)/2))                            
+            yh=max(0.0d0,yh-savint)
+            yw=max(0.0d0,yw-savint)
+c Report the same net income used for the gift limit.
+            if(law.le.1981) agi=ag
           endif                                                                 
 c  have to figure deductions and exemptions separately                          
           xh=.5*xitded                                                          
@@ -227,7 +256,13 @@ c  also divided dependent exemptions
             stw=min(.1*yw,550.0d0)                                              
           endif                                                                 
 c  husband and wife required to deduct the same way                             
-          if((xh+xw).gt.(sth+stw))then                                          
+c Compare totals once. A tie keeps both standard deductions.
+          if(int(extnd(88)).gt.0) then
+             itemize=wdollar(xitded,d).gt.wdollar(sth+stw,d)
+          else
+             itemize=overcent(xitded,sth+stw)
+          endif
+          if(itemize)then
             dedh=xh                                                             
             dedw=xw                                                             
           else                                                                  
@@ -241,8 +276,8 @@ c  husband and wife required to deduct the same way
           taxinc = taxyh+taxyw                                                  
           statax = staxh + staxw                                                
        else                                                                     
-          if(law.ge.1980.and.law.le.1982) agi=(max(0.0d0,                       
-     &                             agi-min(100.0d0,d(14))))                  
+          if(law.ge.1980.and.law.le.1982)
+     &       agi=max(0.0d0,agi-savint)
           if(law.le.1979) then                                                  
             stded=min(.1*max(0.0d0,agi),500.0d0)                                
           else                                                                  
@@ -547,20 +582,14 @@ c Credits
 c first credit to be taken, low income credit through 1988.                     
       if(law.ge.1986.and.law.le.1988) then                                      
         if(mst.ne.2)then                                                        
-          if(agi.le.5000)lcred=25.                                              
-          if(agi.le.10000.and.agi.gt.5000.)lcred=20.                            
-          if(agi.le.15000.and.agi.gt.10000.)lcred=15.                           
+          lcred=nclow(agi)
           statax=max(statax-lcred,0.0d0)                                        
           credit = credit + lcred                                               
         else if(mst.eq.2)then                                                   
-          if(yh.le.5000)hcred=25.                                               
-          if(yh.le.10000.and.yh.gt.5000.)hcred=20.                              
-          if(yh.le.15000.and.yh.gt.10000.)hcred=15.                             
+          hcred=nclow(yh)
           staxh=max(staxh-hcred,0.0d0)                                          
           credit = credit + hcred                                               
-          if(yw.le.5000)wcred=25.                                               
-          if(yw.le.10000.and.yw.gt.5000.)wcred=20.                              
-          if(yw.le.15000.and.yw.gt.10000.)wcred=15.                             
+          wcred=nclow(yw)
           staxw=max(staxw-wcred,0.0d0)                                          
           credit = credit + wcred                                               
         endif                                                                   
@@ -683,7 +712,23 @@ c new in  2014 -- no longer State Earned Income Tax Credit
       statax = statax - earncr                                                  
       credit = credit + earncr      
       return                                                                    
-      end                                                                       
+      contains
+
+c Each spouse uses the same inclusive low-income credit bands.
+      double precision function nclow(income)
+      double precision income,tested
+      if(int(extnd(88)).gt.0) then
+         tested=wdollar(income,d)
+      else
+         tested=wcent(income,d)
+      endif
+      nclow=0d0
+      if(tested.le.15000d0) nclow=15d0
+      if(tested.le.10000d0) nclow=20d0
+      if(tested.le.5000d0) nclow=25d0
+      end function nclow
+      end subroutine nctax77
+
       subroutine nctax22(d,c,statax,law)
 c 2024 rt14 from str 8nov2023 page9
 c other values unchanged                                  

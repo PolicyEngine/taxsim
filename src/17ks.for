@@ -530,12 +530,12 @@ c            if(pcred.lt.5.) pcred=0.
 c Remove the rate dividend before rounding household income.
          rawhy=d(159)-armill(d)
          hycent=wcent(rawhy,d)
-c K.S.A. 79-4502(a) doesn't count losses, one spouse's against
-c the other's included. hycent stays as it is for the food
-c refund below.
-         rawhy=rawhy+max(0d0,d(216)-d(17))+max(0d0,-d(216))
-     &        +max(0d0,-d(79))+sum(max(0d0,d(211:215)))
-     &        -max(0d0,sum(d(211:215)))
+c K.S.A. 79-4502(a) started from adjusted gross income, so losses
+c count as far as AGI takes them. 1997 Session Laws, ch. 41,
+c sec. 15 left them out only for claims from October 16, 1997.
+c The department also counted the EIC. hycent stays as it is for
+c the food refund below.
+         rawhy=cleanfagi(d,c)-d(22)-c(79)+d(91)+d(41)+c(59)
          hhy=wcent(rawhy,d)
          if(int(extnd(88)).gt.0) hhy=wdollar(rawhy,d)
 c Option 49 at 51 leaves the property tax out here too.
@@ -554,7 +554,8 @@ c 1997 Session Laws, ch. 41, sec. 17 prints the 1979-96 schedule.
          else
             claw=130d0+.045d0*(hhy-7000d0)
          endif
-         pcred=max(0d0,min(600d0,pr1)-claw)
+c No refund with more than $17,200 of household income.
+         if(hhy.le.17200d0) pcred=max(0d0,min(600d0,pr1)-claw)
 c Send half cents up at output without losing the rate slope.
          if(pcred.gt.0d0) pcred=rndup(pcred)
       else if(in(law,1997,2004)) then

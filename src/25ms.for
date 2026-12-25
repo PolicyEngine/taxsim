@@ -11,9 +11,10 @@ c guessed xmp,old,aif13
       common/mrhc/mrh
       common/msoption/saved49
       common/times/zitem,ptax,txrate,h                                          
-      common/xcom/x(55)
-      common/dindiv/raw(255)
+      common/xcom/xin(55)
+      common/dindiv/rawin(255)
       common/mtrstep/fdiff,mtr
+      dimension x(55),raw(255),islot(8),icol(8)
       dimension d(255),c(255)                            
 c All updates from instructions               
       dimension xmp(1977:last,2),old(1977:last),dep(1977:last)                  
@@ -22,7 +23,9 @@ c All updates from instructions
       dimension tab20(2,4),tab21(2,4),tab22(2,3),tab23(2,2,2023:2024)                                
       dimension tab25(2,2,2025:last)
       integer sep                                                               
-      logical in,fix,overcent,adjust,repair,sefix
+      logical in,fix,overcent,adjust,repair,sefix,leftout
+      data islot/68,70,20,91,82,51,66,56/
+      data icol/15,16,19,20,21,24,25,27/
       data aif92/                                                               
      &        1.0d0,  1.0525d0, 1.0845d0, 1.118d0 , 1.147d0 , 1.1795d0,         
      &      1.212d0,  1.2450d0, 1.2660d0, 1.2895d0, 1.3295d0, 1.3730d0,         
@@ -72,14 +75,22 @@ c Section 164(f) first applied in federal year 1990.
       if(in(iyr,2011,2012)) halfse=c(214)
 c Notice 80-19-001 allows current losses without the federal cap.
       agi=c(2)-c(226)+divexc(d,c,law)+halfse
+c The inputs still hold the amount that option 49 leaves out.
+      raw=rawin
+      x=xin
+      i49=int(saved49)
+      if(leftout(i49)) then
+         raw(i49)=0d0
+         x(pack(icol,islot.eq.i49))=0d0
+         if(i49.eq.82) x(35:36)=0d0
+      endif
 c Returns to correct. Decide from the inputs, which a marginal rate
-c run leaves alone, so both runs decide the same way. With option 49
-c the state can't tell what the federal return left out. The law
+c run leaves alone, so both runs decide the same way. The law
 c that taxed benefits and unemployment pay hasn't been read for the
 c early years. Dependents get no standard deduction through 1979 and
 c no pension exclusion through 1993. There one fault can offset
 c another, except that the law of 1981 counted too much interest.
-      fix=repair.and.int(saved49).eq.0
+      fix=repair.and.(i49.eq.0.or.leftout(i49))
       if(law.le.1983.and.law.ne.iyr.and.max(x(21),x(35)+x(36))
      &   .gt.0d0) fix=.false.
       if(law.ne.1981) then
@@ -91,7 +102,7 @@ c another, except that the law of 1981 counted too much interest.
 c raw has the gifts even when tcalc hides them from a federal
 c standard deduction. Take out the step of a marginal rate run.
         gifts=sum(raw(58:60))
-        if(in(mtr,58,60)) gifts=gifts-fdiff
+        if(in(mtr,58,60).and.mtr.ne.i49) gifts=gifts-fdiff
 c The federal standard deduction hides expenses. Option 51 can set
 c it, and it can save the minimum tax on large untaxed gains.
         if(iyr.lt.1977.or.int(extnd(51)).eq.1) fix=.false.
@@ -394,7 +405,7 @@ c All updates from instructions
       dimension tab22(2,3),tab23(2,2,2023:2024)                                
       dimension tab25(2,2,2025:last)
       integer sep                                                               
-      logical in,overcent,sefix
+      logical in,overcent,sefix,leftout,known
     
 
       data tab22/  5000.0d0, 0.0d0, 10000.d0, 4.0d0, 1.e20, 5.0d0/              
@@ -412,8 +423,9 @@ c AGI
 c Form 80-105 takes the full current loss (Notice 80-19-001).
       agi=c(2)-c(226)+divexc(d,c,law)-d(22)-d(20)-d(72)-c(79)
       iyr=int(d(101))
+      known=int(saved49).eq.0.or.leftout(int(saved49))
 c In 1981 federal AGI left out interest and dividends together.
-      if(iyr.eq.1981.and.int(saved49).eq.0)
+      if(iyr.eq.1981.and.known)
      &   agi=agi+d(14)-eicdiv()/stflate(d)
 c Mississippi allows half even if federal AGI predates 164(f).
 c Leave the offsetting two-earner deduction unresolved.
@@ -422,7 +434,7 @@ c Leave the offsetting two-earner deduction unresolved.
      &   sefix=.false.
       if(sefix) then
          agi=agi-.5d0*c(175)
-         if(iyr.ne.1981.or.int(saved49).ne.0)
+         if(iyr.ne.1981.or..not.known)
      &      agi=agi-eicdiv()/stflate(d)
       endif
 c Option 79 can pair 2020's line 10b gift with a later state year.
@@ -436,8 +448,7 @@ c Option 79 can pair a 2011-12 federal return with the 50% limit.
 c A 1981 federal return taxes only part of unemployment pay.
       d82=d(82)
       d180=d(180)
-      if(int(d(101)).eq.1981.and.int(saved49).eq.0.and.
-     &   d82.gt.0d0) then
+      if(int(d(101)).eq.1981.and.known.and.d82.gt.0d0) then
          d(82)=c(78)
          d(180)=d180*c(78)/d82
       endif

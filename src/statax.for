@@ -7,6 +7,9 @@ c subroutine calls appropirate state routine based on d(6)
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)                      
       common/calc/s(25)
       common/data51/d51
+      common/kept49/paybase(9)
+      common/cficachg/foasdi,femtx
+      dimension pay(255)
       dimension d(255),c(255)                                           
       dimension ds(255),coms(255)                                               
 c DO NOT FORGET TO UPDATE parameter(lastat) EVERY YEAR                     
@@ -41,12 +44,26 @@ c State credits use property tax in the same year's dollars as
 c income and rent, even on the federal standard deduction trial.
       saved51=d51
       ds=d
+c keptpay gives these to a state's own federal pass.
+      paybase=d([11,17,85,86,211,212,214,215,216])
       call omit49(ds)
-c Montana counts original household income for its credit.
-      if(id.eq.27) ds(159)=d(159)
       s(1)=ds(159)
       s(2)=ds(160)
       coms=c
+c The federal pass kept omitted earnings for payroll tax. Credits
+c and limits that depend on earnings must not count them. Michigan
+c reads them only to check the deduction for half of SE tax.
+      if(id.ne.23.and.
+     &   any(int(extnd(49)).eq.[11,17,211,212,214,215])) then
+         pay=c
+         soasdi=foasdi
+         semtx=femtx
+         call sstax(ds,pay,int(d(101)))
+         foasdi=soasdi
+         femtx=semtx
+         coms(205:206)=pay(205:206)
+         coms(211:212)=pay(211:212)
+      endif
       if(id.eq.50) call wischedi(ds,coms)
       if(lawyr.gt.lastat) then 
          d51=d51/flate

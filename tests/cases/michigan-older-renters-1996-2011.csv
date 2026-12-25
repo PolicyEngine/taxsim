@@ -171,7 +171,7 @@ taxsimid,year,state,mstat,page,sage,pwages,pensions,gssi,rentpaid,proptax,idtl,d
 # 1995 keeps only max(0,7000 - 8000).
 139,1995,23,1,70,0,0,20000,0,7000,0,2,0,0,0,0,0,0,0,0,0,0,0
 140,1995,23,1,70,0,0,20000,0,7000,0,2,0,0,0,0,88,1,0,0,0,0,0
-# Slot 12 excluded federally still counts here: 19000 + 1000 = 20000, credit 700.
+# Option 49 leaves the dividends out here too: 1400 - .035 * 19000 = 735.
 141,2008,23,1,70,0,0,19000,0,7000,0,2,0,0,0,1000,49,12,0,0,0,0,0
 142,2008,23,1,70,0,0,19000,0,7000,0,2,0,0,0,1000,88,1,49,12,0,0,0
 # 2007 federal, 2008 Michigan: 1400 - 700 = 700.

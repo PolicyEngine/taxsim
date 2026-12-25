@@ -229,7 +229,11 @@ c for years past LASTYR, use LASTYR and deflate data
 c Alaska, Delaware, Montana, New Hampshire and Oregon have no state
 c sales tax. Their coefficients are zero, and exp(0) would be $1.
       if(x(1,is,iy).eq.0d0.and.x(2,is,iy).eq.0d0) return
-      hy = comnew(2)+data(91)-comnew(79)+data(41)                               
+c Option 49 leaves benefits or transfers out here as well.
+      hy = comnew(2)
+      if(int(extnd(49)).ne.91) hy=hy+data(91)
+      hy = hy-comnew(79)
+      if(int(extnd(49)).ne.41) hy=hy+data(41)
       dhy = (xndxa(iy)/xndxa(lawyr))*hy                                         
       if(hy.gt.0.and.data(7)+data(8).gt.0.) then                                
         saletx = exp(x(1,is,iy)+x(2,is,iy)*log(dhy)+                            

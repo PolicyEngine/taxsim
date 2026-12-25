@@ -89,6 +89,9 @@ c d(3) preserves separate status even with dependents.
       mst=int(q(2))
       wide=mst.eq.2.or.mst.eq.4.or.mst.eq.5.or.mst.eq.7
       call nlaw(q,iy)
+c nlaw puts back the amount that option 49 leaves out.
+      call omit49(q)
+      if(int(extnd(49)).eq.12) q(12)=0d0
       s=0d0
       s(1)=q(159)
       s(2)=q(160)

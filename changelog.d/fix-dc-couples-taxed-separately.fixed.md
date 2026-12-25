@@ -1,0 +1,1 @@
+D.C. now keeps taxable Social Security out of each spouse’s income when comparing joint and separate tax on one return. Through 2017, each spouse keeps their own personal and age exemptions in that comparison.

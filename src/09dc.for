@@ -423,18 +423,22 @@ c  Taxable Income
          cc=c
          ownh=0d0
          ownw=0d0
+c Calculation J, line d. Leave benefits out of both columns
+c when they have already come out of District income.
+         if(law.ge.1984) cc(79)=0d0
          if(law.eq.2004.or.law.eq.2007) then
-c D-40 Schedule S, Calculation J. Other years keep the older split.
-c Line d: agi already leaves out taxable benefits, so splitagi must
-c not add them to the older spouse's column.
-            cc(79)=0d0
 c Federal AGI had no self-employment tax deduction before 1990.
             if(int(d(101)).lt.1990) cc(209:210)=0d0
+         endif
+         if(exemp.gt.0d0.or.c(79).gt.0d0.or.law.eq.2004.or.
+     &      law.eq.2007) then
 c nlaw restored option 49's input. agi doesn't have it.
             i49=int(extnd(49))
             if(any(i49.eq.[17,20,72,211,212,214,215])) v(i49)=0d0
             if(i49.eq.11) v(85:86)=0d0
             if(i49.eq.17) v(216)=0d0
+         endif
+         if(law.eq.2004.or.law.eq.2007) then
 c With option 79 the federal year can exclude some unemployment.
 c Give each spouse the taxable part.
 c Through 1986 the federal exclusion applies to the household.
@@ -449,6 +453,10 @@ c Prorate by receipts. Without sui, splitagi halves the total.
                v(180)=min(v(180),c(78))
             endif
             v(82)=c(78)
+         endif
+         if(exemp.gt.0d0) then
+c Apply any phaseout to each exemption in the same proportion.
+            amnt=exemp/(d(7)+d(8)+d(9)+d(10))
 c Line g: each spouse's own exemptions, with the one for age 65.
 c The form doesn't say whose the dependents' are. They stay with
 c the deduction, which line f lets the couple share as they like.
@@ -884,6 +892,7 @@ c guessed bbrack,xmp
       logical in,dcelc
       common/mrhc/mrh
       common/xcom/xa(55)
+      dimension cc(255),v(255)
       dimension d(255),c(255),tab22(2,7)                                                    
       dimension bbrack(3,2024:last),zbrmin(2024:last)                           
       integer dx2,sep                                                           
@@ -976,15 +985,20 @@ c  Taxable Income
       if(mst.eq.2.and.agi.gt.0) then                                            
          pui=d(82)-d(180)
          sui=d(180)
-         call splitagi(c(2),0d0,0d0,d,c,agih,agiw)
+c Line d removes each spouse's taxable benefits, at any age.
+         cc=c
+         cc(79)=0d0
+         v=d
+c Keep inputs omitted from federal income out of the split.
+         if(c(79).gt.0d0) then
+            i49=int(extnd(49))
+            if(any(i49.eq.[17,20,72,211,212,214,215])) v(i49)=0d0
+            if(i49.eq.11) v(85:86)=0d0
+            if(i49.eq.17) v(216)=0d0
+         endif
+         call splitagi(c(2)-c(79),0d0,0d0,v,cc,agih,agiw)
          agih=agih-xa(35)
          agiw=agiw-xa(36)
-         if(d(205).ge.62.and.d(206).lt.62) agih=agih-c(79)
-         if(d(206).ge.62.and.d(205).lt.62) agiw=agiw-c(79)
-         if(d(205).ge.62.and.d(206).ge.62) then 
-             agih=agih-c(79)/2
-             agiw=agiw-c(79)/2
-         endif
          dedex=deduc+exemp
          dedexh=min(agih,.5*dedex)
          dedexw=min(agiw,.5*dedex)

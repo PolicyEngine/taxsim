@@ -228,11 +228,13 @@ c Option 49 left its input out of agi, but d still holds it.
                earns=earns-d(i49)
             endif
             yh=max(earnp,earns)+.5d0*(agi-earnp-earns)
-            yh=min(agi,yh)
+c Each spouse is taxed alone. A loss stays with its owner.
+            yh=min(agi-min(0d0,earnp,earns),yh)
          else
             yh = min(agi,max(d(85),d(86)) + (agi-d(11))/2.)
          endif
          yw = agi - yh                                                          
+         if(law.ge.1980) yw=max(0d0,yw)
 c  interest exclusion                                                           
           if(law.ge.1980.and.law.le.1982) then                                  
             yh=max(0.0d0,yh-savint)

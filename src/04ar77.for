@@ -1,4 +1,4 @@
-      subroutine artax77(d,c,statax,law,spec65,giveup)
+      subroutine artax77(d,c,statax,law,spec65,giveup,lone)
       implicit double precision (A-H,O-Z)                                       
       parameter(last=2022,las=1)
       logical in
@@ -258,7 +258,7 @@ c marginal pass agree.
      &   (.not.uisplit.or.x(21).gt.x(35)+x(36)+.005d0)) older=.true.
       if(mst.eq.2.and.in(law,1998,2002).and.other.ne.0d0) older=.true.
       nonp=other.ne.0d0
-      if(giveup.and.older) return
+      if((giveup.or.lone.gt.0).and.older) return
       ided = int(d(4))                                                       
 c A rejected federal request must not force the itemizer rate
 c table when Arkansas actually uses its standard deduction.
@@ -333,6 +333,8 @@ c before 1998 (see older).
          if(mst.eq.2.and.law.ge.1998.and..not.older) then
             penh=min(pent,6000d0)
             penw=min(pens,6000d0)
+            if(lone.eq.1) penw=0d0
+            if(lone.eq.2) penh=0d0
             penexc=penh+penw
          endif
          agi=agi-penexc
@@ -1503,6 +1505,10 @@ c addcrd extended to singles in 2022
       credit=chcr+gcred+relief+addcrd
       if(spec65) then 
         exemp=d(9)*pcr(law)
+        credit=credit+exemp
+      elseif(lone.gt.0.and.d(207-lone).ge.65) then
+c The credit is for the spouse who doesn't claim the exemption.
+        exemp=pcr(law)
         credit=credit+exemp
       else
         exemp=0.d0

@@ -19,6 +19,9 @@ c income limit. Why is pmax(2,*) not used?
      &rcred,refcrd,taxinh,taxinw,stath,statw
       double precision foodcr,foody,fuelcr,minex,itc                            
       integer ym,dm,sep                                                         
+      dimension fd(255),saved(255)
+      common/newshr/fed(255)
+      common/cficachg/foasdi,femtx
       logical in,eldt55,eldt65,elds55,elds65
       logical isexe,agevars,depvars,ispuf
       common/comexe/isexe,agevars,depvars,ispuf
@@ -487,8 +490,6 @@ c        stref = 800d0
       endif                                                                     
       if(stref.gt.0d0) strbt=stref*ncotabor(d,c,law,taxinc,altax)
 
-c 1999-2001 Colorado Child Tax Credit                                           
-c child credit only for children under age 5                                    
       ctc = 0.                                                                
 
 c Colorado Child Care Credit 1996+ refundable                                   
@@ -505,13 +506,61 @@ c Colorado Child Care Credit 1996+ refundable
       if(law.eq.1996.or.law.eq.1997) then                        
         agix=bandtop(agix,cleanfagi(d,c),ch96(1,3),.01d0,d)
         chcr=chcare*tablki(ch96,4,agix,d)
-      elseif(law.eq.1998) then                                                  
-         chcr = .5*chcare                                                       
-      elseif(law.eq.1999) then                                                  
-         chcr = chcare* tablki(ch99,2,agix,d)                                
-      elseif(law.ge.2000.and.law.le.2001) then                                  
-         chcr = max(0.0d0,chcare*tablki(ch00,2,agix,d))
-         ctc=300*numlt(6,d)          
+      elseif(in(law,1998,2001)) then
+         n6=numlt(6,d)
+         ifedyr=int(d(101))
+c Keep prior treatment when no tax remains for the federal CTC.
+         if(n6.gt.0.and.ifedyr.ge.1998.and.c(81).le.0d0.and.
+     &      (c(52).le.c(53)+d(34).or.c(93).gt.0d0)) then
+            if(law.eq.1998) then
+               chcr=.5d0*chcare
+            elseif(law.eq.1999) then
+               chcr=chcare*tablki(ch99,2,agix,d)
+            else
+               chcr=max(0d0,chcare*tablki(ch00,2,agix,d))
+               ctc=300d0*n6
+            endif
+         else
+c SB 98-158 and HB 00-1351 exclude AGI starting at 60001
+c and 64001. Federal care already reflects earnings and tax.
+            agix=wcent(cleanfagi(d,c),d)
+            chcare=c(53)
+            if(ifedyr.le.1986) chcare=c(176)
+            if(ifedyr.lt.1998.or.c(81).le.0d0) n6=0
+c Do not make itemizing worthwhile solely by creating
+c federal tax where the standard deduction left none.
+            if(law.lt.2000.and.n6.gt.0.and.d(4).eq.-1d0.and.
+     &         int(extnd(51)).eq.0.and.c(24).lt.c(177).and.
+     &         200d0*n6.gt..5d0*chcare) then
+               saved=fed
+               soasdi=foasdi
+               semtx=femtx
+               fd=d
+               fd(4)=-2d0
+               call nlaw(fd,ifedyr)
+c An itemizer already ahead on care alone can claim both.
+               stdtax=fed(1)+rt*max(0d0,fed(29)-refund)
+     &                -.5d0*fed(53)
+               if(fed(81).le.0d0.and.fed(52).le.fed(53)+fd(34)
+     &            .and.c(1)+statax-.5d0*chcare.ge.stdtax) n6=0
+               foasdi=soasdi
+               femtx=semtx
+               fed=saved
+            endif
+            if(agix.lt.60001d0) then
+               ctc=200d0*n6
+               chcr=max(0d0,.5d0*chcare-ctc)
+c Each portion has its own offset and zero floor.
+               if(law.ge.2000.and.chcare.gt.0d0) then
+                  ctc=ctc+100d0*n6
+                  chcr=chcr+max(0d0,.2d0*chcare-100d0*n6)
+               endif
+            elseif(law.ge.2000.and.agix.lt.64001d0.and.
+     &             chcare.gt.0d0) then
+               ctc=300d0*n6
+               chcr=max(0d0,.7d0*chcare-ctc)
+            endif
+         endif
       elseif(in(law,2002,2010)) then
 c Form 104CR: "Round all dollar amounts to the nearest dollar".
          agix=bandtop(agix,cleanfagi(d,c),ch96(1,3),1d0,d)

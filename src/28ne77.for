@@ -837,10 +837,10 @@ c loses $1 for every $33 1/3 of excess instead of every $10.
          exemp = 0.                                                              
          if(law.ge.1987.and.law.le.1992) exemp = c(68)*xmp(law)
          taxinc=max(0.0d0,agi - exemp - deduc)
-c The schedule and the marginal cent use cents in both modes.
-c Round before doubling a separate filer's income.
+c The additional tax tests income in cents in both modes. Round
+c before doubling a separate filer's income. Taxable income stays
+c unrounded: a rounded one distorts the marginal rate.
          if(published) then
-            taxinc=wcent(taxinc,d)
             fagi=wcent(fagi,d)
          endif
          if(law.le.1992) then                                                    

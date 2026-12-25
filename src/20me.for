@@ -373,6 +373,9 @@ c out of AGI don't, and a net capital loss counts up to its limit.
 c Business losses and the two-earner deduction lower AGI too.
         divtax=c(4)
         if(int(d(101)).ge.1987) divtax=max(0d0,c(4)-.001d0)
+c In federal 1981 c(4) also holds the interest that d(159) counts.
+        if(int(d(101)).eq.1981.and.int(extnd(49)).ne.14)
+     &    divtax=c(4)-d(14)
         if(law.eq.1981)
      &    divtax=max(0d0,d(12)-.001d0-100d0*max(1d0,d(7)))
         hy=d(159)-d(12)+divtax+max(0d0,d(21))+min(0d0,c(6))

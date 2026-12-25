@@ -30,7 +30,7 @@ taxsimid,year,state,mstat,page,sage,depx,age1,age2,age3,pwages,swages,ltcg,mortg
 17,2019,12,5,40,0,1,10,0,0,15000,0,0,5000,0,0,0,2,88,1,79,-40,0
 # Row 18: the federal limit of 10000 on state taxes isn't in the 2000 law: 90000-1040-(12000+T) = 76960-T: T = 2952+.0875*(36960-T) = 5688.28.
 18,2018,12,1,45,0,0,0,0,0,90000,0,0,0,12000,0,0,2,88,1,79,-18,0
-# Control: 2012 is unchanged. #1014 has the right amount, 2975.38.
+# 2012: (2265.60 + .079*(47960-36000))/1.079 = 2975.38.
 19,2012,12,1,40,0,0,0,0,0,50000,0,0,1000,0,0,0,2,0,0,0,0,0
 # Federal law through 1975 deducted child care. Hawaii doesn't, and gave a credit. Row 20: 20000-1500-T, joint: T = 580+.085*(8500-T)-.05*2000 = 1108.29.
 20,1974,12,5,40,0,1,10,0,0,20000,0,0,0,0,0,4800,2,88,1,79,4,0

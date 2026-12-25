@@ -174,7 +174,11 @@ c deduction election through 1988.
 c Hawaii N-11 compares state items with the state standard. HRS
 c 235-2.3 and 235-2.4 give the election Hawaii's own amounts, and
 c through 1981 Hawaii had its own (Rule 18-235-2.3(d)).
+c Keep the old federal tie choice if no expenses would be lost.
          items=.not.in(lawst,2008,2012)
+         if(in(lawyr+int(extnd(79)),2008,2012)) items=items.or.
+     &      any(d(51:61).ne.0d0).or.d(63).ne.0d0.or.
+     &      d(66).ne.0d0.or.(lawyr.le.1975.and.d(64).ne.0d0)
       case(13)
 c Compare Idaho expenses even on the federal standard trial.
          independent=idyears

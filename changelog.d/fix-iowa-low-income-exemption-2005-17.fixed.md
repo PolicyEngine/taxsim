@@ -1,1 +1,1 @@
-Iowa now limits single filers' tax to income above the low-income exemption from 2005 through 2017, with higher limits at age 65 starting in 2007. The exemption also limits minimum tax for eligible couples, heads of household and surviving spouses.
+Iowa 2005-17: apply the low-income exemption, with the higher limits at 65 from 2007; cap tax just above the limit for single people; count reportable Social Security; no minimum tax for exempt households.

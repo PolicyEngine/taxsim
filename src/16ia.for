@@ -497,8 +497,8 @@ c benefits with reportable benefits, even during the phase-out.
          else
             threshold=subtr
          endif
-         exlimit=max(0d0,wcent(exinc,d)-threshold)
-         exempt=exlimit.eq.0d0
+         exlimit=max(0d0,exinc-threshold)
+         exempt=wcent(exinc,d).le.threshold
       endif
 c Iowa AMT (Alternative Minimum Tax)
       alty=0d0
@@ -758,21 +758,13 @@ c Include minimum tax. Apply refundable credits after the cap.
          if(int(d(205)).ge.65) threshold = 24.d3
          statax = min(max(0.d0,xmodinc-threshold),statax)
       endif
-<<<<<<< 6ad3d83868f701919901b79fc914ffc02c456c52
 c Test Iowa income in cents before refundable credits. Leave out
 c the .001 dividend. Add the 2009 unemployment pay Iowa taxed.
-      if(statax.gt.0.and.law.ge.1992) then
+      if(.not.lowtest.and.statax.gt.0.and.law.ge.1992) then
          fedinc=cleanfagi(d,c)
          if(law.eq.2009) fedinc=fedinc+(d(82)-c(78))
          fedinc=wcent(fedinc,d)
          if(mst.eq.1.and.d(105).le.0d0.and.fedinc.le.exy(law,1))
-=======
-c Child care is refundable from 1990, the EIC from 2007.
-      if(law.ge.2007) statax = statax - earncr - chcr
-c low income have 0 tax 1992+   
-      if(.not.lowtest.and.statax.gt.0.and.law.ge.1992) then
-         if(mst.eq.1.and..not.dependent.and.c(2).le.exy(law,1))
->>>>>>> 049a8d03369f004116f7dc105dd0aab3a5661249
      &      statax=0d0
          if(mst.gt.1.and.fedinc.le.exy(law,2)) statax=0d0
       endif
@@ -780,9 +772,10 @@ c low income have 0 tax 1992+
 c Claimed dependents before 2018 keep the older test for now.
       if(statax.gt.0.and.in(law,1992,2017).and.d(105).gt.0d0.and.
      &   mst.eq.1.and.c(2).le.exy(law,1)) statax=0d0
-c So do people of 2009 whom the added pay puts over the limit. The
-c limits at 65 and the cap on tax just above the limit are missing.
-      if(statax.gt.0.and.law.eq.2009.and.d(82)-c(78).gt..005d0) then
+c So do separate filers and dependents of 2009 whom the added
+c pay puts over the limit.
+      if(.not.lowtest.and.statax.gt.0.and.law.eq.2009.and.
+     &   d(82)-c(78).gt..005d0) then
          if(mst.eq.1.and.c(2).le.exy(law,1)) statax=0d0
          if(mst.gt.1.and.c(2).le.exy(law,2)) statax=0d0
       endif

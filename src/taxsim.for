@@ -43,6 +43,9 @@ c Preserve the actual trial increment separately from the sum.
       data eicage/15*100.,50*18.,las*18/
       data ctcage/38*0.,23*17.,18.,3*17.,las*17/
       data lastrec,iend/2*.false./
+c A few lost bits can hide a half cent in the CSV. Limit the
+c allowance when large gains and losses cancel in the return.
+      orprint(y)=min(rndup(y),y+2d0*epsilon(y)*abs(y))
 c 5 page 9 dep17 13 dividends 17 otherprop 21 ui 25 otheritem
 c 29 pbusinc 33 idtl 37 dep6 41 opt2 45 age2 49 age7 53 psemp
 
@@ -459,6 +462,27 @@ c d holds the base pass. Compare unrounded payroll components.
          srate = twn(srate,-99.d0,999.d0)
          frate = twn(frate,-99.d0,999.d0)
          if(isexe) then
+c Clean the saved Oregon return after the marginal passes.
+c The federal amounts here are still in nominal dollars.
+           if(istate.eq.38.and.lawyr+int(extnd(79)).ge.2008) then
+              base=fagibase(data,d,1d0)
+              bump=d(2)-base
+              d(2)=orprint(base)
+              d(29)=orprint(max(0d0,d(29)-bump))
+              d(69)=orprint(max(0d0,d(69)-bump))
+              t(3)=orprint(t(3))
+              t(7)=orprint(t(7))
+c Without the mill, restore half-cent ties before formatting.
+              if(npass.gt.0.and.fdiff.ne.0d0) then
+c Subtracting two nearly equal taxes loses digits in the rate.
+                 tol=epsilon(sold)*max(abs(sold),abs(snew))
+                 srate=sign(abs(srate)+min(1d-6,
+     &              400d0*tol/abs(fdiff)),srate)
+              endif
+              sold=rndup(sold)
+              t(13)=rndup(t(13))
+              d(24)=rndup(d(24))
+           endif
            call out
      &   (mtr,idtl,x,size(x),fold,sold,fica,frate,srate,ficar,data)
          else

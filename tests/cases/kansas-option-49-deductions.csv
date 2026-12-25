@@ -1,0 +1,10 @@
+taxsimid,year,state,mstat,page,pwages,gssi,proptax,mortgage,idtl,opt1,opt1v,opt2,opt2v
+# Option 49 leaves an item out of the federal return, and Kansas leaves it out too. Each return owes what the same return without the item owes.
+# 2022: 75000 of federal income is the limit for taxing benefits, so 49500 is Kansas income. 49500 - 3500 - 2250 = 43750: 1252.50 + 5.7% x 13750 = 2036.25.
+1,2022,17,1,60,49500,30000,0,25000,2,49,56,0,0
+2,2022,17,1,60,49500,30000,0,0,2,0,0,0,0
+3,2022,17,1,60,49500,30000,0,25000,2,49,56,88,1
+4,2022,17,1,60,49500,30000,9000,0,2,49,51,0,0
+5,2022,17,1,60,49500,30000,9000,0,2,49,51,88,1
+6,2024,17,1,60,60000,0,0,25000,2,49,56,0,0
+7,2024,17,1,60,60000,0,0,0,2,0,0,0,0

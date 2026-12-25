@@ -248,7 +248,11 @@ c lowest bracket. From 1983 the HOH tables price it above.
      &   mst.eq.2.or.mst.eq.5) then
          units=d(8)
          if(law.ge.1980) units=units+d(9)+d(10)
-         statax=max(0d0,statax-.02d0*xmpd(law)*units)
+c From 2003 a separate filer's 2% bracket holds eight units. The
+c rest comes off the 4% bracket (IT-540B worksheet, line G).
+         past=0d0
+         if(law.ge.2003.and.sep.eq.2) past=max(0d0,units-8d0)
+         statax=max(0d0,statax-.02d0*xmpd(law)*(units+past))
       endif
 c Keep continuous marginal rates on the smoothed worksheet.
       if(period.and..not.form) taxinc=wcent(taxinc,d)

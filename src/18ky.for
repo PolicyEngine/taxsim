@@ -17,7 +17,7 @@ c adjustment retire just extended as is.
       common/uisplitc/uisplit
       common/newshr/comnew(255)
       dimension dd(255),cc(255),past(255)
-      logical in,uisplit,stepfam,cleanagi,samecode,later
+      logical in,uisplit,stepfam,cleanagi,samecode,later,kyui
       integer poverty(2,2005:2015),band(10)
       dimension gap1(2,11),gap2(2,11),gap3(2,11)                                
       dimension ch(1982:1986,2),ded(1977:last),retire(1995:last,2)
@@ -231,17 +231,6 @@ c Use other income in a slot option 49 will keep.
          call nlaw(past,iyr)
          comnew([30,53,215])=c([30,53,215])
          c=comnew
-c Kentucky 1982-85 used the federal code of December 31, 1981,
-c before Public Law 97-248, section 611, lowered these limits.
-         if(in(law,1982,1985).and.past(82).gt.0d0) then
-            uitop=20000d0
-            if(int(d(2)).eq.2) uitop=25000d0
-            if(int(d(2)).eq.6) uitop=0d0
-            uiky=c(2)-c(78)-c(79)+c(32)+past(82)-uitop
-            uiky=min(past(82),.5d0*max(0d0,uiky))
-            c(2)=c(2)-c(78)+uiky
-            c(78)=uiky
-         endif
       endif
       rt=0.                                                                     
       gapcr=0.d0
@@ -250,6 +239,34 @@ c before Public Law 97-248, section 611, lowered these limits.
 c     AGI                                                                       
       fagi=c(2)
       ui=c(78)
+c Kentucky 1982-85 used the federal code of December 31, 1981,
+c before Public Law 97-248, section 611, lowered these limits.
+c For a later federal year c already holds the law79 replay.
+      kyui=in(law,1982,1985).and.iyr.ge.1982.and.d(82).gt.0d0
+     &     .and.i49.ne.82.and.(later.or.
+     &     (i49.ne.180.and.mst.ne.6))
+      if(kyui) then
+         uitop=20000d0
+         if(mst.eq.2) uitop=25000d0
+         if(mst.eq.6) uitop=0d0
+c Section 85 precedes taxable Social Security and disregards
+c the two-earner deduction. Law79 already removed the mill.
+         uibase=fagi-ui-c(79)+c(32)+d(82)
+         if(iyr.le.1983.and.i49.ne.180) uibase=uibase+c(82)
+         uiky=.5d0*max(0d0,uibase-uitop)
+         uiky=min(d(82),uiky)
+c Preserve the prior replay when option 49 omits spouse UI.
+         if(i49.ne.180.and.mst.ne.6) then
+            if(wcent(uibase,d).le.uitop) uiky=0d0
+            if(extnd(88).gt.0d0) then
+               uiky=wdollar(uiky,d)
+            else
+               uiky=wcent(uiky,d)
+            endif
+         endif
+         fagi=fagi-ui+uiky
+         ui=uiky
+      endif
       stepfam=law.ge.2005.and.int(extnd(88)).gt.0
       cleanagi=in(law,2004,2013).or.stepfam
       dd=d
@@ -347,7 +364,7 @@ c Kentucky used the 1985 Code in 1987-89. It left out 60% of a
 c net long-term gain (former IRC 1202). Federal AGI through 1986
 c already leaves out 50% (1977) or 60%. Take only the difference.
       cgexc=0d0
-      uitax=c(78)
+      uitax=ui
       if(law.ge.1987.and.law.le.1989) then
 c Former IRC 1202 nets short-term losses. NLaw restores
 c inputs omitted federally by option 49.
@@ -472,7 +489,7 @@ c 1990, so splitagi must not take it off a spouse's column.
          if(samecode) cc(209:210)=0d0
 c Give each spouse the taxable part of their own unemployment
 c benefits, as the worksheet above does for 2004-13.
-         if(samecode.and.dd(82).gt.0d0) then
+         if((samecode.or.kyui).and.dd(82).gt.0d0) then
             dd(180)=uitax*(dd(180)/dd(82))
             dd(82)=uitax
          endif

@@ -424,7 +424,14 @@ c      data std85/2390.,3540.,1770.,2390.,3540.,1770.,2390./
         endif                                                                   
       endif                                                                     
 c     AGI                                                                       
-      agi = c(2)-d(22)                                                  
+c Only eligibility uses rounded AGI. Keep the dividend marker
+c out of both the 2006 phaseout and taxable income.
+      clean=c(2)
+      if(law.eq.2006) then
+         clean=cleanfagi(d,c)
+         fagi=clean
+      endif
+      agi=clean-d(22)
 c Social Security Benefits are not taxable in NM 1984-1989,2022+                      
       if(law.ge.1984.and.law.le.1989) then 
          agi = agi + c(79)    
@@ -528,9 +535,9 @@ c Exemption for Persons 65 or older or blind (Form ADJ-5)
         if(mstat.eq.1)elded=tablki(elds85,7,fagi,d)*d(9)                   
         if(mstat.eq.3)elded=tablki(eldm85,7,fagi,d)*d(9)                   
        else if(law.ge.1987) then                                                
-        if(mstat.eq.2)elded=tablki(eldp87,9,fagi,d)*nold                      
+        if(mstat.eq.2)elded=eldsnm(eldp87,fagi,d,c,law)*nold
         if(mstat.eq.1)elded=eldsnm(elds87,fagi,d,c,law)*nold
-        if(mstat.eq.3)elded=tablki(eldm87,9,fagi,d)*nold                      
+        if(mstat.eq.3)elded=eldsnm(eldm87,fagi,d,c,law)*nold
        endif                                                                    
       endif                                                                     
       exemp=exemp+elded
@@ -539,12 +546,20 @@ c Form PIT-1 instructions page 25 in 2022
       if(law.ge.2006) then                                                      
         if(mst.eq.1) agilow = exlow(1,law)                                      
         if(mst.ne.1) agilow = exlow(2,law)/sep                                  
-        if(c(2).le.agilow) then                                            
+c HB 410 (2005) sec. 5 includes the 2006 limits. The separate one
+c is $20,333, not half of $40,667. PIT-1 rounds to whole dollars.
+        agilowtest=clean
+        if(law.eq.2006) then
+           if(sep.eq.2) agilow=20333d0
+           agilowtest=wcent(clean,d)
+           if(int(extnd(88)).gt.0) agilowtest=wdollar(clean,d)
+        endif
+        if(agilowtest.le.agilow) then
          if(law.eq.2006)phase = filing(mst,16000.,24000.,24000.,12000.)         
          if(law.ge.2007)phase = filing(mst,20000.,30000.,30000.,15000.)         
          perc  = filing(mst,.15,.1,.1,.2)                                       
          exemp = exemp +                                                        
-     &   c(68)*max(0.0d0,2500. - perc*max(0.0d0,c(2)-phase))          
+     &   c(68)*max(0.0d0,2500. - perc*max(0.0d0,clean-phase))
         endif                                                                   
       endif
 c A dependent keeps only the 1987+ PIT-ADJ exemption (7-2-5.2 C).
@@ -558,7 +573,8 @@ c Medical Care Expenses - New in 2000
         else                                                                    
           medexp=d(47)+d(48)+d(49)-c(20)                          
         endif                       
-        fagi=c(2)                                            
+        fagi=clean
+        if(law.eq.2006) fagi=agilowtest
         if(medexp.gt.0) then
            if(mst.eq.4.or.mst.eq.7) then                                        
               if(fagi.lt.20000) med=.25*medexp                                   
@@ -807,15 +823,23 @@ c One-time payments are applied after federal itemization.
       end                                                                       
 
       double precision function eldsnm(table,fagi,d,c,law)
-c PIT-ADJ Table 1 includes the top of each single AGI band.
-c At a tie use the printed amount, ignoring the dividend marker.
+c NMSA 7-2-5.2 (1987 on) and PIT-ADJ Table 1 include the top of
+c each AGI band. At a top use the printed amount, ignoring the
+c dividend marker. Compare whole cents. With option 88 compare
+c whole dollars, which PIT-1 requires from 1997.
 c Between cutoffs retain TAXSIM's interpolation and option 88.
       implicit double precision (a-h,o-z)
+      common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
+     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       dimension table(2,9),d(255),c(255)
-      agi=cleanfagi(d,c)
-      tol=childtol(d,c,law,.false.,0d0)
+      logical dollar
+      dollar=int(extnd(88)).gt.0.and.law.ge.1997
+      agi=wcent(cleanfagi(d,c),d)
+      if(dollar) agi=wdollar(cleanfagi(d,c),d)
       do i=1,8
-         if(abs(agi-table(1,i)).le.tol) then
+         top=wcent(table(1,i),d)
+         if(dollar) top=wdollar(table(1,i),d)
+         if(agi.eq.top) then
             eldsnm=table(2,i)
             return
          endif
@@ -1077,11 +1101,12 @@ c Low income comphrehensive tax rebate form RC-5
 c     AGI                                                                       
       agi = c(2)-d(22)                                                  
 c Social Security Benefits are not taxable in NM 1984-1989,2022+                      
-      if(mst.eq.1) then
-         if(fagi.lt.100000d0) agi=agi-c(79)
-      else
-         if(fagi.lt.150000d0/sep) agi=agi-c(79)
-      endif
+c HB 163 (2022) sec. 7: AGI "shall not exceed" the limit. bandtop
+c tests whole cents, or the PIT-1's whole dollars with option 88.
+      sslim=150000d0/sep
+      if(mst.eq.1) sslim=100000d0
+      clean=cleanfagi(d,c)
+      if(bandtop(clean,clean,sslim,1d0,d).lt.sslim) agi=agi-c(79)
 
 c Net Capital gains deduction                                                   
 c 7-2-34: net capital gain as in IRC 1222(11), LTCG over net STCL;
@@ -1134,9 +1159,9 @@ c Exemption for Persons 65 or older or blind (Form ADJ-5)
 c 2024 PIT-ADJ line 13 and Table 1 count each qualifying filer.
 c https://www.tax.newmexico.gov/forms-publications/
          nold=int(min(d(10)+d(9),max(1d0,d(7))))
-         if(mstat.eq.2)elded=tablki(eldp87,9,fagi,d)*nold                      
+         if(mstat.eq.2)elded=eldsnm(eldp87,fagi,d,c,law)*nold
          if(mstat.eq.1)elded=eldsnm(elds87,fagi,d,c,law)*nold
-         if(mstat.eq.3)elded=tablki(eldm87,9,fagi,d)*nold                      
+         if(mstat.eq.3)elded=eldsnm(eldm87,fagi,d,c,law)*nold
       endif                                                                     
       exemp=elded
 c since 2006 low- and middle-income tax exemption (additional)                  
@@ -1268,7 +1293,11 @@ c NMSA 7-2-18.34(A) excludes dependent filers.
 c The child credit uses IRC 152(c) qualifying children.
          nkid=int(d(225))
          if(int(extnd(49)).eq.225) nkid=0
-         ctc=aint(tablki(ctca,7,c(2)-.1,d)*aif23(law))*nkid
+c 2025 PIT-RC Table 4 includes each top after PIT-1 rounding.
+         ctcagi=c(2)-.1
+         if(law.eq.2025.and.int(extnd(88)).gt.0)
+     &      ctcagi=bandtop(clean,clean,ctca(1,6),1d0,d)
+         ctc=aint(tablki(ctca,7,ctcagi,d)*aif23(law))*nkid
 c NMSA 7-2-18.34(G) halves the joint amount after rounding.
          if(d(3).eq.2d0) ctc=ctc/2d0
       else

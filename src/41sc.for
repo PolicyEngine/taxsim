@@ -4,12 +4,11 @@
       dimension d(255),c(255)
       common /psubr/ dummy(13),extnd(0:100)
       double precision tx,dedgan,stdobbb
-      logical legacy
       call scmods
       if(law.le.2021) then
          call sctax77(d,c,statax,law,tx,dedgan)
       else
-         call sctax22(d,c,statax,law,tx,dedgan,stdobbb,legacy)
+         call sctax22(d,c,statax,law,tx,dedgan,stdobbb)
       endif
       return
 
@@ -33,7 +32,6 @@ c the base (IL 93-18). nlaw has restored the omitted input.
       if(law.ge.1995) rate=.44d0
       dedgan=rate*max(0d0,glong)
 
-      legacy=.false.
       tx=0d0
       stdobbb=0d0
       if(law.lt.1995) return
@@ -68,22 +66,14 @@ c limit: the whole tax and the whole total.
       if(law.ge.2013.and.law.le.2017.and.fedyr.le.2017)
      &   gross=c(24)+c(34)
       excess=max(0d0,gross-fsded)
-c Keep the prior worksheet where IL 26-4 leaves the property
-c adjustment or the choice of standard deduction unresolved.
-      if(law.eq.2025.and.fedyr.ge.2025.and.
-     &   (wcent(prop,d).gt.10000d0/sep.or.
-     &    (wcent(excess,d).lt.wcent(paid,d).and.
-     &     wcent(c(24),d).gt.fsded-stdobbb))) then
-         legacy=.true.
-         oldstd=filing(mst,12550.,25100.,18800.,12550.)
-     &          +filing(mst,1700.,1350.,1700.,1700.)*d(9)
-         tx=min(d(50),max(0d0,c(24)-oldstd),
-     &          max(0d0,10000d0/sep-d(51)-d(54)))
-         dedgan=.44d0*max(0d0,d(70)-d(88)+min(0d0,d(68)))
-         return
-      endif
       stdobbb=0d0
       tx=min(paid,excess)
+c IL 26-4 item 6, SC1040 lines e and r. Restore only property
+c deducted above the 2024 cap, net of unused deductions. The
+c senior deduction c(221) counts: sctax22 adds it back whole.
+      if(law.eq.2025.and.fedyr.ge.2025)
+     &   tx=tx+max(0d0,min(prop,c(215))-10000d0/sep
+     &             -max(0d0,c(24)+c(221)-c(2)))
       end subroutine scmods
       end
 
@@ -111,7 +101,7 @@ c xmp and earmax need updating for 2024
      & xmp(2018:last), child6(2003:2022)                                                           
       dimension pnsion(1977:last),pns65(1993:last),char(1977:1984)              
       double precision irales,keoles                                            
-      logical roundsc
+      logical roundsc,overcent
       integer sep                               
 c Worksheet for South Carolina Dependent Exemption                                
       data xmp /4110.d0,4190.d0,4260.d0,4300.d0,4430.d0,
@@ -398,6 +388,17 @@ c code of 1987-90 adopted federal law from before they began.
            xl4 = c(30)+c(68)*exem(ify)
            xl7 = c(24)+c(83)
            adjust =  max(0.0d0,xl4 - xl7)
+c Section 12-6-50(17) also applies without Schedule A.
+        elseif(in(law,2013,2017).and.in(ify,1991,2017)
+     &         .and.sep.eq.1.and.mstsurv(mst).ne.5
+     &         .and.extnd(14).ne.1d0.and.c(39).gt.0d0) then
+           xl4=filing(mst,250000d0,300000d0,275000d0,0d0)
+           if(overcent(cleanfagi(d,c),xl4)) then
+c Option 85 can remove exemptions before the federal phaseout.
+              adjust=c(39)
+              if(extnd(85).gt.0d0)
+     &           adjust=max(0d0,adjust-d(7)*exem(ify))
+           endif
         endif
 c 2018+ new SC DEPENDENT EXEMPTION (line w of the SC1040) ? $4,110              
 c is allowed for each eligible dependent.                                       
@@ -409,6 +410,7 @@ c is allowed for each eligible dependent.
 c Keep the federal trial smooth below the itemization floor.
         roundsc=dedgan.gt.0d0.or.(law.lt.1995.and.d(70).gt.0d0
      &          .and.int(extnd(49)).ne.70)
+        if(c(26).eq.0d0.and.adjust.gt.0d0) roundsc=.true.
         if(law.eq.2016.and.wcent(taxinc-(c(2)-cleanfagi(d,c)),
      &     d).gt.11720d0) roundsc=.true.
         if(law.ge.1995.and.c(26).gt.0d0) roundsc=tx.gt.0d0
@@ -517,7 +519,7 @@ c including a dependent's return. DOR raised the cap to $800.
       return                             
       end                                                                       
 
-      subroutine sctax22(d,c,statax,law,tx,dedgan,stdobbb,legacy)
+      subroutine sctax22(d,c,statax,law,tx,dedgan,stdobbb)
 c 2024 xyz from ~https://dor.sc.gov/forms-site/Forms/SC1040ES_2024.pdf~
 c xmp and earmax need updating for 2024
       implicit double precision (A-H,O-Z)                                       
@@ -533,7 +535,7 @@ c xmp and earmax need updating for 2024
       dimension eicr(2022:last),earmax(2022:last),                   
      & xmp(2022:last)                                                         
       double precision irales,keoles                                            
-      logical legacy,roundsc,formsc
+      logical roundsc,formsc
       integer sep                               
       namelist/sc41/agi,pension,pent,pens,pendedt,pendeds,
      & pended,stdobbb,add,subtr,dedgan,exemp,age65x,ssben,
@@ -620,11 +622,15 @@ c refund in federal income. Option 49 can leave it out of c(29).
       if(int(extnd(49)).eq.22) refund=0d0
       subtr=dedgan+exemp+child6x+age65x+pended+ssben+refund
       taxinc=max(0.0d0,c(29)+add-subtr)
-      roundsc=.not.legacy.and.(tx.gt.0d0.or.
-     &        (c(26).eq.0d0.and.dedgan.gt.0d0))
+c Keep the smooth zero-addition trial except in form mode.
+      roundsc=tx.gt.0d0.or.
+     &        (law.eq.2025.and.int(d(101)).ge.2025.and.
+     &         int(extnd(88)).gt.0.and.c(26).gt.0d0.and.
+     &         sep.eq.1.and.wcent(c(24),d).lt.c(177)).or.
+     &        (c(26).eq.0d0.and.dedgan.gt.0d0)
 c From 2018 property alone can fill the federal SALT cap.
       formsc=.false.
-      if(.not.legacy.and.int(extnd(88)).gt.0) then
+      if(int(extnd(88)).gt.0) then
          prop=0d0
          if(int(d(101)).ge.2018) then
             if(int(extnd(49)).ne.51) prop=d(51)

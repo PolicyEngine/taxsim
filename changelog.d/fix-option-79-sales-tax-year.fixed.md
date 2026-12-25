@@ -1,1 +1,1 @@
-For federal tax years from 1987 on, with option 79, TAXSIM now uses the federal tax year to estimate the federal sales tax deduction.
+With option 79 and a federal year from 1987 on, the federal deduction for general sales tax follows the federal year, not the state's: none before 2004, then that year's table and prices. States with law before 2004 no longer add it back.

@@ -62,6 +62,8 @@ c limit: the whole tax and the whole total.
          if(c(30).gt.0d0.and.(law.lt.2013.or.law.gt.2017))
      &      paid=paid*(1d0-c(34)/c(30))
       endif
+c The law names elected sales tax only since 2005 Act 145.
+      if(law.lt.2004.and.c(208).gt.0d0) paid=0d0
       gross=c(24)
       if(law.ge.2013.and.law.le.2017.and.fedyr.le.2017)
      &   gross=c(24)+c(34)
@@ -378,6 +380,8 @@ c From 2018 Schedule A line 5e caps the tax. Property goes first.
           endif
 c Option 49 kept this tax out of the federal deduction.
           if(int(extnd(49)).eq.50) tx=0d0
+c An elected sales tax stays deducted (Code 12-7-430(d)(1)).
+          if(c(208).gt.0d0) tx=0d0
         endif
 c For 2003, this adjustment is necessary due to                                 
 c a federal law change not adopted by South Carolina                            

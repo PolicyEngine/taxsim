@@ -1,6 +1,0 @@
-taxsimid,year,state,mstat,page,pwages,pensions,otheritem,idtl,opt1,opt1v,opt2,opt2v
-# DR 0104AMT lines 2 and 4 offset. Tentative tax is $15,962.
-401,2022,6,1,65,376000,24000,54000,2,30,1,68,189900
-# Form 6251 line 5 uses signed income before the preference.
-406,2022,6,1,40,400000,0,500000,2,30,1,68,600000
-280,2022,6,1,40,400000,0,400001,2,30,1,68,600000

@@ -1,1 +1,0 @@
-New York from 2010: itemized deductions remove the state income or sales tax that the federal return deducted. From 2018 they count property tax without the federal limit, less the real property tax credit from 2022.

@@ -1,9 +1,0 @@
-taxsimid,year,state,mstat,page,sage,pwages,swages,pensions,idtl,opt1,opt1v,opt2,opt2v
-# 2012 Form 740 lines 10-11 and Schedule M line 11.
-# 4. The spouse receives $43,400. Separate taxable incomes of $40,000
-# and $42,290 sum to $82,290 (v36). Tax $4,324.82.
-# 7. No taxable federal pension. Joint taxable income $60,500, tax $3,245.
-# 8. No taxable federal pension. Two $40,000 columns, tax $4,192.
-4,2012,18,2,40,65,42290,42290,43400,2,0,0,0,0
-7,2012,18,2,40,65,62290,500,20000,2,49,20,51,3
-8,2012,18,2,40,65,42290,42290,46110,2,49,20,51,3

@@ -1,5 +1,0 @@
-taxsimid,year,state,mstat,page,sage,depx,age1,pwages,idtl
-# See tests/pending/wi/README.md for the limits.
-1,2023,50,2,40,40,1,18.5,60000,2
-2,2024,50,2,40,40,1,18.5,60000,2
-3,2025,50,2,40,40,1,18.5,60000,2

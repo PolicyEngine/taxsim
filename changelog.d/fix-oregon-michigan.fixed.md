@@ -1,1 +1,0 @@
-Oregon: the retirement credit limits each kind of loss to $1,000 from 1991, a dependent's scholarship counts toward the standard deduction from 2002, and with option 88 the care credit's income limits use whole dollars. Michigan and Oregon leave a state tax refund out of income in more years.

@@ -1,8 +1,0 @@
-taxsimid,year,state,mstat,page,pwages,otherprop,pbusinc,idtl
-# Directive 86-27 applies exemptions after Part B AGI.
-# At $8,300 AGI, $6,100 is taxable after the $2,200 exemption.
-1,1986,22,1,35,0,10500,-2200,2
-# The 1984 trade loss offsets wages (Letter Ruling 84-40).
-2,1984,22,1,35,8800,0,-8800,2
-# Same AGI as row 1. The section 3B FICA deduction reduces taxable income.
-3,1986,22,1,35,10500,0,-2200,2

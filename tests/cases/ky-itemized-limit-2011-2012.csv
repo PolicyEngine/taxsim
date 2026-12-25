@@ -1,8 +1,0 @@
-taxsimid,year,state,mstat,page,pwages,mortgage,idtl
-# Kentucky's high-income limit on itemized deductions (v35) didn't apply
-# in 2010-2012 and came back in 2013 (Kentucky Tax Alert, July 2013).
-1,2009,18,1,40,400000,30000,2
-2,2010,18,1,40,400000,30000,2
-3,2011,18,1,40,400000,30000,2
-4,2012,18,1,40,400000,30000,2
-5,2013,18,1,40,400000,30000,2

@@ -1,1 +1,0 @@
-Oregon standard deductions are the exact amounts for 2002–2021, surviving spouses get the joint amounts, older filers get the medical deduction and subtraction from 1991 onward, itemizers subtract the share of Oregon tax the federal limit left in 2006–2012, and exemption credits phase out from the printed limits for 2007–2012.

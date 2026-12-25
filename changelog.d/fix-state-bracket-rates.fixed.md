@@ -1,1 +1,0 @@
-The state bracket rate, v41, no longer prints 0 in Arkansas, Georgia, Iowa, Kentucky, New York and North Carolina in recent years, reports the higher spouse's bracket for couples taxed in separate columns, and is a rate on income for Vermont in 1991-93.

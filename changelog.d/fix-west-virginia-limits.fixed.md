@@ -1,1 +1,0 @@
-West Virginia with option 88: the $10,000 limit for the low-income earned income exclusion and the 300% of poverty limit for the homestead excess property tax credit now test whole dollars, as the form does.

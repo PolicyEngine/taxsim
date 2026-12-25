@@ -1,5 +1,0 @@
-taxsimid,year,state,mstat,page,pwages,proptax,mortgage,idtl,opt1,opt1v
-# Promoted from tests/pending/ct: 2022 CT-1040 Single Schedule 3 $49,500 inclusive limit (#525).
-1,2022,7,1,40,49499.99,3000,25000,2,88,1
-2,2022,7,1,40,49500,3000,25000,2,88,1
-3,2022,7,1,40,50000,3000,0,2,88,1

@@ -1,6 +1,0 @@
-taxsimid,year,state,mstat,page,sage,pwages,swages,rentpaid,mtr,opt1,opt1v,idtl
-# Review v8 regression tests:
-# 1. Negative marginal step on mtr=58 in 2020 must floor CARES gift at $0 (srate 0%).
-8801,2020,50,1,40,0,15000,0,7300,58,52,-0.01,2
-# 2. 2017+ married couple: 25yo primary claimant with 17yo earning spouse qualifies (Wis. Stat. 71.54(1)(gm)).
-8802,2022,50,2,25,17,0,5000,7300,85,0,0,2

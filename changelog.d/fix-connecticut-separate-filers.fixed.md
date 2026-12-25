@@ -1,1 +1,0 @@
-Connecticut 1994-2023 and federal 2018-2025: subtract separate filers' Social Security over the income limit and calculate their extra minimum tax income after the applicable Connecticut benefit subtraction and federal business income deduction. From 2024, use the separate filer's 15% limit on gains in the minimum tax with or without dependents.

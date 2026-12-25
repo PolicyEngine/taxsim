@@ -1,1 +1,0 @@
-Massachusetts from 2023: the 4% surtax now starts from the same taxable income as the regular tax. It had left out exemptions used against short-term gains, and could count those used against dividends twice.

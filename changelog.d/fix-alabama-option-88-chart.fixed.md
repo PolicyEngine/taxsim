@@ -1,1 +1,0 @@
-Alabama 2007-2025: with option 88, follow the printed standard deduction chart, in $500 steps ($250 on a separate return) and whole dollars. By default, couples above its range in 2007-2021 get $4,000, not $4,001. The 2022 limits for heads of household still need #721.

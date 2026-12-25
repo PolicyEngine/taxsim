@@ -1,6 +1,0 @@
-taxsimid,year,state,mstat,page,depx,dep18,pwages,idtl
-# A supplied dep18 of zero rules out the credit even when depx is positive.
-1,1975,0,3,40,1,0,5000,2
-2,1975,0,3,40,1,1,5000,2
-3,1983,0,2,40,1,0,8000,2
-4,1983,0,2,40,1,1,8000,2

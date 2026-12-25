@@ -1,4 +1,0 @@
-taxsimid,year,state,mstat,page,pwages,proptax,mortgage,idtl,opt1,opt1v,opt2,opt2v
-# See tests/pending/or/README.md for the form lines and amounts.
-4,2025,38,1,40,590325,13000,0,2,27,2,52,1
-5,2025,38,1,40,590326,13000,0,2,27,2,52,1

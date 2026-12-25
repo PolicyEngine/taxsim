@@ -1,1 +1,0 @@
-Rounding no longer moves income across a limit for the federal 2020 unemployment exclusion, the Hawaii and Illinois rebates, Rhode Island's Social Security subtraction or Washington's Working Families Tax Credit.

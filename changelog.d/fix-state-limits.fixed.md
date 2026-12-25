@@ -1,1 +1,0 @@
-Income exactly at a limit now qualifies for credits and exemptions in Oklahoma, Kentucky, New Jersey and Colorado. Maryland's 2000 child care credit counts started $1,000 steps with option 88, and its 2025 tax for single and separate filers is corrected from $100,000 to $125,000 and from $500,000 to $1 million.

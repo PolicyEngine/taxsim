@@ -1,1 +1,0 @@
-Minnesota: surviving spouses get the joint rates, deductions and minimum tax amounts for 1987-2017, brackets for 1987-2023 end at the published amounts, the 2009 motor fuels credit reaches income exactly at its limit, and heads of household and surviving spouses get the $9,600 age 65 subtraction limit in 2024-25.

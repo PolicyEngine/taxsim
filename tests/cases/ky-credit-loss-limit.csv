@@ -1,5 +1,0 @@
-taxsimid,year,state,mstat,page,depx,age1,pwages,stcg,psemp,idtl,opt1,opt1v
-# 1-2. Schedule D limits both capital losses to $3,000. At $5,000.01
-# Kentucky AGI, the 2004 credit is 50%, leaving tax of $21.95.
-1,2004,18,1,40,0,0,8000.01,-10000000,0,2,88,1
-2,2004,18,1,40,0,0,8000.01,-999999999999,0,2,88,1

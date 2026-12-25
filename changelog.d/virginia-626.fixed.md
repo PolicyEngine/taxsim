@@ -1,1 +1,0 @@
-Virginia: each spouse's age deduction counts only against that spouse's income, on 1990-99 combined returns and in the spouse tax adjustment from 2000. From 2004, separate filers use its $75,000 income threshold.

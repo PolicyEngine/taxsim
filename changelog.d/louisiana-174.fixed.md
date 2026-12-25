@@ -1,1 +1,0 @@
-Louisiana: dependents who file get the combined exemption and the lower brackets in 2021-24, and owe no tax below the federal filing threshold. For 2025, `v33` is 0, and `v36` and `staxbc` are never negative.

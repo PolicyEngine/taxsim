@@ -1,7 +1,0 @@
-taxsimid,year,state,mstat,page,depx,dep6,dep13,pwages,childcare,idtl
-# dep6 identifies the younger group. Only dep13 is care eligible.
-1,2013,34,1,40,1,1,1,60000,3000,2
-2,2013,34,1,40,1,0,1,60000,3000,2
-3,2013,34,1,40,2,1,2,60000,4000,2
-4,2013,34,1,40,2,1,1,60000,4000,2
-5,2013,34,1,40,2,0,0,60000,4000,2

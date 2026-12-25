@@ -1,8 +1,0 @@
-taxsimid,year,state,mstat,page,sage,depx,age1,pwages,mortgage,opt1,opt1v,opt2,opt2v,idtl
-# 2005 state law with a 2024 federal return: Schedule A allows 10000 of state tax (5000 separate),
-# so Minnesota adds back no more than that. Taxable income 376000 (v36): 28097.73.
-1,2024,24,2,45,45,0,0,400000,24000,79,-19,0,0,2
-2,2024,24,6,45,0,0,0,200000,12000,79,-19,0,0,2
-# 2004 state law, option 49 on the state tax: Schedule A takes the sales tax, and Minnesota adds it back
-# from 2004. Taxable income 176000: 12429.58.
-3,2018,24,2,45,45,0,0,200000,24000,79,-14,49,50,2

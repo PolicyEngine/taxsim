@@ -1,5 +1,0 @@
-taxsimid,year,state,mstat,page,pwages,mortgage,proptax,idtl,opt1,opt1v
-# 2021 Schedule CA line 29 (booklet p. 54), then Form 540 line 18.
-# $11,000 less 6% of ($350,000 - $212,288) leaves $2,737.28.
-# The $4,803 standard deduction wins. Taxable income is $345,197.
-701,2021,5,8,19,350000,10000,1000,2,51,3

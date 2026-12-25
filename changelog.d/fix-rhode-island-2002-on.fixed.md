@@ -1,1 +1,0 @@
-Rhode Island: corrects the 2002–10 tax brackets, the property tax relief credit's income bands, itemizing after a federal standard deduction in 2003–10, surviving spouses' limits and the reported bracket rate through 2000.

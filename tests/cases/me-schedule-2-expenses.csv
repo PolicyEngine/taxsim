@@ -1,7 +1,0 @@
-taxsimid,year,state,mstat,page,pwages,otheritem,proptax,idtl
-# Printed amounts use option 88. Default mode smooths schedule steps.
-# Review v4. Schedule A line 27 after the 2% floor and a property-tax control.
-# IDs 1-2 allocate 0.5254 of $1,500 to state tax. Main / head / law agree on
-# $19,288.10 deducted and $286,561.90 taxable. Tax $22,140.62 / $22,141.12 / $22,141.12.
-1,2015,20,1,40,308250,20000,0,2
-2,2015,20,1,40,308250,0,20000,2

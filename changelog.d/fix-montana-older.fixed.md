@@ -1,1 +1,0 @@
-Montana: the 1981 exemption is $880, and couples in separate columns through 1986 get one extra exemption for age 65 rather than two. Taxable Social Security in 1984–2023 follows the state's worksheet, with one for each spouse's column in 2021–2023. Unemployment benefits come out of income once in 1984–1986 and 2009, and out of the column of the spouse who received them.

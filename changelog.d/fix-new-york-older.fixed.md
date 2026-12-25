@@ -1,1 +1,0 @@
-New York 1977–1986: the minimum tax counts capital gains, dividend exclusions and large itemized deductions as the state did, and the maximum tax leaves out exempt pensions and uses the right capital gain rule for each year. Also corrects how much of a 1977–1982 capital gain is taxable.

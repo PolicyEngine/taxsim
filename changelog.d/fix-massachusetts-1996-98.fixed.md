@@ -1,1 +1,0 @@
-Massachusetts 1996-1998: Tax short-term gains in full at 12% and long-term gains at 5%, take capital losses and unused exemptions off in the order of the law, count all income after losses in the no-tax and limited income tests and in state adjusted gross income (`v32`), and correct the 1998 threshold and the upper limits for couples and heads of household.

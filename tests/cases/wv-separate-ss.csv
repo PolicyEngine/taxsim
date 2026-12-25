@@ -1,5 +1,0 @@
-taxsimid,year,state,mstat,page,pwages,gssi,idtl
-# Program: both AGIs are $50,000. Subtract $7,739.25 and $17,000,
-# then $2,000 each. Tax on $40,260.75 and $31,000 is $1,617.10 and $1,142.95.
-1,2023,49,6,63,42260.75,9105,2
-2,2023,49,6,70,33000,20000,2

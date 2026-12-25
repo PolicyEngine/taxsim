@@ -1,1 +1,0 @@
-Massachusetts 1985-1995: In the no-tax and limited income tests, count all dividends and interest less up to $1,000 of capital losses, count half of a net long-term gain, use income before deductions in 1987 and 1988, and apply the 1985-86 income floor. 1999-2021: Keep the credit for income exactly at its limit, except for couples in 2002 and 2005.

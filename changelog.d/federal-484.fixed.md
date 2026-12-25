@@ -1,1 +1,0 @@
-Federal 1987-97: the child care and elderly credits reduce tax. In 1987-2025 separate filers get no elderly credit, and joint returns use its $10,000 income threshold even when only one spouse is 65 or over.

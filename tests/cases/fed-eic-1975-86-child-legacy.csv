@@ -1,4 +1,0 @@
-taxsimid,year,state,mstat,page,depx,pwages,idtl
-# With neither age nor count columns the federal EIC still uses depx.
-1,1975,0,3,40,1,5000,2
-2,1983,0,3,40,1,8000,2

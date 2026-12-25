@@ -1,8 +1,0 @@
-taxsimid,year,state,mstat,page,pwages,mtr,opt1,opt1v,opt2,opt2v,idtl
-# Round 9b (finding 374A): WV 2020-21 family tax credit steps only under option 88; default mode interpolates continuously.
-# 2020 single, $12,760 wages (upper edge of 100% band): default smooth (no 999% step), opt 88 rounds the extra cent away.
-7401,2020,49,1,40,12760,85,52,.01,0,0,2
-7402,2020,49,1,40,12760,85,52,.01,88,1,2
-# 2021 single, $12,880 wages (upper edge of 100% band): default smooth, opt 88 stepped.
-7403,2021,49,1,40,12880,85,52,.01,0,0,2
-7404,2021,49,1,40,12880,85,52,.01,88,1,2

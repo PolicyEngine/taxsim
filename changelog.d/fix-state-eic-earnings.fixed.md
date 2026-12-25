@@ -1,1 +1,0 @@
-New York 2020–21 and Alabama 2021: the state calculations of the federal earned income credit use federal earnings, without `nonprop` and with self-employment income. Alabama's also applies the 25–64 age test to filers without children.

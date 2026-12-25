@@ -1,3 +1,0 @@
-taxsimid,year,state,mstat,page,pwages,mortgage,idtl
-# See tests/pending/wi/README.md for the form lines and amounts.
-1,2023,50,6,40,30000,12000,2

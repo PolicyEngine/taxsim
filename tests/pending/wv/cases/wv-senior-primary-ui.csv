@@ -1,4 +1,0 @@
-taxsimid,year,state,mstat,page,sage,pwages,swages,pui,psemp,idtl
-# See tests/pending/wv/README-senior.md for the form lines and amounts.
-1,2021,49,2,70,60,0,30000,16000,-8000,2
-2,2021,49,2,70,60,0,30000,8000,0,2

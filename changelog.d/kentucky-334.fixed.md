@@ -1,1 +1,0 @@
-Kentucky: adds the 2005-13 personal credit and ends the limit on itemized deductions in 2011-12. On combined returns, each spouse has their own pension exclusion, and taxable Social Security isn't split.

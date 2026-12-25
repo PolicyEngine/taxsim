@@ -1,1 +1,0 @@
-Kentucky: the dividend exclusion counts once and ends in 1990, when federal tax also stops being deductible. 1977-89 and 2004 get the $20 personal credit, and the 1990-2004 low-income credit includes exact limits.

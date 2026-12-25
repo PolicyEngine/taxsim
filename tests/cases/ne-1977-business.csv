@@ -1,4 +1,0 @@
-taxsimid,year,state,mstat,page,pbusinc,idtl
-# Pending #239. Count the $2,500 profit once on 1977 Form 1040 line 13.
-# Federal AGI $2,500 gives zero tax before the $20 Nebraska refund.
-211,1977,28,1,40,2500,2

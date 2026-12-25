@@ -1,1 +1,0 @@
-Iowa: from 2023 subtracts exemption credits after couples and heads of household choose the lower tax, from 2018 corrects dependents’ exemption, for 2018 corrects gift and medical deductions, and reports couples’ applicable bracket rates through 2022.

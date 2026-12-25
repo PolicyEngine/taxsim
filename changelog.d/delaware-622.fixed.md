@@ -1,1 +1,0 @@
-Delaware: corrects the exclusion for low-income filers aged 60 or over and extends it to 2024-25. Dependents who file get the $3,250 standard deduction in 2000-17, and `v34` includes the additions for age.

@@ -1,5 +1,0 @@
-taxsimid,year,state,mstat,page,pensions,intrec,otheritem,mortgage,idtl
-# #392. Both spouses itemize. Treat otheritem as deductible investment
-# interest against all taxable interest. Form 8960 gives zero NIIT.
-1,2024,20,6,66,125000,16000,16000,17000,2
-2,2025,20,6,66,115000,20000,20000,0,2

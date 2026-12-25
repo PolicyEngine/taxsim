@@ -1,4 +1,0 @@
-taxsimid,year,state,mstat,page,pwages,proptax,idtl
-# 21. KY 740 gives $13,146. Form 6251 adds back all $38,146 of
-#     federal itemized taxes, leaving federal tax at $61,957.
-21,2012,18,1,40,250000,25000,2

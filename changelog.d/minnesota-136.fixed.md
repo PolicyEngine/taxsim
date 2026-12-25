@@ -1,1 +1,0 @@
-Minnesota 2013-18: taxable income subtracts personal and dependent exemptions. The 1999-2017 marriage credit uses one personal exemption, and from 1999 it uses each spouse's net self-employment earnings.

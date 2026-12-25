@@ -1,3 +1,0 @@
-taxsimid,year,state,mstat,page,depx,pwages,dividends,intrec,proptax,mtr,idtl,opt1,opt1v
-# Pending #254. Kentucky can deduct the $2,058 property tax independently. Tax $228.18.
-7827,1992,18,1,62,2,7939,2060,1463,2058,11,2,52,1

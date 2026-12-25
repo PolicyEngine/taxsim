@@ -1,1 +1,0 @@
-Massachusetts: rent is deductible from all ordinary income, and separate filers can't use spare exemptions against capital gains. From 1989, ordinary losses don't offset gains in income tests. The 2022 refund is 14.0312%.

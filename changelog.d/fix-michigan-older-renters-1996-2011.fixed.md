@@ -1,0 +1,1 @@
+Michigan 1996-2011: renters of 65 or older keep the regular property tax credit if it is larger than their rent above 40% of household income, which now counts `nonprop` and capital, partnership and S corporation losses.

@@ -6,8 +6,20 @@ pays the claim from the income tax refund fund. In [17ks.for](../src/17ks.for),
 [Missouri](../src/26mo.for) and [Oklahoma](../src/37ok.for), `v37` reports
 the property claim. On returns with a payment, total credits (`v40`) equal
 tax before credits (`staxbc`) less final tax (`siitax`), before output
-rounding. Kansas's 1986–97 food refund remains in `sptcr`. The food
-calculation and the state EIC rules are unchanged.
+rounding. Kansas's 1986–97 food refund remains in `sptcr`. The state
+earned income credit and the 1998–2012 food refund are also paid above
+the tax, and count in `v40`. From 2013 through 2024,
+only the food credit used against tax counts in `v40`.
+
+For the food credit, a dependent whose age is given as zero cannot
+qualify the household alone. If someone else qualifies, the dependent
+still counts as an exemption. A child must be claimed on
+the federal return to qualify the household. Option 49 with value 8
+removes those exemptions. With only `depx`, the food credit and the
+homestead calculation assume that the dependents are children.
+
+Option 49 with value 51 omits property tax from the property refunds
+from 1998.
 
 ## Annual limits
 

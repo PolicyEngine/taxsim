@@ -1073,19 +1073,16 @@ c 2013 married
              if(rowagi.le.23159) then
                 statax = 0.
              else if(agi.le.29900) then
-c Interpolate between the three known printed rows.
-                if(mst.ne.2) then
-                   statax = 118. + (agi-23159)*.115
-                else if(rowagi.le.23200) then
-                   statax = 118.
-                else if(rowagi.lt.26901) then
-                   statax = 118. + (rowagi-23200)*471/3701
-                else if(rowagi.le.27000) then
-                   statax = 589.
-                else if(rowagi.lt.29801) then
-                   statax = 589. + (rowagi-27000)*377/2801
+c Printed rows rise by $11.50 per $100 up to $24,700 (a half dollar
+c is dropped) and by $13 after it. The default follows both slopes.
+                if(mst.eq.2.and.extnd(88).ge.1d0) then
+                   irow=max(0,ceiling((rowagi-23200)/100))
+                   statax=aint(118.5d0+11.5d0*irow)
+                   if(irow.gt.15) statax=303+13*(irow-16)
                 else
-                   statax = 966.
+                   statax = 118. + (agi-23159)*.115
+                   if(mst.eq.2) statax=max(statax,
+     &                303d0+(agi-24750.5d0)*.13d0)
                 endif
              endif                                                              
            endif                                                                

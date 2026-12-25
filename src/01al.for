@@ -116,15 +116,19 @@ c REV%20810-3-15-.19.pdf#page=3
          stdpoe=std07(law2,2,j)
          stdmax=std07(law2,3,j)
          stdmin=std07(law2,4,j)
-c Form 40 is in whole dollars, so option 88 enters the chart that
-c way. Whole cents first: income is known to the cent, and large
-c amounts that cancel out leave roundoff.
+c Form 40 uses whole dollars. Rounding to cents first can
+c move income just below a half dollar into the next band.
 c Alabama keeps the dividend marker even when option 49 is 12.
          ragi=agi
          if(int(extnd(88)).eq.1) then
             divmark=.001d0/stflate(d)
             if(ispuf) divmark=0d0
-            ragi=anint(wcent(agi-divmark,d)+1d-6)
+c When large dividends cancel losses, one spacing can exceed
+c rndup's allowance for lost precision at a half dollar.
+            clean=agi-divmark
+            if(spacing(d(12)).gt.1d-6.and.d(12).gt.abs(agi))
+     &         clean=clean+spacing(d(12))
+            ragi=wdollar(clean,d)
          endif
          if(j.eq.4) then
 c Separate returns lose $88 per full $250, then $78 at the floor.

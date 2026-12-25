@@ -3,7 +3,7 @@ c 2025 guessed at retmaxa
       implicit double precision(a-h,o-z)
       parameter(last=2025,las=1)
       integer sep
-      logical isexe,agevars,depvars,ispuf,replay
+      logical isexe,agevars,depvars,ispuf
       common/comexe/isexe,agevars,depvars,ispuf
       logical in,notax,senior,separate,njeicwaiver,njsepnotax
       dimension d(255),c(255)
@@ -157,13 +157,11 @@ c NJEITC on form NJ-1040
       data eicrt/.1d0,.15d0,.175d0,5*.2d0,.225d0,.25d0,5*.2d0,.3d0,
      & 2*.35d0,.37d0,.39d0,5*.4d0, las*.4d0/
 c Option 49 restores the state dividend, including the mill.
-      replay=.false.
       fdiv=.001d0
       if(ispuf) fdiv=0d0
       go to 1
 c The qualifying return already removed the mill before nlaw.
       entry njreplay77(d,c,statax,law,divmark)
-      replay=.true.
       fdiv=divmark
 1     continue
       sep=1
@@ -213,8 +211,7 @@ c NJ treated S corporations as C corporations through 1993.
 c Net gains count in full, N.J.S.A. 54A:5-1(c). c(6) is only the
 c federal share of them before 1987.
       gain=c(5)
-      wages=d(11)
-      if(law.le.2004.or.replay) wages=max(0d0,wages)
+      wages=max(0d0,d(11))
       agi=wages+d(12)+d(14)+max(0.0d0,d17)+d(18)+
      & d(19)+d(23)+d(24)+max(0.0d0,gain)+
      & max(0.0d0,proper)+max(0d0,scorp)+d(20)+d(72)+d(27)+
@@ -288,6 +285,8 @@ c The unused exclusion cannot take income below zero.
       if(retoth.gt.0d0) agi=max(0d0,agi)
       edical=max(0d0,d(47)+d(48)+d(49)-.02d0*max(0d0,agi))
       taxinc=max(0d0,agi-exemp-edical)
+c Option 88 taxes the form income without the mill.
+      if(int(extnd(88)).eq.1) taxic=taxinc
 
 c N.J.S.A. 54A:2-4. Compare gross income in cents so the
 c dividend adjustment cannot put a nonfiler above the threshold.
@@ -349,13 +348,11 @@ c input, so $65 is a proxy for the owner rebate.
          if(d51.gt.0d0) then
             pcred=65d0
 c P.L. 1976 c.47, N.J.S.A. 54A:4-3. A tenant gets $65, or
-c $100 at 65 or older. Without rent, keep $35.
+c $100 at 65 or older. Only tenants qualify for this credit.
          else if(d(160).gt.0d0) then
             pcred=65d0
             if(d(9).gt.0d0) pcred=100d0
             pcred=pcred/sep
-         else
-            pcred=35d0
          endif
       endif
 

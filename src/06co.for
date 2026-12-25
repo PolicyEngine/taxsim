@@ -541,8 +541,8 @@ c and 64001. Federal care already reflects earnings and tax.
 c The child credit goes to those who claim the federal one, with
 c either deduction (IRC 63(e)). Less than half a cent of it comes
 c from TAXSIM's $.001 dividend alone.
-            if(ifedyr.lt.1998.or.(c(93).le.0d0.and.
-     &         anint(100d0*c(81)).le.0d0)) n6=0
+            if(ifedyr.lt.1998.or.(anint(100d0*c(81)).le.0d0.and.
+     &         (law.lt.2000.or.c(93).le.0d0))) n6=0
             if(agix.lt.60001d0) then
                ctc=200d0*n6
                chcr=max(0d0,.5d0*chcare-ctc)

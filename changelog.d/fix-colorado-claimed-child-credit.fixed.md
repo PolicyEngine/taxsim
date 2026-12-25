@@ -1,1 +1,1 @@
-Colorado, 1998-2001: parents of children of five or younger get the state child credit only if a federal child tax credit is left to claim, with either deduction. It no longer comes from an artificial thousandth of a dollar of income.
+Colorado, 1998-2001: the child credit for children of five or younger follows a federal child tax credit that the parent claims, with either deduction. An artificial thousandth of a dollar of income no longer creates $200 or more a child.

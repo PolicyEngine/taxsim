@@ -102,7 +102,7 @@ c Keep both parts excluded through the ACTC wage probe as well.
          data(176:177) = 0d0
       endif
 c A joint earnings test must omit both parts of an excluded total.
-      if(mstat.eq.2.and.lawyr.ge.1976) then
+      if(mstat.eq.2) then
          if(i.eq.11) then
             wageparts = data(85:86)
             data(85:86) = 0d0
@@ -151,7 +151,7 @@ c c(238) is net short-term gain. c(179) uses EITC rules.
       comnew(238)=max(0d0,min(data(68),comnew(5)))
       if(i.gt.0) data(i) = datai
       if(i.eq.12) data(176:177) = divparts
-      if(mstat.eq.2.and.lawyr.ge.1976) then
+      if(mstat.eq.2) then
          if(i.eq.11) data(85:86) = wageparts
          if(i.eq.17) data(216) = separt
       endif

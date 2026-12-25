@@ -1,0 +1,8 @@
+# name before after [state and year of the known fault]: seven faults from chain/sort68/BLOCKS.md that the set was NOT extended for
+pr-1108 parent 22695464b1368ec5e1afa5dd59d3e381dfafbaca AZ:2023
+pr-1131 parent d6a4e2c1c49c7c6474a229c2f8383384447e8df0 DC:2013
+pr-1229 parent 08ff633009ea1bead4441fd846d1fe59c7c58674 CO:1998
+pr-1243 parent 64a0bdf69db503fd09ac1fdb09af8f28d02c77ba MS:1985
+pr-1133 parent b5774cf7b659aba3fd9358cd7f66ec7be56d5b4b MN:1984
+pr-1134 parent 7f162b8644b9086c2691f1924e8be318fbdc123a ID:1979
+pr-1231 parent 6c9bdf5243b9061e5e3e8201d23f8b96c92ba98a MD:2023

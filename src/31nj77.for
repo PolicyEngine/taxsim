@@ -242,7 +242,9 @@ c Other income up to the unused cap, 54A:6-15(a); NJ-1040 Worksheet D
 c 54A:6-15(a) counts wages, business profits and partnership or
 c S corporation income. A loss in one doesn't offset another.
          if(law.ge.2000) then
-            earned=d(11)+max(0d0,d17)+max(0d0,d(213))
+c Option 49 at 213 leaves S corporation income out here too.
+            earned=d(11)+max(0d0,d17)
+            if(int(extnd(49)).ne.213) earned=earned+max(0d0,d(213))
             earned=wcent(earned,d)
          endif
 c Only income not already excluded; NJ-1040 line 29 is not negative

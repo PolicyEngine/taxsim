@@ -16,7 +16,7 @@ c adjustment retire just extended as is.
       double precision lowcrd                                            
       common/uisplitc/uisplit
       dimension dd(255),cc(255)
-      logical in,uisplit,stepfam,cleanagi
+      logical in,uisplit,stepfam,cleanagi,samecode
       integer poverty(2,2005:2015),band(10)
       dimension gap1(2,11),gap2(2,11),gap3(2,11)                                
       dimension ch(1982:1986,2),ded(1977:last),retire(1995:last,2)
@@ -157,17 +157,55 @@ c Former section 128(c)(2) nets deductible interest only.
 c KRS 141.010(10)(f)-(g). Only prior years' federal payments
 c and refunds count in 1990. Neither is an input. Report zero
 c for the federal deduction in the verbose calculation too.
+      iyr=int(d(101))
+c Option 79 can pair Kentucky with another federal year. Correct
+c only the pairs with Kentucky 1987-89, which used the 1985 Code.
+      samecode=law.le.1989.and.(iyr.eq.law.or.
+     &         (law.ge.1987.and.in(iyr,1977,1989)))
+      mst=int(d(2))
+      adjint=0d0
+      cgloss=0d0
+      if(samecode.and.law.ge.1987) then
+c Kentucky excluded dividends only. Federal 1981 pooled them
+c with interest. Restore the difference before testing losses.
+         if(iyr.eq.1981) then
+            div=merge(0d0,d(12)-eicdiv(),i49.eq.12)
+            div=max(0d0,div-100d0*max(1d0,d(7)))
+            adjint=div+merge(0d0,d(14),i49.eq.14)-c(4)
+         endif
+         gainlt=merge(0d0,d(70),i49.eq.70)
+         gainst=merge(0d0,d(68),i49.eq.68)
+         cgnet=gainlt+gainst
+         if(cgnet.lt.0d0) then
+c Former IRC 1211(b). Net first, then count half the remaining
+c long-term loss. Law79's income limit precedes unemployment.
+            cgloss=cgnet-.5d0*max(cgnet,min(0d0,gainlt))
+            cgloss=max(cgloss,merge(-1500d0,-3000d0,
+     &             mst.eq.3.or.mst.eq.6))
+            avail=c(65)+adjint
+            if(iyr.ge.1987) avail=cleanfagi(d,c)+c(17)-c(6)
+     &         -c(78)-c(79)-min(100d0*max(1d0,d(7)),
+     &                          max(0d0,c(4)-eicdiv()))
+c Keep the prior calculation where the disputed income limit
+c would change the Kentucky loss.
+            if(wcent(avail+cgloss,d).lt.0d0) samecode=.false.
+            cgloss=cgloss-c(6)
+         endif
+      endif
       if(law.eq.1990) then
          fedtax=0d0
+      else if(samecode) then
+c KRS 141.010(8) allows only tax on section 63 taxable income.
+c Leave out minimum tax, c(63) and c(70). c(1) doesn't hold
+c self-employment tax.
+         fedtax=max(0d0,c(1)-c(63)-c(70))
       else if(in(law,1987,1989)) then
-c KRS 141.010(8): c(70) is already the additional minimum tax.
          fedtax=max(0d0,c(1)-c(175)-c(70))
       else
          fedtax=max(0.0d0,c(1)-c(175)-
      &      max(0.0d0,c(70)-c(28)))
       endif
       rt=0.                                                                     
-      mst = int(d(2))                                                        
       gapcr=0.d0
       famcr=0.d0
       gcred=0.d0
@@ -183,6 +221,13 @@ c both Schedule M and splitagi (no separate c slot for pensions).
       if(i49.eq.82.and.(mst.eq.2.or.cleanagi)) then
          dd(82)=0d0
          dd(180)=0d0
+      endif
+c Income that option 49 leaves out of AGI isn't in a spouse's
+c column either. d(17) includes the spouse's share, d(216).
+      if(samecode.and.mst.eq.2) then
+         if(i49.eq.11) dd(85:86)=0d0
+         if(i49.eq.17) dd(216)=0d0
+         if(any(i49.eq.[17,211,212,214,215])) dd(i49)=0d0
       endif
       if(cleanagi) then
 c Kentucky excludes taxable benefits. The family-size test also
@@ -212,7 +257,6 @@ c the Schedule A medical deduction in 2018.
       if(law.eq.1999) premium=.70d0*d(47)
       if(in(law,2000,2017)) premium=d(47)
       subtra=subtra+premium
-      iyr=int(d(101))
       if(cleanagi) then
          agi=exss+addit-subtra
       else
@@ -241,7 +285,10 @@ c applies IRC 116; subtract it only when federal law is 1987+.
          divexc=twn(div,0d0,100d0*max(1d0,d(7)))
          agi=agi-divexc
       endif
-      if(law.ge.1982.and.law.le.1986)agi=agi+c(32)                         
+c Kentucky had no two-earner deduction (former IRC 221) in
+c 1987-89 either. Restore it when the federal year is 1982-86.
+      if((law.ge.1982.and.law.le.1986).or.
+     &   (samecode.and.iyr.le.1986)) agi=agi+c(32)                         
 c ira contributions are not subject to federal limits after 1986                
       if(law.ge.1987)agi=agi-max(d(29),0.0d0)
 c Retirement income exclusion                                                   
@@ -258,16 +305,38 @@ c Use splitagi's ownership estimate (55 is not an age test).
          retexc=exclh+excls
       endif
       agi = agi-retexc
-c 1987-1989 KY gives a 60% exclusion for long term capital gains                
+c Kentucky used the 1985 Code in 1987-89. It left out 60% of a
+c net long-term gain (former IRC 1202). Federal AGI through 1986
+c already leaves out 50% (1977) or 60%. Take only the difference.
       cgexc=0d0
-      if(law.ge.1987.and.law.le.1989.and.c(6).gt.0) then                   
+      uitax=c(78)
+      if(law.ge.1987.and.law.le.1989) then
 c Former IRC 1202 nets short-term losses. NLaw restores
 c inputs omitted federally by option 49.
         gainlt=merge(0d0,d(70),i49.eq.70)
         gainst=merge(0d0,d(68),i49.eq.68)
-        cgexc=.6d0*max(0d0,min(gainlt,gainlt+gainst))
-        agi=agi-cgexc
-      endif                  
+        if(c(6).gt.0) then
+          cgpct=.6d0
+          if(samecode.and.iyr.le.1986)
+     &       cgpct=merge(.1d0,0d0,iyr.le.1977)
+          cgexc=cgpct*max(0d0,min(gainlt,gainlt+gainst))
+          agi=agi-cgexc
+        else if(samecode) then
+          agi=agi+cgloss
+        endif
+        if(samecode) agi=agi+adjint
+c It taxed unemployment benefits up to half of income over $12,000
+c ($18,000 joint), as law79 does for 1982-86 (former IRC 85).
+        if(samecode.and..not.in(iyr,1982,1986).and.
+     &     d(82).gt.0d0.and.i49.ne.82) then
+          uitop=12000d0
+          if(mst.eq.2) uitop=18000d0
+          if(mst.eq.6) uitop=0d0
+          uiky=.5d0*max(0d0,agi+fedtax-c(78)+d(82)-uitop)
+          uitax=min(d(82),uiky)
+          agi=agi-c(78)+uitax
+        endif
+      endif
 c Deductions                                                                    
       stded = ded(law)
       if(law.ge.1982.and.law.le.1986) then                                      
@@ -348,6 +417,15 @@ c excess in the federal 2009 household total (issue 479).
 c Schedule M has already removed taxable benefits. Do not
 c add them to pensions and subtract them again in each column.
          if(law.ge.1984) cc(79)=0d0
+c Federal AGI leaves out half of self-employment tax only from
+c 1990, so splitagi must not take it off a spouse's column.
+         if(samecode) cc(209:210)=0d0
+c Give each spouse the taxable part of their own unemployment
+c benefits, as the worksheet above does for 2004-13.
+         if(samecode.and.dd(82).gt.0d0) then
+            dd(180)=uitax*(dd(180)/dd(82))
+            dd(82)=uitax
+         endif
          call splitagi(agi,exclh,excls,dd,cc,agih,agiw)
       endif
 

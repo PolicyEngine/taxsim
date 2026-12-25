@@ -1,0 +1,47 @@
+name: Two commits on the fixed set of households (one time)
+on:
+  push:
+    branches: ['tmp/chain-1225-grid*']
+permissions:
+  contents: read
+jobs:
+  set:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    outputs: {pairs: '${{ steps.p.outputs.pairs }}'}
+    steps:
+      - uses: actions/checkout@v6
+      - run: |
+          time python3 grid/gen.py set
+          du -sh set
+          if [ -f grid/manifest.json ]; then cmp grid/manifest.json set/manifest.json && echo "the same set as before" || { echo "the set differs from grid/manifest.json"; exit 1; }; fi
+      - id: p
+        run: |
+          echo "pairs=$(python3 -c "import json;print(json.dumps([dict(zip(('name','before','after','proof'),l.split(None,3)+[''])) for l in open('grid/pairs.txt') if l.strip() and l[0]!='#']))")" >> $GITHUB_OUTPUT
+      - uses: actions/upload-artifact@v7
+        with: {name: set, path: set, retention-days: 30, compression-level: 0}
+  compare:
+    needs: set
+    strategy: {fail-fast: false, max-parallel: 7, matrix: {pair: '${{ fromJSON(needs.set.outputs.pairs) }}'}}
+    name: ${{ matrix.pair.name }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/checkout@v6
+        with: {ref: main, path: taxsim, fetch-depth: 0}
+      - uses: fortran-lang/setup-fortran@v1
+        with: {compiler: gcc, version: 14}
+      - uses: actions/download-artifact@v7
+        with: {name: set, path: set}
+      - env: {NAME: '${{ matrix.pair.name }}', BEFORE: '${{ matrix.pair.before }}', AFTER: '${{ matrix.pair.after }}'}
+        run: |
+          time python3 grid/compare.py taxsim set out "$NAME" "$BEFORE" "$AFTER"
+          head -c 900000 out/report.md >> $GITHUB_STEP_SUMMARY; ls -la out
+      - if: ${{ matrix.pair.proof != '' }}
+        env: {PROOF: '${{ matrix.pair.proof }}'}
+        run: |
+          set -o pipefail; bad=0; for w in $PROOF; do python3 grid/prove.py out "$w" | tee -a out/proof.txt || { echo "NOT SEEN: $w" | tee -a out/proof.txt; bad=1; }; done; exit $bad
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with: {name: 'grid-${{ matrix.pair.name }}', path: out, retention-days: 30}

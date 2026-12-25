@@ -12,6 +12,7 @@
       integer, save :: lastwarn=-1
 c A one-cent wage bump magnifies tax differences by 10,000.
       double precision, parameter :: warntol=1.d-8
+      logical mncyc,again
       logical fixed,settled,schr,meschedr,isexe,agevars,depvars,ispuf,
      &        waspuf
       d(50)=0.
@@ -22,7 +23,13 @@ c100   format(17(10f8.2/)/18(10f8.2/)////)
 c Keep the same side of a two-pass cycle as the original three passes.
       iters=21
       if(fixed) iters=int(extnd(91))
+c Minnesota 1978-84: losing Schedule A raises the state tax, which
+c brings Schedule A back. Keep the cheaper side of that cycle.
+      mncyc=.not.fixed.and.int(abs(d(6))).eq.24.and.
+     &   lawst.ge.1978.and.lawst.le.1984
+      if(mncyc) iters=22
       settled=.false.
+      twoago=0d0
 c The CSV driver adds .001 to dividends. Run the Maine Schedule R
 c worksheet with the original amount so the increment cannot cross
 c a credit or AMT threshold. Restore federal results afterward.
@@ -96,6 +103,14 @@ c rate rounding. At the limit, allow for floating-point roundoff.
           write(90,*) ' data and c after iter i=',i
           write(90,1)(d(j),j=1,210),(c(j),j=1,180)
           write(90,'(12f10.2)') st
+        endif
+        if(mncyc.and.i.gt.1) then
+           again=i.gt.2.and.abs(c(1)+c(74)-twoago).lt.warntol
+           twoago=prevfed+prevstate
+           if(i.eq.21.and.change.lt.warntol) settled=.true.
+           if(again.and.(i.eq.22.or.
+     &        (i.eq.21.and.c(1)+c(74).le.twoago))) settled=.true.
+           if(i.eq.21.and..not.again) exit
         endif
         if(settled) exit
         prevfed=c(1)

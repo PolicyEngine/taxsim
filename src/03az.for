@@ -3,7 +3,7 @@ c 2024 from https://azdor.gov/sites/default/files/2024-01/ind_updates-2401.pdf
       implicit double precision (A-H,O-Z)                 
       parameter(last=2025,las=1)                      
       integer sep                                                              
-      logical in,wide,filed,isexe,agevars,depvars,ispuf
+      logical in,wide,filed,isexe,agevars,depvars,ispuf,overcent
       common/comexe/isexe,agevars,depvars,ispuf
       logical has6,has13,has17,has18
       common/depcols/has6,has13,has17,has18
@@ -366,8 +366,12 @@ c A.R.S. 43-1072 limits the credit to property tax paid.
       endif                                                                     
 c renters credit; changes after 1989                                            
       if(law.le.1989)rcred=twn(rfrac(law)*d(160),0.0d0,rtab(law))            
-      if(law.ge.1990.and.law.le.1991.and.agi.le.25000.)                         
-     &       rcred=min(twn(rfrac(law)*d(160),0.0d0,rtab(law)),55.0d0)        
+c Arizona gross income precedes exemptions and the SS exclusion.
+      fedagi=cleanfagi(d,c)
+      if(law.ge.1990.and.law.le.1991) then
+         if(.not.overcent(fedagi,25000d0))
+     &      rcred=min(twn(rfrac(law)*d(160),0d0,rtab(law)),55d0)
+      endif
       credit=max(pcred,rcred)                                                   
 
 c Family income Credit since 1995 --  non-refundable                            
@@ -392,7 +396,6 @@ c Family income Credit since 1995 --  non-refundable
 c A.R.S. 43-1073 tests gross income through 1997, then adjusted
 c income before exemptions. Clean the dividend marker for all
 c three credit thresholds, including option 49 and PUF records.
-      fedagi=cleanfagi(d,c)
       famagi=fedagi
       if(law.ge.1998) famagi=agi+exemp-bump
       if(law.ge.2019) then

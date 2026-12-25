@@ -178,6 +178,7 @@ matax	22ma.for
 matax22	22ma.for
 matax77	22ma.for
 nmadep	22ma.for
+busnet	23mi.for
 miretsub	23mi.for
 misubbase	23mi.for
 mitax	23mi.for
@@ -217,6 +218,8 @@ mttax77	27mt.for
 nefedcap	28ne.for
 netax	28ne.for
 netax24	28ne.for
+nebase	28ne77.for
+nebasetol	28ne77.for
 netax77	28ne77.for
 nhtax	30nh.for
 njeicwaiver	31nj.for
@@ -247,6 +250,7 @@ nytax	33ny.for
 nytax22	33ny.for
 nytaxp	33ny.for
 pnycdc	33ny.for
+adjitemny	33ny77.for
 ny215	33ny77.for
 ny215round	33ny77.for
 ny215se	33ny77.for
@@ -484,6 +488,7 @@ refchm	misc.for
 rtbase	misc.for
 rtless	misc.for
 saltlimf	misc.for
+sharerate	misc.for
 ssfra	misc.for
 ssmax	misc.for
 stflate	misc.for
@@ -492,6 +497,7 @@ test	misc.for
 testeic	misc.for
 testfullret	misc.for
 testtminus	misc.for
+wagegrid	misc.for
 wagestep	misc.for
 wcent	misc.for
 wdollar	misc.for

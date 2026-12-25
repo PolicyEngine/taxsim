@@ -38,6 +38,7 @@
      &,exy(1977:2022,2),ssbp(2007:2013),pen(1995:2022)                          
       dimension aif92(1992:2012),aif13(2013:2022),exyr(1998:2022)               
       dimension dedbf(2019:2022)
+      dimension v(255),cc(255)
       data dedbf/2*.25d0,.5d0,.75d0/
       integer sep                                                               
       logical in,dependent,exempt
@@ -333,24 +334,28 @@ c Taxable Income
       taxinc = max(0.0d0,agi-deduc-fedded-ptded)                                           
 c Tax Calculation   
       if(mst.eq.2.and.agi.gt.0) then 
-         call splitagi(agi,0d0,0d0,d,c,agih,agiw)
+         v=d
+         cc=c
+         if(law.ge.2018) then
+c Iowa's income leaves out Social Security, part of a pension and the
+c unemployment pay left out of federal AGI (2020 IRC 85(c)). Keep them
+c out of the spouses' own incomes too.
+            cc(79)=0d0
+            v(20)=pension-penexc
+            v(72)=0d0
+            if(c(78).lt.d(82)) call uitaxed(d,c,v(82),v(180))
+         endif
+         call splitagi(agi,0d0,0d0,v,cc,agih,agiw)
 c IA Schedule A line 24. Round it under option 88.
          share = max(0d0,agih/agi)
-c Leave out the .001 dividend and the federal taxable benefits it
-c adds. splitagi gives those benefits to a spouse of 55 or over when
-c the other is younger, and takes half back from each. That adds
-c half of them to the older spouse's income and takes the same from
-c the younger one's. An exact half step rounds up. Both incomes
-c carry the roundoff of the total, about 1d-15 of it, whatever the
-c share. A share closer than that to a half step can't be told from
-c it.
+c Leave out the .001 dividend. An exact half step rounds up. Both
+c incomes carry the roundoff of the total, about 1d-15 of it,
+c whatever the share. A share closer than that to a half step can't
+c be told from it.
          if(int(extnd(88)).eq.1) then
             bump=agimill(int(d(101)))
-            ssup=c(2)-bump-cleanfagi(d,c)
-            off=.5d0*bump
-            if(d(205).ge.55.and.d(206).lt.55) off=off+.5d0*ssup
-            if(d(205).lt.55.and.d(206).ge.55) off=off-.5d0*ssup
-            if(agi.gt.bump) share=max(0d0,(agih-off)/(agi-bump))
+            if(agi.gt.bump)
+     &         share=max(0d0,(agih-.5d0*bump)/(agi-bump))
             share=anint(1000d0*(share+2d-15))/1000d0
          endif
          ptdedh=ptded*seihfrac
@@ -527,12 +532,13 @@ c A head of household gets a second personal credit.
 
 c IA 6251 compares tentative tax with regular tax after credits.
 c Itemizers add back the taxes on Schedule A line 8, less the 2018
-c cut (line 5). No line adds back medical expenses. Any sales tax
-c on line 4b, c(208), is still left out.
+c cut (line 5). No line adds back medical expenses. From 2020 line 8
+c includes the general sales tax on line 4b.
       if(law.ge.2018) then
          pref=0d0
          if(law.le.2020) pref=c(97)+d(81)
          ptax=d(51)+d(54)-cut
+         if(law.ge.2020) ptax=taxes
          if(exempt) then
             pref=0d0
             ptax=0d0
@@ -733,10 +739,44 @@ c low income have 0 tax 1992+
       credit=taxbc+amt-statax
       return                                                                    
       end                                                                       
-      subroutine iatax(d,c,statax,law)
+c A couple's taxable unemployment pay, and the spouse's part of it.
+c The worksheets of 2009 and 2020 leave out a fixed amount for each
+c spouse. Without a spouse's amount each has half. Earlier federal
+c law taxed a share of the couple's total.
+      subroutine uitaxed(d,c,total,spouse)
       implicit double precision(a-h,o-z)
       dimension d(255),c(255)
-      if(law.le.2022) then
+      common/uisplitc/uisplit
+      logical uisplit
+      total=c(78)
+      spouse=.5d0*total
+      if(.not.uisplit) return
+      iyr=int(d(101))
+      if(iyr.eq.2009.or.iyr.eq.2020) then
+         off=merge(2400d0,10200d0,iyr.eq.2009)
+         spouse=min(total,max(0d0,d(180)-off))
+      else
+         spouse=total*(d(180)/d(82))
+      endif
+      end
+
+      subroutine iatax(d,c,statax,law)
+      implicit double precision(a-h,o-z)
+      dimension d(255),c(255),v(255)
+      logical in
+      common /psubr/ dummy(13),extnd(0:100)
+      if(in(law,2018,2022)) then
+c nlaw restores the input that option 49 left out of the federal
+c return. Leave it out of Iowa's too. The wages and the spouse's
+c business income also have slots of their own.
+         v=d
+         i49=int(extnd(49))
+         if(in(i49,11,100).or.in(i49,211,224)) v(i49)=0d0
+         if(i49.eq.11) v(85:86)=0d0
+         if(i49.eq.17) v(216)=0d0
+         if(i49.eq.82) v(180)=0d0
+         call iatax77(v,c,statax,law)
+      elseif(law.le.2022) then
          call iatax77(d,c,statax,law)
       elseif(law.ge.2023) then
          call iatax23(d,c,statax,law)

@@ -28,13 +28,13 @@ taxsimid,year,state,mstat,page,sage,pwages,swages,ssemp,pensions,proptax,idtl,op
 20,2019,16,2,40,40,201939.99,37060.01,0,0,30000,2,88,1,1000,0,0
 21,2021,16,2,40,40,65925.00,84075.00,0,0,15000,2,88,1,0,0,0
 22,2021,16,2,40,40,65924.99,84075.01,0,0,15000,2,88,1,0,0,0
-# One spouse is 60 and the other 40, with $12,000 of benefits, of which the federal return taxes $4,000. The older spouse gets the $4,000, and the income
-# is evened up by $2,000 each way. The .001 dividend adds .0005 to the $4,000 too, and that doesn't count. Row 23: (9497 - 2000)/34000 = .2205, so .221. Taxes
-# of 78.76 on 9497 - 2000 - 1290*.2205 - 5000*.221 = 6107.56 and of 806.10 on the rest, less 80 = 804.86. Row 24 is a cent over and row 25 a cent under.
+# One spouse is 60 and the other 40, with $12,000 of benefits, of which the federal return taxes $4,000. Iowa doesn't tax them, so they are in neither spouse's
+# column, and the .001 dividend they carry doesn't count either. Rows 23 to 28: 9497/34000 = 27.93%, so 27.9% of 5000 is 1395 and the rest 3605. Federal tax is 1290.
+# Taxable 9497 - 1395 - 360.33 = 7741.67 and 24503 - 3605 - 929.67 = 19968.33. Taxes 135.14 + 714.10 - 80 = 769.24. A cent either way changes nothing.
 23,2021,16,2,40,60,9497,24503,0,0,5000,2,88,1,0,0,12000
 24,2021,16,2,40,60,9497.01,24502.99,0,0,5000,2,88,1,0,0,12000
 25,2021,16,2,40,60,9496.99,24503.01,0,0,5000,2,88,1,0,0,12000
-# The same with the spouses swapped. The form's share is the filer's: (24503 + 2000)/34000 = .7795, so .780, which leaves the spouse .220, not .221. A cent less gives .779.
+# The same with the spouses swapped.
 26,2021,16,2,60,40,24503,9497,0,0,5000,2,88,1,0,0,12000
 27,2021,16,2,60,40,24502.99,9497.01,0,0,5000,2,88,1,0,0,12000
 28,2021,16,2,60,40,24503.01,9496.99,0,0,5000,2,88,1,0,0,12000

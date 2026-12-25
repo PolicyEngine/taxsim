@@ -1,0 +1,6 @@
+taxsimid,year,state,mstat,page,sage,depx,age1,pwages,swages,stcg,ltcg,proptax,mortgage,opt1,opt1v,idtl
+# Option 49 at 50: the federal return deducts no state income tax, so nothing is added back.
+# 66000 - 10000 - 2350 - 29% x 6000 = 51910. 455.51 + 7% x 40800 = 3311.51.
+1,1993,41,1,40,0,0,0,60000,0,-4000,10000,0,10000,49,50,2
+2,1986,41,2,30,50,1,10,81543.22,269.22,5423.51,2751.75,4688.58,3714,49,50,2
+3,1993,41,1,40,0,0,0,60000,0,0,0,0,10000,49,50,2

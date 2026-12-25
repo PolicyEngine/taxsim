@@ -1,0 +1,1 @@
+Louisiana 2003-08: correct the single and head of household brackets, count the fourth dependent, and give surviving spouses the joint brackets. With option 79, 2007-20 use the standard deduction of the federal year. With option 49 at 20, 2003-20 no longer exempt a pension that is not in income.

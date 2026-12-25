@@ -25,6 +25,8 @@ c Social Security from exempt income. Allow roundoff at exact ties.
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       logical in,la_nonfiler,unreduced
+      logical isexe,agevars,depvars,ispuf
+      common/comexe/isexe,agevars,depvars,ispuf
       dimension d(255),c(255),tab77(2,3),eicr(2008:2022)                
       dimension tab80(2,3),stxmp(1977:2022,2),xmpd(1977:2022)                   
       dimension   tab83s(2,5),tab83m(2,5),tab03m(2,3),tab03s(2,3),               
@@ -240,9 +242,14 @@ c Use ages 5 through 17 where the table or 2006 rate changed.
 c A claimed filer has no dependents under IRC 152(b)(1).
       if((law.eq.2006.or.(in(law,2007,2008).and.
      &   (mst.eq.4.or.mst.eq.5.or.mst.eq.7))).and.
-     &   (d(105).le.0d0.or.d(101).lt.2005d0))
-     &   edcr=25d0*min(d(8),dble(count(d(243:252).ge.5d0.and.
-     &                                d(243:252).lt.18d0)))
+     &   (d(105).le.0d0.or.d(101).lt.2005d0)) then
+         nschool=count(d(243:252).ge.5d0.and.d(243:252).lt.18d0)
+c Only dep13 and dep17 establish the upper age bound.
+c Without dep6, leave out children under 13.
+         if(depvars) nschool=max(0,int(max(d(207),d(208)))
+     &                           -ndeplt(6,d))
+         edcr=25d0*min(d(8),dble(nschool))
+      endif
       if((law.eq.2015.or.law.eq.2016).and.d(8).ge.1) edcr=18*d(8)         
 c 2017+ education credit is no longer available                                 
 c The $18 is for kindergarten through 12th grade (2015 IT-540 line
@@ -250,6 +257,8 @@ c 13, 2016 line 12). Leave out ages under 5 and over 18.
       if((law.eq.2015.or.law.eq.2016).and.d(8).ge.1) edcr=edcr-18d0*
      &   count(d(243:252).ge.19d0.or.
      &        (d(243:252).gt.0d0.and.d(243:252).lt.5d0))
+      if(in(law,2015,2016).and..not.agevars)
+     &   edcr=18d0*ndeplt(19,d)
 c 10% of federal credits given                                                  
 c can't find doc for next 7 lines
       if(law.le.1979) then                                                      
@@ -281,17 +290,16 @@ c takes whole dollars.
 c Preserve the earlier head table and claimed credit together.
         if(law.lt.2006.and.(mst.eq.4.or.mst.eq.7)) base=c(2)
         iyr = int(d(101))
-c Keep the old credit for separate returns (d(3) is 2 for code 66
-c too), for federal 2021, when the federal credit was refundable,
-c and for filers someone else claims: from 2005 IRC 152(b)(1) gives
-c them no dependents, so there is no credit to restore.
+c Preserve main's band for claimed filers. IRC 152(b)(1)
+c gives them no dependents, but the federal credit remains.
+        if(d(105).gt.0d0.and.iyr.ge.2005) base=c(2)
+c Code 66 qualifies as a head. Code 6 files separately.
+c The federal 2021 credit was already refundable.
         unreduced = law.ge.2006.and.iyr.ne.2021.and.sep.eq.1
-     &              .and.d(3).ne.2d0
      &              .and.(d(105).le.0d0.or.iyr.lt.2005)
-        base25 = base
-        if(law.eq.2006.and..not.unreduced) base25=c(2)
-        if(base25.le.25000d0) then
+        if(base.le.25000d0) then
           chcref = .5*c(53)
+          if(law.eq.2006) chcref = .25*c(53)
           if(unreduced) then
 c Use the credit before the federal tax limit. With option 79
 c and pre-1987 federal law, c(176) is capped and c(53) is not.

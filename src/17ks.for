@@ -906,6 +906,8 @@ c Exemptions
       if(law.le.2023) then
          exemps = c(68)                                                       
          if(mst.eq.4.or.mst.eq.7) exemps = exemps+1                                
+c As in kstax77: none for a filer claimed by someone else.
+         if(d(105).gt.0d0) exemps=0d0
          exemp = exemps*2250
       elseif(law.ge.2024) then
 c K.S.A. 79-32,121 gives each filer $9,160 even if claimed. The K-40

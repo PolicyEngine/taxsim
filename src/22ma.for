@@ -334,14 +334,14 @@ c Keep the 1978 combined floor, including all of Schedule C.
 c Section 3(B)(a) takes these off all Part B income (LR 79-18).
       if(law.le.1995.or.in(law,1999,2020))
      &   bdedlim=max(bdedlim,binc)
-c The other years too, but not against otherprop, which can hold
-c dividends taxed apart from Part B, nor bank interest.
-      if(in(law,1996,1998)) bdedlim=max(bdedlim,binc-portprop(d,law))
-      if(law.ge.2021) bdedlim=max(bdedlim,binc-portprop(d,law)
-     &   -max(0d0,d(14)-bnkintded))
+c In the other years, with rent, up to the income that is surely
+c Part B: not otherprop, which can hold dividends, nor interest.
+      sure=-1d99
+      if(in(law,1996,1998)) sure=binc-portprop(d,law)
+      if(law.ge.2021) sure=binc-portprop(d,law)-max(0d0,d(14))
 c 830 CMR 62.3.1. Rent can offset all Part B income,
 c including Schedule E profits. The floor below keeps it in B.
-      bded=min(bded,bdedlim)+rnt
+      bded=max(min(bded,bdedlim)+rnt,min(bded+rnt,sure))
 c Income after deductions                                                       
       tbinc1 = max(0.d0,binc - bded)
 c Income after exemptions                                                       
@@ -984,13 +984,13 @@ c  50% rental deduction
       endif
 c deductions for fica, emp bus and moving, oth adj, and alimony
       bded=fica+d(27)+d(26)+d(30)+d(62)
-c Form 1 line 14 and G.L. c. 62 sec. 3(B)(a). Take these off all
-c Part B income, but not off otherprop, which can hold dividends
-c taxed apart from Part B, nor off bank interest beyond the older
-c limit. Rent also offsets Schedule E profits in Part B.
-      bdedlim=max(c(37)+d(14)+d(20)+d(72)+d(82),
-     &   binc-portprop(d,law)-max(0d0,d(14)-bnkintded))
-      bded=min(bded,bdedlim)+rnt
+c Form 1 line 14 and G.L. c. 62 sec. 3(B)(a). Rent also offsets
+c Schedule E profits in Part B. Take the others, with rent, off all
+c income that is surely Part B: not otherprop, which can hold
+c dividends taxed apart from it, nor interest from other banks.
+      sure=binc-portprop(d,law)-max(0d0,d(14))
+      bded=max(min(bded,c(37)+d(14)+d(20)+d(72)+d(82))+rnt,
+     &   min(bded+rnt,sure))
 c Income after deductions                                                       
       tbinc1 = max(0.d0,binc - bded)
 

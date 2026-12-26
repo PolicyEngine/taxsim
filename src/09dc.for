@@ -753,7 +753,7 @@ c Spouses on one D-40 keep the full limit even with split tax.
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       double precision taxinc,elc(3),income,d(255),c(255),childtol
-      double precision extra,factor,divoff,xndxa,wcent,wdollar,tested
+      double precision extra,factor,divoff,xndxa,wdollar,tested
 c Option 49, PUF, or <=1986/2001-02 federal law already stripped .001.
       factor=1d0
       iyear=int(d(101))+int(extnd(79))
@@ -768,9 +768,8 @@ c Option 49, PUF, or <=1986/2001-02 federal law already stripped .001.
      &   iyr.ne.2001.and.iyr.ne.2002) divoff=.001d0/factor
       income=taxinc-divoff
       if(int(d(3)).eq.2) then
-c The D-40 is in whole dollars. Option 88 follows it.
-         tested=wcent(income,d)
-         if(int(extnd(88)).gt.0) tested=wdollar(income,d)
+c The D-40 is in whole dollars, so 49 cents over is not over.
+         tested=wdollar(income,d)
          dcelc=tested.le.elc(3)
       else
          dcelc=income.le.elc(2)+childtol(d,c,law,.false.,extra)

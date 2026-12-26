@@ -1517,10 +1517,14 @@ c The end of the table is tested in cents above: 1d20 is over it.
          irow=ceiling(min(42d0,max(0d0,(agi-top98(isize))/100d0)))
          statax=tax98(irow,isize)
       endif
-c Act 95 of 1991, sec. 2, closes the table to users of the $6,000
+c Act 95 of 1991, sec. 2(c), closes the table to users of the $6,000
 c exemption. Act 785 of 1993, sec. 6, bars itemizers too, so a filer
-c who takes the table gives up his items.
-      if(law.ge.1991.and.penexc.gt.0d0.and..not.older) statax=1d20
+c who takes the table gives up his items. The exemption of sec. 2(a)
+c is not the table: no tax up to 5550 single, 10000 joint, 7150 head.
+      if(law.ge.1991.and.penexc.gt.0d0.and..not.older) then
+        if(.not.early.or.statax.gt.0d0.or.
+     &     (mst.gt.2.and.agi.gt.7150d0)) statax=1d20
+      endif
 c Income from all sources, taxed or not, must fall within the
 c table (Ark. Code 26-51-301(g)).
       if(in(law,2003,2020).and..not.older) then

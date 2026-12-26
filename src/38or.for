@@ -369,8 +369,9 @@ c they get the joint amounts.
       if(law.le.1986) then                                                      
         stded=twn(.13*agi,1050.0d0/sep,1500.0d0/sep)                            
       else if(law.ge.1987.and.law.le.2001) then                                 
-        stded=stand(kst)+(d(9)+d(10))*old(kst)
-        if(d(7).lt.1.)stded=500.0d0
+        stded=stand(kst)
+        if(d(105).gt.0) stded=ordepstd(law,d,c,stded)
+        stded=stded+(d(9)+d(10))*old(kst)
       else if(law.ge.2002) then
         icol=1
         if(kst.eq.2.or.kst.eq.5) icol=2
@@ -797,10 +798,12 @@ c Limit the basic amount before adding amounts for age or blindness.
       dimension d(255),c(255),e(255)
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
-      dimension depmin(2002:2025),addon(2002:2025)
-      data depmin/2*750,2*800,2*850,900,4*950,2*1000,
+c Use the IRC 63(c)(5) limits for the Oregon law year.
+      dimension depmin(1987:2025),addon(1987:2025)
+      data depmin/4*500,550,3*600,3*650,3*700,
+     &            3*750,2*800,2*850,900,4*950,2*1000,
      &            4*1050,3*1100,1150,1250,1300,1350/
-      data addon/4*250,7*300,9*350,2*400,2*450/
+      data addon/11*0,8*250,7*300,9*350,2*400,2*450/
 c Earned income is pay for work and net self-employment less
 c deductible SE tax. As on the federal return, count positive
 c nonprop as taxable fellowship income. Leave out option 49's item.
@@ -808,7 +811,8 @@ c nonprop as taxable fellowship income. Leave out option 49's item.
       i49=int(extnd(49))
       if(i49.ge.1.and.i49.le.255) e(i49)=0d0
       semp=e(17)+e(211)+e(214)+e(212)+e(215)
-      seded=.5d0*c(175)
+      seded=0d0
+      if(law.ge.1990) seded=.5d0*c(175)
       if(law.eq.2011.or.law.eq.2012) seded=c(214)
       earned=max(0d0,e(11)+semp+max(0d0,e(21))-seded)
       ordepstd=min(cap,max(depmin(law),earned+addon(law)))

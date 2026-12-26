@@ -1,0 +1,23 @@
+taxsimid,year,state,mstat,page,sage,pwages,swages,sbusinc,pensions,mortgage,mtr,opt1,opt1v,idtl
+# In 2013 itemizers add 3% of federal income above 178,150 (Worksheet 14A, Form 502 line 5). Worksheet 13D line 2 counts
+# the addition in the spouses' income before the smaller income is taken. TAXSIM gives each spouse half of it.
+# 1: federal income 280,150, addition 3,060. The younger spouse has 1,530, so 1,200 comes off: 280,150 + 3,060 - 10,000
+# - 1,200 - 30,000 - 1,000 = 241,010, and 10,947.50 + 5.5% x 16,010 = 11,828.05. 2: the same from federal year 2012.
+1,2013,21,2,65,55,270150,0,0,10000,30000,85,0,0,2
+2,2012,21,2,65,55,270150,0,0,10000,30000,85,79,1,2
+# 3: 280,000 + 3,055.50 - 10,000 - 1,200 - 31,000 = 240,855.50: 11,819.55. 4: no pension, addition 2,760. 270,150 +
+# 2,760 - 1,200 - 31,000 = 240,710: 11,811.55.
+3,2013,21,2,65,55,269500,500,0,10000,30000,85,0,0,2
+4,2013,21,2,65,55,270150,0,0,0,30000,85,0,0,2
+# The standard deduction (4,000) has no addition, so nothing comes off: 270,150 - 4,000 - 1,000 = 265,150: 13,155.75.
+# 5 doesn't itemize federally. 6 does, but 5,000 - 3,060 is less than 4,000.
+5,2013,21,2,65,55,270150,0,0,10000,0,85,0,0,2
+6,2013,21,2,65,55,270150,0,0,10000,5000,85,0,0,2
+# 7: itemizing gives 6,460 - 3,060 = 3,400 and the subtraction of 1,200, together more than 4,000. 270,150 - 4,600 -
+# 1,000 = 264,550: 13,122.75.
+7,2013,21,2,65,55,270150,0,0,10000,6460,85,0,0,2
+# Below 1,200. 8: addition 960, so 480 comes off. 210,150 + 960 - 10,000 - 480 - 31,000 = 169,630, and 7,072.50 + 5% x
+# 19,630 = 8,054.00. 9: the younger spouse has a loss of 200 and half of 954. 209,950 + 954 - 10,000 - 277 - 31,000 =
+# 169,627: 8,053.85.
+8,2013,21,2,65,55,200150,0,0,10000,30000,85,0,0,2
+9,2013,21,2,65,55,200150,0,-200,10000,30000,85,0,0,2

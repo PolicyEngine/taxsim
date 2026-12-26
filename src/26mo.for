@@ -444,6 +444,38 @@ c 1993. Before then all state income tax comes off.
       endif
       end
 
+      double precision function ptsinc(d,c)
+c Household income on the 2025 Form MO-PTS, line 8. The three RSMo
+c 135.010(5) items TAXSIM knows are added to Missouri AGI.
+c Line 1: federal AGI, or zero if it is negative (MO-1040
+c instructions, page 18), less the net capital gain of federal line
+c 7a (MO-A, line 18; RSMo 143.121.3(14)).
+c Line 2: Social Security that federal AGI leaves out.
+c Line 6: transfers. Option 49 at 41 leaves them out.
+c Line 7: the net capital loss, which 135.010(5)(d) does not let
+c lower income. The part that only took federal AGI below zero
+c stays out, because line 1 already ignores it.
+c The form is in whole dollars, so option 88 rounds each line.
+      implicit double precision(a-h,o-z)
+      dimension d(255),c(255)
+      common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
+     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
+      fagi=c(2)-d(22)-agimill(int(d(101)))
+      gain=max(0d0,c(6))
+      closs=max(0d0,-c(6))
+      below=max(0d0,-fagi)
+      aid=d(41)
+      if(int(extnd(49)).eq.41) aid=0d0
+      if(int(extnd(88)).eq.1) then
+         ptsinc=wdollar(max(0d0,fagi),d)-wdollar(gain,d)
+     &      +wdollar(c(84),d)-wdollar(c(79),d)+wdollar(aid,d)
+     &      +max(0d0,wdollar(closs,d)-wdollar(below,d))
+      else
+         ptsinc=wcent(max(0d0,fagi)-gain+c(84)-c(79)+aid
+     &      +max(0d0,closs-below),d)
+      endif
+      end
+
       subroutine motax(d,c,statax,law)
       implicit double precision(a-h,o-z)
       dimension d(255),c(255)
@@ -463,6 +495,10 @@ c MO-PTC, RSMo 135.010, 135.025 and 135.030. Rent and property
 c tax together indicate part-year ownership with prorated tax.
       spouse=2000d0
       paid=d51+min(750d0,.2d0*d(160))
+c MO-PTS lines 11 and 12 are in whole dollars.
+      if(int(d(101))+int(extnd(79)).eq.2025.and.
+     &   int(extnd(88)).eq.1)
+     &   paid=wdollar(d51,d)+min(750d0,wdollar(.2d0*d(160),d))
       if(law.ge.2008) then
          paid=min(1100d0,paid)
          base=14300d0
@@ -484,20 +520,11 @@ c tax together indicate part-year ownership with prorated tax.
          base=lower(law)
          ymax=upper(law)
       endif
-c Set AGI here for motax22 and the 2025 MO-PTS, line 1.
-c Missouri subtracts positive net gains (RSMo 143.121.3).
-      hy1=d(159)
-      if(law.ge.2022) agi=c(2)-d(22)
-      if(law.ge.2025) then
-         agi=agi-max(0d0,c(6))
-c Add only untaxed Social Security. Treat transfers as aid.
-c Pension and Social Security exemptions come after AGI.
-         hy1=agi+(c(84)-c(79))
-         if(int(extnd(49)).ne.41) hy1=hy1+d(41)
-         hy1=hy1-agimill(int(d(101)))/stflate(d)
-      endif
-c Compare income in whole cents after all adjustments.
-      hy1=dnint(100d0*hy1)/100d0
+c Compare cents so the .001 dividend cannot move an income band.
+      hy1=dnint(100d0*d(159))/100d0
+c State year 2025 follows the lines of Form MO-PTS. Later years
+c have new limits in RSMo 135.010 and 135.030 and keep d(159).
+      if(int(d(101))+int(extnd(79)).eq.2025) hy1=ptsinc(d,c)
       if(d(2).eq.2) hy1=hy1-spouse
       pcred=0d0
       if(d(9).gt.0d0.and.paid.gt.0d0.and.hy1.le.ymax) then
@@ -594,6 +621,13 @@ c at least $112, 1.5% of all MO taxable income, so no 0% band.
       if(mst.eq.3.or.mst.eq.6) sep = 2                                          
       rt=0.                                                                     
       ssaxmp=0d0
+
+c AGI                                                                           
+c almost exactly federal definition of agi                                      
+      agi=c(2)-d(22)           
+      if(law.ge.2025) then 
+         agi=agi-max(0d0,c(6))
+      endif
 
 c 2017 you qualify for an addit pers exemp of $500(for each qual spouse)        
        if(law.ge.2021.and.d(2).eq.4) then 

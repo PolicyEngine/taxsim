@@ -71,7 +71,7 @@ c minimum age for workers without a qualifying child.
       double precision function eicmd19(d,c,law,earned,ecents)
       implicit double precision(a-h,o-z)
       dimension d(255),c(255)
-      logical isexe,agevars,depvars,ispuf,eicunder25
+      logical isexe,agevars,depvars,ispuf,eicunder25,claimedqc
       common/comexe/isexe,agevars,depvars,ispuf
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
@@ -87,7 +87,9 @@ c omits it; before 1996 there is no federal investment-income test.
       prop=centmd(c(179)-ebump,propscale(d,c,.true.))
       if(prop.gt.dy(law)) return
       nkids=min(3,int(d(225)))
-      if(d(105).gt.0d0.and.(nkids.eq.0.or.d(205).lt.19d0)) return
+c 10-704(c) gives a share of the credit allowable under IRC 32.
+      if(d(105).gt.0d0.and.nkids.eq.0) return
+      if(claimedqc(d,c,mdflate(d))) return
       call eicage(law,d,eicf)
       if(eicf.eq.0d0) then
          if(law.lt.2018.or..not.eicunder25(d,1)) return

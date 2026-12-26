@@ -14,6 +14,8 @@ c
       parameter(last=2024)
       logical amt0102,pepsteps,careprobe,overcent,odleft
       logical idyears
+      common/fedctc/ctcred
+      save /fedctc/
       common/idworksheet/depearn,idyears
       common/amtsepa/amtadd
       common/mtrstep/fdiff,mtr

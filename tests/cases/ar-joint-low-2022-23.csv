@@ -1,7 +1,9 @@
 taxsimid,year,state,mstat,page,sage,depx,pwages,swages,age1,age2,idtl,opt1,opt1v,mortgage
-# Arkansas AR1000F instructions p. 30. Four personal credits of $29
-# and $300 joint relief cover $412 at $30,950 in 2023 and the
-# estimated $413 at $29,950 in 2022 (102 + 27 * 11.50 rounded).
+# Couples with two or more dependents, low income table on page 26 of
+# the AR1000F booklets. Four personal credits of $29 and $300 joint
+# relief, 416, cover the tax. $30,950 in 2023 is in the row of 412,
+# above one of 401: 406.5 by default and 412 with option 88. $29,950
+# in 2022 is in the row of 400, above one of 388: 394.
 1,2023,4,2,40,40,2,28950,2000,8,10,2,0,0,0
 2,2022,4,2,40,40,2,27950,2000,8,10,2,0,0,0
 3,2023,4,2,40,40,2,28950,2000,8,10,2,88,1,0

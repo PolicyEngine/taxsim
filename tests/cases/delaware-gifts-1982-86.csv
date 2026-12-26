@@ -1,0 +1,8 @@
+taxsimid,year,state,mstat,page,sage,pwages,swages,mortgage,charcash,idtl
+# Delaware 1982-86: people who take the federal standard deduction itemize on the state return, gifts included.
+# 1: 22000 less 1100 for two earners = 20900, so 10450 each. Less 2850 of expenses, 1000 and 300 of federal tax:
+# 6300. 182 + 5.9% x 300 = 199.70, twice.
+1,1986,8,2,40,40,11000,11000,1550,4150,2
+# 2: 15000 - 1000 - 300 - 1500 = 12200: 432 + 6.7% x 2200 = 579.40.
+2,1986,8,1,40,0,15000,0,500,1000,2
+3,1984,8,3,40,0,15000,0,500,500,2

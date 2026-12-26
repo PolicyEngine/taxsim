@@ -200,6 +200,28 @@ c taxable Social Security from the same column as splitagi.
          agis=0
       endif
       agi=agi-retded
+c TAXSIM adds a mill of dividends to every return (agimill). Of a
+c filer or spouse of 60 or older, take out what the exclusion left
+c of it, so that it can't break the $10,000 test in deage. Before
+c 1997 dividends don't count, and later a pension can fill the limit.
+      if(in(law,1985,1999).and.
+     &   (tage.ge.60d0.or.(mst.eq.2.and.sage.ge.60d0))) then
+         rest=agimill(int(d(101)))
+         offt=rest
+         offs=0d0
+         if(mst.eq.2) offt=.5d0*rest
+         if(mst.eq.2) offs=.5d0*rest
+         if(law.ge.1997) then
+            part=eicdiv()/max(1d0,d(7))
+            if(tage.ge.60d0)
+     &         offt=offt-retdedt+min(pent-part,retlim)
+            if(mst.eq.2.and.sage.ge.60d0)
+     &         offs=offs-retdeds+min(pens-part,retlim)
+         endif
+         agi=agi-offt-offs
+         agit=agit-offt
+         agis=agis-offs
+      endif
       call deage(d,tage,sage,agi,agit,agis,off)
 
 c     DEDUCTIONS                                                                

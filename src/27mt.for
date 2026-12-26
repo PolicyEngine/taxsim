@@ -300,10 +300,12 @@ c  social security benefits are taxed on a different agi base
 c The input has one benefit amount for a couple. If one spouse is
 c 65 or older and the other under 62, the benefits are nearly always
 c the older one's, so each column has its own worksheet (from 1985).
-c For other couples, and if an age is missing, it isn't known.
-      ownss=law.ge.1985.and.mst.eq.2.and.
-     &   max(d(205),d(206)).ge.65.and.min(d(205),d(206)).gt.0.and.
-     &   min(d(205),d(206)).lt.62
+c For other couples it isn't known. Nor is it if an age is missing:
+c the primary's is then 0, and taxsim sets the spouse's to 40.
+      young=min(d(205),d(206))
+      ownss=law.ge.1985.and.mst.eq.2.and.young.gt.0d0.and.
+     &   young.ne.40d0.and.young.lt.62d0.and.
+     &   max(d(205),d(206)).ge.65d0
       ssagi=0.                                                                  
       ssb = d(91)                                                            
       if(law.ge.1984.and.ssb.gt.0) then                                         

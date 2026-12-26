@@ -326,9 +326,9 @@ c The default tests the end in cents.
       if(over.gt.t(2)) then
          tlitt=1d20
       elseif(dollar.gt.t(1)) then
-c Option 88 takes the printed row. In 2021 the default does so too
-c for couples and for heads of household with two or more dependents.
-         rows=extnd(88).ge.1d0.or.(law.eq.2021.and.i.ge.3)
+c Option 88 takes the printed row. In 2021 the default does so too:
+c a line would be further from the booklet than the older one was.
+         rows=extnd(88).ge.1d0.or.law.eq.2021
          first=100*((t(1)+100)/100)
          to=100*ceiling(merge(dollar,agi,rows)/100d0)
          to=min(t(2),max(first,to))

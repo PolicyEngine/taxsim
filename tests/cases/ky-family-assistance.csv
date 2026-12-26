@@ -23,6 +23,9 @@ taxsimid,year,state,mstat,page,sage,depx,age1,age2,pwages,transfers,idtl,opt1,op
 # Two people, 17300/17240 is over 100% and up to 104%: (17300 - 2650)*.05 = 732.50, a tenth of it is 73.25, less 7 = 66.25.
 # 12: a child of 10, who counts in the family. The assistance used to lift the income over the limit: 732.50.
 # 13: a dependent of 21. A student counts too: 66.25. For anyone else the family is one person and 732.50 is right.
-# The input doesn't say which, and TAXSIM counts every dependent.
+# The input doesn't say which, so the assistance stays in the test, as before: 732.50.
 12,2020,18,1,35,0,1,10,0,17300,7000,2,88,1
 13,2020,18,1,35,0,1,21,0,17300,7000,2,88,1
+# 14: children of 10 and 21, the same. 15: 18 is young enough: 66.25.
+14,2020,18,1,35,0,2,10,21,17300,7000,2,88,1
+15,2020,18,1,35,0,1,18,0,17300,7000,2,88,1

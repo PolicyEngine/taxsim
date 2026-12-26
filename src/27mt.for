@@ -15,6 +15,17 @@ c This is income before the adjustments that federal AGI is after.
       if(law.ge.1983) hhmont=hhmont+d(91)
       end
 
+c Nonprop without the cent that the marginal pass adds, so that a
+c return and its marginal pass follow the same rule at zero.
+      double precision function xnonpr(d)
+      implicit double precision(a-h,o-z)
+      common/mtrstep/fdiff,mtr
+      dimension d(255)
+      xnonpr=d(21)
+      if(mtr.eq.21) xnonpr=xnonpr-fdiff/stflate(d)
+      if(abs(xnonpr).lt.1d-6) xnonpr=0d0
+      end
+
       subroutine mttax77(raw,cin,statax,law)
 c guessed at 2024 values for tabt1,retlim,minst,xmp,pmax
 c 
@@ -227,7 +238,7 @@ c deduction or a loss. These returns keep the income they had.
       keephy=iomit.gt.0.and.((iyr.ge.1982.and.iyr.le.1986)
      &   .or.iyr.eq.2020)
       if(keephy) hyadj=0d0
-      if(raw(21).lt.0d0) keephy=.true.
+      if(xnonpr(raw).lt.0d0) keephy=.true.
       if(law.ge.1983.and..not.keephy) hy=hhmont(raw,law)-hyadj
 c The dividend can change both income and deductible federal
 c tax. Use the same clean return for both spouses and credits.
@@ -1055,7 +1066,7 @@ c Property/Rent Credit (Schedule 2EC)
 c In projected years statax already converted income and rent
 c to 2025 dollars, like the limits and d51.
       hy=d(159)
-      if(d(21).ge.0d0) hy=hhmont(d,law)
+      if(xnonpr(d).ge.0d0) hy=hhmont(d,law)
       rent=d(160)
       isold=d(205).ge.62.or.d(206).ge.62.or.d(9).gt.0
 c Leave out TAXSIM's $.001 dividend. Option 49 takes dividends out

@@ -39,3 +39,9 @@ taxsimid,year,state,mstat,page,pwages,swages,psemp,scorp,rentpaid,intrec,dividen
 # the deduction comes off the certain 40000: 5% of 43000 - 2000 - 4400 = 1830.
 21,1997,22,1,42,50000,0,-50000,40000,0,0,0,0,0,2,3000,0,0,0
 22,2023,22,1,42,50000,0,-50000,40000,0,0,0,0,0,2,3000,0,0,0
+# 23: 1000 is certain Part B income, so 1000 of the 2000 comes off: 5% of 11000 - 1000 - 4400 = 280. One more cent of wages makes room
+# for one more cent of the deduction, so the tax rate on it is 0. The earned income credit takes 3.06 off: -3.06. The input doesn't say what otherprop is. 24: if it is rent, all 2000 comes off:
+# 5% of 4600 = 230, and the rate is 5 - 3.06 = 1.94. 25: if it is dividends, 280 and -3.06 are right.
+23,2024,22,1,42,50000,0,-50000,1000,0,0,0,0,0,2,10000,0,0,0
+24,2024,22,1,42,50000,0,-50000,11000,0,0,0,0,0,2,0,0,0,0
+25,2024,22,1,42,50000,0,-50000,1000,0,0,10000,0,0,2,0,0,0,0

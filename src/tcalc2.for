@@ -130,6 +130,7 @@ c11    continue
 c Schedule A excludes prior-year refunds from the current state
 c tax deduction. Apply these payments only after the SALT iteration.
       if(paid.gt.0d0) then
+         if(abs(d(6)).eq.24d0) st(11)=st(11)+paid
          st(14)=st(14)+paid
          c(74)=c(74)-paid
       endif

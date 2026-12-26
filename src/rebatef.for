@@ -31,6 +31,36 @@ c calculation resets /newshr/ and /calc/ before using them again.
 
       paid=0d0
       id=int(abs(d(6)))
+      if(id.eq.24) then
+c 2023 Minn. Laws ch. 64, art. 1, sec. 49. Option 79 selects
+c the state year, but ages belong to the input year.
+         if(d(105).ne.0d0.or.int(extnd(51)).eq.4) return
+         if(rebatef(1d0,law,2021,2023).eq.0d0) return
+         units=merge(2d0,1d0,int(d(2)).eq.2)
+         ndep=int(d(8))
+c Count all ages, including adults. With counts alone retain
+c depx. Only the first ten dependents have individual slots.
+         if(agevars) then
+            do i=1,min(10,int(d(8)))
+               if(d(242+i).lt.d(101)-2021d0) ndep=ndep-1
+            enddo
+         endif
+         q=d
+         q(101)=2021d0
+         q(103)=2021d0
+         q(50)=0d0
+         saved=extnd
+         extnd(21)=0d0
+         extnd(79)=0d0
+         call nlaw(q,2021)
+c Remove the dividend marker and its effect on taxable benefits.
+c Round once to cents by default or whole dollars on Form M1.
+         fagi=fagiround(q,f,clean,benefit)
+         extnd=saved
+         if(fagi.le.75000d0*units)
+     &      paid=260d0*(units+min(3,ndep))
+         return
+      endif
       if(id.eq.41) then
 c SC Act 228 sec. 6 and IL 22-18. For timely filers, replay the
 c 2021 eligibility calculation with its own credits and SALT.

@@ -1,0 +1,1 @@
+Minnesota’s 2023 direct rebate now uses 2021 income and excludes children born later, reducing overpayments for some families, self-employed filers and filers with business losses. Both 2021 and 2023 use cents at the income limit by default and whole dollars with option 88.

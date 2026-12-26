@@ -2747,18 +2747,7 @@ c Net Investment Income Tax (NIIT)
       endif
       statax = max(0.0d0,statax+niit-credit)                                        
       statax = statax-chcr-earncr-pcred-edcred-energy
-c 2023 Minn. Laws ch. 64, art. 1, sec. 49. Use this return as
-c a proxy for 2021 when reporting the payment in 2023. Form M1
-c uses whole dollars. Each dependent (IRC 151-152, any age) adds
-c $260, up to three: d(8), not nkid, which counts EIC children.
-      rebate=0d0
-      if((law.eq.2021.or.law.eq.2023).and.d(105).eq.0) then
-         units=merge(2d0,1d0,int(d(2)).eq.2)
-         if(anint(c(2)).le.75000d0*units) then
-            rebate=rebatef(260d0*(units+min(3d0,d(8))),law,2021,2023)
-         endif
-      endif
-      statax=statax-rebate
+c tcalc2 adds the 2021 direct rebate after the SALT passes.
 c Report cents only after computing tax on the full amount.
       if(mngift.or.capgift) then
          taxinc=wcent(taxinc,d)
@@ -2768,7 +2757,7 @@ c Report cents only after computing tax on the full amount.
          if(amt.gt.0d0) amt=rndup(amt)
          if(credit.gt.0d0) credit=rndup(credit)
       endif
-      credit = credit+chcr+earncr+pcred+edcred+energy+ctc+rebate
+      credit = credit+chcr+earncr+pcred+edcred+energy+ctc
       return                                                                    
       end                                                                       
 c owner needs attention

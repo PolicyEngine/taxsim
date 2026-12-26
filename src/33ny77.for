@@ -930,19 +930,19 @@ c Sections 601 and 614 share the joint column.
       mj=mst
       if(law.ge.1987) mj=mstsurv(mst)
       if(law.le.1984) then
-          if(mst.eq.1.or.mst.eq.4) then 
+c TSB-M-78-(10)-I and TSB-M-81(3)-I give heads the joint
+c minimum. Keep the single minimum for heads in 1977.
+          if(mst.eq.1.or.(law.eq.1977.and.mst.eq.4)) then
              stded=twn(stdr(law)*agi,stds(law),stdmax(law))              
-          elseif(mst.eq.2.or.mst.eq.3.or.mst.eq.6) then 
+          else
              stded=twn(stdr(law)*agi,stdm(law),stdmax(law))                        
              stded=stded/sep                                                       
           endif                                                                   
       else if(law.ge.1985) then                                                 
         if(mj.eq.1.or.sep.eq.2) then
            stded=stds(law)                                                      
-        else if(mj.eq.4.or.mj.eq.7) then
+        else if(law.ge.1987.and.(mj.eq.4.or.mj.eq.7)) then
            stded=stdh(law)                                                      
-c no head of household amount before 1987: use the single amount
-           if(stded.eq.0d0) stded=stds(law)
         else                                                                    
            stded=stdm(law)                                                      
 c          if(law.ge.2001.and.sep.eq.2) stded=6500.                             

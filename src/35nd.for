@@ -1,10 +1,10 @@
-      subroutine ndtax(d,c,statax,law)                                  
+      subroutine ndtax(d,c,statax,lawyr)
 c 2024 guessed at crmax,earmax,timax,ded
       implicit double precision (A-H,O-Z)                                       
       parameter(last=2025,las=1)
       integer sep                                                               
       logical in,isexe,agevars,depvars,ispuf
-      logical usetab,exemptss,printhead
+      logical usetab,exemptss,printhead,surtax
       double precision ndtable
       common/comexe/isexe,agevars,depvars,ispuf
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
@@ -167,6 +167,12 @@ c 2025 booklet p. 27. Single, joint, separate, head of household.
      h 55900.d0,144400.d0,233750.d0,458350.d0,
      m 69700.d0,168450.d0,256650.d0,458350.d0/                       
 c                                                                               
+c statax resets option 21 to the year passed by the caller.
+c Use the 1987 schedules when requested, leaving other years alone.
+      law=lawyr
+      surtax=law.eq.1987
+      if(int(extnd(21)).gt.1) surtax=int(extnd(21)).eq.1987
+      if(surtax) law=1987
 c A dependent counts once for interest, Social Security and the
 c resident credit. Long-form personal exemptions still use c(68).
 c https://www.tax.nd.gov/income-tax-update-special-session-2021
@@ -479,6 +485,12 @@ c  they will see it is profitable to give to education.
         if(law.le.1980)contcr = min(contcr,100.0d0)                             
         if(law.ge.1981)contcr = min(contcr,250.0d0)                             
       endif                                                                     
+c 1987 Session Laws ch. 696 (HB 1686). Surtax both forms before
+c credits, keeping the gift limit based on the ordinary tax.
+      if(surtax) then
+        statax=1.1d0*statax
+        taxbc=statax
+      endif
       statax = max(0.0d0,statax-contcr-(d(38)/3.5))
       credit = credit + contcr + (d(38)/3.5)                                
 c alternate tax calculation  Form 37-S (Short form) 1981-2000                   
@@ -489,6 +501,7 @@ c add-on minimum tax, c(63), ended after 1982.
         fedtax = c(52)+c(70)
         if(law.le.1982) fedtax = fedtax+c(63)
         tax2 = alt(law)*fedtax
+        if(surtax) tax2=1.1d0*tax2
         if(tax2.lt.statax) then                                                 
           statax = tax2
           taxbc=statax                                                         
@@ -498,6 +511,7 @@ c The change in that federal tax for another cent of wages
           if(law.le.1982) shares=shares+fedby(63,:)
           rt=alt(law)*(100d0*sharerate(shares,step))/100d0
         endif    
+        if(surtax) rt=1.1d0*rt
 c "Energy Cost Relief Credit" up to a maximum of r100 only                      
 c  in 1981 and 1982                                                             
         costcr = 0.                                                             

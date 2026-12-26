@@ -57,9 +57,10 @@ taxsimid,year,state,mstat,page,pwages,gssi,nonprop,proptax,idtl,sage,depx,age1,o
 # Rounded lines give $11,571, so the credit is also $200.
 37,2023,37,2,72,303,6924.30,4344.20,315.71,2,66,0,0,-10000,79,1,0,0
 38,2023,37,2,72,303,6924.30,4344.20,315.71,2,66,0,0,-10000,88,1,79,1
-# Other years. No tax: income is below the filing limit. 39: $16,825 is
-# over the $12,000 limit of both credits. 40: $200 - $81.88 = $118.12
-# and $40 of sales relief. 41-42: $250 - $90 = $160 and $40.
+# Other years. Rows 39-40 owe no tax: income is below the filing limit.
+# 39: $16,825 is over the $12,000 limit of both credits. 40: $200 -
+# $81.88 = $118.12 and $40 of sales relief. 41-42: $250 - $90 = $160
+# and $40, less tax of .25% x $650, since the limit is $7,350 from 2017.
 39,2003,37,2,70,0,0,16825,200,2,68,0,0,0,0,0,0,0
 40,2004,37,1,70,0,0,8188,200,2,0,0,0,0,0,0,0,0
 41,2023,37,1,70,0,0,9000,250,2,0,0,0,0,0,0,0,0

@@ -114,26 +114,52 @@ c Lines 14-21. Compare the lesser tax to CT-1040 line 6.
       endif
       end
 
-c The most that rounding each line of the federal return and of
-c CT-1040 to whole dollars can add to Connecticut AGI.
-      double precision function ctlines(d,c,ssb,pension,law)
+c What rounding each line of the federal return and of CT-1040 to
+c whole dollars adds to Connecticut AGI. Social Security and pension
+c lines cancel where Connecticut subtracts them in full. Transfers
+c are on neither return.
+      double precision function ctlines(d,c,ssb,pension,law,mill)
       implicit double precision(a-h,o-z)
+      double precision mill,lineup
       common /psubr/ dummy(13),extnd(0:100)
-      dimension d(255),c(255)
-      integer item(14)
-      data item/11,12,14,19,20,21,23,41,68,70,72,79,82,213/
+      dimension d(255),c(255),e(255)
+      integer item(9)
+      data item/11,12,14,21,211,212,213,214,215/
       ctlines=0d0
 c Projected years are in dollars of another year.
       if(int(d(101))+int(extnd(79)).gt.law) return
-      do i=1,14
-         x=d(item(i))
-         ctlines=ctlines+max(0d0,anint(x)-x)
+      e=d
+c TAXSIM's dividend isn't on the return. Slot 17 holds the profits
+c of both spouses. Losses count up to the federal limits, which are
+c in whole dollars.
+      if(mill.gt.0d0) e(12)=d(12)-.001d0
+      i=int(extnd(49))
+      if(i.gt.0.and.i.le.255) e(i)=0d0
+      do k=1,9
+         ctlines=ctlines+lineup(e(item(k)))
       enddo
-      ctlines=ctlines+max(0d0,anint(c(79))-c(79))
-     &   +max(0d0,ssb-anint(ssb))+max(0d0,pension-anint(pension))
-c Profit and half of the tax on it are two lines.
-      if(d(17).ne.0d0.or.any(d(211:212).ne.0d0).or.
-     &   any(d(214:216).ne.0d0)) ctlines=ctlines+1d0
+      if(i.ne.17) ctlines=ctlines+lineup(d(17)-d(216))+lineup(d(216))
+      if(e(68)+e(70).gt.-3000d0)
+     &   ctlines=ctlines+lineup(e(68))+lineup(e(70))
+      if(e(79).gt.-25000d0) ctlines=ctlines+lineup(e(79))
+      ctlines=ctlines+lineup(c(78))
+c Schedule SE rounds the tax, and then half of it.
+      if(extnd(87).le.0d0) then
+         do k=209,210
+            half=.5d0*(c(k)+lineup(c(k)))
+            ctlines=ctlines-(half+lineup(half)-.5d0*c(k))
+         enddo
+      endif
+      if(ssb.ne.c(79)) ctlines=ctlines+lineup(c(79))-lineup(ssb)
+      if(pension.ne.d(20)+d(72)) ctlines=ctlines+lineup(e(20))
+     &   +lineup(e(72))-lineup(pension)
+      end
+
+c What rounding to whole dollars adds. Half dollars round up in
+c size, and the spacing allows for roundoff.
+      double precision function lineup(x)
+      double precision x
+      lineup=anint(x+sign(8d0*spacing(x),x))-x
       end
 
       subroutine cttax24(d,c,statax,law)
@@ -347,11 +373,10 @@ c Personal Exemption Phaseout starts at twice max exemption
       row=max(0d0,excpe/1000d0)
       if(int(extnd(88)).eq.1.or.mst1.eq.3) then
          row=ceil(row) 
-      elseif(anint(ptcagi).le.spo.and.
-     &   ptcagi+ctlines(d,c,ff,pended,law).lt.spo+1d0-1d-6) then
+      elseif(ptcagi+ctlines(d,c,ff,pended,law,mill).lt.spo+.5d0) then
 c Keep the full exemption through the last whole dollar of Table A
-c before applying the half step inside the phase-out. If rounding
-c the lines one by one could pass the limit, keep the half step.
+c before applying the half step inside the phase-out. The form
+c rounds the lines one by one.
          row=0d0
       else
          row=row+.5d0

@@ -6,7 +6,7 @@ c 2025 guessed at retmaxa
       logical isexe,agevars,depvars,ispuf
       common/comexe/isexe,agevars,depvars,ispuf
       logical in,notax,senior,separate,njeicwaiver,njsepnotax,split,
-     &   whole
+     &   whole,pair
       dimension d(255),c(255)
       dimension penex99(7,1999:2003),penex17(7,2017:2020)
       dimension taxnoa(1993:2001)
@@ -174,6 +174,7 @@ c The qualifying return already removed the mill before nlaw.
 c Separate filers with dependents retain the separate rate schedule.
       if(law.eq.2020.and.d(3).eq.2d0) mst=6
       retoth=0d0
+      tie=0d0
       penex=0d0
       if(mst.eq.3.or.mst.eq.6) sep=2
       m=1
@@ -231,9 +232,10 @@ c with a split pension rounds all lines or none (2017 instructions,
 c p. 13; 2018-20, p. 4). From 2017 only the pension of the spouse
 c who is 62 or older counts.
 c The 2021 partial bands (P.L.2021, c.129) are in njtax21.
-      split=law.ge.2017.and.mst.eq.2.and.d(20)+d(72).gt.0d0.and.
+      pair=law.ge.2017.and.mst.eq.2.and.
      &   max(d(205),d(206)).ge.62d0.and.
      &   min(d(205),d(206)).ge.55d0.and.min(d(205),d(206)).lt.62d0
+      split=pair.and.njpension(d).gt.0d0
       whole=split.and.int(extnd(88)).gt.0
       gross=merge(wdollar(agi-fdiv,d),wcent(agi-fdiv,d),whole)
       if(law.ge.2005.and.gross.gt.100000d0) penmax=0d0
@@ -243,7 +245,7 @@ c Other income up to the unused cap, 54A:6-15(a); NJ-1040 Worksheet D
       if(max(d(205),d(206)).ge.62d0) then
          pension=d(20)+d(72)
          eligible=pension
-         if(split) then
+         if(split.or.(pair.and.pension.gt.0d0)) then
             call penalloc(d,pension,55,pent,pens)
             eligible=pent
             if(d(205).lt.62d0) eligible=pens
@@ -258,9 +260,19 @@ c With option 88 it adds lines that are already in dollars.
          earned=merge(wdollar(earned,d),wcent(earned,d),whole)
 c Only income not already excluded; NJ-1040 line 29 is not negative
          agip=max(0d0,agi-penex)
-c Keep the younger spouse's pension and earnings out of line 28b,
-c and the mill in income on both sides of the $3,000 test.
-         if(split) agip=max(0d0,agi-fdiv-pension-younger(d))
+c Line 28b leaves out the younger spouse's pension and earnings. It
+c leaves out the mill too, which comes off before the tax below.
+         if(split) then
+            agip=max(0d0,agi-fdiv-pension-younger(d))
+         elseif(eligible.lt.pension) then
+c Only the marginal pass gives this couple a pension. Its younger
+c half stays taxed. The limits stay in cents, except the filing
+c limit with option 88.
+            agip=max(0d0,agi-pension)
+            tie=wcent(penex,d)-penex
+            if(int(extnd(88)).gt.0) tie=(agi-fdiv-penex)-
+     &         (wdollar(agi-fdiv,d)-wdollar(penex,d))
+         endif
          if(earned.gt.3000d0) agip=0d0
          retoth=min(unused,agip)
 c Rates need full precision. Round only for the filing limit and
@@ -308,12 +320,14 @@ c The unused exclusion cannot take income below zero.
       if(retoth.gt.0d0) agi=max(0d0,agi)
       edical=max(0d0,d(47)+d(48)+d(49)-.02d0*max(0d0,agi))
       taxinc=max(0d0,agi-exemp-edical)
-c Option 88 taxes the form income without the mill.
-      if(int(extnd(88)).eq.1) taxic=taxinc
+c Option 88 taxes the form income without the mill. So does a
+c couple with a split pension, for the tax and for Worksheet H.
+      if(int(extnd(88)).eq.1.or.split) taxic=taxinc
+      if(split) smooth=taxinc
 
 c N.J.S.A. 54A:2-4. Compare gross income in cents so the
 c dividend adjustment cannot put a nonfiler above the threshold.
-      gross=wcent(agi,d)
+      gross=wcent(agi-tie,d)
       if(split) gross=form
       notax=.false.
       if(sep.eq.2) then

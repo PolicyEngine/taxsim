@@ -981,6 +981,20 @@ c deductions for fica, emp bus and moving, oth adj, and alimony
       bded=fica+d(27)+d(26)+d(30)+d(62)
 c Form 1 line 14. Rent also offsets Schedule E profits in Part B.
       bded=min(bded,c(37)+d(14)+d(20)+d(72)+d(82))+rnt
+c Schedule Y, G.L. c.62 s.3(B)(a)(13). Take current gifts off
+c Part B before exemptions, even on the federal standard trial.
+      if(law.ge.2023) then
+         gift=c(23)
+c Option 79 can pair this return with older federal gift limits.
+         iy=int(d(101))
+         if(iy.lt.2018.or.in(iy,2020,2021)) then
+            call stategifts(d,cash,asset)
+            base=max(0d0,c(2)+c(235)-agimill(iy))
+            call giftlimit(base,cash,asset,pc1,pc2)
+            gift=cash+asset
+         endif
+         bded=bded+gift
+      endif
 c Income after deductions                                                       
       tbinc1 = max(0.d0,binc - bded)
 

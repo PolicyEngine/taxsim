@@ -95,7 +95,9 @@ c income (211, 212, 214, 215) or self-employment income (17 with the
 c spouse's part, or that part, 216). The federal income, care credit
 c and itemized deductions that Arkansas starts from still count that
 c income or half of its self-employment tax then. So run the whole
-c return with the input at 0 and option 49 off first. The federal
+c return with the input at 0 and option 49 off first. The spouse's
+c unemployment pay (180) is part of the household's (82), which falls
+c by it, also when the file gives the household's pay in ui. The federal
 c passes that follow deduct that Arkansas tax, trial by trial
 c (statax), and the Arkansas results of the first run are put back
 c at the end.

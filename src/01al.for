@@ -179,6 +179,10 @@ c return gets part of the withholding back. One employer a person.
          wage2=max(0d0,d(86))
          paytax=paytax-max(0d0,addmedtax(d,wage1+wage2)
      &      -.009d0*(max(0d0,wage1-2d5)+max(0d0,wage2-2d5)))
+c The 2013 booklet (p. 19) takes self-employment tax paid in 2013
+c for 2012 or earlier. The 0.9% began in 2013, so none is in it.
+         if(law.eq.2013) paytax=paytax
+     &      -max(0d0,c(180)-addmedtax(d,wage1+wage2))
       endif
       if(law.le.1982) then
         xitded = d(56)+alint+c(23)+d(61)

@@ -55,8 +55,8 @@ taxsimid,year,state,mstat,page,sage,pwages,swages,idtl,psemp,opt1,opt1v,depx,age
 # 19: 2013, .009*10000 = 90 owed and not withheld. Deduct 17868.80. Federal 55513.
 # (260000 - 3000 - 55513 - 17868.80)*.05 - 80 = 9100.91.
 19,2013,1,2,62,62,130000,130000,2,0,0,0,0,0
-# 20: 2013, self-employment only. This year's tax stands for the tax paid for earlier years.
-# Deduct 14098.80 + 6427.56 + 194.76 = 20721.12. Federal 56000.76. Tax 8048.91.
+# 20: 2013, self-employment only. This year's tax stands for the tax paid for earlier years, but
+# not the 0.9%, which began in 2013. Deduct 14098.80 + 6427.56 = 20526.36. Federal 55997.49. Tax 8058.81.
 20,2013,1,1,62,0,0,0,2,240000,0,0,0,0
 # 21: 2021. Deduct 17707.20 + 5510 = 23217.20. Federal 75222. Tax 13848.04.
 21,2021,1,2,62,62,190000,190000,2,0,0,0,0,0

@@ -8,7 +8,7 @@ taxsimid,year,state,mstat,page,sage,pwages,ltcg,pensions,nonprop,opt1,opt1v,idtl
 2,2023,11,1,63,0,0,0,0,50000,0,0,2
 # 3: 20000 - 8000 - 2300 - 1500 = 8200, tax 230 + 6% of 1200 = 302.
 3,1989,11,1,62,0,0,0,0,20000,0,0,2
-# 4: half belongs to the spouse of 60. 60000 - 30000 - 4300 - 7400 = 18300, 340 + 6% of 8300 = 838.
+# 4: it may all be income of the spouse of 60, so none is excluded: 48300, 340 + 6% of 38300 = 2638.
 4,2015,11,2,66,60,0,0,0,60000,0,0,2
 # 5: negative nonprop stays out. 75000 - 4000 - 50000 - 5900 - 2700 = 12400, 230 + 5.75% of 5400.
 5,2019,11,1,66,0,30000,0,50000,-5000,0,0,2
@@ -22,3 +22,9 @@ taxsimid,year,state,mstat,page,sage,pwages,ltcg,pensions,nonprop,opt1,opt1v,idtl
 9,2024,11,1,63,0,10000,0,0,40000,0,0,2
 # 10: separate. 45000 - 35000 - 1500 - 1300 - 2700 = 4500, half the joint tax of 290 on 9000.
 10,2008,11,6,65,0,0,0,0,45000,0,0,2
+# 11: the same in 2024. (130000 - 24000) x 5.39% = 5713.40.
+11,2024,11,2,66,60,0,0,0,130000,0,0,2
+# 12: 66 and 63. Alone the younger could exclude 35000, so each gets at most that:
+# 130000 - 70000 - 4300 - 7400 = 48300, tax 2638. 13: 60000, all excluded.
+12,2015,11,2,66,63,0,0,0,130000,0,0,2
+13,2015,11,2,66,63,0,0,0,60000,0,0,2

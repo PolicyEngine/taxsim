@@ -17,7 +17,7 @@ Oregon's separate payments, for 1978 to 2006 tax, were on no return, and
 each one rested on the tax of the year before. They don't enter the choice
 between itemizing and the standard deduction: `tcalc.for` subtracts them
 from net tax once, after that choice. A payment that `priorrebate` works
-out from the earlier return (CA, GA, MD, NJ, NM, SC) is the same with
+out from the earlier return (CA, GA, MD, MN, NJ, NM, SC) is the same with
 either deduction, so it can't change the choice. Some Georgia returns with
 a filer of 62 or older are the exception: couples whose retirement income
 exclusion depends on which spouse owns the income, and every return with

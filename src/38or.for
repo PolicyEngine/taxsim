@@ -678,13 +678,17 @@ c v38: dependent care credit plus the Working Family credit
      &   d(64).gt.0.d0) then
          agip=max(agi,cleanfagi(d,c))
 c The printed bands are in whole dollars.
+c An income under half a dollar stays in the first band.
+         cents=wcent(agip,d)
          if(orkeep(d).and.int(extnd(88)).ne.1) then
-            agip=wcent(agip,d)
+            agip=cents
          else
             agip=wdollar(agip,d)
          endif
 c Include the upper end of each band in the strict itablt lookup.
          agip=agip-0.003d0
+         if(cents.gt.0d0.and.int(extnd(88)).ne.1)
+     &      agip=max(agip,.001d0)
          if(agip.gt.0d0) then
 c Form 2441 lines 4-5: earnings less half of the tax on them.
             half=.5d0
@@ -798,15 +802,23 @@ c after it has chosen the deductions.
 c True if option 49 leaves income out of the federal return. The
 c care credit then reads its percentage at too low an income, so
 c it keeps whole earnings and bands in cents. An empty item, or
-c TAXSIM's $.001 dividend, leaves out nothing.
+c TAXSIM's $.001 dividend, leaves out nothing. Judge the item
+c without what mtr adds, so the marginal pass follows the return.
       implicit double precision(a-h,o-z)
       dimension d(255),list(18)
       common /psubr/ dummy(13),extnd(0:100)
+      common/mtrstep/fdiff,mtr
       data list/11,12,14,17,20,21,68,70,72,79,82,91,211,212,213,
      &   214,215,216/
       orkeep=.false.
       do k=1,18
-         if(int(extnd(49)).eq.list(k)) orkeep=abs(d(list(k))).gt..005d0
+         if(int(extnd(49)).eq.list(k)) then
+            item=list(k)
+            base=d(item)
+            if(mtr.eq.item.or.(item.eq.11.and.
+     &         (mtr.eq.85.or.mtr.eq.86))) base=base-fdiff/stflate(d)
+            orkeep=abs(base).gt..005d0/stflate(d)
+         endif
       enddo
       end
 
@@ -1148,7 +1160,10 @@ c The care bands are in whole dollars and include their upper ends.
          elseif(orkeep(d)) then
             agip=wcent(agip,d)-.003d0
          else
+c An income under half a dollar stays in the first band.
+            cents=wcent(agip,d)
             agip=wdollar(agip,d)-.003d0
+            if(cents.gt.0d0) agip=max(agip,.001d0)
          endif
          if(agip.gt.0d0) then
 c Form 2441 lines 4-5: earnings less half of the tax on them.

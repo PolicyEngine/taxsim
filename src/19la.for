@@ -338,6 +338,9 @@ c
       implicit double precision (A-H,O-Z)                                       
       parameter(last=2026)
       common/mtrstep/fdiff,mtr
+c North Carolina asks whether a child credit is left (33nc).
+      common/fedctc/ctcred
+      save /fedctc/
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,              
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)                      
       common /alm/ almsp,almr1,almr2                                            
@@ -1194,6 +1197,7 @@ c IRC 152(b)(1) and 24. A dependent cannot claim either credit.
       xb14=0
       xb15=0
          x12=max(0d0,x8-x11)
+         ctcred=x12
          x12yn=.true.
 c Credit limit worksheet
 c Credit Limit Worksheet A: line 1 is Form 1040 line 18 (tax + AMT),

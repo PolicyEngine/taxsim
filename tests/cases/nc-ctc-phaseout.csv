@@ -18,6 +18,11 @@ taxsimid,year,state,mstat,page,depx,age1,age2,pwages,mortgage,idtl,opt1,opt1v,in
 # 18. Exemption rule gives $6,017.50 - $60 = $5,957.50.
 # 19-20. Two children at $100,000. Strict limit gives $5,842.50
 # in 2013. Inclusive limit gives $4,930 - $200 = $4,730 in 2014.
+# 21-22. Federal 2024 with the state law of 2017 (option 79): 5.499% of $42,500 less 2 x $100 is
+# $2,137.08. Row 21 stands first, so nothing is left over from another return. A claimed filer has no
+# dependents (IRC 152(b)(1)) and gets no credit: 5.499% of $21,250 = $1,168.54.
+21,2024,34,2,42,2,10,8,60000,0,2,79,-7,0
+22,2024,34,8,42,1,10,0,30000,0,2,79,-7,0
 1,2017,34,5,42,1,10,0,100000,20000,2,0,0,0
 2,2017,34,5,42,1,10,0,99000,0,2,0,0,0
 3,2017,34,5,42,1,10,0,94000,0,2,88,1,0

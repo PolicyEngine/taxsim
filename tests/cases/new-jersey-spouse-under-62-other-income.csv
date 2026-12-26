@@ -39,7 +39,7 @@ taxsimid,year,state,mstat,page,sage,pensions,intrec,pwages,swages,psemp,ssemp,de
 23,2022,31,2,66,58,60000,0,0,0,-500,2000,0,0,0,0,0,2
 24,2022,31,2,66,58,60000,0,0,0,2000,-500,0,0,0,0,0,2
 25,2017,31,2,58,66,60000,0,0,0,2000,-500,0,0,0,0,0,2
-# Both are 62. No tax.
+# Both are 62 or older. No tax.
 26,2022,31,2,66,62,60000,0,0,3000,0,0,0,0,0,0,0,2
 # 112000 - 27500 - 3000 = 81500: 1645 + .05525 * 1500 = 1727.88. In row
 # 28 Worksheet D line 1 is half the couple's 120000. 28a is 25000 and the

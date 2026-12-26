@@ -19,10 +19,7 @@ c income limit. Why is pmax(2,*) not used?
      &rcred,refcrd,taxinh,taxinw,stath,statw
       double precision foodcr,foody,fuelcr,minex,itc                            
       integer ym,dm,sep                                                         
-      dimension fd(255),saved(255)
-      common/newshr/fed(255)
-      common/cficachg/foasdi,femtx
-      logical in,eldt55,eldt65,elds55,elds65
+      logical in,eldt55,eldt65,elds55,elds65,inctc,incare
       logical isexe,agevars,depvars,ispuf
       common/comexe/isexe,agevars,depvars,ispuf
       double precision mill
@@ -35,7 +32,7 @@ c income limit. Why is pmax(2,*) not used?
       dimension tab77(2,11),aif(1977:1986),tab79(2,11),tab84(2,11)              
       dimension surtax(1977:1986)
 c child care credit                                                             
-      dimension ch96(2,4),ch99(2,2),ch00(2,2)                                   
+      dimension ch96(2,4)
 c sales tax refund                                                              
       dimension ref97(2,3),ref98(2,4),ref99(2,6),ref00(2,6),ref01(2,6),         
      &ref15(2,6),ref21(2,6),ref22(2,6)             
@@ -78,8 +75,6 @@ c single amount only - joint is just double
 c source for 2023-4 reic is str 6dec2023page4 and 29may2024                                       
       data reic/.085d0,2*.1d0,13*0.d0,7*.1d0,.2d0,2*.5d0,las*.5d0/
       data ch96/25000.d0,.5d0,35000.d0,.3d0,60000.d0,.1d0,1.e20,0.d0/           
-      data ch99/60000.d0,.5d0, 1.e20,0.d0/                                      
-      data ch00/64000.d0,.7d0, 1.e20,0.d0/                                      
       data ref97/15000.d0, 37.d0,100000.d0, 60.d0,   1.e20, 80.d0/              
       data ref98/20000.d0,142.d0, 50000.d0,195.d0,95000.d0,276.d0,              
      & 1.e20,384.d0/                                                            
@@ -521,59 +516,35 @@ c Colorado Child Care Credit 1996+ refundable
         agix=bandtop(agix,cleanfagi(d,c),ch96(1,3),.01d0,d)
         chcr=chcare*tablki(ch96,4,agix,d)
       elseif(in(law,1998,2001)) then
-         n6=numlt(6,d)
+c SB 98-158: $200 a child to those who claim a child credit
+c under IRC 24, and half of the federal care credit less that.
+c HB 00-1351: $100 a child and 20% of the care credit more for
+c those who claim the federal care credit, 300 and 70% above
+c $60,000. The limits are AGI of 60001 and 64001. Federal care
+c already reflects earnings and tax.
          ifedyr=int(d(101))
-c Keep prior treatment when no tax remains for the federal CTC.
-         if(n6.gt.0.and.ifedyr.ge.1998.and.c(81).le.0d0.and.
-     &      (c(52).le.c(53)+d(34).or.c(93).gt.0d0)) then
-            if(law.eq.1998) then
-               chcr=.5d0*chcare
-            elseif(law.eq.1999) then
-               chcr=chcare*tablki(ch99,2,agix,d)
-            else
-               chcr=max(0d0,chcare*tablki(ch00,2,agix,d))
-               ctc=300d0*n6
-            endif
-         else
-c SB 98-158 and HB 00-1351 exclude AGI starting at 60001
-c and 64001. Federal care already reflects earnings and tax.
-            agix=wcent(cleanfagi(d,c),d)
-            chcare=c(53)
-            if(ifedyr.le.1986) chcare=c(176)
-            if(ifedyr.lt.1998.or.c(81).le.0d0) n6=0
-c Do not make itemizing worthwhile solely by creating
-c federal tax where the standard deduction left none.
-            if(law.lt.2000.and.n6.gt.0.and.d(4).eq.-1d0.and.
-     &         int(extnd(51)).eq.0.and.c(24).lt.c(177).and.
-     &         200d0*n6.gt..5d0*chcare) then
-               saved=fed
-               soasdi=foasdi
-               semtx=femtx
-               fd=d
-               fd(4)=-2d0
-               call nlaw(fd,ifedyr)
-c An itemizer already ahead on care alone can claim both.
-               stdtax=fed(1)+rt*max(0d0,fed(29)-refund)
-     &                -.5d0*fed(53)
-               if(fed(81).le.0d0.and.fed(52).le.fed(53)+fd(34)
-     &            .and.c(1)+statax-.5d0*chcare.ge.stdtax) n6=0
-               foasdi=soasdi
-               femtx=semtx
-               fed=saved
-            endif
-            if(agix.lt.60001d0) then
-               ctc=200d0*n6
-               chcr=max(0d0,.5d0*chcare-ctc)
+         inctc=.false.
+         incare=.false.
+         n6=numlt(6,d)
+         if(n6.gt.0.and.ifedyr.ge.1998)
+     &      call coclaims(d,c,ifedyr,inctc,incare)
+         if(.not.inctc) n6=0
+         nextra=0
+         if(incare) nextra=n6
+         chcare=c(53)
+         if(ifedyr.le.1986) chcare=c(176)
+         agix=wcent(cleanfagi(d,c),d)
+         if(agix.lt.60001d0) then
+            ctc=200d0*n6
+            chcr=max(0d0,.5d0*chcare-ctc)
 c Each portion has its own offset and zero floor.
-               if(law.ge.2000.and.chcare.gt.0d0) then
-                  ctc=ctc+100d0*n6
-                  chcr=chcr+max(0d0,.2d0*chcare-100d0*n6)
-               endif
-            elseif(law.ge.2000.and.agix.lt.64001d0.and.
-     &             chcare.gt.0d0) then
-               ctc=300d0*n6
-               chcr=max(0d0,.7d0*chcare-ctc)
+            if(law.ge.2000) then
+               ctc=ctc+100d0*nextra
+               chcr=chcr+max(0d0,.2d0*chcare-100d0*nextra)
             endif
+         elseif(law.ge.2000.and.agix.lt.64001d0) then
+            ctc=300d0*nextra
+            chcr=max(0d0,.7d0*chcare-ctc)
          endif
       elseif(in(law,2002,2010)) then
 c Form 104CR: "Round all dollar amounts to the nearest dollar".
@@ -700,6 +671,53 @@ c SB 22-233 sec. 2 includes dependent filers age 18 by 12/31/21.
          call cotax22(d,c,statax,law)
       endif
       return
+      end
+
+c Which federal credits does the parent claim, in cents? The child
+c credit counts with its refundable part, IRC 24(d). TAXSIM's tax
+c starts with the first cent of taxable income. On the return the
+c Tax Table has none below $5 and then goes by bands of up to $50.
+c So for this test alone figure the federal return again with the
+c table, with every line in cents (formcent), with option 88's steps
+c in the other credits and without TAXSIM's $.001 of dividends. All
+c amounts stay as they are.
+      subroutine coclaims(d,c,year,child,care)
+      implicit none
+      integer year
+      logical child,care,isexe,agevars,depvars,ispuf,waspuf,printed
+      double precision d(255),c(255),fd(255),fed(255),saved(255),
+     &x(3),foasdi,femtx,soasdi,semtx,dummy(13),extnd(0:100),opt88,rndup,
+     &formcent
+      common/newshr/fed
+      common/cficachg/foasdi,femtx
+      common/comexe/isexe,agevars,depvars,ispuf
+      common/taxtab/printed
+      common /psubr/ dummy,extnd
+      saved=fed
+      soasdi=foasdi
+      semtx=femtx
+      waspuf=ispuf
+      opt88=extnd(88)
+      fd=d
+      if(.not.ispuf.and.int(extnd(49)).ne.12) then
+         fd(12)=d(12)-.001d0
+         if(extnd(86).le.0d0.or.d(176).eq.d(12)) fd(176)=fd(12)
+      endif
+c As in tcalc2, no routine then takes the dividend out again.
+      ispuf=.true.
+      printed=.true.
+      extnd(88)=1d0
+      call nlaw_salt(fd,year,formcent(c(208)))
+      extnd(88)=opt88
+      printed=.false.
+      ispuf=waspuf
+      x=[fed(81),fed(93),fed(53)]
+      foasdi=soasdi
+      femtx=semtx
+      fed=saved
+      child=anint(100d0*rndup(x(1))).gt.0d0.or.
+     &      anint(100d0*rndup(x(2))).gt.0d0
+      care=anint(100d0*rndup(x(3))).gt.0d0
       end
 
       double precision function cocare(d,c,law,x4,pct)

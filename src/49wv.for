@@ -1061,8 +1061,9 @@ c Taxable Income
 
 c Low Income Earned Income Exclusion (W. Va. Code 11-21-10(b))
 c wvbenefits already removed the marker before state subtractions.
-      exclagi=dnint(100d0*ftcagi)/100d0
-      if(int(extnd(88)).ge.1) exclagi=dnint(ftcagi+8d0*spacing(ftcagi))
+c Exactly half a dollar or half a cent rounds up, as in wvtax77.
+      exclagi=wcent(ftcagi,d)
+      if(int(extnd(88)).ge.1) exclagi=wdollar(ftcagi,d)
 c Section 11-21-10(c) counts compensation and net SE earnings.
 c Use federal EIC earnings before eligibility, excluding nonprop.
       if(exclagi.le.10000.d0/sep) then

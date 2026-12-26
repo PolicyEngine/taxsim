@@ -1,0 +1,1 @@
+Vermont: the capital gains exclusion covers only net long-term gains (2002–2025) and from 2010 at most 40% of federal taxable income, the Social Security exemption from 2018 is the exact share in the law, the child credit from 2022 uses federal adjusted gross income, and the brackets for 2019–2022 and 2024 are the published ones.

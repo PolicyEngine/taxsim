@@ -1,0 +1,1 @@
+Oregon from 2016: Subtract half the self-employment tax from earnings for the Working Family Household and Dependent Care credit. The credit was too large when a filer's or lower-earning spouse's self-employment income limited care costs.

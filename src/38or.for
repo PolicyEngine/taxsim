@@ -685,14 +685,8 @@ c v38: dependent care credit plus the Working Family credit
 c Include the upper end of each band in the strict itablt lookup.
          agip=agip-0.003d0
          if(agip.gt.0d0) then
-            expens = min(d(64),12000.0d0*ncccr)
-            earnh = d(85)+d(211)+d(212)+d(17)-d(216)
-            if(mst.eq.2) then
-               earns = d(86)+d(214)+d(215)+d(216)
-               expens = max(0.0d0,min(expens,earnh,earns))
-            else
-               expens = max(0.0d0,min(expens,earnh))
-            endif
+c Form 2441 lines 4-5 limit costs before federal caps (ORS 315.264).
+            expens=max(0d0,min(c(254),12000d0*ncccr))
 
             num = int(c(68))
             irow=itablt(upper,25,agip)
@@ -924,7 +918,7 @@ c 2024 rates https://or-us.icalculator.com/income-tax-rates/2024.html
       common/temp/count                                                         
       namelist/or38/agi,taxy,taxinc,taxbc,m123,
      & polit,ecred,chcr,altcr,gcred,rcred,ctc,
-     & ncccr,expens,earns,num,irow,
+     & ncccr,expens,num,irow,
      & fp,pct,wfhdc,rebate,pent,pens,retinc,h
       dimension d(255),c(255)     
       dimension tab22(2,4,2022:last)
@@ -1129,15 +1123,8 @@ c The care bands include their upper ends.
             agip=wcent(agip,d)-.003d0
          endif
          if(agip.gt.0d0) then
-            expens = min(d(64),12000.0d0*ncccr)
-            earnh = d(85)+d(211)+d(212)+d(17)-d(216)
-            if(mst.eq.2) then
-               earns = d(86)+d(214)+d(215)+d(216)
-               expens = max(0.0d0,min(expens,earnh,earns))
-            else
-               earns=0
-               expens = max(0.0d0,min(expens,earnh))
-            endif
+c Form 2441 lines 4-5 limit costs before federal caps (ORS 315.264).
+            expens=max(0d0,min(c(254),12000d0*ncccr))
             num = int(c(68))
             irow=itablt(upper,25,agip)
             fp=0d0

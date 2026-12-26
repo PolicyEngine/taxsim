@@ -103,8 +103,7 @@ c nts,hymax*,
       dimension tab89(1977:last),add(1995:last),txph(1994:last)                 
       double precision nts(1977:last,2),                                        
      &licrh(1995:last),licrm(1995:last)                                         
-c federal poverty level, unemployment ded                                       
-      dimension povert(2020:2024),uithrs(2020:2024)                             
+      dimension uithrs(2020:2024)
 c 2001+ Curcuit Breaker Credit d9>0, sep=1                                      
 c cbmax,hymaxs,hymaxh,,hymaxm will have actual amounts for 2021-2023            
       dimension cbmax(2001:last),                                               
@@ -119,7 +118,6 @@ c cbmax,hymaxs,hymaxh,,hymaxm will have actual amounts for 2021-2023
      &         2*1070.d0,1080.d0,1100.d0,1130.d0,1150.d0,1170.d0,               
      2         1200.d0,2590d0,2729d0,2820d0/                                                       
 c do not forget to change cbmax,hymax(s),(m),(h) for years 2022 and 23          
-      data povert/12760.d0,4*12880.d0/                                          
       data uithrs/5*10200.d0/                                                   
 c hymax[shm] from Schedule CB                                                                               
       data hymaxs/41000.d0,42000.d0,43000.d0,44000.d0,45000.d0,                 
@@ -247,13 +245,19 @@ c Its own rule for 2020 and 2021 is below.
      &     int(extnd(49)).ne.82)) ui=d(82)
         binc=b1inc+b2inc+schede+ui
         if(in(law,2020,2021).and.d(82).gt.0) then         
-c 2020+ CARES has $10200 unemployment exemption for a taxpayer(and spouse)      
-c if modified AGI<2*poverty level*household sizelmtax                           
+c MA St. 2021 c. 9: up to $10,200 per recipient at or below
+c twice the poverty guideline. povertf counts additional people.
            nsize = 1                                                            
            if(mst.eq.2) nsize = 2                                               
            nsize = nsize + int(d(8))                                         
-           ulevel = 2*povert(law)*nsize                                         
-           hyun = c(2)+d(91)-c(79)+d(82)-c(78)             
+           ulevel = 2*povertf(law,nsize-1)
+           hyun = c(2)+d(91)-c(79)+d(82)-c(78)
+c Keep the existing one-person comparison. For larger households
+c omit the artificial dividend and compare income in whole cents.
+           if(nsize.gt.1) then
+             if(.not.ispuf) hyun=hyun-.001d0
+             hyun=dnint(100d0*hyun)/100d0
+           endif
            unded = 0.d0                                                         
            if(hyun.le.ulevel) then                                              
              unded = min(d(82)-d(180),uithrs(law))+                       

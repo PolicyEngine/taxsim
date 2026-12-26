@@ -22,20 +22,17 @@ c and must beat the others by more than lost digits.
       two=1d20
       lone=1
 c Option 49 takes an amount out of the Arkansas return too, as if the
-c input were 0. nlaw has put it back in d. Wages (11 is 85 and 86),
-c business income (17, with the spouse's in 216) and unemployment pay
-c (82, with the spouse's in 180) go with their parts, and a part goes
-c out of its total. The dividend increment of the CSV reader stays,
-c and so do counts and ages.
+c input were 0. nlaw has put it back in d. Wages (11) go with each
+c spouse's (85 and 86), and unemployment pay (82) with the spouse's
+c (180), which also goes out of the total. arcalc has done the same
+c for 17, 85, 86 and 216, with option 49 off. The dividend increment
+c of the CSV reader stays, and so do counts and ages.
       dd=d
       i49=int(extnd(49))
-      if(in(i49,11,99).or.in(i49,211,216).or.any(i49.eq.[124,180])) then
-         if(i49.eq.85.or.i49.eq.86) dd(11)=dd(11)-dd(i49)
-         if(i49.eq.216) dd(17)=dd(17)-dd(216)
+      if(in(i49,11,99).or.in(i49,211,215).or.any(i49.eq.[124,180])) then
          if(i49.eq.180) dd(82)=dd(82)-dd(180)
          dd(i49)=0d0
          if(i49.eq.11) dd(85:86)=0d0
-         if(i49.eq.17) dd(216)=0d0
          if(i49.eq.82) dd(180)=0d0
          if(i49.eq.12.and..not.ispuf) dd(12)=.001d0/stflate(d)
       endif
@@ -91,6 +88,51 @@ c It gives up the exemption, and under 65 its credit is zero.
          taxbc=0d0
       endif
       return
+      end
+
+c tcalc, but Arkansas gets a return of its own when option 49 leaves
+c out one spouse's wages (85, 86) or self-employment income (17 with
+c the spouse's part, or that part, 216). The federal income, care
+c credit and itemized deductions that Arkansas starts from still
+c count that income then. So run the whole return with the input at 0
+c and option 49 off first. The federal passes that follow deduct that
+c Arkansas tax, trial by trial (statax), and the Arkansas results of
+c the first run are put back at the end.
+      subroutine arcalc(d,lawyr)
+      implicit double precision(a-h,o-z)
+      common /psubr/ dummy(13),extnd(0:100)
+      common/newshr/c(255)
+      common/calc/st(25)
+      common/artrials/paid(4),cols(25,4),mode,itry,ntry
+      dimension d(255),dd(255),stsave(25)
+      mode=0
+      i49=int(extnd(49))
+c Option 51=4 calculates no state tax.
+      if(int(abs(d(6))).ne.4.or..not.any(i49.eq.[17,85,86,216]).or.
+     &   int(extnd(51)).eq.4.or.d(2).eq.0d0) then
+         call tcalc(d,lawyr)
+         return
+      endif
+      dd=d
+      if(i49.eq.216) dd(17)=dd(17)-dd(216)
+      if(i49.eq.17) dd(216)=0d0
+      dd(i49)=0d0
+      if(i49.eq.85.or.i49.eq.86) dd(11)=dd(85)+dd(86)
+      opt49=extnd(49)
+      extnd(49)=0d0
+      mode=1
+      itry=0
+      call tcalc(dd,lawyr)
+      extnd(49)=opt49
+      stsave=st
+      tax=c(74)
+      ntry=itry
+      mode=2
+      itry=0
+      call tcalc(d,lawyr)
+      mode=0
+      st=stsave
+      c(74)=tax
       end
 
 c Ark. Code 26-51-301(b): "exempt from state individual income tax"

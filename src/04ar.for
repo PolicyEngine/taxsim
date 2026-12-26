@@ -2,7 +2,8 @@
       subroutine artax(d,c,statax,law)
       implicit double precision (A-H,O-Z)
       dimension d(255),c(255),dd(255)
-      logical arfree,exempt,in
+      logical arfree,exempt,in,isexe,agevars,depvars,ispuf
+      common/comexe/isexe,agevars,depvars,ispuf
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       common/calc/first(12),taxbc,rest(12)
@@ -20,11 +21,24 @@ c and must beat the others by more than lost digits.
       one=1d20
       two=1d20
       lone=1
-c Option 49 takes a gain, Schedule E or S corporation income out of
-c the Arkansas return too. nlaw has put it back in d.
+c Option 49 takes an amount out of the Arkansas return too, as if the
+c input were 0. nlaw has put it back in d. Wages (11 is 85 and 86),
+c business income (17, with the spouse's in 216) and unemployment pay
+c (82, with the spouse's in 180) go with their parts, and a part goes
+c out of its total. The dividend increment of the CSV reader stays,
+c and so do counts and ages.
       dd=d
       i49=int(extnd(49))
-      if(any(i49.eq.[68,70,213]).or.in(i49,73,79)) dd(i49)=0d0
+      if(in(i49,11,99).or.in(i49,211,216).or.any(i49.eq.[124,180])) then
+         if(i49.eq.85.or.i49.eq.86) dd(11)=dd(11)-dd(i49)
+         if(i49.eq.216) dd(17)=dd(17)-dd(216)
+         if(i49.eq.180) dd(82)=dd(82)-dd(180)
+         dd(i49)=0d0
+         if(i49.eq.11) dd(85:86)=0d0
+         if(i49.eq.17) dd(216)=0d0
+         if(i49.eq.82) dd(180)=0d0
+         if(i49.eq.12.and..not.ispuf) dd(12)=.001d0/stflate(d)
+      endif
       arinc=argross(dd,c,law)
       exempt=arfree(dd,arinc,law)
       if(law.le.2020) then
@@ -549,7 +563,7 @@ c household's ui above pui plus sui. Those couples keep the
 c older result, with the table open and the columns as they were.
 c The CSV's own amount leaves out the cent that mtr=82 adds.
       unemp=d(82)
-      if(isexe) unemp=max(x(21),x(35)+x(36))
+      if(isexe.and.int(extnd(49)).ne.82) unemp=max(x(21),x(35)+x(36))
       halves=mst.eq.2.and.law.ge.2022.and.unemp.gt.0d0.and.
      &   (.not.uisplit.or.x(21).gt.x(35)+x(36)+.005d0)
       if(lone.gt.0.and.halves) return
@@ -759,6 +773,11 @@ c Child and Dependent Care Credit
          else
            earnmin=min(c(205),c(206))
          endif
+c c(205:206) are each spouse's earnings before option 49.
+         earnmin=min(earnmin,max(0d0,d(85))+
+     &      .9235d0*max(0d0,d(17)-d(216)+d(211)+d(212)))
+         if(d(7).eq.2) earnmin=min(earnmin,max(0d0,d(86))+
+     &      .9235d0*max(0d0,d(216)+d(214)+d(215)))
          child=min(d(64),chrmax,earnmin)
          chcr=child*chr*.2
       else

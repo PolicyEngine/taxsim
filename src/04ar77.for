@@ -17,7 +17,7 @@
       dimension tab17t(12,3),tab18t(12,3),tab19t(12,3),tab20t(12,3),            
      &tab21t(12,3),tab22t(6,3),ylow(4,0:2,2,2021:2022)
       dimension tabst1(2,10),tabst2(2,12),std(1998:2022)
-      dimension tabend(5,2003:2020),top98(3),tax98(0:42,3)
+      dimension tabend(5,2007:2020),top98(3),tax98(0:42,3)
       dimension aif92(1992:2016),pcr(1987:2022),pcrcg(1999:last)                
       integer sep
       logical spec65,giveup,widow,older,nonp
@@ -163,10 +163,6 @@ c Whole dollars, as the sheets of 2015 and 2016 print them.
 c Last income in each low income table: single, head and joint, the
 c last two with 0 or 1 dependent and with 2 or more.
       data tabend/
-     3 11400d0,16200d0,16200d0,16200d0,16200d0,
-     4 11400d0,16200d0,16200d0,16200d0,16200d0,
-     5 11400d0,16200d0,16200d0,16200d0,16200d0,
-     6 11400d0,16200d0,16200d0,16200d0,16200d0,
      7 13500d0,19000d0,19000d0,21400d0,26700d0,
      8 13900d0,19400d0,19400d0,22000d0,27400d0,
      9 13800d0,19300d0,19300d0,21900d0,27400d0,
@@ -260,10 +256,13 @@ c marginal pass agree.
       unemp=d(82)
       spent=0d0
       if(isexe) then
-         other=x(18)
-         unemp=max(x(21),x(35)+x(36))
-         spent=sum(raw([51,56,58,59,66]))
-         if(any(mtr.eq.[51,56,58,59,66])) spent=spent-fdiff
+c Option 49's amount is no longer in d and doesn't count here.
+         i49=int(extnd(49))
+         if(i49.ne.21) other=x(18)
+         if(i49.ne.82) unemp=max(x(21),x(35)+x(36))
+         spent=sum(raw([51,56,58,59,66]),[51,56,58,59,66].ne.i49)
+         if(any(mtr.eq.[51,56,58,59,66]).and.mtr.ne.i49)
+     &      spent=spent-fdiff
       endif
       if(law.le.1997.and.c(26).eq.0d0.and.spent.gt.0d0) older=.true.
       if(mst.eq.2.and.in(law,2018,2019).and.unemp.gt.0d0.and.
@@ -827,7 +826,11 @@ c Whole cents, so the last cent of a row has the same slope.
       rawagi=agi
       regtax=statax
       statax=1d20
-      agi=wcent(agi-armill(d),d)
+c Act 328 of 1997, sec. 3, picks the row of 2003-06 by gross income
+c (arinc). Only the booklets of those years pick it by AGI.
+      rowinc=agi-armill(d)
+      if(in(law,2003,2006)) rowinc=arinc
+      agi=wcent(rowinc,d)
 c low income tax table before 1991                                              
       if(law.le.1990)then                                                       
           if(mst.eq.1.and.agi.le.3100.) then                                    
@@ -1451,11 +1454,11 @@ c Table columns: 1 single, 2 head of household, 3 joint.
       isize=1
       if(mst.eq.4.or.mst.eq.7) isize=2
       if(mst.eq.2.or.mst.eq.5) isize=3
-c With option 88 round AGI to a whole dollar to pick the printed row.
+c With option 88 round to a whole dollar to pick the printed row.
 c The end of the table is tested in cents above: 1d20 is over it.
       if(sep.eq.1.and.in(law,1998,2006).and.extnd(88).ge.1d0.and.
      &   statax.lt.1d19.and..not.older) then
-         agi=anint(rawagi-armill(d)+1d-7)
+         agi=anint(rowinc+1d-7)
          irow=ceiling(min(42d0,max(0d0,(agi-top98(isize))/100d0)))
          statax=tax98(irow,isize)
       endif
@@ -1466,17 +1469,15 @@ c choice was read.
       if(law.ge.1993.and.penexc.gt.0d0.and..not.older) statax=1d20
 c Income from all sources, taxed or not, must fall within the
 c table (Ark. Code 26-51-301(g), new in Act 195 of 2007). For
-c 2003-06 only the booklets have that rule. Act 328 of 1997 opens
-c the table by gross income (arinc), without Social Security and
-c unemployment pay.
-      if(in(law,2003,2020).and..not.older) then
+c 2003-06 only the booklets have that rule. By Act 328 the end of
+c the table is tested on gross income, in the rows above.
+      if(in(law,2007,2020).and..not.older) then
          total=rawagi+d(91)+d(26)+d(124)+d(62)+c(14)
          if(.not.in(law,2018,2019)) total=total+d(82)
          if(c(6).gt.0) total=total+max(0d0,d(68)+d(70)-capgn)
          total=wcent(total-armill(d),d)
          iend=2*isize-1
          if(isize.gt.1.and.d(8).le.1) iend=iend-1
-         if(law.le.2006) total=min(total,wcent(arinc,d))
          if(total.gt.tabend(iend,law)) statax=1d20
       endif
 c Ark. Code 26-51-301 through 2006 opens the table to single people,

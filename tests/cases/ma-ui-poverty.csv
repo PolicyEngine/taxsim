@@ -7,8 +7,7 @@ taxsimid,year,state,mstat,page,sage,depx,age1,age2,pwages,psemp,scorp,pui,sui,id
 # 2021: twice (12880 + 4540 per extra person) gives
 # 25760, 34840, 43920, 53000, 62080, 71160.
 # v32 = wages through the limit, then wages + 6000 ($300 tax).
-# Preserve the one-person exception in rows 4 and 34: the existing
-# comparison counts the .001 dividend and taxes UI at equality.
+# The limit itself still qualifies, for one person too (rows 4 and 34).
 # Rows 62-69: four people at 52000 and 54000. Only 2020-21 at
 # 52000 exclude min(12000,10200) + 8000 = 18200, giving v32
 # of 33800 and staxbc = (33800 - 10800 - 2000) x 5% = 1050.

@@ -252,12 +252,9 @@ c twice the poverty guideline. povertf counts additional people.
            nsize = nsize + int(d(8))                                         
            ulevel = 2*povertf(law,nsize-1)
            hyun = c(2)+d(91)-c(79)+d(82)-c(78)
-c Keep the existing one-person comparison. For larger households
-c omit the artificial dividend and compare income in whole cents.
-           if(nsize.gt.1) then
-             if(.not.ispuf) hyun=hyun-.001d0
-             hyun=dnint(100d0*hyun)/100d0
-           endif
+c Omit the artificial dividend and compare income in whole cents.
+           if(.not.ispuf) hyun=hyun-.001d0
+           hyun=dnint(100d0*hyun)/100d0
            unded = 0.d0                                                         
            if(hyun.le.ulevel) then                                              
              unded = min(d(82)-d(180),uithrs(law))+                       

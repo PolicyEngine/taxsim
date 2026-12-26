@@ -274,7 +274,12 @@ c Head of household or Qualifying widow.
         if(mst.eq.2.or.mst.eq.4.or.mst.eq.5.or.mst.eq.7) addex = 300.           
         if(d(49).gt..075*c(2).and.c(26).gt.0.0d0)                  
      &     medexp = d(49) - .075*c(2)                                   
-        taxinc = max(0.0d0,c(29)+d(50)-fded-addex-medexp)               
+c Add back state income tax only if the federal return deducted
+c it, NDCC 57-38-01.2(1). A standard filer deducted none.
+c https://ndlegis.gov/assembly/sessionlaws/1979/pdf/TAXES.pdf#page=55
+        addback = 0d0
+        if(c(26).gt.0d0) addback = d(50)
+        taxinc = max(0.0d0,c(29)+addback-fded-addex-medexp)
         call look(tab87,taxinc,8,n,statax,1.0d00,0.0d0,rt,d)                 
 c Tax before credits for years 2001+                                            
       else if(law.ge.2001) then                                                 

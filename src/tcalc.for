@@ -225,6 +225,12 @@ c North Carolina 105-151.26 credits current gifts.
          current=in(lawst,1997,2013)
 c North Carolina D-400 Schedule A allows a separate election.
          items=lawst.ge.2018
+      case(35)
+c North Dakota's 1987-99 long form credits gifts to schools even
+c on a federal standard return (NDCC 57-38-01.7). As in ndtax, the
+c state year comes from option 79, and from option 21 only for 1987.
+         current=(in(lawyr+int(extnd(79)),1987,1999).or.
+     &      lawst.eq.1987).and.any(d(58:60).gt.0d0)
       case(38)
 c Oregon ORS 316.695 allows the larger of standard or itemized.
          items=in(lawst,2008,2009)

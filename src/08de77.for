@@ -305,8 +305,6 @@ c Section 68(c)(2) protects the investment interest in c(30).
             xitded = xitded-reduce                                              
           endif                                                                 
       endif     
-      ided = int(d(4))                                                       
-      if(ided.eq.-2.and.law.eq.1999) xitded=0
       deduc=max(stded,xitded)
 c A taxpayer can elect to use the standard deduction even he uses               
 c itemized deductions in the Federal law.                                       

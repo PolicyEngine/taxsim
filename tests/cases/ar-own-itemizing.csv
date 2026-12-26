@@ -1,0 +1,28 @@
+# Arkansas Acts 382 (1987) and 95 (1991). Compare the Arkansas
+# deductions even if the federal standard deduction wins.
+# https://arkleg.state.ar.us/Home/FTPDocument?path=/ACTS/1987/Public/382.pdf
+# https://arkleg.state.ar.us/Home/FTPDocument?path=/ACTS/1991/Public/95.pdf
+# 1: 33000 - 1950 = 31050. 1080 + .07*6050 - 20 = 1483.50.
+# Federal items 1950 + 1483.50 < 3700. Keep federal tax 4673.
+# 2-4: 480 + .06*(19200 - property tax - 15000) - 20 gives
+# 616, 611.4928 and 611.4922. All three keep the federal 2540.
+# 5-9: At or below 1000 keep 1017.50 + .07*8000 - 20 = 1557.50.
+# Above it take 1620 - .07*property tax, or 1550.00 and 1549.93.
+# 10: A dependent at the same cap must also stay on the standard
+# table. 1017.50 + .07*12500 - 20 = 1872.50 on both wage passes
+# to the cent. Subtracting state tax must not break the tie.
+# 11-12: Shift state law to 1997, then force federal standard in
+# 1997. Both use row 1's state calculation.
+taxsimid,year,state,mstat,page,pwages,proptax,idtl,opt1,opt1v
+1,1993,4,1,40,33000,1950,2,0,0
+2,1987,4,1,40,19200,1600,2,0,0
+3,1987,4,1,40,19200,1675.12,2,0,0
+4,1987,4,1,40,19200,1675.13,2,0,0
+5,1993,4,1,40,33000,999,2,51,1
+6,1993,4,1,40,33000,999.99,2,51,1
+7,1993,4,1,40,33000,1000,2,51,1
+8,1993,4,1,40,33000,1000.01,2,51,1
+9,1993,4,1,40,33000,1001,2,51,1
+10,1989,4,8,40,37500,1000,2,0,0
+11,1998,4,1,40,33000,1950,2,79,-1
+12,1997,4,1,40,33000,1950,2,51,1

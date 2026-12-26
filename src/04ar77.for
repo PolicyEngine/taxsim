@@ -243,9 +243,9 @@ c These keep the older low income table result: couples through 1997,
 c since look taxes a joint standard filer as two equal halves there
 c and no text on that or on a second exemption was read, and
 c surviving spouses through 2002, since no table naming them was read
-c for those years. So do filers through 1997 with expenses who take
-c the federal standard deduction, since no text was read that says
-c whether they may itemize for Arkansas alone. So do couples with
+c for those years. Keep the old standard trial through 1997 for
+c federal nonitemizers with expenses. From 1987 a separate trial
+c tests Arkansas items (slot 254). Keep the old result for couples with
 c taxed unemployment pay in 2018-19 and no sui column: TAXSIM splits
 c it in halves, and whether it is the primary's is open (#518). The
 c household's ui, above pui plus sui, is no spouse's either. So do
@@ -264,7 +264,8 @@ c marginal pass agree.
          spent=sum(raw([51,56,58,59,66]))
          if(any(mtr.eq.[51,56,58,59,66])) spent=spent-fdiff
       endif
-      if(law.le.1997.and.c(26).eq.0d0.and.spent.gt.0d0) older=.true.
+      if(law.le.1997.and.c(26).eq.0d0.and.spent.gt.0d0.and.
+     &   d(254).eq.0d0) older=.true.
       if(mst.eq.2.and.in(law,2018,2019).and.unemp.gt.0d0.and.
      &   (.not.uisplit.or.x(21).gt.x(35)+x(36)+.005d0)) older=.true.
       if(mst.eq.2.and.in(law,1998,2002).and.other.ne.0d0) older=.true.
@@ -401,6 +402,14 @@ c AR doesn't have 1/3 and 2/3 decreasing of "reduce" in 2006-2008
       endif                                                                     
       if(ided.eq.-2.and.d(254).eq.0.and..not.in(law,2008,2009))
      &   xitded=0
+c On the separate trial, compare in cents. Subtracting state tax
+c from federal items can leave a fraction of a cent at a tie.
+      if(in(law,1987,1997).and.d(254).eq.1d0) then
+c Compare income itself at ten times expenses, so a cent
+c below the limit still qualifies.
+         floorar=min(10d0*stded,max(0d0,agi-armill(d)))
+         if(wcent(10d0*xitded,d).le.wcent(floorar,d)) xitded=0d0
+      endif
       deduc = max(stded,xitded)                                                 
       taxinc=max(0.0d0,agi-deduc)                                               
       if(mst.eq.2.and.agi.gt.0) then
@@ -1465,6 +1474,8 @@ c Act 785 of 1993, sec. 6 closes the table to users of the $6,000
 c exemption. The act also bars filers who itemize. From 1998 a filer
 c may give up itemizing for the table. For 1993-97 no text on that
 c choice was read.
+      if(in(law,1993,1997).and.d(254).eq.1d0.and.
+     &   xitded.gt.stded) statax=1d20
       if(law.ge.1993.and.penexc.gt.0d0.and..not.older) statax=1d20
 c Income from all sources, taxed or not, must fall within the
 c table (Ark. Code 26-51-301(g)).

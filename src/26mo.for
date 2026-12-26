@@ -124,7 +124,7 @@ c 2017 you qualify for an addit pers exemp of $500(for each qual spouse)
       if(law.eq.2017.and.d(105).lt.1.d0) then                                
        if(mst.eq.2) then                                                        
 c for separate returns, filed combined                                          
-          call splitagi(agi,0d0,0d0,d,c,agit,agis)
+          call mosplit(agi,0d0,0d0,law,d,c,agit,agis)
           if(agit.lt.20000.d0) exemp = exemp + 500.                             
           if(agis.lt.20000.d0) exemp = exemp + 500.                             
         else                                                                    
@@ -385,8 +385,12 @@ c https://revisor.mo.gov/main/OneSection.aspx?section=143.171
       if(in(law,2017,2022)) then 
         if(taxinc.le.ztax(law)) statax = 0.d0
       endif                   
+c RSMo 143.021, from 1973: no tax on taxable income under 100. On
+c a combined return it holds for each spouse (143.031.3). From 2017
+c use the limit of the tax chart (ztax).
+      if(law.le.2016.and.taxinc.lt.100d0) statax=0d0
       if(mst.eq.2.and.agi.gt.0.d0) then                                                         
-         call splitagi(agi,bizp,bizs,d,c,agit,agis)
+         call mosplit(agi,bizp,bizs,law,d,c,agit,agis)
 c        allocate MO deductions among spouses
          dedtot = max(0.d0, agi - taxinc)
          dedt = dedtot * agit / (agit + agis)
@@ -417,6 +421,10 @@ c        calculate MO income tax for each spouse
          if(in(law,2017,2022)) then
             if(taxyt.le.ztax(law)) taxt = 0.d0
             if(taxys.le.ztax(law)) taxs = 0.d0
+         endif
+         if(law.le.2016) then
+            if(taxyt.lt.100d0) taxt=0d0
+            if(taxys.lt.100d0) taxs=0d0
          endif
          call pickrt(rt,rth,rtw,statax,taxt+taxs)
          if(taxt+taxs.lt.statax) statax = taxt + taxs
@@ -493,6 +501,25 @@ c The dividend marker can lift taxable benefits over a half dollar.
       endif
       end
 
+      subroutine mosplit(agi,exclh,excls,law,d,c,agit,agis)
+c Each spouse's Missouri income, RSMo 143.031. Taxable Social
+c Security belongs to the spouse who receives it. splitagi adds it
+c to pensions and divides the sum at age 55. For 2007 to 2023 the
+c exemption (RSMo 143.125) gives it to the spouse of 62 or older, or
+c half to each if both are. Move the difference. If nobody is 62,
+c there is no exemption and splitagi's rule stays.
+      implicit double precision(a-h,o-z)
+      dimension d(255),c(255)
+      logical in
+      shift=0d0
+      if(in(law,2007,2023).and.max(d(205),d(206)).ge.62d0) then
+         call penalloc(d,c(79),55,pool,other)
+         call penalloc(d,c(79),62,own,other)
+         shift=own-pool
+      endif
+      call splitagi(agi,exclh-shift,excls+shift,d,c,agit,agis)
+      end
+
       subroutine motax(d,c,statax,law)
       implicit double precision(a-h,o-z)
       dimension d(255),c(255)
@@ -513,16 +540,22 @@ c The dividend marker can lift taxable benefits over a half dollar.
 
 c MO-PTC, RSMo 135.010, 135.025 and 135.030. Rent and property
 c tax together indicate part-year ownership with prorated tax.
+c Option 49 at 51 or 160 leaves property tax or rent out.
+      i49=int(extnd(49))
+      owned=d51
+      if(i49.eq.51) owned=0d0
+      rented=d(160)
+      if(i49.eq.160) rented=0d0
       spouse=2000d0
-      paid=d51+min(750d0,.2d0*d(160))
+      paid=owned+min(750d0,.2d0*rented)
 c MO-PTS lines 11 and 12 are in whole dollars.
       iyear=int(d(101))+int(extnd(79))
       if(in(iyear,1999,2025).and.int(extnd(88)).eq.1)
-     &   paid=wdollar(d51,d)+min(750d0,wdollar(.2d0*d(160),d))
+     &   paid=wdollar(owned,d)+min(750d0,wdollar(.2d0*rented,d))
       if(law.ge.2008) then
          paid=min(1100d0,paid)
          base=14300d0
-         if(d51.gt.0d0.and.d(160).eq.0d0) then
+         if(owned.gt.0d0.and.rented.eq.0d0) then
             spouse=4000d0
             ymax=30000d0
          else
@@ -550,12 +583,12 @@ c part II. Split unassigned scorp like splitagi, never count rents.
       bizs=0d0
       work=d
 c nlaw restores omitted items. Keep them out of splitagi and a
-c pension out of the pension exemption too.
-      i49=int(extnd(49))
+c pension out of the pension exemption too. Option 49 at 216 leaves
+c the spouse's part in d(17) and in federal income, so keep it.
       if(i49.eq.20) work(20)=0d0
       if(i49.eq.11) work(85:86)=0d0
       if(in(iyear,1999,2025)) then
-         if(i49.eq.17.or.(i49.ge.211.and.i49.le.216))
+         if(i49.eq.17.or.(i49.ge.211.and.i49.le.215))
      &      work(i49)=0d0
          if(i49.eq.17) work(216)=0d0
          if(extnd(86).gt.0d0) work(213)=0d0
@@ -684,7 +717,7 @@ c 2017 you qualify for an addit pers exemp of $500(for each qual spouse)
 
       if(mst.eq.2) then                                                        
 c for separate returns, filed combined                                          
-          call splitagi(agi,bizp,bizs,d,c,agit,agis)
+          call mosplit(agi,bizp,bizs,law,d,c,agit,agis)
       endif
 c 2007+  Social Security Exemption                                              
       if(law.le.2023) then 
@@ -853,7 +886,7 @@ c https://revisor.mo.gov/main/OneSection.aspx?section=143.171
         if(taxinc.le.111) statax = 0.d0
       endif        
       if(mst.eq.2.and.agi.gt.0.d0) then                                                         
-         call splitagi(agi,bizp,bizs,d,c,agit,agis)
+         call mosplit(agi,bizp,bizs,law,d,c,agit,agis)
 c        allocate MO deductions among spouses
          dedtot = max(0.d0, agi - taxinc)
          dedt = dedtot * agit / (agit + agis)

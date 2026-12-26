@@ -360,7 +360,11 @@ c after 1989 no longer indexes
 20        continue
 c A.R.S. 43-1072 limits the credit to property tax paid.
           prtax=max(d51,.15*d(160))
-          hy=max(0d0,d(159)-d(91))                                                        
+c Alimony is in AGI, where household income starts (A.R.S.
+c 43-1072(H)(6)(a)).
+          other=max(0d0,d(21))
+          if(int(extnd(49)).eq.21) other=0d0
+          hy=max(0d0,d(159)-d(91)+other)
           band=hy
           if(law.ge.1990) band=azband(hy,ptab(1,21),d)
           pcred=min(prtax,tablki(ptab,22,band,d))

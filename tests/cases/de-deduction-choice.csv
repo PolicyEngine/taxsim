@@ -22,3 +22,15 @@ taxsimid,year,state,mstat,page,sage,pwages,swages,mortgage,idtl,opt1,opt1v
 # In 1999 split $6,500 in sixths. $12,916.67 and $64,583.33
 # give $444.67 + $3,468.83 - $300 = $3,613.50.
 8,1999,8,2,65,40,14000,70000,6500,2,0,0
+# Force federal standard. The 1999 calculation above still applies.
+# In 2012 tax at $62,500 is $2,943.50 + .0675 x $2,500.
+# Add $381 and subtract $330 for $3,163.25.
+9,1999,8,2,65,40,14000,70000,6500,2,51,1
+10,2012,8,2,65,40,14000,70000,9000,2,51,1
+# 1988 subtract $1,250 each plus $1,200 and $400. Tax on
+# $57,550 and $18,350 is $3,737.35 + $847 = $4,584.35.
+# 1977 subtract $900 each plus five sixths and one sixth of
+# $1,000. Tax on $48,266.67 and $8,933.33 totals $5,179.33
+# ($4,707.20 + $472.13), below $5,194 with $500 each.
+11,1988,8,2,40,40,60000,20000,1600,2,51,1
+12,1977,8,2,40,40,50000,10000,1000,2,51,1

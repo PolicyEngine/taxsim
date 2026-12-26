@@ -9,6 +9,7 @@
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       common/ssa/ficavars(31)
       common/nrecc/nrec
+      common/artrials/arpaid(4),arcols(25,4),mode,itry,ntry
       integer, save :: lastwarn=-1
 c A one-cent wage bump magnifies tax differences by 10,000.
       double precision, parameter :: warntol=1.d-8
@@ -16,6 +17,7 @@ c A one-cent wage bump magnifies tax differences by 10,000.
       logical fixed,settled,schr,meschedr,isexe,agevars,depvars,ispuf,
      &        waspuf
       d(50)=0.
+      if(mode.gt.0) itry=itry+1
       sales=0d0
       lawst = lawyr + int(extnd(79))
 c100   format(17(10f8.2/)/18(10f8.2/)////)
@@ -132,6 +134,11 @@ c tax deduction. Apply these payments only after the SALT iteration.
       if(paid.gt.0d0) then
          st(14)=st(14)+paid
          c(74)=c(74)-paid
+      endif
+c Keep each trial of arcalc's own Arkansas return.
+      if(mode.eq.1) then
+         arpaid(itry)=c(74)
+         arcols(:,itry)=st
       endif
       do 112 i=1,31
         ficavars(i)=0.

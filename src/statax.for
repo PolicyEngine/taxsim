@@ -7,6 +7,7 @@ c subroutine calls appropirate state routine based on d(6)
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)                      
       common/calc/s(25)
       common/data51/d51
+      common/artrials/paid(4),cols(25,4),mode,itry,ntry
       dimension d(255),c(255)                                           
       dimension ds(255),coms(255)                                               
 c DO NOT FORGET TO UPDATE parameter(lastat) EVERY YEAR                     
@@ -24,6 +25,13 @@ c DO NOT FORGET TO UPDATE parameter(lastat) EVERY YEAR
      & int(d(100)),lawyr              
         stop 77                                                                   
       endif                                                                     
+
+c arcalc has already worked out this trial of the Arkansas return.
+      if(mode.eq.2) then
+         s=cols(:,min(itry,ntry))
+         c(74)=paid(min(itry,ntry))
+         return
+      endif
 
       flate = 1.                                                                
       law = lawyr                                                               

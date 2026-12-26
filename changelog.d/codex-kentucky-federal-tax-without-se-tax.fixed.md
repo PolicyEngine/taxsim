@@ -1,1 +1,1 @@
-Kentucky overstated income tax for some self-employed filers when option 79 paired 1977–86 Kentucky law with a different federal year through 1985. It reduced the federal income tax deduction by self-employment tax that the federal amount already excluded.
+Kentucky 1977–89 law with another federal year (option 79): self-employment tax no longer comes off the federal income tax that Kentucky deducts. That tax never contained it, so Kentucky's tax was too high for many self-employed people.

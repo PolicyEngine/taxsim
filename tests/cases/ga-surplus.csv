@@ -107,3 +107,13 @@ taxsimid,year,state,mstat,page,sage,depx,pwages,psemp,pbusinc,pprofinc,intrec,mo
 # $6.80 by interpolation in ID 104, the $5 band with option 88 in ID 105.
 104,2025,11,1,40,0,0,17000,0,0,0,0,13000,2,51,1,0,0
 105,2025,11,1,40,0,0,17000,0,0,0,0,13000,2,51,1,88,1
+# The 2025 refund rests on the 2023 return, which must take the same
+# deduction as that return by itself. In 2023 itemizing costs $0.0000001
+# less than the standard deduction in IDs 106 and 107 (-116.6896752 and
+# -116.6896751 in all), so line 16 is 0 and there is no refund:
+# 5.19% of 1,917.48 is 99.52, less the credit of 9.30.
+106,2025,11,1,40,0,0,13917.48,0,0,0,0,12035.23,2,0,0,0,0
+107,2023,11,1,40,0,0,13917.48,0,0,0,0,12035.23,2,0,0,0,0
+# A cent less, and the standard deduction costs less: line 16 is 170.87.
+108,2025,11,1,40,0,0,13917.47,0,0,0,0,12035.23,2,0,0,0,0
+109,2023,11,1,40,0,0,13917.47,0,0,0,0,12035.23,2,0,0,0,0

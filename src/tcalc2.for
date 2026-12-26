@@ -25,8 +25,12 @@ c Keep the same side of a two-pass cycle as the original three passes.
       if(fixed) iters=int(extnd(91))
 c Minnesota 1978-84: losing Schedule A raises the state tax, which
 c brings Schedule A back. Keep the cheaper side of that cycle.
+c Minnesota 1999-2000: with less state tax deducted, taxable income
+c can reach the marriage credit's second column. The credit falls,
+c the state tax rises and taxable income drops back. Do the same.
       mncyc=.not.fixed.and.int(abs(d(6))).eq.24.and.
-     &   lawst.ge.1978.and.lawst.le.1984
+     &   ((lawst.ge.1978.and.lawst.le.1984).or.
+     &   lawst.eq.1999.or.lawst.eq.2000)
       if(mncyc) iters=22
       settled=.false.
       twoago=0d0

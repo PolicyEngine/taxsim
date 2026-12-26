@@ -13,6 +13,7 @@ taxsimid,year,state,mstat,page,sage,pensions,pwages,psemp,depx,age1,scorp,opt1,o
 # 30000 - 2000 - 1500 = 26500, tax 393.75. Age 54 gets no pension.
 # Rows 44-86 repeat with 88. Half of 60001 stays 30000.50, and tax is
 # worked out in cents: 60001 - 30000.50 - 3000 = 27000.50, tax 402.51.
+# The limits are in whole dollars there, so a cent over is still at them.
 # Option 49 omits 5000 from both gross income and earnings. No second
 # subtraction. Tax on 27000 is 402.50.
 # Option 79 advances NJ one year. As in row 1, tax is 402.50.

@@ -1,5 +1,5 @@
 
-      subroutine kstax77(d,c,statax,law,foodex)
+      subroutine kstax77(d,c,statax,law,fedex,foodex)
 c 2024 values from https://klrd.gov/2024/06/18/summary-of-special-session-sb-1/
 c guessed at eicr,xmp,agimax food aifit
       implicit double precision (A-H,O-Z)          
@@ -24,6 +24,7 @@ c guessed at eicr,xmp,agimax food aifit
       common/xcom/x(55)
       double precision dd(255)
       dimension agimax(1998:last), food(1998:last),aifit(2013:last) 
+      dimension foodlo(1998:2012)
       dimension aifstd(2021:last)            
       dimension prop(1997:2004),hom98(2,23)
       double precision fedded,fedtax                                            
@@ -43,12 +44,21 @@ c guessed at eicr,xmp,agimax food aifit
      &         24001.0d0,  .08d0,    1.e20, .04d0/                              
       data aifit/.7d0,.65d0,4*.5d0,.75d0,5*1.d0,las*1.d0/                                
       data aifstd/3*1.0d0,1.03d0,1.06/
-      data agimax/                                                              
-     &           5*12500.0d0,13150.0d0,13450.0d0,13800.0d0,                     
-     &             14300.0d0,14850.0d0,15150.0d0,15950.0d0,                     
-     &           2*17500.0d0,18350.0d0,12*30615.0d0,las*30615.d0/                             
-      data food/ 5*30.0d0,3*36.0d0,37.0d0, 38.0d0,39.0d0,                       
-     &             41.0d0,2*45.0d0,47.0d0,12*125.0d0,las*125.d0/                            
+c Food sales tax refund through 2012: income up to agimax pays foodlo
+c for each exemption, and up to twice agimax pays food. From 1998
+c ch. 130, sec. 33, and the K-40 booklets of 2002-2012, linked in
+c doc/ks-homestead.md. The two amounts are indexed and rounded
+c separately from 2006, so one isn't always twice the other.
+c From 2013 agimax and food are the limit and amount of the credit.
+      data agimax/
+     &           4*12500.0d0,12900.0d0,13150.0d0,13450.0d0,13800.0d0,
+     &             14300.0d0,14850.0d0,15150.0d0,15950.0d0,
+     &             17500.0d0,17700.0d0,18350.0d0,12*30615.0d0,
+     &           las*30615.d0/
+      data foodlo/4*60.0d0,4*72.0d0,75.0d0,78.0d0,80.0d0,84.0d0,
+     &             90.0d0,91.0d0,94.0d0/
+      data food/ 4*30.0d0,4*36.0d0,37.0d0,38.0d0,39.0d0,41.0d0,
+     &             45.0d0,46.0d0,47.0d0,12*125.0d0,las*125.d0/
 c EIC rate 1998+                                                                
       data eicr/                                                                
      &          4*.1d0, 5*.15d0, 3*.17d0,3*.18d0,12*.17d0,las*.17d0/         
@@ -284,7 +294,7 @@ c Option 49 leaves out its own item.
 
 c Exemptions                                                                    
       if(law.le.2023) then
-         exemps = c(68)                                                       
+         exemps = fedex
          if(mst.eq.4.or.mst.eq.7) exemps = exemps+1                                
          exemp = exemps*xmp(law)
       elseif(law.ge.2024) then
@@ -611,14 +621,14 @@ c sec. 32) to the cent, or in whole-dollar lines with option 88.
             tested=wcent(agi,d)
             if(int(extnd(88)).gt.0)
      &         tested=wdollar(full,d)-wdollar(full-agi,d)
+c A filer claimed by someone else counts too (see kstax).
+            people=exemps
+            if(d(105).gt.0d0) people=foodex
             if(foodex.gt.0d0) then
                if(tested.le.agimax(law)) then
-c The 2006 K-40 pays $75 through the first limit, not twice $37.
-                  lowrate=2*food(law)
-                  if(law.eq.2006) lowrate=75
-                  fd=lowrate*exemps
+                  fd=foodlo(law)*people
                else if(tested.le.2*agimax(law)) then
-                  fd = food(law)*exemps
+                  fd = food(law)*people
                endif
             endif
          else
@@ -631,8 +641,7 @@ c a percentage of the federal EIC
 
       earncr = 0.
       if(law.ge.1998) earncr = eicr(law) * c(59)
-c K-40 payments through 2012 include both credits in full. A filer
-c claimed by someone else counts only a dependent's exemption.
+c K-40 payments through 2012 include both credits in full.
       if(in(law,1998,2012)) then
          credit=min(statax,chcr+encred)+earncr+fd
          statax=statax-credit
@@ -682,6 +691,11 @@ c 2013 the filer must be 55 all year (K.S.A. 79-32,271(c)). The
 c K-40 asks for a child under 18 who lived there all year, so a
 c baby (age under 1) doesn't qualify the household.
       foodex=0d0
+c Exemptions on the federal return. A filer claimed by someone else
+c has none for dependents from 2005 (IRC 152(b)(1)). For 2024 and
+c 2025 c(68) still counts them.
+      fedex=c(68)
+      if(d(105).gt.0d0.and.d(101).ge.2005d0) fedex=0d0
       if(law.ge.1998.and.law.le.2024) then
          minage=55
          if(law.ge.2013) minage=56
@@ -692,20 +706,27 @@ c alone every dependent counts as a child, as elsewhere.
          if(agevars) nadult=count(d(243:252).ge.18d0)
          kids=kids-count(d(243:252).gt.0d0.and.d(243:252).lt.1d0)
 c The child must also be claimed on the federal return.
-         if(int(extnd(49)).eq.8) then
+         if(int(extnd(49)).eq.8.or.
+     &      (d(105).gt.0d0.and.d(101).ge.2005d0)) then
             nadult=0
             kids=0
          endif
+c Through 2012 a household is the claimant and all others for whom
+c an exemption is claimed (1998 ch. 130, sec. 32). Federal returns
+c from 1987 give a filer claimed by someone else no exemption.
+         people=fedex
+         if(law.le.2012.and.d(105).gt.0d0.and.d(101).ge.1987d0)
+     &      people=people+1d0
          if(max(d(205),d(206)).ge.minage.or.d(10).gt.0d0.or.
-     &      kids.gt.0) foodex=c(68)
+     &      kids.gt.0) foodex=people
 c 79-32,271(d) counts no dependent of 18 or older.
          if(law.ge.2013) foodex=max(0d0,foodex-nadult)
       endif
 
       if(law.le.2022) then
-         call kstax77(d,c,statax,law,foodex)
+         call kstax77(d,c,statax,law,fedex,foodex)
       else
-         call kstax23(d,c,statax,law,foodex)
+         call kstax23(d,c,statax,law,fedex,foodex)
       endif
 
 c K.S.A. 79-4502(e), K-40H lines 1-3. Either spouse may qualify.
@@ -827,7 +848,7 @@ c changed from 12 points to 4 in 2006 (2006 ch. 205, sec. 13).
       if(refund.lt.5d0) refund=0d0
       end
 
-      subroutine kstax23(d,c,statax,law,foodex)
+      subroutine kstax23(d,c,statax,law,fedex,foodex)
 c 2024 values from https://klrd.gov/2024/06/18/summary-of-special-session-sb-1/
       implicit double precision (A-H,O-Z)          
       parameter(last=2025,las=1)                             
@@ -895,12 +916,15 @@ c you must take the stded on your Kansas return(through 2020)
 
 c Exemptions                                                                    
       if(law.le.2023) then
-         exemps = c(68)                                                       
+         exemps = fedex
          if(mst.eq.4.or.mst.eq.7) exemps = exemps+1                                
          exemp = exemps*2250
       elseif(law.ge.2024) then
 c K.S.A. 79-32,121 gives each filer $9,160 even if claimed.
-         exemp=9160d0*txp+2320d0*d(8)
+c The $2,320 needs a dependent claimed on the federal return.
+         exemp=9160d0*txp
+         if(d(105).le.0d0.or.d(101).lt.2005d0)
+     &      exemp=exemp+2320d0*d(8)
          if(mst.eq.4.or.mst.eq.7) exemp=exemp+2320d0                                
       endif                                                   
 c Taxable Income                                                                
@@ -944,7 +968,6 @@ c Option 49 at 51 leaves the property tax out.
 c Kansas food sales tax refund                                                  
       fd=0.                                                                     
       if(law.le.2024) then              
-         if(d(105).gt.0d0) tested=c(2)
          if(tested.le.30615d0) fd=125d0*foodex
       endif
 

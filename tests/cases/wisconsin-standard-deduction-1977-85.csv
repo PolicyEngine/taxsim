@@ -2,7 +2,7 @@ taxsimid,year,state,mstat,page,sage,depx,pwages,swages,psemp,intrec,pensions,ltc
 # Wis. Stat. 71.02(2)(gq)1-4. At 6000, max(900,1300) = 1300.
 1,1978,50,1,40,0,0,6000,0,0,0,0,0,0,0,85,2,0,0
 2,1978,50,1,40,0,0,6000,0,0,0,0,0,0,0,85,2,88,1
-# Subd. 4.a. At 9500, 1425 + 2 x 300 = 2025 (350 each smoothed).
+# Subd. 4.a. At 9500, 1425 + 2 x 300 = 2025.
 3,1977,50,1,40,0,2,9500,0,0,0,0,0,0,0,85,2,88,1
 4,1977,50,1,40,0,2,9500,0,0,0,0,0,0,0,85,2,0,0
 5,1977,50,1,40,0,1,11999.99,0,0,0,0,0,0,0,85,2,0,0
@@ -96,7 +96,7 @@ taxsimid,year,state,mstat,page,sage,depx,pwages,swages,psemp,intrec,pensions,ltc
 70,1977,50,8,17,0,0,5000,0,0,3666.99,0,0,0,0,85,2,88,1
 71,1977,50,8,17,0,0,5000,0,0,3667,0,0,0,0,85,2,88,1
 72,1977,50,8,17,0,0,5000,0,0,3667.01,0,0,0,0,85,2,88,1
-# The same at 70 with four dependents, by default: 1300 + 4 x 400 = 2900, but 15% of earnings and the smoothed amount for each give 2903.25.
+# The same at 70 with four dependents, by default: 1300 + 4 x 400 = 2900. 15% of earnings plus 1600 is less.
 73,1977,50,8,70,0,4,7800.30,0,0,866.70,0,0,0,0,85,2,0,0
 74,1977,50,8,70,0,4,7800.30,0,0,866.71,0,0,0,0,85,2,0,0
 # Subd. 6 caps only the allowance in 1977-78. With no earnings, subd. 4.a still adds 800 to the percentage deduction. 4000 - 800 = 3200.
@@ -110,7 +110,7 @@ taxsimid,year,state,mstat,page,sage,depx,pwages,swages,psemp,intrec,pensions,ltc
 # Subd. 6. The 15% is of income up to earnings. A 6000 loss leaves 12500 - 2000 = 10500 in 1977. 15% is 1575, not 1875.
 80,1977,50,8,20,0,0,12500,0,0,0,0,-6000,0,0,85,2,88,1
 81,1977,50,8,20,0,0,12500,0,0,0,0,-6000,0,0,85,2,0,0
-# A cent more of gain moves the smoothed amount for each dependent evenly, so srate is the same on both rows.
+# Each dependent adds 300 at this income. A cent more of gain leaves srate the same on both rows.
 82,1984,50,1,40,0,3,0,0,0,0,9000,1000.01,0,0,70,2,0,0
 83,1984,50,1,40,0,3,0,0,0,0,9000,1000.02,0,0,70,2,0,0
 84,1983,50,1,40,0,3,0,0,0,0,9000,333.33,0,0,70,2,0,0

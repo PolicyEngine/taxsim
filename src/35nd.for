@@ -203,9 +203,12 @@ c Federal Tax deduction for years =<2000
 c      pcn = 1                                                                  
 c      fded=(max(0.0d0,c(1)+d(34)-d(44))) * pcn                      
 c      if(c(2).gt.0.0d0) pcn=twn(agi/c(2),0.0d0,1.0d0)                
-c c(77) already includes the minimum tax.
+c Take the tax after the lower rates on gains, with the minimum tax,
+c from 1987 (1987 ch. 692). c(77) taxes gains at ordinary rates.
+      fedbase=c(77)
+      if(law.ge.1987) fedbase=c(52)+c(70)
       if(law.le.2000)                                                           
-     & fded = max(0.0d0,c(77)-c(58)+d(34)+d(39)+d(42)        
+     & fded = max(0.0d0,fedbase-c(58)+d(34)+d(39)+d(42)        
      &-c(59))                                                   
 c      fded = max(0.0d0,fded) * pcn                                             
                                                                                 
@@ -274,7 +277,12 @@ c Head of household or Qualifying widow.
         if(mst.eq.2.or.mst.eq.4.or.mst.eq.5.or.mst.eq.7) addex = 300.           
         if(d(49).gt..075*c(2).and.c(26).gt.0.0d0)                  
      &     medexp = d(49) - .075*c(2)                                   
-        taxinc = max(0.0d0,c(29)+d(50)-fded-addex-medexp)               
+c Add back state income tax only if the federal return deducted
+c it, NDCC 57-38-01.2(1). A standard filer deducted none.
+c https://ndlegis.gov/assembly/sessionlaws/1979/pdf/TAXES.pdf#page=55
+        addback = 0d0
+        if(c(26).gt.0d0) addback = d(50)
+        taxinc = max(0.0d0,c(29)+addback-fded-addex-medexp)
         call look(tab87,taxinc,8,n,statax,1.0d00,0.0d0,rt,d)                 
 c Tax before credits for years 2001+                                            
       else if(law.ge.2001) then                                                 
@@ -475,6 +483,12 @@ c line 10 of the marriage penalty worksheet (ND-1 p. 14).
       if(usetab) statax=tabletax
       taxbc=statax
       credit = 0                                                                
+c 1987 Session Laws ch. 696 (HB 1686). The surtax is part of the tax
+c on both forms, before the credit and its limit of 40% of the tax.
+      if(surtax) then
+        statax=1.1d0*statax
+        taxbc=statax
+      endif
 c  Contribution Credit                      
       contcr = 0.                                                               
 c  credit is actually allowed only against educational contributions;           
@@ -485,12 +499,6 @@ c  they will see it is profitable to give to education.
         if(law.le.1980)contcr = min(contcr,100.0d0)                             
         if(law.ge.1981)contcr = min(contcr,250.0d0)                             
       endif                                                                     
-c 1987 Session Laws ch. 696 (HB 1686). Surtax both forms before
-c credits, keeping the gift limit based on the ordinary tax.
-      if(surtax) then
-        statax=1.1d0*statax
-        taxbc=statax
-      endif
       statax = max(0.0d0,statax-contcr-(d(38)/3.5))
       credit = credit + contcr + (d(38)/3.5)                                
 c alternate tax calculation  Form 37-S (Short form) 1981-2000                   

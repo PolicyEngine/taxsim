@@ -2,17 +2,17 @@ taxsimid,year,state,mstat,page,sage,depx,age1,age2,pwages,swages,pensions,mortga
 # Low Income Tax Tables in the AR1000F booklets of 2021 to 2025. staxbc is the tax before credits.
 # Four rows for each table: the middle of a printed row, with option 88 and without, and the last income of the table, the same.
 # Option 88 gives the printed amount. The default draws a line that meets the printed amount at the end of each row,
-# so in the middle of a row it is halfway up from the row below. In 2021 it takes the printed amount for couples and
-# for heads of household with two or more dependents. The credits are 29 a person and 29 for a head of household,
+# so in the middle of a row it is halfway up from the row below. In 2021 it takes the
+# printed amount. The credits are 29 a person and 29 for a head of household,
 # inflation relief in 2022 and 2023, and up to 60 a filer for low net income from 2022, which is AGI with these tables.
-# 2021, single. 14,950 is in the row 14,901-15,000: 160. The row below: 153. Default: 156.5. Last row: 209.
-# Credits: 1 * 29. Due: 131, 127.5, 180, 180.
+# 2021, single. 14,950 is in the row 14,901-15,000: 160. Last row: 209.
+# Credits: 1 * 29. Due: 131, 131, 180, 180.
 1,2021,4,1,40,0,0,0,0,14950,0,0,0,0,2,88,1
 2,2021,4,1,40,0,0,0,0,14950,0,0,0,0,2,0,0
 3,2021,4,1,40,0,0,0,0,15700,0,0,0,0,2,88,1
 4,2021,4,1,40,0,0,0,0,15700,0,0,0,0,2,0,0
-# 2021, head of household, 1 dependent. 21,850 is in the row 21,801-21,900: 372. The row below: 363. Default: 367.5. Last row: 438.
-# Credits: 3 * 29. Due: 285, 280.5, 351, 351.
+# 2021, head of household, 1 dependent. 21,850 is in the row 21,801-21,900: 372. Last row: 438.
+# Credits: 3 * 29. Due: 285, 285, 351, 351.
 5,2021,4,1,40,0,1,8,0,21850,0,0,0,0,2,88,1
 6,2021,4,1,40,0,1,8,0,21850,0,0,0,0,2,0,0
 7,2021,4,1,40,0,1,8,0,22600,0,0,0,0,2,88,1

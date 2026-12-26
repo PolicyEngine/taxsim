@@ -1571,13 +1571,12 @@ c                mj,both     mj,one    s          mc
       data cred  /  21.0d0,  40.0d0,  55.0d0,  60.0d0,  66.0d0,                 
      & 67.0d0,  68.0d0, 2* 70.0d0,  73.0d0/                                     
       data plmax /  2*25.0d0,8*50.0d0/                                          
-c M1CD. Keep the historical thresholds for the smooth calculation.
-c The 1987-93 tables use the amounts below (indexing from 1991).
-      dimension cdstep(1987:1993)
-      data cdstep/2*12200d0,2*13350d0,13990d0,14730d0,15180d0/
+c M1CD: where the limits start to fall. 290.067 subd. 2, indexed
+c from 1991.
       data cded/                                                                
-     &         4*12000.0d0, 2*15000.0d0, 14000.0d0, 5*10000.0d0,                
-     &         5*13351.0d0,   15640.0d0, 16050.0d0,   16500.0d0,                
+     &         4*12000.0d0, 2*15000.0d0, 14000.0d0, 3*10000.0d0,
+     &         2*12200.0d0, 2*13350.0d0, 13990.0d0, 14730.0d0,
+     &           15180.0d0,   15640.0d0, 16050.0d0,   16500.0d0,
      &           16960.0d0,   17420.0d0, 17720.0d0,   18040.0d0,                
      &           18600.0d0,   19210.0d0, 19520.0d0,   19960.0d0,                
      &           20420.0d0,   21060.0d0, 21880.0d0,   22380.0d0,                
@@ -1586,8 +1585,8 @@ c The 1987-93 tables use the amounts below (indexing from 1991).
      &           50000.0d0,   50990.0d0, 52230.0d0,   53100.0d0,                
      &           53630.0d0,   55300.d0,  59210d0,   62410d0/                   
 c cymax 2022 is a guess                                  
-      data cymax/ 4*18000.0d0, 2*23000.0d0, 6*24000.0d0,4*27000.0d0,            
-     1  28830.0d0,29290.0d0,                                                     
+      data cymax/ 4*18000.0d0, 2*23000.0d0, 6*24000.0d0,2*27000.0d0,
+     1  27640.0d0, 28380.0d0, 28830.0d0,29290.0d0,
      1  29700.0d0, 30150.0d0, 30610.0d0, 31070.0d0, 31370.0d0,                  
      1  31690.0d0, 32250.0d0, 32860.0d0,                                        
      1  33170.0d0, 33610.0d0, 34070.0d0, 34710.0d0, 35530.0d0,                  
@@ -1595,8 +1594,8 @@ c cymax 2022 is a guess
      1  38570.0d0, 39000.0d0, 39400.0d0, 39510.0d0, 62000.0d0,                  
      1  62990.0d0, 64230.0d0, 65100.0d0, 65630.0d0, 67300.d0,
      3  71210d0, 75055d0,                           
-     &  4*15000.0d0, 2*31000.0d0, 6*24000.0d0,4*27000.0d0,            
-     &  28830.0d0, 29290.0d0,                                                   
+     &  4*15000.0d0, 2*31000.0d0, 6*24000.0d0,2*27000.0d0,
+     &  27640.0d0, 28380.0d0, 28830.0d0, 29290.0d0,
      &  29700.0d0, 30150.0d0, 30610.0d0, 31070.0d0, 31370.0d0,                  
      &  31690.0d0, 32250.0d0, 32860.0d0,                                        
      &  33170.0d0, 33610.0d0, 34070.0d0, 34710.0d0, 35530.0d0,                  
@@ -2603,25 +2602,28 @@ c Discard the .001 dividend added by taxsim before testing brackets.
          divhy=merge(0d0,.001d0,ispuf)
          if(mngift) then
             fagi=wcent(fedbase,d)
-            cdcy=wcent(hy-divhy,d)
          else
             fagi=anint((c(2)-agimill(ifed))*100d0)/100d0
             cdcy=anint((hy-divhy)*100d0)/100d0
          endif
          stepped=int(extnd(88)).eq.1.and.in(law,1984,2016)
 c The original 1984-86 table and the 2017+ phaseout use AGI.
-         if(law.ge.2017.or.stepped) cdcy=fagi
-         if(stepped.and.law.ge.1987) then
-c M1CD lines 1-6: household income includes untaxed benefits,
-c deductible retirement contributions and allowed passive losses.
+         if(law.ge.1984) cdcy=fagi
+         if(in(law,1987,2016)) then
+c 290.067 subd. 2a, M1CD lines 1-6: household income adds untaxed
+c benefits, deductible retirement contributions and allowed passive
+c losses to AGI. AGI below zero counts as zero through 1990.
 c Treat transfers as countable aid and otherprop as passive income.
 c Use active d(79) so MTR perturbations on otherprop update losses.
             cdcy=c(2)-agimill(ifed)
             if(mngift) cdcy=fedbase
             if(law.le.1990) cdcy=max(0d0,cdcy)
-            cdcy=cdcy+max(0d0,d(91)-c(79))+c(12)+c(14)+d(41)
-     &           +max(0d0,d(82)-c(78))
-            if(extnd(86).eq.0) then
+            cdcy=cdcy+c(12)+c(14)
+c What option 49 left out of AGI isn't added back.
+            if(i49.ne.91) cdcy=cdcy+max(0d0,d(91)-c(79))
+            if(i49.ne.82) cdcy=cdcy+max(0d0,d(82)-c(78))
+            if(i49.ne.41) cdcy=cdcy+d(41)
+            if(extnd(86).eq.0.and.i49.ne.79) then
                ploss=d(79)
                if(extnd(89).gt.0d0) ploss=ploss-d(211)-d(212)
                cdcy=cdcy+max(0d0,-ploss)
@@ -2634,12 +2636,14 @@ c M1CD p. 4 rounds household income to whole dollars for the table.
             else
                cdcy=max(0d0,anint(cdcy))
             endif
+         elseif(mngift) then
+            cdcy=wcent(cdcy,d)
+         else
+            cdcy=anint(cdcy*100d0)/100d0
          endif
 c The stepped maximum falls to zero after the last inclusive band.
          if(stepped.or.cdcy.lt.cymax(law,deps)) then
             over=max(0d0,cdcy-cded(law))
-            if(stepped.and.in(law,1987,1993))
-     &         over=max(0d0,cdcy-cdstep(law))
             if(law.le.1983) then
                cost=c(204)
                if(law.le.1980) cost=cost/2
@@ -2672,7 +2676,10 @@ c From 2017 subd. 1(h) limits the credit only above the threshold.
                chcr=cost
                if(law.le.2016) then
                   if(.not.stepped) then
+c A line between the steps: $12 per $200 in 1987-88, then $18
+c per $350.
                      red=.052d0*over
+                     if(in(law,1987,1988)) red=.06d0*over
                   elseif(law.le.1986) then
 c 1984 c 514 art 2 s 16: $660 from $10,001 through $11,000.
                      red=0d0

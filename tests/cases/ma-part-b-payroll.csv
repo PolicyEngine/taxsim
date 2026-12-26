@@ -52,3 +52,11 @@ taxsimid,year,state,mstat,page,pwages,swages,psemp,scorp,rentpaid,intrec,dividen
 27,2023,22,1,35,48000,0,-48200,2200,0,100,0,0,0,2,0,0,0,0,35000
 28,2023,22,2,35,48000,42000,-90200,4200,0,200,0,0,0,2,0,0,0,34,1200000
 29,2021,22,1,35,48000,0,-48200,2200,0,100,35000,0,0,2,0,0,0,0,0
+# 30: 1500 of business income can't take the deduction of 2000, and the interest is Part B only if a bank in Massachusetts paid it.
+# The tax is 108300 then, 108375 if not. TAXSIM can't tell and keeps the narrower limit, and the rate on wages stays 12.5%.
+30,2023,22,1,35,52000,0,-53500,3000,0,1400,0,0,0,2,0,0,0,0,1190000
+31,2024,22,1,35,52000,0,-53500,3000,0,1400,0,0,0,2,0,0,0,0,1190000
+# 32: the same with 1900 of otherprop, rent or dividends, beside 100 that is surely Part B. 33: with 3000 the deduction fits in full:
+# 3000 - 2000 leaves 1000 of Part B, so 3400 of the exemptions and 1900 of otherprop are left.
+32,2023,22,1,35,52000,0,-52500,600,0,0,0,0,0,2,1900,0,0,0,1190000
+33,2023,22,1,35,52000,0,-52500,3500,0,0,0,0,0,2,1900,0,0,0,1190000

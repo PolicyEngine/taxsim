@@ -4,7 +4,7 @@ c 2024 guessed at crmax,earmax,timax,ded
       parameter(last=2025,las=1)
       integer sep                                                               
       logical in,isexe,agevars,depvars,ispuf
-      logical usetab,exemptss,printhead,surtax
+      logical usetab,exemptss,printhead,surtax,older
       double precision ndtable
       common/comexe/isexe,agevars,depvars,ispuf
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
@@ -173,6 +173,11 @@ c Use the 1987 schedules when requested, leaving other years alone.
       surtax=law.eq.1987
       if(int(extnd(21)).gt.1) surtax=int(extnd(21)).eq.1987
       if(surtax) law=1987
+c Another year in option 21 still has no effect: such a return keeps
+c the older rules for the long form below.
+      older=.false.
+      if(int(extnd(21)).gt.1)
+     &   older=int(extnd(21)).ne.1987.and.int(extnd(21)).ne.lawyr
 c A dependent counts once for interest, Social Security and the
 c resident credit. Long-form personal exemptions still use c(68).
 c https://www.tax.nd.gov/income-tax-update-special-session-2021
@@ -206,7 +211,10 @@ c      if(c(2).gt.0.0d0) pcn=twn(agi/c(2),0.0d0,1.0d0)
 c Take the tax after the lower rates on gains, with the minimum tax,
 c from 1987 (1987 ch. 692). c(77) taxes gains at ordinary rates.
       fedbase=c(77)
-      if(law.ge.1987) then
+c If the federal limit cut the itemized deductions, the state tax to
+c add back isn't known either, so c(77) stays.
+      if(law.ge.1987.and..not.older.and.
+     &   (c(26).le.0d0.or.c(34).le.0d0)) then
          fedbase=c(52)+c(70)
 c The add-on minimum tax of federal years through 1982 (option 79).
          if(int(d(101)).le.1982) fedbase=fedbase+c(63)
@@ -286,7 +294,11 @@ c it, NDCC 57-38-01.2(1). A standard filer deducted none.
 c https://ndlegis.gov/assembly/sessionlaws/1979/pdf/TAXES.pdf#page=55
 c Option 49 at 50 keeps the tax out of the federal deduction too.
         addback = d(50)
-        if(c(26).le.0d0.or.int(extnd(49)).eq.50) addback = 0d0
+c The credit below takes every gift of an itemizer for one to a
+c school. With option 49, don't lower the tax any further for that.
+        if(c(26).le.0d0.or.int(extnd(49)).eq.50.and.
+     &     (surtax.or.d(58)+d(59)+d(60).le.0d0)) addback = 0d0
+        if(older) addback = d(50)
         taxinc = max(0.0d0,c(29)+addback-fded-addex-medexp)
         call look(tab87,taxinc,8,n,statax,1.0d00,0.0d0,rt,d)                 
 c Tax before credits for years 2001+                                            
@@ -503,9 +515,10 @@ c  they will see it is profitable to give to education.
         contcr = min(.5*(d(58)+d(59)+d(60)),.4*statax)                 
         if(law.le.1980)contcr = min(contcr,100.0d0)                             
         if(law.ge.1981)contcr = min(contcr,250.0d0)                             
-c The input doesn't say who got a gift. Someone with the standard
-c deduction gets no credit, whatever option 51 says.
-        if(law.ge.1987.and.c(26).le.0d0) contcr=0d0
+c The input doesn't say who got a gift. In 2019 at most 1,250 returns
+c claimed the credits, and 15,180 itemizers alone had gifts. Someone
+c with the standard deduction gets none, whatever option 51 says.
+        if(law.ge.1987.and.c(26).le.0d0.and..not.older) contcr=0d0
       endif                                                                     
       statax = max(0.0d0,statax-contcr-(d(38)/3.5))
       credit = credit + contcr + (d(38)/3.5)                                

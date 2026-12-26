@@ -1,1 +1,1 @@
-West Virginia overcharged low-income workers in 1996 by omitting the earned income exclusion. TAXSIM now assumes half their earnings came after June 30 and applies the half-year cap.
+West Virginia 1996: people with low incomes can leave half of the year's earned income out of the state tax, up to $5,000, or $2,500 on a separate return. TAXSIM had started this exclusion in 1997, but the law began it on July 1, 1996. The input has no dates, so TAXSIM assumes that half of the earnings came after June 30.

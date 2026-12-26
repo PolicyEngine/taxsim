@@ -103,12 +103,41 @@ c Remove the dividend marker before rounding the restored income.
       macbinc=max(0d0,wcent(amount,d))
       end
 
+      double precision function macbcr(d,law,top,cap,seded,closs,base)
+c The circuit breaker credit. The booklets of 2016, 2017 and 2023 to
+c 2025 require whole dollars on the forms (830 CMR 62C.4.1), so 49
+c cents over the income limit don't end the credit. In 2001-15 this
+c holds only where the income for the credit was repaired.
+c By default the credit itself follows the cents, as before. Option
+c 88 takes whole dollars on each line of Schedule CB from 2016 on.
+      implicit double precision(a-h,o-z)
+      double precision macbinc
+      dimension d(255)
+      common/data51/d51
+      common /psubr/ dummy(13),extnd(0:100)
+      count=macbinc(d,seded,closs,base)
+      whole=max(0d0,wdollar(base+seded+closs
+     &   -agimill(int(d(101)))/stflate(d),d))
+      test=count
+      if(law.ge.2016.or.seded.ne.0d0.or.closs.gt.0d0.or.
+     &   d(41).gt.0d0) test=whole
+      macbcr=0d0
+      if(test.gt.top) return
+c Schedule CB uses real estate tax paid on the principal home.
+      ptax=max(d51,.25d0*d(160))
+      macbcr=max(0d0,ptax-.1d0*count)
+      if(law.ge.2016.and.int(extnd(88)).ne.0) macbcr=max(0d0,
+     &   max(wdollar(d51,d),wdollar(.25d0*wdollar(d(160),d),d))
+     &   -wdollar(.1d0*whole,d))
+      macbcr=min(cap,macbcr)
+      end
+
       subroutine matax77(d,c,statax,law) 
 c 2024 guessed at xmps,xhpd,xmpo,sec,xmplim,surtax,gnx,sslim,eicr,tab89,add,txph                                 
 c nts,hymax*,
       implicit double precision (A-H,O-Z)                                       
       parameter(last=2025,las=1)
-      double precision macbinc,fedsed
+      double precision macbcr,fedsed
       common/data51/d51
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
      &earncr,credit,rt,taxbc,rebate,solcrd,ctc,gcred,amt,fedtax,
@@ -143,6 +172,7 @@ c federal poverty level, unemployment ded
       dimension povert(2020:2024),uithrs(2020:2024)                             
 c 2001+ Curcuit Breaker Credit d9>0, sep=1                                      
 c cbmax,hymaxs,hymaxh,,hymaxm will have actual amounts for 2021-2023            
+c 2005: TIR 05-17, 840 and 45000, 56000, 67000.
       dimension cbmax(2001:last),                                               
      & hymaxs(2001:last),hymaxh(2001:last),hymaxm(2001:last)                    
       dimension ctca(2021:last)
@@ -150,7 +180,7 @@ c cbmax,hymaxs,hymaxh,,hymaxm will have actual amounts for 2021-2023
 
       data stthres/1000000d0,1053750d0,1083150d0/
       data ctca/240,240,310d0,440d0,las*440d0/
-      data cbmax/385.d0, 790.d0, 810.d0, 820.d0, 850.d0, 870.d0, 900.d0,        
+      data cbmax/385.d0, 790.d0, 810.d0, 820.d0, 840.d0, 870.d0, 900.d0,        
      &           930.d0, 960.d0, 970.d0, 980.d0,1000.d0,1030.d0,1050.d0,        
      &         2*1070.d0,1080.d0,1100.d0,1130.d0,1150.d0,1170.d0,               
      2         1200.d0,2590d0,2729d0,2820d0/                                                       
@@ -168,7 +198,7 @@ c hymax[shm] from Schedule CB
      &   67000.d0,69000.d0,70000.d0,2*71000.d0,72000.d0,                        
      8   73000.d0,75000.d0,76000.d0,78000.d0,80000d0,86000d0,
      4   91000d0,las*94000d0/                                 
-      data hymaxm/61000.d0,63000.d0,64000.d0,66000.d0,68000.d0,                 
+      data hymaxm/61000.d0,63000.d0,64000.d0,66000.d0,67000.d0,                 
      &   70000.d0,72000.d0,74000.d0,2*77000.d0,78000.d0,                        
      &   80000.d0,82000.d0,84000.d0,85000.d0,2*86000.d0,                        
      8   88000.d0,90000.d0,92000.d0,93000.d0,96000d0,103000d0,
@@ -846,15 +876,8 @@ c Section 6(k)(2) excludes filers claimed as dependents.
          else if(mst.eq.4.or.mst.eq.7) then                                     
            hymax = hymaxh(law)                                                  
          endif                                                                  
-c Schedule CB uses real estate tax paid on the principal home.
-         ptax = max(d51,.25d0*d(160))
-         hycb = macbinc(d,sedagi,closs,
+         cbcred=macbcr(d,law,hymax,cbmax(law),sedagi,closs,
      &      hy-blind-ageex-depex)
-         if(hycb.le.hymax) then                                                 
-            cbcred = max(0.d0,ptax - .1*hycb)                                   
-         endif  
-         cbcmax = cbmax(law)                                                    
-         cbcred = min(cbcmax,cbcred)
          statax=statax-cbcred
          credit=credit+cbcred 
          rcred=cbcred
@@ -899,7 +922,7 @@ c 2024 guessed at xmps,xhpd,xmpo,xmplim,eicr
 c nts,hymax*,
       implicit double precision (A-H,O-Z)                                       
       parameter(last=2025,las=1)
-      double precision macbinc,fedsed
+      double precision macbcr,fedsed
       common/data51/d51
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
      &earncr,credit,rt,taxbc,rebate,solcrd,ctc,gcred,amt,fedtax,
@@ -1344,15 +1367,8 @@ c Section 6(k)(2) excludes filers claimed as dependents.
          else if(mst.eq.4.or.mst.eq.7) then                                     
            hymax = hymaxh(law)                                                  
          endif                                                                  
-c Schedule CB uses real estate tax paid on the principal home.
-         ptax = max(d51,.25d0*d(160))
-         hycb = macbinc(d,sedagi,closs,
+         cbcred=macbcr(d,law,hymax,cbmax(law),sedagi,closs,
      &      hy-blind-ageex-depex)
-         if(hycb.le.hymax) then                                                 
-            cbcred = max(0.d0,ptax - .1*hycb)                                   
-         endif  
-         cbcmax = cbmax(law)                                                    
-         cbcred = min(cbcmax,cbcred)
          statax=statax-cbcred
          credit=credit+cbcred 
          rcred=cbcred

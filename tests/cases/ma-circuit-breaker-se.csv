@@ -16,7 +16,7 @@ taxsimid,year,state,mstat,page,sage,depx,age1,pwages,psemp,ssemp,scorp,rentpaid,
 8,2022,22,1,67,0,0,0,0,40000,0,0,18000,0,0,0,2,0,0
 # Homeowners: subtract 700 for age and 1000 per dependent.
 # At 72000, 91000 and 109000 the property tax exceeds 10% by
-# 1000. A cent above each ceiling eliminates the whole credit.
+# 1000. The form takes whole dollars, so a cent more changes nothing (10, 12, 14). 50 cents more end the credit (23, 24).
 9,2024,22,1,67,0,0,0,0,72700,0,0,0,8200,0,0,2,0,0
 10,2024,22,1,67,0,0,0,0,72700.01,0,0,0,8200,0,0,2,0,0
 11,2024,22,1,67,0,1,17,0,92700,0,0,0,10100,88,1,2,0,0
@@ -37,3 +37,18 @@ taxsimid,year,state,mstat,page,sage,depx,age1,pwages,psemp,ssemp,scorp,rentpaid,
 # 21: a net capital loss doesn't lower the income for the credit: 4500 - 10% of (20000 - 700) = 2570, as in 22 without it.
 21,2024,22,1,67,0,0,0,20000,0,0,0,18000,0,0,0,2,0,-5000
 22,2024,22,1,67,0,0,0,20000,0,0,0,18000,0,0,0,2,0,0
+# 23-24: 72700.50 less 700 is 72001 in whole dollars, over the limit of 72000. The same for a couple and 109000.
+23,2024,22,1,67,0,0,0,0,72700.5,0,0,0,8200,0,0,2,0,0
+24,2024,22,2,67,60,0,0,0,109700.5,0,0,0,11900,0,0,2,0,0
+# 25: 2025, 65700.01 + 10000 - 700 is 75000 in whole dollars, exactly the limit: 41280/4 - 7500 = 2820. 26: 65700.50 is over it.
+25,2025,22,1,67,0,0,0,65700.01,10000,0,0,41280,0,0,0,2,0,0
+26,2025,22,1,67,0,0,0,65700.5,10000,0,0,41280,0,0,0,2,0,0
+# 27-28: 2005 (TIR 05-17): at most 840, and a limit of 67000 for couples. 27: 3780 - 2930 = 850, so 840. 28: 68000 is over the limit.
+27,2005,22,1,67,0,0,0,20000,10000,0,0,15120,0,0,0,2,0,0
+28,2005,22,2,67,60,0,0,58700,10000,0,0,30560,0,0,0,2,0,0
+# 29: 60000 + 7000 of transfers - 700 = 66300: 9360 - 6630 = 2730. That is right for a home assessed at up to 1172000. If it is worth more there is
+# no credit and the tax is 2645, but the input has no entry for the value.
+29,2024,22,1,67,0,0,0,60000,0,0,0,0,9360,0,0,2,7000,0
+# 30-31: with option 88 every line is in whole dollars: 5659.99 is 5660, less 2930 is 2730. 31: 0.25 of 15999.96 is 4000: 1070 in 2016.
+30,2024,22,1,67,0,0,0,0,30000,0,0,0,5659.99,88,1,2,0,0
+31,2016,22,1,67,0,0,0,20000,10000,0,0,15999.96,0,88,1,2,0,0

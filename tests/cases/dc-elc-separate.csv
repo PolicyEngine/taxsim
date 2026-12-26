@@ -30,7 +30,8 @@ taxsimid,year,state,mstat,page,depx,age1,age2,pwages,childcare,idtl,opt1,opt1v
 # 2022: 120950 - 12950 = 108000. Tax 3500 + 48000 x 8.5% = 7580, no credit.
 17,2022,9,6,35,1,2,0,120950,3000,2,0,0
 # 18-21, 2018: a cent over by default, no credit: 30337.50. With option 88, 49 cents over is still 375000
-# and keeps the credit: 29337.50. 50 cents over is 375001 and loses it: 30337.59 (3500 + 24650 + 2187.5875).
+# and keeps the credit. 50 cents over is 375001 and loses it. TAXSIM's tax itself keeps the cents here:
+# 30337.54 in both rows (30337.50 + .0875 * .49 or .50), less 1000 in row 19.
 18,2018,9,6,35,1,2,0,387000.01,3000,2,0,0
 19,2018,9,6,35,1,2,0,387000.49,3000,2,88,1
 20,2018,9,6,35,1,2,0,387000.50,3000,2,88,1

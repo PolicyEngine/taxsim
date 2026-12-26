@@ -1,1 +1,1 @@
-Oregon charged too much tax in 1987–2001 when it limited filers claimed on another return to $500 instead of allowing their earnings, the year's minimum and the extra deduction at age 65.
+Oregon 1987-2001: a filer claimed on another return now gets the standard deduction of that year's law instead of a flat $500: earnings up to $1,800, the federal minimum from 1997 and the extra $1,200 at 65 (inside the earnings limit in 1987-88). Their Oregon tax goes down.

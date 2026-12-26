@@ -89,3 +89,11 @@ taxsimid,year,state,mstat,page,sage,depx,age1,age2,age3,age4,pwages,swages,child
 56,1985,20,2,35,35,2,5,7,0,0,6211,3506,4800,3535,2,0,0,0
 57,1985,20,2,35,35,2,5,7,0,0,5409,3441,4800,3530,2,0,0,0
 58,1985,20,2,35,35,2,5,7,0,0,4011,4439,4800,3536,2,0,0,0
+# 59-61. Mortgage interest just under the zero bracket. Credits that come before care leave less room than
+# the whole federal tax. Keep the standard deduction here too.
+# 59: federal tax of 366.77 less 105 general is less than Schedule R's 342.76. No room, so Maine keeps 1% of 2829.84.
+# 60: 197.48 less 140 general leaves 57.48. 14.83 - .15*57.48 = 6.21.
+59,1977,20,5,67,0,1,5,0,0,0,7929.84,0,800,3176.62,2,0,0,0
+60,1977,20,2,35,35,2,5,7,0,0,3496.31,4086.92,800,3198.08,2,0,0,0
+# 61: with option 51 at 2 itemizing leaves 2.42 of Maine tax, 0.21 too little to clear 3540. Standard: 17.83 - .15*6.93 = 16.79.
+61,1985,20,2,67,68,3,5,7,9,0,3966.18,7313.45,2400,3537.37,2,51,2,0

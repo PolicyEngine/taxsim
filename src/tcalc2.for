@@ -36,6 +36,7 @@ c brings Schedule A back. Keep the cheaper side of that cycle.
      &   .and.lawyr.ge.1977.and.lawyr.le.1986
       election=d(4)
       lastitem=.false.
+      stdded=-1d30
       twoago=0d0
 c The CSV driver adds .001 to dividends. Run the Maine Schedule R
 c worksheet with the original amount so the increment cannot cross
@@ -114,11 +115,12 @@ c rate rounding. At the limit, allow for floating-point roundoff.
         if(mecare) then
 c Maine tax can lift Schedule A over the zero bracket, then
 c fall below the amount needed to itemize. If the standard
-c pass repeats, hold that election for the remaining passes.
-           if(i.ge.3.and.lastitem.and.c(26).eq.0d0.and.
-     &        d(50).eq.twoago.and.c(53).gt.c(52))
-     &        d(4)=-2d0
-           if(i.gt.1) twoago=prevded
+c deduction comes back with the same state tax, hold that
+c election for the remaining passes.
+           if(c(26).eq.0d0) then
+              if(lastitem.and.d(50).eq.stdded) d(4)=-2d0
+              stdded=d(50)
+           endif
            lastitem=c(26).gt.0d0
         endif
         if(mncyc.and.i.gt.1) then

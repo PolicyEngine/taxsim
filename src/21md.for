@@ -495,18 +495,21 @@ c and its marginal pass agree. Amounts are in the state year's dollars.
       end
 
 c Are the deductions other than state tax more than the zero bracket
-c amount? At the edge a marginal pass follows its base run.
-      logical function mditem(other,zba)
+c amount? At the edge a marginal pass follows its base run. tcalc
+c makes an itemized trial, d(4) = -1, and a standard one.
+      logical function mditem(d,other,zba)
       implicit none
-      double precision other,zba,fdiff
-      integer mtr
-      logical, save :: base=.false.
+      double precision d(255),other,zba,fdiff
+      integer mtr,k
+      logical, save :: base(2)=.false.
       common/mtrstep/fdiff,mtr
+      k=1
+      if(d(4).eq.-1d0) k=2
       mditem=other.gt.zba+1d-6
       if(fdiff.eq.0d0) then
-         base=mditem
+         base(k)=mditem
       elseif(abs(other-zba).le..05d0) then
-         mditem=base
+         mditem=base(k)
       endif
       end
 
@@ -854,7 +857,7 @@ c bracket amount: that turns on the tax paid in the year, which the
 c input doesn't have.
       dmill=0d0
       other=c(30)-d(50)
-      over=mditem(other,c(3))
+      over=mditem(d,other,c(3))
       if(in(law,1977,1986).and.in(int(d(101)),1977,1986)
      &   .and.c(26).eq.0d0.and.c(29).eq.0d0.and.over
      &   .and.int(extnd(51)).ne.1.and.int(extnd(49)).ne.50
@@ -862,8 +865,10 @@ c input doesn't have.
      &   .and..not.mdpref(d).and.other.gt.stded) then
          xitded=other
          deduc=other
-c Leave out the .001 that the CSV driver adds to dividends.
+c Near zero leave out the .001 that the CSV driver adds to
+c dividends, so it isn't taxed by itself.
          dmill=eicdiv()/stflate(d)
+         if(agi-deduc-exemp.gt.50d0*dmill) dmill=0d0
       endif
       taxinc = max(0.0d0,agi-deduc-exemp-dmill)
 c Tax calculation

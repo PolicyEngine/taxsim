@@ -95,7 +95,7 @@ c xmp and earmax need updating for 2024
       dimension tab(2,6),tab85s(2,11),tab85j(2,7)                               
       dimension tab87(2,5),exs(1985:1986),exj(1985:1986)                        
       dimension gas(1977:1981),tab95(2,6),tab01(2,10)                       
-     &,tab03(2,6),tab09(2,6),tab0921(2,6,2009:2021),
+     &,tab03(2,6),tab09(2,6),tab0721(2,6,2007:2021),
      & tab22(3,3,2022:2025)
       dimension tab90(2,6),eicr(2018:last),earmax(1987:last),                   
      & xmp(2018:last), child6(2003:2022)                                                           
@@ -162,29 +162,34 @@ c gives the rounded percentages for 2018-23. See also sctax22.
       data tab09/                                                               
      &     2400.0d0,  .0d0 ,  4800.0d0, 3.0d0, 7200.0d0, 4.0d0,                 
      &     9600.0d0, 5.0d0 , 12000.0d0, 6.0d0,    1.e20, 7.0d0/                 
-      data tab0921/
-     9   2760.d0,0.d0,  5520.d0,3.d0, 8280.d0,4.d0,
+c SC Code 12-6-515: zero first rate after 2006. Use annual ends.
+      data tab0721/
+     7   2630.d0,0.d0,  5260.d0,3.d0, 7890.d0,4.d0,
+     &  10520.d0,5.d0, 13150.d0,6.d0,   1.d20,7.d0,
+     8   2670.d0,0.d0,  5340.d0,3.d0, 8010.d0,4.d0,
+     &  10680.d0,5.d0, 13350.d0,6.d0,   1.d20,7.d0,
+     9   2740.d0,0.d0,  5480.d0,3.d0, 8220.d0,4.d0,
+     &  10960.d0,5.d0, 13700.d0,6.d0,   1.d20,7.d0,
+     &   2740.d0,0.d0,  5480.d0,3.d0, 8220.d0,4.d0,
+     &  10960.d0,5.d0, 13700.d0,6.d0,   1.d20,7.d0,
+     1   2760.d0,0.d0,  5520.d0,3.d0, 8280.d0,4.d0,
      &  11040.d0,5.d0, 13800.d0,6.d0,   1.d20,7.d0,
-     &   2800.d0,0.d0,  5600.d0,3.d0, 8400.d0,4.d0,
+     2   2800.d0,0.d0,  5600.d0,3.d0, 8400.d0,4.d0,
      &  11200.d0,5.d0, 14000.d0,6.d0,   1.d20,7.d0,
-     1   2850.d0,0.d0,  5700.d0,3.d0, 8550.d0,4.d0,
+     3   2850.d0,0.d0,  5700.d0,3.d0, 8550.d0,4.d0,
      &  11400.d0,5.d0, 14250.d0,6.d0,   1.d20,7.d0,
-     2   2880.d0,0.d0,  5760.d0,3.d0, 8640.d0,4.d0,
-     &  11520.d0,5.d0, 14400.d0,6.d0,   1.d20,7.d0,
-     3   2880.d0,0.d0,  5760.d0,3.d0, 8640.d0,4.d0,
-     &  11520.d0,5.d0, 14400.d0,6.d0,   1.d20,7.d0,
      4   2880.d0,0.d0,  5760.d0,3.d0, 8640.d0,4.d0,
      &  11520.d0,5.d0, 14400.d0,6.d0,   1.d20,7.d0,
-     5   2920.d0,0.d0,  5840.d0,3.d0, 8760.d0,4.d0,
+     5   2910.d0,0.d0,  5820.d0,3.d0, 8730.d0,4.d0,
+     &  11640.d0,5.d0, 14550.d0,6.d0,   1.d20,7.d0,
+     6   2920.d0,0.d0,  5840.d0,3.d0, 8760.d0,4.d0,
      &  11680.d0,5.d0, 14600.d0,6.d0,   1.d20,7.d0,
-     6   2930.d0,0.d0,  5860.d0,3.d0, 8790.d0,4.d0,
-     &  11720.d0,5.d0, 14650.d0,6.d0,   1.d20,7.d0,
-     7   2970.d0,0.d0,  5940.d0,3.d0, 8910.d0,4.d0,
+     7   2930.d0,0.d0,  5870.d0,3.d0, 8800.d0,4.d0,
+     &  11740.d0,5.d0, 14670.d0,6.d0,   1.d20,7.d0,
+     8   2970.d0,0.d0,  5940.d0,3.d0, 8910.d0,4.d0,
      &  11880.d0,5.d0, 14860.d0,6.d0,   1.d20,7.d0,
-     8   3070.d0,0.d0,  6150.d0,3.d0, 9230.d0,4.d0,
-     &  12310.d0,5.d0, 15400.d0,6.d0,   1.d20,7.d0,
-     9   3070.d0,0.d0,  6150.d0,3.d0, 9230.d0,4.d0,
-     &  12310.d0,5.d0, 15400.d0,6.d0,   1.d20,7.d0,
+     9   3030.d0,0.d0,  6060.d0,3.d0, 9090.d0,4.d0,
+     &  12120.d0,5.d0, 15160.d0,6.d0,   1.d20,7.d0,
      &   3070.d0,0.d0,  6150.d0,3.d0, 9230.d0,4.d0,
      &  12310.d0,5.d0, 15400.d0,6.d0,   1.d20,7.d0,
      1   3110.d0,0.d0,  6220.d0,3.d0, 9330.d0,4.d0,
@@ -424,7 +429,7 @@ c Keep the federal trial smooth below the itemization floor.
      &          .and.int(extnd(49)).ne.70)
         if(c(26).eq.0d0.and.adjust.gt.0d0) roundsc=.true.
         if(law.eq.2016.and.wcent(taxinc-(c(2)-cleanfagi(d,c)),
-     &     d).gt.11720d0) roundsc=.true.
+     &     d).gt.11680d0) roundsc=.true.
         if(law.ge.1995.and.c(26).gt.0d0) roundsc=tx.gt.0d0
 c Separate itemizers round to dollars with option 88. Rounding to
 c cents by default would spoil the marginal rate.
@@ -456,10 +461,10 @@ c cents by default would spoil the marginal rate.
            call look(tab95,taxinc,6,n,statax,aif(law),0.0d0,rt,d)            
         else if(law.eq.2001) then                                               
            call look(tab01,taxinc,10,n,statax,1.0d0,0.0d0,rt,d)              
-        else if(law.ge.2002.and.law.le.2008) then                               
+        else if(law.ge.2002.and.law.le.2006) then
            call look(tab03,taxinc,6,n,statax,aif02(law),0.0d0,rt,d)          
-        else if(law.ge.2009.and.law.le.2021) then                                               
-           call look(tab0921(1,1,law),
+        else if(law.ge.2007.and.law.le.2021) then
+           call look(tab0721(1,1,law),
      &               taxinc,6,n,statax,1.d0,0.0d0,rt,d)          
         else if(law.ge.2022) then                                               
            call tminus(tab22(1,1,law),3,taxinc,statax,rt)

@@ -664,6 +664,8 @@ c The state year, including option 79, determines eligibility.
       implicit double precision(a-h,o-z)
       dimension d(255),c(255)
       double precision metrade,eblf
+      common/calc/state(25)
+      double precision saved(25),nonstate
       common/xcom/x(55)
       integer, parameter :: direct(*)=(/11,14,19,20,22,23,24,
      &                                  72,224/)
@@ -823,6 +825,28 @@ c Count restored inputs only if they enter those adjustments.
       endif
       stol=64d0*epsilon(1d0)*scale
       if(law.le.2021) then
+c Former IRC 63(g), Maine section 5125. Law79 clears a
+c voluntary election when neither choice leaves taxable income.
+c Slot 30 still holds Schedule A. Restore it only on Maine's
+c copy, never on a standard trial or a nonitemizer gift return.
+         if(law.le.1986.and.in(iyear,1977,1986).and.
+     &      d(4).ne.-2d0.and.c(26).eq.0d0.and.c(29).eq.0d0
+     &      .and.c(23).eq.0d0.and.c(30).gt.c(3)) then
+            saved=state
+            c(26)=1d0
+            c(24)=c(30)
+            call metax77(d,c,statax,law,beforeSS,basetol,stol,tis)
+c A standard return's larger payment can put Schedule A over
+c the threshold. The itemized return must qualify on its own.
+            nonstate=c(30)-d(50)
+            payment=max(0d0,statax+max(0d0,state(14)))
+            if(iomit.eq.50) payment=0d0
+            ztol=64d0*epsilon(1d0)*(c(30)+c(3))
+            if(nonstate+payment-c(3).gt.ztol) return
+            state=saved
+            c(26)=0d0
+            c(24)=0d0
+         endif
          call metax77(d,c,statax,law,beforeSS,basetol,stol,tis)
       else
          call metax22(d,c,statax,law,beforeSS,basetol,stol,tis)

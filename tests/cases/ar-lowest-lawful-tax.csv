@@ -99,8 +99,8 @@ taxsimid,year,state,mstat,page,sage,depx,age1,age2,pwages,swages,psemp,stcg,ltcg
 55,1993,4,1,60,0,0,0,0,8000,0,0,0,0,3000,0,85,2,0,0
 56,1991,4,1,60,0,0,0,0,11000,0,0,0,0,300,0,85,2,0,0
 # 57-59: Couple, pension 20000, her wages 20000. At 55 and 54 it is his: 14000 and 20000: 412.50 + 750 - 40 =
-# 1122.50. At 55 and 55, or 54 and 54, half each. Act 27 of 1989 (3rd Ex.) exempts 6000 "by any resident", so
-# each has an exemption: 4000 and 24000: 45 + 990 - 40 = 995.
+# 1122.50. At 55 and 55, or 54 and 54, the input doesn't say who gets it. Act 27 of 1989 (3rd Ex.) exempts 6000 "by
+# any resident", so one exemption or two. TAXSIM's older amount stays: 1035.
 57,1993,4,2,55,54,0,0,0,0,20000,0,0,0,20000,0,85,2,0,0
 58,1993,4,2,55,55,0,0,0,0,20000,0,0,0,20000,0,85,2,0,0
 59,1993,4,2,54,54,0,0,0,0,20000,0,0,0,20000,0,85,2,0,0

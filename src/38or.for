@@ -370,8 +370,16 @@ c they get the joint amounts.
         stded=twn(.13*agi,1050.0d0/sep,1500.0d0/sep)                            
       else if(law.ge.1987.and.law.le.2001) then                                 
         stded=stand(kst)
-        if(d(105).gt.0) stded=ordepstd(law,d,c,stded)
-        stded=stded+(d(9)+d(10))*old(kst)
+        oldamt=(d(9)+d(10))*old(kst)
+c Through 1988 ORS 316.695(8) limits the whole deduction, with the
+c amounts at 65. From 1989 it limits the basic amount alone
+c (Oregon Laws 1989, c.625 s.86).
+        if(d(105).gt.0.and.law.le.1988) then
+          stded=ordepstd(law,d,c,stded+oldamt)
+        else
+          if(d(105).gt.0) stded=ordepstd(law,d,c,stded)
+          stded=stded+oldamt
+        endif
       else if(law.ge.2002) then
         icol=1
         if(kst.eq.2.or.kst.eq.5) icol=2
@@ -792,15 +800,17 @@ c The form rounds federal AGI to whole dollars, once.
       end
 
 c ORS 316.695(8), Form OR-40 dependent standard deduction.
-c Limit the basic amount before adding amounts for age or blindness.
+c From 1989 cap is the basic amount and the caller adds the amounts
+c for age or blindness. In 1987 and 1988 cap includes them.
       double precision function ordepstd(law,d,c,cap)
       implicit double precision (A-H,O-Z)
       dimension d(255),c(255),e(255)
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
-c Use the IRC 63(c)(5) limits for the Oregon law year.
+c ORS 316.695: $500 or earnings through 1996. From 1997 the amount
+c under IRC 63(c)(5) (Oregon Laws 1997, c.99 ss.2-3).
       dimension depmin(1987:2025),addon(1987:2025)
-      data depmin/4*500,550,3*600,3*650,3*700,
+      data depmin/10*500,650,3*700,
      &            3*750,2*800,2*850,900,4*950,2*1000,
      &            4*1050,3*1100,1150,1250,1300,1350/
       data addon/11*0,8*250,7*300,9*350,2*400,2*450/

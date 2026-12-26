@@ -1476,6 +1476,7 @@ c 2003-06 only the booklets have that rule. By Act 328 the end of
 c the table is tested on gross income, in the rows above.
       if(in(law,2007,2020).and..not.older) then
          total=rawagi+d(91)+d(26)+d(124)+d(62)+c(14)
+         total=total+max(0d0,d(41))
          if(.not.in(law,2018,2019)) total=total+d(82)
          if(c(6).gt.0) total=total+max(0d0,d(68)+d(70)-capgn)
          total=wcent(total-armill(d),d)

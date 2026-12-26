@@ -31,7 +31,7 @@ c
       dimension retlim(2,2009:last)
       double precision minst(1996:last)                                         
       common/uisplitc/uisplit
-      logical cmbsep,uisplit
+      logical cmbsep,uisplit,ownss
       integer sep  
       dimension pcrdmaxa(1994:last)
 c Montana Form NOL, single filing thresholds on Form 461.
@@ -297,6 +297,13 @@ c includes the IRC 1211(b) separate loss limit (-$1,500 since 1978),
 c and MCA 15-30-111(1) starts from federal AGI with no extra state
 c capital-loss subtraction.
 c  social security benefits are taxed on a different agi base                   
+c The input has one benefit amount for a couple. If one spouse is
+c 65 or older and the other under 62, the benefits are nearly always
+c the older one's, so each column has its own worksheet (from 1985).
+c For other couples, and if an age is missing, it isn't known.
+      ownss=law.ge.1985.and.mst.eq.2.and.
+     &   max(d(205),d(206)).ge.65.and.min(d(205),d(206)).gt.0.and.
+     &   min(d(205),d(206)).lt.62
       ssagi=0.                                                                  
       ssb = d(91)                                                            
       if(law.ge.1984.and.ssb.gt.0) then                                         
@@ -304,8 +311,10 @@ c Form 2 p. 6, line 3 is total income, before the adjustments that
 c line 7 takes off. Transfers aren't in it.
         xl6 = .5*ssb+c(2)+c(17)-c(79)
         xl8 = subtr + c(17) - d(156)                                    
-c Only through 1984 does the lost interest exclusion change
-c the joint benefits carried to the columns.
+c Form 2 p. 6, line 8 includes the interest subtraction. If the
+c columns lose half of it, include the resulting taxable benefits
+c in the younger spouse's column as well, unless the columns have
+c their own worksheets.
         do i=1,2
           xl9 = xl6 - xl8                                                       
           if(mst.eq.1.or.mst.eq.4.or.mst.eq.7) then                             
@@ -326,7 +335,7 @@ c The 85% tier began in 1994 (P.L. 103-66, section 13215).
           if(law.le.1993) xl18 = min(.5d0*xl11,.5d0*ssb)
           if(i.eq.1) then
              ssagi=min(xl18,.85d0*ssb)
-             if(coladd.eq.0d0.or.law.ge.1985) exit
+             if(coladd.eq.0d0.or.ownss) exit
              xl8=xl8-coladd
           else
              coladd=coladd+(min(xl18,.85d0*ssb)-ssagi)
@@ -468,16 +477,15 @@ c for separate returns , filed combined - code due to MRH
              agih=agih+c(79)/2d0
              agiw=agiw-c(79)/2d0
          endif         
-c splitagi assigns federal benefits like pension income.
+c splitagi gives federally taxable benefits to these shares. Before
+c 2021, take what Montana doesn't tax from the same column.
          penshare=.5d0
          if(d(205).ge.55.and.d(206).lt.55) penshare=1d0
          if(d(205).lt.55.and.d(206).ge.55) penshare=0d0
-c With one benefit amount, prefer a sole spouse aged 65+,
-c then a sole spouse aged 62+. Otherwise split equally.
-         sshare=.5d0
-         if(d(205).ge.62.and.d(206).lt.62) sshare=1d0
-         if(d(206).ge.62.and.d(205).lt.62) sshare=0d0
-         if(d(9).eq.1d0) sshare=merge(1d0,0d0,d(205).ge.65)
+         ssdiff=0d0
+         if(law.le.2020.and..not.ownss) ssdiff=c(79)-ssagi
+         sshare=penshare
+         if(ownss) sshare=merge(1d0,0d0,d(205).ge.65)
          if(law.ge.1987) then
 c MCA 15-30-2110(2)(c)(ii)(A): on separate returns (the columns) each
 c spouse's exclusion is the first retcap of own pension, less $2 for
@@ -514,10 +522,10 @@ c unemployment income. The pension test above uses federal AGI.
                exh=exh+(d(82)-d(180))
                exw=exw+d(180)
             endif
+            exh=exh+penshare*ssdiff
+            exw=exw+(1d0-penshare)*ssdiff
             call splitagi(colagi,exh,exw,d,c,agih,agiw)
          else
-            ssdiff=0d0
-            if(law.le.1984) ssdiff=c(79)-ssagi
             exh=penshare*ssdiff
             exw=(1d0-penshare)*ssdiff
             if(law.ge.1984.and.uisplit) then
@@ -529,7 +537,7 @@ c unemployment income. The pension test above uses federal AGI.
 c splitagi shared the joint exclusion equally, at most $800
 c each. Restore the younger spouse's share to that column only.
          ssadd=coladd-excint/2
-         if(law.le.1984.and.coladd.gt.0d0) then
+         if(law.le.2020.and..not.ownss.and.coladd.gt.0d0) then
 c The benefits that the lost exclusion makes taxable stay with the
 c spouse whose column has the rest.
             agih=agih+penshare*ssadd
@@ -550,7 +558,7 @@ c Schedule E income equally, including S corporations.
             agih=agih+eblh
             agiw=agiw+eblw
          endif
-         if(law.ge.1985.and.ssb.gt.0d0) then
+         if((ownss.or.law.ge.2021).and.ssb.gt.0d0) then
 c Remove joint taxable benefits. splitagi assigned c(79) like
 c pension income and shared the state difference equally.
             shared=(ssagi-c(79))/2
@@ -558,7 +566,16 @@ c pension income and shared the state difference equally.
             agiw=agiw-shared-(1d0-penshare)*c(79)
 c SB 72 (1985) splits the base equally. Form 2 page 6 uses
 c each spouse's benefits and Montana income separately.
-            ssh=sshare*ssb
+            ssh=ssb/2
+            if(ownss) then
+               ssh=sshare*ssb
+            elseif(d(9).eq.1d0) then
+c One is 65 or older and the other 62 to 64. Undo the joint
+c increment in coladd, keeping the younger one's interest.
+               ssh=merge(ssb,0d0,d(205).ge.65)
+               if(d(205).lt.65) agih=agih-coladd+excint/2
+               if(d(206).lt.65) agiw=agiw-coladd+excint/2
+            endif
             benefits=(/ssh,ssb-ssh/)
             excess=max(0d0,(/agih,agiw/)+benefits/2-16000d0)
             if(law.le.1993) then

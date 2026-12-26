@@ -1,1 +1,1 @@
-Massachusetts from 2023: allow qualifying charitable gifts for federal standard filers and itemizers, reducing overstated state tax. Gifts reduce no interest, because the input doesn't say whether the bank is in Massachusetts.
+Massachusetts from 2023: gifts to charity now lower Massachusetts income, whether or not the filer itemizes on the federal return. Gifts lower no interest and no `otherprop` income, because the input doesn't say whether the bank is in Massachusetts or whether that income is dividends.

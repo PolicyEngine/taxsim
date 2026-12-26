@@ -54,3 +54,10 @@ taxsimid,year,state,mstat,page,sage,pwages,swages,pbusinc,sbusinc,pensions,pui,s
 # 41-42. Below 400 of net earnings there is no self-employment tax: 430 comes off with and without the option.
 41,2023,21,2,40,40,60000,0,0,430,0,0,0,85,87,1,0,0,2
 42,2023,21,2,40,40,60000,0,0,430,0,0,0,85,0,0,0,0,2
+# 43-46. A federal year before 1990 that option 79 moves to 1993 or later has no deduction for self-employment tax.
+# 43: the older spouse excludes the whole pension, so nothing comes off. 50000 - 5000 - 5150 - 7400 = 32450.
+# 90 + 4.75% x 29450 = 1488.88, less the senior credit of 1000 = 488.88. 44: the same for 2022. 45: 1070.00.
+43,1987,21,2,68,56,0,0,0,45000,5000,0,0,85,79,36,0,0,2
+44,1989,21,2,68,56,0,0,0,48000,5000,0,0,85,79,33,0,0,2
+45,1989,21,2,68,56,0,10000,0,20000,5000,0,0,85,79,4,0,0,2
+46,1989,21,2,68,56,0,10000,0,20000,5000,0,0,85,79,4,87,1,2

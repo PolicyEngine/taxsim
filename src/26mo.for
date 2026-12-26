@@ -4,7 +4,7 @@
       namelist/mo26/seit,agit,seis,agis,seitot,aldt,alds,
      & agirest,dedtot,xitded,dedt,deds,taxinc,taxyt,taxys,fedtax,
      & rtf,stded,fsded,ficaded,taxt,taxs,
-     & phase,ssb62,excess,ssaxmp,pctpen,ratio,cap,xnet
+     & phase,excess,ssaxmp,ratio,cap,xnet
 
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
      &earncr,credit,rt,taxbc,rebate,solcrd,ctc,gcred,amt,fedtax,
@@ -135,12 +135,11 @@ c 2007+  Social Security Exemption
          phase = 85000.                                                            
          if(mst.eq.2) phase = 100000.                                              
          excess = max(0.0d0,agi - phase)
-         ssb62=0
-         if(d(205).ge.62d0) ssb62=.5
-         if(d(206).ge.62d0) ssb62=ssb62+.5
-         pctpen=perc(law)
-         ssaxmp = ssb62*max(0.0d0,perc(law)*c(79) - excess)                      
-         exemp = exemp+ssaxmp
+c MO-A Part 3 Section C, RSMo 143.125: the year's percentage of the
+c taxable benefits, less income over the limit, once per return. The
+c benefits belong to the spouse who is 62 or older, or to both.
+         if(max(d(205),d(206)).ge.62d0)
+     &      ssaxmp=max(0d0,perc(law)*c(79)-excess)
       elseif(law.ge.2024) then
          if(d(205).ge.62.or.d(9).ge.1) then
             ssaxmp=c(79)/d(7)
@@ -448,20 +447,19 @@ c 1993. Before then all state income tax comes off.
 
       double precision function ptsinc(d,c,law,biz)
 c MO-PTS: start with Missouri income after MO-A line 17.
-c On the 2025 form (line 8) the following RSMo
-c 135.010(5) items TAXSIM knows are added to Missouri AGI.
-c Line 1: federal AGI, or zero if it is negative (MO-1040
-c instructions, page 18), less the net capital gain of federal line
-c 7a (MO-A, line 18; RSMo 143.121.3(14)).
+c Lines 1-7 of the 2018-25 forms hold the RSMo 135.010(5) items.
+c Line 1: federal AGI, or zero if it is negative (Eilian v.
+c Director of Revenue, Mo. 2013, SC93075), less from 2025 the net
+c capital gain of federal line 7a (MO-A line 18; 143.121.3(14)).
 c Line 2: Social Security that federal AGI leaves out.
 c Line 3: unemployment pay that federal AGI leaves out.
 c Line 6: transfers. Option 49 at 41 leaves them out.
 c Line 7: add back capital and other nonbusiness losses under
 c 135.010(5)(d). Treat otherprop as nonbusiness unless option 49
-c omits it or 86 replaces Schedule E. Any loss below zero AGI
+c omits it or 86 replaces Schedule E. c(226) is the loss that
+c Form 461 keeps out of federal AGI. Any loss below zero AGI
 c stays out, because line 1 already ignores it.
-c Round line 1 after both subtractions. Keep the earlier claims'
-c cent comparisons even when option 88 selects the credit chart.
+c Option 88 uses the form's whole dollars and rounds line 1 once.
       implicit double precision(a-h,o-z)
       dimension d(255),c(255)
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
@@ -471,13 +469,13 @@ c cent comparisons even when option 88 selects the credit chart.
       if(law.eq.2025) gain=max(0d0,c(6))
       closs=max(0d0,-c(6))
       if(int(extnd(49)).ne.79.and.extnd(86).le.0d0)
-     &   closs=closs+max(0d0,-d(79))
+     &   closs=closs+max(0d0,-d(79)-c(226))
       below=max(0d0,-fagi)
       aid=d(41)
       if(int(extnd(49)).eq.41) aid=0d0
 c Line 3: unemployment pay that federal AGI leaves out (2020).
       if(int(extnd(49)).ne.82) aid=aid+max(0d0,d(82)-c(78))
-      if(law.eq.2025.and.int(extnd(88)).eq.1) then
+      if(int(extnd(88)).eq.1) then
          ptsinc=wdollar(max(0d0,fagi)-biz-gain,d)
      &      +wdollar(c(84),d)-wdollar(c(79),d)+wdollar(aid,d)
      &      +max(0d0,wdollar(closs,d)-wdollar(below,d))
@@ -497,6 +495,7 @@ c Line 3: unemployment pay that federal AGI leaves out (2020).
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       double precision upper(1977:1997),lower(1977:1997)
+      logical in
       dimension share(2018:2025),work(255)
       data share/.05d0,3*.10d0,.15d0,3*.20d0/
       data upper/2*7500,8500,9000,9500,2*10000,11000,11500,12000,
@@ -509,8 +508,8 @@ c tax together indicate part-year ownership with prorated tax.
       spouse=2000d0
       paid=d51+min(750d0,.2d0*d(160))
 c MO-PTS lines 11 and 12 are in whole dollars.
-      if(int(d(101))+int(extnd(79)).eq.2025.and.
-     &   int(extnd(88)).eq.1)
+      iyear=int(d(101))+int(extnd(79))
+      if(in(iyear,2018,2025).and.int(extnd(88)).eq.1)
      &   paid=wdollar(d51,d)+min(750d0,wdollar(.2d0*d(160),d))
       if(law.ge.2008) then
          paid=min(1100d0,paid)
@@ -541,11 +540,12 @@ c also qualifies from 2023). Floor C before adding Schedule E
 c part II. Split unassigned scorp like splitagi, never count rents.
       bizp=0d0
       bizs=0d0
-      iyear=int(d(101))+int(extnd(79))
       work=d
-      if(iyear.ge.2018.and.iyear.le.2025) then
-c nlaw restores omitted items. Keep them out of splitagi too.
-         i49=int(extnd(49))
+c nlaw restores omitted items. Keep them out of splitagi and a
+c pension out of the pension exemption too.
+      i49=int(extnd(49))
+      if(i49.eq.20) work(20)=0d0
+      if(in(iyear,2018,2025)) then
          if(i49.eq.17.or.(i49.ge.211.and.i49.le.216))
      &      work(i49)=0d0
          if(i49.eq.17) work(216)=0d0

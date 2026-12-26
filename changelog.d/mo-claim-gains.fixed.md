@@ -1,1 +1,1 @@
-Missouri 2025: the property tax credit for older renters and homeowners uses the income on Form MO-PTS. Capital gains, which Missouri no longer taxes, stop counting, and business losses and half of self-employment tax lower income, so many credits rise. `nonprop` now counts: a positive amount can lower the credit. A negative federal income no longer cancels Social Security, which can also lower it.
+Missouri 2025: capital gains, which Missouri no longer taxes, stop counting as income for the property tax credit, so many credits rise.

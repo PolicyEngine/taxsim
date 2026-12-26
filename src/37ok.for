@@ -631,7 +631,11 @@ c Form 538-S tests gross household income before non-deferred
 c adjustments (SE tax deduction, 2020 line 10b cash charity c(235),
 c etc.). Deferred IRA/Keogh contributions stay excluded.
       adjadd=max(0d0,c(17)+c(235)-c(12)-c(14))
+c 68 O.S. 5012 counts the gross amount of every income, and the
+c form takes no negative amounts. Add back alimony paid (negative
+c nonprop), as the filing test does.
       hhy=(c(2)-mill)+bloss+adjadd+(c(84)-c(79))+d(41)
+     &   +max(0d0,-v(21))
 c Line 8 includes excluded benefits unless option 49 omits UI.
       ui=c(78)
       if((law.eq.2009.or.law.eq.2020).and.d(101).eq.law
@@ -673,7 +677,7 @@ c Both layouts, 1990 onward.
       lines(5)=ui                   ! Unemployment
       lines(6)=eic                  ! Federal and Oklahoma EIC
       lines(7)=d(41)                ! Public assistance
-      lines(9)=v(21)                ! Other income
+      lines(9)=max(0d0,v(21))       ! Alimony, other income
 c Retain loss and AGI addbacks in the business and farm balance.
       lines(10)=hhy-sum(lines(1:9))
 c Line 14 adds whole dollars in the return year. Guard half

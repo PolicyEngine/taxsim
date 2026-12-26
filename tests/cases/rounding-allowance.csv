@@ -38,11 +38,11 @@ taxsimid,year,state,mstat,page,sage,depx,age1,pwages,psemp,ssemp,intrec,pensions
 25,2019,37,1,70,0,0,0,0,846.5,0,251.41,0,0,0,48902.87,0,0,0,88,1,2,0,0
 26,2019,37,1,70,0,0,0,0,846.5,0,251.41,0,0,0,48902.88,0,0,0,88,1,2,0,0
 27,2019,37,1,70,0,0,0,0,846.5,0,251.41,0,0,0,48902.89,0,0,0,88,1,2,0,0
-# A line of -$100.50 is -$101: 50,101 less 101 is $50,000, at the limit. A cent more of wages changes nothing. With $1 more it is over.
+# Form 538-S takes no negative amounts, so the $100.50 of alimony paid doesn't count. Wages of $50,100.50 are over the $50,000 limit in all three rows.
 28,2019,37,1,40,0,1,1,50100.50,0,0,0,0,0,-100.5,0,0,0,0,88,1,2,0,0
 29,2019,37,1,40,0,1,1,50100.51,0,0,0,0,0,-100.5,0,0,0,0,88,1,2,0,0
 30,2019,37,1,40,0,1,1,50101.50,0,0,0,0,0,-100.5,0,0,0,0,88,1,2,0,0
-# The same form: 20,001 less $0.50 is 20,001 less 1, at the $20,000 limit. With -0.49 it is 20,001, over it.
+# The same form: wages of $20,001 are over the $20,000 limit, whatever the alimony paid.
 31,2024,37,1,40,0,0,0,20001,0,0,0,0,0,-0.50,0,0,0,0,88,1,2,0,0
 32,2024,37,1,40,0,0,0,20001,0,0,0,0,0,-0.49,0,0,0,0,88,1,2,0,0
 # Ohio 2020: a gain and a loss that cancel out change nothing. Federal AGI is 80000.0049999975 in both, 2.5 billionths of a dollar under half a cent.

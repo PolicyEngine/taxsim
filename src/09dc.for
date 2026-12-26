@@ -412,43 +412,41 @@ c  Taxable Income
         call look(tab22,taxinc,7,n,statax,1.0d0,0.0d0,rt,d)
       endif      
       if(mst.eq.2.and.agi.gt.0) then
-         if(law.ge.2021) then 
-            pui=d(82)-d(180)
-            sui=d(180)                                            
-         else
-            pui=0
-            sui=0
-         endif
          v=d
          cc=c
          ownh=0d0
          ownw=0d0
-         if(law.eq.2004.or.law.eq.2007) then
-c D-40 Schedule S, Calculation J. Other years keep the older split.
-c Line d: agi already leaves out taxable benefits, so splitagi must
-c not add them to the older spouse's column.
-            cc(79)=0d0
+c Calculation J, line d. Leave benefits out of both columns
+c when they have already come out of District income.
+         if(law.ge.1984) cc(79)=0d0
 c Federal AGI had no self-employment tax deduction before 1990.
-            if(int(d(101)).lt.1990) cc(209:210)=0d0
+         if(int(d(101)).lt.1990) cc(209:210)=0d0
 c nlaw restored option 49's input. agi doesn't have it.
-            i49=int(extnd(49))
-            if(any(i49.eq.[17,20,72,211,212,214,215])) v(i49)=0d0
-            if(i49.eq.11) v(85:86)=0d0
-            if(i49.eq.17) v(216)=0d0
-c With option 79 the federal year can exclude some unemployment.
-c Give each spouse the taxable part.
+         i49=int(extnd(49))
+         if(any(i49.eq.[17,20,72,211,212,214,215])) v(i49)=0d0
+         if(i49.eq.11) v(85:86)=0d0
+         if(i49.eq.17) v(216)=0d0
+c Give each spouse the federally taxable part of unemployment pay.
 c Through 1986 the federal exclusion applies to the household.
 c Prorate by receipts. Without sui, splitagi halves the total.
-            if(int(d(101)).le.1986) then
-               if(d(82).gt.0d0) v(180)=c(78)*(d(180)/d(82))
-            else
-               uiex=0d0
-               if(int(d(101)).eq.2009) uiex=2400d0
-               if(int(d(101)).eq.2020) uiex=10200d0
-               if(c(78).lt.d(82)) v(180)=max(0d0,v(180)-uiex)
-               v(180)=min(v(180),c(78))
-            endif
-            v(82)=c(78)
+         if(int(d(101)).le.1986) then
+            if(d(82).gt.0d0) v(180)=c(78)*(d(180)/d(82))
+         else
+            uiex=0d0
+            if(int(d(101)).eq.2009) uiex=2400d0
+            if(int(d(101)).eq.2020) uiex=10200d0
+            if(c(78).lt.d(82)) v(180)=max(0d0,v(180)-uiex)
+            v(180)=min(v(180),c(78))
+         endif
+         v(82)=c(78)
+c District income has no unemployment pay through 1981 or from 2021.
+         if(law.le.1981.or.law.ge.2021) then
+            v(82)=0d0
+            v(180)=0d0
+         endif
+         if(exemp.gt.0d0) then
+c Apply any phaseout to each exemption in the same proportion.
+            amnt=exemp/(d(7)+d(8)+d(9)+d(10))
 c Line g: each spouse's own exemptions, with the one for age 65.
 c The form doesn't say whose the dependents' are. They stay with
 c the deduction, which line f lets the couple share as they like.
@@ -457,7 +455,7 @@ c the deduction, which line f lets the couple share as they like.
             if(d(205).ge.65d0) ownh=2d0*amnt
             if(d(206).ge.65d0) ownw=2d0*amnt
          endif
-         call splitagi(agi+v(82)-c(78),pui,sui,v,cc,agih,agiw)
+         call splitagi(agi,0d0,0d0,v,cc,agih,agiw)
 c         agih=agih-xa(35)
 c         agiw=agiw-xa(36)
          dedex=deduc+exemp
@@ -883,7 +881,7 @@ c guessed bbrack,xmp
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       logical in,dcelc
       common/mrhc/mrh
-      common/xcom/xa(55)
+      dimension cc(255),v(255)
       dimension d(255),c(255),tab22(2,7)                                                    
       dimension bbrack(3,2024:last),zbrmin(2024:last)                           
       integer dx2,sep                                                           
@@ -914,11 +912,16 @@ c income plus $450. 2025 has no dependent worksheet.
       nfile = int(filing(mstd,1.,2.,3.,2.))
       blind = d(09)+d(10)                                                 
 C  AGI                                  
-      if(d(17).lt.-12000d0) then 
-         sedis= (-d(17)-12000d0)
-      else
-         sedis=0d0
-      endif
+c nlaw restored option 49's input. Federal income doesn't have it.
+      v=d
+      i49=int(extnd(49))
+      if(any(i49.eq.[17,20,(k,k=72,79),(k,k=211,215)])) v(i49)=0d0
+      if(i49.eq.11) v(85:86)=0d0
+      if(i49.eq.17) v(216)=0d0
+c Schedule I, Calculation A, line 6: a business loss counts up to
+c $12,000. Only the loss that federal income allows can come back.
+      call dcallowloss(v)
+      sedis=max(0d0,-v(17)-12000d0)
       agi=c(2)-d(22)-c(79)-c(78)+sedis                                                  
 
 c  Standard Deduction                                                           
@@ -974,17 +977,21 @@ c  Taxable Income
       call look(tab22,taxinc,7,n,taxbcreg,1.0d0,0.0d0,rt,d)
       taxbcmb=1d20
       if(mst.eq.2.and.agi.gt.0) then                                            
-         pui=d(82)-d(180)
-         sui=d(180)
-         call splitagi(c(2),0d0,0d0,d,c,agih,agiw)
-         agih=agih-xa(35)
-         agiw=agiw-xa(36)
-         if(d(205).ge.62.and.d(206).lt.62) agih=agih-c(79)
-         if(d(206).ge.62.and.d(205).lt.62) agiw=agiw-c(79)
-         if(d(205).ge.62.and.d(206).ge.62) then 
-             agih=agih-c(79)/2
-             agiw=agiw-c(79)/2
+c Line d removes each spouse's taxable benefits, at any age, and
+c unemployment pay.
+         cc=c
+         cc(79)=0d0
+         if(int(d(101)).lt.1990) cc(209:210)=0d0
+         v(82)=0d0
+         v(180)=0d0
+c Line b: a loss above $12,000 comes back to the spouse who has it.
+         if(sedis.gt.0d0) then
+            share=min(0d0,v(216))
+            share=share/(share+min(0d0,v(17)-v(216)))
+            v(216)=v(216)+sedis*share
+            v(17)=v(17)+sedis
          endif
+         call splitagi(agi,0d0,0d0,v,cc,agih,agiw)
          dedex=deduc+exemp
          dedexh=min(agih,.5*dedex)
          dedexw=min(agiw,.5*dedex)
@@ -1030,6 +1037,37 @@ c D-40 lines 27d-e. A dependent parent is not an EIC child.
       statax = max(0d0,taxbc-credno)-credref
       return                                                                    
       end                                                                       
+
+      subroutine dcallowloss(v)
+c Limit each business loss in v to the part that federal income
+c allows. Section 461(l) limits the total and names no order. Cut
+c the other losses first, so that all of a self-employment loss can
+c come back whenever the federal return can have deducted it.
+      implicit double precision (A-H,O-Z)
+      common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
+     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
+      dimension v(255)
+      other=sum(v(74:79))+v(213)+max(0d0,v(73))
+      eloss=sum(max(0d0,-v(74:79)))
+      if(extnd(86).gt.0d0) then
+         other=v(142)
+         eloss=max(0d0,-other)-max(0d0,-v(213))
+      endif
+      call form461(v,int(v(101)),other,extnd(86).gt.0d0,
+     &             bus,over,eblnii,ptbus,ptsst)
+      if(over.le.0d0) return
+      eloss=eloss+sum(max(0d0,-v(211:215)))
+      cut=min(over,eloss)
+      if(cut.gt.0d0) v(211:215)=v(211:215)
+     &   +cut/eloss*max(0d0,-v(211:215))
+      if(over.le.cut) return
+c The limit is above zero, so self-employment losses exceed the rest.
+      sloss=max(0d0,-v(216))
+      hloss=max(0d0,v(216)-v(17))
+      share=(over-cut)/(hloss+sloss)
+      v(216)=v(216)+share*sloss
+      v(17)=v(17)+share*(hloss+sloss)
+      end
 
       subroutine dcschedh(d,c,law,hy,pcred)
 c Schedule H, Homeowner and Renter Property Tax Credit

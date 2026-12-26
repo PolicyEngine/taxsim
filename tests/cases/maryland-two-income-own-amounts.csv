@@ -1,7 +1,8 @@
 taxsimid,year,state,mstat,page,sage,pwages,swages,pensions,pui,sui,pbusinc,sbusinc,ssemp,scorp,mtr,opt1,opt1v,idtl
 # Maryland two-income subtraction: amounts that are one spouse's own.
 # 1-7. 2009: $2,400 of each spouse's benefits is left out federally. The older spouse excludes the
-# pension and gets the benefits. The younger one has 1200 of wages, and all of it comes off.
+# pension. In rows 1-6 that spouse gets the benefits, if any, and the younger one has 1200 of wages.
+# In row 7 the younger one gets the benefits and the older one has the 1200. All of the 1200 comes off.
 # Row 1: 20000 + 1200 + 3000 + 17600 = 41800, less 3000 and 1200.
 1,2009,21,2,66,57,20000,1200,3000,20000,0,0,0,0,0,85,0,0,2
 2,2009,21,2,57,66,1200,20000,3000,0,20000,0,0,0,0,85,0,0,2
@@ -34,7 +35,7 @@ taxsimid,year,state,mstat,page,sage,pwages,swages,pensions,pui,sui,pbusinc,sbusi
 22,2020,21,2,68,56,20000,1200,3000,20000,0,0,0,0,0,85,79,2,2
 23,2009,21,2,40,40,20000,1200,0,20000,0,0,0,0,0,85,79,11,2
 24,2009,21,2,40,40,20000,1200,0,20000,0,0,0,0,0,85,49,82,2
-# 25-30. From 2021 a couple can use a business loss of 524000. The rest is added back to the spouse who
+# 25-30. In 2021 a couple can use a business loss of 524000. The rest is added back to the spouse who
 # has the loss: 800000 - 700000 + 176000 = 276000. The other one has nothing, or 500 of wages.
 25,2021,21,2,40,40,800000,0,0,0,0,-700000,0,0,0,85,0,0,2
 26,2021,21,2,40,40,0,800000,0,0,0,0,-700000,0,0,85,0,0,2

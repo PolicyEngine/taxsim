@@ -996,11 +996,13 @@ c Option 79 can pair this return with older federal gift limits.
 c Schedule B taxes interest from banks outside Massachusetts, and
 c a gift can't reduce it. The input doesn't say where the bank is,
 c so gifts reduce no interest. On separate returns the exemption
-c can't reduce Schedule B either, so keep room for it.
+c can't reduce Schedule B either, so keep room for it. For 2023
+c TAXSIM exempts $100 of bank interest wherever the bank is. Take
+c the same amount off the gift, so that the tax isn't too low.
          roomb=binc-max(0d0,d(14)-bnkintded)-bded
          if(sep.eq.2) roomb=roomb-exemp
-     &      -min(1d0*bnkintded,max(0d0,d(14)))
-         bded=bded+min(gift,max(0d0,roomb))
+         bded=bded+max(0d0,min(gift,roomb)
+     &      -min(1d0*bnkintded,max(0d0,d(14))))
       endif
 c Income after deductions                                                       
       tbinc1 = max(0.d0,binc - bded)

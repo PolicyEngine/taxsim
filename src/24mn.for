@@ -1074,8 +1074,12 @@ c returns from 1994. From 2023 unmarried filers also qualify.
       if(law.le.2002.or.law.eq.2013) limit=2400d0
 c Counts by age band cannot establish a birth in the tax year.
       born=0
-      if(law.ge.2023.or.(law.ge.1994.and.d(2).eq.2))
-     &   born=count(d(243:252).gt.0d0.and.d(243:252).lt.1d0)
+c Laws 1994 ch. 587 art. 1: one year of age or less at year end.
+      if(law.eq.1994.and.d(2).eq.2) then
+         born=count(d(243:252).gt.0d0.and.d(243:252).lt.2d0)
+      elseif(law.ge.2023.or.(law.ge.1995.and.d(2).eq.2)) then
+         born=count(d(243:252).gt.0d0.and.d(243:252).lt.1d0)
+      endif
       if(born.gt.0) then
 c M1CD p. 5 lines 2-3 count Form 1040 wages plus net self-employment
 c income (excluding d(21) alimony included in c(37)).

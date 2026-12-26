@@ -1,0 +1,16 @@
+# Minnesota 1994 ch. 587 art. 1 includes the full year before age two.
+# 1, 2, 5: 30% of $2,400 = $720. With $305.70 working family credit,
+# state tax is -$1,025.70. 3, 4, 6: only 30% of $720 = $216.
+# 7: combined earnings limit gives 30% of $2,000 = $600.
+# 8: two children under two give 30% of $4,800 = $1,440.
+# 9: $2,400 assumed plus $720 paid for the older child gives $936.
+taxsimid,year,state,mstat,page,sage,depx,age1,age2,pwages,swages,childcare,idtl
+1,1994,24,2,30,30,1,1,0,5000,5000,720,2
+2,1994,24,2,30,30,1,0.5,0,5000,5000,720,2
+3,1995,24,2,30,30,1,1,0,5000,5000,720,2
+4,1994,24,2,30,30,1,2,0,5000,5000,720,2
+5,1994,24,2,30,30,1,1.5,0,5000,5000,720,2
+6,1994,24,1,30,0,1,1,0,10000,0,720,2
+7,1994,24,2,30,30,1,1,0,2000,0,0,2
+8,1994,24,2,30,30,2,0.5,1,5000,5000,0,2
+9,1994,24,2,30,30,2,5,1.99,5000,5000,720,2

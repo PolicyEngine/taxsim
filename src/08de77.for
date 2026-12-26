@@ -272,6 +272,9 @@ c Take out only the state income tax that the cap let in.
      &      (iy.ge.2018.or.law.eq.2018)) own=0d0
          own=max(0d0,own-max(0d0,c(217)-c(215)))
          xitded=c(30)-own-c(235)
+c In 1982-86 a federal standard return keeps its gifts apart.
+         if(c(26).eq.0d0.and.in(iy,1982,1986))
+     &      xitded=xitded+giftded(d,c)
          if(law.le.2017) xitded=max(0d0,xitded)
       else
          sttax = min(10000.d0/sep,d(51)+d(50)+d(54))                   

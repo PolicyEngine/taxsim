@@ -1,0 +1,16 @@
+taxsimid,year,state,mstat,page,pwages,pensions,nonprop,gssi,ltcg,proptax,idtl,opt1,opt1v,opt2,opt2v
+# Form MO-A, part 3, section B: a separate filer's private pension exemption shrinks from 16000 of income.
+# 1 6000 - (20000 - 16000) = 2000. 20000 - 14350 - 2000 - 32% of 565 = 3469.20; the tax is 70.45.
+# Property credit 1100 - 20000 x 5700/480000 = 862.50: -792.05.
+1,2022,26,6,70,13427,6000,573,0,0,1100,2,0,0,0,0
+# 2 On the printed form: 69.94 - 852 = -782.06.
+2,2022,26,6,70,13427,6000,573,0,0,1100,2,88,1,0,0
+# 3 Older years have the same limit: income of 18000 leaves 4000 of 6000.
+3,2003,26,6,70,12000,6000,0,0,0,0,2,0,0,0,0
+4,1999,26,6,70,12000,6000,0,0,0,0,2,0,0,0,0
+# 5 At 16000 the whole 6000 comes off; one dollar more takes one dollar away.
+5,2015,26,6,70,10000,6000,0,0,0,0,2,0,0,0,0
+6,2015,26,6,70,10001,6000,0,0,0,0,2,0,0,0,0
+# 7 Whole-dollar claim income 24506 + 10000 - 4505 = 30001 is over the owner's limit: no credit. Row 8 leaves out a dividend of zero.
+7,2025,26,1,70,20000.99,0,0,10000,9005.48,1100,2,88,1,0,0
+8,2025,26,1,70,20000.99,0,0,10000,9005.48,1100,2,88,1,49,12

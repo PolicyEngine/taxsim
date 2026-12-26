@@ -57,9 +57,7 @@ c Optimal choice, default
 c Take each unrounded total after tcalc2 settles or runs out of passes.
       if(i51.eq.0) then 
 c try compulsory itemize
-         ds=d
-         ds(4)=-1
-         call tcalc2(ds,lawyr,paid)
+         call itemtrial
          citm=c
          stitm=st
          taxitm=citm(1)+citm(74)
@@ -94,11 +92,7 @@ c Compulsory standard
          if(int(extnd(30)).eq.100) write(*,tcalcnml)
       endif
 c Compulsory itemization
-      if(i51.eq.2) then 
-         ds=d
-         ds(4)=-1
-         call tcalc2(ds,lawyr,paid)
-      endif
+      if(i51.eq.2) call itemtrial
 
 c Naive itemization
       if(i51.eq.3) then 
@@ -138,6 +132,28 @@ c dividend marker. Report that amount on both lines.
       return
 
       contains
+      subroutine itemtrial
+c Itemize on the federal return.
+      ds=d
+      ds(4)=-1
+      call tcalc2(ds,lawyr,paid)
+c Slot 254 lets Arkansas itemizers of 1987-97 use items of any
+c amount. Without it they are compared with too high a standard
+c deduction. Keep it if the combined tax is lower.
+      if(int(abs(d(6))).ne.4.or..not.in(lawst,1987,1997)) return
+      cstd=c
+      ststd=st
+      ds=d
+      ds(4)=-1
+      ds(254)=1
+      call tcalc2(ds,lawyr,paid)
+      if(c(26).le.0d0.or.
+     &   c(1)+c(74).ge.cstd(1)+cstd(74)-1d-9) then
+         c=cstd
+         st=ststd
+      endif
+      end subroutine itemtrial
+
       subroutine standardtrial
       logical items,gifts,current,independent,overcent
       items=.false.

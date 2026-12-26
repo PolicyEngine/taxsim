@@ -147,6 +147,42 @@ jobs:
       - name: Check each case row in a fresh process
         run: python3 tests/bounds.py build/bounds
 
+  rows:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: fortran-lang/setup-fortran@v1
+        with:
+          compiler: gcc
+          version: 14
+      - name: Test the check
+        run: python3 tests/test_row_order.py
+      - name: Build
+        env:
+          FC: gfortran
+          FFLAGS: -O0 -w -static
+        run: tools/build.sh build/taxsim
+      - name: Check that no row depends on another row
+        run: python3 tests/row_order.py build/taxsim --rounds 4
+
+  unset:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: fortran-lang/setup-fortran@v1
+        with:
+          compiler: gcc
+          version: 14
+      - name: Test the check
+        run: python3 tests/test_unset_values.py
+      - name: Build
+        env:
+          FC: gfortran
+          FFLAGS: -O0 -w -static
+        run: tools/build.sh build/taxsim
+      - name: Check that no answer comes from an unset variable
+        run: python3 tests/unset_values.py --rounds 3
+
   version:
     runs-on: ubuntu-latest
     outputs:
@@ -194,7 +230,7 @@ jobs:
           fi
 
   release:
-    needs: [build, bounds, version]
+    needs: [build, bounds, rows, unset, version]
     if: github.event_name == 'push' && needs.version.outputs.tag != ''
     runs-on: ubuntu-latest
     # One release job at a time, across all tags, each waiting its turn, so

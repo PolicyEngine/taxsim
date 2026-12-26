@@ -1,0 +1,9 @@
+taxsimid,year,state,mstat,page,sage,pwages,swages,psemp,ssemp,pbusinc,sbusinc,sprofinc,idtl
+# Rows 1 to 3: a self-employment loss of 10000 cancels business income of 10000, so the couple pays the tax of row 4, on wages of 50000 alone. The program must not divide zero by zero, which prints a floating-point note.
+1,2019,16,2,40,40,50000,0,0,-10000,0,10000,0,2
+2,2019,16,2,40,40,50000,0,0,-10000,0,0,10000,2
+3,2019,16,2,40,40,50000,0,-10000,0,10000,0,0,2
+4,2019,16,2,40,40,50000,0,0,0,0,0,0,2
+# With no loss, business income stays in Iowa income.
+5,2019,16,2,40,40,50000,0,0,0,0,10000,0,2
+6,2019,16,2,40,40,50000,20000,0,5000,8000,0,0,2

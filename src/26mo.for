@@ -141,6 +141,10 @@ c 2007+  Social Security Exemption
          pctpen=perc(law)
          ssaxmp = ssb62*max(0.0d0,perc(law)*c(79) - excess)                      
          exemp = exemp+ssaxmp
+c MO-A Part 3 carries to MO-1040 once. With both spouses 62+,
+c exemp already includes the full amount. With one eligible
+c filer it includes half and taxinc takes the remaining half.
+         if(mst.eq.2.and.ssb62.eq.1d0) ssaxmp=0d0
       elseif(law.ge.2024) then
          if(d(205).ge.62.or.d(9).ge.1) then
             ssaxmp=c(79)/d(7)

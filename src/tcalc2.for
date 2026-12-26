@@ -33,7 +33,8 @@ c Wisconsin 2013-17: owing federal AMT raises the state credit. The
 c lower state tax then ends the AMT, and with it the higher credit.
 c At the edge of the AMT one result without it can agree with
 c itself while the passes step over it. So hold the federal cut
-c once, and keep that result if no AMT is due.
+c once, and keep that result if no AMT is due. The .001 of
+c dividends can leave a trace of it, so test to half a cent.
       wicyc=.not.fixed.and.int(abs(d(6))).eq.50.and.
      &   lawst.ge.2013.and.lawst.le.2017
       twoway=wicyc.or.(.not.fixed.and.int(abs(d(6))).eq.24.and.
@@ -119,7 +120,7 @@ c rate rounding. At the limit, allow for floating-point roundoff.
           write(90,'(12f10.2)') st
         endif
         if(cuthold) then
-           if(change.lt.warntol.and.c(70).le.0d0) then
+           if(change.lt.warntol.and.c(70).lt..005d0) then
               settled=.true.
            elseif(i.ge.28.or.change.lt.warntol) then
               cuthold=.false.

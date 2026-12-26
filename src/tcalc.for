@@ -299,7 +299,27 @@ c The same for South Carolina's separate filers, whose itemized
 c state tax is added back in full.
       if(abs(d(6)).eq.41.and.d(2).eq.6d0.and.
      &   in(lawyr+int(extnd(79)),1991,1994)) ds(4)=-2
+c The same for Utah in every year. TC-40 adds the state tax back
+c through 2007. From 2008 line 14 takes it out of the credit.
+      if(abs(d(6)).eq.45) ds(4)=-2
       call tcalc2(ds,lawyr,paid)
+
+c Nebraska adds a share of the federal minimum tax through 2013
+c (77-2715(2)). Itemizing the state tax alone can bring that tax
+c about, in 2003 above all, when its federal version takes gains
+c at lower rates than the regular tax. Try the standard deduction
+c kept to the end as well, and take it only if it costs less.
+      if(abs(d(6)).eq.28.and.in(lawyr+int(extnd(79)),1987,2013)
+     &   .and.ds(4).ne.-2d0.and.c(26).gt.0d0) then
+         cstd=c
+         ststd=st
+         ds(4)=-2
+         call tcalc2(ds,lawyr,paid)
+         if(c(1)+c(74).gt.cstd(1)+cstd(74)-1d-6) then
+            c=cstd
+            st=ststd
+         endif
+      endif
 
 c Keep the original choice on a tie, including unused deductions
 c and any switch to federal itemization caused by state tax.

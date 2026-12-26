@@ -13,9 +13,10 @@ c
       implicit double precision (A-H,O-Z)                                       
       parameter(last=2024)
       logical amt0102,pepsteps,careprobe,overcent,odleft
-      logical idyears
+      logical idyears,probe
       common/idworksheet/depearn,idyears
       common/amtsepa/amtadd
+      common/neincome/ownti
       common/mtrstep/fdiff,mtr
       integer mpep
       double precision pepmin(2006:2009)
@@ -867,6 +868,8 @@ c in c(242) and c(243). The amount in c(244) is pre-election.
          propsd=0d0
          autosd=0d0
       endif
+c Nebraska works Form 6251 out again on its own taxable income.
+      if(ownti.ge.0d0) taxinc=ownti
 c  surtax on 15% rate savings, only for 1988-90                                 
 c  difference4                                                                  
       rsave = 0.                                                                
@@ -920,6 +923,8 @@ c Remove the same mill from worksheet income and qualified
 c dividends so it cannot move into the ordinary tax brackets.
       taxin3 = max(0d0,taxinc-divoff)
       tax11=0.                                                                  
+      probe=(lawyr.ge.2018.and.ltg.gt.0d0).or.
+     &      (lawyr.eq.2001.and.d(105).gt.0d0)
       if (lawyr.eq.1987) then                                                   
          call tax87(taxin3,sepret,nfile,regrat,tax11,d)                      
          regtax=tax11                                                           
@@ -950,7 +955,7 @@ c dividends so it cannot move into the ordinary tax brackets.
       elseif(lawyr.ge.2001) then                                                
         if(egtrra.eq.1.0d0) then                                                
 c A cent more, for the rate below. The second call resets the rest.
-         if(lawyr.ge.2018.and.ltg.gt.0d0) call tax01
+         if(probe) call tax01
      &   (lawyr,taxin3+.01d0,sepret,nfile,regrat,taxup,d,brac15,
      &   regtax,taxng,taxltg,ltg,sch10,sch20,sch25,addtax,cglong)
          call tax01                                                             
@@ -971,8 +976,9 @@ c regrat is the highest of the ordinary and gain rates. An
 c ordinary dollar can bear both when it moves gains to a higher
 c rate. Use the sum here, and put regrat back in c(66) below.
       rgrate = regrat*100                                                       
-      if(lawyr.ge.2018.and.egtrra.eq.1d0.and.ltg.gt.0d0.and.
-     &   taxin1.ge.0d0) rgrate=1d4*(taxup-tax11)
+c Include the dependent worksheet without changing the X/Y/Z rate.
+      if(probe.and.egtrra.eq.1d0.and.taxin1.ge.0d0)
+     &   rgrate=1d4*(taxup-tax11)
 c rexem- additional rate because of exemptions phaseout                         
       rexem= 0.                                                                 
       if(pexem.eq.1)
@@ -1399,6 +1405,10 @@ c         amtr25 = .25*(min(ltg,alminc) - xl46)
          endif                                                                  
          if(taxinc.le.0.0d0) amtr25 = 0.                                        
          tamt2 = amtr5 + amtr15 + amtr25                                        
+c The regular tax takes the gains of 2003 at 10 and 20 percent.
+c Form 6251 does the same, so they cancel in Nebraska's version.
+         if(lawyr.eq.2003.and.ownti.ge.0d0)
+     &      tamt2=tamt2+.05d0*max(0d0,xl46-amtdiv)
 c xxxxxxxxxxxxxxxx                                                              
 c        if(lawyr.ge.2013) tamt2 = tamt2 + addtax                               
          if(lawyr.ge.2013.and.ltg.gt.0.d0) then                                 
@@ -1958,8 +1968,8 @@ c Keep the tentative Schedule R amount for state calculations.
 c 2001 Form 1040 instructions p. 36, rate reduction credit.
 c Line 39 includes gains. Limit the credit to line 42 (including
 c AMT) less lines 43-46, before the line 48 child credit. Assume
-c no advance payment. Dependents get no line 47 credit. TAXSIM
-c omits the separate line 40 dependent worksheet on p. 33.
+c no advance payment. Dependents get no line 47 credit.
+c tax01 applies their line 40 worksheet before AMT.
       rrpot=0d0
       rrcred=0d0
       rrslope=0d0

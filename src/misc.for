@@ -386,7 +386,46 @@ c tables phase out completely at $21,250. See doc/federal-eitc.md.
       data depvars/.false./
       data ispuf/.false./
       data isexe/.true./
+      logical printed
+      common/taxtab/printed
+      data printed/.false./
       end
+
+c Taxable income to look up in the rate schedules. The Tax Table of
+c Form 1040, for income below $100,000, gives everyone in a band the
+c tax on the middle of it. Only coclaims asks for the table.
+      double precision function tabinc(y)
+      implicit none
+      double precision y,x,width,rndup
+      logical printed
+      common/taxtab/printed
+      tabinc=y
+      if(.not.printed) return
+      x=anint(100d0*rndup(y))/100d0
+      if(x.ge.1d5) return
+      if(x.lt.5d0) then
+         tabinc=0d0
+      elseif(x.lt.25d0) then
+         tabinc=10d0
+         if(x.ge.15d0) tabinc=20d0
+      else
+         width=25d0
+         if(x.ge.3000d0) width=50d0
+         tabinc=(aint(x/width)+.5d0)*width
+      endif
+      end
+
+c The tax the table prints, in dollars. Half a dollar goes up.
+      double precision function tabtax(tax,y)
+      implicit none
+      double precision tax,y,rndup
+      logical printed
+      common/taxtab/printed
+      tabtax=tax
+      if(printed.and.anint(100d0*rndup(y))/100d0.lt.1d5)
+     &   tabtax=anint(tax+1d-4)
+      end
+
       double precision function chmax(law)
       implicit double precision(a-h,o-z)
       parameter(last=2026)

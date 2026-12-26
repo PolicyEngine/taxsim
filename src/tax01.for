@@ -345,7 +345,7 @@ c Regular Tax calculation
       acc = 0.     
       itab = ibeg(nfile)                                                        
       itab0 = itab+1                                                            
-      faster = taxinc*sepret                                                    
+      faster = tabinc(taxinc)*sepret
 101   itab = itab+1                                                             
       if (faster.le.toptab(itab)) goto 100                                      
       rate = tmrtab(itab)*ratmul                                                
@@ -420,7 +420,7 @@ c 2001 and 2002 tax special tax calculation
 c taxng calculation                                                             
          acc = 0.                                                               
          itab = ibeg(nfile)                                                     
-         faster = taxin9*sepret                                                 
+         faster = tabinc(taxin9)*sepret
 10       itab = itab+1                                                          
          if (faster.le.toptab(itab)) goto 200                                   
          rate = tmrtab(itab)*ratmul                                             
@@ -492,7 +492,7 @@ c line-by-line 2003 sch D calculations
          sch28 = .28*xl46                                                       
          taxltg = sch5+sch10+sch15+sch20+sch25+sch28                            
 c non-gain taxable income for 2003                                              
-         faster = xl18*sepret                                                   
+         faster = tabinc(xl18)*sepret
          acc = 0.                                                               
          itab = ibeg(nfile)                                                     
 2003     itab = itab+1                                                          
@@ -552,7 +552,7 @@ c            xl10 = ltg
          xl32 = taxinc - xl31                                                   
          sch28 = .28*xl32                                                       
          taxltg = sch10 + sch20 +sch25 + sch28                                  
-         faster = xl19*sepret                                                   
+         faster = tabinc(xl19)*sepret
          acc = 0.                                                               
          itab = ibeg(nfile)                                                     
 c non-gain taxable income for 2004                                              
@@ -641,6 +641,8 @@ c 306,850 (2026), not half the joint amount
         taxltg = taxltg + addtax                                                
         if(addtax.gt.0) rate = rate + .05                                       
       endif                                                                     
+      regtax = tabtax(regtax,taxinc)
+      taxng = tabtax(taxng,faster/sepret)
       if(regtax.le.taxng+taxltg) then                                           
          tax = regtax  
       else                                                                      

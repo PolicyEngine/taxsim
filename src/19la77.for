@@ -169,7 +169,8 @@ c no allowance below. The federal return still gives them the credit.
       if(period.and..not.own) then
          off=careoff_la(d,c,iyr)
          elder=max(0d0,c(240)+c(53)-off)
-         fedtax=fedtax+off
+c In 2021 the credit is refundable and was never taken off.
+         if(iyr.ne.2021) fedtax=fedtax+off
       endif
       if(period) fedtax=max(0d0,fedtax-dividtax(d,c,c(2)-agi))
       ftadd=0.d0

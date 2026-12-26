@@ -875,7 +875,7 @@ c     & xl36,xl37,xl38,xl39,cinc,cinc1,statax,ainc
      & xl30,xl31,xl32,xl33,xl35,wdxl1,wdxl2,wdxl3,wdxl4,wdxl5,wdxl6                                                               
      & ,dxl13,dxl14,dxl15                                                
 
-      dimension d(255), c(255)                                          
+      dimension d(255), c(255), q(255)
       integer s, sep                                                            
       logical in
       double precision macare
@@ -964,7 +964,11 @@ c income-tax-return/download#page=2
       else
         bnkintded=0
       endif
-      binc = b1inc+b2inc+c(78)+max(0d0,d(14)-bnkintded)
+c Massachusetts never took the federal exclusions of unemployment
+c pay, which c(78) can hold with option 79 (see matax77).
+      ui=c(78)
+      if(int(extnd(49)).ne.82) ui=d(82)
+      binc = b1inc+b2inc+ui+max(0d0,d(14)-bnkintded)
 
 c Deductions part MA Form 1                                                    
 c Amount paid to Soc. Sec , Medicare
@@ -981,6 +985,48 @@ c deductions for fica, emp bus and moving, oth adj, and alimony
       bded=fica+d(27)+d(26)+d(30)+d(62)
 c Form 1 line 14. Rent also offsets Schedule E profits in Part B.
       bded=min(bded,c(37)+d(14)+d(20)+d(72)+d(82))+rnt
+c Schedule Y, G.L. c.62 s.3(B)(a)(13). Take current gifts off
+c Part B before exemptions, even on the federal standard trial.
+      if(law.ge.2023) then
+         gift=c(23)
+c Option 79 can pair this return with older federal gift limits.
+         iy=int(d(101))
+         if(iy.lt.2018.or.in(iy,2020,2021)) then
+            call stategifts(d,cash,asset)
+            base=max(0d0,c(2)+c(235)-agimill(iy))
+            call giftlimit(base,cash,asset,pc1,pc2)
+            gift=cash+asset
+         endif
+c Schedule B taxes interest from banks outside Massachusetts, and
+c a gift can't reduce it. The input doesn't say where the bank is,
+c so gifts reduce no interest. Nor do they reduce positive
+c otherprop, which can hold nonqualified dividends (Schedule B) as
+c well as rents and royalties. On separate returns the exemption
+c can't reduce Schedule B either, so keep room for it. For 2023
+c TAXSIM exempts $100 of bank interest wherever the bank is. Take
+c the same amount off the gift, so that the tax isn't too low.
+c Income may also be too low already. Negative nonprop can be an
+c IRA contribution, which Massachusetts doesn't allow. Positive
+c otherprop lets more of a business loss through section 461(l),
+c but dividends wouldn't. Gifts count only above those amounts.
+         held=max(0d0,-d(21))
+c Work out the loss over this law year's limit without that part,
+c as form461 does, less what the federal return already added back.
+c Option 49 has already left its amount out of the federal return.
+         prop=portprop(d,law)
+         i49=int(extnd(49))
+         q=d
+         if(i49.gt.0.and.i49.le.255) q(i49)=0d0
+         if(i49.eq.79) prop=0d0
+         busnet=sum(q(74:79))+q(213)+max(0d0,q(73))
+         if(iy.ge.1987.and.extnd(86).gt.0d0) busnet=q(142)
+         busnet=busnet+q(17)+q(211)+q(214)+q(212)+q(215)-prop
+         held=held+max(0d0,max(0d0,eblf(law,d)-busnet)-c(226))
+         roomb=binc-max(0d0,d(14)-bnkintded)-prop-bded
+         if(sep.eq.2) roomb=roomb-exemp
+         bded=bded+max(0d0,min(gift-held,roomb)
+     &      -min(1d0*bnkintded,max(0d0,d(14))))
+      endif
 c Income after deductions                                                       
       tbinc1 = max(0.d0,binc - bded)
 

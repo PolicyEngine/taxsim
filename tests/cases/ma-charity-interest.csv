@@ -1,0 +1,26 @@
+taxsimid,year,state,mstat,page,pensions,intrec,charcash,idtl
+# Gifts reduce Part B income other than interest. The $4,400
+# exemption still reduces interest, but not Schedule B interest on a
+# separate return.
+# 1: 60000 - 4400 = 55600 at 5%. 2: 30000 - 4400 = 25600.
+1,2024,22,1,40,0,60000,30000,2
+2,2024,22,1,40,0,30000,500,2
+# 3: the gift takes the pension of 10000 to zero, leaving 55600.
+3,2024,22,1,64,10000,60000,30000,2
+# 4: 45000 - 3000 - 4400 = 37600.
+4,2024,22,1,40,40000,5000,3000,2
+# 5: separate. 10000 - 5600 - 4400 + 60000 = 60000. 6: the
+# exemption takes the pension of 3000, so the gift changes nothing:
+# 63000 - 4400 = 58600.
+5,2024,22,6,40,10000,60000,30000,2
+6,2024,22,6,40,3000,60000,30000,2
+# 7: 2023, separate, no interest. The limit is 60% of 10000. 10000 -
+# 6000 - 4400 is below zero. 8: with 400 of pension, 50 of interest
+# and a gift of 200, the exemption covers all.
+7,2023,22,6,40,10000,0,6000,2
+8,2023,22,6,40,400,50,200,2
+# 9: 2023, 100 of interest is exempt and 100 of the gift doesn't
+# count: 30000 + 900 - 900 - 4400 = 25600 at 5%. 10: joint, 200 each:
+# 1501000 - 200 - 8800 = 1492000 at 5%, 492000 more at 4%: 94280.
+9,2023,22,1,40,30000,1000,1000,2
+10,2023,22,2,40,1500000,1000,200,2

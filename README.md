@@ -145,7 +145,7 @@ cash gifts and the 2020–21 qualified contribution election. Use
 applies a [30% AGI limit](https://www.law.cornell.edu/cfr/text/26/1.170A-8#d)
 starting in 1970. In 1970–86, cash gifts count first toward the 50%
 overall limit. [Massachusetts in 2001](https://malegislature.gov/Laws/SessionLaws/Acts/2001/Chapter136)
-uses federally allowable gifts even when the federal return takes the
+and from 2023 uses federally allowable gifts even when the federal return takes the
 standard deduction.
 
 Enter nonnegative amounts for the current year. TAXSIM does not track

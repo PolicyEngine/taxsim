@@ -207,6 +207,11 @@ c Mississippi Form 80-108 uses Schedule A as a worksheet.
       case(27)
 c Montana 15-30-2131 allows independent state itemized deductions.
          items=in(lawst,2008,2009).or.in(lawst,2018,2023)
+c MCA 15-30-121 and 122. Keep gifts and the expenses that
+c accompany them on Montana's own itemized schedule.
+         if(in(lawyr,1977,1986).and.
+     &      in(lawyr+int(extnd(79)),1977,1986).and.
+     &      (any(d(58:60).gt.0d0).or.in(mtr,58,60))) items=.true.
       case(33)
 c New York IT-196 permits a separate election from 2018.
          items=lawst.ge.2018

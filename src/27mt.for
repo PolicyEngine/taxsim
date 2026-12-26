@@ -386,6 +386,9 @@ c only amounts included in slot 30 after option 49.
          xitemp=xitemp+salt
       else
          xitemp=c(30)-d(50)
+c Option 49 can already have removed state tax from Schedule A.
+         if(law.lt.1987.and.d(101).ge.1977.and.d(101).lt.1987
+     &      .and.iomit.eq.50) xitemp=c(30)
       endif
       xitded=max(0d0,xitemp)
 c MCA 15-30-2131(1)(b), 2020 Form 2 itemized deductions, line 4.

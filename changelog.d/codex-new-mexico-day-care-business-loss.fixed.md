@@ -1,0 +1,1 @@
+New Mexico: a business at a loss now counts as work for the child day care credit, from 1981, for couples and for parents alone. A business or rental loss no longer lowers the income that the credit's ceiling (from 1981) and the low-income and property tax rebates (from 1977) use. The 1997 ceiling is $20,317.

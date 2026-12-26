@@ -1,0 +1,36 @@
+taxsimid,year,state,mstat,page,sage,depx,age1,age2,pwages,psemp,ssemp,pbusinc,sbusinc,otherprop,proptax,childcare,opt1,opt1v,idtl
+# PIT-RC line 8: a business or rental loss counts as zero and
+# offsets no other income. Care credit (v38) by hand:
+# 31,000 is over the 2020 ceiling: 0. At 30,160: 1,200 x 40% = 480.
+9,2020,32,2,35,35,1,3,0,0,31000,-1000,0,0,0,0,1200,0,0,2
+10,2020,32,2,35,35,1,3,0,0,30160,-1000,0,0,0,0,1200,0,0,2
+# The 1997 ceiling is $20,317: 480 at it, 0 a cent over.
+11,1997,32,2,35,35,1,3,0,20317,0,-1,0,0,0,0,1200,0,0,2
+12,1997,32,2,35,35,1,3,0,20317.01,0,-1,0,0,0,0,1200,0,0,2
+# A parent alone, self-employed at a loss: 480. Rebate at income 0
+# with two exemptions: 160.
+13,2020,32,1,35,0,1,3,0,0,-1000,0,0,0,0,0,1200,88,1,2
+# The law is the same from 2022: 480. Rebates 185 and 91.
+14,2022,32,2,35,35,1,3,0,16000,0,-1000,0,0,0,0,1200,88,1,2
+15,2025,32,2,35,35,1,3,0,0,30160,0,0,-500,0,0,1200,88,1,2
+# A loss in otherprop does not lower 35,000: 0.
+16,2020,32,2,35,35,1,3,0,35000,0,-1000,0,0,-10000,0,1200,0,0,2
+# The rebates use the same income. Two exemptions at 15,000: 60.
+17,2020,32,2,35,35,0,0,0,0,15000,-5000,0,0,0,0,0,88,1,2
+# Both 70: 17,000 is over the property rebate's 16,000. Six
+# exemptions give 105. At 15,500: 300 - 180 = 120, and 110.
+18,2020,32,2,70,70,0,0,0,0,17000,-5000,0,0,0,1000,0,88,1,2
+19,2020,32,2,70,70,0,0,0,15500,0,0,0,0,-5000,300,0,88,1,2
+# Separate: half of 480 and half of the 200 for three exemptions.
+20,2020,32,6,35,0,1,3,0,0,0,0,-1000,0,0,0,1200,88,1,2
+# Surviving spouse, two children: 2 x 480 = 960.
+21,2021,32,5,35,0,2,3,5,0,0,0,-500,0,0,0,3000,0,0,2
+# 1985: 14,000 is over 13,936: 0. 1981: at 13,936: 480.
+22,1985,32,2,35,35,1,3,0,0,14000,-1000,0,0,0,0,1200,0,0,2
+23,1981,32,2,35,35,1,3,0,0,13936,-1,0,0,0,0,1200,0,0,2
+# 2022: 31,000 is over 30,160: 0.
+24,2022,32,2,35,35,1,3,0,0,31000,-1000,0,0,0,0,1200,0,0,2
+# 1982 rebates, losses of 4,000 and 5,000 left out. 25: income 7,000. For two exemptions
+# the low-income rebate ends at 6,000: 0. 26: income 15,500, property tax 300 - 180 = 120.
+25,1982,32,2,35,35,0,0,0,0,7000,-4000,0,0,0,0,0,88,1,2
+26,1982,32,2,70,70,0,0,0,15500,0,0,0,0,-5000,300,0,88,1,2

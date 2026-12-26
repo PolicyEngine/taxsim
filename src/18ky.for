@@ -197,13 +197,11 @@ c would change the Kentucky loss.
       endif
       if(law.eq.1990) then
          fedtax=0d0
-      else if(samecode) then
+      else if(samecode.or.in(law,1987,1989)) then
 c KRS 141.010(8) allows only tax on section 63 taxable income.
 c Exclude minimum tax and net investment income tax.
-c Self-employment tax is already outside c(1).
+c Self-employment tax is already outside c(1), in every year.
          fedtax=max(0d0,c(1)-c(63)-c(70)-c(173))
-      else if(in(law,1987,1989)) then
-         fedtax=max(0d0,c(1)-c(175)-c(70))
       else
 c Law60 and law79 also exclude SE tax in option 79 pairs.
          fedtax=max(0.0d0,c(1)-

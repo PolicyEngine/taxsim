@@ -12,7 +12,7 @@
       common/data51/d51
       common/msoption/saved49
       common/idearly/earlyitems
-      logical specitem,preferstd,in
+      logical specitem,preferstd,in,arkeep
       common/mtrstep/fdiff,mtr
       common/idround/resid(0:4,0:1)
       logical idyears
@@ -165,7 +165,7 @@ c Arizona Form 140 Schedule A permits a separate election.
       case(4)
 c Arkansas AR1000F/AR1000 allows the larger of standard or AR3 items.
          items=lawst.ge.2021.or.in(lawst,2008,2009)
-         independent=in(lawst,1987,2020)
+         independent=in(lawst,1987,2020).and..not.arkeep(d,c,lawst)
       case(5)
 c California Schedule CA Part II permits a separate election.
          items=lawst.ge.2003

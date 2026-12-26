@@ -88,6 +88,8 @@ c Slot 4 is -2 for the standard deduction and -1 for itemizing.
             q=d
             q(101)=iy
             q(103)=iy
+c In 2021 the federal child credit also counted children of 17.
+            if(agevars) q(208)=numlt(merge(18,17,iy.eq.2021),q)
             if(i51.ne.3) q(4)=-k
             call tcalc2(q,iy,0d0)
             cost=f(1)+f(74)

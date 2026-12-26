@@ -27,3 +27,27 @@ taxsimid,year,state,mstat,page,sage,depx,age1,age2,age3,pwages,swages,intrec,ltc
 # No table was found for 1988 and 1998: the same calculation. 1988, single of 66, limit 5700: 1650 is taxable, .06 x 1675 = 100.50, credit 101. Tax at 5690: .06 x 1640 = 98.40. 1998, limit 6950: 3580, credit 215. Tax at 6949: 214.74.
 15,1988,9,1,66,0,0,0,0,0,0,0,5690,0,0,0,0,0,0,2
 16,1998,9,1,40,0,0,0,0,0,0,0,6949,0,0,0,0,0,0,2
+# Nobody who owes the federal alternative minimum tax gets the credit (D.C. Law 7-29). A large family can owe it without any regular tax.
+# 2013, separate return, eight children: .26 x (41000 - 40400) = 156. D.C. tax: 400 + .06 x (41000 - 2050 - 9 x 1675 - 10000) = 1232.50.
+17,2013,9,6,40,0,8,0,0,0,41000,0,0,0,0,0,0,0,0,2
+# At the federal exemption of 40400 and a cent over it (a quarter of a cent of tax) there is none, and the credit of 1245 covers 1196.50. Two cents over it, half a cent rounds up to one cent: 1196.50 is due.
+18,2013,9,6,40,0,8,0,0,0,40400,0,0,0,0,0,0,0,0,2
+19,2013,9,6,40,0,8,0,0,0,40400.01,0,0,0,0,0,0,0,0,2
+20,2013,9,6,40,0,8,0,0,0,40400.02,0,0,0,0,0,0,0,0,2
+# In whole dollars 26 cents are none, and 52 cents are a dollar: 400 + .06 x (40402 - 2050 - 9 x 1675 - 10000) = 1196.62.
+21,2013,9,6,40,0,8,0,0,0,40401,0,0,0,0,0,0,88,1,2
+22,2013,9,6,40,0,8,0,0,0,40402,0,0,0,0,0,0,88,1,2
+# 2011, separate, nine children, .26 x (42800.01 - 37225): 400 + .06 x (42800.01 - 2000 - 10 x 1675 - 10000) = 1243.
+23,2011,9,6,40,0,9,0,0,0,42800.01,0,0,0,0,0,0,88,1,2
+# 2005, separate, nine children, .26 x (36500 - 29000): 500 + .075 x (36500 - 1000 - 10 x 1370 - 10000) = 1385.
+24,2005,9,6,40,0,9,0,0,0,36500,0,0,0,0,0,0,0,0,2
+# 2002, head of household, ten children, .26 x (39800 - 35750): 500 + .075 x (39800 - 2000 - 12 x 1370 - 10000) = 1352.
+25,2002,9,1,40,0,10,0,0,0,39800,0,0,0,0,0,0,0,0,2
+# 1999, couple, twelve children, .26 x (45400 - 45000): 1400 + .095 x (45400 - 2000 - 14 x 1370 - 20000) = 1800.90.
+26,1999,9,2,40,40,12,0,0,0,45400,0,0,0,0,0,0,0,0,2
+# 1997, separate, seven children, .26 x (24500 - 22500): 600 + .08 x (24500 - 1000 - 8 x 1370 - 10000) = 803.20.
+27,1997,9,6,40,0,7,0,0,0,24500,0,0,0,0,0,0,0,0,2
+# With five children no such tax: .06 x (19000 - 1000 - 6 x 1370) = 586.80, less than the credit of 610.
+28,1997,9,6,40,0,5,0,0,0,19000,0,0,0,0,0,0,0,0,2
+# 1988, separate, eight children, .21 x (20040 - 20000) = 8.40: .06 x (20040 - 1000 - 9 x 1025) = 588.90.
+29,1988,9,6,40,0,8,0,0,0,20040,0,0,0,0,0,0,0,0,2

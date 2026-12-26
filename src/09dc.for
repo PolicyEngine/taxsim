@@ -877,10 +877,18 @@ c (at most 15%) is none.
       taxtol=5d-4
       if(int(extnd(88)).gt.0) taxtol=.075d0
       lowok=c(52).le.taxtol.and.in(law,1987,2017)
-c The booklets of 2010-13 bar the federal alternative minimum tax but
-c don't ask for a federal tax of zero. Taxable Social Security, which
-c D.C. AGI leaves out, can cause one.
-      if(in(law,2010,2013).and.c(70).eq.0d0) lowok=.true.
+c Nobody who owes the federal alternative minimum tax gets the credit
+c (D.C. Law 7-29, now DC Code 47-1806.04(e)(2)(A)). A large family can
+c owe it without any regular tax. It has to be a cent, or a dollar with
+c option 88, because the $.001 dividend can cause a trace of it.
+c The booklets of 2010-13 don't ask for a federal tax of zero. Taxable
+c Social Security, which D.C. AGI leaves out, can cause one.
+      if(law.le.2013) then
+        amtax=wcent(c(70),d)
+        if(int(extnd(88)).gt.0) amtax=wdollar(c(70),d)
+        if(law.ge.2010) lowok=.true.
+        lowok=lowok.and.amtax.le.0d0
+      endif
 c Income over the federal standard deduction and exemptions gets no
 c credit, though a gain taxed at 0% or itemizing can leave no federal
 c tax (D.C. Law 7-29). The D-40 booklets of 2002-09 test federal AGI

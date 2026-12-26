@@ -475,7 +475,9 @@ c 2021, take what Montana doesn't tax from the same column.
          if(d(205).ge.55.and.d(206).lt.55) penshare=1d0
          if(d(205).lt.55.and.d(206).ge.55) penshare=0d0
 c Federal AGI had no self-employment tax deduction before 1990.
-         if(int(d(101)).lt.1990) c(209:210)=0d0
+c From 1987 gifts and interest can still be lost, so stop there.
+         if(law.lt.1987.and.d(101).ge.1977.and.d(101).lt.1987)
+     &      c(209:210)=0d0
          ssdiff=0d0
          if(law.le.2020) ssdiff=c(79)-ssagi
          if(law.ge.1987) then

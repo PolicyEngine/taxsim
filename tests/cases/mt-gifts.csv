@@ -26,3 +26,6 @@ taxsimid,year,state,mstat,page,pwages,charcash,charprop,mortgage,idtl,opt1,opt1v
 # At 8% subtract $341 and $403 respectively.
 11,1981,27,1,40,20000,1350,0,0,2,51,1
 12,1986,27,1,40,20000,1350,0,0,2,88,1
+# Interest without a gift stays on a forced standard return too.
+# 19060 - 3442 - 10000 = 5618, 5% less $81.90 gives $199.00.
+13,1982,27,1,40,20000,0,0,10000,2,51,1

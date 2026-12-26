@@ -5,3 +5,8 @@ taxsimid,year,state,mstat,page,sage,swages,pbusinc,charcash,idtl
 # less $845 gives $2,808.30 on the joint return. Two columns give
 # $2,809.57.
 1,1986,27,2,40,50,7020.81,43579.19,1875.14,2
+# From 1987 a gift is still lost on a federal standard return, and a
+# column still loses half of the self-employment tax. Here the two
+# cancel out. 51500 - 7820.50 federal tax - 1122.70 gift - 2 x 1200
+# = 40156.80. 10% less $975 gives $3,040.68.
+2,1989,27,2,40,40,5000,46500,1122.70,2

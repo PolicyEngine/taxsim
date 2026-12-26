@@ -340,8 +340,14 @@ c property taxes. Give property taxes first use of the cap.
           endif
         endif
        else if (law.ge.2018) then                                               
-        sttax = min(10000.d0/sep,d(51)+d(50)+d(54))                    
-        xitded = c(30) - min(d(50),sttax - (d(51)+d(54)))         
+c Option 49 at 50, 51 or 54 has left this tax out of c(30).
+        stinc=0d0
+        if(int(extnd(49)).ne.50) stinc=d(50)
+        proptx=0d0
+        if(int(extnd(49)).ne.51) proptx=d(51)
+        if(int(extnd(49)).ne.54) proptx=proptx+d(54)
+        sttax=min(10000d0/sep,stinc+proptx)
+        xitded=c(30)-min(stinc,sttax-proptx)
        endif                                                                    
        if(law.ge.2011) then
           fullit=xitded

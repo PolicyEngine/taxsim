@@ -1,1 +1,1 @@
-Federal from 1991: Remove the excess earned income credit for claimed filers with children whose gross income reaches the qualifying relative limit, raising tax where the credit applied.
+Federal from 1991, Maryland from 2017 and California from 2015: Pay no earned income credit to a claimed filer with a child once gross income reaches the qualifying relative limit. The filer can then only be someone else's qualifying child. California's young child credit goes too.

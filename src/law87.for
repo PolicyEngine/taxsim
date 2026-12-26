@@ -2192,10 +2192,12 @@ c (refundable line 63 of 2009 Form 1040)
       wpaycr = 0                                                                
       pwpay = 0                                                                 
       rwpay = 0                                                                 
+c Section 36A uses section 32 earnings. Nonprop affects AGI
+c but neither alimony nor adjustments enter earned income.
       if((lawyr.eq.2009.or.lawyr.eq.2010).and.                                  
-     &d(105).lt.1.and.earny.gt.0.and.agi.lt.95000*d(7)) then              
+     &d(105).lt.1.and.eicinc.gt.0.and.agi.lt.95000*d(7)) then
          crwpay = 400.                                                          
-         wpaycr = max(0.0d0,min(crwpay*d(7),.062*earny) -                    
+         wpaycr = max(0.0d0,min(crwpay*d(7),.062*eicinc) -
      &   .02*max(0.0d0,agi-d(7)*75000))                                      
          if(wpaycr.gt.0.and.agi.gt.d(7)*75000) then                          
            rwpay = 2.                                                           

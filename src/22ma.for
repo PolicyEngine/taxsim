@@ -107,7 +107,9 @@ c Remove the dividend marker before rounding the restored income.
 c The circuit breaker credit. The booklets of 2016, 2017 and 2023 to
 c 2025 require whole dollars on the forms (830 CMR 62C.4.1), so 49
 c cents over the income limit don't end the credit. In 2001-15 this
-c holds only where the income for the credit was repaired.
+c holds only where the income for the credit was repaired, and in
+c 2005, whose limit was. Otherwise the test is in cents, without the
+c .001 that the CSV driver adds to dividends.
 c By default the credit itself follows the cents, as before. Option
 c 88 takes whole dollars on each line of Schedule CB from 2016 on.
       implicit double precision(a-h,o-z)
@@ -118,9 +120,9 @@ c 88 takes whole dollars on each line of Schedule CB from 2016 on.
       count=macbinc(d,seded,closs,base)
       whole=max(0d0,wdollar(base+seded+closs
      &   -agimill(int(d(101)))/stflate(d),d))
-      test=count
-      if(law.ge.2016.or.seded.ne.0d0.or.closs.gt.0d0.or.
-     &   d(41).gt.0d0) test=whole
+      test=wcent(count,d)
+      if(law.ge.2016.or.law.eq.2005.or.seded.ne.0d0.or.
+     &   closs.gt.0d0.or.d(41).gt.0d0) test=whole
       macbcr=0d0
       if(test.gt.top) return
 c Schedule CB uses real estate tax paid on the principal home.

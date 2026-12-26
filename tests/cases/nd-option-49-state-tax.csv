@@ -1,0 +1,9 @@
+taxsimid,year,state,mstat,page,sage,pwages,ltcg,proptax,idtl,opt1,opt1v
+# North Dakota long form with option 49 at 50, which keeps state income tax out of the federal
+# deduction. Nothing was deducted, so nothing is added back (NDCC 57-38-01.2(1)).
+# 1: 72000 - 8500 - 1900 = 61600, less federal tax of 17680 = 43920 (v36). The short form is lower: 15.4% of 17680 = 2722.72.
+1,1987,35,1,40,0,72000,0,8500,2,49,50
+# 2: 2000 - 295 - 300 = 1405 at 2.67% = 37.51. Short form 41.30.
+2,1999,35,2,40,34,15400,100,8000,2,49,50
+# 3: The same without the option. S = .0267 * (1405 + S) if the federal tax stays the same.
+3,1999,35,2,40,34,15400,100,8000,2,0,0

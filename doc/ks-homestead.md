@@ -19,21 +19,51 @@ removes those exemptions. With only `depx`, the food credit and the
 homestead calculation assume that the dependents are children.
 
 A filer claimed by someone else has no federal exemption of their own
-from 1987, and none for dependents from 2005 (IRC 152(b)(1)). The Kansas
-exemptions count the federal ones (K.S.A. 79-32,121). So does the food
+from 1987, and none for dependents from 2005 (IRC 152(b)(1)). Through 2023
+the Kansas exemptions count the federal ones (K.S.A. 79-32,121). From 2024
+the filer has $9,160 even if claimed, and only the $2,320 for each
+dependent needs a federal exemption. So does the food
 credit (K.S.A. 79-32,271(d) from 2015, and line E of the 2013-14 K-40).
 The food refund of 1998-2012 also counts the filer, because K.S.A.
 79-3633, as amended in 1998, defines a household as "a claimant and all
-other persons for whom a personal exemption is claimed". TAXSIM assumes
+other persons for whom a personal exemption is claimed who together
+occupy a common residence". TAXSIM assumes that they live together and
 that nobody else's refund counts the filer.
 
-The K-40 booklets say something else, and TAXSIM follows the statutes.
+For these filers the K-40 booklets say something else. In who counts and
+which exemptions they get, TAXSIM follows the statutes.
 The booklets for 2002-2023 give such a filer 0 Kansas exemptions, so
 nothing for dependents in 2002-2004 and no food refund through 2012. The
 one for 2024 gives a filer who is 55 all year one food credit of $125.
 
 Option 49 with value 51 omits property tax from the property refunds
 from 1998.
+
+## Food sales tax refund, 1998-2012
+
+Both limits are included. [1998 chapter 130 §33](https://kslegislature.gov/historical_data/sessionlaws/1998/1998_O_SessionLaws_Chapter130.html)
+prints the first row, and [2000 chapter 140 §12](https://kslegislature.gov/historical_data/sessionlaws/2000/2000_O_SessionLaws_Chapter140.html)
+repeats it. [2002 chapter 185 §8](https://kslegislature.gov/historical_data/sessionlaws/2002/2002_O_SessionLaws_Chapter185.html)
+raised the payments and indexed the limits from 2002.
+[2006 chapter 202 §4](https://kslegislature.gov/historical_data/sessionlaws/2006/2006_O_SessionLaws_Chapter202.pdf)
+indexed the payments too. [2010 chapter 160 §7](https://kslegislature.gov/historical_data/sessionlaws/2010/2010_O_SessionLaws_Chapter160.pdf)
+set new amounts. The booklets print each year's result, in the text of
+the refund line. The larger payment isn't always twice the smaller one.
+
+| Tax year | Income up to | Pays for each exemption | Income up to | Pays |
+|---|---:|---:|---:|---:|
+| 1998-2001 | $12,500 | $60 | $25,000 | $30 |
+| [2002](https://www.ksrevenue.gov/pdf/ip02.pdf#page=14) | $12,900 | $72 | $25,800 | $36 |
+| [2003](https://www.ksrevenue.gov/pdf/ip03.pdf#page=8) | $13,150 | $72 | $26,300 | $36 |
+| [2004](https://www.ksrevenue.gov/pdf/ip04.pdf#page=18) | $13,450 | $72 | $26,900 | $36 |
+| [2005](https://www.ksrevenue.gov/pdf/ip05.pdf#page=19) | $13,800 | $72 | $27,600 | $36 |
+| [2006](https://www.ksrevenue.gov/pdf/ip06.pdf#page=13) | $14,300 | $75 | $28,600 | $37 |
+| [2007](https://www.ksrevenue.gov/pdf/ip07.pdf#page=13) | $14,850 | $78 | $29,700 | $38 |
+| [2008](https://www.ksrevenue.gov/pdf/ip08.pdf#page=13) | $15,150 | $80 | $30,300 | $39 |
+| [2009](https://www.ksrevenue.gov/pdf/ip09.pdf#page=16) | $15,950 | $84 | $31,900 | $41 |
+| [2010](https://www.ksrevenue.gov/pdf/ip10.pdf#page=9) | $17,500 | $90 | $35,000 | $45 |
+| [2011](https://www.ksrevenue.gov/pdf/ip11.pdf#page=6) | $17,700 | $91 | $35,400 | $46 |
+| [2012](https://www.ksrevenue.gov/pdf/ip12.pdf#page=6) | $18,350 | $94 | $36,700 | $47 |
 
 ## Annual limits
 
@@ -116,7 +146,7 @@ filers have matching controls without rent in rows 6 and 7.
   with a zero floor. The original 2005 K-40H table was unavailable.
 * **2007.** The $5,000 rent contributes $750, capped at $700. Including
   the federal EIC gives about $12,045.50 of income. The default pays
-  $530.73 and leaves **−$378.21** using unrounded amounts. Option 88
+  $530.73 and leaves **−$380.21** using unrounded amounts. Option 88
   pays 72% of $700, or $504.
 
 [The annual tests](../tests/run.py) check all 22 percentages, smooth

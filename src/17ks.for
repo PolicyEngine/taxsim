@@ -24,6 +24,7 @@ c guessed at eicr,xmp,agimax food aifit
       common/xcom/x(55)
       double precision dd(255)
       dimension agimax(1998:last), food(1998:last),aifit(2013:last) 
+      dimension foodlo(1998:2012)
       dimension aifstd(2021:last)            
       dimension prop(1997:2004),hom98(2,23)
       double precision fedded,fedtax                                            
@@ -43,12 +44,21 @@ c guessed at eicr,xmp,agimax food aifit
      &         24001.0d0,  .08d0,    1.e20, .04d0/                              
       data aifit/.7d0,.65d0,4*.5d0,.75d0,5*1.d0,las*1.d0/                                
       data aifstd/3*1.0d0,1.03d0,1.06/
-      data agimax/                                                              
-     &           5*12500.0d0,13150.0d0,13450.0d0,13800.0d0,                     
-     &             14300.0d0,14850.0d0,15150.0d0,15950.0d0,                     
-     &           2*17500.0d0,18350.0d0,12*30615.0d0,las*30615.d0/                             
-      data food/ 5*30.0d0,3*36.0d0,37.0d0, 38.0d0,39.0d0,                       
-     &             41.0d0,2*45.0d0,47.0d0,12*125.0d0,las*125.d0/                            
+c Food sales tax refund through 2012: income up to agimax pays foodlo
+c for each exemption, and up to twice agimax pays food. From 1998
+c ch. 130, sec. 33, and the K-40 booklets of 2002-2012, linked in
+c doc/ks-homestead.md. The two amounts are indexed and rounded
+c separately from 2006, so one isn't always twice the other.
+c From 2013 agimax and food are the limit and amount of the credit.
+      data agimax/
+     &           4*12500.0d0,12900.0d0,13150.0d0,13450.0d0,13800.0d0,
+     &             14300.0d0,14850.0d0,15150.0d0,15950.0d0,
+     &             17500.0d0,17700.0d0,18350.0d0,12*30615.0d0,
+     &           las*30615.d0/
+      data foodlo/4*60.0d0,4*72.0d0,75.0d0,78.0d0,80.0d0,84.0d0,
+     &             90.0d0,91.0d0,94.0d0/
+      data food/ 4*30.0d0,4*36.0d0,37.0d0,38.0d0,39.0d0,41.0d0,
+     &             45.0d0,46.0d0,47.0d0,12*125.0d0,las*125.d0/
 c EIC rate 1998+                                                                
       data eicr/                                                                
      &          4*.1d0, 5*.15d0, 3*.17d0,3*.18d0,12*.17d0,las*.17d0/         
@@ -616,10 +626,7 @@ c A filer claimed by someone else counts too (see kstax).
             if(d(105).gt.0d0) people=foodex
             if(foodex.gt.0d0) then
                if(tested.le.agimax(law)) then
-c The 2006 K-40 pays $75 through the first limit, not twice $37.
-                  lowrate=2*food(law)
-                  if(law.eq.2006) lowrate=75
-                  fd=lowrate*people
+                  fd=foodlo(law)*people
                else if(tested.le.2*agimax(law)) then
                   fd = food(law)*people
                endif

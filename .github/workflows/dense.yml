@@ -1,0 +1,36 @@
+name: Two commits on a dense set of households (one time)
+on:
+  push:
+    branches: ['tmp/chain-1225-dense-*']
+permissions:
+  contents: read
+jobs:
+  dense:
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/checkout@v6
+        with: {ref: main, path: taxsim, fetch-depth: 0}
+      - uses: fortran-lang/setup-fortran@v1
+        with: {compiler: gcc, version: 14}
+      - name: The fixed set, to see which states and years move
+        run: |
+          if python3 -c "import json,sys;j=json.load(open('dense/job.json'));sys.exit('auto' not in (j['states'],j['years']))"; then
+            time python3 grid/gen.py set; cmp grid/manifest.json set/manifest.json
+          fi
+      - name: States and years
+        run: time python3 dense/blocks.py taxsim dense/job.json out set
+      - name: Households
+        run: |
+          python3 -c "import json;print(*json.load(open('out/plan.json'))['programs'])" > programs
+          time python3 dense/make.py $(cat programs) out/plan.json made
+      - name: What moved
+        run: |
+          time python3 dense/compare.py $(cat programs) made out out/plan.json
+          cp made/manifest.json out/; head -c 900000 out/report.md >> $GITHUB_STEP_SUMMARY; ls -la out; du -sh made
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with: {name: dense, path: out, retention-days: 30}
+      - uses: actions/upload-artifact@v7
+        with: {name: households, path: made, retention-days: 14, compression-level: 0}

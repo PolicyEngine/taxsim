@@ -116,7 +116,7 @@ def plan(R,job,SD=None,where='/tmp/bin'):
             N=fixed(SD,PA,PB,want); print('fixed set',len(N),'blocks',f'{time.time()-t0:.0f}s',flush=True)
             for (s,y),n in N.items():
                 if n and ok(s,y): why[s,y].add('fixed'); moved[s,y]+=n
-        from multiprocessing import Pool
+        from multiprocessing import get_context; Pool=get_context('fork').Pool
         c=sorted((gs if gs is not None else set(S))|({0} if shared and gs is None else set())); T=[(PA,PB,s,y,THIN) for s in c for y in range(1977 if s else 1960,2026) if ok(s,y)] if any_ else []
         with Pool(4) as P:
             for s,y,n in P.imap_unordered(thin,T):

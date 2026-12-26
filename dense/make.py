@@ -243,12 +243,14 @@ def block(a):
     if L>=1990:
         TL=[v for v,_ in sorted(LIM.items(),key=lambda t:(t[0]%1000!=0,t[0]%100!=0,-t[1],t[0]))[:40]]+ROUND
         for i in range(int(n*.02)):
-            g=law('half',i); r=people(g); two=r['mstat']==2 and g.p(.3); lim=g.pick(TL); x=g.pick(['ssemp','sbusinc','sprofinc'] if two else ['psemp','pbusinc','pprofinc']); z=g.pick(['pensions','intrec','otherprop']); a=g.u(.2,.97); T0=lim+(.005 if g.p(.8) else -.005)+g.u(-6e-5,6e-5); best=None
+            g=law('half',i); r=people(g); o,y=((),L) if i%2 else O.draw(g,dict(r,pbusinc=1.,pensions=1.)) if g.p(.3) else (((88,1),),L)      # half without an option
+            if y<1990: o,y=((88,1),),L
+            r=dict(r); two=r['mstat']==2 and g.p(.3); lim=g.pick(TL); x=g.pick(['ssemp','sbusinc','sprofinc'] if two else ['psemp','pbusinc','pprofinc']); z=g.pick(['pensions','intrec','otherprop']); a=g.u(.2,.97); T0=lim+(.005 if g.p(.8) else -.005)+g.u(-6e-5,6e-5); best=None
             for _ in range(400):
-                v=float(g.n(int(lim*max(.02,a-.03)),int(lim*(a+.03)))); rest=T0-v+half(L,v); w=int(rest*100+.5)/100; e=abs(rest-w)
+                v=float(g.n(int(lim*max(.02,a-.03)),int(lim*(a+.03)))); rest=T0-v+half(y,v); w=int(rest*100+.5)/100; e=abs(rest-w)
                 if best is None or e<best[0]: best=(e,v,w)
                 if e<1e-5: break
-            _,r[x],r[z]=best; put('half-cent',f'total {lim:.0f}' if lim in ROUND else 'total at a limit found',x,[seat(g,r,L,s,() if i%2 else O.draw(g,r)[0] if g.p(.3) else ((88,1),))])
+            _,r[x],r[z]=best; put('half-cent',f'total {lim:.0f}' if lim in ROUND else 'total at a limit found',x,[seat(g,r,y,s,o)])
     # neighbours of the households that moved
     for i in range(int(n*.17) if moved else 0):
         g=law('near',i); r,o,y,w=moved[i%len(moved)]; r=change(g,r,k); o2,y2=(o,y) if g.p(.6) else O.draw(g,r)
@@ -262,7 +264,7 @@ def block(a):
         X.add((f,l)); K.append((part,kind,mate,f,l,'opt1' not in r))
     stat.update(households=len(K),plain=sum(t[5] for t in K),seconds=int(time.time()-t0)); return s,L,K,dict(stat),{k:v for k,v in M.items()},dict(seen=dict((e,c) for e,c in seen.items() if isinstance(e,str)))
 if __name__=='__main__':
-    A,B,J,O=sys.argv[1:5]; os.makedirs(O,exist_ok=True); from multiprocessing import Pool; BL=json.load(open(J))['blocks']; per=min(ALL,int(os.environ.get('TOTAL','6000000'))//max(1,len(BL))); fh={}; F=defaultdict(list); info=[]; i0=0; t0=time.time()
+    A,B,J,O=sys.argv[1:5]; os.makedirs(O,exist_ok=True); from multiprocessing import get_context; Pool=get_context('fork').Pool; BL=json.load(open(J))['blocks']; per=min(ALL,int(os.environ.get('TOTAL','6000000'))//max(1,len(BL))); fh={}; F=defaultdict(list); info=[]; i0=0; t0=time.time()
     with Pool(int(os.environ.get('PROCS','4'))) as P:
         for s,L,K,stat,M,seen in P.imap(block,[(A,B,b['state'],b['year'],per) for b in BL],chunksize=1):
             for part,kind,mate,f,l,_ in K:

@@ -203,9 +203,9 @@ c Exclude minimum tax and net investment income tax.
 c Self-employment tax is already outside c(1).
          fedtax=max(0d0,c(1)-c(63)-c(70)-c(173))
       else if(in(law,1987,1989)) then
-         fedtax=max(0d0,c(1)-c(175)-c(70))
+c Self-employment tax is outside c(1) in every federal routine.
+         fedtax=max(0d0,c(1)-c(70))
       else
-c Law60 and law79 also exclude SE tax in option 79 pairs.
          fedtax=max(0.0d0,c(1)-
      &      max(0.0d0,c(70)-c(28)))
       endif

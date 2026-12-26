@@ -37,3 +37,9 @@ taxsimid,year,state,mstat,page,sage,pwages,psemp,ssemp,opt1,opt1v,idtl,depx,opt2
 # Same federal and state year, and option 88 with the shift. Both match row 2.
 25,1984,18,1,40,0,0,30000,0,0,0,2,0,0,0
 26,1984,18,1,40,0,0,30000,0,79,2,2,0,88,1
+# 27-30: Kentucky 1987-89 with an older federal year. Before 1990 profit and wages bear the same federal income tax, so
+# 27 = 28 and 29 = 30.
+27,1970,18,1,40,0,12000,0,0,79,18,2,0,0,0
+28,1970,18,1,40,0,0,12000,0,79,18,2,0,0,0
+29,1976,18,1,40,0,30000,0,0,79,13,2,0,0,0
+30,1976,18,1,40,0,0,30000,0,79,13,2,0,0,0

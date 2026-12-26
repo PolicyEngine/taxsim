@@ -22,6 +22,26 @@ c The caller already removed the marker from both amounts.
       exempt_share_la=min(1d0,aint(1d4*(exempt+tol)/base)/1d4)
       end
 
+c How much TAXSIM's $.001 dividend adds to the federal tax after
+c credits. off is its share of AGI, with taxable Social Security.
+c law87 leaves the $.001 out of both tax bases, but not the rest of
+c off, nor its part in the elderly credit and the AMT phase-outs.
+      double precision function dividtax(d,c,off)
+      implicit double precision (a-h,o-z)
+      dimension d(255),c(255)
+      common/amtsepa/amtadd
+      amill=agimill(int(d(101)))/stflate(d)
+      dividtax=c(100)*(off-amill)
+      if(c(70).gt.0d0) then
+         up=off
+         if(amtadd.gt.0d0.and.amtadd.lt.c(49)) up=1.25d0*up
+         if(c(40).gt.0d0.and.c(69).gt.c(241)) up=1.25d0*up
+         dividtax=min(c(70)+dividtax,c(99)*(up-amill))
+      endif
+      if(c(54).gt.0d0.and.c(55).gt.0d0)
+     &   dividtax=dividtax+.15d0*(amill-.5d0*off)
+      end
+
       subroutine latax77(d,c,statax,law)                                  
       implicit double precision (A-H,O-Z)            
       parameter(last=2024)           
@@ -99,7 +119,7 @@ c Louisiana combines standard deduction and exemptions
 c IT-540 boxes 2 and 5 share the joint table and allowance.
       if(law.ge.2003.and.mst.eq.4) mst=mstsurv(mst)
 c From 2005 a claimed filer has no dependents (IRC 152(b)(1)), but
-c the tax still counts any that are given.
+c from 2009 the tax still counts any that are given.
       own=d(105).le.0d0.or.iyr.lt.2005.or.d(8).le.0d0
       sep = 1                                                                   
       if(mst.eq.3.or.mst.eq.6) sep = 2                                          
@@ -132,6 +152,10 @@ c included before subtracting nonrefundable credits.
       else
          fedtax = max(0d0,c(52)+c(70)-c(58))+c(173)
       endif
+c To 2008 a claimed filer's dependents bring no care credit, and
+c no allowance below. The federal return still gives them the credit.
+      if(period.and..not.own) fedtax=fedtax+c(53)
+      if(period) fedtax=max(0d0,fedtax-dividtax(d,c,c(2)-agi))
       ftadd=0.d0
       if(agi.gt.0d0.and.fedtax.gt.0d0.and.subtr.gt.0d0)then
          if(subtr.le.50000.d0) then                                             
@@ -251,6 +275,7 @@ c lowest bracket. From 1983 the HOH tables price it above.
      &   mst.eq.2.or.mst.eq.5) then
          units=d(8)
          if(law.ge.1980) units=units+d(9)+d(10)
+         if(period.and..not.own) units=units-d(8)
 c From 2003 the 2% bracket holds eight units, or 16 on a joint
 c return. The rest comes off the 4% bracket (IT-540B, line G).
          past=0d0
@@ -274,15 +299,16 @@ c credit for child education
      &    (law.ge.1996.and.law.le.1999)).and.d(8).ge.1) then                 
        edcr=25*d(8)                                                          
       endif                                                                     
-c R.S. 47:297(D), 2006-14. Approximate K-12 attendance with ages
-c 5-17. The child must be on federal line 6C, and a filer claimed
+c R.S. 47:297(D), 2006-14, school for at least part of the year.
+c Ages 5-18 stand in for kindergarten through 12th grade. The
+c child must be on federal line 6C, and a filer claimed
 c by someone else has none there (IRC 152(b)(1), from 2005).
       if(in(law,2006,2014).and.
      &   (d(105).le.0d0.or.iyr.lt.2005)) then
          nschool=0
-         if(agevars) nschool=ndeplt(18,d)-ndeplt(5,d)
-         if(depvars) nschool=max(0,int(max(d(207),d(208)))
-     &                           -ndeplt(6,d))
+         if(agevars) nschool=ndeplt(19,d)-ndeplt(5,d)
+         if(depvars) nschool=max(0,
+     &      int(max(d(203),d(207),d(208)))-ndeplt(6,d))
          edcr=25d0*min(d(8),dble(nschool))
       endif
       if((law.eq.2015.or.law.eq.2016).and.d(8).ge.1) edcr=18*d(8)         
@@ -319,7 +345,7 @@ c credits for blindness and other disabilties
 c child care credit since 2003                                                  
       chcr = 0.                                                                 
       chcref = 0.                                                               
-      if(law.ge.2003) then                                                      
+      if(law.ge.2003.and.(own.or..not.period)) then
 c R.S. 47:297.4 includes each limit in the band below it.
 c Take the federal credit before the tax limit from 2006.
         base=cleanfagi(d,c)

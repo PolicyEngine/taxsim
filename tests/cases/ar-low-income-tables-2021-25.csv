@@ -174,3 +174,7 @@ taxsimid,year,state,mstat,page,sage,depx,age1,age2,pwages,swages,pensions,mortga
 107,2025,4,2,40,40,2,8,10,36100.49,0,0,0,0,2,88,1
 108,2025,4,2,40,40,2,8,10,36100.50,0,0,0,0,2,88,1
 109,2025,4,2,40,40,2,8,10,36100.01,0,0,0,0,2,0,0
+# 110: 26800.49 is in the row up to 26800: 499 - 116 - 150 = 233. The next row has 511, but the regular tax is 559 - 116 - 150 - 60 = 233 too.
+# So another cent costs nothing: rate 0. 111: the regular tax itself is smoothed by default.
+110,2023,4,1,40,0,2,8,9,26800.49,0,0,0,0,2,0,0
+111,2023,4,1,40,0,2,8,9,26800.5,0,0,0,0,2,0,0

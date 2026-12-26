@@ -708,30 +708,40 @@ c Credits
 c  all working family credit is refundable                                                   
       credit=0.                                                                 
 c Low Income Comprehensive Tax Rebate                                           
-      ncred=int(min(d(7)+d(8)+2*d(9),6.0d0))                   
-      ycred=0.                                                                  
-      if(ncred.gt.0) then                                                       
+      ncred=int(min(d(7)+d(8)+2*d(9),6.0d0))
+      ycred=0.
+c Income as the forms round it: to the cent, or with option 88 to
+c the dollar, which PIT-1 requires from 1997. The older tables hold
+c the first dollar of the next band. Option 88 uses the printed row.
+      unit=merge(.01d0,1d0,law.lt.1997)
+      y=modagi
+      if(int(extnd(88)).gt.0) y=bandtop(total,total,1d0,unit,d)+1d0
+      if(ncred.gt.0) then
        if(law.le.1980) then                                                     
 c before 1980                                                                   
         do 15 i=1,19                                                            
           l77(1,i)=low77(0,i)                                                   
           l77(2,i)=low77(ncred,i)                                               
 15      continue                                                                
-        ycred = tablki(l77,19,modagi,d)                                      
+        ycred = tablki(l77,19,y,d)
 c 1981 - 1993                                                                   
        else if(law.ge.1981.and.law.le.1993) then                                
         do 25 i=1,21                                                            
           l81(1,i) = low81(0,i)                                                 
           l81(2,i) = low81(ncred,i)                                             
 25      continue                                                                
-        ycred = tablki(l81,21,modagi,d)                                      
+        ycred = tablki(l81,21,y,d)
 c 1994 -1997                                                                    
-       else if(law.ge.1994.and.law.le.1997) then                                
+       else if(law.ge.1994.and.law.le.1997) then
+c NMSA 7-2-14(A): a separate filer gets half the joint amount, as in
+c nmlictr. The 1996 and 1997 PIT-RC instructions have the rule. It was
+c not read for the older tables.
+        ncol=min(6,ncred+sep-1)
         do 35 i=1,23                                                            
           l94(1,i) = low94(0,i)                                                 
-          l94(2,i) = low94(ncred,i)                                             
+          l94(2,i) = low94(ncol,i)
 35      continue                                                                
-        ycred = tablki(l94,23,modagi,d)                                      
+        ycred = tablki(l94,23,y,d)/sep
        else if(law.le.2020) then
         ycred=nmlictr(low98,law,ncred,sep,modagi,total,d)
        else
@@ -758,7 +768,8 @@ c NM cdcc: child day care credit only since 1981
       exp=0.
       chcr=0.
       if(law.ge.1981) then
-         if(total.le.chlim(law)+64d0*spacing(chlim(law))) then
+         top=chlim(law)
+         if(bandtop(total,total,top,unit,d).lt.top) then
 c nlaw restores expenses omitted by option 49 before state tax.
             if(nmworks(d).and.int(extnd(49)).ne.64) then
                child = min(nmcare(d),4)
@@ -778,9 +789,12 @@ c NMSA 7-2-18.1(G) halves the net household credit.
 c  refundable property tax rebate for persons 65 or over Form RC-1                                  
 c  with a Modified AGI of $16k or less                                          
       pcred=0.                
-      if(d(9).gt.0d0.and.
-     &   total.le.16000d0+64d0*spacing(16000d0)) then
-       pmax=tablki(proptb,17,modagi-.0015d0,d)                                       
+c NMSA 7-2-18(A) excludes dependent filers.
+      top=16000d0
+      if(d(9).gt.0d0.and.d(105).eq.0d0.and.
+     &   bandtop(total,total,top,unit,d).lt.top) then
+       y=bandtop(modagi-.0015d0,total,top,unit,d)
+       pmax=tablki(proptb,17,y,d)
 c PIT-RC, Section III uses tax billed on the principal residence.
        ptax=d51+.06*d(160)
        pcred=twn(ptax-pmax,0.0d0,250.d0/sep)                                    
@@ -877,15 +891,16 @@ c to 1.082. Starting in 2024 the tables include the adjustment.
       factor=merge(1.082d0,1d0,law.eq.2023)
       nmlictr=0d0
       top=low(0,23)-offset
-      if(total.gt.top+64d0*spacing(top)) return
+c Test income as rounded: cents, or whole dollars with option 88.
+      y=bandtop(total,total,top,1d0,d)
+      if(y.ge.top) return
 c NMSA 7-2-14(A). A separate filer gets half the printed joint
 c amount. Assume a resident spouse with no additional income or
 c dependents. See 2022 PIT-RC lines 2h and 3.
       ncol=min(6,ncred+sep-1)
       if(int(extnd(88)).gt.0) then
          do i=1,23
-            top=low(0,i)-offset
-            if(total.le.top+64d0*spacing(top)) then
+            if(y.lt.low(0,i)-offset) then
 c Nearest dollar reproduces every published 2023 Table 1 cell.
                nmlictr=anint(factor*low(ncol,i))/sep
                return
@@ -913,12 +928,17 @@ c Keep TAXSIM's continuous interpolation in default mode.
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
 c PIT-RC modified gross income, NMSA 7-2-2(L): "undiminished by
 c losses". The Bureau of Revenue used the same words in February
-c 1976, so take it for every year. Include alimony
-c received, ignoring negative adjustments. The federal calculation
-c restores d(21) after applying option 49.
-      modagi=d(11)+d(91)+d(82)
-     &+max(0d0,d(70))+max(0d0,d(68))+d(12)+d(14)
-     &+max(0d0,d(24))+d(23)+d(20)+d(72)+d(19)
+c 1976, so take it for every year. A negative amount lowers no
+c other receipt, and each spouse's wages count by themselves. Include
+c alimony received. The federal calculation restores d(21) after
+c applying option 49.
+      flate=stflate(d)
+      divadj=merge(0d0,.001d0,ispuf)/flate
+      modagi=max(0d0,d(11)-min(0d0,d(85))-min(0d0,d(86)))
+     &+max(0d0,d(91))+max(0d0,d(82))
+     &+max(0d0,d(70))+max(0d0,d(68))+max(divadj,d(12))+max(0d0,d(14))
+     &+max(0d0,d(24))+max(0d0,d(23))+max(0d0,d(20))+max(0d0,d(72))
+     &+max(0d0,d(19))
      &+max(0d0,d(211))+max(0d0,d(212))+max(0d0,d(213))
      &+max(0d0,d(214))+max(0d0,d(215))
       if(int(extnd(49)).ne.21) modagi=modagi+max(0d0,d(21))
@@ -927,10 +947,10 @@ c another business, no rent and no other income. Slot 17 holds
 c both spouses, 216 the spouse alone.
       modagi=modagi+max(0d0,d(17)-d(216))+max(0d0,d(216))
      &+max(0d0,d(79))
-c Sections 7-2-18 and 7-2-18.1 include the ceiling. Remove the
-c CSV dividend marker for these comparisons. Keep the existing
+c Sections 7-2-14, 7-2-18 and 7-2-18.1 include the ceiling. Remove
+c the CSV dividend marker for these tests. Keep the existing
 c offsets for the interpolated rebate tables.
-      total=modagi-merge(0d0,.001d0,ispuf)
+      total=modagi-divadj
       if(law.le.2021) then
          call nmtax77(d,c,statax,law,modagi,total)
       else
@@ -1259,7 +1279,8 @@ c cdcc: child day care credit
       child=0.
       exp=0.
       chcr=0.
-      if(total.le.chlim(law)+64d0*spacing(chlim(law))) then
+      top=chlim(law)
+      if(bandtop(total,total,top,1d0,d).lt.top) then
          if(nmworks(d).and.int(extnd(49)).ne.64) then
             child = min(nmcare(d),4)
             avgexp = 0.d0
@@ -1276,9 +1297,12 @@ c Use the federal year for the Schedule 3 offset, as in nmtax77.
 c  refundable property tax rebate for persons 65 or over Form RC-1                                  
 c  with a Modified AGI of $16k or less                                          
       pcred=0.                
-      if(d(9).gt.0d0.and.
-     &   total.le.16000d0+64d0*spacing(16000d0)) then
-         pmax=tablki(proptb,17,modagi-.0015d0,d)                                       
+c NMSA 7-2-18(A) excludes dependent filers.
+      top=16000d0
+      if(d(9).gt.0d0.and.d(105).eq.0d0.and.
+     &   bandtop(total,total,top,1d0,d).lt.top) then
+         y=bandtop(modagi-.0015d0,total,top,1d0,d)
+         pmax=tablki(proptb,17,y,d)
 c PIT-RC, Section III uses tax billed on the principal residence.
          ptax=d51+.06*d(160)
          pcred=twn(ptax-pmax,0.0d0,250.d0/sep)                                    

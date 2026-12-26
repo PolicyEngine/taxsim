@@ -44,3 +44,6 @@ taxsimid,year,state,mstat,page,sage,depx,age1,age2,pwages,mortgage,idtl
 # State .0765 * 264000 - 5512.29 = 14683.71. At 264800 there is AMT of $1.50 with the full credit: 52480.00 and 14691.36.
 21,2013,50,1,40,0,0,0,0,264700,40000,2
 22,2013,50,1,40,0,0,0,0,264800,40000,2
+# 23: three dollars below row 12 one result without AMT agrees with itself, so the smaller credit stays. Itemized 40000 + 27643.363,
+# cut by 5459.91. Regular tax 106169.22, minimum tax 106169.16. State .0765 * 431297 - 3512.29 - 1838.57 = 27643.36.
+23,2013,50,1,40,0,0,0,0,431997,40000,2

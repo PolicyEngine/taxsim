@@ -13,7 +13,8 @@
       integer, save :: lastwarn=-1
 c A one-cent wage bump magnifies tax differences by 10,000.
       double precision, parameter :: warntol=1.d-8
-      logical twoway,again
+      logical twoway,again,wicyc,cuthold,tried
+      common/wicut/cuthold
       logical fixed,settled,schr,meschedr,isexe,agevars,depvars,ispuf,
      &        waspuf
       d(50)=0.
@@ -30,11 +31,17 @@ c Minnesota 1978-84: losing Schedule A raises the state tax, which
 c brings Schedule A back.
 c Wisconsin 2013-17: owing federal AMT raises the state credit. The
 c lower state tax then ends the AMT, and with it the higher credit.
-      twoway=.not.fixed.and.
-     &   ((int(abs(d(6))).eq.24.and.lawst.ge.1978.and.lawst.le.1984)
-     &   .or.(int(abs(d(6))).eq.50.and.lawst.ge.2013.and.
-     &   lawst.le.2017))
+c At the edge of the AMT one result without it can agree with
+c itself while the passes step over it. So hold the federal cut
+c once, and keep that result if no AMT is due.
+      wicyc=.not.fixed.and.int(abs(d(6))).eq.50.and.
+     &   lawst.ge.2013.and.lawst.le.2017
+      twoway=wicyc.or.(.not.fixed.and.int(abs(d(6))).eq.24.and.
+     &   lawst.ge.1978.and.lawst.le.1984)
       if(twoway) iters=22
+      if(wicyc) iters=42
+      cuthold=.false.
+      tried=.false.
       settled=.false.
       twoago=0d0
 c The CSV driver adds .001 to dividends. Run the Maine Schedule R
@@ -111,13 +118,24 @@ c rate rounding. At the limit, allow for floating-point roundoff.
           write(90,1)(d(j),j=1,210),(c(j),j=1,180)
           write(90,'(12f10.2)') st
         endif
+        if(cuthold) then
+           if(change.lt.warntol.and.c(70).le.0d0) then
+              settled=.true.
+           elseif(i.ge.28.or.change.lt.warntol) then
+              cuthold=.false.
+              settled=.false.
+           endif
+        elseif(wicyc.and..not.tried.and..not.settled.and.i.ge.12) then
+           cuthold=abs(c(1)+c(74)-twoago).lt.warntol
+           tried=cuthold
+        endif
         if(twoway.and.i.gt.1) then
            again=i.gt.2.and.abs(c(1)+c(74)-twoago).lt.warntol
            twoago=prevfed+prevstate
-           if(i.eq.21.and.change.lt.warntol) settled=.true.
-           if(again.and.(i.eq.22.or.
-     &        (i.eq.21.and.c(1)+c(74).le.twoago))) settled=.true.
-           if(i.eq.21.and..not.again) exit
+           if(i.eq.iters-1.and.change.lt.warntol) settled=.true.
+           if(again.and.(i.eq.iters.or.
+     &        (i.eq.iters-1.and.c(1)+c(74).le.twoago))) settled=.true.
+           if(i.eq.iters-1.and..not.again) exit
         endif
         if(settled) exit
         prevfed=c(1)
@@ -125,6 +143,7 @@ c rate rounding. At the limit, allow for floating-point roundoff.
         prevded=d(50)
         prevsales=sales
 10    continue
+      cuthold=.false.
 c Both candidates and the marginal rate runs share a record number.
       if(.not.fixed.and..not.settled.and.nrec.ne.lastwarn) then
         write(0,100) iters,nrec,d(100),lawyr,int(d(6))

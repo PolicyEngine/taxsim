@@ -402,9 +402,8 @@ c code of 1987-90 adopted federal law from before they began.
            adjust =  max(0.0d0,xl4 - xl7)
 c Section 12-6-50(17) also applies without Schedule A.
         elseif(in(law,2013,2017).and.in(ify,1991,2017)
-     &         .and.sep.eq.1.and.mstsurv(mst).ne.5
      &         .and.extnd(14).ne.1d0.and.c(39).gt.0d0) then
-           xl4=filing(mst,250000d0,300000d0,275000d0,0d0)
+           xl4=filing(mst,250000.,300000.,275000.,150000.)
            if(overcent(cleanfagi(d,c),xl4)) then
 c Option 85 can remove exemptions before the federal phaseout.
               adjust=c(39)
@@ -415,8 +414,18 @@ c Option 85 can remove exemptions before the federal phaseout.
 c 2018+ new SC DEPENDENT EXEMPTION (line w of the SC1040) ? $4,110              
 c is allowed for each eligible dependent.                                       
         exemp = 0.d0            
-        child6x=0.d0
-        if(in(law,2003,2022)) child6x=child6(law)
+c SC 12-6-1160 phases in the full federal exemption per child.
+c Option 79 shifts the phase-in year only.
+        if(in(law,1994,2017)) then
+c Before the exem table, federal exemptions were not limited.
+           child6x=0d0
+           if(ify.lt.1987.and.c(68).gt.0d0) child6x=c(83)/c(68)
+           if(in(ify,1987,2017)) child6x=exem(ify)
+           exemp=depage5(d)*child6x*min(1d0,.25d0*(law-1993))
+c IRC 152(b)(1): from 2005 a filer whom someone else can claim has
+c no dependents, so none is claimable on the federal return.
+           if(d(105).gt.0d0.and.ify.ge.2005) exemp=0d0
+        endif
         if(law.ge.2018) exemp = xmp(law)*(d(8)+depage5(d))
         taxinc=max(0.0d0,agi+tx-dedgan+add-exemp-adjust)
 c Keep the federal trial smooth below the itemization floor.
@@ -432,6 +441,8 @@ c cents by default would spoil the marginal rate.
      &     tx.gt.0d0.and.int(extnd(88)).gt.0) roundsc=.true.
         if(in(law,1991,1994).and.c(26).gt.0d0.and.tx.le.0d0)
      &     roundsc=.false.
+        if(law.le.2017.and.exemp.gt.0d0.and.(c(26).le.0d0
+     &     .or.int(extnd(49)).eq.50)) roundsc=.true.
         if(roundsc) then
            base=max(0d0,taxinc-(c(2)-cleanfagi(d,c)))
            if(int(extnd(88)).gt.0) then

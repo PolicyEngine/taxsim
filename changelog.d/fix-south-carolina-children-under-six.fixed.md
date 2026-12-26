@@ -1,0 +1,1 @@
+South Carolina 1994-2017: subtract the federal exemption (25% in 1994, 50% in 1995, 75% in 1996) for each dependent under six. For 2013-17, surviving spouses and separate filers with the standard deduction also get back the personal exemptions that the federal income limit took.

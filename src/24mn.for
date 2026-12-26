@@ -582,6 +582,10 @@ c block /fed/ with these names, never filled, used to hide them)
       
       dimension crmax1(1999:lamn),eam(1999:lamn),ceil(1999:lamn)                
       dimension d(255),c(255)
+      dimension table(51,2,1999:2000),top(1999:2000),cr(3),y(3)
+      logical unsure
+      logical, save :: before(0:1)=.false.
+      common/mtrstep/fdiff,mtr
       namelist/nml/exemp,earn,earnh,earns,xl10,xl11,xl15,fedtax,
      & x1,x2,eamb,cel1,statm,crmar,seficah,seficaw
                                            
@@ -602,6 +606,20 @@ c Maximum of marriage credit
      &313.d0,325.d0,332.d0,2*347.d0,352.d0,361.d0,1370.d0,1393.d0,              
      &1415.d0,1421.d0,1433.d0,1462.d0,1508.d0,1533.d0,1548.d0,1596.d0,
      3 1710d0,las*1802d0/                  
+c Laws 1999 ch. 243 art. 2 s. 15 and Laws 2000 ch. 490 art. 4
+c s. 24 print the credit for each $1,000 of the lower earnings
+c from eam up. The first column is for taxable income below top,
+c the second for top and over. The last amount has no upper limit.
+      data top/100000d0,102030d0/
+      data table/
+     & 9,27,44,62,79,97,114,132,149,42*162,
+     & 14*0,9,16,24,31,39,46,54,61,69,76,84,91,99,106,114,121,129,
+     & 136,144,151,159,166,174,181,189,196,204,211,219,226,234,
+     & 241,249,256,3*261,
+     & 7,24,41,58,75,92,109,126,143,160,41*161,
+     & 17*0,6,14,22,30,38,46,54,62,70,78,86,94,102,110,118,126,
+     & 134,142,150,158,166,174,182,190,198,206,214,222,230,238,
+     & 246,254,262,268/
       mst = int(d(2))
 c 1999 - marriage credit - non refundable                                       
       crmar = 0.                                                                
@@ -628,12 +646,43 @@ c year's Schedule SE line 13, as the federal deduction does
         endif
         seih = d(211) + d(212) + d(17) - d(216) - sdh
         seis = d(214) + d(215) + d(216) - sds
-        earnh = d(85) + 0.5d0*(d(20) + c(79)) + seih
-        earns = d(86) + 0.5d0*(d(20) + c(79)) + seis
+c TAXSIM has no owner for pensions or Social Security.
+c Split both equally only from the 2000 expansion (290.0675).
+        share = 0d0
+        if(law.ge.2000) share = 0.5d0*(d(20) + c(79))
+        earnh = d(85) + share + seih
+        earns = d(86) + share + seis
         earn = min(earnh, earns)
       endif                                                                     
 c for 1999+
       if(law.ge.1999.and.mst.eq.2) then                                         
+c The formula below became law for 2001 (Laws 2001, 1st Special
+c Session, ch. 5 art. 7 s. 41). Until then use the printed table.
+          if(law.le.2000) then
+             if(wcent(taxinc,d).lt.ceil(law)) return
+             j = merge(2,1,wcent(taxinc,d).ge.top(law))
+c The lower earnings if the higher earner gets all pensions and
+c benefits (1), if they lift the lower earner most (2), and here (3).
+             y(1) = min(earnh,earns)-share
+             y(2) = min(y(1)+2d0*max(0d0,share),.5d0*(earnh+earns))
+             y(3) = earn
+             do k=1,3
+                over = wcent(y(k),d)-eam(law)
+                cr(k) = 0d0
+                if(over.ge.0d0)
+     &             cr(k) = table(int(min(50d0,over/1000d0))+1,j,law)
+             enddo
+c If the credit depends on who gets them, the formula below stays,
+c as before. The cent that mtr adds can't change that.
+             unsure = cr(1).ne.cr(2)
+             k = merge(1,0,int(d(4)).eq.-1)
+             if(fdiff.ne.0d0) unsure = before(k)
+             before(k) = unsure
+             if(.not.unsure) then
+                crmar = cr(3)
+                return
+             endif
+          endif
 c one personal exemption and 1/2 of the married-joint stded                     
           if(law.le.2017) then                                                  
             xl10 = exem(law) + zbrack(2,law)/2                                  

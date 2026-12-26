@@ -13,7 +13,9 @@
       integer, save :: lastwarn=-1
 c A one-cent wage bump magnifies tax differences by 10,000.
       double precision, parameter :: warntol=1.d-8
-      logical mncyc,again
+      logical mncyc,again,mnjump,nofix
+      common/saltfix/nofix
+      logical in
       logical fixed,settled,schr,meschedr,isexe,agevars,depvars,ispuf,
      &        waspuf
       d(50)=0.
@@ -30,6 +32,21 @@ c brings Schedule A back. Keep the cheaper side of that cycle.
       mncyc=.not.fixed.and.int(abs(d(6))).eq.24.and.
      &   lawst.ge.1978.and.lawst.le.1984
       if(mncyc) iters=22
+c Minnesota 1999-2000: with less state tax deducted, taxable income
+c can reach the marriage credit's second column. The credit falls,
+c the state tax rises and taxable income drops back. After 21 passes
+c halve the gap between a deduction that is too low and one that is
+c too high (passes 22-81). That finds the state tax that agrees with
+c its own deduction, or shows that none does (nofix). Then pass 82
+c repeats the cheaper of passes 20 and 21.
+      mnjump=.not.fixed.and.int(abs(d(6))).eq.24.and.
+     &   (lawst.eq.1999.or.lawst.eq.2000)
+      if(mnjump) iters=82
+      nofix=.false.
+      dedlo=-1d99
+      dedhi=1d99
+      ded20=0d0
+      tot20=1d99
       settled=.false.
       twoago=0d0
 c The CSV driver adds .001 to dividends. Run the Maine Schedule R
@@ -113,6 +130,24 @@ c rate rounding. At the limit, allow for floating-point roundoff.
            if(again.and.(i.eq.22.or.
      &        (i.eq.21.and.c(1)+c(74).le.twoago))) settled=.true.
            if(i.eq.21.and..not.again) exit
+        endif
+        if(mnjump.and..not.settled) then
+c used is the deduction of this pass, d(50) the one that it implies.
+           used=0d0
+           if(i.gt.1) used=prevded
+           if(i.ge.21.and.abs(d(50)-used).lt.warntol) settled=.true.
+           if(i.gt.1.and.d(50).gt.used) dedlo=max(dedlo,used)
+           if(i.gt.1.and.d(50).lt.used) dedhi=min(dedhi,used)
+           if(in(i,20,21).and.c(1)+c(74).lt.tot20) then
+              tot20=c(1)+c(74)
+              ded20=used
+           endif
+           if(i.ge.21.and.i.lt.81) d(50)=.5d0*(dedlo+dedhi)
+           if(i.eq.81) d(50)=ded20
+           if(i.eq.82) then
+              nofix=.true.
+              settled=.true.
+           endif
         endif
         if(settled) exit
         prevfed=c(1)

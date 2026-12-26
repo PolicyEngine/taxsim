@@ -22,7 +22,7 @@ c All updates from instructions
       dimension tab20(2,4),tab21(2,4),tab22(2,3),tab23(2,2,2023:2024)                                
       dimension tab25(2,2,2025:last)
       integer sep                                                               
-      logical in,fix,overcent,adjust,repair,sefix
+      logical in,fix,overcent,adjust,repair,sefix,uiopen
       data aif92/                                                               
      &        1.0d0,  1.0525d0, 1.0845d0, 1.118d0 , 1.147d0 , 1.1795d0,         
      &      1.212d0,  1.2450d0, 1.2660d0, 1.2895d0, 1.3295d0, 1.3730d0,         
@@ -269,7 +269,7 @@ c As in splitagi, 2011 and 2012 have their own amounts.
                ses=c(252)
             endif
          endif
-         if(iyr.lt.1990) then
+         if(iyr.lt.1990.and..not.uiopen(d)) then
 c Also preserve the comparison returns above where the half-tax
 c add-back offsets another adjustment.
             seh=seh-.5d0*c(209)
@@ -400,7 +400,7 @@ c All updates from instructions
       dimension tab22(2,3),tab23(2,2,2023:2024)                                
       dimension tab25(2,2,2025:last)
       integer sep                                                               
-      logical in,overcent,sefix
+      logical in,overcent,sefix,uiopen
     
 
       data tab22/  5000.0d0, 0.0d0, 10000.d0, 4.0d0, 1.e20, 5.0d0/              
@@ -449,7 +449,7 @@ c A 1981 federal return taxes only part of unemployment pay.
       endif
 c Form 80-105 deducts half in each column even when option 79
 c pairs this state return with a federal year before 1990.
-      if(iyr.lt.1990) then
+      if(iyr.lt.1990.and..not.uiopen(d)) then
          call splitagi(agi,.5d0*c(209),.5d0*c(210),d,c,agih,agiw)
       else
          call splitagi(agi,0d0,0d0,d,c,agih,agiw)

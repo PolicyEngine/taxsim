@@ -422,7 +422,7 @@ c Credit For Increased Excise Taxes  2001+  refunadable
 c 2023 Laws ch. 147 sec. 3(A), (D), (E) and (N)(4). The rebate asks
 c for a 2021 dependent credit, and $1 of tax after all credits in
 c 2021, 2020 or 2019. This return's income and filing status stand
-c in for those of each year.
+c in for those of each year, under that year's law.
       if((law.eq.2021.or.law.eq.2023).and.d(105).le.0) then
          due=0d0
          payout=0d0
@@ -451,9 +451,42 @@ c Count up to three dependents of 2021, youngest group first.
 c Undo only known seniors who had not turned 65 yet.
             newer=count(d(205:206).ge.65d0.and.
      &                  d(205:206).lt.65d0+lag)
-            agiiy=agi-bump+2100d0*min(senior,dble(newer))
-            charity=merge(gift20,c(23),iy.eq.2020)
-            dediy=max(stdiy+.25d0*charity,xitded)
+c Each earlier year has its own federal law (A.R.S. 43-105): the
+c limits on gifts, with the 2020-21 election, and what 2020 left
+c out of AGI. The return itself stands for its own two years.
+            gifts=c(23)
+            shift=0d0
+            off10b=merge(fedchr,0d0,iy.eq.2020)
+            if(iy.ne.law.and.iy.ne.int(d(101))) then
+               ui=c(78)
+               if(int(d(101)).eq.2020.and.int(extnd(49)).ne.82) ui=d(82)
+               shift=fedchr+ui-c(78)
+               base=c(2)-bump+shift
+               call stategifts(d,cash,asset)
+               if(iy.eq.2019) then
+                  call giftlimit(max(0d0,base),cash,asset,pc1,pc2)
+               else
+                  call giftelect(max(0d0,base),cash,asset)
+               endif
+               gifts=cash+asset
+               if(iy.eq.2020) then
+c Line 10b: up to $300 of cash gifts, on a standard return only.
+                  off10b=min(300d0/sep,cash)
+                  k=merge(3,1,wide)
+                  if(mst.eq.2.or.mstsurv(mst).eq.5) k=2
+                  fedstd=zbrack(k,iy)+(senior-newer)*
+     &               merge(1650d0,1300d0,k.ne.2.and.sep.eq.1)
+                  if(c(30)-c(23)+gifts.gt.fedstd+off10b) off10b=0d0
+c Up to $10,200 of each spouse's unemployment, below $150,000.
+                  sui=min(d(180),ui)
+                  if(base-ui.lt.150000d0) shift=shift-
+     &               min(sui,10200d0)-min(ui-sui,10200d0)
+                  shift=shift-off10b
+               endif
+            endif
+            agiiy=agi-bump+shift+2100d0*min(senior,dble(newer))
+            dediy=max(stdiy+.25d0*max(0d0,gifts-off10b),
+     &                xitded-c(23)+gifts)
             tiiy=azti(agiiy,dediy)
             call azrates(iy,wide,filed,tiiy,taxiy,rtiy)
             if(filed) taxiy=anint(taxiy)
@@ -461,10 +494,10 @@ c Undo only known seniors who had not turned 65 yet.
             if(mst.eq.2) fagi=fag98m(itwn(nchild,1,4))
             if(mst.eq.4.or.mst.eq.7) fagi=fag98h(itwn(nchild,1,5))
             famiy=0d0
-            if(famagi.le.fagi)
+            if(wcent(famagi+shift,d).le.fagi)
      &         famiy=min(famlim,(nchild+filers)*40d0)
             exciy=0d0
-            if(fedagi.le.12500*numb)
+            if(wcent(fedagi+shift,d).le.12500*numb)
      &         exciy=min(25d0*(d(7)+nchild),100d0)
             due=max(due,max(0d0,taxiy-solcrd-famiy-ctciy)
      &                  -pcred-rcred-exciy)

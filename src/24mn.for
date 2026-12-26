@@ -2623,6 +2623,9 @@ c What option 49 left out of AGI isn't added back.
             if(i49.ne.91) cdcy=cdcy+max(0d0,d(91)-c(79))
             if(i49.ne.82) cdcy=cdcy+max(0d0,d(82)-c(78))
             if(i49.ne.41) cdcy=cdcy+d(41)
+c Negative d(21) can be an IRA contribution or a carried loss, which
+c count, or alimony, which doesn't. The default leaves it out.
+            if(.not.stepped.and.i49.ne.21) cdcy=cdcy+max(0d0,-d(21))
             if(extnd(86).eq.0.and.i49.ne.79) then
                ploss=d(79)
                if(extnd(89).gt.0d0) ploss=ploss-d(211)-d(212)

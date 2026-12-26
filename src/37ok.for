@@ -529,6 +529,9 @@ c credit through 2021, including the 2021 childless expansion.
       earncr=0d0
       if(law.ge.2002.and.c(2).gt.0d0)
      &   earncr=.05d0*c(59)*agi/c(2)
+c Form 511 packets: whoever needn't file takes the full 5%, without
+c the schedule that prorates it (2002 p. 4, 2003-15 p. 5, step 3).
+      if(nofile.and.in(law,2002,2015)) earncr=.05d0*c(59)
 c  Credit for property tax relief                                               
       pcred=0.                                                                  
 c OK total gross household income includes federal EIC                          

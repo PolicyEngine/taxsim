@@ -1,1 +1,1 @@
-Federal 2009–10: Making Work Pay no longer overpays filers who receive taxable alimony or underpays workers with negative nonprop adjustments.
+Federal 2009–10: Making Work Pay no longer overpays filers who receive taxable alimony or underpays workers with negative `nonprop` adjustments. Missouri and Oregon deduct federal tax after this credit, so their tax falls by up to about $48 and $72 for the first group and rises for the second.

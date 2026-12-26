@@ -1,0 +1,28 @@
+taxsimid,year,state,mstat,page,sage,pwages,swages,nonprop,pensions,charcash,idtl,opt1,opt1v,opt2,opt2v
+# Arkansas 1987-97: a negative nonprop is an adjustment, such as an IRA contribution. Gross income is before it.
+# 1: The pension of 6000 is exempt. Gross income of 6000 is over 5550 (Act 95 of 1991, sec. 2(a)), so there is tax:
+# 5500 - 600 = 4900. 30 + 2.5% x 1900 - 20 = 57.50. 2: gross income of 5550: no tax. 3: a cent more: 5050.01 - 555 =
+# 4495.01. 30 + 2.5% x 1495.01 - 20 = 47.38.
+1,1993,4,1,60,0,6000,0,-500,6000,0,2,0,0,0,0
+2,1993,4,1,60,0,5550,0,-500,6000,0,2,0,0,0,0
+3,1993,4,1,60,0,5550.01,0,-500,6000,0,2,0,0,0,0
+# 4-5: The standard deduction is 10% of gross income. 8000 - 1000: 105 + 35 - 20 = 120. 9000 - 1000: 155.
+4,1989,4,1,40,0,10000,0,-2000,0,0,2,0,0,0,0
+5,1989,4,1,40,0,11000,0,-2000,0,0,2,0,0,0,0
+# 6: Two columns of 4000 with 450 each: 2 x (30 + 2.5% x 550) - 40 = 47.50.
+6,1989,4,2,40,40,4500,4500,-1000,0,0,2,0,0,0,0
+# 7-9: Federal law of 1986 with Arkansas law of 1993: the gift counts for every value of option 51.
+# 50000 - 16000 = 34000. 1080 + 7% x 9000 - 40 = 1670.
+7,1986,4,2,40,40,50000,0,0,0,16000,2,79,7,51,3
+8,1986,4,2,40,40,50000,0,0,0,16000,2,79,7,51,1
+9,1986,4,2,40,40,50000,0,0,0,16000,2,79,7,0,0
+# 10-14: Pensions over 6000 and both or neither spouse 55 or older: one exemption or two? As before this change.
+10,1994,4,2,66,66,0,0,0,24000,0,2,0,0,0,0
+11,1994,4,2,54,54,0,0,0,24000,0,2,0,0,0,0
+12,1993,4,2,66,64,0,0,0,30000,0,2,0,0,0,0
+13,1988,4,2,66,66,20000,0,0,9000,0,2,0,0,0,0
+14,1989,4,2,66,66,20000,0,0,9000,3000,2,0,0,0,0
+# 15-16: One spouse of 55 or older gets the pension: 24000 - 6000 - 1000 = 17000. 480 + 120 - 60 = 540, at 66.
+# Pensions of 6000: half each, both exempt. 14000 of one wage less 1000 on one return: 210 + .045 x 4000 - 80 = 310.
+15,1994,4,2,66,54,0,0,0,24000,0,2,0,0,0,0
+16,1994,4,2,66,66,14000,0,0,6000,0,2,0,0,0,0

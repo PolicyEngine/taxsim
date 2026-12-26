@@ -261,8 +261,13 @@ c The share falls in steps, and each band includes its last cent
 c (last dollar for a couple that rounds). By default it isn't
 c smoothed, except for a couple with one spouse of 55 to 61: the
 c input doesn't say whose pension it is, so its slope stays.
-         slope=split.and..not.whole
-         if(int(extnd(88)).gt.0.or.split) then
+c The same couple without a pension keeps the slope for the rate on
+c a first dollar of one (mtr=20 or 72) if it earns over $3,000. If
+c it earns less, the other exclusion covers that dollar's half too.
+         slope=split.or.(mst.eq.2.and.pent+pens.lt.pension.and.
+     &      wcent(wages+max(0d0,d17)+max(0d0,scorp),d).gt.3000d0)
+         slope=slope.and.int(extnd(88)).le.0
+         if(int(extnd(88)).gt.0.or.slope) then
             bandagi=bandtop(agi,agi,penpoa(1,3,ipo),
      &         merge(1d0,.01d0,whole),d)
          else

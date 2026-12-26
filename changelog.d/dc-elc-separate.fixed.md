@@ -1,1 +1,1 @@
-D.C. from 2018: married people filing separate returns no longer get the early learning credit above their lower income limit, which understated their tax.
+D.C. from 2018: married people filing separate returns no longer get the child care credit when their taxable income is above their own, lower limit. Income and deductions are rounded to whole dollars one by one before that test, as on the D-40.

@@ -6,6 +6,7 @@ c https://al-us.icalculator.com/income-tax-calculator/2024.html
       integer sep
       logical in,isexe,agevars,depvars,ispuf
       common/comexe/isexe,agevars,depvars,ispuf
+      common/alodc/odused
       dimension tab(2,4),tab82(2,3),xmp(2007:last,2)
       dimension std77(1977:2006,2),std07(2007:last,4,4)
       dimension d(255),c(255)                                          
@@ -253,6 +254,12 @@ c Line 22 is after nonrefundable credits, including other dependents.
 c Part II: tax recomputed with 2020 child tax, child care and earned
 c income credits. Line 1e: tax before these credits.
          base=max(0d0,c(52)+c(70))
+c For federal 2021, line 21 includes other dependents but not
+c refundable child or care credits. Restore only the amount used
+c for other dependents before recomputing line 3 below.
+         if(d(101).eq.2021d0) then
+            base=max(0d0,c(52)+c(70)+odused-c(58))
+         endif
 c Line 4: 2020 Form 2441 credit, 20-35% of up to $3,000 per person
          nkcc=min(2,numlt(13,d))
          if(sep.eq.2) nkcc=0

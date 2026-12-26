@@ -1,0 +1,23 @@
+taxsimid,year,state,mstat,page,pwages,idtl,depx,age1,childcare,opt1,opt1v
+# 2021 AL Form 40 p.31 Part II line 1e subtracts Schedule R.
+# 1-6: 5% of (wages - 4000 - federal deduction) less 40.
+# 1: 67 - 193.50 floors at zero, so 506.00. 2: zero tax, 472.50.
+# 3: credit covers 1, so 473.00. 4: 139.35 covers 139.20, so 542.10.
+# 5: deduct 225 - 75 = 150, so 577.50. 6: deduct 325, so 618.75.
+# 7: age 64, deduct 237 - 69.06 of 2020 EIC, so 497.60.
+1,2021,1,1,67,14920,2,0,0,0,0,0
+2,2021,1,1,67,14250,2,0,0,0,0,0
+3,2021,1,1,67,14260,2,0,0,0,0,0
+4,2021,1,1,67,15642,2,0,0,0,0,0
+5,2021,1,1,67,16500,2,0,0,0,0,0
+6,2021,1,1,67,17500,2,0,0,0,0,0
+7,2021,1,1,64,14920,2,0,0,0,0,0
+# 8-9: deduct 3460 less 500 once, or less 2000 and 600 for care.
+# 5% of (50000 - 3500 - 3825 - deduction) less 40 = 1945.75, 2050.75.
+# 10: federal 2020, deduct 3480 - 2600 once. Exemptions 3425,
+# itemized 3825, so 5% of 41870 less 40 = 2053.50.
+# 11: 139.286 - 139.2855 leaves under a cent. Tax rounds to 542.14.
+8,2021,1,1,40,50000,2,1,18,0,88,1
+9,2021,1,1,40,50000,2,1,6,3000,88,1
+10,2020,1,1,40,50000,2,1,6,3000,79,1
+11,2021,1,1,65,15642.86,2,0,0,0,88,1

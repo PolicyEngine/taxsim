@@ -17,7 +17,7 @@ taxsimid,year,state,mstat,page,depx,age1,age2,pwages,idtl,opt1,opt1v
 13,1983,0,2,40,1,70,0,8000,2,0,0
 14,1983,0,2,40,2,70,8,8000,2,0,0
 15,1983,0,3,40,2,70,8,8000,2,0,0
-# The federal proxy counts positive ages below 19. No student status is supplied.
+# Ages 18 to 24 qualify at 40 in 1983, 25 doesn't. $500 - ($8,000 - $6,000)/8 = $250.
 16,1983,0,3,40,1,18,0,8000,2,0,0
 17,1983,0,3,40,1,19,0,8000,2,0,0
 18,1983,0,3,40,1,23,0,8000,2,0,0

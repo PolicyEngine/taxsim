@@ -23,8 +23,6 @@ c nlaw has refreshed c even when no state calculation runs.
       specitem=.false.
       if(d(2).eq.0.) return
 
-c Gifts of the trial with state expenses, kept for Alabama below.
-      algift=0d0
 c A probe can enter a trial skipped by this return's base pass.
       if(fdiff.eq.0d0) resid=0d0
       i51=int(extnd(51))
@@ -137,9 +135,7 @@ c The 0.9% on self-employment income is self-employment tax and
 c stays. So does the tax owed when a joint return gets part of the
 c withholding back. Assume one employer per person. The federal
 c election and state tax deduction are settled, so redo only the
-c final state return. If no Alabama tax was due with or without
-c expenses, c is the trial without them. It lacks the gifts, or
-c keeps only the cash gifts of 2020 and 2021.
+c final state return. Alabama works out its gifts itself.
       ialyr=lawyr+int(extnd(79))
       if(abs(d(6)).eq.1.and.min(lawyr,ialyr).ge.2013.and.
      &   i51.ne.4) then
@@ -150,7 +146,6 @@ c keeps only the cash gifts of 2020 and 2021.
          if(unheld.gt.0d0) then
             cstd=c
             cstd(190)=c(190)-unheld
-            cstd(23)=max(cstd(23),algift)
             call statax(d,ialyr,cstd)
             c(74)=cstd(74)
          endif
@@ -343,7 +338,6 @@ c law still sees the standard election throughout the feedback.
       ds(4)=-2
       ds(254)=1
       call tcalc2(ds,lawyr,paid)
-      algift=c(23)
       floorst=st(5)
 c From 2023 Wisconsin reports the excess over standard in st(6).
       if(abs(d(6)).eq.50.and.lawst.ge.2023) floorst=0d0

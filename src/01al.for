@@ -173,12 +173,16 @@ c be stepped with item 57 in the CSV interface.
 c Rule 810-3-15-.17 uses Alabama AGI for each federal limit.
 c divexc restores d(12) even when option 49 omitted it federally.
         gift=c(23)
-        if(law.ge.2018.and.law.le.2025) then
+        if(law.ge.2013.and.law.le.2025) then
            giftagi=ag
            if(d(12).ne.0d0) giftagi=max(0d0,agi-.001d0)
            call stategifts(d,cash,asset)
            if(law.eq.2020.or.law.eq.2021) then
               call giftelect(giftagi,cash,asset)
+           elseif(law.le.2017) then
+c Cash up to 50% through 2017, gifts and property 30% within it.
+              cash=min(cash,.5d0*giftagi)
+              asset=min(asset,.3d0*giftagi,.5d0*giftagi-cash)
            else
               call giftlimit(giftagi,cash,asset,pc1,pc2)
            endif

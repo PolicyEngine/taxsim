@@ -1,1 +1,1 @@
-Massachusetts in 1996–98 and 2021–25 now allows Social Security and Medicare deductions against all Part B income, lowering overstated tax when a business loss offsets wages but other income remains.
+Massachusetts in 1996–98 and from 2021: the deduction for Social Security and Medicare tax now comes off all income that is certainly Part B, including S corporation profits. It was lost when a business loss used up the wages. Positive `otherprop` still doesn't count for it in that case, because it can hold dividends.

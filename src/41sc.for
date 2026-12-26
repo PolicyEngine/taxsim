@@ -448,7 +448,16 @@ c cents by default would spoil the marginal rate.
         if(roundsc) then
            base=max(0d0,taxinc-(c(2)-cleanfagi(d,c)))
            if(int(extnd(88)).gt.0) then
-              taxinc=wdollar(base,d)
+c With the child deduction each SC1040 line is rounded by itself.
+              if(law.le.2017.and.exemp.gt.0d0.and.base.gt.0d0) then
+                 fed=c(29)-(c(2)-cleanfagi(d,c))
+                 if(fed.gt.0d0) base=base+wdollar(fed,d)-fed
+                 base=base-(wdollar(retded,d)-retded)
+     &                -(wdollar(c(79),d)-c(79))
+                 if(int(extnd(49)).ne.22)
+     &              base=base-(wdollar(d(22),d)-d(22))
+              endif
+              taxinc=wdollar(max(0d0,base),d)
            else
               taxinc=wcent(base,d)
            endif

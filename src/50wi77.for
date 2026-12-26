@@ -737,10 +737,16 @@ c Wisconsin Tax Appeals Commission, 15-I-023, May 10, 2016
 c (Tax Bulletin 194): federal AMT filers keep the full amount.
 c Tax Bulletin 205 applies the same test to 2015 regular tax.
 c tcalc2 sets cuthold to try the cut where the AMT comes and goes.
-      if(in(law,2013,2017).and.c(35).gt.0d0.and.
-     &   (c(70).le.0d0.or.cuthold)) then
+c Option 91 stops after a fixed number of passes. Through 2015 let
+c go of the cut only if the AMT would be owed with either credit:
+c the credits differ by 5% of the cut, and the AMT by less than half
+c of that.
+      if(in(law,2013,2017).and.c(35).gt.0d0) then
          covered=contr+d(56)-d(168)
-         xitded=xitded-covered*c(34)/c(35)
+         cut=covered*c(34)/c(35)
+         amtmin=0d0
+         if(law.le.2015.and.extnd(91).gt.0d0) amtmin=.025d0*cut
+         if(c(70).le.amtmin.or.cuthold) xitded=xitded-cut
       endif
       xitded = max(0.0d0,xitded)                                                
       if(law.le.1985) then                                                      

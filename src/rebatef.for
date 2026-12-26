@@ -112,12 +112,14 @@ c Line 16 is in whole dollars on the form (option 88).
 c The later acts admit claimed dependents who earned income.
             if(d(105).gt.0d0.and.f(205).le.0d0) paid=0d0
          enddo
-c A couple from 62 whose exclusion depends on who owns the income,
-c on the earlier return or on this one, keeps the refund limited by
-c this year's line 16 (see ga_retirement). Work this return out with
-c its own year and options, and give each trial of tcalc the refund
-c that goes with its deduction. Line 16 isn't rounded here.
-         if(d(2).eq.2d0.and.max(d(205),d(206)).ge.62d0) then
+c A return that is unsure in ga_retirement, for the earlier year or
+c this one, keeps the refund limited by this year's line 16. That can
+c differ between the years only for a couple from 62. Work this
+c return out with its own year and options, and give each trial of
+c tcalc the refund that goes with its deduction. Line 16 isn't
+c rounded here.
+         if(asmain.or.
+     &      (d(2).eq.2d0.and.max(d(205),d(206)).ge.62d0)) then
             extnd=saved
             if(int(extnd(49)).eq.4.and.i51.ne.3) extnd(49)=0d0
             do k=2,1,-1
@@ -127,6 +129,7 @@ c that goes with its deduction. Line 16 isn't rounded here.
                call tcalc2(q,int(d(101)),0d0)
                asmain=asmain.or.unsure
                paidk(k)=min(cap,s(13))
+               if(d(105).gt.0d0.and.f(205).le.0d0) paidk(k)=0d0
             enddo
             if(asmain) paid=paidk(merge(1,2,i51.eq.2))
             bytrial=asmain.and.i51.eq.0

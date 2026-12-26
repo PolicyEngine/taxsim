@@ -1,0 +1,64 @@
+taxsimid,year,state,mstat,page,sage,depx,age1,age2,age3,pwages,ltcg,proptax,mortgage,opt1,opt1v,idtl
+# 77-2715(2)(a), 1040N line 16: Nebraska works the federal minimum tax out again on its own income. The regular tax is
+# the federal tax on Nebraska taxable income (77-2716.01 deductions, no state income tax). Revenue rulings 22-97-1 to 22-13-2
+# give the lines of Form 6251: with Nebraska's standard deduction start from Nebraska AGI. Then 22.05% (1987-89), 24.01% (1990),
+# 25.9% (1991-92) or 29.6%. Each comment has federal + state = both, worked out by hand for the cheaper federal deduction, then
+# tentative minimum tax - regular tax on Nebraska taxable income. Dependents here are 20.
+# 1-5. Claimed filers of 2001: the one-third worksheet ($300) counts in the regular tax on Nebraska income too.
+# 1. 85340.00 + 24326.97 = 109666.97. 85340.00 is less than 91204.75.
+1,2001,28,8,20,0,0,0,0,0,198000,167000,0,0,0,0,2
+# 2. 42192.50 + 12246.22 = 54438.72. 42192.50 is less than 46307.25.
+2,2001,28,8,20,0,0,0,0,0,132000,60000,5000,0,0,0,2
+# 3. 88660.00 + 23827.54 = 112487.54. 88660.00 is less than 97739.93.
+3,2001,28,8,20,0,0,0,0,0,252000,108000,11758,0,0,0,2
+# 4. 44562.50 + 13572.84 = 58135.34. 44562.50 is less than 46012.25.
+4,2001,28,8,20,0,0,0,0,0,92000,118000,0,0,0,0,2
+# 5. 49038.50 + 14748.67 = 63787.17. 49038.50 is less than 49414.25.
+5,2001,28,8,20,0,0,0,0,0,92400,134400,0,0,0,0,2
+# 6-8. Nebraska's standard deduction on both returns, or with a federal Schedule A of state or property tax.
+# 6. 60856.50 + 21006.68 = 81863.18. 60856.50 - 56574.50 = 4282.00.
+6,2012,28,1,40,0,0,0,0,0,151000,150000,0,0,0,0,2
+# 7. 104000.00 + 34094.93 = 138094.93. 104000.00 - 102564.50 = 1435.50.
+7,2012,28,1,40,0,0,0,0,0,250000,250000,0,0,0,0,2
+# 8. 60856.50 + 21006.68 = 81863.18. 60856.50 - 56574.50 = 4282.00.
+8,2012,28,1,40,0,0,0,0,0,151000,150000,4000,0,0,0,2
+# 9. 45148.82 + 12500.53 = 57649.35. No federal minimum tax.
+9,2012,28,1,40,0,0,0,0,0,200000,0,0,0,0,0,2
+# 10-13. Joint, separate, head of household and surviving spouse. 12 itemizes on the federal return only.
+# 10. 93300.00 + 35394.88 = 128694.88. 93300.00 - 78979.00 = 14321.00.
+10,2012,28,2,40,40,0,0,0,0,200000,300000,20000,15000,0,0,2
+# 11. 43475.00 + 13493.45 = 56968.45. 43475.00 - 40023.25 = 3451.75.
+11,2012,28,6,40,0,0,0,0,0,150000,60000,9000,12000,0,0,2
+# 12. 60160.00 + 22864.56 = 83024.56. 61200.00 - 52470.00 = 8730.00.
+12,2012,28,3,40,0,2,20,20,0,120000,200000,3000,4000,0,0,2
+# 13. 53215.15 + 22299.00 = 75514.15. 53875.00 - 53060.00 = 815.00.
+13,2012,28,5,40,0,2,20,20,0,130000,240000,0,30000,0,0,2
+# 14-15. 2011, itemized on the federal return only. 2010, no minimum tax on Nebraska income.
+# 14. 52578.00 + 21385.99 = 73963.99. 53390.50 - 47675.00 = 5715.50.
+14,2011,28,1,40,0,0,0,0,0,80000,220000,2000,2500,0,0,2
+# 15. 29713.00 + 8193.43 = 37906.43, after $200 of the making work pay credit. 29913.00 is less than 31643.50.
+15,2010,28,2,40,40,6,20,20,20,180000,0,25000,0,0,0,2
+# 16-17. 2003. TAXSIM taxes all gains of 2003 at 10 and 20 percent (sales before May 6), but at 5 and 15 percent in the federal
+# minimum tax. Nebraska's version takes 10 and 20 percent in both, as Form 6251 does.
+# 16. 40170.00 + 11580.82 = 51750.82. 40170.00 - 31074.50 = 9095.50.
+16,2003,28,2,40,40,0,0,0,0,200000,0,60000,0,0,0,2
+# 17. 31822.50 + 9344.96 = 41167.46. TAXSIM's federal tax is $2,000 less: 5 percent of the gain. 31822.50 - 28520.00 = 3302.50.
+17,2003,28,1,40,0,0,0,0,0,120000,40000,30000,0,0,0,2
+# 18-19. 1997 and 1995, with the additional tax on income above $121,200 and $114,700.
+# 18. 160500.00 + 46225.60 = 206725.60. 160500.00 is less than 169942.70.
+18,1997,28,2,40,40,0,0,0,0,300000,400000,40000,0,0,0,2
+# 19. 66500.00 + 16186.57 = 82686.57. 66500.00 - 51841.30 = 14658.70.
+19,1995,28,1,40,0,0,0,0,0,250000,0,90000,0,0,0,2
+# 20-21. 1989 and 1990: Nebraska personal exemptions of $1,180 and $1,230, and the federal 5% surtaxes in the regular tax.
+# 20. 23100.00 + 4828.50 = 27928.50. 23100.00 - 11124.50 = 11975.50.
+20,1989,28,2,40,40,3,20,20,20,150000,0,90000,0,0,0,2
+# 21. 19293.75 + 4390.17 = 23683.92. 19293.75 - 9580.30 = 9713.45.
+21,1990,28,3,40,0,2,20,20,0,120000,0,70000,0,0,0,2
+# Row 10 with option 36: $10,000 of Nebraska additions count in both parts.
+# 22. 93300.00 + 36078.88 = 129378.88. 96100.00 - 81779.00 = 14321.00.
+22,2012,28,2,40,40,0,0,0,0,200000,300000,20000,15000,36,10000,2
+# 23. 6092.50 + 2130.13 = 8222.63. No federal minimum tax.
+23,2012,28,1,40,0,0,0,0,0,50000,0,0,0,0,0,2
+# In 2003 itemizing the state tax alone would bring TAXSIM's federal minimum tax, and Nebraska's share costs more than it saves.
+# 24. 47170.04 + 15770.64 = 62940.68.
+24,2003,28,3,40,0,2,20,20,0,120000,120000,1000,0,0,0,2

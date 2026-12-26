@@ -1,8 +1,9 @@
-      subroutine oktax77(d,c,statax,law,hloss,rounded)
+      subroutine oktax77(d,c,statax,law,hloss,rounded,nofile)
 c 2024 xyz,ded from 
 c https://answerconnect.cch.com/standalone_document/c9ae837a5ca34049b2e1093dd6ef3f20/201-295-oklahoma-tax-commission-mef-electronic-return-filing-guide-for-software-developers                              
 c 2024 sale,ymax guessed
       implicit double precision (A-H,O-Z)   
+      logical nofile
       parameter(last=2025,las=1)
       common/mrhc/mrh
       common/data51/d51
@@ -350,6 +351,7 @@ c New in 2006: a second tax table has been eliminated
         xitded = (c(30)-c(34))*c(26)                             
         deduc=max(xitded,stded)                                                 
         taxya=max(0.0d0,agi-perc1*(deduc+exemp))                                
+        if(nofile) taxya=0d0
         if(c(2).gt.0) perc2 = min(1.0d0,max(0.0d0,agi/c(2)))          
         taxyb=max(0.0d0,taxya-perc2*fedtax)                                     
         if(law.le.1978) then                                                    
@@ -448,6 +450,7 @@ c 2016-17 Form 511 line 10B, before the Schedule A SALT limit.
        endif
        taxinc = 0.                                                              
        if(c(2).gt.0) taxinc=max(0.0d0,agi-deduc-exemp)
+       if(nofile) taxinc=0d0
        if(mst.eq.1.or.mst.eq.3.or.mst.eq.6) then                                
         if(law.eq.2006)then                                                     
          call look(tss06,taxinc,8,n,statax,1.0d0,0.0d0,rt,d)
@@ -526,6 +529,9 @@ c credit through 2021, including the 2021 childless expansion.
       earncr=0d0
       if(law.ge.2002.and.c(2).gt.0d0)
      &   earncr=.05d0*c(59)*agi/c(2)
+c Form 511 packets: whoever needn't file takes the full 5%, without
+c the schedule that prorates it (2002 p. 4, 2003-15 p. 5, step 3).
+      if(nofile.and.in(law,2002,2015)) earncr=.05d0*c(59)
 c  Credit for property tax relief                                               
       pcred=0.                                                                  
 c OK total gross household income includes federal EIC                          
@@ -541,18 +547,20 @@ c that test combines nominal hy with the deflated federal EIC.
          if(wdollar(c(59)+earncr,d).eq.0d0) tested=0d0
          tested=max(rounded,tested)
 c The line sum already counts other income. Use it for line 16.
-         if(law.eq.2013.and.d(21).gt.0d0) hhy=rounded
-      elseif(law.eq.2013.and.d(21).gt.0d0) then
-c Lines 7 and 13 enter both the limit and the 1% calculation.
-         hhy=wcent(hhy+d(21),d)
-         tested=hhy
+         if(law.ge.1997.and.d(21).gt.0d0) hhy=rounded
+      elseif(law.ge.1997.and.d(21).gt.0d0) then
+c 68 O.S. 2904 counts income of every type, alimony too. It enters
+c both the limit and the 1% calculation.
+         tested=wcent(hhy+d(21),d)
+         if(int(extnd(88)).gt.0) tested=wdollar(hhy+d(21),d)
+         hhy=tested
       endif
 c Form 538-H uses property taxes paid above 1% of income.
       if(tested.le.ymax(law).and.
      &   (d(9).gt.0.or.d(10).gt.0))
      &   pcred=max(0d0,min(max(0.0d0,d51-.01*hhy),200.0d0))
 c Protect half cents in the credit after subtracting the 1%.
-      if(law.eq.2013.and.d(21).gt.0d0.and.pcred.gt.0d0)
+      if(law.ge.1997.and.d(21).gt.0d0.and.pcred.gt.0d0)
      &   pcred=min(200d0,rndup(pcred))
 c Form 538-S sales tax relief.
       scred = 0.
@@ -625,7 +633,11 @@ c Form 538-S tests gross household income before non-deferred
 c adjustments (SE tax deduction, 2020 line 10b cash charity c(235),
 c etc.). Deferred IRA/Keogh contributions stay excluded.
       adjadd=max(0d0,c(17)+c(235)-c(12)-c(14))
+c 68 O.S. 5012 counts the gross amount of every income, and the
+c form takes no negative amounts. Add back alimony paid (negative
+c nonprop), as the filing test does.
       hhy=(c(2)-mill)+bloss+adjadd+(c(84)-c(79))+d(41)
+     &   +max(0d0,-v(21))
 c Line 8 includes excluded benefits unless option 49 omits UI.
       ui=c(78)
       if((law.eq.2009.or.law.eq.2020).and.d(101).eq.law
@@ -667,7 +679,7 @@ c Both layouts, 1990 onward.
       lines(5)=ui                   ! Unemployment
       lines(6)=eic                  ! Federal and Oklahoma EIC
       lines(7)=d(41)                ! Public assistance
-      lines(9)=v(21)                ! Other income
+      lines(9)=max(0d0,v(21))       ! Alimony, other income
 c Retain loss and AGI addbacks in the business and farm balance.
       lines(10)=hhy-sum(lines(1:9))
 c Line 14 adds whole dollars in the return year. Guard half
@@ -678,6 +690,7 @@ c dollars against cancellation, including in the balance.
 
       subroutine oktax(d,c,statax,law)
       implicit double precision(a-h,o-z)
+      logical nofile
       double precision d(255),c(255),lines(10),mill
       logical isexe,agevars,depvars,ispuf
       common/comexe/isexe,agevars,depvars,ispuf
@@ -719,18 +732,113 @@ c in okincome. Line 12: business and farm. Line 13: other.
             rounded=rounded+anint(rndup(lines(i)*flate))
          enddo
       endif
+      nofile=belowlimit()
       if(law.le.2021) then
-         call oktax77(d,c,statax,law,hloss,rounded)
+         call oktax77(d,c,statax,law,hloss,rounded,nofile)
       else
-         call oktax22(d,c,statax,law,hloss,rounded)
+         call oktax22(d,c,statax,law,hloss,rounded,nofile)
       endif
       return
+      contains
+      logical function belowlimit()
+c Resident Form 511, Who Must File (1997-2000), then Charts A/B.
+c Skip the tax but keep the refund calculation.
+      double precision v(255),chart(8,20)
+      logical whole
+c IRS 1040 Charts A/B: single, joint, head, separate, extra for
+c age 65 (single/head, married), dependent floor and increment.
+c Survivor = joint less one exemption. In 2001 IRS Chart A gives
+c $2,900 for separate returns, printed as $3,800 in Form 511.
+c 1997: a dependent with interest has no extra $250.
+      data chart/
+     & 6800,12200, 8700,2650,1000, 800, 650,  0,
+     & 6950,12500, 8950,2700,1050, 850, 700,250,
+     & 7050,12700, 9100,2750,1050, 850, 700,250,
+     & 7200,12950, 9250,2800,1100, 850, 700,250,
+     & 7450,13400, 9550,2900,1100, 900, 750,250,
+     & 7700,13850, 9900,3000,1150, 900, 750,250,
+     & 7800,15600,10050,3050,1150, 950, 750,250,
+     & 7950,15900,10250,3100,1200, 950, 800,250,
+     & 8200,16400,10500,3200,1250,1000, 800,250,
+     & 8450,16900,10850,3300,1250,1000, 850,300,
+     & 8750,17500,11250,3400,1300,1050, 850,300,
+     & 8950,17900,11500,3500,1350,1050, 900,300,
+     & 9350,18700,12000,3650,1400,1100, 950,300,
+     & 9350,18700,12050,3650,1400,1100, 950,300,
+     & 9500,19000,12200,3700,1450,1150, 950,300,
+     & 9750,19500,12500,3800,1450,1150, 950,300,
+     &10000,20000,12850,3900,1500,1200,1000,350,
+     &10150,20300,13050,3950,1550,1200,1000,350,
+     &10300,20600,13250,4000,1550,1250,1050,350,
+     &10350,20700,13350,4050,1550,1250,1050,350/
+      belowlimit=.false.
+      if(int(d(101))+int(extnd(79)).gt.2025) return
+      select case(law)
+      case(1997:2016)
+         j=law-1996
+      case(2017:2025)
+         j=0
+      case default
+         return
+      end select
+c Gross before adjustments. Like the 2008 rebate, use positive
+c profits where receipts are unavailable. Don't net losses.
+      v=d
+      i49=int(extnd(49))
+      if(i49.ge.1.and.i49.le.255) v(i49)=0d0
+      if(i49.eq.17) v(216)=0d0
+      if(extnd(86).gt.0d0) v(213)=0d0
+      profit=max(0d0,v(17)-v(216))+max(0d0,v(216))
+     &      +sum(max(0d0,v([211,212,214,215])))
+      gross=cleanfagi(d,c)+c(17)-c(6)-c(8)-v(17)
+     &     -sum(v([211,212,214,215]))-min(0d0,v(21))
+     &     +profit+max(0d0,v(213))+max(0d0,c(8)-v(213))
+     &     +max(0d0,v(68))+max(0d0,v(70))
+      if(d(101).eq.2020) gross=gross+c(235)
+      if(d(101).ge.2021) gross=gross-c(226)
+      whole=int(extnd(88)).gt.0
+      total=wcent(gross,d)
+      if(whole) total=wdollar(gross,d)
+      ms=mstsurv(int(d(2)))
+      if(law.ge.2017) then
+c Oklahoma's own charts say "exceeds", regardless of age.
+         cut=filing(ms,7350.,14700.,10350.,7350.)
+         if(ms.eq.5) cut=13700d0
+         if(d(105).gt.0d0) cut=6350d0
+         belowlimit=total.le.cut
+         return
+      endif
+c IRS Chart C: Schedule SE net earnings of either spouse, or AMT.
+c Payroll tax runs before option 49. Use the remaining businesses.
+      se=.9235d0*max(0d0,v(17)-v(216)+v(211)+v(212),
+     &                   v(216)+v(214)+v(215))
+      setest=wcent(se,d)
+      if(whole) setest=wdollar(se,d)
+      if(setest.ge.400d0.or.c(70).gt.0d0) return
+      associate(a=>chart(:,j))
+      if(d(105).gt.0d0) then
+c Chart B. Positive nonprop is fellowship income. Below $400
+c net there is no SE deduction.
+         earned=v(11)+max(0d0,v(21))+profit
+         wages=wcent(earned,d)
+         if(whole) wages=wdollar(earned,d)
+         cut=max(a(7),min(a(1)-a(4),wages+a(8)))
+         belowlimit=total.le.cut+(d(9)+d(10))*a(5)
+      else
+         cut=filing(ms,a(1),a(2),a(3),a(4))
+         if(ms.eq.5) cut=cut-a(4)
+         cut=cut+d(9)*filing(ms,a(5),a(6),a(5),0.)
+         belowlimit=total.lt.cut
+      endif
+      end associate
+      end function
       end
       
-      subroutine oktax22(d,c,statax,law,hloss,rounded)
+      subroutine oktax22(d,c,statax,law,hloss,rounded,nofile)
 c 2024 xyz,ded from 
 c https://answerconnect.cch.com/standalone_document/c9ae837a5ca34049b2e1093dd6ef3f20/201-295-oklahoma-tax-commission-mef-electronic-return-filing-guide-for-software-developers 
       implicit double precision (A-H,O-Z)   
+      logical nofile
       parameter(last=2025,las=1)
       common/mrhc/mrh
       common/data51/d51
@@ -822,6 +930,7 @@ c Form 511, line 10: dependents get the full single deduction.
       endif
       taxinc = 0.                                                              
       if(c(2).gt.0) taxinc=max(0.0d0,agi-deduc-exemp)
+      if(nofile) taxinc=0d0
       if(law.le.2023) then
          if(mst.eq.1.or.mst.eq.3.or.mst.eq.6) then                                
             call look(tss,taxinc,6,n,statax,1.d0,0.d0,rt,d)
@@ -894,9 +1003,11 @@ c that test combines nominal hy with the deflated federal EIC.
          if(wdollar(c(59)+earncr,d).eq.0d0) tested=0d0
          tested=max(rounded,tested)
 c The line sum already counts other income. Use it for line 16.
-         if(law.eq.2024.and.d(21).gt.0d0) hhy=rounded
-      elseif(law.eq.2024.and.d(21).gt.0d0) then
-c Lines 7 and 13 enter both the limit and the 1% calculation.
+         if(d(21).gt.0d0.and.flate.eq.1d0) hhy=rounded
+      elseif(d(21).gt.0d0.and.flate.eq.1d0) then
+c Lines 7 and 13 enter both the limit and the 1% calculation. In
+c projected years the total mixes current and deflated dollars, so
+c other income stays out there.
          hhy=wcent(hhy+d(21),d)
          tested=hhy
       endif
@@ -905,7 +1016,7 @@ c Form 538-H uses property taxes paid above 1% of income.
      &   (d(9).gt.0.or.d(10).gt.0))
      &   pcred=max(0d0,min(max(0.0d0,d51-.01*hhy),200.0d0))
 c Protect half cents in the credit after subtracting the 1%.
-      if(law.eq.2024.and.d(21).gt.0d0.and.pcred.gt.0d0)
+      if(d(21).gt.0d0.and.flate.eq.1d0.and.pcred.gt.0d0)
      &   pcred=min(200d0,rndup(pcred))
 
 c Form 538-S sales tax relief.

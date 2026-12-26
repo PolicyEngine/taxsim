@@ -1,0 +1,1 @@
+Massachusetts from 2001: TAXSIM overstated the senior circuit breaker credit by subtracting the federal self-employment tax deduction from income and by paying claimed filers. Both fixes reduce the credit.

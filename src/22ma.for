@@ -68,11 +68,29 @@ c holiday, the special deduction from Schedule SE line 13, c(214).
       macare=max(0d0,min(d(64),cap))
       end
 
+      double precision function macbinc(d,c,base)
+c G.L. c. 62, secs. 6(k)(1) and 2(d)(1)(K). Undo the deduction
+c in federal AGI, using the federal year even with option 79.
+      implicit double precision(a-h,o-z)
+      dimension d(255),c(255)
+      logical in
+      macbinc=max(0d0,base)
+      if(d(101).lt.1990) return
+      seded=.5d0*c(175)
+c Schedule SE line 13 during the payroll tax holiday.
+      if(in(int(d(101)),2011,2012)) seded=c(214)
+      if(seded.eq.0d0) return
+c Remove the dividend marker before rounding the restored income.
+      amount=base+seded-agimill(int(d(101)))/stflate(d)
+      macbinc=max(0d0,wcent(amount,d))
+      end
+
       subroutine matax77(d,c,statax,law) 
 c 2024 guessed at xmps,xhpd,xmpo,sec,xmplim,surtax,gnx,sslim,eicr,tab89,add,txph                                 
 c nts,hymax*,
       implicit double precision (A-H,O-Z)                                       
       parameter(last=2025,las=1)
+      double precision macbinc
       common/data51/d51
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
      &earncr,credit,rt,taxbc,rebate,solcrd,ctc,gcred,amt,fedtax,
@@ -797,7 +815,9 @@ c Form 1 lines 45 and 46 are alternatives.
 
 c Circuit Breaker Credit for property tax of seniors
       cbcred = 0.d0                                                             
-      if(law.ge.2001.and.sep.eq.1.and.d(9).gt.0.d0) then                     
+c Section 6(k)(2) excludes filers claimed as dependents.
+      if(law.ge.2001.and.sep.eq.1.and.d(9).gt.0d0
+     &   .and.d(105).eq.0d0) then
          hymax = 0.d0                                                           
          if(mst.eq.1) then                                                      
            hymax = hymaxs(law)                                                  
@@ -808,7 +828,7 @@ c Circuit Breaker Credit for property tax of seniors
          endif                                                                  
 c Schedule CB uses real estate tax paid on the principal home.
          ptax = max(d51,.25d0*d(160))
-         hycb = max(0.d0,hy-blind-ageex-depex)
+         hycb = macbinc(d,c,hy-blind-ageex-depex)
          if(hycb.le.hymax) then                                                 
             cbcred = max(0.d0,ptax - .1*hycb)                                   
          endif  
@@ -858,6 +878,7 @@ c 2024 guessed at xmps,xhpd,xmpo,xmplim,eicr
 c nts,hymax*,
       implicit double precision (A-H,O-Z)                                       
       parameter(last=2025,las=1)
+      double precision macbinc
       common/data51/d51
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
      &earncr,credit,rt,taxbc,rebate,solcrd,ctc,gcred,amt,fedtax,
@@ -1290,7 +1311,8 @@ c Age 65 alone does not qualify for the line 45 care credit.
 
 c Circuit Breaker Credit for property tax of seniors
       cbcred = 0.d0                                                             
-      if(sep.eq.1.and.d(9).gt.0.d0) then                     
+c Section 6(k)(2) excludes filers claimed as dependents.
+      if(sep.eq.1.and.d(9).gt.0d0.and.d(105).eq.0d0) then
          hymax = 0.d0                                                           
          if(mst.eq.1) then                                                      
            hymax = hymaxs(law)                                                  
@@ -1301,7 +1323,7 @@ c Circuit Breaker Credit for property tax of seniors
          endif                                                                  
 c Schedule CB uses real estate tax paid on the principal home.
          ptax = max(d51,.25d0*d(160))
-         hycb = max(0.d0,hy-blind-ageex-depex)
+         hycb = macbinc(d,c,hy-blind-ageex-depex)
          if(hycb.le.hymax) then                                                 
             cbcred = max(0.d0,ptax - .1*hycb)                                   
          endif  

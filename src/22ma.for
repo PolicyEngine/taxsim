@@ -93,7 +93,7 @@ c nts,hymax*,
      & statxa,statxb,statxc,taxbin,rnt
       dimension d(255), c(255)                                          
       integer s, sep                                                            
-      logical in,netbiz
+      logical in
       double precision macare
       double precision blind, bus, ch, fica, rnt, scred, ntscr                  
       double precision ntsr, licrr,loss1,loss2                                  
@@ -324,19 +324,9 @@ c  50% rental deduction
 c provision actually starts earlier;TAXSIM var does not until 1982              
       if(law.ge.1982)bus=d(27)                                               
       bded=fica+ch+bus+d(26)+d(30)+d(62)
-c deductions are allowed against 5% income only
-c Keep the 1978 combined floor, including all of Schedule C.
-      netbiz=law.eq.1977.or.in(law,1979,1986)
-      earned=c(37)
-      if(law.eq.1978) earned=max(0d0,d(11)+schedc+d(21))
-      bdedlim=earned+d(14)+d(20)+d(72)
-      if(netbiz) bdedlim=bdedlim+max(0.d0,d(21))
-c Section 3(B)(a) takes these off all Part B income (LR 79-18).
-      if(law.le.1995.or.in(law,1999,2020))
-     &   bdedlim=max(bdedlim,binc)
-c 830 CMR 62.3.1. Rent can offset all Part B income,
-c including Schedule E profits. The floor below keeps it in B.
-      bded=min(bded,bdedlim)+rnt
+c Section 3(B)(a) and LR 79-18. Deduct from all Part B
+c income. The floor below keeps unused deductions in B.
+      bded=bded+rnt
 c Income after deductions                                                       
       tbinc1 = max(0.d0,binc - bded)
 c Income after exemptions                                                       
@@ -979,8 +969,9 @@ c  50% rental deduction
       endif
 c deductions for fica, emp bus and moving, oth adj, and alimony
       bded=fica+d(27)+d(26)+d(30)+d(62)
-c Form 1 line 14. Rent also offsets Schedule E profits in Part B.
-      bded=min(bded,c(37)+d(14)+d(20)+d(72)+d(82))+rnt
+c Form 1 lines 10-17. Apply deductions after netting Part B,
+c including Schedule E. Only unused exemptions carry over here.
+      bded=bded+rnt
 c Income after deductions                                                       
       tbinc1 = max(0.d0,binc - bded)
 

@@ -20,7 +20,7 @@
       dimension tabend(5,2003:2020),top98(3),tax98(0:42,3)
       dimension aif92(1992:2016),pcr(1987:2022),pcrcg(1999:last)                
       integer sep
-      logical spec65,giveup,widow,older,nonp
+      logical spec65,giveup,widow,older,nonp,aritem
       dimension pay(2),tot(2)
       logical isexe,agevars,depvars,ispuf
       common/comexe/isexe,agevars,depvars,ispuf
@@ -245,7 +245,7 @@ c and no text on that or on a second exemption was read, and
 c surviving spouses through 2002, since no table naming them was read
 c for those years. Through 1997 the standard trial of a federal
 c nonitemizer with expenses keeps the older result too, and from
-c 1987 a separate trial (slot 254) itemizes. So do couples with
+c 1987 separate trials (slot 254) itemize. So do couples with
 c taxed unemployment pay in 2018-19 and no sui column: TAXSIM splits
 c it in halves, and whether it is the primary's is open (#518). The
 c household's ui, above pui plus sui, is no spouse's either. So do
@@ -271,6 +271,8 @@ c marginal pass agree.
       if(mst.eq.2.and.in(law,1998,2002).and.other.ne.0d0) older=.true.
       nonp=other.ne.0d0
       if((giveup.or.lone.gt.0).and.older) return
+c The trials that itemize for Arkansas whatever the amount.
+      aritem=in(law,1987,1997).and.d(254).eq.1d0
       ided = int(d(4))                                                       
 c A rejected federal request must not force the itemizer rate
 c table when Arkansas actually uses its standard deduction.
@@ -387,8 +389,8 @@ c non-itemizer charitable contribution
       if(law.ge.1983.and.law.le.1986)stded=stded+c(81)                     
       xitded = max(0.0d0,c(30)-d(50))                                   
 c In 1982-86 law79 keeps nonitemizers' gifts outside c(30).
-      if(d(254).eq.1d0.and.law.le.2017.and.in(int(d(101)),1982,1986))
-     &   xitded=xitded+giftded(d,c)
+      if(d(254).eq.1d0.and.c(26).eq.0d0.and.law.le.2017.and.
+     &   in(int(d(101)),1982,1986)) xitded=xitded+giftded(d,c)
 c Arkansas has not conformed to certain provisions in TCJA                      
       if(law.ge.2018) then                                                      
         agix = max(0.d0,agi)                                                    
@@ -409,13 +411,13 @@ c AR doesn't have 1/3 and 2/3 decreasing of "reduce" in 2006-2008
       if(ided.eq.-2.and.d(254).eq.0.and..not.in(law,2008,2009))
      &   xitded=0
 c Act 124 of 1951 gave the choice, and no act of 1987-97 sets a
-c least amount for items. So the separate trial itemizes any, and
-c tcalc keeps it only if the tax falls. The standard tables have
+c least amount for items. So the slot 254 trials itemize any, and
+c tcalc keeps one only if the tax falls. The standard tables have
 c the deduction built in, at most $1,000 or $500 on a separate
 c return, less than stded for all but singles. Without a cent of
 c items there is nothing to try.
       floorar=stded
-      if(in(law,1987,1997).and.d(254).eq.1d0) then
+      if(aritem) then
          floorar=0d0
          if(wcent(xitded,d).le.0d0) xitded=0d0
       endif
@@ -433,6 +435,20 @@ c each spouse's pension less exemption.
             if(uisplit.and.in(law,2018,2019)) then
                earnh=earnh+d(82)-d(180)
                earnw=earnw+d(180)
+            endif
+c The trials follow the same rule before 1998. The one exemption
+c goes with the pension. Other results of those years still halve
+c both, so a trial counts only if it lowers the tax.
+         elseif(aritem) then
+            earnh=earnh+d(17)-d(216)
+            earnw=earnw+d(216)
+            if(pnsion.gt.0d0) then
+               exempt=penexc
+               if(law.le.1988) exempt=min(pendis,6000d0)
+               taxed=1d0-min(exempt,pnsion)/pnsion
+               call penalloc(d,pnsion,55,pent,pens)
+               earnh=earnh+taxed*pent
+               earnw=earnw+taxed*pens
             endif
          endif
          share=agi-earnh-earnw
@@ -479,9 +495,18 @@ c For taxpayers who take standard deductions before 1998
         else                          
 c For taxpayers who take itemized deductions before 1998                        
           call look(tab,taxinc,6,n,statax,1.0d0,0.0d0,rt,d)                  
+c Act 882 of 1991: the 6% ceiling is for a net capital gain, so a
+c long-term gain less a short-term loss (IRC 1222(11)). The trials
+c apply it to each column, as in 1998 below.
+          cg98=0d0
+          if(aritem.and.law.ge.1991)
+     &       cg98=max(0d0,min(capgn,d(70),d(70)+d(68)))
+          statax=statax-.01d0*min(cg98,max(0d0,taxinc-25000d0))
           if(mst.eq.2.and.agi.gt.0) then                                        
            call look(tab,taxinh,6,n,stath,1.0d0,0.0d0,rth,d)
            call look(tab,taxinw,6,n,statw,1.0d0,0.0d0,rtw,d)
+           stath=stath-.01d0*min(.5d0*cg98,max(0d0,taxinh-25000d0))
+           statw=statw-.01d0*min(.5d0*cg98,max(0d0,taxinw-25000d0))
            call pickrt(rt,rth,rtw,statax,stath+statw)
            statax = min(statax,stath+statw)                                     
           endif                                                                 
@@ -1480,11 +1505,10 @@ c The end of the table is tested in cents above: 1d20 is over it.
          statax=tax98(irow,isize)
       endif
 c Act 785 of 1993, sec. 6 closes the table to users of the $6,000
-c exemption. The act also bars filers who itemize, so the separate
-c trial can't use it, and a filer who takes the table gives up his
+c exemption. The act also bars filers who itemize, so the slot 254
+c trials can't use it, and a filer who takes the table gives up his
 c items. From 1998 a filer may do so too.
-      if(in(law,1993,1997).and.d(254).eq.1d0.and.
-     &   xitded.gt.0d0) statax=1d20
+      if(aritem.and.law.ge.1993.and.xitded.gt.0d0) statax=1d20
       if(law.ge.1993.and.penexc.gt.0d0.and..not.older) statax=1d20
 c Income from all sources, taxed or not, must fall within the
 c table (Ark. Code 26-51-301(g)).
@@ -1510,7 +1534,9 @@ c The table wins, so the working taxpayer credit isn't used.
          used=0d0
       endif
 c Arkansas Capital Gains and Losses Adjustment AR1000DGW                        
-      if(law.le.1997.and.law.ge.1991.and.taxinc.gt.25000) statax =              
+c The slot 254 trials applied their ceiling above.
+      if(law.le.1997.and.law.ge.1991.and.taxinc.gt.25000.and.
+     &   .not.aritem) statax=
      & statax -  .01*min(taxinc-25000,15000.0d0,max(0.0d0,capgn))
       taxbc=statax+used
 

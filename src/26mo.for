@@ -452,8 +452,9 @@ c instructions, page 18), less the net capital gain of federal line
 c 7a (MO-A, line 18; RSMo 143.121.3(14)).
 c Line 2: Social Security that federal AGI leaves out.
 c Line 6: transfers. Option 49 at 41 leaves them out.
-c Line 7: the net capital loss, which 135.010(5)(d) does not let
-c lower income. The part that only took federal AGI below zero
+c Line 7: add back capital and other nonbusiness losses under
+c 135.010(5)(d). Treat otherprop as nonbusiness unless option 49
+c omits it or 86 replaces Schedule E. Any loss below zero AGI
 c stays out, because line 1 already ignores it.
 c The form is in whole dollars, so option 88 rounds each line.
       implicit double precision(a-h,o-z)
@@ -463,6 +464,8 @@ c The form is in whole dollars, so option 88 rounds each line.
       fagi=c(2)-d(22)-agimill(int(d(101)))
       gain=max(0d0,c(6))
       closs=max(0d0,-c(6))
+      if(int(extnd(49)).ne.79.and.extnd(86).le.0d0)
+     &   closs=closs+max(0d0,-d(79))
       below=max(0d0,-fagi)
       aid=d(41)
       if(int(extnd(49)).eq.41) aid=0d0

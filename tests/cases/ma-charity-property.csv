@@ -1,0 +1,14 @@
+taxsimid,year,state,mstat,page,pensions,otherprop,charcash,idtl
+# otherprop holds rents and royalties, which gifts can reduce, and
+# nonqualified dividends, which they can't (G.L. c. 62 s. 3(B)). The
+# input doesn't tell them apart, so gifts reduce no otherprop.
+# 1: 60000 - 4400 = 55600 at 5%.
+1,2024,22,1,40,0,60000,30000,2
+# 2: the gift takes the pension of 10000 to zero, leaving 55600.
+2,2024,22,1,40,10000,60000,30000,2
+# 3: 45000 - 3000 - 4400 = 37600.
+3,2024,22,1,40,40000,5000,3000,2
+# 4: separate. 10000 - 5600 - 4400 + 60000 = 60000.
+4,2024,22,6,40,10000,60000,30000,2
+# 5: a loss of 5000. 35000 - 3000 - 4400 = 27600.
+5,2024,22,1,40,40000,-5000,3000,2

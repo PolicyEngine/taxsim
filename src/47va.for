@@ -685,7 +685,7 @@ c Two-earner deduction is an addition to federal AGI.
       iages=d(206)            
       ageclaim=law.le.1989.and.(iaget.ge.62.or.
      &   (mst.eq.2.and.iages.ge.62))
-      if(law.eq.1989.or.ageclaim) then
+      if(law.le.1999) then
 c nlaw restores the input removed by option 49. Use the same
 c mask for the income calculation and its scale.
         i49=mask
@@ -944,13 +944,14 @@ c Each election adds its own subtraction to this scale.
       tab(1,3)=most(law)
       agiw=0d0
       splitamt=0d0
-      if(law.eq.1989.or.ageclaim) then
+      if(law.le.1999) then
          if(mst.eq.2.and.agi.gt.0d0) then
-c 58.1-324 C 1. Each spouse's tax caps their credit, so
-c put their own wages, allowed business income and SE tax
-c deduction in that column. Option 49 restores the input.
-            agiw=.5d0*(agi-d(11))+d(86)
-            if(i49.eq.11) agiw=.5d0*agi
+c 58.1-324 C 1. Split before individual age deductions. Move
+c each owner's earnings and losses to their column, respecting
+c the option 49 mask. Half the remainder stays with each spouse.
+            total=agi+elder
+            agiw=.5d0*(total-d(11))+d(86)
+            if(i49.eq.11) agiw=.5d0*total
             bush=0d0
             busw=0d0
             if(i49.ne.17) then
@@ -994,7 +995,9 @@ c so disallowed amounts never enter splitamt.
             agiw=agiw+.5d0*(busw-bush)
 c IRC 164(f) (1990+): put each spouse's deductible SE tax
 c in the same column as their profit.
-            if(iyear.ge.1990.and.extnd(87).le.0d0) then
+c Virginia restored the deduction to income in 1990-93.
+            if(iyear.ge.1990.and.extnd(87).le.0d0.and.
+     &         .not.in(law,1990,1993)) then
                sedh=.5d0*c(209)
                sedw=.5d0*c(210)
                if(in(iyear,2011,2012)) then
@@ -1009,7 +1012,8 @@ c in the same column as their profit.
 c 23 VAC 10-110-170 B 2. AGI splits taxable UI equally.
 c Move half the difference to put it in the recipients' columns.
 c c(78) is zero for fully excluded UI, including option 49=82.
-            if(c(78).gt.0d0.and.d(82).gt.0d0) then
+            if((ageclaim.or.law.eq.1989).and.
+     &         c(78).gt.0d0.and.d(82).gt.0d0) then
                uidiff=d(180)-x(35)
                if(iyear.eq.2009.or.iyear.eq.2020) then
 c Split the unassigned gross benefits before applying IRC 85
@@ -1079,9 +1083,7 @@ c Before 1987 the separate test needs the absent spouse's income.
 c Separate computations on one return (58.1-324 C 3-5).
 c Share deductions by income. Keep personal and age exemptions
 c with each spouse and assign dependents to the primary filer.
-            total=agi+elder
             if(.not.ageclaim) then
-               agiw=d(86)+.5d0*(total-d(11))
 c 23 VAC 10-110-170 B 2. Keep taxable UI with the recipient.
                if(c(78).gt.0d0.and.d(82).gt.0d0.and.uisplit) then
                   uidiff=(2d0*d(180)-d(82))*(c(78)/d(82))

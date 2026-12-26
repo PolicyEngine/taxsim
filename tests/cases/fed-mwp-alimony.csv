@@ -1,6 +1,6 @@
 taxsimid,year,state,mstat,page,sage,depx,pwages,swages,psemp,nonprop,gssi,opt1,opt1v,idtl
-# IRC 36A, Schedule M. Only work counts. All filers here owe no
-# regular tax and are too old for the childless EIC.
+# IRC 36A, Schedule M. Only work counts. The filers in rows 1 to 7
+# owe no regular tax and are too old for the childless EIC.
 # https://www.irs.gov/pub/irs-prior/f1040sm--2010.pdf
 # Alimony alone earns zero. With $3,000 wages, .062 x 3,000 = $186.
 1,2010,0,1,68,0,0,0,0,0,3000,12000,0,0,2

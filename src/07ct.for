@@ -114,6 +114,28 @@ c Lines 14-21. Compare the lesser tax to CT-1040 line 6.
       endif
       end
 
+c The most that rounding each line of the federal return and of
+c CT-1040 to whole dollars can add to Connecticut AGI.
+      double precision function ctlines(d,c,ssb,pension,law)
+      implicit double precision(a-h,o-z)
+      common /psubr/ dummy(13),extnd(0:100)
+      dimension d(255),c(255)
+      integer item(14)
+      data item/11,12,14,19,20,21,23,41,68,70,72,79,82,213/
+      ctlines=0d0
+c Projected years are in dollars of another year.
+      if(int(d(101))+int(extnd(79)).gt.law) return
+      do i=1,14
+         x=d(item(i))
+         ctlines=ctlines+max(0d0,anint(x)-x)
+      enddo
+      ctlines=ctlines+max(0d0,anint(c(79))-c(79))
+     &   +max(0d0,ssb-anint(ssb))+max(0d0,pension-anint(pension))
+c Profit and half of the tax on it are two lines.
+      if(d(17).ne.0d0.or.any(d(211:212).ne.0d0).or.
+     &   any(d(214:216).ne.0d0)) ctlines=ctlines+1d0
+      end
+
       subroutine cttax24(d,c,statax,law)
 c sources:
 c https://taxsim.nber.org/historical_state_tax_forms/CT/2024/2024-R-0130.pdf
@@ -325,9 +347,11 @@ c Personal Exemption Phaseout starts at twice max exemption
       row=max(0d0,excpe/1000d0)
       if(int(extnd(88)).eq.1.or.mst1.eq.3) then
          row=ceil(row) 
-      elseif(anint(ptcagi).le.spo) then
+      elseif(anint(ptcagi).le.spo.and.
+     &   ptcagi+ctlines(d,c,ff,pended,law).lt.spo+1d0-1d-6) then
 c Keep the full exemption through the last whole dollar of Table A
-c before applying the half step inside the phase-out.
+c before applying the half step inside the phase-out. If rounding
+c the lines one by one could pass the limit, keep the half step.
          row=0d0
       else
          row=row+.5d0

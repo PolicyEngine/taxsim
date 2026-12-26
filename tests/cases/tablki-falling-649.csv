@@ -31,7 +31,7 @@ taxsimid,year,state,mstat,page,sage,depx,age1,age2,pwages,swages,pensions,childc
 # CT 2025 pension subtraction (Conn. Gen. Stat. 12-701(a)(20)(B), CT-1040
 # instructions p. 25), single: 100% under $75,000, 85% to $77,499, 70%
 # to $79,999, 55% to $82,499. 8 is below the table. 9-10 have CT AGI (v32) of $29,160 / $36,450
-# and $34,440 / $36,900, and tax of $348.25 / $927.23 and $762.39 / $945.45.
+# and $34,440 / $36,900, and tax of $329.12 / $927.23 and $762.39 / $945.45.
 8,2025,7,1,70,0,0,0,0,0,0,74999,0,2,0,0
 108,2025,7,1,70,0,0,0,0,0,0,74999,0,2,88,1
 9,2025,7,1,70,0,0,0,0,0,0,81000,0,2,0,0

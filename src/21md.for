@@ -469,11 +469,12 @@ c Option 86 supplies Schedule E as a total, in c(8).
          uit=uit-addback*blosst
          uis=uis-addback*blosss
       endif
-c Option 87 leaves the deduction for self-employment tax out of
-c c(2), except in 2011 and 2012 (law87) and from 2024 (law24).
-c Cancel each spouse's half of the tax in splitagi.
-      if(extnd(87).gt.0d0.and.iyr.ge.1990.and.iyr.le.2023.and.
-     &   iyr.ne.2011.and.iyr.ne.2012) then
+c Before 1990 c(2) has no deduction for self-employment tax (IRC
+c 164(f)). Option 87 leaves it out later too, except in 2011 and
+c 2012 (law87) and from 2024 (law24). Cancel each spouse's half
+c of the tax in splitagi.
+      if(iyr.lt.1990.or.(extnd(87).gt.0d0.and.iyr.le.2023.and.
+     &   iyr.ne.2011.and.iyr.ne.2012)) then
          uit=uit-c(209)/2
          uis=uis-c(210)/2
       endif

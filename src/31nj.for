@@ -257,16 +257,21 @@ c the income of the spouse who is 62 or older.
      &      min(d(205),d(206)).lt.62d0
 c Such a couple rounds all lines or none (instructions, p. 4).
          whole=split.and.int(extnd(88)).gt.0
-c Include the last cent of each band. Keep the default slope.
-         bandagi=bandtop(agi,agi,penpoa(1,3,ipo),
-     &      merge(1d0,.01d0,whole),d)
-c Start the slide only above the last cent of the full exclusion.
-         if(wcent(agi,d).le.100000d0) bandagi=min(bandagi,100000d0)
-         frac=tablki(penpoa(1,1,ipo),4,bandagi,d)
+c The share falls in steps, and each band includes its last cent
+c (last dollar for a couple that rounds). It isn't smoothed.
+         if(int(extnd(88)).gt.0) then
+            bandagi=bandtop(agi,agi,penpoa(1,3,ipo),
+     &         merge(1d0,.01d0,whole),d)
+         else
+            bandagi=wcent(agi,d)-.005001d0
+         endif
+         do ib=1,3
+            if(bandagi.lt.penpoa(1,ib,ipo)) exit
+         enddo
+         frac=penpoa(2,ib,ipo)
          retmax=75000
          if(d(2).eq.2..or.sep.eq.2) retmax=100000/sep
 c Worksheet D line 1: the cap up to $100,000, else frac of line 27.
-c Only the smoothed default share can pass the cap.
          x1=min(frac*agi,retmax)
          if(frac.ge.1d0) x1=retmax
 c With option 88 the form takes it from line 27 in dollars.

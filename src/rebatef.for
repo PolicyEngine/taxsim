@@ -59,9 +59,12 @@ c 500, up to a cap. Work that return out by its own year's law,
 c with the deduction that costs less in all. Liability years are
 c 2020, 2021, 2023 and 2024, paid two years later or, with option
 c 27=1, booked with the second return that the law requires.
+c The year comes from the return and option 79. statax doesn't take
+c Georgia's law from option 21, so the refund doesn't either.
+         lawst=int(d(101))+int(extnd(79))
          iy=0
          do k=2022,2026
-            if(k.ne.2024.and.rebatef(1d0,law,k-1,k).gt.0d0) iy=k-2
+            if(k.ne.2024.and.rebatef(1d0,lawst,k-1,k).gt.0d0) iy=k-2
          enddo
          i51=int(extnd(51))
          if(iy.eq.0.or.i51.eq.4) return

@@ -18,8 +18,8 @@ taxsimid,year,state,mstat,page,sage,depx,age1,pwages,swages,dividends,pensions,p
 2,1987,4,1,40,0,0,0,19200,0,0,0,1600,0,2,0,0
 3,1987,4,1,40,0,0,0,19200,0,0,0,1675.12,0,2,0,0
 4,1987,4,1,40,0,0,0,19200,0,0,0,1675.13,0,2,0,0
-# 5-9: 1080 + .07*(8000 - property tax) - 20 gives 1550.07, 1550.0007,
-# 1550.00, 1549.9993 and 1549.93, with no step at the $1,000 cap.
+# 5-9: The $1,000 standard deduction gives 1080 + .07*7000 - 20 = 1550 up to
+# items of 1000 (5-7). Items over it give 1549.9993 and 1549.93.
 5,1993,4,1,40,0,0,0,33000,0,0,0,999,0,2,51,1
 6,1993,4,1,40,0,0,0,33000,0,0,0,999.99,0,2,51,1
 7,1993,4,1,40,0,0,0,33000,0,0,0,1000,0,2,51,1
@@ -31,11 +31,9 @@ taxsimid,year,state,mstat,page,sage,depx,age1,pwages,swages,dividends,pensions,p
 10,1989,4,8,40,0,0,0,37500,0,0,0,1000,0,2,0,0
 11,1998,4,1,40,0,0,0,33000,0,0,0,1950,0,2,79,-1
 12,1997,4,1,40,0,0,0,33000,0,0,0,1950,0,2,51,1
-# 13-15: The two trials meet. TAXSIM's standard table gives 1017.50 +
-# .07*8000 - 20 = 1557.50, items 1620 - .07*property tax: 1557.56,
-# then 1557.49 and 1557.42. The $1,000 standard deduction itself
-# would give 1550.00 on all three (Act 124 of 1951: 10% up to $1,000,
-# or $500 on a married individual's separate return).
+# 13-15: Items under $1,000 change nothing: 1550 on all three (Act 124 of
+# 1951: 10% up to $1,000, or $500 on a married individual's separate
+# return).
 13,1993,4,1,40,0,0,0,33000,0,0,0,892,0,2,51,1
 14,1993,4,1,40,0,0,0,33000,0,0,0,893,0,2,51,1
 15,1993,4,1,40,0,0,0,33000,0,0,0,894,0,2,51,1

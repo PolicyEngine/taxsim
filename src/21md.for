@@ -368,7 +368,7 @@ c apply the filing test before computing nonrefundable credits.
       subroutine mdworksheets(d,c,law,sub,taxbc,eicno,eicref,ptcr)
       implicit double precision(a-h,o-z)
       dimension d(255),c(255)
-      logical mdmustfile,uisplit
+      logical mdmustfile,uisplit,same
       double precision mdbump,mdflate,fd(255)
       common/uisplitc/uisplit
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
@@ -487,7 +487,15 @@ c of the tax in splitagi.
       endif
 c The taxable benefit in c(2) cancels in full, including any
 c phase-in from the dividend. Remove just the dividend itself.
-      call splitagi(fed-mdbump(d),uit,uis,fd,c,h,w)
+c The spouses share it if the return has no Social Security, pension
+c or care expenses and nothing above tells their amounts apart. Then
+c a subtraction below its limit takes half of it off, and it decides
+c fewer cents of the tax.
+      bump=mdbump(d)
+      same=all(fd.eq.d).and.abs(uit-puiex-uis+suiex).lt..005d0
+      if(same.and.d(91).eq.0d0.and.pt+ps+care.eq.0d0.and.
+     &   d(20).eq.0d0.and.d(72).eq.0d0) bump=0d0
+      call splitagi(fed-bump,uit,uis,fd,c,h,w)
       call penalloc(d,c(79),55,ht,wt)
 c A spouse owns at least the pension excluded on Worksheet 13A
 c (Tax-General 10-209(b)). Move what splitagi's share lacks.
@@ -797,8 +805,16 @@ c federal reduction to apportion the income tax on line 17b.
                excess=max(0d0,base14-178150d0/sep)
                tentative=c(30)-min(.03d0*excess,.8d0*c(35))
                addback=max(0d0,feditems-tentative)
-               if(xitded-addback.gt.stded) then
-                  agi=agi+addback
+c Worksheet 13D line 2 counts the addition in the spouses' income.
+c TAXSIM doesn't know whose deductions they are: half each.
+               gain=0d0
+               if(mst.eq.2.and.addback.gt.0d0) then
+                  call mdtwo(d,c,uided-addback,puiex,suiex,chexp,
+     &                       subt,subs,both)
+                  gain=min(1200d0,both)-twoear
+               endif
+               if(xitded-addback+gain.gt.stded) then
+                  agi=agi+addback-gain
                else
                   xitded=0d0
                endif

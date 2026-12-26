@@ -1,1 +1,1 @@
-Federal 1979–86: restore the earned income credit for joint filers, surviving spouses and heads of household whose only qualifying children are 19 or older and at least 15 years younger than a filer.
+Federal 1979–86: restore the earned income credit for joint filers, surviving spouses and heads of household whose only qualifying child is 19 to 24 and at least 15 years younger than a filer. TAXSIM takes such a dependent to be a son or daughter who lives at home. If that isn't so, the credit of up to $550 a year is wrong.

@@ -43,7 +43,7 @@ For example, [case 8](../tests/cases/ri-social-security.csv) has federal AGI
 of $104,210 in 2024. That clears the separate-filer test by $15. Subtract
 $17,000 of taxable benefits, the $10,575 separate standard deduction and one
 $4,950 exemption. The [2024 rate schedule and worksheets, p. 1][rate24]
-give $71,685 × 3.75% = $2,688.19.
+give $71,685 × 3.75% = $2,688.19. The printed table, which option 88 uses, gives $2,688.
 
 [rate24]: https://tax.ri.gov/sites/g/files/xkgbur541/files/2024-12/2024%20Tax%20Rate%20and%20Worksheets.pdf
 [16]: https://tax.ri.gov/sites/g/files/xkgbur541/files/forms/2016/Income/Social-Security-Worksheet_11142016_b.pdf

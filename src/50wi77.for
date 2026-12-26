@@ -16,7 +16,8 @@
       common/amtsepa/amtadd
       double precision rise94(3),fall94(3)
       double precision hc(255),pay(255)
-      logical recalcse,dup89,roundh,wihage,wiretlow
+      logical recalcse,dup89,roundh,wihage,wiretlow,cuthold
+      common/wicut/cuthold
       double precision hd(255),htol,ptol,stol,seded(2)
       parameter (errfac=64.d0*epsilon(1.d0))
       dimension d(255),c(255)                                           
@@ -735,8 +736,9 @@ c to covered items. Medical and investment interest are exempt.
 c Wisconsin Tax Appeals Commission, 15-I-023, May 10, 2016
 c (Tax Bulletin 194): federal AMT filers keep the full amount.
 c Tax Bulletin 205 applies the same test to 2015 regular tax.
+c tcalc2 sets cuthold to try the cut where the AMT comes and goes.
       if(in(law,2013,2017).and.c(35).gt.0d0.and.
-     &   c(70).le.0d0) then
+     &   (c(70).le.0d0.or.cuthold)) then
          covered=contr+d(56)-d(168)
          xitded=xitded-covered*c(34)/c(35)
       endif

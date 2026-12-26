@@ -18,8 +18,11 @@ each one rested on the tax of the year before. They don't enter the choice
 between itemizing and the standard deduction: `tcalc.for` subtracts them
 from net tax once, after that choice. A payment that `priorrebate` works
 out from the earlier return (CA, GA, MD, NJ, NM, SC) is the same with
-either deduction, so it can't change the choice. Every other state's
-payment still counts in the combined tax that TAXSIM compares.
+either deduction, so it can't change the choice. Some Georgia couples are
+the exception. If their retirement income exclusion depends on which spouse
+owns the income, each deduction has its own refund, limited by this year's
+line 16, and the refund can decide the choice. Every other state's payment
+still counts in the combined tax that TAXSIM compares.
 
 ## Separate payments (class A)
 
@@ -35,7 +38,7 @@ prior-year liability.
 | CO | 2021 → 2022 | [SB 22-233 §2](https://leg.colorado.gov/bill_files/101940/download#page=3) authorized separate Colorado Cash Back warrants. [DR 1702](https://tax.colorado.gov/sites/tax/files/documents/DR%201702_2022.pdf) distinguishes this payment from the regular sales tax refund on [DR 0104](https://tax.colorado.gov/sites/default/files/documents/DR_0104_2022.pdf). |
 | CT | 2021 → 2022 | The [Child Tax Rebate, PA 22-118 §411](https://www.cga.ct.gov/2022/act/Pa/pdf/2022PA-00118-R00HB-05506-PA.pdf#page=548) required a [separate application](https://portal.ct.gov/-/media/drs/publications/tssb/2022/tssb-2022-5.pdf). |
 | DE | 2020 → 2022 | [HB 360 §1](https://www.legis.delaware.gov/SessionLaws/Chapter/GetPdfDocument?fileAttachmentId=510752#page=2) calls the relief rebate a retroactive credit but directs a separate payment independent of [PIT-RES liability](https://revenuefiles.delaware.gov/2022/PIT-RES_TY22_2022-01_PaperInteractive.pdf#page=2). |
-| GA | 2021 → 2022, 2022 → 2023, 2024 → 2025, 2025 → 2026 | The state automatically refunds earlier [Form 500](https://dor.georgia.gov/2025-hb-1000-surplus-tax-refund-faqs) liability under [HB 1302](https://gov.georgia.gov/document/2022-signed-legislation/hb-1302/download), [HB 162](https://gov.georgia.gov/document/2023-signed-legislation/hb-162/download), [HB 112](https://gov.georgia.gov/document/2025-signed-legislation/hb-112/download) and [HB 1000](https://gov.georgia.gov/document/2026-signed-legislation/hb-1000/download). Each act caps the refund at line 16 of the return for the year before (2020, 2021, 2023 and 2024). `priorrebate` works that line out from the supplied household under that year's law. |
+| GA | 2021 → 2022, 2022 → 2023, 2024 → 2025, 2025 → 2026 | The state automatically refunds earlier [Form 500](https://dor.georgia.gov/2025-hb-1000-surplus-tax-refund-faqs) liability under [HB 1302](https://gov.georgia.gov/document/2022-signed-legislation/hb-1302/download), [HB 162](https://gov.georgia.gov/document/2023-signed-legislation/hb-162/download), [HB 112](https://gov.georgia.gov/document/2025-signed-legislation/hb-112/download) and [HB 1000](https://gov.georgia.gov/document/2026-signed-legislation/hb-1000/download). Each act caps the refund at line 16 of the return for the year before (2020, 2021, 2023 and 2024). `priorrebate` works that line out from the supplied household under that year's law. A joint return with a spouse of 62 or older whose exclusion depends on which spouse owns the pensions, investments and other income uses this year's line 16. |
 | HI | 2021 → 2022 | [Act 115 §3](https://data.capitol.hawaii.gov/sessions/sessionlaws/Years/SLH2022/SLH2022_Act115.pdf#page=2) bars applying this [general refund](https://tax.hawaii.gov/act-115-ref/) against tax liability. |
 | ID | 2020 → 2021, 2021 → 2022 | [§63-3024B(2)–(4)](https://legislature.idaho.gov/statutesrules/idstat/Title63/T63CH30/SECT63-3024B/) requires 2019 and 2020 returns for the 2021 payment. Both 2022 payments require 2020 and 2021 returns, including the [special session rebate](https://legislature.idaho.gov/wp-content/uploads/sessioninfo/2022extra1/legislation/H0001.pdf#page=3). Eligibility mode uses the later return. TAXSIM approximates line 20 of the earlier Form 40 with current income tax before credits. |
 | IL | 2021 → 2022 | [PA 102-0700 §§208.5, 212.1](https://www.ilga.gov/ftp/Public%20Acts/102/102-0700.htm) pays individual and [residential property rebates](https://taxarchive.illinois.gov/content/dam/soi/en/web/taxarchive/forms/income-tax/2022/individual/il-1040-ptr-instr.pdf) separately. The regular Schedule ICR credit still reduces tax. |

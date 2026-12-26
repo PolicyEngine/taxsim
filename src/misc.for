@@ -1084,6 +1084,7 @@ c income when a state reruns the federal calculation.
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)                      
       dimension d(255)                                         
       
+      logical claimedqc
       double precision modagi
       namelist/eiccrnml/m,rtbs,rtlw,ym,crm,am,eicpo,
      &  disqy,modagi,earny,peic,reic,earncr
@@ -1168,11 +1169,8 @@ c household returns qualified. Dependent returns remain single.
      &   mstat.ne.4.and.mstat.ne.7) inelig=1
       if(law.le.1993.and.ieic.eq.0) inelig=1
       if(d(202).lt.0.or.d(197).lt.0.) inelig=1
-c Under 32(c)(1)(A)-(B), a dependent with an EIC child is barred
-c only if also a qualifying child. As in numlt(19,d), assume no
-c student or disability exception without those inputs.
       if(d(105).gt.0.and.law.ge.1991) then
-         if(ieic.eq.0.or.d(205).lt.19d0) inelig=1
+         if(ieic.eq.0.or.claimedqc(d,c,flate)) inelig=1
       endif
 c The 32(d)(2) exception requires a qualifying child and proof
 c of separation, which TAXSIM cannot establish.
@@ -1227,6 +1225,57 @@ c age eligibility
       if(int(extnd(30)).eq.160) write(*,eiccrnml)
       return                                                                    
       end                                                                       
+      logical function claimedqc(d,c,flate)
+c Can this claimed filer only be the qualifying child of someone
+c else? IRC 32(c)(1)(B) then denies the EIC. Yes under age 19.
+c Yes too at the gross income limit for a qualifying relative
+c (152(d)). Before 2005 parents could claim a student under 24 at
+c any income, also one with a home of his own, who can get the EIC
+c (32(c)(3)(A)(ii)). We can't see student status or the home, so
+c ages 19-23 pass then. Below the limit we lack student and
+c disability information. State routines share this test. Flate
+c turns their projected dollars into those of the return.
+      implicit double precision (A-H,O-Z)
+      logical in
+      dimension d(255),c(255),v(255),qrtest(2018:2025)
+      common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
+     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
+      data qrtest/4150,4200,4300,4300,4400,4700,5050,5200/
+      claimedqc=.false.
+      if(d(105).le.0d0) return
+      claimedqc=d(205).lt.19d0
+c Use the return year even when a state reruns an older EIC.
+      iyr=int(d(101))
+      if(claimedqc.or..not.in(iyr,1991,2025)) return
+      if(iyr.lt.2005.and.d(205).lt.24d0) return
+      limit=exem(iyr)
+      if(iyr.ge.2018) limit=qrtest(iyr)
+c Option 49 may have restored its omitted input for the state.
+      v=d
+      i49=int(extnd(49))
+      if(in(i49,1,255)) v(i49)=0d0
+      if(i49.eq.17) v(216)=0d0
+      v(12)=v(12)-eicdiv()/flate
+c Take the CSV reader's dividend marker out of taxable benefits.
+      off=agimill(iyr)/flate
+      benefit=c(79)+(fagiless(d,c,flate,off)-(c(2)-off))
+c Add taxable unemployment and benefits before adjustments.
+c Count positive gains and profits separately. TAXSIM lacks
+c gross receipts. Option 86 gives only a Schedule E total.
+      gross=max(0d0,v(11))+max(0d0,v(12))+max(0d0,v(14))
+     &     +sum(max(0d0,v(18:24)))+max(0d0,c(78))+max(0d0,benefit)
+     &     +max(0d0,v(68))+max(0d0,v(70))+max(0d0,v(72))
+     &     +max(0d0,v(224))+max(0d0,v(17)-v(216))
+     &     +max(0d0,v(216))+sum(max(0d0,v(211:212)))
+     &     +sum(max(0d0,v(214:215)))
+      if(extnd(86).gt.0d0) then
+         gross=gross+max(0d0,c(8))
+      else
+         gross=gross+sum(max(0d0,v(73:79)))+max(0d0,v(213))
+      endif
+      claimedqc=anint(100d0*rndup(gross*flate)).ge.100d0*limit
+      end
+
       double precision function eicdiv()
 c taxsim.for adds a mill to d(12) unless PUF or option 49 removes
 c that input from the federal calculation in nlaw.

@@ -15,6 +15,8 @@ c
       common/idworksheet/depearn,idyears
       logical isexe,agevars,depvars,ispuf
       common/comexe/isexe,agevars,depvars,ispuf
+      common/xcom/x(55)
+      double precision filerage
       dimension ebs(1977:1981),ebm(1977:1981),ebh(1977:1981),                   
      & ebsep(1977:1981)                                                         
       dimension eas(1977:1981),eam(1977:1981),eah(1977:1981),                   
@@ -1135,7 +1137,19 @@ c IRC 43(c)(1), later 32(c)(1), requires a child. Test eligibility
 c before taking the right-hand slope at zero net earnings.
         eicok=sepret.ne.2.and.d(8).ne.0.and.d(105).le.0.and.
      &        d(202).ge.0.and.d(197).ge.0
-        if((agevars.or.depvars).and.d(225).eq.0d0) eicok=.false.
+        if((agevars.or.depvars).and.d(225).eq.0d0) then
+c PL 95-600 sec. 104(e): no child age limit from 1979.
+c Estimate the relationship by a 15-year gap from either
+c reported filer. Use x to avoid the default spouse age of 40.
+           if(agevars.and.lawyr.ge.1979) then
+              filerage=x(5)
+              if(mstat.eq.2) filerage=max(filerage,x(6))
+              eicok=eicok.and.any(d(243:252).ge.19d0.and.
+     &                            d(243:252).le.filerage-15d0)
+           else
+              eicok=.false.
+           endif
+        endif
         highinc=max(agi,earned)
         eictab=lawyr.ge.1979.and.int(extnd(88)).eq.1
 c Compare cents for the worksheet, retaining the full income

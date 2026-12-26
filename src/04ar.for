@@ -677,7 +677,8 @@ c splitagi takes half of each spouse's self-employment tax out of
 c that column. Arkansas has no such deduction (booklets, list of
 c adjustments) and agi doesn't take it, so put it back.
       if(mst.eq.2.and..not.halves) then
-         back=.25d0*(c(209)-c(210))
+         back=0d0
+         if(d(101).ge.1990) back=.25d0*(c(209)-c(210))
          if(any(int(d(101)).eq.[2011,2012])) back=.5d0*(c(251)-c(252))
          agih=agih+back
          agiw=agiw-back

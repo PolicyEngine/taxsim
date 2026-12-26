@@ -15,7 +15,11 @@ c agi is what agi[ts] should sum to before exclusion
           seitot = seih+seis
 c Use the federal year even when option 79 shifts the state year.
 c Keep each spouse's full Schedule SE deduction out of shared AGI.
-          if(d(101).eq.2011.or.d(101).eq.2012) then
+c IRC 164(f) first reduced federal AGI in 1990.
+          if(d(101).lt.1990) then
+             secah = 0d0
+             secas = 0d0
+          elseif(d(101).eq.2011.or.d(101).eq.2012) then
              secah = c(251)
              secas = c(252)
           else

@@ -252,8 +252,8 @@ c Tax Calculation
          call look(tab25(1,1,law),taxinc,2,n,statax,1d0,0d0,rt,d)
       endif                   
       if(mst.eq.2.and.agi.gt.0) then                                            
-c Cancel splitagi's per-spouse deduction where none was taken or
-c Mississippi adds it back (before 2017).
+c Adjust the federal deduction to Mississippi's percentage.
+c Before 1990 splitagi now takes nothing off either column.
          seh=0d0
          ses=0d0
          if((adjust.or.sefix).and.law.lt.2019.and.
@@ -268,6 +268,12 @@ c As in splitagi, 2011 and 2012 have their own amounts.
                seh=c(251)
                ses=c(252)
             endif
+         endif
+         if(iyr.lt.1990) then
+c Also preserve the comparison returns above where the half-tax
+c add-back offsets another adjustment.
+            seh=seh-.5d0*c(209)
+            ses=ses-.5d0*c(210)
          endif
          d20=d(20)
          d72=d(72)
@@ -441,7 +447,13 @@ c A 1981 federal return taxes only part of unemployment pay.
          d(82)=c(78)
          d(180)=d180*c(78)/d82
       endif
-      call splitagi(agi,0d0,0d0,d,c,agih,agiw)
+c Form 80-105 deducts half in each column even when option 79
+c pairs this state return with a federal year before 1990.
+      if(iyr.lt.1990) then
+         call splitagi(agi,.5d0*c(209),.5d0*c(210),d,c,agih,agiw)
+      else
+         call splitagi(agi,0d0,0d0,d,c,agih,agiw)
+      endif
       d(20)=d20
       d(72)=d72
       d(82)=d82

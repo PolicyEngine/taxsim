@@ -398,8 +398,12 @@ c spouses use the same method.
       if(law.le.1986) then                                                      
         call look(tab,taxinc,13,n,statax,aif(law),0.0d0,rt,d)                
         if(agi.gt.0.and.mst.eq.2) then                                          
-        taxinh=max(0.0d0,agih-dedh+c(175)*agih/agi-fedded*agih/agi)        
-        taxinw=max(0.0d0,agiw-dedw+c(175)*agiw/agi-fedded*agiw/agi)        
+c Federal AGI and the federal income tax deduction both exclude
+c any deduction for SE tax before 1990. There is no add-back.
+          seadd=c(175)
+          if(d(101).lt.1990) seadd=0d0
+          taxinh=max(0d0,agih-dedh+seadd*agih/agi-fedded*agih/agi)
+          taxinw=max(0d0,agiw-dedw+seadd*agiw/agi-fedded*agiw/agi)
           call look(tab,taxinh,13,n,stath,aif(law),0.0d0,rth,d)
           call look(tab,taxinw,13,n,statw,aif(law),0.0d0,rtw,d)
         endif                                                                   

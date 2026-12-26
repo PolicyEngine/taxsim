@@ -127,30 +127,6 @@ c neither the choice of deductions nor the state tax deducted.
       if(int(abs(d(6))).eq.38.and.lawyr+int(extnd(79)).lt.2014)
      &   c(74)=c(74)-st(14)
 
-c Alabama Schedule A line 6 takes the FICA that employers withhold.
-c They withhold the 0.9% above $200,000 of each person's wages. Take
-c out only the tax on wages that nobody withheld: separate returns
-c owe it above $125,000 and two earners together above $250,000.
-c The 0.9% on self-employment income is self-employment tax and
-c stays. So does the tax owed when a joint return gets part of the
-c withholding back. Assume one employer per person. The federal
-c election and state tax deduction are settled, so redo only the
-c final state return. Alabama works out its gifts itself.
-      ialyr=lawyr+int(extnd(79))
-      if(abs(d(6)).eq.1.and.min(lawyr,ialyr).ge.2013.and.
-     &   i51.ne.4) then
-         wage1=max(0d0,d(85))
-         wage2=max(0d0,d(86))
-         unheld=addmedtax(d,wage1+wage2)
-     &      -.009d0*(max(0d0,wage1-200000d0)+max(0d0,wage2-200000d0))
-         if(unheld.gt.0d0) then
-            cstd=c
-            cstd(190)=c(190)-unheld
-            call statax(d,ialyr,cstd)
-            c(74)=cstd(74)
-         endif
-      endif
-
       extnd(49)=saved49
 c Schedule A limits apply only to the itemized deduction taken.
       if(c(26).eq.0) c(34)=0d0

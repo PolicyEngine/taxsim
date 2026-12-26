@@ -71,7 +71,7 @@ c minimum age for workers without a qualifying child.
       double precision function eicmd19(d,c,law,earned,ecents)
       implicit double precision(a-h,o-z)
       dimension d(255),c(255)
-      logical isexe,agevars,depvars,ispuf,eicunder25
+      logical isexe,agevars,depvars,ispuf,eicunder25,claimedqc
       common/comexe/isexe,agevars,depvars,ispuf
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
@@ -87,7 +87,9 @@ c omits it; before 1996 there is no federal investment-income test.
       prop=centmd(c(179)-ebump,propscale(d,c,.true.))
       if(prop.gt.dy(law)) return
       nkids=min(3,int(d(225)))
-      if(d(105).gt.0d0.and.(nkids.eq.0.or.d(205).lt.19d0)) return
+c 10-704(c) gives a share of the credit allowable under IRC 32.
+      if(d(105).gt.0d0.and.nkids.eq.0) return
+      if(claimedqc(d,c,mdflate(d))) return
       call eicage(law,d,eicf)
       if(eicf.eq.0d0) then
          if(law.lt.2018.or..not.eicunder25(d,1)) return
@@ -883,8 +885,10 @@ c Credits
       endif
 
 c Maryland child tax credit worksheet (21c): under-six dependents,
-c including qualifying relatives (TG 10-751).
-      if(law.ge.2023.and.fagimd(d,c,law).le.15000d0) then
+c including qualifying relatives (TG 10-751). A claimed filer has
+c no dependents under IRC 152(b)(1).
+      if(law.ge.2023.and.fagimd(d,c,law).le.15000d0.and.
+     &   d(105).le.0d0) then
          ctc=500d0*depage5(d)
       else
          ctc=0d0
@@ -1241,8 +1245,11 @@ c Senior Tax Credit 2022+
 c Refundable Credits
 
 c Worksheet 21C (TG 10-751: under-six dependents, incl. relatives).
+c A claimed filer has no dependents under IRC 152(b)(1).
       ctc=0d0
-      if(law.ge.2025) then
+      if(d(105).gt.0d0) then
+         continue
+      elseif(law.ge.2025) then
          steps=stepmd(d,c,law,15000d0,1000d0)
          ctc=depage5(d)*max(0d0,500d0-50d0*steps)
       elseif(law.ge.2023.and.fagimd(d,c,law).le.15000d0) then

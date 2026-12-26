@@ -1,0 +1,1 @@
+Fixed Connecticut tax for 2024 and 2025. Single filers, dependents, couples, surviving spouses and heads of household could pay too much because TAXSIM cut their personal exemption by $500 before the phase-out began.

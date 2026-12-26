@@ -325,6 +325,10 @@ c Personal Exemption Phaseout starts at twice max exemption
       row=max(0d0,excpe/1000d0)
       if(int(extnd(88)).eq.1.or.mst1.eq.3) then
          row=ceil(row) 
+      elseif(anint(ptcagi).le.spo) then
+c Keep the full exemption through the last whole dollar of Table A
+c before applying the half step inside the phase-out.
+         row=0d0
       else
          row=row+.5d0
       endif

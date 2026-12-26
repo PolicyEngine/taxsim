@@ -508,9 +508,9 @@ c which Arizona leaves out), gifts, Schedule A (items) and line 10b.
       integer iy,k,i49
       logical itemize
       double precision q(255),v(255),old(2),ui,sui,uiex,exc,excstd,
-     &base,cash,asset,fedstd,fedit,eblf,zbrack
-      double precision foasdi,femtx,ssa,over,ssrate,filing
-      integer jstat
+     &base,cash,asset,fedstd,fedit,eblf,zbrack,rest,ssless
+      double precision foasdi,femtx
+      logical taxedss
       common/cficachg/foasdi,femtx
       i49=int(extnd(49))
 c Undo what federal 2020 left out: line 10b and unemployment.
@@ -531,15 +531,10 @@ c The Social Security base limits the self-employment tax.
 c Form 461 limits business losses from 2021. c(239) is the net.
       shift=shift+max(0d0,eblf(iy,d)-c(239))-c(226)
 c The taxable part of social security moves with other income.
-      ssa=max(0d0,d(91))
-      if(ssa.gt.0d0.and.i49.ne.91.and.
-     &   abs(shift-(fedchr+ui-c(78))).gt.1d-9) then
-         base=c(2)-bump-c(79)+shift+.5d0*ssa
-         call ssbenefits(iy,mst,ssa,base,
-     &      filing(jstat(mst),25000.,32000.,25000.,0.),over,
-     &      ssmore,ssrate)
-         ssmore=ssmore-c(79)
-      endif
+      taxedss=d(91).gt.0d0.and.i49.ne.91
+      rest=c(2)-bump-c(79)+shift
+      if(taxedss.and.abs(shift-(fedchr+ui-c(78))).gt.1d-9)
+     &   ssmore=sstaxed(iy,rest)-c(79)
       base=c(2)-bump+shift+ssmore
 
 c 2020 excluded up to $10,200 of each spouse's unemployment if the
@@ -547,12 +542,16 @@ c rest of AGI, less line 10b, was below $150,000.
       exc=0d0
       excstd=0d0
       off10b=0d0
+      ssless=0d0
       if(iy.eq.2020) then
          call stategifts(d,cash,asset)
          off10b=min(300d0/sep,max(0d0,cash))
+c Line 10b also lowers taxable social security (line 6 of the 2020
+c worksheet, section 86(b)(2)).
+         if(taxedss) ssless=sstaxed(iy,rest)-sstaxed(iy,rest-off10b)
          uiex=min(sui,10200d0)+min(ui-sui,10200d0)
          if(base-ui.lt.150000d0-1d-6) exc=uiex
-         if(base-ui-off10b.lt.150000d0-1d-6) excstd=uiex
+         if(base-ui-off10b-ssless.lt.150000d0-1d-6) excstd=uiex
       endif
 
       call yearitems(iy,base-exc)
@@ -574,17 +573,30 @@ c standard, 2 is itemized, 3 and 4 take the larger deduction.
       case(3:4)
          itemize=fedit.gt.fedstd
       case default
-         itemize=fedit+exc.gt.fedstd+off10b+excstd
+         itemize=fedit+exc.gt.fedstd+off10b+excstd+ssless
       end select
       if(int(d(101)).eq.2020) itemize=c(26).gt.0d0
       if(itemize) then
          off10b=0d0
          shift=shift-exc
       else
+c The limit on gifts keeps the income of an itemizer.
          shift=shift-excstd-off10b
          call yearitems(iy,base-excstd)
+         ssmore=ssmore-ssless
       endif
       end subroutine lookback
+
+c Taxable social security of year iy when the rest of AGI is rest.
+      double precision function sstaxed(iy,rest)
+      implicit none
+      integer iy,jstat
+      double precision rest,ssa,over,rate,filing
+      ssa=max(0d0,d(91))
+      call ssbenefits(iy,mst,ssa,rest+.5d0*ssa,
+     &   filing(jstat(mst),25000.,32000.,25000.,0.),over,
+     &   sstaxed,rate)
+      end function sstaxed
 
 c Gifts and Schedule A of an earlier year on that year's AGI, with
 c its sales tax estimate. Real estate and sales tax stop at $10,000,

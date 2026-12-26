@@ -92,3 +92,9 @@ taxsimid,year,state,mstat,page,sage,pwages,swages,ssemp,pensions,gssi,mortgage,o
 46,2000,24,2,62,62,0,0,0,28010,0,0,0,0,2
 47,2000,24,2,62,62,0,0,0,38630,0,0,0,0,2
 48,2000,24,2,62,40,27000,10000,0,0,20000,0,0,0,2
+# 49: taxable 25679.99, a cent under the table's start. The rate stays 5.35: who gets the pension decides on a credit there.
+# 50-51: option 51 at 2 with AGI over 102030 and a second column that depends on the owner: the formula stays, and the
+# state tax agrees with its own federal deduction.
+49,2000,24,2,40,40,10000,18629.99,0,10000,0,0,0,0,2
+50,2000,24,2,40,40,30900,55670,0,27678,0,0,51,2,2
+51,2000,24,2,40,40,42500,47492,0,24258,0,50,51,2,2

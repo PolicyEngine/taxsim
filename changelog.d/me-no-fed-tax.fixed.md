@@ -1,1 +1,1 @@
-Maine, 1977–86: Filers who could itemize but owed no regular federal tax under either deduction sometimes paid too much Maine tax. Maine now counts their larger eligible itemized deduction.
+Maine, 1977–86: Filers who could itemize but owed no regular federal tax under either deduction sometimes paid too much Maine tax. Maine now counts their itemized deductions. Through 1982 filers with capital gains don't change, because itemizing could raise their federal minimum tax.

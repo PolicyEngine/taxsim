@@ -650,6 +650,22 @@ c The state year, including option 79, determines eligibility.
      &         .and.d(9).gt.0d0.and.d(101).ge.1987d0
       end
 
+c Could itemizing raise the federal minimum tax of 1977-82? Interest,
+c gifts and other items above 60 percent of income were a preference.
+c With no regular tax, income is low and they reach the minimum tax
+c only beside capital gains. Leave out what mtr adds, so a return
+c and its marginal pass agree. Amounts are in the state year's dollars.
+      logical function mepref(d,iyear,iomit,flate)
+      implicit double precision(a-h,o-z)
+      dimension d(255)
+      common/mtrstep/fdiff,mtr
+      gains=d(70)
+      if(mtr.eq.70) gains=gains-fdiff/flate
+      if(iomit.eq.70) gains=0d0
+      mepref=iyear.le.1982.and.(gains.gt..005d0/flate.or.
+     &   d(81).gt.0d0.or.d(164).gt.0d0)
+      end
+
       subroutine metax(d,c,statax,law,flate)
       implicit double precision(a-h,o-z)
       dimension d(255),c(255)
@@ -663,6 +679,7 @@ c The state year, including option 79, determines eligibility.
       integer, parameter :: gains(*)=(/68,70/)
       integer, parameter :: sched(*)=(/74,75,76,77,78/)
       logical capped,replaceE,isexe,agevars,depvars,ispuf,meschedr,in
+      logical mepref
       common/comexe/isexe,agevars,depvars,ispuf
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
@@ -819,7 +836,10 @@ c Former IRC 63(g), Maine section 5125. Law79 clears a
 c voluntary election when neither choice leaves taxable income.
 c Slot 30 still holds Schedule A. Restore it only on Maine's
 c copy, never on a standard trial or a nonitemizer gift return.
+c Through 1982 much of the itemized amount was a tax preference.
+c If it could raise the federal minimum tax, nobody would itemize.
          if(law.le.1986.and.in(iyear,1977,1986).and.
+     &      .not.mepref(d,iyear,iomit,flate).and.
      &      d(4).ne.-2d0.and.c(26).eq.0d0.and.c(29).eq.0d0
      &      .and.c(23).eq.0d0.and.c(30).gt.c(3)) then
             saved=state

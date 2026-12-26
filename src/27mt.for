@@ -228,7 +228,7 @@ c for state subtractions and for both spouses in splitagi.
 c Household income starts from federal AGI (HB 227 of 1983, p. 3).
 c Take off the adjustments in it: half of self-employment tax from
 c 1990, the two-earner deduction of 1982-86 and, in 2020, the gift
-c on Form 1040 line 10b. The schedule from 2024 has no such line.
+c on Form 1040 line 10b. mttax24 does the same from 2024.
       hyadj=c(17)
       iyr=int(raw(101))
       if(iyr.eq.2020) hyadj=hyadj+c(235)
@@ -1066,7 +1066,13 @@ c Property/Rent Credit (Schedule 2EC)
 c In projected years statax already converted income and rent
 c to 2025 dollars, like the limits and d51.
       hy=d(159)
-      if(xnonpr(d).ge.0d0) hy=hhmont(d,law)
+c As before 2024, take off the adjustments that federal AGI is after
+c (MCA 15-30-2337(9)). The schedule has no line for them.
+      iyr=int(d(101))
+      hyadj=c(17)
+      if(iyr.eq.2020) hyadj=hyadj+c(235)
+      if(iyr.eq.2020.and.int(extnd(49)).gt.0) hyadj=0d0
+      if(xnonpr(d).ge.0d0) hy=hhmont(d,law)-hyadj
       rent=d(160)
       isold=d(205).ge.62.or.d(206).ge.62.or.d(9).gt.0
 c Leave out TAXSIM's $.001 dividend. Option 49 takes dividends out

@@ -1520,7 +1520,9 @@ c The end of the table is tested in cents above: 1d20 is over it.
 c Act 95 of 1991, sec. 2, closes the table to users of the $6,000
 c exemption. Act 785 of 1993, sec. 6, bars itemizers too, so a filer
 c who takes the table gives up his items.
-      if(law.ge.1991.and.penexc.gt.0d0.and..not.older) statax=1d20
+c Sec. 2(a) exempts the lowest incomes apart from the tables.
+      if(law.ge.1991.and.penexc.gt.0d0.and..not.older.and.
+     &   .not.(early.and.statax.le.0d0)) statax=1d20
 c Income from all sources, taxed or not, must fall within the
 c table (Ark. Code 26-51-301(g)).
       if(in(law,2003,2020).and..not.older) then

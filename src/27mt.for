@@ -1066,7 +1066,10 @@ c Property/Rent Credit (Schedule 2EC)
 c In projected years statax already converted income and rent
 c to 2025 dollars, like the limits and d51.
       hy=d(159)
-      if(xnonpr(d).ge.0d0) hy=hhmont(d,law)
+c The law still starts from federal AGI, which is after half of the
+c self-employment tax, but the schedule has no line for it. Where
+c such an adjustment makes the difference, keep the older income.
+      if(xnonpr(d).ge.0d0.and.abs(c(17)).lt..005d0) hy=hhmont(d,law)
       rent=d(160)
       isold=d(205).ge.62.or.d(206).ge.62.or.d(9).gt.0
 c Leave out TAXSIM's $.001 dividend. Option 49 takes dividends out

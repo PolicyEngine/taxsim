@@ -53,3 +53,10 @@ taxsimid,year,state,mstat,page,sage,pwages,psemp,dividends,otherprop,pensions,gs
 35,2022,27,1,70,0,30000,-2000,0,0,0,6000,2200,0,2,49,91,0,0,0,0,0,0,88,1
 36,2022,27,1,70,0,35000,-2000,0,0,0,0,2200,0,2,88,1,0,0,0,0,0,17,52,1
 37,2022,27,1,70,0,34999,-2000,0,0,0,0,2200,0,2,88,1,0,0,0,0,0,85,52,1
+# 38-41: from 2024 the schedule has no line for half of the self-employment tax, but the law starts from income after it. Where someone
+# owes that tax, the older income stays, with the loss in it. By the law 501 + 37000 - 2613.97 = 34887.03 before the loss: credit 1150.
+# 41: without profit the rental loss of 2613.97 counts as zero.
+38,2024,27,1,66,0,501,37000,0,-2613.97,0,0,3000,0,2,0,0,0,0,0,0,0,0,0,0
+39,2025,27,1,66,0,28000,5000,0,-100,0,0,1600,0,2,0,0,0,0,0,0,0,0,0,0
+40,2024,27,1,66,0,28000,5000,0,0,0,0,1600,0,2,0,0,0,100,0,0,0,0,0,0
+41,2024,27,1,66,0,37501,0,0,-2613.97,0,0,3000,0,2,0,0,0,0,0,0,0,0,0,0

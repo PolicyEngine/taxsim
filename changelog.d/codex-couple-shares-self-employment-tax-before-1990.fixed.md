@@ -1,1 +1,1 @@
-Before federal year 1990, keep self-employment income with the spouse who earned it. Shifting income to the other spouse could raise or lower state tax. Iowa also overstated separate taxable income through 1986.
+Before federal year 1990, keep self-employment income with the spouse who earned it. Shifting income to the other spouse could raise or lower state tax. Couples whose unemployment pay isn't given for each spouse keep the older result, because the input doesn't say who got it. Iowa also overstated separate taxable income through 1986.

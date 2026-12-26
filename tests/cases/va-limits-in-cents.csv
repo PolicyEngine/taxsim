@@ -206,7 +206,7 @@ taxsimid,year,state,mstat,page,sage,depx,age1,age2,age3,age4,age5,pwages,swages,
 176,2000,47,1,65,0,4,8,10,12,0,0,19331.61,0,504,0,2,49,12
 177,2000,47,1,65,0,4,8,10,12,0,0,19331.61,0,504,0,2,88,1
 # 2024, surviving spouse, 66, four dependents of 30. $25,950 leaves no tax with the deduction.
-# With option 88 a tie lasts up to $25,950.49, where 2% of 49 cents is $0.01. Without the deduction $510, covered by $1,500.
+# Whole dollars tie at $25,950.49. Final cents favor the $1,500 credit over paying $0.01.
 178,2024,47,5,66,0,4,30,30,30,30,0,25950,0,0,0,2,0,0
 179,2024,47,5,66,0,4,30,30,30,30,0,25950.01,0,0,0,2,0,0
 180,2024,47,5,66,0,4,30,30,30,30,0,25950,0,0,0,2,88,1

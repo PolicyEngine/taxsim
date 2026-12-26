@@ -488,7 +488,7 @@ c v41 is the bracket on joint income, so drop these two rates.
 c Va. Code 58.1-339.8(D): a couple or filer who claims the age
 c deduction or an $800 exemption for age or blindness gets no low
 c income or earned income credit. Work the return out both ways and
-c keep the lower tax. On a tie the filer keeps the deduction. Compare
+c keep the lower tax. Break form ties on final cents. Compare
 c on Virginia income as the return shows it, without TAXSIM's $.001
 c dividend. One cent of income is then at least $.0002 of tax. The
 c return without the deduction takes the federal credit from vaeic.
@@ -497,6 +497,7 @@ c A filer with neither relief has nothing to choose.
       implicit double precision(a-h,o-z)
       dimension d(255),c(255),form(255)
       logical itemize,waive
+      common /psubr/ dummy(13),extnd(0:100)
       waive=.false.
       claimed=0d0
       given=1d0
@@ -518,6 +519,17 @@ c A filer with neither relief has nothing to choose.
      &               .false.)
          call vaboth(d,form,given,law,lawyr,itemize,tscale,0d0,.true.)
          waive=given.lt.claimed-5d-5
+c Whole-dollar income can tie while the reported tax differs.
+         if(int(extnd(88)).eq.1.and.law.ge.2006.and.
+     &      abs(given-claimed).le.5d-5) then
+            form=c
+            form(59)=vaeic(d,c)
+            call vaboth(d,form,retain,law,lawyr,itemize,tscale,
+     &                  divinc,.false.)
+            call vaboth(d,form,drop,law,lawyr,itemize,tscale,
+     &                  divinc,.true.)
+            waive=wcent(drop,d).lt.wcent(retain,d)
+         endif
          if(waive) c(59)=form(59)
 c If both ways cost nothing, the dividend must not move the federal
 c election. Work the tax out without it. Less than $.0001 is nothing.

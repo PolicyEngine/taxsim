@@ -1,1 +1,1 @@
-Virginia 1977–99: splitting business income and losses equally could raise or lower combined tax. Each spouse now keeps their own income and deductible self-employment tax.
+Virginia 1977–99: splitting business income and losses equally could raise or lower combined tax. Each spouse now keeps their own income and deductible self-employment tax. From 2006 option 88 breaks age relief ties on final cents, which can lower tax.

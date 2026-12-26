@@ -18,7 +18,7 @@ taxsimid,year,state,mstat,page,sage,pwages,swages,gssi,pui,sui,idtl
 13,1996,47,1,65,0,50000,0,2000,0,0,2
 14,2003,47,1,64,0,50000,0,0,0,0,2
 # Combined through 1999. Joint wins if a deduction goes unused.
-# With two positive incomes, allocate only shared deductions pro rata.
+# With two positive incomes, the shared deductions go where they save most.
 15,1999,47,2,65,40,8000,45000,0,0,0,2
 16,1999,47,2,65,62,20000,45000,0,0,0,2
 17,1999,47,2,62,65,45000,20000,0,0,0,2

@@ -1094,8 +1094,9 @@ c Before 1987 the separate test needs the absent spouse's income.
          if(vaform(filingagi,law,d).lt.vaform(thresh,law,d)) statax=0d0
          if(mst.eq.2.and.law.le.1999.and.agi.gt.0d0) then
 c Separate computations on one return (58.1-324 C 3-5).
-c Share deductions by income. Keep personal and age exemptions
-c with each spouse and assign dependents to the primary filer.
+c Keep personal and age exemptions with each spouse. With credits
+c for age, share deductions by income and give the dependents to
+c the primary filer.
             if(.not.ageclaim) then
 c 23 VAC 10-110-170 B 2. Keep taxable UI with the recipient.
                if(c(78).gt.0d0.and.d(82).gt.0d0.and.uisplit) then
@@ -1104,13 +1105,23 @@ c 23 VAC 10-110-170 B 2. Keep taxable UI with the recipient.
                endif
             endif
             agih=total-agiw
-c 1998 Form 760 line 31(c). Only shared deductions are
-c apportioned by income. Keep each age deduction in its column.
+c 1998 Form 760 line 31(c). Keep each age deduction in its column.
             dedw=deduc*twn(agiw/total,0d0,1d0)
             dedh=deduc-dedw
             exempw=xmp(law)
             if(iages.ge.65) exempw=2d0*xmp(law)
             exemph=exemp-exempw
+            if(.not.ageclaim) then
+c 58.1-324 C 3-5. The spouses divide these deductions and the
+c dependents' exemptions as they agree. With one rate schedule the
+c tax is least when both taxable incomes are as near as possible.
+               exemph=xmp(law)
+               if(iaget.ge.65) exemph=2d0*xmp(law)
+               pool=max(0d0,deduc+exemp-exemph-exempw)
+               dedw=twn(.5d0*(pool+(agiw-eldeds-exempw)
+     &                 -(agih-eldedt-exemph)),0d0,pool)
+               dedh=pool-dedw
+            endif
             taxyw=max(0d0,agiw-eldeds-dedw-exempw)
             taxyh=max(0d0,agih-eldedt-dedh-exemph)
             if(ageclaim) then

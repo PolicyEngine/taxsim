@@ -1,5 +1,5 @@
 
-      subroutine kstax77(d,c,statax,law,foodex)
+      subroutine kstax77(d,c,statax,law,fedex,foodex)
 c 2024 values from https://klrd.gov/2024/06/18/summary-of-special-session-sb-1/
 c guessed at eicr,xmp,agimax food aifit
       implicit double precision (A-H,O-Z)          
@@ -284,11 +284,8 @@ c Option 49 leaves out its own item.
 
 c Exemptions                                                                    
       if(law.le.2023) then
-         exemps = c(68)
-         if(mst.eq.4.or.mst.eq.7) exemps = exemps+1
-c K-40 booklets from 2002: a filer claimed by someone else enters 0
-c exemptions, dependents included. Those for 1998-2001 weren't found.
-         if(law.ge.2002.and.d(105).gt.0d0) exemps=0d0
+         exemps = fedex
+         if(mst.eq.4.or.mst.eq.7) exemps = exemps+1                                
          exemp = exemps*xmp(law)
       elseif(law.ge.2024) then
          exemp=9160d0*d(7)+2320d0*d(8)
@@ -614,14 +611,17 @@ c sec. 32) to the cent, or in whole-dollar lines with option 88.
             tested=wcent(agi,d)
             if(int(extnd(88)).gt.0)
      &         tested=wdollar(full,d)-wdollar(full-agi,d)
+c A filer claimed by someone else counts too (see kstax).
+            people=exemps
+            if(d(105).gt.0d0) people=foodex
             if(foodex.gt.0d0) then
                if(tested.le.agimax(law)) then
 c The 2006 K-40 pays $75 through the first limit, not twice $37.
                   lowrate=2*food(law)
                   if(law.eq.2006) lowrate=75
-                  fd=lowrate*exemps
+                  fd=lowrate*people
                else if(tested.le.2*agimax(law)) then
-                  fd = food(law)*exemps
+                  fd = food(law)*people
                endif
             endif
          else
@@ -684,6 +684,11 @@ c 2013 the filer must be 55 all year (K.S.A. 79-32,271(c)). The
 c K-40 asks for a child under 18 who lived there all year, so a
 c baby (age under 1) doesn't qualify the household.
       foodex=0d0
+c Exemptions on the federal return. A filer claimed by someone else
+c has none for dependents from 2005 (IRC 152(b)(1)). For 2024 and
+c 2025 c(68) still counts them.
+      fedex=c(68)
+      if(d(105).gt.0d0.and.d(101).ge.2005d0) fedex=0d0
       if(law.ge.1998.and.law.le.2024) then
          minage=55
          if(law.ge.2013) minage=56
@@ -694,31 +699,27 @@ c alone every dependent counts as a child, as elsewhere.
          if(agevars) nadult=count(d(243:252).ge.18d0)
          kids=kids-count(d(243:252).gt.0d0.and.d(243:252).lt.1d0)
 c The child must also be claimed on the federal return.
-         if(int(extnd(49)).eq.8) then
+         if(int(extnd(49)).eq.8.or.
+     &      (d(105).gt.0d0.and.d(101).ge.2005d0)) then
             nadult=0
             kids=0
          endif
+c Through 2012 a household is the claimant and all others for whom
+c an exemption is claimed (1998 ch. 130, sec. 32). Federal returns
+c from 1987 give a filer claimed by someone else no exemption.
+         people=fedex
+         if(law.le.2012.and.d(105).gt.0d0.and.d(101).ge.1987d0)
+     &      people=people+1d0
          if(max(d(205),d(206)).ge.minage.or.d(10).gt.0d0.or.
-     &      kids.gt.0) foodex=c(68)
+     &      kids.gt.0) foodex=people
 c 79-32,271(d) counts no dependent of 18 or older.
          if(law.ge.2013) foodex=max(0d0,foodex-nadult)
-c A filer claimed by someone else enters 0 Kansas exemptions from
-c 2002, and the food credit uses that number except in 2013-17, when
-c line E asks for the exemptions on the federal return. Until 2004 a
-c claimed filer had some there (option 79). The 2024 booklet keeps the
-c filer's own exemption and drops only the dependents.
-         if(d(105).gt.0d0.and.law.ge.2002.and.(law.lt.2013.or.
-     &      law.gt.2017.or.d(101).gt.2004d0)) then
-            foodex=0d0
-            if(law.eq.2024.and.(max(d(205),d(206)).ge.minage.or.
-     &         d(10).gt.0d0)) foodex=1d0
-         endif
       endif
 
       if(law.le.2022) then
-         call kstax77(d,c,statax,law,foodex)
+         call kstax77(d,c,statax,law,fedex,foodex)
       else
-         call kstax23(d,c,statax,law,foodex)
+         call kstax23(d,c,statax,law,fedex,foodex)
       endif
 
 c K.S.A. 79-4502(e), K-40H lines 1-3. Either spouse may qualify.
@@ -840,7 +841,7 @@ c changed from 12 points to 4 in 2006 (2006 ch. 205, sec. 13).
       if(refund.lt.5d0) refund=0d0
       end
 
-      subroutine kstax23(d,c,statax,law,foodex)
+      subroutine kstax23(d,c,statax,law,fedex,foodex)
 c 2024 values from https://klrd.gov/2024/06/18/summary-of-special-session-sb-1/
       implicit double precision (A-H,O-Z)          
       parameter(last=2025,las=1)                             
@@ -908,16 +909,15 @@ c you must take the stded on your Kansas return(through 2020)
 
 c Exemptions                                                                    
       if(law.le.2023) then
-         exemps = c(68)                                                       
+         exemps = fedex
          if(mst.eq.4.or.mst.eq.7) exemps = exemps+1                                
-c As in kstax77: none for a filer claimed by someone else.
-         if(d(105).gt.0d0) exemps=0d0
          exemp = exemps*2250
       elseif(law.ge.2024) then
-c K.S.A. 79-32,121 gives each filer $9,160 even if claimed. The K-40
-c allows a claimed filer no dependents.
+c K.S.A. 79-32,121 gives each filer $9,160 even if claimed.
+c The $2,320 needs a dependent claimed on the federal return.
          exemp=9160d0*txp
-         if(d(105).eq.0d0) exemp=exemp+2320d0*d(8)
+         if(d(105).le.0d0.or.d(101).lt.2005d0)
+     &      exemp=exemp+2320d0*d(8)
          if(mst.eq.4.or.mst.eq.7) exemp=exemp+2320d0                                
       endif                                                   
 c Taxable Income                                                                

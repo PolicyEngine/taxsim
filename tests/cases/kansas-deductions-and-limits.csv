@@ -21,9 +21,9 @@ taxsimid,year,state,mstat,page,sage,depx,age1,age2,pwages,psemp,pensions,nonprop
 9,2014,17,1,60,0,2,10,0,0,0,30000,0,0,0,0,0,2,0,0,0,0
 # 10. siitax 344.25: a baby alone doesn't qualify the household: 12750 x .027
 10,2015,17,1,40,0,1,0.5,0,0,0,25000,0,0,0,0,0,2,0,0,0,0
-# 11. siitax 621.00: claimed filer with only an adult dependent: no exemptions and no food credit. 20000 - 500 = 19500; 405 + .048 x 4500
+# 11. siitax 513.00: claimed filer, only an adult dependent: no food credit. 20000 - 500 - 2250 = 17250; 405 + .048 x 2250
 11,2004,17,8,30,0,1,20,0,0,0,20000,0,0,0,0,0,2,79,10,0,0
-# 12. siitax 1005.52: claimed filer with a child of 8, income exactly 30615. 30615 - 500 = 30115; 405 + .048 x 15115 = 1130.52, less 125 for the child, an exemption on the federal return
+# 12. siitax 897.52: claimed filer with a child of 8, income exactly 30615: 1022.52 less 125
 12,2004,17,8,30,0,1,8,0,0,0,30615,0,0,0,0,0,2,79,10,0,0
 # 13. siitax 337.51: 24500.40 - 12000 = 12500.40, over the 12500 limit in cents
 13,2016,17,2,40,40,0,0,0,24500.40,0,0,0,0,0,0,0,2,0,0,0,0
@@ -38,5 +38,5 @@ taxsimid,year,state,mstat,page,sage,depx,age1,age2,pwages,psemp,pensions,nonprop
 17,2022,17,1,60,0,2,10,20,0,0,30615,0,0,0,0,0,2,0,0,0,0
 # 18. siitax 490.41: the mortgage left out by option 49 isn't deducted: 17865 gives 615.41; the filer's 125 at exactly 30615
 18,2022,17,1,60,0,1,20,0,30615,0,0,0,0,0,0,25000,2,49,56,0,0
-# 19. siitax 1259.06: claimed filer of 30, income exactly 30615: no exemptions, no food credit. 30115 gives 465 + 787.50 + .057 x 115
+# 19. siitax 1140.41: claimed filer of 30, only an adult dependent, income exactly 30615: no food credit. 27865 gives 465 + .0525 x 12865
 19,2004,17,8,30,0,1,20,0,0,0,30615,0,0,0,0,0,2,79,14,0,0

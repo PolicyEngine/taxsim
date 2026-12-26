@@ -92,12 +92,12 @@ c Rent deduction
          dedr = min(d(160),2000.0d0)                                         
       else if(law.ge.2003.and.law.le.2007) then                                 
          dedr = min(d(160),2500.0d0)                                         
-      else if(law.ge.2008) then                                                 
+      else if(in(law,2008,2020)) then                                                 
          dedr = min(d(160),3000.0d0)     
       else if(law.ge.2021) then 
-         dedr = min(d(160),3000/sep)                                    
+         dedr = min(d(160),3000d0/sep)                                    
       endif                  
-      write(*,*)'d1',law,int(sep),int(d(160)),int(dedr)
+      write(*,*)'d1',int(d(160)),int(dedr)
 c New in 1999 Homeowner's Residential Property Tax Deduction                    
       dedown = 0.                                                               
       if(law.ge.1999) dedown = min(d(51),2500.0d0)                           
@@ -325,8 +325,7 @@ c Nontaxable portion of unemployment compensation
       endif                  
 
 c Rent deduction                                                                
-      dedr = min(d(160),3000.0d0)                                         
-      if(sep.eq.2) dedr = dedr/sep                                              
+      dedr = min(d(160),3000.0d0/sep)                                         
 
 c Homeowner's Residential Property Tax Deduction                    
       dedown = min(d(51),2500.0d0)                           

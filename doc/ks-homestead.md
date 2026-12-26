@@ -112,8 +112,9 @@ with rent and property tax zeroed confirmed the full payment and unchanged
 
 | Existing fixture and taxsimids | Verified payment |
 |---|---|
-| [Multi-state](../tests/cases/state-property-credits-il-mo-wi-in-ks-me-ca.csv) 17002–03, 17006–07, 17010–11, 17014–15, 17018–19, 17022–23 | $230 in full |
-| 17008 | $220 in full |
+| [Multi-state](../tests/cases/state-property-credits-il-mo-wi-in-ks-me-ca.csv) 17002–03, 17006–07 | $227.50 in full |
+| 17010–11, 17014–15, 17018–19, 17022–23 | $230 in full |
+| 17008 | $216.25 in full |
 | 17012, 17016, 17020, 17024 | $210 in full |
 | 17029–32, 17033, 17045–47 | 2006 rates give $150 each, $116.44, $129.04, $86.03 and $215.07 respectively |
 | 17048–50, 17052–54, 17060–62, 17064–66, 17072–74, 17076–78 | $450 SAFESR through its ceiling. At the ceiling the marginal trial switches to K-40H |

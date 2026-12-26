@@ -507,7 +507,7 @@ c that federal AGI left out through 1986.
             hhy=wcent(rawhy,d)
          endif
 c K.S.A. 79-4508, 1997 ch. 41 sec. 17 prints the 1979-96
-c schedule. Approximate 1977-78 with the 1979 deductions.
+c schedule.
          if(hhy.le.3500d0) then
             claw=.01d0*max(0d0,hhy-3000d0)
          else if(hhy.le.4000d0) then
@@ -519,6 +519,12 @@ c schedule. Approximate 1977-78 with the 1979 deductions.
          else
             claw=130d0+.045d0*(hhy-7000d0)
          endif
+c The 1977-78 schedules weren't found, but they rose faster. The
+c House table calls the ceiling the income for the minimum benefit,
+c so the deduction there is about $395. Its steepest rate was 13%
+c (ACIR report M-87, app. A). Take the largest of these amounts.
+         if(law.lt.1979) claw=max(claw,32d0+.045d0*(hhy-4600d0),
+     &      395d0-.13d0*(bound-hhy))
          if(hhy.le.bound) pcred=max(0d0,pr1-claw)
 c Send half cents up at output without losing the rate slope.
          if(pcred.gt.0d0) pcred=rndup(pcred)

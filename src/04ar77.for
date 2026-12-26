@@ -30,7 +30,7 @@ c raw is the CSV input. uisplit: each spouse's unemployment pay.
       common/mtrstep/fdiff,mtr
       common/uisplitc/uisplit
       common/arincc/arinc
-      logical uisplit
+      logical uisplit,aidends
       dimension addcr(3,2022:2022)
       dimension tlo21j1(1:43)
       data tlo21j1 /
@@ -1476,13 +1476,13 @@ c 2003-06 only the booklets have that rule. By Act 328 the end of
 c the table is tested on gross income, in the rows above.
       if(in(law,2007,2020).and..not.older) then
          total=rawagi+d(91)+d(26)+d(124)+d(62)+c(14)
-         total=total+max(0d0,d(41))
          if(.not.in(law,2018,2019)) total=total+d(82)
          if(c(6).gt.0) total=total+max(0d0,d(68)+d(70)-capgn)
          total=wcent(total-armill(d),d)
          iend=2*isize-1
          if(isize.gt.1.and.d(8).le.1) iend=iend-1
-         if(total.gt.tabend(iend,law)) statax=1d20
+         if(total.gt.tabend(iend,law).or.
+     &      aidends(d,total,tabend(iend,law),law)) statax=1d20
       endif
 c Ark. Code 26-51-301 through 2006 opens the table to single people,
 c couples filing jointly and heads. "All other persons" pay the
@@ -1569,3 +1569,44 @@ c      if(spec65) credit=credit+exemp
       credit=credit+work
       return                                                                    
       end                                                                       
+
+c Untaxed transfers count too, so they can end the use of the table.
+c The form is in whole dollars. Where rounding its lines could keep
+c the total within the table, leave the transfers out. Judge the
+c return without the cent of the marginal run.
+      logical function aidends(d,total,tabend,law)
+      implicit none
+      double precision d(255),total,tabend,fdiff,step,wages,x,room,own
+      double precision stflate
+      integer law,mtr,i,item(18)
+      common/mtrstep/fdiff,mtr
+      data item/12,14,17,20,21,41,68,70,72,79,82,91,
+     &  211,212,213,214,215,216/
+      aidends=.false.
+      if(d(41).le.0d0) return
+      step=fdiff/stflate(d)
+      own=total+d(41)
+      room=0d0
+      wages=d(85)+d(86)
+      if(mtr.eq.11.or.mtr.eq.85.or.mtr.eq.86) then
+         wages=wages-step
+         own=own-step
+      endif
+      if(abs(wages-anint(wages)).gt..005d0) room=.5d0
+      do i=1,18
+         x=d(item(i))
+         if(item(i).eq.mtr) then
+            x=x-step
+c Unemployment benefits aren't in the total of 2018 and 2019. Nor
+c is a loss of over 3000 on sales.
+            if(.not.(mtr.eq.82.and.(law.eq.2018.or.law.eq.2019)).and.
+     &         .not.((mtr.eq.68.or.mtr.eq.70).and.
+     &         d(68)+d(70).le.-3000d0)) own=own-step
+         endif
+         if(abs(x-anint(x)).gt..005d0) room=room+.5d0
+      enddo
+c Schedule SE rounds its own lines, and half of the tax comes off.
+      if(abs(d(17))+abs(d(211))+abs(d(212))+abs(d(214))+
+     &   abs(d(215)).gt.0d0) room=room+1.5d0
+      aidends=own.gt.tabend+room+.001d0
+      end

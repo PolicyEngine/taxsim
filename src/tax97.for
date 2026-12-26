@@ -150,7 +150,7 @@ c Capital gain tax worksheet (page 33 2000 form 1040 instructions)
            endif                                                                
            xlin37 = w7                                                          
          endif                                                                  
-         schd10 = .1*xlin36                                                     
+         schd10 = formcent(.1*xlin36)
          xlin38 = min(taxinc,xlin27)                                            
          xlin40 = xlin38 - xlin36                                               
          if(ltg.eq.data(18).and.data(18).gt.0) then                             
@@ -163,15 +163,15 @@ c Capital gain tax worksheet (page 33 2000 form 1040 instructions)
            endif                                                                
            xlin40 = w11                                                         
          endif                                                                  
-         schd20 = .2*xlin40                                                     
+         schd20 = formcent(.2*xlin40)
          xlin42 = min(xlin22,xlin25)                                            
          xlin43 = xlin22 + xlin32                                               
          xlin45 = max(0.0d0,xlin43-taxinc)                                      
          xlin46 = max(0.0d0,xlin42-xlin45)                                      
-         schd25 = .25*xlin46                                                    
+         schd25 = formcent(.25*xlin46)
          xlin49 = xlin32+xlin36+xlin40+xlin46                                   
          xlin50 = taxinc-xlin49                                                 
-         schd28 = .28*xlin50                                                    
+         schd28 = formcent(.28*xlin50)
          if(ltg.eq.data(18).and.data(18).gt.0) then                             
 c Capital gain tax worksheet (page 33 2000 form 1040 instructions)              
            schd28 = 0                                                           

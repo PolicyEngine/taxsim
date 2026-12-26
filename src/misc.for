@@ -415,6 +415,17 @@ c tax on the middle of it. Only coclaims asks for the table.
       endif
       end
 
+c A line of the return in cents, half a cent up, again only for
+c coclaims. Products of cents and rates have six decimals or fewer.
+      double precision function formcent(x)
+      implicit none
+      double precision x
+      logical printed
+      common/taxtab/printed
+      formcent=x
+      if(printed) formcent=anint(100d0*(x+1d-7))/100d0
+      end
+
 c The tax the table prints, in dollars. Half a dollar goes up.
       double precision function tabtax(tax,y)
       implicit none

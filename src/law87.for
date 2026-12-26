@@ -415,7 +415,8 @@ c Option 86 supplies fixed benefits on separate returns.
             ssrate=0d0
             c227 = 1d0
          endif
-         agi = agi + ssagi                                                      
+         ssagi = formcent(ssagi)
+         agi = agi + ssagi
          ti = ti + ssagi                                                        
       endif                                                                     
       pssa=merge(1d0,0d0,ssrate.gt.0d0)
@@ -455,6 +456,7 @@ c Where one trial takes the larger deduction, tcalc repeats it as -4.
       endif  
 c Idaho uses Schedule A even on a federal standard return.
 c Remove the dividend marker before applying expense limits.
+      agi=formcent(agi)
       schedagi=agi
       if(abs(d(6)).eq.13) then
          if(idyears) call agiclean(d,lawyr,off,schedagi)
@@ -856,7 +858,7 @@ c Below it a smaller SE tax deduction adds 20% of itself.
          wife = max(0.0d0,min(d(85),d(86)))                               
          secded = min(extnd(23),extnd(24)*wife)                                         
       endif                                                                     
-      taxinc = max(0.d0, taxinc - secded) 
+      taxinc = formcent(max(0.d0, taxinc - secded))
 c Don't itemize unless this is a benefit                                        
       if((cded.gt.0.and.taxinc.eq.0.and.agi-amex-zbr.lt.0).or.                  
      &             d(4).eq.-2)then                                           
@@ -1401,7 +1403,7 @@ c         amtr25 = .25*(min(ltg,alminc) - xl46)
             amtr25 = .25*xl46                                                   
          endif                                                                  
          if(taxinc.le.0.0d0) amtr25 = 0.                                        
-         tamt2 = amtr5 + amtr15 + amtr25                                        
+         tamt2=formcent(amtr5)+formcent(amtr15)+formcent(amtr25)
 c xxxxxxxxxxxxxxxx                                                              
 c        if(lawyr.ge.2013) tamt2 = tamt2 + addtax                               
          if(lawyr.ge.2013.and.ltg.gt.0.d0) then                                 
@@ -1467,7 +1469,7 @@ c additional amt (5%) -- addamt
           tamt2 = tamt2+addamt                                                  
          endif                                                                  
 c xxxxxxxxxxxx                                                                  
-         tamt = tamt1 + tamt2                                                   
+         tamt = formcent(tamt1) + tamt2
         else                                                                    
          if(alminc.le.almsp/sepret) then                                        
            tamt1 = almr1*alminc                                                 
@@ -1475,7 +1477,7 @@ c xxxxxxxxxxxx
            tamt1 = almr2*alminc - almbak                                        
          endif                                                                  
          tamt2 = 0.                                                             
-         tamt = tamt1 + tamt2                                                   
+         tamt = formcent(tamt1) + tamt2
         endif                                                                   
       endif                                                                     
       if(lawyr.le.1993) then                                                    
@@ -1561,7 +1563,7 @@ c Exclude the CSV dividend adjustment from the table comparison.
      &                    phagi+carestep*dagidw,agitol)
       endif
 c 2021 chcr is refundable       
-      chcr = chr*child
+      chcr = formcent(chr*formcent(child))
       chcrst = chcr
 c Indicator for Child Care Credit Phaseout!                                     
       pchild = 0.                                                               
@@ -1609,7 +1611,8 @@ c applies even when only one spouse is 65 or older.
        if(d(9).gt.1) eldlim = 7500d0
        exagi = max(0d0,agi-7500d0)
        if(mstat.eq.2) exagi = max(0d0,agi-10000d0)
-       elder = .15*max(0.0d0,eldlim-(.5*exagi+d(91)-ssagi))                  
+       elder = formcent(.15*max(0.0d0,
+     &    eldlim-(formcent(.5*exagi)+d(91)-ssagi)))
       endif                                                                     
 c    EARNED INCOME TAX CREDIT
 c Section 32(c)(2). Save earnings before eligibility in c(255).
@@ -1968,7 +1971,7 @@ c omits the separate line 40 dependent worksheet on p. 33.
       rrslope=0d0
       if(lawyr.eq.2001.and.egtrra.eq.1d0.and.d(105).le.0d0) then
          rrlim=filing(mstat,6000.,12000.,10000.,6000.)
-         rrpot=.05d0*min(taxinc,rrlim)
+         rrpot=formcent(.05d0*min(taxinc,rrlim))
          rrcred=min(rrpot,avail)
          avail=avail-rrcred
          xlin10=avail

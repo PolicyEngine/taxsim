@@ -26,11 +26,13 @@ c calculation resets /newshr/ and /calc/ before using them again.
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       logical wide,separate,eicok,unsure
-      common/gaown/unsure
+      logical bytrial
+      common/gaown/paidk(2),unsure,bytrial
       logical isexe,agevars,depvars,ispuf
       common/comexe/isexe,agevars,depvars,ispuf
 
       paid=0d0
+      bytrial=.false.
       id=int(abs(d(6)))
       if(id.eq.41) then
 c SC Act 228 sec. 6 and IL 22-18. For timely filers, replay the
@@ -81,7 +83,8 @@ c Separate filers retain d(3)=2 even when recoded as heads.
          if(int(extnd(49)).eq.4.and.i51.ne.3) extnd(49)=0d0
          extnd(79)=0d0
 c If a couple's exclusion depends on who owns nonprop, take line 16
-c from this year's return instead (see ga_retirement).
+c from this year's return instead (see ga_retirement). Then each
+c trial of tcalc gets the refund that goes with its deduction.
          do npass=1,2
          if(npass.eq.2.and..not.unsure) exit
          iyq=iy
@@ -100,6 +103,12 @@ c In 2021 the federal child credit also counted children of 17.
             if(i51.ne.3) q(4)=-k
             call tcalc2(q,iyq,0d0)
             cost=f(1)+f(74)
+c Line 16 is in whole dollars on the form (option 88).
+            tax16=s(13)
+            if(int(extnd(88)).gt.0) tax16=wdollar(tax16,q)
+            if(npass.eq.2) paidk(k)=min(cap,tax16)
+            if(npass.eq.2.and.d(105).gt.0d0.and.f(205).le.0d0)
+     &         paidk(k)=0d0
 c Choose as tcalc does: the standard deduction on a tie, unless its
 c trial ended up itemizing fewer expenses (#472).
             if(k.eq.1.and.cost.ge.best.and.(f26.le.0d0.or.
@@ -107,13 +116,11 @@ c trial ended up itemizing fewer expenses (#472).
             f24=f(24)
             f26=f(26)
             best=cost
-c Line 16 is in whole dollars on the form (option 88).
-            tax16=s(13)
-            if(int(extnd(88)).gt.0) tax16=wdollar(tax16,q)
             paid=min(cap,tax16)
 c The later acts admit claimed dependents who earned income.
             if(d(105).gt.0d0.and.f(205).le.0d0) paid=0d0
          enddo
+         bytrial=npass.eq.2.and.i51.eq.0
          enddo
          extnd=saved
          return

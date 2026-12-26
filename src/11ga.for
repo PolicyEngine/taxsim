@@ -241,8 +241,8 @@ c IT-511 retirement income exclusion worksheet, lines 1-14.
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       double precision input(255),losst,losss,losse
-      logical unsure
-      common/gaown/unsure
+      logical unsure,bytrial
+      common/gaown/paidk(2),unsure,bytrial
       dimension d(255),c(255)
 c Statax projects d(17), wages and federal results to state law
 c dollars. Use the same dollars for the business and spouse shares.

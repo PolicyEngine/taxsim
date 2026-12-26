@@ -402,9 +402,8 @@ c code of 1987-90 adopted federal law from before they began.
            adjust =  max(0.0d0,xl4 - xl7)
 c Section 12-6-50(17) also applies without Schedule A.
         elseif(in(law,2013,2017).and.in(ify,1991,2017)
-     &         .and.sep.eq.1.and.mstsurv(mst).ne.5
      &         .and.extnd(14).ne.1d0.and.c(39).gt.0d0) then
-           xl4=filing(mst,250000d0,300000d0,275000d0,0d0)
+           xl4=filing(mst,250000.,300000.,275000.,150000.)
            if(overcent(cleanfagi(d,c),xl4)) then
 c Option 85 can remove exemptions before the federal phaseout.
               adjust=c(39)

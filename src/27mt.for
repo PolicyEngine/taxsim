@@ -478,6 +478,7 @@ c then a sole spouse aged 62+. Otherwise split equally.
          if(d(205).ge.62.and.d(206).lt.62) sshare=1d0
          if(d(206).ge.62.and.d(205).lt.62) sshare=0d0
          if(d(9).eq.1d0) sshare=merge(1d0,0d0,d(205).ge.65)
+         if(extnd(97).gt.0d0) sshare=(extnd(97)-1d0)/4d0
          if(law.ge.1987) then
 c MCA 15-30-2110(2)(c)(ii)(A): on separate returns (the columns) each
 c spouse's exclusion is the first retcap of own pension, less $2 for

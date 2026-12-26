@@ -16,12 +16,29 @@ The comparison continues in projected years after 2025.
   allows federal income tax. Form 40 instructions, p. 8, say to “figure
   your deduction both ways” ([2007](https://www.revenue.alabama.gov/wp-content/uploads/2021/10/07f40bk.pdf#page=8)) or “compute
   your deduction both ways” ([2020](https://www.revenue.alabama.gov/wp-content/uploads/2021/10/20f40bk.pdf#page=8), [2021](https://www.revenue.alabama.gov/wp-content/uploads/2022/06/21f40bk.pdf#page=8), [2022](https://www.revenue.alabama.gov/wp-content/uploads/2023/01/22f40bk.pdf#page=8), [2023](https://www.revenue.alabama.gov/wp-content/uploads/2024/01/23f40bk.pdf#page=8), [2024](https://www.revenue.alabama.gov/wp-content/uploads/2025/01/24f40bk.pdf#page=8), [2025](https://www.revenue.alabama.gov/wp-content/uploads/2026/01/25f40bk.pdf#page=8)).
-* **Arkansas from 1998.** [Act 328 of 1997 §1, p. 2](https://arkleg.state.ar.us/Home/FTPDocument?path=/ACTS/1997/Public/328.pdf#page=2)
+* **Arkansas from 1987.** [Act 382 of 1987](https://arkleg.state.ar.us/Home/FTPDocument?path=/ACTS/1987/Public/382.pdf)
+  makes net income “adjusted gross income of a taxpayer less the
+  deductions allowed by this Act” (§6). Sections 14–16, 22 and 28 allow
+  medical costs, interest, taxes, gifts and other items from 1987 (§33)
+  and don't ask what the federal return took. [Act 95 of 1991 §4](https://arkleg.state.ar.us/Home/FTPDocument?path=/ACTS/1991/Public/95.pdf)
+  limits them as IRC §68 does, and [Act 785 of 1993 §6](https://arkleg.state.ar.us/Home/FTPDocument?path=/ACTS/1993/Public/785.pdf)
+  closes the low income tables “if the taxpayer itemizes deductions.”
+  The legislature's [2024 Tax Handbook, p. 43 (page 50 of the PDF)](https://webftp.blr.arkansas.gov/Home/FTPDocument?path=BLR+Publications%2FFiscal+Service+Division%2FA.++Tax+Information+-+Annual+Revenue+Reports+++AND++Tax+Handbook-Summary+of+Taxes%2F2024+Tax+Handbook.pdf#page=50)
+  says Act 124 of 1951 gave the standard deduction “in lieu of itemizing
+  deductions”: 10% of income up to $1,000, or $500 on a married
+  individual's separate return. For 1987–97 TAXSIM works out the standard
+  deduction, items of any amount and the low income table, and takes the
+  lowest tax, whatever the federal return took. A couple may take two
+  columns, with up to $500 of standard deduction in each. As from 1998, each
+  spouse is taxed on their own wages and business income, and a pension goes
+  to the spouse who is 55 or older, or half to each if both or neither are.
+  The 6% ceiling of
+  [Act 882 of 1991](https://arkleg.state.ar.us/Home/FTPDocument?path=/ACTS/1991/Public/882.pdf)
+  covers a long-term gain less a short-term loss, on every choice. Years
+  before 1987 are unchanged. From 1998 [Act 328 of 1997 §1, p. 2](https://arkleg.state.ar.us/Home/FTPDocument?path=/ACTS/1997/Public/328.pdf#page=2)
   says “In lieu of itemizing deductions, each taxpayer may elect to use
-  the standard deduction.” [Section 11, p. 11](https://arkleg.state.ar.us/Home/FTPDocument?path=/ACTS/1997/Public/328.pdf#page=11) applies the
-  act from 1998. The act raised an existing standard deduction, so the
-  choice may be older. No earlier text was found, and earlier years are
-  unchanged. AR1000F instructions, p. 13, line 27, say to “enter the larger”
+  the standard deduction” ([§11, p. 11](https://arkleg.state.ar.us/Home/FTPDocument?path=/ACTS/1997/Public/328.pdf#page=11)).
+  AR1000F instructions, p. 13, line 27, say to “enter the larger”
   ([2018](https://www.dfa.arkansas.gov/wp-content/uploads/AR1000FandAR1000NRInstructions_2018.pdf#page=13), [2019](https://www.dfa.arkansas.gov/wp-content/uploads/2019_AR1000F_and_AR1000NR_Instructions.pdf#page=13), [2020](https://www.dfa.arkansas.gov/wp-content/uploads/2020_AR1000F_and_AR1000NR_Instructions.pdf#page=13)).
   The separate election already worked from 2021.
 * **Mississippi from 1996.** [1997 Laws ch. 304 §§1, 4](https://billstatus.ls.state.ms.us/documents/1997/SB/2100-2199/SB2165SG.htm)

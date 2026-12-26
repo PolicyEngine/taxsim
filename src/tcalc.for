@@ -102,7 +102,7 @@ c Compulsory standard
          if(int(extnd(30)).eq.100) write(*,tcalcnml)
       endif
 c Compulsory itemization
-      if(i51.eq.2) then 
+      if(i51.eq.2) then
          ds=d
          ds(4)=-1
          call tcalc2(ds,lawyr,paid)
@@ -146,8 +146,9 @@ c dividend marker. Report that amount on both lines.
       return
 
       contains
+
       subroutine standardtrial
-      logical items,gifts,current,independent,overcent
+      logical items,gifts,current,independent,overcent,arkeep
       items=.false.
       independent=.false.
       gifts=.false.
@@ -164,7 +165,7 @@ c Arizona Form 140 Schedule A permits a separate election.
       case(4)
 c Arkansas AR1000F/AR1000 allows the larger of standard or AR3 items.
          items=lawst.ge.2021.or.in(lawst,2008,2009)
-         independent=in(lawst,1998,2020)
+         independent=in(lawst,1987,2020).and..not.arkeep(d,c,lawst)
       case(5)
 c California Schedule CA Part II permits a separate election.
          items=lawst.ge.2003
@@ -325,6 +326,9 @@ c law still sees the standard election throughout the feedback.
       floorst=st(5)
 c From 2023 Wisconsin reports the excess over standard in st(6).
       if(abs(d(6)).eq.50.and.lawst.ge.2023) floorst=0d0
+c Arkansas items of 1987-97 may help below the standard deduction
+c that st(5) reports. In two columns that can be less than st(5).
+      if(abs(d(6)).eq.4.and.in(lawst,1987,1997)) floorst=0d0
       if(c(26).ne.0d0.or.st(6).le.floorst.or.
      &   c(1)+c(74).ge.best) then
          c=cstd

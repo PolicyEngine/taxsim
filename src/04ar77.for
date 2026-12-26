@@ -20,7 +20,7 @@
       dimension tabend(5,2007:2020),top98(3),tax98(0:42,3)
       dimension aif92(1992:2016),pcr(1987:2022),pcrcg(1999:last)                
       integer sep
-      logical spec65,giveup,widow,older,nonp
+      logical spec65,giveup,widow,older,nonp,early,keep,arkeep
       dimension pay(2),tot(2)
       logical isexe,agevars,depvars,ispuf
       common/comexe/isexe,agevars,depvars,ispuf
@@ -236,13 +236,10 @@ c The CSV reader turns a surviving spouse with a child into a head.
 c Act 195 of 2007 puts surviving spouses with heads in the low
 c income table. The law of 2003-06 gives them no table (see below).
       widow=mst.eq.5.or.(isexe.and.mst.eq.4.and.x(4).eq.5d0)
-c These keep the older low income table result: couples through 1997,
-c since look taxes a joint standard filer as two equal halves there
-c and no text on that or on a second exemption was read, and
-c surviving spouses through 2002, since no table naming them was read
-c for those years. So do filers through 1997 with expenses who take
-c the federal standard deduction, since no text was read that says
-c whether they may itemize for Arkansas alone. So do couples with
+c These keep the older low income table result: couples through 1986,
+c since look taxes a joint standard filer as two equal halves there,
+c and surviving spouses of 1998-2002, since no table naming them was
+c read for those years. So do couples with
 c taxed unemployment pay in 2018-19 and no sui column: TAXSIM splits
 c it in halves, and whether it is the primary's is open (#518). The
 c household's ui, above pui plus sui, is no spouse's either. So do
@@ -251,25 +248,28 @@ c loss or an adjustment, and the credit depends on which. Other
 c filers with nonprop keep only the older credit (nonp). Test the
 c inputs without the cent that mtr adds, so that a return and its
 c marginal pass agree.
-      older=(mst.eq.2.and.law.le.1997).or.(widow.and.law.le.2002)
+      older=(mst.eq.2.and.law.le.1986).or.
+     &   (widow.and.in(law,1998,2002))
       other=d(21)
       unemp=d(82)
-      spent=0d0
       if(isexe) then
 c Option 49's amount is no longer in d and doesn't count here.
          i49=int(extnd(49))
          if(i49.ne.21) other=x(18)
          if(i49.ne.82) unemp=max(x(21),x(35)+x(36))
-         spent=sum(raw([51,56,58,59,66]),[51,56,58,59,66].ne.i49)
-         if(any(mtr.eq.[51,56,58,59,66]).and.mtr.ne.i49)
-     &      spent=spent-fdiff
       endif
-      if(law.le.1997.and.c(26).eq.0d0.and.spent.gt.0d0) older=.true.
       if(mst.eq.2.and.in(law,2018,2019).and.unemp.gt.0d0.and.
      &   (.not.uisplit.or.x(21).gt.x(35)+x(36)+.005d0)) older=.true.
       if(mst.eq.2.and.in(law,1998,2002).and.other.ne.0d0) older=.true.
       nonp=other.ne.0d0
+c Couples whose pension could be one spouse's or both spouses' keep
+c the older calculation of 1987-97 throughout (see arkeep).
+      keep=arkeep(d,c,law)
+      if(keep) older=.true.
       if((giveup.or.lone.gt.0).and.older) return
+c These years take the lowest lawful tax (see below).
+      early=in(law,1987,1997).and..not.keep
+      back=0d0
       ided = int(d(4))                                                       
 c A rejected federal request must not force the itemizer rate
 c table when Arkansas actually uses its standard deduction.
@@ -305,7 +305,16 @@ c $3,000 of a net loss.
       if(law.ge.1991.and.int(d(101)).lt.1987.and.c(6).le.0d0)
      &   capgn=max(d(68)+d(70),-3000d0/sep)
 
-      divs=d(12)-c(4)                                                   
+c Act 882 of 1991: the 6% ceiling is for a net capital gain, so a
+c long-term gain less a short-term loss (IRC 1222(11)). It is what
+c capgn holds beyond a net short-term gain. nlaw keeps that gain in
+c c(238) from 1987, without an input that option 49 left out.
+      short=c(238)
+      if(int(d(101)).lt.1987) short=max(0d0,d(68))
+      gain=0d0
+      if(in(law,1991,1998)) gain=max(0d0,capgn-short)
+
+      divs=d(12)-c(4)
       intinc=int(min(xif(law.le.1986,150d0*m),d(14)))
       alimon=d(62)-d(23)                                                  
       pnsion=d(20)+d(72)
@@ -340,18 +349,20 @@ c Keep the old treatment before the 1994 move from itemizing.
       if(in(law,1989,1993)) agi=agi-d(26)
       if(law.eq.1983)agi=agi-min(1000d0,pnsion)                               
       if(law.eq.1984)agi=agi-min(2000d0,pnsion)                          
-      if(law.ge.1985.and.law.le.1988)agi=agi-min(6000d0,pendis)
+      if(in(law,1985,1986)) agi=agi-min(6000d0,pendis)
       penexc=0d0
       penh=0d0
       penw=0d0
       if(mst.eq.2) call penalloc(d,pendis,55,pent,pens)
-      if(law.eq.1989.or.
-     &   (law.ge.1990.and..not.(spec65.or.giveup))) then
-c "Cannot exceed $6,000 per taxpayer". Split a couple's pension
-c between the spouses as artax21 does. Couples keep one exemption
-c before 1998 (see older).
+c Act 27 of 1989 (3rd Ex.), sec. 1(d), gives the 65 Special credit
+c only to those who claim no exemption, from 1989 on.
+      if(law.ge.1987.and.(.not.(spec65.or.giveup).or.
+     &   (keep.and.law.le.1989))) then
+c The act exempts $6,000 "received ... by any resident", so each
+c spouse has one: "Cannot exceed $6,000 per taxpayer" (booklets).
+c Split a couple's pension between the spouses as artax21 does.
          penexc=min(pendis,6000d0)
-         if(mst.eq.2.and.law.ge.1998.and..not.older) then
+         if(mst.eq.2.and..not.older) then
             penh=min(pent,6000d0)
             penw=min(pens,6000d0)
             if(lone.eq.1) penw=0d0
@@ -370,17 +381,29 @@ c disability or death of the taxpayer.
 c DEDUCTIONS                                                                    
       if (law.ge.1998) then                                                     
           stded=std(law)*m
+      else if (early) then
+c Act 124 of 1951: 10% of gross income up to $1,000, or $500 on a
+c married person's separate return, "in lieu of itemizing". Act 328
+c of 1997 replaced it in 1998. A couple on one joint return has one.
+c Gross income is before the adjustments that agi takes. A negative
+c nonprop holds adjustments too, such as IRA contributions (README).
+          back=d(26)+d(124)+d(62)+c(14)+max(0d0,-d(21))
+          stded=twn(.1d0*(agi+back),0d0,1000d0/sep)
+      else if (keep) then
+          stded=twn(.1d0*agi,0d0,2000d0*m/sep)
       else if (mst.eq.1) then
-c Act 328 of 1997 replaced the $1,000 single cap in 1998.
           stded=twn(.1d0*agi,0d0,1000d0)
-      else if (law.ge.1987.and.law.le.1997) then                                
-          stded=twn(.1d0*agi,0.0d0,2000.d0*m/sep)
       else                                                                      
           stded=twn(.1d0*agi,0.0d0,4000.d0*m/sep)
       endif                                                                     
 c non-itemizer charitable contribution                                          
       if(law.ge.1983.and.law.le.1986)stded=stded+c(81)                     
       xitded = max(0.0d0,c(30)-d(50))                                   
+c In 1982-86 law79 keeps nonitemizers' gifts outside c(30). With
+c option 51 at 3 (ided 0) there is no separate state trial (254).
+      if((d(254).eq.1d0.or.(ided.eq.0.and.early)).and.
+     &   c(26).eq.0d0.and.law.le.2017.and.
+     &   in(int(d(101)),1982,1986)) xitded=xitded+giftded(d,c)
 c Arkansas has not conformed to certain provisions in TCJA                      
       if(law.ge.2018) then                                                      
         agix = max(0.d0,agi)                                                    
@@ -400,7 +423,7 @@ c AR doesn't have 1/3 and 2/3 decreasing of "reduce" in 2006-2008
       endif                                                                     
       if(ided.eq.-2.and.d(254).eq.0.and..not.in(law,2008,2009))
      &   xitded=0
-      deduc = max(stded,xitded)                                                 
+      deduc = max(stded,xitded)
       taxinc=max(0.0d0,agi-deduc)                                               
       if(mst.eq.2.and.agi.gt.0) then
          earnh = d(85)+d(211)+d(212)
@@ -408,7 +431,7 @@ c AR doesn't have 1/3 and 2/3 decreasing of "reduce" in 2006-2008
 c "Business income may not be split between you and your spouse"
 c (booklets). It goes to the earner, as in artax21, and so does
 c each spouse's pension less exemption.
-         if(law.ge.1998.and..not.older) then
+         if(.not.older) then
             earnh=earnh+d(17)-d(216)+pent-penh
             earnw=earnw+d(216)+pens-penw
             if(uisplit.and.in(law,2018,2019)) then
@@ -449,23 +472,69 @@ c to choose the 2015 and 2016 rows.
         tab(j,i) = tbase(j,i)                                                   
 998   continue                                                                  
 999   continue                                                                  
-      if(law.le.1997) then                                                      
-        if(stded.ge.xitded.and.ided.ne.-1) then                                 
-c For taxpayers who take standard deductions before 1998                        
+      if(early) then
+c Take the lower tax of the standard deduction (k=1) and the items
+c (k=2), whatever the federal return took. No act of 1987-97 sets a
+c least amount for items or ties them to the federal choice. A couple
+c may file one joint return or two on one form. There each spouse has
+c a standard deduction of up to $500 or a share of the items by
+c income. The table comes later.
+        statax=1d20
+        do k=1,2
+          ded=stded
+          if(k.eq.2) ded=xitded
+          y=max(0d0,agi-ded)
+          call look(tab,y,6,n,tax,1d0,0d0,rtk,d)
+          tax=tax-.01d0*min(gain,max(0d0,y-25000d0))
+          yh=0d0
+          yw=0d0
+          th=0d0
+          tw=0d0
+          if(mst.eq.2.and.agi.gt.0) then
+            dedh=twn(.1d0*(agih+.5d0*back),0d0,500d0)
+            dedw=twn(.1d0*(agiw+.5d0*back),0d0,500d0)
+            if(k.eq.2) then
+              frac=twn(agih/agi,0d0,1d0)
+              if(mrh.eq.1) frac=anint(100d0*frac)/100d0
+              dedh=xitded*frac
+              dedw=xitded-dedh
+            endif
+            yh=max(0d0,agih-dedh)
+            yw=max(0d0,agiw-dedw)
+            call look(tab,yh,6,n,th,1d0,0d0,rth,d)
+            call look(tab,yw,6,n,tw,1d0,0d0,rtw,d)
+            th=th-.01d0*min(.5d0*gain,max(0d0,yh-25000d0))
+            tw=tw-.01d0*min(.5d0*gain,max(0d0,yw-25000d0))
+            call pickrt(rtk,rth,rtw,tax,th+tw)
+            tax=min(tax,th+tw)
+          endif
+          if(tax.lt.statax) then
+            statax=tax
+            rt=rtk
+            taxinc=y
+            taxinh=yh
+            taxinw=yw
+            stath=th
+            statw=tw
+          endif
+        enddo
+      else if(law.le.1986.or.keep) then
+        if(stded.ge.xitded.and.ided.ne.-1) then
+c For taxpayers who take standard deductions before 1987
           if(sep.eq.1) then                                                     
             call look(tabst1,agi,10,n,statax,1.0d00,-d(2),rt,d)           
           else                                                                  
             call look(tabst2,agi,12,n,statax,1.0d00,-d(2),rt,d)           
           endif                                                                 
         else                          
-c For taxpayers who take itemized deductions before 1998                        
+c For taxpayers who take itemized deductions before 1987
           call look(tab,taxinc,6,n,statax,1.0d0,0.0d0,rt,d)                  
           if(mst.eq.2.and.agi.gt.0) then                                        
            call look(tab,taxinh,6,n,stath,1.0d0,0.0d0,rth,d)
            call look(tab,taxinw,6,n,statw,1.0d0,0.0d0,rtw,d)
            call pickrt(rt,rth,rtw,statax,stath+statw)
-           statax = min(statax,stath+statw)                                     
-          endif                                                                 
+           statax = min(statax,stath+statw)
+          endif
         endif                                                                   
       else if(law.ge.1998.and.law.le.2014) then
         if(law.eq.1999) then                                                    
@@ -538,19 +607,16 @@ c For taxpayers who take itemized deductions before 1998
 c Section 26-51-815(b) through 1998: tax on a net capital gain is at
 c most 6%. That gain is long-term, less a short-term loss. The rate is
 c 7% above $25,000. In two columns each spouse has half of the gain.
-        cg98=0d0
-        if(law.eq.1998)
-     &     cg98=max(0d0,min(capgn,d(70),d(70)+d(68)))
-        statax=statax-.01d0*min(cg98,max(0d0,taxinc-25000d0))
+        statax=statax-.01d0*min(gain,max(0d0,taxinc-25000d0))
         if(mst.eq.2.and.agi.gt.0) then                                          
 
            call look(tab,taxinh,6,n,stath,1.0d0,0.0d0,rth,d)
            call look(tab,taxinw,6,n,statw,1.0d0,0.0d0,rtw,d)
-           stath=stath-.01d0*min(.5d0*cg98,max(0d0,taxinh-25000d0))
-           statw=statw-.01d0*min(.5d0*cg98,max(0d0,taxinw-25000d0))
+           stath=stath-.01d0*min(.5d0*gain,max(0d0,taxinh-25000d0))
+           statw=statw-.01d0*min(.5d0*gain,max(0d0,taxinw-25000d0))
            call pickrt(rt,rth,rtw,statax,stath+statw)
-           statax = min(statax,stath+statw)                                     
-        endif                     
+           statax = min(statax,stath+statw)
+        endif
       else if(law.eq.2015) then
 c Choose the row without the dividend marker.
         bump=armill(d)
@@ -1465,11 +1531,17 @@ c allowance.
          irow=ceiling(min(42d0,max(0d0,(agi-top98(isize))/100d0)))
          statax=tax98(irow,isize)
       endif
-c Act 785 of 1993, sec. 6 closes the table to users of the $6,000
-c exemption. The act also bars filers who itemize. From 1998 a filer
-c may give up itemizing for the table. For 1993-97 no text on that
-c choice was read.
-      if(law.ge.1993.and.penexc.gt.0d0.and..not.older) statax=1d20
+c Act 95 of 1991, sec. 2(c), closes the table to users of the $6,000
+c exemption. Act 785 of 1993, sec. 6, bars itemizers too, so a filer
+c who takes the table gives up his items. The exemption of sec. 2(a)
+c is not the table: no tax up to 5550 single, 10000 joint, 7150 head.
+      if(law.ge.1991.and.penexc.gt.0d0.and..not.older) then
+        top=7150d0
+        if(mst.eq.1) top=5550d0
+        if(mst.eq.2) top=10000d0
+        if(.not.early.or.statax.gt.0d0.or.
+     &     wcent(rowinc+back,d).gt.top) statax=1d20
+      endif
 c Income from all sources, taxed or not, must fall within the
 c table (Ark. Code 26-51-301(g), new in Act 195 of 2007). For
 c 2003-06 only the booklets have that rule. By Act 328 the end of
@@ -1500,9 +1572,8 @@ c The table wins, so the working taxpayer credit isn't used.
          work=0d0
          used=0d0
       endif
-c Arkansas Capital Gains and Losses Adjustment AR1000DGW                        
-      if(law.le.1997.and.law.ge.1991.and.taxinc.gt.25000) statax =              
-     & statax -  .01*min(taxinc-25000,15000.0d0,max(0.0d0,capgn))
+      if(keep.and.law.ge.1991.and.taxinc.gt.25000d0) statax=statax-
+     &   .01d0*min(taxinc-25000d0,15000d0,max(0d0,capgn))
       taxbc=statax+used
 
 c Acts 20 of 1957 and 382 of 1987, sec. 24. The single credit

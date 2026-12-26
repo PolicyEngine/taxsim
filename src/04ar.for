@@ -12,11 +12,11 @@ c Gross income, for the low income table of 2003-06 in artax77.
 c .true.   forage65 special credit
 c .false.  for deduction
 c giveup leaves the pension exemption unused, without the credit,
-c to open the low income table (Act 785 of 1993, sec. 6).
+c to open the low income table (Act 95 of 1991, sec. 2).
 c lone is the only spouse who claims the exemption, 1 or 2. The
 c other may take the credit: "Any taxpayer age 65 or over not
-c claiming a retirement income exemption" (booklets). Each spouse
-c has had an own exemption since 1998. These trials come first,
+c claiming a retirement income exemption" (booklets, and Act 27 of
+c 1989, 3rd Ex., sec. 1(d), from 1989). These trials come first,
 c and must beat the others by more than lost digits.
       one=1d20
       two=1d20
@@ -44,14 +44,14 @@ c S corporation income from 1987 on. Option 86 supplies the total.
          pension=dd(20)+dd(72)
          if(law.le.2017) pension=pension+c(82)
          call penalloc(dd,pension,55,pent,pens)
-         if(law.ge.1998.and.min(pent,pens).gt.0d0) then
+         if(law.ge.1989.and.min(pent,pens).gt.0d0) then
             call artrial(dd,c,one,law,.false.,.false.,1)
             call artrial(dd,c,two,law,.false.,.false.,2)
             if(two.lt.one) lone=2
          endif
          statup=1d20
          call artrial(dd,c,statcrd,law,.true.,.false.,0)
-         if(law.ge.1993.and.pension.gt.0d0)
+         if(law.ge.1991.and.pension.gt.0d0)
      &      call artrial(dd,c,statup,law,.false.,.true.,0)
          call artrial(dd,c,statax,law,.false.,.false.,0)
          if(min(one,two).lt.min(statcrd,statup,statax)-1d-7) then
@@ -902,4 +902,23 @@ c a dependent's income already leaves it out.
       double precision d(255)
       armill=0d0
       if(d(12).ne.0d0.and.d(105).le.0d0) armill=.001d0
+      end
+
+c Arkansas 1987-97, a couple with pensions over $6,000, and both or
+c neither spouse is 55 or older. The input doesn't say whether one
+c spouse or both get them, so whether one exemption applies or two.
+c These couples keep the older calculation, federal choice included.
+c The limit allows for the cent that mtr adds to a pension of 6000.
+      logical function arkeep(d,c,law)
+      implicit double precision (A-H,O-Z)
+      dimension d(255),c(255)
+      logical in
+      common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
+     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
+      i49=int(extnd(49))
+      p=c(82)
+      if(i49.ne.20) p=p+d(20)
+      if(i49.ne.72) p=p+d(72)
+      arkeep=in(law,1987,1997).and.d(2).eq.2d0.and.p.gt.6000.02d0
+     &   .and.((d(205).ge.55d0).eqv.(d(206).ge.55d0))
       end

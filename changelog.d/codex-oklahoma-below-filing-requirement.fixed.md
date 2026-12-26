@@ -1,1 +1,1 @@
-Oklahoma: remove excess income tax for residents below the filing requirement in 1997–2025 while keeping refundable credits. Federal tax rises where that tax was part of federal itemized deductions.
+Oklahoma: remove excess income tax for residents below the filing requirement in 1997–2025 while keeping refundable credits. In 2002–15 they get the full 5% earned income credit, not a prorated one. Federal tax rises where the removed tax was part of federal itemized deductions.

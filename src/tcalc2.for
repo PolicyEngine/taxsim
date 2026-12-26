@@ -15,6 +15,10 @@ c A one-cent wage bump magnifies tax differences by 10,000.
       double precision, parameter :: warntol=1.d-8
       logical twoway,again,wicyc,cuthold,tried
       common/wicut/cuthold
+      common/mtrstep/fdiff,mtr
+c Whether each trial of the base run kept the cut (1), let it go (-1)
+c or never tried it (0). The marginal runs follow it.
+      integer, save :: kept(3)=0
       logical fixed,settled,schr,meschedr,isexe,agevars,depvars,ispuf,
      &        waspuf
       d(50)=0.
@@ -43,6 +47,11 @@ c dividends can leave a trace of it, so test to half a cent.
       if(wicyc) iters=42
       cuthold=.false.
       tried=.false.
+      itrial=1
+      if(d(4).eq.-1d0) itrial=2
+      if(d(254).gt.0d0) itrial=3
+      if(fdiff.eq.0d0) kept(itrial)=0
+      keep=kept(itrial)
       settled=.false.
       twoago=0d0
 c The CSV driver adds .001 to dividends. Run the Maine Schedule R
@@ -120,13 +129,17 @@ c rate rounding. At the limit, allow for floating-point roundoff.
           write(90,'(12f10.2)') st
         endif
         if(cuthold) then
-           if(change.lt.warntol.and.c(70).lt..005d0) then
+           if(change.lt.warntol.and.
+     &        (c(70).lt..005d0.or.keep.eq.1)) then
               settled=.true.
+              if(fdiff.eq.0d0) kept(itrial)=1
            elseif(i.ge.28.or.change.lt.warntol) then
               cuthold=.false.
               settled=.false.
+              if(fdiff.eq.0d0) kept(itrial)=-1
            endif
-        elseif(wicyc.and..not.tried.and..not.settled.and.i.ge.12) then
+        elseif(wicyc.and..not.tried.and..not.settled.and.i.ge.12
+     &     .and.keep.ge.0) then
            cuthold=abs(c(1)+c(74)-twoago).lt.warntol
            tried=cuthold
         endif

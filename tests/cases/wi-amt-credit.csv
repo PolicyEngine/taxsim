@@ -47,3 +47,7 @@ taxsimid,year,state,mstat,page,sage,depx,age1,age2,pwages,mortgage,idtl
 # 23: three dollars below row 12 one result without AMT agrees with itself, so the smaller credit stays. Itemized 40000 + 27643.363,
 # cut by 5459.91. Regular tax 106169.22, minimum tax 106169.16. State .0765 * 431297 - 3512.29 - 1838.57 = 27643.36.
 23,2013,50,1,40,0,0,0,0,431997,40000,2
+# 24-25: one cent apart, on two sides of the test for half a cent of minimum tax. The marginal run keeps the choice of the return itself, so
+# the rate on wages is 7.65 on both.
+24,2013,50,1,40,0,0,0,0,431995.12,40000,2
+25,2013,50,1,40,0,0,0,0,431995.13,40000,2

@@ -148,16 +148,19 @@ c under 60 only pensions, up to $2,000. Joint: 1/2 each (f.1.B).
           crett=cret/2
           crets=cret/2
       endif
+c Use the historical age-60 limits in pns for 1985-99.
+      retlim=12500d0
+      if(in(law,1985,1999)) retlim=pns(law)
       if(tage.ge.60d0) pent=pent+crett
       if(mst.eq.2.and.sage.ge.60d0) pens=pens+crets
       if(tage.ge.60d0) then 
-         retdedt=min(pent,12500.d0)
+         retdedt=min(pent,retlim)
       else
          retdedt=min(pent,2000d0)
       endif
       if(mst.eq.2) then 
          if(sage.ge.60d0) then 
-            retdeds=min(pens,12500.d0)
+            retdeds=min(pens,retlim)
          else
             retdeds=min(pens,2000d0)
          endif

@@ -1,7 +1,8 @@
 taxsimid,year,state,mstat,page,depx,age1,age2,pwages,childcare,idtl,opt1,opt1v
 # Schedule ELC. Subtract the separate standard deduction from wages.
 # Tax is $3,500 plus 8.5% above $60,000, then 8.75% above $350,000 in 2018.
-# At the limit subtract the credit. One cent over adds less than a cent of tax but loses the whole credit.
+# At the limit subtract the credit. One cent over loses the whole credit. With option 88 the D-40's
+# whole dollars count, so the credit ends at 50 cents over.
 # 2018: 387000 - 12000 = 375000. Tax 30337.50 - 1 x 1000 = 29337.50.
 1,2018,9,6,35,1,2,0,387000.00,3000,2,0,0
 2,2018,9,6,35,1,2,0,387000.01,3000,2,88,1
@@ -28,3 +29,9 @@ taxsimid,year,state,mstat,page,depx,age1,age2,pwages,childcare,idtl,opt1,opt1v
 16,2025,9,6,35,2,2,3,105000.01,3000,2,88,1
 # 2022: 120950 - 12950 = 108000. Tax 3500 + 48000 x 8.5% = 7580, no credit.
 17,2022,9,6,35,1,2,0,120950,3000,2,0,0
+# 18-21, 2018: a cent over by default, no credit: 30337.50. With option 88, 49 cents over is still 375000
+# and keeps the credit: 29337.50. 50 cents over is 375001 and loses it: 30337.59 (3500 + 24650 + 2187.5875).
+18,2018,9,6,35,1,2,0,387000.01,3000,2,0,0
+19,2018,9,6,35,1,2,0,387000.49,3000,2,88,1
+20,2018,9,6,35,1,2,0,387000.50,3000,2,88,1
+21,2025,9,6,35,2,2,3,105000.01,3000,2,0,0

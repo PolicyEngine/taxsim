@@ -998,7 +998,8 @@ c a gift can't reduce it. The input doesn't say where the bank is,
 c so gifts reduce no interest. On separate returns the exemption
 c can't reduce Schedule B either, so keep room for it.
          roomb=binc-max(0d0,d(14)-bnkintded)-bded
-         if(sep.eq.2) roomb=roomb-exemp-bnkintded
+         if(sep.eq.2) roomb=roomb-exemp
+     &      -min(1d0*bnkintded,max(0d0,d(14)))
          bded=bded+min(gift,max(0d0,roomb))
       endif
 c Income after deductions                                                       

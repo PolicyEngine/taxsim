@@ -46,6 +46,8 @@ so a later download can contain unfinished work or debug output.
 | `tests/expected/` | Snapshot of this build's output for each case |
 | `tests/pe/` | PolicyEngine output for each case (for comparison only) |
 | `tests/run.py` | Runs the cases, fails on any change from the snapshot, and counts rows that agree with PolicyEngine |
+| `tests/row_order.py` | Checks that a row's output is the same alone and with other rows before it, for every state, year, filing status and option |
+| `tests/unset_values.py` | Checks that no output comes from a variable that was never set |
 
 ## Build and test
 
@@ -87,6 +89,22 @@ runtime error, case file and `taxsimid`. List each file and `taxsimid` pair
 only once. The runner accepts a listed row only if it exits with code 2
 and prints exactly one runtime error matching the entry. Remove an entry
 when its row passes or leaves the suite. Both cases fail the check.
+
+To check that a row's output doesn't depend on the other rows of the file,
+run the case rows and made-up rows alone and then together.
+
+```bash
+python3 tests/row_order.py build/taxsim
+python3 tests/unset_values.py    # Linux on x86-64 only
+```
+
+The first takes a few minutes on four processors. CI runs it in two parts,
+`--part files` and `--part settings`. Both checks skip the case rows listed
+in `REFUSED` in `tests/row_order.py`, and fail on any other row that the
+program refuses.
+
+`tests/row-order-known.json` and `tests/unset-known.json` can list a known
+fault with an example until it is repaired. Both are empty now.
 
 `cat src/*.for` rebuilds a program that gives the same output as Dan's
 `taxsim.f` on all 255 batches (15,000 records) of the PolicyEngine CPS census.

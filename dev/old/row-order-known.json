@@ -1,0 +1,15 @@
+{
+  "Kentucky 1979-88 counts children left from an earlier family (depx-only header)": {
+    "states": [18],
+    "years": [1979, 1988],
+    "columns": ["fiitax", "siitax", "frate", "srate", "v17", "v18", "v19", "v26", "v28", "v32", "v34", "v35",
+                "v36", "v40", "v41", "staxbc", "sptcr"],
+    "header": "depx",
+    "example": [
+      {"year": 1988, "state": 18, "mstat": 1, "page": 40, "depx": 3, "pwages": 30000, "mortgage": 4000,
+       "childcare": 5000, "idtl": 2},
+      {"year": 1988, "state": 18, "mstat": 1, "page": 40, "depx": 1, "pwages": 30000, "mortgage": 4000,
+       "childcare": 5000, "idtl": 2}
+    ]
+  }
+}

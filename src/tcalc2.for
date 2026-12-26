@@ -13,8 +13,8 @@
       integer, save :: lastwarn=-1
 c A one-cent wage bump magnifies tax differences by 10,000.
       double precision, parameter :: warntol=1.d-8
-      logical twoway,again,wicyc,cuthold,tried
-      common/wicut/cuthold
+      logical twoway,again,wicyc,cuthold,tried,cutfree,wifix
+      common/wicut/cutedge,cuthold,cutfree
       common/mtrstep/fdiff,mtr
 c Whether each trial of the base run kept the cut (1), let it go (-1)
 c or never tried it (0). The marginal runs follow it.
@@ -45,7 +45,16 @@ c dividends can leave a trace of it, so test to half a cent.
      &   lawst.ge.1978.and.lawst.le.1984)
       if(twoway) iters=22
       if(wicyc) iters=42
-      cuthold=.false.
+c Option 91 fixes the number of passes. For 2013-15 hold the cut
+c through all of them. If the AMT is then owed by more than the
+c higher credit could take away, go through them again without it.
+      wifix=fixed.and.int(abs(d(6))).eq.50.and.
+     &   lawst.ge.2013.and.lawst.le.2015
+      nrun=iters
+      if(wifix) nrun=2*iters
+      cuthold=wifix
+      cutfree=.false.
+      cutedge=0d0
       tried=.false.
       itrial=1
       if(d(4).eq.-1d0) itrial=2
@@ -58,7 +67,7 @@ c The CSV driver adds .001 to dividends. Run the Maine Schedule R
 c worksheet with the original amount so the increment cannot cross
 c a credit or AMT threshold. Restore federal results afterward.
       schr=meschedr(d,lawst)
-      do 10 i=1,iters
+      do 10 i=1,nrun
         if(d(100).le.-1) write(*,*) "iteration",i,int(d(50))
 c The election belongs to the pass that supplied d(50).
         if(schr) then
@@ -128,7 +137,17 @@ c rate rounding. At the limit, allow for floating-point roundoff.
           write(90,1)(d(j),j=1,210),(c(j),j=1,180)
           write(90,'(12f10.2)') st
         endif
-        if(cuthold) then
+        if(wifix) then
+           if(i.eq.iters) then
+              if(fdiff.eq.0d0) kept(itrial)=1
+              if(fdiff.eq.0d0.and.c(70).gt.cutedge) kept(itrial)=-1
+              if(kept(itrial).eq.1) exit
+              cuthold=.false.
+              cutfree=.true.
+              d(50)=0d0
+              sales=0d0
+           endif
+        elseif(cuthold) then
            if(change.lt.warntol.and.
      &        (c(70).lt..005d0.or.keep.eq.1)) then
               settled=.true.
@@ -158,6 +177,7 @@ c rate rounding. At the limit, allow for floating-point roundoff.
         prevsales=sales
 10    continue
       cuthold=.false.
+      cutfree=.false.
 c Both candidates and the marginal rate runs share a record number.
       if(.not.fixed.and..not.settled.and.nrec.ne.lastwarn) then
         write(0,100) iters,nrec,d(100),lawyr,int(d(6))

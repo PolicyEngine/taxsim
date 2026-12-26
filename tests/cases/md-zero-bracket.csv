@@ -3,10 +3,8 @@ taxsimid,year,state,mstat,page,depx,pwages,mortgage,idtl,opt1,opt1v,mtr,sage,ltc
 # 1-2: 2% of wages less 2500 and 800 gives 4.00 and 5.22.
 1,1986,21,1,35,0,3500,2500,2,0,0,85,0,0,0
 2,1986,21,1,35,0,3561,2500,2,0,0,85,0,0,0
-# 3-7: 3525 less 800 leaves 2725. Add 2% of (2725 - items)
-# to items. Totals 2479.02, 2479.9902 and 2480 do not qualify.
-# Standard: 3525 - 458.25 - 800 = 2266.75, tax 50 + 10.67.
-# 2480.0098 and 2480.98 qualify. Tax 4.9998 and 4.98.
+# 3-7: items of 2474 to 2476 exceed 2480 only with the state tax paid in the year, which the input doesn't have. As before the
+# standard deduction: 3525 - 458.25 - 800 = 2266.75, tax 50 + 10.67. If enough was paid, 5.00 and 4.98 are right in 6 and 7.
 3,1986,21,1,35,0,3525,2474,2,0,0,85,0,0,0
 4,1986,21,1,35,0,3525,2474.99,2,0,0,85,0,0,0
 5,1986,21,1,35,0,3525,2475,2,0,0,85,0,0,0
@@ -33,12 +31,8 @@ taxsimid,year,state,mstat,page,depx,pwages,mortgage,idtl,opt1,opt1v,mtr,sage,ltc
 # 18: forced standard 59.80. 19: form mode gives 4 as in row 1.
 18,1986,21,1,35,0,3500,2500,2,51,1,85,0,0,0
 19,1986,21,1,35,0,3500,2500,2,88,1,85,0,0,0
-# 20: 2475 + 5.0002 rounds to 2480.00, standard tax 60.67.
+# 20-25: the same around 5.005 of state tax. The standard deduction stays, and nothing jumps.
 20,1986,21,1,35,0,3525.01,2475,2,0,0,85,0,0,0
-# 21-25: at 3525.25 the trial tax is 5.005. Rounded with items
-# that makes 2480.01. One cent more alimony (mtr 62) cuts it to
-# 2480.00, so tax jumps from 5.01 to 60.68 (srate capped at 999).
-# At -.01, +.01, -1, +1 wages: 60.68, 5.01, 60.64, 5.03.
 21,1986,21,1,35,0,3525.25,2475,2,0,0,62,0,0,0
 22,1986,21,1,35,0,3525.24,2475,2,0,0,85,0,0,0
 23,1986,21,1,35,0,3525.26,2475,2,0,0,85,0,0,0

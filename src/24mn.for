@@ -582,10 +582,12 @@ c block /fed/ with these names, never filled, used to hide them)
       
       dimension crmax1(1999:lamn),eam(1999:lamn),ceil(1999:lamn)                
       dimension d(255),c(255)
-      dimension table(51,2,1999:2000),top(1999:2000),cr(3),y(3)
+      dimension table(51,2,1999:2000),top(1999:2000),cr(3,2),y(3)
       logical unsure
-      logical, save :: before(0:1)=.false.
+      logical, save :: kept=.false.
+      integer, save :: keptrec=-1
       common/mtrstep/fdiff,mtr
+      common/nrecc/nrec
       namelist/nml/exemp,earn,earnh,earns,xl10,xl11,xl15,fedtax,
      & x1,x2,eamb,cel1,statm,crmar,seficah,seficaw
                                            
@@ -659,27 +661,33 @@ c for 1999+
 c The formula below became law for 2001 (Laws 2001, 1st Special
 c Session, ch. 5 art. 7 s. 41). Until then use the printed table.
           if(law.le.2000) then
-             if(wcent(taxinc,d).lt.ceil(law)) return
-             j = merge(2,1,wcent(taxinc,d).ge.top(law))
 c The lower earnings if the higher earner gets all pensions and
 c benefits (1), if they lift the lower earner most (2), and here (3).
              y(1) = min(earnh,earns)-share
              y(2) = min(y(1)+2d0*max(0d0,share),.5d0*(earnh+earns))
              y(3) = earn
+             cr = 0d0
              do k=1,3
                 over = wcent(y(k),d)-eam(law)
-                cr(k) = 0d0
                 if(over.ge.0d0)
-     &             cr(k) = table(int(min(50d0,over/1000d0))+1,j,law)
+     &             cr(k,:) = table(int(min(50d0,over/1000d0))+1,:,law)
              enddo
 c If the credit depends on who gets them, the formula below stays,
-c as before. The cent that mtr adds can't change that.
-             unsure = cr(1).ne.cr(2)
-             k = merge(1,0,int(d(4)).eq.-1)
-             if(fdiff.ne.0d0) unsure = before(k)
-             before(k) = unsure
+c as before. The state tax deducted on the federal return can move
+c taxable income over top. So look at the second column whenever
+c AGI reaches top: AGI doesn't depend on the state tax. The cent
+c that mtr adds follows the rule of its own return.
+             unsure = cr(1,1).ne.cr(2,1).or.
+     &          (c(2).ge.top(law).and.cr(1,2).ne.cr(2,2))
+             if(fdiff.eq.0d0) then
+                kept = unsure
+                keptrec = nrec
+             elseif(keptrec.eq.nrec) then
+                unsure = kept
+             endif
+             if(wcent(taxinc,d).lt.ceil(law)) return
              if(.not.unsure) then
-                crmar = cr(3)
+                crmar=cr(3,merge(2,1,wcent(taxinc,d).ge.top(law)))
                 return
              endif
           endif

@@ -42,6 +42,17 @@ c off, nor its part in the elderly credit and the AMT phase-outs.
      &   dividtax=dividtax+.15d0*(amill-.5d0*off)
       end
 
+c Federal tax a claimed filer owes without the child care credit that
+c TAXSIM still gives. Some of the tax it used goes to Schedule R.
+      double precision function careoff_la(d,c,iyr)
+      implicit double precision (a-h,o-z)
+      dimension d(255),c(255)
+      careoff_la=0d0
+      if(d(105).le.0d0.or.iyr.lt.2005.or.d(8).le.0d0) return
+      elder=eldschr(d,iyr,c(2),c(79),c(52)+c(70)-d(34))
+      careoff_la=max(0d0,c(53)+c(240)-elder)
+      end
+
       subroutine latax77(d,c,statax,law)                                  
       implicit double precision (A-H,O-Z)            
       parameter(last=2024)           
@@ -153,12 +164,12 @@ c included before subtracting nonrefundable credits.
          fedtax = max(0d0,c(52)+c(70)-c(58))+c(173)
       endif
 c To 2008 a claimed filer's dependents bring no care credit, and
-c no allowance below. The federal return still gives them the credit,
-c which can use up tax that the elderly credit in c(240) would take.
+c no allowance below. The federal return still gives them the credit.
       elder=c(240)
       if(period.and..not.own) then
-         elder=eldschr(d,iyr,c(2),c(79),c(52)+c(70)-d(34))
-         fedtax=max(0d0,fedtax+c(53)+c(240)-elder)
+         off=careoff_la(d,c,iyr)
+         elder=max(0d0,c(240)+c(53)-off)
+         fedtax=fedtax+off
       endif
       if(period) fedtax=max(0d0,fedtax-dividtax(d,c,c(2)-agi))
       ftadd=0.d0

@@ -523,23 +523,27 @@ c those who claim the federal care credit, 300 and 70% above
 c $60,000. The limits are AGI of 60001 and 64001. Federal care
 c already reflects earnings and tax.
          ifedyr=int(d(101))
-         call coclaims(d,c,ifedyr,inctc,incare)
-         n6=0
-         if(inctc) n6=numlt(6,d)
-         chcare=0d0
-         if(incare) chcare=c(53)
-         if(incare.and.ifedyr.le.1986) chcare=c(176)
+         inctc=.false.
+         incare=.false.
+         n6=numlt(6,d)
+         if(n6.gt.0.and.ifedyr.ge.1998)
+     &      call coclaims(d,c,ifedyr,inctc,incare)
+         if(.not.inctc) n6=0
+         nextra=0
+         if(incare) nextra=n6
+         chcare=c(53)
+         if(ifedyr.le.1986) chcare=c(176)
          agix=wcent(cleanfagi(d,c),d)
          if(agix.lt.60001d0) then
             ctc=200d0*n6
             chcr=max(0d0,.5d0*chcare-ctc)
 c Each portion has its own offset and zero floor.
-            if(law.ge.2000.and.incare) then
-               ctc=ctc+100d0*n6
-               chcr=chcr+max(0d0,.2d0*chcare-100d0*n6)
+            if(law.ge.2000) then
+               ctc=ctc+100d0*nextra
+               chcr=chcr+max(0d0,.2d0*chcare-100d0*nextra)
             endif
-         elseif(law.ge.2000.and.agix.lt.64001d0.and.incare) then
-            ctc=300d0*n6
+         elseif(law.ge.2000.and.agix.lt.64001d0) then
+            ctc=300d0*nextra
             chcr=max(0d0,.7d0*chcare-ctc)
          endif
       elseif(in(law,2002,2010)) then
@@ -670,39 +674,45 @@ c SB 22-233 sec. 2 includes dependent filers age 18 by 12/31/21.
       end
 
 c Which federal credits does the parent claim, in cents? The child
-c credit counts with its refundable part, IRC 24(d). TAXSIM's $.001
-c dividend moves a credit by less than a tenth of a cent. That near
-c half a cent, figure the credits again without the dividend.
+c credit counts with its refundable part, IRC 24(d). TAXSIM's tax
+c starts with the first cent of taxable income. On the return the
+c Tax Table has none below $5 and then goes by bands of up to $50.
+c So for this test alone figure the federal return again with the
+c table, with option 88's steps in the other credits and without
+c TAXSIM's $.001 of dividends. All amounts stay as they are.
       subroutine coclaims(d,c,year,child,care)
       implicit none
       integer year
-      logical child,care,isexe,agevars,depvars,ispuf
+      logical child,care,isexe,agevars,depvars,ispuf,waspuf,printed
       double precision d(255),c(255),fd(255),fed(255),saved(255),
-     &x(3),foasdi,femtx,soasdi,semtx,dummy(13),extnd(0:100),rndup
+     &x(3),foasdi,femtx,soasdi,semtx,dummy(13),extnd(0:100),opt88,rndup
       common/newshr/fed
       common/cficachg/foasdi,femtx
       common/comexe/isexe,agevars,depvars,ispuf
+      common/taxtab/printed
       common /psubr/ dummy,extnd
-      x=[c(81),c(93),c(53)]
-      if(year.le.1986) x(3)=c(176)
-      if(year.lt.1998) x(1:2)=0d0
-      if(year.ge.1998.and..not.ispuf.and.int(extnd(49)).ne.12.and.
-     &   any(abs(x-.005d0).lt..001d0)) then
-         saved=fed
-         soasdi=foasdi
-         semtx=femtx
-         fd=d
+      saved=fed
+      soasdi=foasdi
+      semtx=femtx
+      waspuf=ispuf
+      opt88=extnd(88)
+      fd=d
+      if(.not.ispuf.and.int(extnd(49)).ne.12) then
          fd(12)=d(12)-.001d0
          if(extnd(86).le.0d0.or.d(176).eq.d(12)) fd(176)=fd(12)
-c As in tcalc2, no routine then takes the dividend out again.
-         ispuf=.true.
-         call nlaw_salt(fd,year,c(208))
-         ispuf=.false.
-         x=[fed(81),fed(93),fed(53)]
-         foasdi=soasdi
-         femtx=semtx
-         fed=saved
       endif
+c As in tcalc2, no routine then takes the dividend out again.
+      ispuf=.true.
+      printed=.true.
+      extnd(88)=1d0
+      call nlaw_salt(fd,year,c(208))
+      extnd(88)=opt88
+      printed=.false.
+      ispuf=waspuf
+      x=[fed(81),fed(93),fed(53)]
+      foasdi=soasdi
+      femtx=semtx
+      fed=saved
       child=anint(100d0*rndup(x(1))).gt.0d0.or.
      &      anint(100d0*rndup(x(2))).gt.0d0
       care=anint(100d0*rndup(x(3))).gt.0d0

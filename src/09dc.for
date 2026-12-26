@@ -537,10 +537,10 @@ c (at most 15%) is none.
 c Income over the federal standard deduction and exemptions gets no
 c credit, though a gain taxed at 0% or itemizing can leave no federal
 c tax (D.C. Law 7-29). The D-40 booklets of 2002-09 test federal AGI
-c (2001: gross income), those from 2010 D.C. AGI. At exactly the limit
-c those of 2001-09 give no credit ("less than"). Those from 2010 do
-c ("less than or equal"). So do the Law, the 1997 and the 1999
-c booklet, which ask for no federal tax after those two amounts.
+c (through 2001: gross income), those from 2010 D.C. AGI. At exactly
+c the limit those of 1992-97, 1999 and 2001-09 give no credit ("less
+c than"). Those from 2010 do ("less than or equal"). No booklet was
+c found for 1987-91, 1998 and 2000: they follow the years around them.
 c The forms are in whole dollars, as is this test with option 88.
       if(lowok.and.law.le.2013) then
         testagi=cleanfagi(d,c)
@@ -555,7 +555,7 @@ c The forms are in whole dollars, as is this test with option 88.
           ceiling=wcent(ceiling,d)
         endif
         lowok=testagi.lt.ceiling.or.
-     &        (testagi.eq.ceiling.and..not.in(law,2001,2009))
+     &        (testagi.eq.ceiling.and.law.ge.2010)
       endif
       if(in(law,2014,2017).and.d(105).eq.0) then
 c DC AGI already excludes state refunds and taxable Social Security.

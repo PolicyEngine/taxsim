@@ -2,8 +2,13 @@
       subroutine artax(d,c,statax,law)
       implicit double precision (A-H,O-Z)
       dimension d(255),c(255),dd(255)
+      logical arfree,exempt,in,isexe,agevars,depvars,ispuf
+      common/comexe/isexe,agevars,depvars,ispuf
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
+      common/calc/first(12),taxbc,rest(12)
+c Gross income, for the low income table of 2003-06 in artax77.
+      common/arincc/arinc
 c .true.   forage65 special credit
 c .false.  for deduction
 c giveup leaves the pension exemption unused, without the credit,
@@ -16,13 +21,26 @@ c and must beat the others by more than lost digits.
       one=1d20
       two=1d20
       lone=1
+c Option 49 takes an amount out of the Arkansas return too, as if the
+c input were 0. nlaw has put it back in d. Wages (11) go with each
+c spouse's (85 and 86), and unemployment pay (82) with the spouse's
+c (180). arcalc has done the same for 17, 85, 86, 180, 211, 212 and
+c 214 to 216, with option 49 off. The dividend increment of the CSV
+c reader stays, and so do counts and ages.
+      dd=d
+      i49=int(extnd(49))
+      if(in(i49,11,99).or.any(i49.eq.[124,213])) then
+         dd(i49)=0d0
+         if(i49.eq.11) dd(85:86)=0d0
+         if(i49.eq.82) dd(180)=0d0
+         if(i49.eq.12.and..not.ispuf) dd(12)=.001d0/stflate(d)
+      endif
+      arinc=argross(dd,c,law)
+      exempt=arfree(dd,arinc,law)
       if(law.le.2020) then
 c AR1000F line 19 (2018). Federal Schedule E already includes
-c S corporation income from 1987 on. Keep the separate input
-c if option 49 omitted it. Option 86 supplies the entire total.
-         dd=d
-         if(d(101).ge.1987.and.(int(extnd(49)).ne.213.or.
-     &      extnd(86).gt.0d0)) dd(213)=0d0
+c S corporation income from 1987 on. Option 86 supplies the total.
+         if(d(101).ge.1987) dd(213)=0d0
          pension=dd(20)+dd(72)
          if(law.le.2017) pension=pension+c(82)
          call penalloc(dd,pension,55,pent,pens)
@@ -46,25 +64,162 @@ c if option 49 omitted it. Option 86 supplies the entire total.
       elseif(law.ge.2021) then
 c No giveup trial is needed here. The spec65 one has no age test.
 c It gives up the exemption, and under 65 its credit is zero.
-         call penalloc(d,d(20)+d(72),55,pent,pens)
+         call penalloc(dd,dd(20)+dd(72),55,pent,pens)
          if(min(pent,pens).gt.0d0) then
-            call artax21(d,c,one,law,.false.,1)
-            call artax21(d,c,two,law,.false.,2)
+            call artax21(dd,c,one,law,.false.,1)
+            call artax21(dd,c,two,law,.false.,2)
             if(two.lt.one) lone=2
          endif
        if(extnd(30).eq.104) write(*,*)'spec65 false'
-         call artax21(d,c,statax,law,.false.,0)
+         call artax21(dd,c,statax,law,.false.,0)
        if(extnd(30).eq.104) write(*,*)'spec65 true'
-         call artax21(d,c,statcrd,law,.true.,0)
+         call artax21(dd,c,statcrd,law,.true.,0)
          if(min(one,two).lt.min(statcrd,statax)-1d-7) then
-            call artax21(d,c,statax,law,.false.,lone)
+            call artax21(dd,c,statax,law,.false.,lone)
          elseif(statax.lt.statcrd) then
-            call artax21(d,c,statax,law,.false.,0)
+            call artax21(dd,c,statax,law,.false.,0)
          else 
-            call artax21(d,c,statax,law,.true.,0)
+            call artax21(dd,c,statax,law,.true.,0)
          endif
       endif
+      if(exempt) then
+         statax=0d0
+         taxbc=0d0
+      endif
       return
+      end
+
+c tcalc, but Arkansas gets a return of its own when option 49 leaves
+c out one spouse's wages (85, 86) or unemployment pay (180), business
+c income (211, 212, 214, 215) or self-employment income (17 with the
+c spouse's part, or that part, 216). The federal income, care credit
+c and itemized deductions that Arkansas starts from still count that
+c income or half of its self-employment tax then. So run the whole
+c return with the input at 0 and option 49 off first. The spouse's
+c unemployment pay (180) is part of the household's (82), which falls
+c by it, also when the file gives the household's pay in ui. The federal
+c passes that follow deduct that Arkansas tax, trial by trial
+c (statax), and the Arkansas results of the first run are put back
+c at the end.
+      subroutine arcalc(d,lawyr)
+      implicit double precision(a-h,o-z)
+      common /psubr/ dummy(13),extnd(0:100)
+      common/newshr/c(255)
+      common/calc/st(25)
+      common/artrials/paid(4),cols(25,4),mode,itry,ntry
+      dimension d(255),dd(255),stsave(25)
+      mode=0
+      i49=int(extnd(49))
+c Option 51=4 calculates no state tax.
+      if(int(abs(d(6))).ne.4.or..not.any(i49.eq.
+     &   [17,85,86,180,211,212,214,215,216]).or.
+     &   int(extnd(51)).eq.4.or.d(2).eq.0d0) then
+         call tcalc(d,lawyr)
+         return
+      endif
+      dd=d
+      if(i49.eq.216) dd(17)=dd(17)-dd(216)
+      if(i49.eq.17) dd(216)=0d0
+      if(i49.eq.180) dd(82)=dd(82)-dd(180)
+      dd(i49)=0d0
+      if(i49.eq.85.or.i49.eq.86) dd(11)=dd(85)+dd(86)
+      opt49=extnd(49)
+      extnd(49)=0d0
+      mode=1
+      itry=0
+      call tcalc(dd,lawyr)
+      extnd(49)=opt49
+      stsave=st
+      tax=c(74)
+      ntry=itry
+      mode=2
+      itry=0
+      call tcalc(d,lawyr)
+      mode=0
+      st=stsave
+      c(74)=tax
+      end
+
+c Ark. Code 26-51-301(b): "exempt from state individual income tax"
+c below a gross income set by filing status. (g) and (h) bar people
+c with other income, with the $6,000 exemption and with itemized
+c deductions only from the low income table. The statute names no
+c separate filers. Through 2006 the table itself gives this zero.
+      logical function arfree(d,gross,law)
+      implicit double precision(a-h,o-z)
+      parameter(last=2025)
+      common /psubr/ dummy(13),extnd(0:100)
+      dimension d(255),limit(5,2007:last)
+      double precision limit
+c Single, head with 0 or 1 dependents and with 2 or more, joint with
+c 0 or 1 and with 2 or more. Income has to be "less than" the limit
+c from 2010. Before, it "does not exceed" a whole dollar (Act 195
+c of 2007).
+      data limit/
+     7 10200.01d0,14500.01d0,14500.01d0,17200.01d0,20700.01d0,
+     8 10506.01d0,14935.01d0,14935.01d0,17716.01d0,21321.01d0,
+     9 10526.01d0,14963.01d0,14963.01d0,17749.01d0,21361.01d0,
+     & 10682d0,15185d0,15185d0,18012d0,21677d0,
+     1 10941d0,15553d0,18540d0,18449d0,22203d0,
+     2 11222d0,15953d0,19017d0,18923d0,22774d0,
+     3 11412d0,16224d0,19339d0,19244d0,23160d0,
+     4 11592d0,16480d0,19645d0,19548d0,23526d0,
+     5 11644d0,16554d0,19734d0,19636d0,23632d0,
+     6 11737d0,16687d0,19892d0,19794d0,23822d0,
+     7 11970d0,17019d0,20287d0,20187d0,24295d0,
+     8 12260d0,17431d0,20778d0,20675d0,24883d0,
+     9 12493d0,17762d0,21173d0,21068d0,25356d0,
+     & 12675d0,18021d0,21482d0,21375d0,25726d0,
+     1 13055d0,18561d0,22126d0,22016d0,26497d0,
+     2 13447d0,19118d0,22790d0,22676d0,27292d0,
+     3 13850d0,19692d0,23473d0,23357d0,28111d0,
+     4 14266d0,20283d0,24177d0,24058d0,28954d0,
+c The 2025 booklet prints 28,723 in its filing table, but its low
+c income table is tax free through 29,722.
+     5 14644d0,20821d0,24819d0,24696d0,29723d0/
+      arfree=.false.
+      mst=int(d(2))
+      if(law.lt.2007.or.mst.eq.3.or.mst.eq.6) return
+      i=1
+      if(mst.ge.4) i=2
+      if(mst.eq.2) i=4
+      if(i.gt.1.and.d(8).ge.2) i=i+1
+      if(extnd(88).ge.1d0) then
+         arfree=wdollar(gross,d).lt.wcent(limit(i,law),d)
+      else
+         arfree=wcent(gross,d).lt.wcent(limit(i,law),d)
+      endif
+      end
+
+c Gross income is "all income (before deductions)" but what the
+c booklets list as exempt: Social Security, and unemployment pay
+c through 2017 and in 2020 and 2021. The $6,000 exemption counts, and
+c so does all of a gain. A loss or an adjustment is a deduction. Reg.
+c 3.26-51-404(a)(1) says so for businesses that make, sell or mine
+c goods. Treat all losses alike. TAXSIM has only net amounts, so take
+c the positive part of each input, and of each spouse's wages. artax
+c has set what option 49 leaves out to 0.
+      double precision function argross(d,c,law)
+      implicit double precision(a-h,o-z)
+      logical in
+      common /psubr/ dummy(13),extnd(0:100)
+      dimension d(255),c(255)
+      integer list(10)
+      data list/68,70,73,74,75,76,77,78,79,213/
+      gross=max(0d0,d(12)-.001d0/stflate(d))
+     &     +max(0d0,d(11)-min(0d0,d(85))-min(0d0,d(86)))
+     &     +sum(max(0d0,d([14,19,20,21,23,24,72])))
+     &     +max(0d0,d(17)-d(216))+max(0d0,d(216))
+     &     +max(0d0,d(211))+max(0d0,d(212))
+     &     +max(0d0,d(214))+max(0d0,d(215))
+      if(in(law,2018,2019).or.law.ge.2022) gross=gross+d(82)
+c Gains, then Schedule E. Option 86 supplies all of Schedule E.
+      do k=1,10
+         if(k.gt.2.and.extnd(86).gt.0d0) exit
+         gross=gross+max(0d0,d(list(k)))
+      enddo
+      if(extnd(86).gt.0d0) gross=gross+max(0d0,c(8))
+      argross=gross
       end
 
       subroutine artrial(d,c,statax,law,spec65,giveup,lone)
@@ -455,7 +610,7 @@ c household's ui above pui plus sui. Those couples keep the
 c older result, with the table open and the columns as they were.
 c The CSV's own amount leaves out the cent that mtr=82 adds.
       unemp=d(82)
-      if(isexe) unemp=max(x(21),x(35)+x(36))
+      if(isexe.and.int(extnd(49)).ne.82) unemp=max(x(21),x(35)+x(36))
       halves=mst.eq.2.and.law.ge.2022.and.unemp.gt.0d0.and.
      &   (.not.uisplit.or.x(21).gt.x(35)+x(36)+.005d0)
       if(lone.gt.0.and.halves) return
@@ -488,9 +643,8 @@ c Half of a gain is exempt, and no part of a loss (AR1000D line 8).
       else
          capgn = c(6)
 c Before 1987 c(6) holds only half of a long-term loss. The booklets
-c allow up to $3,000 of a net loss. Option 49 may have left one out.
-         if(int(d(101)).lt.1987.and.int(extnd(49)).ne.68.and.
-     &      int(extnd(49)).ne.70) capgn=max(d(68)+d(70),
+c allow up to $3,000 of a net loss.
+         if(int(d(101)).lt.1987) capgn=max(d(68)+d(70),
      &      -3000d0/merge(2,1,int(d(2)).eq.3.or.int(d(2)).eq.6))
       endif
 
@@ -503,11 +657,10 @@ c taxable income before choosing a rate or recapture bracket.
      &+pension-penexc+capgn+c(8)-c(14)
      &+d(211)+d(212)+d(214)+d(215)
 c Federal Schedule E includes S corporation income from 1987 on. Add
-c it when option 79 pairs an earlier federal year, except with option
-c 49=213 and for the couples who keep the older result.
+c it when option 79 pairs an earlier federal year, except for the
+c couples who keep the older result.
       scorp=0d0
-      if(d(101).lt.1987.and..not.halves.and.
-     &   int(extnd(49)).ne.213) scorp=d(213)
+      if(d(101).lt.1987.and..not.halves) scorp=d(213)
       agi=agi+scorp
       if(law.ge.2018) then 
          if(law.ne.2021) agi=agi+d(82)
@@ -667,6 +820,11 @@ c Child and Dependent Care Credit
          else
            earnmin=min(c(205),c(206))
          endif
+c c(205:206) are each spouse's earnings before option 49.
+         earnmin=min(earnmin,max(0d0,d(85))+
+     &      .9235d0*max(0d0,d(17)-d(216)+d(211)+d(212)))
+         if(d(7).eq.2) earnmin=min(earnmin,max(0d0,d(86))+
+     &      .9235d0*max(0d0,d(216)+d(214)+d(215)))
          child=min(d(64),chrmax,earnmin)
          chcr=child*chr*.2
       else

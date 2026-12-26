@@ -1,0 +1,15 @@
+taxsimid,year,state,mstat,page,sage,pwages,swages,scorp,charcash,charprop,idtl,opt1,opt1v
+# Alabama 2013-2017: gifts stay deductible when no Alabama tax was due before the
+# 0.9% that no employer withheld is taken out of Schedule A line 6.
+# 1: 2014. FICA withheld 2*(117000*.062 + 200000*.0145) = 20308, gifts 3000.
+# 25000 - 3000 - 470 - 23308 is below zero: no tax.
+1,2014,1,2,40,40,200000,200000,-375000,3000,0,2,0,0
+# 2: 2017, separate. 13200 - 1500 - 280 - (10786.40 + 3000) is below zero: no tax.
+2,2017,1,6,40,0,200000,0,-186800,3000,0,2,0,0
+# 3: as 1 without gifts. 25000 - 3000 - 470 - 20308 = 1222.
+# 2*(500*.02 + 111*.04) = 28.88.
+3,2014,1,2,40,40,200000,200000,-375000,0,0,2,0,0
+# 4-5: option 79 with federal 2020, whose return without expenses still has the 300 of cash gifts. 4: Alabama 2017.
+# 14000 - 1500 - 145 - (11437.40 + 3300) is below zero: no tax. 5: the same for a couple.
+4,2020,1,6,40,0,200000,0,-186000,300,3000,2,79,-3
+5,2020,1,2,40,40,200000,200000,-372400,300,3000,2,79,-3

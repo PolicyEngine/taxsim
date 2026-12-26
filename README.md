@@ -27,6 +27,18 @@ pull requests and automated tests.
 2026120313 (downloaded 2026-12-03). Dan replaces that file on every test compile,
 so a later download can contain unfinished work or debug output.
 
+## Past versions
+
+Past TAXSIM source is on four branches, one commit for each file date, so
+`git log` and `git diff` show what changed. The notice above covers them too.
+
+| Branch | Contents |
+|---|---|
+| [`history/taxsimtest`](https://github.com/PolicyEngine/taxsim/tree/history/taxsimtest) | 61 complete programs, January 2023 to December 2026, from the same first commit as `main` |
+| [`history/ftp`](https://github.com/PolicyEngine/taxsim/tree/history/ftp) | 160 complete programs from NBER's ftp server, June 2009 to September 2021; the tax code doesn't change after January 2019 |
+| [`history/parts`](https://github.com/PolicyEngine/taxsim/tree/history/parts) | Federal, state, web calculator and sales tax files, June 1999 to February 2026 |
+| [`history/web`](https://github.com/PolicyEngine/taxsim/tree/history/web) | The same kinds of files from NBER's web server, January 2009 to February 2026 |
+
 ## Layout
 
 | Path | Contents |

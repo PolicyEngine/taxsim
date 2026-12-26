@@ -1,0 +1,1 @@
+Montana married couples filing in two columns now work out taxable Social Security separately for 1985–2020. Through 2023, the pension test and benefit worksheet use the same estimated recipient. Tax can fall when the other spouse earns more or rise when the recipient earns more.

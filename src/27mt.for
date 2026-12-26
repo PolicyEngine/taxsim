@@ -304,9 +304,8 @@ c Form 2 p. 6, line 3 is total income, before the adjustments that
 c line 7 takes off. Transfers aren't in it.
         xl6 = .5*ssb+c(2)+c(17)-c(79)
         xl8 = subtr + c(17) - d(156)                                    
-c Form 2 p. 6, line 8 includes the interest subtraction. If the
-c columns lose half of it, include the resulting taxable benefits
-c in the younger spouse's column as well.
+c Only through 1984 does the lost interest exclusion change
+c the joint benefits carried to the columns.
         do i=1,2
           xl9 = xl6 - xl8                                                       
           if(mst.eq.1.or.mst.eq.4.or.mst.eq.7) then                             
@@ -327,7 +326,7 @@ c The 85% tier began in 1994 (P.L. 103-66, section 13215).
           if(law.le.1993) xl18 = min(.5d0*xl11,.5d0*ssb)
           if(i.eq.1) then
              ssagi=min(xl18,.85d0*ssb)
-             if(coladd.eq.0d0) exit
+             if(coladd.eq.0d0.or.law.ge.1985) exit
              xl8=xl8-coladd
           else
              coladd=coladd+(min(xl18,.85d0*ssb)-ssagi)
@@ -386,6 +385,9 @@ c only amounts included in slot 30 after option 49.
          xitemp=xitemp+salt
       else
          xitemp=c(30)-d(50)
+c Option 49 already excluded state income tax from the
+c independent Schedule A. Do not subtract it a second time.
+         if(iomit.eq.50.and.d(254).eq.1) xitemp=c(30)
       endif
       xitded=max(0d0,xitemp)
 c MCA 15-30-2131(1)(b), 2020 Form 2 itemized deductions, line 4.
@@ -422,7 +424,7 @@ c child care expense goes under itemized deduction
       endif                                                                     
       xitded=xitded+chexp       
       ided = int(d(4))                                                       
-      if(ided.eq.-2.and.law.eq.1999) xitded=0                                   
+      if(ided.eq.-2.and.law.eq.1999.and.d(254).eq.0) xitded=0
       deduc=max(stded,xitded)                                                   
 c Tax Calculation                                                               
 c blindness and age exemptions apply to all years                               
@@ -466,13 +468,16 @@ c for separate returns , filed combined - code due to MRH
              agih=agih+c(79)/2d0
              agiw=agiw-c(79)/2d0
          endif         
-c splitagi gives federally taxable benefits to these shares. Before
-c 2021, take what Montana doesn't tax from the same column.
+c splitagi assigns federal benefits like pension income.
          penshare=.5d0
          if(d(205).ge.55.and.d(206).lt.55) penshare=1d0
          if(d(205).lt.55.and.d(206).ge.55) penshare=0d0
-         ssdiff=0d0
-         if(law.le.2020) ssdiff=c(79)-ssagi
+c With one benefit amount, prefer a sole spouse aged 65+,
+c then a sole spouse aged 62+. Otherwise split equally.
+         sshare=.5d0
+         if(d(205).ge.62.and.d(206).lt.62) sshare=1d0
+         if(d(206).ge.62.and.d(205).lt.62) sshare=0d0
+         if(d(9).eq.1d0) sshare=merge(1d0,0d0,d(205).ge.65)
          if(law.ge.1987) then
 c MCA 15-30-2110(2)(c)(ii)(A): on separate returns (the columns) each
 c spouse's exclusion is the first retcap of own pension, less $2 for
@@ -491,6 +496,11 @@ c Each spouse has the federal exclusion for 2009 or 2020.
             endif
             if(law.ge.1991) then
                call splitagi(c(2),exh,exw,d,c,fagih,fagiw)
+c Form 2 pension worksheet line 1 includes the recipient
+c column's federal taxable benefits.
+               shift=(sshare-penshare)*c(79)
+               fagih=fagih+shift
+               fagiw=fagiw-shift
                exh=max(0d0,min(retcap,penh)-2d0*max(0d0,fagih-retagi))
                exw=max(0d0,min(retcap,penw)-2d0*max(0d0,fagiw-retagi))
             else
@@ -504,10 +514,10 @@ c unemployment income. The pension test above uses federal AGI.
                exh=exh+(d(82)-d(180))
                exw=exw+d(180)
             endif
-            exh=exh+penshare*ssdiff
-            exw=exw+(1d0-penshare)*ssdiff
             call splitagi(colagi,exh,exw,d,c,agih,agiw)
          else
+            ssdiff=0d0
+            if(law.le.1984) ssdiff=c(79)-ssagi
             exh=penshare*ssdiff
             exw=(1d0-penshare)*ssdiff
             if(law.ge.1984.and.uisplit) then
@@ -519,7 +529,7 @@ c unemployment income. The pension test above uses federal AGI.
 c splitagi shared the joint exclusion equally, at most $800
 c each. Restore the younger spouse's share to that column only.
          ssadd=coladd-excint/2
-         if(law.le.2020.and.coladd.gt.0d0) then
+         if(law.le.1984.and.coladd.gt.0d0) then
 c The benefits that the lost exclusion makes taxable stay with the
 c spouse whose column has the rest.
             agih=agih+penshare*ssadd
@@ -539,30 +549,27 @@ c Schedule E income equally, including S corporations.
             eblw=max(0d0,-busw-ebllim(law))-c(226)/2
             agih=agih+eblh
             agiw=agiw+eblw
-            if(ssb.gt.0d0) then
+         endif
+         if(law.ge.1985.and.ssb.gt.0d0) then
 c Remove joint taxable benefits. splitagi assigned c(79) like
 c pension income and shared the state difference equally.
-               shared=(ssagi-c(79))/2
-               agih=agih-shared-penshare*c(79)
-               agiw=agiw-shared-(1d0-penshare)*c(79)
-c Gross benefits go to the sole spouse aged 65 or older.
-c Undo the joint worksheet increment in coladd, retaining
-c the younger spouse's share of interest.
-               ssh=ssb/2
-               if(d(9).eq.1d0) then
-                  ssh=merge(ssb,0d0,d(205).ge.65)
-                  if(d(205).lt.65) agih=agih-coladd+excint/2
-                  if(d(206).lt.65) agiw=agiw-coladd+excint/2
-               endif
-c Form 2, page 6. Apply both tiers and the cap per column.
-               benefits=(/ssh,ssb-ssh/)
-               excess=max(0d0,(/agih,agiw/)+benefits/2-16000d0)
+            shared=(ssagi-c(79))/2
+            agih=agih-shared-penshare*c(79)
+            agiw=agiw-shared-(1d0-penshare)*c(79)
+c SB 72 (1985) splits the base equally. Form 2 page 6 uses
+c each spouse's benefits and Montana income separately.
+            ssh=sshare*ssb
+            benefits=(/ssh,ssb-ssh/)
+            excess=max(0d0,(/agih,agiw/)+benefits/2-16000d0)
+            if(law.le.1993) then
+               taxable=min(benefits,excess)/2
+            else
                taxable=min(benefits,excess,6000d0)/2
      &                 +.85d0*max(0d0,excess-6000d0)
                taxable=min(taxable,.85d0*benefits)
-               agih=agih+taxable(1)
-               agiw=agiw+taxable(2)
             endif
+            agih=agih+taxable(1)
+            agiw=agiw+taxable(2)
          endif
          stdedh=min(st(law),stpct*max(0d0,agih))
          stdedw=min(st(law),stpct*max(0d0,agiw))

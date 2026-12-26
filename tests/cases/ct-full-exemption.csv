@@ -1,0 +1,27 @@
+taxsimid,year,state,mstat,page,sage,depx,age1,pwages,swages,intrec,idtl,opt1,opt1v
+# CT-1040 Table A (2024 and 2025). At $15,000 no tax offsets
+# the refundable 40% x $274.74 = $109.90. At $20,000 tax is
+# 2% x $5,000 x 40% = $40 after the personal credit.
+1,2024,7,1,40,0,0,0,15000,0,0,2,0,0
+2,2024,7,1,40,0,0,0,20000,0,0,2,0,0
+# $30,000 and $30,000.01 round alike. ($200 + 4.5% x $5,000)
+# x 85% = $361.25, also with option 88 (row 8).
+3,2024,7,1,40,0,0,0,30000,0,0,2,0,0
+4,2024,7,1,40,0,0,0,30000.01,0,0,2,0,0
+# Joint and head have $3,000 in the second bracket. Add $135
+# to $400 or $320 and retain 85%, giving $454.75 or $386.75.
+5,2025,7,2,40,40,0,0,47000,0,0,2,0,0
+6,2024,7,1,40,0,1,10,0,0,38000,2,0,0
+# Separate ($200 + 4.5% x $2,000) x 85% = $246.50.
+7,2024,7,6,40,0,0,0,24000,0,0,2,0,0
+8,2024,7,1,40,0,0,0,30000,0,0,2,88,1
+# Above the limit the default smooths the steps. At $30,001
+# ($200 + 4.5% x $5,501.98) x 85% rounds to $380.45.
+9,2024,7,1,40,0,0,0,30001,0,0,2,0,0
+# At 49 cents the exemption is still $15,000. At 50 cents
+# the default subtracts $500 + about $0.48 from $15,000.
+10,2025,7,1,40,0,0,0,30000.49,0,0,2,0,0
+11,2025,7,1,40,0,0,0,30000.50,0,0,2,0,0
+# Survivor at $48,000 keeps $24,000. Before credits
+# $400 + 4.5% x $4,000 = $580.
+12,2025,7,5,40,0,1,10,48000,0,0,2,0,0

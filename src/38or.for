@@ -560,12 +560,21 @@ c ORS 316.157. Credit 811 doubles the limits only on joint returns.
          household=household+d(41)+addback
          if(pension.gt.0.and.household.lt.22500d0*txp) then
             call penalloc(d,pension,55,pent,pens)
-            if(d(205).lt.62) pent=0
-            if(d(206).lt.62) pens=0
+c 58 in 1991-92, 59, 60 and 61 in the next pairs of years, then 62.
+            minage=min(62,58+(law-1991)/2)
+            if(d(205).lt.minage) pent=0
+            if(d(206).lt.minage) pens=0
             retinc=maX(0.d0,pent+pens)             !xline3
             base=max(0d0,7500.d0*txp-d(91))        !xline6
             h=max(0d0,household-15000.d0*txp)    !xline9
             rcred=0.09d0*(min(retinc,max(0.d0,base-h)))
+         endif
+c ORS 316.087(5): no elderly credit for a filer who claims this one.
+c The filer chooses, once per return, so allow only the larger.
+         if(rcred.gt.ecred) then
+            ecred=0d0
+         else
+            rcred=0d0
          endif
       endif
 
@@ -595,7 +604,7 @@ c within 2d-11 dollars of a half cent.
         steps=(fagi-phasa)*sep/2500d0
         if(steps.gt.0d0) then
 c Minimum credit                                                                
-          gcrmin = xcrmin(law) * c(68)                                     
+          gcrmin = orgcred(d,c,law,xcrmin(law))
           nl4=ceiling(steps-1d-9)
           xl5 = nl4 * 0.02                                                      
           gcred = max(gcrmin,gcred * (1-xl5))                                   
@@ -785,6 +794,10 @@ c on taxable Social Security before testing the inclusive limit.
       dimension d(255),c(255)
       common /psubr/ dummy(13),extnd(0:100)
       orgcred=amount*c(68)
+c ORS 316.085(1)(b), from 1987: none for a filer claimed by someone
+c else. Federal years before 1987 (option 79) still count the filer.
+      if(law.ge.1987.and.d(105).gt.0d0)
+     &   orgcred=min(orgcred,amount*d(8))
       if(law.lt.2013) return
       mst=int(d(2))
       ngcred=int(d(7))

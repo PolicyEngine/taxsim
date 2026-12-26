@@ -262,6 +262,8 @@ c         data(210)=x(37)
 c drf nov 2025
           data(210)=0
 c Only age1 through age10 have slots, even when depx is larger.
+c Clear them first, or a larger family's children stay for later rows.
+          data(243:252)=0d0
           do ii=43,42+int(min(data(8),10d0))
              data(200+ii)=10
           enddo
@@ -377,7 +379,7 @@ c Option 30 leaves only the base pass.
          data(159) = dat159
          data(6) = istate
          fdiff = 0.d0
-         call tcalc (data,lawyr)
+         call arcalc(data,lawyr)
         if(data(100).lt.-2) then
             write(90,900)(data(i),i=1,220),
      &       (comnew(i),i=1,220)
@@ -434,7 +436,7 @@ c Apply the same income floors as on the base return, after
 c updating wages. Expenses do not raise household income.
             data(159) = hhincome(data)
 
-            call tcalc(data,lawyr)
+            call arcalc(data,lawyr)
             if(data(100).lt.-1) then
                write(*,*) 'isgn=',isgn, ' data='
                write(*,'(21(10f12.3/)//)') (data(i),i=1,220)

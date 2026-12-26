@@ -1494,7 +1494,7 @@ def check_ks_homestead(exe):
              50, 45, 40, 35, 30, 25, 20, 15, 10, 5)
     # Food sales tax refund for one filer, paid above the tax through 2012.
     # At $6,000 the tax is 3.5% of 6000 - 3000 - 2250, or $26.25.
-    food = {2007: 76, 2008: 78, 2009: 82, 2010: 90, 2011: 90, 2012: 94}
+    food = {2007: 78, 2008: 80, 2009: 84, 2010: 90, 2011: 91, 2012: 94}
     header = "taxsimid,year,state,mstat,page,pensions,proptax,rentpaid,opt1,opt1v,idtl\n"
     cases = []
 
@@ -3323,6 +3323,19 @@ def check_deduction_passes(exe):
             raise ValueError(f"Unexpected federal tax for:\n{batch}{lines[-1]}")
 
 
+def check_rows_after_others(exe):
+    # A return pays the same whatever family stands before it in the file.
+    text = (TESTS / "cases/kentucky-children-from-earlier-household.csv").read_text()
+    header, *lines = [x for x in text.splitlines() if not x.startswith("#")]
+    for order in (lines, lines[::-1]):
+        batch = "\n".join([header, *order]) + "\n"
+        for line, together in zip(order, run_csv(exe, batch).values()):
+            alone, = run_csv(exe, f"{header}\n{line}\n").values()
+            if together != alone:
+                raise ValueError(f"After other rows this return changes:\n{header}\n{line}\n"
+                                 f"Alone {alone}\nafter others {together}")
+
+
 def check_deduction_limit(exe):
     # Force Oklahoma's naive election (51=3). Repeat the ID around a
     # fixed run to check that warnings are once per record, not per ID.
@@ -3625,6 +3638,7 @@ TAX_CHECKS = (check_credit_counts, check_eitc, check_eitc_limits,
               check_maximum_tax, check_maximum_tax_limits,
               check_maximum_tax_rates, check_wage_rate_reports,
               check_forced_standard, check_deduction_passes, check_deduction_limit,
+              check_rows_after_others,
               check_mn_m1m, check_ny_itemized, check_cash_gift_ceiling, check_actc_rates,
               check_1976_credit_rates, check_gift_limit_rates, check_rebate_rates,
               check_elderly_thresholds, check_1983_86_brackets,

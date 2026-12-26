@@ -35,7 +35,9 @@ c Idaho uses the year passed to statax, even with option 21.
      &   (lawst.eq.1979.and.in(lawyr,1979,1986)).or.
      &   (lawst.eq.1987.and.(lawyr.le.1978.or.lawyr.eq.1987)).or.
      &   (lawst.eq.1988.and.in(lawyr,1987,1990)))
-      if(int(extnd(21)).gt.1) lawst=int(extnd(21))
+c Match the year passed to mntax even with option 21.
+      if(int(extnd(21)).gt.1.and.abs(d(6)).ne.24d0)
+     &   lawst=int(extnd(21))
       call priorrebate(d,lawst,paid)
 
 c Option 49 can exclude a federal input. Slot 4 must still
@@ -68,6 +70,12 @@ c Try the federal standard deduction.
          cstd=c
          ststd=st
          taxstd=cstd(1)+cstd(74)
+c Louisiana 2003-08 denies claimed filers the federal care credit, so
+c it must not decide the election.
+         if(int(abs(d(6))).eq.19.and.in(lawst,2003,2008)) then
+            taxitm=taxitm+careoff_la(d,citm,lawyr)
+            taxstd=taxstd+careoff_la(d,cstd,lawyr)
+         endif
 c         write(*,100) (int(cstd(i)),i=1,200)
 c         write(*,100) (int(citm(i)),i=1,200)
 100      format(20(10i8/))
@@ -295,6 +303,10 @@ c deducted on a federal return can bring back. Through 2025 statax
 c takes the law year from option 79 and ignores option 21.
       if(abs(d(6)).eq.49.and.
      &   in(lawyr+int(extnd(79)),1984,2009)) ds(4)=-2
+c The same for South Carolina's separate filers, whose itemized
+c state tax is added back in full.
+      if(abs(d(6)).eq.41.and.d(2).eq.6d0.and.
+     &   in(lawyr+int(extnd(79)),1991,1994)) ds(4)=-2
       call tcalc2(ds,lawyr,paid)
 
 c Keep the original choice on a tie, including unused deductions

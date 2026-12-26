@@ -1,0 +1,5 @@
+taxsimid,year,state,mstat,page,sage,depx,age1,pwages,swages,idtl,opt1,opt1v
+# A dependent's exemption goes over whole. With option 51 at 2 this couple
+# has no deduction. Each has 6200 - 800 = 5400. One takes the $800: 4600
+# is taxed 60 + 3% x 1600 = 108 and 5400 is taxed 120 + 5% x 400 = 140.
+1,1999,47,2,40,40,1,8,6200,6200,2,51,2

@@ -42,6 +42,58 @@ c The caller supplies income in cents.
       return
       end
 
+c The return's own pension. The marginal pass adds a step to it with
+c mtr=20 or 72, which must not change the rules for the return.
+      double precision function ownpension(d)
+      implicit double precision(a-h,o-z)
+      dimension d(255)
+      common/mtrstep/fdiff,mtr
+      ownpension=d(20)+d(72)
+      if(mtr.eq.20.or.mtr.eq.72)
+     &   ownpension=ownpension-fdiff/stflate(d)
+      end
+
+c Wages and business income of the spouse under 62, GIT-1&2 p. 25.
+c Losses count as zero on each line, so take no more than the
+c couple's own line. nlaw has put back what option 49 left out,
+c so a sum of zero is two amounts that cancel.
+      double precision function younger(d)
+      implicit double precision(a-h,o-z)
+      dimension d(255)
+      wage=d(86)
+      bus=d(216)+d(214)+d(215)
+      if(d(205).lt.62d0) then
+         wage=d(85)
+         bus=d(17)-d(216)+d(211)+d(212)
+      endif
+      d17=d(17)+d(211)+d(214)+d(212)+d(215)
+      younger=min(max(0d0,d(11)),max(0d0,wage))+
+     &   min(max(0d0,d17),max(0d0,bus))
+      end
+
+c NJ-1040 line 29 for a split pension: line 27 less lines 28a and
+c 28b, each rounded once, to dollars with option 88. oth is the
+c income that line 28b can cover. If the cap (in dollars with
+c option 88) binds, line 28b is what line 28a leaves of it. agi
+c leaves out TAXSIM's $.001 dividend.
+      double precision function formnj29(agi,penex,oth,cap,d)
+      implicit double precision(a-h,o-z)
+      dimension d(255)
+      common /psubr/ dummy(13),extnd(0:100)
+      y=penex
+      z=oth
+      if(oth.ge.cap-penex) then
+         y=penex+(cap-penex)
+         z=0d0
+      endif
+      if(int(extnd(88)).gt.0) then
+         x=wdollar(agi,d)-min(cap,wdollar(penex,d)+wdollar(oth,d))
+      else
+         x=wcent(agi,d)-wcent(y,d)-wcent(z,d)
+      endif
+      formnj29=wcent(x,d)
+      end
+
       logical function njeicwaiver(d,c,law)
 c NJ-1040 line 58 (2020), line 57 (2021). The fixed credit
 c waives only the childless age rule. The caller checks status.
@@ -71,7 +123,7 @@ c and reflects option 49. Compare investment income in cents.
       implicit double precision(a-h,o-z)
       parameter(last=2025,las=1)
       integer sep
-      logical in,notax,njsepnotax,njeicwaiver,separate
+      logical in,notax,njsepnotax,njeicwaiver,separate,split,whole
       dimension d(255),c(255)
       dimension penpoa(2,4,3),penex17(7)
       dimension tab15(2,8,2021:last,2)
@@ -147,6 +199,9 @@ c NJEITC on form NJ-1040
 c Separate filers with dependents retain the separate rate schedule.
       if(law.eq.2021.and.d(3).eq.2d0) mst=6
       retoth=0d0
+      split=.false.
+      whole=.false.
+      tie=0d0
       penex=0d0
       if(mst.eq.3.or.mst.eq.6) sep=2
       m=1
@@ -194,8 +249,17 @@ c income out of c(8), and it stays out here.
 c Separate filers have their own column (25%, 12.5%), 54A:6-10(b)(1)
          ipo=max(1,int(d(7)))
          if(sep.eq.2) ipo=3
+c Worksheet D is read as income other than a pension, so what line
+c 28a leaves of a split pension stays taxed. Line 28b covers only
+c the income of the spouse who is 62 or older.
+         split=mst.eq.2.and.ownpension(d).gt.0d0.and.
+     &      min(d(205),d(206)).ge.55d0.and.
+     &      min(d(205),d(206)).lt.62d0
+c Such a couple rounds all lines or none (instructions, p. 4).
+         whole=split.and.int(extnd(88)).gt.0
 c Include the last cent of each band. Keep the default slope.
-         bandagi=bandtop(agi,agi,penpoa(1,3,ipo),.01d0,d)
+         bandagi=bandtop(agi,agi,penpoa(1,3,ipo),
+     &      merge(1d0,.01d0,whole),d)
 c Start the slide only above the last cent of the full exclusion.
          if(wcent(agi,d).le.100000d0) bandagi=min(bandagi,100000d0)
          frac=tablki(penpoa(1,1,ipo),4,bandagi,d)
@@ -205,9 +269,24 @@ c Worksheet D line 1: the cap up to $100,000, else frac of line 27.
 c Only the smoothed default share can pass the cap.
          x1=min(frac*agi,retmax)
          if(frac.ge.1d0) x1=retmax
+c With option 88 the form takes it from line 27 in dollars.
+         cap=x1
+         if(whole) cap=wdollar(min(frac*wdollar(agi,d),retmax),d)
 c Line 28a: lesser of line 20a and line B (the cap), 54A:6-10(b)(1).
 c Only the pension of a spouse aged 62 or older counts.
          x2=min(frac*(pent+pens),x1)
+         other=agi-x2
+         if(split) then
+            other=max(0d0,agi-pension-younger(d))
+         elseif(mst.eq.2.and.pent+pens.lt.pension) then
+c Only the marginal pass gives this couple a pension. Its younger
+c half stays taxed. The limits stay in cents, except the filing
+c limit with option 88.
+            other=agi-pension
+            tie=wcent(x2,d)-x2
+            if(int(extnd(88)).gt.0) tie=(agi-x2)-
+     &         (wdollar(agi,d)-wdollar(x2,d))
+         endif
          x3=x1-x2
          if(bandagi.lt.150000) then 
             penex=x2
@@ -218,17 +297,21 @@ c other retirement exclusion
          unused=x3
          if(unused.gt.0) then 
 c Worksheet D counts wages, net business profits and S corporation
-c income, each at least zero, in whole cents. Rent doesn't count.
-            x4567=wcent(wages+max(0d0,d17)+max(0d0,scorp),d)
-            if(x4567.gt.3000d0) then
-               retoth=0
-            else
+c income, each at least zero. Rent doesn't count.
+            x4567=wages+max(0d0,d17)+max(0d0,scorp)
+c With option 88 it adds lines that are already in dollars.
+            if(whole) x4567=wdollar(wages,d)+
+     &         wdollar(max(0d0,d17),d)+wdollar(max(0d0,scorp),d)
+            x4567=merge(wdollar(x4567,d),wcent(x4567,d),whole)
+            if(x4567.gt.3000d0) other=0d0
 c Only income not already excluded; NJ-1040 line 29 is not negative
-               retoth=min(x3,max(0d0,agi-penex))
-            endif
+            retoth=min(x3,max(0d0,other))
          else
             retoth=0
          endif
+c Rates need full precision. Round only for the filing limit and
+c the bands of the credits.
+         if(split) form=formnj29(agi,penex,other,cap,d)
       endif
       agi=agi-penex-retoth
       agip=max(0d0,agi) 
@@ -258,7 +341,8 @@ c NJ-1040 line 29. The filing threshold includes its last cent.
       if(sep.eq.2) then
          notax=njsepnotax(law,wcent(agi,d))
       else
-         notax=wcent(agi,d).le.thres
+         if(.not.split) form=wcent(agi-tie,d)
+         notax=form.le.thres
       endif
 
 c NJ-1040 Worksheets G and H. Owners and tenants compare the
@@ -286,16 +370,19 @@ c disabled nonfilers. A deduction cannot reduce zero tax.
 c NJ-1040 line 63. TAXSIM cannot establish living apart.
 c d(3) also retains separate status for legacy input 66.
       separate=sep.eq.2.or.d(3).eq.2d0
+c Taxable income, line 42, to look up in the credits' bands
+      y=taxinc
+      if(whole) y=form-wdollar(exemp+edical,d)-wdollar(taxic-taxinc,d)
       chcr=0d0
       if(.not.separate) then
-         band=bandtop(taxinc,taxinc,
+         band=bandtop(taxinc,y,
      &      chcr21(1,5),.01d0,d)
          chcr=c(53)*tablki(chcr21,6,band,d)
       endif
 
 c Child tax credit
       if(law.ge.2022.and.sep.eq.1) then
-         band=bandtop(taxinc,taxinc,
+         band=bandtop(taxinc,y,
      &      child22(1,5,law),.01d0,d)
          ctc=depage5(d)*tablki(child22(1,1,law),6,band,d)
       else

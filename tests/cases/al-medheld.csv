@@ -1,22 +1,69 @@
-taxsimid,year,state,mstat,page,sage,pwages,swages,idtl,psemp,opt1,opt1v
-# Alabama Form 40 booklet p.19, Schedule A line 6. One employer per person.
+taxsimid,year,state,mstat,page,sage,pwages,swages,idtl,psemp,opt1,opt1v,depx,age1
+# Alabama Form 40 booklet p.19, Schedule A line 6: FICA withheld by the employer and
+# self-employment tax. Rule 810-3-15-.04(1)(b)-(c); Rule 810-3-15-.20(1)(a)2 leaves out
+# withholding claimed back on the federal return. One employer per person.
 # https://www.revenue.alabama.gov/wp-content/uploads/2025/01/24f40bk.pdf#page=19
 # 1-2: 10453.20 + .0145*319553.84 + .009*119553.84 = 16162.72.
-# Separate liability includes another .009*75000 = 675. Neither employer withholds it.
+# Separate liability includes another .009*75000 = 675. No employer withholds it.
 # 319553.84 - 1500 - 77108.59 - 16162.72 = 224782.53. Tax at 5% less 40 = 11199.13.
-1,2024,1,6,62,0,319553.84,0,2,0,0,0
-2,2024,1,1,62,0,319553.84,0,2,0,0,0
+1,2024,1,6,62,0,319553.84,0,2,0,0,0,0,0
+2,2024,1,1,62,0,319553.84,0,2,0,0,0,0,0
 # 3: Neither spouse exceeds 200000. Deduct 2*(10453.20 + 2755) = 26416.40.
 # (380000 - 3000 - 70277 - 26416.40)*.05 - 80 = 13935.33.
-3,2024,1,2,62,62,190000,190000,2,0,0,0
-# 4-5: Either earner has 360 withheld despite zero liability. Tax falls by 18 to 9221.49.
-4,2024,1,2,62,62,240000,0,2,0,0,0
-5,2024,1,2,62,62,0,240000,2,0,88,1
-# 6: No wages. Keep ordinary SE estimate 168600*.124 + 277050*.029 = 28940.85.
-# Exclude .009*77050 = 693.45 from the deduction.
-6,2024,1,1,62,0,0,0,2,300000,0,0
+3,2024,1,2,62,62,190000,190000,2,0,0,0,0,0
+# 4-5: The employer withholds 360, but the couple owes nothing and gets it back on
+# Form 8959. Deduct 10453.20 + 3480 = 13933.20.
+# (240000 - 3000 - 36677 - 13933.20)*.05 - 80 = 9239.49.
+4,2024,1,2,62,62,240000,0,2,0,0,0,0,0
+5,2024,1,2,62,62,0,240000,2,0,88,1,0,0
+# 6: Self-employment tax 168600*.124 + 277050*.029 + 77050*.009 = 29634.30, all deductible.
+# (300000 - 1500 - 47044.47 - 29634.30)*.05 - 40 = 11051.06.
+6,2024,1,1,62,0,0,0,2,300000,0,0,0,0
 # 7: In 2013 deduct 113700*.062 + 150000*.0145 = 9224.40. No withholding of the extra 225.
-7,2013,1,6,62,0,150000,0,2,0,0,0
-# 8: Keep federal tax 148406.23. Withhold .009*58900 = 530.10 instead of 2524.86.
-# Deduct 20592.87 - 1994.76 = 18598.11. Alabama tax rises .05*1994.76 to 16479.78.
-8,2017,1,1,40,0,258900,0,2,240000,0,0
+7,2013,1,6,62,0,150000,0,2,0,0,0,0,0
+# 8: The 530.10 on wages is withheld and the 1994.76 on self-employment is self-employment
+# tax. Deduct 11640.45 + 6427.56 + 2524.86 = 20592.87.
+# (498900 - 1500 - 148406.23 - 20592.87)*.05 - 40 = 16380.05.
+8,2017,1,1,40,0,258900,0,2,240000,0,0,0,0
+# 9: One earner, 900 withheld and 450 owed. Deduct 10453.20 + 4350 + 450 = 15253.20.
+# (300000 - 3000 - 51077 - 15253.20)*.05 - 80 = 11453.49.
+9,2024,1,2,62,62,300000,0,2,0,0,0,0,0
+# 10: 810 owed, 360 withheld. Deduct 16653.20 + 4930 + 360 = 21943.20.
+# (340000 - 3000 - 60677 - 21943.20)*.05 - 80 = 12638.99.
+10,2024,1,2,62,62,240000,100000,2,0,0,0,0,0
+# 11: 90 withheld, nothing owed. Deduct 10453.20 + 1860 + 3480 = 15793.20. Tax 9146.49.
+11,2024,1,2,62,62,210000,30000,2,0,0,0,0,0
+# 12: 4050 owed, 2250 + 450 withheld: the most two earners can owe beyond withholding, 1350.
+# Deduct 20906.40 + 10150 + 2700 = 33756.40. Federal 175529.50. Tax 24305.71.
+12,2024,1,2,62,62,450000,250000,2,0,0,0,0,0
+# 13: Separate, wages 150000 and self-employment 100000. Leave out .009*25000 = 225 on wages,
+# keep .009*92350 = 831.15. Deduct 11475 + 4984.55 + 831.15 = 17290.70.
+# (250000 - 1500 - 45976.48 - 17290.70)*.05 - 40 = 9221.64.
+13,2024,1,6,62,0,150000,0,2,100000,0,0,0,0
+# 14: Separate, self-employment only. Deduct 20906.40 + 5356.30 + 537.30 = 26800.00.
+# (200000 - 1500 - 26118.08 - 26800)*.05 - 40 = 7239.10.
+14,2024,1,6,62,0,0,0,2,200000,0,0,0,0
+# 15: As 3 with self-employment 50000. Leave out 1170 on wages, keep .009*46175 = 415.58.
+# Deduct 26416.40 + 1339.08 + 415.58 = 28171.05. Federal 80257.60. Tax 15848.57.
+15,2024,1,2,62,62,190000,190000,2,50000,0,0,0,0
+# 16-17: Surviving spouse and head of household owe above 200000, as withheld: 900.
+# Deduct 15703.20. Federal 51077 and 66017. Tax 11530.99 and 10708.99.
+16,2024,1,5,62,0,300000,0,2,0,0,0,1,10
+17,2024,1,3,62,0,300000,0,2,0,0,0,1,10
+# 18: As 3 with federal itemized deductions, 10000 of state tax: federal 74885, tax 13704.93.
+18,2024,1,2,62,62,190000,190000,2,0,51,2,0,0
+# 19: 2013, .009*10000 = 90 owed and not withheld. Deduct 17868.80. Federal 55513.
+# (260000 - 3000 - 55513 - 17868.80)*.05 - 80 = 9100.91.
+19,2013,1,2,62,62,130000,130000,2,0,0,0,0,0
+# 20: 2013, self-employment only. This year's tax stands for the tax paid for earlier years.
+# Deduct 14098.80 + 6427.56 + 194.76 = 20721.12. Federal 56000.76. Tax 8048.91.
+20,2013,1,1,62,0,0,0,2,240000,0,0,0,0
+# 21: 2021. Deduct 17707.20 + 5510 = 23217.20. Federal 75222. Tax 13848.04.
+21,2021,1,2,62,62,190000,190000,2,0,0,0,0,0
+# 22: 2023. Deduct 19864.80 + 5510 = 25374.80. Federal 71352. Tax 13933.66 less rebate 300.
+22,2023,1,2,62,62,190000,190000,2,0,0,0,0,0
+# 23: 2025. Deduct 21836.40 + 5510 = 27346.40. Federal 69334. Tax 13935.98.
+23,2025,1,2,62,62,190000,190000,2,0,0,0,0,0
+# 24: 2025, separate at 200000: 675 owed, nothing withheld. Deduct 13818.20.
+# Federal 37067. Tax 7340.74.
+24,2025,1,6,62,0,200000,0,2,0,88,1,0,0

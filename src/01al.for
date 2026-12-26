@@ -207,8 +207,9 @@ c tax is separate and state income tax uses none of the cap.
       else
          xitded=xitded-max(0.0d0,c(23)-ag*.15)
       endif 
-c For the final Alabama return tcalc supplies payroll tax with
-c employer withholding in c(190) for Schedule A line 6.
+c c(190) is Schedule A line 6: FICA and self-employment tax with
+c the 0.9% of Form 8959. For the final return tcalc takes out the
+c 0.9% on wages that no employer withheld.
 c   accounts for deduction of fed inc tax                                       
 c   tax based on withholding; don't count for credits                           
       if(law.le.1999) then 

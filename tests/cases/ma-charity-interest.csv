@@ -14,3 +14,8 @@ taxsimid,year,state,mstat,page,pensions,intrec,charcash,idtl
 # 63000 - 4400 = 58600.
 5,2024,22,6,40,10000,60000,30000,2
 6,2024,22,6,40,3000,60000,30000,2
+# 7: 2023, separate, no interest. The limit is 60% of 10000. 10000 -
+# 6000 - 4400 is below zero. 8: with 400 of pension, 50 of interest
+# and no gift, the exemption covers all.
+7,2023,22,6,40,10000,0,6000,2
+8,2023,22,6,40,400,50,200,2

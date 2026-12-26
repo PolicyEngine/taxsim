@@ -26,3 +26,8 @@ taxsimid,year,state,mstat,page,sage,pwages,intrec,pensions,idtl,opt1,opt1v
 # 15-16: joint, a cent over the limit of 2032 and that of 2041 (240707.43). 5.525% x (240707.44 - 4000F) - 2775F = 8491.36 with F = 1.6047162.
 15,2025,31,2,70,70,0,0,184482.21,2,79,7
 16,2025,31,2,70,70,0,0,240707.44,2,79,16
+# 17-18: a couple with one spouse of 55 to 61. TAXSIM can't see whose pension it is and counts half for
+# each. The default keeps its slope: 76% of 54000 comes off, 112000 - 41040 - 3000 = 67960, tax
+# 805 + 2.45% x 17960 = 1245.02. Option 88 follows the steps: 50%, 82000, 1645 + 5.525% x 2000 = 1755.50.
+17,2025,31,2,70,60,4000,0,108000,2,0,0
+18,2025,31,2,70,60,4000,0,108000,2,88,1

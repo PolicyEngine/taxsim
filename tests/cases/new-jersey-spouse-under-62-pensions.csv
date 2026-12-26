@@ -7,8 +7,7 @@ taxsimid,year,state,mstat,page,sage,pensions,pwages,psemp,depx,age1,scorp,opt1,o
 # Rows 20-31: no tax through 20000 after exclusion. Above 100000 the
 # form excludes 50% then 25% of the older half through 125000 and 150000.
 # At 125000 subtract 31250 and 3000. Tax = 1645 + .05525 * 10750.
-# A cent over a limit is in the next band by default. Row 25: 72000 is
-# left, tax 1365. Row 28: 125000.01 - 15625 - 3000 = 106375.01, tax 3102.22.
+# Default interpolates the shares. At 125000.01 it is about 50%.
 # Rows 32-43: through 3000 wages the unused cap covers wages. Above it
 # tax = 280 + .0175 * 10000.01. Loss adds zero, dependent removes 1500:
 # 30000 - 2000 - 1500 = 26500, tax 393.75. Age 54 gets no pension.
@@ -108,7 +107,7 @@ taxsimid,year,state,mstat,page,sage,pensions,pwages,psemp,depx,age1,scorp,opt1,o
 88,2016,31,2,66,58,60000,0,0,0,0,0,79,1,2,0
 89,2022,31,2,66,58,60000,0,0,0,0,5000,49,213,2,0
 90,2021,31,2,66,58,60000,0,0,0,0,0,79,1,2,0
-# 25% of the older half: 1823. 127116.63 - 1823 - 3000 = 122293.63. Tax = 1645 + .05525 * 42293.63 = 3981.72.
+# The exclusion slides with income. One more cent of wages keeps srate at 5.93.
 91,2022,31,2,61,70,14584,3500,0,0,0,0,0,0,2,109032.63
 # In whole dollars 40000 - 20000 = 20000, still at the filing limit.
 92,2022,31,2,66,58,40000.01,0,0,0,0,0,88,1,2,0

@@ -1,3 +1,4 @@
+taxsimid,year,state,mstat,page,depx,age1,pwages,intrec,ltcg,idtl,opt1,opt1v
 # NY heads and surviving spouses. Subtract deduction and exemptions.
 # 1-2: 7000-1900-1300=3800. Tax 112 less 35 (form) or 40 (smoothed).
 # 3: 11870-1900-1300=8670. Tax 360.20-35=325.20.
@@ -7,7 +8,6 @@
 # 7: 12000-2750-1700=7550. Tax 293-40=253.
 # 8: 68200-3000-1700=63500. Add 6% of (12300-5000-7157.50)
 # to 7157.50 for 7166.05 including minimum tax.
-taxsimid,year,state,mstat,page,depx,age1,pwages,intrec,ltcg,idtl,opt1,opt1v
 1,1978,33,3,39,1,7,7000,0,0,2,88,1
 2,1978,33,3,39,1,7,7000,0,0,2,0,0
 3,1978,33,3,39,1,7,11870,0,0,2,88,1

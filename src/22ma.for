@@ -103,15 +103,13 @@ c Remove the dividend marker before rounding the restored income.
       macbinc=max(0d0,wcent(amount,d))
       end
 
-      double precision function macbcr(d,law,top,cap,seded,closs,base)
-c The circuit breaker credit. The booklets of 2016, 2017 and 2023 to
-c 2025 require whole dollars on the forms (830 CMR 62C.4.1), so 49
-c cents over the income limit don't end the credit. In 2001-15 this
-c holds only where the income for the credit was repaired, and in
-c 2005, whose limit was. Otherwise the test is in cents, without the
-c .001 that the CSV driver adds to dividends.
-c By default the credit itself follows the cents, as before. Option
-c 88 takes whole dollars on each line of Schedule CB from 2016 on.
+      double precision function macbcr(d,top,cap,seded,closs,base)
+c The circuit breaker credit. Massachusetts has had a whole-dollar
+c method for its forms since 1956 (830 CMR 62C.4.1), and booklets
+c from 2016 on require it. So up to 49 cents over the income limit
+c don't end the credit. By default the credit itself follows the
+c cents, as before. Option 88 takes whole dollars on each line of
+c Schedule CB.
       implicit double precision(a-h,o-z)
       double precision macbinc
       dimension d(255)
@@ -120,15 +118,12 @@ c 88 takes whole dollars on each line of Schedule CB from 2016 on.
       count=macbinc(d,seded,closs,base)
       whole=max(0d0,wdollar(base+seded+closs
      &   -agimill(int(d(101)))/stflate(d),d))
-      test=wcent(count,d)
-      if(law.ge.2016.or.law.eq.2005.or.seded.ne.0d0.or.
-     &   closs.gt.0d0.or.d(41).gt.0d0) test=whole
       macbcr=0d0
-      if(test.gt.top) return
+      if(whole.gt.top) return
 c Schedule CB uses real estate tax paid on the principal home.
       ptax=max(d51,.25d0*d(160))
       macbcr=max(0d0,ptax-.1d0*count)
-      if(law.ge.2016.and.int(extnd(88)).ne.0) macbcr=max(0d0,
+      if(int(extnd(88)).ne.0) macbcr=max(0d0,
      &   max(wdollar(d51,d),wdollar(.25d0*wdollar(d(160),d),d))
      &   -wdollar(.1d0*whole,d))
       macbcr=min(cap,macbcr)
@@ -878,7 +873,7 @@ c Section 6(k)(2) excludes filers claimed as dependents.
          else if(mst.eq.4.or.mst.eq.7) then                                     
            hymax = hymaxh(law)                                                  
          endif                                                                  
-         cbcred=macbcr(d,law,hymax,cbmax(law),sedagi,closs,
+         cbcred=macbcr(d,hymax,cbmax(law),sedagi,closs,
      &      hy-blind-ageex-depex)
          statax=statax-cbcred
          credit=credit+cbcred 
@@ -1369,7 +1364,7 @@ c Section 6(k)(2) excludes filers claimed as dependents.
          else if(mst.eq.4.or.mst.eq.7) then                                     
            hymax = hymaxh(law)                                                  
          endif                                                                  
-         cbcred=macbcr(d,law,hymax,cbmax(law),sedagi,closs,
+         cbcred=macbcr(d,hymax,cbmax(law),sedagi,closs,
      &      hy-blind-ageex-depex)
          statax=statax-cbcred
          credit=credit+cbcred 

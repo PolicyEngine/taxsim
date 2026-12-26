@@ -7,11 +7,11 @@
 c .true.   forage65 special credit
 c .false.  for deduction
 c giveup leaves the pension exemption unused, without the credit,
-c to open the low income table (Act 785 of 1993, sec. 6).
+c to open the low income table (Act 95 of 1991, sec. 2).
 c lone is the only spouse who claims the exemption, 1 or 2. The
 c other may take the credit: "Any taxpayer age 65 or over not
-c claiming a retirement income exemption" (booklets). Each spouse
-c has had an own exemption since 1998. These trials come first,
+c claiming a retirement income exemption" (booklets, and Act 27 of
+c 1989, 3rd Ex., sec. 1(d), from 1989). These trials come first,
 c and must beat the others by more than lost digits.
       one=1d20
       two=1d20
@@ -26,14 +26,14 @@ c if option 49 omitted it. Option 86 supplies the entire total.
          pension=dd(20)+dd(72)
          if(law.le.2017) pension=pension+c(82)
          call penalloc(dd,pension,55,pent,pens)
-         if(law.ge.1998.and.min(pent,pens).gt.0d0) then
+         if(law.ge.1989.and.min(pent,pens).gt.0d0) then
             call artrial(dd,c,one,law,.false.,.false.,1)
             call artrial(dd,c,two,law,.false.,.false.,2)
             if(two.lt.one) lone=2
          endif
          statup=1d20
          call artrial(dd,c,statcrd,law,.true.,.false.,0)
-         if(law.ge.1993.and.pension.gt.0d0)
+         if(law.ge.1991.and.pension.gt.0d0)
      &      call artrial(dd,c,statup,law,.false.,.true.,0)
          call artrial(dd,c,statax,law,.false.,.false.,0)
          if(min(one,two).lt.min(statcrd,statup,statax)-1d-7) then

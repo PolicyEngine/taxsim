@@ -26,14 +26,16 @@ The comparison continues in projected years after 2025.
   The legislature's [2024 Tax Handbook, p. 43 (page 50 of the PDF)](https://webftp.blr.arkansas.gov/Home/FTPDocument?path=BLR+Publications%2FFiscal+Service+Division%2FA.++Tax+Information+-+Annual+Revenue+Reports+++AND++Tax+Handbook-Summary+of+Taxes%2F2024+Tax+Handbook.pdf#page=50)
   says Act 124 of 1951 gave the standard deduction “in lieu of itemizing
   deductions”: 10% of income up to $1,000, or $500 on a married
-  individual's separate return. Before 1998 TAXSIM taxes standard filers
-  with tables that have that deduction built in, so its state trial uses
-  the itemizer's rates whatever the amount of the items. The federal
-  itemizing trial does so too. Both trials tax each spouse on their own
-  business income and pension, as from 1998, and the 6% ceiling of
+  individual's separate return. For 1987–97 TAXSIM works out the standard
+  deduction, items of any amount and the low income table, and takes the
+  lowest tax, whatever the federal return took. A couple may take two
+  columns, with up to $500 of standard deduction in each. As from 1998, each
+  spouse is taxed on their own wages and business income, and a pension goes
+  to the spouse who is 55 or older, or half to each if both or neither are.
+  The 6% ceiling of
   [Act 882 of 1991](https://arkleg.state.ar.us/Home/FTPDocument?path=/ACTS/1991/Public/882.pdf)
-  covers a long-term gain less a short-term loss. Years before
-  1987 are unchanged. From 1998 [Act 328 of 1997 §1, p. 2](https://arkleg.state.ar.us/Home/FTPDocument?path=/ACTS/1997/Public/328.pdf#page=2)
+  covers a long-term gain less a short-term loss, on every choice. Years
+  before 1987 are unchanged. From 1998 [Act 328 of 1997 §1, p. 2](https://arkleg.state.ar.us/Home/FTPDocument?path=/ACTS/1997/Public/328.pdf#page=2)
   says “In lieu of itemizing deductions, each taxpayer may elect to use
   the standard deduction” ([§11, p. 11](https://arkleg.state.ar.us/Home/FTPDocument?path=/ACTS/1997/Public/328.pdf#page=11)).
   AR1000F instructions, p. 13, line 27, say to “enter the larger”

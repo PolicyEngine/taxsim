@@ -678,14 +678,16 @@ c credit counts with its refundable part, IRC 24(d). TAXSIM's tax
 c starts with the first cent of taxable income. On the return the
 c Tax Table has none below $5 and then goes by bands of up to $50.
 c So for this test alone figure the federal return again with the
-c table, with option 88's steps in the other credits and without
-c TAXSIM's $.001 of dividends. All amounts stay as they are.
+c table, with every line in cents (formcent), with option 88's steps
+c in the other credits and without TAXSIM's $.001 of dividends. All
+c amounts stay as they are.
       subroutine coclaims(d,c,year,child,care)
       implicit none
       integer year
       logical child,care,isexe,agevars,depvars,ispuf,waspuf,printed
       double precision d(255),c(255),fd(255),fed(255),saved(255),
-     &x(3),foasdi,femtx,soasdi,semtx,dummy(13),extnd(0:100),opt88,rndup
+     &x(3),foasdi,femtx,soasdi,semtx,dummy(13),extnd(0:100),opt88,rndup,
+     &formcent
       common/newshr/fed
       common/cficachg/foasdi,femtx
       common/comexe/isexe,agevars,depvars,ispuf
@@ -705,7 +707,7 @@ c As in tcalc2, no routine then takes the dividend out again.
       ispuf=.true.
       printed=.true.
       extnd(88)=1d0
-      call nlaw_salt(fd,year,c(208))
+      call nlaw_salt(fd,year,formcent(c(208)))
       extnd(88)=opt88
       printed=.false.
       ispuf=waspuf

@@ -441,17 +441,17 @@ c faces the ordinary rate before the 2001 line 47 credit.
 c 2001-02 Schedule D lines 26-28. The lower bracket ends at
 c taxable income even when the net gain exceeds that income.
          xl16 = max(0d0,min(brac15,taxinc)-xl12)
-         sch10 = cgrat1*xl16                                                    
+         sch10 = formcent(cgrat1*xl16)
          xl22 = min(taxinc,xl9)                                                 
          xl24 = max(0.0d0,xl22 - xl16)                                          
-         sch20 = cgrate*xl24                                                    
+         sch20 = formcent(cgrate*xl24)
          xl26 = min(xl4,data(115))                                              
          xl27 = xl4+taxin9                                                      
          xl29 = max(0.0d0,xl27-taxinc)                                          
          xl30 = max(0.0d0,xl26-xl29)                                            
-         sch25 = .25*xl30                                                       
+         sch25 = formcent(.25*xl30)
          xl33 = taxinc-(taxin9+xl16+xl24+xl30)                                  
-         sch28 = .28*max(0.0d0,xl33)                                            
+         sch28 = formcent(.28*max(0.0d0,xl33))
          taxltg=sch10+sch20+sch25+sch28                                         
       endif                                                                     
       if(lawyr.eq.2003) then                                                    

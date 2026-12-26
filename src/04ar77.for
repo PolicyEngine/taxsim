@@ -20,7 +20,7 @@
       dimension tabend(5,2007:2020),top98(3),tax98(0:42,3)
       dimension aif92(1992:2016),pcr(1987:2022),pcrcg(1999:last)                
       integer sep
-      logical spec65,giveup,widow,older,nonp,early
+      logical spec65,giveup,widow,older,nonp,early,keep,arkeep
       dimension pay(2),tot(2)
       logical isexe,agevars,depvars,ispuf
       common/comexe/isexe,agevars,depvars,ispuf
@@ -262,9 +262,14 @@ c Option 49's amount is no longer in d and doesn't count here.
      &   (.not.uisplit.or.x(21).gt.x(35)+x(36)+.005d0)) older=.true.
       if(mst.eq.2.and.in(law,1998,2002).and.other.ne.0d0) older=.true.
       nonp=other.ne.0d0
+c Couples whose pension could be one spouse's or both spouses' keep
+c the older calculation of 1987-97 throughout (see arkeep).
+      keep=arkeep(d,c,law)
+      if(keep) older=.true.
       if((giveup.or.lone.gt.0).and.older) return
 c These years take the lowest lawful tax (see below).
-      early=in(law,1987,1997)
+      early=in(law,1987,1997).and..not.keep
+      back=0d0
       ided = int(d(4))                                                       
 c A rejected federal request must not force the itemizer rate
 c table when Arkansas actually uses its standard deduction.
@@ -351,7 +356,8 @@ c Keep the old treatment before the 1994 move from itemizing.
       if(mst.eq.2) call penalloc(d,pendis,55,pent,pens)
 c Act 27 of 1989 (3rd Ex.), sec. 1(d), gives the 65 Special credit
 c only to those who claim no exemption, from 1989 on.
-      if(law.ge.1987.and..not.(spec65.or.giveup)) then
+      if(law.ge.1987.and.(.not.(spec65.or.giveup).or.
+     &   (keep.and.law.le.1989))) then
 c The act exempts $6,000 "received ... by any resident", so each
 c spouse has one: "Cannot exceed $6,000 per taxpayer" (booklets).
 c Split a couple's pension between the spouses as artax21 does.
@@ -379,9 +385,12 @@ c DEDUCTIONS
 c Act 124 of 1951: 10% of gross income up to $1,000, or $500 on a
 c married person's separate return, "in lieu of itemizing". Act 328
 c of 1997 replaced it in 1998. A couple on one joint return has one.
-c Gross income is before the adjustments that agi takes.
-          back=d(26)+d(124)+d(62)+c(14)
+c Gross income is before the adjustments that agi takes. A negative
+c nonprop holds adjustments too, such as IRA contributions (README).
+          back=d(26)+d(124)+d(62)+c(14)+max(0d0,-d(21))
           stded=twn(.1d0*(agi+back),0d0,1000d0/sep)
+      else if (keep) then
+          stded=twn(.1d0*agi,0d0,2000d0*m/sep)
       else if (mst.eq.1) then
           stded=twn(.1d0*agi,0d0,1000d0)
       else                                                                      
@@ -390,8 +399,10 @@ c Gross income is before the adjustments that agi takes.
 c non-itemizer charitable contribution                                          
       if(law.ge.1983.and.law.le.1986)stded=stded+c(81)                     
       xitded = max(0.0d0,c(30)-d(50))                                   
-c In 1982-86 law79 keeps nonitemizers' gifts outside c(30).
-      if(d(254).eq.1d0.and.c(26).eq.0d0.and.law.le.2017.and.
+c In 1982-86 law79 keeps nonitemizers' gifts outside c(30). With
+c option 51 at 3 (ided 0) there is no separate state trial (254).
+      if((d(254).eq.1d0.or.(ided.eq.0.and.early)).and.
+     &   c(26).eq.0d0.and.law.le.2017.and.
      &   in(int(d(101)),1982,1986)) xitded=xitded+giftded(d,c)
 c Arkansas has not conformed to certain provisions in TCJA                      
       if(law.ge.2018) then                                                      
@@ -507,7 +518,7 @@ c income. The table comes later.
             statw=tw
           endif
         enddo
-      else if(law.le.1986) then
+      else if(law.le.1986.or.keep) then
         if(stded.ge.xitded.and.ided.ne.-1) then
 c For taxpayers who take standard deductions before 1987
           if(sep.eq.1) then                                                     
@@ -1525,8 +1536,11 @@ c exemption. Act 785 of 1993, sec. 6, bars itemizers too, so a filer
 c who takes the table gives up his items. The exemption of sec. 2(a)
 c is not the table: no tax up to 5550 single, 10000 joint, 7150 head.
       if(law.ge.1991.and.penexc.gt.0d0.and..not.older) then
+        top=7150d0
+        if(mst.eq.1) top=5550d0
+        if(mst.eq.2) top=10000d0
         if(.not.early.or.statax.gt.0d0.or.
-     &     (mst.gt.2.and.agi.gt.7150d0)) statax=1d20
+     &     wcent(rowinc+back,d).gt.top) statax=1d20
       endif
 c Income from all sources, taxed or not, must fall within the
 c table (Ark. Code 26-51-301(g), new in Act 195 of 2007). For
@@ -1558,6 +1572,8 @@ c The table wins, so the working taxpayer credit isn't used.
          work=0d0
          used=0d0
       endif
+      if(keep.and.law.ge.1991.and.taxinc.gt.25000d0) statax=statax-
+     &   .01d0*min(taxinc-25000d0,15000d0,max(0d0,capgn))
       taxbc=statax+used
 
 c Acts 20 of 1957 and 382 of 1987, sec. 24. The single credit

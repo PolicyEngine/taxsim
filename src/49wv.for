@@ -409,11 +409,16 @@ c Round Schedule SE cents only after removing the dividend marker.
       exclagi=ftcagi
       if(law.lt.2008) exclagi=cleanfagi(d,c)
 c The booklets round every entry to whole dollars, so option 88
-c rounds once. Exactly half a dollar or half a cent rounds up.
-      if(int(extnd(88)).ge.1) then
+c rounds once, with an allowance for a half dollar held short.
+c For 1996 exactly half a dollar or half a cent rounds up.
+      if(law.eq.1996.and.int(extnd(88)).ge.1) then
          exclagi=wdollar(exclagi,d)
-      else
+      elseif(law.eq.1996) then
          exclagi=wcent(exclagi,d)
+      elseif(int(extnd(88)).ge.1) then
+         exclagi=dnint(exclagi+8d0*spacing(exclagi))
+      else
+         exclagi=dnint(100d0*exclagi)/100d0
       endif
 c Section 11-21-10(c) counts compensation and net SE earnings.
 c Use federal EIC earnings before eligibility, excluding nonprop.
@@ -1061,9 +1066,8 @@ c Taxable Income
 
 c Low Income Earned Income Exclusion (W. Va. Code 11-21-10(b))
 c wvbenefits already removed the marker before state subtractions.
-c Exactly half a dollar or half a cent rounds up, as in wvtax77.
-      exclagi=wcent(ftcagi,d)
-      if(int(extnd(88)).ge.1) exclagi=wdollar(ftcagi,d)
+      exclagi=dnint(100d0*ftcagi)/100d0
+      if(int(extnd(88)).ge.1) exclagi=dnint(ftcagi+8d0*spacing(ftcagi))
 c Section 11-21-10(c) counts compensation and net SE earnings.
 c Use federal EIC earnings before eligibility, excluding nonprop.
       if(exclagi.le.10000.d0/sep) then

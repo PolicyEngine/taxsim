@@ -875,7 +875,7 @@ c     & xl36,xl37,xl38,xl39,cinc,cinc1,statax,ainc
      & xl30,xl31,xl32,xl33,xl35,wdxl1,wdxl2,wdxl3,wdxl4,wdxl5,wdxl6                                                               
      & ,dxl13,dxl14,dxl15                                                
 
-      dimension d(255), c(255)                                          
+      dimension d(255), c(255), q(255)
       integer s, sep                                                            
       logical in
       double precision macare
@@ -964,7 +964,11 @@ c income-tax-return/download#page=2
       else
         bnkintded=0
       endif
-      binc = b1inc+b2inc+c(78)+max(0d0,d(14)-bnkintded)
+c Massachusetts never took the federal exclusions of unemployment
+c pay, which c(78) can hold with option 79 (see matax77).
+      ui=c(78)
+      if(int(extnd(49)).ne.82) ui=d(82)
+      binc = b1inc+b2inc+ui+max(0d0,d(14)-bnkintded)
 
 c Deductions part MA Form 1                                                    
 c Amount paid to Soc. Sec , Medicare
@@ -1001,9 +1005,21 @@ c well as rents and royalties. On separate returns the exemption
 c can't reduce Schedule B either, so keep room for it. For 2023
 c TAXSIM exempts $100 of bank interest wherever the bank is. Take
 c the same amount off the gift, so that the tax isn't too low.
-         roomb=binc-max(0d0,d(14)-bnkintded)-portprop(d,law)-bded
+c Income may also be too low already. Negative nonprop can be an
+c IRA contribution, which Massachusetts doesn't allow. Positive
+c otherprop lets more of a business loss through section 461(l),
+c but dividends wouldn't. Gifts count only above those amounts.
+         held=max(0d0,-d(21))
+         prop=portprop(d,law)
+         if(iy.ge.2021.and.prop.gt.0d0) then
+            q=d
+            q(79)=q(79)-prop
+            if(extnd(86).gt.0d0) q(142)=q(142)-prop
+            held=held+old461(q,iy,1d0)-old461(d,iy,1d0)
+         endif
+         roomb=binc-max(0d0,d(14)-bnkintded)-prop-bded
          if(sep.eq.2) roomb=roomb-exemp
-         bded=bded+max(0d0,min(gift,roomb)
+         bded=bded+max(0d0,min(gift-held,roomb)
      &      -min(1d0*bnkintded,max(0d0,d(14))))
       endif
 c Income after deductions                                                       

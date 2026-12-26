@@ -1,0 +1,21 @@
+taxsimid,year,state,mstat,page,sage,pwages,swages,pui,sui,nonprop,pensions,psemp,otherprop,charcash,opt1,opt1v,idtl
+# Massachusetts from 2023: columns that could already have made income too low. 5% rate, payroll tax
+# at most 2000 a worker, exemption 4400 (single) or 8800 (joint). siitax by hand.
+# 1-3: all unemployment pay counts, whatever the federal year left out (option 79).
+# 1: 90000 - 2000 - 8800 - 20400 = 58800: 2940. 2: 75000 - 2000 - 4400 - 10200 = 58400: 2920.
+# 3: 90000 - 2000 - 8800 - 30000 = 49200: 2460.
+1,2020,22,2,40,40,60000,0,15000,15000,0,0,0,0,20400,79,3,2
+2,2020,22,1,40,0,60000,0,15000,0,0,0,0,0,10200,79,3,2
+3,1978,22,2,40,40,60000,0,15000,15000,0,0,0,0,30000,79,45,2
+# 4-7: negative nonprop can be an IRA contribution, which Massachusetts taxes. Gifts count only above
+# it. 4-5: 60000 - 7000 - 2000 - 4400 = 46600: 2330. 6: 3000 of the gift counts: 2180.
+# 7: 130000 - 14000 - 4000 - 8800 = 103200: 5160.
+4,2024,22,1,40,0,60000,0,0,0,-7000,0,0,0,1000,0,0,2
+5,2024,22,1,40,0,60000,0,0,0,-7000,0,0,0,7000,0,0,2
+6,2024,22,1,40,0,60000,0,0,0,-7000,0,0,0,10000,0,0,2
+7,2025,22,2,40,40,70000,60000,0,0,-14000,0,0,0,14000,0,0,2
+# 8-9: the business loss is limited to 305000. TAXSIM counts otherprop as business income there, which
+# lets the other 100000 of the loss through. If it is dividends, that is too much, so gifts count only
+# above 100000. 800000 - 305000 - 4400 = 490600: 24530. With 150000 of gifts 22030.
+8,2024,22,1,40,0,0,0,0,0,0,800000,-405000,100000,100000,0,0,2
+9,2024,22,1,40,0,0,0,0,0,0,800000,-405000,100000,150000,0,0,2

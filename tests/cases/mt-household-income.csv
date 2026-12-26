@@ -86,3 +86,10 @@ taxsimid,year,state,mstat,page,sage,pwages,swages,psemp,ssemp,pbusinc,otherprop,
 # 43: a dollar of alimony paid (mtr=62) lowers income of 10000 by a
 # dollar and raises the credit, 500 - .016 x 3700 = 440.80, by 1.6 cents.
 43,2015,27,1,70,0,0,0,0,0,0,0,10000,0,0,500,2,62,88,1,52,1
+# 44-46: option 49 at the item behind a deduction. These returns keep the income they had, with the
+# loss taken off, since the deduction is gone and the item still counts.
+# 44: 30000 - 1500 = 28500: 1200 x ... = 375.00. 45: 35200 - 300 = 34900, under 35000: 2200 - 5% = 770.00.
+# 46: the 1982 credit has no loss to lose: 100.00.
+44,1984,27,2,70,68,15000,15000,0,0,0,-1500,0,0,0,1600,2,0,88,1,49,11
+45,2020,27,1,70,0,35200,0,0,0,0,-300,0,0,300,2200,2,0,88,1,49,58
+46,1982,27,2,70,68,15000,15000,0,0,0,-1500,0,0,0,1600,2,0,88,1,49,11

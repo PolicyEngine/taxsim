@@ -732,11 +732,9 @@ c excludes miscellaneous deductions beginning in 2000.
       endif                                                                     
 c Form 1 Schedule 1. Apply the federal section 68 share only
 c to covered items. Medical and investment interest are exempt.
-c Wisconsin Tax Appeals Commission, 15-I-023, May 10, 2016
-c (Tax Bulletin 194): federal AMT filers keep the full amount.
-c Tax Bulletin 205 applies the same test to 2015 regular tax.
+c The 2016 and 2017 instructions spare filers who owe federal AMT.
       if(in(law,2013,2017).and.c(35).gt.0d0.and.
-     &   c(70).le.0d0) then
+     &   (law.le.2015.or.c(70).le.0d0)) then
          covered=contr+d(56)-d(168)
          xitded=xitded-covered*c(34)/c(35)
       endif

@@ -48,7 +48,7 @@ c
       dimension retlim(2,2009:last)
       double precision minst(1996:last)                                         
       common/uisplitc/uisplit
-      logical cmbsep,uisplit
+      logical cmbsep,uisplit,keephy
       integer sep  
       dimension pcrdmaxa(1994:last)
 c Montana Form NOL, single filing thresholds on Form 461.
@@ -219,8 +219,16 @@ c Take off the adjustments in it: half of self-employment tax from
 c 1990, the two-earner deduction of 1982-86 and, in 2020, the gift
 c on Form 1040 line 10b. The schedule from 2024 has no such line.
       hyadj=c(17)
-      if(int(raw(101)).eq.2020) hyadj=hyadj+c(235)
-      if(law.ge.1983) hy=hhmont(raw,law)-hyadj
+      iyr=int(raw(101))
+      if(iyr.eq.2020) hyadj=hyadj+c(235)
+c Option 49 can remove the item behind the deduction of 1982-86 or
+c 2020 but not the item itself, and negative nonprop can be a
+c deduction or a loss. These returns keep the income they had.
+      keephy=iomit.gt.0.and.((iyr.ge.1982.and.iyr.le.1986)
+     &   .or.iyr.eq.2020)
+      if(keephy) hyadj=0d0
+      if(raw(21).lt.0d0) keephy=.true.
+      if(law.ge.1983.and..not.keephy) hy=hhmont(raw,law)-hyadj
 c The dividend can change both income and deductible federal
 c tax. Use the same clean return for both spouses and credits.
       if(law.ge.2015) then
@@ -1046,7 +1054,8 @@ c Show half cents up without rounding the inputs to the schedule.
 c Property/Rent Credit (Schedule 2EC)
 c In projected years statax already converted income and rent
 c to 2025 dollars, like the limits and d51.
-      hy=hhmont(d,law)
+      hy=d(159)
+      if(d(21).ge.0d0) hy=hhmont(d,law)
       rent=d(160)
       isold=d(205).ge.62.or.d(206).ge.62.or.d(9).gt.0
 c Leave out TAXSIM's $.001 dividend. Option 49 takes dividends out

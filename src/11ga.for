@@ -8,6 +8,8 @@ c 2024 xyz rate from 8may2024 str guessed rtmax,xmp,stold,std,perch
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
      &earncr,credit,rt,taxbc,rebate,solcrd,ctc,gcred,amt,fedtax,
      &rcred,refcrd,taxinh,taxinw,stath,statw
+      logical unsure,bytrial,asmain,before
+      common/gaown/paidk(2),unsure,bytrial,asmain,before
       dimension d(255),c(255)                                           
       dimension tabs(2,6),tabm(2,6),gmp(7),fmp(7),rtmax(1977:last)              
       dimension xmp(1977:2022),stold(1987:last),std(1987:last,2),               
@@ -128,7 +130,9 @@ c 91A-3606 and O.C.G.A. 48-7-26. See 2022 IT-511, page 13.
            exemp=2*xmp23(2,law)+d(8)*xmp23(3,law)
         elseif(mst.eq.4) then
            exemp=1*xmp23(1,law)+d(8)*xmp23(3,law)
-        elseif(sep.eq.2) then
+        elseif(sep.eq.2.and.(d(8).gt.0.or..not.unsure)) then
+c An unsure separate return (see ga_retirement) stays without the
+c exemption of a filer who has no dependents.
            exemp=xmp23(2,law)+d(8)*xmp23(3,law)
         endif
       elseif(law.ge.2024) then
@@ -303,11 +307,7 @@ c when option 86 replaces the individual Schedule E amounts.
       endif
 c Split unallocated investments only on joint returns. A dependent
 c filing a return owns the full amount even though d(7) is zero.
-      if(d(2).eq.2) then
-         shared=shared/2d0
-      else
-         shared=shared+other
-      endif
+      if(d(2).eq.2) shared=shared/2d0
       call penalloc(d,d(20)+d(72),62,pent,pens)
       x5t=0d0
       x5s=0d0
@@ -326,10 +326,11 @@ c (or the gains, if less) and what one spouse alone would have over
 c the limit. The limit is 0 for a spouse under 62. If that is over a
 c cent, the return is unsure: nonprop stays out, and priorrebate
 c takes this year's line 16. A cent more or less, or TAXSIM's $.001
-c of dividends, doesn't matter. A marginal rate keeps the answer of
-c the return itself, so that it can't show the step between the two.
+c of dividends, doesn't matter.
       unsure=.false.
-      if(d(2).eq.2.and.max(d(205),d(206)).ge.62) then
+      eldest=d(205)
+      if(d(2).eq.2) eldest=max(d(205),d(206))
+      if(d(2).eq.2.and.eldest.ge.62) then
          gains=other+max(0d0,d(20)+d(72))+max(0d0,d(12))
      &        +max(0d0,d(14))+max(0d0,d(23))+max(0d0,d(68))
      &        +max(0d0,d(70))+sum(max(0d0,d(74:79)))+max(0d0,d(213))
@@ -341,10 +342,20 @@ c the return itself, so that it can't show the step between the two.
          spread=min(gains,min(gains,drops)
      &         +max(0d0,x5t+gains-topt,x5s+gains-tops))
          unsure=wcent(spread,d).gt..01d0
+      endif
+c Since 2011 the booklets count S corporation income with material
+c participation as earned, on line 2. Above it is in c(8) and counts
+c in full. Leaving out nonprop often made up for that, so a return
+c of any status with this income, d(213), is unsure as well.
+c A marginal rate keeps the answer of the return itself, so that it
+c can't show the step between the two.
+      if(eldest.ge.62) then
+         if(law.ge.2011.and.d(213).ne.0d0) unsure=.true.
          if(fdiff.ne.0d0) unsure=before
          before=unsure.or.asmain
-         if(.not.(unsure.or.asmain).and.
-     &      min(d(205),d(206)).ge.62) shared=shared+other/2d0
+         if(before.or.(d(2).eq.2.and.min(d(205),d(206)).lt.62))
+     &      other=0d0
+         shared=shared+merge(other/2d0,other,d(2).eq.2)
       endif
       if(d(205).ge.62) x14t=max(0d0,pent+shared)
       if(d(2).eq.2.and.d(206).ge.62) x14s=max(0d0,pens+shared)

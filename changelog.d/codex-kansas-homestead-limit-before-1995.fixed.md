@@ -1,1 +1,1 @@
-Kansas limited the 1977–94 homestead refund for owners and renters. TAXSIM overpaid low-income households and could underpay others after the income deduction.
+Kansas limited the 1977–94 homestead refund for owners and renters. TAXSIM overpaid low-income households and could underpay others after the income deduction. Household income for this refund now follows federal income, plus the earned income credit and the dividends and unemployment benefits that federal income left out through 1986.

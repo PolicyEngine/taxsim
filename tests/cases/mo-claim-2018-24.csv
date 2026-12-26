@@ -1,0 +1,11 @@
+taxsimid,year,state,mstat,page,pwages,scorp,otherprop,ui,proptax,idtl
+# MO-PTS 2018-24, owners of 70 with property tax of 1100.
+# 1-2: line 3, unemployment pay that federal AGI leaves out in 2020. 16000 + 10000 =
+# 26000: 1100 - 26000*11700/480000 = 466.25. 25000 + 10200 is over 30000: 0.
+1,2020,26,1,70,16000,0,0,10000,1100,2
+2,2020,26,1,70,25000,0,0,10200,1100,2
+# 3-4: line 7, a loss in other property income. Federal AGI 28000 less 20% of 15000
+# plus 3000 is 28000: 1100 - 28000*13700/480000 = 300.83. In 2019, 10%: 29500 gives
+# 1100 - 29500*15200/480000 = 165.83.
+3,2024,26,1,70,16000,15000,-3000,0,1100,2
+4,2019,26,1,70,16000,15000,-3000,0,1100,2

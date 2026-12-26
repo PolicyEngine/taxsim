@@ -454,6 +454,7 @@ c Line 1: federal AGI, or zero if it is negative (MO-1040
 c instructions, page 18), less the net capital gain of federal line
 c 7a (MO-A, line 18; RSMo 143.121.3(14)).
 c Line 2: Social Security that federal AGI leaves out.
+c Line 3: unemployment pay that federal AGI leaves out.
 c Line 6: transfers. Option 49 at 41 leaves them out.
 c Line 7: add back capital and other nonbusiness losses under
 c 135.010(5)(d). Treat otherprop as nonbusiness unless option 49
@@ -469,12 +470,13 @@ c cent comparisons even when option 88 selects the credit chart.
       gain=0d0
       if(law.eq.2025) gain=max(0d0,c(6))
       closs=max(0d0,-c(6))
-      if(law.eq.2025.and.int(extnd(49)).ne.79.and.
-     &   extnd(86).le.0d0)
+      if(int(extnd(49)).ne.79.and.extnd(86).le.0d0)
      &   closs=closs+max(0d0,-d(79))
       below=max(0d0,-fagi)
       aid=d(41)
       if(int(extnd(49)).eq.41) aid=0d0
+c Line 3: unemployment pay that federal AGI leaves out (2020).
+      if(int(extnd(49)).ne.82) aid=aid+max(0d0,d(82)-c(78))
       if(law.eq.2025.and.int(extnd(88)).eq.1) then
          ptsinc=wdollar(max(0d0,fagi)-biz-gain,d)
      &      +wdollar(c(84),d)-wdollar(c(79),d)+wdollar(aid,d)

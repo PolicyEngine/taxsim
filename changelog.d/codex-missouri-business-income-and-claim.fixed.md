@@ -1,1 +1,1 @@
-Missouri 2018–2025: subtract qualifying business income for each spouse, reducing tax and restoring property credits for some owners and renters. In 2025, adding back nonbusiness property losses can reduce an excessive credit.
+Missouri 2018–2025: subtract qualifying business income for each spouse, reducing tax and restoring property credits for some owners and renters. The property tax credit adds back nonbusiness property losses, and in 2020 the unemployment pay that federal income leaves out, which can lower it.

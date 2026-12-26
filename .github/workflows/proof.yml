@@ -1,0 +1,44 @@
+name: Would the dense set show the known faults (one time)
+on:
+  push:
+    branches: ['tmp/chain-1225-denseproof-*']
+permissions:
+  contents: read
+jobs:
+  set:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    outputs: {n: '${{ steps.n.outputs.n }}', i: '${{ steps.n.outputs.i }}'}
+    steps:
+      - uses: actions/checkout@v6
+      - id: n
+        run: |
+          echo "n=$(python3 -c "import json;print(min(20,len(json.load(open('proof/examples.json')))))")" >> $GITHUB_OUTPUT
+          echo "i=$(python3 -c "import json;print(list(range(min(20,len(json.load(open('proof/examples.json')))))))")" >> $GITHUB_OUTPUT
+      - run: |
+          python3 grid/gen.py set
+          cmp grid/manifest.json set/manifest.json
+      - uses: actions/upload-artifact@v7
+        with: {name: set, path: set, retention-days: 7, compression-level: 0}
+  prove:
+    needs: set
+    strategy: {fail-fast: false, max-parallel: 10, matrix: {i: '${{ fromJSON(needs.set.outputs.i) }}'}}
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/checkout@v6
+        with: {ref: main, path: taxsim, fetch-depth: 0}
+      - uses: fortran-lang/setup-fortran@v1
+        with: {compiler: gcc, version: 14}
+      - uses: actions/download-artifact@v7
+        with: {name: set, path: set}
+      - run: FIXED=${{ hashFiles('proof/fixed') != '' && 1 || '' }} python3 proof/prove.py taxsim ${{ matrix.i }} ${{ needs.set.outputs.n }} out set
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with: {name: 'reports-${{ matrix.i }}', path: out, retention-days: 30}
+      - run: mkdir small; cd out; cp --parents *.json */plan.json */manifest.json */kinds.csv ../small/
+        if: always()
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with: {name: 'proof-${{ matrix.i }}', path: small, retention-days: 30}

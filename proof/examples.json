@@ -1,0 +1,191 @@
+[
+ {
+  "pr": "953",
+  "commit": "06d495112004212e815e1d988a4dee4c59180519",
+  "states": [
+   27
+  ],
+  "ex": [
+   {
+    "finding": "1",
+    "col": "siitax",
+    "header": "taxsimid,year,state,mstat,page,pwages,pensions,proptax,idtl,opt1,opt1v",
+    "row": "1,1995,27,1,70,6999.99,8000.02,900,2,88,1",
+    "law": null,
+    "worse": 0.0,
+    "plain": false
+   },
+   {
+    "finding": "1",
+    "col": "siitax",
+    "header": "taxsimid,year,state,mstat,page,pwages,pensions,proptax,idtl,opt1,opt1v",
+    "row": "6,1995,27,1,70,7000.47,8000.02,900,2,88,1",
+    "law": null,
+    "worse": 0.0,
+    "plain": false
+   },
+   {
+    "finding": "2",
+    "col": "siitax",
+    "header": "taxsimid,year,state,mstat,page,pensions,proptax,idtl,opt1,opt1v",
+    "row": "1,2024,27,1,70,34999.996,3000,2,0,0",
+    "law": null,
+    "worse": 0.0,
+    "plain": true
+   },
+   {
+    "finding": "2",
+    "col": "siitax",
+    "header": "taxsimid,year,state,mstat,page,pensions,proptax,idtl,opt1,opt1v",
+    "row": "2,2024,27,1,70,44999.996,3000,2,0,0",
+    "law": null,
+    "worse": 0.0,
+    "plain": true
+   }
+  ]
+ },
+ {
+  "pr": "345",
+  "commit": "2867681aee1b67b991b52036a233c6aeff3711d9",
+  "states": [
+   47
+  ],
+  "ex": [
+   {
+    "finding": "4",
+    "col": "siitax",
+    "header": "taxsimid,year,state,mstat,page,sage,pwages,ssemp,idtl",
+    "row": "102,1999,47,2,40,40,50000,25000,2",
+    "law": null,
+    "worse": 0.0,
+    "plain": true
+   },
+   {
+    "finding": "4",
+    "col": "siitax",
+    "header": "taxsimid,year,state,mstat,page,sage,pwages,ssemp,idtl",
+    "row": "1,1999,47,2,40,40,45000,26000,2",
+    "law": null,
+    "worse": 0.0,
+    "plain": true
+   }
+  ]
+ },
+ {
+  "pr": "996",
+  "commit": "df287f00284c8ad1339a3b4aa7cf1da0c4655d63",
+  "states": [
+   26
+  ],
+  "ex": [
+   {
+    "finding": "1",
+    "col": "siitax",
+    "header": "taxsimid,year,state,mstat,page,sage,psemp,mortgage,idtl,opt1,opt1v,opt2,opt2v",
+    "row": "123,1989,26,2,40,40,30000,2100,2,51,2,79,34",
+    "law": null,
+    "worse": 0.0,
+    "plain": false
+   },
+   {
+    "finding": "2",
+    "col": "siitax",
+    "header": "taxsimid,year,state,mstat,page,pwages,mortgage,idtl,opt1,opt1v",
+    "row": "2,2004,26,6,40,17998.18,3400,2,51,2",
+    "law": null,
+    "worse": 0.0,
+    "plain": false
+   },
+   {
+    "finding": "2",
+    "col": "siitax",
+    "header": "taxsimid,year,state,mstat,page,pwages,mortgage,idtl,opt1,opt1v",
+    "row": "3,2004,26,6,40,17998.19,3400,2,51,2",
+    "law": null,
+    "worse": 0.0,
+    "plain": false
+   }
+  ]
+ },
+ {
+  "pr": "997",
+  "commit": "fc192e8132a8148b382726473a9b00ddc2d606b8",
+  "states": [
+   37
+  ],
+  "ex": [
+   {
+    "finding": "1",
+    "col": "siitax",
+    "header": "taxsimid,year,state,mstat,page,sage,pensions,idtl",
+    "row": "1,2003,37,2,60,61,15000,2",
+    "law": null,
+    "worse": 0.0,
+    "plain": true
+   },
+   {
+    "finding": "2",
+    "col": "siitax",
+    "header": "taxsimid,year,state,mstat,page,sage,pensions,opt1,opt1v,idtl",
+    "row": "1,2003,37,2,67,67,50000.01,88,1,2",
+    "law": null,
+    "worse": 0.0,
+    "plain": false
+   },
+   {
+    "finding": "3",
+    "col": "siitax",
+    "header": "taxsimid,year,state,mstat,page,pwages,intrec,opt1,opt1v,opt2,opt2v,idtl",
+    "row": "1,1981,37,1,40,30000,5000,49,14,79,26,2",
+    "law": null,
+    "worse": 0.0,
+    "plain": false
+   }
+  ]
+ },
+ {
+  "pr": "956",
+  "commit": "f0071a5ecc4d874b5cd6cdcf97dee798d74b029f",
+  "states": [
+   46
+  ],
+  "ex": [
+   {
+    "finding": "2",
+    "col": "siitax",
+    "header": "taxsimid,year,state,mstat,page,intrec,rentpaid,idtl",
+    "row": "1,1998,46,8,20,30000,12000,2",
+    "law": null,
+    "worse": 0.0,
+    "plain": true
+   },
+   {
+    "finding": "3",
+    "col": "siitax",
+    "header": "taxsimid,year,state,mstat,page,intrec,rentpaid,idtl",
+    "row": "2,1998,46,1,70,47000.01,12000,2",
+    "law": null,
+    "worse": 0.0,
+    "plain": true
+   },
+   {
+    "finding": "4",
+    "col": "siitax",
+    "header": "taxsimid,year,state,mstat,page,pwages,pensions,proptax,idtl",
+    "row": "3,1988,46,1,70,1000.04,11075.06,600,2",
+    "law": null,
+    "worse": 0.0,
+    "plain": true
+   },
+   {
+    "finding": "4",
+    "col": "siitax",
+    "header": "taxsimid,year,state,mstat,page,pwages,pensions,proptax,idtl",
+    "row": "4,1995,46,1,70,1000.04,14076.46,750,2",
+    "law": null,
+    "worse": 0.0,
+    "plain": true
+   }
+  ]
+ }
+]

@@ -227,11 +227,14 @@ c Joint rates for surviving spouses, but joint-only limits stay put.
       if(mst.eq.3.or.mst.eq.6) sep = 2                                          
       rt = 0.                                                                   
       taxinc=c(29)
-c IN-153 starts with the smaller of Schedule D net long-term
-c gain and net gain. Qualified dividends are separate. Option 49
-c can restore a long-term gain absent from the federal return.
-      vtgain=max(0d0,min(c(5),d(70)))
-      if(int(extnd(49)).eq.70) vtgain=0d0
+c IN-153 starts with the smaller of the net long-term gain and the
+c net gain in federal income, of which only a part was taxed before
+c 1987. Gain distributions are long-term; qualified dividends are
+c separate. Option 49 can restore a gain that the federal return
+c leaves out.
+      vtlong=d(70)
+      if(int(extnd(49)).eq.70) vtlong=0d0
+      vtgain=max(0d0,min(c(6),vtlong+d(18)))
       if(law.le.2000) then                                                      
           taxinc=vtbase(law,d,c)
 c Change in that base for another cent of wages
@@ -274,7 +277,8 @@ c Social Security Exemption Worksheet
                phb = ssbx(1,law)                                                       
             endif
             ratio=twn((phb-agi)/1d4,0d0,1d0)
-            ratio=ceil(ratio*100d0-.5d0)/100.
+c Nothing is exempt above the phaseout, and never less.
+            ratio=max(0d0,ceil(ratio*100d0-.5d0)/100.)
             ssbded=ratio*c(79)
          endif                
          cgded=min(vtgain,5000d0)
@@ -741,8 +745,10 @@ c This is confusing
       rt = 0.
 c Capital Gains Exclusion (Form IN-153 2025 line numbers) 
 c IN-153 uses both Schedule D limits, before qualified dividends.
-      x4=min(c(5),d(70))
-      if(int(extnd(49)).eq.70) x4=0d0
+c Gain distributions are long-term.
+      vtlong=d(70)
+      if(int(extnd(49)).eq.70) vtlong=0d0
+      x4=min(c(6),vtlong+d(18))
       x8=max(0d0,x4)
       x9=min(x8,5000d0)
       cgded=max(0d0,x9)
@@ -763,7 +769,8 @@ c Social Security Exemption Worksheet
             phb = sse(1,law)                                                       
          endif
          ratio=twn((phb-agi)/1d4,0d0,1d0)
-         ratio=ceil(ratio*100d0-.5d0)/100.
+c Nothing is exempt above the phaseout, and never less.
+         ratio=max(0d0,ceil(ratio*100d0-.5d0)/100.)
          ratio=anint(ratio*100d0)/100d0
          ssbded=ratio*c(79)
       endif                                                                    

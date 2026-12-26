@@ -1,1 +1,1 @@
-Missouri 2025: older renters and homeowners can get a larger property tax credit because claim income now starts with Missouri AGI and leaves out subtracted capital gains.
+Missouri 2025: the property tax credit for older renters and homeowners uses the income on Form MO-PTS. Capital gains, which Missouri no longer taxes, stop counting, and business losses and half of self-employment tax lower income, so many credits rise. `nonprop` now counts: a positive amount can lower the credit. A negative federal income no longer cancels Social Security, which can also lower it.

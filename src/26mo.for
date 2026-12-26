@@ -207,7 +207,7 @@ c Private pensions, 2021 MO-A Part 3 B, line 7 per filer.
 c https://dor.mo.gov/forms/MO-A_2021.pdf#page=3
 c https://dor.mo.gov/pdf/pension.pdf suggests min age should be 62
       if(law.ge.1999.and.max(d(205),d(206)).ge.0) then 
-        pencon=filing(mst,25000.,32000.,25000.,15000.)
+        pencon=filing(mst,25000.,32000.,25000.,16000.)
         pension=min(6000.d0*filers,d(20)+d(72))
         pended=pension-max(0.d0,agi-c(79)-pencon)
         pended=max(0.d0,pended)
@@ -479,8 +479,11 @@ c Option 88 uses the form's whole dollars and rounds line 1 once.
 c Line 3: unemployment pay that federal AGI leaves out (2020).
       if(int(extnd(49)).ne.82) aid=aid+max(0d0,d(82)-c(78))
       if(int(extnd(88)).eq.1) then
+c The dividend marker can lift taxable benefits over a half dollar.
+         benefit=c(79)
+         if(int(extnd(49)).ne.12) round=fagiround(d,c,fagi,benefit)
          ptsinc=wdollar(max(0d0,fagi)-biz-gain,d)
-     &      +wdollar(c(84),d)-wdollar(c(79),d)+wdollar(aid,d)
+     &      +wdollar(c(84),d)-wdollar(benefit,d)+wdollar(aid,d)
      &      +max(0d0,wdollar(closs,d)-wdollar(below,d))
       else
          ptsinc=wcent(max(0d0,fagi)-biz-gain+c(84)-c(79)+aid
@@ -723,7 +726,7 @@ c https://dor.mo.gov/pdf/pension.pdf suggests min age should be 62
       xb1=agi
       xb2=c(79)
       xb3=xb1-xb2
-      xb4=filing(mst,25000.,32000.,25000.,15000.)
+      xb4=filing(mst,25000.,32000.,25000.,16000.)
       xb5=max(0d0,xb3-xb4)        
       xb6t=pent
       xb6s=pens

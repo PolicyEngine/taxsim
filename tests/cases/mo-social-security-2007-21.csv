@@ -23,7 +23,7 @@ taxsimid,year,state,mstat,page,sage,pwages,psemp,pbusinc,pensions,gssi,idtl,opt1
 2,2020,26,2,68,61,60000,0,0,0,40000,2,0,0
 3,2020,26,2,61,61,60000,0,0,0,40000,2,0,0
 # A filer claimed by someone else has the same 34000 - 9000 as any single:
-# 94000 - 25000 - 14050 - 17.4% x 13379 = 52622.05.
+# 94000 - 25000 - 14050 - 17.4% x 13379 = 52622.05 (.06 with TAXSIM's 0.001 dividend).
 4,2020,26,8,68,0,60000,0,0,0,40000,2,0,0
 5,2020,26,1,68,0,60000,0,0,0,40000,2,0,0
 # With business income. 82561.14 - 6000 - 6800 - 27400 - 1194.52 = 41166.62,

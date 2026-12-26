@@ -1,0 +1,12 @@
+taxsimid,year,state,mstat,page,sage,pwages,swages,ui,sui,otherprop,opt1,opt1v,idtl
+# 1: option 49 leaves out the spouse's 20000 of the household's 30000 of
+# unemployment pay, so 10000 stays, as in row 2. .069*(210000 - 4400) -
+# 2*981.64 - 2*26 = 12171.12. Row 3 leaves nothing out: 20000*.069 more.
+1,2019,4,2,40,40,100000,100000,30000,20000,0,49,180,2
+2,2019,4,2,40,40,100000,100000,10000,0,0,0,0,2
+3,2019,4,2,40,40,100000,100000,30000,20000,0,0,0,2
+# 4-6: 2005, option 88. Gross income under 9300.50 is the row of 9300:
+# 51 - 21 = 30. At 9300.50 it is 9301: 79 - 21 = 58.
+4,2005,4,1,40,0,9300.49999995,0,0,0,-0.01,88,1,2
+5,2005,4,1,40,0,9300.49,0,0,0,-0.01,88,1,2
+6,2005,4,1,40,0,9300.50,0,0,0,-0.01,88,1,2

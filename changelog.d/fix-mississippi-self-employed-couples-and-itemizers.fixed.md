@@ -1,0 +1,1 @@
+Under Mississippi law from 1979, the income split for couples with a federal year before 1990 who owe self-employment tax leaves out pensions, benefits and unemployment pay that aren't in their Mississippi income, except with option 49, with a federal year of 1981 and another Mississippi year, and with option 79 for some couples with two earners.

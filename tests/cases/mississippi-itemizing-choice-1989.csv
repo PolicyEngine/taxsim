@@ -1,6 +1,5 @@
 taxsimid,year,state,mstat,page,sage,pwages,psemp,ssemp,mortgage,idtl,opt1,opt1v
-# The choice between itemizing and the standard deduction must not move when self-employment income is corrected.
-# Itemizing keeps the earlier income, because Mississippi's treatment of its own tax before 1992 is open.
+# 1-3: business income of 20000 and wages of 10000 are taxed like wages of 30000: (.05*12130 - 150)/1.05 = 434.76.
 1,1989,25,2,66,66,10000,20000,0,5370,2,0,0
 2,1989,25,2,66,66,10000,20000,0,5370,2,88,1
 3,1989,25,2,66,66,30000,0,0,5370,2,0,0

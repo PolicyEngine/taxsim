@@ -1,1 +1,1 @@
-Alabama from 2013 deducts Additional Medicare Tax withheld per earner. Using federal liability understated tax for separate filers and some self-employed filers and could raise or lower tax for couples filing jointly.
+Alabama from 2013: deducts Additional Medicare Tax on wages only as far as an employer withheld it. Tax was up to $33.75 too low for separate filers with wages above $125,000 and up to $67.50 too low for couples whose two earners together earn more than $250,000.

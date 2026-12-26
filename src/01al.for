@@ -166,6 +166,24 @@ c be stepped with item 57 in the CSV interface.
          alint=min(max(0d0,d(57)),max(0d0,portinc))
       endif
       if(int(extnd(49)).eq.57) alint=0d0
+c Schedule A line 6 takes FICA and self-employment tax, c(190).
+c Employers withhold the 0.9% of Form 8959 above $200,000 of each
+c person's wages. Leave out only the tax on wages that nobody
+c withheld: separate returns owe it above $125,000 and two earners
+c together above $250,000. The 0.9% on self-employment income is
+c self-employment tax and stays. So does the tax owed when a joint
+c return gets part of the withholding back. One employer a person.
+      paytax=c(190)
+      if(law.ge.2013.and.d(101).ge.2013d0) then
+         wage1=max(0d0,d(85))
+         wage2=max(0d0,d(86))
+         paytax=paytax-max(0d0,addmedtax(d,wage1+wage2)
+     &      -.009d0*(max(0d0,wage1-2d5)+max(0d0,wage2-2d5)))
+c The 2013 booklet (p. 19) takes self-employment tax paid in 2013
+c for 2012 or earlier. The 0.9% began in 2013, so none is in it.
+         if(law.eq.2013) paytax=paytax
+     &      -max(0d0,c(180)-addmedtax(d,wage1+wage2))
+      endif
       if(law.le.1982) then
         xitded = d(56)+alint+c(23)+d(61)
      &  +max(0.0d0,d(63)-.02*ag)+d(66)
@@ -173,12 +191,16 @@ c be stepped with item 57 in the CSV interface.
 c Rule 810-3-15-.17 uses Alabama AGI for each federal limit.
 c divexc restores d(12) even when option 49 omitted it federally.
         gift=c(23)
-        if(law.ge.2018.and.law.le.2025) then
+        if(law.ge.2013.and.law.le.2025) then
            giftagi=ag
            if(d(12).ne.0d0) giftagi=max(0d0,agi-.001d0)
            call stategifts(d,cash,asset)
            if(law.eq.2020.or.law.eq.2021) then
               call giftelect(giftagi,cash,asset)
+           elseif(law.le.2017) then
+c Cash up to 50% through 2017, gifts and property 30% within it.
+              cash=min(cash,.5d0*giftagi)
+              asset=min(asset,.3d0*giftagi,.5d0*giftagi-cash)
            else
               call giftlimit(giftagi,cash,asset,pc1,pc2)
            endif
@@ -188,7 +210,9 @@ c divexc restores d(12) even when option 49 omitted it federally.
      &  +max(0.0d0,d(63)-.02*ag)+d(66)
       endif
 c In 1982-86 law79 replaces c(23) with the nonitemizer allowance.
-      if(d(254).eq.1.and.in(int(d(101)),1982,1986))
+c For 2013-25 gift already holds the whole gift.
+      if(d(254).eq.1.and.in(int(d(101)),1982,1986).and.
+     &   .not.in(law,2013,2025))
      &   xitded=xitded+giftded(d,c)-c(23)
       if(law.le.1991) then
          xitded=xitded+max(0.0d0,max(0.0d0,d(48)-.01*ag)+
@@ -201,19 +225,12 @@ c Form 40 limits property taxes using Alabama AGI. Payroll
 c tax is separate and state income tax uses none of the cap.
          excess=max(0d0,agi-eicdiv()/stflate(d)-500000d0/sep)
          cap=max(10000d0,saltlimf(law)-.30d0*excess)/sep
-         xitded=xitded+min(d(51)+d(54),cap)+c(190)
+         xitded=xitded+min(d(51)+d(54),cap)+paytax
       else if(law.ge.1982) then
-         xitded=xitded+d(51)+d(54)+c(190)
+         xitded=xitded+d(51)+d(54)+paytax
       else
          xitded=xitded-max(0.0d0,c(23)-ag*.15)
       endif 
-c fica is an itemized deduction, not part of fedtax
-c we use line 18 of form 8959 but line 24 is what PE and TA want
-
-      if(law.ge.2009) then 
-c        amtxded=c(190)
-c        xitded=xitded+amtxded
-      endif
 c   accounts for deduction of fed inc tax                                       
 c   tax based on withholding; don't count for credits                           
       if(law.le.1999) then 

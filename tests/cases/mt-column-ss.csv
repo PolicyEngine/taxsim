@@ -35,3 +35,6 @@ taxsimid,year,state,mstat,page,sage,depx,pwages,swages,intrec,pensions,gssi,idtl
 21,2019,27,2,70,45,0,0,18000,1200,14000,12800,2,3000,49,91
 22,2019,27,2,70,45,0,0,18000,1200,14000,12800,2,3000,49,20
 23,2019,27,2,70,45,0,0,18000,1200,14000,12800,2,3000,49,82
+# 24-25: Row 6 with the younger spouse's age missing, or 40, which TAXSIM puts in for a missing age. The joint worksheet stays.
+24,2019,27,2,71,0,0,0,9000,0,24000,14000,2,0,0,0
+25,2019,27,2,71,40,0,0,9000,0,24000,14000,2,0,0,0

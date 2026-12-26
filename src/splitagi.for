@@ -8,7 +8,7 @@ c agi is what agi[ts] should sum to before exclusion
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       common/uisplitc/uisplit
-      logical uisplit
+      logical uisplit,uiopen
       if(int(d(2)).eq.2) then
           seih = d(212)+d(211)+d(17)-d(216)
           seis = d(215)+d(214)+d(216)
@@ -16,7 +16,7 @@ c agi is what agi[ts] should sum to before exclusion
 c Use the federal year even when option 79 shifts the state year.
 c Keep each spouse's full Schedule SE deduction out of shared AGI.
 c IRC 164(f) first reduced federal AGI in 1990.
-          if(d(101).lt.1990) then
+          if(d(101).lt.1990.and..not.uiopen(d)) then
              secah = 0d0
              secas = 0d0
           elseif(d(101).eq.2011.or.d(101).eq.2012) then
@@ -72,4 +72,23 @@ c assignable income tinc,sinc
           agis=0d0
       endif
       return
+      end
+
+c Federal years before 1990, a couple with unemployment pay when the
+c input doesn't say which spouse got it. Correct columns could move
+c such a couple away from the law, so it keeps the older split. The
+c CSV's own amount leaves out the cent that mtr=82 adds.
+      logical function uiopen(d)
+      implicit double precision(a-h,o-z)
+      dimension d(255)
+      common/xcom/x(55)
+      common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
+     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
+      common/uisplitc/uisplit
+      logical uisplit,isexe,agevars,depvars,ispuf
+      common/comexe/isexe,agevars,depvars,ispuf
+      unemp=d(82)
+      if(isexe.and.int(extnd(49)).ne.82) unemp=max(x(21),x(35)+x(36))
+      uiopen=int(d(2)).eq.2.and.d(101).lt.1990.and.unemp.gt.0d0.and.
+     &   (.not.uisplit.or.x(21).gt.x(35)+x(36)+.005d0)
       end

@@ -348,8 +348,10 @@ c Keep the old treatment before the 1994 move from itemizing.
       penw=0d0
       if(mst.eq.2) call penalloc(d,pendis,55,pent,pens)
 c Act 27 of 1989 (3rd Ex.), sec. 1(d), gives the 65 Special credit
-c only to those who claim no exemption, from 1989 on.
-      if(law.ge.1989.and..not.(spec65.or.giveup)) then
+c only to those who claim no exemption, from 1989 on. In 1989 only
+c the trial that itemizes (slot 254) follows it, others give both.
+      if((law.eq.1989.and.d(254).eq.0d0).or.
+     &   (law.ge.1989.and..not.(spec65.or.giveup))) then
 c "Cannot exceed $6,000 per taxpayer". Split a couple's pension
 c between the spouses as artax21 does. Couples keep one exemption
 c before 1998 (see older).

@@ -465,68 +465,25 @@ c the solar energy credit expired as December 31,1985
 c Earlier homestead schedules. kstax applies the eligibility
 c test and pays the claim after the income tax credits.
       pcred=0d0
-c K.S.A. 79-4508 bases the refund on accrued homestead tax.
-      if(law.eq.1977.or.law.eq.1978) then                                       
-        if(law.eq.1977) then                                                    
-           bound=8150.                                                          
-        else                                                                    
-           bound=9200.                                                          
-        endif                                                                   
-        if(d(159).le.bound) then                                             
-         pr1=d51+.12*d(160)
-         if(d(159).le.3400.) then                                            
-            pcred = pr1                                                         
-         else if(d(159).gt.3400) then                                        
-            if(d(159).le.4200.) then                                         
-               claw =max(0.0d0,(d(159)-3400.)*.02)                           
-            else if(d(159).gt.4200.and.d(159).le.4600.)then               
-               claw = 16.+ max(0.0d0,(d(159)-4200)*.04)                      
-            else                                                                
-               claw = 32.+ max(0.0d0,(d(159)-4600)*.045)                     
-            endif                                                               
-            pcred=max(0.0d0,min(395.0d0,pr1-claw))                              
-c            if(pcred.lt.5.) pcred=0.                                           
+      if(in(law,1977,1996)) then
+c House Taxation minutes, Jan. 15, 1997, p. 9. K.S.A. 79-4509
+c caps property tax and the tax share of rent together.
+         bound=17200d0
+         cap=600d0
+         if(law.lt.1992) then
+            bound=15000d0
+            cap=500d0
          endif
-        endif                                                                   
-c formulas interpolate the table in the booklet                                 
-      else if(law.ge.1979.and.law.le.1988.and.d(159).le.12800.)then          
-         pr1=d51+.15*d(160)
-         if(d(159).le.3400.) then                                            
-            pcred = pr1                                                         
-         else if(d(159).gt.3400) then                                        
-            if(d(159).le.3500.) then                                         
-               claw =max(0.0d0,(d(159)-3400.)*.01)                           
-            else if(d(159).gt.3500.and.d(159).le.4000.)then               
-               claw = 1. + max(0.0d0,(d(159)-3500.)*.02)                     
-            else if(d(159).gt.4000.and.d(159).le.4600.)  then             
-               claw = 11.+ max(0.0d0,(d(159)-4000.)*.03)                     
-            else if(d(159).gt.4600.and.d(159).le.8600.)  then             
-               claw = 29.+ max(0.0d0,(d(159)-4600.)*.04)                     
-            else                                                                
-               claw = 189.+ max(0.0d0,(d(159)-8600.)*.05)                    
-            endif            
-c            pcred=max(0.0d0,min(395.0d0,int(pr1/5)*5.)-claw)                   
-c using int doesn't give us a monotone function                                 
-            pcred=max(0.0d0,min(395.0d0,pr1)-claw)                              
-c            if(pcred.lt.5.) pcred=0.                                           
-         endif                                                                  
-      else if(law.ge.1989.and.law.le.1994.and.d(159).le.15000.)then          
-         pr1=d51+.15*d(160)
-         if(d(159).le.3400.) then                                            
-            pcred = pr1                                                         
-         else if(d(159).gt.3400) then                                        
-            if(d(159).le.4200.) then                                         
-               claw =max(0.0d0,(d(159)-3400.)*.02)                           
-            else if(d(159).gt.4200.and.d(159).le.4600.)  then             
-               claw = 16.+ max(0.0d0,(d(159)-4200)*.04)                      
-            else                                                                
-               claw = 32.+ max(0.0d0,(d(159)-4600)*.045)                     
-            endif                                                               
-c            pcred=max(0.0d0,min(490.0d0,int(pr1/10)*10.)-claw)                 
-            pcred=max(0.0d0,min(490.0d0,pr1)-claw)                              
-c            if(pcred.lt.5.) pcred=0.                                           
-         endif                  
-      else if(in(law,1995,1996)) then
+         if(law.lt.1989) then
+            bound=12800d0
+            cap=400d0
+         endif
+         if(law.eq.1978) bound=9200d0
+         if(law.eq.1977) bound=8150d0
+         pr1=.15d0*d(160)
+         if(law.lt.1979) pr1=.12d0*d(160)
+         if(int(extnd(49)).ne.51) pr1=pr1+d51
+         pr1=min(cap,pr1)
 c Remove the rate dividend before rounding household income.
          rawhy=d(159)-armill(d)
          hycent=wcent(rawhy,d)
@@ -536,13 +493,13 @@ c sec. 15 left them out only for claims from October 16, 1997.
 c The department also counted the EIC. hycent stays as it is for
 c the food refund below.
          rawhy=cleanfagi(d,c)-d(22)-c(79)+d(91)+d(41)+c(59)
-         hhy=wcent(rawhy,d)
-         if(int(extnd(88)).gt.0) hhy=wdollar(rawhy,d)
-c Option 49 at 51 leaves the property tax out here too.
-         pr1=.15d0*d(160)
-         if(int(extnd(49)).ne.51) pr1=pr1+d51
-c K.S.A. 79-4509 caps the combined claim before the reduction.
-c 1997 Session Laws, ch. 41, sec. 17 prints the 1979-96 schedule.
+         if(int(extnd(88)).gt.0) then
+            hhy=wdollar(rawhy,d)
+         else
+            hhy=wcent(rawhy,d)
+         endif
+c K.S.A. 79-4508, 1997 ch. 41 sec. 17 prints the 1979-96
+c schedule. Approximate 1977-78 with the 1979 deductions.
          if(hhy.le.3500d0) then
             claw=.01d0*max(0d0,hhy-3000d0)
          else if(hhy.le.4000d0) then
@@ -554,8 +511,7 @@ c 1997 Session Laws, ch. 41, sec. 17 prints the 1979-96 schedule.
          else
             claw=130d0+.045d0*(hhy-7000d0)
          endif
-c No refund with more than $17,200 of household income.
-         if(hhy.le.17200d0) pcred=max(0d0,min(600d0,pr1)-claw)
+         if(hhy.le.bound) pcred=max(0d0,pr1-claw)
 c Send half cents up at output without losing the rate slope.
          if(pcred.gt.0d0) pcred=rndup(pcred)
 c Kansas paid no claim under $5, and K.S.A. 79-4508 took claims to

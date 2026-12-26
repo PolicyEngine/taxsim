@@ -206,7 +206,11 @@ c      if(c(2).gt.0.0d0) pcn=twn(agi/c(2),0.0d0,1.0d0)
 c Take the tax after the lower rates on gains, with the minimum tax,
 c from 1987 (1987 ch. 692). c(77) taxes gains at ordinary rates.
       fedbase=c(77)
-      if(law.ge.1987) fedbase=c(52)+c(70)
+      if(law.ge.1987) then
+         fedbase=c(52)+c(70)
+c The add-on minimum tax of federal years through 1982 (option 79).
+         if(int(d(101)).le.1982) fedbase=fedbase+c(63)
+      endif
       if(law.le.2000)                                                           
      & fded = max(0.0d0,fedbase-c(58)+d(34)+d(39)+d(42)        
      &-c(59))                                                   
@@ -282,9 +286,7 @@ c it, NDCC 57-38-01.2(1). A standard filer deducted none.
 c https://ndlegis.gov/assembly/sessionlaws/1979/pdf/TAXES.pdf#page=55
 c Option 49 at 50 keeps the tax out of the federal deduction too.
         addback = d(50)
-        if(int(extnd(21)).le.1.or.surtax) then
-           if(c(26).le.0d0.or.int(extnd(49)).eq.50) addback = 0d0
-        endif
+        if(c(26).le.0d0.or.int(extnd(49)).eq.50) addback = 0d0
         taxinc = max(0.0d0,c(29)+addback-fded-addex-medexp)
         call look(tab87,taxinc,8,n,statax,1.0d00,0.0d0,rt,d)                 
 c Tax before credits for years 2001+                                            

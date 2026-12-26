@@ -53,7 +53,7 @@ taxsimid,year,state,mstat,page,sage,depx,age1,age2,pwages,swages,pensions,mortga
 31,2022,4,1,40,0,2,8,10,26600,0,0,0,0,2,88,1
 32,2022,4,1,40,0,2,8,10,26600,0,0,0,0,2,0,0
 # 2022, joint, 1 dependent. 25,150 is in the row 25,101-25,200: 331. Last row: 487.
-# Credits: 3 * 29 + 300, and for low net income 30 with option 88, 35 without, 0 at the end. Due: 0, 0, 0, 0.
+# Credits: 3 * 29 + 300, and for low net income 30 beside a printed row, 0 at the end. Due: 0, 0, 0, 0.
 # At 26,700 the regular tax, 489 with option 88 and 489.67 without, leaves less: on 22,160 the credit for low net income is 120 and 120.
 33,2022,4,2,40,40,1,8,0,25150,0,0,0,0,2,88,1
 34,2022,4,2,40,40,1,8,0,25150,0,0,0,0,2,0,0
@@ -85,7 +85,7 @@ taxsimid,year,state,mstat,page,sage,depx,age1,age2,pwages,swages,pensions,mortga
 51,2023,4,1,40,0,2,8,10,27400,0,0,0,0,2,88,1
 52,2023,4,1,40,0,2,8,10,27400,0,0,0,0,2,0,0
 # 2023, joint, 1 dependent. 25,950 is in the row 25,901-26,000: 343. Last row: 499.
-# Credits: 3 * 29 + 300, and for low net income 20 with option 88, 25 without, 0 at the end. Due: 0, 0, 0, 0.
+# Credits: 3 * 29 + 300, and for low net income 20 beside a printed row, 0 at the end. Due: 0, 0, 0, 0.
 # At 27,500 the regular tax, 505 with option 88 and 503.51 without, leaves less: on 22,820 the credit for low net income is 120 and 120.
 53,2023,4,2,40,40,1,8,0,25950,0,0,0,0,2,88,1
 54,2023,4,2,40,40,1,8,0,25950,0,0,0,0,2,0,0
@@ -117,7 +117,7 @@ taxsimid,year,state,mstat,page,sage,depx,age1,age2,pwages,swages,pensions,mortga
 71,2024,4,1,40,0,2,8,10,28200,0,0,0,0,2,88,1
 72,2024,4,1,40,0,2,8,10,28200,0,0,0,0,2,0,0
 # 2024, joint, 1 dependent. 26,750 is in the row 26,701-26,800: 355. Last row: 511.
-# Credits: 3 * 29, and for low net income 20 with option 88, 25 without, 0 at the end. Due: 248, 243, 309, 309.95.
+# Credits: 3 * 29, and for low net income 20 beside a printed row, 0 at the end. Due: 248, 248, 309, 309.95.
 # At 28,300 the regular tax, 516 with option 88 and 516.95 without, leaves less: on 23,480 the credit for low net income is 120 and 120.
 73,2024,4,2,40,40,1,8,0,26750,0,0,0,0,2,88,1
 74,2024,4,2,40,40,1,8,0,26750,0,0,0,0,2,0,0
@@ -149,7 +149,7 @@ taxsimid,year,state,mstat,page,sage,depx,age1,age2,pwages,swages,pensions,mortga
 91,2025,4,1,40,0,2,8,10,29000,0,0,0,0,2,88,1
 92,2025,4,1,40,0,2,8,10,29000,0,0,0,0,2,0,0
 # 2025, joint, 1 dependent. 27,450 is in the row 27,401-27,500: 368. Last row: 524.
-# Credits: 3 * 29, and for low net income 20 with option 88, 25 without, 0 at the end. Due: 261, 256, 323, 323.07.
+# Credits: 3 * 29, and for low net income 20 beside a printed row, 0 at the end. Due: 261, 261, 323, 323.07.
 # At 29,000 the regular tax, 530 with option 88 and 530.07 without, leaves less: on 24,060 the credit for low net income is 120 and 120.
 93,2025,4,2,40,40,1,8,0,27450,0,0,0,0,2,88,1
 94,2025,4,2,40,40,1,8,0,27450,0,0,0,0,2,0,0

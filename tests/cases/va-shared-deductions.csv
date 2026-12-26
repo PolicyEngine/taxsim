@@ -1,0 +1,12 @@
+taxsimid,year,state,mstat,page,sage,depx,age1,age2,pwages,swages,ssemp,idtl
+# Virginia couples filing separately on one return, 1977-88 (both under 62) and 1990-99, divide the deductions and the
+# dependents' exemptions as they agree (58.1-324 C 3-5). The tax is least when both taxable incomes are as near as possible.
+# 1: 30000 of income, 7481.80 and 22518.20. The second takes 5000 and both dependents: 22518.20 - 800 - 6600 = 15118.20,
+# 120 + 5% x 10118.20 = 625.91. The first: 6681.80, 120 + 5% x 1681.80 = 204.09. Together 830.00.
+1,1997,47,2,46,49,2,8,10,7481.80,0,24230,2
+# 2: wages only. 30000 - 800 - 5000 = 24200: 1134. 10000 - 800 = 9200: 330. Together 1464, and 1663 on a joint return.
+2,1999,47,2,40,40,0,0,0,30000,10000,0,2
+# 3: 20000 each: 20000 - 800 - 2500 = 16700: 705, twice.
+3,1999,47,2,40,40,0,0,0,20000,20000,0,2
+# 4: 38000 and 2000: 38000 - 5800 = 32200: 1594. 2000 - 800 = 1200: 24. Together 1618.
+4,1999,47,2,40,40,0,0,0,38000,2000,0,2

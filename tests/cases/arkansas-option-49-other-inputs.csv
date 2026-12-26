@@ -1,0 +1,15 @@
+taxsimid,year,state,mstat,page,sage,depx,age1,age2,pwages,psemp,pprofinc,pbusinc,sui,childcare,charcash,opt1,opt1v,idtl
+# Option 49 leaves an input out of the Arkansas return as if it were 0, also out of the
+# federal income, care credit and deductions that Arkansas starts from.
+# 1-3: 2024, single, two children, wages 36358, self-employment income 5000, care costs
+# 6000. 1 leaves out other business income of 250, 2 the same as pbusinc, 3 has none.
+# .039*(41358 - 2410) - 409.86 - 4*29 = 993.11. Federal income 41004.76, 14 steps over
+# 15000: 21% of 6000 = 1260, and 20% of it is 252. 993.11 - 252 = 741.11.
+1,2024,4,1,40,0,2,4,8,36358,5000,250,0,0,6000,0,49,212,2
+2,2024,4,1,40,0,2,4,8,36358,5000,0,250,0,6000,0,49,211,2
+3,2024,4,1,40,0,2,4,8,36358,5000,0,0,0,6000,0,0,0,2
+# 4: 2004, joint, wages 30000 and gifts of 60000, the spouse's unemployment pay of 8000
+# left out. Half of 30000 is deducted. 34 + 85 + 122.50 + .045*4700 = 453. With the 3%
+# surcharge 466.59, less two credits of 20 = 426.59. 5: the same without the 8000.
+4,2004,4,2,40,40,0,0,0,30000,0,0,0,8000,0,60000,49,180,2
+5,2004,4,2,40,40,0,0,0,30000,0,0,0,0,0,60000,0,0,2

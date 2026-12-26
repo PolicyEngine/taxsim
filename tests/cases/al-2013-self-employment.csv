@@ -1,0 +1,12 @@
+taxsimid,year,state,mstat,page,pwages,psemp,charcash,idtl
+# Alabama 2013: Schedule A line 6 takes self-employment tax paid in 2013 for 2012 or earlier (booklet p. 19).
+# The 0.9% Additional Medicare Tax began in 2013, so none of it is in there.
+# 1: 9949.40 of FICA + 107126 = 117075.40. Gifts are half of 4200000. With federal tax F and Alabama tax S:
+# F = .396*(4146437 - 2073218.50 - S + 116893.11) - 42236.25 and S = .05*(4200000 - 1500 - 2217075.40 - F) - 40.
+# F = 801705.35, S = 58945.96.
+1,2013,1,1,40,200000,4000000,2100000,2
+# 2: 9949.40 + 1071.26 of self-employment tax, gifts 120000: S = 4105.13.
+2,2013,1,1,40,200000,40000,120000,2
+# 3-4: 2014 takes the 0.9%, paid in 2014 for 2013. 4: 2013 without self-employment income.
+3,2014,1,1,40,200000,40000,120000,2
+4,2013,1,1,40,300000,0,30000,2

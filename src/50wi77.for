@@ -608,12 +608,11 @@ c fellowship isn't pay, and no self-employment tax comes off.
      &                  sum(hd(214:215)))
       endif
       if(law.le.1985.and.sep.eq.1) then
-c The bands use income in cents. By default the straight line for
-c each dependent uses unrounded income, up to its end at 12000.
+c Subd. 4.a adds a fixed amount for each dependent in each band.
+c Take it in both modes, as the tables do. A line between the bands
+c gives up to $100 for each dependent more than the law.
          wiagi=wcent(agi,d)
-         y=wiagi
-         if(int(extnd(88)).le.0.and.wiagi.lt.12000d0) y=agi
-         depadd=tablki(dept79,9,y,d)
+         depadd=tablk(dept79,9,wiagi,d)
       endif
       if(law.le.1978) then
 c WI subtracts UI and can use the capital loss inputs even
@@ -636,9 +635,7 @@ c Section 71.02(2)(gq) caps only the percentage at $2,000.
             if(d(105).gt.0d0) pctbase=min(agi,earned)
             stded=twn(.15d0*pctbase,0d0,2000d0)+d(8)*depadd
          endif
-c Take steps for a person someone else can claim, in either mode.
          depstep=depadd
-         if(d(105).gt.0d0) depstep=tablk(dept79,9,wiagi,d)
         if(mar.eq.1.and.nold.eq.0) then                                         
           lowinc=witab(s077,8,11,wiagi,idep,depstep,law,witol,sep)
         else if(mar.eq.1.and.nold.eq.1) then                                    
@@ -653,7 +650,7 @@ c Both modes need each $100 band. The first starts at $7,200.
             lowinc=5700d0+d(8)*tablk(dept79,9,wiagi,d)
           else
 c Beyond seven dependents, continue the same $500 step as
-c in the table. Keep the percentage deduction's smoothing.
+c in the table.
             if(wiagi.lt.8000d0) depstep=500d0
             lowinc=witab(m277,9,25,wiagi,idep,depstep,law,witol,sep)
           endif

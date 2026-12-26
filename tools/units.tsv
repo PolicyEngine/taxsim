@@ -31,7 +31,10 @@ aztax	03az.for
 aztax23	03az.for
 aztax77	03az.for
 arbracket	04ar.for
+arcalc	04ar.for
+arfree	04ar.for
 argift	04ar.for
+argross	04ar.for
 armill	04ar.for
 arnet21	04ar.for
 arrelief	04ar.for
@@ -142,6 +145,8 @@ la_base_nonfiler	19la.for
 latax21	19la.for
 law24	19la.for
 exempt_share_la	19la77.for
+dividtax	19la77.for
+careoff_la	19la77.for
 latax77	19la77.for
 medepcredit	20me.for
 meitem	20me.for
@@ -223,10 +228,13 @@ nebase	28ne77.for
 nebasetol	28ne77.for
 netax77	28ne77.for
 nhtax	30nh.for
+formnj29	31nj.for
 njeicwaiver	31nj.for
 njsepnotax	31nj.for
 njtax	31nj.for
 njtax21	31nj.for
+ownpension	31nj.for
+younger	31nj.for
 njtax77	31nj77.for
 eldsnm	32nm.for
 nmcare	32nm.for
@@ -310,9 +318,13 @@ pby	47va.for
 va89tax	47va.for
 vaage	47va.for
 vaageded	47va.for
+vaboth	47va.for
+vaeic	47va.for
 vaexcess	47va.for
+vaform	47va.for
 vafrac	47va.for
 vaincome	47va.for
+vapick	47va.for
 vaprobe	47va.for
 varebate	47va.for
 varetsub	47va.for

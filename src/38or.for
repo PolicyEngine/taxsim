@@ -316,8 +316,10 @@ c tax through 1999 and can offset AMT from 2000.
       fedtax=max(0d0,c(52)+c(70)-d(44)-c(58))
 c ORS 316.067(1)(b), 316.068(4). Include the Form 4625
 c income tax (IRC 56) before applying the separate or full cap.
-      if (law.le.1978.and.in(int(d(103)),1977,1978))
-     &   fedtax=fedtax+c(63)
+c ORS 316.680(1)(b), 1987: any federal income tax. Option 79 can
+c pair that law with a year of this minimum tax.
+      if((law.le.1978.and.in(int(d(103)),1977,1978)).or.
+     &   (law.ge.1987.and.iyr.le.1986)) fedtax=fedtax+c(63)
       if(law.ge.1980)fedtax=fedtax+d(34) 
       if(law.ge.1981)fedtax=fedtax+d(42)
 c Form 40 line 13 uses the federal rebate after the phaseout.
@@ -369,8 +371,17 @@ c they get the joint amounts.
       if(law.le.1986) then                                                      
         stded=twn(.13*agi,1050.0d0/sep,1500.0d0/sep)                            
       else if(law.ge.1987.and.law.le.2001) then                                 
-        stded=stand(kst)+(d(9)+d(10))*old(kst)
-        if(d(7).lt.1.)stded=500.0d0
+        stded=stand(kst)
+        oldamt=(d(9)+d(10))*old(kst)
+c Through 1988 ORS 316.695(8) limits the whole deduction, with the
+c amounts at 65. From 1989 it limits the basic amount alone
+c (Oregon Laws 1989, c.625 s.86).
+        if(d(105).gt.0.and.law.le.1988) then
+          stded=ordepstd(law,d,c,stded+oldamt)
+        else
+          if(d(105).gt.0) stded=ordepstd(law,d,c,stded)
+          stded=stded+oldamt
+        endif
       else if(law.ge.2002) then
         icol=1
         if(kst.eq.2.or.kst.eq.5) icol=2
@@ -548,15 +559,26 @@ c ORS 316.078 includes $45,000. Remove only the federal marker.
 c ORS 316.157. Credit 811 doubles the limits only on joint returns.
       if(law.ge.1991) then 
          pension=d(20)+d(72)
+c Only pension that is in income counts. Option 49 can leave it out.
+         if(int(extnd(49)).eq.20) pension=d(72)
          household=household+d(41)+addback
          if(pension.gt.0.and.household.lt.22500d0*txp) then
             call penalloc(d,pension,55,pent,pens)
-            if(d(205).lt.62) pent=0
-            if(d(206).lt.62) pens=0
+c 58 in 1991-92, 59, 60 and 61 in the next pairs of years, then 62.
+            minage=min(62,58+(law-1991)/2)
+            if(d(205).lt.minage) pent=0
+            if(d(206).lt.minage) pens=0
             retinc=maX(0.d0,pent+pens)             !xline3
             base=max(0d0,7500.d0*txp-d(91))        !xline6
             h=max(0d0,household-15000.d0*txp)    !xline9
             rcred=0.09d0*(min(retinc,max(0.d0,base-h)))
+         endif
+c ORS 316.087(5): no elderly credit for a filer who claims this one.
+c The filer chooses, once per return, so allow only the larger.
+         if(rcred.gt.ecred) then
+            ecred=0d0
+         else
+            rcred=0d0
          endif
       endif
 
@@ -586,7 +608,7 @@ c within 2d-11 dollars of a half cent.
         steps=(fagi-phasa)*sep/2500d0
         if(steps.gt.0d0) then
 c Minimum credit                                                                
-          gcrmin = xcrmin(law) * c(68)                                     
+          gcrmin = orgcred(d,c,law,xcrmin(law))
           nl4=ceiling(steps-1d-9)
           xl5 = nl4 * 0.02                                                      
           gcred = max(gcrmin,gcred * (1-xl5))                                   
@@ -776,6 +798,10 @@ c on taxable Social Security before testing the inclusive limit.
       dimension d(255),c(255)
       common /psubr/ dummy(13),extnd(0:100)
       orgcred=amount*c(68)
+c ORS 316.085(1), from 1987: one for each filer and dependent, none
+c for a filer claimed by someone else, for whom d(7) is 0. With option
+c 79 c(68) can come from a federal year that counts him, and age 65.
+      if(law.ge.1987) orgcred=min(orgcred,amount*(d(7)+d(8)))
       if(law.lt.2013) return
       mst=int(d(2))
       ngcred=int(d(7))
@@ -791,16 +817,20 @@ c The form rounds federal AGI to whole dollars, once.
       end
 
 c ORS 316.695(8), Form OR-40 dependent standard deduction.
-c Limit the basic amount before adding amounts for age or blindness.
+c From 1989 cap is the basic amount and the caller adds the amounts
+c for age or blindness. In 1987 and 1988 cap includes them.
       double precision function ordepstd(law,d,c,cap)
       implicit double precision (A-H,O-Z)
       dimension d(255),c(255),e(255)
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
-      dimension depmin(2002:2025),addon(2002:2025)
-      data depmin/2*750,2*800,2*850,900,4*950,2*1000,
+c ORS 316.695: $500 or earnings through 1996. From 1997 the amount
+c under IRC 63(c)(5) (Oregon Laws 1997, c.99 ss.2-3).
+      dimension depmin(1987:2025),addon(1987:2025)
+      data depmin/10*500,650,3*700,
+     &            3*750,2*800,2*850,900,4*950,2*1000,
      &            4*1050,3*1100,1150,1250,1300,1350/
-      data addon/4*250,7*300,9*350,2*400,2*450/
+      data addon/11*0,8*250,7*300,9*350,2*400,2*450/
 c Earned income is pay for work and net self-employment less
 c deductible SE tax. As on the federal return, count positive
 c nonprop as taxable fellowship income. Leave out option 49's item.
@@ -808,7 +838,8 @@ c nonprop as taxable fellowship income. Leave out option 49's item.
       i49=int(extnd(49))
       if(i49.ge.1.and.i49.le.255) e(i49)=0d0
       semp=e(17)+e(211)+e(214)+e(212)+e(215)
-      seded=.5d0*c(175)
+      seded=0d0
+      if(law.ge.1990) seded=.5d0*c(175)
       if(law.eq.2011.or.law.eq.2012) seded=c(214)
       earned=max(0d0,e(11)+semp+max(0d0,e(21))-seded)
       ordepstd=min(cap,max(depmin(law),earned+addon(law)))
@@ -1057,6 +1088,7 @@ c Child Care
 
 c Retirement Credit
       pension=d(20)+d(72)
+      if(int(extnd(49)).eq.20) pension=d(72)
       household=wcent(orbase+d(41)+addback-refund,d)
       if(pension.gt.0.and.household.lt.22500d0*txp) then
          call penalloc(d,pension,55,pent,pens)

@@ -280,12 +280,12 @@ c should replace start with 2nd value.
       data tab/
      1 13054,15700,27,209, 18560,22600,62,438, 22125,26000, 86,746,
      j 22015,26100,70,486, 22015,26100,70,486, 26496,32200,100,945,
-     2 13446,16000,26,201, 19117,23200,62,448, 22789,26600, 86,557,
-     j 22675,26700,71,487, 22675,26700,71,487, 22291,33100,102,769,
+     2 13446,16000,26,201, 19117,23300,62,448, 22789,26600, 86,557,
+     j 22675,26700,71,487, 22675,26700,71,487, 27291,33100,102,769,
      3 13849,16500,27,209, 19691,23900,64,458, 23472,27400, 89,574,
-     j 23356,27500,72,499, 23356,27500,72,499, 28110,24100,105,775,
+     j 23356,27500,72,499, 23356,27500,72,499, 28110,34100,105,775,
      4 14265,17000,27,216, 20282,24600,65,469, 24176,28200, 92,588,
-     j 24057,28201,75,511, 24057,28201,75,511, 28935,35100,108,765,
+     j 24057,28300,75,511, 24057,28300,75,511, 28953,35100,108,765,
      5 14701,17500,33,222, 20820,25300,67,481, 24818,29000, 94,603,
      j 24695,29000,77,524, 24695,29000,77,524, 29722,36100,111,790/ 
       namelist/ar04/agi,idep,start,finish,stax,ftax,yrange,exc,rate
@@ -326,7 +326,8 @@ c the low income table stops at finish, as in the opt1=30 branch
            tlitt=min(ftax,stax+rate*exc+bias)
          endif
          if(law.eq.2025.and.int(d(2)).eq.1) then
-            if(agi.le.14701d0+tol) then
+c The first 2025 row, $14,644-$14,700, has its own $29 tax.
+            if(agi.gt.14643d0+tol.and.agi.lt.14701d0-tol) then
                tlitt=29
             endif
          endif
@@ -782,6 +783,9 @@ c The joint tables for 2021 end in 999.d9, the others in 1d20.
       endif
       if(tlitt.lt.taxreg) then
            taxbc=tlitt
+c AR1000F line 27 is zero with the low table, so the worksheet's
+c line 28 income for the additional credit is AGI.
+           atcqi=atcqif(agi,law)*m
       else
           taxbc=taxreg
       endif

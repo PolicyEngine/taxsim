@@ -1,1 +1,1 @@
-Colorado: the refund tiers of 2021 and the income limits of 2023 are tested on federal income without the self-employment tax adjustment again. A single filer a cent over $500,000 in 2023 was taxed $4,278 too little.
+Business income over the Social Security base: Colorado's refund tiers of 2021 and income limits of 2023, D.C.'s property tax credit and New York's household credit are tested on federal income without the self-employment tax adjustment again. A single Colorado filer a cent over $500,000 in 2023 was taxed $4,278 too little.

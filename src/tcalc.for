@@ -61,7 +61,7 @@ c Take each unrounded total after tcalc2 settles or runs out of passes.
 c try compulsory itemize
          ds=d
          ds(4)=-1
-c Some Georgia couples have a refund for each trial (priorrebate).
+c Some Georgia returns have a refund for each trial (priorrebate).
          if(bytrial) paid=paidk(1)
          call tcalc2(ds,lawyr,paid)
          citm=c

@@ -386,6 +386,9 @@ c only amounts included in slot 30 after option 49.
          xitemp=xitemp+salt
       else
          xitemp=c(30)-d(50)
+c Option 49 already excluded state income tax from the
+c independent Schedule A. Do not subtract it a second time.
+         if(iomit.eq.50.and.d(254).eq.1) xitemp=c(30)
       endif
       xitded=max(0d0,xitemp)
 c MCA 15-30-2131(1)(b), 2020 Form 2 itemized deductions, line 4.
@@ -422,7 +425,7 @@ c child care expense goes under itemized deduction
       endif                                                                     
       xitded=xitded+chexp       
       ided = int(d(4))                                                       
-      if(ided.eq.-2.and.law.eq.1999) xitded=0                                   
+      if(ided.eq.-2.and.law.eq.1999.and.d(254).eq.0) xitded=0
       deduc=max(stded,xitded)                                                   
 c Tax Calculation                                                               
 c blindness and age exemptions apply to all years                               

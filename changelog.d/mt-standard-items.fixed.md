@@ -1,0 +1,1 @@
+Montana 1987-2007 and 2010-2017: filers taking the federal standard deduction could pay too much when Montana dropped mortgage interest, taxes and gifts. Forcing the federal standard deduction with option 51 also dropped interest and taxes in 1977-1986.

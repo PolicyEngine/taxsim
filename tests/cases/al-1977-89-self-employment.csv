@@ -1,0 +1,20 @@
+taxsimid,year,state,mstat,page,sage,pwages,psemp,ssemp,proptax,charcash,idtl,opt1,opt1v
+# Federal AGI is before any deduction for self-employment tax until 1989, so Alabama adds nothing back.
+# siitax by hand: income less itemized deductions (with all of the self-employment tax), federal tax and
+# exemption, taxed at 2% to 500, 4% to 3000 and 5% above (joint: 1000 and 6000).
+# 1: 40000 - 3722.80 - 9132.10 - 1500 = 25645.10: 110 + 5% x 22645.10 = 1242.26 (before 1300.08).
+1,1985,1,1,40,0,20000,20000,0,0,0,2,0,0
+# 2: 40000 - 4106.00 - 7360.50 - 1500 = 27033.50: 110 + 5% x 24033.50 = 1311.68.
+2,1989,1,1,40,0,20000,20000,0,0,0,2,0,0
+# 3: from 1990 federal AGI is after half of the tax and Alabama adds it back: 40000 again.
+# 40000 - 4355.91 - 6791.87 - 1500 = 27352.22: 110 + 5% x 24352.22 = 1327.61, as before.
+3,1990,1,1,40,0,20000,20000,0,0,0,2,0,0
+# 4: standard deduction. 45000 - 4000 - 10267.50 - 3000 = 27732.50: 220 + 5% x 21732.50 = 1306.63.
+4,1982,1,2,40,40,30000,10000,5000,0,0,2,0,0
+# 5: the federal year 1985 under the state's law of 2013: 977.64.
+5,1985,1,2,40,40,0,40000,0,0,5000,2,79,28
+# 6: 15000 - 6845.00 - 1100.42 - 1500 = 5554.58: 110 + 5% x 2554.58 = 237.73.
+6,1987,1,1,40,0,0,15000,0,4000,1000,2,0,0
+# 7: the rates of 1981 are 1.5% to 1000, 3% to 3000, 4.5% to 5000 and 5% above:
+# 40000 - 1000 - 12014.91 - 1500 = 25485.09: 165 + 5% x 20485.09 = 1189.25.
+7,1981,1,1,40,0,20000,20000,0,0,0,2,0,0

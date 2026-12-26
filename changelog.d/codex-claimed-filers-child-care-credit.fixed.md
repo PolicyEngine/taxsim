@@ -1,0 +1,1 @@
+Federal: Filers claimed by someone else no longer receive the child care credit from 2005, raising tax where it applied. Their 2024–25 federal exemption count also falls to zero for states that use it.

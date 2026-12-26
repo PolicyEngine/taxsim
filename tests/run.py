@@ -693,13 +693,13 @@ def check_child_eitc_dependents(exe, case, results):
 def check_verbose_rate_decomposition(exe):
     # In 1998 the $1,200 CTC absorbs all regular tax. The EIC
     # exceeds payroll, so the refund is zero. From 2005 a dependent
-    # cannot claim the children. Care still has its own slope.
+    # cannot claim the children for either credit.
     # In 2021 the ODC appears only in the nonrefundable credit total.
     header = "year,state,mstat,page,pwages,depx,dep13,dep17,dep18,dep6,childcare,idtl\n"
     for year, wages, counts, expenses, ctc, credits, care, total in (
         (1998, 20000, "3,3,3,3,1", 0, 1147.50, 1147.50, 0, 21.06),
         (2005, 20000, "3,3,3,3,1", 0, 0, 0, 0, 36.06),
-        (2018, 30000, "1,1,1,1,1", 1500, 0, 412.50, .75, 28.73),
+        (2018, 30000, "1,1,1,1,1", 1500, 0, 0, 0, 27.98),
         (2021, 90000, "3,1,2,3,1", 0, 0, 0, 0, 22),
     ):
         check_report(exe, header + f"{year},0,8,20,{wages},{counts},{expenses},5\n", [

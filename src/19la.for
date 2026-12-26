@@ -1065,6 +1065,8 @@ c xxxxxxxxxxxx
 c Credits                                                                       
 c Child care credit                                                             
       ncccr = min(2,numlt(13,d))
+c Sections 21(b)(1) and 152(b)(1) require a dependent child.
+      if(d(105).gt.0d0) ncccr=0
 c Section 21(e)(2) requires a joint return for married filers.
       if(sepret.eq.2) ncccr=0
       child = min(d(64),3000.0d0*ncccr)                                    

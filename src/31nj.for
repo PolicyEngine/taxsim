@@ -42,6 +42,17 @@ c The caller supplies income in cents.
       return
       end
 
+c The return's own pension. The marginal pass adds a step to it with
+c mtr=20 or 72, which must not change the rules for the return.
+      double precision function ownpension(d)
+      implicit double precision(a-h,o-z)
+      dimension d(255)
+      common/mtrstep/fdiff,mtr
+      ownpension=d(20)+d(72)
+      if(mtr.eq.20.or.mtr.eq.72)
+     &   ownpension=ownpension-fdiff/stflate(d)
+      end
+
 c Wages and business income of the spouse under 62, GIT-1&2 p. 25.
 c Losses count as zero on each line, so take no more than the
 c couple's own line. nlaw has put back what option 49 left out,
@@ -190,6 +201,7 @@ c Separate filers with dependents retain the separate rate schedule.
       retoth=0d0
       split=.false.
       whole=.false.
+      tie=0d0
       penex=0d0
       if(mst.eq.3.or.mst.eq.6) sep=2
       m=1
@@ -240,7 +252,7 @@ c Separate filers have their own column (25%, 12.5%), 54A:6-10(b)(1)
 c Worksheet D is read as income other than a pension, so what line
 c 28a leaves of a split pension stays taxed. Line 28b covers only
 c the income of the spouse who is 62 or older.
-         split=mst.eq.2.and.pension.gt.0d0.and.
+         split=mst.eq.2.and.ownpension(d).gt.0d0.and.
      &      min(d(205),d(206)).ge.55d0.and.
      &      min(d(205),d(206)).lt.62d0
 c Such a couple rounds all lines or none (instructions, p. 4).
@@ -264,7 +276,17 @@ c Line 28a: lesser of line 20a and line B (the cap), 54A:6-10(b)(1).
 c Only the pension of a spouse aged 62 or older counts.
          x2=min(frac*(pent+pens),x1)
          other=agi-x2
-         if(split) other=max(0d0,agi-pension-younger(d))
+         if(split) then
+            other=max(0d0,agi-pension-younger(d))
+         elseif(mst.eq.2.and.pent+pens.lt.pension) then
+c Only the marginal pass gives this couple a pension. Its younger
+c half stays taxed. The limits stay in cents, except the filing
+c limit with option 88.
+            other=agi-pension
+            tie=wcent(x2,d)-x2
+            if(int(extnd(88)).gt.0) tie=(agi-x2)-
+     &         (wdollar(agi,d)-wdollar(x2,d))
+         endif
          x3=x1-x2
          if(bandagi.lt.150000) then 
             penex=x2
@@ -319,7 +341,7 @@ c NJ-1040 line 29. The filing threshold includes its last cent.
       if(sep.eq.2) then
          notax=njsepnotax(law,wcent(agi,d))
       else
-         if(.not.split) form=wcent(agi,d)
+         if(.not.split) form=wcent(agi-tie,d)
          notax=form.le.thres
       endif
 

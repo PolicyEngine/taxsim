@@ -1,0 +1,5 @@
+taxsimid,year,state,mstat,page,sage,depx,dep13,dep18,pwages,transfers,idtl
+# The counts show a child of 18 or younger (1, 2) or none (3). A child: 17400 is under the poverty level of 17420 for two, so no tax.
+1,2021,18,1,45,0,1,1,1,17400,7000,2
+2,2021,18,1,45,0,1,0,1,17400,7000,2
+3,2021,18,1,45,0,1,0,0,17400,7000,2

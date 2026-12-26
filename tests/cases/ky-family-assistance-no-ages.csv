@@ -1,0 +1,7 @@
+taxsimid,year,state,mstat,page,sage,depx,pwages,transfers,idtl
+# KRS 141.066 counts qualifying children. Without an age or a count by age the input doesn't show who the dependent is, so the
+# assistance stays in the income: 17400 + 7000 is over 133% of the poverty level for two. 5% of 17400 - 2690 = 735.50.
+1,2021,18,1,45,0,1,17400,7000,2
+2,2021,18,1,45,0,1,17400,0,2
+# 3: no dependent, and the wages alone are over the limit for one.
+3,2021,18,1,45,0,0,17400,7000,2

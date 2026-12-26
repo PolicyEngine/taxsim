@@ -622,9 +622,9 @@ c KRS 141.010 excludes nontaxable assistance from both AGIs.
          num=kyfsize(d,law)
 c Only students and the disabled count from 19 on, and the input
 c doesn't show who they are. If such a dependent makes the family
-c larger, keep the assistance in the test.
+c larger, or one without an age, keep the assistance in the test.
          aid=0d0
-         if(min(4,ndeplt(19,d)+max(1,int(d(7)))).lt.num) aid=d(41)
+         if(min(4,nyoungky(d)+max(1,int(d(7)))).lt.num) aid=d(41)
          agimod=max(fagi+aid,agi)
          if(in(law,2005,2015)) then
             fpl=poverty(1,law)+(num-1)*poverty(2,law)
@@ -872,6 +872,24 @@ c just below the next bracket, including the $75,000 break.
          tax=br*amount
       endif
       end subroutine bracket
+      end
+
+      integer function nyoungky(d)
+c Dependents who are surely under 19: by age, by dep18, or else at
+c least as many as the narrower counts say.
+      implicit none
+      double precision d(255)
+      integer ndeplt
+      logical isexe,agevars,depvars,ispuf,has6,has13,has17,has18
+      common/comexe/isexe,agevars,depvars,ispuf
+      common/depcols/has6,has13,has17,has18
+      if(agevars.or.has18) then
+         nyoungky=ndeplt(19,d)
+      elseif(depvars) then
+         nyoungky=int(max(d(210),d(207),d(208)))
+      else
+         nyoungky=0
+      endif
       end
 
       integer function kyfsize(d,law)

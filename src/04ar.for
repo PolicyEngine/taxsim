@@ -393,12 +393,14 @@ c      endif
 c      return
 c      end
 
-      double precision function atcqif(taxinc,base,law)
+      double precision function atcqif(taxinc,base,law,rows)
 c Additional credit for timely filers (AR1000F worksheets). It
 c falls $5 for each $100, or part of it, over the limit. With
 c option 88 use those steps on whole-dollar income (base, which
-c leaves out the added dividend). The default is smooth.
+c leaves out the added dividend). The default is smooth, except
+c beside a printed row of the low income tables (rows).
       implicit double precision(a-h,o-z)
+      logical rows
       common /psubr/ dummy(13),extnd(0:100)
       parameter(last=2025)
       dimension atca(2,2022:last)
@@ -407,7 +409,7 @@ c leaves out the added dividend). The default is smooth.
       excess=0d0
       if(law.ge.2022) then
          excess=max(0d0,taxinc-atca(1,law))
-         if(extnd(88).ge.1d0) excess=100d0*
+         if(rows.or.extnd(88).ge.1d0) excess=100d0*
      &      ceiling(min(1d2,max(0d0,anint(rndup(base))-atca(1,law))
      &      /100d0))
          atcqif=max(0d0,atca(2,law)-(5d0/100d0)*excess)
@@ -784,7 +786,7 @@ c splitagi shares it equally. The dependent already removed $.001.
       if(d(105).gt.0) bump=bump-.001d0
       call arnet21(d,c,law,0d0,agi-bump,agih-bump/2,agiw-bump/2,
      &                stded,critems,basej,baseh,basew)
-      atcqi=atcqif(taxinc,basej,law)*m
+      atcqi=atcqif(taxinc,basej,law,.false.)*m
 
 c Keep the schedule rate on actual income for v41.
       n=nrows(law)
@@ -836,8 +838,8 @@ c a loss or an adjustment, so it closes no columns.
           back=.5d0*(d(26)+d(124)+d(62)+c(14)+max(0d0,-d(21)))-bump/2
           if(.not.halves.and.min(wcent(agih+back+penexh,d),
      &       wcent(agiw+back+penexs,d)).lt.0d0) taxcmb=1d20
-          atcqih=atcqif(taxinh,baseh,law)
-          atcqiw=atcqif(taxinw,basew,law)
+          atcqih=atcqif(taxinh,baseh,law,.false.)
+          atcqiw=atcqif(taxinw,basew,law,.false.)
       else
           atcqih=0
           atcqiw=0
@@ -903,7 +905,7 @@ c these credits. The other credits are the same for both.
       if(taxbc.lt.taxreg.and..not.later) then
          flow=0d0
          if(relief) flow=arrelief(agi-bump,m,law,taxtol)
-         alow=m*atcqif(agi,agi-bump,law)
+         alow=m*atcqif(agi,agi-bump,law,.true.)
          if(taxbc-flow-alow.lt.taxreg-fcrdj-atcqi) then
             fcrdj=flow
             atcqi=alow

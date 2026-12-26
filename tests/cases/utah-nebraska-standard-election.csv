@@ -1,6 +1,6 @@
 taxsimid,year,state,mstat,page,sage,depx,age1,age2,age3,age4,age5,age6,age7,age8,age9,age10,pwages,ltcg,proptax,opt1,opt1v,idtl
 # A person who takes the standard deduction keeps it, even if the state tax is larger. The cheaper of two
-# whole returns, federal and state together, counts. Each comment has the two, worked out from the forms:
+# whole returns, federal and state together, counts. Each comment has the two, worked out by hand:
 # federal + state tax with the standard deduction, then itemized.
 # Utah TC-40 through 2007: state tax added back (line 5), one half of the federal tax. Dependents here are 20.
 # 1. 11825.00 + 4550.85 = 16375.85. Itemized 11760.68 + 4871.60 = 16632.28.
@@ -81,7 +81,8 @@ taxsimid,year,state,mstat,page,sage,depx,age1,age2,age3,age4,age5,age6,age7,age8
 22,2001,45,8,20,0,0,0,0,0,0,0,0,0,0,0,0,5200,72000,0,51,2,2
 23,2004,45,5,40,0,1,20,0,0,0,0,0,0,0,0,0,220000,0,0,51,1,2
 24,2004,45,5,40,0,1,20,0,0,0,0,0,0,0,0,0,220000,0,0,51,2,2
-# Nebraska 1040N line 16: 29.6% of the federal minimum tax. The state tax alone, itemized, raises that tax.
+# Nebraska 1040N line 16: 29.6% of the federal minimum tax, as TAXSIM takes it. The form works that tax out again on
+# Nebraska income. The state tax alone, itemized, raises the federal minimum tax.
 # 41. 44624.50 + 13572.84 = 58197.34. Itemized 44562.50 + 14218.70 = 58781.20.
 41,2001,28,8,20,0,0,0,0,0,0,0,0,0,0,0,0,92000,118000,0,0,0,2
 # 42. 49038.50 + 15048.22 = 64086.72. Itemized 49038.50 + 15810.65 = 64849.15.

@@ -280,8 +280,11 @@ c Head of household or Qualifying widow.
 c Add back state income tax only if the federal return deducted
 c it, NDCC 57-38-01.2(1). A standard filer deducted none.
 c https://ndlegis.gov/assembly/sessionlaws/1979/pdf/TAXES.pdf#page=55
-        addback = 0d0
-        if(c(26).gt.0d0) addback = d(50)
+c Option 49 at 50 keeps the tax out of the federal deduction too.
+        addback = d(50)
+        if(int(extnd(21)).le.1.or.surtax) then
+           if(c(26).le.0d0.or.int(extnd(49)).eq.50) addback = 0d0
+        endif
         taxinc = max(0.0d0,c(29)+addback-fded-addex-medexp)
         call look(tab87,taxinc,8,n,statax,1.0d00,0.0d0,rt,d)                 
 c Tax before credits for years 2001+                                            

@@ -1,8 +1,9 @@
-      subroutine oktax77(d,c,statax,law,hloss,rounded)
+      subroutine oktax77(d,c,statax,law,hloss,rounded,nofile)
 c 2024 xyz,ded from 
 c https://answerconnect.cch.com/standalone_document/c9ae837a5ca34049b2e1093dd6ef3f20/201-295-oklahoma-tax-commission-mef-electronic-return-filing-guide-for-software-developers                              
 c 2024 sale,ymax guessed
       implicit double precision (A-H,O-Z)   
+      logical nofile
       parameter(last=2025,las=1)
       common/mrhc/mrh
       common/data51/d51
@@ -350,6 +351,7 @@ c New in 2006: a second tax table has been eliminated
         xitded = (c(30)-c(34))*c(26)                             
         deduc=max(xitded,stded)                                                 
         taxya=max(0.0d0,agi-perc1*(deduc+exemp))                                
+        if(nofile) taxya=0d0
         if(c(2).gt.0) perc2 = min(1.0d0,max(0.0d0,agi/c(2)))          
         taxyb=max(0.0d0,taxya-perc2*fedtax)                                     
         if(law.le.1978) then                                                    
@@ -448,6 +450,7 @@ c 2016-17 Form 511 line 10B, before the Schedule A SALT limit.
        endif
        taxinc = 0.                                                              
        if(c(2).gt.0) taxinc=max(0.0d0,agi-deduc-exemp)
+       if(nofile) taxinc=0d0
        if(mst.eq.1.or.mst.eq.3.or.mst.eq.6) then                                
         if(law.eq.2006)then                                                     
          call look(tss06,taxinc,8,n,statax,1.0d0,0.0d0,rt,d)
@@ -678,6 +681,7 @@ c dollars against cancellation, including in the balance.
 
       subroutine oktax(d,c,statax,law)
       implicit double precision(a-h,o-z)
+      logical nofile
       double precision d(255),c(255),lines(10),mill
       logical isexe,agevars,depvars,ispuf
       common/comexe/isexe,agevars,depvars,ispuf
@@ -719,18 +723,108 @@ c in okincome. Line 12: business and farm. Line 13: other.
             rounded=rounded+anint(rndup(lines(i)*flate))
          enddo
       endif
+      nofile=belowlimit()
       if(law.le.2021) then
-         call oktax77(d,c,statax,law,hloss,rounded)
+         call oktax77(d,c,statax,law,hloss,rounded,nofile)
       else
-         call oktax22(d,c,statax,law,hloss,rounded)
+         call oktax22(d,c,statax,law,hloss,rounded,nofile)
       endif
       return
+      contains
+      logical function belowlimit()
+c Resident Form 511, Who Must File (1999-2000), then Charts A/B.
+c Skip the tax but keep the refund calculation.
+      double precision v(255),chart(8,12)
+      logical whole
+c IRS 1040 Charts A/B: single, joint, head, separate, extra for
+c age 65 (single/head, married), dependent floor and increment.
+c Survivor = joint less one exemption. In 2001 IRS Chart A gives
+c $2,900 for separate returns, printed as $3,800 in Form 511.
+      data chart/
+     & 7050,12700, 9100,2750,1050, 850, 700,250,
+     & 7200,12950, 9250,2800,1100, 850, 700,250,
+     & 7450,13400, 9550,2900,1100, 900, 750,250,
+     & 7800,15600,10050,3050,1150, 950, 750,250,
+     & 7950,15900,10250,3100,1200, 950, 800,250,
+     & 8750,17500,11250,3400,1300,1050, 850,300,
+     & 9500,19000,12200,3700,1450,1150, 950,300,
+     & 9750,19500,12500,3800,1450,1150, 950,300,
+     &10000,20000,12850,3900,1500,1200,1000,350,
+     &10150,20300,13050,3950,1550,1200,1000,350,
+     &10300,20600,13250,4000,1550,1250,1050,350,
+     &10350,20700,13350,4050,1550,1250,1050,350/
+      belowlimit=.false.
+      if(int(d(101))+int(extnd(79)).gt.2025) return
+      select case(law)
+      case(1999:2001)
+         j=law-1998
+      case(2003:2004)
+         j=law-1999
+      case(2007)
+         j=6
+      case(2011:2025)
+         j=law-2004
+      case default
+         return
+      end select
+c Gross before adjustments. Like the 2008 rebate, use positive
+c profits where receipts are unavailable. Don't net losses.
+      v=d
+      i49=int(extnd(49))
+      if(i49.ge.1.and.i49.le.255) v(i49)=0d0
+      if(i49.eq.17) v(216)=0d0
+      if(extnd(86).gt.0d0) v(213)=0d0
+      profit=max(0d0,v(17)-v(216))+max(0d0,v(216))
+     &      +sum(max(0d0,v([211,212,214,215])))
+      gross=cleanfagi(d,c)+c(17)-c(6)-c(8)-v(17)
+     &     -sum(v([211,212,214,215]))-min(0d0,v(21))
+     &     +profit+max(0d0,v(213))+max(0d0,c(8)-v(213))
+     &     +max(0d0,v(68))+max(0d0,v(70))
+      if(d(101).eq.2020) gross=gross+c(235)
+      if(d(101).ge.2021) gross=gross-c(226)
+      whole=int(extnd(88)).gt.0
+      total=wcent(gross,d)
+      if(whole) total=wdollar(gross,d)
+      ms=mstsurv(int(d(2)))
+      if(law.ge.2017) then
+c Oklahoma's own charts say "exceeds", regardless of age.
+         cut=filing(ms,7350.,14700.,10350.,7350.)
+         if(ms.eq.5) cut=13700d0
+         if(d(105).gt.0d0) cut=6350d0
+         belowlimit=total.le.cut
+         return
+      endif
+c IRS Chart C: Schedule SE net earnings of either spouse, or AMT.
+c Payroll tax runs before option 49. Use the remaining businesses.
+      se=.9235d0*max(0d0,v(17)-v(216)+v(211)+v(212),
+     &                   v(216)+v(214)+v(215))
+      setest=wcent(se,d)
+      if(whole) setest=wdollar(se,d)
+      if(setest.ge.400d0.or.c(70).gt.0d0) return
+      associate(a=>chart(:,j))
+      if(d(105).gt.0d0) then
+c Chart B. Positive nonprop is fellowship income. Below $400
+c net there is no SE deduction.
+         earned=v(11)+max(0d0,v(21))+profit
+         wages=wcent(earned,d)
+         if(whole) wages=wdollar(earned,d)
+         cut=max(a(7),min(a(1)-a(4),wages+a(8)))
+         belowlimit=total.le.cut+(d(9)+d(10))*a(5)
+      else
+         cut=filing(ms,a(1),a(2),a(3),a(4))
+         if(ms.eq.5) cut=cut-a(4)
+         cut=cut+d(9)*filing(ms,a(5),a(6),a(5),0.)
+         belowlimit=total.lt.cut
+      endif
+      end associate
+      end function
       end
       
-      subroutine oktax22(d,c,statax,law,hloss,rounded)
+      subroutine oktax22(d,c,statax,law,hloss,rounded,nofile)
 c 2024 xyz,ded from 
 c https://answerconnect.cch.com/standalone_document/c9ae837a5ca34049b2e1093dd6ef3f20/201-295-oklahoma-tax-commission-mef-electronic-return-filing-guide-for-software-developers 
       implicit double precision (A-H,O-Z)   
+      logical nofile
       parameter(last=2025,las=1)
       common/mrhc/mrh
       common/data51/d51
@@ -822,6 +916,7 @@ c Form 511, line 10: dependents get the full single deduction.
       endif
       taxinc = 0.                                                              
       if(c(2).gt.0) taxinc=max(0.0d0,agi-deduc-exemp)
+      if(nofile) taxinc=0d0
       if(law.le.2023) then
          if(mst.eq.1.or.mst.eq.3.or.mst.eq.6) then                                
             call look(tss,taxinc,6,n,statax,1.d0,0.d0,rt,d)

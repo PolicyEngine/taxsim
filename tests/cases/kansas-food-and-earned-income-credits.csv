@@ -97,7 +97,7 @@ taxsimid,year,state,mstat,page,sage,depx,age1,age2,age3,age4,pwages,nonprop,pens
 82,2022,17,1,40,0,1,0,0,0,0,0,0,30000,0,0,0,0,88,1,2,0,0,0,0,0
 # Option 49 leaves the dependents out of the federal exemptions, so there are none to take off: 701.25 - 125 = 576.25.
 83,2022,17,1,60,0,2,20,30,0,0,0,0,30000,0,0,0,0,49,8,2,0,0,0,0,0
-# 2008 limits, $15,150 and $30,300 of Kansas income. Tax on 15150 - 5250 is 346.50, less 78 or 39. Option 88 uses whole dollars.
+# 2008 limits, $15,150 and $30,300 of Kansas income. Tax on 15150 - 5250 is 346.50, less 80 or 39. Option 88 uses whole dollars.
 84,2008,17,1,60,0,0,0,0,0,0,0,0,15150,0,0,0,0,0,0,2,0,0,0,0,0
 85,2008,17,1,60,0,0,0,0,0,0,0,0,15150,0,0,0,0,88,1,2,0,0,0,0,0
 86,2008,17,1,60,0,0,0,0,0,0,0,0,15150.01,0,0,0,0,0,0,2,0,0,0,0,0

@@ -493,6 +493,14 @@ c sec. 15 left them out only for claims from October 16, 1997.
 c The department also counted the EIC. hycent stays as it is for
 c the food refund below.
          rawhy=cleanfagi(d,c)-d(22)-c(79)+d(91)+d(41)+c(59)
+c Household income also holds the dividends and unemployment
+c that federal AGI left out through 1986.
+         if(i49.ne.82) rawhy=rawhy+d(82)-c(78)
+         if(iyr.le.1986.and.i49.ne.12) then
+            exdiv=d(12)-armill(d)-c(4)
+            if(iyr.eq.1981.and.i49.ne.14) exdiv=exdiv+d(14)
+            rawhy=rawhy+max(0d0,exdiv)
+         endif
          if(int(extnd(88)).gt.0) then
             hhy=wdollar(rawhy,d)
          else

@@ -241,6 +241,8 @@ c IT-511 retirement income exclusion worksheet, lines 1-14.
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       double precision input(255),losst,losss,losse
+      logical fullt,fulls,nonet,nones,unsure
+      common/gaown/unsure
       dimension d(255),c(255)
 c Statax projects d(17), wages and federal results to state law
 c dollars. Use the same dollars for the business and spouse shares.
@@ -321,25 +323,32 @@ c TAXSIM has no disability input, so only age can qualify a filer.
          x14s=max(0d0,pens+shared)
       endif
 c The input doesn't say whose nonprop it is on a joint return, and
-c alimony or a prize belongs to one spouse. Exclude half for each,
-c but no more for either than the one with less room could exclude
-c if all of it were theirs, so nothing if one is under 62. Then the
-c exclusion is never further off than none, whoever owns it.
-      if(d(2).eq.2.and.min(d(205),d(206)).ge.62.and.other.gt.0d0)
-     &   then
-         room=min(garoom(other,pent+shared,x5t,capt),
-     &            garoom(other,pens+shared,x5s,caps))
-         x14t=x14t+min(room,garoom(other/2d0,pent+shared,x5t,capt))
-         x14s=x14s+min(room,garoom(other/2d0,pens+shared,x5s,caps))
+c alimony or a prize belongs to one spouse. Count it if either
+c could exclude all of it: then the owner makes no difference. If
+c the owner matters, leave it out and mark the return as unsure, so
+c that priorrebate takes this year's line 16 as before. The earned
+c part is tested at 5000 and 4000 in every year, so that this
+c year's return and the earlier one agree.
+      unsure=.false.
+      if(d(2).eq.2.and.other.gt.0d0) then
+         baset=pent+shared
+         bases=pens+shared
+         fullt=d(205).ge.62.and.baset.ge.0d0.and.
+     &      other+baset+max(0d0,min(earnedt,5000d0)).le.capt
+         fulls=d(206).ge.62.and.bases.ge.0d0.and.
+     &      other+bases+max(0d0,min(earneds,5000d0)).le.caps
+         nonet=d(205).lt.62.or.
+     &      max(0d0,baset)+max(0d0,min(earnedt,4000d0)).ge.capt
+         nones=d(206).lt.62.or.
+     &      max(0d0,bases)+max(0d0,min(earneds,4000d0)).ge.caps
+         if(fullt.and.fulls) then
+            x14t=x14t+other/2d0
+            x14s=x14s+other/2d0
+         else
+            unsure=.not.(nonet.and.nones)
+         endif
       endif
       return
-      end
-
-c What x more on line 14 adds to one spouse's exclusion.
-      double precision function garoom(x,base,earned,cap)
-      implicit double precision(a-h,o-z)
-      garoom=min(cap,earned+max(0d0,base+x))
-     &      -min(cap,earned+max(0d0,base))
       end
 
       subroutine gatax(d,c,statax,law,lawyr,flate)

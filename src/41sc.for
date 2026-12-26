@@ -400,10 +400,12 @@ c code of 1987-90 adopted federal law from before they began.
            xl4 = c(30)+c(68)*exem(ify)
            xl7 = c(24)+c(83)
            adjust =  max(0.0d0,xl4 - xl7)
-c Section 12-6-50(17) also applies without Schedule A.
+c Section 12-6-50(17) also applies without Schedule A. It names
+c joint returns, surviving spouses, heads and the unmarried, but
+c not separate filers.
         elseif(in(law,2013,2017).and.in(ify,1991,2017)
-     &         .and.extnd(14).ne.1d0.and.c(39).gt.0d0) then
-           xl4=filing(mst,250000.,300000.,275000.,150000.)
+     &         .and.sep.eq.1.and.extnd(14).ne.1d0.and.c(39).gt.0d0) then
+           xl4=filing(mst,250000.,300000.,275000.,0.)
            if(overcent(cleanfagi(d,c),xl4)) then
 c Option 85 can remove exemptions before the federal phaseout.
               adjust=c(39)

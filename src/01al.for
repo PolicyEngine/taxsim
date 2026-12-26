@@ -192,7 +192,9 @@ c Cash up to 50% through 2017, gifts and property 30% within it.
      &  +max(0.0d0,d(63)-.02*ag)+d(66)
       endif
 c In 1982-86 law79 replaces c(23) with the nonitemizer allowance.
-      if(d(254).eq.1.and.in(int(d(101)),1982,1986))
+c For 2013-25 gift already holds the whole gift.
+      if(d(254).eq.1.and.in(int(d(101)),1982,1986).and.
+     &   .not.in(law,2013,2025))
      &   xitded=xitded+giftded(d,c)-c(23)
       if(law.le.1991) then
          xitded=xitded+max(0.0d0,max(0.0d0,d(48)-.01*ag)+

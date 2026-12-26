@@ -542,6 +542,7 @@ c election. Work the tax out without it. Less than $.0001 is nothing.
             if(bare.lt.1d-4) bare=0d0
          endif
       endif
+      if(relief.eq.0d0.and.law.ge.2006) c(59)=vaeic(d,c)
       call vaboth(d,c,statax,law,lawyr,itemize,tscale,divinc,waive)
       c(59)=eic
       statax=min(statax,bare)

@@ -229,7 +229,7 @@ taxsimid,year,state,mstat,page,sage,depx,age1,age2,age3,age4,age5,pwages,swages,
 191,2024,47,1,63,0,0,0,0,0,0,0,30000.49,0,0,0,2,88,1
 # 2008. Virginia takes $0 either way, so the federal itemized return with the larger recovery rebate wins.
 192,2008,47,3,65,0,5,8,8,8,8,8,24772,0,0,0,2,0,0
-# 2024, 63, one child of 8, no age deduction. Option 88 leaves Virginia on the federal credit for income in cents.
-# $22,040.49: $11,680.49 taxed, $454.02 less 20% x $2,253 is $3.42. A cent more: $3.43.
+# 2024, 63, one child of 8. With option 88, $6649.50 and $6649.51 both round to $6650.
+# $11,680.49 taxable gives $454.02 less 20% x $2,270 = $0.02. A cent more gives $0.03.
 193,2024,47,1,63,0,1,8,0,0,0,0,6649.5,0,0,15390.99,2,88,1
 194,2024,47,1,63,0,1,8,0,0,0,0,6649.51,0,0,15390.99,2,88,1

@@ -31,3 +31,7 @@ taxsimid,year,state,mstat,page,sage,depx,age1,age2,age3,pwages,swages,pensions,i
 # 14. Both ways give zero on whole dollars. 25950.49 - 12000 - 8500
 # - 5 x 930 - 800 leaves .49 at 2% = .01. The $1500 credit leaves zero.
 14,2024,47,1,66,0,4,30,30,30,25950.49,0,0,2,30,88,1
+# 15. No age relief. 22040 - 8500 - 1860 = 11680, tax $454.
+# $6650 falls in the $6675 midpoint band. 34% gives $2270 rounded.
+# 20% x $2270 covers all $454.
+15,2024,47,1,63,0,1,8,0,0,6649.75,0,15390.25,2,0,88,1

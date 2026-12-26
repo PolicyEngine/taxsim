@@ -97,7 +97,7 @@ taxsimid,year,state,mstat,page,sage,depx,age1,age2,age3,age4,pwages,nonprop,pens
 82,2022,17,1,40,0,1,0,0,0,0,0,0,30000,0,0,0,0,88,1,2,0,0,0,0,0
 # Option 49 leaves the dependents out of the federal exemptions, so there are none to take off: 701.25 - 125 = 576.25.
 83,2022,17,1,60,0,2,20,30,0,0,0,0,30000,0,0,0,0,49,8,2,0,0,0,0,0
-# 2008 limits, $15,150 and $30,300 of Kansas income. Tax on 15150 - 5250 is 346.50, less 78 or 39. Option 88 uses whole dollars.
+# 2008 limits, $15,150 and $30,300 of Kansas income. Tax on 15150 - 5250 is 346.50, less 80 or 39. Option 88 uses whole dollars.
 84,2008,17,1,60,0,0,0,0,0,0,0,0,15150,0,0,0,0,0,0,2,0,0,0,0,0
 85,2008,17,1,60,0,0,0,0,0,0,0,0,15150,0,0,0,0,88,1,2,0,0,0,0,0
 86,2008,17,1,60,0,0,0,0,0,0,0,0,15150.01,0,0,0,0,0,0,2,0,0,0,0,0
@@ -118,8 +118,8 @@ taxsimid,year,state,mstat,page,sage,depx,age1,age2,age3,age4,pwages,nonprop,pens
 98,2008,17,1,60,0,0,0,0,0,0,0,0,8687.95,0,0,0,0,0,0,2,6953.3,0,0,0,0
 99,2008,17,1,60,0,0,0,0,0,0,0,0,11028.43,0,0,0,0,0,0,2,4434.89,0,0,0,0
 100,2008,17,1,60,0,0,0,0,0,0,0,0,11028.42,0,0,0,0,0,0,2,4434.89,0,0,0,0
-# A filer claimed on another return has no exemption of their own. Until 2005 a child still gives one, which pays $60:
-# 236.25 - 60 = 176.25. Rows 103 and 104: 26.25 - 60 = -33.75.
+# A filer claimed on another return has no exemption of their own, but the refund counts them (1998 ch. 130, sec. 32). Until 2005 a child counts too, so it is 2 x $60:
+# 236.25 - 120 = 116.25. Rows 103 and 104: 26.25 - 120 = -93.75.
 101,2000,17,8,60,0,1,10,0,0,0,0,0,12000,0,0,0,0,0,0,2,0,0,0,0,0
 102,2000,17,8,60,0,1,10,0,0,0,0,0,12000,0,0,0,0,88,1,2,0,0,0,0,0
 103,2000,17,8,60,0,1,10,0,0,0,0,0,6000,0,0,0,0,0,0,2,0,0,0,0,0

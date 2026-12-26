@@ -24,7 +24,11 @@ c energy efficiency rebate (d(38)) should probably be ignored.
       namelist/de08/ pent,pens,retyt,retys,retded,retdedt,retdeds,
      & agit,agis,agi,tage,sage,taxinh,taxinw,stath,statw,gcredt,gcreds,
      & eicref,eicnon
-      data pns/22*3000.0d0,5000.0d0,24*12500.0d0,las*12500.d0/                               
+c Limit from age 60, 30 Del. C. 1106(b)(3). 60 Del. Laws ch. 269
+c ($2,000 at every age), 65 ch. 203 (1987), 71 ch. 352 (1999) and
+c 72 ch. 246 (2000).
+      data pns/10*2000.0d0,12*3000.0d0,5000.0d0,24*12500.0d0,
+     & las*12500.d0/
       data chlim/4*720.0d0,18*1050.0d0,3*4000.d0,las*4000.d0/                                 
       data aif13/1.0d0,1.0168d0,1.033d0,1.0376d0,1.046d0/                       
       data aif92/                                                               
@@ -135,29 +139,46 @@ c retirement exclusion for those 60 and over  (line 39 in 2006)
       eldexc = 0.d0
       pension=d(20)+d(72)
       call penalloc(d,pension,60,pent,pens)
+c Eligible retirement income other than pensions. Interest and
+c dividends count from 1997 (71 Del. Laws ch. 131) and capital
+c gains from 2000 (72 ch. 243). Years before 1985 still use the
+c rules of 2000.
 c Line 6 includes positive net gains only. Keep capital losses
 c in AGI without reducing the exclusion for pensions or interest.
-      cret=d(12)+d(14)+max(0d0,c(6))
+      cret=0d0
+      if(.not.in(law,1985,1996)) cret=d(12)+d(14)
+      if(.not.in(law,1985,1999)) cret=cret+max(0d0,c(6))
       if(form.and..not.ispuf) cret=cret-.001d0
-c 30 Del.C. 1106(b)(3): eligible retirement income (interest,
-c dividends, capital gains) counts only for a person age 60 or older;
-c under 60 only pensions, up to $2,000. Joint: 1/2 each (f.1.B).
+c It counts only for a person age 60 or older. Under 60 only
+c pensions count, up to $2,000. Joint: 1/2 each (f.1.B).
       crett=cret
       crets=0d0
       if(d(7).gt.1) then
           crett=cret/2
           crets=cret/2
       endif
+c With one spouse of 60 or older, penalloc gives that spouse the
+c whole pension, but splitagi halves it if the other is 55 to 59.
+c In 1985-99 move it to the column that takes the exclusion.
+      shift=0d0
+      if(in(law,1985,1999).and.
+     &   ((d(205).ge.60d0).neqv.(d(206).ge.60d0))) then
+         call penalloc(d,pension,55,colt,cols)
+         shift=pent-colt
+      endif
+c Before 1985 the limit is still $12,500.
+      retlim=12500d0
+      if(in(law,1985,1999)) retlim=pns(law)
       if(tage.ge.60d0) pent=pent+crett
       if(mst.eq.2.and.sage.ge.60d0) pens=pens+crets
       if(tage.ge.60d0) then 
-         retdedt=min(pent,12500.d0)
+         retdedt=min(pent,retlim)
       else
          retdedt=min(pent,2000d0)
       endif
       if(mst.eq.2) then 
          if(sage.ge.60d0) then 
-            retdeds=min(pens,12500.d0)
+            retdeds=min(pens,retlim)
          else
             retdeds=min(pens,2000d0)
          endif
@@ -171,14 +192,36 @@ c PIT-RES line 6 subtracts each spouse's exclusion in that spouse's
 c column before line 12 Delaware AGI (filing status 4). Remove
 c taxable Social Security from the same column as splitagi.
          call penalloc(d,c(79),55,ssbent,ssbens)
-         call splitagi(agi-retded,retdedt+ssbent,retdeds+ssbens,
-     &                 d,c,agit,agis)
+         call splitagi(agi-retded,retdedt+ssbent-shift,
+     &                 retdeds+ssbens+shift,d,c,agit,agis)
          cinc=agi-(agit+agis)
       else
          agit=0
          agis=0
       endif
       agi=agi-retded
+c TAXSIM adds a mill of dividends to every return (agimill). Of a
+c filer or spouse of 60 or older, take out what the exclusion left
+c of it, so that it can't break the $10,000 test in deage. Before
+c 1997 dividends don't count, and later a pension can fill the limit.
+      if(in(law,1985,1999).and.
+     &   (tage.ge.60d0.or.(mst.eq.2.and.sage.ge.60d0))) then
+         rest=agimill(int(d(101)))
+         offt=rest
+         offs=0d0
+         if(mst.eq.2) offt=.5d0*rest
+         if(mst.eq.2) offs=.5d0*rest
+         if(law.ge.1997) then
+            part=eicdiv()/max(1d0,d(7))
+            if(tage.ge.60d0)
+     &         offt=offt-retdedt+min(pent-part,retlim)
+            if(mst.eq.2.and.sage.ge.60d0)
+     &         offs=offs-retdeds+min(pens-part,retlim)
+         endif
+         agi=agi-offt-offs
+         agit=agit-offt
+         agis=agis-offs
+      endif
       call deage(d,tage,sage,agi,agit,agis,off)
 
 c     DEDUCTIONS                                                                
@@ -229,6 +272,9 @@ c Take out only the state income tax that the cap let in.
      &      (iy.ge.2018.or.law.eq.2018)) own=0d0
          own=max(0d0,own-max(0d0,c(217)-c(215)))
          xitded=c(30)-own-c(235)
+c In 1982-86 a federal standard return keeps its gifts apart.
+         if(c(26).eq.0d0.and.in(iy,1982,1986))
+     &      xitded=xitded+giftded(d,c)
          if(law.le.2017) xitded=max(0d0,xitded)
       else
          sttax = min(10000.d0/sep,d(51)+d(50)+d(54))                   
@@ -262,8 +308,6 @@ c Section 68(c)(2) protects the investment interest in c(30).
             xitded = xitded-reduce                                              
           endif                                                                 
       endif     
-      ided = int(d(4))                                                       
-      if(ided.eq.-2.and.law.eq.1999) xitded=0
       deduc=max(stded,xitded)
 c A taxpayer can elect to use the standard deduction even he uses               
 c itemized deductions in the Federal law.                                       

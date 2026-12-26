@@ -140,7 +140,7 @@ taxsimid,year,state,mstat,page,sage,pwages,gssi,idtl,swages,ltcg,pensions,depx,a
 122,2016,19,8,66,0,14170,0,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
 123,2017,19,8,66,0,14070,0,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
 124,2017,19,8,66,0,14075,0,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
-# Under the rules of 2018 and 2019 nobody reaches it. Louisiana 2018 and 2019 with a federal credit of 2006: 257.13 and 257.15.
+# With the standard deduction nobody reaches it under the rules of 2018 and 2019. Louisiana 2018 and 2019 with a federal credit of 2006: 257.13 and 257.15.
 125,2006,19,1,66,0,12271.3,0,2,0,0,0,0,0,0,79,12,0,0,0,0,0,0,0
 126,2006,19,1,66,0,12271.5,0,2,0,0,0,0,0,0,79,12,0,0,0,0,0,0,0
 127,2006,19,1,66,0,12271.3,0,2,0,0,0,0,0,0,79,13,0,0,0,0,0,0,0
@@ -169,7 +169,7 @@ taxsimid,year,state,mstat,page,sage,pwages,gssi,idtl,swages,ltcg,pensions,depx,a
 146,2003,19,1,66,0,14000,0,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
 147,2019,19,1,66,0,15000,0,2,0,0,0,0,0,0,79,1,0,0,0,0,0,0,0
 148,2004,19,1,66,0,13000,0,2,0,0,0,0,0,0,79,-1,0,0,0,0,0,0,0
-# Nor may the care credit make itemizing pay. Row 149: 125.46 of federal tax and credit, so 63.09 - 20 - 12.55 = 30.55. Row 151 is under the filing limit. In row 152 itemizing does pay.
+# Nor may the care credit make itemizing pay. Row 149: 125.46 of federal tax and credit, so 63.0924 - 20 - 12.5462 = 30.5462, or 30.55. Row 151 is under the filing limit. In row 152 itemizing does pay.
 149,2006,19,8,65,0,7654.62,0,2,0,0,0,1,3,10.42,0,0,0,0,0,0,0,0,0
 150,2006,19,8,65,0,7654.62,0,2,0,0,0,1,3,10.42,88,1,0,0,0,0,0,0,0
 151,2006,19,8,65,0,6197.94,0,2,0,0,0,1,12,58.26,0,0,0,0,0,0,0,0,0

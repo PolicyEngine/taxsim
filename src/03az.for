@@ -476,8 +476,10 @@ c Count up to three dependents of 2021, youngest group first.
             exciy=0d0
             if(fediy.le.12500*numb)
      &         exciy=min(25d0*(d(7)+nchild),100d0)
+c A.R.S. 43-1072 gives no property credit before 65.
+            pciy=merge(pcred,0d0,newer.lt.d(9))
             due=max(due,max(0d0,taxiy-solcrd-famiy-ctciy)
-     &                  -pcred-rcred-exciy)
+     &                  -pciy-rcred-exciy)
          enddo
          if(wcent(due,d).ge.1d0) rebate=rebatef(payout,law,2021,2023)
       endif

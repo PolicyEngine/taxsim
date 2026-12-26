@@ -164,8 +164,9 @@ c California Schedule CA Part II permits a separate election.
 c Colorado 39-22-104(4)(m) allows gifts over $500.
          gifts=lawst.ge.2011
       case(8)
-c Delaware 30 Del. C. 1109 allows a separate election.
-         items=lawst.ge.2013
+c Delaware 30 Del. C. 1109(a) allows expenses on the state return
+c after a federal standard deduction (59 Del. Laws ch. 19, 1973).
+         items=.true.
       case(9)
 c D.C. uses actual expenses for Schedule H and for its own
 c deduction election through 1988.

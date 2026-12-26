@@ -2,6 +2,7 @@ c MCA 15-30-2337(9), formerly 15-30-171(9). Count income before
 c option 49 exclusions, without letting one loss offset a profit.
 c Positive nonprop represents alimony. Social Security enters in
 c 1983 (Laws of Montana 1981, ch. 584, sec. 1 excludes it).
+c This is income before the adjustments that federal AGI is after.
       double precision function hhmont(d,law)
       implicit double precision(a-h,o-z)
       dimension d(255)
@@ -215,7 +216,13 @@ c for state subtractions and for both spouses in splitagi.
       c=cin
 c The dividend can change both income and deductible federal
 c tax. Use the same clean return for both spouses and credits.
-      if(law.ge.1983) hy=hhmont(raw,law)
+c Household income starts from federal AGI (HB 227 of 1983, p. 3).
+c Take off the adjustments in it: half of self-employment tax from
+c 1990, the two-earner deduction of 1982-86 and, in 2020, the gift
+c on Form 1040 line 10b. The schedule from 2024 has no such line.
+      hyadj=c(17)
+      if(int(raw(101)).eq.2020) hyadj=hyadj+c(235)
+      if(law.ge.1983) hy=hhmont(raw,law)-hyadj
       if(law.ge.2015) then
          hy=hy-armill(raw)
          if(agimill(int(raw(101))).gt.0d0) call mtfed(raw,c)
@@ -728,7 +735,7 @@ c Form 2/2EC uses tax billed on the homestead or rent equivalent.
       if(d(9).gt.0.or.max(d(205),d(206)).ge.62) then                                                     
         if(law.ge.1981.and.law.lt.1983) then                                    
 c Laws of Montana 1981, ch. 584, secs. 1(5), 6(3) and 6(4).
-           hy81=hhmont(raw,law)
+           hy81=hhmont(raw,law)-hyadj
            prc1=tablki(tab81,12,hy81,d)
            pcred=min(max(ptax-hy81*prc1,0d0),150d0)
         elseif(law.ge.1983) then                                                

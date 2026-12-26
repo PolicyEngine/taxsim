@@ -1,1 +1,1 @@
-Wisconsin charged too much tax in 2013–2015 by reducing the itemized deduction credit for high-income filers who owed federal alternative minimum tax. They now keep the full credit.
+Wisconsin 2013–15: high-income filers who owe federal alternative minimum tax keep their full itemized deduction credit. The federal cut of itemized deductions no longer lowers it, so their tax falls.

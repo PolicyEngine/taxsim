@@ -5,12 +5,12 @@ taxsimid,year,state,mstat,page,sage,pwages,swages,psemp,stcg,charcash,charprop,i
 1,2017,1,6,40,0,150000,0,0,-150000,5000,0,2,0,0
 # 2 The same without a gift: v35 10061.40.
 2,2017,1,6,40,0,150000,0,0,-150000,0,0,2,0,0
-# 3 Alabama income is 2000, so 1000 of the gift counts: v35 11061.40.
+# 3 Alabama income is 2000, so 1000 of the gift counts. No tax is due either way, and v35 shows the payroll tax alone: 10061.40.
 3,2017,1,6,40,0,150000,0,0,-148000,5000,0,2,0,0
 # 4 Half of Alabama's 360000 is 180000 (federal: 179330.46). Payroll tax 19542.80 + 3509.30 = 23052.10.
 # 360000 - 3000 - 203052.10, less the federal tax; 5% of that less 80.
 4,2017,1,2,40,40,130000,130000,100000,0,190000,0,2,0,0
-# 5 Property alone up to 30%, here of 2000: 600, v35 10661.40.
+# 5 Property alone up to 30%, here of 2000: 600. No tax is due either way, and v35 shows the payroll tax alone: 10061.40.
 5,2017,1,6,40,0,150000,0,0,-148000,0,5000,2,0,0
 # 6 Cash of 900 leaves room for 100 of property: v35 11061.40.
 6,2017,1,6,40,0,150000,0,0,-148000,900,5000,2,0,0

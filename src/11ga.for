@@ -241,8 +241,9 @@ c IT-511 retirement income exclusion worksheet, lines 1-14.
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       double precision input(255),losst,losss,losse
-      logical unsure,bytrial
-      common/gaown/paidk(2),unsure,bytrial
+      logical unsure,bytrial,asmain,before
+      common/gaown/paidk(2),unsure,bytrial,asmain,before
+      common/mtrstep/fdiff,mtr
       dimension d(255),c(255)
 c Statax projects d(17), wages and federal results to state law
 c dollars. Use the same dollars for the business and spouse shares.
@@ -258,7 +259,7 @@ c share alone leaves the corresponding total intact.
       case(17)
          d(17)=0d0
          d(216)=0d0
-      case(12,14,20,21,23,72,74:79,211:215)
+      case(12,14,20,21,23,68,70,72,74:79,211:215)
          d(i)=0d0
       end select
 c Net each person's wages and business income before the earned
@@ -314,33 +315,39 @@ c filing a return owns the full amount even though d(7) is zero.
       x14s=0d0
 c IT-511 also allows permanent and total disability at any age.
 c TAXSIM has no disability input, so only age can qualify a filer.
-      if(d(205).ge.62) then
-         x5t=max(0d0,min(earnedt,rtmxern))
-         x14t=max(0d0,pent+shared)
-      endif
-      if(d(2).eq.2.and.d(206).ge.62) then
-         x5s=max(0d0,min(earneds,rtmxern))
-         x14s=max(0d0,pens+shared)
-      endif
-c The input doesn't say whose nonprop it is on a joint return, and
-c alimony or a prize belongs to one spouse. Count it only if all the
-c couple's pensions, investments and other income would fit under
-c either one's limit. Then the owners make no difference. If not,
-c leave it out and mark the return as unsure, so that priorrebate
-c takes this year's line 16, as before. The earned part is tested
-c at 5000 in every year, so that both returns agree.
+      if(d(205).ge.62) x5t=max(0d0,min(earnedt,rtmxern))
+      if(d(2).eq.2.and.d(206).ge.62)
+     &   x5s=max(0d0,min(earneds,rtmxern))
+c Each spouse excludes only his or her own income, and line 14 of
+c the one can't use a loss of the other. But the input doesn't say
+c who owns a couple's pensions, investments and other income. Two
+c owners can give exclusions that differ by no more than the losses
+c (or the gains, if less) and what one spouse alone would have over
+c the limit. The limit is 0 for a spouse under 62. If that is over a
+c cent, the return is unsure: nonprop stays out, and priorrebate
+c takes this year's line 16. A cent more or less, or TAXSIM's $.001
+c of dividends, doesn't matter. A marginal rate keeps the answer of
+c the return itself, so that it can't show the step between the two.
       unsure=.false.
-      if(d(2).eq.2.and.other.gt.0d0) then
-         whole=other+d(20)+d(72)+2d0*shared
-         if(min(d(205),d(206)).ge.62.and.shared.ge.0d0.and.
-     &      whole+max(0d0,min(earnedt,5000d0)).le.capt.and.
-     &      whole+max(0d0,min(earneds,5000d0)).le.caps) then
-            x14t=x14t+other/2d0
-            x14s=x14s+other/2d0
-         else
-            unsure=max(d(205),d(206)).ge.62
-         endif
+      if(d(2).eq.2.and.max(d(205),d(206)).ge.62) then
+         gains=other+max(0d0,d(20)+d(72))+max(0d0,d(12))
+     &        +max(0d0,d(14))+max(0d0,d(23))+max(0d0,d(68))
+     &        +max(0d0,d(70))+sum(max(0d0,d(74:79)))+max(0d0,d(213))
+         drops=max(0d0,-d(20)-d(72))+max(0d0,-d(12))
+     &        +max(0d0,-d(14))+max(0d0,-d(23))+max(0d0,-d(68))
+     &        +max(0d0,-d(70))+sum(max(0d0,-d(74:79)))+max(0d0,-d(213))
+         topt=merge(capt,0d0,d(205).ge.62)
+         tops=merge(caps,0d0,d(206).ge.62)
+         spread=min(gains,min(gains,drops)
+     &         +max(0d0,x5t+gains-topt,x5s+gains-tops))
+         unsure=wcent(spread,d).gt..01d0
+         if(fdiff.ne.0d0) unsure=before
+         before=unsure.or.asmain
+         if(.not.(unsure.or.asmain).and.
+     &      min(d(205),d(206)).ge.62) shared=shared+other/2d0
       endif
+      if(d(205).ge.62) x14t=max(0d0,pent+shared)
+      if(d(2).eq.2.and.d(206).ge.62) x14s=max(0d0,pens+shared)
       return
       end
 

@@ -81,9 +81,10 @@ c Form 40 allows cash gifts only on Schedule A.
 
 c Form 40 Part II omits SE tax. Schedule A line 6 takes it below
 c AGI. Reverse the federal deduction using the year before option 79.
+c Federal returns before 1990 have no such deduction (IRC 164(f)).
       if(in(int(d(101)),2011,2012)) then
          agi=agi+c(214)
-      else
+      else if(int(d(101)).ge.1990) then
          agi=agi+.5d0*(c(175)+d(44))
       endif
 

@@ -96,13 +96,13 @@ c earned income plus 350 (2018-21), 400 (2022-23), 450 (2024).
 c      dimension astd(2018:2025)
 c      data astd/65,70,64,64,64,62,65,64/
 
-      dimension chcrklim(2,2018:last)
-c Schedule ELC line 11 per child and the taxable income limit.
+      dimension chcrklim(3,2018:last)
+c Schedule ELC per child, full limit and separate return limit.
       data chcrklim/
-     8  1000,750000, 1000,150000,
-     &  1010,151900, 1020,153400,
-     2  1045,157200, 1115,167400,
-     4  1160,174300, 1200,180100/
+     8  1000,750000,375000, 1000,150000,75000,
+     &  1010,151900,75900, 1020,153400,76700,
+     2  1045,157200,78600, 1115,167400,83700,
+     4  1160,174300,87100, 1200,180100,90000/
 
                       
       data reic/
@@ -512,7 +512,7 @@ c  if(law.le.1981) chcr = .06*c(76)
 
 c  Credit for Keep Child Care Affordable
       if(law.ge.2018) then
-         if(dcelc(taxinc,chcrklim(2,law),d,c,law,
+         if(dcelc(taxinc,chcrklim(:,law),d,c,law,
      &            int(extnd(49)),abs(deduc)+abs(exemp))) then
             chcrkca=min(chcrklim(1,law)*ndeplt(4,d),d(64))
          else
@@ -740,10 +740,10 @@ c credit to that amount (#361).
       tax=taxh+taxw
       return                                                                    
       end                                                                       
-      logical function dcelc(taxinc,limit,d,c,law,i49,extra)
+      logical function dcelc(taxinc,elc,d,c,law,i49,extra)
 c DC Code 47-1806.15(d)(5) excludes income above the limit.
-c The full limit does not apply to separate filers. Preserve
-c their existing test until the separate threshold is modeled.
+c Schedule ELC prints a separate limit for separate returns.
+c Spouses on one D-40 keep the full limit even with split tax.
       implicit none
       integer law,i49,iyr,iyear,lawf
       logical isexe,agevars,depvars,ispuf
@@ -752,7 +752,7 @@ c their existing test until the separate threshold is modeled.
       double precision gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
-      double precision taxinc,limit,income,d(255),c(255),childtol
+      double precision taxinc,elc(3),income,d(255),c(255),childtol
       double precision extra,factor,divoff,xndxa
 c Option 49, PUF, or <=1986/2001-02 federal law already stripped .001.
       factor=1d0
@@ -767,8 +767,11 @@ c Option 49, PUF, or <=1986/2001-02 federal law already stripped .001.
       if(.not.ispuf.and.i49.ne.12.and.iyr.gt.1986.and.
      &   iyr.ne.2001.and.iyr.ne.2002) divoff=.001d0/factor
       income=taxinc-divoff
-      dcelc=income.le.limit+childtol(d,c,law,.false.,extra)
-      if(int(d(3)).eq.2) dcelc=taxinc.lt.limit
+      if(int(d(3)).eq.2) then
+         dcelc=anint(income*100d0).le.elc(3)*100d0
+      else
+         dcelc=income.le.elc(2)+childtol(d,c,law,.false.,extra)
+      endif
       end
 
 c DC Law 19-21 sec. 8012, effective 2011. D-40 Calculation F
@@ -890,9 +893,9 @@ c guessed bbrack,xmp
       dimension reic(2024:last)
       dimension zbrmindep(2024:last)
 
-      dimension chcrklim(2,2024:last)
+      dimension chcrklim(3,2024:last)
       data chcrklim/
-     4  1160,174300,1200,180100/
+     4  1160,174300,87100, 1200,180100,90000/
 
 c Dependent filer worksheet line 2 (D-40 booklet 2024): earned
 c income plus $450. 2025 has no dependent worksheet.
@@ -1010,7 +1013,7 @@ c https://github.com/PolicyEngine/policyengine-taxsim/issues/398
  
 c  Credit for child care expenses and Keep Child Care Affordable             
       chcrreg=c(176)*.32
-      if(dcelc(taxinc,chcrklim(2,law),d,c,law,
+      if(dcelc(taxinc,chcrklim(:,law),d,c,law,
      &         int(extnd(49)),abs(deduc)+sedis)) then
          chcrkca=min(chcrklim(1,law)*ndeplt(4,d),d(64))
       else

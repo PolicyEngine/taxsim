@@ -263,7 +263,8 @@ c (last dollar for a couple that rounds). It isn't smoothed.
             bandagi=bandtop(agi,agi,penpoa(1,3,ipo),
      &         merge(1d0,.01d0,whole),d)
          else
-            bandagi=wcent(agi,d)-.005001d0
+c Half a cent of the state year, like the cent of wcent.
+            bandagi=wcent(agi,d)-.005001d0/stflate(d)
          endif
          do ib=1,3
             if(bandagi.lt.penpoa(1,ib,ipo)) exit

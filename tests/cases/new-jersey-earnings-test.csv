@@ -82,7 +82,7 @@ taxsimid,year,state,mstat,page,sage,depx,age1,pwages,psemp,intrec,otherprop,scor
 70,2022,31,1,66,0,0,0,0,0,135000,20000,0,0,0,0,0,0,0,0,0,0,2
 71,2022,31,1,66,0,0,0,0,0,135000,20000,-10000,0,0,0,0,0,0,0,88,1,2
 72,2022,31,1,66,0,0,0,0,0,135000,20000,0,0,0,0,0,0,0,0,88,1,2
-# The same at 100,000: gross income is 98,000 + 2,000, and the whole exclusion of 75,000 stays. Tax on 23,000 = 280 + 52.50 = 332.50. The next row, a cent over, gets 37.5% of 100,000.01. Tax on 60,500.01 = 717.50 + 1,132.63 = 1,850.13. Option 88 only, as the default slides.
+# The same at 100,000: gross income is 98,000 + 2,000, and the whole exclusion of 75,000 stays. Tax on 23,000 = 280 + 52.50 = 332.50. The next row, a cent over, gets 37.5% of 100,000.01. Tax on 60,500.01 = 717.50 + 1,132.63 = 1,850.13. The default gives the same.
 73,2022,31,1,66,0,0,0,0,0,98000,2000,-1000,0,0,0,0,0,0,0,88,1,2
 74,2022,31,1,66,0,0,0,0,0,98000.01,2000,-1000,0,0,0,0,0,0,0,88,1,2
 # The same under 62, where no exclusion applies: 30,000 + 5,000 - 1,000 = 34,000. Tax 280 + 245 = 525, and in 1994 380 + 332.50 = 712.50.

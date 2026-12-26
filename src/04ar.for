@@ -908,17 +908,20 @@ c Arkansas 1987-97, a couple with pensions over $6,000, and both or
 c neither spouse is 55 or older. The input doesn't say whether one
 c spouse or both get them, so whether one exemption applies or two.
 c These couples keep the older calculation, federal choice included.
-c The limit allows for the cent that mtr adds to a pension of 6000.
+c Leave out what mtr adds to a pension, so that a return and its
+c marginal pass agree.
       logical function arkeep(d,c,law)
       implicit double precision (A-H,O-Z)
       dimension d(255),c(255)
       logical in
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
+      common/mtrstep/fdiff,mtr
       i49=int(extnd(49))
       p=c(82)
+      if((mtr.eq.20.or.mtr.eq.72).and.i49.ne.mtr) p=p-fdiff
       if(i49.ne.20) p=p+d(20)
       if(i49.ne.72) p=p+d(72)
-      arkeep=in(law,1987,1997).and.d(2).eq.2d0.and.p.gt.6000.02d0
+      arkeep=in(law,1987,1997).and.d(2).eq.2d0.and.p.gt.6000.005d0
      &   .and.((d(205).ge.55d0).eqv.(d(206).ge.55d0))
       end

@@ -13,11 +13,12 @@ taxsimid,year,state,mstat,page,depx,age1,age2,age3,pwages,nonprop,intrec,dividen
 4,2023,21,8,22,1,2,0,0,15000,1000,0,0,0,2,88,1,0
 # 2017 deduction $2,000: $90 + 4.75% x $11,000 = $612.50.
 5,2017,21,8,22,1,2,0,0,15000,1000,0,0,0,2,0,0,0
-# 2025 deduction $3,350: $90 + 4.75% x $9,650 = $548.375. The
-# child tax credit of $450 stays: $98.38.
+# 2025 deduction $3,350: $90 + 4.75% x $9,650 = $548.375. Maryland's
+# child tax credit needs a dependent under IRC 152, and a claimed
+# filer has none (152(b)(1)).
 6,2025,21,8,22,1,2,0,0,15000,1000,0,0,0,2,0,0,0
-# 2023 at $4,700 no EIC. The $500 child tax credit stays: -$500.
-# A cent less: 45% x 34% x $4,599.99 = $703.80, in all -$1,203.80.
+# 2023 at $4,700 no EIC and no child tax credit: zero.
+# A cent less: 45% x 34% x $4,599.99 = $703.80.
 # Option 49 drops the nonprop, so $4,600 keeps the credit.
 10,2023,21,8,22,1,2,0,0,4600,100,0,0,0,2,0,0,0
 11,2023,21,8,22,1,2,0,0,4599.99,100,0,0,0,2,0,0,0
@@ -25,7 +26,7 @@ taxsimid,year,state,mstat,page,depx,age1,age2,age3,pwages,nonprop,intrec,dividen
 # 2019 at $4,200 zero. A cent less 28% x 34% x $4,099.99 = $390.32.
 13,2019,21,8,22,1,2,0,0,4100,100,0,0,0,2,0,0,0
 14,2019,21,8,22,1,2,0,0,4099.99,100,0,0,0,2,0,0,0
-# Under 19 the filer has no EIC at any income. -$500.
+# Under 19 the filer has no EIC at any income. Zero.
 15,2023,21,8,18,1,2,0,0,4000,100,0,0,0,2,0,0,0
 # California FTB 3514, Step 3: someone else's qualifying child gets
 # neither the EITC nor the young child credit. 2023: $5,700 less
@@ -60,8 +61,8 @@ taxsimid,year,state,mstat,page,depx,age1,age2,age3,pwages,nonprop,intrec,dividen
 # Under 19: zero.
 37,2023,5,8,18,1,2,0,0,4000,0,0,0,0,2,0,0,0
 # Option 79 moves the state year to 2026, with projected dollars.
-# The 2025 limit of $5,200 still holds. Maryland keeps its child
-# tax credit. California has none left at the limit.
+# The 2025 limit of $5,200 still holds. California has no credit
+# left at the limit.
 40,2025,21,8,22,1,2,0,0,5100,100,0,0,0,2,79,1,0
 41,2025,21,8,22,1,2,0,0,5099.99,100,0,0,0,2,79,1,0
 42,2025,5,8,22,1,2,0,0,5200,0,0,0,0,2,79,1,0

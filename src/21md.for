@@ -885,8 +885,10 @@ c Credits
       endif
 
 c Maryland child tax credit worksheet (21c): under-six dependents,
-c including qualifying relatives (TG 10-751).
-      if(law.ge.2023.and.fagimd(d,c,law).le.15000d0) then
+c including qualifying relatives (TG 10-751). A claimed filer has
+c no dependents under IRC 152(b)(1).
+      if(law.ge.2023.and.fagimd(d,c,law).le.15000d0.and.
+     &   d(105).le.0d0) then
          ctc=500d0*depage5(d)
       else
          ctc=0d0
@@ -1243,8 +1245,11 @@ c Senior Tax Credit 2022+
 c Refundable Credits
 
 c Worksheet 21C (TG 10-751: under-six dependents, incl. relatives).
+c A claimed filer has no dependents under IRC 152(b)(1).
       ctc=0d0
-      if(law.ge.2025) then
+      if(d(105).gt.0d0) then
+         continue
+      elseif(law.ge.2025) then
          steps=stepmd(d,c,law,15000d0,1000d0)
          ctc=depage5(d)*max(0d0,500d0-50d0*steps)
       elseif(law.ge.2023.and.fagimd(d,c,law).le.15000d0) then

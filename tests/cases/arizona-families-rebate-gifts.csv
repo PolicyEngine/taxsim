@@ -89,3 +89,22 @@ taxsimid,year,state,mstat,page,sage,depx,age1,age2,age3,pwages,charcash,charprop
 # in 2021 business losses stop at 262000, so 25000 and 7050 of social security
 # allow 9615. (25000 - 18800 - 2403.75) x .0259 is 98.32, under the 100 credit.
 37,2023,3,1,66,0,1,10,0,0,287000,0,30000,0,2,0,0,0,0,-300000,0,0,24000
+# Line 10b also lowers taxable social security in 2020 (line 6 of the Social
+# Security Benefits Worksheet, section 86(b)(2)). Couple of 70 and 66 with a
+# dependent of 17: 29282 - 50 + 603 less 26100 is 3735 with the standard
+# deduction. 29282 + 628 less 26169.35 (gifts and sales tax too) is 3740.65, so
+# line 10b counts: (29232 - 2100 - 26169.35) x .0259 = 24.93 less 25 is no tax.
+38,2023,3,2,70,66,2,2,20,0,29282,50,0,0,2,0,0,0,0,0,0,25540,7948
+# Head of household, one child in 2020: 24470 + .5 x (24470 + 1390 - 25000) is
+# 24900 of AGI, not over the 25000 of the excise credit. (24470 - 18650) x .0259
+# is 150.74 less 100 and 50. In 2021 the credit is 200 for two children.
+39,2023,3,1,40,0,2,2,3,0,24770,300,0,0,2,0,0,0,0,0,0,0,2780
+# The 2020 edge: 5829.92 x .0259 less 100 and 50 is 0.99, and 5829.93 gives 1.00.
+40,2023,3,1,40,0,2,2,3,0,24779.92,300,0,0,2,0,0,0,0,0,0,0,2780
+41,2023,3,1,40,0,2,2,3,0,24779.93,300,0,0,2,0,0,0,0,0,0,0,2780
+# Surviving spouse: 24664 + .5 x (24664 + 1000 - 25000) = 24996 of AGI, so the
+# excise credit of 50 counts. (24664 - 20753.64) x .0259 is 101.28 less 100.
+# Option 51 = 2 itemizes the federal return, so there is no line 10b: AGI is
+# 25011, over 25000. (24674 - 20753.64) x .0259 is 101.54, less 100 alone.
+42,2023,3,5,40,0,2,2,3,0,24674,10,0,0,2,0,0,0,0,0,0,20300,2000
+43,2023,3,5,40,0,2,2,3,0,24674,10,0,0,2,51,2,0,0,0,0,20300,2000

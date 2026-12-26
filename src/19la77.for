@@ -42,6 +42,17 @@ c off, nor its part in the elderly credit and the AMT phase-outs.
      &   dividtax=dividtax+.15d0*(amill-.5d0*off)
       end
 
+c Federal tax a claimed filer owes without the child care credit that
+c TAXSIM still gives. Some of the tax it used goes to Schedule R.
+      double precision function careoff_la(d,c,iyr)
+      implicit double precision (a-h,o-z)
+      dimension d(255),c(255)
+      careoff_la=0d0
+      if(d(105).le.0d0.or.iyr.lt.2005.or.d(8).le.0d0) return
+      elder=eldschr(d,iyr,c(2),c(79),c(52)+c(70)-d(34))
+      careoff_la=max(0d0,c(53)+c(240)-elder)
+      end
+
       subroutine latax77(d,c,statax,law)                                  
       implicit double precision (A-H,O-Z)            
       parameter(last=2024)           
@@ -154,7 +165,12 @@ c included before subtracting nonrefundable credits.
       endif
 c To 2008 a claimed filer's dependents bring no care credit, and
 c no allowance below. The federal return still gives them the credit.
-      if(period.and..not.own) fedtax=fedtax+c(53)
+      elder=c(240)
+      if(period.and..not.own) then
+         off=careoff_la(d,c,iyr)
+         elder=max(0d0,c(240)+c(53)-off)
+         fedtax=fedtax+off
+      endif
       if(period) fedtax=max(0d0,fedtax-dividtax(d,c,c(2)-agi))
       ftadd=0.d0
       if(agi.gt.0d0.and.fedtax.gt.0d0.and.subtr.gt.0d0)then
@@ -322,22 +338,27 @@ c 13, 2016 line 12). Leave out ages under 5 and over 18.
       if(in(law,2015,2016).and..not.agevars.and.
      &   (d(105).le.0d0.or.iyr.lt.2005))
      &   edcr=18d0*ndeplt(19,d)
-c 10% of federal credits given                                                  
-c can't find doc for next 7 lines
-      if(law.le.1979) then                                                      
-         fedcr=0.                                                               
-      elseif(law.le.2002) then                                                                      
-         fedcr=.1*(d(34)+c(53)+c(54))
-      elseif(law.ge.2003) then
-         fedcr=.1*(d(34)+c(54))
-      endif                                                                     
-      if(law.ge.1986)fedcr=min(fedcr,25.0d0)                                    
-
 c Special Allowable Credit (part 4 schedule A 1980)
+      fedcr=0d0
       if(in(law,1980,1984)) then
          fedcr=.1d0*(c(58)+c(59))
-      else
-         fedcr=0d0
+      else if(in(law,2003,2019).and.(own.or.period)) then
+c R.S. 47:297(B). Count the elderly, foreign, candidate, jobs and
+c energy credits only to the extent used. Care comes first, but is
+c refundable in 2021. From 2009 leave the credit out for claimed
+c filers with dependents, whose tax is already too low (see own).
+         room=c(52)+c(70)
+         if(own.and.iyr.ne.2021) room=room-c(53)
+         used=elder+d(34)+d(35)+d(37)+d(38)
+         used=max(0d0,min(room,used))
+         if(form) used=wcent(used,d)
+         if(law.le.2014) then
+            fedcr=min(25d0,.10d0*used)
+         else if(law.le.2016) then
+            fedcr=min(18d0,.072d0*used)
+         else
+            fedcr=min(18d0,.07d0*used)
+         endif
       endif
 
 c credits for blindness and other disabilties                                   

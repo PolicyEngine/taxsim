@@ -68,6 +68,12 @@ c Try the federal standard deduction.
          cstd=c
          ststd=st
          taxstd=cstd(1)+cstd(74)
+c Louisiana 2003-08 denies claimed filers the federal care credit, so
+c it must not decide the election.
+         if(int(abs(d(6))).eq.19.and.in(lawst,2003,2008)) then
+            taxitm=taxitm+careoff_la(d,citm,lawyr)
+            taxstd=taxstd+careoff_la(d,cstd,lawyr)
+         endif
 c         write(*,100) (int(cstd(i)),i=1,200)
 c         write(*,100) (int(citm(i)),i=1,200)
 100      format(20(10i8/))

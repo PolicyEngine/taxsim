@@ -22,6 +22,6 @@ taxsimid,year,state,mstat,page,depx,age1,pwages,idtl,intrec,dividends,stcg,ltcg,
 # One more taxable dollar reaches $4,300 even in table mode.
 13,2020,0,8,22,1,2,4299,2,0,0,0,0,0,10200,0,0,0,0,0,0
 14,2020,0,8,22,1,2,4299,2,0,0,0,0,0,10201,0,0,0,0,88,1
-# 1991 limit $2,150. $2,149 x .167 = $358.883.
+# 1991, age 22: the limit of $2,150 doesn't end the credit before 2005. $2,150 x .167 = $359.05.
 15,1991,0,8,22,1,2,2149,2,0,0,0,0,0,0,0,0,0,0,0,0
 16,1991,0,8,22,1,2,2150,2,0,0,0,0,0,0,0,0,0,0,0,0

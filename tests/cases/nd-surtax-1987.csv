@@ -13,8 +13,8 @@ taxsimid,year,state,mstat,page,sage,pwages,swages,intrec,proptax,charcash,idtl,o
 6,1988,35,1,40,0,20000,0,0,0,0,2,0,0
 # Long form = (1.10 - .40) * .0267 * (3200 - 352.86 - 300) = 47.61
 7,1987,35,2,45,43,12000,0,0,0,5000,2,0,0
-# Standard deduction loses the gift and adds back undeducted tax.
-# Short form .154 * 330 = 50.82 instead of long form 44.30.
+# Standard deduction, long form = (1.10 - .40) * .0267 * (3000 - 330
+# - 300) = 44.30, short form .154 * 330 = 50.82.
 8,1987,35,2,45,43,10560,0,0,0,100,2,0,0
 # At +/- one dollar and one cent, only +1 rounds to tax (.01694).
 9,1987,35,1,40,0,4439,0,0,0,0,2,0,0

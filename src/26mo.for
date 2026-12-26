@@ -208,9 +208,9 @@ c https://dor.mo.gov/forms/MO-A_2021.pdf#page=3
 c https://dor.mo.gov/pdf/pension.pdf suggests min age should be 62
       if(law.ge.1999.and.max(d(205),d(206)).ge.0) then 
         pencon=filing(mst,25000.,32000.,25000.,16000.)
-c RSMo 143.124.3: 3000 each in 1999, 4000, 5000, 6000 from 2002.
-        penmax=min(6000d0,3000d0+1000d0*(law-1999))
-        pension=min(penmax*filers,d(20)+d(72))
+c RSMo 143.124.3 has 3000 to 5000 for private pensions of 1999-2001,
+c but the input doesn't tell them from public ones, which have 6000.
+        pension=min(6000d0*filers,d(20)+d(72))
         pended=pension-max(0.d0,agi-c(79)-pencon)
         pended=max(0.d0,pended)
       else

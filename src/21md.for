@@ -829,7 +829,8 @@ c taxable income. Former IRC 63(g) still allows it. Article 81
 c sec. 282 makes the Maryland standard deduction optional.
 c Keep the old treatment of omitted state tax and early dependent
 c preference items. Option 79 can separate the two law years.
-c Nor would anybody itemize where that raises the minimum tax.
+c Keep it too where itemizing could raise the federal minimum tax,
+c because the federal return is already done here.
       if(in(law,1977,1986).and.in(int(d(101)),1977,1986)
      &   .and.c(26).eq.0d0.and.c(29).eq.0d0.and.c(30).gt.c(3)
      &   .and.int(extnd(51)).ne.1.and.int(extnd(49)).ne.50

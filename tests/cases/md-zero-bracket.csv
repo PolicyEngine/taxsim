@@ -45,7 +45,7 @@ taxsimid,year,state,mstat,page,depx,pwages,mortgage,idtl,opt1,opt1v,mtr,sage,ltc
 24,1986,21,1,35,0,3524.25,2475,2,0,0,85,0,0,0
 25,1986,21,1,35,0,3526.25,2475,2,0,0,85,0,0,0
 # 26-28: through 1982 interest over 60 percent of income was a tax preference. Beside capital gains itemizing raises the federal minimum tax,
-# so nobody would itemize: the standard deduction stays. 26: 1980. 27: 1979, single. 28: 1983, no such preference, itemized.
+# in 26 from 399.00 to 415.37. The federal return is already done here, so the standard deduction stays, as before. 28: 1983, no such preference.
 26,1980,21,2,35,0,5390,3500,2,0,0,85,35,40000,-16000
 27,1979,21,1,35,0,3300,2500,2,0,0,85,0,20000,-8000
 28,1983,21,2,35,0,5390,3500,2,0,0,85,35,40000,-16000

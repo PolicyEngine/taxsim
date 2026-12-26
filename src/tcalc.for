@@ -35,7 +35,9 @@ c Idaho uses the year passed to statax, even with option 21.
      &   (lawst.eq.1979.and.in(lawyr,1979,1986)).or.
      &   (lawst.eq.1987.and.(lawyr.le.1978.or.lawyr.eq.1987)).or.
      &   (lawst.eq.1988.and.in(lawyr,1987,1990)))
-      if(int(extnd(21)).gt.1) lawst=int(extnd(21))
+c Match the year passed to mntax even with option 21.
+      if(int(extnd(21)).gt.1.and.abs(d(6)).ne.24d0)
+     &   lawst=int(extnd(21))
       call priorrebate(d,lawst,paid)
 
 c Option 49 can exclude a federal input. Slot 4 must still

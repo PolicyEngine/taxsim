@@ -270,7 +270,9 @@ c limit. As in sstax, d(17) includes the spouse's d(216).
 c Line 9 includes Schedule D losses up to the line 21 limit.
 c Floor the sum only on line 14. Schedule E c(8) already reflects
 c Form 8582, but Form 461 line 16 is a separate AGI adjustment.
-      shared=d(12)+d(14)+d(23)+c(6)+c(8)
+c Lines 8 and 10 are alimony and other income: count positive
+c nonprop. A negative one can be an adjustment, not a loss.
+      shared=d(12)+d(14)+d(23)+c(6)+c(8)+max(0d0,d(21))
 c IT-511 Schedule 1 retains section 461(l) before CARES.
 c The low-income credit still uses federal AGI.
       excess=c(226)

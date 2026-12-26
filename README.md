@@ -227,7 +227,10 @@ positive `nonprop` as taxable alimony and leaves negative values out.
 includes taxable alimony on line 20 and allows specified adjustments on
 line 30. The 1981–82 [Montana elderly credit](src/27mt.for) does the same,
 because its household income counts alimony "without regard to loss" (Laws of
-Montana 1981, ch. 584, sec. 1). The input cannot distinguish state tax refunds from alimony or
+Montana 1981, ch. 584, sec. 1). From 1989, Georgia's
+[retirement income exclusion](https://dor.georgia.gov/document/document/2023-it-511-individual-income-tax-booklet/download#page=39)
+counts positive `nonprop` too, since its worksheet has lines for alimony and
+other income. The input cannot distinguish state tax refunds from alimony or
 deductible IRA contributions from excluded net operating losses.
 
 For the [federal dependent standard deduction](doc/child-eitc-dep-229-189.md)

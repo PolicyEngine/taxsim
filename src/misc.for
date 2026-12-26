@@ -1229,8 +1229,10 @@ c age eligibility
 c Can this claimed filer only be the qualifying child of someone
 c else? IRC 32(c)(1)(B) then denies the EIC. Yes under age 19.
 c Yes too at the gross income limit for a qualifying relative
-c (152(d)). Before 2005 only children under 19 and students
-c under 24 escaped that limit. Below it we lack student and
+c (152(d)). Before 2005 parents could claim a student under 24 at
+c any income, also one with a home of his own, who can get the EIC
+c (32(c)(3)(A)(ii)). We can't see student status or the home, so
+c ages 19-23 pass then. Below the limit we lack student and
 c disability information. State routines share this test. Flate
 c turns their projected dollars into those of the return.
       implicit double precision (A-H,O-Z)
@@ -1245,6 +1247,7 @@ c turns their projected dollars into those of the return.
 c Use the return year even when a state reruns an older EIC.
       iyr=int(d(101))
       if(claimedqc.or..not.in(iyr,1991,2025)) return
+      if(iyr.lt.2005.and.d(205).lt.24d0) return
       limit=exem(iyr)
       if(iyr.ge.2018) limit=qrtest(iyr)
 c Option 49 may have restored its omitted input for the state.
@@ -1253,11 +1256,14 @@ c Option 49 may have restored its omitted input for the state.
       if(in(i49,1,255)) v(i49)=0d0
       if(i49.eq.17) v(216)=0d0
       v(12)=v(12)-eicdiv()/flate
+c Take the CSV reader's dividend marker out of taxable benefits.
+      off=agimill(iyr)/flate
+      benefit=c(79)+(fagiless(d,c,flate,off)-(c(2)-off))
 c Add taxable unemployment and benefits before adjustments.
 c Count positive gains and profits separately. TAXSIM lacks
 c gross receipts. Option 86 gives only a Schedule E total.
       gross=max(0d0,v(11))+max(0d0,v(12))+max(0d0,v(14))
-     &     +sum(max(0d0,v(18:24)))+sum(max(0d0,c(78:79)))
+     &     +sum(max(0d0,v(18:24)))+max(0d0,c(78))+max(0d0,benefit)
      &     +max(0d0,v(68))+max(0d0,v(70))+max(0d0,v(72))
      &     +max(0d0,v(224))+max(0d0,v(17)-v(216))
      &     +max(0d0,v(216))+sum(max(0d0,v(211:212)))

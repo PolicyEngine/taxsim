@@ -932,14 +932,17 @@ c Sections 601 and 614 share the joint column.
       if(law.le.1984) then
 c TSB-M-78-(10)-I and TSB-M-81(3)-I give heads the joint
 c minimum. Keep the single minimum for heads in 1977.
-          if(mst.eq.1.or.(law.eq.1977.and.mst.eq.4)) then
+          if(mst.eq.1.or.(mst.eq.4.and.
+     &       (law.eq.1977.or.int(d(3)).eq.2))) then
              stded=twn(stdr(law)*agi,stds(law),stdmax(law))              
-          else
+          elseif(mst.ge.2.and.mst.le.6) then
              stded=twn(stdr(law)*agi,stdm(law),stdmax(law))                        
              stded=stded/sep                                                       
           endif                                                                   
       else if(law.ge.1985) then                                                 
-        if(mj.eq.1.or.sep.eq.2) then
+c A separate return with a child (status 66) keeps this amount.
+        if(mj.eq.1.or.sep.eq.2.or.(law.le.1986.and.mj.eq.4.and.
+     &     int(d(3)).eq.2)) then
            stded=stds(law)                                                      
         else if(law.ge.1987.and.(mj.eq.4.or.mj.eq.7)) then
            stded=stdh(law)                                                      

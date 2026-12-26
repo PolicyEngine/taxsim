@@ -14,6 +14,7 @@
 c A one-cent wage bump magnifies tax differences by 10,000.
       double precision, parameter :: warntol=1.d-8
       logical mncyc,again
+      logical mecare,lastitem
       logical fixed,settled,schr,meschedr,isexe,agevars,depvars,ispuf,
      &        waspuf
       d(50)=0.
@@ -31,6 +32,10 @@ c brings Schedule A back. Keep the cheaper side of that cycle.
      &   lawst.ge.1978.and.lawst.le.1984
       if(mncyc) iters=22
       settled=.false.
+      mecare=.not.fixed.and.abs(d(6)).eq.20d0.and.d(64).gt.0d0
+     &   .and.lawyr.ge.1977.and.lawyr.le.1986
+      election=d(4)
+      lastitem=.false.
       twoago=0d0
 c The CSV driver adds .001 to dividends. Run the Maine Schedule R
 c worksheet with the original amount so the increment cannot cross
@@ -106,6 +111,16 @@ c rate rounding. At the limit, allow for floating-point roundoff.
           write(90,1)(d(j),j=1,210),(c(j),j=1,180)
           write(90,'(12f10.2)') st
         endif
+        if(mecare) then
+c Maine tax can lift Schedule A over the zero bracket, then
+c fall below the amount needed to itemize. If the standard
+c pass repeats, hold that election for the remaining passes.
+           if(i.ge.3.and.lastitem.and.c(26).eq.0d0.and.
+     &        d(50).eq.twoago.and.c(53).gt.c(52))
+     &        d(4)=-2d0
+           if(i.gt.1) twoago=prevded
+           lastitem=c(26).gt.0d0
+        endif
         if(mncyc.and.i.gt.1) then
            again=i.gt.2.and.abs(c(1)+c(74)-twoago).lt.warntol
            twoago=prevfed+prevstate
@@ -120,6 +135,7 @@ c rate rounding. At the limit, allow for floating-point roundoff.
         prevded=d(50)
         prevsales=sales
 10    continue
+      if(mecare) d(4)=election
 c Both candidates and the marginal rate runs share a record number.
       if(.not.fixed.and..not.settled.and.nrec.ne.lastwarn) then
         write(0,100) iters,nrec,d(100),lawyr,int(d(6))

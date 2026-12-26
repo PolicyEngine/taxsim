@@ -75,9 +75,8 @@ taxsimid,year,state,mstat,page,sage,depx,age1,pwages,swages,psemp,dividends,intr
 53,1978,25,1,40,0,0,0,20000,0,0,0,0,0,0,0,0,4000.01,0,6000,2,58,0,0,0,0,0
 # Rows 54-60: with option 49 the state can't tell what the federal
 # return left out, so main's amount stays. In rows 54 and 55 that is
-# also right if the gift counts: 1.04 T = 250, T = 240.38. Row 58 has
-# the law of 1981, and its tax is that of a return without interest:
-# 20000 - 2300 - 6000 = 11700, so 418.
+# also right if the gift counts: 1.04 T = 250, T = 240.38. In row 58
+# the interest counts once: 20500 - 2300 - 6000 = 12200, so 438.
 54,1978,25,1,40,0,0,0,20000,0,0,0,0,0,0,0,0,2000,0,6000,2,0,49,58,0,0,0
 55,1978,25,1,40,0,0,0,20000,0,0,0,0,0,0,0,0,2000,0,6000,2,0,49,58,88,1,0
 56,1978,25,1,40,0,0,0,20000,0,0,0,0,0,0,0,0,0,2000,6000,2,0,49,59,0,0,0
@@ -145,9 +144,9 @@ taxsimid,year,state,mstat,page,sage,depx,age1,pwages,swages,psemp,dividends,intr
 94,1978,25,1,40,0,0,0,19999.98,0,0,0,0,0,0,0,0,3999.99,0,6000,2,58,88,1,0,0,0
 # 95: option 49=4 keeps (150 + .04*6500)/1.04 = 394.23.
 95,1978,25,1,40,0,0,0,20000,0,0,0,0,0,0,0,0,0,0,0,2,0,49,4,0,0,0
-# Option 49=4 omits no income: 150 + .04*(20500 - 8300 - 5000) = 438.
+# Option 49=4 keeps 150 + .04*6700 = 418.
 96,1981,25,1,40,0,0,0,20000,0,0,0,500,0,0,0,0,0,0,0,2,0,79,1,49,4,0
-# The same with the law of 2025: .044*(20500 - 18300) = 96.80.
+# Option 49=4 keeps .044*1700 = 74.80.
 97,1981,25,1,40,0,0,0,20000,0,0,0,500,0,0,0,0,0,0,0,2,0,79,44,49,4,0
 # 98: dependent pension still included: 150 + .04*8200 = 478.
 98,1980,25,8,40,0,0,0,20000,0,0,0,500,0,1000,0,0,0,0,0,2,0,79,1,0,0,0

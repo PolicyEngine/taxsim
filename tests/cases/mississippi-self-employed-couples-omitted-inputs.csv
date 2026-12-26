@@ -9,12 +9,13 @@ taxsimid,year,state,mstat,page,sage,pwages,swages,psemp,intrec,pensions,gssi,sui
 5,1985,25,2,40,66,0,0,30000,0,0,10000,0,0,2,0,0,0,0,0
 # 6, 21: 8000 of the spouse's 10000 is taxed. (350 + .05*1100) + (150 + .04*3000) = 675.
 6,1985,25,2,40,40,0,0,24000,0,0,0,10000,0,2,0,0,0,0,0
-# 7-9: option 49 leaves out the pension, so the tax is that of a return without one, 435 in 1985.
-# 8 with the law of 2025: .044*(20000 - 1180 - 18300) = 22.88.
+# 7-9: keep the earlier pension subtraction under option 49.
+# 7 and 9: .05*(18820 - 8300) - 150 = 376.
+# 8: 20000 - 1180 - 1180 is below 18300, so no tax.
 7,1985,25,1,40,0,0,0,20000,0,1180,0,0,0,2,49,20,0,0,0
 8,1985,25,1,40,0,0,0,20000,0,1180,0,0,0,2,49,20,79,40,0
 9,1985,25,1,40,0,20000,0,0,0,1180,0,0,0,2,49,20,0,0,0
-# 10-11: option 49 for a mortgage that isn't there leaves the 1981 interest in. 350 + .05*(20200 - 18300) = 445, and .044*(20200 - 93 - 18300) = 79.508.
+# 10-11: option 49 keeps interest out. .05*(20000 - 8300) - 150 = 435, and .044*(20000 - 93 - 18300) = 70.71.
 10,1981,25,1,40,0,18000,0,2000,200,0,0,0,0,2,49,56,79,4,0
 11,1981,25,1,40,0,18000,0,2000,200,0,0,0,0,2,49,56,79,44,0
 # 12-13: 9000 - 6000 - 3000 leaves nothing to tax, and a cent more leaves no tax.
@@ -27,9 +28,9 @@ taxsimid,year,state,mstat,page,sage,pwages,swages,psemp,intrec,pensions,gssi,sui
 # 17: (350 + .05*44000)/1.05 = 2428.57.
 16,1985,25,1,40,0,0,0,20000,0,0,0,0,5000,2,0,0,0,0,0
 17,1989,25,1,40,0,0,0,60000,0,0,0,0,0,2,0,0,0,0,0
-# 18: option 49 leaves out the business income. 150 + .04*(20000 - 12900 - 5000) = 234.
+# 18: keep the old split with business income omitted. .03*7100 = 213.
 18,1985,25,2,40,40,0,20000,10000,0,0,0,0,0,2,49,17,0,0,0
-# 19: option 49 leaves out the unemployment pay. 350 + .05*(24000 - 12900 - 10000) = 405.
+# 19: keep the old split with unemployment omitted. 300 + .04*1100 = 344.
 19,1985,25,2,40,40,0,0,24000,0,0,0,10000,0,2,49,82,0,0,0
 # 20: as 5 with the law of 2025. .044*(30000 - 1770 - 4600 - 13500 - 10000) = 5.72.
 20,1985,25,2,40,66,0,0,30000,0,0,10000,0,0,2,79,40,0,0,0
@@ -47,7 +48,7 @@ taxsimid,year,state,mstat,page,sage,pwages,swages,psemp,intrec,pensions,gssi,sui
 # 28: two earners of 1985 and the law of 2009, which doesn't add back the federal two-earner deduction, keep the earlier result.
 # 2*(350 + .05*(22700 - 10000)) = 1970 would be right.
 28,1985,25,2,40,40,38000,24000,56000,0,0,0,0,0,2,49,17,79,24,0
-# 29: before 1990 the pension isn't income of either spouse here, even if wages leave no self-employment tax. 350 + .05*(40000 - 12900 - 10000) = 1205.
+# 29: the old split saves 50 against one earner: .05*27100 - 150 - 50 = 1155.
 29,1985,25,2,40,60,40000,0,5000,0,10000,0,0,0,2,49,17,0,0,0
-# 30: option 49 leaves out the spouse's sprofinc (215). (.05*(90000 - 9500) - 150)/1.05 = 3690.48.
+# 30: option 49 keeps the old split and excess income. (.05*(91302 - 9500) - 300)/1.05 = 3609.62.
 30,1988,25,2,40,40,60000,0,30000,0,0,0,0,0,2,49,215,0,0,20000

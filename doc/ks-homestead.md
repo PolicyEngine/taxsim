@@ -20,15 +20,17 @@ homestead calculation assume that the dependents are children.
 
 A filer claimed by someone else has no federal exemption of their own
 from 1987, and none for dependents from 2005 (IRC 152(b)(1)). The Kansas
-exemptions count the federal ones (K.S.A. 79-32,121), and so does the
-food credit from 2013 (K.S.A. 79-32,271(d)). The food refund of
-1998-2012 also counts the filer, because K.S.A. 79-3633, as amended in
-1998, defines a household as "a claimant and all other persons for whom
-a personal exemption is claimed". The K-40 booklets say something else.
-Those for 2002-2023 give such a filer 0 Kansas exemptions, so nothing
-for dependents in 2002-2004 and no food refund through 2012. The one for
-2024 gives a filer who is 55 all year one food credit of $125. TAXSIM
-follows the statutes.
+exemptions count the federal ones (K.S.A. 79-32,121). So does the food
+credit (K.S.A. 79-32,271(d) from 2015, and line E of the 2013-14 K-40).
+The food refund of 1998-2012 also counts the filer, because K.S.A.
+79-3633, as amended in 1998, defines a household as "a claimant and all
+other persons for whom a personal exemption is claimed". TAXSIM assumes
+that nobody else's refund counts the filer.
+
+The K-40 booklets say something else, and TAXSIM follows the statutes.
+The booklets for 2002-2023 give such a filer 0 Kansas exemptions, so
+nothing for dependents in 2002-2004 and no food refund through 2012. The
+one for 2024 gives a filer who is 55 all year one food credit of $125.
 
 Option 49 with value 51 omits property tax from the property refunds
 from 1998.

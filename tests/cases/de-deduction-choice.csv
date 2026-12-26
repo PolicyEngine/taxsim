@@ -1,0 +1,24 @@
+taxsimid,year,state,mstat,page,sage,pwages,swages,mortgage,idtl,opt1,opt1v
+# PIT-RES line 13. Both spouses itemize $9,000 in the ratio 1:5.
+# $12,500 x .048 - 219 = $381 and $62,500 x .066 - 1016.50
+# = $3,108.50. Subtract $330 for $3,159.50. Standard leaves
+# $8,250 and $66,750. The first $192.75 tax uses only $192.75
+# of $220, leaving $3,389 - $110 = $3,279 in the other column.
+# Each extra dollar saves (.048 + 5 x .066)/6 = $.063.
+# At $8,500 add $31.50. Joint tax at $9,000 is $3,603.50.
+1,2023,8,2,65,40,14000,70000,9000,2,0,0
+2,2023,8,2,65,40,14000,70000,9000.01,2,0,0
+3,2023,8,2,65,40,14000,70000,8500,2,0,0
+# Standard gives $21,250 x .052 - 299 plus $19,750 x .048 - 219
+# less $330 = $1,205. At $9,000 the 27:23 split gives $22,140
+# and $18,860, costing $1,208.56. A cent cannot close that gap.
+4,2023,8,2,65,40,27000,23000,9000,2,0,0
+5,2023,8,2,65,40,27000,23000,9000.01,2,0,0
+# Option 88 uses the $12,525 midpoint and $62,500 schedule.
+# Round $382.20 and $3,108.50 separately. $382 + $3,109 - $330
+# = $3,161. Reverse the second couple in 2025.
+6,2024,8,2,65,40,14000,70000,9000,2,88,1
+7,2025,8,2,40,65,23000,27000,9000.01,2,0,0
+# In 1999 split $6,500 in sixths. $12,916.67 and $64,583.33
+# give $444.67 + $3,468.83 - $300 = $3,613.50.
+8,1999,8,2,65,40,14000,70000,6500,2,0,0

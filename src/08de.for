@@ -81,7 +81,7 @@ c salt seems confused
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       common/xcom/x(55)
       common/comexe/isexe,agevars,depvars,ispuf
-      logical form,isexe,agevars,depvars,ispuf
+      logical itemize,form,isexe,agevars,depvars,ispuf
       
        namelist/de08/agi,agih,agiw,agip,agin,agit,agis,
      & x1t,x1s,x5,x7,x8t,x8s
@@ -195,37 +195,56 @@ c by each spouse's share of positive Delaware income.
       agiw=max(0d0,agis-.5d0*off)
       sepcaft=0d0
       if(mst.eq.2) then
-         if(xitded.gt.stded.and.agih+agiw.gt.0d0) then
-            deduch=xitded*agih/(agih+agiw)
-            deducw=xitded*agiw/(agih+agiw)
-         else
-            deduch=3250
-            deducw=3250
-            if(d(205).ge.65) deduch=deduch+2500
-            if(d(206).ge.65) deducw=deducw+2500
-         endif
-         taxinh=max(0d0,agit-deduch)
-         taxinw=max(0d0,agis-deducw)
-         yh=taxinh
-         yw=taxinw
-         if(form) then
-            yh=wdollar(max(0d0,taxinh-.5d0*off),d)
-            yw=wdollar(max(0d0,taxinw-.5d0*off),d)
-         endif
-         call delook(d,law,form,yh,stath,rth)
-         call delook(d,law,form,yw,statw,rtw)
-         call desep(yh,yw,stath,statw,numt*pcr,nums*pcr,
-     &              numd,pcr,care,sepcaft,sepcare)
-         if(sepcaft.lt.statax) then
-            agi=agit+agis
-            taxinc=taxinh+taxinw
-            taxbc=stath+statw
-            statax=sepcaft
-            chcr=sepcare
-            gcred=taxbc-statax-chcr
+c Try both common methods after credits. On ties keep the
+c previous choice. Without positive income there is no split.
+         itemize=xitded.gt.stded.and.agih+agiw.gt.0d0
+         bestsep=1d20
+         do method=1,2
+            if(method.eq.2.and.agih+agiw.le.0d0) exit
+            if(itemize) then
+               dh=xitded*agih/(agih+agiw)
+               dw=xitded*agiw/(agih+agiw)
+            else
+               dh=3250
+               dw=3250
+               if(d(205).ge.65) dh=dh+2500
+               if(d(206).ge.65) dw=dw+2500
+            endif
+            baseh=max(0d0,agit-dh)
+            basew=max(0d0,agis-dw)
+            yh=baseh
+            yw=basew
+            if(form) then
+               yh=wdollar(max(0d0,baseh-.5d0*off),d)
+               yw=wdollar(max(0d0,basew-.5d0*off),d)
+            endif
+            call delook(d,law,form,yh,dueh,rth)
+            call delook(d,law,form,yw,duew,rtw)
+            call desep(yh,yw,dueh,duew,numt*pcr,nums*pcr,
+     &                 numd,pcr,care,stats,sepcare)
+c Keep the winning columns for the detailed report.
+            if(stats.lt.bestsep) then
+               bestsep=stats
+               taxinh=baseh
+               taxinw=basew
+               stath=dueh
+               statw=duew
+               deduch=dh
+               deducw=dw
+               sepcaft=stats
+            endif
+            if(stats.lt.statax) then
+               agi=agit+agis
+               taxinc=taxinh+taxinw
+               taxbc=stath+statw
+               statax=stats
+               chcr=sepcare
+               gcred=taxbc-statax-chcr
 c Report the higher of the two elected brackets in either order.
-            rt=max(rth,rtw)
-         endif
+               rt=max(rth,rtw)
+            endif
+            itemize=.not.itemize
+         enddo
       endif
 c Line 34 compares refundable and nonrefundable EITC.
       eicref=.045d0*c(59)

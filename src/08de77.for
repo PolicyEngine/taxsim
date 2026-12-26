@@ -6,7 +6,7 @@ c energy efficiency rebate (d(38)) should probably be ignored.
       parameter(last=2024,las=1)
       integer sep                                                               
       logical in,mfs,sepcmb
-      logical form,isexe,agevars,depvars,ispuf
+      logical itemize,form,isexe,agevars,depvars,ispuf
       common/comexe/isexe,agevars,depvars,ispuf
       common/mrhc/mrh
       common/xcom/xa(55)
@@ -213,7 +213,7 @@ c Section 1108(b). The age addition began in 1987 (66 ch. 93).
       if(tage.ge.65d0) stdedh=stdedh+stdx
       if(sage.ge.65d0) stdedw=stdedw+stdx
 c Before 1988, the two limits can sum to less than the joint
-c deduction. Use their sum for the separate itemization test.
+c deduction. Report their sum when separate filing wins.
       stdsep=stdedh+stdedw
 c Itemized deductions. 2020 PIT-RSA line 11 excludes gifts
 c already on Form 1040 line 10b, which is c(235).
@@ -290,61 +290,18 @@ c since 1996 only personal exemption credit exists, no exemptions
       endif           
 
       taxinc = max(0.0d0,agi-deduc-exemp) 
-      if(mst.eq.2.and.agi.gt.0) then
-c Prorate itemized expenses on the same positive income basis
-c in both columns. A spouse with a loss gets no deduction.
-         agih=max(0d0,agit-.5d0*off)
-         agiw=max(0d0,agis-.5d0*off)
-         if(xitded.gt.stdsep.and.agih+agiw.gt.0d0) then
-            deduch=xitded*agih/(agih+agiw)
-            deducw=xitded*agiw/(agih+agiw)
-         else
-            deduch=stdedh
-            deducw=stdedw
-         endif
-         taxinh=max(0.d0,agit-deduch-.5d0*exemp-exgap)
-         taxinw=max(0.d0,agis-deducw-.5d0*exemp+exgap)
-      endif
-c Taxable income in whole dollars, each column by itself
       yj=taxinc
-      yh=taxinh
-      yw=taxinw
-      if(form) then
-         yj=wdollar(max(0d0,taxinc-off),d)
-         yh=wdollar(max(0d0,taxinh-.5d0*off),d)
-         yw=wdollar(max(0d0,taxinw-.5d0*off),d)
-      endif
-      stath=1d20
-      statw=1d20
-      if(law.le.1996) then                                                      
-          call look(tab,taxinc,17,n,statax,1.0d00,0.0d0,rt,d)                
-          if(mst.eq.2.and.agi.gt.0) then                                        
-            call look(tab,taxinh,17,n,stath,1d0,0d0,rth,d)
-            call look(tab,taxinw,17,n,statw,1d0,0d0,rtw,d)
-          endif                                                                 
-      else if(law.eq.1997.or.law.eq.1998) then                                  
-          call look(tab98,taxinc,7,n,statax,1.0d0,0.0d0,rt,d)                
-          if(mst.eq.2.and.agi.gt.0) then                                        
-            call look(tab98,taxinh,7,n,stath,1d0,0d0,rth,d)
-            call look(tab98,taxinw,7,n,statw,1d0,0d0,rtw,d)
-          endif                                                                 
-      else if(law.eq.1999) then                                                 
-           call look(tab99,taxinc,7,n,statax,1.0d0,0.0d0,rt,d)               
-           if(mst.eq.2.and.agi.gt.0) then                                       
-             call look(tab99,taxinh,7,n,stath,1d0,0d0,rth,d)
-             call look(tab99,taxinw,7,n,statw,1d0,0d0,rtw,d)
-           endif                                                                
+      if(form) yj=wdollar(max(0d0,taxinc-off),d)
+      if(law.le.1996) then
+         call look(tab,yj,17,n,statax,1d0,0d0,rt,d)
+      else if(law.le.1998) then
+         call look(tab98,yj,7,n,statax,1d0,0d0,rt,d)
+      else if(law.eq.1999) then
+         call look(tab99,yj,7,n,statax,1d0,0d0,rt,d)
       else
          call delook(d,law,form,yj,statax,rt)
-         if(mst.eq.2.and.agi.gt.0) then
-            call delook(d,law,form,yh,stath,rth)
-            call delook(d,law,form,yw,statw,rtw)
-         endif
       endif
-c combined separate (status 4) is chosen below, after the personal
-c and child care credits, which status 4 limits
       taxbc=statax
-      sepbc=stath+statw
       sepcmb=.false.
 c allocate person exemption credit
       if(law.le.1995) then
@@ -373,21 +330,70 @@ c Limit nonrefundable credits before comparing filing statuses.
       gcred=min(gcred,taxbc)
       chcr=min(care,taxbc-gcred)
       statax=taxbc-gcred-chcr
-      if(sepbc.lt.1d19) then
-         call desep(yh,yw,stath,statw,gcredt,gcreds,
-     &              int(d(8)),pcrd,care,stats,chcrs)
-         if(stats.lt.statax) then
-            sepcmb=.true.
-            agi=agit+agis
-            stded=stdsep
-            taxinc=taxinh+taxinw
-            taxbc=sepbc
-            statax=stats
-            chcr=chcrs
-            gcred=taxbc-statax-chcr
+
+      if(mst.eq.2.and.agi.gt.0) then
+c Prorate itemized expenses on the same positive income basis
+c in both columns. A spouse with a loss gets no deduction.
+         agih=max(0d0,agit-.5d0*off)
+         agiw=max(0d0,agis-.5d0*off)
+c Try both common methods after credits. On ties keep the
+c previous choice. Without positive income there is no split.
+         itemize=xitded.gt.stdsep.and.agih+agiw.gt.0d0
+         bestsep=1d20
+         do method=1,2
+            if(method.eq.2.and.agih+agiw.le.0d0) exit
+            if(itemize) then
+               deduch=xitded*agih/(agih+agiw)
+               deducw=xitded*agiw/(agih+agiw)
+            else
+               deduch=stdedh
+               deducw=stdedw
+            endif
+            baseh=max(0.d0,agit-deduch-.5d0*exemp-exgap)
+            basew=max(0.d0,agis-deducw-.5d0*exemp+exgap)
+            yh=baseh
+            yw=basew
+            if(form) then
+               yh=wdollar(max(0d0,baseh-.5d0*off),d)
+               yw=wdollar(max(0d0,basew-.5d0*off),d)
+            endif
+            if(law.le.1996) then
+               call look(tab,yh,17,n,dueh,1d0,0d0,rth,d)
+               call look(tab,yw,17,n,duew,1d0,0d0,rtw,d)
+            else if(law.le.1998) then
+               call look(tab98,yh,7,n,dueh,1d0,0d0,rth,d)
+               call look(tab98,yw,7,n,duew,1d0,0d0,rtw,d)
+            else if(law.eq.1999) then
+               call look(tab99,yh,7,n,dueh,1d0,0d0,rth,d)
+               call look(tab99,yw,7,n,duew,1d0,0d0,rtw,d)
+            else
+               call delook(d,law,form,yh,dueh,rth)
+               call delook(d,law,form,yw,duew,rtw)
+            endif
+            call desep(yh,yw,dueh,duew,gcredt,gcreds,
+     &                 int(d(8)),pcrd,care,stats,chcrs)
+c Keep the winning columns for the detailed report.
+            if(stats.lt.bestsep) then
+               bestsep=stats
+               taxinh=baseh
+               taxinw=basew
+               stath=dueh
+               statw=duew
+            endif
+            if(stats.lt.statax) then
+               sepcmb=.true.
+               agi=agit+agis
+               stded=stdsep
+               taxinc=taxinh+taxinw
+               taxbc=stath+statw
+               statax=stats
+               chcr=chcrs
+               gcred=taxbc-statax-chcr
 c Report the higher bracket only if separate filing wins.
-            rt=max(rth,rtw)
-         endif
+               rt=max(rth,rtw)
+            endif
+            itemize=.not.itemize
+         enddo
       endif
 
 c since 2006, EITC - non-refundable                                             

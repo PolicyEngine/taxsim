@@ -23,8 +23,8 @@ taxsimid,year,state,mstat,page,sage,pwages,swages,intrec,pensions,mortgage,idtl
 15,2023,8,2,40,64,70000,1000,0,21500,16000,2
 16,2025,8,2,64,40,1000,70000,0,21500,16000,2
 17,2025,8,2,40,64,70000,1000,0,21500,16000,2
-# At $9,000 use each spouse's standard deduction. Above it
-# prorate the itemized deduction. Count the age addition once.
+# At $9,000 a 70:30 split gives $63,700 and $27,300 taxable.
+# $3,187.70 + $1,128.65 - $330 = $3,986.35, below standard.
 18,2023,8,2,65,40,70000,30000,0,0,9000,2
 19,2023,8,2,65,40,70000,30000,0,0,9100,2
 # Preserve negative AGI in the older routine as well.

@@ -553,6 +553,7 @@ c nlaw restores omitted items. Keep them out of splitagi and a
 c pension out of the pension exemption too.
       i49=int(extnd(49))
       if(i49.eq.20) work(20)=0d0
+      if(i49.eq.11) work(85:86)=0d0
       if(in(iyear,1999,2025)) then
          if(i49.eq.17.or.(i49.ge.211.and.i49.le.216))
      &      work(i49)=0d0

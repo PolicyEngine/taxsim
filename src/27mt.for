@@ -11,7 +11,7 @@ c This is income before the adjustments that federal AGI is after.
      &      +max(0d0,d(211))+max(0d0,d(212))
      &      +max(0d0,d(214))+max(0d0,d(215))
      &      +max(0d0,d(213))+max(0d0,d(79))+max(0d0,d(21))
-     &      +max(0d0,d(68)+d(70))
+     &      +max(0d0,d(68))+max(0d0,d(70))
       if(law.ge.1983) hhmont=hhmont+d(91)
       end
 

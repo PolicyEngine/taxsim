@@ -1,0 +1,1 @@
+Delaware, 1977–84: TAXSIM generally understated tax for people aged 60 or older by excluding up to $12,500 of pensions and investment income. Each person can now exclude up to $2,000 of pensions alone. When only one spouse is 60 or older, the pension and its exclusion now go in the same column.

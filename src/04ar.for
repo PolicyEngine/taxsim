@@ -805,8 +805,9 @@ c The low income table is closed to users of the $6,000 exemption.
          tlitt=1d20
       else
 c Income from all sources must fall within the table, taxed or
-c not (Ark. Code 26-51-301(g)). Look it up to find the end.
-         total=agi+d(91)+d(26)+d(124)+d(62)+c(14)
+c not (Ark. Code 26-51-301(g)). That includes transfers, such as
+c workers' compensation. Look it up to find the end.
+         total=agi+d(91)+d(26)+d(124)+d(62)+c(14)+max(0d0,d(41))
          if(law.eq.2021) total=total+d(82)
          if(c(6).gt.0) total=total+max(0d0,d(68)+d(70)-capgn)
          call taxlow(total,d,law,tltop,tol,bump)

@@ -116,8 +116,7 @@ c Maine tax can lift Schedule A over the zero bracket, then
 c fall below the amount needed to itemize. If the standard
 c pass repeats, hold that election for the remaining passes.
            if(i.ge.3.and.lastitem.and.c(26).eq.0d0.and.
-     &        d(50).eq.twoago.and.c(53).gt.c(52))
-     &        d(4)=-2d0
+     &        d(50).eq.twoago) d(4)=-2d0
            if(i.gt.1) twoago=prevded
            lastitem=c(26).gt.0d0
         endif

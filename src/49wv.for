@@ -417,10 +417,14 @@ c rounds once, with an allowance for a half dollar held short.
       endif
 c Section 11-21-10(c) counts compensation and net SE earnings.
 c Use federal EIC earnings before eligibility, excluding nonprop.
-      if(law.ge.1997.and.exclagi.le.10000.d0/sep) then
+      if(law.ge.1996.and.exclagi.le.10000.d0/sep) then
          earned=c(255)
          if(d(101).lt.1987d0) earned=c(37)
-         taxinc=max(0d0,taxinc-min(10000d0/sep,earned))
+         earned=min(10000d0/sep,earned)
+c 1996 SB 17, 11-21-10(a): half cap, receipts after June 30.
+c Without receipt dates assume earnings spread evenly.
+         if(law.eq.1996) earned=max(0d0,earned)/2
+         taxinc=max(0d0,taxinc-earned)
       endif
 c State Tax Calculation                                                         
       taxy = taxinc                                                             

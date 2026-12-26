@@ -1,0 +1,1 @@
+Arkansas joint filers with at least two dependents in 2022 and 2023 could pay too much because the low-income table started too early or ended too soon. Use the corrected limits and compare tax after credits.

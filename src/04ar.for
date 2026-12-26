@@ -281,9 +281,9 @@ c should replace start with 2nd value.
      1 13054,15700,27,209, 18560,22600,62,438, 22125,26000, 86,746,
      j 22015,26100,70,486, 22015,26100,70,486, 26496,32200,100,945,
      2 13446,16000,26,201, 19117,23200,62,448, 22789,26600, 86,557,
-     j 22675,26700,71,487, 22675,26700,71,487, 22291,33100,102,769,
+     j 22675,26700,71,487, 22675,26700,71,487, 27291,33100,102,769,
      3 13849,16500,27,209, 19691,23900,64,458, 23472,27400, 89,574,
-     j 23356,27500,72,499, 23356,27500,72,499, 28110,24100,105,775,
+     j 23356,27500,72,499, 23356,27500,72,499, 28110,34100,105,775,
      4 14265,17000,27,216, 20282,24600,65,469, 24176,28200, 92,588,
      j 24057,28201,75,511, 24057,28201,75,511, 28935,35100,108,765,
      5 14701,17500,33,222, 20820,25300,67,481, 24818,29000, 94,603,
@@ -310,7 +310,41 @@ c Compare nominal cents at both edges, even in projected years.
 c Keep unrounded AGI for the continuous calculation.
       whole=wcent(agi-bump,d)
 
-      if((int(extnd(88))).eq.0) then
+c AR1000F p. 30. Estimate dollar taxes between the first and
+c last rows. Smooth between row centers unless using option 88.
+      if(itx.eq.2.and.idep.eq.3.and.
+     &   (law.eq.2022.or.law.eq.2023)) then
+         row=agi-bump
+         if(extnd(88).ge.1d0) row=wdollar(row,d)
+         tlitt=0d0
+         if(whole.gt.finish) then
+            tlitt=1d20
+         elseif(merge(row,whole,extnd(88).ge.1d0).gt.start) then
+            first=100d0*ceiling(start/100d0)
+            rate=(ftax-stax)/(finish-first)
+c The 2023 row ending at $31,000 is $412. Use it as an
+c interior anchor, including both sides of its midpoint.
+            if(law.eq.2023) then
+               center=merge(row,row+50d0,extnd(88).ge.1d0)
+               if(center.le.31000d0) then
+                  rate=(412d0-stax)/(31000d0-first)
+               else
+                  first=31000d0
+                  stax=412d0
+                  rate=(ftax-stax)/(finish-first)
+               endif
+            endif
+            edge=100d0*ceiling(row/100d0)
+            tlitt=anint(stax+rate*(edge-first))
+            if(extnd(88).lt.1d0) then
+               pos=min(finish,max(first,row+50d0))
+               edge=100d0*aint(pos/100d0)
+               base=anint(stax+rate*(edge-first))
+               above=anint(stax+rate*(edge+100-first))
+               tlitt=base+(above-base)*(pos-edge)/100
+            endif
+         endif
+      elseif((int(extnd(88))).eq.0) then
           tlitt=agi*(ftax/finish)
 c the low income table stops at finish, as in the opt1=30 branch
           if(whole.gt.wcent(finish,d)) tlitt=1d20
@@ -487,7 +521,7 @@ c https://www.arkansasonline.com/news/2021/jun/22/arkansas-individual-income-tax
       implicit double precision(a-h,o-z)
       parameter(last=2025)
       logical spec65,in,relief,isexe,agevars,depvars,ispuf,usetab
-      logical uisplit,halves
+      logical uisplit,halves,jlow
       common/uisplitc/uisplit
       common/xcom/x(55)
       common/comexe/isexe,agevars,depvars,ispuf
@@ -757,11 +791,12 @@ c Keep the schedule rate on actual income for v41.
          call arbracket(tab(:,:,law),n,taxinc,basej,d,taxreg,rt)
       endif
       if(usetab) taxreg=artable(tab(:,:,law),n,law,basej,taxtol)
+      jlow=relief.and.mst.eq.2.and.d(8).ge.2
       if(d(2).eq.6) then
 c The low-income tables have no separate-return column: "Married
 c couples must file a joint return (Filing Status 2) to qualify".
          tlitt=taxreg
-      elseif(penexc.gt.0d0.and..not.halves) then
+      elseif(penexc.gt.0d0.and.(jlow.or..not.halves)) then
 c The low income table is closed to users of the $6,000 exemption.
          tlitt=1d20
       else
@@ -778,7 +813,7 @@ c not (Ark. Code 26-51-301(g)). Look it up to find the end.
             call taxlow(agi,d,law,tlitt,tol,bump)
          endif
 c The joint tables for 2021 end in 999.d9, the others in 1d20.
-         if(tltop.gt.1d10.and..not.halves) tlitt=1d20
+         if(tltop.gt.1d10.and.(jlow.or..not.halves)) tlitt=1d20
       endif
       if(tlitt.lt.taxreg) then
            taxbc=tlitt
@@ -863,6 +898,19 @@ c d(205) and d(206) are the ages. The credit is the other spouse's.
          spec65crd=0d0
       endif 
       credit=chcr+pecrd
+c Joint with two or more dependents, AR1000F line 28.
+c Compare both income-based credits before common credits.
+c The low table takes no deduction.
+      if(jlow.and.tlitt.lt.1d10) then
+         flow=arrelief(agi-bump,m,law,taxtol)
+         alow=m*atcqif(agi,agi-bump,law)
+         taxbc=taxreg
+         if(tlitt-flow-alow.lt.taxreg-fcrdj-atcqi) then
+            taxbc=tlitt
+            fcrdj=flow
+            atcqi=alow
+         endif
+      endif
       taxbc1=taxbc-credit-atcqi-fcrdj
       taxcmb1=taxcmb-credit-atcqih-atcqiw-fcrdh-fcrdw
       statax=max(0d0,min(taxbc1,taxcmb1))

@@ -22,7 +22,7 @@ c All updates from instructions
       dimension tab20(2,4),tab21(2,4),tab22(2,3),tab23(2,2,2023:2024)                                
       dimension tab25(2,2,2025:last)
       integer sep                                                               
-      logical in,fix,overcent,adjust,repair,sefix
+      logical in,fix,overcent,adjust,repair,sefix,share,seleft
       data aif92/                                                               
      &        1.0d0,  1.0525d0, 1.0845d0, 1.118d0 , 1.147d0 , 1.1795d0,         
      &      1.212d0,  1.2450d0, 1.2660d0, 1.2895d0, 1.3295d0, 1.3730d0,         
@@ -80,6 +80,7 @@ c early years. Dependents get no standard deduction through 1979 and
 c no pension exclusion through 1993. There one fault can offset
 c another, except that the law of 1981 counted too much interest.
       fix=repair.and.(law.gt.1978.or.int(saved49).eq.0)
+      if(seleft(d,c,law)) fix=.false.
       if(law.le.1983.and.law.ne.iyr.and.max(x(21),x(35)+x(36))
      &   .gt.0d0) fix=.false.
       if(law.ne.1981) then
@@ -264,7 +265,10 @@ c As in splitagi, 2011 and 2012 have their own amounts.
          d82=d(82)
          d180=d(180)
          c79=c(79)
-         if(adjust.or.sefix) then
+         share=adjust.or.sefix
+         if(law.gt.1978.and.int(saved49).eq.17)
+     &      share=.not.seleft(d,c,law)
+         if(share) then
 c Share out only the pension, benefits and unemployment pay in agi.
             if(law.ge.1984) c(79)=0d0
             d(20)=0d0
@@ -343,13 +347,17 @@ c Keep half cents through the split, then round each output once.
       common/calc/st(25)
       common/msoption/saved49
       dimension corrected(25),without(255)
-      logical in,overcent
+      logical in,overcent,seleft
 c Leave out here what option 49 left out of the federal return.
 c The gift limit of 1977-78 still takes the whole input.
       d=input
       i=0
       if(law.gt.1978) i=int(saved49)
+      if(seleft(d,c,law)) i=0
       if(in(i,11,99)) d(i)=0d0
+c The other business inputs also move income between the spouses.
+      if(int(d(101)).lt.1990.and.law.le.2016.and.
+     &   (in(i,211,212).or.in(i,214,215))) d(i)=0d0
       if(i.eq.11) d(85:86)=0d0
       if(i.eq.17) d(216)=0d0
       if(i.eq.82) d(180)=0d0
@@ -378,6 +386,24 @@ c is closer if Mississippi did not allow that deduction.
       endif
       return
       end
+      logical function seleft(d,c,law)
+c Option 49 can leave out business income (17) but not a deduction
+c that comes with it: half of the self-employment tax from federal
+c year 1990 or Mississippi law of 2017, or the two-earner deduction
+c of 1982-86 that Mississippi adds back only in those years. Then
+c Mississippi keeps the business income when it splits the income.
+      implicit double precision(a-h,o-z)
+      dimension d(255),c(255)
+      common/msoption/saved49
+      common/mtrstep/fdiff,mtr
+      logical in,overcent
+      iyr=int(d(101))
+      seleft=iyr.ge.1990.or.law.ge.2017
+      if(in(iyr,1982,1986).and..not.in(law,1982,1986))
+     &   seleft=seleft.or.overcent(c(32)-.1d0*fdiff,0d0)
+      seleft=seleft.and.int(saved49).eq.17
+      return
+      end
       subroutine mstax22(d,c,statax,law)          
 c 2024 rates https://www.dor.ms.gov/individual/tax-rates
       implicit double precision (A-H,O-Z)                                       
@@ -388,6 +414,7 @@ c 2024 rates https://www.dor.ms.gov/individual/tax-rates
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       common/mrhc/mrh
+      common/msoption/saved49
       common/mtrstep/fdiff,mtr
       common/times/zitem,ptax,txrate,h                                          
       namelist/ms25cmb/agih,agiw,taxyh,taxyw,taxh,taxw,
@@ -397,7 +424,7 @@ c All updates from instructions
       dimension tab22(2,3),tab23(2,2,2023:2024)                                
       dimension tab25(2,2,2025:last)
       integer sep                                                               
-      logical in,overcent,sefix
+      logical in,overcent,sefix,left,seleft
     
 
       data tab22/  5000.0d0, 0.0d0, 10000.d0, 4.0d0, 1.e20, 5.0d0/              
@@ -415,8 +442,9 @@ c AGI
 c Form 80-105 takes the full current loss (Notice 80-19-001).
       agi=c(2)-c(226)+divexc(d,c,law)-d(22)-d(20)-d(72)-c(79)
       iyr=int(d(101))
+      left=seleft(d,c,law)
 c In 1981 federal AGI left out interest and dividends together.
-      if(iyr.eq.1981) agi=agi+d(14)-eicdiv()/stflate(d)
+      if(iyr.eq.1981.and..not.left) agi=agi+d(14)-eicdiv()/stflate(d)
 c Mississippi allows half even if federal AGI predates 164(f).
 c Leave the offsetting two-earner deduction unresolved.
       sefix=iyr.lt.1990.and.c(175).gt.0d0
@@ -424,7 +452,7 @@ c Leave the offsetting two-earner deduction unresolved.
      &   sefix=.false.
       if(sefix) then
          agi=agi-.5d0*c(175)
-         if(iyr.ne.1981) agi=agi-eicdiv()/stflate(d)
+         if(iyr.ne.1981.or.left) agi=agi-eicdiv()/stflate(d)
       endif
 c Option 79 can pair 2020's line 10b gift with a later state year.
       agi=agi+c(235)
@@ -437,13 +465,13 @@ c Option 79 can pair a 2011-12 federal return with the 50% limit.
 c A 1981 federal return taxes only part of unemployment pay.
       d82=d(82)
       d180=d(180)
-      if((iyr.eq.1981.or.sefix).and.d82.gt.0d0) then
+      if((iyr.eq.1981.or.sefix).and..not.left.and.d82.gt.0d0) then
          d(82)=c(78)
          d(180)=d180*c(78)/d82
       endif
 c Taxable benefits aren't in agi either.
       c79=c(79)
-      if(sefix) c(79)=0d0
+      if(sefix.and..not.left) c(79)=0d0
       call splitagi(agi,0d0,0d0,d,c,agih,agiw)
       c(79)=c79
       d(20)=d20

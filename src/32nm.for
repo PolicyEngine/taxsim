@@ -760,12 +760,16 @@ c NM cdcc: child day care credit only since 1981
       if(law.ge.1981) then
          if(total.le.chlim(law)+64d0*spacing(chlim(law))) then
             iselig = 0
-            earnh = c(205)
             if(mst.eq.2) then
-               earns = c(206)
-               if(earnh.gt.0.d0.and.earns.gt.0.d0) iselig = 1
+c PIT-RC (2020 RC-8) counts self-employment even at a loss.
+c Slot 17 combines both spouses, 216 holds the spouse alone.
+c Test each business before Schedule SE nets and floors profit.
+               if((d(85).gt.0d0.or.d(17).ne.d(216).or.
+     &             any(d(211:212).ne.0d0)).and.
+     &            (d(86).gt.0d0.or.d(216).ne.0d0.or.
+     &             any(d(214:215).ne.0d0))) iselig = 1
             else
-               if(earnh.gt.0.d0) iselig = 1
+               if(c(205).gt.0.d0) iselig = 1
             endif
 c nlaw restores expenses omitted by option 49 before state tax.
             if(iselig.eq.1.and.int(extnd(49)).ne.64) then

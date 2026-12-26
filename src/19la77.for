@@ -98,8 +98,7 @@ c Louisiana combines standard deduction and exemptions
       mst=int(d(2))                                                          
 c IT-540 boxes 2 and 5 share the joint table and allowance.
       if(law.ge.2003.and.mst.eq.4) mst=mstsurv(mst)
-c From 2005 a claimed filer has no dependents (IRC 152(b)(1)), but
-c the tax still counts any that are given.
+c From 2005 a claimed filer has no dependents (IRC 152(b)(1)).
       own=d(105).le.0d0.or.iyr.lt.2005.or.d(8).le.0d0
       sep = 1                                                                   
       if(mst.eq.3.or.mst.eq.6) sep = 2                                          
@@ -250,6 +249,8 @@ c lowest bracket. From 1983 the HOH tables price it above.
       if(law.le.1982.or.mst.eq.1.or.sep.eq.2.or.
      &   mst.eq.2.or.mst.eq.5) then
          units=d(8)
+c IT-540 line 6C lists the dependents claimed on the federal return.
+         if(.not.own.and.int(extnd(49)).ne.105) units=0d0
          if(law.ge.1980) units=units+d(9)+d(10)
 c From 2003 the 2% bracket holds eight units, or 16 on a joint
 c return. The rest comes off the 4% bracket (IT-540B, line G).

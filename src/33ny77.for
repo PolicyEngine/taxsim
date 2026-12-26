@@ -1716,6 +1716,8 @@ c The table jumps at multiples of $5,000, which end their bands.
          endif
          chcr=min(chcrmax,chcrmin)*frac*chr
          if(sep.eq.2) chcr=0
+c IT-216 follows eligibility for the federal credit.
+         if(d(105).gt.0d0.and.int(extnd(49)).ne.105) chcr=0
       endif           
       if(law.eq.1977.or.law.ge.1996) then                                       
          statax = statax - chcr                                                 
@@ -1874,6 +1876,9 @@ c IT-213 line 4 includes age 17 in 2021. Line 5 still excludes
 c ages under 4 and over 16 when individual ages are available.
       nfed = nfedctc(d)
       numctc = min(nfed,numlt(17,d))-numlt(4,d)
+c IT-213: the child is claimed as a dependent on the federal return.
+      if(d(105).gt.0d0.and.
+     &   int(extnd(49)).ne.105) numctc=0
       eschcr = 0.d0
       cphase = 110000.d0/sep                                                    
       if(mst.eq.1.or.mst.eq.4.or.mst.eq.7) cphase = 75000.d0                    
@@ -2036,8 +2041,8 @@ c Additional Empire State Tax Credit for 2023 https://www.nysenate.gov/legislati
 c Family Tax Relief Credit-refundable-with a dependent under 17 y.o.            
       famref = 0.                                                               
       if((law.ge.2015..and.law.le.2016).and.statax.ge.0.d0.and.                 
-     &(agix.ge.40000d0.and.agix.le.300000d0).and.ndeplt(17,d).gt.0)
-     & then
+     &(agix.ge.40000d0.and.agix.le.300000d0).and.ndeplt(17,d).gt.0
+     &.and.(d(105).le.0d0.or.int(extnd(49)).eq.105)) then
          famref = 350.d0                                                        
          statax = statax - famref                                               
       endif

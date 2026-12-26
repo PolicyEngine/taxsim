@@ -17,8 +17,8 @@ taxsimid,year,state,mstat,page,sage,pwages,pensions,gssi,nonprop,ltcg,proptax,id
 7,2012,26,6,70,0,12000,6000,0,573,0,1100,2
 # 8: 2005, single: 14000 of pension and 3000 of alimony. siitax -524.93.
 8,2005,26,1,70,0,0,14000,0,3000,0,700,2
-# 9: 2010, joint: taxable benefits count once. siitax -615.62.
-9,2010,26,2,70,68,0,16000,9000,1500,0,1000,2
+# 9: 2012, joint: taxable benefits count once. siitax -615.62.
+9,2012,26,2,70,68,0,16000,9000,1500,0,1000,2
 # 10: 2016: a capital loss is added back. siitax -711.48.
 10,2016,26,1,70,0,0,19000,0,0,-2500,900,2
 # 11: 1998 stays as it was. siitax -344.58.

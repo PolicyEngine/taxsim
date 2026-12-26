@@ -409,11 +409,11 @@ c Round Schedule SE cents only after removing the dividend marker.
       exclagi=ftcagi
       if(law.lt.2008) exclagi=cleanfagi(d,c)
 c The booklets round every entry to whole dollars, so option 88
-c rounds once, with an allowance for a half dollar held short.
+c rounds once. Exactly half a dollar or half a cent rounds up.
       if(int(extnd(88)).ge.1) then
-         exclagi=dnint(exclagi+8d0*spacing(exclagi))
+         exclagi=wdollar(exclagi,d)
       else
-         exclagi=dnint(100d0*exclagi)/100d0
+         exclagi=wcent(exclagi,d)
       endif
 c Section 11-21-10(c) counts compensation and net SE earnings.
 c Use federal EIC earnings before eligibility, excluding nonprop.

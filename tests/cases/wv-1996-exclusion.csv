@@ -28,3 +28,10 @@ taxsimid,year,state,mstat,page,sage,depx,pwages,swages,psemp,intrec,nonprop,idtl
 # Select WV 1996 from 1995 (60), then WV 1995 from 1996 (180).
 16,1995,49,1,40,0,0,8000,0,0,0,0,2,79,1
 17,1996,49,1,40,0,0,8000,0,0,0,0,2,79,-1
+# 18-21: half of self-employment tax is 1412.955, so 20000 - 1412.955 - 8587.04 = 10000.005, which
+# rounds to 10000.01: over the limit. 3% x 8000.005 = 240. A cent less of income gets half: 90.
+# Separate: 5000.005 rounds to 5000.01, 3% x 3000.005 = 90. 1997: also over the limit, 240.
+18,1996,49,1,40,0,0,0,0,20000,0,-8587.04,2,0,0
+19,1996,49,1,40,0,0,0,0,20000,0,-8587.05,2,0,0
+20,1996,49,6,40,0,0,0,0,20000,0,-13587.04,2,0,0
+21,1997,49,1,40,0,0,0,0,20000,0,-8587.04,2,0,0

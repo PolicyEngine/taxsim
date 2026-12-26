@@ -1,0 +1,1 @@
+Federal 1987–2000 and 2003–2026: TAXSIM’s extra $0.001 of dividends slightly reduced the credit for filers age 65 or older and could raise their marginal rate as the credit ran out. Schedule R now excludes it and its effect on taxable Social Security, including when states use the federal credit.

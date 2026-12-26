@@ -52,3 +52,6 @@ taxsimid,year,state,mstat,page,sage,depx,age1,pwages,psemp,ssemp,scorp,rentpaid,
 # 30-31: with option 88 every line is in whole dollars: 5659.99 is 5660, less 2930 is 2730. 31: 0.25 of 15999.96 is 4000: 1070 in 2016.
 30,2024,22,1,67,0,0,0,0,30000,0,0,0,5659.99,88,1,2,0,0
 31,2016,22,1,67,0,0,0,20000,10000,0,0,15999.96,0,88,1,2,0,0
+# 32-33: wages only, income exactly at the limit: 7200 - 6700 = 500 for a couple of 2005, 6500 - 5500 = 1000 in 2013.
+32,2005,22,2,67,60,0,0,67700,0,0,0,0,7200,0,0,2,0,0
+33,2013,22,1,67,0,0,0,55700,0,0,0,0,6500,0,0,2,0,0

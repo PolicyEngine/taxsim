@@ -498,6 +498,9 @@ c  they will see it is profitable to give to education.
         contcr = min(.5*(d(58)+d(59)+d(60)),.4*statax)                 
         if(law.le.1980)contcr = min(contcr,100.0d0)                             
         if(law.ge.1981)contcr = min(contcr,250.0d0)                             
+c The input doesn't say who got a gift. Someone with the standard
+c deduction gets no credit, whatever option 51 says.
+        if(law.ge.1987.and.c(26).le.0d0) contcr=0d0
       endif                                                                     
       statax = max(0.0d0,statax-contcr-(d(38)/3.5))
       credit = credit + contcr + (d(38)/3.5)                                

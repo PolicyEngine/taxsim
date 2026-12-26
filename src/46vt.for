@@ -61,10 +61,11 @@ c 2024 estimates for ntab, erate, tab23[sjh], ssbx.
       dimension tab98(2,4), tab02s(2,5), tab02h(2,5),tab02m(2,5)                
      &,tab09s(2,5), tab09h(2,5),tab09m(2,5)                                     
      &,tab10s(2,5), tab10h(2,5),tab10m(2,5)                                     
-     &,tab18s(2,4), tab18h(2,4),tab18m(2,4)                                     
+     &,tab18s(2,4,2018:2021),tab18h(2,4,2018:2021)
+     &,tab18m(2,4,2018:2021)
      &,erate(1988:last),ssbx(3,2018:last)
       dimension aif10(2010:2017)                                                
-      dimension tab06(2,3),aif18(2018:2022)
+      dimension tab06(2,3)
       dimension tab23s(3,4),tab23j(3,4),tab23h(3,4)
       dimension tab24s(3,4),tab24j(3,4),tab24h(3,4)
       dimension tab25s(3,4),tab25j(3,4),tab25h(3,4)
@@ -76,7 +77,6 @@ c 2024 estimates for ntab, erate, tab23[sjh], ssbx.
      &rcred,refcrd,taxinh,taxinw,stath,statw
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
-      data aif18/1.0d0,1.024d0,1.043d0,1.058d0,1.0906/                                
 c erate from "earned income tax credit" on schedult in-112
       data erate/.23d0,5*.28d0,6*.25d0,18*.32d0,4*.36d0,3*.38d0,
      3 las*.38d0/                        
@@ -151,12 +151,22 @@ c This is confusing
      &            373650.d0, 8.8d0 , 1.e20 ,8.95d0/                             
       data tab10h/ 45550.d0, 3.55d0,117650.d0,6.8d0 ,190550.d0, 7.8d0,          
      &            373650.d0, 8.8d0 , 1.e20 ,8.95d0/                             
-      data tab18s/ 38700.d0, 3.35d0, 93700.d0,6.6d0 ,195450.d0, 7.6d0,          
-     &            1.e20 ,8.75d0/                                                
-      data tab18m/ 64600.d0, 3.35d0,156150.d0,6.6d0 ,237950.d0, 7.6d0,          
-     &            1.e20 ,8.75d0/                                                
-      data tab18h/ 51850.d0, 3.35d0,133850.d0,6.6d0 ,216700.d0, 7.6d0,          
-     &            1.e20 ,8.75d0/                                                
+c Published rate schedules, one line for each year from 2018 to 2021
+      data tab18s/
+     & 38700.d0,3.35d0,93700.d0,6.6d0,195450.d0,7.6d0,1.d20,8.75d0,
+     & 39600.d0,3.35d0,96000.d0,6.6d0,200200.d0,7.6d0,1.d20,8.75d0,
+     & 40350.d0,3.35d0,97800.d0,6.6d0,204000.d0,7.6d0,1.d20,8.75d0,
+     & 40950.d0,3.35d0,99200.d0,6.6d0,206950.d0,7.6d0,1.d20,8.75d0/
+      data tab18m/
+     & 64600.d0,3.35d0,156150.d0,6.6d0,237950.d0,7.6d0,1.d20,8.75d0,
+     & 66150.d0,3.35d0,159950.d0,6.6d0,243750.d0,7.6d0,1.d20,8.75d0,
+     & 67450.d0,3.35d0,163000.d0,6.6d0,248350.d0,7.6d0,1.d20,8.75d0,
+     & 68400.d0,3.35d0,165350.d0,6.6d0,251950.d0,7.6d0,1.d20,8.75d0/
+      data tab18h/
+     & 51850.d0,3.35d0,133850.d0,6.6d0,216700.d0,7.6d0,1.d20,8.75d0,
+     & 53100.d0,3.35d0,137050.d0,6.6d0,221950.d0,7.6d0,1.d20,8.75d0,
+     & 54100.d0,3.35d0,139650.d0,6.6d0,226200.d0,7.6d0,1.d20,8.75d0,
+     & 54850.d0,3.35d0,141700.d0,6.6d0,229450.d0,7.6d0,1.d20,8.75d0/
 
       data tab23s/
      s  45400d0,3.35d0,   0.00d0,  110050d00,6.60d0,1475.50d0,
@@ -277,8 +287,10 @@ c Social Security Exemption Worksheet
                phb = ssbx(1,law)                                                       
             endif
             ratio=twn((phb-agi)/1d4,0d0,1d0)
-c Nothing is exempt above the phaseout, and never less.
-            ratio=max(0d0,ceil(ratio*100d0-.5d0)/100.)
+c 32 V.S.A. 5830e exempts the exact share. The worksheet rounds it
+c to two decimals.
+            if(int(extnd(88)).eq.1)
+     &         ratio=ceiling(ratio*100d0-.5d0)/100d0
             ssbded=ratio*c(79)
          endif                
          cgded=min(vtgain,5000d0)
@@ -334,14 +346,14 @@ c Nothing is exempt above the phaseout, and never less.
           call look(tab10m,taxy,5,n,statx,aif10(law),0.0d0,rt,d)             
           statax = statx/sep                                                    
         endif                                                                   
-      else if(in(law,2018,2022)) then                                                 
+      else if(in(law,2018,2021)) then
         if(mst.eq.1) then                                                       
-          call look(tab18s,taxinc,4,n,statax,aif18(law),0.0d0,rt,d)          
+          call look(tab18s(1,1,law),taxinc,4,n,statax,1.0d0,0.0d0,rt,d)
         else if(mst.eq.4.or.mst.eq.7) then                                      
-          call look(tab18h,taxinc,4,n,statax,aif18(law),0.0d0,rt,d)          
+          call look(tab18h(1,1,law),taxinc,4,n,statax,1.0d0,0.0d0,rt,d)
         else                                                                    
           taxy = taxinc*sep                                                     
-          call look(tab18m,taxy,4,n,statx,aif18(law),0.0d0,rt,d)             
+          call look(tab18m(1,1,law),taxy,4,n,statx,1.0d0,0.0d0,rt,d)
           statax = statx/sep                                                    
         endif                                                                   
       elseif(law.eq.2023) then
@@ -672,8 +684,7 @@ c only for Child care credit comparasing to have the amount in /calc/
       parameter(last=2025)
       logical in
       dimension d(255),c(255)              
-      dimension tab18s(2,4), tab18h(2,4),tab18m(2,4)
-      dimension aif18(2022:2022)
+      dimension tab22s(2,4), tab22h(2,4),tab22m(2,4)
       dimension tab23s(3,4),tab23j(3,4),tab23h(3,4)
       dimension tab24s(3,4),tab24j(3,4),tab24h(3,4)
       dimension tab25s(3,4),tab25j(3,4),tab25h(3,4)
@@ -691,19 +702,19 @@ c Retirement Income Exemption Worksheet page 16 in 202 instructions
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       namelist/vt46/ ratio,bhb,ssbded,
      & x4,x8,x9,x10,x11,x12,x15,x18,x19,x20,x21,cgded,agi,taxinc
-      data aif18/1.0906/                                
 
 c Social Security Exemption Worksheet phaseoutstarts (m/s)/phaseoutrange                                             
 c https://tax.vermont.gov/individuals/income-tax-returns/social-security-exemption
 c "social security exemption worksheet"  form IN111 instructions
 c This is confusing 
 
-      data tab18s/ 38700.d0, 3.35d0, 93700.d0,6.6d0 ,195450.d0, 7.6d0,          
-     &            1.e20 ,8.75d0/                                                
-      data tab18m/ 64600.d0, 3.35d0,156150.d0,6.6d0 ,237950.d0, 7.6d0,          
-     &            1.e20 ,8.75d0/                                                
-      data tab18h/ 51850.d0, 3.35d0,133850.d0,6.6d0 ,216700.d0, 7.6d0,          
-     &            1.e20 ,8.75d0/                                                
+c Published 2022 rate schedules
+      data tab22s/
+     & 42150.d0,3.35d0,102200.d0,6.6d0,213150.d0,7.6d0,1.d20,8.75d0/
+      data tab22m/
+     & 70450.d0,3.35d0,170300.d0,6.6d0,259500.d0,7.6d0,1.d20,8.75d0/
+      data tab22h/
+     & 56500.d0,3.35d0,145950.d0,6.6d0,236350.d0,7.6d0,1.d20,8.75d0/
 
       data tab23s/
      s  45400d0,3.35d0,   0.00d0,  110050d00,6.60d0,1475.50d0,
@@ -719,11 +730,11 @@ c This is confusing
      s  47900d0, 3.35d0,       0d0,    116000d0,6.60d0,  1556.75d0,
      4 242000d0, 7.60d0, 2716.75d0,        1d20,8.75d0, 5499.75d0/  
       data tab24j/
-     j  79950d0, 3.35d0,    0.00d0,    193350d00,6.60d0,  2598.38d0,
-     3 294600d0, 7.60d0, 4531.88d0,         1d20,8.75d0,  7920.00d0/
+     j  79950d0, 3.35d0,    0.00d0,    193300d00,6.60d0, 2598.375d0,
+     3 294600d0, 7.60d0,4531.375d0,         1d20,8.75d0, 7919.275d0/
       data tab24h/
-     h  64150d0, 3.35d0,     0.00d0,   165700d00,6.60d0,  2084.88d0,
-     3 268350d0, 7.60d0,  3741.88d0,        1d20,8.75d0,  6827.90d0/
+     h  64200d0, 3.35d0,     0.00d0,   165700d00,6.60d0,  2086.50d0,
+     3 268300d0, 7.60d0,  3743.50d0,        1d20,8.75d0,  6828.95d0/
 
       data tab25s/
      s  49400d0, 3.35d0,       0d0,   119700d0,6.60d0,  1605.50d0,
@@ -769,24 +780,25 @@ c Social Security Exemption Worksheet
             phb = sse(1,law)                                                       
          endif
          ratio=twn((phb-agi)/1d4,0d0,1d0)
-c Nothing is exempt above the phaseout, and never less.
-         ratio=max(0d0,ceil(ratio*100d0-.5d0)/100.)
-         ratio=anint(ratio*100d0)/100d0
+c 32 V.S.A. 5830e exempts the exact share. The worksheet rounds it
+c to two decimals.
+         if(int(extnd(88)).eq.1)
+     &      ratio=ceiling(ratio*100d0-.5d0)/100d0
          ssbded=ratio*c(79)
       endif                                                                    
       agi = c(2) - d(22) - cgded - ssbded
-c The IN-112 child credit precedes the medical adjustment.
-      creditagi=agi
+c IN-112 line 4 looks at federal adjusted gross income.
+      creditagi=c(2)
       call vtdeductions(d,c,law,agi,exemp,stded)
       taxinc = max(0.d0,agi - exemp - stded)
       if(law.eq.2022) then                                                 
          if(mst.eq.1) then                                                       
-            call look(tab18s,taxinc,4,n,statax,aif18(law),0.0d0,rt,d)          
+            call look(tab22s,taxinc,4,n,statax,1.0d0,0.0d0,rt,d)
          else if(mst.eq.4.or.mst.eq.7) then                                      
-            call look(tab18h,taxinc,4,n,statax,aif18(law),0.0d0,rt,d)          
+            call look(tab22h,taxinc,4,n,statax,1.0d0,0.0d0,rt,d)
          else                                                                    
             taxy = taxinc*sep                                                     
-            call look(tab18m,taxy,4,n,statx,aif18(law),0.0d0,rt,d)             
+            call look(tab22m,taxy,4,n,statx,1.0d0,0.0d0,rt,d)
             statax = statx/sep                                                    
          endif                                                                   
       elseif(law.eq.2023) then

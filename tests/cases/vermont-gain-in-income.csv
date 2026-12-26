@@ -9,6 +9,6 @@ taxsimid,year,state,mstat,page,pwages,gssi,ltcg,mtr,idtl,opt1,opt1v
 3,2020,46,1,45,55000,0,0,18,2,0,0
 4,2005,46,1,45,55000,0,0,18,2,0,0
 # 5-6: above the phaseout no benefits are exempt. 60000 + 17000 - 6250 - 1050 - 4350 = 65350:
-# 3.35% x 40350 + 6.6% x 25000 = 3001.73, and 3001.27 with TAXSIM's own brackets. 6: the same with option 88.
+# 3.35% x 40350 + 6.6% x 25000 = 3001.73. 6: the same with option 88.
 5,2020,46,1,70,60000,20000,0,0,2,0,0
 6,2020,46,1,70,60000,20000,0,0,2,88,1

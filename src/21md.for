@@ -459,12 +459,13 @@ c The benefits aren't in c(2), so there are none to take off.
       if(i.ge.211.and.i.le.215.or.i.ge.74.and.i.le.79) fd(i)=0d0
 c Form 461 (2021+) adds back a business loss above the limit. The
 c spouses get it by their own losses, and halve Schedule E's part.
+c Option 86 supplies Schedule E as a total, in c(8).
       if(c(226).gt.0d0) then
          blosst=max(0d0,fd(216)-fd(17))+sum(max(0d0,-fd(211:212)))
          blosss=max(0d0,-fd(216))+sum(max(0d0,-fd(214:215)))
-         bloss=blosst+blosss+sum(max(0d0,-fd(74:79)))
-     &        +max(0d0,-fd(213))
-         addback=c(226)/max(c(226),bloss)
+         eloss=sum(max(0d0,-fd(74:79)))+max(0d0,-fd(213))
+         if(extnd(86).gt.0d0) eloss=max(0d0,-c(8))
+         addback=c(226)/max(c(226),blosst+blosss+eloss)
          uit=uit-addback*blosst
          uis=uis-addback*blosss
       endif

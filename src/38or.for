@@ -6,7 +6,7 @@ c guessed fed,xcred,surtax,eicr
       logical isexe,agevars,depvars,ispuf
       common/comexe/isexe,agevars,depvars,ispuf
       parameter(last=2025,las=1)                                       
-      logical in,keepui,orui,invok
+      logical in,keepui,orui,invok,orkeep
       common/mrhc/mrh
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
@@ -678,16 +678,17 @@ c v38: dependent care credit plus the Working Family credit
      &   d(64).gt.0.d0) then
          agip=max(agi,cleanfagi(d,c))
 c The printed bands are in whole dollars.
-         agip=wdollar(agip,d)
+         if(orkeep(d).and.int(extnd(88)).ne.1) then
+            agip=wcent(agip,d)
+         else
+            agip=wdollar(agip,d)
+         endif
 c Include the upper end of each band in the strict itablt lookup.
          agip=agip-0.003d0
          if(agip.gt.0d0) then
-c Form 2441 lines 4-5: earnings less half of the tax on them. If
-c option 49 leaves out an earnings item, earnings stay whole.
+c Form 2441 lines 4-5: earnings less half of the tax on them.
             half=.5d0
-            iomit=int(extnd(49))
-            if(iomit.eq.11.or.iomit.eq.17.or.
-     &         (iomit.ge.211.and.iomit.le.216)) half=0d0
+            if(orkeep(d)) half=0d0
             expens = min(d(64),12000.0d0*ncccr)
             earnh = d(85)+d(211)+d(212)+d(17)-d(216)-half*c(209)
             if(mst.eq.2) then
@@ -792,6 +793,22 @@ c after it has chosen the deductions.
       credit = credit + rebate + surt
       return                                                                    
       end                                                                       
+
+      logical function orkeep(d)
+c True if option 49 leaves income out of the federal return. The
+c care credit then reads its percentage at too low an income, so
+c it keeps whole earnings and bands in cents. An empty item, or
+c TAXSIM's $.001 dividend, leaves out nothing.
+      implicit double precision(a-h,o-z)
+      dimension d(255),list(18)
+      common /psubr/ dummy(13),extnd(0:100)
+      data list/11,12,14,17,20,21,68,70,72,79,82,91,211,212,213,
+     &   214,215,216/
+      orkeep=.false.
+      do k=1,18
+         if(int(extnd(49)).eq.list(k)) orkeep=abs(d(list(k))).gt..005d0
+      enddo
+      end
 
 c ORS 316.085(5). From 2013 only federal AGI above the limit
 c disallows the credit. Remove the dividend marker and its effect
@@ -914,7 +931,7 @@ c Schedule E in c(8) holds S corporation income only from 1987.
 c 2024 rates https://or-us.icalculator.com/income-tax-rates/2024.html
       implicit double precision (A-H,O-Z)
       dimension upper(25),clean(255)
-      logical columnS
+      logical columnS,orkeep
       logical isexe,agevars,depvars,ispuf
       common/comexe/isexe,agevars,depvars,ispuf
       parameter(last=2025,las=1)                                       
@@ -1128,16 +1145,15 @@ c non-refundable credits
 c The care bands are in whole dollars and include their upper ends.
          if(int(extnd(88)).eq.1) then
             agip=bandtop(agip,agip,upper(24),1d0,d)
+         elseif(orkeep(d)) then
+            agip=wcent(agip,d)-.003d0
          else
             agip=wdollar(agip,d)-.003d0
          endif
          if(agip.gt.0d0) then
-c Form 2441 lines 4-5: earnings less half of the tax on them. If
-c option 49 leaves out an earnings item, earnings stay whole.
+c Form 2441 lines 4-5: earnings less half of the tax on them.
             half=.5d0
-            iomit=int(extnd(49))
-            if(iomit.eq.11.or.iomit.eq.17.or.
-     &         (iomit.ge.211.and.iomit.le.216)) half=0d0
+            if(orkeep(d)) half=0d0
             expens = min(d(64),12000.0d0*ncccr)
             earnh = d(85)+d(211)+d(212)+d(17)-d(216)-half*c(209)
             if(mst.eq.2) then

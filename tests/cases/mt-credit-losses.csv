@@ -40,7 +40,9 @@ taxsimid,year,state,mstat,page,sage,pwages,psemp,dividends,otherprop,pensions,gs
 29,2022,27,1,70,0,45000,0,0,0,0,0,2200,0,2,88,1,0,0,0,0,0,0,0,0
 30,2022,27,1,70,0,45000,-2000,0,0,0,0,2200,0,2,88,1,0,0,0,0,0,0,0,0
 # Each reaches 36000 (credit 412), even with larger losses.
-# 31-32: opposite spouses. 33: count only the 6000 profit.
+# 31-32: opposite spouses. In 31 half of the 847.77 of SE tax on the
+# 6000 comes off, 35576.11, so .40*1051.19 = 420.48. The schedule
+# of 2024 has no line for it. 33: count only the 6000 profit.
 # 34: positive alimony. 35: keep Social Security under option 49.
 # 36-37: a dollar less loss leaves 432 intact, a dollar more wages
 # takes the full 1080.05 down to 432 at the threshold.

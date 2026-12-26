@@ -68,17 +68,34 @@ c holiday, the special deduction from Schedule SE line 13, c(214).
       macare=max(0d0,min(d(64),cap))
       end
 
-      double precision function macbinc(d,c,base)
-c G.L. c. 62, secs. 6(k)(1) and 2(d)(1)(K). Undo the deduction
-c in federal AGI, using the federal year even with option 79.
+c The deduction for self-employment tax that federal AGI took. Read
+c it before the state calls sstax, which replaces c(175) and c(214).
+      double precision function fedsed(d,c)
       implicit double precision(a-h,o-z)
       dimension d(255),c(255)
       logical in
-      macbinc=max(0d0,base)
-      if(d(101).lt.1990) return
-      seded=.5d0*c(175)
+      common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
+     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
+      iyr=int(d(101))
+      fedsed=0d0
+      if(iyr.lt.1990) return
 c Schedule SE line 13 during the payroll tax holiday.
-      if(in(int(d(101)),2011,2012)) seded=c(214)
+      if(in(iyr,2011,2012)) then
+         fedsed=c(214)
+      elseif(int(extnd(87)).gt.0.and.iyr.le.2023) then
+c With option 87 law87 takes half of d(43) instead.
+         fedsed=.5d0*d(43)
+      else
+         fedsed=.5d0*c(175)
+      endif
+      end
+
+      double precision function macbinc(d,seded,base)
+c G.L. c. 62, secs. 6(k)(1) and 2(d)(1)(K). Undo the deduction
+c in federal AGI, using the federal year even with option 79.
+      implicit double precision(a-h,o-z)
+      dimension d(255)
+      macbinc=max(0d0,base)
       if(seded.eq.0d0) return
 c Remove the dividend marker before rounding the restored income.
       amount=base+seded-agimill(int(d(101)))/stflate(d)
@@ -90,7 +107,7 @@ c 2024 guessed at xmps,xhpd,xmpo,sec,xmplim,surtax,gnx,sslim,eicr,tab89,add,txph
 c nts,hymax*,
       implicit double precision (A-H,O-Z)                                       
       parameter(last=2025,las=1)
-      double precision macbinc
+      double precision macbinc,fedsed
       common/data51/d51
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
      &earncr,credit,rt,taxbc,rebate,solcrd,ctc,gcred,amt,fedtax,
@@ -212,7 +229,7 @@ c   condition for receiving extra exemptions
       rt=0.                                                                     
 c  'x' is  marital status binary variable                                       
       x=0.                                                                      
-      hy=c(2)+d(91)-c(79)+d(41)+xa(22)                
+      hy=c(2)+d(91)-c(79)+d(41)
       if(law.le.1984.and.mst.eq.2)x=1.                                          
       if(law.ge.1985.and.(mst.ne.3.or.mst.ne.6))x=1.                            
 c Exemptions                                                                    
@@ -291,6 +308,7 @@ c Through 1998 TAXSIM taxes d(14) in Part A. Keep its AGI rule.
       endif
 c Deductions part MA Form 1                                                    
 c Amount paid to Soc. Sec , Medicare
+      sedagi=fedsed(d,c)
 c With option 79 the tax withheld is the federal year's.
       lawss=law
       if(law.le.1995.or.law.ge.1999) lawss=int(d(101))
@@ -828,7 +846,7 @@ c Section 6(k)(2) excludes filers claimed as dependents.
          endif                                                                  
 c Schedule CB uses real estate tax paid on the principal home.
          ptax = max(d51,.25d0*d(160))
-         hycb = macbinc(d,c,hy-blind-ageex-depex)
+         hycb = macbinc(d,sedagi,hy-blind-ageex-depex)
          if(hycb.le.hymax) then                                                 
             cbcred = max(0.d0,ptax - .1*hycb)                                   
          endif  
@@ -878,7 +896,7 @@ c 2024 guessed at xmps,xhpd,xmpo,xmplim,eicr
 c nts,hymax*,
       implicit double precision (A-H,O-Z)                                       
       parameter(last=2025,las=1)
-      double precision macbinc
+      double precision macbinc,fedsed
       common/data51/d51
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
      &earncr,credit,rt,taxbc,rebate,solcrd,ctc,gcred,amt,fedtax,
@@ -944,7 +962,7 @@ c   condition for receiving extra exemptions
       rt=0.                                                                     
 c  'x' is  marital status binary variable                                       
       x=0.                                                                      
-      hy=c(2)+d(91)-c(79)+d(41)+xa(22)                
+      hy=c(2)+d(91)-c(79)+d(41)
       if(mst.ne.3.or.mst.ne.6) x=1.                            
 
 c Exemptions                      
@@ -989,6 +1007,7 @@ c income-tax-return/download#page=2
 
 c Deductions part MA Form 1                                                    
 c Amount paid to Soc. Sec , Medicare
+      sedagi=fedsed(d,c)
       call sstax(d,c,law)
       fica=min(2000d0,c(183))+min(2000d0,c(184))
 
@@ -1323,7 +1342,7 @@ c Section 6(k)(2) excludes filers claimed as dependents.
          endif                                                                  
 c Schedule CB uses real estate tax paid on the principal home.
          ptax = max(d51,.25d0*d(160))
-         hycb = macbinc(d,c,hy-blind-ageex-depex)
+         hycb = macbinc(d,sedagi,hy-blind-ageex-depex)
          if(hycb.le.hymax) then                                                 
             cbcred = max(0.d0,ptax - .1*hycb)                                   
          endif  

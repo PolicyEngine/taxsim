@@ -17,3 +17,6 @@ taxsimid,year,state,mstat,page,sage,pwages,swages,idtl,psemp,opt1,opt1v
 6,2024,1,1,62,0,0,0,2,300000,0,0
 # 7: In 2013 deduct 113700*.062 + 150000*.0145 = 9224.40. No withholding of the extra 225.
 7,2013,1,6,62,0,150000,0,2,0,0,0
+# 8: Keep federal tax 148406.23. Withhold .009*58900 = 530.10 instead of 2524.86.
+# Deduct 20592.87 - 1994.76 = 18598.11. Alabama tax rises .05*1994.76 to 16479.78.
+8,2017,1,1,40,0,258900,0,2,240000,0,0

@@ -127,6 +127,22 @@ c neither the choice of deductions nor the state tax deducted.
       if(int(abs(d(6))).eq.38.and.lawyr+int(extnd(79)).lt.2014)
      &   c(74)=c(74)-st(14)
 
+c Alabama Schedule A line 6 takes FICA withheld by employers.
+c Keep the federal election and state tax deduction fixed. Rework
+c only the final state return with withholding instead of Form
+c 8959 liability (including SE). Assume one employer per spouse.
+      if(abs(d(6)).eq.1.and.lawyr.ge.2013.and.i51.ne.4) then
+         alheld=.009d0*(max(0d0,d(85)-200000d0)
+     &                 +max(0d0,d(86)-200000d0))
+         ialyr=lawyr+int(extnd(79))
+         if(ialyr.ge.2013.and.alheld.ne.c(180)) then
+            cstd=c
+            cstd(190)=c(190)+(alheld-c(180))
+            call statax(d,ialyr,cstd)
+            c(74)=cstd(74)
+         endif
+      endif
+
       extnd(49)=saved49
 c Schedule A limits apply only to the itemized deduction taken.
       if(c(26).eq.0) c(34)=0d0

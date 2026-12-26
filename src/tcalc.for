@@ -138,7 +138,8 @@ c stays. So does the tax owed when a joint return gets part of the
 c withholding back. Assume one employer per person. The federal
 c election and state tax deduction are settled, so redo only the
 c final state return. If no Alabama tax was due with or without
-c expenses, c is the trial without them and lacks its gifts.
+c expenses, c is the trial without them. It lacks the gifts, or
+c keeps only the cash gifts of 2020 and 2021.
       ialyr=lawyr+int(extnd(79))
       if(abs(d(6)).eq.1.and.min(lawyr,ialyr).ge.2013.and.
      &   i51.ne.4) then
@@ -149,7 +150,7 @@ c expenses, c is the trial without them and lacks its gifts.
          if(unheld.gt.0d0) then
             cstd=c
             cstd(190)=c(190)-unheld
-            if(cstd(23).eq.0d0) cstd(23)=algift
+            cstd(23)=max(cstd(23),algift)
             call statax(d,ialyr,cstd)
             c(74)=cstd(74)
          endif

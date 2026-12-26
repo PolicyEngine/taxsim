@@ -245,6 +245,8 @@ c leaves out.
       vtlong=d(70)
       if(int(extnd(49)).eq.70) vtlong=0d0
       vtgain=max(0d0,min(c(6),vtlong+d(18)))
+c From 2008 at most 40% of federal taxable income (IN-153 line 20).
+      vtcap=.4d0*max(0d0,c(29))
       if(law.le.2000) then                                                      
           taxinc=vtbase(law,d,c)
 c Change in that base for another cent of wages
@@ -264,9 +266,9 @@ c motor vehicle tax standard deduction in 2009 only.
      &          taxinc=max(0.0d0,c(222)+c(243))
              taxinc= max(0.0d0,taxinc-.4*min(vtgain,taxinc))
           elseif(law.eq.2010) then
-             taxinc=max(0.0d0,taxinc-min(2500.d0,vtgain))
+             taxinc=max(0.0d0,taxinc-min(2500.d0,vtgain,vtcap))
           elseif(in(law,2011,2017)) then                                                     
-             taxinc=max(0.0d0,taxinc-min(5000.d0,vtgain))
+             taxinc=max(0.0d0,taxinc-min(5000.d0,vtgain,vtcap))
           endif
           if(c(26).gt.0.d0.and.law.ge.2015) then                              
              addd50 = min(c(24) - c(3),d(50))                          
@@ -293,7 +295,7 @@ c to two decimals.
      &         ratio=ceiling(ratio*100d0-.5d0)/100d0
             ssbded=ratio*c(79)
          endif                
-         cgded=min(vtgain,5000d0)
+         cgded=min(vtgain,5000d0,vtcap)
          agi = c(2) - d(22) - cgded - ssbded
 
          call vtdeductions(d,c,law,agi,exemp,stded)
@@ -761,7 +763,8 @@ c Gain distributions are long-term.
       if(int(extnd(49)).eq.70) vtlong=0d0
       x4=min(c(6),vtlong+d(18))
       x8=max(0d0,x4)
-      x9=min(x8,5000d0)
+c Line 20: at most 40% of federal taxable income
+      x9=min(x8,5000d0,.4d0*max(0d0,c(29)))
       cgded=max(0d0,x9)
       dedf=0d0
 c see issue #573

@@ -1,0 +1,17 @@
+taxsimid,year,state,mstat,page,depx,age1,pwages,nonprop,proptax,idtl,opt1,opt1v
+# RSMo 143.161.2: 1400 more for heads of household and surviving spouses, also in 2018-21.
+# 1 2021: 30000 - 18800 - 1400 = 9800; 282.88 + 5.4% of 1096 = 342.06.
+1,2021,26,1,40,1,8,30000,0,0,2,0,0
+# 2 The same with option 88.
+2,2021,26,1,40,1,8,30000,0,0,2,88,1
+# 3 2018: 30000 - 18000 - 1400 = 10600: 403.35.
+3,2018,26,1,40,1,8,30000,0,0,2,0,0
+# 4 2021, surviving spouse: 30000 - 25100 - 1400 = 3500: 72.36.
+4,2021,26,5,40,1,8,30000,0,0,2,0,0
+# 5 Controls: 2022, 2017, and a single person in 2021.
+5,2022,26,1,40,1,8,30000,0,0,2,0,0
+6,2017,26,1,40,1,8,30000,0,0,2,0,0
+7,2021,26,1,40,0,0,30000,0,0,2,0,0
+# 8 With 1100 of property tax and household income of 32000, over the 30000 limit, there is no credit.
+# 32000 - 20500 - 1400 = 10100; 282.88 + 5.4% of 1396 = 358.26.
+8,2021,26,1,70,1,8,30000,2000,1100,2,0,0

@@ -317,10 +317,13 @@ c dependents and with 2 or more, joint with 0 or 1 and 2 or more.
       if(i.gt.1.and.d(8).ge.2) i=i+1
       t=low(:,i,law)
 c The rows hold whole dollars, so $25,800.49 is in the row that ends
-c at $25,800. The end of a table is tested in cents.
+c at $25,800. With option 88 that holds for the end of a table too.
+c The default tests the end in cents.
       dollar=wdollar(agi-bump,d)
       tlitt=0d0
-      if(wcent(agi-bump,d).gt.t(2)) then
+      over=wcent(agi-bump,d)
+      if(extnd(88).ge.1d0) over=dollar
+      if(over.gt.t(2)) then
          tlitt=1d20
       elseif(dollar.gt.t(1)) then
 c Option 88 takes the printed row. In 2021 the default does so too

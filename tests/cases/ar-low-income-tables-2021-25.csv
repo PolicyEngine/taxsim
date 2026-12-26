@@ -171,3 +171,8 @@ taxsimid,year,state,mstat,page,sage,depx,age1,age2,pwages,swages,pensions,mortga
 104,2025,4,1,40,0,0,0,0,20000,0,0,0,-5356.51,2,88,1
 105,2025,4,1,40,0,0,0,0,20000,0,0,0,-5356.50,2,0,0
 106,2025,4,1,40,0,0,0,0,20000,0,0,0,-5356.50,2,88,1
+# 2025, joint, 2 dependents, a cent beyond the end of the table. With option 88 the income is whole dollars: 36100.49 is 36100,
+# in the last row: 790 - 116 = 674. 36100.50 is 36101 and has the regular tax. The default tests cents.
+107,2025,4,2,40,40,2,8,10,36100.49,0,0,0,0,2,88,1
+108,2025,4,2,40,40,2,8,10,36100.50,0,0,0,0,2,88,1
+109,2025,4,2,40,40,2,8,10,36100.01,0,0,0,0,2,0,0

@@ -12,7 +12,8 @@
       common/data51/d51
       common/msoption/saved49
       common/idearly/earlyitems
-      logical specitem,preferstd,in
+      logical specitem,preferstd,in,nofix
+      common/saltfix/nofix
       common/mtrstep/fdiff,mtr
       common/idround/resid(0:4,0:1)
       logical idyears
@@ -63,6 +64,9 @@ c try compulsory itemize
          citm=c
          stitm=st
          taxitm=citm(1)+citm(74)
+c No state tax agrees with its own deduction there (tcalc2), so the
+c standard deduction holds.
+         if(nofix) taxitm=1d99
 c Try the federal standard deduction.
          call standardtrial
          cstd=c
@@ -79,7 +83,7 @@ c itself ended up itemizing on a later pass with fewer expenses (#472).
          if(preferstd) then
            c=cstd
            st=ststd
-           if(cstd(1).gt.citm(1)) specitem=.true.
+           if(cstd(1).gt.citm(1).and.taxitm.lt.1d98) specitem=.true.
          else
            c=citm
            st=stitm

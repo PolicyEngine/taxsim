@@ -64,7 +64,9 @@ taxsimid,year,state,mstat,page,sage,pwages,swages,depx,pensions,intrec,dividends
 46,1999,8,2,62,57,0,25000,0,30000,0,0,0,0,2,0,0
 47,1990,8,2,59,72,20000,8000,0,6000,0,0,0,0,2,0,0
 48,1987,8,2,62,57,0,60000,0,30000,0,0,0,0,2,0,0
-# Unchanged: the years before 1985 and from 2000, and spouses below 60.
+# 1984: 30200 federal AGI less 2000 pension, 1000 standard and
+# 1800 exemptions leaves 25400. Both columns are in the 8.2%
+# bracket, so tax is 2 * 524 + .082 * 5400 = 1490.80.
 49,1984,8,2,62,57,8000,15000,0,8000,0,0,0,0,2,0,0
 50,2000,8,2,62,57,8000,15000,0,8000,0,0,0,0,2,0,0
 51,1999,8,2,57,52,8000,15000,0,8000,0,0,0,0,2,0,0

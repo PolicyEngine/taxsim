@@ -141,13 +141,12 @@ c retirement exclusion for those 60 and over  (line 39 in 2006)
       call penalloc(d,pension,60,pent,pens)
 c Eligible retirement income other than pensions. Interest and
 c dividends count from 1997 (71 Del. Laws ch. 131) and capital
-c gains from 2000 (72 ch. 243). Years before 1985 still use the
-c rules of 2000.
+c gains from 2000 (72 ch. 243).
 c Line 6 includes positive net gains only. Keep capital losses
 c in AGI without reducing the exclusion for pensions or interest.
       cret=0d0
-      if(.not.in(law,1985,1996)) cret=d(12)+d(14)
-      if(.not.in(law,1985,1999)) cret=cret+max(0d0,c(6))
+      if(.not.in(law,1977,1996)) cret=d(12)+d(14)
+      if(.not.in(law,1977,1999)) cret=cret+max(0d0,c(6))
       if(form.and..not.ispuf) cret=cret-.001d0
 c It counts only for a person age 60 or older. Under 60 only
 c pensions count, up to $2,000. Joint: 1/2 each (f.1.B).
@@ -159,16 +158,16 @@ c pensions count, up to $2,000. Joint: 1/2 each (f.1.B).
       endif
 c With one spouse of 60 or older, penalloc gives that spouse the
 c whole pension, but splitagi halves it if the other is 55 to 59.
-c In 1985-99 move it to the column that takes the exclusion.
+c In 1977-99 move it to the column that takes the exclusion.
       shift=0d0
-      if(in(law,1985,1999).and.
+      if(in(law,1977,1999).and.
      &   ((d(205).ge.60d0).neqv.(d(206).ge.60d0))) then
          call penalloc(d,pension,55,colt,cols)
          shift=pent-colt
       endif
-c Before 1985 the limit is still $12,500.
+c The $12,500 limit starts in 2000.
       retlim=12500d0
-      if(in(law,1985,1999)) retlim=pns(law)
+      if(in(law,1977,1999)) retlim=pns(law)
       if(tage.ge.60d0) pent=pent+crett
       if(mst.eq.2.and.sage.ge.60d0) pens=pens+crets
       if(tage.ge.60d0) then 
@@ -204,7 +203,7 @@ c TAXSIM adds a mill of dividends to every return (agimill). Of a
 c filer or spouse of 60 or older, take out what the exclusion left
 c of it, so that it can't break the $10,000 test in deage. Before
 c 1997 dividends don't count, and later a pension can fill the limit.
-      if(in(law,1985,1999).and.
+      if(in(law,1977,1999).and.
      &   (tage.ge.60d0.or.(mst.eq.2.and.sage.ge.60d0))) then
          rest=agimill(int(d(101)))
          offt=rest

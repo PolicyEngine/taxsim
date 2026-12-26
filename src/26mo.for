@@ -115,7 +115,10 @@ c Exemptions
        endif                                                                    
       endif                    
 c Additonal Exemption for Head of Household                                        
-      if(law.ge.2022.and.ns.eq.4) exemp=exemp+1400.d0
+c RSMo 143.161.2 gives it from 1999 without the condition of
+c subsection 1. Through 2017 it is within the 3500 above. The
+c booklets of 2018-21 leave it out; that of 2022 has it again.
+      if(law.ge.2018.and.(ns.eq.3.or.ns.eq.4)) exemp=exemp+1400.d0
            
 c 2017 you qualify for an addit pers exemp of $500(for each qual spouse)        
       if(law.eq.2017.and.d(105).lt.1.d0) then                                

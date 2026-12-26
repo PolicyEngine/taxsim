@@ -1,1 +1,1 @@
-Maryland 1977-86: Reduce state tax for eligible itemizers who lost their deductions when neither federal deduction left taxable income.
+Maryland, 1977–86: filers who could itemize but owed no regular federal tax under either deduction sometimes paid too much Maryland tax. Maryland now counts their itemized deductions. Through 1982 filers with capital gains don't change, because itemizing could raise their federal minimum tax.

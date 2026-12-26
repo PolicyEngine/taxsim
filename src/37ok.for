@@ -551,8 +551,9 @@ c The line sum already counts other income. Use it for line 16.
       elseif(law.ge.1997.and.d(21).gt.0d0) then
 c 68 O.S. 2904 counts income of every type, alimony too. It enters
 c both the limit and the 1% calculation.
-         hhy=wcent(hhy+d(21),d)
-         tested=hhy
+         tested=wcent(hhy+d(21),d)
+         if(int(extnd(88)).gt.0) tested=wdollar(hhy+d(21),d)
+         hhy=tested
       endif
 c Form 538-H uses property taxes paid above 1% of income.
       if(tested.le.ymax(law).and.
@@ -1002,9 +1003,11 @@ c that test combines nominal hy with the deflated federal EIC.
          if(wdollar(c(59)+earncr,d).eq.0d0) tested=0d0
          tested=max(rounded,tested)
 c The line sum already counts other income. Use it for line 16.
-         if(d(21).gt.0d0) hhy=rounded
-      elseif(d(21).gt.0d0) then
-c Lines 7 and 13 enter both the limit and the 1% calculation.
+         if(d(21).gt.0d0.and.flate.eq.1d0) hhy=rounded
+      elseif(d(21).gt.0d0.and.flate.eq.1d0) then
+c Lines 7 and 13 enter both the limit and the 1% calculation. In
+c projected years the total mixes current and deflated dollars, so
+c other income stays out there.
          hhy=wcent(hhy+d(21),d)
          tested=hhy
       endif
@@ -1013,7 +1016,7 @@ c Form 538-H uses property taxes paid above 1% of income.
      &   (d(9).gt.0.or.d(10).gt.0))
      &   pcred=max(0d0,min(max(0.0d0,d51-.01*hhy),200.0d0))
 c Protect half cents in the credit after subtracting the 1%.
-      if(d(21).gt.0d0.and.pcred.gt.0d0)
+      if(d(21).gt.0d0.and.flate.eq.1d0.and.pcred.gt.0d0)
      &   pcred=min(200d0,rndup(pcred))
 
 c Form 538-S sales tax relief.

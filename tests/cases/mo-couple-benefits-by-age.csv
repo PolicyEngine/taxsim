@@ -1,0 +1,30 @@
+taxsimid,year,state,mstat,page,sage,pwages,swages,pbusinc,sbusinc,pensions,gssi,idtl
+# A couple's taxable income is shared by each spouse's own Missouri income (RSMo 143.031). Taxable
+# Social Security belongs to the spouse who receives it. For 2007 to 2023 that is the spouse of 62 or
+# older, as in the exemption (RSMo 143.125), or half to each if both are.
+# https://dor.mo.gov/forms/MO-1040%20Instructions_2023.pdf#page=7
+# 1: 86293.52 of federal income, 17000 of it benefits, less 2000 for the business. Less 17000, 29200 and
+# 12.52% of 6188.18, 37318.66 is taxed, all to the older spouse: 1664.41. Halves gave 1536.72.
+1,2023,26,2,68,61,60000,0,10000,0,0,20000,2
+# 2 and 3: 2020, 40814.19 to one spouse, either way round: 2019.41.
+2,2020,26,2,68,61,60000,0,10000,0,0,20000,2
+3,2020,26,2,61,68,0,60000,0,10000,0,20000,2
+# 4: The other spouse is 50. The same as row 1: 1664.41.
+4,2023,26,2,68,50,60000,0,10000,0,0,20000,2
+# 5: Both are 62 or older: half each, 1536.72.
+5,2023,26,2,68,62,60000,0,10000,0,0,20000,2
+# 6: 62 and 61: all to the spouse of 62. No higher standard deduction: 38796.12 is taxed, 1737.55.
+6,2023,26,2,62,61,60000,0,10000,0,0,20000,2
+# 7: Nobody is 62: no exemption, half each. 50169.74 and 5626.38: 2419.01.
+7,2023,26,2,61,61,60000,0,10000,0,0,20000,2
+# 8: 2007, the younger spouse has the wages. 49665 x 17/77 and x 60/77: 432.90 + 2097 = 2529.90.
+8,2007,26,2,68,61,0,60000,0,0,0,20000,2
+# 9: 2006 has no exemption and stays as it was: 2785.53.
+9,2006,26,2,68,61,60000,0,0,0,0,20000,2
+# 10: 2024 stays as it was: half of the benefits is exempt, and half counts for each. 1808.98.
+10,2024,26,2,68,61,60000,0,10000,0,0,20000,2
+# 11: 2017 gives 500 more to a spouse with less than 20000. The older one has 10000 + 17000, so nobody
+# gets it: 30290 is taxed, 454.73 + 909.07 = 1363.80.
+11,2017,26,2,68,61,10000,45000,0,0,0,20000,2
+# 12: A pension of 10000 still counts half for each: 72000 and 5000 of 77000. 1757.36.
+12,2015,26,2,68,61,50000,0,0,0,10000,20000,2

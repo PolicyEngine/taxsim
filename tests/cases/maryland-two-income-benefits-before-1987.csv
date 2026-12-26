@@ -1,6 +1,7 @@
 taxsimid,year,state,mstat,page,sage,pwages,swages,psemp,pensions,pui,sui,mtr,opt1,opt1v,idtl
 # Unemployment benefits of a federal year before 1987 that option 79 moves to 1993 or later. None were taxed before
-# 1979, and up to 1986 only above 18,000 of income (IRC 85). The untaxed part is that of the spouse who had them.
+# 1979. For couples they were then taxed only above 25,000 of income, and from 1982 to 1986 above 18,000 (IRC 85).
+# The untaxed part is that of the spouse who had them.
 # 1: 16666 + 1200 + 6144 = 24010. The older spouse excludes the pension and keeps 16666, the younger has 1200, so
 # 1200 comes off. 24010 - 6144 - 1200 - 3000 - 3400 = 10266: 90 + 5% x 7266 = 453.30. 2: the same with wages.
 1,1977,21,2,66,57,0,1200,16666,6144,4081,0,85,79,17,2

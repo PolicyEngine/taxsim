@@ -59,3 +59,8 @@ taxsimid,year,state,mstat,page,pwages,swages,psemp,scorp,rentpaid,intrec,dividen
 # 3000 - 2000 leaves 1000 of Part B, so 3400 of the exemptions and 1900 of otherprop are left.
 32,2023,22,1,35,52000,0,-52500,600,0,0,0,0,0,2,1900,0,0,0,1190000
 33,2023,22,1,35,52000,0,-52500,3500,0,0,0,0,0,2,1900,0,0,0,1190000
+# 34: a separate filer with 5700 that is surely Part B and 4500 of otherprop. After 2000 of the deduction 3700 is left, less than the 4400 exemption.
+# If otherprop is dividends the rest of the exemption is lost: 225. If it is rent: 5% of 10200 - 6400 = 190. The narrower limit stays. 35: with 6400
+# and more the answer is the same for both: 5% of 6500 + 4500 - 2000 - 4400 = 230.
+34,2024,22,6,40,55000,0,-55000,5700,0,0,0,0,0,2,4500,0,0,0,0
+35,2024,22,6,40,55000,0,-55000,6500,0,0,0,0,0,2,4500,0,0,0,0

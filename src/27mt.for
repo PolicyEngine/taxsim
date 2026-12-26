@@ -1,3 +1,19 @@
+c MCA 15-30-2337(9), formerly 15-30-171(9). Count income before
+c option 49 exclusions, without letting one loss offset a profit.
+c Positive nonprop represents alimony. Social Security enters in
+c 1983 (Laws of Montana 1981, ch. 584, sec. 1 excludes it).
+      double precision function hhmont(d,law)
+      implicit double precision(a-h,o-z)
+      dimension d(255)
+      hhmont=d(11)+d(12)+d(14)+d(19)+d(20)+d(23)+d(41)+d(82)
+     &      +max(0d0,d(17)-d(216))+max(0d0,d(216))
+     &      +max(0d0,d(211))+max(0d0,d(212))
+     &      +max(0d0,d(214))+max(0d0,d(215))
+     &      +max(0d0,d(213))+max(0d0,d(79))+max(0d0,d(21))
+     &      +max(0d0,d(68)+d(70))
+      if(law.ge.1983) hhmont=hhmont+d(91)
+      end
+
       subroutine mttax77(raw,cin,statax,law)
 c guessed at 2024 values for tabt1,retlim,minst,xmp,pmax
 c 
@@ -199,6 +215,7 @@ c for state subtractions and for both spouses in splitagi.
       c=cin
 c The dividend can change both income and deductible federal
 c tax. Use the same clean return for both spouses and credits.
+      if(law.ge.1983) hy=hhmont(raw,law)
       if(law.ge.2015) then
          hy=hy-armill(raw)
          if(agimill(int(raw(101))).gt.0d0) call mtfed(raw,c)
@@ -711,17 +728,7 @@ c Form 2/2EC uses tax billed on the homestead or rent equivalent.
       if(d(9).gt.0.or.max(d(205),d(206)).ge.62) then                                                     
         if(law.ge.1981.and.law.lt.1983) then                                    
 c Laws of Montana 1981, ch. 584, secs. 1(5), 6(3) and 6(4).
-c Household income counts alimony, leaves out Social Security and
-c disregards the loss of each business, so one spouse's loss doesn't
-c offset the other's profit. Positive nonprop is treated as alimony.
-c Household income still includes items omitted from federal AGI.
-           hy81=d(11)+d(12)+raw(14)+d(19)+raw(20)+d(23)+d(41)
-     &         +raw(82)
-     &         +max(0d0,d(17)-d(216))+max(0d0,d(216))
-     &         +max(0d0,d(211))+max(0d0,d(212))
-     &         +max(0d0,d(214))+max(0d0,d(215))
-     &         +max(0d0,d(213))+max(0d0,d(79))+max(0d0,d(21))
-     &         +max(0d0,d(68)+d(70))
+           hy81=hhmont(raw,law)
            prc1=tablki(tab81,12,hy81,d)
            pcred=min(max(ptax-hy81*prc1,0d0),150d0)
         elseif(law.ge.1983) then                                                
@@ -1030,9 +1037,9 @@ c Show half cents up without rounding the inputs to the schedule.
       agi=wcent(agi,d)
       taxinc=wcent(taxinc,d)
 c Property/Rent Credit (Schedule 2EC)
-c In a projected year d(159) and d(160) are in 2025 dollars, like the
-c limits and d51. statax set hy and rent before it divided them.
-      hy=d(159)
+c In projected years statax already converted income and rent
+c to 2025 dollars, like the limits and d51.
+      hy=hhmont(d,law)
       rent=d(160)
       isold=d(205).ge.62.or.d(206).ge.62.or.d(9).gt.0
 c Leave out TAXSIM's $.001 dividend. Option 49 takes dividends out

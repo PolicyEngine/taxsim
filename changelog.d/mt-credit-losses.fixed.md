@@ -1,0 +1,1 @@
+Montana now ignores each business and rental loss and counts positive nonprop as alimony for the elderly homeowner and renter credit from 1983 through 2025 and in projections. This reduces overstated credits for older homeowners and renters.

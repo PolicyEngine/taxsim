@@ -90,15 +90,16 @@ c With option 87 law87 takes half of d(43) instead.
       endif
       end
 
-      double precision function macbinc(d,seded,base)
+      double precision function macbinc(d,seded,closs,base)
 c G.L. c. 62, secs. 6(k)(1) and 2(d)(1)(K). Undo the deduction
 c in federal AGI, using the federal year even with option 79.
+c Section 6(k)(1) also adds back net capital losses, closs.
       implicit double precision(a-h,o-z)
       dimension d(255)
       macbinc=max(0d0,base)
-      if(seded.eq.0d0) return
+      if(seded.eq.0d0.and.closs.le.0d0) return
 c Remove the dividend marker before rounding the restored income.
-      amount=base+seded-agimill(int(d(101)))/stflate(d)
+      amount=base+seded+closs-agimill(int(d(101)))/stflate(d)
       macbinc=max(0d0,wcent(amount,d))
       end
 
@@ -309,6 +310,7 @@ c Through 1998 TAXSIM taxes d(14) in Part A. Keep its AGI rule.
 c Deductions part MA Form 1                                                    
 c Amount paid to Soc. Sec , Medicare
       sedagi=fedsed(d,c)
+      closs=max(0d0,-c(6))
 c With option 79 the tax withheld is the federal year's.
       lawss=law
       if(law.le.1995.or.law.ge.1999) lawss=int(d(101))
@@ -846,7 +848,8 @@ c Section 6(k)(2) excludes filers claimed as dependents.
          endif                                                                  
 c Schedule CB uses real estate tax paid on the principal home.
          ptax = max(d51,.25d0*d(160))
-         hycb = macbinc(d,sedagi,hy-blind-ageex-depex)
+         hycb = macbinc(d,sedagi,closs,
+     &      hy-blind-ageex-depex)
          if(hycb.le.hymax) then                                                 
             cbcred = max(0.d0,ptax - .1*hycb)                                   
          endif  
@@ -1008,6 +1011,7 @@ c income-tax-return/download#page=2
 c Deductions part MA Form 1                                                    
 c Amount paid to Soc. Sec , Medicare
       sedagi=fedsed(d,c)
+      closs=max(0d0,-c(6))
       call sstax(d,c,law)
       fica=min(2000d0,c(183))+min(2000d0,c(184))
 
@@ -1342,7 +1346,8 @@ c Section 6(k)(2) excludes filers claimed as dependents.
          endif                                                                  
 c Schedule CB uses real estate tax paid on the principal home.
          ptax = max(d51,.25d0*d(160))
-         hycb = macbinc(d,sedagi,hy-blind-ageex-depex)
+         hycb = macbinc(d,sedagi,closs,
+     &      hy-blind-ageex-depex)
          if(hycb.le.hymax) then                                                 
             cbcred = max(0.d0,ptax - .1*hycb)                                   
          endif  

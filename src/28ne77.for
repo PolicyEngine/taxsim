@@ -14,7 +14,7 @@ c guessed cred,st,addst,aif14
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)      
       logical refund,published
       integer fedyr
-      double precision nebase,nebasetol
+      double precision nebase,nebasetol,neminimum
       dimension d(255),c(255),fedby(255,-1:3),shares(-1:3)
       dimension rate(1977:1986),cred(1977:last)                                 
       dimension xmp(1987:1992),arate(1977:2013),                                
@@ -1123,7 +1123,14 @@ c no change 2/13/91
 c some credits can not exceed state tax, other can                              
 c Alternative Minimum Tax Eliminated 2014+                                      
       amt = 0.                                                                  
-      if(law.le.2013) amt=arate(law)*(c(70)+d(42))                      
+      if(in(law,1987,2013)) then
+c 77-2715(2)(a), 1040N line 16. Leave out the dividend marker,
+c which cleanfagi has already taken from income through 1992.
+         fedti=taxinc
+         if(law.ge.1993) fedti=max(0d0,taxinc-(c(2)-cleanfagi(d,c)))
+         amt=arate(law)*
+     &      (neminimum(d,c,fedti,agiadd,deduc.le.stded)+d(42))
+      endif
       statax=statax+amt
       statax=max(statax-credit,0.0d0)
 c 2006 a Nebraska Earned Income Credit - refundable                             
@@ -1150,6 +1157,59 @@ c only for comparison -- should be the last line before return
       
       return                                                                    
       end                                                                       
+
+      double precision function neminimum(d,c,ti,agiadd,std)
+c Federal minimum tax worked out again on Nebraska income. Revenue
+c rulings 22-97-1 to 22-13-2 give the lines of Form 6251. The
+c regular tax is the federal tax on Nebraska taxable income ti. A
+c filer with Nebraska's standard deduction starts from Nebraska
+c AGI. The rulings don't name one who itemized on the federal
+c return: count no more than the federal minimum tax there.
+c The booklets ask for this only if there is a federal minimum tax.
+      implicit double precision(a-h,o-z)
+      logical std,isexe,agevars,depvars,ispuf,waspuf
+      dimension d(255),c(255),fd(255),saved(255)
+      common/newshr/fed(255)
+      common/cficachg/foasdi,femtx
+      common/neincome/ownti
+      common/psubr/ dummy(13),extnd(0:100)
+      common/comexe/isexe,agevars,depvars,ispuf
+      neminimum=c(70)
+      ifed=int(d(101))
+      if(c(70).le.0d0.or.ifed.lt.1987.or.ifed.gt.2023) return
+      fd=d
+c Neither side takes a foreign tax credit.
+      fd(34)=0d0
+      fd(163)=0d0
+      if(std) fd(4)=-2d0
+      waspuf=ispuf
+      if(.not.ispuf) then
+         fd(12)=fd(12)-.001d0
+         if(extnd(86).le.0d0.or.d(176).eq.d(12)) fd(176)=fd(12)
+         ispuf=.true.
+      endif
+      saved=fed
+      soasdi=foasdi
+      semtx=femtx
+      adj=extnd(68)
+      extnd(68)=adj+agiadd
+      ownti=ti
+      call nlaw_salt(fd,ifed,c(208))
+      neminimum=fed(70)
+      if(std.and.c(26).gt.0d0) neminimum=min(neminimum,c(70))
+      ownti=-1d0
+      extnd(68)=adj
+      fed=saved
+      foasdi=soasdi
+      femtx=semtx
+      ispuf=waspuf
+      end
+
+      block data neincomes
+      implicit double precision(a-h,o-z)
+      common/neincome/ownti
+      data ownti/-1d0/
+      end
 
       double precision function nebase(law,d,c)
 c Federal tax that Nebraska took a share of through 1986.

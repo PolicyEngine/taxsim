@@ -16,6 +16,7 @@ c
       logical idyears,probe
       common/idworksheet/depearn,idyears
       common/amtsepa/amtadd
+      common/neincome/ownti
       common/mtrstep/fdiff,mtr
       integer mpep
       double precision pepmin(2006:2009)
@@ -867,6 +868,8 @@ c in c(242) and c(243). The amount in c(244) is pre-election.
          propsd=0d0
          autosd=0d0
       endif
+c Nebraska works Form 6251 out again on its own taxable income.
+      if(ownti.ge.0d0) taxinc=ownti
 c  surtax on 15% rate savings, only for 1988-90                                 
 c  difference4                                                                  
       rsave = 0.                                                                
@@ -1402,6 +1405,10 @@ c         amtr25 = .25*(min(ltg,alminc) - xl46)
          endif                                                                  
          if(taxinc.le.0.0d0) amtr25 = 0.                                        
          tamt2 = amtr5 + amtr15 + amtr25                                        
+c The regular tax takes the gains of 2003 at 10 and 20 percent.
+c Form 6251 does the same, so they cancel in Nebraska's version.
+         if(lawyr.eq.2003.and.ownti.ge.0d0)
+     &      tamt2=tamt2+.05d0*max(0d0,xl46-amtdiv)
 c xxxxxxxxxxxxxxxx                                                              
 c        if(lawyr.ge.2013) tamt2 = tamt2 + addtax                               
          if(lawyr.ge.2013.and.ltg.gt.0.d0) then                                 

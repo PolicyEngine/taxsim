@@ -620,7 +620,12 @@ c Form 740 switched to the limited credit (line 11) in 2019.
 c Low Income Credit
 c KRS 141.010 excludes nontaxable assistance from both AGIs.
          num=kyfsize(d,law)
-         agimod=max(fagi,agi)
+c Only students and the disabled count from 19 on, and the input
+c doesn't show who they are. If such a dependent makes the family
+c larger, keep the assistance in the test.
+         aid=0d0
+         if(min(4,ndeplt(19,d)+max(1,int(d(7)))).lt.num) aid=d(41)
+         agimod=max(fagi+aid,agi)
          if(in(law,2005,2015)) then
             fpl=poverty(1,law)+(num-1)*poverty(2,law)
          elseif(law.ge.2016) then
@@ -646,7 +651,7 @@ c KRS 141.066(2)(c) includes the upper end of each band.
 c Use the annual Form 740 dollar limits, rounded once. Scaling
 c the 2005 table can put a return in the next lower credit band.
              tol=64d0*epsilon(agi)*(famscale+abs(c(79))
-     &           +abs(addit)+abs(subtra)+abs(retexc))
+     &           +abs(aid)+abs(addit)+abs(subtra)+abs(retexc))
              do ii=1,10
                 if(agimod-nint(fpl*band(ii)/100d0).le.tol) then
                    famcr=statax*((11-ii)/10d0)

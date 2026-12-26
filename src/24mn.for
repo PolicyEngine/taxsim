@@ -628,8 +628,12 @@ c year's Schedule SE line 13, as the federal deduction does
         endif
         seih = d(211) + d(212) + d(17) - d(216) - sdh
         seis = d(214) + d(215) + d(216) - sds
-        earnh = d(85) + 0.5d0*(d(20) + c(79)) + seih
-        earns = d(86) + 0.5d0*(d(20) + c(79)) + seis
+c TAXSIM has no owner for pensions or Social Security.
+c Split both equally only from the 2000 expansion (290.0675).
+        share = 0d0
+        if(law.ge.2000) share = 0.5d0*(d(20) + c(79))
+        earnh = d(85) + share + seih
+        earns = d(86) + share + seis
         earn = min(earnh, earns)
       endif                                                                     
 c for 1999+

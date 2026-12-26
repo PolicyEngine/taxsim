@@ -1,1 +1,1 @@
-Federal 2001: The missing dependent worksheet overstated regular tax by up to $300 for filers claimed on another return. Apply it before AMT and credits.
+Filers claimed on another return in 2001: the federal tax worksheet was missing, so regular tax was up to $300 too high. Utah in every year and Nebraska 1987-2013: when the state tax is larger than the federal standard deduction, a filer keeps that deduction if the two returns then cost less.

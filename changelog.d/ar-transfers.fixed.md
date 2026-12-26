@@ -1,1 +1,1 @@
-Arkansas in 2007–2020 now counts positive untaxed transfers toward the low income table limit, raising tax for filers who exceeded the limit and received the lower rate.
+Arkansas, 2007–2020: untaxed transfers now count toward the limits of the low income tax tables, as Social Security already did. Filers whose total income is above the last printed row pay the regular tax, as the tax booklets say.

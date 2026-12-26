@@ -6,6 +6,7 @@ taxsimid,year,state,mstat,page,pwages,transfers,gssi,idtl,opt1,opt1v
 2,2007,4,1,40,11000,2501,0,2,0,0
 # 2008 through $13,900 total, TAXSIM estimates 33 + 494 * .07424867 - 23 = 46.68.
 # Above it, (11000 - 2000) gives 38 + 95 + 1400 * .035 - 23 = 159.
+# The form is in whole dollars, so 2900.01 (row 9) is 2900 and still within the table.
 3,2008,4,1,40,11000,0,0,2,88,1
 4,2008,4,1,40,11000,5000,0,2,88,1
 5,2008,4,1,40,11000,0,5000,2,88,1
@@ -24,7 +25,12 @@ taxsimid,year,state,mstat,page,pwages,transfers,gssi,idtl,opt1,opt1v
 16,2015,4,1,40,13000,2100,0,2,88,1
 17,2015,4,1,40,13000,2100.01,0,2,88,1
 18,2015,4,1,40,13000,2101,0,2,88,1
-# One cent over with both kinds of income. Option 49 removes only the transfers.
+# 17: 2100.01 is 2100, within it. 19: with both kinds of income 13000 + 1000 + 1100 is 15100, within it too. 20: without transfers.
 19,2015,4,1,40,13000,1000.01,1100,2,0,0
 20,2015,4,1,40,13000,1000.01,1100,2,49,41
+# 21: 11650 + 2150 is the 13800 of the last row in 2009. One more cent of wages changes no line, so the marginal rate stays ordinary.
+21,2009,4,1,40,11650,2150,0,2,0,0
+22,2009,4,1,40,11650.49,2150.49,0,2,88,1
+23,2009,4,1,40,11650.50,2150,0,2,88,1
+24,2009,4,1,40,11651,2150,0,2,88,1
 # tests/run.py checks the CSV rejection of negative transfers separately.

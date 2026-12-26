@@ -80,6 +80,8 @@ c Separate filers retain d(3)=2 even when recoded as heads.
          if(int(extnd(49)).eq.4.and.i51.ne.3) extnd(49)=0d0
          extnd(79)=0d0
          best=huge(best)
+         f24=0d0
+         f26=0d0
 c Slot 4 is -2 for the standard deduction and -1 for itemizing.
          do k=2,1,-1
             if(any(i51.eq.[1,2]).and.k.eq.i51) cycle
@@ -88,8 +90,14 @@ c Slot 4 is -2 for the standard deduction and -1 for itemizing.
             q(103)=iy
             if(i51.ne.3) q(4)=-k
             call tcalc2(q,iy,0d0)
-            if(f(1)+f(74).ge.best-1d-6) cycle
-            best=f(1)+f(74)
+            cost=f(1)+f(74)
+c Choose as tcalc does: the standard deduction on a tie, unless its
+c trial ended up itemizing fewer expenses (#472).
+            if(k.eq.1.and.cost.ge.best.and.(f26.le.0d0.or.
+     &         f(24).le.f24.or.cost-best.gt.1d-9)) cycle
+            f24=f(24)
+            f26=f(26)
+            best=cost
             paid=min(cap,s(13))
 c The later acts admit claimed dependents who earned income.
             if(d(105).gt.0d0.and.f(205).le.0d0) paid=0d0

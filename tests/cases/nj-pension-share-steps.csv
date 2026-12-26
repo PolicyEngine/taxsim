@@ -1,0 +1,21 @@
+taxsimid,year,state,mstat,page,sage,pwages,intrec,pensions,idtl
+# New Jersey's pension exclusion falls in steps at 100000, 125000 and 150000 of income (N.J.S.A. 54A:6-10; NJ-1040 line 28a).
+# 1: 130000 x 81.25% = 105625, less 2000 = 103625: 6.37% less 2126.25 = 4474.66.
+1,2025,31,1,70,0,0,0,130000,2
+# 2: At 100000 the first 75000 come off; one cent more leaves 37.5% off.
+2,2025,31,1,70,0,0,0,100000,2
+3,2025,31,1,70,0,0,0,100000.01,2
+# 4: 125000 is still in the 37.5% band; one cent more leaves 18.75%.
+4,2025,31,1,70,0,0,0,125000,2
+5,2025,31,1,70,0,0,0,125000.01,2
+# 6: 150000 is the last income with an exclusion.
+6,2025,31,1,70,0,0,0,150000,2
+7,2025,31,1,70,0,0,0,150000.01,2
+# 8: Joint: 25% above 125000. 97500 - 4000 = 93500.
+8,2025,31,2,70,70,0,0,130000,2
+# 9: Joint: 50% above 100000. 55000 - 4000 = 51000.
+9,2025,31,2,70,70,0,0,110000,2
+# 10: Separate: 25% above 100000. 82500 - 2000 = 80500.
+10,2025,31,6,70,0,0,0,110000,2
+# 11: Income of 105000 with a pension of 40000: 39375 comes off.
+11,2025,31,1,63,0,65000,0,40000,2

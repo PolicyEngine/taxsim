@@ -4,6 +4,7 @@ c 2024 from https://azdor.gov/sites/default/files/2024-01/ind_updates-2401.pdf
       parameter(last=2025,las=1)                      
       integer sep                                                              
       logical in,wide,filed,isexe,agevars,depvars,ispuf,overcent
+      double precision items
       common/comexe/isexe,agevars,depvars,ispuf
       logical has6,has13,has17,has18
       common/depcols/has6,has13,has17,has18
@@ -359,7 +360,11 @@ c after 1989 no longer indexes
 20        continue
 c A.R.S. 43-1072 limits the credit to property tax paid.
           prtax=max(d51,.15*d(160))
-          hy=max(0d0,d(159)-d(91))                                                        
+c Alimony is in AGI, where household income starts (A.R.S.
+c 43-1072(H)(6)(a)).
+          other=max(0d0,d(21))
+          if(int(extnd(49)).eq.21) other=0d0
+          hy=max(0d0,d(159)-d(91)+other)
           band=hy
           if(law.ge.1990) band=azband(hy,ptab(1,21),d)
           pcred=min(prtax,tablki(ptab,22,band,d))
@@ -422,7 +427,7 @@ c Credit For Increased Excise Taxes  2001+  refunadable
 c 2023 Laws ch. 147 sec. 3(A), (D), (E) and (N)(4). The rebate asks
 c for a 2021 dependent credit, and $1 of tax after all credits in
 c 2021, 2020 or 2019. This return's income and filing status stand
-c in for those of each year.
+c in for those of each year, under that year's law.
       if((law.eq.2021.or.law.eq.2023).and.d(105).le.0) then
          due=0d0
          payout=0d0
@@ -439,21 +444,30 @@ c Federal 2021 dep17 includes age 17, exactly under 17 in 2020.
      &         .and.has17) nyoung=numlt(17,d)
 c Without a dependent this parent had another filing status.
             if(wide.and.mst.ne.2.and.nchild.le.0) exit
-            ctciy=(100d0*nyoung+25d0*(nchild-nyoung))*share
-            if(filed) ctciy=anint(ctciy)
-c Count up to three dependents of 2021, youngest group first.
-            if(iy.eq.2021.and.ctciy.gt.0d0)
-     &         payout=100*min(3,nchild)+150*min(3,nchild,nyoung)
-
             stdiy=std(iy)
             if(mst.eq.2) stdiy=2d0*stdiy
             if(mst.eq.4.or.mst.eq.7) stdiy=zbrack(3,iy)
 c Undo only known seniors who had not turned 65 yet.
             newer=count(d(205:206).ge.65d0.and.
      &                  d(205:206).lt.65d0+lag)
-            agiiy=agi-bump+2100d0*min(senior,dble(newer))
-            charity=merge(gift20,c(23),iy.eq.2020)
-            dediy=max(stdiy+.25d0*charity,xitded)
+c Each earlier year has its own federal law (A.R.S. 43-105), below.
+c The return itself stands for its own state year.
+            shift=0d0
+            ssmore=0d0
+            gifts=c(23)
+            items=xitded
+            off10b=0d0
+            if(iy.ne.law) call lookback(iy)
+            agiiy=agi-bump+shift+2100d0*min(senior,dble(newer))
+            dediy=max(stdiy+.25d0*max(0d0,gifts-off10b),items)
+c The dependent credit phases out on that year's federal AGI.
+            fediy=wcent(fedagi+shift+ssmore,d)
+            call azctc(d,iy,fediy,tol,x,k,share)
+            ctciy=(100d0*nyoung+25d0*(nchild-nyoung))*share
+            if(filed) ctciy=anint(ctciy)
+c Count up to three dependents of 2021, youngest group first.
+            if(iy.eq.2021.and.ctciy.gt.0d0)
+     &         payout=100*min(3,nchild)+150*min(3,nchild,nyoung)
             tiiy=azti(agiiy,dediy)
             call azrates(iy,wide,filed,tiiy,taxiy,rtiy)
             if(filed) taxiy=anint(taxiy)
@@ -461,13 +475,15 @@ c Undo only known seniors who had not turned 65 yet.
             if(mst.eq.2) fagi=fag98m(itwn(nchild,1,4))
             if(mst.eq.4.or.mst.eq.7) fagi=fag98h(itwn(nchild,1,5))
             famiy=0d0
-            if(famagi.le.fagi)
+            if(wcent(famagi+shift,d).le.fagi)
      &         famiy=min(famlim,(nchild+filers)*40d0)
             exciy=0d0
-            if(fedagi.le.12500*numb)
+            if(fediy.le.12500*numb)
      &         exciy=min(25d0*(d(7)+nchild),100d0)
+c A.R.S. 43-1072 gives no property credit before 65.
+            pciy=merge(pcred,0d0,newer.lt.d(9))
             due=max(due,max(0d0,taxiy-solcrd-famiy-ctciy)
-     &                  -pcred-rcred-exciy)
+     &                  -pciy-rcred-exciy)
          enddo
          if(wcent(due,d).ge.1d0) rebate=rebatef(payout,law,2021,2023)
       endif
@@ -489,6 +505,134 @@ c Round taxable income once, including for the prior-year test.
          azti=wcent(x,d)
       endif
       end function azti
+
+c An earlier year of the rebate test: what that year's federal law
+c changes in AGI (shift, and ssmore for taxable social security,
+c which Arizona leaves out), gifts, Schedule A (items) and line 10b.
+      subroutine lookback(iy)
+      implicit none
+      integer iy,k,i49
+      logical itemize
+      double precision q(255),v(255),old(2),ui,sui,uiex,exc,excstd,
+     &base,cash,asset,fedstd,fedit,eblf,zbrack,rest,ssless
+      double precision foasdi,femtx
+      logical taxedss
+      common/cficachg/foasdi,femtx
+      i49=int(extnd(49))
+c Undo what federal 2020 left out: line 10b and unemployment.
+      ui=c(78)
+      if(int(d(101)).eq.2020.and.i49.ne.82) ui=d(82)
+      sui=min(d(180),ui)
+      if(i49.eq.180) sui=0d0
+      shift=fedchr+ui-c(78)
+c The Social Security base limits the self-employment tax.
+      if(c(175).gt.0d0.and.extnd(87).le.0d0) then
+         q=d
+         old=[foasdi,femtx]
+         call sstax(q,v,iy)
+         foasdi=old(1)
+         femtx=old(2)
+         shift=shift+.5d0*(c(175)-v(175))
+      endif
+c Form 461 limits business losses from 2021. c(239) is the net.
+      shift=shift+max(0d0,eblf(iy,d)-c(239))-c(226)
+c The taxable part of social security moves with other income.
+      taxedss=d(91).gt.0d0.and.i49.ne.91
+      rest=c(2)-bump-c(79)+shift
+      if(taxedss.and.abs(shift-(fedchr+ui-c(78))).gt.1d-9)
+     &   ssmore=sstaxed(iy,rest)-c(79)
+      base=c(2)-bump+shift+ssmore
+
+c 2020 excluded up to $10,200 of each spouse's unemployment if the
+c rest of AGI, less line 10b, was below $150,000.
+      exc=0d0
+      excstd=0d0
+      off10b=0d0
+      ssless=0d0
+      if(iy.eq.2020) then
+         call stategifts(d,cash,asset)
+         off10b=min(300d0/sep,max(0d0,cash))
+c Line 10b also lowers taxable social security (line 6 of the 2020
+c worksheet, section 86(b)(2)).
+         if(taxedss) ssless=sstaxed(iy,rest)-sstaxed(iy,rest-off10b)
+         uiex=min(sui,10200d0)+min(ui-sui,10200d0)
+         if(base-ui.lt.150000d0-1d-6) exc=uiex
+         if(base-ui-off10b-ssless.lt.150000d0-1d-6) excstd=uiex
+      endif
+
+      call yearitems(iy,base-exc)
+      if(iy.ne.2020) return
+
+c Line 10b is for a federal standard return. A federal return of
+c 2020 has made its choice. For others option 51 can choose: 1 is
+c standard, 2 is itemized, 3 and 4 take the larger deduction.
+      k=merge(3,1,wide)
+      if(mst.eq.2.or.mstsurv(mst).eq.5) k=2
+      fedstd=zbrack(k,iy)+(senior-newer)*
+     &   merge(1650d0,1300d0,k.ne.2.and.sep.eq.1)
+      fedit=c(30)+items-xitded
+      select case(int(extnd(51)))
+      case(1)
+         itemize=.false.
+      case(2)
+         itemize=.true.
+      case(3:4)
+         itemize=fedit.gt.fedstd
+      case default
+         itemize=fedit+exc.gt.fedstd+off10b+excstd+ssless
+      end select
+      if(int(d(101)).eq.2020) itemize=c(26).gt.0d0
+      if(itemize) then
+         off10b=0d0
+         shift=shift-exc
+      else
+c The limit on gifts keeps the income of an itemizer.
+         shift=shift-excstd-off10b
+         call yearitems(iy,base-excstd)
+         ssmore=ssmore-ssless
+      endif
+      end subroutine lookback
+
+c Taxable social security of year iy when the rest of AGI is rest.
+      double precision function sstaxed(iy,rest)
+      implicit none
+      integer iy,jstat
+      double precision rest,ssa,over,rate,filing
+      ssa=max(0d0,d(91))
+      call ssbenefits(iy,mst,ssa,rest+.5d0*ssa,
+     &   filing(jstat(mst),25000.,32000.,25000.,0.),over,
+     &   sstaxed,rate)
+      end function sstaxed
+
+c Gifts and Schedule A of an earlier year on that year's AGI, with
+c its sales tax estimate. Real estate and sales tax stop at $10,000,
+c the limit of 2018 to 2024.
+      subroutine yearitems(iy,base)
+      implicit none
+      integer iy
+      double precision base,cash,asset,salt,pc1,pc2,q(255),saletx
+      double precision cnew,agi2
+      common/newshr/cnew(255)
+      call stategifts(d,cash,asset)
+      if(iy.eq.2019) then
+         call giftlimit(max(0d0,base),cash,asset,pc1,pc2)
+      else
+         call giftelect(max(0d0,base),cash,asset)
+      endif
+      gifts=cash+asset
+      salt=c(215)
+      if(in(int(d(101)),2018,2025).and.extnd(8).eq.0d0) then
+         q=d
+         q(8)=nchild
+         agi2=cnew(2)
+         cnew(2)=base+bump-ssmore
+         salt=saletx(q,iy)
+         cnew(2)=agi2
+         if(int(extnd(49)).ne.51) salt=salt+d(51)
+         salt=min(10000d0/sep,salt)
+      endif
+      items=xitded-c(23)-c(215)+gifts+salt
+      end subroutine yearitems
       end subroutine aztax77
 
 c Form 140 Tables X and Y. Use published cutoffs in both modes.

@@ -1,0 +1,6 @@
+taxsimid,year,state,mstat,page,sage,depx,age1,age2,nonprop,proptax,opt1,opt1v,idtl
+# Household income starts with AGI, so it holds alimony (A.R.S. 43-1072(H)(6)(a)). Over 5501 (three
+# people) there is no property tax credit. The 2023 rebate stays: at 64 the filer owed tax in 2021.
+# 1: 40000 - 2100 - 20800 = 17100, x 2.5% = 427.50, less 200 for two children and the rebate of 500.
+1,2023,3,1,66,0,2,10,12,40000,2000,0,0,2
+3,2023,3,2,66,64,1,10,0,40000,2000,0,0,2

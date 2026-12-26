@@ -441,6 +441,13 @@ c the federal exclusion of 2009 or 2020 (IRC 85(c)).
          uit=min(uilim,d(82)-d(180))
          uis=min(uilim,d(180))
       endif
+c Through 1986 a joint return's untaxed part (IRC 85, none taxed
+c before 1979) goes to the spouses by their benefits.
+      if(uisplit.and.iyr.le.1986.and.uit+uis.eq.0d0.and.
+     &   d(82)-c(78).ge..005d0) then
+         uis=(d(82)-c(78))*d(180)/d(82)
+         uit=d(82)-c(78)-uis
+      endif
       i=int(extnd(49))
 c nlaw restores excluded amounts before the state calculation.
       if(i.eq.20.or.i.eq.72.or.i.eq.22) fd(i)=0d0

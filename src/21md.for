@@ -473,6 +473,25 @@ c Maryland's own dollar limit in 2021 and under option 79.
       mdcare=max(0d0,min(expense,cap*min(2,nqual)))
       end
 
+c Could itemizing raise the federal minimum tax of 1977-82? Interest,
+c gifts and other items above 60 percent of income were a preference.
+c With no regular tax, income is low and they reach the minimum tax
+c only beside capital gains. Leave out what mtr adds, so a return
+c and its marginal pass agree. Amounts are in the state year's dollars.
+      logical function mdpref(d)
+      implicit double precision(a-h,o-z)
+      dimension d(255)
+      common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
+     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
+      common/mtrstep/fdiff,mtr
+      flate=stflate(d)
+      gains=d(70)
+      if(mtr.eq.70) gains=gains-fdiff/flate
+      if(int(extnd(49)).eq.70) gains=0d0
+      mdpref=int(d(101)).le.1982.and.(gains.gt..005d0/flate.or.
+     &   d(81).gt.0d0.or.d(164).gt.0d0)
+      end
+
       subroutine mdtax77(d,c,statax,law)
 c 2024 rates from https://learn.valur.com/maryland-income-tax/
 c 2024 chcr seems off see https://www.marylandtaxes.gov/tax-credits.php
@@ -496,6 +515,7 @@ c no source for 2024 stdm,pex just guessed
       double precision mdcare
       integer sep                                                               
       common/uisplitc/uisplit
+      logical mdpref
       logical in,uisplit,dep502
       namelist/md21/credno,eldcr,ptcr,earncr,eicno,eicref,
      & credref,refcr,chref,credit,chcr,rebate
@@ -809,10 +829,12 @@ c taxable income. Former IRC 63(g) still allows it. Article 81
 c sec. 282 makes the Maryland standard deduction optional.
 c Keep the old treatment of omitted state tax and early dependent
 c preference items. Option 79 can separate the two law years.
+c Nor would anybody itemize where that raises the minimum tax.
       if(in(law,1977,1986).and.in(int(d(101)),1977,1986)
      &   .and.c(26).eq.0d0.and.c(29).eq.0d0.and.c(30).gt.c(3)
      &   .and.int(extnd(51)).ne.1.and.int(extnd(49)).ne.50
-     &   .and.(d(105).eq.0d0.or.d(101).ge.1982d0)) then
+     &   .and.(d(105).eq.0d0.or.d(101).ge.1982d0)
+     &   .and..not.mdpref(d)) then
 c Remove the previous pass's tax. Only the tax left after
 c itemizing can put Schedule A above the zero bracket amount.
          other=c(30)-d(50)

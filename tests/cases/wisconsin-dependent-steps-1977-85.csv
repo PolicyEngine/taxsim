@@ -39,7 +39,7 @@ taxsimid,year,state,mstat,page,sage,depx,pwages,swages,intrec,proptax,rentpaid,m
 22,1985,50,8,70,0,3,11000,0,0,0,0,85,2,0,0
 # 3400 + 3 x 200. Tax on 6500 is 278.60, less 100.
 23,1980,50,2,40,40,3,10500,0,0,0,0,85,2,0,0
-# Controls: no dependents, and a separate return, which is unchanged.
+# Control: no dependents.
 24,1978,50,1,40,0,0,11500,0,0,0,0,85,2,0,0
 # Rent paid: 484.40 less 40.
 25,1978,50,1,40,0,1,11500,0,0,0,1200,85,2,0,0

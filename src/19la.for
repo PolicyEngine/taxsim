@@ -464,6 +464,8 @@ c  Marital status and sepret
       almspr = almsep(lawyr)                                
       amtsp = amtsep(lawyr)                                 
       exemps=d(7)+d(8)
+c As in law87, a dependent has no exemptions (IRC 152(b)(1)).
+      if(d(105).gt.0d0) exemps=0d0
       capded = 0.                             
 c  Income terms used in imputation modules (see taxsim.ndx)                     
 c  Long Term CAPITAL GAINS                                                      

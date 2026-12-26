@@ -23,10 +23,13 @@ The comparison continues in projected years after 2025.
   and don't ask what the federal return took. [Act 95 of 1991 §4](https://arkleg.state.ar.us/Home/FTPDocument?path=/ACTS/1991/Public/95.pdf)
   limits them as IRC §68 does, and [Act 785 of 1993 §6](https://arkleg.state.ar.us/Home/FTPDocument?path=/ACTS/1993/Public/785.pdf)
   closes the low income tables “if the taxpayer itemizes deductions.”
-  Before 1998 TAXSIM taxes standard filers with tables that have the
-  deduction built in, at most $1,000 a taxpayer, so its state trial
-  uses the itemizer's rates whatever the amount of the items.
-  From 1998 [Act 328 of 1997 §1, p. 2](https://arkleg.state.ar.us/Home/FTPDocument?path=/ACTS/1997/Public/328.pdf#page=2)
+  The legislature's [2024 Tax Handbook, p. 50](https://webftp.blr.arkansas.gov/Home/FTPDocument?path=BLR+Publications%2FFiscal+Service+Division%2FA.++Tax+Information+-+Annual+Revenue+Reports+++AND++Tax+Handbook-Summary+of+Taxes%2F2024+Tax+Handbook.pdf#page=50)
+  says Act 124 of 1951 gave the standard deduction “in lieu of itemizing
+  deductions”: 10% of income up to $1,000, or $500 on a married
+  individual's separate return. Before 1998 TAXSIM taxes standard filers
+  with tables that have that deduction built in, so its state trial uses
+  the itemizer's rates whatever the amount of the items. Years before
+  1987 are unchanged. From 1998 [Act 328 of 1997 §1, p. 2](https://arkleg.state.ar.us/Home/FTPDocument?path=/ACTS/1997/Public/328.pdf#page=2)
   says “In lieu of itemizing deductions, each taxpayer may elect to use
   the standard deduction” ([§11, p. 11](https://arkleg.state.ar.us/Home/FTPDocument?path=/ACTS/1997/Public/328.pdf#page=11)).
   AR1000F instructions, p. 13, line 27, say to “enter the larger”

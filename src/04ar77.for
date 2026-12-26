@@ -347,8 +347,9 @@ c Keep the old treatment before the 1994 move from itemizing.
       penh=0d0
       penw=0d0
       if(mst.eq.2) call penalloc(d,pendis,55,pent,pens)
-      if(law.eq.1989.or.
-     &   (law.ge.1990.and..not.(spec65.or.giveup))) then
+c Act 27 of 1989 (3rd Ex.), sec. 1(d), gives the 65 Special credit
+c only to those who claim no exemption, from 1989 on.
+      if(law.ge.1989.and..not.(spec65.or.giveup)) then
 c "Cannot exceed $6,000 per taxpayer". Split a couple's pension
 c between the spouses as artax21 does. Couples keep one exemption
 c before 1998 (see older).
@@ -405,11 +406,12 @@ c AR doesn't have 1/3 and 2/3 decreasing of "reduce" in 2006-2008
       endif                                                                     
       if(ided.eq.-2.and.d(254).eq.0.and..not.in(law,2008,2009))
      &   xitded=0
-c No act of 1987-97 sets a least amount for items, so the separate
-c trial itemizes any and tcalc keeps it only if the tax falls. The
-c standard tables have at most $1,000 a taxpayer built in, less
-c than stded for heads and couples. Without a cent of items there
-c is nothing to try.
+c Act 124 of 1951 gave the choice, and no act of 1987-97 sets a
+c least amount for items. So the separate trial itemizes any, and
+c tcalc keeps it only if the tax falls. The standard tables have
+c the deduction built in, at most $1,000 or $500 on a separate
+c return, less than stded for all but singles. Without a cent of
+c items there is nothing to try.
       floorar=stded
       if(in(law,1987,1997).and.d(254).eq.1d0) then
          floorar=0d0

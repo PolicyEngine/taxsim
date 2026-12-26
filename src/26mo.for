@@ -208,7 +208,9 @@ c https://dor.mo.gov/forms/MO-A_2021.pdf#page=3
 c https://dor.mo.gov/pdf/pension.pdf suggests min age should be 62
       if(law.ge.1999.and.max(d(205),d(206)).ge.0) then 
         pencon=filing(mst,25000.,32000.,25000.,16000.)
-        pension=min(6000.d0*filers,d(20)+d(72))
+c RSMo 143.124.3: 3000 each in 1999, 4000, 5000, 6000 from 2002.
+        penmax=min(6000d0,3000d0+1000d0*(law-1999))
+        pension=min(penmax*filers,d(20)+d(72))
         pended=pension-max(0.d0,agi-c(79)-pencon)
         pended=max(0.d0,pended)
       else
@@ -450,7 +452,7 @@ c 1993. Before then all state income tax comes off.
 
       double precision function ptsinc(d,c,law,biz)
 c MO-PTS: start with Missouri income after MO-A line 17.
-c Lines 1-7 of the 2018-25 forms hold the RSMo 135.010(5) items.
+c Lines 1-7 hold the RSMo 135.010(5) items from 1999 on.
 c Line 1: federal AGI, or zero if it is negative (Eilian v.
 c Director of Revenue, Mo. 2013, SC93075), less from 2025 the net
 c capital gain of federal line 7a (MO-A line 18; 143.121.3(14)).
@@ -515,7 +517,7 @@ c tax together indicate part-year ownership with prorated tax.
       paid=d51+min(750d0,.2d0*d(160))
 c MO-PTS lines 11 and 12 are in whole dollars.
       iyear=int(d(101))+int(extnd(79))
-      if(in(iyear,2018,2025).and.int(extnd(88)).eq.1)
+      if(in(iyear,1999,2025).and.int(extnd(88)).eq.1)
      &   paid=wdollar(d51,d)+min(750d0,wdollar(.2d0*d(160),d))
       if(law.ge.2008) then
          paid=min(1100d0,paid)
@@ -551,7 +553,7 @@ c nlaw restores omitted items. Keep them out of splitagi and a
 c pension out of the pension exemption too.
       i49=int(extnd(49))
       if(i49.eq.20) work(20)=0d0
-      if(in(iyear,2018,2025)) then
+      if(in(iyear,1999,2025)) then
          if(i49.eq.17.or.(i49.ge.211.and.i49.le.216))
      &      work(i49)=0d0
          if(i49.eq.17) work(216)=0d0
@@ -560,8 +562,10 @@ c pension out of the pension exemption too.
          if(d(2).eq.2) pass=pass/2
          cp=work(17)-work(216)+work(211)+work(212)
          cs=work(216)+work(214)+work(215)
-         bizp=share(law)*max(0d0,max(0d0,cp)+pass)
-         bizs=share(law)*max(0d0,max(0d0,cs)+work(213)-pass)
+         if(law.ge.2018) then
+            bizp=share(law)*max(0d0,max(0d0,cp)+pass)
+            bizs=share(law)*max(0d0,max(0d0,cs)+work(213)-pass)
+         endif
          hy1=ptsinc(d,c,law,bizp+bizs)
       endif
 c Later years have new limits and retain d(159).

@@ -11,10 +11,10 @@ taxsimid,year,state,mstat,page,sage,pwages,swages,intrec,proptax,charcash,idtl,o
 5,1987,35,1,40,0,4440,0,0,0,0,2,0,0
 # 1988 has no surtax, .14 * 2257.50 = 316.05
 6,1988,35,1,40,0,20000,0,0,0,0,2,0,0
-# Long form = (1.10 - .40) * .0267 * (3200 - 352.86 - 300) = 47.61
+# Long form = 1.10 * (1 - .40) * .0267 * (3200 - 352.86 - 300) = 44.88
 7,1987,35,2,45,43,12000,0,0,0,5000,2,0,0
-# Standard deduction loses the gift and adds back undeducted tax.
-# Short form .154 * 330 = 50.82 instead of long form 44.30.
+# Standard deduction: TAXSIM doesn't count the gift as one to a school.
+# Long form 1.10 * .0267 * (3000 - 330 - 300) = 69.61, short .154 * 330 = 50.82.
 8,1987,35,2,45,43,10560,0,0,0,100,2,0,0
 # At +/- one dollar and one cent, only +1 rounds to tax (.01694).
 9,1987,35,1,40,0,4439,0,0,0,0,2,0,0
@@ -24,7 +24,7 @@ taxsimid,year,state,mstat,page,sage,pwages,swages,intrec,proptax,charcash,idtl,o
 # Use 1987 state law with 1988 federal tax, .154 * 2257.50 = 347.66
 13,1988,35,1,40,0,20000,0,0,0,0,2,79,-1
 14,1988,35,1,40,0,20000,0,0,0,0,2,21,1987
-# Forced itemization gives the same 47.61 as row 7.
+# Forced itemization gives the same 44.88 as row 7.
 15,1987,35,2,45,43,12000,0,0,0,5000,2,51,2
 # Both overrides out of 1987 leave .14 * 2262 = 316.68.
 16,1987,35,1,40,0,20000,0,0,0,0,2,21,1988

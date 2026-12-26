@@ -449,6 +449,7 @@ c Undo only known seniors who had not turned 65 yet.
 c Each earlier year has its own federal law (A.R.S. 43-105), below.
 c The return itself stands for its own state year.
             shift=0d0
+            ssmore=0d0
             gifts=c(23)
             items=xitded
             off10b=0d0
@@ -456,7 +457,7 @@ c The return itself stands for its own state year.
             agiiy=agi-bump+shift+2100d0*min(senior,dble(newer))
             dediy=max(stdiy+.25d0*max(0d0,gifts-off10b),items)
 c The dependent credit phases out on that year's federal AGI.
-            fediy=wcent(fedagi+shift,d)
+            fediy=wcent(fedagi+shift+ssmore,d)
             call azctc(d,iy,fediy,tol,x,k,share)
             ctciy=(100d0*nyoung+25d0*(nchild-nyoung))*share
             if(filed) ctciy=anint(ctciy)
@@ -500,14 +501,16 @@ c Round taxable income once, including for the prior-year test.
       end function azti
 
 c An earlier year of the rebate test: what that year's federal law
-c changes in AGI (shift), gifts, Schedule A (items) and line 10b.
+c changes in AGI (shift, and ssmore for taxable social security,
+c which Arizona leaves out), gifts, Schedule A (items) and line 10b.
       subroutine lookback(iy)
       implicit none
       integer iy,k,i49
       logical itemize
       double precision q(255),v(255),old(2),ui,sui,uiex,exc,excstd,
      &base,cash,asset,fedstd,fedit,eblf,zbrack
-      double precision foasdi,femtx
+      double precision foasdi,femtx,ssa,over,ssrate,filing
+      integer jstat
       common/cficachg/foasdi,femtx
       i49=int(extnd(49))
 c Undo what federal 2020 left out: line 10b and unemployment.
@@ -527,7 +530,17 @@ c The Social Security base limits the self-employment tax.
       endif
 c Form 461 limits business losses from 2021. c(239) is the net.
       shift=shift+max(0d0,eblf(iy,d)-c(239))-c(226)
-      base=c(2)-bump+shift
+c The taxable part of social security moves with other income.
+      ssa=max(0d0,d(91))
+      if(ssa.gt.0d0.and.i49.ne.91.and.
+     &   abs(shift-(fedchr+ui-c(78))).gt.1d-9) then
+         base=c(2)-bump-c(79)+shift+.5d0*ssa
+         call ssbenefits(iy,mst,ssa,base,
+     &      filing(jstat(mst),25000.,32000.,25000.,0.),over,
+     &      ssmore,ssrate)
+         ssmore=ssmore-c(79)
+      endif
+      base=c(2)-bump+shift+ssmore
 
 c 2020 excluded up to $10,200 of each spouse's unemployment if the
 c rest of AGI, less line 10b, was below $150,000.
@@ -594,7 +607,7 @@ c the limit of 2018 to 2024.
          q=d
          q(8)=nchild
          agi2=cnew(2)
-         cnew(2)=base+bump
+         cnew(2)=base+bump-ssmore
          salt=saletx(q,iy)
          cnew(2)=agi2
          if(int(extnd(49)).ne.51) salt=salt+d(51)

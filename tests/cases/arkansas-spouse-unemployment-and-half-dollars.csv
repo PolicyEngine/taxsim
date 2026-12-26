@@ -10,3 +10,6 @@ taxsimid,year,state,mstat,page,sage,pwages,swages,ui,sui,otherprop,opt1,opt1v,id
 4,2005,4,1,40,0,9300.49999995,0,0,0,-0.01,88,1,2
 5,2005,4,1,40,0,9300.49,0,0,0,-0.01,88,1,2
 6,2005,4,1,40,0,9300.50,0,0,0,-0.01,88,1,2
+# 7: 2000 keeps its older rounding: 9300.49999995 is still the row of 9400, 79 - 20 = 59.
+# That is also the row of gross income, 9330.
+7,2000,4,1,40,0,9330.49999995,0,0,0,-30,88,1,2

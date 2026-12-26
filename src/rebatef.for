@@ -38,11 +38,13 @@ c the state year, but ages belong to the input year.
          if(rebatef(1d0,law,2021,2023).eq.0d0) return
          units=merge(2d0,1d0,int(d(2)).eq.2)
          ndep=int(d(8))
-c Count all ages, including adults. With counts alone retain
+c Count all ages, including adults and dependents without an
+c age (0; an infant is entered as .5). With counts alone retain
 c depx. Only the first ten dependents have individual slots.
          if(agevars) then
             do i=1,min(10,int(d(8)))
-               if(d(242+i).lt.d(101)-2021d0) ndep=ndep-1
+               if(d(242+i).gt.0d0.and.
+     &            d(242+i).lt.d(101)-2021d0) ndep=ndep-1
             enddo
          endif
          q=d

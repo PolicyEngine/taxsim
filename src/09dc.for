@@ -743,6 +743,10 @@ c booklet, page 11, has 9.3% (DC Code 47-1806.03(a)(5) and (6)).
       else if(law.ge.2022) then
         call look(tab22,taxinc,7,n,statax,1.0d0,0.0d0,rt,d)
       endif      
+c The low income credit needs a couple's joint and separate tax.
+      taxj=statax
+      taxs=statax
+      rtj=rt
       if(mst.eq.2.and.agi.gt.0) then
          if(law.ge.2021) then 
             pui=d(82)-d(180)
@@ -819,6 +823,7 @@ c         taxinw=agiw-dedexw+wloss-xa(35)
 c https://github.com/PolicyEngine/policyengine-taxsim/issues/398
          call dcstax(law,taxinh,taxinw,taxbc,d,rth,rtw)
          call pickrt(rt,rth,rtw,statax,taxbc)
+         taxs = taxbc
          statax = min(statax,taxbc)
       if(int(extnd(30)).eq.109) then 
          write(*,*)'xd0',int(agih),int(agiw)
@@ -871,6 +876,7 @@ c  Credit for Keep Child Care Affordable
       call dcschedh(d,c,law,hy,pcred)
 c  low income tax credit in DC 1987-2017                                        
       ycr = 0.                                                                  
+      ycrs = 0d0
 c The $.001 dividend adds under .0005 of tax, a cent of income more.
 c Option 88 counts whole dollars: under 50 cents of taxable income
 c (at most 15%) is none.
@@ -880,12 +886,23 @@ c (at most 15%) is none.
 c Nobody who owes the federal alternative minimum tax gets the credit
 c (D.C. Law 7-29, now DC Code 47-1806.04(e)(2)(A)). A large family can
 c owe it without any regular tax. It has to be a cent, or a dollar with
-c option 88, because the $.001 dividend can cause a trace of it.
+c option 88, without the tax on the $.001 dividend. Federal AGI omits
+c the dividend in 2001 and 2002, and law87 keeps it out of the minimum
+c tax from 2003.
 c The booklets of 2010-13 don't ask for a federal tax of zero. Taxable
 c Social Security, which D.C. AGI leaves out, can cause one.
       if(law.le.2013) then
-        amtax=wcent(c(70),d)
-        if(int(extnd(88)).gt.0) amtax=wdollar(c(70),d)
+        iyr=int(d(101))
+        amtrat=.21d0
+        if(iyr.ge.1991) amtrat=.24d0
+        if(iyr.ge.1993) amtrat=.26d0
+        if(iyr.ge.2001) amtrat=0d0
+        amtax=c(70)-amtrat*(c(2)-cleanfagi(d,c))
+        if(int(extnd(88)).gt.0) then
+          amtax=wdollar(amtax,d)
+        else
+          amtax=wcent(amtax,d)
+        endif
         if(law.ge.2010) lowok=.true.
         lowok=lowok.and.amtax.le.0d0
       endif
@@ -962,6 +979,15 @@ c Survivors use the table for heads of household.
           ycr=lictab(min(nex,10),irow,law)
           if(nex.gt.10) ycr=ycr+(nex-10)*
      &       (lictab(10,irow,law)-lictab(9,irow,law))
+c The tables have a smaller credit for couples who file separately on
+c the same return. They don't say which age row a couple with one
+c spouse of 65 uses. Give it the row for under 65, the larger credit.
+          if(mst.eq.2) then
+            irow=12+dx2/2
+            ycrs=lictab(min(nex,10),irow,law)
+            if(nex.gt.10) ycrs=ycrs+(nex-10)*
+     &         (lictab(10,irow,law)-lictab(9,irow,law))
+          endif
         endif
       else if(lowok.and.d(105).gt.0
      &        .and.wcent(c(3)-stded,d).gt.0d0) then
@@ -998,6 +1024,20 @@ c Test the federal filing limit without the dividend marker.
       credit = credit + chcr + polcr                                            
       statax=max(0.0d0,statax-credit)
       stat1 =max(0.0d0,statax-ycr)
+c Through 2013 a couple takes the better of the joint tax less the
+c joint credit and the separate tax less the separate credit.
+      if(ycrs.gt.0d0) then
+         stat1=max(0d0,taxj-credit-ycr)
+         apart=max(0d0,taxs-credit-ycrs)
+         if(apart.lt.stat1) then
+            stat1=apart
+            ycr=ycrs
+         else
+            taxs=taxj
+            rth=rtj
+            rtw=rtj
+         endif
+      endif
 c New in 2000 + earned income credit                                            
       earncr = 0                                                                
 c D.C. Code 47-1806.04(f). The separate worksheet starts in
@@ -1013,6 +1053,10 @@ c Taxpayer may not claim both the Low Income Credit and the EITC.
       if(stat1.le.stat2) then                                                  
          statax=stat1 
          credit=credit+ycr+pcred            
+         if(ycrs.gt.0d0) then
+            taxbc=taxs
+            rt=max(rth,rtw)
+         endif
       else           
          statax=stat2 
          credit=credit+earncr+pcred

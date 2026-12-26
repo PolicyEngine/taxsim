@@ -1,0 +1,21 @@
+taxsimid,year,state,mstat,page,sage,depx,pwages,ltcg,gssi,transfers,rentpaid,proptax,idtl,opt1,opt1v
+# MO-PTS line 1 starts with MO AGI. For 1-4 the entire gain comes
+# off, leaving 10000 below 14300. min(6000 x .20, 750) = 750.
+# No state tax before credits, so siitax = -750 in all four.
+1,2025,26,1,70,0,0,10000,20000,0,0,6000,0,2,0,0
+2,2025,26,1,70,0,0,10000,10000,0,0,6000,0,2,0,0
+3,2025,26,1,70,0,0,10000,17200,0,0,6000,0,2,0,0
+4,2025,26,1,70,0,0,10000,17200.01,0,0,6000,0,2,0,0
+# Joint owners. 21100 AGI + (20000 - 11100 taxable benefits)
+# + 4000 aid - 4000 = 30000. Band 53 spans 29900-30000.
+# Round(1087.50 - 29950 x 53 / 1600) = 95. One cent over gets 0.
+5,2025,26,2,70,70,0,10000,30000,20000,4000,0,1100,2,88,1
+6,2025,26,2,70,70,0,10000,30000,20000,4000.01,0,1100,2,88,1
+# Omit Social Security (49=91) or transfers (49=41). Both leave
+# 10000 after the gain subtraction, so the renter gets 750.
+7,2025,26,1,70,0,0,10000,10000,20000,0,6000,0,2,49,91
+8,2025,26,1,70,0,0,10000,10000,0,20000,6000,0,2,49,41
+# Round once. 27200.004 rounds to 27200, giving 750 - 27200 x
+# 43 / 1600 = 19. At 27200.006 the rounded income is 27200.01.
+9,2025,26,1,70,0,0,27200.004,10000,0,0,6000,0,2,0,0
+10,2025,26,1,70,0,0,27200.006,10000,0,0,6000,0,2,0,0

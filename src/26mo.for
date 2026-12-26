@@ -484,8 +484,20 @@ c tax together indicate part-year ownership with prorated tax.
          base=lower(law)
          ymax=upper(law)
       endif
-c Compare cents so the .001 dividend cannot move an income band.
-      hy1=dnint(100d0*d(159))/100d0
+c Set AGI here for motax22 and the 2025 MO-PTS, line 1.
+c Missouri subtracts positive net gains (RSMo 143.121.3).
+      hy1=d(159)
+      if(law.ge.2022) agi=c(2)-d(22)
+      if(law.ge.2025) then
+         agi=agi-max(0d0,c(6))
+c Add only untaxed Social Security. Treat transfers as aid.
+c Pension and Social Security exemptions come after AGI.
+         hy1=agi+(c(84)-c(79))
+         if(int(extnd(49)).ne.41) hy1=hy1+d(41)
+         hy1=hy1-agimill(int(d(101)))/stflate(d)
+      endif
+c Compare income in whole cents after all adjustments.
+      hy1=dnint(100d0*hy1)/100d0
       if(d(2).eq.2) hy1=hy1-spouse
       pcred=0d0
       if(d(9).gt.0d0.and.paid.gt.0d0.and.hy1.le.ymax) then
@@ -582,13 +594,6 @@ c at least $112, 1.5% of all MO taxable income, so no 0% band.
       if(mst.eq.3.or.mst.eq.6) sep = 2                                          
       rt=0.                                                                     
       ssaxmp=0d0
-
-c AGI                                                                           
-c almost exactly federal definition of agi                                      
-      agi=c(2)-d(22)           
-      if(law.ge.2025) then 
-         agi=agi-max(0d0,c(6))
-      endif
 
 c 2017 you qualify for an addit pers exemp of $500(for each qual spouse)        
        if(law.ge.2021.and.d(2).eq.4) then 

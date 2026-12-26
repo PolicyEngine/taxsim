@@ -469,6 +469,14 @@ c Option 86 supplies Schedule E as a total, in c(8).
          uit=uit-addback*blosst
          uis=uis-addback*blosss
       endif
+c Option 87 leaves the deduction for self-employment tax out of
+c c(2), except in 2011 and 2012 (law87) and from 2024 (law24).
+c Cancel each spouse's half of the tax in splitagi.
+      if(extnd(87).gt.0d0.and.iyr.ge.1990.and.iyr.le.2023.and.
+     &   iyr.ne.2011.and.iyr.ne.2012) then
+         uit=uit-c(209)/2
+         uis=uis-c(210)/2
+      endif
 c The taxable benefit in c(2) cancels in full, including any
 c phase-in from the dividend. Remove just the dividend itself.
       call splitagi(fed-mdbump(d),uit,uis,fd,c,h,w)

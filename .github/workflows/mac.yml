@@ -1,0 +1,27 @@
+# Short-lived branch only, never merged: the macOS program of the branch.
+name: macOS program
+on:
+  push:
+    branches: ['tmp/expected-**']
+permissions:
+  contents: read
+jobs:
+  mac:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: fortran-lang/setup-fortran@v1
+        with:
+          compiler: gcc
+          version: 14
+      - name: Build
+        env:
+          FC: gfortran
+          MACOSX_DEPLOYMENT_TARGET: '11.0'
+          FFLAGS: -O0 -w -static-libgfortran -static-libgcc -static-libquadmath
+        run: tools/build.sh build/taxsim-macos
+      - uses: actions/upload-artifact@v4
+        with:
+          name: taxsim-macos
+          path: build/taxsim-macos
+          if-no-files-found: error

@@ -166,6 +166,20 @@ c be stepped with item 57 in the CSV interface.
          alint=min(max(0d0,d(57)),max(0d0,portinc))
       endif
       if(int(extnd(49)).eq.57) alint=0d0
+c Schedule A line 6 takes FICA and self-employment tax, c(190).
+c Employers withhold the 0.9% of Form 8959 above $200,000 of each
+c person's wages. Leave out only the tax on wages that nobody
+c withheld: separate returns owe it above $125,000 and two earners
+c together above $250,000. The 0.9% on self-employment income is
+c self-employment tax and stays. So does the tax owed when a joint
+c return gets part of the withholding back. One employer a person.
+      paytax=c(190)
+      if(law.ge.2013.and.d(101).ge.2013d0) then
+         wage1=max(0d0,d(85))
+         wage2=max(0d0,d(86))
+         paytax=paytax-max(0d0,addmedtax(d,wage1+wage2)
+     &      -.009d0*(max(0d0,wage1-2d5)+max(0d0,wage2-2d5)))
+      endif
       if(law.le.1982) then
         xitded = d(56)+alint+c(23)+d(61)
      &  +max(0.0d0,d(63)-.02*ag)+d(66)
@@ -207,15 +221,12 @@ c Form 40 limits property taxes using Alabama AGI. Payroll
 c tax is separate and state income tax uses none of the cap.
          excess=max(0d0,agi-eicdiv()/stflate(d)-500000d0/sep)
          cap=max(10000d0,saltlimf(law)-.30d0*excess)/sep
-         xitded=xitded+min(d(51)+d(54),cap)+c(190)
+         xitded=xitded+min(d(51)+d(54),cap)+paytax
       else if(law.ge.1982) then
-         xitded=xitded+d(51)+d(54)+c(190)
+         xitded=xitded+d(51)+d(54)+paytax
       else
          xitded=xitded-max(0.0d0,c(23)-ag*.15)
       endif 
-c c(190) is Schedule A line 6: FICA and self-employment tax with
-c the 0.9% of Form 8959. For the final return tcalc takes out the
-c 0.9% on wages that no employer withheld.
 c   accounts for deduction of fed inc tax                                       
 c   tax based on withholding; don't count for credits                           
       if(law.le.1999) then 

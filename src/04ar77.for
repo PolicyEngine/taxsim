@@ -1458,7 +1458,10 @@ c With option 88 round to a whole dollar to pick the printed row.
 c The end of the table is tested in cents above: 1d20 is over it.
       if(sep.eq.1.and.in(law,1998,2006).and.extnd(88).ge.1d0.and.
      &   statax.lt.1d19.and..not.older) then
-         agi=wdollar(rowinc,d)
+c Through 2002 adjusted income still picks the row, with the old
+c allowance.
+         agi=anint(rowinc+1d-7)
+         if(law.ge.2003) agi=wdollar(rowinc,d)
          irow=ceiling(min(42d0,max(0d0,(agi-top98(isize))/100d0)))
          statax=tax98(irow,isize)
       endif

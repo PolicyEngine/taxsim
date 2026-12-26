@@ -337,7 +337,9 @@ c Section 3(B)(a) takes these off all Part B income (LR 79-18).
 c In the other years, with rent, up to the income that is surely
 c Part B: not otherprop, which can hold dividends, nor interest.
       sure=-1d99
-      if(in(law,1996,1998)) sure=binc-portprop(d,law)
+c In 1996-98 dividends had a rate of 12 percent, so a return with
+c positive otherprop keeps the narrower limit.
+      if(in(law,1996,1998).and.portprop(d,law).le.0d0) sure=binc
       if(law.ge.2021) sure=binc-portprop(d,law)-max(0d0,d(14))
 c 830 CMR 62.3.1. Rent can offset all Part B income,
 c including Schedule E profits. The floor below keeps it in B.

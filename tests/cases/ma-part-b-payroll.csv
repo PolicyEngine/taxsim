@@ -35,3 +35,7 @@ taxsimid,year,state,mstat,page,pwages,swages,psemp,scorp,rentpaid,intrec,dividen
 # 20: 2241 is certain Part B income, less than the rent deduction of 4000, so nothing changes.
 # 5% of 2241 + 48362 - 4000 - 8800 = 1890.15.
 20,2023,22,2,25,37176,18416,-57167,3816,10656,0,0,0,0,2,48362,0,0,48
+# 21-22: 1997 with 3000 of otherprop as well: the old limit stays, 5.95% of 43000 - 2630 = 2402.02. In 2023
+# the deduction comes off the certain 40000: 5% of 43000 - 2000 - 4400 = 1830.
+21,1997,22,1,42,50000,0,-50000,40000,0,0,0,0,0,2,3000,0,0,0
+22,2023,22,1,42,50000,0,-50000,40000,0,0,0,0,0,2,3000,0,0,0

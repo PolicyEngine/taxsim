@@ -1,1 +1,1 @@
-Minnesota 1999: counting pensions and taxable Social Security as earnings could give joint filers too much marriage credit and understate their tax. The credit now excludes both from earnings.
+Minnesota joint filers in 1999 and 2000: the marriage credit now comes from the table printed in each year's law, by default and with option 88. In 1999 pensions and taxable Social Security no longer count as earnings.

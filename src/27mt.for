@@ -1,3 +1,20 @@
+c MCA 15-30-2337(9), formerly 15-30-171(9). Count income before
+c option 49 exclusions, without letting one loss offset a profit.
+c Positive nonprop represents alimony. Social Security enters in
+c 1983 (Laws of Montana 1981, ch. 584, sec. 1 excludes it).
+c This is income before the adjustments that federal AGI is after.
+      double precision function hhmont(d,law)
+      implicit double precision(a-h,o-z)
+      dimension d(255)
+      hhmont=d(11)+d(12)+d(14)+d(19)+d(20)+d(23)+d(41)+d(82)
+     &      +max(0d0,d(17)-d(216))+max(0d0,d(216))
+     &      +max(0d0,d(211))+max(0d0,d(212))
+     &      +max(0d0,d(214))+max(0d0,d(215))
+     &      +max(0d0,d(213))+max(0d0,d(79))+max(0d0,d(21))
+     &      +max(0d0,d(68)+d(70))
+      if(law.ge.1983) hhmont=hhmont+d(91)
+      end
+
       subroutine mttax77(raw,cin,statax,law)
 c guessed at 2024 values for tabt1,retlim,minst,xmp,pmax
 c 
@@ -31,7 +48,7 @@ c
       dimension retlim(2,2009:last)
       double precision minst(1996:last)                                         
       common/uisplitc/uisplit
-      logical cmbsep,uisplit
+      logical cmbsep,uisplit,keephy
       integer sep  
       dimension pcrdmaxa(1994:last)
 c Montana Form NOL, single filing thresholds on Form 461.
@@ -197,6 +214,21 @@ c for state subtractions and for both spouses in splitagi.
       endif
       if(iomit.eq.91) d(91)=0d0
       c=cin
+c Household income starts from federal AGI (HB 227 of 1983, p. 3).
+c Take off the adjustments in it: half of self-employment tax from
+c 1990, the two-earner deduction of 1982-86 and, in 2020, the gift
+c on Form 1040 line 10b. The schedule from 2024 has no such line.
+      hyadj=c(17)
+      iyr=int(raw(101))
+      if(iyr.eq.2020) hyadj=hyadj+c(235)
+c Option 49 can remove the item behind the deduction of 1982-86 or
+c 2020 but not the item itself, and negative nonprop can be a
+c deduction or a loss. These returns keep the income they had.
+      keephy=iomit.gt.0.and.((iyr.ge.1982.and.iyr.le.1986)
+     &   .or.iyr.eq.2020)
+      if(keephy) hyadj=0d0
+      if(raw(21).lt.0d0) keephy=.true.
+      if(law.ge.1983.and..not.keephy) hy=hhmont(raw,law)-hyadj
 c The dividend can change both income and deductible federal
 c tax. Use the same clean return for both spouses and credits.
       if(law.ge.2015) then
@@ -711,17 +743,7 @@ c Form 2/2EC uses tax billed on the homestead or rent equivalent.
       if(d(9).gt.0.or.max(d(205),d(206)).ge.62) then                                                     
         if(law.ge.1981.and.law.lt.1983) then                                    
 c Laws of Montana 1981, ch. 584, secs. 1(5), 6(3) and 6(4).
-c Household income counts alimony, leaves out Social Security and
-c disregards the loss of each business, so one spouse's loss doesn't
-c offset the other's profit. Positive nonprop is treated as alimony.
-c Household income still includes items omitted from federal AGI.
-           hy81=d(11)+d(12)+raw(14)+d(19)+raw(20)+d(23)+d(41)
-     &         +raw(82)
-     &         +max(0d0,d(17)-d(216))+max(0d0,d(216))
-     &         +max(0d0,d(211))+max(0d0,d(212))
-     &         +max(0d0,d(214))+max(0d0,d(215))
-     &         +max(0d0,d(213))+max(0d0,d(79))+max(0d0,d(21))
-     &         +max(0d0,d(68)+d(70))
+           hy81=hhmont(raw,law)-hyadj
            prc1=tablki(tab81,12,hy81,d)
            pcred=min(max(ptax-hy81*prc1,0d0),150d0)
         elseif(law.ge.1983) then                                                
@@ -1030,9 +1052,10 @@ c Show half cents up without rounding the inputs to the schedule.
       agi=wcent(agi,d)
       taxinc=wcent(taxinc,d)
 c Property/Rent Credit (Schedule 2EC)
-c In a projected year d(159) and d(160) are in 2025 dollars, like the
-c limits and d51. statax set hy and rent before it divided them.
+c In projected years statax already converted income and rent
+c to 2025 dollars, like the limits and d51.
       hy=d(159)
+      if(d(21).ge.0d0) hy=hhmont(d,law)
       rent=d(160)
       isold=d(205).ge.62.or.d(206).ge.62.or.d(9).gt.0
 c Leave out TAXSIM's $.001 dividend. Option 49 takes dividends out

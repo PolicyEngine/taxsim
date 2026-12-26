@@ -117,15 +117,19 @@ c Lines 14-21. Compare the lesser tax to CT-1040 line 6.
 c What rounding each line of the federal return and of CT-1040 to
 c whole dollars adds to Connecticut AGI. Social Security and pension
 c lines cancel where Connecticut subtracts them in full. Transfers
-c are on neither return.
-      double precision function ctlines(d,c,ssb,pension,law,mill)
+c are on neither return. fedadd is the federal part. other is what
+c more it would be if otherprop held dividends, on one line with d(12).
+      double precision function ctlines(d,c,ssb,pension,law,mill,
+     &   fedadd,other)
       implicit double precision(a-h,o-z)
-      double precision mill,lineup
+      double precision mill,lineup,seline
       common /psubr/ dummy(13),extnd(0:100)
       dimension d(255),c(255),e(255)
       integer item(9)
       data item/11,12,14,21,211,212,213,214,215/
       ctlines=0d0
+      fedadd=0d0
+      other=0d0
 c Projected years are in dollars of another year.
       if(int(d(101))+int(extnd(79)).gt.law) return
       e=d
@@ -143,16 +147,47 @@ c in whole dollars.
      &   ctlines=ctlines+lineup(e(68))+lineup(e(70))
       if(e(79).gt.-25000d0) ctlines=ctlines+lineup(e(79))
       ctlines=ctlines+lineup(c(78))
-c Schedule SE rounds the tax, and then half of it.
+      if(e(12).gt.0d0.and.e(79).gt.0d0) other=lineup(e(12)+e(79))
+     &   -lineup(e(12))-lineup(e(79))
       if(extnd(87).le.0d0) then
-         do k=209,210
-            half=.5d0*(c(k)+lineup(c(k)))
-            ctlines=ctlines-(half+lineup(half)-.5d0*c(k))
-         enddo
+         p1=d(17)-d(216)
+         p2=d(216)
+         if(i.eq.17) p1=0d0
+         if(i.eq.17) p2=0d0
+         ctlines=ctlines-seline(c(209),d(85),p1,e(211),e(212))
+     &                  -seline(c(210),d(86),p2,e(214),e(215))
       endif
+      fedadd=ctlines+lineup(e(20))+lineup(e(72))
       if(ssb.ne.c(79)) ctlines=ctlines+lineup(c(79))-lineup(ssb)
       if(pension.ne.d(20)+d(72)) ctlines=ctlines+lineup(e(20))
      &   +lineup(e(72))-lineup(pension)
+      end
+
+c What Schedule SE's whole dollars add to half of the tax in setax.
+c Line 4a rounds net earnings, lines 10 and 11 each tax, line 13 half
+c of their sum. At the wage base line 9 is the base less wages.
+      double precision function seline(setax,wage,p1,p2,p3)
+      implicit double precision(a-h,o-z)
+      double precision lineup
+      up(x)=x+lineup(x)
+      seline=0d0
+      if(setax.le.0d0) return
+      gross=.9235d0*max(0d0,p1+p2+p3)
+      base=.9235d0*max(0d0,up(p1)+up(p2)+up(p3))
+      earn=up(base)
+      oasdi=setax-.029d0*gross
+      if(oasdi.lt..124d0*gross-1d-6) then
+         oasdi=oasdi-.124d0*lineup(max(0d0,wage))
+      else
+         oasdi=.124d0*earn
+      endif
+      half=.5d0*(up(oasdi)+up(.029d0*earn))
+      seline=up(half)-.5d0*setax
+c Other rates, or an item that option 49 leaves out.
+      if(abs(seline).gt.2d0) then
+         half=.5d0*up(setax)
+         seline=up(half)-.5d0*setax
+      endif
       end
 
 c What rounding to whole dollars adds. Half dollars round up in
@@ -179,6 +214,7 @@ c https://www.ssa.gov/policy/docs/statcomps/supplement/2022/2a29-2a32.html
       common/comexe/isexe,agevars,depvars,ispuf
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
+      logical edge
       logical isexe,agevars,depvars,ispuf
       double precision mill
 
@@ -371,9 +407,16 @@ c Personal Exemption Phaseout starts at twice max exemption
          excpe=agi-spo-.02
       endif
       row=max(0d0,excpe/1000d0)
+      forms=ctlines(d,c,ff,pended,law,mill,fedadd,other)
+c In whole dollars line 1 can reach the limit for pensions and
+c benefits where the cents don't. The subtraction is then too large
+c already, so leave the exemption alone there too.
+      edge=fagi.lt.thresa(mst2).and.d(20)+d(72)+d(91).gt.0d0.and.
+     &   c(2)-mill+fedadd.ge.thresa(mst2)-.5d0
       if(int(extnd(88)).eq.1.or.mst1.eq.3) then
          row=ceil(row) 
-      elseif(ptcagi+ctlines(d,c,ff,pended,law,mill).lt.spo+.5d0) then
+      elseif(ptcagi+forms+max(0d0,other).lt.spo+.5d0.and..not.edge)
+     &   then
 c Keep the full exemption through the last whole dollar of Table A
 c before applying the half step inside the phase-out. The form
 c rounds the lines one by one.

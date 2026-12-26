@@ -269,7 +269,6 @@ c Option 79 can select a federal year before slot 230.
       common /psubr/ dummy(13),extnd(0:100)
       dimension d(255)
       integer low(7,5,2021:last),t(7),to,first,artlow
-      logical rows
 
 c Low Income Tax Tables of the AR1000F booklets: a row for each $100
 c of AGI (line 25). A line for each table: the last income without
@@ -316,27 +315,18 @@ c dependents and with 2 or more, joint with 0 or 1 and 2 or more.
       if(int(d(2)).eq.2) i=4
       if(i.gt.1.and.d(8).ge.2) i=i+1
       t=low(:,i,law)
-c The rows hold whole dollars, so $25,800.49 is in the row that ends
-c at $25,800. With option 88 that holds for the end of a table too.
-c The default tests the end in cents.
+c The default takes the printed rows too: a line between them would
+c put some returns further from the booklet. The rows hold whole
+c dollars, so $25,800.49 is in the row that ends at $25,800.
       dollar=wdollar(agi-bump,d)
       tlitt=0d0
-      over=wcent(agi-bump,d)
-      if(extnd(88).ge.1d0) over=dollar
-      if(over.gt.t(2)) then
+      if(dollar.gt.t(2)) then
          tlitt=1d20
       elseif(dollar.gt.t(1)) then
-c Option 88 takes the printed row. In 2021 the default does so too:
-c a line would be further from the booklet than the older one was.
-         rows=extnd(88).ge.1d0.or.law.eq.2021
          first=100*((t(1)+100)/100)
-         to=100*ceiling(merge(dollar,agi,rows)/100d0)
+         to=100*ceiling(dollar/100d0)
          to=min(t(2),max(first,to))
          tlitt=artlow(t,to)
-c Otherwise draw a line that meets the printed tax at each row's end.
-c The first row has nothing below it and keeps its tax.
-         if(.not.rows.and.to.gt.first)
-     &      tlitt=tlitt-(tlitt-artlow(t,to-100))*(to-agi)/100d0
       endif
       if(int(extnd(30)).eq.104) write(*,*) 'taxlow',i,agi,tlitt
       end

@@ -180,7 +180,9 @@ included in `dep18`. For example, if your only dependent was a qualifying
 
 Use individual ages when a state cutoff falls inside a count band.
 Alabama's 2021 federal deduction uses 2020 credit rules, but the 2021
-`dep17` count cannot distinguish age 17 from age 16. New Mexico's
+`dep17` count cannot distinguish age 17 from age 16. Arizona's 2021
+dependent credit counts everyone in `dep17` as under 17, so give ages
+for a child of 17 there. New Mexico's
 under-15 care credit uses the children identified by `dep13` or `dep6`
 on count headers. Give ages to include 13- and 14-year-olds there.
 For 2024 federal and Minnesota care credits TAXSIM uses children under

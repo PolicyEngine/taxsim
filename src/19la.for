@@ -464,6 +464,8 @@ c  Marital status and sepret
       almspr = almsep(lawyr)                                
       amtsp = amtsep(lawyr)                                 
       exemps=d(7)+d(8)
+c As in law87, a dependent has no exemptions (IRC 152(b)(1)).
+      if(d(105).gt.0d0) exemps=0d0
       capded = 0.                             
 c  Income terms used in imputation modules (see taxsim.ndx)                     
 c  Long Term CAPITAL GAINS                                                      
@@ -1065,6 +1067,8 @@ c xxxxxxxxxxxx
 c Credits                                                                       
 c Child care credit                                                             
       ncccr = min(2,numlt(13,d))
+c Sections 21(b)(1) and 152(b)(1) require a dependent child.
+      if(d(105).gt.0d0) ncccr=0
 c Section 21(e)(2) requires a joint return for married filers.
       if(sepret.eq.2) ncccr=0
       child = min(d(64),3000.0d0*ncccr)                                    

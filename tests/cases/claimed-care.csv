@@ -1,0 +1,14 @@
+taxsimid,year,state,mstat,page,depx,age1,pwages,childcare,idtl,opt1,opt1v
+# IRC 21(b)(1), 152(b)(1): no eligible child from 2005. 2012 tax = 2422.50 - 1904.98 EIC with or without care.
+1,2012,0,8,40,1,4,25000,3000,2,0,0
+2,2012,0,8,40,1,4,25000,0,2,0,0
+# P.L. 108-311 sections 201, 208: 30% of 3000 = 900 through 2004 here, zero in 2005 even with 2004 state law.
+3,2004,0,8,40,1,4,25000,3000,2,0,0
+4,2005,0,8,40,1,4,25000,3000,2,79,-1
+# Refundability does not restore 50% of 3000. Option 88 gives 1295 - 2738.
+5,2021,0,8,40,1,4,25000,3000,2,88,1
+6,2024,0,8,40,1,4,25000,3000,2,0,0
+7,2025,0,8,40,1,4,25000,3000,2,0,0
+# Omitting the claimed flag restores 30% of 3000. Kentucky's earlier conformity date still requires a dependent.
+8,2012,0,8,40,1,4,25000,3000,2,49,105
+9,2012,18,8,40,1,4,25000,3000,2,0,0

@@ -622,6 +622,11 @@ c deduction that person claims under (A), not the couple's total
       exemp = 0.d0            
       child6x=child6a(law)*ndeplt(6,d)
       exemp = xmp(law)*d(8)        
+c 12-6-1140(13), 12-6-1160: dependents under sections 151 and 152.
+      if(d(105).gt.0d0.and.int(extnd(49)).ne.105) then
+         exemp=0d0
+         child6x=0d0
+      endif
 
 c QBI,addsen,stded does not conform to OBBB.
       add=tx+c(181)+c(221)+stdobbb

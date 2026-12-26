@@ -1178,6 +1178,8 @@ c (social security and Medicare taxes less the EIC), as Schedule 8812
                ctcpc=.1d0
             endif
             ctc=x22*ctcpc
+c 39-22-129(3) follows the federal credit the filer claimed.
+            if(d(105).gt.0d0.and.int(extnd(49)).ne.105) ctc=0d0
          endif
 c DR 0104CN lines 3, 6 and 9. Include each upper endpoint in
 c tablk3's strict lookup. Option 88 steps the declining tables.
@@ -1223,10 +1225,12 @@ c affordability bands. Only 39-22-129 keeps the 152(c) test.
 c Earned Income Credit 1999-2001 and 2015+                                      
 c The age exception does not waive IRC 32(d). The separate
 c flag survives the head-of-household conversion of input 66.
-      if(d(105).eq.0.and.d(3).ne.2d0) then
+c A claimed filer with a child can have the federal credit in c(59)
+c (C.R.S. 39-22-123.5(2)). Without one c(59) is zero.
+      if(d(3).ne.2d0) then
 c DR 0104TN: ordinary minimum age 19. TAXSIM has no student,
 c former foster youth or homeless youth status.
-         if(eicunder25(d,19)) then
+         if(d(105).eq.0d0.and.eicunder25(d,19)) then
             earncr=reic(law)*c(188)
          else
             earncr=reic(law)*c(59)

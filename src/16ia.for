@@ -509,6 +509,9 @@ c https://www.legis.iowa.gov/docs/publications/IACS/802424.pdf#page=189
 c https://www.legis.iowa.gov/docs/publications/IACS/802635.pdf#page=86
 c https://www.legis.iowa.gov/DOCS/IACODE/1997/422/12.html
       ndep=d(8)
+c Iowa Code 422.12(1)(a) takes the Internal Revenue Code's dependents.
+      if(law.ge.2005.and.d(105).gt.0d0.and.
+     &   int(extnd(49)).ne.105) ndep=0
       if(law.lt.1998) then
          xm = 20d0
          if(law.le.1994) xm = xmp(law)+5d0

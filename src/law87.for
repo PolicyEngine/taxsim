@@ -1498,6 +1498,8 @@ c xxxxxxxxxxxx
 c Credits                                                                       
 c Child care credit                                                             
       ncccr = min(2,nfedcare(d))
+c Sections 21(b)(1) and 152(b)(1) require a dependent child.
+      if(lawyr.ge.2005.and.d(105).gt.0d0) ncccr=0
 c Section 21(e)(2) requires a joint return for married filers.
       if(sepret.eq.2) ncccr=0
       if(lawyr.le.2002) then                                                    
@@ -1899,6 +1901,7 @@ c limit, like c(176). c(246) is after it, like c(53).
       if(lawyr.ge.2009.and.in(lawst,2009,2013)) then
          if(sepret.eq.1.and.int(extnd(49)).ne.207) then
             nold=min(2,int(rawcare))
+            if(d(105).gt.0d0) nold=0
             if(nold.gt.ncccr.and.extnd(73).le.0d0) then
                carecap=merge(8000d0,3000d0,lawyr.eq.2021)
                cost=max(0d0,min(d(64),carecap*nold,carelim))

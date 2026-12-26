@@ -530,6 +530,8 @@ c 2021 federal care credit is refundable and not on these lines.
 c IT-213: if line 3 is No (FAGI above the limit), skip lines 14 and 15
       if(a2.gt.a3) f15=0
       f16=max(f13,f15)
+c IT-213: the child is claimed as a dependent on the federal return.
+      if(d(105).gt.0d0.and.int(extnd(49)).ne.105) f16=0
       ctc=f16
       if(int(extnd(30)).eq.1331)  write(*,nyctcnml)
       return
@@ -1173,6 +1175,8 @@ c IT-216 lines 6-8 allow more than the federal two-person cap.
       expense=min(chcrlim,c(254))
       chcr = c(73)*expense*percen
       if(mst.eq.6) chcr=0
+c IT-216 follows eligibility for the federal credit.
+      if(d(105).gt.0d0.and.int(extnd(49)).ne.105) chcr=0
 
 c Empire State Child Tax Credit
       if(law.le.2024) then 
@@ -1303,6 +1307,8 @@ c IT-213 lines 9-16: share attributable to NY qualifying children
             x100=100d0*nny
             if(fagi.gt.thresh) x100=0d0
             ctc=max(x33,x100)
+c IT-213: the child is claimed as a dependent on the federal return.
+            if(d(105).gt.0d0.and.int(extnd(49)).ne.105) ctc=0d0
          endif
       endif
 c      if(int(extnd(30)).eq.133) write(*,nyctca)

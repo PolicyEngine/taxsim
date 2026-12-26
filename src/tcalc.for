@@ -13,6 +13,8 @@
       common/msoption/saved49
       common/idearly/earlyitems
       logical specitem,preferstd,in
+      logical unsure,bytrial,asmain,before
+      common/gaown/paidk(2),unsure,bytrial,asmain,before
       common/mtrstep/fdiff,mtr
       common/idround/resid(0:4,0:1)
       logical idyears
@@ -61,11 +63,14 @@ c Take each unrounded total after tcalc2 settles or runs out of passes.
 c try compulsory itemize
          ds=d
          ds(4)=-1
+c Some Georgia returns have a refund for each trial (priorrebate).
+         if(bytrial) paid=paidk(1)
          call tcalc2(ds,lawyr,paid)
          citm=c
          stitm=st
          taxitm=citm(1)+citm(74)
 c Try the federal standard deduction.
+         if(bytrial) paid=paidk(2)
          call standardtrial
          cstd=c
          ststd=st

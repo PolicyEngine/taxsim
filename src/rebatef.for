@@ -26,10 +26,14 @@ c calculation resets /newshr/ and /calc/ before using them again.
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       logical wide,separate,eicok
+      logical unsure,bytrial,asmain,before
+      common/gaown/paidk(2),unsure,bytrial,asmain,before
       logical isexe,agevars,depvars,ispuf
       common/comexe/isexe,agevars,depvars,ispuf
 
       paid=0d0
+      bytrial=.false.
+      asmain=.false.
       id=int(abs(d(6)))
       if(id.eq.24) then
 c 2023 Minn. Laws ch. 64, art. 1, sec. 49. Option 79 selects
@@ -82,6 +86,86 @@ c The state year shift has already selected the payment year.
          extnd(79)=0d0
          call tcalc2(q,2021,0d0)
          paid=s(14)
+         extnd=saved
+         return
+      endif
+      if(id.eq.11) then
+c O.C.G.A. 48-7-20.1 to 20.4 return line 16 of an earlier Form
+c 500, up to a cap. Work that return out by its own year's law,
+c with the deduction that costs less in all. Liability years are
+c 2020, 2021, 2023 and 2024, paid two years later or, with option
+c 27=1, booked with the second return that the law requires.
+c The year comes from the return and option 79. statax doesn't take
+c Georgia's law from option 21, so the refund doesn't either.
+         lawst=int(d(101))+int(extnd(79))
+         iy=0
+         do k=2022,2026
+            if(k.ne.2024.and.rebatef(1d0,lawst,k-1,k).gt.0d0) iy=k-2
+         enddo
+         i51=int(extnd(51))
+         if(iy.eq.0.or.i51.eq.4) return
+c HB 1302 leaves out claimed dependents.
+         if(iy.eq.2020.and.d(105).gt.0d0) return
+         cap=250d0*max(1d0,d(7))
+c Separate filers retain d(3)=2 even when recoded as heads.
+         if(int(filing(int(d(2)),1.,2.,3.,2.)).eq.3.and.
+     &      d(3).ne.2d0) cap=375d0
+         saved=extnd
+         extnd(21)=0d0
+         extnd(27)=2d0
+         if(int(extnd(49)).eq.4.and.i51.ne.3) extnd(49)=0d0
+         extnd(79)=0d0
+         best=huge(best)
+         f24=0d0
+         f26=0d0
+c Slot 4 is -2 for the standard deduction and -1 for itemizing.
+         do k=2,1,-1
+            if(any(i51.eq.[1,2]).and.k.eq.i51) cycle
+            q=d
+            q(101)=iy
+            q(103)=iy
+c In 2021 the federal child credit also counted children of 17.
+            if(agevars) q(208)=numlt(merge(18,17,iy.eq.2021),q)
+            if(i51.ne.3) q(4)=-k
+            call tcalc2(q,iy,0d0)
+            asmain=asmain.or.unsure
+            cost=f(1)+f(74)
+c Choose as tcalc does: the standard deduction on a tie, unless its
+c trial ended up itemizing fewer expenses (#472).
+            if(k.eq.1.and.cost.ge.best.and.(f26.le.0d0.or.
+     &         f(24).le.f24.or.cost-best.gt.1d-9)) cycle
+            f24=f(24)
+            f26=f(26)
+            best=cost
+c Line 16 is in whole dollars on the form (option 88).
+            tax16=s(13)
+            if(int(extnd(88)).gt.0) tax16=wdollar(tax16,q)
+            paid=min(cap,tax16)
+c The later acts admit claimed dependents who earned income.
+            if(d(105).gt.0d0.and.f(205).le.0d0) paid=0d0
+         enddo
+c A return that is unsure in ga_retirement, for the earlier year or
+c this one, keeps the refund limited by this year's line 16. That can
+c differ between the years only for a couple from 62. Work this
+c return out with its own year and options, and give each trial of
+c tcalc the refund that goes with its deduction. Line 16 isn't
+c rounded here.
+         if(asmain.or.
+     &      (d(2).eq.2d0.and.max(d(205),d(206)).ge.62d0)) then
+            extnd=saved
+            if(int(extnd(49)).eq.4.and.i51.ne.3) extnd(49)=0d0
+            do k=2,1,-1
+               if(any(i51.eq.[1,2]).and.k.eq.i51) cycle
+               q=d
+               if(i51.ne.3) q(4)=-k
+               call tcalc2(q,int(d(101)),0d0)
+               asmain=asmain.or.unsure
+               paidk(k)=min(cap,s(13))
+               if(d(105).gt.0d0.and.f(205).le.0d0) paidk(k)=0d0
+            enddo
+            if(asmain) paid=paidk(merge(1,2,i51.eq.2))
+            bytrial=asmain.and.i51.eq.0
+         endif
          extnd=saved
          return
       endif

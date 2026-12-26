@@ -1,0 +1,7 @@
+taxsimid,year,state,mstat,page,sage,swages,pbusinc,charcash,idtl
+# Federal AGI had no self-employment tax deduction before 1990, so
+# no spouse's column loses it. 50600 - 702.08 (two earners) -
+# 9369.82 federal tax - 1875.14 gift - 2 x 1060 = 36532.96. 10%
+# less $845 gives $2,808.30 on the joint return. Two columns give
+# $2,809.57.
+1,1986,27,2,40,50,7020.81,43579.19,1875.14,2

@@ -386,6 +386,9 @@ c only amounts included in slot 30 after option 49.
          xitemp=xitemp+salt
       else
          xitemp=c(30)-d(50)
+c Option 49 can already have removed state tax from Schedule A.
+         if(law.lt.1987.and.d(101).ge.1977.and.d(101).lt.1987
+     &      .and.iomit.eq.50) xitemp=c(30)
       endif
       xitded=max(0d0,xitemp)
 c MCA 15-30-2131(1)(b), 2020 Form 2 itemized deductions, line 4.
@@ -471,6 +474,8 @@ c 2021, take what Montana doesn't tax from the same column.
          penshare=.5d0
          if(d(205).ge.55.and.d(206).lt.55) penshare=1d0
          if(d(205).lt.55.and.d(206).ge.55) penshare=0d0
+c Federal AGI had no self-employment tax deduction before 1990.
+         if(int(d(101)).lt.1990) c(209:210)=0d0
          ssdiff=0d0
          if(law.le.2020) ssdiff=c(79)-ssagi
          if(law.ge.1987) then

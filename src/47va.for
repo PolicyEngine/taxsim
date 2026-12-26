@@ -488,7 +488,7 @@ c v41 is the bracket on joint income, so drop these two rates.
 c Va. Code 58.1-339.8(D): a couple or filer who claims the age
 c deduction or an $800 exemption for age or blindness gets no low
 c income or earned income credit. Work the return out both ways and
-c keep the lower tax. Break form ties on final cents. Compare
+c keep the lower tax. With option 88 final cents break ties. Compare
 c on Virginia income as the return shows it, without TAXSIM's $.001
 c dividend. One cent of income is then at least $.0002 of tax. The
 c return without the deduction takes the federal credit from vaeic.
@@ -1114,12 +1114,29 @@ c 1998 Form 760 line 31(c). Keep each age deduction in its column.
             if(.not.ageclaim) then
 c 58.1-324 C 3-5. The spouses divide these deductions and the
 c dependents' exemptions as they agree. With one rate schedule the
-c tax is least when both taxable incomes are as near as possible.
+c tax is least when both taxable incomes are as near as possible,
+c if the deductions are at least one exemption.
                exemph=xmp(law)
                if(iaget.ge.65) exemph=2d0*xmp(law)
                pool=max(0d0,deduc+exemp-exemph-exempw)
-               dedw=twn(.5d0*(pool+(agiw-eldeds-exempw)
+               even=twn(.5d0*(pool+(agiw-eldeds-exempw)
      &                 -(agih-eldedt-exemph)),0d0,pool)
+c Each dependent goes over whole, so try every number of them.
+               dedw=even
+               if(deduc.lt.xmp(law)) then
+                  best=huge(1d0)
+                  do k=0,nint((pool-deduc)/xmp(law))
+                     part=twn(even,k*xmp(law),k*xmp(law)+deduc)
+                     call look2(tab,max(0d0,agiw-eldeds-part-exempw),
+     &                          4,n,taxw,1d0,0d0,rtw,d)
+                     call look2(tab,max(0d0,agih-eldedt-exemph
+     &                          -(pool-part)),4,n,taxh,1d0,0d0,rth,d)
+                     if(taxh+taxw.lt.best) then
+                        best=taxh+taxw
+                        dedw=part
+                     endif
+                  enddo
+               endif
                dedh=pool-dedw
             endif
             taxyw=max(0d0,agiw-eldeds-dedw-exempw)

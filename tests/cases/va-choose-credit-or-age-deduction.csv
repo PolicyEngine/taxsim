@@ -1,7 +1,7 @@
 taxsimid,year,state,mstat,page,sage,depx,age1,age2,age3,pwages,swages,pensions,idtl,age4,opt1,opt1v
 # Va. Code 58.1-339.8(D): a filer who claims the age deduction or the $800
 # exemption for age gets no low income or earned income credit.
-# Compare form amounts first. On a tie compare final tax in cents.
+# Compare form amounts first. On a tie with option 88 compare final tax in cents.
 # 1. No tax either way. Without the deduction 15% of the $632 federal credit is paid.
 1,2024,47,2,68,61,0,0,0,0,12000,0,0,2,0,0,0
 # 2. In 2021 the credit isn't refundable, so nothing changes.

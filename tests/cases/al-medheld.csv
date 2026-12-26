@@ -1,0 +1,19 @@
+taxsimid,year,state,mstat,page,sage,pwages,swages,idtl,psemp,opt1,opt1v
+# Alabama Form 40 booklet p.19, Schedule A line 6. One employer per person.
+# https://www.revenue.alabama.gov/wp-content/uploads/2025/01/24f40bk.pdf#page=19
+# 1-2: 10453.20 + .0145*319553.84 + .009*119553.84 = 16162.72.
+# Separate liability includes another .009*75000 = 675. Neither employer withholds it.
+# 319553.84 - 1500 - 77108.59 - 16162.72 = 224782.53. Tax at 5% less 40 = 11199.13.
+1,2024,1,6,62,0,319553.84,0,2,0,0,0
+2,2024,1,1,62,0,319553.84,0,2,0,0,0
+# 3: Neither spouse exceeds 200000. Deduct 2*(10453.20 + 2755) = 26416.40.
+# (380000 - 3000 - 70277 - 26416.40)*.05 - 80 = 13935.33.
+3,2024,1,2,62,62,190000,190000,2,0,0,0
+# 4-5: Either earner has 360 withheld despite zero liability. Tax falls by 18 to 9221.49.
+4,2024,1,2,62,62,240000,0,2,0,0,0
+5,2024,1,2,62,62,0,240000,2,0,88,1
+# 6: No wages. Keep ordinary SE estimate 168600*.124 + 277050*.029 = 28940.85.
+# Exclude .009*77050 = 693.45 from the deduction.
+6,2024,1,1,62,0,0,0,2,300000,0,0
+# 7: In 2013 deduct 113700*.062 + 150000*.0145 = 9224.40. No withholding of the extra 225.
+7,2013,1,6,62,0,150000,0,2,0,0,0

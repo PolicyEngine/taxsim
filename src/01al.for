@@ -207,12 +207,14 @@ c tax is separate and state income tax uses none of the cap.
       else
          xitded=xitded-max(0.0d0,c(23)-ag*.15)
       endif 
-c fica is an itemized deduction, not part of fedtax
-c we use line 18 of form 8959 but line 24 is what PE and TA want
-
-      if(law.ge.2009) then 
-c        amtxded=c(190)
-c        xitded=xitded+amtxded
+c Form 40 Schedule A line 6 takes FICA withheld by employers.
+c Replace Form 8959 liability (including SE) with withholding.
+c Assume one employer per spouse. State dollars may be scaled.
+      if(law.ge.2013.and.d(101).ge.2013) then
+         cutoff=200000d0/stflate(d)
+         held=.009d0*(max(0d0,d(85)-cutoff)
+     &               +max(0d0,d(86)-cutoff))
+         xitded=xitded+(held-c(180))
       endif
 c   accounts for deduction of fed inc tax                                       
 c   tax based on withholding; don't count for credits                           

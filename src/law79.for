@@ -1139,13 +1139,15 @@ c before taking the right-hand slope at zero net earnings.
      &        d(202).ge.0.and.d(197).ge.0
         if((agevars.or.depvars).and.d(225).eq.0d0) then
 c PL 95-600 sec. 104(e): no child age limit from 1979.
-c Estimate the relationship by a 15-year gap from either
-c reported filer. Use x to avoid the default spouse age of 40.
+c Estimate the relationship: 19 to 24 and at least 15 years
+c younger than either reported filer. From 25 on a parent, brother
+c or friend is likelier. Use x to avoid the default spouse age 40.
            if(agevars.and.lawyr.ge.1979) then
               filerage=x(5)
               if(mstat.eq.2) filerage=max(filerage,x(6))
+              filerage=min(filerage-15d0,25d0-1d-6)
               eicok=eicok.and.any(d(243:252).ge.19d0.and.
-     &                            d(243:252).le.filerage-15d0)
+     &                            d(243:252).le.filerage)
            else
               eicok=.false.
            endif

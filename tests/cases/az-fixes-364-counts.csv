@@ -1,6 +1,6 @@
 taxsimid,year,state,mstat,page,depx,dep13,dep17,dep18,pwages,opt1,opt1v,idtl,opt2,opt2v
-# 2021 dep17 includes age 17. The under-13 count identifies younger children.
-# Two 17-year-olds, one of each, then two younger dependents.
+# Supply ages for 17. All three count pairs estimate two under 17.
+# 62: 200 - 200 - 500 = -500. 63 and 64: 1068 - 200 - 500 = 368.
 62,2021,3,1,40,2,0,2,2,26525,30,1,2,0,0
 63,2021,3,1,40,2,1,2,2,60000,30,1,2,0,0
 64,2021,3,1,40,2,2,2,2,60000,30,1,2,0,0

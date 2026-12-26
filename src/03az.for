@@ -551,16 +551,11 @@ c A.R.S. 43-1073.01. Option 88 counts each started $1,000 once.
       subroutine azctc(d,law,fedagi,tol,ctc,nyoung,share)
       implicit double precision(a-h,o-z)
       dimension d(255)
-      logical isexe,agevars,depvars,ispuf,has6,has13,has17,has18
-      common/comexe/isexe,agevars,depvars,ispuf
-      common/depcols/has6,has13,has17,has18
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
-c 2021 dep17 includes age 17. Use the narrower count when given.
-c Individual ages distinguish ages 13-16 from 17.
+c In 2021 dep17 includes age 17. Estimate the whole band as
+c under 17 for the credit and rebate. Supply ages for age 17.
       nyoung=ndeplt(17,d)
-      if(int(d(101)).eq.2021.and.depvars.and.has17)
-     &   nyoung=numlt(13,d)
       young=merge(125d0,100d0,law.ge.2026)
       amount=young*nyoung+25d0*(d(8)-nyoung)
       excess=fedagi-200000d0*max(1d0,d(7))

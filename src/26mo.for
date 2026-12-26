@@ -316,7 +316,7 @@ c additional CTC and the 2008 and 2020 recovery rebates.
          taxret=c(52)-fedcred-c(59)
          if(law.ge.2009) taxret=taxret-c(92)
          if(in(law,2009,2011)) taxret=taxret-d(182)
-         if(in(law,2009,2010)) taxret=taxret-c(94)
+         if(in(int(d(101)),2009,2010)) taxret=taxret-c(94)
          if(law.ge.2014) taxret=taxret-c(191)
 c Other federal tax adds AMT and foreign tax credit back
 c after the zero floor (2010 lines 10-12, 2020 lines 9-11).

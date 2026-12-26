@@ -1,0 +1,1 @@
+Missouri now subtracts Making Work Pay from deductible federal tax when option 79 pairs federal 2009 or 2010 with another Missouri year in 2000–2020, raising state tax where the deduction was too large.

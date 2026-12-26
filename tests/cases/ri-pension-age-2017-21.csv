@@ -1,4 +1,5 @@
 taxsimid,year,state,mstat,page,sage,pwages,pensions,idtl,opt1,opt1v
+# Option 88 taxes the $50 band midpoint after the pension subtraction.
 # Issue examples. See doc/ri-pension-age.md for Schedule M.
 1,2017,40,1,60,0,50000,15000,2,88,1
 2,2017,40,2,60,60,50000,30000,2,88,1

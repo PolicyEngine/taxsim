@@ -8,7 +8,9 @@ taxsimid,year,state,mstat,page,sage,pwages,ltcg,pensions,nonprop,opt1,opt1v,idtl
 2,2023,11,1,63,0,0,0,0,50000,0,0,2
 # 3: 20000 - 8000 - 2300 - 1500 = 8200, tax 230 + 6% of 1200 = 302.
 3,1989,11,1,62,0,0,0,0,20000,0,0,2
-# 4: it may all be income of the spouse of 60, so none is excluded: 48300, 340 + 6% of 38300 = 2638.
+# On a joint return the input doesn't say whose nonprop it is. If the owner matters, it stays out
+# and the refund is limited by this year's line 16.
+# 4: it may all be income of the spouse of 60. 60000 - 4300 - 7400 = 48300, 340 + 6% of 38300 = 2638.
 4,2015,11,2,66,60,0,0,0,60000,0,0,2
 # 5: negative nonprop stays out. 75000 - 4000 - 50000 - 5900 - 2700 = 12400, 230 + 5.75% of 5400.
 5,2019,11,1,66,0,30000,0,50000,-5000,0,0,2
@@ -24,7 +26,19 @@ taxsimid,year,state,mstat,page,sage,pwages,ltcg,pensions,nonprop,opt1,opt1v,idtl
 10,2008,11,6,65,0,0,0,0,45000,0,0,2
 # 11: the same in 2024. (130000 - 24000) x 5.39% = 5713.40.
 11,2024,11,2,66,60,0,0,0,130000,0,0,2
-# 12: 66 and 63. Alone the younger could exclude 35000, so each gets at most that:
-# 130000 - 70000 - 4300 - 7400 = 48300, tax 2638. 13: 60000, all excluded.
+# 12-13: 66 and 63. Alone the younger could exclude only 35000, so the owner matters.
+# 130000 - 4300 - 7400 = 118300, tax 6838. 60000 - 4300 - 7400 = 48300, tax 2638.
 12,2015,11,2,66,63,0,0,0,130000,0,0,2
 13,2015,11,2,66,63,0,0,0,60000,0,0,2
+# 14: 66 and 63. All 30000 would fit under either one's limit, and 4000 of the wages of the first count.
+# 70000 - 34000 - 4300 - 7400 = 24300, 340 + 6% of 14300 = 1198.
+14,2015,11,2,66,63,40000,0,0,30000,0,0,2
+# 15-16: 66 and 60. 24000 less the deduction of 24000 is 0: no tax and no refund.
+# 2023: 36000 - 7100 - 1300 - 7400 = 20200, 340 + 5.75% of 10200 = 926.50, less 500.
+15,2025,11,2,66,60,0,0,0,24000,0,0,2
+16,2023,11,2,66,60,0,0,0,36000,0,0,2
+# 17: the pension and nonprop may belong to one spouse, who can exclude 65000 of them.
+# 130000 - 65000 - 24000 = 41000 at 5.39% = 2209.90, as if nonprop didn't count.
+17,2024,11,2,65,65,0,0,65000,65000,0,0,2
+# 18: 66000 and 24000 don't fit under one limit. 2025: 24000 less 24000 is 0, so no refund either.
+18,2025,11,2,66,63,0,0,66000,24000,0,0,2

@@ -25,7 +25,8 @@ c calculation resets /newshr/ and /calc/ before using them again.
       common/calc/s(25)
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
-      logical wide,separate,eicok
+      logical wide,separate,eicok,unsure
+      common/gaown/unsure
       logical isexe,agevars,depvars,ispuf
       common/comexe/isexe,agevars,depvars,ispuf
 
@@ -79,6 +80,12 @@ c Separate filers retain d(3)=2 even when recoded as heads.
          extnd(27)=2d0
          if(int(extnd(49)).eq.4.and.i51.ne.3) extnd(49)=0d0
          extnd(79)=0d0
+c If a couple's exclusion depends on who owns nonprop, take line 16
+c from this year's return instead (see ga_retirement).
+         do npass=1,2
+         if(npass.eq.2.and..not.unsure) exit
+         iyq=iy
+         if(npass.eq.2) iyq=min(lawst,2025)
          best=huge(best)
          f24=0d0
          f26=0d0
@@ -86,12 +93,12 @@ c Slot 4 is -2 for the standard deduction and -1 for itemizing.
          do k=2,1,-1
             if(any(i51.eq.[1,2]).and.k.eq.i51) cycle
             q=d
-            q(101)=iy
-            q(103)=iy
+            q(101)=iyq
+            q(103)=iyq
 c In 2021 the federal child credit also counted children of 17.
-            if(agevars) q(208)=numlt(merge(18,17,iy.eq.2021),q)
+            if(agevars) q(208)=numlt(merge(18,17,iyq.eq.2021),q)
             if(i51.ne.3) q(4)=-k
-            call tcalc2(q,iy,0d0)
+            call tcalc2(q,iyq,0d0)
             cost=f(1)+f(74)
 c Choose as tcalc does: the standard deduction on a tie, unless its
 c trial ended up itemizing fewer expenses (#472).
@@ -106,6 +113,7 @@ c Line 16 is in whole dollars on the form (option 88).
             paid=min(cap,tax16)
 c The later acts admit claimed dependents who earned income.
             if(d(105).gt.0d0.and.f(205).le.0d0) paid=0d0
+         enddo
          enddo
          extnd=saved
          return

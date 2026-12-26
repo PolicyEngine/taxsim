@@ -732,21 +732,30 @@ c in okincome. Line 12: business and farm. Line 13: other.
       return
       contains
       logical function belowlimit()
-c Resident Form 511, Who Must File (1999-2000), then Charts A/B.
+c Resident Form 511, Who Must File (1997-2000), then Charts A/B.
 c Skip the tax but keep the refund calculation.
-      double precision v(255),chart(8,12)
+      double precision v(255),chart(8,20)
       logical whole
 c IRS 1040 Charts A/B: single, joint, head, separate, extra for
 c age 65 (single/head, married), dependent floor and increment.
 c Survivor = joint less one exemption. In 2001 IRS Chart A gives
 c $2,900 for separate returns, printed as $3,800 in Form 511.
+c 1997: a dependent with interest has no extra $250.
       data chart/
+     & 6800,12200, 8700,2650,1000, 800, 650,  0,
+     & 6950,12500, 8950,2700,1050, 850, 700,250,
      & 7050,12700, 9100,2750,1050, 850, 700,250,
      & 7200,12950, 9250,2800,1100, 850, 700,250,
      & 7450,13400, 9550,2900,1100, 900, 750,250,
+     & 7700,13850, 9900,3000,1150, 900, 750,250,
      & 7800,15600,10050,3050,1150, 950, 750,250,
      & 7950,15900,10250,3100,1200, 950, 800,250,
+     & 8200,16400,10500,3200,1250,1000, 800,250,
+     & 8450,16900,10850,3300,1250,1000, 850,300,
      & 8750,17500,11250,3400,1300,1050, 850,300,
+     & 8950,17900,11500,3500,1350,1050, 900,300,
+     & 9350,18700,12000,3650,1400,1100, 950,300,
+     & 9350,18700,12050,3650,1400,1100, 950,300,
      & 9500,19000,12200,3700,1450,1150, 950,300,
      & 9750,19500,12500,3800,1450,1150, 950,300,
      &10000,20000,12850,3900,1500,1200,1000,350,
@@ -756,14 +765,10 @@ c $2,900 for separate returns, printed as $3,800 in Form 511.
       belowlimit=.false.
       if(int(d(101))+int(extnd(79)).gt.2025) return
       select case(law)
-      case(1999:2001)
-         j=law-1998
-      case(2003:2004)
-         j=law-1999
-      case(2007)
-         j=6
-      case(2011:2025)
-         j=law-2004
+      case(1997:2016)
+         j=law-1996
+      case(2017:2025)
+         j=0
       case default
          return
       end select

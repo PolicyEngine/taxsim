@@ -533,7 +533,7 @@ c no source for 2024 stdm,pex just guessed
       dimension tab25(2,10,2)
       dimension pex(1977:last),xmp(1977:last),eicr(1998:2016)
       dimension chra(2,2019:2021),chcra(2,2019:2021)
-      double precision mdcare
+      double precision mdcare,mdbump
       integer sep                                                               
       common/uisplitc/uisplit
       logical in,uisplit,dep502
@@ -723,6 +723,9 @@ c 1993 ch. 256 substitutes each spouse's modified Maryland AGI.
           if(fagimd(d,c,law).gt.150000d0) twoear=min(1000d0,twoear)
         endif
         if(law.eq.1998) twoear=min(1154d0,twoear)
+c Take TAXSIM's dividend out of the couple's income too, so it can't
+c decide a cent. The hundredth left keeps exact half cents going up.
+        if(law.ge.1993.and..not.dep502) twoear=twoear+.99d0*mdbump(d)
         agi = max(0.0d0,agi-twoear)
       endif
       if(law.ge.1984) agi = agi-xjobs(d,law)
@@ -797,8 +800,16 @@ c federal reduction to apportion the income tax on line 17b.
                excess=max(0d0,base14-178150d0/sep)
                tentative=c(30)-min(.03d0*excess,.8d0*c(35))
                addback=max(0d0,feditems-tentative)
-               if(xitded-addback.gt.stded) then
-                  agi=agi+addback
+c Worksheet 13D line 2 counts the addition in the spouses' income.
+c TAXSIM doesn't know whose deductions they are: half each.
+               gain=0d0
+               if(mst.eq.2.and.addback.gt.0d0) then
+                  call mdtwo(d,c,uided-addback,puiex,suiex,chexp,
+     &                       subt,subs,both)
+                  gain=min(1200d0,both)+.99d0*mdbump(d)-twoear
+               endif
+               if(xitded-addback+gain.gt.stded) then
+                  agi=agi+addback-gain
                else
                   xitded=0d0
                endif
@@ -1047,7 +1058,7 @@ c no source for 2024 stdm,pex just guessed
       dimension stds(2,2022:last),stdm(2,2022:last)                                      
       dimension tab25(2,10,2)
       dimension pex(2022:last)
-      double precision mdcare
+      double precision mdcare,mdbump
       integer sep
       logical in
       dimension chra(2,2022:last)
@@ -1156,7 +1167,8 @@ c Taxable Social Security
 c Worksheet 13D starts with federal income before subtractions.
       if (mst.eq.2.and.c(2).gt.0.d0) then
         call mdtwo(d,c,0d0,0d0,0d0,chexp,subt,subs,twoear)
-        twoear=min(1200d0,twoear)
+c Without TAXSIM's dividend, as in mdtax77.
+        twoear=min(1200d0,twoear)+.99d0*mdbump(d)
         agi = max(0.0d0,agi-twoear)
       endif
       agi = agi-xjobs(d,law)

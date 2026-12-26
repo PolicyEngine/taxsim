@@ -1,0 +1,26 @@
+taxsimid,year,state,mstat,page,sage,pwages,swages,pensions,idtl
+# RSMo 143.021: no tax on a taxable income of less than 100 dollars, for tax years 1973 to 2022.
+# https://revisor.mo.gov/main/PageSelect.aspx?section=143.021&bid=57926 (from 1973)
+# https://revisor.mo.gov/main/PageSelect.aspx?section=143.021&bid=7187 (from 2014)
+# 1: 7500 - 5350 - 2100 = 50 of taxable income: no tax.
+1,1999,26,1,66,0,7500,0,0,2
+# 2: 7650 - 5500 - 2100 = 50: no tax.
+2,2000,26,1,66,0,7650,0,0,2
+# 3: 7800 - 5650 - 2100 = 50, or a little less with payroll tax itemized: no tax.
+3,2001,26,1,66,0,7800,0,0,2
+# 4 and 5: 99 and 100 of taxable income. No tax, and 1.5% of 100 = 1.50.
+4,1999,26,1,66,0,7549,0,0,2
+5,1999,26,1,66,0,7550,0,0,2
+# 6 and 7: 1985, wages less 2390 and 1200: 99 and 100. No tax, and 1.50.
+6,1985,26,1,66,0,3689,0,0,2
+7,1985,26,1,66,0,3690,0,0,2
+# 8 and 9: 2016, wages less 7850 and 2100: 99 and 100. No tax, and 1.50.
+8,2016,26,1,66,0,10049,0,0,2
+9,2016,26,1,66,0,10050,0,0,2
+# On a combined return each spouse's own amount counts (RSMo 143.031.3). Couples of 2005 subtract 14200.
+# 10: 75 each: no tax. 11: 150 to one spouse: 2.25.
+10,2005,26,2,40,40,7175,7175,0,2
+11,2005,26,2,40,40,14350,0,0,2
+# 12: 100 each: 3.00. 13: 150 and 50: 2.25.
+12,2005,26,2,40,40,7200,7200,0,2
+13,2005,26,2,40,40,10800,3600,0,2

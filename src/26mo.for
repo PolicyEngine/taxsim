@@ -1,10 +1,10 @@
-      subroutine motax77(d,c,statax,law)                                  
+      subroutine motax77(d,c,statax,law,bizp,bizs)
       implicit double precision (A-H,O-Z)                                       
       parameter(last=2025,las=1)
       namelist/mo26/seit,agit,seis,agis,seitot,aldt,alds,
      & agirest,dedtot,xitded,dedt,deds,taxinc,taxyt,taxys,fedtax,
      & rtf,stded,fsded,ficaded,taxt,taxs,
-     & phase,ssb62,excess,ssaxmp,pctpen,ratio,cap,xnet
+     & phase,excess,ssaxmp,ratio,cap,xnet
 
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
      &earncr,credit,rt,taxbc,rebate,solcrd,ctc,gcred,amt,fedtax,
@@ -85,7 +85,7 @@ c aift from dividing top threshold by 8000.
       ssaxmp=0d0
 c AGI                                                                           
 c almost exactly federal definition of agi                                      
-      agi=c(2)-d(22)           
+      agi=c(2)-d(22)-bizp-bizs
       if(law.ge.2025) then 
          agi=agi-c(6)
       endif
@@ -115,13 +115,16 @@ c Exemptions
        endif                                                                    
       endif                    
 c Additonal Exemption for Head of Household                                        
-      if(law.ge.2022.and.ns.eq.4) exemp=exemp+1400.d0
+c RSMo 143.161.2 gives it from 1999 without the condition of
+c subsection 1. Through 2017 it is within the 3500 above. The
+c booklets of 2018-21 leave it out; that of 2022 has it again.
+      if(law.ge.2018.and.(ns.eq.3.or.ns.eq.4)) exemp=exemp+1400.d0
            
 c 2017 you qualify for an addit pers exemp of $500(for each qual spouse)        
       if(law.eq.2017.and.d(105).lt.1.d0) then                                
        if(mst.eq.2) then                                                        
 c for separate returns, filed combined                                          
-          call splitagi(agi,0d0,0d0,d,c,agit,agis)
+          call mosplit(agi,0d0,0d0,law,d,c,agit,agis)
           if(agit.lt.20000.d0) exemp = exemp + 500.                             
           if(agis.lt.20000.d0) exemp = exemp + 500.                             
         else                                                                    
@@ -135,12 +138,11 @@ c 2007+  Social Security Exemption
          phase = 85000.                                                            
          if(mst.eq.2) phase = 100000.                                              
          excess = max(0.0d0,agi - phase)
-         ssb62=0
-         if(d(205).ge.62d0) ssb62=.5
-         if(d(206).ge.62d0) ssb62=ssb62+.5
-         pctpen=perc(law)
-         ssaxmp = ssb62*max(0.0d0,perc(law)*c(79) - excess)                      
-         exemp = exemp+ssaxmp
+c MO-A Part 3 Section C, RSMo 143.125: the year's percentage of the
+c taxable benefits, less income over the limit, once per return. The
+c benefits belong to the spouse who is 62 or older, or to both.
+         if(max(d(205),d(206)).ge.62d0)
+     &      ssaxmp=max(0d0,perc(law)*c(79)-excess)
       elseif(law.ge.2024) then
          if(d(205).ge.62.or.d(9).ge.1) then
             ssaxmp=c(79)/d(7)
@@ -205,8 +207,10 @@ c Private pensions, 2021 MO-A Part 3 B, line 7 per filer.
 c https://dor.mo.gov/forms/MO-A_2021.pdf#page=3
 c https://dor.mo.gov/pdf/pension.pdf suggests min age should be 62
       if(law.ge.1999.and.max(d(205),d(206)).ge.0) then 
-        pencon=filing(mst,25000.,32000.,25000.,15000.)
-        pension=min(6000.d0*filers,d(20)+d(72))
+        pencon=filing(mst,25000.,32000.,25000.,16000.)
+c RSMo 143.124.3 has 3000 to 5000 for private pensions of 1999-2001,
+c but the input doesn't tell them from public ones, which have 6000.
+        pension=min(6000d0*filers,d(20)+d(72))
         pended=pension-max(0.d0,agi-c(79)-pencon)
         pended=max(0.d0,pended)
       else
@@ -329,6 +333,8 @@ c Use whole dollars only for the MO-1040 percentage lookup.
       if(law.ge.2019) then      
         if(int(extnd(88)).gt.0.or.int(extnd(30)).ge.1) then
            hagi = anint(agi)
+           if(bizp+bizs.gt.0d0)
+     &        hagi=wdollar(agi-agimill(int(d(101))),d)
            if(hagi.le.25000.d0) then                                                
              rtf = .35d0                                                           
            else if(hagi.le.50000.d0) then                                           
@@ -379,8 +385,12 @@ c https://revisor.mo.gov/main/OneSection.aspx?section=143.171
       if(in(law,2017,2022)) then 
         if(taxinc.le.ztax(law)) statax = 0.d0
       endif                   
+c RSMo 143.021, from 1973: no tax on taxable income under 100. On
+c a combined return it holds for each spouse (143.031.3). From 2017
+c use the limit of the tax chart (ztax).
+      if(law.le.2016.and.taxinc.lt.100d0) statax=0d0
       if(mst.eq.2.and.agi.gt.0.d0) then                                                         
-         call splitagi(agi,0d0,0d0,d,c,agit,agis)
+         call mosplit(agi,bizp,bizs,law,d,c,agit,agis)
 c        allocate MO deductions among spouses
          dedtot = max(0.d0, agi - taxinc)
          dedt = dedtot * agit / (agit + agis)
@@ -411,6 +421,10 @@ c        calculate MO income tax for each spouse
          if(in(law,2017,2022)) then
             if(taxyt.le.ztax(law)) taxt = 0.d0
             if(taxys.le.ztax(law)) taxs = 0.d0
+         endif
+         if(law.le.2016) then
+            if(taxyt.lt.100d0) taxt=0d0
+            if(taxys.lt.100d0) taxs=0d0
          endif
          call pickrt(rt,rth,rtw,statax,taxt+taxs)
          if(taxt+taxs.lt.statax) statax = taxt + taxs
@@ -444,6 +458,68 @@ c 1993. Before then all state income tax comes off.
       endif
       end
 
+      double precision function ptsinc(d,c,law,biz)
+c MO-PTS: start with Missouri income after MO-A line 17.
+c Lines 1-7 hold the RSMo 135.010(5) items from 1999 on.
+c Line 1: federal AGI, or zero if it is negative (Eilian v.
+c Director of Revenue, Mo. 2013, SC93075), less from 2025 the net
+c capital gain of federal line 7a (MO-A line 18; 143.121.3(14)).
+c Line 2: Social Security that federal AGI leaves out.
+c Line 3: unemployment pay that federal AGI leaves out.
+c Line 6: transfers. Option 49 at 41 leaves them out.
+c Line 7: add back capital and other nonbusiness losses under
+c 135.010(5)(d). Treat otherprop as nonbusiness unless option 49
+c omits it or 86 replaces Schedule E. c(226) is the loss that
+c Form 461 keeps out of federal AGI. Any loss below zero AGI
+c stays out, because line 1 already ignores it.
+c Option 88 uses the form's whole dollars and rounds line 1 once.
+      implicit double precision(a-h,o-z)
+      dimension d(255),c(255)
+      common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
+     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
+      fagi=c(2)-d(22)-agimill(int(d(101)))
+      gain=0d0
+      if(law.eq.2025) gain=max(0d0,c(6))
+      closs=max(0d0,-c(6))
+      if(int(extnd(49)).ne.79.and.extnd(86).le.0d0)
+     &   closs=closs+max(0d0,-d(79)-c(226))
+      below=max(0d0,-fagi)
+      aid=d(41)
+      if(int(extnd(49)).eq.41) aid=0d0
+c Line 3: unemployment pay that federal AGI leaves out (2020).
+      if(int(extnd(49)).ne.82) aid=aid+max(0d0,d(82)-c(78))
+      if(int(extnd(88)).eq.1) then
+c The dividend marker can lift taxable benefits over a half dollar.
+         benefit=c(79)
+         if(int(extnd(49)).ne.12) round=fagiround(d,c,fagi,benefit)
+         ptsinc=wdollar(max(0d0,fagi)-biz-gain,d)
+     &      +wdollar(c(84),d)-wdollar(benefit,d)+wdollar(aid,d)
+     &      +max(0d0,wdollar(closs,d)-wdollar(below,d))
+      else
+         ptsinc=wcent(max(0d0,fagi)-biz-gain+c(84)-c(79)+aid
+     &      +max(0d0,closs-below),d)
+      endif
+      end
+
+      subroutine mosplit(agi,exclh,excls,law,d,c,agit,agis)
+c Each spouse's Missouri income, RSMo 143.031. Taxable Social
+c Security belongs to the spouse who receives it. splitagi adds it
+c to pensions and divides the sum at age 55. For 2007 to 2023 the
+c exemption (RSMo 143.125) gives it to the spouse of 62 or older, or
+c half to each if both are. Move the difference. If nobody is 62,
+c there is no exemption and splitagi's rule stays.
+      implicit double precision(a-h,o-z)
+      dimension d(255),c(255)
+      logical in
+      shift=0d0
+      if(in(law,2007,2023).and.max(d(205),d(206)).ge.62d0) then
+         call penalloc(d,c(79),55,pool,other)
+         call penalloc(d,c(79),62,own,other)
+         shift=own-pool
+      endif
+      call splitagi(agi,exclh-shift,excls+shift,d,c,agit,agis)
+      end
+
       subroutine motax(d,c,statax,law)
       implicit double precision(a-h,o-z)
       dimension d(255),c(255)
@@ -454,6 +530,9 @@ c 1993. Before then all state income tax comes off.
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       double precision upper(1977:1997),lower(1977:1997)
+      logical in
+      dimension share(2018:2025),work(255)
+      data share/.05d0,3*.10d0,.15d0,3*.20d0/
       data upper/2*7500,8500,9000,9500,2*10000,11000,11500,12000,
      &           12500,13000,13500,14000,14500,6*15000/
       data lower/3*2400,2600,3*2800,3400,3700,3900,4100,4300,
@@ -461,12 +540,22 @@ c 1993. Before then all state income tax comes off.
 
 c MO-PTC, RSMo 135.010, 135.025 and 135.030. Rent and property
 c tax together indicate part-year ownership with prorated tax.
+c Option 49 at 51 or 160 leaves property tax or rent out.
+      i49=int(extnd(49))
+      owned=d51
+      if(i49.eq.51) owned=0d0
+      rented=d(160)
+      if(i49.eq.160) rented=0d0
       spouse=2000d0
-      paid=d51+min(750d0,.2d0*d(160))
+      paid=owned+min(750d0,.2d0*rented)
+c MO-PTS lines 11 and 12 are in whole dollars.
+      iyear=int(d(101))+int(extnd(79))
+      if(in(iyear,1999,2025).and.int(extnd(88)).eq.1)
+     &   paid=wdollar(owned,d)+min(750d0,wdollar(.2d0*rented,d))
       if(law.ge.2008) then
          paid=min(1100d0,paid)
          base=14300d0
-         if(d51.gt.0d0.and.d(160).eq.0d0) then
+         if(owned.gt.0d0.and.rented.eq.0d0) then
             spouse=4000d0
             ymax=30000d0
          else
@@ -486,6 +575,35 @@ c tax together indicate part-year ownership with prorated tax.
       endif
 c Compare cents so the .001 dividend cannot move an income band.
       hy1=dnint(100d0*d(159))/100d0
+c MO-A line 17, RSMo 143.022. Assume Missouri sources. Treat
+c mixed farm/self-employment fields as Schedule C (farm profit
+c also qualifies from 2023). Floor C before adding Schedule E
+c part II. Split unassigned scorp like splitagi, never count rents.
+      bizp=0d0
+      bizs=0d0
+      work=d
+c nlaw restores omitted items. Keep them out of splitagi and a
+c pension out of the pension exemption too. Option 49 at 216 leaves
+c the spouse's part in d(17) and in federal income, so keep it.
+      if(i49.eq.20) work(20)=0d0
+      if(i49.eq.11) work(85:86)=0d0
+      if(in(iyear,1999,2025)) then
+         if(i49.eq.17.or.(i49.ge.211.and.i49.le.215))
+     &      work(i49)=0d0
+         if(i49.eq.17) work(216)=0d0
+         if(extnd(86).gt.0d0) work(213)=0d0
+         pass=work(213)
+         if(d(2).eq.2) pass=pass/2
+         cp=work(17)-work(216)+work(211)+work(212)
+         cs=work(216)+work(214)+work(215)
+         if(law.ge.2018) then
+            bizp=share(law)*max(0d0,max(0d0,cp)+pass)
+            bizs=share(law)*max(0d0,max(0d0,cs)+work(213)-pass)
+         endif
+         hy1=ptsinc(d,c,law,bizp+bizs)
+      endif
+c Later years have new limits and retain d(159).
+
       if(d(2).eq.2) hy1=hy1-spouse
       pcred=0d0
       if(d(9).gt.0d0.and.paid.gt.0d0.and.hy1.le.ymax) then
@@ -521,14 +639,14 @@ c through 1997, up to 4%. From 1998 use 1/16 point per band.
       endif
 
       if(law.le.2021) then
-         call motax77(d,c,statax,law)
+         call motax77(work,c,statax,law,bizp,bizs)
       else
-         call motax22(d,c,statax,law)
+         call motax22(work,c,statax,law,bizp,bizs)
       endif
       return
       end
 
-      subroutine motax22(d,c,statax,law)                                  
+      subroutine motax22(d,c,statax,law,bizp,bizs)
       implicit double precision (A-H,O-Z)                                       
       parameter(last=2025,las=1)
       namelist/mo/seit,agit,seis,agis,seitot,aldt,alds,
@@ -585,7 +703,7 @@ c at least $112, 1.5% of all MO taxable income, so no 0% band.
 
 c AGI                                                                           
 c almost exactly federal definition of agi                                      
-      agi=c(2)-d(22)           
+      agi=c(2)-d(22)-bizp-bizs
       if(law.ge.2025) then 
          agi=agi-max(0d0,c(6))
       endif
@@ -599,7 +717,7 @@ c 2017 you qualify for an addit pers exemp of $500(for each qual spouse)
 
       if(mst.eq.2) then                                                        
 c for separate returns, filed combined                                          
-          call splitagi(agi,0d0,0d0,d,c,agit,agis)
+          call mosplit(agi,bizp,bizs,law,d,c,agit,agis)
       endif
 c 2007+  Social Security Exemption                                              
       if(law.le.2023) then 
@@ -646,7 +764,7 @@ c https://dor.mo.gov/pdf/pension.pdf suggests min age should be 62
       xb1=agi
       xb2=c(79)
       xb3=xb1-xb2
-      xb4=filing(mst,25000.,32000.,25000.,15000.)
+      xb4=filing(mst,25000.,32000.,25000.,16000.)
       xb5=max(0d0,xb3-xb4)        
       xb6t=pent
       xb6s=pens
@@ -724,6 +842,8 @@ c Option 88/30 uses the statutory AGI tiers; default mode smooths
 c linearly between band midpoints so marginal rates stay continuous.
       if(int(extnd(88)).gt.0.or.int(extnd(30)).ge.1) then
          hagi = anint(agi)
+         if(bizp+bizs.gt.0d0)
+     &      hagi=wdollar(agi-agimill(int(d(101))),d)
          if(hagi.le.25000.d0) then
             rtf = .35d0
          else if(hagi.le.50000.d0) then
@@ -766,7 +886,7 @@ c https://revisor.mo.gov/main/OneSection.aspx?section=143.171
         if(taxinc.le.111) statax = 0.d0
       endif        
       if(mst.eq.2.and.agi.gt.0.d0) then                                                         
-         call splitagi(agi,0d0,0d0,d,c,agit,agis)
+         call mosplit(agi,bizp,bizs,law,d,c,agit,agis)
 c        allocate MO deductions among spouses
          dedtot = max(0.d0, agi - taxinc)
          dedt = dedtot * agit / (agit + agis)

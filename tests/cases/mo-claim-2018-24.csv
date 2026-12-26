@@ -1,0 +1,19 @@
+taxsimid,year,state,mstat,page,pwages,scorp,otherprop,nonprop,gssi,ui,rentpaid,proptax,idtl,opt1,opt1v
+# MO-PTS 2018-24, owners of 70 with property tax of 1100.
+# 1-2: line 3, unemployment pay that federal AGI leaves out in 2020. 16000 + 10000 =
+# 26000: 1100 - 26000*11700/480000 = 466.25. 25000 + 10200 is over 30000: 0.
+1,2020,26,1,70,16000,0,0,0,0,10000,0,1100,2,0,0
+2,2020,26,1,70,25000,0,0,0,0,10200,0,1100,2,0,0
+# 3-4: line 7, a loss in other property income. Federal AGI 28000 less 20% of 15000
+# plus 3000 is 28000: 1100 - 28000*13700/480000 = 300.83. In 2019, 10%: 29500 gives
+# 1100 - 29500*15200/480000 = 165.83.
+3,2024,26,1,70,16000,15000,-3000,0,0,0,0,1100,2,0,0
+4,2019,26,1,70,16000,15000,-3000,0,0,0,0,1100,2,0,0
+# 5: Form 461 allows 270000 of the loss in 2022, so AGI is -260000. Line 7 adds
+# back 270000 - 260000. With 10000 of benefits: 1100 - 20000*5700/480000 = 862.50.
+5,2022,26,1,70,10000,0,-300000,0,10000,0,0,1100,2,0,0
+# 6-7: option 88 uses whole dollars. 27200.20 is 27200, within the limit of a
+# renter for part of the year. The last band's middle is 27050:
+# 1087.50 - 27050*43/1600, rounded, is 361. 27200.50 is 27201: 0.
+6,2022,26,1,70,27100.20,0,0,100,0,0,5000,1000,2,88,1
+7,2022,26,1,70,27100.50,0,0,100,0,0,5000,1000,2,88,1

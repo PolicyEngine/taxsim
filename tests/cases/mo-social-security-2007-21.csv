@@ -1,0 +1,35 @@
+taxsimid,year,state,mstat,page,sage,pwages,psemp,pbusinc,pensions,gssi,idtl,opt1,opt1v
+# MO-A Part 3 Section C, RSMo 143.125: at 62, subtract the taxable benefits
+# once. A percentage applies through 2011: 20, 35, 50, 65 and 80. Income over
+# 100000 (couples) or 85000 lowers it dollar for dollar.
+# https://dor.mo.gov/forms/MO-A_2007.pdf https://dor.mo.gov/forms/MO-A_2020.pdf
+# https://revisor.mo.gov/main/OneSection.aspx?section=143.125
+# Couples with 94000 of income, 34000 of it benefits. In 2007 subtract 6800,
+# 12800 standard, 4200 exemptions and 10000 federal tax: 60200 (v36).
+# Then 11900 (54900), 17000 (49200), 22100 (44262.50), 27200 (38700)
+# and 34000 (31600). With 114000 in 2012, 34000 - 14000: 65600.
+2007,2007,26,2,68,68,60000,0,0,0,40000,2,0,0
+2008,2008,26,2,68,68,60000,0,0,0,40000,2,0,0
+2009,2009,26,2,68,68,60000,0,0,0,40000,2,0,0
+2010,2010,26,2,68,68,60000,0,0,0,40000,2,0,0
+2011,2011,26,2,68,68,60000,0,0,0,40000,2,0,0
+2012,2012,26,2,68,68,60000,0,0,0,40000,2,0,0
+2013,2012,26,2,68,68,80000,0,0,0,40000,2,0,0
+# 2015: 66800 - 6800 - 15100 - 4200 - 5632.50 = 35067.50.
+2015,2015,26,2,68,66,60000,0,0,0,8000,2,0,0
+# 2020: 94000 - 34000 - 27400 - 17.4% x 7597 = 31278.12, tax 1344.79.
+# With one spouse of 61 the other has all benefits. Two of 61 get nothing.
+1,2020,26,2,68,68,60000,0,0,0,40000,2,0,0
+2,2020,26,2,68,61,60000,0,0,0,40000,2,0,0
+3,2020,26,2,61,61,60000,0,0,0,40000,2,0,0
+# A filer claimed by someone else has the same 34000 - 9000 as any single:
+# 94000 - 25000 - 14050 - 17.4% x 13379 = 52622.05 (.06 with TAXSIM's 0.001 dividend).
+4,2020,26,8,68,0,60000,0,0,0,40000,2,0,0
+5,2020,26,1,68,0,60000,0,0,0,40000,2,0,0
+# With business income. 82561.14 - 6000 - 6800 - 27400 - 1194.52 = 41166.62,
+# tax 1970.92. 77992.33 - 4170.80 - 9235.25 - 27400 - 1208.82 = 35977.46.
+6,2020,26,2,68,66,20000,60000,0,0,8000,2,0,0
+7,2020,26,2,86,82,0,0,41708,29995.66,10865,2,0,0
+# Option 49 at 20 leaves the pension out of income and of its exemption:
+# 20000 - 14050 - 35% x 595 = 5741.75.
+8,2020,26,1,70,0,20000,0,0,10000,0,2,49,20

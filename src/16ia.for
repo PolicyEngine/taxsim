@@ -152,7 +152,9 @@ c IA allows fraction of qbid
          seit = seih + d(214) + d(215)
          if(seit.gt.0.d0) then
             seihfrac = seih / seit
-            seihfrac=seih/(c(219)+c(220))
+c A self-employment loss can cancel all of this income.
+            if(c(219)+c(220).gt.0d0)
+     &         seihfrac=seih/(c(219)+c(220))
          else
             seihfrac = 1.d0
          endif

@@ -25,3 +25,9 @@ taxsimid,year,state,mstat,page,sage,depx,age1,pwages,swages,intrec,idtl,opt1,opt
 # Survivor at $48,000 keeps $24,000. Before credits
 # $400 + 4.5% x $4,000 = $580.
 12,2025,7,5,40,0,1,10,48000,0,0,2,0,0
+# Wages and interest are rounded one by one on the form. 13: 30000 + 1 is over the limit, so the exemption is
+# $14,000 there and the default keeps its half step, as above the limit. 14: 29999 + 1 is at the limit: $15,000.
+# 15: 50 cents twice makes $30,000 here and $30,001 on the form.
+13,2024,7,1,40,0,0,0,29999.74,0,0.75,2,0,0
+14,2024,7,1,40,0,0,0,29999.24,0,0.75,2,0,0
+15,2025,7,1,40,0,0,0,29999.50,0,0.50,2,0,0

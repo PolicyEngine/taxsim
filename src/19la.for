@@ -338,7 +338,7 @@ c
       implicit double precision (A-H,O-Z)                                       
       parameter(last=2026)
       common/mtrstep/fdiff,mtr
-c North Carolina asks whether a child credit is left (33nc).
+c North Carolina asks whether a child credit is left (34nc).
       common/fedctc/ctcred
       save /fedctc/
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,              

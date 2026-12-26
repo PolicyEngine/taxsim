@@ -1,0 +1,1 @@
+Louisiana: 18-year-olds count for the $25 school credit of 2006-14. In 2003-08 the federal tax that Louisiana deducts no longer moves by a hundredth of a cent with the elderly credit, the minimum tax or taxable Social Security, which put some taxes a few cents off. In 2005-08 a filer claimed by someone else gets no allowance and no care credit for dependents.

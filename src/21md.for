@@ -803,6 +803,28 @@ c the original interpolated argument outside worksheet mode.
         exemp=nexmp*exmd(xmp12(1,1,i),d,c,law)+blage
       endif
       if(d(105).gt.0) exemp=0.d0
+
+c Law79 clears a voluntary election when neither choice leaves
+c taxable income. Former IRC 63(g) still allows it. Article 81
+c sec. 282 makes the Maryland standard deduction optional.
+c Keep the old treatment of omitted state tax and early dependent
+c preference items. Option 79 can separate the two law years.
+      if(in(law,1977,1986).and.in(int(d(101)),1977,1986)
+     &   .and.c(26).eq.0d0.and.c(29).eq.0d0.and.c(30).gt.c(3)
+     &   .and.int(extnd(51)).ne.1.and.int(extnd(49)).ne.50
+     &   .and.(d(105).eq.0d0.or.d(101).ge.1982d0)) then
+c Remove the previous pass's tax. Only the tax left after
+c itemizing can put Schedule A above the zero bracket amount.
+         other=c(30)-d(50)
+         trial=max(0d0,agi-other-exemp)
+         call look(tab,trial,4,n,trialtax,1d0,0d0,rt,d)
+         scale=abs(c(30))+abs(d(50))+abs(trialtax)
+         if(centmd(other+trialtax,scale).gt.c(3)
+     &      .and.other.gt.stded) then
+            xitded=other
+            deduc=other
+         endif
+      endif
       taxinc = max(0.0d0,agi-deduc-exemp)
 c Tax calculation
       if(law.le.1991) then                                                      

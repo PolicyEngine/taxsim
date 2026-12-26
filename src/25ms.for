@@ -22,7 +22,7 @@ c All updates from instructions
       dimension tab20(2,4),tab21(2,4),tab22(2,3),tab23(2,2,2023:2024)                                
       dimension tab25(2,2,2025:last)
       integer sep                                                               
-      logical in,fix,overcent,adjust,repair,sefix
+      logical in,fix,overcent,adjust,repair,sefix,asmain
       data aif92/                                                               
      &        1.0d0,  1.0525d0, 1.0845d0, 1.118d0 , 1.147d0 , 1.1795d0,         
      &      1.212d0,  1.2450d0, 1.2660d0, 1.2895d0, 1.3295d0, 1.3730d0,         
@@ -161,6 +161,11 @@ c Compare gifts and the limit in cents before computing deductions.
 c Keep the comparison return and unresolved 1977-78 gift cases.
 c In other years a missing two-earner add-back can offset SE.
       sefix=iyr.lt.1990.and.c(175).gt.0d0.and..not.adjust
+c Keep the previous rules with option 49, and where a federal 1981
+c return still lacks its interest under another year's law. The
+c excess income makes up for part of that interest.
+      asmain=int(saved49).ne.0.or.
+     &       (iyr.eq.1981.and.law.ne.1981.and..not.adjust)
 c The marginal run's extra cent is no second income.
       if(sefix.and.(law.le.1978.or.(overcent(twoern-.1d0*fdiff,
      &   0d0).and..not.in(law,1982,1986)))) then
@@ -193,13 +198,12 @@ c Standard deduction
         if(law.ge.1999.and.(mst.eq.2.or.sep.eq.2)) stded = 4600.d0/sep          
       endif          
 
-c Keep the previous itemizing rule only with option 49.
 c Before 1992 state tax itself can offset the excess income.
 c Keep the old result when that unsettled deduction matters.
 c The standard trial hides the expenses. Count them there too, so
 c the choice between the two trials doesn't move.
       given=sum(raw(51:61))+raw(63)+raw(66)
-      if(int(saved49).ne.0.and.sefix.and.law.le.1991.and.
+      if(asmain.and.sefix.and.law.le.1991.and.
      &   d(50).gt.0d0.and.
      &   max(c(30),d(50)+given).gt.stded) then
          agi=agi+.5d0*c(175)
@@ -276,7 +280,7 @@ c As in splitagi, 2011 and 2012 have their own amounts.
          d82=d(82)
          d180=d(180)
          c79=c(79)
-         if(adjust.or.(sefix.and.int(saved49).eq.0)) then
+         if(adjust.or.(sefix.and..not.asmain)) then
 c Share out only the pension, benefits and unemployment pay in agi.
             if(law.ge.1984) c(79)=0d0
             d(20)=0d0

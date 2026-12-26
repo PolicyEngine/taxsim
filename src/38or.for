@@ -677,18 +677,21 @@ c v38: dependent care credit plus the Working Family credit
       if(law.ge.2016.and.sep.eq.1.and.ncccr.gt.0.and.
      &   d(64).gt.0.d0) then
          agip=max(agi,cleanfagi(d,c))
-         if(int(extnd(88)).eq.1) then
-            agip=wdollar(agip,d)
-         else
-            agip=wcent(agip,d)
-         endif
+c The printed bands are in whole dollars.
+         agip=wdollar(agip,d)
 c Include the upper end of each band in the strict itablt lookup.
          agip=agip-0.003d0
          if(agip.gt.0d0) then
+c Form 2441 lines 4-5: earnings less half of the tax on them. If
+c option 49 leaves out an earnings item, earnings stay whole.
+            half=.5d0
+            iomit=int(extnd(49))
+            if(iomit.eq.11.or.iomit.eq.17.or.
+     &         (iomit.ge.211.and.iomit.le.216)) half=0d0
             expens = min(d(64),12000.0d0*ncccr)
-            earnh = d(85)+d(211)+d(212)+d(17)-d(216)
+            earnh = d(85)+d(211)+d(212)+d(17)-d(216)-half*c(209)
             if(mst.eq.2) then
-               earns = d(86)+d(214)+d(215)+d(216)
+               earns = d(86)+d(214)+d(215)+d(216)-half*c(210)
                expens = max(0.0d0,min(expens,earnh,earns))
             else
                expens = max(0.0d0,min(expens,earnh))
@@ -1122,17 +1125,23 @@ c non-refundable credits
       ncccr = min(2,numlt(13,d))
       if(sep.eq.1.and.ncccr.gt.0.and.d(64).gt.0.d0) then
          agip=max(agi,fagi)
-c The care bands include their upper ends.
+c The care bands are in whole dollars and include their upper ends.
          if(int(extnd(88)).eq.1) then
             agip=bandtop(agip,agip,upper(24),1d0,d)
          else
-            agip=wcent(agip,d)-.003d0
+            agip=wdollar(agip,d)-.003d0
          endif
          if(agip.gt.0d0) then
+c Form 2441 lines 4-5: earnings less half of the tax on them. If
+c option 49 leaves out an earnings item, earnings stay whole.
+            half=.5d0
+            iomit=int(extnd(49))
+            if(iomit.eq.11.or.iomit.eq.17.or.
+     &         (iomit.ge.211.and.iomit.le.216)) half=0d0
             expens = min(d(64),12000.0d0*ncccr)
-            earnh = d(85)+d(211)+d(212)+d(17)-d(216)
+            earnh = d(85)+d(211)+d(212)+d(17)-d(216)-half*c(209)
             if(mst.eq.2) then
-               earns = d(86)+d(214)+d(215)+d(216)
+               earns = d(86)+d(214)+d(215)+d(216)-half*c(210)
                expens = max(0.0d0,min(expens,earnh,earns))
             else
                earns=0

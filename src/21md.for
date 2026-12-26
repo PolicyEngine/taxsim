@@ -428,7 +428,7 @@ c Both tests allow equality, in cents. SE tax has fractional cents.
 
 c Form 502 Worksheet 13D. Match splitagi's age 55 allocation
 c so each spouse removes only benefits included in that share.
-      entry mdtwo(d,c,uided,puiex,suiex,care,pt,ps,two)
+      entry mdtwo(d,c,uided,puiex,suiex,care,pt,ps,two,off)
       fed=c(2)-uided
       fd=d
       uit=puiex
@@ -505,6 +505,12 @@ c (Tax-General 10-209(b)). Move what splitagi's share lacks.
       extra=max(0d0,pt-ownt)-max(0d0,ps-owns)
       shared=(fd(22)+care)/2
       two=max(0d0,min(h-ht-pt+extra,w-wt-ps-extra)-shared)
+c Where the spouses' own amounts move, the caller takes the dividend
+c off Maryland income: it must not decide a cent of the tax. A
+c hundredth stays, so that an exact half cent goes up.
+      off=0d0
+      if(abs(uit-puiex-uis+suiex).ge..005d0.or.(abs(extra).ge..005d0
+     &   .and.x(19).gt.0d0)) off=.99d0*mdbump(d)
       end
 
 c Form 502 line 9 (Tax-General 10-208(e), 1978 Md. Ch. 42).
@@ -644,6 +650,7 @@ c from pension exclusion computation worksheet
       sep = 1                                                                   
       penexc=0.d0
       twoear=0.d0
+      off=0d0
       capded=0.d0
       if(mst.eq.3.or.mst.eq.6) sep = 2                                          
       rt = 0.                                                                   
@@ -726,14 +733,14 @@ c wages and net self-employment as personal service compensation.
         elseif(law.ge.1993) then
 c 1993 ch. 256 substitutes each spouse's modified Maryland AGI.
           call mdtwo(d,c,uided,puiex,suiex,chexp,subt,subs,
-     &               twoear)
+     &               twoear,off)
         endif
         twoear=min(1200d0,twoear)
         if(in(law,1992,1994)) then
           if(fagimd(d,c,law).gt.150000d0) twoear=min(1000d0,twoear)
         endif
         if(law.eq.1998) twoear=min(1154d0,twoear)
-        agi = max(0.0d0,agi-twoear)
+        agi = max(0.0d0,agi-twoear-off)
       endif
       if(law.ge.1984) agi = agi-xjobs(d,law)
 c 1985 is correct; not 1984:controller ask some to withhold until law           
@@ -797,6 +804,9 @@ c ch. 255, prorate over just the items subject to the limit.
             taxpaid=0d0
             if(c(208).eq.0d0.and.c(215).eq.c(217))
      &         taxpaid=c(215)
+c From 2018 only part of it is in c(30).
+            if(c(208).eq.0d0.and.int(d(101)).ge.2018)
+     &         taxpaid=max(0d0,d(50)-(c(217)-c(215)))
             if(law.ge.1993.and.c(35).gt.0d0)
      &         taxpaid=taxpaid*(1d0-cut/c(35))
             xitded=max(0d0,feditems-taxpaid)
@@ -805,14 +815,17 @@ c Parts I-II. Only Maryland itemizers add the excess federal
 c deduction on Form 502 line 5. Part III still uses the actual
 c federal reduction to apportion the income tax on line 17b.
                excess=max(0d0,base14-178150d0/sep)
-               tentative=c(30)-min(.03d0*excess,.8d0*c(35))
+c c(35) is only there for federal years with a limit, 1991-2017.
+               prot=c(35)
+               if(.not.in(int(d(101)),1991,2017)) prot=c(30)
+               tentative=c(30)-min(.03d0*excess,.8d0*prot)
                addback=max(0d0,feditems-tentative)
 c Worksheet 13D line 2 counts the addition in the spouses' income.
 c TAXSIM doesn't know whose deductions they are: half each.
                gain=0d0
                if(mst.eq.2.and.addback.gt.0d0) then
                   call mdtwo(d,c,uided-addback,puiex,suiex,chexp,
-     &                       subt,subs,both)
+     &                       subt,subs,both,off2)
                   gain=min(1200d0,both)-twoear
                endif
                if(xitded-addback+gain.gt.stded) then
@@ -1141,6 +1154,7 @@ c     Worksheet 21b in Resident booklet
       sep = 1                                                                   
       penexc=0.d0
       twoear=0.d0
+      off=0d0
       capded=0.d0
       if(mst.eq.3.or.mst.eq.6) sep = 2                                          
       rt = 0.                                                                   
@@ -1173,9 +1187,10 @@ c Taxable Social Security
 
 c Worksheet 13D starts with federal income before subtractions.
       if (mst.eq.2.and.c(2).gt.0.d0) then
-        call mdtwo(d,c,0d0,0d0,0d0,chexp,subt,subs,twoear)
+        call mdtwo(d,c,0d0,0d0,0d0,chexp,subt,subs,
+     &             twoear,off)
         twoear=min(1200d0,twoear)
-        agi = max(0.0d0,agi-twoear)
+        agi = max(0.0d0,agi-twoear-off)
       endif
       agi = agi-xjobs(d,law)
 
@@ -1186,7 +1201,8 @@ c      astep = min(.3*c(5),7500.0d0)
 c      bstep = max((fagi-c(5))-50000.,0.0d0)*.5                   
 c      capded = max(astep-bstep,0.0d0)                                         
       agi = agi-capded                                                        
-      agi=fagi-d(22)-chexp-penexc-c(79)-twoear-xjobs(d,law)-capded
+      agi=fagi-d(22)-chexp-penexc-c(79)-twoear-off-
+     &    xjobs(d,law)-capded
 
 c Standard Deduction                                                            
       txpded = txp                                                              

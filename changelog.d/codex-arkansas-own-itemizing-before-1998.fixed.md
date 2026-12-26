@@ -1,1 +1,1 @@
-Arkansas, 1987–97: Filers who took the federal standard deduction could pay too much because TAXSIM missed the option to itemize on the state return.
+Arkansas, 1987–97: Filers who take the federal standard deduction can itemize on the Arkansas return, whatever the amount, and pay the lower tax. Arkansas tax falls for many of them. Federal tax falls a little for some who itemized federally only to itemize in Arkansas.

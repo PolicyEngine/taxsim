@@ -317,6 +317,9 @@ c law still sees the standard election throughout the feedback.
       floorst=st(5)
 c From 2023 Wisconsin reports the excess over standard in st(6).
       if(abs(d(6)).eq.50.and.lawst.ge.2023) floorst=0d0
+c Arkansas items of 1987-97 may be below the standard deduction
+c that st(5) reports. Its standard tables tax a little more.
+      if(abs(d(6)).eq.4.and.in(lawst,1987,1997)) floorst=0d0
       if(c(26).ne.0d0.or.st(6).le.floorst.or.
      &   c(1)+c(74).ge.best) then
          c=cstd

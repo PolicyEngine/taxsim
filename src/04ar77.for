@@ -243,9 +243,9 @@ c These keep the older low income table result: couples through 1997,
 c since look taxes a joint standard filer as two equal halves there
 c and no text on that or on a second exemption was read, and
 c surviving spouses through 2002, since no table naming them was read
-c for those years. Keep the old standard trial through 1997 for
-c federal nonitemizers with expenses. From 1987 a separate trial
-c tests Arkansas items (slot 254). Keep the old result for couples with
+c for those years. Through 1997 the standard trial of a federal
+c nonitemizer with expenses keeps the older result too, and from
+c 1987 a separate trial (slot 254) itemizes. So do couples with
 c taxed unemployment pay in 2018-19 and no sui column: TAXSIM splits
 c it in halves, and whether it is the primary's is open (#518). The
 c household's ui, above pui plus sui, is no spouse's either. So do
@@ -383,6 +383,9 @@ c Act 328 of 1997 replaced the $1,000 single cap in 1998.
 c non-itemizer charitable contribution                                          
       if(law.ge.1983.and.law.le.1986)stded=stded+c(81)                     
       xitded = max(0.0d0,c(30)-d(50))                                   
+c In 1982-86 law79 keeps nonitemizers' gifts outside c(30).
+      if(d(254).eq.1d0.and.law.le.2017.and.in(int(d(101)),1982,1986))
+     &   xitded=xitded+giftded(d,c)
 c Arkansas has not conformed to certain provisions in TCJA                      
       if(law.ge.2018) then                                                      
         agix = max(0.d0,agi)                                                    
@@ -402,15 +405,17 @@ c AR doesn't have 1/3 and 2/3 decreasing of "reduce" in 2006-2008
       endif                                                                     
       if(ided.eq.-2.and.d(254).eq.0.and..not.in(law,2008,2009))
      &   xitded=0
-c On the separate trial, compare in cents. Subtracting state tax
-c from federal items can leave a fraction of a cent at a tie.
+c No act of 1987-97 sets a least amount for items, so the separate
+c trial itemizes any and tcalc keeps it only if the tax falls. The
+c standard tables have at most $1,000 a taxpayer built in, less
+c than stded for heads and couples. Without a cent of items there
+c is nothing to try.
+      floorar=stded
       if(in(law,1987,1997).and.d(254).eq.1d0) then
-c Compare income itself at ten times expenses, so a cent
-c below the limit still qualifies.
-         floorar=min(10d0*stded,max(0d0,agi-armill(d)))
-         if(wcent(10d0*xitded,d).le.wcent(floorar,d)) xitded=0d0
+         floorar=0d0
+         if(wcent(xitded,d).le.0d0) xitded=0d0
       endif
-      deduc = max(stded,xitded)                                                 
+      deduc = max(floorar,xitded)                                               
       taxinc=max(0.0d0,agi-deduc)                                               
       if(mst.eq.2.and.agi.gt.0) then
          earnh = d(85)+d(211)+d(212)
@@ -429,7 +434,7 @@ c each spouse's pension less exemption.
          share=agi-earnh-earnw
          agih = earnh+.5d0*share
          agiw = earnw+.5d0*share
-         if(xitded.gt.stded) then
+         if(xitded.gt.floorar) then
             frac=agih/agi
       if(mrh.eq.1)frac=anint(100d0*agih/agi)/100d0                                                         
             dedh = xitded*frac
@@ -445,7 +450,7 @@ c to choose the 2015 and 2016 rows.
          bump=armill(d)
          baseh=agih-bump/2
          basew=agiw-bump/2
-         if(xitded.gt.stded.and.agi.gt.bump) then
+         if(xitded.gt.floorar.and.agi.gt.bump) then
             frac=baseh/(agi-bump)
             if(mrh.eq.1) frac=anint(100d0*frac)/100d0
             dedh=xitded*frac
@@ -460,7 +465,7 @@ c to choose the 2015 and 2016 rows.
 998   continue                                                                  
 999   continue                                                                  
       if(law.le.1997) then                                                      
-        if(stded.ge.xitded.and.ided.ne.-1) then                                 
+        if(floorar.ge.xitded.and.ided.ne.-1) then                               
 c For taxpayers who take standard deductions before 1998                        
           if(sep.eq.1) then                                                     
             call look(tabst1,agi,10,n,statax,1.0d00,-d(2),rt,d)           
@@ -1471,11 +1476,11 @@ c The end of the table is tested in cents above: 1d20 is over it.
          statax=tax98(irow,isize)
       endif
 c Act 785 of 1993, sec. 6 closes the table to users of the $6,000
-c exemption. The act also bars filers who itemize. From 1998 a filer
-c may give up itemizing for the table. For 1993-97 no text on that
-c choice was read.
+c exemption. The act also bars filers who itemize, so the separate
+c trial can't use it, and a filer who takes the table gives up his
+c items. From 1998 a filer may do so too.
       if(in(law,1993,1997).and.d(254).eq.1d0.and.
-     &   xitded.gt.stded) statax=1d20
+     &   xitded.gt.0d0) statax=1d20
       if(law.ge.1993.and.penexc.gt.0d0.and..not.older) statax=1d20
 c Income from all sources, taxed or not, must fall within the
 c table (Ark. Code 26-51-301(g)).

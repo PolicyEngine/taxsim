@@ -340,8 +340,7 @@ c Part B: not otherprop, which can hold dividends, nor interest.
 c In 1996-98 dividends had a rate of 12 percent, so a return with
 c positive otherprop keeps the narrower limit.
       if(in(law,1996,1998).and.portprop(d,law).le.0d0) sure=binc
-      if(law.ge.2021) sure=binc-portprop(d,law)
-     &   -max(0d0,d(14)-bnkintded)
+      if(law.ge.2021) sure=surema(d,binc,bnkintded,bded+rnt,law)
 c 830 CMR 62.3.1. Rent can offset all Part B income,
 c including Schedule E profits. The floor below keeps it in B.
       bded=max(min(bded,bdedlim)+rnt,min(bded+rnt,sure))
@@ -989,9 +988,8 @@ c deductions for fica, emp bus and moving, oth adj, and alimony
       bded=fica+d(27)+d(26)+d(30)+d(62)
 c Form 1 line 14 and G.L. c. 62 sec. 3(B)(a). Rent also offsets
 c Schedule E profits in Part B. Take the others, with rent, off all
-c income that is surely Part B: not otherprop, which can hold
-c dividends taxed apart from it, nor interest from other banks.
-      sure=binc-portprop(d,law)-max(0d0,d(14)-bnkintded)
+c income that is surely Part B (see surema).
+      sure=surema(d,binc,bnkintded,bded+rnt,law)
       bded=max(min(bded,c(37)+d(14)+d(20)+d(72)+d(82))+rnt,
      &   min(bded+rnt,sure))
 c Income after deductions                                                       
@@ -1330,3 +1328,26 @@ c Schedule CB uses real estate tax paid on the principal home.
       if(int(extnd(30)).eq.-10) write(8,nml)
       return                                                                    
       end                                                                       
+
+c Income that surely has room for all deductions of Part B, need.
+c otherprop can hold dividends, and intrec interest from other banks.
+c Both are taxed apart from Part B. If the rest of the income can't
+c take all of need, the answer depends on them. Then return no room,
+c so that the older, narrower limit stays. The marginal runs follow
+c the base run at the edge.
+      double precision function surema(d,binc,exempt,need,law)
+      implicit none
+      double precision d(255),binc,exempt,need,portprop,open,fdiff
+      integer law,mtr
+      logical, save :: room=.false.
+      common/mtrstep/fdiff,mtr
+      open=max(0d0,portprop(d,law))+max(0d0,d(14)-exempt)
+      surema=binc
+      if(open.le.0d0) return
+      if(fdiff.eq.0d0) then
+         room=need.le.binc-open
+      elseif(abs(need-(binc-open)).gt..05d0) then
+         room=need.le.binc-open
+      endif
+      if(.not.room) surema=-1d99
+      end

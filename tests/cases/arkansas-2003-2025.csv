@@ -16,7 +16,8 @@ taxsimid,year,state,mstat,page,sage,depx,age1,age2,pwages,swages,gssi,pensions,m
 12,2019,4,1,62,0,0,0,0,11400,0,0,1000,0,0,0,88,1,2,0,0,0,0,0
 # Heads and couples at the last income of the 2005 and 2025 tables, then $1
 # over it. 2005 head: 225.50 by default and 225 as printed, less 3*21.
-# 2025 couple: 524 - 58 - 120 = 346, then .034*24060 - 287.97 - 178 = 352.07.
+# 2025 couple: the table leaves 524 - 58 = 466, so the regular tax with the $1 exemption is less:
+# .034*24059 - 287.97 - 178 = 352.04 (352 with option 88), then .034*24060 - 287.97 - 178 = 352.07.
 13,2005,4,1,62,0,1,10,0,16199,0,0,1,0,0,0,0,0,2,0,0,0,0,0
 14,2005,4,1,62,0,1,10,0,16199,0,0,1,0,0,0,88,1,2,0,0,0,0,0
 15,2005,4,1,62,0,1,10,0,16200,0,0,1,0,0,0,0,0,2,0,0,0,0,0
@@ -203,8 +204,8 @@ taxsimid,year,state,mstat,page,sage,depx,age1,age2,pwages,swages,gssi,pensions,m
 # the joint 3.4. Credits of 594 cover it.
 148,2022,4,2,66,66,0,0,0,28000,0,0,0,0,0,0,0,0,2,0,0,0,0,0
 149,2022,4,2,66,66,0,0,0,28000,0,0,0,0,0,0,88,1,2,0,0,0,0,0
-# $16,000 in 2022 is exempt. v41 is the bracket of the tax before that: 2 for
-# the columns by default, and the joint schedule's 3 with option 88.
+# $16,000 in 2022 is exempt, and tax free in the low income table. v41 is the
+# joint schedule's 3 with that table, by default and with option 88.
 150,2022,4,2,40,40,0,0,0,8000,8000,0,0,0,0,0,0,0,2,0,0,0,0,0
 151,2022,4,2,40,40,0,0,0,8000,8000,0,0,0,0,0,88,1,2,0,0,0,0,0
 # 1995, single: Act 785 closes the table to users of the exemption, 145.50 -

@@ -1,0 +1,24 @@
+taxsimid,year,state,mstat,page,sage,depx,pwages,swages,age1,age2,idtl,opt1,opt1v,mortgage
+# Couples with two or more dependents, low income table on page 26 of
+# the AR1000F booklets. Four personal credits of $29 and $300 joint
+# relief, 416, cover the tax. $30,950 in 2023 is in the row of 412,
+# above one of 401: 406.5 by default and 412 with option 88. $29,950
+# in 2022 is in the row of 400, above one of 388: 394.
+1,2023,4,2,40,40,2,28950,2000,8,10,2,0,0,0
+2,2022,4,2,40,40,2,27950,2000,8,10,2,0,0,0
+3,2023,4,2,40,40,2,28950,2000,8,10,2,88,1,0
+# Last rows: 769 - 416 = 353 and 775 - 416 = 359.
+4,2022,4,2,40,40,2,33100,0,8,10,2,88,1,0
+5,2023,4,2,40,40,2,34100,0,8,10,2,88,1,0
+# A cent over rounds to the last dollar of the table with option 88, so the last rows stay: 353 and 359.
+6,2022,4,2,40,40,2,33100.01,0,8,10,2,88,1,0
+7,2023,4,2,40,40,2,34100.01,0,8,10,2,88,1,0
+# First taxable rows: 102 and 105, both covered by credits.
+8,2022,4,2,40,40,2,27292,0,8,10,2,88,1,0
+9,2023,4,2,40,40,2,28111,0,8,10,2,88,1,0
+# At $21,450 the regular table gives $457. The two $60 credits
+# make 457 - 120 less than 412 even before common credits.
+10,2023,4,2,40,40,2,30950,0,8,10,2,88,1,9500
+# At $21,950 regular tax rounds to $474, covered by $536.
+# The low table gets only $416 and would leave a balance.
+11,2023,4,2,40,40,2,31450,0,8,10,2,88,1,9500

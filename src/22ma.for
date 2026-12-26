@@ -1010,13 +1010,18 @@ c IRA contribution, which Massachusetts doesn't allow. Positive
 c otherprop lets more of a business loss through section 461(l),
 c but dividends wouldn't. Gifts count only above those amounts.
          held=max(0d0,-d(21))
+c Work out the loss over this law year's limit without that part,
+c as form461 does, less what the federal return already added back.
+c Option 49 has already left its amount out of the federal return.
          prop=portprop(d,law)
-         if(iy.ge.2021.and.prop.gt.0d0) then
-            q=d
-            q(79)=q(79)-prop
-            if(extnd(86).gt.0d0) q(142)=q(142)-prop
-            held=held+old461(q,iy,1d0)-old461(d,iy,1d0)
-         endif
+         i49=int(extnd(49))
+         q=d
+         if(i49.gt.0.and.i49.le.255) q(i49)=0d0
+         if(i49.eq.79) prop=0d0
+         busnet=sum(q(74:79))+q(213)+max(0d0,q(73))
+         if(iy.ge.1987.and.extnd(86).gt.0d0) busnet=q(142)
+         busnet=busnet+q(17)+q(211)+q(214)+q(212)+q(215)-prop
+         held=held+max(0d0,max(0d0,eblf(law,d)-busnet)-c(226))
          roomb=binc-max(0d0,d(14)-bnkintded)-prop-bded
          if(sep.eq.2) roomb=roomb-exemp
          bded=bded+max(0d0,min(gift-held,roomb)

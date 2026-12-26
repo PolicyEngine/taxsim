@@ -1,0 +1,52 @@
+taxsimid,year,state,mstat,page,sage,pwages,swages,pensions,intrec,stcg,nonprop,mtr,opt1,opt1v,idtl
+# Georgia, joint returns with a spouse of 62 or older. Each spouse excludes only his or her own income:
+# up to 4000 of earnings (5000 from 2024) and all other income, at most 35000 from 62 and 65000 from 65.
+# A spouse's losses reduce only that spouse's other income (IT-511, Schedule 1, lines 5, 14 and 17).
+# The input doesn't say who owns pensions, investments and nonprop. If the owner matters, nonprop stays
+# out and the surplus refund is this year's line 16. If not, the refund is line 16 of the earlier return.
+# 1-2: interest of one spouse and a loss of the other. 2025: 22000 - 5000 - 24000 is below 0.
+1,2025,11,2,63,63,21000,0,0,3000,-3000,1000,85,0,0,2
+2,2025,11,2,63,63,21000,0,0,3000,-3000,0,85,0,0,2
+# 3-5: 60000 is too much for one spouse of 63. 85000 - 65000 - 24000 is below 0.
+# 5: 91000 - 65000 - 24000 = 2000 at 5.19% = 103.80, less a refund of 103.80.
+3,2025,11,2,63,63,25000,0,60000,0,0,0,85,0,0,2
+4,2025,11,2,63,63,25000,0,0,60000,0,0,85,0,0,2
+5,2025,11,2,63,63,31000,0,60000,0,0,0,85,0,0,2
+# 6: the pension may be the spouse's of 61. 44000 - 20000 - 24000 = 0.
+6,2025,11,2,62,61,0,24000,20000,0,0,0,85,0,0,2
+# 7-9: 63 and 66. In 2015, 4000 and 31000 reach the limit of the younger. One cent over doesn't matter.
+# 100000 - 8000 - 4300 - 7400 = 80300, tax 340 + 6% of 70300 = 4558.
+# 9: two cents over, and 31000.02 is taxable: 340 + 6% of 101300.02 = 6418.
+7,2015,11,2,63,66,50000,50000,0,0,0,31000,85,0,0,2
+8,2015,11,2,63,66,50000,50000,0,0,0,31000.01,85,0,0,2
+9,2015,11,2,63,66,50000,50000,0,0,0,31000.02,85,0,0,2
+# 10-11: the same in 2025 with 5000 of earnings. 100000 - 10000 - 24000 = 66000 at 5.19% = 3425.40,
+# less 500. 11: 96000.02 is taxable, tax 4982.40, less 500.
+10,2025,11,2,63,66,50000,50000,0,0,0,30000,85,0,0,2
+11,2025,11,2,63,66,50000,50000,0,0,0,30000.02,85,0,0,2
+# 12: 4000 of 4500 count in 2015. 54500 - 8000 - 11700 = 34800, 340 + 6% of 24800 = 1828.
+12,2015,11,2,63,66,4500,50000,0,0,0,30500,85,0,0,2
+# 13-14: both 66 in 2023. 4000 and 61000 reach the limit of 65000. 1000 of wages is less than the deduction.
+# 14: 66000.02 - 4000 - 9700 - 7400 = 44900.02, 340 + 5.75% of 34900.02 = 2346.75, less 500.
+13,2023,11,2,66,66,5000,0,0,0,0,61000,85,0,0,2
+14,2023,11,2,66,66,5000,0,0,0,0,61000.02,85,0,0,2
+# 15-17: 63 and 60. 2023: 24000 - 4000 - 7100 - 7400 = 5500, tax 110 + 4% of 500 = 130. 2025: no tax.
+# A first cent of nonprop doesn't change the refund. 17: 100 may be excluded or not, so this year's 0.
+15,2025,11,2,63,60,24000,0,0,0,0,0,21,0,0,2
+16,2025,11,2,63,60,24000,0,0,0,0,0.01,21,0,0,2
+17,2025,11,2,63,60,24000,0,0,0,0,100,21,0,0,2
+# 18: the refund of 2026 (option 79=1) is this return's own line 16 of 2026, so nothing is left.
+18,2025,11,2,66,60,0,0,0,0,0,30000,85,79,1,2
+# 19: both 66. 5000 and 40000 fit under one limit. 70000 - 45000 - 24000 = 1000 at 5.19% = 51.90.
+# 2023: 70000 - 44000 - 9700 - 7400 = 8900, tax 190 + 5% of 1900 = 285. 51.90 - 285 = -233.10.
+19,2025,11,2,66,66,30000,0,30000,10000,0,0,85,0,0,2
+# 20-21: 66 and 60 with wages alone, or a loss too. There is nothing else to exclude.
+# 2023: 28000 - 4000 - 8400 - 7400 = 8200, tax 250. With the loss 5200, tax 118.
+20,2025,11,2,66,60,28000,0,0,0,0,0,85,0,0,2
+21,2025,11,2,66,60,28000,0,0,0,-3000,0,85,0,0,2
+# 22-23: both 66, 20000 of interest. A loss of one cent doesn't matter: 1000 is taxable in 2025 and 8900
+# in 2023, as in 19. A loss of 3000 may be the other spouse's: 51.90 less this year's 51.90.
+22,2025,11,2,66,66,30000,0,0,20000,-0.01,0,85,0,0,2
+23,2025,11,2,66,66,30000,0,0,20000,-3000,0,85,0,0,2
+# 24: 5 with option 88. This year's line 16 isn't rounded, so nothing is left.
+24,2025,11,2,63,63,31000,0,60000,0,0,0,85,88,1,2

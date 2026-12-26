@@ -25,14 +25,15 @@ c calculation resets /newshr/ and /calc/ before using them again.
       common/calc/s(25)
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
-      logical wide,separate,eicok,unsure
-      logical bytrial
-      common/gaown/paidk(2),unsure,bytrial
+      logical wide,separate,eicok
+      logical unsure,bytrial,asmain,before
+      common/gaown/paidk(2),unsure,bytrial,asmain,before
       logical isexe,agevars,depvars,ispuf
       common/comexe/isexe,agevars,depvars,ispuf
 
       paid=0d0
       bytrial=.false.
+      asmain=.false.
       id=int(abs(d(6)))
       if(id.eq.41) then
 c SC Act 228 sec. 6 and IL 22-18. For timely filers, replay the
@@ -82,13 +83,6 @@ c Separate filers retain d(3)=2 even when recoded as heads.
          extnd(27)=2d0
          if(int(extnd(49)).eq.4.and.i51.ne.3) extnd(49)=0d0
          extnd(79)=0d0
-c If a couple's exclusion depends on who owns nonprop, take line 16
-c from this year's return instead (see ga_retirement). Then each
-c trial of tcalc gets the refund that goes with its deduction.
-         do npass=1,2
-         if(npass.eq.2.and..not.unsure) exit
-         iyq=iy
-         if(npass.eq.2) iyq=min(lawst,2025)
          best=huge(best)
          f24=0d0
          f26=0d0
@@ -96,19 +90,14 @@ c Slot 4 is -2 for the standard deduction and -1 for itemizing.
          do k=2,1,-1
             if(any(i51.eq.[1,2]).and.k.eq.i51) cycle
             q=d
-            q(101)=iyq
-            q(103)=iyq
+            q(101)=iy
+            q(103)=iy
 c In 2021 the federal child credit also counted children of 17.
-            if(agevars) q(208)=numlt(merge(18,17,iyq.eq.2021),q)
+            if(agevars) q(208)=numlt(merge(18,17,iy.eq.2021),q)
             if(i51.ne.3) q(4)=-k
-            call tcalc2(q,iyq,0d0)
+            call tcalc2(q,iy,0d0)
+            asmain=asmain.or.unsure
             cost=f(1)+f(74)
-c Line 16 is in whole dollars on the form (option 88).
-            tax16=s(13)
-            if(int(extnd(88)).gt.0) tax16=wdollar(tax16,q)
-            if(npass.eq.2) paidk(k)=min(cap,tax16)
-            if(npass.eq.2.and.d(105).gt.0d0.and.f(205).le.0d0)
-     &         paidk(k)=0d0
 c Choose as tcalc does: the standard deduction on a tie, unless its
 c trial ended up itemizing fewer expenses (#472).
             if(k.eq.1.and.cost.ge.best.and.(f26.le.0d0.or.
@@ -116,12 +105,32 @@ c trial ended up itemizing fewer expenses (#472).
             f24=f(24)
             f26=f(26)
             best=cost
+c Line 16 is in whole dollars on the form (option 88).
+            tax16=s(13)
+            if(int(extnd(88)).gt.0) tax16=wdollar(tax16,q)
             paid=min(cap,tax16)
 c The later acts admit claimed dependents who earned income.
             if(d(105).gt.0d0.and.f(205).le.0d0) paid=0d0
          enddo
-         bytrial=npass.eq.2.and.i51.eq.0
-         enddo
+c A couple from 62 whose exclusion depends on who owns the income,
+c on the earlier return or on this one, keeps the refund limited by
+c this year's line 16 (see ga_retirement). Work this return out with
+c its own year and options, and give each trial of tcalc the refund
+c that goes with its deduction. Line 16 isn't rounded here.
+         if(d(2).eq.2d0.and.max(d(205),d(206)).ge.62d0) then
+            extnd=saved
+            if(int(extnd(49)).eq.4.and.i51.ne.3) extnd(49)=0d0
+            do k=2,1,-1
+               if(any(i51.eq.[1,2]).and.k.eq.i51) cycle
+               q=d
+               if(i51.ne.3) q(4)=-k
+               call tcalc2(q,int(d(101)),0d0)
+               asmain=asmain.or.unsure
+               paidk(k)=min(cap,s(13))
+            enddo
+            if(asmain) paid=paidk(merge(1,2,i51.eq.2))
+            bytrial=asmain.and.i51.eq.0
+         endif
          extnd=saved
          return
       endif

@@ -8,7 +8,8 @@ taxsimid,year,state,mstat,page,sage,pwages,swages,psemp,stcg,charcash,charprop,i
 # 3 Alabama income is 2000, so 1000 of the gift counts: v35 11061.40.
 3,2017,1,6,40,0,150000,0,0,-148000,5000,0,2,0,0
 # 4 Half of Alabama's 360000 is 180000 (federal: 179330.46). Payroll tax 19542.80 + 3509.30 = 23052.10.
-# 360000 - 3000 - 34359.87 - 203052.10 = 119588.03; 5% less 80 is 5899.40.
+# The federal return deducts the Alabama tax and comes to 34369.38.
+# 360000 - 3000 - 34369.38 - 203052.10 = 119578.52; 5% less 80 is 5898.93.
 4,2017,1,2,40,40,130000,130000,100000,0,190000,0,2,0,0
 # 5 Property alone up to 30%, here of 2000: 600, v35 10661.40.
 5,2017,1,6,40,0,150000,0,0,-148000,0,5000,2,0,0

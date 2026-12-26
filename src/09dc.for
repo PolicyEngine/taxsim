@@ -345,19 +345,8 @@ c property taxes. Give property taxes first use of the cap.
         xitded = c(30) - min(d(50),sttax - (d(51)+d(54)))         
        endif                                                                    
        if(law.ge.2011) then
+c D.C. Law 19-21 introduced the 5% limit in 2011.
           call dcitemlim(d,c,agi,sep,xitded,int(extnd(49)))
-c The 5% limit began in 2011 (D.C. Law 19-21). Years other than
-c 2004 and 2007 keep it with the older split.
-       else if(agi.gt.200000.d0/sep.and.law.ne.2004.and.
-     &         law.ne.2007) then
-          excess = agi-200000.d0/sep
-          d61=d(61)
-          if(int(extnd(49)).eq.61) d61=0d0
-          casu = max(0.0d0,d61-100.)
-          casu = max(0.0d0,casu-.1*max(0d0,agi))
-          exempt = min(max(0d0,xitded),c(20)+casu)
-          xitded = exempt+
-     &    max(0.d0,xitded-exempt-.05*excess)
        endif                                                                    
        tol=64d0*epsilon(1d0)*(abs(c(30))+abs(d(50))+abs(d(60))+
      &    abs(c(25))+abs(agi)+abs(stded))
@@ -427,11 +416,14 @@ c booklet, page 11, has 9.3% (DC Code 47-1806.03(a)(5) and (6)).
          cc=c
          ownh=0d0
          ownw=0d0
-         if(law.eq.2004.or.law.eq.2007) then
-c D-40 Schedule S, Calculation J. Other years keep the older split.
-c Line d: agi already leaves out taxable benefits, so splitagi must
-c not add them to the older spouse's column.
-            cc(79)=0d0
+         splagi=agi+d(82)-c(78)
+         if(law.le.2010) then
+c Calculation J of the D-40 from 2001, before then its columns A and
+c B. Years from 2011 keep the older split.
+c Line d: from 1984 agi already leaves out taxable benefits, so
+c splitagi must not add them to the older spouse's column.
+            splagi=agi
+            if(law.ge.1984) cc(79)=0d0
 c Federal AGI had no self-employment tax deduction before 1990.
             if(int(d(101)).lt.1990) cc(209:210)=0d0
 c nlaw restored option 49's input. agi doesn't have it.
@@ -453,6 +445,11 @@ c Prorate by receipts. Without sui, splitagi halves the total.
                v(180)=min(v(180),c(78))
             endif
             v(82)=c(78)
+c Through 1981 agi leaves out unemployment pay.
+            if(law.le.1981) then
+               v(82)=0d0
+               v(180)=0d0
+            endif
 c Line g: each spouse's own exemptions, with the one for age 65.
 c The form doesn't say whose the dependents' are. They stay with
 c the deduction, which line f lets the couple share as they like.
@@ -461,7 +458,7 @@ c the deduction, which line f lets the couple share as they like.
             if(d(205).ge.65d0) ownh=2d0*amnt
             if(d(206).ge.65d0) ownw=2d0*amnt
          endif
-         call splitagi(agi+v(82)-c(78),pui,sui,v,cc,agih,agiw)
+         call splitagi(splagi,pui,sui,v,cc,agih,agiw)
 c         agih=agih-xa(35)
 c         agiw=agiw-xa(36)
          dedex=deduc+exemp

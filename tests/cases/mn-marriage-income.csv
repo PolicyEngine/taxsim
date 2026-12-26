@@ -5,7 +5,8 @@ taxsimid,year,state,mstat,page,sage,pwages,swages,ssemp,pensions,gssi,mortgage,o
 # 2000 takes off 7350 + 2*2800 = 12950. Tax is 5.35% to 25680, 7.05% to 102030, then 7.85%.
 # 1999: no earnings, so no credit. Tax on 27300 = 25220*.055 + 2080*.0725 = 1537.90.
 1,1999,24,2,62,62,0,0,0,40000,0,0,0,0,2
-# 2000: pensions count, half for each spouse. Tax on 27050 = 25680*.0535 + 1370*.0705 = 1470.465. Less 92 for 20000 = 1378.465.
+# 2000: pensions count. The input doesn't say whose this is. Half each gives 92 and one owner gives 0, so the older
+# formula stays: 1470.465 - 23.285 = 1447.18.
 2,2000,24,2,62,62,0,0,0,40000,0,0,0,0,2
 # 2023 uses the formula: 2*(30070*.0535 + 1105*.068) - 520 rebate = 2847.77.
 3,2023,24,2,62,62,0,0,0,90000,0,0,0,0,2
@@ -58,7 +59,7 @@ taxsimid,year,state,mstat,page,sage,pwages,swages,ssemp,pensions,gssi,mortgage,o
 # Taxable 121299.99 and 121300. Tax 8269.249215 - 262 = 8007.249215, 8269.25 - 268 = 8001.25.
 30,2000,24,2,40,40,70000,64249.99,0,0,0,0,0,0,2
 31,2000,24,2,40,40,70000,64250,0,0,0,0,0,0,2
-# 2000: 15000 and half the pension are 17500, which gives 58. 1470.465 - 58 = 1412.465. Row 34 is the same with option 88.
+# 2000: the lower earnings are 15000 to 20000, which gives 7 to 92, so the formula stays. Row 34: option 88.
 32,2000,24,2,62,62,15000,20000,0,5000,0,0,0,0,2
 34,2000,24,2,62,62,15000,20000,0,5000,0,0,88,1,2
 # 1999: business income of 16000 less half its tax, 16000*.9235*.153/2 = 1130.364, is 14869.636 and gives 9.
@@ -67,8 +68,7 @@ taxsimid,year,state,mstat,page,sage,pwages,swages,ssemp,pensions,gssi,mortgage,o
 # 2001 uses the formula. Taxable 60000 - 13400 = 46600. Tax 26480*.0535 + 20120*.0705 = 2835.14.
 # Two singles with 20000 - 6700 = 13300 and 33300 pay 711.55 + 18120*.0535 + 15180*.0705 = 2751.16. That is the tax after the credit.
 36,2001,24,2,40,40,40000,20000,0,0,0,0,0,0,2
-# Option 79 pairs a 1999 federal return with Minnesota's law of 2000. Half the pension counts then: 17500 gives 58.
-# Taxable income stays 27300. 25680*.0535 + 1620*.0705 = 1488.09. Less 58 = 1430.09.
+# Option 79 pairs a 1999 federal return with Minnesota's law of 2000. The owner matters there too: 1460.55 by the formula.
 37,1999,24,2,62,62,15000,20000,0,5000,0,0,79,1,2
 # Two standard filers a little below the second column. TAXSIM also tries Schedule A with the state tax alone. In that trial
 # taxable income moves across the limit from pass to pass. It must end without a warning. 1999: 99523 taxable, 19000 gives 97.
@@ -85,3 +85,10 @@ taxsimid,year,state,mstat,page,sage,pwages,swages,ssemp,pensions,gssi,mortgage,o
 # column, credit 0: 1387.10 + 74782.19*.0725 = 6808.81. 2000: S = 1373.88 + 76350*.0705 + (6762 - S)*.0785 = 6756.95.
 43,1999,24,2,40,40,23500,88861,0,0,0,50,51,2,2
 44,2000,24,2,40,40,22500,91892,0,0,0,0,51,2,2
+# 45-48: Pensions and benefits of 2000. 45: 30000 or more gives 161 whoever gets the pension. Taxable 57060:
+# 1373.88 + 31380*.0705 - 161 = 3425.17. 46: 14005 at most, under 14250: no credit. 15060*.0535 = 805.71.
+# 47: 38630 gives 92 or 0, so the formula stays, with 0. 48: benefits of 8550 taxable. 10000 gives 0, 14275 gives 7: the formula.
+45,2000,24,2,62,62,30000,30000,0,10010,0,0,0,0,2
+46,2000,24,2,62,62,0,0,0,28010,0,0,0,0,2
+47,2000,24,2,62,62,0,0,0,38630,0,0,0,0,2
+48,2000,24,2,62,40,27000,10000,0,0,20000,0,0,0,2

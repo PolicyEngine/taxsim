@@ -340,7 +340,8 @@ c Part B: not otherprop, which can hold dividends, nor interest.
 c In 1996-98 dividends had a rate of 12 percent, so a return with
 c positive otherprop keeps the narrower limit.
       if(in(law,1996,1998).and.portprop(d,law).le.0d0) sure=binc
-      if(law.ge.2021) sure=binc-portprop(d,law)-max(0d0,d(14))
+      if(law.ge.2021) sure=binc-portprop(d,law)
+     &   -max(0d0,d(14)-bnkintded)
 c 830 CMR 62.3.1. Rent can offset all Part B income,
 c including Schedule E profits. The floor below keeps it in B.
       bded=max(min(bded,bdedlim)+rnt,min(bded+rnt,sure))
@@ -990,7 +991,7 @@ c Form 1 line 14 and G.L. c. 62 sec. 3(B)(a). Rent also offsets
 c Schedule E profits in Part B. Take the others, with rent, off all
 c income that is surely Part B: not otherprop, which can hold
 c dividends taxed apart from it, nor interest from other banks.
-      sure=binc-portprop(d,law)-max(0d0,d(14))
+      sure=binc-portprop(d,law)-max(0d0,d(14)-bnkintded)
       bded=max(min(bded,c(37)+d(14)+d(20)+d(72)+d(82))+rnt,
      &   min(bded+rnt,sure))
 c Income after deductions                                                       

@@ -352,8 +352,8 @@ c         chcr=child(law)*c(81)
       endif
 c refundable part                                                               
       chcrr = min(500.0d0,chcr)                                                 
-c Section 5218 also limits care to the remaining Maine tax.
-      if(in(law,1986,1988)) chcrr=0d0
+c PL 1999 c. 401, NNN-5 and NNN-8 allow refunds from 2001.
+      if(in(law,1986,2000)) chcrr=0d0
 c non-refundable part                                                           
       chcrn = chcr - chcrr      
       credit = eldcr + encred + chcrn + depcrd
@@ -529,6 +529,9 @@ c 2016+ the Earned Income Credit is refundable
          depref=depcrd
          depnon=0
       endif
+c Apply section 5218 last so v38 shows only the care used
+c after the elderly, earned income and low-income credits.
+      if(in(law,1989,2000)) chcrn=0d0
       crdnon=chcrn+encred+eicnon+xmpcrd+depnon
       crdnon=crdnon+eldcr+stdcrd
 c Section 5219-N. Same limit for all statuses. No credit for
@@ -536,6 +539,10 @@ c dependents or minimum-tax filers. Keep tax before credits.
       if(in(law,1997,2012).and.d(105).eq.0d0.and.amt.eq.0d0
      &   .and.taxinc-2000d0.le.taxtol) crdnon=taxbc
       crdnon=twn(crdnon,0d0,taxbc)
+      if(in(law,1989,2000)) then
+         chcrn=min(chcr,taxbc-crdnon)
+         crdnon=crdnon+chcrn
+      endif
       refcrd=chcrr+stfc+ptfc+eicref+depref
       statax=max(0d0,taxbc-crdnon)
       statax=statax-refcrd

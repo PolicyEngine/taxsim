@@ -7,6 +7,13 @@
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       common/calc/first(12),taxbc,rest(12)
+      common/mtrstep/fdiff,mtr
+      common/artrials/paid(4),cols(25,4),mode,itry,ntry
+c Tax by the printed tables, and whether a low income table is used.
+      logical lowrow,rows
+      common/arprint/printed,lowrow,rows
+      logical, save :: baserow(2,0:2)=.false.
+      double precision, save :: basetax(2,0:2)=0d0,basepr(2,0:2)=0d0
 c Gross income, for the low income table of 2003-06 in artax77.
       common/arincc/arinc
 c .true.   forage65 special credit
@@ -65,21 +72,41 @@ c S corporation income from 1987 on. Option 86 supplies the total.
 c No giveup trial is needed here. The spec65 one has no age test.
 c It gives up the exemption, and under 65 its credit is zero.
          call penalloc(dd,dd(20)+dd(72),55,pent,pens)
+         prtax=1d20
          if(min(pent,pens).gt.0d0) then
             call artax21(dd,c,one,law,.false.,1)
+            prtax=min(prtax,printed)
             call artax21(dd,c,two,law,.false.,2)
+            prtax=min(prtax,printed)
             if(two.lt.one) lone=2
          endif
        if(extnd(30).eq.104) write(*,*)'spec65 false'
          call artax21(dd,c,statax,law,.false.,0)
+         prtax=min(prtax,printed)
        if(extnd(30).eq.104) write(*,*)'spec65 true'
          call artax21(dd,c,statcrd,law,.true.,0)
+         prtax=min(prtax,printed)
          if(min(one,two).lt.min(statcrd,statax)-1d-7) then
             call artax21(dd,c,statax,law,.false.,lone)
          elseif(statax.lt.statcrd) then
             call artax21(dd,c,statax,law,.false.,0)
          else 
             call artax21(dd,c,statax,law,.true.,0)
+         endif
+c The default smooths the regular tax, but not the low income
+c tables. If the marginal pass goes from one to the other, take the
+c change from the printed amounts of both. rows is false where no
+c printed row applies. tcalc has two trials, and arcalc two runs.
+         if(rows) then
+            k=1
+            if(d(4).eq.-1d0) k=2
+            if(fdiff.eq.0d0) then
+               baserow(k,mode)=lowrow
+               basetax(k,mode)=statax
+               basepr(k,mode)=prtax
+            elseif(lowrow.neqv.baserow(k,mode)) then
+               statax=basetax(k,mode)+prtax-basepr(k,mode)
+            endif
          endif
       endif
       if(exempt) then
@@ -527,7 +554,8 @@ c https://www.arkansasonline.com/news/2021/jun/22/arkansas-individual-income-tax
       implicit double precision(a-h,o-z)
       parameter(last=2025)
       logical spec65,in,relief,isexe,agevars,depvars,ispuf,usetab
-      logical uisplit,halves,later
+      logical uisplit,halves,later,lowrow,rows
+      common/arprint/printed,lowrow,rows
       common/uisplitc/uisplit
       common/xcom/x(55)
       common/comexe/isexe,agevars,depvars,ispuf
@@ -741,7 +769,8 @@ c The low table uses AGI. Only the regular table uses the
 c selected deduction. State inputs have been restored by nlaw.
       tol=0d0
       taxtol=0d0
-      if(usetab.or.relief.or.(d(105).gt.0.and.law.ge.2022)) then
+      if(usetab.or.relief.or..not.later.or.
+     &   (d(105).gt.0.and.law.ge.2022)) then
          scale=abs(d(85))+abs(d(86))+abs(div)+abs(d(14))
      &        +abs(d(23))+abs(d(17)-d(216))+abs(d(216))
      &        +abs(d(19))+abs(d(21))+abs(d(26))+abs(d(124))
@@ -808,8 +837,10 @@ c The low income table is closed to users of the $6,000 exemption.
       else
 c Income from all sources must fall within the table, taxed or
 c not (Ark. Code 26-51-301(g)). That includes transfers, such as
-c workers' compensation. Look it up to find the end.
-         total=agi+d(91)+d(26)+d(124)+d(62)+c(14)+max(0d0,d(41))
+c workers' compensation, but not in projected years, which keep the
+c older estimate. Look it up to find the end.
+         total=agi+d(91)+d(26)+d(124)+d(62)+c(14)
+         if(.not.later) total=total+max(0d0,d(41))
          if(law.eq.2021) total=total+d(82)
          if(c(6).gt.0) total=total+max(0d0,d(68)+d(70)-capgn)
          call taxlow(total,d,law,tltop,tol,bump)
@@ -902,7 +933,28 @@ c d(205) and d(206) are the ages. The credit is the other spouse's.
 c With a low income table line 27 is zero, so net income (line 28) is
 c AGI, and both income credits go by that. Compare the two ways after
 c these credits. The other credits are the same for both.
+      lowrow=.false.
+      rows=.not.usetab.and..not.later
+      printed=1d20
+      if(rows) then
+c The smallest tax by the printed tables, before the other credits.
+         printed=artable(tab(:,:,law),n,law,basej,taxtol)-fcrdj
+     &      -m*atcqif(taxinc,basej,law,.true.)
+         if(taxcmb.lt.1d10) printed=min(printed,
+     &      artable(tab(:,:,law),n,law,baseh,taxtol)-fcrdh
+     &      +artable(tab(:,:,law),n,law,basew,taxtol)-fcrdw
+     &      -atcqif(taxinh,baseh,law,.true.)
+     &      -atcqif(taxinw,basew,law,.true.))
+      endif
+      if(tlitt.lt.1d10.and..not.later.and.d(2).ne.6) then
+         flow=0d0
+         if(relief) flow=arrelief(agi-bump,m,law,taxtol)
+         alow=m*atcqif(agi,agi-bump,law,.true.)
+         printed=min(printed,tlitt-flow-alow)
+      endif
+      printed=max(0d0,printed-credit)
       if(taxbc.lt.taxreg.and..not.later) then
+         lowrow=.true.
          flow=0d0
          if(relief) flow=arrelief(agi-bump,m,law,taxtol)
          alow=m*atcqif(agi,agi-bump,law,.true.)
@@ -911,6 +963,7 @@ c these credits. The other credits are the same for both.
             atcqi=alow
          else
             taxbc=taxreg
+            lowrow=.false.
          endif
       endif
       taxbc1=taxbc-credit-atcqi-fcrdj
@@ -919,6 +972,7 @@ c these credits. The other credits are the same for both.
 c Print the columns the couple uses, also when credits cover them,
 c with the higher column's bracket rate, as pickrt does.
       if(taxcmb1.le.taxbc1) then
+         lowrow=.false.
          rt=max(rth,rtw)
          taxbc=taxcmb
          credit=credit+atcqih+atcqiw+fcrdh+fcrdw

@@ -2,7 +2,7 @@
 
 
 
-      subroutine nmtax77(d,c,statax,law,modagi,total,care)
+      subroutine nmtax77(d,c,statax,law,modagi,total)
 c Problem in 2022 for 10000 wages one dep, low income credit is off $40
 c cgded from20mar2024 guessed at exlow,eicr,chlim
       implicit double precision (A-H,O-Z)
@@ -758,7 +758,7 @@ c NM cdcc: child day care credit only since 1981
       exp=0.
       chcr=0.
       if(law.ge.1981) then
-         if(care.le.chlim(law)+64d0*spacing(chlim(law))) then
+         if(total.le.chlim(law)+64d0*spacing(chlim(law))) then
 c nlaw restores expenses omitted by option 49 before state tax.
             if(nmworks(d).and.int(extnd(49)).ne.64) then
                child = min(nmcare(d),4)
@@ -911,7 +911,9 @@ c Keep TAXSIM's continuous interpolation in default mode.
       common/comexe/isexe,agevars,depvars,ispuf
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
-c PIT-RC modified gross income, NMSA 7-2-2(L). Include alimony
+c PIT-RC modified gross income, NMSA 7-2-2(L): "undiminished by
+c losses". The Bureau of Revenue used the same words in February
+c 1976, so take it for every year. Include alimony
 c received, ignoring negative adjustments. The federal calculation
 c restores d(21) after applying option 49.
       modagi=d(11)+d(91)+d(82)
@@ -923,22 +925,14 @@ c restores d(21) after applying option 49.
 c PIT-RC line 8: a loss counts as zero. It offsets no profit of
 c another business, no rent and no other income. Slot 17 holds
 c both spouses, 216 the spouse alone.
-      care=modagi+max(0d0,d(17)-d(216))+max(0d0,d(216))
+      modagi=modagi+max(0d0,d(17)-d(216))+max(0d0,d(216))
      &+max(0d0,d(79))
-c That definition dates from 1986 (ch. 20 s. 26). Until an older
-c text is found, the 1977-85 rebates keep the netted income.
-      if(law.ge.1986) then
-         modagi=care
-      else
-         modagi=modagi+max(0d0,d(17))+d(79)
-      endif
 c Sections 7-2-18 and 7-2-18.1 include the ceiling. Remove the
 c CSV dividend marker for these comparisons. Keep the existing
 c offsets for the interpolated rebate tables.
       total=modagi-merge(0d0,.001d0,ispuf)
-      care=care-merge(0d0,.001d0,ispuf)
       if(law.le.2021) then
-         call nmtax77(d,c,statax,law,modagi,total,care)
+         call nmtax77(d,c,statax,law,modagi,total)
       else
          call nmtax22(d,c,statax,law,modagi,total)
       endif

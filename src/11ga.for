@@ -84,14 +84,14 @@ c for years 1982-1986 (inclusive) Georgia used 1981 federal law
 c IT-511 retirement worksheet, lines 15-17. Before 2012 one
 c cap applies at every age from 62. O.C.G.A. 48-7-27(a)(5)(A).
       if(law.ge.1989) then
-         call ga_retirement(d,c,agi,law,1d0,4000d0,
-     &                      x5t,x5s,x14t,x14s)
          rtmaxt=rtmax(law)
          rtmaxs=rtmax(law)
          if(law.ge.2012) then
             if(d(205).lt.65) rtmaxt=35000d0
             if(d(206).lt.65) rtmaxs=35000d0
          endif
+         call ga_retirement(d,c,agi,law,1d0,4000d0,rtmaxt,rtmaxs,
+     &                      x5t,x5s,x14t,x14s)
          rtexc=min(x5t+x14t,rtmaxt)+min(x5s+x14s,rtmaxs)
          agi=agi-rtexc
       endif
@@ -235,7 +235,7 @@ c Low-Income Credit does not exist 1987-1991
       end                                                                       
 
       subroutine ga_retirement(input,c,agi,law,flate,rtmxern,
-     &                         x5t,x5s,x14t,x14s)
+     &                         capt,caps,x5t,x5s,x14t,x14s)
 c IT-511 retirement income exclusion worksheet, lines 1-14.
       implicit double precision(a-h,o-z)
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
@@ -272,7 +272,8 @@ c Floor the sum only on line 14. Schedule E c(8) already reflects
 c Form 8582, but Form 461 line 16 is a separate AGI adjustment.
 c Lines 8 and 10 are alimony and other income: count positive
 c nonprop. A negative one can be an adjustment, not a loss.
-      shared=d(12)+d(14)+d(23)+c(6)+c(8)+max(0d0,d(21))
+      other=max(0d0,d(21))
+      shared=d(12)+d(14)+d(23)+c(6)+c(8)
 c IT-511 Schedule 1 retains section 461(l) before CARES.
 c The low-income credit still uses federal AGI.
       excess=c(226)
@@ -299,7 +300,11 @@ c when option 86 replaces the individual Schedule E amounts.
       endif
 c Split unallocated investments only on joint returns. A dependent
 c filing a return owns the full amount even though d(7) is zero.
-      if(d(2).eq.2) shared=shared/2d0
+      if(d(2).eq.2) then
+         shared=shared/2d0
+      else
+         shared=shared+other
+      endif
       call penalloc(d,d(20)+d(72),62,pent,pens)
       x5t=0d0
       x5s=0d0
@@ -315,7 +320,26 @@ c TAXSIM has no disability input, so only age can qualify a filer.
          x5s=max(0d0,min(earneds,rtmxern))
          x14s=max(0d0,pens+shared)
       endif
+c The input doesn't say whose nonprop it is on a joint return, and
+c alimony or a prize belongs to one spouse. Exclude half for each,
+c but no more for either than the one with less room could exclude
+c if all of it were theirs, so nothing if one is under 62. Then the
+c exclusion is never further off than none, whoever owns it.
+      if(d(2).eq.2.and.min(d(205),d(206)).ge.62.and.other.gt.0d0)
+     &   then
+         room=min(garoom(other,pent+shared,x5t,capt),
+     &            garoom(other,pens+shared,x5s,caps))
+         x14t=x14t+min(room,garoom(other/2d0,pent+shared,x5t,capt))
+         x14s=x14s+min(room,garoom(other/2d0,pens+shared,x5s,caps))
+      endif
       return
+      end
+
+c What x more on line 14 adds to one spouse's exclusion.
+      double precision function garoom(x,base,earned,cap)
+      implicit double precision(a-h,o-z)
+      garoom=min(cap,earned+max(0d0,base+x))
+     &      -min(cap,earned+max(0d0,base))
       end
 
       subroutine gatax(d,c,statax,law,lawyr,flate)
@@ -361,14 +385,14 @@ c AGI
       agi=c(2)                                                             
 c IT-511 raised the earned portion to $5,000 in 2024.
       rtmxern=rtmxerna(law)
-      call ga_retirement(d,c,agi,law,flate,rtmxern,
-     &                   x5t,x5s,x14t,x14s)
-      x15t=x5t+x14t
-      x15s=x5s+x14s
       x16t=35000d0
       x16s=35000d0
       if(d(205).ge.65) x16t=65000d0
       if(d(206).ge.65) x16s=65000d0
+      call ga_retirement(d,c,agi,law,flate,rtmxern,x16t,x16s,
+     &                   x5t,x5s,x14t,x14s)
+      x15t=x5t+x14t
+      x15s=x5s+x14s
       x17t=min(x15t,x16t)
       x17s=min(x15s,x16s)
       rtexc=x17t+x17s

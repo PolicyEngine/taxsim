@@ -100,7 +100,10 @@ c trial ended up itemizing fewer expenses (#472).
             f24=f(24)
             f26=f(26)
             best=cost
-            paid=min(cap,s(13))
+c Line 16 is in whole dollars on the form (option 88).
+            tax16=s(13)
+            if(int(extnd(88)).gt.0) tax16=wdollar(tax16,q)
+            paid=min(cap,tax16)
 c The later acts admit claimed dependents who earned income.
             if(d(105).gt.0d0.and.f(205).le.0d0) paid=0d0
          enddo

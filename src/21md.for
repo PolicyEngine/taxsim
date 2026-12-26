@@ -488,8 +488,26 @@ c and its marginal pass agree. Amounts are in the state year's dollars.
       gains=d(70)
       if(mtr.eq.70) gains=gains-fdiff/flate
       if(int(extnd(49)).eq.70) gains=0d0
+      prefs=max(0d0,d(81))+max(0d0,d(164))
+      if(mtr.eq.81.or.mtr.eq.164) prefs=prefs-fdiff/flate
       mdpref=int(d(101)).le.1982.and.(gains.gt..005d0/flate.or.
-     &   d(81).gt.0d0.or.d(164).gt.0d0)
+     &   prefs.gt.1d-6)
+      end
+
+c Are the deductions other than state tax more than the zero bracket
+c amount? At the edge a marginal pass follows its base run.
+      logical function mditem(other,zba)
+      implicit none
+      double precision other,zba,fdiff
+      integer mtr
+      logical, save :: base=.false.
+      common/mtrstep/fdiff,mtr
+      mditem=other.gt.zba+1d-6
+      if(fdiff.eq.0d0) then
+         base=mditem
+      elseif(abs(other-zba).le..05d0) then
+         mditem=base
+      endif
       end
 
       subroutine mdtax77(d,c,statax,law)
@@ -515,7 +533,7 @@ c no source for 2024 stdm,pex just guessed
       double precision mdcare
       integer sep                                                               
       common/uisplitc/uisplit
-      logical mdpref
+      logical mdpref,mditem,over
       logical in,uisplit,dep502
       namelist/md21/credno,eldcr,ptcr,earncr,eicno,eicref,
      & credref,refcr,chref,credit,chcr,rebate
@@ -831,24 +849,23 @@ c Keep the old treatment of omitted state tax and early dependent
 c preference items. Option 79 can separate the two law years.
 c Keep it too where itemizing could raise the federal minimum tax,
 c because the federal return is already done here.
+c Keep it, too, where only state tax puts Schedule A above the zero
+c bracket amount: that turns on the tax paid in the year, which the
+c input doesn't have.
+      dmill=0d0
+      other=c(30)-d(50)
+      over=mditem(other,c(3))
       if(in(law,1977,1986).and.in(int(d(101)),1977,1986)
-     &   .and.c(26).eq.0d0.and.c(29).eq.0d0.and.c(30).gt.c(3)
+     &   .and.c(26).eq.0d0.and.c(29).eq.0d0.and.over
      &   .and.int(extnd(51)).ne.1.and.int(extnd(49)).ne.50
      &   .and.(d(105).eq.0d0.or.d(101).ge.1982d0)
-     &   .and..not.mdpref(d)) then
-c Remove the previous pass's tax. Only the tax left after
-c itemizing can put Schedule A above the zero bracket amount.
-         other=c(30)-d(50)
-         trial=max(0d0,agi-other-exemp)
-         call look(tab,trial,4,n,trialtax,1d0,0d0,rt,d)
-         scale=abs(c(30))+abs(d(50))+abs(trialtax)
-         if(centmd(other+trialtax,scale).gt.c(3)
-     &      .and.other.gt.stded) then
-            xitded=other
-            deduc=other
-         endif
+     &   .and..not.mdpref(d).and.other.gt.stded) then
+         xitded=other
+         deduc=other
+c Leave out the .001 that the CSV driver adds to dividends.
+         dmill=eicdiv()/stflate(d)
       endif
-      taxinc = max(0.0d0,agi-deduc-exemp)
+      taxinc = max(0.0d0,agi-deduc-exemp-dmill)
 c Tax calculation
       if(law.le.1991) then                                                      
           call look(tab,taxinc,4,n,statax,1.0d0,0.0d0,rt,d)                  

@@ -3323,6 +3323,19 @@ def check_deduction_passes(exe):
             raise ValueError(f"Unexpected federal tax for:\n{batch}{lines[-1]}")
 
 
+def check_rows_after_others(exe):
+    # A return pays the same whatever family stands before it in the file.
+    text = (TESTS / "cases/kentucky-children-from-earlier-household.csv").read_text()
+    header, *lines = [x for x in text.splitlines() if not x.startswith("#")]
+    for order in (lines, lines[::-1]):
+        batch = "\n".join([header, *order]) + "\n"
+        for line, together in zip(order, run_csv(exe, batch).values()):
+            alone, = run_csv(exe, f"{header}\n{line}\n").values()
+            if together != alone:
+                raise ValueError(f"After other rows this return changes:\n{header}\n{line}\n"
+                                 f"Alone {alone}\nafter others {together}")
+
+
 def check_deduction_limit(exe):
     # Force Oklahoma's naive election (51=3). Repeat the ID around a
     # fixed run to check that warnings are once per record, not per ID.
@@ -3625,6 +3638,7 @@ TAX_CHECKS = (check_credit_counts, check_eitc, check_eitc_limits,
               check_maximum_tax, check_maximum_tax_limits,
               check_maximum_tax_rates, check_wage_rate_reports,
               check_forced_standard, check_deduction_passes, check_deduction_limit,
+              check_rows_after_others,
               check_mn_m1m, check_ny_itemized, check_cash_gift_ceiling, check_actc_rates,
               check_1976_credit_rates, check_gift_limit_rates, check_rebate_rates,
               check_elderly_thresholds, check_1983_86_brackets,

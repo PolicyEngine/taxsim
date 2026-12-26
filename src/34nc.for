@@ -16,6 +16,8 @@ c other values unchanged
       implicit double precision (A-H,O-Z)                                       
       parameter(last=2025,las=1)
       logical isexe,agevars,depvars,ispuf
+      common/fedctc/ctcred
+      save /fedctc/
       common/comexe/isexe,agevars,depvars,ispuf
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
      &earncr,credit,rt,taxbc,rebate,solcrd,ctc,gcred,amt,fedtax,
@@ -683,6 +685,12 @@ c is unknown. S.L. 2003-284 switched to the federal CTC.
           else if(fedagi-chhigh(ind).le.tol) then
              chld=nfedctc(d)*ctc95(law)
           endif
+        endif
+c S.L. 2003-284 requires a federal credit after phaseout,
+c before the tax limit. Option 79 can shift the state year.
+c No federal CTC before 1998, and 2021 uses chcr1 instead.
+        if(law.ge.2003.and.d(101).ge.1998.and.d(101).ne.2021) then
+           if(ctcred.le.0d0) chld=0d0
         endif
 c The child tax credit is nonrefundable.
         chld=min(statax,chld)

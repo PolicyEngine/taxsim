@@ -293,16 +293,20 @@ c 44-30-2(a)(1)(v): 1993 schedules by federal income tax liability
           taxinc = c(29)                                                   
         else
           if(mst.eq.1) then                                                     
-             stded = stnds(law) + (d(9)+d(10))*olds(law)                  
+             stded = stnds(law)
+c RI-1040 Schedule B limits only the basic deduction.
+             if(d(105).gt.0d0) then
+                extra=250d0
+                if(law.ge.2006) extra=300d0
+                stded=min(stded,max(stndd(law),c(37)+extra))
+             endif
+             stded=stded+(d(9)+d(10))*olds(law)
           elseif(mst.eq.4.or.mst.eq.7) then                                     
              stded = stndh(law) + (d(9)+d(10))*olds(law)                  
           elseif(sep.eq.2) then
              stded = stndsep(law) + (d(9)+d(10))*oldm(law)
           else                                                                  
              stded = stndm(law) + (d(9)+d(10))*oldm(law)                  
-          endif                                                                 
-          if(d(105).gt.0.0d0) then                                           
-              stded=min(stded,max(stndd(law),c(37)+250.))                  
           endif                                                                 
           xitded = max(0.d0,c(30)-c(34))                              
           if(c(26).eq.0d0.and.mst.ne.2.and.sep.eq.1) xitded=0d0

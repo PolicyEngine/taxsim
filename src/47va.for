@@ -610,8 +610,7 @@ c exemptions for age and blindness (called from vapick).
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       common/xcom/x(55)
-      common/uisplitc/uisplit
-      logical in,limited,itemize,uisplit,ageclaim,waive
+      logical in,limited,itemize,ageclaim,waive
       dimension d(255),c(255),u(255)
       double precision tab(2,4),most(1977:last)
 c most(law) has to be updated every year                                        
@@ -1025,8 +1024,7 @@ c Virginia restored the deduction to income in 1990-93.
 c 23 VAC 10-110-170 B 2. AGI splits taxable UI equally.
 c Move half the difference to put it in the recipients' columns.
 c c(78) is zero for fully excluded UI, including option 49=82.
-            if((ageclaim.or.law.eq.1989).and.
-     &         c(78).gt.0d0.and.d(82).gt.0d0) then
+            if(c(78).gt.0d0.and.d(82).gt.0d0) then
                uidiff=d(180)-x(35)
                if(iyear.eq.2009.or.iyear.eq.2020) then
 c Split the unassigned gross benefits before applying IRC 85
@@ -1097,13 +1095,6 @@ c Separate computations on one return (58.1-324 C 3-5).
 c Keep personal and age exemptions with each spouse. With credits
 c for age, share deductions by income and give the dependents to
 c the primary filer.
-            if(.not.ageclaim) then
-c 23 VAC 10-110-170 B 2. Keep taxable UI with the recipient.
-               if(c(78).gt.0d0.and.d(82).gt.0d0.and.uisplit) then
-                  uidiff=(2d0*d(180)-d(82))*(c(78)/d(82))
-                  agiw=agiw+.5d0*max(-c(78),min(c(78),uidiff))
-               endif
-            endif
             agih=total-agiw
 c 1998 Form 760 line 31(c). Keep each age deduction in its column.
             dedw=deduc*twn(agiw/total,0d0,1d0)

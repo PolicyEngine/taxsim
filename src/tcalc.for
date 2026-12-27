@@ -128,6 +128,16 @@ c Option 49=4 would clear the mark. The first run has left out d(4).
 c Option 4 keeps the preliminary income tax. Recompute payroll
 c on each pass so the wage or SE increment reaches the FICA rate.
       if(i51.eq.4) call sstax(d,c,lawyr)
+c Report Alabama Schedule A for these gifts even on the first
+c pass. Leave federal results alone and state tax off in mode 4.
+      if(i51.eq.4.and.abs(d(6)).eq.1d0.and.in(lawyr,1982,1986)
+     &   .and.in(lawst,1982,1986).and.any(d(58:60).gt.0d0)) then
+         citm=c
+         call statax(d,lawst,citm)
+         stitm=st
+         st=0d0
+         st(6)=stitm(6)
+      endif
 
 c Oregon paid its refunds of 1978-2006 tax apart from the return.
 c Take them off after every election and pass, so they change

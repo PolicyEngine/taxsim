@@ -530,10 +530,13 @@ c option 49 can have left out.
 c Are the deductions other than state tax more than the zero bracket
 c amount? A marginal pass follows its base run: whether the step
 c decides it turns on state tax paid, which isn't known. tcalc
-c makes an itemized trial, d(4) = -1, and a standard one.
-      logical function mditem(d,other,zba)
+c makes an itemized trial, d(4) = -1, and a standard one. From 1982
+c that pass can lose the gifts if the federal return falls back to
+c the standard deduction. gift is what it lost: put it back.
+      logical function mditem(d,other,zba,gift)
       implicit none
-      double precision d(255),other,zba,fdiff,wcent
+      double precision d(255),other,zba,fdiff,wcent,gift
+      double precision, save :: items(2)=0d0
       integer mtr,k
       logical, save :: base(2)=.false.
       common/mtrstep/fdiff,mtr
@@ -543,8 +546,11 @@ c Schedule A and the zero bracket amount are in cents.
       mditem=wcent(other,d).gt.wcent(zba,d)+1d-6
       if(fdiff.eq.0d0) then
          base(k)=mditem
+         items(k)=other
       else
          mditem=base(k)
+         if(mditem.and.abs(other+gift-items(k)).lt.
+     &      abs(other-items(k))) other=other+gift
       endif
       end
 
@@ -898,7 +904,7 @@ c bracket amount: that turns on the tax paid in the year, which the
 c input doesn't have.
       dmill=0d0
       other=c(30)-d(50)
-      over=mditem(d,other,c(3))
+      over=mditem(d,other,c(3),c(231))
       if(in(law,1977,1986).and.in(int(d(101)),1977,1986)
      &   .and.c(26).eq.0d0.and.c(29).eq.0d0.and.over
      &   .and.int(extnd(51)).ne.1.and.int(extnd(49)).ne.50

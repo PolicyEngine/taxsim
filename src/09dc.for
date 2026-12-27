@@ -804,7 +804,8 @@ c D.C. has announced the limits for 2026.
          prior=taxinc-divoff.le.elc(2)+childtol(d,c,law,.false.,
      &      deduc+added)
          if(int(d(3)).eq.2) prior=taxinc.lt.elc(2)
-         if(oldyear.or.int(d(3)).eq.2) then
+c For 2026 go on: the separate limit has to hold without the loss.
+         if(lawf.ne.2026) then
             dcelc=prior
             return
          endif

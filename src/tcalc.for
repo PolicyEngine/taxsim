@@ -10,6 +10,7 @@
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       common/specitemc/specitem
       common/data51/d51
+      common/saltsales/sadded
       common/msoption/saved49
       common/idearly/earlyitems
       logical specitem,preferstd,in,ndgift,ndlong
@@ -31,6 +32,7 @@ c nlaw has refreshed c even when no state calculation runs.
 
 c A probe can enter a trial skipped by this return's base pass.
       if(fdiff.eq.0d0) resid=0d0
+      sadded=0d0
       if(fdiff.eq.0d0) melect0=0
       i51=int(extnd(51))
       d51=d(51)
@@ -71,6 +73,7 @@ c try compulsory itemize
          call tcalc2(ds,lawyr,paid)
          citm=c
          stitm=st
+         saditm=sadded
          taxitm=citm(1)+citm(74)
 c North Dakota, 1987 to 1999: only the itemized trial gets the credit
 c for gifts to schools, and few gifts are that. So a gift must not
@@ -141,6 +144,8 @@ c If only the credit jumps, use the trial that won without it.
          else
            c=citm
            st=stitm
+c The standard trial had no property taxes under the limit.
+           sadded=saditm
          endif
       endif
 
@@ -224,6 +229,18 @@ c neither the choice of deductions nor the state tax deducted.
      &   c(74)=c(74)-st(14)
 
       extnd(49)=saved49
+c Preserve the federal election near the standard deduction.
+c Once chosen, apply G.S. 105-134.6 to that return. Option 49
+c omitted item 50 whichever tax won the income/sales election.
+c Keep the federal itemized amount after its limits.
+      if(abs(d(6)).eq.34.and.in(lawyr+int(extnd(79)),2003,2013)
+     &   .and.int(saved49).eq.50.and.c(26).gt.0d0.and.i51.ne.4) then
+         ds=d
+         ds(50)=0d0
+c From 2018 law87 still deducts the sales tax without item 50.
+         if(lawyr.ge.2018) ds(50)=sadded
+         call statax(ds,lawyr+int(extnd(79)),c)
+      endif
 c Schedule A limits apply only to the itemized deduction taken.
       if(c(26).eq.0) c(34)=0d0
 c Minnesota reconstructed the same Schedule A without the

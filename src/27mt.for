@@ -484,13 +484,15 @@ c and federal AGI by column as in splitagi.
 c Each spouse has the federal exclusion for 2009 or 2020.
             exh=0d0
             exw=0d0
-            if(uisplit.and.d(82)-c(78).ge..005d0) then
+            if(uisplit.and.d(82)-c(78).ge..005d0.and.
+     &         d(101).ge.1990) then
                uimax=merge(2400d0,10200d0,int(d(101)).eq.2009)
                exh=min(uimax,d(82)-d(180))
                exw=min(uimax,d(180))
             endif
             if(law.ge.1991) then
-               call splitagi(c(2),exh,exw,d,c,fagih,fagiw)
+               call uiowned(d,c,vui)
+               call splitagi(c(2),exh,exw,vui,c,fagih,fagiw)
                exh=max(0d0,min(retcap,penh)-2d0*max(0d0,fagih-retagi))
                exw=max(0d0,min(retcap,penw)-2d0*max(0d0,fagiw-retagi))
             else

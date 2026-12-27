@@ -789,6 +789,8 @@ c  with a Modified AGI of $16k or less
      &   total.le.16000d0+64d0*spacing(16000d0)) then
        base=modagi
        if(int(extnd(88)).gt.0.and..not.older) base=total
+c An income that rounds to 16000 is still in the last band.
+       base=min(base,16000d0)
        pmax=tablki(proptb,17,base-.0015d0,d)
 c PIT-RC, Section III uses tax billed on the principal residence.
        ptax=d51+.06*d(160)
@@ -1358,6 +1360,8 @@ c  with a Modified AGI of $16k or less
      &   total.le.16000d0+64d0*spacing(16000d0)) then
          base=modagi
        if(int(extnd(88)).gt.0.and..not.older) base=total
+c An income that rounds to 16000 is still in the last band.
+         base=min(base,16000d0)
        pmax=tablki(proptb,17,base-.0015d0,d)
 c PIT-RC, Section III uses tax billed on the principal residence.
          ptax=d51+.06*d(160)

@@ -8,5 +8,5 @@ taxsimid,year,state,mstat,page,sage,psemp,ssemp,swages,pensions,intrec,ltcg,idtl
 4,1989,49,2,60,70,50000,0,0,0,0,3124.80,2
 # At 54 the older spouse gets the whole pension.
 5,1989,49,2,54,70,50000,0,0,3124.80,0,0,2
-# The senior has the profit: the older split gave the senior less income, so the repair applies. 47,000 - 6,500 - 4,000 = 36,500.
+# The senior has the profit. The older split gives the senior 6,304.70 of income. That is right if about 305 of the interest is the senior's, so it stays.
 6,1989,49,2,70,60,6000,0,40000,0,1000,0,2

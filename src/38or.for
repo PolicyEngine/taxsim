@@ -849,24 +849,26 @@ c larger share, so that credit stays as it was until age1 is there.
             base=d(item)
             if(mtr.eq.item.or.(item.eq.11.and.
      &         (mtr.eq.85.or.mtr.eq.86))) base=base-fdiff/stflate(d)
-            orkeep=abs(base).gt..0015d0/stflate(d)
+            orkeep=abs(base).gt..005d0/stflate(d)
          endif
       enddo
       end
 
-c The marginal cent that option 49 keeps out of the federal income.
-c The care credit's band counts it. The first cents of Social
-c Security aren't income.
-      double precision function orstep(d)
+c The cents that option 49 leaves out of federal income where orkeep
+c is false: up to half a cent of the item and what mtr adds to it.
+c The care credit's band counts them. The first cents of Social
+c Security, and of unemployment pay in 2020, aren't income.
+      double precision function orcents(d)
       implicit double precision(a-h,o-z)
       dimension d(255)
       common /psubr/ dummy(13),extnd(0:100)
-      common/mtrstep/fdiff,mtr
-      orstep=0d0
-      item=mtr
-      if(mtr.eq.85.or.mtr.eq.86) item=11
-      if(item.ne.91.and.item.eq.int(extnd(49)))
-     &   orstep=fdiff/stflate(d)
+      orcents=0d0
+      i=int(extnd(49))
+      if(.not.any(i.eq.[11,12,14,17,20,21,68,70,72,79,82,211,212,213,
+     &   214,215])) return
+      if(i.eq.82.and.int(d(101)).eq.2020) return
+      orcents=d(i)
+      if(i.eq.12) orcents=max(0d0,d(i)-.001d0/stflate(d))
       end
 
 c ORS 316.085(5). From 2013 only federal AGI above the limit
@@ -1208,7 +1210,7 @@ c The care bands are in whole dollars and include their upper ends.
             agip=wcent(agip,d)-.003d0
          else
 c An income under half a dollar stays in the first band.
-            agip=agip+orstep(d)
+            agip=agip+orcents(d)
             cents=wcent(agip,d)
             agip=wdollar(agip,d)-.003d0
             if(cents.gt.0d0) agip=max(agip,.001d0)

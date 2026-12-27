@@ -457,6 +457,9 @@ c the deduction, which line f lets the couple share as they like.
             if(d(205).ge.65d0) ownh=2d0*amnt
             if(d(206).ge.65d0) ownw=2d0*amnt
          endif
+c Before 1990 the federal return left out part of the pay.
+         if(law.le.2020.and.law.ne.2004.and.law.ne.2007)
+     &      call uiowned(d,c,v)
          call splitagi(agi+v(82)-c(78),pui,sui,v,cc,agih,agiw)
 c         agih=agih-xa(35)
 c         agiw=agiw-xa(36)

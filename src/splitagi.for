@@ -59,9 +59,9 @@ c assignable income tinc,sinc
 c West Virginia takes up to $8,000 of a spouse's own income off at 65.
 c If the couple shares interest, dividends, gains or a pension, the
 c input doesn't say whose it is. The older split can then be nearer:
-c if it moves less than they share, the shared income can be all one
-c spouse's. So it stays for them. uimove is what the unemployment pay
-c that federal income leaves out moved in the older split.
+c if one spouse owns all of what they share. So it stays for them.
+c uimove is what the unemployment pay that federal income leaves out
+c moved in the older split.
           if(abs(d(6)).eq.49d0.and.d(101).lt.1990.and.
      &       .not.uiopen(d)) then
              shift=.25d0*(c(210)-c(209))+uimove
@@ -69,11 +69,14 @@ c that federal income leaves out moved in the older split.
              sens=d(206).ge.65
              share=2d0*abs(cinc)
              if(d(205).ge.55.eqv.d(206).ge.55) share=share+abs(pension)
-             older=share.gt..01d0+abs(fdiff).and.
-     &         abs(shift).lt.share.and.
-     &         ((senh.and.shift.gt.0d0.and.agit.lt.8000d0).or.
-     &         (sens.and.shift.lt.0d0.and.agis.lt.8000d0).or.
-     &         (senh.and.shift.lt.0d0).or.(sens.and.shift.gt.0d0))
+             older=.false.
+             if(share.gt..01d0+abs(fdiff)) then
+                do i=-1,1,2
+                   own=wvsenior(.5d0*i*share)
+                   older=older.or.abs(own-wvsenior(shift)).lt.
+     &               abs(own-wvsenior(0d0))-1d-6
+                enddo
+             endif
 c The marginal pass follows the return itself.
              if(fdiff.eq.0d0) older0=older
              older=older0
@@ -100,6 +103,16 @@ c The marginal pass follows the return itself.
           agis=0d0
       endif
       return
+
+      contains
+
+c What comes off for spouses of 65 if x more is the first spouse's.
+      double precision function wvsenior(x)
+      double precision x
+      wvsenior=0d0
+      if(senh) wvsenior=min(8000d0,max(0d0,agit+x))
+      if(sens) wvsenior=wvsenior+min(8000d0,max(0d0,agis-x))
+      end function
       end
 
 c d as v, with the unemployment pay that federal income has. Before

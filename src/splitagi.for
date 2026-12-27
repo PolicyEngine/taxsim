@@ -9,6 +9,7 @@ c agi is what agi[ts] should sum to before exclusion
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       common/uisplitc/uisplit
       logical uisplit,uiopen,older
+      logical, save :: older0=.false.
       common/mtrstep/fdiff,mtr
       if(int(d(2)).eq.2) then
           seih = d(212)+d(211)+d(17)-d(216)
@@ -66,6 +67,9 @@ c where it gives that spouse more income, so it stays for them.
              older=share.gt..01d0+abs(fdiff).and.
      &         ((d(205).ge.65.and.shift.gt.0d0.and.agit.lt.8000d0).or.
      &         (d(206).ge.65.and.shift.lt.0d0.and.agis.lt.8000d0))
+c The marginal pass follows the return itself.
+             if(fdiff.eq.0d0) older0=older
+             older=older0
              if(older) agit=agit+shift
              if(older) agis=agis-shift
           endif

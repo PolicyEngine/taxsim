@@ -21,7 +21,8 @@ c      dimension altmin(1977:1998)
       integer, parameter :: unearned(8)=[14,19,20,22,23,24,72,224]
       integer omit,fedyr
       double precision itemscale,mill,fd(255),newcut,wages,wtol
-      logical payment
+      logical payment,uiopen
+      dimension v(255)
       dimension tab77(2,24)
       dimension tab84(2,17),tab84h(2,18)                                        
       dimension tab87(2,5),tab23(2,5,2023:2024),tab25(2,5,2025:last)                                                      
@@ -259,7 +260,15 @@ c Only pensions included in federal income qualify.
                call wvbenalloc(d,c,agi,ss,65,flate,
      &            agit,agis,ssbent,ssbens)
             else
-               call splitagi(agi,0d0,0d0,d,c,agit,agis)
+c Before 1987 and in 2009 federal income leaves out part of the
+c unemployment pay. Split only what agi has, by what each got.
+               v=d
+               if(d(82).gt.0d0.and.c(78).lt.d(82).and.
+     &            .not.uiopen(d)) then
+                  v(82)=c(78)
+                  v(180)=d(180)*c(78)/d(82)
+               endif
+               call splitagi(agi,0d0,0d0,v,c,agit,agis)
             endif
             ssdedt=0d0
             ssdeds=0d0

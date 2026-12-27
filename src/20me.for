@@ -668,17 +668,19 @@ c with either deduction. Amounts are in the state year's dollars.
       logical mintax
       dimension d(255),c(255)
       common/mtrstep/fdiff,mtr
+c A short-term loss comes off the gains first.
       gains=d(70)
+      gnet=max(0d0,gains+min(0d0,d(68)))
       prefs=d(81)
       free=1d4/flate
       if(d(2).eq.3d0.or.d(2).eq.6d0) free=free/2
       if(iyear.le.1978) then
          extra=max(0d0,min(c(30),max(0d0,c(2)))-.6d0*max(0d0,c(2)))
-         mintax=.5d0*gains+prefs+extra.gt.free
+         mintax=.5d0*gnet+prefs+extra.gt.free
       else
          taxes=d(50)+d(51)+d(52)+d(54)+d(55)
          extra=max(0d0,c(30)-taxes-.6d0*max(0d0,c(2)-taxes))
-         mintax=c(2)-c(30)-c(83)+.6d0*gains+extra.gt.2*free
+         mintax=c(2)-c(30)-c(83)+.6d0*gnet+extra.gt.2*free
       endif
       if(mtr.eq.70.and..not.mintax) gains=gains-fdiff/flate
       if(mtr.eq.81) prefs=prefs-fdiff/flate

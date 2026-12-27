@@ -440,7 +440,6 @@ c child care expense goes under itemized deduction
       endif                                                                     
       xitded=xitded+chexp       
       ided = int(d(4))                                                       
-      if(ided.eq.-2.and.law.eq.1999.and.d(254).eq.0) xitded=0
       deduc=max(stded,xitded)                                                   
 c Tax Calculation                                                               
 c blindness and age exemptions apply to all years                               

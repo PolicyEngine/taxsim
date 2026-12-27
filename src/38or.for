@@ -874,13 +874,19 @@ c limit on capital losses lets them.
       if(i.eq.68.or.i.eq.70) orcents=max(-3000d0,d(68)+d(70))
      &   -max(-3000d0,d(68)+d(70)-d(i))
       if(i.eq.91) then
-c Half of the benefits count above one income, 85% above another.
+c Publication 915: half of what is over one income, up to half of
+c the benefits, and from 1994 85% of what is over another.
+         iyr=int(d(101))
+         flate=stflate(d)
          j=jstat(int(d(2)))
-         over=base+.5d0*d(i)-filing(j,25000.,32000.,25000.,0.)
-         share=0d0
-         if(over.gt.0d0) share=.5d0
-         if(over.gt.filing(j,9000.,12000.,9000.,0.)) share=.85d0
-         orcents=share*d(i)
+         gap=filing(j,9000.,12000.,9000.,0.)/flate
+         over=max(0d0,base+.5d0*d(i)
+     &      -filing(j,25000.,32000.,25000.,0.)/flate)
+         if(iyr.le.1993) gap=max(gap,over)
+         orcents=.5d0*min(over,gap,max(0d0,d(i)))
+         orcents=min(.85d0*max(0d0,d(i)),orcents
+     &      +.85d0*max(0d0,over-gap))
+         if(iyr.le.1983) orcents=0d0
       endif
       end
 

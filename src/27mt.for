@@ -778,7 +778,10 @@ c Laws of Montana 1981, ch. 584, secs. 1(5), 6(3) and 6(4).
      &         +max(0d0,d(214))+max(0d0,d(215))
      &         +max(0d0,d(213))+max(0d0,d(79))+max(0d0,d(21))
      &         +max(0d0,d(68)+d(70))
-           prc1=tablki(tab81,12,hy81,d)
+c Option 88 picks the band by whole dollars, as from 1983.
+           hyform=hy81
+           if(int(extnd(88)).gt.0.and.sep.ne.2) hyform=wdollar(hy81,d)
+           prc1=tablki(tab81,12,hyform,d)
            pcred=min(max(ptax-hy81*prc1,0d0),150d0)
         elseif(law.ge.1983) then                                                
 c Form 2EC has no cents, so option 88 rounds household income to

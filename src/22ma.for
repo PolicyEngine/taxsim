@@ -132,6 +132,8 @@ c marginal run follows the first run.
       total=base+seded+closs
       forms=total-agimill(int(d(101)))/stflate(d)
       do i=1,18
+c A net capital loss adds nothing to total income.
+         if(closs.gt.0d0.and.(item(i).eq.68.or.item(i).eq.70)) cycle
          x=d(item(i))
          if(item(i).eq.17) x=x-d(216)
          forms=forms+wdollar(x,d)-x

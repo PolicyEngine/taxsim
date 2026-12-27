@@ -109,6 +109,8 @@ taxsimid,year,state,mstat,page,sage,depx,age1,age2,pwages,idtl,swages,stcg,mortg
 86,2010,41,3,40,0,1,3,0,60000,2,0,0,0,0,0,0,0,0
 87,2010,41,5,40,0,1,3,0,60000,2,0,0,0,0,0,0,0,0
 88,2010,41,6,40,0,1,3,0,60000,2,0,0,0,0,0,0,0,0
+# With option 88 the tax is one whole-dollar amount for each row of the tax table, by TAXSIM's own schedule. So 69 to 71 (18500 and 18501) owe
+# the same, and the rate is 0.
 # 89-91: each line of the SC1040 is rounded by itself. 39999.49 + 2000.01 - 9350 - 8100 = 24549.50 is 24550, less 2000 of the pension and
 # 4050 for the child is 18500, also with one more cent of wages. 90: a cent less of wages is 24549, and the next cent reaches 18500.
 # 91: 24550 less 2001 of the pension and 4050 is 18499, also with one more cent of wages.

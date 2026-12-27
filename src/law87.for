@@ -31,6 +31,7 @@ c
       common /alm/ almsp,almr1,almr2                                            
 c Real property taxes paid before the itemized inputs are cleared.
       common/data51/d51
+      common/xcom/x(55)
       common/comexe/isexe,agevars,depvars,ispuf
       common /newshr/                                                           
      &tax,agi,zbr,divall,fullcg,  capgn,capded,schede,coeff,retlim,             
@@ -1618,6 +1619,23 @@ c first so the ordinary call sets the federal rate outputs.
       lawst=lawyr+int(extnd(79))
       if(int(extnd(21)).gt.1) lawst=int(extnd(21))
       nfedeic=int(d(225))
+c Before 1991 IRC 32(c) used the dependency exemption. With
+c no relationship field, infer a child through age 24 only
+c with a 15-year gap. Ignore the default spouse age of 40.
+c Leave shared counts and option 49 count probes alone.
+      if(in(lawyr,1987,1990).and.agevars) then
+         iomit=int(extnd(49))
+         if(nfedeic.eq.0.and.d(8).gt.0d0.and.iomit.ne.225
+     &      .and.iomit.ne.203.and.iomit.ne.209) then
+            filerage=d(205)
+            if(mstat.eq.2.and.x(6).gt.0d0)
+     &         filerage=max(filerage,d(206))
+            if(any(d(243:252).ge.19d0.and.d(243:252).lt.25d0
+     &         .and.d(243:252)+15d0.le.filerage)) nfedeic=1
+         endif
+c Input 66 can reach this point as a head of household.
+         if(d(3).eq.2d0) nfedeic=0
+      endif
       oldkids=.false.
       if(lawyr.ge.2009.and.lawst.eq.2009.and.agevars.and.
      &   int(extnd(49)).ne.225.and.int(extnd(49)).ne.203) then
@@ -1633,6 +1651,7 @@ c first so the ordinary call sets the federal rate outputs.
      &              .false.,.true.,.true.)
       eicme=earncr
       call eicage(lawyr,d,eicf)
+      if(in(lawyr,1987,1990).and.nfedeic.gt.0) eicf=1d0
       earncr=earncr*eicf
 c Only childless filers need eicage. A larger count above
 c always includes at least one qualifying child.

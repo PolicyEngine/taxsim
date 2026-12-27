@@ -1917,7 +1917,7 @@ c keep no more than the children's own part after the phaseout,
 c worked out as on the federal return.
          kyr = int(d(101))
          if(kyr.ge.1997) then
-            call phasebase(d,kyr,fbase,ftol)
+            call phasebase(d,kyr,fbase,ftol,phss)
             if(int(extnd(88)).eq.1) fbase=wcent(fbase,d)
          endif
          if(in(kyr,2018,2026).and.kyr.ne.2021) then

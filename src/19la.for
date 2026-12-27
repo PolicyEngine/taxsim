@@ -338,6 +338,9 @@ c
       implicit double precision (A-H,O-Z)                                       
       parameter(last=2026)
       common/mtrstep/fdiff,mtr
+c North Carolina asks whether a child credit is left (34nc).
+      common/fedctc/ctcred
+      save /fedctc/
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,              
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)                      
       common /alm/ almsp,almr1,almr2                                            
@@ -635,7 +638,7 @@ c Option 86 supplies fixed benefits on separate returns.
       dagidw=1d0+ssrate+pdisab
      &+ prent*abs(max(d(73),-25000.0d0/sepret))/(50000.0d0/sepret)           
       agix = max(0.0d0,agi)               
-      call phasebase(d,lawyr,phagi,agitol)
+      call phasebase(d,lawyr,phagi,agitol,phss)
       stepagi=stepcent(phagi)
 c Enhanced Deduction for Seniors (Schedule 1-A, Part V, line 32).
 c IRC 151(d)(5)(C)(v) requires married filers to file jointly.
@@ -1119,9 +1122,9 @@ c applies even when only one spouse is 65 or older.
       if(d(9).gt.0.and.sepret.eq.1) then
        eldlim = 5000d0
        if(d(9).gt.1) eldlim = 7500d0
-       exagi = max(0d0,agi-7500d0)
-       if(mstat.eq.2) exagi = max(0d0,agi-10000d0)
-       a13=d(91)-ssagi
+       exagi = max(0d0,phagi-7500d0)
+       if(mstat.eq.2) exagi = max(0d0,phagi-10000d0)
+       a13=d(91)-phss
        elder = .15*max(0.0d0,eldlim-(.5*exagi+a13))                  
       endif                                                                     
 
@@ -1195,6 +1198,7 @@ c IRC 152(b)(1) and 24. A dependent cannot claim either credit.
       xb14=0
       xb15=0
          x12=max(0d0,x8-x11)
+         ctcred=x12
          x12yn=.true.
 c Credit limit worksheet
 c Credit Limit Worksheet A: line 1 is Form 1040 line 18 (tax + AMT),
@@ -1304,7 +1308,7 @@ c total non-refundable credits
       chcr = min(chcr,avail)  
 c Schedule R for option 79. Schedule 3 lines 1 and 2 precede
 c the credit. There is no Form 8978 amount in the inputs.
-      eldallow=eldschr(d,lawyr,agi,ssagi,avail-d(34)-chcr)
+      eldallow=eldschr(d,lawyr,phagi,phss,avail-d(34)-chcr)
       avail = max(0.0d0,avail - chcr - elder - d(34))                      
       chcr=max(0d0,chcr)
       edcred = min(avail,edcred)                                             

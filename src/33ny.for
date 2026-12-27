@@ -1204,6 +1204,12 @@ c x(4) retains surviving spouse status after conversion to HOH.
          endif
       endif
       rebate=rebatef(rebate,law,2023,2025)
+c Tax Law 606(c-1)(5): 2024 payment on the 2023 child credit. In
+c payment year mode this record stands in for the 2023 return.
+      if(law.eq.2023.or.law.eq.2024) then
+         call nychildpay(d,c,law,ctc,pay)
+         rebate=rebate+rebatef(pay,law,2023,2024)
+      endif
       
       refno=gcred+edcred
       refcrd=pcred+ctc+earncr+chcr+rebate

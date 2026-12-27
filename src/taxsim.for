@@ -27,6 +27,9 @@ cftp  character(len=64) arg
       common/cficachg/foasdi,femtx
 c Preserve the actual trial increment separately from the sum.
       common/mtrstep/fdiff,mtr
+      logical claimedqc,qcbase,qcheld,qcans
+      common/qcheldc/qcheld,qcans
+      common/qcbasec/qcbase
       common/comexe/isexe,agevars,depvars,ispuf
       logical has6,has13,has17,has18
       common/depcols/has6,has13,has17,has18
@@ -336,6 +339,8 @@ c      do 111 i=1,31
 c        ficavars(i)=0.
 c111   continue
       ficavars=0
+c The return before this one ended on a marginal pass. Start afresh.
+      fdiff=0d0
       call sstax(data,comnew,lawyr)
       call nlaw(data,lawyr)
       call sstax(data,comnew,lawyr)
@@ -380,6 +385,9 @@ c Option 30 leaves only the base pass.
          data(6) = istate
          fdiff = 0.d0
          call arcalc(data,lawyr)
+c Marginal passes keep this answer (see claimedqc).
+         qcheld=.false.
+         qcbase=claimedqc(data,comnew,1d0)
         if(data(100).lt.-2) then
             write(90,900)(data(i),i=1,220),
      &       (comnew(i),i=1,220)

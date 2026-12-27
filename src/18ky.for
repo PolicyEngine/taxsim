@@ -380,9 +380,9 @@ c inputs omitted federally by option 49.
       if(in(law,1987,1989)) then
 c It taxed unemployment benefits up to half of income over $12,000
 c ($18,000 joint), as law79 does for 1982-86 (former IRC 85).
-c Keep the existing UI year range even when the loss uses up
-c all income. Do not switch worksheets at a zero gain or loss.
-        kyui=in(iyr,1977,1989)
+c That holds beside every later federal year, and also when a
+c loss uses up all income.
+        kyui=iyr.ge.1977
         if(kyui.and..not.in(iyr,1982,1986).and.
      &     d(82).gt.0d0.and.i49.ne.82) then
           uitop=12000d0

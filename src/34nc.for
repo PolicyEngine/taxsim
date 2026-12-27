@@ -18,8 +18,8 @@ c other values unchanged
       logical isexe,agevars,depvars,ispuf
       common/fedctc/ctcred
       common/mtrstep/fdiff,mtr
-      logical gone
-      logical, save :: ended=.false.
+      logical gone,none
+      logical, save :: ended=.false.,formno=.false.
       save /fedctc/
       common/comexe/isexe,agevars,depvars,ispuf
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
@@ -696,12 +696,16 @@ c No federal CTC before 1998, and 2021 uses chcr1 instead.
 c Income of exactly the last dollar can be a sum of several inputs
 c and leave a trace of credit. A cent below, half a mill is left.
 c The federal credit runs to zero in a straight line, but by the
-c form it ends $1,000 earlier. So the marginal cent keeps the state
-c credit as the return has it. Option 88 follows the form.
+c form it ends $1,000 earlier, where the line still has $50. So if
+c the form gives none at either end of a marginal step, the step
+c keeps the state credit as the return has it. Option 88 follows the
+c form.
            gone=ctcred.lt.1d-6
+           none=ctcred.lt.50d0-1d-6
            if(int(extnd(88)).ne.1.and.fdiff.ne.0d0.and.
-     &        abs(fdiff).le..011d0) gone=ended
+     &        none.and.formno) gone=ended
            if(fdiff.eq.0d0) ended=gone
+           if(fdiff.eq.0d0) formno=none
            if(gone) chld=0d0
         endif
 c The child tax credit is nonrefundable.

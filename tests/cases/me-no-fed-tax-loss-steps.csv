@@ -1,0 +1,4 @@
+taxsimid,year,state,mstat,page,sage,pwages,mortgage,stcg,mtr,idtl,opt1,opt1v
+# A large step in gains that only lowers a short-term loss brings no minimum tax, so itemizing stays and the rate is 0.
+1,1977,20,2,35,35,6650,5300,-60000,70,2,52,18980.01
+2,1980,20,2,35,35,8000,5500,-60000,70,2,52,33333.34

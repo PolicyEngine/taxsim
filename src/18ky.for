@@ -17,7 +17,7 @@ c adjustment retire just extended as is.
       common/uisplitc/uisplit
       common/newshr/comnew(255)
       dimension dd(255),cc(255),past(255)
-      logical in,uisplit,stepfam,cleanagi,samecode,later,kyui
+      logical in,uisplit,stepfam,cleanagi,samecode,later,kyui,nohalf
       integer poverty(2,2005:2015),band(10)
       dimension gap1(2,11),gap2(2,11),gap3(2,11)                                
       dimension ch(1982:1986,2),ded(1977:last),retire(1995:last,2)
@@ -197,15 +197,11 @@ c would change the Kentucky loss.
       endif
       if(law.eq.1990) then
          fedtax=0d0
-      else if(samecode.or.in(law,1987,1989)) then
+      else
 c KRS 141.010(8) allows only tax on section 63 taxable income.
 c Exclude minimum tax and net investment income tax.
 c Self-employment tax is already outside c(1), in every year.
          fedtax=max(0d0,c(1)-c(63)-c(70)-c(173))
-      else
-c Law60 and law79 also exclude SE tax in option 79 pairs.
-         fedtax=max(0.0d0,c(1)-
-     &      max(0.0d0,c(70)-c(28)))
       endif
 c Only the tax deducted belongs to the later federal year. Take
 c income from Kentucky's year. For 1981 use the 1980 calculation,
@@ -335,6 +331,15 @@ c 1987-89 either. Restore it when the federal year is 1982-86.
      &   (samecode.and.iyr.le.1986)) agi=agi+c(32)                         
 c ira contributions are not subject to federal limits after 1986                
       if(law.ge.1987)agi=agi-max(d(29),0.0d0)
+c The deduction of half of self-employment tax came with federal
+c years from 1990. Kentucky's laws of 1987-89 don't have it.
+      nohalf=in(law,1987,1989).and.iyr.ge.1990
+      if(nohalf) then
+         half=.5d0*c(175)
+         if(in(iyr,2011,2012)) half=c(214)
+         if(int(extnd(87)).gt.0.and.iyr.le.2023) half=.5d0*d(43)
+         agi=agi+half
+      endif
 c Retirement income exclusion                                                   
       retexc = 0.
       pension=dd(20)+dd(72)
@@ -475,7 +480,7 @@ c add them to pensions and subtract them again in each column.
          if(law.ge.1984) cc(79)=0d0
 c Federal AGI leaves out half of self-employment tax only from
 c 1990, so splitagi must not take it off a spouse's column.
-         if(samecode) cc(209:210)=0d0
+         if(samecode.or.nohalf) cc(209:210)=0d0
 c Give each spouse the taxable part of their own unemployment
 c benefits, as the worksheet above does for 2004-13.
          if((samecode.or.kyui).and.dd(82).gt.0d0) then

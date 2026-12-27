@@ -370,7 +370,7 @@ c     adjusts ira deductions tp requested year levels
       if(mst.eq.1.or.mst.eq.4.or.mst.eq.7)iramax = iramax/2.                    
       bus = data(17)+data(75)+data(79)-data(80)                                 
       busnet = max(0.0d0,bus-comnew(14))                                        
-      iralim = min(data(11)+busnet,iramax)                                      
+      iralim = max(0d0,min(data(11)+busnet,iramax))
       ira = min(data(29),iralim)                                                
       irales=max(0.0d0,comnew(12)-ira)                                          
       return                                                                    

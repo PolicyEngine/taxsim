@@ -1,0 +1,11 @@
+taxsimid,year,state,mstat,page,pwages,pui,charcash,idtl,opt1,opt1v,opt2,opt2v
+# Option 49 set to 4 with one trial per return. The gift still enters the
+# income test: $149,800 is under the limit, $150,000 is not.
+1,2020,0,1,40,150100,10200,300,2,51,3,49,4
+2,2020,0,1,40,150100,10200,300,2,30,1,49,4
+3,2020,0,1,40,150300,10200,300,2,51,3,49,4
+# Option 51 set to 4 keeps the first federal pass, which tests AGI before the gift.
+4,2020,0,1,40,150100,10200,300,2,51,4,0,0
+# A separate filer subtracts at most $150: $150,000 is not under the limit.
+5,2020,0,6,40,150150,11000,300,2,51,3,0,0
+6,2020,0,6,40,150149,11000,300,2,51,3,0,0

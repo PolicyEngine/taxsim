@@ -1,0 +1,8 @@
+taxsimid,year,state,mstat,page,sage,depx,age1,age2,age3,pwages,charcash,idtl
+# The families rebate needs tax in one of 2019 to 2021. The 2020 standard deduction is larger by 25% of
+# gifts, for people who itemize on the federal return too. With it this family owed nothing: no rebate.
+1,2023,3,1,40,0,3,8,10,12,30500,15000,2
+2,2023,3,1,40,0,2,10,12,0,29000,21000,2
+# 2020 itself: 60000 - (18650 + .25*22000) = 35850. .0259*35850 = 928.515, less
+# a credit of 100 for the child.
+3,2020,3,1,40,0,1,10,0,0,60000,22000,2

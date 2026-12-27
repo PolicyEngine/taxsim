@@ -117,13 +117,69 @@ c The 1986 statute also has a cutoff just before the formula zero.
       if(stepped.and.law.eq.1986.and.y.gt.36810d0) stded=0d0
       end
 
+      double precision function wiform(law,m,agi,stepped)
+c Wis. Stat. 71.05(22)(dp). Form 1 bands use the midpoint
+c of each $500 row, truncating the final joint row.
+c The Legislative Fiscal Bureau's Informational Paper 2, January
+c 2009, Table 13, gives the 2007 amounts.
+      implicit none
+      logical stepped
+      integer law,m,tab(5,2000:2025)
+      double precision agi,y,single,top
+c      start S,H  max S  max H  start J  max J
+      data tab/
+     .     10380,  7200,  9300,  14570, 12970,
+     1     10730,  7440,  9620,  15070, 13410,
+     2     11020,  7650,  9880,  15470, 13770,
+     3     11220,  7790, 10060,  15760, 14030,
+     4     11470,  7950, 10270,  16100, 14330,
+     5     11770,  8170, 10550,  16520, 14710,
+     6     12200,  8460, 10930,  17120, 15240,
+     7     12670,  8790, 11350,  17780, 15830,
+     8     12920,  8960, 11570,  18130, 16140,
+     9     13610,  9440, 12190,  19100, 17010,
+     .     13410,  9300, 12010,  18820, 16750,
+     1     13560,  9410, 12150,  19040, 16940,
+     2     14070,  9760, 12610,  19750, 17580,
+     3     14310,  9930, 12820,  20090, 17880,
+     4     14530, 10080, 13020,  20390, 18150,
+     5     14780, 10250, 13240,  20740, 18460,
+     6     14800, 10270, 13260,  21360, 19010,
+     7     14960, 10380, 13400,  21590, 19210,
+     8     15250, 10580, 13660,  22010, 19580,
+     9     15660, 10860, 14030,  22600, 20110,
+     .     15940, 11050, 14280,  23000, 20470,
+     1     16150, 11200, 14470,  23300, 20730,
+     2     16990, 11790, 15230,  24520, 21820,
+     3     18400, 12760, 16480,  26550, 23620,
+     4     19070, 13230, 17090,  27520, 24490,
+     5     19550, 13560, 17520,  28210, 25110/
+      y=agi
+      if(stepped) y=500d0*aint(anint(agi)/500d0)+250d0
+      if(stepped.and.m.eq.2) then
+         top=anint(tab(4,law)+tab(5,law)/.19778d0)
+         if(anint(agi).ge.top) y=top
+         if(anint(agi).lt.top) y=min(y,(y-250d0+top)/2d0)
+      endif
+      if(m.eq.2) then
+         wiform=tab(5,law)-.19778d0*max(0d0,y-tab(4,law))
+      else
+         y=max(0d0,y-tab(1,law))
+         wiform=tab(2,law)-.12d0*y
+         single=wiform
+         if(m.eq.3) wiform=max(single,tab(3,law)-.22515d0*y)
+      endif
+      if(stepped) wiform=anint(wiform)
+      wiform=max(0d0,wiform)
+      end
+
       subroutine witax23(d,c,statax,law,spec67)
 c https://docs.legis.wisconsin.gov/misc/lfb/informational_papers/january_2023/0002_individual_income_tax_informational_paper_2.pdf
 c chcr from str 13mar2024 tuimax,aif guessed
 c xyz from https://learn.valur.com/wisconsin-income-tax/
       parameter (last=2025,las=1)
       implicit double precision(a-h,o-z)
-      logical in,iselig,is62,spec67,wihage
+      logical in,iselig,is62,spec67,wihage,wiretlow
       common/data51/d51
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
      &earncr,credit,rt,taxbc,rebate,solcrd,ctc,wfcrd,amt,fedtax,
@@ -133,12 +189,15 @@ c xyz from https://learn.valur.com/wisconsin-income-tax/
       namelist/wi50/hy,rent,agi,retded,twocrd,xitcrd,pcred,rcred,chcr,
      & crednon,wfcrd,earncr,propmax,ptax,postart,is62,iselig,aif
      & ,excess,por,stdmax,numold,retinc,tablea,pos,hcrd
-      dimension d(255),c(255)
+      dimension d(255),c(255),filed(255)
+c Form 1 dependent standard deduction worksheet.
+      double precision depmin(2023:last),depinc(2023:last)
+      data depmin/1250,1300,1350/,depinc/400,450,450/
       dimension aif22(2022:last)
       data aif22/1d0,1.083d0,las*1.1223d0,1.1526/
 
 c Start of phaseout, maximum and rate. Separate returns use wimfsd.
-      dimension stda(3,3,2023:last),stdha(2023:last)
+      dimension stda(3,3,2023:last)
       data stda/
      3 18399, 12760, .12000d0, 
      j 26549, 23620, .19778d0, 
@@ -149,8 +208,6 @@ c Start of phaseout, maximum and rate. Separate returns use wimfsd.
      5 19550, 13560, .12000d0,
      j 28210, 25110, .19778d0,  
      h 19550, 17520, .22515d0/
-
-       data stdha/54500,56500,57210/
 
 c msts for s,j,sep. msta for s,j,h with zero for separate.
       dimension msts(7),msta(7)
@@ -174,7 +231,7 @@ c s is for separate, & for sngl, j for joint
      &  187300d0,5.30d0,205.03d0,     1d20,7.65d0, 4606.58d0,
      3   13810d0,3.50d0,     0d0,  27630d0,4.40d0,  124.29d0,
      &  304170d0,5.30d0,372.96d0,     1d20,7.65d0, 7520.96d0,
-     j   18410d0,3.50d0,     0d0,  36840d0,4.40d0,  165.78d0,
+     j   18420d0,3.50d0,     0d0,  36840d0,4.40d0,  165.78d0,
      &  405550d0,5.30d0,497.34d0,     1d20,7.65d0,10027.77d0,
      s    9210d0,3.50d0,     0d0,  18420d0,4.40d0,   82.89d0,
      &  202780d0,5.30d0,248.67d0,     1d20,7.65d0, 5014.00d0,
@@ -187,7 +244,7 @@ c s is for separate, & for sngl, j for joint
      5   14680d0,3.50d0,     0d0,  50480d0,4.40d0,  132.12d0,
      &  323290d0,5.30d0,586.44d0,     1d20,7.65d0, 8183.76d0,
      j   19580d0,3.50d0,     0d0,  67300d0,4.40d0,  176.22d0,
-     &  431061d0,5.30d0,781.92d0,     1d20,7.65d0,10911.83d0,
+     &  431060d0,5.30d0,781.92d0,     1d20,7.65d0,10911.83d0,
      s    9790d0,3.50d0,     0d0,  33650d0,4.40d0,   88.11d0,
      &  215530d0,5.30d0,390.96d0,     1d20,7.65d0, 5455.92d0/
       sep=d(3)
@@ -223,7 +280,10 @@ c age 67+ $24,000 credits-restricted election from 2025.
       if(law.ge.2025.and.spec67.and.num67.gt.0) then
          retded=min(24000d0*num67,retinc)
       endif
-      if(num65.gt.0.and.fagi.lt.agimax) then
+c Test AGI without TAXSIM's $.001 dividend, which also moves the
+c taxable benefits.
+      agitest=fagi-(c(2)-cleanfagi(d,c))
+      if(num65.gt.0.and.wiretlow(d,agitest,agimax)) then
          retded=retded+min(5000d0*num65,max(0d0,retinc-retded))
       endif
 c Unemployment compensation worksheet
@@ -264,13 +324,15 @@ c Schedule WD limits the loss to ordinary income before losses.
           caploswi=min(caplosus,agipos)
           agi=agi+caplosus-caploswi
        elseif(c(5).gt.0d0) then 
-          capgn=min(d(70),c(5))
+          capgn=max(0d0,min(d(70),c(5)))
           capded=.3*capgn
           agi=agi-capded
         endif
 
 c Personal Exemption
       exemp=700*c(68)+250*d(9)
+c The age exemption requires the personal exemption.
+      if(d(105).gt.0d0) exemp=0d0
 
 c Taxable Income     
       agi=max(0d0,agi-sb)
@@ -280,19 +342,27 @@ c Sliding Scale Standard Deduction
       if(m.eq.0) then
          call wimfsd(law,d(101),agi,extnd(88).gt.0d0,stded,stdmax,por,
      &               excess)
+      else if(extnd(88).gt.0d0) then
+         stded=wiform(law,m,agi,.true.)
       else
-         if(m.eq.3.and.agi.ge.stdha(law)) m=1
          excess=max(0d0,agi-stda(1,m,law))
-         stdmax=stda(2,m,law)
-         por=stda(3,m,law)
-         stded=max(0d0,stdmax-por*excess)
+         stded=max(0d0,stda(2,m,law)-stda(3,m,law)*excess)
+c Head of household: not less than the single filer's deduction.
+         if(m.eq.3)
+     &      stded=max(stded,stda(2,1,law)-stda(3,1,law)*excess)
       endif
 
+      if(d(105).gt.0d0) then
+c Form 1 worksheet: a scholarship isn't earned income.
+         earned=c(255)
+         if(d(101).lt.1987d0) earned=c(37)
+         stded=min(stded,max(depmin(law),earned+depinc(law)))
+      endif
       taxinc=max(0d0,agi-exemp-stded) 
 
 C Tax Calculation
       m=msts(int(d(2)))
-      call tminus(tab(1,1,m,law),4,taxinc,tax,rt)
+      call wischedule(tab(1,1,m,law),4,taxinc,d,extnd(88),tax,rt)
 
       taxbc=tax
 
@@ -307,7 +377,10 @@ c Married Couple Tax Credit
 
 c Itemized Deduction Tax Credit
 c Schedule 1 line 2 includes Schedule A investment interest.
-      xitded=max(0d0,c(20)+c(21)+c(22)+d(56)+c(236)-stded)
+      health=c(20)
+      if(d(254).eq.1) health=c(230)
+      gifts=max(0d0,giftded(d,c)-c(235))
+      xitded=max(0d0,health+gifts+d(56)+c(236)-stded)
       xitcrd=.05*xitded
 
 c Property Tax/Rent Credit
@@ -325,9 +398,14 @@ c Credit for Child and Dependent Care Expenses
 c Schedule WI-2441 lines 7-9 use the federal earnings test.
          child=min(c(254),chcrexpmax)
 c WI-2441 lines 10-11 use federal AGI and inclusive upper bounds.
+c Line 10 copies it from Form 1040, before Schedule I (wischedi).
 c Keep the statutory steps in both modes and stop at the 20% floor.
-         careagi=cleanfagi(d,c)
-         tol=childtol(d,c,law,.false.,0d0)
+         filed=c
+         filed(2)=c(232)
+         filed(79)=c(233)
+         filed(218)=c(234)
+         careagi=cleanfagi(d,filed)
+         tol=childtol(d,filed,law,.false.,0d0)
          careex=twn(careagi-15000d0-tol,0d0,30000d0)
          chr=.01d0*(35-ceiling(careex/2000d0))
          chcr=chr*child
@@ -391,4 +469,179 @@ c Schedule H line 13 uses net tax on the homestead.
       rebate=0d0
       if(int(extnd(30)).eq.150) write(*,wi50)
       return
+
+c The legacy return has already set taxinc in /calc/.
+      entry wirates(d,law,statax)
+      call wilegacy(law,msts(int(d(2))),taxinc,d,extnd(88),
+     &              statax,rt)
+      return
+
+      contains
+
+      subroutine wilegacy(law,m,y,d,form,tax,rt)
+c Form 1 brackets in single (including heads), joint, separate order.
+c 2000-08: Legislative Fiscal Bureau, Informational Paper 2,
+c January 2009, Table 12.
+      implicit double precision(a-h,o-z)
+      dimension d(255),tab(3,5),tops(4,3,2000:2022)
+      data tops/
+     & 7790,15590,116890,0,10390,20780,155850,0,5200,10390,77930,0,
+     & 8060,16130,116330,0,10750,21500,155100,0,5380,10750,77550,0,
+     & 8280,16560,124200,0,11040,22080,165600,0,5520,11040,82800,0,
+     & 8430,16860,126420,0,11240,22480,168560,0,5620,11240,84280,0,
+     & 8610,17220,129150,0,11480,22960,172200,0,5740,11480,86100,0,
+     & 8840,17680,132580,0,11780,23570,176770,0,5890,11780,88390,0,
+     & 9160,18320,137410,0,12210,24430,183210,0,6110,12210,91600,0,
+     & 9510,19020,142650,0,12680,25360,190210,0,6340,12680,95100,0,
+     & 9700,19400,145460,0,12930,25860,193950,0,6470,12930,96980,0,
+     & 10220,20440,153280,225000,13620,27250,
+     & 204370,300000,6810,13620,102190,150000,
+     & 10070,20130,151000,221660,13420,26850,
+     & 201340,295550,6710,13420,100670,147770,
+     & 10180,20360,152740,224210,13580,27150,
+     & 203650,298940,6790,13580,101820,149470,
+     & 10570,21130,158500,232660,14090,28180,
+     & 211330,310210,7040,14090,105660,155110,
+     & 10750,21490,236600,0,14330,28650,315460,0,7160,14330,157730,0,
+     & 10910,21820,240190,0,14540,29090,320250,0,7270,14540,160130,0,
+     & 11090,22190,244270,0,14790,29580,325700,0,7400,14790,162850,0,
+     & 11120,22230,244750,0,14820,29640,326330,0,7410,14820,163170,0,
+     & 11230,22470,247350,0,14980,29960,329810,0,7490,14980,164900,0,
+     & 11450,22900,252150,0,15270,30540,336200,0,7630,15270,168100,0,
+     & 11760,23520,258950,0,15680,31360,345270,0,7840,15680,172630,0,
+     & 11970,23930,263480,0,15960,31910,351310,0,7980,15960,175660,0,
+     & 12120,24250,266930,0,16160,32330,355910,0,8080,16160,177960,0,
+     & 12760,25520,280950,0,17010,34030,374600,0,8510,17010,187300,0/
+      n=4
+      if(law.le.2008) then
+         tab(2,1:4)=(/4.6d0,6.15d0,6.5d0,6.75d0/)
+         if(law.eq.2000) tab(2,1:4)=(/4.73d0,6.33d0,6.55d0,6.75d0/)
+      else if(law.le.2012) then
+         n=5
+         tab(2,:)=(/4.6d0,6.15d0,6.5d0,6.75d0,7.75d0/)
+      else if(law.le.2018) then
+         tab(2,1:4)=(/4d0,5.84d0,6.27d0,7.65d0/)
+         if(law.eq.2013) tab(2,1)=4.4d0
+      else if(law.eq.2019) then
+         tab(2,1:4)=(/3.86d0,5.04d0,6.27d0,7.65d0/)
+      else
+         tab(2,1:4)=(/3.54d0,4.65d0,5.3d0,7.65d0/)
+         if(law.eq.2020) tab(2,3)=6.27d0
+      endif
+c Convert successive marginal slices to worksheet subtractions.
+      tab(1,1:n-1)=tops(1:n-1,m,law)
+      tab(1,n)=1d20
+      tab(3,1)=0d0
+      do i=2,n
+         tab(3,i)=tab(3,i-1)
+     &      +tab(1,i-1)*(tab(2,i)-tab(2,i-1))/100d0
+      enddo
+      call wischedule(tab,n,y,d,form,tax,rt)
+      end subroutine wilegacy
+
+      subroutine wischedule(tab,n,y,d,form,tax,rt)
+      implicit double precision(a-h,o-z)
+      dimension tab(3,n),d(255)
+c Inclusive tops. Compare cents so the added mill cannot change
+c the bracket. Keep the marginal rate even on a table return.
+      x=wcent(y,d)
+      do i=1,n-1
+         if(x.le.wcent(tab(1,i),d)+1d-6) exit
+      enddo
+      rt=tab(2,i)/100d0
+      tax=y*rt-tab(3,i)
+      if(form.le.0d0) return
+c State inputs already use 2025 dollars for projected years.
+      whole=anint(x+1d-7)
+      if(whole.ge.100000d0) return
+      if(whole.lt.20d0) then
+         tax=0d0
+         return
+      else if(whole.lt.40d0) then
+         mid=30
+      else if(whole.lt.100d0) then
+         mid=70
+      else
+         mid=100*int(whole/100d0)+50
+      endif
+      do i=1,n-1
+         if(mid.le.tab(1,i)) exit
+      enddo
+      tax=anint(mid*tab(2,i)/100d0-tab(3,i)+1d-8)
+      end subroutine wischedule
+      end subroutine witax23
+
+c Schedule I. Wisconsin doesn't limit business losses (section
+c 461(l)). Take the disallowed loss off federal AGI, then refigure
+c what depends on it: taxable Social Security, medical expenses,
+c gifts and the earned income credit. All are in federal dollars.
+      subroutine wischedi(d,c)
+      implicit double precision (a-h,o-z)
+      common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
+     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
+      dimension d(255),c(255),v(255)
+c Keep the filed return's AGI and benefits for the care credit.
+      c(232)=c(2)
+      c(233)=c(79)
+      c(234)=c(218)
+c Keep its medical deduction for the 1981-85 minimum tax. No state
+c reads the federal payment that was in 225.
+      c(225)=c(230)
+      if(c(226).le.0d0) return
+c These are federal rules, so option 79 doesn't move their year.
+      lawf=int(d(101))
+      v=d
+      i49=int(extnd(49))
+      if(i49.ge.1.and.i49.le.255) v(i49)=0d0
+      fagi=c(2)
+      c(2)=c(2)-c(226)
+      if(c(84).gt.0d0.and.c(227).eq.0d0) then
+         m=int(v(2))
+         prov=c(2)-c(79)+.5d0*c(84)
+         call ssbenefits(lawf,m,c(84),prov,c(203),over,ss,slope)
+         c(218)=over
+         c(2)=c(2)-c(79)+ss
+         c(79)=ss
+      endif
+      if(c(69).gt.0d0) c(69)=max(0d0,c(69)+c(2)-fagi)
+      base=max(0d0,c(2))
+      edical=max(0d0,sum(v(47:49))-.075d0*base)
+      c(20)=edical
+      c(230)=edical
+      call stategifts(d,cash,asset)
+      if(d(12).ne.0d0) base=max(0d0,c(2)-.001d0)
+      if(lawf.eq.2021) then
+         call giftelect(base,cash,asset)
+      else
+         call giftlimit(base,cash,asset,pc1,pc2)
+      endif
+      c(23)=cash+asset
+c Self-employment losses count in full against earnings.
+      earny=v(11)+v(17)+v(211)+v(214)+v(212)+v(215)-.5d0*c(175)
+      nkids=int(d(225))
+      call eiccalc(d,c,lawf,max(0d0,earny),earncr,rtbs,nkids,nkids,
+     &             .false.,.true.,1d0,.true.)
+      c(59)=earncr
+      end
+
+      logical function wiretlow(d,fagi,agimax)
+c Is federal AGI below the limit for the $5,000 retirement
+c subtraction? Test whole cents. Form 1 enters whole dollars, so
+c option 88 rounds first, with a half dollar going up. Projected
+c years round the return's own dollars.
+      implicit none
+      double precision d(255),fagi,agimax,test,flate,stflate,rndup
+      double precision xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
+     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd
+      common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
+     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
+      logical overcent
+      flate=stflate(d)
+c Round once, straight to cents or to dollars.
+      if(int(extnd(88)).eq.1) then
+         test=anint(rndup(fagi*flate))
+      else
+         test=anint(100d0*rndup(fagi*flate))/100d0
+      endif
+      wiretlow=overcent(agimax*flate,test)
       end

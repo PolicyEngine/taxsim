@@ -1,0 +1,7 @@
+taxsimid,year,state,mstat,page,depx,age1,pwages,psemp,stcg,otherprop,idtl,mtr,opt1,opt1v
+# The 600 for a child under 12 comes off rental income too: 2700 - 600 = 2100. Exemptions of 2900 leave 800 to take off the gain: 200 x 10% x 1.075 = 21.50.
+1,1984,22,1,40,1,8,0,0,1000,2700,2,85,0,0
+2,1984,22,1,40,1,8,0,0,1000,2700,2,85,88,1
+# So does the payroll tax, 2000 at most: (30000 - 30000 + 10000 - 2000 - 2200) x 5% x 1.075 = 311.75.
+3,1984,22,1,40,0,0,30000,-30000,0,10000,2,85,0,0
+4,1984,22,1,40,0,0,30000,-30000,0,10000,2,85,88,1

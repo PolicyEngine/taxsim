@@ -1,0 +1,5 @@
+taxsimid,year,state,mstat,page,pwages,proptax,mortgage,idtl
+# The federal return deducts the larger of Iowa's income tax and the general sales tax, 769.13 here. With income tax the minimum tax is
+# .064*(38000 - 26000) = 768.00. With sales tax it is .064*(38769.13 - 26000) = 817.22, more than the sales tax, so the choice never settles.
+# Property tax alone is over the federal limit of $10,000, so federal tax is the same either way. The income tax costs less: 768.00.
+1,2022,16,1,40,64000,38000,28000,2

@@ -1,0 +1,11 @@
+taxsimid,year,state,mstat,page,sage,depx,age1,age2,pwages,swages,psemp,intrec,gssi,childcare,idtl,opt1,opt1v,nonprop
+# K-40 Worksheet I adds 850 or 700 for each person of 65. Joint, both 66: 1713.40.
+901,2013,17,2,66,66,0,0,0,60000,0,0,0,0,0,2,49,21,1400
+# Head of 66 with a dependent of 20: the deduction of 6350 leaves no tax after the credit.
+902,2014,17,1,66,0,1,20,0,17700,0,0,0,0,0,2,0,0,0
+# Claimed by someone else, income of exactly 75000: 405 + .046 x (51200 - 3000 - 15000) = 1932.20.
+903,2016,17,8,20,0,0,0,0,51200,0,0,0,28000,0,2,49,21,20000
+# 2015 taxes low incomes from the first dollar: .027 x (23000 - 12000) = 297.
+905,2015,17,2,40,40,0,0,0,23000,0,-3000,0,0,0,2,49,17,0
+# 2016 doesn't: taxable income of 11000 is under 12500.
+906,2016,17,2,40,40,0,0,0,23000,0,-3000,0,0,0,2,49,17,0

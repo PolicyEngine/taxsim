@@ -1,6 +1,7 @@
 taxsimid,year,state,mstat,page,sage,pwages,mortgage,gssi,opt1,opt1v,opt2,opt2v,idtl
 # OR-40 line 20. The $8,250 federal subtraction is capped and
 # Oregon excludes Social Security. Column S ends just below $50,000.
+# Line 19 is in whole dollars, so 49999.99 in row 1 is 50000 and takes the rates.
 1,2024,38,1,63,0,60994.99,0,30000,88,1,49,12,2
 2,2024,38,1,63,0,60995,0,30000,88,1,49,12,2
 3,2024,38,1,63,0,60995.01,0,30000,88,1,49,12,2

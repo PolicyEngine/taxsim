@@ -1,0 +1,14 @@
+taxsimid,year,state,mstat,page,sage,pwages,swages,psemp,intrec,pensions,pui,sui,idtl,opt1,opt1v
+# A couple's untaxed pension is in neither spouse's income. 2020 law: 53940.47 of income, of which the
+# spouse has 2000, under the 3000 taxed at 0%. 51940.47 - 12000 - 4600 = 35340.47:
+# 60 + 200 + .05 x 25340.47 = 1527.02.
+1,1981,25,2,60,45,50940.47,1000,0,2000,10000.01,0,0,2,79,39
+# 2020 law, the pension with the spouse: 1273.47.
+2,1981,25,2,45,60,3000,45000,0,2336.66,10000.01,0,0,2,79,39
+# 1981 law: 34500 - 12900 = 21600: 150 + .04 x 16600 + .03 x 500 = 829.
+3,1982,25,2,54,55,30000,0,4000,1000,9999.99,0,0,2,79,-1
+# 2021 law, 4042.22 of the unemployment pay is taxed: 27526.66 - 16600 = 10926.66:
+# .03 x 1000 + .04 x 5000 + .05 x 926.66 = 276.33.
+4,1981,25,2,40,40,22484.44,1000,0,2000,0,8000,0,2,79,40
+# 2022 law, the pay with the second earner: 315.11.
+5,1981,25,2,40,40,1000,22068.11,0,4000,0,0,8000,2,79,41

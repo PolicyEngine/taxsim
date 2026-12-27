@@ -28,6 +28,11 @@ c No age increment on separate returns.
          if(law.eq.2018) threshold=5d0
       elseif(d(2).eq.2d0) then
          threshold=2*threshold+d(9)*limits(4,law)
+      elseif(d(2).eq.4d0.and.mstsurv(int(d(2))).eq.5) then
+c Form 502 has a separate survivor threshold before 2018.
+         threshold=2*threshold
+         if(law.eq.2017) threshold=16750d0
+         if(d(205).ge.65d0) threshold=threshold+limits(4,law)
       else
          if(d(2).eq.4d0) threshold=limits(2,law)
          if(d(205).ge.65d0) threshold=threshold+limits(3,law)
@@ -71,9 +76,6 @@ c minimum age for workers without a qualifying child.
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       double precision mdflate
-c IRS earned income amounts, zero children (doc/federal-eitc.md).
-      integer earncap(2018:2025)
-      data earncap/6780,6920,7030,9820,7320,7840,8260,8490/
       eicmd19=0d0
       if(d(3).eq.2d0.or.d(202).lt.0d0.or.d(197).lt.0d0) return
 c Use the federal investment total, net of the dividend bump.
@@ -97,34 +99,19 @@ c Pub. 596: test both limits (strictly) before computing the credit.
       if(ecents.lt.1d0.or.ecents.ge.ceiling) return
       agi=fagimd(d,c,law)
       if(agi.ge.ceiling) return
-c Form 502, Instruction 18. With the minimum age waived there
-c is no federal credit to copy. Under option 88 use the Pub. 596
-c zero-child column for earnings and, in the phaseout, the higher
-c of earnings and AGI. Bands crossing the plateau pay the peak.
-      if(eicf.eq.0d0.and.extnd(88).gt.0d0.and.law.le.2025) then
-         rate=rtbase(law,0)
-         peak=rate*earncap(law)
-c From 2024 the IRS tables phase out the rounded maximum.
-         if(law.ge.2024) peak=crmax(law,0,m)
-         band=50d0*aint(ecents/50d0)
-         base=peak
-         if(band+50d0.le.earncap(law)) base=rate*(band+25d0)
-         band=50d0*aint(max(ecents,agi)/50d0)
-         start=ymaxf(law,0,m)
-         if(band.ge.start) then
-c The last band stops at the eligibility limit.
-            eicmid=(band+min(band+50d0,ceiling))/2d0
-            base=min(base,peak-rate*(eicmid-start))
-         endif
-         eicmd19=dnint(max(0d0,base))
-         return
-      endif
 c At the investment limit the federal test can zero c(59) due
 c to the extra .001. Use the Maryland calculation in that case
 c too, as for the age waiver and alimony.
       if(eicf.ne.0d0.and.earned.eq.c(37)) then
          eicmd19=c(59)
          if(c(59).gt.0d0.or.prop.lt.dy(law)) return
+      endif
+c Form 502, Instruction 18. Under option 88 look the credit up in
+c the Pub. 596 table when there is no federal credit to copy, as
+c with the minimum age waived, or when nonprop is in c(37).
+      if(extnd(88).gt.0d0.and.law.le.2025) then
+         call eictable(law,nkids,m,ecents,agi,eicmd19,eicpo)
+         return
       endif
       higher=max(c(2),earned)
       phaseout=rtless(law,nkids)*max(0d0,higher-ymaxf(law,nkids,m))
@@ -382,6 +369,7 @@ c apply the filing test before computing nonrefundable credits.
       implicit double precision(a-h,o-z)
       dimension d(255),c(255)
       logical mdmustfile
+      double precision mdbump,fd(255)
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       integer, parameter :: business(*)=(/17,211,214,212,215/)
@@ -434,6 +422,39 @@ c Both tests allow equality, in cents. SE tax has fractional cents.
       guideline=povertf(law,int(d(7)+d(8))-1)
       if(max(fagimd(d,c,law),ecents).le.guideline)
      &   ptcr=min(.05d0*earned,taxbc-eicno)
+      return
+
+c Form 502 Worksheet 13D. Match splitagi's age 55 allocation
+c so each spouse removes only benefits included in that share.
+      entry mdtwo(d,c,uided,puiex,suiex,care,pt,ps,two)
+      fed=c(2)-uided
+c Preserve the existing calculation outside these subtractions.
+      if(d(91).eq.0d0.and.pt+ps+care.eq.0d0.and.
+     &   d(20).eq.0d0.and.d(72).eq.0d0) then
+         call splitagi(fed,puiex,suiex,d,c,h,w)
+         two=max(0d0,min(h,w)-d(22)/2)
+         return
+      endif
+      fd=d
+      i=int(extnd(49))
+c nlaw restores excluded amounts before the state calculation.
+      if(i.eq.20.or.i.eq.72.or.i.eq.22) fd(i)=0d0
+      if(i.eq.11) fd(85:86)=0d0
+      if(i.eq.82) then
+         fd(82)=0d0
+         fd(180)=0d0
+      endif
+      if(i.eq.17) then
+         fd(17)=0d0
+         fd(216)=0d0
+      endif
+      if(i.eq.211.or.i.eq.212.or.i.eq.214.or.i.eq.215) fd(i)=0d0
+c The taxable benefit in c(2) cancels in full, including any
+c phase-in from the dividend. Remove just the dividend itself.
+      call splitagi(fed-mdbump(d),puiex,suiex,fd,c,h,w)
+      call penalloc(d,c(79),55,ht,wt)
+      shared=(fd(22)+care)/2
+      two=max(0d0,min(h-ht-pt,w-wt-ps)-shared)
       end
 
 c Form 502 line 9 (Tax-General 10-208(e), 1978 Md. Ch. 42).
@@ -525,9 +546,9 @@ c Rates for 2012+
       data tab25s/
      &    1000,2.00d0,    0d0,   2000,3.00d0,  10.00d0,   
      &    3000,4.00d0,   30d0, 100000,4.75d0,  52.50d0, 
-     &  125000,5.00d0,  302d0, 150000,5.25d0, 615.00d0, 
+     &  125000,5.00d0,302.5d0, 150000,5.25d0, 615.00d0,
      &  250000,5.50d0,  990d0, 500000,5.75d0,1615.00d0,
-     & 1000000,6.25d0, 4155d0,   1d20,6.50d0,6615.00d0/
+     & 1000000,6.25d0, 4115d0,   1d20,6.50d0,6615.00d0/
       data tab25m/
      &    1000,2.00d0,      0d0,   2000,3.00d0,  10.00d0,
      &    3000,4.00d0,     30d0, 150000,4.75d0,  52.50d0,
@@ -600,6 +621,10 @@ c         subw = penexc
 c      endif                                                                     
 
       retinc=d(20)+d(72)
+      if(mst.eq.2.and.law.ge.1993) then
+         if(int(extnd(49)).eq.20) retinc=d(72)
+         if(int(extnd(49)).eq.72) retinc=d(20)
+      endif
       call penalloc(d,retinc,59,pent,pens)
       call penalloc(d, d(91),65,ssit,ssis)
       if(d(205).lt.65) pent=0
@@ -612,8 +637,13 @@ c A downward pension rate step can take either share below zero.
       agi = max(0.d0,agi-penexc)
 c Taxable Social Security                                                       
       if(law.ge.1985)agi = agi-c(79)
+c The exclusion to add back is the federal year's. With option 49 at
+c 14, which leaves interest out of the federal return, stay with the
+c state year's.
+      iexyr=int(d(101))
+      if(int(extnd(49)).eq.14) iexyr=law
       if(law.le.1986) agi = agi+.5*max(c(36)-10000.*txp,0.0d0)             
-     &                         +divexc(d,c,law)                         
+     &                         +divexc(d,c,iexyr)
       if(law.eq.1980)agi = agi-twn(d(14),0.0d0,200.*d(7))                 
       if(law.ge.1980.and.law.le.1986)agi=agi-min(c(25),50*d(7))         
 
@@ -645,15 +675,8 @@ c wages and net self-employment as personal service compensation.
           twoear=careearn(d)
         elseif(law.ge.1993) then
 c 1993 ch. 256 substitutes each spouse's modified Maryland AGI.
-          call splitagi(c(2)-uided,puiex,suiex,d,c,agih,agiw)
-          subtr = d(22) + penexc + chexp + c(79)
-          twoh = max(0.0d0,agih - .5*subtr)
-          twow = max(0.0d0,agiw - .5*subtr)
-          if(d(9).eq.1.and.penexc.gt.0)then
-            twoh = max(0.0d0,agih - .5*(d(22)+chexp+c(79))-subt)
-            twow = max(0.0d0,agiw - .5*(d(22)+chexp+c(79))-subs)
-          endif
-          if(agih*agiw.gt.0) twoear=min(twoh,twow)
+          call mdtwo(d,c,uided,puiex,suiex,chexp,subt,subs,
+     &               twoear)
         endif
         twoear=min(1200d0,twoear)
         if(in(law,1992,1994)) then
@@ -714,7 +737,9 @@ c Worksheet 14A starts with Schedule A after the federal limit.
 c Use federal AGI before Maryland subtractions. c(35) excludes
 c medical, investment interest, casualty and gambling losses.
             base14=fagimd(d,c,law)
-            call peaselimit(int(d(101)),mst,base14,c(35),cut,cap)
+            msch=mst
+            if(law.ge.2013) msch=mstsurv(mst)
+            call peaselimit(int(d(101)),msch,base14,c(35),cut,cap)
             feditems=c(30)-cut
             if(extnd(61).gt.0d0) feditems=min(feditems,extnd(61))
 c Remove income tax, retaining elected sales tax. From 1993
@@ -868,8 +893,13 @@ c including qualifying relatives (TG 10-751).
 c Non-refundable Credit for Child and Dependent Care Expenses                   
       chr = 0.
       if(law.eq.2000) then                                                      
-       chr =.001*max(0.0d0,                                                     
-     &   (250.-max((fagi-30000.d0/sep)/(40.d0/sep),0.0d0)))                
+       if(int(extnd(88)).gt.0) then
+          steps=stepmd(d,c,law,30000d0/sep,1000d0/sep)
+          chr=.25d0*max(0d0,1d0-.1d0*steps)
+       else
+          chr=.001*max(0.0d0,
+     &   (250.-max((fagi-30000.d0/sep)/(40.d0/sep),0.0d0)))
+       endif
       elseif(law.ge.2001.and.law.le.2018) then                                  
 c Tax-General 10-716 until 2019 Ch. 432 and Form 502CR Part B: 32.5%,
 c less a tenth of that per started $1,000 of federal AGI over
@@ -1018,9 +1048,9 @@ c Rates for 2022-2024
       data tab25s/
      &    1000,2.00d0,    0d0,   2000,3.00d0,  10.00d0,   
      &    3000,4.00d0,   30d0, 100000,4.75d0,  52.50d0, 
-     &  125000,5.00d0,  302d0, 150000,5.25d0, 615.00d0, 
+     &  125000,5.00d0,302.5d0, 150000,5.25d0, 615.00d0,
      &  250000,5.50d0,  990d0, 500000,5.75d0,1615.00d0,
-     & 1000000,6.25d0, 4155d0,   1d20,6.50d0,6615.00d0/
+     & 1000000,6.25d0, 4115d0,   1d20,6.50d0,6615.00d0/
       data tab25m/
      &    1000,2.00d0,      0d0,   2000,3.00d0,  10.00d0,
      &    3000,4.00d0,     30d0, 150000,4.75d0,  52.50d0,
@@ -1066,7 +1096,11 @@ c Taxable refunds
       agi=max(0.d0,agi-chexp)
 
 c Pension exclusion - unsure about age limit
-      retinc=d(20)+d(72)                               
+      retinc=d(20)+d(72)
+      if(mst.eq.2) then
+         if(int(extnd(49)).eq.20) retinc=d(72)
+         if(int(extnd(49)).eq.72) retinc=d(20)
+      endif
       call penalloc(d,retinc,65,pent,pens)
       if(d(205).lt.65) pent=0
       if(d(206).lt.65) pens=0
@@ -1079,25 +1113,10 @@ c Pension exclusion - unsure about age limit
 c Taxable Social Security                                                       
       agi = agi-c(79)
 
-c two-income married couple subraction                                          
-      if (mst.eq.2.and.c(2).gt.0.d0) then                                  
-         twoear = 0.                                                             
-         call splitagi(agi,0d0,0d0,d,c,agih,agiw)
-         subtr = d(22) + penexc + chexp + c(79)                          
-         twoh = max(0.0d0,agih - .5*subtr)                                       
-         twow = max(0.0d0,agiw - .5*subtr)                                       
-         if(d(9).eq.1.and.penexc.gt.0)then                                    
-            twoh = max(0.0d0,agih - .5*(d(22)+chexp+c(79))-subt)          
-            twow = max(0.0d0,agiw - .5*(d(22)+chexp+c(79))-subs)          
-         endif 
-         twoear=min(1200d0,max(0d0,min(twoh,twow)))
-c        cinc=d(12)+d(14)+max(0d0,d(17))+max(0d0,d(213))+c(79)
-c        cinc=cinc+max(0d0,c(6))
-c        twoh=d(85)+d(211)+d(212)+.5*cinc+x(35)
-c        twow=d(86)+d(214)+d(215)+.5*cinc+x(36)
-c        if(twoh*twow.gt.0) then                                 
-c           twoear = min(1200d0,twoh,twow)
-c        endif
+c Worksheet 13D starts with federal income before subtractions.
+      if (mst.eq.2.and.c(2).gt.0.d0) then
+        call mdtwo(d,c,0d0,0d0,0d0,chexp,subt,subs,twoear)
+        twoear=min(1200d0,twoear)
         agi = max(0.0d0,agi-twoear)
       endif
       agi = agi-xjobs(d,law)

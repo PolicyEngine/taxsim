@@ -1,0 +1,1 @@
+Kentucky 1977-86 with option 79 and a later federal year from 1982 takes income from Kentucky's own year: no Social Security, a share of long-term gains left out, and no two-earner deduction. Its federal tax deduction leaves out self-employment, minimum and net investment income tax.

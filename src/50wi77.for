@@ -13,9 +13,10 @@
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       common/xcom/x(55)
       common/mtrstep/fdiff,mtr
+      common/amtsepa/amtadd
       double precision rise94(3),fall94(3)
       double precision hc(255),pay(255)
-      logical recalcse,dup89,roundh,wihage
+      logical recalcse,dup89,roundh,wihage,wiretlow
       double precision hd(255),htol,ptol,stol,seded(2)
       parameter (errfac=64.d0*epsilon(1.d0))
       dimension d(255),c(255)                                           
@@ -23,36 +24,29 @@ c     tab names denote /S ingle or M arried/,/# of people over 65/,
 c       and the /year/                                                          
       double precision s077(8,11),s177(5,14)                                    
       double precision m077(9,17),m177(5,21),m277(9,25)
-      dimension s079(3,10),s179(3,14)
+      dimension s079(3,11),s179(3,14)
       double precision m079(3,12),m179(3,15),m279(3,19),lowinc                  
-      dimension dept77(2,7), dept79(2,9), aif(1979:1985),                       
+      dimension sep77(2,7), dept79(2,9),
      &chexp(2011:2021),tuiexp(1998:2022),aiftui(1998:2022)                      
       double precision ltg(1977:2022),iratax                                    
-      dimension ex(2000:2022),exold(2000:2022),aif01(2001:2004)                 
+      dimension ex(2000:2022),exold(2000:2022)
 c     real farmreg(2,9), farmsep(2,9)                                           
       dimension tabj87(2,3),tabp87(2,3),tabs87(2,3)                             
       dimension tabj98(2,3),tabp98(2,3),tabs98(2,3),aif98(1998:1999)            
-      dimension tab77(2,15),tab79(2,8)                                          
+      dimension tab77(2,15),tops79(8,1979:1982)
       dimension tabj86(2,4),tabp86(2,4),tabs86(2,4)                             
       dimension tab(2,8)
-      dimension tab00s(2,5), tab00j(2,5),tab00n(2,5)                            
-      dimension tab01s(2,4), tab01j(2,5),tab01n(2,5)                            
-      dimension tab05s(2,4), tab05j(2,4)                                        
-      dimension tab06s(2,4), tab06j(2,4)                                        
-      dimension tab07s(2,6), tab07j(2,6)                                        
-      dimension tab08s(2,5), tab08j(2,5)                                        
-      dimension tab09s(2,5), tab09j(2,5)                                        
-      dimension tab13s(2,4), tab13j(2,4)                                        
-      dimension tab14s(2,4), tab14j(2,4),aif14(2014:2018)                       
-      dimension tab19s(2,4), tab19j(2,4)                                        
-      dimension tab20s(2,4), tab20j(2,4)                                        
-      dimension tab21s(2,4), tab21j(2,4)                                        
-      dimension tab22s(2,4), tab22j(2,4)                                        
                                                                                 
                                                                                 
       dimension reach(1979:2022), teach(1979:2022), rmax(1979:2022)             
-      dimension aifst(2000:2022),alms(1987:2018),almm(1987:2018),               
+      dimension alms(1987:2018),almm(1987:2018),
      &almphs(1987:2018),almphm(1987:2018)             
+c Form 1 dependent worksheet. Federal amounts stand in for
+c 1999, 2000 and 2007.
+      double precision depmin(1997:2022),depinc(1997:2022)
+      data depmin/650,3*700,3*750,2*800,2*850,900,4*950,
+     &            2*1000,4*1050,3*1100,1150/
+      data depinc/0,8*250,7*300,9*350,400/
 c Wisconsin Schedule EICW, 1993 Act 16, sec. 71.07(9e).
       data rise94/.0115d0,.0625d0,.1875d0/
       data fall94/.0082d0,.0447d0,.134d0/
@@ -65,15 +59,7 @@ c Tuiexp,aiftui from Tuition Expense Worksheet (Form SB)
 c max child care expense from Federal 2441                        
       data chexp/750.0d0,1500.0d0,2250.0d0,8*3000.0d0/                          
       data aif98/1.0d0,1.016d0/                                                 
-      data aif14/1.0d0,1.017d0,1.019d0,1.03d0,1.05d0/                           
       data aif19/1.0d0/                                                         
-c Standard deduction table                                                      
-      data aifst/                                                               
-     &       1.0d0, 1.03d0, 1.062d0, 1.082d0, 1.104d0, 1.134d0,                 
-     &     1.175d0, 1.22d0, 1.244d0, 1.311d0, 1.292d0, 1.307d0,                 
-     &     1.355d0, 1.37d0, 1.4d0  , 1.4236d0,1.d0,1.01d0,1.03d0,               
-     &     1.058d0, 1.077d0,1.0905d0,1.148/                                           
-      data aif01/ 1.d0, 1.0677d0,1.0867d0,1.1105d0/
 c Exemptions (Form 1, line 10 in 2022)                             
       data ex   /600.d0,21*700.d0,700.d0/                                              
       data exold/200.d0,21*250.d0,250.d0/                                              
@@ -83,10 +69,14 @@ c Exemptions (Form 1, line 10 in 2022)
      &     7000.0d0,  6.50d0,  8000.0d0,  7.60d0,  9000.0d0,  8.20d0,           
      &    10000.0d0,  8.80d0, 11000.0d0,  9.30d0, 12000.0d0,  9.90d0,           
      &    13000.0d0, 10.50d0, 14000.0d0, 11.10d0,     1.e20, 11.40d0/           
-      data tab79/                                                               
-     &     3000.0d0,  3.40d0,  6000.0d0,  5.20d0,  9000.0d0,  7.00d0,           
-     &    12000.0d0,  8.20d0, 15000.0d0,  8.70d0, 20000.0d0,  9.10d0,           
-     &    40000.0d0,  9.50d0,     1.e20, 10.00d0/                               
+c Bracket tops for 1979 to 1982. The 1982 tops last through 1985.
+c Legislative Fiscal Bureau, Informational Paper 2, January 2009,
+c Table 12.
+      data tops79/
+     &  3000d0,6000d0, 9000d0,12000d0,15000d0,20000d0,40000d0,1d20,
+     &  3300d0,6600d0, 9900d0,13200d0,16500d0,22000d0,44000d0,1d20,
+     &  3600d0,7200d0,10900d0,14500d0,18100d0,24100d0,48200d0,1d20,
+     &  3900d0,7700d0,11700d0,15500d0,19400d0,25800d0,51600d0,1d20/
       data   tab/                                                               
      &0.d0,3.4d0,0.d0,5.2d0,0.d0,7.0d0,0.d0,8.2d0,0.d0,8.7d0,0.d0,9.1d0,        
      &0.d0,9.5d0,0.d0,10.d0/                                                    
@@ -111,92 +101,10 @@ c Exemptions (Form 1, line 10 in 2022)
      &     5000.0d0,  4.77d0, 10000.0d0, 6.370d0,  1.e20, 6.770d0/              
       data tabs98/                                                              
      &     7500.0d0,  4.77d0, 15000.0d0, 6.370d0,  1.e20, 6.770d0/              
-      data tab00s/                                                              
-     &     5000.0d0,  4.73d0,  8000.0d0, 4.90d0 ,  16000.0d0,6.350d0,           
-     &   116891.0d0,  6.55d0,     1.e20, 6.75d0/                                
-      data tab00j/                                                              
-     &     5000.0d0,  4.73d0, 11000.0d0, 4.85d0 ,  21000.0d0,6.350d0,           
-     &   155851.0d0,  6.55d0,     1.e20, 6.75d0/                                
-      data tab00n/                                                              
-     &     5000.0d0,  4.73d0,  6000.0d0, 5.90d0 ,  11000.0d0,6.350d0,           
-     &    77925.5d0,  6.55d0,     1.e20, 6.75d0/                                
-      data tab01s/                                                              
-     &     8000.0d0,  4.60d0, 16000.0d0, 6.20d0 , 116330.0d0, 6.50d0,           
-     &        1.e20,  6.75d0/                                                   
-      data tab01j/                                                              
-     &    10000.0d0,  4.60d0, 11000.0d0, 5.10d0 ,  22000.0d0, 6.20d0,           
-     &   155100.0d0,  6.50d0,     1.e20, 6.75d0/                                
-      data tab01n/                                                              
-     &     5000.0d0,  4.60d0,  6000.0d0, 5.70d0 , 11000.0d0,  6.20d0,           
-     &    77550.0d0,  6.50d0,     1.e20, 6.75d0/                                
-      data tab05s/                                                              
-     &     8000.0d0,  4.60d0, 18000.0d0, 6.15d0, 132580.0d0,  6.50d0,           
-     &        1.e20,  6.75d0/                                                   
-      data tab05j/                                                              
-     &    12000.0d0,  4.60d0, 24000.0d0, 6.15d0, 176770.0d0,  6.50d0,           
-     &        1.e20,  6.75d0/                                                   
-c                                                                               
-      data tab06s/                                                              
-     &     9000.0d0, 4.60d0, 19000.0d0, 6.150d0, 137410.0d0,  6.50d0,           
-     &        1.e20, 6.75d0/                                                    
-      data tab06j/                                                              
-     &    12000.0d0, 4.60d0, 24000.0d0, 6.150d0, 183210.0d0,  6.50d0,           
-     &        1.e20, 6.75d0/                                                    
-c                                                                               
-      data tab07s/1000.d0,4.4d0,9000.d0,4.6d0,11000.d0,5.3d0,                   
-     &    19000.d0, 6.15d0,142650.d0, 6.5d0,    1.e20,6.75d0/                   
-      data tab07j/1000.d0,4.4d0,12000.d0,4.6d0,13000.d0,5.3d0,                  
-     &    25000.0d0, 6.15d0,190210.0d0, 6.50d0, 1.e20, 6.75d0/                  
-c                                                                               
-      data tab08s/                                                              
-     &     1000.0d0, 4.40d0, 10000.0d0, 4.60d0 ,  19000.0d0, 6.150d0,           
-     &   145460.0d0, 6.50d0,     1.e20, 6.75d0/                                 
-      data tab08j/                                                              
-     &     1000.0d0, 4.40d0, 13000.0d0, 4.60d0 ,  27000.0d0, 6.150d0,           
-     &   193950.0d0, 6.50d0,     1.e20, 6.75d0/                                 
-      data tab09s/                                                              
-     &    10220.0d0, 4.60d0, 20440.0d0, 6.150d0, 153280.0d0, 6.50d0,            
-     &   225000.0d0, 6.75d0,     1.e20, 7.750d0/                                
-      data tab09j/                                                              
-     &    13300.0d0, 4.60d0, 27000.0d0, 6.150d0, 199300.0d0, 6.50d0,            
-     &   292500.0d0, 6.75d0,     1.e20, 7.750d0/                                
-      data tab13s/                                                              
-     &    10750.0d0, 4.40d0, 21490.0d0, 5.840d0, 236600.0d0, 6.27d0,            
-     &        1.e20, 7.650d0/                                                   
-      data tab13j/                                                              
-     &    14330.0d0, 4.40d0, 28650.0d0, 5.840d0, 315460.0d0, 6.27d0,            
-     &        1.e20, 7.650d0/                                                   
-      data tab14s/                                                              
-     &    10910.0d0, 4.0d0, 21820.0d0, 5.840d0, 240190.0d0, 6.27d0,             
-     &        1.e20, 7.650d0/                                                   
-      data tab14j/                                                              
-     &    14540.0d0, 4.0d0, 29090.0d0, 5.840d0, 320250.0d0, 6.27d0,             
-     &        1.e20, 7.650d0/                                                   
-      data tab19s/                                                              
-     &    11760.0d0, 3.86d0,23520.0d0, 5.040d0, 258950.0d0, 6.27d0,             
-     &        1.e20, 7.650d0/                                                   
-      data tab19j/                                                              
-     &    15680.0d0, 3.86d0,31360.0d0, 5.040d0, 345270.0d0, 6.27d0,             
-     &        1.e20, 7.650d0/                                                   
-      data tab20s/                                                              
-     &    11970.0d0, 3.54d0,23930.0d0, 4.650d0, 263480.0d0, 6.27d0,             
-     &        1.e20, 7.650d0/                                                   
-      data tab20j/                                                              
-     &    15960.0d0, 3.54d0,31910.0d0, 4.650d0, 351310.0d0, 6.27d0,             
-     &        1.e20, 7.650d0/                                                   
-      data tab21s/                                                              
-     &    12120.0d0, 3.54d0,24250.0d0, 4.650d0, 266930.0d0, 5.3d0,              
-     &        1.e20, 7.650d0/                                                   
-      data tab21j/                                                              
-     &    16160.0d0, 3.54d0,32330.0d0, 4.650d0, 355910.0d0, 5.3d0,              
-     &        1.e20, 7.650d0/                                                   
-      data tab22s/
-     &12760.d0,3.54d0,25520.d0,4.65d0,280950d0,5.30d0,1.d20,7.65d0/
-      data tab22j/
-     &17010.d0,3.54d0,34030.d0,4.65d0,374600d0,5.30d0,1.d20,7.65d0/
                                                                               
 c                                                                               
-      data dept77/                                                              
+c Preserve separate returns: the other spouse's AGI is unknown.
+      data sep77/
      &    5000.0d0, 800.0d0, 6000.0d0, 700.0d0, 7000.0d0, 600.0d0,              
      &    8000.0d0, 500.0d0, 9000.0d0, 400.0d0, 9669.0d0, 300.0d0,              
      &       1.e20,   0.0d0/                                                    
@@ -287,16 +195,19 @@ c
      &            1.e20 ,4*-3000.0d0/                                           
 c Figure 71.02(2)(gq)3.e steps every $100. Keep each intervening
 c row so equality at a breakpoint selects the next $100 band.
+c Subd. 4.a adds $500 per dependent below $8,000 in these
+c bands, even when the allowance exceeds the band limit.
        data m277/                                                               
-     1 7300.0d0, 5600.0d0, 6100.0d0, 6600.0d0, 7100.0d0,4*7300.0d0,             
+     1 7300.0d0, 5600.0d0, 6100.0d0, 6600.0d0, 7100.0d0,
+     & 7600.0d0, 8100.0d0, 8600.0d0, 9100.0d0,
      & 7400.0d0, 5300.0d0, 5800.0d0, 6300.0d0, 6800.0d0, 7300.0d0,
      & 7800.0d0, 8300.0d0, 8800.0d0,
      2 7500.0d0, 4950.0d0, 5450.0d0, 5950.0d0, 6450.0d0,  6950.0d0,             
-     & 7450.0d0, 7500.0d0, 7500.0d0,                                            
+     & 7450.0d0, 7950.0d0, 8450.0d0,
      & 7600.0d0, 4650.0d0, 5150.0d0, 5650.0d0, 6150.0d0, 6650.0d0,
      & 7150.0d0, 7650.0d0, 8150.0d0,
      3 7700.0d0, 4450.0d0, 4950.0d0, 5450.0d0, 5950.0d0,  6450.0d0,             
-     & 6950.0d0, 7450.0d0, 7700.0d0,                                            
+     & 6950.0d0, 7450.0d0, 7950.0d0,
      & 7800.0d0, 4200.0d0, 4700.0d0, 5200.0d0, 5700.0d0, 6200.0d0,
      & 6700.0d0, 7200.0d0, 7700.0d0,
      4 7900.0d0, 4050.0d0, 4550.0d0, 5050.0d0, 5550.0d0,  6050.0d0,             
@@ -343,6 +254,7 @@ c row so equality at a breakpoint selects the next $100 band.
      &          7000.0d0, 2300.0d0, 2900.0d0,                                   
      &          8000.0d0, 2300.0d0, 2800.0d0,                                   
      &          9000.0d0, 2300.0d0, 2700.0d0,                                   
+     &         10000.0d0, 2300.0d0, 2600.0d0,
      &         11000.0d0, 2300.0d0, 2500.0d0,                                   
      &         12000.0d0, 2300.0d0, 2400.0d0,                                   
      &             1.e20, 2300.0d0, 2300.0d0/                                   
@@ -397,7 +309,7 @@ c row so equality at a breakpoint selects the next $100 band.
      &          7600.0d0, 4650.0d0, 5150.0d0,                                   
      &          7700.0d0, 4450.0d0, 4950.0d0,                                   
      &          7800.0d0, 4200.0d0, 4700.0d0,                                   
-     &          7900.0d0, 4050.0d0, 4500.0d0,                                   
+     &          7900.0d0, 4050.0d0, 4550.0d0,
      &          8000.0d0, 3850.0d0, 4350.0d0,                                   
      &          8100.0d0, 3650.0d0, 4050.0d0,                                   
      &          8200.0d0, 3450.0d0, 3850.0d0,                                   
@@ -406,9 +318,8 @@ c row so equality at a breakpoint selects the next $100 band.
      &         11000.0d0, 3400.0d0, 3600.0d0,                                   
      &         12000.0d0, 3400.0d0, 3500.0d0,                                   
      &             1.e20, 3400.0d0, 3400.0d0/                                   
-      data aif/ 1.0d0, 1.10d0, 1.20d0, 4*1.30d0 /                               
       data ltg
-     & /.5d0, 4*.6d0, .4d0, .2d0, 3*.0d0, 22*.4d0,13*.3d0,.3d0/               
+     & /.5d0, 4*.6d0, .4d0, .2d0, 3*.0d0, 22*.6d0,13*.3d0,.3d0/
       data rmax/ 4*149.d0,3*99.d0,158.0d0, 138.0d0, 170.0d0, 9*200.0d0,         
      & 350.0d0,.0d0,22*300.0d0,300.d0/                                                 
 c Homeowners School Property Tax Credit Table
@@ -426,14 +337,12 @@ c    &             150000.,  3750., 200000.,  2500.,   1.e20,     0./
 c     data requ/  9*3200., 14*5200.,                                            
 c    &            9*5200., 7200., 5*7560., 8*8900.,                             
 c    &            9*1000., 500., 11*510.,2*524./                                
-      data alms /9*30000.0d0,6*33750.0d0,3*35750.0d0,40250.0d0,                 
+      data alms /7*30000.0d0,8*33750.0d0,3*35750.0d0,40250.0d0,
      &11*33750.0d0,54300.0d0,  70300.0d0/                                       
-      data almm /9*40000.0d0,6*45000.0d0,3*49000.0d0,58000.0d0,                 
+      data almm /7*40000.0d0,8*45000.0d0,3*49000.0d0,58000.0d0,
      &11*45000.0d0,84500.0d0, 109400.0d0/                                       
-      data almphs /2*112500.0d0,155000.0d0,27*112500.d0,120700.0d0,             
-     & 500000.0d0/                                                              
-      data almphm /2*150000.0d0,155000.0d0,27*150000.d0,160900.0d0,             
-     &1000000.0d0/                                                              
+      data almphs /30*112500.d0,120700.0d0,500000.0d0/
+      data almphm /30*150000.d0,160900.0d0,1000000.0d0/
       mst = int(d(2))                                                      
       if(mst.eq.5) mst=1  
       mar = int(sorm(mst,1.0d0,2.0d0))                                          
@@ -444,12 +353,30 @@ c only brackets are indexed.  for 1987 on standard deduction also.
 c                                                                               
       if(law.ge.1979.and.law.le.1985) then                                      
        do 20 i=1,8                                                              
-        tab(1,i)=tab79(1,i)*aif(law)                                            
+        tab(1,i)=tops79(i,min(law,1982))
 20     continue                                                                 
       endif                                                                     
       rt=0.                                                                     
+c The 2000 to 2008 bracket and printed table are looked up without the
+c $.001 TAXSIM adds to dividends. It also moves taxable benefits, the
+c unemployment and tuition subtractions and the deduction, so work out
+c taxable income twice, first without it. 1d-9 is for roundoff only.
+      hc=c
+      clean=0d0
+      ifirst=1
+      if(in(law,2000,2008)) ifirst=0
+      do 30 ipass=ifirst,1
+      c=hc
+      if(ipass.eq.0) then
+        c(2)=cleanfagi(d,hc)
+        c(79)=hc(79)-(hc(2)-agimill(int(d(101)))-c(2))
+        c(2)=c(2)+1d-9
+      endif
 c     AGI                                                                       
       agi=c(2)                                                             
+c Keep the dividend marker out of the deduction and its limits.
+c Separate returns keep it: their bands need it at an exact edge.
+      if(law.le.1985.and.sep.eq.1) agi=cleanfagi(d,c)
       txp=d(7)                                                               
 c Keep the inputs for Form 1, EIC and Schedule H consistent.
 c nlaw restored the input omitted under option 49.
@@ -521,12 +448,29 @@ c long term gains taxable in full before 1982
          else if(law.eq.1983) then                                              
             agi = agi + c(7)/3                                             
          else if(law.ge.1987) then                                              
-            capgn = min(c(5),d(70))                                     
+c A long-term loss inside a net gain leaves nothing to exclude.
+            capgn = max(0d0,min(c(5),d(70)))
             capded = ltg(law) * capgn                                           
 c agi=agi-(c(5)+capded) was before 12.09.2021                              
             agi = agi - capded                                                  
          endif                                                                  
       endif   
+c Wis. Stat. 71.05(1)(a)2 also adds back a gain distribution, slot
+c 18, which c(7) omits: all of the part federal AGI leaves out
+c through 1981, 2/3 in 1982 and 1/3 in 1983. That part is half
+c through federal 1977, 60% in 1978-86 and none from 1987. law87
+c omits the whole distribution in 1987-96, so put it back.
+      lawfed=int(d(101))
+      distout=0d0
+      if(law.le.1985) then
+        dist=max(0d0,hd(18))
+        if(lawfed.le.1986) distout=.6d0*dist
+        if(lawfed.le.1977) distout=.5d0*dist
+        if(in(lawfed,1987,1996)) agi=agi+dist
+        if(law.le.1981) agi=agi+distout
+        if(law.eq.1982) agi=agi+2d0*distout/3d0
+        if(law.eq.1983) agi=agi+distout/3d0
+      endif
 c State Income Tax Refund                                                       
       if(law.ge.1980) agi=agi-refund
 c Two-earner deduction in Federal AGI - an addition for Wisconsin AGI           
@@ -556,15 +500,10 @@ c law87 already used full UI in the benefits worksheet.
             fagi = cleanfagi(d,c) + (fagiwi-c(2))
             if(law.eq.2009.and.uirest.gt.0.d0.and.
      &         c(84).gt.0.d0.and.c(227).eq.0.d0) then
-               fagi = fagiwi - c(79) - eicdiv()
-               excess = max(0.d0,fagi+.5d0*c(84)-c(203))
-               band = filing(mst,9000.,12000.,9000.,0.)
-               fagi = fagi + min(.85d0*c(84),
-     &            .5d0*min(c(84),excess,band)
-     &            + .85d0*max(0.d0,excess-band))
+               fagi = fagiwi - c(79) - agimill(int(d(101)))
+               fagi = fagi + wissa(d,c,fagi,c(84))
             endif
-            atol = childtol(d,c,law,.false.,0.d0)
-            if(fagi.lt.agimax-atol) retded = rinc
+            if(wiretlow(d,fagi,agimax)) retded = rinc
             agi = agi - retded
          endif
       endif
@@ -593,218 +532,88 @@ c $500 limit through 2022 also applies to separate returns.
          agi = agi - min(caplss,500.d0,max(0.d0,agi))
       endif
 c Standard Deduction
-      if(law.le.1978)depadd=tablki(dept77,7,agi,d)                           
-      if(law.ge.1979)depadd=tablki(dept79,9,agi,d)                           
-      if(law.le.1978) then                                                      
-c for years before 1978                                                         
-          stded=twn(.15*agi,0.0d0,2000.0d0)+depadd                              
-      else if(law.ge.1979.and.law.le.1985) then                                 
-c for years 1979 - 1985                                                         
-c       get stded from low inc tables                                           
-        stded=0.                                                                
+      if(law.le.1985) then
+        stded=0d0
       else if(sep.eq.2) then
-        call wimfsd(law,d(101),agi,extnd(88).gt.0d0,stded,stdmax,por,
-     &              excess)
-      else if(law.eq.1989) then
-c 1989 Wis. Stat. 71.05(22)(d). Heads of household file as single.
+c wimfsd takes the $.001 off itself. Year 0 stops that on pass 0.
+        call wimfsd(law,d(101)*ipass,agi,extnd(88).gt.0d0,stded,stdmax,
+     &              por,excess)
+      else if(law.ge.1986.and.law.le.1999) then
+c Wis. Stat. 71.05(22). Amounts from the Legislative Fiscal
+c Bureau's Informational Paper 2, January 2009, Table 13.
         if(mar.eq.1) then
-          stded=max(0d0,5200d0-.12d0*max(0d0,agi-7500d0))
-c The continuous formula reaches zero at $50,833.33. Option 88
-c applies the explicit $50,830 cutoff to AGI in cents so the
-c default $0.001 dividend cannot cross it.
-          if(extnd(88).gt.0d0.and.anint(100d0*agi).gt.5083000d0)
-     &       stded=0d0
+c Heads of household use the single amounts before 1994, and
+c after that wherever the single deduction is larger. 1999 Act 9
+c wrote that rule for 1994-99. Until then the head of household
+c formula ran through $25,000 in 1994-98, where it is up to 13
+c cents lower. Option 88 keeps that switch, on AGI in cents.
+          first=7500d0
+          stdmax=5200d0
+          if(law.eq.1999) first=7620d0
+          if(law.eq.1999) stdmax=5280d0
+          stded=max(0d0,stdmax-.12d0*max(0d0,agi-first))
+          if(law.ge.1994.and.(mst.eq.4.or.mst.eq.7)) then
+            stdmax=7040d0
+            if(law.eq.1999) stdmax=7150d0
+            head=stdmax-.22515d0*max(0d0,agi-first)
+            stded=max(stded,head)
+            if(law.le.1998.and.extnd(88).gt.0d0.and.
+     &         anint(100d0*agi).le.2500000d0) stded=head
+          endif
+c Through 1998 the continuous formula reaches zero at $50,833.33.
+c Option 88 applies the explicit $50,830 cutoff to AGI in cents so
+c the default $0.001 dividend cannot cross it.
+          if(law.le.1998.and.extnd(88).gt.0d0.and.
+     &       anint(100d0*agi).gt.5083000d0) stded=0d0
         else
-          stded=max(0d0,8900d0-.19778d0*max(0d0,agi-10000d0))
+          first=10000d0
+          stdmax=8900d0
+          slope=.19778d0
+          if(law.eq.1986) stdmax=7200d0
+          if(law.eq.1986) slope=.10667d0
+          if(law.eq.1987) stdmax=7560d0
+          if(law.eq.1987) slope=.125d0
+          if(law.eq.1999) first=10160d0
+          if(law.eq.1999) stdmax=9040d0
+          stded=max(0d0,stdmax-slope*max(0d0,agi-first))
         endif
-      else if(law.ge.1986.and.law.le.1999) then                                 
-c for years 1986+                                                               
-        if(mar.eq.1) then                                                       
-c for single, widowed and head of household                                     
-           if(agi.le.7500.) then                                                
-              stded = 5200.                                                     
-              if(law.eq.1999) stded = 5280.                                     
-           else                                                                 
-              stded = max(0.0d0,5170.-(agi-7500.)*.12)                          
-              if(law.eq.1999) stded = max(0.0d0,5280.-(agi-7500.)*.12)          
-           endif                                                                
-           if(law.ge.1994.and.(mst.eq.4.or.mst.eq.7)) then                      
-c A new "head of household" filing status is available in 1994+                 
-             if(agi.le.7500.) then                                              
-                stded = 7040.                                                   
-                if(law.eq.1999) stded = 7150.                                   
-             elseif (agi.gt.7500..and.agi.le.25000.) then                       
-                stded = max(0.0d0,6984.-(agi-7500.)*.225)                       
-                if(law.eq.1999)stded = max(0.0d0,7121.-(agi-7500.)*.225)        
-             else                                                               
-                stded = max(0.0d0,3070.-(agi-25000.)*.12)                       
-                if(law.eq.1999)stded = max(0.0d0,3181.-(agi-25000.)*.12)        
-             endif                                                              
-           endif                                                                
-        endif                                                                   
-        if(mst.eq.2) then
-c for married jointly                                                           
-          if(law.eq.1986) then                                                  
-c for year 1986 only                                                            
-             if(agi.le.10000.) then                                             
-              stded = 7200.                                                     
-             else                                                               
-               stded=max(0.0d0,7173.-(agi-10000.)*.128)                         
-             endif                                                              
-          elseif(law.eq.1987) then                                              
-c for year 1987 only                                                            
-             if(agi.le.10000.) then                                             
-              stded = 7560.                                                     
-             else                                                               
-               stded=max(0.0d0,7529.-(agi-10000.)*.125)                         
-             endif                                                              
-          elseif(law.ge.1988) then                                              
-c for years 1988+                                                               
-             if(agi.le.10000.) then                                             
-              stded = 8900.                                                     
-              if(law.eq.1999) stded = 9040.                                     
-             else                                                               
-               stded=max(0.0d0,8851.-(agi-10000.)*.1978)                        
-               if(law.eq.1999)stded=max(0.0d0,9022.-(agi-10000.)*.1978)         
-             endif                                                              
-          endif                                                                 
-        endif                                                                   
       else if(law.ge.2000) then                                                 
-c for year 2000  
-        coeff = aifst(law)                                                      
-        if(mst.eq.1) then                                                       
-c for single                                                                    
-           if(law.lt.2016) then                                                 
-c b=start of phaseout,c=end of phaseout,from standard deduction table
-             b = 10500*coeff                                                    
-             if(agi.le.b) then                                                  
-              stded = 7200*coeff                                                
-             else                                                               
-              stded = max(0.0d0,7200*coeff-(agi-b)*.12)                         
-             endif                                                              
-           else if(law.ge.2016) then                                            
-             b = 14800*coeff                                                    
-             cc = 100383*coeff                                                   
-             if(agi.le.b) then                                                  
-               stded = 10270*coeff     
-             else if(agi.gt.b.and.agi.le.cc) then                                
-               stded = 10270*coeff - .12*(agi-b)
-             else                                                               
-               stded= 0.                                                        
-             endif                                                              
-           endif                                                                
-        else if(mst.eq.4.or.mst.eq.7) then                                      
-c for head of household                                                         
-         if(law.le.2015) then                                                   
-           b = 10500*coeff                                                      
-           cc = 30500*coeff                                                      
-           if(agi.le.b) then                                                    
-              stded = 9300*coeff                                                
-           else if (agi.gt.b.and.agi.le.cc) then                                 
-                stded = max(0.0d0,9300*coeff-(agi-b)*.238)                      
-           else                                                                 
-                stded = max(0.0d0,4826*coeff-(agi-cc)*.12)                       
-           endif
-         else if(law.ge.2016) then                                              
-           b = 14800*coeff                                                      
-c The steep phase-out ends where the single filer's deduction is
-c larger. Taking the larger amount leaves no jump where they meet.
-           xb = max(0d0,agi-b)
-           stded = max(0d0,13260*coeff-.22515d0*xb,
-     &                 10270*coeff-.12d0*xb)
-         endif                                                                  
-        else if(mst.eq.2.or.mst.eq.5) then                                      
-c for married jointly                                                           
-         if(law.le.2015) then                                                   
-           if(agi.lt.14500*coeff) then                                          
-              stded = 12970*coeff                                               
-           else if(agi.ge.14500*coeff.and.agi.lt.16500*coeff) then              
-              stded = 12970*coeff - (agi - 14500*coeff)*.166                    
-           else if(agi.ge.16500*coeff.and.agi.lt.80148*coeff) then              
-              stded = max(0.0d0,                                                
-     &        12638*coeff-.19775*max(0.d0,agi - 16500*coeff))                   
-           endif                                                                
-         else if(law.ge.2016) then                                              
-c Joint standard deduction from 2016
-           if(agi.lt.21360*coeff) then                                          
-              stded = 19010*coeff                                               
-           else if(agi.ge.21360*coeff.and.agi.lt.117477*coeff) then             
-              stded = 19010*coeff - (agi - 21360*coeff)*.19778                  
-           else                                                                 
-              stded = 0                                                         
-           endif                                                                
-         endif                                                                  
-        endif                                                                   
+c Option 88 uses the printed $500 bands for 2009-11 and 2013 on.
+c 2001-06, 2008 and 2012 also have tables, not used yet.
+         i=1
+         if(mst.eq.2) i=2
+         if(mst.eq.4.or.mst.eq.7) i=3
+         stded=wiform(law,i,agi,extnd(88).gt.0d0.and.
+     &                law.ge.2009.and.law.ne.2012)
       endif
 
-c new calculation of stded for 2016+
-
-      
-      bpoint=0
-      bpstd=0
-      z=0.
-      if(law.ge.2016) then 
-        fstd = 10270*aifst(law)
-        if(mst.eq.4.) then
-           fstd=fstd*1.29d0
-           bpoint=43237*aifst(law)
-           if(agi.lt.bpoint) then 
-              phase=max(0.d0,agi-fstd-1500.d0*aifst(law))
-              stded1=max(0.d0,fstd-phase*.225d0)
-           else
-              phase=max(0.d0,bpoint-fstd-1500.d0*aifst(law))
-              z=max(0.d0,fstd-phase*.225d0)
-              stded1=max(0.d0,z-max(0.d0,(agi-43237)*.12))
-           endif
-        elseif(mst.eq.2) then 
-           fstd=fstd*1.85d0
-           phase=max(0.d0,agi-fstd-2500.d0*aifst(law))
-           stded1=max(0.d0,fstd-phase*.198d0)
-        else
-           phase=max(0.d0,agi-fstd-4500.d0*aifst(law))
-           stded1=max(0.d0,fstd-phase*.12d0)
-        endif
-      endif
-
-c      2021 standard deduction calculations for other filers
-      if(law.ge.2021.and.sep.eq.1) then
-
-         coef=aifst(law)/aifst(2021)
-         if(mst.eq.1) then
-c           single
-            h = 11.200d3*coef
-            b = 16.150d3*coef
-            r = 0.12d0
-            stded = h
-              if(agi.gt.b) stded = max(0.d0, h-(agi-b)*r)
-         else if(mst.eq.2) then
-c           joint
-            h = 20.730d3*coef
-            b = 23.300d3*coef
-            r = 0.19778d0
-            stded = h
-            if(agi.gt.b) stded = max(0.d0, h-(agi-b)*r)
-         else if(mst.eq.4) then
-c           head of household
-            h = 14.470d3*coef
-            b = 16.150d3*coef
-            r = 0.22515d0
-            hs = 11.200d3*coef
-            rs = 0.12d0
-c Not less than the single filer's deduction
-            xb = max(0d0,agi-b)
-            stded = max(0d0,h-r*xb,hs-rs*xb)
+      if(d(105).gt.0d0) then
+         if(law.ge.1997) then
+c Form 1 worksheet: a scholarship isn't earned income.
+            earned=c(255)
+            if(d(101).lt.1987d0) earned=c(37)
+            stded=min(stded,max(depmin(law),earned+depinc(law)))
+         else if(law.ge.1986) then
+            stded=min(stded,max(1050d0,c(37)+350d0))
          endif
       endif
-
-c Standard deduction for Dependents                                             
-      if(d(105).gt.0.d0) then                                                
-        stded = min(stded,max(1050.d0,c(37) + 350.d0))                     
-      endif                                                                     
 c  low income allowance only before 1986                                        
       lowinc = 0.                                                               
       nold = int(d(9))                                                       
       idep = int(d(8))+2                                                     
+      if(law.le.1985.and.d(105).gt.0d0) then
+c Subd. 6 uses IRC 911(b) as of 1976: pay and business income. A
+c fellowship isn't pay, and no self-employment tax comes off.
+         earned=max(0d0,hd(11)+hd(17)+sum(hd(211:212))+
+     &                  sum(hd(214:215)))
+      endif
+      if(law.le.1985.and.sep.eq.1) then
+c Subd. 4.a adds a fixed amount for each dependent in each band.
+c Take it in both modes, as the tables do. A line between the bands
+c gives up to $100 for each dependent more than the law.
+         wiagi=wcent(agi,d)
+         depadd=tablk(dept79,9,wiagi,d)
+      endif
       if(law.le.1978) then
 c WI subtracts UI and can use the capital loss inputs even
 c when option 49 masked them for the federal calculation.
@@ -813,43 +622,66 @@ c Only an active loss adjustment uses federally masked capital inputs.
          if(cgsub.gt.0d0)
      &      wiscale=wiscale+abs(d(68))+abs(d(70))
          witol=64d0*epsilon(1d0)*wiscale
-         wiagi=agi
-c Only dependents beyond the width of a table use depadd.
-         do i=1,5
-            if(abs(wiagi-dept77(1,i)).le.witol) wiagi=dept77(1,i)
-         enddo
-         depadd=tablki(dept77,7,wiagi,d)
+         if(sep.eq.2) then
+            wiagi=agi
+            stded=twn(.15d0*agi,0d0,2000d0)+tablki(sep77,7,agi,d)
+            do i=1,5
+               if(abs(wiagi-sep77(1,i)).le.witol) wiagi=sep77(1,i)
+            enddo
+            depadd=tablki(sep77,7,wiagi,d)
+         else
+c Section 71.02(2)(gq) caps only the percentage at $2,000.
+            pctbase=agi
+            if(d(105).gt.0d0) pctbase=min(agi,earned)
+            stded=twn(.15d0*pctbase,0d0,2000d0)+d(8)*depadd
+         endif
+         depstep=depadd
         if(mar.eq.1.and.nold.eq.0) then                                         
-          lowinc=witab(s077,8,11,wiagi,idep,depadd,law,witol)
+          lowinc=witab(s077,8,11,wiagi,idep,depstep,law,witol,sep)
         else if(mar.eq.1.and.nold.eq.1) then                                    
-          lowinc=witab(s177,5,14,wiagi,idep,depadd,law,witol)
+          lowinc=witab(s177,5,14,wiagi,idep,depstep,law,witol,sep)
         else if(mar.eq.2.and.nold.eq.0) then                                    
-          lowinc=witab(m077,9,17,wiagi,idep,depadd,law,witol)
+          lowinc=witab(m077,9,17,wiagi,idep,depadd,law,witol,sep)
         else if(mar.eq.2.and.nold.eq.1) then                                    
-          lowinc=witab(m177,5,21,wiagi,idep,depadd,law,witol)
+          lowinc=witab(m177,5,21,wiagi,idep,depadd,law,witol,sep)
         else if(mar.eq.2.and.nold.eq.2) then                                    
-          if(int(extnd(88)).eq.1) then
-            lowinc=witab(m277,9,25,wiagi,idep,depadd,law,witol)
+c Both modes need each $100 band. The first starts at $7,200.
+          if(wiagi.lt.7200d0) then
+            lowinc=5700d0+d(8)*tablk(dept79,9,wiagi,d)
           else
-            lowinc=witab(m277(:,(/1,3,5,7,9,11,13,15,16,17,
-     &             18,19,21,22,23,24,25/)),9,17,wiagi,idep,
-     &             depadd,law,witol)
+c Beyond seven dependents, continue the same $500 step as
+c in the table.
+            if(wiagi.lt.8000d0) depstep=500d0
+            lowinc=witab(m277,9,25,wiagi,idep,depstep,law,witol,sep)
           endif
         endif                                                                   
+        if(d(105).gt.0d0) then
+c The 1300 has no upper limit. The tables end at 8667, where 15%
+c of all income passes it, but here the 15% is of earnings only.
+c Subd. 6 caps the allowance and not the percentage deduction.
+          if(wiagi.gt.8667d0) lowinc=1300d0+d(8)*depstep
+          lowinc=min(lowinc,earned)
+        endif
       else if(law.ge.1979.and.law.le.1985) then                                 
+        if(sep.eq.2) then
+          wiagi=agi
+          depadd=tablki(dept79,9,agi,d)
+        endif
         if(mar.eq.1.and.nold.eq.0) then                                         
-          lowinc=witab(s079,3,10,agi,idep,depadd,law,0d0)
+          lowinc=witab(s079,3,11,wiagi,idep,depadd,law,0d0,sep)
         else if(mar.eq.1.and.nold.eq.1) then                                    
-          lowinc=witab(s179,3,14,agi,idep,depadd,law,0d0)
+          lowinc=witab(s179,3,14,wiagi,idep,depadd,law,0d0,sep)
         else if(mar.eq.2.and.nold.eq.0) then                                    
-          lowinc=witab(m079,3,12,agi,idep,depadd,law,0d0)
+          lowinc=witab(m079,3,12,wiagi,idep,depadd,law,0d0,sep)
         else if(mar.eq.2.and.nold.eq.1) then                                    
-          lowinc=witab(m179,3,15,agi,idep,depadd,law,0d0)
+          lowinc=witab(m179,3,15,wiagi,idep,depadd,law,0d0,sep)
         else if(mar.eq.2.and.nold.eq.2) then                                    
-          lowinc=witab(m279,3,19,agi,idep,depadd,law,0d0)
+          lowinc=witab(m279,3,19,wiagi,idep,depadd,law,0d0,sep)
         endif                                                                   
       endif               
-      stded=max(stded,lowinc)                                                   
+      stded=max(stded,lowinc)
+c From 1979 subd. 6 caps the whole deduction.
+      if(in(law,1979,1985).and.d(105).gt.0d0) stded=min(stded,earned)
 c    Itemized Deductions                                                        
 c    become credit after 1986                                                   
 c Schedule 1 uses federal Schedule A interest. Ordinary loans
@@ -860,24 +692,52 @@ c ceiling through 1992 (repealed by 1991 Act 39).
       inrst=d(56)+wiinv
 c Preserve 1986 cents and avoid integer overflow in other years.
       if(law.ne.1986) inrst=aint(inrst)
-      contr=d(58)+d(59)+d(60)                                          
       if(law.le.1985) then                                                      
-        xitded=c(30)                                                       
+        xitded=c(30)
+c Federal nonitemizers in law79 retain gifts outside c(30).
+        if(d(254).eq.1.and.in(int(d(101)),1982,1986))
+     &     xitded=xitded+giftded(d,c)
 c       if(law.le.1983)xitded=xitded+c(76)                                 
         if(law.ge.1979.and.law.le.1985) then                                    
           xitded=xitded+min(d(65),100.*txp)                                  
-          xitded=max(0.d0,xitded-d(50)-d(51)-d(52)-d(55))           
+c Wis. Stat. 71.02(2)(f) leaves out section 164 taxes from 1979.
+c Take out those the federal year put in c(30), without an input
+c that option 49 omitted. c(215) has the income or sales tax from
+c 1987 and every tax, capped, from 2018. A standard federal return
+c has no property tax in d(51), but hd(51) keeps it for credits.
+          taxout=c(215)
+          if(lawfed.le.1986) taxout=hd(50)+hd(52)+hd(55)
+          if(lawfed.le.2017) taxout=taxout+hd(54)
+          if(lawfed.le.2017.and.i49.ne.51) taxout=taxout+d(51)
+          if(in(lawfed,2009,2010)) taxout=taxout+hd(55)
+          xitded=max(0.d0,xitded-taxout)
         endif                                                                   
       else if(law.ge.1986) then                                                 
         health=c(20)
+c Schedule 1 uses the allowable medical amount before election.
+        if(d(254).eq.1) health=c(230)
+        contr=giftded(d,c)
+c 2020 Form 1 instructions exclude Form 1040 line 10b.
+        contr=max(0d0,contr-c(235))
 c Schedule I, Part II: Wisconsin retained the 10% floor
 c through 2020. Schedule 1 uses Wisconsin-adjusted FAGI.
         if(law.eq.2019.or.law.eq.2020) health =
      &    max(0d0,d(47)+d(48)+d(49)-.1d0*max(0d0,fagiwi))
         xitded=health+contr+inrst
-        if(law.ge.1987)xitded=xitded+d(26)+                                  
-     &          max(0.0d0,d(63)-.02*c(2))+d(66)                      
+c Moving expenses became an adjustment in 1994. Act 9
+c excludes miscellaneous deductions beginning in 2000.
+        if(in(law,1987,1993)) xitded=xitded+d(26)
+        if(in(law,1987,1999)) xitded=xitded+
+     &          max(0d0,d(63)-.02d0*max(0d0,c(2)))+d(66)
       endif                                                                     
+c Form 1 Schedule 1. Apply the federal section 68 share only
+c to covered items. Medical and investment interest are exempt.
+c The 2016 and 2017 instructions spare filers who owe federal AMT.
+      if(in(law,2013,2017).and.c(35).gt.0d0.and.
+     &   (law.le.2015.or.c(70).le.0d0)) then
+         covered=contr+d(56)-d(168)
+         xitded=xitded-covered*c(34)/c(35)
+      endif
       xitded = max(0.0d0,xitded)                                                
       if(law.le.1985) then                                                      
         deduc = max(xitded,stded)                                               
@@ -892,8 +752,30 @@ c Deduction for Exemptions since 2000
      &+exold(law)*(d(9)+d(10))                                            
       if(d(105).gt.0.d0) exemp = 0.d0                                        
       taxinc=max(taxinc-exemp,0.0d0)                                            
-c  joint filing not allowed pre-86                                              
-      if(law.le.1978) then                                                      
+      if(ipass.eq.0) clean=anint(100d0*taxinc)/100d0
+30    continue
+c Joint filing began in 1986. Before that each spouse paid tax on
+c their own wages and business income. Split the rest of AGI
+c evenly. A couple could divide its deductions as it chose (Wis.
+c Stat. 71.02(3)(f)-(g)), so give them where they save most tax:
+c to the higher earner until the two incomes are level. gap is the
+c difference in earnings, less any that option 49 left out of AGI.
+      if(law.le.1985.and.mst.eq.2) then
+        gap=hd(211)+hd(212)-hd(214)-hd(215)
+        if(i49.ne.11) gap=gap+d(85)-d(86)
+        if(i49.ne.17) gap=gap+d(17)-2d0*d(216)
+        ylow=min(max(0d0,.5d0*(agi-abs(gap))),.5d0*taxinc)
+        yhigh=taxinc-ylow
+        if(law.le.1978) then
+          call look(tab77,ylow,15,n,taxlow,1d0,0d0,rtlow,d)
+          call look(tab77,yhigh,15,n,taxhigh,1d0,0d0,rthigh,d)
+        else
+          call look(tab,ylow,8,n,taxlow,1d0,0d0,rtlow,d)
+          call look(tab,yhigh,8,n,taxhigh,1d0,0d0,rthigh,d)
+        endif
+        statax=taxlow+taxhigh
+        rt=max(rtlow,rthigh)
+      else if(law.le.1978) then
         call look(tab77,taxinc,15,n,statax,1.0d00,-d(2),rt,d)             
       else if(law.ge.1979.and.law.le.1985) then                                 
         call look(tab,taxinc,8,n,statax,1.0d00,-d(2),rt,d)                
@@ -918,111 +800,21 @@ c  joint filing not allowed pre-86
      &   call look(tabp98,taxinc,3,n,statax,aif98(law),0.0d0,rt,d)           
         if(mar.eq.1)                                                            
      &   call look(tabs98,taxinc,3,n,statax,aif98(law),0.0d0,rt,d)           
-      else if(law.eq.2000) then                                                 
-        if(mst.eq.2)                                                            
-     &   call look(tab00j,taxinc,5,n,statax,1.0d00,0.0d0,rt,d)               
-        if(mst.eq.3.or.mst.eq.6)                                                
-     &   call look(tab00n,taxinc,5,n,statax,1.0d00,0.0d0,rt,d)               
-        if(mst.eq.1.or.mst.eq.4.or.mst.eq.7)                                    
-     &   call look(tab00s,taxinc,5,n,statax,1.0d00,0.0d0,rt,d)               
-      else if(law.ge.2001.and.law.le.2004) then                                 
-        if(mst.eq.2)                                                            
-     &   call look(tab01j,taxinc,5,n,statax,aif01(law),0.0d0,rt,d)           
-        if(mst.eq.3.or.mst.eq.6)                                                
-     &   call look(tab01n,taxinc,5,n,statax,aif01(law),0.0d0,rt,d)           
-        if(mst.eq.1.or.mst.eq.4.or.mst.eq.7)                                    
-     &   call look(tab01s,taxinc,4,n,statax,aif01(law),0.0d0,rt,d)           
-      else if(law.eq.2005) then                                                 
-        if(mst.eq.1.or.mst.eq.4.or.mst.eq.7) then                               
-         call look(tab05s,taxinc,4,n,statax,1.0d0,0.0d0,rt,d)                
-        else                                                                    
-         taxy = taxinc*sep                                                      
-         call look(tab05j,taxy,4,n,stat,1.0d0,0.0d0,rt,d)                    
-         statax = stat/sep                                                      
-        endif                                                                   
-      else if(law.eq.2006) then                                                 
-        if(mst.eq.1.or.mst.eq.4.or.mst.eq.7) then                               
-         call look(tab06s,taxinc,4,n,statax,1.0d0,0.0d0,rt,d)                
-        else                                                                    
-         taxy = taxinc*sep                                                      
-         call look(tab06j,taxy,4,n,stat,1.0d0,0.0d0,rt,d)                    
-         statax = stat/sep                                                      
-        endif                                                                   
-      else if(law.eq.2007) then                                                 
-        if(mst.eq.1.or.mst.eq.4.or.mst.eq.7) then                               
-         call look(tab07s,taxinc,6,n,statax,1.0d0,0.0d0,rt,d)                
-        else                                                                    
-         taxy = taxinc*sep                                                      
-         call look(tab07j,taxy,6,n,stat,1.0d0,0.0d0,rt,d)                    
-         statax = stat/sep                                                      
-        endif                                                                   
-      else if(law.eq.2008) then                                                 
-        if(mst.eq.1.or.mst.eq.4.or.mst.eq.7) then                               
-         call look(tab08s,taxinc,5,n,statax,1.0d0,0.0d0,rt,d)                
-        else                                                                    
-         taxy = taxinc*sep                                                      
-         call look(tab08j,taxy,5,n,stat,1.0d0,0.0d0,rt,d)                    
-         statax = stat/sep                                                      
-        endif                                                                   
-      else if(law.ge.2009.and.law.le.2012) then                                 
-        if(mst.eq.1.or.mst.eq.4.or.mst.eq.7) then                               
-         call look(tab09s,taxinc,5,n,statax,1.0d0,0.0d0,rt,d)                
-        else                                                                    
-         taxy = taxinc*sep                                                      
-         call look(tab09j,taxy,5,n,stat,1.0d0,0.0d0,rt,d)                    
-         statax = stat/sep                                                      
-        endif                                                                   
-      else if(law.eq.2013) then                                                 
-        if(mst.eq.1.or.mst.eq.4.or.mst.eq.7) then                               
-         call look(tab13s,taxinc,4,n,statax,1.0d0,0.0d0,rt,d)                
-        else                                                                    
-         taxy = taxinc*sep                                                      
-         call look(tab13j,taxy,4,n,stat,1.0d0,0.0d0,rt,d)                    
-         statax = stat/sep                                                      
-        endif                                                                   
-      else if(law.ge.2014.and.law.le.2018) then                                 
-        if(mst.eq.1.or.mst.eq.4.or.mst.eq.7) then                               
-         call look(tab14s,taxinc,4,n,statax,aif14(law),0.0d0,rt,d)           
-        else                                                                    
-         taxy = taxinc*sep                                                      
-c inna 04.30.2018 do not change to ,-d(2),                                   
-         call look(tab14j,taxy,4,n,stat,1.0d0,0.d0,rt,d)                     
-         statax = stat/sep                                                      
-        endif                                                                   
-      else if(law.eq.2019) then                                                 
-        if(mst.eq.1.or.mst.eq.4.or.mst.eq.7) then                               
-         call look(tab19s,taxinc,4,n,statax,1.0d0,0.0d0,rt,d)                
-        else                                                                    
-         taxy = taxinc*sep                                                      
-         call look(tab19j,taxy,4,n,stat,1.0d0,0.d0,rt,d)                     
-         statax = stat/sep                                                      
-        endif                                                                   
-      else if(law.eq.2020) then                                                 
-        if(mst.eq.1.or.mst.eq.4.or.mst.eq.7) then
-         call look(tab20s,taxinc,4,n,statax,1.d0,0.0d0,rt,d)                
-        else                                                                    
-         taxy = taxinc*sep                                                      
-         call look(tab20j,taxy,4,n,stat,1.d0,0.d0,rt,d)                     
-         statax = stat/sep                                                      
+      else
+        y=taxinc
+        if(law.le.2008) taxinc=clean
+        call wirates(d,law,statax)
+        taxinc=y
+c Only the table's tax uses clean. By default, and from $100,000,
+c just the rate does.
+        if(law.le.2008.and.(extnd(88).le.0d0.or.clean.ge.99999.5d0))
+     &     then
+          y=rt
+          call wirates(d,law,statax)
+          rt=y
         endif
-
-      else if(law.eq.2021) then                                                 
-        if(mst.eq.1.or.mst.eq.4.or.mst.eq.7) then
-         call look(tab21s,taxinc,4,n,statax,1.d0,0.0d0,rt,d)                
-        else                                                                    
-         taxy = taxinc*sep                                                      
-         call look(tab21j,taxy,4,n,stat,1.d0,0.d0,rt,d)                     
-         statax = stat/sep                                                      
-        endif                                                                   
-      else if(law.eq.2022) then                                                 
-        if(mst.eq.1.or.mst.eq.4.or.mst.eq.7) then
-         call look(tab22s,taxinc,4,n,statax,1.d0,0.0d0,rt,d)                
-        else                                                                    
-         taxy = taxinc*sep                                                      
-         call look(tab22j,taxy,4,n,stat,1.d0,0.d0,rt,d)                     
-         statax = stat/sep                                                      
-        endif                                                                   
       endif                                                                     
+      tax79=statax
       if(law.eq.1979)statax=statax-min(statax*.16,900.0d0)                      
 c 10% surtax in 1983                                                            
       if(law.eq.1983)statax=statax*1.1                                          
@@ -1033,6 +825,7 @@ c  non-refundable credits, taken pre-amnt, ira tax
 c 1. Personal exemption credits before year 2000.                               
       exempc = 0.                                                               
       if(law.le.1985) then                                                      
+          if(d(105).gt.0d0) txp=max(1d0,txp)
           exempc=(20.*txp) + (5*d(9)) + (20*d(8))                         
           if(mst.eq.4.or.mst.eq.7) exempc = exempc + 20.                        
       elseif(law.gt.1985.and.law.le.1996) then                                  
@@ -1058,18 +851,24 @@ c 1. Personal exemption credits before year 2000.
 c 2. Wisconsin Itemized deduction credit since 1986 Schedule 1, form 1                            
       xcred = 0.d0                                                              
       ided = int(d(4))                                                       
-      if(law.eq.1999.and.ided.eq.-2) xitded=0                                   
+      if(law.eq.1999.and.ided.eq.-2.and.d(254).eq.0) xitded=0
       if(law.ge.1986) xcred = .05*max(0.0d0,xitded - stded)                     
 c 3. School Property Tax Credit                                                 
 c The School property tax/rent credit is 0 for 1999                             
       spcred = 0.d0                                                             
       if(law.eq.1978) then                                                      
-        if(d(160).gt.0.0d0) then                                             
-          spcred = 40.d0                                                        
-        else                                                                    
-c WI Tax Bulletin 9 bases the 1978 credit on tax accrued.
+        if(sep.eq.2) then
+c Separate returns keep it: the deduction needs both incomes.
+          spcred = 40.d0
+          if(d(160).le.0d0) spcred = twn(.1*d51,40.0d0,100.0d0)
+        else if(wcent(d(160),d).gt.0d0.or.wcent(d51,d).gt.0d0) then
+c WI Tax Bulletin 9 bases the 1978 credit on tax accrued: 10% of it,
+c from $40 to $100, also for people who paid rent too. Rent alone
+c gives $40.
           spcred = twn(.1*d51,40.0d0,100.0d0)
-        endif                                                                   
+        endif
+c It also refuses the credit to a dependent under 62.
+        if(d(105).gt.0d0.and.d(205).lt.62d0) spcred=0d0
       else if(law.ge.1979) then                                                 
 c Form 1 school credit includes rent with heat. From 1986
 c separate returns have half the combined limit (Act 261).
@@ -1146,32 +945,14 @@ c https://www.revenue.wi.gov/TaxForms2020/2020-ScheduleI-inst.pdf
          eicrate = rtless(law,ieic)
          eicstart = ymaxf(law,ieic,mwi)
          if(int(extnd(88)).eq.1) then
-c Recompute both EIC table lookups. Federal c(59) is continuous.
+c Recompute both lookups with Wisconsin adjustments.
 c Use law87 earnings without nonprop and AGI before Schedule SB.
 c https://www.irs.gov/pub/irs-prior/p596--2020.pdf#page=31
 c https://www.irs.gov/pub/irs-drop/rp-19-44.pdf#page=10
             earn=dnint(hd(11)+hd(17)+hd(211)+hd(214)
      &                 +hd(212)+hd(215)-.5d0*c(175))
             high=max(earn,dnint(fagiwi-eicdiv()))
-            eicend=amax(law,ieic,mwi)
-            eicfed=0d0
-            if(earn.ge.1d0.and.high.lt.eicend) then
-c As in priorrebate, use $50 midpoints except for bands crossing
-c the plateau. Shorten the last band at the income limit.
-               rate=rtbase(law,ieic)
-               cap=merge(10540d0,14800d0,ieic.eq.1)
-               peak=rate*cap
-               band=50d0*aint(earn/50d0)
-               eicfed=peak
-               if(band+50d0.le.cap) eicfed=rate*(band+25d0)
-               band=50d0*aint(high/50d0)
-               if(band.ge.eicstart) then
-                  eicmid=(band+min(band+50d0,eicend))/2d0
-                  eicpo=eicrate*(eicmid-eicstart)
-                  eicfed=min(eicfed,peak-eicpo)
-               endif
-               eicfed=dnint(max(0d0,eicfed))
-            endif
+            call eictable(law,ieic,mwi,earn,high,eicfed,eicpo)
          else
             eicmax = crmax(law,ieic,mwi)
             eicpo = eicrate*max(0.d0,fagiwi-eicstart)
@@ -1286,44 +1067,109 @@ c for years before 1989 EIC was non-refundable
          earncrn=0
          earncrr=earncr
       endif
-      refno=twocrd+xcred+exempc+chcr+spcred+wcred+earncrn
+      refno=xcred+exempc+chcr+spcred+wcred+earncrn
+      if(law.lt.1987) refno=refno+twocrd
       statax=max(0d0,statax-refno)  
+      if(law.eq.1979) then
+c The 16% credit came after the exemptions and the property credit.
+c Supplement to Wisconsin Tax Bulletin 13, items I.B and I.E:
+c https://www.revenue.wi.gov/WisconsinTaxBulletin/013law.pdf
+        statax=max(0d0,tax79-refno)
+        cut79=min(.16d0*statax,900d0)
+        if(mst.eq.2.and.wcent(statax,d).gt.5625d0) then
+c Bulletin 13, I.B: each spouse has a separate $900 limit.
+c The sign of gap identifies the older spouse's tax.
+          a79=taxlow-20d0
+          b79=taxhigh-20d0
+          if(merge(d(206),d(205),gap.ge.0d0).ge.65d0) a79=a79-5d0
+          if(merge(d(205),d(206),gap.ge.0d0).ge.65d0) b79=b79-5d0
+c I.E lets spouses put the property or rent credit where it saves
+c most. The split of dependents is open: take them from the lower
+c tax, the smallest reduction that any split gives.
+          small=min(a79,b79)-20d0*d(8)
+          big79=max(a79,b79)
+          cut79=.16d0*min(statax,max(0d0,min(small,5625d0))
+     &                           +min(big79,5625d0))
+        endif
+        statax=statax-cut79
+      endif
 
 c Additional Taxes                                                              
 c alternative minimum tax                                                       
 c Wisconsin eliminates AMT, effective for tax years beginning after December 31,
       amt=0.                                                                    
-      if(law.ge.1981.and.law.le.1985.and.xitded.gt.10000) then                  
-        xtra=(contr+inrst+d(66)-(.6*max(0.0d0,agi)))                         
-        xtra=max(0.0d0,xtra)                                                    
-        amt=max(0.0d0,(d(81)+c(7)+d(18))+xtra-10000.)*.05            
-      else if(law.eq.1986) then                                                 
-        amt=max(0.0d0,.55*c(70))                                           
+      if(law.ge.1981.and.law.le.1985) then
+c Wis. Stat. 71.60 and Schedule MT: 5% of preferences over $10,000
+c for each person, added to the income tax. From 1982 Wisconsin
+c counts the part of a net long-term gain it leaves out.
+        wipref=max(0d0,hd(81))
+        wigain=c(7)+distout
+        if(law.eq.1982) wipref=wipref+wigain/3d0
+        if(law.eq.1983) wipref=wipref+2d0*wigain/3d0
+        if(law.ge.1984) wipref=wipref+wigain
+c Itemized deductions other than medical and casualty, up to AGI,
+c over 60% of AGI. None with the standard deduction. Take out the
+c medical and casualty amounts that the federal year put in c(30).
+c wischedi keeps the federal medical deduction in c(225) and AGI in
+c c(232), before it takes off a disallowed business loss. law60 has
+c the medical deduction in c(20). The casualty floor is none through
+c 1963, then $100, and from 1983 10% of AGI as well.
+c In 2009 law87 uses the larger of $500 and 10%.
+        wiout=0d0
+        wioth=0d0
+        if(xitded.ge.stded) then
+          wimed=c(225)
+          if(lawfed.le.1976) wimed=c(20)
+          tenth=.1d0*max(0d0,c(232))
+          casmin=0d0
+          if(lawfed.ge.1964) casmin=100d0
+          if(lawfed.ge.1983) casmin=100d0+tenth
+          if(lawfed.eq.2009) casmin=max(500d0,tenth)
+          wicas=max(0d0,hd(61)-casmin)
+          wiout=min(xitded,wimed+wicas)
+          wioth=xitded-wiout
+        endif
+        wiaid=max(0d0,min(wioth,max(0d0,agi))-.6d0*max(0d0,agi))
+c Tax Bulletin 40, tax release 2: no more than recomputed income.
+        wiinc=agi+wipref
+        wirec=wiinc-wiout-min(wioth,.6d0*max(0d0,wiinc))
+        wibase=min(wipref+wiaid,max(0d0,wirec))
+c Each spouse has an exclusion. Split the base evenly.
+        wiex=10000d0
+        if(mst.eq.2) wiex=20000d0
+        amt=.05d0*max(0d0,wibase-wiex)
+c 1983 Act 212 repealed the 1984 surtax before it took effect.
+        if(law.eq.1983) amt=1.1d0*amt
+        statax=statax+amt
+      else if(law.eq.1986) then
+c 1985 Act 29: 55% of the federal minimum tax owed, added on.
+        amt=max(0d0,.55d0*c(70))
+        statax=statax+amt
       else if(law.ge.1987.and.law.le.2018) then                                 
-c Schedule MT uses the same UI and retirement adjustments.
-        alminy = c(69)-d(22)-c(79)+uirest-retded
-        if(ui.gt.0.d0) alminy = alminy - ui + uitax
-c capital gain subtraction                                                      
-        if(d(68).ge.0.) then                                                 
-         alminy = alminy +(ltg(law)*max(d(70),0.0d0))                        
-        else if(d(68).lt.0) then                                             
-         alminy = alminy +(ltg(law)*max(d(70)+d(68),0.0d0))               
-        endif                                                                   
-        if(mar.eq.1) then                                                       
-          phsout = .25*max(0.0d0,alminy-almphs(law))                            
-          alminy = alminy-max(0.0d0,alms(law)-phsout)                           
-        else if(mar.eq.2) then                                                  
-          phsout = .25*max(0.0d0,alminy-(almphm(law)/sep))                      
-          alminy = alminy-max(0.0d0,almm(law)-phsout)                           
-        endif                                                                   
-c amt -tentative minimum tax                                                    
-        amt = max(0.0d0,alminy*.065 - statax)                                   
-        statax = statax + amt                                                   
-      endif                      
-
-c alternative minimum tax through 2018                                          
-      amt = max(0.0d0,amt - statax)                                             
-      statax = statax+amt   
+c Schedule MT, and 1987 Act 27: federal AMTI before the addition
+c for separate filers, plus Wisconsin's changes to AGI. Federal
+c AMTI already leaves out the state refund.
+        alminy = c(69)+(agi-c(2))+refund
+        if(int(d(101)).ge.1988) alminy = alminy-amtadd
+        if(mar.eq.1) then
+          phsout = .25d0*max(0.0d0,alminy-almphs(law))
+          alminy = alminy-max(0.0d0,alms(law)-phsout)
+        else
+c A separate return has half the joint amounts. From 1989 it also
+c adds a quarter of AMTI over the income where they run out.
+          if(sep.eq.2.and.law.ge.1989) alminy = alminy+
+     &       min(almm(law)/2,.25d0*max(0d0,
+     &       alminy-almphm(law)/2-2*almm(law)))
+          phsout = .25d0*max(0.0d0,alminy-almphm(law)/sep)
+          alminy = alminy-max(0.0d0,almm(law)/sep-phsout)
+        endif
+        amt = alminy*.065d0
+c The minimum tax is the part above the regular tax.
+        amt = max(0.0d0,amt - statax)
+        statax = statax+amt
+      endif
+c From 1987 the married couple credit comes after it.
+      if(law.ge.1987) statax = max(0d0,statax-twocrd)
 c IRA, other retirement plans, MSA's penalties                                  
       iratax=0.0d0                                                              
       if(law.ge.1984) iratax = .33*d(42)                                     
@@ -1570,19 +1416,10 @@ c (IRC 86). Under option 86 retain supplied separate benefits.
           fedss = c(79)
           if(grossss.gt.0.d0.and.
      &       (extnd(86).le.0.d0.or.sep.ne.2)) then
-            excess = max(0.d0,fagi+.5d0*grossss-c(203))
-            band = filing(mst,9000.,12000.,9000.,0.)
-            fedss = min(.85d0*grossss,.5d0*min(grossss,excess,band)
-     &            + .85d0*max(0.d0,excess-band))
+            fedss = wissa(d,c,fagi,grossss)
           endif
           fagi = fagi + fedss
-          capscale = gainscale
-          if(c(6).gt.c(5)) capscale = abs(c(6))
-          atol = errfac*(shared + capscale + abs(hd(21))
-     &         + abs(hd(22)) + abs(hd(24)) + abs(hd(224))
-     &         + abs(c(151)) + abs(c(78)) + abs(fedss)
-     &         + abs(hadj) + abs(uirest))
-          if(fagi.lt.agimax-atol) wiord = wiord - rinc
+          if(wiretlow(d,fagi,agimax)) wiord = wiord - rinc
         endif
 c law87 includes distributions in c(5) and c(6) from 1997.
         caplss = -c(6)
@@ -1708,10 +1545,41 @@ c Either spouse may satisfy the positive earned-income test.
      &   (mst.ne.2.or.(d(206).lt.62.and.earns.le.stol))) pcred = 0.d0
       refcrd=pcred+earncrr          
       statax = statax - refcrd
+c Report each amount from its own unrounded value after tax.
+      if(law.le.1985) then
+        stded=wcent(stded,d)
+        taxinc=wcent(taxinc,d)
+      endif
       return                                                                    
       end                                                                       
+c Federally taxable Social Security when other income is y, by the
+c rules of the federal year (IRC 86). law87 and law24 save the
+c filing threshold in c(203). law79 doesn't, so set it here. y is
+c net of the two-earner deduction, c(32), which IRC 86 adds back.
+      double precision function wissa(d,c,y,ssa)
+      implicit none
+      integer lawf,m,jstat
+      double precision d(255),c(255),y,ssa,base,over,slope,filing,prov
+      double precision xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
+     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd,xndxa
+      common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
+     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
+      wissa=0d0
+      lawf=int(d(101))
+      if(lawf.lt.1984) return
+      m=int(d(2))
+      base=c(203)
+      prov=y+.5d0*ssa
+      if(lawf.le.1986) then
+         prov=prov+c(32)
+         base=filing(jstat(m),25000d0,32000d0,25000d0,0d0)
+         if(extnd(17).ne.0d0) base=base*xndxa(lawf)/xndxa(1984)
+      endif
+      call ssbenefits(lawf,m,ssa,prov,base,over,wissa,slope)
+      end
+
 c                                                                               
-      double precision function witab(tab,m,n,y,ndx,depadd,law,tol)
+      double precision function witab(tab,m,n,y,ndx,depadd,law,tol,isep)
       implicit double precision(a-h,o-z)
       dimension tab(m,n)
 c Wis. Stat. 71.02(2)(gq)3.a-e and 4.a use exclusive upper
@@ -1719,11 +1587,9 @@ c bounds. The last finite entry in each 1977-78 table is only
 c the switch to the percentage deduction, not a statutory edge.
       do j=1,n-1
          if(law.le.1978.and.j.lt.n-1) then
-            if(tab(1,j+1)-tab(1,j).eq.200d0) then
-               if(y-tab(1,j).le.tol) exit
-            else
-               if(y-tab(1,j).lt.-tol) exit
-            endif
+            if(y-tab(1,j).lt.-tol) exit
+         else if(law.ge.1979.and.isep.eq.1) then
+            if(y.lt.tab(1,j)) exit
          else
             if(y.le.tab(1,j)) exit
          endif

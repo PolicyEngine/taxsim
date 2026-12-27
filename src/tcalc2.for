@@ -1,4 +1,53 @@
 
+      logical function mecared(d,lawyr)
+c Maine families with care costs, federal years 1977-86. Leave out
+c what mtr adds, so that a return and its marginal pass agree.
+      implicit double precision(a-h,o-z)
+      dimension d(255)
+      common/mtrstep/fdiff,mtr
+      care=d(64)
+      if(mtr.eq.64) care=care-fdiff
+      mecared=abs(d(6)).eq.20d0.and.care.gt.0d0.and.
+     &   lawyr.ge.1977.and.lawyr.le.1986
+      end
+
+c Can a payment of state tax in whole cents lift Schedule A over
+c what it has to pass, and also be the tax that it leads to? That
+c tax rises by less than two cents with each dollar paid, so the
+c smallest payment that lifts it decides. melect 1 itemizes, 2 takes
+c the standard deduction, and 0 leaves it to the test in law79.
+      subroutine mechoice(d,lawyr,lawst)
+      implicit double precision(a-h,o-z)
+      dimension d(255),fed(255)
+      common/calc/st(25)
+      common/newshr/c(255)
+      common/meelect/xfull,xneed,melect,forced
+      logical forced
+      melect=0
+      sales=0d0
+      d(50)=0d0
+      call nlaw_salt(d,lawyr,sales)
+c Who has to itemize without any state tax stays with that test.
+      if(forced) return
+      own=xfull
+      room=xneed-anint(1d2*own+1d-6)/1d2
+      if(room.lt.-1d-6) return
+      pay=(aint(1d2*room+1d-6)+1d0)/1d2
+      melect=1
+      d(50)=pay
+      call nlaw_salt(d,lawyr,sales)
+      up=xfull-own
+      c(74)=0d0
+      st=0d0
+      fed=c
+      call statax(d,lawst,fed)
+      tax=max(fed(74)+max(0d0,st(14)),saletx(d,lawst))
+      d(50)=0d0
+c Option 49 can keep the state tax out of Schedule A.
+      if(up.lt..5d0*pay.or.
+     &   anint(1d2*tax+1d-6).lt.anint(1d2*pay)) melect=2
+      end
+
       subroutine tcalc2(d,lawyr,paid)
       implicit double precision(a-h,o-z)
       common/calc/st(25)
@@ -9,12 +58,19 @@
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       common/ssa/ficavars(31)
       common/nrecc/nrec
+      common/artrials/arpaid(4),arcols(25,4),mode,itry,ntry
       integer, save :: lastwarn=-1
 c A one-cent wage bump magnifies tax differences by 10,000.
       double precision, parameter :: warntol=1.d-8
+      logical mncyc,again
+      logical mecare,lastitem,mecared,forced
+      common/meelect/xfull,xneed,melect,forced
+      common/mtrstep/fdiff,mtr
+      common/meelect0/melect0(2)
       logical fixed,settled,schr,meschedr,isexe,agevars,depvars,ispuf,
      &        waspuf
       d(50)=0.
+      if(mode.gt.0) itry=itry+1
       sales=0d0
       lawst = lawyr + int(extnd(79))
 c100   format(17(10f8.2/)/18(10f8.2/)////)
@@ -22,7 +78,24 @@ c100   format(17(10f8.2/)/18(10f8.2/)////)
 c Keep the same side of a two-pass cycle as the original three passes.
       iters=21
       if(fixed) iters=int(extnd(91))
+c Minnesota 1978-84: losing Schedule A raises the state tax, which
+c brings Schedule A back. Keep the cheaper side of that cycle.
+      mncyc=.not.fixed.and.int(abs(d(6))).eq.24.and.
+     &   lawst.ge.1978.and.lawst.le.1984
+      if(mncyc) iters=22
       settled=.false.
+      mecare=.not.fixed.and.mecared(d,lawyr)
+      election=d(4)
+      lastitem=.false.
+      melect=0
+      if(mecare.and.d(4).ge.-1d0) 
+     &   call mechoice(d,lawyr,lawst)
+      ktrial=1
+      if(d(4).eq.-1d0) ktrial=2
+      if(fdiff.eq.0d0) melect0(ktrial)=melect
+      if(melect.eq.2) d(4)=-2d0
+      stdded=-1d30
+      twoago=0d0
 c The CSV driver adds .001 to dividends. Run the Maine Schedule R
 c worksheet with the original amount so the increment cannot cross
 c a credit or AMT threshold. Restore federal results afterward.
@@ -70,8 +143,10 @@ c Sales tax is a deduction if greater than state income tax
 c Schedule A line 5a: separate rebate payments (Georgia's surplus
 c refunds, Minnesota's direct rebate, Alabama's 2023 rebate and the
 c rest in doc/salt-rebates.md) reduce net tax c(74), not income tax
-c paid. Oregon's st(14) is the current OR-40 kicker credit
-c (ORS 291.349(5)(e)-(f)), which does reduce the year's tax.
+c paid. Oregon's kicker from 2014 tax on is a credit on the next
+c return (now ORS 291.349(5)(e)-(f)), which does reduce the tax
+c paid. Its earlier refunds aren't in c(74) yet. tcalc subtracts
+c them after the last pass.
              d(50)=c(74)
              if(int(abs(d(6))).ne.38) d(50)=d(50)+max(0d0,st(14))
              if(c(208).gt.d(50)) then
@@ -80,6 +155,10 @@ c (ORS 291.349(5)(e)-(f)), which does reduce the year's tax.
                 c(208)=0d0
              endif
              sales=c(208)
+c If only the marginal step makes state tax decide, its fraction of
+c a cent would show in the federal rate. The payment is in cents.
+             if(mecare.and.fdiff.ne.0d0.and.melect.eq.1.and.
+     &          melect0(ktrial).eq.2) d(50)=anint(1d2*d(50)+1d-6)/1d2
           endif
         endif
 c Federal tax uses the preceding pass's state deduction. Require an
@@ -95,12 +174,37 @@ c rate rounding. At the limit, allow for floating-point roundoff.
           write(90,1)(d(j),j=1,210),(c(j),j=1,180)
           write(90,'(12f10.2)') st
         endif
+        if(mecare) then
+c Maine tax can lift Schedule A over the zero bracket, then
+c fall below the amount needed to itemize. If the standard
+c deduction comes back with the same state tax, hold that
+c election for the remaining passes.
+           if(c(26).eq.0d0) then
+              if(lastitem.and.d(50).eq.stdded) then
+                 d(4)=-2d0
+              endif
+              stdded=d(50)
+           endif
+           lastitem=c(26).gt.0d0
+        endif
+        if(mncyc.and.i.gt.1) then
+           again=i.gt.2.and.abs(c(1)+c(74)-twoago).lt.warntol
+           twoago=prevfed+prevstate
+           if(i.eq.21.and.change.lt.warntol) settled=.true.
+           if(again.and.(i.eq.22.or.
+     &        (i.eq.21.and.c(1)+c(74).le.twoago))) settled=.true.
+           if(i.eq.21.and..not.again) exit
+        endif
         if(settled) exit
         prevfed=c(1)
         prevstate=c(74)
         prevded=d(50)
         prevsales=sales
 10    continue
+      if(mecare) then
+         d(4)=election
+      endif
+      melect=0
 c Both candidates and the marginal rate runs share a record number.
       if(.not.fixed.and..not.settled.and.nrec.ne.lastwarn) then
         write(0,100) iters,nrec,d(100),lawyr,int(d(6))
@@ -113,8 +217,14 @@ c11    continue
 c Schedule A excludes prior-year refunds from the current state
 c tax deduction. Apply these payments only after the SALT iteration.
       if(paid.gt.0d0) then
+         if(abs(d(6)).eq.24d0) st(11)=st(11)+paid
          st(14)=st(14)+paid
          c(74)=c(74)-paid
+      endif
+c Keep each trial of arcalc's own Arkansas return.
+      if(mode.eq.1) then
+         arpaid(itry)=c(74)
+         arcols(:,itry)=st
       endif
       do 112 i=1,31
         ficavars(i)=0.

@@ -1,4 +1,5 @@
 taxsimid,year,state,mstat,page,pwages,mortgage,mtr,idtl,opt1,opt1v,opt2,opt2v
+# The 1979 amounts and srate below are before the 9% surplus refund.
 # Main / 0b364e8 / law. Schedule A medical thresholds enter Form 6251 and ORS 316.037.
 # Medicine trial, preference 9999.994. srate 0.00 / 0.00 / 0.00%.
 1,1979,38,1,40,15000,18940,48,2,91,1,52,699.99

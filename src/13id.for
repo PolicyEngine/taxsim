@@ -2,10 +2,15 @@
 c guessed at gr,dstdadd,dstded
       implicit double precision (A-H,O-Z)                                       
       parameter(last=2025,las=1)
-      logical in,idmustfile
+      logical in,idmustfile,near88,dep87
+      logical idyears
+      common/idworksheet/depearn,idyears
+      common/idearly/earlyitems
+      common/mtrstep/fdiff,mtr
       logical isexe,agevars,depvars,ispuf
       common/comexe/isexe,agevars,depvars,ispuf
       double precision idbasic
+      common/idround/resid(0:4,0:1)
       common/mrhc/mrh
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
@@ -145,19 +150,38 @@ c use single rate rate schedule from The TaxBook
      &          2750.0d0,   2800.0d0, 2900.0d0, 3000.0d0,   3050.0d0,           
      &          3100.0d0,   3200.0d0, 3300.0d0, 3400.0d0,   3500.0d0,           
      &        2*3650.0d0,   3700.0d0, 3800.0d0/                                 
-      mst = int(d(2))                                                        
+      mst = int(d(2))
+c A surviving spouse gets the federal joint standard deduction
+c and age amount (Idaho Code 63-3022, IRC 63(c), 141 in 1977).
+      mstd=mstsurv(mst)
       sep = 1                                                                   
       chcr=0d0
       if(mst.eq.3.or.mst.eq.6) sep = 2                                          
       rt=0.                                                                     
-      nblage = int(d(9)+d(10))                                            
-      phas92=100000.d0/sep                                                      
+      nblage = int(d(9)+d(10))
+c Idaho 1988 on a federal year with the same kind of exemption.
+c They differ only with option 79.
+      iyr=int(d(101))
+      near88=law.eq.1988.and.in(iyr,1987,1990)
+c Before 1979 the federal exemption includes a claimed filer
+c and age. Neither counts under Idaho's 1987 law.
+      dep87=law.eq.1987.and.iyr.le.1978.and.
+     &      d(105).gt.0d0.and.int(extnd(49)).ne.105
+      i49=int(extnd(49))
+      phas92=100000.d0/sep
       if(law.ge.1992.and.law.le.2012)phas92=100000.*aif92(law)/sep              
       if(law.ge.2013.and.law.le.2017)                                           
      & phas92 = aif13(law)*250000*filing(mst,1.,1.2,1.1,.6)                     
 c     AGI                                                                       
 c Basically federal agi definition                                              
       agi=c(2)                 
+      taxable=c(79)
+      if(idyears) then
+         agi=cleanfagi(d,c)
+c Keep taxable benefits on the same basis as federal AGI.
+         if(taxable.gt.0d0)
+     &      taxable=taxable+(agi-(c(2)-agimill(iyr)))
+      endif
 c Remove taxsim.for's .001 artificial dividend offset when it entered FAGI.
       if(law.ge.2018.and.d(101).ge.1987d0.and.int(extnd(49)).ne.12
      &   .and.int(d(101)).ne.2001.and.int(d(101)).ne.2002) then
@@ -179,16 +203,23 @@ c dollar limits to Form 2441 earnings, even under option 79.
       endif
       if(law.ge.1978) then                                                      
 c state tax refunds,alt energy costs                                            
-        agi = agi-d(22)-d(38)                                             
+        if(.not.idyears.or.i49.ne.22) agi=agi-d(22)
+        agi=agi-d(38)
 c Wages from jobs credit                                                        
         if(law.ge.1979.and.law.le.1986) agi=agi-xjobs(d,law)                 
-        if(law.ge.1984)agi=agi-c(79)                                       
+        if(law.ge.1984)agi=agi-taxable
       endif                                 
 c 2020 unemployment compensation taxes in full                                  
       if(law.eq.2020) agi = agi+d(82)-c(78)
 c Deductions                                                                    
       sitax=d(50)
+      if(idyears.and.i49.eq.50) sitax=0d0
       usitded=c(30)
+c Law79 leaves gifts out of Schedule A on the standard trial
+c and in automatic mode when it takes a nonitemizer allowance.
+      if(idyears.and.in(iyr,1982,1986).and.
+     &   (d(4).eq.-2d0.or.c(23).gt.0d0))
+     &   usitded=usitded+c(231)
       if(law.ge.2018) then
          usitded = c(30)
          sitax = d(50)
@@ -198,6 +229,7 @@ c Deductions
          if(usitax.gt.cap) sitax = max(0.d0,cap-retax)
       endif
       xitded = max(0.d0,usitded-sitax)
+      if(dep87.and.iyr.le.1976) xitded=max(xitded,earlyitems)
 
 c State Tax Declaration Phaseout                                                
 c      xitded=max(0.d0,c(30)-d(50))
@@ -208,13 +240,39 @@ c      xitded=max(0.d0,c(30)-d(50))
 
 c Standard deduction 
       if(law.eq.1977) then                                                      
-         if(mst.eq.1.or.mst.eq.4.or.mst.eq.7) then                               
+         if(mstd.eq.1.or.mstd.eq.4.or.mstd.eq.7) then
             stded=twn(.16*agi,1700.0d0,2400.0d0)                                  
          else                                                                    
-            stded=twn(.16*agi,2100.0d0,2800.0d0)                                  
+c IRC 141(b)-(c) as of 1/1/77. With option 79, other federal
+c years can allow other exemptions or drop expenses. The joint
+c limits offset that, so they stay.
+            nsep=1
+            if(in(iyr,1977,1978)) nsep=sep
+            stded=twn(.16*agi,2100.d0/nsep,2800.d0/nsep)
          endif                                                                   
-      elseif(in(law,1978,1992)) then                                 
-         stded=c(3)                                                         
+      elseif(idyears.and.law.eq.1979) then
+c Use the 1979 zero bracket, before federal indexing. A
+c surviving spouse has the joint amount, IRC 63(d)(1)(B).
+         stded=filing(mstd,2300d0,3400d0,2300d0,1700d0)
+      elseif(near88) then
+c IRC 63(c) and (f) for 1988. Idaho Code 63-3022(l) lets a
+c taxpayer choose this deduction even after itemizing on the
+c federal return, where c(3) can be zero. Option 51=2 says a
+c separate filer's spouse itemizes, so 63(c)(6) allows none.
+         nsd=2
+         add=600d0
+         if(mstd.eq.1) nsd=1
+         if(mstd.eq.4.or.mstd.eq.7) nsd=3
+         if(nsd.ne.2) add=750d0
+         stded=zbrack(nsd,law)/sep
+c Use law87 earnings before the federal basic deduction cap.
+         if(d(105).gt.0d0.and.i49.ne.105)
+     &      stded=min(stded,max(500d0,depearn))
+         stded=stded+add*nblage
+         if(sep.eq.2.and.int(extnd(51)).eq.2) stded=0d0
+         stded=max(0d0,stded+extnd(75))
+      elseif(in(law,1978,1992)) then
+         stded=c(3)
          if(in(law,1982,1986)) stded=stded+c(23)                   
          if(sep.eq.2) then                                                       
             if(law.ge.1988.and.law.le.1989) then                                  
@@ -226,19 +284,20 @@ c Standard deduction
             endif                                                                 
          endif                                                                   
       elseif(in(law,1993,1998)) then                                 
-         if(mst.eq.1) then                                                       
+         if(mstd.eq.1) then
             stded=deds(law)                                                      
-         else if(mst.eq.4.or.mst.eq.7) then                                      
+         else if(mstd.eq.4.or.mstd.eq.7) then
             stded=dedh(law)                                                      
          else                                                                    
             stded=dedj(law)/sep                                                  
          endif                                                                   
       else if(in(law,1999,2007)) then                                                 
-         if(mst.eq.1) then                                                       
+         if(mstd.eq.1) then
             stded=deds(law)                                                      
-         else if(mst.eq.4.or.mst.eq.7) then                                      
+         else if(mstd.eq.4.or.mstd.eq.7) then
             stded=dedh(law)                                                      
-         else if(mst.eq.2) then                                                  
+c 63-3022N adds to a joint return only, not a surviving spouse.
+         else if(mstd.eq.2) then
             stded=dedj(law)                                                      
          else                                                                    
             stded=dedw(law)/sep                                                  
@@ -249,7 +308,7 @@ c Schedule L even when federal itemized deductions are taken.
          stded=c(177)
       elseif(in(law,2011,2024)) then
          basic=idbasic(d,c,law,stda(1,law))
-         if(mst.eq.2) then
+         if(mst.eq.2.or.mstd.ne.mst) then
             stded=basic+stda(6,law)*(d(9)+d(10))
          else
             stded=basic+stda(7,law)*(d(9)+d(10))
@@ -261,22 +320,32 @@ c nblage- number of age and blind exemptions
       if(nblage.ge.1.and.law.eq.1987) then                                      
            if(mst.eq.1) then                                                    
               stded=3750.+750.*(nblage-1)                                       
-           else if(mst.eq.2.or.mst.eq.5) then                                   
+           else if(mstd.eq.2.or.mstd.eq.5) then
               stded=5600.+600.*(nblage-1)                                       
            else if(mst.eq.3.or.mst.eq.6) then                                   
               stded=3100.+600.*(nblage-1)                                       
            else                                                                 
-              stded=5100.+800.*(nblage-1)                                       
+              stded=5150.+750.*(nblage-1)
+c Preserve the prior result under option 79 when later
+c federal exemption rules differ.
+              if(iyr.gt.1987) stded=5100.+800.*(nblage-1)
            endif                                                                
       elseif(nblage.ge.1.and.in(law,1993,2007)) then
-           if(mst.eq.1.or.mst.eq.4.or.mst.eq.7) then                            
+           if(mstd.eq.1.or.mstd.eq.4.or.mstd.eq.7) then
               nmst=1                                                            
            else                                                                 
               nmst=2                                                            
            endif                                                                
            stded=stded+ageded(law,nmst)*nblage                                  
       endif                                                                     
-      if(d(105).gt.0.and.in(law,1987,2007)) then
+      if(dep87) then
+c IRC 63(c)(5), (f), (h). Limit the basic amount before age.
+         basic=zbrack(1,1987)
+         if(nblage.gt.0) basic=zbrack(1,1988)
+c Nonprop counts as earnings, as in
+c doc/fed-dependent-fellowship.md.
+         stded=min(basic,max(500d0,depearn))+750d0*nblage
+      elseif(d(105).gt.0.and.in(law,1987,2007).and..not.near88) then
          stded = min(stded,max(dstded(law),c(37)+dstdadd(law)))                    
       endif                                                                     
 
@@ -296,11 +365,26 @@ c Enhanced deduction for seniors probably a mistake
       endif
       deduc=max(xitded,stded)
 
-c Your Idaho exemption amount should be the same as your                        
-c federal exemption amount                                                      
+c The federal exemptions at Idaho's own amount in 1979 (ch. 255)
+c and 1988 (ch. 373). Older and later federal years under option
+c 79 count exemptions differently and keep the federal amount.
       exemp = c(83)
+      if(dep87) exemp=d(8)*exem(1987)
+      if(law.eq.1979.and.in(iyr,1979,1986))
+     &   exemp=c(83)*xmp(1979)/max(1000d0,xmp(iyr))
+      if(near88) exemp=c(83)*xmp(1988)/exem(iyr)
 c Taxable income                      
       taxinc=max(0.0d0,agi-deduc-exemp-age65ded)
+c Apply the schedule to cents, keeping the full percentage
+c deduction until taxable income is complete.
+      if(idyears.and.law.eq.1977.and.sep.eq.2) then
+c Reuse the base return's cent adjustment in the marginal
+c rate pass, for the same deduction trial.
+         k=min(4,max(0,int(-d(4))))
+         l=min(1,max(0,int(d(254))))
+         if(fdiff.eq.0d0) resid(k,l)=wcent(taxinc,d)-taxinc
+         taxinc=taxinc+resid(k,l)
+      endif
 
 c 2018+ Qualified business income deduction                                     
       if(law.ge.2018) taxinc = max(0.0d0,taxinc-c(181))                    
@@ -378,23 +462,10 @@ c Investment credit
 
 c Form 40 exempts blind filers from the Permanent Building Fund.
       bfund=0d0
-      gy=hy-d(91)+c(79)
-      xlim=1d20
-      if(d(10).eq.0) then 
-         if(law.eq.1977) then 
-            gy=hy-d(91)+c(79)
-            xlim=0d0
-         elseif(in(law,1978,1980)) then
-            xlim=filing(mst,2300.,3400.,2300.,750.)
-         elseif(in(law,1981,2020)) then 
-            xlim=filing(mst,2300.,3400.,2300.,750.)
-            xlim=xlim+d(9)*1000d0
-         elseif(law.ge.2021) then      
-            xlim=filing(mst,12550.,25100.,18800.,12550.)
-            xage=filing(mst,1700.,1350.,1700.,1300.)
-            if(d(9).gt.0) xlim=xlim+xage*d(9)
-         endif
-         if(idmustfile(d,c,law,stded,gy.gt.xlim)) bfund=10d0
+      gy=hy-d(91)+taxable
+      if(idyears.and..not.ispuf) gy=gy-.001d0
+      if(d(10).eq.0) then
+         if(idmustfile(d,c,law,stded,gy)) bfund=10d0
       endif                                                                     
 
       credit = itc+polc+gcred+ctc
@@ -445,16 +516,6 @@ c guessed at gr,dstdadd,dstded
       integer sep                                                               
       dimension dstded(1987:last)            
  
-c Filing requirement income for building fund
-      dimension pbfja(6,2021:2025)
-c sngl,sngl-aged,hoh,hoh-aged,joint,joint-aged
-      data pbfja/
-     1 12550,14250,18800,20500,25100,27800,
-     2 12950,14700,19400,21450,25900,28700,
-     3 13850,15700,20800,22650,27700,30700,
-     4 14600,16550,21900,23850,29200,32200,
-     5 15000,17000,22500,24500,30000,33200/
-
       data suba/4489d0,4673d0,las*4811d0/
 c Standard deduction worksheet for Dependents
       data dstdadd/35*350.d0,3*400.d0,las*450d0/                                  
@@ -532,7 +593,7 @@ c Filing follows the state year's basic deduction even when
 c forced federal itemization sets c(3) to zero.
       basic=idbasic(d,c,law,stda(1,law))
       if(law.le.2024) then
-         if(mst.eq.2) then
+         if(mst.eq.2.or.mstsurv(mst).ne.mst) then
             stded=basic+stda(6,law)*(d(9)+d(10))
          else
             stded=basic+stda(7,law)*(d(9)+d(10))
@@ -595,29 +656,10 @@ c Form 40 exempts blind filers from the Permanent Building Fund.
       bfund=0d0
       gy=int(d(159))-d(91)+c(79)
       if(d(10).eq.0) then 
-         if(mst.eq.2) then 
-            if(d(9).le.0) then 
-               xlim=pbfja(5,law)
-            else
-               xlim=pbfja(6,law)
-            endif
-         elseif(mst.eq.4) then
-            if(d(9).le.0) then 
-               xlim=pbfja(3,law)
-            else
-               xlim=pbfja(4,law)
-            endif
-         else
-            if(d(9).le.0) then 
-               xlim=pbfja(1,law)
-            else
-               xlim=pbfja(2,law)
-            endif
-         endif
 c Include age and blindness even if federal itemization or the
 c extra 2025 senior deduction changes taxable income.
          cutoff=basic+stda(7,law)*nblage
-         if(idmustfile(d,c,law,cutoff,gy.gt.xlim)) bfund=10d0
+         if(idmustfile(d,c,law,cutoff,gy)) bfund=10d0
       endif                                                                     
       credit = itc+polc+gcred+ctc
       statax = statax+bfund-credit 
@@ -631,6 +673,7 @@ c Form 40 standard deduction worksheet before age and blindness.
       dimension d(255),c(255),stda(7)
       if(d(2).eq.4d0) then
          idbasic=stda(2)
+         if(mstsurv(4).eq.5) idbasic=2d0*stda(1)
       elseif(d(105).gt.0d0) then
 c Form 40 line 16 worksheet. Dependents use the single cap even
 c with d(7)=0. The caller adds age and blindness after the cap.
@@ -657,17 +700,49 @@ c Include synthetic mtr=86 spouse-wage steps on single dependents.
       return
       end
 
-      logical function idmustfile(d,c,law,threshold,fallback)
+      logical function idmustfile(d,c,law,threshold,gy)
 c Idaho Code 63-3030 and 63-3082. Form 40 filing charts.
       implicit double precision(a-h,o-z)
       dimension d(255),c(255)
       common/xcom/x(55)
-      logical fallback,isexe,agevars,depvars,ispuf
+      logical isexe,agevars,depvars,ispuf,overcent
       common/comexe/isexe,agevars,depvars,ispuf
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
-      idmustfile=fallback
-      if(law.gt.2025) return
+      mst=int(d(2))
+      if(law.lt.1996) then
+c Retain the historical thresholds and strict comparison.
+         xlim=filing(mst,2300.,3400.,2300.,750.)
+         if(law.eq.1977) xlim=0d0
+         if(law.ge.1981) xlim=xlim+d(9)*1000d0
+         idmustfile=overcent(gy,xlim)
+         return
+      endif
+      if(d(105).gt.0d0) then
+c Preserve the single dependent fallback when the worksheet
+c below does not apply.
+         if(law.le.2020) then
+            xlim=2300d0+1000d0*d(9)
+         elseif(law.le.2022) then
+            xlim=12550d0+1700d0*d(9)
+         elseif(law.eq.2025) then
+            xlim=15000d0+2000d0*d(9)
+         else
+            xlim=idlimit(1,int(d(9)),law)
+         endif
+         idmustfile=overcent(gy,xlim)
+      else
+c IRC 6012 excuses only income below the limit. Compare cents.
+c Form 40 counts income and gains, not losses or transfers.
+         xlim=idlimit(mstsurv(mst),int(d(9)),law)
+         gross=max(0d0,d(85))+max(0d0,d(86))
+     &        +max(0d0,d(14))+max(0d0,d(12))
+     &        +max(0d0,d(17)-d(216))+max(0d0,d(216))
+     &        +sum(max(0d0,d(18:24)))+max(0d0,d(68))+max(0d0,d(70))
+     &        +sum(max(0d0,d(72:79)))+max(0d0,d(82))
+     &        +sum(max(0d0,d(211:215)))+c(79)
+         idmustfile=anint(gross*100d0).ge.xlim*100d0
+      endif
       cutoff=threshold
 c Form 40 filing chart from 2018. Separate filers of any age
 c must file at $5 gross income, with or without dependents.
@@ -679,7 +754,6 @@ c must file at $5 gross income, with or without dependents.
 c Idaho adopted IRC 6012(a)(1) in 1996 (Ch. 37). Before the
 c state worksheet starts, use the federal basic plus age/blind
 c amount before itemization and Schedule L additions.
-         if(law.lt.1996) return
          if(law.lt.2011) then
             if(law.ne.int(d(101))) return
             cutoff=c(244)
@@ -741,4 +815,33 @@ c while genuine fractional-cent steps remain distinct.
          idmustfile=gross-cutoff.ge.-tol
       endif
       return
-      end
+      contains
+      double precision function idlimit(mst,older,law)
+c Idaho Code 63-3030 adopts IRC 6012(a)(1) from 1996.
+c Use federal basic deductions and exemptions before itemizing.
+      implicit none
+      integer mst,older,law
+      double precision zbrack,exem,personal,age(2,1996:2025)
+c Age additions from law87 bbrack and the 2025 Form 40 chart.
+c Single or head, then joint or surviving spouse.
+      data age/
+     & 1000,800, 1000,800, 1050,850, 1050,850, 1100,850,
+     & 1100,900, 1150,900, 1150,950, 1200,950, 1250,1000,
+     & 1250,1000, 1300,1050, 1350,1050, 1400,1100, 1400,1100,
+     & 1450,1150, 1450,1150, 1500,1200, 1550,1200, 1550,1250,
+     & 1550,1250, 1550,1250, 1600,1300, 1650,1300, 1650,1300,
+     & 1700,1350, 1750,1400, 1850,1500, 1950,1550, 2000,1600/
+      personal=exem(law)
+      if(mst.eq.3.or.mst.eq.6) then
+         idlimit=personal
+         if(law.ge.2018) idlimit=5d0
+      elseif(mst.eq.2.or.mst.eq.5) then
+         idlimit=zbrack(2,law)+personal+age(2,law)*older
+         if(mst.eq.2) idlimit=idlimit+personal
+      else
+         idlimit=zbrack(1,law)
+         if(mst.eq.4.or.mst.eq.7) idlimit=zbrack(3,law)
+         idlimit=idlimit+personal+age(1,law)*older
+      endif
+      end function idlimit
+      end function idmustfile

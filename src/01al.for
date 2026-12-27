@@ -86,6 +86,12 @@ c Federal returns before 1990 have no such deduction (IRC 164(f)).
          agi=agi+c(214)
       else if(int(d(101)).ge.1990) then
          agi=agi+.5d0*(c(175)+d(44))
+      else if(int(d(101)).le.1986) then
+c A long-term gain is still missing from income here: the federal
+c return left part of it out. Up to that part the older addition
+c stays, until a page shows how Alabama taxed these gains.
+         agi=agi+min(.5d0*(c(175)+d(44)),
+     &      max(0d0,c(5)-max(0d0,c(6))))
       endif
 
 c The Capital Gains are treated similar to Federal Taxes,                       

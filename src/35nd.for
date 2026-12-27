@@ -232,8 +232,11 @@ c The add-on minimum tax of federal years through 1982 (option 79).
          if(int(d(101)).le.1982) fedbase=fedbase+c(63)
       endif
       if(law.le.2000)                                                           
-     & fded = max(0.0d0,fedbase-c(58)+d(34)+d(39)+d(42)        
-     &-c(59))                                                   
+     & fded = fedbase-c(58)+d(34)+d(39)+d(42)-c(59)
+c The refundable part of the child credit lowers that tax as well.
+      if(law.ge.1987.and.d(101).ge.1998.and..not.older.and.
+     &   .not.keepnd) fded=fded-c(93)
+      fded=max(0d0,fded)
 c      fded = max(0.0d0,fded) * pcn                                             
                                                                                 
 c Tax before credits for years 1977-1986                                        
@@ -528,6 +531,8 @@ c The input doesn't say who got a gift. In 2019 at most 1,250 returns
 c claimed the credits, and 15,180 itemizers alone had gifts. Someone
 c with the standard deduction gets none, whatever option 51 says.
         if(law.ge.1987.and.c(26).le.0d0.and..not.older) contcr=0d0
+c TAXSIM ends the credit with 1999, also with option 21 at 1987.
+        if(lawyr.ge.2000.and..not.older) contcr=0d0
 c tcalc leaves the credit out where it compares the two deductions.
         if(nogift) contcr=0d0
       endif                                                                     

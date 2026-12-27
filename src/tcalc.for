@@ -12,7 +12,7 @@
       common/data51/d51
       common/msoption/saved49
       common/idearly/earlyitems
-      logical specitem,preferstd,in,ndgift
+      logical specitem,preferstd,in,ndgift,ndlong
       logical, save :: ndstd=.false.
       logical nogift
       common/ndgiftc/nogift
@@ -77,6 +77,8 @@ c decide the election. Take the trial without the credit for it.
 c Another year in option 21 has no effect: 35nd.for, older.
          i21=int(extnd(21))
          if(i21.gt.1.and.i21.ne.1987.and.i21.ne.lawyr) ndgift=.false.
+         ndlong=abs(d(6)).eq.35d0.and.in(lawst,1987,2000).and.
+     &      (i21.le.1.or.i21.eq.1987.or.i21.eq.lawyr)
          if(ndgift) then
             ds=d
             ds(4)=-1
@@ -108,7 +110,7 @@ c The two are equal where the election changes, but not their federal
 c and state parts. A small marginal step keeps the election.
 c Every return sets it, also without gifts: the step can be one.
          if(fdiff.eq.0d0) ndstd=preferstd
-         if(ndgift.and.abs(fdiff).le.2d0) preferstd=ndstd
+         if(ndlong.and.abs(fdiff).le.2d0) preferstd=ndstd
          if(preferstd) then
            c=cstd
            st=ststd

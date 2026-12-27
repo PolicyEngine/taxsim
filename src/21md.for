@@ -126,8 +126,9 @@ c Option 89 also includes two Schedule C amounts in otherprop.
      &        +max(0d0,d(213))
       endif
 c Only dependent filers subtract other Maryland subtractions.
-c Compare whole cents.
+c Compare whole cents. A sum can end just below half a cent.
       if(d(105).gt.0d0) gross=gross-sub
+      if(law.le.2016) gross=rndup(gross)
       mdmustfile=dnint(100d0*gross).ge.100d0*threshold
       end
 

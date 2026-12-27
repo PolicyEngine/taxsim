@@ -1,0 +1,12 @@
+taxsimid,year,state,mstat,page,sage,psemp,ssemp,pensions,intrec,ltcg,idtl
+# West Virginia 1989: up to $8,000 of a senior's own income comes off. The input doesn't say whose the shared income is.
+# 1, 3 and 4: with 3,124.80 all the senior's, 53,124.80 - 3,124.80 - 4,000 = 46,000, and the tax is 1,575 + .06 x 6,000 = 1,935.00.
+# With half each it is 2,028.74. So the older result stays. In 2 nothing is shared: 46,000 again, by either split.
+1,1989,49,2,60,70,50000,0,3124.80,0,0,2
+2,1989,49,2,60,70,50000,0,0,0,0,2
+3,1989,49,2,60,70,50000,0,0,3124.80,0,2
+4,1989,49,2,60,70,50000,0,0,0,3124.80,2
+# At 54 the older spouse gets the whole pension.
+5,1989,49,2,54,70,50000,0,3124.80,0,0,2
+# The senior has most of the profit: the older split gave the senior less income, so the repair applies.
+6,1989,49,2,70,60,6000,0,0,1000,0,2

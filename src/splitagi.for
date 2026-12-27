@@ -8,7 +8,8 @@ c agi is what agi[ts] should sum to before exclusion
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       common/uisplitc/uisplit
-      logical uisplit,uiopen
+      logical uisplit,uiopen,older
+      common/mtrstep/fdiff,mtr
       if(int(d(2)).eq.2) then
           seih = d(212)+d(211)+d(17)-d(216)
           seis = d(215)+d(214)+d(216)
@@ -53,6 +54,21 @@ c assignable income tinc,sinc
           cinc =0.5d0*(agi-tinc-sinc+secah+secas)
           agit = tinc+cinc-secah
           agis = sinc+cinc-secas
+c West Virginia takes up to $8,000 of a spouse's own income off at 65.
+c If the couple shares interest, dividends, gains or a pension, the
+c input doesn't say whose it is. The older split can then be right
+c where it gives that spouse more income, so it stays for them.
+          if(abs(d(6)).eq.49d0.and.d(101).lt.1990.and.
+     &       .not.uiopen(d)) then
+             shift=.25d0*(c(210)-c(209))
+             share=2d0*abs(cinc)
+             if(d(205).ge.55.eqv.d(206).ge.55) share=share+abs(pension)
+             older=share.gt..01d0+abs(fdiff).and.
+     &         ((d(205).ge.65.and.shift.gt.0d0.and.agit.lt.8000d0).or.
+     &         (d(206).ge.65.and.shift.lt.0d0.and.agis.lt.8000d0))
+             if(older) agit=agit+shift
+             if(older) agis=agis-shift
+          endif
           if(.false.) then
              open(8,file="fort.8")
              write(*,*)'uui', int(pui),int(sui),int(c(78)),int(d(82))

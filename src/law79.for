@@ -20,7 +20,8 @@ c
       dimension eas(1977:1981),eam(1977:1981),eah(1977:1981),                   
      & easep(1977:1981)                                                         
       logical in,eok2,eok3,eicok,eictab,spitem,mecared,meitem
-      common/meelect/meitem
+      logical forced
+      common/meelect/meitem,forced
       common /tab84/ toptab(49,1984:1986),tmrtab(49),
      &               acctab(50,1984:1986),ibeg(3)
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,              
@@ -333,6 +334,7 @@ c Only earnings enter the dependent's separate earnings test.
      &      earned=zbr
          unused=max(0d0,zbr-max(earned,fullitem))
       endif
+      forced=unused.gt.0d0
 c Test eligibility against the full Schedule A. In automatic
 c mode compare it with the nonitemizer gift allowance as well.
       ungift=0d0

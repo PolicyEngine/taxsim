@@ -354,6 +354,9 @@ c subtract ira so that when ira is limited by earnings, tax be smooth
 c                                                                               
       deducp = deduc                                                            
       if(int(abs(d(6))).eq.12) deducp=hided
+c Arkansas elects on its own expenses too (option 79, trial of
+c tcalc.for for the state alone). law79 keeps them from 1977.
+      if(int(abs(d(6))).eq.4.and.d(254).eq.1d0) deducp=hided
       dedphs = 0.                                                               
       if(lawyr.le.1970.and.sepret.eq.2) then                                    
          nfile1 = 1                                                             

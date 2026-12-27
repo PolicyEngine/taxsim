@@ -537,6 +537,9 @@ c no source for 2024 stdm,pex just guessed
       integer sep                                                               
       common/uisplitc/uisplit
       logical mdpref,mditem,over
+      logical isexe,agevars,depvars,ispuf
+      common/comexe/isexe,agevars,depvars,ispuf
+      dimension clean(255)
       logical in,uisplit,dep502
       namelist/md21/credno,eldcr,ptcr,earncr,eicno,eicref,
      & credref,refcr,chref,credit,chcr,rebate
@@ -866,8 +869,15 @@ c input doesn't have.
          xitded=other
          deduc=other
 c Near zero leave out the .001 that the CSV driver adds to
-c dividends, so it isn't taxed by itself.
+c dividends, so it isn't taxed by itself. With option 49 at 12 the
+c federal return has none, but the exclusion added back above does.
          dmill=eicdiv()/stflate(d)
+         if(int(extnd(49)).eq.12.and..not.ispuf) then
+            flate=stflate(d)
+            clean=d
+            clean(12)=d(12)-.001d0/flate
+            dmill=divexc(d,c,iexyr)-divexc(clean,c,iexyr)
+         endif
          if(agi-deduc-exemp.gt.50d0*dmill) dmill=0d0
       endif
       taxinc = max(0.0d0,agi-deduc-exemp-dmill)

@@ -1,0 +1,66 @@
+taxsimid,year,state,mstat,page,sage,depx,age1,age2,pwages,mortgage,idtl,opt1,opt1v
+# Tax Bulletins 194 and 205. Federal AMT preserves 5% of $40,000.
+# 1-4: .0765 * 299300 less 3512.29, 3609.19, 3670.40, 3677.75
+# less 2000 gives 17384.16, 17287.26, 17226.05, 17218.70.
+# 5: joint 19449.795 + .0765 * 83150 - 2000 = 23810.77.
+# 6: .0765 * 419300 - 3512.29 - 2000 = 26564.16.
+# 7-8: no federal AMT. Solve T = tax before credit - 2000
+# + 2000 * (.03 * (wages - 250000)) / (40000 + T).
+# Before credit 30094.16 and 34684.16 give 28261.17 and 32889.95.
+1,2013,50,1,40,0,0,0,0,300000,40000,2,0,0
+2,2014,50,1,40,0,0,0,0,300000,40000,2,0,0
+3,2015,50,1,40,0,0,0,0,300000,40000,2,0,0
+4,2016,50,1,40,0,0,0,0,300000,40000,2,0,0
+5,2013,50,2,40,40,0,0,0,400010,40000,2,0,0
+6,2013,50,1,40,0,0,0,0,420000,40000,2,0,0
+7,2013,50,1,40,0,0,0,0,440000,40000,2,0,0
+8,2013,50,1,40,0,0,0,0,500000,40000,2,0,0
+# 9-22: near the ends of the AMT. The full credit lowers the state tax, and with less state tax to deduct there is no AMT.
+# With the smaller credit there is AMT again. Keep the cheaper of the two: federal tax as with AMT, and the full credit.
+# 9 and 12 are just outside: AMT of $2.01 with the full credit, and none with the smaller one.
+# Federal tax, single 2013: .28 * (wages - 40000) - 3590 gives 105722.00, 105750.00 and 106142.00 for 9-11.
+# State tax: .0765 * (wages - 700) - 3512.29 - 2000 gives 27359.76, 27367.41 and 27474.51.
+# 12, no AMT, solved like 7-8 from 29482.16: 27643.594, federal 106170.16.
+# TAXSIM adds .001 to dividends, so it prints 27643.60.
+9,2013,50,1,40,0,0,0,0,430400,40000,2,0,0
+10,2013,50,1,40,0,0,0,0,430500,40000,2,0,0
+11,2013,50,1,40,0,0,0,0,431900,40000,2,0,0
+12,2013,50,1,40,0,0,0,0,432000,40000,2,0,0
+# 13-16: 2014-17, tax before the credit less 2000: 27844.26, 28242.05, 28387.70, 28578.27.
+# Federal .28 * AMT income less 3650, 3708, 3726, 3756: 107790.00, 109412.00, 109954.00, 110764.00.
+13,2014,50,1,40,0,0,0,0,438000,40000,2,0,0
+14,2015,50,1,40,0,0,0,0,444000,40000,2,0,0
+15,2016,50,1,40,0,0,0,0,446000,40000,2,0,0
+16,2017,50,1,40,0,0,0,0,449000,40000,2,0,0
+# 17 joint .0765 * 555600 - 4682.895 - 2000 = 35820.505, federal 141170.00.
+# 18 head with two children .0765 * 500400 - 5512.29 = 32768.31, federal 125910.00.
+# 19 separate .0765 * 347300 - 2341.40 - 2000 = 22227.05. Its AMT income is 308000 + .25 * 69450, federal 89306.50.
+# 20 joint 2017 .0765 * 578600 - 4955.84 - 2000 = 37307.06, federal 147444.00.
+17,2013,50,2,40,40,0,0,0,557000,40000,2,0,0
+18,2013,50,1,40,0,2,5,8,502500,40000,2,0,0
+19,2013,50,6,40,0,0,0,0,348000,40000,2,0,0
+20,2017,50,2,40,40,0,0,0,580000,40000,2,0,0
+# 21-22: the lower end, where the AMT begins. AMT income 224700 less an exemption of 24575, taxed at 26% and 28%: 52445.00.
+# State .0765 * 264000 - 5512.29 = 14683.71. At 264800 there is AMT of $1.50 with the full credit: 52480.00 and 14691.36.
+21,2013,50,1,40,0,0,0,0,264700,40000,2,0,0
+22,2013,50,1,40,0,0,0,0,264800,40000,2,0,0
+# 23: three dollars below row 12 one result without AMT agrees with itself, so the smaller credit stays. Itemized 40000 + 27643.363,
+# cut by 5459.91. Regular tax 106169.22, minimum tax 106169.16. State .0765 * 431297 - 3512.29 - 1838.57 = 27643.36.
+23,2013,50,1,40,0,0,0,0,431997,40000,2,0,0
+# 24-25: one cent apart, on two sides of the test for half a cent of minimum tax. The marginal run keeps the choice of the return itself, so
+# the rate on wages is 7.65 with the full credit and 7.72 with the reduced one, which another dollar of income cuts further.
+24,2013,50,1,40,0,0,0,0,431995.12,40000,2,0,0
+25,2013,50,1,40,0,0,0,0,431995.13,40000,2,0,0
+# Option 91 stops after a fixed number of passes. Next to the end of the minimum tax the credit is cut as before (26, 27). Further away
+# the minimum tax is owed with either credit, and the credit is whole (28: row 1's 17384.16).
+26,2013,50,1,40,0,0,0,0,431997,40000,2,91,4
+27,2013,50,1,40,0,0,0,0,431997,40000,2,91,21
+28,2013,50,1,40,0,0,0,0,300000,40000,2,91,3
+# 29: no entry says how much state tax was withheld. With 28387.70, the tax with the full credit, the minimum tax isn't owed. With the higher
+# withholding of an employer, whose table knows no such credit, it is: 109954 + 28387.70 = 138341.70. Otherwise 138540.07.
+29,2016,50,1,40,0,0,0,0,446000,40000,2,0,0
+# After row 29: option 91 with two passes. The passes with the full credit end without minimum tax here, so the reduced credit stays:
+# federal 105813.57 with 80.14 of minimum tax, and a rate of 28%. The next rows are 105738.27 and a cent less, also at 28%.
+30,2013,50,1,40,0,0,0,0,430727.04,40000,2,91,2
+31,2013,50,1,40,0,0,0,0,430458.06,40000,2,91,2
+32,2013,50,1,40,0,0,0,0,430458.04,40000,2,91,2

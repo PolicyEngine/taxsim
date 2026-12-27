@@ -13,7 +13,13 @@
       integer, save :: lastwarn=-1
 c A one-cent wage bump magnifies tax differences by 10,000.
       double precision, parameter :: warntol=1.d-8
-      logical mncyc,again
+      logical twoway,again,wicyc,cuthold,tried,cutfree,wifix
+      common/wicut/cutedge,cuthold,cutfree
+      common/mtrstep/fdiff,mtr
+c Whether each trial of the base run kept the cut (1), let it go (-1)
+c or never tried it (0), or let it go and took it back (-2, option
+c 91). The marginal runs follow it.
+      integer, save :: kept(3)=0
       logical fixed,settled,schr,meschedr,isexe,agevars,depvars,ispuf,
      &        waspuf
       d(50)=0.
@@ -25,18 +31,46 @@ c100   format(17(10f8.2/)/18(10f8.2/)////)
 c Keep the same side of a two-pass cycle as the original three passes.
       iters=21
       if(fixed) iters=int(extnd(91))
+c Two rules can switch on and off in turn. Keep the cheaper side.
 c Minnesota 1978-84: losing Schedule A raises the state tax, which
-c brings Schedule A back. Keep the cheaper side of that cycle.
-      mncyc=.not.fixed.and.int(abs(d(6))).eq.24.and.
-     &   lawst.ge.1978.and.lawst.le.1984
-      if(mncyc) iters=22
+c brings Schedule A back.
+c Wisconsin 2013-17: owing federal AMT raises the state credit. The
+c lower state tax then ends the AMT, and with it the higher credit.
+c At the edge of the AMT one result without it can agree with
+c itself while the passes step over it. So hold the federal cut
+c once, and keep that result if no AMT is due. The .001 of
+c dividends can leave a trace of it, so test to half a cent.
+      wicyc=.not.fixed.and.int(abs(d(6))).eq.50.and.
+     &   lawst.ge.2013.and.lawst.le.2017
+      twoway=wicyc.or.(.not.fixed.and.int(abs(d(6))).eq.24.and.
+     &   lawst.ge.1978.and.lawst.le.1984)
+      if(twoway) iters=22
+      if(wicyc) iters=42
+c Option 91 fixes the number of passes. For 2013-15 hold the cut
+c through all of them. If the AMT is then owed by more than the
+c higher credit could take away, go through them again without it.
+c If the last of those passes owes no AMT, its reason is gone. Then
+c go through them once more with the cut.
+      wifix=fixed.and.int(abs(d(6))).eq.50.and.
+     &   lawst.ge.2013.and.lawst.le.2015
+      nrun=iters
+      if(wifix) nrun=3*iters
+      cuthold=wifix
+      cutfree=.false.
+      cutedge=0d0
+      tried=.false.
+      itrial=1
+      if(d(4).eq.-1d0) itrial=2
+      if(d(254).gt.0d0) itrial=3
+      if(fdiff.eq.0d0) kept(itrial)=0
+      keep=kept(itrial)
       settled=.false.
       twoago=0d0
 c The CSV driver adds .001 to dividends. Run the Maine Schedule R
 c worksheet with the original amount so the increment cannot cross
 c a credit or AMT threshold. Restore federal results afterward.
       schr=meschedr(d,lawst)
-      do 10 i=1,iters
+      do 10 i=1,nrun
         if(d(100).le.-1) write(*,*) "iteration",i,int(d(50))
 c The election belongs to the pass that supplied d(50).
         if(schr) then
@@ -106,13 +140,45 @@ c rate rounding. At the limit, allow for floating-point roundoff.
           write(90,1)(d(j),j=1,210),(c(j),j=1,180)
           write(90,'(12f10.2)') st
         endif
-        if(mncyc.and.i.gt.1) then
+        if(wifix) then
+           if(i.eq.iters) then
+              if(fdiff.eq.0d0) kept(itrial)=1
+              if(fdiff.eq.0d0.and.c(70).gt.cutedge) kept(itrial)=-1
+              if(kept(itrial).eq.1) exit
+              cuthold=.false.
+              cutfree=.true.
+              d(50)=0d0
+              sales=0d0
+           elseif(i.eq.2*iters) then
+              if(fdiff.eq.0d0.and.c(70).le.0d0) kept(itrial)=-2
+              if(kept(itrial).eq.-1) exit
+              cuthold=.true.
+              cutfree=.false.
+              d(50)=0d0
+              sales=0d0
+           endif
+        elseif(cuthold) then
+           if(change.lt.warntol.and.
+     &        (c(70).lt..005d0.or.keep.eq.1)) then
+              settled=.true.
+              if(fdiff.eq.0d0) kept(itrial)=1
+           elseif(i.ge.28.or.change.lt.warntol) then
+              cuthold=.false.
+              settled=.false.
+              if(fdiff.eq.0d0) kept(itrial)=-1
+           endif
+        elseif(wicyc.and..not.tried.and..not.settled.and.i.ge.12
+     &     .and.keep.ge.0) then
+           cuthold=abs(c(1)+c(74)-twoago).lt.warntol
+           tried=cuthold
+        endif
+        if(twoway.and.i.gt.1) then
            again=i.gt.2.and.abs(c(1)+c(74)-twoago).lt.warntol
            twoago=prevfed+prevstate
-           if(i.eq.21.and.change.lt.warntol) settled=.true.
-           if(again.and.(i.eq.22.or.
-     &        (i.eq.21.and.c(1)+c(74).le.twoago))) settled=.true.
-           if(i.eq.21.and..not.again) exit
+           if(i.eq.iters-1.and.change.lt.warntol) settled=.true.
+           if(again.and.(i.eq.iters.or.
+     &        (i.eq.iters-1.and.c(1)+c(74).le.twoago))) settled=.true.
+           if(i.eq.iters-1.and..not.again) exit
         endif
         if(settled) exit
         prevfed=c(1)
@@ -120,6 +186,8 @@ c rate rounding. At the limit, allow for floating-point roundoff.
         prevded=d(50)
         prevsales=sales
 10    continue
+      cuthold=.false.
+      cutfree=.false.
 c Both candidates and the marginal rate runs share a record number.
       if(.not.fixed.and..not.settled.and.nrec.ne.lastwarn) then
         write(0,100) iters,nrec,d(100),lawyr,int(d(6))

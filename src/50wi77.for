@@ -16,7 +16,9 @@
       common/amtsepa/amtadd
       double precision rise94(3),fall94(3)
       double precision hc(255),pay(255)
-      logical recalcse,dup89,roundh,wihage,wiretlow
+      logical recalcse,dup89,roundh,wihage,wiretlow,cuthold,cutfree
+      double precision cutedge
+      common/wicut/cutedge,cuthold,cutfree
       double precision hd(255),htol,ptol,stol,seded(2)
       parameter (errfac=64.d0*epsilon(1.d0))
       dimension d(255),c(255)                                           
@@ -732,11 +734,19 @@ c excludes miscellaneous deductions beginning in 2000.
       endif                                                                     
 c Form 1 Schedule 1. Apply the federal section 68 share only
 c to covered items. Medical and investment interest are exempt.
-c The 2016 and 2017 instructions spare filers who owe federal AMT.
-      if(in(law,2013,2017).and.c(35).gt.0d0.and.
-     &   (law.le.2015.or.c(70).le.0d0)) then
+c Wisconsin Tax Appeals Commission, 15-I-023, May 10, 2016
+c (Tax Bulletin 194): federal AMT filers keep the full amount.
+c Tax Bulletin 205 applies the same test to 2015 regular tax.
+c tcalc2 sets cuthold to try the cut where the AMT comes and goes.
+c With option 91 tcalc2 sets cuthold or cutfree for all passes of
+c 2013-15. The two credits differ by 5% of the cut, and the AMT by
+c less than half of that, cutedge.
+      if(in(law,2013,2017).and.c(35).gt.0d0) then
          covered=contr+d(56)-d(168)
-         xitded=xitded-covered*c(34)/c(35)
+         cut=covered*c(34)/c(35)
+         cutedge=.025d0*cut
+         if(cuthold.or.(c(70).le.0d0.and..not.cutfree))
+     &      xitded=xitded-cut
       endif
       xitded = max(0.0d0,xitded)                                                
       if(law.le.1985) then                                                      

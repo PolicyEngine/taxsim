@@ -709,7 +709,9 @@ c Credits
 c  all working family credit is refundable                                                   
       credit=0.                                                                 
 c Low Income Comprehensive Tax Rebate                                           
-      ncred=int(min(d(7)+d(8)+2*d(9),6.0d0))                   
+      band=modagi
+      if(int(extnd(88)).gt.0.and..not.older) band=total
+      ncred=int(min(d(7)+d(8)+2*d(9),6.0d0))
       ycred=0.                                                                  
       if(ncred.gt.0) then                                                       
        if(law.le.1980) then                                                     
@@ -718,21 +720,21 @@ c before 1980
           l77(1,i)=low77(0,i)                                                   
           l77(2,i)=low77(ncred,i)                                               
 15      continue                                                                
-        ycred = tablki(l77,19,modagi,d)                                      
+        ycred = tablki(l77,19,band,d)
 c 1981 - 1993                                                                   
        else if(law.ge.1981.and.law.le.1993) then                                
         do 25 i=1,21                                                            
           l81(1,i) = low81(0,i)                                                 
           l81(2,i) = low81(ncred,i)                                             
 25      continue                                                                
-        ycred = tablki(l81,21,modagi,d)                                      
+        ycred = tablki(l81,21,band,d)
 c 1994 -1997                                                                    
        else if(law.ge.1994.and.law.le.1997) then                                
         do 35 i=1,23                                                            
           l94(1,i) = low94(0,i)                                                 
           l94(2,i) = low94(ncred,i)                                             
 35      continue                                                                
-        ycred = tablki(l94,23,modagi,d)                                      
+        ycred = tablki(l94,23,band,d)
        else if(law.le.2020) then
         ycred=nmlictr(low98,law,ncred,sep,modagi,total,d)
        else
@@ -786,7 +788,7 @@ c  with a Modified AGI of $16k or less
      &   d(105).eq.0d0.and.
      &   total.le.16000d0+64d0*spacing(16000d0)) then
        base=modagi
-       if(int(extnd(88)).gt.0) base=total
+       if(int(extnd(88)).gt.0.and..not.older) base=total
        pmax=tablki(proptb,17,base-.0015d0,d)
 c PIT-RC, Section III uses tax billed on the principal residence.
        ptax=d51+.06*d(160)
@@ -957,7 +959,8 @@ c result stays if it is higher. A marginal pass follows the return.
       modagi=d(11)+other+d(91)+d(82)+d(12)+d(14)+d(23)+d(20)
      &+d(72)+d(19)+max(0d0,d(17))+d(79)
       call nmpick(d,c,statax,law,modagi)
-      if(fdiff.eq.0d0) older0=statax.gt.taxnew
+c On equal tax the older result stays too, with its marginal rate.
+      if(fdiff.eq.0d0) older0=statax.ge.taxnew
       if(older0) return
       older=.false.
       modagi=max(0d0,wages)+other
@@ -967,16 +970,23 @@ c result stays if it is higher. A marginal pass follows the return.
       end
 
       subroutine nmpick(d,c,statax,law,modagi)
-c total is the income for the limits, without the dividend marker.
+c total is the income for the limits, without the dividend marker. The
+c older result compares it as it is, without rounding.
       implicit double precision(a-h,o-z)
       dimension d(255),c(255)
       double precision modagi
-      logical isexe,agevars,depvars,ispuf
+      logical isexe,agevars,depvars,ispuf,older
+      common/nmolder/older
       common/comexe/isexe,agevars,depvars,ispuf
       common /psubr/ dummy(13),extnd(0:100)
-      total=wcent(modagi-merge(0d0,.001d0,ispuf),d)
-      if(int(extnd(88)).gt.0)
-     &   total=wdollar(modagi-merge(0d0,.001d0,ispuf),d)
+      total=modagi-merge(0d0,.001d0,ispuf)
+      if(.not.older) then
+         if(int(extnd(88)).gt.0) then
+            total=wdollar(total,d)
+         else
+            total=wcent(total,d)
+         endif
+      endif
       if(law.le.2021) then
          call nmtax77(d,c,statax,law,modagi,total)
       else
@@ -1007,7 +1017,8 @@ c Test each business before Schedule SE nets and floors profit.
 c Problem in 2022 for 10000 wages one dep, low income credit is off $40
       implicit double precision (A-H,O-Z)
       parameter (last=2025,las=1)                                       
-      logical in,in1825,nmworks
+      logical in,in1825,nmworks,older
+      common/nmolder/older
       common/data51/d51
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
      &earncr,credit,rt,taxbc,rebate,solcrd,ctc,gcred,amt,fedtax,
@@ -1332,7 +1343,7 @@ c  with a Modified AGI of $16k or less
      &   d(105).eq.0d0.and.
      &   total.le.16000d0+64d0*spacing(16000d0)) then
          base=modagi
-       if(int(extnd(88)).gt.0) base=total
+       if(int(extnd(88)).gt.0.and..not.older) base=total
        pmax=tablki(proptb,17,base-.0015d0,d)
 c PIT-RC, Section III uses tax billed on the principal residence.
          ptax=d51+.06*d(160)

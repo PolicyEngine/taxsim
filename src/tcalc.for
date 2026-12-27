@@ -10,6 +10,7 @@
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       common/specitemc/specitem
       common/data51/d51
+      common/saltsales/sadded
       common/msoption/saved49
       common/idearly/earlyitems
       logical specitem,preferstd,in
@@ -144,6 +145,8 @@ c Keep the federal itemized amount after its limits.
      &   .and.int(saved49).eq.50.and.c(26).gt.0d0.and.i51.ne.4) then
          ds=d
          ds(50)=0d0
+c From 2018 law87 still deducts the sales tax without item 50.
+         if(lawyr.ge.2018) ds(50)=sadded
          call statax(ds,lawyr+int(extnd(79)),c)
       endif
 c Schedule A limits apply only to the itemized deduction taken.

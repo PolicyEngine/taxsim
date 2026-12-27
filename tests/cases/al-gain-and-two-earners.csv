@@ -1,0 +1,9 @@
+taxsimid,year,state,mstat,page,sage,depx,pwages,swages,psemp,ssemp,ltcg,idtl,opt1,opt1v
+# With option 79 the federal deduction for two earners now comes back into Alabama income. The older addition of half of
+# the self-employment tax stays only as far as it is larger than that deduction, and at most up to the missing part of the gain.
+# 1: both are 2950, so income is 61000: 220 + 5% x (61000 - 6534.50 - 13325.60 - 3000 - 6000) = 1827.00, as before.
+# 2: 3390 against 3000: 390 stays, as before. 3: the same without a gain: nothing stays. 4: Alabama's law of 1985.
+1,1985,1,2,40,40,0,4500,4500,25000,25000,5000,2,79,4
+2,1984,1,2,56,26,1,0,0,30000,30000,6000,2,79,5
+3,1984,1,2,56,26,1,0,0,30000,30000,0,2,79,5
+4,1985,1,2,40,40,0,4500,4500,25000,25000,5000,2,0,0

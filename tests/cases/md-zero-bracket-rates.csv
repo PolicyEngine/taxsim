@@ -1,0 +1,12 @@
+taxsimid,year,state,mstat,page,sage,depx,pwages,mortgage,ltcg,otherprop,mtr,idtl,opt1,opt1v
+# Maryland 1977-86: marginal rates of people who itemize there without federal tax. By law 2% on the first $1,000.
+# Rows 1 to 3: with 4 or 5 cents of income left, the $.001 that TAXSIM adds to dividends must not show. Row 3: 40% of a gain is taxed.
+1,1979,21,6,35,0,12,12120.04,1720,0,0,85,2,0,0
+2,1979,21,6,35,0,12,12120.05,1720,0,0,62,2,0,0
+3,1984,21,6,35,0,5,6640,1840,0.12,0,70,2,0,0
+# Option 52: a gain of $40,000 brings the federal minimum tax if they itemize (380.00 against 310.00 and 62.60 to Maryland).
+# Capped items of 3400 plus 1600 in exemptions leave no Maryland tax.
+4,1979,21,2,35,35,0,4500,3450,0,-16000,70,2,52,40000
+5,1980,21,2,35,35,0,3000,3500,0,-16000,70,2,52,40000
+# Large deductions alone bring no minimum tax.
+6,1980,21,2,35,35,0,4390,20000,0,0,70,2,0,0

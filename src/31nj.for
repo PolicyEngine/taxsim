@@ -30,6 +30,21 @@ c toward the cent selected by the form, after all calculations.
       end
       end
 
+c P.L. 2011, c.60, Schedule NJ-BUS-2. Regular income minus
+c nonnegative net income equals the lesser of the profits and the
+c losses of all categories. otherprop can be rent, a category, or
+c income that isn't business income, and the input doesn't say. A
+c category can only raise the deduction, so without it the deduction
+c is never too large. No prior losses supplied.
+      double precision function busloss(law,biz,scorp)
+      implicit double precision(a-h,o-z)
+      busloss=0d0
+      if(law.lt.2012) return
+      profit=max(0d0,biz)+max(0d0,scorp)
+      deficit=max(0d0,-biz)+max(0d0,-scorp)
+      busloss=min(profit,deficit)*(min(5,law-2011)/10d0)
+      end
+
       logical function njsepnotax(law,agi)
       implicit double precision(a-h,o-z)
 c N.J.S.A. 54A:2-4(c). Separate limits apply through 1993,
@@ -123,7 +138,7 @@ c and reflects option 49. Compare investment income in cents.
       implicit double precision(a-h,o-z)
       parameter(last=2025,las=1)
       integer sep
-      logical in,notax,njsepnotax,njeicwaiver,separate,split,whole
+      logical in,notax,njsepnotax,njeicwaiver,separate,split,whole,slope
       dimension d(255),c(255)
       dimension penpoa(2,4,3),penex17(7)
       dimension tab15(2,8,2021:last,2)
@@ -257,16 +272,34 @@ c the income of the spouse who is 62 or older.
      &      min(d(205),d(206)).lt.62d0
 c Such a couple rounds all lines or none (instructions, p. 4).
          whole=split.and.int(extnd(88)).gt.0
-c Include the last cent of each band. Keep the default slope.
-         bandagi=bandtop(agi,agi,penpoa(1,3,ipo),
-     &      merge(1d0,.01d0,whole),d)
+c The share falls in steps, and each band includes its last cent
+c (last dollar for a couple that rounds). By default it isn't
+c smoothed, except for a couple with one spouse of 55 to 61: the
+c input doesn't say whose pension it is, so its slope stays.
+c The same couple without a pension keeps the slope for the rate on
+c a first dollar of one (mtr=20 or 72) if it earns over $3,000. If
+c it earns less, the other exclusion covers that dollar's half too.
+         slope=split.or.(mst.eq.2.and.pent+pens.lt.pension.and.
+     &      wcent(wages+max(0d0,d17)+max(0d0,scorp),d).gt.3000d0)
+         slope=slope.and.int(extnd(88)).le.0
+         if(int(extnd(88)).gt.0.or.slope) then
+            bandagi=bandtop(agi,agi,penpoa(1,3,ipo),
+     &         merge(1d0,.01d0,whole),d)
+         else
+c Half a cent of the state year, like the cent of wcent.
+            bandagi=wcent(agi,d)-.005001d0/stflate(d)
+         endif
 c Start the slide only above the last cent of the full exclusion.
-         if(wcent(agi,d).le.100000d0) bandagi=min(bandagi,100000d0)
-         frac=tablki(penpoa(1,1,ipo),4,bandagi,d)
+         if(slope.and.wcent(agi,d).le.100000d0)
+     &      bandagi=min(bandagi,100000d0)
+         do ib=1,3
+            if(bandagi.lt.penpoa(1,ib,ipo)) exit
+         enddo
+         frac=penpoa(2,ib,ipo)
+         if(slope) frac=tablki(penpoa(1,1,ipo),4,bandagi,d)
          retmax=75000
          if(d(2).eq.2..or.sep.eq.2) retmax=100000/sep
 c Worksheet D line 1: the cap up to $100,000, else frac of line 27.
-c Only the smoothed default share can pass the cap.
          x1=min(frac*agi,retmax)
          if(frac.ge.1d0) x1=retmax
 c With option 88 the form takes it from line 27 in dollars.
@@ -325,7 +358,15 @@ c Itemized deductions
 
 c Taxable Income with no property tax deduction
 
-      taxic=agi-exemp-edical
+      abld=busloss(law,d17,scorp)
+c From 2026 the share falls above $500,000 of gross income (P.L.
+c 2026, c.22). Projected years keep the older result there.
+      njyear=int(d(101))+int(extnd(79))
+      if(njyear.gt.2025) then
+         if(int(extnd(21)).gt.1) njyear=int(extnd(21))
+         if(agip*xndxa(njyear)/xndxa(2025).gt.5d5) abld=0d0
+      endif
+      taxic=agi-exemp-edical-abld
       taxic=max(taxic,0d0)
       taxinc=taxic
 
@@ -372,7 +413,12 @@ c d(3) also retains separate status for legacy input 66.
       separate=sep.eq.2.or.d(3).eq.2d0
 c Taxable income, line 42, to look up in the credits' bands
       y=taxinc
-      if(whole) y=form-wdollar(exemp+edical,d)-wdollar(taxic-taxinc,d)
+c Whole dollars: round each category, then the share of the loss.
+      abldw=0d0
+      if(whole.and.abld.gt.0d0) abldw=wdollar(busloss(law,
+     &   wdollar(d17,d),wdollar(scorp,d)),d)
+      if(whole) y=form-wdollar(exemp+edical,d)-abldw
+     &                 -wdollar(taxic-taxinc,d)
       chcr=0d0
       if(.not.separate) then
          band=bandtop(taxinc,y,

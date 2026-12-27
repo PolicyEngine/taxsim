@@ -530,6 +530,8 @@ c tax rates for NY State Tax
      & stdd(1987:last)                                                          
       dimension xmp(1977:last)
       dimension htab1(2,5)
+      logical nyboth,nytry
+      common/nychoice/nyboth,nytry
       double precision hhcredny
       integer sep                                                               
       dimension ss(2018:2025)
@@ -930,19 +932,22 @@ c Sections 601 and 614 share the joint column.
       mj=mst
       if(law.ge.1987) mj=mstsurv(mst)
       if(law.le.1984) then
-          if(mst.eq.1.or.mst.eq.4) then 
+c TSB-M-78-(10)-I and TSB-M-81(3)-I give heads the joint
+c minimum. Keep the single minimum for heads in 1977.
+          if(mst.eq.1.or.(mst.eq.4.and.
+     &       (law.eq.1977.or.int(d(3)).eq.2))) then
              stded=twn(stdr(law)*agi,stds(law),stdmax(law))              
-          elseif(mst.eq.2.or.mst.eq.3.or.mst.eq.6) then 
+          elseif(mst.ge.2.and.mst.le.6) then
              stded=twn(stdr(law)*agi,stdm(law),stdmax(law))                        
              stded=stded/sep                                                       
           endif                                                                   
       else if(law.ge.1985) then                                                 
-        if(mj.eq.1.or.sep.eq.2) then
+c A separate return with a child (status 66) keeps this amount.
+        if(mj.eq.1.or.sep.eq.2.or.(law.le.1986.and.mj.eq.4.and.
+     &     int(d(3)).eq.2)) then
            stded=stds(law)                                                      
-        else if(mj.eq.4.or.mj.eq.7) then
+        else if(law.ge.1987.and.(mj.eq.4.or.mj.eq.7)) then
            stded=stdh(law)                                                      
-c no head of household amount before 1987: use the single amount
-           if(stded.eq.0d0) stded=stds(law)
         else                                                                    
            stded=stdm(law)                                                      
 c          if(law.ge.2001.and.sep.eq.2) stded=6500.                             
@@ -1017,6 +1022,12 @@ c A separate cap on federal deductions can apply without Pease.
         call nyitem(d,c,law,agi,agieic,0d0,xitded)
       endif
       deduc=max(stded,xitded)
+c Federal itemizers can use either method (1985 IT-201, line 45).
+c For heads and surviving spouses of 1978-86 with tax preference
+c items, itick 0 has the tax with the standard deduction, 2 with
+c smaller itemized ones. If those don't save, 3 goes back.
+      itick=0
+901   continue
                                                    
 c Exemptions for Dependents ONLY                                                
       if(law.le.1987) then                                                      
@@ -1762,6 +1773,33 @@ c Test whole cents. The smoothed table keeps the exact income.
             statax=statax-hcred
          endif
       endif
+      if(itick.lt.3.and.in(law,1978,1986).and.
+     &   (mst.eq.4.or.mst.eq.5).and.int(d(3)).ne.2.and.
+     &   xitded.gt.0d0.and.xitded.lt.stded.and.
+     &   gainp+otherp.gt.0d0) then
+c In 1979-81 let tcalc2 settle each election separately. The
+c lower state tax can cost the federal Schedule A deduction.
+         if(in(law,1979,1981).and.int(extnd(30)).eq.0) then
+            nyboth=.true.
+            if(nytry) then
+               deduc=xitded
+               itick=3
+               goto 901
+            endif
+         else
+            itick=itick+1
+            if(itick.eq.1) then
+               stdtax=statax-pcred+amt
+               deduc=xitded
+               itick=2
+               goto 901
+            elseif(statax-pcred+amt.ge.stdtax) then
+               deduc=stded
+               goto 901
+            endif
+            itick=3
+         endif
+      endif
 
 c New York State earned income credit - refundable                              
       earncr = 0.                                                               
@@ -1891,7 +1929,7 @@ c who isn't a qualifying child. Line 6 is the child tax credit, so
 c keep no more than the children's own part after the phaseout,
 c worked out as on the federal return.
          kyr = int(d(101))
-         if(kyr.ge.1997) call phasebase(d,kyr,fbase,ftol)
+         if(kyr.ge.1997) call phasebase(d,kyr,fbase,ftol,phss)
          if(in(kyr,2018,2026).and.kyr.ne.2021) then
             odc = 500d0*max(0d0,d(8)-nfed)
             if(odc.gt.0d0) then

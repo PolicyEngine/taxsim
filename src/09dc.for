@@ -96,13 +96,13 @@ c earned income plus 350 (2018-21), 400 (2022-23), 450 (2024).
 c      dimension astd(2018:2025)
 c      data astd/65,70,64,64,64,62,65,64/
 
-      dimension chcrklim(2,2018:last)
-c Schedule ELC line 11 per child and the taxable income limit.
+      dimension chcrklim(3,2018:last)
+c Schedule ELC per child, full limit and separate return limit.
       data chcrklim/
-     8  1000,750000, 1000,150000,
-     &  1010,151900, 1020,153400,
-     2  1045,157200, 1115,167400,
-     4  1160,174300, 1200,180100/
+     8  1000,750000,375000, 1000,150000,75000,
+     &  1010,151900,75900, 1020,153400,76700,
+     2  1045,157200,78600, 1115,167400,83700,
+     4  1160,174300,87100, 1200,180100,90000/
 
                       
       data reic/
@@ -304,6 +304,7 @@ c zbrmindep) and line 3 (basic amount); line 4b adds the aged/blind.
       deduc = stded                                                             
 c  Itemized Deductions                                                          
       xitded = 0.                                                               
+      fullit = 0d0
 c Law 8-17 requires the federal election starting in 1989.
 c Before then use allowable expenses before the federal election,
 c excluding income tax, if they exceed the local standard amount.
@@ -339,10 +340,27 @@ c property taxes. Give property taxes first use of the cap.
           endif
         endif
        else if (law.ge.2018) then                                               
-        sttax = min(10000.d0/sep,d(51)+d(50)+d(54))                    
-        xitded = c(30) - min(d(50),sttax - (d(51)+d(54)))         
+        if(d(101).ge.2018.and.
+     &     any(int(extnd(49)).eq.[50,51,54])) then
+c Option 49 leaves a tax out of c(30), and at 50 sales tax can take
+c its place. c(215) is the line that is left.
+          proptx=0d0
+          if(int(extnd(49)).ne.51) proptx=d(51)
+          if(int(extnd(49)).ne.54) proptx=proptx+d(54)
+          xitded=c(30)-(c(215)-proptx)
+        else if(int(extnd(49)).eq.50) then
+c An earlier federal year: c(30) has no state income tax to take off.
+          xitded=c(30)
+        else
+          proptx=0d0
+          if(int(extnd(49)).ne.51) proptx=d(51)
+          if(int(extnd(49)).ne.54) proptx=proptx+d(54)
+          sttax = min(10000.d0/sep,d(50)+proptx)
+          xitded = c(30) - min(d(50),sttax - proptx)
+        endif
        endif                                                                    
        if(law.ge.2011) then
+          fullit=xitded
           call dcitemlim(d,c,agi,sep,xitded,int(extnd(49)))
 c The 5% limit began in 2011 (D.C. Law 19-21). Years other than
 c 2004 and 2007 keep it with the older split.
@@ -512,8 +530,8 @@ c  if(law.le.1981) chcr = .06*c(76)
 
 c  Credit for Keep Child Care Affordable
       if(law.ge.2018) then
-         if(dcelc(taxinc,chcrklim(2,law),d,c,law,
-     &            int(extnd(49)),abs(deduc)+abs(exemp))) then
+         if(dcelc(taxinc,deduc,fullit,0d0,chcrklim(:,law),d,c,law,
+     &            int(extnd(49)))) then
             chcrkca=min(chcrklim(1,law)*ndeplt(4,d),d(64))
          else
             chcrkca=0d0
@@ -740,22 +758,30 @@ c credit to that amount (#361).
       tax=taxh+taxw
       return                                                                    
       end                                                                       
-      logical function dcelc(taxinc,limit,d,c,law,i49,extra)
+      logical function dcelc(taxinc,deduc,fullit,added,elc,d,c,law,
+     & i49)
 c DC Code 47-1806.15(d)(5) excludes income above the limit.
-c The full limit does not apply to separate filers. Preserve
-c their existing test until the separate threshold is modeled.
+c Schedule ELC prints a separate limit for separate returns.
+c Spouses on one D-40 keep the full limit even with split tax.
+c fullit is an itemizer's deduction before the 5% reduction, and
+c added is what D.C. adds to federal income.
       implicit none
-      integer law,i49,iyr,iyear,lawf
+      integer law,i49,iyr,iyear,lawf,sep
       logical isexe,agevars,depvars,ispuf
       common/comexe/isexe,agevars,depvars,ispuf
       double precision xndx,amtpi,almnpx,egtrra,almzbr,almst,enders
       double precision gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
-      double precision taxinc,limit,income,d(255),c(255),childtol
-      double precision extra,factor,divoff,xndxa
+      double precision elc(3),limit,d(255),c(255)
+      double precision deduc,fullit,added,factor,divoff,xndxa
+      double precision wdollar,cleanfagi,fagi,ss,agi,used,low,basic,own
+      double precision start,taxinc,age,senior,childtol
+      logical prior,oldyear
+      integer mstsurv
 c Option 49, PUF, or <=1986/2001-02 federal law already stripped .001.
       factor=1d0
+      lawf=0
       iyear=int(d(101))+int(extnd(79))
       if(iyear.gt.2025) then
          lawf=iyear
@@ -766,9 +792,87 @@ c Option 49, PUF, or <=1986/2001-02 federal law already stripped .001.
       divoff=0d0
       if(.not.ispuf.and.i49.ne.12.and.iyr.gt.1986.and.
      &   iyr.ne.2001.and.iyr.ne.2002) divoff=.001d0/factor
-      income=taxinc-divoff
-      dcelc=income.le.limit+childtol(d,c,law,.false.,extra)
-      if(int(d(3)).eq.2) dcelc=taxinc.lt.limit
+c Itemized deductions of a federal year before 2018 can hold the
+c state income tax. Keep the older test for them, unless option 49
+c excludes that tax. Separate returns have their own limit, and
+c D.C. has announced the limits for 2026.
+      oldyear=iyr.lt.2018.and.i49.ne.50.and.fullit.gt.0d0.and.
+     &   lawf.ne.2026.and.int(d(3)).ne.2
+      prior=.false.
+      if(oldyear.or.
+     &   (added.gt.0d0.and.(lawf.eq.2026.or.int(d(3)).eq.2))) then
+         prior=taxinc-divoff.le.elc(2)+childtol(d,c,law,.false.,
+     &      deduc+added)
+         if(int(d(3)).eq.2) prior=taxinc.lt.elc(2)
+         if(oldyear.or.int(d(3)).eq.2) then
+            dcelc=prior
+            return
+         endif
+      endif
+c The D-40 rounds each line to whole dollars before it adds or
+c subtracts: federal income, additions, subtractions, deduction.
+c Leave out TAXSIM's dividend and the benefits it makes taxable.
+      fagi=cleanfagi(d,c)
+      ss=c(79)+(fagi-(c(2)-divoff))
+      agi=wdollar(fagi,d)+wdollar(added,d)-wdollar(d(22),d)
+     &   -wdollar(ss,d)
+      if(law.ge.2021) agi=agi-wdollar(c(78),d)
+c Calculation F takes the 5% from the D-40's whole-dollar income.
+c own is the deduction at the income without the loss added back.
+      used=deduc
+      own=deduc
+      if(fullit.gt.0d0) then
+         sep=1
+         if(int(d(2)).eq.3.or.int(d(2)).eq.6) sep=2
+c The 5% starts at $200,000 in dollars of 2026 as well.
+         start=divoff
+         if(lawf.eq.2026) start=start+200000d0/sep*(1d0-1d0/factor)
+         used=fullit
+         call dcitemlim(d,c,agi+start,sep,used,i49)
+         own=fullit
+         call dcitemlim(d,c,agi-wdollar(added,d)+start,sep,own,i49)
+      endif
+      limit=elc(2)
+      low=limit
+      if(int(d(3)).eq.2) low=elc(3)
+c For 2026 D.C. has announced the limits, and the basic standard
+c deductions of 2025 again.
+      if(lawf.eq.2026) then
+         limit=184300d0/factor
+         low=limit
+         if(int(d(3)).eq.2) low=92100d0/factor
+         basic=15000d0
+         if(int(d(2)).eq.4.or.int(d(2)).eq.7) basic=22500d0
+         if(int(d(2)).eq.2.or.mstsurv(int(d(2))).eq.5) basic=30000d0
+         if(fullit.le.0d0.and.deduc.ge.basic) then
+c The addition for age or blindness is $1,650, or $2,050 for
+c unmarried people (Rev. Proc. 2025-32), $50 more than for 2025.
+            age=1600d0
+            if(basic.eq.22500d0.or.(basic.eq.15000d0.and.
+     &         int(d(3)).ne.2)) age=2000d0
+            used=basic/factor+(deduc-basic)*(age+50d0)/(age*factor)
+            own=used
+         endif
+c From 2026, 47-1803.04 allows the federal senior deduction.
+c A loss can put federal income below the phaseout even when
+c D.C. adds the loss back. Round this line on its own.
+         senior=0d0
+         if(int(d(2)).eq.2) then
+            senior=max(0d0,6000d0/factor
+     &         -.06d0*max(0d0,fagi-150000d0/factor))
+            senior=senior*min(2d0,d(9))
+         else if(d(7).eq.1d0.and.int(d(3)).ne.2.and.
+     &            d(205).ge.65d0) then
+            senior=max(0d0,6000d0/factor
+     &         -.06d0*max(0d0,fagi-75000d0/factor))
+         endif
+         agi=agi-wdollar(senior,d)
+      endif
+      dcelc=agi-wdollar(used,d).le.limit+1d-6.and.
+     &   agi-wdollar(added,d)-wdollar(own,d).le.low+1d-6
+c The input does not say whether the business files a D-30.
+c Preserve a credit allowed by the earlier test in that case.
+      dcelc=dcelc.or.prior
       end
 
 c DC Law 19-21 sec. 8012, effective 2011. D-40 Calculation F
@@ -885,14 +989,15 @@ c guessed bbrack,xmp
       common/mrhc/mrh
       common/xcom/xa(55)
       dimension d(255),c(255),tab22(2,7)                                                    
+      dimension v(255)
       dimension bbrack(3,2024:last),zbrmin(2024:last)                           
       integer dx2,sep                                                           
       dimension reic(2024:last)
       dimension zbrmindep(2024:last)
 
-      dimension chcrklim(2,2024:last)
+      dimension chcrklim(3,2024:last)
       data chcrklim/
-     4  1160,174300,1200,180100/
+     4  1160,174300,87100, 1200,180100,90000/
 
 c Dependent filer worksheet line 2 (D-40 booklet 2024): earned
 c income plus $450. 2025 has no dependent worksheet.
@@ -914,7 +1019,9 @@ c income plus $450. 2025 has no dependent worksheet.
       nfile = int(filing(mstd,1.,2.,3.,2.))
       blind = d(09)+d(10)                                                 
 C  AGI                                  
-      if(d(17).lt.-12000d0) then 
+c Option 49 at 17 leaves the loss out of federal income, so none
+c of it comes back.
+      if(d(17).lt.-12000d0.and.int(extnd(49)).ne.17) then
          sedis= (-d(17)-12000d0)
       else
          sedis=0d0
@@ -950,6 +1057,7 @@ c   stded calculations for dependent returns
 
 c  Itemized Deductions                                                          
       xitded = 0.                                                               
+      fullit = 0d0
       if(c(26).gt.0..and.c(30).gt.0) then                             
 c Calculation F line d takes real estate tax from Schedule A
 c line 5b. Before 2018 it is already outside the income tax line.
@@ -961,6 +1069,7 @@ c line 5b. Before 2018 it is already outside the income tax line.
             if(int(extnd(49)).ne.50) xitded=xitded-d(50)
          endif
          xitded=max(0d0,xitded)
+         fullit=xitded
          call dcitemlim(d,c,agi,sep,xitded,int(extnd(49)))
          deduc = xitded                                                           
       endif                                                                     
@@ -976,7 +1085,13 @@ c  Taxable Income
       if(mst.eq.2.and.agi.gt.0) then                                            
          pui=d(82)-d(180)
          sui=d(180)
-         call splitagi(c(2),0d0,0d0,d,c,agih,agiw)
+c nlaw restored the business income that option 49 left out of c(2).
+         v=d
+         if(int(extnd(49)).eq.17) then
+            v(17)=0d0
+            v(216)=0d0
+         endif
+         call splitagi(c(2),0d0,0d0,v,c,agih,agiw)
          agih=agih-xa(35)
          agiw=agiw-xa(36)
          if(d(205).ge.62.and.d(206).lt.62) agih=agih-c(79)
@@ -1010,8 +1125,8 @@ c https://github.com/PolicyEngine/policyengine-taxsim/issues/398
  
 c  Credit for child care expenses and Keep Child Care Affordable             
       chcrreg=c(176)*.32
-      if(dcelc(taxinc,chcrklim(2,law),d,c,law,
-     &         int(extnd(49)),abs(deduc)+sedis)) then
+      if(dcelc(taxinc,deduc,fullit,sedis,chcrklim(:,law),d,c,law,
+     &         int(extnd(49)))) then
          chcrkca=min(chcrklim(1,law)*ndeplt(4,d),d(64))
       else
          chcrkca=0d0

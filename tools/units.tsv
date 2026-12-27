@@ -42,9 +42,11 @@ arrelief	04ar.for
 artable	04ar.for
 artax	04ar.for
 artax21	04ar.for
+artlow	04ar.for
 artrial	04ar.for
 atcqif	04ar.for
 taxlow	04ar.for
+taxlow26	04ar.for
 testar	04ar.for
 artax77	04ar77.for
 aidends	04ar77.for
@@ -193,10 +195,15 @@ cbgain	22ma.for
 cblimit	22ma.for
 cbloss	22ma.for
 ma62f	22ma.for
+mabank	22ma.for
 mabiz	22ma.for
+surema	22ma.for
 macare	22ma.for
+mapool	22ma.for
+maroom	22ma.for
 macbcr	22ma.for
 macbinc	22ma.for
+macbline	22ma.for
 matax	22ma.for
 matax22	22ma.for
 matax77	22ma.for
@@ -232,12 +239,15 @@ motax	26mo.for
 motax22	26mo.for
 motax77	26mo.for
 precapmo	26mo.for
+hhmont	27mt.for
+hypick	27mt.for
 mtalloc	27mt.for
 mtfed	27mt.for
 mtform	27mt.for
 mttax	27mt.for
 mttax24	27mt.for
 mttax77	27mt.for
+xnonpr	27mt.for
 nefedcap	28ne.for
 netax	28ne.for
 netax24	28ne.for
@@ -245,6 +255,7 @@ nebase	28ne77.for
 nebasetol	28ne77.for
 netax77	28ne77.for
 nhtax	30nh.for
+busloss	31nj.for
 formnj29	31nj.for
 njeicwaiver	31nj.for
 njsepnotax	31nj.for
@@ -487,6 +498,7 @@ blocexe	misc.for
 centrate	misc.for
 childtol	misc.for
 chmax	misc.for
+claimedqc	misc.for
 cleanfagi	misc.for
 crmarr124	misc.for
 crmax	misc.for
@@ -529,7 +541,6 @@ sharerate	misc.for
 ssfra	misc.for
 ssmax	misc.for
 stflate	misc.for
-taxlow21	misc.for
 test	misc.for
 testeic	misc.for
 testfullret	misc.for

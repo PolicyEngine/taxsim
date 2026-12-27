@@ -18,6 +18,7 @@
       double precision, save :: nddata(255),ndfed,ndstate
       logical nogift
       common/ndgiftc/nogift
+      common/scgapc/scgap
       common/saltfix/nofix
       common/mtrstep/fdiff,mtr
       common/meelect0/melect0(2)
@@ -76,6 +77,9 @@ c try compulsory itemize
          stitm=st
          saditm=sadded
          taxitm=citm(1)+citm(74)
+c South Carolina's printed tax, option 88: see scgap in 41sc.for.
+         if(int(abs(d(6))).eq.41.and.in(lawst,2009,2019).and.
+     &      int(extnd(88)).gt.0) taxitm=taxitm+scgap
 c No state tax agrees with its own deduction there (tcalc2), so the
 c standard deduction holds.
          if(nofix) taxitm=1d99
@@ -266,7 +270,7 @@ c State law can allow expenses without a federal Schedule A.
       case(1)
 c Alabama Form 40 allows the larger of standard or itemized deductions.
          items=in(lawst,2008,2009)
-         independent=lawst.ge.1982
+         independent=lawst.ge.1977
       case(3)
 c Arizona Form 140 Schedule A permits a separate election.
          items=lawst.ge.2000

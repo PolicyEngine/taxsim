@@ -171,10 +171,19 @@ c of their sum. At the wage base line 9 is the base less wages.
       double precision lineup
       up(x)=x+lineup(x)
       seline=0d0
-      if(setax.le.0d0) return
       gross=.9235d0*max(0d0,p1+p2+p3)
       base=.9235d0*max(0d0,up(p1)+up(p2)+up(p3))
       earn=up(base)
+c Line 4c: under $400 there is no tax, and that is after rounding.
+c setax applied it to the cents.
+      if(abs(gross-400d0).le.2d0) then
+         half=0d0
+         if(earn.ge.400d0)
+     &      half=up(.5d0*(up(.124d0*earn)+up(.029d0*earn)))
+         seline=half-.5d0*setax
+         return
+      endif
+      if(setax.le.0d0) return
       oasdi=setax-.029d0*gross
       if(oasdi.lt..124d0*gross-1d-6) then
          oasdi=oasdi-.124d0*lineup(max(0d0,wage))
@@ -214,7 +223,9 @@ c https://www.ssa.gov/policy/docs/statcomps/supplement/2022/2a29-2a32.html
       common/comexe/isexe,agevars,depvars,ispuf
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
-      logical edge
+      common/mtrstep/fdiff,mtr
+      logical later,full,full0
+      save full0,ii0
       logical isexe,agevars,depvars,ispuf
       double precision mill
 
@@ -408,18 +419,29 @@ c Personal Exemption Phaseout starts at twice max exemption
       endif
       row=max(0d0,excpe/1000d0)
       forms=ctlines(d,c,ff,pended,law,mill,fedadd,other)
-c In whole dollars line 1 can reach the limit for pensions and
-c benefits where the cents don't. The subtraction is then too large
-c already, so leave the exemption alone there too.
-      edge=fagi.lt.thresa(mst2).and.d(20)+d(72)+d(91).gt.0d0.and.
-     &   c(2)-mill+fedadd.ge.thresa(mst2)-.5d0
+c Where line 1 in whole dollars reaches the limit for pensions or for
+c benefits, the form takes off less than the smooth line above does.
+c Test the exemption with the form's own amounts.
+      fedln=c(2)-mill+fedadd+.01d0
+      extra=0d0
+      if(fedln.ge.thresa(mst2)) extra=pended-min(pended,
+     &   tablk(pentab(1,1,mst2),10,fedln,d)*(d(20)+d(72)))
+      if(d(91).gt.0d0.and.fedln.ge.thres) extra=extra+ff-min(ff,
+     &   c(79)-.25d0*min(d(91),c(2)-c(79)+.5d0*d(91)-c(203)))
+c Table A keeps the full exemption through its last whole dollar. The
+c form rounds the lines one by one. If only otherprop decides, the
+c smooth line stays, and the marginal run follows the first run. So
+c does a state year projected from the dollars of another year.
+      later=int(d(101))+int(extnd(79)).gt.law
+      top=spo+.5d0-ptcagi-forms-extra
+      full=top.gt.max(0d0,other)
+      if(fdiff.ne.0d0.and.(top.gt.0d0.neqv.top.gt.other)) full=full0
+      if(later) full=.false.
+      if(fdiff.eq.0d0) full0=full
       if(int(extnd(88)).eq.1.or.mst1.eq.3) then
          row=ceil(row) 
-      elseif(ptcagi+forms+max(0d0,other).lt.spo+.5d0.and..not.edge)
-     &   then
-c Keep the full exemption through the last whole dollar of Table A
-c before applying the half step inside the phase-out. The form
-c rounds the lines one by one.
+      elseif(full) then
+c The half step below belongs to the phase-out only.
          row=0d0
       else
          row=row+.5d0
@@ -483,14 +505,33 @@ c Tax before Credits
       taxbc=regtax+recap
 
 c Personal Tax Credit Use (1-pofrac) times taxbc
+c With the full exemption read Table E at the form's line 5 too.
+      ptcln=ptcagi
+      if(full.and.int(extnd(88)).ne.1.and.mst1.ne.3) ptcln=ptcagi+forms
       do i=1,28
          ii=i
          if(mst1.eq.3) then
             if(ptcagi.le.ptcsep(i)) exit
          else
-            if(ptcagi.le.ptca(mst5,i)) exit
+            if(ptcln.lt.ptca(mst5,i)+.01d0) exit
          endif
       enddo
+c Where only otherprop decides, stay with the income in cents, and in
+c the marginal run with the first run's row.
+      if(ptcln.ne.ptcagi.and.other.ne.0d0) then
+         do i=1,28
+            jj=i
+            if(ptcln+other.lt.ptca(mst5,i)+.01d0) exit
+         enddo
+         if(jj.ne.ii) then
+            do i=1,28
+               ii=i
+               if(ptcagi.le.ptca(mst5,i)) exit
+            enddo
+            if(fdiff.ne.0d0) ii=ii0
+         endif
+      endif
+      if(fdiff.eq.0d0) ii0=ii
       ptc=taxbc*ptcb(ii)
 
 c CT-1040 line 9 follows the personal credit in line 6.

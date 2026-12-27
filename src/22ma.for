@@ -1363,7 +1363,7 @@ c interest, so that it is nearer the law for either bank.
       logical function mabank(d,binc,exempt,deds,exemp,law,old)
       implicit none
       double precision d(255),binc,exempt,deds,exemp,old,free,left
-      double precision inc(3),loss,agi,cap,rate,mapool,now
+      double precision inc(3),loss,agi,cap,rate,mapool,now,wcent
       integer law
       free=min(max(0d0,d(14)),exempt)
       mabank=.true.
@@ -1376,7 +1376,8 @@ c Dividends, short-term and long-term gains after losses.
       rate=.12d0
       if(law.ge.2023) rate=.085d0
 c Limited Income Credit: the most tax for a low income.
-      agi=max(0d0,binc+free)+sum(inc)
+c Whole cents leave out what TAXSIM adds to dividends.
+      agi=wcent(max(0d0,binc+free)+sum(inc),d)
       cap=1d99
       if(d(2).eq.1d0) then
          if(agi.le.14d3) cap=agi-8d3
@@ -1387,17 +1388,21 @@ c Limited Income Credit: the most tax for a low income.
       endif
       cap=.1d0*max(0d0,cap)
       left=binc-min(deds,binc)-exemp
-      now=mapool(d,left,0d0,inc,rate,cap)
-      mabank=mapool(d,binc-old-exemp,0d0,inc,rate,cap)-now.ge.
-     &   2d0*(mapool(d,left,free,inc,rate,cap)-now)-1d-9
+      now=mapool(d,left,0d0,inc,rate,cap,law)
+      mabank=mapool(d,binc-old-exemp,0d0,inc,rate,cap,law)-now.ge.
+     &   2d0*(mapool(d,left,free,inc,rate,cap,law)-now)-1d-9
       end
 
 c Tax if Part B has left after exemptions. Below zero the unused
 c exemptions lower dividends and other interest, then gains, but
-c not on a separate return.
-      double precision function mapool(d,left,free,inc,rate,cap)
+c not on a separate return. From 2023 with the surtax of 4 percent
+c on what all parts have over the threshold, section 4(d).
+      double precision function mapool(d,left,free,inc,rate,cap,law)
       implicit none
-      double precision d(255),left,free,inc(3),rate,cap,x,y
+      integer law
+      double precision d(255),left,free,inc(3),rate,cap,x,y,all
+      double precision stthres(2023:2025)
+      data stthres/1000000d0,1053750d0,1083150d0/
       x=0d0
       if(d(2).ne.3d0.and.d(2).ne.6d0) x=max(0d0,-left)
       y=max(0d0,inc(1)+free-x)
@@ -1405,6 +1410,10 @@ c not on a separate return.
       mapool=.05d0*(max(0d0,left)+y+max(0d0,inc(3)-max(0d0,x-inc(2))))
      &   +rate*max(0d0,inc(2)-x)
       mapool=min(cap,mapool)
+      if(law.lt.2023) return
+      all=max(0d0,left)+y+max(0d0,inc(3)-max(0d0,x-inc(2)))
+     &   +max(0d0,inc(2)-x)
+      mapool=mapool+.04d0*max(0d0,all-stthres(min(law,2025)))
       end
 
 c Whether the deductions have room, as the return itself decides it.

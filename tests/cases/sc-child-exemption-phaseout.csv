@@ -7,6 +7,9 @@ taxsimid,year,state,mstat,page,sage,depx,age1,age2,pwages,pensions,gssi,idtl,opt
 3,1994,41,1,40,0,1,5,0,30011.49,0,0,2,88,1
 4,1994,41,1,40,0,1,5,0,30011.5,0,0,2,88,1
 5,1994,41,1,40,0,1,5,0,30012.5,0,0,2,88,1
-# Option 88 from $100,000 of taxable income: no table and no whole-dollar tax, so the rate is 7.
+# Option 88 from $100,000 of taxable income: no table, but whole dollars of income. At 49 cents the next cent brings a dollar more: 7 cents
+# on one cent is 700. In row 8 it brings none: 0. 9: a separate filer a cent below the federal limit on exemptions, option 49 at 50: 7.
 6,2014,41,2,40,40,1,4,0,128201.49,0,0,2,88,1
 7,2014,41,2,40,40,1,4,0,128207.49,0,0,2,88,1
+8,2014,41,2,35,35,1,4,0,127640,0,0,2,88,1
+9,2014,41,6,35,0,1,4,0,152524.99,0,0,2,49,50

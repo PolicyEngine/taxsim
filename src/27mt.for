@@ -3,10 +3,13 @@ c option 49 exclusions, without letting one loss offset a profit.
 c Positive nonprop represents alimony. Social Security enters in
 c 1983 (Laws of Montana 1981, ch. 584, sec. 1 excludes it).
 c This is income before the adjustments that federal AGI is after.
+c "Without regard to loss" holds for a negative wage and any other
+c entry below zero as well.
       double precision function hhmont(d,law)
       implicit double precision(a-h,o-z)
       dimension d(255)
-      hhmont=d(11)+d(12)+d(14)+d(19)+d(20)+d(23)+d(41)+d(82)
+      hhmont=max(0d0,d(11)-min(0d0,d(85))-min(0d0,d(86)))
+     &      +sum(max(0d0,d([12,14,19,20,23,41,82])))
      &      +max(0d0,d(17)-d(216))+max(0d0,d(216))
      &      +max(0d0,d(211))+max(0d0,d(212))
      &      +max(0d0,d(214))+max(0d0,d(215))

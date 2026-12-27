@@ -1020,6 +1020,12 @@ c A separate cap on federal deductions can apply without Pease.
         call nyitem(d,c,law,agi,agieic,0d0,xitded)
       endif
       deduc=max(stded,xitded)
+c Federal itemizers can use either method (1985 IT-201, line 45).
+c For heads and surviving spouses of 1978-86 with tax preference
+c items, itick 0 has the tax with the standard deduction, 2 with
+c smaller itemized ones. If those don't save, 3 goes back.
+      itick=0
+901   continue
                                                    
 c Exemptions for Dependents ONLY                                                
       if(law.le.1987) then                                                      
@@ -1764,6 +1770,22 @@ c Test whole cents. The smoothed table keeps the exact income.
             hcred=min(hcred,statax)
             statax=statax-hcred
          endif
+      endif
+      if(itick.lt.3.and.in(law,1978,1986).and.
+     &   (mst.eq.4.or.mst.eq.5).and.int(d(3)).ne.2.and.
+     &   xitded.gt.0d0.and.xitded.lt.stded.and.
+     &   gainp+otherp.gt.0d0) then
+         itick=itick+1
+         if(itick.eq.1) then
+            stdtax=statax-pcred+amt
+            deduc=xitded
+            itick=2
+            goto 901
+         elseif(statax-pcred+amt.ge.stdtax) then
+            deduc=stded
+            goto 901
+         endif
+         itick=3
       endif
 
 c New York State earned income credit - refundable                              

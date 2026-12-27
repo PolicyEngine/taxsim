@@ -237,6 +237,9 @@ c 2020 but not the item itself, and negative nonprop can be a
 c deduction or a loss. These returns keep the income they had.
       keephy=iomit.gt.0.and.((iyr.ge.1982.and.iyr.le.1986)
      &   .or.iyr.eq.2020)
+c The income of the whole household counts, but a separate return
+c doesn't show the other spouse's. It keeps the income it had too.
+      if(raw(2).eq.3d0.or.raw(2).eq.6d0) keephy=.true.
       if(keephy) hyadj=0d0
       if(xnonpr(raw).lt.0d0) keephy=.true.
       if(law.ge.1983.and..not.keephy) hy=hhmont(raw,law)-hyadj
@@ -755,6 +758,13 @@ c Form 2/2EC uses tax billed on the homestead or rent equivalent.
         if(law.ge.1981.and.law.lt.1983) then                                    
 c Laws of Montana 1981, ch. 584, secs. 1(5), 6(3) and 6(4).
            hy81=hhmont(raw,law)-hyadj
+           if(sep.eq.2) hy81=d(11)+d(12)+raw(14)+d(19)+raw(20)+d(23)
+     &         +d(41)+raw(82)
+     &         +max(0d0,d(17)-d(216))+max(0d0,d(216))
+     &         +max(0d0,d(211))+max(0d0,d(212))
+     &         +max(0d0,d(214))+max(0d0,d(215))
+     &         +max(0d0,d(213))+max(0d0,d(79))+max(0d0,d(21))
+     &         +max(0d0,d(68)+d(70))
            prc1=tablki(tab81,12,hy81,d)
            pcred=min(max(ptax-hy81*prc1,0d0),150d0)
         elseif(law.ge.1983) then                                                
@@ -1071,8 +1081,10 @@ c (MCA 15-30-2337(9)). The schedule has no line for them.
       iyr=int(d(101))
       hyadj=c(17)
       if(iyr.eq.2020) hyadj=hyadj+c(235)
-      if(iyr.eq.2020.and.int(extnd(49)).gt.0) hyadj=0d0
-      if(xnonpr(d).ge.0d0) hy=hhmont(d,law)-hyadj
+c A separate return doesn't show the other spouse's income, which
+c counts too. It keeps the income it had.
+      if(xnonpr(d).ge.0d0.and.d(2).ne.3d0.and.d(2).ne.6d0)
+     &   hy=hhmont(d,law)-hyadj
       rent=d(160)
       isold=d(205).ge.62.or.d(206).ge.62.or.d(9).gt.0
 c Leave out TAXSIM's $.001 dividend. Option 49 takes dividends out

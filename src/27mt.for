@@ -18,6 +18,16 @@ c entry below zero as well.
       if(law.ge.1983) hhmont=hhmont+d(91)
       end
 
+c Household income in whole dollars for option 88. Rounding once and
+c rounding after cents can give two dollars. That matters only if a
+c limit lies between them, so compare what the tables say (s1, s2).
+c Then the older income decides, if it is in one of the two bands.
+      double precision function hypick(once,cents,s1,s2,sold)
+      implicit double precision(a-h,o-z)
+      hypick=cents
+      if(abs(s1-s2).gt.1d-9.and.abs(sold-s1).le.1d-9) hypick=once
+      end
+
 c Nonprop without the cent that the marginal pass adds, so that a
 c return and its marginal pass follow the same rule at zero.
       double precision function xnonpr(d)
@@ -63,6 +73,7 @@ c
       double precision minst(1996:last)                                         
       common/uisplitc/uisplit
       logical cmbsep,uisplit,keephy
+      dimension hyx(3),hys(3)
       logical isexe,agevars,depvars,ispuf
       common/comexe/isexe,agevars,depvars,ispuf
       common/mtrstep/fdiff,mtr
@@ -257,8 +268,7 @@ c marginal pass adds to it what the base run rounded.
       if(fdiff.eq.0d0) hyup=wcent(hynew,raw)-hynew
 c Bands and limits go by the cents of the pass itself, and with
 c option 88 by whole dollars. A form rounds the deduction to cents
-c first. If rounding once and rounding after cents give two dollars,
-c the band stays the one of the older income.
+c first. See hypick for incomes that round to two dollars.
       hycent=wcent(hynew,raw)
       hyold=hy
       if(law.ge.2015) hyold=hyold-armill(raw)
@@ -789,8 +799,10 @@ c Laws of Montana 1981, ch. 584, secs. 1(5), 6(3) and 6(4).
 c Option 88 picks the band by whole dollars, as from 1983.
            hyform=hy81
            if(int(extnd(88)).gt.0.and.sep.ne.2) then
-              hyform=wdollar(hycent,d)
-              if(abs(wdollar(hynew,d)-hyform).gt.1d-6) hyform=hyold
+              hyone=wdollar(hynew,d)
+              hycts=wdollar(hycent,d)
+              hyform=hypick(hyone,hycts,tablki(tab81,12,hyone,d),
+     &           tablki(tab81,12,hycts,d),tablki(tab81,12,hyold,d))
            endif
            prc1=tablki(tab81,12,hyform,d)
            pcred=min(max(ptax-hy81*prc1,0d0),150d0)
@@ -801,9 +813,8 @@ c Only the smooth table uses the historical interpolation knots.
            if(keephy) hycent=wcent(hy,d)
            hyform=hycent
            if(int(extnd(88)).gt.0) then
-              hyform=wdollar(hycent,d)
-              if(.not.keephy.and.abs(wdollar(hynew,d)-hyform).gt.1d-6)
-     &           hyform=wdollar(hyold,d)
+c These incomes are as before, so they round once, as before.
+              hyform=wdollar(hy,d)
            endif
 c Half of retirement benefits, if more, comes off from 1989 (HB 280
 c of 1989) through 1996. HB 591 of 1997 made it a flat $6,300.
@@ -811,6 +822,18 @@ c of 1989) through 1996. HB 591 of 1997 made it a flat $6,300.
            if(law.ge.1989.and.law.le.1996) disregard=max(disregard,
      &        .5d0*(raw(20)+raw(72)+raw(91)))
            hy1=max(0d0,hy-disregard)
+           if(int(extnd(88)).gt.0.and..not.keephy) then
+              hyx(1)=wdollar(hynew,d)
+              hyx(2)=wdollar(hycent,d)
+              hyx(3)=wdollar(hyold,d)
+              do ix=1,3
+                 hys(ix)=100d0*tablki(tab81,12,hyx(ix)-disregard,d)
+                 if(law.eq.1998.and.hyx(ix).ge.35000d0) hys(ix)=-1d0
+                 if(law.ge.1999) hys(ix)=hys(ix)
+     &              +tablki(exact,6,hyx(ix),d)
+              enddo
+              hyform=hypick(hyx(1),hyx(2),hys(1),hys(2),hys(3))
+           endif
 c prc1 -- Household Income Reduction Table
            if(int(extnd(88)).gt.0) then
 c The marginal pass adds what the base run rounded here, too.
@@ -1007,6 +1030,7 @@ c 2022's exact amount is $602.50, and the form prints $603.
       dimension d(255),c(255)
       dimension tab(3,2,3,2024:last),cgthres(3,2024:last)
       dimension hirt(2,12),exact(2,6)
+      dimension hyx(3),hys(3)
       dimension xmp(2024:last)
       double precision, save :: hyup24=0d0
       common/mtrstep/fdiff,mtr
@@ -1132,11 +1156,16 @@ c of federal income only, so eicdiv() doesn't tell if it is here.
 c The marginal pass adds to it what the base run rounded.
       if(fdiff.eq.0d0) hyup24=wcent(hyc,d)-hyc
       hyform=wcent(hyc,d)
-c Only the form rounds income before selecting the bands. If the
-c cents and the exact amount give two dollars, keep the older band.
+c Only the form rounds income before selecting the bands.
       if(int(extnd(88)).gt.0) then
-         hyform=wdollar(hyform,d)
-         if(abs(wdollar(hyc,d)-hyform).gt.1d-6) hyform=wdollar(hyold,d)
+         hyx(1)=wdollar(hyc,d)
+         hyx(2)=wdollar(hyform,d)
+         hyx(3)=wdollar(hyold,d)
+         do ix=1,3
+            hys(ix)=100d0*tablk(hirt,12,hyx(ix)-12600d0,d)
+     &         +tablki(exact,6,hyx(ix),d)
+         enddo
+         hyform=hypick(hyx(1),hyx(2),hys(1),hys(2),hys(3))
       endif
       pcred=0d0
       if(isold.and.hyform.lt.45000d0) then

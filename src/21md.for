@@ -501,6 +501,7 @@ c larger excess deductions, with or without the taxes, one of which
 c option 49 can have left out.
       gains=d(70)
       gnet=max(0d0,gains+min(0d0,d(68)))
+      if(int(extnd(49)).eq.68) gnet=max(0d0,gains)
       prefs=max(0d0,d(81))+max(0d0,d(164))
       free=1d4/flate
       if(d(2).eq.3d0.or.d(2).eq.6d0) free=free/2
@@ -516,7 +517,11 @@ c option 49 can have left out.
          mintax=c(2)-c(30)-c(83)+.6d0*gnet+extra.gt.2*free
       endif
       if(mtr.eq.70.and..not.mintax) gains=gains-fdiff/flate
-      if(mtr.eq.81.or.mtr.eq.164) prefs=prefs-fdiff/flate
+      own81=d(81)
+      own164=d(164)
+      if(mtr.eq.81) own81=own81-fdiff/flate
+      if(mtr.eq.164) own164=own164-fdiff/flate
+      prefs=max(0d0,own81)+max(0d0,own164)
       if(int(extnd(49)).eq.70) gains=0d0
       mdpref=iyear.le.1982.and.(gains.gt..005d0/flate.or.
      &   prefs.gt.1d-6)

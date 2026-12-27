@@ -26,8 +26,8 @@ c what mtr adds, so that a return and its marginal pass agree.
 c A one-cent wage bump magnifies tax differences by 10,000.
       double precision, parameter :: warntol=1.d-8
       logical mncyc,again
-      logical mecare,lastitem,mecared,meitem
-      common/meelect/meitem
+      logical mecare,lastitem,mecared,meitem,forced
+      common/meelect/meitem,forced
       common/mtrstep/fdiff,mtr
       integer, save :: keptel(3)=0
       logical fixed,settled,schr,meschedr,isexe,agevars,depvars,ispuf,
@@ -53,6 +53,7 @@ c brings Schedule A back. Keep the cheaper side of that cycle.
 c The marginal pass keeps the deduction of the return itself in the
 c same trial if that was itemized (keptel 2) and the step isn't down.
 c Otherwise, and for a step in dollars (option 52), it chooses again.
+c So does a filer who has to itemize, whom that cent can release.
       ktrial=min(3,max(1,1-int(d(4))))
       meitem=.false.
       if(mecare.and.fdiff.ne.0d0.and.abs(fdiff).le..011d0) then
@@ -165,7 +166,7 @@ c election for the remaining passes.
          d(4)=election
          if(fdiff.eq.0d0) then
             keptel(ktrial)=0
-            if(c(26).gt.0d0) keptel(ktrial)=2
+            if(c(26).gt.0d0.and..not.forced) keptel(ktrial)=2
          endif
       endif
       meitem=.false.

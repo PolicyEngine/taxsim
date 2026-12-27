@@ -413,7 +413,11 @@ c d(3) also retains separate status for legacy input 66.
       separate=sep.eq.2.or.d(3).eq.2d0
 c Taxable income, line 42, to look up in the credits' bands
       y=taxinc
-      if(whole) y=form-wdollar(exemp+edical+abld,d)
+c Whole dollars: round each category, then the share of the loss.
+      abldw=0d0
+      if(whole.and.abld.gt.0d0) abldw=wdollar(busloss(law,
+     &   wdollar(d17,d),wdollar(scorp,d)),d)
+      if(whole) y=form-wdollar(exemp+edical,d)-abldw
      &                 -wdollar(taxic-taxinc,d)
       chcr=0d0
       if(.not.separate) then

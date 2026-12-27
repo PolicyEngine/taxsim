@@ -157,7 +157,10 @@ c in whole dollars.
          ctlines=ctlines-seline(c(209),d(85),p1,e(211),e(212))
      &                  -seline(c(210),d(86),p2,e(214),e(215))
       endif
+c Taxable benefits are a line of the federal return as well.
+      bens=anint(100d0*c(79))/100d0
       fedadd=ctlines+lineup(e(20))+lineup(e(72))
+     &   +bens-c(79)+lineup(bens)
       if(ssb.ne.c(79)) ctlines=ctlines+lineup(c(79))-lineup(ssb)
       if(pension.ne.d(20)+d(72)) ctlines=ctlines+lineup(e(20))
      &   +lineup(e(72))-lineup(pension)
@@ -449,6 +452,9 @@ c keeps the smooth line too.
       ii=ictrow(ptca,line5,agiln)
       unsure=(top.ge.0d0.neqv.top.ge.other).or.
      &   ii.ne.ictrow(ptca,line5,agiln+other)
+c otherprop can also decide whether the pension comes off in full.
+      if(d(20)+d(72)+d(91).gt.0d0) unsure=unsure.or.
+     &   (fedln.ge.thresa(mst2).neqv.fedln+other.ge.thresa(mst2))
       later=int(d(101))+int(extnd(79)).gt.law
       full=top.ge.0d0.and.extra.lt..005d0.and.
      &   .not.unsure.and..not.later

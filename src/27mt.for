@@ -3,10 +3,13 @@ c option 49 exclusions, without letting one loss offset a profit.
 c Positive nonprop represents alimony. Social Security enters in
 c 1983 (Laws of Montana 1981, ch. 584, sec. 1 excludes it).
 c This is income before the adjustments that federal AGI is after.
+c "Without regard to loss" holds for a negative wage and any other
+c entry below zero as well.
       double precision function hhmont(d,law)
       implicit double precision(a-h,o-z)
       dimension d(255)
-      hhmont=d(11)+d(12)+d(14)+d(19)+d(20)+d(23)+d(41)+d(82)
+      hhmont=max(0d0,d(11)-min(0d0,d(85))-min(0d0,d(86)))
+     &      +sum(max(0d0,d([12,14,19,20,23,41,82])))
      &      +max(0d0,d(17)-d(216))+max(0d0,d(216))
      &      +max(0d0,d(211))+max(0d0,d(212))
      &      +max(0d0,d(214))+max(0d0,d(215))
@@ -805,7 +808,7 @@ c prc1 -- Household Income Reduction Table
            else            
               pcred = min(pcrdmaxa(law),max(0.d0,ptax - hynet))
 c if hy>=35000,a person doesn't qualify for elderly/renter credit in 1998       
-              if(law.eq.1998.and.hyform.ge.35000) pcred = 0.                          
+              if(law.eq.1998.and.wcent(hyform,d).ge.35000d0) pcred = 0.                          
 c prc2 -- Credit Multiplier Table 1999+                                        
               prc2=1d0
               if(int(extnd(88)).gt.0) then
@@ -987,6 +990,8 @@ c 2022's exact amount is $602.50, and the form prints $603.
       dimension tab(3,2,3,2024:last),cgthres(3,2024:last)
       dimension hirt(2,12),exact(2,6)
       dimension xmp(2024:last)
+      double precision, save :: hyup24=0d0
+      common/mtrstep/fdiff,mtr
       common/data51/d51
       common/comexe/isexe,agevars,depvars,ispuf
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
@@ -1104,13 +1109,15 @@ c Leave out TAXSIM's $.001 dividend. Option 49 takes dividends out
 c of federal income only, so eicdiv() doesn't tell if it is here.
       hyc=hy
       if(.not.ispuf) hyc=hy-.001d0/stflate(d)
-      hyform=wcent(hyc,d)
+c The marginal pass adds to it what the base run rounded.
+      if(fdiff.eq.0d0) hyup24=wcent(hyc,d)-hyc
+      hyform=wcent(hyc+hyup24,d)
 c Only the form rounds income before selecting the bands.
       if(int(extnd(88)).gt.0) hyform=wdollar(hyc,d)
       pcred=0d0
       if(isold.and.hyform.lt.45000d0) then
          hirate=tablk(hirt,12,hyform-12600d0,d)
-         hinet=hirate*max(0d0,wcent(hyc-12600d0,d))
+         hinet=hirate*max(0d0,hyc+hyup24-12600d0)
 c The federal standard deduction trial clears d(51).
          ptax=d51+.15*rent
          precrd=max(0d0,min(ptax-hinet,1150d0))

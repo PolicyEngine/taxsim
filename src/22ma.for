@@ -254,9 +254,14 @@ c one person): 2021 Form 1 instructions, Schedule Y, line 9c.
            nsize = nsize + int(d(8))                                         
            ulevel = 2*povertf(2020,nsize-1)
            hyun = c(2)+d(91)-c(79)+d(82)-c(78)
-c Omit the artificial dividend and compare income in whole cents.
-           if(.not.ispuf) hyun=hyun-.001d0
-           hyun=dnint(100d0*hyun)/100d0
+c Omit the artificial dividend. Compare income in whole cents, or
+c with option 88 in whole dollars, as on the form.
+           hyun=hyun-agimill(int(d(101)))
+           if(int(extnd(88)).eq.1) then
+              hyun=wdollar(hyun,d)
+           else
+              hyun=wcent(hyun,d)
+           endif
            unded = 0.d0                                                         
            if(hyun.le.ulevel) then                                              
              unded = min(d(82)-d(180),uithrs(law))+                       

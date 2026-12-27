@@ -892,7 +892,7 @@ c option 86 supplied MFS benefits.
 
 c Federal AGI with add dollars more of ordinary income, or less, and
 c the change that makes in taxable Social Security. Unlike fagiless
-c it also finds benefits that weren't taxable before.
+c it also finds benefits that weren't taxable before. From 1994.
       double precision function fagimore(d,c,add)
       implicit double precision(a-h,o-z)
       dimension d(255),c(255)
@@ -900,20 +900,14 @@ c it also finds benefits that weren't taxable before.
       ssa=c(84)
       fagimore=c(2)+add
       if(add.eq.0d0.or.ssa.le.0d0.or.c(227).ne.0d0.or.
-     &   iyear.lt.1984) return
+     &   iyear.lt.1994) return
       flate=stflate(d)
       j=jstat(int(d(2)))
-      prov=c(2)-c(79)+add+.5d0*ssa
-     &   -filing(j,25000.,32000.,25000.,0.)/flate
-      if(iyear.le.1986) prov=prov+c(32)
-      prov=max(0d0,prov)
-      if(iyear.le.1993) then
-         ss=.5d0*min(ssa,prov)
-      else
-         span=filing(j,9000.,12000.,9000.,0.)/flate
-         ss=min(.85d0*ssa,.5d0*min(prov,span,ssa)
-     &      +.85d0*max(0d0,prov-span))
-      endif
+      prov=max(0d0,c(2)-c(79)+add+.5d0*ssa
+     &   -filing(j,25000.,32000.,25000.,0.)/flate)
+      span=filing(j,9000.,12000.,9000.,0.)/flate
+      ss=min(.85d0*ssa,.5d0*min(prov,span,ssa)
+     &   +.85d0*max(0d0,prov-span))
       fagimore=fagimore+ss-c(79)
       end
 

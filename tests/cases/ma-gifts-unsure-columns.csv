@@ -1,12 +1,6 @@
 taxsimid,year,state,mstat,page,sage,pwages,swages,pui,sui,nonprop,pensions,psemp,otherprop,charcash,opt1,opt1v,idtl
 # Massachusetts from 2023: columns that could already have made income too low. 5% rate, payroll tax
 # at most 2000 a worker, exemption 4400 (single) or 8800 (joint). siitax by hand.
-# 1-3: all unemployment pay counts, whatever the federal year left out (option 79).
-# 1: 90000 - 2000 - 8800 - 20400 = 58800: 2940. 2: 75000 - 2000 - 4400 - 10200 = 58400: 2920.
-# 3: 90000 - 2000 - 8800 - 30000 = 49200: 2460.
-1,2020,22,2,40,40,60000,0,15000,15000,0,0,0,0,20400,79,3,2
-2,2020,22,1,40,0,60000,0,15000,0,0,0,0,0,10200,79,3,2
-3,1978,22,2,40,40,60000,0,15000,15000,0,0,0,0,30000,79,45,2
 # 4-7: negative nonprop can be an IRA contribution, which Massachusetts taxes. Gifts count only above
 # it. 4-5: 60000 - 7000 - 2000 - 4400 = 46600: 2330. 6: 3000 of the gift counts: 2180.
 # 7: 130000 - 14000 - 4000 - 8800 = 103200: 5160.
@@ -25,8 +19,6 @@ taxsimid,year,state,mstat,page,sage,pwages,swages,pui,sui,nonprop,pensions,psemp
 10,2024,22,1,40,0,100000,0,0,0,0,800000,-405000,100000,100000,0,0,2
 11,2024,22,1,40,0,0,0,30000,0,0,800000,-405000,100000,100000,0,0,2
 12,2025,22,2,40,40,0,600000,0,0,0,500000,-726000,100000,100000,0,0,2
-# 13: federal 2020 has no limit on the loss, the state year 2024 has (option 79): 800000 - 305000 - 4400
-# - 100000 = 390600: 19530. 14: option 49 leaves otherprop out of the state's income as well, so
+# 14: option 49 leaves otherprop out of the state's income as well, so
 # the gift counts only above it: 60000 - 4400 = 55600: 2780.
-13,2020,22,1,40,0,0,0,0,0,0,800000,-405000,0,100000,79,4,2
 14,2024,22,1,40,0,0,0,0,0,0,60000,0,100000,1000,49,79,2

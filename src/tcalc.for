@@ -13,7 +13,7 @@
       common/msoption/saved49
       common/idearly/earlyitems
       logical specitem,preferstd,in,ndgift,ndlong
-      logical, save :: ndstd=.false.,ndnaive=.false.
+      logical, save :: ndstd=.false.,ndnaive=.false.,ndown=.false.
       logical nogift
       common/ndgiftc/nogift
       common/mtrstep/fdiff,mtr
@@ -113,9 +113,11 @@ c Every return sets it, also without gifts: the step can be one.
 c Where the standard trial itemizes for its state tax alone, it has
 c no room for the step, so compare the two as before.
          if(fdiff.eq.0d0) ndstd=preferstd
+         if(fdiff.eq.0d0) ndown=ndstd.and.cstd(26).gt.0d0
          if(ndlong.and.abs(fdiff).le.2d0.and..not.
-     &      (ndstd.and.cstd(26).gt.0d0).and.
-     &      abs(cstd(1)-citm(1)).gt..5d0*abs(fdiff)) preferstd=ndstd
+     &      (ndown.or.(ndstd.and.cstd(26).gt.0d0)).and.
+     &      max(abs(cstd(1)-citm(1)),abs(cstd(74)-citm(74))).gt.
+     &      .5d0*abs(fdiff)) preferstd=ndstd
          if(preferstd) then
            c=cstd
            st=ststd

@@ -359,6 +359,13 @@ c Itemized deductions
 c Taxable Income with no property tax deduction
 
       abld=busloss(law,d17,scorp)
+c From 2026 the share falls above $500,000 of gross income (P.L.
+c 2026, c.22). Projected years keep the older result there.
+      njyear=int(d(101))+int(extnd(79))
+      if(njyear.gt.2025) then
+         if(int(extnd(21)).gt.1) njyear=int(extnd(21))
+         if(agip*xndxa(njyear)/xndxa(2025).gt.5d5) abld=0d0
+      endif
       taxic=agi-exemp-edical-abld
       taxic=max(taxic,0d0)
       taxinc=taxic

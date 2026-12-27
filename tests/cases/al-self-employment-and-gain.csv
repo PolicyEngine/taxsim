@@ -1,6 +1,6 @@
 taxsimid,year,state,mstat,page,pwages,psemp,ltcg,idtl
-# Half of the self-employment tax, $708, stays in Alabama income only as far as the federal return left out a long-term gain.
-# 1: 60% of 1180 is 708, as before: 1081.01. 2: 60% of 590 is 354. 3: no gain. 4: more gain than tax, as before. 5: a loss.
+# The whole of a long-term gain counts in Alabama, and no self-employment tax is added.
+# 1: a gain of 1180, whose federal exclusion is as large as half of the tax, 708: 1081.01, as before. 2: 590. 3: no gain. 4: 10000. 5: a loss.
 1,1985,1,1,40,20000,12000,1180,2
 2,1985,1,1,40,20000,12000,590,2
 3,1985,1,1,40,20000,12000,0,2

@@ -82,27 +82,18 @@ c Form 40 allows cash gifts only on Schedule A.
 c Form 40 Part II omits SE tax. Schedule A line 6 takes it below
 c AGI. Reverse the federal deduction using the year before option 79.
 c Federal returns before 1990 have no such deduction (IRC 164(f)).
-      old=0d0
-      held=0d0
       if(in(int(d(101)),2011,2012)) then
          agi=agi+c(214)
       else if(int(d(101)).ge.1990) then
          agi=agi+.5d0*(c(175)+d(44))
-      else if(int(d(101)).le.1986) then
-c A long-term gain is still missing from income here: the federal
-c return left part of it out. Up to that part the older addition
-c stays, until a page shows how Alabama taxed these gains. It also
-c hid the deduction for two earners where that was left out, below.
-         old=.5d0*(c(175)+d(44))
-         if(int(d(101)).ge.1982.and..not.in(law,1982,1986))
-     &      old=max(0d0,old-c(32))
-         held=min(old,max(0d0,c(5)-max(0d0,c(6))))
-         agi=agi+held
       endif
 
 c The Capital Gains are treated similar to Federal Taxes,                       
 c except that all gains are taxable and all losses are deductible in the year in
-      if(c(6).lt.0) agi = agi + c(5) - c(6)
+c Rule 810-3-8-.01: "The entire amount of gain or loss" counts, before
+c and after 1985. Federal returns through 1986 left part of a long-
+c term gain out.
+      if(c(6).lt.0.or.int(d(101)).le.1986) agi = agi + c(5) - c(6)
       if(law.le.1981) then                                                      
 c Before 1982 Alabama excluded receipts and disallowed payments.
         agi=agi-d(23)
@@ -274,13 +265,6 @@ c Child Tax credit, eic recomputed for 2020
          call nlaw(d,2021)                                                    
       endif 
       deduc=max(stded,xitded)
-c The older addition for a gain, above, also hid that joint returns
-c through 1981 had twice the standard deduction. Allow for that.
-      if(law.le.1981.and.held.gt.0d0.and.d(7).gt.1d0) then
-         was=twn(std77(law,1)*(agi-held+old),0d0,2d0*std77(law,2))
-         over=max(0d0,max(was,xitded)-deduc)
-         agi=agi-held+min(held,max(0d0,old-over))
-      endif
       if(law.eq.2021) then 
 c 2021 Federal Income Tax Deduction Worksheet (Form 40 booklet p.31):
 c the greater of Part I and Part II (Act 2022-37).

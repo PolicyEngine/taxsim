@@ -884,6 +884,7 @@ c guessed bbrack,xmp
       logical in,dcelc
       common/mrhc/mrh
       common/xcom/xa(55)
+      dimension vui(255)
       dimension d(255),c(255),tab22(2,7)                                                    
       dimension bbrack(3,2024:last),zbrmin(2024:last)                           
       integer dx2,sep                                                           
@@ -976,7 +977,8 @@ c  Taxable Income
       if(mst.eq.2.and.agi.gt.0) then                                            
          pui=d(82)-d(180)
          sui=d(180)
-         call splitagi(c(2),0d0,0d0,d,c,agih,agiw)
+         call uiowned(d,c,vui)
+         call splitagi(c(2),0d0,0d0,vui,c,agih,agiw)
          agih=agih-xa(35)
          agiw=agiw-xa(36)
          if(d(205).ge.62.and.d(206).lt.62) agih=agih-c(79)

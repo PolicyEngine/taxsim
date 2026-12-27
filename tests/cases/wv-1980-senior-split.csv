@@ -1,0 +1,12 @@
+taxsimid,year,state,mstat,page,sage,pwages,swages,psemp,ssemp,pui,sui,intrec,idtl
+# The spouse of 66 has only half of the interest, 51. Joint tax on 20102 - 51 - 1000 - 1800 = 17251: 2 x (208 + 3.5% x 625.50) = 459.79.
+# 2: wages in place of the profit, the same. 3: no unemployment pay. 4: they share more than the older split moves, so it stays.
+1,1980,49,2,40,66,0,0,20000,0,810,0,102,2
+2,1980,49,2,40,66,20000,0,0,0,810,0,102,2
+3,1980,49,2,40,66,0,0,20000,0,0,0,102,2
+4,1980,49,2,40,66,0,0,20000,0,810,0,3000,2
+# 5-8: the older split can be right for some ownership of the interest, so it stays. 5: 22000 - 3500 = 18500 of income.
+5,1980,49,2,40,66,0,3000,18000,0,729,0,1000,2
+6,1984,49,2,65,66,0,0,20771,0,9811,0,4768,2
+7,1984,49,2,40,66,0,0,15411,675,2189,0,1000,2
+8,1986,49,2,40,66,0,3000,12000,0,738,0,2000,2

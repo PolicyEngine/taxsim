@@ -5,6 +5,8 @@ c 2024 guessed at crmax,earmax,timax,ded
       integer sep                                                               
       logical in,isexe,agevars,depvars,ispuf
       logical usetab,exemptss,printhead,surtax,older,nost,keepnd
+      logical nogift
+      common/ndgiftc/nogift
       double precision ndtable
       common/comexe/isexe,agevars,depvars,ispuf
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
@@ -522,6 +524,8 @@ c The input doesn't say who got a gift. In 2019 at most 1,250 returns
 c claimed the credits, and 15,180 itemizers alone had gifts. Someone
 c with the standard deduction gets none, whatever option 51 says.
         if(law.ge.1987.and.c(26).le.0d0.and..not.older) contcr=0d0
+c tcalc leaves the credit out where it compares the two deductions.
+        if(nogift) contcr=0d0
       endif                                                                     
       statax = max(0.0d0,statax-contcr-(d(38)/3.5))
       credit = credit + contcr + (d(38)/3.5)                                

@@ -12,7 +12,10 @@
       common/data51/d51
       common/msoption/saved49
       common/idearly/earlyitems
-      logical specitem,preferstd,in
+      logical specitem,preferstd,in,ndgift
+      logical, save :: ndstd=.false.
+      logical nogift
+      common/ndgiftc/nogift
       common/mtrstep/fdiff,mtr
       common/idround/resid(0:4,0:1)
       logical idyears
@@ -20,6 +23,7 @@
       namelist/tcalcnml/tax,taxstd,specitem
 c nlaw has refreshed c even when no state calculation runs.
       st=0
+      nogift=.false.
       specitem=.false.
       if(d(2).eq.0.) return
 
@@ -65,6 +69,19 @@ c try compulsory itemize
          citm=c
          stitm=st
          taxitm=citm(1)+citm(74)
+c North Dakota, 1987 to 1999: only the itemized trial gets the credit
+c for gifts to schools, and few gifts are that. So a gift must not
+c decide the election. Take the trial without the credit for it.
+         ndgift=abs(d(6)).eq.35d0.and.in(lawst,1987,1999).and.
+     &      d(58)+d(59)+d(60).gt.0d0
+         if(ndgift) then
+            ds=d
+            ds(4)=-1
+            nogift=.true.
+            call tcalc2(ds,lawyr,paid)
+            nogift=.false.
+            taxitm=c(1)+c(74)
+         endif
 c Try the federal standard deduction.
          call standardtrial
          cstd=c
@@ -84,6 +101,12 @@ c itself ended up itemizing on a later pass with fewer expenses (#472).
          preferstd=taxstd.le.taxitm
          if(cstd(26).gt.0d0.and.citm(24).gt.cstd(24).and.
      &      abs(taxstd-taxitm).le.1d-9) preferstd=.false.
+c The two are equal where the election changes, but not their federal
+c and state parts. A small marginal step keeps the election.
+         if(ndgift) then
+            if(fdiff.eq.0d0) ndstd=preferstd
+            if(abs(fdiff).le.2d0) preferstd=ndstd
+         endif
          if(preferstd) then
            c=cstd
            st=ststd

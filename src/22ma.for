@@ -836,9 +836,45 @@ c Reported only. The payroll deduction ends in half cents.
       if(law.le.2021) then
          call matax77(d,c,statax,law)
       else
-         call matax22(d,c,statax,law)
+         call magifts(d,c,statax,law)
       endif
       return
+      end
+
+c The first cent of interest when gifts are larger than all other
+c Part B income. In a Massachusetts bank the gift covers it, in
+c another it isn't, and the input doesn't name the bank. The rate
+c is then the one without the gift, as before gifts counted.
+      subroutine magifts(d,c,statax,law)
+      implicit double precision(a-h,o-z)
+      dimension d(255),c(255),dcopy(255),ccopy(255),saved(25)
+      logical nogift,covers
+      logical, save :: open(2)=.false.
+      double precision, save :: with(2)=0d0,without(2)=0d0
+      common/magiftc/nogift,covers
+      common/calc/state(25)
+      common/mtrstep/fdiff,mtr
+      k=1
+      if(d(4).eq.-1d0) k=2
+      nogift=.false.
+      covers=.false.
+      if(fdiff.eq.0d0) open(k)=.false.
+      dcopy=d
+      ccopy=c
+      call matax22(d,c,statax,law)
+      if(fdiff.eq.0d0) open(k)=covers
+      if(.not.open(k).or.(fdiff.ne.0d0.and.mtr.ne.14)) return
+      saved=state
+      nogift=.true.
+      call matax22(dcopy,ccopy,other,law)
+      nogift=.false.
+      state=saved
+      if(fdiff.eq.0d0) then
+         with(k)=statax
+         without(k)=other
+      else
+         statax=with(k)+other-without(k)
+      endif
       end
 
       subroutine ma62f(law,dependent,statax,rebate)
@@ -876,6 +912,8 @@ c     & xl36,xl37,xl38,xl39,cinc,cinc1,statax,ainc
      & ,dxl13,dxl14,dxl15                                                
 
       common/mtrstep/fdiff,mtr
+      logical nogift,covers
+      common/magiftc/nogift,covers
       double precision, save :: held0=0d0,bank0=0d0,room0=0d0
       double precision, save :: gift0=0d0,back0=0d0
       logical gone,still
@@ -1024,8 +1062,8 @@ c it counts for the limit with its sign.
 c The state counts a gift that option 49 leaves out, too.
             if(i49.eq.58) cash=d(58)
             if(i49.eq.59.or.i49.eq.60) asset=d(59)+d(60)
-            base=max(0d0,c(2)+c(235)-agimill(iy)+ui-c(78)+excess
-     &         +omit+omitb)
+            base=max(0d0,fagimore(d,c,ui-c(78)+excess+omit+omitb)
+     &         +c(235)-agimill(iy))
             call giftlimit(base,cash,asset,pc1,pc2)
             gift=cash+asset
          endif
@@ -1067,23 +1105,27 @@ c of it could be covered by the gift, the rate stays 0.
          if(sep.eq.2) roomb=roomb-exemp
 c A marginal step moves none of these amounts. Another reading of
 c the columns could need the opposite.
-         if(fdiff.eq.0d0) then
+         if(fdiff.eq.0d0.and..not.nogift) then
             gift0=gift
             held0=held
             bank0=bank
             few=d(14).lt.bnkintded
             room0=roomb
             mixed=max(0d0,d(14)-bnkintded)+prop.gt.0d0
+            covers=gift.gt.held+max(0d0,binc-bded).and.
+     &         d(14).lt.max(bnkintded,.005d0)
          else
             held=held0
             bank=bank0
-            if(mixed) roomb=room0
+c Unless the gift is larger than all of it in every reading.
+            if(mixed.and.gift0-held0.lt.binc-bded) roomb=room0
 c The first $100 of interest: exempt in a Massachusetts bank only.
 c A gift over the room, if nonprop is alimony: another does nothing.
             if(still.or.(mtr.eq.14.and.few).or.
      &         (gone.and.mtr.eq.i49).or.
      &         (held0.gt.0d0.and.gift0.gt.room0)) gift=gift0
          endif
+         if(nogift) gift=0d0
 c The least and the most that a reading of the columns takes off.
 c With pay in back, take the reading whose income is nearest to the
 c one without the pay and the gift.

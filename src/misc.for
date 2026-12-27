@@ -890,6 +890,33 @@ c option 86 supplied MFS benefits.
       endif
       end
 
+c Federal AGI with add dollars more of ordinary income, or less, and
+c the change that makes in taxable Social Security. Unlike fagiless
+c it also finds benefits that weren't taxable before.
+      double precision function fagimore(d,c,add)
+      implicit double precision(a-h,o-z)
+      dimension d(255),c(255)
+      iyear=int(d(101))
+      ssa=c(84)
+      fagimore=c(2)+add
+      if(add.eq.0d0.or.ssa.le.0d0.or.c(227).ne.0d0.or.
+     &   iyear.lt.1984) return
+      flate=stflate(d)
+      j=jstat(int(d(2)))
+      prov=c(2)-c(79)+add+.5d0*ssa
+     &   -filing(j,25000.,32000.,25000.,0.)/flate
+      if(iyear.le.1986) prov=prov+c(32)
+      prov=max(0d0,prov)
+      if(iyear.le.1993) then
+         ss=.5d0*min(ssa,prov)
+      else
+         span=filing(j,9000.,12000.,9000.,0.)/flate
+         ss=min(.85d0*ssa,.5d0*min(prov,span,ssa)
+     &      +.85d0*max(0d0,prov-span))
+      endif
+      fagimore=fagimore+ss-c(79)
+      end
+
 c What to add to d(68)+d(70) to get the net gain in exact cents. A
 c gain of $1,200,000,000.12 less a loss of $1,200,000,000 computes to
 c $.1199998856. A net that isn't in whole cents stays as it is.

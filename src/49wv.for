@@ -267,6 +267,10 @@ c unemployment pay. Split only what agi has, by what each got.
      &            .not.uiopen(d)) then
                   v(82)=c(78)
                   v(180)=d(180)*c(78)/d(82)
+c Each spouse has an exclusion of their own in 2009 and 2020.
+                  if(int(d(101)).eq.2009) v(180)=max(0d0,d(180)-2400d0)
+                  if(int(d(101)).eq.2020) v(180)=max(0d0,d(180)-10200d0)
+                  v(180)=min(v(180),c(78))
                endif
                call splitagi(agi,0d0,0d0,v,c,agit,agis)
             endif

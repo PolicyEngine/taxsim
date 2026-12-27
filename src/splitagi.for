@@ -58,7 +58,9 @@ c assignable income tinc,sinc
 c West Virginia takes up to $8,000 of a spouse's own income off at 65.
 c If the couple shares interest, dividends, gains or a pension, the
 c input doesn't say whose it is. The older split can then be right
-c where it gives that spouse more income, so it stays for them.
+c where it gives that spouse more income, so it stays for them. If it
+c gives less, by no more than they share, it can be right as well:
+c then the shared income is the other spouse's.
           if(abs(d(6)).eq.49d0.and.d(101).lt.1990.and.
      &       .not.uiopen(d)) then
              shift=.25d0*(c(210)-c(209))
@@ -66,7 +68,9 @@ c where it gives that spouse more income, so it stays for them.
              if(d(205).ge.55.eqv.d(206).ge.55) share=share+abs(pension)
              older=share.gt..01d0+abs(fdiff).and.
      &         ((d(205).ge.65.and.shift.gt.0d0.and.agit.lt.8000d0).or.
-     &         (d(206).ge.65.and.shift.lt.0d0.and.agis.lt.8000d0))
+     &         (d(206).ge.65.and.shift.lt.0d0.and.agis.lt.8000d0).or.
+     &         (d(205).ge.65.and.shift.lt.0d0.and.-shift.lt.share).or.
+     &         (d(206).ge.65.and.shift.gt.0d0.and.shift.lt.share))
 c The marginal pass follows the return itself.
              if(fdiff.eq.0d0) older0=older
              older=older0

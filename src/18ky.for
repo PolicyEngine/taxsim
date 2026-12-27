@@ -269,7 +269,8 @@ c both Schedule M and splitagi (no separate c slot for pensions).
       endif
 c Income that option 49 leaves out of AGI isn't in a spouse's
 c column either. d(17) includes the spouse's share, d(216).
-      if(samecode.and.mst.eq.2) then
+c The omission also applies when option 79 changes the year.
+      if(law.le.1989.and.mst.eq.2) then
          if(i49.eq.11) dd(85:86)=0d0
          if(i49.eq.17) dd(216)=0d0
          if(any(i49.eq.[17,211,212,214,215])) dd(i49)=0d0

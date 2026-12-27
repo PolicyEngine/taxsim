@@ -878,7 +878,7 @@ c     & xl36,xl37,xl38,xl39,cinc,cinc1,statax,ainc
       common/mtrstep/fdiff,mtr
       double precision, save :: held0=0d0,bank0=0d0,room0=0d0
       double precision, save :: gift0=0d0,back0=0d0
-      logical gone
+      logical gone,still
       logical, save :: mixed=.false.
       dimension d(255), c(255), q(255)
       integer s, sep                                                            
@@ -1049,12 +1049,14 @@ c either. For otherprop, which can be dividends, that comes last.
          if(i49.eq.79) bank=bank+omit
 c back: unemployment pay that the federal year left out. If a cent
 c of it could be covered by the gift, the rate stays 0.
+         still=.false.
          back=ui-c(78)
          if(fdiff.eq.0d0) back0=back
          if(mtr.eq.82.and.back.gt.back0+1d-9.and.
      &      (mixed.or.held0.gt.0d0)) then
             bded=bded+back-back0
             back=back0
+            still=.true.
          endif
          roomb=binc-max(0d0,d(14)-bnkintded)-prop-bded
          if(sep.eq.2) roomb=roomb-exemp
@@ -1072,7 +1074,7 @@ c the columns could need the opposite.
             if(mixed) roomb=room0
 c The first $100 of interest: exempt in a Massachusetts bank only.
 c A gift over the room, if nonprop is alimony: another does nothing.
-            if((mtr.eq.14.and.bank0.lt.bnkintded).or.
+            if(still.or.(mtr.eq.14.and.bank0.lt.bnkintded).or.
      &         (gone.and.mtr.eq.i49).or.
      &         (held0.gt.0d0.and.gift0.gt.room0)) gift=gift0
          endif

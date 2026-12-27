@@ -1,6 +1,6 @@
 taxsimid,year,state,mstat,page,pwages,intrec,ltcg,mortgage,idtl,mtr
-# Somebody else claims these filers, and they earn less than the federal zero bracket amount. Maryland takes their own
-# items or its standard deduction, not the whole zero bracket amount.
+# Somebody else claims these filers. If they earn less than the federal zero bracket amount (rows 1-5 and 7), Maryland
+# takes their own items or its standard deduction, not the whole zero bracket amount.
 # 1. 1986: 2500 less 13% = 2175. 20 + 30 + 4% x 175 = 57.00.
 1,1986,21,8,18,1000,1500,0,0,2,85
 # 2-3. With gains.
@@ -11,6 +11,6 @@ taxsimid,year,state,mstat,page,pwages,intrec,ltcg,mortgage,idtl,mtr
 5,1980,21,8,18,2295,0,0,1986,2,85
 # 6. 1980: a claimed filer has the 200 of tax-free interest once too.
 6,1980,21,8,18,42589.81,2435.47,0,2200,2,85
-# 7-8. At and above the zero bracket amount of 1980, 2300.
+# 7-8. A cent below the zero bracket amount of 1980, 2300, and at it.
 7,1980,21,8,18,2299.99,0,0,1986,2,85
 8,1980,21,8,18,2300,0,0,1986,2,85

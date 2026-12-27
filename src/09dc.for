@@ -769,7 +769,8 @@ c added is what D.C. adds to federal income.
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       double precision elc(3),limit,d(255),c(255)
       double precision deduc,fullit,added,factor,divoff,xndxa
-      double precision wdollar,cleanfagi,fagi,ss,agi,used,low,basic
+      double precision wdollar,cleanfagi,fagi,ss,agi,used,low,basic,own
+      integer mstsurv
 c Option 49, PUF, or <=1986/2001-02 federal law already stripped .001.
       factor=1d0
       lawf=0
@@ -792,12 +793,16 @@ c Leave out TAXSIM's dividend and the benefits it makes taxable.
      &   -wdollar(ss,d)
       if(law.ge.2021) agi=agi-wdollar(c(78),d)
 c Calculation F takes the 5% from the D-40's whole-dollar income.
+c own is the deduction at the income without the loss added back.
       used=deduc
+      own=deduc
       if(fullit.gt.0d0) then
          sep=1
          if(int(d(2)).eq.3.or.int(d(2)).eq.6) sep=2
          used=fullit
          call dcitemlim(d,c,agi+divoff,sep,used,i49)
+         own=fullit
+         call dcitemlim(d,c,agi-wdollar(added,d)+divoff,sep,own,i49)
       endif
       limit=elc(2)
       low=limit
@@ -809,16 +814,18 @@ c deductions of 2025 again.
          low=limit
          if(int(d(3)).eq.2) low=92100d0/factor
          basic=15000d0
-         if(int(d(2)).eq.2.or.int(d(2)).eq.5) basic=30000d0
          if(int(d(2)).eq.4.or.int(d(2)).eq.7) basic=22500d0
-         if(fullit.le.0d0.and.deduc.ge.basic)
-     &      used=deduc-basic+basic/factor
+         if(int(d(2)).eq.2.or.mstsurv(int(d(2))).eq.5) basic=30000d0
+         if(fullit.le.0d0.and.deduc.ge.basic) then
+            used=deduc-basic+basic/factor
+            own=used
+         endif
       endif
 c The loss added back is that of a business with a D.C. franchise tax
 c return (D-30). Some don't file one, and the input doesn't say. So
 c it alone doesn't put a separate return over the lower limit.
       dcelc=agi-wdollar(used,d).le.limit+1d-6.and.
-     &   agi-wdollar(added,d)-wdollar(used,d).le.low+1d-6
+     &   agi-wdollar(added,d)-wdollar(own,d).le.low+1d-6
       end
 
 c DC Law 19-21 sec. 8012, effective 2011. D-40 Calculation F

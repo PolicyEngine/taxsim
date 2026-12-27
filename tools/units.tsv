@@ -46,6 +46,7 @@ atcqif	04ar.for
 taxlow	04ar.for
 testar	04ar.for
 artax77	04ar77.for
+aidends	04ar77.for
 ca3526	05ca.for
 cabracktol	05ca.for
 cabusiness	05ca.for
@@ -171,7 +172,9 @@ fagimd	21md.for
 mdbump	21md.for
 mdcare	21md.for
 mdflate	21md.for
+mditem	21md.for
 mdmustfile	21md.for
+mdpref	21md.for
 mdtax	21md.for
 mdtax22	21md.for
 mdtax77	21md.for

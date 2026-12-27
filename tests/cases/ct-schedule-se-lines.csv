@@ -1,0 +1,8 @@
+taxsimid,year,state,mstat,page,sage,pwages,psemp,ssemp,scorp,idtl,mtr
+# 1: 32774 + 1001 + 15384 - 71 - 1087 = 48001, so 1000 of exemption is gone: (400 + 5001 x 4.5%) x 85% = 531.29. By default TAXSIM draws a line there: 512.17. 2: 2025, the same.
+1,2024,7,2,40,40,32774,1000.50,15383.53,0,2,17
+2,2025,7,2,40,40,32774,1000.50,15383.53,0,2,17
+3,2024,7,2,40,40,32774,1000.49,15383.53,0,2,17
+# 4-5: 168600 - 167669 = 931 of the wage base is left, less than 932 of earnings: 115 + 27, half is 71, and income is 30001.
+4,2024,7,1,40,0,167668.51,1008.51,0,-138606,2,85
+5,2025,7,1,40,0,175168.51,1008.51,0,-146106,2,85

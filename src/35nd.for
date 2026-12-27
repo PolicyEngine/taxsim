@@ -1,10 +1,13 @@
-      subroutine ndtax(d,c,statax,law)                                  
+      subroutine ndtax(d,c,statax,lawyr)
 c 2024 guessed at crmax,earmax,timax,ded
       implicit double precision (A-H,O-Z)                                       
       parameter(last=2025,las=1)
       integer sep                                                               
       logical in,isexe,agevars,depvars,ispuf
-      logical usetab,exemptss,printhead
+      logical usetab,exemptss,printhead,surtax,older,nost,keepnd
+      logical nogift
+      common/ndgiftc/nogift
+      common/mtrstep/fdiff,mtr
       double precision ndtable
       common/comexe/isexe,agevars,depvars,ispuf
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
@@ -167,6 +170,17 @@ c 2025 booklet p. 27. Single, joint, separate, head of household.
      h 55900.d0,144400.d0,233750.d0,458350.d0,
      m 69700.d0,168450.d0,256650.d0,458350.d0/                       
 c                                                                               
+c statax resets option 21 to the year passed by the caller.
+c Use the 1987 schedules when requested, leaving other years alone.
+      law=lawyr
+      surtax=law.eq.1987
+      if(int(extnd(21)).gt.1) surtax=int(extnd(21)).eq.1987
+      if(surtax) law=1987
+c With any other year in option 21 the long form below keeps the
+c older federal tax and the older credit for gifts.
+      older=.false.
+      if(int(extnd(21)).gt.1)
+     &   older=int(extnd(21)).ne.1987.and.int(extnd(21)).ne.lawyr
 c A dependent counts once for interest, Social Security and the
 c resident credit. Long-form personal exemptions still use c(68).
 c https://www.tax.nd.gov/income-tax-update-special-session-2021
@@ -197,10 +211,32 @@ c Federal Tax deduction for years =<2000
 c      pcn = 1                                                                  
 c      fded=(max(0.0d0,c(1)+d(34)-d(44))) * pcn                      
 c      if(c(2).gt.0.0d0) pcn=twn(agi/c(2),0.0d0,1.0d0)                
-c c(77) already includes the minimum tax.
+c Take the tax after the lower rates on gains, with the minimum tax,
+c from 1987 (1987 ch. 692). c(77) taxes gains at ordinary rates.
+      fedbase=c(77)
+c The state tax to add back stays whole where the federal limit cuts
+c the itemized deductions. Option 49 at 50 keeps that tax out of the
+c federal deduction, so then it is none. Before 2000 the credit below
+c takes every gift of an itemizer for one to a school. With option 49
+c don't lower the tax any further for that: there keepnd leaves all
+c as it was. A marginal step follows the gifts of the return itself,
+c and the trial without the credit (nogift) has nothing to keep.
+      nost=int(extnd(49)).eq.50
+      gifts=d(58)+d(59)+d(60)
+      if(in(mtr,58,60)) gifts=gifts-fdiff
+      keepnd=nost.and.law.le.1999.and.c(26).gt.0d0.and..not.surtax
+     &   .and.gifts.gt.1d-3.and..not.nogift
+      if(law.ge.1987.and..not.older.and..not.keepnd) then
+         fedbase=c(52)+c(70)
+c The add-on minimum tax of federal years through 1982 (option 79).
+         if(int(d(101)).le.1982) fedbase=fedbase+c(63)
+      endif
       if(law.le.2000)                                                           
-     & fded = max(0.0d0,c(77)-c(58)+d(34)+d(39)+d(42)        
-     &-c(59))                                                   
+     & fded = fedbase-c(58)+d(34)+d(39)+d(42)-c(59)
+c The refundable part of the child credit lowers that tax as well.
+      if(law.ge.1987.and.d(101).ge.1998.and..not.older.and.
+     &   .not.keepnd) fded=fded-c(93)
+      fded=max(0d0,fded)
 c      fded = max(0.0d0,fded) * pcn                                             
                                                                                 
 c Tax before credits for years 1977-1986                                        
@@ -268,7 +304,14 @@ c Head of household or Qualifying widow.
         if(mst.eq.2.or.mst.eq.4.or.mst.eq.5.or.mst.eq.7) addex = 300.           
         if(d(49).gt..075*c(2).and.c(26).gt.0.0d0)                  
      &     medexp = d(49) - .075*c(2)                                   
-        taxinc = max(0.0d0,c(29)+d(50)-fded-addex-medexp)               
+c Add back state income tax only if the federal return deducted
+c it, NDCC 57-38-01.2(1). A standard filer deducted none.
+c https://ndlegis.gov/assembly/sessionlaws/1979/pdf/TAXES.pdf#page=55
+c Option 49 at 50 keeps the tax out of the federal deduction too.
+        addback = d(50)
+        if(c(26).le.0d0.or.nost.and..not.keepnd) addback = 0d0
+        if(older) addback = d(50)
+        taxinc = max(0.0d0,c(29)+addback-fded-addex-medexp)
         call look(tab87,taxinc,8,n,statax,1.0d00,0.0d0,rt,d)                 
 c Tax before credits for years 2001+                                            
       else if(law.ge.2001) then                                                 
@@ -469,6 +512,12 @@ c line 10 of the marriage penalty worksheet (ND-1 p. 14).
       if(usetab) statax=tabletax
       taxbc=statax
       credit = 0                                                                
+c 1987 Session Laws ch. 696 (HB 1686). The surtax is part of the tax
+c on both forms, before the credit and its limit of 40% of the tax.
+      if(surtax) then
+        statax=1.1d0*statax
+        taxbc=statax
+      endif
 c  Contribution Credit                      
       contcr = 0.                                                               
 c  credit is actually allowed only against educational contributions;           
@@ -478,6 +527,15 @@ c  they will see it is profitable to give to education.
         contcr = min(.5*(d(58)+d(59)+d(60)),.4*statax)                 
         if(law.le.1980)contcr = min(contcr,100.0d0)                             
         if(law.ge.1981)contcr = min(contcr,250.0d0)                             
+c The input doesn't say who got a gift. In 2019 at most 1,250 returns
+c claimed the credits, and 15,180 itemizers alone had gifts. Someone
+c with the standard deduction gets none, whatever option 51 says,
+c unless option 21 names another year (older).
+        if(law.ge.1987.and.c(26).le.0d0.and..not.older) contcr=0d0
+c TAXSIM ends the credit with 1999, also with option 21 at 1987.
+        if(lawyr.ge.2000.and..not.older) contcr=0d0
+c tcalc leaves the credit out where it compares the two deductions.
+        if(nogift) contcr=0d0
       endif                                                                     
       statax = max(0.0d0,statax-contcr-(d(38)/3.5))
       credit = credit + contcr + (d(38)/3.5)                                
@@ -489,6 +547,7 @@ c add-on minimum tax, c(63), ended after 1982.
         fedtax = c(52)+c(70)
         if(law.le.1982) fedtax = fedtax+c(63)
         tax2 = alt(law)*fedtax
+        if(surtax) tax2=1.1d0*tax2
         if(tax2.lt.statax) then                                                 
           statax = tax2
           taxbc=statax                                                         
@@ -498,6 +557,7 @@ c The change in that federal tax for another cent of wages
           if(law.le.1982) shares=shares+fedby(63,:)
           rt=alt(law)*(100d0*sharerate(shares,step))/100d0
         endif    
+        if(surtax) rt=1.1d0*rt
 c "Energy Cost Relief Credit" up to a maximum of r100 only                      
 c  in 1981 and 1982                                                             
         costcr = 0.                                                             

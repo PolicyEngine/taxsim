@@ -495,7 +495,10 @@ c with either deduction. Amounts are in the state year's dollars.
       common/mtrstep/fdiff,mtr
       flate=stflate(d)
       iyear=int(d(101))
-c A short-term loss comes off the gains first.
+c A short-term loss comes off the gains first. Leave no doubt out: take
+c 60 percent of gains from 1978 (sales after October), and take the
+c larger excess deductions, with or without the taxes, one of which
+c option 49 can have left out.
       gains=d(70)
       gnet=max(0d0,gains+min(0d0,d(68)))
       prefs=max(0d0,d(81))+max(0d0,d(164))
@@ -503,10 +506,13 @@ c A short-term loss comes off the gains first.
       if(d(2).eq.3d0.or.d(2).eq.6d0) free=free/2
       if(iyear.le.1978) then
          extra=max(0d0,min(c(30),max(0d0,c(2)))-.6d0*max(0d0,c(2)))
-         mintax=.5d0*gnet+prefs+extra.gt.free
+         share=.5d0
+         if(iyear.eq.1978) share=.6d0
+         mintax=share*gnet+prefs+extra.gt.free
       else
          taxes=d(50)+d(51)+d(52)+d(54)+d(55)
          extra=max(0d0,c(30)-taxes-.6d0*max(0d0,c(2)-taxes))
+         extra=max(extra,c(30)-.6d0*max(0d0,c(2)))
          mintax=c(2)-c(30)-c(83)+.6d0*gnet+extra.gt.2*free
       endif
       if(mtr.eq.70.and..not.mintax) gains=gains-fdiff/flate
@@ -522,13 +528,14 @@ c decides it turns on state tax paid, which isn't known. tcalc
 c makes an itemized trial, d(4) = -1, and a standard one.
       logical function mditem(d,other,zba)
       implicit none
-      double precision d(255),other,zba,fdiff
+      double precision d(255),other,zba,fdiff,wcent
       integer mtr,k
       logical, save :: base(2)=.false.
       common/mtrstep/fdiff,mtr
       k=1
       if(d(4).eq.-1d0) k=2
-      mditem=other.gt.zba+1d-6
+c Schedule A and the zero bracket amount are in cents.
+      mditem=wcent(other,d).gt.wcent(zba,d)+1d-6
       if(fdiff.eq.0d0) then
          base(k)=mditem
       else
@@ -559,7 +566,8 @@ c no source for 2024 stdm,pex just guessed
       double precision mdcare
       integer sep                                                               
       common/uisplitc/uisplit
-      logical mdpref,mditem,over
+      logical mdpref,mditem,over,norule,ruled
+      common/mdrulec/norule,ruled
       common/mtrstep/fdiff,mtr
       double precision, save :: mill0(2)=0d0
       logical isexe,agevars,depvars,ispuf
@@ -890,7 +898,9 @@ c input doesn't have.
      &   .and.c(26).eq.0d0.and.c(29).eq.0d0.and.over
      &   .and.int(extnd(51)).ne.1.and.int(extnd(49)).ne.50
      &   .and.(d(105).eq.0d0.or.d(101).ge.1982d0)
+     &   .and..not.norule
      &   .and..not.mdpref(d,c).and.other.gt.stded) then
+         ruled=.true.
          xitded=other
          deduc=other
 c Leave out the .001 that the CSV driver adds to dividends. With
@@ -1085,7 +1095,13 @@ c here would pay it twice on a return exempt under 10-809.
       end                                                                       
       subroutine mdtax(d,c,statax,law)
       implicit double precision(a-h,o-z)
-      dimension d(255),c(255)
+      dimension d(255),c(255),dcopy(255),ccopy(255)
+      double precision saved(25)
+      double precision, save :: saving(2)=0d0
+      logical norule,ruled
+      common/mdrulec/norule,ruled
+      common/calc/state(25)
+      common/mtrstep/fdiff,mtr
       double precision mdflate
       flate=mdflate(d)
       if(flate.ne.1d0) then
@@ -1093,7 +1109,37 @@ c here would pay it twice on a return exempt under 10-809.
          d(224)=d(224)/flate
       endif
       if(law.le.2021) then
+         norule=.false.
+         ruled=.false.
+         k=1
+         if(d(4).eq.-1d0) k=2
+         if(fdiff.eq.0d0) saving(k)=0d0
+         if(law.gt.1986) then
+            call mdtax77(d,c,statax,law)
+            return
+         endif
+         dcopy=d
+         ccopy=c
          call mdtax77(d,c,statax,law)
+c Without a federal income tax the itemized deductions count, unless
+c they could raise the federal minimum tax. A large step in gains can
+c bring that tax, and which deduction is cheaper then isn't worked out
+c here. The rate is then the one of the standard deduction at both
+c ends, so take off what itemizing saves the return itself.
+         if(fdiff.eq.0d0) then
+            if(ruled) then
+               saved=state
+               statitm=statax
+               norule=.true.
+               call mdtax77(dcopy,ccopy,statstd,law)
+               norule=.false.
+               saving(k)=statstd-statitm
+               statax=statitm
+               state=saved
+            endif
+         elseif(mtr.eq.70.and..not.ruled.and.c(26).eq.0d0) then
+            statax=statax-saving(k)
+         endif
       else
          call mdtax22(d,c,statax,law)
       endif

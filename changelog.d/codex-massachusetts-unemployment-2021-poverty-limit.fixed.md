@@ -1,1 +1,1 @@
-Massachusetts: In 2020 and 2021, households of two or more above twice their poverty guideline could pay too little tax because TAXSIM overstated the income limit for excluding unemployment pay.
+Massachusetts: In 2020 and 2021, households of two or more above twice their poverty guideline could pay too little tax because TAXSIM overstated the income limit for excluding unemployment pay. For 2021 the limit is that of 2020, as on the state's form, also for one person ($25,520, not $25,760).

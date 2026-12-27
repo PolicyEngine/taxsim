@@ -298,6 +298,8 @@ c fall back to the old income when individual lines round apart.
          unsure0(k)=unsure
          was0(k)=was.le.top
          over0(k)=.not.within.or.count.gt.top
+c At the limit suppress cents the printed credit never shows.
+         if(repair) over0(k)=wcent(count,d).ge.top
       elseif(unsure0(k).or.(unsure.and..not.was0(k))) then
          within=within0(k)
       endif

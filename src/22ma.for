@@ -875,6 +875,9 @@ c     & xl36,xl37,xl38,xl39,cinc,cinc1,statax,ainc
      & xl30,xl31,xl32,xl33,xl35,wdxl1,wdxl2,wdxl3,wdxl4,wdxl5,wdxl6                                                               
      & ,dxl13,dxl14,dxl15                                                
 
+      common/mtrstep/fdiff,mtr
+      double precision, save :: held0=0d0,bank0=0d0,room0=0d0
+      logical, save :: mixed=.false.
       dimension d(255), c(255), q(255)
       integer s, sep                                                            
       logical in
@@ -1004,8 +1007,11 @@ c mabiz keeps a profit or loss that option 49 leaves out of the
 c federal return, so count it here too.
          busnet=busnet+d(17)+d(211)+d(214)+d(212)+d(215)-prop
          excess=max(0d0,max(0d0,eblf(law,d)-busnet)-c(226))
-         if(iy.ne.law) then
+         if(iy.ne.law.or.(i49.ge.58.and.i49.le.60)) then
             call stategifts(d,cash,asset)
+c The state counts a gift that option 49 leaves out, too.
+            if(i49.eq.58) cash=d(58)
+            if(i49.eq.59.or.i49.eq.60) asset=d(59)+d(60)
             base=max(0d0,c(2)+c(235)-agimill(iy)+ui-c(78)+excess)
             call giftlimit(base,cash,asset,pc1,pc2)
             gift=cash+asset
@@ -1027,10 +1033,32 @@ c Work out the loss over this law year's limit without that part,
 c as form461 does, less what the federal return already added back:
 c excess, from above.
          held=held+excess
+c An item that option 49 leaves out of c(78) or c(8) isn't in Part B.
+         if(i49.eq.82) held=held+d(82)-ui
+         if((i49.ge.73.and.i49.le.79).or.i49.eq.213)
+     &      held=held+max(0d0,d(i49))
+         bank=min(1d0*bnkintded,max(0d0,d(14)))
          roomb=binc-max(0d0,d(14)-bnkintded)-prop-bded
          if(sep.eq.2) roomb=roomb-exemp
-         bded=bded+max(0d0,min(gift-held,roomb)
-     &      -min(1d0*bnkintded,max(0d0,d(14))))
+c A marginal step moves none of these amounts. Another reading of
+c the columns could need the opposite.
+         if(fdiff.eq.0d0) then
+            held0=held
+            bank0=bank
+            room0=roomb
+            mixed=max(0d0,d(14)-bnkintded)+prop.gt.0d0
+         else
+            held=held0
+            bank=bank0
+            if(mixed) roomb=room0
+         endif
+c The least and the most that a reading of the columns takes off.
+c With unemployment pay that the federal year left out (back), take
+c the reading whose income is nearest to the one without either.
+         gleast=max(0d0,min(gift-held,roomb)-bank)
+         gmost=max(gleast,min(gift,binc-bded))
+         back=ui-c(78)
+         bded=bded+back-max(back-gmost,min(0d0,back-gleast))
       endif
 c Income after deductions                                                       
       tbinc1 = max(0.d0,binc - bded)

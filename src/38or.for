@@ -674,6 +674,9 @@ c v38: dependent care credit plus the Working Family credit
           credit = credit + earncr          
       endif
       wfhdc = 0.d0
+c ORS 315.264 allows care before the 13th birthday. Assume
+c reported costs qualify. Counts alone cannot isolate age 13.
+      if(law.ge.2016.and.agevars) ncccr=min(2,numlt(14,d))
       if(law.ge.2016.and.sep.eq.1.and.ncccr.gt.0.and.
      &   d(64).gt.0.d0) then
          agip=max(agi,cleanfagi(d,c))
@@ -1120,6 +1123,8 @@ c non-refundable credits
       credit = credit + earncr          
       wfhdc = 0.d0
       ncccr = min(2,numlt(13,d))
+c As in ortax77, include care before the 13th birthday.
+      if(agevars) ncccr=min(2,numlt(14,d))
       if(sep.eq.1.and.ncccr.gt.0.and.d(64).gt.0.d0) then
          agip=max(agi,fagi)
 c The care bands include their upper ends.

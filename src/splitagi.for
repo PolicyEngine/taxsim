@@ -8,7 +8,8 @@ c agi is what agi[ts] should sum to before exclusion
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       common/uisplitc/uisplit
-      logical uisplit,uiopen,older
+      common/uimoved/uimove
+      logical uisplit,uiopen,older,senh,sens
       logical, save :: older0=.false.
       common/mtrstep/fdiff,mtr
       if(int(d(2)).eq.2) then
@@ -57,26 +58,29 @@ c assignable income tinc,sinc
           agis = sinc+cinc-secas
 c West Virginia takes up to $8,000 of a spouse's own income off at 65.
 c If the couple shares interest, dividends, gains or a pension, the
-c input doesn't say whose it is. The older split can then be right
-c where it gives that spouse more income, so it stays for them. If it
-c gives less, by no more than they share, it can be right as well:
-c then the shared income is the other spouse's.
+c input doesn't say whose it is. The older split can then be nearer:
+c if it moves less than they share, the shared income can be all one
+c spouse's. So it stays for them. uimove is what the unemployment pay
+c that federal income leaves out moved in the older split.
           if(abs(d(6)).eq.49d0.and.d(101).lt.1990.and.
      &       .not.uiopen(d)) then
-             shift=.25d0*(c(210)-c(209))
+             shift=.25d0*(c(210)-c(209))+uimove
+             senh=d(205).ge.65
+             sens=d(206).ge.65
              share=2d0*abs(cinc)
              if(d(205).ge.55.eqv.d(206).ge.55) share=share+abs(pension)
              older=share.gt..01d0+abs(fdiff).and.
-     &         ((d(205).ge.65.and.shift.gt.0d0.and.agit.lt.8000d0).or.
-     &         (d(206).ge.65.and.shift.lt.0d0.and.agis.lt.8000d0).or.
-     &         (d(205).ge.65.and.shift.lt.0d0.and.-shift.lt.share).or.
-     &         (d(206).ge.65.and.shift.gt.0d0.and.shift.lt.share))
+     &         abs(shift).lt.share.and.
+     &         ((senh.and.shift.gt.0d0.and.agit.lt.8000d0).or.
+     &         (sens.and.shift.lt.0d0.and.agis.lt.8000d0).or.
+     &         (senh.and.shift.lt.0d0).or.(sens.and.shift.gt.0d0))
 c The marginal pass follows the return itself.
              if(fdiff.eq.0d0) older0=older
              older=older0
              if(older) agit=agit+shift
              if(older) agis=agis-shift
           endif
+          uimove=0d0
           if(.false.) then
              open(8,file="fort.8")
              write(*,*)'uui', int(pui),int(sui),int(c(78)),int(d(82))
@@ -104,11 +108,15 @@ c federal income mustn't count that part as a spouse's own.
       subroutine uiowned(d,c,v)
       implicit double precision(a-h,o-z)
       dimension d(255),c(255),v(255)
-      logical uiopen
+      common/uisplitc/uisplit
+      common/uimoved/uimove
+      logical uiopen,uisplit
       v=d
+      uimove=0d0
       if(int(d(2)).ne.2.or.d(101).ge.1990.or.uiopen(d)) return
-      if(d(82).gt.0d0.and.c(78).lt.d(82))
-     &   call uitaxed(d,c,v(82),v(180))
+      if(d(82).le.0d0.or.c(78).ge.d(82)) return
+      call uitaxed(d,c,v(82),v(180))
+      if(uisplit) uimove=.5d0*(d(82)-v(82))-(d(180)-v(180))
       end
 
 c Federal years before 1990, a couple with unemployment pay when the

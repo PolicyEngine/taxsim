@@ -942,6 +942,7 @@ c str 8nov2024 provided 2024 stded and rate. aif* generated from fed
       common/mrhc/mrh
       dimension d(255),c(255)                                           
       double precision lowcrd                                            
+      dimension vui(255)
       dimension ded(2022:last),dd(255),cc(255)
       dimension fam22(5,11,2022:last),fam(2,11)
       data ded/                                                                 
@@ -1038,7 +1039,8 @@ c Itemized Deduction
       if(mst.eq.2.and.agi.gt.0d0) then
          cc=c
          cc(79)=0d0
-         call splitagi(agi,pentd,pensd,dd,cc,agih,agiw)
+         call uiowned(dd,c,vui)
+         call splitagi(agi,pentd,pensd,vui,cc,agih,agiw)
       endif
       call ky740(d,c,law,ded(law),agih,agiw,0d0,statax)
       lowcrd = 0.                                      

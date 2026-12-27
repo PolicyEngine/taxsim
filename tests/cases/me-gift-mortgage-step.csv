@@ -1,0 +1,6 @@
+taxsimid,year,state,mstat,page,pwages,mortgage,charcash,idtl,mtr,opt1,opt1v
+# 1986: 3680 - 1000 - (2500 + 100) = 80, at 1%. A step in mortgage interest counts the gift once. 4: after that step federal tax is due without itemizing, so Maine's standard deduction applies: 3680 - 1000 - 1700 = 980.
+1,1986,20,1,35,3680,2500,100,2,56,52,-50
+2,1986,20,1,35,3680,2500,100,2,56,52,-50.01
+3,1986,20,1,35,3680,2500,100,2,56,52,-60
+4,1986,20,1,35,3680,2500,100,2,56,52,-121

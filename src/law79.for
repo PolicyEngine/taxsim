@@ -15,11 +15,14 @@ c
       common/idworksheet/depearn,idyears
       logical isexe,agevars,depvars,ispuf
       common/comexe/isexe,agevars,depvars,ispuf
+      common/xcom/x(55)
+      double precision filerage
       dimension ebs(1977:1981),ebm(1977:1981),ebh(1977:1981),                   
      & ebsep(1977:1981)                                                         
       dimension eas(1977:1981),eam(1977:1981),eah(1977:1981),                   
      & easep(1977:1981)                                                         
-      logical in,eok2,eok3,eicok,eictab,spitem
+      logical in,eok2,eok3,eicok,eictab,spitem,mecared,forced
+      common/meelect/xfull,xneed,melect,forced
       common /tab84/ toptab(49,1984:1986),tmrtab(49),
      &               acctab(50,1984:1986),ibeg(3)
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,              
@@ -310,6 +313,10 @@ c Former IRC 63(e),(g). Only explicit mode 2 means the other
 c spouse itemizes. The default also tries d(4)=-1.
       spitem=sepret.eq.2.and.int(extnd(51)).eq.2.and.d(4).eq.-1d0
       fullitem=deduc+char
+c The state tax on Schedule A is in cents. With Maine's care credit
+c a fraction of one could lift it over the zero bracket amount.
+      ztest=fullitem
+      if(mecared(d,lawyr)) ztest=anint(1d2*fullitem+1d-6)/1d2
 c Keep exact ties on the boundary despite roundoff in sums.
 c Only earnings enter the dependent's separate earnings test.
       ztol=64d0*epsilon(1d0)*(zbr+abs(deduc)+abs(char))
@@ -323,13 +330,19 @@ c Only earnings enter the dependent's separate earnings test.
      &      earned=zbr
          unused=max(0d0,zbr-max(earned,fullitem))
       endif
+c For Maine's choice in tcalc2: Schedule A and what it has to pass.
+      forced=spitem.or.unused.gt.0d0
+      xfull=fullitem
+      xneed=zbr
+      if(d(4).ge.0d0) xneed=zbr+charni
 c Test eligibility against the full Schedule A. In automatic
 c mode compare it with the nonitemizer gift allowance as well.
       ungift=0d0
       deducp=fullitem
       if(spitem.or.unused.gt.0d0.or.
-     &   (d(4).eq.-1d0.and.fullitem.gt.zbr).or.
-     &   (d(4).ge.0d0.and.fullitem.gt.zbr+charni+ztol)) then
+     &   (melect.eq.1.and.d(4).ge.-1d0).or.
+     &   (d(4).eq.-1d0.and.min(fullitem,ztest).gt.zbr).or.
+     &   (d(4).ge.0d0.and.min(fullitem,ztest).gt.zbr+charni+ztol)) then
          cded=1d0
          deduc=fullitem
 c Slot 80 is the net reduction. Apply the unused amount once
@@ -1135,7 +1148,25 @@ c IRC 43(c)(1), later 32(c)(1), requires a child. Test eligibility
 c before taking the right-hand slope at zero net earnings.
         eicok=sepret.ne.2.and.d(8).ne.0.and.d(105).le.0.and.
      &        d(202).ge.0.and.d(197).ge.0
-        if((agevars.or.depvars).and.d(225).eq.0d0) eicok=.false.
+        if((agevars.or.depvars).and.d(225).eq.0d0) then
+c PL 95-600 sec. 104(e): no child age limit from 1979.
+c Estimate the relationship: 19 to 24 and at least 15 years
+c younger than either reported filer. TAXSIM chose the limit of 25,
+c so older sons and daughters are missed. Use x to avoid the default
+c spouse age 40. Status 66 is a separate return too, with d(3) = 2.
+c Option 49 at 3 clears d(3), so ask the CSV's status as well.
+c Option 49 at 225 takes out the children, so none of 19 counts.
+           if(agevars.and.lawyr.ge.1979.and.d(3).ne.2d0.and.
+     &        x(4).ne.66d0.and.int(extnd(49)).ne.225) then
+              filerage=x(5)
+              if(mstat.eq.2) filerage=max(filerage,x(6))
+              filerage=min(filerage-15d0,25d0-1d-6)
+              eicok=eicok.and.any(d(243:252).ge.19d0.and.
+     &                            d(243:252).le.filerage)
+           else
+              eicok=.false.
+           endif
+        endif
         highinc=max(agi,earned)
         eictab=lawyr.ge.1979.and.int(extnd(88)).eq.1
 c Compare cents for the worksheet, retaining the full income

@@ -1,0 +1,11 @@
+taxsimid,year,state,mstat,page,sage,pwages,pensions,gssi,mtr,idtl
+# Connecticut 2024 and 2025: the federal worksheet for Social Security in whole dollars.
+# Row 1: lines 30,000 and 15,000, benefits 30,000: AGI is 75,000, so the pension no longer comes off in full, and the half step of $500 stays. By the form the tax is 1,344.38.
+1,2024,7,1,70,0,29999.5,14999.5,38000,0,2
+2,2025,7,1,70,0,29999.5,14999.5,38000,0,2
+3,2024,7,1,70,0,30000,14999,38003,0,2
+4,2024,7,1,70,0,30000,27997,20002.51,0,2
+5,2024,7,8,70,0,26000.25,42974.24,7088.51,0,2
+6,2024,7,2,70,70,48000,11676,49409,0,2
+# The next cent changes nothing here: the form is over the limit already.
+7,2024,7,1,70,0,30000,14999.08,38003,20,2

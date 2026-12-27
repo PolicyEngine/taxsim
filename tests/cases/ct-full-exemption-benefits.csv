@@ -1,0 +1,8 @@
+taxsimid,year,state,mstat,page,sage,idtl,pwages,pensions,gssi,mtr,dividends,otherprop
+# Taxable Social Security is a line of the federal return too: 20003 x 85% is 17003, and 30000 + 27997 + 17003 = 75000. From there the form takes
+# off less pension, so the income is over the limit and the half step stays, as before. 2: a couple at 100000. 3: one more cent of pension changes nothing.
+# 4: 25 cents each of dividends and otherprop: 75000 on the federal return if both are dividends, 74999 if not. Nothing changes.
+1,2024,7,1,70,0,2,30000,27997,20003,85,0,0
+2,2024,7,2,70,34,2,48000,34997,20003,85,0,0
+3,2024,7,1,70,0,2,29999.9,27997.49,20003,20,0,0
+4,2024,7,1,70,0,2,29998.5,45000,0,85,0.25,0.25

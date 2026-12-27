@@ -107,17 +107,43 @@ c What to add to federal income for Schedule CB: the losses in c(6),
 c and for a federal year before 1987 (option 79) what it left out of
 c gains and dividends and took off for two earners. Massachusetts
 c has the federal limit on business losses from 2022. For earlier
-c years take off what that limit added, c(226).
+c years take off what that limit added, c(226). With option 79 a
+c later year takes this law year's limit. Federal 1981 excluded
+c interest and dividends together, all in c(4).
       implicit double precision(a-h,o-z)
       integer law
       dimension d(255),c(255)
       common /psubr/ dummy(13),extnd(0:100)
       cbloss=cbgain(d)-c(6)
       if(abs(cbloss).lt.1d-6) cbloss=0d0
-      if(law.le.2021) cbloss=cbloss-c(226)
+      if(law.le.2021) then
+         cbloss=cbloss-c(226)
+      elseif(int(d(101)).ne.law.and.int(extnd(79)).ne.0) then
+         cbloss=cbloss+cblimit(d,c,law)
+      endif
       if(int(d(101)).ge.1987) return
       cbloss=cbloss+c(32)
-      if(int(extnd(49)).ne.12) cbloss=cbloss+max(0d0,d(12)-c(4))
+      div=0d0
+      if(int(extnd(49)).ne.12) div=d(12)
+      if(int(d(101)).eq.1981.and.int(extnd(49)).ne.14) div=div+d(14)
+      cbloss=cbloss+max(0d0,div-c(4))
+      end
+
+      double precision function cblimit(d,c,law)
+c What this law year's limit on business losses adds beyond c(226).
+      implicit double precision(a-h,o-z)
+      integer law
+      dimension d(255),c(255),q(255)
+      common /psubr/ dummy(13),extnd(0:100)
+      q=d
+      i49=int(extnd(49))
+      if(i49.gt.0.and.i49.le.255) q(i49)=0d0
+      prop=portprop(d,law)
+      if(i49.eq.79) prop=0d0
+      busnet=sum(q(74:79))+q(213)+max(0d0,q(73))
+      if(int(d(101)).ge.1987.and.extnd(86).gt.0d0) busnet=q(142)
+      busnet=busnet+q(17)+q(211)+q(212)+q(214)+q(215)-prop
+      cblimit=max(0d0,eblf(law,d)-busnet)-c(226)
       end
 
       double precision function cbdiv(d,c)
@@ -126,8 +152,10 @@ c The dividends in that income, without TAXSIM's own $.001.
       dimension d(255),c(255)
       common /psubr/ dummy(13),extnd(0:100)
       cbdiv=c(4)
-      if(int(d(101)).lt.1987.and.int(extnd(49)).ne.12)
-     &   cbdiv=max(d(12),c(4))
+      if(int(d(101)).lt.1987) then
+         cbdiv=0d0
+         if(int(extnd(49)).ne.12) cbdiv=d(12)
+      endif
       cbdiv=max(0d0,cbdiv-agimill(int(d(101)))/stflate(d))
       end
 
@@ -145,7 +173,7 @@ c Remove the dividend marker before rounding the restored income.
       end
 
       double precision function macbcr(d,top,cap,seded,closs,base,
-     &   below)
+     &   below,was)
 c The circuit breaker credit. Massachusetts has had a whole-dollar
 c method for its forms since 1956 (830 CMR 62C.4.1), and booklets
 c from 2016 on require it. So up to 49 cents over the income limit
@@ -156,8 +184,8 @@ c dollars on each line of Schedule CB.
 c below is what a loss took the 5% income of Form 1 under zero. Then
 c only dividends, gains, benefits and transfers are left.
 c Form 1 rounds its own lines first. If that and rounding the total
-c fall on different sides of the limit, the older test stays, and the
-c marginal run follows the first run.
+c fall on different sides of the limit, the older test stays, on the
+c older income, was, and the marginal run follows the first run.
       implicit double precision(a-h,o-z)
       double precision macbinc
       dimension d(255)
@@ -190,7 +218,7 @@ c Half a dollar rounds up, for a loss too.
       forms=forms+wdollar(x,d)-x
       within=whole.le.top
       unsure=within.neqv.wdollar(forms,d).le.top
-      if(unsure) within=base.le.top
+      if(unsure) within=was.le.top
       if(fdiff.eq.0d0) then
          within0=within
          unsure0=unsure
@@ -964,7 +992,8 @@ c c(4), and gains, c(6), have lines of their own after that.
      &      -agimill(int(d(101)))/stflate(d)
      &      -cbgain(d)-cbdiv(d,c))
          cbcred=macbcr(d,hymax,cbmax(law),sedagi,closs,
-     &      hy+uiout-below-blind-ageex-depex,below)
+     &      hy+uiout-below-blind-ageex-depex,below,
+     &      hy+d(41)-blind-ageex-depex)
          statax=statax-cbcred
          credit=credit+cbcred 
          rcred=cbcred
@@ -1465,7 +1494,8 @@ c c(4), and gains, c(6), have lines of their own after that.
      &      -agimill(int(d(101)))/stflate(d)
      &      -cbgain(d)-cbdiv(d,c))
          cbcred=macbcr(d,hymax,cbmax(law),sedagi,closs,
-     &      hy+uiout-below-blind-ageex-depex,below)
+     &      hy+uiout-below-blind-ageex-depex,below,
+     &      hy+d(41)-blind-ageex-depex)
          statax=statax-cbcred
          credit=credit+cbcred 
          rcred=cbcred

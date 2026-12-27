@@ -2,7 +2,7 @@ taxsimid,year,state,mstat,page,sage,depx,age1,age2,pwages,swages,psemp,pui,mortg
 # 1: 121500 + 88000 - 24550 - (6000 - .06 x 46500) = 181740, under 184300.
 # 2: 215500 - 30000 = 185500. The prior test gives 184239.74 under the projected 185504, so keep the credit.
 # 1-2: two projected credits of 1200 x 3.10173 / 3.01137 reduce tax by 2472.02 before rounding.
-# 3: 774000.49 - 24000 = 750000.49 on the first standard pass, above 750000. No 2000 credit.
+# 3: 774000 - 24000 = 750000 in whole dollars on the first pass, which takes the standard deduction. Credit of 2000, as on main.
 # 4: 184082.83 - 8682.11 - 22000.72 = 153400 exactly. 11439 - 192 - 2 x 1020 = 9207.
 # 5-6: 45000.50 - .05 x 29100 rounds to 43546. Senior deduction 1253.9994 rounds to 1254.
 # 229100 - 43546 - 1254 = 184300. Subtract 2472.02 from 14098.62 and 12950.62.

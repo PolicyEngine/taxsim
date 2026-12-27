@@ -792,10 +792,12 @@ c Option 49, PUF, or <=1986/2001-02 federal law already stripped .001.
       divoff=0d0
       if(.not.ispuf.and.i49.ne.12.and.iyr.gt.1986.and.
      &   iyr.ne.2001.and.iyr.ne.2002) divoff=.001d0/factor
-c Before 2018 the first pass can have no state tax to itemize.
-c Use the same test on every pass unless option 49 excludes it.
-c Separate returns retain the strict test against the full limit.
-      oldyear=iyr.lt.2018.and.i49.ne.50
+c Itemized deductions of a federal year before 2018 can hold the
+c state income tax. Keep the older test for them, unless option 49
+c excludes that tax. Separate returns have their own limit, and
+c D.C. has announced the limits for 2026.
+      oldyear=iyr.lt.2018.and.i49.ne.50.and.fullit.gt.0d0.and.
+     &   lawf.ne.2026.and.int(d(3)).ne.2
       prior=.false.
       if(oldyear.or.
      &   (added.gt.0d0.and.(lawf.eq.2026.or.int(d(3)).eq.2))) then

@@ -560,6 +560,12 @@ c Schedule E income equally, including S corporations.
             agih=agih+eblh
             agiw=agiw+eblw
          endif
+c Federal income of 1982-86 is after the deduction for two earners
+c (former IRC 221), which only a joint return has. Give it back.
+         if(ownss.and.law.le.1986.and.ssb.gt.0d0) then
+            agih=agih+c(32)/2
+            agiw=agiw+c(32)/2
+         endif
          if((ownss.or.law.ge.2021).and.ssb.gt.0d0) then
 c Remove joint taxable benefits. splitagi assigned c(79) like
 c pension income and shared the state difference equally.

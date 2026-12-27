@@ -922,6 +922,6 @@ c marginal pass agree.
       if((mtr.eq.20.or.mtr.eq.72).and.i49.ne.mtr) p=p-fdiff
       if(i49.ne.20) p=p+d(20)
       if(i49.ne.72) p=p+d(72)
-      arkeep=in(law,1987,1997).and.d(2).eq.2d0.and.p.gt.6000.005d0
+      arkeep=in(law,1987,1997).and.d(2).eq.2d0.and.wcent(p,d).gt.6000d0
      &   .and.((d(205).ge.55d0).eqv.(d(206).ge.55d0))
       end

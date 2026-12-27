@@ -341,6 +341,7 @@ c
       implicit double precision (A-H,O-Z)                                       
       parameter(last=2026)
       common/mtrstep/fdiff,mtr
+      common/saltsales/sadded
 c North Carolina asks whether a child credit is left (34nc).
       common/fedctc/ctcred
       save /fedctc/
@@ -736,6 +737,9 @@ c ($250,000 if married filing separately), 164(b)(7)(B)(i)
             stxlim=stxcap/sepret
          endif
       if(extnd(8).eq.-1) stxlim=0
+c Sales tax that the limit leaves after the property taxes.
+      sadded=0d0
+      if(d52.gt.d(50)) sadded=min(d52,max(0d0,stxlim-d(51)-d(54)))
       sttax=min(stxlim,sttax)
       deduc1 = sttax+d(56)+char+allowed+d(66)
       deduc2 = casu+edical+d(53)

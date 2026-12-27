@@ -1,0 +1,9 @@
+taxsimid,year,state,mstat,page,pwages,mortgage,charcash,idtl,mtr,opt1,opt1v
+# 1986, zero bracket amount 2480: 3500 - 1100 - (2500 + 100) leaves nothing, and any smaller mortgage interest raises income one for one, at 2%.
+# 1-3: the federal return still itemizes after the step, so the gift is already in. 4-6: it no longer does, and the gift is put back.
+1,1986,21,1,35,3500,2500,100,2,56,52,-50
+2,1986,21,1,35,3500,2500,100,2,56,52,-50.01
+3,1986,21,1,35,3500,2500,100,2,56,52,-60
+4,1986,21,1,35,3500,2500,100,2,56,52,-119.99
+5,1986,21,1,35,3500,2500,100,2,56,52,-121
+6,1986,21,1,35,3500,2500,100,2,56,52,-300

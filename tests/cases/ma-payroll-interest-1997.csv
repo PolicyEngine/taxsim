@@ -1,0 +1,5 @@
+taxsimid,year,state,mstat,page,sage,pwages,swages,psemp,scorp,intrec,stcg,idtl
+# Interest of a Massachusetts bank is Part B, and the loss can't cancel it: 5.95% x (40000 + 1900 - 4000 - 5260) = 1942.08.
+# So a return of 1996-98 with interest stays as it was. 2 is the same income without interest.
+1,1997,22,2,40,40,50000,50000,-100000,40000,2100,-2100,2
+2,1997,22,2,40,40,50000,50000,-100000,41900,0,-2100,2

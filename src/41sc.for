@@ -95,13 +95,14 @@ c xmp and earmax need updating for 2024
       dimension tab(2,6),tab85s(2,11),tab85j(2,7)                               
       dimension tab87(2,5),exs(1985:1986),exj(1985:1986)                        
       dimension gas(1977:1981),tab95(2,6),tab01(2,10)                       
-     &,tab03(2,6),tab09(2,6),tab0921(2,6,2009:2021),
+     &,tab03(2,6),tab09(2,6),tab0721(2,6,2007:2021),
      & tab22(3,3,2022:2025)
       dimension tab90(2,6),eicr(2018:last),earmax(1987:last),                   
      & xmp(2018:last), child6(2003:2022)                                                           
       dimension pnsion(1977:last),pns65(1993:last),char(1977:1984)              
       double precision irales,keoles                                            
-      logical roundsc,overcent
+      logical roundsc,overcent,scform,sclose
+      common/scgapc/scgap
       integer sep                               
 c Worksheet for South Carolina Dependent Exemption                                
       data xmp /4110.d0,4190.d0,4260.d0,4300.d0,4430.d0,
@@ -162,29 +163,39 @@ c gives the rounded percentages for 2018-23. See also sctax22.
       data tab09/                                                               
      &     2400.0d0,  .0d0 ,  4800.0d0, 3.0d0, 7200.0d0, 4.0d0,                 
      &     9600.0d0, 5.0d0 , 12000.0d0, 6.0d0,    1.e20, 7.0d0/                 
-      data tab0921/
-     9   2760.d0,0.d0,  5520.d0,3.d0, 8280.d0,4.d0,
+c SC Code 12-6-515: the lowest bracket is free after 2006.
+c SC1040 tax tables and rate schedules. The SC1041 line 8
+c schedules give the individual brackets too (2017-21, p. 6).
+      dimension scsub(2009:2019)
+      data scsub /466d0,466d0,470d0,476d0,485d0,490d0,495d0,
+     &            496d0,499d0,505d0,515d0/
+      data tab0721/
+     7   2630.d0,0.d0,  5260.d0,3.d0, 7890.d0,4.d0,
+     &  10520.d0,5.d0, 13150.d0,6.d0,   1.d20,7.d0,
+     8   2670.d0,0.d0,  5340.d0,3.d0, 8010.d0,4.d0,
+     &  10680.d0,5.d0, 13350.d0,6.d0,   1.d20,7.d0,
+     9   2740.d0,0.d0,  5480.d0,3.d0, 8220.d0,4.d0,
+     &  10960.d0,5.d0, 13700.d0,6.d0,   1.d20,7.d0,
+     &   2740.d0,0.d0,  5480.d0,3.d0, 8220.d0,4.d0,
+     &  10960.d0,5.d0, 13700.d0,6.d0,   1.d20,7.d0,
+     1   2760.d0,0.d0,  5520.d0,3.d0, 8280.d0,4.d0,
      &  11040.d0,5.d0, 13800.d0,6.d0,   1.d20,7.d0,
-     &   2800.d0,0.d0,  5600.d0,3.d0, 8400.d0,4.d0,
+     2   2800.d0,0.d0,  5600.d0,3.d0, 8400.d0,4.d0,
      &  11200.d0,5.d0, 14000.d0,6.d0,   1.d20,7.d0,
-     1   2850.d0,0.d0,  5700.d0,3.d0, 8550.d0,4.d0,
+     3   2850.d0,0.d0,  5700.d0,3.d0, 8550.d0,4.d0,
      &  11400.d0,5.d0, 14250.d0,6.d0,   1.d20,7.d0,
-     2   2880.d0,0.d0,  5760.d0,3.d0, 8640.d0,4.d0,
-     &  11520.d0,5.d0, 14400.d0,6.d0,   1.d20,7.d0,
-     3   2880.d0,0.d0,  5760.d0,3.d0, 8640.d0,4.d0,
-     &  11520.d0,5.d0, 14400.d0,6.d0,   1.d20,7.d0,
      4   2880.d0,0.d0,  5760.d0,3.d0, 8640.d0,4.d0,
      &  11520.d0,5.d0, 14400.d0,6.d0,   1.d20,7.d0,
-     5   2920.d0,0.d0,  5840.d0,3.d0, 8760.d0,4.d0,
+     5   2910.d0,0.d0,  5820.d0,3.d0, 8730.d0,4.d0,
+     &  11640.d0,5.d0, 14550.d0,6.d0,   1.d20,7.d0,
+     6   2920.d0,0.d0,  5840.d0,3.d0, 8760.d0,4.d0,
      &  11680.d0,5.d0, 14600.d0,6.d0,   1.d20,7.d0,
-     6   2930.d0,0.d0,  5860.d0,3.d0, 8790.d0,4.d0,
-     &  11720.d0,5.d0, 14650.d0,6.d0,   1.d20,7.d0,
-     7   2970.d0,0.d0,  5940.d0,3.d0, 8910.d0,4.d0,
+     7   2930.d0,0.d0,  5870.d0,3.d0, 8800.d0,4.d0,
+     &  11740.d0,5.d0, 14670.d0,6.d0,   1.d20,7.d0,
+     8   2970.d0,0.d0,  5940.d0,3.d0, 8910.d0,4.d0,
      &  11880.d0,5.d0, 14860.d0,6.d0,   1.d20,7.d0,
-     8   3070.d0,0.d0,  6150.d0,3.d0, 9230.d0,4.d0,
-     &  12310.d0,5.d0, 15400.d0,6.d0,   1.d20,7.d0,
-     9   3070.d0,0.d0,  6150.d0,3.d0, 9230.d0,4.d0,
-     &  12310.d0,5.d0, 15400.d0,6.d0,   1.d20,7.d0,
+     9   3030.d0,0.d0,  6060.d0,3.d0, 9090.d0,4.d0,
+     &  12120.d0,5.d0, 15160.d0,6.d0,   1.d20,7.d0,
      &   3070.d0,0.d0,  6150.d0,3.d0, 9230.d0,4.d0,
      &  12310.d0,5.d0, 15400.d0,6.d0,   1.d20,7.d0,
      1   3110.d0,0.d0,  6220.d0,3.d0, 9330.d0,4.d0,
@@ -423,8 +434,6 @@ c Keep the federal trial smooth below the itemization floor.
         roundsc=dedgan.gt.0d0.or.(law.lt.1995.and.d(70).gt.0d0
      &          .and.int(extnd(49)).ne.70)
         if(c(26).eq.0d0.and.adjust.gt.0d0) roundsc=.true.
-        if(law.eq.2016.and.wcent(taxinc-(c(2)-cleanfagi(d,c)),
-     &     d).gt.11720d0) roundsc=.true.
         if(law.ge.1995.and.c(26).gt.0d0) roundsc=tx.gt.0d0
 c Separate itemizers round to dollars with option 88. Rounding to
 c cents by default would spoil the marginal rate.
@@ -432,6 +441,25 @@ c cents by default would spoil the marginal rate.
      &     tx.gt.0d0.and.int(extnd(88)).gt.0) roundsc=.true.
         if(in(law,1991,1994).and.c(26).gt.0d0.and.tx.le.0d0)
      &     roundsc=.false.
+c Use the corrected schedules in cents, or whole dollars on
+c the form. Round straight from income without the dividend.
+        scform=.false.
+        sclose=.false.
+        scgap=0d0
+        if(in(law,2009,2019).and.law.ne.2014) then
+           if(c(26).eq.0d0) roundsc=.true.
+           scform=int(extnd(88)).gt.0
+c Keep the losing Schedule A trial smooth below the standard
+c deduction. Otherwise a table step can cycle with that deduction.
+c With option 49 at 50 no state tax is deducted, so nothing cycles.
+           if(c(26).gt.0d0.and.tx.eq.0d0.and.c(24).lt.c(177)
+     &        .and.int(extnd(49)).ne.50
+     &        .and.int(extnd(51)).ne.2) then
+              sclose=scform
+              scform=.false.
+           endif
+           if(scform) roundsc=.true.
+        endif
         if(roundsc) then
            base=max(0d0,taxinc-(c(2)-cleanfagi(d,c)))
            if(int(extnd(88)).gt.0) then
@@ -456,11 +484,41 @@ c cents by default would spoil the marginal rate.
            call look(tab95,taxinc,6,n,statax,aif(law),0.0d0,rt,d)            
         else if(law.eq.2001) then                                               
            call look(tab01,taxinc,10,n,statax,1.0d0,0.0d0,rt,d)              
-        else if(law.ge.2002.and.law.le.2008) then                               
+        else if(law.ge.2002.and.law.le.2006) then
            call look(tab03,taxinc,6,n,statax,aif02(law),0.0d0,rt,d)          
-        else if(law.ge.2009.and.law.le.2021) then                                               
-           call look(tab0921(1,1,law),
-     &               taxinc,6,n,statax,1.d0,0.0d0,rt,d)          
+        else if(law.ge.2007.and.law.le.2021) then
+c SC1040 line 6 uses the midpoint of each table row below
+c $100,000 and the printed subtraction at $100,000 or more.
+           amount=taxinc
+           if(scform.and.taxinc.lt.100000d0) then
+              width=50d0
+              if(taxinc.ge.7000d0) width=100d0
+              amount=(aint(taxinc/width)+.5d0)*width
+           endif
+           call look(tab0721(1,1,law),amount,6,n,statax,
+     &               1.d0,0.d0,rt,d)
+           if(scform) then
+c Report the bracket of the income itself, not of the midpoint.
+              call look(tab0721(1,1,law),taxinc,6,n,smooth,
+     &                  1.d0,0.d0,rt,d)
+              if(taxinc.ge.100000d0)
+     &           statax=.07d0*taxinc-scsub(law)
+              statax=wdollar(statax,d)
+           elseif(sclose) then
+c The other trial has the printed tax. scgap is what it would add
+c to this one: tcalc.for counts it when it compares the two.
+              whole=wdollar(max(0d0,taxinc-(c(2)-cleanfagi(d,c))),d)
+              if(whole.lt.100000d0) then
+                 width=50d0
+                 if(whole.ge.7000d0) width=100d0
+                 amount=(aint(whole/width)+.5d0)*width
+                 call look(tab0721(1,1,law),amount,6,n,printed,
+     &                     1.d0,0.d0,unused,d)
+              else
+                 printed=.07d0*whole-scsub(law)
+              endif
+              scgap=wdollar(printed,d)-statax
+           endif
         else if(law.ge.2022) then                                               
            call tminus(tab22(1,1,law),3,taxinc,statax,rt)
         endif        
@@ -516,6 +574,10 @@ c 2018+ new SC EITC non-refundable
         earncr = 0.d0                                                           
         if(law.ge.2018) earncr = eicr(law)*c(59)                           
 c Total non-refundable credits                             
+c Credits that use up the tax use up the printed tax's surplus too.
+        scfull=earncr+chcr+ecred+twocrd+eldcr
+        if(scgap.ne.0d0) scgap=max(0d0,statax+scgap-scfull)
+     &     -max(0d0,statax-scfull)
         earncr=min(statax,earncr)
         statax=statax-earncr
         chcr=min(statax,chcr)

@@ -1,0 +1,9 @@
+taxsimid,year,state,mstat,page,depx,age1,age2,age3,pwages,pensions,mtr,idtl,opt1,opt1v
+# A cent below the limit ($4,700 for 2023) the credit stays as it was. A student who lives with a parent can't get it on either side, and somebody
+# else would lose it with the next cent. The input doesn't say who it is, so the marginal rate leaves the limit out. 1-5: a cent below. 6: at the limit.
+1,2023,5,8,22,3,2,4,6,4699.99,0,85,2,0,0
+2,2023,21,8,22,3,2,4,6,4699.99,0,85,2,0,0
+3,2023,5,8,22,3,2,4,6,4699.99,0,85,2,88,1
+4,2023,5,8,21,1,3,0,0,0,4699.99,85,2,0,0
+5,2025,0,8,22,1,3,0,0,5199.99,0,85,2,52,100
+6,2023,5,8,22,3,2,4,6,4700,0,85,2,0,0

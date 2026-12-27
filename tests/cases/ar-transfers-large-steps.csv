@@ -1,0 +1,11 @@
+taxsimid,year,state,mstat,page,sage,depx,age1,age2,pwages,psemp,intrec,dividends,transfers,mtr,idtl,opt1,opt1v
+# The total is past the last printed row at both ends of the step, but not by more than rounding can explain, so the table stays, as before.
+# 1: 13,000 + 1,000 + 1,101 = 15,101 with a last row to 15,100. A larger step has no jump either.
+1,2015,4,1,40,0,0,0,0,13000,1000,0,0,1101,85,2,52,3
+2,2015,4,1,40,0,0,0,0,13000,1000,0,0,1101,85,2,52,100
+3,2015,4,1,40,0,0,0,0,13000.25,0,1000.25,0,1100.25,85,2,52,3
+4,2020,4,1,66,0,0,0,0,11997.50,0,0,1704.003,1499,12,2,52,3
+# 5: a head of household with two dependents, within the $100 above the last row.
+5,2020,4,1,40,0,2,5,9,22000,0,0,0,3150,85,2,52,100
+# 6: a step that starts in the last row and ends past it does close the table.
+6,2015,4,1,40,0,0,0,0,13000,1000,0,0,1099,85,2,52,100

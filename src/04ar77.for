@@ -1491,7 +1491,8 @@ c Each trial of the pension exemption has its own total.
          ntrial=lone
          if(spec65) ntrial=3
          if(giveup) ntrial=4
-         if(aidends(d,total,edge,ntrial).or.total.gt.tabend(iend,law))
+         if(aidends(d,total,edge,tabend(iend,law),ntrial).or.
+     &      total.gt.tabend(iend,law))
      &      statax=1d20
       endif
 c Ark. Code 26-51-301 through 2006 opens the table to single people,
@@ -1584,12 +1585,16 @@ c Untaxed transfers count too, so they can end the use of the table.
 c The form is in whole dollars. Where rounding its lines could keep
 c the total within the table, leave the transfers out. A marginal
 c step changes that only if the form is certain at both ends, or
-c after more than two dollars.
-      logical function aidends(d,total,tabend,ntrial)
+c after more than two dollars. row is the last printed row's end. If
+c the total is past it at both ends, the step changes nothing.
+      logical function aidends(d,total,tabend,row,ntrial)
       implicit none
       double precision d(255),total,tabend,fdiff,wages,x,room,own
       double precision armill,busi,paid,cols
-      integer mtr,i,item(27),mode,itry,ntry,sure,ntrial,held,base
+      double precision row
+      integer mtr,i,item(27),mode,itry,ntry,sure,ntrial,held,base,n
+      logical past
+      logical, save :: past0(0:4,0:2)=.false.
       common/mtrstep/fdiff,mtr
       common/artrials/paid(4),cols(25,4),mode,itry,ntry
       common/arheld/held(0:4,0:2)
@@ -1618,11 +1623,14 @@ c 1: the total is over the end, -1: within the table, 0: not certain
       if(d(41).le.0d0) sure=-1
 c A step into a pension can bring a trial that the return didn't have.
 c arcalc clears held (9) before each return.
-      base=held(ntrial,mode)
-      if(base.eq.9) base=held(0,mode)
+      n=ntrial
+      if(held(n,mode).eq.9) n=0
+      base=held(n,mode)
+      past=own.gt.row+.001d0
       if(fdiff.eq.0d0) then
          held(ntrial,mode)=sure
-      elseif(base.ne.9.and.(sure.eq.0.or.
+         past0(ntrial,mode)=past
+      elseif(base.ne.9.and.(sure.eq.0.or.(past.and.past0(n,mode)).or.
      &   (base.eq.0.and.abs(fdiff).le.2d0))) then
          sure=base
       endif

@@ -103,7 +103,8 @@ c Remove the dividend marker before rounding the restored income.
       macbinc=max(0d0,wcent(amount,d))
       end
 
-      double precision function macbcr(d,top,cap,seded,closs,base)
+      double precision function macbcr(d,top,cap,seded,closs,base,
+     &   below)
 c The circuit breaker credit. Massachusetts has had a whole-dollar
 c method for its forms since 1956 (830 CMR 62C.4.1), and booklets
 c from 2016 on require it. So up to 49 cents over the income limit
@@ -111,6 +112,8 @@ c don't end the credit. By default the credit itself follows the
 c cents, as before. Within those 49 cents it stays what it is at the
 c limit, so another cent costs nothing there. Option 88 takes whole
 c dollars on each line of Schedule CB.
+c below is what a loss took the other income under zero. Then only
+c benefits and transfers are left.
 c Form 1 rounds its own lines first. If that and rounding the total
 c fall on different sides of the limit, the older test stays, and the
 c marginal run follows the first run.
@@ -134,12 +137,14 @@ c marginal run follows the first run.
       do i=1,18
 c A net capital loss adds nothing to total income.
          if(closs.gt.0d0.and.(item(i).eq.68.or.item(i).eq.70)) cycle
+         if(below.lt.0d0.and.item(i).ne.41.and.item(i).ne.91) cycle
          x=d(item(i))
          if(item(i).eq.17) x=x-d(216)
-         forms=forms+wdollar(x,d)-x
+c Half a dollar rounds up, for a loss too.
+         forms=forms+sign(wdollar(abs(x),d),x)-x
       enddo
       x=d(12)-.001d0/stflate(d)
-      forms=forms+wdollar(x,d)-x
+      if(below.ge.0d0) forms=forms+wdollar(x,d)-x
       within=whole.le.top
       unsure=within.neqv.wdollar(forms,d).le.top
       if(unsure) within=base.le.top
@@ -904,8 +909,16 @@ c Section 6(k)(2) excludes filers claimed as dependents.
          else if(mst.eq.4.or.mst.eq.7) then                                     
            hymax = hymaxh(law)                                                  
          endif                                                                  
+c Unemployment pay that federal income leaves out counts as well:
+c section 6(k)(1) takes "gross receipts from any other source". Only
+c then come benefits and transfers, which a loss doesn't reduce: the
+c worksheet of Schedule CB stops the other income at zero.
+         uiout=0d0
+         if(int(extnd(49)).ne.82) uiout=max(0d0,d(82)-c(78))
+         below=min(0d0,c(2)-c(79)+uiout+sedagi+closs
+     &      -agimill(int(d(101)))/stflate(d))
          cbcred=macbcr(d,hymax,cbmax(law),sedagi,closs,
-     &      hy-blind-ageex-depex)
+     &      hy+uiout-below-blind-ageex-depex,below)
          statax=statax-cbcred
          credit=credit+cbcred 
          rcred=cbcred
@@ -1395,8 +1408,16 @@ c Section 6(k)(2) excludes filers claimed as dependents.
          else if(mst.eq.4.or.mst.eq.7) then                                     
            hymax = hymaxh(law)                                                  
          endif                                                                  
+c Unemployment pay that federal income leaves out counts as well:
+c section 6(k)(1) takes "gross receipts from any other source". Only
+c then come benefits and transfers, which a loss doesn't reduce: the
+c worksheet of Schedule CB stops the other income at zero.
+         uiout=0d0
+         if(int(extnd(49)).ne.82) uiout=max(0d0,d(82)-c(78))
+         below=min(0d0,c(2)-c(79)+uiout+sedagi+closs
+     &      -agimill(int(d(101)))/stflate(d))
          cbcred=macbcr(d,hymax,cbmax(law),sedagi,closs,
-     &      hy-blind-ageex-depex)
+     &      hy+uiout-below-blind-ageex-depex,below)
          statax=statax-cbcred
          credit=credit+cbcred 
          rcred=cbcred

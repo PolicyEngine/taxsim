@@ -313,8 +313,13 @@ c spouse itemizes. The default also tries d(4)=-1.
       fullitem=deduc+char
 c The state tax on Schedule A is in cents. With Maine's care credit
 c a fraction of one could lift it over the zero bracket amount.
+c A payment of p cents fits its own return if the tax it leads to
+c rounds to p. Each dollar of it takes at least 11 percent off the
+c federal tax and 15 percent of that off the credit, 1.65 cents. So
+c p still fits where the settled tax is up to 1.65/2/(1-.0165) of a
+c hundredth cent below the half cent.
       ztest=fullitem
-      if(mecared(d,lawyr)) ztest=anint(1d2*fullitem+1d-6)/1d2
+      if(mecared(d,lawyr)) ztest=anint(1d2*fullitem+8.38d-3)/1d2
 c Keep exact ties on the boundary despite roundoff in sums.
 c Only earnings enter the dependent's separate earnings test.
       ztol=64d0*epsilon(1d0)*(zbr+abs(deduc)+abs(char))

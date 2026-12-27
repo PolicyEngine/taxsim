@@ -90,10 +90,28 @@ c With option 87 law87 takes half of d(43) instead.
       endif
       end
 
+      double precision function cbloss(d,c)
+c What to add to federal income for Schedule CB, which counts gains
+c without any losses: short-term gains on one line and long-term
+c gains on another. So the loss of one kind doesn't lower the gain
+c of the other.
+      implicit double precision(a-h,o-z)
+      dimension d(255),c(255)
+      common /psubr/ dummy(13),extnd(0:100)
+      cbloss=max(0d0,-c(6))
+      if(int(d(101)).lt.1987) return
+      short=d(68)
+      if(int(extnd(49)).eq.68) short=0d0
+      along=d(70)
+      if(int(extnd(49)).eq.70) along=0d0
+      if(min(short,along).lt.0d0.and.max(short,along).gt.0d0)
+     &   cbloss=max(short,along)-c(6)
+      end
+
       double precision function macbinc(d,seded,closs,base)
 c G.L. c. 62, secs. 6(k)(1) and 2(d)(1)(K). Undo the deduction
 c in federal AGI, using the federal year even with option 79.
-c Section 6(k)(1) also adds back net capital losses, closs.
+c Section 6(k)(1) also adds back capital losses, closs.
       implicit double precision(a-h,o-z)
       dimension d(255)
       macbinc=max(0d0,base)
@@ -128,6 +146,7 @@ c marginal run follows the first run.
       common /psubr/ dummy(13),extnd(0:100)
       data item/11,14,20,21,41,68,70,72,79,82,91,211,212,213,214,215,
      &   216,17/
+      i88=int(extnd(88))
       count=macbinc(d,seded,closs,base)
       whole=max(0d0,wdollar(base+seded+closs
      &   -agimill(int(d(101)))/stflate(d),d))
@@ -135,12 +154,12 @@ c marginal run follows the first run.
       total=base+seded+closs
       forms=total-agimill(int(d(101)))/stflate(d)
       do i=1,18
-c A net capital loss adds nothing to total income.
-         if(closs.gt.0d0.and.(item(i).eq.68.or.item(i).eq.70)) cycle
          if(below.lt.0d0.and.item(i).ne.41.and.item(i).ne.91.and.
      &      item(i).ne.68.and.item(i).ne.70) cycle
          x=d(item(i))
          if(item(i).eq.17) x=x-d(216)
+c A capital loss adds nothing to total income.
+         if(item(i).eq.68.or.item(i).eq.70) x=max(0d0,x)
 c Half a dollar rounds up, for a loss too.
          forms=forms+sign(wdollar(abs(x),d),x)-x
       enddo
@@ -160,7 +179,8 @@ c Half a dollar rounds up, for a loss too.
 c Schedule CB uses real estate tax paid on the principal home.
       ptax=max(d51,.25d0*d(160))
       macbcr=max(0d0,ptax-.1d0*count)
-      if(int(extnd(88)).ne.0) macbcr=max(0d0,
+      if(i88.ne.0) whole=max(0d0,wdollar(forms,d))
+      if(i88.ne.0) macbcr=max(0d0,
      &   max(wdollar(d51,d),wdollar(.25d0*wdollar(d(160),d),d))
      &   -wdollar(.1d0*whole,d))
       macbcr=min(cap,macbcr)
@@ -374,7 +394,7 @@ c Through 1998 TAXSIM taxes d(14) in Part A. Keep its AGI rule.
 c Deductions part MA Form 1                                                    
 c Amount paid to Soc. Sec , Medicare
       sedagi=fedsed(d,c)
-      closs=max(0d0,-c(6))
+      closs=cbloss(d,c)
 c With option 79 the tax withheld is the federal year's.
       lawss=law
       if(law.le.1995.or.law.ge.1999) lawss=int(d(101))
@@ -919,7 +939,7 @@ c c(4), and gains, c(6), have lines of their own after that.
          if(int(extnd(49)).ne.82) uiout=max(0d0,d(82)-c(78))
          below=min(0d0,c(2)-c(79)+uiout+sedagi+closs
      &      -max(c(4),agimill(int(d(101)))/stflate(d))
-     &      -max(0d0,c(6)))
+     &      -max(0d0,c(6)+closs))
          cbcred=macbcr(d,hymax,cbmax(law),sedagi,closs,
      &      hy+uiout-below-blind-ageex-depex,below)
          statax=statax-cbcred
@@ -1078,7 +1098,7 @@ c income-tax-return/download#page=2
 c Deductions part MA Form 1                                                    
 c Amount paid to Soc. Sec , Medicare
       sedagi=fedsed(d,c)
-      closs=max(0d0,-c(6))
+      closs=cbloss(d,c)
       call sstax(d,c,law)
       fica=min(2000d0,c(183))+min(2000d0,c(184))
 
@@ -1420,7 +1440,7 @@ c c(4), and gains, c(6), have lines of their own after that.
          if(int(extnd(49)).ne.82) uiout=max(0d0,d(82)-c(78))
          below=min(0d0,c(2)-c(79)+uiout+sedagi+closs
      &      -max(c(4),agimill(int(d(101)))/stflate(d))
-     &      -max(0d0,c(6)))
+     &      -max(0d0,c(6)+closs))
          cbcred=macbcr(d,hymax,cbmax(law),sedagi,closs,
      &      hy+uiout-below-blind-ageex-depex,below)
          statax=statax-cbcred

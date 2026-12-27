@@ -122,13 +122,15 @@ c more it would be if otherprop held dividends, on one line with d(12).
 c fedlow is fedadd by the worksheet in whole dollars alone. fedoth is
 c what other does to the federal return, with taxable benefits.
       double precision function ctlines(d,c,ssb,pension,law,mill,
-     &   fedadd,fedlow,other,fedoth)
+     &   fedadd,fedlow,other,fedoth,adjust)
       implicit double precision(a-h,o-z)
       double precision mill,lineup,seline,most
       common /psubr/ dummy(13),extnd(0:100)
       dimension d(255),c(255),e(255)
       integer item(9)
       data item/11,12,14,21,211,212,213,214,215/
+      adjust=0d0
+      ifed=int(d(101))
       ctlines=0d0
       fedadd=0d0
       fedlow=0d0
@@ -143,7 +145,7 @@ c in whole dollars.
       if(mill.gt.0d0) e(12)=d(12)-.001d0
       i=int(extnd(49))
       if(i.gt.0.and.i.le.255) e(i)=0d0
-      do k=1,9
+      do k=1,4
          ctlines=ctlines+lineup(e(item(k)))
       enddo
 c Take the roundoff out of the difference: half a dollar rounds up.
@@ -153,20 +155,33 @@ c Only an amount that is a cent apart from roundoff is one.
       if(abs(p1-cent).le.16d0*epsilon(1d0)*(abs(d(17))+abs(d(216))))
      &   p1=cent
       p2=d(216)
-      if(i.ne.17) ctlines=ctlines+lineup(p1)+lineup(p2)
+c Form 461 line 16 adds back the excess of rounded business
+c losses over the federal limit. c(239) is the unrounded net
+c before the addback in c(226). Either net can cross the cap.
+      business=0d0
+      if(i.ne.17) business=lineup(p1)+lineup(p2)
+      do k=5,9
+         business=business+lineup(e(item(k)))
+      enddo
+      business=business+lineup(e(79))
+      if(ifed.ge.2021) adjust=max(0d0,eblf(ifed,d)
+     &   -anint(c(239)+business))-c(226)
+      ctlines=ctlines+business+adjust
       if(e(68)+e(70).gt.-3000d0)
      &   ctlines=ctlines+lineup(e(68))+lineup(e(70))
-      ctlines=ctlines+lineup(e(79))
       ctlines=ctlines+lineup(c(78))
       if(e(12).gt.0d0.and.e(79).gt.0d0) other=lineup(e(12)+e(79))
      &   -lineup(e(12))-lineup(e(79))
       if(extnd(87).le.0d0) then
          if(i.eq.17) p1=0d0
          if(i.eq.17) p2=0d0
-         ctlines=ctlines-seline(law,c(209),d(85),p1,
-     &                  e(211),e(212))
-     &                  -seline(law,c(210),d(86),p2,
-     &                  e(214),e(215))
+         se=seline(ifed,c(209),d(85),p1,e(211),e(212))
+     &     +seline(ifed,c(210),d(86),p2,e(214),e(215))
+         ctlines=ctlines-se
+c Identify a changed deduction for the first Table A step only.
+         if(ifed.ne.law) adjust=adjust-se
+     &      +seline(law,c(209),d(85),p1,e(211),e(212))
+     &      +seline(law,c(210),d(86),p2,e(214),e(215))
       endif
 c Taxable benefits are a line of the federal return as well. Its
 c worksheet starts from the rounded lines and rounds each of its own.
@@ -301,7 +316,7 @@ c https://www.ssa.gov/policy/docs/statcomps/supplement/2022/2a29-2a32.html
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       common/mtrstep/fdiff,mtr
       logical later,full,full0,unsure,unsur0
-      save full0,unsur0,ii0
+      save full0,unsur0,ii0,offset
       logical isexe,agevars,depvars,ispuf
       double precision mill
 
@@ -495,7 +510,7 @@ c Personal Exemption Phaseout starts at twice max exemption
       endif
       row=max(0d0,excpe/1000d0)
       forms=ctlines(d,c,ff,pended,law,mill,fedadd,fedlow,other,
-     &   fedoth)
+     &   fedoth,adjust)
 c Where line 1 in whole dollars reaches the limit for pensions or for
 c benefits, the form takes off less than the smooth line above does.
 c The tax is too low already then, so the half step below stays.
@@ -550,7 +565,17 @@ c The half step below belongs to the phase-out only.
       endif
       exemp=max(0d0,xmp(mst1)-row*1000d0)
 c Taxable Income
+c When the corrected lines put income above the full exemption,
+c apply the first printed reduction until the smooth reduction
+c catches up. Use the same whole dollars for taxable income.
       taxinc=agi-exemp
+c Hold the rounding offset fixed within the marginal calculation.
+      if(fdiff.eq.0d0) offset=anint(agim+forms)-agi
+      if(int(extnd(88)).ne.1.and.adjust.gt.1d-7.and.
+     &   top.lt.0d0.and.row.lt.1d0.and..not.unsure) then
+         exemp=xmp(mst1)-1000d0
+         taxinc=agi+offset-exemp
+      endif
       
 c Tax Before Credits
       if(mj.eq.4) then

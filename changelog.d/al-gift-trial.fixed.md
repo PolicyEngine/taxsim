@@ -1,0 +1,1 @@
+Alabama filers taking the 1982–86 federal standard deduction could lose charitable gifts from state itemized deductions and pay too much state tax. Alabama now counts the gifts up to its limits, including with option 79, and reports the deduction with option 51 set to 4 for those years.

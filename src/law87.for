@@ -16,6 +16,7 @@ c
       logical idyears
       common/idworksheet/depearn,idyears
       common/amtsepa/amtadd
+      common/alodc/odused
       common/mtrstep/fdiff,mtr
       integer mpep
       double precision pepmin(2006:2009)
@@ -1978,9 +1979,11 @@ c The slope follows regular taxable income even under AMT.
       endif
 c Only unused credit can absorb tax on the next cent of wages.
       odleft=.false.
+      odused=0d0
       if(lawyr.eq.2021) then
          odleft=odcred.gt.avail
          odcred=min(avail,odcred)
+         odused=odcred
          avail=avail-odcred
        endif                                           
       avail = max(0.0d0,avail - d(38) - d(35) - d(40))                 
@@ -2192,10 +2195,12 @@ c (refundable line 63 of 2009 Form 1040)
       wpaycr = 0                                                                
       pwpay = 0                                                                 
       rwpay = 0                                                                 
+c Section 36A uses section 32 earnings. Nonprop affects AGI
+c but neither alimony nor adjustments enter earned income.
       if((lawyr.eq.2009.or.lawyr.eq.2010).and.                                  
-     &d(105).lt.1.and.earny.gt.0.and.agi.lt.95000*d(7)) then              
+     &d(105).lt.1.and.eicinc.gt.0.and.agi.lt.95000*d(7)) then
          crwpay = 400.                                                          
-         wpaycr = max(0.0d0,min(crwpay*d(7),.062*earny) -                    
+         wpaycr = max(0.0d0,min(crwpay*d(7),.062*eicinc) -
      &   .02*max(0.0d0,agi-d(7)*75000))                                      
          if(wpaycr.gt.0.and.agi.gt.d(7)*75000) then                          
            rwpay = 2.                                                           

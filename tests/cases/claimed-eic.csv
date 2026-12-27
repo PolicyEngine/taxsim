@@ -25,7 +25,7 @@ taxsimid,year,state,mstat,page,depx,age1,pwages,idtl,intrec,dividends,stcg,ltcg,
 # 1991, age 22: the limit of $2,150 doesn't end the credit before 2005. $2,150 x .167 = $359.05.
 15,1991,0,8,22,1,2,2149,2,0,0,0,0,0,0,0,0,0,0,0,0
 16,1991,0,8,22,1,2,2150,2,0,0,0,0,0,0,0,0,0,0,0,0
-# 17: a student of 19 who lives with a parent gets no credit. If a divorced parent released the claim (152(e)), $4,328 would be due: same input.
-# 18: disabled, wages of $5,200. From a sheltered workshop (152(d)(4)) $1,768 would be due: same input.
+# 17: a student of 19 who lives with a parent gets no credit. If a divorced parent released the claim (152(e)) and the filer lived with neither parent, $4,328 can be due: same input.
+# 18: disabled, wages of $5,200. From a sheltered workshop (152(d)(4)) $1,768 can be due to somebody who is nobody's qualifying child: same input.
 17,2025,0,8,19,1,2,13000,2,0,0,0,0,0,0,0,0,0,0,0,0
 18,2025,0,8,35,1,2,5200,2,0,0,0,0,0,0,0,0,0,0,0,0

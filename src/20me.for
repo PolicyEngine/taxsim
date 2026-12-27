@@ -343,7 +343,17 @@ c  Energy System Credit
       encred=0.                                                                 
       if(law.ge.1979.and.law.le.1988)encred=min(d(38)*1.3,100.0d0)           
 c Child Care Credit (up to $500 refundable)                                     
-      if(law.eq.2021) then
+c Section 5218 uses care allowed on this federal trial. Option
+c 79 shifts the Maine schedule only. In law79 c(53) is tentative.
+      if(in(int(d(101)),1977,1983)) then
+c Form 1040 through 1983 puts the general credit (1977-78),
+c Schedule R and political gifts first.
+         room=c(52)-c(51)-c(240)-c(57)
+         chcr=child(law)*min(c(53),max(0d0,room))
+      elseif(in(int(d(101)),1984,1986)) then
+c Care comes first, so law79's limit to tax is enough.
+         chcr=child(law)*c(176)
+      elseif(law.eq.2021) then
          chcr=child(law)*c(176)
 c         chcr=child(law)*c(81)
       else

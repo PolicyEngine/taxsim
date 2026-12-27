@@ -447,7 +447,6 @@ c the form. Round straight from income without the dividend.
         sclose=.false.
         scgap=0d0
         if(in(law,2009,2019).and.law.ne.2014) then
-           if(c(26).eq.0d0) roundsc=.true.
            scform=int(extnd(88)).gt.0
 c Keep the losing Schedule A trial smooth below the standard
 c deduction. Otherwise a table step can cycle with that deduction.
@@ -467,6 +466,10 @@ c With option 49 at 50 no state tax is deducted, so nothing cycles.
            else
               taxinc=wcent(base,d)
            endif
+        elseif(c(26).eq.0d0.and.in(law,2009,2019).and.law.ne.2014) then
+c Leave the dividend out here too, but keep parts of a cent: with
+c the step of one cent, rounding would spoil the marginal rate.
+           taxinc=max(0d0,taxinc-(c(2)-cleanfagi(d,c)))
         endif
         if(law.eq.1985.or.law.eq.1986) then                                     
           if(mst.eq.1) then                                                     

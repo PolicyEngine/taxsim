@@ -574,6 +574,10 @@ c 2018+ new SC EITC non-refundable
         earncr = 0.d0                                                           
         if(law.ge.2018) earncr = eicr(law)*c(59)                           
 c Total non-refundable credits                             
+c Credits that use up the tax use up the printed tax's surplus too.
+        scfull=earncr+chcr+ecred+twocrd+eldcr
+        if(scgap.ne.0d0) scgap=max(0d0,statax+scgap-scfull)
+     &     -max(0d0,statax-scfull)
         earncr=min(statax,earncr)
         statax=statax-earncr
         chcr=min(statax,chcr)

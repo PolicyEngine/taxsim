@@ -12,7 +12,7 @@
       common/data51/d51
       common/msoption/saved49
       common/idearly/earlyitems
-      logical specitem,preferstd,in
+      logical specitem,preferstd,in,arkeep
       common/mtrstep/fdiff,mtr
       common/idround/resid(0:4,0:1)
       logical idyears
@@ -36,8 +36,11 @@ c Idaho uses the year passed to statax, even with option 21.
      &   (lawst.eq.1987.and.(lawyr.le.1978.or.lawyr.eq.1987)).or.
      &   (lawst.eq.1988.and.in(lawyr,1987,1990)))
 c Match the year passed to mntax and to Arkansas even with option 21.
+c Arkansas couples who keep the older calculation follow the option
+c as before.
       if(int(extnd(21)).gt.1.and.abs(d(6)).ne.24d0
-     &   .and.abs(d(6)).ne.4d0) lawst=int(extnd(21))
+     &   .and.(abs(d(6)).ne.4d0.or.arkeep(d,c,lawst)))
+     &   lawst=int(extnd(21))
       call priorrebate(d,lawst,paid)
 
 c Option 49 can exclude a federal input. Slot 4 must still

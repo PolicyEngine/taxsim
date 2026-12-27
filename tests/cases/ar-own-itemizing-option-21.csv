@@ -1,0 +1,4 @@
+taxsimid,year,state,mstat,page,sage,pwages,swages,pensions,proptax,idtl,opt1,opt1v
+# Arkansas 1997, option 21. A couple that keeps the older calculation follows the option as before: 1,724.72.
+1,1997,4,2,40,40,21000,21000,12000,4588,2,21,1998
+2,1997,4,2,40,40,21000,21000,12000,4588,2,0,0

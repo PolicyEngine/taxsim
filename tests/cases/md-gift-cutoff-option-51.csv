@@ -1,0 +1,7 @@
+taxsimid,year,state,mstat,page,pwages,mortgage,charcash,mtr,idtl,opt1,opt1v
+# Option 51 at 3: 2400 of interest and a gift of 100 aren't more than 2480 + 100, so the federal return takes the standard deduction
+# on both sides of 3660, and Maryland follows it. A cent of wages then costs the ordinary rate.
+1,1986,21,1,35,3660,2400,100,85,2,51,3
+2,1986,21,1,35,3660.01,2400,100,85,2,51,3
+3,1986,21,1,35,3660,2580,100,85,2,51,3
+4,1986,21,1,35,3500,2400,100,85,2,0,0

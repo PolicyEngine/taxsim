@@ -908,7 +908,12 @@ c law79 left the gifts out of c(30) only if all of Schedule A was
 c within the zero bracket amount and a nonitemizer's own gifts.
       gift=0d0
       if(c(30)+c(231).le.c(3)+c(23)+1d-6) gift=c(231)
-      over=mditem(d,other,c(3),gift,int(extnd(51)))
+c With option 51 at 3 the federal return itemizes only over the
+c zero bracket amount and a nonitemizer's gifts together (1982-86).
+      floor51=c(3)
+      if(int(extnd(51)).eq.3.and.in(int(d(101)),1982,1986).and.
+     &   d(4).ge.0d0) floor51=c(3)+c(23)
+      over=mditem(d,other,floor51,gift,int(extnd(51)))
       if(in(law,1977,1986).and.in(int(d(101)),1977,1986)
      &   .and.c(26).eq.0d0.and.c(29).eq.0d0.and.over
      &   .and.int(extnd(51)).ne.1.and.int(extnd(49)).ne.50

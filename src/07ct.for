@@ -119,9 +119,10 @@ c whole dollars adds to Connecticut AGI. Social Security and pension
 c lines cancel where Connecticut subtracts them in full. Transfers
 c are on neither return. fedadd is the federal part. other is what
 c more it would be if otherprop held dividends, on one line with d(12).
-c fedlow is fedadd by the worksheet in whole dollars alone.
+c fedlow is fedadd by the worksheet in whole dollars alone. fedoth is
+c what other does to the federal return, with taxable benefits.
       double precision function ctlines(d,c,ssb,pension,law,mill,
-     &   fedadd,fedlow,other)
+     &   fedadd,fedlow,other,fedoth)
       implicit double precision(a-h,o-z)
       double precision mill,lineup,seline,most
       common /psubr/ dummy(13),extnd(0:100)
@@ -132,6 +133,7 @@ c fedlow is fedadd by the worksheet in whole dollars alone.
       fedadd=0d0
       fedlow=0d0
       other=0d0
+      fedoth=0d0
 c Projected years are in dollars of another year.
       if(int(d(101))+int(extnd(79)).gt.law) return
       e=d
@@ -164,10 +166,24 @@ c worksheet starts from the rounded lines and rounds each of its own.
 c Take the larger result, by cents or by dollars, so that a return
 c near a limit keeps what it had if either one reaches it.
       fedadd=ctlines+lineup(e(20))+lineup(e(72))
-      bens=anint(100d0*c(79))/100d0
-      bens=bens+lineup(bens)
-      benlow=0d0
+c Round the taxable benefits once, straight to dollars, without what
+c TAXSIM's dividend adds to them: 50 or 85 percent of it, or none
+c where half or 85 percent of all benefits is the limit.
+      clean=c(79)
       gross=max(0d0,e(91))
+      half=.5d0*gross
+      if(clean.gt.0d0.and.abs(clean-half).gt..002d0.and.
+     &   clean.lt..85d0*gross-.002d0) then
+         wide=9d3
+         if(int(d(2)).eq.2) wide=12d3
+         if(c(203).le.0d0) wide=0d0
+         slope=.5d0
+         if(c(2)-c(79)+half-c(203).gt.wide) slope=.85d0
+         clean=clean-slope*mill+1d-7
+      endif
+      bens=clean+lineup(clean)
+      bens2=bens
+      benlow=0d0
       gross=gross+lineup(gross)
       over=0d0
       if(gross.gt.0d0) then
@@ -182,8 +198,15 @@ c near a limit keeps what it had if either one reaches it.
          rest=.85d0*max(0d0,over-wide)
          most=.85d0*gross
          benlow=min(part+rest+lineup(rest),most+lineup(most))
+         over2=max(0d0,over+other)
+         part=.5d0*min(over2,wide)
+         part=min(half,part+lineup(part))
+         rest=.85d0*max(0d0,over2-wide)
+         bens2=max(bens,min(part+rest+lineup(rest),
+     &      most+lineup(most)))
          bens=max(bens,benlow)
       endif
+      fedoth=other+bens2-bens
       fedlow=fedadd+benlow-c(79)
       fedadd=fedadd+bens-c(79)
 c Connecticut then taxes a quarter of the benefits or of that excess.
@@ -458,7 +481,8 @@ c Personal Exemption Phaseout starts at twice max exemption
          excpe=agi-spo-.02
       endif
       row=max(0d0,excpe/1000d0)
-      forms=ctlines(d,c,ff,pended,law,mill,fedadd,fedlow,other)
+      forms=ctlines(d,c,ff,pended,law,mill,fedadd,fedlow,other,
+     &   fedoth)
 c Where line 1 in whole dollars reaches the limit for pensions or for
 c benefits, the form takes off less than the smooth line above does.
 c The tax is too low already then, so the half step below stays.
@@ -483,7 +507,9 @@ c keeps the smooth line too.
      &   ii.ne.ictrow(ptca,line5,agiln+other)
 c otherprop can also decide whether the pension comes off in full.
       if(d(20)+d(72)+d(91).gt.0d0) unsure=unsure.or.
-     &   (fedln.ge.thresa(mst2).neqv.fedln+other.ge.thresa(mst2))
+     &   (fedln.ge.thresa(mst2).neqv.fedln+fedoth.ge.thresa(mst2))
+      if(d(91).gt.0d0) unsure=unsure.or.
+     &   (fedln.ge.thres.neqv.fedln+fedoth.ge.thres)
 c So can the cents of taxable benefits, where the form in whole
 c dollars is still below the limit.
       fedln0=c(2)-mill+fedlow+.01d0

@@ -285,6 +285,10 @@ c Kansas SB 50 section 10 allows a separate election.
 c KRS 141.081 and Form 740 Schedule A allow Kentucky itemizing
 c even when the federal return takes the standard deduction.
          items=.true.
+      case(21)
+c Maryland Article 81 sec. 281(a-1) allows Schedule A up to
+c the zero bracket amount on the federal standard trial.
+         independent=in(lawst,1977,1986).and.in(lawyr,1977,1986)
       case(22)
 c Massachusetts 830 CMR 62.3.2 allows current gifts.
          current=lawst.eq.2001

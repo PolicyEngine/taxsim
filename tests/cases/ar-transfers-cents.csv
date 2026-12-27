@@ -2,17 +2,20 @@ taxsimid,year,state,mstat,page,pwages,transfers,gssi,idtl,opt1,opt1v,mtr,pui,pse
 # The rates and the last cents of the test. 25-26: exactly at the limits of 2019 and 2018 with unemployment benefits. One cent more of
 # benefits is still the same dollar, so the rate has no jump. Then one cent of profit, from 0 and from a loss of a cent: no jump either.
 # Then two entries with half a cent: 13000 + 0 + 2100 is the limit of 15100 on the form, so the table holds: 108.06.
-# Last, a head of household with two children in 2020: up to 100 above the last row (25100) the table stays, beyond that it ends.
+# Last, a head of household with two children in 2020: above the last row (25100) the table stays up to the act's limit of 26346, beyond that it ends.
 25,2019,4,1,40,12000,1900,0,2,0,0,82,1000,0,0,0,0,0
 26,2018,4,1,40,12000,2900,0,2,0,0,82,1000,0,0,0,0,0
-27,2015,4,1,40,13000,2101,0,2,0,0,17,0,0,0,0,0,0
-28,2015,4,1,40,13000,2101,0,2,0,0,17,0,-0.01,0,0,0,0
+27,2015,4,1,40,13000,2264,0,2,0,0,17,0,0,0,0,0,0
+28,2015,4,1,40,13000,2264,0,2,0,0,17,0,-0.01,0,0,0,0
 29,2015,4,1,40,13000,2100,0,2,0,0,85,0,0,0.005,0,0,0
 30,2015,4,1,40,13000.005,2100,0,2,0,0,85,0,0,0,0,0,0
 31,2020,4,1,40,22000,3150,0,2,0,0,85,0,0,0,2,5,9
-32,2020,4,1,40,22000,3300,0,2,0,0,85,0,0,0,2,5,9
+32,2020,4,1,40,22000,4400,0,2,0,0,85,0,0,0,2,5,9
 # 33-34: fractions of a cent round away on every line, so the total is 15100, the limit: 108.06.
-# 35: 15101 is over the limit: 192.70. Option 49 takes the profit out, so mtr changes nothing and srate is 0.
+# 35: 15264 is over the act's limit of 15263: 192.70. Option 49 takes the profit out, so mtr changes nothing and srate is 0.
 33,2015,4,1,40,13000,2100.002,0,2,0,0,0,0,0,0,0,0,0
 34,2015,4,1,40,13000.003,2100,0,2,0,0,0,0,0,0.003,0,0,0
-35,2015,4,1,40,13000,2101,0,2,49,17,17,0,0,0,0,0,0
+35,2015,4,1,40,13000,2264,0,2,49,17,17,0,0,0,0,0,0
+# 36-37: 2008, couple with two children: 21525 + 5876 = 27401 is over the last row of 27400, but not over the act's limit of 27501. Then 27502.
+36,2008,4,2,60,21525,5876,0,2,0,0,85,0,0,0,2,5,9
+37,2008,4,2,60,21525,5977,0,2,0,0,85,0,0,0,2,5,9

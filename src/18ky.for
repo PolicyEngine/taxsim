@@ -892,7 +892,8 @@ c filer, so a dependent of 18 needs a filer's age above 18.
       common/xcom/x
       common/comexe/isexe,agevars,depvars,ispuf
       mst=int(d(2))
-      keepaid=mst.eq.3.or.mst.eq.6.or.
+c Status 66 is a separate return that can come here as a head.
+      keepaid=mst.eq.3.or.mst.eq.6.or.d(3).eq.2d0.or.x(4).eq.66d0.or.
      &   min(4,nyoungky(d)+max(1,int(d(7)))).lt.num
       if(keepaid.or.law.lt.2014.or.num.le.max(1,int(d(7)))) return
 c On a joint return one spouse who is older is enough. If an age is

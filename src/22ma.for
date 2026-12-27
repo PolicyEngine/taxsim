@@ -877,7 +877,8 @@ c     & xl36,xl37,xl38,xl39,cinc,cinc1,statax,ainc
 
       common/mtrstep/fdiff,mtr
       double precision, save :: held0=0d0,bank0=0d0,room0=0d0
-      double precision, save :: gift0=0d0
+      double precision, save :: gift0=0d0,back0=0d0
+      logical gone
       logical, save :: mixed=.false.
       dimension d(255), c(255), q(255)
       integer s, sep                                                            
@@ -1040,10 +1041,21 @@ c Work out the loss over this law year's limit without that part,
 c as form461 does, less what the federal return already added back:
 c excess, from above.
          held=held+excess
-c An item that option 49 leaves out of c(78) or c(8) isn't in Part B.
-         if((i49.ge.73.and.i49.le.79).or.i49.eq.82.or.i49.eq.213)
-     &      held=held+omit
          bank=min(1d0*bnkintded,max(0d0,d(14)))
+c An item that option 49 leaves out of c(78) or c(8) isn't in Part B
+c either. For otherprop, which can be dividends, that comes last.
+         gone=(i49.ge.73.and.i49.le.79).or.i49.eq.82.or.i49.eq.213
+         if(gone.and.i49.ne.79) held=held+omit
+         if(i49.eq.79) bank=bank+omit
+c back: unemployment pay that the federal year left out. If a cent
+c of it could be covered by the gift, the rate stays 0.
+         back=ui-c(78)
+         if(fdiff.eq.0d0) back0=back
+         if(mtr.eq.82.and.back.gt.back0+1d-9.and.
+     &      (mixed.or.held0.gt.0d0)) then
+            bded=bded+back-back0
+            back=back0
+         endif
          roomb=binc-max(0d0,d(14)-bnkintded)-prop-bded
          if(sep.eq.2) roomb=roomb-exemp
 c A marginal step moves none of these amounts. Another reading of
@@ -1061,15 +1073,14 @@ c the columns could need the opposite.
 c The first $100 of interest: exempt in a Massachusetts bank only.
 c A gift over the room, if nonprop is alimony: another does nothing.
             if((mtr.eq.14.and.bank0.lt.bnkintded).or.
-     &         (mtr.ge.58.and.mtr.le.60.and.held0.gt.0d0.and.
-     &         gift0.gt.room0)) gift=gift0
+     &         (gone.and.mtr.eq.i49).or.
+     &         (held0.gt.0d0.and.gift0.gt.room0)) gift=gift0
          endif
 c The least and the most that a reading of the columns takes off.
-c With unemployment pay that the federal year left out (back), take
-c the reading whose income is nearest to the one without either.
+c With pay in back, take the reading whose income is nearest to the
+c one without the pay and the gift.
          gleast=max(0d0,min(gift-held,roomb)-bank)
          gmost=max(gleast,min(gift,binc-bded))
-         back=ui-c(78)
          bded=bded+back-max(back-gmost,min(0d0,back-gleast))
       endif
 c Income after deductions                                                       

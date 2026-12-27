@@ -1,0 +1,5 @@
+# Status 66 is a separate return. Option 49 at 3 clears TAXSIM's own mark for it, not the entry.
+taxsimid,year,state,mstat,page,sage,depx,age1,pwages,idtl,opt1,opt1v
+1,1985,0,66,45,0,1,20,5000,2,49,3
+2,1985,0,66,45,0,1,20,5000,2,0,0
+3,1985,0,1,45,0,1,20,5000,2,49,3

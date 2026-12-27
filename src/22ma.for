@@ -879,6 +879,7 @@ c     & xl36,xl37,xl38,xl39,cinc,cinc1,statax,ainc
       double precision, save :: held0=0d0,bank0=0d0,room0=0d0
       double precision, save :: gift0=0d0,back0=0d0
       logical gone,still
+      logical, save :: few=.false.
       logical, save :: mixed=.false.
       dimension d(255), c(255), q(255)
       integer s, sep                                                            
@@ -1066,6 +1067,7 @@ c the columns could need the opposite.
             gift0=gift
             held0=held
             bank0=bank
+            few=d(14).lt.bnkintded
             room0=roomb
             mixed=max(0d0,d(14)-bnkintded)+prop.gt.0d0
          else
@@ -1074,7 +1076,7 @@ c the columns could need the opposite.
             if(mixed) roomb=room0
 c The first $100 of interest: exempt in a Massachusetts bank only.
 c A gift over the room, if nonprop is alimony: another does nothing.
-            if(still.or.(mtr.eq.14.and.bank0.lt.bnkintded).or.
+            if(still.or.(mtr.eq.14.and.few).or.
      &         (gone.and.mtr.eq.i49).or.
      &         (held0.gt.0d0.and.gift0.gt.room0)) gift=gift0
          endif
@@ -1083,7 +1085,15 @@ c With pay in back, take the reading whose income is nearest to the
 c one without the pay and the gift.
          gleast=max(0d0,min(gift-held,roomb)-bank)
          gmost=max(gleast,min(gift,binc-bded))
-         bded=bded+back-max(back-gmost,min(0d0,back-gleast))
+         if(back.gt.0d0.and.back.ge.gleast.and.back.le.gmost) then
+c Between the readings: as without the pay and the gift, also for
+c the limits of the credits.
+            binc=binc-back
+         elseif(back.gt.gmost) then
+            bded=bded+gmost
+         else
+            bded=bded+gleast
+         endif
       endif
 c Income after deductions                                                       
       tbinc1 = max(0.d0,binc - bded)

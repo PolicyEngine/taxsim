@@ -5,8 +5,8 @@ c
       parameter(last=2024,las=1)
       namelist/mt27/fitaxu,fitaxc,xitded
      &,exemph,exempw,yh,yw,exempd,exempdh,exempdw,taxyhs,taxyws,stdedh,
-     & stdedw,taxhs,taxws,taxyhi,taxyhwi,taxh,taxw,items,yafth,
-     & yaftw,age65ded,crdnon
+     & stdedw,taxhs,taxws,taxyhi,taxyhwi,taxh,taxw,items,
+     & age65ded,crdnon
 
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
@@ -303,8 +303,8 @@ c and MCA 15-30-111(1) starts from federal AGI with no extra state
 c capital-loss subtraction.
 c  social security benefits are taxed on a different agi base                   
 c The input has one benefit amount for a couple. If one spouse is
-c 65 or older and the other under 62, the benefits are nearly always
-c the older one's, so each column has its own worksheet (from 1985).
+c 65 or older and the other under 62, assign the benefits to the
+c older spouse on the pension worksheet as well.
 c For other couples it isn't known. Nor is it if an age is missing:
 c the primary's is then 0, and taxsim sets the spouse's to 40.
       young=min(d(205),d(206))
@@ -318,10 +318,9 @@ c Form 2 p. 6, line 3 is total income, before the adjustments that
 c line 7 takes off. Transfers aren't in it.
         xl6 = .5*ssb+c(2)+c(17)-c(79)
         xl8 = subtr + c(17) - d(156)                                    
-c Form 2 p. 6, line 8 includes the interest subtraction. If the
-c columns lose half of it, include the resulting taxable benefits
-c in the younger spouse's column as well, unless the columns have
-c their own worksheets.
+c Form 2 p. 6, line 8 includes the interest subtraction.
+c Only 1984 still uses joint taxable benefits in the columns.
+c Recompute them if the younger spouse loses interest relief.
         do i=1,2
           xl9 = xl6 - xl8                                                       
           if(mst.eq.1.or.mst.eq.4.or.mst.eq.7) then                             
@@ -342,7 +341,7 @@ c The 85% tier began in 1994 (P.L. 103-66, section 13215).
           if(law.le.1993) xl18 = min(.5d0*xl11,.5d0*ssb)
           if(i.eq.1) then
              ssagi=min(xl18,.85d0*ssb)
-             if(coladd.eq.0d0.or.ownss) exit
+             if(coladd.eq.0d0.or.law.ge.1985) exit
              xl8=xl8-coladd
           else
              coladd=coladd+(min(xl18,.85d0*ssb)-ssagi)
@@ -483,13 +482,12 @@ c for separate returns , filed combined - code due to MRH
              agih=agih+c(79)/2d0
              agiw=agiw-c(79)/2d0
          endif         
-c splitagi gives federally taxable benefits to these shares. Before
-c 2021, take what Montana doesn't tax from the same column.
+c In 1984 keep the joint worksheet split from splitagi.
          penshare=.5d0
          if(d(205).ge.55.and.d(206).lt.55) penshare=1d0
          if(d(205).lt.55.and.d(206).ge.55) penshare=0d0
          ssdiff=0d0
-         if(law.le.2020.and..not.ownss) ssdiff=c(79)-ssagi
+         if(law.le.1984) ssdiff=c(79)-ssagi
          sshare=penshare
          if(ownss) sshare=merge(1d0,0d0,d(205).ge.65)
          if(law.ge.1987) then
@@ -543,7 +541,7 @@ c unemployment income. The pension test above uses federal AGI.
 c splitagi shared the joint exclusion equally, at most $800
 c each. Restore the younger spouse's share to that column only.
          ssadd=coladd-excint/2
-         if(law.le.2020.and..not.ownss.and.coladd.gt.0d0) then
+         if(law.le.1984.and.coladd.gt.0d0) then
 c The benefits that the lost exclusion makes taxable stay with the
 c spouse whose column has the rest.
             agih=agih+penshare*ssadd
@@ -567,11 +565,11 @@ c Schedule E income equally, including S corporations.
 c Federal income of 1982-86 is after the deduction for two earners
 c (former IRC 221), which only a joint return has. Give it back.
 c Ask the federal year, which option 79 can part from the state's.
-         if(ownss.and.int(d(101)).le.1986) then
+         if(d(101).ge.1982.and.d(101).le.1986) then
             agih=agih+c(32)/2
             agiw=agiw+c(32)/2
          endif
-         if((ownss.or.law.ge.2021).and.ssb.gt.0d0) then
+         if(law.ge.1985.and.ssb.gt.0d0) then
 c Remove joint taxable benefits. splitagi assigned c(79) like
 c pension income and shared the state difference equally.
             shared=(ssagi-c(79))/2
@@ -580,15 +578,8 @@ c pension income and shared the state difference equally.
 c SB 72 (1985) splits the base equally. Form 2 page 6 uses
 c each spouse's benefits and Montana income separately.
             ssh=ssb/2
-            if(ownss) then
-               ssh=sshare*ssb
-            elseif(d(9).eq.1d0) then
-c One is 65 or older and the other 62 to 64. Undo the joint
-c increment in coladd, keeping the younger one's interest.
-               ssh=merge(ssb,0d0,d(205).ge.65)
-               if(d(205).lt.65) agih=agih-coladd+excint/2
-               if(d(206).lt.65) agiw=agiw-coladd+excint/2
-            endif
+c Keep the existing worksheet split. A sole senior gets all.
+            if(d(9).eq.1d0) ssh=merge(ssb,0d0,d(205).ge.65)
             benefits=(/ssh,ssb-ssh/)
             excess=max(0d0,(/agih,agiw/)+benefits/2-16000d0)
             if(law.le.1993) then
@@ -647,73 +638,69 @@ c Keep the equal split for the other deductions.
            xitdh=xitded/2d0
            xitdw=xitdh
          endif
-c        approximate dedh,dedw for allocation of exemption amount
-         dedh = stdedh
-         dedw = stdedw
-         if((xitdh+xitdw).gt.(stdedh+stdedw)) then
-            dedh = xitdh
-            dedw = xitdw
-         endif
-c        optimize allocation of dependent exemp amount among spouses
-         exemph = xmp(law)
-         exempw = xmp(law)
-         if(d(9).gt.0.d0) then
-            if(d(205).ge.65) exemph = exemph+xmp(law)
-            if(d(206).ge.65) exempw = exempw+xmp(law)
-         endif
-c Age exemptions are already in each column and in c(68) through
-c 1986. Only dependents can be allocated between columns.
-         exempd = d(8)*xmp(law)
-         yafth = max(0.d0,agih-dedh)
-         yaftw = max(0.d0,agiw-dedw)
-c         call mtalloc(exempd,yafth,yaftw,exempdh,exempdw)
-         call optalloc(exempd,yafth,yaftw,exempdh,exempdw)
-         exemph = exemph+exempdh
-         exempw = exempw+exempdw
+c Try every whole dependent allocation under both deductions.
+         exempd=d(8)*xmp(law)
+         do nh=0,int(d(8))
+            exemph = xmp(law)
+            exempw = xmp(law)
+            if(d(9).gt.0.d0) then
+               if(d(205).ge.65) exemph = exemph+xmp(law)
+               if(d(206).ge.65) exempw = exempw+xmp(law)
+            endif
+            exempdh=nh*xmp(law)
+            exempdw=exempd-exempdh
+            exemph = exemph+exempdh
+            exempw = exempw+exempdw
 c        compute separate taxes assuming standard deduction
-         taxyhs = max(0.d0,agih-stdedh-exemph)
-         taxyws = max(0.d0,agiw-stdedw-exempw)
-         taxhs = 0.d0
-         taxws = 0.d0
-         if(law.le.2004) then
-            call look2(tab,taxyhs,10,n,taxhs,aif(law),0.d0,rths,d)
-            call look2(tab,taxyws,10,n,taxws,aif(law),0.d0,rtws,d)
-         else
-            call look2(tabt,taxyhs,7,n,taxhs,1.d0,0.d0,rths,d)
-            call mtform(law,tabt,taxyhs,taxhs)
-            call look2(tabt,taxyws,7,n,taxws,1.d0,0.d0,rtws,d)
-            call mtform(law,tabt,taxyws,taxws)
-         endif
+            taxyhs = max(0.d0,agih-stdedh-exemph)
+            taxyws = max(0.d0,agiw-stdedw-exempw)
+            taxhs = 0.d0
+            taxws = 0.d0
+            if(law.le.2004) then
+               call look2(tab,taxyhs,10,n,taxhs,aif(law),0.d0,rths,d)
+               call look2(tab,taxyws,10,n,taxws,aif(law),0.d0,rtws,d)
+            else
+               call look2(tabt,taxyhs,7,n,taxhs,1.d0,0.d0,rths,d)
+               call mtform(law,tabt,taxyhs,taxhs)
+               call look2(tabt,taxyws,7,n,taxws,1.d0,0.d0,rtws,d)
+               call mtform(law,tabt,taxyws,taxws)
+            endif
 c        compute separate taxes assuming itemized deductions
-         taxyhi = max(0.d0,agih-xitdh-exemph)
-         taxywi = max(0.d0,agiw-xitdw-exempw)
-         taxhi = 0.d0
-         taxwi = 0.d0
-         if(law.le.2004) then
-            call look2(tab,taxyhi,10,n,taxhi,aif(law),0.d0,rthi,d)
-            call look2(tab,taxywi,10,n,taxwi,aif(law),0.d0,rtwi,d)
-         else
-            call look2(tabt,taxyhi,7,n,taxhi,1.d0,0.d0,rthi,d)
-            call mtform(law,tabt,taxyhi,taxhi)
-            call look2(tabt,taxywi,7,n,taxwi,1.d0,0.d0,rtwi,d)
-            call mtform(law,tabt,taxywi,taxwi)
-            if(law.eq.2021) then
+            taxyhi = max(0.d0,agih-xitdh-exemph)
+            taxywi = max(0.d0,agiw-xitdw-exempw)
+            taxhi = 0.d0
+            taxwi = 0.d0
+            if(law.le.2004) then
+               call look2(tab,taxyhi,10,n,taxhi,aif(law),0.d0,rthi,d)
+               call look2(tab,taxywi,10,n,taxwi,aif(law),0.d0,rtwi,d)
+            else
+               call look2(tabt,taxyhi,7,n,taxhi,1.d0,0.d0,rthi,d)
+               call mtform(law,tabt,taxyhi,taxhi)
+               call look2(tabt,taxywi,7,n,taxwi,1.d0,0.d0,rtwi,d)
+               call mtform(law,tabt,taxywi,taxwi)
+               if(law.eq.2021) then
 c               call look(tab21,taxyhi,7,n,taxhi,1.d0,0.d0,rt,d)
 c               call look(tab21,taxywi,7,n,taxwi,1.d0,0.d0,rt,d)
+               endif
             endif
-         endif
 c        make itemization decision when filing separately
-         items = 0
-         taxh = taxhs
-         taxw = taxws
-         if((taxhi+taxwi).lt.(taxhs+taxws)) then
-            items = 1
-            taxh = taxhi
-            taxw = taxwi
-         endif
-         call pickrt(rt,merge(rthi,rths,items.eq.1),
-     &               merge(rtwi,rtws,items.eq.1),statax,taxh+taxw)
-         if((taxh+taxw).lt.statax) then
+            items = 0
+            taxh = taxhs
+            taxw = taxws
+            if((taxhi+taxwi).lt.(taxhs+taxws)) then
+               items = 1
+               taxh = taxhi
+               taxw = taxwi
+            endif
+c On a tie prefer the more even split to preserve the largest
+c combined rebate under the per-column cap.
+            if(cmbsep.and.abs(taxh+taxw-statax).lt.1d-9) then
+               if(max(taxh,taxw).ge.max(besth,bestw)) cycle
+            else if(taxh+taxw.ge.statax) then
+               cycle
+            endif
+            rt=max(merge(rthi,rths,items.eq.1),
+     &          merge(rtwi,rtws,items.eq.1))
 c Report both columns after their own subtractions.
             agi=agih+agiw
             stded = stdedh+stdedw
@@ -725,10 +712,14 @@ c Report both columns after their own subtractions.
                deduc = stded
                taxinc = taxyhs+taxyws
             endif
-            statax = taxh+taxw 
+            statax = taxh+taxw
+            besth=taxh
+            bestw=taxw
             cmbsep=.true.
-         else
-c           file jointly on same return
+         enddo
+         if(cmbsep) then
+            taxh=besth
+            taxw=bestw
          endif
       endif
 

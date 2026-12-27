@@ -543,6 +543,7 @@ rtax79	rtax79.for
 saletx	saletx.for
 splitagi	splitagi.for
 uiopen	splitagi.for
+uiowned	splitagi.for
 addmedtax	sstax.for
 ficachange	sstax.for
 sstax	sstax.for

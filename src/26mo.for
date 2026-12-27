@@ -13,7 +13,7 @@
       common/mrhc/mrh
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
-      dimension d(255), c(255)                                          
+      dimension d(255), c(255), vui(255)
       dimension aift(2017:2021)
       dimension perc(2007:last),ssmax(2007:last)
       double precision  motab19(2,9),motab(2,10),motab21(2,9),magi,                          
@@ -380,7 +380,8 @@ c https://revisor.mo.gov/main/OneSection.aspx?section=143.171
         if(taxinc.le.ztax(law)) statax = 0.d0
       endif                   
       if(mst.eq.2.and.agi.gt.0.d0) then                                                         
-         call splitagi(agi,0d0,0d0,d,c,agit,agis)
+         call uiowned(d,c,vui)
+         call splitagi(agi,0d0,0d0,vui,c,agit,agis)
 c        allocate MO deductions among spouses
          dedtot = max(0.d0, agi - taxinc)
          dedt = dedtot * agit / (agit + agis)

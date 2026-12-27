@@ -16,7 +16,7 @@ c
      &earncr,credit,rt,taxbc,rebate,solcrd,ctc,gcred,amt,fedtax,
      &rcred,refcrd,taxinh,taxinw,stath,statw
       common/times/zitem,ptax,txrate,h                                          
-      dimension d(255),c(255),ptab(2,7)                                 
+      dimension d(255),c(255),ptab(2,7),vui(255)
       dimension aif(1977:2004),xmp(1977:last),surtax(1977:last),ccr(3)          
       dimension tab(2,10),tbase(2,10),st(1977:2023)
       dimension tabs(9,1990:2004)                                               
@@ -514,7 +514,11 @@ c unemployment income. The pension test above uses federal AGI.
                exh=exh+d(82)-d(180)
                exw=exw+d(180)
             endif
-            call splitagi(agi,exh,exw,d,c,agih,agiw)
+c Montana took no unemployment pay off before 1984. Leave out only
+c what federal income leaves out.
+            vui=d
+            if(law.lt.1984) call uiowned(d,c,vui)
+            call splitagi(agi,exh,exw,vui,c,agih,agiw)
          endif
 c splitagi shared the joint exclusion equally, at most $800
 c each. Restore the younger spouse's share to that column only.

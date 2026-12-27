@@ -1,0 +1,1 @@
+Kentucky 1977–89 with option 79 now uses Kentucky’s year for income when paired with earlier federal returns or federal years through 1981. This can lower tax on long-term gains, raise it for 1977 or after a second exclusion, and change tax on interest, losses and unemployment benefits.

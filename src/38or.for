@@ -1236,6 +1236,7 @@ c non-refundable credits
          agip=max(agi,fagi)
 c The care bands are in whole dollars and include their upper ends.
          if(int(extnd(88)).eq.1) then
+            if(.not.orkeep(d)) agip=agip+orcents(d,c,agip)
             agip=bandtop(agip,agip,upper(24),1d0,d)
          elseif(orkeep(d)) then
             agip=wcent(agip,d)-.003d0

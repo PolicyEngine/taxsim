@@ -988,10 +988,9 @@ c Child care credit
       rchild=0d0
       if(lawyr.ge.1982.and.min(chmax,d(64)).gt.0d0) then
          if(int(extnd(88)).eq.1) then
-c AGI already excludes the CLI dividend marker. Use its input
-c scale to distinguish roundoff from a real fraction of a cent.
+c AGI already excludes the CLI dividend marker.
             agitol=64d0*epsilon(agi)*c166
-            chr=cdccrate(lawyr,agi,agitol)
+            chr=cdccrate(lawyr,stepcent(agi),agitol)
          else
 c Keep dividends in cents for the continuous calculation.
             careagi=ti-adjust+capgn-divall+anint(100d0*divall)/100d0

@@ -1916,7 +1916,10 @@ c who isn't a qualifying child. Line 6 is the child tax credit, so
 c keep no more than the children's own part after the phaseout,
 c worked out as on the federal return.
          kyr = int(d(101))
-         if(kyr.ge.1997) call phasebase(d,kyr,fbase,ftol)
+         if(kyr.ge.1997) then
+            call phasebase(d,kyr,fbase,ftol)
+            if(int(extnd(88)).eq.1) fbase=wcent(fbase,d)
+         endif
          if(in(kyr,2018,2026).and.kyr.ne.2021) then
             odc = 500d0*max(0d0,d(8)-nfed)
             if(odc.gt.0d0) then
@@ -1938,7 +1941,7 @@ c        The limit is tested in whole cents.
          if(d(3).eq.2) then
             steps = max(0d0,ceil((c(2)-cphase-.01d0)/1000d0))
             if(int(extnd(88)).eq.1.and.kyr.ge.1997)
-     &         steps = phaseunits(wcent(fbase,d),cphase,1000d0,ftol)
+     &         steps = phaseunits(fbase,cphase,1000d0,ftol)
             flin8 = min(flin8,max(0d0,1000d0*nfed-50d0*steps))
          endif
       else if(in(law,2018,2023).and.numctc.gt.0) then

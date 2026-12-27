@@ -690,7 +690,9 @@ c S.L. 2003-284 requires a federal credit after phaseout,
 c before the tax limit. Option 79 can shift the state year.
 c No federal CTC before 1998, and 2021 uses chcr1 instead.
         if(law.ge.2003.and.d(101).ge.1998.and.d(101).ne.2021) then
-           if(ctcred.le.0d0) chld=0d0
+c Income of exactly the last dollar can be a sum of several inputs
+c and leave a trace of credit. A cent below, half a mill is left.
+           if(ctcred.lt.1d-6) chld=0d0
         endif
 c The child tax credit is nonrefundable.
         chld=min(statax,chld)

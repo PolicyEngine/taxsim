@@ -107,12 +107,9 @@ c at the end.
       common/newshr/c(255)
       common/calc/st(25)
       common/artrials/paid(4),cols(25,4),mode,itry,ntry
-      common/aromit/iomit
       dimension d(255),dd(255),stsave(25)
       mode=0
       i49=int(extnd(49))
-c The option is off during the first run. aidends needs to know it.
-      iomit=i49
 c Option 51=4 calculates no state tax.
       if(int(abs(d(6))).ne.4.or..not.any(i49.eq.
      &   [17,85,86,180,211,212,214,215,216]).or.

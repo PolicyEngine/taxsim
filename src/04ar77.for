@@ -1578,49 +1578,45 @@ c      if(spec65) credit=credit+exemp
 
 c Untaxed transfers count too, so they can end the use of the table.
 c The form is in whole dollars. Where rounding its lines could keep
-c the total within the table, leave the transfers out. Judge the
-c return without the cent of the marginal run.
+c the total within the table, leave the transfers out. A marginal
+c step changes that only if the form is certain at both ends, or
+c after more than two dollars.
       logical function aidends(d,total,tabend)
       implicit none
-      double precision d(255),total,tabend,fdiff,step,wages,x,room,own
-      double precision stflate,busi,armill
-      integer mtr,i,item(27),iomit
-      logical moved
+      double precision d(255),total,tabend,fdiff,wages,x,room,own
+      double precision armill,busi,paid,cols
+      integer mtr,i,item(27),mode,itry,ntry,sure
+      integer, save :: held(0:2)=-1
       common/mtrstep/fdiff,mtr
-      common/aromit/iomit
+      common/artrials/paid(4),cols(25,4),mode,itry,ntry
       data item/12,14,17,20,21,41,68,70,72,79,82,91,
      &  211,212,213,214,215,216,19,23,24,73,74,75,76,77,78/
-      aidends=.false.
-      if(d(41).le.0d0) return
-      step=fdiff/stflate(d)
-      own=total+dnint(1d2*d(41))/1d2
+      own=total+dnint(1d2*max(0d0,d(41)))/1d2
       room=0d0
       busi=0d0
-      wages=d(85)+d(86)
-c An item that option 49 takes out has no cent of mtr.
-      moved=mtr.ne.iomit
-      if((mtr.eq.11.or.mtr.eq.85.or.mtr.eq.86).and.moved.and.
-     &   iomit.ne.11) then
-         wages=wages-step
-         own=own-step
-      endif
 c Entries can have fractions of a cent, and several of them can add
 c up to a cent. So any entry that isn't in whole dollars gives room.
+      wages=d(85)+d(86)
       if(abs(wages-anint(wages)).gt.1d-6) room=.5d0
       do i=1,27
          x=d(item(i))
          if(item(i).eq.12) x=x-armill(d)
-         if(item(i).eq.mtr.and.moved) then
-            x=x-step
-c A loss of over 3000 on sales isn't in the total.
-            if(.not.((mtr.eq.68.or.mtr.eq.70).and.
-     &         d(68)+d(70).le.-3000d0)) own=own-step
-         endif
          if(abs(x-anint(x)).gt.1d-6) room=room+.5d0
          if(item(i).eq.17.or.(item(i).ge.211.and.item(i).ne.213.and.
      &      item(i).le.215)) busi=busi+abs(x)
       enddo
 c Schedule SE rounds its own lines, and half of the tax comes off.
       if(busi.gt..004d0) room=room+1.5d0
-      aidends=own.gt.tabend+room+.001d0
+c 1: the total is over the end, -1: within the table, 0: not certain
+      sure=0
+      if(own.gt.tabend+room+.001d0) sure=1
+      if(own.le.tabend-room+.001d0) sure=-1
+      if(d(41).le.0d0) sure=-1
+      if(fdiff.eq.0d0) then
+         held(mode)=sure
+      elseif(sure.eq.0.or.
+     &   (held(mode).eq.0.and.abs(fdiff).le.2d0)) then
+         sure=held(mode)
+      endif
+      aidends=sure.eq.1
       end

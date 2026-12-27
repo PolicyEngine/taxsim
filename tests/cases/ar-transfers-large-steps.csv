@@ -1,0 +1,11 @@
+taxsimid,year,state,mstat,page,sage,depx,age1,age2,pwages,psemp,intrec,dividends,transfers,mtr,idtl,opt1,opt1v
+# The total is past the act's limit at both ends of the step, but not by more than rounding can explain, so the table stays, as before.
+# 1: 13,000 + 1,000 + 1,264 = 15,264 with a limit of 15,263. A larger step has no jump either.
+1,2015,4,1,40,0,0,0,0,13000,1000,0,0,1264,85,2,52,3
+2,2015,4,1,40,0,0,0,0,13000,1000,0,0,1264,85,2,52,100
+3,2015,4,1,40,0,0,0,0,13000.25,0,1000.25,0,1263.25,85,2,52,3
+4,2020,4,1,66,0,0,0,0,11997.50,0,0,1704.003,2914,12,2,52,3
+# 5: a head of household with two dependents, between the last row and the act's limit.
+5,2020,4,1,40,0,2,5,9,22000,0,0,0,3150,85,2,52,100
+# 6: a step that starts within the act's limit and ends past it.
+6,2015,4,1,40,0,0,0,0,13000,1000,0,0,1262,85,2,52,100

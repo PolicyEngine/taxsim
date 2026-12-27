@@ -71,7 +71,7 @@ c minimum age for workers without a qualifying child.
       double precision function eicmd19(d,c,law,earned,ecents)
       implicit double precision(a-h,o-z)
       dimension d(255),c(255)
-      logical isexe,agevars,depvars,ispuf,eicunder25
+      logical isexe,agevars,depvars,ispuf,eicunder25,claimedqc
       common/comexe/isexe,agevars,depvars,ispuf
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
@@ -87,7 +87,9 @@ c omits it; before 1996 there is no federal investment-income test.
       prop=centmd(c(179)-ebump,propscale(d,c,.true.))
       if(prop.gt.dy(law)) return
       nkids=min(3,int(d(225)))
-      if(d(105).gt.0d0.and.(nkids.eq.0.or.d(205).lt.19d0)) return
+c 10-704(c) gives a share of the credit allowable under IRC 32.
+      if(d(105).gt.0d0.and.nkids.eq.0) return
+      if(claimedqc(d,c,mdflate(d))) return
       call eicage(law,d,eicf)
       if(eicf.eq.0d0) then
          if(law.lt.2018.or..not.eicunder25(d,1)) return
@@ -473,6 +475,85 @@ c Maryland's own dollar limit in 2021 and under option 79.
       mdcare=max(0d0,min(expense,cap*min(2,nqual)))
       end
 
+c Could itemizing raise the federal minimum tax of 1977-82? Interest,
+c gifts and other items above 60 percent of income were a preference.
+c With no regular tax, income is low and they reach the minimum tax
+c only beside capital gains. Leave out what mtr adds, so a return
+c and its marginal pass agree. A large step in gains (option 52)
+c stays in if it can bring the minimum tax beside itemized
+c deductions. Of these,
+c 60 to 100 percent of income count. The first $10,000 of preferences
+c are free, and from 1979 the first $20,000 of income after the
+c deductions with 60 percent of gains, half on a separate return.
+c Taxes don't count among the 60 to 100 percent then (Form 6251).
+c From 1979 the other preferences have a tax of their own, the same
+c with either deduction. Amounts are in the state year's dollars.
+      logical function mdpref(d,c)
+      implicit double precision(a-h,o-z)
+      logical mintax
+      dimension d(255),c(255)
+      common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
+     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
+      common/mtrstep/fdiff,mtr
+      flate=stflate(d)
+      iyear=int(d(101))
+c A short-term loss comes off the gains first. Leave no doubt out: take
+c 60 percent of gains from 1978 (sales after October), and take the
+c larger excess deductions, with or without the taxes, one of which
+c option 49 can have left out.
+      gains=d(70)
+      gnet=max(0d0,gains+min(0d0,d(68)))
+      if(int(extnd(49)).eq.68) gnet=max(0d0,gains)
+      prefs=max(0d0,d(81))+max(0d0,d(164))
+      free=1d4/flate
+      if(d(2).eq.3d0.or.d(2).eq.6d0) free=free/2
+      if(iyear.le.1978) then
+         extra=max(0d0,min(c(30),max(0d0,c(2)))-.6d0*max(0d0,c(2)))
+         share=.5d0
+         if(iyear.eq.1978) share=.6d0
+         mintax=share*gnet+prefs+extra.gt.free
+      else
+         taxes=d(50)+d(51)+d(52)+d(54)+d(55)
+         extra=max(0d0,c(30)-taxes-.6d0*max(0d0,c(2)-taxes))
+         extra=max(extra,c(30)-.6d0*max(0d0,c(2)))
+         mintax=c(2)-c(30)-c(83)+.6d0*gnet+extra.gt.2*free
+      endif
+      if(mtr.eq.70.and..not.mintax) gains=gains-fdiff/flate
+      own81=d(81)
+      own164=d(164)
+      if(mtr.eq.81) own81=own81-fdiff/flate
+      if(mtr.eq.164) own164=own164-fdiff/flate
+      prefs=max(0d0,own81)+max(0d0,own164)
+      if(int(extnd(49)).eq.70) gains=0d0
+      mdpref=iyear.le.1982.and.(gains.gt..005d0/flate.or.
+     &   prefs.gt.1d-6)
+      end
+
+c Are the deductions other than state tax more than the zero bracket
+c amount? A marginal pass follows its base run: whether the step
+c decides it turns on state tax paid, which isn't known. tcalc
+c makes an itemized trial, d(4) = -1, and a standard one.
+c fedinc is federal income after all itemized deductions. A gift
+c beside the zero bracket amount can leave no federal tax although
+c itemizing would. Then the rule isn't for this return.
+      logical function mditem(d,other,zba,fedinc)
+      implicit none
+      double precision d(255),other,zba,fdiff,wcent,fedinc
+      integer mtr,k
+      logical, save :: base(2)=.false.
+      common/mtrstep/fdiff,mtr
+      k=1
+      if(d(4).eq.-1d0) k=2
+c Schedule A and the zero bracket amount are in cents.
+      mditem=wcent(other,d).gt.wcent(zba,d)+1d-6
+      if(d(101).ge.1982d0.and.wcent(fedinc,d).gt.1d-6) mditem=.false.
+      if(fdiff.eq.0d0) then
+         base(k)=mditem
+      else
+         mditem=base(k)
+      endif
+      end
+
       subroutine mdtax77(d,c,statax,law)
 c 2024 rates from https://learn.valur.com/maryland-income-tax/
 c 2024 chcr seems off see https://www.marylandtaxes.gov/tax-credits.php
@@ -496,6 +577,13 @@ c no source for 2024 stdm,pex just guessed
       double precision mdcare
       integer sep                                                               
       common/uisplitc/uisplit
+      logical mdpref,mditem,over,norule,ruled
+      common/mdrulec/norule,ruled
+      common/mtrstep/fdiff,mtr
+      double precision, save :: mill0(2)=0d0
+      logical isexe,agevars,depvars,ispuf
+      common/comexe/isexe,agevars,depvars,ispuf
+      dimension clean(255)
       logical in,uisplit,dep502
       namelist/md21/credno,eldcr,ptcr,earncr,eicno,eicref,
      & credref,refcr,chref,credit,chcr,rebate
@@ -642,7 +730,10 @@ c 14, which leaves interest out of the federal return, stay with the
 c state year's.
       iexyr=int(d(101))
       if(int(extnd(49)).eq.14) iexyr=law
-      if(law.le.1986) agi = agi+.5*max(c(36)-10000.*txp,0.0d0)             
+c Article 81 sec. 280B counts people, not personal exemptions.
+      people=txp
+      if(in(law,1982,1986).and.d(105).gt.0d0) people=1d0
+      if(law.le.1986) agi=agi+.5d0*max(c(36)-10000d0*people,0d0)
      &                         +divexc(d,c,iexyr)
       if(law.eq.1980)agi = agi-twn(d(14),0.0d0,200.*d(7))                 
       if(law.ge.1980.and.law.le.1986)agi=agi-min(c(25),50*d(7))         
@@ -803,7 +894,78 @@ c the original interpolated argument outside worksheet mode.
         exemp=nexmp*exmd(xmp12(1,1,i),d,c,law)+blage
       endif
       if(d(105).gt.0) exemp=0.d0
-      taxinc = max(0.0d0,agi-deduc-exemp)
+
+c Law79 clears a voluntary election when neither choice leaves
+c taxable income. Former IRC 63(g) still allows it. Article 81
+c sec. 282 makes the Maryland standard deduction optional.
+c Keep the old treatment of omitted state tax and early dependent
+c preference items. Option 79 can separate the two law years.
+c Keep it too where itemizing could raise the federal minimum tax,
+c because the federal return is already done here.
+c Article 81 sec. 281(a-1) still allows items up to the federal
+c zero bracket amount when the full election is unavailable.
+      dmill=0d0
+      ktrial=1
+      if(d(4).eq.-1d0) ktrial=2
+      other=c(30)-d(50)
+      if(int(extnd(49)).eq.50) other=c(30)
+c Law79 omits gifts on a forced standard trial or when the items
+c fit within the zero bracket and nonitemizer gift allowance.
+      gift=0d0
+      if(d(4).eq.-2d0.or.c(30)+c(231).le.c(3)+c(23)+1d-6)
+     &   gift=c(231)
+      other=other+gift
+      over=mditem(d,other,c(3),c(2)-c(30)-gift-c(83))
+c State tax alone can put the federal deduction over the limit.
+c Switching federal elections must not turn that tax into items.
+      if(in(law,1977,1986).and.in(int(d(101)),1977,1986)
+     &   .and.(c(26).eq.0d0.or.(c(30).gt.c(3).and.other.lt.c(3)
+     &   .and.int(extnd(49)).ne.50))) then
+         ruled=over.and.c(29).eq.0d0.and..not.norule
+     &      .and.d(4).ne.-2d0.and.int(extnd(49)).ne.50
+     &      .and.(d(105).eq.0d0.or.d(101).ge.1982d0)
+     &      .and..not.mdpref(d,c)
+         if(.not.ruled) other=min(other,c(3))
+c Leave out the .001 that the CSV driver adds to dividends. With
+c almost no income left it would show in the rate. With option 49 at
+c 12 the federal return has none, but the exclusion added back above
+c does.
+         dmill=eicdiv()/stflate(d)
+         if(int(extnd(49)).eq.12.and..not.ispuf) then
+            flate=stflate(d)
+            clean=d
+            clean(12)=d(12)-.001d0/flate
+            dmill=divexc(d,c,iexyr)-divexc(clean,c,iexyr)
+         endif
+c Use the same income on both sides of a tie. Otherwise the
+c dividend marker changes the rate on the first cent of items.
+         pct=.13d0
+         if(law.le.1978) pct=.10d0
+         stdnet=min(stded,pct*max(0d0,agi-dmill))
+         if(other.gt.stdnet+1d-7) then
+            xitded=other
+            deduc=other
+c If the base used standard, add only the saving over standard.
+            if(fdiff.ne.0d0.and.mill0(ktrial).eq.0d0)
+     &         deduc=stded+(other-stdnet)
+         else
+            if(fdiff.ne.0d0.and.mill0(ktrial).ne.0d0)
+     &         deduc=stdnet
+            dmill=0d0
+            if(c(26).ne.0d0) then
+               xitded=other
+               deduc=min(deduc,stded)
+            endif
+         endif
+      endif
+c The next cent can end this rule, so the marginal pass leaves out
+c what its base run did.
+      if(fdiff.eq.0d0) then
+         mill0(ktrial)=dmill
+      else
+         dmill=mill0(ktrial)
+      endif
+      taxinc = max(0.0d0,agi-deduc-exemp-dmill)
 c Tax calculation
       if(law.le.1991) then                                                      
           call look(tab,taxinc,4,n,statax,1.0d0,0.0d0,rt,d)                  
@@ -883,8 +1045,10 @@ c Credits
       endif
 
 c Maryland child tax credit worksheet (21c): under-six dependents,
-c including qualifying relatives (TG 10-751).
-      if(law.ge.2023.and.fagimd(d,c,law).le.15000d0) then
+c including qualifying relatives (TG 10-751). A claimed filer has
+c no dependents under IRC 152(b)(1).
+      if(law.ge.2023.and.fagimd(d,c,law).le.15000d0.and.
+     &   d(105).le.0d0) then
          ctc=500d0*depage5(d)
       else
          ctc=0d0
@@ -974,7 +1138,13 @@ c here would pay it twice on a return exempt under 10-809.
       end                                                                       
       subroutine mdtax(d,c,statax,law)
       implicit double precision(a-h,o-z)
-      dimension d(255),c(255)
+      dimension d(255),c(255),dcopy(255),ccopy(255)
+      double precision saved(25)
+      double precision, save :: saving(2)=0d0
+      logical norule,ruled
+      common/mdrulec/norule,ruled
+      common/calc/state(25)
+      common/mtrstep/fdiff,mtr
       double precision mdflate
       flate=mdflate(d)
       if(flate.ne.1d0) then
@@ -982,7 +1152,35 @@ c here would pay it twice on a return exempt under 10-809.
          d(224)=d(224)/flate
       endif
       if(law.le.2021) then
+         norule=.false.
+         ruled=.false.
+         k=1
+         if(d(4).eq.-1d0) k=2
+         if(fdiff.eq.0d0) saving(k)=0d0
+         if(law.gt.1986) then
+            call mdtax77(d,c,statax,law)
+            return
+         endif
+c Without a federal income tax the itemized deductions count, unless
+c they could raise the federal minimum tax. A large step in gains can
+c bring that tax, and which deduction is cheaper then isn't worked out
+c here. Compare with the capped election at both ends and take
+c off what the full election saves on the return itself.
+         if(fdiff.eq.0d0) then
+            saved=state
+            dcopy=d
+            ccopy=c
+            norule=.true.
+            call mdtax77(dcopy,ccopy,statstd,law)
+            norule=.false.
+            state=saved
+         endif
          call mdtax77(d,c,statax,law)
+         if(fdiff.eq.0d0) then
+            if(ruled) saving(k)=statstd-statax
+         elseif(mtr.eq.70.and..not.ruled.and.c(26).eq.0d0) then
+            statax=statax-saving(k)
+         endif
       else
          call mdtax22(d,c,statax,law)
       endif
@@ -1241,8 +1439,11 @@ c Senior Tax Credit 2022+
 c Refundable Credits
 
 c Worksheet 21C (TG 10-751: under-six dependents, incl. relatives).
+c A claimed filer has no dependents under IRC 152(b)(1).
       ctc=0d0
-      if(law.ge.2025) then
+      if(d(105).gt.0d0) then
+         continue
+      elseif(law.ge.2025) then
          steps=stepmd(d,c,law,15000d0,1000d0)
          ctc=depage5(d)*max(0d0,500d0-50d0*steps)
       elseif(law.ge.2023.and.fagimd(d,c,law).le.15000d0) then

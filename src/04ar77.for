@@ -17,6 +17,7 @@
       dimension tab17t(12,3),tab18t(12,3),tab19t(12,3),tab20t(12,3),            
      &tab21t(12,3),tab22t(6,3),ylow(4,0:2,2,2021:2022)
       dimension tabst1(2,10),tabst2(2,12),std(1998:2022)
+      dimension actend(5,2008:2020)
       dimension tabend(5,2007:2020),top98(3),tax98(0:42,3)
       dimension aif92(1992:2016),pcr(1987:2022),pcrcg(1999:last)                
       integer sep
@@ -31,7 +32,7 @@ c raw is the CSV input. uisplit: each spouse's unemployment pay.
       common/mtrstep/fdiff,mtr
       common/uisplitc/uisplit
       common/arincc/arinc
-      logical uisplit
+      logical uisplit,aidends
       dimension addcr(3,2022:2022)
       dimension tlo21j1(1:43)
       data tlo21j1 /
@@ -178,6 +179,23 @@ c last two with 0 or 1 dependent and with 2 or more.
      8 15900d0,22500d0,25400d0,25500d0,31800d0,
      9 14900d0,21600d0,24800d0,24800d0,30800d0,
      & 15200d0,22000d0,25100d0,25200d0,31300d0/
+c The act's own limits, in the same order, from 2008. It indexes them
+c to the dollar by the average CPI-U of the 12 months to August, 3% at
+c most: from 2007 (Act 195 of 2007) and from 2010 (Act 736 of 2011).
+      data actend/
+     8 13905d0,19570d0,19570d0,22042d0,27501d0,
+     9 13931d0,19607d0,19607d0,22083d0,27553d0,
+     & 14137d0,19896d0,19896d0,22410d0,27960d0,
+     1 14340d0,20076d0,22739d0,22944d0,28475d0,
+     2 14709d0,20592d0,23323d0,23534d0,29207d0,
+     3 14958d0,20941d0,23719d0,23933d0,29702d0,
+     4 15194d0,21272d0,24094d0,24311d0,30171d0,
+     5 15263d0,21368d0,24202d0,24420d0,30307d0,
+     6 15386d0,21540d0,24397d0,24617d0,30551d0,
+     7 15691d0,21968d0,24882d0,25106d0,31158d0,
+     8 16071d0,22499d0,25483d0,25713d0,31912d0,
+     9 16376d0,22926d0,25968d0,26202d0,32518d0,
+     & 16615d0,23261d0,26346d0,26584d0,32992d0/
 c Printed 1998-2006 rows of $100 for option 88: single, head, joint
 c (Act 328 of 1997, sec. 3). top98 is the last tax-free income.
       data top98/7800d0,12100d0,15500d0/
@@ -1562,7 +1580,22 @@ c the table is tested on gross income, in the rows above.
          total=wcent(total-armill(d),d)
          iend=2*isize-1
          if(isize.gt.1.and.d(8).le.1) iend=iend-1
-         if(total.gt.tabend(iend,law)) statax=1d20
+c The booklets end the table at its last printed row. The act's own
+c limit is often higher, and between the two it isn't settled which
+c one counts. So transfers end the table only above both.
+         edge=tabend(iend,law)
+         if(law.ge.2008) edge=max(edge,actend(iend,law))
+         if(iend.eq.5.and.law.eq.2013) edge=edge+100d0
+c Each trial of the pension exemption has its own total.
+         ntrial=lone
+         if(spec65) ntrial=3
+         if(giveup) ntrial=4
+c The act's limit for 2007 is "less than", the booklet's isn't.
+         rowend=tabend(iend,law)
+         if(law.eq.2007) rowend=rowend-.01d0
+         if(aidends(d,total,edge,rowend,ntrial).or.
+     &      total.gt.tabend(iend,law))
+     &      statax=1d20
       endif
 c Ark. Code 26-51-301 through 2006 opens the table to single people,
 c couples filing jointly and heads. "All other persons" pay the
@@ -1648,3 +1681,75 @@ c      if(spec65) credit=credit+exemp
       credit=credit+work
       return                                                                    
       end                                                                       
+
+c Untaxed transfers count too, so they can end the use of the table.
+c The form is in whole dollars. Where rounding its lines could keep
+c the total within the table, leave the transfers out. A marginal
+c step changes that only if the form is certain at both ends, or
+c after more than two dollars. row is the last printed row's end. If
+c the total is past it at both ends, the step changes nothing.
+      logical function aidends(d,total,tabend,row,ntrial)
+      implicit none
+      double precision d(255),total,tabend,fdiff,wages,x,room,own
+      double precision armill,busi,paid,cols
+      double precision row,form
+      integer mtr,i,item(27),mode,itry,ntry,sure,ntrial,held,base,n
+      logical past
+      logical, save :: past0(0:4,0:2)=.false.
+      common/mtrstep/fdiff,mtr
+      common/artrials/paid(4),cols(25,4),mode,itry,ntry
+      common/arheld/held(0:4,0:2)
+      double precision xin
+      common/xcom/xin(55)
+      logical isexe,agevars,depvars,ispuf
+      common/comexe/isexe,agevars,depvars,ispuf
+      double precision dummy,extnd
+      common /psubr/ dummy(13),extnd(0:100)
+      data item/12,14,17,20,21,41,68,70,72,79,82,91,
+     &  211,212,213,214,215,216,19,23,24,73,74,75,76,77,78/
+      own=total+dnint(1d2*max(0d0,d(41)))/1d2
+      room=0d0
+      busi=0d0
+c Entries can have fractions of a cent, and several of them can add
+c up to a cent. So any entry that isn't in whole dollars gives room.
+      wages=d(85)+d(86)
+      if(abs(wages-anint(wages)).gt.1d-6) room=.5d0
+c form is the total of the lines in whole dollars.
+      form=own+anint(wages)-wages
+      do i=1,27
+         x=d(item(i))
+         if(item(i).eq.12) x=x-armill(d)
+c artax cleared S corporation income, which is in Schedule E.
+         if(item(i).eq.213.and.isexe.and.int(extnd(49)).ne.213)
+     &      x=xin(28)
+         if(abs(x-anint(x)).gt.1d-6) room=room+.5d0
+         if(item(i).ne.216) form=form+anint(x)-x
+         if(item(i).eq.17.or.(item(i).ge.211.and.item(i).ne.213.and.
+     &      item(i).le.215)) busi=busi+abs(x)
+      enddo
+c Schedule SE rounds its own lines, and half of the tax comes off.
+      if(busi.gt..004d0) room=room+1.5d0
+c 1: the total is over the end, -1: within the table, 0: not certain
+      sure=0
+      if(own.gt.tabend+room+.001d0) sure=1
+      if(own.le.tabend-room+.001d0) sure=-1
+      if(d(41).le.0d0) sure=-1
+c A step into a pension can bring a trial that the return didn't have.
+c arcalc clears held (9) before each return.
+      n=ntrial
+      if(held(n,mode).eq.9) n=0
+      base=held(n,mode)
+      past=max(own,form).gt.row+.001d0
+c A step down from past the end that is within the last row, in cents
+c and in whole dollars, reaches the table.
+      if(base.eq.1.and.sure.eq.0.and.fdiff.lt.0d0.and..not.past)
+     &   sure=-1
+      if(fdiff.eq.0d0) then
+         held(ntrial,mode)=sure
+         past0(ntrial,mode)=past
+      elseif(base.ne.9.and.(sure.eq.0.or.(past.and.past0(n,mode)).or.
+     &   (base.eq.0.and.abs(fdiff).le.2d0))) then
+         sure=base
+      endif
+      aidends=sure.eq.1
+      end

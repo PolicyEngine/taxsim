@@ -6,6 +6,7 @@ c https://al-us.icalculator.com/income-tax-calculator/2024.html
       integer sep
       logical in,isexe,agevars,depvars,ispuf
       common/comexe/isexe,agevars,depvars,ispuf
+      common/alodc/odused
       dimension tab(2,4),tab82(2,3),xmp(2007:last,2)
       dimension std77(1977:2006,2),std07(2007:last,4,4)
       dimension d(255),c(255)                                          
@@ -81,33 +82,40 @@ c Form 40 allows cash gifts only on Schedule A.
 
 c Form 40 Part II omits SE tax. Schedule A line 6 takes it below
 c AGI. Reverse the federal deduction using the year before option 79.
+c Federal returns before 1990 have no such deduction (IRC 164(f)).
       if(in(int(d(101)),2011,2012)) then
          agi=agi+c(214)
-      else
+      else if(int(d(101)).ge.1990) then
          agi=agi+.5d0*(c(175)+d(44))
       endif
 
-c The Capital Gains are treated similar to Federal Taxes,                       
-c except that all gains are taxable and all losses are deductible in the year in
-      if(c(6).lt.0) agi = agi + c(5) - c(6)
+c Capital gains are treated as on the federal return, except that all
+c gains are taxable and all losses are deductible in their year.
+c Rule 810-3-8-.01: "The entire amount of gain or loss" counts, before
+c and after 1985. Federal returns through 1986 left part of a long-
+c term gain out.
+      if(c(6).lt.0.or.int(d(101)).le.1986) agi = agi + c(5) - c(6)
       if(law.le.1981) then                                                      
 c Before 1982 Alabama excluded receipts and disallowed payments.
         agi=agi-d(23)
         if(int(extnd(49)).ne.62) agi=agi+d(62)
         agi=agi+c(12)+c(14)                                           
       endif 
-      if(law.ge.1982.and.law.le.1986) agi=agi+c(32)                        
+c The federal deduction for two earners. Option 79 can part the
+c federal year from the state's.
+      if(in(int(d(101)),1982,1986)) agi=agi+c(32)
 c All social security income is exempt from state taxes                         
       if(law.ge.1984) agi=agi-c(79)                                         
       if(law.ge.1987) agi=agi-d(26)
 
 c Standard Deduction
       if(law.le.2006) then
-c Only joint returns double the cap. A dependent files single.
-c Ala. Act 1965-748 and Rule 810-3-15-.19(1) (1982-2006).
+c Only joint returns double the cap, and only from 1982. Act 1965-748
+c allowed $1,000 on every return. A dependent files single. Rule 810-3-15-.19(1) (1982-2006).
 c https://file.admincode.legislature.state.al.us/JCARR/JCARR-JUN-22/
 c REV%20810-3-15-.19.pdf#page=3
-         cap=std77(law,2)*max(1d0,d(7))
+         cap=std77(law,2)
+         if(law.ge.1982) cap=cap*max(1d0,d(7))
          stded=twn(std77(law,1)*agi,0d0,cap)
       else
          j=ifile(mst)
@@ -229,7 +237,17 @@ c tax is separate and state income tax uses none of the cap.
       else if(law.ge.1982) then
          xitded=xitded+d(51)+d(54)+paytax
       else
-         xitded=xitded-max(0.0d0,c(23)-ag*.15)
+c Act 1979-618 raised the limit from 15 to 20 percent.
+c Replace the federal amount, including the full gift restored
+c above when option 79 pairs these years with 1982-86.
+         gift=c(23)
+         if(d(254).eq.1) gift=giftded(d,c)
+         if(law.ge.1979) then
+            call stategifts(d,cash,asset)
+            xitded=xitded-gift+min(cash+asset,.20d0*ag)
+         else
+            xitded=xitded-max(0d0,gift-.15d0*ag)
+         endif
       endif 
 c   accounts for deduction of fed inc tax                                       
 c   tax based on withholding; don't count for credits                           
@@ -270,6 +288,12 @@ c Line 22 is after nonrefundable credits, including other dependents.
 c Part II: tax recomputed with 2020 child tax, child care and earned
 c income credits. Line 1e: tax before these credits.
          base=max(0d0,c(52)+c(70))
+c For federal 2021, line 21 includes other dependents but not
+c refundable child or care credits. Restore only the amount used
+c for other dependents before recomputing line 3 below.
+         if(d(101).eq.2021d0) then
+            base=max(0d0,c(52)+c(70)+odused-c(58))
+         endif
 c Line 4: 2020 Form 2441 credit, 20-35% of up to $3,000 per person
          nkcc=min(2,numlt(13,d))
          if(sep.eq.2) nkcc=0

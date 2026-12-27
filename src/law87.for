@@ -14,8 +14,11 @@ c
       parameter(last=2024)
       logical amt0102,pepsteps,careprobe,overcent,odleft
       logical idyears
+      common/fedctc/ctcred
+      save /fedctc/
       common/idworksheet/depearn,idyears
       common/amtsepa/amtadd
+      common/alodc/odused
       common/mtrstep/fdiff,mtr
       integer mpep
       double precision pepmin(2006:2009)
@@ -30,6 +33,7 @@ c
       common /alm/ almsp,almr1,almr2                                            
 c Real property taxes paid before the itemized inputs are cleared.
       common/data51/d51
+      common/saltsales/sadded
       common/comexe/isexe,agevars,depvars,ispuf
       common /newshr/                                                           
      &tax,agi,zbr,divall,fullcg,  capgn,capded,schede,coeff,retlim,             
@@ -432,7 +436,7 @@ c Use the primary SE tax after Schedule SE applies its $400 floor.
       dagidw=dagidw+dagise
 c 2020 CARES has $10200 unemployment exemption for a taxpayer(and spouse) if mod
       if(lawyr.eq.2020.and.untax.gt.0.d0) then
-        call agiclean(d,lawyr,uioff,uiagi)
+        call agiclean(d,lawyr,uioff,uiagi,phss)
         call phasescale(d,lawyr,uioff,.false.,uiscale)
         uitol=64d0*epsilon(uiagi)*uiscale
 c Lines 5 and 6 of the 2020 exclusion worksheet subtract line 10c,
@@ -454,11 +458,11 @@ c Idaho uses Schedule A even on a federal standard return.
 c Remove the dividend marker before applying expense limits.
       schedagi=agi
       if(abs(d(6)).eq.13) then
-         if(idyears) call agiclean(d,lawyr,off,schedagi)
+         if(idyears) call agiclean(d,lawyr,off,schedagi,phss)
       endif
       agix=max(0d0,schedagi)
-      if(lawyr.ge.1991.or.int(extnd(88)).eq.1)
-     &   call phasebase(d,lawyr,phagi,agitol)
+c Schedule R needs both clean amounts from 1987 onward.
+      call phasebase(d,lawyr,phagi,agitol,phss)
 c Itemized Deductions                                                           
 c Charitable contributions                                                      
       pchar=0.                                                                  
@@ -574,6 +578,8 @@ c         sttax = min(saltlim/sepret,d(51)+d(50)+d(54))
          salt=sttax 
          stxlim= saltlim/sepret
          sttaxr=max(0.d0,sttax-stxlim)
+         sadded=0d0
+         if(d52.gt.d(50)) sadded=d52
          if(extnd(8).gt.0) then 
             saltcap=extnd( 8)
             saltpob=extnd( 9)
@@ -584,6 +590,8 @@ c         sttax = min(saltlim/sepret,d(51)+d(50)+d(54))
             stxlim=stxcap/sepret
          endif 
          if(extnd(8).eq.-1) stxlim=0
+c Sales tax that the limit leaves after the property taxes.
+         sadded=min(sadded,max(0d0,stxlim-d(51)-d(54)))
          sttax=min(stxlim,sttax)
          deduc1 = sttax+d(56)+char+busint+d(66)
       endif
@@ -1604,9 +1612,9 @@ c applies even when only one spouse is 65 or older.
       if(d(9).gt.0.and.sepret.eq.1) then
        eldlim = 5000d0
        if(d(9).gt.1) eldlim = 7500d0
-       exagi = max(0d0,agi-7500d0)
-       if(mstat.eq.2) exagi = max(0d0,agi-10000d0)
-       elder = .15*max(0.0d0,eldlim-(.5*exagi+d(91)-ssagi))                  
+       exagi = max(0d0,phagi-7500d0)
+       if(mstat.eq.2) exagi = max(0d0,phagi-10000d0)
+       elder = .15*max(0.0d0,eldlim-(.5*exagi+d(91)-phss))
       endif                                                                     
 c    EARNED INCOME TAX CREDIT
 c Section 32(c)(2). Save earnings before eligibility in c(255).
@@ -1933,7 +1941,7 @@ c single-precision .10 cannot move the zero-credit boundary.
 c Use the care amount before clipping it to taxbc. Care is
 c refundable in 2021. Education follows Schedule R.
       if(lawyr.ne.2021) eldroom=eldroom-chcrbc
-      eldallow=eldschr(d,lawyr,agi,ssagi,eldroom)
+      eldallow=eldschr(d,lawyr,phagi,phss,eldroom)
 c Section 26(a), Form 2441 and Schedule R. Subtract tentative
 c minimum tax before the AMT foreign tax credit, even if no AMT
 c is due. Care comes first, then Schedule R, then other credits.
@@ -1978,9 +1986,11 @@ c The slope follows regular taxable income even under AMT.
       endif
 c Only unused credit can absorb tax on the next cent of wages.
       odleft=.false.
+      odused=0d0
       if(lawyr.eq.2021) then
          odleft=odcred.gt.avail
          odcred=min(avail,odcred)
+         odused=odcred
          avail=avail-odcred
        endif                                           
       avail = max(0.0d0,avail - d(38) - d(35) - d(40))                 
@@ -2607,12 +2617,12 @@ c Only the fraction needs ceil, even for very large inputs.
 c AGI for credit and exemption worksheets, immediately after
 c computing taxable benefits and unemployment compensation.
 c nlaw has already cleared option 49's input on this pass.
-      subroutine phasebase(d,lawyr,base,tol)
+      subroutine phasebase(d,lawyr,base,tol,phss)
       implicit double precision(a-h,o-z)
       dimension d(255)
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
-      call agiclean(d,lawyr,off,base)
+      call agiclean(d,lawyr,off,base,phss)
       tol=0d0
       if(int(extnd(88)).ne.1) return
       call phasescale(d,lawyr,off,.true.,scale)
@@ -2621,13 +2631,14 @@ c nlaw has already cleared option 49's input on this pass.
 
 c Federal AGI c(2) with TAXSIM's synthetic $.001 dividend marker
 c (and any resulting SS phase-in shift) removed.
-      subroutine agiclean(d,lawyr,off,base)
+      subroutine agiclean(d,lawyr,off,base,phss)
       implicit double precision(a-h,o-z)
       dimension d(255)
       common/newshr/c(255)
 c agimill uses eicdiv except when AGI already omits the marker.
       off=min(agimill(lawyr),max(0d0,c(4)))
       base=c(2)-off
+      phss=c(79)
 c The same increment may also enter taxable Social Security
 c through provisional income (c152). Both law87 and law24 flag
 c supplied benefits in c(227). Keep those amounts unchanged.
@@ -2641,6 +2652,7 @@ c supplied benefits in c(227). Keep those amounts unchanged.
             ss=min(.85d0*ssa,.5d0*min(prov,span,ssa)
      &         +.85d0*max(0d0,prov-span))
          endif
+         phss=ss
          base=base+(ss-c(79))
       endif
       end

@@ -1,0 +1,6 @@
+taxsimid,year,state,mstat,page,pwages,psemp,otherprop,proptax,idtl,opt1,opt1v,opt2,opt2v
+# Income just under half a dollar below 35000. The step belongs where both ways of rounding reach 35000: from 34051.56 to 34051.57 of wages.
+1,2025,27,1,70,34051.55,1020,-72.07,2900,2,88,1,0,0
+2,2025,27,1,70,34051.56,1020,-72.07,2900,2,88,1,0,0
+3,2025,27,1,70,34051.57,1020,-72.07,2900,2,88,1,0,0
+4,2025,27,1,70,50450.56,1020,-72.07,6000,2,79,13,88,1

@@ -16,6 +16,11 @@ c other values unchanged
       implicit double precision (A-H,O-Z)                                       
       parameter(last=2025,las=1)
       logical isexe,agevars,depvars,ispuf
+      common/fedctc/ctcred
+      common/mtrstep/fdiff,mtr
+      logical gone,none
+      logical, save :: ended=.false.,formno=.false.
+      save /fedctc/
       common/comexe/isexe,agevars,depvars,ispuf
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
      &earncr,credit,rt,taxbc,rebate,solcrd,ctc,gcred,amt,fedtax,
@@ -138,10 +143,11 @@ c D-400 line 6 and the Schedule S Social Security subtraction.
          call kyncagi(d,c,fedagi,exss,scale,ui)
          tol=64d0*epsilon(1d0)*(scale+abs(fedagi-exss))
       endif
-c Before 1989 NC omits benefits, including any marker effect.
-      if(law.le.1988) then
+c Through 2015 subtract benefits and the direct marker once.
+      if(law.le.2015) then
          bump=agimill(int(d(101)))/stflate(d)
          fedagi=fedagi-bump
+         exss=fedagi-c(79)
       endif
       agi=fedagi
       if(law.le.1988)agi=agi+d(62)+c(235)
@@ -321,6 +327,8 @@ c Standard deduction for dependents through 2013
          endif                                                                  
         endif                                                                   
 c Itemized Deductions                                                           
+c For 2003-13 tcalc clears d(50) on the elected return when
+c option 49 omits it. Both branches use the limited c(24).
         if(law.le.2011) then                                                    
           if(c(26).gt.0.) then                                             
            deduc = min(d(50),max(c(24) - stded,0.0d0))                  
@@ -441,9 +449,9 @@ c next line is for taxsim exemption amount
 c  if federal taxable income is less than zero, a taxpayer                      
 c  is required to enter negative amount                                         
         if(c(26).gt.0.) then                                               
-          fedinc = c(2)-c(24)-c(83)                              
+          fedinc = fedagi-c(24)-c(83)
         else                                                                    
-          fedinc = c(2)-c(3)-c(83)                               
+          fedinc = fedagi-c(3)-c(83)
 c         if(law.eq.2008.and.d(51).gt.0)                                     
 c    &fedinc=c(2)-(c(3)-min(d(51),500*d(7)))-c(83)         
         endif                                                                   
@@ -560,7 +568,7 @@ c Income tax surtax, 2009-2010. G.S. 105-134.2A (S.L. 2009-451,
 c 27A.1(b)) starts each rate over its limit. Leave out TAXSIM's
 c $.001 dividend. D-400 line 13 is in whole dollars.
       if(law.ge.2009.and.law.le.2010) then
-        tested = taxinc-agimill(int(d(101)))
+        tested = taxinc
         if(int(extnd(88)).gt.0) then
           tested = wdollar(tested,d)
         else
@@ -683,6 +691,25 @@ c is unknown. S.L. 2003-284 switched to the federal CTC.
           else if(fedagi-chhigh(ind).le.tol) then
              chld=nfedctc(d)*ctc95(law)
           endif
+        endif
+c S.L. 2003-284 requires a federal credit after phaseout,
+c before the tax limit. Option 79 can shift the state year.
+c No federal CTC before 1998, and 2021 uses chcr1 instead.
+        if(law.ge.2003.and.d(101).ge.1998.and.d(101).ne.2021) then
+c Income of exactly the last dollar can be a sum of several inputs
+c and leave a trace of credit. A cent below, half a mill is left.
+c The federal credit runs to zero in a straight line, but by the
+c form it ends $1,000 earlier, where the line still has $50. So if
+c the form gives none at either end of a marginal step, the step
+c keeps the state credit as the return has it. Option 88 follows the
+c form.
+           gone=ctcred.lt.1d-6
+           none=ctcred.lt.50d0-1d-6
+           if(int(extnd(88)).ne.1.and.fdiff.ne.0d0.and.
+     &        none.and.formno) gone=ended
+           if(fdiff.eq.0d0) ended=gone
+           if(fdiff.eq.0d0) formno=none
+           if(gone) chld=0d0
         endif
 c The child tax credit is nonrefundable.
         chld=min(statax,chld)

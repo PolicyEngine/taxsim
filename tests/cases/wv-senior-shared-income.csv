@@ -1,0 +1,8 @@
+taxsimid,year,state,mstat,page,sage,psemp,ssemp,swages,pensions,intrec,ltcg,idtl
+# West Virginia couples keep the older split. What a senior takes off turns on who owns the shared income, and the input doesn't say.
+1,1989,49,2,60,70,50000,0,0,3124.80,0,0,2
+2,1989,49,2,60,70,50000,0,0,0,0,0,2
+3,1989,49,2,60,70,50000,0,0,0,3124.80,0,2
+4,1989,49,2,60,70,50000,0,0,0,0,3124.80,2
+5,1989,49,2,54,70,50000,0,0,3124.80,0,0,2
+6,1989,49,2,70,60,6000,0,40000,0,1000,0,2

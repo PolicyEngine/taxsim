@@ -37,8 +37,8 @@ taxsimid,year,state,mstat,page,sage,pwages,psemp,ssemp,otherprop,nonprop,dividen
 # $30,000 on $50,000 AR AGI. Federal 10% and 12% bands.
 # Federal $1,307.00 saved, frate -4.36%. AR $1,607.57 saved, srate -5.36%.
 3,2020,4,1,40,0,0,1000000,0,0,-950000,0,0,0,0,0,0,58,52,30000,0,0,2
-# 4. Restored dividend. Allow $30,000 federal, $60,000 on $100,000 AR AGI.
-# Federal $1,914.50 saved, frate -3.19%. AR $4,053.30 saved, srate -6.76%.
+# 4. Dividend left out by option 49. Allow $30,000 federal, $18,000 on $30,000 AR AGI.
+# Federal $1,914.50 saved, frate -3.19%. AR 933.29 - 145.03 = $788.26 saved, srate -1.31%.
 4,2020,4,1,40,0,30000,0,0,0,0,70000,0,0,0,0,0,58,52,60000,49,12,2
 # 5. Profit before SE tax deduction. Allow $92,935.23 federal,
 # $95,000 on $100,000 AL AGI. Both taxable incomes fall to zero.
@@ -85,8 +85,8 @@ taxsimid,year,state,mstat,page,sage,pwages,psemp,ssemp,otherprop,nonprop,dividen
 # $30,000 on $50,000 AR AGI. Federal 10% and 12% bands.
 # Federal $1,260.74 saved, frate -4.20%. AR $1,591.12 saved, srate -5.30%.
 103,2021,4,1,40,0,0,1000000,0,0,-950000,0,0,0,0,0,0,58,52,30000,0,0,2
-# 104. Restored dividend. Allow $30,000 federal, $60,000 on $100,000 AR AGI.
-# Federal $1,895.00 saved, frate -3.16%. AR $3,959.95 saved, srate -6.60%.
+# 104. Dividend left out by option 49. Allow $30,000 federal, $18,000 on $30,000 AR AGI.
+# Federal $1,895.00 saved, frate -3.16%. AR 921.04 - 140.03 = $781.01 saved, srate -1.30%.
 104,2021,4,1,40,0,30000,0,0,0,0,70000,0,0,0,0,0,58,52,60000,49,12,2
 # 105. Profit before SE tax deduction. Allow $92,935.23 federal,
 # $95,000 on $100,000 AL AGI. Both taxable incomes fall to zero.

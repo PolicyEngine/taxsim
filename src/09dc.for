@@ -475,7 +475,19 @@ c the deduction, which line f lets the couple share as they like.
             if(d(205).ge.65d0) ownh=2d0*amnt
             if(d(206).ge.65d0) ownw=2d0*amnt
          endif
-         call splitagi(agi+v(82)-c(78),pui,sui,v,cc,agih,agiw)
+c Through 1981 and from 2021 agi leaves out all unemployment pay: it
+c doesn't matter who got it. Before 1990 federal income had no
+c deduction for self-employment tax either.
+         if(law.le.1981.or.(law.ge.2021.and.d(101).lt.1990d0)) then
+            v(82)=0d0
+            v(180)=0d0
+            if(d(101).lt.1990d0) cc(209:210)=0d0
+            call splitagi(agi,0d0,0d0,v,cc,agih,agiw)
+         else
+            if(law.le.2020.and.law.ne.2004.and.law.ne.2007)
+     &         call uiowned(d,c,v)
+            call splitagi(agi+v(82)-c(78),pui,sui,v,cc,agih,agiw)
+         endif
 c         agih=agih-xa(35)
 c         agiw=agiw-xa(36)
          dedex=deduc+exemp
@@ -988,6 +1000,7 @@ c guessed bbrack,xmp
       logical in,dcelc
       common/mrhc/mrh
       common/xcom/xa(55)
+      dimension cui(255)
       dimension d(255),c(255),tab22(2,7)                                                    
       dimension v(255)
       dimension bbrack(3,2024:last),zbrmin(2024:last)                           
@@ -1091,9 +1104,18 @@ c nlaw restored the business income that option 49 left out of c(2).
             v(17)=0d0
             v(216)=0d0
          endif
-         call splitagi(c(2),0d0,0d0,v,c,agih,agiw)
-         agih=agih-xa(35)
-         agiw=agiw-xa(36)
+         if(d(101).lt.1990d0) then
+c Federal income can lack part of the pay. D.C. has none of it.
+            v(82)=0d0
+            v(180)=0d0
+            cui=c
+            cui(209:210)=0d0
+            call splitagi(c(2)-c(78),0d0,0d0,v,cui,agih,agiw)
+         else
+            call splitagi(c(2),0d0,0d0,v,c,agih,agiw)
+            agih=agih-xa(35)
+            agiw=agiw-xa(36)
+         endif
          if(d(205).ge.62.and.d(206).lt.62) agih=agih-c(79)
          if(d(206).ge.62.and.d(205).lt.62) agiw=agiw-c(79)
          if(d(205).ge.62.and.d(206).ge.62) then 

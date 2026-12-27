@@ -192,14 +192,12 @@ c for 2012 or earlier. The 0.9% began in 2013, so none is in it.
          if(law.eq.2013) paytax=paytax
      &      -max(0d0,c(180)-addmedtax(d,wage1+wage2))
       endif
-      if(law.le.1982) then
-        xitded = d(56)+alint+c(23)+d(61)
-     &  +max(0.0d0,d(63)-.02*ag)+d(66)
-      else
+c In federal 1982-86 c(23) can be just the nonitemizer amount.
+c Use the household's gifts on every trial, even with option 79.
 c Rule 810-3-15-.17 uses Alabama AGI for each federal limit.
 c divexc restores d(12) even when option 49 omitted it federally.
-        gift=c(23)
-        if(law.ge.2013.and.law.le.2025) then
+      gift=c(23)
+      if(in(int(d(101)),1982,1986).or.in(law,2013,2025)) then
            giftagi=ag
            if(d(12).ne.0d0) giftagi=max(0d0,agi-.001d0)
            call stategifts(d,cash,asset)
@@ -213,15 +211,14 @@ c Cash up to 50% through 2017, gifts and property 30% within it.
               call giftlimit(giftagi,cash,asset,pc1,pc2)
            endif
            gift=cash+asset
-        endif
+      endif
+      if(law.le.1982) then
+        xitded = d(56)+alint+gift+d(61)
+     &  +max(0.0d0,d(63)-.02*ag)+d(66)
+      else
         xitded = d(56)+alint+gift+max(0.0d0,d(61)-.1*ag)
      &  +max(0.0d0,d(63)-.02*ag)+d(66)
       endif
-c In 1982-86 law79 replaces c(23) with the nonitemizer allowance.
-c For 2013-25 gift already holds the whole gift.
-      if(d(254).eq.1.and.in(int(d(101)),1982,1986).and.
-     &   .not.in(law,2013,2025))
-     &   xitded=xitded+giftded(d,c)-c(23)
       if(law.le.1991) then
          xitded=xitded+max(0.0d0,max(0.0d0,d(48)-.01*ag)+
      &       d(49)+min(150.0d0,d(47))-.03*ag)
@@ -238,10 +235,7 @@ c tax is separate and state income tax uses none of the cap.
          xitded=xitded+d(51)+d(54)+paytax
       else
 c Act 1979-618 raised the limit from 15 to 20 percent.
-c Replace the federal amount, including the full gift restored
-c above when option 79 pairs these years with 1982-86.
-         gift=c(23)
-         if(d(254).eq.1) gift=giftded(d,c)
+c Replace the gift counted above.
          if(law.ge.1979) then
             call stategifts(d,cash,asset)
             xitded=xitded-gift+min(cash+asset,.20d0*ag)

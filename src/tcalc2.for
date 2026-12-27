@@ -70,8 +70,6 @@ c A one-cent wage bump magnifies tax differences by 10,000.
       common/saltfix/nofix
       logical mecare,lastitem,mecared,forced
       common/meelect/xfull,xneed,melect,forced
-      common/mtrstep/fdiff,mtr
-      common/meelect0/melect0(2)
       logical fixed,settled,schr,meschedr,isexe,agevars,depvars,ispuf,
      &        waspuf
       nytry=.false.
@@ -112,9 +110,6 @@ c repeats the cheaper of passes 20 and 21.
       melect=0
       if(mecare.and.d(4).ge.-1d0) 
      &   call mechoice(d,lawyr,lawst)
-      ktrial=1
-      if(d(4).eq.-1d0) ktrial=2
-      if(fdiff.eq.0d0) melect0(ktrial)=melect
       if(melect.eq.2) d(4)=-2d0
       stdded=-1d30
       twoago=0d0
@@ -201,10 +196,6 @@ c them after the last pass.
                 c(208)=0d0
              endif
              sales=c(208)
-c If only the marginal step makes state tax decide, its fraction of
-c a cent would show in the federal rate. The payment is in cents.
-             if(mecare.and.fdiff.ne.0d0.and.melect.eq.1.and.
-     &          melect0(ktrial).eq.2) d(50)=anint(1d2*d(50)+1d-6)/1d2
           endif
         endif
 c Federal tax uses the preceding pass's state deduction. Require an

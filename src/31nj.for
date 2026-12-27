@@ -30,6 +30,21 @@ c toward the cent selected by the form, after all calculations.
       end
       end
 
+c P.L. 2011, c.60, Schedule NJ-BUS-2. Regular income minus
+c nonnegative net income equals the lesser of the profits and the
+c losses of all categories. otherprop can be rent, a category, or
+c income that isn't business income, and the input doesn't say. A
+c category can only raise the deduction, so without it the deduction
+c is never too large. No prior losses supplied.
+      double precision function busloss(law,biz,scorp)
+      implicit double precision(a-h,o-z)
+      busloss=0d0
+      if(law.lt.2012) return
+      profit=max(0d0,biz)+max(0d0,scorp)
+      deficit=max(0d0,-biz)+max(0d0,-scorp)
+      busloss=min(profit,deficit)*(min(5,law-2011)/10d0)
+      end
+
       logical function njsepnotax(law,agi)
       implicit double precision(a-h,o-z)
 c N.J.S.A. 54A:2-4(c). Separate limits apply through 1993,
@@ -343,7 +358,15 @@ c Itemized deductions
 
 c Taxable Income with no property tax deduction
 
-      taxic=agi-exemp-edical
+      abld=busloss(law,d17,scorp)
+c From 2026 the share falls above $500,000 of gross income (P.L.
+c 2026, c.22). Projected years keep the older result there.
+      njyear=int(d(101))+int(extnd(79))
+      if(njyear.gt.2025) then
+         if(int(extnd(21)).gt.1) njyear=int(extnd(21))
+         if(agip*xndxa(njyear)/xndxa(2025).gt.5d5) abld=0d0
+      endif
+      taxic=agi-exemp-edical-abld
       taxic=max(taxic,0d0)
       taxinc=taxic
 
@@ -390,7 +413,12 @@ c d(3) also retains separate status for legacy input 66.
       separate=sep.eq.2.or.d(3).eq.2d0
 c Taxable income, line 42, to look up in the credits' bands
       y=taxinc
-      if(whole) y=form-wdollar(exemp+edical,d)-wdollar(taxic-taxinc,d)
+c Whole dollars: round each category, then the share of the loss.
+      abldw=0d0
+      if(whole.and.abld.gt.0d0) abldw=wdollar(busloss(law,
+     &   wdollar(d17,d),wdollar(scorp,d)),d)
+      if(whole) y=form-wdollar(exemp+edical,d)-abldw
+     &                 -wdollar(taxic-taxinc,d)
       chcr=0d0
       if(.not.separate) then
          band=bandtop(taxinc,y,

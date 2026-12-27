@@ -1,0 +1,12 @@
+taxsimid,year,state,mstat,page,sage,depx,age1,pwages,swages,childcare,mortgage,ltcg,idtl,mtr,opt1,opt1v
+# 1985: 1% of (4840.30 - 2000 - 2390.01) less 15% of
+# $30 leaves .0029, or zero cents. Only 2390.01 beats 2390.
+# Deduct .01 at 11% either way. Maine falls from 6.90 to zero.
+3,1985,20,1,40,0,1,4,4840.30,0,100,2390,0,2,56,0,0
+6,1985,20,1,40,0,1,4,4840.30,0,100,2390.01,0,2,56,52,-0.01
+# 1980: 40 + 2% of (7040.18 - 4000) - 15% of 8 = 99.6036.
+# 3300.41 + 99.60 = 3400.01. One cent less ends itemizing.
+# Deduct .01 at 18% either way. Maine jumps between 99.60 and
+# 124.98, so both state rates hit the reporting floor of -99.
+4,1980,20,2,40,40,1,4,10082.44,3258.15,40,3300.41,0,2,56,52,-0.01
+5,1980,20,2,40,40,1,4,10082.44,3258.15,40,3300.40,0,2,56,0,0

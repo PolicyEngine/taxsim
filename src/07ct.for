@@ -119,8 +119,9 @@ c whole dollars adds to Connecticut AGI. Social Security and pension
 c lines cancel where Connecticut subtracts them in full. Transfers
 c are on neither return. fedadd is the federal part. other is what
 c more it would be if otherprop held dividends, on one line with d(12).
+c fedlow is fedadd by the worksheet in whole dollars alone.
       double precision function ctlines(d,c,ssb,pension,law,mill,
-     &   fedadd,other)
+     &   fedadd,fedlow,other)
       implicit double precision(a-h,o-z)
       double precision mill,lineup,seline,most
       common /psubr/ dummy(13),extnd(0:100)
@@ -164,6 +165,7 @@ c near a limit keeps what it had if either one reaches it.
       fedadd=ctlines+lineup(e(20))+lineup(e(72))
       bens=anint(100d0*c(79))/100d0
       bens=bens+lineup(bens)
+      benlow=0d0
       gross=max(0d0,e(91))
       gross=gross+lineup(gross)
       over=0d0
@@ -178,8 +180,10 @@ c near a limit keeps what it had if either one reaches it.
          part=min(half,part+lineup(part))
          rest=.85d0*max(0d0,over-wide)
          most=.85d0*gross
-         bens=max(bens,min(part+rest+lineup(rest),most+lineup(most)))
+         benlow=min(part+rest+lineup(rest),most+lineup(most))
+         bens=max(bens,benlow)
       endif
+      fedlow=fedadd+benlow-c(79)
       fedadd=fedadd+bens-c(79)
 c Connecticut then taxes a quarter of the benefits or of that excess.
       if(ssb.ne.c(79)) then
@@ -453,7 +457,7 @@ c Personal Exemption Phaseout starts at twice max exemption
          excpe=agi-spo-.02
       endif
       row=max(0d0,excpe/1000d0)
-      forms=ctlines(d,c,ff,pended,law,mill,fedadd,other)
+      forms=ctlines(d,c,ff,pended,law,mill,fedadd,fedlow,other)
 c Where line 1 in whole dollars reaches the limit for pensions or for
 c benefits, the form takes off less than the smooth line above does.
 c The tax is too low already then, so the half step below stays.
@@ -479,6 +483,12 @@ c keeps the smooth line too.
 c otherprop can also decide whether the pension comes off in full.
       if(d(20)+d(72)+d(91).gt.0d0) unsure=unsure.or.
      &   (fedln.ge.thresa(mst2).neqv.fedln+other.ge.thresa(mst2))
+c So can the cents of taxable benefits, where the form in whole
+c dollars is still below the limit.
+      fedln0=c(2)-mill+fedlow+.01d0
+      if(d(91).gt.0d0) unsure=unsure.or.
+     &   (fedln.ge.thresa(mst2).neqv.fedln0.ge.thresa(mst2)).or.
+     &   (fedln.ge.thres.neqv.fedln0.ge.thres)
       later=int(d(101))+int(extnd(79)).gt.law
       full=top.ge.0d0.and.extra.lt..005d0.and.
      &   .not.unsure.and..not.later

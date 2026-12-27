@@ -146,7 +146,10 @@ c in whole dollars.
       do k=1,9
          ctlines=ctlines+lineup(e(item(k)))
       enddo
-      if(i.ne.17) ctlines=ctlines+lineup(d(17)-d(216))+lineup(d(216))
+c Take the roundoff out of the difference: half a dollar rounds up.
+      p1=anint(1d6*(d(17)-d(216)))/1d6
+      p2=d(216)
+      if(i.ne.17) ctlines=ctlines+lineup(p1)+lineup(p2)
       if(e(68)+e(70).gt.-3000d0)
      &   ctlines=ctlines+lineup(e(68))+lineup(e(70))
       ctlines=ctlines+lineup(e(79))
@@ -154,8 +157,6 @@ c in whole dollars.
       if(e(12).gt.0d0.and.e(79).gt.0d0) other=lineup(e(12)+e(79))
      &   -lineup(e(12))-lineup(e(79))
       if(extnd(87).le.0d0) then
-         p1=d(17)-d(216)
-         p2=d(216)
          if(i.eq.17) p1=0d0
          if(i.eq.17) p2=0d0
          ctlines=ctlines-seline(law,c(209),d(85),p1,
@@ -243,8 +244,12 @@ c setax applied it to the cents. Wages take up the base first.
          return
       endif
       if(setax.le.0d0) return
+c Close to the wage base only the rounded lines tell if it binds.
       oasdi=setax-.029d0*gross
-      if(oasdi.lt..124d0*gross-1d-6) then
+      room=max(0d0,ssmax(law)-up(wage))
+      if(abs(gross-max(0d0,ssmax(law)-wage)).le.2d0) then
+         oasdi=.124d0*min(earn,room)
+      elseif(oasdi.lt..124d0*gross-1d-6) then
          oasdi=oasdi-.124d0*lineup(max(0d0,wage))
       else
          oasdi=.124d0*earn

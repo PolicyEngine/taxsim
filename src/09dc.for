@@ -770,6 +770,7 @@ c added is what D.C. adds to federal income.
       double precision elc(3),limit,d(255),c(255)
       double precision deduc,fullit,added,factor,divoff,xndxa
       double precision wdollar,cleanfagi,fagi,ss,agi,used,low,basic,own
+      double precision start
       integer mstsurv
 c Option 49, PUF, or <=1986/2001-02 federal law already stripped .001.
       factor=1d0
@@ -799,10 +800,13 @@ c own is the deduction at the income without the loss added back.
       if(fullit.gt.0d0) then
          sep=1
          if(int(d(2)).eq.3.or.int(d(2)).eq.6) sep=2
+c The 5% starts at $200,000 in dollars of 2026 as well.
+         start=divoff
+         if(lawf.eq.2026) start=start+200000d0/sep*(1d0-1d0/factor)
          used=fullit
-         call dcitemlim(d,c,agi+divoff,sep,used,i49)
+         call dcitemlim(d,c,agi+start,sep,used,i49)
          own=fullit
-         call dcitemlim(d,c,agi-wdollar(added,d)+divoff,sep,own,i49)
+         call dcitemlim(d,c,agi-wdollar(added,d)+start,sep,own,i49)
       endif
       limit=elc(2)
       low=limit

@@ -734,7 +734,10 @@ c 14, which leaves interest out of the federal return, stay with the
 c state year's.
       iexyr=int(d(101))
       if(int(extnd(49)).eq.14) iexyr=law
-      if(law.le.1986) agi = agi+.5*max(c(36)-10000.*txp,0.0d0)             
+c Article 81 sec. 280B counts people, not personal exemptions.
+      people=txp
+      if(in(law,1982,1986).and.d(105).gt.0d0) people=1d0
+      if(law.le.1986) agi=agi+.5d0*max(c(36)-10000d0*people,0d0)
      &                         +divexc(d,c,iexyr)
       if(law.eq.1980)agi = agi-twn(d(14),0.0d0,200.*d(7))                 
       if(law.ge.1980.and.law.le.1986)agi=agi-min(c(25),50*d(7))         

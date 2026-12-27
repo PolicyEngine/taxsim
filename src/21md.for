@@ -477,20 +477,40 @@ c Could itemizing raise the federal minimum tax of 1977-82? Interest,
 c gifts and other items above 60 percent of income were a preference.
 c With no regular tax, income is low and they reach the minimum tax
 c only beside capital gains. Leave out what mtr adds, so a return
-c and its marginal pass agree. Amounts are in the state year's dollars.
-      logical function mdpref(d)
+c and its marginal pass agree. A large step (option 52) stays in if
+c it can bring the minimum tax beside itemized deductions. Of these,
+c 60 to 100 percent of income count. The first $10,000 of preferences
+c are free, and from 1979 the first $20,000 of income after the
+c deductions with 60 percent of gains, half on a separate return.
+c Taxes don't count among the 60 to 100 percent then (Form 6251).
+c From 1979 the other preferences have a tax of their own, the same
+c with either deduction. Amounts are in the state year's dollars.
+      logical function mdpref(d,c)
       implicit double precision(a-h,o-z)
-      dimension d(255)
+      logical mintax
+      dimension d(255),c(255)
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       common/mtrstep/fdiff,mtr
       flate=stflate(d)
+      iyear=int(d(101))
       gains=d(70)
-      if(mtr.eq.70) gains=gains-fdiff/flate
-      if(int(extnd(49)).eq.70) gains=0d0
       prefs=max(0d0,d(81))+max(0d0,d(164))
-      if(mtr.eq.81.or.mtr.eq.164) prefs=prefs-fdiff/flate
-      mdpref=int(d(101)).le.1982.and.(gains.gt..005d0/flate.or.
+      free=1d4/flate
+      if(d(2).eq.3d0.or.d(2).eq.6d0) free=free/2
+      if(iyear.le.1978) then
+         extra=max(0d0,min(c(30),max(0d0,c(2)))-.6d0*max(0d0,c(2)))
+         mintax=.5d0*gains+prefs+extra.gt.free
+      else
+         taxes=d(50)+d(51)+d(52)+d(54)+d(55)
+         extra=max(0d0,c(30)-taxes-.6d0*max(0d0,c(2)-taxes))
+         mintax=c(2)-c(30)-c(83)+.6d0*gains+extra.gt.2*free
+      endif
+      if(mtr.eq.70.and..not.mintax) gains=gains-fdiff/flate
+      if((mtr.eq.81.or.mtr.eq.164).and.
+     &   (iyear.ge.1979.or..not.mintax)) prefs=prefs-fdiff/flate
+      if(int(extnd(49)).eq.70) gains=0d0
+      mdpref=iyear.le.1982.and.(gains.gt..005d0/flate.or.
      &   prefs.gt.1d-6)
       end
 
@@ -865,11 +885,12 @@ c input doesn't have.
      &   .and.c(26).eq.0d0.and.c(29).eq.0d0.and.over
      &   .and.int(extnd(51)).ne.1.and.int(extnd(49)).ne.50
      &   .and.(d(105).eq.0d0.or.d(101).ge.1982d0)
-     &   .and..not.mdpref(d).and.other.gt.stded) then
+     &   .and..not.mdpref(d,c).and.other.gt.stded) then
          xitded=other
          deduc=other
-c Near zero leave out the .001 that the CSV driver adds to
-c dividends, so it isn't taxed by itself. With option 49 at 12 the
+c Leave out the .001 that the CSV driver adds to dividends. With
+c almost no income left it would show in the rate. With option 49 at
+c 12 the
 c federal return has none, but the exclusion added back above does.
          dmill=eicdiv()/stflate(d)
          if(int(extnd(49)).eq.12.and..not.ispuf) then
@@ -878,7 +899,6 @@ c federal return has none, but the exclusion added back above does.
             clean(12)=d(12)-.001d0/flate
             dmill=divexc(d,c,iexyr)-divexc(clean,c,iexyr)
          endif
-         if(agi-deduc-exemp.gt.50d0*dmill) dmill=0d0
       endif
       taxinc = max(0.0d0,agi-deduc-exemp-dmill)
 c Tax calculation

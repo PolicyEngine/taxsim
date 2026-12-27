@@ -186,13 +186,15 @@ c below is what a loss took the 5% income of Form 1 under zero. Then
 c only dividends, gains, benefits and transfers are left.
 c Form 1 rounds its own lines first. If that and rounding the total
 c fall on different sides of the limit, the older test stays, on the
-c older income, was, and the marginal run follows the first run.
+c older income, was. The marginal run then follows the first run,
+c unless only the added cent brings the two apart and the older
+c test ends the credit there too.
       implicit double precision(a-h,o-z)
       double precision macbinc
       dimension d(255)
       integer item(18)
       logical within,unsure
-      logical, save :: within0=.false.,unsure0=.false.
+      logical, save :: within0=.false.,unsure0=.false.,was0=.false.
       common/data51/d51
       common/mtrstep/fdiff,mtr
       common /psubr/ dummy(13),extnd(0:100)
@@ -208,6 +210,8 @@ c older income, was, and the marginal run follows the first run.
       do i=1,18
          if(below.lt.0d0.and.item(i).ne.41.and.item(i).ne.91.and.
      &      item(i).ne.68.and.item(i).ne.70) cycle
+c What option 49 leaves out of federal income isn't on a line.
+         if(item(i).eq.int(extnd(49))) cycle
          x=d(item(i))
          if(item(i).eq.17) x=x-d(216)
 c A capital loss adds nothing to total income.
@@ -223,7 +227,8 @@ c Half a dollar rounds up, for a loss too.
       if(fdiff.eq.0d0) then
          within0=within
          unsure0=unsure
-      elseif(unsure.or.unsure0) then
+         was0=was.le.top
+      elseif(unsure0.or.(unsure.and..not.was0)) then
          within=within0
       endif
       if(.not.within) return

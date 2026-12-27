@@ -492,14 +492,14 @@ c Option 49 at 216 leaves the spouse's profit in income.
            if(i49.ne.214) busspo=busspo+d(214)
            if(i49.ne.215) busspo=busspo+d(215)
 c Active S corporation income counts too. The input doesn't say
-c which spouse has it, so take the one with room under the limit.
+c which spouse has it, so take the one for whom it deducts more.
            scorp=0d0
            if(i49.ne.213) scorp=d(213)
            if(int(d(2)).eq.2) then
-              adjbus=min(5d4,max(0d0,busown))+min(5d4,max(0d0,busspo))
-              adjbus=min(1d5,adjbus+max(0d0,scorp))
-              if(scorp.lt.0d0) adjbus=min(adjbus,
-     &           max(0d0,busown+busspo+scorp))
+              adjbus=max(min(5d4,max(0d0,busown+scorp))
+     &           +min(5d4,max(0d0,busspo)),
+     &           min(5d4,max(0d0,busown))
+     &           +min(5d4,max(0d0,busspo+scorp)))
            else
               adjbus=min(5d4,max(0d0,busown+busspo+scorp))
            endif

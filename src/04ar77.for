@@ -1584,10 +1584,12 @@ c return without the cent of the marginal run.
       implicit none
       double precision d(255),total,tabend,fdiff,step,wages,x,room,own
       double precision stflate,busi,armill
-      integer mtr,i,item(18)
+      integer mtr,i,item(27),iomit
+      logical moved
       common/mtrstep/fdiff,mtr
+      common/aromit/iomit
       data item/12,14,17,20,21,41,68,70,72,79,82,91,
-     &  211,212,213,214,215,216/
+     &  211,212,213,214,215,216,19,23,24,73,74,75,76,77,78/
       aidends=.false.
       if(d(41).le.0d0) return
       step=fdiff/stflate(d)
@@ -1595,19 +1597,20 @@ c return without the cent of the marginal run.
       room=0d0
       busi=0d0
       wages=d(85)+d(86)
-c An item of exactly 0 has no cent of mtr: option 49 took it out.
-      if((mtr.eq.11.and.wages.ne.0d0).or.(mtr.eq.85.and.
-     &   d(85).ne.0d0).or.(mtr.eq.86.and.d(86).ne.0d0)) then
+c An item that option 49 takes out has no cent of mtr.
+      moved=mtr.ne.iomit
+      if((mtr.eq.11.or.mtr.eq.85.or.mtr.eq.86).and.moved.and.
+     &   iomit.ne.11) then
          wages=wages-step
          own=own-step
       endif
 c Entries can have fractions of a cent, and several of them can add
 c up to a cent. So any entry that isn't in whole dollars gives room.
       if(abs(wages-anint(wages)).gt.1d-6) room=.5d0
-      do i=1,18
+      do i=1,27
          x=d(item(i))
          if(item(i).eq.12) x=x-armill(d)
-         if(item(i).eq.mtr.and.x.ne.0d0) then
+         if(item(i).eq.mtr.and.moved) then
             x=x-step
 c A loss of over 3000 on sales isn't in the total.
             if(.not.((mtr.eq.68.or.mtr.eq.70).and.
@@ -1615,7 +1618,7 @@ c A loss of over 3000 on sales isn't in the total.
          endif
          if(abs(x-anint(x)).gt.1d-6) room=room+.5d0
          if(item(i).eq.17.or.(item(i).ge.211.and.item(i).ne.213.and.
-     &      item(i).ne.216)) busi=busi+abs(x)
+     &      item(i).le.215)) busi=busi+abs(x)
       enddo
 c Schedule SE rounds its own lines, and half of the tax comes off.
       if(busi.gt..004d0) room=room+1.5d0

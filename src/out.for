@@ -72,6 +72,15 @@ c keep space in comp date to protect it from m4
       ficaout=paydisplay(fica,d(175))
       basefica=paydisplay(d(75),d(175))
       tfica=paydisplay(d(190),d(175))
+c With the credit for the elderly (15% of half dollars) the tax
+c often ends on half a cent. Round that up for display. Rates use the
+c exact tax.
+      fout=fold
+      sout=sold
+      if(d(55).gt.0d0) then
+         if(fold.gt.0d0) fout=rndup(fold)
+         if(sold.gt.0d0) sout=rndup(sold)
+      endif
       lawyr = int(data(101))
 c taxsim restores household income after the Montana calculation.
       if(data(6).eq.27.and.lawyr+int(extnd(79)).ge.2024
@@ -93,7 +102,7 @@ c taxsim restores household income after the Montana calculation.
              write(*,"(a)") lab1//trim(cdate)
          endif
          write(line,213) x1(1:lenx1),lawyr,int(data(6)),
-     &     fold,sold,ficaout,frate,srate,ficar,tfica,
+     &     fout,sout,ficaout,frate,srate,ficar,tfica,
      &     '0'
          call putlin(line,1024)
       elseif(idtl.eq.2.or.idtl.eq.4) then
@@ -102,7 +111,7 @@ c State detail from t, the base pass; s holds the marginal-rate pass
            write(*,"(a)")trim(lab1//lab2)//trim(adjustl(cdate(1:80)))
          endif
          write(line,200) 
-     &   x1,int(data(101)),int(data(6)),fold,sold,
+     &   x1,int(data(101)),int(data(6)),fout,sout,
      &   ficaout,frate,srate,ficar,tfica,
      1   d(  2), d( 78), d( 79), d( 3),
      &   d( 83), d( 39), d( 34), d( 24), d( 29), 

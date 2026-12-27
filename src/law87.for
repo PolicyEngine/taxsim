@@ -1635,8 +1635,9 @@ c Leave shared counts and option 49 count probes alone.
             if(any(d(243:252).ge.19d0.and.d(243:252).lt.25d0
      &         .and.d(243:252)+15d0.le.filerage)) nfedeic=1
          endif
-c Input 66 can reach this point as a head of household.
-         if(d(3).eq.2d0) nfedeic=0
+c Input 66 can reach this point as a head of household. Option 49
+c at 3 clears the mark d(3), not the entry x(4).
+         if(d(3).eq.2d0.or.x(4).eq.66d0) nfedeic=0
       endif
       oldkids=.false.
       if(lawyr.ge.2009.and.lawst.eq.2009.and.agevars.and.

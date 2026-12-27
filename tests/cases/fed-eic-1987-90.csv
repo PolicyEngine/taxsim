@@ -21,7 +21,7 @@ taxsimid,year,state,mstat,page,sage,depx,age1,age2,pwages,idtl,opt1,opt1v
 14,1990,0,8,45,0,1,20,0,9000,2,0,0
 15,1990,0,66,45,0,1,20,0,9000,2,0,0
 16,1990,0,66,45,0,1,10,0,9000,2,0,0
-# No extension outside 1987-90 or when probing child counts.
+# 17: 1986 has the same rule, 550 - 2500 x 11/90 = 244.44. 18: none from 1991. 19-21: none when option 49 takes out the count.
 17,1986,0,1,45,0,1,20,0,9000,2,0,0
 18,1991,0,1,45,0,1,20,0,9000,2,0,0
 19,1990,0,1,45,0,1,20,0,9000,2,49,225
@@ -32,3 +32,6 @@ taxsimid,year,state,mstat,page,sage,depx,age1,age2,pwages,idtl,opt1,opt1v
 22,1990,46,1,45,0,1,20,0,18683.60,2,0,0
 # Childless filer age ceiling does not apply. Same $700 as row 6.
 23,1990,0,3,66,0,1,20,0,5000,2,88,1
+# Status 66 is a separate return, also when option 49 at 3 clears TAXSIM's own mark for it.
+24,1990,0,66,45,0,1,20,0,9000,2,49,3
+25,1987,0,66,45,0,1,10,0,9000,2,49,3

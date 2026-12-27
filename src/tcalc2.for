@@ -11,6 +11,43 @@ c what mtr adds, so that a return and its marginal pass agree.
      &   lawyr.ge.1977.and.lawyr.le.1986
       end
 
+c Can a payment of state tax in whole cents lift Schedule A over
+c what it has to pass, and also be the tax that it leads to? That
+c tax rises by less than two cents with each dollar paid, so the
+c smallest payment that lifts it decides. melect 1 itemizes, 2 takes
+c the standard deduction, and 0 leaves it to the test in law79.
+      subroutine mechoice(d,lawyr,lawst)
+      implicit double precision(a-h,o-z)
+      dimension d(255),fed(255)
+      common/calc/st(25)
+      common/newshr/c(255)
+      common/meelect/xfull,xneed,melect,forced
+      logical forced
+      melect=0
+      sales=0d0
+      d(50)=0d0
+      call nlaw_salt(d,lawyr,sales)
+c Who has to itemize without any state tax stays with that test.
+      if(forced) return
+      own=xfull
+      room=xneed-anint(1d2*own+1d-6)/1d2
+      if(room.lt.-1d-6) return
+      pay=(aint(1d2*room+1d-6)+1d0)/1d2
+      melect=1
+      d(50)=pay
+      call nlaw_salt(d,lawyr,sales)
+      up=xfull-own
+      c(74)=0d0
+      st=0d0
+      fed=c
+      call statax(d,lawst,fed)
+      tax=max(fed(74)+max(0d0,st(14)),saletx(d,lawst))
+      d(50)=0d0
+c Option 49 can keep the state tax out of Schedule A.
+      if(up.lt..5d0*pay.or.
+     &   anint(1d2*tax+1d-6).lt.anint(1d2*pay)) melect=2
+      end
+
       subroutine tcalc2(d,lawyr,paid)
       implicit double precision(a-h,o-z)
       common/calc/st(25)
@@ -26,10 +63,8 @@ c what mtr adds, so that a return and its marginal pass agree.
 c A one-cent wage bump magnifies tax differences by 10,000.
       double precision, parameter :: warntol=1.d-8
       logical mncyc,again
-      logical mecare,lastitem,mecared,meitem,forced
-      common/meelect/meitem,forced
-      common/mtrstep/fdiff,mtr
-      integer, save :: keptel(3)=0
+      logical mecare,lastitem,mecared,forced
+      common/meelect/xfull,xneed,melect,forced
       logical fixed,settled,schr,meschedr,isexe,agevars,depvars,ispuf,
      &        waspuf
       d(50)=0.
@@ -50,15 +85,10 @@ c brings Schedule A back. Keep the cheaper side of that cycle.
       mecare=.not.fixed.and.mecared(d,lawyr)
       election=d(4)
       lastitem=.false.
-c The marginal pass keeps the deduction of the return itself in the
-c same trial if that was itemized (keptel 2) and the step isn't down.
-c Otherwise, and for a step in dollars (option 52), it chooses again.
-c So does a filer who has to itemize, whom that cent can release.
-      ktrial=min(3,max(1,1-int(d(4))))
-      meitem=.false.
-      if(mecare.and.fdiff.ne.0d0.and.abs(fdiff).le..011d0) then
-         meitem=keptel(ktrial).eq.2.and.fdiff.gt.0d0
-      endif
+      melect=0
+      if(mecare.and.d(4).ge.-1d0) 
+     &   call mechoice(d,lawyr,lawst)
+      if(melect.eq.2) d(4)=-2d0
       stdded=-1d30
       twoago=0d0
 c The CSV driver adds .001 to dividends. Run the Maine Schedule R
@@ -164,12 +194,8 @@ c election for the remaining passes.
 10    continue
       if(mecare) then
          d(4)=election
-         if(fdiff.eq.0d0) then
-            keptel(ktrial)=0
-            if(c(26).gt.0d0.and..not.forced) keptel(ktrial)=2
-         endif
       endif
-      meitem=.false.
+      melect=0
 c Both candidates and the marginal rate runs share a record number.
       if(.not.fixed.and..not.settled.and.nrec.ne.lastwarn) then
         write(0,100) iters,nrec,d(100),lawyr,int(d(6))

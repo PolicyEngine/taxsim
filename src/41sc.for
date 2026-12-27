@@ -101,7 +101,8 @@ c xmp and earmax need updating for 2024
      & xmp(2018:last), child6(2003:2022)                                                           
       dimension pnsion(1977:last),pns65(1993:last),char(1977:1984)              
       double precision irales,keoles                                            
-      logical roundsc,overcent
+      logical roundsc,overcent,rows
+      dimension phase1(2013:2017),phasej(2013:2017),phaseh(2013:2017)
       integer sep                               
 c Worksheet for South Carolina Dependent Exemption                                
       data xmp /4110.d0,4190.d0,4260.d0,4300.d0,4430.d0,
@@ -201,6 +202,9 @@ c gives the rounded percentages for 2018-23. See also sctax22.
       data aif/7*1.0d0,1.009d0,6*1.0d0,5*1.111d0,1.125d0,1.14d0,                
      &         3*1.155d0/                                                       
       data gas/3*78.0d0,91.0d0,101.0d0/                                         
+      data phase1/250000d0,254200d0,258250d0,259400d0,261500d0/
+      data phasej/300000d0,305050d0,309900d0,311300d0,313800d0/
+      data phaseh/275000d0,279650d0,284050d0,285350d0,287650d0/
       data exs/2400.0d0,2550.0d0/                                               
       data exj/3550.0d0,3700.0d0/                                               
 c                                                                               
@@ -402,10 +406,13 @@ c code of 1987-90 adopted federal law from before they began.
            adjust =  max(0.0d0,xl4 - xl7)
 c Section 12-6-50(17) also applies without Schedule A. It names
 c joint returns, surviving spouses, heads and the unmarried, but
-c not separate filers.
+c not separate filers. The amounts are the state year's, from the
+c SC1040 instructions, also with an earlier federal year.
         elseif(in(law,2013,2017).and.in(ify,1991,2017)
      &         .and.sep.eq.1.and.extnd(14).ne.1d0.and.c(39).gt.0d0) then
-           xl4=filing(mst,250000.,300000.,275000.,0.)
+           xl4=phase1(law)
+           if(mst.eq.4.or.mst.eq.7) xl4=phaseh(law)
+           if(mst.eq.2.or.mstsurv(mst).eq.5) xl4=phasej(law)
            if(overcent(cleanfagi(d,c),xl4)) then
 c Option 85 can remove exemptions before the federal phaseout.
               adjust=c(39)
@@ -462,6 +469,17 @@ c With the child deduction each SC1040 line is rounded by itself.
               taxinc=wcent(base,d)
            endif
         endif
+c Option 88 with the child deduction: the tax tables take one tax,
+c in whole dollars, for each $50 of taxable income under $7,000 and
+c for each $100 up to $100,000, at its middle (tables of 2013-16).
+        shown=taxinc
+        rows=roundsc.and.int(extnd(88)).gt.0.and.exemp.gt.0d0.and.
+     &     in(law,1994,2017)
+        if(rows.and.taxinc.gt.0d0.and.taxinc.lt.100000d0) then
+           width=100d0
+           if(taxinc.lt.7000d0) width=50d0
+           taxinc=width*(aint(taxinc/width)+.5d0)
+        endif
         if(law.eq.1985.or.law.eq.1986) then                                     
           if(mst.eq.1) then                                                     
            taxinc = max(0.0d0,taxinc - exs(law))                                
@@ -486,6 +504,10 @@ c With the child deduction each SC1040 line is rounded by itself.
         else if(law.ge.2022) then                                               
            call tminus(tab22(1,1,law),3,taxinc,statax,rt)
         endif        
+        if(rows) then
+           taxinc=shown
+           statax=anint(rndup(statax))
+        endif
 c Nudge only half-cent ties to avoid changing the federal trial.
         if(roundsc) then
            half=(aint(statax*100d0)+.5d0)/100d0

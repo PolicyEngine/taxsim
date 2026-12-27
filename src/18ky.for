@@ -18,6 +18,7 @@ c adjustment retire just extended as is.
       common/newshr/comnew(255)
       dimension dd(255),cc(255),past(255)
       logical in,uisplit,stepfam,cleanagi,samecode,later,kyui
+      logical replay
       integer poverty(2,2005:2015),band(10)
       dimension gap1(2,11),gap2(2,11),gap3(2,11)                                
       dimension ch(1982:1986,2),ded(1977:last),retire(1995:last,2)
@@ -163,10 +164,14 @@ c Keep the existing year pairs for the child care calculation.
       later=law.le.1986.and.iyr.gt.law.and.iyr.ge.1982
       samecode=law.le.1989.and.(iyr.eq.law.or.later.or.
      &         (law.ge.1987.and.in(iyr,1977,1989)))
+c Replay income separately from the child care year pairs.
+c Before 1977 Law60 uses different gain and loss rules.
+      replay=iyr.ne.law.and.(law.le.1986.or.
+     &       (law.le.1989.and.iyr.lt.1977))
       mst=int(d(2))
       adjint=0d0
       cgloss=0d0
-      if(law.le.1989.and.(law.ge.1987.or..not.samecode)) then
+      if(in(law,1987,1989).and..not.replay) then
 c Kentucky excluded dividends only. Federal 1981 pooled them
 c with interest. Restore the difference before testing losses.
          if(law.ge.1987.and.iyr.eq.1981) then
@@ -181,12 +186,10 @@ c with interest. Restore the difference before testing losses.
 c Former IRC 1211(b). Net first, then count half the remaining
 c long-term loss. Law79's income limit precedes unemployment.
             cgloss=cgnet-.5d0*max(cgnet,min(0d0,gainlt))
-            cap=merge(2000d0,3000d0,law.eq.1977)
+            cap=3000d0
             if(mst.eq.3.or.mst.eq.6) cap=cap/2d0
             cgloss=max(cgloss,-cap)
-c Law60 includes the federal loss in c(65), law79 does not.
             avail=c(65)+adjint
-            if(iyr.lt.1977) avail=avail-c(6)
             if(iyr.ge.1987) avail=cleanfagi(d,c)+c(17)-c(6)
      &         -c(78)-c(79)-min(100d0*max(1d0,d(7)),
      &                          max(0d0,c(4)-eicdiv()))
@@ -206,14 +209,14 @@ c Self-employment tax is already outside c(1).
          fedtax=max(0.0d0,c(1)-c(175)-
      &      max(0.0d0,c(70)-c(28)))
       endif
-c Only the tax deducted belongs to the later federal year. Take
+c Only the tax deducted belongs to the federal year. Take
 c income from Kentucky's year. For 1981 use the 1980 calculation,
 c including its IRA limits. It taxes all interest and excludes
 c $100 of dividends per person instead of pooling the two.
 c The 1981 dividend rule is unverified. See ky-dividend-exclusion.md.
 c Itemized deductions, c(30), and the care credit, c(53), stay
 c with the federal year.
-      if(later) then
+      if(replay) then
          past=d
          if(i49.ge.1.and.i49.le.252) past(i49)=0d0
 c From 2003 d(176) lacks the $.001 that law79 takes off.
@@ -226,6 +229,7 @@ c Use other income in a slot option 49 will keep.
          k=merge(23,19,i49.eq.19)
          past(k)=past(k)+short
          iyr=merge(1980,law,law.eq.1981)
+         if(law.ge.1987) iyr=1985
          call nlaw(past,iyr)
          comnew([30,53,215])=c([30,53,215])
          c=comnew
@@ -246,9 +250,9 @@ c including the special payroll holiday calculation.
       ui=c(78)
 c Kentucky 1982-85 used the federal code of December 31, 1981,
 c before Public Law 97-248, section 611, lowered these limits.
-c For a later federal year c already holds the law79 replay.
+c For a different federal year c already holds the law79 replay.
       kyui=in(law,1982,1985).and.iyr.ge.1982.and.d(82).gt.0d0
-     &     .and.i49.ne.82.and.(later.or.mst.ne.6)
+     &     .and.i49.ne.82.and.(replay.or.mst.ne.6)
       if(kyui) then
          uitop=20000d0
          if(mst.eq.2) uitop=25000d0
@@ -361,7 +365,7 @@ c net long-term gain (former IRC 1202). Federal AGI through 1986
 c already leaves out 50% through 1977 or 60% from 1978.
       cgexc=0d0
       uitax=ui
-      if(law.le.1989.and.c(6).gt.0d0) then
+      if(.not.replay.and.law.le.1989.and.c(6).gt.0d0) then
 c Former IRC 1202 nets short-term losses. NLaw restores
 c inputs omitted federally by option 49.
         gainlt=merge(0d0,d(70),i49.eq.70)
@@ -488,7 +492,8 @@ c 1990, so splitagi must not take it off a spouse's column.
          endif
 c Give each spouse the taxable part of their own unemployment
 c benefits, as the worksheet above does for 2004-13.
-         if((samecode.or.kyui).and.dd(82).gt.0d0) then
+         if((samecode.or.kyui.or.replay).and.
+     &      dd(82).gt.0d0) then
             dd(180)=uitax*(dd(180)/dd(82))
             dd(82)=uitax
          endif

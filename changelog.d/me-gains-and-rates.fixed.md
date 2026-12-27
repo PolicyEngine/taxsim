@@ -1,0 +1,1 @@
+Maine, 1977–86: Small long-term gains could keep filers with no regular federal tax from itemizing in Maine through 1982. In one joint return of 1981 that cost $17. Allow itemizing below the minimum tax threshold and correct marginal rates in either direction when a cent changes a family’s deduction election.

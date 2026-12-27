@@ -38,3 +38,7 @@ taxsimid,year,state,mstat,page,sage,depx,pwages,swages,intrec,pensions,gssi,idtl
 # 24-25: Row 6 with the younger spouse's age missing, or 40, which TAXSIM puts in for a missing age. The joint worksheet stays.
 24,2019,27,2,71,0,0,0,9000,0,24000,14000,2,0,0,0
 25,2019,27,2,71,40,0,0,9000,0,24000,14000,2,0,0,0
+# 26-28: two earners in 1985 and 1986. The federal deduction for them belongs to a joint return only: 1073.00, 3365.76 and 2958.71.
+26,1985,27,2,71,45,0,12000,17200,0,0,10000,2,0,0,0
+27,1986,27,2,45,65,0,28542,27834,0,0,28000,2,0,0,0
+28,1985,27,2,81,49,0,23000,32000,0,0,23200,2,0,0,0

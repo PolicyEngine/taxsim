@@ -314,7 +314,7 @@ c spouse itemizes. The default also tries d(4)=-1.
 c The state tax on Schedule A is in cents. With Maine's care credit
 c a fraction of one could lift it over the zero bracket amount.
       ztest=fullitem
-      if(mecared(d,lawyr)) ztest=anint(100d0*fullitem)/100d0
+      if(mecared(d,lawyr)) ztest=anint(1d2*fullitem+1d-6)/1d2
 c Keep exact ties on the boundary despite roundoff in sums.
 c Only earnings enter the dependent's separate earnings test.
       ztol=64d0*epsilon(1d0)*(zbr+abs(deduc)+abs(char))

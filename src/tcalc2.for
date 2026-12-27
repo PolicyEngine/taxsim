@@ -51,10 +51,11 @@ c brings Schedule A back. Keep the cheaper side of that cycle.
       election=d(4)
       lastitem=.false.
 c The marginal pass keeps the deduction that the return itself ends
-c on in the same trial: keptel 1 is standard, 2 itemized.
+c on in the same trial: keptel 1 is standard, 2 itemized. A step in
+c dollars (option 52) is a change of its own, so it chooses again.
       ktrial=min(3,max(1,1-int(d(4))))
       meitem=.false.
-      if(mecare.and.fdiff.ne.0d0) then
+      if(mecare.and.fdiff.ne.0d0.and.abs(fdiff).le..011d0) then
          if(keptel(ktrial).eq.1) d(4)=-2d0
          meitem=keptel(ktrial).eq.2
       endif

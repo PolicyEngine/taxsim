@@ -1,10 +1,14 @@
-taxsimid,year,state,mstat,page,sage,idtl,depx,age1,age2,age3,age4,pwages,childcare,mortgage,mtr
+taxsimid,year,state,mstat,page,sage,idtl,depx,age1,age2,age3,age4,pwages,childcare,mortgage,mtr,opt1,opt1v
 # 1986, 1-2: the Maine tax of about .01000 on Schedule A makes 2480.00 with the mortgage, not more than the zero bracket amount of 2480 (Form 1040
 # instructions, p. 14). So the standard deduction applies: 1% x 1149.22 - 16% x 23.01 = 7.81, and a cent of wages adds almost nothing.
 # 4: a cent of care costs and no child: 10.74 - 20% x 14.74 = 7.79 with the standard deduction. 5: with a mortgage of 2490 itemizing holds.
 # 6: 1985. One more cent of wages could lift the total over 3540. The marginal rate keeps the deduction of the return itself.
-1,1986,20,1,35,0,2,1,5,0,0,0,4849.22,1000,2479.99,85
-2,1986,20,1,35,0,2,1,5,0,0,0,4849.23,1000,2479.99,85
-4,1986,20,1,66,0,2,0,0,0,0,0,4774,0.01,2479.99,64
-5,1986,20,1,35,0,2,1,5,0,0,0,4849.22,1000,2490,85
-6,1985,20,5,67,0,2,2,1,7,0,0,13672.5,60,3519.9,85
+1,1986,20,1,35,0,2,1,5,0,0,0,4849.22,1000,2479.99,85,0,0
+2,1986,20,1,35,0,2,1,5,0,0,0,4849.23,1000,2479.99,85,0,0
+4,1986,20,1,66,0,2,0,0,0,0,0,4774,0.01,2479.99,64,0,0
+5,1986,20,1,35,0,2,1,5,0,0,0,4849.22,1000,2490,85,0,0
+6,1985,20,5,67,0,2,2,1,7,0,0,13672.5,60,3519.9,85,0,0
+# 7: a step of 1000 of mortgage (option 52) starts itemizing: (565.32 - 681.00) / 1000 = -11.57% and (70.50 - 102.90) / 1000 = -3.24%.
+# 8: 3376.95 + 23.055 is 3400.01 in cents, more than 3400, so the family itemizes: 23.06, less TAXSIM's half cent 23.05.
+7,1985,20,1,35,0,2,1,5,0,0,0,12000,1000,2000,52,52,1000
+8,1982,20,5,24,0,2,1,5,0,0,0,7952.45,60,3376.95,85,0,0

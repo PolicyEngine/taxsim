@@ -1,0 +1,56 @@
+taxsimid,year,state,mstat,page,depx,pwages,mortgage,idtl,opt1,opt1v,mtr,sage,ltcg,otherprop,charcash
+# Former IRC 63(g), Maryland Art. 81 sec. 282. Items 2500 > 2480.
+# 1-2: 2% of wages less 2500 and 800 gives 4.00 and 5.22.
+1,1986,21,1,35,0,3500,2500,2,0,0,85,0,0,0,0
+2,1986,21,1,35,0,3561,2500,2,0,0,85,0,0,0,0
+# 3-7: items of 2474 to 2476 exceed 2480 only with the state tax paid in the year, which the input doesn't have. As before the
+# standard deduction: 3525 - 458.25 - 800 = 2266.75, tax 50 + 10.67. By Article 81, section 281(a-1), 5.00 and 4.98 are right in 6 and 7.
+3,1986,21,1,35,0,3525,2474,2,0,0,85,0,0,0,0
+4,1986,21,1,35,0,3525,2474.99,2,0,0,85,0,0,0,0
+5,1986,21,1,35,0,3525,2475,2,0,0,85,0,0,0,0
+6,1986,21,1,35,0,3525,2475.01,2,0,0,85,0,0,0,0
+7,1986,21,1,35,0,3525,2476,2,0,0,85,0,0,0,0
+# 8-11: federal threshold 2480 + 1080 = 3560. Maryland keeps
+# 2% of wages over 3300 on both sides: 5.18, 5.20, 5.20, 5.20.
+8,1986,21,1,35,0,3559,2500,2,0,0,85,0,0,0,0
+9,1986,21,1,35,0,3559.99,2500,2,0,0,85,0,0,0,0
+10,1986,21,1,35,0,3560,2500,2,0,0,85,0,0,0,0
+11,1986,21,1,35,0,3560.01,2500,2,0,0,85,0,0,0,0
+# 12: 2950 - 2250 - 800 < 0. No tax.
+12,1977,21,1,35,0,2950,2250,2,0,0,85,0,0,0,0
+# 13-14: joint, 5400 - 3500 - 1600 = 5500 - 3600 - 1600 = 300.
+# 2% gives 6.00. Items exceed 3400 and 3540 respectively.
+13,1979,21,2,35,0,5400,3500,2,0,0,85,0,0,0,0
+14,1985,21,2,35,0,5500,3600,2,0,0,85,0,0,0,0
+# 15: federal tax due. Maryland 6700 taxable, 90 + 5% of 3700 = 275.
+15,1986,21,1,35,0,10000,2500,2,0,0,85,0,0,0,0
+# 16-17 preserve main. Omit state tax: 2245 taxable, 50 + 9.80.
+# Claimed in 1981: 3200 - 416 = 2784, 50 + 31.36.
+16,1986,21,1,35,0,3500,2500,2,49,50,85,0,0,0,0
+17,1981,21,8,35,0,3200,2400,2,0,0,85,0,0,0,0
+# 18: forced standard 59.80. 19: form mode gives 4 as in row 1.
+18,1986,21,1,35,0,3500,2500,2,51,1,85,0,0,0,0
+19,1986,21,1,35,0,3500,2500,2,88,1,85,0,0,0,0
+# 20-25: the same around 5.005 of state tax. The standard deduction stays, and nothing jumps.
+20,1986,21,1,35,0,3525.01,2475,2,0,0,85,0,0,0,0
+21,1986,21,1,35,0,3525.25,2475,2,0,0,62,0,0,0,0
+22,1986,21,1,35,0,3525.24,2475,2,0,0,85,0,0,0,0
+23,1986,21,1,35,0,3525.26,2475,2,0,0,85,0,0,0,0
+24,1986,21,1,35,0,3524.25,2475,2,0,0,85,0,0,0,0
+25,1986,21,1,35,0,3526.25,2475,2,0,0,85,0,0,0,0
+# 26-28: through 1982 interest over 60 percent of income was a tax preference. Beside capital gains itemizing raises the federal minimum tax,
+# in 26 from 399.00 to 415.37. The federal return is already done here, so the standard deduction stays, as before. 28: 1983, no such preference.
+26,1980,21,2,35,0,5390,3500,2,0,0,85,35,40000,-16000,0
+27,1979,21,1,35,0,3300,2500,2,0,0,85,0,20000,-8000,0
+28,1983,21,2,35,0,5390,3500,2,0,0,85,35,40000,-16000,0
+# 29: a marginal rate on a tax preference (81) leaves the deductions as they are: 4200 - 2500 - 2400 < 0, no tax, rate 0.
+29,1978,21,1,35,2,4200,2500,2,0,0,81,0,0,0,0
+# 30: 3330 - 2530 - 800 = 0, so another cent of interest saves nothing: rate 0. 31: wages next to the federal threshold of 3560, items under 2480: as before.
+30,1986,21,1,35,0,3330,2430,2,0,0,56,0,0,0,100
+31,1986,21,1,35,0,3559.98,2474.35,2,0,0,85,0,0,0,0
+# 32: items of exactly 2480: the marginal pass keeps the standard deduction of its base run, rate 0 on interest. 33: one cent more, and they count:
+# 2% of (3500 - 2480.01 - 800) = 4.40.
+32,1986,21,1,35,0,3500,2480,2,0,0,56,0,0,0,0
+33,1986,21,1,35,0,3500,2480.01,2,0,0,85,0,0,0,0
+# 34: the same at 2480.01 with a marginal rate on alimony: the pass keeps the itemized deductions of its base run, rate -2.
+34,1986,21,1,35,0,3500,2480.01,2,0,0,62,0,0,0,0

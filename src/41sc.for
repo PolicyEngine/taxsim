@@ -448,7 +448,9 @@ c the form. Round straight from income without the dividend.
            scform=int(extnd(88)).gt.0
 c Keep the losing Schedule A trial smooth below the standard
 c deduction. Otherwise a table step can cycle with that deduction.
+c With option 49 at 50 no state tax is deducted, so nothing cycles.
            if(c(26).gt.0d0.and.tx.eq.0d0.and.c(24).lt.c(177)
+     &        .and.int(extnd(49)).ne.50
      &        .and.int(extnd(51)).ne.2) scform=.false.
            if(scform) roundsc=.true.
         endif
@@ -490,6 +492,9 @@ c $100,000 and the printed subtraction at $100,000 or more.
            call look(tab0721(1,1,law),amount,6,n,statax,
      &               1.d0,0.d0,rt,d)
            if(scform) then
+c Report the bracket of the income itself, not of the midpoint.
+              call look(tab0721(1,1,law),taxinc,6,n,smooth,
+     &                  1.d0,0.d0,rt,d)
               if(taxinc.ge.100000d0)
      &           statax=.07d0*taxinc-scsub(law)
               statax=wdollar(statax,d)

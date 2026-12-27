@@ -28,3 +28,7 @@ taxsimid,year,state,mstat,page,sage,pwages,swages,pui,sui,pensions,intrec,nonpro
 # is missing, so nothing counts. 17: pay left out by the federal year 2020, and a cent of it: the gift can cover it, 0%.
 16,2023,22,1,35,0,38288,0,0,0,0,0,0,55057,69026,79,2,49,79,0,0
 17,2020,22,1,35,0,0,0,0,0,12360,0,0,52448,62473,82,2,79,4,0,0
+# 18: 12,823 of gifts, 10,200 of pay that the federal year left out, and 3,128 that can be alimony or an IRA. The result between the
+# two is the one without the pay and the gift, with its Limited Income Credit. 19: interest from 0, beside property income left out.
+18,2020,22,2,40,40,0,0,0,13730,22857.49,0,-3128,0,12823,85,2,79,4,0,0
+19,2023,22,1,40,0,103676,0,0,0,0,0,-4657.26,8454.39,70401,14,2,49,79,0,0

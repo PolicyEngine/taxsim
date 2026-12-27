@@ -1,0 +1,93 @@
+taxsimid,year,state,mstat,page,pwages,dividends,stcg,ltcg,proptax,idtl,opt1,opt1v
+# Rhode Island, 2003-09: only the net long-term gain gets the lower rates (RI
+# Schedule D, line 2, and the capital gains worksheet, line 2). Short-term gains
+# and qualified dividends are taxed like wages.
+# Each odd row has a short-term gain; the next row has the same amount of
+# extra wages and must owe the same siitax.
+1,2003,40,1,40,100000,0,20000,50000,0,2,0,0
+2,2003,40,1,40,120000,0,0,50000,0,2,0,0
+3,2006,40,1,40,100000,0,20000,50000,0,2,0,0
+4,2006,40,1,40,120000,0,0,50000,0,2,0,0
+5,2009,40,2,40,150000,0,30000,40000,0,2,0,0
+6,2009,40,2,40,180000,0,0,40000,0,2,0,0
+7,2006,40,1,40,60000,0,20000,0,0,2,0,0
+8,2006,40,1,40,80000,0,0,0,0,2,0,0
+# A short-term loss reduces the net capital gain: 9 and 10 match.
+9,2006,40,1,40,100000,0,-20000,50000,0,2,0,0
+10,2006,40,1,40,100000,0,0,30000,0,2,0,0
+# A long-term loss reduces a short-term gain: 11 and 12 match.
+11,2006,40,1,40,100000,0,30000,-10000,0,2,0,0
+12,2006,40,1,40,120000,0,0,0,0,2,0,0
+# From 2010 every gain has the ordinary rates.
+13,2010,40,1,40,100000,0,20000,50000,0,2,0,0
+14,2010,40,1,40,120000,0,0,50000,0,2,0,0
+# A large short-term gain: 15 and 16 match.
+15,2009,40,1,40,60000,0,150000,0,0,2,0,0
+16,2009,40,1,40,210000,0,0,0,0,2,0,0
+# Qualified dividends are taxed like wages: 17 owes 1149.38 + 7% of (71550 -
+# 30650) = 4012.38. The long-term gain in 18 gets the lower rates.
+17,2006,40,1,40,60000,20000,0,0,0,2,0,0
+18,2006,40,1,40,60000,0,0,20000,0,2,0,0
+# The minimum tax is the excess over the regular tax, taken off once.
+# 2006: (100000-37700)*6.5% = 4049.50. 2010: (100000-41850)*6.5% = 3779.75.
+19,2006,40,1,40,99000,0,1000,0,30000,2,88,1
+20,2006,40,1,40,100000,0,0,0,30000,2,88,1
+21,2010,40,1,40,99000,0,1000,0,30000,2,88,1
+22,2010,40,1,40,100000,0,0,0,30000,2,88,1
+# 2010 has no lower rates, so gains stay in the minimum tax's base.
+23,2010,40,1,40,60000,0,0,40000,30000,2,88,1
+# Federal law of 1996 with state law of 2006 (option 79).
+24,1996,40,1,40,60000,0,0,20000,0,2,79,10
+25,1996,40,1,40,60000,0,20000,0,0,2,79,10
+26,1996,40,1,40,80000,0,0,0,0,2,79,10
+# Form RI-6251, 2006: 62300*6.5% = 4049.50. Dividends get no lower rate (27 and
+# 29). With no taxable income the filer doesn't complete Schedule D, so 28 gets
+# no Part 2.
+27,2006,40,1,40,60000,40000,0,0,100000,2,88,1
+28,2006,40,1,40,60000,0,0,40000,100000,2,88,1
+29,2006,40,1,40,60000,40000,0,0,30000,2,88,1
+# Option 79 with federal years that left out part of a long-term gain. Only
+# the part in federal AGI gets the lower rates.
+30,1965,40,1,40,60000,0,0,20000,0,2,79,41
+31,1978,40,1,40,60000,0,0,20000,0,2,79,28
+32,1978,40,1,40,60000,0,10000,20000,0,2,79,28
+# The default doesn't stop Part 2 there. The 2.5% amount is zero, as in the
+# regular tax: 22300*6.5% + 40000*5% = 3449.50.
+33,2006,40,1,40,60000,0,0,40000,100000,2,0,0
+# Part 2, line 22: the 2.5% amount is the regular tax's, here all of taxable
+# income, 16700 less the state tax T that Schedule A deducts. T = 22300*6.5% +
+# 40000*5% - (16700 - T)*2.5%, so T = 3032/.975 = 3109.74.
+34,2006,40,1,40,60000,0,0,40000,80000,2,88,1
+35,2006,40,1,40,60000,0,0,40000,80000,2,0,0
+# No federal minimum tax, so no Form RI-6251 (RI-1040 instructions, line 9).
+# T = 1920 + 7% of (100000 - 23000 - T - 6600 - 51200), so T = 3264/1.07 =
+# 3050.47. TAXSIM gives 3050.13 because it doesn't round its indexed brackets.
+# The form would give 3142.75.
+36,2006,40,2,40,100000,0,0,0,23000,2,88,1
+37,2006,40,2,40,100000,0,0,0,23000,2,0,0
+# The 2006 phase-out starts at 118650 for a single filer. Exemption 37700 -
+# 25% of 21350 = 32362.50, and 107637.50*6.5% = 6996.44.
+38,2006,40,1,40,140000,0,0,0,50000,2,88,1
+# The 2006 worksheet prints 269450 as the income where a single filer's
+# exemption reaches zero: 269450*7% - 875 = 17986.50.
+39,2006,40,1,40,269450,0,0,0,150000,2,88,1
+# Taxable income of exactly zero is zero, although TAXSIM adds a $.001 dividend.
+# 40: 100100 - 93344 - 3456 - 3300. The form gives (100100 - 37700)*6.5% = 4056.
+# 41 has $600 less property tax, so it has taxable income and Part 2 applies.
+40,2006,40,1,40,60100,0,0,40000,93344,2,88,1
+41,2006,40,1,40,60100,0,0,40000,92744,2,88,1
+42,2006,40,1,40,60100,0,0,40000,96800,2,30,1
+# A federal minimum tax of exactly zero is none, so no Form RI-6251: 100050 -
+# 23764 leaves T = 1920.42 + 7% of (69686 - T - 51211.22) = 3003.42.
+43,2006,40,2,40,100050,0,0,0,23764,2,0,0
+44,2006,40,2,40,100050,0,0,0,23764,2,88,1
+45,2006,40,2,40,100050,0,0,0,23763.99,2,88,1
+# With 4 dollars more property tax the federal minimum tax is $1.00, so Form
+# RI-6251 applies: (100050 - 51650)*6.5% = 3146.
+46,2006,40,2,40,100050,0,0,0,23768,2,0,0
+47,2006,40,2,40,100050,0,0,0,23768,2,88,1
+# Taxable income of $.0045 is $.00: 100100.70 - 93344.65 - 3300 - 3456.0455.
+# The form gives (100100.70 - 37700)*6.5% = 4056.05. In 49 it is $.01, so Part
+# 2 applies: 22400.70*6.5% + 40000*5% = 3456.05.
+48,2006,40,1,40,60100.70,0,0,40000,93344.65,2,88,1
+49,2006,40,1,40,60100.70,0,0,40000,93344.64,2,88,1

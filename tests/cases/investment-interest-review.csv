@@ -33,6 +33,7 @@ taxsimid,year,state,mstat,page,pwages,dividends,mortgage,idtl,mtr,opt1,opt1v,opt
 # 13591 IA 1993 Form 41-104 protects $6,000 of $20,000. Joint IA schedule srate about -0.73%, TAXSIM splits spouses.
 # 17672 IA 2003 Form 41-104 protects $1,000 of $20,000. Law srate -0.29%.
 # 23786 IA 2018 Schedule A line 12 allows $0 of $50,000. Law srate 0.00%.
+# IA 104 keeps 8500*(1-1237.32/31258.14) = 8163.54.
 # 24197 IA 2019 Schedule A line 12 allows $2,000. Law srate -1.04%, no high-income reduction.
 # 24601 IA 2020 Schedule A line 12 adds $10,000 to $6,500. Law srate -5.38%.
 # 25015 IA 2021 Schedule A line 12 adds $10,000 to $11,500. Law srate -5.22%.

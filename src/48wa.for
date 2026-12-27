@@ -73,16 +73,15 @@ c Either spouse can satisfy the age test on a joint return.
 c Signed joint earned income determines federal EITC eligibility.
          call eicage(law,d,eicf)
 c Option 49 can leave one of these inputs out of federal earnings.
-         wftce=(/d(11),d(17),d(211)/flate,d(214)/flate,
-     &      d(212)/flate,d(215)/flate/)
+         wftce=d(iern)
          where(iern.eq.int(extnd(49))) wftce=0d0
          earned=sum(wftce)-.5d0*c(175)
 c The federal EIC table starts at $1. Allow for cancellation in
 c earnings (including the split wage step), preserving $.001 gaps
 c even with large offsets. Only earnings enter this tolerance.
-         scale=abs(d(85))+abs(d(86))+abs(d(17)-d(216)/flate)
+         scale=abs(d(85))+abs(d(86))+abs(d(17)-d(216))
      &        +(abs(d(216))+abs(d(211))+abs(d(212))+abs(d(214))
-     &        +abs(d(215)))/flate+.5d0*abs(c(175))
+     &        +abs(d(215)))+.5d0*abs(c(175))
          etol=min(.0005d0,64d0*epsilon(1d0)*scale)
          if(eicf.gt.0d0.and.d(105).eq.0d0.and.
      &      earned-1d0.ge.-etol) then

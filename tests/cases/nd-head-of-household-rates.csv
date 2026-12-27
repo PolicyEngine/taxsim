@@ -1,0 +1,8 @@
+taxsimid,year,state,mstat,page,sage,depx,pwages,swages,ltcg,stcg,mortgage,mtr,idtl,opt1,opt1v,opt2,opt2v
+# Marginal rates of heads of household with taxable income over $100,000, option 88.
+# Long-term gain: North Dakota taxes 70% of it. 70% x 5.04 = 3.53.
+1,2008,35,1,40,0,1,229142,0,1926,0,0,70,2,0,0,88,1
+# 70% x 3.92 = 2.74.
+2,2008,35,1,40,0,1,120000,0,1000,0,0,70,2,0,0,88,1
+# Wages of an itemizer: the tax rises by $4.94 for another $100.
+3,2005,35,1,40,0,1,200000,0,0,0,10000,85,2,0,0,88,1

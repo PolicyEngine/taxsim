@@ -1,0 +1,1 @@
+Rhode Island 2003–10: only filers with a federal minimum tax owe the state one, its 2.5% rate covers no more of a long-term gain than the regular tax does, and the 2006 exemption for single filers and heads of household phases out from $118,650.

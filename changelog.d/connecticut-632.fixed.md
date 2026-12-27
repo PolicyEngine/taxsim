@@ -1,0 +1,1 @@
+Connecticut 2017-25: filers who owe the federal alternative minimum tax owe Connecticut's when it exceeds their regular state tax, and it allows deductible medical expenses. The release charged none in 2024-25.

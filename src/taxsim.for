@@ -4,10 +4,13 @@
 compilation date 2026120313
       parameter(last=2025,las=1)
       implicit double precision(a-h,o-z)
-      parameter(nx=58)
+      parameter(nx=57)
       dimension cccage(1960:last),eicage(1960:last),ctcage(1960:last)
       logical lastrec,isexe,agevars,depvars,iend,dchouse
       logical qbiout
+      logical cut
+      common/linecut/cut
+      integer nrow
       integer list(nx),nuse,isgn
       character(len=1024) line
 cftp  character(len=64) arg
@@ -40,12 +43,16 @@ c Preserve the actual trial increment separately from the sum.
       data eicage/15*100.,50*18.,las*18/
       data ctcage/38*0.,23*17.,18.,3*17.,las*17/
       data lastrec,iend/2*.false./
+c A few lost bits can hide a half cent in the CSV. Limit the
+c allowance when large gains and losses cancel in the return.
+      orprint(y)=min(rndup(y),y+2d0*epsilon(y)*abs(y))
 c 5 page 9 dep17 13 dividends 17 otherprop 21 ui 25 otheritem
 c 29 pbusinc 33 idtl 37 dep6 41 opt2 45 age2 49 age7 53 psemp
 
 cftp  call getarg(1,arg)
 cftp  if(arg.ne.'') open(5,file=arg)
       nrec = 0
+      nrow = 0
       notpuf=1
       if(isexe) then
 c      do 1 i=0,100
@@ -94,6 +101,12 @@ c      endif
       if(list(1).gt.0.and.isexe) then
         call getline(line,iend)
         if(iend) goto 999
+        nrow=nrow+1
+        if(cut) then
+           write(*,'(a,i0,a)') ' TAXSIM: ERROR Data row ',nrow,
+     &        ' is over 1024 characters.'
+           stop 901
+        endif
         csvrow=0d0
         read(line,*,end=998,err=993) (csvrow(list(i)),i=1,nuse)
 c Keep the original 55 inputs in /xcom/ for state routines.
@@ -191,7 +204,7 @@ c only the qualified dividends supplied by the filer.
       data(51)  = x(24)
       d51=data(51)
       data(66)  = x(25)
-      data(58:60) = csvrow(56:58)
+      data(58:59) = csvrow(56:57)
       data(64)  = x(26)
       data(56)  = x(27)
       data(210) = x(37)
@@ -249,6 +262,8 @@ c         data(210)=x(37)
 c drf nov 2025
           data(210)=0
 c Only age1 through age10 have slots, even when depx is larger.
+c Clear them first, or a larger family's children stay for later rows.
+          data(243:252)=0d0
           do ii=43,42+int(min(data(8),10d0))
              data(200+ii)=10
           enddo
@@ -364,7 +379,7 @@ c Option 30 leaves only the base pass.
          data(159) = dat159
          data(6) = istate
          fdiff = 0.d0
-         call tcalc (data,lawyr)
+         call arcalc(data,lawyr)
         if(data(100).lt.-2) then
             write(90,900)(data(i),i=1,220),
      &       (comnew(i),i=1,220)
@@ -421,7 +436,7 @@ c Apply the same income floors as on the base return, after
 c updating wages. Expenses do not raise household income.
             data(159) = hhincome(data)
 
-            call tcalc(data,lawyr)
+            call arcalc(data,lawyr)
             if(data(100).lt.-1) then
                write(*,*) 'isgn=',isgn, ' data='
                write(*,'(21(10f12.3/)//)') (data(i),i=1,220)
@@ -449,6 +464,27 @@ c d holds the base pass. Compare unrounded payroll components.
          srate = twn(srate,-99.d0,999.d0)
          frate = twn(frate,-99.d0,999.d0)
          if(isexe) then
+c Clean the saved Oregon return after the marginal passes.
+c The federal amounts here are still in nominal dollars.
+           if(istate.eq.38.and.lawyr+int(extnd(79)).ge.2008) then
+              base=fagibase(data,d,1d0)
+              bump=d(2)-base
+              d(2)=orprint(base)
+              d(29)=orprint(max(0d0,d(29)-bump))
+              d(69)=orprint(max(0d0,d(69)-bump))
+              t(3)=orprint(t(3))
+              t(7)=orprint(t(7))
+c Without the mill, restore half-cent ties before formatting.
+              if(npass.gt.0.and.fdiff.ne.0d0) then
+c Subtracting two nearly equal taxes loses digits in the rate.
+                 tol=epsilon(sold)*max(abs(sold),abs(snew))
+                 srate=sign(abs(srate)+min(1d-6,
+     &              400d0*tol/abs(fdiff)),srate)
+              endif
+              sold=rndup(sold)
+              t(13)=rndup(t(13))
+              d(24)=rndup(d(24))
+           endif
            call out
      &   (mtr,idtl,x,size(x),fold,sold,fica,frate,srate,ficar,data)
          else

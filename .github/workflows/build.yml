@@ -118,6 +118,7 @@ jobs:
         run: |
           python3 tests/test_runner.py
           python3 tests/va_itemizer_ties.py build/${{ matrix.name }}
+          python3 tests/header_width.py build/${{ matrix.name }}
           python3 tests/run.py build/${{ matrix.name }}
       - name: Check the tablki table lookup (Linux)
         if: matrix.os == 'ubuntu-latest'

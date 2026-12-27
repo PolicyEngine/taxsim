@@ -11,14 +11,18 @@ c
       integer nfile,lawyr,dyr,sepret                                         
       double precision min77,cr77(5)
       double precision seinc(2),workinc(2),basis(2)
+      logical idyears
+      common/idworksheet/depearn,idyears
       logical isexe,agevars,depvars,ispuf
       common/comexe/isexe,agevars,depvars,ispuf
+      common/xcom/x(55)
+      double precision filerage
       dimension ebs(1977:1981),ebm(1977:1981),ebh(1977:1981),                   
      & ebsep(1977:1981)                                                         
       dimension eas(1977:1981),eam(1977:1981),eah(1977:1981),                   
      & easep(1977:1981)                                                         
-      logical in,eok2,eok3,eicok,eictab,spitem
-      common/xcom/x(55)
+      logical in,eok2,eok3,eicok,eictab,spitem,mecared,forced
+      common/meelect/xfull,xneed,melect,forced
       common /tab84/ toptab(49,1984:1986),tmrtab(49),
      &               acctab(50,1984:1986),ibeg(3)
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,              
@@ -119,9 +123,9 @@ c total income through d17. S corporation income stays separate.
       keogh = min(d(28),kghlim)                                              
       iramax = 3000./sepret                                                     
       if (lawyr.ge.1981) iramax = 4000./sepret                                  
-      if (nfile.ne.2) iramax = iramax/2.                                        
+      if (nfile.ne.2.or.mstat.eq.5) iramax = iramax/2.
       busnet = max(0.0d0,bus-keogh)                                             
-      iralim = min(d(11)+busnet,iramax)                                      
+      iralim = max(0d0,min(d(11)+busnet,iramax))
       ira = min(d(29),iralim)                                                
 c                                                                               
       schede = d(73)+d(74)+d(75)+d(76)+                             
@@ -179,6 +183,8 @@ c Treat active businesses as services unless separately identified
 c as S corporation income. No capital share is supplied.
 c The earned income credit excludes alimony and passive rents.
       earned = max(0.d0,d(11)+d17)
+c Earnings of a claimed filer for Idaho's 1987 worksheet.
+      depearn=max(0d0,d(11)+d17+max(0d0,d(21)))
       cglim = min(clslim,max(ti,0.0d0))
       cgtol = 64.d0*epsilon(1.d0)*(abs(d(68))+abs(d(70))+abs(ti))
       if (capgn.lt.0.d0) then
@@ -210,9 +216,8 @@ c
       dss = 0.
       if (lawyr.ge.1984.and.ssa.gt.0.) then                                     
          ssbase = agi+.5*ssa+twoded                                             
-         ssexcl = filing(mstat,25000.,32000.,25000.,0.)                         
-         if(extnd(17).ne.0.0d0) ssexcl =                                        
-     &    filing(mstat,25000.,32000.,25000.,0.)*xndxa(lawyr)/xndxa(1984)        
+         ssexcl = filing(jstat(mstat),25000.,32000.,25000.,0.)
+         if(extnd(17).ne.0.0d0) ssexcl = ssexcl*xndxa(lawyr)/xndxa(1984)
          if(ssbase.ge.ssexcl.and.ssbase.lt.ssexcl+ssa) dss=.5d0
          ssbase = max(0.0d0,ssbase-ssexcl)
          ssagi = min(.5*ssa,.5*ssbase)                                          
@@ -274,13 +279,8 @@ c Section 163(d) as amended by the Tax Reform Act of 1976.
       deduc = edical+polcon+d(50)+d(51)+d(52)+
      &            d(53)+d(54)+d(55)+dedint+
      &            casu+d(63)+d(66)                                        
-c The first threshold is the zero bracket amount. CSV maps a
-c qualifying widow(er) with a child to head of household, but
-c Schedule Y and Form 6251 give them the joint amounts.
+c The first threshold is the zero bracket amount.
       nsch = nfile
-      if (lawyr.ge.1985.and.isexe.and.mstat.eq.4) then
-         if (x(4).eq.5.d0) nsch = 2
-      endif
       zbr = 2300.d0
       if (nfile.eq.2) zbr = 3400.d0/sepret
       if (lawyr.ge.1984) zbr = toptab(ibeg(nsch)+1,lawyr)/sepret
@@ -313,6 +313,10 @@ c Former IRC 63(e),(g). Only explicit mode 2 means the other
 c spouse itemizes. The default also tries d(4)=-1.
       spitem=sepret.eq.2.and.int(extnd(51)).eq.2.and.d(4).eq.-1d0
       fullitem=deduc+char
+c The state tax on Schedule A is in cents. With Maine's care credit
+c a fraction of one could lift it over the zero bracket amount.
+      ztest=fullitem
+      if(mecared(d,lawyr)) ztest=anint(1d2*fullitem+1d-6)/1d2
 c Keep exact ties on the boundary despite roundoff in sums.
 c Only earnings enter the dependent's separate earnings test.
       ztol=64d0*epsilon(1d0)*(zbr+abs(deduc)+abs(char))
@@ -326,13 +330,19 @@ c Only earnings enter the dependent's separate earnings test.
      &      earned=zbr
          unused=max(0d0,zbr-max(earned,fullitem))
       endif
+c For Maine's choice in tcalc2: Schedule A and what it has to pass.
+      forced=spitem.or.unused.gt.0d0
+      xfull=fullitem
+      xneed=zbr
+      if(d(4).ge.0d0) xneed=zbr+charni
 c Test eligibility against the full Schedule A. In automatic
 c mode compare it with the nonitemizer gift allowance as well.
       ungift=0d0
       deducp=fullitem
       if(spitem.or.unused.gt.0d0.or.
-     &   (d(4).eq.-1d0.and.fullitem.gt.zbr).or.
-     &   (d(4).ge.0d0.and.fullitem.gt.zbr+charni+ztol)) then
+     &   (melect.eq.1.and.d(4).ge.-1d0).or.
+     &   (d(4).eq.-1d0.and.min(fullitem,ztest).gt.zbr).or.
+     &   (d(4).ge.0d0.and.min(fullitem,ztest).gt.zbr+charni+ztol)) then
          cded=1d0
          deduc=fullitem
 c Slot 80 is the net reduction. Apply the unused amount once
@@ -341,9 +351,11 @@ c in both the regular and minimum tax calculations.
          charni=0d0
       else
          if(lawyr.ge.1982) then
-c Retain full gifts for the D.C., Kentucky and Virginia trials.
+c Retain full gifts for the D.C., Kentucky and Virginia trials,
+c and for Hawaii law through 2007.
             istate=int(abs(d(6)))
             if(istate.ne.18.and.istate.ne.47.and.
+     &         (istate.ne.12.or.lawyr+int(extnd(79)).ge.2008).and.
      &         (istate.ne.9.or.lawyr+int(extnd(79)).ge.1989))
      &         deducp=deduc
             ungift=char
@@ -398,7 +410,8 @@ c SS benefits marginal rate
       pssa=0.                                                                   
       rssa=0.                                                                   
       if(ssagi.gt.0.and.ssa.gt.ssbase.and.                                      
-     &agi+.5*ssa+twoded.gt.filing(mstat,25000.,32000.,25000.,0.)) then          
+     &agi+.5*ssa+twoded.gt.
+     &filing(jstat(mstat),25000.,32000.,25000.,0.)) then
         pssa=1.                                                                 
         rssa=.5*rgrate                                                          
       endif                                                                     
@@ -431,6 +444,8 @@ c Medical deduction marginal rate
         endif                                                                   
       endif                                                                     
 c Nonitemizers get only the year's share of allowable gifts.
+      giftall=giftpct
+      if(cash+asset.eq.0d0) giftall=0d0
       if(cded.eq.0d0) giftpct=giftpct*stdpct
       if(char.eq.0d0) giftpct=0d0
       pchar=0d0
@@ -1133,9 +1148,27 @@ c IRC 43(c)(1), later 32(c)(1), requires a child. Test eligibility
 c before taking the right-hand slope at zero net earnings.
         eicok=sepret.ne.2.and.d(8).ne.0.and.d(105).le.0.and.
      &        d(202).ge.0.and.d(197).ge.0
-        if((agevars.or.depvars).and.d(225).eq.0d0) eicok=.false.
+        if((agevars.or.depvars).and.d(225).eq.0d0) then
+c PL 95-600 sec. 104(e): no child age limit from 1979.
+c Estimate the relationship: 19 to 24 and at least 15 years
+c younger than either reported filer. TAXSIM chose the limit of 25,
+c so older sons and daughters are missed. Use x to avoid the default
+c spouse age 40. Status 66 is a separate return too, with d(3) = 2.
+c Option 49 at 3 clears d(3), so ask the CSV's status as well.
+c Option 49 at 225 takes out the children, so none of 19 counts.
+           if(agevars.and.lawyr.ge.1979.and.d(3).ne.2d0.and.
+     &        x(4).ne.66d0.and.int(extnd(49)).ne.225) then
+              filerage=x(5)
+              if(mstat.eq.2) filerage=max(filerage,x(6))
+              filerage=min(filerage-15d0,25d0-1d-6)
+              eicok=eicok.and.any(d(243:252).ge.19d0.and.
+     &                            d(243:252).le.filerage)
+           else
+              eicok=.false.
+           endif
+        endif
         highinc=max(agi,earned)
-        eictab=lawyr.ge.1985.and.int(extnd(88)).eq.1
+        eictab=lawyr.ge.1979.and.int(extnd(88)).eq.1
 c Compare cents for the worksheet, retaining the full income
 c change (including Schedule W) in the continuous calculation.
         if(lawyr.le.1978.or.eictab)
@@ -1151,12 +1184,7 @@ c Through 1978 the reduction applies to the earned credit.
                  if(phase.gt.0) reic=reic+rtless
               endif
            else if(eictab) then
-c The 1985-86 table uses $50 bands, upper endpoint included, and
-c whole dollars of credit at the midpoint. No slope within a band.
-              emid=50d0*ceil(anint(earned*100d0)/5000d0)-25d0
-              hmid=50d0*ceil(anint(highinc*100d0)/5000d0)-25d0
-              earncr=max(0d0,anint(min(rtbase*emid,crmax,
-     &                         (amax-hmid)*rtless)))
+              call eictable(lawyr,1,1,earned,agi,earncr,eicpo)
            else
 c PL 95-600 sec. 104 and PL 98-369 sec. 1042. Phase out the
 c maximum, even when the earned credit is still rising.
@@ -1267,8 +1295,7 @@ c         credm = chcr+candid+elder+d(38)
          tax=tax+almtax                                                         
       endif                                                                     
       if (lawyr.ge.1983) then                                                   
-         if (mstat.eq.1.or.(mstat.eq.4.and.nsch.eq.3).or.
-     &       mstat.eq.7) then
+         if (mstat.eq.1.or.mstat.eq.4.or.mstat.eq.7) then
           offset = 30000.                                                       
          else                                                                   
           offset = 40000./sepret                                                
@@ -1291,8 +1318,10 @@ c Above-the-line expenses are already netted in income.
          endif
          if(cded.gt.0) then
            prfded = prfded+max(0d0,edical-.05*agix)+char+d(61)
-         else if(lawyr.eq.1986) then
-           prfded = prfded+charni
+         else
+c Schedule A gifts count "whether or not you completed it" for
+c the regular tax (1984 Form 6251, instructions for line 2).
+           prfded = prfded+cash+asset
          endif                                                                  
          c169=abs(d(68))+abs(d(70))+abs(d(18))+abs(d(81))
          pref = capded+d(81)+(1.-caprat)*max(0.0d0,d(18))                 
@@ -1373,14 +1402,16 @@ c With a positive preference, prfddy floors adjusted AGI at zero.
       ralm=0.                                                                   
       if(almtax.gt.0) palm= 1                                                   
       if(palm.gt.0.) then                                                       
-c Form 6251 uses Schedule A gifts, plus nonitemizer gifts
-c only in 1986. Through 1982 the adjusted deduction preference
+c Form 6251 counts Schedule A gifts from 1983, itemized or not.
+c Through 1982 the adjusted deduction preference
 c adds back the increase in gifts when it binds. amtrt already
 c includes the corresponding reduction for adjusted AGI.
         if(lawyr.le.1982) almrat=amtrt
         rach=0d0
-        if(cded.gt.0d0.or.lawyr.eq.1986) then
-           if(lawyr.ge.1983.or.exded.le.amtol) rach=giftpct
+        if(lawyr.ge.1983) then
+           rach=giftall
+        elseif(cded.gt.0d0.and.exded.le.amtol) then
+           rach=giftpct
         endif
         ralm=almrat*dagi*100
         rate=ralm

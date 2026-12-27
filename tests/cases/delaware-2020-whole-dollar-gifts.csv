@@ -1,0 +1,7 @@
+taxsimid,year,state,mstat,page,sage,pwages,swages,charcash,charprop,idtl,opt1,opt1v
+# Delaware 2020 with option 88. The federal limit on property gifts, 30% of AGI, comes before
+# the cash gift of Form 1040 line 10b. .3*30117.86 = 9035.36. 29817.86 - 9035.36 = 20782.50,
+# or 20783: table 781 - 110 = 671.
+1,2020,8,1,40,0,30117.86,0,300,14120.84,2,88,1
+# A couple in two columns.
+2,2020,8,2,66,62,33404.58,15574.70,1000,200000,2,88,1

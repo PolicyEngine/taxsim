@@ -1,0 +1,12 @@
+taxsimid,year,state,mstat,page,depx,age1,idtl,pwages,psemp,ltcg,mortgage,mtr,opt1,opt1v
+# Federal itemizers can use either deduction (1985 IT-201 instructions, line 45). 1: itemized 2745, standard 2750. The standard one saves 0.30 of tax, but the
+# income for the household credit is then 25000.24 and the credit of 40 ends. So 2745 is better: 1033.30, not 1073.01. 2: a surviving spouse. 3: option 88.
+# 4: 1984, 1990 against 2000. 5: 1986, 2900 against 3000 and a credit of 70. 6: more itemized deductions than 2750 as before. 7: no gain: the larger one.
+1,1985,33,3,39,1,7,2,1506,0,28850,2745,85,0,0
+2,1985,33,5,39,1,7,2,1506,0,28850,2745,85,0,0
+3,1985,33,3,39,1,7,2,1506,0,28850,2745,85,88,1
+4,1984,33,3,39,1,7,2,0,-1000,31316,1990,85,0,0
+5,1986,33,3,39,10,7,2,1500,0,35596,2900,85,88,1
+6,1985,33,3,39,1,7,2,1506,0,28850,2755,85,0,0
+7,1985,33,3,39,1,7,2,12000,0,0,2700,85,0,0
+8,1985,33,3,39,1,7,2,1507,0,28850,2745,85,0,0

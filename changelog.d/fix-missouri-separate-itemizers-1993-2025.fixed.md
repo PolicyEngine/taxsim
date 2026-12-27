@@ -1,0 +1,1 @@
+Missouri from 1990: give a separate filer whose spouse itemizes (option 51 set to 2) no standard deduction. For Missouri law from 2022 on an earlier federal year (option 79), take off the self-employment tax deduction that year allowed.

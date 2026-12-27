@@ -1,0 +1,83 @@
+taxsimid,year,state,mstat,page,sage,depx,pwages,swages,psemp,ssemp,pensions,nonprop,opt1,opt1v,idtl
+# "Any taxpayer age 65 or over not claiming a retirement income exemption on line 18 is
+# eligible for an additional $29 (per taxpayer) tax credit" (AR1000F booklet, 2025; the
+# amount changes by year). Lines 18A and 18B give each spouse an own $6,000 exemption.
+# So one spouse can claim the exemption and the other take the credit. TAXSIM gives
+# each spouse half of the pension when both are 55 or over.
+# 2024, the first claims $6,000: 61000 - 2410 = 58590, .039*58590 - 409.86 = 1875.15.
+# The second doesn't: 1700 + 6000 - 2410 = 5290, in the zero bracket. Credits: 4*29,
+# 29 for the second's 65 Special, 60 additional. 1875.15 - 205 = 1670.15.
+1,2024,4,2,66,67,0,40000,1700,21000,0,12000,0,0,0,2
+# 2023: .047*58660 - 597.35 = 2159.67 and .02*5360 - 105.98 = 1.22. A spouse with no
+# taxable income has no $150 relief credit. The second has some if he or she doesn't
+# claim. 2160.89 - 145 - 300 - 60 = 1655.89.
+2,2023,4,2,66,67,0,40000,1700,21000,0,12000,0,0,0,2
+# The first claims all of 4403.60: .047*31728.70 - 597.35 = 893.90, less 505 = 388.90.
+3,2023,4,2,66,67,0,16599.98,2162.34,17468.72,178.65,8807.20,0,0,0,2
+# Row 1 with the spouses changed over: 1670.15.
+4,2024,4,2,67,66,0,1700,40000,0,21000,12000,0,0,0,2
+# Row 3 changed over, with the printed table: .047*31750 - 597.35 is $895. 895 - 505 = 390.
+5,2023,4,2,67,66,0,2162.34,16599.98,178.65,17468.72,8807.20,0,88,1,2
+# Row 1 with the printed table: .039*58550 - 409.86 is $1,874. 1874 - 205 = 1669.
+6,2024,4,2,66,67,0,40000,1700,21000,0,12000,0,88,1,2
+# 2025: .039*37530 - 419.96 = 1043.71. The second has 2000 + 6000 - 2470 = 5530, in the
+# zero bracket. 1043.71 - 145 - 60 = 838.71. If both claim, 867.71.
+7,2025,4,2,66,66,0,40000,2000,0,0,12000,0,0,0,2
+# 2022, both 62, so no 65 Special. .049*47730 - 628.25 = 1710.52. The second doesn't
+# claim, has 2000 + 3000 - 2270 = 2730 and so gets the $150 relief credit.
+# 1710.52 - 58 - 300 - 60 = 1292.52. If both claim, 1339.29 on one joint amount.
+8,2022,4,2,62,62,0,50000,2000,0,0,6000,0,0,0,2
+# 2021: .05*37800 - 439.96 = 1450.04. The second has 3000, in the zero bracket.
+# 1450.04 - 5*29 = 1305.04.
+9,2021,4,2,66,66,0,40000,2200,0,0,6000,0,0,0,2
+# 2019, the second claims, then the first. .05*37800 - 421.46 = 1468.54, and the other
+# has 3000, in the zero bracket. 1468.54 - 5*26 = 1338.54.
+10,2019,4,2,67,66,0,2200,40000,0,0,6000,0,0,0,2
+11,2019,4,2,66,67,0,40000,2200,0,0,6000,0,0,0,2
+# 2016: .06*37800 - 734.80 = 1533.20, and .009*1000 = 9 for the spouse who doesn't claim.
+# 1533.20 + 9 - 5*26 = 1412.20. If both claim, 1429.20.
+12,2016,4,2,66,67,0,40000,2200,0,0,2000,0,0,0,2
+13,2016,4,2,67,66,0,2200,40000,0,0,2000,0,0,0,2
+# 2005: 35 + 87.50 + 122.50 + 315 + 630 = 1190 on 28000, and .01*500 = 5.
+# 1195 - 5*21 = 1090. If both claim, 1106, and if neither does, 1099.
+14,2005,4,2,66,67,0,30000,2000,0,0,1000,0,0,0,2
+15,2005,4,2,67,66,0,2000,30000,0,0,1000,0,0,0,2
+# 2002: 1188 + .07*10500 = 1923 on 38000, and .01*2500 = 25. The working taxpayer credit
+# ends only for the spouse who claims. The other keeps .00125*3000 = 3.75.
+# 1948 - 3.75 - 5*20 = 1844.25. If both claim, 1853.
+16,2002,4,2,66,67,0,40000,3000,0,0,3000,0,0,0,2
+17,2002,4,2,67,66,0,3000,40000,0,0,3000,0,0,0,2
+# Controls, 2024: .039*37590 - 409.86 = 1056.15 for the spouse with $40,000.
+# The one with $2,400 is 62 and gets no credit for leaving the exemption unused.
+# 1056.15 - 3*29 - 60 = 909.15.
+18,2024,4,2,66,62,0,40000,2400,0,0,6000,0,0,0,2
+# Now the one with $2,400 is 66: 1056.15 - 4*29 - 60 = 880.15.
+19,2024,4,2,66,62,0,2400,40000,0,0,6000,0,0,0,2
+# The spouse is 50, so all of the pension is the first's: 909.15.
+20,2024,4,2,66,50,0,40000,2400,0,0,6000,0,0,0,2
+# No pension: both have the credit. 1056.15 - 6*29 - 60 = 822.15.
+21,2024,4,2,66,67,0,40000,2400,0,0,0,0,0,0,2
+# Single, and a separate return: 1056.15 - 2*29 = 998.15.
+22,2024,4,1,66,0,0,40000,0,0,0,6000,0,0,0,2
+23,2024,4,6,66,0,0,40000,0,0,0,6000,0,0,0,2
+# Row 18's couple in 2019 with $2,200: 1468.54 - 3*26 = 1390.54.
+25,2019,4,2,66,62,0,40000,2200,0,0,6000,0,0,0,2
+# Couples of 1998-2002 with nonprop keep the older result (older in 04ar77.for): one
+# exemption for the couple, and the credit beside it. 1926.50 + 10.50 - 53.75 - 80 =
+# 1803.25.
+24,2002,4,2,66,67,0,40000,3000,0,0,3000,100,0,0,2
+# The additional credit falls $5 for each $100 of net income, or part of it, over $25,800
+# in 2024 (option 88). One spouse claims $6,000 and has $26,701, ten steps over: $10. The
+# other doesn't: $5,499 and $60. 633 - 145 - 10 - 60 = 418. Both claiming gives the same.
+26,2024,4,2,66,67,0,29111,1909,0,0,12000,0,88,1,2
+27,2024,4,2,66,67,0,29110.99,1909,0,0,12000,0,88,1,2
+28,2024,4,2,66,67,0,29111.01,1909,0,0,12000,0,88,1,2
+# Single, line 28 of $25,800, $25,800.50 (which is $25,801), $25,900, $25,901, $26,900 and
+# $26,901. The credit is 60, 55, 55, 50, 5 and 0: 598 - 29 - 60 = 509, 598 - 29 - 55 =
+# 514, 602 - 29 - 55 = 518, 602 - 29 - 50 = 523, 641 - 29 - 5 = 607 and 641 - 29 = 612.
+29,2024,4,1,40,0,0,28210,0,0,0,0,0,88,1,2
+30,2024,4,1,40,0,0,28210.5,0,0,0,0,0,88,1,2
+31,2024,4,1,40,0,0,28310,0,0,0,0,0,88,1,2
+32,2024,4,1,40,0,0,28311,0,0,0,0,0,88,1,2
+33,2024,4,1,40,0,0,29310,0,0,0,0,0,88,1,2
+34,2024,4,1,40,0,0,29311,0,0,0,0,0,88,1,2

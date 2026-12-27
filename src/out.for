@@ -11,6 +11,8 @@
       character(len=8) lab3(16)
       character(len=1024) cdate
       logical in,exist,specitem,primary
+      logical isexe,agevars,depvars,ispuf
+      common/comexe/isexe,agevars,depvars,ispuf
       character (len=1024) b
       common/parms/exist,b
       common/newshr/c(255)
@@ -70,7 +72,22 @@ c keep space in comp date to protect it from m4
       ficaout=paydisplay(fica,d(175))
       basefica=paydisplay(d(75),d(175))
       tfica=paydisplay(d(190),d(175))
+c With the credit for the elderly (15% of half dollars) the tax
+c often ends on half a cent. Round that up for display, a refund
+c too. Rates use the exact tax.
+      fout=fold
+      sout=sold
+      if(d(54).gt.0d0) then
+         fout=sign(rndup(abs(fold)),fold)
+         sout=sign(rndup(abs(sold)),sold)
+      endif
       lawyr = int(data(101))
+c taxsim restores household income after the Montana calculation.
+      if(data(6).eq.27.and.lawyr+int(extnd(79)).ge.2024
+     &   .and..not.ispuf) then
+         t(1)=rndup(t(1)-.001d0)
+         s(1)=rndup(s(1)-.001d0)
+      endif
       write(x0,'(f20.0)') x(1)
       lenx1=1
       x1=" "
@@ -85,7 +102,7 @@ c keep space in comp date to protect it from m4
              write(*,"(a)") lab1//trim(cdate)
          endif
          write(line,213) x1(1:lenx1),lawyr,int(data(6)),
-     &     fold,sold,ficaout,frate,srate,ficar,tfica,
+     &     fout,sout,ficaout,frate,srate,ficar,tfica,
      &     '0'
          call putlin(line,1024)
       elseif(idtl.eq.2.or.idtl.eq.4) then
@@ -94,7 +111,7 @@ c State detail from t, the base pass; s holds the marginal-rate pass
            write(*,"(a)")trim(lab1//lab2)//trim(adjustl(cdate(1:80)))
          endif
          write(line,200) 
-     &   x1,int(data(101)),int(data(6)),fold,sold,
+     &   x1,int(data(101)),int(data(6)),fout,sout,
      &   ficaout,frate,srate,ficar,tfica,
      1   d(  2), d( 78), d( 79), d( 3),
      &   d( 83), d( 39), d( 34), d( 24), d( 29), 
@@ -127,8 +144,8 @@ c         le n = 1024
          else
            write(*,5) '      State not specified'
          endif
-         write(*,2) '   4. Federal IIT Liability:    ',  fold
-         write(*,2) '   5. State IIT Liability:      ',  sold
+         write(*,2) '   4. Federal IIT Liability:    ',  fout
+         write(*,2) '   5. State IIT Liability:      ',  sout
          write(*,2) '   6. SS Payroll Tax Liability: ',  ficaout
          if(mtr.eq.85) then
            write(*,*) 'Marginal Rates wrt  Earner'
@@ -166,7 +183,7 @@ c         le n = 1024
          write(*,2) '  19. Federal Regular Tax       ',  d(28),c(28)
          if(in(lawyr,2000,2001))
      &    write(*,21) '      (Excludes 2001 Rate Reduction Credit)'
-         write(*,2) '  20. Exemption Surtax 1988-96  ',  d(174),c(174)
+         write(*,2) '  20. Exemption Surtax 1988-90  ',  d(174),c(174)
          write(*,2) '  21. General Tax Credit 1975-8 ',  d(51),c(51)
          write(*,2) '  22. Child Tax Credit 1998+    ',  d(81),c(81)
          write(*,2) '      Additional CTC            ',  d(93),c(93)
@@ -253,6 +270,7 @@ c and rold (136) is the elderly credit rate in percentage points.
          rold = d(136)
          rcht = d(114)
          raddcr = d(144)
+         reic = d(118)
          total = d(72)
 c Only law60 subtracts rchild and rzbr. Later laws reuse slot
 c 138 for other purposes, including AMT worksheet dollars.
@@ -272,6 +290,8 @@ c Option 73 moves care out of slot 53 before the tax limit.
             rold = 100d0*(d(240)-c(240))
             rcht = 100d0*(d(81)-c(81))
             raddcr = 100d0*(d(93)-c(93))
+            if(int(extnd(88)).eq.1.and.lawyr.le.2025)
+     &         reic = 100d0*(d(59)-c(59))
 c A credit step can exceed line 7's display cap of 999 points.
             total = 100d0*(c(1)-d(1))
          endif
@@ -287,7 +307,7 @@ c A credit step can exceed line 7's display cap of 999 points.
          write(*,2) '  Child Tax Credit:               ',  rcht
          write(*,2) '  Child Care Credit:              ',  rchild
          write(*,2) '  Refundable Part of CTC:         ',  raddcr
-         write(*,2) '  Earned Income Credit:           ',  d(118)
+         write(*,2) '  Earned Income Credit:           ',  reic
 c Law87 stores rsave and rxmp as fractions.
          write(*,2) '  Surtax on 15% bracket:          ',100d0*d(130)
          write(*,2) '  Exemption Surtax:               ',100d0*d(132)

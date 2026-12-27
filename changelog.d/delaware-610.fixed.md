@@ -1,0 +1,1 @@
+Delaware: capital losses don't cut the pension exclusion, spouses' order doesn't matter, and credits follow the form's order. If separate filing on a combined return wins, `v41` is the higher rate and `staxbc` sums both taxes.

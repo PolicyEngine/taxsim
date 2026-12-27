@@ -6,7 +6,7 @@ taxsimid,year,state,mstat,page,sage,pwages,swages,dividends,intrec,mtr,idtl,opt1
 3,1986,18,1,40,0,3000,0,100.01,0,12,2,79,1,0,0
 4,1986,18,1,40,0,3000,0,99.99,0,12,2,79,1,49,176
 5,1986,18,1,40,0,3000,0,100,0,12,2,79,1,49,176
-# Forward shift from 1981 pooled federal exclusion to 1988 KY: continuous across $200 pool boundary.
+# Federal 1981 pools interest and dividends. Kentucky 1988 excludes only the 100 of dividends.
 6,1981,18,1,40,0,3000,0,100,99.99,14,2,79,7,0,0
 7,1981,18,1,40,0,3000,0,100,100,14,2,79,7,0,0
 8,1981,18,1,40,0,3000,0,100,99.99,14,2,79,7,88,1

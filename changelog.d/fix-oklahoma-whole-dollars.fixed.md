@@ -1,0 +1,1 @@
+Oklahoma: with option 88 or 30, which follow the printed forms, the sales tax credit rounds each line of household income to whole dollars before testing the income limit. Default results don't change.

@@ -7,6 +7,7 @@ c subroutine calls appropirate state routine based on d(6)
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)                      
       common/calc/s(25)
       common/data51/d51
+      common/artrials/paid(4),cols(25,4),mode,itry,ntry
       dimension d(255),c(255)                                           
       dimension ds(255),coms(255)                                               
 c DO NOT FORGET TO UPDATE parameter(lastat) EVERY YEAR                     
@@ -25,6 +26,13 @@ c DO NOT FORGET TO UPDATE parameter(lastat) EVERY YEAR
         stop 77                                                                   
       endif                                                                     
 
+c arcalc has already worked out this trial of the Arkansas return.
+      if(mode.eq.2) then
+         s=cols(:,min(itry,ntry))
+         c(74)=paid(min(itry,ntry))
+         return
+      endif
+
       flate = 1.                                                                
       law = lawyr                                                               
       if(int(extnd(21)).gt.1) law = int(extnd(21))
@@ -41,6 +49,7 @@ c State credits use property tax in the same year's dollars as
 c income and rent, even on the federal standard deduction trial.
       ds=d
       coms=c
+      if(id.eq.50) call wischedi(d,coms)
       if(lawyr.gt.lastat) then 
          saved51=d51
          d51=saved51/flate
@@ -48,7 +57,13 @@ c income and rent, even on the federal standard deduction trial.
             ds(i) = d(i)/flate                                                  
             ds(i+100) = d(i+100)/flate                                          
          enddo
-         coms = c/flate
+c Keep business income and the spouse share of d(17) together.
+c GA, ME, MD and MI convert these inputs in their worksheets.
+         if(.not.any(id.eq.[11,20,21,23])) then
+            ds(211:216)=d(211:216)/flate
+            ds(224)=d(224)/flate
+         endif
+         coms=coms/flate
 c Keep the itemizer flag, exemption count (68), child counts,
 c and supplied-benefits flag intact. Maine scales 65 itself.
          coms([26,65,68,227])=c([26,65,68,227])
@@ -114,9 +129,6 @@ c change law to lawyr for updated states
       case(21)
       call mdtax(ds,coms,stax,law)                                              
       case(22)
-c Massachusetts combines Schedule C with Schedule E and Form 461
-c in the same dollars on Form 1.
-      if(lawyr.gt.lastat) ds(211:216)=d(211:216)/flate
       call matax(ds,coms,stax,law)                                              
       case(23)
       call mitax(ds,coms,stax,law)                                              
@@ -168,16 +180,18 @@ c in the same dollars on Form 1.
       case(49)
       call wvtax(ds,coms,stax,law,flate)
       case(50)
-c Schedule I removes Form 461 from federal AGI for Wisconsin.
-      coms(2)=coms(2)-coms(226)
       call witax(ds,coms,stax,law)
       case default
       stax=0.d0
       end select
       if(lawyr.gt.lastat) d51=saved51
       c(74) = stax*flate
+      bracket=s(12)
       do i=1,25
          s(i)=s(i)*flate
       enddo    
+c The bracket rate is a percentage, not dollars. The other states
+c still need checking.
+      if(id.eq.27) s(12)=bracket
       return                                                                    
       end                                                                       

@@ -1,5 +1,5 @@
-# A gift to a church brings no credit, so it must not decide between the two federal deductions.
 taxsimid,year,state,mstat,page,sage,pwages,mortgage,charcash,ltcg,idtl
+# A gift to a church brings no credit, so it must not decide between the two federal deductions.
 1,1999,35,2,40,40,12850,6660,500,750,2
 2,1999,35,2,40,40,12850,6660,500,0,2
 3,1999,35,2,40,40,12849.99,6677.59,500,500,2

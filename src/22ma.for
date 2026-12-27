@@ -1014,14 +1014,18 @@ c The federal limit on gifts lacks an income that option 49 leaves out.
          omit=0d0
          if(any(i49.eq.[11,14,20,21,72,73,74,75,76,77,78,79,82,213]))
      &      omit=max(0d0,d(i49))
-         if(iy.ne.law.or.omit.gt.0d0.or.
+c mabiz keeps a business profit or loss that option 49 leaves out, so
+c it counts for the limit with its sign.
+         omitb=0d0
+         if(any(i49.eq.[17,211,212,214,215])) omitb=d(i49)
+         if(iy.ne.law.or.omit.gt.0d0.or.omitb.ne.0d0.or.
      &      (i49.ge.58.and.i49.le.60)) then
             call stategifts(d,cash,asset)
 c The state counts a gift that option 49 leaves out, too.
             if(i49.eq.58) cash=d(58)
             if(i49.eq.59.or.i49.eq.60) asset=d(59)+d(60)
             base=max(0d0,c(2)+c(235)-agimill(iy)+ui-c(78)+excess
-     &         +omit)
+     &         +omit+omitb)
             call giftlimit(base,cash,asset,pc1,pc2)
             gift=cash+asset
          endif

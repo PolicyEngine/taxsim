@@ -488,8 +488,10 @@ c In 1984 keep the joint worksheet split from splitagi.
          if(d(205).lt.55.and.d(206).ge.55) penshare=0d0
          ssdiff=0d0
          if(law.le.1984) ssdiff=c(79)-ssagi
-         sshare=penshare
-         if(ownss) sshare=merge(1d0,0d0,d(205).ge.65)
+c Benefits: a sole senior has all, others half each, as in the
+c worksheet for taxable benefits below.
+         sshare=.5d0
+         if(d(9).eq.1d0) sshare=merge(1d0,0d0,d(205).ge.65)
          if(law.ge.1987) then
 c MCA 15-30-2110(2)(c)(ii)(A): on separate returns (the columns) each
 c spouse's exclusion is the first retcap of own pension, less $2 for
@@ -511,8 +513,12 @@ c Each spouse has the federal exclusion for 2009 or 2020.
 c Form 2 pension worksheet line 1 includes the recipient
 c column's federal taxable benefits.
                shift=(sshare-penshare)*c(79)
-               fagih=fagih+shift
-               fagiw=fagiw-shift
+c The deduction for two earners of federal years 1982-86 is only on
+c a joint return.
+               pair=0d0
+               if(d(101).ge.1982.and.d(101).le.1986) pair=c(32)/2
+               fagih=fagih+shift+pair
+               fagiw=fagiw-shift+pair
                exh=max(0d0,min(retcap,penh)-2d0*max(0d0,fagih-retagi))
                exw=max(0d0,min(retcap,penw)-2d0*max(0d0,fagiw-retagi))
             else

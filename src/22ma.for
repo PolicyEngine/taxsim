@@ -93,7 +93,7 @@ c nts,hymax*,
      & statxa,statxb,statxc,taxbin,rnt
       dimension d(255), c(255)                                          
       integer s, sep                                                            
-      logical in,netbiz
+      logical in,netbiz,maroom
       double precision macare
       double precision blind, bus, ch, fica, rnt, scred, ntscr                  
       double precision ntsr, licrr,loss1,loss2                                  
@@ -339,7 +339,9 @@ c Part B: not otherprop, which can hold dividends, nor interest.
       sure=-1d99
 c In 1996-98 dividends had a rate of 12 percent, so a return with
 c positive otherprop keeps the narrower limit.
-      if(in(law,1996,1998).and.portprop(d,law).le.0d0) sure=binc
+      if(in(law,1996,1998)) then
+         if(maroom(portprop(d,law).le.0d0)) sure=binc
+      endif
       if(law.ge.2021)
      &   sure=surema(d,binc,bnkintded,bded+rnt,exemp,law)
 c 830 CMR 62.3.1. Rent can offset all Part B income,
@@ -1336,24 +1338,30 @@ c Both are taxed apart from Part B. If the rest of the income can't
 c take all of need, the answer depends on them. Then return no room,
 c so that the older, narrower limit stays. On a separate return the
 c exemptions can't move to dividends (sec. 3(A)(b)), so the rest has
-c to take them as well. The marginal runs follow the base run at
-c the edge.
+c to take them as well.
       double precision function surema(d,binc,exempt,deds,exemp,law)
       implicit none
       double precision d(255),binc,exempt,deds,exemp,portprop
-      double precision need,open,fdiff
-      integer law,mtr
-      logical, save :: room=.false.
-      common/mtrstep/fdiff,mtr
+      double precision need,open
+      logical maroom
+      integer law
       open=max(0d0,portprop(d,law))+max(0d0,d(14)-exempt)
-      surema=binc
-      if(open.le.0d0) return
       need=deds
       if(d(2).eq.3d0.or.d(2).eq.6d0) need=deds+exemp
-      if(fdiff.eq.0d0) then
-         room=need.le.binc-open
-      elseif(abs(need-(binc-open)).gt..05d0) then
-         room=need.le.binc-open
-      endif
-      if(.not.room) surema=-1d99
+      surema=-1d99
+      if(maroom(open.le.0d0.or.need.le.binc-open)) surema=binc
+      end
+
+c Whether the deductions have room, as the return itself decides it.
+c Every first run sets it anew. A marginal run keeps it, so that its
+c cent can't take the deduction off the rest of the income.
+      logical function maroom(now)
+      implicit none
+      logical now
+      logical, save :: room=.false.
+      double precision fdiff
+      integer mtr
+      common/mtrstep/fdiff,mtr
+      if(fdiff.eq.0d0) room=now
+      maroom=room
       end

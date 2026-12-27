@@ -804,13 +804,19 @@ c care credit then reads its percentage at too low an income, so
 c it keeps whole earnings and bands in cents. An empty item, or
 c TAXSIM's $.001 dividend, leaves out nothing. Judge the item
 c without what mtr adds, so the marginal pass follows the return.
+c Also true without the children's ages. Counts by age group don't
+c show who is under three or just turned six, where Oregon pays a
+c larger share, so that credit stays as it was until age1 is there.
       implicit double precision(a-h,o-z)
+      logical isexe,agevars,depvars,ispuf
+      common/comexe/isexe,agevars,depvars,ispuf
       dimension d(255),list(18)
       common /psubr/ dummy(13),extnd(0:100)
       common/mtrstep/fdiff,mtr
       data list/11,12,14,17,20,21,68,70,72,79,82,91,211,212,213,
      &   214,215,216/
-      orkeep=.false.
+      orkeep=.not.agevars
+      if(orkeep) return
       do k=1,18
          if(int(extnd(49)).eq.list(k)) then
             item=list(k)

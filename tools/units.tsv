@@ -42,9 +42,11 @@ arrelief	04ar.for
 artable	04ar.for
 artax	04ar.for
 artax21	04ar.for
+artlow	04ar.for
 artrial	04ar.for
 atcqif	04ar.for
 taxlow	04ar.for
+taxlow26	04ar.for
 testar	04ar.for
 artax77	04ar77.for
 aidends	04ar77.for
@@ -530,7 +532,6 @@ sharerate	misc.for
 ssfra	misc.for
 ssmax	misc.for
 stflate	misc.for
-taxlow21	misc.for
 test	misc.for
 testeic	misc.for
 testfullret	misc.for

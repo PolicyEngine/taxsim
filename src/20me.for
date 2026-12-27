@@ -654,16 +654,27 @@ c Could itemizing raise the federal minimum tax of 1977-82? Interest,
 c gifts and other items above 60 percent of income were a preference.
 c With no regular tax, income is low and they reach the minimum tax
 c only beside capital gains. Leave out what mtr adds, so a return
-c and its marginal pass agree. A step of more than $2,500 (option
-c 52) stays in: it can bring the minimum tax by itself.
-c Amounts are in the state year's dollars.
-      logical function mepref(d,iyear,iomit,flate)
+c and its marginal pass agree. A large step (option 52) stays in if
+c it can bring the minimum tax: the first $10,000 of preferences and,
+c from 1979, the first $20,000 of income with them are free, half
+c on a separate return. Amounts are in the state year's dollars.
+      logical function mepref(d,c,iyear,iomit,flate)
       implicit double precision(a-h,o-z)
-      dimension d(255)
+      logical mintax
+      dimension d(255),c(255)
       common/mtrstep/fdiff,mtr
       gains=d(70)
       prefs=d(81)
-      if(abs(fdiff).le.2500d0) then
+      free=1d4/flate
+      if(d(2).eq.3d0.or.d(2).eq.6d0) free=free/2
+      extra=max(0d0,c(30)-.6d0*max(0d0,c(2)))
+      if(iyear.le.1978) then
+         mintax=.5d0*gains+prefs+extra.gt.free
+      else
+         mintax=max(0d0,c(2))+.6d0*gains+extra.gt.2*free.or.
+     &      prefs.gt.free
+      endif
+      if(.not.mintax) then
          if(mtr.eq.70) gains=gains-fdiff/flate
          if(mtr.eq.81) prefs=prefs-fdiff/flate
       endif
@@ -845,7 +856,7 @@ c copy, never on a standard trial or a nonitemizer gift return.
 c Through 1982 much of the itemized amount was a tax preference.
 c If it could raise the federal minimum tax, nobody would itemize.
          if(law.le.1986.and.in(iyear,1977,1986).and.
-     &      .not.mepref(d,iyear,iomit,flate).and.
+     &      .not.mepref(d,c,iyear,iomit,flate).and.
      &      d(4).ne.-2d0.and.c(26).eq.0d0.and.c(29).eq.0d0
      &      .and.c(23).eq.0d0.and.c(30).gt.c(3)) then
             saved=state

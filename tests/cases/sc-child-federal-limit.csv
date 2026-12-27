@@ -1,0 +1,8 @@
+taxsimid,year,state,mstat,page,sage,depx,age1,pwages,mortgage,idtl,opt1,opt1v,mtr
+# 1-2: one cent brings federal income to the limit on itemized deductions and exemptions, option 49 at 50. The rate stays 7.
+# 3-5: option 88 at $100,000 of taxable income. The table ends one cent after row 3: 6,507 to 6,510.40.
+1,2014,41,2,35,35,1,4,305049.98,25500,2,49,50,85
+2,2014,41,2,35,35,1,4,305049.99,25500,2,49,50,85
+3,2014,41,2,35,35,1,4,128199.49,0,2,88,1,85
+4,2014,41,2,35,35,1,4,128199.50,0,2,88,1,85
+5,2014,41,2,35,35,1,4,128200.49,0,2,88,1,85

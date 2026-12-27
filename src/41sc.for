@@ -101,8 +101,8 @@ c xmp and earmax need updating for 2024
      & xmp(2018:last), child6(2003:2022)                                                           
       dimension pnsion(1977:last),pns65(1993:last),char(1977:1984)              
       double precision irales,keoles                                            
-      logical roundsc,overcent,rows
-      logical, save :: cut=.false.
+      logical roundsc,overcent,rows,table
+      logical, save :: cut=.false.,cutded=.false.
       common/mtrstep/fdiff,mtr
       dimension phase1(2013:2017),phasej(2013:2017),phaseh(2013:2017)
       integer sep                               
@@ -454,8 +454,10 @@ c cents by default would spoil the marginal rate.
      &     roundsc=.false.
 c The federal cut of itemized deductions has fractions of a cent.
 c Rounding to cents by default would spoil the marginal rate.
+c A marginal step keeps the side of the return itself.
+        if(fdiff.eq.0d0) cutded=c(34).gt.0d0
         if(law.le.2017.and.exemp.gt.0d0.and.(c(26).le.0d0
-     &     .or.(int(extnd(49)).eq.50.and.(c(34).le.0d0.or.
+     &     .or.(int(extnd(49)).eq.50.and.(.not.cutded.or.
      &     int(extnd(88)).gt.0)))) then
 c So has the federal exemption while it phases out, unless South
 c Carolina gives it back.
@@ -466,6 +468,8 @@ c A marginal step keeps the side of the return itself.
         endif
         if(roundsc) then
            base=max(0d0,taxinc-(c(2)-cleanfagi(d,c)))
+           exact=base
+           table=.true.
            if(int(extnd(88)).gt.0) then
 c With the child deduction each SC1040 line is rounded by itself.
               if(law.le.2017.and.exemp.gt.0d0.and.base.gt.0d0) then
@@ -479,6 +483,13 @@ c With the child deduction each SC1040 line is rounded by itself.
      &              base=base-(wdollar(d(22),d)-d(22))
               endif
               taxinc=wdollar(max(0d0,base),d)
+c From $100,000 on there is no table. The schedule then applies to
+c the exact sum: with whole dollars one cent would show 700 percent.
+              if(law.le.2017.and.exemp.gt.0d0.and.
+     &           taxinc.ge.100000d0) then
+                 taxinc=wcent(exact,d)
+                 table=.false.
+              endif
            else
               taxinc=wcent(base,d)
            endif
@@ -489,11 +500,8 @@ c for each $100 up to $100,000, at its middle (tables of 2013-16).
         shown=taxinc
         rows=roundsc.and.int(extnd(88)).gt.0.and.exemp.gt.0d0.and.
      &     in(law,1994,2017)
-c From $100,000 on there is no table: the schedule applies to whole
-c dollars. A whole-dollar tax from TAXSIM's own brackets would jump
-c at another cent than the worksheet's, so the tax keeps its cents.
-        if(taxinc.ge.100000d0) rows=.false.
-        if(rows.and.taxinc.gt.0d0.and.taxinc.lt.100000d0) then
+        if(rows) rows=table
+        if(rows.and.taxinc.gt.0d0) then
            width=100d0
            if(taxinc.lt.7000d0) width=50d0
            taxinc=width*(aint(taxinc/width)+.5d0)

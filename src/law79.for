@@ -1143,9 +1143,10 @@ c Estimate the relationship: 19 to 24 and at least 15 years
 c younger than either reported filer. TAXSIM chose the limit of 25,
 c so older sons and daughters are missed. Use x to avoid the default
 c spouse age 40. Status 66 is a separate return too, with d(3) = 2.
+c Option 49 at 3 clears d(3), so ask the CSV's status as well.
 c Option 49 at 225 takes out the children, so none of 19 counts.
            if(agevars.and.lawyr.ge.1979.and.d(3).ne.2d0.and.
-     &        int(extnd(49)).ne.225) then
+     &        x(4).ne.66d0.and.int(extnd(49)).ne.225) then
               filerage=x(5)
               if(mstat.eq.2) filerage=max(filerage,x(6))
               filerage=min(filerage-15d0,25d0-1d-6)

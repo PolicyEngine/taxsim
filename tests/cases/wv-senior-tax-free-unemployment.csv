@@ -1,5 +1,5 @@
-# Unemployment pay that federal income leaves out isn't in a spouse's West Virginia income either.
 taxsimid,year,state,mstat,page,sage,pwages,swages,psemp,ssemp,pui,sui,intrec,idtl
+# Unemployment pay that federal income leaves out isn't in a spouse's West Virginia income either.
 1,1980,49,2,66,40,0,10000,4000,0,162,0,0,2
 2,1980,49,2,66,40,0,10000,4000,0,0,0,0,2
 3,1980,49,2,66,40,0,10000,4000,0,4000,0,0,2

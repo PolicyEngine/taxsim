@@ -655,9 +655,13 @@ c gifts and other items above 60 percent of income were a preference.
 c With no regular tax, income is low and they reach the minimum tax
 c only beside capital gains. Leave out what mtr adds, so a return
 c and its marginal pass agree. A large step (option 52) stays in if
-c it can bring the minimum tax: the first $10,000 of preferences and,
-c from 1979, the first $20,000 of income with them are free, half
-c on a separate return. Amounts are in the state year's dollars.
+c it can bring the minimum tax beside itemized deductions. Of these,
+c 60 to 100 percent of income count. The first $10,000 of preferences
+c are free, and from 1979 the first $20,000 of income after the
+c deductions with 60 percent of gains, half on a separate return.
+c Taxes don't count among the 60 to 100 percent then (Form 6251).
+c From 1979 the other preferences have a tax of their own, the same
+c with either deduction. Amounts are in the state year's dollars.
       logical function mepref(d,c,iyear,iomit,flate)
       implicit double precision(a-h,o-z)
       logical mintax
@@ -667,17 +671,17 @@ c on a separate return. Amounts are in the state year's dollars.
       prefs=d(81)
       free=1d4/flate
       if(d(2).eq.3d0.or.d(2).eq.6d0) free=free/2
-      extra=max(0d0,c(30)-.6d0*max(0d0,c(2)))
       if(iyear.le.1978) then
+         extra=max(0d0,min(c(30),max(0d0,c(2)))-.6d0*max(0d0,c(2)))
          mintax=.5d0*gains+prefs+extra.gt.free
       else
-         mintax=max(0d0,c(2))+.6d0*gains+extra.gt.2*free.or.
-     &      prefs.gt.free
+         taxes=d(50)+d(51)+d(52)+d(54)+d(55)
+         extra=max(0d0,c(30)-taxes-.6d0*max(0d0,c(2)-taxes))
+         mintax=c(2)-c(30)-c(83)+.6d0*gains+extra.gt.2*free
       endif
-      if(.not.mintax) then
-         if(mtr.eq.70) gains=gains-fdiff/flate
-         if(mtr.eq.81) prefs=prefs-fdiff/flate
-      endif
+      if(mtr.eq.70.and..not.mintax) gains=gains-fdiff/flate
+      if(mtr.eq.81.and.(iyear.ge.1979.or..not.mintax))
+     &   prefs=prefs-fdiff/flate
       if(iomit.eq.70) gains=0d0
       mepref=iyear.le.1982.and.(gains.gt..005d0/flate.or.
      &   prefs.gt.1d-6.or.d(164).gt.0d0)

@@ -710,8 +710,8 @@ c option 49 can have left out.
       integer, parameter :: sched(*)=(/74,75,76,77,78/)
       logical capped,replaceE,isexe,agevars,depvars,ispuf,meschedr,in
       logical mepref,over,back
-      logical, save :: over0(2)=.false.
-      double precision, save :: saving(2)=0d0,items(2)=0d0
+      logical, save :: elect0(2)=.false.
+      double precision, save :: saving(2)=0d0
       dimension dcopy(255),ccopy(255)
       common/mtrstep/fdiff,mtr
       common/comexe/isexe,agevars,depvars,ispuf
@@ -873,8 +873,9 @@ c copy, never on a standard trial or a nonitemizer gift return.
 c Through 1982 much of the itemized amount was a tax preference.
 c If it could raise the federal minimum tax, nobody would itemize.
 c Schedule A must be over the zero bracket amount, in cents, without
-c state tax: the input doesn't have the tax paid in the year. The
-c marginal pass follows its base run in that.
+c state tax: the input doesn't have the tax paid in the year. Where
+c the return itself itemizes only by this rule, elect0, the marginal
+c pass keeps that. Any other return chooses again after the step.
          k=1
          if(d(4).eq.-1d0) k=2
          paid=d(50)
@@ -882,16 +883,15 @@ c marginal pass follows its base run in that.
          over=wcent(c(30)-paid,d).gt.wcent(c(3),d)+1d-6
          back=.false.
          if(fdiff.eq.0d0) then
-            over0(k)=over
+            elect0(k)=.false.
             saving(k)=0d0
-            items(k)=c(30)
-         else
-            over=over0(k)
+         elseif(elect0(k)) then
+            over=.true.
 c From 1982 this pass can lose the gifts, c(231), if the federal
 c return falls back to the standard deduction. Put them back.
 c They are out only if all of Schedule A is within the zero bracket
 c amount and a nonitemizer's own gifts.
-            back=over.and.c(26).eq.0d0.and.c(231).gt.0d0.and.
+            back=c(26).eq.0d0.and.c(231).gt.0d0.and.
      &         c(30)+c(231).le.c(3)+c(23)+1d-6
             if(back) c(30)=c(30)+c(231)
          endif
@@ -906,6 +906,7 @@ c amount and a nonitemizer's own gifts.
                call metax77(dcopy,ccopy,saving(k),law,beforeSS,basetol,
      &                      stol,tis)
                state=saved
+               elect0(k)=.true.
             endif
             c(26)=1d0
             c(24)=c(30)

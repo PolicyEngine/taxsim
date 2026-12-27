@@ -41,7 +41,7 @@ taxsimid,year,state,mstat,page,sage,depx,age1,childcare,pwages,swages,intrec,ui,
 406,2017,4,1,40,0,0,0,0,100000,0,0,0,0,20000,0,25000,0,47,52,10000,91,1,2
 407,2017,4,1,40,0,0,0,0,100000,0,0,0,0,20000,0,25000,0,47,52,11000,91,1,2
 # The pension deduction lowers the AGI floor. Option 49 omits
-# the expense federally. Option 79 selects the Arkansas law year.
+# the expense, so it changes no tax. Option 79 selects the Arkansas law year.
 408,2016,4,1,65,0,0,0,0,100000,0,0,0,10000,0,0,25000,0,47,52,8000,91,1,2
 409,2017,4,1,40,0,0,0,0,100000,0,0,0,0,0,0,25000,0,47,52,11000,49,47,2
 410,2018,4,1,40,0,0,0,0,100000,0,0,0,0,0,0,25000,0,47,52,9000,79,-1,2

@@ -1,0 +1,8 @@
+taxsimid,year,state,mstat,page,sage,pwages,mortgage,idtl
+# Credit for the elderly and a tax that ends on half a cent, which rounds up.
+# 14,315 - 7,850 - 4,050 = 2,415, tax 241.50. Credit .15 x (5,000 - 3,407.50) = 238.875. Tax 2.625, printed 2.63.
+1,2016,0,1,67,0,14315,0,2
+# Itemized: 15,115 - 9,000 - 4,050 = 2,065, tax 206.50. Credit .15 x (5,000 - 3,807.50) = 178.875. Tax 27.625, printed 27.63.
+2,2016,0,1,67,0,15115,9000,2
+# With 14,300 of wages tax and credit are both 240, or 125 with the mortgage, so nothing is due either way: the standard deduction.
+3,2016,0,1,67,0,14300,9000,2

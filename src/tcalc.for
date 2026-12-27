@@ -14,7 +14,6 @@
       common/idearly/earlyitems
       logical specitem,preferstd,in
       common/mtrstep/fdiff,mtr
-      common/meelect0/melect0(2)
       common/idround/resid(0:4,0:1)
       logical idyears
       common/idworksheet/depearn,idyears
@@ -26,7 +25,6 @@ c nlaw has refreshed c even when no state calculation runs.
 
 c A probe can enter a trial skipped by this return's base pass.
       if(fdiff.eq.0d0) resid=0d0
-      if(fdiff.eq.0d0) melect0=0
       i51=int(extnd(51))
       d51=d(51)
 c Use the same qualifying return for both itemization trials.

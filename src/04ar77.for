@@ -401,7 +401,9 @@ c non-itemizer charitable contribution
       xitded = max(0.0d0,c(30)-d(50))                                   
 c In 1982-86 law79 keeps nonitemizers' gifts outside c(30). With
 c option 51 at 3 (ided 0) there is no separate state trial (254).
-      if((d(254).eq.1d0.or.(ided.eq.0.and.early)).and.
+c Couples whose pension owner isn't known keep what they had.
+      if(.not.keep.and.
+     &   (d(254).eq.1d0.or.(ided.eq.0.and.early)).and.
      &   c(26).eq.0d0.and.law.le.2017.and.
      &   in(int(d(101)),1982,1986)) xitded=xitded+giftded(d,c)
 c Arkansas has not conformed to certain provisions in TCJA                      

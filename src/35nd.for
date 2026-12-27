@@ -4,7 +4,7 @@ c 2024 guessed at crmax,earmax,timax,ded
       parameter(last=2025,las=1)
       integer sep                                                               
       logical in,isexe,agevars,depvars,ispuf
-      logical usetab,exemptss,printhead,surtax,older
+      logical usetab,exemptss,printhead,surtax,older,nost,keepnd
       double precision ndtable
       common/comexe/isexe,agevars,depvars,ispuf
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
@@ -212,9 +212,16 @@ c Take the tax after the lower rates on gains, with the minimum tax,
 c from 1987 (1987 ch. 692). c(77) taxes gains at ordinary rates.
       fedbase=c(77)
 c If the federal limit cut the itemized deductions, the state tax to
-c add back isn't known either, so c(77) stays.
-      if(law.ge.1987.and..not.older.and.
-     &   (c(26).le.0d0.or.c(34).le.0d0)) then
+c add back isn't known either, so c(77) stays. Option 49 at 50 keeps
+c that tax out of the federal deduction, so then it is known: none.
+c Before 2000 the credit below takes every gift of an itemizer for
+c one to a school. With option 49 don't lower the tax any further
+c for that: there keepnd leaves all as it was.
+      nost=int(extnd(49)).eq.50
+      keepnd=nost.and.law.le.1999.and.c(26).gt.0d0.and..not.surtax
+     &   .and.d(58)+d(59)+d(60).gt.0d0
+      if(law.ge.1987.and..not.older.and..not.keepnd.and.
+     &   (c(26).le.0d0.or.c(34).le.0d0.or.nost)) then
          fedbase=c(52)+c(70)
 c The add-on minimum tax of federal years through 1982 (option 79).
          if(int(d(101)).le.1982) fedbase=fedbase+c(63)
@@ -294,10 +301,7 @@ c it, NDCC 57-38-01.2(1). A standard filer deducted none.
 c https://ndlegis.gov/assembly/sessionlaws/1979/pdf/TAXES.pdf#page=55
 c Option 49 at 50 keeps the tax out of the federal deduction too.
         addback = d(50)
-c The credit below takes every gift of an itemizer for one to a
-c school. With option 49, don't lower the tax any further for that.
-        if(c(26).le.0d0.or.int(extnd(49)).eq.50.and.
-     &     (surtax.or.d(58)+d(59)+d(60).le.0d0)) addback = 0d0
+        if(c(26).le.0d0.or.nost.and..not.keepnd) addback = 0d0
         if(older) addback = d(50)
         taxinc = max(0.0d0,c(29)+addback-fded-addex-medexp)
         call look(tab87,taxinc,8,n,statax,1.0d00,0.0d0,rt,d)                 

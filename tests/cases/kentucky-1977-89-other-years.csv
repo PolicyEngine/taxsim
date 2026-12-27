@@ -1,0 +1,14 @@
+taxsimid,year,state,mstat,page,sage,idtl,pwages,swages,psemp,ssemp,intrec,ltcg,proptax,mtr,opt1,opt1v,opt2,opt2v
+# Kentucky's laws of 1987-89 with a later federal year have no deduction for half of self-employment tax. 1: 1990 and law of 1988: 552.91. 2: 2019 and 1988:
+# 2921613.16 - 883104.06 - 650 = 2037859.10, 280 + 6% of the rest over 8000 - 20 = 122051.55. 3: 2012, when the deduction was more than half. 4: a couple,
+# each spouse with the own profit. 5-6: 1984 and law of 1986: minimum tax isn't deducted, 779.58 for profit and for wages. 7: a matching year as before. 8: a couple of 2012.
+1,1990,18,1,40,0,2,0,0,14800,0,0,0,0,0,79,-2,0,0
+2,2019,18,1,40,0,2,0,0,2000000,0,921613.16,0,0,0,79,-31,0,0
+3,2012,18,1,40,0,2,0,0,30000,0,0,0,0,0,79,-24,0,0
+4,1995,18,2,40,40,2,0,0,30000,10000,0,0,0,0,79,-7,0,0
+5,1984,18,1,40,0,2,0,0,60000,0,0,0,40000,0,79,2,0,0
+6,1984,18,1,40,0,2,60000,0,0,0,0,0,40000,0,79,2,0,0
+7,1988,18,1,40,0,2,0,0,14800,0,0,0,0,0,0,0,0,0
+8,2012,18,2,61,65,2,133827.73,0,300,2100,0,0,0,0,79,-24,0,0
+# 9: option 87 in 2012. Federal income leaves out half of self-employment tax all the same, so it counts again: 10292.15.
+9,2012,18,2,40,40,2,196600,0,0,27400,0,0,0,0,79,-24,87,1

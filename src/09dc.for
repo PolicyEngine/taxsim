@@ -457,10 +457,16 @@ c the deduction, which line f lets the couple share as they like.
             if(d(205).ge.65d0) ownh=2d0*amnt
             if(d(206).ge.65d0) ownw=2d0*amnt
          endif
-c Before 1990 the federal return left out part of the pay.
-         if(law.le.2020.and.law.ne.2004.and.law.ne.2007)
-     &      call uiowned(d,c,v)
-         call splitagi(agi+v(82)-c(78),pui,sui,v,cc,agih,agiw)
+c Through 1981 agi already excludes all unemployment pay.
+         if(law.le.1981) then
+            v(82)=0d0
+            v(180)=0d0
+            call splitagi(agi,0d0,0d0,v,cc,agih,agiw)
+         else
+            if(law.le.2020.and.law.ne.2004.and.law.ne.2007)
+     &         call uiowned(d,c,v)
+            call splitagi(agi+v(82)-c(78),pui,sui,v,cc,agih,agiw)
+         endif
 c         agih=agih-xa(35)
 c         agiw=agiw-xa(36)
          dedex=deduc+exemp

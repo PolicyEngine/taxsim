@@ -1,1 +1,1 @@
-Arkansas, 2007–2020: untaxed transfers now count toward the limits of the low income tax tables, as Social Security already did. Filers whose total income is above the last printed row pay the regular tax, as the tax booklets say.
+Arkansas, 2007–2020: untaxed transfers now count toward the limits of the low income tax tables, as Social Security already did. Filers whose total income is above the last printed row pay the regular tax, as the tax booklets say. Heads of household with two or more dependents in 2019 and 2020 do so from $100 above it.

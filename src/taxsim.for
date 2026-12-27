@@ -338,6 +338,8 @@ c      do 111 i=1,31
 c        ficavars(i)=0.
 c111   continue
       ficavars=0
+c The return before this one ended on a marginal pass. Start afresh.
+      fdiff=0d0
       call sstax(data,comnew,lawyr)
       call nlaw(data,lawyr)
       call sstax(data,comnew,lawyr)

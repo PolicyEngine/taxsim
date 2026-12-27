@@ -14,8 +14,11 @@ c
       parameter(last=2024)
       logical amt0102,pepsteps,careprobe,overcent,odleft
       logical idyears
+      common/fedctc/ctcred
+      save /fedctc/
       common/idworksheet/depearn,idyears
       common/amtsepa/amtadd
+      common/alodc/odused
       common/mtrstep/fdiff,mtr
       integer mpep
       double precision pepmin(2006:2009)
@@ -1978,9 +1981,11 @@ c The slope follows regular taxable income even under AMT.
       endif
 c Only unused credit can absorb tax on the next cent of wages.
       odleft=.false.
+      odused=0d0
       if(lawyr.eq.2021) then
          odleft=odcred.gt.avail
          odcred=min(avail,odcred)
+         odused=odcred
          avail=avail-odcred
        endif                                           
       avail = max(0.0d0,avail - d(38) - d(35) - d(40))                 

@@ -40,8 +40,8 @@ taxsimid,year,state,mstat,page,sage,depx,age1,age2,pwages,swages,pensions,childc
 110,2025,7,1,70,0,0,0,0,0,0,82000,0,2,88,1
 # NJ 2025 pension exclusion (N.J.S.A. 54A:6-10, NJ-1040 line 28a), single:
 # up to $75,000 to $100,000, 37.5% to $125,000, 18.75% to $150,000.
-# 11 is in the first band, $315 / $315. 12-13 are $3,232.51 / $4,474.66 and
-# $4,323.38 / $4,992.23. 14 is above the table, $7,365.05 / $7,365.05.
+# 11 is in the first band, $315 / $315. 12-13 are $4,474.66 and $4,992.23
+# in both modes, because the default follows the law's steps here. 14 is above the table, $7,365.05 / $7,365.05.
 11,2025,31,1,70,0,0,0,0,0,0,99000,0,2,0,0
 111,2025,31,1,70,0,0,0,0,0,0,99000,0,2,88,1
 12,2025,31,1,70,0,0,0,0,0,0,130000,0,2,0,0
@@ -89,11 +89,9 @@ taxsimid,year,state,mstat,page,sage,depx,age1,age2,pwages,swages,pensions,childc
 126,2025,36,1,40,0,0,0,0,749999,0,0,0,2,88,1
 27,2025,36,1,40,0,0,0,0,750000,0,0,0,2,0,0
 127,2025,36,1,40,0,0,0,0,750000,0,0,0,2,88,1
-# NJ pension exclusion just over $100,000. The default share runs down from
-# 100%, and Worksheet D's cap still limits the amount: $75,000 single, $50,000
-# separate. 28-29 are single at $100,001 and $105,000, $332.52 / $1,850.16 and
-# $420.00 / $2,022.78. 30-31 are separate, $1,159.56 / $2,540.79 and
-# $1,435.75 / $2,762.73.
+# NJ pension exclusion just over $100,000, the same in both modes. 28-29 are
+# single at $100,001 and $105,000, 37.5%: $1,850.16 and $2,022.78. 30-31 are
+# separate, 25%: $2,540.79 and $2,762.73.
 28,2025,31,1,70,0,0,0,0,0,0,100001,0,2,0,0
 128,2025,31,1,70,0,0,0,0,0,0,100001,0,2,88,1
 29,2021,31,1,70,0,0,0,0,0,0,105000,0,2,0,0
@@ -102,10 +100,8 @@ taxsimid,year,state,mstat,page,sage,depx,age1,age2,pwages,swages,pensions,childc
 130,2021,31,6,70,0,0,0,0,0,0,100001,0,2,88,1
 31,2025,31,6,70,0,0,0,0,0,0,105000,0,2,0,0
 131,2025,31,6,70,0,0,0,0,0,0,105000,0,2,88,1
-# 32 is single at $99,999, where the $75,000 cap binds, $332.48 / $332.48. It
-# doesn't bind in 33-34.
-# 33 is single at $120,000, $1,712.00 / $2,540.75. 34 is joint at $105,000,
-# $0 / $778.75, where the joint cap is $100,000 and the default share is 90%.
+# 32 is single at $99,999, where the $75,000 cap binds, $332.48. 33 is single at
+# $120,000, 37.5%: $2,540.75. 34 is joint at $105,000, 50%: $778.75.
 32,2025,31,1,70,0,0,0,0,0,0,99999,0,2,0,0
 132,2025,31,1,70,0,0,0,0,0,0,99999,0,2,88,1
 33,2025,31,1,70,0,0,0,0,0,0,120000,0,2,0,0

@@ -660,10 +660,58 @@ c The state year, including option 79, determines eligibility.
      &         .and.d(9).gt.0d0.and.d(101).ge.1987d0
       end
 
+c Could itemizing raise the federal minimum tax of 1977-82? Interest,
+c gifts and other items above 60 percent of income were a preference.
+c With no regular tax, income is low and they reach the minimum tax
+c only beside capital gains. Leave out what mtr adds, so a return
+c and its marginal pass agree. A large step in gains (option 52)
+c stays in if it can bring the minimum tax beside itemized
+c deductions. Of these,
+c 60 to 100 percent of income count. The first $10,000 of preferences
+c are free, and from 1979 the first $20,000 of income after the
+c deductions with 60 percent of gains, half on a separate return.
+c Taxes don't count among the 60 to 100 percent then (Form 6251).
+c From 1979 the other preferences have a tax of their own, the same
+c with either deduction. Amounts are in the state year's dollars.
+      logical function mepref(d,c,iyear,iomit,flate)
+      implicit double precision(a-h,o-z)
+      logical mintax
+      dimension d(255),c(255)
+      common/mtrstep/fdiff,mtr
+c A short-term loss comes off the gains first. Leave no doubt out: take
+c 60 percent of gains from 1978 (sales after October), and take the
+c larger excess deductions, with or without the taxes, one of which
+c option 49 can have left out.
+      gains=d(70)
+      gnet=max(0d0,gains+min(0d0,d(68)))
+      if(iomit.eq.68) gnet=max(0d0,gains)
+      prefs=d(81)
+      free=1d4/flate
+      if(d(2).eq.3d0.or.d(2).eq.6d0) free=free/2
+      if(iyear.le.1978) then
+         extra=max(0d0,min(c(30),max(0d0,c(2)))-.6d0*max(0d0,c(2)))
+         share=.5d0
+         if(iyear.eq.1978) share=.6d0
+         mintax=share*gnet+prefs+extra.gt.free
+      else
+         taxes=d(50)+d(51)+d(52)+d(54)+d(55)
+         extra=max(0d0,c(30)-taxes-.6d0*max(0d0,c(2)-taxes))
+         extra=max(extra,c(30)-.6d0*max(0d0,c(2)))
+         mintax=c(2)-c(30)-c(83)+.6d0*gnet+extra.gt.2*free
+      endif
+      if(mtr.eq.70.and..not.mintax) gains=gains-fdiff/flate
+      if(mtr.eq.81) prefs=prefs-fdiff/flate
+      if(iomit.eq.70) gains=0d0
+      mepref=iyear.le.1982.and.(gains.gt..005d0/flate.or.
+     &   prefs.gt.1d-6.or.d(164).gt.0d0)
+      end
+
       subroutine metax(d,c,statax,law,flate)
       implicit double precision(a-h,o-z)
       dimension d(255),c(255)
       double precision metrade,eblf
+      common/calc/state(25)
+      double precision saved(25)
       common/xcom/x(55)
       integer, parameter :: direct(*)=(/11,14,19,20,22,23,24,
      &                                  72,224/)
@@ -671,6 +719,11 @@ c The state year, including option 79, determines eligibility.
       integer, parameter :: gains(*)=(/68,70/)
       integer, parameter :: sched(*)=(/74,75,76,77,78/)
       logical capped,replaceE,isexe,agevars,depvars,ispuf,meschedr,in
+      logical mepref,over,back
+      logical, save :: elect0(2)=.false.
+      double precision, save :: saving(2)=0d0
+      dimension dcopy(255),ccopy(255)
+      common/mtrstep/fdiff,mtr
       common/comexe/isexe,agevars,depvars,ispuf
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
@@ -823,7 +876,61 @@ c Count restored inputs only if they enter those adjustments.
       endif
       stol=64d0*epsilon(1d0)*scale
       if(law.le.2021) then
+c Former IRC 63(g), Maine section 5125. Law79 clears a
+c voluntary election when neither choice leaves taxable income.
+c Slot 30 still holds Schedule A. Restore it only on Maine's
+c copy, never on a standard trial or a nonitemizer gift return.
+c Through 1982 much of the itemized amount was a tax preference.
+c If it could raise the federal minimum tax, nobody would itemize.
+c Schedule A must be over the zero bracket amount, in cents, without
+c state tax: the input doesn't have the tax paid in the year. Where
+c the return itself itemizes only by this rule, elect0, the marginal
+c pass keeps that. Any other return chooses again after the step.
+         k=1
+         if(d(4).eq.-1d0) k=2
+         paid=d(50)
+         if(iomit.eq.50) paid=0d0
+         over=wcent(c(30)-paid,d).gt.wcent(c(3),d)+1d-6
+         back=.false.
+         if(fdiff.eq.0d0) then
+            elect0(k)=.false.
+            saving(k)=0d0
+         elseif(elect0(k)) then
+            over=.true.
+c From 1982 this pass can lose the gifts, c(231), if the federal
+c return falls back to the standard deduction. Put them back.
+c They are out only if all of Schedule A is within the zero bracket
+c amount and a nonitemizer's own gifts.
+            back=c(26).eq.0d0.and.c(231).gt.0d0.and.
+     &         c(30)+c(231).le.c(3)+c(23)+1d-6
+            if(back) c(30)=c(30)+c(231)
+         endif
+         if(law.le.1986.and.in(iyear,1977,1986).and.
+     &      .not.mepref(d,c,iyear,iomit,flate).and.
+     &      d(4).ne.-2d0.and.c(26).eq.0d0.and.c(29).eq.0d0
+     &      .and.(back.or.c(23).eq.0d0).and.over) then
+            if(fdiff.eq.0d0) then
+               saved=state
+               dcopy=d
+               ccopy=c
+               call metax77(dcopy,ccopy,saving(k),law,beforeSS,basetol,
+     &                      stol,tis)
+               state=saved
+               elect0(k)=.true.
+            endif
+            c(26)=1d0
+            c(24)=c(30)
+            call metax77(d,c,statax,law,beforeSS,basetol,stol,tis)
+            if(fdiff.eq.0d0) saving(k)=saving(k)-statax
+            return
+         endif
          call metax77(d,c,statax,law,beforeSS,basetol,stol,tis)
+c A large step in gains can bring the federal minimum tax, and which
+c deduction is cheaper then isn't worked out here. The rate is then
+c the one of the standard deduction at both ends, so take off what
+c itemizing saves the return itself.
+         if(fdiff.ne.0d0.and.mtr.eq.70.and.c(26).eq.0d0)
+     &      statax=statax-saving(k)
       else
          call metax22(d,c,statax,law,beforeSS,basetol,stol,tis)
       endif

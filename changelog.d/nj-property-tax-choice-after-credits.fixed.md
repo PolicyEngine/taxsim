@@ -1,0 +1,1 @@
+New Jersey from 2018: the choice between the property tax deduction and the $50 credit now looks at the tax after the child credit and the care credit, which depend on taxable income. Tax falls by up to a few hundred dollars for families near an income limit of those credits.

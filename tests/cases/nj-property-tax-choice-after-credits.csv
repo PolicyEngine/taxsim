@@ -1,0 +1,14 @@
+taxsimid,year,state,mstat,page,sage,depx,age1,pwages,swages,psemp,scorp,proptax,childcare,idtl,mtr,opt1,opt1v
+# The property tax deduction or the $50 credit, whichever leaves less to pay after the child and care credits.
+# 1-2. 84000 - 3500 - 300 = 80200, or 79000 with the deduction. 1610 less a child credit of 200 = 1410.
+1,2025,31,2,40,40,1,4,74000,0,10000,-600,1200,0,2,85,0,0
+2,2025,31,2,40,40,1,4,74000,0,10000,-600,1200,0,2,85,88,1
+# 3-4. A cent more or less of wages doesn't cost the credit.
+3,2025,31,2,40,40,1,4,64195.06,10000,10000,-600,1200,0,2,85,88,1
+4,2025,31,2,40,40,1,4,64195.07,10000,10000,-600,1200,0,2,85,88,1
+# 5-7. The same with the care credit, 2020, 2021 and 2025.
+5,2020,31,2,40,40,1,8,34600,10000,10000,-1200,2500,3000,2,85,0,0
+6,2021,31,2,40,40,1,8,134000,10000,10000,-600,850,3000,2,85,88,1
+7,2025,31,2,40,40,1,8,134000,10000,10000,-600,850,3000,2,85,0,0
+# 8. No business loss: 80200 of wages income less 3500 is under every limit. Nothing changes.
+8,2025,31,2,40,40,1,4,74000,0,0,0,1200,0,2,85,0,0

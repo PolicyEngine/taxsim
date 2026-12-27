@@ -1929,7 +1929,7 @@ c who isn't a qualifying child. Line 6 is the child tax credit, so
 c keep no more than the children's own part after the phaseout,
 c worked out as on the federal return.
          kyr = int(d(101))
-         if(kyr.ge.1997) call phasebase(d,kyr,fbase,ftol)
+         if(kyr.ge.1997) call phasebase(d,kyr,fbase,ftol,phss)
          if(in(kyr,2018,2026).and.kyr.ne.2021) then
             odc = 500d0*max(0d0,d(8)-nfed)
             if(odc.gt.0d0) then

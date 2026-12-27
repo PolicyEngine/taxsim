@@ -3711,6 +3711,12 @@ def check_cases(args):
         try:
             text = case.read_text()
             columns, keys = layout(text)
+            if case.name == "ar-transfers.csv":
+                invalid = (text.splitlines()[0] + "\n"
+                           "21,2015,4,1,40,13000,-100,2101,2,0,0\n")
+                rejection_text = run(exe, invalid, rejection=True)
+                if not re.search(r"Item in error\s*:\s*22 transfers\s+-100", rejection_text):
+                    raise ValueError("Expected rejection of negative transfers")
             if case.name == "ptc-magi-transfers.csv":
                 check_ptc(exe, case)
             if case.name == "fed-1982-86-itemization.csv":

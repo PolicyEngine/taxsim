@@ -674,6 +674,7 @@ c larger excess deductions, with or without the taxes, one of which
 c option 49 can have left out.
       gains=d(70)
       gnet=max(0d0,gains+min(0d0,d(68)))
+      if(iomit.eq.68) gnet=max(0d0,gains)
       prefs=d(81)
       free=1d4/flate
       if(d(2).eq.3d0.or.d(2).eq.6d0) free=free/2

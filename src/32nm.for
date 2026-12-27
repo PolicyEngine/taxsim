@@ -7,7 +7,8 @@ c Problem in 2022 for 10000 wages one dep, low income credit is off $40
 c cgded from20mar2024 guessed at exlow,eicr,chlim
       implicit double precision (A-H,O-Z)
       parameter (last=2025,las=1)                                       
-      logical in,in1825,nmworks
+      logical in,in1825,nmworks,older
+      common/nmolder/older
       common/data51/d51
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
      &earncr,credit,rt,taxbc,rebate,solcrd,ctc,gcred,amt,fedtax,
@@ -758,9 +759,12 @@ c NM cdcc: child day care credit only since 1981
       exp=0.
       chcr=0.
       if(law.ge.1981) then
-         if(total.le.chlim(law)+64d0*spacing(chlim(law))) then
+         top=chlim(law)
+c The older result, below, had two digits of 1997 the wrong way round.
+         if(older.and.law.eq.1997) top=20137d0
+         if(total.le.top+64d0*spacing(top)) then
 c nlaw restores expenses omitted by option 49 before state tax.
-            if(nmworks(d).and.int(extnd(49)).ne.64) then
+            if(nmworks(d,c).and.int(extnd(49)).ne.64) then
                child = min(nmcare(d),4)
                avgexp = 0.d0
                if(child.gt.0) avgexp = d(64) / child
@@ -779,8 +783,11 @@ c  refundable property tax rebate for persons 65 or over Form RC-1
 c  with a Modified AGI of $16k or less                                          
       pcred=0.                
       if(d(9).gt.0d0.and.
+     &   d(105).eq.0d0.and.
      &   total.le.16000d0+64d0*spacing(16000d0)) then
-       pmax=tablki(proptb,17,modagi-.0015d0,d)                                       
+       base=modagi
+       if(int(extnd(88)).gt.0) base=total
+       pmax=tablki(proptb,17,base-.0015d0,d)
 c PIT-RC, Section III uses tax billed on the principal residence.
        ptax=d51+.06*d(160)
        pcred=twn(ptax-pmax,0.0d0,250.d0/sep)                                    
@@ -907,7 +914,10 @@ c Keep TAXSIM's continuous interpolation in default mode.
       implicit double precision(a-h,o-z)
       dimension d(255),c(255)
       double precision modagi
-      logical isexe,agevars,depvars,ispuf
+      logical isexe,agevars,depvars,ispuf,older
+      logical, save :: both0=.false.,older0=.false.
+      common/nmolder/older
+      common/mtrstep/fdiff,mtr
       common/comexe/isexe,agevars,depvars,ispuf
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
@@ -916,12 +926,15 @@ c losses". The Bureau of Revenue used the same words in February
 c 1976, so take it for every year. Include alimony
 c received, ignoring negative adjustments. The federal calculation
 c restores d(21) after applying option 49.
-      modagi=d(11)+d(91)+d(82)
-     &+max(0d0,d(70))+max(0d0,d(68))+d(12)+d(14)
-     &+max(0d0,d(24))+d(23)+d(20)+d(72)+d(19)
+c Each kind of income counts at zero or more, each spouse's wages too.
+      wages=d(11)
+      if(int(extnd(49)).ne.11) wages=wages-min(0d0,d(85))-min(0d0,d(86))
+      other=max(0d0,d(70))+max(0d0,d(68))+max(0d0,d(24))
      &+max(0d0,d(211))+max(0d0,d(212))+max(0d0,d(213))
      &+max(0d0,d(214))+max(0d0,d(215))
-      if(int(extnd(49)).ne.21) modagi=modagi+max(0d0,d(21))
+      if(int(extnd(49)).ne.21) other=other+max(0d0,d(21))
+      modagi=max(0d0,wages)+other
+     &+sum(max(0d0,d([91,82,12,14,23,20,72,19])))
 c PIT-RC line 8: a loss counts as zero. It offsets no profit of
 c another business, no rent and no other income. Slot 17 holds
 c both spouses, 216 the spouse alone.
@@ -930,21 +943,60 @@ c both spouses, 216 the spouse alone.
 c Sections 7-2-18 and 7-2-18.1 include the ceiling. Remove the
 c CSV dividend marker for these comparisons. Keep the existing
 c offsets for the interpolated rebate tables.
-      total=modagi-merge(0d0,.001d0,ispuf)
+c The form has whole dollars. Without option 88 compare cents.
+      older=.false.
+      call nmpick(d,c,statax,law,modagi)
+c Transfers may be benefits that count as income or that rule the care
+c credit out, or payments that don't. The input doesn't say. So with
+c transfers the change can raise tax but not lower it: the older
+c result stays if it is higher. A marginal pass follows the return.
+      if(fdiff.eq.0d0) both0=d(41).gt.0d0
+      if(.not.both0) return
+      taxnew=statax
+      older=.true.
+      modagi=d(11)+other+d(91)+d(82)+d(12)+d(14)+d(23)+d(20)
+     &+d(72)+d(19)+max(0d0,d(17))+d(79)
+      call nmpick(d,c,statax,law,modagi)
+      if(fdiff.eq.0d0) older0=statax.gt.taxnew
+      if(older0) return
+      older=.false.
+      modagi=max(0d0,wages)+other
+     &+sum(max(0d0,d([91,82,12,14,23,20,72,19])))
+     &+max(0d0,d(17)-d(216))+max(0d0,d(216))+max(0d0,d(79))
+      call nmpick(d,c,statax,law,modagi)
+      end
+
+      subroutine nmpick(d,c,statax,law,modagi)
+c total is the income for the limits, without the dividend marker.
+      implicit double precision(a-h,o-z)
+      dimension d(255),c(255)
+      double precision modagi
+      logical isexe,agevars,depvars,ispuf
+      common/comexe/isexe,agevars,depvars,ispuf
+      common /psubr/ dummy(13),extnd(0:100)
+      total=wcent(modagi-merge(0d0,.001d0,ispuf),d)
+      if(int(extnd(88)).gt.0)
+     &   total=wdollar(modagi-merge(0d0,.001d0,ispuf),d)
       if(law.le.2021) then
          call nmtax77(d,c,statax,law,modagi,total)
       else
          call nmtax22(d,c,statax,law,modagi,total)
       endif
-      return
       end
 
-      logical function nmworks(d)
+      logical function nmworks(d,c)
 c NMSA 7-2-18.1(A)(5) and (B)(2): the filer, or both spouses on a
 c joint return, work for others or run a business. A loss counts.
 c Test each business before Schedule SE nets and floors profit.
       implicit none
-      double precision d(255)
+      double precision d(255),c(255)
+      logical older
+      common/nmolder/older
+      if(older) then
+         nmworks=c(205).gt.0d0
+         if(int(d(2)).eq.2) nmworks=nmworks.and.c(206).gt.0d0
+         return
+      endif
       nmworks=d(85).gt.0d0.or.d(17).ne.d(216).or.
      &   any(d(211:212).ne.0d0)
       if(int(d(2)).eq.2) nmworks=nmworks.and.(d(86).gt.0d0.or.
@@ -1260,7 +1312,7 @@ c cdcc: child day care credit
       exp=0.
       chcr=0.
       if(total.le.chlim(law)+64d0*spacing(chlim(law))) then
-         if(nmworks(d).and.int(extnd(49)).ne.64) then
+         if(nmworks(d,c).and.int(extnd(49)).ne.64) then
             child = min(nmcare(d),4)
             avgexp = 0.d0
 c            if(child.gt.0) avgexp = d(64) / child
@@ -1277,8 +1329,11 @@ c  refundable property tax rebate for persons 65 or over Form RC-1
 c  with a Modified AGI of $16k or less                                          
       pcred=0.                
       if(d(9).gt.0d0.and.
+     &   d(105).eq.0d0.and.
      &   total.le.16000d0+64d0*spacing(16000d0)) then
-         pmax=tablki(proptb,17,modagi-.0015d0,d)                                       
+         base=modagi
+       if(int(extnd(88)).gt.0) base=total
+       pmax=tablki(proptb,17,base-.0015d0,d)
 c PIT-RC, Section III uses tax billed on the principal residence.
          ptax=d51+.06*d(160)
          pcred=twn(ptax-pmax,0.0d0,250.d0/sep)                                    

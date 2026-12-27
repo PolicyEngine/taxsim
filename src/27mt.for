@@ -31,7 +31,7 @@ c
       dimension retlim(2,2009:last)
       double precision minst(1996:last)                                         
       common/uisplitc/uisplit
-      logical cmbsep,uisplit
+      logical cmbsep,uisplit,uiopen
       integer sep  
       dimension pcrdmaxa(1994:last)
 c Montana Form NOL, single filing thresholds on Form 461.
@@ -484,8 +484,10 @@ c and federal AGI by column as in splitagi.
 c Each spouse has the federal exclusion for 2009 or 2020.
             exh=0d0
             exw=0d0
+c When receipts are unassigned, uiowned keeps gross pay.
+c Keep the exclusion adjustment for those columns too.
             if(uisplit.and.d(82)-c(78).ge..005d0.and.
-     &         d(101).ge.1990) then
+     &         (d(101).ge.1990.or.uiopen(d))) then
                uimax=merge(2400d0,10200d0,int(d(101)).eq.2009)
                exh=min(uimax,d(82)-d(180))
                exw=min(uimax,d(180))

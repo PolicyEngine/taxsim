@@ -334,7 +334,12 @@ c Taxable Income
       taxinc = max(0.0d0,agi-deduc-fedded-ptded)                                           
 c Tax Calculation   
       if(mst.eq.2.and.agi.gt.0) then 
-         call uiowned(d,c,v)
+c In 2009 the add-back belongs to the recipient too.
+         if(law.eq.2009) then
+            v=d
+         else
+            call uiowned(d,c,v)
+         endif
          cc=c
          if(law.ge.2018) then
 c Iowa's income leaves out Social Security, part of a pension and the

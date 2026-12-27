@@ -21,11 +21,12 @@ c entry below zero as well.
 c Household income in whole dollars for option 88. Rounding once and
 c rounding after cents can give two dollars. That matters only if a
 c limit lies between them, so compare what the tables say (s1, s2).
-c Then the older income decides, if it is in one of the two bands.
+c Then rounding once counts, unless the older income is in the band
+c that a form with the deduction in cents gives.
       double precision function hypick(once,cents,s1,s2,sold)
       implicit double precision(a-h,o-z)
-      hypick=cents
-      if(abs(s1-s2).gt.1d-9.and.abs(sold-s1).le.1d-9) hypick=once
+      hypick=once
+      if(abs(s1-s2).gt.1d-9.and.abs(sold-s2).le.1d-9) hypick=cents
       end
 
 c Nonprop without the cent that the marginal pass adds, so that a

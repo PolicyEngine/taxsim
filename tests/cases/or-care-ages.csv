@@ -1,0 +1,9 @@
+taxsimid,year,state,mstat,page,sage,depx,age1,pwages,ssemp,childcare,idtl
+# The same couple with the child's age. 11000 of profit less half of the self-employment tax is 10222.87. 1: 2 years, 35%: 3578.01. 2: 5 years: 33%: 3373.55.
+# 3: 6 at the end of the year is 5 on January 1: 33%. 4: 7 years, 30%: 3066.86. 5-6: 2016 and 2017 take earnings from Form 2441 too.
+1,2024,38,2,35,36,1,2,48000,11000,12000,2
+2,2024,38,2,35,36,1,5,48000,11000,12000,2
+3,2024,38,2,35,36,1,6,48000,11000,12000,2
+4,2024,38,2,35,36,1,7,48000,11000,12000,2
+5,2016,38,2,35,36,1,5,40000,10000,12000,2
+6,2017,38,2,35,36,1,5,40000,10000,12000,2

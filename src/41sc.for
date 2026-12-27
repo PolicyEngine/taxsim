@@ -101,7 +101,7 @@ c xmp and earmax need updating for 2024
      & xmp(2018:last), child6(2003:2022)                                                           
       dimension pnsion(1977:last),pns65(1993:last),char(1977:1984)              
       double precision irales,keoles                                            
-      logical roundsc,overcent
+      logical roundsc,overcent,scform
       integer sep                               
 c Worksheet for South Carolina Dependent Exemption                                
       data xmp /4110.d0,4190.d0,4260.d0,4300.d0,4430.d0,
@@ -162,29 +162,34 @@ c gives the rounded percentages for 2018-23. See also sctax22.
       data tab09/                                                               
      &     2400.0d0,  .0d0 ,  4800.0d0, 3.0d0, 7200.0d0, 4.0d0,                 
      &     9600.0d0, 5.0d0 , 12000.0d0, 6.0d0,    1.e20, 7.0d0/                 
+c SC1040 tax tables and rate schedules. The SC1041 line 8
+c schedules give the individual brackets too (2017-21, p. 6).
+      dimension scsub(2009:2019)
+      data scsub /466d0,466d0,470d0,476d0,485d0,490d0,495d0,
+     &            496d0,499d0,505d0,515d0/
       data tab0921/
-     9   2760.d0,0.d0,  5520.d0,3.d0, 8280.d0,4.d0,
+     9   2740.d0,0.d0,  5480.d0,3.d0, 8220.d0,4.d0,
+     &  10960.d0,5.d0, 13700.d0,6.d0,   1.d20,7.d0,
+     &   2740.d0,0.d0,  5480.d0,3.d0, 8220.d0,4.d0,
+     &  10960.d0,5.d0, 13700.d0,6.d0,   1.d20,7.d0,
+     1   2760.d0,0.d0,  5520.d0,3.d0, 8280.d0,4.d0,
      &  11040.d0,5.d0, 13800.d0,6.d0,   1.d20,7.d0,
-     &   2800.d0,0.d0,  5600.d0,3.d0, 8400.d0,4.d0,
+     2   2800.d0,0.d0,  5600.d0,3.d0, 8400.d0,4.d0,
      &  11200.d0,5.d0, 14000.d0,6.d0,   1.d20,7.d0,
-     1   2850.d0,0.d0,  5700.d0,3.d0, 8550.d0,4.d0,
+     3   2850.d0,0.d0,  5700.d0,3.d0, 8550.d0,4.d0,
      &  11400.d0,5.d0, 14250.d0,6.d0,   1.d20,7.d0,
-     2   2880.d0,0.d0,  5760.d0,3.d0, 8640.d0,4.d0,
-     &  11520.d0,5.d0, 14400.d0,6.d0,   1.d20,7.d0,
-     3   2880.d0,0.d0,  5760.d0,3.d0, 8640.d0,4.d0,
-     &  11520.d0,5.d0, 14400.d0,6.d0,   1.d20,7.d0,
      4   2880.d0,0.d0,  5760.d0,3.d0, 8640.d0,4.d0,
      &  11520.d0,5.d0, 14400.d0,6.d0,   1.d20,7.d0,
-     5   2920.d0,0.d0,  5840.d0,3.d0, 8760.d0,4.d0,
+     5   2910.d0,0.d0,  5820.d0,3.d0, 8730.d0,4.d0,
+     &  11640.d0,5.d0, 14550.d0,6.d0,   1.d20,7.d0,
+     6   2920.d0,0.d0,  5840.d0,3.d0, 8760.d0,4.d0,
      &  11680.d0,5.d0, 14600.d0,6.d0,   1.d20,7.d0,
-     6   2930.d0,0.d0,  5860.d0,3.d0, 8790.d0,4.d0,
-     &  11720.d0,5.d0, 14650.d0,6.d0,   1.d20,7.d0,
-     7   2970.d0,0.d0,  5940.d0,3.d0, 8910.d0,4.d0,
+     7   2930.d0,0.d0,  5870.d0,3.d0, 8800.d0,4.d0,
+     &  11740.d0,5.d0, 14670.d0,6.d0,   1.d20,7.d0,
+     8   2970.d0,0.d0,  5940.d0,3.d0, 8910.d0,4.d0,
      &  11880.d0,5.d0, 14860.d0,6.d0,   1.d20,7.d0,
-     8   3070.d0,0.d0,  6150.d0,3.d0, 9230.d0,4.d0,
-     &  12310.d0,5.d0, 15400.d0,6.d0,   1.d20,7.d0,
-     9   3070.d0,0.d0,  6150.d0,3.d0, 9230.d0,4.d0,
-     &  12310.d0,5.d0, 15400.d0,6.d0,   1.d20,7.d0,
+     9   3030.d0,0.d0,  6060.d0,3.d0, 9090.d0,4.d0,
+     &  12120.d0,5.d0, 15160.d0,6.d0,   1.d20,7.d0,
      &   3070.d0,0.d0,  6150.d0,3.d0, 9230.d0,4.d0,
      &  12310.d0,5.d0, 15400.d0,6.d0,   1.d20,7.d0,
      1   3110.d0,0.d0,  6220.d0,3.d0, 9330.d0,4.d0,
@@ -423,8 +428,6 @@ c Keep the federal trial smooth below the itemization floor.
         roundsc=dedgan.gt.0d0.or.(law.lt.1995.and.d(70).gt.0d0
      &          .and.int(extnd(49)).ne.70)
         if(c(26).eq.0d0.and.adjust.gt.0d0) roundsc=.true.
-        if(law.eq.2016.and.wcent(taxinc-(c(2)-cleanfagi(d,c)),
-     &     d).gt.11720d0) roundsc=.true.
         if(law.ge.1995.and.c(26).gt.0d0) roundsc=tx.gt.0d0
 c Separate itemizers round to dollars with option 88. Rounding to
 c cents by default would spoil the marginal rate.
@@ -432,6 +435,18 @@ c cents by default would spoil the marginal rate.
      &     tx.gt.0d0.and.int(extnd(88)).gt.0) roundsc=.true.
         if(in(law,1991,1994).and.c(26).gt.0d0.and.tx.le.0d0)
      &     roundsc=.false.
+c Use the corrected schedules in cents, or whole dollars on
+c the form. Round straight from income without the dividend.
+        scform=.false.
+        if(in(law,2009,2019).and.law.ne.2014) then
+           if(c(26).eq.0d0) roundsc=.true.
+           scform=int(extnd(88)).gt.0
+c Keep the losing Schedule A trial smooth below the standard
+c deduction. Otherwise a table step can cycle with that deduction.
+           if(c(26).gt.0d0.and.tx.eq.0d0.and.c(24).lt.c(177)
+     &        .and.int(extnd(51)).ne.2) scform=.false.
+           if(scform) roundsc=.true.
+        endif
         if(roundsc) then
            base=max(0d0,taxinc-(c(2)-cleanfagi(d,c)))
            if(int(extnd(88)).gt.0) then
@@ -459,8 +474,21 @@ c cents by default would spoil the marginal rate.
         else if(law.ge.2002.and.law.le.2008) then                               
            call look(tab03,taxinc,6,n,statax,aif02(law),0.0d0,rt,d)          
         else if(law.ge.2009.and.law.le.2021) then                                               
-           call look(tab0921(1,1,law),
-     &               taxinc,6,n,statax,1.d0,0.0d0,rt,d)          
+c SC1040 line 6 uses the midpoint of each table row below
+c $100,000 and the printed subtraction at $100,000 or more.
+           amount=taxinc
+           if(scform.and.taxinc.lt.100000d0) then
+              width=50d0
+              if(taxinc.ge.7000d0) width=100d0
+              amount=(aint(taxinc/width)+.5d0)*width
+           endif
+           call look(tab0921(1,1,law),amount,6,n,statax,
+     &               1.d0,0.d0,rt,d)
+           if(scform) then
+              if(taxinc.ge.100000d0)
+     &           statax=.07d0*taxinc-scsub(law)
+              statax=wdollar(statax,d)
+           endif
         else if(law.ge.2022) then                                               
            call tminus(tab22(1,1,law),3,taxinc,statax,rt)
         endif        

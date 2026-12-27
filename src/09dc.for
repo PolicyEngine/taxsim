@@ -524,7 +524,7 @@ c  if(law.le.1981) chcr = .06*c(76)
 
 c  Credit for Keep Child Care Affordable
       if(law.ge.2018) then
-         if(dcelc(taxinc,deduc,fullit,0d0,chcrklim(:,law),d,c,law,
+         if(dcelc(deduc,fullit,0d0,chcrklim(:,law),d,c,law,
      &            int(extnd(49)))) then
             chcrkca=min(chcrklim(1,law)*ndeplt(4,d),d(64))
          else
@@ -752,7 +752,7 @@ c credit to that amount (#361).
       tax=taxh+taxw
       return                                                                    
       end                                                                       
-      logical function dcelc(taxinc,deduc,fullit,added,elc,d,c,law,
+      logical function dcelc(deduc,fullit,added,elc,d,c,law,
      & i49)
 c DC Code 47-1806.15(d)(5) excludes income above the limit.
 c Schedule ELC prints a separate limit for separate returns.
@@ -767,7 +767,7 @@ c added is what D.C. adds to federal income.
       double precision gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
-      double precision taxinc,elc(3),income,d(255),c(255),childtol
+      double precision elc(3),limit,d(255),c(255)
       double precision deduc,fullit,added,factor,divoff,xndxa
       double precision wdollar,cleanfagi,fagi,ss,agi,used
 c Option 49, PUF, or <=1986/2001-02 federal law already stripped .001.
@@ -782,29 +782,25 @@ c Option 49, PUF, or <=1986/2001-02 federal law already stripped .001.
       divoff=0d0
       if(.not.ispuf.and.i49.ne.12.and.iyr.gt.1986.and.
      &   iyr.ne.2001.and.iyr.ne.2002) divoff=.001d0/factor
-      income=taxinc-divoff
-      if(int(d(3)).eq.2) then
 c The D-40 rounds each line to whole dollars before it adds or
 c subtracts: federal income, additions, subtractions, deduction.
 c Leave out TAXSIM's dividend and the benefits it makes taxable.
-         fagi=cleanfagi(d,c)
-         ss=c(79)+(fagi-(c(2)-divoff))
-         agi=wdollar(fagi,d)+wdollar(added,d)-wdollar(d(22),d)
-     &      -wdollar(ss,d)
-         if(law.ge.2021) agi=agi-wdollar(c(78),d)
+      fagi=cleanfagi(d,c)
+      ss=c(79)+(fagi-(c(2)-divoff))
+      agi=wdollar(fagi,d)+wdollar(added,d)-wdollar(d(22),d)
+     &   -wdollar(ss,d)
+      if(law.ge.2021) agi=agi-wdollar(c(78),d)
 c Calculation F takes the 5% from the D-40's whole-dollar income.
-         used=deduc
-         if(fullit.gt.0d0) then
-            sep=1
-            if(int(d(2)).eq.3.or.int(d(2)).eq.6) sep=2
-            used=fullit
-            call dcitemlim(d,c,agi+divoff,sep,used,i49)
-         endif
-         dcelc=agi-wdollar(used,d).le.elc(3)+1d-6
-      else
-         dcelc=income.le.elc(2)
-     &      +childtol(d,c,law,.false.,abs(deduc)+added)
+      used=deduc
+      if(fullit.gt.0d0) then
+         sep=1
+         if(int(d(2)).eq.3.or.int(d(2)).eq.6) sep=2
+         used=fullit
+         call dcitemlim(d,c,agi+divoff,sep,used,i49)
       endif
+      limit=elc(2)
+      if(int(d(3)).eq.2) limit=elc(3)
+      dcelc=agi-wdollar(used,d).le.limit+1d-6
       end
 
 c DC Law 19-21 sec. 8012, effective 2011. D-40 Calculation F
@@ -950,7 +946,9 @@ c income plus $450. 2025 has no dependent worksheet.
       nfile = int(filing(mstd,1.,2.,3.,2.))
       blind = d(09)+d(10)                                                 
 C  AGI                                  
-      if(d(17).lt.-12000d0) then 
+c Option 49 at 17 leaves the loss out of federal income, so none
+c of it comes back.
+      if(d(17).lt.-12000d0.and.int(extnd(49)).ne.17) then
          sedis= (-d(17)-12000d0)
       else
          sedis=0d0
@@ -1048,7 +1046,7 @@ c https://github.com/PolicyEngine/policyengine-taxsim/issues/398
  
 c  Credit for child care expenses and Keep Child Care Affordable             
       chcrreg=c(176)*.32
-      if(dcelc(taxinc,deduc,fullit,sedis,chcrklim(:,law),d,c,law,
+      if(dcelc(deduc,fullit,sedis,chcrklim(:,law),d,c,law,
      &         int(extnd(49)))) then
          chcrkca=min(chcrklim(1,law)*ndeplt(4,d),d(64))
       else

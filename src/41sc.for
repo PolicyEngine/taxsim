@@ -95,7 +95,7 @@ c xmp and earmax need updating for 2024
       dimension tab(2,6),tab85s(2,11),tab85j(2,7)                               
       dimension tab87(2,5),exs(1985:1986),exj(1985:1986)                        
       dimension gas(1977:1981),tab95(2,6),tab01(2,10)                       
-     &,tab03(2,6),tab09(2,6),tab0921(2,6,2009:2021),
+     &,tab03(2,6),tab09(2,6),tab0721(2,6,2007:2021),
      & tab22(3,3,2022:2025)
       dimension tab90(2,6),eicr(2018:last),earmax(1987:last),                   
      & xmp(2018:last), child6(2003:2022)                                                           
@@ -162,12 +162,17 @@ c gives the rounded percentages for 2018-23. See also sctax22.
       data tab09/                                                               
      &     2400.0d0,  .0d0 ,  4800.0d0, 3.0d0, 7200.0d0, 4.0d0,                 
      &     9600.0d0, 5.0d0 , 12000.0d0, 6.0d0,    1.e20, 7.0d0/                 
+c SC Code 12-6-515: the lowest bracket is free after 2006.
 c SC1040 tax tables and rate schedules. The SC1041 line 8
 c schedules give the individual brackets too (2017-21, p. 6).
       dimension scsub(2009:2019)
       data scsub /466d0,466d0,470d0,476d0,485d0,490d0,495d0,
      &            496d0,499d0,505d0,515d0/
-      data tab0921/
+      data tab0721/
+     7   2630.d0,0.d0,  5260.d0,3.d0, 7890.d0,4.d0,
+     &  10520.d0,5.d0, 13150.d0,6.d0,   1.d20,7.d0,
+     8   2670.d0,0.d0,  5340.d0,3.d0, 8010.d0,4.d0,
+     &  10680.d0,5.d0, 13350.d0,6.d0,   1.d20,7.d0,
      9   2740.d0,0.d0,  5480.d0,3.d0, 8220.d0,4.d0,
      &  10960.d0,5.d0, 13700.d0,6.d0,   1.d20,7.d0,
      &   2740.d0,0.d0,  5480.d0,3.d0, 8220.d0,4.d0,
@@ -471,9 +476,9 @@ c deduction. Otherwise a table step can cycle with that deduction.
            call look(tab95,taxinc,6,n,statax,aif(law),0.0d0,rt,d)            
         else if(law.eq.2001) then                                               
            call look(tab01,taxinc,10,n,statax,1.0d0,0.0d0,rt,d)              
-        else if(law.ge.2002.and.law.le.2008) then                               
+        else if(law.ge.2002.and.law.le.2006) then
            call look(tab03,taxinc,6,n,statax,aif02(law),0.0d0,rt,d)          
-        else if(law.ge.2009.and.law.le.2021) then                                               
+        else if(law.ge.2007.and.law.le.2021) then
 c SC1040 line 6 uses the midpoint of each table row below
 c $100,000 and the printed subtraction at $100,000 or more.
            amount=taxinc
@@ -482,7 +487,7 @@ c $100,000 and the printed subtraction at $100,000 or more.
               if(taxinc.ge.7000d0) width=100d0
               amount=(aint(taxinc/width)+.5d0)*width
            endif
-           call look(tab0921(1,1,law),amount,6,n,statax,
+           call look(tab0721(1,1,law),amount,6,n,statax,
      &               1.d0,0.d0,rt,d)
            if(scform) then
               if(taxinc.ge.100000d0)

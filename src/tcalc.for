@@ -26,6 +26,7 @@ c nlaw has refreshed c even when no state calculation runs.
 
 c A probe can enter a trial skipped by this return's base pass.
       if(fdiff.eq.0d0) resid=0d0
+      sadded=0d0
       i51=int(extnd(51))
       d51=d(51)
 c Use the same qualifying return for both itemization trials.
@@ -65,6 +66,7 @@ c try compulsory itemize
          call tcalc2(ds,lawyr,paid)
          citm=c
          stitm=st
+         saditm=sadded
          taxitm=citm(1)+citm(74)
 c Try the federal standard deduction.
          call standardtrial
@@ -92,6 +94,8 @@ c itself ended up itemizing on a later pass with fewer expenses (#472).
          else
            c=citm
            st=stitm
+c The standard trial had no property taxes under the limit.
+           sadded=saditm
          endif
       endif
 
@@ -228,6 +232,10 @@ c Mississippi Form 80-108 uses Schedule A as a worksheet.
       case(27)
 c Montana 15-30-2131 allows independent state itemized deductions.
          items=in(lawst,2008,2009).or.in(lawst,2018,2023)
+c The first trial already keeps pre-1987 zero bracket expenses.
+         independent=lawst.le.2017.and.(lawyr.ge.1987.or.
+     &      i51.eq.1).and.(any(d(47:61).ne.0d0).or.
+     &      d(63).ne.0d0.or.d(66).ne.0d0)
       case(33)
 c New York IT-196 permits a separate election from 2018.
          items=lawst.ge.2018
@@ -327,6 +335,11 @@ c and any switch to federal itemization caused by state tax.
 c Slot 254 marks the additional state Schedule A only. Federal
 c law still sees the standard election throughout the feedback.
       if(.not.independent) return
+c With state tax omitted, the federal itemized amount is fixed.
+c Keep that election when it exceeds the standard deduction.
+      if(abs(d(6)).eq.27.and.i51.eq.0.and.int(saved49).eq.50) then
+         if(citm(24).gt.c(3)) return
+      endif
       best=c(1)+c(74)
       if(i51.eq.0) best=min(best,taxitm)
       cstd=c

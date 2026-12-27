@@ -1491,7 +1491,10 @@ c Each trial of the pension exemption has its own total.
          ntrial=lone
          if(spec65) ntrial=3
          if(giveup) ntrial=4
-         if(aidends(d,total,edge,tabend(iend,law),ntrial).or.
+c The act's limit for 2007 is "less than", the booklet's isn't.
+         rowend=tabend(iend,law)
+         if(law.eq.2007) rowend=rowend-.01d0
+         if(aidends(d,total,edge,rowend,ntrial).or.
      &      total.gt.tabend(iend,law))
      &      statax=1d20
       endif
@@ -1598,6 +1601,12 @@ c the total is past it at both ends, the step changes nothing.
       common/mtrstep/fdiff,mtr
       common/artrials/paid(4),cols(25,4),mode,itry,ntry
       common/arheld/held(0:4,0:2)
+      double precision xin
+      common/xcom/xin(55)
+      logical isexe,agevars,depvars,ispuf
+      common/comexe/isexe,agevars,depvars,ispuf
+      double precision dummy,extnd
+      common /psubr/ dummy(13),extnd(0:100)
       data item/12,14,17,20,21,41,68,70,72,79,82,91,
      &  211,212,213,214,215,216,19,23,24,73,74,75,76,77,78/
       own=total+dnint(1d2*max(0d0,d(41)))/1d2
@@ -1610,6 +1619,9 @@ c up to a cent. So any entry that isn't in whole dollars gives room.
       do i=1,27
          x=d(item(i))
          if(item(i).eq.12) x=x-armill(d)
+c artax cleared S corporation income, which is in Schedule E.
+         if(item(i).eq.213.and.isexe.and.int(extnd(49)).ne.213)
+     &      x=xin(28)
          if(abs(x-anint(x)).gt.1d-6) room=room+.5d0
          if(item(i).eq.17.or.(item(i).ge.211.and.item(i).ne.213.and.
      &      item(i).le.215)) busi=busi+abs(x)

@@ -1,0 +1,24 @@
+taxsimid,year,state,mstat,page,sage,pwages,gssi,ui,idtl,mtr
+# Schedule R: 15% of $5,000 ($7,500 for two) less untaxed benefits
+# and half the AGI over $7,500 ($10,000 joint), limited to tax.
+# Rows 1-5: the next cent raises tax by .001 and cuts R by .00075.
+# 2021: .10(15200.01-14250)=95.001 vs R=95.00175. The next cent
+# leaves .001, so 10% plus 15.30% EIC withdrawal. Alabama still
+# uses the old deduction here ($515.25). Its rate is 5% x .9.
+1,2021,1,1,67,0,15200.01,516.65,0,2,11
+# .10(14214.27-11900)=231.427 vs 231.42825, leaving .00050 (5%).
+2,2016,0,1,67,0,14214.27,100.01,0,2,11
+# .10(14328.57-11950)=237.857 vs 237.85725, leaving .00150 (15%).
+3,2017,0,1,67,0,14328.57,0,0,2,11
+# .10(23971.42-23200)=77.142 vs 77.14350, leaving .00025 (2.5%).
+4,2016,0,2,67,67,23971.42,0,0,2,11
+# .10(23942.84-23300)=64.284 vs 64.28550, leaving .00025 (2.5%).
+5,2017,0,2,67,67,23942.84,100.01,0,2,11
+# Excluded UI counts for benefits: .5(15000.03+10200+287.98-25000)
+# =244.005. R=.15(5000-331.955-3872.0175)=119.404125. Tax at
+# 10% above 14050 is 119.4035. The next cent adds .0015 and cuts
+# R by .000375, leaving .00125. Regular tax still includes .00005
+# from taxable benefits, so TAXSIM prints 13% instead of 12.5%.
+6,2020,0,1,67,0,15000.03,575.96,10200,2,11
+# Louisiana takes 10% of .15(5000-3335)=249.75, or 24.98.
+7,2006,19,1,66,0,14170,0,0,2,11

@@ -1,0 +1,6 @@
+taxsimid,year,state,mstat,page,pwages,mortgage,charcash,charprop,idtl,mtr,opt1,opt1v
+# A step in alimony paid lowers the gifts that count, 50% or 30% of income, below the zero bracket amount. The marginal run keeps
+# the return's own deductions, gifts included: no Maine tax before or after, rate 0.
+1,1982,20,1,35,3000.01,800,1600,0,2,62,0,0
+2,1982,20,1,35,3000.02,1400,0,1000,2,62,52,0.02
+3,1986,20,1,35,3000.01,980,1600,0,2,62,0,0

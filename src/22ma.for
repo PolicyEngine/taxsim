@@ -1340,25 +1340,54 @@ c take all of need, the answer depends on them. Then return no room,
 c so that the older, narrower limit stays. On a separate return the
 c exemptions can't move to dividends (sec. 3(A)(b)), so the rest has
 c to take them as well.
-c TAXSIM exempts the first interest, up to exempt, as if a
-c Massachusetts bank had paid it. For another bank the tax is too
-c low by that. The older limit, old, can hide it. So the wider
-c deduction must gain twice as much, or the older limit stays.
       double precision function surema(d,binc,exempt,deds,exemp,law,
      & old)
       implicit none
       double precision d(255),binc,exempt,deds,exemp,portprop
-      double precision need,open,free,old
-      logical maroom
+      double precision need,open,old
+      logical maroom,mabank
       integer law
       open=max(0d0,portprop(d,law))+max(0d0,d(14)-exempt)
       need=deds
       if(d(2).eq.3d0.or.d(2).eq.6d0) need=deds+exemp
       surema=-1d99
-      free=min(max(0d0,d(14)),exempt)
       if(maroom((open.le.0d0.or.need.le.binc-open).and.
-     &   (free.le.0d0.or.min(deds,binc)-old.ge.2d0*free)))
-     &   surema=binc
+     &   mabank(d,binc,exempt,deds,exemp,old))) surema=binc
+      end
+
+c TAXSIM exempts the first interest, up to exempt, as if a
+c Massachusetts bank had paid it. For another bank the tax is too
+c low by 5 percent of it, and the older limit, old, can hide that.
+c True if the wider deduction lowers the tax by twice as much, so
+c that the tax is nearer the law for either bank.
+      logical function mabank(d,binc,exempt,deds,exemp,old)
+      implicit none
+      double precision d(255),binc,exempt,deds,exemp,old
+      double precision free,left,agi,cap,before,now,other
+      free=min(max(0d0,d(14)),exempt)
+      mabank=.true.
+      if(free.le.0d0) return
+      left=binc-min(deds,binc)-exemp
+c Unused exemptions lower short-term gains, at another rate.
+      if(d(68).gt.0d0) mabank=left.ge.0d0
+c Limited Income Credit: the most tax for a low income.
+c Other income raises it and is taxed too.
+      other=max(0d0,d(12)+d(68)+d(70))
+      agi=max(0d0,binc+free)+other
+      if(d(2).eq.3d0.or.d(2).eq.6d0) other=0d0
+      cap=1d99
+      if(d(2).eq.1d0) then
+         if(agi.le.14d3) cap=agi-8d3
+      elseif(d(2).eq.2d0) then
+         if(agi.le.28700d0+1750d0*d(8)) cap=agi-164d2-1d3*d(8)
+      elseif(d(2).eq.4d0.or.d(2).eq.7d0) then
+         if(agi.le.252d2+1750d0*d(8)) cap=agi-144d2-1d3*d(8)
+      endif
+      if(cap.lt.1d98.and.d(68).gt.0d0) mabank=.false.
+      cap=.1d0*max(0d0,cap)
+      before=min(cap,.05d0*max(0d0,binc-old-exemp+other))
+      now=min(cap,.05d0*max(0d0,left+other))
+      if(before-now.lt..1d0*free-1d-9) mabank=.false.
       end
 
 c Whether the deductions have room, as the return itself decides it.

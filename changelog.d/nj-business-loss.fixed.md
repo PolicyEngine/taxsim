@@ -1,0 +1,1 @@
+New Jersey overtaxed filers from 2012 with profits in one business category and losses in another. TAXSIM now deducts the applicable share of offsetting losses and treats otherprop as one eligible category. Nonbusiness income in that field can overstate the deduction.

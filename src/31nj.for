@@ -30,6 +30,19 @@ c toward the cent selected by the form, after all calculations.
       end
       end
 
+c P.L. 2011, c.60, Schedule NJ-BUS-2. Treat otherprop as one
+c rental/royalty or partnership category. No prior losses supplied.
+c Regular income minus nonnegative net income equals the lesser
+c of positive income and losses across the three categories.
+      double precision function busloss(law,biz,prop,scorp)
+      implicit double precision(a-h,o-z)
+      busloss=0d0
+      if(law.lt.2012) return
+      profit=max(0d0,biz)+max(0d0,prop)+max(0d0,scorp)
+      deficit=max(0d0,-biz)+max(0d0,-prop)+max(0d0,-scorp)
+      busloss=min(profit,deficit)*(min(5,law-2011)/10d0)
+      end
+
       logical function njsepnotax(law,agi)
       implicit double precision(a-h,o-z)
 c N.J.S.A. 54A:2-4(c). Separate limits apply through 1993,
@@ -343,7 +356,8 @@ c Itemized deductions
 
 c Taxable Income with no property tax deduction
 
-      taxic=agi-exemp-edical
+      abld=busloss(law,d17,proper,scorp)
+      taxic=agi-exemp-edical-abld
       taxic=max(taxic,0d0)
       taxinc=taxic
 
@@ -390,7 +404,8 @@ c d(3) also retains separate status for legacy input 66.
       separate=sep.eq.2.or.d(3).eq.2d0
 c Taxable income, line 42, to look up in the credits' bands
       y=taxinc
-      if(whole) y=form-wdollar(exemp+edical,d)-wdollar(taxic-taxinc,d)
+      if(whole) y=form-wdollar(exemp+edical+abld,d)
+     &                 -wdollar(taxic-taxinc,d)
       chcr=0d0
       if(.not.separate) then
          band=bandtop(taxinc,y,

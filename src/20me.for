@@ -654,8 +654,9 @@ c Could itemizing raise the federal minimum tax of 1977-82? Interest,
 c gifts and other items above 60 percent of income were a preference.
 c With no regular tax, income is low and they reach the minimum tax
 c only beside capital gains. Leave out what mtr adds, so a return
-c and its marginal pass agree. A large step (option 52) stays in if
-c it can bring the minimum tax beside itemized deductions. Of these,
+c and its marginal pass agree. A large step in gains (option 52)
+c stays in if it can bring the minimum tax beside itemized
+c deductions. Of these,
 c 60 to 100 percent of income count. The first $10,000 of preferences
 c are free, and from 1979 the first $20,000 of income after the
 c deductions with 60 percent of gains, half on a separate return.
@@ -680,8 +681,7 @@ c with either deduction. Amounts are in the state year's dollars.
          mintax=c(2)-c(30)-c(83)+.6d0*gains+extra.gt.2*free
       endif
       if(mtr.eq.70.and..not.mintax) gains=gains-fdiff/flate
-      if(mtr.eq.81.and.(iyear.ge.1979.or..not.mintax))
-     &   prefs=prefs-fdiff/flate
+      if(mtr.eq.81) prefs=prefs-fdiff/flate
       if(iomit.eq.70) gains=0d0
       mepref=iyear.le.1982.and.(gains.gt..005d0/flate.or.
      &   prefs.gt.1d-6.or.d(164).gt.0d0)

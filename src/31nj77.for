@@ -323,8 +323,11 @@ c The unused exclusion cannot take income below zero.
       taxinc=max(0d0,agi-exemp-edical-abld)
 c Option 88 taxes the form income without the mill. So does a
 c couple with a split pension, for the tax and for Worksheet H.
-      if(int(extnd(88)).eq.1.or.split) taxic=taxinc
-      if(split) smooth=taxinc
+c The care credit goes by the same income.
+      if(int(extnd(88)).eq.1.or.split) then
+         taxic=taxinc
+         smooth=taxinc
+      endif
 
 c N.J.S.A. 54A:2-4. Compare gross income in cents so the
 c dividend adjustment cannot put a nonfiler above the threshold.

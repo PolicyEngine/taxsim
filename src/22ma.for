@@ -189,13 +189,16 @@ c from both the worksheet and the old comparison income.
       income=hy
       if(i49.eq.91) income=c(2)-c(79)+d(41)
       if(i49.eq.41) income=c(2)+d(91)-c(79)
+c Schedule CB doesn't take off the $300 for gifts that federal AGI
+c of 2020 leaves out (Form 1040, line 10b).
+      income=income+c(235)
       was=income+d(41)-ex
       if(i49.eq.41) was=income-ex
 c Section 6(k)(1) includes unemployment excluded federally as
 c "gross receipts from any other source".
       uiout=0d0
       if(i49.ne.82) uiout=max(0d0,d(82)-c(78))
-      ordinary=c(2)-c(79)+uiout+seded+closs
+      ordinary=c(2)+c(235)-c(79)+uiout+seded+closs
      &   -agimill(int(d(101)))/stflate(d)-cbgain(d)-cbdiv(d,c)
       prop=0d0
       if(i49.ne.79) prop=portprop(d,law)

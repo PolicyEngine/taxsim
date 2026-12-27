@@ -323,8 +323,11 @@ c The unused exclusion cannot take income below zero.
       taxinc=max(0d0,agi-exemp-edical-abld)
 c Option 88 taxes the form income without the mill. So does a
 c couple with a split pension, for the tax and for Worksheet H.
-      if(int(extnd(88)).eq.1.or.split) taxic=taxinc
-      if(split) smooth=taxinc
+c The care credit goes by the same income.
+      if(int(extnd(88)).eq.1.or.split) then
+         taxic=taxinc
+         smooth=taxinc
+      endif
 
 c N.J.S.A. 54A:2-4. Compare gross income in cents so the
 c dividend adjustment cannot put a nonfiler above the threshold.
@@ -516,6 +519,12 @@ c requests its printed steps, inclusive of the last cent.
 c N.J.S.A. 54A:3A-17 to -20. The homestead rebate is separate
 c from the choice between a deduction and a refundable credit.
 c Only elderly, blind or disabled nonfilers can claim the credit.
+      separate=sep.eq.2.or.d(3).eq.2d0
+      tibase=taxinc
+c Whole dollars: round each category, then the share of the loss.
+      abldw=0d0
+      if(whole.and.abld.gt.0d0) abldw=wdollar(busloss(law,
+     &   wdollar(d17,d),wdollar(scorp,d)),d)
       if(law.ge.1996.and.ptax.gt.0d0.and.
      &   (.not.notax.or.senior)) then
          pded=min(dedmin(law)/sep,procen(law)*ptax)
@@ -544,7 +553,10 @@ c and taxable income from the column with the lower net tax.
          elseif(law.ge.2015) then
             call look(tab15(1,1,law,m),taxid,8,n,taxd,1d0,0d0,rtd,d)
          endif
-         if(statax-taxd.ge.propmin(law)/sep) then
+c The care credit of 2018 to 2020 follows taxable income. Compare
+c what is owed after it.
+         if(statax-taxd.ge.propmin(law)/sep+njcare(taxic,statax)
+     &      -njcare(taxid,taxd)) then
             smooth=taxid
             taxinc=max(0d0,taxinc-pded)
             taxbc=taxd
@@ -555,38 +567,10 @@ c and taxable income from the column with the lower net tax.
       endif
 
 c Child and dependent care credit
-      chcrnref=0.d0
-      chcrref=0.d0
 c NJ-1040 line 45. Assume spouses filing separately live together.
-      separate=sep.eq.2.or.d(3).eq.2d0
-c Taxable income to look up in the credits' bands
-      y=taxinc
-c Whole dollars: round each category, then the share of the loss.
-      abldw=0d0
-      if(whole.and.abld.gt.0d0) abldw=wdollar(busloss(law,
-     &   wdollar(d17,d),wdollar(scorp,d)),d)
-      if(whole)
-     &   y=gross-wdollar(exemp+edical,d)-abldw
-     &          -wdollar(taxic-smooth,d)
-      if(law.eq.2020.and..not.separate) then
-c Worksheet J and Form 2441 use discrete rates. tablk tests
-c strictly below the bracket end, so include its final cent.
-         y=wcent(y,d)
-         pct=tablk(chcr18,6,y-.01d0,d)
-         yf=c(2)
-         if(fdiv.gt.0d0) yf=cleanfagi(d,c)
-         yf=wcent(yf,d)
-         fpct=.01d0*max(20,35-ceiling(
-     &        max(0d0,yf-15000d0)/2000d0))
-         fcare=min(c(53),fpct*c(204))
-         chcrnref=min(taxbc,pct*fcare,500d0*min(2,numlt(13,d)))
-      elseif(in(law,2018,2019).and..not.separate) then
-c P.L.2018, c.45, sec. 5. Each band includes its top. The credit
-c stops at $500 for one child, $1,000 for more, and at the tax.
-         band=bandtop(smooth,y,chcr18(1,5),.01d0,d)
-         chcrnref=min(taxbc,c(53)*tablki(chcr18,6,band,d),
-     &      500d0*min(2,nfedcare(d)))
-      elseif(law.ge.2021.and..not.separate) then
+      chcrnref=njcare(smooth,taxbc)
+      chcrref=0.d0
+      if(law.ge.2021.and..not.separate) then
          chcrref=c(53)*tablki(chcr21,6,taxinc,d)
       endif
       chcr=chcrref+chcrnref
@@ -633,4 +617,35 @@ c Report the same cents used by the income tests.
       agi=gross
       taxinc=wcent(taxinc,d)
       return
+
+      contains
+
+c The care credit of 2018 to 2020 at taxable income t and tax tx.
+      double precision function njcare(t,tx)
+      double precision, intent(in) :: t,tx
+      njcare=0d0
+c Taxable income to look up in the credits' bands
+      y=max(0d0,tibase-(taxic-t))
+      if(whole) y=gross-wdollar(exemp+edical,d)-abldw
+     &                 -wdollar(taxic-t,d)
+      if(law.eq.2020.and..not.separate) then
+c Worksheet J and Form 2441 use discrete rates. tablk tests
+c strictly below the bracket end, so include its final cent.
+         y=wcent(y,d)
+         pct=tablk(chcr18,6,y-.01d0,d)
+         yf=c(2)
+         if(fdiv.gt.0d0) yf=cleanfagi(d,c)
+         yf=wcent(yf,d)
+         fpct=.01d0*max(20,35-ceiling(
+     &        max(0d0,yf-15000d0)/2000d0))
+         fcare=min(c(53),fpct*c(204))
+         njcare=min(tx,pct*fcare,500d0*min(2,numlt(13,d)))
+      elseif(in(law,2018,2019).and..not.separate) then
+c P.L.2018, c.45, sec. 5. Each band includes its top. The credit
+c stops at $500 for one child, $1,000 for more, and at the tax.
+         band=bandtop(t,y,chcr18(1,5),.01d0,d)
+         njcare=min(tx,c(53)*tablki(chcr18,6,band,d),
+     &      500d0*min(2,nfedcare(d)))
+      endif
+      end function njcare
       end

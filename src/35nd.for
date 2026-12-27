@@ -7,6 +7,7 @@ c 2024 guessed at crmax,earmax,timax,ded
       logical usetab,exemptss,printhead,surtax,older,nost,keepnd
       logical nogift
       common/ndgiftc/nogift
+      common/mtrstep/fdiff,mtr
       double precision ndtable
       common/comexe/isexe,agevars,depvars,ispuf
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
@@ -218,10 +219,13 @@ c the itemized deductions. Option 49 at 50 keeps that tax out of the
 c federal deduction, so then it is none. Before 2000 the credit below
 c takes every gift of an itemizer for one to a school. With option 49
 c don't lower the tax any further for that: there keepnd leaves all
-c as it was.
+c as it was. A marginal step follows the gifts of the return itself,
+c and the trial without the credit (nogift) has nothing to keep.
       nost=int(extnd(49)).eq.50
+      gifts=d(58)+d(59)+d(60)
+      if(in(mtr,58,60)) gifts=gifts-fdiff
       keepnd=nost.and.law.le.1999.and.c(26).gt.0d0.and..not.surtax
-     &   .and.d(58)+d(59)+d(60).gt.0d0
+     &   .and.gifts.gt.1d-3.and..not.nogift
       if(law.ge.1987.and..not.older.and..not.keepnd) then
          fedbase=c(52)+c(70)
 c The add-on minimum tax of federal years through 1982 (option 79).

@@ -98,6 +98,19 @@ c The marginal pass follows the return itself.
       return
       end
 
+c d as v, with the unemployment pay that federal income has. Before
+c 1987 it left out part or all of it, and a state that starts from
+c federal income mustn't count that part as a spouse's own.
+      subroutine uiowned(d,c,v)
+      implicit double precision(a-h,o-z)
+      dimension d(255),c(255),v(255)
+      logical uiopen
+      v=d
+      if(int(d(2)).ne.2.or.d(101).ge.1990.or.uiopen(d)) return
+      if(d(82).gt.0d0.and.c(78).lt.d(82))
+     &   call uitaxed(d,c,v(82),v(180))
+      end
+
 c Federal years before 1990, a couple with unemployment pay when the
 c input doesn't say which spouse got it. Correct columns could move
 c such a couple away from the law, so it keeps the older split. The

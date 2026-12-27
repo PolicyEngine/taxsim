@@ -262,16 +262,10 @@ c Only pensions included in federal income qualify.
             else
 c Before 1987 and in 2009 federal income leaves out part of the
 c unemployment pay. Split only what agi has, by what each got.
-               v=d
-               if(d(82).gt.0d0.and.c(78).lt.d(82).and.
-     &            .not.uiopen(d)) then
-                  v(82)=c(78)
-                  v(180)=d(180)*c(78)/d(82)
 c Each spouse has an exclusion of their own in 2009 and 2020.
-                  if(int(d(101)).eq.2009) v(180)=max(0d0,d(180)-2400d0)
-                  if(int(d(101)).eq.2020) v(180)=max(0d0,d(180)-10200d0)
-                  v(180)=min(v(180),c(78))
-               endif
+               call uiowned(d,c,v)
+               if(d(82).gt.0d0.and.c(78).lt.d(82).and.d(101).ge.1990)
+     &            call uitaxed(d,c,v(82),v(180))
                call splitagi(agi,0d0,0d0,v,c,agit,agis)
             endif
             ssdedt=0d0

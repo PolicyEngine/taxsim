@@ -1286,7 +1286,8 @@ c gross receipts. Option 86 gives only a Schedule E total.
       else
          gross=gross+sum(max(0d0,v(73:79)))+max(0d0,v(213))
       endif
-      claimedqc=anint(100d0*rndup(gross*flate)).ge.100d0*limit
+c Not rounded to cents: taxable benefits can end in parts of one.
+      claimedqc=gross*flate+1d-6.ge.limit
       end
 
       double precision function eicdiv()

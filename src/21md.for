@@ -535,9 +535,12 @@ c that pass can lose the gifts if the federal return falls back to
 c the standard deduction. gift is what it lost: put it back. With
 c option 51 at 3 there is one trial, and it can lose them in the
 c base run as well. Schedule A holds them either way.
-      logical function mditem(d,other,zba,gift,i51)
+c fedinc is federal income after all itemized deductions. A gift
+c beside the zero bracket amount can leave no federal tax although
+c itemizing would. Then the rule isn't for this return.
+      logical function mditem(d,other,zba,gift,i51,fedinc)
       implicit none
-      double precision d(255),other,zba,fdiff,wcent,gift
+      double precision d(255),other,zba,fdiff,wcent,gift,fedinc
       integer mtr,k,i51
       logical, save :: base(2)=.false.
       common/mtrstep/fdiff,mtr
@@ -546,6 +549,7 @@ c base run as well. Schedule A holds them either way.
       if(fdiff.eq.0d0.and.i51.eq.3) other=other+gift
 c Schedule A and the zero bracket amount are in cents.
       mditem=wcent(other,d).gt.wcent(zba,d)+1d-6
+      if(d(101).ge.1982d0.and.wcent(fedinc,d).gt.1d-6) mditem=.false.
       if(fdiff.eq.0d0) then
          base(k)=mditem
       else
@@ -908,7 +912,8 @@ c law79 left the gifts out of c(30) only if all of Schedule A was
 c within the zero bracket amount and a nonitemizer's own gifts.
       gift=0d0
       if(c(30)+c(231).le.c(3)+c(23)+1d-6) gift=c(231)
-      over=mditem(d,other,c(3),gift,int(extnd(51)))
+      over=mditem(d,other,c(3),gift,int(extnd(51)),
+     &   c(2)-c(30)-gift-c(83))
       if(in(law,1977,1986).and.in(int(d(101)),1977,1986)
      &   .and.c(26).eq.0d0.and.c(29).eq.0d0.and.over
      &   .and.int(extnd(51)).ne.1.and.int(extnd(49)).ne.50

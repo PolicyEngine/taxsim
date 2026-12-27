@@ -90,22 +90,45 @@ c With option 87 law87 takes half of d(43) instead.
       endif
       end
 
-      double precision function cbloss(d,c)
-c What to add to federal income for Schedule CB, which counts gains
-c without any losses: short-term gains on one line and long-term
-c gains on another. So the loss of one kind doesn't lower the gain
-c of the other.
+      double precision function cbgain(d)
+c The gains of Schedule CB, which counts them without any losses:
+c short-term gains on one line and long-term gains on another. So
+c the loss of one kind doesn't lower the gain of the other.
+      implicit double precision(a-h,o-z)
+      dimension d(255)
+      common /psubr/ dummy(13),extnd(0:100)
+      cbgain=0d0
+      if(int(extnd(49)).ne.68) cbgain=max(0d0,d(68))
+      if(int(extnd(49)).ne.70) cbgain=cbgain+max(0d0,d(70))
+      end
+
+      double precision function cbloss(d,c,law)
+c What to add to federal income for Schedule CB: the losses in c(6),
+c and for a federal year before 1987 (option 79) what it left out of
+c gains and dividends and took off for two earners. Massachusetts
+c has the federal limit on business losses from 2022. For earlier
+c years take off what that limit added, c(226).
+      implicit double precision(a-h,o-z)
+      integer law
+      dimension d(255),c(255)
+      common /psubr/ dummy(13),extnd(0:100)
+      cbloss=cbgain(d)-c(6)
+      if(abs(cbloss).lt.1d-6) cbloss=0d0
+      if(law.le.2021) cbloss=cbloss-c(226)
+      if(int(d(101)).ge.1987) return
+      cbloss=cbloss+c(32)
+      if(int(extnd(49)).ne.12) cbloss=cbloss+max(0d0,d(12)-c(4))
+      end
+
+      double precision function cbdiv(d,c)
+c The dividends in that income, without TAXSIM's own $.001.
       implicit double precision(a-h,o-z)
       dimension d(255),c(255)
       common /psubr/ dummy(13),extnd(0:100)
-      cbloss=max(0d0,-c(6))
-      if(int(d(101)).lt.1987) return
-      short=d(68)
-      if(int(extnd(49)).eq.68) short=0d0
-      along=d(70)
-      if(int(extnd(49)).eq.70) along=0d0
-      if(min(short,along).lt.0d0.and.max(short,along).gt.0d0)
-     &   cbloss=max(short,along)-c(6)
+      cbdiv=c(4)
+      if(int(d(101)).lt.1987.and.int(extnd(49)).ne.12)
+     &   cbdiv=max(d(12),c(4))
+      cbdiv=max(0d0,cbdiv-agimill(int(d(101)))/stflate(d))
       end
 
       double precision function macbinc(d,seded,closs,base)
@@ -115,7 +138,7 @@ c Section 6(k)(1) also adds back capital losses, closs.
       implicit double precision(a-h,o-z)
       dimension d(255)
       macbinc=max(0d0,base)
-      if(seded.eq.0d0.and.closs.le.0d0) return
+      if(seded.eq.0d0.and.closs.eq.0d0) return
 c Remove the dividend marker before rounding the restored income.
       amount=base+seded+closs-agimill(int(d(101)))/stflate(d)
       macbinc=max(0d0,wcent(amount,d))
@@ -394,7 +417,7 @@ c Through 1998 TAXSIM taxes d(14) in Part A. Keep its AGI rule.
 c Deductions part MA Form 1                                                    
 c Amount paid to Soc. Sec , Medicare
       sedagi=fedsed(d,c)
-      closs=cbloss(d,c)
+      closs=cbloss(d,c,law)
 c With option 79 the tax withheld is the federal year's.
       lawss=law
       if(law.le.1995.or.law.ge.1999) lawss=int(d(101))
@@ -938,8 +961,8 @@ c c(4), and gains, c(6), have lines of their own after that.
          uiout=0d0
          if(int(extnd(49)).ne.82) uiout=max(0d0,d(82)-c(78))
          below=min(0d0,c(2)-c(79)+uiout+sedagi+closs
-     &      -max(c(4),agimill(int(d(101)))/stflate(d))
-     &      -max(0d0,c(6)+closs))
+     &      -agimill(int(d(101)))/stflate(d)
+     &      -cbgain(d)-cbdiv(d,c))
          cbcred=macbcr(d,hymax,cbmax(law),sedagi,closs,
      &      hy+uiout-below-blind-ageex-depex,below)
          statax=statax-cbcred
@@ -1098,7 +1121,7 @@ c income-tax-return/download#page=2
 c Deductions part MA Form 1                                                    
 c Amount paid to Soc. Sec , Medicare
       sedagi=fedsed(d,c)
-      closs=cbloss(d,c)
+      closs=cbloss(d,c,law)
       call sstax(d,c,law)
       fica=min(2000d0,c(183))+min(2000d0,c(184))
 
@@ -1439,8 +1462,8 @@ c c(4), and gains, c(6), have lines of their own after that.
          uiout=0d0
          if(int(extnd(49)).ne.82) uiout=max(0d0,d(82)-c(78))
          below=min(0d0,c(2)-c(79)+uiout+sedagi+closs
-     &      -max(c(4),agimill(int(d(101)))/stflate(d))
-     &      -max(0d0,c(6)+closs))
+     &      -agimill(int(d(101)))/stflate(d)
+     &      -cbgain(d)-cbdiv(d,c))
          cbcred=macbcr(d,hymax,cbmax(law),sedagi,closs,
      &      hy+uiout-below-blind-ageex-depex,below)
          statax=statax-cbcred

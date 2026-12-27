@@ -22,7 +22,7 @@ c All updates from instructions
       dimension tab20(2,4),tab21(2,4),tab22(2,3),tab23(2,2,2023:2024)                                
       dimension tab25(2,2,2025:last)
       integer sep                                                               
-      logical in,fix,overcent,adjust,repair,sefix
+      logical in,fix,overcent,adjust,repair,sefix,uiopen
       data aif92/                                                               
      &        1.0d0,  1.0525d0, 1.0845d0, 1.118d0 , 1.147d0 , 1.1795d0,         
      &      1.212d0,  1.2450d0, 1.2660d0, 1.2895d0, 1.3295d0, 1.3730d0,         
@@ -252,8 +252,8 @@ c Tax Calculation
          call look(tab25(1,1,law),taxinc,2,n,statax,1d0,0d0,rt,d)
       endif                   
       if(mst.eq.2.and.agi.gt.0) then                                            
-c Cancel splitagi's per-spouse deduction where none was taken or
-c Mississippi adds it back (before 2017).
+c Adjust the federal deduction to Mississippi's percentage.
+c Before 1990 splitagi now takes nothing off either column.
          seh=0d0
          ses=0d0
          if((adjust.or.sefix).and.law.lt.2019.and.
@@ -268,6 +268,12 @@ c As in splitagi, 2011 and 2012 have their own amounts.
                seh=c(251)
                ses=c(252)
             endif
+         endif
+         if(iyr.lt.1990.and..not.uiopen(d)) then
+c Also preserve the comparison returns above where the half-tax
+c add-back offsets another adjustment.
+            seh=seh-.5d0*c(209)
+            ses=ses-.5d0*c(210)
          endif
          d20=d(20)
          d72=d(72)
@@ -394,7 +400,7 @@ c All updates from instructions
       dimension tab22(2,3),tab23(2,2,2023:2024)                                
       dimension tab25(2,2,2025:last)
       integer sep                                                               
-      logical in,overcent,sefix
+      logical in,overcent,sefix,uiopen
     
 
       data tab22/  5000.0d0, 0.0d0, 10000.d0, 4.0d0, 1.e20, 5.0d0/              
@@ -441,7 +447,13 @@ c A 1981 federal return taxes only part of unemployment pay.
          d(82)=c(78)
          d(180)=d180*c(78)/d82
       endif
-      call splitagi(agi,0d0,0d0,d,c,agih,agiw)
+c Form 80-105 deducts half in each column even when option 79
+c pairs this state return with a federal year before 1990.
+      if(iyr.lt.1990.and..not.uiopen(d)) then
+         call splitagi(agi,.5d0*c(209),.5d0*c(210),d,c,agih,agiw)
+      else
+         call splitagi(agi,0d0,0d0,d,c,agih,agiw)
+      endif
       d(20)=d20
       d(72)=d72
       d(82)=d82

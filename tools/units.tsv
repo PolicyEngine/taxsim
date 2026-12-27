@@ -36,6 +36,8 @@ arcalc	04ar.for
 arfree	04ar.for
 argift	04ar.for
 argross	04ar.for
+arkeep	04ar.for
+arloss	04ar.for
 armill	04ar.for
 arnet21	04ar.for
 arrelief	04ar.for
@@ -190,6 +192,7 @@ mdtax77	21md.for
 mdworksheets	21md.for
 propscale	21md.for
 stepmd	21md.for
+giftinc	22ma.for
 cbdiv	22ma.for
 cbgain	22ma.for
 cblimit	22ma.for
@@ -205,6 +208,7 @@ macbcr	22ma.for
 macbinc	22ma.for
 macbline	22ma.for
 matax	22ma.for
+magifts	22ma.for
 matax22	22ma.for
 matax77	22ma.for
 nmadep	22ma.for
@@ -469,6 +473,7 @@ portprop	invint.for
 form4952income	invint.for
 pre87income	invint.for
 itablt	itablt.for
+aritem3	law60.for
 eldschr	law60.for
 law60	law60.for
 pre87gifts	law60.for
@@ -520,6 +525,7 @@ eicunder25	misc.for
 exem	misc.for
 fagibase	misc.for
 fagiless	misc.for
+fagimore	misc.for
 gainfix	misc.for
 gainround	misc.for
 fagiround	misc.for
@@ -576,6 +582,8 @@ rtax77	rtax77.for
 rtax79	rtax79.for
 saletx	saletx.for
 splitagi	splitagi.for
+uiopen	splitagi.for
+uiowned	splitagi.for
 addmedtax	sstax.for
 ficachange	sstax.for
 sstax	sstax.for

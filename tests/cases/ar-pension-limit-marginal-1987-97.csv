@@ -1,0 +1,10 @@
+taxsimid,year,state,mstat,page,sage,pwages,swages,pensions,mtr,idtl,opt1,opt1v
+# Arkansas 1987-97, couples with both spouses 55 or older, or neither. Up to $6,000 of pension the exemption covers all of it,
+# whoever gets it. Above that the older calculation stays, because the input doesn't say whose pension it is.
+# The rate goes by the return's own pension, not by the pension plus the step that mtr adds.
+1,1993,4,2,66,66,20000,0,6000,20,2,0,0
+2,1993,4,2,66,66,20000,0,5950,20,2,52,100
+3,1993,4,2,70,70,40000,0,6000.02,20,2,0,0
+4,1993,4,2,70,70,40000,0,6001,20,2,0,0
+5,1994,4,2,40,40,40000,0,5999.50,20,2,52,1
+6,1988,4,2,70,70,40000,0,6000,20,2,52,1

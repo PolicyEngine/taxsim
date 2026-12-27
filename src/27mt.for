@@ -58,7 +58,7 @@ c
      &earncr,credit,rt,taxbc,rebate,solcrd,ctc,gcred,amt,fedtax,
      &rcred,refcrd,taxinh,taxinw,stath,statw
       common/times/zitem,ptax,txrate,h                                          
-      dimension d(255),c(255),ptab(2,7)                                 
+      dimension d(255),c(255),ptab(2,7),vui(255)
       dimension aif(1977:2004),xmp(1977:last),surtax(1977:last),ccr(3)          
       dimension tab(2,10),tbase(2,10),st(1977:2023)
       dimension tabs(9,1990:2004)                                               
@@ -73,7 +73,7 @@ c
       dimension retlim(2,2009:last)
       double precision minst(1996:last)                                         
       common/uisplitc/uisplit
-      logical cmbsep,uisplit,keephy
+      logical cmbsep,uisplit,uiopen,keephy
       dimension hyx(3),hys(3)
       logical isexe,agevars,depvars,ispuf
       common/comexe/isexe,agevars,depvars,ispuf
@@ -572,13 +572,17 @@ c and federal AGI by column as in splitagi.
 c Each spouse has the federal exclusion for 2009 or 2020.
             exh=0d0
             exw=0d0
-            if(uisplit.and.d(82)-c(78).ge..005d0) then
+c When receipts are unassigned, uiowned keeps gross pay.
+c Keep the exclusion adjustment for those columns too.
+            if(uisplit.and.d(82)-c(78).ge..005d0.and.
+     &         (d(101).ge.1990.or.uiopen(d))) then
                uimax=merge(2400d0,10200d0,int(d(101)).eq.2009)
                exh=min(uimax,d(82)-d(180))
                exw=min(uimax,d(180))
             endif
             if(law.ge.1991) then
-               call splitagi(c(2),exh,exw,d,c,fagih,fagiw)
+               call uiowned(d,c,vui)
+               call splitagi(c(2),exh,exw,vui,c,fagih,fagiw)
 c Form 2 pension worksheet line 1 includes the recipient
 c column's federal taxable benefits.
                shift=(sshare-penshare)*c(79)
@@ -611,7 +615,11 @@ c unemployment income. The pension test above uses federal AGI.
                exh=exh+d(82)-d(180)
                exw=exw+d(180)
             endif
-            call splitagi(agi,exh,exw,d,c,agih,agiw)
+c Montana took no unemployment pay off before 1984. Leave out only
+c what federal income leaves out.
+            vui=d
+            if(law.lt.1984) call uiowned(d,c,vui)
+            call splitagi(agi,exh,exw,vui,c,agih,agiw)
          endif
 c splitagi shared the joint exclusion equally, at most $800
 c each. Restore the younger spouse's share to that column only.

@@ -31,7 +31,7 @@ c
       dimension retlim(2,2009:last)
       double precision minst(1996:last)                                         
       common/uisplitc/uisplit
-      logical cmbsep,uisplit,ownss
+      logical cmbsep,uisplit
       integer sep  
       dimension pcrdmaxa(1994:last)
 c Montana Form NOL, single filing thresholds on Form 461.
@@ -302,15 +302,6 @@ c includes the IRC 1211(b) separate loss limit (-$1,500 since 1978),
 c and MCA 15-30-111(1) starts from federal AGI with no extra state
 c capital-loss subtraction.
 c  social security benefits are taxed on a different agi base                   
-c The input has one benefit amount for a couple. If one spouse is
-c 65 or older and the other isn't, the older one gets the benefits,
-c as on the benefits worksheet below, on the pension worksheet too.
-c For other couples it isn't known. Nor is it if an age is missing:
-c the primary's is then 0, and taxsim sets the spouse's to 40.
-      young=min(d(205),d(206))
-      ownss=law.ge.1985.and.mst.eq.2.and.young.gt.0d0.and.
-     &   young.ne.40d0.and.young.lt.65d0.and.
-     &   max(d(205),d(206)).ge.65d0
       ssagi=0.                                                                  
       ssb = d(91)                                                            
       if(law.ge.1984.and.ssb.gt.0) then                                         
@@ -488,8 +479,11 @@ c In 1984 keep the joint worksheet split from splitagi.
          if(d(205).lt.55.and.d(206).ge.55) penshare=0d0
          ssdiff=0d0
          if(law.le.1984) ssdiff=c(79)-ssagi
-         sshare=penshare
-         if(ownss) sshare=merge(1d0,0d0,d(205).ge.65)
+c The input has one benefit amount for a couple. A sole senior has
+c all of it, others half each, as in the worksheet for taxable
+c benefits below.
+         sshare=.5d0
+         if(d(9).eq.1d0) sshare=merge(1d0,0d0,d(205).ge.65)
          if(law.ge.1987) then
 c MCA 15-30-2110(2)(c)(ii)(A): on separate returns (the columns) each
 c spouse's exclusion is the first retcap of own pension, less $2 for
@@ -511,8 +505,12 @@ c Each spouse has the federal exclusion for 2009 or 2020.
 c Form 2 pension worksheet line 1 includes the recipient
 c column's federal taxable benefits.
                shift=(sshare-penshare)*c(79)
-               fagih=fagih+shift
-               fagiw=fagiw-shift
+c The deduction for two earners of federal years 1982-86 is only on
+c a joint return.
+               pair=0d0
+               if(d(101).ge.1982.and.d(101).le.1986) pair=c(32)/2
+               fagih=fagih+shift+pair
+               fagiw=fagiw-shift+pair
                exh=max(0d0,min(retcap,penh)-2d0*max(0d0,fagih-retagi))
                exw=max(0d0,min(retcap,penw)-2d0*max(0d0,fagiw-retagi))
             else

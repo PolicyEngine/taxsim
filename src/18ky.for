@@ -481,6 +481,7 @@ c add them to pensions and subtract them again in each column.
 c Federal AGI leaves out half of self-employment tax only from
 c 1990, so splitagi must not take it off a spouse's column.
          if(samecode.or.nohalf) cc(209:210)=0d0
+         if(nohalf) cc(251:252)=0d0
 c Give each spouse the taxable part of their own unemployment
 c benefits, as the worksheet above does for 2004-13.
          if((samecode.or.kyui).and.dd(82).gt.0d0) then

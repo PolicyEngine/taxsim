@@ -14,3 +14,6 @@ taxsimid,year,state,mstat,page,sage,pwages,swages,stcg,ltcg,transfers,mtr,idtl,o
 # With a pension the table is tried with and without the exemption, and each trial keeps its own answer. No jump.
 10,2016,4,1,40,0,9954,0,0,0,3134,17,2,0,0,0,0,1187.99,926.51
 11,2008,4,1,40,0,9800,0,0,0,952,85,2,0,0,0,0,3148,0
+# The step into a first pension brings a trial that the return itself didn't have. No jump, whatever return came before.
+12,2010,4,1,40,0,9771.50,0,0,0,1749,20,2,0,0,0,0,0,2479
+13,2012,4,3,40,0,16192.50,0,0,0,8342.505,20,2,0,0,0,0,0,0

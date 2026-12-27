@@ -522,13 +522,14 @@ c decides it turns on state tax paid, which isn't known. tcalc
 c makes an itemized trial, d(4) = -1, and a standard one.
       logical function mditem(d,other,zba)
       implicit none
-      double precision d(255),other,zba,fdiff
+      double precision d(255),other,zba,fdiff,wcent
       integer mtr,k
       logical, save :: base(2)=.false.
       common/mtrstep/fdiff,mtr
       k=1
       if(d(4).eq.-1d0) k=2
-      mditem=other.gt.zba+1d-6
+c Schedule A and the zero bracket amount are in cents.
+      mditem=wcent(other,d).gt.wcent(zba,d)+1d-6
       if(fdiff.eq.0d0) then
          base(k)=mditem
       else

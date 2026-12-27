@@ -530,6 +530,8 @@ c tax rates for NY State Tax
      & stdd(1987:last)                                                          
       dimension xmp(1977:last)
       dimension htab1(2,5)
+      logical nyboth,nytry
+      common/nychoice/nyboth,nytry
       double precision hhcredny
       integer sep                                                               
       dimension ss(2018:2025)
@@ -1034,7 +1036,11 @@ c Exemptions for Dependents ONLY
          exemp=d(8)*xmp(law)                                                 
       endif                                                                     
 c Taxable Income                                                                
-      taxinc=max(0.0d0,agi-deduc-exemp)
+c IT-220 years already use cleanfagi. Remove the marker once
+c for both the schedule and the worksheet limits.
+      off=agimill(int(d(101)))/stflate(d)
+      if(in(law,1977,1982)) off=0d0
+      taxinc=max(0d0,agi-off-deduc-exemp)
       taxy = taxinc                                                             
 c 1985-86 IT-201 lines 49-52. Separate federal returns require
 c separate NY forms (status 4), with no family adjustment.
@@ -1123,11 +1129,9 @@ c Split income can leave a few bits above an exact threshold.
       endif
 c Compare income with limits in whole cents, without the $.001
 c TAXSIM adds to dividends. Straight lines use cagi, not rounded.
-      off=agimill(int(d(101)))
-      if(in(law,1977,1982)) off=0d0
       cagi=agi-off
       agix=wcent(cagi,d)
-      tix=wcent(taxinc-off,d)
+      tix=wcent(taxinc,d)
 c     The state maximum tax rates were reduced year by year                     
       do 998 i=1,15                                                             
       do 997 j=1,2                                                              
@@ -1775,17 +1779,28 @@ c Test whole cents. The smoothed table keeps the exact income.
      &   (mst.eq.4.or.mst.eq.5).and.int(d(3)).ne.2.and.
      &   xitded.gt.0d0.and.xitded.lt.stded.and.
      &   gainp+otherp.gt.0d0) then
-         itick=itick+1
-         if(itick.eq.1) then
-            stdtax=statax-pcred+amt
-            deduc=xitded
-            itick=2
-            goto 901
-         elseif(statax-pcred+amt.ge.stdtax) then
-            deduc=stded
-            goto 901
+c In 1979-81 let tcalc2 settle each election separately. The
+c lower state tax can cost the federal Schedule A deduction.
+         if(in(law,1979,1981).and.int(extnd(30)).eq.0) then
+            nyboth=.true.
+            if(nytry) then
+               deduc=xitded
+               itick=3
+               goto 901
+            endif
+         else
+            itick=itick+1
+            if(itick.eq.1) then
+               stdtax=statax-pcred+amt
+               deduc=xitded
+               itick=2
+               goto 901
+            elseif(statax-pcred+amt.ge.stdtax) then
+               deduc=stded
+               goto 901
+            endif
+            itick=3
          endif
-         itick=3
       endif
 
 c New York State earned income credit - refundable                              

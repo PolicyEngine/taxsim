@@ -7,7 +7,10 @@ compilation date 2026120313
       parameter(nx=57)
       dimension cccage(1960:last),eicage(1960:last),ctcage(1960:last)
       logical lastrec,isexe,agevars,depvars,iend,dchouse
-      logical qbiout
+      logical qbiout,mecared,forced
+      common/meelect/xfull,xneed,melect,forced
+      dimension basein(255),probe(255),stprobe(25)
+      double precision itemin(255)
       logical cut
       common/linecut/cut
       integer nrow
@@ -27,6 +30,9 @@ cftp  character(len=64) arg
       common/cficachg/foasdi,femtx
 c Preserve the actual trial increment separately from the sum.
       common/mtrstep/fdiff,mtr
+      logical claimedqc,qcbase,qcheld,qcans
+      common/qcheldc/qcheld,qcans
+      common/qcbasec/qcbase
       common/comexe/isexe,agevars,depvars,ispuf
       logical has6,has13,has17,has18
       common/depcols/has6,has13,has17,has18
@@ -336,6 +342,8 @@ c      do 111 i=1,31
 c        ficavars(i)=0.
 c111   continue
       ficavars=0
+c The return before this one ended on a marginal pass. Start afresh.
+      fdiff=0d0
       call sstax(data,comnew,lawyr)
       call nlaw(data,lawyr)
       call sstax(data,comnew,lawyr)
@@ -379,7 +387,11 @@ c Option 30 leaves only the base pass.
          data(159) = dat159
          data(6) = istate
          fdiff = 0.d0
+         if(istate.eq.20) basein=data
          call arcalc(data,lawyr)
+c Marginal passes keep this answer (see claimedqc).
+         qcheld=.false.
+         qcbase=claimedqc(data,comnew,1d0)
         if(data(100).lt.-2) then
             write(90,900)(data(i),i=1,220),
      &       (comnew(i),i=1,220)
@@ -455,8 +467,44 @@ c d holds the base pass. Compare unrounded payroll components.
      &              /fdiff
             endif
             if(isgn.eq.npass.and.fdiff.ne.0d0) then
-               frate =100.d0*(fnew - fold)/fdiff
-               srate =100.d0*(snew - sold)/fdiff
+               fbase=fold
+               sbase=sold
+c A change of election uses a payment in cents. Reprice only
+c the itemizing endpoint with its own Schedule A payment, even
+c when it is the base return. Leave the reported taxes alone.
+               if(mecared(data,lawyr).and.extnd(91).le.0d0.and.
+     &            d(26).ne.comnew(26).and.
+     &            max(d(215),comnew(215)).gt.0d0) then
+                  probe=comnew
+                  stprobe=s
+                  step=fdiff
+                  itemin=data
+                  if(d(26).gt.0d0) then
+                     itemin=basein
+                     fdiff=0d0
+                  endif
+                  itemin(4)=-1d0
+                  pay=max(d(215),probe(215))
+                  itemin(50)=anint(100d0*pay+1d-6)/100d0
+c Preserve the election found by mechoice. Feedback from the
+c care credit can put the unrounded tax just below half a cent.
+                  melect=1
+                  call nlaw(itemin,lawyr)
+                  melect=0
+                  call statax(itemin,lawyr+int(extnd(79)),comnew)
+                  if(d(26).gt.0d0) then
+                     fbase=comnew(1)
+                     if(.not.qbiout) sbase=comnew(74)
+                  else
+                     fnew=comnew(1)
+                     if(.not.qbiout) snew=comnew(74)
+                  endif
+                  fdiff=step
+                  comnew=probe
+                  s=stprobe
+               endif
+               frate =100.d0*(fnew - fbase)/fdiff
+               srate =100.d0*(snew - sbase)/fdiff
             endif
             ftan  = comnew(72)
          endif
@@ -484,6 +532,21 @@ c Subtracting two nearly equal taxes loses digits in the rate.
               sold=rndup(sold)
               t(13)=rndup(t(13))
               d(24)=rndup(d(24))
+           endif
+c Preserve half-cent ties exposed by removing the dividend
+c marker. Only adjust display values after both tax passes.
+           lawst=lawyr+int(extnd(79))
+           if(agimill(lawyr).gt.0d0.and..not.qbiout.and.
+     &        ((istate.eq.19.and.(lawst.lt.2003.or.
+     &          (lawst.gt.2008.and.lawst.le.2021).or.
+     &          lawst.ge.2025)).or.
+     &         (istate.eq.33.and.lawst.ge.1983.and.
+     &          (lawst.lt.2022.or.data(105).le.0d0)).or.
+     &         (istate.eq.34.and.lawst.ge.1989.and.
+     &          lawst.le.2015))) then
+              t(7)=orprint(t(7))
+              t(13)=orprint(t(13))
+              if(sold.gt.0d0) sold=rndup(sold)
            endif
            call out
      &   (mtr,idtl,x,size(x),fold,sold,fica,frate,srate,ficar,data)

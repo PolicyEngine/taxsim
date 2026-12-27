@@ -1,0 +1,9 @@
+taxsimid,year,state,mstat,page,pwages,proptax,rentpaid,idtl,mtr,opt1,opt1v
+# 2025, up to 49 cents over the income limit. In whole dollars income is 75000 and a tenth of it 7500, so a property tax
+# of 7500.49 or a quarter of rent of 30001.49 leaves no credit, and another cent of wages costs only the 5% tax.
+1,2025,22,1,65,75700.49,7500.49,0,2,85,0,0
+2,2025,22,1,65,75700.49,0,30001.49,2,85,0,0
+3,2025,22,1,65,75700.49,7500.49,0,2,85,88,1
+# 4: 7600 leaves 100. 5: at the limit itself the credit follows the cents, as before.
+4,2025,22,1,65,75700.49,7600,0,2,85,0,0
+5,2025,22,1,65,75700,7500.49,0,2,85,0,0

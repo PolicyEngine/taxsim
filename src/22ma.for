@@ -179,7 +179,8 @@ c method for its forms since 1956 (830 CMR 62C.4.1), and booklets
 c from 2016 on require it. So up to 49 cents over the income limit
 c don't end the credit. By default the credit itself follows the
 c cents, as before. Within those 49 cents it stays what it is at the
-c limit, so another cent costs nothing there. Option 88 takes whole
+c limit, so another cent costs nothing there. If whole dollars leave
+c no credit there, it is zero as before. Option 88 takes whole
 c dollars on each line of Schedule CB.
 c below is what a loss took the 5% income of Form 1 under zero. Then
 c only dividends, gains, benefits and transfers are left.
@@ -226,14 +227,20 @@ c Half a dollar rounds up, for a loss too.
          within=within0
       endif
       if(.not.within) return
+      past=count-top
       count=min(count,top)
 c Schedule CB uses real estate tax paid on the principal home.
       ptax=max(d51,.25d0*d(160))
       macbcr=max(0d0,ptax-.1d0*count)
       if(i88.ne.0) whole=max(0d0,wdollar(forms,d))
-      if(i88.ne.0) macbcr=max(0d0,
+      printed=max(0d0,
      &   max(wdollar(d51,d),wdollar(.25d0*wdollar(d(160),d),d))
-     &   -wdollar(.1d0*whole,d))
+     &   -wdollar(.1d0*min(whole,top),d))
+      if(i88.ne.0) then
+         macbcr=printed
+      elseif(past.gt.0d0.and.printed.lt..5d0/stflate(d)) then
+         macbcr=0d0
+      endif
       macbcr=min(cap,macbcr)
       end
 

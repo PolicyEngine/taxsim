@@ -19,7 +19,7 @@ c
      & ebsep(1977:1981)                                                         
       dimension eas(1977:1981),eam(1977:1981),eah(1977:1981),                   
      & easep(1977:1981)                                                         
-      logical in,eok2,eok3,eicok,eictab,spitem
+      logical in,eok2,eok3,eicok,eictab,spitem,mecared
       common /tab84/ toptab(49,1984:1986),tmrtab(49),
      &               acctab(50,1984:1986),ibeg(3)
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,              
@@ -310,6 +310,10 @@ c Former IRC 63(e),(g). Only explicit mode 2 means the other
 c spouse itemizes. The default also tries d(4)=-1.
       spitem=sepret.eq.2.and.int(extnd(51)).eq.2.and.d(4).eq.-1d0
       fullitem=deduc+char
+c The state tax on Schedule A is in cents. With Maine's care credit
+c a fraction of one could lift it over the zero bracket amount.
+      ztest=fullitem
+      if(mecared(d,lawyr)) ztest=anint(100d0*fullitem)/100d0
 c Keep exact ties on the boundary despite roundoff in sums.
 c Only earnings enter the dependent's separate earnings test.
       ztol=64d0*epsilon(1d0)*(zbr+abs(deduc)+abs(char))
@@ -328,8 +332,8 @@ c mode compare it with the nonitemizer gift allowance as well.
       ungift=0d0
       deducp=fullitem
       if(spitem.or.unused.gt.0d0.or.
-     &   (d(4).eq.-1d0.and.fullitem.gt.zbr).or.
-     &   (d(4).ge.0d0.and.fullitem.gt.zbr+charni+ztol)) then
+     &   (d(4).eq.-1d0.and.min(fullitem,ztest).gt.zbr).or.
+     &   (d(4).ge.0d0.and.min(fullitem,ztest).gt.zbr+charni+ztol)) then
          cded=1d0
          deduc=fullitem
 c Slot 80 is the net reduction. Apply the unused amount once

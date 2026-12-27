@@ -1,0 +1,9 @@
+taxsimid,year,state,mstat,page,sage,idtl,depx,age1,age2,age3,age4,pwages,childcare,mortgage,mtr
+# 1986, 1-2: the Maine tax of about .01000 on Schedule A makes 2480.00 with the mortgage, not more than the zero bracket amount of 2480 (Form 1040
+# instructions, p. 14). So the standard deduction applies: 1% x 1149.22 - 16% x 23.01 = 7.81, and a cent of wages adds almost nothing.
+# 3-4: care costs of nothing and of a cent, no child. The marginal rate on care costs follows the return itself. 5: with a mortgage of 2490 itemizing holds.
+1,1986,20,1,35,0,2,1,5,0,0,0,4849.22,1000,2479.99,85
+2,1986,20,1,35,0,2,1,5,0,0,0,4849.23,1000,2479.99,85
+3,1986,20,1,66,0,2,0,0,0,0,0,4774,0,2479.99,64
+4,1986,20,1,66,0,2,0,0,0,0,0,4774,0.01,2479.99,64
+5,1986,20,1,35,0,2,1,5,0,0,0,4849.22,1000,2490,85

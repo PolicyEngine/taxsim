@@ -853,7 +853,11 @@ c lower it. Exempt income comes on top.
          if(.not.later) then
             untaxed=d(91)+max(0d0,d(41))
             if(law.eq.2021) untaxed=untaxed+d(82)
-            total=max(total,arinc+untaxed)
+c arinc is without the dividend marker, and taxlow takes off bump.
+c A dependent's dividends lack the marker, so give it back there.
+            gross=arinc+untaxed+bump
+            if(d(105).gt.0) gross=gross+min(.001d0,max(0d0,d(12)))
+            total=max(total,gross)
          endif
          call taxlow(total,d,law,tltop,tol,bump)
          call taxlow(agi,d,law,tlitt,tol,bump)

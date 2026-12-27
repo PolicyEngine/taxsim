@@ -108,18 +108,47 @@ c The circuit breaker credit. Massachusetts has had a whole-dollar
 c method for its forms since 1956 (830 CMR 62C.4.1), and booklets
 c from 2016 on require it. So up to 49 cents over the income limit
 c don't end the credit. By default the credit itself follows the
-c cents, as before. Option 88 takes whole dollars on each line of
-c Schedule CB.
+c cents, as before. Within those 49 cents it stays what it is at the
+c limit, so another cent costs nothing there. Option 88 takes whole
+c dollars on each line of Schedule CB.
+c Form 1 rounds its own lines first. If that and rounding the total
+c fall on different sides of the limit, the older test stays, and the
+c marginal run follows the first run.
       implicit double precision(a-h,o-z)
       double precision macbinc
       dimension d(255)
+      integer item(18)
+      logical within,unsure
+      logical, save :: within0=.false.,unsure0=.false.
       common/data51/d51
+      common/mtrstep/fdiff,mtr
       common /psubr/ dummy(13),extnd(0:100)
+      data item/11,14,20,21,41,68,70,72,79,82,91,211,212,213,214,215,
+     &   216,17/
       count=macbinc(d,seded,closs,base)
       whole=max(0d0,wdollar(base+seded+closs
      &   -agimill(int(d(101)))/stflate(d),d))
       macbcr=0d0
-      if(whole.gt.top) return
+      total=base+seded+closs
+      forms=total-agimill(int(d(101)))/stflate(d)
+      do i=1,18
+         x=d(item(i))
+         if(item(i).eq.17) x=x-d(216)
+         forms=forms+wdollar(x,d)-x
+      enddo
+      x=d(12)-.001d0/stflate(d)
+      forms=forms+wdollar(x,d)-x
+      within=whole.le.top
+      unsure=within.neqv.wdollar(forms,d).le.top
+      if(unsure) within=base.le.top
+      if(fdiff.eq.0d0) then
+         within0=within
+         unsure0=unsure
+      elseif(unsure.or.unsure0) then
+         within=within0
+      endif
+      if(.not.within) return
+      count=min(count,top)
 c Schedule CB uses real estate tax paid on the principal home.
       ptax=max(d51,.25d0*d(160))
       macbcr=max(0d0,ptax-.1d0*count)

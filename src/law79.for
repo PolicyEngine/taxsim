@@ -19,7 +19,8 @@ c
      & ebsep(1977:1981)                                                         
       dimension eas(1977:1981),eam(1977:1981),eah(1977:1981),                   
      & easep(1977:1981)                                                         
-      logical in,eok2,eok3,eicok,eictab,spitem,mecared
+      logical in,eok2,eok3,eicok,eictab,spitem,mecared,meitem
+      common/meelect/meitem
       common /tab84/ toptab(49,1984:1986),tmrtab(49),
      &               acctab(50,1984:1986),ibeg(3)
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,              
@@ -332,6 +333,7 @@ c mode compare it with the nonitemizer gift allowance as well.
       ungift=0d0
       deducp=fullitem
       if(spitem.or.unused.gt.0d0.or.
+     &   (meitem.and.d(4).ge.-1d0).or.
      &   (d(4).eq.-1d0.and.min(fullitem,ztest).gt.zbr).or.
      &   (d(4).ge.0d0.and.min(fullitem,ztest).gt.zbr+charni+ztol)) then
          cded=1d0

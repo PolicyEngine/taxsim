@@ -26,7 +26,10 @@ c what mtr adds, so that a return and its marginal pass agree.
 c A one-cent wage bump magnifies tax differences by 10,000.
       double precision, parameter :: warntol=1.d-8
       logical mncyc,again
-      logical mecare,lastitem,mecared
+      logical mecare,lastitem,mecared,meitem
+      common/meelect/meitem
+      common/mtrstep/fdiff,mtr
+      integer, save :: keptel(3)=0
       logical fixed,settled,schr,meschedr,isexe,agevars,depvars,ispuf,
      &        waspuf
       d(50)=0.
@@ -47,6 +50,14 @@ c brings Schedule A back. Keep the cheaper side of that cycle.
       mecare=.not.fixed.and.mecared(d,lawyr)
       election=d(4)
       lastitem=.false.
+c The marginal pass keeps the deduction that the return itself ends
+c on in the same trial: keptel 1 is standard, 2 itemized.
+      ktrial=min(3,max(1,1-int(d(4))))
+      meitem=.false.
+      if(mecare.and.fdiff.ne.0d0) then
+         if(keptel(ktrial).eq.1) d(4)=-2d0
+         meitem=keptel(ktrial).eq.2
+      endif
       stdded=-1d30
       twoago=0d0
 c The CSV driver adds .001 to dividends. Run the Maine Schedule R
@@ -148,7 +159,11 @@ c election for the remaining passes.
         prevded=d(50)
         prevsales=sales
 10    continue
-      if(mecare) d(4)=election
+      if(mecare) then
+         d(4)=election
+         if(fdiff.eq.0d0) keptel(ktrial)=merge(2,1,c(26).gt.0d0)
+      endif
+      meitem=.false.
 c Both candidates and the marginal rate runs share a record number.
       if(.not.fixed.and..not.settled.and.nrec.ne.lastwarn) then
         write(0,100) iters,nrec,d(100),lawyr,int(d(6))

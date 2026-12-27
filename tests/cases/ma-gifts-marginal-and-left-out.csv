@@ -18,3 +18,9 @@ taxsimid,year,state,mstat,page,sage,pwages,swages,pui,sui,pensions,intrec,nonpro
 # 11: only a pension, larger than the gift: 5%. 12: a separate return whose exemption takes up the pension: 5% with rent.
 11,2024,22,1,35,0,0,0,0,0,15000,0,0,0,9000,20,2,0,0,0,0
 12,2024,22,6,35,0,0,0,0,0,4400,0,0,52000,1000,20,2,0,0,0,0
+# 13: a gift over 60% of income, and no interest yet. The first cent of it is taxed at 2% (outside bank) or -3%: stays 0%. 14: nonprop
+# is alimony and the gift is more than the other income, so another cent of gift does nothing: 0%, or -5% if it is an IRA.
+13,2023,22,1,35,0,0,0,0,0,32249,0,0,0,38834,14,2,0,0,0,0
+14,2024,22,2,35,36,71925,0,7507,0,0,0,-9745,56013,68534,58,2,0,0,0,0
+# 15: the limit of 60% counts the 17,067 of pay that option 49 leaves out, so all of the gift is allowed.
+15,2023,22,1,35,0,0,0,17067,0,51028,0,0,0,40381,85,2,49,82,0,0

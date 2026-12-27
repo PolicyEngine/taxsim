@@ -73,13 +73,13 @@ c keep space in comp date to protect it from m4
       basefica=paydisplay(d(75),d(175))
       tfica=paydisplay(d(190),d(175))
 c With the credit for the elderly (15% of half dollars) the tax
-c often ends on half a cent. Round that up for display. Rates use the
-c exact tax.
+c often ends on half a cent. Round that up for display, a refund
+c too. Rates use the exact tax.
       fout=fold
       sout=sold
       if(d(54).gt.0d0) then
-         if(fold.gt.0d0) fout=rndup(fold)
-         if(sold.gt.0d0) sout=rndup(sold)
+         fout=sign(rndup(abs(fold)),fold)
+         sout=sign(rndup(abs(sold)),sold)
       endif
       lawyr = int(data(101))
 c taxsim restores household income after the Montana calculation.

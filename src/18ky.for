@@ -336,8 +336,9 @@ c years from 1990. Kentucky's laws of 1987-89 don't have it.
       nohalf=in(law,1987,1989).and.iyr.ge.1990
       if(nohalf) then
          half=.5d0*c(175)
-         if(in(iyr,2011,2012)) half=c(214)
          if(int(extnd(87)).gt.0.and.iyr.le.2023) half=.5d0*d(43)
+c In 2011 and 2012 federal income leaves c(214) out in any case.
+         if(in(iyr,2011,2012)) half=c(214)
          agi=agi+half
       endif
 c Retirement income exclusion                                                   

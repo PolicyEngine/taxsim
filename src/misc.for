@@ -1243,8 +1243,18 @@ c (152(e)) and wages from a sheltered workshop (152(d)(4)).
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       data qrtest/4150,4200,4300,4300,4400,4700,5050,5200/
+      common/mtrstep/fdiff,mtr
+      logical qcbase
+      common/qcbasec/qcbase
       claimedqc=.false.
       if(d(105).le.0d0) return
+c A marginal step keeps the answer of the return itself: a student
+c who is a parent's qualifying child is one on both sides of the
+c limit, and the input doesn't show who is.
+      if(fdiff.ne.0d0) then
+         claimedqc=qcbase
+         return
+      endif
       claimedqc=d(205).lt.19d0
 c Use the return year even when a state reruns an older EIC.
       iyr=int(d(101))

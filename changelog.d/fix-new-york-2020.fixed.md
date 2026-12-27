@@ -1,0 +1,1 @@
+New York 2020 credits use recomputed federal income for earned income, children, dependent care and property tax. Also correct the 2006-13 minimum tax on large refunds, 1991-2003 option 88 recapture and 1977-84 option 49 itemized deductions.

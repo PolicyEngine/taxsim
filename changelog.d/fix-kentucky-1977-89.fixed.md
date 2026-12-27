@@ -1,0 +1,1 @@
+Kentucky 1977-89 corrects the federal income tax deduction when federal and state years match. Kentucky 1987-89 also corrects that deduction, capital gains and losses, and unemployment benefits with federal years 1977-89. The prior calculation remains when the capped loss exceeds income before unemployment.

@@ -1,0 +1,7 @@
+taxsimid,year,state,mstat,page,sage,depx,age1,age2,pwages,childcare,opt1,opt1v,idtl
+# Kansas child care credit before 1988. The 1986 K-40, page 23, gives 10% of the federal credit for $13,000.01 to $14,000.
+# 1344 x 10% = 134.40 off 304.40.
+1,1986,17,1,35,0,2,3,6,14000,4800,0,0,2
+2,1986,17,1,35,0,2,3,6,14000,4800,88,1,2
+# At 13000 the credit is 20%: it covers the tax, and 50 is the food refund.
+3,1986,17,1,35,0,2,3,6,13000,4800,88,1,2

@@ -1,0 +1,67 @@
+taxsimid,year,state,mstat,page,sage,depx,age1,age2,age3,pwages,swages,pensions,gssi,ltcg,pbusinc,idtl,mtr,opt1,opt1v,opt2,opt2v
+# Bracket rate v41 where a state's tax is a share of federal tax (#903).
+# v41 is the share times the change in that federal tax for the next
+# dollar of wages. Worked by hand before the first run.
+# Rows 1 to 6 are the issue's. #901 corrected them.
+# Row 1, Vermont 2000, 24%: wages bear 15% and move a dollar of gains
+# from the 10% rate to 20%. 24% x (15 + 10) = 6.00.
+1,2000,46,1,40,0,0,0,0,0,25000,0,0,0,33000,0,2,85,0,0,0,0
+# Row 2, Rhode Island 2000: 26% x 25 = 6.50.
+2,2000,40,1,40,0,0,0,0,0,25000,0,0,0,33000,0,2,85,0,0,0,0
+# Row 3, Rhode Island 1998: 27% x 25 = 6.75.
+3,1998,40,1,40,0,0,0,0,0,25000,0,0,0,33000,0,2,85,0,0,0,0
+# Rows 4 to 6: 1.85, 6.94 and 7.46 from the issue.
+4,2025,40,1,40,0,3,8,10,10,3000,0,0,0,0,35000,2,85,79,-40,15,1
+5,2024,40,1,40,0,0,0,0,0,160000,0,0,0,0,40000,2,85,79,-31,0,0
+6,2025,40,1,68,0,0,0,0,0,120000,0,0,0,0,0,2,85,79,-32,0,0
+# Row 7, North Dakota 2000, Form 37-S, 14%: 14% x (15 + 10) = 3.50.
+7,2000,35,1,40,0,0,0,0,0,25000,0,0,0,33000,0,2,85,0,0,0,0
+# Row 8, North Dakota 1993 law, federal 2025: over $75,000 the senior
+# deduction falls 6 cents per dollar. 14% x 22 x 1.06 = 3.26.
+8,2025,35,1,68,0,0,0,0,0,120000,0,0,0,0,0,2,85,79,-32,0,0
+# Row 9, North Dakota 1993 law, federal 2024: SE income is 36,940 and only
+# 168,600 - 160,000 = 8,600 bears the 12.4% tax. A dollar of wages cuts
+# that tax, and half was deducted, so AGI rises 1.062. The business
+# deduction rises 20% of .062. 14% x 24 x (1.062 - .0124) = 3.53.
+9,2024,35,1,40,0,0,0,0,0,160000,0,0,0,0,40000,2,85,79,-31,0,0
+# Row 10, Nebraska 1986, 19%: 22,000 + 20,000 / 2 is over 25,000, so a
+# dollar adds 50 cents of taxable benefits. 19% x 26 x 1.5 = 7.41.
+10,1986,28,1,66,0,0,0,0,0,22000,0,0,20000,0,0,2,85,0,0,0,0
+# Row 11, Nebraska 1985, 20%: the couple deducts 10% of the lower wages.
+# 20% x 33 x .9 = 5.94.
+11,1985,28,2,40,40,0,0,0,0,20000,30000,0,0,0,0,2,85,0,0,0,0
+# Row 12, Nebraska 1985 law, federal 2000: 20% x (15 + 10) = 5.00.
+12,2000,28,1,40,0,0,0,0,0,25000,0,0,0,33000,0,2,85,79,-15,0,0
+# Row 13, Nebraska 1985 law, federal 2025: 20% x 22 x 1.06 = 4.66.
+13,2025,28,1,68,0,0,0,0,0,120000,0,0,0,0,0,2,85,79,-40,0,0
+# Controls. Row 14, North Dakota 2000, wages only: 14% x 15 = 2.10.
+14,2000,35,1,40,0,0,0,0,0,30000,0,0,0,0,0,2,85,0,0,0,0
+# Row 15, Nebraska 1985, wages only: 20% x 30 = 6.00.
+15,1985,28,1,40,0,0,0,0,0,30000,0,0,0,0,0,2,85,0,0,0,0
+# Row 16, Rhode Island 1986, no wages, 22.21%: 20,719.99 - 1,080 is a cent
+# below the 26% bracket at 19,640. 22.21% x 23 = 5.11.
+16,1986,40,1,40,0,0,0,0,0,0,0,20719.99,0,0,0,2,85,0,0,0,0
+# Row 17: at 20,720 the next dollar bears 26%. 22.21% x 26 = 5.77.
+17,1986,40,1,40,0,0,0,0,0,0,0,20720,0,0,0,2,85,0,0,0,0
+# 20,720 - 1,080 = 19,640 starts the 26% bracket.
+# 20,720 + 8,559.98 / 2 = 24,999.99, a cent below 25,000.
+# 18. 19% x 26 = 4.94. The next cent ends at the benefit limit.
+18,1986,28,1,40,0,0,0,0,0,20720,0,0,8559.98,0,0,2,85,0,0,0,0
+# 19. Option 88, same cent. 19% x 26 = 4.94.
+19,1986,28,1,40,0,0,0,0,0,20720,0,0,8559.98,0,0,2,85,88,1,0,0
+# 20. 1993 Form 37-S, federal 1986. 14% x 26 = 3.64.
+20,1986,35,1,40,0,0,0,0,0,20720,0,0,8559.98,0,0,2,85,79,7,0,0
+# 21. Option 88, same cent. 14% x 26 = 3.64.
+21,1986,35,1,40,0,0,0,0,0,20720,0,0,8559.98,0,0,2,85,79,7,88,1
+# 22. 1985 top rate at $100 billion. 20% x 50 = 10.00.
+22,1985,28,1,40,0,0,0,0,0,100000000000,0,0,0,0,0,2,85,91,1,0,0
+# 23. 1985 top rate at $1 trillion. 20% x 50 = 10.00.
+23,1985,28,1,40,0,0,0,0,0,1000000000000,0,0,0,0,0,2,85,91,1,0,0
+# 24. A cent below the bracket. 19% x 23 = 4.37.
+24,1986,28,1,40,0,0,0,0,0,20719.99,0,0,8559.98,0,0,2,85,0,0,0,0
+# 25. Benefits start to enter AGI. 19% x 26 x 1.5 = 7.41.
+25,1986,28,1,40,0,0,0,0,0,20720.01,0,0,8559.98,0,0,2,85,0,0,0,0
+# 26. A cent below the bracket. 14% x 23 = 3.22.
+26,1986,35,1,40,0,0,0,0,0,20719.99,0,0,8559.98,0,0,2,85,79,7,0,0
+# 27. Benefits start to enter AGI. 14% x 26 x 1.5 = 5.46.
+27,1986,35,1,40,0,0,0,0,0,20720.01,0,0,8559.98,0,0,2,85,79,7,0,0

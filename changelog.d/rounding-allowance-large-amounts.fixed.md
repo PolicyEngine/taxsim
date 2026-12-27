@@ -1,0 +1,1 @@
+Large offsetting gains and losses are less likely to push income above Nebraska's Social Security limits (2015-2021) or Vermont's property tax credit limits (1990-1994). Vermont also excludes TAXSIM's extra $0.001 dividend from the credit calculation.

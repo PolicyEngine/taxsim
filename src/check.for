@@ -26,7 +26,8 @@ c taxsim.for end at 2025, so later years must not reach them.
       character(len=10) cdatev
       integer depidx(4)
       data depidx/37,8,9,10/
-      data mslab/' ','Single','Married',' ','HoH',3*' ','Separate'/
+      data mslab/' ','Single','Married',' ','HoH',' ',
+     &           'Separate',2*' '/
       if(idtl.eq.5) then
         if(data(100).lt.0)write(*,6)(x(i),i=1,nx)
 6       format(100(10f8.0/))
@@ -335,8 +336,6 @@ c Only age1 through age10 exist, even when dep13 is larger.
      &    '31. Cash gifts (charcash): ',x(56)
         if(x(57).ne.0) write(*,2)
      &    '32. Property (charprop):   ',x(57)
-        if(x(58).ne.0) write(*,2)
-     &    '33. Property (charother):  ',x(58)
       endif
       if(ierr.ne.0) stop 1
       return

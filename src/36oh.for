@@ -27,19 +27,19 @@ c 7.5% floor with other costs. Otherwise deduct them in full.
          statec(2)=c(2)-premium-max(0d0,care-flooramt)
       endif
       if(law.le.2020) then
-         call ohtax77(d,statec,statax,law)
+         call ohtax77(d,statec,statax,law,c(2))
       else
          call ohtax21(d,statec,statax,law)
       endif
       return
       end
 
-      subroutine ohtax77(d,c,statax,law)
+      subroutine ohtax77(d,c,statax,law,fedagi)
 c rates from 
       implicit double precision (A-H,O-Z)                                       
       parameter(last=2025,las=1)
       integer sep                                                               
-      logical in
+      logical in,eligible
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
      &earncr,credit,rt,taxbc,rebate,solcrd,ctc,gcred,amt,fedtax,
      &rcred,refcrd,taxinh,taxinw,stath,statw
@@ -62,8 +62,9 @@ c eicr from line 13 instructions
       data eicr/.05d0,5*.1d0,6*.3d0,las*.3d0/                                            
 c business income deduction 
       data pc13/.5d0,2*.75d0, 9*1.d0,las*1.d0/                                                  
-c "deduct the first" form it-1040 business income
-      data ph13/12*250000.d0,las*250000.d0/                                          
+c Largest deduction: 50% of the first $250,000 in 2013, 75% in
+c 2014-15 (IT 1040 instructions 2013 p. 25, 2014 p. 26), then 100%.
+      data ph13/125000d0,2*187500d0,9*250000d0,las*250000d0/                                          
 c "personal and dependent exemptions" it1040 instructions
       data exmp/                                                                
      1    2*2200.0d0, 2250.0d0,2300.d0,2*2350.0d0,5*2400.d0,
@@ -170,7 +171,7 @@ c                       1982,    1983, 1984,  1985,  1986,  1987,  1988
      &    86900.d0, 3.465d0, 967.68d0, 108700.d0, 3.960d0, 2473.22d0,              
      &   217400.d0, 4.597d0,3336.50d0,     1.e20, 4.997d0, 8333.44d0/                                 
       data tab19/                                                               
-     1    21750.d0,    0.d0,     0.d0,  43450.d0, 3.326d0,  310.47d0,
+     1    21750.d0,    0.d0,     0.d0,  43450.d0, 2.850d0,  310.47d0,
      9    86900.d0, 3.326d0, 928.92d0, 108700.d0, 3.802d0, 2374.07d0,
      &   217400.d0, 4.413d0,3202.91d0,     1.e20, 4.797d0, 7999.84d0/               
       data tab20/                                                               
@@ -182,8 +183,8 @@ c                       1982,    1983, 1984,  1985,  1986,  1987,  1988
      1    88450.d0, 3.226d0,  878.42d0, 110650.d0, 3.668d0, 2304.31d0,  
      &       1.e20, 3.990d0, 3123.05d0/                                  
        data tab22/
-     2  26050.d0,     0.d0,      0.d0, 46101.d0, 2.765d0,  360.39d0, 
-     2  92150.d0,  3.226d0,  915.07d0,115500.d0, 3.688d0, 2400.64d0,
+     2  26050.d0,     0.d0,      0.d0, 46100.d0, 2.765d0,  360.69d0,
+     2  92150.d0,  3.226d0,  915.07d0,115300.d0, 3.688d0, 2400.64d0,
      &     1.d20,  3.990d0, 3254.41d0/
 
       data tab23/
@@ -211,24 +212,23 @@ c state y tx refunds and disability are always subtracted from agi
       endif                  
       if(law.ge.1980) agi = agi-xjobs(d,law)                                 
       if(law.ge.1984) agi = agi-c(79)
-c For tax year 2015, the business income deduction at 75%, continuing           
+c From 2019 exemption and credit limits use Ohio income
+c before the business income deduction (IT 1040 instructions, page 5).
+      baseagi=agi
+      busded = 0d0
       businc = 0.                                                               
       statb = 0.                                                                
       if(law.ge.2013) then                                                      
-         businc=max(0d0,d(17))+max(d(21),0d0)
-         do i=211,215
-            businc=businc+max(0d0,d(i))
-         enddo
+c Form IT SBD (2013-14) and Schedule IT BUS net losses against
+c income and leave out nonbusiness income (nonprop). The net stops
+c at federal AGI. c(2) here is already less medical costs.
+         businc=d(17)+c(8)+d(211)+d(212)+d(214)+d(215)
+         businc=max(0d0,min(businc,fedagi))
          busded = max(0d0,pc13(law)*businc)             
          busded = min(busded,ph13(law)/sep)
          agi = max(0d0,agi - busded)
+         if(law.lt.2019) baseagi=agi
          businc = max(0.0d0,businc-busded)              
-c taxable business income                                                       
-        if(law.eq.2015) then 
-           call look(bus15,businc,6,n,statb,1d0,0d0,rt,d)                  
-        else
-           statb=.03d0*businc
-        endif
       endif             
 c  Exemptions; no deductions                                                    
       if(law.le.1995) then                                                      
@@ -242,21 +242,41 @@ c  Exemptions; no deductions
       else                                                                      
        exema = xmp(law)                                                         
        if(law.ge.2014) then                                                     
-         if(agi.le.40000) exema = exmp(law,1)                                   
-         if(agi.gt.40000.and.agi.le.80000) exema = exmp(law,2)                  
+         clean=baseagi-agimill(int(d(101)))/stflate(d)
+         if(bandtop(baseagi,clean,40000d0,1d0,d).lt.40000d0) then
+            exema=exmp(law,1)
+         else if(bandtop(baseagi,clean,80000d0,1d0,d)
+     &           .lt.80000d0) then
+            exema=exmp(law,2)
+         endif
        endif
        if(law.ge.2025.and.agi.ge.750000) exema=0d0
        exemp = exema*(d(7) + d(8))                                        
       endif                       
       if(d(105).gt.0.d0) exemp = 0.d0                                        
+c Until 2014 the balance stays in the ordinary tax base. From 2015
+c Schedule IT BUS taxes it, up to IT 1040 line 5.
+      if(law.le.2014) then
+         businc=0d0
+      else
+         businc=min(businc,max(0d0,agi-exemp))
+         if(law.eq.2015) then
+            call look(bus15,businc,6,n,statb,1d0,0d0,rt,d)
+         else
+            statb=.03d0*businc
+         endif
+      endif
 c Taxable Income                                                                
       taxinc = max(0.0d0,agi - businc - exemp)                                  
 c Low Income Tax Credit 2005-2016 : taxpayers                                   
 c whose Ohio taxable income is less than or equal  $10000 owe no tax
-      if((law.ge.2005..and.law.le.2016).and.taxinc.le.10000) then
+c The 2013-2016 forms test income before business income comes off.
+      cents=wcent(agi-exemp-agimill(int(d(101)))/stflate(d),d)
+      if(in(law,2005,2016).and.cents.le.10000d0) then
          statax=0d0
          return    
       endif         
+      cents=wcent(taxinc-agimill(int(d(101)))/stflate(d),d)
       credit = 0.                                                               
 c Credits from Schedule B                                                       
       regcr=0.                                                                  
@@ -273,8 +293,8 @@ c child care credit
         else                                                                    
           chcr=c(176)*.25                                                  
         endif                                                                   
-      else if(law.ge.1997.and.agi.lt.40000) then                                
-        if(agi.lt.20000) then                                                   
+      else if(law.ge.1997.and.baseagi.lt.40000) then
+        if(baseagi.lt.20000) then
           chcr = c(176)                                                    
         else                                                                    
           chcr = c(176)*.25                                                
@@ -283,11 +303,13 @@ c child care credit
 c retirement income credit & senior citizen' credit                             
       snrcr=0.                                                                  
       retcr=0.                                                                  
-      if(d(9).gt.0d0.and.(agi-exemp).lt.100000d0) then
+c Ohio introduced the income limit for both credits in 2015.
+      eligible=law.lt.2015.or.baseagi-exemp.lt.100000d0
+      if(d(9).gt.0d0.and.eligible) then
         if(law.le.1982) snrcr=25d0
         if(law.ge.1983) snrcr=50d0
       endif                                                    
-      if(law.ge.1983.and.agi-exemp.lt.100000.d0) then
+      if(law.ge.1983.and.eligible) then
           peninc=d(20)+d(72)                            
           retcr=tablki(sentab,6,peninc-.01d0,d)
           if(law.ge.1990) retcr=min(200.0d0,retcr)
@@ -298,7 +320,7 @@ c retirement income credit & senior citizen' credit
 c exemption credit - nonrefundable                                              
       excred = 0.                                                               
       if((law.ge.1983.and.law.le.2012).or.                                      
-     &   (law.ge.2013.and.agi-exemp.lt.30000.0d0))                                 
+     &   (law.ge.2013.and.baseagi-exemp.lt.30000.0d0))
      &    excred = 20.*(d(7) + d(8))                                      
       credit = credit+excred
       if(law.ge.1982.and.law.le.1995) then                                      
@@ -319,13 +341,15 @@ c exemption credit - nonrefundable
       if(law.le.1981) then                                                      
 c years before 1982                                                             
         call look(tab77,taxinc,6,n,statax,1.0d00,0.0d0,rt,d)                 
+        taxbc=statax
         statax = max(0.0d0,statax-regcr)
-        call ohjoin(d,c,statax,law)
+        call ohjoin(d,c,statax,law,busded)
 c 1982                                                                          
       else if(law.eq.1982) then                                                 
         call look(tab,taxinc,8,n,statax,1.0d00,0.0d0,rt,d)                   
+        taxbc=statax
         statax = max(0.0d0,statax-regcr)                                        
-        call ohjoin(d,c,statax,law) 
+        call ohjoin(d,c,statax,law,busded)
 c          two extra deduction yield different results; must calculate          
 c           both ways                                                           
       else if(law.ge.1983.and.law.le.1988) then
@@ -334,23 +358,29 @@ c   method 1
         dedy=350*(d(7)+d(8))                                              
         y=max(0.0d0,y-dedy)                                                     
         call look(tab,y,8,n,stax1,1.0d00,0.0d0,rt,d)  
-c       dedy=int(dedy*txrate)                                                   
+        taxbc=stax1
         if(law.eq.1983)stax1 = stax1-regcr                                      
         if(law.ne.1983)stax1 = max(0.0d0,stax1-regcr)                           
 c         this is calculated after credits are subtracted                       
-        call ohjoin(d,c,stax1,law)                              
-        statax = stax1
+        call ohjoin(d,c,stax1,law,busded)
+        gcred1=gcred
 c         method 2                                                              
         dedtx=20.*(d(7)+d(8))                                             
         call look(tab,taxinc,8,n,stax2,1.0d00,0.0d0,rt2,d)
+        gross2=stax2
         if(law.eq.1983)stax2 = stax2-regcr-dedtx                                
         if(law.ne.1983)stax2 = max(0.0d0,stax2-regcr-dedtx)                     
-        call ohjoin(d,c,statax,law) 
-        if(stax2.lt.stax1) then                                                 
-           statax = stax2                                                       
-           rt = rt2                                                             
-        endif     
-        statax = max(0.0d0,statax - excred)
+        call ohjoin(d,c,stax2,law,busded)
+c ohjoin overwrites gcred. Keep the winning gross tax and rate
+c with its joint credit for the final credit calculation.
+        statax=stax1
+        if(stax2.lt.stax1) then
+           statax=stax2
+           taxbc=gross2
+           rt=rt2
+        else
+           gcred=gcred1
+        endif
       else                                                                      
         if(law.ge.1989.and.law.le.1992) then                                    
           call look(tab,taxinc,8,n,statax,1.d0,0.d0,rt,d)                    
@@ -392,28 +422,38 @@ c         method 2
           call look(tab16,taxinc,9,n,statax,1.d0,0.d0,rt,d)                  
         else if(law.eq.2017) then                                               
           call tplus(tab17,taxinc,8,n,statax,1.d0,0.d0,rt,d)                  
-          if(taxinc.le.10650.d0) statax = 0.                                    
+          if(cents.le.tab17(1,1)) statax=0d0
         else if(law.eq.2018) then                                               
           call tplus(tab18,taxinc,8,n,statax,1.d0,0.d0,rt,d)                  
-          if(taxinc.le.10850.d0) statax = 0.                                    
+          if(cents.le.tab18(1,1)) statax=0d0
         else if(law.eq.2019) then                                               
           call tplus(tab19,taxinc,6,n,statax,1.d0,0.d0,rt,d)                  
-          if(taxinc.le.21750.d0) statax = 0.         
+          if(cents.le.tab19(1,1)) statax=0d0
         else if(law.eq.2020) then                                               
           call tplus(tab20,taxinc,6,n,statax,1.d0,0.d0,rt,d)                  
-          if(taxinc.le.22150.d0) statax = 0.                                    
+          if(cents.le.tab20(1,1)) statax=0d0
         else if(law.eq.2021) then                                               
           call tplus(tab21,taxinc,5,n,statax,1.d0,0.d0,rt,d)                  
-          if(taxinc.le.25000.d0) statax=0.d0
+          if(cents.le.tab21(1,1)) statax=0d0
         else if(law.eq.2022) then
           call tplus(tab22,taxinc,5,n,statax,1.d0,0.d0,rt,d)
-c the smallest rate is not 0%                                                   
-          if(taxinc.le.25000.d0) statax = 0.
+          if(cents.le.tab22(1,1)) statax=0d0
         else if(law.eq.2023) then 
-          call tminus(tab23,4,taxinc,statax,rt)
-          if(taxinc.le.26050d0) statax=0d0
+          if(cents.le.tab23(1,1)) then
+             statax=0d0
+          else
+             call tminus(tab23,4,taxinc,statax,rt)
+          endif
         elseif(law.ge.2024) then
-          call tminus(tab24(1,1,law),3,taxinc,statax,rt)
+c tminus excludes band tops. Keep the unrounded tax base.
+          if(cents.le.wcent(tab24(1,1,law),d)) then
+             statax=0d0
+          else if(cents.eq.wcent(tab24(1,2,law),d)) then
+             rt=tab24(2,2,law)/100d0
+             statax=taxinc*rt-tab24(3,2,law)
+          else
+             call tminus(tab24(1,1,law),3,taxinc,statax,rt)
+          endif
         endif
         statax = statax + statb
         taxbc=statax           
@@ -425,7 +465,11 @@ c Starting 2013 nonrefundable EITC
         if(in(law,2013,2018)) then 
            earncr = eicr(law)*c(59)
            earncr=min(earncr,statax)
-           if(taxinc+businc.gt.20000d0) then                                                    
+c RC 5747.71: half the tax if income less exemptions "exceeds
+c twenty thousand dollars". The form rounds to whole dollars.
+           testinc=taxinc+businc
+           clean=testinc-agimill(int(d(101)))
+           if(bandtop(testinc,clean,20000d0,1d0,d).ge.20000d0) then
               earncr=min(earncr,.5*statax)
            endif
         elseif(law.ge.2019) then 
@@ -438,7 +482,7 @@ c Starting 2013 nonrefundable EITC
 c OH Joint credit                                                               
 c it is important to subtract 'earncr' after 'ohjoin' calculations              
 c (based on TaxACT test in 2015)              
-        if(mst.eq.2) call ohjoin(d,c,statax,law)
+        if(mst.eq.2) call ohjoin(d,c,statax,law,busded)
         statax = max(0.0d0,statax - earncr)
       endif                                                                     
       credit=taxbc-statax
@@ -485,7 +529,7 @@ c xmp line 4 Ohio IT 1040
      &       1.e20, 3.990d0, 3123.05d0/                                  
 
        data tab22/
-     2  26050.d0,     0.d0,      0.d0, 46101.d0, 2.765d0,  360.39d0, 
+     2  26050.d0,     0.d0,      0.d0, 46100.d0, 2.765d0,  360.69d0,
      2  92150.d0,  3.226d0,  915.07d0,115300.d0, 3.688d0, 2400.64d0,
      &     1.d20,  3.990d0, 3254.41d0/
 
@@ -510,7 +554,12 @@ c AGI
 c state y tx refunds and disability are always subtracted from agi              
       agi = agi-d(22)-c(82)-xjobs(d,law)-c(79)
 c  Exemptions; no deductions 
-      exema=tablki(xmp(1,1,law),5,agi,d)
+c The form rounds to the nearest dollar. The first two limits are
+c inclusive; in 2025 the last is "less than" $750,000.
+      band=bandtop(agi,agi-agimill(int(d(101)))/stflate(d),1d20,1d0,d)
+      if(int(extnd(88)).gt.0.and.agi.gt.80001d0)
+     &   band=band+.5001d0/stflate(d)
+      exema=tablki(xmp(1,1,law),5,band,d)
       exemp = exema*(d(7) + d(8))                                        
       if(d(105).gt.0.d0) exemp = 0.d0                                        
 
@@ -533,6 +582,7 @@ c of line 14 (line 12) and IT 1040 line 5, taxed at 3% on line 16
       statb=.03d0*x15
       x6=x15
       taxinc=x5-x6
+      cents=wcent(taxinc-agimill(int(d(101)))/stflate(d),d)
 
 c Credits
       credit = 0.                                                               
@@ -573,16 +623,26 @@ c exemption credit - nonrefundable
       dedtx=0.
       if(law.eq.2021) then                                               
          call tplus(tab21,taxinc,5,n,statax,1.d0,0.d0,rt,d)
-         if(taxinc.le.25000.d0) statax=0.d0
+         if(cents.le.tab21(1,1)) statax=0d0
       else if(law.eq.2022) then
          call tplus(tab22,taxinc,5,n,statax,1.d0,0.d0,rt,d)
-c the smallest rate is not 0%                                                   
-         if(taxinc.le.25000.d0) statax = 0.
+         if(cents.le.tab22(1,1)) statax=0d0
       else if(law.eq.2023) then 
-         call tminus(tab23,4,taxinc,statax,rt)
-         if(taxinc.le.26050d0) statax=0d0
+         if(cents.le.tab23(1,1)) then
+            statax=0d0
+         else
+            call tminus(tab23,4,taxinc,statax,rt)
+         endif
       elseif(law.ge.2024) then
-         call tminus(tab24(1,1,law),3,taxinc,statax,rt)
+c tminus excludes band tops. Keep the unrounded tax base.
+         if(cents.le.wcent(tab24(1,1,law),d)) then
+            statax=0d0
+         else if(cents.eq.wcent(tab24(1,2,law),d)) then
+            rt=tab24(2,2,law)/100d0
+            statax=taxinc*rt-tab24(3,2,law)
+         else
+            call tminus(tab24(1,1,law),3,taxinc,statax,rt)
+         endif
       endif
       statax = statax + statb
       taxbc=statax  
@@ -599,17 +659,16 @@ c Starting 2013 nonrefundable EITC
 c OH Joint credit                                                               
 c it is important to subtract 'earncr' after 'ohjoin' calculations              
 c (based on TaxACT test in 2015)              
-      if(mst.eq.2) call ohjoin(d,c,statax,law)
+      if(mst.eq.2) call ohjoin(d,c,statax,law,x13)
       statax = max(0.0d0,statax - earncr)
       credit=taxbc-statax
       return                                                                    
       end                                                                       
-      subroutine ohjoin(d,c,statax,law)                          
+      subroutine ohjoin(d,c,statax,law,busded)
       implicit double precision (A-H,O-Z)                                       
       double precision jcred                                                    
       dimension d(255),c(255)
-      dimension crtab(2,3),crt83(2,6),crt84(2,4),crt25(2,5)
-      logical in
+      dimension crtab(2,3),crt83(2,6),crt84(2,4)
       common/mrhc/mrh          
       common/xcom/x(55)
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
@@ -621,8 +680,7 @@ c (based on TaxACT test in 2015)
       data crt83/ 10000.,.2,20000.,.16,25000.,.12,50000.,.1,                    
      &            75000.,.07,1.e20,.06/                                         
       data crt84/ 25000.,.2,50000.,.15,75000.,.1,1.e20,.05/
-      data crt25/ 
-     & 25000.,.2, 50000.,.15, 75000.,.1, 750000,.05, 1d20,0d0/
+
       namelist/join36/agih,agiw,agiex,exemp,gcred,jcred,frac,statax
 c in order to receive two-earner joint deduction, each spouse                   
 c must have earned income of at least $500.
@@ -630,15 +688,11 @@ c must have earned income of at least $500.
       call penalloc(d,pension,55,pent,pens)
       agih=d(85)+pent+d(211)+d(212)+x(35)+d(17)-d(216)
       agiw=d(86)+pens+d(214)+d(215)+x(36)+d(216)
-c 2021+ Schedule of Credits line 12 instructions: amounts deducted on
-c the Schedule of Adjustments are not "qualifying income", and these
-c include business income. Take each spouse's share of the business
-c income deduction (x13 in ohtax21) out of qualifying income.
-      if(law.ge.2021) then
+c Deducted business income does not qualify. Allocate the
+c return's deduction in proportion to positive business income.
+      if(law.ge.2013) then
          bush=d(17)-d(216)+d(211)+d(212)
          busw=d(216)+d(214)+d(215)
-         busall=d(17)+c(8)+d(211)+d(212)+d(214)+d(215)
-         busded=min(max(0d0,min(busall,agi)),250000d0)
          buspos=max(0d0,bush)+max(0d0,busw)+max(0d0,c(8))
          if(buspos.gt.0d0) then
             agih=agih-busded*max(0d0,bush)/buspos
@@ -646,19 +700,30 @@ c income deduction (x13 in ohtax21) out of qualifying income.
          endif
       endif
       agiex=c(2)-exemp-c(79)
+      if(law.ge.2013.and.law.le.2018) agiex=agi-exemp
       gcred=0d0  
 
 c Joint Filing Credit
       jcred=0d0
-      if(agih.ge.500d0.and.agiw.ge.500d0) then               
+      if(law.ge.2013.and.law.le.2020) then
+         agih=wcent(agih,d)
+         agiw=wcent(agiw,d)
+      endif
+      if(agih.ge.500d0.and.agiw.ge.500d0) then
          if(law.lt.1983) then
             jcred=max(0.0d0,tablki(crtab,3,taxinc,d)*statax)                           
          elseif(law.eq.1983) then
             jcred=max(0.0d0,tablki(crt83,6,taxinc,d)*statax)                           
-         elseif(in(law,1984,2024)) then
-            jcred=max(0.0d0,tablk(crt84,4,agiex,d)*statax) 
-         elseif(law.ge.2025) then 
-            frac=tablk(crt25,5,agiex,d)
+         else
+c The first three bands include their tops. From 2025 the
+c credit requires income strictly below $750,000.
+            cents=wcent(agiex-agimill(int(d(101)))/stflate(d),d)
+            do i=1,3
+               if(cents.le.wcent(crt84(1,i),d)) exit
+            enddo
+            frac=crt84(2,i)
+            if(law.ge.2025.and.cents.ge.wcent(750000d0,d))
+     &         frac=0d0
             jcred=max(0.0d0,frac*statax)
          endif 
       endif 

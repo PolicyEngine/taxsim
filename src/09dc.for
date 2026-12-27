@@ -8,13 +8,14 @@ c guessed bbrack,xmp
      &rcred,refcrd,taxinh,taxinw,stath,statw
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
-      logical in,dcelc
+      logical in,dcelc,lowok
       common/mrhc/mrh
       common/xcom/xa(55)
       dimension xmp(1977:last)
 c  ylowj,ylows,ylowh through 2017(2018+ Low Income tax crd eliminated)          
       dimension ylowj(0:4,1987:2017),xtra(1987:2017)                            
       dimension ylows(0:2,1987:2017), ylowh(0:2,1987:2017)                      
+      dimension v(255),cc(255)
       dimension d(255),c(255),aif92(1992:2012)                          
       dimension tab77(2,10), tab87(2,3), tab88(2,3)                             
      &,tab00(2,3),tab01(2,3),tab05(2,3),tab06(2,3),tab07(2,3),tab12(2,4)        
@@ -22,6 +23,72 @@ c  ylowj,ylows,ylowh through 2017(2018+ Low Income tax crd eliminated)
       dimension bbrack(3,2018:last),zbrmin(2018:last)                           
       integer dx2,sep                                                           
       dimension reic(2000:last)
+      integer lowtab(10,56),irow,nex
+c 2014 single, head of household, joint.
+      data ((lowtab(i,irow),i=1,10),irow=1,11)/
+     & 171,261,349,459,591,726,858,993,1125,1260,
+     & 165,253,343,447,582,714,849,981,1116,1248,
+     & 157,247,335,438,570,705,837,972,1077,1239,
+     & 219,307,397,528,663,795,930,1062,1197,1329,
+     & 211,301,389,519,651,786,918,1053,1185,1320,
+     & 205,293,383,507,642,774,909,1041,1176,1308,
+     &   0,355,447,582,714,849,981,1116,1248,1383,
+     &   0,321,417,549,684,816,951,1083,1218,1350,
+     &   0,301,389,519,651,786,918,1053,1185,1320,
+     &   0,279,368,486,621,753,888,1020,1155,1287,
+     &   0,258,347,456,588,723,855,990,1122,1257/
+c 2015 in the same order, then separate. Survivors use joint.
+      data ((lowtab(i,irow),i=1,10),irow=12,25)/
+     & 133,223,311,402,534,669,801,936,1068,1203,
+     & 125,213,303,391,522,654,789,921,1056,1188,
+     & 115,205,293,383,507,642,774,909,1041,1176,
+     & 129,217,307,395,528,660,795,927,1062,1194,
+     & 119,209,297,387,513,648,780,915,1047,1182,
+     & 111,199,289,377,501,633,768,900,1035,1167,
+     &   0,349,456,591,723,858,990,1125,1257,1392,
+     &   0,327,426,558,693,825,960,1092,1227,1359,
+     &   0,307,395,528,660,795,927,1062,1194,1329,
+     &   0,285,375,495,630,762,897,1029,1164,1296,
+     &   0,265,353,465,597,732,864,996,1131,1266,
+     & 133,223,311,402,534,669,801,936,1068,1203,
+     & 113,201,291,379,504,636,771,903,1038,1170,
+     &  91,181,269,359,471,606,738,873,1005,1140/
+c 2016 and 2017, D-40 booklets page 17, in the 2015 order.
+      data ((lowtab(i,irow),i=1,10),irow=26,39)/
+     & 135,227,317,414,549,687,822,960,1095,1233,
+     & 127,217,309,399,537,672,810,945,1083,1218,
+     & 117,209,299,391,522,660,795,933,1068,1206,
+     & 133,223,315,408,546,681,819,954,1092,1227,
+     & 123,215,305,397,531,669,804,942,1077,1215,
+     & 115,205,297,387,519,654,792,927,1065,1200,
+     &   0,353,465,603,738,876,1011,1149,1284,1422,
+     &   0,331,435,570,708,843,981,1116,1254,1389,
+     &   0,311,402,540,675,813,948,1086,1221,1359,
+     &   0,289,381,507,645,780,918,1053,1191,1326,
+     &   0,269,359,477,612,750,885,1023,1158,1296,
+     & 135,227,317,414,549,687,822,960,1095,1233,
+     & 115,205,297,387,519,654,792,927,1065,1200,
+     &  93,185,273,367,486,624,759,897,1032,1170/
+      data ((lowtab(i,irow),i=1,10),irow=40,53)/
+     & 119,211,301,393,525,663,798,936,1071,1209,
+     & 111,201,293,383,513,648,786,921,1059,1194,
+     & 101,193,283,375,498,636,771,909,1044,1182,
+     &  83,173,265,355,471,606,744,879,1017,1152,
+     &  73,165,255,347,456,594,729,867,1002,1140,
+     &  65,155,247,337,444,579,717,852,990,1125,
+     &   0,279,371,492,630,765,903,1038,1176,1311,
+     &   0,259,349,462,597,735,870,1008,1143,1281,
+     &   0,237,329,429,567,702,840,975,1113,1248,
+     &   0,217,307,399,534,672,807,945,1080,1218,
+     &   0,195,287,377,504,639,777,912,1050,1185,
+     & 119,211,301,393,525,663,798,936,1071,1209,
+     &  99,189,281,371,495,630,768,903,1041,1176,
+     &  77,169,259,351,462,600,735,873,1008,1146/
+c 2014 separate, D-40 booklet page 13.
+      data ((lowtab(i,irow),i=1,10),irow=54,56)/
+     & 255,344,439,582,715,849,984,1116,1251,1383,
+     & 248,336,438,573,705,840,972,1107,1239,1374,
+     & 241,329,429,561,696,828,963,1095,1230,1362/
       dimension zbrmindep(2018:last)
 c Dependent filer worksheet line 2 (D-40 booklets 2018-2024):
 c earned income plus 350 (2018-21), 400 (2022-23), 450 (2024).
@@ -153,13 +220,21 @@ c disqualified income limit for the eitc
       mst = int(d(2))                                                        
       sep = 1                                                                   
       if(mst.eq.3.or.mst.eq.6) sep = 2                                          
-      nfile = int(filing(mst,1.,2.,3.,2.))                                      
+c D-40 gives survivors the joint deduction without income splitting.
+      mstd=mst
+      if(law.ge.2015) mstd=mstsurv(mst)
+      nfile = int(filing(mstd,1.,2.,3.,2.))
 
 C  AGI                                  
       addit=0
       subtra=0                                        
       if(law.le.1981) then                                                      
-        addit=divexc(d,c,law)+c(12)+c(14)+d(30)            
+c The exclusion to add back is the federal year's. With option 49 at
+c 14, which leaves interest out of the federal return, stay with the
+c state year's.
+        iexyr=int(d(101))
+        if(int(extnd(49)).eq.14) iexyr=law
+        addit=divexc(d,c,iexyr)+c(12)+c(14)+d(30)
         subtra=c(78)+d(22)+d(26)                                     
         agi=c(2)+addit-subtra                                              
       else                                                                      
@@ -194,7 +269,7 @@ c the federal standard deduction.
       else if(law.eq.2014) then                                                 
         stded = 4150.d0/sep                                                     
       else if(law.ge.2015.and.law.le.2016) then                                 
-        if(mst.eq.2.or.mst.eq.5) then                                           
+        if(mst.eq.2.or.mstd.eq.5) then
           stded = 8350.                                                         
         else if(mst.eq.4.or.mst.eq.7) then                                      
           stded = 6500.                                                         
@@ -202,7 +277,7 @@ c the federal standard deduction.
           stded = 5200.                                                         
         endif                                                                   
       else if(law.eq.2017) then                                                 
-        if(mst.eq.2.or.mst.eq.5) then                                           
+        if(mst.eq.2.or.mstd.eq.5) then
           stded = 10275.                                                        
         else if(mst.eq.4.or.mst.eq.7) then                                      
           stded = 7800.                                                         
@@ -213,6 +288,7 @@ c the federal standard deduction.
         blind=0
         if(d(205).ge.65)blind=blind+1
         if(d(206).ge.65)blind=blind+1                                                 
+        if(mstd.ne.mst) blind=d(9)+d(10)
         stded = (zbrack(nfile,law)/sep+bbrack(nfile,law)*blind)
         if(d(105).gt.0) then                                                 
 c   stded calculations for dependent returns                                    
@@ -250,13 +326,28 @@ c Exclude disallowed d(60) from gift before applying the 15% cap.
         endif
        else if (law.le.2017) then
         xitded=max(0.0d0,c(24)-d(50)*c(24)/c(30))             
+        if(law.eq.2004.or.law.eq.2007) then
+c From 2018 Schedule A caps income or sales tax together with
+c property taxes. Give property taxes first use of the cap.
+          if(d(101).ge.2018) then
+            proptx=0d0
+            if(int(extnd(49)).ne.51) proptx=d(51)
+            if(int(extnd(49)).ne.54) proptx=proptx+d(54)
+            xitded=max(0d0,c(24)-max(0d0,c(215)-proptx))
+          else if(int(extnd(49)).eq.50) then
+            xitded=c(24)
+          endif
+        endif
        else if (law.ge.2018) then                                               
         sttax = min(10000.d0/sep,d(51)+d(50)+d(54))                    
         xitded = c(30) - min(d(50),sttax - (d(51)+d(54)))         
        endif                                                                    
        if(law.ge.2011) then
           call dcitemlim(d,c,agi,sep,xitded,int(extnd(49)))
-       else if(agi.gt.200000.d0/sep) then
+c The 5% limit began in 2011 (D.C. Law 19-21). Years other than
+c 2004 and 2007 keep it with the older split.
+       else if(agi.gt.200000.d0/sep.and.law.ne.2004.and.
+     &         law.ne.2007) then
           excess = agi-200000.d0/sep
           d61=d(61)
           if(int(extnd(49)).eq.61) d61=0d0
@@ -281,7 +372,7 @@ c  Exemptions
 c  exemptions equal to exemptions of irs code with modifications                
       amnt=xmp(law)                                                             
       exemp=(d(7)+d(8)+d(9)+d(10))*amnt 
-      if(mst.eq.4.or.mst.eq.7)exemp= exemp+ amnt                                
+      if(mstd.eq.4.or.mst.eq.7)exemp= exemp+ amnt
       if(d(105).gt.0) exemp = 0.d0                                           
 c 2015-2017 Exemption phaseout                                                  
       if(law.ge.2015.and.law.le.2017) then                                      
@@ -303,9 +394,9 @@ c  Taxable Income
         call look(tab88,taxinc,3,n,statax,1.0d0,0.0d0,rt,d)                  
       else if(law.eq.2000) then                                                 
         call look(tab00,taxinc,3,n,statax,1.0d0,0.0d0,rt,d)                  
-      else if(law.ge.2001.and.law.le.2004) then                                 
+      else if(law.ge.2001.and.law.le.2003) then
         call look(tab01,taxinc,3,n,statax,1.0d0,0.0d0,rt,d)                  
-      else if(law.eq.2005) then                                                 
+      else if(law.ge.2004.and.law.le.2005) then
         call look(tab05,taxinc,3,n,statax,1.0d0,0.0d0,rt,d)                  
       else if(law.eq.2006) then                                                 
         call look(tab06,taxinc,3,n,statax,1.0d0,0.0d0,rt,d)                  
@@ -328,19 +419,59 @@ c  Taxable Income
             pui=0
             sui=0
          endif
-         call splitagi(agi+d(82)-c(78),pui,sui,d,c,agih,agiw)
+         v=d
+         cc=c
+         ownh=0d0
+         ownw=0d0
+         if(law.eq.2004.or.law.eq.2007) then
+c D-40 Schedule S, Calculation J. Other years keep the older split.
+c Line d: agi already leaves out taxable benefits, so splitagi must
+c not add them to the older spouse's column.
+            cc(79)=0d0
+c Federal AGI had no self-employment tax deduction before 1990.
+            if(int(d(101)).lt.1990) cc(209:210)=0d0
+c nlaw restored option 49's input. agi doesn't have it.
+            i49=int(extnd(49))
+            if(any(i49.eq.[17,20,72,211,212,214,215])) v(i49)=0d0
+            if(i49.eq.11) v(85:86)=0d0
+            if(i49.eq.17) v(216)=0d0
+c With option 79 the federal year can exclude some unemployment.
+c Give each spouse the taxable part.
+c Through 1986 the federal exclusion applies to the household.
+c Prorate by receipts. Without sui, splitagi halves the total.
+            if(int(d(101)).le.1986) then
+               if(d(82).gt.0d0) v(180)=c(78)*(d(180)/d(82))
+            else
+               uiex=0d0
+               if(int(d(101)).eq.2009) uiex=2400d0
+               if(int(d(101)).eq.2020) uiex=10200d0
+               if(c(78).lt.d(82)) v(180)=max(0d0,v(180)-uiex)
+               v(180)=min(v(180),c(78))
+            endif
+            v(82)=c(78)
+c Line g: each spouse's own exemptions, with the one for age 65.
+c The form doesn't say whose the dependents' are. They stay with
+c the deduction, which line f lets the couple share as they like.
+            ownh=amnt
+            ownw=amnt
+            if(d(205).ge.65d0) ownh=2d0*amnt
+            if(d(206).ge.65d0) ownw=2d0*amnt
+         endif
+         call splitagi(agi+v(82)-c(78),pui,sui,v,cc,agih,agiw)
 c         agih=agih-xa(35)
 c         agiw=agiw-xa(36)
          dedex=deduc+exemp
 c         dedexh=min(agih,.5*dedex)
 c         dedexw=min(agiw,.5*dedex)
-         call dedalloc(agih,agiw,dedex,taxinh,taxinw)
+         call dedalloc(agih-ownh,agiw-ownw,dedex-ownh-ownw,
+     &                 taxinh,taxinw)
 c         wloss=min(0d0,agiw-dedexw)
 c         hloss=min(0d0,agih-dedexh)
 c         taxinh=agih-dedexh+hloss-xa(34)
 c         taxinw=agiw-dedexw+wloss-xa(35)
 c https://github.com/PolicyEngine/policyengine-taxsim/issues/398
-         call dcstax(law,taxinh,taxinw,taxbc,d)
+         call dcstax(law,taxinh,taxinw,taxbc,d,rth,rtw)
+         call pickrt(rt,rth,rtw,statax,taxbc)
          statax = min(statax,taxbc)
       if(int(extnd(30)).eq.109) then 
          write(*,*)'xd0',int(agih),int(agiw)
@@ -393,15 +524,51 @@ c  Credit for Keep Child Care Affordable
       call dcschedh(d,c,law,hy,pcred)
 c  low income tax credit in DC 1987-2017                                        
       ycr = 0.                                                                  
-c tapenade - can eq be le?                                                      
-c      if(c(52).eq.0.and.(law.ge.1987.and.law.le.2017)                     
-c     &                             .and.d(105).lt.1) then                   
-      if(c(52).le.0.and.(law.ge.1987.and.law.le.2017)                      
-     &                             .and.d(105).lt.1) then                    
-        allow = d(8)+d(10)+d(9)                                        
-        dx2 = int(d(9)+d(10))                                             
-        if(mst.ne.2) dx2 = int(min(d(9)+d(10),2.0d0))                     
-        if(mst.eq.2.or.mst.eq.3.or.mst.eq.6) then                               
+c The $.001 dividend adds under .0005 of tax, a cent of income more.
+      lowok=c(52).le.5d-4.and.in(law,1987,2017)
+      if(in(law,2014,2017).and.d(105).eq.0) then
+c DC AGI already excludes state refunds and taxable Social Security.
+c D-40 (2014) counts dependents and blindness. From 2015 use
+c the minimum filing requirement under DC Code 47-1806.04(e)(2).
+        mfed=mstsurv(mst)
+        nf=int(filing(mfed,1.,2.,3.,2.))
+        if(law.eq.2014) then
+          addage=1550d0
+          if(nf.eq.2) addage=1200d0
+          ceiling=zbrack(nf,law)/sep+addage*(d(9)+d(10))
+     &           +exem(law)*(d(7)+d(8))
+        else
+          addage=1550d0
+          if(nf.eq.2) addage=1250d0
+          ceiling=zbrack(nf,law)+addage*d(9)+exem(law)*d(7)
+          if(sep.eq.2) ceiling=exem(law)
+        endif
+        testagi=agi-agimill(int(d(101)))
+        lowok=dnint(100d0*testagi).le.100d0*ceiling
+     &        .and.c(70).eq.0d0
+      endif
+      if(lowok.and.d(105).lt.1) then
+        allow=d(8)+d(10)+d(9)
+        dx2=int(d(9)+d(10))
+        if(mst.ne.2) dx2=min(dx2,2)
+        if(law.ge.2014) then
+c Age and blindness choose the row, federal exemptions the column.
+c The 2014 table has no row for survivors. Later ones use joint.
+          irow=1+dx2
+          if(mfed.eq.4.or.mfed.eq.7) irow=4+dx2
+          if(mfed.eq.2.or.mfed.eq.5) irow=7+dx2
+          if(law.ge.2015) irow=irow+11+14*(law-2015)
+          if(sep.eq.2) irow=23+dx2+14*(law-2015)
+          if(sep.eq.2.and.law.eq.2014) irow=54+dx2
+          nex=int(d(7)+d(8))
+          ycr=lowtab(min(nex,10),irow)
+          if(nex.gt.10) ycr=ycr+(nex-10)*
+     &       (lowtab(10,irow)-lowtab(9,irow))
+        else if(mstd.ne.mst) then
+c Joint table for two exemptions, by age and blindness, then the
+c other dependents.
+          ycr=ylowj(dx2,law)+xtra(law)*(d(8)-1d0)
+        else if(mst.eq.2.or.mst.eq.3.or.mst.eq.6) then
           ycr = ylowj(dx2,law)/sep                                              
           ycr = ycr + xtra(law)*allow                                           
         else if(mst.eq.1) then                                                  
@@ -410,20 +577,20 @@ c  Low Income Credit for Single Taxpayers
         else                                                                    
           ycr = ylowh(dx2,law) + xtra(law)*allow                                
         endif                                                                   
-c tapenade eq should be le??                                                    
-c      else if(c(52).eq.0.and.(law.ge.1987.and.law.le.2017)                
-c     &.and.c(3)-stded.gt.0.and.d(105).gt.0) then                       
-      else if(c(52).le.0.and.(law.ge.1987.and.law.le.2017)                 
-     &.and.c(3)-stded.gt.0.and.d(105).gt.0) then                        
+      else if(d(105).gt.0.and.in(law,1987,2017)
+     &        .and.wcent(c(52),d).le.0d0
+     &        .and.wcent(c(3)-stded,d).gt.0d0) then
+c The credit uses a different income. Keep the filer's bracket.
+       filerate=rt
        if(law.eq.1987) then                                                     
         call look(tab87,c(3)-stded,3,n,ycr,1.0d00,-d(2),rt,d)        
        else if(law.ge.1988.and.law.le.1999) then                                
         call look(tab88,c(3)-stded,3,n,ycr,1.0d00,-d(2),rt,d)        
-       else if(law.ge.2000) then                                                
+       else if(law.eq.2000) then
         call look(tab00,c(3)-stded,3,n,ycr,1.0d00,-d(2),rt,d)        
-       else if(law.ge.2001.and.law.le.2004) then                                
+       else if(law.ge.2001.and.law.le.2003) then
         call look(tab01,c(3)-stded,3,n,ycr,1.0d0,-d(2),rt,d)         
-       else if(law.eq.2005) then                                                
+       else if(law.ge.2004.and.law.le.2005) then
         call look(tab05,c(3)-stded,3,n,ycr,1.0d0,-d(2),rt,d)         
        else if(law.eq.2006) then                                                
         call look(tab06,c(3)-stded,3,n,ycr,1.0d0,-d(2),rt,d)         
@@ -438,10 +605,10 @@ c     &.and.c(3)-stded.gt.0.and.d(105).gt.0) then
        else if(law.ge.2022) then
         call look(tab22,c(3)-stded,6,n,ycr,1.0d0,-d(2),rt,d)
        endif                                                                    
-c Calculation of eligibility of the low income credit:                          
-c the credit is not allowable if federal agi exceeds                            
-c the federal minimum income requirements                                       
-       if(c(2).gt.c(3) + exem(law)*d(7)) ycr = 0.                  
+       rt=filerate
+c Test the federal filing limit without the dividend marker.
+       if(wcent(cleanfagi(d,c),d).gt.
+     &    wcent(c(3)+exem(law)*d(7),d)) ycr=0d0
       endif 
       credit = credit + chcr + polcr                                            
       statax=max(0.0d0,statax-credit)
@@ -506,11 +673,11 @@ c credit to that amount (#361).
       earncr=max(0d0,min(rate*min(earned,peak(law)),limit))
       end
 
-      subroutine dcstax(law,taxyh,taxyw,tax,d)         
+      subroutine dcstax(law,taxyh,taxyw,tax,d,rth,rtw)         
       implicit double precision (A-H,O-Z)
       logical in
       dimension tab77(2,10),tab87(2,3),tab88(2,3),tab08(2,3),tab12(2,4),        
-     &tab00(2,3),tab01(2,3),tab05(2,3),tab06(2,3),tab07(2,3),tab15(2,5),        
+     &tab00(2,3),tab01(2,3),tab05(2,3),tab06(2,3),tab15(2,5),
      &d(255),tab16(2,6),tab22(2,7)                                                      
       data tab77 /  1000.0d0, 2.0d0,  2000.0d0, 3.0d0,  3000.0d0, 4.0d0,        
      &              4000.0d0, 5.0d0,  5000.0d0, 6.0d0, 10000.0d0, 7.0d0,        
@@ -522,7 +689,6 @@ c credit to that amount (#361).
       data tab01/  10000.0d0, 5.0d0, 30000.0d0, 7.5d0, 1.e20,  9.3d0/           
       data tab05/  10000.0d0, 5.0d0, 30000.0d0, 7.5d0, 1.e20,  9.0d0/           
       data tab06/  10000.0d0, 4.5d0, 40000.0d0, 7.0d0, 1.e20,  8.7d0/           
-      data tab07/  10000.0d0, 4.5d0, 40000.0d0, 7.0d0, 1.e20,  8.5d0/           
       data tab08/  10000.0d0, 4.0d0, 40000.0d0, 6.0d0, 1.e20,  8.5d0/           
       data tab12/  10000.0d0, 4.0d0, 40000.0d0, 6.0d0,                          
      &            350000.0d0, 8.5d0,     1.e20, 8.95d0/                         
@@ -535,44 +701,41 @@ c credit to that amount (#361).
      &          1e20,    10.75d0/        
 
       if(law.le.1986) then                                                      
-            call look2(tab77,taxyh,10,n,taxh,1.0d0,0.0d0,rt,d)               
-            call look2(tab77,taxyw,10,n,taxw,1.0d0,0.0d0,rt,d)               
+            call look2(tab77,taxyh,10,n,taxh,1.0d0,0.0d0,rth,d)
+            call look2(tab77,taxyw,10,n,taxw,1.0d0,0.0d0,rtw,d)
       else if(law.eq.1987) then                                                 
-            call look2(tab87,taxyh,3,n,taxh,1.0d0,0.0d0,rt,d)                
-            call look2(tab87,taxyw,3,n,taxw,1.0d0,0.0d0,rt,d)                
+            call look2(tab87,taxyh,3,n,taxh,1.0d0,0.0d0,rth,d)
+            call look2(tab87,taxyw,3,n,taxw,1.0d0,0.0d0,rtw,d)
       else if(law.ge.1988.and.law.le.1999) then                                 
-            call look2(tab88,taxyh,3,n,taxh,1.0d0,0.0d0,rt,d)                
-            call look2(tab88,taxyw,3,n,taxw,1.0d0,0.0d0,rt,d)                
+            call look2(tab88,taxyh,3,n,taxh,1.0d0,0.0d0,rth,d)
+            call look2(tab88,taxyw,3,n,taxw,1.0d0,0.0d0,rtw,d)
       else if(law.eq.2000) then                                                 
-            call look2(tab00,taxyh,3,n,taxh,1.0d0,0.0d0,rt,d)                
-            call look2(tab00,taxyw,3,n,taxw,1.0d0,0.0d0,rt,d)                
-      else if(law.ge.2001.and.law.le.2004) then                                 
-            call look2(tab01,taxyh,3,n,taxh,1.0d0,0.0d0,rt,d)                
-            call look2(tab01,taxyw,3,n,taxw,1.0d0,0.0d0,rt,d)                
-      else if(law.eq.2005) then                                                 
-            call look2(tab05,taxyh,3,n,taxh,1.0d0,0.0d0,rt,d)                
-            call look2(tab05,taxyw,3,n,taxw,1.0d0,0.0d0,rt,d)                
+            call look2(tab00,taxyh,3,n,taxh,1.0d0,0.0d0,rth,d)
+            call look2(tab00,taxyw,3,n,taxw,1.0d0,0.0d0,rtw,d)
+      else if(law.ge.2001.and.law.le.2003) then
+            call look2(tab01,taxyh,3,n,taxh,1.0d0,0.0d0,rth,d)
+            call look2(tab01,taxyw,3,n,taxw,1.0d0,0.0d0,rtw,d)
+      else if(law.ge.2004.and.law.le.2005) then
+            call look2(tab05,taxyh,3,n,taxh,1.0d0,0.0d0,rth,d)
+            call look2(tab05,taxyw,3,n,taxw,1.0d0,0.0d0,rtw,d)
       else if(law.eq.2006) then                                                 
-            call look2(tab06,taxyh,3,n,taxh,1.0d0,0.0d0,rt,d)                
-            call look2(tab06,taxyw,3,n,taxw,1.0d0,0.0d0,rt,d)                
-      else if(law.eq.2007) then                                                 
-            call look2(tab07,taxyh,3,n,taxh,1.0d0,0.0d0,rt,d)                
-            call look2(tab07,taxyw,3,n,taxw,1.0d0,0.0d0,rt,d)                
-      else if(law.ge.2008.and.law.le.2011) then                                 
-            call look2(tab08,taxyh,3,n,taxh,1.0d0,0.0d0,rt,d)                
-            call look2(tab08,taxyw,3,n,taxw,1.0d0,0.0d0,rt,d)                
+            call look2(tab06,taxyh,3,n,taxh,1.0d0,0.0d0,rth,d)
+            call look2(tab06,taxyw,3,n,taxw,1.0d0,0.0d0,rtw,d)
+      else if(law.ge.2007.and.law.le.2011) then
+            call look2(tab08,taxyh,3,n,taxh,1.0d0,0.0d0,rth,d)
+            call look2(tab08,taxyw,3,n,taxw,1.0d0,0.0d0,rtw,d)
       else if(law.ge.2012.and.law.le.2014) then                                 
-            call look2(tab12,taxyh,4,n,taxh,1.0d0,0.0d0,rt,d)                
-            call look2(tab12,taxyw,4,n,taxw,1.0d0,0.0d0,rt,d)                
+            call look2(tab12,taxyh,4,n,taxh,1.0d0,0.0d0,rth,d)
+            call look2(tab12,taxyw,4,n,taxw,1.0d0,0.0d0,rtw,d)
       else if(law.eq.2015) then                                                 
-            call look2(tab15,taxyh,5,n,taxh,1.0d0,0.0d0,rt,d)                
-            call look2(tab15,taxyw,5,n,taxw,1.0d0,0.0d0,rt,d)                
+            call look2(tab15,taxyh,5,n,taxh,1.0d0,0.0d0,rth,d)
+            call look2(tab15,taxyw,5,n,taxw,1.0d0,0.0d0,rtw,d)
       else if(in(law,2016,2021)) then                                                 
-            call look2(tab16,taxyh,6,n,taxh,1.0d0,0.0d0,rt,d)
-            call look2(tab16,taxyw,6,n,taxw,1.0d0,0.0d0,rt,d)                
+            call look2(tab16,taxyh,6,n,taxh,1.0d0,0.0d0,rth,d)
+            call look2(tab16,taxyw,6,n,taxw,1.0d0,0.0d0,rtw,d)
       else if(law.ge.2022) then
-            call look2(tab22,taxyh,7,n,taxh,1.0d0,0.0d0,rt,d)                
-            call look2(tab22,taxyw,7,n,taxw,1.0d0,0.0d0,rt,d)
+            call look2(tab22,taxyh,7,n,taxh,1.0d0,0.0d0,rth,d)
+            call look2(tab22,taxyw,7,n,taxw,1.0d0,0.0d0,rtw,d)
       endif
       tax=taxh+taxw
       return                                                                    
@@ -747,7 +910,8 @@ c income plus $450. 2025 has no dependent worksheet.
       mst = int(d(2))                                                        
       sep = 1                                                                   
       if(mst.eq.3.or.mst.eq.6) sep = 2                                          
-      nfile = int(filing(mst,1.,2.,3.,2.))                                      
+      mstd=mstsurv(mst)
+      nfile = int(filing(mstd,1.,2.,3.,2.))
       blind = d(09)+d(10)                                                 
 C  AGI                                  
       if(d(17).lt.-12000d0) then 
@@ -761,7 +925,9 @@ c  Standard Deduction
       if(law.le.2024) then 
          stded = (zbrack(nfile,law)/sep+bbrack(nfile,law)*blind)
       else
-         if(mst.eq.2) then 
+         if(mstd.ne.mst) then
+            stded=30000+blind*1600
+         elseif(mst.eq.2) then
             stded=30000+d(9)*1600
          elseif(mst.eq.4) then 
             stded=22500+d(9)*2000
@@ -824,8 +990,8 @@ c  Taxable Income
          dedexw=min(agiw,.5*dedex)
          call dedalloc(agih,agiw,dedex,taxyh,taxyw)
 c https://github.com/PolicyEngine/policyengine-taxsim/issues/398
-         call look2(tab22,taxyh,7,n,taxh,1.0d0,0.0d0,rt,d)                
-         call look2(tab22,taxyw,7,n,taxw,1.0d0,0.0d0,rt,d)
+         call look2(tab22,taxyh,7,n,taxh,1.0d0,0.0d0,rth,d)
+         call look2(tab22,taxyw,7,n,taxw,1.0d0,0.0d0,rtw,d)
          if(int(extnd(30)).eq.109) then 
             write(*,*)"d1",int(agih),int(agiw)
             write(*,*)"d2",int(dedexh),int(dedexw)
@@ -839,6 +1005,7 @@ c https://github.com/PolicyEngine/policyengine-taxsim/issues/398
          taxinw=0d0
       endif                                                                     
       
+      call pickrt(rt,rth,rtw,taxbcreg,taxbcmb)
       taxbc=min(taxbcreg,taxbcmb)
  
 c  Credit for child care expenses and Keep Child Care Affordable             

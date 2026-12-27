@@ -61,6 +61,11 @@ IDENT = r"(?:0|[1-9][0-9]*|[0-9]*[A-Za-z-][0-9A-Za-z-]*)"
 SEMVER = re.compile(rf"({NUM})\.({NUM})\.({NUM})(?:-({IDENT}(?:\.{IDENT})*))?")
 DATE_MAJOR = 1000
 NOTES_LIMIT = 120_000
+CUT = "[\u2026]"
+# A full stop after one of these doesn't end a sentence.
+ABBREVIATIONS = {"Ann", "Laws", "Minn", "No", "Rev", "St", "Stat", "U", "S",
+                 "art", "c", "ch", "no", "p", "pp", "par", "s", "sec", "secs",
+                 "ss", "subd", "subds", "vs", "Stats", "Gen", "Pub", "L", "P"}
 # Characters a fragment can't hold: controls (tabs and line breaks among
 # them), invisible formatting, undecodable bytes, and line separators.
 ODD = ("Cc", "Cf", "Cs", "Zl", "Zp")
@@ -639,6 +644,35 @@ def table_end(names):
     return ["", f"moved-rows.csv lists {more} more case file{'' if more == 1 else 's'}."]
 
 
+def first_sentence(text):
+    """text up to its first full stop that ends a sentence, or all of it."""
+    for end in re.finditer(r"([\w%)`']+)\.(?= +[A-Z0-9`$(])", text):
+        if end.group(1) not in ABBREVIATIONS:
+            return text[:end.end()]
+    return text
+
+
+def utf16_units(text):
+    return len(text.encode("utf-16-le", "surrogatepass")) // 2
+
+
+def fit(items, room):
+    """The items' texts, the longest cut to their first sentences until they
+    take up at most room UTF-16 units. Breaking changes stay whole."""
+    texts = [item["text"] for item in items]
+    size = sum(map(utf16_units, texts))
+    for i in sorted(range(len(items)), key=lambda i: -utf16_units(texts[i])):
+        if size <= room:
+            break
+        if items[i]["type"] == "breaking":
+            continue
+        short = f"{first_sentence(texts[i])} {CUT}"
+        saved = utf16_units(texts[i]) - utf16_units(short)
+        if saved > 0:
+            texts[i], size = short, size - saved
+    return texts
+
+
 def write_notes(info, moves, checksums, out):
     out.mkdir(parents=True, exist_ok=True)
     version, commit = info["next_version"], info["commit"]
@@ -653,11 +687,7 @@ def write_notes(info, moves, checksums, out):
     else:
         lines = [f"Not a release. If we tag commit {commit}, it becomes "
                  f"version {version}.{stamp}"]
-    for kind in TYPES:
-        items = [f for f in info["fragments"] if f["type"] == kind]
-        if items:
-            lines += ["", f"## {HEADINGS[kind]}", ""]
-            lines += [f"- {item['text']}" for item in items]
+    entries = len(lines)
     compare = info["compared_with"]
     files, totals = count_moves(moves)
     lines += ["", "## Results that moved", ""]
@@ -685,10 +715,30 @@ def write_notes(info, moves, checksums, out):
         lines += [f"| {cell(name)} | {change} |"
                   for name, change, *_ in checksums[:TABLE_ROWS]]
         lines += table_end(checksums)
-    text = shown("\n".join(lines) + "\n")
+
+    def notes(texts):
+        listed = []
+        if any(text != item["text"] for text, item in zip(texts, info["fragments"])):
+            listed += ["", f"An entry that ends in {CUT} gives only its first "
+                       "sentence. changelog.d at this commit holds the whole text."]
+        for kind in TYPES:
+            of_kind = [text for text, item in zip(texts, info["fragments"])
+                       if item["type"] == kind]
+            if of_kind:
+                listed += ["", f"## {HEADINGS[kind]}", ""]
+                listed += [f"- {text}" for text in of_kind]
+        return shown("\n".join(lines[:entries] + listed + lines[entries:]) + "\n")
+
     # GitHub keeps 125,000 UTF-16 units of a Release's text; leave room
-    # for the checksums CI adds.
-    size = len(text.encode("utf-16-le", "surrogatepass")) // 2
+    # for the checksums CI adds. If the entries don't fit, shorten some.
+    texts = [item["text"] for item in info["fragments"]]
+    text = notes(texts)
+    over = utf16_units(text) - NOTES_LIMIT
+    if over > 0:
+        # 200 units leave room for the line that explains the cuts.
+        text = notes(fit(info["fragments"],
+                         sum(map(utf16_units, texts)) - over - 200))
+    size = utf16_units(text)
     if size > NOTES_LIMIT:
         raise VersionError(
             f"The Release notes run to {size:,} characters, over the "

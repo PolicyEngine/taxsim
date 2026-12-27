@@ -1,0 +1,24 @@
+taxsimid,year,state,mstat,page,sage,psemp,otherprop,pensions,pbusinc,sbusinc,proptax,idtl,opt1,opt1v,scorp,rentpaid,depx,age1,pwages
+# Kansas homestead refund (v37). Losses count as far as adjusted gross income takes them. 1997 Session Laws, ch. 41, sec. 15 ended that from October 16, 1997.
+# 1. 6000 of pension less a business loss of 2000 is 4000. 600 - 15 = 585.
+1,1996,17,1,70,0,-2000,0,6000,0,0,1000,2,0,0,0,0,0,0,0
+# 2. The same with a rental loss.
+2,1996,17,1,70,0,0,-2000,6000,0,0,1000,2,0,0,0,0,0,0,0
+# 3. Without the loss: 600 - (30 + 4% of 1500) = 510.
+3,1996,17,1,70,0,0,0,6000,0,0,1000,2,0,0,0,0,0,0,0
+# 4. One spouse's partnership loss against the other's profit: income is 7000 less half of the self-employment tax, 6858.71. The refund is 475.65, and 55 for food.
+4,1996,17,2,70,66,0,0,7000,2000,-2000,1000,2,0,0,0,0,0,0,0
+# 5. The same with option 88.
+5,1996,17,2,70,66,0,0,7000,2000,-2000,1000,2,88,1,0,0,0,0,0
+# 6. A partnership loss offsets S corporation profit: 1000 + 9000 - 4000 = 6000, 510.
+6,1996,17,1,70,0,0,0,1000,-4000,0,1000,2,0,0,9000,0,0,0,0
+# 7-8. Option 49 leaves the property tax out. 7: no refund. 8: 15% of 2000 in rent, 300 - 90 = 210.
+7,1996,17,1,70,0,0,0,6000,0,0,1000,2,49,51,0,0,0,0,0
+8,1995,17,1,70,0,0,0,6000,0,0,1000,2,49,51,0,2000,0,0,0
+# 9. A partnership loss alone, as in 1.
+9,1996,17,1,70,0,0,0,6000,-2000,0,1000,2,0,0,0,0,0,0,0
+# 10-11. No refund over 17200.
+10,1995,17,1,70,0,0,0,17200,0,0,1000,2,0,0,0,0,0,0,0
+11,1995,17,1,70,0,0,0,17300,0,0,1000,2,0,0,0,0,0,0,0
+# 12. The federal earned income credit counts: 8000 + 2152 = 10152. 600 - (130 + 4.5% of 3152) = 328.16.
+12,1996,17,1,57,0,0,0,0,0,0,1000,2,0,0,0,0,1,5,8000

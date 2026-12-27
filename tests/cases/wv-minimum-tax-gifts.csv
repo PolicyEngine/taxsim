@@ -1,0 +1,8 @@
+taxsimid,year,state,mstat,page,sage,depx,age1,age2,age3,pwages,swages,psemp,mortgage,proptax,otheritem,charcash,intrec,ltcg,idtl,opt1,opt1v,opt2,opt2v
+# Gifts come off the federal minimum tax even when they aren't itemized: 42500 - 2500 - 40000 = 0.
+# West Virginia's own tax is 2.1% of 2900, 60.90, and the 25% adds nothing.
+1,1984,49,2,45,45,0,0,0,0,0,0,-20000,0,0,0,2500,0,62500,2,0,0,0,0
+# 1986, a loss leaves no regular tax: 25% x 84481.30 of federal minimum tax is 21120.33.
+2,1986,49,2,65,45,3,5,5,15,20000,0,-322987,6100,7283.62,0,3958.28,0,775000,2,0,0,0,0
+# Federal 1985, state 2006: the gifts lower the federal tax of both elections.
+3,1985,49,5,70,0,2,5,5,0,55000,0,0,0,104069.15,0,60754.89,0,465243.97,2,79,21,0,0

@@ -1,0 +1,1 @@
+Hawaii 1983-86: a separate filer whose spouse itemizes (option 51 set to 2) no longer has a gift counted twice when gifts and other deductions reach the $500 zero bracket amount. With option 79, that filer's gifts and state taxes in 1982-86 follow Hawaii's limits, not the federal year's, and taxable income and the gift limits leave out the $.001 of dividends that TAXSIM adds.

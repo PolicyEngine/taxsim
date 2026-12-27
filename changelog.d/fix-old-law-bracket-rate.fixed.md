@@ -1,0 +1,1 @@
+Rhode Island's and Vermont's bracket rates through 2000 are the change in each state's tax for another cent of wages, so they follow the federal credits, gains rates and deductions that the state's share is based on, and Rhode Island's higher 1992 and 1993 rates.

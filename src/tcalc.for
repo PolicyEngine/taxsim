@@ -217,7 +217,8 @@ c Mississippi Form 80-108 uses Schedule A as a worksheet.
       case(27)
 c Montana 15-30-2131 allows independent state itemized deductions.
          items=in(lawst,2008,2009).or.in(lawst,2018,2023)
-c The first trial already keeps pre-1987 zero bracket expenses.
+c The first trial already keeps pre-1987 zero bracket expenses, and
+c federal tax, which is Montana's own itemized deduction.
          independent=lawst.le.2017.and.(lawyr.ge.1987.or.
      &      i51.eq.1).and.(any(d(47:61).ne.0d0).or.
      &      d(63).ne.0d0.or.d(66).ne.0d0)

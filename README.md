@@ -145,7 +145,7 @@ cash gifts and the 2020–21 qualified contribution election. Use
 applies a [30% AGI limit](https://www.law.cornell.edu/cfr/text/26/1.170A-8#d)
 starting in 1970. In 1970–86, cash gifts count first toward the 50%
 overall limit. [Massachusetts in 2001](https://malegislature.gov/Laws/SessionLaws/Acts/2001/Chapter136)
-uses federally allowable gifts even when the federal return takes the
+and from 2023 uses federally allowable gifts even when the federal return takes the
 standard deduction.
 
 Enter nonnegative amounts for the current year. TAXSIM does not track
@@ -237,10 +237,18 @@ count maintenance received. For 2021–25 Michigan credits, TAXSIM treats
 positive `nonprop` as taxable alimony and leaves negative values out.
 [MI-1040CR, pp. 27 and 32](https://www.michigan.gov/taxes/-/media/Project/Websites/taxes/Forms/IIT/TY2021/MI1040CR-Instructions.pdf?hash=EDEF68E62473B152C7ED3198F9D026EE&rev=6b79251ae121408d957e78b5a43086a8#page=7)
 includes taxable alimony on line 20 and allows specified adjustments on
-line 30. The 1981–82 [Montana elderly credit](src/27mt.for) does the same,
-because its household income counts alimony "without regard to loss" (Laws of
-Montana 1981, ch. 584, sec. 1). The input cannot distinguish state tax refunds from alimony or
-deductible IRA contributions from excluded net operating losses.
+line 30. The [Montana elderly credit](src/27mt.for) does the same from 1981,
+because its household income counts alimony "without regard to loss" (now
+[MCA 15-30-2337(9)](https://mca.legmt.gov/bills/mca/TITLE_0150/CHAPTER_0300/part_0230/section_0370/0150-0300-0230-0370.html)). From 1989, Georgia's
+[retirement income exclusion](https://dor.georgia.gov/document/document/2023-it-511-individual-income-tax-booklet/download#page=39)
+counts positive `nonprop` too, since its worksheet has lines for alimony and
+other income. The input doesn't say which spouse owns it, so a joint return
+counts it only if the exclusion is the same whichever spouse owns the pensions,
+investments, other income and losses. From 2011, a return with `scorp`
+doesn't count it either. Georgia limits `scorp` there as earned income, but
+TAXSIM excludes it in full, and leaving out `nonprop` often offsets that. The
+input cannot distinguish state tax refunds from alimony or deductible IRA
+contributions from excluded net operating losses.
 
 For the [federal dependent standard deduction](doc/child-eitc-dep-229-189.md)
 from 1987, TAXSIM treats positive `nonprop` as taxable nonwage fellowship

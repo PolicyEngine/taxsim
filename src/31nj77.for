@@ -310,7 +310,8 @@ c Itemized deductions
 
 c Taxable Income with no property tax deduction
 
-      taxic=agi-exemp-edical
+      abld=busloss(law,d17,scorp)
+      taxic=agi-exemp-edical-abld
       taxic=max(taxic,0d0)
 c Keep the continuous tax and rate calculation. For the form,
 c remove the mill before computing the medical deduction.
@@ -319,7 +320,7 @@ c remove the mill before computing the medical deduction.
 c The unused exclusion cannot take income below zero.
       if(retoth.gt.0d0) agi=max(0d0,agi)
       edical=max(0d0,d(47)+d(48)+d(49)-.02d0*max(0d0,agi))
-      taxinc=max(0d0,agi-exemp-edical)
+      taxinc=max(0d0,agi-exemp-edical-abld)
 c Option 88 taxes the form income without the mill. So does a
 c couple with a split pension, for the tax and for Worksheet H.
       if(int(extnd(88)).eq.1.or.split) taxic=taxinc
@@ -560,8 +561,13 @@ c NJ-1040 line 45. Assume spouses filing separately live together.
       separate=sep.eq.2.or.d(3).eq.2d0
 c Taxable income to look up in the credits' bands
       y=taxinc
+c Whole dollars: round each category, then the share of the loss.
+      abldw=0d0
+      if(whole.and.abld.gt.0d0) abldw=wdollar(busloss(law,
+     &   wdollar(d17,d),wdollar(scorp,d)),d)
       if(whole)
-     &   y=gross-wdollar(exemp+edical,d)-wdollar(taxic-smooth,d)
+     &   y=gross-wdollar(exemp+edical,d)-abldw
+     &          -wdollar(taxic-smooth,d)
       if(law.eq.2020.and..not.separate) then
 c Worksheet J and Form 2441 use discrete rates. tablk tests
 c strictly below the bracket end, so include its final cent.

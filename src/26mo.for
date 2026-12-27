@@ -13,7 +13,7 @@
       common/mrhc/mrh
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
-      dimension d(255), c(255)                                          
+      dimension d(255), c(255), vui(255)
       dimension aift(2017:2021)
       dimension perc(2007:last),ssmax(2007:last)
       double precision  motab19(2,9),motab(2,10),motab21(2,9),magi,                          
@@ -124,7 +124,8 @@ c 2017 you qualify for an addit pers exemp of $500(for each qual spouse)
       if(law.eq.2017.and.d(105).lt.1.d0) then                                
        if(mst.eq.2) then                                                        
 c for separate returns, filed combined                                          
-          call mosplit(agi,0d0,0d0,law,d,c,agit,agis)
+          call uiowned(d,c,vui)
+          call mosplit(agi,0d0,0d0,law,vui,c,agit,agis)
           if(agit.lt.20000.d0) exemp = exemp + 500.                             
           if(agis.lt.20000.d0) exemp = exemp + 500.                             
         else                                                                    
@@ -320,7 +321,7 @@ c additional CTC and the 2008 and 2020 recovery rebates.
          taxret=c(52)-fedcred-c(59)
          if(law.ge.2009) taxret=taxret-c(92)
          if(in(law,2009,2011)) taxret=taxret-d(182)
-         if(in(law,2009,2010)) taxret=taxret-c(94)
+         if(in(int(d(101)),2009,2010)) taxret=taxret-c(94)
          if(law.ge.2014) taxret=taxret-c(191)
 c Other federal tax adds AMT and foreign tax credit back
 c after the zero floor (2010 lines 10-12, 2020 lines 9-11).
@@ -390,7 +391,8 @@ c a combined return it holds for each spouse (143.031.3). From 2017
 c use the limit of the tax chart (ztax).
       if(law.le.2016.and.taxinc.lt.100d0) statax=0d0
       if(mst.eq.2.and.agi.gt.0.d0) then                                                         
-         call mosplit(agi,bizp,bizs,law,d,c,agit,agis)
+         call uiowned(d,c,vui)
+         call mosplit(agi,bizp,bizs,law,vui,c,agit,agis)
 c        allocate MO deductions among spouses
          dedtot = max(0.d0, agi - taxinc)
          dedt = dedtot * agit / (agit + agis)
@@ -664,6 +666,7 @@ c through 1997, up to 4%. From 1998 use 1/16 point per band.
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       dimension d(255), c(255)                                          
+      dimension vui(255)
       dimension perc(2022:last),ssmax(2022:last)
       double precision motab22(2,10),motab23(2,8,2023:last)
       integer sep                                                               
@@ -717,7 +720,8 @@ c 2017 you qualify for an addit pers exemp of $500(for each qual spouse)
 
       if(mst.eq.2) then                                                        
 c for separate returns, filed combined                                          
-          call mosplit(agi,bizp,bizs,law,d,c,agit,agis)
+          call uiowned(d,c,vui)
+          call mosplit(agi,bizp,bizs,law,vui,c,agit,agis)
       endif
 c 2007+  Social Security Exemption                                              
       if(law.le.2023) then 
@@ -886,7 +890,8 @@ c https://revisor.mo.gov/main/OneSection.aspx?section=143.171
         if(taxinc.le.111) statax = 0.d0
       endif        
       if(mst.eq.2.and.agi.gt.0.d0) then                                                         
-         call mosplit(agi,bizp,bizs,law,d,c,agit,agis)
+         call uiowned(d,c,vui)
+         call mosplit(agi,bizp,bizs,law,vui,c,agit,agis)
 c        allocate MO deductions among spouses
          dedtot = max(0.d0, agi - taxinc)
          dedt = dedtot * agit / (agit + agis)

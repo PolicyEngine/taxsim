@@ -475,7 +475,19 @@ c the deduction, which line f lets the couple share as they like.
             if(d(205).ge.65d0) ownh=2d0*amnt
             if(d(206).ge.65d0) ownw=2d0*amnt
          endif
-         call splitagi(agi+v(82)-c(78),pui,sui,v,cc,agih,agiw)
+c Through 1981 and from 2021 agi leaves out all unemployment pay: it
+c doesn't matter who got it. Before 1990 federal income had no
+c deduction for self-employment tax either.
+         if(law.le.1981.or.(law.ge.2021.and.d(101).lt.1990d0)) then
+            v(82)=0d0
+            v(180)=0d0
+            if(d(101).lt.1990d0) cc(209:210)=0d0
+            call splitagi(agi,0d0,0d0,v,cc,agih,agiw)
+         else
+            if(law.le.2020.and.law.ne.2004.and.law.ne.2007)
+     &         call uiowned(d,c,v)
+            call splitagi(agi+v(82)-c(78),pui,sui,v,cc,agih,agiw)
+         endif
 c         agih=agih-xa(35)
 c         agiw=agiw-xa(36)
          dedex=deduc+exemp
@@ -776,7 +788,8 @@ c added is what D.C. adds to federal income.
       double precision elc(3),limit,d(255),c(255)
       double precision deduc,fullit,added,factor,divoff,xndxa
       double precision wdollar,cleanfagi,fagi,ss,agi,used,low,basic,own
-      double precision start,taxinc,age,senior
+      double precision start,taxinc,age,senior,childtol
+      logical prior,oldyear
       integer mstsurv
 c Option 49, PUF, or <=1986/2001-02 federal law already stripped .001.
       factor=1d0
@@ -791,6 +804,23 @@ c Option 49, PUF, or <=1986/2001-02 federal law already stripped .001.
       divoff=0d0
       if(.not.ispuf.and.i49.ne.12.and.iyr.gt.1986.and.
      &   iyr.ne.2001.and.iyr.ne.2002) divoff=.001d0/factor
+c Itemized deductions of a federal year before 2018 can hold the
+c state income tax. Keep the older test for them, unless option 49
+c excludes that tax. Separate returns have their own limit, and
+c D.C. has announced the limits for 2026.
+      oldyear=iyr.lt.2018.and.i49.ne.50.and.fullit.gt.0d0.and.
+     &   lawf.ne.2026.and.int(d(3)).ne.2
+      prior=.false.
+      if(oldyear.or.
+     &   (added.gt.0d0.and.(lawf.eq.2026.or.int(d(3)).eq.2))) then
+         prior=taxinc-divoff.le.elc(2)+childtol(d,c,law,.false.,
+     &      deduc+added)
+         if(int(d(3)).eq.2) prior=taxinc.lt.elc(2)
+         if(oldyear.or.int(d(3)).eq.2) then
+            dcelc=prior
+            return
+         endif
+      endif
 c The D-40 rounds each line to whole dollars before it adds or
 c subtracts: federal income, additions, subtractions, deduction.
 c Leave out TAXSIM's dividend and the benefits it makes taxable.
@@ -835,29 +865,26 @@ c unmarried people (Rev. Proc. 2025-32), $50 more than for 2025.
             used=basic/factor+(deduc-basic)*(age+50d0)/(age*factor)
             own=used
          endif
-c D.C. allows the federal deduction of $6,000 for each spouse of
-c 65 from 2026 (47-1803.04). 6% of income over $150,000 comes off
-c each. Married people need a joint return, and at the limit the
-c deduction of anybody unmarried is already used up. People who
-c itemize get it too.
+c From 2026, 47-1803.04 allows the federal senior deduction.
+c A loss can put federal income below the phaseout even when
+c D.C. adds the loss back. Round this line on its own.
+         senior=0d0
          if(int(d(2)).eq.2) then
             senior=max(0d0,6000d0/factor
      &         -.06d0*max(0d0,fagi-150000d0/factor))
             senior=senior*min(2d0,d(9))
-            used=used+senior
-            own=own+senior
+         else if(d(7).eq.1d0.and.int(d(3)).ne.2.and.
+     &            d(205).ge.65d0) then
+            senior=max(0d0,6000d0/factor
+     &         -.06d0*max(0d0,fagi-75000d0/factor))
          endif
+         agi=agi-wdollar(senior,d)
       endif
-c The loss added back is that of a business with a D.C. franchise tax
-c return (D-30). Some don't file one, and the input doesn't say. So
-c a separate return with a loss keeps the older test. So does an
-c itemizer of a federal year before 2018, whose D.C. deduction can
-c still hold state income tax.
       dcelc=agi-wdollar(used,d).le.limit+1d-6.and.
      &   agi-wdollar(added,d)-wdollar(own,d).le.low+1d-6
-      if(iyr.lt.2018.and.fullit.gt.0d0) dcelc=taxinc-divoff.le.elc(2)
-      if(int(d(3)).eq.2.and.(added.gt.0d0.or.
-     &   (iyr.lt.2018.and.fullit.gt.0d0))) dcelc=taxinc.lt.elc(2)
+c The input does not say whether the business files a D-30.
+c Preserve a credit allowed by the earlier test in that case.
+      dcelc=dcelc.or.prior
       end
 
 c DC Law 19-21 sec. 8012, effective 2011. D-40 Calculation F
@@ -973,6 +1000,7 @@ c guessed bbrack,xmp
       logical in,dcelc
       common/mrhc/mrh
       common/xcom/xa(55)
+      dimension cui(255)
       dimension d(255),c(255),tab22(2,7)                                                    
       dimension v(255)
       dimension bbrack(3,2024:last),zbrmin(2024:last)                           
@@ -1076,9 +1104,18 @@ c nlaw restored the business income that option 49 left out of c(2).
             v(17)=0d0
             v(216)=0d0
          endif
-         call splitagi(c(2),0d0,0d0,v,c,agih,agiw)
-         agih=agih-xa(35)
-         agiw=agiw-xa(36)
+         if(d(101).lt.1990d0) then
+c Federal income can lack part of the pay. D.C. has none of it.
+            v(82)=0d0
+            v(180)=0d0
+            cui=c
+            cui(209:210)=0d0
+            call splitagi(c(2)-c(78),0d0,0d0,v,cui,agih,agiw)
+         else
+            call splitagi(c(2),0d0,0d0,v,c,agih,agiw)
+            agih=agih-xa(35)
+            agiw=agiw-xa(36)
+         endif
          if(d(205).ge.62.and.d(206).lt.62) agih=agih-c(79)
          if(d(206).ge.62.and.d(205).lt.62) agiw=agiw-c(79)
          if(d(205).ge.62.and.d(206).ge.62) then 

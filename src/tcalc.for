@@ -18,6 +18,7 @@
       double precision, save :: nddata(255),ndfed,ndstate
       logical nogift
       common/ndgiftc/nogift
+      common/scgapc/scgap
       common/mtrstep/fdiff,mtr
       common/meelect0/melect0(2)
       common/idround/resid(0:4,0:1)
@@ -75,6 +76,9 @@ c try compulsory itemize
          stitm=st
          saditm=sadded
          taxitm=citm(1)+citm(74)
+c South Carolina's printed tax, option 88: see scgap in 41sc.for.
+         if(int(abs(d(6))).eq.41.and.in(lawst,2009,2019).and.
+     &      int(extnd(88)).gt.0) taxitm=taxitm+scgap
 c North Dakota, 1987 to 1999: only the itemized trial gets the credit
 c for gifts to schools, and few gifts are that. So a gift must not
 c decide the election. Take the trial without the credit for it.

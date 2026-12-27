@@ -262,7 +262,7 @@ c State law can allow expenses without a federal Schedule A.
       case(1)
 c Alabama Form 40 allows the larger of standard or itemized deductions.
          items=in(lawst,2008,2009)
-         independent=lawst.ge.1982
+         independent=lawst.ge.1977
       case(3)
 c Arizona Form 140 Schedule A permits a separate election.
          items=lawst.ge.2000

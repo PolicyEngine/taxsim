@@ -946,21 +946,6 @@ c a dependent's income already leaves it out.
       if(d(12).ne.0d0.and.d(105).le.0d0) armill=.001d0
       end
 
-c Arkansas 1987-97 beside a federal year before 1977, option 51 at 3:
-c the state's own items count. Excluded are long-term gains before
-c 1991 and the couples of arkeep. A marginal step doesn't count.
-      logical function aritem3(d,law)
-      implicit double precision (A-H,O-Z)
-      dimension d(255)
-      logical in
-      common/mtrstep/fdiff,mtr
-      gain=d(70)-merge(fdiff,0d0,mtr.eq.70)
-      p=d(20)+d(72)-merge(fdiff,0d0,mtr.eq.20.or.mtr.eq.72)
-      aritem3=in(law,1987,1997).and.(law.ge.1991.or.gain.le.1d-9)
-     &   .and..not.(d(2).eq.2d0.and.wcent(p,d).gt.6000d0
-     &   .and.((d(205).ge.55d0).eqv.(d(206).ge.55d0)))
-      end
-
 c Arkansas 1987-97, a couple with pensions over $6,000, and both or
 c neither spouse is 55 or older. The input doesn't say whether one
 c spouse or both get them, so whether one exemption applies or two.

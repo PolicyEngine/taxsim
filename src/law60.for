@@ -1094,3 +1094,18 @@ c separate returns (d(2) = 3 or 6) receive zero credit.
       base=max(0d0,initial-(d(91)-ssagi)-.5d0*excess)
       eldschr=min(room,.15d0*base)
       end
+
+c Arkansas 1987-97 beside a federal year before 1977, option 51 at 3:
+c the state's own items count. Excluded are long-term gains before
+c 1991 and the couples of arkeep. A marginal step doesn't count.
+      logical function aritem3(d,law)
+      implicit double precision (A-H,O-Z)
+      dimension d(255)
+      common/mtrstep/fdiff,mtr
+      gain=d(70)-merge(fdiff,0d0,mtr.eq.70)
+      p=d(20)+d(72)-merge(fdiff,0d0,mtr.eq.20.or.mtr.eq.72)
+      aritem3=law.ge.1987.and.law.le.1997
+     &   .and.(law.ge.1991.or.gain.le.1d-9)
+     &   .and..not.(d(2).eq.2d0.and.anint(1d2*p).gt.6d5
+     &   .and.((d(205).ge.55d0).eqv.(d(206).ge.55d0)))
+      end

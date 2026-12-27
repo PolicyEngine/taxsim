@@ -35,7 +35,6 @@ arcalc	04ar.for
 arfree	04ar.for
 argift	04ar.for
 argross	04ar.for
-aritem3	04ar.for
 arkeep	04ar.for
 arloss	04ar.for
 armill	04ar.for
@@ -437,6 +436,7 @@ portprop	invint.for
 form4952income	invint.for
 pre87income	invint.for
 itablt	itablt.for
+aritem3	law60.for
 eldschr	law60.for
 law60	law60.for
 pre87gifts	law60.for

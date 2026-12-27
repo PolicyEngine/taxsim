@@ -255,6 +255,9 @@ c marginal pass adds to it what the base run rounded.
       hynew=hhmont(raw,law)-hyadj
       if(.not.ispuf) hynew=hynew-.001d0/stflate(raw)
       if(fdiff.eq.0d0) hyup=wcent(hynew,raw)-hynew
+c Bands and limits go by the cents of the pass itself, and with
+c option 88 by whole dollars from there: a form has no parts of cents.
+      hycent=wcent(hynew,raw)
       if(law.ge.1983.and..not.keephy) hy=hynew+hyup
 c The dividend can change both income and deductible federal
 c tax. Use the same clean return for both spouses and credits.
@@ -780,18 +783,17 @@ c Laws of Montana 1981, ch. 584, secs. 1(5), 6(3) and 6(4).
      &         +max(0d0,d(68)+d(70))
 c Option 88 picks the band by whole dollars, as from 1983.
            hyform=hy81
-           if(int(extnd(88)).gt.0.and.sep.ne.2) hyform=wdollar(hy81,d)
+           if(int(extnd(88)).gt.0.and.sep.ne.2)
+     &        hyform=wdollar(hycent,d)
            prc1=tablki(tab81,12,hyform,d)
            pcred=min(max(ptax-hy81*prc1,0d0),150d0)
         elseif(law.ge.1983) then                                                
 c Form 2EC has no cents, so option 88 rounds household income to
 c choose a band. The credit itself keeps the cents.
 c Only the smooth table uses the historical interpolation knots.
-           hyform=hy
-           if(int(extnd(88)).gt.0) then
-              hyform=wdollar(hy,d)
-              if(.not.keephy) hyform=wdollar(hynew,d)
-           endif
+           if(keephy) hycent=wcent(hy,d)
+           hyform=hycent
+           if(int(extnd(88)).gt.0) hyform=wdollar(hycent,d)
 c Half of retirement benefits, if more, comes off from 1989 (HB 280
 c of 1989) through 1996. HB 591 of 1997 made it a flat $6,300.
            disregard=pmax(law)
@@ -816,7 +818,7 @@ c prc2 -- Credit Multiplier Table 1999+
               prc2=1d0
               if(int(extnd(88)).gt.0) then
                  prc2=tablki(exact,6,hyform,d)
-              else if(wcent(hy,d).ge.35000d0) then
+              else if(hycent.ge.35000d0) then
                  prc2=tablk2(ptab,7,hy,d)
               endif
 c if hy>=45000,a person doesn't qualify for elderly/renter credit in 1999+      
@@ -1114,9 +1116,9 @@ c of federal income only, so eicdiv() doesn't tell if it is here.
       if(.not.ispuf) hyc=hy-.001d0/stflate(d)
 c The marginal pass adds to it what the base run rounded.
       if(fdiff.eq.0d0) hyup24=wcent(hyc,d)-hyc
-      hyform=wcent(hyc+hyup24,d)
+      hyform=wcent(hyc,d)
 c Only the form rounds income before selecting the bands.
-      if(int(extnd(88)).gt.0) hyform=wdollar(hyc,d)
+      if(int(extnd(88)).gt.0) hyform=wdollar(hyform,d)
       pcred=0d0
       if(isold.and.hyform.lt.45000d0) then
          hirate=tablk(hirt,12,hyform-12600d0,d)

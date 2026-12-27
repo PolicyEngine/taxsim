@@ -67,3 +67,6 @@ taxsimid,year,state,mstat,page,sage,depx,age1,pwages,swages,intrec,idtl,opt1,opt
 # 37-38: Table E at line 5 of the form. 26500 + 1 is 26501: 15% and not 20%. ($200 + 4.5% x 1500) x 85% = 227.38. 38: 26499 + 1: 20%, 214.00.
 37,2024,7,1,35,0,0,0,26499.5,0,0.5,2,0,0,0,0,0,0,0,0,0,0,85
 38,2024,7,1,35,0,0,0,26499.49,0,0.5,2,0,0,0,0,0,0,0,0,0,0,85
+# 39: 2.50 of dividends and 1.00 of otherprop round to 3 + 1, or to 4 on one line, as here. 40: 2.85 + .63 round to 3 + 1, or to 3 on one line: 25501 or 25500. Only otherprop decides the row of Table E, so nothing changes: 171.50.
+39,2025,7,1,35,0,0,0,25496.5,0,0,2,0,0,2.5,0,0,0,0,1,0,0,85
+40,2025,7,1,35,0,0,0,25496.5,0,0,2,0,0,2.85,0,0,0,0,0.63,0,0,85

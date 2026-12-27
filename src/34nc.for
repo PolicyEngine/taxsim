@@ -473,9 +473,14 @@ c included in AGI that is not considered passive under the Internal Revenue Code
 c In the case of a married couple filing a joint return where both spouses repor
 c the maximum dollar amount applies separately to each spouse's net business inc
 c not to exceed a total of $100,000.                                            
-        adjbus = 0                                                              
-        if (law.eq.2012.or.law.eq.2013) adjbus =                                
-     &  min(filers*50000,max(0.0d0,d(17))+max(0.0d0,d(21)))
+c Slot 17 holds the profits of both spouses. Nobody can use the part
+c of the other's limit that the other doesn't need.
+        adjbus = 0
+        if (law.eq.2012.or.law.eq.2013) then
+           adjbus=min(filers*50000,max(0.0d0,d(17))+max(0.0d0,d(21)))
+           if(int(d(2)).eq.2) adjbus=min(adjbus,max(0d0,d(21))
+     &        +min(5d4,max(0d0,d(17)-d(216)))+min(5d4,max(0d0,d(216))))
+        endif
         agi = exss-d(22)-
      &  min(d(20)+d(72),pens*2000.)
 c 2020 CARES Act                                                                

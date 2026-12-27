@@ -1487,8 +1487,12 @@ c there, except for heads with two dependents in 2019 and 2020. So
 c for them transfers end the table $100 later.
          edge=tabend(iend,law)
          if(iend.eq.3.and.law.ge.2019) edge=edge+100d0
-         if(total.gt.tabend(iend,law).or.
-     &      aidends(d,total,edge)) statax=1d20
+c Each trial of the pension exemption has its own total.
+         ntrial=lone
+         if(spec65) ntrial=3
+         if(giveup) ntrial=4
+         if(aidends(d,total,edge,ntrial).or.total.gt.tabend(iend,law))
+     &      statax=1d20
       endif
 c Ark. Code 26-51-301 through 2006 opens the table to single people,
 c couples filing jointly and heads. "All other persons" pay the
@@ -1581,12 +1585,12 @@ c The form is in whole dollars. Where rounding its lines could keep
 c the total within the table, leave the transfers out. A marginal
 c step changes that only if the form is certain at both ends, or
 c after more than two dollars.
-      logical function aidends(d,total,tabend)
+      logical function aidends(d,total,tabend,ntrial)
       implicit none
       double precision d(255),total,tabend,fdiff,wages,x,room,own
       double precision armill,busi,paid,cols
-      integer mtr,i,item(27),mode,itry,ntry,sure
-      integer, save :: held(0:2)=-1
+      integer mtr,i,item(27),mode,itry,ntry,sure,ntrial
+      integer, save :: held(0:4,0:2)=-1
       common/mtrstep/fdiff,mtr
       common/artrials/paid(4),cols(25,4),mode,itry,ntry
       data item/12,14,17,20,21,41,68,70,72,79,82,91,
@@ -1613,10 +1617,10 @@ c 1: the total is over the end, -1: within the table, 0: not certain
       if(own.le.tabend-room+.001d0) sure=-1
       if(d(41).le.0d0) sure=-1
       if(fdiff.eq.0d0) then
-         held(mode)=sure
+         held(ntrial,mode)=sure
       elseif(sure.eq.0.or.
-     &   (held(mode).eq.0.and.abs(fdiff).le.2d0)) then
-         sure=held(mode)
+     &   (held(ntrial,mode).eq.0.and.abs(fdiff).le.2d0)) then
+         sure=held(ntrial,mode)
       endif
       aidends=sure.eq.1
       end

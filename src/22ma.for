@@ -112,8 +112,8 @@ c don't end the credit. By default the credit itself follows the
 c cents, as before. Within those 49 cents it stays what it is at the
 c limit, so another cent costs nothing there. Option 88 takes whole
 c dollars on each line of Schedule CB.
-c below is what a loss took the other income under zero. Then only
-c benefits and transfers are left.
+c below is what a loss took the 5% income of Form 1 under zero. Then
+c only dividends, gains, benefits and transfers are left.
 c Form 1 rounds its own lines first. If that and rounding the total
 c fall on different sides of the limit, the older test stays, and the
 c marginal run follows the first run.
@@ -137,14 +137,15 @@ c marginal run follows the first run.
       do i=1,18
 c A net capital loss adds nothing to total income.
          if(closs.gt.0d0.and.(item(i).eq.68.or.item(i).eq.70)) cycle
-         if(below.lt.0d0.and.item(i).ne.41.and.item(i).ne.91) cycle
+         if(below.lt.0d0.and.item(i).ne.41.and.item(i).ne.91.and.
+     &      item(i).ne.68.and.item(i).ne.70) cycle
          x=d(item(i))
          if(item(i).eq.17) x=x-d(216)
 c Half a dollar rounds up, for a loss too.
          forms=forms+sign(wdollar(abs(x),d),x)-x
       enddo
       x=d(12)-.001d0/stflate(d)
-      if(below.ge.0d0) forms=forms+wdollar(x,d)-x
+      forms=forms+wdollar(x,d)-x
       within=whole.le.top
       unsure=within.neqv.wdollar(forms,d).le.top
       if(unsure) within=base.le.top
@@ -912,11 +913,13 @@ c Section 6(k)(2) excludes filers claimed as dependents.
 c Unemployment pay that federal income leaves out counts as well:
 c section 6(k)(1) takes "gross receipts from any other source". Only
 c then come benefits and transfers, which a loss doesn't reduce: the
-c worksheet of Schedule CB stops the other income at zero.
+c worksheet of Schedule CB stops the 5% income at zero. Dividends,
+c c(4), and gains, c(6), have lines of their own after that.
          uiout=0d0
          if(int(extnd(49)).ne.82) uiout=max(0d0,d(82)-c(78))
          below=min(0d0,c(2)-c(79)+uiout+sedagi+closs
-     &      -agimill(int(d(101)))/stflate(d))
+     &      -max(c(4),agimill(int(d(101)))/stflate(d))
+     &      -max(0d0,c(6)))
          cbcred=macbcr(d,hymax,cbmax(law),sedagi,closs,
      &      hy+uiout-below-blind-ageex-depex,below)
          statax=statax-cbcred
@@ -1411,11 +1414,13 @@ c Section 6(k)(2) excludes filers claimed as dependents.
 c Unemployment pay that federal income leaves out counts as well:
 c section 6(k)(1) takes "gross receipts from any other source". Only
 c then come benefits and transfers, which a loss doesn't reduce: the
-c worksheet of Schedule CB stops the other income at zero.
+c worksheet of Schedule CB stops the 5% income at zero. Dividends,
+c c(4), and gains, c(6), have lines of their own after that.
          uiout=0d0
          if(int(extnd(49)).ne.82) uiout=max(0d0,d(82)-c(78))
          below=min(0d0,c(2)-c(79)+uiout+sedagi+closs
-     &      -agimill(int(d(101)))/stflate(d))
+     &      -max(c(4),agimill(int(d(101)))/stflate(d))
+     &      -max(0d0,c(6)))
          cbcred=macbcr(d,hymax,cbmax(law),sedagi,closs,
      &      hy+uiout-below-blind-ageex-depex,below)
          statax=statax-cbcred

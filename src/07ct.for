@@ -122,7 +122,7 @@ c more it would be if otherprop held dividends, on one line with d(12).
       double precision function ctlines(d,c,ssb,pension,law,mill,
      &   fedadd,other)
       implicit double precision(a-h,o-z)
-      double precision mill,lineup,seline
+      double precision mill,lineup,seline,most
       common /psubr/ dummy(13),extnd(0:100)
       dimension d(255),c(255),e(255)
       integer item(9)
@@ -157,11 +157,35 @@ c in whole dollars.
          ctlines=ctlines-seline(c(209),d(85),p1,e(211),e(212))
      &                  -seline(c(210),d(86),p2,e(214),e(215))
       endif
-c Taxable benefits are a line of the federal return as well.
-      bens=anint(100d0*c(79))/100d0
+c Taxable benefits are a line of the federal return as well. Its
+c worksheet starts from the rounded lines and rounds each of its own.
+c Take the larger result, by cents or by dollars, so that a return
+c near a limit keeps what it had if either one reaches it.
       fedadd=ctlines+lineup(e(20))+lineup(e(72))
-     &   +bens-c(79)+lineup(bens)
-      if(ssb.ne.c(79)) ctlines=ctlines+lineup(c(79))-lineup(ssb)
+      bens=anint(100d0*c(79))/100d0
+      bens=bens+lineup(bens)
+      gross=max(0d0,e(91))
+      gross=gross+lineup(gross)
+      over=0d0
+      if(gross.gt.0d0) then
+         half=.5d0*gross
+         half=half+lineup(half)
+         over=max(0d0,anint(c(2)-c(79)-mill+fedadd)+half-c(203))
+         wide=9d3
+         if(int(d(2)).eq.2) wide=12d3
+         if(c(203).le.0d0) wide=0d0
+         part=.5d0*min(over,wide)
+         part=min(half,part+lineup(part))
+         rest=.85d0*max(0d0,over-wide)
+         most=.85d0*gross
+         bens=max(bens,min(part+rest+lineup(rest),most+lineup(most)))
+      endif
+      fedadd=fedadd+bens-c(79)
+c Connecticut then taxes a quarter of the benefits or of that excess.
+      if(ssb.ne.c(79)) then
+         part=.25d0*min(gross,over)
+         ctlines=ctlines+part+lineup(part)-(c(79)-ssb)
+      endif
       if(pension.ne.d(20)+d(72)) ctlines=ctlines+lineup(e(20))
      &   +lineup(e(72))-lineup(pension)
       end

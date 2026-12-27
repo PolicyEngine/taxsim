@@ -668,7 +668,10 @@ c with either deduction. Amounts are in the state year's dollars.
       logical mintax
       dimension d(255),c(255)
       common/mtrstep/fdiff,mtr
-c A short-term loss comes off the gains first.
+c A short-term loss comes off the gains first. Leave no doubt out: take
+c 60 percent of gains from 1978 (sales after October), and take the
+c larger excess deductions, with or without the taxes, one of which
+c option 49 can have left out.
       gains=d(70)
       gnet=max(0d0,gains+min(0d0,d(68)))
       prefs=d(81)
@@ -676,10 +679,13 @@ c A short-term loss comes off the gains first.
       if(d(2).eq.3d0.or.d(2).eq.6d0) free=free/2
       if(iyear.le.1978) then
          extra=max(0d0,min(c(30),max(0d0,c(2)))-.6d0*max(0d0,c(2)))
-         mintax=.5d0*gnet+prefs+extra.gt.free
+         share=.5d0
+         if(iyear.eq.1978) share=.6d0
+         mintax=share*gnet+prefs+extra.gt.free
       else
          taxes=d(50)+d(51)+d(52)+d(54)+d(55)
          extra=max(0d0,c(30)-taxes-.6d0*max(0d0,c(2)-taxes))
+         extra=max(extra,c(30)-.6d0*max(0d0,c(2)))
          mintax=c(2)-c(30)-c(83)+.6d0*gnet+extra.gt.2*free
       endif
       if(mtr.eq.70.and..not.mintax) gains=gains-fdiff/flate
@@ -694,7 +700,7 @@ c A short-term loss comes off the gains first.
       dimension d(255),c(255)
       double precision metrade,eblf
       common/calc/state(25)
-      double precision saved(25),nonstate
+      double precision saved(25)
       common/xcom/x(55)
       integer, parameter :: direct(*)=(/11,14,19,20,22,23,24,
      &                                  72,224/)
@@ -702,7 +708,11 @@ c A short-term loss comes off the gains first.
       integer, parameter :: gains(*)=(/68,70/)
       integer, parameter :: sched(*)=(/74,75,76,77,78/)
       logical capped,replaceE,isexe,agevars,depvars,ispuf,meschedr,in
-      logical mepref
+      logical mepref,over
+      logical, save :: over0(2)=.false.
+      double precision, save :: saving(2)=0d0
+      dimension dcopy(255),ccopy(255)
+      common/mtrstep/fdiff,mtr
       common/comexe/isexe,agevars,depvars,ispuf
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
@@ -861,26 +871,45 @@ c Slot 30 still holds Schedule A. Restore it only on Maine's
 c copy, never on a standard trial or a nonitemizer gift return.
 c Through 1982 much of the itemized amount was a tax preference.
 c If it could raise the federal minimum tax, nobody would itemize.
+c Schedule A must be over the zero bracket amount, in cents, without
+c state tax: the input doesn't have the tax paid in the year. The
+c marginal pass follows its base run in that.
+         k=1
+         if(d(4).eq.-1d0) k=2
+         paid=d(50)
+         if(iomit.eq.50) paid=0d0
+         over=wcent(c(30)-paid,d).gt.wcent(c(3),d)+1d-6
+         if(fdiff.eq.0d0) then
+            over0(k)=over
+            saving(k)=0d0
+         else
+            over=over0(k)
+         endif
          if(law.le.1986.and.in(iyear,1977,1986).and.
      &      .not.mepref(d,c,iyear,iomit,flate).and.
      &      d(4).ne.-2d0.and.c(26).eq.0d0.and.c(29).eq.0d0
-     &      .and.c(23).eq.0d0.and.c(30).gt.c(3)) then
-            saved=state
+     &      .and.c(23).eq.0d0.and.over) then
+            if(fdiff.eq.0d0) then
+               saved=state
+               dcopy=d
+               ccopy=c
+               call metax77(dcopy,ccopy,saving(k),law,beforeSS,basetol,
+     &                      stol,tis)
+               state=saved
+            endif
             c(26)=1d0
             c(24)=c(30)
             call metax77(d,c,statax,law,beforeSS,basetol,stol,tis)
-c A standard return's larger payment can put Schedule A over
-c the threshold. The itemized return must qualify on its own.
-            nonstate=c(30)-d(50)
-            payment=max(0d0,statax+max(0d0,state(14)))
-            if(iomit.eq.50) payment=0d0
-            ztol=64d0*epsilon(1d0)*(c(30)+c(3))
-            if(nonstate+payment-c(3).gt.ztol) return
-            state=saved
-            c(26)=0d0
-            c(24)=0d0
+            if(fdiff.eq.0d0) saving(k)=saving(k)-statax
+            return
          endif
          call metax77(d,c,statax,law,beforeSS,basetol,stol,tis)
+c A large step in gains can bring the federal minimum tax, and which
+c deduction is cheaper then isn't worked out here. The rate is then
+c the one of the standard deduction at both ends, so take off what
+c itemizing saves the return itself.
+         if(fdiff.ne.0d0.and.mtr.eq.70.and.c(26).eq.0d0)
+     &      statax=statax-saving(k)
       else
          call metax22(d,c,statax,law,beforeSS,basetol,stol,tis)
       endif

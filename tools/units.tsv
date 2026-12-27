@@ -172,7 +172,9 @@ fagimd	21md.for
 mdbump	21md.for
 mdcare	21md.for
 mdflate	21md.for
+mditem	21md.for
 mdmustfile	21md.for
+mdpref	21md.for
 mdtax	21md.for
 mdtax22	21md.for
 mdtax77	21md.for
@@ -572,6 +574,8 @@ tax94	tax94.for
 tax97	tax97.for
 taxsim	taxsim.for
 tcalc	tcalc.for
+mecared	tcalc2.for
+mechoice	tcalc2.for
 tcalc2	tcalc2.for
 tminus	tminus.for
 trunc	twn.for

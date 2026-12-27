@@ -1,0 +1,6 @@
+taxsimid,year,state,mstat,page,depx,pwages,mortgage,charcash,idtl,mtr,opt1,opt1v
+# The gift beside the zero bracket amount leaves no federal tax, but itemizing would. These keep the standard deduction: no jump in the rate.
+1,1986,21,1,35,0,3660,2400,100,2,85,51,3
+4,1986,21,1,35,0,7120,2400,3560,2,85,30,1
+# 5: itemizing leaves no federal income either, 3500 - 2500 - 1080 < 0. So all 2500 count: 2% x (3500 - 2500 - 800) = 4.
+5,1986,21,1,35,0,3500,2400,100,2,85,51,3

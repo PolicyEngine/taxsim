@@ -259,6 +259,8 @@ nmlictr	32nm.for
 nmtax	32nm.for
 nmtax22	32nm.for
 nmtax77	32nm.for
+nmworks	32nm.for
+nmpick	32nm.for
 hhcredny	33ny.for
 hhsepny	33ny.for
 ny213c	33ny.for
@@ -486,6 +488,7 @@ blocexe	misc.for
 centrate	misc.for
 childtol	misc.for
 chmax	misc.for
+claimedqc	misc.for
 cleanfagi	misc.for
 crmarr124	misc.for
 crmax	misc.for

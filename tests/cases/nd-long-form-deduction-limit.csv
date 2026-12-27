@@ -1,0 +1,7 @@
+taxsimid,year,state,mstat,page,sage,pwages,ltcg,mortgage,idtl
+# North Dakota: the long form around the federal limit on itemized deductions, $124,500 in 1998. The tax has no step there.
+# 751.66 + 10.33 - 75.17 - 300 = 386.82, and 2.67% of it is 10.33.
+1,1998,35,2,40,40,94499.99,30000,118338,2
+2,1998,35,2,40,40,94500.01,30000,118338,2
+3,2000,35,2,40,40,86738.99,42211,122570,2
+4,2000,35,2,40,40,86739.01,42211,122570,2

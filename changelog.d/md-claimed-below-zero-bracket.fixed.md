@@ -1,0 +1,1 @@
+Maryland 1977–86: filers whom somebody else claims and who earn less than the federal zero bracket amount deduct their own items or the state's standard deduction, not the whole zero bracket amount. Most of them paid too little. In 1980 they also get the exemption for $200 of interest.

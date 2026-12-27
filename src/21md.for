@@ -735,7 +735,8 @@ c Article 81 sec. 280B counts people, not personal exemptions.
       if(law.le.1986.and.d(105).gt.0d0) people=1d0
       if(law.le.1986) agi=agi+.5d0*max(c(36)-10000d0*people,0d0)
      &                         +divexc(d,c,iexyr)
-      if(law.eq.1980)agi = agi-twn(d(14),0.0d0,200.*d(7))                 
+c A claimed filer has no exemption, d(7), but is one person too.
+      if(law.eq.1980)agi = agi-twn(d(14),0.0d0,200*max(1d0,d(7)))
       if(law.ge.1980.and.law.le.1986)agi=agi-min(c(25),50*d(7))         
 
 c RELIEF Act (2021 Ch. 39). Assume qualifying UI. Subtract only
@@ -916,11 +917,14 @@ c fit within the zero bracket and nonitemizer gift allowance.
      &   gift=c(231)
       other=other+gift
       over=mditem(d,other,c(3),c(2)-c(30)-gift-c(83))
+c A claimed filer who earns less than the zero bracket amount must
+c itemize federally, but can't deduct more than the own items here.
 c State tax alone can put the federal deduction over the limit.
 c Switching federal elections must not turn that tax into items.
       if(in(law,1977,1986).and.in(int(d(101)),1977,1986)
      &   .and.(c(26).eq.0d0.or.(c(30).gt.c(3).and.other.lt.c(3)
-     &   .and.int(extnd(49)).ne.50))) then
+     &   .and.int(extnd(49)).ne.50)
+     &   .or.(d(105).gt.0d0.and.other.le.c(3)))) then
          ruled=over.and.c(29).eq.0d0.and..not.norule
      &      .and.d(4).ne.-2d0.and.int(extnd(49)).ne.50
      &      .and.(d(105).eq.0d0.or.d(101).ge.1982d0)

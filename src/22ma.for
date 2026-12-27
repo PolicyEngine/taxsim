@@ -1056,6 +1056,8 @@ c mabiz keeps a business profit or loss that option 49 leaves out, so
 c it counts for the limit with its sign.
          omitb=0d0
          if(any(i49.eq.[17,211,212,214,215])) omitb=d(i49)
+c The same goes for a deduction in nonprop.
+         if(i49.eq.21) omitb=min(0d0,d(21))
          if(iy.ne.law.or.omit.gt.0d0.or.omitb.ne.0d0.or.
      &      (i49.ge.58.and.i49.le.60)) then
             call stategifts(d,cash,asset)

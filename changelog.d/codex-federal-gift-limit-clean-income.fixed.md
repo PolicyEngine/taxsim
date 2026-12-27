@@ -1,0 +1,1 @@
+Federal, 1987–2000 and 2003–25: Exclude the extra $0.001 of dividends and its effect on taxable Social Security from gift limits so itemizers at the limits no longer deduct too much and pay a cent too little.

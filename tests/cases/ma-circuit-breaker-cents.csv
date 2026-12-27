@@ -1,0 +1,9 @@
+taxsimid,year,state,mstat,page,sage,idtl,pwages,psemp,pensions,proptax,mtr,opt1,opt1v
+# The limit is 72000 after 700 for the filer's age. 1: exactly at it. 2: 30 cents over is the same whole dollar. The credit is 2730 in both, and one more
+# cent changes nothing, so the rate is 5. 3: 72000.50 is over it. 4: two lines of 50 cents round to 72001, their sum to 72000. No page read decides
+# that, so the older result stays: none. 5: wages and profit of 49 cents each: 72000 by lines, 72001 by the sum. The credit stays, as before.
+1,2024,22,1,70,0,2,72700,0,0,9930,85,0,0
+2,2024,22,1,70,0,2,72700.3,0,0,9930,85,0,0
+3,2024,22,1,70,0,2,72700.5,0,0,9930,85,0,0
+4,2024,22,1,70,0,2,62699.5,0,10000.5,9930,85,0,0
+5,2024,22,1,70,0,2,62700.49,10000.49,0,9930,85,0,0

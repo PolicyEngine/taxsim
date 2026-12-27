@@ -196,6 +196,11 @@ c for state subtractions and for both spouses in splitagi.
          d(180)=0d0
       endif
       if(iomit.eq.91) d(91)=0d0
+      if(iomit.eq.11) d(85:86)=0d0
+      if(iomit.eq.17) then
+         d(17)=0d0
+         d(216)=0d0
+      endif
       c=cin
 c The dividend can change both income and deductible federal
 c tax. Use the same clean return for both spouses and credits.
@@ -562,7 +567,8 @@ c Schedule E income equally, including S corporations.
          endif
 c Federal income of 1982-86 is after the deduction for two earners
 c (former IRC 221), which only a joint return has. Give it back.
-         if(ownss.and.law.le.1986.and.ssb.gt.0d0) then
+c Ask the federal year, which option 79 can part from the state's.
+         if(ownss.and.int(d(101)).le.1986.and.ssb.gt.0d0) then
             agih=agih+c(32)/2
             agiw=agiw+c(32)/2
          endif

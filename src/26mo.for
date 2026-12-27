@@ -388,8 +388,10 @@ c https://revisor.mo.gov/main/OneSection.aspx?section=143.171
       endif                   
 c RSMo 143.021, from 1973: no tax on taxable income under 100. On
 c a combined return it holds for each spouse (143.031.3). From 2017
-c use the limit of the tax chart (ztax).
-      if(law.le.2016.and.taxinc.lt.100d0) statax=0d0
+c use the limit of the tax chart (ztax). Compare whole cents, without
+c TAXSIM's own dividend of a tenth of a cent.
+      divown=c(2)-cleanfagi(d,c)
+      if(law.le.2016.and.wcent(taxinc-divown,d).lt.100d0) statax=0d0
       if(mst.eq.2.and.agi.gt.0.d0) then                                                         
          call uiowned(d,c,vui)
          call mosplit(agi,bizp,bizs,law,vui,c,agit,agis)
@@ -425,8 +427,8 @@ c        calculate MO income tax for each spouse
             if(taxys.le.ztax(law)) taxs = 0.d0
          endif
          if(law.le.2016) then
-            if(taxyt.lt.100d0) taxt=0d0
-            if(taxys.lt.100d0) taxs=0d0
+            if(wcent(taxyt-.5d0*divown,d).lt.100d0) taxt=0d0
+            if(wcent(taxys-.5d0*divown,d).lt.100d0) taxs=0d0
          endif
          call pickrt(rt,rth,rtw,statax,taxt+taxs)
          if(taxt+taxs.lt.statax) statax = taxt + taxs

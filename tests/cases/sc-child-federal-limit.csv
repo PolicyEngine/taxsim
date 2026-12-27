@@ -6,3 +6,7 @@ taxsimid,year,state,mstat,page,sage,depx,age1,pwages,mortgage,idtl,opt1,opt1v,mt
 3,2014,41,2,35,35,1,4,128199.49,0,2,88,1,85
 4,2014,41,2,35,35,1,4,128199.50,0,2,88,1,85
 5,2014,41,2,35,35,1,4,128200.49,0,2,88,1,85
+# 6-8: itemizers are in whole dollars there, with a child under six or without: the rate is 0, and 700 at 49 cents.
+6,2014,41,2,35,35,1,4,150000.20,20000,2,88,1,85
+7,2014,41,2,35,35,1,4,150000.49,20000,2,88,1,85
+8,2014,41,2,35,35,1,8,150000.49,20000,2,88,1,85

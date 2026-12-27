@@ -989,11 +989,24 @@ c Schedule Y, G.L. c.62 s.3(B)(a)(13). Take current gifts off
 c Part B before exemptions, even on the federal standard trial.
       if(law.ge.2023) then
          gift=c(23)
-c Option 79 can pair this return with older federal gift limits.
+c Option 79 can pair this return with the gift limits of another
+c federal year. Work them out on income with all unemployment pay
+c and this law year's limit on a business loss.
          iy=int(d(101))
-         if(iy.lt.2018.or.in(iy,2020,2021)) then
+         prop=portprop(d,law)
+         i49=int(extnd(49))
+         q=d
+         if(i49.gt.0.and.i49.le.255) q(i49)=0d0
+         if(i49.eq.79) prop=0d0
+         busnet=sum(q(74:79))+q(213)+max(0d0,q(73))
+         if(iy.ge.1987.and.extnd(86).gt.0d0) busnet=q(142)
+c mabiz keeps a profit or loss that option 49 leaves out of the
+c federal return, so count it here too.
+         busnet=busnet+d(17)+d(211)+d(214)+d(212)+d(215)-prop
+         excess=max(0d0,max(0d0,eblf(law,d)-busnet)-c(226))
+         if(iy.ne.law) then
             call stategifts(d,cash,asset)
-            base=max(0d0,c(2)+c(235)-agimill(iy))
+            base=max(0d0,c(2)+c(235)-agimill(iy)+ui-c(78)+excess)
             call giftlimit(base,cash,asset,pc1,pc2)
             gift=cash+asset
          endif
@@ -1011,17 +1024,9 @@ c otherprop lets more of a business loss through section 461(l),
 c but dividends wouldn't. Gifts count only above those amounts.
          held=max(0d0,-d(21))
 c Work out the loss over this law year's limit without that part,
-c as form461 does, less what the federal return already added back.
-c Option 49 has already left its amount out of the federal return.
-         prop=portprop(d,law)
-         i49=int(extnd(49))
-         q=d
-         if(i49.gt.0.and.i49.le.255) q(i49)=0d0
-         if(i49.eq.79) prop=0d0
-         busnet=sum(q(74:79))+q(213)+max(0d0,q(73))
-         if(iy.ge.1987.and.extnd(86).gt.0d0) busnet=q(142)
-         busnet=busnet+q(17)+q(211)+q(214)+q(212)+q(215)-prop
-         held=held+max(0d0,max(0d0,eblf(law,d)-busnet)-c(226))
+c as form461 does, less what the federal return already added back:
+c excess, from above.
+         held=held+excess
          roomb=binc-max(0d0,d(14)-bnkintded)-prop-bded
          if(sep.eq.2) roomb=roomb-exemp
          bded=bded+max(0d0,min(gift-held,roomb)

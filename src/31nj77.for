@@ -310,7 +310,7 @@ c Itemized deductions
 
 c Taxable Income with no property tax deduction
 
-      abld=busloss(law,d17,proper,scorp)
+      abld=busloss(law,d17,scorp)
       taxic=agi-exemp-edical-abld
       taxic=max(taxic,0d0)
 c Keep the continuous tax and rate calculation. For the form,

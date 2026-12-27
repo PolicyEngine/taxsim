@@ -29,7 +29,7 @@ taxsimid,year,state,mstat,page,sage,depx,age1,age2,pwages,transfers,idtl,opt1,op
 # 14: children of 10 and 21, the same. 15: 18 is young enough: 66.25.
 14,2020,18,1,35,0,2,10,21,17300,7000,2,88,1
 15,2020,18,1,35,0,1,18,0,17300,7000,2,88,1
-# 16: a separate filer. If the spouse lives there, both incomes count: main's result stays (24,810 is over the limit for three with 38,400).
+# 16: a separate filer. If the spouse lives there, both incomes count: main's result stays (38,400 with the assistance is over the limit for three).
 # 17-18: 0.00 with the filers' own children at home, 1185.50 and 1165.50 if they don't count, such as children who live with the other parent.
 # 19: without the filer's age a dependent of 18 may not be younger: main's 733.00 stays. 20: a child of 10 is.
 16,2021,18,6,35,0,2,10,8,26400,12000,2,0,0

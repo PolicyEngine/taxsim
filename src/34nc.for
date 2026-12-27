@@ -143,10 +143,11 @@ c D-400 line 6 and the Schedule S Social Security subtraction.
          call kyncagi(d,c,fedagi,exss,scale,ui)
          tol=64d0*epsilon(1d0)*(scale+abs(fedagi-exss))
       endif
-c Before 1989 NC omits benefits, including any marker effect.
-      if(law.le.1988) then
+c Through 2015 subtract benefits and the direct marker once.
+      if(law.le.2015) then
          bump=agimill(int(d(101)))/stflate(d)
          fedagi=fedagi-bump
+         exss=fedagi-c(79)
       endif
       agi=fedagi
       if(law.le.1988)agi=agi+d(62)+c(235)
@@ -448,9 +449,9 @@ c next line is for taxsim exemption amount
 c  if federal taxable income is less than zero, a taxpayer                      
 c  is required to enter negative amount                                         
         if(c(26).gt.0.) then                                               
-          fedinc = c(2)-c(24)-c(83)                              
+          fedinc = fedagi-c(24)-c(83)
         else                                                                    
-          fedinc = c(2)-c(3)-c(83)                               
+          fedinc = fedagi-c(3)-c(83)
 c         if(law.eq.2008.and.d(51).gt.0)                                     
 c    &fedinc=c(2)-(c(3)-min(d(51),500*d(7)))-c(83)         
         endif                                                                   
@@ -567,7 +568,7 @@ c Income tax surtax, 2009-2010. G.S. 105-134.2A (S.L. 2009-451,
 c 27A.1(b)) starts each rate over its limit. Leave out TAXSIM's
 c $.001 dividend. D-400 line 13 is in whole dollars.
       if(law.ge.2009.and.law.le.2010) then
-        tested = taxinc-agimill(int(d(101)))
+        tested = taxinc
         if(int(extnd(88)).gt.0) then
           tested = wdollar(tested,d)
         else

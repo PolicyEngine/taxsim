@@ -447,7 +447,6 @@ c the form. Round straight from income without the dividend.
         sclose=.false.
         scgap=0d0
         if(in(law,2009,2019).and.law.ne.2014) then
-           if(c(26).eq.0d0) roundsc=.true.
            scform=int(extnd(88)).gt.0
 c Keep the losing Schedule A trial smooth below the standard
 c deduction. Otherwise a table step can cycle with that deduction.

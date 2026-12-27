@@ -143,17 +143,22 @@ c Compulsory itemization
 c Naive itemization
       if(i51.eq.3) then
          call tcalc2(d,lawyr,paid)
-c North Dakota's credit for gifts goes to itemizers alone. A small
-c marginal step keeps the return on its own side.
+c North Dakota's credit for gifts goes to itemizers alone (through
+c 1999). A small marginal step keeps the state tax on the return's
+c own side. The federal tax doesn't jump there, so its rate stays.
          if(fdiff.eq.0d0) ndnaive=c(26).gt.0d0
          i21=int(extnd(21))
-         if(abs(d(6)).eq.35d0.and.in(lawst,1987,2000).and.
+         if(abs(d(6)).eq.35d0.and.in(lawst,1987,1999).and.
      &      (i21.le.1.or.i21.eq.1987.or.i21.eq.lawyr).and.
      &      d(58)+d(59)+d(60).gt.0d0.and.fdiff.ne.0d0.and.
      &      abs(fdiff).le.2d0.and.(ndnaive.neqv.c(26).gt.0d0)) then
             ds=d
             ds(4)=merge(-1d0,-2d0,ndnaive)
+            cstd=c
             call tcalc2(ds,lawyr,paid)
+            citm=c
+            c=cstd
+            c(74)=citm(74)
          endif
 c The 2020 unemployment income test subtracts a standard filer's
 c cash gift, c(235). Calculate again with that election marked -4.

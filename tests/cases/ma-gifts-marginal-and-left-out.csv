@@ -24,3 +24,7 @@ taxsimid,year,state,mstat,page,sage,pwages,swages,pui,sui,pensions,intrec,nonpro
 14,2024,22,2,35,36,71925,0,7507,0,0,0,-9745,56013,68534,58,2,0,0,0,0
 # 15: the limit of 60% counts the 17,067 of pay that option 49 leaves out, so all of the gift is allowed.
 15,2023,22,1,35,0,0,0,17067,0,51028,0,0,0,40381,85,2,49,82,0,0
+# 16: option 49 leaves out property income that can be dividends. The gift takes at most the pay of 38,288 less 2,000 then, and 55,057
+# is missing, so nothing counts. 17: pay left out by the federal year 2020, and a cent of it: the gift can cover it, 0%.
+16,2023,22,1,35,0,38288,0,0,0,0,0,0,55057,69026,79,2,49,79,0,0
+17,2020,22,1,35,0,0,0,0,0,12360,0,0,52448,62473,82,2,79,4,0,0

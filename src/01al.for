@@ -88,8 +88,8 @@ c Federal returns before 1990 have no such deduction (IRC 164(f)).
          agi=agi+.5d0*(c(175)+d(44))
       endif
 
-c The Capital Gains are treated similar to Federal Taxes,                       
-c except that all gains are taxable and all losses are deductible in the year in
+c Capital gains are treated as on the federal return, except that all
+c gains are taxable and all losses are deductible in their year.
 c Rule 810-3-8-.01: "The entire amount of gain or loss" counts, before
 c and after 1985. Federal returns through 1986 left part of a long-
 c term gain out.

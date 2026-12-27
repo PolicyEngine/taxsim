@@ -833,30 +833,31 @@ c unmarried people (Rev. Proc. 2025-32), $50 more than for 2025.
             if(basic.eq.22500d0.or.(basic.eq.15000d0.and.
      &         int(d(3)).ne.2)) age=2000d0
             used=basic/factor+(deduc-basic)*(age+50d0)/(age*factor)
+            own=used
+         endif
 c D.C. allows the federal deduction of $6,000 for each spouse of
 c 65 from 2026 (47-1803.04). 6% of income over $150,000 comes off
 c each. Married people need a joint return, and at the limit the
-c deduction of anybody unmarried is already used up.
-            if(int(d(2)).eq.2) then
-               senior=max(0d0,6000d0/factor
-     &            -.06d0*max(0d0,fagi-150000d0/factor))
-               if(d(9).ge.2d0) used=used+senior
-               if(d(9).ge.1d0) used=used+senior
-            endif
-            own=used
+c deduction of anybody unmarried is already used up. People who
+c itemize get it too.
+         if(int(d(2)).eq.2) then
+            senior=max(0d0,6000d0/factor
+     &         -.06d0*max(0d0,fagi-150000d0/factor))
+            senior=senior*min(2d0,d(9))
+            used=used+senior
+            own=own+senior
          endif
       endif
 c The loss added back is that of a business with a D.C. franchise tax
 c return (D-30). Some don't file one, and the input doesn't say. So
-c it alone doesn't put a separate return over the lower limit.
+c a separate return with a loss keeps the older test. So does an
+c itemizer of a federal year before 2018, whose D.C. deduction can
+c still hold state income tax.
       dcelc=agi-wdollar(used,d).le.limit+1d-6.and.
      &   agi-wdollar(added,d)-wdollar(own,d).le.low+1d-6
-c At the full limit a separate return with a loss keeps the older
-c test in cents: which side is right depends on the D-30.
-      if(int(d(3)).eq.2.and.added.gt.0d0) then
-         dcelc=taxinc.lt.elc(2).and.
-     &      agi-wdollar(added,d)-wdollar(own,d).le.low+1d-6
-      endif
+      if(iyr.lt.2018.and.fullit.gt.0d0) dcelc=taxinc-divoff.le.elc(2)
+      if(int(d(3)).eq.2.and.(added.gt.0d0.or.
+     &   (iyr.lt.2018.and.fullit.gt.0d0))) dcelc=taxinc.lt.elc(2)
       end
 
 c DC Law 19-21 sec. 8012, effective 2011. D-40 Calculation F

@@ -1,0 +1,17 @@
+taxsimid,year,state,mstat,page,sage,depx,age1,pwages,swages,childcare,mortgage,ltcg,idtl,mtr,opt1,opt1v,otherprop
+# 1982 survivor and 1979 joint with one age exemption. AGI is
+# 5400 or 7400, less 2000 or 4000. The $60 gain deduction cannot
+# reach $20000. Maine: 3400 - 3900 < 0 instead of 1% of 1300.
+1,1982,20,5,35,0,1,5,5360,0,2400,3900,100,2,85,0,0,0
+2,1979,20,2,66,64,1,5,6360,1000,2400,3900,100,2,85,0,0,0
+# Form 4625: AGI 2900, extra deductions capped at .4 x 2900.
+# 8840 + 1160 = 10000. Maine: 2900 - 1000 - 3200 < 0.
+3,1977,20,1,35,0,0,0,2900,0,0,3200,17680,2,85,0,0,-8840
+# Form 6251: 3195 - 1000 - 3500 + 19722 + (3500 - 1917)
+# = 20000. Maine: 3195 - 1000 - 3500 < 0. With 40000 of
+# gains AMTI exceeds the limit. Keep 1% of 495 plus Maine AMT.
+4,1980,20,1,35,0,0,0,3195,0,0,3500,32870,2,85,88,1,-13148
+5,1980,20,1,35,0,0,0,3195,0,0,3500,40000,2,85,0,0,-16000
+# Omitting the $100 gain leaves AGI 3200.
+# Maine: 3200 - 1000 - 3500 < 0 when option 49 omits the gain.
+6,1982,20,1,35,0,0,0,3200,0,0,3500,100,2,85,49,70,0

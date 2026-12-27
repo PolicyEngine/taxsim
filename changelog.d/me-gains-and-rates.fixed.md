@@ -1,0 +1,1 @@
+Maine, 1977–86: Small long-term gains could cost filers with no regular federal tax up to $13 in Maine tax through 1982. Allow itemizing below the minimum tax threshold and correct marginal rates in either direction when a cent changes a family’s deduction election.

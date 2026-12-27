@@ -346,9 +346,12 @@ c In the other years, with rent, up to the income that is surely
 c Part B: not otherprop, which can hold dividends, nor interest.
       sure=-1d99
 c In 1996-98 dividends had a rate of 12 percent, so a return with
-c positive otherprop keeps the narrower limit.
+c positive otherprop keeps the narrower limit. So does one with
+c interest. TAXSIM taxes it as another state's bank's, and with one
+c in Massachusetts a loss couldn't cancel it.
       if(in(law,1996,1998)) then
-         if(maroom(portprop(d,law).le.0d0)) sure=binc
+         if(maroom(portprop(d,law).le.0d0.and.d(14).le.0d0))
+     &      sure=binc
       endif
       if(law.ge.2021)
      &   sure=surema(d,binc,bnkintded,bded+rnt,exemp,law,

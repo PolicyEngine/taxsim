@@ -12,6 +12,7 @@
       common/data51/d51
       common/msoption/saved49
       common/idearly/earlyitems
+      common/scgapc/scgap
       logical specitem,preferstd,in
       common/mtrstep/fdiff,mtr
       common/idround/resid(0:4,0:1)
@@ -65,6 +66,9 @@ c try compulsory itemize
          citm=c
          stitm=st
          taxitm=citm(1)+citm(74)
+c South Carolina's printed tax, option 88: see scgap in 41sc.for.
+         if(int(abs(d(6))).eq.41.and.in(lawst,2009,2019).and.
+     &      int(extnd(88)).gt.0) taxitm=taxitm+scgap
 c Try the federal standard deduction.
          call standardtrial
          cstd=c

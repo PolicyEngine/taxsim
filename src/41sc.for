@@ -101,7 +101,8 @@ c xmp and earmax need updating for 2024
      & xmp(2018:last), child6(2003:2022)                                                           
       dimension pnsion(1977:last),pns65(1993:last),char(1977:1984)              
       double precision irales,keoles                                            
-      logical roundsc,overcent,scform
+      logical roundsc,overcent,scform,sclose
+      common/scgapc/scgap
       integer sep                               
 c Worksheet for South Carolina Dependent Exemption                                
       data xmp /4110.d0,4190.d0,4260.d0,4300.d0,4430.d0,
@@ -443,6 +444,8 @@ c cents by default would spoil the marginal rate.
 c Use the corrected schedules in cents, or whole dollars on
 c the form. Round straight from income without the dividend.
         scform=.false.
+        sclose=.false.
+        scgap=0d0
         if(in(law,2009,2019).and.law.ne.2014) then
            if(c(26).eq.0d0) roundsc=.true.
            scform=int(extnd(88)).gt.0
@@ -451,7 +454,10 @@ c deduction. Otherwise a table step can cycle with that deduction.
 c With option 49 at 50 no state tax is deducted, so nothing cycles.
            if(c(26).gt.0d0.and.tx.eq.0d0.and.c(24).lt.c(177)
      &        .and.int(extnd(49)).ne.50
-     &        .and.int(extnd(51)).ne.2) scform=.false.
+     &        .and.int(extnd(51)).ne.2) then
+              sclose=scform
+              scform=.false.
+           endif
            if(scform) roundsc=.true.
         endif
         if(roundsc) then
@@ -498,6 +504,20 @@ c Report the bracket of the income itself, not of the midpoint.
               if(taxinc.ge.100000d0)
      &           statax=.07d0*taxinc-scsub(law)
               statax=wdollar(statax,d)
+           elseif(sclose) then
+c The other trial has the printed tax. scgap is what it would add
+c to this one: tcalc.for counts it when it compares the two.
+              whole=wdollar(max(0d0,taxinc-(c(2)-cleanfagi(d,c))),d)
+              if(whole.lt.100000d0) then
+                 width=50d0
+                 if(whole.ge.7000d0) width=100d0
+                 amount=(aint(whole/width)+.5d0)*width
+                 call look(tab0721(1,1,law),amount,6,n,printed,
+     &                     1.d0,0.d0,unused,d)
+              else
+                 printed=.07d0*whole-scsub(law)
+              endif
+              scgap=wdollar(printed,d)-statax
            endif
         else if(law.ge.2022) then                                               
            call tminus(tab22(1,1,law),3,taxinc,statax,rt)

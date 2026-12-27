@@ -1,0 +1,1 @@
+Louisiana (1987–2000, 2009–21 and 2025), New York (1987–2000 and 2003–25) and North Carolina (1989–2000 and 2003–15) counted an extra tenth of a cent in taxable income, which could raise state rates or lower itemizers’ federal tax by a cent.

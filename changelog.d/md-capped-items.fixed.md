@@ -1,0 +1,1 @@
+Maryland tax falls for 1977–86 federal standard filers whose items up to the zero bracket amount beat the state standard deduction and for 1982–86 claimed filers denied the first $10,000 of tax preferences. Tax can rise when state income tax alone pushed federal items over the limit and Maryland counted part of that tax.

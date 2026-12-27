@@ -1,0 +1,8 @@
+taxsimid,year,state,mstat,page,sage,pwages,swages,proptax,mtr,idtl,opt1,opt1v
+# Arkansas law of 1993 with an earlier federal year that takes the standard deduction. Each column has 10000 - 1050 = 8950:
+# 105 + 3.5% x 2950 = 208.25, twice, less 40 = 376.50. 4: a separate return under the law of 1994: 105.97.
+1,1976,4,2,40,40,10000,10000,2100,85,2,79,17
+2,1977,4,2,40,40,10000,10000,2100,85,2,79,16
+3,1993,4,2,40,40,10000,10000,2100,85,2,0,0
+4,1976,4,6,40,0,7599,0,1000,85,2,79,18
+5,1970,4,2,40,40,10000,10000,2100,85,2,79,23

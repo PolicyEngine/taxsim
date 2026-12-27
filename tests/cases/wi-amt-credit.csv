@@ -59,3 +59,8 @@ taxsimid,year,state,mstat,page,sage,depx,age1,age2,pwages,mortgage,idtl,opt1,opt
 # 29: no entry says how much state tax was withheld. With 28387.70, the tax with the full credit, the minimum tax isn't owed. With the higher
 # withholding of an employer, whose table knows no such credit, it is: 109954 + 28387.70 = 138341.70. Otherwise 138540.07.
 29,2016,50,1,40,0,0,0,0,446000,40000,2,0,0
+# After row 29: option 91 with two passes. The passes with the full credit end without minimum tax here, so the reduced credit stays:
+# federal 105813.57 with 80.14 of minimum tax, and a rate of 28%. The next rows are 105738.27 and a cent less, also at 28%.
+30,2013,50,1,40,0,0,0,0,430727.04,40000,2,91,2
+31,2013,50,1,40,0,0,0,0,430458.06,40000,2,91,2
+32,2013,50,1,40,0,0,0,0,430458.04,40000,2,91,2

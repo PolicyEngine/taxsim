@@ -1583,7 +1583,7 @@ c return without the cent of the marginal run.
       logical function aidends(d,total,tabend)
       implicit none
       double precision d(255),total,tabend,fdiff,step,wages,x,room,own
-      double precision stflate,busi
+      double precision stflate,busi,armill
       integer mtr,i,item(18)
       common/mtrstep/fdiff,mtr
       data item/12,14,17,20,21,41,68,70,72,79,82,91,
@@ -1591,25 +1591,29 @@ c return without the cent of the marginal run.
       aidends=.false.
       if(d(41).le.0d0) return
       step=fdiff/stflate(d)
-      own=total+d(41)
+      own=total+dnint(1d2*d(41))/1d2
       room=0d0
       busi=0d0
       wages=d(85)+d(86)
-      if(mtr.eq.11.or.mtr.eq.85.or.mtr.eq.86) then
+c An item of exactly 0 has no cent of mtr: option 49 took it out.
+      if((mtr.eq.11.and.wages.ne.0d0).or.(mtr.eq.85.and.
+     &   d(85).ne.0d0).or.(mtr.eq.86.and.d(86).ne.0d0)) then
          wages=wages-step
          own=own-step
       endif
-c Entries can have fractions of a cent. The total is in cents.
-      if(abs(wages-anint(wages)).gt..004d0) room=.5d0
+c Entries can have fractions of a cent, and several of them can add
+c up to a cent. So any entry that isn't in whole dollars gives room.
+      if(abs(wages-anint(wages)).gt.1d-6) room=.5d0
       do i=1,18
          x=d(item(i))
-         if(item(i).eq.mtr) then
+         if(item(i).eq.12) x=x-armill(d)
+         if(item(i).eq.mtr.and.x.ne.0d0) then
             x=x-step
 c A loss of over 3000 on sales isn't in the total.
             if(.not.((mtr.eq.68.or.mtr.eq.70).and.
      &         d(68)+d(70).le.-3000d0)) own=own-step
          endif
-         if(abs(x-anint(x)).gt..004d0) room=room+.5d0
+         if(abs(x-anint(x)).gt.1d-6) room=room+.5d0
          if(item(i).eq.17.or.(item(i).ge.211.and.item(i).ne.213.and.
      &      item(i).ne.216)) busi=busi+abs(x)
       enddo

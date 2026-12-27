@@ -1,0 +1,8 @@
+taxsimid,year,state,mstat,page,pwages,pensions,gssi,mtr,idtl,opt1,opt1v
+# In whole dollars federal income is 74,999, below the limit of 75,000, and stays so with one cent more. The cents of the taxable
+# benefits pass half a dollar there. The full exemption stays: (200 + 4.5% of 3,000) x 85% = 284.75, and the rate is 0.
+1,2024,7,1,70,28000,15623.4,43992,20,2,0,0
+2,2025,7,1,70,28000,15623.4,43992,20,2,0,0
+# Row 3 has that cent. TAXSIM takes the higher federal income of the two then, as before.
+3,2024,7,1,70,28000,15623.41,43992,20,2,0,0
+4,2024,7,1,70,28000,15623.4,43992,20,2,88,1

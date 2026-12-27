@@ -256,8 +256,12 @@ c marginal pass adds to it what the base run rounded.
       if(.not.ispuf) hynew=hynew-.001d0/stflate(raw)
       if(fdiff.eq.0d0) hyup=wcent(hynew,raw)-hynew
 c Bands and limits go by the cents of the pass itself, and with
-c option 88 by whole dollars from there: a form has no parts of cents.
+c option 88 by whole dollars. A form rounds the deduction to cents
+c first. If rounding once and rounding after cents give two dollars,
+c the band stays the one of the older income.
       hycent=wcent(hynew,raw)
+      hyold=hy
+      if(law.ge.2015) hyold=hyold-armill(raw)
       if(law.ge.1983.and..not.keephy) hy=hynew+hyup
 c The dividend can change both income and deductible federal
 c tax. Use the same clean return for both spouses and credits.
@@ -773,18 +777,21 @@ c Form 2/2EC uses tax billed on the homestead or rent equivalent.
       if(d(9).gt.0.or.max(d(205),d(206)).ge.62) then                                                     
         if(law.ge.1981.and.law.lt.1983) then                                    
 c Laws of Montana 1981, ch. 584, secs. 1(5), 6(3) and 6(4).
-           hy81=hynew+hyup
-           if(sep.eq.2) hy81=d(11)+d(12)+raw(14)+d(19)+raw(20)+d(23)
+           hyold=d(11)+d(12)+raw(14)+d(19)+raw(20)+d(23)
      &         +d(41)+raw(82)
      &         +max(0d0,d(17)-d(216))+max(0d0,d(216))
      &         +max(0d0,d(211))+max(0d0,d(212))
      &         +max(0d0,d(214))+max(0d0,d(215))
      &         +max(0d0,d(213))+max(0d0,d(79))+max(0d0,d(21))
      &         +max(0d0,d(68)+d(70))
+           hy81=hynew+hyup
+           if(sep.eq.2) hy81=hyold
 c Option 88 picks the band by whole dollars, as from 1983.
            hyform=hy81
-           if(int(extnd(88)).gt.0.and.sep.ne.2)
-     &        hyform=wdollar(hycent,d)
+           if(int(extnd(88)).gt.0.and.sep.ne.2) then
+              hyform=wdollar(hycent,d)
+              if(abs(wdollar(hynew,d)-hyform).gt.1d-6) hyform=hyold
+           endif
            prc1=tablki(tab81,12,hyform,d)
            pcred=min(max(ptax-hy81*prc1,0d0),150d0)
         elseif(law.ge.1983) then                                                
@@ -793,7 +800,11 @@ c choose a band. The credit itself keeps the cents.
 c Only the smooth table uses the historical interpolation knots.
            if(keephy) hycent=wcent(hy,d)
            hyform=hycent
-           if(int(extnd(88)).gt.0) hyform=wdollar(hycent,d)
+           if(int(extnd(88)).gt.0) then
+              hyform=wdollar(hycent,d)
+              if(.not.keephy.and.abs(wdollar(hynew,d)-hyform).gt.1d-6)
+     &           hyform=wdollar(hyold,d)
+           endif
 c Half of retirement benefits, if more, comes off from 1989 (HB 280
 c of 1989) through 1996. HB 591 of 1997 made it a flat $6,300.
            disregard=pmax(law)
@@ -1108,6 +1119,8 @@ c (MCA 15-30-2337(9)). The schedule has no line for them.
       if(iyr.eq.2020) hyadj=hyadj+c(235)
 c A separate return doesn't show the other spouse's income, which
 c counts too. It keeps the income it had.
+      hyold=hy
+      if(.not.ispuf) hyold=hy-.001d0/stflate(d)
       if(xnonpr(d).ge.0d0.and.d(2).ne.3d0.and.d(2).ne.6d0)
      &   hy=hhmont(d,law)-hyadj
       rent=d(160)
@@ -1119,8 +1132,12 @@ c of federal income only, so eicdiv() doesn't tell if it is here.
 c The marginal pass adds to it what the base run rounded.
       if(fdiff.eq.0d0) hyup24=wcent(hyc,d)-hyc
       hyform=wcent(hyc,d)
-c Only the form rounds income before selecting the bands.
-      if(int(extnd(88)).gt.0) hyform=wdollar(hyform,d)
+c Only the form rounds income before selecting the bands. If the
+c cents and the exact amount give two dollars, keep the older band.
+      if(int(extnd(88)).gt.0) then
+         hyform=wdollar(hyform,d)
+         if(abs(wdollar(hyc,d)-hyform).gt.1d-6) hyform=wdollar(hyold,d)
+      endif
       pcred=0d0
       if(isold.and.hyform.lt.45000d0) then
          hirate=tablk(hirt,12,hyform-12600d0,d)

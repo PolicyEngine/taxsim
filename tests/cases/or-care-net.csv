@@ -76,3 +76,7 @@ taxsimid,year,state,mstat,page,sage,pwages,swages,psemp,ssemp,pbusinc,pprofinc,s
 45,2024,38,1,35,0,24528.20,0,0,0,0,0,0,0,12000,1,4,0,2,49,14,0,0,0,0,0,14,0,0
 46,2024,38,1,35,0,24528.20,0,0,0,0,0,0,0,12000,1,4,0,2,49,14,0,0,0,.01,0,14,0,0
 47,2024,38,1,35,0,10000,0,0,0,0,0,0,0,12000,1,4,0,2,0,0,-9999.51,0,0,0,0,0,0,0
+# 48-49: a couple with 26000 and 24000 of profit and 24000 of care. Most have no month as a student or with a disability: 22304.45 x 53% = 11821.36.
+# With four such months for the lower earner the credit is 12720, and the entries are the same. 49: the two profits change places.
+48,2024,38,2,35,36,0,0,0,0,26000,0,0,24000,24000,2,4,9,2,0,0,0,0,0,0,0,0,0,0
+49,2024,38,2,35,36,0,0,0,0,24000,0,0,26000,24000,2,4,9,2,0,0,0,0,0,0,0,0,0,0

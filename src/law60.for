@@ -1102,7 +1102,8 @@ c 1991 and the couples of arkeep. A marginal step doesn't count.
       implicit double precision (A-H,O-Z)
       dimension d(255)
       common/mtrstep/fdiff,mtr
-      gain=d(70)-merge(fdiff,0d0,mtr.eq.70)
+      gain=min(d(70),d(68)+d(70))
+     &   -merge(fdiff,0d0,mtr.eq.70.or.mtr.eq.68)
       p=d(20)+d(72)-merge(fdiff,0d0,mtr.eq.20.or.mtr.eq.72)
       aritem3=law.ge.1987.and.law.le.1997
      &   .and.(law.ge.1991.or.gain.le.1d-9)

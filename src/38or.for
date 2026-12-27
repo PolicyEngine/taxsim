@@ -691,7 +691,7 @@ c Include the upper end of each band in the strict itablt lookup.
      &      agip=max(agip,.001d0)
          if(agip.gt.0d0) then
 c Form 2441 lines 4-5: earnings less half of the tax on them.
-            call orhalf(d,c,halfh,halfs)
+            call orhalf(d,c,agi,halfh,halfs)
             expens = min(d(64),12000.0d0*ncccr)
             earnh = d(85)+d(211)+d(212)+d(17)-d(216)-halfh
             if(mst.eq.2) then
@@ -797,17 +797,23 @@ c after it has chosen the deductions.
       return                                                                    
       end                                                                       
 
-      subroutine orhalf(d,c,halfh,halfs)
+      subroutine orhalf(d,c,agi,halfh,halfs)
 c The part of each spouse's self-employment tax that federal law
 c deducts. It goes by the federal year, which option 79 can set
 c apart from Oregon's: nothing before 1990, more in 2011 and 2012.
+c An income of a few cents is zero in whole dollars. The forms give
+c no credit then, but TAXSIM keeps the first band. Such a return keeps
+c whole earnings too. A marginal run follows the return itself.
       implicit double precision(a-h,o-z)
       logical orkeep
+      logical, save :: tiny=.false.
       dimension d(255),c(255)
+      common/mtrstep/fdiff,mtr
+      if(fdiff.eq.0d0) tiny=wdollar(max(agi,cleanfagi(d,c)),d).le.0d0
       halfh=0d0
       halfs=0d0
       if(d(101).lt.1990d0) return
-      if(orkeep(d)) return
+      if(tiny.or.orkeep(d)) return
       halfh=.5d0*c(209)
       halfs=.5d0*c(210)
       if(d(101).eq.2011d0.or.d(101).eq.2012d0) then
@@ -1193,7 +1199,7 @@ c An income under half a dollar stays in the first band.
          endif
          if(agip.gt.0d0) then
 c Form 2441 lines 4-5: earnings less half of the tax on them.
-            call orhalf(d,c,halfh,halfs)
+            call orhalf(d,c,agi,halfh,halfs)
             expens = min(d(64),12000.0d0*ncccr)
             earnh = d(85)+d(211)+d(212)+d(17)-d(216)-halfh
             if(mst.eq.2) then

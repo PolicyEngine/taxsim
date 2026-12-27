@@ -680,10 +680,12 @@ c v38: dependent care credit plus the Working Family credit
 c The printed bands are in whole dollars.
 c An income under half a dollar stays in the first band.
          cents=wcent(agip,d)
-         if(orkeep(d).and.int(extnd(88)).ne.1) then
-            agip=cents
+         if(.not.orkeep(d)) then
+            agip=wdollar(agip+orcents(d,c,agip),d)
+         elseif(int(extnd(88)).eq.1) then
+            agip=wdollar(agip,d)
          else
-            agip=wdollar(agip+orcents(d,agip),d)
+            agip=cents
          endif
 c Include the upper end of each band in the strict itablt lookup.
          agip=agip-0.003d0
@@ -856,13 +858,13 @@ c larger share, so that credit stays as it was until age1 is there.
 
 c The cents that option 49 leaves out of federal income where orkeep
 c is false: up to half a cent of the item and what mtr adds to it.
-c The care credit's band counts them. The first cents of Social
-c Security, and of unemployment pay in 2020, aren't income. base is
-c the federal income without the item. Gains count as far as the
-c limit on capital losses lets them.
-      double precision function orcents(d,base)
+c The care credit's band counts them, and what they add to taxable
+c Social Security. The first cents of unemployment pay in 2020 aren't
+c income. base is the federal income without the item. Gains count
+c as far as the limit on capital losses lets them.
+      double precision function orcents(d,c,base)
       implicit double precision(a-h,o-z)
-      dimension d(255)
+      dimension d(255),c(255)
       common /psubr/ dummy(13),extnd(0:100)
       orcents=0d0
       i=int(extnd(49))
@@ -873,21 +875,31 @@ c limit on capital losses lets them.
       if(i.eq.12) orcents=max(0d0,d(i)-.001d0/stflate(d))
       if(i.eq.68.or.i.eq.70) orcents=max(-3000d0,d(68)+d(70))
      &   -max(-3000d0,d(68)+d(70)-d(i))
-      if(i.eq.91) then
-c Publication 915: half of what is over one income, up to half of
-c the benefits, and from 1994 85% of what is over another.
-         iyr=int(d(101))
-         flate=stflate(d)
-         j=jstat(int(d(2)))
-         gap=filing(j,9000.,12000.,9000.,0.)/flate
-         over=max(0d0,base+.5d0*d(i)
-     &      -filing(j,25000.,32000.,25000.,0.)/flate)
-         if(iyr.le.1993) gap=max(gap,over)
-         orcents=.5d0*min(over,gap,max(0d0,d(i)))
-         orcents=min(.85d0*max(0d0,d(i)),orcents
-     &      +.85d0*max(0d0,over-gap))
-         if(iyr.le.1983) orcents=0d0
-      endif
+      if(i.eq.91) orcents=0d0
+      if(d(91).le.0d0) return
+      other=base-c(79)
+      if(int(d(101)).eq.2020) other=other+d(82)-c(78)
+      held=c(79)
+      if(i.ne.91) held=orbenefit(d,other)
+      orcents=orcents+orbenefit(d,other+orcents)-held
+      end
+
+c Publication 915: taxable Social Security is half of what is over
+c one income, up to half of the benefits, and from 1994 85% of what
+c is over another.
+      double precision function orbenefit(d,other)
+      implicit double precision(a-h,o-z)
+      dimension d(255)
+      iyr=int(d(101))
+      flate=stflate(d)
+      j=jstat(int(d(2)))
+      gap=filing(j,9000.,12000.,9000.,0.)/flate
+      over=max(0d0,other+.5d0*d(91)
+     &   -filing(j,25000.,32000.,25000.,0.)/flate)
+      if(iyr.le.1993) gap=max(gap,over)
+      orbenefit=min(.85d0*d(91),.5d0*min(over,gap,d(91))
+     &   +.85d0*max(0d0,over-gap))
+      if(iyr.le.1983) orbenefit=0d0
       end
 
 c ORS 316.085(5). From 2013 only federal AGI above the limit
@@ -1230,7 +1242,7 @@ c The care bands are in whole dollars and include their upper ends.
          else
 c An income under half a dollar stays in the first band.
             cents=wcent(agip,d)
-            agip=wdollar(agip+orcents(d,agip),d)-.003d0
+            agip=wdollar(agip+orcents(d,c,agip),d)-.003d0
             if(cents.gt.0d0) agip=max(agip,.001d0)
          endif
          if(agip.gt.0d0) then

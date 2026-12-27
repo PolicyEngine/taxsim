@@ -26,6 +26,7 @@ c nlaw has refreshed c even when no state calculation runs.
 
 c A probe can enter a trial skipped by this return's base pass.
       if(fdiff.eq.0d0) resid=0d0
+      sadded=0d0
       i51=int(extnd(51))
       d51=d(51)
 c Use the same qualifying return for both itemization trials.
@@ -65,6 +66,7 @@ c try compulsory itemize
          call tcalc2(ds,lawyr,paid)
          citm=c
          stitm=st
+         saditm=sadded
          taxitm=citm(1)+citm(74)
 c Try the federal standard deduction.
          call standardtrial
@@ -92,6 +94,8 @@ c itself ended up itemizing on a later pass with fewer expenses (#472).
          else
            c=citm
            st=stitm
+c The standard trial had no property taxes under the limit.
+           sadded=saditm
          endif
       endif
 

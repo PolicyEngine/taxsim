@@ -776,7 +776,7 @@ c added is what D.C. adds to federal income.
       double precision elc(3),limit,d(255),c(255)
       double precision deduc,fullit,added,factor,divoff,xndxa
       double precision wdollar,cleanfagi,fagi,ss,agi,used,low,basic,own
-      double precision start,taxinc
+      double precision start,taxinc,age
       integer mstsurv
 c Option 49, PUF, or <=1986/2001-02 federal law already stripped .001.
       factor=1d0
@@ -827,7 +827,12 @@ c deductions of 2025 again.
          if(int(d(2)).eq.4.or.int(d(2)).eq.7) basic=22500d0
          if(int(d(2)).eq.2.or.mstsurv(int(d(2))).eq.5) basic=30000d0
          if(fullit.le.0d0.and.deduc.ge.basic) then
-            used=deduc-basic+basic/factor
+c The addition for age or blindness is $1,650, or $2,050 for
+c unmarried people (Rev. Proc. 2025-32), $50 more than for 2025.
+            age=1600d0
+            if(basic.eq.22500d0.or.(basic.eq.15000d0.and.
+     &         int(d(3)).ne.2)) age=2000d0
+            used=basic/factor+(deduc-basic)*(age+50d0)/(age*factor)
             own=used
          endif
       endif

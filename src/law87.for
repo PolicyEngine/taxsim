@@ -14,6 +14,8 @@ c
       parameter(last=2024)
       logical amt0102,pepsteps,careprobe,overcent,odleft
       logical idyears
+      common/fedctc/ctcred
+      save /fedctc/
       common/idworksheet/depearn,idyears
       common/amtsepa/amtadd
       common/alodc/odused
@@ -31,6 +33,7 @@ c
       common /alm/ almsp,almr1,almr2                                            
 c Real property taxes paid before the itemized inputs are cleared.
       common/data51/d51
+      common/saltsales/sadded
       common/comexe/isexe,agevars,depvars,ispuf
       common /newshr/                                                           
      &tax,agi,zbr,divall,fullcg,  capgn,capded,schede,coeff,retlim,             
@@ -575,6 +578,8 @@ c         sttax = min(saltlim/sepret,d(51)+d(50)+d(54))
          salt=sttax 
          stxlim= saltlim/sepret
          sttaxr=max(0.d0,sttax-stxlim)
+         sadded=0d0
+         if(d52.gt.d(50)) sadded=d52
          if(extnd(8).gt.0) then 
             saltcap=extnd( 8)
             saltpob=extnd( 9)
@@ -585,6 +590,8 @@ c         sttax = min(saltlim/sepret,d(51)+d(50)+d(54))
             stxlim=stxcap/sepret
          endif 
          if(extnd(8).eq.-1) stxlim=0
+c Sales tax that the limit leaves after the property taxes.
+         sadded=min(sadded,max(0d0,stxlim-d(51)-d(54)))
          sttax=min(stxlim,sttax)
          deduc1 = sttax+d(56)+char+busint+d(66)
       endif

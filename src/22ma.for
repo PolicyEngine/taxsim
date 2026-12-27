@@ -247,10 +247,12 @@ c Its own rule for 2020 and 2021 is below.
         if(in(law,2020,2021).and.d(82).gt.0) then         
 c MA St. 2021 c. 9: up to $10,200 per recipient at or below
 c twice the poverty guideline. povertf counts additional people.
+c The worksheet for 2021 has the limits of 2020 too ($25,520 for
+c one person): 2021 Form 1 instructions, Schedule Y, line 9c.
            nsize = 1                                                            
            if(mst.eq.2) nsize = 2                                               
            nsize = nsize + int(d(8))                                         
-           ulevel = 2*povertf(law,nsize-1)
+           ulevel = 2*povertf(2020,nsize-1)
            hyun = c(2)+d(91)-c(79)+d(82)-c(78)
 c Omit the artificial dividend and compare income in whole cents.
            if(.not.ispuf) hyun=hyun-.001d0

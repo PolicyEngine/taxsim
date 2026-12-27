@@ -21,6 +21,7 @@
       dimension aif92(1992:2016),pcr(1987:2022),pcrcg(1999:last)                
       integer sep
       logical spec65,giveup,widow,older,nonp,early,keep,arkeep
+      double precision lossh,lossw,lossb
       dimension pay(2),tot(2)
       logical isexe,agevars,depvars,ispuf
       common/comexe/isexe,agevars,depvars,ispuf
@@ -270,6 +271,8 @@ c the older calculation of 1987-97 throughout (see arkeep).
 c These years take the lowest lawful tax (see below).
       early=in(law,1987,1997).and..not.keep
       back=0d0
+      lossh=0d0
+      lossw=0d0
       ided = int(d(4))                                                       
 c A rejected federal request must not force the itemizer rate
 c table when Arkansas actually uses its standard deduction.
@@ -387,7 +390,10 @@ c married person's separate return, "in lieu of itemizing". Act 328
 c of 1997 replaced it in 1998. A couple on one joint return has one.
 c Gross income is before the adjustments that agi takes. A negative
 c nonprop holds adjustments too, such as IRA contributions (README).
-          back=d(26)+d(124)+d(62)+c(14)+max(0d0,-d(21))
+c A loss is a deduction too, as in argross.
+          call arloss(d,c,capgn,lossh,lossw,lossb)
+          back=d(26)+d(124)+d(62)+c(14)+max(0d0,-d(21))+lossb
+          back=back+lossh+lossw
           stded=twn(.1d0*(agi+back),0d0,1000d0/sep)
       else if (keep) then
           stded=twn(.1d0*agi,0d0,2000d0*m/sep)
@@ -493,8 +499,9 @@ c income. The table comes later.
           th=0d0
           tw=0d0
           if(mst.eq.2.and.agi.gt.0) then
-            dedh=twn(.1d0*(agih+.5d0*back),0d0,500d0)
-            dedw=twn(.1d0*(agiw+.5d0*back),0d0,500d0)
+            both=.5d0*(back-lossh-lossw)
+            dedh=twn(.1d0*(agih+both+lossh),0d0,500d0)
+            dedw=twn(.1d0*(agiw+both+lossw),0d0,500d0)
             if(k.eq.2) then
               frac=twn(agih/agi,0d0,1d0)
               if(mrh.eq.1) frac=anint(100d0*frac)/100d0

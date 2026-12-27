@@ -222,6 +222,38 @@ c Gains, then Schedule E. Option 86 supplies all of Schedule E.
       argross=gross
       end
 
+c What losses take off Arkansas adjusted income in 1987-97: each
+c spouse's own, and those that the input gives for both. TAXSIM has
+c only net amounts, as in argross. Schedule E and capital losses
+c count as far as c(8) and capgn hold them.
+      subroutine arloss(d,c,capgn,own,spouse,both)
+      implicit double precision(a-h,o-z)
+      common /psubr/ dummy(13),extnd(0:100)
+      common/xcom/x(55)
+      logical isexe,agevars,depvars,ispuf
+      common/comexe/isexe,agevars,depvars,ispuf
+      dimension d(255),c(255)
+      integer list(7)
+      data list/73,74,75,76,77,78,79/
+      own=max(0d0,-d(85))+max(0d0,d(216)-d(17))
+     &   +max(0d0,-d(211))+max(0d0,-d(212))
+      spouse=max(0d0,-d(86))+max(0d0,-d(216))
+      if(d(2).eq.2d0) spouse=spouse
+     &   +max(0d0,-d(214))+max(0d0,-d(215))
+      both=sum(max(0d0,-d([14,19,20,23,24,72])))
+      if(min(d(68),d(70)).lt.0d0) both=both
+     &   +max(0d0,max(0d0,d(68))+max(0d0,d(70))-capgn)
+c artax has cleared S corporation income, which c(8) holds.
+      scorp=0d0
+      if(isexe.and.int(extnd(49)).ne.213) scorp=x(28)/stflate(d)
+      gains=max(0d0,scorp)+sum(max(0d0,d(list)))
+      if(extnd(86).gt.0d0) then
+         both=both+max(0d0,-c(8))
+      elseif(min(scorp,minval(d(list))).lt.0d0) then
+         both=both+max(0d0,gains-c(8))
+      endif
+      end
+
       subroutine artrial(d,c,statax,law,spec65,giveup,lone)
       implicit double precision(a-h,o-z)
       dimension d(255),c(255),cc(255)

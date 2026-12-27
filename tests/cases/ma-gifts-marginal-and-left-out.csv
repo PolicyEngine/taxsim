@@ -1,13 +1,9 @@
 taxsimid,year,state,mstat,page,sage,pwages,swages,pui,sui,pensions,intrec,nonprop,otherprop,charcash,mtr,idtl,opt1,opt1v,opt2,opt2v
-# Option 49 leaves a gift out of the federal return only: 5% of 124,000 - 4,000 - 8,800 - 60,000. Then unemployment pay left out
-# too: Massachusetts income lacks it, so the gift counts only above it, and the tax stays 3,430, which the whole return owes as well.
-1,2020,22,2,35,36,60000,40000,12000,12000,0,0,0,0,60000,85,2,49,58,79,4
+# Option 49 leaves out unemployment pay: Massachusetts income lacks it too, so the gift counts only above it, and the tax stays
+# 3,430, which the whole return owes as well. 4: it leaves a gift out of the federal return only.
 2,2024,22,1,35,0,75000,0,12000,0,0,0,0,0,12000,85,2,49,82,0,0
 3,2024,22,1,35,0,75000,0,0,0,0,0,0,12000,12000,85,2,49,79,0,0
 4,2024,22,1,35,0,75000,0,0,0,0,0,0,0,12000,85,2,49,58,0,0
-# nonprop is alimony (right: 3,940) or an IRA contribution (4,450). The federal year 2020 leaves 10,200 of the pay out. The nearest
-# reading to that income is 3,940.
-5,2020,22,2,35,36,60000,40000,12000,0,0,0,-10200,0,10200,85,2,79,4,0,0
 # Marginal rates. The amounts held back for what the columns may be don't move with the cent. 6: 2% if alimony, -3% if an IRA. 7: 5%
 # if alimony. 8: interest under $100, 0% in a Massachusetts bank. 9 and 10: the next dollar of pension, 5% with such a bank or rent.
 6,2024,22,1,35,0,75000,0,0,0,0,0,-5000,0,45000,21,2,0,0,0,0
@@ -25,10 +21,7 @@ taxsimid,year,state,mstat,page,sage,pwages,swages,pui,sui,pensions,intrec,nonpro
 # 15: the limit of 60% counts the 17,067 of pay that option 49 leaves out, so all of the gift is allowed.
 15,2023,22,1,35,0,0,0,17067,0,51028,0,0,0,40381,85,2,49,82,0,0
 # 16: option 49 leaves out property income that can be dividends. The gift takes at most the pay of 38,288 less 2,000 then, and 55,057
-# is missing, so nothing counts. 17: pay left out by the federal year 2020, and a cent of it: the gift can cover it, 0%.
+# is missing, so nothing counts.
 16,2023,22,1,35,0,38288,0,0,0,0,0,0,55057,69026,79,2,49,79,0,0
-17,2020,22,1,35,0,0,0,0,0,12360,0,0,52448,62473,82,2,79,4,0,0
-# 18: 12,823 of gifts, 10,200 of pay that the federal year left out, and 3,128 that can be alimony or an IRA. The result between the
-# two is the one without the pay and the gift, with its Limited Income Credit. 19: interest from 0, beside property income left out.
-18,2020,22,2,40,40,0,0,0,13730,22857.49,0,-3128,0,12823,85,2,79,4,0,0
+# 19: interest from 0, beside property income left out.
 19,2023,22,1,40,0,103676,0,0,0,0,0,-4657.26,8454.39,70401,14,2,49,79,0,0

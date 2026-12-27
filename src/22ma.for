@@ -852,9 +852,6 @@ c is then the one without the gift, as before gifts counted.
       logical, save :: open(2)=.false.
       double precision, save :: with(2)=0d0,without(2)=0d0
       common/magiftc/nogift,covers
-      logical split
-      common/magiftp/npick,split
-      dimension d2(255),c2(255)
       common/calc/state(25)
       common/mtrstep/fdiff,mtr
       k=1
@@ -864,24 +861,7 @@ c is then the one without the gift, as before gifts counted.
       if(fdiff.eq.0d0) open(k)=.false.
       dcopy=d
       ccopy=c
-      npick=1
-      split=.false.
       call matax22(d,c,statax,law)
-      if(split) then
-         saved=state
-         d2=dcopy
-         c2=ccopy
-         npick=2
-         call matax22(d2,c2,other,law)
-         npick=1
-         if(other.gt.statax) then
-            statax=other
-            d=d2
-            c=c2
-         else
-            state=saved
-         endif
-      endif
       if(fdiff.eq.0d0) open(k)=covers
       if(.not.open(k).or.(fdiff.ne.0d0.and.mtr.ne.14)) return
       saved=state
@@ -898,20 +878,16 @@ c is then the one without the gift, as before gifts counted.
       end
 
       double precision function giftinc(d,c,sep)
-c Income for the limit on gifts that the federal return lacks: gains
-c or dividends that option 49 leaves out, and before 1987 (option 79)
-c the excluded part of both and the deduction for two earners.
+c Gains or dividends that option 49 leaves out of the federal return.
+c Massachusetts taxes them, so the limit on gifts counts them.
       implicit double precision(a-h,o-z)
       dimension d(255),c(255)
       common /psubr/ dummy(13),extnd(0:100)
-      logical early
       giftinc=0d0
       i=int(extnd(49))
-      early=int(d(101)).lt.1987
-      if(early.or.i.eq.68.or.i.eq.70)
+      if(i.eq.68.or.i.eq.70)
      &   giftinc=max(-3000d0/sep,d(68)+d(70))-c(6)
-      if(early.or.i.eq.12) giftinc=giftinc+max(0d0,d(12)-c(4))
-      if(early) giftinc=giftinc+c(32)
+      if(i.eq.12) giftinc=max(0d0,d(12)-c(4))
       end
 
       subroutine ma62f(law,dependent,statax,rebate)
@@ -951,14 +927,10 @@ c     & xl36,xl37,xl38,xl39,cinc,cinc1,statax,ainc
       common/mtrstep/fdiff,mtr
       logical nogift,covers
       common/magiftc/nogift,covers
-      logical split
-      integer, save :: iside0=1
-      common/magiftp/npick,split
-      double precision, save :: held0=0d0,bank0=0d0,room0=0d0
-      double precision, save :: gift0=0d0,back0=0d0
-      logical gone,still
-      logical, save :: few=.false.
-      logical, save :: mixed=.false.
+      double precision, save :: held0(2)=0d0,bank0(2)=0d0
+      double precision, save :: room0(2)=0d0,gift0(2)=0d0
+      logical gone
+      logical, save :: few(2)=.false.,mixed(2)=.false.
       dimension d(255), c(255), q(255)
       integer s, sep                                                            
       logical in
@@ -1048,11 +1020,7 @@ c income-tax-return/download#page=2
       else
         bnkintded=0
       endif
-c Massachusetts never took the federal exclusions of unemployment
-c pay, which c(78) can hold with option 79 (see matax77).
-      ui=c(78)
-      if(int(extnd(49)).ne.82) ui=d(82)
-      binc = b1inc+b2inc+ui+max(0d0,d(14)-bnkintded)
+      binc = b1inc+b2inc+c(78)+max(0d0,d(14)-bnkintded)
 
 c Deductions part MA Form 1                                                    
 c Amount paid to Soc. Sec , Medicare
@@ -1071,19 +1039,19 @@ c Form 1 line 14. Rent also offsets Schedule E profits in Part B.
       bded=min(bded,c(37)+d(14)+d(20)+d(72)+d(82))+rnt
 c Schedule Y, G.L. c.62 s.3(B)(a)(13). Take current gifts off
 c Part B before exemptions, even on the federal standard trial.
-      if(law.ge.2023) then
+c With option 79 the federal year's rules can hide income that a
+c gift would then come off twice. Such a return stays as it was.
+      if(law.ge.2023.and.int(d(101)).eq.law) then
+         k=1
+         if(d(4).eq.-1d0) k=2
          gift=c(23)
-c Option 79 can pair this return with the gift limits of another
-c federal year. Work them out on income with all unemployment pay
-c and this law year's limit on a business loss.
-         iy=int(d(101))
          prop=portprop(d,law)
          i49=int(extnd(49))
          q=d
          if(i49.gt.0.and.i49.le.255) q(i49)=0d0
          if(i49.eq.79) prop=0d0
          busnet=sum(q(74:79))+q(213)+max(0d0,q(73))
-         if(iy.ge.1987.and.extnd(86).gt.0d0) busnet=q(142)
+         if(extnd(86).gt.0d0) busnet=q(142)
 c mabiz keeps a profit or loss that option 49 leaves out of the
 c federal return, so count it here too.
          busnet=busnet+d(17)+d(211)+d(214)+d(212)+d(215)-prop
@@ -1098,15 +1066,15 @@ c it counts for the limit with its sign.
          if(any(i49.eq.[17,211,212,214,215])) omitb=d(i49)
 c The same goes for a deduction in nonprop.
          if(i49.eq.21) omitb=min(0d0,d(21))
-         if(iy.ne.law.or.omit.gt.0d0.or.omitb.ne.0d0.or.
+         if(omit.gt.0d0.or.omitb.ne.0d0.or.
      &      (i49.ge.58.and.i49.le.60).or.any(i49.eq.[12,68,70])) then
             call stategifts(d,cash,asset)
 c The state counts a gift that option 49 leaves out, too.
             if(i49.eq.58) cash=d(58)
             if(i49.eq.59.or.i49.eq.60) asset=d(59)+d(60)
             omit2=giftinc(d,c,1d0*sep)
-            base=max(0d0,fagimore(d,c,ui-c(78)+excess+omit+omitb+omit2)
-     &         +c(235)-agimill(iy))
+            base=max(0d0,fagimore(d,c,excess+omit+omitb+omit2)
+     &         -agimill(law))
             call giftlimit(base,cash,asset,pc1,pc2)
             gift=cash+asset
          endif
@@ -1133,68 +1101,31 @@ c either. For otherprop, which can be dividends, that comes last.
          gone=(i49.ge.73.and.i49.le.79).or.i49.eq.82.or.i49.eq.213
          if(gone.and.i49.ne.79) held=held+omit
          if(i49.eq.79) bank=bank+omit
-c back: unemployment pay that the federal year left out. If a cent
-c of it could be covered by the gift, the rate stays 0.
-         still=.false.
-         back=ui-c(78)
-         if(fdiff.eq.0d0) back0=back
-         if(mtr.eq.82.and.back.gt.back0+1d-9.and.
-     &      (mixed.or.held0.gt.0d0)) then
-            bded=bded+back-back0
-            back=back0
-            still=.true.
-         endif
          roomb=binc-max(0d0,d(14)-bnkintded)-prop-bded
          if(sep.eq.2) roomb=roomb-exemp
 c A marginal step moves none of these amounts. Another reading of
 c the columns could need the opposite.
          if(fdiff.eq.0d0.and..not.nogift) then
-            gift0=gift
-            held0=held
-            bank0=bank
-            few=d(14).lt.bnkintded
-            room0=roomb
-            mixed=max(0d0,d(14)-bnkintded)+prop.gt.0d0
+            gift0(k)=gift
+            held0(k)=held
+            bank0(k)=bank
+            few(k)=d(14).lt.bnkintded
+            room0(k)=roomb
+            mixed(k)=max(0d0,d(14)-bnkintded)+prop.gt.0d0
             covers=gift.gt.held+max(0d0,binc-bded).and.
      &         d(14).lt.max(bnkintded,.005d0)
          else
-            held=held0
-            bank=bank0
+            held=held0(k)
+            bank=bank0(k)
 c Unless the gift is larger than all of it in every reading.
-            if(mixed.and.gift0-held0.lt.binc-bded) roomb=room0
+            if(mixed(k).and.gift0(k)-held.lt.binc-bded) roomb=room0(k)
 c The first $100 of interest: exempt in a Massachusetts bank only.
 c A gift over the room, if nonprop is alimony: another does nothing.
-            if(still.or.(mtr.eq.14.and.few).or.
-     &         (gone.and.mtr.eq.i49).or.
-     &         (held0.gt.0d0.and.gift0.gt.room0)) gift=gift0
+            if((mtr.eq.14.and.few(k)).or.(gone.and.mtr.eq.i49).or.
+     &         (held.gt.0d0.and.gift0(k).gt.room0(k))) gift=gift0(k)
          endif
          if(nogift) gift=0d0
-c The least and the most that a reading of the columns takes off.
-c With pay in back, take the reading whose income is nearest to the
-c one without the pay and the gift.
-         gleast=max(0d0,min(gift-held,roomb)-bank)
-         gmost=max(gleast,min(gift,binc-bded))
-         iside=1
-         if(back.gt.gleast) iside=2
-         if(back.gt.gleast.and.back.ge.gmost) iside=3
-c A marginal step stays on the return's own side.
-         if(fdiff.eq.0d0.and..not.nogift) iside0=iside
-         if(fdiff.ne.0d0.and..not.nogift) iside=iside0
-         split=iside.eq.2
-         if(split) then
-c Between the readings: as without the pay and the gift, also for
-c the limits of the credits, or the least that a reading allows if
-c that is more. magifts takes the larger tax of the two.
-            if(npick.eq.2) then
-               bded=bded+gmost
-            else
-               binc=binc-back
-            endif
-         elseif(iside.eq.3) then
-            bded=bded+gmost
-         else
-            bded=bded+gleast
-         endif
+         bded=bded+max(0d0,min(gift-held,roomb)-bank)
       endif
 c Income after deductions                                                       
       tbinc1 = max(0.d0,binc - bded)

@@ -19,5 +19,3 @@ taxsimid,year,state,mstat,page,pwages,dividends,stcg,ltcg,charcash,idtl,charprop
 # 11: no Part B income. Only $4,400 exemption offsets $60,000
 # dividends, leaving $55,600 at 5% = $2,780.
 11,2024,22,1,40,0,60000,0,0,10000,2,0,0,0,0
-# 12: 2021 federal election, 2023 state cap. 5% of $33,600.
-12,2021,22,1,40,100000,0,0,0,80000,2,0,0,79,2

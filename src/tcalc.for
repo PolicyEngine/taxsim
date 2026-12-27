@@ -194,7 +194,7 @@ c Massachusetts 830 CMR 62.3.2 allows current gifts. The year is
 c the one that statax uses, which option 21 doesn't change.
          malaw=lawyr+int(extnd(79))
          current=malaw.eq.2001.or.(malaw.ge.2023.and.
-     &      any(d(58:60).ne.0d0))
+     &      int(extnd(79)).eq.0.and.any(d(58:60).ne.0d0))
       case(24)
 c Minnesota M1M allows half of current gifts above $500.
          current=in(lawst,1999,2017)

@@ -62,13 +62,16 @@ c Option 49 can keep the state tax out of Schedule A.
       integer, save :: lastwarn=-1
 c A one-cent wage bump magnifies tax differences by 10,000.
       double precision, parameter :: warntol=1.d-8
+      logical nyboth,nytry
+      common/nychoice/nyboth,nytry
+      double precision nyfed(255),nyst(25),nyded
       logical mncyc,again
       logical mecare,lastitem,mecared,forced
       common/meelect/xfull,xneed,melect,forced
-      common/mtrstep/fdiff,mtr
-      common/meelect0/melect0(2)
       logical fixed,settled,schr,meschedr,isexe,agevars,depvars,ispuf,
      &        waspuf
+      nytry=.false.
+      nyboth=.false.
       d(50)=0.
       if(mode.gt.0) itry=itry+1
       sales=0d0
@@ -83,16 +86,13 @@ c brings Schedule A back. Keep the cheaper side of that cycle.
       mncyc=.not.fixed.and.int(abs(d(6))).eq.24.and.
      &   lawst.ge.1978.and.lawst.le.1984
       if(mncyc) iters=22
-      settled=.false.
+   15 settled=.false.
       mecare=.not.fixed.and.mecared(d,lawyr)
       election=d(4)
       lastitem=.false.
       melect=0
       if(mecare.and.d(4).ge.-1d0) 
      &   call mechoice(d,lawyr,lawst)
-      ktrial=1
-      if(d(4).eq.-1d0) ktrial=2
-      if(fdiff.eq.0d0) melect0(ktrial)=melect
       if(melect.eq.2) d(4)=-2d0
       stdded=-1d30
       twoago=0d0
@@ -127,6 +127,7 @@ c The election belongs to the pass that supplied d(50).
 c A state can call nlaw for its own worksheet. Keep the elected
 c federal deduction and NIIT together across those calls.
           fed=c
+          nyboth=.false.
           call statax(d,lawst,fed)
           if(schr) then
              sttax=fed(74)
@@ -136,6 +137,29 @@ c federal deduction and NIIT together across those calls.
              c(240)=eldallow
           else
              c=fed
+          endif
+c Option 30 deliberately omits state tax. With 91 alone, probe
+c once if state tax could qualify a smaller Schedule A. Keep
+c the requested single pass unless both NY elections exist.
+          if(fixed.and.int(extnd(30)).eq.0) then
+             if(nyboth) then
+                fixed=.false.
+                iters=21
+                goto 15
+             elseif(iters.eq.1.and.abs(d(6)).eq.33.and.
+     &          lawst.ge.1979.and.lawst.le.1981.and.
+     &          (d(2).eq.4.or.d(2).eq.5).and.d(3).ne.2.and.
+     &          c(30).gt.0d0.and.c(30).lt.st(5)) then
+                nyfed=c
+                nyst=st
+                iters=2
+                goto 15
+             elseif(i.eq.2.and.int(extnd(91)).eq.1) then
+                c=nyfed
+                st=nyst
+                d(50)=0d0
+                exit
+             endif
           endif
 c Sales tax is a deduction if greater than state income tax
           if(iters.gt.1) then 
@@ -155,10 +179,6 @@ c them after the last pass.
                 c(208)=0d0
              endif
              sales=c(208)
-c If only the marginal step makes state tax decide, its fraction of
-c a cent would show in the federal rate. The payment is in cents.
-             if(mecare.and.fdiff.ne.0d0.and.melect.eq.1.and.
-     &          melect0(ktrial).eq.2) d(50)=anint(1d2*d(50)+1d-6)/1d2
           endif
         endif
 c Federal tax uses the preceding pass's state deduction. Require an
@@ -195,12 +215,30 @@ c election for the remaining passes.
      &        (i.eq.21.and.c(1)+c(74).le.twoago))) settled=.true.
            if(i.eq.21.and..not.again) exit
         endif
+c Losing federal itemization invalidates the NY itemized pair.
+        if(nytry.and..not.nyboth) exit
         if(settled) exit
         prevfed=c(1)
         prevstate=c(74)
         prevded=d(50)
         prevsales=sales
 10    continue
+      if(nytry) then
+         if(.not.settled.or.c(1)+c(74).ge.nyfed(1)+nyfed(74)) then
+            c=nyfed
+            st=nyst
+            d(50)=nyded
+            settled=.true.
+         endif
+         nytry=.false.
+      elseif(nyboth.and.settled) then
+c Start with the state tax that qualified for Schedule A.
+         nyfed=c
+         nyst=st
+         nyded=d(50)
+         nytry=.true.
+         goto 15
+      endif
       if(mecare) then
          d(4)=election
       endif

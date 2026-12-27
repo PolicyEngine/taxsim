@@ -1,0 +1,14 @@
+taxsimid,year,state,mstat,page,pwages,ltcg,otherprop,mortgage,idtl,mtr
+# Article 81 sec. 280B. Both filers have AGI 3300. Preferences
+# 4800 and 6600 are below 10000. Interest 3400 leaves no tax.
+1,1986,21,8,18,100,8000,0,3400,2,56
+2,1986,21,8,18,100,11000,-1200,3400,2,85
+# AGI 5000. Gains excluded at 60% give preferences 9999,
+# 9999.99, 10000, 10000.01 and 10001 (to cents). Add half
+# the excess. Interest 3000 leaves 2000 through 2000.50.
+# Tax is 50 plus 4% of the excess over 2000, up to 50.02.
+3,1986,21,8,18,5000,16665,-6666,3000,2,70
+4,1986,21,8,18,5000,16666.65,-6666.66,3000,2,70
+5,1986,21,8,18,5000,16666.66666666667,-6666.66666666667,3000,2,70
+6,1986,21,8,18,5000,16666.68333333333,-6666.67333333333,3000,2,70
+7,1986,21,8,18,5000,16668.33333333333,-6667.33333333333,3000,2,70

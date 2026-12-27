@@ -5,7 +5,7 @@ taxsimid,year,state,mstat,page,sage,depx,pwages,mortgage,ltcg,otherprop,mtr,idtl
 2,1979,21,6,35,0,12,12120.05,1720,0,0,62,2,0,0
 3,1984,21,6,35,0,5,6640,1840,0.12,0,70,2,0,0
 # Option 52: a gain of $40,000 brings the federal minimum tax if they itemize (380.00 against 310.00 and 62.60 to Maryland).
-# So the standard deduction is cheaper and the Maryland tax rises by 62.60: .16%.
+# Capped items of 3400 plus 1600 in exemptions leave no Maryland tax.
 4,1979,21,2,35,35,0,4500,3450,0,-16000,70,2,52,40000
 5,1980,21,2,35,35,0,3000,3500,0,-16000,70,2,52,40000
 # Large deductions alone bring no minimum tax.

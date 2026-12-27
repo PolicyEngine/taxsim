@@ -1,0 +1,12 @@
+taxsimid,year,state,mstat,page,sage,pwages,ltcg,mortgage,charcash,idtl,opt1,opt1v
+# Act 1965-748. 10% of 20000 stops at 1000. Use 2000 instead.
+# Joint: 20000 - 3000 - 2000 - 2710.69 = 12289.31.
+# Single: 20000 - 1500 - 2000 - 3789.04 = 12710.96.
+# Tax above 5000 is 5% less 85 overall: 529.47 and 550.55.
+1,1981,1,2,40,40,20000,0,2000,0,2,51,1
+2,1981,1,1,40,0,20000,0,2000,0,2,51,1
+# At the start of coverage, compare 1000 with 999, 1000 and 1001.
+# Only the last cuts taxable income by 1 and tax by 5 cents.
+3,1977,1,1,40,0,20000,0,999,0,2,51,1
+4,1977,1,1,40,0,20000,0,1000,0,2,51,1
+5,1977,1,1,40,0,20000,0,1001,0,2,51,1

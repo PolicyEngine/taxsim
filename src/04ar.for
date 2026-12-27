@@ -556,6 +556,7 @@ c https://www.arkansasonline.com/news/2021/jun/22/arkansas-individual-income-tax
       logical spec65,in,relief,isexe,agevars,depvars,ispuf,usetab
       logical uisplit,halves,later,lowrow,rows
       common/arprint/printed,lowrow,rows
+      common/arincc/arinc
       common/uisplitc/uisplit
       common/xcom/x(55)
       common/comexe/isexe,agevars,depvars,ispuf
@@ -847,6 +848,13 @@ c older estimate. Look it up to find the end.
          if(.not.later) total=total+max(0d0,d(41))
          if(law.eq.2021) total=total+d(82)
          if(c(6).gt.0) total=total+max(0d0,d(68)+d(70)-capgn)
+c The act goes by gross income (Act 195 of 2007), so a loss doesn't
+c lower it. Exempt income comes on top.
+         if(.not.later) then
+            untaxed=d(91)+max(0d0,d(41))
+            if(law.eq.2021) untaxed=untaxed+d(82)
+            total=max(total,arinc+untaxed)
+         endif
          call taxlow(total,d,law,tltop,tol,bump)
          call taxlow(agi,d,law,tlitt,tol,bump)
          if(tltop.gt.1d10.and..not.(halves.and.later)) tlitt=1d20

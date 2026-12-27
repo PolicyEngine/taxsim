@@ -101,7 +101,7 @@ c xmp and earmax need updating for 2024
      & xmp(2018:last), child6(2003:2022)                                                           
       dimension pnsion(1977:last),pns65(1993:last),char(1977:1984)              
       double precision irales,keoles                                            
-      logical roundsc,overcent,rows,table
+      logical roundsc,overcent,rows,table,whole
       logical, save :: cut=.false.,cutded=.false.
       common/mtrstep/fdiff,mtr
       dimension phase1(2013:2017),phasej(2013:2017),phaseh(2013:2017)
@@ -452,6 +452,10 @@ c cents by default would spoil the marginal rate.
      &     tx.gt.0d0.and.int(extnd(88)).gt.0) roundsc=.true.
         if(in(law,1991,1994).and.c(26).gt.0d0.and.tx.le.0d0)
      &     roundsc=.false.
+c Who is rounded even without the deduction for a young child?
+        whole=roundsc
+        if(c(26).eq.0d0.and.mstsurv(mst).eq.5.and.adjust.gt.0d0)
+     &     whole=dedgan.gt.0d0.or.law.eq.2016
 c The federal cut of itemized deductions has fractions of a cent.
 c Rounding to cents by default would spoil the marginal rate.
 c A marginal step keeps the side of the itemized return itself.
@@ -483,11 +487,14 @@ c With the child deduction each SC1040 line is rounded by itself.
      &              base=base-(wdollar(d(22),d)-d(22))
               endif
               taxinc=wdollar(max(0d0,base),d)
-c From $100,000 on there is no table. The schedule then applies to
-c the exact sum: with whole dollars one cent would show 700 percent.
+c From $100,000 on there is no table, and the schedule applies to one
+c sum: in whole dollars for returns that are rounded anyway, else in
+c cents, because with whole dollars one cent can show 700 percent.
               if(law.le.2017.and.exemp.gt.0d0.and.
      &           taxinc.ge.100000d0) then
                  taxinc=wcent(exact,d)
+                 if(whole) taxinc=
+     &              wdollar(exact+exemp-wdollar(exemp,d),d)
                  table=.false.
               endif
            else

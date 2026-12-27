@@ -234,7 +234,14 @@ c tax is separate and state income tax uses none of the cap.
       else if(law.ge.1982) then
          xitded=xitded+d(51)+d(54)+paytax
       else
-         xitded=xitded-max(0.0d0,gift-ag*.15)
+c Act 1979-618 raised the limit from 15 to 20 percent.
+c Replace the gift counted above.
+         if(law.ge.1979) then
+            call stategifts(d,cash,asset)
+            xitded=xitded-gift+min(cash+asset,.20d0*ag)
+         else
+            xitded=xitded-max(0d0,gift-.15d0*ag)
+         endif
       endif 
 c   accounts for deduction of fed inc tax                                       
 c   tax based on withholding; don't count for credits                           

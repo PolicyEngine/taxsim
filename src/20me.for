@@ -672,6 +672,11 @@ c preference in cents, including any marginal step in gains.
       common/mtrstep/fdiff,mtr
       mepref=.false.
       if(iyear.gt.1982) return
+c As for the zero bracket test, use items before the imputed
+c state payment. Otherwise denying the election can itself
+c create a deduction that brings AMTI back under the limit.
+      sched=c(30)
+      if(iomit.ne.50) sched=sched-d(50)
       free=1d4/flate
       if(d(2).eq.3d0.or.d(2).eq.6d0) free=free/2
       if(iyear.le.1978) then
@@ -680,7 +685,7 @@ c supplies a total instead. Leave out a probe of that total.
          prefs=d(81)
          if(mtr.eq.81) prefs=prefs-fdiff/flate
          if(prefs.le.1d-6) then
-            items=c(30)-c(20)
+            items=sched-c(20)
             if(iomit.ne.61) items=items-max(0d0,d(61)-100d0/flate)
             prefs=c(7)+max(0d0,min(items,c(2))-.6d0*max(0d0,c(2)))
          endif
@@ -691,9 +696,9 @@ c excluded, as in law79. Other preferences have a separate tax.
          items=c(31)+c(21)+c(22)
          if(iomit.ne.53) items=items+d(53)
          if(iomit.ne.63) items=items+d(63)
-         reduced=max(0d0,c(2)-(c(30)-items))
+         reduced=max(0d0,c(2)-(sched-items))
          extra=max(0d0,items-.6d0*reduced)
-         prefs=c(2)-c(30)-c(83)+c(7)+extra
+         prefs=c(2)-sched-c(83)+c(7)+extra
          free=2*free
       endif
       mepref=wcent(prefs,d).gt.free+1d-6.or.d(164).gt.0d0
@@ -899,7 +904,8 @@ c amount and a nonitemizer's own gifts.
             if(back) c(30)=c(30)+c(231)
          endif
          if(law.le.1986.and.in(iyear,1977,1986).and.
-     &      .not.mepref(d,c,iyear,iomit,flate).and.
+     &      ((fdiff.ne.0d0.and.elect0(k).and.mtr.ne.70).or.
+     &       .not.mepref(d,c,iyear,iomit,flate)).and.
      &      d(4).ne.-2d0.and.c(26).eq.0d0.and.c(29).eq.0d0
      &      .and.(back.or.c(23).eq.0d0).and.over) then
             if(fdiff.eq.0d0) then

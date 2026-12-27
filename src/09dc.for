@@ -348,6 +348,9 @@ c its place. c(215) is the line that is left.
           if(int(extnd(49)).ne.51) proptx=d(51)
           if(int(extnd(49)).ne.54) proptx=proptx+d(54)
           xitded=c(30)-(c(215)-proptx)
+        else if(int(extnd(49)).eq.50) then
+c An earlier federal year: c(30) has no state income tax to take off.
+          xitded=c(30)
         else
           sttax = min(10000.d0/sep,d(51)+d(50)+d(54))
           xitded = c(30) - min(d(50),sttax - (d(51)+d(54)))
@@ -770,7 +773,7 @@ c added is what D.C. adds to federal income.
       double precision elc(3),limit,d(255),c(255)
       double precision deduc,fullit,added,factor,divoff,xndxa
       double precision wdollar,cleanfagi,fagi,ss,agi,used,low,basic,own
-      double precision start
+      double precision start,cents
       integer mstsurv
 c Option 49, PUF, or <=1986/2001-02 federal law already stripped .001.
       factor=1d0
@@ -830,6 +833,14 @@ c return (D-30). Some don't file one, and the input doesn't say. So
 c it alone doesn't put a separate return over the lower limit.
       dcelc=agi-wdollar(used,d).le.limit+1d-6.and.
      &   agi-wdollar(added,d)-wdollar(own,d).le.low+1d-6
+c At the full limit a separate return with a loss keeps the older
+c test in cents: which side is right depends on the D-30.
+      if(int(d(3)).eq.2.and.added.gt.0d0) then
+         cents=fagi+divoff+added-d(22)-ss-used
+         if(law.ge.2021) cents=cents-c(78)
+         dcelc=cents.le.limit.and.
+     &      agi-wdollar(added,d)-wdollar(own,d).le.low+1d-6
+      endif
       end
 
 c DC Law 19-21 sec. 8012, effective 2011. D-40 Calculation F

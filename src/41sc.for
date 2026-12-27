@@ -101,7 +101,9 @@ c xmp and earmax need updating for 2024
      & xmp(2018:last), child6(2003:2022)                                                           
       dimension pnsion(1977:last),pns65(1993:last),char(1977:1984)              
       double precision irales,keoles                                            
-      logical roundsc,overcent,rows,table,whole
+      logical roundsc,overcent,rows
+      double precision less,sched7(2010:2017)
+      data sched7/466d0,470d0,476d0,485d0,490d0,495d0,496d0,499d0/
       logical, save :: cut=.false.,cutded=.false.
       common/mtrstep/fdiff,mtr
       dimension phase1(2013:2017),phasej(2013:2017),phaseh(2013:2017)
@@ -452,10 +454,6 @@ c cents by default would spoil the marginal rate.
      &     tx.gt.0d0.and.int(extnd(88)).gt.0) roundsc=.true.
         if(in(law,1991,1994).and.c(26).gt.0d0.and.tx.le.0d0)
      &     roundsc=.false.
-c Who is rounded even without the deduction for a young child?
-        whole=roundsc
-        if(c(26).eq.0d0.and.mstsurv(mst).eq.5.and.adjust.gt.0d0)
-     &     whole=dedgan.gt.0d0.or.law.eq.2016
 c The federal cut of itemized deductions has fractions of a cent.
 c Rounding to cents by default would spoil the marginal rate.
 c A marginal step keeps the side of the itemized return itself.
@@ -472,8 +470,6 @@ c A marginal step keeps the side of the return itself.
         endif
         if(roundsc) then
            base=max(0d0,taxinc-(c(2)-cleanfagi(d,c)))
-           exact=base
-           table=.true.
            if(int(extnd(88)).gt.0) then
 c With the child deduction each SC1040 line is rounded by itself.
               if(law.le.2017.and.exemp.gt.0d0.and.base.gt.0d0) then
@@ -487,16 +483,6 @@ c With the child deduction each SC1040 line is rounded by itself.
      &              base=base-(wdollar(d(22),d)-d(22))
               endif
               taxinc=wdollar(max(0d0,base),d)
-c From $100,000 on there is no table, and the schedule applies to one
-c sum: in whole dollars for returns that are rounded anyway, else in
-c cents, because with whole dollars one cent can show 700 percent.
-              if(law.le.2017.and.exemp.gt.0d0.and.
-     &           taxinc.ge.100000d0) then
-                 taxinc=wcent(exact,d)
-                 if(whole) taxinc=
-     &              wdollar(exact+exemp-wdollar(exemp,d),d)
-                 table=.false.
-              endif
            else
               taxinc=wcent(base,d)
            endif
@@ -507,8 +493,9 @@ c for each $100 up to $100,000, at its middle (tables of 2013-16).
         shown=taxinc
         rows=roundsc.and.int(extnd(88)).gt.0.and.exemp.gt.0d0.and.
      &     in(law,1994,2017)
-        if(rows) rows=table
-        if(rows.and.taxinc.gt.0d0) then
+c From $100,000 on the instructions take 7% of the whole dollars, less
+c a printed amount, and round the tax.
+        if(rows.and.taxinc.gt.0d0.and.taxinc.lt.100000d0) then
            width=100d0
            if(taxinc.lt.7000d0) width=50d0
            taxinc=width*(aint(taxinc/width)+.5d0)
@@ -539,6 +526,12 @@ c for each $100 up to $100,000, at its middle (tables of 2013-16).
         endif        
         if(rows) then
            taxinc=shown
+           if(taxinc.ge.100000d0) then
+c No booklet of 1994-2009 was read: TAXSIM's own amount, rounded.
+              less=anint(.07d0*taxinc-statax)
+              if(in(law,2010,2017)) less=sched7(law)
+              statax=.07d0*taxinc-less
+           endif
            statax=anint(rndup(statax))
         endif
 c Nudge only half-cent ties to avoid changing the federal trial.

@@ -654,16 +654,22 @@ c Could itemizing raise the federal minimum tax of 1977-82? Interest,
 c gifts and other items above 60 percent of income were a preference.
 c With no regular tax, income is low and they reach the minimum tax
 c only beside capital gains. Leave out what mtr adds, so a return
-c and its marginal pass agree. Amounts are in the state year's dollars.
+c and its marginal pass agree. A step of more than $2,500 (option
+c 52) stays in: it can bring the minimum tax by itself.
+c Amounts are in the state year's dollars.
       logical function mepref(d,iyear,iomit,flate)
       implicit double precision(a-h,o-z)
       dimension d(255)
       common/mtrstep/fdiff,mtr
       gains=d(70)
-      if(mtr.eq.70) gains=gains-fdiff/flate
+      prefs=d(81)
+      if(abs(fdiff).le.2500d0) then
+         if(mtr.eq.70) gains=gains-fdiff/flate
+         if(mtr.eq.81) prefs=prefs-fdiff/flate
+      endif
       if(iomit.eq.70) gains=0d0
       mepref=iyear.le.1982.and.(gains.gt..005d0/flate.or.
-     &   d(81).gt.0d0.or.d(164).gt.0d0)
+     &   prefs.gt.1d-6.or.d(164).gt.0d0)
       end
 
       subroutine metax(d,c,statax,law,flate)

@@ -1,12 +1,15 @@
 taxsimid,year,state,mstat,page,sage,depx,age1,pwages,mortgage,idtl,opt1,opt1v,mtr
 # 1-2: one cent brings federal income to the limit on itemized deductions and exemptions, option 49 at 50. The rate stays 7.
-# 3-5: option 88 at $100,000 of taxable income. The table ends one cent after row 3: 6,507 to 6,510.37.
+# 3-5: option 88 at $100,000 of taxable income. The table ends one cent after row 3: 6,507 to 7,000 - 490 = 6,510.
 1,2014,41,2,35,35,1,4,305049.98,25500,2,49,50,85
 2,2014,41,2,35,35,1,4,305049.99,25500,2,49,50,85
 3,2014,41,2,35,35,1,4,128199.49,0,2,88,1,85
 4,2014,41,2,35,35,1,4,128199.50,0,2,88,1,85
 5,2014,41,2,35,35,1,4,128200.49,0,2,88,1,85
-# 6-8: itemizers are in whole dollars there, with a child under six or without: the rate is 0, and 700 at 49 cents.
+# 6-7: itemizers with a child under six: 114,200 x 7% - 490 = 7,504. 8: a child of eight, not changed: whole dollars of income only.
+# 9-10: 2012 subtracts 476. 100,007 x 7% - 476 = 6,524.49 and 100,008 x 7% - 476 = 6,524.56: 6,524 and 6,525.
 6,2014,41,2,35,35,1,4,150000.20,20000,2,88,1,85
 7,2014,41,2,35,35,1,4,150000.49,20000,2,88,1,85
 8,2014,41,2,35,35,1,8,150000.49,20000,2,88,1,85
+9,2012,41,2,35,35,1,4,127107.49,0,2,88,1,85
+10,2012,41,2,35,35,1,4,127107.50,0,2,88,1,85

@@ -7,7 +7,7 @@ taxsimid,year,state,mstat,page,sage,depx,age1,age2,pwages,pensions,gssi,idtl,opt
 3,1994,41,1,40,0,1,5,0,30011.49,0,0,2,88,1
 4,1994,41,1,40,0,1,5,0,30011.5,0,0,2,88,1
 5,1994,41,1,40,0,1,5,0,30012.5,0,0,2,88,1
-# Option 88 from $100,000 of taxable income: no table, the schedule applies to the cents with the standard deduction, 7 percent.
+# Option 88 from $100,000 of taxable income: no table. 7% of the whole dollars less the printed $490, in whole dollars.
 # 9: a separate filer a cent below the federal limit on exemptions, option 49 at 50: 7.
 6,2014,41,2,40,40,1,4,0,128201.49,0,0,2,88,1
 7,2014,41,2,40,40,1,4,0,128207.49,0,0,2,88,1

@@ -536,7 +536,6 @@ c the standard deduction. gift is what it lost: put it back.
       logical function mditem(d,other,zba,gift)
       implicit none
       double precision d(255),other,zba,fdiff,wcent,gift
-      double precision, save :: items(2)=0d0
       integer mtr,k
       logical, save :: base(2)=.false.
       common/mtrstep/fdiff,mtr
@@ -546,11 +545,9 @@ c Schedule A and the zero bracket amount are in cents.
       mditem=wcent(other,d).gt.wcent(zba,d)+1d-6
       if(fdiff.eq.0d0) then
          base(k)=mditem
-         items(k)=other
       else
          mditem=base(k)
-         if(mditem.and.abs(other+gift-items(k)).lt.
-     &      abs(other-items(k))) other=other+gift
+         if(mditem) other=other+gift
       endif
       end
 
@@ -904,7 +901,11 @@ c bracket amount: that turns on the tax paid in the year, which the
 c input doesn't have.
       dmill=0d0
       other=c(30)-d(50)
-      over=mditem(d,other,c(3),c(231))
+c law79 left the gifts out of c(30) only if all of Schedule A was
+c within the zero bracket amount and a nonitemizer's own gifts.
+      gift=0d0
+      if(c(30)+c(231).le.c(3)+c(23)+1d-6) gift=c(231)
+      over=mditem(d,other,c(3),gift)
       if(in(law,1977,1986).and.in(int(d(101)),1977,1986)
      &   .and.c(26).eq.0d0.and.c(29).eq.0d0.and.over
      &   .and.int(extnd(51)).ne.1.and.int(extnd(49)).ne.50

@@ -1,0 +1,4 @@
+taxsimid,year,state,mstat,page,depx,age1,psemp,otherprop,childcare,mtr,idtl,opt1,opt1v
+# Oregon care credit: income after half of self-employment tax rounds to $0. Then all earnings count, as before, and the rate has no false step.
+1,2024,38,1,35,1,2,5000,-4646.46,4800,17,2,0,0
+2,2024,38,1,35,1,2,5000,-4646.46,4800,17,2,88,1

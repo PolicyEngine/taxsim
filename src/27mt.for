@@ -303,13 +303,13 @@ c and MCA 15-30-111(1) starts from federal AGI with no extra state
 c capital-loss subtraction.
 c  social security benefits are taxed on a different agi base                   
 c The input has one benefit amount for a couple. If one spouse is
-c 65 or older and the other under 62, assign the benefits to the
-c older spouse on the pension worksheet as well.
+c 65 or older and the other isn't, the older one gets the benefits,
+c as on the benefits worksheet below, on the pension worksheet too.
 c For other couples it isn't known. Nor is it if an age is missing:
 c the primary's is then 0, and taxsim sets the spouse's to 40.
       young=min(d(205),d(206))
       ownss=law.ge.1985.and.mst.eq.2.and.young.gt.0d0.and.
-     &   young.ne.40d0.and.young.lt.62d0.and.
+     &   young.ne.40d0.and.young.lt.65d0.and.
      &   max(d(205),d(206)).ge.65d0
       ssagi=0.                                                                  
       ssb = d(91)                                                            

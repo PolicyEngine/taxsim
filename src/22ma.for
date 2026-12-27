@@ -1340,25 +1340,71 @@ c take all of need, the answer depends on them. Then return no room,
 c so that the older, narrower limit stays. On a separate return the
 c exemptions can't move to dividends (sec. 3(A)(b)), so the rest has
 c to take them as well.
-c TAXSIM exempts the first interest, up to exempt, as if a
-c Massachusetts bank had paid it. For another bank the tax is too
-c low by that. The older limit, old, can hide it. So the wider
-c deduction must gain twice as much, or the older limit stays.
       double precision function surema(d,binc,exempt,deds,exemp,law,
      & old)
       implicit none
       double precision d(255),binc,exempt,deds,exemp,portprop
-      double precision need,open,free,old
-      logical maroom
+      double precision need,open,old
+      logical maroom,mabank
       integer law
       open=max(0d0,portprop(d,law))+max(0d0,d(14)-exempt)
       need=deds
       if(d(2).eq.3d0.or.d(2).eq.6d0) need=deds+exemp
       surema=-1d99
-      free=min(max(0d0,d(14)),exempt)
       if(maroom((open.le.0d0.or.need.le.binc-open).and.
-     &   (free.le.0d0.or.min(deds,binc)-old.ge.2d0*free)))
-     &   surema=binc
+     &   mabank(d,binc,exempt,deds,exemp,law,old))) surema=binc
+      end
+
+c TAXSIM exempts the first interest, up to exempt, as if a
+c Massachusetts bank had paid it. For another bank the tax is too
+c low, and the older limit, old, can hide that. True if the wider
+c deduction lowers the tax by at least twice the tax on that
+c interest, so that it is nearer the law for either bank.
+      logical function mabank(d,binc,exempt,deds,exemp,law,old)
+      implicit none
+      double precision d(255),binc,exempt,deds,exemp,old,free,left
+      double precision inc(3),loss,agi,cap,rate,mapool,now
+      integer law
+      free=min(max(0d0,d(14)),exempt)
+      mabank=.true.
+      if(free.le.0d0) return
+c Dividends, short-term and long-term gains after losses.
+      loss=max(0d0,-d(68)-d(70))
+      inc(1)=max(0d0,d(12)-min(loss,2d3))
+      inc(2)=max(0d0,d(68)+min(0d0,d(70)))
+      inc(3)=max(0d0,d(70)+min(0d0,d(68)))
+      rate=.12d0
+      if(law.ge.2023) rate=.085d0
+c Limited Income Credit: the most tax for a low income.
+      agi=max(0d0,binc+free)+sum(inc)
+      cap=1d99
+      if(d(2).eq.1d0) then
+         if(agi.le.14d3) cap=agi-8d3
+      elseif(d(2).eq.2d0) then
+         if(agi.le.28700d0+1750d0*d(8)) cap=agi-164d2-1d3*d(8)
+      elseif(d(2).eq.4d0.or.d(2).eq.7d0) then
+         if(agi.le.252d2+1750d0*d(8)) cap=agi-144d2-1d3*d(8)
+      endif
+      cap=.1d0*max(0d0,cap)
+      left=binc-min(deds,binc)-exemp
+      now=mapool(d,left,0d0,inc,rate,cap)
+      mabank=mapool(d,binc-old-exemp,0d0,inc,rate,cap)-now.ge.
+     &   2d0*(mapool(d,left,free,inc,rate,cap)-now)-1d-9
+      end
+
+c Tax if Part B has left after exemptions. Below zero the unused
+c exemptions lower dividends and other interest, then gains, but
+c not on a separate return.
+      double precision function mapool(d,left,free,inc,rate,cap)
+      implicit none
+      double precision d(255),left,free,inc(3),rate,cap,x,y
+      x=0d0
+      if(d(2).ne.3d0.and.d(2).ne.6d0) x=max(0d0,-left)
+      y=max(0d0,inc(1)+free-x)
+      x=max(0d0,x-inc(1)-free)
+      mapool=.05d0*(max(0d0,left)+y+max(0d0,inc(3)-max(0d0,x-inc(2))))
+     &   +rate*max(0d0,inc(2)-x)
+      mapool=min(cap,mapool)
       end
 
 c Whether the deductions have room, as the return itself decides it.

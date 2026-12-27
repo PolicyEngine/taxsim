@@ -691,12 +691,11 @@ c Include the upper end of each band in the strict itablt lookup.
      &      agip=max(agip,.001d0)
          if(agip.gt.0d0) then
 c Form 2441 lines 4-5: earnings less half of the tax on them.
-            half=.5d0
-            if(orkeep(d)) half=0d0
+            call orhalf(d,c,halfh,halfs)
             expens = min(d(64),12000.0d0*ncccr)
-            earnh = d(85)+d(211)+d(212)+d(17)-d(216)-half*c(209)
+            earnh = d(85)+d(211)+d(212)+d(17)-d(216)-halfh
             if(mst.eq.2) then
-               earns = d(86)+d(214)+d(215)+d(216)-half*c(210)
+               earns = d(86)+d(214)+d(215)+d(216)-halfs
                expens = max(0.0d0,min(expens,earnh,earns))
             else
                expens = max(0.0d0,min(expens,earnh))
@@ -798,7 +797,28 @@ c after it has chosen the deductions.
       return                                                                    
       end                                                                       
 
+      subroutine orhalf(d,c,halfh,halfs)
+c The part of each spouse's self-employment tax that federal law
+c deducts. It goes by the federal year, which option 79 can set
+c apart from Oregon's: nothing before 1990, more in 2011 and 2012.
+      implicit double precision(a-h,o-z)
+      logical orkeep
+      dimension d(255),c(255)
+      halfh=0d0
+      halfs=0d0
+      if(d(101).lt.1990d0) return
+      if(orkeep(d)) return
+      halfh=.5d0*c(209)
+      halfs=.5d0*c(210)
+      if(d(101).eq.2011d0.or.d(101).eq.2012d0) then
+         halfh=c(251)
+         halfs=c(252)
+      endif
+      end
+
       logical function orkeep(d)
+c Option 49 at 216 leaves the spouse's profit in the total (17),
+c so the federal return keeps it and nothing is left out.
 c True if option 49 leaves income out of the federal return. The
 c care credit then reads its percentage at too low an income, so
 c it keeps whole earnings and bands in cents. An empty item, or
@@ -810,14 +830,14 @@ c larger share, so that credit stays as it was until age1 is there.
       implicit double precision(a-h,o-z)
       logical isexe,agevars,depvars,ispuf
       common/comexe/isexe,agevars,depvars,ispuf
-      dimension d(255),list(18)
+      dimension d(255),list(17)
       common /psubr/ dummy(13),extnd(0:100)
       common/mtrstep/fdiff,mtr
       data list/11,12,14,17,20,21,68,70,72,79,82,91,211,212,213,
-     &   214,215,216/
+     &   214,215/
       orkeep=.not.agevars
       if(orkeep) return
-      do k=1,18
+      do k=1,17
          if(int(extnd(49)).eq.list(k)) then
             item=list(k)
             base=d(item)
@@ -1173,12 +1193,11 @@ c An income under half a dollar stays in the first band.
          endif
          if(agip.gt.0d0) then
 c Form 2441 lines 4-5: earnings less half of the tax on them.
-            half=.5d0
-            if(orkeep(d)) half=0d0
+            call orhalf(d,c,halfh,halfs)
             expens = min(d(64),12000.0d0*ncccr)
-            earnh = d(85)+d(211)+d(212)+d(17)-d(216)-half*c(209)
+            earnh = d(85)+d(211)+d(212)+d(17)-d(216)-halfh
             if(mst.eq.2) then
-               earns = d(86)+d(214)+d(215)+d(216)-half*c(210)
+               earns = d(86)+d(214)+d(215)+d(216)-halfs
                expens = max(0.0d0,min(expens,earnh,earns))
             else
                earns=0

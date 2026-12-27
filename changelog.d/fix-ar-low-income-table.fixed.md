@@ -1,0 +1,1 @@
+Arkansas 2022–2025: the Low Income Tax Table uses the printed income limits (joint with two dependents in 2022, 2023 and 2024, and three smaller ones), and the additional tax credit for qualified individuals tests adjusted gross income when the return uses that table.

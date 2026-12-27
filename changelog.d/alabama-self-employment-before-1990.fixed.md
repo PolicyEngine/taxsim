@@ -1,1 +1,1 @@
-Alabama through 1989: half of the self-employment tax is no longer added to income. The federal return didn't deduct it in those years, so the tax was too high.
+Alabama with a federal year through 1989: half of the self-employment tax is no longer added to income. The federal return didn't deduct it in those years, so the tax could be too high. With option 79 and a federal year of 1982 to 1986, the federal deduction for two earners is now added back under any Alabama law.

@@ -1,0 +1,1 @@
+Rhode Island: dependent filers keep age and blindness amounts in 2003–10 and get the higher earnings allowance in 2006–10, reducing tax. Options 88 and 30 use the printed table below $100,000 in 2011–25, raising or lowering tax.

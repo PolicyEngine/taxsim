@@ -14,6 +14,7 @@
       common/idearly/earlyitems
       logical specitem,preferstd,in,ndgift,ndlong
       logical, save :: ndstd=.false.,ndnaive=.false.,ndown=.false.
+      double precision, save :: nddata(255),ndfed,ndstate
       logical nogift
       common/ndgiftc/nogift
       common/mtrstep/fdiff,mtr
@@ -86,6 +87,8 @@ c Another year in option 21 has no effect: 35nd.for, older.
             call tcalc2(ds,lawyr,paid)
             nogift=.false.
             taxitm=c(1)+c(74)
+            freefed=c(1)
+            freest=c(74)
          endif
 c Try the federal standard deduction.
          call standardtrial
@@ -114,10 +117,21 @@ c Where the standard trial itemizes for its state tax alone, it has
 c no room for the step, so compare the two as before.
          if(fdiff.eq.0d0) ndstd=preferstd
          if(fdiff.eq.0d0) ndown=ndstd.and.cstd(26).gt.0d0
-         if(ndlong.and.abs(fdiff).le.2d0.and..not.
-     &      (ndown.or.(ndstd.and.cstd(26).gt.0d0)).and.
-     &      max(abs(cstd(1)-citm(1)),abs(cstd(74)-citm(74))).gt.
-     &      .5d0*abs(fdiff)) preferstd=ndstd
+         if(ndlong.and.fdiff.ne.0d0.and.abs(fdiff).le.2d0.and.
+     &      .not.(ndown.or.(ndstd.and.cstd(26).gt.0d0))) then
+c Allow smooth federal rates above 50% with earlier federal law.
+            if(abs(cstd(1)-citm(1)).gt..99d0*abs(fdiff).or.
+     &         abs(cstd(74)-citm(74)).gt..5d0*abs(fdiff)) then
+c If only the credit jumps, use the trial that won without it.
+               if(ndgift.and.ndstd.and..not.preferstd) then
+                  citm(1)=freefed
+                  citm(74)=freest
+               endif
+               if(abs(cstd(1)-citm(1)).gt..99d0*abs(fdiff).or.
+     &            abs(cstd(74)-citm(74)).gt..5d0*abs(fdiff))
+     &            preferstd=ndstd
+            endif
+         endif
          if(preferstd) then
            c=cstd
            st=ststd
@@ -145,22 +159,43 @@ c Compulsory itemization
 c Naive itemization
       if(i51.eq.3) then
          call tcalc2(d,lawyr,paid)
-c North Dakota's credit for gifts goes to itemizers alone (through
-c 1999). A small marginal step keeps the state tax on the return's
-c own side. The federal tax doesn't jump there, so its rate stays.
-         if(fdiff.eq.0d0) ndnaive=c(26).gt.0d0
+c Compare the two sides only when the small step changes election.
          i21=int(extnd(21))
-         if(abs(d(6)).eq.35d0.and.in(lawst,1987,1999).and.
-     &      (i21.le.1.or.i21.eq.1987.or.i21.eq.lawyr).and.
-     &      d(58)+d(59)+d(60).gt.0d0.and.fdiff.ne.0d0.and.
-     &      abs(fdiff).le.2d0.and.(ndnaive.neqv.c(26).gt.0d0)) then
-            ds=d
-            ds(4)=merge(-1d0,-2d0,ndnaive)
-            cstd=c
-            call tcalc2(ds,lawyr,paid)
-            citm=c
-            c=cstd
-            c(74)=citm(74)
+         if(abs(d(6)).eq.35d0.and.in(lawst,1987,2000).and.
+     &      (i21.le.1.or.i21.eq.1987.or.i21.eq.lawyr)) then
+            if(fdiff.eq.0d0) then
+               ndnaive=c(26).gt.0d0
+               nddata=d
+               ndfed=c(1)
+               ndstate=c(74)
+            else if(abs(fdiff).le.2d0.and.
+     &              (ndnaive.neqv.c(26).gt.0d0)) then
+               ds=d
+               ds(4)=merge(-1d0,-2d0,ndnaive)
+               citm=c
+               stitm=st
+               call tcalc2(ds,lawyr,paid)
+               cstd=c
+               c=citm
+               if(abs(cstd(74)-c(74)).gt..5d0*abs(fdiff)) then
+c Keep a jumping credit off the step. Without a credit, adding
+c state tax back can move both parts at once. Measure the slope
+c on the new side using that same election at the starting point.
+                  if(lawst.le.1999.and.lawyr.le.1999.and.
+     &               d(58)+d(59)+d(60).gt.0d0) then
+                     c(74)=cstd(74)
+                  else
+                     ds=nddata
+                     ds(4)=merge(-2d0,-1d0,ndnaive)
+                     call tcalc2(ds,lawyr,paid)
+                     cstd=c
+                     c=citm
+                     c(1)=ndfed+(c(1)-cstd(1))
+                     c(74)=ndstate+(c(74)-cstd(74))
+                  endif
+               endif
+               st=stitm
+            endif
          endif
 c The 2020 unemployment income test subtracts a standard filer's
 c cash gift, c(235). Calculate again with that election marked -4.

@@ -176,8 +176,8 @@ c Use the 1987 schedules when requested, leaving other years alone.
       surtax=law.eq.1987
       if(int(extnd(21)).gt.1) surtax=int(extnd(21)).eq.1987
       if(surtax) law=1987
-c Another year in option 21 still has no effect: such a return keeps
-c the older rules for the long form below.
+c With any other year in option 21 the long form below keeps the
+c older federal tax and the older credit for gifts.
       older=.false.
       if(int(extnd(21)).gt.1)
      &   older=int(extnd(21)).ne.1987.and.int(extnd(21)).ne.lawyr
@@ -529,7 +529,8 @@ c  they will see it is profitable to give to education.
         if(law.ge.1981)contcr = min(contcr,250.0d0)                             
 c The input doesn't say who got a gift. In 2019 at most 1,250 returns
 c claimed the credits, and 15,180 itemizers alone had gifts. Someone
-c with the standard deduction gets none, whatever option 51 says.
+c with the standard deduction gets none, whatever option 51 says,
+c unless option 21 names another year (older).
         if(law.ge.1987.and.c(26).le.0d0.and..not.older) contcr=0d0
 c TAXSIM ends the credit with 1999, also with option 21 at 1987.
         if(lawyr.ge.2000.and..not.older) contcr=0d0

@@ -1,0 +1,12 @@
+taxsimid,year,state,mstat,page,sage,depx,age1,age2,pwages,pensions,gssi,idtl,opt1,opt1v
+# South Carolina, a child under six while the federal exemption phases out. Taxable income has parts of a cent there.
+# The marginal rate has to follow the straight line, 7.1 to 9.5, not jump between 7 and 14.
+1,2000,41,1,40,0,2,4,9,200000.07,0,0,2,51,1
+2,2009,41,2,70,72,1,4,0,204949.97,23987.95,53327.86,2,0,0
+# Option 88: the child line is a whole dollar too, 612.50 is 613 in 1994. Wages 30,011.50 are 30,012.
+3,1994,41,1,40,0,1,5,0,30011.49,0,0,2,88,1
+4,1994,41,1,40,0,1,5,0,30011.5,0,0,2,88,1
+5,1994,41,1,40,0,1,5,0,30012.5,0,0,2,88,1
+# Option 88 from $100,000 of taxable income: no table and no whole-dollar tax, so the rate is 7.
+6,2014,41,2,40,40,1,4,0,128201.49,0,0,2,88,1
+7,2014,41,2,40,40,1,4,0,128207.49,0,0,2,88,1

@@ -454,9 +454,15 @@ c The federal cut of itemized deductions has fractions of a cent.
 c Rounding to cents by default would spoil the marginal rate.
         if(law.le.2017.and.exemp.gt.0d0.and.(c(26).le.0d0
      &     .or.(int(extnd(49)).eq.50.and.(c(34).le.0d0.or.
-     &     int(extnd(88)).gt.0)))) roundsc=.true.
+     &     int(extnd(88)).gt.0)))) then
+c So has the federal exemption while it phases out, unless South
+c Carolina gives it back.
+           if(c(39).le.0d0.or.adjust.gt.0d0.or.
+     &        int(extnd(88)).gt.0) roundsc=.true.
+        endif
         if(roundsc) then
            base=max(0d0,taxinc-(c(2)-cleanfagi(d,c)))
+           exact=base
            if(int(extnd(88)).gt.0) then
 c With the child deduction each SC1040 line is rounded by itself.
               if(law.le.2017.and.exemp.gt.0d0.and.base.gt.0d0) then
@@ -465,6 +471,7 @@ c With the child deduction each SC1040 line is rounded by itself.
                  base=base-(wdollar(retded,d)-retded)
      &                -(wdollar(c(79),d)-c(79))
      &                -(wdollar(dedgan,d)-dedgan)
+     &                -(wdollar(exemp,d)-exemp)
                  if(int(extnd(49)).ne.22)
      &              base=base-(wdollar(d(22),d)-d(22))
               endif
@@ -479,6 +486,12 @@ c for each $100 up to $100,000, at its middle (tables of 2013-16).
         shown=taxinc
         rows=roundsc.and.int(extnd(88)).gt.0.and.exemp.gt.0d0.and.
      &     in(law,1994,2017)
+c From $100,000 on there is no table. A whole-dollar tax from TAXSIM's
+c own brackets would jump at another cent than the worksheet's.
+        if(rows.and.taxinc.ge.100000d0) then
+           rows=.false.
+           taxinc=wcent(exact,d)
+        endif
         if(rows.and.taxinc.gt.0d0.and.taxinc.lt.100000d0) then
            width=100d0
            if(taxinc.lt.7000d0) width=50d0

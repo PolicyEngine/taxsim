@@ -107,7 +107,10 @@ c at the end.
       common/newshr/c(255)
       common/calc/st(25)
       common/artrials/paid(4),cols(25,4),mode,itry,ntry
+      common/mtrstep/fdiff,mtr
+      common/arheld/iheld(0:4,0:2)
       dimension d(255),dd(255),stsave(25)
+      if(fdiff.eq.0d0) iheld=9
       mode=0
       i49=int(extnd(49))
 c Option 51=4 calculates no state tax.

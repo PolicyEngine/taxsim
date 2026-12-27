@@ -136,6 +136,7 @@ taxsimid,year,state,mstat,page,depx,age1,pwages,idtl,opt1,opt1v,opt2,opt2v,gssi
 # Separate returns use the printed separate amount, with or without
 # dependents: $8,100 in 2014 (half the joint amount is $8,125), and
 # $10,025 in 2023.
+# Rows 128-130 use the $50 table after the separate deduction.
 128,2014,40,6,40,0,0,60000,2,88,1,0,0,0
 129,2014,40,6,40,1,8,60000,2,88,1,0,0,0
 130,2023,40,6,40,0,0,60000,2,88,1,0,0,0

@@ -46,6 +46,7 @@ atcqif	04ar.for
 taxlow	04ar.for
 testar	04ar.for
 artax77	04ar77.for
+aidends	04ar77.for
 ca3526	05ca.for
 cabracktol	05ca.for
 cabusiness	05ca.for
@@ -151,6 +152,7 @@ latax77	19la77.for
 medepcredit	20me.for
 meitem	20me.for
 mephase	20me.for
+mepref	20me.for
 merelief	20me.for
 meschedule	20me.for
 mestandard	20me.for
@@ -296,6 +298,7 @@ ortax77	38or.for
 patax	39pa.for
 ribase	40ri.for
 risteps	40ri.for
+ritable	40ri.for
 ritax	40ri.for
 ritax22	40ri.for
 ritax77	40ri.for
@@ -571,6 +574,8 @@ tax94	tax94.for
 tax97	tax97.for
 taxsim	taxsim.for
 tcalc	tcalc.for
+mecared	tcalc2.for
+mechoice	tcalc2.for
 tcalc2	tcalc2.for
 tminus	tminus.for
 trunc	twn.for

@@ -192,6 +192,7 @@ mdtax77	21md.for
 mdworksheets	21md.for
 propscale	21md.for
 stepmd	21md.for
+giftinc	22ma.for
 cbdiv	22ma.for
 cbgain	22ma.for
 cblimit	22ma.for
@@ -207,6 +208,7 @@ macbcr	22ma.for
 macbinc	22ma.for
 macbline	22ma.for
 matax	22ma.for
+magifts	22ma.for
 matax22	22ma.for
 matax77	22ma.for
 nmadep	22ma.for
@@ -523,6 +525,7 @@ eicunder25	misc.for
 exem	misc.for
 fagibase	misc.for
 fagiless	misc.for
+fagimore	misc.for
 gainfix	misc.for
 gainround	misc.for
 fagiround	misc.for

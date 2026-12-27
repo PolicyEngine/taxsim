@@ -1,0 +1,13 @@
+taxsimid,year,state,mstat,page,depx,age1,pwages,mortgage,mtr,idtl,opt1,opt1v
+# Surviving spouse, one child. By the form the federal credit ends at $94,000, on TAXSIM's line at $95,000. A step of option 52 across
+# $95,000 doesn't end the state credit: there is none by the form at either end. The rate stays 5.50%, or 7% in 2010.
+1,2017,34,5,40,1,8,94999.99,0,85,2,52,0.02
+2,2017,34,5,40,1,8,95000,0,85,2,52,-0.02
+3,2017,34,5,40,1,8,94999.99,20000,85,2,52,0.02
+4,2017,34,5,40,1,8,95000,20000,85,2,52,-0.02
+5,2017,34,5,40,1,8,94800,0,85,2,52,500
+6,2017,34,5,40,1,8,95300,0,85,2,52,-500
+7,2010,34,5,40,1,8,94999.99,0,85,2,52,0.02
+# 8: this step starts where the form still gives a credit, so $100 / $1,200 = 8.33 points come on top. 9: nothing ends within the step.
+8,2017,34,5,40,1,8,93900,0,85,2,52,1200
+9,2017,34,5,40,1,8,93900,0,85,2,52,0.02

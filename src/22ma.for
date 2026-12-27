@@ -181,7 +181,8 @@ c don't end the credit. By default the credit itself follows the
 c cents, as before. Within those 49 cents it stays what it is at the
 c limit, so another cent costs nothing there. If whole dollars leave
 c no credit there, it is zero as before. Option 88 takes whole
-c dollars on each line of Schedule CB.
+c dollars on each line of Schedule CB. A marginal step doesn't end a
+c credit of less than half a dollar, which the form never shows.
 c below is what a loss took the 5% income of Form 1 under zero. Then
 c only dividends, gains, benefits and transfers are left.
 c Form 1 rounds its own lines first. If that and rounding the total
@@ -195,6 +196,7 @@ c test ends the credit there too.
       integer item(18)
       logical within,unsure
       logical, save :: within0=.false.,unsure0=.false.,was0=.false.
+      logical, save :: over0=.true.
       common/data51/d51
       common/mtrstep/fdiff,mtr
       common /psubr/ dummy(13),extnd(0:100)
@@ -212,6 +214,7 @@ c test ends the credit there too.
      &      item(i).ne.68.and.item(i).ne.70) cycle
 c What option 49 leaves out of federal income isn't on a line.
          if(item(i).eq.int(extnd(49))) cycle
+         if(item(i).eq.216.and.int(extnd(49)).eq.17) cycle
          x=d(item(i))
          if(item(i).eq.17) x=x-d(216)
 c A capital loss adds nothing to total income.
@@ -220,6 +223,7 @@ c Half a dollar rounds up, for a loss too.
          forms=forms+sign(wdollar(abs(x),d),x)-x
       enddo
       x=d(12)-.001d0/stflate(d)
+      if(int(extnd(49)).eq.12) x=0d0
       forms=forms+wdollar(x,d)-x
       within=whole.le.top
       unsure=within.neqv.wdollar(forms,d).le.top
@@ -228,11 +232,11 @@ c Half a dollar rounds up, for a loss too.
          within0=within
          unsure0=unsure
          was0=was.le.top
+         over0=.not.within.or.count.gt.top
       elseif(unsure0.or.(unsure.and..not.was0)) then
          within=within0
       endif
       if(.not.within) return
-      past=count-top
       count=min(count,top)
 c Schedule CB uses real estate tax paid on the principal home.
       ptax=max(d51,.25d0*d(160))
@@ -243,7 +247,7 @@ c Schedule CB uses real estate tax paid on the principal home.
      &   -wdollar(.1d0*min(whole,top),d))
       if(i88.ne.0) then
          macbcr=printed
-      elseif(past.gt.0d0.and.printed.lt..5d0/stflate(d)) then
+      elseif(over0.and.printed.lt..5d0/stflate(d)) then
          macbcr=0d0
       endif
       macbcr=min(cap,macbcr)
@@ -1006,6 +1010,19 @@ c c(4), and gains, c(6), have lines of their own after that.
          cbcred=macbcr(d,hymax,cbmax(law),sedagi,closs,
      &      hy+uiout-below-blind-ageex-depex,below,
      &      hy+d(41)-blind-ageex-depex)
+c Positive otherprop can be royalties, which a loss does reduce, or
+c dividends, which it doesn't. The input doesn't say, so a return
+c with a loss beside it keeps the older credit.
+         prop=0d0
+         if(int(extnd(49)).ne.79) prop=portprop(d,law)
+         rest=c(2)-c(79)+uiout+sedagi+closs-prop
+     &      -agimill(int(d(101)))/stflate(d)-cbgain(d)-cbdiv(d,c)
+         if(prop.gt.0d0.and.rest.lt.-.005d0) then
+            hycb=max(0d0,hy+d(41)-blind-ageex-depex)
+            cbcred=0d0
+            if(hycb.le.hymax) cbcred=min(cbmax(law),
+     &         max(0d0,max(d51,.25d0*d(160))-.1d0*hycb))
+         endif
          statax=statax-cbcred
          credit=credit+cbcred 
          rcred=cbcred
@@ -1508,6 +1525,19 @@ c c(4), and gains, c(6), have lines of their own after that.
          cbcred=macbcr(d,hymax,cbmax(law),sedagi,closs,
      &      hy+uiout-below-blind-ageex-depex,below,
      &      hy+d(41)-blind-ageex-depex)
+c Positive otherprop can be royalties, which a loss does reduce, or
+c dividends, which it doesn't. The input doesn't say, so a return
+c with a loss beside it keeps the older credit.
+         prop=0d0
+         if(int(extnd(49)).ne.79) prop=portprop(d,law)
+         rest=c(2)-c(79)+uiout+sedagi+closs-prop
+     &      -agimill(int(d(101)))/stflate(d)-cbgain(d)-cbdiv(d,c)
+         if(prop.gt.0d0.and.rest.lt.-.005d0) then
+            hycb=max(0d0,hy+d(41)-blind-ageex-depex)
+            cbcred=0d0
+            if(hycb.le.hymax) cbcred=min(cbmax(law),
+     &         max(0d0,max(d51,.25d0*d(160))-.1d0*hycb))
+         endif
          statax=statax-cbcred
          credit=credit+cbcred 
          rcred=cbcred

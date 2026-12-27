@@ -17,6 +17,7 @@
       dimension tab17t(12,3),tab18t(12,3),tab19t(12,3),tab20t(12,3),            
      &tab21t(12,3),tab22t(6,3),ylow(4,0:2,2,2021:2022)
       dimension tabst1(2,10),tabst2(2,12),std(1998:2022)
+      dimension actend(5,2008:2020)
       dimension tabend(5,2007:2020),top98(3),tax98(0:42,3)
       dimension aif92(1992:2016),pcr(1987:2022),pcrcg(1999:last)                
       integer sep
@@ -177,6 +178,23 @@ c last two with 0 or 1 dependent and with 2 or more.
      8 15900d0,22500d0,25400d0,25500d0,31800d0,
      9 14900d0,21600d0,24800d0,24800d0,30800d0,
      & 15200d0,22000d0,25100d0,25200d0,31300d0/
+c The act's own limits, in the same order, from 2008. It indexes them
+c to the dollar by the average CPI-U of the 12 months to August, 3% at
+c most: from 2007 (Act 195 of 2007) and from 2010 (Act 736 of 2011).
+      data actend/
+     8 13905d0,19570d0,19570d0,22042d0,27501d0,
+     9 13931d0,19607d0,19607d0,22083d0,27553d0,
+     & 14137d0,19896d0,19896d0,22410d0,27960d0,
+     1 14340d0,20076d0,22739d0,22944d0,28475d0,
+     2 14709d0,20592d0,23323d0,23534d0,29207d0,
+     3 14958d0,20941d0,23719d0,23933d0,29702d0,
+     4 15194d0,21272d0,24094d0,24311d0,30171d0,
+     5 15263d0,21368d0,24202d0,24420d0,30307d0,
+     6 15386d0,21540d0,24397d0,24617d0,30551d0,
+     7 15691d0,21968d0,24882d0,25106d0,31158d0,
+     8 16071d0,22499d0,25483d0,25713d0,31912d0,
+     9 16376d0,22926d0,25968d0,26202d0,32518d0,
+     & 16615d0,23261d0,26346d0,26584d0,32992d0/
 c Printed 1998-2006 rows of $100 for option 88: single, head, joint
 c (Act 328 of 1997, sec. 3). top98 is the last tax-free income.
       data top98/7800d0,12100d0,15500d0/
@@ -1481,13 +1499,11 @@ c the table is tested on gross income, in the rows above.
          total=wcent(total-armill(d),d)
          iend=2*isize-1
          if(isize.gt.1.and.d(8).le.1) iend=iend-1
-c The act indexes the limits to the dollar, so one can lie up to $100
-c above the last printed row. The act's credit is nearly used up
-c there, except for heads with two dependents in 2019 and 2020 and
-c couples with two in 2013. So for them transfers end the table
-c $100 later.
+c The booklets end the table at its last printed row. The act's own
+c limit is often higher, and between the two it isn't settled which
+c one counts. So transfers end the table only above both.
          edge=tabend(iend,law)
-         if(iend.eq.3.and.law.ge.2019) edge=edge+100d0
+         if(law.ge.2008) edge=max(edge,actend(iend,law))
          if(iend.eq.5.and.law.eq.2013) edge=edge+100d0
 c Each trial of the pension exemption has its own total.
          ntrial=lone

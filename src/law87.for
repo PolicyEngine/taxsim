@@ -693,6 +693,8 @@ c Form 2441 and the CTC/ODC worksheet use line 11 AGI, after line 10b.
          if(int(extnd(88)).eq.1)
      &      agitol=agitol+64d0*epsilon(phagi)*comadd(5)
       endif
+c Round the completed worksheet income only for printed steps.
+      if(lawyr.ge.1991.or.int(extnd(88)).eq.1) stepagi=stepcent(phagi)
       exemps = d(7)+d(8)                                                  
 c IRC 151(d)(2) denies only the filer's own exemption.
 c P.L. 108-311 sections 201 and 208 bar dependents from
@@ -785,7 +787,7 @@ c Both modes use the published 1997 worksheet thresholds.
                ratio=0d0
             elseif(pepsteps.or.amt0102.or.lawyr.eq.1997) then
 c Use clean AGI. Only option 88 rounds up started intervals.
-               ratio=min(1d0,.02d0*phaseunits(phagi,exmphl,
+               ratio=min(1d0,.02d0*phaseunits(stepagi,exmphl,
      &                                        2500d0/sepret,agitol))
             else
                ratio=min(1d0,.02*max(0d0,agi-exmphl)/(2500/sepret))
@@ -1549,8 +1551,9 @@ c Probe one cent locally, keeping the dollar for printed steps.
       endif
       chr = 0.                                                                  
       if(lawyr.eq.2021.or.int(extnd(88)).eq.1) then
-         chr=cdccrate(lawyr,phagi,agitol)
-         careup=careup*cdccrate(lawyr,phagi+carestep*dagidw,agitol)
+         chr=cdccrate(lawyr,stepagi,agitol)
+         upagi=stepcent(phagi+carestep*dagidw)
+         careup=careup*cdccrate(lawyr,upagi,agitol)
       else if(lawyr.lt.1998) then
 c Exclude the CSV dividend adjustment from the table comparison.
          careagi=agi-eicdiv()
@@ -1595,7 +1598,7 @@ c Account for both 2021 ramps and option 88 steps.
       if(careprobe) then
          carenow=chcrst
 c Leave out the dividend marker, as careup does.
-         if(lawyr.ge.2018) carenow=child*cdccrate(lawyr,phagi,agitol)
+         if(lawyr.ge.2018) carenow=child*cdccrate(lawyr,stepagi,agitol)
          rchild=100d0*max(0d0,1d0-extnd(57))*(carenow-careup)
      &          /carestep
          pchild=0d0
@@ -1719,7 +1722,7 @@ c 5% of the $150,000-$200,000 range for a surviving spouse.
              crmx17 = min(crmx17,crfile)                                        
 c phaseouts                                                                     
              thresh = filing(mstat,75000.,150000.,112500.,75000.)               
-             excess=1000d0*phaseunits(phagi,thresh,1000d0,agitol)
+             excess=1000d0*phaseunits(stepagi,thresh,1000d0,agitol)
              ccr17 = ccrmax - min(crmx17,.05*excess)
 c Schedule 8812 line 5 worksheet. Only the enhancement
 c phases out in this band. Rates are percentage points.
@@ -1741,7 +1744,7 @@ c otherwise. In 2021 the enhancement phases out separately above.
             if(mstat.eq.2) cphase = phctcm(lawyr)                                 
          endif                                                                  
          if(int(extnd(88)).eq.1) then
-            excess=1000d0*phaseunits(phagi,cphase,1000d0,agitol)
+            excess=1000d0*phaseunits(stepagi,cphase,1000d0,agitol)
          else
             excess=max(0d0,phagi-cphase)
          endif
@@ -1777,8 +1780,8 @@ c sstax supplies the section 24(d)(2) payroll amount in ssmtax.
          chcred = (1-extnd(15))*chcred 
          if(lawyr.ge.2022) then 
 c Schedule 8812 lines 9-10. Only joint returns double $200,000.
-            excess200K=1000d0*phaseunits(phagi,200000d0*max(1d0,d(7)),
-     &                                  1000d0,agitol)
+            excess200K=1000d0*phaseunits(stepagi,
+     &                       200000d0*max(1d0,d(7)),1000d0,agitol)
             ctcred=max(0d0,precrd-.05d0*excess200K)
             chcred=ctcred
 c Lines 13-14: only tax limits the nonrefundable credit (avail, below).
@@ -2600,6 +2603,16 @@ c The 20% floor itself phases out above $400,000.
          pct=max(20d0,35d0-phaseunits(base,15000d0,2000d0,tol))
       endif
       cdccrate=pct/100d0
+      end
+
+c Federal worksheets use nominal cents, even if option 79
+c projects a state return. The input already excludes the marker.
+      double precision function stepcent(base)
+      implicit double precision(a-h,o-z)
+      common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
+     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
+      stepcent=base
+      if(int(extnd(88)).eq.1) stepcent=anint(100d0*rndup(base))/100d0
       end
 
 c IRC 21, 24(b) and 151(d)(3). Count a started interval only under

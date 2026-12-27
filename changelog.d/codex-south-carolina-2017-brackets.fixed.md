@@ -1,1 +1,1 @@
-South Carolina understated tax above the first bracket in 2009–13 and 2015–19. Correct the annual limits and use the printed tables with option 88, which can move tax either way.
+South Carolina: 2007–08 no longer tax the lowest bracket at 2.5%, and 2007–13 and 2015–19 now use each year's own brackets. The default tax falls by up to $74.46 in 2007–08 and rises by up to $18.00 in 2009–13 and 2015–19. With option 88 the tax of 2009–13 and 2015–19 comes from the printed tables, which can move it either way.

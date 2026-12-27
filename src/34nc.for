@@ -494,7 +494,8 @@ c Option 49 at 216 leaves the spouse's profit in income.
 c Active S corporation income counts too. The input doesn't say
 c which spouse has it, so take the one for whom it deducts more.
            scorp=0d0
-           if(i49.ne.213) scorp=d(213)
+c Option 86 replaces it in income, so there is nothing to deduct.
+           if(i49.ne.213.and.extnd(86).le.0d0) scorp=d(213)
            if(int(d(2)).eq.2) then
               adjbus=max(min(5d4,max(0d0,busown+scorp))
      &           +min(5d4,max(0d0,busspo)),

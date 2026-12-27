@@ -429,7 +429,7 @@ c Personal Exemption Phaseout starts at twice max exemption
       forms=ctlines(d,c,ff,pended,law,mill,fedadd,other)
 c Where line 1 in whole dollars reaches the limit for pensions or for
 c benefits, the form takes off less than the smooth line above does.
-c Test the exemption with the form's own amounts.
+c The tax is too low already then, so the half step below stays.
       fedln=c(2)-mill+fedadd+.01d0
       extra=0d0
       if(fedln.ge.thresa(mst2)) extra=pended-min(pended,
@@ -445,12 +445,13 @@ c keeps the smooth line too.
       line5=mst5
       if(mst1.eq.3) line5=1
       agiln=ptcagi+forms-.01d0
-      top=spo-agiln-extra
+      top=spo-agiln
       ii=ictrow(ptca,line5,agiln)
       unsure=(top.ge.0d0.neqv.top.ge.other).or.
      &   ii.ne.ictrow(ptca,line5,agiln+other)
       later=int(d(101))+int(extnd(79)).gt.law
-      full=top.ge.0d0.and..not.unsure.and..not.later
+      full=top.ge.0d0.and.extra.lt..005d0.and.
+     &   .not.unsure.and..not.later
       if(fdiff.eq.0d0) then
          full0=full
          unsur0=unsure

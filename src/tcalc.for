@@ -109,8 +109,11 @@ c itself ended up itemizing on a later pass with fewer expenses (#472).
 c The two are equal where the election changes, but not their federal
 c and state parts. A small marginal step keeps the election.
 c Every return sets it, also without gifts: the step can be one.
+c Where the standard trial itemizes for its state tax alone, it has
+c no room for the step, so compare the two as before.
          if(fdiff.eq.0d0) ndstd=preferstd
-         if(ndlong.and.abs(fdiff).le.2d0) preferstd=ndstd
+         if(ndlong.and.abs(fdiff).le.2d0.and..not.
+     &      (ndstd.and.cstd(26).gt.0d0)) preferstd=ndstd
          if(preferstd) then
            c=cstd
            st=ststd

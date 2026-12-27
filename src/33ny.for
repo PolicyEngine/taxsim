@@ -995,7 +995,10 @@ c Personal Exemptions for dependents only
 
 c Taxable Income
       deduc=max(stded,xitded)
-      taxinc=max(0d0,agi-deduc-exemp)
+c The dependent worksheet above already excluded the marker.
+      base=agi
+      if(d(105).le.0d0) base=agi-agimill(int(d(101)))/stflate(d)
+      taxinc=max(0d0,base-deduc-exemp)
 c Tax Before Credits with Worksheets 1-16.
 c Married filing separately uses the single rate schedule and tax
 c computation worksheets 7-11 (IT-201-I 2022-2025, "Single and

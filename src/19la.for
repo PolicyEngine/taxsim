@@ -188,6 +188,10 @@ c the nonrefundable credits c(58), incl. the credit for other
 c dependents; the 2021 child care credit is refundable and is not in
 c line 22) plus the NIIT c(173).
          fedtax=max(0d0,c(52)+c(70)-c(58))+c(173)
+c Option 79 can pair 2021 with pre-2001 federal tax.
+         iyr=int(d(101))
+         if(in(iyr,1987,2000)) fedtax=max(0d0,
+     &      fedtax-c(100)*agimill(iyr)/stflate(d))
       else
          fedtax=0d0
       endif
@@ -215,10 +219,9 @@ c LA Schedule E limitation on federal deduction for exempt income
       endif
 
 c AGI
-      agi=c(2)
 c IT-540 removes taxable benefits in subtr. Exclude only the
-c direct dividend marker from the 2022-24 bracket calculation.
-      if(in(law,2022,2024)) agi=agi-agimill(int(d(101)))
+c direct dividend marker from the bracket calculation.
+      agi=c(2)-agimill(int(d(101)))/stflate(d)
       agi=agi-subtr+ftadd
 
 c Tax Table Income Income

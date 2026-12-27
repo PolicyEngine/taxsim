@@ -1644,6 +1644,10 @@ c arcalc clears held (9) before each return.
       if(held(n,mode).eq.9) n=0
       base=held(n,mode)
       past=max(own,form).gt.row+.001d0
+c A step down from past the end that is within the last row, in cents
+c and in whole dollars, reaches the table.
+      if(base.eq.1.and.sure.eq.0.and.fdiff.lt.0d0.and..not.past)
+     &   sure=-1
       if(fdiff.eq.0d0) then
          held(ntrial,mode)=sure
          past0(ntrial,mode)=past

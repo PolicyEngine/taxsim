@@ -889,8 +889,10 @@ c marginal pass follows its base run in that.
             over=over0(k)
 c From 1982 this pass can lose the gifts, c(231), if the federal
 c return falls back to the standard deduction. Put them back.
-            back=over.and.c(26).eq.0d0.and.
-     &         abs(c(30)+c(231)-items(k)).lt.abs(c(30)-items(k))
+c They are out only if all of Schedule A is within the zero bracket
+c amount and a nonitemizer's own gifts.
+            back=over.and.c(26).eq.0d0.and.c(231).gt.0d0.and.
+     &         c(30)+c(231).le.c(3)+c(23)+1d-6
             if(back) c(30)=c(30)+c(231)
          endif
          if(law.le.1986.and.in(iyear,1977,1986).and.

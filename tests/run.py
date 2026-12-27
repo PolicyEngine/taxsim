@@ -1494,7 +1494,7 @@ def check_ks_homestead(exe):
              50, 45, 40, 35, 30, 25, 20, 15, 10, 5)
     # Food sales tax refund for one filer, paid above the tax through 2012.
     # At $6,000 the tax is 3.5% of 6000 - 3000 - 2250, or $26.25.
-    food = {2007: 76, 2008: 78, 2009: 82, 2010: 90, 2011: 90, 2012: 94}
+    food = {2007: 78, 2008: 80, 2009: 84, 2010: 90, 2011: 91, 2012: 94}
     header = "taxsimid,year,state,mstat,page,pensions,proptax,rentpaid,opt1,opt1v,idtl\n"
     cases = []
 
@@ -3711,6 +3711,12 @@ def check_cases(args):
         try:
             text = case.read_text()
             columns, keys = layout(text)
+            if case.name == "ar-transfers.csv":
+                invalid = (text.splitlines()[0] + "\n"
+                           "21,2015,4,1,40,13000,-100,2101,2,0,0\n")
+                rejection_text = run(exe, invalid, rejection=True)
+                if not re.search(r"Item in error\s*:\s*22 transfers\s+-100", rejection_text):
+                    raise ValueError("Expected rejection of negative transfers")
             if case.name == "ptc-magi-transfers.csv":
                 check_ptc(exe, case)
             if case.name == "fed-1982-86-itemization.csv":

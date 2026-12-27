@@ -206,6 +206,14 @@ c size, and the spacing allows for roundoff.
       lineup=anint(x+sign(8d0*spacing(x),x))-x
       end
 
+c The row of Table E for this Connecticut AGI. Limits are inclusive.
+      integer function ictrow(table,m,agi)
+      double precision table(3,28),agi
+      do ictrow=1,27
+         if(agi.le.table(m,ictrow)) return
+      enddo
+      end
+
       subroutine cttax24(d,c,statax,law)
 c sources:
 c https://taxsim.nber.org/historical_state_tax_forms/CT/2024/2024-R-0130.pdf
@@ -224,8 +232,8 @@ c https://www.ssa.gov/policy/docs/statcomps/supplement/2022/2a29-2a32.html
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       common/mtrstep/fdiff,mtr
-      logical later,full,full0
-      save full0,ii0
+      logical later,full,full0,unsure,unsur0
+      save full0,unsur0,ii0
       logical isexe,agevars,depvars,ispuf
       double precision mill
 
@@ -429,15 +437,28 @@ c Test the exemption with the form's own amounts.
       if(d(91).gt.0d0.and.fedln.ge.thres) extra=extra+ff-min(ff,
      &   c(79)-.25d0*min(d(91),c(2)-c(79)+.5d0*d(91)-c(203)))
 c Table A keeps the full exemption through its last whole dollar. The
-c form rounds the lines one by one. If only otherprop decides, the
-c smooth line stays, and the marginal run follows the first run. So
-c does a state year projected from the dollars of another year.
+c form rounds the lines one by one. With it, read Table E at the
+c form's line 5 as well. If only otherprop decides either one, the
+c smooth line and the cents stay, and the marginal run follows the
+c first run. A state year projected from another year's dollars
+c keeps the smooth line too.
+      line5=mst5
+      if(mst1.eq.3) line5=1
+      agiln=ptcagi+forms-.01d0
+      top=spo-agiln-extra
+      ii=ictrow(ptca,line5,agiln)
+      unsure=(top.ge.0d0.neqv.top.ge.other).or.
+     &   ii.ne.ictrow(ptca,line5,agiln+other)
       later=int(d(101))+int(extnd(79)).gt.law
-      top=spo+.5d0-ptcagi-forms-extra
-      full=top.gt.max(0d0,other)
-      if(fdiff.ne.0d0.and.(top.gt.0d0.neqv.top.gt.other)) full=full0
-      if(later) full=.false.
-      if(fdiff.eq.0d0) full0=full
+      full=top.ge.0d0.and..not.unsure.and..not.later
+      if(fdiff.eq.0d0) then
+         full0=full
+         unsur0=unsure
+         ii0=ii
+      elseif(unsure.or.unsur0) then
+         full=full0
+         ii=ii0
+      endif
       if(int(extnd(88)).eq.1.or.mst1.eq.3) then
          row=ceil(row) 
       elseif(full) then
@@ -505,33 +526,14 @@ c Tax before Credits
       taxbc=regtax+recap
 
 c Personal Tax Credit Use (1-pofrac) times taxbc
-c With the full exemption read Table E at the form's line 5 too.
-      ptcln=ptcagi
-      if(full.and.int(extnd(88)).ne.1.and.mst1.ne.3) ptcln=ptcagi+forms
-      do i=1,28
-         ii=i
-         if(mst1.eq.3) then
-            if(ptcagi.le.ptcsep(i)) exit
-         else
-            if(ptcln.lt.ptca(mst5,i)+.01d0) exit
-         endif
-      enddo
-c Where only otherprop decides, stay with the income in cents, and in
-c the marginal run with the first run's row.
-      if(ptcln.ne.ptcagi.and.other.ne.0d0) then
+      if(mst1.eq.3) then
          do i=1,28
-            jj=i
-            if(ptcln+other.lt.ptca(mst5,i)+.01d0) exit
+            ii=i
+            if(ptcagi.le.ptcsep(i)) exit
          enddo
-         if(jj.ne.ii) then
-            do i=1,28
-               ii=i
-               if(ptcagi.le.ptca(mst5,i)) exit
-            enddo
-            if(fdiff.ne.0d0) ii=ii0
-         endif
+      elseif(int(extnd(88)).eq.1.or..not.full) then
+         ii=ictrow(ptca,mst5,ptcagi)
       endif
-      if(fdiff.eq.0d0) ii0=ii
       ptc=taxbc*ptcb(ii)
 
 c CT-1040 line 9 follows the personal credit in line 6.

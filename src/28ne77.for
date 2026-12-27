@@ -1038,7 +1038,11 @@ c limit "or portion thereof". Separate filers have half the joint
 c limit, but the same $5,000. Option 88 counts a started step.
         fedagi=cleanfagi(d,c)
         if(int(extnd(88)).eq.1) fedagi=wcent(fedagi,d)
-        steps=phaseunits(agdiff-(c(2)-fedagi),0d0,5000d0,.005d0)
+c An income up to the limit has no step. Rounded up, it can only
+c reach the limit itself.
+        steps=0d0
+        if(agdiff.gt.0d0)
+     &     steps=phaseunits(agdiff-(c(2)-fedagi),0d0,5000d0,.005d0)
         xcred=max(0.0d0,cred(law)-5*steps)
         stxcr=xcred*c(68)                                                  
       endif

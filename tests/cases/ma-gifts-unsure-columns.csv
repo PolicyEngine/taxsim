@@ -26,7 +26,7 @@ taxsimid,year,state,mstat,page,sage,pwages,swages,pui,sui,nonprop,pensions,psemp
 11,2024,22,1,40,0,0,0,30000,0,0,800000,-405000,100000,100000,0,0,2
 12,2025,22,2,40,40,0,600000,0,0,0,500000,-726000,100000,100000,0,0,2
 # 13: federal 2020 has no limit on the loss, the state year 2024 has (option 79): 800000 - 305000 - 4400
-# - 100000 = 390600: 19530. 14: option 49 leaves otherprop out, so it makes no room for the gift:
-# 60000 - 1000 - 4400 = 54600: 2730.
+# - 100000 = 390600: 19530. 14: option 49 leaves otherprop out of the state's income as well, so
+# the gift counts only above it: 60000 - 4400 = 55600: 2780.
 13,2020,22,1,40,0,0,0,0,0,0,800000,-405000,0,100000,79,4,2
 14,2024,22,1,40,0,0,0,0,0,0,60000,0,100000,1000,49,79,2

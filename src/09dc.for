@@ -776,7 +776,7 @@ c added is what D.C. adds to federal income.
       double precision elc(3),limit,d(255),c(255)
       double precision deduc,fullit,added,factor,divoff,xndxa
       double precision wdollar,cleanfagi,fagi,ss,agi,used,low,basic,own
-      double precision start,taxinc,age
+      double precision start,taxinc,age,senior
       integer mstsurv
 c Option 49, PUF, or <=1986/2001-02 federal law already stripped .001.
       factor=1d0
@@ -833,6 +833,16 @@ c unmarried people (Rev. Proc. 2025-32), $50 more than for 2025.
             if(basic.eq.22500d0.or.(basic.eq.15000d0.and.
      &         int(d(3)).ne.2)) age=2000d0
             used=basic/factor+(deduc-basic)*(age+50d0)/(age*factor)
+c D.C. allows the federal deduction of $6,000 for each spouse of
+c 65 from 2026 (47-1803.04). 6% of income over $150,000 comes off
+c each. Married people need a joint return, and at the limit the
+c deduction of anybody unmarried is already used up.
+            if(int(d(2)).eq.2) then
+               senior=max(0d0,6000d0/factor
+     &            -.06d0*max(0d0,fagi-150000d0/factor))
+               if(d(10).ge.2d0) used=used+senior
+               if(d(10).ge.1d0) used=used+senior
+            endif
             own=used
          endif
       endif

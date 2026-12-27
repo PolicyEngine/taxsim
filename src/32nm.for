@@ -997,10 +997,14 @@ c older result compares it as it is, without rounding.
       logical function nmworks(d,c)
 c NMSA 7-2-18.1(A)(5) and (B)(2): the filer, or both spouses on a
 c joint return, work for others or run a business. A loss counts.
-c Test each business before Schedule SE nets and floors profit.
+c Test each business before Schedule SE nets and floors profit. A
+c marginal step that brings a business to exactly zero leaves it a
+c business, so test the amount before the step as well.
       implicit none
-      double precision d(255),c(255)
-      logical older
+      double precision d(255),c(255),fdiff,s,stflate
+      integer mtr
+      common/mtrstep/fdiff,mtr
+      logical older,spouse
       common/nmolder/older
       if(older) then
          nmworks=c(205).gt.0d0
@@ -1009,8 +1013,18 @@ c Test each business before Schedule SE nets and floors profit.
       endif
       nmworks=d(85).gt.0d0.or.d(17).ne.d(216).or.
      &   any(d(211:212).ne.0d0)
-      if(int(d(2)).eq.2) nmworks=nmworks.and.(d(86).gt.0d0.or.
-     &   d(216).ne.0d0.or.any(d(214:215).ne.0d0))
+      s=fdiff/stflate(d)
+      if(fdiff.ne.0d0) nmworks=nmworks
+     &   .or.(mtr.eq.17.and.abs(d(17)-s-d(216)).gt.1d-9)
+     &   .or.(mtr.eq.211.and.abs(d(211)-s).gt.1d-9)
+     &   .or.(mtr.eq.212.and.abs(d(212)-s).gt.1d-9)
+      if(int(d(2)).ne.2) return
+      spouse=d(86).gt.0d0.or.d(216).ne.0d0.or.any(d(214:215).ne.0d0)
+      if(fdiff.ne.0d0) spouse=spouse
+     &   .or.(mtr.eq.216.and.abs(d(216)-s).gt.1d-9)
+     &   .or.(mtr.eq.214.and.abs(d(214)-s).gt.1d-9)
+     &   .or.(mtr.eq.215.and.abs(d(215)-s).gt.1d-9)
+      nmworks=nmworks.and.spouse
       end
 
       subroutine nmtax22(d,c,statax,law,modagi,total)

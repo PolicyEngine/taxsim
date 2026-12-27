@@ -321,6 +321,8 @@ c Standard deduction for dependents through 2013
          endif                                                                  
         endif                                                                   
 c Itemized Deductions                                                           
+c For 2003-13 tcalc clears d(50) on the elected return when
+c option 49 omits it. Both branches use the limited c(24).
         if(law.le.2011) then                                                    
           if(c(26).gt.0.) then                                             
            deduc = min(d(50),max(c(24) - stded,0.0d0))                  

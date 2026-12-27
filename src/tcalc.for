@@ -136,6 +136,16 @@ c neither the choice of deductions nor the state tax deducted.
      &   c(74)=c(74)-st(14)
 
       extnd(49)=saved49
+c Preserve the federal election near the standard deduction.
+c Once chosen, apply G.S. 105-134.6 to that return. Option 49
+c omitted item 50 whichever tax won the income/sales election.
+c Keep the federal itemized amount after its limits.
+      if(abs(d(6)).eq.34.and.in(lawyr+int(extnd(79)),2003,2013)
+     &   .and.int(saved49).eq.50.and.c(26).gt.0d0.and.i51.ne.4) then
+         ds=d
+         ds(50)=0d0
+         call statax(ds,lawyr+int(extnd(79)),c)
+      endif
 c Schedule A limits apply only to the itemized deduction taken.
       if(c(26).eq.0) c(34)=0d0
 c Minnesota reconstructed the same Schedule A without the

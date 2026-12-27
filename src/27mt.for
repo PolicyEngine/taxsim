@@ -66,7 +66,7 @@ c
       logical isexe,agevars,depvars,ispuf
       common/comexe/isexe,agevars,depvars,ispuf
       common/mtrstep/fdiff,mtr
-      double precision, save :: hyup=0d0
+      double precision, save :: hyup=0d0,hy1up=0d0
       integer sep  
       dimension pcrdmaxa(1994:last)
 c Montana Form NOL, single filing thresholds on Form 461.
@@ -802,7 +802,9 @@ c of 1989) through 1996. HB 591 of 1997 made it a flat $6,300.
            hy1=max(0d0,hy-disregard)
 c prc1 -- Household Income Reduction Table
            if(int(extnd(88)).gt.0) then
-              hy1=wcent(hy1,d)
+c The marginal pass adds what the base run rounded here, too.
+              if(fdiff.eq.0d0) hy1up=wcent(hy1,d)-hy1
+              hy1=hy1+hy1up
               prc1=tablki(tab81,12,hyform-disregard,d)
            else
               prc1=tablki(tabred,12,hy1,d)

@@ -488,7 +488,7 @@ c v41 is the bracket on joint income, so drop these two rates.
 c Va. Code 58.1-339.8(D): a couple or filer who claims the age
 c deduction or an $800 exemption for age or blindness gets no low
 c income or earned income credit. Work the return out both ways and
-c keep the lower tax. On a tie the filer keeps the deduction. Compare
+c keep the lower tax. With option 88 final cents break ties. Compare
 c on Virginia income as the return shows it, without TAXSIM's $.001
 c dividend. One cent of income is then at least $.0002 of tax. The
 c return without the deduction takes the federal credit from vaeic.
@@ -497,6 +497,7 @@ c A filer with neither relief has nothing to choose.
       implicit double precision(a-h,o-z)
       dimension d(255),c(255),form(255)
       logical itemize,waive
+      common /psubr/ dummy(13),extnd(0:100)
       waive=.false.
       claimed=0d0
       given=1d0
@@ -518,6 +519,17 @@ c A filer with neither relief has nothing to choose.
      &               .false.)
          call vaboth(d,form,given,law,lawyr,itemize,tscale,0d0,.true.)
          waive=given.lt.claimed-5d-5
+c Whole-dollar income can tie while the reported tax differs.
+         if(int(extnd(88)).eq.1.and.law.ge.2006.and.
+     &      abs(given-claimed).le.5d-5) then
+            form=c
+            form(59)=vaeic(d,c)
+            call vaboth(d,form,retain,law,lawyr,itemize,tscale,
+     &                  divinc,.false.)
+            call vaboth(d,form,drop,law,lawyr,itemize,tscale,
+     &                  divinc,.true.)
+            waive=wcent(drop,d).lt.wcent(retain,d)
+         endif
          if(waive) c(59)=form(59)
 c If both ways cost nothing, the dividend must not move the federal
 c election. Work the tax out without it. Less than $.0001 is nothing.
@@ -530,6 +542,7 @@ c election. Work the tax out without it. Less than $.0001 is nothing.
             if(bare.lt.1d-4) bare=0d0
          endif
       endif
+      if(relief.eq.0d0.and.law.ge.2006) c(59)=vaeic(d,c)
       call vaboth(d,c,statax,law,lawyr,itemize,tscale,divinc,waive)
       c(59)=eic
       statax=min(statax,bare)
@@ -597,8 +610,7 @@ c exemptions for age and blindness (called from vapick).
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       common/xcom/x(55)
-      common/uisplitc/uisplit
-      logical in,limited,itemize,uisplit,ageclaim,waive
+      logical in,limited,itemize,ageclaim,waive
       dimension d(255),c(255),u(255)
       double precision tab(2,4),most(1977:last)
 c most(law) has to be updated every year                                        
@@ -685,7 +697,7 @@ c Two-earner deduction is an addition to federal AGI.
       iages=d(206)            
       ageclaim=law.le.1989.and.(iaget.ge.62.or.
      &   (mst.eq.2.and.iages.ge.62))
-      if(law.eq.1989.or.ageclaim) then
+      if(law.le.1999) then
 c nlaw restores the input removed by option 49. Use the same
 c mask for the income calculation and its scale.
         i49=mask
@@ -944,13 +956,14 @@ c Each election adds its own subtraction to this scale.
       tab(1,3)=most(law)
       agiw=0d0
       splitamt=0d0
-      if(law.eq.1989.or.ageclaim) then
+      if(law.le.1999) then
          if(mst.eq.2.and.agi.gt.0d0) then
-c 58.1-324 C 1. Each spouse's tax caps their credit, so
-c put their own wages, allowed business income and SE tax
-c deduction in that column. Option 49 restores the input.
-            agiw=.5d0*(agi-d(11))+d(86)
-            if(i49.eq.11) agiw=.5d0*agi
+c 58.1-324 C 1. Split before individual age deductions. Move
+c each owner's earnings and losses to their column, respecting
+c the option 49 mask. Half the remainder stays with each spouse.
+            total=agi+elder
+            agiw=.5d0*(total-d(11))+d(86)
+            if(i49.eq.11) agiw=.5d0*total
             bush=0d0
             busw=0d0
             if(i49.ne.17) then
@@ -994,7 +1007,9 @@ c so disallowed amounts never enter splitamt.
             agiw=agiw+.5d0*(busw-bush)
 c IRC 164(f) (1990+): put each spouse's deductible SE tax
 c in the same column as their profit.
-            if(iyear.ge.1990.and.extnd(87).le.0d0) then
+c Virginia restored the deduction to income in 1990-93.
+            if(iyear.ge.1990.and.extnd(87).le.0d0.and.
+     &         .not.in(law,1990,1993)) then
                sedh=.5d0*c(209)
                sedw=.5d0*c(210)
                if(in(iyear,2011,2012)) then
@@ -1077,25 +1092,44 @@ c Before 1987 the separate test needs the absent spouse's income.
          if(vaform(filingagi,law,d).lt.vaform(thresh,law,d)) statax=0d0
          if(mst.eq.2.and.law.le.1999.and.agi.gt.0d0) then
 c Separate computations on one return (58.1-324 C 3-5).
-c Share deductions by income. Keep personal and age exemptions
-c with each spouse and assign dependents to the primary filer.
-            total=agi+elder
-            if(.not.ageclaim) then
-               agiw=d(86)+.5d0*(total-d(11))
-c 23 VAC 10-110-170 B 2. Keep taxable UI with the recipient.
-               if(c(78).gt.0d0.and.d(82).gt.0d0.and.uisplit) then
-                  uidiff=(2d0*d(180)-d(82))*(c(78)/d(82))
-                  agiw=agiw+.5d0*max(-c(78),min(c(78),uidiff))
-               endif
-            endif
+c Keep personal and age exemptions with each spouse. With credits
+c for age, share deductions by income and give the dependents to
+c the primary filer.
             agih=total-agiw
-c 1998 Form 760 line 31(c). Only shared deductions are
-c apportioned by income. Keep each age deduction in its column.
+c 1998 Form 760 line 31(c). Keep each age deduction in its column.
             dedw=deduc*twn(agiw/total,0d0,1d0)
             dedh=deduc-dedw
             exempw=xmp(law)
             if(iages.ge.65) exempw=2d0*xmp(law)
             exemph=exemp-exempw
+            if(.not.ageclaim) then
+c 58.1-324 C 3-5. The spouses divide these deductions and the
+c dependents' exemptions as they agree. With one rate schedule the
+c tax is least when both taxable incomes are as near as possible,
+c if the deductions are at least one exemption.
+               exemph=xmp(law)
+               if(iaget.ge.65) exemph=2d0*xmp(law)
+               pool=max(0d0,deduc+exemp-exemph-exempw)
+               even=twn(.5d0*(pool+(agiw-eldeds-exempw)
+     &                 -(agih-eldedt-exemph)),0d0,pool)
+c Each dependent goes over whole, so try every number of them.
+               dedw=even
+               if(deduc.lt.xmp(law)) then
+                  best=huge(1d0)
+                  do k=0,nint((pool-deduc)/xmp(law))
+                     part=twn(even,k*xmp(law),k*xmp(law)+deduc)
+                     call look2(tab,max(0d0,agiw-eldeds-part-exempw),
+     &                          4,n,taxw,1d0,0d0,rtw,d)
+                     call look2(tab,max(0d0,agih-eldedt-exemph
+     &                          -(pool-part)),4,n,taxh,1d0,0d0,rth,d)
+                     if(taxh+taxw.lt.best) then
+                        best=taxh+taxw
+                        dedw=part
+                     endif
+                  enddo
+               endif
+               dedh=pool-dedw
+            endif
             taxyw=max(0d0,agiw-eldeds-dedw-exempw)
             taxyh=max(0d0,agih-eldedt-dedh-exemph)
             if(ageclaim) then

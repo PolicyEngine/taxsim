@@ -6,7 +6,7 @@ c guessed fed,xcred,surtax,eicr
       logical isexe,agevars,depvars,ispuf
       common/comexe/isexe,agevars,depvars,ispuf
       parameter(last=2025,las=1)                                       
-      logical in,keepui,orui,invok
+      logical in,keepui,orui,invok,orkeep
       common/mrhc/mrh
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
@@ -677,18 +677,27 @@ c v38: dependent care credit plus the Working Family credit
       if(law.ge.2016.and.sep.eq.1.and.ncccr.gt.0.and.
      &   d(64).gt.0.d0) then
          agip=max(agi,cleanfagi(d,c))
-         if(int(extnd(88)).eq.1) then
+c The printed bands are in whole dollars.
+c An income under half a dollar stays in the first band.
+         cents=wcent(agip,d)
+         if(.not.orkeep(d)) then
+            agip=wdollar(agip+orcents(d,c,agip),d)
+         elseif(int(extnd(88)).eq.1) then
             agip=wdollar(agip,d)
          else
-            agip=wcent(agip,d)
+            agip=cents
          endif
 c Include the upper end of each band in the strict itablt lookup.
          agip=agip-0.003d0
+         if(cents.gt.0d0.and.int(extnd(88)).ne.1)
+     &      agip=max(agip,.001d0)
          if(agip.gt.0d0) then
+c Form 2441 lines 4-5: earnings less half of the tax on them.
+            call orhalf(d,c,agi,halfh,halfs)
             expens = min(d(64),12000.0d0*ncccr)
-            earnh = d(85)+d(211)+d(212)+d(17)-d(216)
+            earnh = d(85)+d(211)+d(212)+d(17)-d(216)-halfh
             if(mst.eq.2) then
-               earns = d(86)+d(214)+d(215)+d(216)
+               earns = d(86)+d(214)+d(215)+d(216)-halfs
                expens = max(0.0d0,min(expens,earnh,earns))
             else
                expens = max(0.0d0,min(expens,earnh))
@@ -789,6 +798,109 @@ c after it has chosen the deductions.
       credit = credit + rebate + surt
       return                                                                    
       end                                                                       
+
+      subroutine orhalf(d,c,agi,halfh,halfs)
+c The part of each spouse's self-employment tax that federal law
+c deducts. It goes by the federal year, which option 79 can set
+c apart from Oregon's: nothing before 1990, more in 2011 and 2012.
+c An income of a few cents is zero in whole dollars. The forms give
+c no credit then, but TAXSIM keeps the first band. Such a return keeps
+c whole earnings too. A marginal run follows the return itself.
+      implicit double precision(a-h,o-z)
+      logical orkeep
+      logical, save :: tiny=.false.
+      dimension d(255),c(255)
+      common/mtrstep/fdiff,mtr
+      if(fdiff.eq.0d0) tiny=wdollar(max(agi,cleanfagi(d,c)),d).le.0d0
+      halfh=0d0
+      halfs=0d0
+      if(d(101).lt.1990d0) return
+      if(tiny.or.orkeep(d)) return
+      halfh=.5d0*c(209)
+      halfs=.5d0*c(210)
+      if(d(101).eq.2011d0.or.d(101).eq.2012d0) then
+         halfh=c(251)
+         halfs=c(252)
+      endif
+      end
+
+      logical function orkeep(d)
+c Option 49 at 216 leaves the spouse's profit in the total (17),
+c so the federal return keeps it and nothing is left out.
+c True if option 49 leaves income out of the federal return. The
+c care credit then reads its percentage at too low an income, so
+c it keeps whole earnings and bands in cents. An empty item, or
+c TAXSIM's $.001 dividend, leaves out nothing. Judge the item
+c without what mtr adds, so the marginal pass follows the return.
+c Also true without the children's ages. Counts by age group don't
+c show who is under three or just turned six, where Oregon pays a
+c larger share, so that credit stays as it was until age1 is there.
+      implicit double precision(a-h,o-z)
+      logical isexe,agevars,depvars,ispuf
+      common/comexe/isexe,agevars,depvars,ispuf
+      dimension d(255),list(17)
+      common /psubr/ dummy(13),extnd(0:100)
+      common/mtrstep/fdiff,mtr
+      data list/11,12,14,17,20,21,68,70,72,79,82,91,211,212,213,
+     &   214,215/
+      orkeep=.not.agevars
+      if(orkeep) return
+      do k=1,17
+         if(int(extnd(49)).eq.list(k)) then
+            item=list(k)
+            base=d(item)
+            if(mtr.eq.item.or.(item.eq.11.and.
+     &         (mtr.eq.85.or.mtr.eq.86))) base=base-fdiff/stflate(d)
+            orkeep=abs(base).gt..005d0/stflate(d)
+         endif
+      enddo
+      end
+
+c The cents that option 49 leaves out of federal income where orkeep
+c is false: up to half a cent of the item and what mtr adds to it.
+c The care credit's band counts them, and what they add to taxable
+c Social Security. The first cents of unemployment pay in 2020 aren't
+c income. base is the federal income without the item. Gains count
+c as far as the limit on capital losses lets them.
+      double precision function orcents(d,c,base)
+      implicit double precision(a-h,o-z)
+      dimension d(255),c(255)
+      common /psubr/ dummy(13),extnd(0:100)
+      orcents=0d0
+      i=int(extnd(49))
+      if(.not.any(i.eq.[11,12,14,17,20,21,68,70,72,79,82,211,212,213,
+     &   214,215,91])) return
+      if(i.eq.82.and.int(d(101)).eq.2020) return
+      orcents=d(i)
+      if(i.eq.12) orcents=max(0d0,d(i)-.001d0/stflate(d))
+      if(i.eq.68.or.i.eq.70) orcents=max(-3000d0,d(68)+d(70))
+     &   -max(-3000d0,d(68)+d(70)-d(i))
+      if(i.eq.91) orcents=0d0
+      if(d(91).le.0d0) return
+      other=base-c(79)
+      if(int(d(101)).eq.2020) other=other+d(82)-c(78)
+      held=c(79)
+      if(i.ne.91) held=orbenefit(d,other)
+      orcents=orcents+orbenefit(d,other+orcents)-held
+      end
+
+c Publication 915: taxable Social Security is half of what is over
+c one income, up to half of the benefits, and from 1994 85% of what
+c is over another.
+      double precision function orbenefit(d,other)
+      implicit double precision(a-h,o-z)
+      dimension d(255)
+      iyr=int(d(101))
+      flate=stflate(d)
+      j=jstat(int(d(2)))
+      gap=filing(j,9000.,12000.,9000.,0.)/flate
+      over=max(0d0,other+.5d0*d(91)
+     &   -filing(j,25000.,32000.,25000.,0.)/flate)
+      if(iyr.le.1993) gap=max(gap,over)
+      orbenefit=min(.85d0*d(91),.5d0*min(over,gap,d(91))
+     &   +.85d0*max(0d0,over-gap))
+      if(iyr.le.1983) orbenefit=0d0
+      end
 
 c ORS 316.085(5). From 2013 only federal AGI above the limit
 c disallows the credit. Remove the dividend marker and its effect
@@ -911,7 +1023,7 @@ c Schedule E in c(8) holds S corporation income only from 1987.
 c 2024 rates https://or-us.icalculator.com/income-tax-rates/2024.html
       implicit double precision (A-H,O-Z)
       dimension upper(25),clean(255)
-      logical columnS
+      logical columnS,orkeep
       logical isexe,agevars,depvars,ispuf
       common/comexe/isexe,agevars,depvars,ispuf
       parameter(last=2025,las=1)                                       
@@ -1122,17 +1234,25 @@ c non-refundable credits
       ncccr = min(2,numlt(13,d))
       if(sep.eq.1.and.ncccr.gt.0.and.d(64).gt.0.d0) then
          agip=max(agi,fagi)
-c The care bands include their upper ends.
+c The care bands are in whole dollars and include their upper ends.
          if(int(extnd(88)).eq.1) then
+            if(.not.orkeep(d)) agip=agip+orcents(d,c,agip)
             agip=bandtop(agip,agip,upper(24),1d0,d)
-         else
+         elseif(orkeep(d)) then
             agip=wcent(agip,d)-.003d0
+         else
+c An income under half a dollar stays in the first band.
+            cents=wcent(agip,d)
+            agip=wdollar(agip+orcents(d,c,agip),d)-.003d0
+            if(cents.gt.0d0) agip=max(agip,.001d0)
          endif
          if(agip.gt.0d0) then
+c Form 2441 lines 4-5: earnings less half of the tax on them.
+            call orhalf(d,c,agi,halfh,halfs)
             expens = min(d(64),12000.0d0*ncccr)
-            earnh = d(85)+d(211)+d(212)+d(17)-d(216)
+            earnh = d(85)+d(211)+d(212)+d(17)-d(216)-halfh
             if(mst.eq.2) then
-               earns = d(86)+d(214)+d(215)+d(216)
+               earns = d(86)+d(214)+d(215)+d(216)-halfs
                expens = max(0.0d0,min(expens,earnh,earns))
             else
                earns=0

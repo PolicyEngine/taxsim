@@ -682,7 +682,11 @@ c The CSV's own amount leaves out the cent that mtr=82 adds.
       if(isexe.and.int(extnd(49)).ne.82) unemp=max(x(21),x(35)+x(36))
       halves=mst.eq.2.and.law.ge.2022.and.unemp.gt.0d0.and.
      &   (.not.uisplit.or.x(21).gt.x(35)+x(36)+.005d0)
-      if(lone.gt.0.and.halves) return
+c No printed tax here, and none left from the call before.
+      if(lone.gt.0.and.halves) then
+         printed=1d20
+         return
+      endif
       
 c Pension exclusion can't be taken with pension credit
       pension=d(20)+d(72)

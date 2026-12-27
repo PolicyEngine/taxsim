@@ -241,7 +241,7 @@ c and its effect on taxable benefits once, before either tax.
 c Only the early federal returns preserve provisional income
 c in c(152) through the state call. Tax01 reuses that slot.
          if(in(ifedyr,1987,2000)) then
-            call agiclean(d,ifedyr,mill,agi)
+            call agiclean(d,ifedyr,mill,agi,phss)
          else
             agi=agi-mill
          endif
@@ -831,7 +831,7 @@ c The CSV reader maps a surviving spouse with a child to head.
       base=fagi
 c Remove any effect of the dividend marker on taxable benefits.
       if(law.le.1990.and.d(101).ge.1987.and.c(79).gt.0d0)
-     &   call agiclean(d,int(d(101)),off,base)
+     &   call agiclean(d,int(d(101)),off,base,phss)
       ctfile=cutoff-base.le.tol
       if(d(105).eq.0d0) return
       if(law.le.1986) then

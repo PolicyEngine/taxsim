@@ -1,0 +1,10 @@
+taxsimid,year,state,mstat,page,sage,depx,age1,pwages,childcare,mortgage,idtl,mtr
+# Maine 1985: may a parent itemize whose deductions pass $2,390 only with the state tax? A payment in cents must be the tax it leads to.
+# 1: $2,389.98 needs three cents. They lead to 1.993 - 15% x 13.1197 = .02505, so three. 2: one cent of wages more leads to
+# .02498, two cents, so the standard deduction: 6.92, and the rate of row 1 is 999.
+# 3-5: $2,389.99 needs two cents. The care credit is 30% of $135.23, and the tax .01485, .01495, .01505: only row 5 itemizes.
+1,1985,20,1,35,0,1,4,4589.28,1500,2389.98,2,85
+2,1985,20,1,35,0,1,4,4589.29,1500,2389.98,2,85
+3,1985,20,1,35,0,1,4,5000.01,135.23,2389.99,2,85
+4,1985,20,1,35,0,1,4,5000.02,135.23,2389.99,2,85
+5,1985,20,1,35,0,1,4,5000.03,135.23,2389.99,2,85

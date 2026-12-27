@@ -1,0 +1,8 @@
+taxsimid,year,state,mstat,page,sage,idtl,mortgage,charcash,mtr,opt1,opt1v,pwages
+# Option 49 at 12 leaves dividends out of the federal return, but Maryland's exclusion adds them back, with the .001 of the CSV driver.
+# The deductions and the exemption use up the income, so the tax and the rate are 0.
+1,1986,21,1,40,0,2,2550,0,56,49,12,3350
+2,1986,21,1,40,0,2,2470,100,56,49,12,3370
+3,1986,21,1,40,0,2,2470,100,58,49,12,3370
+4,1986,21,1,40,0,2,2500,0,56,49,12,3300
+5,1986,21,1,40,0,2,2470,100,56,0,0,3370

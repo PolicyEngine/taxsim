@@ -233,6 +233,7 @@ c count as far as c(8) and capgn hold them.
       logical isexe,agevars,depvars,ispuf
       common/comexe/isexe,agevars,depvars,ispuf
       dimension d(255),c(255)
+      double precision net
       integer list(7)
       data list/73,74,75,76,77,78,79/
       own=max(0d0,-d(85))+max(0d0,d(216)-d(17))
@@ -241,11 +242,20 @@ c count as far as c(8) and capgn hold them.
       if(d(2).eq.2d0) spouse=spouse
      &   +max(0d0,-d(214))+max(0d0,-d(215))
       both=sum(max(0d0,-d([14,19,20,23,24,72])))
+c Before 1987 capgn can hold only the taxed part of a net gain. The
+c rest isn't a loss.
+      net=d(68)+d(70)
+      if(net.le.0d0) net=capgn
       if(min(d(68),d(70)).lt.0d0) both=both
-     &   +max(0d0,max(0d0,d(68))+max(0d0,d(70))-capgn)
-c artax has cleared S corporation income, which c(8) holds.
+     &   +max(0d0,max(0d0,d(68))+max(0d0,d(70))-net)
+c From 1987 c(8) holds S corporation income, which artax has cleared.
+c In earlier federal years it stands by itself.
       scorp=0d0
-      if(isexe.and.int(extnd(49)).ne.213) scorp=x(28)/stflate(d)
+      if(d(101).lt.1987d0) then
+         both=both+max(0d0,-d(213))
+      elseif(isexe.and.int(extnd(49)).ne.213) then
+         scorp=x(28)/stflate(d)
+      endif
       gains=max(0d0,scorp)+sum(max(0d0,d(list)))
       if(extnd(86).gt.0d0) then
          both=both+max(0d0,-c(8))

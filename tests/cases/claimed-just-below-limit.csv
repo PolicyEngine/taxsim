@@ -1,0 +1,4 @@
+taxsimid,year,state,mstat,page,depx,age1,psemp,intrec,gssi,idtl,mtr
+# 442.98 and 4757.019999349125 of taxable benefits are a hair below 5200, so the credit stays: 34% x 411.71 = 139.98. A cent more is over.
+1,2025,5,8,70,1,2,442.81,.17,67781.36,2,85
+2,2025,5,8,70,1,2,442.81,.18,67781.36,2,85

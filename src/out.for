@@ -144,8 +144,8 @@ c         le n = 1024
          else
            write(*,5) '      State not specified'
          endif
-         write(*,2) '   4. Federal IIT Liability:    ',  fold
-         write(*,2) '   5. State IIT Liability:      ',  sold
+         write(*,2) '   4. Federal IIT Liability:    ',  fout
+         write(*,2) '   5. State IIT Liability:      ',  sout
          write(*,2) '   6. SS Payroll Tax Liability: ',  ficaout
          if(mtr.eq.85) then
            write(*,*) 'Marginal Rates wrt  Earner'

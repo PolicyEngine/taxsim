@@ -66,7 +66,7 @@ c A one-cent wage bump magnifies tax differences by 10,000.
       logical mecare,lastitem,mecared,forced
       common/meelect/xfull,xneed,melect,forced
       common/mtrstep/fdiff,mtr
-      integer, save :: melect0(2)=0
+      common/meelect0/melect0(2)
       logical fixed,settled,schr,meschedr,isexe,agevars,depvars,ispuf,
      &        waspuf
       d(50)=0.

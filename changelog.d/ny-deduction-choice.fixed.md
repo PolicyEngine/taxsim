@@ -1,0 +1,1 @@
+New York surviving spouses with a large capital gain could pay a few dollars too much federal tax in 1979–81, because TAXSIM switched back and forth between two deductions. It now works out each New York deduction by itself and keeps the one with the lower total of federal and state tax.

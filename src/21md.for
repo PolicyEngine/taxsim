@@ -798,7 +798,7 @@ c state year's.
       if(int(extnd(49)).eq.14) iexyr=law
 c Article 81 sec. 280B counts people, not personal exemptions.
       people=txp
-      if(in(law,1982,1986).and.d(105).gt.0d0) people=1d0
+      if(law.le.1986.and.d(105).gt.0d0) people=1d0
       if(law.le.1986) agi=agi+.5d0*max(c(36)-10000d0*people,0d0)
      &                         +divexc(d,c,iexyr)
       if(law.eq.1980)agi = agi-twn(d(14),0.0d0,200.*d(7))                 

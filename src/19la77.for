@@ -134,7 +134,8 @@ c from 2009 the tax still counts any that are given.
       sep = 1                                                                   
       if(mst.eq.3.or.mst.eq.6) sep = 2                                          
 c AGI                                                                           
-      agi = c(2)                                                           
+c Outside 2003-08, subtr already removes taxable benefits.
+      agi=c(2)-agimill(iyr)/stflate(d)
 c Annual retirement income exemption for taxpayers 65 and over.                 
       penexc = 0.                                                               
       if(law.ge.1981)penexc = twn(d(20)+d(72),0.0d0,6000.*d(9))        
@@ -172,6 +173,10 @@ c In 2021 the credit is refundable and was never taken off.
          if(iyr.ne.2021) fedtax=fedtax+off
       endif
       if(period) fedtax=max(0d0,fedtax-dividtax(d,c,c(2)-agi))
+c Through 2000 the regular federal tax still includes tax on
+c the marker. Remove it before deducting tax net of credits.
+      if(in(iyr,1987,2000)) fedtax=max(0d0,
+     &   fedtax-c(100)*agimill(iyr)/stflate(d))
       ftadd=0.d0
       if(agi.gt.0d0.and.fedtax.gt.0d0.and.subtr.gt.0d0)then
          if(subtr.le.50000.d0) then                                             

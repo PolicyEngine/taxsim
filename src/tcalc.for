@@ -18,8 +18,8 @@
       double precision, save :: nddata(255),ndfed,ndstate
       logical nogift
       common/ndgiftc/nogift
+      common/scgapc/scgap
       common/mtrstep/fdiff,mtr
-      common/meelect0/melect0(2)
       common/idround/resid(0:4,0:1)
       logical idyears
       common/idworksheet/depearn,idyears
@@ -33,7 +33,6 @@ c nlaw has refreshed c even when no state calculation runs.
 c A probe can enter a trial skipped by this return's base pass.
       if(fdiff.eq.0d0) resid=0d0
       sadded=0d0
-      if(fdiff.eq.0d0) melect0=0
       i51=int(extnd(51))
       d51=d(51)
 c Use the same qualifying return for both itemization trials.
@@ -75,6 +74,9 @@ c try compulsory itemize
          stitm=st
          saditm=sadded
          taxitm=citm(1)+citm(74)
+c South Carolina's printed tax, option 88: see scgap in 41sc.for.
+         if(int(abs(d(6))).eq.41.and.in(lawst,2009,2019).and.
+     &      int(extnd(88)).gt.0) taxitm=taxitm+scgap
 c North Dakota, 1987 to 1999: only the itemized trial gets the credit
 c for gifts to schools, and few gifts are that. So a gift must not
 c decide the election. Take the trial without the credit for it.
@@ -221,6 +223,16 @@ c Option 49=4 would clear the mark. The first run has left out d(4).
 c Option 4 keeps the preliminary income tax. Recompute payroll
 c on each pass so the wage or SE increment reaches the FICA rate.
       if(i51.eq.4) call sstax(d,c,lawyr)
+c Report Alabama Schedule A for these gifts even on the first
+c pass. Leave federal results alone and state tax off in mode 4.
+      if(i51.eq.4.and.abs(d(6)).eq.1d0.and.in(lawyr,1982,1986)
+     &   .and.in(lawst,1982,1986).and.any(d(58:60).gt.0d0)) then
+         citm=c
+         call statax(d,lawst,citm)
+         stitm=st
+         st=0d0
+         st(6)=stitm(6)
+      endif
 
 c Oregon paid its refunds of 1978-2006 tax apart from the return.
 c Take them off after every election and pass, so they change

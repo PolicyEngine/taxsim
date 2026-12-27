@@ -1,5 +1,6 @@
 taxsimid,year,state,mstat,page,sage,depx,age1,age2,pwages,psemp,scorp,pui,sui,idtl,opt1,opt1v,age3,age4
-# Row 1: 76000 > 52400. (76000 - 10800) x 5% - 360 = 2900.
+# Row 1: 76000 > 52400. (76000 - 10800 - 2000) x 5% - 360 = 2800.
+# The 2000 is payroll tax, deducted from the S corporation profit.
 # Rows 2-31 and 32-61: sizes 1-6, wages plus 6000 UI, at each
 # limit minus $1, minus 1 cent, exactly, plus 1 cent and plus $1.
 # 2020: twice (12760 + 4480 per extra person) gives

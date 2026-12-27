@@ -1,0 +1,10 @@
+taxsimid,year,state,mstat,page,sage,pwages,swages,psemp,proptax,idtl,mtr,opt1,opt1v
+# 1: the next cent of profit leaves income at 34999.99, so the rate is 4.7% x (1 - .070648) = 4.37. 2: with this cent it is 35000.
+1,2024,27,1,70,0,34068.44,0,1002.36,2900,2,17,0,0
+2,2024,27,1,70,0,34068.44,0,1002.38,2900,2,17,0,0
+# 3-5: 34051.56 + 1020 - 72.060705 = 34999.4993. With the deduction in cents it is 34999.50, or 35000. If the two ways differ, the older band stays.
+3,1998,27,1,70,0,34051.56,0,1020,2900,2,85,88,1
+4,2022,27,1,70,0,34051.56,0,1020,2900,2,85,88,1
+5,2024,27,1,70,0,34051.56,0,1020,2900,2,85,88,1
+# 6: 10999.55 less .0545 for two earners is 10999.4955. The same: the older band, 4.5%, stays.
+6,1982,27,2,70,68,10998.46,1.09,0,560,2,85,88,1

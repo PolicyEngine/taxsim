@@ -3,6 +3,7 @@ d51	00util.for
 disab	00util.for
 disap	00util.for
 divexc	00util.for
+fedsed	22ma.for
 hhincome	00util.for
 irales	00util.for
 itwn	00util.for
@@ -187,9 +188,15 @@ mdtax77	21md.for
 mdworksheets	21md.for
 propscale	21md.for
 stepmd	21md.for
+cbdiv	22ma.for
+cbgain	22ma.for
+cblimit	22ma.for
+cbloss	22ma.for
 ma62f	22ma.for
 mabiz	22ma.for
 macare	22ma.for
+macbcr	22ma.for
+macbinc	22ma.for
 matax	22ma.for
 matax22	22ma.for
 matax77	22ma.for

@@ -1,8 +1,8 @@
 taxsimid,year,state,mstat,page,sage,depx,age1,pwages,psemp,ssemp,scorp,rentpaid,proptax,opt1,opt1v,idtl,transfers,ltcg
 # G.L. c. 62 sections 2(d)(1)(K) and 6(k). Net business income is zero.
-# 18000/4 - (40000-700)/10 = 570. Tax is 1325-570 = 755.
+# 18000/4 - (40000-700)/10 = 570. Tax is 1325-570 = 755. Less 5% of 2000 of payroll tax: 655.
 1,2024,22,2,67,60,0,0,0,-50000,50000,40000,18000,0,0,0,2,0,0
-# Claimed filers get zero even with qualifying rent. Tax stays 1545.
+# Claimed filers get zero even with qualifying rent. Tax stays 1545, less the same 100: 1445.
 2,2024,22,8,67,0,0,0,50000,-50000,0,40000,18000,0,0,0,2,0,0
 # No self-employment either. No credit on either side of 2022.
 3,2021,22,8,67,0,0,0,40000,0,0,0,18000,0,0,0,2,0,0

@@ -195,8 +195,12 @@ cbgain	22ma.for
 cblimit	22ma.for
 cbloss	22ma.for
 ma62f	22ma.for
+mabank	22ma.for
 mabiz	22ma.for
+surema	22ma.for
 macare	22ma.for
+mapool	22ma.for
+maroom	22ma.for
 macbcr	22ma.for
 macbinc	22ma.for
 macbline	22ma.for

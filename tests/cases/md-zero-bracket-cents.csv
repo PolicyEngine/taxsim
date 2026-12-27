@@ -1,0 +1,7 @@
+taxsimid,year,state,mstat,page,sage,pwages,swages,mortgage,charcash,charprop,idtl,opt1,opt1v
+# Schedule A and the zero bracket amount are compared in cents: $3,670.002 isn't more than $3,670.
+1,1986,21,2,35,35,3699.95,2000.06,920,2800,0,2,0,0
+2,1986,21,2,35,35,3699.97,2000.06,920,2800,0,2,0,0
+3,1986,21,1,35,0,3500.01,0,1430,0,1100,2,0,0
+4,1986,21,1,35,0,3500.01,0,1430,0,1100,2,88,1
+5,1986,21,1,35,0,3500.02,0,1430,0,1100,2,0,0

@@ -31,7 +31,7 @@ c
       dimension retlim(2,2009:last)
       double precision minst(1996:last)                                         
       common/uisplitc/uisplit
-      logical cmbsep,uisplit
+      logical cmbsep,uisplit,ownss
       integer sep  
       dimension pcrdmaxa(1994:last)
 c Montana Form NOL, single filing thresholds on Form 461.
@@ -196,6 +196,11 @@ c for state subtractions and for both spouses in splitagi.
          d(180)=0d0
       endif
       if(iomit.eq.91) d(91)=0d0
+      if(iomit.eq.11) d(85:86)=0d0
+      if(iomit.eq.17) then
+         d(17)=0d0
+         d(216)=0d0
+      endif
       c=cin
 c The dividend can change both income and deductible federal
 c tax. Use the same clean return for both spouses and credits.
@@ -297,6 +302,15 @@ c includes the IRC 1211(b) separate loss limit (-$1,500 since 1978),
 c and MCA 15-30-111(1) starts from federal AGI with no extra state
 c capital-loss subtraction.
 c  social security benefits are taxed on a different agi base                   
+c The input has one benefit amount for a couple. If one spouse is
+c 65 or older and the other under 62, the benefits are nearly always
+c the older one's, so each column has its own worksheet (from 1985).
+c For other couples it isn't known. Nor is it if an age is missing:
+c the primary's is then 0, and taxsim sets the spouse's to 40.
+      young=min(d(205),d(206))
+      ownss=law.ge.1985.and.mst.eq.2.and.young.gt.0d0.and.
+     &   young.ne.40d0.and.young.lt.62d0.and.
+     &   max(d(205),d(206)).ge.65d0
       ssagi=0.                                                                  
       ssb = d(91)                                                            
       if(law.ge.1984.and.ssb.gt.0) then                                         
@@ -306,7 +320,8 @@ c line 7 takes off. Transfers aren't in it.
         xl8 = subtr + c(17) - d(156)                                    
 c Form 2 p. 6, line 8 includes the interest subtraction. If the
 c columns lose half of it, include the resulting taxable benefits
-c in the younger spouse's column as well.
+c in the younger spouse's column as well, unless the columns have
+c their own worksheets.
         do i=1,2
           xl9 = xl6 - xl8                                                       
           if(mst.eq.1.or.mst.eq.4.or.mst.eq.7) then                             
@@ -327,7 +342,7 @@ c The 85% tier began in 1994 (P.L. 103-66, section 13215).
           if(law.le.1993) xl18 = min(.5d0*xl11,.5d0*ssb)
           if(i.eq.1) then
              ssagi=min(xl18,.85d0*ssb)
-             if(coladd.eq.0d0) exit
+             if(coladd.eq.0d0.or.ownss) exit
              xl8=xl8-coladd
           else
              coladd=coladd+(min(xl18,.85d0*ssb)-ssagi)
@@ -386,6 +401,9 @@ c only amounts included in slot 30 after option 49.
          xitemp=xitemp+salt
       else
          xitemp=c(30)-d(50)
+c Option 49 already excluded state income tax from the federal
+c Schedule A. Do not subtract it a second time.
+         if(iomit.eq.50) xitemp=c(30)
       endif
       xitded=max(0d0,xitemp)
 c MCA 15-30-2131(1)(b), 2020 Form 2 itemized deductions, line 4.
@@ -422,7 +440,6 @@ c child care expense goes under itemized deduction
       endif                                                                     
       xitded=xitded+chexp       
       ided = int(d(4))                                                       
-      if(ided.eq.-2.and.law.eq.1999) xitded=0                                   
       deduc=max(stded,xitded)                                                   
 c Tax Calculation                                                               
 c blindness and age exemptions apply to all years                               
@@ -472,7 +489,9 @@ c 2021, take what Montana doesn't tax from the same column.
          if(d(205).ge.55.and.d(206).lt.55) penshare=1d0
          if(d(205).lt.55.and.d(206).ge.55) penshare=0d0
          ssdiff=0d0
-         if(law.le.2020) ssdiff=c(79)-ssagi
+         if(law.le.2020.and..not.ownss) ssdiff=c(79)-ssagi
+         sshare=penshare
+         if(ownss) sshare=merge(1d0,0d0,d(205).ge.65)
          if(law.ge.1987) then
 c MCA 15-30-2110(2)(c)(ii)(A): on separate returns (the columns) each
 c spouse's exclusion is the first retcap of own pension, less $2 for
@@ -491,6 +510,11 @@ c Each spouse has the federal exclusion for 2009 or 2020.
             endif
             if(law.ge.1991) then
                call splitagi(c(2),exh,exw,d,c,fagih,fagiw)
+c Form 2 pension worksheet line 1 includes the recipient
+c column's federal taxable benefits.
+               shift=(sshare-penshare)*c(79)
+               fagih=fagih+shift
+               fagiw=fagiw-shift
                exh=max(0d0,min(retcap,penh)-2d0*max(0d0,fagih-retagi))
                exw=max(0d0,min(retcap,penw)-2d0*max(0d0,fagiw-retagi))
             else
@@ -519,7 +543,7 @@ c unemployment income. The pension test above uses federal AGI.
 c splitagi shared the joint exclusion equally, at most $800
 c each. Restore the younger spouse's share to that column only.
          ssadd=coladd-excint/2
-         if(law.le.2020.and.coladd.gt.0d0) then
+         if(law.le.2020.and..not.ownss.and.coladd.gt.0d0) then
 c The benefits that the lost exclusion makes taxable stay with the
 c spouse whose column has the rest.
             agih=agih+penshare*ssadd
@@ -539,30 +563,43 @@ c Schedule E income equally, including S corporations.
             eblw=max(0d0,-busw-ebllim(law))-c(226)/2
             agih=agih+eblh
             agiw=agiw+eblw
-            if(ssb.gt.0d0) then
+         endif
+c Federal income of 1982-86 is after the deduction for two earners
+c (former IRC 221), which only a joint return has. Give it back.
+c Ask the federal year, which option 79 can part from the state's.
+         if(ownss.and.int(d(101)).le.1986) then
+            agih=agih+c(32)/2
+            agiw=agiw+c(32)/2
+         endif
+         if((ownss.or.law.ge.2021).and.ssb.gt.0d0) then
 c Remove joint taxable benefits. splitagi assigned c(79) like
 c pension income and shared the state difference equally.
-               shared=(ssagi-c(79))/2
-               agih=agih-shared-penshare*c(79)
-               agiw=agiw-shared-(1d0-penshare)*c(79)
-c Gross benefits go to the sole spouse aged 65 or older.
-c Undo the joint worksheet increment in coladd, retaining
-c the younger spouse's share of interest.
-               ssh=ssb/2
-               if(d(9).eq.1d0) then
-                  ssh=merge(ssb,0d0,d(205).ge.65)
-                  if(d(205).lt.65) agih=agih-coladd+excint/2
-                  if(d(206).lt.65) agiw=agiw-coladd+excint/2
-               endif
-c Form 2, page 6. Apply both tiers and the cap per column.
-               benefits=(/ssh,ssb-ssh/)
-               excess=max(0d0,(/agih,agiw/)+benefits/2-16000d0)
+            shared=(ssagi-c(79))/2
+            agih=agih-shared-penshare*c(79)
+            agiw=agiw-shared-(1d0-penshare)*c(79)
+c SB 72 (1985) splits the base equally. Form 2 page 6 uses
+c each spouse's benefits and Montana income separately.
+            ssh=ssb/2
+            if(ownss) then
+               ssh=sshare*ssb
+            elseif(d(9).eq.1d0) then
+c One is 65 or older and the other 62 to 64. Undo the joint
+c increment in coladd, keeping the younger one's interest.
+               ssh=merge(ssb,0d0,d(205).ge.65)
+               if(d(205).lt.65) agih=agih-coladd+excint/2
+               if(d(206).lt.65) agiw=agiw-coladd+excint/2
+            endif
+            benefits=(/ssh,ssb-ssh/)
+            excess=max(0d0,(/agih,agiw/)+benefits/2-16000d0)
+            if(law.le.1993) then
+               taxable=min(benefits,excess)/2
+            else
                taxable=min(benefits,excess,6000d0)/2
      &                 +.85d0*max(0d0,excess-6000d0)
                taxable=min(taxable,.85d0*benefits)
-               agih=agih+taxable(1)
-               agiw=agiw+taxable(2)
             endif
+            agih=agih+taxable(1)
+            agiw=agiw+taxable(2)
          endif
          stdedh=min(st(law),stpct*max(0d0,agih))
          stdedw=min(st(law),stpct*max(0d0,agiw))
@@ -717,7 +754,7 @@ c offset the other's profit. Positive nonprop is treated as alimony.
 c Household income still includes items omitted from federal AGI.
            hy81=d(11)+d(12)+raw(14)+d(19)+raw(20)+d(23)+d(41)
      &         +raw(82)
-     &         +max(0d0,d(17)-d(216))+max(0d0,d(216))
+     &         +max(0d0,raw(17)-raw(216))+max(0d0,raw(216))
      &         +max(0d0,d(211))+max(0d0,d(212))
      &         +max(0d0,d(214))+max(0d0,d(215))
      &         +max(0d0,d(213))+max(0d0,d(79))+max(0d0,d(21))

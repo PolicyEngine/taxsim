@@ -17,7 +17,8 @@ c adjustment retire just extended as is.
       common/uisplitc/uisplit
       common/newshr/comnew(255)
       dimension dd(255),cc(255),past(255)
-      logical in,uisplit,stepfam,cleanagi,samecode,later,kyui
+      logical in,uisplit,stepfam,cleanagi,samecode,later,kyui,nohalf
+      logical keepaid
       integer poverty(2,2005:2015),band(10)
       dimension gap1(2,11),gap2(2,11),gap3(2,11)                                
       dimension ch(1982:1986,2),ded(1977:last),retire(1995:last,2)
@@ -197,16 +198,11 @@ c would change the Kentucky loss.
       endif
       if(law.eq.1990) then
          fedtax=0d0
-      else if(samecode) then
+      else
 c KRS 141.010(8) allows only tax on section 63 taxable income.
 c Exclude minimum tax and net investment income tax.
-c Self-employment tax is already outside c(1).
+c Self-employment tax is already outside c(1), in every year.
          fedtax=max(0d0,c(1)-c(63)-c(70)-c(173))
-      else if(in(law,1987,1989)) then
-         fedtax=max(0d0,c(1)-c(175)-c(70))
-      else
-         fedtax=max(0.0d0,c(1)-c(175)-
-     &      max(0.0d0,c(70)-c(28)))
       endif
 c Only the tax deducted belongs to the later federal year. Take
 c income from Kentucky's year. For 1981 use the 1980 calculation,
@@ -336,6 +332,16 @@ c 1987-89 either. Restore it when the federal year is 1982-86.
      &   (samecode.and.iyr.le.1986)) agi=agi+c(32)                         
 c ira contributions are not subject to federal limits after 1986                
       if(law.ge.1987)agi=agi-max(d(29),0.0d0)
+c The deduction of half of self-employment tax came with federal
+c years from 1990. Kentucky's laws of 1987-89 don't have it.
+      nohalf=in(law,1987,1989).and.iyr.ge.1990
+      if(nohalf) then
+         half=.5d0*c(175)
+         if(int(extnd(87)).gt.0.and.iyr.le.2023) half=.5d0*d(43)
+c In 2011 and 2012 federal income leaves c(214) out in any case.
+         if(in(iyr,2011,2012)) half=c(214)
+         agi=agi+half
+      endif
 c Retirement income exclusion                                                   
       retexc = 0.
       pension=dd(20)+dd(72)
@@ -476,7 +482,8 @@ c add them to pensions and subtract them again in each column.
          if(law.ge.1984) cc(79)=0d0
 c Federal AGI leaves out half of self-employment tax only from
 c 1990, so splitagi must not take it off a spouse's column.
-         if(samecode) cc(209:210)=0d0
+         if(samecode.or.nohalf) cc(209:210)=0d0
+         if(nohalf) cc(251:252)=0d0
 c Give each spouse the taxable part of their own unemployment
 c benefits, as the worksheet above does for 2004-13.
          if((samecode.or.kyui).and.dd(82).gt.0d0) then
@@ -618,8 +625,11 @@ c Form 740 switched to the limited credit (line 11) in 2019.
             chcr=min(max(0d0,c(52)+c(63)),c(53)*.2d0)
          endif
 c Low Income Credit
+c KRS 141.010 excludes nontaxable assistance from both AGIs.
          num=kyfsize(d,law)
-         agimod=max(fagi+d(41),agi)
+         aid=0d0
+         if(keepaid(d,law,num)) aid=d(41)
+         agimod=max(fagi+aid,agi)
          if(in(law,2005,2015)) then
             fpl=poverty(1,law)+(num-1)*poverty(2,law)
          elseif(law.ge.2016) then
@@ -645,7 +655,7 @@ c KRS 141.066(2)(c) includes the upper end of each band.
 c Use the annual Form 740 dollar limits, rounded once. Scaling
 c the 2005 table can put a return in the next lower credit band.
              tol=64d0*epsilon(agi)*(famscale+abs(c(79))
-     &           +abs(d(41))+abs(addit)+abs(subtra)+abs(retexc))
+     &           +abs(aid)+abs(addit)+abs(subtra)+abs(retexc))
              do ii=1,10
                 if(agimod-nint(fpl*band(ii)/100d0).le.tol) then
                    famcr=statax*((11-ii)/10d0)
@@ -866,6 +876,60 @@ c just below the next bracket, including the $75,000 break.
          tax=br*amount
       endif
       end subroutine bracket
+      end
+
+      logical function keepaid(d,law,num)
+c True if the family or the income for the credit isn't sure. Then
+c the assistance stays in the test. Only students and the disabled
+c count from 19 on, and the input doesn't show who they are. Nor
+c does it show the income of a separate filer's spouse, which counts
+c if they live together. From 2014 a child must be younger than the
+c filer, so a dependent of 18 needs a filer's age above 18.
+      implicit none
+      integer law,num,mst,ndeplt,nyoungky
+      double precision d(255),x(55),older,other
+      logical isexe,agevars,depvars,ispuf
+      common/xcom/x
+      common/comexe/isexe,agevars,depvars,ispuf
+      mst=int(d(2))
+c Status 66 is a separate return that can come here as a head.
+      keepaid=mst.eq.3.or.mst.eq.6.or.d(3).eq.2d0.or.x(4).eq.66d0.or.
+     &   min(4,nyoungky(d)+max(1,int(d(7)))).lt.num
+      if(keepaid.or.law.lt.2014.or.num.le.max(1,int(d(7)))) return
+c On a joint return one spouse who is older is enough. If an age is
+c missing, the one that is there has to show it.
+      older=x(5)
+      other=x(6)
+      if(ispuf) older=d(205)
+      if(ispuf) other=d(206)
+      if(mst.ne.2) other=older
+      if(max(older,other).ge.19d0) return
+      if(agevars) then
+         if(min(older,other).gt.0d0) return
+         older=max(older,other)
+         if(older.le.0d0.or.older.gt.18d0) older=18d0
+         keepaid=ndeplt(int(older),d).lt.ndeplt(19,d)
+      else
+         keepaid=.true.
+      endif
+      end
+
+      integer function nyoungky(d)
+c Dependents who are surely under 19: by age, by dep18, or else at
+c least as many as the narrower counts say.
+      implicit none
+      double precision d(255)
+      integer ndeplt
+      logical isexe,agevars,depvars,ispuf,has6,has13,has17,has18
+      common/comexe/isexe,agevars,depvars,ispuf
+      common/depcols/has6,has13,has17,has18
+      if(agevars.or.has18) then
+         nyoungky=ndeplt(19,d)
+      elseif(depvars) then
+         nyoungky=int(max(d(210),d(207),d(208)))
+      else
+         nyoungky=0
+      endif
       end
 
       integer function kyfsize(d,law)

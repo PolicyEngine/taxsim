@@ -105,6 +105,7 @@ c xmp and earmax need updating for 2024
       double precision less,sched7(2010:2017)
       data sched7/466d0,470d0,476d0,485d0,490d0,495d0,496d0,499d0/
       logical, save :: cut=.false.,cutded=.false.
+      logical, save :: given=.false.
       common/mtrstep/fdiff,mtr
       dimension phase1(2013:2017),phasej(2013:2017),phaseh(2013:2017)
       integer sep                               
@@ -422,6 +423,9 @@ c Option 85 can remove exemptions before the federal phaseout.
               adjust=c(39)
               if(extnd(85).gt.0d0)
      &           adjust=max(0d0,adjust-d(7)*exem(ify))
+           elseif(c(39).lt.1d-3) then
+c At the limit itself only TAXSIM's own .001 of dividends is over.
+              adjust=c(39)
            endif
         endif
 c 2018+ new SC DEPENDENT EXEMPTION (line w of the SC1040) ? $4,110              
@@ -444,7 +448,10 @@ c no dependents, so none is claimable on the federal return.
 c Keep the federal trial smooth below the itemization floor.
         roundsc=dedgan.gt.0d0.or.(law.lt.1995.and.d(70).gt.0d0
      &          .and.int(extnd(49)).ne.70)
-        if(c(26).eq.0d0.and.adjust.gt.0d0) roundsc=.true.
+c A step over the limit gives back what the federal return takes, so
+c the rounding stays that of the return itself.
+        if(fdiff.eq.0d0) given=adjust.gt.1d-3
+        if(c(26).eq.0d0.and.given) roundsc=.true.
         if(law.eq.2016.and.wcent(taxinc-(c(2)-cleanfagi(d,c)),
      &     d).gt.11720d0) roundsc=.true.
         if(law.ge.1995.and.c(26).gt.0d0) roundsc=tx.gt.0d0
@@ -465,7 +472,7 @@ c So has the federal exemption while it phases out, unless South
 c Carolina gives it back.
 c A marginal step keeps the side of the return itself.
            if(fdiff.eq.0d0) cut=c(39).gt.0d0
-           if(.not.cut.or.adjust.gt.0d0.or.
+           if(.not.cut.or.given.or.
      &        int(extnd(88)).gt.0) roundsc=.true.
         endif
         if(roundsc) then

@@ -450,8 +450,11 @@ c cents by default would spoil the marginal rate.
      &     tx.gt.0d0.and.int(extnd(88)).gt.0) roundsc=.true.
         if(in(law,1991,1994).and.c(26).gt.0d0.and.tx.le.0d0)
      &     roundsc=.false.
+c The federal cut of itemized deductions has fractions of a cent.
+c Rounding to cents by default would spoil the marginal rate.
         if(law.le.2017.and.exemp.gt.0d0.and.(c(26).le.0d0
-     &     .or.int(extnd(49)).eq.50)) roundsc=.true.
+     &     .or.(int(extnd(49)).eq.50.and.(c(34).le.0d0.or.
+     &     int(extnd(88)).gt.0)))) roundsc=.true.
         if(roundsc) then
            base=max(0d0,taxinc-(c(2)-cleanfagi(d,c)))
            if(int(extnd(88)).gt.0) then
@@ -461,6 +464,7 @@ c With the child deduction each SC1040 line is rounded by itself.
                  if(fed.gt.0d0) base=base+wdollar(fed,d)-fed
                  base=base-(wdollar(retded,d)-retded)
      &                -(wdollar(c(79),d)-c(79))
+     &                -(wdollar(dedgan,d)-dedgan)
                  if(int(extnd(49)).ne.22)
      &              base=base-(wdollar(d(22),d)-d(22))
               endif

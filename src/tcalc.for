@@ -13,7 +13,7 @@
       common/msoption/saved49
       common/idearly/earlyitems
       logical specitem,preferstd,in,ndgift,ndlong
-      logical, save :: ndstd=.false.
+      logical, save :: ndstd=.false.,ndnaive=.false.
       logical nogift
       common/ndgiftc/nogift
       common/mtrstep/fdiff,mtr
@@ -106,14 +106,16 @@ c itself ended up itemizing on a later pass with fewer expenses (#472).
          preferstd=taxstd.le.taxitm
          if(cstd(26).gt.0d0.and.citm(24).gt.cstd(24).and.
      &      abs(taxstd-taxitm).le.1d-9) preferstd=.false.
-c The two are equal where the election changes, but not their federal
-c and state parts. A small marginal step keeps the election.
+c The two are equal where the election changes. If their federal and
+c state parts aren't, a small marginal step keeps the election, so
+c that they don't jump. If they are, it chooses again as before.
 c Every return sets it, also without gifts: the step can be one.
 c Where the standard trial itemizes for its state tax alone, it has
 c no room for the step, so compare the two as before.
          if(fdiff.eq.0d0) ndstd=preferstd
          if(ndlong.and.abs(fdiff).le.2d0.and..not.
-     &      (ndstd.and.cstd(26).gt.0d0)) preferstd=ndstd
+     &      (ndstd.and.cstd(26).gt.0d0).and.
+     &      abs(cstd(1)-citm(1)).gt..5d0*abs(fdiff)) preferstd=ndstd
          if(preferstd) then
            c=cstd
            st=ststd
@@ -139,8 +141,20 @@ c Compulsory itemization
       endif
 
 c Naive itemization
-      if(i51.eq.3) then 
+      if(i51.eq.3) then
          call tcalc2(d,lawyr,paid)
+c North Dakota's credit for gifts goes to itemizers alone. A small
+c marginal step keeps the return on its own side.
+         if(fdiff.eq.0d0) ndnaive=c(26).gt.0d0
+         i21=int(extnd(21))
+         if(abs(d(6)).eq.35d0.and.in(lawst,1987,2000).and.
+     &      (i21.le.1.or.i21.eq.1987.or.i21.eq.lawyr).and.
+     &      d(58)+d(59)+d(60).gt.0d0.and.fdiff.ne.0d0.and.
+     &      abs(fdiff).le.2d0.and.(ndnaive.neqv.c(26).gt.0d0)) then
+            ds=d
+            ds(4)=merge(-1d0,-2d0,ndnaive)
+            call tcalc2(ds,lawyr,paid)
+         endif
 c The 2020 unemployment income test subtracts a standard filer's
 c cash gift, c(235). Calculate again with that election marked -4.
 c Unlike -2, it leaves the expenses for the state's own election.

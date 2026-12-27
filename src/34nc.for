@@ -17,6 +17,9 @@ c other values unchanged
       parameter(last=2025,las=1)
       logical isexe,agevars,depvars,ispuf
       common/fedctc/ctcred
+      common/mtrstep/fdiff,mtr
+      logical gone
+      logical, save :: ended=.false.
       save /fedctc/
       common/comexe/isexe,agevars,depvars,ispuf
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
@@ -692,7 +695,14 @@ c No federal CTC before 1998, and 2021 uses chcr1 instead.
         if(law.ge.2003.and.d(101).ge.1998.and.d(101).ne.2021) then
 c Income of exactly the last dollar can be a sum of several inputs
 c and leave a trace of credit. A cent below, half a mill is left.
-           if(ctcred.lt.1d-6) chld=0d0
+c The federal credit runs to zero in a straight line, but by the
+c form it ends $1,000 earlier. So the marginal cent keeps the state
+c credit as the return has it. Option 88 follows the form.
+           gone=ctcred.lt.1d-6
+           if(int(extnd(88)).ne.1.and.fdiff.ne.0d0.and.
+     &        abs(fdiff).le..011d0) gone=ended
+           if(fdiff.eq.0d0) ended=gone
+           if(gone) chld=0d0
         endif
 c The child tax credit is nonrefundable.
         chld=min(statax,chld)

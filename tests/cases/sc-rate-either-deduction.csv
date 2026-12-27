@@ -1,0 +1,12 @@
+taxsimid,year,state,mstat,page,sage,pwages,psemp,ltcg,pensions,mortgage,mtr,idtl
+# 1-4. Mortgage interest plus state tax is about the standard deduction of 6300, so South Carolina taxes the same income
+# with either deduction. Federal 25% x 93% = 23.25%, state 7%. For profit: 7% x (1 - .9235 x .153 / 2) = 6.51%.
+1,2015,41,1,40,0,43580,6970,0,0,4011.67,85,2
+2,2015,41,1,40,0,43580,6044,0,0,4071.91,85,2
+3,2015,41,1,40,0,43580,7880,0,0,3952.47,17,2
+4,2015,41,1,40,0,43580,5595,0,0,4101.12,17,2
+# 5-6. The first cent of a long-term gain: 44% comes off. 7% x 56% = 3.92%.
+5,2015,41,1,40,0,43580,24007,0,0,0,70,2
+6,2017,41,2,40,40,51609,16427,0,4000,0,70,2
+# 7. Exactly half a cent goes up. 7% x 38646.50 - 465.80 = 2239.455.
+7,2009,41,1,40,0,47996.50,0,0,0,0,85,2

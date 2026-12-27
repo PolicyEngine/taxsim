@@ -165,7 +165,7 @@ taxsimid,year,state,mstat,page,sage,depx,age1,age2,pwages,childcare,idtl,opt1,op
 2826,2025,28,1,40,0,1,6,0,10000,1000,2,30,1,0,0,0
 2827,2025,28,1,12,0,1,12,0,10000,1000,2,0,0,0,0,0
 2828,2025,28,6,40,0,1,6,0,10000,1000,2,0,0,0,0,0
-# NE. Form 2441N lines 7-9. Exact federal and state rate cutoffs and refundable eligibility, then a cent over.
+# NE. Form 2441N lines 7-9. Exact federal and state rate cutoffs and refundable eligibility, then a cent over, which Form 1040N rounds back to the cutoff.
 2831,2025,28,1,40,0,1,6,0,15000,1000,2,88,1,0,0,0
 2832,2025,28,1,40,0,1,6,0,15000.01,1000,2,88,1,0,0,0
 2833,2025,28,1,40,0,1,6,0,22000,1000,2,88,1,0,0,0

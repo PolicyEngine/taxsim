@@ -1,7 +1,7 @@
 taxsimid,year,state,mstat,page,sage,depx,age1,pwages,intrec,mortgage,psemp,ui,idtl
 # NY Tax Law 606(d), 607(a), Rev. Proc. 2020-45 sec. 3.07 and 2021 IT-215-I.
 # Net NY EIC (v39) in dollars, with the continuous formula and default household offset as the law target.
-# 1 Joint above phase-out, interpolated household credit $49.32. Main 0.30 / round 12 0.00 / build 0.00 / law 0.00.
+# 1 Joint above phase-out, interpolated household credit $50.68. Main 0.30 / round 12 0.00 / build 0.00 / law 0.00.
 1,2021,33,2,30,30,0,0,26296,0,0,0,0,2
 # 2 Joint start. Main 450.60 / round 12 162.90 / build 162.90 / law 162.90.
 2,2021,33,2,30,30,0,0,14820,0,0,0,0,2
@@ -19,7 +19,7 @@ taxsimid,year,state,mstat,page,sage,depx,age1,pwages,intrec,mortgage,psemp,ui,id
 8,2021,33,1,30,0,0,0,8880,0,0,0,0,2
 # 9 Single $1 above start. Main 125.66 / round 12 127.66 / build 127.64 / law 127.64.
 9,2021,33,1,30,0,0,0,8881,0,0,0,0,2
-# 10 Interest makes AGI exceed earnings. Main 88.81 / round 12 91.80 / build 91.04 / law 91.04.
+# 10 Interest makes AGI exceed earnings. Main 88.81 / round 12 91.80 / build 88.35. The law gives 91.80; the default smooths the household credit.
 10,2021,33,1,30,0,0,0,8000,2000,0,0,0,2
 # 11 Dependent age 20 is not an EIC child. Main 432.70 / round 12 90.90 / build 91.30 / law 91.30.
 11,2021,33,1,30,0,1,20,12000,0,0,0,0,2

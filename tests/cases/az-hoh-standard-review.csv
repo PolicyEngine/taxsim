@@ -39,7 +39,7 @@ taxsimid,year,state,mstat,page,depx,age1,pwages,mortgage,ltcg,pensions,idtl,mtr,
 27,2023,3,1,40,1,10,200200,0,0,0,2,85,0,0,0,0
 # A qualifying gain leaves v32 at $67,500. CSV omits the purchase date.
 30,2020,3,1,40,1,10,60000,0,10000,0,2,85,0,0,0,0
-# Surviving spouse (#371). Arizona v34 is $19,400. Federal v17 is $19,400.59.
+# Surviving spouse (#371). Arizona v34 is $19,400. Federal v13 is $25,900.
 31,2022,3,5,40,1,10,70051,18209,0,0,2,56,52,1,0,0
 # At $200,000, $5,035 paid keeps both rates at zero over $1 of interest.
 35,2022,3,1,40,1,10,200000,14360,0,0,2,56,88,1,52,1

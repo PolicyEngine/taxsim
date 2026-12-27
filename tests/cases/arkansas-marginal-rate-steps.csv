@@ -1,0 +1,17 @@
+taxsimid,year,state,mstat,page,sage,pwages,swages,psemp,ssemp,ltcg,nonprop,pensions,gssi,mortgage,mtr,idtl,opt1,opt1v
+# This file has no sui column on purpose: TAXSIM then splits unemployment pay in halves. A marginal rate adds a cent
+# to an input. The rules that keep an older result must not start with that cent.
+# Couples without unemployment pay, a cent of it (mtr 82) or of wages (mtr 85).
+1,2019,4,2,62,62,40000,40000,0,0,0,0,12000,0,0,82,2,0,0
+2,2019,4,2,62,62,40000,40000,0,0,0,0,12000,0,0,85,2,0,0
+3,2018,4,2,40,40,60000,10000,20000,0,0,0,0,0,0,82,2,0,0
+4,2024,4,2,67,50,40000,12000,0,0,0,0,0,30000,0,82,2,0,0
+5,2024,4,2,40,40,12000,0,0,60000,0,0,0,0,0,82,2,0,0
+6,2019,4,2,62,62,90000,60000,0,0,0,0,12000,0,40000,82,2,0,0
+# One filer with a pension and no expenses, a cent of property tax or mortgage interest (mtr 56) or of wages.
+7,1993,4,1,40,0,5600,0,0,0,0,0,6000,0,0,56,2,0,0
+8,1995,4,1,40,0,5600,0,0,0,0,0,6000,0,0,56,2,0,0
+9,1995,4,1,40,0,5600,0,0,0,0,0,6000,0,0,85,2,0,0
+# nonprop of zero or -50 and a cent more (mtr 21), with option 52.
+10,2000,4,2,62,62,0,0,0,0,0,0,100000,0,0,21,2,52,-1
+11,2000,4,2,62,62,0,0,0,0,0,-50,100000,0,0,21,2,52,100

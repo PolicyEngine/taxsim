@@ -1,0 +1,1 @@
+New York 1977–81: taxes all of `pensions` at every age, because the exclusion of up to $20,000 from age 59½ began in 1982. The input can't separate New York State and local government pensions, which were exempt.

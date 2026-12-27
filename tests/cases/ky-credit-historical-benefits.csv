@@ -3,7 +3,7 @@ taxsimid,year,state,mstat,page,pwages,dividends,gssi,idtl,opt1,opt1v,opt2,opt2v
 # 1-2, 11-12, 21-22. $800 taxable benefits, $11,700 federal AGI. KY 2012 tax $59.08.
 # 3-4, 13-14, 23-24. $250 taxable benefits, $8,250 federal AGI. Full credit, tax $0.
 # 101-102, 111-112, 121-122. Default family-size interpolation gives
-# $46.58 and -9.09%. Law and the paired option 88 rows give $59.08
+# $42.03 and 10.83%. Law and the paired option 88 rows give $59.08
 # and a 1.16% wage rate at the same income.
 1,1985,18,1,40,10000,1000,31400,2,79,27,88,1
 2,1985,18,1,40,10900,0,31400,2,79,27,88,1

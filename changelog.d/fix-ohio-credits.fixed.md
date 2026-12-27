@@ -1,0 +1,1 @@
+Ohio nets business losses, counts otherprop and leaves out nonprop in the 2013–2020 business income deduction, gives the senior and retirement credits without an income limit before 2015, and leaves deducted business income out of the joint filing credit test for 2013–2020.

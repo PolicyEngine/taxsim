@@ -27,6 +27,18 @@ pull requests and automated tests.
 2026120313 (downloaded 2026-12-03). Dan replaces that file on every test compile,
 so a later download can contain unfinished work or debug output.
 
+## Past versions
+
+Past TAXSIM source is on four branches, one commit for each file date, so
+`git log` and `git diff` show what changed. The notice above covers them too.
+
+| Branch | Contents |
+|---|---|
+| [`history/taxsimtest`](https://github.com/PolicyEngine/taxsim/tree/history/taxsimtest) | 61 complete programs, January 2023 to December 2026, from the same first commit as `main` |
+| [`history/ftp`](https://github.com/PolicyEngine/taxsim/tree/history/ftp) | 160 complete programs from NBER's ftp server, June 2009 to September 2021; the tax code doesn't change after January 2019 |
+| [`history/parts`](https://github.com/PolicyEngine/taxsim/tree/history/parts) | Federal, state, web calculator and sales tax files, June 1999 to February 2026 |
+| [`history/web`](https://github.com/PolicyEngine/taxsim/tree/history/web) | The same kinds of files from NBER's web server, January 2009 to February 2026 |
+
 ## Layout
 
 | Path | Contents |
@@ -128,9 +140,9 @@ Option 89 reports the federal qualified business income deduction in
 compare state AGI and tax before credits with a regular return.
 
 Use `charcash` for gifts to public charities. TAXSIM assumes eligible
-cash gifts and the 2020–21 qualified contribution election. For federal
-tax, TAXSIM pools `charprop` and `charother` as gifts of appreciated
-property and applies a [shared 30% AGI limit](https://www.law.cornell.edu/cfr/text/26/1.170A-8#d)
+cash gifts and the 2020–21 qualified contribution election. Use
+`charprop` for gifts of appreciated property. For federal tax, TAXSIM
+applies a [30% AGI limit](https://www.law.cornell.edu/cfr/text/26/1.170A-8#d)
 starting in 1970. In 1970–86, cash gifts count first toward the 50%
 overall limit. [Massachusetts in 2001](https://malegislature.gov/Laws/SessionLaws/Acts/2001/Chapter136)
 uses federally allowable gifts even when the federal return takes the
@@ -246,8 +258,9 @@ deduction through 1976 and has reduced AGI since
 TAXSIM has no agreement date. After 2018 this probe assumes an
 [agreement that still qualifies](https://www.irs.gov/taxtopics/tc452).
 
-For 1982–86, `mtr=58`, `59` and `60` increase `charcash`, `charprop`
-and `charother` respectively. All three count toward the
+For 1982–86, `mtr=58` increases `charcash` and `mtr=59` increases
+`charprop`. `mtr=60` increases a second property amount, which has no
+input column. All three count toward the
 [nonitemizer deduction](https://www.govinfo.gov/content/pkg/STATUTE-95/pdf/STATUTE-95-Pg172.pdf#page=25).
 For 1972–78, `mtr=65` tests a political contribution as a credit on
 standard returns and a deduction on itemized returns. From
@@ -257,21 +270,39 @@ through 1986 both returns use the credit.
 By default, TAXSIM compares two calculations and keeps the lower
 combined federal and state income tax. One requests itemization. The
 other starts with the standard deduction and can switch to itemization
-as state tax feeds back into federal deductions. For Arizona from 2017
+as state tax feeds back into federal deductions. The refunds Oregon paid
+apart from the return, in 1979 to 2007, don't count in the comparison
+([details](doc/salt-rebates.md)). For Arizona from 2017
 and Minnesota from 2018, the federal standard trial retains expenses for
 the state's independent deduction election and keeps the federal return
-on the standard deduction through every pass. For Minnesota in 2013–17,
+on the standard deduction through every pass. For Minnesota in 1999–2017,
 the federal standard trial retains current charitable gifts and stays
 standard so nonitemizers can claim the Minnesota charitable subtraction.
+Through 2012 Minnesota's rule applies only when current gifts exceed $500.
+Federal rules can independently retain gifts. For example, a 2020 federal
+return keeps cash gifts even with Minnesota law set to 2009.
+For Missouri in 1977–2017 it also stays standard, so Missouri's payroll tax
+deduction can't switch the federal return.
 In D.C. the standard trial keeps the federal standard deduction through
 every pass and retains actual expenses for Schedule H and for D.C.'s
 independent deduction election through 1988.
+
+In Alabama, Arkansas, Mississippi, Oregon and Wisconsin a third
+calculation pairs the federal standard deduction with state itemized
+deductions. TAXSIM keeps it only if it lowers the combined tax. See
+[the years and sources](doc/state-election-699.md).
 
 Option 51 set to 1 keeps the federal standard election through every
 pass, including when medical bills or state tax exceed that deduction.
 States with an independent election can still use those expenses.
 The [1977–86 dependent calculation](doc/fed-1982-86-itemization.md)
 still uses actual expenses to determine the unused zero bracket amount.
+
+Option 51 set to 3 takes the larger deduction on the first run. In 2020 a
+standard filer's cash gift can then add the unemployment exclusion, so TAXSIM
+repeats the run and keeps that election, even if state tax rises enough to make
+itemizing larger. Option 51 set to 4 keeps the first federal pass, which tests
+AGI before the gift.
 
 Each calculation runs at least two passes and stops early only when
 federal income tax, state income tax and the state tax deduction all
@@ -288,7 +319,7 @@ same side of a two-pass cycle as the original three passes. To allow for
 floating-point roundoff, TAXSIM warns on stderr (Fortran unit 0) if any
 of the three amounts changes by $0.00000001 or more between passes 20
 and 21. The warning identifies the record number, `taxsimid`, year and
-state. It appears once per record and can come from either calculation
+state. It appears once per record and can come from any of these calculations
 or a marginal rate calculation. CSV output stays on stdout.
 
 Set option 91 to a positive integer for a fixed number of passes without
@@ -331,6 +362,18 @@ TAXSIM has no input for spouses living apart, so a separate return with
 dependents does not claim the earned income or dependent care credit.
 A married person who qualifies as head of household under 26 U.S.C.
 § 7703(b) should use `mstat=1` and report the dependents in `depx`.
+
+Use `mstat=5` with at least one dependent for a qualifying surviving
+spouse. Federal tax uses the joint rates and standard deduction
+([26 U.S.C. §§ 1(a)(2), 2(a) and 63(c)(2)(A)](https://www.govinfo.gov/content/pkg/USCODE-2023-title26/html/USCODE-2023-title26-subtitleA-chap1-subchapA-partI-sec2.htm))
+with one personal exemption for the filer. Limits the law raises only for
+a joint return stay at the unmarried amount, such as the child credit
+threshold. A state calculation uses the joint amount where the state's law
+or form gives it to a surviving spouse, and otherwise treats the return as
+head of household, or as single where the state's law says so. Some
+earlier years haven't been checked against the state's own form
+([#820](https://github.com/PolicyEngine/taxsim/issues/820)).
+`mstat=5` without a dependent stops the run.
 
 For [Hawaii's renter and food credits](doc/hi-mn-ca-194-254.md#hawaii),
 the CSV has no field for a separately filing spouse's income. TAXSIM
@@ -380,6 +423,17 @@ row for it by hand, or remove the routine if TAXSIM doesn't call it.
    a `tests/expected` file.
 5. Commit the source change, the new `tests/expected` files and the fragment
    together.
+
+Test income limits in whole cents. Where the law compares income with a limit
+or a step, round income to the nearest cent before the comparison, in the
+default mode and with option 88. One cent over the limit is over. Double
+precision arithmetic can put income a tiny fraction of a cent off, and no
+return shows less than a cent. Leave out the $.001 of dividends that TAXSIM
+adds to every return. Where a form rounds to whole dollars first, option 88
+follows the form. This rule covers the comparison only, not how to work out the
+tax or credit. In default mode the
+[1997–2023 Connecticut property tax credit](src/07ct77.for) is an example. So
+is the [2020 Vermont renter rebate](src/46vt.for).
 
 Comparisons can run together. An update needs exclusive access to the snapshot
 set, so a conflicting run exits immediately. `--update` refuses symbolic links

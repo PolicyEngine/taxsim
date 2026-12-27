@@ -224,8 +224,8 @@ subtracts line 2h. We follow the statute's joint amount, consistent with the
 In default continuous mode (`opt 88 = 0`), separate filers receive half
 of TAXSIM's continuous joint interpolation (`ncol = min(6, ncred + 1)`,
 divided by 2) so band boundaries do not introduce 999% marginal-rate
-cliffs: at $30,000 with one child, case 3206 gives $43.33 (half of joint
-case 3208's $86.65). Under option 88 (`extnd(88) > 0`), exact lookups
+cliffs: at $30,000 with one child, case 3206 gives $46.67 (half of joint
+case 3208's $93.35). Under option 88 (`extnd(88) > 0`), exact lookups
 follow the published table: [2022 Table 1](https://realfile.tax.newmexico.gov/2022pit-rc-ins.pdf#page=5)
 gives $80 ÷ 2 = $40 (case 3207, half of joint case 3209's $80). Exact
 lookups include each band's top and exclude the CSV dividend marker.

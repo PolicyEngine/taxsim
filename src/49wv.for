@@ -55,9 +55,9 @@ c family tax credit tables (start of phaseout) from form it140
      &          23550.0d0,23850.0d0,  24250.0d0,24300.0d0,24600.0d0,            
      &          25100.0d0,25750.0d0,  26200.0d0,26500.0d0,27750.d0,
      3          30000d0,31200d0,32150/                      
-      data fcp5/24130.0d0,24800.0d0,2*25790.0d0,28170.0d0,27010.0d0,            
+      data fcp5/24130.0d0,24800.0d0,2*25790.0d0,26170.0d0,27010.0d0,
      &          27570.0d0,27910.0d0,  28410.0d0,28440.0d0,28780.0d0,            
-     &          29420.0d0,36580.0d0,  30680.0d0,31040.0d0,32470.d0,
+     &          29420.0d0,30170.0d0,  30680.0d0,31040.0d0,32470.d0,
      3          35140d0,36580d0,37650/   
       data fcp6/27610.0d0,28400.0d0,2*29530.0d0,29990.0d0,30970.0d0,            
      &          31590.0d0,31970.0d0,  32570.0d0,32580.0d0,32960.0d0,            
@@ -109,6 +109,9 @@ c "exemption allowance is" in instructions
       data xmp/6*600.0d0,700.0d0,3*800.0d0,38*2000.0d0,las*2000.d0/                      
       data surtax/ 1.090d0, 1.120d0, 1.060d0/                                   
       mst = int(d(2))                                                        
+c Joint rates under W. Va. Code 11-21-4c(b) and 11-21-4d(c),
+c 1983 SB 310.
+      if(mst.eq.4) mst=mstsurv(mst)
       sep = 1                                                                   
       if(mst.eq.3.or.mst.eq.6) sep = 2                                          
       rt = 0.                                                                   
@@ -118,6 +121,8 @@ c     AGI
 c Option 79 shifts WV law, but nlaw used the federal year.
       fedyr=int(d(101))
       omit=int(extnd(49))
+c Keep the dividend marker out of the WV deduction and tax base.
+      if(law.le.1982.and.in(fedyr,1987,1990)) agi=cleanfagi(d,c)
       if(in(law,1983,1986)) then
 c WV 1984 SB 82 excludes taxable benefits back to 1983.
 c Remove only the taxable part of taxsim's artificial dividend.
@@ -234,12 +239,15 @@ c         agi=agi-ssexmp
 c 1976 HB 904 11-21-12(c)(6): 1977-79 senior subtraction covers
 c qualifying pensions/annuities up to $8,000 per person (before
 c 1980 HB 1384 broadened the deduction to other income).
+c Only pensions included in federal income qualify.
+            if(omit.eq.20) pen=d(72)
+            if(omit.eq.72) pen=d(20)
             sendedt=0d0
             sendeds=0d0
             if(d(205).eq.0d0.and.d(206).eq.0d0.and.d(9).gt.0d0) then
-               sended=twn(d(20)+d(72),0d0,8000d0*d(9))
+               sended=twn(pen,0d0,8000d0*d(9))
             else
-               call penalloc(d,d(20)+d(72),65,pent,pens)
+               call penalloc(d,pen,65,pent,pens)
                if(d(205).ge.65d0) sendedt=twn(pent,0d0,8000d0)
                if(d(206).ge.65d0) sendeds=twn(pens,0d0,8000d0)
                sended=sendedt+sendeds
@@ -283,7 +291,21 @@ c itemizer may elect WV itemization without any income taxes.
       xitded=0d0
       if(law.le.1982) then
          stded=min(.1*max(0d0,agi),1000d0)
-         xitded=(c(24)-d(55))*c(26)
+c Option 49 may already have removed an income tax.
+         fd=d
+         if(omit.gt.0) fd(omit)=0d0
+c Law87 saves uncapped items in c(30) and omits d(55).
+c Apply option 61 only after excluding state income tax.
+         if(in(fedyr,1987,1990)) then
+            xitded=max(0d0,c(30)-fd(50))
+            if(extnd(61).gt.0d0) xitded=min(xitded,extnd(61))
+         else
+c After 1990 limits or sales tax can change the state payment.
+            othtax=fd(55)
+            if(fedyr.le.1986) othtax=othtax+fd(50)
+            xitded=max(0d0,c(24)-othtax)
+         endif
+         xitded=xitded*c(26)
       else if(law.le.1986) then
 c Option 49 clears one slot for nlaw, then restores it before
 c the state call. Slots 11 and 17 already combine spouses.
@@ -357,6 +379,7 @@ c In 1981 negative interest can offset dividends inside c(4).
 c WV 11-21-16(a). The selected federal year determines entitlement.
 c WV sets its value, including the substitute in 1988 HB 4472.
       exemp=c(68)*xmp(law)
+c Section 11-21-16(c) adds an exemption without raising family size.
       if(law.ge.1987.and.mst.eq.5) exemp = exemp + xmp(law)                     
       if(law.ge.1987.and.fedyr.ge.1987.and.d(105).gt.0d0)
      &   exemp=500d0
@@ -385,13 +408,28 @@ c Low Income Earned Income Exclusion (W. Va. Code 11-21-10(b))
 c Round Schedule SE cents only after removing the dividend marker.
       exclagi=ftcagi
       if(law.lt.2008) exclagi=cleanfagi(d,c)
-      exclagi=dnint(100d0*exclagi)/100d0
+c The booklets round every entry to whole dollars, so option 88
+c rounds once, with an allowance for a half dollar held short.
+c For 1996 exactly half a dollar or half a cent rounds up.
+      if(law.eq.1996.and.int(extnd(88)).ge.1) then
+         exclagi=wdollar(exclagi,d)
+      elseif(law.eq.1996) then
+         exclagi=wcent(exclagi,d)
+      elseif(int(extnd(88)).ge.1) then
+         exclagi=dnint(exclagi+8d0*spacing(exclagi))
+      else
+         exclagi=dnint(100d0*exclagi)/100d0
+      endif
 c Section 11-21-10(c) counts compensation and net SE earnings.
 c Use federal EIC earnings before eligibility, excluding nonprop.
-      if(law.ge.1997.and.exclagi.le.10000.d0/sep) then
+      if(law.ge.1996.and.exclagi.le.10000.d0/sep) then
          earned=c(255)
          if(d(101).lt.1987d0) earned=c(37)
-         taxinc=max(0d0,taxinc-min(10000d0/sep,earned))
+         earned=min(10000d0/sep,earned)
+c 1996 SB 17, 11-21-10(a): half cap, receipts after June 30.
+c Without receipt dates assume earnings spread evenly.
+         if(law.eq.1996) earned=max(0d0,earned)/2
+         taxinc=max(0d0,taxinc-earned)
       endif
 c State Tax Calculation                                                         
       taxy = taxinc                                                             
@@ -443,6 +481,21 @@ c https://code.wvlegislature.gov/11-21-3/ (Signed Bills, 1983)
         cut=10000d0
         if(mst.eq.2) cut=20000d0
         if(taxinc-cut.gt.tol) statax=surtax(law)*statax
+      endif
+
+c Section 11-21-3(a)(3). 2009 HB 2401 ends the minimum tax after
+c 2009. Its start on April 1, 1983 leaves the 1983 amount open.
+c Federal years before 1983 can also have the add-on tax, c(63).
+c Through 1982 law79 drops an itemizer's deductions when no regular
+c tax is due, from the minimum tax too. That tax is too high, so
+c leave West Virginia's out. State tax alone doesn't count here: it
+c would switch this test on and off from pass to pass.
+      othded=c(30)
+      if(omit.ne.50) othded=othded-d(50)
+      if(in(law,1984,2009).and..not.(fedyr.le.1982.and.
+     &   c(26).eq.0d0.and.c(29).le.0d0.and.othded.gt.c(3))) then
+        amt=max(0d0,.25d0*(c(63)+c(70))-statax)
+        statax=statax+amt
       endif
 
 c Price the federal election with this candidate's WV tax.
@@ -514,15 +567,16 @@ c Family Tax Credit is a new credit in 2007
          if(nexemp.eq.7) fcp = fcp7(law)/sep                                     
          if(nexemp.ge.8) fcp = fcp8(law)/sep
 c 2008-2021 FTC-1, WV 11-21-22b. Apply $300 steps only
-c under option 88/30; default mode stays continuous.
+c under option 88/30. Smooth only within the eligible range.
          if(law.ge.2008) then
             if(int(extnd(88)).ge.1) then
-               excess=max(0d0,ftcagi-fcp-err)
+               excess=max(0d0,wdollar(ftcagi,d)-fcp)
                nsteps=ceiling(min(10d0,excess*sep/300d0))
                famcrd=statax*(10-nsteps)/10d0
             else
                excess=max(0d0,ftcagi-fcp)
                perc=.01d0*max(0d0,100d0-10d0*excess/(300d0/sep))
+               if(wcent(ftcagi,d).gt.wcent(fcp+2700d0/sep,d)) perc=0d0
                famcrd=perc*statax
             endif
          else if(fagi.le.fcp) then
@@ -531,6 +585,11 @@ c under option 88/30; default mode stays continuous.
             perc = .01*max(0.0d0,50-5*(fagi-fcp)/(300.d0/sep))
             famcrd = perc * statax
          endif
+c Section 11-21-22 bars federal AMT payers starting in 2009. The
+c minimum tax of federal years before 1987 can miss deductions,
+c so it doesn't take the credit away.
+         if(law.ge.2009.and.d(101).ge.1987d0.and.
+     &      wcent(c(70),d).gt.0d0) famcrd=0d0
          if(d(105).gt.0.d0) famcrd = 0.d0                                     
          statax = max(0.d0,statax - famcrd-chcr)
       endif
@@ -621,7 +680,8 @@ c portion (deduc1 less investment interest) at this payment.
       phrate=1d0
       if(fedyr.ge.2006.and.fedyr.le.2007) phrate=2d0/3
       if(fedyr.ge.2008.and.fedyr.le.2009) phrate=1d0/3
-      mst=int(d(2))
+c Section 68 gives surviving spouses the joint threshold.
+      mst=mstsurv(int(d(2)))
       select case(fedyr)
       case(1991:2009)
         start=phase(fedyr)/sep
@@ -647,7 +707,8 @@ c Use the federal election regime even when WV law differs.
       dimension d(255),c(255)
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
-      mst=int(d(2))
+c nlaw gives a surviving spouse the joint bracket (IRC 1(a)).
+      mst=mstsurv(int(d(2)))
       direct=0d0
       omit=int(extnd(49))
 c IRC 63. The automatic trial compares full items against the
@@ -684,13 +745,50 @@ c and items fall short. The filing threshold does not apply.
       subroutine wvtax(d,c,statax,law,flate)
       implicit double precision(a-h,o-z)
       dimension d(255),c(255)
+      if(law.ge.2009) call wvfederalamt()
       if(law.le.2021) then
          call wvtax77(d,c,statax,law,flate)
       else
          call wvtax22(d,c,statax,law,flate)
       endif
-      return
-      end
+      contains
+c Reprice Form 6251 for WV only. Keep the federal election,
+c gain rates, exemption phase-out and regular tax comparison.
+      subroutine wvfederalamt()
+      implicit double precision(a-h,o-z)
+      dimension fd(255),saved(255)
+      common/newshr/fed(255)
+      common/cficachg/foasdi,femtx
+      common/psubr/ dummy(13),extnd(0:100)
+      logical isexe,agevars,depvars,ispuf,waspuf
+      common/comexe/isexe,agevars,depvars,ispuf
+      ifed=int(d(101))
+      if(ifed.lt.1987.or.c(70).le.0d0) return
+c Undo statax scaling before applying federal law and option 49.
+      fd=d
+      fd(11:99)=d(11:99)*flate
+      fd(111:199)=d(111:199)*flate
+      fd(211:216)=d(211:216)*flate
+      fd(224)=d(224)*flate
+c As for Maine Schedule R, remove the dividend once, including
+c from the exemption phase-out, before testing cents of AMT.
+      waspuf=ispuf
+      if(.not.ispuf) then
+         fd(12)=fd(12)-.001d0
+         if(extnd(86).le.0d0.or.d(176).eq.d(12)) fd(176)=fd(12)
+         ispuf=.true.
+      endif
+      saved=fed
+      soasdi=foasdi
+      semtx=femtx
+      call nlaw_salt(fd,ifed,c(208)*flate)
+      c(70)=fed(70)/flate
+      fed=saved
+      foasdi=soasdi
+      femtx=semtx
+      ispuf=waspuf
+      end subroutine wvfederalamt
+      end subroutine wvtax
 
 c W. Va. Code 11-21-12(c)(8), Schedule M. The dividend added by
 c taxsim affects both AGI and the section 86 benefits worksheet.
@@ -788,7 +886,7 @@ c half SE tax (payroll precedes option 49), plus direct trials.
 c In 2020 law87 subtracts Form 1040 line 10b cash gift c(235).
       if(iyr.eq.2020) scale=scale+abs(c(235))
       err=64d0*epsilon(fagi)*scale
-c Compare unrounded AGI. A dependent gets the single limit on
+c A dependent gets the single limit on
 c IT-140 Schedule M, line 33 in 2020 and line 32 in 2021-23.
 c https://tax.wv.gov/Documents/TaxForms/2020/it140.schedule-M.pdf
 c https://tax.wv.gov/Documents/TaxForms/2021/it140.schedule-M.pdf
@@ -796,7 +894,12 @@ c https://tax.wv.gov/Documents/PIT/2023/it140.2023.pdf
 c Above the limit, see https://code.wvlegislature.gov/11-21-12/
 c (c)(8)(C)-(F) for the 2024-25 shares.
       limit=50000*max(1,int(d(7)))
-      ssqual=fagi-limit.le.err
+c IT-140 uses whole dollars. Allow for roundoff at half a dollar.
+      if(int(extnd(88)).ge.1) then
+         ssqual=dnint(fagi+err).le.limit
+      else
+         ssqual=fagi-limit.le.err
+      endif
       end
 
 c Split AGI using the same benefit allocation as Schedule M.
@@ -840,12 +943,14 @@ c to that recipient before splitting residual joint income.
       implicit double precision(a-h,o-z)
       dimension d(255),c(255)
       common/data51/d51
+      common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
+     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
 c W. Va. Code 11-21-23(e) bars federal AMT payers starting in 2009.
 c Test in reported cents after undoing statax's deflation. The
 c $0.001 added to dividends can otherwise create sub-cent AMT.
       wvhomestead=0d0
       if(law.lt.2008) return
-      if(law.ge.2009.and.dnint(c(70)*flate*100d0).gt.0d0) return
+      if(law.ge.2009.and.wcent(c(70),d).gt.0d0) return
 c Section 11-21-23(g),(h)(2). HEPTC-1 Part I uses federal AGI
 c including equality. wvbenefits removes the dividend marker.
 c Use HHS even in 2016 when the form's flat increment understates
@@ -853,7 +958,9 @@ c the guideline for seven or more people (81 FR 4036).
       if(law.ge.2012) then
          nextra=int(d(8))
          if(d(2).eq.2d0) nextra=nextra+1
-         if(fagi-3d0*povertf(law,nextra).gt.err) return
+         testagi=fagi
+         if(int(extnd(88)).ge.1) testagi=dnint(fagi+err)
+         if(testagi-3d0*povertf(law,nextra).gt.err) return
       endif
 c TAXSIM lacks the inputs for the separate senior credit.
 c Section 11-21-23(a) limits the credit to tax above 4% of income.
@@ -911,6 +1018,7 @@ c family tax credit tables (start of phaseout) from form it140
 
 c "exemption allowance is" in instructions
       mst = int(d(2))                                                        
+      if(mst.eq.4) mst=mstsurv(mst)
       sep = 1                                                                   
       if(mst.eq.3.or.mst.eq.6) sep = 2                                          
       rt = 0.                                                                   
@@ -959,6 +1067,7 @@ c Taxable Income
 c Low Income Earned Income Exclusion (W. Va. Code 11-21-10(b))
 c wvbenefits already removed the marker before state subtractions.
       exclagi=dnint(100d0*ftcagi)/100d0
+      if(int(extnd(88)).ge.1) exclagi=dnint(ftcagi+8d0*spacing(ftcagi))
 c Section 11-21-10(c) counts compensation and net SE earnings.
 c Use federal EIC earnings before eligibility, excluding nonprop.
       if(exclagi.le.10000.d0/sep) then
@@ -991,15 +1100,18 @@ c Child Care Credit
 
 c Family Tax Credit is a new credit in 2007                                     
       nexemp = min(8,int(c(68)))                                                  
-      if(statax.gt.0..and.nexemp.gt.0.and.d(105).lt.1) then                      
+c Section 11-21-22 bars those owing federal AMT in whole cents.
+      if(statax.gt.0..and.nexemp.gt.0.and.d(105).lt.1
+     &   .and.(d(101).lt.1987d0.or.wcent(c(70),d).eq.0d0)) then
          fcp = fcpa(nexemp,law)/sep                                     
          if(int(extnd(88)).ge.1) then
-            excess=max(0d0,ftcagi-fcp-err)
+            excess=max(0d0,wdollar(ftcagi,d)-fcp)
             nsteps=ceiling(min(10d0,excess*sep/300d0))
             famcrd=statax*(10-nsteps)/10d0
          else
             excess=max(0d0,ftcagi-fcp)
             perc=.01d0*max(0d0,100d0-10d0*excess/(300d0/sep))
+            if(wcent(ftcagi,d).gt.wcent(fcp+2700d0/sep,d)) perc=0d0
             famcrd=perc*statax
          endif
       endif

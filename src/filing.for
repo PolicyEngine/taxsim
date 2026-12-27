@@ -18,5 +18,29 @@ c
       if(joint.lt.0.or.joint.gt.1e7) stop 7
       if(hoh.lt.0.or.hoh.gt.1e7) stop 8
       if(separ.lt.0.or.separ.gt.1e7) stop 8
-      return                                                                    
-      end                                                                       
+      return
+      end
+
+c Filing column when the law favors only a joint return. There a
+c surviving spouse gets the amount for other unmarried filers.
+      integer function jstat(mstat)
+      implicit none
+      integer mstat
+      jstat=mstat
+      if(mstat.eq.5) jstat=1
+      end
+
+c taxsim.for hands the state routines a surviving spouse with a
+c dependent as a head of household. For a state whose own law or
+c form gives them the joint column, this returns their status, 5.
+c filing() puts 5 in the joint column. Tests like mst.eq.2 don't.
+      integer function mstsurv(mstat)
+      implicit none
+      integer mstat
+      double precision x
+      logical isexe,agevars,depvars,ispuf
+      common/xcom/x(55)
+      common/comexe/isexe,agevars,depvars,ispuf
+      mstsurv=mstat
+      if(isexe.and.mstat.eq.4.and.x(4).eq.5d0) mstsurv=5
+      end

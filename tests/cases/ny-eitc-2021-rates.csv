@@ -23,7 +23,7 @@ taxsimid,year,state,mstat,page,sage,pwages,psemp,otherprop,pui,gssi,mortgage,mtr
 # 13-14 UI raises AGI alone. The credit falls at 2.295%.
 13,2021,33,1,30,0,7949,0,0,8000.49,0,40000,82,0,0,52,.01,2
 14,2021,33,1,30,0,7949,0,0,8000.49,0,40000,82,88,1,52,.01,2
-# 15-16 IT-201 Table 1. The cent step moves the filed credit from $40 to $20. Default gives 5.23%.
+# 15-16 IT-201 Table 1. The cent step moves the filed credit from $40 to $20. Default gives 6.57%.
 15,2021,33,1,30,0,25000.49,0,0,0,0,0,85,0,0,52,.01,2
 16,2021,33,1,30,0,25000.49,0,0,0,0,0,85,88,1,52,.01,2
 # 17-18 IT-201 Table 2. The cent step moves the filed credit from $75 to $70. Default gives 4%.
@@ -53,7 +53,7 @@ taxsimid,year,state,mstat,page,sage,pwages,psemp,otherprop,pui,gssi,mortgage,mtr
 # 33-34 UI raises AGI alone. The credit falls at 2.295%.
 33,2021,33,1,30,0,7949,0,0,8000.49,0,40000,82,0,0,52,1,2
 34,2021,33,1,30,0,7949,0,0,8000.49,0,40000,82,88,1,52,1,2
-# 35-36 IT-201 Table 1. Under option 88, $25,000.49 rounds to $25,000 ($40 band, crossing to $20 on the marginal pass); default mode interpolates (5.23%).
+# 35-36 IT-201 Table 1. Under option 88, $25,000.49 rounds to $25,000 ($40 band, crossing to $20 on the marginal pass); default mode interpolates (6.57%).
 35,2021,33,1,30,0,25000.49,0,0,0,0,0,85,0,0,52,1,2
 36,2021,33,1,30,0,25000.49,0,0,0,0,0,85,88,1,52,1,2
 # 37-38 IT-201 Table 2. Under option 88, $20,000.49 rounds to $20,000 ($75 credit, crossing to $70 on the marginal pass); default mode leaves a 4% rate.

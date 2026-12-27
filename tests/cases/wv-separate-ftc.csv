@@ -43,7 +43,7 @@ taxsimid,year,state,mstat,page,sage,pwages,swages,gssi,idtl,opt1,opt1v
 20258,2025,49,6,40,0,9025,0,0,2,30,1
 20259,2025,49,6,40,0,9175,0,0,2,30,1
 3,2023,49,6,40,0,8640,0,0,2,88,1
-# 4: One cent above 2023 $8,640 endpoint loses the final 10% FTC band.
+# 4: Option 88 rounds $8,640.01 to $8,640, keeping the final 10% credit.
 4,2023,49,6,40,0,8640.01,0,0,2,88,1
 # 5-7: Issue #517 (2023 $50,000 exact SS cutoff allowed; $50,000.01 disallowed).
 5,2023,49,6,63,0,42260.75,0,9105,2,0,0

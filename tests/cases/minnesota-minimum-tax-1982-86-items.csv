@@ -1,0 +1,7 @@
+taxsimid,year,state,mstat,page,sage,depx,pwages,ltcg,otheritem,mortgage,charcash,idtl
+# 1982 with gifts over 30% of income: the amount without the minimum tax stays.
+1,1982,24,1,45,0,0,200000,0,0,100000,100000,2
+# 1985: a capital loss is no negative preference. 4% of (97000 - 30000) = 2680.
+2,1985,24,1,45,0,0,100000,-50000,90000,0,0,2
+# 1984: credits lower only the regular tax. 2400/1.08 = 2222.22.
+3,1984,24,2,45,45,8,0,120000,0,50000,0,2

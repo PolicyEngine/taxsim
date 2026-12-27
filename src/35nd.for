@@ -4,7 +4,7 @@ c 2024 guessed at crmax,earmax,timax,ded
       parameter(last=2025,las=1)
       integer sep                                                               
       logical in,isexe,agevars,depvars,ispuf
-      logical usetab,exemptss
+      logical usetab,exemptss,printhead
       double precision ndtable
       common/comexe/isexe,agevars,depvars,ispuf
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
@@ -26,6 +26,7 @@ c 2024 guessed at crmax,earmax,timax,ded
       dimension tab13s(4), tab13h(4), tab13m(4)                                 
       dimension tab14s(4), tab14h(4), tab14m(4)                                 
       dimension tab15(2,5),tab15t(4,3,2015:2022),tab15s(2,5)
+      dimension fedby(255,-1:3),shares(-1:3)
       dimension xmp(1977:1986), alt(1981:2000),aif(2001:2008)                   
       dimension crmax(2007:last),earmax(2007:last),timax(2007:last),            
      &ded(2007:last)                                                            
@@ -60,6 +61,11 @@ c ND-1 schedules, 2001-06 p. 30, 2007-08 p. 32. The printed
 c tables use the year's actual limits in place of aif.
 c First three limits for single, head and joint (halve for MFS).
       dimension tab01(2,5),br01(3,3,2001:2008)
+c The fourth head-of-household limit follows the federal
+c schedule in bloc01.for through bloc08.for.
+      dimension top01(2001:2008)
+      data top01/297350,307050,311950,319100,
+     &           326450,336550,349700,357700/
       data br01/
      1 27050,65550,136750, 36250, 93650,151650, 45200,109250,166500,
      2 27950,67700,141250, 37450, 96700,156600, 46700,112850,171950,
@@ -90,7 +96,7 @@ c First three limits for single, head and joint (halve for MFS).
      &   27050.0d0, 2.1d0  ,  65550.0d0, 3.92d0, 136750.0d0, 4.34d0,            
      &  297350.0d0, 5.04d0 ,      1.e20, 5.54d0/                                
       data tab01h/                                                              
-     &   35250.0d0, 2.1d0  ,  93650.0d0, 3.92d0, 151650.0d0, 4.34d0,            
+     &   36250.0d0, 2.1d0  ,  93650.0d0, 3.92d0, 151650.0d0, 4.34d0,            
      &  297350.0d0, 5.04d0 ,      1.e20, 5.54d0/                                
       data tab01m/                                                              
      &   45200.0d0, 2.1d0  , 109250.0d0, 3.92d0, 166500.0d0, 4.34d0,            
@@ -168,6 +174,8 @@ c https://www.tax.nd.gov/income-tax-update-special-session-2021
       usetab=law.ge.2001.and.int(extnd(88)).ge.1
       mst = int(d(2))                                                        
       if(mst.eq.5) mst=1
+c NDCC 57-38-30.3(1)(b) includes survivors in the joint schedule.
+      if(law.ge.2001.and.mst.eq.4) mst=mstsurv(mst)
       costcr=0.d0
       relief=0.d0                                                                          
       crdmar=0.
@@ -189,9 +197,10 @@ c Federal Tax deduction for years =<2000
 c      pcn = 1                                                                  
 c      fded=(max(0.0d0,c(1)+d(34)-d(44))) * pcn                      
 c      if(c(2).gt.0.0d0) pcn=twn(agi/c(2),0.0d0,1.0d0)                
+c c(77) already includes the minimum tax.
       if(law.le.2000)                                                           
      & fded = max(0.0d0,c(77)-c(58)+d(34)+d(39)+d(42)        
-     &-c(59)+c(70))                                                   
+     &-c(59))                                                   
 c      fded = max(0.0d0,fded) * pcn                                             
                                                                                 
 c Tax before credits for years 1977-1986                                        
@@ -206,7 +215,12 @@ c  interest exclusion is in addition to federal int/div excl
 c  can't exclude the same interest twice                                        
 c https://ndlegis.gov/assembly/sessionlaws/1981/pdf/TAXES.pdf#page=74
           agi = agi - min(d(14),200.0d0*txp)
-          if(law.eq.1982) agi = agi + divexc(d,c,law)                   
+c The exclusion to add back is the federal year's. With option 49 at
+c 14, which leaves interest out of the federal return, stay with the
+c state year's.
+          iexyr=int(d(101))
+          if(int(extnd(49)).eq.14) iexyr=law
+          if(law.eq.1982) agi = agi + divexc(d,c,iexyr)
         else if(law.ge.1983) then                                               
           if(law.eq.1985)agi = agi - c(79)                                 
 c https://ndlegis.gov/assembly/sessionlaws/1983/pdf/TAXES.pdf#page=186
@@ -260,8 +274,11 @@ c Tax before credits for years 2001+
       else if(law.ge.2001) then                                                 
 c 30% of the excess of net long-term capital gain over a net short-term capital 
 c 2013+, it became 40%                                                          
+c Federal taxable income omits the slot restored by nlaw.
         gshort = d(68)                                                       
         glong = d(70)                                                        
+        if(int(extnd(49)).eq.68) gshort = 0d0
+        if(int(extnd(49)).eq.70) glong = 0d0
         fullcg = gshort+glong                                                   
         cgltg = 0.                                                              
         if(fullcg.gt.0.) then                                                   
@@ -308,6 +325,9 @@ c Remove TAXSIM's dividend marker at the inclusive AGI limit.
 c ND-1 lines 19-20. Keep cents when choosing the row. Remove
 c the dividend marker only once, including its effect on taxable
 c Social Security when ND does not subtract the entire benefit.
+c Keep the printed head schedule when the table ends.
+        printhead=usetab.and.law.le.2008.and.
+     &            (mst.eq.4.or.mst.eq.7)
         if(usetab) then
            y=taxinc
            if(law.le.2008.or.(.not.exemptss.and.c(79).gt.0d0))
@@ -315,17 +335,21 @@ c Social Security when ND does not subtract the entire benefit.
 c Snap only arithmetic noise at a boundary (including $100,000).
            tol=childtol(d,c,law,.false.,abs(c(2)-y))
            if(abs(y-dnint(y)).le.tol) y=dnint(y)
+c No table row depends on it from $100,000, and a rate needs the
+c income as it is.
+           if(printhead.and.y.lt.100000d0) y=wcent(y,d)
            usetab=y.lt.100000d0
-           if(usetab) taxinc=y
+           if(usetab.or.printhead) taxinc=y
         endif
-        if(law.le.2008.and.usetab) then
+        if(law.le.2008.and.(usetab.or.printhead)) then
            m=3
            if(mst.eq.1) m=1
            if(mst.eq.4.or.mst.eq.7) m=2
            tab01=tab01s
            tab01(1,1:3)=br01(:,m,law)/sep
+           if(printhead) tab01(1,4)=top01(law)
            call look(tab01,taxinc,5,n,statax,1d0,0d0,rt,d)
-           tabletax=ndtable(tab01,taxinc,law,mst)
+           if(usetab) tabletax=ndtable(tab01,taxinc,law,mst)
         else if(law.le.2008) then
 c 2001-8                                                                        
          if(mst.eq.1) then                                                      
@@ -333,7 +357,7 @@ c 2001-8
          else if(mst.eq.4.or.mst.eq.7) then                                     
            call look(tab01h,taxinc,5,n,statax,aif(law),0.0d0,rt,d)           
          else                                                                   
-         if(mst.eq.2)                                                                 
+         if(mst.eq.2.or.mst.eq.5)
      &     call look(tab01m,taxinc,5,n,statax,aif(law),0.0d0,rt,d)           
           if(mst.eq.3.or.mst.eq.6) then                                         
             taxy = taxinc*2                                                            
@@ -432,6 +456,7 @@ c 2015-2022
          elseif(law.ge.2023) then 
             m=mst
             if(mst.gt.4)m=1
+            if(mst.eq.5)m=2
             if(sep.eq.2) m=3
             tab23(1,1:2)=br23(:,m,law)
             call look(tab23,taxinc,3,n,statax,1d0,0d0,rt,d)
@@ -459,13 +484,19 @@ c  they will see it is profitable to give to education.
 c alternate tax calculation  Form 37-S (Short form) 1981-2000                   
 c The majority of taxpayers will benefit by using Form 37-S                     
       if(law.ge.1981.and.law.le.2000) then                                      
-c        fedtax = max(0.0d0,c(52))*pcn                                     
-        fedtax = c(52)                                                     
+c Form 37-S includes the alternative minimum tax. The federal
+c add-on minimum tax, c(63), ended after 1982.
+        fedtax = c(52)+c(70)
+        if(law.le.1982) fedtax = fedtax+c(63)
         tax2 = alt(law)*fedtax
         if(tax2.lt.statax) then                                                 
           statax = tax2
           taxbc=statax                                                         
-          rt = alt(law)*c(66)/100.
+c The change in that federal tax for another cent of wages
+          call wagegrid(d,fedby,3,step)
+          shares=fedby(52,:)+fedby(70,:)
+          if(law.le.1982) shares=shares+fedby(63,:)
+          rt=alt(law)*(100d0*sharerate(shares,step))/100d0
         endif    
 c "Energy Cost Relief Credit" up to a maximum of r100 only                      
 c  in 1981 and 1982                                                             

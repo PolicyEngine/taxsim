@@ -15,6 +15,8 @@ c
       logical hasbiz,usetab
       double precision medpct,medlim
       integer sepret, lawyr                                                     
+      logical idyears
+      common/idworksheet/depearn,idyears
       logical isexe,agevars,depvars,ispuf
       common/comexe/isexe,agevars,depvars,ispuf
       double precision kghlim,ira,keogh,ints,iralim,iramax                      
@@ -130,6 +132,8 @@ c Schedule C profits and losses are already in d17 below.
       earned = d(11)+max(0.d0,d17)
 c Net Schedule C losses against wages (1976 Form 1040, line 23c).
       if (lawyr.ge.1975.or.hasbiz) earned = max(0.d0,d(11)+d17)
+c Earnings of a claimed filer for Idaho's 1987 worksheet.
+      depearn=max(0d0,d(11)+d17+max(0d0,d(21)))
       unearn = ti-earned                                                        
 c  Adjustments to income 1960-79                                                
       bus=d17+d(75)+d(79)+d(21)
@@ -144,7 +148,7 @@ c     kghlim=min(retlim,7500.0d0)*d(7)
       if(lawyr.ge.1975) then                                                    
         iramax=3000.d0/sepret                                                   
         busnet=max(0.0d0,bus-keogh)                                             
-        iralim=min(d(11)+busnet,iramax)                                      
+        iralim=max(0d0,min(d(11)+busnet,iramax))
         ira=min(d(29),iralim)                                                
       endif                                                                     
 c Income before the disability exclusion. The section 105(d)
@@ -216,6 +220,7 @@ c      if(lawyr.eq.1973.or.lawyr.eq.1975) deduc = deduc+d(62)
       if(lawyr.le.1976) deduc = deduc+d(62)                                  
 c Section 214 and Form 2441. Assume qualifying work-related
 c expenses, with no disability or living-apart exception.
+      careded=0d0
       ncccr=nfedcare(d)
       if(lawyr.lt.1964) ncccr=numlt(12,d)
       if(sepret.eq.2) ncccr=0
@@ -235,7 +240,8 @@ c caller. The $35,000 threshold excludes calendar 1975.
             carepct=.5d0
          endif
          careamt=min(carecap,d(64))-carepct*max(0d0,agi-carelim)
-         deduc=deduc+max(0d0,careamt)
+         careded=max(0d0,careamt)
+         deduc=deduc+careded
          if(agi.lt.carelim.or.careamt.le.0d0) carepct=0d0
       endif
 c zbr for [1977,1979]                                                           
@@ -311,6 +317,8 @@ c  tax rate calculations if the value is -1 or -2
 c Use actual Schedule A expenses on the itemized trial, even
 c when a separate filer has less than the standard deduction.
 c Alimony through 1976 belongs on Schedule A only.
+c Hawaii elects on its own expenses, and had a credit for care.
+      hided=deduc-careded
       if(d(4).eq.-2d0) deduc=0d0
       taxy=0.                                                                   
       pzbr=0                                                                    
@@ -345,6 +353,7 @@ c subtract ira so that when ira is limited by earnings, tax be smooth
       endif                                                                     
 c                                                                               
       deducp = deduc                                                            
+      if(int(abs(d(6))).eq.12) deducp=hided
       dedphs = 0.                                                               
       if(lawyr.le.1970.and.sepret.eq.2) then                                    
          nfile1 = 1                                                             
@@ -503,8 +512,11 @@ c  Maximum tax on earned income, d94 is personal service income
            ebot = ebsep(lawyr)                                                  
            eacc = easep(lawyr)                                                  
         endif                                                                   
-        psinc = earned + max(0.0d0,d(75))+                                   
-     &           d(20)+d(72)-d(138)                                    
+c Form 4726 takes a service loss off all earned income.
+        psinc = d(11) + d17 + max(0.0d0,d(75))
+c PL 94-455 sec. 302 includes pensions starting in 1977.
+        if(lawyr.ge.1977) psinc = psinc+d(20)+d(72)
+        psinc = psinc-d(138)
         if(agi.gt.0) psinc = twn(psinc,0.0d0,agi)                               
         if (sepret.eq.2) go to 444                                              
         if (agi.ne.0.) go to 4422                                               
@@ -717,6 +729,8 @@ c  Child care credit   chr = 20% for 1976-1979
       chwage = 0.                                                               
       chmax = 0.                                                                
       ncccr=min(2,ncccr)
+      if(lawyr.le.1975.and.int(abs(d(6))).eq.12)
+     &   call savecare(d(64),careearn(d))
       if (lawyr.ge.1976) then                                                   
           if (ncccr.eq.1) chmax = 2000.                                         
           if (ncccr.eq.2) chmax = 4000.                                         
@@ -763,7 +777,7 @@ c Before age 65 only public retirement income qualifies.
         endif
       else if(lawyr.eq.1976) then
         eldbase = 10000.d0
-        if (nfile.ne.2) eldbase = 7500.d0
+        if (nfile.ne.2.or.mstat.eq.5) eldbase = 7500.d0
         exagi = max(0.d0,agi-eldbase)
         if(agi.ge.eldbase.and.pira.eq.0) eldrate = 7.5d0
         eldlim = 2500.

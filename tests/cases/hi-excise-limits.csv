@@ -1,5 +1,6 @@
 taxsimid,year,state,mstat,page,pwages,intrec,nonprop,rentpaid,idtl,dividends,stcg,otherprop,opt1,opt1v,opt2,opt2v
 # Main / 0b364e8 / law. HRS 235-55.5 and 235-55.7. Nonprop is alimony.
+# Since #649 the default interpolates v40 to 148, 148 and 40 in IDs 3-5.
 # Rent and excise both end at $20000. v40 100 / 160 / 100.
 1,1981,12,1,40,10000,10169.99,30.01,3600,2,0,0,0,0,0,0,0
 # Whole dollars. v40 100 / 100 / 100.

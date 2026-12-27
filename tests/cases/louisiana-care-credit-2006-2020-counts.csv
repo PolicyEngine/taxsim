@@ -1,0 +1,5 @@
+taxsimid,year,state,mstat,page,sage,depx,dep13,dep17,dep18,pwages,swages,intrec,childcare,opt1,opt1v,idtl
+# 102: One age 13 to 16: 470 - 25 = 445
+102,2006,19,1,35,0,1,0,1,1,23000,0,0,0,88,1,2
+# 103: 809.35 - 3.5% of 634 - 25 = 762.16
+103,2008,19,1,35,0,1,0,1,1,30000,0,0,0,88,1,2

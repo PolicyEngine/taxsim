@@ -26,14 +26,43 @@ c calculation resets /newshr/ and /calc/ before using them again.
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       logical wide,separate,eicok
-c Earned income amounts, Rev. Procs. 2018-57 and 2019-44 sec. 3.07.
-c crmax already rounds the maximum credit before phaseout.
-      dimension earncap(0:3,2019:2020)
-      data earncap/6920d0,10370d0,2*14570d0,
-     &             7030d0,10540d0,2*14800d0/
+      logical isexe,agevars,depvars,ispuf
+      common/comexe/isexe,agevars,depvars,ispuf
 
       paid=0d0
       id=int(abs(d(6)))
+      if(id.eq.24) then
+c 2023 Minn. Laws ch. 64, art. 1, sec. 49. Option 79 selects
+c the state year, but ages belong to the input year.
+         if(d(105).ne.0d0.or.int(extnd(51)).eq.4) return
+         if(rebatef(1d0,law,2021,2023).eq.0d0) return
+         units=merge(2d0,1d0,int(d(2)).eq.2)
+         ndep=int(d(8))
+c Count all ages, including adults and dependents without an
+c age (0; an infant is entered as .5). With counts alone retain
+c depx. Only the first ten dependents have individual slots.
+         if(agevars) then
+            do i=1,min(10,int(d(8)))
+               if(d(242+i).gt.0d0.and.
+     &            d(242+i).lt.d(101)-2021d0) ndep=ndep-1
+            enddo
+         endif
+         q=d
+         q(101)=2021d0
+         q(103)=2021d0
+         q(50)=0d0
+         saved=extnd
+         extnd(21)=0d0
+         extnd(79)=0d0
+         call nlaw(q,2021)
+c Remove the dividend marker and its effect on taxable benefits.
+c Round once to cents by default or whole dollars on Form M1.
+         fagi=fagiround(q,f,clean,benefit)
+         extnd=saved
+         if(fagi.le.75000d0*units)
+     &      paid=260d0*(units+min(3,ndep))
+         return
+      endif
       if(id.eq.41) then
 c SC Act 228 sec. 6 and IL 22-18. For timely filers, replay the
 c 2021 eligibility calculation with its own credits and SALT.
@@ -79,7 +108,12 @@ c rebatef selects payment year, eligibility year, or neither.
       q(103)=iy
       q(50)=0d0
 c Remove taxsim's .001 dividend from the qualifying return only.
-      q(12)=dnint(100d0*q(12))/100d0
+      if(id.eq.31) then
+c Keep fractional dividends until New Jersey totals income.
+         if(.not.ispuf) q(12)=q(12)-.001d0
+      else
+         q(12)=dnint(100d0*q(12))/100d0
+      endif
       q(176)=q(12)
 c d(3) preserves separate status even with dependents.
       separate=q(3).eq.2d0.or.q(2).eq.3d0.or.q(2).eq.6d0
@@ -116,25 +150,7 @@ c Maryland waives the minimum age only (2018 Ch. 611).
      &                  q(205:206).lt.65d0)) return
          endif
 
-c IRS Pub. 596 EIC tables. Bands overlapping the maximum pay it.
-c Otherwise use the $50 midpoint for earnings and phase out on
-c the larger of earnings and AGI. The last band ends at eiclim.
-         rate=rtbase(iy,nkids)
-         cap=earncap(nkids,iy)
-         peak=rate*cap
-         earnband=50d0*int(earned/50d0)
-         fedeic=peak
-         if(earnband+50d0.le.cap) fedeic=rate*(earnband+25d0)
-         band=50d0*int(eicy/50d0)
-         start=ymaxf(iy,nkids,int(q(7)))
-         if(band.ge.start) then
-            eicmid=(band+min(band+50d0,eiclim))/2d0
-            fade=rtless(iy,nkids)*(eicmid-start)
-            fedeic=min(fedeic,peak-fade)
-         endif
-c Keep fractional cents in the table formula until the final
-c rounding. Pub. 596 (2020, p. 34) gives $3,504 for $3,504.499.
-         fedeic=dnint(max(0d0,fedeic))
+         call eictable(iy,nkids,int(q(7)),earned,fagi,fedeic,eicpo)
       endif
 
       select case(id)
@@ -182,11 +198,16 @@ c Form 502 Worksheet 18A, line 2.
 c NJ 54A:9-30. Use the qualifying-child count as a proxy for
 c section 152(c). NJ-1040 line 50 precedes refundable credits.
          if(q(225).le.0d0) return
-         call njtax77(q,f,xtax,iy)
-         gross=dnint(100d0*s(3))/100d0
+c The return is for 2020, so option 79 must not shift it further:
+c wcent would round to cents of a projected year.
+         shift=extnd(79)
+         extnd(79)=0d0
+         call njreplay77(q,f,xtax,iy,0d0)
+         gross=s(3)
          rlim=75000d0
          if(wide) rlim=150000d0
-         bal=dnint(100d0*(s(13)-s(9)))/100d0
+         bal=wcent(s(13)-s(9),q)
+         extnd(79)=shift
          if(gross.le.rlim.and.bal.ge.1d0)
      &      paid=r21*min(500d0,bal)
 

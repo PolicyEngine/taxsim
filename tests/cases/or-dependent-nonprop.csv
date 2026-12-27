@@ -1,7 +1,7 @@
 taxsimid,year,state,mstat,page,pwages,otherprop,nonprop,ltcg,idtl,opt1,opt1v
 # The IRA adjustment reduces AGI only. The wages are still $2,200.
 1,2024,38,8,19,2200,1000,-1000,0,2,88,1
-# Oregon models the $100 as alimony. $1,000 + $350 leaves $760.
+# Oregon counts the $100 as a fellowship. $1,100 + $350 leaves $660.
 # The federal worksheet assumes a fellowship and leaves $660.
 2,2018,38,8,40,1000,0,100,1010,2,0,0
 # A negative adjustment exceeding wages must not erase earnings.

@@ -12,7 +12,7 @@
 c Form IN-111 lines 4-6 also set the IN-112 medical threshold.
       subroutine vtdeductions(d,c,law,agi,exemp,stded)
       implicit none
-      integer law,col
+      integer law,col,mstsurv
       double precision d(255),c(255),agi,exemp,stded,filing
       double precision amounts(5,2018:2025)
 c Columns are single/MFS, joint, HOH, age/blind and exemption.
@@ -27,9 +27,12 @@ c Each filing status is indexed separately in the IN-111 chart.
      & 7400,14850,11100,1200,5100,
      & 7650,15300,11450,1250,5300/
 
-      col=int(filing(int(d(2)),1.,2.,3.,1.))
+      col=int(filing(mstsurv(int(d(2))),1.,2.,3.,1.))
       stded=amounts(col,law)+amounts(4,law)*(d(9)+d(10))
       exemp=amounts(5,law)*c(68)
+c 32 V.S.A. 5811(21)(C)(i) gives a surviving spouse one more, for the
+c deceased spouse. So does line 5b of the 2018 form.
+      if(mstsurv(int(d(2))).eq.5) exemp=exemp+amounts(5,law)
 c 2019 Act 71 sec. 2. Subtract IN-111 line 6 from federal
 c Schedule A line 4 only if the federal return itemizes.
 c Use c(20) for the filed amount, including option 79 with
@@ -45,8 +48,11 @@ c 2024 estimates for ntab, erate, tab23[sjh], ssbx.
       parameter(last=2025,las=1)
       logical in,isexe,agevars,depvars,ispuf
       common/comexe/isexe,agevars,depvars,ispuf
+      logical overcent
+      common/tratec/trate(1960:2026)
       double precision mill
-      dimension d(255),c(255),crlw82(2,11),crlw77(2,11)                 
+      dimension d(255),c(255),crlw82(2,11),crlw77(2,11)
+      dimension fedby(255,-1:2),shares(-1:2)
       double precision lowcr                                                    
       dimension yl(1986:2022),young(2000:2022),aif(2002:2008)                   
       dimension tab77(2,7),rate(1977:2000),ntab(1977:last),tab85(2,9)           
@@ -213,6 +219,8 @@ c brackets:  0.,33950.,82250.,171550.,372950.
      &            185.0d0, .10d0,   1.e20, .0d0/                                
 c                                                                               
       mst = int(d(2))                                                        
+c Joint rates for surviving spouses, but joint-only limits stay put.
+      if(law.ge.2001) mst = mstsurv(mst)
       agi = c(2)
       sep = 1                                  
       gcred=0d0                                 
@@ -220,8 +228,13 @@ c
       rt = 0.                                                                   
       taxinc=c(29)
       if(law.le.2000) then                                                      
-          adj=c(53)+c(54)+d(33)                                         
-          taxinc=max(0.0d0,c(28)+c(70)+d(39)+d(42)-adj)              
+          taxinc=vtbase(law,d,c)
+c Change in that base for another cent of wages
+          call wagestep(d,fedby)
+          do i=-1,2
+            shares(i)=vtbase(law,d,fedby(1,i))
+          enddo
+          fedrt=centrate(shares)
       else if(in(law,2001,2017)) then                                 
           taxinc=c(29)                                                        
           if(in(law,2002,2007)) then 
@@ -270,9 +283,9 @@ c Social Security Exemption Worksheet
 
       if(law.le.1990.or.(law.ge.1994.and.law.le.2000)) then                     
          statax = taxinc*rate(law)                                              
-         rt = rate(law)*c(66)/100                                          
-      else if(law.ge.1991.and.law.le.1993) then                                 
-        call look(tab91,taxinc,3,n,statax,1.0d00,0.0d0,rt,d)                 
+         rt=rate(law)
+      else if(law.ge.1991.and.law.le.1993) then
+        call look(tab91,taxinc,3,n,statax,1.0d00,0.0d0,rt,d)
       else if(law.eq.2001) then                                                 
         if(mst.eq.1) then                                                       
           call look(tab01s,taxinc,5,n,statax,1.0d00,0.0d0,rt,d)              
@@ -355,11 +368,28 @@ c Social Security Exemption Worksheet
         endif     
       endif                  
                                               
-c If c2>$150k, enter the amount that is higher:    
-c 1) 3% of c(2) or                        
-c 2) tax calculated on Vermont Taxable Income applicable rate sch       
-      if(law.ge.2018.and.c(2).gt.150000.d0) then
-         amt=max(0d0,.03*c(2)-statax)
+c Through 2000 rt is so far the share of federal tax. From 1988
+c Vermont also pays its own percentage of the federal EIC.
+      if(law.le.2000) then
+         rt=rt*fedrt
+         if(law.ge.1988) rt=rt-erate(law)*centrate(fedby(59,:))
+         rt=twn(rt,-.99d0,9.99d0)
+      endif
+c 32 V.S.A. 5822(a)(6): "exceeds $150,000.00". Compare whole cents
+c without the $.001 dividend. The 2015-2017 IN-111 is in whole
+c dollars, so option 88 compares those.
+      vtagi=0d0
+      if(law.ge.2015) then
+         vtfagi=cleanfagi(d,c)
+         vtagi=wcent(vtfagi,d)
+      endif
+      if(in(law,2015,2017).and.int(extnd(88)).gt.0)
+     &   vtagi=wdollar(vtfagi,d)
+      if(vtagi.gt.150000d0) then
+c Only the test uses rounded income. Keep 2018 onward unchanged.
+         vtmin=.03d0*c(2)
+         if(law.le.2017) vtmin=rndup(.03d0*vtfagi)
+         amt=max(0d0,vtmin-statax)
          statax=statax+amt
       endif               
       taxbc=statax 
@@ -367,7 +397,14 @@ c 2) tax calculated on Vermont Taxable Income applicable rate sch
 cNon-refundable credits                                                         
 c Low Income Credit looks as repealed in 1991                                   
       lowcr = 0.                                                                
-      if((law.le.1990.and.law.ge.1982).and.d(159).le.7000.) then             
+      hh=d(159)
+      if(law.ge.1990.and.law.le.1994) then
+         if(.not.ispuf) hh=hh-armill(d)
+         if(d(68)+d(70).gt.0d0) hh=hh+gainfix(d)
+      endif
+      vlow=hh
+      if(law.eq.1990) vlow=wcent(hh,d)
+      if(law.le.1990.and.law.ge.1982.and.vlow.le.7000d0) then
         lowcr = statax * tablki(crlw82,11,statax,d)                          
       else if(((law.le.1981.and.law.ge.1978).and.d(159).le.7000.).           
      &  or.(law.eq.1977.and.d(9).gt.0.and.d(159).lt.6000.))then           
@@ -385,55 +422,118 @@ c Homeowner or Renter Refund claim
 c 32 V.S.A. sec. 6066 bases the refund on homestead taxes paid.
       ptax = .2*d(160)+d51
       pcred = 0.                                                                
-      if(law.le.1984.and.d(9).gt.0.) then                                    
-          frac = tablki(tab77,ntab(law),d(159),d)                         
-          pcred = twn(ptax-frac*d(159),0.0d0,500.0d0)                        
-      else if(law.eq.1985.and.d(9).gt.0.) then                               
-          frac = tablki(tab85,ntab(law),d(159),d)                         
-          pcred = twn(ptax-frac*d(159),0.0d0,750.0d0)                        
-      else if(law.eq.1986.and.d(9).gt.0.) then                               
-          frac = tablki(tab86,ntab(law),d(159),d)                         
-          pcred = twn(ptax-frac*d(159),0.0d0,750.0d0)                        
-      else if((law.ge.1987.and.law.le.1990).and.d(9).gt.0.) then             
-          frac = tablki(tab87,ntab(law),d(159),d)                         
-c Sec. 6066 counts taxes paid and 24% of rent from 1987.
-          ptax = d51 + .24*d(160)
-          if(law.le.1989) then                                                  
-            pcred = max(ptax-frac*d(159),0.0d0)                              
-          else if(law.eq.1990)then                                              
-            pcred = twn(ptax-frac*d(159),0.0d0,2000.0d0)                     
-            if(d(159).ge.60001) pcred = 0.                                   
-          endif                                                                 
-      else if((law.ge.1991.and.law.le.1994).and.d(9).gt.0.) then             
-          frac = tablki(tab87,ntab(law),d(159),d)                         
-c Sec. 6066 counts taxes paid and 20% of rent from 1991.
-          ptax = d51 + .20*d(160)
-          pcred = twn(ptax-frac*d(159),0.0d0,1350.0d0)                       
-          if(d(159).gt.45000.)  pcred = 0.                                   
-      else if(law.ge.1995) then                                                 
+c VT Fiscal Facts pp. 74-75 and 1998 JFO study, Appendix B.
+c Before 1982 assume no funds remained for younger claimants.
+c Use the 1998 dependent bar (32 V.S.A. 6066(c)(2)).
+      if(law.le.1994) then
+        if(d(105).le.0.and.(law.ge.1982.or.d(9).gt.0)) then
+          vthy=hh
+          if(law.ge.1982) then
+c hhincome floors the sum of split businesses, not each one.
+c A loss can't offset the other spouse's profit either.
+            vthy=vthy+max(0d0,d(216)-d(17))+max(0d0,-d(216))
+     &           +max(0d0,-d(79))
+     &           +sum(max(0d0,d(211:215)))
+     &           -max(0d0,sum(d(211:215)))
+          endif
+          if(law.eq.1988) then
+c Apply the earnings ceiling to wages first, then Schedule SE.
+            wages=min(8000d0,max(0d0,d(11)))
+            se=max(0d0,d(17)-d(216)+d(211)+d(212))
+     &        +max(0d0,d(216)+d(214)+d(215))
+            vthy=vthy-wages*trate(law)
+            if(se.gt.0d0) vthy=vthy-min(se,8000d0-wages)
+     &                            *c(175)/se
+          else if(law.ge.1989) then
+            vthy=vthy-socsec(d,c,law)
+          endif
+          vthy=max(0d0,vthy)
+c Keep unrounded income for the refund itself.
+          vthyr=vthy
+          if(law.ge.1990) then
+             vthyr=gainround(vthy,d)
+          else if(.not.ispuf) then
+             vthyr=vthy-min(.001d0,max(0d0,d(12)))
+          endif
+          if(law.le.1984) then
+            cap=500d0
+            if(law.lt.1981.and.vthy.ge.tab77(1,4)) then
+              frac=tab77(2,5)
+            else
+              frac=tablki(tab77,ntab(law),vthy,d)
+              if(.not.overcent(tab77(1,6),vthyr)) cap=0d0
+            endif
+          else if(law.le.1986) then
+            cap=750d0
+            if(law.eq.1985) then
+              frac=tablki(tab85,ntab(law),vthy,d)
+            else
+              frac=tablki(tab86,ntab(law),vthy,d)
+            endif
+            if(.not.overcent(tab85(1,8),vthyr)) cap=0d0
+          else
+            vtband=vthy
+c The rate steps from 4.5% to 5% at $12,000 also by default. Look it
+c up in whole cents there.
+            if(law.ge.1990.and.(int(extnd(88)).gt.0.or.
+     &         vthyr.ge.12000d0)) vtband=vthyr
+            frac=tablki(tab87,ntab(law),vtband,d)
+            if(law.le.1990) ptax=d51+.24d0*d(160)
+            cap=max(0d0,ptax)
+            if(law.eq.1990) then
+              cap=2000d0
+              if(overcent(vthyr,60000d0)) cap=0d0
+            else if(law.ge.1991) then
+              cap=1350d0
+              if(overcent(vthyr,45000d0)) cap=0d0
+            endif
+          endif
+          pcred=twn(ptax-frac*vthy,0d0,cap)
+          if(max(d(205),d(206)).lt.62.and.d(9).eq.0) then
+            if(law.eq.1990) pcred=.90d0*pcred
+            if(law.eq.1992) pcred=.96d0*pcred
+            if(law.eq.1993) pcred=.79d0*pcred
+          endif
+c Protect half cents after the age reduction. Keep the unrounded
+c refund for the federal deduction.
+          if(law.ge.1990.and.pcred.gt.0d0.and.pcred.lt.cap)
+     &       pcred=min(rndup(pcred),pcred+4d0*epsilon(1d0)*ptax)
+        endif
+      else
 c Renter's Rebate Claim                                                         
           ptax = .21*d(160)                                                  
-          vthy = d(23)+d(11)+d(12)+d(14)+d(82)+                  
-     &    max(0.0d0,d(17))+max(0.0d0,c(6))+d(20)+d(72)+           
-     &    d(91)+max(0.0d0,c(8))+max(0.0d0,d(21))+d(22)-           
-     &    socsec(d,c,law)+max(0.0d0,d(12)+d(14)-10000)
-          if(law.le.1997.and.d(9).gt.0.) then                                
-             frac = tablki(tab95,ntab(law),vthy,d)                           
-             if(vthy.le.44000.) then                                            
-                pcred = twn(ptax-frac*vthy,0.0d0,1500.0d0)                      
-             else if(vthy.gt.44000..and.vthy.le.47000.)then                     
-                pcred = 1500.-.5*(vthy-44000.)                                  
-             endif                                                              
-c          else if(law.ge.1998.and.law.le.2020) then                                             
-          else if(in(law,1998,1999)) then                                             
-c code commented out to conform to mrh. can't confirm calculation.
-c does not have to be over 62 y.o. (?) 1998+                                    
-             if(law.le.2005) frac=tablki(tab98,ntab(law),vthy,d)             
-             if(law.ge.2006) frac=tablki(tab06,ntab(law),vthy,d)             
+c Each rental, S corporation and other activity counts if positive.
+          if(extnd(86).gt.0d0) then
+             sche=max(0.0d0,c(8))
+          else
+             prop79=d(79)
+             if(extnd(89).gt.0d0) prop79=prop79-d(211)-d(212)
+             sche=max(0.0d0,d(73))+sum(max(0.0d0,d(74:78)))+
+     &         max(0.0d0,prop79)+max(0.0d0,d(213))
+          endif
+c Business income counts by activity, less the tax on it. Interest
+c and dividends over 10000 count twice only from 2010.
+          vthy = d(23)+d(11)+d(12)+d(14)+d(82)+
+     &    max(0.0d0,d(17)-d(216))+max(0.0d0,d(216))+
+     &    sum(max(0.0d0,d(211:212)))+sum(max(0.0d0,d(214:215)))+
+     &    max(0.0d0,c(6))+d(20)+d(72)+
+     &    d(91)+sche+max(0.0d0,d(21))+d(22)-
+     &    socsec(d,c,law)
+          vthy=max(0.0d0,vthy)
+          if(law.le.1997.and.d(105).le.0) then
+             ptax=ptax+d51
+c The exemption deduction lasted one year.
+             if(law.eq.1996) vthy=max(0d0,vthy-100d0*c(68))
+             frac=tablki(tab95,ntab(law),vthy,d)
+             cap=max(0d0,1500d0-.5d0*max(0d0,vthy-44000d0))
+             pcred=twn(ptax-frac*vthy,0d0,cap)
+          else if(in(law,1998,1999)) then
+             frac=tablki(tab98,ntab(law),vthy,d)
              pcred = max(ptax-frac*vthy,0.0d0)
-          else if(law.eq.2020) then
+c Leave 2000-2018 off pending year-specific renter rules.
+          else if(in(law,2019,2020)) then
 c Act 160 of 2020 sec. 9 applies the new renter credit starting in 2021.
-c 2020 keeps 32 V.S.A. secs. 6061(5), 6062(c), 6066(b), and 6067
+c 2019-20 use 32 V.S.A. secs. 6061(5), 6062(c), 6066(b), and 6067
 c (Form PR-141 / Schedule HI-144): 21% of rent less 2%/4.5%/5% of
 c household income up to $47,000, capped at $3,000; dependents barred.
              mill=0d0
@@ -443,14 +543,6 @@ c 32 V.S.A. 6061(5)(A) (Act 143 of 2012 sec. 10) nets sole-proprietor
 c gains and losses (HI-144 line i), but keeps rental/royalty (line l)
 c and K-1/S-corp/farm gains (line m) floored separately at zero.
              d17=d(17)+d(211)+d(212)+d(214)+d(215)
-             if(extnd(86).gt.0d0) then
-                sche=max(0.0d0,c(8))
-             else
-                prop79=d(79)
-                if(extnd(89).gt.0d0) prop79=prop79-d(211)-d(212)
-                sche=max(0.0d0,d(73))+sum(max(0.0d0,d(74:78)))+
-     &               max(0.0d0,prop79)+max(0.0d0,d(213))
-             endif
              if(int(d(101)).eq.law.and.extnd(87).le.0d0) then
                 vtfica=c(190)
              else
@@ -466,6 +558,7 @@ c over $10,000 applies only when no claimant/spouse is age 65+.
              if(d(9).eq.0d0) vthy=vthy+max(0.0d0,div+d(14)-10000.0d0)
              if(d(105).eq.0d0.and.d(160).gt.0d0) then
                 if(int(extnd(88)).gt.0) then
+c Schedule HI-144 and Form PR-141 print whole dollars, limit included.
                    tol=0d0
                    if(mill.gt.0d0)
      &                tol=64d0*epsilon(1d0)*max(1d0,abs(vthy))
@@ -474,15 +567,39 @@ c over $10,000 applies only when no claimant/spouse is age 65+.
                       frac=tablki(tab06,3,vthyr,d)
                       pcred=twn(ptax-frac*vthy,0.0d0,3000.0d0)
                    endif
-                elseif(vthy.le.47000.d0) then
-                   frac=tablki(tab06,3,vthy,d)
-                   pcred=twn(ptax-frac*vthy,0.0d0,3000.0d0)
+                else
+c Each earner's W-2 rounds Social Security and Medicare tax to the
+c cent, but socsec rounds neither. Replace them before testing the
+c $47,000 limit and the $25,000 band. A half cent rounds up.
+c SE tax on whole cents moves in steps of 5d-7 cents, so 1d-7
+c absorbs roundoff without lifting income truly under a tie.
+                   vtcent=0d0
+                   do 15 k=1,2
+                      vtwage=max(0d0,d(84+k))
+                      if(k.eq.1.and.d(85).eq.0d0.and.d(86).eq.0d0)
+     &                   vtwage=max(0d0,d(11))
+                      vtss=.062d0*min(vtwage,ssmax(law))
+                      vtmed=.0145d0*vtwage
+                      vtcent=vtcent-vtss-vtmed+
+     &                   (anint(100d0*rndup(vtss))+
+     &                    anint(100d0*rndup(vtmed)))/100d0
+   15              continue
+                   vthyc=anint((vthy-vtcent)*100d0+1d-7)/100d0
+                   if(vthyc.le.47000.d0) then
+c Rounding decides only the side of $25,000, not the rate within it.
+                      if(vthyc.ge.25000d0) vthyr=max(vthy,25000d0)
+                      if(vthyc.lt.25000d0) vthyr=vthy
+                      if(vthyc.lt.25000d0.and.vthy.ge.25000d0)
+     &                   vthyr=24999.99d0
+                      frac=tablki(tab06,3,vthyr,d)
+                      pcred=twn(ptax-frac*vthy,0.0d0,3000.0d0)
+                   endif
                 endif
              endif
           else if (law.ge.2021) then 
              pcred=0d0                            
           endif                                                                 
-          if(law.ne.2020.and.vthy.gt.47000.) pcred = 0.
+          if(law.le.1999.and.anint(vthy).gt.47000d0) pcred = 0.
 
       endif
 c property tax credit is applied to on income tax forms, but 
@@ -500,8 +617,12 @@ c From 2001 apply the nonrefundable credit under 32 VSA 5822(d).
 c The refundable alternative under 5828c starts in 2003.
       chcr=0d0
       chcref=0d0
-      if(law.ge.2003.and.((mst.eq.2.and.c(2).le.39999.d0).or.
-     &     (mst.ne.2.and.c(2).le.29999.d0))) then
+c Until 2022 it needs federal AGI "less than $30,000.00 (or
+c $40,000.00 for married, filing jointly)". Compare whole cents
+c without the $.001 dividend.
+      carelim=30000d0
+      if(mst.eq.2) carelim=40000d0
+      if(law.ge.2003.and.wcent(cleanfagi(d,c),d).lt.carelim) then
          chcref=.5d0*c(53)
       else if(law.ge.2001) then
          chcr=.24d0*c(53)
@@ -607,6 +728,7 @@ c This is confusing
      3 276850d0, 7.60d0,  3861.50d0,        1d20,8.75d0,  7045.28d0/
 
       mst = int(d(2))                                                        
+      mst = mstsurv(mst)
       agi = c(2)
       sep = 1                                  
       gcred=0d0                                 
@@ -690,7 +812,9 @@ c The IN-112 child credit precedes the medical adjustment.
 c If c2>$150k, enter the amount that is higher:    
 c 1) 3% of c(2) or                        
 c 2) tax calculated on Vermont Taxable Income applicable rate sch       
-      if(c(2).gt.150000.d0) then
+c 32 V.S.A. 5822(a)(6): "exceeds $150,000.00". Compare whole cents
+c without the $.001 dividend.
+      if(wcent(cleanfagi(d,c),d).gt.wcent(150000d0,d)) then
          amt=max(0d0,.03*c(2)-statax)
          statax=statax+amt
       endif               
@@ -767,3 +891,16 @@ c only for Child care credit comparasing to have the amount in /calc/
       if(int(extnd(30)).eq.146) write(*,vt46)
       return                                                                    
       end                                                                       
+
+      double precision function vtbase(law,d,c)
+c Federal tax that Vermont took a share of through 2000. IN-111
+c starts with federal tax after surtaxes and gain rates.
+c AMT is separate from tax before credits even in 2000.
+      implicit none
+      integer law
+      double precision d(255),c(255)
+      vtbase=c(28)
+      if(law.ge.1988) vtbase=c(52)
+      vtbase=vtbase+c(70)+d(39)+d(42)-(c(53)+c(54)+d(33))
+      vtbase=max(0d0,vtbase)
+      end

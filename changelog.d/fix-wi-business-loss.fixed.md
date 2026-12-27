@@ -1,0 +1,1 @@
+Wisconsin's Schedule I adjustment for business losses over the federal limit also refigures taxable Social Security, medical and gift deductions and the earned income credit. Miscellaneous deductions no longer appear when income is negative.

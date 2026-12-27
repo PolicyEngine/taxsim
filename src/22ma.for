@@ -343,7 +343,8 @@ c positive otherprop keeps the narrower limit.
          if(maroom(portprop(d,law).le.0d0)) sure=binc
       endif
       if(law.ge.2021)
-     &   sure=surema(d,binc,bnkintded,bded+rnt,exemp,law)
+     &   sure=surema(d,binc,bnkintded,bded+rnt,exemp,law,
+     &               min(bded,bdedlim)+rnt)
 c 830 CMR 62.3.1. Rent can offset all Part B income,
 c including Schedule E profits. The floor below keeps it in B.
       bded=max(min(bded,bdedlim)+rnt,min(bded+rnt,sure))
@@ -992,9 +993,9 @@ c deductions for fica, emp bus and moving, oth adj, and alimony
 c Form 1 line 14 and G.L. c. 62 sec. 3(B)(a). Rent also offsets
 c Schedule E profits in Part B. Take the others, with rent, off all
 c income that is surely Part B (see surema).
-      sure=surema(d,binc,bnkintded,bded+rnt,exemp,law)
-      bded=max(min(bded,c(37)+d(14)+d(20)+d(72)+d(82))+rnt,
-     &   min(bded+rnt,sure))
+      old=min(bded,c(37)+d(14)+d(20)+d(72)+d(82))+rnt
+      sure=surema(d,binc,bnkintded,bded+rnt,exemp,law,old)
+      bded=max(old,min(bded+rnt,sure))
 c Income after deductions                                                       
       tbinc1 = max(0.d0,binc - bded)
 
@@ -1339,17 +1340,25 @@ c take all of need, the answer depends on them. Then return no room,
 c so that the older, narrower limit stays. On a separate return the
 c exemptions can't move to dividends (sec. 3(A)(b)), so the rest has
 c to take them as well.
-      double precision function surema(d,binc,exempt,deds,exemp,law)
+c TAXSIM exempts the first interest, up to exempt, as if a
+c Massachusetts bank had paid it. For another bank the tax is too
+c low by that. The older limit, old, can hide it. So the wider
+c deduction must gain twice as much, or the older limit stays.
+      double precision function surema(d,binc,exempt,deds,exemp,law,
+     & old)
       implicit none
       double precision d(255),binc,exempt,deds,exemp,portprop
-      double precision need,open
+      double precision need,open,free,old
       logical maroom
       integer law
       open=max(0d0,portprop(d,law))+max(0d0,d(14)-exempt)
       need=deds
       if(d(2).eq.3d0.or.d(2).eq.6d0) need=deds+exemp
       surema=-1d99
-      if(maroom(open.le.0d0.or.need.le.binc-open)) surema=binc
+      free=min(max(0d0,d(14)),exempt)
+      if(maroom((open.le.0d0.or.need.le.binc-open).and.
+     &   (free.le.0d0.or.min(deds,binc)-old.ge.2d0*free)))
+     &   surema=binc
       end
 
 c Whether the deductions have room, as the return itself decides it.

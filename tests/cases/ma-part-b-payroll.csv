@@ -74,3 +74,9 @@ taxsimid,year,state,mstat,page,pwages,swages,psemp,scorp,rentpaid,intrec,dividen
 39,2024,22,6,40,50000,0,-50000,6399.99,0,0,0,0,0,2,0,0,0,0,0,79,0
 42,2024,22,6,40,50000,0,-50000,8000,0,0,0,0,0,2,16000,0,0,0,0,79,0
 41,2024,22,6,40,50000,0,-50000,6399.99,0,0,0,0,0,2,0,0,0,0,0,79,0
+# 43-45: 200 of interest. TAXSIM exempts it as if from a Massachusetts bank; from another bank it is taxed. 43: the deduction would grow from 200
+# to 400, less than twice the interest, so main's 1550 stays (1540 or 1550 by law). 44: it grows from 200 to 800: 5% x (40000 - 800 - 8800) = 1520
+# (1520 or 1530; main 1550). 45: as 43, with gains and the 4% surtax: 112790 (112772 or 112790).
+43,2023,22,2,40,5228.76,0,-5228.76,40000,0,200,0,0,0,2,0,0,0,40,0,0,0
+44,2023,22,2,40,10457.52,0,-10457.52,40000,0,200,0,0,0,2,0,0,0,40,0,0,0
+45,2023,22,2,40,5228.76,0,-5228.76,40000,0,200,0,0,0,2,0,0,0,40,1200000,0,0

@@ -1,5 +1,5 @@
-# A loss is a deduction. It doesn't lower the gross income that the limit and the standard deduction go by.
 taxsimid,year,state,mstat,page,sage,pwages,swages,psemp,ssemp,stcg,ltcg,otherprop,pensions,nonprop,idtl
+# A loss is a deduction. It doesn't lower the gross income that the limit and the standard deduction go by.
 1,1993,4,1,60,0,6000,0,-500,0,0,0,0,6000,0,2
 2,1993,4,1,60,0,6000,0,0,0,-500,0,0,6000,0,2
 3,1993,4,1,60,0,6000,0,0,0,0,-500,0,6000,0,2

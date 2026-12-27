@@ -211,17 +211,16 @@ c      if(c(2).gt.0.0d0) pcn=twn(agi/c(2),0.0d0,1.0d0)
 c Take the tax after the lower rates on gains, with the minimum tax,
 c from 1987 (1987 ch. 692). c(77) taxes gains at ordinary rates.
       fedbase=c(77)
-c If the federal limit cut the itemized deductions, the state tax to
-c add back isn't known either, so c(77) stays. Option 49 at 50 keeps
-c that tax out of the federal deduction, so then it is known: none.
-c Before 2000 the credit below takes every gift of an itemizer for
-c one to a school. With option 49 don't lower the tax any further
-c for that: there keepnd leaves all as it was.
+c The state tax to add back stays whole where the federal limit cuts
+c the itemized deductions. Option 49 at 50 keeps that tax out of the
+c federal deduction, so then it is none. Before 2000 the credit below
+c takes every gift of an itemizer for one to a school. With option 49
+c don't lower the tax any further for that: there keepnd leaves all
+c as it was.
       nost=int(extnd(49)).eq.50
       keepnd=nost.and.law.le.1999.and.c(26).gt.0d0.and..not.surtax
      &   .and.d(58)+d(59)+d(60).gt.0d0
-      if(law.ge.1987.and..not.older.and..not.keepnd.and.
-     &   (c(26).le.0d0.or.c(34).le.0d0.or.nost)) then
+      if(law.ge.1987.and..not.older.and..not.keepnd) then
          fedbase=c(52)+c(70)
 c The add-on minimum tax of federal years through 1982 (option 79).
          if(int(d(101)).le.1982) fedbase=fedbase+c(63)

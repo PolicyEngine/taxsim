@@ -3,3 +3,5 @@ taxsimid,year,state,mstat,page,sage,depx,dep13,dep18,pwages,transfers,idtl
 1,2021,18,1,45,0,1,1,1,17400,7000,2
 2,2021,18,1,45,0,1,0,1,17400,7000,2
 3,2021,18,1,45,0,1,0,0,17400,7000,2
+# 4: a filer of 17 and a dependent without an age, who may not be younger: main's 733.00 stays.
+4,2021,18,1,17,0,1,0,1,17350,7000,2

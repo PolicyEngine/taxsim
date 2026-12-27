@@ -17,7 +17,7 @@ c adjustment retire just extended as is.
       common/uisplitc/uisplit
       common/newshr/comnew(255)
       dimension dd(255),cc(255),past(255)
-      logical in,uisplit,stepfam,cleanagi,samecode,later,kyui
+      logical in,uisplit,stepfam,cleanagi,samecode,later,kyui,keepaid
       integer poverty(2,2005:2015),band(10)
       dimension gap1(2,11),gap2(2,11),gap3(2,11)                                
       dimension ch(1982:1986,2),ded(1977:last),retire(1995:last,2)
@@ -620,11 +620,8 @@ c Form 740 switched to the limited credit (line 11) in 2019.
 c Low Income Credit
 c KRS 141.010 excludes nontaxable assistance from both AGIs.
          num=kyfsize(d,law)
-c Only students and the disabled count from 19 on, and the input
-c doesn't show who they are. If such a dependent makes the family
-c larger, or one without an age, keep the assistance in the test.
          aid=0d0
-         if(min(4,nyoungky(d)+max(1,int(d(7)))).lt.num) aid=d(41)
+         if(keepaid(d,law,num)) aid=d(41)
          agimod=max(fagi+aid,agi)
          if(in(law,2005,2015)) then
             fpl=poverty(1,law)+(num-1)*poverty(2,law)
@@ -872,6 +869,34 @@ c just below the next bracket, including the $75,000 break.
          tax=br*amount
       endif
       end subroutine bracket
+      end
+
+      logical function keepaid(d,law,num)
+c True if the family or the income for the credit isn't sure. Then
+c the assistance stays in the test. Only students and the disabled
+c count from 19 on, and the input doesn't show who they are. Nor
+c does it show the income of a separate filer's spouse, which counts
+c if they live together. From 2014 a child must be younger than the
+c filer, so a dependent of 18 needs a filer's age above 18.
+      implicit none
+      integer law,num,mst,ndeplt,nyoungky
+      double precision d(255),x(55),older
+      logical isexe,agevars,depvars,ispuf
+      common/xcom/x
+      common/comexe/isexe,agevars,depvars,ispuf
+      mst=int(d(2))
+      keepaid=mst.eq.3.or.mst.eq.6.or.
+     &   min(4,nyoungky(d)+max(1,int(d(7)))).lt.num
+      if(keepaid.or.law.lt.2014.or.num.le.max(1,int(d(7)))) return
+      older=x(5)
+      if(mst.eq.2) older=max(x(5),x(6))
+      if(ispuf) older=max(d(205),d(206))
+      if(older.ge.19d0) return
+      if(agevars) then
+         keepaid=older.le.0d0.and.ndeplt(18,d).lt.ndeplt(19,d)
+      else
+         keepaid=.true.
+      endif
       end
 
       integer function nyoungky(d)

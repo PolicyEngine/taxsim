@@ -1,0 +1,1 @@
+South Carolina 2009-13 and 2015-19: the marginal rate no longer comes from taxable income in whole cents. For self-employment income and the standard deduction it was mostly wrong by up to a full bracket rate.

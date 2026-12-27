@@ -709,9 +709,9 @@ c option 49 can have left out.
       integer, parameter :: gains(*)=(/68,70/)
       integer, parameter :: sched(*)=(/74,75,76,77,78/)
       logical capped,replaceE,isexe,agevars,depvars,ispuf,meschedr,in
-      logical mepref,over
+      logical mepref,over,back
       logical, save :: over0(2)=.false.
-      double precision, save :: saving(2)=0d0
+      double precision, save :: saving(2)=0d0,items(2)=0d0
       dimension dcopy(255),ccopy(255)
       common/mtrstep/fdiff,mtr
       common/comexe/isexe,agevars,depvars,ispuf
@@ -880,16 +880,23 @@ c marginal pass follows its base run in that.
          paid=d(50)
          if(iomit.eq.50) paid=0d0
          over=wcent(c(30)-paid,d).gt.wcent(c(3),d)+1d-6
+         back=.false.
          if(fdiff.eq.0d0) then
             over0(k)=over
             saving(k)=0d0
+            items(k)=c(30)
          else
             over=over0(k)
+c From 1982 this pass can lose the gifts, c(231), if the federal
+c return falls back to the standard deduction. Put them back.
+            back=over.and.c(26).eq.0d0.and.
+     &         abs(c(30)+c(231)-items(k)).lt.abs(c(30)-items(k))
+            if(back) c(30)=c(30)+c(231)
          endif
          if(law.le.1986.and.in(iyear,1977,1986).and.
      &      .not.mepref(d,c,iyear,iomit,flate).and.
      &      d(4).ne.-2d0.and.c(26).eq.0d0.and.c(29).eq.0d0
-     &      .and.c(23).eq.0d0.and.over) then
+     &      .and.(back.or.c(23).eq.0d0).and.over) then
             if(fdiff.eq.0d0) then
                saved=state
                dcopy=d

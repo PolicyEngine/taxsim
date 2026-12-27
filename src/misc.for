@@ -1235,6 +1235,8 @@ c (32(c)(3)(A)(ii)). We can't see student status or the home, so
 c ages 19-23 pass then. Below the limit we lack student and
 c disability information. State routines share this test. Flate
 c turns their projected dollars into those of the return.
+c Two rare cases are missed: a claim released by a divorced parent
+c (152(e)) and wages from a sheltered workshop (152(d)(4)).
       implicit double precision (A-H,O-Z)
       logical in
       dimension d(255),c(255),v(255),qrtest(2018:2025)

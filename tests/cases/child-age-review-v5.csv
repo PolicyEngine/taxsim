@@ -16,7 +16,7 @@ taxsimid,year,state,mstat,page,sage,depx,age1,age2,pwages,swages,ssemp,intrec,no
 7,2010,16,1,17,0,1,18,0,10000,0,0,0,0,0,0,79,-1,2
 # 2-4: IA 2009 opt 49=225 suppresses EIC child count cleanly.
 8,2009,16,1,40,0,1,10,0,10000,0,0,0,0,0,0,49,225,2
-# 3-1: DC 2025 + opt 79=+1 (projected 2026) deflates .001/flate. In whole dollars taxable income is at the limit -> eligible.
+# 3-1: DC 2025 + opt 79=+1 (projected 2026) D.C. has announced a limit of $184,300 -> no credit.
 9,2025,9,1,30,0,1,3,0,208679.282767,0,0,0,0,0,1200,79,1,2
 # 3-2: DC 2001 + opt 79=+21 (state law 2022) 2001 c(2) already stripped .001 -> ineligible ($0).
 10,2001,9,1,3,0,1,3,0,176600.0005,0,0,0,0,0,1200,79,21,2

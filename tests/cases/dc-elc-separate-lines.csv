@@ -48,8 +48,8 @@ taxsimid,year,state,mstat,page,depx,age1,age2,pwages,childcare,mortgage,pui,gssi
 26,2023,9,6,35,1,2,0,97550.98,3000,0,0,1000.60,2,0,0
 27,2023,9,6,35,1,2,0,97550.99,3000,0,0,1000.60,2,0,0
 # 4399.58, 5514.58.
-# Option 79 projects the D.C. law of 2026: the limit, 90000 x 3.10173 / 3.01137, is 92700.56, the deduction 15450.09 and the credit 1236.01.
-# 108150 - 15450 = 92700. Wages of 108150.50 are 108151, taxable 92701.
+# Option 79 projects the D.C. law of 2026: the deduction is 15450.09 and the credit 1236.01. The test takes what D.C. announced,
+# a limit of 92100 and a deduction of 15000: 108150 - 15000 = 93150, over it. dc-elc-loss-and-2026.csv has the limit itself.
 28,2025,9,6,35,1,2,0,108150.49,3000,0,0,0,2,79,1
 29,2025,9,6,35,1,2,0,108150.50,3000,0,0,0,2,79,1
-# 4995.52, 6231.52.
+# 6231.52, 6231.52.

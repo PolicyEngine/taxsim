@@ -769,9 +769,10 @@ c added is what D.C. adds to federal income.
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       double precision elc(3),limit,d(255),c(255)
       double precision deduc,fullit,added,factor,divoff,xndxa
-      double precision wdollar,cleanfagi,fagi,ss,agi,used
+      double precision wdollar,cleanfagi,fagi,ss,agi,used,low,basic
 c Option 49, PUF, or <=1986/2001-02 federal law already stripped .001.
       factor=1d0
+      lawf=0
       iyear=int(d(101))+int(extnd(79))
       if(iyear.gt.2025) then
          lawf=iyear
@@ -799,8 +800,25 @@ c Calculation F takes the 5% from the D-40's whole-dollar income.
          call dcitemlim(d,c,agi+divoff,sep,used,i49)
       endif
       limit=elc(2)
-      if(int(d(3)).eq.2) limit=elc(3)
-      dcelc=agi-wdollar(used,d).le.limit+1d-6
+      low=limit
+      if(int(d(3)).eq.2) low=elc(3)
+c For 2026 D.C. has announced the limits, and the basic standard
+c deductions of 2025 again.
+      if(lawf.eq.2026) then
+         limit=184300d0/factor
+         low=limit
+         if(int(d(3)).eq.2) low=92100d0/factor
+         basic=15000d0
+         if(int(d(2)).eq.2.or.int(d(2)).eq.5) basic=30000d0
+         if(int(d(2)).eq.4.or.int(d(2)).eq.7) basic=22500d0
+         if(fullit.le.0d0.and.deduc.ge.basic)
+     &      used=deduc-basic+basic/factor
+      endif
+c The loss added back is that of a business with a D.C. franchise tax
+c return (D-30). Some don't file one, and the input doesn't say. So
+c it alone doesn't put a separate return over the lower limit.
+      dcelc=agi-wdollar(used,d).le.limit+1d-6.and.
+     &   agi-wdollar(added,d)-wdollar(used,d).le.low+1d-6
       end
 
 c DC Law 19-21 sec. 8012, effective 2011. D-40 Calculation F
@@ -917,6 +935,7 @@ c guessed bbrack,xmp
       common/mrhc/mrh
       common/xcom/xa(55)
       dimension d(255),c(255),tab22(2,7)                                                    
+      dimension v(255)
       dimension bbrack(3,2024:last),zbrmin(2024:last)                           
       integer dx2,sep                                                           
       dimension reic(2024:last)
@@ -1012,7 +1031,13 @@ c  Taxable Income
       if(mst.eq.2.and.agi.gt.0) then                                            
          pui=d(82)-d(180)
          sui=d(180)
-         call splitagi(c(2),0d0,0d0,d,c,agih,agiw)
+c nlaw restored the business income that option 49 left out of c(2).
+         v=d
+         if(int(extnd(49)).eq.17) then
+            v(17)=0d0
+            v(216)=0d0
+         endif
+         call splitagi(c(2),0d0,0d0,v,c,agih,agiw)
          agih=agih-xa(35)
          agiw=agiw-xa(36)
          if(d(205).ge.62.and.d(206).lt.62) agih=agih-c(79)

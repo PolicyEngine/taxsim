@@ -15,6 +15,8 @@ c Don't let anything here depend on calculations in income tax calculator
       common/hratec /hrate(1960:last)
       common/shratec/shrate(1960:last)
       common/cficachg/foasdi,femtx
+      logical printed
+      common/taxtab/printed
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       data j/85,17,211,212,86,216,214,215/
@@ -92,6 +94,7 @@ c a loss in one offsets another's profit before the floor at zero
               sen(k)=.9235d0*seg(k)
             endif
          enddo
+         sen(k)=formcent(sen(k))
          totg(k)=seg(k)+wage(k)
          totn(k)=sen(k)+wage(k)
 c Schedule SE line 4c: no SE tax if net earnings are under $400
@@ -127,6 +130,13 @@ c earnings are taxed only up to the base less the year's wages
          emph(k)=hrate(law)*wagh
          txph(k)=hrate(law)*wagh
          seh(k) =shrate(law)*sehi
+c For coclaims each line of Schedule SE is in cents. Below the wage
+c base one line has both taxes. Its half is what law87 deducts.
+         if(printed) then
+            setx=formcent(seo(k)+seh(k))
+            if(sent.gt.headroom) setx=formcent(seo(k))+formcent(seh(k))
+            seh(k)=2d0*formcent(.5d0*setx)-seo(k)
+         endif
          toth(k)=emph(k)+txph(k)+seh(k)
          emtx=emtx+wagh+sehi
          c(75) = c(75)+toto(k)+toth(k)

@@ -1,0 +1,32 @@
+taxsimid,year,state,mstat,page,sage,depx,age1,age2,age3,age4,pwages,ltcg,pbusinc,childcare,idtl,opt1,opt1v
+# Each line of the federal return is in cents before the next one uses it. A cent of
+# child credit left over is a claim.
+# 2001, itemized income 301.63: 47 in the Tax Table. Care credit .3 x 106.38 = 31.91,
+# rate reduction credit .05 x 301.63 = 15.08. A cent is left: 13.97 - 600 - 144 - 360.07,
+# with option 88 361 of earned income credit. .3 x 106.39 = 31.92 leaves nothing:
+# 13.97 - 22.34 - 144 - 360.07.
+1,2001,6,1,35,0,2,5,5,0,0,9001.63,0,0,106.38,2,0,0
+2,2001,6,1,35,0,2,5,5,0,0,9001.63,0,0,106.38,2,88,1
+3,2001,6,1,35,0,2,5,5,0,0,9001.63,0,0,106.39,2,0,0
+# 1998, itemized income 1,000: 152 in the Tax Table. .3 x 506.65 = 151.995 is 152.00 on
+# Form 2441: 50 - 75 - 142. .3 x 506.64 = 151.99 leaves a cent: 50 - 400 - 142.
+4,1998,6,1,35,0,2,5,5,0,0,9100,0,0,506.65,2,0,0
+5,1998,6,1,35,0,2,5,5,0,0,9100,0,0,506.65,2,88,1
+6,1998,6,1,35,0,2,5,5,0,0,9100,0,0,506.64,2,0,0
+# Itemized income 8: 2 in the table, .3 x 6.65 = 2.00. .40 - .60 - 142.
+7,1998,6,1,35,0,2,3,5,0,0,8108,0,0,6.65,2,0,0
+# Schedule SE, separate return: .9235 x 9,635.74 = 8,898.61, x .153 = 1,361.49, half of
+# it 680.75. Taxable income is 4.99, which bears no tax: .25 - 142. A cent more of
+# business income makes it 5.00, with a tax of 2: .25 - 200 - 142.
+8,1998,6,6,35,0,1,1,0,0,0,0,0,9635.74,0,2,0,0
+9,1998,6,6,35,0,1,1,0,0,0,0,0,9635.75,0,2,0,0
+# Schedule D: 10% of 3,051.73 = 305.17. Care credit .26 x 1,173.72 = 305.17 leaves
+# nothing: 152.59 - 152.59 - 142. .26 x 1,173.68 = 305.16 leaves a cent: 152.59 - 200 - 142.
+10,1998,6,1,35,0,2,1,8,0,0,10817.48,6584.25,0,1173.72,2,0,0
+11,1998,6,1,35,0,2,1,8,0,0,10817.48,6584.25,0,1173.68,2,0,0
+# Schedule R, age 70: half of 14,745.71 - 7,500 is 3,622.86, and .15 x (5,000 - 3,622.86)
+# = 206.57. The table's tax on 2,045.71 is 306, the care credit .27 x 368.24 = 99.42. A
+# cent is left: 102.29 - 200 - 142. .27 x 368.25 = 99.43 leaves nothing:
+# 102.29 - 50.87 - 142.
+12,1998,6,3,70,0,1,4,0,0,0,14745.71,0,0,368.24,2,0,0
+13,1998,6,3,70,0,1,4,0,0,0,14745.71,0,0,368.25,2,0,0

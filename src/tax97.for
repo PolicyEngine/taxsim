@@ -69,7 +69,7 @@ c
            brac15=toptab(2)/sepret                                              
       endif                                                                     
       itab = ibeg(nfile)                                                        
-      faster = taxinc*sepret                                                    
+      faster = tabinc(taxinc)*sepret
 101   itab = itab+1                                                             
       if (faster.le.toptab(itab)) goto 100                                      
       rate = tmrtab(itab)                                                       
@@ -83,7 +83,7 @@ c
 c                                                                               
       acc = 0.                                                                  
       itab = ibeg(nfile)                                                        
-      faster = taxin9*sepret                                                    
+      faster = tabinc(taxin9)*sepret
 10    itab = itab+1                                                             
       if (faster.le.toptab(itab)) goto 200                                      
       rate = tmrtab(itab)                                                       
@@ -127,7 +127,7 @@ c Capital gain tax worksheet
          endif                                                                  
          acc = 0.                                                               
          itab = ibeg(nfile)                                                     
-         faster = xlin32*sepret                                                 
+         faster = tabinc(xlin32)*sepret
 1000     itab = itab+1                                                          
          if (faster.le.toptab(itab)) goto 2000                                  
          rate = tmrtab(itab)                                                    
@@ -150,7 +150,7 @@ c Capital gain tax worksheet (page 33 2000 form 1040 instructions)
            endif                                                                
            xlin37 = w7                                                          
          endif                                                                  
-         schd10 = .1*xlin36                                                     
+         schd10 = formcent(.1*xlin36)
          xlin38 = min(taxinc,xlin27)                                            
          xlin40 = xlin38 - xlin36                                               
          if(ltg.eq.data(18).and.data(18).gt.0) then                             
@@ -163,21 +163,23 @@ c Capital gain tax worksheet (page 33 2000 form 1040 instructions)
            endif                                                                
            xlin40 = w11                                                         
          endif                                                                  
-         schd20 = .2*xlin40                                                     
+         schd20 = formcent(.2*xlin40)
          xlin42 = min(xlin22,xlin25)                                            
          xlin43 = xlin22 + xlin32                                               
          xlin45 = max(0.0d0,xlin43-taxinc)                                      
          xlin46 = max(0.0d0,xlin42-xlin45)                                      
-         schd25 = .25*xlin46                                                    
+         schd25 = formcent(.25*xlin46)
          xlin49 = xlin32+xlin36+xlin40+xlin46                                   
          xlin50 = taxinc-xlin49                                                 
-         schd28 = .28*xlin50                                                    
+         schd28 = formcent(.28*xlin50)
          if(ltg.eq.data(18).and.data(18).gt.0) then                             
 c Capital gain tax worksheet (page 33 2000 form 1040 instructions)              
            schd28 = 0                                                           
          endif                                                                  
          taxltg = schd10 + schd20 + schd25 + schd28                             
       endif                                                                     
+      regtax = tabtax(regtax,taxinc)
+      taxng = tabtax(taxng,faster/sepret)
       if(regtax.lt.taxng+taxltg) then                                           
          tax = regtax                                                           
       else                                                                      

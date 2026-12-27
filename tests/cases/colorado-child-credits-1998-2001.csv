@@ -85,7 +85,9 @@ taxsimid,year,state,mstat,page,sage,depx,age1,age2,pwages,swages,childcare,idtl,
 # Federal 2001, Colorado 1999. No care, one child under six gives 200.
 66,2001,6,2,35,35,2,5,6,22500.00,22500.00,0,2,0,0,0,79,-2
 67,2001,6,2,35,35,2,5,6,22500.00,22500.00,0,2,88,1,0,79,-2
-# No federal tax or CTC. Keep 2 x 300 in 2001 and zero in 1998.
+# 1998: itemized income 12,000 - 10,800 = 1,200 bears 180, which the child
+# credit covers. 60 - 400 - 284 = -624. 2001: no tax either way. The
+# refundable part, 200, is a claim. Without care that is 2 x 200, not 2 x 300.
 68,1998,6,2,35,35,2,2,5,6000.00,6000.00,0,2,0,0,0,0,0
 69,1998,6,2,35,35,2,2,5,6000.00,6000.00,0,2,88,1,0,0,0
 70,2001,6,2,35,35,2,2,5,6000.00,6000.00,0,2,0,0,0,0,0

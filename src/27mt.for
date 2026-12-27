@@ -755,7 +755,7 @@ c offset the other's profit. Positive nonprop is treated as alimony.
 c Household income still includes items omitted from federal AGI.
            hy81=d(11)+d(12)+raw(14)+d(19)+raw(20)+d(23)+d(41)
      &         +raw(82)
-     &         +max(0d0,d(17)-d(216))+max(0d0,d(216))
+     &         +max(0d0,raw(17)-raw(216))+max(0d0,raw(216))
      &         +max(0d0,d(211))+max(0d0,d(212))
      &         +max(0d0,d(214))+max(0d0,d(215))
      &         +max(0d0,d(213))+max(0d0,d(79))+max(0d0,d(21))

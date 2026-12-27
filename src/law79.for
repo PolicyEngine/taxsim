@@ -19,9 +19,8 @@ c
      & ebsep(1977:1981)                                                         
       dimension eas(1977:1981),eam(1977:1981),eah(1977:1981),                   
      & easep(1977:1981)                                                         
-      logical in,eok2,eok3,eicok,eictab,spitem,mecared,meitem
-      logical forced
-      common/meelect/meitem,forced
+      logical in,eok2,eok3,eicok,eictab,spitem,mecared,forced
+      common/meelect/xfull,xneed,melect,forced
       common /tab84/ toptab(49,1984:1986),tmrtab(49),
      &               acctab(50,1984:1986),ibeg(3)
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,              
@@ -314,13 +313,8 @@ c spouse itemizes. The default also tries d(4)=-1.
       fullitem=deduc+char
 c The state tax on Schedule A is in cents. With Maine's care credit
 c a fraction of one could lift it over the zero bracket amount.
-c A payment of p cents fits its own return if the tax it leads to
-c rounds to p. Each dollar of it takes at least 11 percent off the
-c federal tax and 15 percent of that off the credit, 1.65 cents. So
-c p still fits where the settled tax is up to 1.65/2/(1-.0165) of a
-c hundredth cent below the half cent.
       ztest=fullitem
-      if(mecared(d,lawyr)) ztest=anint(1d2*fullitem+8.389d-3)/1d2
+      if(mecared(d,lawyr)) ztest=anint(1d2*fullitem+1d-6)/1d2
 c Keep exact ties on the boundary despite roundoff in sums.
 c Only earnings enter the dependent's separate earnings test.
       ztol=64d0*epsilon(1d0)*(zbr+abs(deduc)+abs(char))
@@ -334,13 +328,17 @@ c Only earnings enter the dependent's separate earnings test.
      &      earned=zbr
          unused=max(0d0,zbr-max(earned,fullitem))
       endif
-      forced=unused.gt.0d0
+c For Maine's choice in tcalc2: Schedule A and what it has to pass.
+      forced=spitem.or.unused.gt.0d0
+      xfull=fullitem
+      xneed=zbr
+      if(d(4).ge.0d0) xneed=zbr+charni
 c Test eligibility against the full Schedule A. In automatic
 c mode compare it with the nonitemizer gift allowance as well.
       ungift=0d0
       deducp=fullitem
       if(spitem.or.unused.gt.0d0.or.
-     &   (meitem.and.d(4).ge.-1d0).or.
+     &   (melect.eq.1.and.d(4).ge.-1d0).or.
      &   (d(4).eq.-1d0.and.min(fullitem,ztest).gt.zbr).or.
      &   (d(4).ge.0d0.and.min(fullitem,ztest).gt.zbr+charni+ztol)) then
          cded=1d0

@@ -47,8 +47,8 @@ taxsimid,year,state,mstat,page,sage,pwages,swages,pbusinc,sbusinc,pprofinc,sprof
 # VA 2004: smaller column 4000 - 800 = 3200. Adjustment
 # .0575 x 3200 - (60 + .03 x 200) = 118.
 147,1989,47,2,40,40,0,4000,30000,0,0,0,0,0,0,2,79,15
-# WV: the senior owns 4000. Subtract only that from 34000.
-# Tax on 26000 = 300 + 600 + 45 = 945.
+# WV keeps the older split. By law the senior owns 4000, and
+# the tax on 26000 is 945.
 149,1989,49,2,40,66,0,4000,30000,0,0,0,0,0,0,2,0,0
 # KY 1989 already used the full shares. 34000 - 3720 = 30280.
 218,1989,18,2,40,40,0,4000,30000,0,0,0,0,0,0,2,0,0
@@ -72,8 +72,7 @@ taxsimid,year,state,mstat,page,sage,pwages,swages,pbusinc,sbusinc,pprofinc,sprof
 402,1989,26,2,40,40,0,20000,400,0,0,0,0,0,0,2,0,0
 403,1989,26,2,40,40,0,20000,400.01,0,0,0,0,0,0,2,0,0
 404,1989,26,2,40,40,0,20000,401,0,0,0,0,0,0,2,0,0
-# WV: subtract min(senior income,8000). AGI stays 30000 up
-# to the cap, then increases by .01 and 1 respectively.
+# WV around the cap of 8000, with the older split as well.
 500,1989,49,2,40,66,0,7999,30000,0,0,0,0,0,0,2,0,0
 501,1989,49,2,40,66,0,7999.99,30000,0,0,0,0,0,0,2,0,0
 502,1989,49,2,40,66,0,8000,30000,0,0,0,0,0,0,2,0,0

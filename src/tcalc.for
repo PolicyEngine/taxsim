@@ -169,6 +169,10 @@ c Arizona Form 140 Schedule A permits a separate election.
 c Arkansas AR1000F/AR1000 allows the larger of standard or AR3 items.
          items=lawst.ge.2021.or.in(lawst,2008,2009)
          independent=in(lawst,1987,2020).and..not.arkeep(d,c,lawst)
+c Federal years before 1987 left out part of a long-term gain, and
+c Arkansas' share of it isn't repaired. Those keep the older choice.
+         if(lawyr.lt.1987.and.lawst.lt.1998.and.d(70).gt.0d0)
+     &      independent=.false.
       case(5)
 c California Schedule CA Part II permits a separate election.
          items=lawst.ge.2003

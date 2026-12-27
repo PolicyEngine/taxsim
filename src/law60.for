@@ -356,7 +356,11 @@ c
       if(int(abs(d(6))).eq.12) deducp=hided
 c Arkansas elects on its own expenses too (option 79, trial of
 c tcalc.for for the state alone). law79 keeps them from 1977.
-      if(int(abs(d(6))).eq.4.and.d(254).eq.1d0) deducp=hided
+c With option 51 at 3 there is no such trial. Couples with pensions
+c over 6,000 keep the older calculation, and so do long-term gains.
+      if(int(abs(d(6))).eq.4.and.(d(254).eq.1d0.or.
+     &   (int(extnd(51)).eq.3.and.d(70).le.0d0.and.
+     &   (d(2).ne.2d0.or.d(20)+d(72).le.6000d0)))) deducp=hided
       dedphs = 0.                                                               
       if(lawyr.le.1970.and.sepret.eq.2) then                                    
          nfile1 = 1                                                             

@@ -60,6 +60,10 @@ c
       double precision minst(1996:last)                                         
       common/uisplitc/uisplit
       logical cmbsep,uisplit,keephy
+      logical isexe,agevars,depvars,ispuf
+      common/comexe/isexe,agevars,depvars,ispuf
+      common/mtrstep/fdiff,mtr
+      double precision, save :: hyup=0d0
       integer sep  
       dimension pcrdmaxa(1994:last)
 c Montana Form NOL, single filing thresholds on Form 461.
@@ -242,11 +246,17 @@ c doesn't show the other spouse's. It keeps the income it had too.
       if(raw(2).eq.3d0.or.raw(2).eq.6d0) keephy=.true.
       if(keephy) hyadj=0d0
       if(xnonpr(raw).lt.0d0) keephy=.true.
-      if(law.ge.1983.and..not.keephy) hy=hhmont(raw,law)-hyadj
+c The deduction has parts of a cent, and TAXSIM adds $.001 to
+c dividends. Leave that out and take the income in whole cents. The
+c marginal pass adds to it what the base run rounded.
+      hynew=hhmont(raw,law)-hyadj
+      if(.not.ispuf) hynew=hynew-.001d0/stflate(raw)
+      if(fdiff.eq.0d0) hyup=wcent(hynew,raw)-hynew
+      if(law.ge.1983.and..not.keephy) hy=hynew+hyup
 c The dividend can change both income and deductible federal
 c tax. Use the same clean return for both spouses and credits.
       if(law.ge.2015) then
-         hy=hy-armill(raw)
+         if(keephy) hy=hy-armill(raw)
          if(agimill(int(raw(101))).gt.0d0) call mtfed(raw,c)
       endif
       mst = int(d(2))                                                        
@@ -757,7 +767,7 @@ c Form 2/2EC uses tax billed on the homestead or rent equivalent.
       if(d(9).gt.0.or.max(d(205),d(206)).ge.62) then                                                     
         if(law.ge.1981.and.law.lt.1983) then                                    
 c Laws of Montana 1981, ch. 584, secs. 1(5), 6(3) and 6(4).
-           hy81=hhmont(raw,law)-hyadj
+           hy81=hynew+hyup
            if(sep.eq.2) hy81=d(11)+d(12)+raw(14)+d(19)+raw(20)+d(23)
      &         +d(41)+raw(82)
      &         +max(0d0,d(17)-d(216))+max(0d0,d(216))
@@ -772,7 +782,10 @@ c Form 2EC has no cents, so option 88 rounds household income to
 c choose a band. The credit itself keeps the cents.
 c Only the smooth table uses the historical interpolation knots.
            hyform=hy
-           if(int(extnd(88)).gt.0) hyform=wdollar(hy,d)
+           if(int(extnd(88)).gt.0) then
+              hyform=wdollar(hy,d)
+              if(.not.keephy) hyform=wdollar(hynew,d)
+           endif
 c Half of retirement benefits, if more, comes off from 1989 (HB 280
 c of 1989) through 1996. HB 591 of 1997 made it a flat $6,300.
            disregard=pmax(law)
@@ -797,7 +810,7 @@ c prc2 -- Credit Multiplier Table 1999+
               prc2=1d0
               if(int(extnd(88)).gt.0) then
                  prc2=tablki(exact,6,hyform,d)
-              else if(hy.ge.35000d0) then
+              else if(wcent(hy,d).ge.35000d0) then
                  prc2=tablk2(ptab,7,hy,d)
               endif
 c if hy>=45000,a person doesn't qualify for elderly/renter credit in 1999+      

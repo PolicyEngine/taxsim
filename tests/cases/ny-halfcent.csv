@@ -1,0 +1,9 @@
+taxsimid,year,state,mstat,page,depx,age1,age2,age3,idtl,pwages,ltcg,mortgage,opt1,opt1v
+# NY AGI 19900.50 + (17819.55 - 5000 - 720.045) = 32000.005.
+# At 32000.01 the standard deduction loses 35. Tax is 720.045
+# + 6% of 12099.505 = 1446.0153. Itemizing raises regular tax
+# by .90 and saves 35 plus .054 minimum tax, giving 1411.8613.
+1,1986,33,3,40,3,7,9,11,2,8020.80,29699.25,2990,0,0
+2,1986,33,3,40,3,7,9,11,2,8020.80,29699.25,0,88,1
+# One cent less in wages gives 31999.9959, retaining 35.
+5,1986,33,3,40,3,7,9,11,2,8020.79,29699.25,0,88,1

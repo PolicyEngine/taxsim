@@ -376,7 +376,11 @@ c use Table 2. Separate returns use hhsepny.
       fagi=agiin-dmark*slope
       hhcredny=0d0
       nadd=max(0,ih-1)
-      hagi=anint(100d0*fagi)/100d0
+      if(law.eq.1986) then
+         hagi=wcent(fagi,d)
+      else
+         hagi=anint(100d0*fagi)/100d0
+      endif
       if(int(extnd(88)).gt.0) then
 c IT-201 rounds federal AGI to the cent through 2011 and to the
 c dollar from 2012. Each statutory band runs "over ... not over".

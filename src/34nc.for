@@ -16,6 +16,11 @@ c other values unchanged
       implicit double precision (A-H,O-Z)                                       
       parameter(last=2025,las=1)
       logical isexe,agevars,depvars,ispuf
+      common/fedctc/ctcred
+      common/mtrstep/fdiff,mtr
+      logical gone,none
+      logical, save :: ended=.false.,formno=.false.
+      save /fedctc/
       common/comexe/isexe,agevars,depvars,ispuf
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
      &earncr,credit,rt,taxbc,rebate,solcrd,ctc,gcred,amt,fedtax,
@@ -684,6 +689,25 @@ c is unknown. S.L. 2003-284 switched to the federal CTC.
           else if(fedagi-chhigh(ind).le.tol) then
              chld=nfedctc(d)*ctc95(law)
           endif
+        endif
+c S.L. 2003-284 requires a federal credit after phaseout,
+c before the tax limit. Option 79 can shift the state year.
+c No federal CTC before 1998, and 2021 uses chcr1 instead.
+        if(law.ge.2003.and.d(101).ge.1998.and.d(101).ne.2021) then
+c Income of exactly the last dollar can be a sum of several inputs
+c and leave a trace of credit. A cent below, half a mill is left.
+c The federal credit runs to zero in a straight line, but by the
+c form it ends $1,000 earlier, where the line still has $50. So if
+c the form gives none at either end of a marginal step, the step
+c keeps the state credit as the return has it. Option 88 follows the
+c form.
+           gone=ctcred.lt.1d-6
+           none=ctcred.lt.50d0-1d-6
+           if(int(extnd(88)).ne.1.and.fdiff.ne.0d0.and.
+     &        none.and.formno) gone=ended
+           if(fdiff.eq.0d0) ended=gone
+           if(fdiff.eq.0d0) formno=none
+           if(gone) chld=0d0
         endif
 c The child tax credit is nonrefundable.
         chld=min(statax,chld)

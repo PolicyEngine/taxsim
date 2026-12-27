@@ -1,5 +1,5 @@
 taxsimid,year,state,mstat,page,sage,pwages,mortgage,idtl
-# Alabama deducts federal tax after the credit for the elderly, which covers all of it here, so nothing comes off.
+# Alabama deducts federal tax after the credit for the elderly. No federal tax is due here, so nothing comes off. The tax follows the rates, not the printed table.
 # 1: 12000 - 7500 - 3000 = 1500: 1000 x 2% + 500 x 4% = 40. 2: claimed filer, 5% x (7782 - 2500 - 1500) - 40 = 149.10.
 # 3: 5% x (7840 - 2500 - 1500) - 40 = 152. 4: 13164 - 7500 - 3000 = 2664: 20 + 4% x 1664 = 86.56.
 1,2021,1,2,65,65,12000,3600,2

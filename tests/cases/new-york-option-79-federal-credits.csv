@@ -22,7 +22,7 @@ taxsimid,year,state,mstat,page,sage,depx,age1,age2,age3,age4,pwages,swages,child
 15,2024,33,1,40,0,4,5,19,20,21,60000,0,0,2,30,1,79,-18,0,0
 # Control: no older dependents.
 16,2020,33,1,40,0,1,5,0,0,0,60000,0,0,2,30,1,79,-14,0,0
-# The federal phaseout above $200,000: a fraction of a cent over the limit costs one step. The child's part is 2000*2450/2500 = 1960, and 33% of it 646.80. Row 18 is a cent under the limit.
+# The federal phaseout above $200,000: rows 17 and 20 round to the limit ($660). Row 18 is a cent under. Row 19 loses a step, leaving .33*2000*2450/2500 = $646.80.
 17,2020,33,1,40,0,2,5,19,0,0,199506.7,0,0,2,79,-14,88,1,0,500
 18,2020,33,1,40,0,2,5,19,0,0,199506.69,0,0,2,79,-14,88,1,0,500
 19,2020,33,1,40,0,2,5,19,0,0,199506.71,0,0,2,79,-14,88,1,0,500

@@ -1,0 +1,9 @@
+taxsimid,year,state,mstat,page,pwages,pensions,stcg,ltcg,gssi,transfers,proptax,idtl,opt1,opt1v
+# Schedule CB counts gains without losses. 1: 40000 + 30000 + 30000 - 700 is over 75000, no credit. 2: 75700.49 + 30000, no credit either.
+# 3: 77000 - 700 with a loss of 3000 is over 75000. 4: the short-term gain counts beside a long-term loss: 5000 - 4930 = 70.
+# 5: whole dollars line by line with option 88: 30004 + 10000 - 700 = 39304, and 4500 - 3930 = 570.
+1,2025,22,1,67,40000,0,-30000,30000,0,30000,9750,2,0,0
+2,2025,22,1,67,75700.49,0,-30000,30000,0,0,10320,2,0,0
+3,2025,22,1,65,0,77000,0,-3000,0,0,8330,2,0,0
+4,2025,22,1,67,20000,0,30000,-40000,0,0,5000,2,0,0
+5,2025,22,1,67,30004.49,0,0,0,10000.49,0,4500,2,88,1

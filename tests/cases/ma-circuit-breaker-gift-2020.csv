@@ -1,0 +1,15 @@
+taxsimid,year,state,mstat,page,pwages,psemp,otherprop,gssi,transfers,charcash,proptax,idtl,mtr,opt1,opt1v
+# Form 1040 of 2020 takes up to $300 of gifts off income. Schedule CB doesn't.
+# 1-2. 50 + 5000 + 56180 + 500 - 700 = 61030, over the limit of 61000. No credit.
+1,2020,22,1,67,50,0,5000,56180,500,300,7250,2,85,0,0
+2,2020,22,1,67,20050,-20000,5000,56180,500,300,7250,2,85,0,0
+# 3-4. The same without transfers, or without Social Security: 30000 + 31800 - 700 = 61100. No credit.
+3,2020,22,1,67,30000,0,0,31800,500,300,7250,2,85,49,41
+4,2020,22,1,67,30000,0,0,500,31800,300,7250,2,85,49,91
+# 5-6. Federal 2020 beside Massachusetts 2025: 75030, over 75000.
+5,2020,22,1,67,50,0,5000,70180,500,300,10320,2,85,79,5
+6,2020,22,1,67,20050,-20000,5000,70180,500,300,10320,2,85,79,5
+# 7. 30 less: 61000 is within the limit. 7250 - 6100 = 1150.
+7,2020,22,1,67,20,0,5000,56180,500,300,7250,2,85,0,0
+# 8. No gift, 61030 again.
+8,2020,22,1,67,50,0,5000,56180,500,0,7250,2,85,0,0

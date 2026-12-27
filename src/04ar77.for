@@ -1481,8 +1481,14 @@ c the table is tested on gross income, in the rows above.
          total=wcent(total-armill(d),d)
          iend=2*isize-1
          if(isize.gt.1.and.d(8).le.1) iend=iend-1
+c The act indexes the limits to the dollar, so one can lie up to $100
+c above the last printed row. The act's credit is nearly used up
+c there, except for heads with two dependents in 2019 and 2020. So
+c for them transfers end the table $100 later.
+         edge=tabend(iend,law)
+         if(iend.eq.3.and.law.ge.2019) edge=edge+100d0
          if(total.gt.tabend(iend,law).or.
-     &      aidends(d,total,tabend(iend,law),law)) statax=1d20
+     &      aidends(d,total,edge)) statax=1d20
       endif
 c Ark. Code 26-51-301 through 2006 opens the table to single people,
 c couples filing jointly and heads. "All other persons" pay the
@@ -1574,11 +1580,11 @@ c Untaxed transfers count too, so they can end the use of the table.
 c The form is in whole dollars. Where rounding its lines could keep
 c the total within the table, leave the transfers out. Judge the
 c return without the cent of the marginal run.
-      logical function aidends(d,total,tabend,law)
+      logical function aidends(d,total,tabend)
       implicit none
       double precision d(255),total,tabend,fdiff,step,wages,x,room,own
-      double precision stflate
-      integer law,mtr,i,item(18)
+      double precision stflate,busi
+      integer mtr,i,item(18)
       common/mtrstep/fdiff,mtr
       data item/12,14,17,20,21,41,68,70,72,79,82,91,
      &  211,212,213,214,215,216/
@@ -1587,26 +1593,27 @@ c return without the cent of the marginal run.
       step=fdiff/stflate(d)
       own=total+d(41)
       room=0d0
+      busi=0d0
       wages=d(85)+d(86)
       if(mtr.eq.11.or.mtr.eq.85.or.mtr.eq.86) then
          wages=wages-step
          own=own-step
       endif
-      if(abs(wages-anint(wages)).gt..005d0) room=.5d0
+c Entries can have fractions of a cent. The total is in cents.
+      if(abs(wages-anint(wages)).gt..004d0) room=.5d0
       do i=1,18
          x=d(item(i))
          if(item(i).eq.mtr) then
             x=x-step
-c Unemployment benefits aren't in the total of 2018 and 2019. Nor
-c is a loss of over 3000 on sales.
-            if(.not.(mtr.eq.82.and.(law.eq.2018.or.law.eq.2019)).and.
-     &         .not.((mtr.eq.68.or.mtr.eq.70).and.
+c A loss of over 3000 on sales isn't in the total.
+            if(.not.((mtr.eq.68.or.mtr.eq.70).and.
      &         d(68)+d(70).le.-3000d0)) own=own-step
          endif
-         if(abs(x-anint(x)).gt..005d0) room=room+.5d0
+         if(abs(x-anint(x)).gt..004d0) room=room+.5d0
+         if(item(i).eq.17.or.(item(i).ge.211.and.item(i).ne.213.and.
+     &      item(i).ne.216)) busi=busi+abs(x)
       enddo
 c Schedule SE rounds its own lines, and half of the tax comes off.
-      if(abs(d(17))+abs(d(211))+abs(d(212))+abs(d(214))+
-     &   abs(d(215)).gt.0d0) room=room+1.5d0
+      if(busi.gt..004d0) room=room+1.5d0
       aidends=own.gt.tabend+room+.001d0
       end

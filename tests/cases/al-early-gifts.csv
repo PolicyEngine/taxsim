@@ -1,0 +1,13 @@
+taxsimid,year,state,mstat,page,sage,pwages,ltcg,mortgage,charcash,idtl,opt1,opt1v
+# Act 1979-618. Include the entire gain. Deduct 20% of 22000
+# and 56000, even though federal AGI is only 20800 and 52400.
+# Federal tax after deducting Alabama tax is 3026.09 and 11132.63.
+# 22000 - 4400 - 1500 - 3026.09 = 13073.91. 5% less 85 = 568.70.
+# 56000 - 11200 - 1500 - 11132.63 = 32167.37. Tax 1523.37.
+3,1981,1,1,40,0,20000,2000,0,5000,2,0,0
+4,1981,1,1,40,0,50000,6000,0,15000,2,0,0
+# With federal standard, 15% of 20000 is 3000 in 1978, then
+# 20% is 4000. Subtract 1500 and federal tax of 4007 or 3837.
+# Taxable 11493 and 10663 give tax of 489.65 and 448.15.
+5,1978,1,1,40,0,20000,0,0,5000,2,51,1
+6,1979,1,1,40,0,20000,0,0,5000,2,51,1

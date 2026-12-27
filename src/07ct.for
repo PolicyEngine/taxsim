@@ -147,7 +147,11 @@ c in whole dollars.
          ctlines=ctlines+lineup(e(item(k)))
       enddo
 c Take the roundoff out of the difference: half a dollar rounds up.
-      p1=anint(1d6*(d(17)-d(216)))/1d6
+c Only an amount that is a cent apart from roundoff is one.
+      p1=d(17)-d(216)
+      cent=anint(1d2*p1)/1d2
+      if(abs(p1-cent).le.16d0*epsilon(1d0)*(abs(d(17))+abs(d(216))))
+     &   p1=cent
       p2=d(216)
       if(i.ne.17) ctlines=ctlines+lineup(p1)+lineup(p2)
       if(e(68)+e(70).gt.-3000d0)

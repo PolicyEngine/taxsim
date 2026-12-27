@@ -877,6 +877,23 @@ c is then the one without the gift, as before gifts counted.
       endif
       end
 
+      double precision function giftinc(d,c,sep)
+c Income for the limit on gifts that the federal return lacks: gains
+c or dividends that option 49 leaves out, and before 1987 (option 79)
+c the excluded part of both and the deduction for two earners.
+      implicit double precision(a-h,o-z)
+      dimension d(255),c(255)
+      common /psubr/ dummy(13),extnd(0:100)
+      logical early
+      giftinc=0d0
+      i=int(extnd(49))
+      early=int(d(101)).lt.1987
+      if(early.or.i.eq.68.or.i.eq.70)
+     &   giftinc=max(-3000d0/sep,d(68)+d(70))-c(6)
+      if(early.or.i.eq.12) giftinc=giftinc+max(0d0,d(12)-c(4))
+      if(early) giftinc=giftinc+c(32)
+      end
+
       subroutine ma62f(law,dependent,statax,rebate)
 c Chapter 62F refunded 14.0312% of 2021 liability in 2022.
 c Option 27 defaults to the payment year, using that return as
@@ -1059,12 +1076,13 @@ c it counts for the limit with its sign.
 c The same goes for a deduction in nonprop.
          if(i49.eq.21) omitb=min(0d0,d(21))
          if(iy.ne.law.or.omit.gt.0d0.or.omitb.ne.0d0.or.
-     &      (i49.ge.58.and.i49.le.60)) then
+     &      (i49.ge.58.and.i49.le.60).or.any(i49.eq.[12,68,70])) then
             call stategifts(d,cash,asset)
 c The state counts a gift that option 49 leaves out, too.
             if(i49.eq.58) cash=d(58)
             if(i49.eq.59.or.i49.eq.60) asset=d(59)+d(60)
-            base=max(0d0,fagimore(d,c,ui-c(78)+excess+omit+omitb)
+            omit2=giftinc(d,c,1d0*sep)
+            base=max(0d0,fagimore(d,c,ui-c(78)+excess+omit+omitb+omit2)
      &         +c(235)-agimill(iy))
             call giftlimit(base,cash,asset,pc1,pc2)
             gift=cash+asset
@@ -1134,9 +1152,9 @@ c one without the pay and the gift.
          gleast=max(0d0,min(gift-held,roomb)-bank)
          gmost=max(gleast,min(gift,binc-bded))
          if(back.gt.gleast.and.back.lt.gmost) then
-c Between the readings: as without the pay and the gift, also for
-c the limits of the credits.
-            binc=binc-back
+c Between the readings: as without the pay and the gift. The limits
+c of the credits count the pay, whatever the gift takes off.
+            bded=bded+back
          elseif(back.ge.gmost) then
             bded=bded+gmost
          else

@@ -1,1 +1,1 @@
-New York heads of household and surviving spouses with tax preferences could pay too much federal tax in 1979–81 when switching deductions prevented convergence. Federal itemizers can now keep the New York standard deduction. In 1986 a half-cent could leave the household credit too high and state tax too low.
+New York heads of household and surviving spouses with tax preferences could pay too much federal tax in 1979–81 when switching deductions prevented convergence. Federal itemizers can now keep the New York standard deduction.

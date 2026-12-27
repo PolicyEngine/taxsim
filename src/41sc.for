@@ -102,6 +102,8 @@ c xmp and earmax need updating for 2024
       dimension pnsion(1977:last),pns65(1993:last),char(1977:1984)              
       double precision irales,keoles                                            
       logical roundsc,overcent,rows
+      logical, save :: cut=.false.
+      common/mtrstep/fdiff,mtr
       dimension phase1(2013:2017),phasej(2013:2017),phaseh(2013:2017)
       integer sep                               
 c Worksheet for South Carolina Dependent Exemption                                
@@ -457,12 +459,13 @@ c Rounding to cents by default would spoil the marginal rate.
      &     int(extnd(88)).gt.0)))) then
 c So has the federal exemption while it phases out, unless South
 c Carolina gives it back.
-           if(c(39).le.0d0.or.adjust.gt.0d0.or.
+c A marginal step keeps the side of the return itself.
+           if(fdiff.eq.0d0) cut=c(39).gt.0d0
+           if(.not.cut.or.adjust.gt.0d0.or.
      &        int(extnd(88)).gt.0) roundsc=.true.
         endif
         if(roundsc) then
            base=max(0d0,taxinc-(c(2)-cleanfagi(d,c)))
-           exact=base
            if(int(extnd(88)).gt.0) then
 c With the child deduction each SC1040 line is rounded by itself.
               if(law.le.2017.and.exemp.gt.0d0.and.base.gt.0d0) then
@@ -486,12 +489,10 @@ c for each $100 up to $100,000, at its middle (tables of 2013-16).
         shown=taxinc
         rows=roundsc.and.int(extnd(88)).gt.0.and.exemp.gt.0d0.and.
      &     in(law,1994,2017)
-c From $100,000 on there is no table. A whole-dollar tax from TAXSIM's
-c own brackets would jump at another cent than the worksheet's.
-        if(rows.and.taxinc.ge.100000d0) then
-           rows=.false.
-           taxinc=wcent(exact,d)
-        endif
+c From $100,000 on there is no table: the schedule applies to whole
+c dollars. A whole-dollar tax from TAXSIM's own brackets would jump
+c at another cent than the worksheet's, so the tax keeps its cents.
+        if(taxinc.ge.100000d0) rows=.false.
         if(rows.and.taxinc.gt.0d0.and.taxinc.lt.100000d0) then
            width=100d0
            if(taxinc.lt.7000d0) width=50d0

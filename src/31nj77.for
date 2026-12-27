@@ -561,8 +561,12 @@ c NJ-1040 line 45. Assume spouses filing separately live together.
       separate=sep.eq.2.or.d(3).eq.2d0
 c Taxable income to look up in the credits' bands
       y=taxinc
+c Whole dollars: round each category, then the share of the loss.
+      abldw=0d0
+      if(whole.and.abld.gt.0d0) abldw=wdollar(busloss(law,
+     &   wdollar(d17,d),wdollar(scorp,d)),d)
       if(whole)
-     &   y=gross-wdollar(exemp+edical+abld,d)
+     &   y=gross-wdollar(exemp+edical,d)-abldw
      &          -wdollar(taxic-smooth,d)
       if(law.eq.2020.and..not.separate) then
 c Worksheet J and Form 2441 use discrete rates. tablk tests

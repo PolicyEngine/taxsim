@@ -1483,10 +1483,12 @@ c the table is tested on gross income, in the rows above.
          if(isize.gt.1.and.d(8).le.1) iend=iend-1
 c The act indexes the limits to the dollar, so one can lie up to $100
 c above the last printed row. The act's credit is nearly used up
-c there, except for heads with two dependents in 2019 and 2020. So
-c for them transfers end the table $100 later.
+c there, except for heads with two dependents in 2019 and 2020 and
+c couples with two in 2013. So for them transfers end the table
+c $100 later.
          edge=tabend(iend,law)
          if(iend.eq.3.and.law.ge.2019) edge=edge+100d0
+         if(iend.eq.5.and.law.eq.2013) edge=edge+100d0
 c Each trial of the pension exemption has its own total.
          ntrial=lone
          if(spec65) ntrial=3
@@ -1594,7 +1596,7 @@ c the total is past it at both ends, the step changes nothing.
       implicit none
       double precision d(255),total,tabend,fdiff,wages,x,room,own
       double precision armill,busi,paid,cols
-      double precision row
+      double precision row,form
       integer mtr,i,item(27),mode,itry,ntry,sure,ntrial,held,base,n
       logical past
       logical, save :: past0(0:4,0:2)=.false.
@@ -1616,6 +1618,8 @@ c Entries can have fractions of a cent, and several of them can add
 c up to a cent. So any entry that isn't in whole dollars gives room.
       wages=d(85)+d(86)
       if(abs(wages-anint(wages)).gt.1d-6) room=.5d0
+c form is the total of the lines in whole dollars.
+      form=own+anint(wages)-wages
       do i=1,27
          x=d(item(i))
          if(item(i).eq.12) x=x-armill(d)
@@ -1623,6 +1627,7 @@ c artax cleared S corporation income, which is in Schedule E.
          if(item(i).eq.213.and.isexe.and.int(extnd(49)).ne.213)
      &      x=xin(28)
          if(abs(x-anint(x)).gt.1d-6) room=room+.5d0
+         if(item(i).ne.216) form=form+anint(x)-x
          if(item(i).eq.17.or.(item(i).ge.211.and.item(i).ne.213.and.
      &      item(i).le.215)) busi=busi+abs(x)
       enddo
@@ -1638,7 +1643,7 @@ c arcalc clears held (9) before each return.
       n=ntrial
       if(held(n,mode).eq.9) n=0
       base=held(n,mode)
-      past=own.gt.row+.001d0
+      past=max(own,form).gt.row+.001d0
       if(fdiff.eq.0d0) then
          held(ntrial,mode)=sure
          past0(ntrial,mode)=past

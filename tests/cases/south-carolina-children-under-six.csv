@@ -3,7 +3,7 @@ taxsimid,year,state,mstat,page,sage,depx,age1,age2,pwages,idtl,swages,stcg,mortg
 # Two children: 61100 - 8100 = 53000. Tax falls by .07 * 8100 = 567.
 # 2012 and 2005: one child each, saving .07 * 3800 and .07 * 3200.
 # 1995: .50 * 2500 = 1250. 1994: .25 * 2450 = 612.50.
-# 19500 - 612.50 = 18887.50, or 18888 with option 88.
+# 19500 - 612.50 = 18887.50, or 18887 with option 88.
 # Age six, 2020 and 1993 keep their previous treatment.
 # 1996: .75 * 2550 = 1912.50. 1997: 1 * 2650 = 2650.
 # 2017 wages = 9350 + 8100 + 4050 + taxable income.

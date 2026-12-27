@@ -18,6 +18,7 @@ c adjustment retire just extended as is.
       common/newshr/comnew(255)
       dimension dd(255),cc(255),past(255)
       logical in,uisplit,stepfam,cleanagi,samecode,later,kyui,nohalf
+      logical uiopen,uipart
       integer poverty(2,2005:2015),band(10)
       dimension gap1(2,11),gap2(2,11),gap3(2,11)                                
       dimension ch(1982:1986,2),ded(1977:last),retire(1995:last,2)
@@ -485,7 +486,11 @@ c 1990, so splitagi must not take it off a spouse's column.
          if(nohalf) cc(251:252)=0d0
 c Give each spouse the taxable part of their own unemployment
 c benefits, as the worksheet above does for 2004-13.
-         if((samecode.or.kyui).and.dd(82).gt.0d0) then
+c So too with any other federal year before 1990, if the input says
+c whose the pay is. Kentucky's 2009 and 2020 add the pay back.
+         uipart=d(101).lt.1990d0.and..not.in(law,2004,2013).and.
+     &      law.ne.2020.and..not.uiopen(d)
+         if((samecode.or.kyui.or.uipart).and.dd(82).gt.0d0) then
             dd(180)=uitax*(dd(180)/dd(82))
             dd(82)=uitax
          endif

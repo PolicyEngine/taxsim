@@ -172,8 +172,64 @@ c Remove the dividend marker before rounding the restored income.
       macbinc=max(0d0,wcent(amount,d))
       end
 
-      double precision function macbcr(d,top,cap,seded,closs,base,
-     &   below,was)
+      double precision function macbcr(d,c,law,top,cap,seded,
+     &   closs,hy,ex)
+c Schedule CB floors ordinary income before adding benefits,
+c transfers, dividends and gains. Option 49 omits a payment
+c from both the worksheet and the old comparison income.
+      implicit double precision(a-h,o-z)
+      integer law
+      double precision macbline,income
+      dimension d(255),c(255)
+      common /psubr/ dummy(13),extnd(0:100)
+      common/data51/d51
+      common/mtrstep/fdiff,mtr
+      logical, save :: dividend=.false.,repair=.false.
+      i49=int(extnd(49))
+      income=hy
+      if(i49.eq.91) income=c(2)-c(79)+d(41)
+      if(i49.eq.41) income=c(2)+d(91)-c(79)
+      was=income+d(41)-ex
+      if(i49.eq.41) was=income-ex
+c Section 6(k)(1) includes unemployment excluded federally as
+c "gross receipts from any other source".
+      uiout=0d0
+      if(i49.ne.82) uiout=max(0d0,d(82)-c(78))
+      ordinary=c(2)-c(79)+uiout+seded+closs
+     &   -agimill(int(d(101)))/stflate(d)-cbgain(d)-cbdiv(d,c)
+      prop=0d0
+      if(i49.ne.79) prop=portprop(d,law)
+      base=income+uiout
+c Royalties absorb losses. Dividends sit outside the floor.
+c On the base pass choose the credit closer to the old one,
+c keeping royalties on a tie. Reuse that reading for the step.
+      if(fdiff.eq.0d0) then
+         dividend=.false.
+         repair=(prop.gt.0d0.and.ordinary-prop.lt.-.005d0)
+     &      .or.(i49.eq.41.and.d(41).ne.0d0)
+     &      .or.(i49.eq.91.and.d(91).ne.0d0)
+      endif
+      if(.not.dividend) then
+         below=min(0d0,ordinary)
+         macbcr=macbline(d,top,cap,seded,closs,base-below-ex,
+     &      below,was,1,repair)
+         if(fdiff.ne.0d0.or.prop.le.0d0.or.
+     &      ordinary-prop.ge.-.005d0) return
+      endif
+      below=min(0d0,ordinary-prop)
+      alt=macbline(d,top,cap,seded,closs,base-below-ex,
+     &   below,was,2,repair)
+      if(fdiff.eq.0d0) then
+         old=0d0
+         if(was.le.top) old=min(cap,max(0d0,
+     &      max(d51,.25d0*d(160))-.1d0*max(0d0,was)))
+         dividend=abs(alt-old).lt.abs(macbcr-old)
+      endif
+      if(dividend) macbcr=alt
+      end
+
+      double precision function macbline(d,top,cap,seded,closs,
+     &   base,below,was,k,repair)
 c The circuit breaker credit. Massachusetts has had a whole-dollar
 c method for its forms since 1956 (830 CMR 62C.4.1), and booklets
 c from 2016 on require it. So up to 49 cents over the income limit
@@ -194,9 +250,10 @@ c test ends the credit there too.
       double precision macbinc
       dimension d(255)
       integer item(18)
-      logical within,unsure
-      logical, save :: within0=.false.,unsure0=.false.,was0=.false.
-      logical, save :: over0=.true.
+      logical within,unsure,repair
+      logical, save :: within0(2)=.false.,unsure0(2)=.false.
+      logical, save :: was0(2)=.false.
+      logical, save :: over0(2)=.true.
       common/data51/d51
       common/mtrstep/fdiff,mtr
       common /psubr/ dummy(13),extnd(0:100)
@@ -206,9 +263,10 @@ c test ends the credit there too.
       count=macbinc(d,seded,closs,base)
       whole=max(0d0,wdollar(base+seded+closs
      &   -agimill(int(d(101)))/stflate(d),d))
-      macbcr=0d0
+      macbline=0d0
       total=base+seded+closs
-      forms=total-agimill(int(d(101)))/stflate(d)
+      amount=total-agimill(int(d(101)))/stflate(d)
+      forms=amount
       do i=1,18
          if(below.lt.0d0.and.item(i).ne.41.and.item(i).ne.91.and.
      &      item(i).ne.68.and.item(i).ne.70) cycle
@@ -227,30 +285,37 @@ c Half a dollar rounds up, for a loss too.
       forms=forms+wdollar(x,d)-x
       within=whole.le.top
       unsure=within.neqv.wdollar(forms,d).le.top
+c In the repaired cases compare the rounded total once. Do not
+c fall back to the old income when individual lines round apart.
+      if(repair) then
+         unsure=.false.
+         count=max(0d0,amount)
+         forms=count
+      endif
       if(unsure) within=was.le.top
       if(fdiff.eq.0d0) then
-         within0=within
-         unsure0=unsure
-         was0=was.le.top
-         over0=.not.within.or.count.gt.top
-      elseif(unsure0.or.(unsure.and..not.was0)) then
-         within=within0
+         within0(k)=within
+         unsure0(k)=unsure
+         was0(k)=was.le.top
+         over0(k)=.not.within.or.count.gt.top
+      elseif(unsure0(k).or.(unsure.and..not.was0(k))) then
+         within=within0(k)
       endif
       if(.not.within) return
       count=min(count,top)
 c Schedule CB uses real estate tax paid on the principal home.
       ptax=max(d51,.25d0*d(160))
-      macbcr=max(0d0,ptax-.1d0*count)
+      macbline=max(0d0,ptax-.1d0*count)
       if(i88.ne.0) whole=max(0d0,wdollar(forms,d))
       printed=max(0d0,
      &   max(wdollar(d51,d),wdollar(.25d0*wdollar(d(160),d),d))
      &   -wdollar(.1d0*min(whole,top),d))
       if(i88.ne.0) then
-         macbcr=printed
-      elseif(over0.and.printed.lt..5d0/stflate(d)) then
-         macbcr=0d0
+         macbline=printed
+      elseif(over0(k).and.printed.lt..5d0/stflate(d)) then
+         macbline=0d0
       endif
-      macbcr=min(cap,macbcr)
+      macbline=min(cap,macbline)
       end
 
       subroutine matax77(d,c,statax,law) 
@@ -997,32 +1062,8 @@ c Section 6(k)(2) excludes filers claimed as dependents.
          else if(mst.eq.4.or.mst.eq.7) then                                     
            hymax = hymaxh(law)                                                  
          endif                                                                  
-c Unemployment pay that federal income leaves out counts as well:
-c section 6(k)(1) takes "gross receipts from any other source". Only
-c then come benefits and transfers, which a loss doesn't reduce: the
-c worksheet of Schedule CB stops the 5% income at zero. Dividends,
-c c(4), and gains, c(6), have lines of their own after that.
-         uiout=0d0
-         if(int(extnd(49)).ne.82) uiout=max(0d0,d(82)-c(78))
-         below=min(0d0,c(2)-c(79)+uiout+sedagi+closs
-     &      -agimill(int(d(101)))/stflate(d)
-     &      -cbgain(d)-cbdiv(d,c))
-         cbcred=macbcr(d,hymax,cbmax(law),sedagi,closs,
-     &      hy+uiout-below-blind-ageex-depex,below,
-     &      hy+d(41)-blind-ageex-depex)
-c Positive otherprop can be royalties, which a loss does reduce, or
-c dividends, which it doesn't. The input doesn't say, so a return
-c with a loss beside it keeps the older credit.
-         prop=0d0
-         if(int(extnd(49)).ne.79) prop=portprop(d,law)
-         rest=c(2)-c(79)+uiout+sedagi+closs-prop
-     &      -agimill(int(d(101)))/stflate(d)-cbgain(d)-cbdiv(d,c)
-         if(prop.gt.0d0.and.rest.lt.-.005d0) then
-            hycb=max(0d0,hy+d(41)-blind-ageex-depex)
-            cbcred=0d0
-            if(hycb.le.hymax) cbcred=min(cbmax(law),
-     &         max(0d0,max(d51,.25d0*d(160))-.1d0*hycb))
-         endif
+         cbcred=macbcr(d,c,law,hymax,cbmax(law),sedagi,closs,
+     &      hy,blind+ageex+depex)
          statax=statax-cbcred
          credit=credit+cbcred 
          rcred=cbcred
@@ -1512,32 +1553,8 @@ c Section 6(k)(2) excludes filers claimed as dependents.
          else if(mst.eq.4.or.mst.eq.7) then                                     
            hymax = hymaxh(law)                                                  
          endif                                                                  
-c Unemployment pay that federal income leaves out counts as well:
-c section 6(k)(1) takes "gross receipts from any other source". Only
-c then come benefits and transfers, which a loss doesn't reduce: the
-c worksheet of Schedule CB stops the 5% income at zero. Dividends,
-c c(4), and gains, c(6), have lines of their own after that.
-         uiout=0d0
-         if(int(extnd(49)).ne.82) uiout=max(0d0,d(82)-c(78))
-         below=min(0d0,c(2)-c(79)+uiout+sedagi+closs
-     &      -agimill(int(d(101)))/stflate(d)
-     &      -cbgain(d)-cbdiv(d,c))
-         cbcred=macbcr(d,hymax,cbmax(law),sedagi,closs,
-     &      hy+uiout-below-blind-ageex-depex,below,
-     &      hy+d(41)-blind-ageex-depex)
-c Positive otherprop can be royalties, which a loss does reduce, or
-c dividends, which it doesn't. The input doesn't say, so a return
-c with a loss beside it keeps the older credit.
-         prop=0d0
-         if(int(extnd(49)).ne.79) prop=portprop(d,law)
-         rest=c(2)-c(79)+uiout+sedagi+closs-prop
-     &      -agimill(int(d(101)))/stflate(d)-cbgain(d)-cbdiv(d,c)
-         if(prop.gt.0d0.and.rest.lt.-.005d0) then
-            hycb=max(0d0,hy+d(41)-blind-ageex-depex)
-            cbcred=0d0
-            if(hycb.le.hymax) cbcred=min(cbmax(law),
-     &         max(0d0,max(d51,.25d0*d(160))-.1d0*hycb))
-         endif
+         cbcred=macbcr(d,c,law,hymax,cbmax(law),sedagi,closs,
+     &      hy,blind+ageex+depex)
          statax=statax-cbcred
          credit=credit+cbcred 
          rcred=cbcred

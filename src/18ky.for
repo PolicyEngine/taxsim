@@ -880,7 +880,7 @@ c if they live together. From 2014 a child must be younger than the
 c filer, so a dependent of 18 needs a filer's age above 18.
       implicit none
       integer law,num,mst,ndeplt,nyoungky
-      double precision d(255),x(55),older
+      double precision d(255),x(55),older,other
       logical isexe,agevars,depvars,ispuf
       common/xcom/x
       common/comexe/isexe,agevars,depvars,ispuf
@@ -888,12 +888,19 @@ c filer, so a dependent of 18 needs a filer's age above 18.
       keepaid=mst.eq.3.or.mst.eq.6.or.
      &   min(4,nyoungky(d)+max(1,int(d(7)))).lt.num
       if(keepaid.or.law.lt.2014.or.num.le.max(1,int(d(7)))) return
+c On a joint return one spouse who is older is enough. If an age is
+c missing, the one that is there has to show it.
       older=x(5)
-      if(mst.eq.2) older=max(x(5),x(6))
-      if(ispuf) older=max(d(205),d(206))
-      if(older.ge.19d0) return
+      other=x(6)
+      if(ispuf) older=d(205)
+      if(ispuf) other=d(206)
+      if(mst.ne.2) other=older
+      if(max(older,other).ge.19d0) return
       if(agevars) then
-         keepaid=older.le.0d0.and.ndeplt(18,d).lt.ndeplt(19,d)
+         if(min(older,other).gt.0d0) return
+         older=max(older,other)
+         if(older.le.0d0.or.older.gt.18d0) older=18d0
+         keepaid=ndeplt(int(older),d).lt.ndeplt(19,d)
       else
          keepaid=.true.
       endif

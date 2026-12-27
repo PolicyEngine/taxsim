@@ -1,4 +1,16 @@
 
+      logical function mecared(d,lawyr)
+c Maine families with care costs, federal years 1977-86. Leave out
+c what mtr adds, so that a return and its marginal pass agree.
+      implicit double precision(a-h,o-z)
+      dimension d(255)
+      common/mtrstep/fdiff,mtr
+      care=d(64)
+      if(mtr.eq.64) care=care-fdiff
+      mecared=abs(d(6)).eq.20d0.and.care.gt.0d0.and.
+     &   lawyr.ge.1977.and.lawyr.le.1986
+      end
+
       subroutine tcalc2(d,lawyr,paid)
       implicit double precision(a-h,o-z)
       common/calc/st(25)
@@ -14,7 +26,7 @@
 c A one-cent wage bump magnifies tax differences by 10,000.
       double precision, parameter :: warntol=1.d-8
       logical mncyc,again
-      logical mecare,lastitem
+      logical mecare,lastitem,mecared
       logical fixed,settled,schr,meschedr,isexe,agevars,depvars,ispuf,
      &        waspuf
       d(50)=0.
@@ -32,8 +44,7 @@ c brings Schedule A back. Keep the cheaper side of that cycle.
      &   lawst.ge.1978.and.lawst.le.1984
       if(mncyc) iters=22
       settled=.false.
-      mecare=.not.fixed.and.abs(d(6)).eq.20d0.and.d(64).gt.0d0
-     &   .and.lawyr.ge.1977.and.lawyr.le.1986
+      mecare=.not.fixed.and.mecared(d,lawyr)
       election=d(4)
       lastitem=.false.
       stdded=-1d30

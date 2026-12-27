@@ -1,5 +1,5 @@
 taxsimid,year,state,mstat,page,sage,pwages,psemp,ssemp,proptax,charcash,idtl,opt1,opt1v
-# Federal AGI is before any deduction for self-employment tax until 1989, so Alabama adds nothing back.
+# Federal AGI is before any deduction for self-employment tax through 1989, so Alabama adds nothing back.
 # siitax by hand: income less itemized deductions (with all of the self-employment tax), federal tax and
 # exemption, taxed at 2% to 500, 4% to 3000 and 5% above (joint: 1000 and 6000).
 # 1: 40000 - 3722.80 - 9132.10 - 1500 = 25645.10: 110 + 5% x 22645.10 = 1242.26 (before 1300.08).

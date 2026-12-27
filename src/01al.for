@@ -97,7 +97,9 @@ c Before 1982 Alabama excluded receipts and disallowed payments.
         if(int(extnd(49)).ne.62) agi=agi+d(62)
         agi=agi+c(12)+c(14)                                           
       endif 
-      if(law.ge.1982.and.law.le.1986) agi=agi+c(32)                        
+c The federal deduction for two earners. Option 79 can part the
+c federal year from the state's.
+      if(in(int(d(101)),1982,1986)) agi=agi+c(32)
 c All social security income is exempt from state taxes                         
       if(law.ge.1984) agi=agi-c(79)                                         
       if(law.ge.1987) agi=agi-d(26)

@@ -592,7 +592,9 @@ c DR 0347 Table A includes each upper end through 2018.
       if(in(law,2022,2023)) then
          ctcx=0.d0
          if(mst.eq.2) ctcx=10000.d0
-         if(c(2).lt.75000.d0+ctcx) then 
+c Only a resident with a federal child credit gets this one (C.R.S.
+c 39-22-129(3)). Someone who can be claimed has no dependents.
+         if(c(2).lt.75000.d0+ctcx.and.d(105).le.0d0) then
             x3=d(210)*2000.d0
             x4=c(52)
             x5=c(53)
@@ -1150,7 +1152,9 @@ c DR 0347 line 7 uses 50 percent at all eligible incomes.
       if(in(law,2022,2023)) then
          ctcx=0.d0
          if(mst.eq.2) ctcx=10000.d0
-         if(c(2).lt.75000.d0+ctcx) then 
+c Only a resident with a federal child credit gets this one (C.R.S.
+c 39-22-129(3)). Someone who can be claimed has no dependents.
+         if(c(2).lt.75000.d0+ctcx.and.d(105).le.0d0) then
             x3=d(210)*2000.d0
             x4=c(52)
             x5=c(53)

@@ -1245,10 +1245,16 @@ c a sheltered workshop (152(d)(4)) of nobody's qualifying child.
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       data qrtest/4150,4200,4300,4300,4400,4700,5050,5200/
       common/mtrstep/fdiff,mtr
-      logical qcbase
+      logical qcbase,qcheld,qcans
       common/qcbasec/qcbase
+      common/qcheldc/qcheld,qcans
       claimedqc=.false.
       if(d(105).le.0d0) return
+c The bracket rates of some states ask at wages a cent apart.
+      if(qcheld) then
+         claimedqc=qcans
+         return
+      endif
 c A marginal step keeps the answer of the return itself: a student
 c who is a parent's qualifying child is one on both sides of the
 c limit, and the input doesn't show who is.
@@ -2024,6 +2030,8 @@ c it is.
       common/newshr/c(255)
       common/cficachg/foasdi,femtx
       dimension d(255),fed(255,-1:last),wages(255),saved(255)
+      logical claimedqc,qcheld,qcans
+      common/qcheldc/qcheld,qcans
 c For a midpoint check, keep enough bits in the tax difference
 c even when the spacing of the wage or federal tax grows large.
       step=.01d0
@@ -2035,6 +2043,9 @@ c even when the spacing of the wage or federal tax grows large.
       saved=c
       boasdi=foasdi
       bemtx=femtx
+      qcheld=.false.
+      qcans=claimedqc(d,c,1d0)
+      qcheld=.true.
       do i=-1,last
         wages=d
         delta=i*step
@@ -2046,6 +2057,7 @@ c Wages cannot fall below zero. Use a tenth of the step.
         call nlaw_salt(wages,lawyr,saved(208))
         fed(:,i)=c
       enddo
+      qcheld=.false.
       if(d(85).lt.step) fed(:,-1)=fed(:,0)-10d0*(fed(:,-1)-fed(:,0))
       foasdi=boasdi
       femtx=bemtx

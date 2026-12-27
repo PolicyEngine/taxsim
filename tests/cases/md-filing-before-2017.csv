@@ -23,3 +23,9 @@ taxsimid,year,state,mstat,page,sage,depx,age1,age2,age3,pwages,pensions,idtl,opt
 # removed only at the end. At 10350, 90 + .0475 x 5797.50 = 365.38.
 13,2016,21,8,21,0,0,0,0,0,10349.9949,0,2,0,0
 14,2016,21,8,21,0,0,0,0,0,10349.9951,0,2,88,1
+# 15-18. Exactly half a cent under the limit rounds to the limit, in one amount or in two.
+# 1986 separate: 1080 less 140.40 and 800, 2% = 2.79. 1988 joint: 90 + 5% x 1900 = 185.
+15,2016,21,8,21,0,0,0,0,0,9949.445,400.55,2,0,0
+16,2016,21,8,21,0,0,0,0,0,10349.995,0,2,0,0
+17,1986,21,6,21,0,0,0,0,0,1079.995,0,2,0,0
+18,1988,21,2,21,35,0,0,0,0,8499.445,400.55,2,0,0

@@ -8,7 +8,7 @@ taxsimid,year,state,mstat,page,sage,pwages,swages,stcg,ltcg,transfers,mtr,idtl,o
 5,2015,4,1,35,0,16000.01,0,-3000.009,0,2264,68,2,0,0,0,0,0,0
 6,2015,4,1,35,0,16000.01,0,0,-3000.009,2264,70,2,0,0,0,0,0,0
 7,2015,4,1,35,0,16000.01,0,-3000.006,0,2264,68,2,0,0,0,0,0,0
-# A step of $20 over 15,263 closes the table, or opens it: (192.70 - 108.06) / 20 = 423%.
+# A step of $20 across the act's limit of 15,263, but not across both limits. Which one counts isn't settled, so the rate is 0.
 8,2015,4,1,40,0,13000,0,0,0,2253,41,2,52,20,0,0,0,0
 9,2015,4,1,40,0,13000,0,0,0,2273,41,2,52,-20,0,0,0,0
 # With a pension the table is tried with and without the exemption, and each trial keeps its own answer. No jump.

@@ -683,7 +683,7 @@ c An income under half a dollar stays in the first band.
          if(orkeep(d).and.int(extnd(88)).ne.1) then
             agip=cents
          else
-            agip=wdollar(agip,d)
+            agip=wdollar(agip+orcents(d,agip),d)
          endif
 c Include the upper end of each band in the strict itablt lookup.
          agip=agip-0.003d0
@@ -857,18 +857,31 @@ c larger share, so that credit stays as it was until age1 is there.
 c The cents that option 49 leaves out of federal income where orkeep
 c is false: up to half a cent of the item and what mtr adds to it.
 c The care credit's band counts them. The first cents of Social
-c Security, and of unemployment pay in 2020, aren't income.
-      double precision function orcents(d)
+c Security, and of unemployment pay in 2020, aren't income. income is
+c the federal income without the item. Gains count as far as the
+c limit on capital losses lets them.
+      double precision function orcents(d,income)
       implicit double precision(a-h,o-z)
       dimension d(255)
       common /psubr/ dummy(13),extnd(0:100)
       orcents=0d0
       i=int(extnd(49))
       if(.not.any(i.eq.[11,12,14,17,20,21,68,70,72,79,82,211,212,213,
-     &   214,215])) return
+     &   214,215,91])) return
       if(i.eq.82.and.int(d(101)).eq.2020) return
       orcents=d(i)
       if(i.eq.12) orcents=max(0d0,d(i)-.001d0/stflate(d))
+      if(i.eq.68.or.i.eq.70) orcents=max(-3000d0,d(68)+d(70))
+     &   -max(-3000d0,d(68)+d(70)-d(i))
+      if(i.eq.91) then
+c Half of the benefits count above one income, 85% above another.
+         j=jstat(int(d(2)))
+         over=income+.5d0*d(i)-filing(j,25000.,32000.,25000.,0.)
+         share=0d0
+         if(over.gt.0d0) share=.5d0
+         if(over.gt.filing(j,9000.,12000.,9000.,0.)) share=.85d0
+         orcents=share*d(i)
+      endif
       end
 
 c ORS 316.085(5). From 2013 only federal AGI above the limit
@@ -1210,9 +1223,8 @@ c The care bands are in whole dollars and include their upper ends.
             agip=wcent(agip,d)-.003d0
          else
 c An income under half a dollar stays in the first band.
-            agip=agip+orcents(d)
             cents=wcent(agip,d)
-            agip=wdollar(agip,d)-.003d0
+            agip=wdollar(agip+orcents(d,agip),d)-.003d0
             if(cents.gt.0d0) agip=max(agip,.001d0)
          endif
          if(agip.gt.0d0) then

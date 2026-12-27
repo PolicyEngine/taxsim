@@ -17,7 +17,8 @@ c A one-cent wage bump magnifies tax differences by 10,000.
       common/wicut/cutedge,cuthold,cutfree
       common/mtrstep/fdiff,mtr
 c Whether each trial of the base run kept the cut (1), let it go (-1)
-c or never tried it (0). The marginal runs follow it.
+c or never tried it (0), or went back to the plain rule (-2, option
+c 91). The marginal runs follow it.
       integer, save :: kept(3)=0
       logical fixed,settled,schr,meschedr,isexe,agevars,depvars,ispuf,
      &        waspuf
@@ -48,10 +49,12 @@ c dividends can leave a trace of it, so test to half a cent.
 c Option 91 fixes the number of passes. For 2013-15 hold the cut
 c through all of them. If the AMT is then owed by more than the
 c higher credit could take away, go through them again without it.
+c If the last of those passes owes no AMT, its reason is gone. Then
+c go through them once more with the plain rule of each pass.
       wifix=fixed.and.int(abs(d(6))).eq.50.and.
      &   lawst.ge.2013.and.lawst.le.2015
       nrun=iters
-      if(wifix) nrun=2*iters
+      if(wifix) nrun=3*iters
       cuthold=wifix
       cutfree=.false.
       cutedge=0d0
@@ -144,6 +147,12 @@ c rate rounding. At the limit, allow for floating-point roundoff.
               if(kept(itrial).eq.1) exit
               cuthold=.false.
               cutfree=.true.
+              d(50)=0d0
+              sales=0d0
+           elseif(i.eq.2*iters) then
+              if(fdiff.eq.0d0.and.c(70).le.0d0) kept(itrial)=-2
+              if(kept(itrial).eq.-1) exit
+              cutfree=.false.
               d(50)=0d0
               sales=0d0
            endif

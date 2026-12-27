@@ -1,0 +1,9 @@
+taxsimid,year,state,mstat,page,depx,age1,pwages,psemp,intrec,otherprop,childcare,mtr,idtl,opt1,opt1v
+# Option 49 leaves half a cent of interest out of federal income. With it the income is 24,528.5045, so 24,529 and 64%: 7,680.
+# Without any interest it is 24,528 and 69%: 8,280.
+1,2024,38,1,35,1,4,4082.75,22000,0.005,0,12000,14,2,49,14
+2,2024,38,1,35,1,4,4082.75,22000,0.005,0,12000,14,2,0,0
+3,2024,38,1,35,1,4,4082.75,22000,0,0,12000,14,2,49,14
+# The first cent of wages moves income from 24,528.49 to 24,528.50, so to 64%: 0.11 x 64% - 0.10 x 69% is 14% of the cent.
+4,2024,38,1,35,1,4,0,0.1,0,24528.39,12000,85,2,49,11
+5,2024,38,1,35,1,4,0,0.1,0,24528.39,12000,85,2,0,0

@@ -401,9 +401,9 @@ c only amounts included in slot 30 after option 49.
          xitemp=xitemp+salt
       else
          xitemp=c(30)-d(50)
-c Option 49 already excluded state income tax from the
-c independent Schedule A. Do not subtract it a second time.
-         if(iomit.eq.50.and.d(254).eq.1) xitemp=c(30)
+c Option 49 already excluded state income tax from the federal
+c Schedule A. Do not subtract it a second time.
+         if(iomit.eq.50) xitemp=c(30)
       endif
       xitded=max(0d0,xitemp)
 c MCA 15-30-2131(1)(b), 2020 Form 2 itemized deductions, line 4.
@@ -568,7 +568,7 @@ c Schedule E income equally, including S corporations.
 c Federal income of 1982-86 is after the deduction for two earners
 c (former IRC 221), which only a joint return has. Give it back.
 c Ask the federal year, which option 79 can part from the state's.
-         if(ownss.and.int(d(101)).le.1986.and.ssb.gt.0d0) then
+         if(ownss.and.int(d(101)).le.1986) then
             agih=agih+c(32)/2
             agiw=agiw+c(32)/2
          endif

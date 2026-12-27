@@ -1085,11 +1085,11 @@ c With pay in back, take the reading whose income is nearest to the
 c one without the pay and the gift.
          gleast=max(0d0,min(gift-held,roomb)-bank)
          gmost=max(gleast,min(gift,binc-bded))
-         if(back.gt.0d0.and.back.ge.gleast.and.back.le.gmost) then
+         if(back.gt.gleast.and.back.lt.gmost) then
 c Between the readings: as without the pay and the gift, also for
 c the limits of the credits.
             binc=binc-back
-         elseif(back.gt.gmost) then
+         elseif(back.ge.gmost) then
             bded=bded+gmost
          else
             bded=bded+gleast

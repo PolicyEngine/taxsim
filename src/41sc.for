@@ -1,4 +1,14 @@
 
+c TAXSIM's own dividend of a tenth of a cent in South Carolina's
+c income. From 1984 the state takes out all taxable Social Security,
+c and with it what the dividend added there.
+      double precision function scown(d,c,law)
+      implicit double precision(a-h,o-z)
+      dimension d(255),c(255)
+      scown=c(2)-cleanfagi(d,c)
+      if(law.ge.1984) scown=agimill(int(d(101)))/stflate(d)
+      end
+
       subroutine sctax(d,c,statax,law)
       implicit double precision(a-h,o-z)
       dimension d(255),c(255)
@@ -101,7 +111,7 @@ c xmp and earmax need updating for 2024
      & xmp(2018:last)
       dimension pnsion(1977:last),pns65(1993:last),char(1977:1984)              
       double precision irales,keoles                                            
-      logical roundsc,overcent,scform,sclose
+      logical roundsc,overcent,scform,sclose,nodiv
       common/scgapc/scgap
       integer sep                               
 c Worksheet for South Carolina Dependent Exemption                                
@@ -396,7 +406,8 @@ c Section 12-6-50(17) also applies without Schedule A.
      &         .and.sep.eq.1.and.mstsurv(mst).ne.5
      &         .and.extnd(14).ne.1d0.and.c(39).gt.0d0) then
            xl4=filing(mst,250000d0,300000d0,275000d0,0d0)
-           if(overcent(cleanfagi(d,c),xl4)) then
+c By default the phaseout is smooth: give back what it took.
+           if(int(extnd(88)).le.0.or.overcent(cleanfagi(d,c),xl4)) then
 c Option 85 can remove exemptions before the federal phaseout.
               adjust=c(39)
               if(extnd(85).gt.0d0)
@@ -429,7 +440,6 @@ c the form. Round straight from income without the dividend.
         sclose=.false.
         scgap=0d0
         if(in(law,2009,2019).and.law.ne.2014) then
-           if(c(26).eq.0d0) roundsc=.true.
            scform=int(extnd(88)).gt.0
 c Keep the losing Schedule A trial smooth below the standard
 c deduction. Otherwise a table step can cycle with that deduction.
@@ -442,13 +452,14 @@ c With option 49 at 50 no state tax is deducted, so nothing cycles.
            endif
            if(scform) roundsc=.true.
         endif
-        if(roundsc) then
-           base=max(0d0,taxinc-(c(2)-cleanfagi(d,c)))
-           if(int(extnd(88)).gt.0) then
-              taxinc=wdollar(base,d)
-           else
-              taxinc=wcent(base,d)
-           endif
+c By default keep parts of a cent, with either deduction: with the
+c step of one cent, rounding would spoil the marginal rates. So would
+c leaving out the dividend only with a gain or itemized deductions.
+        nodiv=.not.sclose
+        own=scown(d,c,law)
+        if(nodiv) then
+           taxinc=max(0d0,taxinc-own)
+           if(roundsc.and.int(extnd(88)).gt.0) taxinc=wdollar(taxinc,d)
         endif
         if(law.eq.1985.or.law.eq.1986) then                                     
           if(mst.eq.1) then                                                     
@@ -489,7 +500,7 @@ c Report the bracket of the income itself, not of the midpoint.
            elseif(sclose) then
 c The other trial has the printed tax. scgap is what it would add
 c to this one: tcalc.for counts it when it compares the two.
-              whole=wdollar(max(0d0,taxinc-(c(2)-cleanfagi(d,c))),d)
+              whole=wdollar(max(0d0,taxinc-own),d)
               if(whole.lt.100000d0) then
                  width=50d0
                  if(whole.ge.7000d0) width=100d0
@@ -502,10 +513,10 @@ c to this one: tcalc.for counts it when it compares the two.
               scgap=wdollar(printed,d)-statax
            endif
         else if(law.ge.2022) then                                               
-           call tminus(tab22(1,1,law),3,taxinc,statax,rt)
+           call sclook(tab22(1,1,law),taxinc,d,statax,rt)
         endif        
 c Nudge only half-cent ties to avoid changing the federal trial.
-        if(roundsc) then
+        if(nodiv) then
            half=(aint(statax*100d0)+.5d0)/100d0
            if(abs(statax-half).le.rndup(statax)-statax)
      &      statax=rndup(statax)
@@ -678,21 +689,19 @@ c refund in federal income. Option 49 can leave it out of c(29).
       if(int(extnd(49)).eq.22) refund=0d0
       subtr=dedgan+exemp+child6x+age65x+pended+ssben+refund
       taxinc=max(0.0d0,c(29)+add-subtr)
-c Keep the smooth zero-addition trial except in form mode.
+c Whole dollars on the form. By default keep parts of a cent, as
+c through 2021: rounding would spoil the marginal rates.
       roundsc=tx.gt.0d0.or.
      &        (law.eq.2025.and.int(d(101)).ge.2025.and.
      &         int(extnd(88)).gt.0.and.c(26).gt.0d0.and.
      &         sep.eq.1.and.wcent(c(24),d).lt.c(177)).or.
      &        (c(26).eq.0d0.and.dedgan.gt.0d0)
+      if(int(extnd(88)).le.0) roundsc=.true.
       if(roundsc) then
-         base=max(0d0,taxinc-(c(2)-cleanfagi(d,c)))
-         if(int(extnd(88)).gt.0) then
-            taxinc=wdollar(base,d)
-         else
-            taxinc=wcent(base,d)
-         endif
+         taxinc=max(0d0,taxinc-scown(d,c,law))
+         if(int(extnd(88)).gt.0) taxinc=wdollar(taxinc,d)
       endif
-      call tminus(tab22(1,1,law),3,taxinc,statax,rt)
+      call sclook(tab22(1,1,law),taxinc,d,statax,rt)
 c Nudge only half-cent ties to avoid changing the federal trial.
       if(roundsc) then
          half=(aint(statax*100d0)+.5d0)/100d0
@@ -743,6 +752,21 @@ c priorrebate applies the 2021 refund after the 2022 SALT passes.
       if(int(extnd(30)).eq.141) write(0,sc41)
       return                             
       end                                                                       
+
+c Schedule from 2022: whole cents choose the bracket, because the
+c printed brackets don't meet exactly. The tax itself keeps parts of
+c a cent. Under the first taxed dollar the formula falls below zero.
+      subroutine sclook(tab,taxinc,d,statax,rt)
+      implicit double precision (A-H,O-Z)
+      dimension tab(3,3),d(255)
+      cents=wcent(taxinc,d)
+      ii=1
+      do while(ii.lt.3.and.cents.ge.tab(1,ii))
+         ii=ii+1
+      enddo
+      rt=tab(2,ii)/100d0
+      statax=max(0d0,taxinc*rt-tab(3,ii))
+      end
 
 c     no carryovers are allowed; I didn't include the carryover here
 c      because people who had filed sc returns the previous year

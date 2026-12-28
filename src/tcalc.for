@@ -14,6 +14,9 @@
       common/msoption/saved49
       common/idearly/earlyitems
       logical specitem,preferstd,in,ndgift,ndlong,arkeep
+      logical, save :: mestd=.false.
+      logical mebase
+      common/memintrial/mebase
       logical, save :: ndstd=.false.,ndnaive=.false.,ndown=.false.
       double precision, save :: nddata(255),ndfed,ndstate
       logical nogift
@@ -33,6 +36,7 @@ c nlaw has refreshed c even when no state calculation runs.
       if(d(2).eq.0.) return
 
 c A probe can enter a trial skipped by this return's base pass.
+      if(fdiff.eq.0d0) mebase=.false.
       if(fdiff.eq.0d0) resid=0d0
       sadded=0d0
       i51=int(extnd(51))
@@ -124,6 +128,17 @@ c itself ended up itemizing on a later pass with fewer expenses (#472).
          preferstd=taxstd.le.taxitm
          if(cstd(26).gt.0d0.and.citm(24).gt.cstd(24).and.
      &      abs(taxstd-taxitm).le.1d-9) preferstd=.false.
+c At a tie the federal cost can jump by the Maine saving.
+c Keep the standard deduction on a tie despite roundoff, then
+c measure small steps on the side elected by the return.
+         if(mebase) then
+            if(fdiff.eq.0d0) then
+               preferstd=taxstd.le.taxitm+1d-9
+               mestd=preferstd
+            elseif(abs(fdiff).le.2d0) then
+               preferstd=mestd
+            endif
+         endif
 c The two are equal where the election changes. If their federal and
 c state parts aren't, a small marginal step keeps the election, so
 c that they don't jump. If they are, it chooses again as before.

@@ -883,7 +883,8 @@ c voluntary election when neither choice leaves taxable income.
 c Slot 30 still holds Schedule A. Restore it only on Maine's
 c copy, never on a standard trial or a nonitemizer gift return.
 c Through 1982 much of the itemized amount was a tax preference.
-c If it could raise the federal minimum tax, nobody would itemize.
+c Tcalc2 prices items that can change minimum tax federally.
+c Restore only elections safe to make on the state copy.
 c Schedule A must be over the zero bracket amount, in cents, without
 c state tax: the input doesn't have the tax paid in the year. Where
 c the return itself itemizes only by this rule, elect0, the marginal

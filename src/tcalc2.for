@@ -66,7 +66,10 @@ c A one-cent wage bump magnifies tax differences by 10,000.
       common/nychoice/nyboth,nytry
       double precision nyfed(255),nyst(25),nyded
       logical mncyc,again
-      logical mecare,lastitem,mecared,forced
+      logical mecare,lastitem,mecared,forced,mepref
+      common/mtrstep/fdiff,mtr
+      logical mebase,price
+      common/memintrial/mebase
       common/meelect/xfull,xneed,melect,forced
       logical fixed,settled,schr,meschedr,isexe,agevars,depvars,ispuf,
      &        waspuf
@@ -116,6 +119,31 @@ c The election belongs to the pass that supplied d(50).
            ispuf=waspuf
         else
            call nlaw_salt(d,lawyr,sales)
+        endif
+c Law79 drops voluntary items when both regular taxes are zero.
+c If either deduction can bring minimum tax, price Schedule A
+c in full. Tcalc compares both federal and Maine liabilities.
+c As in metax, use only the payments the filer supplied.
+        if(i.eq.1.and.abs(d(6)).eq.20d0.and.
+     &     (d(4).eq.-1d0.or.(int(extnd(51)).eq.3.and.
+     &      d(4).ge.0d0)).and.lawyr.ge.1977.and.lawyr.le.1982
+     &     .and.lawst.ge.1977.and.lawst.le.1986) then
+c A small step keeps the base return's treatment of state tax
+c and the zero bracket, as for elect0 in metax.
+           price=mebase
+           if(fdiff.eq.0d0.or.abs(fdiff).gt.2d0) then
+              price=.false.
+              if(c(7).gt.0d0.and.c(26).eq.0d0.and.
+     &           (d(4).eq.-1d0.or.xfull.gt.xneed).and.
+     &           c(29).eq.0d0.and.wcent(c(30),d).gt.
+     &           wcent(c(3),d)+1d-6) price=c(63)+c(70).gt.0d0
+     &           .or.mepref(d,c,lawyr,int(extnd(49)),1d0)
+              if(fdiff.eq.0d0) mebase=price
+           endif
+           if(price) then
+              melect=3
+              call nlaw_salt(d,lawyr,sales)
+           endif
         endif
         if(i.gt.1.and.d(105).gt.0.and.d(6).eq.21.and.
      &     lawst.ge.2007.and.lawst.le.2009) c(208)=sales
@@ -179,6 +207,10 @@ c Do not assume the new Maine minimum was paid in the year.
              if(c(208).gt.d(50)) then
                 d(50)=c(208)
              else
+                c(208)=0d0
+             endif
+             if(melect.eq.3) then
+                d(50)=0d0
                 c(208)=0d0
              endif
              sales=c(208)

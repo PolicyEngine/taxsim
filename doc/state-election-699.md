@@ -28,7 +28,9 @@ The comparison continues in projected years after 2025.
   deductions”: 10% of income up to $1,000, or $500 on a married
   individual's separate return. For 1987–97 TAXSIM works out the standard
   deduction, items of any amount and the low income table, and takes the
-  lowest tax, whatever the federal return took. A couple may take two
+  lowest tax, whatever the federal return took. A couple with pensions over
+  $6,000 keeps an older calculation if both spouses or neither are 55 or
+  older, because the input doesn't say who gets the pension. A couple may take two
   columns, with up to $500 of standard deduction in each. As from 1998, each
   spouse is taxed on their own wages and business income, and a pension goes
   to the spouse who is 55 or older, or half to each if both or neither are.

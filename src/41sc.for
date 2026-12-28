@@ -624,6 +624,7 @@ c xmp and earmax need updating for 2024
      & xmp(2022:last)                                                         
       double precision irales,keoles                                            
       logical roundsc
+      common/scgapc/scgap
       integer sep                               
       namelist/sc41/agi,pension,pent,pens,pendedt,pendeds,
      & pended,stdobbb,add,subtr,dedgan,exemp,age65x,ssben,
@@ -713,19 +714,29 @@ c refund in federal income. Option 49 can leave it out of c(29).
       if(int(extnd(49)).eq.22) refund=0d0
       subtr=dedgan+exemp+child6x+age65x+pended+ssben+refund
       taxinc=max(0.0d0,c(29)+add-subtr)
-c Whole dollars on the form. By default keep parts of a cent, as
-c through 2021: rounding would spoil the marginal rates.
-      roundsc=tx.gt.0d0.or.
+c Whole dollars on the form (SC1040 booklet, "Rounding"). By default
+c keep parts of a cent, as through 2021: rounding would spoil the
+c marginal rates. With option 88 only a Schedule A trial below the
+c standard deduction stays smooth. A step there can cycle with the
+c deduction for the state tax. 2025 has its own floor (stdobbb).
+c scgap is what whole dollars would add to that trial: tcalc.for
+c counts it when it compares the two.
+      scgap=0d0
+      roundsc=int(extnd(88)).le.0.or.c(26).eq.0d0.or.tx.gt.0d0.or.
+     &        c(24).ge.c(177).or.i49.eq.50.or.
+     &        int(extnd(51)).eq.2.or.
      &        (law.eq.2025.and.int(d(101)).ge.2025.and.
-     &         int(extnd(88)).gt.0.and.c(26).gt.0d0.and.
-     &         sep.eq.1.and.wcent(c(24),d).lt.c(177)).or.
-     &        (c(26).eq.0d0.and.dedgan.gt.0d0)
-      if(int(extnd(88)).le.0) roundsc=.true.
+     &         sep.eq.1.and.wcent(c(24),d).lt.c(177))
       if(roundsc) then
          taxinc=max(0d0,taxinc-scown(d,c,law))
          if(int(extnd(88)).gt.0) taxinc=wdollar(taxinc,d)
       endif
       call sclook(tab22(1,1,law),taxinc,d,statax,rt)
+      if(.not.roundsc) then
+         whole=wdollar(max(0d0,taxinc-scown(d,c,law)),d)
+         call sclook(tab22(1,1,law),whole,d,printed,unused)
+         scgap=printed-statax
+      endif
 c Nudge only half-cent ties to avoid changing the federal trial.
       if(roundsc) then
          half=(aint(statax*100d0)+.5d0)/100d0
@@ -764,6 +775,9 @@ c 2018+ new SC EITC non-refundable
       earncr = eicr(law)*c(59)                           
 
 c Total non-refundable credits                             
+      scfull=earncr+chcr+twocrd
+      if(scgap.ne.0d0) scgap=max(0d0,statax+scgap-scfull)
+     &     -max(0d0,statax-scfull)
       earncr=min(statax,earncr)
       chcr=min(statax,chcr)
 

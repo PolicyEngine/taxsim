@@ -634,7 +634,7 @@ c no source for 2024 stdm,pex just guessed
      &rcred,refcr,taxinh,taxinw,stath,statw
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
-      dimension d(255),c(255)                                           
+      dimension d(255),c(255),own(255)
       dimension tab92(2,5),tab(2,4),tab95(2,4),tab08(2,8)
      &,tab12(2,8),tab9507(2,4)
      &,tbase8(2,8),tbas12(2,8),tb92(2,5)                                        
@@ -808,10 +808,11 @@ c Half of the preferences of IRC 57 above $10,000 a person. They
 c include the untaxed part of a long-term gain (57(a)(9)(A), 92
 c Stat. 2868). Only the 1979-82 federal calculation leaves it out
 c of c(36). In 1982 there is no Form 4625, so add up its parts.
+c The federal return's year counts here, not iexyr.
       if(law.le.1986) then
          prefs=c(36)
-         if(in(iexyr,1979,1982)) then
-            if(iexyr.eq.1982) then
+         if(in(int(d(101)),1979,1982)) then
+            if(int(d(101)).eq.1982) then
                prefs=c(35)
                if(int(extnd(49)).ne.81) prefs=prefs+max(0d0,d(81))
             endif
@@ -838,11 +839,12 @@ c benefits included in FAGI, after the 2020 federal exclusion.
          if(fagimd(d,c,law).le.uilim) then
             uided=max(0d0,c(78))
             agi=agi-uided
-c splitagi allocates gross UI, including federally excluded UI.
-c Remove it from both spouses before the two-income subtraction.
-            suiex=d(82)/2d0
-            if(uisplit) suiex=d(180)
-            puiex=d(82)-suiex
+c Remove each spouse's part from the two-income subtraction: gross
+c pay, or before 1987 what federal income has of it, as in mdtwo.
+            call uiowned(d,c,own)
+            suiex=own(82)/2d0
+            if(uisplit) suiex=own(180)
+            puiex=own(82)-suiex
          endif
       endif
 

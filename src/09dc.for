@@ -816,7 +816,8 @@ c D.C. has announced the limits for 2026.
          prior=taxinc-divoff.le.elc(2)+childtol(d,c,law,.false.,
      &      deduc+added)
          if(int(d(3)).eq.2) prior=taxinc.lt.elc(2)
-         if(oldyear.or.int(d(3)).eq.2) then
+c For 2026 go on: the separate limit has to hold without the loss.
+         if(lawf.ne.2026) then
             dcelc=prior
             return
          endif
@@ -884,7 +885,10 @@ c D.C. adds the loss back. Round this line on its own.
      &   agi-wdollar(added,d)-wdollar(own,d).le.low+1d-6
 c The input does not say whether the business files a D-30.
 c Preserve a credit allowed by the earlier test in that case.
-      dcelc=dcelc.or.prior
+c The earlier test helps only a family that is within the limit
+c without the loss that D.C. adds back.
+      dcelc=dcelc.or.(prior.and.
+     &   agi-wdollar(added,d)-wdollar(own,d).le.low+1d-6)
       end
 
 c DC Law 19-21 sec. 8012, effective 2011. D-40 Calculation F

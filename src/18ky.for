@@ -297,6 +297,10 @@ c ky agi becomes more like fed agi in 1990
 c self-employed health ins deduction is an addition to federal agi              
       addit=d(124)                                                           
       subtra=d(22)                                                           
+c Before 1977 federal AGI leaves deductible alimony on Schedule A.
+c The 1987-89 replay already deducts it in AGI.
+      if(law.ge.1990.and.iyr.lt.1977.and.i49.ne.62)
+     &   subtra=subtra+d(62)
 c KRS 141.010(10), Schedule M line 14 (2017). Deduct post-tax
 c premiums even on standard returns. HB 487 repealed this and
 c the Schedule A medical deduction in 2018.

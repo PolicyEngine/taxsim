@@ -1,0 +1,12 @@
+taxsimid,year,state,mstat,page,sage,pwages,swages,psemp,ltcg,idtl
+# Through 1981 the standard deduction is 10% of income, at most 1000, on joint returns too (Act 1965-748).
+# 1: 31505.38 - 1000 - 3000 - 5998.79 = 21506.59: 165 + 5% x 16506.59 = 990.33.
+1,1981,1,2,40,40,0,10000,21505.38,0,2
+2,1981,1,2,40,40,0,10000,20000,0,2
+# 3: a gain of 500 counts whole: 38456.99 of income, tax 1214.53.
+3,1981,1,2,40,40,0,10000,27956.99,500,2
+# 4-5: wages only, 1977 and 1981. 6: 1982 allows 2000 each. 7: income of 8000: 10% is 800.
+4,1977,1,2,40,40,30000,0,0,0,2
+5,1981,1,2,40,40,30000,0,0,0,2
+6,1982,1,2,40,40,30000,0,0,0,2
+7,1981,1,2,40,40,8000,0,0,0,2

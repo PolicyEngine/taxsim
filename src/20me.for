@@ -343,7 +343,17 @@ c  Energy System Credit
       encred=0.                                                                 
       if(law.ge.1979.and.law.le.1988)encred=min(d(38)*1.3,100.0d0)           
 c Child Care Credit (up to $500 refundable)                                     
-      if(law.eq.2021) then
+c Section 5218 uses care allowed on this federal trial. Option
+c 79 shifts the Maine schedule only. In law79 c(53) is tentative.
+      if(in(int(d(101)),1977,1983)) then
+c Form 1040 through 1983 puts the general credit (1977-78),
+c Schedule R and political gifts first.
+         room=c(52)-c(51)-c(240)-c(57)
+         chcr=child(law)*min(c(53),max(0d0,room))
+      elseif(in(int(d(101)),1984,1986)) then
+c Care comes first, so law79's limit to tax is enough.
+         chcr=child(law)*c(176)
+      elseif(law.eq.2021) then
          chcr=child(law)*c(176)
 c         chcr=child(law)*c(81)
       else
@@ -650,10 +660,56 @@ c The state year, including option 79, determines eligibility.
      &         .and.d(9).gt.0d0.and.d(101).ge.1987d0
       end
 
+c Could itemizing raise the federal minimum tax of 1977-82? Interest,
+c gifts and other items above 60 percent of income were a preference.
+c Law79's gain deduction, c(7), already nets short losses, uses
+c the year's exclusion and respects option 49. Test the entire
+c preference in cents, including any marginal step in gains.
+      logical function mepref(d,c,iyear,iomit,flate)
+      implicit double precision(a-h,o-z)
+      double precision items
+      dimension d(255),c(255)
+      common/mtrstep/fdiff,mtr
+      mepref=.false.
+      if(iyear.gt.1982) return
+c As for the zero bracket test, use items before the imputed
+c state payment. Otherwise denying the election can itself
+c create a deduction that brings AMTI back under the limit.
+      sched=c(30)
+      if(iomit.ne.50) sched=sched-d(50)
+      free=1d4/flate
+      if(d(2).eq.3d0.or.d(2).eq.6d0) free=free/2
+      if(iyear.le.1978) then
+c Form 4625 line 1(a) caps eligible items at AGI. Slot 81
+c supplies a total instead. Leave out a probe of that total.
+         prefs=d(81)
+         if(mtr.eq.81) prefs=prefs-fdiff/flate
+         if(prefs.le.1d-6) then
+            items=sched-c(20)
+            if(iomit.ne.61) items=items-max(0d0,d(61)-100d0/flate)
+            prefs=c(7)+max(0d0,min(items,c(2))-.6d0*max(0d0,c(2)))
+         endif
+      else
+c Form 6251 lines 4a-b. Exclude taxes, medical and casualty
+c expenses from both items and AGI. CSV otheritem counts as
+c excluded, as in law79. Other preferences have a separate tax.
+         items=c(31)+c(21)+c(22)
+         if(iomit.ne.53) items=items+d(53)
+         if(iomit.ne.63) items=items+d(63)
+         reduced=max(0d0,c(2)-(sched-items))
+         extra=max(0d0,items-.6d0*reduced)
+         prefs=c(2)-sched-c(83)+c(7)+extra
+         free=2*free
+      endif
+      mepref=wcent(prefs,d).gt.free+1d-6.or.d(164).gt.0d0
+      end
+
       subroutine metax(d,c,statax,law,flate)
       implicit double precision(a-h,o-z)
       dimension d(255),c(255)
       double precision metrade,eblf
+      common/calc/state(25)
+      double precision saved(25)
       common/xcom/x(55)
       integer, parameter :: direct(*)=(/11,14,19,20,22,23,24,
      &                                  72,224/)
@@ -661,6 +717,11 @@ c The state year, including option 79, determines eligibility.
       integer, parameter :: gains(*)=(/68,70/)
       integer, parameter :: sched(*)=(/74,75,76,77,78/)
       logical capped,replaceE,isexe,agevars,depvars,ispuf,meschedr,in
+      logical mepref,over,back
+      logical, save :: elect0(2)=.false.
+      double precision, save :: saving(2)=0d0
+      dimension dcopy(255),ccopy(255)
+      common/mtrstep/fdiff,mtr
       common/comexe/isexe,agevars,depvars,ispuf
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
@@ -813,7 +874,62 @@ c Count restored inputs only if they enter those adjustments.
       endif
       stol=64d0*epsilon(1d0)*scale
       if(law.le.2021) then
+c Former IRC 63(g), Maine section 5125. Law79 clears a
+c voluntary election when neither choice leaves taxable income.
+c Slot 30 still holds Schedule A. Restore it only on Maine's
+c copy, never on a standard trial or a nonitemizer gift return.
+c Through 1982 much of the itemized amount was a tax preference.
+c If it could raise the federal minimum tax, nobody would itemize.
+c Schedule A must be over the zero bracket amount, in cents, without
+c state tax: the input doesn't have the tax paid in the year. Where
+c the return itself itemizes only by this rule, elect0, the marginal
+c pass keeps that. Any other return chooses again after the step.
+         k=1
+         if(d(4).eq.-1d0) k=2
+         paid=d(50)
+         if(iomit.eq.50) paid=0d0
+         over=wcent(c(30)-paid,d).gt.wcent(c(3),d)+1d-6
+         back=.false.
+         if(fdiff.eq.0d0) then
+            elect0(k)=.false.
+            saving(k)=0d0
+         elseif(elect0(k)) then
+            over=.true.
+c From 1982 this pass can lose the gifts, c(231), if the federal
+c return falls back to the standard deduction. Put them back.
+c They are out only if all of Schedule A is within the zero bracket
+c amount and a nonitemizer's own gifts.
+            back=c(26).eq.0d0.and.c(231).gt.0d0.and.
+     &         c(30)+c(231).le.c(3)+c(23)+1d-6
+            if(back) c(30)=c(30)+c(231)
+         endif
+         if(law.le.1986.and.in(iyear,1977,1986).and.
+     &      ((fdiff.ne.0d0.and.elect0(k).and.mtr.ne.70).or.
+     &       .not.mepref(d,c,iyear,iomit,flate)).and.
+     &      d(4).ne.-2d0.and.c(26).eq.0d0.and.c(29).eq.0d0
+     &      .and.(back.or.c(23).eq.0d0).and.over) then
+            if(fdiff.eq.0d0) then
+               saved=state
+               dcopy=d
+               ccopy=c
+               call metax77(dcopy,ccopy,saving(k),law,beforeSS,basetol,
+     &                      stol,tis)
+               state=saved
+               elect0(k)=.true.
+            endif
+            c(26)=1d0
+            c(24)=c(30)
+            call metax77(d,c,statax,law,beforeSS,basetol,stol,tis)
+            if(fdiff.eq.0d0) saving(k)=saving(k)-statax
+            return
+         endif
          call metax77(d,c,statax,law,beforeSS,basetol,stol,tis)
+c A large step in gains can bring the federal minimum tax, and which
+c deduction is cheaper then isn't worked out here. The rate is then
+c the one of the standard deduction at both ends, so take off what
+c itemizing saves the return itself.
+         if(fdiff.ne.0d0.and.mtr.eq.70.and.c(26).eq.0d0)
+     &      statax=statax-saving(k)
       else
          call metax22(d,c,statax,law,beforeSS,basetol,stol,tis)
       endif

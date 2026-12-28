@@ -1251,10 +1251,12 @@ def check_actc_payroll(exe):
 
     # Below $125,000 each extra dollar moves $1 of SE into Part II.
     # At the threshold the full wage surtax applies instead.
-    header = "taxsimid,year,state,mstat,page,pwages,psemp,nonprop,depx,dep17,idtl\n"
+    # Option 49 at 11 leaves wages out of the earnings alternative only.
+    header = ("taxsimid,year,state,mstat,page,pwages,psemp,nonprop,depx,dep17,"
+              "idtl,opt1,opt1v\n")
     for year in (2023, 2024, 2025):
         for wages, rate in ((124999, -8.10), (125000, -8.55)):
-            check(header + f"-1.5,{year},0,6,40,{wages},20000,-145000,8,8,5\n",
+            check(header + f"-1.5,{year},0,6,40,{wages},20000,-20000,8,8,5,49,11\n",
                   rate, rate)
 
 
@@ -1263,7 +1265,7 @@ def check_additional_medicare(exe):
     caps = (113700, 117000, 118500, 118500, 127200, 128400, 132900,
             137700, 142800, 147000, 160200, 168600, 176100)
     lines = ["taxsimid,year,state,mstat,page,sage,pwages,swages,psemp,nonprop,"
-             "depx,dep17,dep13,dep18,dep6,mortgage,idtl"]
+             "depx,dep17,dep13,dep18,dep6,mortgage,idtl,opt1,opt1v"]
     expected = {}
     for year, cap in enumerate(caps, 2013):
         for status, threshold in ((6, 125000), (1, 200000), (2, 250000)):
@@ -1281,17 +1283,20 @@ def check_additional_medicare(exe):
                 pay = f"{status},40,{spouse},{wage - swage},{swage},{profit}"
                 oasdi = .062 * (min(cap, wage - swage + se) + swage)
                 payroll = oasdi + .0145 * (wage + se) + wage_tax
-                # Offset earnings and allow enough children for the payroll
-                # alternative to bind. The 2021 credit was fully refundable.
+                # Leave wages, or profit without wages, out of the earnings
+                # alternative (option 49) and allow enough children for the
+                # payroll alternative to bind. The 2021 credit was fully
+                # refundable.
                 tid = len(lines)
-                lines.append(f"{tid},{year},0,{pay},{-wage - profit},15,15,15,15,0,0,2")
+                left, item = (-profit, 11) if wage else (0, 17)
+                lines.append(f"{tid},{year},0,{pay},{left},15,15,15,15,0,0,2,49,{item}")
                 refund = 45000 if year == 2021 else payroll + se_tax / 2
                 expected[tid] = dict(addmed=wage_tax + se_tax, actc=refund)
 
                 # MO-A Part 2 lines 6-7 include both surtaxes in full. Keep AGI
                 # at or below the Pease threshold with federal feedback enabled.
                 tid = len(lines)
-                lines.append(f"{tid},{year},26,{pay},0,0,0,0,0,0,30000,2")
+                lines.append(f"{tid},{year},26,{pay},0,0,0,0,0,0,30000,2,0,0")
                 expected[tid] = dict(addmed=wage_tax + se_tax, v35=30000 + payroll + se_tax)
 
     for (pos, _), row in run_csv(exe, "\n".join(lines) + "\n").items():

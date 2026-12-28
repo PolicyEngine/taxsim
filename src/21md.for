@@ -764,7 +764,9 @@ c Option 49 can already have excluded the dividend federally.
       endif
       agi  = fagi-d(22)
       chexp=mdcare(c(204),nfedcare(d),law,sep)
-      agi=max(0.d0,agi-chexp)
+      agi=agi-chexp
+c Before 1987 a loss first meets the additions below.
+      if(law.ge.1987) agi=max(0d0,agi)
 
 c Pension exclusion -- does not include IRA as d(20) for the base            
       penmax = max(0.0d0,pex(law)*d(9)-d(91))                             
@@ -788,7 +790,8 @@ c A downward pension rate step can take either share below zero.
       subt=twn(pex(law)-ssit,0d0,max(0d0,pent))
       subs=twn(pex(law)-ssis,0d0,max(0d0,pens))
       penexc=subt+subs
-      agi = max(0.d0,agi-penexc)
+      agi=agi-penexc
+      if(law.ge.1987) agi=max(0d0,agi)
 c Taxable Social Security                                                       
       if(law.ge.1985)agi = agi-c(79)
 c The exclusion to add back is the federal year's. With option 49 at
@@ -801,7 +804,10 @@ c Article 81 sec. 280B counts people, not personal exemptions.
       if(law.le.1986.and.d(105).gt.0d0) people=1d0
       if(law.le.1986) agi=agi+.5d0*max(c(36)-10000d0*people,0d0)
      &                         +divexc(d,c,iexyr)
-      if(law.eq.1980)agi = agi-twn(d(14),0.0d0,200.*d(7))                 
+c A claimed filer has no exemption, d(7), but is one person too.
+c With option 49 at 14 the interest isn't in federal income.
+      if(law.eq.1980.and.int(extnd(49)).ne.14)
+     &   agi=agi-twn(d(14),0d0,200*max(1d0,d(7)))
       if(law.ge.1980.and.law.le.1986)agi=agi-min(c(25),50*d(7))         
 
 c RELIEF Act (2021 Ch. 39). Assume qualifying UI. Subtract only
@@ -843,6 +849,7 @@ c 1993 ch. 256 substitutes each spouse's modified Maryland AGI.
         agi = max(0.0d0,agi-twoear)
       endif
       if(law.ge.1984) agi = agi-xjobs(d,law)
+      if(law.le.1986) agi=max(0d0,agi)
 c 1985 is correct; not 1984:controller ask some to withhold until law           
 c          is passed on ssagi & whether or not taxable                          
 c Capital gains, 1987-91. Tax-General 10-207(i) subtracts a share of
@@ -989,11 +996,14 @@ c fit within the zero bracket and nonitemizer gift allowance.
      &   gift=c(231)
       other=other+gift
       over=mditem(d,other,c(3),c(2)-c(30)-gift-c(83))
+c A claimed filer who earns less than the zero bracket amount must
+c itemize federally, but can't deduct more than the own items here.
 c State tax alone can put the federal deduction over the limit.
 c Switching federal elections must not turn that tax into items.
       if(in(law,1977,1986).and.in(int(d(101)),1977,1986)
      &   .and.(c(26).eq.0d0.or.(c(30).gt.c(3).and.other.lt.c(3)
-     &   .and.int(extnd(49)).ne.50))) then
+     &   .and.int(extnd(49)).ne.50)
+     &   .or.(d(105).gt.0d0.and.other.le.c(3)))) then
          ruled=over.and.c(29).eq.0d0.and..not.norule
      &      .and.d(4).ne.-2d0.and.int(extnd(49)).ne.50
      &      .and.(d(105).eq.0d0.or.d(101).ge.1982d0)

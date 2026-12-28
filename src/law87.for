@@ -1626,8 +1626,8 @@ c Section 32(c)(2). Save earnings before eligibility in c(255).
       if(lawyr.ge.1990) eicinc = max(0.0d0,d(11)+d17-seded)
 c Iowa 2009 uses the old qualifying-child test. Compute c(247)
 c first so the ordinary call sets the federal rate outputs.
-      lawst=lawyr+int(extnd(79))
-      if(int(extnd(21)).gt.1) lawst=int(extnd(21))
+      call stateyears(lawyr+int(extnd(79)),int(extnd(21)),
+     &                istlaw,lawst)
       nfedeic=int(d(225))
 c Before 1991 IRC 32(c) used the dependency exemption. With
 c no relationship field, infer a child through age 24 only

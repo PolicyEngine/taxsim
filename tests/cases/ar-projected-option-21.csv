@@ -1,0 +1,6 @@
+taxsimid,year,state,mstat,page,sage,pwages,pensions,charcash,idtl,opt1,opt1v,opt2,opt2v
+# Arkansas law of 2028 with prices of 2020: the option doesn't bring back the choice that Arkansas filers had through 2020.
+# 1-2: the federal standard deduction holds, so a gift below it changes nothing. 3: without option 21.
+1,2025,4,1,40,0,97000,24000,1000,2,79,3,21,2020
+2,2025,4,1,40,0,97000,24000,0,2,79,3,21,2020
+3,2025,4,1,40,0,97000,24000,1000,2,79,3,0,0

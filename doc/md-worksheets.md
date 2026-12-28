@@ -134,7 +134,7 @@ Count $2,000 steps above $30,000 or $3,000 steps above $50,000 on joint returns.
 
 [Form 502B](https://www.marylandcomptroller.gov/content/dam/mdcomp/tax/forms/2024/502B.pdf) counts an extra exemption for each dependent aged at least 65. [§10-211(b)(2) and (c)](https://mgaleg.maryland.gov/2025RS/Statute_Web/gtg/gtg.pdf#page=287) applies the same income limits to both exemptions. The 2022–25 routine checks up to ten ages, limited to the number of dependents reported. In IDs 201 and 202, $35,000 less $2,700 and six $3,200 exemptions leaves $13,100 taxable. The $500 poverty credit reduces $569.75 to $69.75 in either order.
 
-A filer claimed by someone else (`mstat=8`) has zero personal exemptions but uses the single standard deduction. The base revision already applied this rule in 2007–09 and from 2017. The correction also covers 1977–2006 and 2010–16. For other filers the existing 1989 calculation still uses the earlier minimum and age and blindness rules. This change is confined to dependent filers.
+A filer claimed by someone else (`mstat=8`) has zero personal exemptions but uses the single standard deduction. The base revision already applied this rule in 2007–09 and from 2017. The correction also covers 1977–2006 and 2010–16. From 1989 other filers have the same minimum, and $1,000 of exemption for age 65 or blindness instead of the $800 added to the deduction.
 
 | Tax years | Dependent filer’s basic standard deduction | Authority |
 |---|---|---|

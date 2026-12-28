@@ -1,0 +1,6 @@
+taxsimid,year,state,mstat,page,sage,depx,age1,age2,age3,age4,pwages,rentpaid,proptax,childcare,mtr,idtl,opt1,opt1v
+# The rebate of 2021 gives back line 50 of the 2020 return, up to 500. Worksheet H of 2020 compares the deduction with the 50 credit
+# before the care credit.
+# 1. 2020: 653.75 - 25% x 1020 = 398.75 with the 50 credit. The deduction would leave 261.25, all of it given back too.
+1,2021,31,1,40,0,2,5,8,0,0,44500,0,1000,6000,85,2,0,0
+2,2021,31,3,40,0,4,13,1,5,17,47809,11000,0,12000,85,2,88,1

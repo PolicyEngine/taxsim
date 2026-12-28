@@ -30,6 +30,21 @@ c toward the cent selected by the form, after all calculations.
       end
       end
 
+c P.L. 2011, c.60, Schedule NJ-BUS-2. Regular income minus
+c nonnegative net income equals the lesser of the profits and the
+c losses of all categories. otherprop can be rent, a category, or
+c income that isn't business income, and the input doesn't say. A
+c category can only raise the deduction, so without it the deduction
+c is never too large. No prior losses supplied.
+      double precision function busloss(law,biz,scorp)
+      implicit double precision(a-h,o-z)
+      busloss=0d0
+      if(law.lt.2012) return
+      profit=max(0d0,biz)+max(0d0,scorp)
+      deficit=max(0d0,-biz)+max(0d0,-scorp)
+      busloss=min(profit,deficit)*(min(5,law-2011)/10d0)
+      end
+
       logical function njsepnotax(law,agi)
       implicit double precision(a-h,o-z)
 c N.J.S.A. 54A:2-4(c). Separate limits apply through 1993,
@@ -343,7 +358,15 @@ c Itemized deductions
 
 c Taxable Income with no property tax deduction
 
-      taxic=agi-exemp-edical
+      abld=busloss(law,d17,scorp)
+c From 2026 the share falls above $500,000 of gross income (P.L.
+c 2026, c.22). Projected years keep the older result there.
+      njyear=int(d(101))+int(extnd(79))
+      if(njyear.gt.2025) then
+         if(int(extnd(21)).gt.1) njyear=int(extnd(21))
+         if(agip*xndxa(njyear)/xndxa(2025).gt.5d5) abld=0d0
+      endif
+      taxic=agi-exemp-edical-abld
       taxic=max(taxic,0d0)
       taxinc=taxic
 
@@ -363,6 +386,14 @@ c NJ-1040 line 29. The filing threshold includes its last cent.
          notax=form.le.thres
       endif
 
+c NJ-1040 line 63. TAXSIM cannot establish living apart.
+c d(3) also retains separate status for legacy input 66.
+      separate=sep.eq.2.or.d(3).eq.2d0
+c Whole dollars: round each category, then the share of the loss.
+      abldw=0d0
+      if(whole.and.abld.gt.0d0) abldw=wdollar(busloss(law,
+     &   wdollar(d17,d),wdollar(scorp,d)),d)
+
 c NJ-1040 Worksheets G and H. Owners and tenants compare the
 c tax saved by deducting home tax and 18% of rent with $50.
       ptax=d51+.18d0*d(160)
@@ -376,7 +407,9 @@ c disabled nonfilers. A deduction cannot reduce zero tax.
          pded=min(15000d0/sep,ptax)
          taxid=max(0d0,taxic-pded)
          call look(tab15(1,1,law,m),taxid,8,n,taxd,1d0,0d0,rtd,d)
-         if(taxc-taxd.ge.50d0/sep) then
+c The child and care credits follow taxable income. Compare what
+c is owed after them. A tie takes the deduction, as before.
+         if(taxc-taxd.ge.50d0/sep+njafter(taxic)-njafter(taxid)) then
             taxinc=taxid
             taxbc=taxd
             rt=rtd
@@ -385,27 +418,8 @@ c disabled nonfilers. A deduction cannot reduce zero tax.
          endif
       endif
 
-c NJ-1040 line 63. TAXSIM cannot establish living apart.
-c d(3) also retains separate status for legacy input 66.
-      separate=sep.eq.2.or.d(3).eq.2d0
-c Taxable income, line 42, to look up in the credits' bands
-      y=taxinc
-      if(whole) y=form-wdollar(exemp+edical,d)-wdollar(taxic-taxinc,d)
-      chcr=0d0
-      if(.not.separate) then
-         band=bandtop(taxinc,y,
-     &      chcr21(1,5),.01d0,d)
-         chcr=c(53)*tablki(chcr21,6,band,d)
-      endif
-
-c Child tax credit
-      if(law.ge.2022.and.sep.eq.1) then
-         band=bandtop(taxinc,y,
-     &      child22(1,5,law),.01d0,d)
-         ctc=depage5(d)*tablki(child22(1,1,law),6,band,d)
-      else
-         ctc=0
-      endif
+c Child and dependent care credit, chcr, and child tax credit, ctc
+      both=njafter(taxinc)
 
 c NJEITC including P.L. 2021, c.130.
       earncr=0d0
@@ -424,4 +438,26 @@ c NJEITC including P.L. 2021, c.130.
          write(*,nj31)
       endif
       return
+
+      contains
+
+c The child tax credit and the care credit at taxable income t.
+      double precision function njafter(t)
+      double precision, intent(in) :: t
+c Taxable income, line 42, to look up in the credits' bands
+      y=t
+      if(whole) y=form-wdollar(exemp+edical,d)-abldw
+     &                 -wdollar(taxic-t,d)
+      chcr=0d0
+      if(.not.separate) then
+         band=bandtop(t,y,chcr21(1,5),.01d0,d)
+         chcr=c(53)*tablki(chcr21,6,band,d)
+      endif
+      ctc=0d0
+      if(law.ge.2022.and.sep.eq.1) then
+         band=bandtop(t,y,child22(1,5,law),.01d0,d)
+         ctc=depage5(d)*tablki(child22(1,1,law),6,band,d)
+      endif
+      njafter=chcr+ctc
+      end function njafter
       end

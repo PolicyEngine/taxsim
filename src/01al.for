@@ -82,33 +82,40 @@ c Form 40 allows cash gifts only on Schedule A.
 
 c Form 40 Part II omits SE tax. Schedule A line 6 takes it below
 c AGI. Reverse the federal deduction using the year before option 79.
+c Federal returns before 1990 have no such deduction (IRC 164(f)).
       if(in(int(d(101)),2011,2012)) then
          agi=agi+c(214)
-      else
+      else if(int(d(101)).ge.1990) then
          agi=agi+.5d0*(c(175)+d(44))
       endif
 
-c The Capital Gains are treated similar to Federal Taxes,                       
-c except that all gains are taxable and all losses are deductible in the year in
-      if(c(6).lt.0) agi = agi + c(5) - c(6)
+c Capital gains are treated as on the federal return, except that all
+c gains are taxable and all losses are deductible in their year.
+c Rule 810-3-8-.01: "The entire amount of gain or loss" counts, before
+c and after 1985. Federal returns through 1986 left part of a long-
+c term gain out.
+      if(c(6).lt.0.or.int(d(101)).le.1986) agi = agi + c(5) - c(6)
       if(law.le.1981) then                                                      
 c Before 1982 Alabama excluded receipts and disallowed payments.
         agi=agi-d(23)
         if(int(extnd(49)).ne.62) agi=agi+d(62)
         agi=agi+c(12)+c(14)                                           
       endif 
-      if(law.ge.1982.and.law.le.1986) agi=agi+c(32)                        
+c The federal deduction for two earners. Option 79 can part the
+c federal year from the state's.
+      if(in(int(d(101)),1982,1986)) agi=agi+c(32)
 c All social security income is exempt from state taxes                         
       if(law.ge.1984) agi=agi-c(79)                                         
       if(law.ge.1987) agi=agi-d(26)
 
 c Standard Deduction
       if(law.le.2006) then
-c Only joint returns double the cap. A dependent files single.
-c Ala. Act 1965-748 and Rule 810-3-15-.19(1) (1982-2006).
+c Only joint returns double the cap, and only from 1982. Act 1965-748
+c allowed $1,000 on every return. A dependent files single. Rule 810-3-15-.19(1) (1982-2006).
 c https://file.admincode.legislature.state.al.us/JCARR/JCARR-JUN-22/
 c REV%20810-3-15-.19.pdf#page=3
-         cap=std77(law,2)*max(1d0,d(7))
+         cap=std77(law,2)
+         if(law.ge.1982) cap=cap*max(1d0,d(7))
          stded=twn(std77(law,1)*agi,0d0,cap)
       else
          j=ifile(mst)
@@ -185,14 +192,12 @@ c for 2012 or earlier. The 0.9% began in 2013, so none is in it.
          if(law.eq.2013) paytax=paytax
      &      -max(0d0,c(180)-addmedtax(d,wage1+wage2))
       endif
-      if(law.le.1982) then
-        xitded = d(56)+alint+c(23)+d(61)
-     &  +max(0.0d0,d(63)-.02*ag)+d(66)
-      else
+c In federal 1982-86 c(23) can be just the nonitemizer amount.
+c Use the household's gifts on every trial, even with option 79.
 c Rule 810-3-15-.17 uses Alabama AGI for each federal limit.
 c divexc restores d(12) even when option 49 omitted it federally.
-        gift=c(23)
-        if(law.ge.2013.and.law.le.2025) then
+      gift=c(23)
+      if(in(int(d(101)),1982,1986).or.in(law,2013,2025)) then
            giftagi=ag
            if(d(12).ne.0d0) giftagi=max(0d0,agi-.001d0)
            call stategifts(d,cash,asset)
@@ -206,15 +211,14 @@ c Cash up to 50% through 2017, gifts and property 30% within it.
               call giftlimit(giftagi,cash,asset,pc1,pc2)
            endif
            gift=cash+asset
-        endif
+      endif
+      if(law.le.1982) then
+        xitded = d(56)+alint+gift+d(61)
+     &  +max(0.0d0,d(63)-.02*ag)+d(66)
+      else
         xitded = d(56)+alint+gift+max(0.0d0,d(61)-.1*ag)
      &  +max(0.0d0,d(63)-.02*ag)+d(66)
       endif
-c In 1982-86 law79 replaces c(23) with the nonitemizer allowance.
-c For 2013-25 gift already holds the whole gift.
-      if(d(254).eq.1.and.in(int(d(101)),1982,1986).and.
-     &   .not.in(law,2013,2025))
-     &   xitded=xitded+giftded(d,c)-c(23)
       if(law.le.1991) then
          xitded=xitded+max(0.0d0,max(0.0d0,d(48)-.01*ag)+
      &       d(49)+min(150.0d0,d(47))-.03*ag)
@@ -230,7 +234,14 @@ c tax is separate and state income tax uses none of the cap.
       else if(law.ge.1982) then
          xitded=xitded+d(51)+d(54)+paytax
       else
-         xitded=xitded-max(0.0d0,c(23)-ag*.15)
+c Act 1979-618 raised the limit from 15 to 20 percent.
+c Replace the gift counted above.
+         if(law.ge.1979) then
+            call stategifts(d,cash,asset)
+            xitded=xitded-gift+min(cash+asset,.20d0*ag)
+         else
+            xitded=xitded-max(0d0,gift-.15d0*ag)
+         endif
       endif 
 c   accounts for deduction of fed inc tax                                       
 c   tax based on withholding; don't count for credits                           

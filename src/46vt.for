@@ -78,7 +78,7 @@ c 2024 estimates for ntab, erate, tab23[sjh], ssbx.
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       data aif18/1.0d0,1.024d0,1.043d0,1.058d0,1.0906/                                
 c erate from "earned income tax credit" on schedult in-112
-      data erate/.23d0,5*.28d0,6*.25d0,18*.32d0,4*.36d0,3*.38d0,
+      data erate/.23d0,.25d0,4*.28d0,6*.25d0,18*.32d0,4*.36d0,3*.38d0,
      3 las*.38d0/                        
       data aif10/1.0d0,1.015d0, 1.04d0, 1.066d0, 1.085d0, 1.1015d0,             
      &  1.107d0,1.115d0/                                                        
@@ -194,7 +194,7 @@ c rates:    3.55%,7%,8.25%,8.9%,9.4%
 c brackets:  0.,33950.,82250.,171550.,372950.                                   
       data rate/                                                                
      &   2*.25d0,3*.23d0,  .24d0, 2*.26d0, 2*.265d0, .258d0, .23d0,             
-     &   2*.25d0,3*.28d0,6*.25d0,   .24d0 /                                     
+     &   .25d0,4*.28d0,6*.25d0,   .24d0 /
       data ntab/ 8*7, 9, 5, 19*4,19*3,las*3/                                     
       data phone/72.d0,2*86.4d0,9*108.d0,4*126.d0,156.d0,4*162.d0,              
      &        5*156.d0,10*111.d0,las*111.d0/                                               

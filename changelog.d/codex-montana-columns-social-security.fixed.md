@@ -1,0 +1,1 @@
+Montana couples filing in two columns now calculate taxable Social Security separately even when ages leave ownership uncertain (1985–2020), which can raise or lower tax. Removing the joint-only two-earner deduction from both columns raises tax for some couples in 1982–86. Assigning each dependent exemption whole to minimize combined tax can raise or lower tax in 1977–2023.

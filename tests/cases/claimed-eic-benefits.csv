@@ -1,0 +1,14 @@
+taxsimid,year,state,mstat,page,depx,age1,age2,pwages,gssi,idtl,opt1,opt1v
+# Claimed filers with a child: taxable benefits at the gross income limit, and students before 2005.
+# 1-2: 699 + 66604.34/2 = 34001.17, so 4500 + .85 x 1.17 = 4500.9945 is taxable. Gross income 5199.9945 is under
+# 5200. Federal 34% x 699 = 237.66. California 28.9% x 699 = 202.01 and 1189 for the young child. 2: Maryland 45% x 237.66.
+1,2025,5,8,70,1,2,0,699,66604.34,2,0,0
+2,2025,21,8,70,1,2,0,699,66604.34,2,0,0
+# 3: A cent more of wages: 699.01 + 4501.003 = 5200.013. No credit.
+3,2025,5,8,70,1,2,0,699.01,66604.34,2,0,0
+# 4-5: 2004, aged 22: 4300 and 15% x (11025 - 10750) = 41.25. One child: 2604, and the child credit takes the tax of 107.50.
+4,2004,0,8,22,2,2,4,11025,0,2,0,0
+5,2004,0,8,22,1,2,0,9025,0,2,0,0
+# 6: From 24 on nobody can claim this filer above the limit, so the input contradicts itself: no credit. 7: 2005: no credit.
+6,2004,0,8,24,1,2,0,9025,0,2,0,0
+7,2005,0,8,22,1,2,0,9025,0,2,0,0

@@ -33,6 +33,8 @@ c
       common /alm/ almsp,almr1,almr2                                            
 c Real property taxes paid before the itemized inputs are cleared.
       common/data51/d51
+      common/saltsales/sadded
+      common/xcom/x(55)
       common/comexe/isexe,agevars,depvars,ispuf
       common /newshr/                                                           
      &tax,agi,zbr,divall,fullcg,  capgn,capded,schede,coeff,retlim,             
@@ -435,7 +437,7 @@ c Use the primary SE tax after Schedule SE applies its $400 floor.
       dagidw=dagidw+dagise
 c 2020 CARES has $10200 unemployment exemption for a taxpayer(and spouse) if mod
       if(lawyr.eq.2020.and.untax.gt.0.d0) then
-        call agiclean(d,lawyr,uioff,uiagi)
+        call agiclean(d,lawyr,uioff,uiagi,phss)
         call phasescale(d,lawyr,uioff,.false.,uiscale)
         uitol=64d0*epsilon(uiagi)*uiscale
 c Lines 5 and 6 of the 2020 exclusion worksheet subtract line 10c,
@@ -457,11 +459,11 @@ c Idaho uses Schedule A even on a federal standard return.
 c Remove the dividend marker before applying expense limits.
       schedagi=agi
       if(abs(d(6)).eq.13) then
-         if(idyears) call agiclean(d,lawyr,off,schedagi)
+         if(idyears) call agiclean(d,lawyr,off,schedagi,phss)
       endif
       agix=max(0d0,schedagi)
-      if(lawyr.ge.1991.or.int(extnd(88)).eq.1)
-     &   call phasebase(d,lawyr,phagi,agitol)
+c Schedule R needs both clean amounts from 1987 onward.
+      call phasebase(d,lawyr,phagi,agitol,phss)
 c Itemized Deductions                                                           
 c Charitable contributions                                                      
       pchar=0.                                                                  
@@ -577,6 +579,8 @@ c         sttax = min(saltlim/sepret,d(51)+d(50)+d(54))
          salt=sttax 
          stxlim= saltlim/sepret
          sttaxr=max(0.d0,sttax-stxlim)
+         sadded=0d0
+         if(d52.gt.d(50)) sadded=d52
          if(extnd(8).gt.0) then 
             saltcap=extnd( 8)
             saltpob=extnd( 9)
@@ -587,6 +591,8 @@ c         sttax = min(saltlim/sepret,d(51)+d(50)+d(54))
             stxlim=stxcap/sepret
          endif 
          if(extnd(8).eq.-1) stxlim=0
+c Sales tax that the limit leaves after the property taxes.
+         sadded=min(sadded,max(0d0,stxlim-d(51)-d(54)))
          sttax=min(stxlim,sttax)
          deduc1 = sttax+d(56)+char+busint+d(66)
       endif
@@ -688,6 +694,8 @@ c Form 2441 and the CTC/ODC worksheet use line 11 AGI, after line 10b.
          if(int(extnd(88)).eq.1)
      &      agitol=agitol+64d0*epsilon(phagi)*comadd(5)
       endif
+c Round the completed worksheet income only for printed steps.
+      if(lawyr.ge.1991.or.int(extnd(88)).eq.1) stepagi=stepcent(phagi)
       exemps = d(7)+d(8)                                                  
 c IRC 151(d)(2) denies only the filer's own exemption.
 c P.L. 108-311 sections 201 and 208 bar dependents from
@@ -780,7 +788,7 @@ c Both modes use the published 1997 worksheet thresholds.
                ratio=0d0
             elseif(pepsteps.or.amt0102.or.lawyr.eq.1997) then
 c Use clean AGI. Only option 88 rounds up started intervals.
-               ratio=min(1d0,.02d0*phaseunits(phagi,exmphl,
+               ratio=min(1d0,.02d0*phaseunits(stepagi,exmphl,
      &                                        2500d0/sepret,agitol))
             else
                ratio=min(1d0,.02*max(0d0,agi-exmphl)/(2500/sepret))
@@ -1544,8 +1552,9 @@ c Probe one cent locally, keeping the dollar for printed steps.
       endif
       chr = 0.                                                                  
       if(lawyr.eq.2021.or.int(extnd(88)).eq.1) then
-         chr=cdccrate(lawyr,phagi,agitol)
-         careup=careup*cdccrate(lawyr,phagi+carestep*dagidw,agitol)
+         chr=cdccrate(lawyr,stepagi,agitol)
+         upagi=stepcent(phagi+carestep*dagidw)
+         careup=careup*cdccrate(lawyr,upagi,agitol)
       else if(lawyr.lt.1998) then
 c Exclude the CSV dividend adjustment from the table comparison.
          careagi=agi-eicdiv()
@@ -1590,7 +1599,7 @@ c Account for both 2021 ramps and option 88 steps.
       if(careprobe) then
          carenow=chcrst
 c Leave out the dividend marker, as careup does.
-         if(lawyr.ge.2018) carenow=child*cdccrate(lawyr,phagi,agitol)
+         if(lawyr.ge.2018) carenow=child*cdccrate(lawyr,stepagi,agitol)
          rchild=100d0*max(0d0,1d0-extnd(57))*(carenow-careup)
      &          /carestep
          pchild=0d0
@@ -1607,9 +1616,9 @@ c applies even when only one spouse is 65 or older.
       if(d(9).gt.0.and.sepret.eq.1) then
        eldlim = 5000d0
        if(d(9).gt.1) eldlim = 7500d0
-       exagi = max(0d0,agi-7500d0)
-       if(mstat.eq.2) exagi = max(0d0,agi-10000d0)
-       elder = .15*max(0.0d0,eldlim-(.5*exagi+d(91)-ssagi))                  
+       exagi = max(0d0,phagi-7500d0)
+       if(mstat.eq.2) exagi = max(0d0,phagi-10000d0)
+       elder = .15*max(0.0d0,eldlim-(.5*exagi+d(91)-phss))
       endif                                                                     
 c    EARNED INCOME TAX CREDIT
 c Section 32(c)(2). Save earnings before eligibility in c(255).
@@ -1620,6 +1629,24 @@ c first so the ordinary call sets the federal rate outputs.
       call stateyears(lawyr+int(extnd(79)),int(extnd(21)),
      &                istlaw,lawst)
       nfedeic=int(d(225))
+c Before 1991 IRC 32(c) used the dependency exemption. With
+c no relationship field, infer a child through age 24 only
+c with a 15-year gap. Ignore the default spouse age of 40.
+c Leave shared counts and option 49 count probes alone.
+      if(in(lawyr,1987,1990).and.agevars) then
+         iomit=int(extnd(49))
+         if(nfedeic.eq.0.and.d(8).gt.0d0.and.iomit.ne.225
+     &      .and.iomit.ne.203.and.iomit.ne.209) then
+            filerage=d(205)
+            if(mstat.eq.2.and.x(6).gt.0d0)
+     &         filerage=max(filerage,d(206))
+            if(any(d(243:252).ge.19d0.and.d(243:252).lt.25d0
+     &         .and.d(243:252)+15d0.le.filerage)) nfedeic=1
+         endif
+c Input 66 can reach this point as a head of household. Option 49
+c at 3 clears the mark d(3), not the entry x(4).
+         if(d(3).eq.2d0.or.x(4).eq.66d0) nfedeic=0
+      endif
       oldkids=.false.
       if(lawyr.ge.2009.and.lawst.eq.2009.and.agevars.and.
      &   int(extnd(49)).ne.225.and.int(extnd(49)).ne.203) then
@@ -1635,6 +1662,7 @@ c first so the ordinary call sets the federal rate outputs.
      &              .false.,.true.,.true.)
       eicme=earncr
       call eicage(lawyr,d,eicf)
+      if(in(lawyr,1987,1990).and.nfedeic.gt.0) eicf=1d0
       earncr=earncr*eicf
 c Only childless filers need eicage. A larger count above
 c always includes at least one qualifying child.
@@ -1714,7 +1742,7 @@ c 5% of the $150,000-$200,000 range for a surviving spouse.
              crmx17 = min(crmx17,crfile)                                        
 c phaseouts                                                                     
              thresh = filing(mstat,75000.,150000.,112500.,75000.)               
-             excess=1000d0*phaseunits(phagi,thresh,1000d0,agitol)
+             excess=1000d0*phaseunits(stepagi,thresh,1000d0,agitol)
              ccr17 = ccrmax - min(crmx17,.05*excess)
 c Schedule 8812 line 5 worksheet. Only the enhancement
 c phases out in this band. Rates are percentage points.
@@ -1736,7 +1764,7 @@ c otherwise. In 2021 the enhancement phases out separately above.
             if(mstat.eq.2) cphase = phctcm(lawyr)                                 
          endif                                                                  
          if(int(extnd(88)).eq.1) then
-            excess=1000d0*phaseunits(phagi,cphase,1000d0,agitol)
+            excess=1000d0*phaseunits(stepagi,cphase,1000d0,agitol)
          else
             excess=max(0d0,phagi-cphase)
          endif
@@ -1772,8 +1800,8 @@ c sstax supplies the section 24(d)(2) payroll amount in ssmtax.
          chcred = (1-extnd(15))*chcred 
          if(lawyr.ge.2022) then 
 c Schedule 8812 lines 9-10. Only joint returns double $200,000.
-            excess200K=1000d0*phaseunits(phagi,200000d0*max(1d0,d(7)),
-     &                                  1000d0,agitol)
+            excess200K=1000d0*phaseunits(stepagi,
+     &                       200000d0*max(1d0,d(7)),1000d0,agitol)
             ctcred=max(0d0,precrd-.05d0*excess200K)
             chcred=ctcred
 c Lines 13-14: only tax limits the nonrefundable credit (avail, below).
@@ -1936,7 +1964,7 @@ c single-precision .10 cannot move the zero-credit boundary.
 c Use the care amount before clipping it to taxbc. Care is
 c refundable in 2021. Education follows Schedule R.
       if(lawyr.ne.2021) eldroom=eldroom-chcrbc
-      eldallow=eldschr(d,lawyr,agi,ssagi,eldroom)
+      eldallow=eldschr(d,lawyr,phagi,phss,eldroom)
 c Section 26(a), Form 2441 and Schedule R. Subtract tentative
 c minimum tax before the AMT foreign tax credit, even if no AMT
 c is due. Care comes first, then Schedule R, then other credits.
@@ -2597,6 +2625,16 @@ c The 20% floor itself phases out above $400,000.
       cdccrate=pct/100d0
       end
 
+c Federal worksheets use nominal cents, even if option 79
+c projects a state return. The input already excludes the marker.
+      double precision function stepcent(base)
+      implicit double precision(a-h,o-z)
+      common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
+     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
+      stepcent=base
+      if(int(extnd(88)).eq.1) stepcent=anint(100d0*rndup(base))/100d0
+      end
+
 c IRC 21, 24(b) and 151(d)(3). Count a started interval only under
 c option 88. A tiny positive remainder at a tie costs no step.
       double precision function phaseunits(base,limit,width,tol)
@@ -2612,12 +2650,12 @@ c Only the fraction needs ceil, even for very large inputs.
 c AGI for credit and exemption worksheets, immediately after
 c computing taxable benefits and unemployment compensation.
 c nlaw has already cleared option 49's input on this pass.
-      subroutine phasebase(d,lawyr,base,tol)
+      subroutine phasebase(d,lawyr,base,tol,phss)
       implicit double precision(a-h,o-z)
       dimension d(255)
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
-      call agiclean(d,lawyr,off,base)
+      call agiclean(d,lawyr,off,base,phss)
       tol=0d0
       if(int(extnd(88)).ne.1) return
       call phasescale(d,lawyr,off,.true.,scale)
@@ -2626,13 +2664,14 @@ c nlaw has already cleared option 49's input on this pass.
 
 c Federal AGI c(2) with TAXSIM's synthetic $.001 dividend marker
 c (and any resulting SS phase-in shift) removed.
-      subroutine agiclean(d,lawyr,off,base)
+      subroutine agiclean(d,lawyr,off,base,phss)
       implicit double precision(a-h,o-z)
       dimension d(255)
       common/newshr/c(255)
 c agimill uses eicdiv except when AGI already omits the marker.
       off=min(agimill(lawyr),max(0d0,c(4)))
       base=c(2)-off
+      phss=c(79)
 c The same increment may also enter taxable Social Security
 c through provisional income (c152). Both law87 and law24 flag
 c supplied benefits in c(227). Keep those amounts unchanged.
@@ -2646,6 +2685,7 @@ c supplied benefits in c(227). Keep those amounts unchanged.
             ss=min(.85d0*ssa,.5d0*min(prov,span,ssa)
      &         +.85d0*max(0d0,prov-span))
          endif
+         phss=ss
          base=base+(ss-c(79))
       endif
       end

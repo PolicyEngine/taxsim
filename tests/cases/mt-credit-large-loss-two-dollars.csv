@@ -1,0 +1,9 @@
+taxsimid,year,state,mstat,page,pwages,psemp,otherprop,proptax,idtl,mtr,opt1,opt1v,opt2,opt2v
+# Option 88. Income of 34999.499 rounds once to 34999. A loss that doesn't count can't move it to another band.
+# 1-4. Credit 2200 - 5% x (34999.50 - 12600) = 1080.03, and 765.03 in 1998.
+1,2022,27,1,70,34051.56,1020,-20000,2200,2,85,88,1,0,0
+2,2024,27,1,70,34051.56,1020,-20000,2200,2,85,88,1,0,0
+3,2025,27,1,70,34051.56,1020,-20000,2200,2,85,88,1,0,0
+4,1998,27,1,70,34051.56,1020,-20000,2200,2,85,88,1,0,0
+# 5. Montana 2050: the limit of 35000 is 73282.67 there, and income rounds once to 73282. Full credit, 1150 x 2.0937907.
+5,2025,27,1,70,72334.56,1020,-40000,6000,2,85,79,25,88,1

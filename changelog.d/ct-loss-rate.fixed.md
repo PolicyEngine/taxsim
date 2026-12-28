@@ -1,0 +1,1 @@
+Fixed Connecticut tax in 2024 and 2025 for filers at the business loss limit just above the full personal exemption threshold, including those with excluded pensions. Tax could be too low and marginal rates could jump or turn negative.

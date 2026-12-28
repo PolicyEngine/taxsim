@@ -1,18 +1,20 @@
-taxsimid,year,state,mstat,page,sage,depx,age1,age2,age3,pwages,nonprop,mtr,idtl,childcare
+taxsimid,year,state,mstat,page,sage,depx,age1,age2,age3,pwages,nonprop,mtr,idtl,childcare,psemp
 # 1: 15000 of alimony or other unearned income isn't earned, so no refundable credit.
-1,2017,0,1,35,0,1,8,0,0,0,15000,85,2,0
+1,2017,0,1,35,0,1,8,0,0,0,15000,85,2,0,0
 # 2: An adjustment of 2000 doesn't lower earnings: 15% x (8000 - 2500) = 825, and an earned income credit of 34% x 8000 = 2720.
-2,2018,0,1,35,0,1,8,0,0,8000,-2000,85,2,0
+2,2018,0,1,35,0,1,8,0,0,8000,-2000,85,2,0,0
 # 3: Wages count, alimony beside them doesn't: 15% x (6000 - 3000) = 450. With 2040 and 372 of the other two credits on earnings: 2862.
-3,2010,0,1,35,0,1,8,0,0,6000,9000,85,2,0
+3,2010,0,1,35,0,1,8,0,0,6000,9000,85,2,0,0
 # 4: Three children in 2002: 10% x (12000 - 10350) = 165.
-4,2002,0,1,35,0,3,8,6,4,12000,6000,85,2,0
+4,2002,0,1,35,0,3,8,6,4,12000,6000,85,2,0,0
 # 5-6: 2024 and 2025 have their own routine: nothing for 15000 of nonprop, and 15% x (12000 - 2500) = 1425 beside a loss of 3000.
-5,2024,0,1,35,0,1,8,0,0,0,15000,85,2,0
-6,2025,0,1,35,0,1,8,0,0,12000,-3000,85,2,0
+5,2024,0,1,35,0,1,8,0,0,0,15000,85,2,0,0
+6,2025,0,1,35,0,1,8,0,0,12000,-3000,85,2,0,0
 # 7-8: Colorado 2022 (child of 4) and New York 2020 copy the federal worksheet. With no refundable part, itemizing leaves federal tax
 # at zero and makes the credit for that tax larger in both states.
-7,2022,6,1,35,0,1,4,0,0,0,15000,85,2,0
-8,2020,33,1,35,0,1,8,0,0,0,15000,85,2,0
+7,2022,6,1,35,0,1,4,0,0,0,15000,85,2,0,0
+8,2020,33,1,35,0,1,8,0,0,0,15000,85,2,0,0
 # 9: Alabama 2021 deducts federal tax worked out with the 2020 credits. No earnings, so no 2020 care credit of 600, and 5% of 600 less state tax.
-9,2021,1,1,40,0,1,6,0,0,0,45000,85,2,3000
+9,2021,1,1,40,0,1,6,0,0,0,45000,85,2,3000,0
+# 10: Colorado 2022, three children: half of 5000 x 92.35% x 15.3% = 353.24, more than 15% x (4646.76 - 2500) = 322.01. 60% is 211.94.
+10,2022,6,6,40,0,3,4,3,2,0,-5000,85,2,0,5000

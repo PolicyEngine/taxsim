@@ -1296,11 +1296,7 @@ c Worksheet A: pre-TCJA federal child credit, limited by tax liability
             wanon=min(wa8,wa11)
 c Worksheet C: pre-TCJA additional child tax credit
             wc3=wa8-wanon
-c Without nonprop, as in the federal credit. A federal year before
-c 1987 (option 79) doesn't set c(255).
-            earned=c(255)
-            if(d(101).lt.1987d0) earned=c(37)
-            wc6=.15d0*max(0d0,earned-3000d0)
+            wc6=.15d0*max(0d0,c(37)-3000d0)
             wc9=0d0
             if(nfed.ge.3) wc9=max(0d0,.5d0*c(75)-c(59))
             wcadd=min(wc3,max(wc6,wc9))

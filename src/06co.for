@@ -614,7 +614,8 @@ c 13 (the 15% earned income limit), or for 3+ children (line 9 at
 c least $4,500) of line 10 and line 19 = larger of line 13 and line 18
 c (social security and Medicare taxes less the EIC), as Schedule 8812
             x19=x13
-            if(x9.ge.4500d0) x19=max(x13,max(0d0,c(190)-c(59)))
+c The payroll amount counts half of self-employment tax.
+            if(x9.ge.4500d0) x19=max(x13,max(0d0,c(253)-c(59)))
             x21=min(x10,x19)
             x22=x7+x21
             if(c(2).lt.25000.d0+ctcx) then
@@ -1177,7 +1178,8 @@ c 13 (the 15% earned income limit), or for 3+ children (line 9 at
 c least $4,500) of line 10 and line 19 = larger of line 13 and line 18
 c (social security and Medicare taxes less the EIC), as Schedule 8812
             x19=x13
-            if(x9.ge.4500d0) x19=max(x13,max(0d0,c(190)-c(59)))
+c The payroll amount counts half of self-employment tax.
+            if(x9.ge.4500d0) x19=max(x13,max(0d0,c(253)-c(59)))
             x21=min(x10,x19)
             x22=x7+x21
             if(c(2).lt.25000.d0+ctcx) then

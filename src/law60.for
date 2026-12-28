@@ -355,10 +355,10 @@ c
       deducp = deduc                                                            
       if(int(abs(d(6))).eq.12) deducp=hided
 c Kentucky elects independently even on the federal standard
-c trial. Keep the items without care, which Kentucky adds itself.
+c trial. It handles care separately, deducts alimony in AGI
+c and disallows political gifts.
       if(int(abs(d(6))).eq.18.and.lawyr.lt.1977.and.
-     &   lawyr+int(extnd(79)).ge.1987.and.
-     &   lawyr+int(extnd(79)).le.1989) deducp=hided
+     &   lawyr+int(extnd(79)).ge.1987) deducp=hided-d(62)-polcon
 c Arkansas elects on its own expenses too (option 79, trial of
 c tcalc.for for the state alone). law79 keeps them from 1977.
 c With option 51 at 3 there is no such trial. The laws of 1987-97 can

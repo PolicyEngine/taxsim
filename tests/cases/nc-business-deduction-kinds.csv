@@ -1,0 +1,15 @@
+taxsimid,year,state,mstat,page,sage,pwages,swages,psemp,ssemp,pbusinc,pprofinc,sbusinc,nonprop,mortgage,idtl,opt1,opt1v,mtr
+# Directive PD-12-2, 2012 and 2013. The taxable income of the first two rows falls by 50000 for each spouse.
+# 1. One spouse's profit of 60000 and the other's business of 60000.
+1,2012,34,2,42,42,150000,0,60000,0,0,0,60000,0,30000,2,0,0,17
+# 2. The same in two columns of one spouse: 50000 once.
+2,2012,34,2,42,42,150000,0,60000,0,60000,0,0,0,30000,2,0,0,17
+# 3. Single, pbusinc and pprofinc.
+3,2013,34,1,42,0,60000,0,0,0,20000,15000,0,0,0,2,0,0,85
+# 4. A profit of 40000 less a loss of 15000 in the same hands: 25000.
+4,2013,34,1,42,0,60000,0,40000,0,-15000,0,0,0,0,2,0,0,17
+# 5. Alimony isn't business income.
+5,2012,34,1,42,0,60000,0,0,0,0,0,0,10000,0,2,0,0,21
+# 6-7. Option 49 leaves the profit out, so there is no deduction for it.
+6,2012,34,1,42,0,60000,0,40000,0,0,0,0,0,0,2,49,17,17
+7,2012,34,1,42,0,60000,0,0,0,0,0,0,0,0,2,0,0,85

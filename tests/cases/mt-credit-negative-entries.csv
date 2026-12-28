@@ -1,0 +1,8 @@
+taxsimid,year,state,mstat,page,sage,pwages,swages,psemp,intrec,proptax,idtl
+# A negative wage or negative interest is a loss, and the credit's income is "without regard to loss".
+1,2024,27,2,70,61,0,-155000,200000,0,3000,2
+2,2024,27,2,70,61,0,0,200000,0,3000,2
+3,1998,27,2,70,61,26000,-1000,10000,0,3000,2
+4,1998,27,2,70,61,26000,0,10000,0,3000,2
+5,2024,27,2,70,61,26000,-1000,10000,0,3000,2
+6,2024,27,1,70,0,0,0,200000,-155000,3000,2

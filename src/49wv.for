@@ -410,17 +410,26 @@ c Round Schedule SE cents only after removing the dividend marker.
       if(law.lt.2008) exclagi=cleanfagi(d,c)
 c The booklets round every entry to whole dollars, so option 88
 c rounds once, with an allowance for a half dollar held short.
-      if(int(extnd(88)).ge.1) then
+c For 1996 exactly half a dollar or half a cent rounds up.
+      if(law.eq.1996.and.int(extnd(88)).ge.1) then
+         exclagi=wdollar(exclagi,d)
+      elseif(law.eq.1996) then
+         exclagi=wcent(exclagi,d)
+      elseif(int(extnd(88)).ge.1) then
          exclagi=dnint(exclagi+8d0*spacing(exclagi))
       else
          exclagi=dnint(100d0*exclagi)/100d0
       endif
 c Section 11-21-10(c) counts compensation and net SE earnings.
 c Use federal EIC earnings before eligibility, excluding nonprop.
-      if(law.ge.1997.and.exclagi.le.10000.d0/sep) then
+      if(law.ge.1996.and.exclagi.le.10000.d0/sep) then
          earned=c(255)
          if(d(101).lt.1987d0) earned=c(37)
-         taxinc=max(0d0,taxinc-min(10000d0/sep,earned))
+         earned=min(10000d0/sep,earned)
+c 1996 SB 17, 11-21-10(a): half cap, receipts after June 30.
+c Without receipt dates assume earnings spread evenly.
+         if(law.eq.1996) earned=max(0d0,earned)/2
+         taxinc=max(0d0,taxinc-earned)
       endif
 c State Tax Calculation                                                         
       taxy = taxinc                                                             

@@ -3,7 +3,7 @@ c stded for 2024 from str 12jun2024,xmp,rtab guessed
       implicit double precision (A-H,O-Z)               
       parameter(last=2025,las=1)                        
       integer sep                                                               
-      logical in,hirentok,joint,hidep86
+      logical in,hirentok,joint,hidep86,hicap
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
      &earncr,credit,rt,taxbc,rebate,solcrd,ctc,gcred,amt,fedtax,
      &rcred,refcrd,taxinh,taxinw,stath,statw
@@ -239,11 +239,10 @@ c CLI adds to federal years from 1987.
       if(law.le.2007) agi=agi+(c(7)-cgded)
       if(law.le.1986) agi=agi-agimill(int(d(101)))
 c Act 25 (1982) sec. 1 leaves out the deduction for two-earner
-c couples (IRC 221), which federal law had only in 1982-86. For
-c 2008-12 leave it until Hawaii's own expenses count there (#1014).
+c couples (IRC 221), which federal law had only in 1982-86.
       iyr=int(d(101))
       earn2=0d0
-      if(in(iyr,1982,1986).and..not.in(law,2008,2012)) earn2=c(32)
+      if(in(iyr,1982,1986)) earn2=c(32)
       agi=agi+earn2
 c Act 13 (2020), section 3. Apply section 461 as of 12/31/19.
       if(law.ge.2018) agi=agi+(old461(d,law,1d0)-c(226))
@@ -339,9 +338,17 @@ c law79 moves a nonitemizer's gifts from c(23) to c(231).
 c Act 97 (2011), parts II and III, use the same federal AGI test.
       if(law.ge.2011) then
          phfagi=filing(mform,100000.,200000.,150000.,100000.)
-         xitded=hiitems(d,c,fedagi.ge.phfagi)
+         hicap=fedagi.ge.phfagi
+         if(law.le.2012) hicap=wcent(fedagi,d).ge.phfagi
+         xitded=hiitems(d,c,hicap)
          if(law.ge.2018) xitded=max(0d0,xitded+higift(d,c,law,agi))
       endif
+c Option 79 can bring a federal SALT cap before Act 97, or
+c a 1982-86 standard trial with gifts held outside c(30).
+      if(in(law,2008,2010).and.iyr.ge.2018)
+     &   xitded=hiitems(d,c,.false.)
+      if(in(law,2008,2012).and.in(iyr,1982,1986).and.
+     &   d(4).eq.-2d0) xitded=xitded+c(231)
 c N-11 Worksheet A-1 uses 7.5% of Hawaii AGI for all ages
 c from 2017 (Acts 27 of 2018, 13 of 2020 and 89 of 2021).
       if(law.ge.2017.and.(int(d(4)).ne.2.or.sep.ne.2)) then
@@ -368,7 +375,7 @@ c https://files.hawaii.gov/tax/news/announce/ann13-22.pdf
 c N-11 Total Itemized Deductions Worksheet, p. 38, lines 12-21.
 c https://taxsim.nber.org/historical_state_tax_forms/HI/2015/n11ins.pdf
          cap=filing(mform,25000.,50000.,37500.,25000.)
-         if(fedagi.ge.phfagi) xitded=min(cap,xitded)
+         if(hicap) xitded=min(cap,xitded)
       endif
 c Act 22 (1982) shifts the old tables by the zero bracket
 c amount. Deduct only the excess here, then shift the lookup

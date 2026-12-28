@@ -603,7 +603,10 @@ c 39-22-129(3)). Someone who can be claimed has no dependents.
             x8=x3-x7
             x9=coctc(law)*d(210)
             x10=min(x8,x9)
-            x11=c(37)
+c Without nonprop, as in the federal credit. A federal year before
+c 1987 (option 79) doesn't set c(255).
+            x11=c(255)
+            if(d(101).lt.1987d0) x11=c(37)
             x12=max(x11-2500.d0,0.d0)
             x13=.15*x12
 c DR 0104CN Section C/D: line 21 is the smaller of line 10 and line
@@ -1163,7 +1166,10 @@ c 39-22-129(3)). Someone who can be claimed has no dependents.
             x8=x3-x7
             x9=coctc(law)*d(210)
             x10=min(x8,x9)
-            x11=c(37)
+c Without nonprop, as in the federal credit. A federal year before
+c 1987 (option 79) doesn't set c(255).
+            x11=c(255)
+            if(d(101).lt.1987d0) x11=c(37)
             x12=max(x11-2500.d0,0.d0)
             x13=.15*x12
 c DR 0104CN Section C/D: line 21 is the smaller of line 10 and line

@@ -499,11 +499,15 @@ c so each spouse removes only benefits included in that share.
 c Preserve the existing calculation outside these subtractions.
       if(d(91).eq.0d0.and.pt+ps+care.eq.0d0.and.
      &   d(20).eq.0d0.and.d(72).eq.0d0) then
-         call splitagi(fed,puiex,suiex,d,c,h,w)
+c Before 1987 federal income left out part of unemployment pay.
+         call uiowned(d,c,fd)
+         if(d(101).lt.1987d0.and.c(78).le.0d0) fd([82,180])=0d0
+         call splitagi(fed,puiex,suiex,fd,c,h,w)
          two=max(0d0,min(h,w)-d(22)/2)
          return
       endif
-      fd=d
+      call uiowned(d,c,fd)
+      if(d(101).lt.1987d0.and.c(78).le.0d0) fd([82,180])=0d0
       i=int(extnd(49))
 c nlaw restores excluded amounts before the state calculation.
       if(i.eq.20.or.i.eq.72.or.i.eq.22) fd(i)=0d0
@@ -802,8 +806,23 @@ c state year's.
 c Article 81 sec. 280B counts people, not personal exemptions.
       people=txp
       if(law.le.1986.and.d(105).gt.0d0) people=1d0
-      if(law.le.1986) agi=agi+.5d0*max(c(36)-10000d0*people,0d0)
-     &                         +divexc(d,c,iexyr)
+c Half of the preferences of IRC 57 above $10,000 a person. They
+c include the untaxed part of a long-term gain (57(a)(9)(A), 92
+c Stat. 2868). Only the 1979-82 federal calculation leaves it out
+c of c(36). In 1982 there is no Form 4625, so add up its parts.
+      if(law.le.1986) then
+         prefs=c(36)
+         if(in(iexyr,1979,1982)) then
+            if(iexyr.eq.1982) then
+               prefs=c(35)
+               if(int(extnd(49)).ne.81) prefs=prefs+max(0d0,d(81))
+            endif
+            prefs=prefs+c(7)
+            if(int(extnd(49)).ne.18)
+     &         prefs=prefs+.6d0*max(0d0,d(18))
+         endif
+         agi=agi+.5d0*max(prefs-10000d0*people,0d0)+divexc(d,c,iexyr)
+      endif
 c A claimed filer has no exemption, d(7), but is one person too.
 c With option 49 at 14 the interest isn't in federal income.
       if(law.eq.1980.and.int(extnd(49)).ne.14)
@@ -875,8 +894,10 @@ c Standard Deduction
 c A dependent has no personal exemption but uses the single limits.
 c https://mgaleg.maryland.gov/2019RS/Statute_Web/gtg/gtg.pdf#page=222
       txpded=max(1d0,txp)
-      if(mst.eq.4.or.mst.eq.7) txpded = txpded+1                                
-      if(law.le.1978) then                                                      
+c Article 81 sec. 282 (1979 Ch. 211): $3,000 on a joint return and
+c $1,500 on any other. Heads and survivors have the single limit.
+      if((mst.eq.4.or.mst.eq.7).and.law.ge.1987) txpded=txpded+1
+      if(law.le.1978) then
         stded = min(txpded*500.,.1*max(0.0d0,agi))                              
       else if(law.ge.1979.and.law.le.1986) then                                 
         stded = min(txpded*1500.,.13*max(0.0d0,agi))                            

@@ -29,7 +29,6 @@
       common/xcom/x(55)
 c raw is the CSV input. uisplit: each spouse's unemployment pay.
       common/dindiv/raw(255)
-      common/mtrstep/fdiff,mtr
       common/uisplitc/uisplit
       common/arincc/arinc
       logical uisplit,aidends
@@ -434,16 +433,11 @@ c Couples whose pension owner isn't known keep what they had.
      &   c(26).eq.0d0.and.law.le.2017.and.
      &   in(int(d(101)),1982,1986)) xitded=xitded+giftded(d,c)
 c Act 382 of 1987, sec. 22: apply the gift limits to Arkansas
-c income before the itemized deduction reduction. A pre-1987
-c federal return excludes part of a net long-term gain. Test
-c the original gain even on the marginal pass.
+c income before the itemized deduction reduction. Earlier federal
+c limits can differ even when there is no capital gain.
       if(early.and.d(101).lt.1987d0) then
-         along=d(70)-merge(fdiff,0d0,mtr.eq.70)
-         ashort=d(68)-merge(fdiff,0d0,mtr.eq.68)
-         if(min(along,along+ashort).gt.1d-9) then
-            xitded=max(0d0,xitded-giftded(d,c))
-     &         +argift(d,agi-armill(d),law)
-         endif
+         xitded=max(0d0,xitded-giftded(d,c))
+     &      +argift(d,agi-armill(d),law)
       endif
 c Arkansas has not conformed to certain provisions in TCJA                      
       if(law.ge.2018) then                                                      

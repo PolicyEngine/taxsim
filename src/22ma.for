@@ -349,7 +349,7 @@ c nts,hymax*,
      & statxa,statxb,statxc,taxbin,rnt
       dimension d(255), c(255)                                          
       integer s, sep                                                            
-      logical in,netbiz,maroom
+      logical in,netbiz,maroom,giftb
       double precision macare
       double precision blind, bus, ch, fica, rnt, scred, ntscr                  
       double precision ntsr, licrr,loss1,loss2                                  
@@ -623,8 +623,12 @@ c Income after deductions
 c St. 2001 c. 136: gifts within the limits of section 170 lower
 c Part B income before exemptions, even when the federal return
 c takes the standard deduction. They lower no other income.
+c Option 49 or another federal year can give c(23) limits that
+c don't fit this income. Those returns keep the older order below.
       gift01=0d0
-      if(law.eq.2001) gift01=min(tbinc1,c(23))
+      giftb=law.eq.2001.and.int(d(101)).eq.2001.and.
+     &      (int(extnd(49)).eq.0.or.int(extnd(49)).eq.50)
+      if(giftb) gift01=min(tbinc1,c(23))
 c Income after exemptions                                                       
       tbinc2 = max(0.d0,tbinc1 - gift01 - exemp)
 c   calculate A INCOME; taxed at 10%; after 1990 taxed at 12%                   
@@ -858,7 +862,8 @@ c Part 4 of MA Schedule B (changes done 10/8/2020)
       endif        
 c Total taxable B income                                                        
       taxbin = tbinc2 + tbinc3
-c State Tax on B income (5%)                                                    
+      if(law.eq.2001.and..not.giftb) taxbin=max(0d0,taxbin-c(23))
+c State Tax on B income (5%)
       if(law.ne.1989) then                                                      
         statxb=tab89(law)*max(0.d0,taxbin-excxmpd)  
       else                                                                      

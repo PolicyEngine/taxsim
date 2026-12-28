@@ -349,7 +349,8 @@ c nts,hymax*,
      & statxa,statxb,statxc,taxbin,rnt
       dimension d(255), c(255)                                          
       integer s, sep                                                            
-      logical in,netbiz,maroom
+      logical in,netbiz,maroom,giftb
+      double precision left
       double precision macare
       double precision blind, bus, ch, fica, rnt, scred, ntscr                  
       double precision ntsr, licrr,loss1,loss2                                  
@@ -620,8 +621,17 @@ c including Schedule E profits. The floor below keeps it in B.
       bded=max(min(bded,bdedlim)+rnt,min(bded+rnt,sure))
 c Income after deductions                                                       
       tbinc1 = max(0.d0,binc - bded)
+c St. 2001 c. 136: gifts within the limits of section 170 lower
+c Part B income before exemptions, even when the federal return
+c takes the standard deduction. They lower no other income.
+c Option 49 or another federal year can give c(23) limits that
+c don't fit this income. Those returns keep the older order below.
+      gift01=0d0
+      giftb=law.eq.2001.and.int(d(101)).eq.2001.and.
+     &      (int(extnd(49)).eq.0.or.int(extnd(49)).eq.50)
+      if(giftb) gift01=min(tbinc1,c(23))
 c Income after exemptions                                                       
-      tbinc2 = max(0.d0,tbinc1 - exemp)
+      tbinc2 = max(0.d0,tbinc1 - gift01 - exemp)
 c   calculate A INCOME; taxed at 10%; after 1990 taxed at 12%                   
       gainc=0d0
       if(law.le.1995) then
@@ -738,8 +748,8 @@ c dividends. Before 2002 only the dividends limit the offset.
         if(law.ge.2002) divcap=min(divrec,2000d0)
 c G.L. c. 62, sec. 3(A)(b) and (C)(b). Separate filers cannot
 c use excess exemptions on Schedule B or Schedule D line 20.
-        if(binc-bded.lt.exemp.and.sep.eq.1)                                     
-     &  excxmp = exemp - max(0.0d0,binc-bded)                                   
+        if(binc-bded-gift01.lt.exemp.and.sep.eq.1)
+     &     excxmp=exemp-max(0d0,binc-bded-gift01)
         if(excxmp.gt.0.d0) then 
            excxmpd=min(excxmp,divrec)
            excxmp=max(0.d0,excxmp-excxmpd)
@@ -815,8 +825,8 @@ c This is a guess
         dxl19 = max(dxl17 - dxl18,0.d0)                                         
         wdxl1 = max(0.d0, xl35 )                                                
         wdxl2 = exemp                                                           
-        wdxl3 = tbinc1                                                          
-        wdxl4 = wdxl2 - wdxl3                                                   
+        wdxl3 = tbinc1-gift01
+        wdxl4 = wdxl2 - wdxl3
         if(sep.eq.2.or.wdxl4.le.0d0) then
            dxl20 = 0.d0                                                         
         else                  
@@ -853,10 +863,22 @@ c Part 4 of MA Schedule B (changes done 10/8/2020)
       endif        
 c Total taxable B income                                                        
       taxbin = tbinc2 + tbinc3
-c St. 2001 c. 136: apply section 170 limits even when
-c the federal return takes the standard deduction.
-      if(law.eq.2001) taxbin=max(0d0,taxbin-c(23))
-c State Tax on B income (5%)                                                    
+      if(law.eq.2001.and..not.giftb) taxbin=max(0d0,taxbin-c(23))
+c Schedule B of 2001, lines 21-25: unused exemptions come off
+c dividends and short-term gains together. What is left counts as
+c dividends first, so they lower the gains taxed at 12% first.
+      if(giftb) then
+         spare=0d0
+         if(sep.eq.1) spare=max(0d0,
+     &      exemp-max(0d0,binc-bded-gift01))
+         left=max(0d0,xl35-spare)
+         tbinc3=min(left,divrec)
+         ainc=left-tbinc3
+         taxbin=tbinc2+tbinc3
+         excxmpd=0d0
+         excxmps=0d0
+      endif
+c State Tax on B income (5%)
       if(law.ne.1989) then                                                      
         statxb=tab89(law)*max(0.d0,taxbin-excxmpd)  
       else                                                                      
@@ -898,8 +920,8 @@ c      if(law.ge.1997.and.d(70).ge.0) then
          dxl19 = max(dxl17 - dxl18,0.d0)                                        
          wdxl1 = max(0.d0,xl35)                                                 
          wdxl2 = exemp                                                          
-         wdxl3 = tbinc1                                                         
-         wdxl4 = wdxl2 - wdxl3                                                  
+         wdxl3 = tbinc1-gift01
+         wdxl4 = wdxl2 - wdxl3
          if(sep.eq.2.or.wdxl4.le.0d0) then
            dxl20 = 0.d0                                                         
          else                                                                   

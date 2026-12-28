@@ -21,7 +21,7 @@ taxsimid,year,state,mstat,page,sage,pwages,swages,pbusinc,sbusinc,pensions,gssi,
 8,2007,26,2,68,61,0,60000,0,0,0,20000,2
 # 9: 2006 has no exemption and stays as it was: 2785.53.
 9,2006,26,2,68,61,60000,0,0,0,0,20000,2
-# 10: 2024 stays as it was: half of the benefits is exempt, and half counts for each. 1808.98.
+# 10: 2024 keeps its split: half of the benefits is exempt, and half counts for each. The deduction for business income comes off as well: 1808.98.
 10,2024,26,2,68,61,60000,0,10000,0,0,20000,2
 # 11: 2017 gives 500 more to a spouse with less than 20000. The older one has 10000 + 17000, so nobody
 # gets it: 30290 is taxed, 454.73 + 909.07 = 1363.80.

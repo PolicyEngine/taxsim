@@ -161,8 +161,8 @@ taxsimid,year,state,mstat,page,sage,depx,age1,age2,pwages,swages,pensions,mortga
 98,2025,4,2,40,40,2,8,10,35350,0,0,0,0,2,0,0
 99,2025,4,2,40,40,2,8,10,36100,0,0,0,0,2,88,1
 100,2025,4,2,40,40,2,8,10,36100,0,0,0,0,2,0,0
-# 2025, single, wages of $20,000 and a loss: AGI in the band without tax, though gross income is over $14,643.
-# AGI of $14,500 and of $14,643.49 owes nothing. $14,643.50 rounds to $14,644, the first row: 29, less than the credits of 89.
+# 2025, single, wages of $20,000 and a loss: AGI in the band without tax, but gross income is too high for the table.
+# So the regular tax holds. AGI of $14,500 less $2,470 is $12,030: 136.93 - 89 = 47.93 by default, 138 - 89 = 49 with option 88.
 101,2025,4,1,40,0,0,0,0,20000,0,0,0,-5500,2,0,0
 102,2025,4,1,40,0,0,0,0,20000,0,0,0,-5500,2,88,1
 103,2025,4,1,40,0,0,0,0,20000,0,0,0,-5356.51,2,0,0

@@ -14,6 +14,6 @@ taxsimid,year,state,mstat,page,sage,depx,age1,age2,pwages,ltcg,mortgage,idtl,opt
 6033,1981,33,5,40,0,1,7,0,2014.04,29220.30,2250,2,0,0
 # 81 repeats 51 with printed steps. 82 goes the other way:
 # 16641.685 + 14025.6432 - 5000 - 667.33 = 24999.9982 rounds to 25000.
-# No credit. 667.33 + .06 * 8358.3132 = 1168.83.
+# With only the regular tax in whole cents, no credit. 667.33 + .06 * 8358.3132 = 1168.83.
 81,1979,33,5,40,0,1,7,0,2030.92,29220.80,2250,2,88,1
 82,1979,33,5,40,0,1,7,0,2031.64,29220.09,0,2,88,1

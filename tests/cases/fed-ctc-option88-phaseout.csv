@@ -59,7 +59,7 @@ taxsimid,year,state,mstat,page,sage,depx,age1,age2,pwages,psemp,intrec,otherprop
 51,2021,0,2,40,40,1,10,0,400000,0,0,0,0,0,0,2,88,1,49,12
 52,2021,0,2,40,40,1,10,0,400000.001,0,0,0,0,0,0,2,88,1,49,12
 53,2021,0,2,40,40,1,10,0,400000.01,0,0,0,0,0,0,2,88,1,49,12
-# 2021 ODC only. The $50 step increases fiitax while v22 stays zero.
+# 2021 ODC only. A tenth of a cent over the threshold takes no $50 step.
 54,2021,0,1,40,0,1,18,0,200000,0,0,0,0,0,0,2,88,1,0,0
 55,2021,0,1,40,0,1,18,0,200000.001,0,0,0,0,0,0,2,88,1,0,0
 # 2024-25 Schedule 8812, both thresholds.

@@ -1,6 +1,6 @@
 taxsimid,year,state,mstat,page,pwages,mortgage,charcash,mtr,idtl,opt1,opt1v
-# Maryland 1986: interest of 2479.01 and a gift of 110 are 2589.01, over 2480. 3420 - 2589.01 - 800 = 30.99, and 2% of it is 0.62.
+# 1, with option 51 at 3: Maryland 1986, interest of 2479.01 and a gift of 110 are 2589.01, over 2480. 3420 - 2589.01 - 800 = 30.99 would be taxed at 2%, but wages below the filing limit of 3560 owe nothing.
 1,1986,21,1,35,3420,2479.01,110,56,2,51,3
 2,1986,21,1,35,3420,2479.01,110,56,2,0,0
-# 3: At the cap, 3420 - 2480 - 800 = 140. Tax 2.80.
+# 3: The gift reaches the cap: 2480 in all. No tax either.
 3,1986,21,1,35,3420,2370,110,56,2,51,3

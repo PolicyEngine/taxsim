@@ -1,5 +1,5 @@
 taxsimid,year,state,mstat,page,sage,pwages,pensions,gssi,nonprop,ltcg,proptax,idtl
-# Missouri: pensions of separate filers from 1999 (RSMo 143.124) and income for the property
+# Missouri: public pensions of separate filers from 1999 (RSMo 143.124) and income for the property
 # tax credit (RSMo 135.010(5), Form MO-PTS) from 1999. siitax by law is given after each note.
 # 1: Separate, 1999: 4000 less the 1000 of income over 16000 is exempt. 17000 - 4450 - 2100 - 1470 - 3000 = 5980. siitax 164.20.
 1,1999,26,6,70,0,13000,4000,0,0,0,0,2

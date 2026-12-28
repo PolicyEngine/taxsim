@@ -425,18 +425,19 @@ c A loss is a deduction too, as in argross.
 c non-itemizer charitable contribution                                          
       if(law.ge.1983.and.law.le.1986)stded=stded+c(81)                     
       xitded = max(0.0d0,c(30)-d(50))                                   
-c In 1982-86 law79 keeps nonitemizers' gifts outside c(30). With
-c option 51 at 3 (ided 0) there is no separate state trial (254).
-c Couples whose pension owner isn't known keep what they had.
-      if(.not.keep.and.
-     &   (d(254).eq.1d0.or.(ided.eq.0.and.early)).and.
+c Outside 1987-97 law79 omits 1982-86 nonitemizers' gifts.
+      if(.not.early.and.d(254).eq.1d0.and.
      &   c(26).eq.0d0.and.law.le.2017.and.
      &   in(int(d(101)),1982,1986)) xitded=xitded+giftded(d,c)
 c Act 382 of 1987, sec. 22: apply the gift limits to Arkansas
-c income before the itemized deduction reduction. Earlier federal
-c limits can differ even when there is no capital gain.
-      if(early.and.d(101).lt.1987d0) then
-         xitded=max(0d0,xitded-giftded(d,c))
+c income before the itemized deduction reduction. Law79 keeps
+c the full gift in c(30) but moves it to c(231) on cancellation
+c and for ordinary nonitemizers from 1982.
+      if(early) then
+         fedgift=c(23)
+         if(in(int(d(101)),1977,1986).and.c(231).gt.0d0)
+     &      fedgift=c(231)
+         xitded=max(0d0,xitded-fedgift)
      &      +argift(d,agi-armill(d),law)
       endif
 c Arkansas has not conformed to certain provisions in TCJA                      

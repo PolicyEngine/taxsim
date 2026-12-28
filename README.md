@@ -119,6 +119,10 @@ By default (option 27 = 0), it estimates the refund from 2022 liability
 on the 2022 return. Use option 27 = 1 to calculate and report the refund
 on the 2021 return, or 2 to omit it. Option 30 selects mode 1.
 
+From 1999 Massachusetts taxes interest from its own banks with wages and
+other interest with dividends. The input doesn't say which it is. TAXSIM
+treats `intrec` as interest from a Massachusetts bank.
+
 For Idaho's [two 2022 rebates](https://legislature.idaho.gov/statutesrules/idstat/Title63/T63CH30/SECT63-3024B/),
 TAXSIM uses income tax before credits on the supplied return as an estimate
 of 2020 Form 40 line 20. The CSV has no prior-year tax field. Changes to

@@ -1751,6 +1751,20 @@ c Lines 22-28. IT-201 line 53 less care and property credits.
 c The household credit on line 54 does not reduce this offset.
          hhtax=max(0d0,taxbc-chcr-pcred)
          xtinc=max(0d0,hhpref-5000d0/sep-hhtax)
+c At the section 606(b) cutoff use the regular tax as reported
+c on IT-201 for both the IT-220 offset and the credit cap.
+c Keep smooth tax and rates when cents do not change eligibility.
+         if(in(law,1979,1981).and.gainp.gt.0d0.and.
+     &      int(d(105)).ne.1) then
+            regtax=wcent(taxbc,d)
+            offset=max(0d0,regtax-chcr-pcred)
+            prefinc=max(0d0,hhpref-5000d0/sep-offset)
+            if(wcent(agi+prefinc,d).lt.25000d0.neqv.
+     &         wcent(agi+xtinc,d).lt.25000d0) then
+               xtinc=prefinc
+               statax=max(0d0,regtax-chcr)
+            endif
+         endif
          amt=.06d0*xtinc
 c The household credit's test adds minimum taxable income to NY
 c income. In 1986 separate filers combine both spouses' exemptions.

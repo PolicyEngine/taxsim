@@ -46,7 +46,7 @@ c the base (IL 93-18). nlaw has restored the omitted input.
       stdobbb=0d0
       if(law.lt.1995) return
       fedyr=int(d(101))
-      mst=int(d(2))
+      mst=mstsurv(int(d(2)))
       if(law.eq.2025.and.fedyr.ge.2025)
      &   stdobbb=filing(mst,750.,1500.,1125.,750.)
       if(c(26).eq.0d0) return

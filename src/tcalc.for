@@ -132,6 +132,17 @@ c Where the standard trial itemizes for its state tax alone, it has
 c no room for the step, so compare the two as before.
          if(fdiff.eq.0d0) ndstd=preferstd
          if(fdiff.eq.0d0) ndown=ndstd.and.cstd(26).gt.0d0
+c In 2023 the qualifying return is also a refund year. Keep its
+c smooth credit, but don't shift tax between governments on a
+c small probe across a tie where only one trial uses it in full.
+         if(abs(d(6)).eq.11.and.lawst.eq.2023.and.
+     &      int(extnd(27)).eq.0.and.int(extnd(88)).le.0.and.
+     &      d(105).eq.0.and.cstd(2).ge.6000d0.and.
+     &      cstd(2).lt.20000d0.and.fdiff.ne.0d0.and.
+     &      abs(fdiff).le.1d0.and.abs(taxstd-taxitm).lt.abs(fdiff)
+     &      .and.stitm(13).lt.stitm(11).and.ststd(13).gt.ststd(11)
+     &      .and.abs(cstd(1)-citm(1)).ge.abs(fdiff))
+     &      preferstd=ndstd
          if(ndlong.and.fdiff.ne.0d0.and.abs(fdiff).le.2d0.and.
      &      .not.(ndown.or.(ndstd.and.cstd(26).gt.0d0))) then
 c Allow smooth federal rates above 50% with earlier federal law.

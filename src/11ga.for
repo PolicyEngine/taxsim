@@ -223,7 +223,7 @@ c Low-Income Credit does not exist 1987-1991
        endif                                                                    
        ycred=max(0.0d0,min((15.*txp),(15.*txp-(c(2)-(3000.*txp)))))        
       else if(law.ge.1992) then                                                 
-        ycred = tablki(lic,6,c(2)+.001,d)*(d(7)+d(8)+old)
+        ycred = ga_band(lic,d,c)*(d(7)+d(8)+old)
       endif     
       if(d(105).gt.0.d0) ycred = 0.d0                                        
       solar=0.                                                                  
@@ -237,6 +237,24 @@ c Low-Income Credit does not exist 1987-1991
       credit = chcr + solar + ycred
       return                                                                    
       end                                                                       
+
+c Only the replay of the earlier Form 500 uses printed bands in
+c smooth mode. Its credit affects Schedule A on the next pass.
+      double precision function ga_band(lic,d,c)
+      implicit double precision(a-h,o-z)
+      double precision lic(2,6)
+      dimension d(255),c(255)
+      logical replay
+      common/gareplay/band,replay
+      if(replay) then
+         agi=fagiround(d,c,clean,benefit)
+         income_band=1+count(lic(1,1:5).le.agi)
+         band=lic(2,income_band)
+         ga_band=band
+      else
+         ga_band=tablki(lic,6,c(2)+.001,d)
+      endif
+      end
 
       subroutine ga_retirement(input,c,agi,law,flate,rtmxern,
      &                         capt,caps,x5t,x5s,x14t,x14s)
@@ -458,7 +476,7 @@ c Child Care Credit is not allowable in 1987-2005
 
 c Low-Income Credit does not exist 1987-1991       
       old=d(9)+d(10)
-      ycred = tablki(lic,6,c(2)+.001,d)*(d(7)+d(8)+old)
+      ycred = ga_band(lic,d,c)*(d(7)+d(8)+old)
       if(d(105).gt.0.d0) ycred = 0.d0                                        
       solar=0.                                                                  
       solar=min(d(38),1000.0d0)                                              

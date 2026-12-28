@@ -5,6 +5,7 @@ c 2025 guessed at retmaxa
       integer sep
       logical isexe,agevars,depvars,ispuf
       common/comexe/isexe,agevars,depvars,ispuf
+      logical replay
       logical in,notax,senior,separate,njeicwaiver,njsepnotax,split,
      &   whole,pair
       dimension d(255),c(255)
@@ -160,10 +161,12 @@ c NJEITC on form NJ-1040
 c Option 49 restores the state dividend, including the mill.
       fdiv=.001d0
       if(ispuf) fdiv=0d0
+      replay=.false.
       go to 1
 c The qualifying return already removed the mill before nlaw.
       entry njreplay77(d,c,statax,law,divmark)
       fdiv=divmark
+      replay=.true.
 1     continue
       sep=1
       child=0d0
@@ -555,8 +558,22 @@ c and taxable income from the column with the lower net tax.
          endif
 c The care credit of 2018 to 2020 follows taxable income. Compare
 c what is owed after it.
-         if(statax-taxd.ge.propmin(law)/sep+njcare(taxic,statax)
-     &      -njcare(taxid,taxd)) then
+c The replay for the 2021 rebate keeps the choice of Worksheet H,
+c which leaves that credit out and takes both taxes from the printed
+c table. The rebate then gives the tax back.
+         if(replay) then
+            care=0d0
+            if(int(extnd(88)).gt.0) then
+               saved=njrow(wdollar(taxic,d))
+     &            -njrow(max(0d0,wdollar(taxic,d)-wdollar(pded,d)))
+            else
+               saved=njrow(taxic)-njrow(taxid)
+            endif
+         else
+            care=njcare(taxic,statax)-njcare(taxid,taxd)
+            saved=statax-taxd
+         endif
+         if(saved.ge.propmin(law)/sep+care) then
             smooth=taxid
             taxinc=max(0d0,taxinc-pded)
             taxbc=taxd
@@ -621,6 +638,17 @@ c Report the same cents used by the income tests.
       contains
 
 c The care credit of 2018 to 2020 at taxable income t and tax tx.
+c Tax by the printed table of 2015-20: below $100,000 the tax on
+c the middle of each $50 row, in whole dollars.
+      double precision function njrow(t)
+      double precision t,x,r
+      integer k
+      x=wcent(t,d)
+      if(x.lt.100000d0) x=50d0*aint(x/50d0+1d-9)+25d0
+      call look(tab15(1,1,law,m),x,8,k,njrow,1d0,0d0,r,d)
+      if(x.lt.100000d0) njrow=anint(njrow)
+      end function njrow
+
       double precision function njcare(t,tx)
       double precision, intent(in) :: t,tx
       njcare=0d0
@@ -631,7 +659,14 @@ c Taxable income to look up in the credits' bands
       if(law.eq.2020.and..not.separate) then
 c Worksheet J and Form 2441 use discrete rates. tablk tests
 c strictly below the bracket end, so include its final cent.
-         y=wcent(y,d)
+c With option 88 the replay takes the column of Worksheet H: income
+c and deduction in whole dollars, each rounded once.
+         if(replay.and.int(extnd(88)).gt.0) then
+            if(.not.whole) y=max(0d0,wdollar(tibase,d)
+     &                              -wdollar(taxic-t,d))
+         else
+            y=wcent(y,d)
+         endif
          pct=tablk(chcr18,6,y-.01d0,d)
          yf=c(2)
          if(fdiv.gt.0d0) yf=cleanfagi(d,c)

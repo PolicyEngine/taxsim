@@ -282,9 +282,12 @@ c reducing that person's age deduction, as in sctax22.
          endif
          pendt=twn(pent,0d0,capt)
          pends=twn(pens,0d0,caps)
-         if(law.ge.1999) then
-            if(d(205).ge.65) pendt=max(pendt,15000d0)
-            if(mst.eq.2.and.d(206).ge.65) pends=max(pends,15000d0)
+c Age 65 and older: Act 155 of 1997, Part II sec. 2 gave $11,500
+c from 1997, and Act 100 of 1999, Part II sec. 28 $15,000 from 1999.
+         if(law.ge.1997) then
+            agemax=merge(11500d0,15000d0,law.le.1998)
+            if(d(205).ge.65) pendt=max(pendt,agemax)
+            if(mst.eq.2.and.d(206).ge.65) pends=max(pends,agemax)
          endif
          retded=pendt+pends
       endif

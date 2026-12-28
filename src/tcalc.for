@@ -208,6 +208,9 @@ c with the new election at both ends of the step.
                      call tcalc2(ds,lawyr,paid)
                      cstd=c
                      c=citm
+c That pass had the starting return's wages. Payroll rates come
+c from the stepped ones.
+                     call sstax(d,c,lawyr)
                      c(1)=ndfed+(c(1)-cstd(1))
                      c(74)=ndstate+(c(74)-cstd(74))
                   endif

@@ -98,7 +98,7 @@ c xmp and earmax need updating for 2024
      &,tab03(2,6),tab09(2,6),tab0721(2,6,2007:2021),
      & tab22(3,3,2022:2025)
       dimension tab90(2,6),eicr(2018:last),earmax(1987:last),                   
-     & xmp(2018:last), child6(2003:2022)                                                           
+     & xmp(2018:last)
       dimension pnsion(1977:last),pns65(1993:last),char(1977:1984)              
       double precision irales,keoles                                            
       logical roundsc,overcent,scform,sclose
@@ -107,13 +107,6 @@ c xmp and earmax need updating for 2024
 c Worksheet for South Carolina Dependent Exemption                                
       data xmp /4110.d0,4190.d0,4260.d0,4300.d0,4430.d0,
      3 4610d0,4790d0,las*4930d0/
-      data child6/
-     &                         3400.d0,3400.d0,
-     & 3400.d0,3400.d0,3400.d0,3500.d0,3650.d0,
-     1 3650.d0,3700.d0,3700.d0,3900.d0,3950.d0,
-     & 4000.d0,4050.d0,4050.d0,4110.d0,4190.d0,
-     2 4260.d0,4300.d0,las*4430.d0/
-     
 c Worksheet for Two Wage Earner Credit
       data earmax/
      & 31*30000.d0,33333.d0,36667.d0,40000.d0,43333.d0,46667.d0,
@@ -426,8 +419,10 @@ c Option 85 can remove exemptions before the federal phaseout.
 c 2018+ new SC DEPENDENT EXEMPTION (line w of the SC1040) ? $4,110              
 c is allowed for each eligible dependent.                                       
         exemp = 0.d0            
-        child6x=0.d0
-        if(in(law,2003,2022)) child6x=child6(law)
+c Section 12-6-1160 phases in a second exemption for each
+c child under six. Option 79 selects the state year's amount.
+        if(in(law,1994,2017)) exemp=depage5(d)*exem(law)
+     &      *min(1d0,.25d0*(law-1993))
         if(law.ge.2018) exemp = xmp(law)*(d(8)+depage5(d))
         taxinc=max(0.0d0,agi+tx-dedgan+add-exemp-adjust)
 c Keep the federal trial smooth below the itemization floor.

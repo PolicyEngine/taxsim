@@ -1,0 +1,11 @@
+taxsimid,year,state,mstat,page,sage,depx,age1,age2,pwages,swages,proptax,rentpaid,childcare,opt1,opt1v,idtl
+# With option 88 the form's entries are whole dollars.
+# 1. 44500 - 4000 = 40500 and 37660: 639 - 589 = 50, the deduction. 589 - 360 = 229 of rebate.
+1,2021,31,3,40,0,2,5,8,44499.99,0,2840,0,6000,88,1,2
+2,2021,31,3,40,0,2,5,8,44500,0,2840,0,6000,88,1,2
+# 3. 31500 and 28700: 482 - 433 = 49, so the credit. 482 - 0 = 482.
+3,2021,31,3,40,0,2,5,8,35500,0,2800.01,0,0,88,1,2
+4,2021,31,3,40,0,2,5,8,35500,0,2800,0,0,88,1,2
+# 5. 40000 is still in the 30% band of the care credit: the credit column, 630 - 360 = 270.
+5,2021,31,3,40,0,2,5,8,44000.01,0,1000,0,6000,88,1,2
+6,2021,31,3,40,0,2,5,8,44000,0,1000,0,6000,88,1,2

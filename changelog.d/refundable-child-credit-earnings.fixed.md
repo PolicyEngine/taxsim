@@ -1,0 +1,1 @@
+Federal refundable child credit, 1998-2025: `nonprop` doesn't count as earned income, as for the earned income credit. Parents with alimony or other `nonprop` and little pay got up to the full refundable credit for it, and negative `nonprop` lowered the credit. The credits that Colorado (2022-23), New York (2018-24) and Alabama (2021) work out from the federal one change too.

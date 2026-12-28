@@ -426,7 +426,7 @@ c cents because a sum of cents can land just over it.
 c IT-213 Worksheet C lines 4a and 7 (Worksheet B from 2023).
       implicit none
       integer nfed,i49
-      double precision d(255),c(255),earned,payroll,v(255),seded
+      double precision d(255),c(255),earned,payroll,v(255),seded,tax
       double precision dummy(13),extnd(0:100)
       common /psubr/ dummy,extnd
 c Schedule 8812 uses wages and net self-employment. Exclude
@@ -441,7 +441,11 @@ c c(37) includes. Restore option 49's federal omission.
 c Line 7 uses IT-213 line 4 and Schedule 8812 (2018 line 13,
 c 2021 line 25). sstax saves employee tax plus half SE tax.
       payroll=0d0
-      if(nfed.ge.3) payroll=max(0d0,c(253)-c(59))
+      tax=c(253)
+c For 2011 and 2012 option 88 puts Schedule SE line 13 in c(253).
+      if(int(extnd(88)).eq.1.and.(int(d(103)).eq.2011.or.
+     &   int(d(103)).eq.2012)) tax=tax+.5d0*c(175)-c(214)
+      if(nfed.ge.3) payroll=max(0d0,tax-c(59))
       end
 
       subroutine nyctc18(d,c,law,ctc)

@@ -1034,6 +1034,9 @@ c Exemptions for Dependents ONLY
          exemp=c(68)*xmp(law)                                              
       else                                                                      
          exemp=d(8)*xmp(law)                                                 
+c IT-201 item H: dependents whom the filer can claim federally.
+         if(d(105).gt.0d0.and.int(d(101)).ge.2005.and.
+     &      int(extnd(49)).ne.105) exemp=0d0
       endif                                                                     
 c Taxable Income                                                                
 c IT-220 years already use cleanfagi. Remove the marker once

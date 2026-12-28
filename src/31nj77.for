@@ -563,7 +563,12 @@ c which leaves that credit out and takes both taxes from the printed
 c table. The rebate then gives the tax back.
          if(replay) then
             care=0d0
-            saved=njrow(taxic)-njrow(taxid)
+            if(int(extnd(88)).gt.0) then
+               saved=njrow(wdollar(taxic,d))
+     &            -njrow(max(0d0,wdollar(taxic,d)-wdollar(pded,d)))
+            else
+               saved=njrow(taxic)-njrow(taxid)
+            endif
          else
             care=njcare(taxic,statax)-njcare(taxid,taxd)
             saved=statax-taxd
@@ -655,6 +660,7 @@ c Taxable income to look up in the credits' bands
 c Worksheet J and Form 2441 use discrete rates. tablk tests
 c strictly below the bracket end, so include its final cent.
          y=wcent(y,d)
+         if(replay.and.int(extnd(88)).gt.0) y=wdollar(y,d)
          pct=tablk(chcr18,6,y-.01d0,d)
          yf=c(2)
          if(fdiv.gt.0d0) yf=cleanfagi(d,c)

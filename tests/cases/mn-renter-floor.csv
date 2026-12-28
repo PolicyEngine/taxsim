@@ -1,0 +1,14 @@
+taxsimid,year,state,mstat,page,depx,gssi,pwages,rentpaid,opt1,opt1v,idtl
+# M1RENT line 10. At zero household income the credit (v37) is
+# 95% of (17% of $7,000 - 1% of $0) = $1,130.50.
+# Untaxed Social Security leaves AGI of zero before the $5,050 subtraction.
+1,2024,24,1,85,0,20000,0,7000,0,0,2
+# Three dependents subtract $19,695 even without the age subtraction.
+2,2024,24,1,40,3,0,0,7000,88,1,2
+# $5,000 - $7,280 floors to zero.
+3,2025,24,1,40,1,0,5000,7000,0,0,2
+# $19,000 - $14,040 - $5,200 floors to zero. Both amounts matter.
+4,2025,24,2,65,2,0,19000,7000,88,1,2
+# Exactly $5,050 gives zero. Another $100 cuts the credit by $0.95.
+5,2024,24,1,65,0,0,5050,7000,0,0,2
+6,2024,24,1,65,0,0,5150,7000,0,0,2

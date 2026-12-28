@@ -21,7 +21,7 @@ taxsimid,year,state,mstat,page,sage,pwages,swages,idtl,opt1,opt1v
 # Itemizing still wins.
 19,2012,41,1,40,0,169809,0,2,0,0
 20,2012,41,1,40,0,169809,0,2,51,1
-# A cent to each side of the wages where the choice changes. The rates are those of the deduction taken: 28% and 7% with the standard deduction in rows 21 and 25.
+# A cent to each side of the wages where the choice changes. The rates are those of the deduction taken: with the standard deduction 28% and 7% in row 21, and 33% x 1.0488 = 34.61% and 7% x 1.0488 = 7.34% in row 25, where the exemption is phased out.
 21,2012,41,6,40,0,116849.99,0,2,0,0
 22,2012,41,6,40,0,116850,0,2,0,0
 23,2012,41,6,40,0,142212.49,0,2,0,0
@@ -35,3 +35,7 @@ taxsimid,year,state,mstat,page,sage,pwages,swages,idtl,opt1,opt1v
 31,2005,45,6,40,0,160233.9,0,2,0,0
 32,2010,47,6,40,0,114286.27,0,2,0,0
 33,2010,47,6,40,0,138774.99,0,2,0,0
+# 2025: with the higher federal limit state tax alone can exceed the standard deduction of 15750. Row 35: without it Virginia's tax is 5.75% x 8750 = 503.13 lower and federal tax 416.16 higher. Row 36: at this income the limit is down to 16000, so federal tax is only 35% x 250 = 87.50 higher.
+34,2025,37,1,40,0,350000,0,2,0,0
+35,2025,47,1,40,0,300000,0,2,0,0
+36,2025,47,1,40,0,580000,0,2,0,0

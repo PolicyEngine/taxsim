@@ -624,7 +624,8 @@ c Income after deductions
 c St. 2001 c. 136: gifts within the limits of section 170 lower
 c Part B income before exemptions, even when the federal return
 c takes the standard deduction. They lower no other income.
-c Another federal year can allow more than the 50 percent of 2001.
+c Another federal year can allow more than the 50 percent of 2001,
+c and those of 2009 and 2020 can leave out unemployment pay.
 c Option 49 can give c(23) limits that don't fit this income. Those
 c returns keep the older order below.
       gift01=0d0
@@ -632,7 +633,7 @@ c returns keep the older order below.
      &      (int(extnd(49)).eq.0.or.int(extnd(49)).eq.50)
       if(giftb) gift01=min(tbinc1,c(23))
       if(giftb.and.int(d(101)).ne.2001)
-     &   gift01=min(gift01,.5d0*max(0d0,c(2)))
+     &   gift01=min(gift01,.5d0*max(0d0,c(2)+ui-c(78)))
 c Income after exemptions                                                       
       tbinc2 = max(0.d0,tbinc1 - gift01 - exemp)
 c   calculate A INCOME; taxed at 10%; after 1990 taxed at 12%                   

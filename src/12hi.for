@@ -302,10 +302,11 @@ c Gifts within Hawaii's limits of half of income, and 30% for
 c property. Income is Hawaii's: HRS 235-2.3(b) leaves out section
 c 86, so no benefits are in it. Leave out the $.001 as well.
       gifts=0d0
-      if(law.le.2007) then
+      if(law.le.2017) then
          base=max(0d0,agi)
          if(law.ge.1987) base=max(0d0,agi-agimill(iyr)/stflate(d))
          call stategifts(d,cash,asset)
+         if(law.ge.2008) cash=max(0d0,cash-c(235))
          gifts=min(.5d0*base,cash+min(asset,.3d0*base))
       endif
 c Former IRC 170(i) gives nonitemizers a share of those gifts. It
@@ -324,16 +325,6 @@ c Option 79 can bring the federal cap on state taxes (from 2018)
 c or a sales tax in their place. Hawaii then had neither.
       if(law.le.2007.and.iyr.ge.2018) xitded=xitded-c(215)+
      &   sum(d([50,51,54]),mask=[50,51,54].ne.int(extnd(49)))
-c c(30) holds the gifts that the federal year allows. Those limits
-c can differ under option 79: 30% of income for all gifts to 1969,
-c 60% or more for cash from 2018, and the federal share of a gain
-c or of benefits.
-      if(law.le.2007) then
-         held=c(23)
-c law79 moves a nonitemizer's gifts from c(23) to c(231).
-         if(in(iyr,1977,1986)) held=max(c(23),c(231))
-         xitded=xitded+(gifts-held)
-      endif
       if(law.ge.2008) fedagi=hifagi(d,c,law)
 c Act 97 (2011), parts II and III, use the same federal AGI test.
       if(law.ge.2011) then
@@ -343,12 +334,18 @@ c Act 97 (2011), parts II and III, use the same federal AGI test.
          xitded=hiitems(d,c,hicap)
          if(law.ge.2018) xitded=max(0d0,xitded+higift(d,c,law,agi))
       endif
-c Option 79 can bring a federal SALT cap before Act 97, or
-c a 1982-86 standard trial with gifts held outside c(30).
+c Option 79 can bring a federal SALT cap before Act 97.
       if(in(law,2008,2010).and.iyr.ge.2018)
      &   xitded=hiitems(d,c,.false.)
-      if(in(law,2008,2012).and.in(iyr,1982,1986).and.
-     &   d(4).eq.-2d0) xitded=xitded+c(231)
+c Replace federal gifts after hiitems removes any cash already
+c deducted in federal AGI. law79 keeps the full Schedule A gift
+c in c(231) on a nonitemizing trial.
+      if(law.le.2017) then
+         held=c(23)
+         if(in(iyr,1977,1986)) held=max(held,c(231))
+         if(law.ge.2008) held=held-c(235)
+         xitded=xitded+(gifts-held)
+      endif
 c N-11 Worksheet A-1 uses 7.5% of Hawaii AGI for all ages
 c from 2017 (Acts 27 of 2018, 13 of 2020 and 89 of 2021).
       if(law.ge.2017.and.(int(d(4)).ne.2.or.sep.ne.2)) then

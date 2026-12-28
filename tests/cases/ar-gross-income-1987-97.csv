@@ -16,7 +16,9 @@ taxsimid,year,state,mstat,page,sage,pwages,swages,nonprop,pensions,charcash,idtl
 7,1986,4,2,40,40,50000,0,0,0,16000,2,79,7,51,3
 8,1986,4,2,40,40,50000,0,0,0,16000,2,79,7,51,1
 9,1986,4,2,40,40,50000,0,0,0,16000,2,79,7,0,0
-# 10-14: Pensions over 6000 and both or neither spouse 55 or older: one exemption or two? As before this change.
+# 10-12: Two exemptions. Each column has 5500 or 8500 after deductions.
+# Twice 92.50 less 80 or 40 gives 105 or 145. Twice 192.50 less 60 gives 325.
+# 13-14: 19000 or 17000 taxable. 720 or 600 less 80 gives 640 or 520.
 10,1994,4,2,66,66,0,0,0,24000,0,2,0,0,0,0
 11,1994,4,2,54,54,0,0,0,24000,0,2,0,0,0,0
 12,1993,4,2,66,64,0,0,0,30000,0,2,0,0,0,0

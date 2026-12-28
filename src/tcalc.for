@@ -528,7 +528,10 @@ c Keep that election when it exceeds the standard deduction.
          if(citm(24).gt.c(3)) return
       endif
       best=c(1)+c(74)
-      if(i51.eq.0) best=min(best,taxitm)
+c A step that keeps the standard deduction keeps the state's own
+c deductions with it, though itemizing would now cost no more.
+      if(i51.eq.0.and..not.(small.and.stdwon.and.
+     &   (trynow.or.trybase))) best=min(best,taxitm)
       cstd=c
       ststd=st
       ds=d

@@ -27,8 +27,8 @@ taxsimid,year,state,mstat,page,sage,depx,age1,age2,pwages,idtl,opt1,opt1v
 19,1990,0,1,45,0,1,20,0,9000,2,49,225
 20,1990,0,1,45,0,1,20,0,9000,2,49,203
 21,1990,0,1,45,0,1,20,0,9000,2,49,209
-# Federal 953.40 - .10*(18683.60-10730)=158.04. Current VT share
-# .28*158.04=44.25 reduces 368.76 to 324.51 pending a state fix.
+# Federal 953.40 - .10*(18683.60-10730)=158.04. Vermont takes 28% of
+# 1475.04 - 158.04 = 368.76.
 22,1990,46,1,45,0,1,20,0,18683.60,2,0,0
 # Childless filer age ceiling does not apply. Same $700 as row 6.
 23,1990,0,3,66,0,1,20,0,5000,2,88,1

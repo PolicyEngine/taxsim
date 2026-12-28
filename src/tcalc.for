@@ -483,6 +483,20 @@ c state tax is added back in full.
       if(abs(d(6)).eq.41.and.d(2).eq.6d0.and.
      &   in(lawyr+int(extnd(79)),1991,1994)) ds(4)=-2
       call tcalc2(ds,lawyr,paid)
+c State tax alone can be more than the standard deduction. Then this
+c trial itemizes too. Try the standard deduction itself, and keep it
+c if the two taxes together are lower.
+      if(i51.eq.0.and.lawyr.ge.1977.and.ds(4).ne.-2d0.and.
+     &   c(26).gt.0d0) then
+         cstd=c
+         ststd=st
+         ds(4)=-2
+         call tcalc2(ds,lawyr,paid)
+         if(c(1)+c(74).ge.cstd(1)+cstd(74)-1d-9) then
+            c=cstd
+            st=ststd
+         endif
+      endif
 
 c Keep the original choice on a tie, including unused deductions
 c and any switch to federal itemization caused by state tax.

@@ -46,7 +46,7 @@ c the base (IL 93-18). nlaw has restored the omitted input.
       stdobbb=0d0
       if(law.lt.1995) return
       fedyr=int(d(101))
-      mst=int(d(2))
+      mst=mstsurv(int(d(2)))
       if(law.eq.2025.and.fedyr.ge.2025)
      &   stdobbb=filing(mst,750.,1500.,1125.,750.)
       if(c(26).eq.0d0) return
@@ -410,7 +410,8 @@ c code of 1987-90 adopted federal law from before they began.
         if((in(law,1987,1990).or.in(law,2013,2017)).and.
      &     in(ify,1991,2017).and.c(26).gt.0.d0) then
 c The state's SC1040 worksheets of 2014, 2016 and 2017 include
-c separate filers here. Option 14 has removed the exemptions.
+c separate filers here. With option 14 at 1, leave federal
+c personal exemptions out of worksheet line 4.
            xl4 = c(30)
            if(extnd(14).ne.1d0) xl4=xl4+c(68)*exem(ify)
            xl7 = c(24)+c(83)
@@ -432,17 +433,18 @@ c Option 85 can remove exemptions before the federal phaseout.
      &           adjust=max(0d0,adjust-d(7)*exem(ify))
            endif
         endif
-c 2018+ new SC DEPENDENT EXEMPTION (line w of the SC1040) ? $4,110              
-c is allowed for each eligible dependent.                                       
+c From 2018 SC1040 line w allows one exemption per dependent.
         exemp = 0.d0            
 c Section 12-6-1160 phases in a second exemption for each
 c child under six. Option 79 selects the state year's amount.
 c From 2005 a filer whom someone else can claim has no dependents
 c (IRC 152(b)(1)).
-        if(in(law,1994,2017).and.
-     &     .not.(d(105).gt.0d0.and.ify.ge.2005))
-     &     exemp=depage5(d)*exem(law)*min(1d0,.25d0*(law-1993))
-        if(law.ge.2018) exemp = xmp(law)*(d(8)+depage5(d))
+        if(.not.(d(105).gt.0d0.and.ify.ge.2005)) then
+           if(in(law,1994,2017))
+     &        exemp=depage5(d)*exem(law)*min(1d0,.25d0*(law-1993))
+           if(law.ge.2018)
+     &        exemp=xmp(law)*(d(8)+depage5(d))
+        endif
         taxinc=max(0.0d0,agi+tx-dedgan+add-exemp-adjust)
 c Keep the federal trial smooth below the itemization floor.
         roundsc=dedgan.gt.0d0.or.(law.lt.1995.and.d(70).gt.0d0
@@ -699,9 +701,13 @@ c deduction that person claims under (A), not the couple's total
         endif                                                                   
       endif 
  
-      exemp = 0.d0            
-      child6x=child6a(law)*ndeplt(6,d)
-      exemp = xmp(law)*d(8)        
+c IRC 152(b)(1) uses the federal year even with option 79.
+      exemp=0d0
+      child6x=0d0
+      if(.not.(d(105).gt.0d0.and.int(d(101)).ge.2005)) then
+         child6x=child6a(law)*ndeplt(6,d)
+         exemp=xmp(law)*d(8)
+      endif
 
 c QBI,addsen,stded does not conform to OBBB.
       add=tx+c(181)+c(221)+stdobbb

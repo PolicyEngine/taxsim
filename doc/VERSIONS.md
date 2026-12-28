@@ -43,7 +43,8 @@ GitHub limits the text of a Release to 125,000 characters. If the notes
 would pass 120,000, the script cuts the longest entries to their first
 sentence, marks each with […] and says where the whole text is. If that
 isn't enough, it cuts the longest ones further, after a word in the plain
-text before their first Markdown mark. Such a cut leaves at least 60
+text before their first Markdown mark. A dollar sign before a digit is an
+amount, not a mark. Such a cut leaves at least 60
 characters, […] included. The script never cuts a breaking change. If the
 notes still don't fit, the job fails. It counts characters in UTF-16 units,
 as GitHub does.

@@ -652,7 +652,8 @@ def table_end(names):
 def first_sentence(text):
     """text up to its first full stop that ends a sentence, or all of it."""
     for end in re.finditer(r"([\w%)`']+)\.(?= +[A-Z0-9`$(])", text):
-        if end.group(1) not in ABBREVIATIONS:
+        if (end.group(1) not in ABBREVIATIONS
+                and not text.endswith("D.C.", 0, end.end())):
             return text[:end.end()]
     return text
 

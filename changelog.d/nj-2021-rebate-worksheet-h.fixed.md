@@ -1,1 +1,1 @@
-New Jersey: the rebate of 2021 (up to $500 of the 2020 tax) now chooses between the property tax deduction and the $50 credit as Worksheet H of the 2020 form does, with the taxes of the printed table. It can rise or fall.
+New Jersey: the rebate of 2021 (up to $500 of the 2020 tax) now chooses between the property tax deduction and the $50 credit as Worksheet H of the 2020 form does, with the taxes of the printed table. It can rise or fall. With option 88 it can still choose otherwise near a step of the table, because fractions of different incomes are rounded together.

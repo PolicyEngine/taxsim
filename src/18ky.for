@@ -408,7 +408,9 @@ c Remove only the tax included federally. Option 49 can
 c omit it. After the federal SALT cap, restore property taxes.
         sttax=merge(0d0,d(50),int(extnd(49)).eq.50)
         if(iyr.ge.1987) sttax=c(215)
-        if(iyr.ge.2018) sttax=sttax-d(51)-d(54)
+        if(iyr.ge.2018) sttax=sttax
+     &     -merge(0d0,d(51),int(extnd(49)).eq.51)
+     &     -merge(0d0,d(54),int(extnd(49)).eq.54)
 c Schedule A lines 1-4 use combined Kentucky AGI after
 c Schedule M. In 1999 only 70% of premiums went on M.
 c Keep the Kentucky amount for ky740's protected items too.

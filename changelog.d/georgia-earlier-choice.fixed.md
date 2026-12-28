@@ -1,0 +1,1 @@
+Georgia: use the printed low-income credit to choose the earlier deduction for the 2022, 2023, 2025 and 2026 surplus refunds. Smoothing could make a low-income filer take the standard deduction and receive too large a refund. Near a tie, marginal rates keep the same deduction if itemizing leaves no Georgia tax.

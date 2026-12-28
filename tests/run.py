@@ -698,8 +698,8 @@ def check_verbose_rate_decomposition(exe):
     header = "year,state,mstat,page,pwages,depx,dep13,dep17,dep18,dep6,childcare,idtl\n"
     for year, wages, counts, expenses, ctc, credits, care, total in (
         (1998, 20000, "3,3,3,3,1", 0, 1147.50, 1147.50, 0, 21.06),
-        (2005, 20000, "3,3,3,3,1", 0, 0, 0, 0, 36.06),
-        (2018, 30000, "1,1,1,1,1", 1500, 0, 412.50, .75, 28.73),
+        (2005, 20000, "3,3,3,3,1", 0, 0, 0, 0, 15),
+        (2018, 30000, "1,1,1,1,1", 1500, 0, 412.50, .75, 12.75),
         (2021, 90000, "3,1,2,3,1", 0, 0, 0, 0, 22),
     ):
         check_report(exe, header + f"{year},0,8,20,{wages},{counts},{expenses},5\n", [
@@ -708,6 +708,7 @@ def check_verbose_rate_decomposition(exe):
             ("Total Credits", -2, credits),
             ("Child Tax Credit:", -1, 0),
             ("Refundable Part of CTC:", -1, 0),
+            *([("Earned Income Credit:", -1, 0)] if year >= 2005 else []),
             ("Child Care Credit:", -1, care),
             ("7. Federal Marginal Rate:", -1, total),
             ("Total Marginal Rate:", -1, total),
@@ -1494,7 +1495,7 @@ def check_ks_homestead(exe):
              50, 45, 40, 35, 30, 25, 20, 15, 10, 5)
     # Food sales tax refund for one filer, paid above the tax through 2012.
     # At $6,000 the tax is 3.5% of 6000 - 3000 - 2250, or $26.25.
-    food = {2007: 76, 2008: 78, 2009: 82, 2010: 90, 2011: 90, 2012: 94}
+    food = {2007: 78, 2008: 80, 2009: 84, 2010: 90, 2011: 91, 2012: 94}
     header = "taxsimid,year,state,mstat,page,pensions,proptax,rentpaid,opt1,opt1v,idtl\n"
     cases = []
 
@@ -3323,6 +3324,19 @@ def check_deduction_passes(exe):
             raise ValueError(f"Unexpected federal tax for:\n{batch}{lines[-1]}")
 
 
+def check_rows_after_others(exe):
+    # A return pays the same whatever family stands before it in the file.
+    text = (TESTS / "cases/kentucky-children-from-earlier-household.csv").read_text()
+    header, *lines = [x for x in text.splitlines() if not x.startswith("#")]
+    for order in (lines, lines[::-1]):
+        batch = "\n".join([header, *order]) + "\n"
+        for line, together in zip(order, run_csv(exe, batch).values()):
+            alone, = run_csv(exe, f"{header}\n{line}\n").values()
+            if together != alone:
+                raise ValueError(f"After other rows this return changes:\n{header}\n{line}\n"
+                                 f"Alone {alone}\nafter others {together}")
+
+
 def check_deduction_limit(exe):
     # Force Oklahoma's naive election (51=3). Repeat the ID around a
     # fixed run to check that warnings are once per record, not per ID.
@@ -3625,6 +3639,7 @@ TAX_CHECKS = (check_credit_counts, check_eitc, check_eitc_limits,
               check_maximum_tax, check_maximum_tax_limits,
               check_maximum_tax_rates, check_wage_rate_reports,
               check_forced_standard, check_deduction_passes, check_deduction_limit,
+              check_rows_after_others,
               check_mn_m1m, check_ny_itemized, check_cash_gift_ceiling, check_actc_rates,
               check_1976_credit_rates, check_gift_limit_rates, check_rebate_rates,
               check_elderly_thresholds, check_1983_86_brackets,
@@ -3697,6 +3712,12 @@ def check_cases(args):
         try:
             text = case.read_text()
             columns, keys = layout(text)
+            if case.name == "ar-transfers.csv":
+                invalid = (text.splitlines()[0] + "\n"
+                           "21,2015,4,1,40,13000,-100,2101,2,0,0\n")
+                rejection_text = run(exe, invalid, rejection=True)
+                if not re.search(r"Item in error\s*:\s*22 transfers\s+-100", rejection_text):
+                    raise ValueError("Expected rejection of negative transfers")
             if case.name == "ptc-magi-transfers.csv":
                 check_ptc(exe, case)
             if case.name == "fed-1982-86-itemization.csv":

@@ -1,8 +1,10 @@
 """Exercise tools/version.py on small git repositories."""
 
+import importlib.util
 import json
 import os
 from pathlib import Path
+import re
 import shutil
 import subprocess
 import sys
@@ -341,6 +343,76 @@ class VersionTest(unittest.TestCase):
         result = self.run_script("notes")
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("over the 120,000 that fit", result.stderr)
+
+    def test_long_notes_cut_first_sentences_after_a_word(self):
+        # 300 one-sentence entries of 600 characters don't fit whole.
+        files = {f"changelog.d/n{i}.fixed.md": f"Entry {i}: " + "word " * 117
+                 + "end.\n" for i in range(300)}
+        link = "Iowa: see [" + "the page " * 60 + "here](http://x)"
+        files["changelog.d/short.fixed.md"] = "Ohio: new rates.\n"
+        files["changelog.d/drop.breaking.md"] = "Drop v99. " + "y" * 300 + "\n"
+        files["changelog.d/link.fixed.md"] = link + " and more than that.\n"
+        self.commit(files)
+        _, notes, _ = self.notes()
+        self.assertLessEqual(len(notes), 120_000)
+        self.assertGreater(len(notes), 115_000)
+        listed = [line for line in notes.splitlines() if line.startswith("- ")]
+        self.assertEqual(len(listed), 303)
+        self.assertIn("- Ohio: new rates.", listed)
+        self.assertIn("- Drop v99. " + "y" * 300, listed)
+        self.assertIn(f"- {link} and more than that.", listed)
+        self.assertTrue(all(re.fullmatch(r"- Entry \d+:( word)+ \[\u2026\]", line)
+                            for line in listed if "Entry" in line))
+        self.assertIn("gives only its first sentence, or the start of it.", notes)
+
+    def test_first_sentences_that_fit_are_not_cut_further(self):
+        self.commit({
+            "changelog.d/a.breaking.md": "B" * 119_614 + "\n",
+            "changelog.d/b.fixed.md": "Fixed Ohio. " + "More " * 100 + "details.\n"})
+        _, notes, _ = self.notes()
+        self.assertIn("- Fixed Ohio. [\u2026]\n", notes)
+        self.assertIn("gives only its first sentence. changelog.d", notes)
+
+    def test_word_cuts(self):
+        spec = importlib.util.spec_from_file_location("taxsim_version", SCRIPT)
+        version = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(version)
+        words = "word " * 30
+        # A cut keeps to the plain text before the first mark.
+        plain = "Ohio: " + words
+        for marked in ("`a b`", "``a ` b``", "\\``a b`", "[a b](http://x 'y ) z')",
+                       "[a \\] b](http://x)", "**a b**", "_a b_", "<b>a b</b>",
+                       "~~a b~~", "~a b~", "$a b$", "| a b |"):
+            cuts = version.word_cuts(f"{plain}{marked} {words}")
+            self.assertEqual(cuts[-1], f"{plain}[\u2026]", marked)
+            self.assertEqual(version.word_cuts(f"Ohio: {marked} {words}"), [])
+        for text in (plain, "$5 (6%): a/b, " + words, "\U0001d7d8 " + words):
+            sizes = [version.utf16_units(cut) for cut in version.word_cuts(text)]
+            self.assertGreaterEqual(sizes[0], version.SHORTEST)
+            self.assertEqual(sizes, sorted(sizes))
+        self.assertEqual(version.word_cuts("A" * 100), [])
+        fixed = {"type": "fixed"}
+        text = "A" * 59 + " a " + "x" * 39
+        self.assertEqual(version.fit_words([fixed], [text], 63),
+                         ["A" * 59 + " [\u2026]"])
+        self.assertEqual(version.fit_words([], [], -1), [])
+        self.assertEqual(version.fit_words([{"type": "breaking"}], [words], 9), [words])
+        # The width found is the widest that fits, whatever the room.
+        texts = ["a" * (n % 9 + 1) + " " + " ".join(
+            "b" * (n * k % 7 + 1) for k in range(n + 9)) for n in range(25)]
+        items = [fixed] * len(texts)
+        size = version.utf16_units
+        sizes = {size(cut) for text in texts for cut in version.word_cuts(text) + [text]}
+        previous = 0
+        for room in range(800, sum(map(size, texts)) + 1, 37):
+            total = sum(map(size, version.fit_words(items, texts, room)))
+            best = max((sum(max([size(c) for c in version.word_cuts(t) + [t]
+                                 if size(c) <= width]
+                                or [size((version.word_cuts(t) + [t])[0])]) for t in texts)
+                        for width in sizes), key=lambda s: (s <= room, s if s <= room else -s))
+            self.assertEqual(total, best, room)
+            self.assertGreaterEqual(total, previous)
+            previous = total
 
     def test_long_notes_shorten_the_longest_entries(self):
         first = "Under Minn. Stat. 290.06 the credit is right."

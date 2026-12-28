@@ -1,0 +1,1 @@
+Maine, 1977–78: Filers who owed federal minimum tax paid too little because Maine omitted its 15% share. In 1977–82, filers with large gains and no regular federal tax could also pay too much because TAXSIM dropped itemized deductions that lowered their combined taxes.

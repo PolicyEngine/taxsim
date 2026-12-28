@@ -1,0 +1,1 @@
+North Dakota 1987–99 with option 51 at 3: where the next cent changes the deduction of a return with gifts, `frate` could be -99 and `srate` 0. Both now use the new deduction if that cent changes federal tax by a cent or more. The payroll rate `ficar` of 1994–99 is no longer 0 at such a cent, with or without gifts. No tax changes.

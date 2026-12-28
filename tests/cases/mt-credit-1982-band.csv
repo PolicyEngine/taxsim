@@ -1,0 +1,6 @@
+taxsimid,year,state,mstat,page,sage,pwages,swages,proptax,idtl,opt1,opt1v
+# 1982: 5% of the lower wage comes off, 10999.04 + 1 - .05 = 10999.99. In whole dollars that is 11000, the band of 4.8%: 560 - 527.999 = 32.00.
+# 2 is the same without option 88. 3: one dollar less is the band of 4.5%.
+1,1982,27,2,70,68,10999.04,1,560,2,88,1
+2,1982,27,2,70,68,10999.04,1,560,2,0,0
+3,1982,27,2,70,68,10998.04,1,560,2,88,1

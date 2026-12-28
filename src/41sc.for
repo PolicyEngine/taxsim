@@ -460,9 +460,9 @@ c With option 49 at 50 no state tax is deducted, so nothing cycles.
            if(scform) roundsc=.true.
         endif
 c By default keep parts of a cent, with either deduction: with the
-c step of one cent, rounding would spoil the marginal rates.
-        nodiv=roundsc.or.(in(law,2009,2019).and.law.ne.2014
-     &        .and..not.sclose)
+c step of one cent, rounding would spoil the marginal rates. So would
+c leaving out the dividend only with a gain or itemized deductions.
+        nodiv=.not.sclose
         if(nodiv) then
            taxinc=max(0d0,taxinc-(c(2)-cleanfagi(d,c)))
            if(roundsc.and.int(extnd(88)).gt.0) taxinc=wdollar(taxinc,d)

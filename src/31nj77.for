@@ -559,10 +559,16 @@ c and taxable income from the column with the lower net tax.
 c The care credit of 2018 to 2020 follows taxable income. Compare
 c what is owed after it.
 c The replay for the 2021 rebate keeps the choice of Worksheet H,
-c which leaves that credit out. The rebate then gives the tax back.
-         care=0d0
-         if(.not.replay) care=njcare(taxic,statax)-njcare(taxid,taxd)
-         if(statax-taxd.ge.propmin(law)/sep+care) then
+c which leaves that credit out and takes both taxes from the printed
+c table. The rebate then gives the tax back.
+         if(replay) then
+            care=0d0
+            saved=njrow(taxic)-njrow(taxid)
+         else
+            care=njcare(taxic,statax)-njcare(taxid,taxd)
+            saved=statax-taxd
+         endif
+         if(saved.ge.propmin(law)/sep+care) then
             smooth=taxid
             taxinc=max(0d0,taxinc-pded)
             taxbc=taxd
@@ -627,6 +633,17 @@ c Report the same cents used by the income tests.
       contains
 
 c The care credit of 2018 to 2020 at taxable income t and tax tx.
+c Tax by the printed table of 2015-20: below $100,000 the tax on
+c the middle of each $50 row, in whole dollars.
+      double precision function njrow(t)
+      double precision t,x,r
+      integer k
+      x=wcent(t,d)
+      if(x.lt.100000d0) x=50d0*aint(x/50d0+1d-9)+25d0
+      call look(tab15(1,1,law,m),x,8,k,njrow,1d0,0d0,r,d)
+      if(x.lt.100000d0) njrow=anint(njrow)
+      end function njrow
+
       double precision function njcare(t,tx)
       double precision, intent(in) :: t,tx
       njcare=0d0

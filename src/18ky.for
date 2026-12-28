@@ -1096,6 +1096,8 @@ c nlaw restores the input that option 49 omitted federally.
 c     AGI                                                                       
       addit=d(124)                                                           
       subtra=d(22)                                                           
+c Deduct qualifying alimony omitted from pre-1977 federal AGI.
+      if(d(101).lt.1977d0) subtra=subtra+fed(62)
       agi=c(2)+addit-subtra+c(235)
       agi=agi-c(79)
       agi=agi-max(d(29),0.0d0)

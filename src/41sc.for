@@ -273,7 +273,11 @@ c https://www.dor.sc.gov/sites/dor/files/forms/Sc1040Instr_2020.pdf
 c Sections 12-6-1170(A),(B). Limit each owner's income before
 c reducing that person's age deduction, as in sctax22.
       if(law.ge.1983) then
-         call penalloc(d,d(20)+d(72),55,pent,pens)
+c Option 49 can leave a pension out of income.
+         pension=d(20)+d(72)
+         i49=int(extnd(49))
+         if(i49.eq.20.or.i49.eq.72) pension=pension-d(i49)
+         call penalloc(d,pension,55,pent,pens)
          capt=pnsion(law)
          caps=pnsion(law)
          if(law.ge.1993) then
@@ -405,7 +409,10 @@ c code of 1987-90 adopted federal law from before they began.
         ify=int(d(101))
         if((in(law,1987,1990).or.in(law,2013,2017)).and.
      &     in(ify,1991,2017).and.c(26).gt.0.d0) then
-           xl4 = c(30)+c(68)*exem(ify)
+c The state's SC1040 worksheets of 2014, 2016 and 2017 include
+c separate filers here. Option 14 has removed the exemptions.
+           xl4 = c(30)
+           if(extnd(14).ne.1d0) xl4=xl4+c(68)*exem(ify)
            xl7 = c(24)+c(83)
            adjust =  max(0.0d0,xl4 - xl7)
 c Section 12-6-50(17) also applies without Schedule A. It names
@@ -656,7 +663,10 @@ c      agi=agi-disab(d,c,law)
 
 c retirement exclusion 
 
+c Option 49 can leave a pension out of income.
       pension=d(20)+d(72)
+      i49=int(extnd(49))
+      if(i49.eq.20.or.i49.eq.72) pension=pension-d(i49)
       call penalloc(d,pension,55,pent,pens)
       if(d(205).ge.65) then 
          pendedt=twn(pent,0d0,10000d0)

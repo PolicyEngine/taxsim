@@ -109,6 +109,10 @@ c xmp and earmax need updating for 2024
      & tab22(3,3,2022:2025)
       dimension tab90(2,6),eicr(2018:last),earmax(1987:last),                   
      & xmp(2018:last)
+      dimension phase1(2013:2017),phasej(2013:2017),phaseh(2013:2017)
+      data phase1/250000d0,254200d0,258250d0,259400d0,261500d0/
+      data phasej/300000d0,305050d0,309900d0,311300d0,313800d0/
+      data phaseh/275000d0,279650d0,284050d0,285350d0,287650d0/
       dimension pnsion(1977:last),pns65(1993:last),char(1977:1984)              
       double precision irales,keoles                                            
       logical roundsc,overcent,scform,sclose,nodiv
@@ -401,11 +405,15 @@ c code of 1987-90 adopted federal law from before they began.
            xl4 = c(30)+c(68)*exem(ify)
            xl7 = c(24)+c(83)
            adjust =  max(0.0d0,xl4 - xl7)
-c Section 12-6-50(17) also applies without Schedule A.
+c Section 12-6-50(17) also applies without Schedule A. It names
+c joint returns, surviving spouses, heads and the unmarried, but
+c not separate filers. The limits are those of the state year.
         elseif(in(law,2013,2017).and.in(ify,1991,2017)
-     &         .and.sep.eq.1.and.mstsurv(mst).ne.5
-     &         .and.extnd(14).ne.1d0.and.c(39).gt.0d0) then
-           xl4=filing(mst,250000d0,300000d0,275000d0,0d0)
+     &         .and.sep.eq.1.and.extnd(14).ne.1d0
+     &         .and.c(39).gt.0d0) then
+           xl4=phase1(law)
+           if(mst.eq.4.or.mst.eq.7) xl4=phaseh(law)
+           if(mst.eq.2.or.mstsurv(mst).eq.5) xl4=phasej(law)
 c By default the phaseout is smooth: give back what it took.
            if(int(extnd(88)).le.0.or.overcent(cleanfagi(d,c),xl4)) then
 c Option 85 can remove exemptions before the federal phaseout.
@@ -419,8 +427,11 @@ c is allowed for each eligible dependent.
         exemp = 0.d0            
 c Section 12-6-1160 phases in a second exemption for each
 c child under six. Option 79 selects the state year's amount.
-        if(in(law,1994,2017)) exemp=depage5(d)*exem(law)
-     &      *min(1d0,.25d0*(law-1993))
+c From 2005 a filer whom someone else can claim has no dependents
+c (IRC 152(b)(1)).
+        if(in(law,1994,2017).and.
+     &     .not.(d(105).gt.0d0.and.ify.ge.2005))
+     &     exemp=depage5(d)*exem(law)*min(1d0,.25d0*(law-1993))
         if(law.ge.2018) exemp = xmp(law)*(d(8)+depage5(d))
         taxinc=max(0.0d0,agi+tx-dedgan+add-exemp-adjust)
 c Keep the federal trial smooth below the itemization floor.

@@ -701,7 +701,10 @@ c care contribution) is added after, so credits do not offset it.
       statax = max(statax-credit,0.0d0)
       statax=statax+ccsecon
       ctc=0.d0
-      excess=max(0.d0,agi-125000.d0)
+      excess=max(0.d0,c(2)-125000.d0)
+      if(int(extnd(88)).eq.1) then
+         excess=1000*ceil(excess/1000d0)
+      endif
       if(law.le.2024) then
          numkid=numlt(6,d)
       else

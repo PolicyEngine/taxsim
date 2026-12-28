@@ -564,8 +564,11 @@ c table. The rebate then gives the tax back.
          if(replay) then
             care=0d0
             if(int(extnd(88)).gt.0) then
-               saved=njrow(wdollar(taxic,d))
-     &            -njrow(max(0d0,wdollar(taxic,d)-wdollar(pded,d)))
+c A split pension already has its form income (see njcare).
+               form=wdollar(taxic,d)
+               if(whole) form=max(0d0,gross-wdollar(exemp+edical,d)
+     &                                -abldw)
+               saved=njrow(form)-njrow(max(0d0,form-wdollar(pded,d)))
             else
                saved=njrow(taxic)-njrow(taxid)
             endif

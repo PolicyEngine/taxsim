@@ -350,6 +350,7 @@ c nts,hymax*,
       dimension d(255), c(255)                                          
       integer s, sep                                                            
       logical in,netbiz,maroom,giftb
+      double precision left
       double precision macare
       double precision blind, bus, ch, fica, rnt, scred, ntscr                  
       double precision ntsr, licrr,loss1,loss2                                  
@@ -863,6 +864,20 @@ c Part 4 of MA Schedule B (changes done 10/8/2020)
 c Total taxable B income                                                        
       taxbin = tbinc2 + tbinc3
       if(law.eq.2001.and..not.giftb) taxbin=max(0d0,taxbin-c(23))
+c Schedule B of 2001, lines 21-25: unused exemptions come off
+c dividends and short-term gains together. What is left counts as
+c dividends first, so they lower the gains taxed at 12% first.
+      if(giftb) then
+         spare=0d0
+         if(sep.eq.1) spare=max(0d0,
+     &      exemp-max(0d0,binc-bded-gift01))
+         left=max(0d0,xl35-spare)
+         tbinc3=min(left,divrec)
+         ainc=left-tbinc3
+         taxbin=tbinc2+tbinc3
+         excxmpd=0d0
+         excxmps=0d0
+      endif
 c State Tax on B income (5%)
       if(law.ne.1989) then                                                      
         statxb=tab89(law)*max(0.d0,taxbin-excxmpd)  

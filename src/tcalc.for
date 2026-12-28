@@ -318,6 +318,9 @@ c dividend marker. Report that amount on both lines.
 
       subroutine standardtrial
       logical items,gifts,current,independent,overcent,arkeep
+c A return below leaves before the test that sets these two.
+      trynow=.false.
+      small=.false.
       items=.false.
       independent=.false.
       gifts=.false.

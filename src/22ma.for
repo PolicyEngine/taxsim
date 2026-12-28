@@ -868,10 +868,10 @@ c Part 4 of MA Schedule B (changes done 10/8/2020)
 c Total taxable B income                                                        
       taxbin = tbinc2 + tbinc3
       if(law.eq.2001.and..not.giftb) taxbin=max(0d0,taxbin-c(23))
-c Schedule B of 2001, lines 21-25: unused exemptions come off
-c dividends and short-term gains together. What is left counts as
-c dividends first, so they lower the gains taxed at 12% first.
-      if(giftb) then
+c Schedule B, lines 35-39 (21-25 in 2001): unused exemptions come
+c off dividends and short-term gains together. What is left counts
+c as dividends first, so they lower the short-term gains first.
+      if(law.ge.1999.and.(law.ne.2001.or.giftb)) then
          spare=0d0
          if(sep.eq.1) spare=max(0d0,
      &      exemp-max(0d0,binc-bded-gift01))
@@ -1596,6 +1596,15 @@ c Part 4 of MA Schedule B (changes done 10/8/2020)
       ainc = xl39                                                             
 
 c Total taxable B income                                                        
+c Unused exemptions come off dividends and short-term gains
+c together. What is left counts as dividends first.
+      spare=0d0
+      if(sep.eq.1) spare=max(0d0,exemp-max(0d0,binc-bded))
+      rest=max(0d0,xl35-spare)
+      tbinc3=min(rest,xl9)
+      ainc=rest-tbinc3
+      excxmpd=0d0
+      excxmps=0d0
       taxbin = tbinc2 + tbinc3
 
 c State Tax on B income (5%)                                                    

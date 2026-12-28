@@ -606,6 +606,9 @@ c 2005 (IRC 152(b)(1)).
             x9=coctc(law)*d(210)
             x10=min(x8,x9)
             x11=c(37)
+c A claimed filer's c(37) can hold a scholarship, and before 1975 it
+c leaves out a business loss. Neither changes what was earned.
+            if(d(105).gt.0d0) x11=min(x11,max(0d0,d(85)+d(17)))
             x12=max(x11-2500.d0,0.d0)
             x13=.15*x12
 c DR 0104CN Section C/D: line 21 is the smaller of line 10 and line
@@ -1168,6 +1171,9 @@ c 2005 (IRC 152(b)(1)).
             x9=coctc(law)*d(210)
             x10=min(x8,x9)
             x11=c(37)
+c A claimed filer's c(37) can hold a scholarship, and before 1975 it
+c leaves out a business loss. Neither changes what was earned.
+            if(d(105).gt.0d0) x11=min(x11,max(0d0,d(85)+d(17)))
             x12=max(x11-2500.d0,0.d0)
             x13=.15*x12
 c DR 0104CN Section C/D: line 21 is the smaller of line 10 and line

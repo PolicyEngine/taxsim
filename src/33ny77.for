@@ -1036,7 +1036,11 @@ c Exemptions for Dependents ONLY
          exemp=d(8)*xmp(law)                                                 
       endif                                                                     
 c Taxable Income                                                                
-      taxinc=max(0.0d0,agi-deduc-exemp)
+c IT-220 years already use cleanfagi. Remove the marker once
+c for both the schedule and the worksheet limits.
+      off=agimill(int(d(101)))/stflate(d)
+      if(in(law,1977,1982)) off=0d0
+      taxinc=max(0d0,agi-off-deduc-exemp)
       taxy = taxinc                                                             
 c 1985-86 IT-201 lines 49-52. Separate federal returns require
 c separate NY forms (status 4), with no family adjustment.
@@ -1125,11 +1129,9 @@ c Split income can leave a few bits above an exact threshold.
       endif
 c Compare income with limits in whole cents, without the $.001
 c TAXSIM adds to dividends. Straight lines use cagi, not rounded.
-      off=agimill(int(d(101)))
-      if(in(law,1977,1982)) off=0d0
       cagi=agi-off
       agix=wcent(cagi,d)
-      tix=wcent(taxinc-off,d)
+      tix=wcent(taxinc,d)
 c     The state maximum tax rates were reduced year by year                     
       do 998 i=1,15                                                             
       do 997 j=1,2                                                              
@@ -1929,7 +1931,10 @@ c who isn't a qualifying child. Line 6 is the child tax credit, so
 c keep no more than the children's own part after the phaseout,
 c worked out as on the federal return.
          kyr = int(d(101))
-         if(kyr.ge.1997) call phasebase(d,kyr,fbase,ftol,phss)
+         if(kyr.ge.1997) then
+            call phasebase(d,kyr,fbase,ftol,phss)
+            if(int(extnd(88)).eq.1) fbase=wcent(fbase,d)
+         endif
          if(in(kyr,2018,2026).and.kyr.ne.2021) then
             odc = 500d0*max(0d0,d(8)-nfed)
             if(odc.gt.0d0) then
@@ -1951,7 +1956,7 @@ c        The limit is tested in whole cents.
          if(d(3).eq.2) then
             steps = max(0d0,ceil((c(2)-cphase-.01d0)/1000d0))
             if(int(extnd(88)).eq.1.and.kyr.ge.1997)
-     &         steps = phaseunits(wcent(fbase,d),cphase,1000d0,ftol)
+     &         steps = phaseunits(fbase,cphase,1000d0,ftol)
             flin8 = min(flin8,max(0d0,1000d0*nfed-50d0*steps))
          endif
       else if(in(law,2018,2023).and.numctc.gt.0) then

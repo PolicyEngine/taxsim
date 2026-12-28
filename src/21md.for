@@ -3,12 +3,56 @@ c year-by-year sources and scope notes in doc/md-worksheets.md.
       logical function mdmustfile(d,c,law,sub)
       implicit double precision(a-h,o-z)
       dimension d(255),c(255)
-      integer limits(4,2017:2025)
+      integer limits(4,2017:2025),prior(6,1977:2016)
       double precision mdflate
       logical isexe,agevars,depvars,ispuf
       common/comexe/isexe,agevars,depvars,ispuf
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
+c Article 81 sec. 294, then TG 10-805 and 10-809. IRS Form 1040
+c filing charts and Pub. 501 Table 1. Single, head, joint,
+c separate, age additions for unmarried and married filers.
+      data prior/
+     & 2950,2950,4700,750,750,750, ! 1977
+     & 2950,2950,4700,750,750,750, ! 1978
+     & 3300,3300,5400,1000,1000,1000, ! 1979
+     & 3300,3300,5400,1000,1000,1000, ! 1980
+     & 3300,3300,5400,1000,1000,1000, ! 1981
+     & 3300,3300,5400,1000,1000,1000, ! 1982
+     & 3300,3300,5400,1000,1000,1000, ! 1983
+     & 3300,3300,5400,1000,1000,1000, ! 1984
+     & 3430,3430,5620,1040,1040,1040, ! 1985
+     & 3560,3560,5830,1080,1080,1080, ! 1986
+     & 4440,4440,7560,1900,750,600, ! 1987
+     & 4950,6350,8900,1950,750,600, ! 1988
+     & 5100,6550,9200,2000,750,600, ! 1989
+     & 5300,6800,9550,2050,800,650, ! 1990
+     & 5550,7150,10000,2150,850,650, ! 1991
+     & 5900,7550,10600,2300,900,700, ! 1992
+     & 6050,7800,10900,2350,900,700, ! 1993
+     & 6250,8050,11250,2450,950,750, ! 1994
+     & 6400,8250,11550,2500,950,750, ! 1995
+     & 6550,8450,11800,2550,1000,800, ! 1996
+     & 6800,8700,12200,2650,1000,800, ! 1997
+     & 6950,8950,12500,2700,1050,850, ! 1998
+     & 7050,9100,12700,2750,1050,850, ! 1999
+     & 7200,9250,12950,2800,1100,850, ! 2000
+     & 7450,9550,13400,2900,1100,900, ! 2001
+     & 7700,9900,13850,3000,1150,900, ! 2002
+     & 7800,10050,15600,3050,1150,950, ! 2003
+     & 7950,10250,15900,3100,1200,950, ! 2004
+     & 8200,10500,16400,3200,1250,1000, ! 2005
+     & 8450,10850,16900,3300,1250,1000, ! 2006
+     & 8750,11250,17500,3400,1300,1050, ! 2007
+     & 8950,11500,17900,3500,1350,1050, ! 2008
+     & 9350,12000,18700,3650,1400,1100, ! 2009
+     & 9350,12050,18700,3650,1400,1100, ! 2010
+     & 9500,12200,19000,3700,1450,1150, ! 2011
+     & 9750,12500,19500,3800,1450,1150, ! 2012
+     & 10000,12850,20000,3900,1500,1200, ! 2013
+     & 10150,13050,20300,3950,1550,1200, ! 2014
+     & 10300,13250,20600,4000,1550,1250, ! 2015
+     & 10350,13350,20700,4050,1550,1250/ ! 2016
 c Single (including dependent), head, age additions for single
 c or head and for each spouse on a joint return. No blindness.
       data limits/
@@ -21,19 +65,40 @@ c or head and for each spouse on a joint return. No blindness.
      3 13850,20800,1850,1500,
      4 14600,21900,1950,1550,
      5 15750,23625,2000,1600/
-      threshold=limits(1,law)
-      if(d(3).eq.2d0) then
+      if(law.le.2016) then
+         if(d(3).eq.2d0) then
+            threshold=prior(4,law)
+         elseif(d(2).eq.2d0.or.mstsurv(int(d(2))).eq.5) then
+            threshold=prior(3,law)+d(9)*prior(6,law)
+c A survivor has one fewer exemption than a joint return.
+            if(d(2).ne.2d0) threshold=threshold-prior(4,law)
+c In 1987 seniors skip the standard deduction phase-in.
+            if(law.eq.1987.and.d(9).gt.0d0) threshold=threshold+1240
+         else
+            threshold=prior(1,law)
+            if(d(2).eq.4d0) threshold=prior(2,law)
+            if(d(205).ge.65d0) then
+               threshold=threshold+prior(5,law)
+               if(law.eq.1987) then
+                  threshold=5650d0
+                  if(d(2).eq.4d0) threshold=7050d0
+               endif
+            endif
+         endif
+      elseif(d(3).eq.2d0) then
+         threshold=limits(1,law)
 c No age increment on separate returns.
          if(law.eq.2017) threshold=4050d0
          if(law.eq.2018) threshold=5d0
       elseif(d(2).eq.2d0) then
-         threshold=2*threshold+d(9)*limits(4,law)
+         threshold=2*limits(1,law)+d(9)*limits(4,law)
       elseif(d(2).eq.4d0.and.mstsurv(int(d(2))).eq.5) then
 c Form 502 has a separate survivor threshold before 2018.
-         threshold=2*threshold
+         threshold=2*limits(1,law)
          if(law.eq.2017) threshold=16750d0
          if(d(205).ge.65d0) threshold=threshold+limits(4,law)
       else
+         threshold=limits(1,law)
          if(d(2).eq.4d0) threshold=limits(2,law)
          if(d(205).ge.65d0) threshold=threshold+limits(3,law)
       endif
@@ -61,8 +126,9 @@ c Option 89 also includes two Schedule C amounts in otherprop.
      &        +max(0d0,d(213))
       endif
 c Only dependent filers subtract other Maryland subtractions.
-c Compare whole cents.
+c Compare whole cents. A sum can end just below half a cent.
       if(d(105).gt.0d0) gross=gross-sub
+      if(law.le.2016) gross=rndup(gross)
       mdmustfile=dnint(100d0*gross).ge.100d0*threshold
       end
 
@@ -584,7 +650,7 @@ c no source for 2024 stdm,pex just guessed
       logical isexe,agevars,depvars,ispuf
       common/comexe/isexe,agevars,depvars,ispuf
       dimension clean(255)
-      logical in,uisplit,dep502
+      logical in,uisplit,dep502,mdmustfile
       namelist/md21/credno,eldcr,ptcr,earncr,eicno,eicref,
      & credref,refcr,chref,credit,chcr,rebate
 
@@ -1044,8 +1110,13 @@ c Credits
       eicref=0d0
       eicno=0d0
       ptcr=0d0
+      sub=d(22)+penexc+chexp+uided
+c Zero liability before credits. Keep refundable EIC below filing.
+      if(law.lt.2017) then
+         if(in(law,1987,1990)) sub=sub+.4d0*max(c(5),0d0)
+         if(.not.mdmustfile(d,c,law,sub+capded)) taxbc=0d0
+      endif
       if(law.ge.2017) then
-         sub=d(22)+penexc+chexp+uided
          call mdworksheets(d,c,law,sub,taxbc,eicno,eicref,ptcr)
          earncr=eicno+eicref
       elseif(law.ge.1987) then

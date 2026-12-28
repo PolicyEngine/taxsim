@@ -188,6 +188,10 @@ c the nonrefundable credits c(58), incl. the credit for other
 c dependents; the 2021 child care credit is refundable and is not in
 c line 22) plus the NIIT c(173).
          fedtax=max(0d0,c(52)+c(70)-c(58))+c(173)
+c Option 79 can pair 2021 with pre-2001 federal tax.
+         iyr=int(d(101))
+         if(in(iyr,1987,2000)) fedtax=max(0d0,
+     &      fedtax-c(100)*agimill(iyr)/stflate(d))
       else
          fedtax=0d0
       endif
@@ -215,10 +219,9 @@ c LA Schedule E limitation on federal deduction for exempt income
       endif
 
 c AGI
-      agi=c(2)
 c IT-540 removes taxable benefits in subtr. Exclude only the
-c direct dividend marker from the 2022-24 bracket calculation.
-      if(in(law,2022,2024)) agi=agi-agimill(int(d(101)))
+c direct dividend marker from the bracket calculation.
+      agi=c(2)-agimill(int(d(101)))/stflate(d)
       agi=agi-subtr+ftadd
 
 c Tax Table Income Income
@@ -640,6 +643,7 @@ c Option 86 supplies fixed benefits on separate returns.
      &+ prent*abs(max(d(73),-25000.0d0/sepret))/(50000.0d0/sepret)           
       agix = max(0.0d0,agi)               
       call phasebase(d,lawyr,phagi,agitol,phss)
+      stepagi=stepcent(phagi)
 c Enhanced Deduction for Seniors (Schedule 1-A, Part V, line 32).
 c IRC 151(d)(5)(C)(v) requires married filers to file jointly.
       if(in(lawyr,2025,2028).and.sepret.ne.2) then
@@ -1088,8 +1092,8 @@ c Form 2441 lines 4-8. Step the primary wage and AGI together.
       if(mstat.eq.2) careup=max(0d0,min(child,earnh+1d0,earnw))
       child=max(0d0,min(child,careinc))
       if(int(extnd(88)).eq.1) then
-         chr=cdccrate(lawyr,phagi,agitol)
-         chrup=cdccrate(lawyr,phagi+dagidw,agitol)
+         chr=cdccrate(lawyr,stepagi,agitol)
+         chrup=cdccrate(lawyr,stepcent(phagi+dagidw),agitol)
       else
 c The default also steps line 8. Allow for roundoff when
 c several income sources add to an exact threshold.
@@ -1188,7 +1192,7 @@ c IRC 152(b)(1) and 24. A dependent cannot claim either credit.
       x8=x5+x7
       x9=200000d0*max(1d0,d(7))
       cphase=x9
-      steps=phaseunits(phagi,x9,1000d0,agitol)
+      steps=phaseunits(stepagi,x9,1000d0,agitol)
       x10=steps*1000
       x11=.05*x10
       xb1=0

@@ -32,6 +32,6 @@ taxsimid,year,state,mstat,page,pwages,dividends,ltcg,proptax,pbusinc,gssi,idtl,m
 # 13. A business loss offsets large wages. Exact AGI $137,300 retains all $3,000 of exemption, rate 16.20%.
 13,2002,0,1,40,1135800,500.07,1000,134000,-1000000.07,0,2,12,52,100,0,0
 113,2002,0,1,40,1135800,500.07,1000,134000,-1000000.07,0,2,12,52,100,88,1
-# 14. AGI $137,300.0001339075 after half of SE tax exceeds the threshold. Tax $27,919, rate 22.20%.
+# 14. With option 88, $137,300.0001339075 rounds to the threshold as in row 11 ($27,925, 16.20%).
 14,2002,0,1,40,96335.64,500,1000,134000,39999.99,0,2,12,52,100,0,0
 114,2002,0,1,40,96335.64,500,1000,134000,39999.99,0,2,12,52,100,88,1

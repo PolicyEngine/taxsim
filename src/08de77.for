@@ -20,7 +20,7 @@ c energy efficiency rebate (d(38)) should probably be ignored.
       dimension tab85(17),tab86(17),tab87(17),tab88(17),tab96(17)               
       dimension d(255),c(255),xmp(1977:last,3),ded(1977:1986),          
      & xcoef(1991:1997),aif92(1992:2012),chlim(1999:last),pns(1977:last)        
-     &,aif13(2013:2017)                                                         
+     &,aif13(2013:2017),vui(255)
       namelist/de08/ pent,pens,retyt,retys,retded,retdedt,retdeds,
      & agit,agis,agi,tage,sage,taxinh,taxinw,stath,statw,gcredt,gcreds,
      & eicref,eicnon
@@ -171,8 +171,9 @@ c PIT-RES line 6 subtracts each spouse's exclusion in that spouse's
 c column before line 12 Delaware AGI (filing status 4). Remove
 c taxable Social Security from the same column as splitagi.
          call penalloc(d,c(79),55,ssbent,ssbens)
+         call uiowned(d,c,vui)
          call splitagi(agi-retded,retdedt+ssbent,retdeds+ssbens,
-     &                 d,c,agit,agis)
+     &                 vui,c,agit,agis)
          cinc=agi-(agit+agis)
       else
          agit=0

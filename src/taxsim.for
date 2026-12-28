@@ -533,6 +533,21 @@ c Subtracting two nearly equal taxes loses digits in the rate.
               t(13)=rndup(t(13))
               d(24)=rndup(d(24))
            endif
+c Preserve half-cent ties exposed by removing the dividend
+c marker. Only adjust display values after both tax passes.
+           lawst=lawyr+int(extnd(79))
+           if(agimill(lawyr).gt.0d0.and..not.qbiout.and.
+     &        ((istate.eq.19.and.(lawst.lt.2003.or.
+     &          (lawst.gt.2008.and.lawst.le.2021).or.
+     &          lawst.ge.2025)).or.
+     &         (istate.eq.33.and.lawst.ge.1983.and.
+     &          (lawst.lt.2022.or.data(105).le.0d0)).or.
+     &         (istate.eq.34.and.lawst.ge.1989.and.
+     &          lawst.le.2015))) then
+              t(7)=orprint(t(7))
+              t(13)=orprint(t(13))
+              if(sold.gt.0d0) sold=rndup(sold)
+           endif
            call out
      &   (mtr,idtl,x,size(x),fold,sold,fica,frate,srate,ficar,data)
          else

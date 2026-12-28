@@ -1,0 +1,5 @@
+taxsimid,year,state,mstat,page,sage,psemp,pensions,proptax,charcash,mtr,idtl,opt1,opt1v,opt2,opt2v
+# Couples whose pension owner isn't known keep their result, with option 21 as well: no gifts are added for a federal year of 1982-86.
+1,1986,4,2,40,40,30000,6001,1000,3000,85,2,79,7,21,1998
+2,1986,4,2,40,40,30000,6001,1000,3000,85,2,79,7,0,0
+3,1986,4,2,40,40,58000,6001,0,10505,85,2,79,8,21,1998

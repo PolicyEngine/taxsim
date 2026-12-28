@@ -25,6 +25,12 @@ c calculation resets /newshr/ and /calc/ before using them again.
       common/calc/s(25)
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
+      logical replay
+      common/gareplay/band,replay
+      common/mtrstep/fdiff,mtr
+      logical keepstd
+      logical, save :: basestd=.false.
+      double precision, save :: basecredit=0d0
       logical wide,separate,eicok
       logical unsure,bytrial,asmain,before
       common/gaown/paidk(2),unsure,bytrial,asmain,before
@@ -32,6 +38,7 @@ c calculation resets /newshr/ and /calc/ before using them again.
       common/comexe/isexe,agevars,depvars,ispuf
 
       paid=0d0
+      replay=.false.
       bytrial=.false.
       asmain=.false.
       id=int(abs(d(6)))
@@ -127,13 +134,30 @@ c Slot 4 is -2 for the standard deduction and -1 for itemizing.
 c In 2021 the federal child credit also counted children of 17.
             if(agevars) q(208)=numlt(merge(18,17,iy.eq.2021),q)
             if(i51.ne.3) q(4)=-k
+            replay=int(extnd(88)).le.0
+            band=0d0
             call tcalc2(q,iy,0d0)
+            replay=.false.
             asmain=asmain.or.unsure
             cost=f(1)+f(74)
 c Choose as tcalc does: the standard deduction on a tie, unless its
 c trial ended up itemizing fewer expenses (#472).
-            if(k.eq.1.and.cost.ge.best.and.(f26.le.0d0.or.
-     &         f(24).le.f24.or.cost-best.gt.1d-9)) cycle
+            if(k.eq.1) then
+               keepstd=cost.ge.best.and.(f26.le.0d0.or.
+     &            f(24).le.f24.or.cost-best.gt.1d-9)
+c A small probe can cross a tie within a printed credit band.
+c Keep the base election there, but allow a real credit step.
+               if(fdiff.eq.0d0) then
+                  basestd=keepstd
+                  basecredit=band
+               elseif(i51.eq.0.and.int(extnd(88)).le.0.and.
+     &            abs(fdiff).le.1d0.and.abs(cost-best).lt.abs(fdiff)
+     &            .and.s(11).ge.s(13).and.band.eq.basecredit.and.
+     &            band.gt.0d0.and.band.lt.26d0.and.d(105).eq.0) then
+                  keepstd=basestd
+               endif
+               if(keepstd) cycle
+            endif
             f24=f(24)
             f26=f(26)
             best=cost

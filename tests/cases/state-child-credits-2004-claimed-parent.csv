@@ -1,10 +1,14 @@
-taxsimid,year,state,mstat,page,depx,age1,pwages,idtl,opt1,opt1v
+taxsimid,year,state,mstat,page,depx,age1,pwages,idtl,opt1,opt1v,age2,psemp,nonprop,otheritem
 # 1-2: Maryland law of 2023 and 2025 beside the federal return of 2004: income of 3100 is under 15000, so the credit for a child of two is 500.
-1,2004,21,8,18,1,2,3100,2,79,19
-2,2004,21,8,18,1,2,3100,2,79,21
+1,2004,21,8,18,1,2,3100,2,79,19,0,0,0,0
+2,2004,21,8,18,1,2,3100,2,79,21,0,0,0,0
 # 3: The federal return of 2023 gives a claimed parent no dependents, so no credit.
-3,2023,21,8,18,1,2,3100,2,0,0
+3,2023,21,8,18,1,2,3100,2,0,0,0,0,0,0
 # 4: Colorado law of 2022: 60% of the credit from its worksheet, 15% x (3100 - 2500) = 90, is 54. With the sales tax refund of 153 less 2.87 of tax: -204.13.
-4,2004,6,8,18,1,2,3100,2,79,18
+4,2004,6,8,18,1,2,3100,2,79,18,0,0,0,0
 # 5: The same with the federal return of 2022: none.
-5,2022,6,8,18,1,2,3100,2,0,0
+5,2022,6,8,18,1,2,3100,2,0,0,0,0,0,0
+# 6-7: Colorado's worksheet starts from what the parent earned. A scholarship isn't earned (6), and a business loss lowers wages, also
+# beside the federal return of 1974 (7). No credit: 9.77 of tax less the refund of 800 is -790.23, and the refund alone -800.
+6,2004,6,8,22,2,1,0,2,79,19,4,0,24999,28000
+7,1974,6,8,22,2,2,24000,2,79,49,4,-24000,0,0

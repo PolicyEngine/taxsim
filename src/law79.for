@@ -353,10 +353,10 @@ c in both the regular and minimum tax calculations.
       else
          if(lawyr.ge.1982) then
 c Retain full gifts for the D.C., Kentucky and Virginia trials,
-c and for Hawaii law through 2007.
+c and for Hawaii law through 2017.
             istate=int(abs(d(6)))
             if(istate.ne.18.and.istate.ne.47.and.
-     &         (istate.ne.12.or.lawyr+int(extnd(79)).ge.2008).and.
+     &         (istate.ne.12.or.lawyr+int(extnd(79)).ge.2018).and.
      &         (istate.ne.9.or.lawyr+int(extnd(79)).ge.1989))
      &         deducp=deduc
             ungift=char

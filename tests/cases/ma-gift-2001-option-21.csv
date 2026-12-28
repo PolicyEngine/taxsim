@@ -1,8 +1,7 @@
 taxsimid,year,state,mstat,page,sage,dividends,charcash,opt1,opt1v,opt2,opt2v,idtl
 # Option 21 changes nothing here: each row equals the same return without it.
-# 1: State law of 2001 with federal law of 2025. For such pairs the gift still comes off dividends:
-# (148000 - 20000 - 8800 - 1400) x 5.6% = 6596.80.
-# 2: The law of 2001 lets a gift lower only income taxed at 5.6% as wages are. This filer has dividends alone, so it takes nothing off:
-# (100000 - 4400 - 700) x 5.6% = 5314.40.
+# The law of 2001 lets a gift lower only income taxed at 5.6% as wages are. These filers have dividends alone, so it takes nothing off.
+# 1: State law of 2001 with federal law of 2025: (148000 - 8800 - 1400) x 5.6% = 7716.80.
+# 2: (100000 - 4400 - 700) x 5.6% = 5314.40.
 1,2025,22,2,65,65,148000,20000,79,-24,21,2025,2
 2,2001,22,1,65,0,100000,50000,51,1,21,2025,2

@@ -426,9 +426,9 @@ c HB 112 and HB 1000 allow dependents with earned income.
       base=twn(taxbc,0d0,cap/flate)
 c Book in the payment year by default. Option 27=1 uses the second
 c required return year. Liability years are 2020, 2021, 2023, 2024.
-      gasurplus=rebatef(hb1302,law,2021,2022)
-     &         +rebatef(base,law,2022,2023)
-     &         +rebatef(base,law,2024,2025)
-     &         +rebatef(base,law,2025,2026)
+      gasurplus=rebatef(hb1302,law,2020,2022)
+     &         +rebatef(base,law,2021,2023)
+     &         +rebatef(base,law,2023,2025)
+     &         +rebatef(base,law,2024,2026)
       return
       end

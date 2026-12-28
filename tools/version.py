@@ -62,10 +62,10 @@ SEMVER = re.compile(rf"({NUM})\.({NUM})\.({NUM})(?:-({IDENT}(?:\.{IDENT})*))?")
 DATE_MAJOR = 1000
 NOTES_LIMIT = 120_000
 CUT = "[\u2026]"
-# An entry cut after a word keeps at least this many characters, CUT included.
+# A cut after a word leaves at least this many characters, CUT included.
 SHORTEST = 60
-# An escaped character, or code between equal runs of backticks.
-ATOM = re.compile(r"\\.|(?<!`)(`+)(?!`).+?(?<!`)\1(?!`)")
+# What can begin code, a link, an escape, HTML or emphasis.
+MARK = re.compile(r"[`\[\\<*_]")
 # A full stop after one of these doesn't end a sentence.
 ABBREVIATIONS = {"Ann", "Laws", "Minn", "No", "Rev", "St", "Stat", "U", "S",
                  "art", "c", "ch", "no", "p", "pp", "par", "s", "sec", "secs",
@@ -677,51 +677,15 @@ def fit(items, room):
     return texts
 
 
-def whole_spans(text):
-    """The (start, end) of each escape, code span and link in text."""
-    atoms = {m.start(): m.end() for m in ATOM.finditer(text)}
-
-    def closing(i):
-        """The end of the parentheses that open at i, or None."""
-        depth = 0
-        while i < len(text):
-            if text[i] == "\\":
-                i += 1
-            elif text[i] == "(":
-                depth += 1
-            elif text[i] == ")":
-                depth -= 1
-                if not depth:
-                    return i + 1
-            i += 1
-        return None
-
-    spans, opened, i = list(atoms.items()), [], 0
-    while i < len(text):
-        if i in atoms:
-            i = atoms[i]
-            continue
-        if text[i] == "[":
-            opened.append(i)
-        elif text[i] == "]" and opened:
-            start = opened.pop()
-            end = closing(i + 1) if text[i + 1:i + 2] == "(" else None
-            if end:
-                spans.append((start, end))
-                i = end
-                continue
-        i += 1
-    return spans
-
-
 def word_cuts(text):
-    """text cut after each word outside code and links, the shortest first,
-    without the cuts that leave fewer than SHORTEST characters."""
+    """text cut after each word of its plain start, the shortest first,
+    without the cuts that leave fewer than SHORTEST characters. The plain
+    start ends at the first mark, so no cut is inside code or a link."""
     whole = text.removesuffix(f" {CUT}")
-    spans = whole_spans(whole)
-    cuts = [f"{whole[:i].rstrip(' ,;:')} {CUT}"
-            for i, char in enumerate(whole)
-            if char == " " and not any(a < i < b for a, b in spans)]
+    mark = MARK.search(whole)
+    plain = whole[:mark.start()] if mark else whole
+    cuts = [f"{plain[:i].rstrip(' ,;:')} {CUT}"
+            for i, char in enumerate(plain) if char == " "]
     return [cut for cut in cuts
             if SHORTEST <= utf16_units(cut) < utf16_units(text)]
 

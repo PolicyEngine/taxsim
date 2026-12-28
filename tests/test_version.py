@@ -360,7 +360,7 @@ class VersionTest(unittest.TestCase):
         self.assertEqual(len(listed), 303)
         self.assertIn("- Ohio: new rates.", listed)
         self.assertIn("- Drop v99. " + "y" * 300, listed)
-        self.assertIn(f"- {link} [\u2026]", listed)
+        self.assertIn(f"- {link} and more than that.", listed)
         self.assertTrue(all(re.fullmatch(r"- Entry \d+:( word)+ \[\u2026\]", line)
                             for line in listed if "Entry" in line))
         self.assertIn("gives only its first sentence, or the start of it.", notes)
@@ -378,14 +378,14 @@ class VersionTest(unittest.TestCase):
         version = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(version)
         words = "word " * 30
-        for whole in ("``a ` " + words + "``", "`" + words + "`",
-                      "[a \\] " + words + "](http://x)",
-                      "[`]` " + words + "](http://x)",
-                      "[a [b] " + words + "](http://x/(y) z)"):
-            cuts = version.word_cuts(f"Ohio: {whole} and the rest of it.")
-            self.assertEqual(cuts[0], f"Ohio: {whole} [\u2026]", whole)
-        # Unmatched marks don't stop a cut, nor do characters of two units.
-        for text in ("a ` " + words, "a [ " + words, "\U0001d7d8 ) " + words):
+        # A cut keeps to the plain text before the first mark.
+        plain = "Ohio: " + words
+        for marked in ("`a b`", "``a ` b``", "\\``a b`", "[a b](http://x 'y ) z')",
+                       "[a \\] b](http://x)", "**a b**", "_a b_", "<b>a b</b>"):
+            cuts = version.word_cuts(f"{plain}{marked} {words}")
+            self.assertEqual(cuts[-1], f"{plain}[\u2026]", marked)
+            self.assertEqual(version.word_cuts(f"Ohio: {marked} {words}"), [])
+        for text in (plain, "a ) ] " + words, "\U0001d7d8 " + words):
             sizes = [version.utf16_units(cut) for cut in version.word_cuts(text)]
             self.assertGreaterEqual(sizes[0], version.SHORTEST)
             self.assertEqual(sizes, sorted(sizes))

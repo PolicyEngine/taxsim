@@ -845,17 +845,22 @@ c 1993 ch. 256 substitutes each spouse's modified Maryland AGI.
       if(law.ge.1984) agi = agi-xjobs(d,law)
 c 1985 is correct; not 1984:controller ask some to withhold until law           
 c          is passed on ssagi & whether or not taxable                          
-c capital gains stuff:discontinued in 1992                                      
-      if(law.ge.1987.and.law.le.1990.and.c(5).gt.0)                        
-     &  agi = agi-(.4*c(5))                                                
-      if(law.eq.1991.and.c(5).gt.0)then                                    
-        if(mst.eq.2) then                                                       
-           astep = min(.3*c(5),15000.0d0)                                  
-           bstep =max((fagi-c(5))-100000.,0.0d0)*.5                   
-        else                                                                    
-           astep = min(.3*c(5),7500.0d0)                                   
-           bstep = max((fagi-c(5))-50000.,0.0d0)*.5                   
-        endif                                                                   
+c Capital gains, 1987-91. Tax-General 10-207(i) subtracts a share of
+c the net capital gain of IRC 1222(11): long-term gain over a net
+c short-term loss. A short-term gain gets nothing.
+c Option 49 can leave either gain out of federal income.
+      gainl=merge(0d0,d(70),int(extnd(49)).eq.70)
+      gains=merge(0d0,d(68),int(extnd(49)).eq.68)
+      gainlt=max(0d0,min(c(5),gainl,gainl+gains))
+      if(in(law,1987,1990)) agi=agi-.4d0*gainlt
+      if(law.eq.1991.and.gainlt.gt.0d0) then
+        if(mst.eq.2) then
+           astep=min(.3d0*gainlt,15000d0)
+           bstep=max((fagi-gainlt)-100000d0,0d0)*.5d0
+        else
+           astep=min(.3d0*gainlt,7500d0)
+           bstep=max((fagi-gainlt)-50000d0,0d0)*.5d0
+        endif
         capded = max(astep-bstep,0.0d0)                                         
         agi = agi-capded                                                        
       endif                    
@@ -868,9 +873,9 @@ c https://mgaleg.maryland.gov/2019RS/Statute_Web/gtg/gtg.pdf#page=222
         stded = min(txpded*500.,.1*max(0.0d0,agi))                              
       else if(law.ge.1979.and.law.le.1986) then                                 
         stded = min(txpded*1500.,.13*max(0.0d0,agi))                            
-c 1989 Ch. 9 sections 2 and 8 raised the minimum to $1,500.
-c Keep the old age and blindness calculation for other 1989 filers.
-      else if(law.le.1988.or.(law.eq.1989.and.d(105).eq.0d0)) then
+c 1989 Ch. 9, sections 2 and 8: from 1989 the minimum is $1,500, and
+c an exemption of $1,000 replaces the $800 for age or blindness.
+      else if(law.le.1988) then
         stded = twn(.15*agi,txpded*1000.d0,txpded*2000.d0)                      
         stded = stded+(d(9)+d(10))*800.                                   
       else if(law.le.2017) then
@@ -943,8 +948,10 @@ c Exemptions amount
       nexmp=int(d(7)+d(8))
       blage = (d(9)+d(10))*1000                                         
       i=ixmp(mst)
-      if(law.le.1989) then 
-         exemp = c(68)*xmp(law)                                
+      if(law.le.1988) then
+         exemp = c(68)*xmp(law)
+      elseif(law.eq.1989) then
+         exemp = c(68)*xmp(law)+blage
       elseif(law.ge.1990.and.law.le.2007) then                                                       
         exemp = blage+nexmp*xmp(law)                               
       elseif(law.ge.2008.and.law.le.2011) then 
@@ -1103,7 +1110,7 @@ c Credits
       sub=d(22)+penexc+chexp+uided
 c Zero liability before credits. Keep refundable EIC below filing.
       if(law.lt.2017) then
-         if(in(law,1987,1990)) sub=sub+.4d0*max(c(5),0d0)
+         if(in(law,1987,1990)) sub=sub+.4d0*gainlt
          if(.not.mdmustfile(d,c,law,sub+capded)) taxbc=0d0
       endif
       if(law.ge.2017) then

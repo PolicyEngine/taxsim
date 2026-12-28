@@ -659,8 +659,14 @@ c Taxable income to look up in the credits' bands
       if(law.eq.2020.and..not.separate) then
 c Worksheet J and Form 2441 use discrete rates. tablk tests
 c strictly below the bracket end, so include its final cent.
-         y=wcent(y,d)
-         if(replay.and.int(extnd(88)).gt.0) y=wdollar(y,d)
+c With option 88 the replay takes the column of Worksheet H: income
+c and deduction in whole dollars, each rounded once.
+         if(replay.and.int(extnd(88)).gt.0) then
+            if(.not.whole) y=max(0d0,wdollar(tibase,d)
+     &                              -wdollar(taxic-t,d))
+         else
+            y=wcent(y,d)
+         endif
          pct=tablk(chcr18,6,y-.01d0,d)
          yf=c(2)
          if(fdiv.gt.0d0) yf=cleanfagi(d,c)

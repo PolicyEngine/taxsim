@@ -1012,10 +1012,16 @@ c $12,000 ($16,000 joint) for AGI >= $300,000, reduced by line 2.
 
 c Subraction from Taxable Income
 c Social Security Exclusion
-      age55t=d(205).ge.55.or.d(9).ge.1
-      age55s=d(206).ge.55.or.d(9).ge.1
-      age65t=d(205).ge.65.or.d(9).ge.1
-      age65s=d(206).ge.65.or.d(9).ge.1
+c CRS 39-22-104(4)(f): each person's age sets that person's cap.
+c CSV counts the supplied ages. With only a count, take filer first.
+      age65t=d(205).ge.65
+      age65s=d(206).ge.65
+      if(d(205).eq.0d0.and.d(206).eq.0d0) then
+         age65t=d(9).ge.1
+         age65s=d(9).ge.2
+      endif
+      age55t=d(205).ge.55.or.age65t
+      age55s=d(206).ge.55.or.age65s
       ssben=c(79)
       call penalloc(d,ssben,55,ssbent,ssbens)
 c 39-22-104(4)(f)(III)(A): from 2025 the $20,000 cap for ages 55-64
@@ -1023,7 +1029,18 @@ c rises to the taxable social security if AGI is at most $75,000
 c ($95,000 if filing jointly)
       ss55lim=75000d0
       if(mst.eq.2) ss55lim=95000d0
-      ss55all=law.ge.2025.and.agi.le.ss55lim
+c A younger joint filer now faces the income test even when
+c the other spouse is 65. Round once without the dummy dividend.
+      ssagi=agi
+      if(law.ge.2025.and.mst.eq.2.and.(age65t.neqv.age65s)) then
+         ssagi=cleanfagi(d,c)
+         if(exact) then
+            ssagi=wdollar(ssagi,d)
+         else
+            ssagi=wcent(ssagi,d)
+         endif
+      endif
+      ss55all=law.ge.2025.and.ssagi.le.ss55lim
       if(age65t) then
          ssat=ssbent
       elseif(age55t.and.ss55all) then  

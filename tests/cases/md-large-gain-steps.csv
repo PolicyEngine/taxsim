@@ -1,6 +1,6 @@
 taxsimid,year,state,mstat,page,sage,depx,pwages,mortgage,stcg,otherprop,proptax,mtr,idtl,opt1,opt1v,opt2,opt2v
 # A large gain can bring the federal minimum tax. The capped items
-# still count. In 5, 5390 - 3400 - 1600 = 390. 7.80 / 34000 = .02%.
+# still count. In 5, 5390 - 3400 - 1600 = 390, and half of the untaxed 20400 above 20000 makes it 590: 11.80 / 34000 = .03%.
 1,1982,21,2,35,35,5,10357.06,5775.46,-41460,0,0,70,2,52,40000,0,0
 2,1977,21,2,35,35,0,4161.57,3427.92,-35274,0,0,70,2,52,36000,0,0
 3,1977,21,1,35,0,0,2950,2250,0,0,0,81,2,52,9600,0,0

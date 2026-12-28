@@ -78,9 +78,9 @@ taxsimid,year,state,mstat,page,pwages,psemp,nonprop,intrec,ltcg,proptax,mortgage
 1049,2023,24,8,70,794,-149,300,0,0,500,0,0,0,0,58,52,300,51,3,2,0,0,0,0,0,0,0,0
 # M1 at age 70. Prize as interest, minimum $1,200.
 1050,2023,24,8,70,794,-149,0,300,0,500,0,0,0,0,58,52,300,51,3,2,0,0,0,0,0,0,0,0
-# AR1000F. Exact $17,500 after cancellation, $222 before credits (personal credit separate, #402).
+# AR1000F. Exact $17,500 after cancellation. Gross income is too high for the low income table: 228 - 89 = 139.
 5,2025,4,8,20,132806.20,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,0,-115306.20,0,0,0,0,0,0
-# AR1000F. Exact $17,500 after cancellation, $222 before credits (personal credit separate, #402).
+# AR1000F. The same with whole dollars: 228 - 89 = 139.
 6,2025,4,8,20,132806,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,0,-115306,0,0,0,0,0,0
 # Form 461. The full $10,000 pprofinc loss is deductible, $20,000 AGI.
 201,2024,0,8,19,30000,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,0,0,0,0,-10000,0,0,0

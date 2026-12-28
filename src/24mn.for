@@ -3407,7 +3407,8 @@ c Renter's Tax Credit
             rntage=0
          endif
          rntdep=rntdepa(min(5,int(d(8))),law)
-         step2=max(0d0,c(2))-rntdep-rntage
+c M1RENT line 10 floors household income after both subtractions.
+         step2=max(0d0,c(2)-rntdep-rntage)
          do ii=1,23
             rnta(1,ii)=rntcra(1,ii,law)
             rnta(2,ii)=rntcra(2,ii,law)

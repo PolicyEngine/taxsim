@@ -17,3 +17,10 @@ taxsimid,year,state,mstat,page,pwages,mortgage,proptax,mtr,idtl,opt1,opt1v,opt2,
 10,2024,41,1,40,60000.40,19000,3000,85,2,88,1,0,0
 # 11. Forced to itemize below the standard deduction.
 11,2024,41,1,40,60000.40,9000,1000,85,2,88,1,51,2
+# 12-15. Schedule A with the state tax is a few cents below the standard deduction of 14600, so the standard deduction holds.
+# 12: 105400.50 is 105401, x 6.2% - 659 = 5875.86. 13-14: 45401 x 6.2% - 659 = 2155.86, a cent of wages changes nothing.
+12,2024,41,1,40,120000.50,8724.12,0,85,2,88,1,0,0
+13,2024,41,1,40,60000.70,12444.05,0,85,2,88,1,0,0
+14,2024,41,1,40,60000.71,12444.05,0,85,2,88,1,0,0
+# 15: 105400.49 is 105400 and the next cent makes 105401, a step of 6.2 cents: a rate of 620.
+15,2024,41,1,40,120000.49,8724.12,0,85,2,88,1,0,0

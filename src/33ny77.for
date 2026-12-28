@@ -1730,7 +1730,8 @@ c The table jumps at multiples of $5,000, which end their bands.
          chcr=min(chcrmax,chcrmin)*frac*chr
          if(sep.eq.2) chcr=0
 c IT-216 follows eligibility for the federal credit.
-         if(d(105).gt.0d0.and.int(extnd(49)).ne.105) chcr=0
+         if(d(105).gt.0d0.and.int(d(101)).ge.2005.and.
+     &      int(extnd(49)).ne.105) chcr=0
       endif           
       if(law.eq.1977.or.law.ge.1996) then                                       
          statax = statax - chcr                                                 
@@ -1931,7 +1932,7 @@ c ages under 4 and over 16 when individual ages are available.
       nfed = nfedctc(d)
       numctc = min(nfed,numlt(17,d))-numlt(4,d)
 c IT-213: the child is claimed as a dependent on the federal return.
-      if(d(105).gt.0d0.and.
+      if(d(105).gt.0d0.and.int(d(101)).ge.2005.and.
      &   int(extnd(49)).ne.105) numctc=0
       eschcr = 0.d0
       cphase = 110000.d0/sep                                                    
@@ -2099,7 +2100,8 @@ c Family Tax Relief Credit-refundable-with a dependent under 17 y.o.
       famref = 0.                                                               
       if((law.ge.2015..and.law.le.2016).and.statax.ge.0.d0.and.                 
      &(agix.ge.40000d0.and.agix.le.300000d0).and.ndeplt(17,d).gt.0
-     &.and.(d(105).le.0d0.or.int(extnd(49)).eq.105)) then
+     &.and.(d(105).le.0d0.or.int(d(101)).lt.2005.or.
+     &   int(extnd(49)).eq.105)) then
          famref = 350.d0                                                        
          statax = statax - famref                                               
       endif

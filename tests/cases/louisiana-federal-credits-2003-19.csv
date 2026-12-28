@@ -157,7 +157,7 @@ taxsimid,year,state,mstat,page,sage,pwages,gssi,idtl,swages,ltcg,pensions,depx,a
 136,2006,19,8,66,0,14000,0,2,0,0,0,1,2,3000,0,0,0,0,0,0,0,0,0
 137,2006,19,8,66,0,14000,0,2,0,0,0,1,2,3000,88,1,0,0,0,0,0,0,0
 138,2008,19,8,66,0,9000,0,2,0,0,0,1,2,400,0,0,0,0,0,0,0,0,0
-# From 2009 such a filer still gets 20 for each dependent, so no credit (as before). Without dependents the credit counts.
+# From 2009 too such a filer has no allowance or school credit for the child, and the credit for the elderly counts. Row 139: 182.90 - 25 = 157.90. Row 141: 185.90 - 18 = 167.90.
 139,2009,19,8,66,0,14000,0,2,0,0,0,1,16,0,0,0,0,0,0,0,0,0,0
 140,2009,19,8,66,0,14000,0,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
 141,2016,19,8,66,0,14000,0,2,0,0,0,1,16,0,0,0,0,0,0,0,0,0,0

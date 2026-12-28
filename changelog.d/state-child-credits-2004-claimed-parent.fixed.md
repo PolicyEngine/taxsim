@@ -1,0 +1,1 @@
+Maryland and Colorado child tax credits from 2022 with option 79 and a federal year through 2004: a parent whom someone else can claim gets the credit for a child of their own again. Federal law took away such a parent's dependents only from 2005.

@@ -13,7 +13,7 @@
       common/saltsales/sadded
       common/msoption/saved49
       common/idearly/earlyitems
-      logical specitem,preferstd,in,ndgift,ndlong,nofix,arkeep
+      logical specitem,preferstd,in,ndgift,ndlong,nofix
       logical, save :: mestd=.false.
       logical mebase
       common/memintrial/mebase
@@ -317,7 +317,7 @@ c dividend marker. Report that amount on both lines.
       contains
 
       subroutine standardtrial
-      logical items,gifts,current,independent,overcent,arkeep
+      logical items,gifts,current,independent,overcent
 c A return below leaves before the test that sets these two.
       trynow=.false.
       small=.false.
@@ -337,7 +337,7 @@ c Arizona Form 140 Schedule A permits a separate election.
       case(4)
 c Arkansas AR1000F/AR1000 allows the larger of standard or AR3 items.
          items=lawst.ge.2021.or.in(lawst,2008,2009)
-         independent=in(lawst,1987,2020).and..not.arkeep(d,c,lawst)
+         independent=in(lawst,1987,2020)
       case(5)
 c California Schedule CA Part II permits a separate election.
          items=lawst.ge.2003

@@ -210,11 +210,12 @@ c Compare the two sides only when the small step changes election.
                cstd=c
                c=citm
                if(abs(cstd(74)-c(74)).gt..5d0*abs(fdiff)) then
-c Keep a jumping credit off the step. Without a credit, adding
-c state tax back can move both parts at once. Measure the slope
-c on the new side using that same election at the starting point.
+c Keep a gift credit jump off the state step when the federal
+c rate is smooth. If federal tax jumps too, measure both changes
+c with the new election at both ends of the step.
                   if(lawst.le.1999.and.lawyr.le.1999.and.
-     &               d(58)+d(59)+d(60).gt.0d0) then
+     &               d(58)+d(59)+d(60).gt.0d0.and.
+     &               abs(c(1)-ndfed).le..99d0*abs(fdiff)) then
                      c(74)=cstd(74)
                   else
                      ds=nddata
@@ -222,6 +223,9 @@ c on the new side using that same election at the starting point.
                      call tcalc2(ds,lawyr,paid)
                      cstd=c
                      c=citm
+c That pass had the starting return's wages. Payroll rates come
+c from the stepped ones.
+                     call sstax(d,c,lawyr)
                      c(1)=ndfed+(c(1)-cstd(1))
                      c(74)=ndstate+(c(74)-cstd(74))
                   endif

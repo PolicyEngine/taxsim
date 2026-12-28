@@ -64,8 +64,9 @@ NOTES_LIMIT = 120_000
 CUT = "[\u2026]"
 # A cut after a word leaves at least this many characters, CUT included.
 SHORTEST = 60
-# What can begin code, a link, an escape, HTML or emphasis.
-MARK = re.compile(r"[`\[\\<*_]")
+# Markdown is written with ASCII punctuation. These are all the marks that
+# plain prose doesn't use, and a dollar sign that doesn't begin an amount.
+MARK = re.compile(r"[#*<>@\[\\\]^_`{|}~]|\$(?!\d)")
 # A full stop after one of these doesn't end a sentence.
 ABBREVIATIONS = {"Ann", "Laws", "Minn", "No", "Rev", "St", "Stat", "U", "S",
                  "art", "c", "ch", "no", "p", "pp", "par", "s", "sec", "secs",
@@ -680,7 +681,7 @@ def fit(items, room):
 def word_cuts(text):
     """text cut after each word of its plain start, the shortest first,
     without the cuts that leave fewer than SHORTEST characters. The plain
-    start ends at the first mark, so no cut is inside code or a link."""
+    start ends at the first mark, so no cut is inside Markdown."""
     whole = text.removesuffix(f" {CUT}")
     mark = MARK.search(whole)
     plain = whole[:mark.start()] if mark else whole

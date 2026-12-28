@@ -381,11 +381,12 @@ class VersionTest(unittest.TestCase):
         # A cut keeps to the plain text before the first mark.
         plain = "Ohio: " + words
         for marked in ("`a b`", "``a ` b``", "\\``a b`", "[a b](http://x 'y ) z')",
-                       "[a \\] b](http://x)", "**a b**", "_a b_", "<b>a b</b>"):
+                       "[a \\] b](http://x)", "**a b**", "_a b_", "<b>a b</b>",
+                       "~~a b~~", "~a b~", "$a b$", "| a b |"):
             cuts = version.word_cuts(f"{plain}{marked} {words}")
             self.assertEqual(cuts[-1], f"{plain}[\u2026]", marked)
             self.assertEqual(version.word_cuts(f"Ohio: {marked} {words}"), [])
-        for text in (plain, "a ) ] " + words, "\U0001d7d8 " + words):
+        for text in (plain, "$5 (6%): a/b, " + words, "\U0001d7d8 " + words):
             sizes = [version.utf16_units(cut) for cut in version.word_cuts(text)]
             self.assertGreaterEqual(sizes[0], version.SHORTEST)
             self.assertEqual(sizes, sorted(sizes))

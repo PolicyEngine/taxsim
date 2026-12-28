@@ -1,0 +1,1 @@
+For North Dakota returns with gifts in 1987–1999 and option 51 set to 3, a cent that changed itemization could make the federal mortgage interest rate too negative and leave the state rate at zero. Both rates now use the new election when both taxes jump. Tax bills stay the same.

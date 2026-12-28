@@ -70,8 +70,7 @@ MARK = re.compile(r"[#*<>@\[\\\]^_`{|}~]|\$(?!\d)")
 # A full stop after one of these doesn't end a sentence.
 ABBREVIATIONS = {"Ann", "Laws", "Minn", "No", "Rev", "St", "Stat", "U", "S",
                  "art", "c", "ch", "no", "p", "pp", "par", "s", "sec", "secs",
-                 "ss", "subd", "subds", "vs", "Stats", "Gen", "Pub", "L", "P",
-                 "C"}  # "C" is for D.C.
+                 "ss", "subd", "subds", "vs", "Stats", "Gen", "Pub", "L", "P"}
 # Characters a fragment can't hold: controls (tabs and line breaks among
 # them), invisible formatting, undecodable bytes, and line separators.
 ODD = ("Cc", "Cf", "Cs", "Zl", "Zp")
@@ -653,7 +652,8 @@ def table_end(names):
 def first_sentence(text):
     """text up to its first full stop that ends a sentence, or all of it."""
     for end in re.finditer(r"([\w%)`']+)\.(?= +[A-Z0-9`$(])", text):
-        if end.group(1) not in ABBREVIATIONS:
+        if (end.group(1) not in ABBREVIATIONS
+                and not text.endswith("D.C.", 0, end.end())):
             return text[:end.end()]
     return text
 

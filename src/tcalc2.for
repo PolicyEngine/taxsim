@@ -218,8 +218,8 @@ c paid. Its earlier refunds aren't in c(74) yet. tcalc subtracts
 c them after the last pass.
              d(50)=c(74)
 c Do not assume the new Maine minimum was paid in the year.
-             if(abs(d(6)).eq.20d0.and.lawst.eq.1977.and.
-     &          lawyr.eq.1977) d(50)=max(0d0,d(50)-st(18))
+             if(abs(d(6)).eq.20d0.and.in(lawst,1977,1978).and.
+     &          in(lawyr,1977,1978)) d(50)=max(0d0,d(50)-st(18))
              if(int(abs(d(6))).ne.38) d(50)=d(50)+max(0d0,st(14))
              if(c(208).gt.d(50)) then
                 d(50)=c(208)

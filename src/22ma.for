@@ -1323,10 +1323,9 @@ c income that is surely Part B (see surema).
       bded=max(old,min(bded+rnt,sure))
 c Schedule Y, G.L. c.62 s.3(B)(a)(13). Take current gifts off
 c Part B before exemptions, even on the federal standard trial.
-c With option 79 the federal year's rules can hide income that a
-c gift would then come off twice. Such a return stays as it was.
-      if(law.ge.2023.and.int(d(101)).eq.law.and.
-     &   int(extnd(79)).eq.0) then
+c Earlier federal rules can hide income that a gift would then
+c come off twice. Match the standard trial in tcalc.
+      if(law.ge.2023.and.int(d(101)).ge.2023) then
          k=1
          if(d(4).eq.-1d0) k=2
          gift=c(23)

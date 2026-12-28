@@ -1,0 +1,1 @@
+New Mexico: With option 49 set to 11, one spouse's negative wages no longer offset the other's pay. This can reduce the low-income and property tax rebates from 1977 and the child day care credit from 1981 through 2025.

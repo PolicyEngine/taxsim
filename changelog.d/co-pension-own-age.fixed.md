@@ -1,1 +1,1 @@
-Colorado 2022–25: Joint filers aged 55–64 with a spouse aged 65 or older could pay too little tax because both received the older spouse’s pension and Social Security limits.
+Colorado 2022–25: When one spouse is 65 or older and the other is 55 to 64, the younger one no longer gets the larger limit for pensions and Social Security. Their tax was too low, by up to $176 on pensions in 2022 and more with large Social Security benefits. For 2025, people of 55 to 64 with income of exactly $75,000 ($95,000 on a joint return) keep the full Social Security subtraction.

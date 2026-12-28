@@ -22,3 +22,6 @@ taxsimid,year,state,mstat,page,sage,pwages,pensions,gssi,idtl,opt1,opt1v
 10,2025,6,2,60,66,50000.11,0,79766.58,2,88,1
 # 2025: $51,000 taxable, $25,500 each. Subtract $25,500 + $20,000.
 11,2025,6,2,66,60,50000,60000,60000,2,0,0
+# A single person of 60: income of exactly 75,000 (49,500 + 85% of 30,000) keeps the whole subtraction, a cent more doesn't.
+12,2025,6,1,60,0,49500,0,30000,2,0,0
+13,2025,6,1,60,0,49500.01,0,30000,2,0,0

@@ -1029,10 +1029,9 @@ c rises to the taxable social security if AGI is at most $75,000
 c ($95,000 if filing jointly)
       ss55lim=75000d0
       if(mst.eq.2) ss55lim=95000d0
-c A younger joint filer now faces the income test even when
-c the other spouse is 65. Round once without the dummy dividend.
+c Test the limit in rounded income, without the dummy dividend.
       ssagi=agi
-      if(law.ge.2025.and.mst.eq.2.and.(age65t.neqv.age65s)) then
+      if(law.ge.2025) then
          ssagi=cleanfagi(d,c)
          if(exact) then
             ssagi=wdollar(ssagi,d)

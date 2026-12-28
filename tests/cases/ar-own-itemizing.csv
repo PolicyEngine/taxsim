@@ -13,7 +13,7 @@ taxsimid,year,state,mstat,page,sage,depx,age1,pwages,swages,dividends,pensions,p
 # 1: 33000 - 1950 = 31050. 1080 + .07*6050 - 20 = 1483.50.
 # Federal items 1950 + 1483.50 < 3700. Keep federal tax 4673.
 # 2-4: 480 + .06*(19200 - property tax - 15000) - 20 gives
-# 616, 611.4928 and 611.4922. All three keep the federal 2540.
+# 616, 611.4928 and 611.4922. All three have the federal tax of 2142.
 1,1993,4,1,40,0,0,0,33000,0,0,0,1950,0,2,0,0
 2,1987,4,1,40,0,0,0,19200,0,0,0,1600,0,2,0,0
 3,1987,4,1,40,0,0,0,19200,0,0,0,1675.12,0,2,0,0

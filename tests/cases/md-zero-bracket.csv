@@ -1,10 +1,10 @@
 taxsimid,year,state,mstat,page,depx,pwages,mortgage,idtl,opt1,opt1v,mtr,sage,ltcg,otherprop,charcash
 # Former IRC 63(g), Maryland Art. 81 sec. 282. Items 2500 > 2480.
-# 1-2: 2% of wages less 2500 and 800 gives 4.00 and 5.22.
+# 1: wages of 3500 are below the filing limit of 3560, so no tax. 2: 2% of 3561 less 2500 and 800 is 5.22.
 1,1986,21,1,35,0,3500,2500,2,0,0,85,0,0,0,0
 2,1986,21,1,35,0,3561,2500,2,0,0,85,0,0,0,0
 # 3-7: Article 81 sec. 281(a-1). Deduct the interest alone.
-# 2% of 3525 less 800 and 2474 to 2476 gives 5.02 through 4.98.
+# 2% of 3525 less 800 and 2474 to 2476 would be 5.02 through 4.98, but the filing limit of 3560 leaves no tax.
 3,1986,21,1,35,0,3525,2474,2,0,0,85,0,0,0,0
 4,1986,21,1,35,0,3525,2474.99,2,0,0,85,0,0,0,0
 5,1986,21,1,35,0,3525,2475,2,0,0,85,0,0,0,0

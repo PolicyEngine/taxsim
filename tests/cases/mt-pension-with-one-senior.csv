@@ -1,6 +1,6 @@
 taxsimid,year,state,mstat,page,sage,pwages,swages,depx,age1,age2,gssi,mortgage,pensions,idtl,mtr
 # One spouse of 65 and one of 61 to 64: the older one has the benefits, for the pension limit too.
-# 1. 2019: 44400 and 25000 against 35700. The first loses the exclusion, the second has 4300. 1426.13 + 424.50 = 1850.63.
+# 1. 2019: 44400 and 25000 against 35800. The first loses the exclusion, the second has 4300. 1426.13 + 424.50 = 1850.63.
 1,2019,27,2,65,63,16000,17000,0,0,0,24000,0,16000,2,85
 2,2019,27,2,65,61,16000,17000,0,0,0,24000,0,16000,2,85
 # 3. 1994: 3600 stays with the second spouse. 3176.06 + 515.84 = 3691.90.

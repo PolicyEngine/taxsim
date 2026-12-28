@@ -1,5 +1,5 @@
 taxsimid,year,state,mstat,page,sage,pwages,swages,psemp,ssemp,pbusinc,pprofinc,sbusinc,nonprop,mortgage,idtl,opt1,opt1v,mtr
-# Directive PD-12-2, 2012 and 2013. The taxable income of the first two rows falls by 50000 for each spouse.
+# Directive PD-12-2, 2012 and 2013. Each owner of a business deducts up to 50000. Row 1 has two owners, row 2 one.
 # 1. One spouse's profit of 60000 and the other's business of 60000.
 1,2012,34,2,42,42,150000,0,60000,0,0,0,60000,0,30000,2,0,0,17
 # 2. The same in two columns of one spouse: 50000 once.

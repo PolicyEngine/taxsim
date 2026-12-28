@@ -595,13 +595,19 @@ c DR 0347 Table A includes each upper end through 2018.
 c Only a resident with a federal child credit gets this one (C.R.S.
 c 39-22-129(3)). Someone who can be claimed has no dependents.
 c "$25,000 or less" and so on: each band includes its upper end.
-         cfagi=wcent(cleanfagi(d,c),d)
-         if(int(extnd(88)).eq.1) cfagi=anint(cfagi)
+         cfagi=cleanfagi(d,c)
+         if(int(extnd(88)).eq.1) then
+            cfagi=wdollar(cfagi,d)
+         else
+            cfagi=wcent(cfagi,d)
+         endif
          if(cfagi.le.75000.d0+ctcx.and.d(105).le.0d0) then
             x3=d(210)*2000.d0
             x4=c(52)
+c The care credit of 2021 is refundable: it takes nothing off x4.
             x5=c(53)
-            x6=x4-x5
+            if(int(d(101)).eq.2021) x5=0d0
+            x6=max(0d0,x4-x5)
             x7=min(x6,x3)
             x8=x3-x7
             x9=coctc(law)*d(210)
@@ -1162,13 +1168,19 @@ c DR 0347 line 7 uses 50 percent at all eligible incomes.
 c Only a resident with a federal child credit gets this one (C.R.S.
 c 39-22-129(3)). Someone who can be claimed has no dependents.
 c "$25,000 or less" and so on: each band includes its upper end.
-         cfagi=wcent(cleanfagi(d,c),d)
-         if(int(extnd(88)).eq.1) cfagi=anint(cfagi)
+         cfagi=cleanfagi(d,c)
+         if(int(extnd(88)).eq.1) then
+            cfagi=wdollar(cfagi,d)
+         else
+            cfagi=wcent(cfagi,d)
+         endif
          if(cfagi.le.75000.d0+ctcx.and.d(105).le.0d0) then
             x3=d(210)*2000.d0
             x4=c(52)
+c The care credit of 2021 is refundable: it takes nothing off x4.
             x5=c(53)
-            x6=x4-x5
+            if(int(d(101)).eq.2021) x5=0d0
+            x6=max(0d0,x4-x5)
             x7=min(x6,x3)
             x8=x3-x7
             x9=coctc(law)*d(210)

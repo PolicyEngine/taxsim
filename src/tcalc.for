@@ -50,12 +50,9 @@ c Idaho uses the year passed to statax, even with option 21.
      &   (lawst.eq.1979.and.in(lawyr,1979,1986)).or.
      &   (lawst.eq.1987.and.(lawyr.le.1978.or.lawyr.eq.1987)).or.
      &   (lawst.eq.1988.and.in(lawyr,1987,1990)))
-c Match the year passed to mntax and to Arkansas even with option 21.
-c Arkansas couples who keep the older calculation follow the option
-c as before.
-      if(int(extnd(21)).gt.1.and.abs(d(6)).ne.24d0
-     &   .and.(abs(d(6)).ne.4d0.or.arkeep(d,c,lawst)))
-     &   lawst=int(extnd(21))
+      call stateyears(lawst,int(extnd(21)),law,iybase)
+c Minnesota and Arkansas use the requested year even for projections.
+      if(.not.any(abs(d(6)).eq.[4d0,24d0])) lawst=iybase
       call priorrebate(d,lawst,paid)
 
 c Option 49 can exclude a federal input. Slot 4 must still

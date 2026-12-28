@@ -1,0 +1,14 @@
+taxsimid,year,state,mstat,page,sage,pwages,dividends,ltcg,charcash,mtr,idtl
+# Massachusetts 2001: a gift lowers Part B income (wages, pensions, business), not dividends or gains.
+# 1. Wages 60000 - 2000 of payroll tax - 5000 - 4400 = 48600 x 5.6% = 2721.60.
+1,2001,22,1,40,0,60000,0,0,5000,85,2
+# 2. Dividends alone, 65: (100000 - 4400 - 700) x 5.6% = 5314.40. No part of the gift counts.
+2,2001,22,1,65,0,0,100000,0,50000,11,2
+# 3. The gift uses up 20000 - 1530 of wages. The exemptions of 5100 come off the dividends: 5314.40.
+3,2001,22,1,65,0,20000,100000,0,50000,11,2
+# 4. The same with gains, taxed at 5%: 94900 x 5% = 4745.00.
+4,2001,22,1,65,0,20000,0,100000,50000,70,2
+# 5. Wages 8000 - 612 - 5000 = 2388. The other 2012 of the exemption comes off the dividends: 47988 x 5.6% = 2687.33.
+5,2001,22,1,40,0,8000,50000,0,5000,11,2
+# 6. Couple, 65: (148000 - 8800 - 1400) x 5.6% = 7716.80.
+6,2001,22,2,65,65,0,148000,0,20000,11,2

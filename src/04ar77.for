@@ -301,8 +301,11 @@ c table when Arkansas actually uses its standard deduction.
 c AGI                                                                           
       if(law.le.1998) then                                                      
         capgn = c(6)                                                       
-c Before 1987 c(6) holds only the taxed part of a gain. From 1991
-c Arkansas counts all of it, under a 6% ceiling (26-51-815(b)).
+c Acts 35 of 1987 and 933 of 1989: count the full net gain
+c in c(5), before the federal long-term exclusion in c(6).
+        if(in(law,1987,1990).and.int(d(101)).lt.1987.and.
+     &     capgn.gt.0d0) capgn=c(5)
+c From 1991 the 6% ceiling applies (26-51-815(b)).
         if(law.ge.1991.and.int(d(101)).lt.1987.and.c(6).gt.0)
      &     capgn=d(68)+d(70)
         if(law.le.1990.and.capgn.lt.0) capgn = c(5)                        

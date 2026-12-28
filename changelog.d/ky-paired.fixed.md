@@ -1,0 +1,1 @@
+Kentucky 1977–89: With option 79, self-employed filers could pay too much when the federal tax deduction shrank, or too little when Kentucky kept a later federal deduction. Using the wrong year's capital gain exclusion or loss limit could raise or lower tax. In 1987–89, losses above income could also understate income without option 79.

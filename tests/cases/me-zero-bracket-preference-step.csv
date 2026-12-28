@@ -1,0 +1,7 @@
+taxsimid,year,state,mstat,page,sage,pwages,mortgage,stcg,ltcg,otherprop,idtl,mtr,opt1,opt1v,opt2,opt2v
+# 1-2: a step down in other preferences leaves the itemized deductions. 3-4: option 49 at 68 leaves the short-term loss out,
+# so it doesn't come off a step in gains.
+1,1977,20,1,35,0,2900,2251,0,0,0,2,81,52,-0.01,0,0
+2,1980,20,1,35,0,3300,2400,0,0,0,2,81,52,-0.01,0,0
+3,1978,20,2,35,35,4700,3920,-20000,0,-6960,2,70,49,68,52,17400
+4,1978,20,2,35,35,4700,3920,0,0,-6960,2,70,0,0,52,17400

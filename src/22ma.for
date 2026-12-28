@@ -68,11 +68,267 @@ c holiday, the special deduction from Schedule SE line 13, c(214).
       macare=max(0d0,min(d(64),cap))
       end
 
+c The deduction for self-employment tax that federal AGI took. Read
+c it before the state calls sstax, which replaces c(175) and c(214).
+      double precision function fedsed(d,c)
+      implicit double precision(a-h,o-z)
+      dimension d(255),c(255)
+      logical in
+      common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
+     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
+      iyr=int(d(101))
+      fedsed=0d0
+      if(iyr.lt.1990) return
+c Schedule SE line 13 during the payroll tax holiday.
+      if(in(iyr,2011,2012)) then
+         fedsed=c(214)
+      elseif(int(extnd(87)).gt.0.and.iyr.le.2023) then
+c With option 87 law87 takes half of d(43) instead.
+         fedsed=.5d0*d(43)
+      else
+         fedsed=.5d0*c(175)
+      endif
+      end
+
+      double precision function cbgain(d)
+c The gains of Schedule CB, which counts them without any losses:
+c short-term gains on one line and long-term gains on another. So
+c the loss of one kind doesn't lower the gain of the other.
+      implicit double precision(a-h,o-z)
+      dimension d(255)
+      common /psubr/ dummy(13),extnd(0:100)
+      cbgain=0d0
+      if(int(extnd(49)).ne.68) cbgain=max(0d0,d(68))
+      if(int(extnd(49)).ne.70) cbgain=cbgain+max(0d0,d(70))
+      end
+
+      double precision function cbloss(d,c,law)
+c What to add to federal income for Schedule CB: the losses in c(6),
+c and for a federal year before 1987 (option 79) what it left out of
+c gains and dividends and took off for two earners. Massachusetts
+c has the federal limit on business losses from 2022. For earlier
+c years take off what that limit added, c(226). With option 79 a
+c later year takes this law year's limit. Federal 1981 excluded
+c interest and dividends together, all in c(4).
+      implicit double precision(a-h,o-z)
+      integer law
+      dimension d(255),c(255)
+      common /psubr/ dummy(13),extnd(0:100)
+      cbloss=cbgain(d)-c(6)
+      if(abs(cbloss).lt.1d-6) cbloss=0d0
+      if(law.le.2021) then
+         cbloss=cbloss-c(226)
+      elseif(int(d(101)).ne.law.and.int(extnd(79)).ne.0) then
+         cbloss=cbloss+cblimit(d,c,law)
+      endif
+      if(int(d(101)).ge.1987) return
+      cbloss=cbloss+c(32)
+      div=0d0
+      if(int(extnd(49)).ne.12) div=d(12)
+      if(int(d(101)).eq.1981.and.int(extnd(49)).ne.14) div=div+d(14)
+      cbloss=cbloss+max(0d0,div-c(4))
+      end
+
+      double precision function cblimit(d,c,law)
+c What this law year's limit on business losses adds beyond c(226).
+      implicit double precision(a-h,o-z)
+      integer law
+      dimension d(255),c(255),q(255)
+      common /psubr/ dummy(13),extnd(0:100)
+      q=d
+      i49=int(extnd(49))
+      if(i49.gt.0.and.i49.le.255) q(i49)=0d0
+      prop=portprop(d,law)
+      if(i49.eq.79) prop=0d0
+      busnet=sum(q(74:79))+q(213)+max(0d0,q(73))
+      if(int(d(101)).ge.1987.and.extnd(86).gt.0d0) busnet=q(142)
+      busnet=busnet+q(17)+q(211)+q(212)+q(214)+q(215)-prop
+      cblimit=max(0d0,eblf(law,d)-busnet)-c(226)
+      end
+
+      double precision function cbdiv(d,c)
+c The dividends in that income, without TAXSIM's own $.001.
+      implicit double precision(a-h,o-z)
+      dimension d(255),c(255)
+      common /psubr/ dummy(13),extnd(0:100)
+      cbdiv=c(4)
+      if(int(d(101)).lt.1987) then
+         cbdiv=0d0
+         if(int(extnd(49)).ne.12) cbdiv=d(12)
+      endif
+      cbdiv=max(0d0,cbdiv-agimill(int(d(101)))/stflate(d))
+      end
+
+      double precision function macbinc(d,seded,closs,base)
+c G.L. c. 62, secs. 6(k)(1) and 2(d)(1)(K). Undo the deduction
+c in federal AGI, using the federal year even with option 79.
+c Section 6(k)(1) also adds back capital losses, closs.
+      implicit double precision(a-h,o-z)
+      dimension d(255)
+      macbinc=max(0d0,base)
+      if(seded.eq.0d0.and.closs.eq.0d0) return
+c Remove the dividend marker before rounding the restored income.
+      amount=base+seded+closs-agimill(int(d(101)))/stflate(d)
+      macbinc=max(0d0,wcent(amount,d))
+      end
+
+      double precision function macbcr(d,c,law,top,cap,seded,
+     &   closs,hy,ex)
+c Schedule CB floors ordinary income before adding benefits,
+c transfers, dividends and gains. Option 49 omits a payment
+c from both the worksheet and the old comparison income.
+      implicit double precision(a-h,o-z)
+      integer law
+      double precision macbline,income
+      dimension d(255),c(255)
+      common /psubr/ dummy(13),extnd(0:100)
+      common/data51/d51
+      common/mtrstep/fdiff,mtr
+      logical, save :: dividend=.false.,repair=.false.
+      i49=int(extnd(49))
+      income=hy
+      if(i49.eq.91) income=c(2)-c(79)+d(41)
+      if(i49.eq.41) income=c(2)+d(91)-c(79)
+c Schedule CB doesn't take off the $300 for gifts that federal AGI
+c of 2020 leaves out (Form 1040, line 10b).
+      income=income+c(235)
+      was=income+d(41)-ex
+      if(i49.eq.41) was=income-ex
+c Section 6(k)(1) includes unemployment excluded federally as
+c "gross receipts from any other source".
+      uiout=0d0
+      if(i49.ne.82) uiout=max(0d0,d(82)-c(78))
+      ordinary=c(2)+c(235)-c(79)+uiout+seded+closs
+     &   -agimill(int(d(101)))/stflate(d)-cbgain(d)-cbdiv(d,c)
+      prop=0d0
+      if(i49.ne.79) prop=portprop(d,law)
+      base=income+uiout
+c Royalties absorb losses. Dividends sit outside the floor.
+c On the base pass choose the credit closer to the old one,
+c keeping royalties on a tie. Reuse that reading for the step.
+      if(fdiff.eq.0d0) then
+         dividend=.false.
+         repair=(prop.gt.0d0.and.ordinary-prop.lt.-.005d0)
+     &      .or.(i49.eq.41.and.d(41).ne.0d0)
+     &      .or.(i49.eq.91.and.d(91).ne.0d0)
+      endif
+      if(.not.dividend) then
+         below=min(0d0,ordinary)
+         macbcr=macbline(d,top,cap,seded,closs,base-below-ex,
+     &      below,was,1,repair)
+         if(fdiff.ne.0d0.or.prop.le.0d0.or.
+     &      ordinary-prop.ge.-.005d0) return
+      endif
+      below=min(0d0,ordinary-prop)
+      alt=macbline(d,top,cap,seded,closs,base-below-ex,
+     &   below,was,2,repair)
+      if(fdiff.eq.0d0) then
+         old=0d0
+         if(was.le.top) old=min(cap,max(0d0,
+     &      max(d51,.25d0*d(160))-.1d0*max(0d0,was)))
+         dividend=abs(alt-old).lt.abs(macbcr-old)
+      endif
+      if(dividend) macbcr=alt
+      end
+
+      double precision function macbline(d,top,cap,seded,closs,
+     &   base,below,was,k,repair)
+c The circuit breaker credit. Massachusetts has had a whole-dollar
+c method for its forms since 1956 (830 CMR 62C.4.1), and booklets
+c from 2016 on require it. So up to 49 cents over the income limit
+c don't end the credit. By default the credit itself follows the
+c cents, as before. Within those 49 cents it stays what it is at the
+c limit, so another cent costs nothing there. If whole dollars leave
+c no credit there, it is zero as before. Option 88 takes whole
+c dollars on each line of Schedule CB. A marginal step doesn't end a
+c credit of less than half a dollar, which the form never shows.
+c below is what a loss took the 5% income of Form 1 under zero. Then
+c only dividends, gains, benefits and transfers are left.
+c Form 1 rounds its own lines first. If that and rounding the total
+c fall on different sides of the limit, the older test stays, on the
+c older income, was. The marginal run then follows the first run,
+c unless only the added cent brings the two apart and the older
+c test ends the credit there too.
+      implicit double precision(a-h,o-z)
+      double precision macbinc
+      dimension d(255)
+      integer item(18)
+      logical within,unsure,repair
+      logical, save :: within0(2)=.false.,unsure0(2)=.false.
+      logical, save :: was0(2)=.false.
+      logical, save :: over0(2)=.true.
+      common/data51/d51
+      common/mtrstep/fdiff,mtr
+      common /psubr/ dummy(13),extnd(0:100)
+      data item/11,14,20,21,41,68,70,72,79,82,91,211,212,213,214,215,
+     &   216,17/
+      i88=int(extnd(88))
+      count=macbinc(d,seded,closs,base)
+      whole=max(0d0,wdollar(base+seded+closs
+     &   -agimill(int(d(101)))/stflate(d),d))
+      macbline=0d0
+      total=base+seded+closs
+      amount=total-agimill(int(d(101)))/stflate(d)
+      forms=amount
+      do i=1,18
+         if(below.lt.0d0.and.item(i).ne.41.and.item(i).ne.91.and.
+     &      item(i).ne.68.and.item(i).ne.70) cycle
+c What option 49 leaves out of federal income isn't on a line.
+         if(item(i).eq.int(extnd(49))) cycle
+         if(item(i).eq.216.and.int(extnd(49)).eq.17) cycle
+         x=d(item(i))
+         if(item(i).eq.17) x=x-d(216)
+c A capital loss adds nothing to total income.
+         if(item(i).eq.68.or.item(i).eq.70) x=max(0d0,x)
+c Half a dollar rounds up, for a loss too.
+         forms=forms+sign(wdollar(abs(x),d),x)-x
+      enddo
+      x=d(12)-.001d0/stflate(d)
+      if(int(extnd(49)).eq.12) x=0d0
+      forms=forms+wdollar(x,d)-x
+      within=whole.le.top
+      unsure=within.neqv.wdollar(forms,d).le.top
+c In the repaired cases compare the rounded total once. Do not
+c fall back to the old income when individual lines round apart.
+      if(repair) then
+         unsure=.false.
+         count=max(0d0,amount)
+         forms=count
+      endif
+      if(unsure) within=was.le.top
+      if(fdiff.eq.0d0) then
+         within0(k)=within
+         unsure0(k)=unsure
+         was0(k)=was.le.top
+         over0(k)=.not.within.or.count.gt.top
+c At the limit suppress cents the printed credit never shows.
+         if(repair) over0(k)=wcent(count,d).ge.top
+      elseif(unsure0(k).or.(unsure.and..not.was0(k))) then
+         within=within0(k)
+      endif
+      if(.not.within) return
+      count=min(count,top)
+c Schedule CB uses real estate tax paid on the principal home.
+      ptax=max(d51,.25d0*d(160))
+      macbline=max(0d0,ptax-.1d0*count)
+      if(i88.ne.0) whole=max(0d0,wdollar(forms,d))
+      printed=max(0d0,
+     &   max(wdollar(d51,d),wdollar(.25d0*wdollar(d(160),d),d))
+     &   -wdollar(.1d0*min(whole,top),d))
+      if(i88.ne.0) then
+         macbline=printed
+      elseif(over0(k).and.printed.lt..5d0/stflate(d)) then
+         macbline=0d0
+      endif
+      macbline=min(cap,macbline)
+      end
+
       subroutine matax77(d,c,statax,law) 
 c 2024 guessed at xmps,xhpd,xmpo,sec,xmplim,surtax,gnx,sslim,eicr,tab89,add,txph                                 
 c nts,hymax*,
       implicit double precision (A-H,O-Z)                                       
       parameter(last=2025,las=1)
+      double precision macbcr,fedsed
       common/data51/d51
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
      &earncr,credit,rt,taxbc,rebate,solcrd,ctc,gcred,amt,fedtax,
@@ -93,7 +349,7 @@ c nts,hymax*,
      & statxa,statxb,statxc,taxbin,rnt
       dimension d(255), c(255)                                          
       integer s, sep                                                            
-      logical in,netbiz
+      logical in,netbiz,maroom
       double precision macare
       double precision blind, bus, ch, fica, rnt, scred, ntscr                  
       double precision ntsr, licrr,loss1,loss2                                  
@@ -106,6 +362,7 @@ c nts,hymax*,
       dimension uithrs(2020:2024)
 c 2001+ Curcuit Breaker Credit d9>0, sep=1                                      
 c cbmax,hymaxs,hymaxh,,hymaxm will have actual amounts for 2021-2023            
+c 2005: TIR 05-17, 840 and 45000, 56000, 67000.
       dimension cbmax(2001:last),                                               
      & hymaxs(2001:last),hymaxh(2001:last),hymaxm(2001:last)                    
       dimension ctca(2021:last)
@@ -113,7 +370,7 @@ c cbmax,hymaxs,hymaxh,,hymaxm will have actual amounts for 2021-2023
 
       data stthres/1000000d0,1053750d0,1083150d0/
       data ctca/240,240,310d0,440d0,las*440d0/
-      data cbmax/385.d0, 790.d0, 810.d0, 820.d0, 850.d0, 870.d0, 900.d0,        
+      data cbmax/385.d0, 790.d0, 810.d0, 820.d0, 840.d0, 870.d0, 900.d0,        
      &           930.d0, 960.d0, 970.d0, 980.d0,1000.d0,1030.d0,1050.d0,        
      &         2*1070.d0,1080.d0,1100.d0,1130.d0,1150.d0,1170.d0,               
      2         1200.d0,2590d0,2729d0,2820d0/                                                       
@@ -130,7 +387,7 @@ c hymax[shm] from Schedule CB
      &   67000.d0,69000.d0,70000.d0,2*71000.d0,72000.d0,                        
      8   73000.d0,75000.d0,76000.d0,78000.d0,80000d0,86000d0,
      4   91000d0,las*94000d0/                                 
-      data hymaxm/61000.d0,63000.d0,64000.d0,66000.d0,68000.d0,                 
+      data hymaxm/61000.d0,63000.d0,64000.d0,66000.d0,67000.d0,                 
      &   70000.d0,72000.d0,74000.d0,2*77000.d0,78000.d0,                        
      &   80000.d0,82000.d0,84000.d0,85000.d0,2*86000.d0,                        
      8   88000.d0,90000.d0,92000.d0,93000.d0,96000d0,103000d0,
@@ -192,7 +449,7 @@ c   condition for receiving extra exemptions
       rt=0.                                                                     
 c  'x' is  marital status binary variable                                       
       x=0.                                                                      
-      hy=c(2)+d(91)-c(79)+d(41)+xa(22)                
+      hy=c(2)+d(91)-c(79)+d(41)
       if(law.le.1984.and.mst.eq.2)x=1.                                          
       if(law.ge.1985.and.(mst.ne.3.or.mst.ne.6))x=1.                            
 c Exemptions                                                                    
@@ -281,6 +538,8 @@ c Through 1998 TAXSIM taxes d(14) in Part A. Keep its AGI rule.
       endif
 c Deductions part MA Form 1                                                    
 c Amount paid to Soc. Sec , Medicare
+      sedagi=fedsed(d,c)
+      closs=cbloss(d,c,law)
 c With option 79 the tax withheld is the federal year's.
       lawss=law
       if(law.le.1995.or.law.ge.1999) lawss=int(d(101))
@@ -342,9 +601,23 @@ c Keep the 1978 combined floor, including all of Schedule C.
 c Section 3(B)(a) takes these off all Part B income (LR 79-18).
       if(law.le.1995.or.in(law,1999,2020))
      &   bdedlim=max(bdedlim,binc)
+c In the other years, with rent, up to the income that is surely
+c Part B: not otherprop, which can hold dividends, nor interest.
+      sure=-1d99
+c In 1996-98 dividends had a rate of 12 percent, so a return with
+c positive otherprop keeps the narrower limit. So does one with
+c interest. TAXSIM taxes it as another state's bank's, and with one
+c in Massachusetts a loss couldn't cancel it.
+      if(in(law,1996,1998)) then
+         if(maroom(portprop(d,law).le.0d0.and.d(14).le.0d0))
+     &      sure=binc
+      endif
+      if(law.ge.2021)
+     &   sure=surema(d,binc,bnkintded,bded+rnt,exemp,law,
+     &               min(bded,bdedlim)+rnt)
 c 830 CMR 62.3.1. Rent can offset all Part B income,
 c including Schedule E profits. The floor below keeps it in B.
-      bded=min(bded,bdedlim)+rnt
+      bded=max(min(bded,bdedlim)+rnt,min(bded+rnt,sure))
 c Income after deductions                                                       
       tbinc1 = max(0.d0,binc - bded)
 c Income after exemptions                                                       
@@ -805,7 +1078,9 @@ c Form 1 lines 45 and 46 are alternatives.
 
 c Circuit Breaker Credit for property tax of seniors
       cbcred = 0.d0                                                             
-      if(law.ge.2001.and.sep.eq.1.and.d(9).gt.0.d0) then                     
+c Section 6(k)(2) excludes filers claimed as dependents.
+      if(law.ge.2001.and.sep.eq.1.and.d(9).gt.0d0
+     &   .and.d(105).eq.0d0) then
          hymax = 0.d0                                                           
          if(mst.eq.1) then                                                      
            hymax = hymaxs(law)                                                  
@@ -814,14 +1089,8 @@ c Circuit Breaker Credit for property tax of seniors
          else if(mst.eq.4.or.mst.eq.7) then                                     
            hymax = hymaxh(law)                                                  
          endif                                                                  
-c Schedule CB uses real estate tax paid on the principal home.
-         ptax = max(d51,.25d0*d(160))
-         hycb = max(0.d0,hy-blind-ageex-depex)
-         if(hycb.le.hymax) then                                                 
-            cbcred = max(0.d0,ptax - .1*hycb)                                   
-         endif  
-         cbcmax = cbmax(law)                                                    
-         cbcred = min(cbcmax,cbcred)
+         cbcred=macbcr(d,c,law,hymax,cbmax(law),sedagi,closs,
+     &      hy,blind+ageex+depex)
          statax=statax-cbcred
          credit=credit+cbcred 
          rcred=cbcred
@@ -844,9 +1113,58 @@ c Reported only. The payroll deduction ends in half cents.
       if(law.le.2021) then
          call matax77(d,c,statax,law)
       else
-         call matax22(d,c,statax,law)
+         call magifts(d,c,statax,law)
       endif
       return
+      end
+
+c The first cent of interest when gifts are larger than all other
+c Part B income. In a Massachusetts bank the gift covers it, in
+c another it isn't, and the input doesn't name the bank. The rate
+c is then the one without the gift, as before gifts counted.
+      subroutine magifts(d,c,statax,law)
+      implicit double precision(a-h,o-z)
+      dimension d(255),c(255),dcopy(255),ccopy(255),saved(25)
+      logical nogift,covers
+      logical, save :: open(2)=.false.
+      double precision, save :: with(2)=0d0,without(2)=0d0
+      common/magiftc/nogift,covers
+      common/calc/state(25)
+      common/mtrstep/fdiff,mtr
+      k=1
+      if(d(4).eq.-1d0) k=2
+      nogift=.false.
+      covers=.false.
+      if(fdiff.eq.0d0) open(k)=.false.
+      dcopy=d
+      ccopy=c
+      call matax22(d,c,statax,law)
+      if(fdiff.eq.0d0) open(k)=covers
+      if(.not.open(k).or.(fdiff.ne.0d0.and.mtr.ne.14)) return
+      saved=state
+      nogift=.true.
+      call matax22(dcopy,ccopy,other,law)
+      nogift=.false.
+      state=saved
+      if(fdiff.eq.0d0) then
+         with(k)=statax
+         without(k)=other
+      else
+         statax=with(k)+other-without(k)
+      endif
+      end
+
+      double precision function giftinc(d,c,sep)
+c Gains or dividends that option 49 leaves out of the federal return.
+c Massachusetts taxes them, so the limit on gifts counts them.
+      implicit double precision(a-h,o-z)
+      dimension d(255),c(255)
+      common /psubr/ dummy(13),extnd(0:100)
+      giftinc=0d0
+      i=int(extnd(49))
+      if(i.eq.68.or.i.eq.70)
+     &   giftinc=max(-3000d0/sep,d(68)+d(70))-c(6)
+      if(i.eq.12) giftinc=max(0d0,d(12)-c(4))
       end
 
       subroutine ma62f(law,dependent,statax,rebate)
@@ -866,6 +1184,7 @@ c 2024 guessed at xmps,xhpd,xmpo,xmplim,eicr
 c nts,hymax*,
       implicit double precision (A-H,O-Z)                                       
       parameter(last=2025,las=1)
+      double precision macbcr,fedsed
       common/data51/d51
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
      &earncr,credit,rt,taxbc,rebate,solcrd,ctc,gcred,amt,fedtax,
@@ -883,7 +1202,14 @@ c     & xl36,xl37,xl38,xl39,cinc,cinc1,statax,ainc
      & xl30,xl31,xl32,xl33,xl35,wdxl1,wdxl2,wdxl3,wdxl4,wdxl5,wdxl6                                                               
      & ,dxl13,dxl14,dxl15                                                
 
-      dimension d(255), c(255)                                          
+      common/mtrstep/fdiff,mtr
+      logical nogift,covers
+      common/magiftc/nogift,covers
+      double precision, save :: held0(2)=0d0,bank0(2)=0d0
+      double precision, save :: room0(2)=0d0,gift0(2)=0d0
+      logical gone
+      logical, save :: few(2)=.false.,mixed(2)=.false.
+      dimension d(255), c(255), q(255)
       integer s, sep                                                            
       logical in
       double precision macare
@@ -931,7 +1257,7 @@ c   condition for receiving extra exemptions
       rt=0.                                                                     
 c  'x' is  marital status binary variable                                       
       x=0.                                                                      
-      hy=c(2)+d(91)-c(79)+d(41)+xa(22)                
+      hy=c(2)+d(91)-c(79)+d(41)
       if(mst.ne.3.or.mst.ne.6) x=1.                            
 
 c Exemptions                      
@@ -976,6 +1302,8 @@ c income-tax-return/download#page=2
 
 c Deductions part MA Form 1                                                    
 c Amount paid to Soc. Sec , Medicare
+      sedagi=fedsed(d,c)
+      closs=cbloss(d,c,law)
       call sstax(d,c,law)
       fica=min(2000d0,c(183))+min(2000d0,c(184))
 
@@ -987,8 +1315,103 @@ c  50% rental deduction
       endif
 c deductions for fica, emp bus and moving, oth adj, and alimony
       bded=fica+d(27)+d(26)+d(30)+d(62)
-c Form 1 line 14. Rent also offsets Schedule E profits in Part B.
-      bded=min(bded,c(37)+d(14)+d(20)+d(72)+d(82))+rnt
+c Form 1 line 14 and G.L. c. 62 sec. 3(B)(a). Rent also offsets
+c Schedule E profits in Part B. Take the others, with rent, off all
+c income that is surely Part B (see surema).
+      old=min(bded,c(37)+d(14)+d(20)+d(72)+d(82))+rnt
+      sure=surema(d,binc,bnkintded,bded+rnt,exemp,law,old)
+      bded=max(old,min(bded+rnt,sure))
+c Schedule Y, G.L. c.62 s.3(B)(a)(13). Take current gifts off
+c Part B before exemptions, even on the federal standard trial.
+c With option 79 the federal year's rules can hide income that a
+c gift would then come off twice. Such a return stays as it was.
+      if(law.ge.2023.and.int(d(101)).eq.law.and.
+     &   int(extnd(79)).eq.0) then
+         k=1
+         if(d(4).eq.-1d0) k=2
+         gift=c(23)
+         prop=portprop(d,law)
+         i49=int(extnd(49))
+         q=d
+         if(i49.gt.0.and.i49.le.255) q(i49)=0d0
+         if(i49.eq.79) prop=0d0
+         busnet=sum(q(74:79))+q(213)+max(0d0,q(73))
+         if(extnd(86).gt.0d0) busnet=q(142)
+c mabiz keeps a profit or loss that option 49 leaves out of the
+c federal return, so count it here too.
+         busnet=busnet+d(17)+d(211)+d(214)+d(212)+d(215)-prop
+         excess=max(0d0,max(0d0,eblf(law,d)-busnet)-c(226))
+c The federal limit on gifts lacks an income that option 49 leaves out.
+         omit=0d0
+         if(any(i49.eq.[11,14,20,21,72,73,74,75,76,77,78,79,82,213]))
+     &      omit=max(0d0,d(i49))
+c mabiz keeps a business profit or loss that option 49 leaves out, so
+c it counts for the limit with its sign.
+         omitb=0d0
+         if(any(i49.eq.[17,211,212,214,215])) omitb=d(i49)
+c The same goes for a deduction in nonprop.
+         if(i49.eq.21) omitb=min(0d0,d(21))
+         if(omit.gt.0d0.or.omitb.ne.0d0.or.
+     &      (i49.ge.58.and.i49.le.60).or.any(i49.eq.[12,68,70])) then
+            call stategifts(d,cash,asset)
+c The state counts a gift that option 49 leaves out, too.
+            if(i49.eq.58) cash=d(58)
+            if(i49.eq.59.or.i49.eq.60) asset=d(59)+d(60)
+            omit2=giftinc(d,c,1d0*sep)
+            base=max(0d0,fagimore(d,c,excess+omit+omitb+omit2)
+     &         -agimill(law))
+            call giftlimit(base,cash,asset,pc1,pc2)
+            gift=cash+asset
+         endif
+c Schedule B taxes interest from banks outside Massachusetts, and
+c a gift can't reduce it. The input doesn't say where the bank is,
+c so gifts reduce no interest. Nor do they reduce positive
+c otherprop, which can hold nonqualified dividends (Schedule B) as
+c well as rents and royalties. On separate returns the exemption
+c can't reduce Schedule B either, so keep room for it. For 2023
+c TAXSIM exempts $100 of bank interest wherever the bank is. Take
+c the same amount off the gift, so that the tax isn't too low.
+c Income may also be too low already. Negative nonprop can be an
+c IRA contribution, which Massachusetts doesn't allow. Positive
+c otherprop lets more of a business loss through section 461(l),
+c but dividends wouldn't. Gifts count only above those amounts.
+         held=max(0d0,-d(21))
+c Work out the loss over this law year's limit without that part,
+c as form461 does, less what the federal return already added back:
+c excess, from above.
+         held=held+excess
+         bank=min(1d0*bnkintded,max(0d0,d(14)))
+c An item that option 49 leaves out of c(78) or c(8) isn't in Part B
+c either. For otherprop, which can be dividends, that comes last.
+         gone=(i49.ge.73.and.i49.le.79).or.i49.eq.82.or.i49.eq.213
+         if(gone.and.i49.ne.79) held=held+omit
+         if(i49.eq.79) bank=bank+omit
+         roomb=binc-max(0d0,d(14)-bnkintded)-prop-bded
+         if(sep.eq.2) roomb=roomb-exemp
+c A marginal step moves none of these amounts. Another reading of
+c the columns could need the opposite.
+         if(fdiff.eq.0d0.and..not.nogift) then
+            gift0(k)=gift
+            held0(k)=held
+            bank0(k)=bank
+            few(k)=d(14).lt.bnkintded
+            room0(k)=roomb
+            mixed(k)=max(0d0,d(14)-bnkintded)+prop.gt.0d0
+            covers=gift.gt.held+max(0d0,binc-bded).and.
+     &         d(14).lt.max(bnkintded,.005d0)
+         else
+            held=held0(k)
+            bank=bank0(k)
+c Unless the gift is larger than all of it in every reading.
+            if(mixed(k).and.gift0(k)-held.lt.binc-bded) roomb=room0(k)
+c The first $100 of interest: exempt in a Massachusetts bank only.
+c A gift over the room, if nonprop is alimony: another does nothing.
+            if((mtr.eq.14.and.few(k)).or.(gone.and.mtr.eq.i49).or.
+     &         (held.gt.0d0.and.gift0(k).gt.room0(k))) gift=gift0(k)
+         endif
+         if(nogift) gift=0d0
+         bded=bded+max(0d0,min(gift-held,roomb)-bank)
+      endif
 c Income after deductions                                                       
       tbinc1 = max(0.d0,binc - bded)
 
@@ -1298,7 +1721,8 @@ c Age 65 alone does not qualify for the line 45 care credit.
 
 c Circuit Breaker Credit for property tax of seniors
       cbcred = 0.d0                                                             
-      if(sep.eq.1.and.d(9).gt.0.d0) then                     
+c Section 6(k)(2) excludes filers claimed as dependents.
+      if(sep.eq.1.and.d(9).gt.0d0.and.d(105).eq.0d0) then
          hymax = 0.d0                                                           
          if(mst.eq.1) then                                                      
            hymax = hymaxs(law)                                                  
@@ -1307,14 +1731,8 @@ c Circuit Breaker Credit for property tax of seniors
          else if(mst.eq.4.or.mst.eq.7) then                                     
            hymax = hymaxh(law)                                                  
          endif                                                                  
-c Schedule CB uses real estate tax paid on the principal home.
-         ptax = max(d51,.25d0*d(160))
-         hycb = max(0.d0,hy-blind-ageex-depex)
-         if(hycb.le.hymax) then                                                 
-            cbcred = max(0.d0,ptax - .1*hycb)                                   
-         endif  
-         cbcmax = cbmax(law)                                                    
-         cbcred = min(cbcmax,cbcred)
+         cbcred=macbcr(d,c,law,hymax,cbmax(law),sedagi,closs,
+     &      hy,blind+ageex+depex)
          statax=statax-cbcred
          credit=credit+cbcred 
          rcred=cbcred
@@ -1325,3 +1743,100 @@ c Schedule CB uses real estate tax paid on the principal home.
       if(int(extnd(30)).eq.-10) write(8,nml)
       return                                                                    
       end                                                                       
+
+c Income that surely has room for all deductions of Part B, deds.
+c otherprop can hold dividends, and intrec interest from other banks.
+c Both are taxed apart from Part B. If the rest of the income can't
+c take all of need, the answer depends on them. Then return no room,
+c so that the older, narrower limit stays. On a separate return the
+c exemptions can't move to dividends (sec. 3(A)(b)), so the rest has
+c to take them as well.
+      double precision function surema(d,binc,exempt,deds,exemp,law,
+     & old)
+      implicit none
+      double precision d(255),binc,exempt,deds,exemp,portprop
+      double precision need,open,old
+      logical maroom,mabank
+      integer law
+      open=max(0d0,portprop(d,law))+max(0d0,d(14)-exempt)
+      need=deds
+      if(d(2).eq.3d0.or.d(2).eq.6d0) need=deds+exemp
+      surema=-1d99
+      if(maroom((open.le.0d0.or.need.le.binc-open).and.
+     &   mabank(d,binc,exempt,deds,exemp,law,old))) surema=binc
+      end
+
+c TAXSIM exempts the first interest, up to exempt, as if a
+c Massachusetts bank had paid it. For another bank the tax is too
+c low, and the older limit, old, can hide that. True if the wider
+c deduction lowers the tax by at least twice the tax on that
+c interest, so that it is nearer the law for either bank.
+      logical function mabank(d,binc,exempt,deds,exemp,law,old)
+      implicit none
+      double precision d(255),binc,exempt,deds,exemp,old,free,left
+      double precision inc(3),loss,agi,cap,rate,mapool,now,wcent
+      integer law
+      free=min(max(0d0,d(14)),exempt)
+      mabank=.true.
+      if(free.le.0d0) return
+c Dividends, short-term and long-term gains after losses.
+      loss=max(0d0,-d(68)-d(70))
+      inc(1)=max(0d0,d(12)-min(loss,2d3))
+      inc(2)=max(0d0,d(68)+min(0d0,d(70)))
+      inc(3)=max(0d0,d(70)+min(0d0,d(68)))
+      rate=.12d0
+      if(law.ge.2023) rate=.085d0
+c Limited Income Credit: the most tax for a low income.
+c Whole cents leave out what TAXSIM adds to dividends.
+      agi=wcent(max(0d0,binc+free)+sum(inc),d)
+      cap=1d99
+      if(d(2).eq.1d0) then
+         if(agi.le.14d3) cap=agi-8d3
+      elseif(d(2).eq.2d0) then
+         if(agi.le.28700d0+1750d0*d(8)) cap=agi-164d2-1d3*d(8)
+      elseif(d(2).eq.4d0.or.d(2).eq.7d0) then
+         if(agi.le.252d2+1750d0*d(8)) cap=agi-144d2-1d3*d(8)
+      endif
+      cap=.1d0*max(0d0,cap)
+      left=binc-min(deds,binc)-exemp
+      now=mapool(d,left,0d0,inc,rate,cap,law)
+      mabank=mapool(d,binc-old-exemp,0d0,inc,rate,cap,law)-now.ge.
+     &   2d0*(mapool(d,left,free,inc,rate,cap,law)-now)-1d-9
+      end
+
+c Tax if Part B has left after exemptions. Below zero the unused
+c exemptions lower dividends and other interest, then gains, but
+c not on a separate return. From 2023 with the surtax of 4 percent
+c on what all parts have over the threshold, section 4(d).
+      double precision function mapool(d,left,free,inc,rate,cap,law)
+      implicit none
+      integer law
+      double precision d(255),left,free,inc(3),rate,cap,x,y,all
+      double precision stthres(2023:2025)
+      data stthres/1000000d0,1053750d0,1083150d0/
+      x=0d0
+      if(d(2).ne.3d0.and.d(2).ne.6d0) x=max(0d0,-left)
+      y=max(0d0,inc(1)+free-x)
+      x=max(0d0,x-inc(1)-free)
+      mapool=.05d0*(max(0d0,left)+y+max(0d0,inc(3)-max(0d0,x-inc(2))))
+     &   +rate*max(0d0,inc(2)-x)
+      mapool=min(cap,mapool)
+      if(law.lt.2023) return
+      all=max(0d0,left)+y+max(0d0,inc(3)-max(0d0,x-inc(2)))
+     &   +max(0d0,inc(2)-x)
+      mapool=mapool+.04d0*max(0d0,all-stthres(min(law,2025)))
+      end
+
+c Whether the deductions have room, as the return itself decides it.
+c Every first run sets it anew. A marginal run keeps it, so that its
+c cent can't take the deduction off the rest of the income.
+      logical function maroom(now)
+      implicit none
+      logical now
+      logical, save :: room=.false.
+      double precision fdiff
+      integer mtr
+      common/mtrstep/fdiff,mtr
+      if(fdiff.eq.0d0) room=now
+      maroom=room
+      end

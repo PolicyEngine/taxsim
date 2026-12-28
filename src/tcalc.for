@@ -498,7 +498,8 @@ c state tax is added back in full.
 c State tax alone can be more than the standard deduction. Then this
 c trial itemizes too. Try the standard deduction itself, and keep it
 c if the two taxes together are lower.
-      small=fdiff.ne.0d0.and.abs(fdiff).le.2d0
+c Option 52 can set a larger marginal step than a cent.
+      small=fdiff.ne.0d0.and.abs(fdiff).le.1d2
       trynow=i51.eq.0.and.lawyr.ge.1977.and.ds(4).ne.-2d0.and.
      &   c(26).gt.0d0
       if(trynow) then

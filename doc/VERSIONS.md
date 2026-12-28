@@ -41,8 +41,10 @@ source holds and nothing about executables.
 
 GitHub limits the text of a Release to 125,000 characters. If the notes
 would pass 120,000, the script cuts the longest entries to their first
-sentence, marks each with […] and says where the whole text is. It never
-cuts a breaking change. If the notes still don't fit, the job fails.
+sentence, marks each with […] and says where the whole text is. If that
+isn't enough, it cuts the longest ones further, after a word, down to 60
+characters. It never cuts a breaking change. If the notes still don't fit,
+the job fails.
 
 On a pull request into main, the job then checks for a new fragment. A
 pull request that needs one, or that removes or renames an unreleased one,

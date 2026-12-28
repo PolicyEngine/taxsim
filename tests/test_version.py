@@ -4,6 +4,7 @@ import json
 import os
 from pathlib import Path
 import shutil
+import re
 import subprocess
 import sys
 import tempfile
@@ -341,6 +342,26 @@ class VersionTest(unittest.TestCase):
         result = self.run_script("notes")
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("over the 120,000 that fit", result.stderr)
+
+    def test_long_notes_cut_first_sentences_at_a_word(self):
+        # 900 one-sentence entries of 200 characters don't fit whole.
+        files = {f"changelog.d/n{i}.fixed.md": f"Entry {i}: " + "word " * 37
+                 + "end.\n" for i in range(900)}
+        files["changelog.d/short.fixed.md"] = "Ohio: new rates.\n"
+        files["changelog.d/drop.breaking.md"] = "Drop v99. " + "y" * 300 + "\n"
+        files["changelog.d/link.fixed.md"] = (
+            "Iowa: see [" + "the page " * 14 + "here](http://x) and `a b`.\n")
+        self.commit(files)
+        _, notes, _ = self.notes()
+        self.assertLessEqual(len(notes), 120_000)
+        listed = [line for line in notes.splitlines() if line.startswith("- ")]
+        self.assertEqual(len(listed), 903)
+        self.assertIn("- Ohio: new rates.", listed)
+        self.assertIn("- Drop v99. " + "y" * 300, listed)
+        self.assertIn("- Iowa: see [\u2026]", listed)
+        self.assertTrue(all(re.fullmatch(r"- Entry \d+:( word)+ \[\u2026\]", line)
+                            for line in listed if "Entry" in line))
+        self.assertIn("gives only its first sentence, or the start of it.", notes)
 
     def test_long_notes_shorten_the_longest_entries(self):
         first = "Under Minn. Stat. 290.06 the credit is right."

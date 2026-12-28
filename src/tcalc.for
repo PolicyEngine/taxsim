@@ -13,7 +13,7 @@
       common/saltsales/sadded
       common/msoption/saved49
       common/idearly/earlyitems
-      logical specitem,preferstd,in,ndgift,ndlong,arkeep
+      logical specitem,preferstd,in,ndgift,ndlong,nofix,arkeep
       logical, save :: mestd=.false.
       logical mebase
       common/memintrial/mebase
@@ -24,6 +24,7 @@
       common/scgapc/scgap
       logical unsure,bytrial,asmain,before
       common/gaown/paidk(2),unsure,bytrial,asmain,before
+      common/saltfix/nofix
       common/mtrstep/fdiff,mtr
       common/idround/resid(0:4,0:1)
       logical idyears
@@ -88,6 +89,9 @@ c Some Georgia returns have a refund for each trial (priorrebate).
 c South Carolina's printed tax, option 88: see scgap in 41sc.for.
          if(int(abs(d(6))).eq.41.and.in(lawst,2009,2019).and.
      &      int(extnd(88)).gt.0) taxitm=taxitm+scgap
+c No state tax agrees with its own deduction there (tcalc2), so the
+c standard deduction holds.
+         if(nofix) taxitm=1d99
 c North Dakota, 1987 to 1999: only the itemized trial gets the credit
 c for gifts to schools, and few gifts are that. So a gift must not
 c decide the election. Take the trial without the credit for it.
@@ -165,7 +169,7 @@ c If only the credit jumps, use the trial that won without it.
          if(preferstd) then
            c=cstd
            st=ststd
-           if(cstd(1).gt.citm(1)) specitem=.true.
+           if(cstd(1).gt.citm(1).and.taxitm.lt.1d98) specitem=.true.
          else
            c=citm
            st=stitm

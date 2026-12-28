@@ -1,0 +1,1 @@
+The default deduction choice also tries the standard deduction when state income tax alone is larger than it. Until now both trials could itemize on such returns, and the sum of federal and state tax could be too high. This changes returns in South Carolina, Virginia, Nebraska, Utah and a few other states, before 2018.

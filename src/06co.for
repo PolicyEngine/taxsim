@@ -594,7 +594,10 @@ c DR 0347 Table A includes each upper end through 2018.
          if(mst.eq.2) ctcx=10000.d0
 c Only a resident with a federal child credit gets this one (C.R.S.
 c 39-22-129(3)). Someone who can be claimed has no dependents.
-         if(c(2).lt.75000.d0+ctcx.and.d(105).le.0d0) then
+c "$25,000 or less" and so on: each band includes its upper end.
+         cfagi=wcent(cleanfagi(d,c),d)
+         if(int(extnd(88)).eq.1) cfagi=anint(cfagi)
+         if(cfagi.le.75000.d0+ctcx.and.d(105).le.0d0) then
             x3=d(210)*2000.d0
             x4=c(52)
             x5=c(53)
@@ -618,9 +621,9 @@ c The payroll amount counts half of self-employment tax.
             if(x9.ge.4500d0) x19=max(x13,max(0d0,c(253)-c(59)))
             x21=min(x10,x19)
             x22=x7+x21
-            if(c(2).lt.25000.d0+ctcx) then
+            if(cfagi.le.25000.d0+ctcx) then
                ctcpc=.6d0
-            elseif(c(2).lt.50000.d0+ctcx) then
+            elseif(cfagi.le.50000.d0+ctcx) then
                ctcpc=.3d0
             else
                ctcpc=.1d0
@@ -1158,7 +1161,10 @@ c DR 0347 line 7 uses 50 percent at all eligible incomes.
          if(mst.eq.2) ctcx=10000.d0
 c Only a resident with a federal child credit gets this one (C.R.S.
 c 39-22-129(3)). Someone who can be claimed has no dependents.
-         if(c(2).lt.75000.d0+ctcx.and.d(105).le.0d0) then
+c "$25,000 or less" and so on: each band includes its upper end.
+         cfagi=wcent(cleanfagi(d,c),d)
+         if(int(extnd(88)).eq.1) cfagi=anint(cfagi)
+         if(cfagi.le.75000.d0+ctcx.and.d(105).le.0d0) then
             x3=d(210)*2000.d0
             x4=c(52)
             x5=c(53)
@@ -1182,9 +1188,9 @@ c The payroll amount counts half of self-employment tax.
             if(x9.ge.4500d0) x19=max(x13,max(0d0,c(253)-c(59)))
             x21=min(x10,x19)
             x22=x7+x21
-            if(c(2).lt.25000.d0+ctcx) then
+            if(cfagi.le.25000.d0+ctcx) then
                ctcpc=.6d0
-            elseif(c(2).lt.50000.d0+ctcx) then
+            elseif(cfagi.le.50000.d0+ctcx) then
                ctcpc=.3d0
             else
                ctcpc=.1d0

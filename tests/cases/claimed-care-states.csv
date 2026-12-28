@@ -12,7 +12,7 @@ taxsimid,year,state,mstat,page,depx,age1,age2,age3,pwages,childcare,idtl
 6,2016,38,8,40,1,4,0,0,25000,0,2
 7,2024,38,8,40,1,4,0,0,25000,7000,2
 8,2024,38,8,40,1,4,0,0,25000,0,2
-# Colorado: 50% of the federal earned income credit of 3445.29.
+# Colorado: the same tax with and without care expenses.
 9,2023,6,8,40,1,8,0,0,25000,3000,2
 10,2023,6,8,40,1,8,0,0,25000,0,2
 # South Carolina: no dependent exemption in 2022.

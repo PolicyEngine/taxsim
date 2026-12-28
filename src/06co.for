@@ -592,7 +592,9 @@ c DR 0347 Table A includes each upper end through 2018.
       if(in(law,2022,2023)) then
          ctcx=0.d0
          if(mst.eq.2) ctcx=10000.d0
-         if(c(2).lt.75000.d0+ctcx) then 
+c Only a resident with a federal child credit gets this one (C.R.S.
+c 39-22-129(3)). Someone who can be claimed has no dependents.
+         if(c(2).lt.75000.d0+ctcx.and.d(105).le.0d0) then
             x3=d(210)*2000.d0
             x4=c(52)
             x5=c(53)
@@ -601,7 +603,10 @@ c DR 0347 Table A includes each upper end through 2018.
             x8=x3-x7
             x9=coctc(law)*d(210)
             x10=min(x8,x9)
-            x11=c(37)
+c Without nonprop, as in the federal credit. A federal year before
+c 1987 (option 79) doesn't set c(255).
+            x11=c(255)
+            if(d(101).lt.1987d0) x11=c(37)
             x12=max(x11-2500.d0,0.d0)
             x13=.15*x12
 c DR 0104CN Section C/D: line 21 is the smaller of line 10 and line
@@ -609,7 +614,8 @@ c 13 (the 15% earned income limit), or for 3+ children (line 9 at
 c least $4,500) of line 10 and line 19 = larger of line 13 and line 18
 c (social security and Medicare taxes less the EIC), as Schedule 8812
             x19=x13
-            if(x9.ge.4500d0) x19=max(x13,max(0d0,c(190)-c(59)))
+c The payroll amount counts half of self-employment tax.
+            if(x9.ge.4500d0) x19=max(x13,max(0d0,c(253)-c(59)))
             x21=min(x10,x19)
             x22=x7+x21
             if(c(2).lt.25000.d0+ctcx) then
@@ -1150,7 +1156,9 @@ c DR 0347 line 7 uses 50 percent at all eligible incomes.
       if(in(law,2022,2023)) then
          ctcx=0.d0
          if(mst.eq.2) ctcx=10000.d0
-         if(c(2).lt.75000.d0+ctcx) then 
+c Only a resident with a federal child credit gets this one (C.R.S.
+c 39-22-129(3)). Someone who can be claimed has no dependents.
+         if(c(2).lt.75000.d0+ctcx.and.d(105).le.0d0) then
             x3=d(210)*2000.d0
             x4=c(52)
             x5=c(53)
@@ -1159,7 +1167,10 @@ c DR 0347 line 7 uses 50 percent at all eligible incomes.
             x8=x3-x7
             x9=coctc(law)*d(210)
             x10=min(x8,x9)
-            x11=c(37)
+c Without nonprop, as in the federal credit. A federal year before
+c 1987 (option 79) doesn't set c(255).
+            x11=c(255)
+            if(d(101).lt.1987d0) x11=c(37)
             x12=max(x11-2500.d0,0.d0)
             x13=.15*x12
 c DR 0104CN Section C/D: line 21 is the smaller of line 10 and line
@@ -1167,7 +1178,8 @@ c 13 (the 15% earned income limit), or for 3+ children (line 9 at
 c least $4,500) of line 10 and line 19 = larger of line 13 and line 18
 c (social security and Medicare taxes less the EIC), as Schedule 8812
             x19=x13
-            if(x9.ge.4500d0) x19=max(x13,max(0d0,c(190)-c(59)))
+c The payroll amount counts half of self-employment tax.
+            if(x9.ge.4500d0) x19=max(x13,max(0d0,c(253)-c(59)))
             x21=min(x10,x19)
             x22=x7+x21
             if(c(2).lt.25000.d0+ctcx) then
@@ -1178,8 +1190,6 @@ c (social security and Medicare taxes less the EIC), as Schedule 8812
                ctcpc=.1d0
             endif
             ctc=x22*ctcpc
-c 39-22-129(3) follows the federal credit the filer claimed.
-            if(d(105).gt.0d0.and.int(extnd(49)).ne.105) ctc=0d0
          endif
 c DR 0104CN lines 3, 6 and 9. Include each upper endpoint in
 c tablk3's strict lookup. Option 88 steps the declining tables.
@@ -1225,12 +1235,11 @@ c affordability bands. Only 39-22-129 keeps the 152(c) test.
 c Earned Income Credit 1999-2001 and 2015+                                      
 c The age exception does not waive IRC 32(d). The separate
 c flag survives the head-of-household conversion of input 66.
-c A claimed filer with a child can have the federal credit in c(59)
-c (C.R.S. 39-22-123.5(2)). Without one c(59) is zero.
       if(d(3).ne.2d0) then
 c DR 0104TN: ordinary minimum age 19. TAXSIM has no student,
 c former foster youth or homeless youth status.
-         if(d(105).eq.0d0.and.eicunder25(d,19)) then
+c Claimed filers use the federal credit without the age waiver.
+         if(d(105).eq.0.and.eicunder25(d,19)) then
             earncr=reic(law)*c(188)
          else
             earncr=reic(law)*c(59)

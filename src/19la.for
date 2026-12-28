@@ -188,6 +188,10 @@ c the nonrefundable credits c(58), incl. the credit for other
 c dependents; the 2021 child care credit is refundable and is not in
 c line 22) plus the NIIT c(173).
          fedtax=max(0d0,c(52)+c(70)-c(58))+c(173)
+c Option 79 can pair 2021 with pre-2001 federal tax.
+         iyr=int(d(101))
+         if(in(iyr,1987,2000)) fedtax=max(0d0,
+     &      fedtax-c(100)*agimill(iyr)/stflate(d))
       else
          fedtax=0d0
       endif
@@ -215,10 +219,9 @@ c LA Schedule E limitation on federal deduction for exempt income
       endif
 
 c AGI
-      agi=c(2)
 c IT-540 removes taxable benefits in subtr. Exclude only the
-c direct dividend marker from the 2022-24 bracket calculation.
-      if(in(law,2022,2024)) agi=agi-agimill(int(d(101)))
+c direct dividend marker from the bracket calculation.
+      agi=c(2)-agimill(int(d(101)))/stflate(d)
       agi=agi-subtr+ftadd
 
 c Tax Table Income Income
@@ -338,6 +341,10 @@ c
       implicit double precision (A-H,O-Z)                                       
       parameter(last=2026)
       common/mtrstep/fdiff,mtr
+      common/saltsales/sadded
+c North Carolina asks whether a child credit is left (34nc).
+      common/fedctc/ctcred
+      save /fedctc/
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,              
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)                      
       common /alm/ almsp,almr1,almr2                                            
@@ -637,7 +644,8 @@ c Option 86 supplies fixed benefits on separate returns.
       dagidw=1d0+ssrate+pdisab
      &+ prent*abs(max(d(73),-25000.0d0/sepret))/(50000.0d0/sepret)           
       agix = max(0.0d0,agi)               
-      call phasebase(d,lawyr,phagi,agitol)
+      call phasebase(d,lawyr,phagi,agitol,phss)
+      stepagi=stepcent(phagi)
 c Enhanced Deduction for Seniors (Schedule 1-A, Part V, line 32).
 c IRC 151(d)(5)(C)(v) requires married filers to file jointly.
       if(in(lawyr,2025,2028).and.sepret.ne.2) then
@@ -732,6 +740,9 @@ c ($250,000 if married filing separately), 164(b)(7)(B)(i)
             stxlim=stxcap/sepret
          endif
       if(extnd(8).eq.-1) stxlim=0
+c Sales tax that the limit leaves after the property taxes.
+      sadded=0d0
+      if(d52.gt.d(50)) sadded=min(d52,max(0d0,stxlim-d(51)-d(54)))
       sttax=min(stxlim,sttax)
       deduc1 = sttax+d(56)+char+allowed+d(66)
       deduc2 = casu+edical+d(53)
@@ -1085,8 +1096,8 @@ c Form 2441 lines 4-8. Step the primary wage and AGI together.
       if(mstat.eq.2) careup=max(0d0,min(child,earnh+1d0,earnw))
       child=max(0d0,min(child,careinc))
       if(int(extnd(88)).eq.1) then
-         chr=cdccrate(lawyr,phagi,agitol)
-         chrup=cdccrate(lawyr,phagi+dagidw,agitol)
+         chr=cdccrate(lawyr,stepagi,agitol)
+         chrup=cdccrate(lawyr,stepcent(phagi+dagidw),agitol)
       else
 c The default also steps line 8. Allow for roundoff when
 c several income sources add to an exact threshold.
@@ -1122,9 +1133,9 @@ c applies even when only one spouse is 65 or older.
       if(d(9).gt.0.and.sepret.eq.1) then
        eldlim = 5000d0
        if(d(9).gt.1) eldlim = 7500d0
-       exagi = max(0d0,agi-7500d0)
-       if(mstat.eq.2) exagi = max(0d0,agi-10000d0)
-       a13=d(91)-ssagi
+       exagi = max(0d0,phagi-7500d0)
+       if(mstat.eq.2) exagi = max(0d0,phagi-10000d0)
+       a13=d(91)-phss
        elder = .15*max(0.0d0,eldlim-(.5*exagi+a13))                  
       endif                                                                     
 
@@ -1185,7 +1196,7 @@ c IRC 152(b)(1) and 24. A dependent cannot claim either credit.
       x8=x5+x7
       x9=200000d0*max(1d0,d(7))
       cphase=x9
-      steps=phaseunits(phagi,x9,1000d0,agitol)
+      steps=phaseunits(stepagi,x9,1000d0,agitol)
       x10=steps*1000
       x11=.05*x10
       xb1=0
@@ -1198,6 +1209,7 @@ c IRC 152(b)(1) and 24. A dependent cannot claim either credit.
       xb14=0
       xb15=0
          x12=max(0d0,x8-x11)
+         ctcred=x12
          x12yn=.true.
 c Credit limit worksheet
 c Credit Limit Worksheet A: line 1 is Form 1040 line 18 (tax + AMT),
@@ -1206,7 +1218,8 @@ c line 3 = line 1 - line 2 (xlin10)
          xa3=xlin10
          xb1=x12
          xb2=x4*1700
-         xb3=earny
+c Earned income of section 32 (24(d)(1)(B)(i)): no nonprop.
+         xb3=eicinc
          if(xb3.gt.2500) then 
             xb4=max(0d0,xb3-2500)
             xb5=.15*xb4
@@ -1307,7 +1320,7 @@ c total non-refundable credits
       chcr = min(chcr,avail)  
 c Schedule R for option 79. Schedule 3 lines 1 and 2 precede
 c the credit. There is no Form 8978 amount in the inputs.
-      eldallow=eldschr(d,lawyr,agi,ssagi,avail-d(34)-chcr)
+      eldallow=eldschr(d,lawyr,phagi,phss,avail-d(34)-chcr)
       avail = max(0.0d0,avail - chcr - elder - d(34))                      
       chcr=max(0d0,chcr)
       edcred = min(avail,edcred)                                             
@@ -1385,7 +1398,7 @@ c Phase-out indicator for Almtax
       endif
 c  Starting in 2001, the Child Tax Credit is refundable to the extent           
 c  of 10 percent of earned income in excess of $10,000                          
-      earnch = max(0.0d0,earny)
+      earnch = eicinc
       earlim = ealim(lawyr)                                                   
       tenpct = eapct(lawyr)*max(0.0d0,earnch - earlim)                        
 c max for aditional child tax credit -- refch	
@@ -1409,7 +1422,7 @@ c      if(x12.le.taxbc) chcr1=0
       x16a=max(0d0,x12-x14)
       x16b=x4*1700
       x17=min(x16a,x16b)
-      x18a=earny
+      x18a=eicinc
       if(x4.gt.0) then 
          x19=max(0d0,x18a-2500)
       else

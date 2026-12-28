@@ -1,0 +1,9 @@
+taxsimid,year,state,mstat,page,pwages,ltcg,otherprop,proptax,idtl,opt1,opt1v
+# 2025 MO-PTS lines 1 and 7. Remove the gain and restore the loss.
+# 30500 - 8000 + 8000 exceeds 30000. At 30000 the owner gets
+# 1100 - 30000 x 15700 / 480000 = 118.75, or band 53's 95.
+5,2025,26,1,70,30500,8000,-8000,1100,2,0,0
+6,2025,26,1,70,30000,8000,-8000,1100,2,0,0
+7,2025,26,1,70,30000,8000,-8000,1100,2,88,1
+# Option 49 leaves the loss out of AGI and line 7. Income is 30000.
+8,2025,26,1,70,30000,8000,-8000,1100,2,49,79

@@ -674,6 +674,9 @@ c v38: dependent care credit plus the Working Family credit
           credit = credit + earncr          
       endif
       wfhdc = 0.d0
+c Schedule OR-WFHDC: a child under 13 must be the filer's dependent.
+      if(law.ge.2016.and.d(105).gt.0d0.and.int(d(101)).ge.2005.and.
+     &   int(extnd(49)).ne.105) ncccr=0
       if(law.ge.2016.and.sep.eq.1.and.ncccr.gt.0.and.
      &   d(64).gt.0.d0) then
          agip=max(agi,cleanfagi(d,c))
@@ -1232,6 +1235,9 @@ c non-refundable credits
       credit = credit + earncr          
       wfhdc = 0.d0
       ncccr = min(2,numlt(13,d))
+c Schedule OR-WFHDC: a child under 13 must be the filer's dependent.
+      if(d(105).gt.0d0.and.int(d(101)).ge.2005.and.
+     &   int(extnd(49)).ne.105) ncccr=0
       if(sep.eq.1.and.ncccr.gt.0.and.d(64).gt.0.d0) then
          agip=max(agi,fagi)
 c The care bands are in whole dollars and include their upper ends.

@@ -713,14 +713,16 @@ c refund in federal income. Option 49 can leave it out of c(29).
       if(int(extnd(49)).eq.22) refund=0d0
       subtr=dedgan+exemp+child6x+age65x+pended+ssben+refund
       taxinc=max(0.0d0,c(29)+add-subtr)
-c Whole dollars on the form. By default keep parts of a cent, as
-c through 2021: rounding would spoil the marginal rates.
-      roundsc=tx.gt.0d0.or.
+c Whole dollars on the form (SC1040 booklet, "Rounding"). By default
+c keep parts of a cent, as through 2021: rounding would spoil the
+c marginal rates. With option 88 only a Schedule A trial below the
+c standard deduction stays smooth. A step there can cycle with the
+c deduction for the state tax. 2025 has its own floor (stdobbb).
+      roundsc=int(extnd(88)).le.0.or.c(26).eq.0d0.or.tx.gt.0d0.or.
+     &        c(24).ge.c(177).or.i49.eq.50.or.
+     &        int(extnd(51)).eq.2.or.
      &        (law.eq.2025.and.int(d(101)).ge.2025.and.
-     &         int(extnd(88)).gt.0.and.c(26).gt.0d0.and.
-     &         sep.eq.1.and.wcent(c(24),d).lt.c(177)).or.
-     &        (c(26).eq.0d0.and.dedgan.gt.0d0)
-      if(int(extnd(88)).le.0) roundsc=.true.
+     &         sep.eq.1.and.wcent(c(24),d).lt.c(177))
       if(roundsc) then
          taxinc=max(0d0,taxinc-scown(d,c,law))
          if(int(extnd(88)).gt.0) taxinc=wdollar(taxinc,d)

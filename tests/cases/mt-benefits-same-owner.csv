@@ -1,7 +1,7 @@
 taxsimid,year,state,mstat,page,sage,pwages,swages,pensions,gssi,idtl,mtr,opt1,opt1v
-# Both worksheets give each spouse half of the benefits if nobody is 65. The pension is the older one's.
-# 1. 1994: 13000 + 12000 + 3000 = 28000, so all 3600 of the pension is excluded. Taxable benefits
-# 3000 + 85% x 5400 = 7590. 24870 and 4170 taxable: 1434.60 + 112.80 = 1547.40.
+# Both worksheets give the benefits to the only spouse of 62 or older, like the pension.
+# 1. 1994: 25000 + 6000 = 31000 leaves 1600 of the pension exclusion. 23400 + 12000 - 16000 = 19400: 14390 taxable.
+# With 37790 in one column the joint return is cheaper: 38000 - 5380 - 2860 = 29760. 9% of it - 806 = 1872.40.
 1,1994,27,2,62,54,13000,7000,12000,24000,2,85,0,0
 # 2. The same with the spouses in the other order.
 2,1994,27,2,54,62,7000,13000,12000,24000,2,85,0,0

@@ -1,0 +1,1 @@
+Montana couples filing in two columns: if only one spouse is 62 or older and both ages are given, the Social Security benefits count as that spouse's, not as half each. The taxable benefits of 1985–2020 and the pension exclusion of 1991–2023 follow the same rule. Tax can rise or fall.

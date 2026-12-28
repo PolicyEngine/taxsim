@@ -1,6 +1,5 @@
 taxsimid,year,state,mstat,page,sage,depx,pwages,swages,intrec,pensions,gssi,idtl,pui,opt1,opt1v
-# Own worksheets only if one spouse is 65 or older and the other under 62. Then the benefits are taken as the older one's.
-# For other couples the input can't show whose benefits they are, and the joint worksheet stays: 3-5, 7-9 and 15-18.
+# From 1985 each spouse uses a worksheet. A sole spouse aged 65 or older gets all benefits. If nobody is, a sole spouse of 62 or older does. Otherwise split equally.
 # 1-2: 8000 + 400 - 400 + half the benefits gives 12000 or 16200.
 # Tax 1012.82 plus 8.90 or 9.90 on taxable benefits of 0 or 100.
 1,2019,27,2,52,71,0,30000,8000,800,0,8000,2,0,0,0
@@ -35,7 +34,7 @@ taxsimid,year,state,mstat,page,sage,depx,pwages,swages,intrec,pensions,gssi,idtl
 21,2019,27,2,70,45,0,0,18000,1200,14000,12800,2,3000,49,91
 22,2019,27,2,70,45,0,0,18000,1200,14000,12800,2,3000,49,20
 23,2019,27,2,70,45,0,0,18000,1200,14000,12800,2,3000,49,82
-# 24-25: Row 6 with the younger spouse's age missing, or 40, which TAXSIM puts in for a missing age. The joint worksheet stays.
+# 24-25: Row 6 with the younger spouse's age missing, or 40, which TAXSIM puts in for a missing age. The sole senior still gets the benefits.
 24,2019,27,2,71,0,0,0,9000,0,24000,14000,2,0,0,0
 25,2019,27,2,71,40,0,0,9000,0,24000,14000,2,0,0,0
 # 26-28: two earners in 1985 and 1986. The federal deduction for them belongs to a joint return only: 1073.00, 3365.76 and 2958.71.

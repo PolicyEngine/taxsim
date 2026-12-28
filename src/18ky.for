@@ -19,6 +19,7 @@ c adjustment retire just extended as is.
       dimension dd(255),cc(255),past(255)
       logical in,uisplit,stepfam,cleanagi,samecode,later,kyui,nohalf
       logical replay
+      logical uiopen,uipart
       logical keepaid
       integer poverty(2,2005:2015),band(10)
       dimension gap1(2,11),gap2(2,11),gap3(2,11)                                
@@ -407,7 +408,9 @@ c Remove only the tax included federally. Option 49 can
 c omit it. After the federal SALT cap, restore property taxes.
         sttax=merge(0d0,d(50),int(extnd(49)).eq.50)
         if(iyr.ge.1987) sttax=c(215)
-        if(iyr.ge.2018) sttax=sttax-d(51)-d(54)
+        if(iyr.ge.2018) sttax=sttax
+     &     -merge(0d0,d(51),int(extnd(49)).eq.51)
+     &     -merge(0d0,d(54),int(extnd(49)).eq.54)
 c Schedule A lines 1-4 use combined Kentucky AGI after
 c Schedule M. In 1999 only 70% of premiums went on M.
 c Keep the Kentucky amount for ky740's protected items too.
@@ -493,7 +496,11 @@ c 1990, so splitagi must not take it off a spouse's column.
          endif
 c Give each spouse the taxable part of their own unemployment
 c benefits, as the worksheet above does for 2004-13.
-         if((samecode.or.kyui.or.replay).and.
+c So too with any other federal year before 1990, if the input says
+c whose the pay is. Kentucky's 2009 and 2020 add the pay back.
+         uipart=d(101).lt.1990d0.and..not.in(law,2004,2013).and.
+     &      law.ne.2020.and..not.uiopen(d)
+         if((samecode.or.kyui.or.replay.or.uipart).and.
      &      dd(82).gt.0d0) then
             dd(180)=uitax*(dd(180)/dd(82))
             dd(82)=uitax
@@ -1008,6 +1015,7 @@ c str 8nov2024 provided 2024 stded and rate. aif* generated from fed
       common/mrhc/mrh
       dimension d(255),c(255)                                           
       double precision lowcrd                                            
+      dimension vui(255)
       dimension ded(2022:last),dd(255),cc(255)
       dimension fam22(5,11,2022:last),fam(2,11)
       data ded/                                                                 
@@ -1104,7 +1112,8 @@ c Itemized Deduction
       if(mst.eq.2.and.agi.gt.0d0) then
          cc=c
          cc(79)=0d0
-         call splitagi(agi,pentd,pensd,dd,cc,agih,agiw)
+         call uiowned(dd,c,vui)
+         call splitagi(agi,pentd,pensd,vui,cc,agih,agiw)
       endif
       call ky740(d,c,law,ded(law),agih,agiw,0d0,statax)
       lowcrd = 0.                                      

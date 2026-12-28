@@ -19,11 +19,11 @@ c Gross income, for the low income table of 2003-06 in artax77.
 c .true.   forage65 special credit
 c .false.  for deduction
 c giveup leaves the pension exemption unused, without the credit,
-c to open the low income table (Act 785 of 1993, sec. 6).
+c to open the low income table (Act 95 of 1991, sec. 2).
 c lone is the only spouse who claims the exemption, 1 or 2. The
 c other may take the credit: "Any taxpayer age 65 or over not
-c claiming a retirement income exemption" (booklets). Each spouse
-c has had an own exemption since 1998. These trials come first,
+c claiming a retirement income exemption" (booklets, and Act 27 of
+c 1989, 3rd Ex., sec. 1(d), from 1989). These trials come first,
 c and must beat the others by more than lost digits.
       one=1d20
       two=1d20
@@ -51,14 +51,14 @@ c S corporation income from 1987 on. Option 86 supplies the total.
          pension=dd(20)+dd(72)
          if(law.le.2017) pension=pension+c(82)
          call penalloc(dd,pension,55,pent,pens)
-         if(law.ge.1998.and.min(pent,pens).gt.0d0) then
+         if(law.ge.1989.and.min(pent,pens).gt.0d0) then
             call artrial(dd,c,one,law,.false.,.false.,1)
             call artrial(dd,c,two,law,.false.,.false.,2)
             if(two.lt.one) lone=2
          endif
          statup=1d20
          call artrial(dd,c,statcrd,law,.true.,.false.,0)
-         if(law.ge.1993.and.pension.gt.0d0)
+         if(law.ge.1991.and.pension.gt.0d0)
      &      call artrial(dd,c,statup,law,.false.,.true.,0)
          call artrial(dd,c,statax,law,.false.,.false.,0)
          if(min(one,two).lt.min(statcrd,statup,statax)-1d-7) then
@@ -250,6 +250,48 @@ c Gains, then Schedule E. Option 86 supplies all of Schedule E.
       enddo
       if(extnd(86).gt.0d0) gross=gross+max(0d0,c(8))
       argross=gross
+      end
+
+c What losses take off Arkansas adjusted income in 1987-97: each
+c spouse's own, and those that the input gives for both. TAXSIM has
+c only net amounts, as in argross. Schedule E and capital losses
+c count as far as c(8) and capgn hold them.
+      subroutine arloss(d,c,capgn,own,spouse,both)
+      implicit double precision(a-h,o-z)
+      common /psubr/ dummy(13),extnd(0:100)
+      common/xcom/x(55)
+      logical isexe,agevars,depvars,ispuf
+      common/comexe/isexe,agevars,depvars,ispuf
+      dimension d(255),c(255)
+      double precision net
+      integer list(7)
+      data list/73,74,75,76,77,78,79/
+      own=max(0d0,-d(85))+max(0d0,d(216)-d(17))
+     &   +max(0d0,-d(211))+max(0d0,-d(212))
+      spouse=max(0d0,-d(86))+max(0d0,-d(216))
+      if(d(2).eq.2d0) spouse=spouse
+     &   +max(0d0,-d(214))+max(0d0,-d(215))
+      both=sum(max(0d0,-d([14,19,20,23,24,72])))
+c Before 1987 capgn can hold only the taxed part of a net gain. The
+c rest isn't a loss.
+      net=d(68)+d(70)
+      if(net.le.0d0) net=capgn
+      if(min(d(68),d(70)).lt.0d0) both=both
+     &   +max(0d0,max(0d0,d(68))+max(0d0,d(70))-net)
+c From 1987 c(8) holds S corporation income, which artax has cleared.
+c In earlier federal years it stands by itself.
+      scorp=0d0
+      if(d(101).lt.1987d0) then
+         both=both+max(0d0,-d(213))
+      elseif(isexe.and.int(extnd(49)).ne.213) then
+         scorp=x(28)/stflate(d)
+      endif
+      gains=max(0d0,scorp)+sum(max(0d0,d(list)))
+      if(extnd(86).gt.0d0) then
+         both=both+max(0d0,-c(8))
+      elseif(min(scorp,minval(d(list))).lt.0d0) then
+         both=both+max(0d0,gains-c(8))
+      endif
       end
 
       subroutine artrial(d,c,statax,law,spec65,giveup,lone)
@@ -557,7 +599,7 @@ c https://www.arkansasonline.com/news/2021/jun/22/arkansas-individual-income-tax
       implicit double precision(a-h,o-z)
       parameter(last=2025)
       logical spec65,in,relief,isexe,agevars,depvars,ispuf,usetab
-      logical uisplit,halves,later,lowrow,rows
+      logical uisplit,halves,uiopen,later,lowrow,rows
       common/arprint/printed,lowrow,rows
       common/arincc/arinc
       common/uisplitc/uisplit
@@ -754,7 +796,8 @@ c splitagi takes half of each spouse's self-employment tax out of
 c that column. Arkansas has no such deduction (booklets, list of
 c adjustments) and agi doesn't take it, so put it back.
       if(mst.eq.2.and..not.halves) then
-         back=.25d0*(c(209)-c(210))
+         back=0d0
+         if(d(101).ge.1990.or.uiopen(d)) back=.25d0*(c(209)-c(210))
          if(any(int(d(101)).eq.[2011,2012])) back=.5d0*(c(251)-c(252))
          agih=agih+back
          agiw=agiw-back
@@ -1013,7 +1056,7 @@ c cash limit from 2019, without the federal 2020-21 election.
       double precision d(255),agi,base,cash,asset,pc1,pc2
       base=max(0d0,agi)
       call stategifts(d,cash,asset)
-      if(law.eq.2018) cash=min(cash,.5d0*base)
+      if(law.le.2018) cash=min(cash,.5d0*base)
       call giftlimit(base,cash,asset,pc1,pc2)
       argift=cash+asset
       end
@@ -1025,4 +1068,26 @@ c a dependent's income already leaves it out.
       double precision d(255)
       armill=0d0
       if(d(12).ne.0d0.and.d(105).le.0d0) armill=.001d0
+      end
+
+c Arkansas 1987-97, a couple with pensions over $6,000, and both or
+c neither spouse is 55 or older. The input doesn't say whether one
+c spouse or both get them, so whether one exemption applies or two.
+c These couples keep the older calculation, federal choice included.
+c Leave out what mtr adds to a pension, so that a return and its
+c marginal pass agree.
+      logical function arkeep(d,c,law)
+      implicit double precision (A-H,O-Z)
+      dimension d(255),c(255)
+      logical in
+      common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
+     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
+      common/mtrstep/fdiff,mtr
+      i49=int(extnd(49))
+      p=c(82)
+      if((mtr.eq.20.or.mtr.eq.72).and.i49.ne.mtr) p=p-fdiff
+      if(i49.ne.20) p=p+d(20)
+      if(i49.ne.72) p=p+d(72)
+      arkeep=in(law,1987,1997).and.d(2).eq.2d0.and.wcent(p,d).gt.6000d0
+     &   .and.((d(205).ge.55d0).eqv.(d(206).ge.55d0))
       end

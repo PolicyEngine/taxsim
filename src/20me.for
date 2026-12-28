@@ -311,7 +311,11 @@ c lookup excess to zero. Test in dollars before status scaling.
 c ---------------------------------------------------                           
 c    Extra Tax                                                                  
       amt=0.                                                                    
-      if(law.le.1985) then
+c PL 1977 c. 424, section 5203. Form 4625 is an add-on,
+c separate from both the regular tax and the general credit.
+      if(in(law,1977,1978).and.in(int(d(101)),1977,1978)) then
+         amt=.15d0*c(63)
+      elseif(law.le.1985) then
          if(c(70).gt.0d0) amt=.15d0*max(0d0,c(70)-c(28))
       elseif(law.le.2011.and.extnd(50).le.0d0) then
          amt=max(0d0,meminimum()-statax)
@@ -879,7 +883,8 @@ c voluntary election when neither choice leaves taxable income.
 c Slot 30 still holds Schedule A. Restore it only on Maine's
 c copy, never on a standard trial or a nonitemizer gift return.
 c Through 1982 much of the itemized amount was a tax preference.
-c If it could raise the federal minimum tax, nobody would itemize.
+c Tcalc2 prices items that can change minimum tax federally.
+c Restore only elections safe to make on the state copy.
 c Schedule A must be over the zero bracket amount, in cents, without
 c state tax: the input doesn't have the tax paid in the year. Where
 c the return itself itemizes only by this rule, elect0, the marginal

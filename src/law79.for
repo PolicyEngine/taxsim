@@ -341,6 +341,7 @@ c mode compare it with the nonitemizer gift allowance as well.
       deducp=fullitem
       if(spitem.or.unused.gt.0d0.or.
      &   (melect.eq.1.and.d(4).ge.-1d0).or.
+     &   (melect.eq.3.and.d(4).ge.-1d0).or.
      &   (d(4).eq.-1d0.and.min(fullitem,ztest).gt.zbr).or.
      &   (d(4).ge.0d0.and.min(fullitem,ztest).gt.zbr+charni+ztol)) then
          cded=1d0
@@ -378,7 +379,8 @@ c Form 1040 line 36, 1985 and 1986.
       if (taxinc.lt.0.) taxinc = 0.                                             
 c Keep compulsory elections even if no regular tax is due.
       if(cded.gt.0d0.and.taxinc.eq.0d0.and.agi-amex-zbr-charni
-     &   .le.0d0.and..not.spitem.and.unused.eq.0d0) then
+     &   .le.0d0.and..not.spitem.and.unused.eq.0d0.and.
+     &   melect.ne.3) then
          cded = 0                                                               
          deduc= 0                                                               
          ungift = char
@@ -1001,10 +1003,9 @@ c Child care credit
       rchild=0d0
       if(lawyr.ge.1982.and.min(chmax,d(64)).gt.0d0) then
          if(int(extnd(88)).eq.1) then
-c AGI already excludes the CLI dividend marker. Use its input
-c scale to distinguish roundoff from a real fraction of a cent.
+c AGI already excludes the CLI dividend marker.
             agitol=64d0*epsilon(agi)*c166
-            chr=cdccrate(lawyr,agi,agitol)
+            chr=cdccrate(lawyr,stepcent(agi),agitol)
          else
 c Keep dividends in cents for the continuous calculation.
             careagi=ti-adjust+capgn-divall+anint(100d0*divall)/100d0

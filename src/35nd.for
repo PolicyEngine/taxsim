@@ -216,7 +216,7 @@ c from 1987 (1987 ch. 692). c(77) taxes gains at ordinary rates.
       fedbase=c(77)
 c The state tax to add back stays whole where the federal limit cuts
 c the itemized deductions. Option 49 at 50 keeps that tax out of the
-c federal deduction, so then it is none. In 1988-99 the credit below
+c federal deduction, so then it is none. Before 2000 the credit below
 c takes every gift of an itemizer for one to a school. With option 49
 c don't lower the tax any further for that: there keepnd leaves all
 c as it was. A marginal step follows the gifts of the return itself,

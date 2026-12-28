@@ -65,8 +65,13 @@ c A one-cent wage bump magnifies tax differences by 10,000.
       logical nyboth,nytry
       common/nychoice/nyboth,nytry
       double precision nyfed(255),nyst(25),nyded
-      logical mncyc,again
-      logical mecare,lastitem,mecared,forced
+      logical mncyc,again,mnjump,nofix
+      logical in
+      common/saltfix/nofix
+      logical mecare,lastitem,mecared,forced,mepref
+      common/mtrstep/fdiff,mtr
+      logical mebase,price
+      common/memintrial/mebase
       common/meelect/xfull,xneed,melect,forced
       logical fixed,settled,schr,meschedr,isexe,agevars,depvars,ispuf,
      &        waspuf
@@ -86,6 +91,21 @@ c brings Schedule A back. Keep the cheaper side of that cycle.
       mncyc=.not.fixed.and.int(abs(d(6))).eq.24.and.
      &   lawst.ge.1978.and.lawst.le.1984
       if(mncyc) iters=22
+c Minnesota 1999-2000: with less state tax deducted, taxable income
+c can reach the marriage credit's second column. The credit falls,
+c the state tax rises and taxable income drops back. After 21 passes
+c halve the gap between a deduction that is too low and one that is
+c too high (passes 22-81). That finds the state tax that agrees with
+c its own deduction, or shows that none does (nofix). Then pass 82
+c repeats the cheaper of passes 20 and 21.
+      mnjump=.not.fixed.and.int(abs(d(6))).eq.24.and.
+     &   (lawst.eq.1999.or.lawst.eq.2000)
+      if(mnjump) iters=82
+      nofix=.false.
+      dedlo=-1d99
+      dedhi=1d99
+      ded20=0d0
+      tot20=1d99
    15 settled=.false.
       mecare=.not.fixed.and.mecared(d,lawyr)
       election=d(4)
@@ -116,6 +136,31 @@ c The election belongs to the pass that supplied d(50).
            ispuf=waspuf
         else
            call nlaw_salt(d,lawyr,sales)
+        endif
+c Law79 drops voluntary items when both regular taxes are zero.
+c If either deduction can bring minimum tax, price Schedule A
+c in full. Tcalc compares both federal and Maine liabilities.
+c As in metax, use only the payments the filer supplied.
+        if(i.eq.1.and.abs(d(6)).eq.20d0.and.
+     &     (d(4).eq.-1d0.or.(int(extnd(51)).eq.3.and.
+     &      d(4).ge.0d0)).and.lawyr.ge.1977.and.lawyr.le.1982
+     &     .and.lawst.ge.1977.and.lawst.le.1986) then
+c A small step keeps the base return's treatment of state tax
+c and the zero bracket, as for elect0 in metax.
+           price=mebase
+           if(fdiff.eq.0d0.or.abs(fdiff).gt.2d0) then
+              price=.false.
+              if(c(7).gt.0d0.and.c(26).eq.0d0.and.
+     &           (d(4).eq.-1d0.or.xfull.gt.xneed).and.
+     &           c(29).eq.0d0.and.wcent(c(30),d).gt.
+     &           wcent(c(3),d)+1d-6) price=c(63)+c(70).gt.0d0
+     &           .or.mepref(d,c,lawyr,int(extnd(49)),1d0)
+              if(fdiff.eq.0d0) mebase=price
+           endif
+           if(price) then
+              melect=3
+              call nlaw_salt(d,lawyr,sales)
+           endif
         endif
         if(i.gt.1.and.d(105).gt.0.and.d(6).eq.21.and.
      &     lawst.ge.2007.and.lawst.le.2009) c(208)=sales
@@ -172,10 +217,17 @@ c return (now ORS 291.349(5)(e)-(f)), which does reduce the tax
 c paid. Its earlier refunds aren't in c(74) yet. tcalc subtracts
 c them after the last pass.
              d(50)=c(74)
+c Do not assume the new Maine minimum was paid in the year.
+             if(abs(d(6)).eq.20d0.and.in(lawst,1977,1978).and.
+     &          in(lawyr,1977,1978)) d(50)=max(0d0,d(50)-st(18))
              if(int(abs(d(6))).ne.38) d(50)=d(50)+max(0d0,st(14))
              if(c(208).gt.d(50)) then
                 d(50)=c(208)
              else
+                c(208)=0d0
+             endif
+             if(melect.eq.3) then
+                d(50)=0d0
                 c(208)=0d0
              endif
              sales=c(208)
@@ -214,6 +266,24 @@ c election for the remaining passes.
            if(again.and.(i.eq.22.or.
      &        (i.eq.21.and.c(1)+c(74).le.twoago))) settled=.true.
            if(i.eq.21.and..not.again) exit
+        endif
+        if(mnjump.and..not.settled) then
+c used is the deduction of this pass, d(50) the one that it implies.
+           used=0d0
+           if(i.gt.1) used=prevded
+           if(i.ge.21.and.abs(d(50)-used).lt.warntol) settled=.true.
+           if(i.gt.1.and.d(50).gt.used) dedlo=max(dedlo,used)
+           if(i.gt.1.and.d(50).lt.used) dedhi=min(dedhi,used)
+           if(in(i,20,21).and.c(1)+c(74).lt.tot20) then
+              tot20=c(1)+c(74)
+              ded20=used
+           endif
+           if(i.ge.21.and.i.lt.81) d(50)=.5d0*(dedlo+dedhi)
+           if(i.eq.81) d(50)=ded20
+           if(i.eq.82) then
+              nofix=.true.
+              settled=.true.
+           endif
         endif
 c Losing federal itemization invalidates the NY itemized pair.
         if(nytry.and..not.nyboth) exit

@@ -1,4 +1,14 @@
 
+c TAXSIM's own dividend of a tenth of a cent in South Carolina's
+c income. From 1984 the state takes out all taxable Social Security,
+c and with it what the dividend added there.
+      double precision function scown(d,c,law)
+      implicit double precision(a-h,o-z)
+      dimension d(255),c(255)
+      scown=c(2)-cleanfagi(d,c)
+      if(law.ge.1984) scown=agimill(int(d(101)))/stflate(d)
+      end
+
       subroutine sctax(d,c,statax,law)
       implicit double precision(a-h,o-z)
       dimension d(255),c(255)
@@ -98,22 +108,19 @@ c xmp and earmax need updating for 2024
      &,tab03(2,6),tab09(2,6),tab0721(2,6,2007:2021),
      & tab22(3,3,2022:2025)
       dimension tab90(2,6),eicr(2018:last),earmax(1987:last),                   
-     & xmp(2018:last), child6(2003:2022)                                                           
+     & xmp(2018:last)
+      dimension phase1(2013:2017),phasej(2013:2017),phaseh(2013:2017)
+      data phase1/250000d0,254200d0,258250d0,259400d0,261500d0/
+      data phasej/300000d0,305050d0,309900d0,311300d0,313800d0/
+      data phaseh/275000d0,279650d0,284050d0,285350d0,287650d0/
       dimension pnsion(1977:last),pns65(1993:last),char(1977:1984)              
       double precision irales,keoles                                            
-      logical roundsc,overcent,scform,sclose
+      logical roundsc,overcent,scform,sclose,nodiv
       common/scgapc/scgap
       integer sep                               
 c Worksheet for South Carolina Dependent Exemption                                
       data xmp /4110.d0,4190.d0,4260.d0,4300.d0,4430.d0,
      3 4610d0,4790d0,las*4930d0/
-      data child6/
-     &                         3400.d0,3400.d0,
-     & 3400.d0,3400.d0,3400.d0,3500.d0,3650.d0,
-     1 3650.d0,3700.d0,3700.d0,3900.d0,3950.d0,
-     & 4000.d0,4050.d0,4050.d0,4110.d0,4190.d0,
-     2 4260.d0,4300.d0,las*4430.d0/
-     
 c Worksheet for Two Wage Earner Credit
       data earmax/
      & 31*30000.d0,33333.d0,36667.d0,40000.d0,43333.d0,46667.d0,
@@ -263,36 +270,30 @@ c age 65+ deferred the deduction when an election was required.
 c https://www.scstatehouse.gov/sess109_1991-1992/bills/3650p10.htm
 c https://www.dor.sc.gov/sites/dor/files/forms/Sc1040Instr_2020.pdf
       retded = 0.                                                               
-      if(law.ge.1983.and.law.le.1992)                                           
-     &   retded = twn(d(20)+d(72),0d0,pnsion(law)*filers)
-      if(law.ge.1993) then                                                      
-         if(int(d(9)).eq.0)  then
-            retded = twn(d(20)+d(72),0d0,pnsion(law)*filers)
-         else if(d(9).gt.0.) then                                            
-            retded = twn(d(20)+d(72),0d0,pns65(law)*filers)
-            if(d(9).lt.2.and.d(9).gt.0.and.mst.eq.2)                       
-     &        retded = twn(d(20)+d(72),0.0d0,pns65(law)+pnsion(law))        
-         endif                                                                  
-      endif        
-c Age 65 and older deduction since 1997 (other than military income only)       
-      if(d(9).gt.0) then                                                     
-         if (law.ge.1999) then                                                  
-           retmax = 15000.d0*d(9)                                            
-           retd2 = retmax - retded                                              
-           retded = retd2 + retded                                              
-         endif                                                                  
-      endif     
-c 12-6-1170(A),(B): per person as in sctax22 (2021)
-      if(law.ge.2021) then
-         call penalloc(d,d(20)+d(72),55,pent,pens)
-         pendt=twn(pent,0d0,3000d0)
-         if(d(205).ge.65) pendt=twn(pent,0d0,10000d0)
-         pends=0d0
-         if(d(206).gt.0) pends=twn(pens,0d0,3000d0)
-         if(d(206).ge.65) pends=twn(pens,0d0,10000d0)
+c Sections 12-6-1170(A),(B). Limit each owner's income before
+c reducing that person's age deduction, as in sctax22.
+      if(law.ge.1983) then
+c Option 49 can leave a pension out of income.
+         pension=d(20)+d(72)
+         i49=int(extnd(49))
+         if(i49.eq.20.or.i49.eq.72) pension=pension-d(i49)
+         call penalloc(d,pension,55,pent,pens)
+         capt=pnsion(law)
+         caps=pnsion(law)
+         if(law.ge.1993) then
+            if(d(205).ge.65) capt=pns65(law)
+            if(d(206).ge.65) caps=pns65(law)
+         endif
+         pendt=twn(pent,0d0,capt)
+         pends=twn(pens,0d0,caps)
+c Age 65 and older: Act 155 of 1997, Part II sec. 2 gave $11,500
+c from 1997, and Act 100 of 1999, Part II sec. 28 $15,000 from 1999.
+         if(law.ge.1997) then
+            agemax=merge(11500d0,15000d0,law.le.1998)
+            if(d(205).ge.65) pendt=max(pendt,agemax)
+            if(mst.eq.2.and.d(206).ge.65) pends=max(pends,agemax)
+         endif
          retded=pendt+pends
-         if(d(205).ge.65) retded=retded+max(0d0,15000d0-pendt)
-         if(d(206).ge.65) retded=retded+max(0d0,15000d0-pends)
       endif
       agi = agi - retded
 c Social Security amount if taxed by Federal                                    
@@ -408,15 +409,23 @@ c code of 1987-90 adopted federal law from before they began.
         ify=int(d(101))
         if((in(law,1987,1990).or.in(law,2013,2017)).and.
      &     in(ify,1991,2017).and.c(26).gt.0.d0) then
-           xl4 = c(30)+c(68)*exem(ify)
+c The state's SC1040 worksheets of 2014, 2016 and 2017 include
+c separate filers here. Option 14 has removed the exemptions.
+           xl4 = c(30)
+           if(extnd(14).ne.1d0) xl4=xl4+c(68)*exem(ify)
            xl7 = c(24)+c(83)
            adjust =  max(0.0d0,xl4 - xl7)
-c Section 12-6-50(17) also applies without Schedule A.
+c Section 12-6-50(17) also applies without Schedule A. It names
+c joint returns, surviving spouses, heads and the unmarried, but
+c not separate filers. The limits are those of the state year.
         elseif(in(law,2013,2017).and.in(ify,1991,2017)
-     &         .and.sep.eq.1.and.mstsurv(mst).ne.5
-     &         .and.extnd(14).ne.1d0.and.c(39).gt.0d0) then
-           xl4=filing(mst,250000d0,300000d0,275000d0,0d0)
-           if(overcent(cleanfagi(d,c),xl4)) then
+     &         .and.sep.eq.1.and.extnd(14).ne.1d0
+     &         .and.c(39).gt.0d0) then
+           xl4=phase1(law)
+           if(mst.eq.4.or.mst.eq.7) xl4=phaseh(law)
+           if(mst.eq.2.or.mstsurv(mst).eq.5) xl4=phasej(law)
+c By default the phaseout is smooth: give back what it took.
+           if(int(extnd(88)).le.0.or.overcent(cleanfagi(d,c),xl4)) then
 c Option 85 can remove exemptions before the federal phaseout.
               adjust=c(39)
               if(extnd(85).gt.0d0)
@@ -426,8 +435,13 @@ c Option 85 can remove exemptions before the federal phaseout.
 c 2018+ new SC DEPENDENT EXEMPTION (line w of the SC1040) ? $4,110              
 c is allowed for each eligible dependent.                                       
         exemp = 0.d0            
-        child6x=0.d0
-        if(in(law,2003,2022)) child6x=child6(law)
+c Section 12-6-1160 phases in a second exemption for each
+c child under six. Option 79 selects the state year's amount.
+c From 2005 a filer whom someone else can claim has no dependents
+c (IRC 152(b)(1)).
+        if(in(law,1994,2017).and.
+     &     .not.(d(105).gt.0d0.and.ify.ge.2005))
+     &     exemp=depage5(d)*exem(law)*min(1d0,.25d0*(law-1993))
         if(law.ge.2018) exemp = xmp(law)*(d(8)+depage5(d))
         taxinc=max(0.0d0,agi+tx-dedgan+add-exemp-adjust)
 c Keep the federal trial smooth below the itemization floor.
@@ -447,7 +461,6 @@ c the form. Round straight from income without the dividend.
         sclose=.false.
         scgap=0d0
         if(in(law,2009,2019).and.law.ne.2014) then
-           if(c(26).eq.0d0) roundsc=.true.
            scform=int(extnd(88)).gt.0
 c Keep the losing Schedule A trial smooth below the standard
 c deduction. Otherwise a table step can cycle with that deduction.
@@ -460,13 +473,14 @@ c With option 49 at 50 no state tax is deducted, so nothing cycles.
            endif
            if(scform) roundsc=.true.
         endif
-        if(roundsc) then
-           base=max(0d0,taxinc-(c(2)-cleanfagi(d,c)))
-           if(int(extnd(88)).gt.0) then
-              taxinc=wdollar(base,d)
-           else
-              taxinc=wcent(base,d)
-           endif
+c By default keep parts of a cent, with either deduction: with the
+c step of one cent, rounding would spoil the marginal rates. So would
+c leaving out the dividend only with a gain or itemized deductions.
+        nodiv=.not.sclose
+        own=scown(d,c,law)
+        if(nodiv) then
+           taxinc=max(0d0,taxinc-own)
+           if(roundsc.and.int(extnd(88)).gt.0) taxinc=wdollar(taxinc,d)
         endif
         if(law.eq.1985.or.law.eq.1986) then                                     
           if(mst.eq.1) then                                                     
@@ -507,7 +521,7 @@ c Report the bracket of the income itself, not of the midpoint.
            elseif(sclose) then
 c The other trial has the printed tax. scgap is what it would add
 c to this one: tcalc.for counts it when it compares the two.
-              whole=wdollar(max(0d0,taxinc-(c(2)-cleanfagi(d,c))),d)
+              whole=wdollar(max(0d0,taxinc-own),d)
               if(whole.lt.100000d0) then
                  width=50d0
                  if(whole.ge.7000d0) width=100d0
@@ -520,10 +534,10 @@ c to this one: tcalc.for counts it when it compares the two.
               scgap=wdollar(printed,d)-statax
            endif
         else if(law.ge.2022) then                                               
-           call tminus(tab22(1,1,law),3,taxinc,statax,rt)
+           call sclook(tab22(1,1,law),taxinc,d,statax,rt)
         endif        
 c Nudge only half-cent ties to avoid changing the federal trial.
-        if(roundsc) then
+        if(nodiv) then
            half=(aint(statax*100d0)+.5d0)/100d0
            if(abs(statax-half).le.rndup(statax)-statax)
      &      statax=rndup(statax)
@@ -649,7 +663,10 @@ c      agi=agi-disab(d,c,law)
 
 c retirement exclusion 
 
+c Option 49 can leave a pension out of income.
       pension=d(20)+d(72)
+      i49=int(extnd(49))
+      if(i49.eq.20.or.i49.eq.72) pension=pension-d(i49)
       call penalloc(d,pension,55,pent,pens)
       if(d(205).ge.65) then 
          pendedt=twn(pent,0d0,10000d0)
@@ -696,21 +713,19 @@ c refund in federal income. Option 49 can leave it out of c(29).
       if(int(extnd(49)).eq.22) refund=0d0
       subtr=dedgan+exemp+child6x+age65x+pended+ssben+refund
       taxinc=max(0.0d0,c(29)+add-subtr)
-c Keep the smooth zero-addition trial except in form mode.
+c Whole dollars on the form. By default keep parts of a cent, as
+c through 2021: rounding would spoil the marginal rates.
       roundsc=tx.gt.0d0.or.
      &        (law.eq.2025.and.int(d(101)).ge.2025.and.
      &         int(extnd(88)).gt.0.and.c(26).gt.0d0.and.
      &         sep.eq.1.and.wcent(c(24),d).lt.c(177)).or.
      &        (c(26).eq.0d0.and.dedgan.gt.0d0)
+      if(int(extnd(88)).le.0) roundsc=.true.
       if(roundsc) then
-         base=max(0d0,taxinc-(c(2)-cleanfagi(d,c)))
-         if(int(extnd(88)).gt.0) then
-            taxinc=wdollar(base,d)
-         else
-            taxinc=wcent(base,d)
-         endif
+         taxinc=max(0d0,taxinc-scown(d,c,law))
+         if(int(extnd(88)).gt.0) taxinc=wdollar(taxinc,d)
       endif
-      call tminus(tab22(1,1,law),3,taxinc,statax,rt)
+      call sclook(tab22(1,1,law),taxinc,d,statax,rt)
 c Nudge only half-cent ties to avoid changing the federal trial.
       if(roundsc) then
          half=(aint(statax*100d0)+.5d0)/100d0
@@ -761,6 +776,21 @@ c priorrebate applies the 2021 refund after the 2022 SALT passes.
       if(int(extnd(30)).eq.141) write(0,sc41)
       return                             
       end                                                                       
+
+c Schedule from 2022: whole cents choose the bracket, because the
+c printed brackets don't meet exactly. The tax itself keeps parts of
+c a cent. Under the first taxed dollar the formula falls below zero.
+      subroutine sclook(tab,taxinc,d,statax,rt)
+      implicit double precision (A-H,O-Z)
+      dimension tab(3,3),d(255)
+      cents=wcent(taxinc,d)
+      ii=1
+      do while(ii.lt.3.and.cents.ge.tab(1,ii))
+         ii=ii+1
+      enddo
+      rt=tab(2,ii)/100d0
+      statax=max(0d0,taxinc*rt-tab(3,ii))
+      end
 
 c     no carryovers are allowed; I didn't include the carryover here
 c      because people who had filed sc returns the previous year

@@ -349,7 +349,8 @@ c nts,hymax*,
      & statxa,statxb,statxc,taxbin,rnt
       dimension d(255), c(255)                                          
       integer s, sep                                                            
-      logical in,netbiz,maroom
+      logical in,netbiz,maroom,giftb
+      double precision left
       double precision macare
       double precision blind, bus, ch, fica, rnt, scred, ntscr                  
       double precision ntsr, licrr,loss1,loss2                                  
@@ -620,8 +621,17 @@ c including Schedule E profits. The floor below keeps it in B.
       bded=max(min(bded,bdedlim)+rnt,min(bded+rnt,sure))
 c Income after deductions                                                       
       tbinc1 = max(0.d0,binc - bded)
+c St. 2001 c. 136: gifts within the limits of section 170 lower
+c Part B income before exemptions, even when the federal return
+c takes the standard deduction. They lower no other income.
+c Option 49 or another federal year can give c(23) limits that
+c don't fit this income. Those returns keep the older order below.
+      gift01=0d0
+      giftb=law.eq.2001.and.int(d(101)).eq.2001.and.
+     &      (int(extnd(49)).eq.0.or.int(extnd(49)).eq.50)
+      if(giftb) gift01=min(tbinc1,c(23))
 c Income after exemptions                                                       
-      tbinc2 = max(0.d0,tbinc1 - exemp)
+      tbinc2 = max(0.d0,tbinc1 - gift01 - exemp)
 c   calculate A INCOME; taxed at 10%; after 1990 taxed at 12%                   
       gainc=0d0
       if(law.le.1995) then
@@ -738,8 +748,8 @@ c dividends. Before 2002 only the dividends limit the offset.
         if(law.ge.2002) divcap=min(divrec,2000d0)
 c G.L. c. 62, sec. 3(A)(b) and (C)(b). Separate filers cannot
 c use excess exemptions on Schedule B or Schedule D line 20.
-        if(binc-bded.lt.exemp.and.sep.eq.1)                                     
-     &  excxmp = exemp - max(0.0d0,binc-bded)                                   
+        if(binc-bded-gift01.lt.exemp.and.sep.eq.1)
+     &     excxmp=exemp-max(0d0,binc-bded-gift01)
         if(excxmp.gt.0.d0) then 
            excxmpd=min(excxmp,divrec)
            excxmp=max(0.d0,excxmp-excxmpd)
@@ -815,8 +825,8 @@ c This is a guess
         dxl19 = max(dxl17 - dxl18,0.d0)                                         
         wdxl1 = max(0.d0, xl35 )                                                
         wdxl2 = exemp                                                           
-        wdxl3 = tbinc1                                                          
-        wdxl4 = wdxl2 - wdxl3                                                   
+        wdxl3 = tbinc1-gift01
+        wdxl4 = wdxl2 - wdxl3
         if(sep.eq.2.or.wdxl4.le.0d0) then
            dxl20 = 0.d0                                                         
         else                  
@@ -853,10 +863,22 @@ c Part 4 of MA Schedule B (changes done 10/8/2020)
       endif        
 c Total taxable B income                                                        
       taxbin = tbinc2 + tbinc3
-c St. 2001 c. 136: apply section 170 limits even when
-c the federal return takes the standard deduction.
-      if(law.eq.2001) taxbin=max(0d0,taxbin-c(23))
-c State Tax on B income (5%)                                                    
+      if(law.eq.2001.and..not.giftb) taxbin=max(0d0,taxbin-c(23))
+c Schedule B of 2001, lines 21-25: unused exemptions come off
+c dividends and short-term gains together. What is left counts as
+c dividends first, so they lower the gains taxed at 12% first.
+      if(giftb) then
+         spare=0d0
+         if(sep.eq.1) spare=max(0d0,
+     &      exemp-max(0d0,binc-bded-gift01))
+         left=max(0d0,xl35-spare)
+         tbinc3=min(left,divrec)
+         ainc=left-tbinc3
+         taxbin=tbinc2+tbinc3
+         excxmpd=0d0
+         excxmps=0d0
+      endif
+c State Tax on B income (5%)
       if(law.ne.1989) then                                                      
         statxb=tab89(law)*max(0.d0,taxbin-excxmpd)  
       else                                                                      
@@ -898,8 +920,8 @@ c      if(law.ge.1997.and.d(70).ge.0) then
          dxl19 = max(dxl17 - dxl18,0.d0)                                        
          wdxl1 = max(0.d0,xl35)                                                 
          wdxl2 = exemp                                                          
-         wdxl3 = tbinc1                                                         
-         wdxl4 = wdxl2 - wdxl3                                                  
+         wdxl3 = tbinc1-gift01
+         wdxl4 = wdxl2 - wdxl3
          if(sep.eq.2.or.wdxl4.le.0d0) then
            dxl20 = 0.d0                                                         
          else                                                                   
@@ -1113,9 +1135,58 @@ c Reported only. The payroll deduction ends in half cents.
       if(law.le.2021) then
          call matax77(d,c,statax,law)
       else
-         call matax22(d,c,statax,law)
+         call magifts(d,c,statax,law)
       endif
       return
+      end
+
+c The first cent of interest when gifts are larger than all other
+c Part B income. In a Massachusetts bank the gift covers it, in
+c another it isn't, and the input doesn't name the bank. The rate
+c is then the one without the gift, as before gifts counted.
+      subroutine magifts(d,c,statax,law)
+      implicit double precision(a-h,o-z)
+      dimension d(255),c(255),dcopy(255),ccopy(255),saved(25)
+      logical nogift,covers
+      logical, save :: open(2)=.false.
+      double precision, save :: with(2)=0d0,without(2)=0d0
+      common/magiftc/nogift,covers
+      common/calc/state(25)
+      common/mtrstep/fdiff,mtr
+      k=1
+      if(d(4).eq.-1d0) k=2
+      nogift=.false.
+      covers=.false.
+      if(fdiff.eq.0d0) open(k)=.false.
+      dcopy=d
+      ccopy=c
+      call matax22(d,c,statax,law)
+      if(fdiff.eq.0d0) open(k)=covers
+      if(.not.open(k).or.(fdiff.ne.0d0.and.mtr.ne.14)) return
+      saved=state
+      nogift=.true.
+      call matax22(dcopy,ccopy,other,law)
+      nogift=.false.
+      state=saved
+      if(fdiff.eq.0d0) then
+         with(k)=statax
+         without(k)=other
+      else
+         statax=with(k)+other-without(k)
+      endif
+      end
+
+      double precision function giftinc(d,c,sep)
+c Gains or dividends that option 49 leaves out of the federal return.
+c Massachusetts taxes them, so the limit on gifts counts them.
+      implicit double precision(a-h,o-z)
+      dimension d(255),c(255)
+      common /psubr/ dummy(13),extnd(0:100)
+      giftinc=0d0
+      i=int(extnd(49))
+      if(i.eq.68.or.i.eq.70)
+     &   giftinc=max(-3000d0/sep,d(68)+d(70))-c(6)
+      if(i.eq.12) giftinc=max(0d0,d(12)-c(4))
       end
 
       subroutine ma62f(law,dependent,statax,rebate)
@@ -1153,7 +1224,14 @@ c     & xl36,xl37,xl38,xl39,cinc,cinc1,statax,ainc
      & xl30,xl31,xl32,xl33,xl35,wdxl1,wdxl2,wdxl3,wdxl4,wdxl5,wdxl6                                                               
      & ,dxl13,dxl14,dxl15                                                
 
-      dimension d(255), c(255)                                          
+      common/mtrstep/fdiff,mtr
+      logical nogift,covers
+      common/magiftc/nogift,covers
+      double precision, save :: held0(2)=0d0,bank0(2)=0d0
+      double precision, save :: room0(2)=0d0,gift0(2)=0d0
+      logical gone
+      logical, save :: few(2)=.false.,mixed(2)=.false.
+      dimension d(255), c(255), q(255)
       integer s, sep                                                            
       logical in
       double precision macare
@@ -1265,6 +1343,96 @@ c income that is surely Part B (see surema).
       old=min(bded,c(37)+d(14)+d(20)+d(72)+d(82))+rnt
       sure=surema(d,binc,bnkintded,bded+rnt,exemp,law,old)
       bded=max(old,min(bded+rnt,sure))
+c Schedule Y, G.L. c.62 s.3(B)(a)(13). Take current gifts off
+c Part B before exemptions, even on the federal standard trial.
+c Earlier federal rules can hide income that a gift would then
+c come off twice. Match the standard trial in tcalc.
+      if(law.ge.2023.and.int(d(101)).ge.2023) then
+         k=1
+         if(d(4).eq.-1d0) k=2
+         gift=c(23)
+         prop=portprop(d,law)
+         i49=int(extnd(49))
+         q=d
+         if(i49.gt.0.and.i49.le.255) q(i49)=0d0
+         if(i49.eq.79) prop=0d0
+         busnet=sum(q(74:79))+q(213)+max(0d0,q(73))
+         if(extnd(86).gt.0d0) busnet=q(142)
+c mabiz keeps a profit or loss that option 49 leaves out of the
+c federal return, so count it here too.
+         busnet=busnet+d(17)+d(211)+d(214)+d(212)+d(215)-prop
+         excess=max(0d0,max(0d0,eblf(law,d)-busnet)-c(226))
+c The federal limit on gifts lacks an income that option 49 leaves out.
+         omit=0d0
+         if(any(i49.eq.[11,14,20,21,72,73,74,75,76,77,78,79,82,213]))
+     &      omit=max(0d0,d(i49))
+c mabiz keeps a business profit or loss that option 49 leaves out, so
+c it counts for the limit with its sign.
+         omitb=0d0
+         if(any(i49.eq.[17,211,212,214,215])) omitb=d(i49)
+c The same goes for a deduction in nonprop.
+         if(i49.eq.21) omitb=min(0d0,d(21))
+         if(omit.gt.0d0.or.omitb.ne.0d0.or.
+     &      (i49.ge.58.and.i49.le.60).or.any(i49.eq.[12,68,70])) then
+            call stategifts(d,cash,asset)
+c The state counts a gift that option 49 leaves out, too.
+            if(i49.eq.58) cash=d(58)
+            if(i49.eq.59.or.i49.eq.60) asset=d(59)+d(60)
+            omit2=giftinc(d,c,1d0*sep)
+            base=max(0d0,fagimore(d,c,excess+omit+omitb+omit2)
+     &         -agimill(law))
+            call giftlimit(base,cash,asset,pc1,pc2)
+            gift=cash+asset
+         endif
+c Schedule B taxes interest from banks outside Massachusetts, and
+c a gift can't reduce it. The input doesn't say where the bank is,
+c so gifts reduce no interest. Nor do they reduce positive
+c otherprop, which can hold nonqualified dividends (Schedule B) as
+c well as rents and royalties. On separate returns the exemption
+c can't reduce Schedule B either, so keep room for it. For 2023
+c TAXSIM exempts $100 of bank interest wherever the bank is. Take
+c the same amount off the gift, so that the tax isn't too low.
+c Income may also be too low already. Negative nonprop can be an
+c IRA contribution, which Massachusetts doesn't allow. Positive
+c otherprop lets more of a business loss through section 461(l),
+c but dividends wouldn't. Gifts count only above those amounts.
+         held=max(0d0,-d(21))
+c Work out the loss over this law year's limit without that part,
+c as form461 does, less what the federal return already added back:
+c excess, from above.
+         held=held+excess
+         bank=min(1d0*bnkintded,max(0d0,d(14)))
+c An item that option 49 leaves out of c(78) or c(8) isn't in Part B
+c either. For otherprop, which can be dividends, that comes last.
+         gone=(i49.ge.73.and.i49.le.79).or.i49.eq.82.or.i49.eq.213
+         if(gone.and.i49.ne.79) held=held+omit
+         if(i49.eq.79) bank=bank+omit
+         roomb=binc-max(0d0,d(14)-bnkintded)-prop-bded
+         if(sep.eq.2) roomb=roomb-exemp
+c A marginal step moves none of these amounts. Another reading of
+c the columns could need the opposite.
+         if(fdiff.eq.0d0.and..not.nogift) then
+            gift0(k)=gift
+            held0(k)=held
+            bank0(k)=bank
+            few(k)=d(14).lt.bnkintded
+            room0(k)=roomb
+            mixed(k)=max(0d0,d(14)-bnkintded)+prop.gt.0d0
+            covers=gift.gt.held+max(0d0,binc-bded).and.
+     &         d(14).lt.max(bnkintded,.005d0)
+         else
+            held=held0(k)
+            bank=bank0(k)
+c Unless the gift is larger than all of it in every reading.
+            if(mixed(k).and.gift0(k)-held.lt.binc-bded) roomb=room0(k)
+c The first $100 of interest: exempt in a Massachusetts bank only.
+c A gift over the room, if nonprop is alimony: another does nothing.
+            if((mtr.eq.14.and.few(k)).or.(gone.and.mtr.eq.i49).or.
+     &         (held.gt.0d0.and.gift0(k).gt.room0(k))) gift=gift0(k)
+         endif
+         if(nogift) gift=0d0
+         bded=bded+max(0d0,min(gift-held,roomb)-bank)
+      endif
 c Income after deductions                                                       
       tbinc1 = max(0.d0,binc - bded)
 

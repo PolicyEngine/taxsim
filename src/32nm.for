@@ -931,8 +931,8 @@ c 1976, so take it for every year. Include alimony
 c received, ignoring negative adjustments. The federal calculation
 c restores d(21) after applying option 49.
 c Each kind of income counts at zero or more, each spouse's wages too.
-      wages=d(11)
-      if(int(extnd(49)).ne.11) wages=wages-min(0d0,d(85))-min(0d0,d(86))
+c nlaw restores the wages before the state calculation.
+      wages=max(0d0,d(85))+max(0d0,d(86))
       other=max(0d0,d(70))+max(0d0,d(68))+max(0d0,d(24))
      &+max(0d0,d(211))+max(0d0,d(212))+max(0d0,d(213))
      &+max(0d0,d(214))+max(0d0,d(215))

@@ -13,12 +13,18 @@
       common/saltsales/sadded
       common/msoption/saved49
       common/idearly/earlyitems
-      logical specitem,preferstd,in,ndgift,ndlong
+      logical specitem,preferstd,in,ndgift,ndlong,nofix,arkeep
+      logical, save :: mestd=.false.
+      logical mebase
+      common/memintrial/mebase
       logical, save :: ndstd=.false.,ndnaive=.false.,ndown=.false.
       double precision, save :: nddata(255),ndfed,ndstate
       logical nogift
       common/ndgiftc/nogift
       common/scgapc/scgap
+      logical unsure,bytrial,asmain,before
+      common/gaown/paidk(2),unsure,bytrial,asmain,before
+      common/saltfix/nofix
       common/mtrstep/fdiff,mtr
       common/idround/resid(0:4,0:1)
       logical idyears
@@ -31,6 +37,7 @@ c nlaw has refreshed c even when no state calculation runs.
       if(d(2).eq.0.) return
 
 c A probe can enter a trial skipped by this return's base pass.
+      if(fdiff.eq.0d0) mebase=.false.
       if(fdiff.eq.0d0) resid=0d0
       sadded=0d0
       i51=int(extnd(51))
@@ -43,8 +50,11 @@ c Idaho uses the year passed to statax, even with option 21.
      &   (lawst.eq.1979.and.in(lawyr,1979,1986)).or.
      &   (lawst.eq.1987.and.(lawyr.le.1978.or.lawyr.eq.1987)).or.
      &   (lawst.eq.1988.and.in(lawyr,1987,1990)))
-c Match the year passed to mntax even with option 21.
-      if(int(extnd(21)).gt.1.and.abs(d(6)).ne.24d0)
+c Match the year passed to mntax and to Arkansas even with option 21.
+c Arkansas couples who keep the older calculation follow the option
+c as before.
+      if(int(extnd(21)).gt.1.and.abs(d(6)).ne.24d0
+     &   .and.(abs(d(6)).ne.4d0.or.arkeep(d,c,lawst)))
      &   lawst=int(extnd(21))
       call priorrebate(d,lawst,paid)
 
@@ -69,6 +79,8 @@ c Take each unrounded total after tcalc2 settles or runs out of passes.
 c try compulsory itemize
          ds=d
          ds(4)=-1
+c Some Georgia returns have a refund for each trial (priorrebate).
+         if(bytrial) paid=paidk(1)
          call tcalc2(ds,lawyr,paid)
          citm=c
          stitm=st
@@ -77,6 +89,9 @@ c try compulsory itemize
 c South Carolina's printed tax, option 88: see scgap in 41sc.for.
          if(int(abs(d(6))).eq.41.and.in(lawst,2009,2019).and.
      &      int(extnd(88)).gt.0) taxitm=taxitm+scgap
+c No state tax agrees with its own deduction there (tcalc2), so the
+c standard deduction holds.
+         if(nofix) taxitm=1d99
 c North Dakota, 1987 to 1999: only the itemized trial gets the credit
 c for gifts to schools, and few gifts are that. So a gift must not
 c decide the election. Take the trial without the credit for it.
@@ -98,6 +113,7 @@ c Another year in option 21 has no effect: 35nd.for, older.
             freest=c(74)
          endif
 c Try the federal standard deduction.
+         if(bytrial) paid=paidk(2)
          call standardtrial
          cstd=c
          ststd=st
@@ -116,6 +132,17 @@ c itself ended up itemizing on a later pass with fewer expenses (#472).
          preferstd=taxstd.le.taxitm
          if(cstd(26).gt.0d0.and.citm(24).gt.cstd(24).and.
      &      abs(taxstd-taxitm).le.1d-9) preferstd=.false.
+c At a tie the federal cost can jump by the Maine saving.
+c Keep the standard deduction on a tie despite roundoff, then
+c measure small steps on the side elected by the return.
+         if(mebase) then
+            if(fdiff.eq.0d0) then
+               preferstd=taxstd.le.taxitm+1d-9
+               mestd=preferstd
+            elseif(abs(fdiff).le.2d0) then
+               preferstd=mestd
+            endif
+         endif
 c The two are equal where the election changes. If their federal and
 c state parts aren't, a small marginal step keeps the election, so
 c that they don't jump. If they are, it chooses again as before.
@@ -124,6 +151,17 @@ c Where the standard trial itemizes for its state tax alone, it has
 c no room for the step, so compare the two as before.
          if(fdiff.eq.0d0) ndstd=preferstd
          if(fdiff.eq.0d0) ndown=ndstd.and.cstd(26).gt.0d0
+c In 2023 the qualifying return is also a refund year. Keep its
+c smooth credit, but don't shift tax between governments on a
+c small probe across a tie where only one trial uses it in full.
+         if(abs(d(6)).eq.11.and.lawst.eq.2023.and.
+     &      int(extnd(27)).eq.0.and.int(extnd(88)).le.0.and.
+     &      d(105).eq.0.and.cstd(2).ge.6000d0.and.
+     &      cstd(2).lt.20000d0.and.fdiff.ne.0d0.and.
+     &      abs(fdiff).le.1d0.and.abs(taxstd-taxitm).lt.abs(fdiff)
+     &      .and.stitm(13).lt.stitm(11).and.ststd(13).gt.ststd(11)
+     &      .and.abs(cstd(1)-citm(1)).ge.abs(fdiff))
+     &      preferstd=ndstd
          if(ndlong.and.fdiff.ne.0d0.and.abs(fdiff).le.2d0.and.
      &      .not.(ndown.or.(ndstd.and.cstd(26).gt.0d0))) then
 c Allow smooth federal rates above 50% with earlier federal law.
@@ -142,7 +180,7 @@ c If only the credit jumps, use the trial that won without it.
          if(preferstd) then
            c=cstd
            st=ststd
-           if(cstd(1).gt.citm(1)) specitem=.true.
+           if(cstd(1).gt.citm(1).and.taxitm.lt.1d98) specitem=.true.
          else
            c=citm
            st=stitm
@@ -159,7 +197,7 @@ c Compulsory standard
          if(int(extnd(30)).eq.100) write(*,tcalcnml)
       endif
 c Compulsory itemization
-      if(i51.eq.2) then 
+      if(i51.eq.2) then
          ds=d
          ds(4)=-1
          call tcalc2(ds,lawyr,paid)
@@ -187,11 +225,12 @@ c Compare the two sides only when the small step changes election.
                cstd=c
                c=citm
                if(abs(cstd(74)-c(74)).gt..5d0*abs(fdiff)) then
-c Keep a jumping credit off the step. Without a credit, adding
-c state tax back can move both parts at once. Measure the slope
-c on the new side using that same election at the starting point.
+c Keep a gift credit jump off the state step when the federal
+c rate is smooth. If federal tax jumps too, measure both changes
+c with the new election at both ends of the step.
                   if(lawst.le.1999.and.lawyr.le.1999.and.
-     &               d(58)+d(59)+d(60).gt.0d0) then
+     &               d(58)+d(59)+d(60).gt.0d0.and.
+     &               abs(c(1)-ndfed).le..99d0*abs(fdiff)) then
                      c(74)=cstd(74)
                   else
                      ds=nddata
@@ -199,6 +238,9 @@ c on the new side using that same election at the starting point.
                      call tcalc2(ds,lawyr,paid)
                      cstd=c
                      c=citm
+c That pass had the starting return's wages. Payroll rates come
+c from the stepped ones.
+                     call sstax(d,c,lawyr)
                      c(1)=ndfed+(c(1)-cstd(1))
                      c(74)=ndstate+(c(74)-cstd(74))
                   endif
@@ -263,8 +305,9 @@ c dividend marker. Report that amount on both lines.
       return
 
       contains
+
       subroutine standardtrial
-      logical items,gifts,current,independent,overcent
+      logical items,gifts,current,independent,overcent,arkeep
       items=.false.
       independent=.false.
       gifts=.false.
@@ -281,7 +324,7 @@ c Arizona Form 140 Schedule A permits a separate election.
       case(4)
 c Arkansas AR1000F/AR1000 allows the larger of standard or AR3 items.
          items=lawst.ge.2021.or.in(lawst,2008,2009)
-         independent=in(lawst,1998,2020)
+         independent=in(lawst,1987,2020).and..not.arkeep(d,c,lawst)
       case(5)
 c California Schedule CA Part II permits a separate election.
          items=lawst.ge.2003
@@ -319,8 +362,12 @@ c Maryland Article 81 sec. 281(a-1) allows Schedule A up to
 c the zero bracket amount on the federal standard trial.
          independent=in(lawst,1977,1986).and.in(lawyr,1977,1986)
       case(22)
-c Massachusetts 830 CMR 62.3.2 allows current gifts.
-         current=lawst.eq.2001
+c Massachusetts 830 CMR 62.3.2 allows current gifts. From 2023 the
+c year is the one that statax uses, which option 21 doesn't change.
+c The law of 2001 keeps the older test.
+         malaw=lawyr+int(extnd(79))
+         current=lawst.eq.2001.or.(malaw.ge.2023.and.
+     &      lawyr.ge.2023.and.any(d(58:60).ne.0d0))
       case(24)
 c Minnesota M1M allows half of current gifts above $500.
          current=in(lawst,1999,2017)
@@ -456,8 +503,20 @@ c Keep that election when it exceeds the standard deduction.
       floorst=st(5)
 c From 2023 Wisconsin reports the excess over standard in st(6).
       if(abs(d(6)).eq.50.and.lawst.ge.2023) floorst=0d0
+c Arkansas items of 1987-97 may help below the standard deduction
+c that st(5) reports. In two columns that can be less than st(5).
+      if(abs(d(6)).eq.4.and.in(lawst,1987,1997)) floorst=0d0
       if(c(26).ne.0d0.or.st(6).le.floorst.or.
      &   c(1)+c(74).ge.best) then
+c Alabama Rule 810-3-15-.17. The standard trial kept gifts
+c but dropped other expenses. When both state taxes are zero,
+c report the full Schedule A without changing either election.
+         if(abs(d(6)).eq.1d0.and.in(lawst,1982,1986).and.
+     &      in(lawyr,1982,1986).and.cstd(74).eq.0d0.and.
+     &      c(74).eq.0d0.and.cstd(26).eq.0d0) then
+            call stategifts(d,cash,asset)
+            if(cash+asset.gt.0d0) ststd(6)=max(ststd(6),st(6))
+         endif
          c=cstd
          st=ststd
       endif

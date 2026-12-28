@@ -40,6 +40,24 @@ c return and its marginal pass follow the same rule at zero.
       if(abs(xnonpr).lt.1d-6) xnonpr=0d0
       end
 
+c The first spouse's share of a couple's Social Security. A sole
+c spouse of 65 or older has all of it. So has a sole spouse of 62 or
+c older when both ages are given, because nobody younger can draw a
+c retirement benefit. TAXSIM puts in 40 for a missing second age, so
+c 40 doesn't count as given. Otherwise half each.
+      double precision function ssolder(d)
+      implicit double precision(a-h,o-z)
+      dimension d(255)
+      ssolder=.5d0
+      if(d(9).eq.1d0) then
+         ssolder=merge(1d0,0d0,d(205).ge.65d0)
+      elseif(d(9).eq.0d0.and.min(d(205),d(206)).gt.0d0.and.
+     &       d(205).ne.40d0.and.d(206).ne.40d0.and.
+     &       ((d(205).ge.62d0).neqv.(d(206).ge.62d0))) then
+         ssolder=merge(1d0,0d0,d(205).ge.62d0)
+      endif
+      end
+
       subroutine mttax77(raw,cin,statax,law)
 c guessed at 2024 values for tabt1,retlim,minst,xmp,pmax
 c 
@@ -556,11 +574,9 @@ c In 1984 keep the joint worksheet split from splitagi.
          if(d(205).lt.55.and.d(206).ge.55) penshare=0d0
          ssdiff=0d0
          if(law.le.1984) ssdiff=c(79)-ssagi
-c The input has one benefit amount for a couple. A sole senior has
-c all of it, others half each, as in the worksheet for taxable
-c benefits below.
-         sshare=.5d0
-         if(d(9).eq.1d0) sshare=merge(1d0,0d0,d(205).ge.65)
+c The input has one benefit amount for a couple. Use the same owner
+c here and in the worksheet for taxable benefits below.
+         sshare=ssolder(d)
          if(law.ge.1987) then
 c MCA 15-30-2110(2)(c)(ii)(A): on separate returns (the columns) each
 c spouse's exclusion is the first retcap of own pension, less $2 for
@@ -660,9 +676,7 @@ c pension income and shared the state difference equally.
             agiw=agiw-shared-(1d0-penshare)*c(79)
 c SB 72 (1985) splits the base equally. Form 2 page 6 uses
 c each spouse's benefits and Montana income separately.
-            ssh=ssb/2
-c Keep the existing worksheet split. A sole senior gets all.
-            if(d(9).eq.1d0) ssh=merge(ssb,0d0,d(205).ge.65)
+            ssh=sshare*ssb
             benefits=(/ssh,ssb-ssh/)
             excess=max(0d0,(/agih,agiw/)+benefits/2-16000d0)
             if(law.le.1993) then

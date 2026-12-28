@@ -256,36 +256,23 @@ c age 65+ deferred the deduction when an election was required.
 c https://www.scstatehouse.gov/sess109_1991-1992/bills/3650p10.htm
 c https://www.dor.sc.gov/sites/dor/files/forms/Sc1040Instr_2020.pdf
       retded = 0.                                                               
-      if(law.ge.1983.and.law.le.1992)                                           
-     &   retded = twn(d(20)+d(72),0d0,pnsion(law)*filers)
-      if(law.ge.1993) then                                                      
-         if(int(d(9)).eq.0)  then
-            retded = twn(d(20)+d(72),0d0,pnsion(law)*filers)
-         else if(d(9).gt.0.) then                                            
-            retded = twn(d(20)+d(72),0d0,pns65(law)*filers)
-            if(d(9).lt.2.and.d(9).gt.0.and.mst.eq.2)                       
-     &        retded = twn(d(20)+d(72),0.0d0,pns65(law)+pnsion(law))        
-         endif                                                                  
-      endif        
-c Age 65 and older deduction since 1997 (other than military income only)       
-      if(d(9).gt.0) then                                                     
-         if (law.ge.1999) then                                                  
-           retmax = 15000.d0*d(9)                                            
-           retd2 = retmax - retded                                              
-           retded = retd2 + retded                                              
-         endif                                                                  
-      endif     
-c 12-6-1170(A),(B): per person as in sctax22 (2021)
-      if(law.ge.2021) then
+c Sections 12-6-1170(A),(B). Limit each owner's income before
+c reducing that person's age deduction, as in sctax22.
+      if(law.ge.1983) then
          call penalloc(d,d(20)+d(72),55,pent,pens)
-         pendt=twn(pent,0d0,3000d0)
-         if(d(205).ge.65) pendt=twn(pent,0d0,10000d0)
-         pends=0d0
-         if(d(206).gt.0) pends=twn(pens,0d0,3000d0)
-         if(d(206).ge.65) pends=twn(pens,0d0,10000d0)
+         capt=pnsion(law)
+         caps=pnsion(law)
+         if(law.ge.1993) then
+            if(d(205).ge.65) capt=pns65(law)
+            if(d(206).ge.65) caps=pns65(law)
+         endif
+         pendt=twn(pent,0d0,capt)
+         pends=twn(pens,0d0,caps)
+         if(law.ge.1999) then
+            if(d(205).ge.65) pendt=max(pendt,15000d0)
+            if(mst.eq.2.and.d(206).ge.65) pends=max(pends,15000d0)
+         endif
          retded=pendt+pends
-         if(d(205).ge.65) retded=retded+max(0d0,15000d0-pendt)
-         if(d(206).ge.65) retded=retded+max(0d0,15000d0-pends)
       endif
       agi = agi - retded
 c Social Security amount if taxed by Federal                                    

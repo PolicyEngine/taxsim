@@ -1,0 +1,1 @@
+South Carolina: families with children under six pay less in 1994–2017. In 1983–2020 joint filers can pay more when one spouse used the other’s unused pension limit, or less from 1999 when the age deduction displaced the younger spouse’s retirement deduction.

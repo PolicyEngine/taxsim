@@ -70,7 +70,8 @@ MARK = re.compile(r"[#*<>@\[\\\]^_`{|}~]|\$(?!\d)")
 # A full stop after one of these doesn't end a sentence.
 ABBREVIATIONS = {"Ann", "Laws", "Minn", "No", "Rev", "St", "Stat", "U", "S",
                  "art", "c", "ch", "no", "p", "pp", "par", "s", "sec", "secs",
-                 "ss", "subd", "subds", "vs", "Stats", "Gen", "Pub", "L", "P"}
+                 "ss", "subd", "subds", "vs", "Stats", "Gen", "Pub", "L", "P",
+                 "C"}  # "C" is for D.C.
 # Characters a fragment can't hold: controls (tabs and line breaks among
 # them), invisible formatting, undecodable bytes, and line separators.
 ODD = ("Cc", "Cf", "Cs", "Zl", "Zp")

@@ -373,6 +373,14 @@ class VersionTest(unittest.TestCase):
         self.assertIn("- Fixed Ohio. [\u2026]\n", notes)
         self.assertIn("gives only its first sentence. changelog.d", notes)
 
+    def test_dc_does_not_end_a_sentence(self):
+        self.commit({
+            "changelog.d/a.breaking.md": "B" * 119_600 + "\n",
+            "changelog.d/b.fixed.md": "D.C. 2022: new rates. " + "More " * 100
+            + "details.\n"})
+        _, notes, _ = self.notes()
+        self.assertIn("- D.C. 2022: new rates. [\u2026]\n", notes)
+
     def test_word_cuts(self):
         spec = importlib.util.spec_from_file_location("taxsim_version", SCRIPT)
         version = importlib.util.module_from_spec(spec)

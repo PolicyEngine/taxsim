@@ -12,7 +12,8 @@ taxsimid,year,state,mstat,page,sage,depx,age1,pwages,dividends,stcg,ltcg,idtl,ps
 5,2012,22,2,40,40,0,0,0,20000,20000,0,2,0,0,0
 # 6: Dividends alone don't change: (20000 - 4400) x 5.15% = 803.40.
 6,2015,22,1,40,0,0,0,0,20000,0,0,2,0,0,0
-# TAXSIM takes interest as a Massachusetts bank's, which is taxed with wages. Interest from another bank belongs on Schedule B.
+# From 1999 TAXSIM takes interest as a Massachusetts bank's and taxes it with wages, after the exemption for bank interest. Interest
+# from another bank belongs on Schedule B.
 # 7: Half of the rent, 4000, is more than the 2980 of interest that are left after 100, so all of the 4400 comes off 65000:
 # 25000 x 5% + 35600 x 8.5% = 4276. With another bank's interest it would be 28080 x 5% + 35600 x 8.5% = 4430.
 7,2023,22,1,40,0,0,0,0,25000,40000,0,2,0,3080,8000

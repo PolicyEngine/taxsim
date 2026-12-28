@@ -348,7 +348,7 @@ class VersionTest(unittest.TestCase):
         # 300 one-sentence entries of 600 characters don't fit whole.
         files = {f"changelog.d/n{i}.fixed.md": f"Entry {i}: " + "word " * 117
                  + "end.\n" for i in range(300)}
-        link = "Iowa: see [" + "the page " * 14 + "here](http://x)"
+        link = "Iowa: see [" + "the page " * 60 + "here](http://x)"
         files["changelog.d/short.fixed.md"] = "Ohio: new rates.\n"
         files["changelog.d/drop.breaking.md"] = "Drop v99. " + "y" * 300 + "\n"
         files["changelog.d/link.fixed.md"] = link + " and more than that.\n"

@@ -1056,7 +1056,7 @@ c cash limit from 2019, without the federal 2020-21 election.
       double precision d(255),agi,base,cash,asset,pc1,pc2
       base=max(0d0,agi)
       call stategifts(d,cash,asset)
-      if(law.eq.2018) cash=min(cash,.5d0*base)
+      if(law.le.2018) cash=min(cash,.5d0*base)
       call giftlimit(base,cash,asset,pc1,pc2)
       argift=cash+asset
       end

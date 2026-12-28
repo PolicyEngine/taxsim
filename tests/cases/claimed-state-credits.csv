@@ -1,0 +1,10 @@
+taxsimid,year,state,mstat,page,depx,age1,age2,age3,pwages,idtl,mtr
+# Vermont pays a share of the federal credit, 32% in 2000 and 28% in 1991. A cent below the limit its bracket rate (v41) stays: 32% x -40% = -12.80.
+1,2000,46,8,25,3,2,3,4,2799.99,2,85
+2,2000,46,8,25,3,2,3,4,2799.98,2,85
+3,2000,46,8,25,3,2,3,4,2800,2,85
+4,1991,46,8,25,1,2,0,0,2149.99,2,85
+# Colorado's child tax credit of 2022 and 2023 needs a federal child credit, which a claimed filer hasn't.
+5,2023,6,8,30,3,1,2,3,4700,2,85
+6,2022,6,8,30,3,1,2,3,4400,2,85
+7,2023,6,1,30,3,1,2,3,4700,2,85

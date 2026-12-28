@@ -1,0 +1,17 @@
+taxsimid,year,state,mstat,page,sage,pwages,stcg,ltcg,mtr,idtl
+# Maryland 1987-91 subtracts 40% (1991: 30%) of long-term gains over short-term losses. Short-term gains count in full.
+# 1-2. Claimed filers over the filing limit.
+1,1988,21,8,21,0,2000,4000,0,85,2
+2,1991,21,8,21,0,2636.62,4044.84,0,85,2
+# 3. Short-term gains alone.
+3,1988,21,1,40,0,30000,10000,0,85,2
+4,1988,21,1,40,0,40000,0,0,85,2
+# 5. Long-term gains alone: 40% of 10000 comes off, as with wages of 36000.
+5,1988,21,1,40,0,30000,0,10000,85,2
+6,1988,21,1,40,0,36000,0,0,85,2
+# 7. A short-term loss of 4000 leaves 6000: 40% is 2400.
+7,1988,21,1,40,0,30000,-4000,10000,85,2
+8,1988,21,1,40,0,33600,0,0,85,2
+# 9-10. 1991: 30% of the long-term part only, 3000 of 10000 in each.
+9,1991,21,2,40,40,50000,5000,10000,85,2
+10,1991,21,2,40,40,55000,0,10000,85,2

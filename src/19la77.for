@@ -25,7 +25,7 @@ c The caller already removed the marker from both amounts.
 c How much TAXSIM's $.001 dividend adds to the federal tax after
 c credits. off is its share of AGI, with taxable Social Security.
 c law87 leaves the $.001 out of both tax bases, but not the rest of
-c off, nor its part in the elderly credit and the AMT phase-outs.
+c off or its part in the AMT phase-outs. Schedule R is clean.
       double precision function dividtax(d,c,off)
       implicit double precision (a-h,o-z)
       dimension d(255),c(255)
@@ -38,8 +38,6 @@ c off, nor its part in the elderly credit and the AMT phase-outs.
          if(c(40).gt.0d0.and.c(69).gt.c(241)) up=1.25d0*up
          dividtax=min(c(70)+dividtax,c(99)*(up-amill))
       endif
-      if(c(54).gt.0d0.and.c(55).gt.0d0)
-     &   dividtax=dividtax+.15d0*(amill-.5d0*off)
       end
 
 c Federal tax a claimed filer owes without the child care credit that
@@ -49,7 +47,8 @@ c TAXSIM still gives. Some of the tax it used goes to Schedule R.
       dimension d(255),c(255)
       careoff_la=0d0
       if(d(105).le.0d0.or.iyr.lt.2005.or.d(8).le.0d0) return
-      elder=eldschr(d,iyr,c(2),c(79),c(52)+c(70)-d(34))
+c Apply the new tax limit to the clean tentative Schedule R.
+      elder=min(c(54),max(0d0,c(52)+c(70)-d(34)))
       careoff_la=max(0d0,c(53)+c(240)-elder)
       end
 
@@ -135,7 +134,8 @@ c from 2009 the tax still counts any that are given.
       sep = 1                                                                   
       if(mst.eq.3.or.mst.eq.6) sep = 2                                          
 c AGI                                                                           
-      agi = c(2)                                                           
+c Outside 2003-08, subtr already removes taxable benefits.
+      agi=c(2)-agimill(iyr)/stflate(d)
 c Annual retirement income exemption for taxpayers 65 and over.                 
       penexc = 0.                                                               
       if(law.ge.1981)penexc = twn(d(20)+d(72),0.0d0,6000.*d(9))        
@@ -173,6 +173,10 @@ c In 2021 the credit is refundable and was never taken off.
          if(iyr.ne.2021) fedtax=fedtax+off
       endif
       if(period) fedtax=max(0d0,fedtax-dividtax(d,c,c(2)-agi))
+c Through 2000 the regular federal tax still includes tax on
+c the marker. Remove it before deducting tax net of credits.
+      if(in(iyr,1987,2000)) fedtax=max(0d0,
+     &   fedtax-c(100)*agimill(iyr)/stflate(d))
       ftadd=0.d0
       if(agi.gt.0d0.and.fedtax.gt.0d0.and.subtr.gt.0d0)then
          if(subtr.le.50000.d0) then                                             

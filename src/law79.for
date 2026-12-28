@@ -21,7 +21,8 @@ c
      & ebsep(1977:1981)                                                         
       dimension eas(1977:1981),eam(1977:1981),eah(1977:1981),                   
      & easep(1977:1981)                                                         
-      logical in,eok2,eok3,eicok,eictab,spitem
+      logical in,eok2,eok3,eicok,eictab,spitem,mecared,forced
+      common/meelect/xfull,xneed,melect,forced
       common /tab84/ toptab(49,1984:1986),tmrtab(49),
      &               acctab(50,1984:1986),ibeg(3)
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,              
@@ -312,6 +313,10 @@ c Former IRC 63(e),(g). Only explicit mode 2 means the other
 c spouse itemizes. The default also tries d(4)=-1.
       spitem=sepret.eq.2.and.int(extnd(51)).eq.2.and.d(4).eq.-1d0
       fullitem=deduc+char
+c The state tax on Schedule A is in cents. With Maine's care credit
+c a fraction of one could lift it over the zero bracket amount.
+      ztest=fullitem
+      if(mecared(d,lawyr)) ztest=anint(1d2*fullitem+1d-6)/1d2
 c Keep exact ties on the boundary despite roundoff in sums.
 c Only earnings enter the dependent's separate earnings test.
       ztol=64d0*epsilon(1d0)*(zbr+abs(deduc)+abs(char))
@@ -325,13 +330,20 @@ c Only earnings enter the dependent's separate earnings test.
      &      earned=zbr
          unused=max(0d0,zbr-max(earned,fullitem))
       endif
+c For Maine's choice in tcalc2: Schedule A and what it has to pass.
+      forced=spitem.or.unused.gt.0d0
+      xfull=fullitem
+      xneed=zbr
+      if(d(4).ge.0d0) xneed=zbr+charni
 c Test eligibility against the full Schedule A. In automatic
 c mode compare it with the nonitemizer gift allowance as well.
       ungift=0d0
       deducp=fullitem
       if(spitem.or.unused.gt.0d0.or.
-     &   (d(4).eq.-1d0.and.fullitem.gt.zbr).or.
-     &   (d(4).ge.0d0.and.fullitem.gt.zbr+charni+ztol)) then
+     &   (melect.eq.1.and.d(4).ge.-1d0).or.
+     &   (melect.eq.3.and.d(4).ge.-1d0).or.
+     &   (d(4).eq.-1d0.and.min(fullitem,ztest).gt.zbr).or.
+     &   (d(4).ge.0d0.and.min(fullitem,ztest).gt.zbr+charni+ztol)) then
          cded=1d0
          deduc=fullitem
 c Slot 80 is the net reduction. Apply the unused amount once
@@ -367,7 +379,8 @@ c Form 1040 line 36, 1985 and 1986.
       if (taxinc.lt.0.) taxinc = 0.                                             
 c Keep compulsory elections even if no regular tax is due.
       if(cded.gt.0d0.and.taxinc.eq.0d0.and.agi-amex-zbr-charni
-     &   .le.0d0.and..not.spitem.and.unused.eq.0d0) then
+     &   .le.0d0.and..not.spitem.and.unused.eq.0d0.and.
+     &   melect.ne.3) then
          cded = 0                                                               
          deduc= 0                                                               
          ungift = char
@@ -990,10 +1003,9 @@ c Child care credit
       rchild=0d0
       if(lawyr.ge.1982.and.min(chmax,d(64)).gt.0d0) then
          if(int(extnd(88)).eq.1) then
-c AGI already excludes the CLI dividend marker. Use its input
-c scale to distinguish roundoff from a real fraction of a cent.
+c AGI already excludes the CLI dividend marker.
             agitol=64d0*epsilon(agi)*c166
-            chr=cdccrate(lawyr,agi,agitol)
+            chr=cdccrate(lawyr,stepcent(agi),agitol)
          else
 c Keep dividends in cents for the continuous calculation.
             careagi=ti-adjust+capgn-divall+anint(100d0*divall)/100d0

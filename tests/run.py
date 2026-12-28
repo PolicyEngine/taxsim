@@ -698,8 +698,8 @@ def check_verbose_rate_decomposition(exe):
     header = "year,state,mstat,page,pwages,depx,dep13,dep17,dep18,dep6,childcare,idtl\n"
     for year, wages, counts, expenses, ctc, credits, care, total in (
         (1998, 20000, "3,3,3,3,1", 0, 1147.50, 1147.50, 0, 21.06),
-        (2005, 20000, "3,3,3,3,1", 0, 0, 0, 0, 36.06),
-        (2018, 30000, "1,1,1,1,1", 1500, 0, 412.50, .75, 28.73),
+        (2005, 20000, "3,3,3,3,1", 0, 0, 0, 0, 15),
+        (2018, 30000, "1,1,1,1,1", 1500, 0, 412.50, .75, 12.75),
         (2021, 90000, "3,1,2,3,1", 0, 0, 0, 0, 22),
     ):
         check_report(exe, header + f"{year},0,8,20,{wages},{counts},{expenses},5\n", [
@@ -708,6 +708,7 @@ def check_verbose_rate_decomposition(exe):
             ("Total Credits", -2, credits),
             ("Child Tax Credit:", -1, 0),
             ("Refundable Part of CTC:", -1, 0),
+            *([("Earned Income Credit:", -1, 0)] if year >= 2005 else []),
             ("Child Care Credit:", -1, care),
             ("7. Federal Marginal Rate:", -1, total),
             ("Total Marginal Rate:", -1, total),
@@ -3711,6 +3712,12 @@ def check_cases(args):
         try:
             text = case.read_text()
             columns, keys = layout(text)
+            if case.name == "ar-transfers.csv":
+                invalid = (text.splitlines()[0] + "\n"
+                           "21,2015,4,1,40,13000,-100,2101,2,0,0\n")
+                rejection_text = run(exe, invalid, rejection=True)
+                if not re.search(r"Item in error\s*:\s*22 transfers\s+-100", rejection_text):
+                    raise ValueError("Expected rejection of negative transfers")
             if case.name == "ptc-magi-transfers.csv":
                 check_ptc(exe, case)
             if case.name == "fed-1982-86-itemization.csv":

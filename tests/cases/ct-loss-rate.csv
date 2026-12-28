@@ -1,0 +1,15 @@
+taxsimid,year,state,mstat,page,pwages,psemp,scorp,idtl,mtr,pensions
+# Form 461 restores 100 in rows 1-4 after rounding each loss.
+# Wages less 305000 (313000 in 2025) leave 30001. CT subtracts
+# the whole pension. Table A allows 14000, Table E credits 15%.
+# (200 + 6001 x .045) x .85 = 399.54. A cent of profit cannot
+# change the allowed loss, even as 100.50 rounds down to 100.
+1,2024,7,1,40,335001,-100,-305000,2,17,0
+2,2024,7,1,40,335001,-99.99,-305000,2,17,0
+3,2025,7,1,65,343001,-100.49,-313000,2,17,17000.50
+4,2025,7,1,65,343001,-100,-313000,2,20,17000.50
+# Row 5 restores 101 before the cent and 100 afterwards.
+5,2024,7,1,40,335001,-100.50,-305000,2,17,0
+# Row 6 hits the cap exactly. A cent less loss still rounds
+# to 305000. Tax stays 399.54 to cents, with a smooth 3.825% rate.
+6,2024,7,1,40,335001,-100,-304900,2,17,0

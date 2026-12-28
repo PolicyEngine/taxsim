@@ -311,7 +311,11 @@ c lookup excess to zero. Test in dollars before status scaling.
 c ---------------------------------------------------                           
 c    Extra Tax                                                                  
       amt=0.                                                                    
-      if(law.le.1985) then
+c PL 1977 c. 424, section 5203. Form 4625 is an add-on,
+c separate from both the regular tax and the general credit.
+      if(law.eq.1977.and.int(d(101)).eq.1977) then
+         amt=.15d0*c(63)
+      elseif(law.le.1985) then
          if(c(70).gt.0d0) amt=.15d0*max(0d0,c(70)-c(28))
       elseif(law.le.2011.and.extnd(50).le.0d0) then
          amt=max(0d0,meminimum()-statax)

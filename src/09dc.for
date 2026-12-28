@@ -640,7 +640,9 @@ c Test the federal filing limit without the dividend marker.
        if(wcent(cleanfagi(d,c),d).gt.
      &    wcent(c(3)+exem(law)*d(7),d)) ycr=0d0
       endif 
-      credit = credit + chcr + polcr                                            
+c D.C. Code 47-1806.15(b)(3): only regular care stops at tax.
+      credit = credit + chcr + polcr
+      if(law.ge.2021) credit=credit-chcrkca
       statax=max(0.0d0,statax-credit)
       stat1 =max(0.0d0,statax-ycr)
 c New in 2000 + earned income credit                                            
@@ -663,7 +665,11 @@ c Taxpayer may not claim both the Low Income Credit and the EITC.
          credit=credit+earncr+pcred
       endif                        
 c  Property tax credit is a refund
-      statax = statax - pcred   
+      statax = statax - pcred
+      if(law.ge.2021) then
+         statax=statax-chcrkca
+         credit=credit+chcrkca
+      endif
       return                                                                    
       end                                                                       
       subroutine dcchildless(d,c,law,sep,earncr)

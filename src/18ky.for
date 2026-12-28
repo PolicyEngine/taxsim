@@ -162,7 +162,7 @@ c KRS 141.010(10)(f)-(g). Only prior years' federal payments
 c and refunds count in 1990. Neither is an input. Report zero
 c for the federal deduction in the verbose calculation too.
       iyr=int(d(101))
-c Keep the existing year pairs for the child care calculation.
+c Keep the existing year pairs for splitting unemployment.
       later=law.le.1986.and.iyr.gt.law.and.iyr.ge.1982
       samecode=law.le.1989.and.(iyr.eq.law.or.later.or.
      &         (law.ge.1987.and.in(iyr,1977,1989)))
@@ -429,20 +429,23 @@ c Keep the Kentucky amount for ky740's protected items too.
         if(law.le.1989)then                                                     
 c Kentucky deducted the expenses. c(254) is their amount up to
 c earned income. Count children under 15 through 1988 (Public Law
-c 92-178, section 210), up to three. Keep the federal credit, c(53), and the count of all
-c dependents in 1977-78, since the law's first year isn't settled,
-c and for the option 79 pairs whose income isn't corrected above.
+c 92-178, section 210), then under 13 in 1989. Option 79 can
+c put either age test beside a different federal cutoff.
+c Keep the credit fallback for 1977-78 and the earlier
+c mismatched pairs through 1986.
           child=0
           ytest=agi+fedtax
-          if(samecode.and.law.ge.1979) ytest=wcent(ytest,d)
+          if(law.ge.1987.or.(samecode.and.law.ge.1979))
+     &       ytest=wcent(ytest,d)
           if(ytest.le.44600d0) then
             nkids=nfedcare(d)
+            if(law.eq.1989) nkids=ndeplt(13,d)
             if(law.le.1988) nkids=max(nkids,count(d(243:252).gt.0d0
      &                      .and.d(243:252).lt.15d0))
             nkids=min(3,nkids)
             child=c(254)
             if(mst.eq.3.or.mst.eq.6) child=0
-            if(law.le.1978.or..not.samecode) then
+            if(law.le.1978.or.(law.le.1986.and..not.samecode)) then
               nkids=min(3,int(d(8)))
               child=c(53)
             endif

@@ -354,6 +354,11 @@ c subtract ira so that when ira is limited by earnings, tax be smooth
 c                                                                               
       deducp = deduc                                                            
       if(int(abs(d(6))).eq.12) deducp=hided
+c Kentucky adds its own care deduction. Do not send the
+c pre-1976 federal deduction along with the other items.
+      if(int(abs(d(6))).eq.18.and.careded.gt.0d0.and.
+     &   deduc.gt.0d0.and.lawyr+int(extnd(79)).ge.1987.and.
+     &   lawyr+int(extnd(79)).le.1989) deducp=hided
 c Arkansas elects on its own expenses too (option 79, trial of
 c tcalc.for for the state alone). law79 keeps them from 1977.
 c With option 51 at 3 there is no such trial. aritem3 names the

@@ -1,13 +1,16 @@
 taxsimid,year,state,mstat,page,sage,depx,age1,age2,age3,pwages,nonprop,mtr,idtl
 # 1: 15000 of alimony or other unearned income isn't earned, so no refundable credit.
 1,2017,0,1,35,0,1,8,0,0,0,15000,85,2
-# 2: An adjustment of 2000 doesn't lower earnings: 15% x (8000 - 2500) = 825, and an earned income credit of 2729 for 8000 of wages.
+# 2: An adjustment of 2000 doesn't lower earnings: 15% x (8000 - 2500) = 825, and an earned income credit of 34% x 8000 = 2720.
 2,2018,0,1,35,0,1,8,0,0,8000,-2000,85,2
-# 3: Wages count, alimony beside them doesn't: 15% x (6000 - 3000) = 450.
+# 3: Wages count, alimony beside them doesn't: 15% x (6000 - 3000) = 450. With 2040 and 372 of the other two credits on earnings: 2862.
 3,2010,0,1,35,0,1,8,0,0,6000,9000,85,2
 # 4: Three children in 2002: 10% x (12000 - 10350) = 165.
 4,2002,0,1,35,0,3,8,6,4,12000,6000,85,2
-# 5-7: Colorado 2022, New York 2020 and Alabama 2021 copy the federal worksheet: nothing for nonprop.
-5,2022,6,1,35,0,1,8,0,0,0,15000,85,2
-6,2020,33,1,35,0,1,8,0,0,0,15000,85,2
-7,2021,1,1,35,0,1,8,0,0,0,15000,85,2
+# 5-6: 2024 and 2025 have their own routine: nothing for 15000 of nonprop, and 15% x (12000 - 2500) = 1425 beside a loss of 3000.
+5,2024,0,1,35,0,1,8,0,0,0,15000,85,2
+6,2025,0,1,35,0,1,8,0,0,12000,-3000,85,2
+# 7-8: Colorado 2022 (child of 4) and New York 2020 copy the federal worksheet. With no refundable part, itemizing leaves federal tax
+# at zero and makes the credit for that tax larger in both states.
+7,2022,6,1,35,0,1,4,0,0,0,15000,85,2
+8,2020,33,1,35,0,1,8,0,0,0,15000,85,2

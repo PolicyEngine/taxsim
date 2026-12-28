@@ -295,7 +295,11 @@ c Line 4: 2020 Form 2441 credit, 20-35% of up to $3,000 per person
          if(int(d(2)).eq.2) then
             ccx20=max(0d0,min(ccx20,c(205),c(206)))
          else
-            ccx20=max(0d0,min(ccx20,c(37)))
+c Earnings without nonprop. Federal years before 1987 (option 79)
+c don't set c(255).
+            eicearn=c(255)
+            if(d(101).lt.1987d0) eicearn=c(37)
+            ccx20=max(0d0,min(ccx20,eicearn))
          endif
          chr20=.01*max(20.0d0,35.-max((c(2)-15000.)/2000.,0.0d0))
          if(int(extnd(88)).eq.1) chr20=real(int((chr20+.00001)*100))/100d0
@@ -313,7 +317,6 @@ c the 2021 dep17 count. Only children under 17 enter the ACTC cap.
      &      +500d0*max(0d0,d(8)-nctc20)
      &      -50d0*dble(ceiling(max(0d0,c(2)-ctcth)/1000d0)))
          ctcnr=min(ctc20,max(0d0,base-cc20))
-c Federal years before 1987 (option 79) don't set c(255).
          eicearn=c(255)
          if(d(101).lt.1987d0) eicearn=c(37)
 c Line 9e: 2020 additional child tax credit (Form 8812 line 15)

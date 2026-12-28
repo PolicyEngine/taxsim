@@ -531,7 +531,7 @@ c to this one: tcalc.for counts it when it compares the two.
               scgap=wdollar(printed,d)-statax
            endif
         else if(law.ge.2022) then                                               
-           call tminus(tab22(1,1,law),3,taxinc,statax,rt)
+           call sclook(tab22(1,1,law),taxinc,d,statax,rt)
         endif        
 c Nudge only half-cent ties to avoid changing the federal trial.
         if(nodiv) then
@@ -719,7 +719,7 @@ c through 2021: rounding would spoil the marginal rates.
          taxinc=max(0d0,taxinc-scown(d,c,law))
          if(int(extnd(88)).gt.0) taxinc=wdollar(taxinc,d)
       endif
-      call tminus(tab22(1,1,law),3,taxinc,statax,rt)
+      call sclook(tab22(1,1,law),taxinc,d,statax,rt)
 c Nudge only half-cent ties to avoid changing the federal trial.
       if(roundsc) then
          half=(aint(statax*100d0)+.5d0)/100d0
@@ -770,6 +770,21 @@ c priorrebate applies the 2021 refund after the 2022 SALT passes.
       if(int(extnd(30)).eq.141) write(0,sc41)
       return                             
       end                                                                       
+
+c Schedule from 2022: whole cents choose the bracket, because the
+c printed brackets don't meet exactly. The tax itself keeps parts of
+c a cent. Under the first taxed dollar the formula falls below zero.
+      subroutine sclook(tab,taxinc,d,statax,rt)
+      implicit double precision (A-H,O-Z)
+      dimension tab(3,3),d(255)
+      cents=wcent(taxinc,d)
+      ii=1
+      do while(ii.lt.3.and.cents.ge.tab(1,ii))
+         ii=ii+1
+      enddo
+      rt=tab(2,ii)/100d0
+      statax=max(0d0,taxinc*rt-tab(3,ii))
+      end
 
 c     no carryovers are allowed; I didn't include the carryover here
 c      because people who had filed sc returns the previous year

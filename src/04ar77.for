@@ -21,7 +21,7 @@
       dimension tabend(5,2007:2020),top98(3),tax98(0:42,3)
       dimension aif92(1992:2016),pcr(1987:2022),pcrcg(1999:last)                
       integer sep
-      logical spec65,giveup,widow,older,nonp,early,keep,arkeep
+      logical spec65,giveup,widow,older,nonp,early,keep
       double precision lossh,lossw,lossb
       dimension pay(2),tot(2)
       logical isexe,agevars,depvars,ispuf
@@ -280,9 +280,9 @@ c Option 49's amount is no longer in d and doesn't count here.
      &   (.not.uisplit.or.x(21).gt.x(35)+x(36)+.005d0)) older=.true.
       if(mst.eq.2.and.in(law,1998,2002).and.other.ne.0d0) older=.true.
       nonp=other.ne.0d0
-c Couples whose pension could be one spouse's or both spouses' keep
-c the older calculation of 1987-97 throughout (see arkeep).
-      keep=arkeep(d,c,law)
+c No couple keeps the older calculation of 1987-97. A pension that could
+c be one spouse's or both spouses' is split as below (penalloc).
+      keep=.false.
       if(keep) older=.true.
       if((giveup.or.lone.gt.0).and.older) return
 c These years take the lowest lawful tax (see below).

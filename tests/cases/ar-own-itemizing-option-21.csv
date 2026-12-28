@@ -1,4 +1,4 @@
 taxsimid,year,state,mstat,page,sage,pwages,swages,pensions,proptax,idtl,opt1,opt1v
-# Arkansas 1997, option 21. The option changes nothing in a year before 2026: both rows give 1,875.00.
+# Arkansas 1997, either way: 2 x (480 + .06 x (21000 - 2294 - 15000)) - 40 = 1364.72.
 1,1997,4,2,40,40,21000,21000,12000,4588,2,21,1998
 2,1997,4,2,40,40,21000,21000,12000,4588,2,0,0

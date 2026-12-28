@@ -1,0 +1,19 @@
+taxsimid,year,state,mstat,page,pwages,mortgage,proptax,mtr,idtl,opt1,opt1v,opt2,opt2v
+# With option 88 taxable income is in whole dollars, as on the SC1040, so a cent rarely moves the tax and the rate is 0.
+# 1-3. 2025: 17829.49 is 17829, x 3% - 106.80 = 428.07. 17829.50 and 17829.99 are 17830, x 6% - 641.70 = 428.10. In 1 and 5 the next cent makes a dollar, a real step of the form.
+1,2025,41,1,40,32829.49,0,0,85,2,88,1,0,0
+2,2025,41,1,40,32829.50,0,0,85,2,88,1,0,0
+3,2025,41,1,40,32829.99,0,0,85,2,88,1,0,0
+# 4. The same as 3 without the option: 17829.99 x 3% - 106.80 = 428.0997.
+4,2025,41,1,40,32829.99,0,0,85,2,0,0,0,0
+# 5-6. 2023: 16679.49 is 16679, x 3% - 99.90 = 400.47. 16679.99 is 16680, x 6.4% - 667 = 400.52.
+5,2023,41,1,40,30529.49,0,0,85,2,88,1,0,0
+6,2023,41,1,40,30529.99,0,0,85,2,88,1,0,0
+# 7-8. 2024 and 2022, a separate filer and a couple: 45400.40 is 45400, x 6.2% - 659 = 2155.80. 34100.60 is 34101, x 6.5% - 658 = 1558.57, less the refund of 800.
+7,2024,41,6,40,60000.40,0,0,85,2,88,1,0,0
+8,2022,41,2,40,60000.60,0,0,85,2,88,1,0,0
+# 9-10. Schedule A below and above the federal standard deduction.
+9,2024,41,1,40,60000.40,9000,1000,85,2,88,1,0,0
+10,2024,41,1,40,60000.40,19000,3000,85,2,88,1,0,0
+# 11. Forced to itemize below the standard deduction.
+11,2024,41,1,40,60000.40,9000,1000,85,2,88,1,51,2

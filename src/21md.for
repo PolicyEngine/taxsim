@@ -1134,9 +1134,9 @@ c Zero liability before credits. Keep refundable EIC below filing.
 
 c Maryland child tax credit worksheet (21c): under-six dependents,
 c including qualifying relatives (TG 10-751). A claimed filer has
-c no dependents under IRC 152(b)(1).
+c no dependents under IRC 152(b)(1), which starts in 2005.
       if(law.ge.2023.and.fagimd(d,c,law).le.15000d0.and.
-     &   d(105).le.0d0) then
+     &   (d(105).le.0d0.or.d(101).lt.2005d0)) then
          ctc=500d0*depage5(d)
       else
          ctc=0d0
@@ -1527,9 +1527,10 @@ c Senior Tax Credit 2022+
 c Refundable Credits
 
 c Worksheet 21C (TG 10-751: under-six dependents, incl. relatives).
-c A claimed filer has no dependents under IRC 152(b)(1).
+c A claimed filer has no dependents under IRC 152(b)(1), which
+c starts in 2005.
       ctc=0d0
-      if(d(105).gt.0d0) then
+      if(d(105).gt.0d0.and.d(101).ge.2005d0) then
          continue
       elseif(law.ge.2025) then
          steps=stepmd(d,c,law,15000d0,1000d0)

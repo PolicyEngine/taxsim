@@ -316,7 +316,7 @@ c separate return (P.L. 97-34, section 121).
       if(law.eq.1984) stded=stded+.25d0*min(gifts,300d0/sep)
       if(law.eq.1985) stded=stded+.5d0*gifts
       if(law.eq.1986) stded=stded+gifts
-      if(law.ge.2018.and.d(105).gt.0d0) stded=hidepstd(d,c,stded)
+      if(law.ge.2008.and.d(105).gt.0d0) stded=hidepstd(d,c,stded)
 
 c For tax years beginning after 1986, the zero bracket amount                   
 c has been replaced by the standard deduction                                   
@@ -744,7 +744,7 @@ c Every credit left here is paid out.
       double precision function hidepstd(d,c,full)
       implicit double precision (a-h,o-z)
       dimension d(255),c(255)
-c HRS 235-2.4(a)(3), N-11 line 23 (2018-2025). Count wages and
+c HRS 235-2.4(a)(3), N-11 standard deduction worksheet. Count wages and
 c signed business income less half the SE tax. Before 2021 c(37)
 c includes nonprop, which can be a deductible IRA contribution.
       semp=d(17)+d(211)+d(214)+d(212)+d(215)

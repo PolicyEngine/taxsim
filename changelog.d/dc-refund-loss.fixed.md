@@ -1,0 +1,1 @@
+D.C. families with too little tax to use the early learning credit receive the balance as a refund in 2021–23. From 2024, limiting the business loss addition to losses deducted federally can lower tax. Applying the $12,000 limit to each spouse can lower tax when both lose money or raise it when a profit hid a loss or the split calculation omitted the addition.

@@ -1042,13 +1042,36 @@ c income plus $450. 2025 has no dependent worksheet.
       nfile = int(filing(mstd,1.,2.,3.,2.))
       blind = d(09)+d(10)                                                 
 C  AGI                                  
-c Option 49 at 17 leaves the loss out of federal income, so none
-c of it comes back.
-      if(d(17).lt.-12000d0.and.int(extnd(49)).ne.17) then
-         sedis= (-d(17)-12000d0)
-      else
-         sedis=0d0
+c Schedule I, Calculation A, line 6. Start with each spouse's
+c loss in federal AGI (47-1803.02(b)(1)). As in form461, spread
+c the federal disallowance across the loss activities.
+      i49=int(extnd(49))
+      v=d
+      if(i49.eq.17) then
+         v(17)=0d0
+         v(216)=0d0
       endif
+      if(mst.ne.2) v(216)=0d0
+      hloss=max(0d0,v(216)-v(17))
+      wloss=max(0d0,-v(216))
+      if(hloss+wloss.gt.0d0.and.d(101).ge.2021d0.and.
+     &   c(226).gt.0d0) then
+         if(i49.ge.74.and.i49.le.79) v(i49)=0d0
+         other=sum(max(0d0,-v(74:79)))+max(0d0,-v(213))
+         if(extnd(86).gt.0d0) other=max(0d0,-v(142))
+         other=other+sum(max(0d0,-v(211:212)))
+     &              +sum(max(0d0,-v(214:215)))
+         share=min(1d0,c(226)/(hloss+wloss+other))
+c Give splitagi the allowed amounts so it won't divide the
+c disallowance equally between spouses as unassigned income.
+         v(17)=v(17)+share*(hloss+wloss)
+         v(216)=v(216)+share*wloss
+         hloss=hloss-share*hloss
+         wloss=wloss-share*wloss
+      endif
+      addh=max(0d0,hloss-12000d0)
+      addw=max(0d0,wloss-12000d0)
+      sedis=addh+addw
       agi=c(2)-d(22)-c(79)-c(78)+sedis                                                  
 
 c  Standard Deduction                                                           
@@ -1108,12 +1131,6 @@ c  Taxable Income
       if(mst.eq.2.and.agi.gt.0) then                                            
          pui=d(82)-d(180)
          sui=d(180)
-c nlaw restored the business income that option 49 left out of c(2).
-         v=d
-         if(int(extnd(49)).eq.17) then
-            v(17)=0d0
-            v(216)=0d0
-         endif
          if(d(101).lt.1990d0) then
 c Federal income can lack part of the pay. D.C. has none of it.
             v(82)=0d0
@@ -1132,6 +1149,8 @@ c Federal income can lack part of the pay. D.C. has none of it.
              agih=agih-c(79)/2
              agiw=agiw-c(79)/2
          endif
+         agih=agih+addh
+         agiw=agiw+addw
          dedex=deduc+exemp
          dedexh=min(agih,.5*dedex)
          dedexw=min(agiw,.5*dedex)

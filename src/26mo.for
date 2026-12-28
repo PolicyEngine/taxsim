@@ -427,8 +427,12 @@ c        calculate MO income tax for each spouse
             if(taxys.le.ztax(law)) taxs = 0.d0
          endif
          if(law.le.2016) then
-            if(wcent(taxyt-.5d0*divown,d).lt.100d0) taxt=0d0
-            if(wcent(taxys-.5d0*divown,d).lt.100d0) taxs=0d0
+c Share out the income without the dividend, as the form would.
+            part=0d0
+            if(agit+agis.gt.divown) part=max(0d0,taxinc-divown)
+     &         /(agit+agis-divown)
+            if(wcent(part*(agit-.5d0*divown),d).lt.100d0) taxt=0d0
+            if(wcent(part*(agis-.5d0*divown),d).lt.100d0) taxs=0d0
          endif
          call pickrt(rt,rth,rtw,statax,taxt+taxs)
          if(taxt+taxs.lt.statax) statax = taxt + taxs

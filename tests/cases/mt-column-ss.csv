@@ -1,5 +1,5 @@
 taxsimid,year,state,mstat,page,sage,depx,pwages,swages,intrec,pensions,gssi,idtl,pui,opt1,opt1v
-# From 1985 each spouse uses a worksheet. A sole spouse aged 65 or older gets all benefits. Otherwise split equally.
+# From 1985 each spouse uses a worksheet. A sole spouse aged 65 or older gets all benefits. If nobody is, a sole spouse of 62 or older does. Otherwise split equally.
 # 1-2: 8000 + 400 - 400 + half the benefits gives 12000 or 16200.
 # Tax 1012.82 plus 8.90 or 9.90 on taxable benefits of 0 or 100.
 1,2019,27,2,52,71,0,30000,8000,800,0,8000,2,0,0,0

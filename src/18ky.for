@@ -444,6 +444,14 @@ c mismatched pairs through 1986.
      &                      .and.d(243:252).lt.15d0))
             nkids=min(3,nkids)
             child=c(254)
+c Use each earner's income before the federal SE deduction,
+c including the special 2011-12 amounts. Restore option 49's
+c omission before testing the cost and both earnings limits.
+            if(nohalf) then
+               past=dd
+               if(i49.ge.1.and.i49.le.252) past(i49)=0d0
+               child=max(0d0,min(past(64),careearn(past)))
+            endif
             if(mst.eq.3.or.mst.eq.6) child=0
             if(law.le.1978.or.(law.le.1986.and..not.samecode)) then
               nkids=min(3,int(d(8)))

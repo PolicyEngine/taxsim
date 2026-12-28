@@ -1,0 +1,1 @@
+Arkansas, 1987–97 with option 79 and a federal year before 1987, now uses state gift limits even without a net long-term gain on returns with an independent state deduction. This lowers tax when the federal cap was too low and raises it when exempt income inflated the cap.

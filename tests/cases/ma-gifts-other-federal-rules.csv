@@ -1,7 +1,8 @@
 taxsimid,year,state,mstat,page,sage,pwages,pensions,intrec,dividends,stcg,ltcg,pui,sui,charcash,charprop,idtl,mtr,opt1,opt1v,opt2,opt2v
 # 6: 2024, dividends left out federally: income 200000, gift 120000 of cash. Wages 100000 less 2000, 4400 and the gift: only dividends are taxed, 4780.
 6,2024,22,1,40,0,100000,0,0,100000,0,0,0,0,120000,0,2,85,49,12,0,0
-# 7-12: with option 79 the return stays as it was before gifts counted.
+# 7-9 and 12: federal years before 2023 keep the older result.
+# 10-11: both years qualify. 5% of (60000 - 2000 - 4400 - 5000) = 2430.
 7,1978,22,2,66,66,0,0,0,0,0,0,50000,0,50000,0,2,85,79,46,0,0
 8,2020,22,1,40,0,0,8500,100,0,0,0,10200,0,10299.99,0,2,58,79,3,0,0
 9,2021,22,1,40,0,100000,0,0,0,0,0,0,0,80000,0,2,85,79,2,0,0

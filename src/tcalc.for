@@ -337,7 +337,7 @@ c year is the one that statax uses, which option 21 doesn't change.
 c The law of 2001 keeps the older test.
          malaw=lawyr+int(extnd(79))
          current=lawst.eq.2001.or.(malaw.ge.2023.and.
-     &      int(extnd(79)).eq.0.and.any(d(58:60).ne.0d0))
+     &      lawyr.ge.2023.and.any(d(58:60).ne.0d0))
       case(24)
 c Minnesota M1M allows half of current gifts above $500.
          current=in(lawst,1999,2017)

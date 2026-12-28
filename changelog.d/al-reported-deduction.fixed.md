@@ -1,0 +1,1 @@
+For Alabama in 1982–86, filers taking the federal standard deduction could see too little in v35 when gifts already reduced state tax to zero. The reported amount now includes mortgage interest, property tax and other itemized expenses. Tax stays the same.

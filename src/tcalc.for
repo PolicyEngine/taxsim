@@ -482,6 +482,15 @@ c that st(5) reports. In two columns that can be less than st(5).
       if(abs(d(6)).eq.4.and.in(lawst,1987,1997)) floorst=0d0
       if(c(26).ne.0d0.or.st(6).le.floorst.or.
      &   c(1)+c(74).ge.best) then
+c Alabama Rule 810-3-15-.17. The standard trial kept gifts
+c but dropped other expenses. When both state taxes are zero,
+c report the full Schedule A without changing either election.
+         if(abs(d(6)).eq.1d0.and.in(lawst,1982,1986).and.
+     &      in(lawyr,1982,1986).and.cstd(74).eq.0d0.and.
+     &      c(74).eq.0d0.and.cstd(26).eq.0d0) then
+            call stategifts(d,cash,asset)
+            if(cash+asset.gt.0d0) ststd(6)=max(ststd(6),st(6))
+         endif
          c=cstd
          st=ststd
       endif

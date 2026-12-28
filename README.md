@@ -39,6 +39,9 @@ Past TAXSIM source is on four branches, one commit for each file date, so
 | [`history/parts`](https://github.com/PolicyEngine/taxsim/tree/history/parts) | Federal, state, web calculator and sales tax files, June 1999 to February 2026 |
 | [`history/web`](https://github.com/PolicyEngine/taxsim/tree/history/web) | The same kinds of files from NBER's web server, January 2009 to February 2026 |
 
+[What changed in past TAXSIM versions](doc/history/README.md) describes the changes
+in 200 of the complete programs, one page a year.
+
 ## Layout
 
 | Path | Contents |

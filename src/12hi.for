@@ -366,12 +366,15 @@ c hiphas($166,800) -- limitation for the HI AGI
          xitded = xitded-reduce
       endif       
       if(law.ge.2011.and.law.le.2015) then                                      
-c Act 97 (2011) sec. 3 and Act 256 (2013) sec. 1.
+c Act 97 (2011) sec. 3. From 2013 the cap leaves gifts out (Act
+c 256 of 2013): the lesser of the section 68 limit above and the
+c cap plus the gifts that Hawaii allows.
 c https://files.hawaii.gov/tax/news/announce/ann11-20.pdf
 c https://files.hawaii.gov/tax/news/announce/ann13-22.pdf
 c N-11 Total Itemized Deductions Worksheet, p. 38, lines 12-21.
 c https://taxsim.nber.org/historical_state_tax_forms/HI/2015/n11ins.pdf
          cap=filing(mform,25000.,50000.,37500.,25000.)
+         if(law.ge.2013) cap=cap+gifts
          if(hicap) xitded=min(cap,xitded)
       endif
 c Act 22 (1982) shifts the old tables by the zero bracket

@@ -607,6 +607,8 @@ c "$25,000 or less" and so on: each band includes its upper end.
 c The care credit of 2021 is refundable: it takes nothing off x4.
             x5=c(53)
             if(int(d(101)).eq.2021) x5=0d0
+c The credit for the elderly comes before the child credit too.
+            x5=x5+c(240)
             x6=max(0d0,x4-x5)
             x7=min(x6,x3)
             x8=x3-x7
@@ -1180,6 +1182,8 @@ c "$25,000 or less" and so on: each band includes its upper end.
 c The care credit of 2021 is refundable: it takes nothing off x4.
             x5=c(53)
             if(int(d(101)).eq.2021) x5=0d0
+c The credit for the elderly comes before the child credit too.
+            x5=x5+c(240)
             x6=max(0d0,x4-x5)
             x7=min(x6,x3)
             x8=x3-x7

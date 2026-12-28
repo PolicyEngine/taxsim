@@ -17,6 +17,8 @@
       logical, save :: mestd=.false.
       logical mebase
       common/memintrial/mebase
+      logical, save :: stdwon=.false.,trybase=.false.
+      logical trynow,small
       logical, save :: ndstd=.false.,ndnaive=.false.,ndown=.false.
       double precision, save :: nddata(255),ndfed,ndstate
       logical nogift
@@ -175,6 +177,16 @@ c If only the credit jumps, use the trial that won without it.
      &            preferstd=ndstd
             endif
          endif
+c State tax alone could itemize the standard trial (trynow). If the
+c return takes the standard deduction there, a small marginal step
+c keeps it, or the two taxes would swap amounts at the income where
+c the choice changes. If it itemizes, the step can count an expense.
+         if(fdiff.eq.0d0) then
+            stdwon=preferstd.and.cstd(26).le.0d0
+            trybase=trynow
+         elseif(small.and.stdwon.and.(trynow.or.trybase)) then
+            preferstd=.true.
+         endif
          if(preferstd) then
            c=cstd
            st=ststd
@@ -306,6 +318,9 @@ c dividend marker. Report that amount on both lines.
 
       subroutine standardtrial
       logical items,gifts,current,independent,overcent
+c A return below leaves before the test that sets these two.
+      trynow=.false.
+      small=.false.
       items=.false.
       independent=.false.
       gifts=.false.
@@ -483,6 +498,24 @@ c state tax is added back in full.
       if(abs(d(6)).eq.41.and.d(2).eq.6d0.and.
      &   in(lawyr+int(extnd(79)),1991,1994)) ds(4)=-2
       call tcalc2(ds,lawyr,paid)
+c State tax alone can be more than the standard deduction. Then this
+c trial itemizes too. Try the standard deduction itself, and keep it
+c if the two taxes together are lower.
+c Option 52 can set a larger marginal step than a cent.
+      small=fdiff.ne.0d0.and.abs(fdiff).le.1d2
+      trynow=i51.eq.0.and.lawyr.ge.1977.and.ds(4).ne.-2d0.and.
+     &   c(26).gt.0d0
+      if(trynow) then
+         cstd=c
+         ststd=st
+         ds(4)=-2
+         call tcalc2(ds,lawyr,paid)
+         if((small.and..not.stdwon).or.(.not.small.and.
+     &      c(1)+c(74).ge.cstd(1)+cstd(74)-1d-9)) then
+            c=cstd
+            st=ststd
+         endif
+      endif
 
 c Keep the original choice on a tie, including unused deductions
 c and any switch to federal itemization caused by state tax.
@@ -495,7 +528,10 @@ c Keep that election when it exceeds the standard deduction.
          if(citm(24).gt.c(3)) return
       endif
       best=c(1)+c(74)
-      if(i51.eq.0) best=min(best,taxitm)
+c A step that keeps the standard deduction keeps the state's own
+c deductions with it, though itemizing would now cost no more.
+      if(i51.eq.0.and..not.(small.and.stdwon.and.
+     &   (trynow.or.trybase))) best=min(best,taxitm)
       cstd=c
       ststd=st
       ds=d

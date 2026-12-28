@@ -62,8 +62,10 @@ SEMVER = re.compile(rf"({NUM})\.({NUM})\.({NUM})(?:-({IDENT}(?:\.{IDENT})*))?")
 DATE_MAJOR = 1000
 NOTES_LIMIT = 120_000
 CUT = "[\u2026]"
-# If first sentences don't fit either, cut entries no shorter than this.
+# An entry cut after a word keeps at least this many characters, CUT included.
 SHORTEST = 60
+# An escaped character, or code between equal runs of backticks.
+ATOM = re.compile(r"\\.|(?<!`)(`+)(?!`).+?(?<!`)\1(?!`)")
 # A full stop after one of these doesn't end a sentence.
 ABBREVIATIONS = {"Ann", "Laws", "Minn", "No", "Rev", "St", "Stat", "U", "S",
                  "art", "c", "ch", "no", "p", "pp", "par", "s", "sec", "secs",
@@ -658,22 +660,9 @@ def utf16_units(text):
     return len(text.encode("utf-16-le", "surrogatepass")) // 2
 
 
-def cut_at_word(text, width):
-    """text cut after a word to at most width UTF-16 units, outside code and
-    links, or all of it if no word ends there."""
-    head = text
-    while (utf16_units(head) > width or head.count("`") % 2
-           or any(head.count(a) != head.count(b) for a, b in ("[]", "()"))):
-        head, space, _ = head.rpartition(" ")
-        if not space:
-            return text
-    return head.rstrip(" ,;:")
-
-
 def fit(items, room):
     """The items' texts, the longest cut to their first sentences until they
-    take up at most room UTF-16 units. If that isn't enough, the longest are
-    cut further, all to one width. Breaking changes stay whole."""
+    take up at most room UTF-16 units. Breaking changes stay whole."""
     texts = [item["text"] for item in items]
     size = sum(map(utf16_units, texts))
     for i in sorted(range(len(items)), key=lambda i: -utf16_units(texts[i])):
@@ -685,28 +674,81 @@ def fit(items, room):
         saved = utf16_units(texts[i]) - utf16_units(short)
         if saved > 0:
             texts[i], size = short, size - saved
-    if size <= room:
-        return texts
+    return texts
 
-    def narrowed(width):
-        cut = []
-        for item, text in zip(items, texts):
-            if item["type"] != "breaking" and utf16_units(text) > width:
-                whole = text.removesuffix(f" {CUT}")
-                short = f"{cut_at_word(whole, width - len(CUT) - 1)} {CUT}"
-                text = min(text, short, key=utf16_units)
-            cut.append(text)
-        return cut
 
-    # The widest that fits, by halving; at SHORTEST the job fails if it doesn't.
-    low, high = SHORTEST, max(map(utf16_units, texts))
+def whole_spans(text):
+    """The (start, end) of each escape, code span and link in text."""
+    atoms = {m.start(): m.end() for m in ATOM.finditer(text)}
+
+    def closing(i):
+        """The end of the parentheses that open at i, or None."""
+        depth = 0
+        while i < len(text):
+            if text[i] == "\\":
+                i += 1
+            elif text[i] == "(":
+                depth += 1
+            elif text[i] == ")":
+                depth -= 1
+                if not depth:
+                    return i + 1
+            i += 1
+        return None
+
+    spans, opened, i = list(atoms.items()), [], 0
+    while i < len(text):
+        if i in atoms:
+            i = atoms[i]
+            continue
+        if text[i] == "[":
+            opened.append(i)
+        elif text[i] == "]" and opened:
+            start = opened.pop()
+            end = closing(i + 1) if text[i + 1:i + 2] == "(" else None
+            if end:
+                spans.append((start, end))
+                i = end
+                continue
+        i += 1
+    return spans
+
+
+def word_cuts(text):
+    """text cut after each word outside code and links, the shortest first,
+    without the cuts that leave fewer than SHORTEST characters."""
+    whole = text.removesuffix(f" {CUT}")
+    spans = whole_spans(whole)
+    cuts = [f"{whole[:i].rstrip(' ,;:')} {CUT}"
+            for i, char in enumerate(whole)
+            if char == " " and not any(a < i < b for a, b in spans)]
+    return [cut for cut in cuts
+            if SHORTEST <= utf16_units(cut) < utf16_units(text)]
+
+
+def fit_words(items, texts, room):
+    """texts, the longest cut after a word, all to the widest width at which
+    they take up at most room UTF-16 units, or to the narrowest if none is.
+    An entry with no word cut that narrow gets its shortest one. Breaking
+    changes stay whole."""
+    choices = [[(utf16_units(t), t) for t in
+                ([] if item["type"] == "breaking" else word_cuts(text)) + [text]]
+               for item, text in zip(items, texts)]
+
+    def at(width):
+        return [max((c for c in choice if c[0] <= width), default=choice[0],
+                    key=lambda c: c[0]) for choice in choices]
+
+    # No choice gets shorter as the width grows, so halving finds the widest.
+    low = SHORTEST
+    high = max((choice[-1][0] for choice in choices), default=0) + 1
     while high - low > 1:
         width = (low + high) // 2
-        if sum(map(utf16_units, narrowed(width))) <= room:
+        if sum(size for size, _ in at(width)) <= room:
             low = width
         else:
             high = width
-    return narrowed(low)
+    return [text for _, text in at(low)]
 
 
 def write_notes(info, moves, checksums, out):
@@ -752,11 +794,11 @@ def write_notes(info, moves, checksums, out):
                   for name, change, *_ in checksums[:TABLE_ROWS]]
         lines += table_end(checksums)
 
-    def notes(texts):
+    def notes(texts, cut=""):
         listed = []
-        if any(text != item["text"] for text, item in zip(texts, info["fragments"])):
-            listed += ["", f"An entry that ends in {CUT} gives only its first "
-                       "sentence, or the start of it. changelog.d at this commit holds the whole text."]
+        if cut:
+            listed += ["", f"An entry that ends in {CUT} gives only {cut}. "
+                       "changelog.d at this commit holds the whole text."]
         for kind in TYPES:
             of_kind = [text for text, item in zip(texts, info["fragments"])
                        if item["type"] == kind]
@@ -766,14 +808,22 @@ def write_notes(info, moves, checksums, out):
         return shown("\n".join(lines[:entries] + listed + lines[entries:]) + "\n")
 
     # GitHub keeps 125,000 UTF-16 units of a Release's text; leave room
-    # for the checksums CI adds. If the entries don't fit, shorten some.
-    texts = [item["text"] for item in info["fragments"]]
+    # for the checksums CI adds. If the entries don't fit, cut some to their
+    # first sentences. Cut further only if that isn't enough.
+    whole = texts = [item["text"] for item in info["fragments"]]
     text = notes(texts)
     over = utf16_units(text) - NOTES_LIMIT
     if over > 0:
         # 200 units leave room for the line that explains the cuts.
-        text = notes(fit(info["fragments"],
-                         sum(map(utf16_units, texts)) - over - 200))
+        texts = fit(info["fragments"],
+                    sum(map(utf16_units, texts)) - over - 200)
+        text = notes(texts, "its first sentence" if texts != whole else "")
+    if utf16_units(text) > NOTES_LIMIT:
+        cut = "its first sentence, or the start of it"
+        over = utf16_units(notes(texts, cut)) - NOTES_LIMIT
+        texts = fit_words(info["fragments"], texts,
+                          sum(map(utf16_units, texts)) - over)
+        text = notes(texts, cut)
     size = utf16_units(text)
     if size > NOTES_LIMIT:
         raise VersionError(

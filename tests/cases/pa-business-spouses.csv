@@ -23,5 +23,8 @@ taxsimid,year,state,mstat,page,sage,depx,pwages,pbusinc,sbusinc,pprofinc,sprofin
 # Another dollar makes 10% of 399.13 payable = 39.91.
 13,2023,39,2,45,45,0,12000,1000,-2000,0,0,0,0,0,0,2,88,1
 14,2023,39,2,45,45,0,12000,1001,-2000,0,0,0,0,0,0,2,88,1
-# Earlier law control retains 60000 x .0307 = 1842.
+# The instructions of 2021 and 2022 have the same words: 2763.
 15,2022,39,2,45,45,0,50000,40000,-30000,0,0,0,0,0,0,2,0,0
+16,2021,39,2,45,45,0,50000,40000,-30000,0,0,0,0,0,0,2,0,0
+# Years before 2021 keep the old calculation: 60000 x .0307 = 1842.
+17,2020,39,2,45,45,0,50000,40000,-30000,0,0,0,0,0,0,2,0,0

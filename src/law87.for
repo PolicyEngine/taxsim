@@ -2141,7 +2141,9 @@ c The child care and elderly credits stay with the minimum tax.
       rate=rate-rrslope
 c  Starting in 2001, the Child Tax Credit is refundable to the extent           
 c  of 10 percent of earned income in excess of $10,000                          
-      earnch = max(0.0d0,earny)
+c Earned income is that of section 32 (24(d)(1)(B)(i)), as for the
+c EIC: no nonprop, which is alimony, scholarships or adjustments.
+      earnch=eicinc
       if(ideps.gt.2.and.in(lawyr,1998,2000)) then                                                   
          xline5 = max(0.0d0,ssmtax-earncr)                                 
 c Form 8812 line 8: unused credit after the CTC phaseout.

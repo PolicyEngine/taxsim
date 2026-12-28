@@ -603,7 +603,10 @@ c 39-22-129(3)). Someone who can be claimed has no dependents.
             x8=x3-x7
             x9=coctc(law)*d(210)
             x10=min(x8,x9)
-            x11=c(37)
+c Without nonprop, as in the federal credit. A federal year before
+c 1987 (option 79) doesn't set c(255).
+            x11=c(255)
+            if(d(101).lt.1987d0) x11=c(37)
             x12=max(x11-2500.d0,0.d0)
             x13=.15*x12
 c DR 0104CN Section C/D: line 21 is the smaller of line 10 and line
@@ -611,7 +614,8 @@ c 13 (the 15% earned income limit), or for 3+ children (line 9 at
 c least $4,500) of line 10 and line 19 = larger of line 13 and line 18
 c (social security and Medicare taxes less the EIC), as Schedule 8812
             x19=x13
-            if(x9.ge.4500d0) x19=max(x13,max(0d0,c(190)-c(59)))
+c The payroll amount counts half of self-employment tax.
+            if(x9.ge.4500d0) x19=max(x13,max(0d0,c(253)-c(59)))
             x21=min(x10,x19)
             x22=x7+x21
             if(c(2).lt.25000.d0+ctcx) then
@@ -1163,7 +1167,10 @@ c 39-22-129(3)). Someone who can be claimed has no dependents.
             x8=x3-x7
             x9=coctc(law)*d(210)
             x10=min(x8,x9)
-            x11=c(37)
+c Without nonprop, as in the federal credit. A federal year before
+c 1987 (option 79) doesn't set c(255).
+            x11=c(255)
+            if(d(101).lt.1987d0) x11=c(37)
             x12=max(x11-2500.d0,0.d0)
             x13=.15*x12
 c DR 0104CN Section C/D: line 21 is the smaller of line 10 and line
@@ -1171,7 +1178,8 @@ c 13 (the 15% earned income limit), or for 3+ children (line 9 at
 c least $4,500) of line 10 and line 19 = larger of line 13 and line 18
 c (social security and Medicare taxes less the EIC), as Schedule 8812
             x19=x13
-            if(x9.ge.4500d0) x19=max(x13,max(0d0,c(190)-c(59)))
+c The payroll amount counts half of self-employment tax.
+            if(x9.ge.4500d0) x19=max(x13,max(0d0,c(253)-c(59)))
             x21=min(x10,x19)
             x22=x7+x21
             if(c(2).lt.25000.d0+ctcx) then

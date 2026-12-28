@@ -109,7 +109,6 @@ dedalloc	09dc.for
 testdedalloc	09dc.for
 fltax	10fl.for
 ga_retirement	11ga.for
-gasurplus	11ga.for
 gatax	11ga.for
 gatax24	11ga.for
 gatax77	11ga.for
@@ -491,6 +490,7 @@ law87	law87.for
 peaselimit	law87.for
 phasebase	law87.for
 phasescale	law87.for
+stepcent	law87.for
 phaseunits	law87.for
 ssbenefits	law87.for
 look	look.for

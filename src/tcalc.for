@@ -17,6 +17,9 @@
       logical, save :: mestd=.false.
       logical mebase
       common/memintrial/mebase
+      logical, save :: stdwon=.false.,stdpref=.false.
+      logical, save :: trybase=.false.
+      logical trynow,small
       logical, save :: ndstd=.false.,ndnaive=.false.,ndown=.false.
       double precision, save :: nddata(255),ndfed,ndstate
       logical nogift
@@ -174,6 +177,17 @@ c If only the credit jumps, use the trial that won without it.
      &            abs(cstd(74)-citm(74)).gt..5d0*abs(fdiff))
      &            preferstd=ndstd
             endif
+         endif
+c State tax alone could itemize the standard trial (trynow). A small
+c marginal step keeps the election of the return there, or the two
+c taxes would swap amounts at the income where the choice changes.
+         if(fdiff.eq.0d0) then
+            stdpref=preferstd
+            stdwon=preferstd.and.cstd(26).le.0d0
+            trybase=trynow
+         elseif(small.and.(trynow.or.trybase).and.
+     &      taxitm.lt.1d98) then
+            preferstd=stdpref
          endif
          if(preferstd) then
            c=cstd
@@ -486,13 +500,16 @@ c state tax is added back in full.
 c State tax alone can be more than the standard deduction. Then this
 c trial itemizes too. Try the standard deduction itself, and keep it
 c if the two taxes together are lower.
-      if(i51.eq.0.and.lawyr.ge.1977.and.ds(4).ne.-2d0.and.
-     &   c(26).gt.0d0) then
+      small=fdiff.ne.0d0.and.abs(fdiff).le.2d0
+      trynow=i51.eq.0.and.lawyr.ge.1977.and.ds(4).ne.-2d0.and.
+     &   c(26).gt.0d0
+      if(trynow) then
          cstd=c
          ststd=st
          ds(4)=-2
          call tcalc2(ds,lawyr,paid)
-         if(c(1)+c(74).ge.cstd(1)+cstd(74)-1d-9) then
+         if((small.and..not.stdwon).or.(.not.small.and.
+     &      c(1)+c(74).ge.cstd(1)+cstd(74)-1d-9)) then
             c=cstd
             st=ststd
          endif

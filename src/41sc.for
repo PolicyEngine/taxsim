@@ -101,7 +101,7 @@ c xmp and earmax need updating for 2024
      & xmp(2018:last), child6(2003:2022)                                                           
       dimension pnsion(1977:last),pns65(1993:last),char(1977:1984)              
       double precision irales,keoles                                            
-      logical roundsc,overcent,scform,sclose
+      logical roundsc,overcent,scform,sclose,nodiv
       common/scgapc/scgap
       integer sep                               
 c Worksheet for South Carolina Dependent Exemption                                
@@ -447,7 +447,6 @@ c the form. Round straight from income without the dividend.
         sclose=.false.
         scgap=0d0
         if(in(law,2009,2019).and.law.ne.2014) then
-           if(c(26).eq.0d0) roundsc=.true.
            scform=int(extnd(88)).gt.0
 c Keep the losing Schedule A trial smooth below the standard
 c deduction. Otherwise a table step can cycle with that deduction.
@@ -460,13 +459,13 @@ c With option 49 at 50 no state tax is deducted, so nothing cycles.
            endif
            if(scform) roundsc=.true.
         endif
-        if(roundsc) then
-           base=max(0d0,taxinc-(c(2)-cleanfagi(d,c)))
-           if(int(extnd(88)).gt.0) then
-              taxinc=wdollar(base,d)
-           else
-              taxinc=wcent(base,d)
-           endif
+c By default keep parts of a cent, with either deduction: with the
+c step of one cent, rounding would spoil the marginal rates. So would
+c leaving out the dividend only with a gain or itemized deductions.
+        nodiv=.not.sclose
+        if(nodiv) then
+           taxinc=max(0d0,taxinc-(c(2)-cleanfagi(d,c)))
+           if(roundsc.and.int(extnd(88)).gt.0) taxinc=wdollar(taxinc,d)
         endif
         if(law.eq.1985.or.law.eq.1986) then                                     
           if(mst.eq.1) then                                                     
@@ -523,7 +522,7 @@ c to this one: tcalc.for counts it when it compares the two.
            call tminus(tab22(1,1,law),3,taxinc,statax,rt)
         endif        
 c Nudge only half-cent ties to avoid changing the federal trial.
-        if(roundsc) then
+        if(nodiv) then
            half=(aint(statax*100d0)+.5d0)/100d0
            if(abs(statax-half).le.rndup(statax)-statax)
      &      statax=rndup(statax)

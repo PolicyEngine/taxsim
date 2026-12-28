@@ -781,7 +781,8 @@ c on Schedule A. Option 79 leaves the federal year in d(101).
       if(d(101).ge.2018) then
 c Replace capped SALT with uncapped taxes or just property taxes.
          allowed=c(217)
-         if(disallow) then
+         if(disallow.or.(i49.eq.50.and.
+     &      d(101)+int(extnd(79)).lt.2018)) then
             allowed=0d0
             if(i49.ne.51) allowed=allowed+d(51)
             if(i49.ne.54) allowed=allowed+d(54)

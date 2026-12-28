@@ -845,17 +845,19 @@ c 1993 ch. 256 substitutes each spouse's modified Maryland AGI.
       if(law.ge.1984) agi = agi-xjobs(d,law)
 c 1985 is correct; not 1984:controller ask some to withhold until law           
 c          is passed on ssagi & whether or not taxable                          
-c capital gains stuff:discontinued in 1992                                      
-      if(law.ge.1987.and.law.le.1990.and.c(5).gt.0)                        
-     &  agi = agi-(.4*c(5))                                                
-      if(law.eq.1991.and.c(5).gt.0)then                                    
-        if(mst.eq.2) then                                                       
-           astep = min(.3*c(5),15000.0d0)                                  
-           bstep =max((fagi-c(5))-100000.,0.0d0)*.5                   
-        else                                                                    
-           astep = min(.3*c(5),7500.0d0)                                   
-           bstep = max((fagi-c(5))-50000.,0.0d0)*.5                   
-        endif                                                                   
+c Capital gains, 1987-91. Tax-General 10-207(i) subtracts a share of
+c the net capital gain of IRC 1222(11): long-term gain over a net
+c short-term loss. A short-term gain gets nothing.
+      gainlt=max(0d0,min(c(5),d(70)+d(18),d(70)+d(18)+d(68)))
+      if(in(law,1987,1990)) agi=agi-.4d0*gainlt
+      if(law.eq.1991.and.gainlt.gt.0d0) then
+        if(mst.eq.2) then
+           astep=min(.3d0*gainlt,15000d0)
+           bstep=max((fagi-gainlt)-100000d0,0d0)*.5d0
+        else
+           astep=min(.3d0*gainlt,7500d0)
+           bstep=max((fagi-gainlt)-50000d0,0d0)*.5d0
+        endif
         capded = max(astep-bstep,0.0d0)                                         
         agi = agi-capded                                                        
       endif                    
@@ -1103,7 +1105,7 @@ c Credits
       sub=d(22)+penexc+chexp+uided
 c Zero liability before credits. Keep refundable EIC below filing.
       if(law.lt.2017) then
-         if(in(law,1987,1990)) sub=sub+.4d0*max(c(5),0d0)
+         if(in(law,1987,1990)) sub=sub+.4d0*gainlt
          if(.not.mdmustfile(d,c,law,sub+capded)) taxbc=0d0
       endif
       if(law.ge.2017) then

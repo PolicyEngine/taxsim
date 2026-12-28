@@ -61,6 +61,13 @@ IDENT = r"(?:0|[1-9][0-9]*|[0-9]*[A-Za-z-][0-9A-Za-z-]*)"
 SEMVER = re.compile(rf"({NUM})\.({NUM})\.({NUM})(?:-({IDENT}(?:\.{IDENT})*))?")
 DATE_MAJOR = 1000
 NOTES_LIMIT = 120_000
+CUT = "[\u2026]"
+# If first sentences don't fit either, cut entries no shorter than this.
+SHORTEST = 60
+# A full stop after one of these doesn't end a sentence.
+ABBREVIATIONS = {"Ann", "Laws", "Minn", "No", "Rev", "St", "Stat", "U", "S",
+                 "art", "c", "ch", "no", "p", "pp", "par", "s", "sec", "secs",
+                 "ss", "subd", "subds", "vs", "Stats", "Gen", "Pub", "L", "P"}
 # Characters a fragment can't hold: controls (tabs and line breaks among
 # them), invisible formatting, undecodable bytes, and line separators.
 ODD = ("Cc", "Cf", "Cs", "Zl", "Zp")
@@ -639,6 +646,69 @@ def table_end(names):
     return ["", f"moved-rows.csv lists {more} more case file{'' if more == 1 else 's'}."]
 
 
+def first_sentence(text):
+    """text up to its first full stop that ends a sentence, or all of it."""
+    for end in re.finditer(r"([\w%)`']+)\.(?= +[A-Z0-9`$(])", text):
+        if end.group(1) not in ABBREVIATIONS:
+            return text[:end.end()]
+    return text
+
+
+def utf16_units(text):
+    return len(text.encode("utf-16-le", "surrogatepass")) // 2
+
+
+def cut_at_word(text, width):
+    """text cut after a word to at most width UTF-16 units, outside code and
+    links, or all of it if no word ends there."""
+    head = text
+    while (utf16_units(head) > width or head.count("`") % 2
+           or any(head.count(a) != head.count(b) for a, b in ("[]", "()"))):
+        head, space, _ = head.rpartition(" ")
+        if not space:
+            return text
+    return head.rstrip(" ,;:")
+
+
+def fit(items, room):
+    """The items' texts, the longest cut to their first sentences until they
+    take up at most room UTF-16 units. If that isn't enough, the longest are
+    cut further, all to one width. Breaking changes stay whole."""
+    texts = [item["text"] for item in items]
+    size = sum(map(utf16_units, texts))
+    for i in sorted(range(len(items)), key=lambda i: -utf16_units(texts[i])):
+        if size <= room:
+            break
+        if items[i]["type"] == "breaking":
+            continue
+        short = f"{first_sentence(texts[i])} {CUT}"
+        saved = utf16_units(texts[i]) - utf16_units(short)
+        if saved > 0:
+            texts[i], size = short, size - saved
+    if size <= room:
+        return texts
+
+    def narrowed(width):
+        cut = []
+        for item, text in zip(items, texts):
+            if item["type"] != "breaking" and utf16_units(text) > width:
+                whole = text.removesuffix(f" {CUT}")
+                short = f"{cut_at_word(whole, width - len(CUT) - 1)} {CUT}"
+                text = min(text, short, key=utf16_units)
+            cut.append(text)
+        return cut
+
+    # The widest that fits, by halving; at SHORTEST the job fails if it doesn't.
+    low, high = SHORTEST, max(map(utf16_units, texts))
+    while high - low > 1:
+        width = (low + high) // 2
+        if sum(map(utf16_units, narrowed(width))) <= room:
+            low = width
+        else:
+            high = width
+    return narrowed(low)
+
+
 def write_notes(info, moves, checksums, out):
     out.mkdir(parents=True, exist_ok=True)
     version, commit = info["next_version"], info["commit"]
@@ -653,11 +723,7 @@ def write_notes(info, moves, checksums, out):
     else:
         lines = [f"Not a release. If we tag commit {commit}, it becomes "
                  f"version {version}.{stamp}"]
-    for kind in TYPES:
-        items = [f for f in info["fragments"] if f["type"] == kind]
-        if items:
-            lines += ["", f"## {HEADINGS[kind]}", ""]
-            lines += [f"- {item['text']}" for item in items]
+    entries = len(lines)
     compare = info["compared_with"]
     files, totals = count_moves(moves)
     lines += ["", "## Results that moved", ""]
@@ -685,10 +751,30 @@ def write_notes(info, moves, checksums, out):
         lines += [f"| {cell(name)} | {change} |"
                   for name, change, *_ in checksums[:TABLE_ROWS]]
         lines += table_end(checksums)
-    text = shown("\n".join(lines) + "\n")
+
+    def notes(texts):
+        listed = []
+        if any(text != item["text"] for text, item in zip(texts, info["fragments"])):
+            listed += ["", f"An entry that ends in {CUT} gives only its first "
+                       "sentence, or the start of it. changelog.d at this commit holds the whole text."]
+        for kind in TYPES:
+            of_kind = [text for text, item in zip(texts, info["fragments"])
+                       if item["type"] == kind]
+            if of_kind:
+                listed += ["", f"## {HEADINGS[kind]}", ""]
+                listed += [f"- {text}" for text in of_kind]
+        return shown("\n".join(lines[:entries] + listed + lines[entries:]) + "\n")
+
     # GitHub keeps 125,000 UTF-16 units of a Release's text; leave room
-    # for the checksums CI adds.
-    size = len(text.encode("utf-16-le", "surrogatepass")) // 2
+    # for the checksums CI adds. If the entries don't fit, shorten some.
+    texts = [item["text"] for item in info["fragments"]]
+    text = notes(texts)
+    over = utf16_units(text) - NOTES_LIMIT
+    if over > 0:
+        # 200 units leave room for the line that explains the cuts.
+        text = notes(fit(info["fragments"],
+                         sum(map(utf16_units, texts)) - over - 200))
+    size = utf16_units(text)
     if size > NOTES_LIMIT:
         raise VersionError(
             f"The Release notes run to {size:,} characters, over the "

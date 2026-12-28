@@ -848,7 +848,10 @@ c          is passed on ssagi & whether or not taxable
 c Capital gains, 1987-91. Tax-General 10-207(i) subtracts a share of
 c the net capital gain of IRC 1222(11): long-term gain over a net
 c short-term loss. A short-term gain gets nothing.
-      gainlt=max(0d0,min(c(5),d(70)+d(18),d(70)+d(18)+d(68)))
+c Option 49 can leave either gain out of federal income.
+      gainl=merge(0d0,d(70),int(extnd(49)).eq.70)
+      gains=merge(0d0,d(68),int(extnd(49)).eq.68)
+      gainlt=max(0d0,min(c(5),gainl,gainl+gains))
       if(in(law,1987,1990)) agi=agi-.4d0*gainlt
       if(law.eq.1991.and.gainlt.gt.0d0) then
         if(mst.eq.2) then
@@ -870,9 +873,9 @@ c https://mgaleg.maryland.gov/2019RS/Statute_Web/gtg/gtg.pdf#page=222
         stded = min(txpded*500.,.1*max(0.0d0,agi))                              
       else if(law.ge.1979.and.law.le.1986) then                                 
         stded = min(txpded*1500.,.13*max(0.0d0,agi))                            
-c 1989 Ch. 9 sections 2 and 8 raised the minimum to $1,500.
-c Keep the old age and blindness calculation for other 1989 filers.
-      else if(law.le.1988.or.(law.eq.1989.and.d(105).eq.0d0)) then
+c 1989 Ch. 9, sections 2 and 8: from 1989 the minimum is $1,500, and
+c an exemption of $1,000 replaces the $800 for age or blindness.
+      else if(law.le.1988) then
         stded = twn(.15*agi,txpded*1000.d0,txpded*2000.d0)                      
         stded = stded+(d(9)+d(10))*800.                                   
       else if(law.le.2017) then
@@ -945,8 +948,10 @@ c Exemptions amount
       nexmp=int(d(7)+d(8))
       blage = (d(9)+d(10))*1000                                         
       i=ixmp(mst)
-      if(law.le.1989) then 
-         exemp = c(68)*xmp(law)                                
+      if(law.le.1988) then
+         exemp = c(68)*xmp(law)
+      elseif(law.eq.1989) then
+         exemp = c(68)*xmp(law)+blage
       elseif(law.ge.1990.and.law.le.2007) then                                                       
         exemp = blage+nexmp*xmp(law)                               
       elseif(law.ge.2008.and.law.le.2011) then 

@@ -1,0 +1,1 @@
+Pennsylvania from 2023: joint filers could pay too little when one spouse’s business loss offset the other’s profit. Filers could pay too much when their own business and S corporation results had opposite signs. TAXSIM now nets profits by owner and splits joint S corporation income equally.

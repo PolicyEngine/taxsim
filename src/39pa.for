@@ -41,8 +41,29 @@ c AGI
 c no capital losses allowed                                                     
 c PA allows a full pension income exclusion                                     
        d17 = d(17)+d(211)+d(214)+d(212)+d(215)                   
-       agi=d(11)+d(12)+d(14)+max(0.d0,d17)+max(0.d0,d(18))+         
-     & max(0.d0,d(19))+max(0.d0,c(5))+max(0d0,c(8))+                        
+       proper=c(8)
+c PA-40 line 4, 61 Pa. Code 121.15(d). Net by owner first.
+       if(law.ge.2023) then
+c Federal Schedule E includes scorp from 1987 unless replaced
+c by option 86. Option 49 can omit scorp from Schedule E.
+          scorp=0d0
+          if(int(extnd(49)).ne.213.and.
+     &       (d(101).lt.1987d0.or.extnd(86).le.0d0)) then
+             scorp=d(213)
+             if(d(101).ge.1987d0) proper=proper-scorp
+          endif
+c The input gives no owner for scorp. Split it equally on
+c joint returns. d(216) is the spouse's part of d(17).
+          if(mst.eq.2) then
+             prim=d(17)-d(216)+d(211)+d(212)+scorp/2
+             spou=d(216)+d(214)+d(215)+scorp/2
+             d17=max(0d0,prim)+max(0d0,spou)
+          else
+             d17=d17+scorp
+          endif
+       endif
+       agi=d(11)+d(12)+d(14)+max(0.d0,d17)+max(0.d0,d(18))+
+     & max(0.d0,d(19))+max(0.d0,c(5))+max(0d0,proper)+
      & max(0.d0,d(21))+max(0.d0,d(24))
        pension=d(20)+d(72)
 
@@ -142,7 +163,7 @@ c Dividends exclude the artificial mill in taxsim.for.
             spinc=parnd(comp)+parnd(d(12)-divmill)+parnd(d(14))
      &           +parnd(max(0d0,d17))+parnd(max(0d0,d(18)))
      &           +parnd(max(0d0,d(19)))+parnd(max(0d0,c(5)))
-     &           +parnd(max(0d0,c(8)))+parnd(max(0d0,d(21)))
+     &           +parnd(max(0d0,proper))+parnd(max(0d0,d(21)))
      &           +parnd(max(0d0,d(24)))
             eligy=max(0d0,spinc)+parnd(d(23))+parnd(spextra)
          else

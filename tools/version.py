@@ -21,8 +21,10 @@ The last release is the highest vX.Y.Z tag reachable from HEAD, other
 than a tag on HEAD itself. Pre-release tags and the date tags from
 before versioning (v2026.12.08) don't count. Each changelog fragment
 added since that release raises the version: breaking raises the major,
-added the minor, fixed the patch. With no release yet, the next version
-is 1.0.0. We release from one line: each release's history holds the
+added the minor, fixed the patch. Versions count from Dan's program of
+June 9, 2009 as 1.0.0, which makes the one of December 3, 2026 74.0.1
+(doc/PAST-VERSIONS.md). Until a later release, the next version follows
+74.0.1. We release from one line: each release's history holds the
 releases before it, and a commit whose history holds a release that the
 last release doesn't fails. Every fragment a release holds must still be
 at HEAD at the same path with the same text, and counts as released.
@@ -60,6 +62,8 @@ NUM = r"(?:0|[1-9][0-9]*)"
 IDENT = r"(?:0|[1-9][0-9]*|[0-9]*[A-Za-z-][0-9A-Za-z-]*)"
 SEMVER = re.compile(rf"({NUM})\.({NUM})\.({NUM})(?:-({IDENT}(?:\.{IDENT})*))?")
 DATE_MAJOR = 1000
+# Dan's version of December 3, 2026, the date of the source main began from.
+IMPORTED = 74, 0, 1
 NOTES_LIMIT = 120_000
 CUT = "[\u2026]"
 # A cut after a word leaves at least this many characters, CUT included.
@@ -243,8 +247,6 @@ def one_line(tags):
 
 
 def next_version(base_version, fragments):
-    if base_version is None:
-        return 1, 0, 0
     types = {fragment["type"] for fragment in fragments}
     major, minor, patch = base_version
     if "breaking" in types:
@@ -543,7 +545,9 @@ def compute():
     tags = tags_before_head()
     one_line(tags)
     release = last_release(tags)
-    base_version, base_tag = release if release else (None, None)
+    base_version, base_tag = release if release else (IMPORTED, None)
+    # A tag on a version from before main began isn't where main stands.
+    base_version = max(base_version, IMPORTED)
     head_blobs = head_fragments()
     released = released_fragments(tags, head_blobs)
     fragments = [read_fragment(path, head_blobs[path][0])
@@ -726,8 +730,9 @@ def write_notes(info, moves, checksums, out):
     if info["release"]:
         lines = [f"TAXSIM {info['release']} is commit {commit}.{stamp}"]
     elif version is None:
+        since = info["last_release"] or format_version(IMPORTED)
         lines = [f"tools/version.py found no changelog fragment added since "
-                 f"{info['last_release']}, so it gives no next version."]
+                 f"{since}, so it gives no next version."]
     else:
         lines = [f"Not a release. If we tag commit {commit}, it becomes "
                  f"version {version}.{stamp}"]

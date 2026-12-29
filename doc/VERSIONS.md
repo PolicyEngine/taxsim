@@ -1,23 +1,60 @@
 # Versions and releases
 
 TAXSIM's versions follow [semantic versioning](https://github.com/semver/semver/blob/f99d5485190a47c0863949e7da810a5553e0ed4d/semver.md)
-on the CSV interface, starting at 1.0.0
-([#257](https://github.com/PolicyEngine/taxsim/issues/257)).
+on the CSV interface: the file of returns people send and the results file they
+get back ([#257](https://github.com/PolicyEngine/taxsim/issues/257)).
+
+We count from Daniel Feenberg's program of June 9, 2009 as 1.0.0. By the rules
+below, the version of December 3, 2026 is 74.0.1, and
+[Version numbers of past TAXSIM programs](PAST-VERSIONS.md) lists every version
+in between. Main began from another program of December 3 that takes the same
+inputs and options and gives the same results columns, so its versions follow
+74.0.1. Main has breaking changes since then, so its first release will be
+75.0.0. The date tags, `v2026.12.06` and `v2026.12.08`, have no version number.
+
+## What raises each number
 
 | Part | We raise it when we |
 |---|---|
-| Major | remove or redefine a column or an option |
+| Major | remove or redefine a column or an option, refuse an input that gave results, or change the layout of the results file |
 | Minor | add an optional column, option, year or state |
 | Patch | correct a calculation |
 
-The date tags, `v2026.12.06` and `v2026.12.08`, predate versioning.
+A version raises only the highest part that any of its changes calls for.
+
+These count as major:
+
+- TAXSIM stops on a value it used to accept, even if only some states or years
+  refuse it, or if the value was probably a mistake.
+- An option goes away, gets a new number, or has no effect in some states or
+  years where it had one.
+- A filing status code or a number of dependents puts the same people in a
+  different filing status or age group.
+- A results column is renamed or moved, or fixed-width results change width.
+- We undo any of these.
+
+These don't:
+
+- A results column adds up different amounts for some states or years, or one
+  credit's age limit changes. These are calculations, so they raise the patch.
+- An option reaches the same result by another calculation, or Congress enacts
+  the law it simulated, so everyone gets that result.
+- Option 30, the comparison with TaxAct, changes what it calculates. Turning it
+  on in another way, or having it override another option, is major.
+- We add or remove something the code shows to be an accident, such as a
+  debugging line or a stray comma.
+- The build stamp changes its text, its format or its place at the end of the
+  results.
+- An option value that the instructions never gave changes its effect.
+- Only the detailed printout, a message or the expiry date changes.
 
 ## How the next version is worked out
 
 Each change adds a [changelog fragment](../changelog.d/README.md) that says
 which part it raises. `tools/version.py` reads the fragments added since
 the last release and gives the next version; with none added, it gives
-none. The last release is the highest `vX.Y.Z` tag on an earlier commit in
+none. Until there's a release after 74.0.1, it counts every fragment and starts
+from 74.0.1. The last release is the highest `vX.Y.Z` tag on an earlier commit in
 the history. A tag on the commit itself doesn't count, so a commit just
 tagged still gives that tag's version. A release's fragments stay as they
 were.
@@ -83,8 +120,8 @@ such names can read alike there; `moved-rows.csv` keeps the exact names.
 ## Making a release
 
 1. Read the next version in the latest `version` run on main.
-2. Tag that commit with a lower-case `v` and the version, such as `v1.0.0`,
-   or a lower-case pre-release of it, such as `v1.0.0-rc.1`. Use at most 32
+2. Tag that commit with a lower-case `v` and the version, such as `v75.0.0`,
+   or a lower-case pre-release of it, such as `v75.0.0-rc.1`. Use at most 32
    characters after the `v`.
 3. After the run finishes, check the Releases page.
 4. Unless the tag is a pre-release, update the branch of each open pull request

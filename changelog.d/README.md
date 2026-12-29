@@ -10,9 +10,12 @@ echo "New York: 2026 tax rates." > changelog.d/fix-ny-2026-rates.fixed.md
 
 | Type | When we | Version change |
 |---|---|---|
-| `breaking` | remove an input or output column or an option, or change what one means | major |
+| `breaking` | remove an input or output column or an option, change what one means, refuse an input that gave results, or change the layout of the results | major |
 | `added` | add an optional input column, option, year or state, and old input files still run | minor |
 | `fixed` | correct a calculation | patch |
+
+[What raises each number](../doc/VERSIONS.md#what-raises-each-number) settles the
+closer cases.
 
 For `<name>`, use your branch name, with `-` in place of `/` and of any
 character other than an ASCII letter, a digit, `.`, `_` or `-`. Start it

@@ -831,7 +831,7 @@ c      endif
          if(int(extnd(49)).eq.20) retinc=d(72)
          if(int(extnd(49)).eq.72) retinc=d(20)
       endif
-      call penalloc(d,retinc,59,pent,pens)
+      call penalloc(d,retinc,merge(65,59,law.ge.1993),pent,pens)
       call penalloc(d, d(91),65,ssit,ssis)
 c Form 502 Worksheet 13A uses each spouse's own benefits.
 c A downward pension rate step can take either share below zero.
@@ -1468,14 +1468,14 @@ c Taxable refunds
       chexp=mdcare(c(204),numlt(13,d),law,sep)
       agi=max(0.d0,agi-chexp)
 
-c Pension exclusion - unsure about age limit
+c Worksheet 13A assigns pensions and benefits at age 65.
       retinc=d(20)+d(72)
       if(mst.eq.2) then
          if(int(extnd(49)).eq.20) retinc=d(72)
          if(int(extnd(49)).eq.72) retinc=d(20)
       endif
       call penalloc(d,retinc,65,pent,pens)
-      call penalloc(d, d(91),55,ssit,ssis)
+      call penalloc(d, d(91),65,ssit,ssis)
       subt=twn(pex(law)-ssit,0d0,max(0d0,pent))
       subs=twn(pex(law)-ssis,0d0,max(0d0,pens))
       if(d(205).lt.65) subt=0

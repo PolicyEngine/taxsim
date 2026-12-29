@@ -316,7 +316,7 @@ c Credits
 c credit for child education                                                    
       edcr=0.                                                                   
       if(((law.ge.1979.and.law.le.1985).or.                                     
-     &    (law.ge.1996.and.law.le.1999)).and.d(8).ge.1) then                 
+     &    (law.ge.1996.and.law.le.1999)).and.d(8).ge.1.and.own) then
        edcr=25*d(8)                                                          
       endif                                                                     
 c R.S. 47:297(D), 2006-14, school for at least part of the year.

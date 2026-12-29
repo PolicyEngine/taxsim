@@ -1,6 +1,12 @@
       subroutine uttax(d,c,statax,law)
       implicit double precision(a-h,o-z)
       dimension d(255),c(255)
+      common /psubr/ dummy(13),extnd(0:100)
+c statax passes a private copy. Keep omitted retirement income
+c and expenses out of Utah's own deduction worksheets.
+      i49=int(extnd(49))
+      if(law.le.2007.and.any(i49.eq.[12,14,20,50,51,56,58,66,72]))
+     &   d(i49)=0d0
       if(law.le.2020) then
          call uttax77(d,c,statax,law)
       else  

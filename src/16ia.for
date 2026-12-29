@@ -797,12 +797,13 @@ c law taxed a share of the couple's total.
       dimension d(255),c(255),v(255)
       logical in
       common /psubr/ dummy(13),extnd(0:100)
-      if(in(law,2018,2022)) then
+      i49=int(extnd(49))
+      if(in(law,2018,2022).or.(law.lt.2018.and.
+     &   any(i49.eq.[20,50,51,58,72]))) then
 c nlaw restores the input that option 49 left out of the federal
 c return. Leave it out of Iowa's too. The wages and the spouse's
 c business income also have slots of their own.
          v=d
-         i49=int(extnd(49))
          if(in(i49,11,100).or.in(i49,211,224)) v(i49)=0d0
          if(i49.eq.11) v(85:86)=0d0
          if(i49.eq.17) v(216)=0d0
@@ -826,6 +827,7 @@ c with the spouse who earned it for separate schedules.
       dimension altrate(2023:last)
       dimension xmp(2,2023:last)
       logical isold1,isold2
+      common /psubr/ dummy(13),extnd(0:100)
       common/xcom/t(55)
       common/mrhc/mrh
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
@@ -870,6 +872,9 @@ c Step 4 Iowa Taxable Income
 c IA allows a fraction of the qbid
       agi=agi
       pensions=d(20)+d(72)
+c Option 49 already left the selected pension out of c(29).
+      if(int(extnd(49)).eq.20) pensions=d(72)
+      if(int(extnd(49)).eq.72) pensions=d(20)
       pended=0d0
       if(law.ge.2023) then
          if(t(5).ge.55.or.t(6).ge.55.or.int(d(9)).eq.1) then

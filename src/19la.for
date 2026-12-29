@@ -151,11 +151,14 @@ c Keep the single amounts for status 5 without a dependent.
 
 C Retirement Income Exemption for taxpayers over 65
       pension=d(20)+d(72)
+c Exempt only pension income still in federal AGI.
+      if(int(extnd(49)).eq.20) pension=d(72)
+      if(int(extnd(49)).eq.72) pension=d(20)
       pent=0
       pens=0
       if(law.ge.1981.and.d(9).gt.0) then
          if(d(7).eq.1.and.d(9).eq.1) then
-            pent=twn(d(20)+d(72),0d0,retmaxa(law))
+            pent=twn(pension,0d0,retmaxa(law))
          else
             call penalloc(d,pension,55,penta,pensa)
             if(d(205).ge.65) pent=twn(penta,0d0,retmaxa(law))

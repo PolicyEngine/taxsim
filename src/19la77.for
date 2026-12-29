@@ -144,7 +144,7 @@ c Taxable social security benefits
       ssi = 0                                                                   
       if(law.ge.1985) ssi = c(79)                                          
 c Option 49 restores the omitted pension after federal tax.
-      if(law.ge.2003) then
+      if(law.ge.1981) then
          if(int(extnd(49)).eq.20) penexc=twn(d(72),0d0,6000*d(9))
          if(int(extnd(49)).eq.72) penexc=twn(d(20),0d0,6000*d(9))
       endif

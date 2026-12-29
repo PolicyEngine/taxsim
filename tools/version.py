@@ -62,6 +62,11 @@ SEMVER = re.compile(rf"({NUM})\.({NUM})\.({NUM})(?:-({IDENT}(?:\.{IDENT})*))?")
 DATE_MAJOR = 1000
 NOTES_LIMIT = 120_000
 CUT = "[\u2026]"
+# A cut after a word leaves at least this many characters, CUT included.
+SHORTEST = 60
+# Markdown is written with ASCII punctuation. These are all the marks that
+# plain prose doesn't use, and a dollar sign that doesn't begin an amount.
+MARK = re.compile(r"[#*<>@\[\\\]^_`{|}~]|\$(?!\d)")
 # A full stop after one of these doesn't end a sentence.
 ABBREVIATIONS = {"Ann", "Laws", "Minn", "No", "Rev", "St", "Stat", "U", "S",
                  "art", "c", "ch", "no", "p", "pp", "par", "s", "sec", "secs",
@@ -647,7 +652,8 @@ def table_end(names):
 def first_sentence(text):
     """text up to its first full stop that ends a sentence, or all of it."""
     for end in re.finditer(r"([\w%)`']+)\.(?= +[A-Z0-9`$(])", text):
-        if end.group(1) not in ABBREVIATIONS:
+        if (end.group(1) not in ABBREVIATIONS
+                and not text.endswith("D.C.", 0, end.end())):
             return text[:end.end()]
     return text
 
@@ -671,6 +677,44 @@ def fit(items, room):
         if saved > 0:
             texts[i], size = short, size - saved
     return texts
+
+
+def word_cuts(text):
+    """text cut after each word of its plain start, the shortest first,
+    without the cuts that leave fewer than SHORTEST characters. The plain
+    start ends at the first mark, so no cut is inside Markdown."""
+    whole = text.removesuffix(f" {CUT}")
+    mark = MARK.search(whole)
+    plain = whole[:mark.start()] if mark else whole
+    cuts = [f"{plain[:i].rstrip(' ,;:')} {CUT}"
+            for i, char in enumerate(plain) if char == " "]
+    return [cut for cut in cuts
+            if SHORTEST <= utf16_units(cut) < utf16_units(text)]
+
+
+def fit_words(items, texts, room):
+    """texts, the longest cut after a word, all to the widest width at which
+    they take up at most room UTF-16 units, or to the narrowest if none is.
+    An entry with no word cut that narrow gets its shortest one. Breaking
+    changes stay whole."""
+    choices = [[(utf16_units(t), t) for t in
+                ([] if item["type"] == "breaking" else word_cuts(text)) + [text]]
+               for item, text in zip(items, texts)]
+
+    def at(width):
+        return [max((c for c in choice if c[0] <= width), default=choice[0],
+                    key=lambda c: c[0]) for choice in choices]
+
+    # No choice gets shorter as the width grows, so halving finds the widest.
+    low = SHORTEST
+    high = max((choice[-1][0] for choice in choices), default=0) + 1
+    while high - low > 1:
+        width = (low + high) // 2
+        if sum(size for size, _ in at(width)) <= room:
+            low = width
+        else:
+            high = width
+    return [text for _, text in at(low)]
 
 
 def write_notes(info, moves, checksums, out):
@@ -716,11 +760,11 @@ def write_notes(info, moves, checksums, out):
                   for name, change, *_ in checksums[:TABLE_ROWS]]
         lines += table_end(checksums)
 
-    def notes(texts):
+    def notes(texts, cut=""):
         listed = []
-        if any(text != item["text"] for text, item in zip(texts, info["fragments"])):
-            listed += ["", f"An entry that ends in {CUT} gives only its first "
-                       "sentence. changelog.d at this commit holds the whole text."]
+        if cut:
+            listed += ["", f"An entry that ends in {CUT} gives only {cut}. "
+                       "changelog.d at this commit holds the whole text."]
         for kind in TYPES:
             of_kind = [text for text, item in zip(texts, info["fragments"])
                        if item["type"] == kind]
@@ -730,14 +774,22 @@ def write_notes(info, moves, checksums, out):
         return shown("\n".join(lines[:entries] + listed + lines[entries:]) + "\n")
 
     # GitHub keeps 125,000 UTF-16 units of a Release's text; leave room
-    # for the checksums CI adds. If the entries don't fit, shorten some.
-    texts = [item["text"] for item in info["fragments"]]
+    # for the checksums CI adds. If the entries don't fit, cut some to their
+    # first sentences. Cut further only if that isn't enough.
+    whole = texts = [item["text"] for item in info["fragments"]]
     text = notes(texts)
     over = utf16_units(text) - NOTES_LIMIT
     if over > 0:
         # 200 units leave room for the line that explains the cuts.
-        text = notes(fit(info["fragments"],
-                         sum(map(utf16_units, texts)) - over - 200))
+        texts = fit(info["fragments"],
+                    sum(map(utf16_units, texts)) - over - 200)
+        text = notes(texts, "its first sentence" if texts != whole else "")
+    if utf16_units(text) > NOTES_LIMIT:
+        cut = "its first sentence, or the start of it"
+        over = utf16_units(notes(texts, cut)) - NOTES_LIMIT
+        texts = fit_words(info["fragments"], texts,
+                          sum(map(utf16_units, texts)) - over)
+        text = notes(texts, cut)
     size = utf16_units(text)
     if size > NOTES_LIMIT:
         raise VersionError(

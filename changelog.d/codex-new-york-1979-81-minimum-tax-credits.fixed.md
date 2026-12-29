@@ -1,0 +1,1 @@
+New York filers with long-term gains in 1979–81 could lose or gain the household credit near $25,000 because the minimum tax offset included fractions of a cent. Correcting the credit can lower state tax and raise federal tax when itemizing no longer pays, or the reverse.

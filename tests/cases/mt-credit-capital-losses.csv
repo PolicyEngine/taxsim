@@ -1,0 +1,10 @@
+taxsimid,year,state,mstat,page,pwages,psemp,stcg,ltcg,otherprop,proptax,idtl,opt1,opt1v
+# Montana elderly credit. "The gross household income cannot be reduced by any losses" (2022 Form 2 instructions, line 9),
+# so a capital loss doesn't offset the other capital gain.
+# 1-2: 25500 + 10000 + 10000 less half of self-employment tax, 706.48, is 44793.52. Less 12600 and times 5% is 1609.68.
+# 2100 - 1609.68 = 490.32, times 10% is 49.03 (v40 or siitax).
+1,2022,27,1,70,25500,10000,-10000,10000,0,2100,2,88,1
+2,2022,27,1,70,25500,10000,10000,-10000,0,2100,2,88,1
+# 3-4: 30000 + 16000 is over 45000: no credit.
+3,2022,27,1,70,30000,0,-16000,16000,-15000,1800,2,88,1
+4,2025,27,1,70,30000,0,-16000,16000,-15000,1800,2,88,1

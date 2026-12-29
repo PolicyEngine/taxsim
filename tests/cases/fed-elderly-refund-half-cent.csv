@@ -1,0 +1,5 @@
+taxsimid,year,state,mstat,page,pwages,mortgage,idtl
+# 2020: 147.90 less Schedule R of 147.825 less two rebates of 1200 and 600 is -1799.925, a refund of 1799.93.
+# Row 2: 107.30 - 107.025 - 1800 = -1799.725, a refund of 1799.73.
+1,2020,0,1,67,15529,0,2
+2,2020,0,1,67,16073,15000,2

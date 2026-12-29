@@ -1,0 +1,9 @@
+taxsimid,year,state,mstat,page,sage,depx,pwages,mortgage,charcash,proptax,charprop,mtr,idtl,opt1,opt1v
+# The return itemizes on its federal return, and the step ends that. Then Maine's standard deduction applies.
+# 1-2: 3600 - 1000 - 2500 = 100: 1.00. After the step 3600 - 1000 - 1700 = 900: 9.00, so the rate is 8 / -50 = -16.00.
+1,1986,20,1,35,0,0,3600,2400,100,0,0,56,2,52,-50
+2,1986,20,1,35,0,0,3600,2400,100,0,0,58,2,52,-50
+3,1985,20,1,35,0,0,3440,2300,100,0,0,56,2,52,-20
+# 4: the standard deduction before and after: 0. 5: after the step state tax lifts the deductions over the limit.
+4,1986,20,1,35,0,0,3660,2400,100,0,0,56,2,52,-50
+5,1986,20,2,65,64,2,9070.01,434.45,0,514.57,3669.02,62,2,52,1

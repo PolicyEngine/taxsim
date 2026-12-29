@@ -1,0 +1,1 @@
+Massachusetts 1999-2025: exemptions that wages, pensions and business income leave unused come off dividends and short-term gains together, and what is left counts as dividends first, as on Schedule B. TAXSIM took them off the dividends first, so people with little other income, dividends and short-term gains paid too much, a single filer under 65 up to $308.

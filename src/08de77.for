@@ -354,7 +354,11 @@ c previous choice. Without positive income there is no split.
             basew=max(0.d0,agis-deducw-.5d0*exemp+exgap)
             yh=baseh
             yw=basew
-            if(form) then
+            if(form.and.law.ge.2023) then
+c PIT-RES lines 12 and 13 round separately before subtraction.
+               yh=max(0d0,wdollar(agih,d)-wdollar(deduch,d))
+               yw=max(0d0,wdollar(agiw,d)-wdollar(deducw,d))
+            else if(form) then
                yh=wdollar(max(0d0,baseh-.5d0*off),d)
                yw=wdollar(max(0d0,basew-.5d0*off),d)
             endif

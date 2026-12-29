@@ -216,8 +216,9 @@ c previous choice. Without positive income there is no split.
             yh=baseh
             yw=basew
             if(form) then
-               yh=wdollar(max(0d0,baseh-.5d0*off),d)
-               yw=wdollar(max(0d0,basew-.5d0*off),d)
+c PIT-RES lines 12 and 13 round separately before subtraction.
+               yh=max(0d0,wdollar(agih,d)-wdollar(dh,d))
+               yw=max(0d0,wdollar(agiw,d)-wdollar(dw,d))
             endif
             call delook(d,law,form,yh,dueh,rth)
             call delook(d,law,form,yw,duew,rtw)

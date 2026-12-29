@@ -146,7 +146,9 @@ c phout is unused
      &       718800.d0,   733700.d0,   745200.d0,   752800.d0,
      &       776100.d0,   831150.d0,   87603.d0 /                               
 c      data amtage /16*14,2*18,14*24/                                           
-      data amtage /16*14,2*18,10*24,7*0/                                        
+c Section 59(j) follows section 1(g). At 18-23 we lack support
+c and student details, so do not assume the child test is met.
+      data amtage /16*14,12*18,7*0/
       data uithrs /22*0.d0,2400.d0,10*0.d0,10200.d0,4*0.d0/                     
 c Public Law 116-94, Div O, section 501, suspended the special exemption limit  
 c that would have applied in 2019 (and retroactively in 2018) to certain children

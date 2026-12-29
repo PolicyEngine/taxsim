@@ -1,0 +1,11 @@
+taxsimid,year,state,mstat,page,pwages,proptax,stcg,ltcg,idtl,opt1,opt1v
+# Form 6251 starts with AGI and allows no property tax deduction.
+# 1983 single. Deduct at most 3000. 20% of (97000 - 30000) = 13400.
+1,1983,44,1,45,100000,90000,-3001,0,2,0,0
+# 1985 joint. Half of 4000 reduces AGI. 20% of (98000 - 40000) = 11600.
+2,1985,44,2,45,100000,90000,0,-4000,2,88,1
+# Separate. Deduct 1500 at and above the cap. (98500 - 20000)/5 = 15700.
+3,1986,44,6,45,100000,90000,-1500,0,2,0,0
+4,1986,44,6,45,100000,90000,-1500.01,0,2,88,1
+# Net long-term loss of 6000 after the gain. Half gives 97000 and 13400.
+5,1984,44,1,45,100000,90000,1000,-7000,2,0,0

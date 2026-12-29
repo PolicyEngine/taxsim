@@ -1,1 +1,0 @@
-Mississippi taxpayers who omitted wages with option 49 could pay too little in 1977–78 because TAXSIM deducted gifts they never made. For state years before 2007, unemployment pay stays at the federal taxable amount.

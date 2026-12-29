@@ -82,6 +82,12 @@ c too. Rates use the exact tax.
          sout=sign(rndup(abs(sold)),sold)
       endif
       lawyr = int(data(101))
+c Iowa reportable benefits can leave half a cent of tax.
+c Restore ties for display only, after computing marginal rates.
+      if(data(6).eq.16.and.in(lawyr+int(extnd(79)),2005,2017)
+     &   .and.data(91).gt.0d0.and.data(105).eq.0d0.and.
+     &   data(2).ne.6d0.and.int(extnd(49)).ne.91)
+     &   sout=sign(rndup(abs(sold)),sold)
 c taxsim restores household income after the Montana calculation.
       if(data(6).eq.27.and.lawyr+int(extnd(79)).ge.2024
      &   .and..not.ispuf) then

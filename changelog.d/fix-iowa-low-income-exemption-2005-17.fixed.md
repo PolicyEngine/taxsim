@@ -1,0 +1,1 @@
+Iowa 2005–17: Lower tax for single filers just above the income limit and protect older households from regular and minimum tax at higher limits from 2007. Counting reportable Social Security and 2009 unemployment pay can raise tax. Honor excluded benefits and property tax under option 49.

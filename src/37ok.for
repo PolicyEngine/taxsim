@@ -681,18 +681,17 @@ c dollars against cancellation, including in the balance.
       end
 
       subroutine oktax(inputs,c,statax,law)
-      double precision inputs(255)
       implicit double precision(a-h,o-z)
-      double precision d(255),c(255),lines(10),mill
+      double precision inputs(255),d(255),c(255),lines(10),mill
       logical isexe,agevars,depvars,ispuf
       common/comexe/isexe,agevars,depvars,ispuf
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
-c Form 538-H counts only positive rental and business income.
 c Omit a pension locally before either year computes its exclusion.
       d=inputs
       i49=int(extnd(49))
       if(i49.eq.20.or.i49.eq.72) d(i49)=0d0
+c Form 538-H counts only positive rental and business income.
 c hhincome floors the business total, so restore only losses
 c that offset profits within that group. One spouse's
 c self-employment loss can't offset the other's profit.
@@ -887,7 +886,11 @@ c including the age test for filers without an EIC child.
      &                .false.,.true.,flate,.true.)
 c Schedule 511-G limits the credit to Oklahoma's share of AGI.
          share=0d0
-         if(c(2).gt.0d0) share=max(0d0,min(1d0,agi/c(2)))
+c Remove the same dividend marker before rounding either income.
+         okbase=agi-(c(2)-base)
+         okagi=wcent(okbase,d)
+         if(int(extnd(88)).gt.0) okagi=wdollar(okbase,d)
+         if(fagi.gt.0d0) share=max(0d0,min(1d0,okagi/fagi))
          earncr=.05d0*earncr*share
       endif
 

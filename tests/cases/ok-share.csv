@@ -1,0 +1,21 @@
+taxsimid,year,state,mstat,page,depx,age1,pwages,pensions,opt1,opt1v,idtl,otherprop,gssi
+# 5% of (3584 - .1598 x (22000 - 19330)) x 12/22 = 86.11.
+# The child credit covers 1.63 of tax. Sales relief adds 80 to the refund.
+1,2024,37,1,64,1,8,12000,10000,0,0,2,0,0
+# Both taxable incomes are 94000 - 6350 - 1000 = 86650.
+# 2024 tax = 153.50 + .0475 x (86650 - 7200) = 3927.38.
+2,2024,37,3,70,0,0,94000,6000,49,20,2,0,0
+3,2024,37,3,70,0,0,94000,0,0,0,2,0,0
+# 2021 tax = 171.50 + .05 x (86650 - 7200) = 4144.
+4,2021,37,3,70,0,0,94000,6000,49,20,2,0,0
+5,2021,37,3,70,0,0,94000,0,0,0,2,0,0
+# Loss cancels wages. No Oklahoma income leaves only 80 sales relief.
+6,2022,37,1,64,1,8,12000,10000,0,0,2,-12000,0
+# Full share with no exclusion: .05 x 3584 + 80 = 259.20 refund.
+7,2023,37,1,64,1,8,12000,0,0,0,2,0,0
+# Social Security adds 3500 federally. .05 x 3584 x 12000/15500 = 138.74.
+8,2025,37,1,64,1,8,12000,0,0,0,2,0,40000
+# Table credit 3153 x .05 x 12/22 = 85.99, plus 80 sales relief.
+9,2024,37,1,64,1,8,12000,10000,88,1,2,0,0
+# Omitting slot 72 leaves the taxable pension in slot 20. Same as row 1.
+10,2024,37,1,64,1,8,12000,10000,49,72,2,0,0

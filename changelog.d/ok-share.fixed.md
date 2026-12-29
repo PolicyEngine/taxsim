@@ -1,0 +1,1 @@
+Oklahoma: In 2022–25, filers whose Oklahoma income was below federal income could receive too much earned income credit. TAXSIM now scales the credit by the Oklahoma share. From 1977, option 49 could subtract an omitted pension again, understating taxable income and tax. Oklahoma now excludes only pensions still in income.

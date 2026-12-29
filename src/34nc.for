@@ -216,14 +216,14 @@ c Former G.S. 105-147(5) allows all interest on taxable assets.
 c  calculate proportion of income for husbands and wives first                  
 c  with the figures given for certain credits; if there is no                   
 c  information in these, assign arbitrary fraction.                             
-         yh = min(agi,max(d(85),d(86)) + (agi-d(11))/2.)               
+c Exclude both shares before a loss caps the higher income.
+         if(law.eq.1980.or.law.eq.1981) agi=ag
+         yh = min(agi,max(d(85),d(86)) + (agi-d(11))/2.)
          yw = agi - yh                                                          
 c  interest exclusion                                                           
-          if(law.ge.1980.and.law.le.1982) then                                  
+          if(law.eq.1982) then
             yh=max(0.0d0,yh-savint)
             yw=max(0.0d0,yw-savint)
-c Report the same net income used for the gift limit.
-            if(law.le.1981) agi=ag
           endif                                                                 
 c  have to figure deductions and exemptions separately                          
           xh=.5*xitded                                                          

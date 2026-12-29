@@ -1,0 +1,1 @@
+D.C. charged itemizers too much before 2011 and taxed income over $30,000 at 9% instead of 9.3% in 2004. From 1987 through 2013, some households above the low income credit limit paid too little and some eligible households paid too much.

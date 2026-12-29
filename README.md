@@ -121,8 +121,10 @@ on the 2021 return, or 2 to omit it. Option 30 selects mode 1.
 
 From 1999 Massachusetts taxes interest from its own banks with wages and
 other interest with dividends. The input doesn't say which it is. TAXSIM
-taxes `intrec` as interest from a Massachusetts bank. The charitable
-deduction, in force again since 2023, doesn't reduce it.
+taxes `intrec` as interest from a Massachusetts bank. In 2001 gifts to charity
+could reduce that interest. Since the deduction for gifts returned in 2023,
+TAXSIM keeps it from reducing `intrec`, because the interest could come from
+another bank.
 
 For Idaho's [two 2022 rebates](https://legislature.idaho.gov/statutesrules/idstat/Title63/T63CH30/SECT63-3024B/),
 TAXSIM uses income tax before credits on the supplied return as an estimate

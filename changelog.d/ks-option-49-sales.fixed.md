@@ -1,0 +1,1 @@
+For Kansas itemizers under 2004–2014 law with a federal year before 2018, option 49 set to 50 left state tax out of federal deductions but Kansas still subtracted it. Kansas now allows the full eligible deduction, which can lower tax.

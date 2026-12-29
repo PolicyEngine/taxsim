@@ -232,6 +232,11 @@ c you must take the stded on your Kansas return(through 2020)
       xitded = 0.                                                               
       ag = max(0.0d0,agi)                                                       
       if(c(26).gt.0.and.law.le.2020) then                                  
+c K-40 removes only tax included in federal deductions.
+c Before 2018 option 49 can omit the entire slot, including
+c the sales tax estimate stored there by tcalc2.
+        taxded=d(50)
+        if(law.ge.2004.and.iyr.lt.2018.and.i49.eq.50) taxded=0d0
         if(law.le.1987) then                                                    
           edm=max(0.0d0,d(49)+d(48)+d(47)-50.)                         
 c K-40 itemized deductions (1986 lines 48-49) limit wage FICA
@@ -248,7 +253,7 @@ c 1987_H_Min_TAX_0128.pdf#page=32
           xitded=max(0.d0,c(24)-d(50))                                  
         else if(law.ge.1991.and.law.le.2009) then                               
           if(tested.le.100000.*aif(law)/sep) then
-             xitded=max(0.d0,c(24)-d(50))                               
+             xitded=max(0.d0,c(24)-taxded)
           else                                                                  
              fline3 = max(0.0d0,                                                
      &  c(24)-c(20)-max(d(61)-.1*ag,0.0d0))                        
@@ -258,13 +263,13 @@ c 1987_H_Min_TAX_0128.pdf#page=32
                sline1 = fline9/fline3                                           
 c fline3,fline9 - lines 3 and 9 of the federal it.ded. worksheet                
 c sline1        - the first line of the state it. ded. worksheet                
-               xitded = max(0.d0,c(24) -d(50)*(1-sline1))               
+               xitded = max(0.d0,c(24) -taxded*(1-sline1))
              else                                                               
-               xitded=max(0.d0,c(24)-d(50))                             
+               xitded=max(0.d0,c(24)-taxded)
              endif                                                              
           endif                                                                 
         else if(law.ge.2010.and.law.le.2012) then                               
-             xitded = max(c(24)-d(50),0.0d0)                            
+             xitded = max(c(24)-taxded,0.0d0)
         else if(in(law,2015,2017)) then
 c K.S.A. 79-32,120(a)(2): gifts, and a share of home mortgage interest
 c and property tax. Nothing else. Option 49 leaves out its own item.
@@ -273,7 +278,7 @@ c and property tax. Nothing else. Option 49 leaves out its own item.
              xitded=aifit(law)*own+c(23)
         else if(in(law,2013,2014)) then
              xitded = aifit(law)*                                               
-     &       max(c(30)-d(50)-c(23),0.0d0)                          
+     &       max(c(30)-taxded-c(23),0.0d0)
      &    + c(23)                                                          
                                                                                 
         else if(law.ge.2018) then                                               

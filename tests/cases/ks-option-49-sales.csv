@@ -1,0 +1,14 @@
+taxsimid,year,state,mstat,page,pwages,mortgage,opt1,opt1v,opt2,opt2v,idtl
+# 2004 Kansas K-40. With slot 50 omitted the mortgage is the
+# entire deduction. (41000 - 31600 - 2250) x .035 = 250.25.
+# 32000 - 35000 - 2250 is below zero, so no tax is due.
+1,2017,17,1,40,41000,31600,79,-13,49,50,2
+2,2017,17,1,40,32000,35000,79,-13,49,50,2
+# Controls. Federal deduction 31600 + 724.82. Kansas removes
+# the elected tax once, leaving 31600 and the same 250.25.
+3,2017,17,1,40,41000,31600,79,-13,0,0,2
+4,2017,17,1,40,41000,31600,79,-13,49,66,2
+# Kansas 2013 and 2014 allow 70% and 65% of 31600, or
+# 22120 and 20540. Neither starts by subtracting omitted tax.
+5,2017,17,1,40,41000,31600,79,-4,49,50,2
+6,2017,17,1,40,41000,31600,79,-3,49,50,2

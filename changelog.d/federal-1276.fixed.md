@@ -1,0 +1,1 @@
+Federal minimum tax income for 1983–86 was too low for filers with excluded dividends or capital losses beyond the deductible amount. It now includes the excluded dividends and deducts only the loss allowed in adjusted gross income.

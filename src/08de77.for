@@ -134,7 +134,12 @@ c 60 or over pension exclusion (line 34 in 2006)
 c retirement exclusion for those 60 and over  (line 39 in 2006)                            
       eldexc = 0.d0
       pension=d(20)+d(72)
-      call penalloc(d,pension,60,pent,pens)
+c Match splitagi's ownership before applying each age limit.
+      if(law.ge.2021) then
+         call penalloc(d,pension,55,pent,pens)
+      else
+         call penalloc(d,pension,60,pent,pens)
+      endif
 c Line 6 includes positive net gains only. Keep capital losses
 c in AGI without reducing the exclusion for pensions or interest.
       cret=d(12)+d(14)+max(0d0,c(6))

@@ -195,6 +195,10 @@ c the choice changes. If it itemizes, the step can count an expense.
          else
            c=citm
            st=stitm
+c Option 30 reports the available standard deduction in v13
+c even when automatic itemization wins the comparison.
+           if(lawyr.eq.2020.and.int(extnd(30)).ge.1)
+     &        c(3)=cstd(3)
 c The standard trial had no property taxes under the limit.
            sadded=saditm
          endif

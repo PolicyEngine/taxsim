@@ -299,7 +299,16 @@ c uncomment this for production, include for mrh testing
       mrh=0
 c set up for comparison to PSL or TaxAct
       if(int(extnd(30)).ge.1) then 
-         extnd(51)=3d0
+c In 2020 Form 1040 line 10b lowers AGI only on the standard
+c return. Compare both taxes unless the filer forced a choice.
+c In 2021 law87 already counts line 12b with the standard amount.
+         if(lawyr.eq.2020.and.data(58).gt.0d0.and.
+     &      int(extnd(49)).ne.58) then
+            if(int(extnd(51)).ne.1.and.int(extnd(51)).ne.2)
+     &         extnd(51)=0d0
+         else
+            extnd(51)=3d0
+         endif
          extnd(53)=3d0
          extnd(54)=0
          extnd(88)=1d0

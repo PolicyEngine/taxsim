@@ -40,6 +40,7 @@ c other values unchanged
      &chd18(2,6,3),chd22(2,7,3)                                       
       logical overcent,overlim,in
       logical itemize
+      logical, save :: sole=.false.
       double precision hcred,wcred,lcred                                        
       common/xcom/x(55)
       dimension caretab(2,3),ch95(4),chlow(4),chhigh(4),rt14(2014:last)
@@ -226,7 +227,14 @@ c Report the same net income used for the gift limit.
           endif                                                                 
 c  have to figure deductions and exemptions separately                          
           xh=.5*xitded                                                          
-          xw=.5*xitded                                                          
+          xw=.5*xitded
+c Assign expenses to the sole earner. A marginal increase does
+c not change who paid them (G.S. 105-147(22)).
+          if(fdiff.eq.0d0) sole=.not.overcent(yw,0d0)
+          if(sole) then
+             xh=xitded
+             xw=0d0
+          endif
           eh=xmp2(law)                                                          
           ew=xmp(law)                                                           
           if(d(9).gt.1) then                                                 

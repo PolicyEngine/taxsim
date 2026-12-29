@@ -22,7 +22,7 @@ c All updates from instructions
       dimension tab20(2,4),tab21(2,4),tab22(2,3),tab23(2,2,2023:2024)                                
       dimension tab25(2,2,2025:last)
       integer sep                                                               
-      logical in,fix,overcent,adjust,repair,sefix,uiopen
+      logical in,fix,overcent,adjust,repair,sefix,uiopen,keepse
       data aif92/                                                               
      &        1.0d0,  1.0525d0, 1.0845d0, 1.118d0 , 1.147d0 , 1.1795d0,         
      &      1.212d0,  1.2450d0, 1.2660d0, 1.2895d0, 1.3295d0, 1.3730d0,         
@@ -160,6 +160,10 @@ c Compare gifts and the limit in cents before computing deductions.
 c Keep the comparison return and unresolved 1977-78 gift cases.
 c In other years a missing two-earner add-back can offset SE.
       sefix=iyr.lt.1990.and.c(175).gt.0d0.and..not.adjust
+c Preserve omitted inputs and the offset for missing 1981
+c interest when another state year still excludes it.
+      keepse=int(saved49).ne.0.or.
+     &       (iyr.eq.1981.and.law.ne.1981.and..not.adjust)
 c The marginal run's extra cent is no second income.
       if(sefix.and.(law.le.1978.or.(overcent(twoern-.1d0*fdiff,
      &   0d0).and..not.in(law,1982,1986)))) then
@@ -192,12 +196,11 @@ c Standard deduction
         if(law.ge.1999.and.(mst.eq.2.or.sep.eq.2)) stded = 4600.d0/sep          
       endif          
 
-c Before 1992 state tax itself can offset the excess income.
-c Keep the old result when that unsettled deduction matters.
+c Only the comparison cases above keep the itemizer add-back.
 c The standard trial hides the expenses. Count them there too, so
 c the choice between the two trials doesn't move.
       given=sum(raw(51:61))+raw(63)+raw(66)
-      if(sefix.and.law.le.1991.and.d(50).gt.0d0.and.
+      if(keepse.and.sefix.and.law.le.1991.and.d(50).gt.0d0.and.
      &   max(c(30),d(50)+given).gt.stded) then
          agi=agi+.5d0*c(175)
          sefix=.false.
@@ -287,7 +290,7 @@ c Give splitagi only the retirement amounts left in state AGI.
          d(72)=0d0
          if(law.le.1989) d(20)=max(0d0,retiry-5d3*d(7))
          if(in(law,1990,1993)) d(20)=max(0d0,retiry-6d3*d(7))
-         if(adjust) then
+         if(adjust.or.(sefix.and..not.keepse)) then
             if(law.ne.2020.and.d82.gt.0d0.and.i49.ne.82.and.
      &         i49.ne.180) then
                d(82)=c(78)
@@ -452,8 +455,8 @@ c Like pensions, excluded Social Security belongs in neither column.
 c A 1981 federal return taxes only part of unemployment pay.
       d82=d(82)
       d180=d(180)
-      if(iyr.eq.1981.and.i49.ne.82.and.i49.ne.180.and.
-     &   d82.gt.0d0) then
+      if((iyr.eq.1981.or.(sefix.and.i49.eq.0)).and.
+     &   i49.ne.82.and.i49.ne.180.and.d82.gt.0d0) then
          d(82)=c(78)
          d(180)=d180*c(78)/d82
       endif

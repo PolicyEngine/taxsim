@@ -6,22 +6,22 @@ December 3, 2026.
 
 | Year | Versions | Entries |
 |---|---:|---:|
-| [2026](2026.md) | 14 | 1,061 |
-| [2025](2025.md) | 18 | 524 |
-| [2024](2024.md) | 24 | 687 |
-| [2023](2023.md) | 4 | 295 |
+| [2026](2026.md) | 14 | 1,049 |
+| [2025](2025.md) | 18 | 511 |
+| [2024](2024.md) | 24 | 685 |
+| [2023](2023.md) | 4 | 294 |
 | [2021](2021.md) | 1 | 1 |
 | [2020](2020.md) | 1 | 1 |
 | [2019](2019.md) | 1 | 1 |
-| [2018](2018.md) | 10 | 90 |
-| [2017](2017.md) | 18 | 204 |
-| [2016](2016.md) | 20 | 158 |
-| [2015](2015.md) | 15 | 141 |
-| [2014](2014.md) | 8 | 122 |
-| [2013](2013.md) | 8 | 202 |
-| [2012](2012.md) | 22 | 267 |
-| [2011](2011.md) | 14 | 286 |
-| [2010](2010.md) | 15 | 232 |
+| [2018](2018.md) | 10 | 83 |
+| [2017](2017.md) | 18 | 212 |
+| [2016](2016.md) | 20 | 160 |
+| [2015](2015.md) | 15 | 144 |
+| [2014](2014.md) | 8 | 123 |
+| [2013](2013.md) | 8 | 201 |
+| [2012](2012.md) | 22 | 264 |
+| [2011](2011.md) | 14 | 288 |
+| [2010](2010.md) | 15 | 234 |
 | [2009](2009.md) | 7 | 167 |
 
 ## Reading an entry
@@ -31,10 +31,14 @@ December 3, 2026.
 - **[interface]** marks a change to which inputs or options TAXSIM accepts, what
   they mean, or the output's columns or layout.
 - An entry describes what TAXSIM calculates, which can differ from the law.
+- A "projected" amount is what the version before gave for a year it had no table
+  for: its latest amount, raised by an inflation index.
+- Some versions hold rules for tax years they don't accept yet. Their first entry
+  says so and names the version that first accepts those years.
 
-We compared the code of each version with the one before it, and we haven't run
-the old versions. The link above the entries shows the code changes and leaves
-out changes in spacing. GitHub can't show the 6 largest comparisons, so those
+We wrote the entries by comparing the code of each version with the one before
+it, and ran some of the versions to check them. The link above the entries shows
+the code changes and leaves out changes in spacing. GitHub can't show the 6 largest comparisons, so those
 versions give a `git diff` command instead.
 
 ## Where the versions come from

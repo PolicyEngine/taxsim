@@ -26,6 +26,7 @@
       common/scgapc/scgap
       logical unsure,bytrial,asmain,before
       common/gaown/paidk(2),unsure,bytrial,asmain,before
+      common/gayear/owncap
       common/saltfix/nofix
       common/mtrstep/fdiff,mtr
       common/idround/resid(0:4,0:1)
@@ -291,6 +292,16 @@ c Take them off after every election and pass, so they change
 c neither the choice of deductions nor the state tax deducted.
       if(int(abs(d(6))).eq.38.and.lawyr+int(extnd(79)).lt.2014)
      &   c(74)=c(74)-st(14)
+c The same for Georgia's surplus refund of this return's own tax
+c (option 27=1), up to line 16. That is in whole dollars on the
+c form. A claimed dependent needs earned income.
+      if(owncap.gt.0d0.and.(d(105).le.0d0.or.c(205).gt.0d0)) then
+         tax16=st(13)
+         if(int(extnd(88)).gt.0) tax16=wdollar(tax16,d)
+         tax16=min(owncap,max(0d0,tax16))
+         st(14)=st(14)+tax16
+         c(74)=c(74)-tax16
+      endif
 
       extnd(49)=saved49
 c Preserve the federal election near the standard deduction.

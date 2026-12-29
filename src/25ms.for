@@ -383,7 +383,7 @@ c entire payment. Keep the existing 2020 state adjustment once.
 
       logical function msclear(i)
 c These omissions are reflected in the state inputs below.
-      msclear=any(i.eq.[0,12,14,17,20,51,56,58,59,66,70,72,82,91,
+      msclear=any(i.eq.[0,11,12,14,17,20,51,56,58,59,66,70,72,82,91,
      &                  211,212,213,214,215,216])
       end
 
@@ -400,6 +400,7 @@ c Slot 216 splits the total in 17. Slot 180 splits the total in 82.
       d=data
       i=int(saved49)
       if(i.ne.0.and.msclear(i)) d(i)=0d0
+      if(i.eq.11) d(85:86)=0d0
       if(i.eq.17) d(216)=0d0
       if(i.eq.82) d(180)=0d0
       if(law.le.2021) then

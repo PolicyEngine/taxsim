@@ -1,1 +1,1 @@
-Arkansas 2013: joint filers with two or more dependents pay the printed low income table's tax with option 88. By default TAXSIM follows the table's two slopes.
+Arkansas 2013: couples with two or more dependents now pay the tax of the printed low income table, up to $84 more. With option 88 it is the printed amount; by default TAXSIM follows two lines through the table.

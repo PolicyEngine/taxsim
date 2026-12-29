@@ -1,0 +1,1 @@
+Iowa couples filing separate schedules in 1977–1986 now apply the percentage to each spouse’s own income after federal tax. Using the couple’s income for both spouses overstated deductions and understated tax when one spouse earned less.

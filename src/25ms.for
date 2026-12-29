@@ -114,9 +114,6 @@ c For 1977-78 check the gift cap below before changing income.
      &       (law.eq.1981.or.iyr.eq.1981)
       twoern=0d0
       if(in(iyr,1982,1986)) twoern=c(32)
-c Keep main when double interest offsets the missing add-back.
-      if(law.eq.1981.and.twoern.gt.0d0.and.c(175).eq.0d0
-     &   .and..not.overcent(d(14),twoern)) adjust=.false.
       change=0d0
       if(adjust.or.(fix.and.law.le.1978)) then
 c divexc restores gross dividends including the CSV marker.

@@ -145,26 +145,6 @@ c Iowa Code 422.7 starts from federal AGI. Keep the IRC 164(f)
 c deduction included there since 1990 (IA 1040, 2012 lines 17-26).
 c https://revenue.iowa.gov/media/2888/download?inline=#page=18
       agi=c(2)
-c IA allows fraction of qbid
-      if(mst.eq.2) then
-         seih = d(211) + d(212)
-         seih=c(219)
-         seit = seih + d(214) + d(215)
-         if(seit.gt.0.d0) then
-            seihfrac = seih / seit
-            seihfrac=seih/(c(219)+c(220))
-         else
-            seihfrac = 1.d0
-         endif
-         secah = c(175) * seihfrac
-         secaw = c(175) - secah
-      endif
-      seitot=c(219)+c(220)
-      if(seitot.gt.0) then 
-        seihfrac=c(219)/seitot
-      else
-        seihfrac=1
-      endif
 
 c Iowa retains the 2020 line 10b deduction in federal AGI.
 c federal tax refunds are included in agi, but are not in the program           
@@ -363,8 +343,21 @@ c be told from it.
      &         share=max(0d0,(agih-.5d0*bump)/(agi-bump))
             share=anint(1000d0*(share+2d-15))/1000d0
          endif
-         ptdedh=ptded*seihfrac
-         ptdedw=ptded*(1-seihfrac)
+c IA 1040 line 32 (2021-22): divide QBI by business ownership.
+c As in splitagi, keep SE income and its tax with the earner.
+c Split S corporation income equally. Option 86 leaves it out
+c of federal QBI. A net loss earns no share of the deduction.
+         ptdedh=0d0
+         if(ptded.gt.0d0) then
+            shared=0d0
+            if(extnd(86).le.0d0) shared=d(213)/2d0
+            qbih=max(0d0,shared+d(17)-d(216)+d(211)+d(212)
+     &                   -c(209)/2d0)
+            qbiw=max(0d0,shared+d(216)+d(214)+d(215)
+     &                   -c(210)/2d0)
+            if(qbih+qbiw.gt.0d0) ptdedh=ptded*(qbih/(qbih+qbiw))
+         endif
+         ptdedw=ptded-ptdedh
          if(agiw.gt.0) then
             stdedh=twn(stnd(law,1)*agi,0.0d0,stnd(law,2))
             stdedw = stdedh 

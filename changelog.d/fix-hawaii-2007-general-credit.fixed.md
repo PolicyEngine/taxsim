@@ -1,1 +1,1 @@
-Hawaii's 2007 general income tax credit now follows the federal income bands with option 88 and connects their midpoints by default. The calculation for surviving spouses is unchanged.
+Hawaii 2007: the one-time general income tax credit now follows the bands of the act with option 88, and by default slides through the middle of each band. TAXSIM's straight line gave single filers up to $23 too much, heads of household up to $17 too much, and couples up to $10 too much or $20 too little.

@@ -793,9 +793,9 @@ c added is what D.C. adds to federal income.
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       double precision elc(3),limit,d(255),c(255)
       double precision deduc,fullit,added,factor,divoff,xndxa
-      double precision wdollar,cleanfagi,fagi,ss,agi,used,low,basic,own
+      double precision wdollar,cleanfagi,fagi,ss,agi,used,basic
       double precision start,taxinc,age,senior,childtol
-      logical prior,oldyear
+      logical oldyear
       integer mstsurv
 c Option 49, PUF, or <=1986/2001-02 federal law already stripped .001.
       factor=1d0
@@ -816,17 +816,10 @@ c excludes that tax. Separate returns have their own limit, and
 c D.C. has announced the limits for 2026.
       oldyear=iyr.lt.2018.and.i49.ne.50.and.fullit.gt.0d0.and.
      &   lawf.ne.2026.and.int(d(3)).ne.2
-      prior=.false.
-      if(oldyear.or.
-     &   (added.gt.0d0.and.(lawf.eq.2026.or.int(d(3)).eq.2))) then
-         prior=taxinc-divoff.le.elc(2)+childtol(d,c,law,.false.,
+      if(oldyear) then
+         dcelc=taxinc-divoff.le.elc(2)+childtol(d,c,law,.false.,
      &      deduc+added)
-         if(int(d(3)).eq.2) prior=taxinc.lt.elc(2)
-c For 2026 go on: the separate limit has to hold without the loss.
-         if(lawf.ne.2026) then
-            dcelc=prior
-            return
-         endif
+         return
       endif
 c The D-40 rounds each line to whole dollars before it adds or
 c subtracts: federal income, additions, subtractions, deduction.
@@ -837,9 +830,7 @@ c Leave out TAXSIM's dividend and the benefits it makes taxable.
      &   -wdollar(ss,d)
       if(law.ge.2021) agi=agi-wdollar(c(78),d)
 c Calculation F takes the 5% from the D-40's whole-dollar income.
-c own is the deduction at the income without the loss added back.
       used=deduc
-      own=deduc
       if(fullit.gt.0d0) then
          sep=1
          if(int(d(2)).eq.3.or.int(d(2)).eq.6) sep=2
@@ -848,18 +839,14 @@ c The 5% starts at $200,000 in dollars of 2026 as well.
          if(lawf.eq.2026) start=start+200000d0/sep*(1d0-1d0/factor)
          used=fullit
          call dcitemlim(d,c,agi+start,sep,used,i49)
-         own=fullit
-         call dcitemlim(d,c,agi-wdollar(added,d)+start,sep,own,i49)
       endif
       limit=elc(2)
-      low=limit
-      if(int(d(3)).eq.2) low=elc(3)
+      if(int(d(3)).eq.2) limit=elc(3)
 c For 2026 D.C. has announced the limits, and the basic standard
 c deductions of 2025 again.
       if(lawf.eq.2026) then
          limit=184300d0/factor
-         low=limit
-         if(int(d(3)).eq.2) low=92100d0/factor
+         if(int(d(3)).eq.2) limit=92100d0/factor
          basic=15000d0
          if(int(d(2)).eq.4.or.int(d(2)).eq.7) basic=22500d0
          if(int(d(2)).eq.2.or.mstsurv(int(d(2))).eq.5) basic=30000d0
@@ -870,7 +857,6 @@ c unmarried people (Rev. Proc. 2025-32), $50 more than for 2025.
             if(basic.eq.22500d0.or.(basic.eq.15000d0.and.
      &         int(d(3)).ne.2)) age=2000d0
             used=basic/factor+(deduc-basic)*(age+50d0)/(age*factor)
-            own=used
          endif
 c From 2026, 47-1803.04 allows the federal senior deduction.
 c A loss can put federal income below the phaseout even when
@@ -887,14 +873,8 @@ c D.C. adds the loss back. Round this line on its own.
          endif
          agi=agi-wdollar(senior,d)
       endif
-      dcelc=agi-wdollar(used,d).le.limit+1d-6.and.
-     &   agi-wdollar(added,d)-wdollar(own,d).le.low+1d-6
-c The input does not say whether the business files a D-30.
-c Preserve a credit allowed by the earlier test in that case.
-c The earlier test helps only a family that is within the limit
-c without the loss that D.C. adds back.
-      dcelc=dcelc.or.(prior.and.
-     &   agi-wdollar(added,d)-wdollar(own,d).le.low+1d-6)
+c Schedule ELC uses D-40 taxable income including the addition.
+      dcelc=agi-wdollar(used,d).le.limit+1d-6
       end
 
 c DC Law 19-21 sec. 8012, effective 2011. D-40 Calculation F

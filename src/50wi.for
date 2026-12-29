@@ -479,6 +479,15 @@ c Option 86 supplies Schedule E in place of its components.
          hd(79)=max(0d0,c(8))
          hd(213)=0d0
       endif
+c Round cash support and gross Social Security separately on
+c Schedule H line 9. Keep both out of the other income subtotal.
+      extra9=0d0
+      if(extnd(88).gt.0d0) then
+         extra9=wihdollar(hd(41),errfac*abs(hd(41)))
+     &         +wihdollar(hd(91),errfac*abs(hd(91)))
+         hd(41)=0d0
+         hd(91)=0d0
+      endif
 c Include maintenance and taxable adjustments as in 2022.
       hd(70)=hd(70)+hd(18)
       hy=hhincome(hd)-eicdiv()/stflate(d)+max(0d0,hd(21))
@@ -492,7 +501,7 @@ c Neither maintenance nor stockholder income is pay for work.
          pos=8060d0
          htol=errfac*(abs(hy)+abs(hse))
          if(extnd(88).gt.0d0) then
-            hy=wihdollar(hy,htol)
+            hy=wihdollar(hy,htol)+extra9
             hcrd=wihtable(law,hy-500*d(8),0d0,d51,d(160),
      &                    pos,.08785d0,propmax,errfac)
          else

@@ -1,0 +1,1 @@
+Louisiana laws of 1979-85 and 1996-99 with option 79 and a federal year from 2005: a filer claimed by somebody else no longer gets the $25 education credit for children. Federal law allows such a filer no dependents from 2005, and Louisiana's other credits already followed that.

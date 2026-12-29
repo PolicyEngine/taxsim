@@ -1,0 +1,12 @@
+taxsimid,year,state,mstat,page,sage,pwages,swages,psemp,stcg,ltcg,intrec,dividends,pui,idtl,opt1,opt1v,mtr
+# Kentucky 1987-89 taxed unemployment benefits up to half of income over 12000, or 18000 for a couple.
+# 1. No income supports the loss. (22000 - 12000)/2 = 5000 less 515 federal tax and 650. 60 + 3% x 835 - 20 = 65.05.
+1,2023,18,1,40,0,0,0,0,-3000,-7000,0,0,22000,2,79,-35,11
+# 2. 600 of income supports 600 of loss. 3000 of benefits less federal tax and 650. The personal credit covers the tax.
+2,1990,18,1,40,0,100,0,500,-5000,-7000,0,0,18000,2,79,-2,70
+# 3. Income 9300 before benefits, 3150 of benefits. Two columns: 384.50 + 1.50.
+3,2023,18,2,40,40,1000,0,8000,0,0,200,300,15000,2,79,-35,85
+# 4. Income 9300 with 1000 of gain, 4650 of benefits. 402.50 + 25.50.
+4,2023,18,2,40,40,100,0,8000,0,2500,200,0,18000,2,79,-35,68
+# 5. Kentucky 1987 beside federal 1987, as before.
+5,1987,18,1,40,0,0,0,0,0,0,0,0,22000,2,0,0,85

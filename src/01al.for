@@ -31,8 +31,8 @@ c  (single,joint,hoh,separate)(po start,po end,maxstd,minstd)
      2  12*30000d0,3*33000d0,2*35500d0,las*35500d0,
      x  15* 7500d0,   8500d0,   8500d0,las* 8500d0,
      m  15* 4000d0,   5000d0,   5000d0,las* 5000d0,
-     h  12*20500d0,4*23500d0,  26000d0,las*26000d0,
-     2  12*30000d0,4*33000d0,  35500d0,las*35500d0,
+     h  12*20500d0,3*23500d0,2*26000d0,las*26000d0,
+     2  12*30000d0,3*33000d0,2*35500d0,las*35500d0,
      x  15* 4700d0,   5200d0,   5200d0,las* 5200d0,
      m  15* 2000d0,   2500d0,   2500d0,las* 2500d0,
 c Ala. Code 40-18-15(b)(2)b, (3)b and (4)b. Form 40, page 9.
@@ -192,14 +192,12 @@ c for 2012 or earlier. The 0.9% began in 2013, so none is in it.
          if(law.eq.2013) paytax=paytax
      &      -max(0d0,c(180)-addmedtax(d,wage1+wage2))
       endif
-      if(law.le.1982) then
-        xitded = d(56)+alint+c(23)+d(61)
-     &  +max(0.0d0,d(63)-.02*ag)+d(66)
-      else
+c In federal 1982-86 c(23) can be just the nonitemizer amount.
+c Use the household's gifts on every trial, even with option 79.
 c Rule 810-3-15-.17 uses Alabama AGI for each federal limit.
 c divexc restores d(12) even when option 49 omitted it federally.
-        gift=c(23)
-        if(law.ge.2013.and.law.le.2025) then
+      gift=c(23)
+      if(in(int(d(101)),1982,1986).or.in(law,2013,2025)) then
            giftagi=ag
            if(d(12).ne.0d0) giftagi=max(0d0,agi-.001d0)
            call stategifts(d,cash,asset)
@@ -213,15 +211,14 @@ c Cash up to 50% through 2017, gifts and property 30% within it.
               call giftlimit(giftagi,cash,asset,pc1,pc2)
            endif
            gift=cash+asset
-        endif
+      endif
+      if(law.le.1982) then
+        xitded = d(56)+alint+gift+d(61)
+     &  +max(0.0d0,d(63)-.02*ag)+d(66)
+      else
         xitded = d(56)+alint+gift+max(0.0d0,d(61)-.1*ag)
      &  +max(0.0d0,d(63)-.02*ag)+d(66)
       endif
-c In 1982-86 law79 replaces c(23) with the nonitemizer allowance.
-c For 2013-25 gift already holds the whole gift.
-      if(d(254).eq.1.and.in(int(d(101)),1982,1986).and.
-     &   .not.in(law,2013,2025))
-     &   xitded=xitded+giftded(d,c)-c(23)
       if(law.le.1991) then
          xitded=xitded+max(0.0d0,max(0.0d0,d(48)-.01*ag)+
      &       d(49)+min(150.0d0,d(47))-.03*ag)
@@ -237,7 +234,14 @@ c tax is separate and state income tax uses none of the cap.
       else if(law.ge.1982) then
          xitded=xitded+d(51)+d(54)+paytax
       else
-         xitded=xitded-max(0.0d0,c(23)-ag*.15)
+c Act 1979-618 raised the limit from 15 to 20 percent.
+c Replace the gift counted above.
+         if(law.ge.1979) then
+            call stategifts(d,cash,asset)
+            xitded=xitded-gift+min(cash+asset,.20d0*ag)
+         else
+            xitded=xitded-max(0d0,gift-.15d0*ag)
+         endif
       endif 
 c   accounts for deduction of fed inc tax                                       
 c   tax based on withholding; don't count for credits                           
@@ -291,7 +295,11 @@ c Line 4: 2020 Form 2441 credit, 20-35% of up to $3,000 per person
          if(int(d(2)).eq.2) then
             ccx20=max(0d0,min(ccx20,c(205),c(206)))
          else
-            ccx20=max(0d0,min(ccx20,c(37)))
+c Earnings without nonprop. Federal years before 1987 (option 79)
+c don't set c(255).
+            eicearn=c(255)
+            if(d(101).lt.1987d0) eicearn=c(37)
+            ccx20=max(0d0,min(ccx20,eicearn))
          endif
          chr20=.01*max(20.0d0,35.-max((c(2)-15000.)/2000.,0.0d0))
          if(int(extnd(88)).eq.1) chr20=real(int((chr20+.00001)*100))/100d0
@@ -309,18 +317,20 @@ c the 2021 dep17 count. Only children under 17 enter the ACTC cap.
      &      +500d0*max(0d0,d(8)-nctc20)
      &      -50d0*dble(ceiling(max(0d0,c(2)-ctcth)/1000d0)))
          ctcnr=min(ctc20,max(0d0,base-cc20))
-c Line 9e: 2020 additional child tax credit (Form 8812 line 15)
-         actc20=min(ctc20-ctcnr,1400d0*nctc20,
-     &      .15d0*max(0d0,c(37)-2500d0))
-c Line 8b: 2020 earned income credit. Earnings include net self-
-c employment, and a filer without a child must be aged 25-64.
-c Federal years before 1987 (option 79) don't set c(255).
          eicearn=c(255)
          if(d(101).lt.1987d0) eicearn=c(37)
+c Line 9e: 2020 additional child tax credit (Form 8812 line 15)
+         actc20=.15d0*max(0d0,eicearn-2500d0)
+c Line 8b: 2020 earned income credit. Earnings include net self-
+c employment, and a filer without a child must be aged 25-64.
          call eiccount(d,2020,eicearn,eic20,rtbs,int(d(225)),
      &                 int(d(225)),.false.,.true.,.true.)
          call eicage(2020,d,eicf)
          eic20=eic20*eicf
+c With three or more children payroll tax less the earned income
+c credit can be the larger limit, as on the federal form.
+         if(nctc20.ge.3) actc20=max(actc20,c(253)-eic20)
+         actc20=min(ctc20-ctcnr,1400d0*nctc20,actc20)
 c Lines 6, 7, 13, 14
          part2=max(0d0,max(0d0,base-cc20-ctcnr)+c(173)+c(63)
      &      -(eic20+actc20))

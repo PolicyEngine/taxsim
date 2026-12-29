@@ -1,0 +1,10 @@
+taxsimid,year,state,mstat,page,sage,depx,age1,age2,pwages,swages,proptax,rentpaid,childcare,intrec,idtl
+# The rebate of 2021 gives back line 50 of 2020. Worksheet H takes both taxes from the printed table. A saving of 50 takes the deduction.
+# 1. 639 - 589 = 50: the deduction. 589 less 30% of 1200 of care credit = 229 (TAXSIM's own tax gives 229.00).
+1,2021,31,3,62,0,2,5,8,33500,0,2842.86,0,6000,11000,2
+# 2. 661 - 611 = 50. 611 - 360 = 251 (250.75).
+2,2021,31,3,62,0,2,12,12,45750,0,2850,0,8000,0,2
+# 3. Rent: 634 - 584 = 50. 584 - 360 = 224 (223.63).
+3,2021,31,1,40,0,2,5,8,44200,0,0,15833,6000,0,2
+# 4. 486 - 436 = 50. The care credit is more than 436, so nothing is left to give back.
+4,2021,31,2,40,40,2,12,8,28750,8000,2830,0,6000,0,2

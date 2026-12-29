@@ -1,0 +1,65 @@
+taxsimid,year,state,mstat,page,sage,depx,age1,pwages,swages,scorp,nonprop,intrec,mortgage,mtr,opt1,opt1v,idtl
+# Georgia, S corporation income from age 62. The booklets from 2011 put it on line 2 of the retirement
+# worksheet, among the earnings, of which 4000 count (5000 from 2024). TAXSIM still counts all of it
+# with the other income, and that often made up for nonprop, which was left out, and for the refund.
+# So with scorp both stay as they were: nonprop is out, and this year's line 16 limits the refund.
+# "Law" is the amount with scorp on line 2.
+# 1: 64000 - 20000 - 24000 = 20000, less 6300 is 13700, tax 230 + 6% of 6700 = 632. Law: the same,
+# 20000 + 20000 + 4000 are excluded. 2: without scorp all 40000 is excluded. 3: as 1, but option 49
+# leaves scorp out, so nonprop counts.
+1,2015,11,1,66,0,0,0,0,0,24000,20000,20000,0,85,0,0,2
+2,2015,11,1,66,0,0,0,0,0,0,20000,20000,0,85,0,0,2
+3,2015,11,1,66,0,0,0,0,0,24000,20000,20000,0,85,49,213,2
+# 4: 60000 - 40000 - 12000 = 8000 at 5.19% = 415.20, less 250. Law: 943.70.
+4,2025,11,1,66,0,0,0,0,0,40000,20000,0,0,85,0,0,2
+# 5: 40000 - 5000 - 20000 - 12000 = 3000 at 5.19% = 155.70, less 155.70. Law: 943.70.
+5,2025,11,1,66,0,0,0,20000,0,20000,0,0,0,85,0,0,2
+# 6: joint, 60000 - 10000 - 20000 - 24000 = 6000, 311.40 less 311.40. Law: 849.40.
+6,2025,11,2,70,70,0,0,30000,10000,20000,0,0,0,85,0,0,2
+# 7: joint, 94000 - 8000 - 34000 = 52000, less 5600 and 7400 is 39000, 340 + 6% of 29000 = 2080. Law: 2320.
+7,2015,11,2,66,66,0,0,20000,20000,24000,20000,10000,0,85,0,0,2
+# 8-9: the booklet of 2010 has S corporations on line 13, so nonprop counts: 50000 - 35000 - 6300 = 8700,
+# 230 + 6% of 1700 = 332. From 2011: 50000 - 10000 - 6300 = 33700, 230 + 6% of 26700 = 1832.
+8,2010,11,1,66,0,0,0,0,0,10000,40000,0,0,85,0,0,2
+9,2011,11,1,66,0,0,0,0,0,10000,40000,0,0,85,0,0,2
+# 10-12: scorp of 0, of 1 and a loss of 1000. 10: all 40000 is excluded. 11: 33700, 1832.
+# 12: 39000 - 6300 = 32700, 230 + 6% of 25700 = 1772.
+10,2015,11,1,66,0,0,0,0,0,0,40000,0,0,85,0,0,2
+11,2015,11,1,66,0,0,0,0,0,1,40000,0,0,85,0,0,2
+12,2015,11,1,66,0,0,0,0,0,-1000,40000,0,0,85,0,0,2
+# 13-14: 61 and 62. At 61 scorp changes nothing: 36000 - 12000 = 24000, 1245.60 less 250.
+# At 62: 36000 - 5000 - 16000 - 12000 = 3000, 155.70 less 155.70.
+13,2025,11,1,61,0,0,0,20000,0,16000,0,0,0,85,0,0,2
+14,2025,11,1,62,0,0,0,20000,0,16000,0,0,0,85,0,0,2
+# 15-16: couples of 61, and of 62 and 61. 15: 28000 - 24000 = 4000, 207.60. 2023: 28000 - 14500 = 13500,
+# 340 + 5.75% of 3500 = 541.25, so the refund is 500. 16: 28000 - 5000 - 4000 is less than 24000: no
+# tax and no refund.
+15,2025,11,2,61,61,0,0,20000,0,8000,0,0,0,85,0,0,2
+16,2025,11,2,62,61,0,0,20000,0,8000,0,0,0,85,0,0,2
+# 17-20: separate in 2023. Half the joint tax on twice the income: 170 + 5.75% above 5000, less 250.
+# 17: 50050 - 14000 - 4850 = 31200, 1676.50. The exemption of 3700 stays out, as it did. With it the
+# tax would be further from the law's. 18: with a child it counted: 31200 - 6700 = 24500, 1291.25.
+# 19: 61, 50050 - 3550 - 3700 = 42800, 2343.50. 20: no scorp, 40050 - 4000 - 4850 - 3700 = 27500, 1463.75.
+17,2023,11,6,66,0,0,0,40050,0,10000,0,0,0,85,0,0,2
+18,2023,11,6,66,0,1,10,40050,0,10000,0,0,0,85,0,0,2
+19,2023,11,6,61,0,0,0,40050,0,10000,0,0,0,85,0,0,2
+20,2023,11,6,66,0,0,0,40050,0,0,0,0,0,85,0,0,2
+# 21: head, 50000 - 5000 - 20000 - 16000 = 9000, 467.10 less 375.
+21,2025,11,1,66,0,1,10,30000,0,20000,0,0,0,85,0,0,2
+# 22-24: claimed dependents. 35000 - 14000 - 6700 - 2700 = 11600, 230 + 5.75% of 4600 = 494.50. The
+# refund of 2023 is 250, that of 2022 is not for them. 24: nor that of 2023 without earnings:
+# 110000 - 65000 - 9400 = 35600, 230 + 5.75% of 28600 = 1874.50.
+22,2023,11,8,66,0,0,0,25000,0,10000,0,0,0,85,0,0,2
+23,2022,11,8,66,0,0,0,25000,0,10000,0,0,0,85,0,0,2
+24,2023,11,8,66,0,0,0,0,0,10000,0,100000,0,85,0,0,2
+# 25: option 79=1, the refund of 2026 is this return's own line 16, so nothing is left.
+25,2025,11,1,66,0,0,0,20000,0,20000,0,0,0,85,79,1,2
+# 26: as 4. The first cent of nonprop is taxed as before: 5.19%.
+26,2025,11,1,66,0,0,0,0,0,40000,20000,0,0,21,0,0,2
+# 27-29: with mortgage interest each trial of the deduction has its own refund, and that decides.
+# 27: free choice, 28: standard, 42300 - 4000 - 20000 - 9400 = 8900, 339.25 less 250. 29: itemized,
+# less than 18300 - 14000 - 2700 = 1600 is taxable, and all of the tax is refunded. That saves 89.25,
+# but costs more in federal tax.
+27,2023,11,1,66,0,0,0,22300,0,20000,0,0,14000,85,0,0,2
+28,2023,11,1,66,0,0,0,22300,0,20000,0,0,14000,85,51,1,2
+29,2023,11,1,66,0,0,0,22300,0,20000,0,0,14000,85,51,2,2

@@ -49,8 +49,8 @@ taxsimid,year,state,mstat,page,sage,depx,age1,pwages,swages,psemp,childcare,idtl
 # 33-34: paired with 23 and 24 in default mode.
 33,1985,25,1,40,0,0,0,22000,0,-2000,0,2,0,0
 34,1985,25,2,40,40,0,0,0,3000,30000,0,2,0,0
-# 35-36: preserve 1979 when deducting state tax offsets excess AGI.
-# (.04*(49733.65 - 5250) - 50)/1.04 = 1662.83.
+# 35-36: itemizers who deduct their Mississippi tax.
+# (.04*(49600 - 5250) - 50)/1.04 = 1657.69.
 35,1979,25,1,64,0,0,0,19600,0,30000,0,2,88,1
 36,1979,25,1,64,0,0,0,19600,0,30000,0,2,0,0
 # 37-38: preserve the overlap with the federal two-earner deduction.

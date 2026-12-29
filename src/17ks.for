@@ -933,9 +933,12 @@ c Taxable Income
 c Calculation of Tax                                                            
       if(law.eq.2023) then                                                 
          call look(tab18,taxinc,3,n,statax,1.0d00,-d(2),rt,d)
-c K.S.A. 79-32,110(e) includes $2,500 ($5,000 joint). Compare
-c cents after the federal adjustments.
-         if(dnint(100d0*taxinc).le.250000d0*txp) statax=0d0
+c K.S.A. 79-32,110(e) includes $2,500 ($5,000 joint).
+c K-40 uses whole dollars for income and deductions.
+         taxed=dnint(100d0*taxinc)/100d0
+         if(int(extnd(88)).gt.0) taxed=wdollar(agi,d)
+     &      -wdollar(deduc,d)-exemp
+         if(taxed.le.2500d0*txp) statax=0d0
       elseif(law.ge.2024) then 
          id7=max(1d0,d(7))
          call look(tab24(1,1,id7,law),taxinc,2,n,statax,1d0,0d0,rt,d)                          

@@ -34,6 +34,7 @@ c calculation resets /newshr/ and /calc/ before using them again.
       logical wide,separate,eicok
       logical unsure,bytrial,asmain,before
       common/gaown/paidk(2),unsure,bytrial,asmain,before
+      common/gayear/owncap
       logical isexe,agevars,depvars,ispuf
       common/comexe/isexe,agevars,depvars,ispuf
 
@@ -41,6 +42,7 @@ c calculation resets /newshr/ and /calc/ before using them again.
       replay=.false.
       bytrial=.false.
       asmain=.false.
+      owncap=0d0
       id=int(abs(d(6)))
       if(id.eq.24) then
 c 2023 Minn. Laws ch. 64, art. 1, sec. 49. Option 79 selects
@@ -101,13 +103,13 @@ c O.C.G.A. 48-7-20.1 to 20.4 return line 16 of an earlier Form
 c 500, up to a cap. Work that return out by its own year's law,
 c with the deduction that costs less in all. Liability years are
 c 2020, 2021, 2023 and 2024, paid two years later or, with option
-c 27=1, booked with the second return that the law requires.
+c 27=1, booked with the return whose tax they refund.
 c The year comes from the return and option 79. statax doesn't take
 c Georgia's law from option 21, so the refund doesn't either.
          lawst=int(d(101))+int(extnd(79))
          iy=0
          do k=2022,2026
-            if(k.ne.2024.and.rebatef(1d0,lawst,k-1,k).gt.0d0) iy=k-2
+            if(k.ne.2024.and.rebatef(1d0,lawst,k-2,k).gt.0d0) iy=k-2
          enddo
          i51=int(extnd(51))
          if(iy.eq.0.or.i51.eq.4) return
@@ -117,6 +119,11 @@ c HB 1302 leaves out claimed dependents.
 c Separate filers retain d(3)=2 even when recoded as heads.
          if(int(filing(int(d(2)),1.,2.,3.,2.)).eq.3.and.
      &      d(3).ne.2d0) cap=375d0
+c The return refunds its own tax: tcalc does it once that is known.
+         if(iy.eq.lawst) then
+            owncap=cap
+            return
+         endif
          saved=extnd
          extnd(21)=0d0
          extnd(27)=2d0

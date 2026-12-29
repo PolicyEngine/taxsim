@@ -1,0 +1,1 @@
+With option 79 and a federal year before 1987, Idaho now uses its 1987 or 1988 standard deduction and $1,900 per eligible person and counts gifts when itemizing. The older federal amounts often raised tax and could lower it for claimed filers.

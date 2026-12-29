@@ -1,1 +1,0 @@
-Idaho in 1979 now tests surviving spouses against the $2,650 filing limit while keeping the $3,400 joint deduction. Just below the limit, a 64-year-old with one child receives a $15 refund instead of $20.

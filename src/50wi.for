@@ -54,6 +54,26 @@ c child care needs a look at for 2024
       return
       end
 
+      subroutine wicouple(d,i49,primary,spouse)
+c Schedule 2 counts each net loss in full. Payroll earnings
+c already include profits, on a different basis from 2023.
+      implicit none
+      integer i49
+      double precision d(255),primary,spouse,pse,sse,biz(211:215)
+c d(17) includes both spouses. Option 49 can omit the total
+c or an individual business after payroll tax was calculated.
+      pse=d(17)-d(216)
+      sse=d(216)
+      if(i49.eq.17) pse=0d0
+      if(i49.eq.17.or.i49.eq.216) sse=0d0
+      biz=d(211:215)
+      if(i49.ge.211.and.i49.le.215) biz(i49)=0d0
+      pse=pse+biz(211)+biz(212)
+      sse=sse+biz(214)+biz(215)
+      if(pse.lt.0d0) primary=max(0d0,d(85)+pse)
+      if(sse.lt.0d0) spouse=max(0d0,d(86)+sse)
+      end
+
       logical function wihage(d)
 c Homestead claims, Wis. Stat. 71.09(7)(r)-(s), then 71.53(2)(c)-(d).
 c Either spouse may claim. Zero means unknown. Use the original
@@ -367,9 +387,10 @@ C Tax Calculation
       taxbc=tax
 
 c Married Couple Tax Credit
-      earnw=c(205)
-      earnh=c(206)
-      if(int(d(7)).eq.2) then 
+      if(int(d(7)).eq.2) then
+         earnw=c(205)
+         earnh=c(206)
+         call wicouple(d,int(extnd(49)),earnw,earnh)
          twocrd=twn(.03*min(earnh,earnw),0d0,480d0)
       else
          twocrd=0d0

@@ -494,9 +494,10 @@ c Both tests allow equality, in cents. SE tax has fractional cents.
      &   ptcr=min(.05d0*earned,taxbc-eicno)
       return
 
-c Form 502 Worksheet 13D. Match splitagi's age 55 allocation
-c so each spouse removes only benefits included in that share.
-      entry mdtwo(d,c,uided,puiex,suiex,care,pt,ps,two,off)
+c Worksheet 13D uses the pension shares from Worksheet 13A,
+c including any pension received by a spouse under 65.
+      entry mdtwo(d,c,uided,puiex,suiex,care,pent,pens,
+     &            pt,ps,two,off)
 c Keep the dividend increment out of both spouses' incomes.
       bump=mdbump(d)
       fed=c(2)-uided-bump
@@ -547,13 +548,19 @@ c splitagi already handles federal years before 1990.
          uis=uis-c(210)/2
       endif
       call splitagi(fed,uit,uis,fd,c,h,w)
+c With a spouse of 65 or older, use the exclusion's pension split.
+c Nobody younger has an exclusion, so splitagi's age 55 split
+c stays. Benefits stay at 55.
+      shift=0d0
+      if(max(d(205),d(206)).ge.65d0) then
+         call penalloc(d,fd(20)+fd(72),55,oldp,olds)
+         shift=pent-oldp
+         h=h+shift
+         w=w+(pens-olds)
+      endif
       call penalloc(d,c(79),55,ht,wt)
-c Each spouse owns at least the pension excluded on 13A.
-c Transfer only the shortfall in splitagi's age 55 allocation.
-      call penalloc(d,fd(20)+fd(72),55,ownt,owns)
-      extra=max(0d0,pt-ownt)-max(0d0,ps-owns)
       shared=(fd(22)+care)/2
-      loweragi=min(h-ht-pt+extra,w-wt-ps-extra)-shared
+      loweragi=min(h-ht-pt,w-wt-ps)-shared
       two=max(0d0,loweragi)
 c Preserve the existing rounding of state AGI outside the fix.
 c A shared dividend used to reduce the increment by half below
@@ -564,7 +571,7 @@ c Use original pension and Social Security on both rate passes.
      &   care.eq.0d0.and.d(72).eq.0d0)
      &   off=min(1200d0,max(0d0,loweragi+bump/2))-min(1200d0,two)
       if(abs(uit-puiex-uis+suiex).ge..005d0.or.
-     &   (abs(extra).ge..005d0.and.x(19).gt.0d0)) off=.99d0*bump
+     &   (abs(shift).ge..005d0.and.x(19).gt.0d0)) off=.99d0*bump
       end
 
 c Form 502 line 9 (Tax-General 10-208(e), 1978 Md. Ch. 42).
@@ -826,12 +833,12 @@ c      endif
       endif
       call penalloc(d,retinc,59,pent,pens)
       call penalloc(d, d(91),65,ssit,ssis)
-      if(d(205).lt.65) pent=0
-      if(d(206).lt.65) pens=0
 c Form 502 Worksheet 13A uses each spouse's own benefits.
 c A downward pension rate step can take either share below zero.
       subt=twn(pex(law)-ssit,0d0,max(0d0,pent))
       subs=twn(pex(law)-ssis,0d0,max(0d0,pens))
+      if(d(205).lt.65) subt=0
+      if(d(206).lt.65) subs=0
       penexc=subt+subs
       agi=agi-penexc
       if(law.ge.1987) agi=max(0d0,agi)
@@ -898,8 +905,8 @@ c wages and net self-employment as personal service compensation.
           twoear=careearn(d)
         elseif(law.ge.1993) then
 c 1993 ch. 256 substitutes each spouse's modified Maryland AGI.
-          call mdtwo(d,c,uided,puiex,suiex,chexp,subt,subs,
-     &               twoear,off)
+          call mdtwo(d,c,uided,puiex,suiex,chexp,pent,pens,
+     &               subt,subs,twoear,off)
         endif
         twoear=min(1200d0,twoear)
         if(in(law,1992,1994)) then
@@ -1002,7 +1009,7 @@ c and compare itemizing with the standard deduction after 13D.
                gain=0d0
                if(mst.eq.2.and.addback.gt.0d0) then
                   call mdtwo(d,c,uided-addback,puiex,suiex,chexp,
-     &                       subt,subs,both,off2)
+     &                       pent,pens,subt,subs,both,off2)
                   gain=min(1200d0,both)-twoear
                endif
                if(xitded-addback+gain.gt.stded) then
@@ -1468,11 +1475,11 @@ c Pension exclusion - unsure about age limit
          if(int(extnd(49)).eq.72) retinc=d(20)
       endif
       call penalloc(d,retinc,65,pent,pens)
-      if(d(205).lt.65) pent=0
-      if(d(206).lt.65) pens=0
       call penalloc(d, d(91),55,ssit,ssis)
       subt=twn(pex(law)-ssit,0d0,max(0d0,pent))
       subs=twn(pex(law)-ssis,0d0,max(0d0,pens))
+      if(d(205).lt.65) subt=0
+      if(d(206).lt.65) subs=0
       penexc=subt+subs
       agi = max(0.d0,agi-penexc)
 
@@ -1481,8 +1488,8 @@ c Taxable Social Security
 
 c Worksheet 13D starts with federal income before subtractions.
       if (mst.eq.2.and.c(2).gt.0.d0) then
-        call mdtwo(d,c,0d0,0d0,0d0,chexp,subt,subs,
-     &             twoear,off)
+        call mdtwo(d,c,0d0,0d0,0d0,chexp,pent,pens,
+     &             subt,subs,twoear,off)
         twoear=min(1200d0,twoear)
         agi = max(0.0d0,agi-twoear-off)
       endif

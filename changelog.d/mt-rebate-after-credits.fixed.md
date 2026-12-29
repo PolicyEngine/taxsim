@@ -1,1 +1,1 @@
-Montana couples whose tax is worked out in two columns got too large an income tax rebate in 2023 (and in 2021 with option 27). The rebate now stops at the tax that is left after nonrefundable credits, such as the 2% credit for capital gains.
+Montana couples whose tax is worked out in two columns could get too large or too small an income tax rebate in 2023 (and in 2021 with option 27). The rebate now stops at the tax that is left in each column after nonrefundable credits, such as the 2% credit for capital gains.

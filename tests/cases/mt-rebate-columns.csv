@@ -1,0 +1,6 @@
+taxsimid,year,state,mstat,page,sage,pwages,swages,ltcg,idtl,opt1,opt1v
+# Each spouse gets 6000 of gains and a 120 credit. Taxable amounts
+# are 36410-4830-2580=29000 and 7020-2140-2580=2300.
+# 6.9% of 29000 less 599.20 gives 1401.80. The other tax is 23.
+# Line 20 is 1281.80 and zero. After the 1250 rebate, 31.80 remains.
+1,2021,27,2,40,40,30410,1020,12000,2,27,1

@@ -1,0 +1,1 @@
+Hawaii 1989–2017: TAXSIM gave some dependent filers too large a standard deduction and understated tax on unearned income. It now limits the deduction to the greater of $500 or earned income, up to the usual amount, and counts taxable fellowships as earnings.

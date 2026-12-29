@@ -3,7 +3,8 @@ c stded for 2024 from str 12jun2024,xmp,rtab guessed
       implicit double precision (A-H,O-Z)               
       parameter(last=2025,las=1)                        
       integer sep                                                               
-      logical in,hirentok,joint,hidep86,hicap
+      logical in,hirentok,joint,hidep86,hicap,idyears
+      common/idworksheet/depearn,idyears
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
      &earncr,credit,rt,taxbc,rebate,solcrd,ctc,gcred,amt,fedtax,
      &rcred,refcrd,taxinh,taxinw,stath,statw
@@ -316,7 +317,23 @@ c separate return (P.L. 97-34, section 121).
       if(law.eq.1984) stded=stded+.25d0*min(gifts,300d0/sep)
       if(law.eq.1985) stded=stded+.5d0*gifts
       if(law.eq.1986) stded=stded+gifts
-      if(law.ge.2008.and.d(105).gt.0d0) stded=hidepstd(d,c,stded)
+c Act 13 (1989), HRS 235-2.4(a). The federal worksheet applies
+c option 49 and deducts SE tax only from federal 1990 (option 79).
+c Before 2005 leave returns with children alone while the missing
+c child exemption offsets the excess standard deduction.
+      if(d(105).gt.0d0.and.law.ge.1989) then
+         if(law.ge.2018) then
+            stded=hidepstd(d,c,stded)
+c Keep the existing result during the payroll tax holiday when
+c half the SE tax differs from the federal deduction.
+         else if(in(iyr,2011,2012).and.c(175).gt.0d0) then
+            if(law.ge.2008) stded=hidepstd(d,c,stded)
+         else if(law.ge.2005.or.d(8).eq.0d0) then
+            earned=wcent(depearn,d)
+            if(int(extnd(88)).eq.1) earned=wdollar(depearn,d)
+            stded=min(stded,max(500d0,earned))
+         endif
+      endif
 
 c For tax years beginning after 1986, the zero bracket amount                   
 c has been replaced by the standard deduction                                   

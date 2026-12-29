@@ -1060,6 +1060,7 @@ c     ipct is indexed from 1,2,..,25 corresponding to A,B,...,Y
 c not sure what 31 is all about. We ignore <3 and >6 values, use 3-6 only.
       dimension ipct36(31),ipct612(31)
       dimension ctca(2022:last)
+      double precision activity(211:215),losses
 
       dimension stdeda(3,2022:last)
       data stdeda/
@@ -1303,7 +1304,27 @@ c Oregon Kids Credit
       numkid=numlt(6,d)
       if(sep.eq.2) numkid=0
       ctcmax=min(5,numkid)*ctca(law)
-      factor=twn((wcent(agi,d)-ctcspo(law))/5000d0,0d0,1d0)
+c ORS 315.273(1)(c)(A)(i). Count losses by activity before
+c offsetting profits. Remove the loss Form 461 already denied.
+      qualinc=wcent(agi,d)
+      if(law.ge.2023.and.numkid.gt.0) then
+         i49=int(extnd(49))
+         activity=d(211:215)
+         if(i49.ge.211.and.i49.le.215) activity(i49)=0d0
+c Separate S corporations from the rest of allowed Schedule E.
+         if(d(101).lt.1987.or.extnd(86).gt.0d0) activity(213)=0d0
+         losses=sum(max(0d0,-activity))-c(226)
+     &        +max(0d0,activity(213)-c(8))+max(0d0,-c(6))
+         if(i49.ne.17) losses=losses+max(0d0,d(216)-d(17))
+     &        +max(0d0,-d(216))
+c Start before the zero floor. Round the combined income once.
+         if(losses.gt.20000d0) then
+            raw=orbase-refund+(losses-20000d0)
+            qualinc=wcent(raw,d)
+            if(int(extnd(88)).eq.1) qualinc=wdollar(raw,d)
+         endif
+      endif
+      factor=twn((qualinc-ctcspo(law))/5000d0,0d0,1d0)
       ctc=ctcmax*(1d0-factor)
       statax=statax-wfhdc-ctc
       credit = credit + wfhdc+ctc

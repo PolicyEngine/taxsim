@@ -73,10 +73,11 @@ taxsimid,year,state,mstat,page,sage,depx,age1,pwages,swages,psemp,dividends,intr
 51,1978,25,1,40,0,0,0,20000,0,0,0,0,0,0,0,0,3999.99,0,6000,2,58,0,0,0,0,0
 52,1978,25,1,40,0,0,0,20000,0,0,0,0,0,0,0,0,4000,0,6000,2,58,0,0,0,0,0
 53,1978,25,1,40,0,0,0,20000,0,0,0,0,0,0,0,0,4000.01,0,6000,2,58,0,0,0,0,0
-# Rows 54-60: with option 49 the state can't tell what the federal
-# return left out, so main's amount stays. In rows 54 and 55 that is
-# also right if the gift counts: 1.04 T = 250, T = 240.38. In row 58
-# the interest counts once: 20500 - 2300 - 6000 = 12200, so 438.
+# Rows 54-56 omit the gift. Keep 6000 interest and state tax T.
+# T = 150 + .04 * (20000 - 4500 - 6000 - T - 5000) = 317.31.
+# Row 57 keeps only the 2000 gift and T. 1.04 T = 490, T = 471.15.
+# Rows 58-60 omit interest. In 58, 20000 - 2300 - 6000 = 11700.
+# 150 + .04 * 6700 = 418.
 54,1978,25,1,40,0,0,0,20000,0,0,0,0,0,0,0,0,2000,0,6000,2,0,49,58,0,0,0
 55,1978,25,1,40,0,0,0,20000,0,0,0,0,0,0,0,0,2000,0,6000,2,0,49,58,88,1,0
 56,1978,25,1,40,0,0,0,20000,0,0,0,0,0,0,0,0,0,2000,6000,2,0,49,59,0,0,0
@@ -100,8 +101,8 @@ taxsimid,year,state,mstat,page,sage,depx,age1,pwages,swages,psemp,dividends,intr
 # (2000) is missing from the income of 1981. 67: property gifts over
 # 20% of income, hidden by the federal standard deduction. 68: mortgage
 # interest above income, with the 1979 minimum tax. 69: a dependent.
-# 70: include 500 interest and all 1000 unemployment pay.
-# 150 + .04*(21500 - 8300 - 5000) = 478.
+# 70: early unemployment law remains unresolved. Keep the federal
+# share and the old interest treatment. 150 + .04*(20650 - 8300 - 5000) = 444.
 66,1984,25,2,40,40,0,0,20000,20000,0,0,500,0,0,0,0,0,0,0,2,0,79,-3,0,0,0
 67,1978,25,1,40,0,0,0,7000,0,0,0,0,0,0,0,0,0,7000,0,2,0,0,0,0,0,0
 68,1979,25,1,40,0,0,0,12000,0,0,0,0,0,0,0,0,0,0,30000,2,0,79,-1,0,0,0

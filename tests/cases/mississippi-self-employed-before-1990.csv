@@ -5,10 +5,10 @@ taxsimid,year,state,mstat,page,sage,depx,pwages,swages,psemp,intrec,pui,proptax,
 2,1985,25,2,40,40,0,60000,0,0,0,0,0,0,0,2,49,85
 # 3: 135270 - 11000 - 15710 = 108560. 120 + 200 + .05*98560 = 5248.
 3,2018,25,3,40,0,2,135270,0,0,0,0,3610,11540,560,2,49,50
-# 4: 1983 law includes 28010 + 5600 interest + 280 unemployment.
-# (.05*(33890 - 6000 - 1580) - 150)/1.05 = 1110.
+# 4-5: keep the earlier cross-year calculation with unemployment.
+# 4: (.05*(28290 + .5*.093*28010 - 6000 - 1580) - 150)/1.05 = 905.36.
 4,1981,25,1,40,0,0,0,0,28010,5600,280,590,990,0,2,79,2
-# 5: the same money as wages also gives 1110.
+# 5: (.05*(28290 - 6000 - 1580) - 150)/1.05 = 843.33.
 5,1981,25,1,40,0,0,28010,0,0,5600,280,590,990,0,2,79,2
 # 6: without unemployment pay TAXSIM adds the interest itself:
 # (.05*(28010 + 5600 - 6000 - 1580) - 150)/1.05 = 1096.67.

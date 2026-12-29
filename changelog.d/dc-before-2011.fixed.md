@@ -1,1 +1,1 @@
-D.C. charged itemizers too much before 2011 and taxed income over $30,000 at 9% instead of 9.3% in 2004. From 1987 through 2013, some households above the low income credit limit paid too little and some eligible households paid too much.
+D.C.: itemized deductions of people with high incomes are no longer cut before 2011, when that limit began. The top rate of 2004 is 9.3% again, not 9%. And the credit for low incomes of 1987 to 2013 goes only to people under the federal filing limit, not to everybody without federal tax.

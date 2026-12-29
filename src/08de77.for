@@ -357,6 +357,7 @@ c allocate person exemption credit
       endif
 
       gcred=pcrd*(d(7)+d(8))
+      if(d(105).gt.0d0.and.d(101).ge.2005d0) gcred=0d0
       gcredt=pcrd
       gcreds=pcrd
       if(tage.ge.60d0) then

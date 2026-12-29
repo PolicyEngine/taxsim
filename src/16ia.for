@@ -812,11 +812,13 @@ c with the spouse who earned it for separate schedules.
       end
 
       subroutine iatax23(d,c,statax,law)
+c Section 422.12 follows federal dependent eligibility.
       parameter (last=2025,las=1)
       implicit double precision(a-h,o-z)
       dimension d(255),c(255)
       dimension altrate(2023:last)
       dimension xmp(2,2023:last)
+      common /psubr/ dummy(13),extnd(0:100)
       logical isold1,isold2
       common/xcom/t(55)
       common/mrhc/mrh
@@ -853,7 +855,10 @@ c Child and Dependent Care parameters from TaxBook
 
 c IA 1040 step 3 allows the $40 credit to dependent filers.
 c https://www.legis.iowa.gov/docs/code/2024/422.12.pdf
-      exemp=xmp(1,law)*(max(1d0,d(7))+d(8))+xmp(2,law)*d(9)
+      deps=d(8)
+      if(d(105).gt.0d0.and.d(101).ge.2005d0.and.
+     &   int(extnd(49)).ne.105) deps=0d0
+      exemp=xmp(1,law)*(max(1d0,d(7))+deps)+xmp(2,law)*d(9)
       if(mstsurv(m).eq.4) exemp=exemp+xmp(1,law)
 
 c Step 4 Iowa Taxable Income

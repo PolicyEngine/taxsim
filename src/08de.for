@@ -174,6 +174,7 @@ c Tax
 c Personal Exemption Credit (part 1)
       pcr=110d0
       numd=d(8)
+      if(d(105).gt.0d0.and.d(101).ge.2005d0) numd=0
       numt=1
 c 30 Del. C. 1110(b)-(c) preserves the separate age credit.
       if(d(105).gt.0d0) numt=0

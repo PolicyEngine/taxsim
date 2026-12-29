@@ -827,9 +827,11 @@ c Payroll tax runs before option 49. Use the remaining businesses.
       if(setest.ge.400d0.or.c(70).gt.0d0) return
       associate(a=>chart(:,j))
       if(d(105).gt.0d0) then
-c Chart B. Positive nonprop is fellowship income. Below $400
-c net there is no SE deduction.
-         earned=v(11)+max(0d0,v(21))+profit
+c Chart B and the 1040 dependent worksheet count business losses
+c in earned income, unlike gross income. Below $400 net there is
+c no SE deduction. Positive nonprop is fellowship income.
+         earned=v(11)+max(0d0,v(21))+v(17)
+     &         +sum(v([211,212,214,215]))
          wages=wcent(earned,d)
          if(whole) wages=wdollar(earned,d)
          cut=max(a(7),min(a(1)-a(4),wages+a(8)))

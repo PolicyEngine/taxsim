@@ -1,1 +1,1 @@
-Kansas charged too much tax at the 2023 zero-tax limit with option 88. In 1991–2009 it could overcharge separate filers and undercharge other high-income itemizers by misallocating the federal deduction cut.
+Kansas: with option 88, the 2023 zero-tax limit is now compared in whole dollars, as on the form. For 1991 to 2009, itemizers with high incomes now subtract the state income tax that is left after the federal limit on itemized deductions. TAXSIM used the wrong income limit for separate filers and too large a cut from 2006.

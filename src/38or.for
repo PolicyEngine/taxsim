@@ -549,7 +549,9 @@ c child and dependent care credit expired as of January 1, 2016
          if(law.eq.1987.or.law.eq.1988) then                                    
            chcr=.4*c(53)                                                   
          else                                                                   
-           if(c(53).gt.0) then                                             
+c ORS 316.078 disregards the IRC 26 tax limit. Before 1987
+c the federal calculation already leaves c(53) unrestricted.
+           if(merge(c(176),c(53),iyr.ge.1987).gt.0d0) then
 c ORS 316.078 includes $45,000. Remove only the federal marker.
               y=max(0d0,c(29)-(c(2)-cleanfagi(d,c)))
               y=max(0d0,bandtop(wcent(y,d),y,45000d0,1d0,d))

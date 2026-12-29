@@ -347,7 +347,9 @@ c after 1989 no longer indexes
       rcred=0.                                                                  
       more=0                                                                    
       pens=d(72)+d(20)+d(91)                                           
-      if(mst.ne.1.or.d(8).gt.0.)more=1                                       
+c As on Form 140PTC from 2024, assume a sole filer with no
+c dependents lives alone. The input has no co-residence field.
+      if(d(7).eq.2.or.d(8).gt.0) more=1
       if(d(9).gt.0d0) then                                       
           do 20 i=1,21                                                          
              ptab(1,i)=proptb(1,i)

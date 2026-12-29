@@ -1,0 +1,18 @@
+taxsimid,year,state,mstat,page,sage,pwages,mortgage,psemp,ssemp,idtl,mtr
+# Directive PD-12-2: up to $50,000 of business income comes off for each spouse.
+# 1-2. AGI 283646.24 - 30000 - 4000 - 50000 = 199646.24.
+# 6787.50 + 7.75% x 99646.24 = 14510.08.
+# 3. The spouse without wages owes the whole self-employment tax: AGI 279953.54, 14223.90.
+1,2012,34,2,42,42,220000,30000,64510.08,0,2,85
+2,2013,34,2,42,42,220000,30000,64510.08,0,2,85
+3,2012,34,2,42,42,220000,30000,0,64510.08,2,85
+# 4-5. Two businesses: 50000 + 50000, and 50000 + 20000.
+4,2012,34,2,42,42,0,0,60000,60000,2,17
+5,2012,34,2,42,42,0,0,90000,20000,2,17
+# 6-7. Exactly 50000 and a dollar more.
+6,2013,34,2,42,42,100000,0,50000,0,2,17
+7,2013,34,2,42,42,100000,0,50001,0,2,17
+# 8. One spouse's loss doesn't make the other's limit larger.
+8,2013,34,2,42,42,100000,0,90000,-20000,2,17
+# 9. A single filer, as before.
+9,2012,34,1,42,0,100000,0,64510.08,0,2,17

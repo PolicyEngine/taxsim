@@ -1,0 +1,9 @@
+taxsimid,year,state,mstat,page,sage,pwages,intrec,mtr,idtl,opt1,opt1v
+# New Jersey, a couple with one spouse of 55 to 61 and no pension: the rate on a first dollar of pension (mtr 20 or 72).
+# The input doesn't say whose it is. With a pension the default keeps its slope for such a couple, so with earnings
+# over $3,000 this rate does too: 3.32 at $110,000 (rows 1 and 2). 3: option 88 follows the step, half of 50%: 4.14.
+# 4: with $3,000 of earnings.
+1,2025,31,2,66,60,50000,60000,20,2,0,0
+2,2025,31,2,66,60,50000,60000,72,2,0,0
+3,2025,31,2,66,60,50000,60000,20,2,88,1
+4,2025,31,2,66,60,3000,107000,20,2,0,0

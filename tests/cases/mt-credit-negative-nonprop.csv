@@ -1,0 +1,6 @@
+taxsimid,year,state,mstat,page,pwages,psemp,otherprop,nonprop,proptax,idtl,opt1,opt1v
+# Montana elderly credit. Negative nonprop can be an IRA deduction or a loss, and TAXSIM can't tell.
+# Such a return keeps the income with losses taken off: 34000 less half of the self-employment tax and
+# 3000 is under 35000, so the credit is the most allowed: 1130.00 or, for 2025, the same.
+1,2022,27,1,70,29000,8000,-3000,-3000,2200,2,88,1
+2,2025,27,1,70,29000,8000,-3000,-3000,2200,2,88,1

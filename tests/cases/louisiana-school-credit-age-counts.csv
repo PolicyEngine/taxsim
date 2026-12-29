@@ -1,0 +1,6 @@
+taxsimid,year,state,mstat,page,depx,dep13,dep17,dep18,pwages,opt1,opt1v,idtl
+# Age counts: school children are those of dep18 less those under 6. Row 1: 570 + 6% x 28180 - 20 - 25 = 2215.80 for one of 17 or 18.
+1,2006,19,1,40,1,0,0,1,60000,0,0,2
+2,2006,19,1,40,1,0,0,0,60000,0,0,2
+3,2006,19,1,40,1,1,1,1,60000,0,0,2
+4,2006,19,1,40,1,0,0,1,60000,88,1,2

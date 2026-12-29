@@ -1,0 +1,1 @@
+Oklahoma: Business losses lower claimed filers’ filing limits and can raise tax in 1997–2016. In 2022–2025, filers below the limit who force itemization with option 51 at 2 can get smaller refunds because claiming the earned income credit requires paying the return’s tax.

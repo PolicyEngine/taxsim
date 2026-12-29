@@ -942,7 +942,8 @@ c Form 511, line 10: dependents get the full single deduction.
       endif
       taxinc = 0.                                                              
       if(c(2).gt.0) taxinc=max(0.0d0,agi-deduc-exemp)
-      if(nofile) taxinc=0d0
+c With forced itemization, filing for the EIC can cost tax.
+      if(nofile.and.int(extnd(51)).ne.2) taxinc=0d0
       if(law.le.2023) then
          if(mst.eq.1.or.mst.eq.3.or.mst.eq.6) then                                
             call look(tss,taxinc,6,n,statax,1.d0,0.d0,rt,d)
@@ -1046,9 +1047,29 @@ c Form 538-S sales tax relief.
       endif
       if(d(105).gt.0.d0) gcred = 0.d0                                        
 c Credits        
-      credref=pcred+gcred+earncr
       crednon=min(taxbc,chcr+ecred+ctc)
       taxbref=max(0d0,taxbc-crednon)
+      if(nofile.and.int(extnd(51)).eq.2) then
+c Form 538-S alone omits the state EIC from household income.
+c Check again if that could restore sales tax relief.
+         relief=gcred
+         if(gcred.eq.0d0.and.earncr.gt.0d0.and.d(105).eq.0d0)
+     &      then
+            call okincome(d,c,law,flate,mill,0d0,bloss,alone)
+            if(alone.le.merge(20000d0,50000d0,num.eq.1))
+     &         relief=40d0*(d(7)+d(8))
+         endif
+         if(taxbref-earncr-gcred.ge.-relief) then
+            taxinc=0d0
+            taxbc=0d0
+            rt=tss(2,1)/100d0
+            crednon=0d0
+            taxbref=0d0
+            earncr=0d0
+            gcred=relief
+         endif
+      endif
+      credref=pcred+gcred+earncr
       credit = crednon+credref                             
       statax=taxbc-credit
       if(int(extnd(30)).eq.137) write(0,ok37)

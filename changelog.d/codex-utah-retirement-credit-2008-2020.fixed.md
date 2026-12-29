@@ -1,0 +1,1 @@
+Utah 2008–2020: Counting each eligible filer by age lowers tax for working couples and raises it for singles credited twice. Before 2017, eligible filers under 65 get a credit based on retirement income.

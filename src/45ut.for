@@ -110,6 +110,9 @@ c rate from str 13mar2024 guessed at aif21,xmp,ylow
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
      &earncr,credit,rt,taxbc,rebate,solcrd,ctc,gcred,amt,fedtax,
      &rcred,refcrd,taxinh,taxinw,stath,statw
+      common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
+     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
+      dimension share(2)
       dimension d(255),c(255),aif92(1991:2007)                          
       dimension tabs(2,7),tabm(2,6),tab82(2,6),tab88(2,6),tabm88(2,6)           
       dimension tab96(2,6),tabm96(2,6),tab97(2,6),tabm97(2,6)                   
@@ -385,15 +388,26 @@ c  xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
          credtx=utcredit(d,c,law,exemp,taxinc)
 
 c Retirement credit
-         ibyr1=99999
-         ibyr2=99999
-         if(d(205).gt.0) ibyr1=law-d(205)
-         if(d(206).gt.0) ibyr1=law-d(206)
+c Utah Code 59-10-1019, TC-40C parts 2-4. Born by 1952.
+c Split shared income between eligible filers before each cap.
+         if(law.le.2016) then
+            retinc=d(20)+d(72)
+            if(int(extnd(49)).eq.20) retinc=d(72)
+            if(int(extnd(49)).eq.72) retinc=d(20)
+            call penalloc(d,retinc+c(79),law-1952,share(1),share(2))
+         endif
+         crdmax=0d0
+         do i=1,merge(2,1,mst.eq.2)
+            age=d(204+i)
+            if(law-age.gt.1952) cycle
+            if(age.ge.65) then
+               crdmax=crdmax+450d0
+            else if(law.le.2016) then
+               crdmax=crdmax+min(288d0,.06d0*max(0d0,share(i)))
+            endif
+         enddo
          retcrd = 0.d0
-         if(ibyr1.le.1952.or.ibyr2.le.1952) then
-           crdmax=0
-           if(c(205).le.0) crdmax=450
-           if(c(206).le.0) crdmax=crdmax+450           
+         if(crdmax.gt.0d0) then
            if(mst.eq.1) then                                                    
               phase = 25000.d0                                                  
            else                                                                 

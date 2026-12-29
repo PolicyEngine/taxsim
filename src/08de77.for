@@ -114,7 +114,14 @@ c Social Security Benefits and State Tax refund are not taxable
       agi=c(2)-c(79)-refund
 
 c unemployment compensation is not taxable in 2021                              
-      if(law.eq.2021) agi = agi - d(82) 
+      if(law.eq.2021) then
+         if(mst.eq.2) then
+c Option 79 can pair 2021 with a federal exclusion.
+            agi=agi-c(78)
+         else
+            agi=agi-d(82)
+         endif
+      endif
       bexp=d(9)+d(10)                                                     
       pension=d(20)+d(72)
       penexc = 0.                                                               
@@ -177,6 +184,11 @@ c column before line 12 Delaware AGI (filing status 4). Remove
 c taxable Social Security from the same column as splitagi.
          call penalloc(d,c(79),55,ssbent,ssbens)
          call uiowned(d,c,vui)
+c Section 1106(b)(10) leaves neither spouse any taxable UI.
+         if(law.eq.2021) then
+            vui(82)=0d0
+            vui(180)=0d0
+         endif
          call splitagi(agi-retded,retdedt+ssbent,retdeds+ssbens,
      &                 vui,c,agit,agis)
          cinc=agi-(agit+agis)

@@ -582,19 +582,18 @@ c kshome, a loss still offsets the household's other profits.
 c hhincome already floors partnerships and S corporations.
 c The 1997 food refund uses the same K-40H income.
          bloss=max(0d0,-(d(17)+d(79)+max(0d0,sum(d(211:215)))))
-         if(bloss.gt.0d0) then
+c Use the same rounding when a marginal cent erases the loss.
 c CSV household income includes the mill even for dependents
 c and when option 49 omits dividends from federal income.
-            rawhy=d(159)+bloss
-            if(.not.ispuf) rawhy=rawhy-.001d0
-            hycent=wcent(rawhy,d)
-            if(int(extnd(88)).gt.0) hycent=wdollar(rawhy,d)
-            if(hycent.le.prop(law)-1d0)
-     &         pcred=ptax*tablki(hom98,23,hycent,d)
+         rawhy=d(159)+bloss
+         if(.not.ispuf) rawhy=rawhy-.001d0
+         if(int(extnd(88)).gt.0) then
+            hycent=wdollar(rawhy,d)
          else
-            hycent=wcent(d(159),d)
-            if(hy.lt.prop(law)) pcred=ptax*tablki(hom98,23,hy,d)
+            hycent=wcent(rawhy,d)
          endif
+         if(hycent.le.prop(law)-1d0)
+     &      pcred=ptax*tablki(hom98,23,hycent,d)
       endif
 c Kansas food sales tax refund
       fd=0.                                                                     

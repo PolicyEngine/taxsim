@@ -1229,6 +1229,11 @@ c The payroll amount counts half of self-employment tax.
             endif
             ctc=x22*ctcpc
          endif
+c Both credits require a federal qualifying child. The state
+c age rules do not override IRC 152(b)(1).
+      elseif(d(105).gt.0d0.and.int(d(101)).ge.2005.and.
+     &       int(extnd(49)).ne.105) then
+         ctc=0d0
 c DR 0104CN lines 3, 6 and 9. Include each upper endpoint in
 c tablk3's strict lookup. Option 88 steps the declining tables.
       else

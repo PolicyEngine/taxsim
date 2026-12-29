@@ -1,0 +1,10 @@
+taxsimid,year,state,mstat,page,sage,depx,age1,age2,pwages,swages,childcare,idtl,opt1,opt1v,opt2,opt2v
+# Hawaii 2017 at $50,000. Only age 4 counts, so 20% of $2,400 = $480.
+1,1988,12,2,35,36,2,4,14,26000,24000,4800,2,79,29,0,0
+2,1989,12,2,35,36,2,4,14,26000,24000,4800,2,79,28,0,0
+# Age 12 counts, 13 does not. One cent over gives 15% of $2,400 = $360.
+3,1988,12,2,35,36,2,12,13,26000.01,24000,4800,2,79,29,88,1
+# Hawaii 1988 includes both ages under 15. At the floor, 10% of $4,800 = $480.
+4,1989,12,2,35,36,2,4,14,26000,24000,4800,2,79,-1,0,0
+# Hawaii 1989 excludes both teenagers, so the credit is zero.
+5,1988,12,2,35,36,2,13,14,26000,24000,4800,2,79,1,0,0

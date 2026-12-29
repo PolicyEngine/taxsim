@@ -369,7 +369,9 @@ c 43-1072(H)(6)(a)). azptc counts it from 2021.
           else
              other=max(0d0,d(21))
              if(int(extnd(49)).eq.21) other=0d0
-             hy=max(0d0,d(159)-d(91)+other)
+c A.R.S. 43-1072(I) excludes Arizona unemployment benefits.
+c Assume Arizona paid all UI (82 includes spouse UI, 180).
+             hy=max(0d0,d(159)-d(91)-d(82)+other)
           endif
           band=hy
           if(law.ge.1990) band=azband(hy,ptab(1,21),d)
@@ -742,10 +744,10 @@ c on joint returns since the input does not identify the owner.
       sales=max(-cap,a(68)+a(70))
       business=a(17)+a(79)+sum(a(211:215))
 c Keep other receipts as before, with alimony received (21).
-c Exclude Social Security (91).
+c Exclude Social Security (91) and presumed Arizona UI (82).
       other=a(72)
       if(law.le.2023) other=a(19)+a(23)+a(41)
-      azptc=max(0d0,a(11)+a(12)+a(14)+a(20)+a(82)+other
+      azptc=max(0d0,a(11)+a(12)+a(14)+a(20)+other
      &          +max(0d0,a(21))
      &          +business+sales)
       end
@@ -902,7 +904,7 @@ c A.R.S. 43-1072 limits the credit to property tax paid.
              hy=azptc(d,law)
           else
              hy=d(11)+d(12)+d(14)+max(-c(8),0d0)+d(17)+
-     &          d(211)+d(212)+d(20)+d(72)+d(82)
+     &          d(211)+d(212)+d(20)+d(72)
           endif
           if(d(7).eq.2.or.d(8).gt.0) then 
              band=azband(hy,ptabm(1,21),d)

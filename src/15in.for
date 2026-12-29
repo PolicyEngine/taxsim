@@ -74,11 +74,8 @@ c https://forms.in.gov/download.aspx?id=7505
 c 2020 fed. stded+ cash $300 contribution                                       
       if(law.eq.2020.and.c(26).lt.1.d0)                                    
      & agi = agi + c(235)
-c The exclusion to add back is the federal year's. With option 49 at
-c 14, which leaves interest out of the federal return, stay with the
-c state year's.
+c Use the federal year for the exclusion added back.
       iexyr=int(d(101))
-      if(int(extnd(49)).eq.14) iexyr=law
       if(law.eq.1981) agi=agi+divexc(d,c,iexyr)
      &   -min(d(12),100.*d(7))
 c Nontaxable portion of unemployment compensation                               
@@ -281,9 +278,21 @@ c https://www.in.gov/dor/files/ib110.pdf#page=2
       statax=statax-rebate
       return                                                                    
       end                                                                       
-      subroutine intax(d,c,statax,law)
+      subroutine intax(inputs,c,statax,law)
       implicit double precision(a-h,o-z)
       dimension d(255),c(255)
+      double precision inputs(255)
+      common /psubr/ dummy(13),extnd(0:100)
+c Match the gross inputs to the federal amounts before addbacks.
+      d=inputs
+      i49=int(extnd(49))
+      if(any(i49.eq.[12,14,82])) d(i49)=0d0
+c IT-40P uses household income computed before the omission.
+      if(law.le.1980.and.any(i49.eq.[11,12,14,17,20,68,70,
+     &   79,82,91,211,212,213,214,215])) then
+         d(i49)=0d0
+         d(159)=hhincome(d)
+      endif
       if(law.le.2022) then
          call intax77(d,c,statax,law)
       else

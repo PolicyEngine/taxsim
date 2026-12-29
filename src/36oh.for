@@ -10,7 +10,7 @@ c use only income left in federal AGI. Keep Schedule SE intact.
       dd=d
       i49=int(extnd(49))
       if(any(i49.eq.[17,20,72,211,212,214,215])) dd(i49)=0d0
-      if(i49.eq.17) dd(216)=0d0
+      if(i49.eq.17.or.i49.eq.216) dd(216)=0d0
       if(i49.eq.11) dd(85:86)=0d0
       if(law.ge.1999.and.maxval(d(47:49)).gt.0d0) then
          fagi=max(0d0,cleanfagi(d,c))
@@ -652,7 +652,9 @@ c tminus excludes band tops. Keep the unrounded tax base.
          endif
       endif
       statax = statax + statb
-      taxbc=statax  
+c Removing the dividend marker exposes exact half-cent ties.
+      if(int(extnd(49)).eq.12.and.statax.gt.0d0) statax=rndup(statax)
+      taxbc=statax
          
 c nonrefundable joint filing credit
       statax = max(0.0d0,statax - regcr)
@@ -693,8 +695,11 @@ c in order to receive two-earner joint deduction, each spouse
 c must have earned income of at least $500.
       pension=d(20)+d(72)
       call penalloc(d,pension,55,pent,pens)
-      agih=d(85)+pent+d(211)+d(212)+x(35)+d(17)-d(216)
-      agiw=d(86)+pens+d(214)+d(215)+x(36)+d(216)
+c UI shares come from the CSV, outside the state input array.
+      pui=merge(0d0,x(35),int(extnd(49)).eq.82)
+      sui=merge(0d0,x(36),int(extnd(49)).eq.82)
+      agih=d(85)+pent+d(211)+d(212)+pui+d(17)-d(216)
+      agiw=d(86)+pens+d(214)+d(215)+sui+d(216)
 c Deducted business income does not qualify. Allocate the
 c return's deduction in proportion to positive business income.
       if(law.ge.2013) then

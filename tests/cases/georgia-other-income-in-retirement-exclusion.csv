@@ -34,15 +34,16 @@ taxsimid,year,state,mstat,page,sage,pwages,ltcg,pensions,nonprop,opt1,opt1v,idtl
 # 70000 - 34000 - 4300 - 7400 = 24300, 340 + 6% of 14300 = 1198.
 14,2015,11,2,66,63,40000,0,0,30000,0,0,2,0,0
 # 15-16: 66 and 60. 24000 less the deduction of 24000 is 0: no tax and no refund.
-# 2023: 36000 - 7100 - 1300 - 7400 = 20200, 340 + 5.75% of 10200 = 926.50, less 500.
+# 2023: 36000 - 7100 - 1300 - 7400 = 20200, tax 926.50. In 2021 one owner can exclude 35000.
+# That leaves 1000 before deductions and no refund.
 15,2025,11,2,66,60,0,0,0,24000,0,0,2,0,0
 16,2023,11,2,66,60,0,0,0,36000,0,0,2,0,0
 # 17: the pension and nonprop may belong to one spouse, who can exclude 65000 of them.
 # 130000 - 65000 - 24000 = 41000 at 5.39% = 2209.90, as if nonprop didn't count.
 17,2024,11,2,65,65,0,0,65000,65000,0,0,2,0,0
-# 18: 66000 and 24000 don't fit under one limit. 2025: 24000 less 24000 is 0, so no refund either.
+# 18: in 2023 only one was 62 or older. Even 90000 - 35000 - 14500 exceeds the refund cap in tax.
 18,2025,11,2,66,63,0,0,66000,24000,0,0,2,0,0
-# 19: 66 and 59, who could itemize. The refund goes with the deduction taken, not with a cheaper trial.
-# 38761 - 7100 - 1300 - 7400 = 22961, 340 + 5.75% of 12961 = 1085.26, less 500 = 585.26. Federal:
-# (38761 - 25900 - 1400) x 10% = 1146.10.
+# 19: in 2020 one spouse could exclude 35000 of 38761, so no refund. In 2022 they itemize.
+# 38761 - 18098 - 2321 - 372.73 - 7400 = 10569.27, tax 340 + 5.75% of 569.27 = 372.73.
+# Federal: (38761 - 20791.73) x 10% = 1796.93.
 19,2022,11,2,66,59,0,0,0,38761,0,0,2,18098,2321

@@ -8,8 +8,8 @@ c 2024 xyz rate from 8may2024 str guessed rtmax,xmp,stold,std,perch
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
      &earncr,credit,rt,taxbc,rebate,solcrd,ctc,gcred,amt,fedtax,
      &rcred,refcrd,taxinh,taxinw,stath,statw
-      logical unsure,bytrial,asmain,before
-      common/gaown/paidk(2),unsure,bytrial,asmain,before
+      logical unsure,before
+      common/gaown/iowner,unsure,before(0:1)
       dimension d(255),c(255)                                           
       dimension tabs(2,6),tabm(2,6),gmp(7),fmp(7),rtmax(1977:last)              
       dimension xmp(1977:2022),stold(1987:last),std(1987:last,2),               
@@ -130,9 +130,10 @@ c 91A-3606 and O.C.G.A. 48-7-26. See 2022 IT-511, page 13.
            exemp=2*xmp23(2,law)+d(8)*xmp23(3,law)
         elseif(mst.eq.4) then
            exemp=1*xmp23(1,law)+d(8)*xmp23(3,law)
-        elseif(sep.eq.2.and.(d(8).gt.0.or..not.unsure)) then
-c An unsure separate return (see ga_retirement) stays without the
-c exemption of a filer who has no dependents.
+        elseif(sep.eq.2.and.(d(8).gt.0.or..not.unsure.or.
+     &         iowner.gt.0)) then
+c Keep the existing treatment of unsure separate filers only
+c for current tax. Earlier line 16 needs the filer exemption.
            exemp=xmp23(2,law)+d(8)*xmp23(3,law)
         endif
       elseif(law.ge.2024) then
@@ -263,8 +264,8 @@ c IT-511 retirement income exclusion worksheet, lines 1-14.
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       double precision input(255),losst,losss,losse
-      logical unsure,bytrial,asmain,before
-      common/gaown/paidk(2),unsure,bytrial,asmain,before
+      logical unsure,before
+      common/gaown/iowner,unsure,before(0:1)
       common/mtrstep/fdiff,mtr
       dimension d(255),c(255)
 c Statax projects d(17), wages and federal results to state law
@@ -299,6 +300,8 @@ c Lines 8 and 10 are alimony and other income: count positive
 c nonprop. A negative one can be an adjustment, not a loss.
       other=max(0d0,d(21))
       shared=d(12)+d(14)+d(23)+c(6)+c(8)
+      scorp=d(213)
+      if(extnd(86).gt.0d0) scorp=0d0
 c IT-511 Schedule 1 retains section 461(l) before CARES.
 c The low-income credit still uses federal AGI.
       excess=c(226)
@@ -321,6 +324,7 @@ c when option 86 replaces the individual Schedule E amounts.
             earnedt=earnedt+share*losst
             earneds=earneds+share*losss
             shared=shared+share*losse
+            scorp=scorp+share*max(0d0,-scorp)
          endif
       endif
 c Split unallocated investments only on joint returns. A dependent
@@ -342,9 +346,9 @@ c who owns a couple's pensions, investments and other income. Two
 c owners can give exclusions that differ by no more than the losses
 c (or the gains, if less) and what one spouse alone would have over
 c the limit. The limit is 0 for a spouse under 62. If that is over a
-c cent, the return is unsure: nonprop stays out, and priorrebate
-c takes this year's line 16. A cent more or less, or TAXSIM's $.001
-c of dividends, doesn't matter.
+c cent, the return is unsure: nonprop stays out of current tax.
+c A cent more or less, or TAXSIM's $.001 of dividends, doesn't
+c matter.
       unsure=.false.
       eldest=d(205)
       if(d(2).eq.2) eldest=max(d(205),d(206))
@@ -369,9 +373,31 @@ c A marginal rate keeps the answer of the return itself, so that it
 c can't show the step between the two.
       if(eldest.ge.62) then
          if(law.ge.2011.and.d(213).ne.0d0) unsure=.true.
-         if(fdiff.ne.0d0) unsure=before
-         before=unsure.or.asmain
-         if(before.or.(d(2).eq.2.and.min(d(205),d(206)).lt.62))
+         i=min(iowner,1)
+         if(fdiff.ne.0d0) unsure=before(i)
+         before(i)=unsure
+c For earlier line 16, assign the whole pool by halves, to the
+c filer or to the spouse. Assume material participation for
+c S corporation income (worksheet line 2 instead of Schedule E).
+         if(iowner.gt.0.and.unsure) then
+            part=1d0
+            if(d(2).eq.2) then
+               shared=2d0*shared
+               if(iowner.eq.1) part=.5d0
+               if(iowner.eq.3) part=0d0
+            endif
+            pool=shared+d(20)+d(72)+other-scorp
+            if(d(205).ge.62) then
+               x5t=max(0d0,min(earnedt+part*scorp,rtmxern))
+               x14t=max(0d0,part*pool)
+            endif
+            if(d(2).eq.2.and.d(206).ge.62) then
+               x5s=max(0d0,min(earneds+(1d0-part)*scorp,rtmxern))
+               x14s=max(0d0,(1d0-part)*pool)
+            endif
+            return
+         endif
+         if(unsure.or.(d(2).eq.2.and.min(d(205),d(206)).lt.62))
      &      other=0d0
          shared=shared+merge(other/2d0,other,d(2).eq.2)
       endif

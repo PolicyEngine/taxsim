@@ -28,21 +28,25 @@ c calculation resets /newshr/ and /calc/ before using them again.
       logical replay
       common/gareplay/band,replay
       common/mtrstep/fdiff,mtr
-      logical keepstd,priorunsure,nowunsure
-      logical, save :: priorbase=.false.
-      logical, save :: basestd=.false.
-      double precision, save :: basecredit=0d0
+      logical keepstd
+      logical, save :: basestd(3)
+      double precision, save :: basecredit(3)
       logical wide,separate,eicok
-      logical unsure,bytrial,asmain,before
-      common/gaown/paidk(2),unsure,bytrial,asmain,before
+      logical unsure,before
+      common/gaown/iowner,unsure,before(0:1)
       common/gayear/owncap
       logical isexe,agevars,depvars,ispuf
       common/comexe/isexe,agevars,depvars,ispuf
 
       paid=0d0
       replay=.false.
-      bytrial=.false.
-      asmain=.false.
+      iowner=0
+      unsure=.false.
+      if(fdiff.eq.0d0) then
+         before=.false.
+         basestd=.false.
+         basecredit=0d0
+      endif
       owncap=0d0
       id=int(abs(d(6)))
       if(id.eq.24) then
@@ -130,12 +134,11 @@ c The return refunds its own tax: tcalc does it once that is known.
          extnd(27)=2d0
          if(int(extnd(49)).eq.4.and.i51.ne.3) extnd(49)=0d0
          extnd(79)=0d0
-c A couple's income ownership can matter in just one year.
-c Keep the two base decisions separate for marginal rates.
-         nowunsure=.false.
-         if(fdiff.ne.0d0.and.max(d(205),d(206)).ge.62d0)
-     &      nowunsure=before
-         if(fdiff.ne.0d0) before=priorbase
+c Choose the earlier deduction independently for each owner.
+c Start with equal shares. Only an unsure couple needs more.
+         paid=cap
+         do j=1,3
+         iowner=j
          best=huge(best)
          f24=0d0
          f26=0d0
@@ -157,7 +160,6 @@ c In 2021 the federal child credit also counted children of 17.
             band=0d0
             call tcalc2(q,iy,0d0)
             replay=.false.
-            asmain=asmain.or.unsure
             cost=f(1)+f(74)
 c Choose as tcalc does: the standard deduction on a tie, unless its
 c trial ended up itemizing fewer expenses (#472).
@@ -167,13 +169,13 @@ c trial ended up itemizing fewer expenses (#472).
 c A small probe can cross a tie within a printed credit band.
 c Keep the base election there, but allow a real credit step.
                if(fdiff.eq.0d0) then
-                  basestd=keepstd
-                  basecredit=band
+                  basestd(j)=keepstd
+                  basecredit(j)=band
                elseif(i51.eq.0.and.int(extnd(88)).le.0.and.
      &            abs(fdiff).le.1d0.and.abs(cost-best).lt.abs(fdiff)
-     &            .and.s(11).ge.s(13).and.band.eq.basecredit.and.
+     &            .and.s(11).ge.s(13).and.band.eq.basecredit(j).and.
      &            band.gt.0d0.and.band.lt.26d0.and.d(105).eq.0) then
-                  keepstd=basestd
+                  keepstd=basestd(j)
                endif
                if(keepstd) cycle
             endif
@@ -183,37 +185,13 @@ c Keep the base election there, but allow a real credit step.
 c Line 16 is in whole dollars on the form (option 88).
             tax16=s(13)
             if(int(extnd(88)).gt.0) tax16=wdollar(tax16,q)
-            paid=min(cap,tax16)
 c The later acts admit claimed dependents who earned income.
-            if(d(105).gt.0d0.and.f(205).le.0d0) paid=0d0
+            if(d(105).gt.0d0.and.f(205).le.0d0) tax16=0d0
          enddo
-         priorunsure=asmain
-         if(fdiff.eq.0d0) priorbase=priorunsure
-         before=nowunsure
-         asmain=.false.
-c A return that is unsure in ga_retirement, for the earlier year or
-c this one, keeps the refund limited by this year's line 16. That can
-c differ also when a filer with scorp turns 62. Work this
-c return out with its own year and options, and give each trial of
-c tcalc the refund that goes with its deduction. Line 16 isn't
-c rounded here.
-         if(priorunsure.or.
-     &      ((d(2).eq.2d0.or.d(213).ne.0d0).and.
-     &       max(d(205),d(206)).ge.62d0)) then
-            extnd=saved
-            if(int(extnd(49)).eq.4.and.i51.ne.3) extnd(49)=0d0
-            do k=2,1,-1
-               if(any(i51.eq.[1,2]).and.k.eq.i51) cycle
-               q=d
-               if(i51.ne.3) q(4)=-k
-               call tcalc2(q,int(d(101)),0d0)
-               asmain=asmain.or.unsure
-               paidk(k)=min(cap,s(13))
-               if(d(105).gt.0d0.and.f(205).le.0d0) paidk(k)=0d0
-            enddo
-            if(priorunsure.or.asmain) paid=paidk(merge(1,2,i51.eq.2))
-            bytrial=(priorunsure.or.asmain).and.i51.eq.0
-         endif
+         paid=min(paid,tax16)
+         if(.not.unsure.or.d(2).ne.2d0) exit
+         enddo
+         iowner=0
          extnd=saved
          return
       endif

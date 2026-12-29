@@ -1,1 +1,1 @@
-For 2020 cash donors, option 30 now compares both taxes regardless of option 51, avoiding excess tax when the standard filer's gift deduction of up to $300 or itemizing saves more.
+Option 30 in 2020: with a cash gift, TAXSIM now compares the tax with the standard deduction, which allowed up to $300 of gifts on top, and the tax with itemized deductions. It compared the deductions without that gift, so some people itemized and paid up to $107 too much.

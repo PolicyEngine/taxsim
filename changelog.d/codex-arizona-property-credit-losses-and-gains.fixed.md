@@ -1,0 +1,1 @@
+Arizona 2021 to 2025: losses, profits and capital gains now count in the household income of the property tax credit as Form 140PTC and the state's ruling say, and alimony too. TAXSIM left most of them out, and from 2024 it counted rental and S corporation losses the wrong way round.

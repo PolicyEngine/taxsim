@@ -1,0 +1,1 @@
+In 2001, filers claimed as dependents paid up to $300 too much regular federal tax before state deduction feedback because TAXSIM omitted the line 40 worksheet. Apply it before AMT and credits and account for the Utah deduction and Nebraska minimum tax.

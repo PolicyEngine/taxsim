@@ -1,0 +1,1 @@
+Filers claimed by someone else could pay too little tax or get too large a refund because Indiana counted their children for an extra exemption from 2005 and Vermont paid them the child tax credit from 2022. Option 49 set to 105 still ignores the claim.

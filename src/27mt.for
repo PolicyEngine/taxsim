@@ -289,9 +289,8 @@ c Schedule W needs both earnings. Line 10b needs a cash gift.
      &      hyadj=hyadj-c(32)
       endif
       if(iyr.eq.2020.and.iomit.ne.58) hyadj=hyadj+c(235)
-c The deduction has parts of a cent, and TAXSIM adds $.001 to
-c dividends. Leave that out and take the income in whole cents. The
-c marginal pass adds to it what the base run rounded.
+c Leave out TAXSIM's $.001 dividend. The marginal pass keeps
+c the base run's rounding adjustment for the credit amount.
       hynew=hhmont(raw,law)-hyadj
 c 2021 Form 2EC, line 7: include the Economic Impact Payment.
 c Include it before rounding household income.
@@ -864,8 +863,15 @@ c choose a band. The credit itself keeps the cents.
 c Only the smooth table uses the historical interpolation knots.
            hyform=hycent
            if(int(extnd(88)).gt.0) then
-c Round once, before rounding the deduction to cents.
-              hyform=wdollar(hynew,d)
+c Use Schedule SE in cents for the band, keeping the marginal
+c change in the credit amount at full precision.
+              hyform=hynew
+              if(iyr.ge.1990) then
+                 seded=.5d0*cin(175)
+                 if(iyr.eq.2011.or.iyr.eq.2012) seded=cin(214)
+                 hyform=hyform+(seded-wcent(seded,d))
+              endif
+              hyform=wdollar(hyform,d)
            endif
 c Half of retirement benefits, if more, comes off from 1989 (HB 280
 c of 1989) through 1996. HB 591 of 1997 made it a flat $6,300.
@@ -1202,7 +1208,15 @@ c The marginal pass adds to it what the base run rounded.
       if(fdiff.eq.0d0) hyup24=wcent(hyc,d)-hyc
       hyform=wcent(hyc,d)
 c Only the form rounds income before selecting the bands.
-      if(int(extnd(88)).gt.0) hyform=wdollar(hyc,d)
+      if(int(extnd(88)).gt.0) then
+         hyform=hyc
+         if(iyr.ge.1990) then
+            seded=.5d0*c(175)
+            if(iyr.eq.2011.or.iyr.eq.2012) seded=c(214)
+            hyform=hyform+(seded-wcent(seded,d))
+         endif
+         hyform=wdollar(hyform,d)
+      endif
       pcred=0d0
       if(isold.and.hyform.lt.45000d0) then
          hirate=tablk(hirt,12,hyform-12600d0,d)

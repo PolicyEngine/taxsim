@@ -397,6 +397,7 @@ c Whole dollars: round each category, then the share of the loss.
 c NJ-1040 Worksheets G and H. Owners and tenants compare the
 c tax saved by deducting home tax and 18% of rent with $50.
       ptax=d51+.18d0*d(160)
+      if(int(extnd(49)).eq.51) ptax=.18d0*d(160)
       pcred=0d0
       if(notax) then
 c N.J.S.A. 54A:3A-20 allows the credit to elderly, blind or

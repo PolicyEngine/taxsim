@@ -29,7 +29,7 @@ c Tax Recapture
       dimension ptc91s(2,6),ptc91h(2,6)                                 
       dimension ptcs(29),ptch(29),ptcj(29),ptcr(29),ptc(2,29)
       integer period(2000:last),limits(4,9)
-      common/data51/d51
+      common/data51/paid51
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
 
@@ -713,6 +713,8 @@ c Credit for property taxes paid on your primary residence and/or
 c motor vehicle : since 1996 year and not more than $100                        
 c $500 in 2000, $425 in 1999, $350 in 1998, $215 in 1997                        
 c CGS 12-704c credits local property tax paid on the home.
+      d51=paid51
+      if(int(extnd(49)).eq.51) d51=0d0
       pcred = 0.d0                                                              
       if(law.eq.1996)  then                                                     
          pcred = min(prop(law),d51)

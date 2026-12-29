@@ -1,9 +1,14 @@
-      subroutine cttax(d,c,statax,law)
+      subroutine cttax(raw,c,statax,law)
       implicit double precision(a-h,o-z)
-      dimension d(255),c(255),regular(255)
+      dimension raw(255),d(255),c(255),regular(255)
+      common /psubr/ dummy(13),extnd(0:100)
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
      &earncr,credit,rt,taxbc,rebate,solcrd,ctc,gcred,amtplus,fedtax,
      &rcred,refcrd,taxinh,taxinw,stath,statw
+c Schedule 1 cannot subtract a pension or benefit absent from AGI.
+      d=raw
+      i=int(extnd(49))
+      if(any(i.eq.[20,72,91])) d(i)=0d0
       if(law.ge.2024) then
          call cttax24(d,c,statax,law)
       elseif(law.lt.1993.or.c(70).le.0d0) then
@@ -662,6 +667,7 @@ c Property Tax Credit
 c CT-1040 Schedule 3, CGS 12-704c(c). Separate returns have
 c half the joint threshold and half the joint band width.
       proptax=min(300d0,d51)
+      if(int(extnd(49)).eq.51) proptax=0d0
       m=mst5
       proppos=propa(m,law)
       width=10000d0

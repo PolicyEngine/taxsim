@@ -1,0 +1,9 @@
+taxsimid,year,state,mstat,page,pwages,pensions,proptax,opt1,opt1v,idtl,opt2,opt2v
+# CT at 50000 with no home tax or no pension. 300 + 5% of 40000,
+# less the 10% personal credit, gives 2070 on both returns.
+1,2022,7,1,45,50000,0,8000,49,51,2,88,1
+2,2023,7,1,68,50000,20000,0,49,20,2,88,1
+# NJ at 51000 less 1000. No owner deduction or credit.
+# 717.50 + 5.525% of 10000 = 1270.
+3,2018,31,1,45,51000,0,8000,49,51,2,0,0
+4,2025,31,1,45,51000,0,8000,49,51,2,0,0

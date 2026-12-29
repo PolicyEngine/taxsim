@@ -24,7 +24,7 @@ c 2025 guessed at retmaxa
       dimension eicrt(2000:last)
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
-      common/data51/d51
+      common/data51/paid51
       common/calc/
      &hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
      &earncr,credit,rt,taxbc,rebate,solcrd,ctc,gcred,amt,
@@ -349,6 +349,8 @@ c dividend adjustment cannot put a nonfiler above the threshold.
       endif
 
 c Home tax and the tax share of rent paid by this filer.
+      d51=paid51
+      if(int(extnd(49)).eq.51) d51=0d0
       ptax=d51+.18d0*d(160)
 c Mixed claims prorate flat amounts by time in each home.
 c Without dates assume equal periods as owner and tenant.

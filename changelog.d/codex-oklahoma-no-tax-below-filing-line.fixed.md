@@ -1,0 +1,1 @@
+Oklahoma, 1997–2025: Remove tax charged to residents below the filing requirement, keep their refundable credits, and reduce excess property and sales tax relief where other income was omitted or alimony paid lowered household income.

@@ -1,1 +1,1 @@
-Montana, 1989–96: Corrected excess elderly homeowner and renter credits when options 88 or 30 put income in a lower band by rounding before subtracting half of retirement benefits.
+Montana 1989 to 1996: with option 88 or 30 the credit for older homeowners and renters could use the band below the right one when half of the pension wasn't a whole dollar. The credit was up to $33 too large.

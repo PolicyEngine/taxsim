@@ -544,6 +544,11 @@ c household income up to $47,000, capped at $3,000; dependents barred.
              mill=0d0
              if(.not.ispuf) mill=min(.001d0,max(0d0,d(12)))
              div=d(12)-mill
+c nlaw restores omitted dividends before the state calculation.
+             if(int(extnd(49)).eq.12) then
+                div=0d0
+                mill=0d0
+             endif
 c 32 V.S.A. 6061(5)(A) (Act 143 of 2012 sec. 10) nets sole-proprietor
 c gains and losses (HI-144 line i), but keeps rental/royalty (line l)
 c and K-1/S-corp/farm gains (line m) floored separately at zero.

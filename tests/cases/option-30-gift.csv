@@ -2,7 +2,9 @@ taxsimid,year,state,mstat,page,pwages,mortgage,charcash,idtl,opt1,opt1v,opt2,opt
 # 2020 standard: 90000 - 300 - 12400 = 77300. Tax 4617.50 +
 # .22(77300 - 40125) less recovery rebate 450 + .05(300) = 12331.
 # Itemizing saves 22% of mortgage above 12400 but loses $15 rebate.
-# At 12200 forced items cost 44 + 15 more. At 12500 save 22 - 15.
+# At 12200 items cost 44 + 15 more. At 12500 save 22 - 15.
+# Option 30 overrides 51 in either order. Rows 5 and 6 therefore
+# match rows 4 (12324 itemized) and 3 (12331 standard).
 1,2020,0,1,40,90000,12100,300,2,30,1,0,0
 2,2020,0,1,40,90000,12101,300,2,30,1,0,0
 3,2020,0,1,40,90000,12200,300,2,30,1,0,0

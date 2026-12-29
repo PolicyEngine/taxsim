@@ -300,12 +300,11 @@ c uncomment this for production, include for mrh testing
 c set up for comparison to PSL or TaxAct
       if(int(extnd(30)).ge.1) then 
 c In 2020 Form 1040 line 10b lowers AGI only on the standard
-c return. Compare both taxes unless the filer forced a choice.
+c return. Option 30 overrides option 51 to compare both taxes.
 c In 2021 law87 already counts line 12b with the standard amount.
          if(lawyr.eq.2020.and.data(58).gt.0d0.and.
      &      int(extnd(49)).ne.58) then
-            if(int(extnd(51)).ne.1.and.int(extnd(51)).ne.2)
-     &         extnd(51)=0d0
+            extnd(51)=0d0
          else
             extnd(51)=3d0
          endif

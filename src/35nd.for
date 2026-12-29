@@ -9,6 +9,8 @@
       logical ndtrial,nduse
       common/ndse/ndcredit,ndtrial,nduse
       common/ndgiftc/nogift
+      common/cficachg/foasdi,femtx
+      dimension pay(255),pc(255)
       common/mtrstep/fdiff,mtr
       double precision ndtable
       common/comexe/isexe,agevars,depvars,ispuf
@@ -588,17 +590,39 @@ c tax4  tax on taxin4 on single sched line 9
 c schedtax is the joint schedule tax on line 10
       pension=d(20)+d(72)
       if(law.ge.2007.and.mst.eq.2) then
+          iomit=int(extnd(49))
+          if(law.ge.2021) then
+             if(iomit.eq.20) pension=d(72)
+             if(iomit.eq.72) pension=d(20)
+          endif
           call penalloc(d,pension,55,pent,pens)
           tqual=c(205)+pent
           squal=c(206)+pens
           testti=taxinc
           testq=min(tqual,squal)
           if(law.ge.2021) then
-c ND-1 line 22, NDCC 57-38-01.28(4)(a). Schedule SE line 3
-c nets each spouse's businesses. Restore only the losses that
-c sstax floors at zero, leaving positive earnings unchanged.
-             tqual=tqual+min(0d0,d(17)-d(216)+d(211)+d(212))
-             squal=squal+min(0d0,d(216)+d(214)+d(215))
+c ND-1 line 22, NDCC 57-38-01.28(4)(a). Reapply nlaw's
+c omission locally. With 216 omitted the whole of 17 remains
+c with the primary filer. With 17 omitted neither part stays.
+             pay=d
+             pc(209:210)=c(209:210)
+             if(any(iomit.eq.[11,85,86,17,216,211,212,214,215])) then
+                pay(iomit)=0d0
+                if(iomit.eq.11) pay(85:86)=0d0
+                if(iomit.eq.17) pay(216)=0d0
+                pay(11)=pay(85)+pay(86)
+c Recompute each wage cap without changing the FICA rate probe.
+                saveoas=foasdi
+                savehi=femtx
+                call sstax(pay,pc,int(d(101)))
+                foasdi=saveoas
+                femtx=savehi
+             endif
+c Schedule SE line 3 less Schedule 1 line 15, losses in full.
+             tnet=pay(17)-pay(216)+pay(211)+pay(212)
+             snet=pay(216)+pay(214)+pay(215)
+             tqual=max(0d0,pay(85))+pent+tnet-.5d0*pc(209)
+             squal=max(0d0,pay(86))+pens+snet-.5d0*pc(210)
              testq=wcent(min(tqual,squal),d)
              testti=wcent(taxinc,d)
           endif

@@ -1,0 +1,1 @@
+North Dakota 2021 to 2025: in the marriage penalty credit a business profit now counts less half of the self-employment tax, as in the booklets, not at 92.35%. Wages, pensions and business income that option 49 leaves out no longer count.

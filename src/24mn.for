@@ -1721,7 +1721,10 @@ c         agi=agi-c(79)
       endif
 c     pnsion exclusion                                                          
       if(law.le.1986) then                                                      
-         taxpen=d(20)+d(72)                                               
+c nlaw restored the pension that option 49 left out of AGI.
+         taxpen=0d0
+         if(i49.ne.20) taxpen=d(20)
+         if(i49.ne.72) taxpen=taxpen+d(72)
          tlim=max(0.0d0,c(2)-pnsion(law,2))                                
          penexc=min(taxpen,max(0.0d0,pnsion(law,1) - tlim))                     
 c     true after 1987**********************                                     

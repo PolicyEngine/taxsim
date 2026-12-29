@@ -1,1 +1,1 @@
-With option 88, Hawaii rate schedules from 2007 use whole-dollar starting amounts for each filing status when calculating regular tax and the capital gains limit.
+Hawaii from 2007 with option 88: tax uses the whole-dollar starting amounts that the rate schedules print, so it moves by up to 40 cents.

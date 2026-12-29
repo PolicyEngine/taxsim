@@ -139,6 +139,10 @@ bond interest. Exclude that amount from `intrec`. The option defaults to
 zero and affects only the Nebraska calculation. Enter additions before
 subtracting any Nebraska deductions.
 
+Option 49 leaves out the one input whose number `opt1v` gives. TAXSIM works
+out the federal and the state return as if that input were zero. Payroll tax
+and the deduction for half of the self-employment tax stay as they are.
+
 With option 89 positive, enter primary professional income in `rentpaid`
 in place of `pprofinc`. The return then has zero rent expense. Keep
 primary business income in `pbusinc` and property income in `otherprop`.

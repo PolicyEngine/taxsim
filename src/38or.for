@@ -257,8 +257,10 @@ c original mill here, since c(79) includes its effect on benefits.
       orui=in(law,1981,1984).and.d(82).gt.0d0.and.
      &     int(extnd(49)).ne.82
       keepui=.false.
+c Earlier Oregon law predates the federal two-earner deduction.
+c Include it in AGI once, also in the base for taxable benefits.
+      if(law.le.1986.and.in(iyr,1982,1986)) agi=agi+c(32)
       if(law.ge.1982.and.law.le.1986) then
-        agi=agi+c(32)
 c Federal 1981 used the full combined exclusion and already
 c included the benefits taxable under Oregon's 1982 rule.
         keepui=int(d(101)).eq.1981
@@ -290,8 +292,6 @@ c before the disability exclusion and before taxable benefits.
         base=cleanfagi(d,c)-c(78)+(agi-c(2))
         total=base+d(82)
         if(in(iyr,1979,1983)) total=total+c(82)
-        if(law.eq.1981.and.in(iyr,1982,1986))
-     &     total=total+c(32)
         untax=0d0
         if(wcent(total,d).gt.unex(mst))
      &     untax=min(.5d0*(total-unex(mst)),d(82))

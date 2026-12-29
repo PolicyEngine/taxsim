@@ -1,0 +1,1 @@
+Oregon charged federal itemizers too little in 1977, denied some parents a dependent care credit in 1989–2015 and rounded working family credits too high or low in 2001–15 by using exact costs. Option 79 understated tax for two-earner couples under 1977–81 law and recipients of refundable federal credits under 2022–25 law.

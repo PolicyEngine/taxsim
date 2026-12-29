@@ -10,6 +10,13 @@ c value for the credit unless option 49 left it out.
       d=raw
       i=int(extnd(49))
       if(any(i.eq.[51,56,66])) d(i)=0d0
+c IT-214 and the 1979 deduction use household income.
+c The 1987-88 surtax and IT-201 use the remaining receipts.
+      if(any(i.eq.[11,12,14,17,20,68,70,72,79,82,91,211,212,
+     &   213,214,215])) then
+         d(i)=0d0
+         if(law.eq.1979) d(159)=hhincome(d)
+      endif
       realty=d51
       if(i.eq.51) realty=0d0
       propcr=it214()

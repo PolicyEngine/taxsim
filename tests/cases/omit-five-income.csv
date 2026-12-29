@@ -1,0 +1,12 @@
+taxsimid,year,state,mstat,page,pwages,dividends,intrec,ltcg,pui,pensions,idtl,opt1,opt1v
+# CA 1977. Only wages remain. $30,000 - $1,000 = $29,000 taxable.
+# First $15,500 costs $830, plus 11% of $13,500 = $2,315 before credits.
+1,1977,5,1,40,30000,0,8000,0,0,0,2,49,14
+2,1977,5,1,40,30000,0,0,12000,0,0,2,49,70
+3,1977,5,1,40,30000,0,0,0,0,20000,2,49,20
+# NC 1980. $30,000 - $550 - $2,100 = $27,350.
+# $480 + 7% of $17,350 = $1,694.50 for either omission.
+4,1980,34,1,40,30000,8000,0,0,0,0,2,49,12
+5,1980,34,1,40,30000,0,0,0,9000,0,2,49,82
+# NY 1987. With no unearned income the 3% surtax on it is zero.
+6,1987,33,1,40,180000,0,0,0,9000,0,2,49,82

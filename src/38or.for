@@ -570,6 +570,7 @@ c 58 in 1991-92, 59, 60 and 61 in the next pairs of years, then 62.
             if(d(206).lt.minage) pens=0
             retinc=maX(0.d0,pent+pens)             !xline3
             base=max(0d0,7500.d0*txp-d(91))        !xline6
+            if(int(extnd(49)).eq.91) base=7500d0*txp
             h=max(0d0,household-15000.d0*txp)    !xline9
             rcred=0.09d0*(min(retinc,max(0.d0,base-h)))
          endif
@@ -632,6 +633,8 @@ c ORS 315.262(1)(f) requires a qualifying child under 13.
       ncccr = min(2,numlt(13,d))
       if(in(law,1997,2015).and.sep.eq.1.and.ncccr.gt.0) then
         divinc=d(12)+d(14)+max(0d0,c(6))
+        if(int(extnd(49)).eq.12) divinc=d(14)+max(0d0,c(6))
+        if(int(extnd(49)).eq.14) divinc=d(12)+max(0d0,c(6))
         if(law.lt.2001) then
           invok=divinc.lt.wfdiv(law)
           fam(1,1:6)=fam97(numhh,:)*aifam(law)
@@ -976,6 +979,8 @@ c calculation, including on the independent itemized trial.
       d=raw
       i49=int(extnd(49))
       if(any(i49.eq.[50,51,56,58,66,72])) d(i49)=0d0
+c The older UI worksheet can recompute federal benefits.
+      if(law.le.1984.and.i49.eq.82) d(82)=0d0
 c OR-WFHDC-TB counts a filer claimed as a dependent. Households
 c of eight or more share the same poverty guideline.
       if(law.ge.2016.and.d(64).gt.0d0) then
@@ -1218,6 +1223,7 @@ c Retirement Credit
          if(d(206).lt.62) pens=0
          retinc=maX(0.d0,pent+pens)             !xline3
          base=max(0d0,7500.d0*txp-d(91))        !xline6
+         if(int(extnd(49)).eq.91) base=7500d0*txp
          h=max(0d0,household-15000d0*txp)        !xline9
          rcred=0.09d0*(min(retinc,max(0.d0,base-h)))
       endif

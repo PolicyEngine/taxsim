@@ -11,6 +11,14 @@ c tcalc supplies the elected sales tax in place of item 50.
       if(any(i.eq.[20,51,56,58,72])) d(i)=0d0
       if(i.eq.50.and.law.lt.2003) d(50)=0d0
       if(i.eq.14.and.law.eq.1982) d(14)=0d0
+c Restore only exclusions on receipts left in the return.
+      if(law.le.1986.and.i.eq.12) d(12)=0d0
+      if(i.eq.82) d(82)=0d0
+c Before joint filing, divide only wages included in AGI.
+      if(law.le.1988.and.i.eq.11) then
+         d(11)=0d0
+         d(85:86)=0d0
+      endif
       if(law.le.2021) then
          call nctax77(d,c,statax,law)
       else 

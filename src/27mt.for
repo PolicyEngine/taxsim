@@ -269,6 +269,8 @@ c Keep raw income for the separate household income test.
       endif
       if(iomit.eq.91) d(91)=0d0
       if(iomit.eq.11) d(85:86)=0d0
+c Exclude each spouse's own business before dividing the rest.
+      if(any(iomit.eq.[211,212,214,215])) d(iomit)=0d0
       if(iomit.eq.17) then
          d(17)=0d0
          d(216)=0d0
@@ -854,8 +856,8 @@ c Laws of Montana 1981, ch. 584, secs. 1(5), 6(3) and 6(4).
            hyold=d(11)+d(12)+raw(14)+d(19)+raw(20)+d(23)
      &         +d(41)+raw(82)
      &         +max(0d0,raw(17)-raw(216))+max(0d0,raw(216))
-     &         +max(0d0,d(211))+max(0d0,d(212))
-     &         +max(0d0,d(214))+max(0d0,d(215))
+     &         +max(0d0,raw(211))+max(0d0,raw(212))
+     &         +max(0d0,raw(214))+max(0d0,raw(215))
      &         +max(0d0,d(213))+max(0d0,d(79))+max(0d0,d(21))
      &         +max(0d0,d(68)+d(70))
            hy81=hynew+hyup

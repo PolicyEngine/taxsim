@@ -1033,6 +1033,14 @@ c Schedule CA and the AMT use expenses after option 49.
       d=raw
       i=int(extnd(49))
       if(any(i.eq.[50,51,58])) d(i)=0d0
+c Through 1986 California builds income from gross receipts.
+c Form 3514 also uses gross wages and gains before loss limits.
+      if(law.le.1986.and.any(i.eq.[11,12,14,17,20,68,70,79,82,
+     &   91,211,212,213,214,215])) then
+         d(i)=0d0
+         if(law.le.1983) d(159)=hhincome(d)
+      endif
+      if(law.ge.2022.and.any(i.eq.[11,68,70])) d(i)=0d0
       if(law.le.2020) then
          call catax77(d,c,statax,law,eicok,.001d0)
       else

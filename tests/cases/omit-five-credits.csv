@@ -1,0 +1,9 @@
+taxsimid,year,state,mstat,page,sage,pwages,swages,pbusinc,intrec,pensions,gssi,idtl,opt1,opt1v
+# MT columns start at 30,000 and 15,000, with no 9,000 to split.
+# 45,000 - 1,760 exemptions - 11,372.05 federal = 31,867.95.
+1,1981,27,2,40,40,30000,15000,9000,0,0,0,2,49,211
+2,1981,27,2,40,40,30000,15000,0,0,0,0,2,0,0
+# OR retirement credit at 15,000 household income. Omitting benefits
+# leaves a 7,500 ceiling, so 6,000 x 9% = 540 before the tax limit.
+3,1998,38,1,70,0,0,0,0,9000,6000,18000,2,49,91
+4,1998,38,1,70,0,0,0,0,9000,6000,0,2,0,0

@@ -1,0 +1,1 @@
+New York 2018 to 2025: the child care credit now follows the formula of the Tax Law. TAXSIM drew straight lines between a few entries of the form's table, so the credit was some dollars too high or too low.

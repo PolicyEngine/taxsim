@@ -248,7 +248,12 @@ c     if(law.ge.1986) agi = agi - min(3000.*d(9),d(72)+d(20))
       endif                                                                     
 c For 2021+ unemployment provided by the federal government/DC/any other state, 
 c are excluded in the computation of District gross income.                     
-      if(law.ge.2021) agi = agi - c(78)
+      sedis=0d0
+      if(law.ge.2021) then
+         call dcloss(d,c,v,addh,addw)
+         sedis=addh+addw
+         agi=agi-c(78)+sedis
+      endif
 c  Standard Deduction                                                           
       if(law.le.1981) then                                                      
         stded = twn(.1d0*agi,0.0d0,1000.d0/sep)                                 
@@ -430,7 +435,7 @@ c  Taxable Income
         call look(tab22,taxinc,7,n,statax,1.0d0,0.0d0,rt,d)
       endif      
       if(mst.eq.2.and.agi.gt.0) then
-         v=d
+         if(law.lt.2021) v=d
          cc=c
          ownh=0d0
          ownw=0d0
@@ -477,7 +482,11 @@ c Schedule S, Calculation J. Neither column includes benefits.
             v(82)=0d0
             v(180)=0d0
             if(d(101).lt.1990d0) cc(209:210)=0d0
-            call splitagi(agi,0d0,0d0,v,cc,agih,agiw)
+            call splitagi(agi-sedis,0d0,0d0,v,cc,agih,agiw)
+            if(law.ge.2021) then
+               agih=agih+addh
+               agiw=agiw+addw
+            endif
          else
             if(law.le.2020.and.law.ne.2004.and.law.ne.2007)
      &         call uiowned(d,c,v)
@@ -537,7 +546,7 @@ c  if(law.le.1981) chcr = .06*c(76)
 
 c  Credit for Keep Child Care Affordable
       if(law.ge.2018) then
-         if(dcelc(taxinc,deduc,fullit,0d0,chcrklim(:,law),d,c,law,
+         if(dcelc(taxinc,deduc,fullit,sedis,chcrklim(:,law),d,c,law,
      &            int(extnd(49)))) then
             chcrkca=min(chcrklim(1,law)*ndeplt(4,d),d(64))
          else
@@ -909,6 +918,44 @@ c Form 4684 applies the 10% floor to federal AGI.
       xitded=exempt+max(0d0,xitded-exempt-.05d0*excess)
       end
 
+      subroutine dcloss(d,c,v,addh,addw)
+      implicit double precision(a-h,o-z)
+      dimension d(255),c(255),v(255)
+      common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
+     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
+      mst=int(d(2))
+c Schedule I, Calculation A, line 6. Start with each spouse's
+c loss in federal AGI (47-1803.02(b)(1)). As in form461, spread
+c the federal disallowance across the loss activities.
+      i49=int(extnd(49))
+      v=d
+      if(i49.eq.17) then
+         v(17)=0d0
+         v(216)=0d0
+      endif
+      if(mst.ne.2) v(216)=0d0
+c Option 49 restores the input after computing federal AGI.
+      if(any(i49.eq.[142,211,212,213,214,215])) v(i49)=0d0
+      hloss=max(0d0,v(216)-v(17))+max(0d0,-v(211))
+      wloss=max(0d0,-v(216))+max(0d0,-v(214))
+      if(hloss+wloss.gt.0d0.and.d(101).ge.2021d0.and.
+     &   c(226).gt.0d0) then
+         if(i49.ge.74.and.i49.le.79) v(i49)=0d0
+         other=sum(max(0d0,-v(74:79)))+max(0d0,-v(213))
+         if(extnd(86).gt.0d0) other=max(0d0,-v(142))
+         other=other+max(0d0,-v(212))+max(0d0,-v(215))
+         share=min(1d0,c(226)/(hloss+wloss+other))
+c Give splitagi the allowed amounts so it won't divide the
+c disallowance equally between spouses as unassigned income.
+         v(17)=v(17)+share*(hloss+wloss)
+         v(216)=v(216)+share*wloss
+         hloss=hloss-share*hloss
+         wloss=wloss-share*wloss
+      endif
+      addh=max(0d0,hloss-12000d0)
+      addw=max(0d0,wloss-12000d0)
+      end
+
       subroutine dctax(d,c,statax,law)
       implicit double precision(a-h,o-z)
       dimension d(255),c(255)
@@ -1017,36 +1064,7 @@ c income plus $450. 2025 has no dependent worksheet.
       nfile = int(filing(mstd,1.,2.,3.,2.))
       blind = d(09)+d(10)                                                 
 C  AGI                                  
-c Schedule I, Calculation A, line 6. Start with each spouse's
-c loss in federal AGI (47-1803.02(b)(1)). As in form461, spread
-c the federal disallowance across the loss activities.
-      i49=int(extnd(49))
-      v=d
-      if(i49.eq.17) then
-         v(17)=0d0
-         v(216)=0d0
-      endif
-      if(mst.ne.2) v(216)=0d0
-c Option 49 restores the input after computing federal AGI.
-      if(any(i49.eq.[142,211,212,213,214,215])) v(i49)=0d0
-      hloss=max(0d0,v(216)-v(17))+max(0d0,-v(211))
-      wloss=max(0d0,-v(216))+max(0d0,-v(214))
-      if(hloss+wloss.gt.0d0.and.d(101).ge.2021d0.and.
-     &   c(226).gt.0d0) then
-         if(i49.ge.74.and.i49.le.79) v(i49)=0d0
-         other=sum(max(0d0,-v(74:79)))+max(0d0,-v(213))
-         if(extnd(86).gt.0d0) other=max(0d0,-v(142))
-         other=other+max(0d0,-v(212))+max(0d0,-v(215))
-         share=min(1d0,c(226)/(hloss+wloss+other))
-c Give splitagi the allowed amounts so it won't divide the
-c disallowance equally between spouses as unassigned income.
-         v(17)=v(17)+share*(hloss+wloss)
-         v(216)=v(216)+share*wloss
-         hloss=hloss-share*hloss
-         wloss=wloss-share*wloss
-      endif
-      addh=max(0d0,hloss-12000d0)
-      addw=max(0d0,wloss-12000d0)
+      call dcloss(d,c,v,addh,addw)
       sedis=addh+addw
       agi=c(2)-d(22)-c(79)-c(78)+sedis                                                  
 

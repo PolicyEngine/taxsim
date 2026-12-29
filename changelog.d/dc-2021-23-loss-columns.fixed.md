@@ -1,0 +1,1 @@
+D.C. in 2021–23 omitted business losses above $12,000 per spouse from additions to income, understating tax and sometimes allowing an early learning credit above its limit. Couples now exclude Social Security from both income columns, which can raise or lower their tax.

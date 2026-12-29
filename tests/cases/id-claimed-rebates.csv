@@ -1,0 +1,15 @@
+taxsimid,year,state,mstat,page,depx,age1,age2,pwages,idtl,opt1,opt1v
+# Idaho Code 63-3024B and IRC 152(b)(1). Only the filer counts.
+# 790.34 + 10 - max(75, 12% x 790.34) - 300 = 405.50 with or
+# without children. Option 49 omits the claim, restoring two
+# credits and three shares: 800.34 - 410 - 225 - 300 = -134.66.
+1,2022,13,8,20,2,2,4,30000,2,0,0
+2,2022,13,8,20,0,0,0,30000,2,0,0
+3,2022,13,8,20,2,2,4,30000,2,49,105
+# No tax or filing fee. The first rebate is $50 in 2021 (2020
+# with option 27). The next two total $75 + $300 in 2022 (2021
+# with option 27). Option 88 leaves the $375 total unchanged.
+4,2021,13,8,20,2,2,4,0,2,0,0
+5,2020,13,8,20,2,2,4,0,2,27,1
+6,2021,13,8,20,2,2,4,0,2,27,1
+7,2022,13,8,20,2,2,4,0,2,88,1

@@ -477,6 +477,8 @@ c the two required returns. Approximate the earlier Form 40
 c line 20 (2019 or 2020) with current tax before credits.
       filers=max(1d0,d(7))
       people=filers+d(8)
+      if(d(105).gt.0d0.and.d(101).ge.2005d0.and.
+     &   int(extnd(49)).ne.105) people=filers
       rebate=rebatef(max(50d0*people,.09d0*taxbc),law,2020,2021)
      &      +rebatef(max(75d0*people,.12d0*taxbc),law,2021,2022)
      &      +rebatef(max(300d0*filers,.10d0*taxbc),law,2021,2022)

@@ -6,6 +6,7 @@ c https://al-us.icalculator.com/income-tax-calculator/2024.html
       integer sep
       logical in,isexe,agevars,depvars,ispuf
       common/comexe/isexe,agevars,depvars,ispuf
+      common/alodc/odused
       dimension tab(2,4),tab82(2,3),xmp(2007:last,2)
       dimension std77(1977:2006,2),std07(2007:last,4,4)
       dimension d(255),c(255)                                          
@@ -30,8 +31,8 @@ c  (single,joint,hoh,separate)(po start,po end,maxstd,minstd)
      2  12*30000d0,3*33000d0,2*35500d0,las*35500d0,
      x  15* 7500d0,   8500d0,   8500d0,las* 8500d0,
      m  15* 4000d0,   5000d0,   5000d0,las* 5000d0,
-     h  12*20500d0,4*23500d0,  26000d0,las*26000d0,
-     2  12*30000d0,4*33000d0,  35500d0,las*35500d0,
+     h  12*20500d0,3*23500d0,2*26000d0,las*26000d0,
+     2  12*30000d0,3*33000d0,2*35500d0,las*35500d0,
      x  15* 4700d0,   5200d0,   5200d0,las* 5200d0,
      m  15* 2000d0,   2500d0,   2500d0,las* 2500d0,
 c Ala. Code 40-18-15(b)(2)b, (3)b and (4)b. Form 40, page 9.
@@ -81,33 +82,40 @@ c Form 40 allows cash gifts only on Schedule A.
 
 c Form 40 Part II omits SE tax. Schedule A line 6 takes it below
 c AGI. Reverse the federal deduction using the year before option 79.
+c Federal returns before 1990 have no such deduction (IRC 164(f)).
       if(in(int(d(101)),2011,2012)) then
          agi=agi+c(214)
-      else
+      else if(int(d(101)).ge.1990) then
          agi=agi+.5d0*(c(175)+d(44))
       endif
 
-c The Capital Gains are treated similar to Federal Taxes,                       
-c except that all gains are taxable and all losses are deductible in the year in
-      if(c(6).lt.0) agi = agi + c(5) - c(6)
+c Capital gains are treated as on the federal return, except that all
+c gains are taxable and all losses are deductible in their year.
+c Rule 810-3-8-.01: "The entire amount of gain or loss" counts, before
+c and after 1985. Federal returns through 1986 left part of a long-
+c term gain out.
+      if(c(6).lt.0.or.int(d(101)).le.1986) agi = agi + c(5) - c(6)
       if(law.le.1981) then                                                      
 c Before 1982 Alabama excluded receipts and disallowed payments.
         agi=agi-d(23)
         if(int(extnd(49)).ne.62) agi=agi+d(62)
         agi=agi+c(12)+c(14)                                           
       endif 
-      if(law.ge.1982.and.law.le.1986) agi=agi+c(32)                        
+c The federal deduction for two earners. Option 79 can part the
+c federal year from the state's.
+      if(in(int(d(101)),1982,1986)) agi=agi+c(32)
 c All social security income is exempt from state taxes                         
       if(law.ge.1984) agi=agi-c(79)                                         
       if(law.ge.1987) agi=agi-d(26)
 
 c Standard Deduction
       if(law.le.2006) then
-c Only joint returns double the cap. A dependent files single.
-c Ala. Act 1965-748 and Rule 810-3-15-.19(1) (1982-2006).
+c Only joint returns double the cap, and only from 1982. Act 1965-748
+c allowed $1,000 on every return. A dependent files single. Rule 810-3-15-.19(1) (1982-2006).
 c https://file.admincode.legislature.state.al.us/JCARR/JCARR-JUN-22/
 c REV%20810-3-15-.19.pdf#page=3
-         cap=std77(law,2)*max(1d0,d(7))
+         cap=std77(law,2)
+         if(law.ge.1982) cap=cap*max(1d0,d(7))
          stded=twn(std77(law,1)*agi,0d0,cap)
       else
          j=ifile(mst)
@@ -166,30 +174,51 @@ c be stepped with item 57 in the CSV interface.
          alint=min(max(0d0,d(57)),max(0d0,portinc))
       endif
       if(int(extnd(49)).eq.57) alint=0d0
-      if(law.le.1982) then
-        xitded = d(56)+alint+c(23)+d(61)
-     &  +max(0.0d0,d(63)-.02*ag)+d(66)
-      else
+c Schedule A line 6 takes FICA and self-employment tax, c(190).
+c Employers withhold the 0.9% of Form 8959 above $200,000 of each
+c person's wages. Leave out only the tax on wages that nobody
+c withheld: separate returns owe it above $125,000 and two earners
+c together above $250,000. The 0.9% on self-employment income is
+c self-employment tax and stays. So does the tax owed when a joint
+c return gets part of the withholding back. One employer a person.
+      paytax=c(190)
+      if(law.ge.2013.and.d(101).ge.2013d0) then
+         wage1=max(0d0,d(85))
+         wage2=max(0d0,d(86))
+         paytax=paytax-max(0d0,addmedtax(d,wage1+wage2)
+     &      -.009d0*(max(0d0,wage1-2d5)+max(0d0,wage2-2d5)))
+c The 2013 booklet (p. 19) takes self-employment tax paid in 2013
+c for 2012 or earlier. The 0.9% began in 2013, so none is in it.
+         if(law.eq.2013) paytax=paytax
+     &      -max(0d0,c(180)-addmedtax(d,wage1+wage2))
+      endif
+c In federal 1982-86 c(23) can be just the nonitemizer amount.
+c Use the household's gifts on every trial, even with option 79.
 c Rule 810-3-15-.17 uses Alabama AGI for each federal limit.
 c divexc restores d(12) even when option 49 omitted it federally.
-        gift=c(23)
-        if(law.ge.2018.and.law.le.2025) then
+      gift=c(23)
+      if(in(int(d(101)),1982,1986).or.in(law,2013,2025)) then
            giftagi=ag
            if(d(12).ne.0d0) giftagi=max(0d0,agi-.001d0)
            call stategifts(d,cash,asset)
            if(law.eq.2020.or.law.eq.2021) then
               call giftelect(giftagi,cash,asset)
+           elseif(law.le.2017) then
+c Cash up to 50% through 2017, gifts and property 30% within it.
+              cash=min(cash,.5d0*giftagi)
+              asset=min(asset,.3d0*giftagi,.5d0*giftagi-cash)
            else
               call giftlimit(giftagi,cash,asset,pc1,pc2)
            endif
            gift=cash+asset
-        endif
+      endif
+      if(law.le.1982) then
+        xitded = d(56)+alint+gift+d(61)
+     &  +max(0.0d0,d(63)-.02*ag)+d(66)
+      else
         xitded = d(56)+alint+gift+max(0.0d0,d(61)-.1*ag)
      &  +max(0.0d0,d(63)-.02*ag)+d(66)
       endif
-c In 1982-86 law79 replaces c(23) with the nonitemizer allowance.
-      if(d(254).eq.1.and.in(int(d(101)),1982,1986))
-     &   xitded=xitded+giftded(d,c)-c(23)
       if(law.le.1991) then
          xitded=xitded+max(0.0d0,max(0.0d0,d(48)-.01*ag)+
      &       d(49)+min(150.0d0,d(47))-.03*ag)
@@ -201,19 +230,19 @@ c Form 40 limits property taxes using Alabama AGI. Payroll
 c tax is separate and state income tax uses none of the cap.
          excess=max(0d0,agi-eicdiv()/stflate(d)-500000d0/sep)
          cap=max(10000d0,saltlimf(law)-.30d0*excess)/sep
-         xitded=xitded+min(d(51)+d(54),cap)+c(190)
+         xitded=xitded+min(d(51)+d(54),cap)+paytax
       else if(law.ge.1982) then
-         xitded=xitded+d(51)+d(54)+c(190)
+         xitded=xitded+d(51)+d(54)+paytax
       else
-         xitded=xitded-max(0.0d0,c(23)-ag*.15)
+c Act 1979-618 raised the limit from 15 to 20 percent.
+c Replace the gift counted above.
+         if(law.ge.1979) then
+            call stategifts(d,cash,asset)
+            xitded=xitded-gift+min(cash+asset,.20d0*ag)
+         else
+            xitded=xitded-max(0d0,gift-.15d0*ag)
+         endif
       endif 
-c fica is an itemized deduction, not part of fedtax
-c we use line 18 of form 8959 but line 24 is what PE and TA want
-
-      if(law.ge.2009) then 
-c        amtxded=c(190)
-c        xitded=xitded+amtxded
-      endif
 c   accounts for deduction of fed inc tax                                       
 c   tax based on withholding; don't count for credits                           
       if(law.le.1999) then 
@@ -253,6 +282,12 @@ c Line 22 is after nonrefundable credits, including other dependents.
 c Part II: tax recomputed with 2020 child tax, child care and earned
 c income credits. Line 1e: tax before these credits.
          base=max(0d0,c(52)+c(70))
+c For federal 2021, line 21 includes other dependents but not
+c refundable child or care credits. Restore only the amount used
+c for other dependents before recomputing line 3 below.
+         if(d(101).eq.2021d0) then
+            base=max(0d0,c(52)+c(70)+odused-c(58))
+         endif
 c Line 4: 2020 Form 2441 credit, 20-35% of up to $3,000 per person
          nkcc=min(2,numlt(13,d))
          if(sep.eq.2) nkcc=0
@@ -260,7 +295,11 @@ c Line 4: 2020 Form 2441 credit, 20-35% of up to $3,000 per person
          if(int(d(2)).eq.2) then
             ccx20=max(0d0,min(ccx20,c(205),c(206)))
          else
-            ccx20=max(0d0,min(ccx20,c(37)))
+c Earnings without nonprop. Federal years before 1987 (option 79)
+c don't set c(255).
+            eicearn=c(255)
+            if(d(101).lt.1987d0) eicearn=c(37)
+            ccx20=max(0d0,min(ccx20,eicearn))
          endif
          chr20=.01*max(20.0d0,35.-max((c(2)-15000.)/2000.,0.0d0))
          if(int(extnd(88)).eq.1) chr20=real(int((chr20+.00001)*100))/100d0
@@ -278,18 +317,20 @@ c the 2021 dep17 count. Only children under 17 enter the ACTC cap.
      &      +500d0*max(0d0,d(8)-nctc20)
      &      -50d0*dble(ceiling(max(0d0,c(2)-ctcth)/1000d0)))
          ctcnr=min(ctc20,max(0d0,base-cc20))
-c Line 9e: 2020 additional child tax credit (Form 8812 line 15)
-         actc20=min(ctc20-ctcnr,1400d0*nctc20,
-     &      .15d0*max(0d0,c(37)-2500d0))
-c Line 8b: 2020 earned income credit. Earnings include net self-
-c employment, and a filer without a child must be aged 25-64.
-c Federal years before 1987 (option 79) don't set c(255).
          eicearn=c(255)
          if(d(101).lt.1987d0) eicearn=c(37)
+c Line 9e: 2020 additional child tax credit (Form 8812 line 15)
+         actc20=.15d0*max(0d0,eicearn-2500d0)
+c Line 8b: 2020 earned income credit. Earnings include net self-
+c employment, and a filer without a child must be aged 25-64.
          call eiccount(d,2020,eicearn,eic20,rtbs,int(d(225)),
      &                 int(d(225)),.false.,.true.,.true.)
          call eicage(2020,d,eicf)
          eic20=eic20*eicf
+c With three or more children payroll tax less the earned income
+c credit can be the larger limit, as on the federal form.
+         if(nctc20.ge.3) actc20=max(actc20,c(253)-eic20)
+         actc20=min(ctc20-ctcnr,1400d0*nctc20,actc20)
 c Lines 6, 7, 13, 14
          part2=max(0d0,max(0d0,base-cc20-ctcnr)+c(173)+c(63)
      &      -(eic20+actc20))

@@ -1,0 +1,8 @@
+taxsimid,year,state,mstat,page,pwages,psemp,ltcg,idtl
+# The whole of a long-term gain counts in Alabama, and no self-employment tax is added.
+# 1: a gain of 1180, whose federal exclusion is as large as half of the tax, 708: 1081.01, as before. 2: 590. 3: no gain. 4: 10000. 5: a loss.
+1,1985,1,1,40,20000,12000,1180,2
+2,1985,1,1,40,20000,12000,590,2
+3,1985,1,1,40,20000,12000,0,2
+4,1985,1,1,40,20000,12000,10000,2
+5,1985,1,1,40,20000,12000,-1000,2

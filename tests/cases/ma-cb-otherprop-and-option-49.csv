@@ -1,0 +1,18 @@
+taxsimid,year,state,mstat,page,sage,pwages,psemp,ssemp,otherprop,dividends,gssi,transfers,proptax,rentpaid,mtr,idtl,opt1,opt1v,opt2,opt2v
+# 1: otherprop can be dividends, which a business loss doesn't reduce. The input doesn't say, so the older credit stays: none.
+# 2: the same amount as dividends. 67000 + 5000 + 5000 - 700 is over 75000, so none by the form as well.
+1,2025,22,1,67,0,0,-5000,0,5000,0,67000,5000,10320,0,85,2,0,0,0,0
+2,2025,22,1,67,0,0,-5000,0,0,5000,67000,5000,10320,0,85,2,0,0,0,0
+# 3-6: dividends that option 49 leaves out leave no cents behind. The credit is 4000 - 2930 = 1070, and 2820.
+3,2025,22,1,67,0,30004,0,0,0,10000.50,0,0,4000,0,85,2,49,12,88,1
+4,2025,22,1,67,0,30004,0,0,0,0,0,0,4000,0,85,2,49,12,88,1
+5,2025,22,1,67,0,75700.49,0,0,0,10000.50,0,0,10320,0,85,2,49,12,88,1
+6,2025,22,1,67,0,75700.49,0,0,0,0,0,0,10320,0,85,2,49,12,88,1
+# 7-8: the same for the spouse's profit, which option 49 at 17 leaves out.
+7,2025,22,2,67,60,112700.49,0,100.50,0,0,0,0,14100,0,85,2,49,17,88,1
+8,2025,22,2,67,60,112700.49,0,100,0,0,0,0,14100,0,85,2,49,17,88,1
+# 9-12: the form shows no credit at the limit, so a cent more profit costs only the 5% tax.
+9,2025,22,1,67,0,0,75700,0,0,0,0,0,7500.49,0,85,2,0,0,0,0
+10,2025,22,1,67,0,0,75700.01,0,0,0,0,0,7500.49,0,85,2,0,0,0,0
+11,2025,22,1,67,0,0,75700,0,0,0,0,0,0,30001.49,14,2,0,0,0,0
+12,2025,22,1,67,0,0,75700,0,0,0,0,0,7500.49,0,14,2,0,0,0,0

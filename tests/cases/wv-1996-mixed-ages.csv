@@ -1,0 +1,7 @@
+taxsimid,year,state,mstat,page,sage,pwages,intrec,pensions,idtl
+# Couple of 64 and 65; the younger spouse earns the wages. The input doesn't say who owns the interest, and each spouse gets half,
+# as in the booklet's example of joint accounts: 10000 - 4000 - 2500 (exclusion) - 2500 (deduction at 65) = 1000 at 3% is 30.
+# If the younger spouse alone owns it, there is no deduction at 65: 105 would be right.
+1,1996,49,2,64,65,5000,5000,0,2
+# A pension with only one spouse of 55 or older goes to that spouse: 0. If the younger spouse gets it, 80 would be right.
+2,1996,49,2,54,65,6666.67,0,3333.33,2

@@ -1,0 +1,14 @@
+taxsimid,year,state,mstat,page,sage,idtl,depx,age1,pwages,swages,proptax,pensions,mtr,opt1,opt1v,opt2,opt2v
+# Option 21 doesn't set the state year up to 2025, so Arkansas follows the federal year and option 79. 1: law of 1993: 31000: 1080 + 420 - 40 = 1460.
+# The federal return takes 31500: 1850. 2: 31500: 1495. 3: 26895 - 3900: 480 + 479.70 - 60 = 899.70. 4: before 1987 option 21 changes nothing either.
+# 5: one pension of 3000, both spouses 66. If one gets it, the other has another 20 of credit: 12.50. If each gets half: 32.50. The input doesn't say, and TAXSIM
+# gives half to each. 6: the same couple as 5, but only one spouse is 55 or older.
+# 7-8: Both pensions are fully exempt. 40000 - 1000 = 39000: 1080 + 980 - 80 = 1980.
+1,2025,4,2,40,40,2,0,0,50000,0,19000,0,0,79,-32,21,1986
+2,2025,4,2,40,40,2,0,0,50000,0,18500,0,0,79,-32,21,1986
+3,1997,4,1,40,0,2,1,8,26895,0,3900,0,0,21,1986,0,0
+4,1986,4,2,40,40,2,0,0,20000,10000,3900,0,0,21,1993,51,1
+5,1989,4,2,66,66,2,0,0,5000,5000,1900,3000,0,0,0,0,0
+6,1989,4,2,66,50,2,0,0,5000,5000,1900,3000,0,0,0,0,0
+7,1993,4,2,70,70,2,0,0,40000,0,0,6000.005,20,0,0,0,0
+8,1993,4,2,70,70,2,0,0,40000,0,0,6000.01,20,0,0,0,0

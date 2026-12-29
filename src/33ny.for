@@ -426,7 +426,7 @@ c cents because a sum of cents can land just over it.
 c IT-213 Worksheet C lines 4a and 7 (Worksheet B from 2023).
       implicit none
       integer nfed,i49
-      double precision d(255),c(255),earned,payroll,v(255),seded
+      double precision d(255),c(255),earned,payroll,v(255),seded,tax
       double precision dummy(13),extnd(0:100)
       common /psubr/ dummy,extnd
 c Schedule 8812 uses wages and net self-employment. Exclude
@@ -441,7 +441,11 @@ c c(37) includes. Restore option 49's federal omission.
 c Line 7 uses IT-213 line 4 and Schedule 8812 (2018 line 13,
 c 2021 line 25). sstax saves employee tax plus half SE tax.
       payroll=0d0
-      if(nfed.ge.3) payroll=max(0d0,c(253)-c(59))
+      tax=c(253)
+c For 2011 and 2012 option 88 puts Schedule SE line 13 in c(253).
+      if(int(extnd(88)).eq.1.and.(int(d(103)).eq.2011.or.
+     &   int(d(103)).eq.2012)) tax=tax+.5d0*c(175)-c(214)
+      if(nfed.ge.3) payroll=max(0d0,tax-c(59))
       end
 
       subroutine nyctc18(d,c,law,ctc)
@@ -530,6 +534,9 @@ c 2021 federal care credit is refundable and not on these lines.
 c IT-213: if line 3 is No (FAGI above the limit), skip lines 14 and 15
       if(a2.gt.a3) f15=0
       f16=max(f13,f15)
+c IT-213: the child is claimed as a dependent on the federal return.
+      if(d(105).gt.0d0.and.int(d(101)).ge.2005.and.
+     &   int(extnd(49)).ne.105) f16=0
       ctc=f16
       if(int(extnd(30)).eq.1331)  write(*,nyctcnml)
       return
@@ -995,7 +1002,10 @@ c Personal Exemptions for dependents only
 
 c Taxable Income
       deduc=max(stded,xitded)
-      taxinc=max(0d0,agi-deduc-exemp)
+c The dependent worksheet above already excluded the marker.
+      base=agi
+      if(d(105).le.0d0) base=agi-agimill(int(d(101)))/stflate(d)
+      taxinc=max(0d0,base-deduc-exemp)
 c Tax Before Credits with Worksheets 1-16.
 c Married filing separately uses the single rate schedule and tax
 c computation worksheets 7-11 (IT-201-I 2022-2025, "Single and
@@ -1173,6 +1183,9 @@ c IT-216 lines 6-8 allow more than the federal two-person cap.
       expense=min(chcrlim,c(254))
       chcr = c(73)*expense*percen
       if(mst.eq.6) chcr=0
+c IT-216 follows eligibility for the federal credit.
+      if(d(105).gt.0d0.and.int(d(101)).ge.2005.and.
+     &   int(extnd(49)).ne.105) chcr=0
 
 c Empire State Child Tax Credit
       if(law.le.2024) then 
@@ -1303,6 +1316,9 @@ c IT-213 lines 9-16: share attributable to NY qualifying children
             x100=100d0*nny
             if(fagi.gt.thresh) x100=0d0
             ctc=max(x33,x100)
+c IT-213: the child is claimed as a dependent on the federal return.
+            if(d(105).gt.0d0.and.int(d(101)).ge.2005.and.
+     &         int(extnd(49)).ne.105) ctc=0d0
          endif
       endif
 c      if(int(extnd(30)).eq.133) write(*,nyctca)

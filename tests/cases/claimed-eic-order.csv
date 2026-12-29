@@ -1,0 +1,9 @@
+taxsimid,year,state,mstat,page,depx,age1,age2,age3,pwages,idtl,opt1,opt1v
+# A return doesn't depend on the one before it, with option 51 at 4 either. 2 and 6: a parent's qualifying child of 18 has no credit.
+# 4: below $5200 of income the credit stays, 45% x 5199.99 = 2340.00.
+1,2025,0,1,40,0,0,0,0,50000,2,0,0
+2,2025,0,8,18,3,1,1,1,18000,2,51,4
+3,2025,0,8,22,1,2,0,0,15000,2,0,0
+4,2025,0,8,30,3,2,4,6,5199.99,2,51,4
+5,2025,0,1,40,0,0,0,0,50000,2,0,0
+6,2025,0,8,18,1,1,0,0,13000,2,51,4

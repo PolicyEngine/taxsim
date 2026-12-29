@@ -1,1 +1,1 @@
-New York families with dependent care costs in 2018–2025 could receive too much or too little credit because the calculation interpolated between printed table entries. Use the income formula and include the upper end of each band.
+New York 2018 to 2025: the child care credit now follows the formula of the Tax Law. TAXSIM drew straight lines between a few entries of the form's table, so the credit was some dollars too high or too low.

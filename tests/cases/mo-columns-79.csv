@@ -1,0 +1,14 @@
+taxsimid,year,state,mstat,page,sage,psemp,ssemp,mortgage,opt1,opt1v,opt2,opt2v,idtl
+# Issue 1400. IRC 164(f) starts in 1990. For 1989 keep all profit
+# with its earner. Missouri 2023 MO-A line 17 removes 20% of 30000.
+# Reverse issue-1400 row 5. MO-1040: 24000 - 5200 - .304*3120
+# = 17851.52. Tax = 235.365 + .0495*(17851.52 - 8449) = 700.79.
+1,1989,26,2,40,40,0,30000,2100,79,34,0,0,2
+# Option 88 uses 35% at 24000. Taxable income = 17708.
+# Either earner pays 235.365 + .0495*(17708 - 8449) = 693.69.
+2,1989,26,2,40,40,30000,0,2100,79,34,88,1,2
+3,1989,26,2,40,40,0,30000,2100,79,34,88,1,2
+# RSMo 143.031: split 17708 in proportion to 16000 and 8000.
+# 235.365 + .0495*(17708*2/3 - 8449) = 401.5035.
+# 90.525 + .035*(17708/3 - 4828) = 128.13833. Total 529.64.
+4,1989,26,2,40,40,20000,10000,2100,79,34,88,1,2

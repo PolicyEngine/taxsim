@@ -1,0 +1,1 @@
+Missouri regression tests now cover couples using option 79 with federal 1989 and Missouri 2023. Sharing self-employment income with a spouse who earned nothing used to understate tax. The existing calculation keeps the income with the earner and subtracts 20% of business profit.

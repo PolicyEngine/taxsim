@@ -933,7 +933,18 @@ c restores d(21) after applying option 49.
 c Each kind of income counts at zero or more, each spouse's wages too.
 c nlaw restores the wages before the state calculation.
       i49=int(extnd(49))
-      if(any(i49.eq.[50,51,68,70])) d(i49)=0d0
+      if(i49.eq.50.or.i49.eq.51) d(i49)=0d0
+c PIT-RC still counts each positive wage when losses offset
+c wages in the total. A loss cannot reduce household income.
+      if(i49.eq.11.and.min(d(85),d(86)).lt.0d0) i49=0
+      if(any(i49.eq.[11,12,14,17,20,68,70,72,79,82,91])
+     &   .or.(i49.ge.211.and.i49.le.215)) then
+         d(i49)=0d0
+         if(i49.eq.11) d(85:86)=0d0
+         if(i49.eq.17) d(216)=0d0
+         if(i49.eq.12.and..not.ispuf) d(12)=.001d0/stflate(d)
+         d(159)=hhincome(d)
+      endif
       wages=max(0d0,d(85))+max(0d0,d(86))
       other=max(0d0,d(70))+max(0d0,d(68))+max(0d0,d(24))
      &+max(0d0,d(211))+max(0d0,d(212))+max(0d0,d(213))
@@ -991,11 +1002,28 @@ c older result compares it as it is, without rounding.
             total=wcent(total,d)
          endif
       endif
-      if(law.le.2021) then
-         call nmtax77(d,c,statax,law,modagi,total)
-      else
-         call nmtax22(d,c,statax,law,modagi,total)
+c The federal sales tax estimate still includes restored benefits.
+c If property tax fills the SALT cap, the federal deduction stays
+c fixed. Recheck the state share with benefits omitted, including
+c a switch back to income tax if it now exceeds sales tax.
+      npass=1
+      if(int(extnd(49)).eq.91.and.c(208).gt.0d0.and.
+     &   d(101).ge.2018.and.d(51).ge.c(215).and.
+     &   c(215).gt.0d0) then
+         sales=saletx(d,law)
+         npass=21
       endif
+      do iter=1,npass
+         if(law.le.2021) then
+            call nmtax77(d,c,statax,law,modagi,total)
+         else
+            call nmtax22(d,c,statax,law,modagi,total)
+         endif
+         if(iter.eq.npass) exit
+         paidtax=max(sales,statax)
+         if(abs(paidtax-d(50)).lt.1d-9) exit
+         d(50)=paidtax
+      enddo
       end
 
       logical function nmworks(d,c)

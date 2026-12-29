@@ -61,11 +61,11 @@ c no dividend exclusion
 c Unemployment income is exempt from state taxes                                
 c state tax refund is not taxable                                               
 c Form 40 Part I takes business losses before federal Form 461.
-c The exclusion to add back is the federal year's. With option 49 at
-c 14, which leaves interest out of the federal return, stay with the
-c state year's.
+c Use the federal year's exclusion. With option 49, leave
+c out the income too. Retain only the CSV dividend marker.
       iexyr=int(d(101))
-      if(int(extnd(49)).eq.14) iexyr=law
+      if(i49.eq.14) d(14)=0d0
+      if(i49.eq.12) d(12)=merge(0d0,.001d0/stflate(d),ispuf)
       agi=c(2)-c(226)+divexc(d,c,iexyr)-c(78)-d(22)
 
 c Private pensions taxable???
@@ -215,7 +215,7 @@ c for 2012 or earlier. The 0.9% began in 2013, so none is in it.
 c In federal 1982-86 c(23) can be just the nonitemizer amount.
 c Use the household's gifts on every trial, even with option 79.
 c Rule 810-3-15-.17 uses Alabama AGI for each federal limit.
-c divexc restores d(12) even when option 49 omitted it federally.
+c Remove the marker before applying the percentage limits.
       gift=c(23)
       if(in(int(d(101)),1982,1986).or.in(law,2013,2025)) then
            giftagi=ag

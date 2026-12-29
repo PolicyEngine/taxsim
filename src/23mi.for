@@ -451,8 +451,23 @@ c only regularly non-refundable credit
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       dimension d(255),c(255)
+      logical isexe,agevars,depvars,ispuf
+      common/comexe/isexe,agevars,depvars,ispuf
       flate=1d0
       lawst=int(d(101))+int(extnd(79))
+c Rebuild resources after losses and gains are netted afresh.
+c Former 206.510 counts exempt dividends for older renters.
+      i49=int(extnd(49))
+      if(law.ge.1996.and.law.le.2011.and.d(9).gt.0d0
+     &   .and.d(160).gt.0d0.and.i49.eq.12) i49=0
+      if(any(i49.eq.[11,12,14,17,20,68,70,72,79,82,91])
+     &   .or.(i49.ge.211.and.i49.le.215)) then
+         d(i49)=0d0
+         if(i49.eq.11) d(85:86)=0d0
+         if(i49.eq.17) d(216)=0d0
+         if(i49.eq.12.and..not.ispuf) d(12)=.001d0/stflate(d)
+         d(159)=hhincome(d)
+      endif
       if(lawst.gt.law) then
          lawf=lawst
          if(int(extnd(21)).gt.1) lawf=int(extnd(21))

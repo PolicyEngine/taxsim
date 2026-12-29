@@ -1,0 +1,1 @@
+Option 49 in Alabama, Idaho, Michigan, Missouri, New Mexico and West Virginia (1977–2025): omitting income can lower tax or restore credits, while omitting a pension, expense or property tax can remove an unwarranted subtraction or credit and raise tax.

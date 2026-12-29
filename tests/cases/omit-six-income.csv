@@ -1,0 +1,16 @@
+taxsimid,year,state,mstat,page,sage,depx,age1,pwages,swages,dividends,intrec,pensions,pui,sui,opt1,opt1v,idtl
+# AL Form 40. $22000 wages plus no dividend = $22000 AGI.
+1,2025,1,1,35,0,1,7,22000,0,8000,0,0,0,0,49,12,2
+# MI heating credit. 60% of (604 + 212 - .035 x 22000) = 27.60.
+2,2025,23,1,35,0,1,7,22000,0,0,10000,0,0,0,49,14,2
+# NM PIT-RC. No wages means the first band, $224 for one.
+3,2025,32,1,45,0,0,0,60000,0,0,0,0,0,0,49,11,2
+# MO combined. Without UI, divide taxable income 60000:15000
+# (80% and 20%) before applying each spouse's brackets.
+# $75000 - $34700 - .15 x $2919 = $39862.15. Each $1313 band
+# takes 0, 2, 2.5, 3, 3.5, 4, 4.5%, then 4.7% over $9191.
+# Tax on $31889.72 plus tax on $7972.43 = $1524.07.
+4,2025,26,2,68,66,0,0,60000,15000,0,0,0,9000,0,49,82,2
+# ID Form 40. $22000 below $23625 head-of-household threshold.
+# No $10 building fund tax. Grocery credit 2 x 155 = $310.
+5,2025,13,1,35,0,1,7,22000,0,0,0,20000,0,0,49,20,2

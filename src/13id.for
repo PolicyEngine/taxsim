@@ -346,7 +346,12 @@ c Nonprop counts as earnings, as in
 c doc/fed-dependent-fellowship.md.
          stded=min(basic,max(500d0,depearn))+750d0*nblage
       elseif(d(105).gt.0.and.in(law,1987,2007).and..not.near88) then
-         stded = min(stded,max(dstded(law),c(37)+dstdadd(law)))                    
+         earnings=c(37)
+c Before 1990 c(37) still subtracts half of SE tax. Use the
+c federal dependent worksheet when omitting business income.
+         if(in(iyr,1987,1989).and.
+     &      any(i49.eq.[17,211,212,214,215])) earnings=depearn
+         stded=min(stded,max(dstded(law),earnings+dstdadd(law)))
       endif                                                                     
 
 c Enhanced deduction for seniors probably a mistake
@@ -462,7 +467,7 @@ c Investment credit
 
 c Form 40 exempts blind filers from the Permanent Building Fund.
       bfund=0d0
-      gy=hy-d(91)+taxable
+      gy=d(159)-d(91)+taxable
       if(idyears.and..not.ispuf) gy=gy-.001d0
       if(d(10).eq.0) then
          if(idmustfile(d,c,law,stded,gy)) bfund=10d0
@@ -486,9 +491,24 @@ c line 20 (2019 or 2020) with current tax before credits.
       implicit double precision(a-h,o-z)
       dimension d(255),c(255)
       common /psubr/ dummy(13),extnd(0:100)
+      logical isexe,agevars,depvars,ispuf
+      common/comexe/isexe,agevars,depvars,ispuf
 c SALT shares use the taxes included in the federal deduction.
       i49=int(extnd(49))
       if(i49.eq.50.or.i49.eq.51) d(i49)=0d0
+c Rebuild gross income for Form 40 and the building fund test.
+      if(any(i49.eq.[11,12,14,17,20,68,70,72,79,82,91])
+     &   .or.(i49.ge.211.and.i49.le.215)) then
+         d(i49)=0d0
+         if(i49.eq.11) d(85:86)=0d0
+         if(i49.eq.17) d(216)=0d0
+         if(i49.eq.12.and..not.ispuf) d(12)=.001d0/stflate(d)
+         d(159)=hhincome(d)
+c The dependent worksheet reads gross earnings saved by sstax
+c before option 49. Keep its federal SE deduction unchanged.
+         if(any(i49.eq.[11,17,211,212])) c(211)=max(0d0,d(85))
+     &      +max(0d0,d(17)-d(216)+d(211)+d(212))
+      endif
       if(law.le.2022) then
          call idtax77(d,c,statax,law)
       else
@@ -708,12 +728,39 @@ c Include synthetic mtr=86 spouse-wage steps on single dependents.
 c Idaho Code 63-3030 and 63-3082. Form 40 filing charts.
       implicit double precision(a-h,o-z)
       dimension d(255),c(255)
-      common/xcom/x(55)
+      common/xcom/raw(55)
+      dimension x(55)
       logical isexe,agevars,depvars,ispuf,overcent
       common/comexe/isexe,agevars,depvars,ispuf
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       mst=int(d(2))
+c Select the filing chart from the unstepped CSV record,
+c with the same item omitted as in gross income below.
+      x=raw
+      select case(int(extnd(49)))
+      case(11)
+         x(11:12)=0d0
+      case(12)
+         x(13)=0d0
+      case(14)
+         x(14)=0d0
+      case(17)
+         x(53:54)=0d0
+      case(20)
+         x(19)=0d0
+      case(68)
+         x(15)=0d0
+      case(70)
+         x(16)=0d0
+      case(79)
+         x(17)=0d0
+      case(82)
+         x(21)=0d0
+         x(35:36)=0d0
+      case(91)
+         x(20)=0d0
+      end select
       if(law.lt.1996) then
 c Retain the historical thresholds and strict comparison.
          xlim=filing(mst,2300.,3400.,2300.,750.)
@@ -778,7 +825,7 @@ c Other filers must file at the threshold itself.
 c Form 40 and Form 1040 Chart A count gross receipts and gains.
 c A loss in one category cannot reduce income from another.
 c Use positive business income where receipts are unavailable.
-c Option 49 has restored d(12) by the state filing test. Remove
+c After any option 49 omission, remove
 c only the CSV dividend marker, including in projected years.
       divoff=merge(0d0,.001d0,ispuf)
       lawst=int(d(101))+int(extnd(79))

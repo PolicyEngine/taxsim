@@ -745,7 +745,30 @@ c and items fall short. The filing threshold does not apply.
       subroutine wvtax(d,c,statax,law,flate)
       implicit double precision(a-h,o-z)
       dimension d(255),c(255)
+      common /psubr/ dummy(13),extnd(0:100)
+      common/cficachg/foasdi,femtx
+      dimension payroll(255)
       if(law.ge.2009) call wvfederalamt()
+c Keep restored pay out of splitagi and gross benefits out
+c of homestead income when omitted from the return.
+      i49=int(extnd(49))
+      if(any(i49.eq.[11,17,20,72,82,91,211,212,214,215]))
+     &   d(i49)=0d0
+      if(i49.eq.11) d(85:86)=0d0
+      if(i49.eq.17) d(216)=0d0
+      if(i49.eq.82) d(180)=0d0
+c Before the federal deduction began, WV's historical split
+c uses half the SE tax to allocate income between spouses.
+c Reprice only that split, keeping the actual payroll bases.
+      if(d(101).lt.1990.and.d(2).eq.2d0.and.
+     &   any(i49.eq.[11,17,211,212,214,215])) then
+         baseo=foasdi
+         baseh=femtx
+         call sstax(d,payroll,int(d(101)))
+         foasdi=baseo
+         femtx=baseh
+         c(209:210)=payroll(209:210)
+      endif
       if(law.le.2021) then
          call wvtax77(d,c,statax,law,flate)
       else

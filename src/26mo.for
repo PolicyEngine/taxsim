@@ -542,6 +542,8 @@ c there is no exemption and splitagi's rule stays.
       dimension share(2018:2025),work(255)
       common/cficachg/foasdi,femtx
       dimension payroll(255)
+      logical isexe,agevars,depvars,ispuf
+      common/comexe/isexe,agevars,depvars,ispuf
       data share/.05d0,3*.10d0,.15d0,3*.20d0/
       data upper/2*7500,8500,9000,9500,2*10000,11000,11500,12000,
      &           12500,13000,13500,14000,14500,6*15000/
@@ -584,6 +586,17 @@ c MO-PTS lines 11 and 12 are in whole dollars.
          ymax=upper(law)
       endif
 c Compare cents so the .001 dividend cannot move an income band.
+c Before MO-PTS the claim uses household income. Omit both
+c unemployment amounts before allocating income to spouses.
+      if(i49.eq.82) d(180)=0d0
+      if(any(i49.eq.[11,12,14,17,20,68,70,72,79,82,91])
+     &   .or.(i49.ge.211.and.i49.le.215)) then
+         d(i49)=0d0
+         if(i49.eq.11) d(85:86)=0d0
+         if(i49.eq.17) d(216)=0d0
+         if(i49.eq.12.and..not.ispuf) d(12)=.001d0/stflate(d)
+         d(159)=hhincome(d)
+      endif
       hy1=dnint(100d0*d(159))/100d0
 c MO-A line 17, RSMo 143.022. Assume Missouri sources. Treat
 c mixed farm/self-employment fields as Schedule C (farm profit
@@ -595,13 +608,10 @@ c part II. Split unassigned scorp like splitagi, never count rents.
 c nlaw restores omitted items. Keep them out of splitagi and a
 c pension out of the pension exemption too. Option 49 at 216 leaves
 c the spouse's part in d(17) and in federal income, so keep it.
-      if(any(i49.eq.[20,50,51,72])) work(i49)=0d0
+      if(i49.eq.50.or.i49.eq.51) work(i49)=0d0
 c Price only the state itemized deduction on remaining earnings.
 c Keep federal payroll, the SE adjustment and the marginal bases.
       if(any(i49.eq.[11,17,211,212,214,215])) then
-         work(i49)=0d0
-         if(i49.eq.11) work(85:86)=0d0
-         if(i49.eq.17) work(216)=0d0
          baseo=foasdi
          baseh=femtx
          call sstax(work,payroll,int(d(101)))
@@ -611,7 +621,6 @@ c Keep federal payroll, the SE adjustment and the marginal bases.
          c(180)=payroll(180)
       endif
       if(in(iyear,1999,2025)) then
-         if(i49.eq.213) work(213)=0d0
          if(extnd(86).gt.0d0) work(213)=0d0
          pass=work(213)
          if(d(2).eq.2) pass=pass/2
@@ -659,11 +668,30 @@ c through 1997, up to 4%. From 1998 use 1/16 point per band.
          endif
       endif
 
-      if(law.le.2021) then
-         call motax77(work,c,statax,law,bizp,bizs)
-      else
-         call motax22(work,c,statax,law,bizp,bizs)
+c The federal sales tax estimate still includes restored benefits.
+c If property tax fills the SALT cap, the federal deduction stays
+c fixed. Recheck the state share with benefits omitted, including
+c a switch back to income tax if it now exceeds sales tax.
+      npass=1
+      if(int(extnd(49)).eq.91.and.c(208).gt.0d0.and.
+     &   d(101).ge.2018.and.d(51).ge.c(215).and.
+     &   c(215).gt.0d0) then
+         sales=saletx(d,law)
+         npass=21
       endif
+      do iter=1,npass
+         if(law.le.2021) then
+            call motax77(work,c,statax,law,bizp,bizs)
+         else
+            call motax22(work,c,statax,law,bizp,bizs)
+         endif
+         if(iter.eq.npass) exit
+         paidtax=max(sales,statax)
+         if(abs(paidtax-work(50)).lt.1d-9) exit
+         work(50)=paidtax
+         c(208)=merge(sales,0d0,sales.gt.statax)
+         c(217)=paidtax+d(51)+d(54)
+      enddo
       return
       end
 

@@ -264,7 +264,7 @@ c https://oksenate.gov/sites/default/files/2019-12/sb881_enr.pdf#page=28
 c The income limits are inclusive. divexc restores the CSV
 c dividend marker even if the federal calculation excluded it.
          penagi=agi
-         if(.not.ispuf.and.int(extnd(49)).ne.12) penagi=penagi-.001d0
+         if(.not.ispuf.and.int(extnd(49)).ne.12) penagi=penagi-divmk()
          tol=childtol(d,c,law,.false.,abs(agi-c(2)))
          if(penmax.gt.0d0.and.penagi-penlim.le.tol) then
 c 68 O.S. 2358(E)(14)(a): before 2005 the exclusion is for an
@@ -530,7 +530,7 @@ c  Credit for property tax relief
       pcred=0.                                                                  
 c OK total gross household income includes federal EIC                          
 c hy includes the dividend marker even when option 49 omits it.
-      mill=merge(0d0,.001d0,ispuf)/flate
+      mill=merge(0d0,divmk(),ispuf)/flate
       hhy=max(0d0,hy+c(59)-mill+hloss)
       tested=wcent(hhy,d)
       if(int(extnd(88)).gt.0) tested=wdollar(hhy,d)
@@ -699,7 +699,7 @@ c prior year's EIC, which isn't an input: keep the rounded total.
       rounded=-1d0
       if(int(extnd(88)).gt.0.and.law.ge.2013) then
          flate=stflate(d)
-         mill=merge(0d0,.001d0,ispuf)/flate
+         mill=merge(0d0,divmk(),ispuf)/flate
          lines(1)=max(0d0,sum(d(85:86)))             ! Wages
          lines(2)=max(0d0,d(14)+d(12)-mill)          ! Int. and div.
          lines(3)=d(91)                              ! Soc. Security
@@ -883,7 +883,7 @@ c including the age test for filers without an EIC child.
 c  Credit for property tax relief
       pcred=0.
 c hy includes the dividend marker even when option 49 omits it.
-      mill=merge(0d0,.001d0,ispuf)/flate
+      mill=merge(0d0,divmk(),ispuf)/flate
       hhy=max(0d0,hy+c(59)-mill+hloss)
       tested=wcent(hhy,d)
       if(int(extnd(88)).gt.0) tested=wdollar(hhy,d)

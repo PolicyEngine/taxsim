@@ -981,7 +981,7 @@ c older result compares it as it is, without rounding.
       common/nmolder/older
       common/comexe/isexe,agevars,depvars,ispuf
       common /psubr/ dummy(13),extnd(0:100)
-      total=modagi-merge(0d0,.001d0,ispuf)
+      total=modagi-merge(0d0,divmk(),ispuf)
       if(.not.older) then
          if(int(extnd(88)).gt.0) then
             total=wdollar(total,d)

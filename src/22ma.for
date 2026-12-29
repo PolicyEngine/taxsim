@@ -283,7 +283,7 @@ c A capital loss adds nothing to total income.
 c Half a dollar rounds up, for a loss too.
          forms=forms+sign(wdollar(abs(x),d),x)-x
       enddo
-      x=d(12)-.001d0/stflate(d)
+      x=d(12)-divmk()/stflate(d)
       if(int(extnd(49)).eq.12) x=0d0
       forms=forms+wdollar(x,d)-x
       within=whole.le.top
@@ -658,7 +658,7 @@ c LR 80-84. Take the deduction after a short-term loss.
         endif                                                                   
 c Leave out TAXSIM's .001 dividend before flooring the balance.
         divint=d(12)+d(14)-cfd
-        if(.not.ispuf) divint=divint-.001d0
+        if(.not.ispuf) divint=divint-divmk()
         divint=max(0d0,divint)
         if(law.le.1982) then
           ainc=cg+divint
@@ -675,7 +675,7 @@ c Long-term gains, gainc, are taxed apart from 1996 (1994 c. 195).
 c Without TAXSIM's .001 dividend, which can tip the cent. It is in
 c d(12) here even when option 49 leaves dividends out federally.
         divint=d(12)+d(14)
-        if(.not.ispuf) divint=divint-.001d0
+        if(.not.ispuf) divint=divint-divmk()
         gain=d(70)+d(18)
         sloss=max(0d0,-d(68))
         closs=max(0d0,-gain)
@@ -740,7 +740,7 @@ c Massachusetts banks) is LOWERED from 12% to 5.95%
       tbinc3 = 0.d0                                                             
       divrec = max(d(12),d(176)+d(177))                                
 c Leave out TAXSIM's .001 dividend before losses use any of it.
-      if(law.ge.1999.and..not.ispuf) divrec=divrec-.001d0
+      if(law.ge.1999.and..not.ispuf) divrec=divrec-divmk()
         excxmp =0.d0                                                             
         excxmpd=0.d0
         excxmps=0.d0
@@ -1025,7 +1025,7 @@ c at a limit doesn't exceed it (section 5(a)).
 c The rulings don't define total income before 1983. Count a whole
 c net gain, and dividends and interest before any net loss.
             divint=d(12)+d(14)
-            if(.not.ispuf) divint=divint-.001d0
+            if(.not.ispuf) divint=divint-divmk()
             testagi=wcent(bagi+max(0d0,divint)
      &         +max(0d0,d(68)+d(70)),d)
          endif

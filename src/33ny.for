@@ -367,7 +367,7 @@ c use Table 2. Separate returns use hhsepny.
          flate=xndxa(lawf)/xndxa(2025)
       endif
       iyr=int(d(101))
-      divoff=.001d0/flate
+      divoff=divmk()/flate
       if(ispuf.or.int(extnd(49)).eq.12.or.iyr.le.1986.or.
      &   iyr.eq.2001.or.iyr.eq.2002) divoff=0d0
       dmark=min(divoff,max(0d0,c(4)))
@@ -567,7 +567,7 @@ c Only the original CSV amounts still need deflating.
       x=raw/flate
 c law60/law79 (<=1986) and law87 (2001-02) already stripped the mill.
       iyr=int(d(101))
-      divoff=.001d0/flate
+      divoff=divmk()/flate
       if(ispuf.or.i49.eq.12.or.iyr.le.1986.or.iyr.eq.2001.or.
      &   iyr.eq.2002) divoff=0d0
 c IT-196 (2020) lines 2, 26 and line 40 worksheet line 5
@@ -824,7 +824,7 @@ c AGI
             if(int(extnd(21)).gt.1) iyear=int(extnd(21))
             flate=xndxa(iyear)/xndxa(law)
          endif
-         divoff=.001d0/flate
+         divoff=divmk()/flate
          if(ispuf.or.i49.eq.12.or.c(4).eq.0d0.or.iyr.le.1986.or.
      &      iyr.eq.2001.or.iyr.eq.2002) divoff=0d0
          divs=c(4)-divoff

@@ -223,14 +223,14 @@ c  AGI
       ifedyr=int(d(101))
 c The CLI adds .001 to dividends. Law79 already removed it
 c from federal AGI. Option 49 can suppress dividends entirely.
-      if(law.le.1991.and..not.ispuf) ctdiv=ctdiv-.001d0
+      if(law.le.1991.and..not.ispuf) ctdiv=ctdiv-divmk()
       if(law.le.1990.and..not.ispuf) then
-         if(ifedyr.ge.1987.and.c(4).eq.d(12)) agi=agi-.001d0
+         if(ifedyr.ge.1987.and.c(4).eq.d(12)) agi=agi-divmk()
       endif
       mill=0d0
       if(law.ge.1991.and..not.ispuf.and.int(extnd(49)).ne.12.and.
      &   ifedyr.ge.1987.and.ifedyr.ne.2001.and.ifedyr.ne.2002)
-     &   mill=min(.001d0,max(0d0,c(4)))
+     &   mill=min(divmk(),max(0d0,c(4)))
 
 c Schedule 394 line 3 excludes benefits. Ordinary CT income
 c includes the full federal amount in 1991-93. Remove the marker

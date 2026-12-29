@@ -1028,7 +1028,7 @@ c in c(37) so it cannot offset wages or count as earnings.
       dimension d(255),c(255)
       logical eicok
       if(law.le.2020) then
-         call catax77(d,c,statax,law,eicok,.001d0)
+         call catax77(d,c,statax,law,eicok,divmk())
       else
          call catax21(d,c,statax,law)
       endif
@@ -1484,7 +1484,7 @@ c federal AGI from 2018.
       cagift=c(23)
       if(d(101).lt.2018) return
       base=c(2)
-      if(c(4).ne.0d0) base=base-.001d0
+      if(c(4).ne.0d0) base=base-divmk()
       cagift=min(c(23),.5d0*max(0d0,base))
       end
 
@@ -1674,10 +1674,10 @@ c Keep the federal status and filer count unchanged.
       stded=1000.*aif(law)*txp
       if(d(105).gt.0d0) stded = cadepstd(d,c,law,1000d0*aif(law))
       reduce = 0.d0
-      call caincome(law,d,c,.001d0,fagi,agi,fscale,scale,
+      call caincome(law,d,c,divmk(),fagi,agi,fscale,scale,
      &                exclude,services)
       phaded=caphase(law,mst)
-      call ca3526(d,c,law,.001d0,fagi,phaded,xitded,reduce)
+      call ca3526(d,c,law,divmk(),fagi,phaded,xitded,reduce)
       deduc=max(stded,xitded)
       taxinc=max(0.0d0,agi-deduc)
 c Form 540 line 31. The single dependent uses the tax table
@@ -1695,7 +1695,7 @@ c and the printed $100 bands; default mode stays continuous.
          flate=1d0
          if(law.eq.2025.and.lawst.gt.2025)
      &      flate=xndxa(lawf)/xndxa(2025)
-         divoff=.001d0/flate
+         divoff=divmk()/flate
          if(c(4).eq.0d0.or.iyr.le.1986.or.iyr.eq.2001.or.
      &      iyr.eq.2002) divoff=0d0
          rdiv=c(4)-divoff
@@ -1991,7 +1991,7 @@ c FTB 3514 steps 1, 2 and 8. Compare inclusive limits in cents.
 c With nonpositive earnings, lines 23a and 23b also limit wages
 c and Form 540 line 17 total net loss without capital loss limits.
             divadj=0d0
-            if(.not.ispuf.and.int(extnd(49)).ne.12) divadj=.001d0
+            if(.not.ispuf.and.int(extnd(49)).ne.12) divadj=divmk()
             unragi=agi-divadj-c(6)+d(68)+d(70)
             if(d(11).le.yclim(law).and.
      &         dnint(-100d0*unragi).le.100d0*yclim(law))

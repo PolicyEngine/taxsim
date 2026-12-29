@@ -348,7 +348,7 @@ c c(238) from 1987, without an input that option 49 left out.
       endif                                                                     
 c As in artax21, exclude the dependent's CSV dividend marker.
       div=d(12)
-      if(d(105).gt.0) div=div-.001d0
+      if(d(105).gt.0) div=div-divmk()
       agi = d(11)+div+d(14)+d(23)+d(17)+d(19)+
      & d(20)+d(72)                
       agi = agi+d(21)-d(26)-d(124)-d(62)+d(24)

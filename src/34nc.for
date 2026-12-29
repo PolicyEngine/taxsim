@@ -162,7 +162,7 @@ c restores dividends alone.
 c Remove the marker from both gross and taxable dividends.
         grossmill=0d0
         if(.not.ispuf.and.d(12).ne.0d0)
-     &     grossmill=.001d0/stflate(d)
+     &     grossmill=divmk()/stflate(d)
         restored=divexc(d,c,iexyr)-grossmill+bump
         agi=agi+max(0.0d0,c(5)-c(6))+
      &   max(0.0d0,restored)+(d(82)-c(78))
@@ -914,7 +914,7 @@ c already remove TAXSIM's .001 dividend offset federally.
       extra=0d0
       if(.not.ispuf.and.i49.ne.12.and.c(4).ne.0d0.and.
      &   year.gt.1986.and.year.ne.2001.and.year.ne.2002)
-     &   extra=.001d0
+     &   extra=divmk()
       ui=c(78)
       gain=c(6)
       fedagi=c(2)-extra
@@ -993,7 +993,7 @@ c does not clear an already combined d(11) or d(17).
       if(year.eq.1981.and.c(4).gt.0d0.and.v(14).lt.0d0) then
          div=v(176)+v(177)
          if(div.le.0d0) div=v(12)
-         scale=scale+abs(div-merge(0d0,.001d0,ispuf))+abs(v(14))
+         scale=scale+abs(div-merge(0d0,divmk(),ispuf))+abs(v(14))
       else
          scale=scale+abs(c(4)-extra)
          if(year.ne.1981) scale=scale+abs(v(14))

@@ -2641,7 +2641,7 @@ c filers did not live apart, so they cannot claim this credit.
       if(law.ge.1996) then
          disqy=d(12)+d(14)+max(0d0,c(6))+max(0d0,c(8))
          if(mngift) then
-            if(.not.ispuf) disqy=disqy-.001d0
+            if(.not.ispuf) disqy=disqy-divmk()
             if(overcent(disqy,dy(law))) earncr=0d0
          else if(anint(disqy*100d0).gt.dy(law)*100d0) then
             earncr=0d0
@@ -2656,7 +2656,7 @@ c federal eligibility. TAXSIM assumes spouses did not live apart.
       deps=min(2,nqual)
       if(deps.gt.0.and.sep.eq.1.and.d(3).ne.2) then
 c Discard the .001 dividend added by taxsim before testing brackets.
-         divhy=merge(0d0,.001d0,ispuf)
+         divhy=merge(0d0,divmk(),ispuf)
          if(mngift) then
             fagi=wcent(fedbase,d)
          else
@@ -2794,7 +2794,7 @@ c pcred calculation removed per mrh pointing out it isn't on M1 form.
 c      call mncred(d,c,law)                                              
                                                                                 
       edbase=hy
-      if(mngift.and..not.ispuf) edbase=hy-.001d0
+      if(mngift.and..not.ispuf) edbase=hy-divmk()
       edcred=mneduc(d,edbase,law)
 c 2009 only lower income motor fuels tax credit(refundable)                     
       energy = 0.                                                               
@@ -3358,7 +3358,7 @@ c 290.067 and IRC 21(e): d(3) retains separate filing status.
       divadj=0d0
       if(.not.ispuf.and.int(extnd(49)).ne.12.and.
      &   int(d(101)).ge.1987.and.int(d(101)).ne.2001.and.
-     &   int(d(101)).ne.2002) divadj=.001d0
+     &   int(d(101)).ne.2002) divadj=divmk()
       nqual=nfedcare(d)
       deps=min(2,nqual)
       cdcy=anint((c(2)-divadj)*100d0)/100d0

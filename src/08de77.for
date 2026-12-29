@@ -138,7 +138,7 @@ c retirement exclusion for those 60 and over  (line 39 in 2006)
 c Line 6 includes positive net gains only. Keep capital losses
 c in AGI without reducing the exclusion for pensions or interest.
       cret=d(12)+d(14)+max(0d0,c(6))
-      if(form.and..not.ispuf) cret=cret-.001d0
+      if(form.and..not.ispuf) cret=cret-divmk()
 c 30 Del.C. 1106(b)(3): eligible retirement income (interest,
 c dividends, capital gains) counts only for a person age 60 or older;
 c under 60 only pensions, up to $2,000. Joint: 1/2 each (f.1.B).

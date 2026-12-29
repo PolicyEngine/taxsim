@@ -460,7 +460,7 @@ c Keep unrounded income for the refund itself.
           if(law.ge.1990) then
              vthyr=gainround(vthy,d)
           else if(.not.ispuf) then
-             vthyr=vthy-min(.001d0,max(0d0,d(12)))
+             vthyr=vthy-min(divmk(),max(0d0,d(12)))
           endif
           if(law.le.1984) then
             cap=500d0
@@ -544,7 +544,7 @@ c 2019-20 use 32 V.S.A. secs. 6061(5), 6062(c), 6066(b), and 6067
 c (Form PR-141 / Schedule HI-144): 21% of rent less 2%/4.5%/5% of
 c household income up to $47,000, capped at $3,000; dependents barred.
              mill=0d0
-             if(.not.ispuf) mill=min(.001d0,max(0d0,d(12)))
+             if(.not.ispuf) mill=min(divmk(),max(0d0,d(12)))
              div=d(12)-mill
 c 32 V.S.A. 6061(5)(A) (Act 143 of 2012 sec. 10) nets sole-proprietor
 c gains and losses (HI-144 line i), but keeps rental/royalty (line l)

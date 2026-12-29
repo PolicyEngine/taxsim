@@ -875,7 +875,7 @@ c as far as the limit on capital losses lets them.
      &   214,215,91])) return
       if(i.eq.82.and.int(d(101)).eq.2020) return
       orcents=d(i)
-      if(i.eq.12) orcents=max(0d0,d(i)-.001d0/stflate(d))
+      if(i.eq.12) orcents=max(0d0,d(i)-divmk()/stflate(d))
       if(i.eq.68.or.i.eq.70) orcents=max(-3000d0,d(68)+d(70))
      &   -max(-3000d0,d(68)+d(70)-d(i))
       if(i.eq.91) orcents=0d0

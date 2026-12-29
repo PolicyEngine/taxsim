@@ -185,9 +185,9 @@ c Keep taxable benefits on the same basis as federal AGI.
 c Remove taxsim.for's .001 artificial dividend offset when it entered FAGI.
       if(law.ge.2018.and.d(101).ge.1987d0.and.int(extnd(49)).ne.12
      &   .and.int(d(101)).ne.2001.and.int(d(101)).ne.2002) then
-         divoff=.001d0
+         divoff=divmk()
          if(int(d(101)).gt.2025)
-     &      divoff=.001d0*xndxa(2025)/xndxa(int(d(101)))
+     &      divoff=divmk()*xndxa(2025)/xndxa(int(d(101)))
          agi=agi-divoff
       endif
 c Idaho Code 63-3022(q)-(r), section 461(l) as of 1/1/20.
@@ -463,7 +463,7 @@ c Investment credit
 c Form 40 exempts blind filers from the Permanent Building Fund.
       bfund=0d0
       gy=hy-d(91)+taxable
-      if(idyears.and..not.ispuf) gy=gy-.001d0
+      if(idyears.and..not.ispuf) gy=gy-divmk()
       if(d(10).eq.0) then
          if(idmustfile(d,c,law,stded,gy)) bfund=10d0
       endif                                                                     
@@ -565,9 +565,9 @@ c Basically federal agi definition
 c Remove taxsim.for's .001 artificial dividend offset when it entered FAGI.
       if(d(101).ge.1987d0.and.int(extnd(49)).ne.12
      &   .and.int(d(101)).ne.2001.and.int(d(101)).ne.2002) then
-         divoff=.001d0
+         divoff=divmk()
          if(int(d(101)).gt.2025)
-     &      divoff=.001d0*xndxa(2025)/xndxa(int(d(101)))
+     &      divoff=divmk()*xndxa(2025)/xndxa(int(d(101)))
          agi=agi-divoff
       endif
 c state tax refunds,alt energy costs                                            
@@ -776,7 +776,7 @@ c A loss in one category cannot reduce income from another.
 c Use positive business income where receipts are unavailable.
 c Option 49 has restored d(12) by the state filing test. Remove
 c only the CSV dividend marker, including in projected years.
-      divoff=merge(0d0,.001d0,ispuf)
+      divoff=merge(0d0,divmk(),ispuf)
       lawst=int(d(101))+int(extnd(79))
       if(lawst.gt.2025) then
          if(int(extnd(21)).gt.1) lawst=int(extnd(21))

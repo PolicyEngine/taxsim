@@ -127,7 +127,7 @@ c The election belongs to the pass that supplied d(50).
            clean=d
            waspuf=ispuf
            if(.not.ispuf.and.lawyr.ge.1987) then
-              clean(12)=d(12)-.001d0
+              clean(12)=d(12)-divmk()
               if(extnd(86).le.0d0.or.d(176).eq.d(12))
      &           clean(176)=clean(12)
               ispuf=.true.

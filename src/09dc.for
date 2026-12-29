@@ -784,6 +784,7 @@ c Spouses on one D-40 keep the full limit even with split tax.
 c fullit is an itemizer's deduction before the 5% reduction, and
 c added is what D.C. adds to federal income.
       implicit none
+      double precision divmk
       integer law,i49,iyr,iyear,lawf,sep
       logical isexe,agevars,depvars,ispuf
       common/comexe/isexe,agevars,depvars,ispuf
@@ -809,7 +810,7 @@ c Option 49, PUF, or <=1986/2001-02 federal law already stripped .001.
       iyr=int(d(101))
       divoff=0d0
       if(.not.ispuf.and.i49.ne.12.and.iyr.gt.1986.and.
-     &   iyr.ne.2001.and.iyr.ne.2002) divoff=.001d0/factor
+     &   iyr.ne.2001.and.iyr.ne.2002) divoff=divmk()/factor
 c Itemized deductions of a federal year before 2018 can hold the
 c state income tax. Keep the older test for them, unless option 49
 c excludes that tax. Separate returns have their own limit, and
@@ -901,6 +902,7 @@ c DC Law 19-21 sec. 8012, effective 2011. D-40 Calculation F
 c protects section 163(d) interest after the other limits.
       subroutine dcitemlim(d,c,agi,sep,xitded,i49)
       implicit none
+      double precision divmk
       integer sep,i49,iyr,iyear,lawf
       logical isexe,agevars,depvars,ispuf
       common/comexe/isexe,agevars,depvars,ispuf
@@ -921,7 +923,7 @@ c Option 49, PUF, or <=1986/2001-02 federal law already stripped .001.
       iyr=int(d(101))
       divoff=0d0
       if(.not.ispuf.and.i49.ne.12.and.iyr.gt.1986.and.
-     &   iyr.ne.2001.and.iyr.ne.2002) divoff=.001d0/factor
+     &   iyr.ne.2001.and.iyr.ne.2002) divoff=divmk()/factor
       testagi=agi-divoff
       fagi=c(2)-divoff
       excess=testagi-200000d0/sep
@@ -1269,7 +1271,7 @@ c the excluded portion of long-term gains in gross income.
             hcg=max(-3000d0/sep,fullcg)
          endif
          divh=d(12)
-         if(.not.ispuf) divh=max(0d0,d(12)-.001d0/factor)
+         if(.not.ispuf) divh=max(0d0,d(12)-divmk()/factor)
          hy=d(11)+divh+d(14)+d(17)+d(19)+d(20)+max(0d0,d(21))
      &      +d(23)+d(41)+d(79)+d(82)+d(91)+sum(d(211:215))+hcg
          hinc=dnint(max(0d0,hy)*100d0)/100d0
@@ -1312,7 +1314,7 @@ c Federal law <=1986 and 2001-02 already stripped .001 from c(2).
          dmark=0d0
          if(.not.ispuf.and.int(extnd(49)).ne.12.and.iyr.gt.1986.and.
      &      iyr.ne.2001.and.iyr.ne.2002)
-     &      dmark=min(.001d0/factor,max(0d0,c(4)))
+     &      dmark=min(divmk()/factor,max(0d0,c(4)))
          slope=1d0
          if(c(91).gt.0d0) slope=c(91)*factor
          agix=max(0d0,c(2)-dmark*slope)

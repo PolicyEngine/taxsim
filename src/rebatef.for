@@ -218,7 +218,7 @@ c rebatef selects payment year, eligibility year, or neither.
 c Remove taxsim's .001 dividend from the qualifying return only.
       if(id.eq.31) then
 c Keep fractional dividends until New Jersey totals income.
-         if(.not.ispuf) q(12)=q(12)-.001d0
+         if(.not.ispuf) q(12)=q(12)-divmk()
       else
          q(12)=dnint(100d0*q(12))/100d0
       endif

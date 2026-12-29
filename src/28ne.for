@@ -14,7 +14,7 @@ c Remove only the marker's effect on taxable Social Security
 c from the share deducted, including partial exemptions.
             offset=c(2)-cleanfagi(d,c)
             if(offset.gt.0d0)
-     &         adj=adj+(offset-.001d0)*(ssdec/c(79))
+     &         adj=adj+(offset-divmk())*(ssdec/c(79))
             tol=childtol(d,c,law,.false.,agiadd+agidec)
          endif
       endif

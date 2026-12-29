@@ -334,7 +334,7 @@ c actually deducted. nlaw restored the slot omitted by option 49.
        if(i49.gt.0.and.i49.le.255) dd(i49)=0d0
        iyr=int(d(101))
        div=c(4)
-       if(div.ne.0d0) div=div-.001d0
+       if(div.ne.0d0) div=div-divmk()
        scale=abs(div)+abs(dd(14))+abs(dd(19))+abs(dd(20))
      &      +abs(dd(21))+abs(d(22))+abs(dd(23))+abs(dd(24))
      &      +abs(dd(72))+abs(dd(224))+abs(c(78))+abs(c(79))
@@ -802,7 +802,7 @@ c AGI. Keep the full marginal increment even in projected years.
       iyr=int(d(101))
       if(.not.ispuf.and.c(4).ne.0d0.and.iyr.ge.1987.and.
      &   iyr.ne.2001.and.iyr.ne.2002) then
-         offset=.001d0
+         offset=divmk()
          lawst=iyr+int(extnd(79))
          if(lawst.gt.law) then
             if(int(extnd(21)).gt.1) lawst=int(extnd(21))

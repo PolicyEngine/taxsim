@@ -129,7 +129,7 @@ c move income just below a half dollar into the next band.
 c Alabama keeps the dividend marker even when option 49 is 12.
          ragi=agi
          if(int(extnd(88)).eq.1) then
-            divmark=.001d0/stflate(d)
+            divmark=divmk()/stflate(d)
             if(ispuf) divmark=0d0
 c When large dividends cancel losses, one spacing can exceed
 c rndup's allowance for lost precision at a half dollar.
@@ -199,7 +199,7 @@ c divexc restores d(12) even when option 49 omitted it federally.
       gift=c(23)
       if(in(int(d(101)),1982,1986).or.in(law,2013,2025)) then
            giftagi=ag
-           if(d(12).ne.0d0) giftagi=max(0d0,agi-.001d0)
+           if(d(12).ne.0d0) giftagi=max(0d0,agi-divmk())
            call stategifts(d,cash,asset)
            if(law.eq.2020.or.law.eq.2021) then
               call giftelect(giftagi,cash,asset)

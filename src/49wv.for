@@ -132,7 +132,7 @@ c law79 (<=1986) and law87 (2001-02) already remove the .001
 c CLI dividend offset federally.
         mill=0d0
         if(fedyr.ge.1987.and.fedyr.ne.2001.and.fedyr.ne.2002)
-     &    mill=min(.001d0,max(0d0,c(4)))
+     &    mill=min(divmk(),max(0d0,c(4)))
         ssremoved=0d0
         if(fedyr.le.1986) then
 c Law79 retains income before UI and taxable Social Security.
@@ -774,7 +774,7 @@ c As for Maine Schedule R, remove the dividend once, including
 c from the exemption phase-out, before testing cents of AMT.
       waspuf=ispuf
       if(.not.ispuf) then
-         fd(12)=fd(12)-.001d0
+         fd(12)=fd(12)-divmk()
          if(extnd(86).le.0d0.or.d(176).eq.d(12)) fd(176)=fd(12)
          ispuf=.true.
       endif
@@ -806,7 +806,7 @@ c including the actual marginal trial, without changing d.
       i49=int(extnd(49))
       if(i49.ge.1.and.i49.le.255) dd(i49)=0d0
       iyr=int(d(101))
-      offset=.001d0/flate
+      offset=divmk()/flate
 c Option 49, PUF, law60/law79 (<=1986) and law87 (2001-02)
 c already removed the dividend offset.
       if(ispuf.or.i49.eq.12.or.iyr.le.1986.or.iyr.eq.2001.or.

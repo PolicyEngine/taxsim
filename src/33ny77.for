@@ -2234,7 +2234,7 @@ c at the full rate of the worksheet below, but can be cents short
 c of it. Use rlow, that rate, as a floor so that tax never falls.
 c Their excess leaves out TAXSIM's $.001 dividend, so that the
 c marginal rate at exactly $25,000,000 is right.
-      offset=.001d0
+      offset=divmk()
       if(int(extnd(88)).eq.1) then
 c Each phase-in starts at a multiple of $5 and spans $50,000.
 c After selecting the worksheet, round to $5 for a four-place

@@ -111,7 +111,7 @@ c d(17) includes both spouses' SE income, d(216) the second's.
       profit=max(0d0,d(17)-d(216))+max(0d0,d(216))
      &      +sum(max(0d0,d(211:212)))+sum(max(0d0,d(214:215)))
       divinc=d(12)
-      if(.not.ispuf) divinc=divinc-.001d0/mdflate(d)
+      if(.not.ispuf) divinc=divinc-divmk()/mdflate(d)
       gross=max(0d0,d(11))+max(0d0,divinc)+max(0d0,d(14))
      &     +sum(max(0d0,d(18:24)))+max(0d0,c(78))+profit
      &     +max(0d0,d(68))+max(0d0,d(70))+max(0d0,d(72))
@@ -149,7 +149,7 @@ c c(179) keeps the .001 dividend bump in 2001-02 even though c(2)
 c omits it; before 1996 there is no federal investment-income test.
       ebump=0d0
       if(.not.ispuf.and.int(extnd(49)).ne.12.and.int(d(101)).ge.1996)
-     &   ebump=.001d0/mdflate(d)
+     &   ebump=divmk()/mdflate(d)
       prop=centmd(c(179)-ebump,propscale(d,c,.true.))
       if(prop.gt.dy(law)) return
       nkids=min(3,int(d(225)))
@@ -217,7 +217,7 @@ c increment from federal AGI.
       mdbump=0d0
       if(ispuf.or.int(extnd(49)).eq.12.or.iyr.le.1986
      &   .or.iyr.eq.2001.or.iyr.eq.2002) return
-      mdbump=.001d0/mdflate(d)
+      mdbump=divmk()/mdflate(d)
       end
 
 c Federal AGI without the .001 that taxsim.for adds to dividends.
@@ -762,7 +762,7 @@ c Taxable refunds
 c Remove TAXSIM's dividend before applying the Maryland limits.
 c Option 49 can already have excluded the dividend federally.
          fagi=c(2)
-         if(int(extnd(49)).ne.12) fagi=fagi-.001d0
+         if(int(extnd(49)).ne.12) fagi=fagi-divmk()
       endif
       agi  = fagi-d(22)
       chexp=mdcare(c(204),nfedcare(d),law,sep)
@@ -1038,7 +1038,7 @@ c does.
          if(int(extnd(49)).eq.12.and..not.ispuf) then
             flate=stflate(d)
             clean=d
-            clean(12)=d(12)-.001d0/flate
+            clean(12)=d(12)-divmk()/flate
             dmill=divexc(d,c,iexyr)-divexc(clean,c,iexyr)
          endif
 c Use the same income on both sides of a tie. Otherwise the

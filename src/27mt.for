@@ -288,7 +288,7 @@ c The deduction has parts of a cent, and TAXSIM adds $.001 to
 c dividends. Leave that out and take the income in whole cents. The
 c marginal pass adds to it what the base run rounded.
       hynew=hhmont(raw,law)-hyadj
-      if(.not.ispuf) hynew=hynew-.001d0/stflate(raw)
+      if(.not.ispuf) hynew=hynew-divmk()/stflate(raw)
       if(fdiff.eq.0d0) hyup=wcent(hynew,raw)-hynew
 c Bands and limits go by the cents of the pass itself, and with
 c option 88 by whole dollars. A form rounds the deduction to cents
@@ -1193,7 +1193,7 @@ c (MCA 15-30-2337(9)). The schedule has no line for them.
 c A separate return doesn't show the other spouse's income, which
 c counts too. It keeps the income it had.
       hyold=hy
-      if(.not.ispuf) hyold=hy-.001d0/stflate(d)
+      if(.not.ispuf) hyold=hy-divmk()/stflate(d)
       if(xnonpr(d).ge.0d0.and.d(2).ne.3d0.and.d(2).ne.6d0)
      &   hy=hhmont(d,law)-hyadj
       rent=d(160)
@@ -1201,7 +1201,7 @@ c counts too. It keeps the income it had.
 c Leave out TAXSIM's $.001 dividend. Option 49 takes dividends out
 c of federal income only, so eicdiv() doesn't tell if it is here.
       hyc=hy
-      if(.not.ispuf) hyc=hy-.001d0/stflate(d)
+      if(.not.ispuf) hyc=hy-divmk()/stflate(d)
 c The marginal pass adds to it what the base run rounded.
       if(fdiff.eq.0d0) hyup24=wcent(hyc,d)-hyc
       hyform=wcent(hyc,d)

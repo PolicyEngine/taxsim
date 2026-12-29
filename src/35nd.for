@@ -347,7 +347,7 @@ c removed the offset. Deflate in projected years and skip PUF.
            flate=1d0
            if(lawst.gt.last) flate=xndxa(lawf)/xndxa(last)
            divoff=0d0
-           if(.not.ispuf) divoff=.001d0/flate
+           if(.not.ispuf) divoff=divmk()/flate
 c Only older federal years still include the offset in slot 176.
            qdiv = d(176)
            if(d(101).lt.2003) qdiv = qdiv-divoff

@@ -144,7 +144,7 @@ c Projected years are in dollars of another year.
 c TAXSIM's dividend isn't on the return. Slot 17 holds the profits
 c of both spouses. Losses count up to the federal limits, which are
 c in whole dollars.
-      if(mill.gt.0d0) e(12)=d(12)-.001d0
+      if(mill.gt.0d0) e(12)=d(12)-divmk()
       i=int(extnd(49))
       if(i.gt.0.and.i.le.255) e(i)=0d0
       do k=1,4
@@ -434,7 +434,7 @@ c Strip TAXSIM's synthetic $.001 dividend marker before thresholds.
             if(int(extnd(21)).gt.1) iyear=int(extnd(21))
             flate=xndxa(iyear)/xndxa(law)
          endif
-         mill=min(.001d0/flate,max(0d0,c(4)))
+         mill=min(divmk()/flate,max(0d0,c(4)))
       endif
 
 C Social Security and Pension Deductions

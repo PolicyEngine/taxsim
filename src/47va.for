@@ -778,7 +778,7 @@ c amounts, including any AGI-limited gifts and taxable benefits.
             if(divinc.gt.0d0.and.(c(34).gt.0d0.or.
      &         (law.ge.2019.and.c(2).gt.agithd))) then
                trial=d
-               trial(12)=trial(12)-.001d0
+               trial(12)=trial(12)-divmk()
                trial(176)=trial(12)
                call vaprobe(trial,lawyr,work)
             endif

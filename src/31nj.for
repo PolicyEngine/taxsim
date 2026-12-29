@@ -7,7 +7,7 @@
       common/comexe/isexe,agevars,depvars,ispuf
 c Option 49 restores the dividend before the state calculation.
       fdiv=0d0
-      if(.not.ispuf) fdiv=.001d0/stflate(d)
+      if(.not.ispuf) fdiv=divmk()/stflate(d)
       if(law.le.2020) then
          call njtax77(d,c,statax,law)
       elseif(law.ge.2021) then

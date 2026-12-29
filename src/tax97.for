@@ -93,7 +93,10 @@ c
       rate = tmrtab(itab)                                                       
       taxng = (acc+rate*(faster-toptab(itab-1)))/sepret                         
                                                                                 
-      if(taxng.le.0) rate=0.                                                    
+c Without the mill, income can land exactly at zero. Keep
+c the bracket on the next dollar. Law87 clears it below zero.
+      if(taxng.le.0.and.(extnd(30).lt.1d0.or.taxinc.ne.0d0))
+     &   rate=0d0
       bpng = toptab(itab-1)                                                     
 c                                                                               
 c  if rate eq .15, then taxin9 is below the 15% bracket                         

@@ -72,7 +72,7 @@ c
       if(div.le.0.d0) div = d(12)
 c Remove the CLI offset before the exclusion on every pass.
 c Option 49 can already have removed dividends entirely.
-      if(.not.ispuf.and.div.gt.0.d0) div = div-.001d0
+      if(.not.ispuf.and.div.gt.0.d0) div = div-divmk()
       if(lawyr.eq.1981) then
          divexc = 200.d0
          if(mstat.eq.2) divexc = 400.d0

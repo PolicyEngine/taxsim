@@ -152,7 +152,7 @@ c uses that sum for its inclusive limits, before rounding tax.
          if(int(extnd(21)).gt.1) lawf=int(extnd(21))
          flate=1d0
          if(lawst.gt.last) flate=xndxa(lawf)/xndxa(last)
-         divmill=.001d0/flate
+         divmill=divmk()/flate
          if(ispuf) divmill=0d0
          spextra=eligy-(taxinc+d(23))
          if(int(extnd(88)).ne.0) then

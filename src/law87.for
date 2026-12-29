@@ -227,7 +227,7 @@ c For the 2001-02 exemption worksheet and the regular income
 c limit in AMT, remove TAXSIM's input offset before computing AGI.
 c Option 49 may already have zeroed the entire dividend.
       if(amt0102.and..not.ispuf.and.int(extnd(49)).ne.12)
-     &   divall = divall-.001d0
+     &   divall = divall-divmk()
       if(lawyr.ge.2003) then                                                    
         if(ltg.ge.0.0d0) then                                                   
           ltg = ltg + divq                                                      
@@ -474,7 +474,7 @@ c Charitable contributions
 c Remove the CSV dividend increment from the gift base only.
 c Option 49 can have removed the entire dividend already.
       if(lawyr.ge.2018.and.d(12).ne.0d0)
-     &   agix=max(0d0,agi-.001d0)
+     &   agix=max(0d0,agi-divmk())
       if(lawyr.eq.2020.or.lawyr.eq.2021) then
 c Pub. 526 (2020 and 2021), p. 15: elected cash is limited to
 c AGI less other deductible contributions.
@@ -2270,11 +2270,11 @@ c 2013+ Additional Medicare tax on "unearned" Investment Income
             thres = 200000.d0                                                    
             if(mstat.eq.2.or.mstat.eq.5.or.sepret.eq.2)
      &         thres = 250000.d0/sepret
-            agi8960=agi-min(.001d0,max(0d0,d(12)))
+            agi8960=agi-min(divmk(),max(0d0,d(12)))
             if(agi8960.gt.thres) then
 c Form 8960 line 8 combines Schedule E and the Schedule D loss
 c before allocating expenses. Line 12 floors the net amount.
-               dinc=d(14)+max(0d0,d(12)-.001d0)+capgn
+               dinc=d(14)+max(0d0,d(12)-divmk())+capgn
 c pbusinc/sbusinc pay SECA (sstax), so 1411(c)(6) keeps them out of
 c net investment income (Form 8960), as law24
                if(extnd(31).eq.0)dinc=dinc+schede+eblnii

@@ -85,8 +85,8 @@ c too. Rates use the exact tax.
 c taxsim restores household income after the Montana calculation.
       if(data(6).eq.27.and.lawyr+int(extnd(79)).ge.2024
      &   .and..not.ispuf) then
-         t(1)=rndup(t(1)-.001d0)
-         s(1)=rndup(s(1)-.001d0)
+         t(1)=rndup(t(1)-divmk())
+         s(1)=rndup(s(1)-divmk())
       endif
       write(x0,'(f20.0)') x(1)
       lenx1=1

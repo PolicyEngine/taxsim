@@ -106,7 +106,7 @@ c Pension exclusion
 c PIT-RES line 6 counts net gains. A loss stays in federal AGI
 c and cannot reduce the exclusion for other retirement income.
       x5=d(12)+d(14)+max(0d0,c(6))
-      if(form.and..not.ispuf) x5=x5-.001d0
+      if(form.and..not.ispuf) x5=x5-divmk()
       x5=x5/max(1d0,d(7))
       x7=12500
       if(d(205).lt.60) then 

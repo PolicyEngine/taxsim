@@ -191,11 +191,6 @@ c      data(206) = min(x(5),x(6))
         data(201)=data(86)/data(11)
         data(200) = x(7)/data(11)
       endif
-      data(12)  = x(13) + .001d0
-c Keep the offset in gross dividends. From 2003 slot 176 holds
-c only the qualified dividends supplied by the filer.
-      data(176) = data(12)
-      if(lawyr.ge.2003) data(176) = x(13)
       data(14)  = x(14)
       data(68)  = x(15)
       data(70)  = x(16)
@@ -295,6 +290,11 @@ c any settings that option 30 changed on the preceding row.
      &      .and.x(ii).eq.dnint(x(ii)))
      &      extnd(int(x(ii)))=x(ii+1)
       enddo
+      data(12)  = x(13) + divmk()
+c Keep the offset in gross dividends. From 2003 slot 176 holds
+c only the qualified dividends supplied by the filer.
+      data(176) = data(12)
+      if(lawyr.ge.2003) data(176) = x(13)
 c uncomment this for production, include for mrh testing
       mrh=0
 c set up for comparison to PSL or TaxAct

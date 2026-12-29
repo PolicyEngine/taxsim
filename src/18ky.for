@@ -316,7 +316,7 @@ c taxsim.for adds .001 even at zero. law79 (<=1986) and law87
 c (2001-02) already remove it federally. Keep it out of the
 c column incomes as well as the historical credit calculation.
          if((law.le.2003.or.mst.eq.2).and.iyr.ge.1987.and.
-     &      iyr.ne.2001.and.iyr.ne.2002) agi=agi-min(.001d0,c(4))
+     &      iyr.ne.2001.and.iyr.ne.2002) agi=agi-min(divmk(),c(4))
          if(law.le.1989) agi=agi-fedtax-excli
          if(law.ge.1990) agi=agi+addit-subtra
       endif
@@ -332,7 +332,7 @@ c applies IRC 116; subtract it only when federal law is 1987+.
       divexc=0d0
       if(iyr.ge.1987.and.law.le.1989) then
          div=c(4)
-         if(iyr.ne.2001.and.iyr.ne.2002) div=div-min(.001d0,c(4))
+         if(iyr.ne.2001.and.iyr.ne.2002) div=div-min(divmk(),c(4))
          divexc=twn(div,0d0,100d0*max(1d0,d(7)))
          agi=agi-divexc
       endif
@@ -541,9 +541,9 @@ c inputs when negative interest offsets a taxable dividend.
         if(iyr.eq.1981.and.c(4).gt.0d0.and.gross(14).lt.0d0) then
            div=gross(176)+gross(177)
            if(div.le.0d0) div=gross(12)
-           scale=scale+abs(div-.001d0)+abs(gross(14))
+           scale=scale+abs(div-divmk())+abs(gross(14))
         else
-           scale=scale+abs(c(4)-min(.001d0,c(4)))
+           scale=scale+abs(c(4)-min(divmk(),c(4)))
            if(iyr.ne.1981) scale=scale+abs(gross(14))
         endif
 c Schedule D. Compare the loss before the dollar and income
@@ -1110,7 +1110,7 @@ c Retirement income exclusion
       if(mst.eq.2) then
          iyr=int(d(101))
          if(iyr.ge.1987.and.iyr.ne.2001.and.iyr.ne.2002)
-     &      agi=agi-min(.001d0,c(4))
+     &      agi=agi-min(divmk(),c(4))
       endif
       pension=dd(20)+dd(72)
       call penalloc(d,pension,55,penta,pensa)
@@ -1152,13 +1152,13 @@ c municipal bond or lump-sum distribution input. Remove TAXSIM's
 c dividend unless option 49 has already excluded dividends.
          i49=int(extnd(49))
          agimod=max(c(2),agi)
-         if(i49.ne.12) agimod=agimod-.001d0
+         if(i49.ne.12) agimod=agimod-divmk()
 c law24 adds back the disallowed loss after summing income.
 c Apply that offset inside Form 461 for the credit comparison.
          if(d(101).ge.2024.and.c(226).gt.0) then
             allowed=c(239)+c(226)+min(0d0,c(151))
             divs=c(4)
-            if(i49.ne.12) divs=divs-.001d0
+            if(i49.ne.12) divs=divs-divmk()
             other=fed(21)
             agimod=fed(11)+divs+fed(14)+fed(20)+fed(23)+fed(72)
      &            +c(6)+other+fed(24)+fed(19)+fed(224)
@@ -1199,7 +1199,7 @@ c Only the allowed loss and subsequent rent reach this sum.
          scale=wages+business+gains+fedabs(14)+fedabs(19)
      &        +fedabs(20)+separate+fedabs(23)+fedabs(24)
      &        +fedabs(72)+fedabs(224)+abs(c(17))
-         if(i49.ne.12) scale=scale+abs(c(4)-.001d0)
+         if(i49.ne.12) scale=scale+abs(c(4)-divmk())
          scale=scale+fedabs(22)+abs(c(78))+abs(c(79))
 c Count state adjustments only when state AGI wins the maximum.
          if(agi.gt.c(2)) scale=scale+abs(addit)+abs(subtra)

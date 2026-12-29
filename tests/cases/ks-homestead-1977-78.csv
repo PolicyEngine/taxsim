@@ -1,0 +1,8 @@
+taxsimid,year,state,mstat,page,pensions,ltcg,proptax,idtl
+# The schedules of 1977 and 1978 weren't found. A House table of 1997 calls the
+# limits (8150 for the law of 1975, 9200 for that of 1978) the income for the
+# minimum benefit, so with 400 of tax about 395 is deducted there.
+# 1: 8000 + 40% of 3000 = 9200, the limit. 380 is less than 395: no refund.
+# 2: 395 - 13% of (8150 - 7492.21) = 309.49. 312.89 less that is under 5: none.
+1,1978,17,1,62,8000,3000,380,2
+2,1977,17,1,62,7492.21,0,312.89,2

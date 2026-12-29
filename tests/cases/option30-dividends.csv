@@ -1,0 +1,10 @@
+taxsimid,year,state,mstat,page,pwages,dividends,idtl,opt1,opt1v,opt2,opt2v
+# PA-40 line 12 before forgiveness. 6501.14 x .0307 = 199.584998
+# rounds to 199.58. The default adds .001, giving 199.5850287.
+1,2024,39,1,40,6501.14,0,2,30,1,0,0
+2,2024,39,1,40,6501.14,0,2,0,0,0,0
+3,2024,39,1,40,6500.14,1,2,88,1,30,2
+# Schedule SP forgives all through 6500 and 90% at 6501.
+# 6500 + .50 rounds to 6501. Tax due = 6500.50 x .0307 x .1 = 19.96.
+4,2024,39,1,40,6500,.50,2,30,1,49,12
+5,2024,39,1,40,5500,1000,2,30,1,0,0

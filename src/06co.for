@@ -472,7 +472,7 @@ c Strip TAXSIM's synthetic $.001 dividend and any SS phase-in shift.
         ifedyr=int(d(101))
         if(.not.ispuf.and.int(extnd(49)).ne.12.and.ifedyr.ge.1987.and.
      &     ifedyr.ne.2001.and.ifedyr.ne.2002)
-     &     mill=min(.001d0,max(0d0,c(4)))
+     &     mill=min(divmk(),max(0d0,c(4)))
         slope=1d0
         ssmill=0d0
         if(ifedyr.ge.1987.and.c(91).gt.0d0.and.c(227).eq.0d0) then
@@ -930,7 +930,7 @@ c Line 3, CRS 39-22-104(3)(o). Only joint returns have the higher
 c threshold. Remove the dividend increment unless option 49 or PUF
 c omitted it.
          fedagi=agi
-         if(.not.ispuf.and.int(extnd(49)).ne.12) fedagi=fedagi-.001d0
+         if(.not.ispuf.and.int(extnd(49)).ne.12) fedagi=fedagi-divmk()
          addagi=anint(100d0*fedagi)/100d0
          qbcut=500000d0
          if(mst.eq.2) qbcut=1000000d0
@@ -962,7 +962,7 @@ c Reduce the excess by the individual income tax on line 2.
          mill=0d0
          if(.not.ispuf.and.int(extnd(49)).ne.12.and.ifedyr.ge.1987.and.
      &      ifedyr.ne.2001.and.ifedyr.ne.2002) then
-            mill=min(.001d0/flate,max(0d0,c(4)))
+            mill=min(divmk()/flate,max(0d0,c(4)))
          endif
          slope=1d0
          if(ifedyr.ge.1987.and.c(91).gt.0d0.and.c(227).eq.0d0)

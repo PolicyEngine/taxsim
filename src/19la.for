@@ -55,7 +55,7 @@ c nlaw restores the input omitted under option 49.
       if(i49.ge.1.and.i49.le.255) v(i49)=0d0
 c The combined SE amount in slot 17 includes the spouse's share.
       if(i49.eq.17) v(216)=0d0
-      if(.not.ispuf) v(12)=v(12)-.001d0
+      if(.not.ispuf) v(12)=v(12)-divmk()
       gross=max(0d0,v(11))+max(0d0,v(12))+max(0d0,v(14))
      &     +sum(max(0d0,v(18:24)))+max(0d0,v(68))+max(0d0,v(70))
      &     +max(0d0,v(72))+max(0d0,v(224))+max(0d0,c(78))
@@ -67,7 +67,7 @@ c From 2024 reconstruct it from AGI before taxable benefits.
      &   .and.i49.ne.12.and.iyr.ne.2001.and.iyr.ne.2002) then
          over=c(218)
          if(iyr.ge.2024) over=c(2)-taxable+.5d0*c(84)-c(203)
-         over=max(0d0,over-.001d0)
+         over=max(0d0,over-divmk())
          band=filing(int(d(2)),9000.,12000.,9000.,0.)
          taxable=min(.85d0*c(84),.5d0*min(over,band,c(84))
      &              +.85d0*max(0d0,over-band))
@@ -666,7 +666,7 @@ c Charitable contributions
       asset = d(59)+d(60)                                                 
       if(lawyr.le.2025) then
          giftagi=agix
-         if(d(12).ne.0d0) giftagi=max(0d0,agi-.001d0)
+         if(d(12).ne.0d0) giftagi=max(0d0,agi-divmk())
          call giftlimit(giftagi,cash,asset,pchar1,pchar2)
          char=cash+asset
       else
@@ -1482,13 +1482,13 @@ c 2013+ Additional Medicare tax on "unearned" Investment Income
       thres = 200000.d0                                                    
       if(mstat.eq.2.or.mstat.eq.5.or.sepret.eq.2)
      &   thres = 250000.d0/sepret
-      agi8960=agi-min(.001d0,max(0d0,d(12)))
+      agi8960=agi-min(divmk(),max(0d0,d(12)))
       if(agi8960.gt.thres) then
 c Form 8960 line 4a uses the Schedule E income on Schedule 1.
 c Option 86 replaces both passive components with one total.
           passive=d(213)+d(79)
           if(extnd(86).gt.0d0) passive=schede
-          dinc=d(14)+max(0d0,d(12)-.001d0)+capgn
+          dinc=d(14)+max(0d0,d(12)-divmk())+capgn
           if(extnd(31).eq.0d0) dinc=dinc+passive+eblnii
           dinc=max(0d0,dinc)
 c Form 8960 lines 9a-b. Allocate income tax on gross income.

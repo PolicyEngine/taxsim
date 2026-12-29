@@ -40,7 +40,7 @@ c reader stays, and so do counts and ages.
          dd(i49)=0d0
          if(i49.eq.11) dd(85:86)=0d0
          if(i49.eq.82) dd(180)=0d0
-         if(i49.eq.12.and..not.ispuf) dd(12)=.001d0/stflate(d)
+         if(i49.eq.12.and..not.ispuf) dd(12)=divmk()/stflate(d)
       endif
       arinc=argross(dd,c,law)
       exempt=arfree(dd,arinc,law)
@@ -236,7 +236,7 @@ c has set what option 49 leaves out to 0.
       dimension d(255),c(255)
       integer list(10)
       data list/68,70,73,74,75,76,77,78,79,213/
-      gross=max(0d0,d(12)-.001d0/stflate(d))
+      gross=max(0d0,d(12)-divmk()/stflate(d))
      &     +max(0d0,d(11)-min(0d0,d(85))-min(0d0,d(86)))
      &     +sum(max(0d0,d([14,19,20,21,23,24,72])))
      &     +max(0d0,d(17)-d(216))+max(0d0,d(216))
@@ -770,7 +770,7 @@ c allow up to $3,000 of a net loss.
 c Leave taxsim.for's added dividend out of the dependent's
 c taxable income before choosing a rate or recapture bracket.
       div=d(12)
-      if(d(105).gt.0) div=div-.001d0
+      if(d(105).gt.0) div=div-divmk()
       agi=d(11)+div+d(14)+d(23)+d(17)+d(19)+
      &d(21)-d(26)-d(124)-d(62)+d(24)
      &+pension-penexc+capgn+c(8)-c(14)
@@ -855,7 +855,7 @@ c Remove the CSV dividend marker before allocating deductions.
 c splitagi shares it equally. The dependent already removed $.001.
       bump=0d0
       if(.not.ispuf) then
-         bump=.001d0
+         bump=divmk()
          lawst=int(d(101))+int(extnd(79))
          if(lawst.gt.last) then
             lawf=lawst
@@ -863,7 +863,7 @@ c splitagi shares it equally. The dependent already removed $.001.
             bump=bump/(xndxa(lawf)/xndxa(last))
          endif
       endif
-      if(d(105).gt.0) bump=bump-.001d0
+      if(d(105).gt.0) bump=bump-divmk()
       call arnet21(d,c,law,0d0,agi-bump,agih-bump/2,agiw-bump/2,
      &                stded,critems,basej,baseh,basew)
       atcqi=atcqif(taxinc,basej,law,.false.)*m
@@ -902,7 +902,7 @@ c lower it. Exempt income comes on top.
 c arinc is without the dividend marker, and taxlow takes off bump.
 c A dependent's dividends lack the marker, so give it back there.
             gross=arinc+untaxed+bump
-            if(d(105).gt.0) gross=gross+min(.001d0,max(0d0,d(12)))
+            if(d(105).gt.0) gross=gross+min(divmk(),max(0d0,d(12)))
             total=max(total,gross)
          endif
          call taxlow(total,d,law,tltop,tol,bump)
@@ -1065,9 +1065,10 @@ c The dividend increment, unless no dividend reached the state or
 c a dependent's income already leaves it out.
       double precision function armill(d)
       implicit none
+      double precision divmk
       double precision d(255)
       armill=0d0
-      if(d(12).ne.0d0.and.d(105).le.0d0) armill=.001d0
+      if(d(12).ne.0d0.and.d(105).le.0d0) armill=divmk()
       end
 
 c Arkansas 1987-97, a couple with pensions over $6,000, and both or

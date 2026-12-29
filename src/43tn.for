@@ -14,7 +14,7 @@ c This line is in here to avoid unused variable error
       if(comnew(2).lt.-65435.876) then                                          
          continue                                                               
       endif                                                                     
-      divoff=merge(0d0,.001d0,ispuf)
+      divoff=merge(0d0,divmk(),ispuf)
       rt=.06                                                                    
       mst = int(data(2))                                                        
       agi = data(12)+data(14)                                                   

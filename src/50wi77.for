@@ -382,7 +382,7 @@ c Keep the inputs for Form 1, EIC and Schedule H consistent.
 c nlaw restored the input omitted under option 49.
       hd = d
       hd(51) = d51
-      if(.not.ispuf) hd(12) = hd(12) - .001d0
+      if(.not.ispuf) hd(12) = hd(12) - divmk()
       i49 = int(extnd(49))
       if(in(i49,1,255)) hd(i49) = 0.d0
 c Schedule I restores ARRA (2009) and ARPA (2020) unemployment
@@ -1188,7 +1188,7 @@ c Wis. Stat. 71.09(7)(a), then 71.52(5)-(6). Rebuild household
 c income from the adjusted inputs used for Form 1.
 c Federal AGI contains the dividend increment unless suppressed
 c or removed federally by law60/law79 (<=1986) or law87 (2001-02).
-      bump = .001d0
+      bump = divmk()
       if(ispuf.or.i49.eq.12.or.int(d(101)).le.1986.or.
      &   int(d(101)).eq.2001.or.int(d(101)).eq.2002) bump = 0.d0
 c Option 86 replaces Schedule E. Option 89 includes business

@@ -559,7 +559,7 @@ c Recover the trial increment separately from each original input.
 c Slots with no CSV amount (e.g. 18, 73:78) hold just the step.
       a=abs(d)
       if(.not.ispuf) then
-         a(12)=abs(x(13))/flate+abs(d(12)-(x(13)+.001d0)/flate)
+         a(12)=abs(x(13))/flate+abs(d(12)-(x(13)+divmk())/flate)
          a(14)=abs(x(14))/flate+abs(d(14)-x(14)/flate)
          a(68)=abs(x(15))/flate+abs(d(68)-x(15)/flate)
          a(70)=abs(x(16))/flate+abs(d(70)-x(16)/flate)
@@ -1219,14 +1219,13 @@ c Allow only for the roundoff of the sum.
       end
 
       double precision function eicdiv()
-c taxsim.for adds a mill to d(12) unless PUF or option 49 removes
-c that input from the federal calculation in nlaw.
+c Federal share of the CSV marker after input suppression.
       implicit double precision (A-H,O-Z)
       logical isexe,agevars,depvars,ispuf
       common/comexe/isexe,agevars,depvars,ispuf
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
-      eicdiv=.001d0
+      eicdiv=divmk()
       if(ispuf.or.int(extnd(49)).eq.12) eicdiv=0d0
       end
 

@@ -387,12 +387,12 @@ c PL 1987 ch. 516, sec. 6201(9). Alimony counts, dividends left
 c out of AGI don't, and a net capital loss counts up to its limit.
 c Business losses and the two-earner deduction lower AGI too.
         divtax=c(4)
-        if(int(d(101)).ge.1987) divtax=max(0d0,c(4)-.001d0)
+        if(int(d(101)).ge.1987) divtax=max(0d0,c(4)-divmk())
 c In federal 1981 c(4) also holds the interest that d(159) counts.
         if(int(d(101)).eq.1981.and.int(extnd(49)).ne.14)
      &    divtax=c(4)-d(14)
         if(law.eq.1981)
-     &    divtax=max(0d0,d(12)-.001d0-100d0*max(1d0,d(7)))
+     &    divtax=max(0d0,d(12)-divmk()-100d0*max(1d0,d(7)))
         hy=d(159)-d(12)+divtax+max(0d0,d(21))+min(0d0,c(6))
      &     -c(32)+min(0d0,sum(d(211:215)))
         hy=wcent(max(0d0,hy),d)
@@ -741,7 +741,7 @@ c federal exclusion before applying Maine's own.
 c Option 49=12, PUF, law60/law79 (<=1986) and law87 (2001-02)
 c already removed the dividend offset federally.
       iomit=int(extnd(49))
-      offset=min(.001d0/flate,max(0d0,c(4)))
+      offset=min(divmk()/flate,max(0d0,c(4)))
       if(ispuf.or.iomit.eq.12.or.iyear.le.1986.or.iyear.eq.2001
      &   .or.iyear.eq.2002.or.meschedr(d,law)) offset=0d0
       c(2)=c(2)-offset
@@ -859,7 +859,7 @@ c The 2020 nonitemizer deduction comes after the benefit test.
       endif
       if(law.eq.1981) then
          c(4)=c(4)-offset
-         if(.not.ispuf) d(12)=max(0d0,d(12)-.001d0/flate)
+         if(.not.ispuf) d(12)=max(0d0,d(12)-divmk()/flate)
       endif
       basetol=64d0*epsilon(1d0)*scale
 c The sales worksheet reads gross benefits and adds back losses.

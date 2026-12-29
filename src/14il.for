@@ -73,7 +73,7 @@ c https://www.ilga.gov/legislation/ilcs/fulltext?DocName=003500050K204
       exemp=c(68)*xmp(law)
       if(d(105).gt.0.d0) then                                                
 c Illinois restores dividends even with 49=12. PUF has no marker.
-         if(law.ge.1992.and..not.ispuf) agi=agi-.001d0/stflate(d)
+         if(law.ge.1992.and..not.ispuf) agi=agi-divmk()/stflate(d)
          exemp=0d0
          if(law.lt.1992.or.wcent(agi,d).le.wcent(xmp(law),d))
      &      exemp=xmp(law)
@@ -177,7 +177,7 @@ c Exemptions
 c IL-1040 lines 10a-c and Schedule ICR, as in iltax77.
       exemp=xmp(law)*c(68)
       if(d(105).gt.0.d0) then                                                
-         if(.not.ispuf) agi=agi-.001d0/stflate(d)
+         if(.not.ispuf) agi=agi-divmk()/stflate(d)
          exemp=0d0
          if(wcent(agi,d).le.wcent(xmp(law),d)) exemp=xmp(law)
       endif 

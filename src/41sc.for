@@ -310,7 +310,7 @@ c is in federal income. Option 49 can leave it out.
       if(law.le.1983.and.d(9).gt.0) then
 c Test whole cents without TAXSIM's $.001 dividend. From 1982 the
 c exclusion above can already have taken it out.
-        fdiv=.001d0
+        fdiv=divmk()
         if(ispuf) fdiv=0d0
         if(law.ge.1982.and.d(12)+d(14).le.200d0*d(7)) fdiv=0d0
         cents=wcent(agi-fdiv,d)

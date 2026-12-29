@@ -609,7 +609,7 @@ c These are federal rules, so option 79 doesn't move their year.
       c(20)=edical
       c(230)=edical
       call stategifts(d,cash,asset)
-      if(d(12).ne.0d0) base=max(0d0,c(2)-.001d0)
+      if(d(12).ne.0d0) base=max(0d0,c(2)-divmk())
       if(lawf.eq.2021) then
          call giftelect(base,cash,asset)
       else

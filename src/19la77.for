@@ -16,7 +16,7 @@ c The caller already removed the marker from both amounts.
          if(law.lt.1999.or.int(extnd(88)).ne.1) return
          base=cleanfagi(d,c)
          if(base.le.0d0) return
-         exempt=subtr-max(0d0,(c(2)-base)-.001d0)
+         exempt=subtr-max(0d0,(c(2)-base)-divmk())
       endif
       tol=childtol(d,c,law,.false.,subtr)
       exempt_share_la=min(1d0,aint(1d4*(exempt+tol)/base)/1d4)

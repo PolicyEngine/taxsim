@@ -1,3 +1,13 @@
+c Marker added to gross CSV dividends, before any federal
+c suppression by option 49. Replays retain the row's option 30.
+      double precision function divmk()
+      implicit none
+      double precision dummy,extnd
+      common /psubr/ dummy(13),extnd(0:100)
+      divmk=.001d0
+      if(extnd(30).ge.1d0) divmk=0d0
+      end
+
 c Upper bound for both section 163(d) limits. Assume positive
 c otherprop is portfolio income (e.g. royalties or nonqualified
 c dividends). Passive rents may get too much, but never more
@@ -22,12 +32,13 @@ c dividends (2003+) at ordinary rates. No prior-year input
 c for interest carried forward under section 163(d)(2).
       double precision function form4952income(d,lawyr,divo,fullcg)
       implicit none
+      double precision divmk
       integer lawyr
       double precision d(255),divo,fullcg,divs,gain,portprop
       logical isexe,agevars,depvars,ispuf
       common/comexe/isexe,agevars,depvars,ispuf
 c Remove taxsim's dividend offset before testing the limit.
-      divs=max(0d0,d(12)-merge(0d0,.001d0,ispuf))
+      divs=max(0d0,d(12)-merge(0d0,divmk(),ispuf))
       if(lawyr.ge.2003) divs=divo
 c Lines 4d-f. Long-term losses can absorb short-term gains,
 c but a net loss cannot offset interest or dividends.

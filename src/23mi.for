@@ -331,7 +331,7 @@ c and cuts it by 10% for each $1,000 or part of it over all.
 c Compare whole cents, or the form's whole dollars with option 88.
 c d(159) holds the CLI's $.001 dividend even if option 49 takes
 c dividends out of federal income. hq is the income for the steps.
-      hhmill=merge(0d0,.001d0,ispuf)/flate
+      hhmill=merge(0d0,divmk(),ispuf)/flate
 c Keep the unrounded amount for percentages and the default slide.
       hres=max(0d0,hhy-hhmill)
       if(law.lt.1982) hres=hhy
@@ -698,7 +698,7 @@ c SE deduction and post-tax premiums before testing resources.
      &   +max(0d0,d(21))-seded-max(0d0,d(47)))
 c The same comparisons as in mitax77. pcra starts each band a
 c dollar above the limit in the law.
-      hhmill=merge(0d0,.001d0,ispuf)/flate
+      hhmill=merge(0d0,divmk(),ispuf)/flate
       hres=max(0d0,hy-hhmill)
       hr=bandtop(hres,hres,pcratb(law),1d0,d)
       hq=merge(hr,hres,int(extnd(88)).gt.0)
@@ -901,7 +901,7 @@ c nlaw restores the option 49 input after computing c().
       pension=dd(20)+dd(72)
 c Option 49=12, PUF, law60/law79 (<=1986) and law87 (2001-02)
 c already removed the CLI dividend offset federally.
-      divadj=.001d0/flate
+      divadj=divmk()/flate
       if(ispuf.or.i49.eq.12.or.iyr.le.1986.or.iyr.eq.2001.or.
      &   iyr.eq.2002) divadj=0d0
 c Use post-offset dividends c(4) and interest dd(14) directly so

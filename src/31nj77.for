@@ -159,7 +159,7 @@ c NJEITC on form NJ-1040
       data eicrt/.1d0,.15d0,.175d0,5*.2d0,.225d0,.25d0,5*.2d0,.3d0,
      & 2*.35d0,.37d0,.39d0,5*.4d0, las*.4d0/
 c Option 49 restores the state dividend, including the mill.
-      fdiv=.001d0
+      fdiv=divmk()
       if(ispuf) fdiv=0d0
       replay=.false.
       go to 1

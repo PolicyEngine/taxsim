@@ -192,7 +192,7 @@ c https://www.legis.iowa.gov/docs/publications/IACS/802195.pdf#page=72
       if (law.eq.1981) then                                                     
 c Replace federal combined interest and dividends less the exclusion.
         div = d(12)
-        if(.not.ispuf) div = div-.001d0
+        if(.not.ispuf) div = div-divmk()
         agi = agi-c(4)
 c Only the 1981 federal return included interest in c(4). Option 49
 c at 14 leaves interest out of the federal return of any year.
@@ -652,7 +652,7 @@ c Select by eligible people even below the expense limit.
            iyr=int(d(101))
            bump=0d0
            if(.not.ispuf.and.int(extnd(49)).ne.12.and.iyr.gt.1986.and.
-     &        iyr.ne.2001.and.iyr.ne.2002) bump=.001d0
+     &        iyr.ne.2001.and.iyr.ne.2002) bump=divmk()
            if(bump.gt.0d0) then
               ssadj=0d0
               if(d(91).gt.0d0) then

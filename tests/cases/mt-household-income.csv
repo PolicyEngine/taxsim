@@ -71,7 +71,8 @@ taxsimid,year,state,mstat,page,sage,pwages,swages,psemp,ssemp,pbusinc,otherprop,
 # Gifts without itemizing, 2020. 35: 35200 - 300 = 34900 and
 # 2200 - .05 x 28600 = 770. 36: the limit is 300. 37: a couple has the
 # same limit. 38: 100 off, 35100, 40% of 760 = 304. 39: 2021 takes the
-# gift after AGI, 35200, 40% of 755 = 302. 40: itemized, 35200, 302.
+# gift after AGI and adds 1400, 36600, 40% of 685 = 274.
+# 40: itemized, 35200, 302.
 35,2020,27,1,70,0,35200,0,0,0,0,-300,0,0,300,2200,2,0,88,1,0,0
 36,2020,27,1,70,0,35200,0,0,0,0,-300,0,0,500,2200,2,0,88,1,0,0
 37,2020,27,2,70,68,35200,0,0,0,0,-300,0,0,500,2200,2,0,88,1,0,0

@@ -225,6 +225,10 @@ side-by-side calculations. Option 30 skips the increase and leaves all
 three rates at zero. If a large increase changes which deduction is better,
 the rates include the effect of that switch on both taxes.
 
+TAXSIM adds $0.001 to every return's dividends. It can move a result by a
+cent where an amount falls on half a cent or half a dollar. Option 30 at 1
+or higher leaves it out.
+
 For example, `mtr=86` selects the spouse's wages, `17` selects the taxpayer's
 self-employment income and `70` selects long-term capital gains. With `mtr=11`,
 the entire increase goes to the primary taxpayer unless the return is joint

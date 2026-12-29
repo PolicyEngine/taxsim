@@ -1,1 +1,1 @@
-Utah 2008–2020: Counting each eligible filer by age lowers tax for working couples and raises it for singles credited twice. Before 2017, eligible filers under 65 get a credit based on retirement income.
+Utah 2008 to 2020: the retirement credit of $450 now goes by each person's age, not by whether they have earnings. Tax falls by up to $900 for couples of 65 or older who both work, and rises for single people without earnings, who got it twice. Through 2016, people under 65 who were born by 1952 get a smaller credit for their retirement income.

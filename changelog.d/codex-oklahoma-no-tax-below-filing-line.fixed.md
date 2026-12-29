@@ -1,1 +1,1 @@
-Oklahoma, 1997–2025: Remove tax charged to residents below the filing requirement, keep their refundable credits, and reduce excess property and sales tax relief where other income was omitted or alimony paid lowered household income.
+Oklahoma 1997 to 2025: residents whose income is below the filing limit owe no tax and keep their refundable credits. TAXSIM charged them tax. Alimony that a household pays no longer lowers its income for the sales tax relief, and alimony and other income received count for the property tax credit in every year.

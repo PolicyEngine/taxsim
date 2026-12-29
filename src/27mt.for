@@ -97,6 +97,7 @@ c
       common/comexe/isexe,agevars,depvars,ispuf
       common/mtrstep/fdiff,mtr
       double precision, save :: hyup=0d0,hy1up=0d0
+      common/state/baseout(25)
       integer sep  
       dimension pcrdmaxa(1994:last)
 c Montana Form NOL, single filing thresholds on Form 461.
@@ -968,13 +969,15 @@ c excess credit, even when the rebate hits the cap.
                statax=afterh+afterw-pcred-howcrd-earncr
                rebate=min(1250d0,afterh)+min(1250d0,afterw)
             endif
-            statax=statax-rebate
          else
 c Form 2 line 20 cannot go below zero (HB 816 sec. 4).
             rebate=min(1250d0*d(7),max(0d0,taxbc-crdnon))
             rebate=rebatef(rebate,law,2021,2023)
-            statax=statax-rebate
          endif
+c The main program saves the winning base return in /state/.
+c Hold its 2021 line 20 rebate fixed on every marginal trial.
+         if(fdiff.ne.0d0) rebate=baseout(14)
+         statax=statax-rebate
       endif
       if(int(extnd(30)).eq.127) write(*,mt27)
       return                                                                    

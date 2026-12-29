@@ -13,7 +13,7 @@ c so far only eitcr has been updated per str. drf 28sep2024
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       dimension d(255),c(255),rate(1977:2000),fedby(255,-1:2)
-      dimension shares(-1:2)
+      dimension shares(-1:2),hd(255)
       dimension r93mid(4),r93exc(4),r93top(4),r93pay(2,4)
       dimension phout(2,2011:2021)
       dimension tabs77(2,6),tabm77(2,5),tabs84(2,6),tabm84(2,5)                 
@@ -455,8 +455,12 @@ c RI non-refundable credit for child and dependent care expenses
          statax=max(0d0,statax-chcr)
       endif
 
-c property tax relief credit  
+c RI-1040H line 31, R.I. Gen. Laws 44-33-3(7).
       hy=max(0d0,d(159))
+      if(law.eq.2021) then
+         call hhprofits(d,hd,pse)
+         hy=max(0d0,hhincome(hd))
+      endif
       if(d(9).gt.0.) then                                                    
 c RI-1040H uses real estate tax on the homestead.
         ptax = d51+d(160)*.2
@@ -581,7 +585,7 @@ c so far only eitcr has been updated per str. drf 28sep2024
       integer sep                                                               
 
 c RI-1040H household income bands.
-      dimension tops(5,2022:last),bands(2,6)
+      dimension tops(5,2022:last),bands(2,6),hd(255)
       data tops/
      2 6000, 9000,12000,15000,35000,
      3 6495, 9740,12985,16230,37870,
@@ -731,8 +735,9 @@ c RI non-refundable credit for child and dependent care expenses
       chcr = .25d0*fcdcc
       statax=max(0d0,statax-chcr)
 
-c property tax relief credit  
-      hy=max(0d0,d(159))
+c RI-1040H line 31. hhincome already floors net capital gains.
+      call hhprofits(d,hd,pse)
+      hy=max(0d0,hhincome(hd))
       if(d(9).gt.0.) then                                                    
 c RI-1040H uses real estate tax on the homestead.
          ptax = d51+d(160)*.2

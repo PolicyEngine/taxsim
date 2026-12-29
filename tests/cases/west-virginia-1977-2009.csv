@@ -119,9 +119,9 @@ taxsimid,year,state,mstat,page,sage,depx,age1,pwages,psemp,mortgage,proptax,ltcg
 98,1986,49,1,45,0,0,0,0,-80000,0,0,200000,2,79,22,88,0
 # WV 2008. 25% x 18000 = 4500 before credit. 4500 - 4500 = 0.
 99,1986,49,1,45,0,0,0,0,-80000,0,0,200000,2,79,22,88,1
-# WV 2009. 25% x 18000 = 4500 before credit. 4500 - 4500 = 0.
+# WV 2009. Federal AMT bars the family credit. 25% x 18000 = 4500.
 100,1986,49,1,45,0,0,0,0,-80000,0,0,200000,2,79,23,88,0
-# WV 2009. 25% x 18000 = 4500 before credit. 4500 - 4500 = 0.
+# WV 2009. Federal AMT bars the family credit. 25% x 18000 = 4500.
 101,1986,49,1,45,0,0,0,0,-80000,0,0,200000,2,79,23,88,1
 # Federal 1980, state 1997. With property tax instead of the zero bracket,
 # 300000 - 140000 - 1000 - 200000 is below zero, so no federal

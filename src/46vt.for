@@ -903,6 +903,12 @@ c dollars. Option 88 follows the table. The default interpolates.
       dimension d(255),c(255)
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
+c 32 V.S.A. 5830f(a) requires federal eligibility except for ID.
+      if(d(101).ge.2005d0.and.d(105).gt.0d0.and.
+     &   int(extnd(49)).ne.105) then
+         vtctc=0d0
+         return
+      endif
       steps=max(0d0,c(2)-125000d0)/1000d0
 c The credit is gone after 50 steps.
       if(int(extnd(88)).eq.1) steps=dble(ceiling(min(50d0,

@@ -1,0 +1,1 @@
+Mississippi understated tax when option 49 hid an unrelated input with federal 1981 and option 79, when two earners used 1981 state law with federal 1982–86, and when couples split the self-employment tax add-back across spouses in 1990–2018. Each spouse now keeps their own adjustment.

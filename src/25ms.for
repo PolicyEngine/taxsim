@@ -255,8 +255,8 @@ c Adjust the federal deduction to Mississippi's percentage.
 c Before 1990 splitagi now takes nothing off either column.
          seh=0d0
          ses=0d0
-         if((adjust.or.sefix).and.law.lt.2019.and.
-     &      (iyr.lt.1990.or.law.lt.2017)) then
+c Keep the unresolved pre-1990 comparison returns above.
+         if(law.lt.2019.and.(iyr.ge.1990.or.adjust.or.sefix)) then
             undo=.5d0
             if(law.eq.2017) undo=.33d0
             if(law.eq.2018) undo=.16d0
@@ -264,8 +264,9 @@ c Before 1990 splitagi now takes nothing off either column.
             ses=undo*c(210)
 c As in splitagi, 2011 and 2012 have their own amounts.
             if(in(iyr,2011,2012)) then
-               seh=c(251)
-               ses=c(252)
+c Option 79 may still allow a partial state deduction.
+               seh=c(251)-(0.5d0-undo)*c(209)
+               ses=c(252)-(0.5d0-undo)*c(210)
             endif
          endif
          if(iyr.lt.1990.and..not.uiopen(d)) then

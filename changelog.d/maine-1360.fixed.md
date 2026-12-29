@@ -1,1 +1,1 @@
-Maine now counts deductible alimony paid and IRA contributions when figuring older households’ property tax credits for 1977–88 and restores the low-income credit for eligible filers whose tentative minimum tax equals regular tax in 1997–2011.
+Maine 1977 to 1988: the credit for older householders now counts deductible payments given as a negative nonprop. Maine 1997 to 2012: people whose minimum tax exactly equals their regular tax keep the credit for low incomes, up to $35.

@@ -1,0 +1,1 @@
+North Dakota joint filers in 2021–25 could receive too much marriage penalty credit when a spouse had a net business loss. The 2023 cap was too high, and the 2024 income limits and deduction could deny or overstate the credit.

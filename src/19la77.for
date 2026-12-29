@@ -60,7 +60,7 @@ c Apply the new tax limit to the clean tentative Schedule R.
      &rcred,refcrd,taxinh,taxinw,stath,statw
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
-      logical in,la_nonfiler,form,period,own
+      logical in,la_nonfiler,form,period,own,printed
       logical isexe,agevars,depvars,ispuf
       common/comexe/isexe,agevars,depvars,ispuf
       dimension d(255),c(255),tab77(2,3),eicr(2008:2022)                
@@ -229,8 +229,15 @@ c basic amount for the filing status.
         endif                                                                   
       endif   
       taxinc = max(0.0d0,agi - deduc - fedtax)
-c Round the income once, and use the IT-540B worksheet.
+c Round IT-540 income once before choosing the table row.
       if(period.and.form) taxinc=wdollar(taxinc,d)
+c IT-540 (2006 and 2008). Boxes 2 and 5 use the longer table.
+      ceiling_la=51000d0
+      if(mst.eq.2.or.mst.eq.5) ceiling_la=101000d0
+      printed=form.and.(law.eq.2006.or.law.eq.2008)
+     &        .and.taxinc.lt.ceiling_la
+      basis=taxinc
+      if(printed) basis=250d0*aint(taxinc/250d0)+125d0
 c Exemptions                                                                    
 c      txp = d(7)                                                            
 c      if(mst.eq.4.or.mst.eq.7) txp = d(7)+1                                 
@@ -239,7 +246,9 @@ c      if(mst.eq.4.or.mst.eq.7) txp = d(7)+1
       if(d(2).eq.4.and.mst.eq.5) txp=2
       taxinc = max(0.0d0,taxinc - stxmp(law,txp))                               
       exemp = stxmp(law,txp)                                                    
-c tax calculation                                                               
+c Apply the allowance to the midpoint, keeping reported income.
+      basis=max(0d0,basis-exemp)
+c tax calculation
       if(law.ge.1977.and.law.le.1979) then                                      
            call look(tab77,taxinc,3,n,statax,1.0d00,0.0d0,rt,d)              
       else if(law.ge.1980.and.law.le.1982) then                                 
@@ -249,7 +258,7 @@ c tax calculation
           if(law.le.2002)                                                       
      &  call look(tab83s,taxinc,5,n,statax,1.0d00,0.0d0,rt,d)                
           if(law.ge.2003.and.law.le.2008)                                       
-     &  call look(tab03s,taxinc,3,n,statax,1.0d00,0.0d0,rt,d)
+     &  call look(tab03s,basis,3,n,statax,1.0d00,0.0d0,rt,d)
           if(law.ge.2009.and.law.le.2021)                                                       
      &  call look(tab09s,taxinc,3,n,statax,1.0d00,0.0d0,rt,d)
           if(law.ge.2022)
@@ -258,7 +267,7 @@ c tax calculation
           if(law.le.2002)                                                       
      &  call look(tab83m,taxinc,5,n,statax,1.0d00,0.0d0,rt,d)                
           if(law.ge.2003.and.law.le.2008)                                       
-     &  call look(tab03m,taxinc,3,n,statax,1.0d00,0.0d0,rt,d)                
+     &  call look(tab03m,basis,3,n,statax,1.0d00,0.0d0,rt,d)
            if(law.ge.2009.and.law.le.2021)                                                      
      &  call look(tab09m,taxinc,3,n,statax,1.0d00,0.0d0,rt,d)                
           if(law.ge.2022)
@@ -274,7 +283,7 @@ c 1983-2002 ,hoh
 c 2003+ , hoh                                                                   
           if(law.ge.2003) then                                                  
            if(law.le.2008)                                                      
-     & call look(tab03h,taxinc,3,n,statax,1.0d00,0.0d0,rt,d)
+     & call look(tab03h,basis,3,n,statax,1.0d00,0.0d0,rt,d)
            if(law.ge.2009.and.law.le.2021)
      & call look(tab09h,taxinc,3,n,statax,1.0d00,0.0d0,rt,d)
            if(law.ge.2022)
@@ -305,6 +314,8 @@ c return. The rest comes off the 4% bracket (IT-540B, line G).
      &      past=max(0d0,units-room)
          statax=max(0d0,statax-.02d0*xmpd(law)*(units+past))
       endif
+c Round the table entry after dependent allowances, before credits.
+      if(printed) statax=anint(rndup(statax))
 c Keep continuous marginal rates on the smoothed worksheet.
       if(period.and..not.form) taxinc=wcent(taxinc,d)
       if(la_nonfiler(d,c,law)) statax=0d0

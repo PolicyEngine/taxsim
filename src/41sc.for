@@ -457,6 +457,10 @@ c cents by default would spoil the marginal rate.
      &     tx.gt.0d0.and.int(extnd(88)).gt.0) roundsc=.true.
         if(in(law,1991,1994).and.c(26).gt.0d0.and.tx.le.0d0)
      &     roundsc=.false.
+c Round when state tax is added back or left out of deductions.
+c Otherwise a dollar step can cycle with the federal deduction.
+        if(law.ge.1987.and.int(extnd(88)).gt.0.and.(c(26).eq.0d0
+     &     .or.tx.gt.0d0.or.int(extnd(49)).eq.50)) roundsc=.true.
 c Use the corrected schedules in cents, or whole dollars on
 c the form. Round straight from income without the dividend.
         scform=.false.

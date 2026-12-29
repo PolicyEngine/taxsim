@@ -5,6 +5,7 @@
       dimension d(255),ds(255)
       dimension cstd(255),citm(255),ststd(25),stitm(25)
       common/calc/st(25)
+      common/state/baseout(25)
       common/newshr/c(255)
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
@@ -287,6 +288,14 @@ c pass. Leave federal results alone and state tax off in mode 4.
          st(6)=stitm(6)
       endif
 
+c Montana HB 192 pays back 2021 tax. Compare each deduction
+c with its own rebate. Only after the election, hold the 2023
+c payment fixed for the marginal rate. In 2021 mode the rebate
+c follows the tax on this return.
+      if(abs(d(6)).eq.27.and.lawst.eq.2023.and.
+     &   int(extnd(27)).eq.0.and.fdiff.ne.0d0) then
+         c(74)=c(74)+st(14)-baseout(14)
+      endif
 c Oregon paid its refunds of 1978-2006 tax apart from the return.
 c Take them off after every election and pass, so they change
 c neither the choice of deductions nor the state tax deducted.

@@ -1,0 +1,12 @@
+taxsimid,year,state,mstat,page,sage,depx,age1,age2,pwages,ltcg,idtl,opt1,opt1v
+# Gross wages below 23160 are exempt by default. At 23160 the
+# first slope gives 118 + .115 - 4 * 26 = 14.115 before display.
+1,2013,4,2,40,40,2,5,8,23159.99,0,2,0,0
+2,2013,4,2,40,40,2,5,8,23160,0,2,0,0
+# The loss leaves gross at 23160. Option 88 rounds AGI once.
+# 23159.499 rounds to 23159 (zero), 23159.50 to 23160 (118 - 104).
+3,2013,4,2,40,40,2,5,8,23160,-.501,2,88,1
+4,2013,4,2,40,40,2,5,8,23160,-.50,2,88,1
+# 24700.499 rounds to 24700 (291 - 104), 24700.50 to 24701 (303 - 104).
+5,2013,4,2,40,40,2,5,8,24701,-.501,2,88,1
+6,2013,4,2,40,40,2,5,8,24701,-.50,2,88,1

@@ -272,15 +272,9 @@ c 1990, the two-earner deduction of 1982-86 and, in 2020, the gift
 c on Form 1040 line 10b. mttax24 does the same from 2024.
       hyadj=c(17)
       iyr=int(raw(101))
-      if(iyr.eq.2020) hyadj=hyadj+c(235)
-c Option 49 can remove the item behind the deduction of 1982-86 or
-c 2020 but not the item itself, and negative nonprop can be a
-c deduction or a loss. Use only the known SE adjustment here.
-      keephy=iomit.gt.0.and.((iyr.ge.1982.and.iyr.le.1986)
-     &   .or.iyr.eq.2020)
-c The income of the whole household counts, but a separate return
-c doesn't show the other spouse's. Count the known gross items.
-      if(raw(2).eq.3d0.or.raw(2).eq.6d0) keephy=.true.
+c Keep identifiable deductions even if nonprop is ambiguous or
+c the other spouse's income is missing.
+      keephy=raw(2).eq.3d0.or.raw(2).eq.6d0
       if(law.ge.1983.and.xnonpr(raw).lt.0d0) keephy=.true.
       if(keephy) hyadj=0d0
 c Schedule SE line 13 replaces half the tax in 2011 and 2012.
@@ -288,6 +282,13 @@ c Schedule SE line 13 replaces half the tax in 2011 and 2012.
          hyadj=.5d0*cin(175)
          if(iyr.eq.2011.or.iyr.eq.2012) hyadj=cin(214)
       endif
+c Schedule W needs both earnings. Line 10b needs a cash gift.
+      if(iyr.ge.1982.and.iyr.le.1986) then
+         if(keephy) hyadj=c(32)
+         if(iomit.eq.11.or.iomit.eq.85.or.iomit.eq.86)
+     &      hyadj=hyadj-c(32)
+      endif
+      if(iyr.eq.2020.and.iomit.ne.58) hyadj=hyadj+c(235)
 c The deduction has parts of a cent, and TAXSIM adds $.001 to
 c dividends. Leave that out and take the income in whole cents. The
 c marginal pass adds to it what the base run rounded.
@@ -1176,14 +1177,20 @@ c As before 2024, take off the adjustments that federal AGI is after
 c (MCA 15-30-2337(9)). The schedule has no line for them.
       iyr=int(d(101))
       hyadj=c(17)
-      if(iyr.eq.2020) hyadj=hyadj+c(235)
 c A separate return doesn't show the other spouse's income, which
 c counts too. Still take off the known Schedule SE deduction.
       if(xnonpr(d).lt.0d0.or.d(2).eq.3d0.or.d(2).eq.6d0) then
          hyadj=0d0
+         if(iyr.ge.1982.and.iyr.le.1986) hyadj=c(32)
          if(iyr.ge.1990) hyadj=.5d0*c(175)
          if(iyr.eq.2011.or.iyr.eq.2012) hyadj=c(214)
       endif
+c Option 79 can pair this schedule with an earlier federal year.
+      if(iyr.ge.1982.and.iyr.le.1986) then
+         if(i49.eq.11.or.i49.eq.85.or.i49.eq.86)
+     &      hyadj=hyadj-c(32)
+      endif
+      if(iyr.eq.2020.and.i49.ne.58) hyadj=hyadj+c(235)
       hy=hhmont(d,law)-hyadj
       rent=d(160)
       isold=d(205).ge.62.or.d(206).ge.62.or.d(9).gt.0

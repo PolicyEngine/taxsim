@@ -458,6 +458,7 @@ c rate from str 13mar2024 guessed at aif21,xmp,ylow
      &earncr,credit,rt,taxbc,rebate,solcrd,ctc,gcred,amt,fedtax,
      &rcred,refcrd,taxinh,taxinw,stath,statw
       dimension d(255),c(255)
+      logical claimed
       dimension xmp(2021:last),rate(2021:last)
       dimension msi(7),ylow(3,2021:last)
 c "social security credit worksheet" single/30000
@@ -496,8 +497,9 @@ c Algorithm mirors structure on actual tax form
 
 c Exemptions                                                                    
       exemp  = d(8)*xmp(law)
-      if(d(105).gt.0d0.and.d(101).ge.2005d0.and.
-     &   int(extnd(49)).ne.105) exemp=0d0
+      claimed=d(105).gt.0d0.and.d(101).ge.2005d0.and.
+     &        int(extnd(49)).ne.105
+      if(claimed) exemp=0d0
 
       if(agi.lt.ylow(msi(mst),law)/sep) then 
          statax=0.d0
@@ -556,7 +558,8 @@ c Earned Income Credit
 c Child Tax Credit 
 c 59-10-1047(1)(e): 2024 child under 4 (2023 ch 462), 2025 under 6
 c (2025 ch 407, retrospective to 2025).
-      if(law.ge.2024) then
+c A claimed filer has no dependents for IRC 24 (IRC 152(b)(1)).
+      if(law.ge.2024.and..not.claimed) then
          ncage=4
          if(law.ge.2025) ncage=6 
 c A section 24(h)(4) other dependent also meets the credit

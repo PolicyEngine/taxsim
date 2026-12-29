@@ -869,6 +869,8 @@ c choose a band. The credit itself keeps the cents.
 c Only the smooth table uses the historical interpolation knots.
 c The filer's Schedule SE deduction is known even on a separate
 c return. In 2011-12 use line 13 instead of half the tax.
+c The older base omits alimony and nets rent against wages.
+           if(keephy) hy=hy+max(0d0,raw(21))-min(0d0,raw(79))
            if(keephy.and.iyr.ge.1990) then
               seded=.5d0*cin(175)
               if(iyr.eq.2011.or.iyr.eq.2012) seded=cin(214)
@@ -1216,8 +1218,10 @@ c counts too. Still take off the known Schedule SE deduction.
       if(.not.ispuf) hyold=hy-.001d0/stflate(d)
       if(xnonpr(d).ge.0d0.and.d(2).ne.3d0.and.d(2).ne.6d0) then
          hy=hhmont(d,law)-hyadj
-      elseif(iyr.ge.1990) then
-         seded=.5d0*c(175)
+      else
+         hy=hy+max(0d0,d(21))-min(0d0,d(79))
+         seded=0d0
+         if(iyr.ge.1990) seded=.5d0*c(175)
          if(iyr.eq.2011.or.iyr.eq.2012) seded=c(214)
          hy=hy-seded
 c Use the unrounded income as the reference for hypick too.

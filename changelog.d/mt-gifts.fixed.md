@@ -1,0 +1,1 @@
+Montana 1977–86: Taxpayers who took the federal standard deduction could lose gifts and related expenses from Montana’s itemized deductions and pay too much state tax, especially from 1982. Montana now counts each allowable gift once.

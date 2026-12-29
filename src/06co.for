@@ -130,6 +130,9 @@ c ylim contains income limits for the property tax & fuel credit
       fedded=0.d0
       strbt=0.d0
       penexc=0.d0
+c The standard deduction trial keeps property tax outside d.
+      paidprop=d51
+      if(int(extnd(49)).eq.51) paidprop=0d0
       if(mst.eq.3.or.mst.eq.6) sep = 2                                          
       txp = d(7)                                                             
       if(law.le.1986) then                                                      
@@ -402,7 +405,7 @@ c  income for property credit purposes is larger than agi
             propcr=max(pmax(law,1)-max(0.0d0,(hhy-pmax(law,dm)))*               
      &       pmax(law,4),0.0d0)                                                 
 c HB 77-1197 and 80-1264 base the credit on property tax paid.
-            propcr=min(propcr,(d51+.2*d(160)))
+            propcr=min(propcr,(paidprop+.2*d(160)))
 c           rent used as proxy for heat expense.                                
             if(law.ge.1979.and.law.le.1986)then                                 
               fuelcr=max(fmax(law,1)-(hhy-fmax(law,dm))*                        
@@ -415,8 +418,8 @@ c           rent used as proxy for heat expense.
 c HB 77-1726 gives homeowners 10% of tax paid, at least $25.
 c Only tax still uncovered by the elderly or disabled rebate
 c qualifies for additional relief. Dependents cannot claim it.
-      if(law.eq.1977.and.d(105).eq.0.and.d51.gt.propcr) then
-         propcr=min(d51,propcr+max(25d0,.1d0*d51))
+      if(law.eq.1977.and.d(105).eq.0.and.paidprop.gt.propcr) then
+         propcr=min(paidprop,propcr+max(25d0,.1d0*paidprop))
       endif
 c Senior Housing Credit
 c most elderly will not be eligible according to this:. 
@@ -708,9 +711,27 @@ c SB 22-233 sec. 2 includes dependent filers age 18 by 12/31/21.
       statax=statax-rebate
       return                                                                    
       end                                                                       
-      subroutine cotax(d,c,statax,law)
+      subroutine cotax(data,c,statax,law)
       implicit double precision(a-h,o-z)
-      dimension d(255),c(255)
+      common /psubr/ dummy(13),extnd(0:100)
+      dimension data(255),d(255),c(255)
+c Nlaw restores the omitted input. Keep it out of Colorado's
+c subtractions, additions and refund income in both routines.
+      d=data
+      i49=int(extnd(49))
+      if(any(i49.eq.[20,22,72,91])) d(i49)=0d0
+      if(law.eq.2020.and.i49.eq.82) d(82)=0d0
+c The early property and fuel credits use income computed before
+c option 49. Recalculate it with the same omission as the return.
+      if(law.le.1986) then
+         select case(i49)
+         case(11,12,14,17,20,41,68,70,79,82,91,211:215)
+            d(i49)=0d0
+            d(159)=hhincome(d)
+         case(160)
+            d(160)=0d0
+         end select
+      endif
       if(law.le.2021) then
          call cotax77(d,c,statax,law)
       else

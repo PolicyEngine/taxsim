@@ -1,5 +1,4 @@
       subroutine ndtax(d,c,statax,lawyr)
-c 2024 guessed at crmax,earmax,timax,ded
       implicit double precision (A-H,O-Z)                                       
       parameter(last=2025,las=1)
       integer sep                                                               
@@ -40,22 +39,22 @@ c for crmax earmax timax and ded
       data crmax/
      7   300.0d0,  305.0d0, 2*280.0d0,  234.0d0,  241.0d0, 198.0d0,
      4   200.0d0,  185.0d0,   186.0d0,  188.0d0,  192.0d0, 195.0d0,
-     &   198.0d0,  201.0d0,   208.d0,   297d0,    303.0d0, 312.0d0/
+     &   198.0d0,  201.0d0,   208.d0,   287d0,    303.0d0, 312.0d0/
       data earmax/
      7   30154d0, 30854d0,  32212d0,  32312d0,  32776d0,
      2   33575d0, 34494d0,  35045d0,  35555d0,  35705d0,
      7   35955d0, 38055d0,  38756d0,  39430d0,  39830d0,
-     2   40979d0, 43980d0,  46355d0,  47550d0/
+     2   40979d0, 43980d0,  46275d0,  47550d0/
       data timax/
      7   53254d0, 54454d0,  56812d0,  56912d0,  57775d0,
      2   59175d0, 60744d0,  61950d0,  62705d0,  63005d0,
      7   63505d0, 64755d0,  66006d0,  67312d0,  67812d0,
-     2   69812d0, 74862d0,  78904d0,  81036d0/
+     2   69812d0, 74862d0,  78836d0,  81036d0/
       data ded/
      7    8750d0,  8950d0, 2*9350d0,   9500d0,  9750d0,
      3   10000d0, 10150d0,  10300d0,  10350d0, 10400d0,
      8   12000d0, 12200d0,  12400d0,  12550d0, 12950d0,
-     3   13850d0, 14598d0,  15750d0/
+     3   13850d0, 14600d0,  15750d0/
 
       data aif/                                                                 
      &       1.0d0, 1.033d0, 1.05d0, 1.073d0, 1.098d0, 1.133d0,                 
@@ -587,8 +586,21 @@ c schedtax is the joint schedule tax on line 10
       pension=d(20)+d(72)
       if(law.ge.2007.and.mst.eq.2) then
           call penalloc(d,pension,55,pent,pens)
-          emin=min(c(205)+pent,c(206)+pens)
-          if(taxinc.gt.timax(law).and.emin.gt.earmax(law)) then                 
+          tqual=c(205)+pent
+          squal=c(206)+pens
+          testti=taxinc
+          testq=min(tqual,squal)
+          if(law.ge.2021) then
+c ND-1 line 22, NDCC 57-38-01.28(4)(a). Schedule SE line 3
+c nets each spouse's businesses. Restore only the losses that
+c sstax floors at zero, leaving positive earnings unchanged.
+             tqual=tqual+min(0d0,d(17)-d(216)+d(211)+d(212))
+             squal=squal+min(0d0,d(216)+d(214)+d(215))
+             testq=wcent(min(tqual,squal),d)
+             testti=wcent(taxinc,d)
+          endif
+          emin=min(tqual,squal)
+          if(testti.gt.timax(law).and.testq.gt.earmax(law)) then
              taxin3=max(0d0,emin-ded(law))
              if(law.le.2008)                                                    
      &  call look(tab01s,taxin3,5,n,tax3,aif(law),0.0d0,rt3,d)               

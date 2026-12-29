@@ -1,1 +1,1 @@
-From federal year 2005, filers claimed by someone else lose Louisiana’s dependent allowance in 2021–24. This can raise state tax or reduce refunds. Option 49 set to 105 still counts the children.
+Indiana from 2005, Louisiana 2021 to 2024 and Vermont from 2022: a filer whom somebody else claims (mstat 8) no longer gets exemptions or, in Vermont, the child tax credit for children. The tax was up to $1,000 a child too low in Vermont. Option 49 set to 105 leaves out the claim, and then the children count.

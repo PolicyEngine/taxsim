@@ -545,9 +545,14 @@ c count as far as AGI takes them. 1997 Session Laws, ch. 41,
 c sec. 15 left them out only for claims from October 16, 1997.
 c The department also counted the EIC. hycent stays as it is for
 c the food refund below.
-         rawhy=cleanfagi(d,c)-d(22)-c(79)+d(91)+d(41)+c(59)
-         hhy=wcent(rawhy,d)
-         if(int(extnd(88)).gt.0) hhy=wdollar(rawhy,d)
+         rawhy=rawagi-c(79)
+         if(i49.ne.22) rawhy=rawhy-d(22)
+         if(i49.ne.91) rawhy=rawhy+d(91)
+         if(i49.ne.41) rawhy=rawhy+d(41)
+c Only the limit test needs the corrected formula credit.
+         hhy=wcent(rawhy+c(59),d)
+         if(hhy.eq.17200d0) hhy=wcent(rawhy+cleaneic(d,c),d)
+         if(int(extnd(88)).gt.0) hhy=wdollar(rawhy+c(59),d)
 c Option 49 at 51 leaves the property tax out here too.
          pr1=.15d0*d(160)
          if(int(extnd(49)).ne.51) pr1=pr1+d51
@@ -742,10 +747,9 @@ c disability or survivor status.
             return
          endif
       endif
-c Only one claim per household. Compare K-40H with the K-40PT
-c already calculated for 2023 onward, as Kansas WebFile does.
+c Kansas WebFile pays only the larger claim.
       if(law.ge.2005) then
-         call kshome(d,c,law,refund)
+         call kshome(d,c,law,refund,pcred)
          pcred=max(pcred,refund)
       endif
 c K.S.A. 79-4504. Pay the full claim, even with no tax due.
@@ -757,15 +761,15 @@ c and the separate food sales tax refund (gcred) intact.
       endif
       end
 
-      subroutine kshome(d,c,law,refund)
+      subroutine kshome(d,c,law,refund,senior)
 c Kansas K-40H. Annual forms and assumptions in doc/ks-homestead.md.
       implicit double precision(a-h,o-z)
       common/data51/d51
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
-      dimension d(255),c(255),upper(2005:2025)
-      logical whole,isexe,agevars,depvars,ispuf
-      common/comexe/isexe,agevars,depvars,ispuf
+      dimension d(255),c(255),upper(2005:2025),hyprc(2023:2025)
+      logical whole,projected
+      data hyprc/23700d0,24500d0,25380d0/
 c Line 10, inclusive. Each row starts a five-year period.
       data upper/
      & 27000,28000,29100,29700,31300,
@@ -786,6 +790,7 @@ c Option 49 at 51 leaves the tax out here too.
          paid=dnint(paid)
          rent=dnint(rent)
       endif
+      owner=paid
       rent=rent*merge(.20d0,.15d0,law.lt.2007)
       if(whole) rent=dnint(rent)
       paid=min(paid+rent,merge(600d0,700d0,law.lt.2007))
@@ -796,40 +801,64 @@ c Restore net capital and operating losses allowed in federal AGI
 c and any excluded unemployment. Replace taxable SS with the
 c K-40H share. Use this year's federal EIC for the amount received.
       business=c(239)+c(226)+min(0d0,c(151))
-      base=c(2)-d(22)-c(79)-min(0d0,c(6))-min(0d0,business)
+      iyr=int(d(101))
+      projected=iyr.gt.2025.or.stflate(d).ne.1d0
+      i49=int(extnd(49))
+      base=c(2)-c(79)-min(0d0,c(6))-min(0d0,business)
+      if(projected.or.i49.ne.22) base=base-d(22)
 c Remove the .001 CSV dividend in the same dollars as federal
 c AGI. Keep the full marginal increment even in projected years.
-      iyr=int(d(101))
-      if(.not.ispuf.and.c(4).ne.0d0.and.iyr.ge.1987.and.
-     &   iyr.ne.2001.and.iyr.ne.2002) then
-         offset=.001d0
-         lawst=iyr+int(extnd(79))
-         if(lawst.gt.law) then
-            if(int(extnd(21)).gt.1) lawst=int(extnd(21))
-            offset=offset*xndxa(law)/xndxa(lawst)
-         endif
-         base=base-offset
-      endif
-      base=max(0d0,base)
+      base=max(0d0,base-agimill(iyr)/stflate(d))
       exemptui=d(82)-c(78)
-      if(int(extnd(49)).eq.82) exemptui=0d0
+      if(i49.eq.82) exemptui=0d0
       ss=d(91)
       aid=d(41)
+      if(.not.projected) then
+         if(i49.eq.91) ss=0d0
+         if(i49.eq.41) aid=0d0
+      endif
       eic=c(59)
       if(whole) then
-         base=dnint(dnint(100d0*base)/100d0)
-c The dividend offset can also depress a half-dollar EIC.
-         eic=dnint(dnint(100d0*eic)/100d0)
+         if(projected) then
+            base=dnint(dnint(100d0*base)/100d0)
+            eic=dnint(dnint(100d0*eic)/100d0)
+         else
+            base=dnint(rndup(base))
+            eic=dnint(rndup(eic))
+         endif
          exemptui=dnint(exemptui)
          ss=dnint(ss)
          aid=dnint(aid)
+      endif
+c K-40PT uses the same adjusted income (already net of half
+c the SE tax), but counts all benefits and uncapped owner tax.
+c Age 65 all year means 66 at year-end.
+      if(law.ge.2023.and.max(d(205),d(206)).ge.66d0) then
+         if(.not.projected) then
+            hhy=base+eic+exemptui+ss+aid
+            if(.not.whole) hhy=base+cleaneic(d,c)+exemptui+ss+aid
+            tested=dnint(100d0*rndup(hhy))
+            if(tested.le.100d0*hyprc(law)) senior=.75d0*owner
+            if(whole) senior=dnint(senior)
+         else
+c Keep the existing projected-year test.
+            tested=dnint(100d0*d(159))+dnint(100d0*c(59))
+            if(tested.le.100d0*hyprc(law)) senior=.75d0*d51
+         endif
       endif
       if(law.ge.2007) ss=.5d0*ss
       if(whole) ss=dnint(ss)
       hhy=base+eic+exemptui+ss+aid
 c Compare the combined amount in cents. The sum of several
 c fractional amounts can land just above the inclusive limit.
-      if(dnint(100d0*hhy).gt.100d0*upper(law)) return
+      tested=dnint(100d0*hhy)
+c Preserve the smooth percentage below the ceiling.
+      if(.not.whole.and..not.projected.and.
+     &   tested.eq.100d0*upper(law)) then
+         clean=base+cleaneic(d,c)+exemptui+ss+aid
+         tested=dnint(100d0*rndup(clean))
+      endif
+      if(tested.gt.100d0*upper(law)) return
 
 c Lines 14-15, K.S.A. 79-4508. ceil interpolates by default and
 c counts each started $1,000 under option 88. The first reduction
@@ -862,11 +891,9 @@ c 2024 values from https://klrd.gov/2024/06/18/summary-of-special-session-sb-1/
       dimension tab24(2,2,2,2024:last)
       dimension d(255),c(255)                
       dimension aifstd(2023:last)            
-      dimension hyprc(2023:last)
       double precision fedded,fedtax                                            
       integer sep                                                               
       logical in
-      data hyprc/23700d0,24500d0,25380d0/
       data aifstd/1.0d0,1.03d0,1.03/
 
       data tab18/ 15000.0d0, 3.1d0, 30000.0d0, 5.25d0, 1.e20, 5.7d0/            
@@ -953,17 +980,8 @@ c child care credit
          chcr=.5d0*chcare                                                      
       endif                                                                     
 
-c kstax compares this SAFESR amount with the K-40H claim.
+c kshome calculates both property claims after the age test.
       pcred=0d0
-c K-40PT lines 3-12 require age 65 all year (66 at year-end).
-c Include federal EIC and compare cents at the inclusive limit,
-c ignoring the .001 dividend.
-c Option 49 at 51 leaves the property tax out.
-      if(max(d(205),d(206)).ge.66d0.and.d51.gt.0d0.and.
-     &   int(extnd(49)).ne.51) then
-         hhy=dnint(100d0*d(159))+dnint(100d0*c(59))
-         if(hhy.le.100d0*hyprc(law)) pcred=.75d0*d51
-      endif
 
 c Kansas food sales tax refund                                                  
       fd=0.                                                                     

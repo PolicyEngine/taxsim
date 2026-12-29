@@ -1,0 +1,1 @@
+Kansas homestead refunds in 1995–96 and 2006–25 could pay families over the limit because an extra dividend reduced their earned income credit. The 2023–25 senior refund now uses adjusted income, restores losses and rounds form entries separately, so payments can rise or fall.

@@ -1,6 +1,7 @@
 
 
-      subroutine metax77(d,c,statax,law,beforeSS,basetol,stol,tis)
+      subroutine metax77(d,c,statax,law,beforeSS,basetol,stol,tis,
+     &                   offset)
 c 2024 from https://www.maine.gov/revenue/sites/maine.gov.revenue/files/inline-files/ind_tax_rate_sched_2024.pdf
 c guessed xmp,child,xitd,pended
       implicit double precision (A-H,O-Z)        
@@ -552,7 +553,12 @@ c after the elderly, earned income and low-income credits.
       crdnon=crdnon+eldcr+stdcrd
 c Section 5219-N. Same limit for all statuses. No credit for
 c dependents or minimum-tax filers. Keep tax before credits.
-      if(in(law,1997,2012).and.d(105).eq.0d0.and.amt.eq.0d0
+c Federal AMTI can still include the dividend marker removed
+c from Maine AGI. At a low-income tie its tax is 27% of 26%
+c through 2003 and 7% thereafter. Keep real subcent excesses.
+      amttol=taxtol+.07d0*offset
+      if(law.le.2003) amttol=taxtol+.27d0*.26d0*offset
+      if(in(law,1997,2012).and.d(105).eq.0d0.and.amt.le.amttol
      &   .and.taxinc-2000d0.le.taxtol) crdnon=taxbc
       crdnon=twn(crdnon,0d0,taxbc)
       if(in(law,1977,2000)) then
@@ -919,17 +925,19 @@ c amount and a nonitemizer's own gifts.
                dcopy=d
                ccopy=c
                call metax77(dcopy,ccopy,saving(k),law,beforeSS,basetol,
-     &                      stol,tis)
+     &                      stol,tis,offset)
                state=saved
                elect0(k)=.true.
             endif
             c(26)=1d0
             c(24)=c(30)
-            call metax77(d,c,statax,law,beforeSS,basetol,stol,tis)
+            call metax77(d,c,statax,law,beforeSS,basetol,stol,tis,
+     &                   offset)
             if(fdiff.eq.0d0) saving(k)=saving(k)-statax
             return
          endif
-         call metax77(d,c,statax,law,beforeSS,basetol,stol,tis)
+         call metax77(d,c,statax,law,beforeSS,basetol,stol,tis,
+     &                offset)
 c A large step in gains can bring the federal minimum tax, and which
 c deduction is cheaper then isn't worked out here. The rate is then
 c the one of the standard deduction at both ends, so take off what

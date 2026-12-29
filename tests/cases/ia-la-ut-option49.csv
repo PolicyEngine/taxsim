@@ -1,0 +1,16 @@
+taxsimid,year,state,mstat,page,pwages,pensions,pui,gssi,opt1,opt1v,idtl
+# No pension remains to subtract. Iowa: (60000 - 15750) x .038 - 40.
+1,2025,16,1,60,60000,20000,0,0,49,20,2
+# Louisiana: (60000 - 12500) x .03 = 1425.
+2,2025,19,1,68,60000,20000,0,0,49,20,2
+# Utah: 22000 - 1875 - 3900 - 1170 = 15055.
+# First 3750 costs 165.375, plus .072 x 11305 gives 979.34.
+3,1995,45,1,45,22000,20000,0,0,49,20,2
+# Neither unemployment nor benefits belong in Iowa income.
+# 60000 - 8850 - 1780 = 49370. Tax is 1655.60 x 1.407
+# plus .0792 x (49370 - 42210) less 40 = 2856.50.
+4,2009,16,1,45,60000,0,9000,0,49,82,2
+5,2009,16,1,45,60000,0,0,18000,49,91,2
+# Utah: 1500 less (615 - .013 x 16971) and (900 - .025 x 5000)
+# gives 330.62. Payroll still includes the wages.
+6,2012,45,1,68,60000,30000,0,0,49,11,2

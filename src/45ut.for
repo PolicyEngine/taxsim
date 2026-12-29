@@ -7,6 +7,18 @@ c and expenses out of Utah's own deduction worksheets.
       i49=int(extnd(49))
       if(law.le.2007.and.any(i49.eq.[12,14,20,50,51,56,58,66,72]))
      &   d(i49)=0d0
+c sstax saved earnings before option 49. Test only the wages
+c and net business income left for each spouse in 2008-20.
+      if(law.ge.2008.and.law.le.2020.and.
+     &   any(i49.eq.[11,17,211,212,214,215])) then
+         d(i49)=0d0
+         if(i49.eq.11) d(85:86)=0d0
+         if(i49.eq.17) d(216)=0d0
+         c(205)=max(0d0,d(85))+
+     &      .9235d0*max(0d0,d(17)-d(216)+d(211)+d(212))
+         c(206)=max(0d0,d(86))+
+     &      .9235d0*max(0d0,d(216)+d(214)+d(215))
+      endif
       if(law.le.2020) then
          call uttax77(d,c,statax,law)
       else  

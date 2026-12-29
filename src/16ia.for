@@ -194,9 +194,8 @@ c Replace federal combined interest and dividends less the exclusion.
         div = d(12)
         if(.not.ispuf) div = div-.001d0
         agi = agi-c(4)
-c Only the 1981 federal return included interest in c(4). Option 49
-c at 14 leaves interest out of the federal return of any year.
-        if(int(d(101)).eq.1981.or.int(extnd(49)).eq.14) agi = agi+d(14)
+c Only the 1981 federal return included interest in c(4).
+        if(int(d(101)).eq.1981) agi = agi+d(14)
         agi = agi+max(0d0,div-100d0*txp)
       endif                                                                     
 c Iowa pension exclusion (assuming spouses are same age)
@@ -303,7 +302,9 @@ c cap. Line 4b requires a federal itemizer electing sales tax.
          agix = max(0d0,c(2))
          edical = max(0d0,d(47)+d(48)+d(49)-.075d0*agix)
          taxes = d(51)+d(54)
-         if(c(26).gt.0d0) taxes = taxes+c(208)
+c Option 49 at 50 leaves the elected payment off Schedule A.
+         if(c(26).gt.0d0.and.int(extnd(49)).ne.50)
+     &      taxes = taxes+c(208)
 c Lines 9-13 use mortgage and allowed Form 4952 interest.
          dedint = d(56)+c(236)
 c Lines 14-17. c(23) includes elected 2020-21 cash gifts.
@@ -799,7 +800,8 @@ c law taxed a share of the couple's total.
       common /psubr/ dummy(13),extnd(0:100)
       i49=int(extnd(49))
       if(in(law,2018,2022).or.(law.lt.2018.and.
-     &   any(i49.eq.[20,50,51,58,72]))) then
+     &   any(i49.eq.[11,12,14,17,20,50,51,58,72,82,91,
+     &                211,212,214,215]))) then
 c nlaw restores the input that option 49 left out of the federal
 c return. Leave it out of Iowa's too. The wages and the spouse's
 c business income also have slots of their own.

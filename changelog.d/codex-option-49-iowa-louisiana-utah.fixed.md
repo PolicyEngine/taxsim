@@ -1,0 +1,1 @@
+Option 49 could understate tax by deducting omitted pensions in Iowa (1995–2017 and 2023–25), Louisiana (1981–2002 and 2021–25) and Utah (1977–2007), or overstate it by counting omitted Iowa income or denying Utah retirement credits (2008–20). Iowa and Utah also now leave omitted expenses out of their earlier deduction worksheets.

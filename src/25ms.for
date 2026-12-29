@@ -80,7 +80,10 @@ c early years. Dependents get no standard deduction through 1979 and
 c no pension exclusion through 1993. There one fault can offset
 c another, except that the law of 1981 counted too much interest.
       i49=msomit(iyr,saved49)
-      fix=repair.and.(msclear(i49).or.iyr.eq.1981)
+c Wage and unemployment components leave the total in place.
+c They cannot create a gift deduction in 1977-78.
+      fix=repair.and.(msclear(i49).or.iyr.eq.1981.or.
+     &    (law.le.1978.and.any(i49.eq.[68,85,86,180])))
       if(law.le.1983.and.law.ne.iyr.and.i49.ne.82.and.
      &   max(x(21),x(35)+x(36)).gt.0d0) fix=.false.
       if(law.ne.1981) then
@@ -102,6 +105,7 @@ c it, and it can save the minimum tax on large untaxed gains.
           untaxd=.6d0
           if(iyr.eq.1977) untaxd=.5d0
           gain=min(x(16),x(15)+x(16))
+          if(i49.eq.68) gain=x(16)
           if(i49.eq.70) gain=0d0
           if(overcent(untaxd*gain,5d3/sep)) fix=.false.
         else

@@ -1153,18 +1153,13 @@ c 2021 NYS eic for individuals with No Qualifying Children
       earncr = max(0.0d0,.3d0*eitc-min(hcred,max(0d0,taxbc)))
 
 c Child and Dependent Care Credit
-c IT-216 line 13: decimal from the NYS child and dependent care
-c credit limitation table (the table includes the 606(c)(1-b)
-c factors, so no further multiplier is applied)
-      percen=pnycdc(agi)
-c The table jumps at multiples of $5,000, which end their bands.
-c With option 88 use whole-dollar income, as on the form.
-      agix=wcent(agi-agimill(int(d(101))),d)
+c IT-216 line 13 uses NY AGI, in whole dollars on the form.
+      agix=wcent(base,d)
       if(int(extnd(88)).eq.1) then
-         agix=rcare
-         percen=pnycdc(agix)
+         percen=pnycdc(rcare,rcare)
+      else
+         percen=pnycdc(base,agix)
       endif
-      if(mod(agix,5000d0).eq.0d0) percen=pnycdc(agix-1d-6)
       num=numlt(13,d)
       if(num.eq.0) then 
          chcrlim=0
@@ -1524,34 +1519,26 @@ c          write(*,*)3,rated*100,brkd,save
        stop
        end
 
-      double precision function pnycdc(agi)
-c IT-216 (2018-2025) line 13, "New York State child and dependent
-c care credit limitation table" in the instructions: $25,000 or
-c less 1.100; 25,000-40,000 falls to 1.001; 40,000-50,000 1.000;
-c 50,000-55,000 1.162 to 0.863; 55,000-60,000 0.927 to 0.601;
-c 60,000-65,000 1.070 to 0.476; 65,000-150,000 0.600; over
-c 150,000 0.200. Linear between the nodes (the table uses $200
-c steps).
-      implicit double precision(a-h,o-z)
-      dimension chcra(3,10)
-      data chcra/
-     & 25000,1.100,1.067,  30000,1.099,1.067,  35000,1.066,1.034,
-     & 40000,1.033,1.000,  50000,1.000,1.000,
-     & 55000,1.162,0.863,  60000,0.927,0.601,
-     & 65000,1.070,0.476, 150000,0.600,0.600,   1d20,0.200,0.200/
-      do index=1,10
-         ii=index
-         if(agi.lt.chcra(1,index)) exit
-      enddo
-      if(ii.eq.1) then
-         pnycdc=1.1
-      elseif(ii.eq.10) then
-         pnycdc=.2
+      double precision function pnycdc(agi,limitagi)
+c NY Tax Law 606(c), IT-216 line 13 from 2018. Use cents for
+c band limits and unrounded income for the two slopes by default.
+      implicit none
+      double precision agi,limitagi,share
+      if(limitagi.le.50000d0) then
+         pnycdc=1d0+min(15000d0,max(0d0,40000d0-agi))/150000d0
+      elseif(limitagi.le.65000d0) then
+         share=1d0-.8d0*(agi-50000d0)/15000d0
+         if(limitagi.le.55000d0) then
+            pnycdc=share*1.1682d0
+         elseif(limitagi.le.60000d0) then
+            pnycdc=share*1.2733d0
+         else
+            pnycdc=share*2.322d0
+         endif
+      elseif(limitagi.le.150000d0) then
+         pnycdc=.6d0
       else
-         range=chcra(1,ii)-chcra(1,ii-1)
-         delta=chcra(2,ii)-chcra(3,ii)
-         excess=agi-chcra(1,ii-1)
-         pnycdc=chcra(2,ii)-excess*delta/range
+         pnycdc=.2d0
       endif
       return
       end

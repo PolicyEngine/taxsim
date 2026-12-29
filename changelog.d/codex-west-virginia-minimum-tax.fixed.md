@@ -1,1 +1,1 @@
-West Virginia option 79: With early federal years, itemizers can owe less federal minimum tax and more state tax in 1984–2009, and federal AMT payers lose the family credit from 2009.
+West Virginia with option 79: state law of 1984 to 2009 with a federal year before 1983 now charges the state minimum tax to people who itemize, on the right federal amount. From 2009, people who owe the federal minimum tax of 1983 to 1986 no longer get the family tax credit. Returns without option 79 don't change.

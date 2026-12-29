@@ -381,9 +381,13 @@ c Form 1040 line 36, 1985 and 1986.
       if (taxy.lt.0.) taxy = 0.                                                 
       if (taxinc.lt.0.) taxinc = 0.                                             
 c Keep compulsory elections even if no regular tax is due.
+c For WV option 79, Forms 4625 and 6251 still need Schedule A
+c when a gain preference can trigger minimum tax or bar a credit.
       if(cded.gt.0d0.and.taxinc.eq.0d0.and.agi-amex-zbr-charni
      &   .le.0d0.and..not.spitem.and.unused.eq.0d0.and.
-     &   melect.ne.3) then
+     &   melect.ne.3.and..not.(lawyr.le.1982.and.
+     &   int(abs(d(6))).eq.49.and.lawyr+int(extnd(79)).ge.1984
+     &   .and.(capded.gt.0d0.or.d(18).gt.0d0))) then
          cded = 0                                                               
          deduc= 0                                                               
          ungift = char

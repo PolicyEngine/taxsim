@@ -61,7 +61,8 @@ taxsimid,year,state,mstat,page,sage,depx,age1,pwages,psemp,mortgage,proptax,ltcg
 41,1983,49,1,45,0,0,0,0,0,0,30000,100000,2,0,0,0,0
 # Row 135 under option 88, federal 2010 with state 2009, federal 2009 with
 # state 2010, federal 1983 with state 1984, and federal 1978 (add-on tax
-# of 15% x 104800) with state 1984.
+# of 15% x (104800 - (S - 3200))) with state 1984. State tax S
+# exceeds the zero bracket, so S = .0375 x 108000 / 1.0375 = 3903.61.
 43,2009,49,2,45,45,0,0,500000,0,0,480000,0,2,88,1,51,2
 44,2010,49,2,45,45,0,0,500000,0,0,480000,0,2,79,-1,51,2
 45,2009,49,2,45,45,0,0,500000,0,0,480000,0,2,79,1,0,0
@@ -122,8 +123,8 @@ taxsimid,year,state,mstat,page,sage,depx,age1,pwages,psemp,mortgage,proptax,ltcg
 100,1986,49,1,45,0,0,0,0,-80000,0,0,200000,2,79,23,88,0
 # WV 2009. 25% x 18000 = 4500 before credit. 4500 - 4500 = 0.
 101,1986,49,1,45,0,0,0,0,-80000,0,0,200000,2,79,23,88,1
-# A loss leaves no regular federal tax, and TAXSIM then leaves the property tax out of the
-# federal minimum tax. Federal 1980, state 1997: 156700 - 200000 is below zero, so no federal
+# Federal 1980, state 1997. With property tax instead of the zero bracket,
+# 300000 - 140000 - 1000 - 200000 is below zero, so no federal
 # minimum tax is due and West Virginia has nothing to take 25% of.
 102,1980,49,1,45,0,0,0,0,-140000,0,200000,300000,2,79,17,0,0
 # 1984: Form 6251 line 2 has no property tax. 20% x (42500 - 40000) = 500, and 25% of it is 125.

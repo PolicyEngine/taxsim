@@ -13,7 +13,7 @@ c guessed at eicr,xmp,agimax food aifit
       dimension tab(2,8),                                                       
      & tabs88(2,2), tabj88(2,2)                                                 
       dimension tabs90(2,2), tabj90(2,2), tabs92(2,3), tabj92(2,3),             
-     &tabs97(2,3),tabs98(2,3),aif(1991:2009),eicr(1998:last)                    
+     &tabs97(2,3),tabs98(2,3),eicr(1998:last)
       dimension tab13(2,2),tab14(2,2),tab15(2,2),tab17(2,3),tab18(2,3)          
       dimension tab24(2,2,2,2024:last)
       dimension socmax(1977:1997),selfmx(1977:1997)                             
@@ -62,10 +62,6 @@ c From 2013 agimax and food are the limit and amount of the credit.
 c EIC rate 1998+                                                                
       data eicr/                                                                
      &          4*.1d0, 5*.15d0, 3*.17d0,3*.18d0,12*.17d0,las*.17d0/         
-      data aif  /   1.0d0, 1.05250d0, 1.08450d0, 1.1180d0, 1.1470d0,            
-     &          1.17950d0, 1.2120d0 ,  1.2450d0, 1.2660d0, 1.28950d0,           
-     &          1.32950d0, 1.3730d0 ,  1.3950d0, 1.4270d0, 1.45950d0,           
-     &          1.5050d0, 1.5640d0,    1.59950d0,  1.6680d0 /                   
       data tab /                                                                
      &          2000.0d0, 2.0d0,   3000.0d0, 3.5d0,  5000.0d0, 4.0d0,           
      &          7000.0d0, 5.0d0,  10000.0d0, 6.5d0, 20000.0d0, 7.5d0,           
@@ -247,22 +243,12 @@ c 1987_H_Min_TAX_0128.pdf#page=32
         else if(law.ge.1988.and.law.le.1990) then                               
           xitded=max(0.d0,c(24)-d(50))                                  
         else if(law.ge.1991.and.law.le.2009) then                               
-          if(tested.le.100000.*aif(law)/sep) then
-             xitded=max(0.d0,c(24)-d(50))                               
-          else                                                                  
-             fline3 = max(0.0d0,                                                
-     &  c(24)-c(20)-max(d(61)-.1*ag,0.0d0))                        
-             if(fline3.gt.0.) then                                              
-               fline9 = min(.03*max(fagi-100000.*aif(law),0.0d0),
-     &           .8 *fline3)                                                    
-               sline1 = fline9/fline3                                           
-c fline3,fline9 - lines 3 and 9 of the federal it.ded. worksheet                
-c sline1        - the first line of the state it. ded. worksheet                
-               xitded = max(0.d0,c(24) -d(50)*(1-sline1))               
-             else                                                               
-               xitded=max(0.d0,c(24)-d(50))                             
-             endif                                                              
-          endif                                                                 
+c K-40 Worksheet II removes only the surviving state tax.
+c Schedule A line 3 is the pre-cut total subject to the limit.
+c c(34) is the federal cut (line 9, or line 11 in 2008).
+          sline1=0d0
+          if(c(35).gt.0d0) sline1=c(34)/c(35)
+          xitded=max(0d0,c(24)-d(50)*(1d0-sline1))
         else if(law.ge.2010.and.law.le.2012) then                               
              xitded = max(c(24)-d(50),0.0d0)                            
         else if(in(law,2015,2017)) then

@@ -1,1 +1,1 @@
-Kansas charged too much tax in 2023 with option 88 when whole-dollar income put a return at the zero-tax limit.
+Kansas charged too much tax at the 2023 zero-tax limit with option 88. In 1991–2009 it could overcharge separate filers and undercharge other high-income itemizers by misallocating the federal deduction cut.

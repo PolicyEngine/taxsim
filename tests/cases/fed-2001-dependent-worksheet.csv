@@ -23,9 +23,3 @@ taxsimid,year,state,mstat,page,pwages,ltcg,proptax,opt1,opt1v,idtl
 # after proration. Subtract $35,450 too, leaving $259,799.48. Utah taxes that at $18,065.19.
 11,2001,45,8,20,80000,0,0,0,0,2
 12,2001,45,8,20,180000,120000,6000,0,0,2
-# Nebraska 1040N line 16. Tentative tax of $42,192.50 and $49,038.50
-# falls below regular tax on state income ($46,307.25 and $49,414.25).
-# Neither adds 29.6% of federal AMT. State tax is $12,246.22 and
-# $14,748.67, respectively.
-13,2001,28,8,20,132000,60000,5000,0,0,2
-14,2001,28,8,20,92400,134400,0,0,0,2

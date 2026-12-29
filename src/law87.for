@@ -14,7 +14,6 @@ c
       parameter(last=2024)
       logical amt0102,pepsteps,careprobe,overcent,odleft
       logical idyears,probe
-      common/neincome/ownti
       common/fedctc/ctcred
       save /fedctc/
       common/idworksheet/depearn,idyears
@@ -879,8 +878,6 @@ c in c(242) and c(243). The amount in c(244) is pre-election.
          propsd=0d0
          autosd=0d0
       endif
-c Nebraska recomputes Form 6251 on its own taxable income.
-      if(ownti.ge.0d0) taxinc=ownti
 c  surtax on 15% rate savings, only for 1988-90
 c  difference4                                                                  
       rsave = 0.                                                                

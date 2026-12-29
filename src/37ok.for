@@ -886,11 +886,11 @@ c including the age test for filers without an EIC child.
      &                .false.,.true.,flate,.true.)
 c Schedule 511-G limits the credit to Oklahoma's share of AGI.
          share=0d0
-c Remove the same dividend marker before rounding either income.
-         okbase=agi-(c(2)-base)
-         okagi=wcent(okbase,d)
-         if(int(extnd(88)).gt.0) okagi=wdollar(okbase,d)
-         if(fagi.gt.0d0) share=max(0d0,min(1d0,okagi/fagi))
+c No subtraction leaves the credit intact even at zero AGI.
+c Apply the subtraction to unrounded AGI without the CSV marker.
+         if(agi.eq.c(2)) share=1d0
+         if(base.gt.0d0)
+     &      share=max(0d0,min(1d0,(base-(c(2)-agi))/base))
          earncr=.05d0*earncr*share
       endif
 

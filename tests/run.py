@@ -693,13 +693,13 @@ def check_child_eitc_dependents(exe, case, results):
 def check_verbose_rate_decomposition(exe):
     # In 1998 the $1,200 CTC absorbs all regular tax. The EIC
     # exceeds payroll, so the refund is zero. From 2005 a dependent
-    # cannot claim the children. Care still has its own slope.
+    # cannot claim the children for either credit.
     # In 2021 the ODC appears only in the nonrefundable credit total.
     header = "year,state,mstat,page,pwages,depx,dep13,dep17,dep18,dep6,childcare,idtl\n"
     for year, wages, counts, expenses, ctc, credits, care, total in (
         (1998, 20000, "3,3,3,3,1", 0, 1147.50, 1147.50, 0, 21.06),
-        (2005, 20000, "3,3,3,3,1", 0, 0, 0, 0, 36.06),
-        (2018, 30000, "1,1,1,1,1", 1500, 0, 412.50, .75, 28.73),
+        (2005, 20000, "3,3,3,3,1", 0, 0, 0, 0, 15),
+        (2018, 30000, "1,1,1,1,1", 1500, 0, 0, 0, 12),
         (2021, 90000, "3,1,2,3,1", 0, 0, 0, 0, 22),
     ):
         check_report(exe, header + f"{year},0,8,20,{wages},{counts},{expenses},5\n", [
@@ -708,6 +708,7 @@ def check_verbose_rate_decomposition(exe):
             ("Total Credits", -2, credits),
             ("Child Tax Credit:", -1, 0),
             ("Refundable Part of CTC:", -1, 0),
+            *([("Earned Income Credit:", -1, 0)] if year >= 2005 else []),
             ("Child Care Credit:", -1, care),
             ("7. Federal Marginal Rate:", -1, total),
             ("Total Marginal Rate:", -1, total),
@@ -1250,10 +1251,12 @@ def check_actc_payroll(exe):
 
     # Below $125,000 each extra dollar moves $1 of SE into Part II.
     # At the threshold the full wage surtax applies instead.
-    header = "taxsimid,year,state,mstat,page,pwages,psemp,nonprop,depx,dep17,idtl\n"
+    # Option 49 at 11 leaves wages out of the earnings alternative only.
+    header = ("taxsimid,year,state,mstat,page,pwages,psemp,nonprop,depx,dep17,"
+              "idtl,opt1,opt1v\n")
     for year in (2023, 2024, 2025):
         for wages, rate in ((124999, -8.10), (125000, -8.55)):
-            check(header + f"-1.5,{year},0,6,40,{wages},20000,-145000,8,8,5\n",
+            check(header + f"-1.5,{year},0,6,40,{wages},20000,-20000,8,8,5,49,11\n",
                   rate, rate)
 
 
@@ -1262,7 +1265,7 @@ def check_additional_medicare(exe):
     caps = (113700, 117000, 118500, 118500, 127200, 128400, 132900,
             137700, 142800, 147000, 160200, 168600, 176100)
     lines = ["taxsimid,year,state,mstat,page,sage,pwages,swages,psemp,nonprop,"
-             "depx,dep17,dep13,dep18,dep6,mortgage,idtl"]
+             "depx,dep17,dep13,dep18,dep6,mortgage,idtl,opt1,opt1v,intrec"]
     expected = {}
     for year, cap in enumerate(caps, 2013):
         for status, threshold in ((6, 125000), (1, 200000), (2, 250000)):
@@ -1280,17 +1283,20 @@ def check_additional_medicare(exe):
                 pay = f"{status},40,{spouse},{wage - swage},{swage},{profit}"
                 oasdi = .062 * (min(cap, wage - swage + se) + swage)
                 payroll = oasdi + .0145 * (wage + se) + wage_tax
-                # Offset earnings and allow enough children for the payroll
-                # alternative to bind. The 2021 credit was fully refundable.
+                # Leave wages, or profit without wages, out of the earnings
+                # alternative (option 49) and allow enough children for the
+                # payroll alternative to bind. The interest rules out the EIC,
+                # which would lower it. The 2021 credit was fully refundable.
                 tid = len(lines)
-                lines.append(f"{tid},{year},0,{pay},{-wage - profit},15,15,15,15,0,0,2")
+                left, item = (-profit - 12000, 11) if wage else (-12000, 17)
+                lines.append(f"{tid},{year},0,{pay},{left},15,15,15,15,0,0,2,49,{item},12000")
                 refund = 45000 if year == 2021 else payroll + se_tax / 2
                 expected[tid] = dict(addmed=wage_tax + se_tax, actc=refund)
 
                 # MO-A Part 2 lines 6-7 include both surtaxes in full. Keep AGI
                 # at or below the Pease threshold with federal feedback enabled.
                 tid = len(lines)
-                lines.append(f"{tid},{year},26,{pay},0,0,0,0,0,0,30000,2")
+                lines.append(f"{tid},{year},26,{pay},0,0,0,0,0,0,30000,2,0,0,0")
                 expected[tid] = dict(addmed=wage_tax + se_tax, v35=30000 + payroll + se_tax)
 
     for (pos, _), row in run_csv(exe, "\n".join(lines) + "\n").items():
@@ -1494,7 +1500,7 @@ def check_ks_homestead(exe):
              50, 45, 40, 35, 30, 25, 20, 15, 10, 5)
     # Food sales tax refund for one filer, paid above the tax through 2012.
     # At $6,000 the tax is 3.5% of 6000 - 3000 - 2250, or $26.25.
-    food = {2007: 76, 2008: 78, 2009: 82, 2010: 90, 2011: 90, 2012: 94}
+    food = {2007: 78, 2008: 80, 2009: 84, 2010: 90, 2011: 91, 2012: 94}
     header = "taxsimid,year,state,mstat,page,pensions,proptax,rentpaid,opt1,opt1v,idtl\n"
     cases = []
 
@@ -3711,6 +3717,12 @@ def check_cases(args):
         try:
             text = case.read_text()
             columns, keys = layout(text)
+            if case.name == "ar-transfers.csv":
+                invalid = (text.splitlines()[0] + "\n"
+                           "21,2015,4,1,40,13000,-100,2101,2,0,0\n")
+                rejection_text = run(exe, invalid, rejection=True)
+                if not re.search(r"Item in error\s*:\s*22 transfers\s+-100", rejection_text):
+                    raise ValueError("Expected rejection of negative transfers")
             if case.name == "ptc-magi-transfers.csv":
                 check_ptc(exe, case)
             if case.name == "fed-1982-86-itemization.csv":

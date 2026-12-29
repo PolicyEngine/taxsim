@@ -88,7 +88,7 @@ c salt seems confused
      & taxinc,taxbc,ssbent,ssbens,
      & xitded,deduch,deducw,taxinh,taxinw,stath,statw,
      & sepcaft,sjntbc,eicnon,eicref,stataxnon,stataxref
-      dimension d(255),c(255)
+      dimension d(255),c(255),vui(255)
 
       taxinh=0.
       taxinw=0.
@@ -129,7 +129,8 @@ c PIT-RES line 7. Remove the Delaware refund before splitting
 c joint income for the two separate columns.
       agi=c(2)
       if(int(extnd(49)).ne.22) agi=agi-d(22)
-      call splitagi(agi,0d0,0d0,d,c,agip,agin)
+      call uiowned(d,c,vui)
+      call splitagi(agi,0d0,0d0,vui,c,agip,agin)
       agit=agip-x8t-ssbent
       agis=agin-x8s-ssbens
 c   AGI                     

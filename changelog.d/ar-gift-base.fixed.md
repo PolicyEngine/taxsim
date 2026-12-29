@@ -1,0 +1,1 @@
+Arkansas, 1987–97: Tax can rise for donors whose pension exemption lowers Arkansas income or whose federal itemization was canceled. TAXSIM now limits gifts using Arkansas income in every federal year and counts each gift once.

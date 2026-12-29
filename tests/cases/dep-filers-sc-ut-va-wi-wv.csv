@@ -5,7 +5,7 @@ taxsimid,year,state,mstat,page,sage,pwages,pensions,gssi,pui,ltcg,stcg,depx,age1
 # Assume qualifying pensions and the deferred election for age 65+.
 # 4107 starts at $18,350 after the $650 basic and $1,000 age deductions.
 # https://www.irs.gov/pub/irs-prior/p929--1997.pdf#page=5
-# The separate 1997-98 age deduction is outside this pension calculation.
+# In 1997-98 age 65 gives $11,500 in all, so $18,350 leaves $6,850 (4107).
 # https://www.scstatehouse.gov/sess112_1997-1998/appropriations1997/tap2
 4108,1991,41,8,62,0,0,20000,0,0,0,0,0,0,0,0,91,1,2
 4106,2020,41,8,62,0,0,20000,0,0,0,0,0,0,0,0,91,1,2

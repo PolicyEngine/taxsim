@@ -1,0 +1,1 @@
+Georgia with option 27 at 1 (option 30 selects it too): the surplus refunds are now booked with the returns whose tax they give back, for 2020, 2021, 2023 and 2024. TAXSIM booked each a year later, for 2021, 2022, 2024 and 2025. By default they stay in the years in which they were paid.

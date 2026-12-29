@@ -1,0 +1,7 @@
+taxsimid,year,state,mstat,page,pwages,pensions,proptax,idtl,mtr,opt1,opt1v,opt2,opt2v
+# 65699 + 10001 - 700 = 75000 is the limit. With another cent the wages are 65700 on the form, so the credit ends and the rate is 999.
+1,2025,22,1,67,65699.49,10000.50,10320,2,85,0,0,0,0
+2,2025,22,1,67,65699.49,10000.50,8500,2,85,88,1,0,0
+# Option 49 leaves the wages out of federal income, so their cents don't count either: 4000 - 2930 = 1070 in both rows.
+3,2025,22,1,67,10000.50,30004,4000,2,85,49,11,88,1
+4,2025,22,1,67,0,30004,4000,2,85,49,11,88,1

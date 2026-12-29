@@ -22,6 +22,36 @@ c The caller already removed the marker from both amounts.
       exempt_share_la=min(1d0,aint(1d4*(exempt+tol)/base)/1d4)
       end
 
+c How much TAXSIM's $.001 dividend adds to the federal tax after
+c credits. off is its share of AGI, with taxable Social Security.
+c law87 leaves the $.001 out of both tax bases, but not the rest of
+c off or its part in the AMT phase-outs. Schedule R is clean.
+      double precision function dividtax(d,c,off)
+      implicit double precision (a-h,o-z)
+      dimension d(255),c(255)
+      common/amtsepa/amtadd
+      amill=agimill(int(d(101)))/stflate(d)
+      dividtax=c(100)*(off-amill)
+      if(c(70).gt.0d0) then
+         up=off
+         if(amtadd.gt.0d0.and.amtadd.lt.c(49)) up=1.25d0*up
+         if(c(40).gt.0d0.and.c(69).gt.c(241)) up=1.25d0*up
+         dividtax=min(c(70)+dividtax,c(99)*(up-amill))
+      endif
+      end
+
+c Federal tax a claimed filer owes without the child care credit that
+c TAXSIM still gives. Some of the tax it used goes to Schedule R.
+      double precision function careoff_la(d,c,iyr)
+      implicit double precision (a-h,o-z)
+      dimension d(255),c(255)
+      careoff_la=0d0
+      if(d(105).le.0d0.or.iyr.lt.2005.or.d(8).le.0d0) return
+c Apply the new tax limit to the clean tentative Schedule R.
+      elder=min(c(54),max(0d0,c(52)+c(70)-d(34)))
+      careoff_la=max(0d0,c(53)+c(240)-elder)
+      end
+
       subroutine latax77(d,c,statax,law)                                  
       implicit double precision (A-H,O-Z)            
       parameter(last=2024)           
@@ -98,13 +128,15 @@ c Louisiana combines standard deduction and exemptions
       mst=int(d(2))                                                          
 c IT-540 boxes 2 and 5 share the joint table and allowance.
       if(law.ge.2003.and.mst.eq.4) mst=mstsurv(mst)
-c From 2005 a claimed filer has no dependents (IRC 152(b)(1)), but
-c the tax still counts any that are given.
-      own=d(105).le.0d0.or.iyr.lt.2005.or.d(8).le.0d0
+c From 2005 a claimed filer has no dependents (IRC 152(b)(1)).
+c With option 49 at 105 the federal return is not a claimed filer's.
+      own=d(105).le.0d0.or.iyr.lt.2005.or.d(8).le.0d0.or.
+     &    int(extnd(49)).eq.105
       sep = 1                                                                   
       if(mst.eq.3.or.mst.eq.6) sep = 2                                          
 c AGI                                                                           
-      agi = c(2)                                                           
+c Outside 2003-08, subtr already removes taxable benefits.
+      agi=c(2)-agimill(iyr)/stflate(d)
 c Annual retirement income exemption for taxpayers 65 and over.                 
       penexc = 0.                                                               
       if(law.ge.1981)penexc = twn(d(20)+d(72),0.0d0,6000.*d(9))        
@@ -112,9 +144,7 @@ c Taxable social security benefits
       ssi = 0                                                                   
       if(law.ge.1985) ssi = c(79)                                          
 c Option 49 restores the omitted pension after federal tax.
-c With option 79, 2009+, a claimed filer's dependents keep both
-c older faults: repairing one alone moves the tax further off.
-      if(law.ge.2003.and.(own.or.law.le.2008.or.law.eq.iyr)) then
+      if(law.ge.2003) then
          if(int(extnd(49)).eq.20) penexc=twn(d(72),0d0,6000*d(9))
          if(int(extnd(49)).eq.72) penexc=twn(d(20),0d0,6000*d(9))
       endif
@@ -132,6 +162,20 @@ c included before subtracting nonrefundable credits.
       else
          fedtax = max(0d0,c(52)+c(70)-c(58))+c(173)
       endif
+c A claimed filer's dependents bring no care credit from 2005, on
+c the federal return either, so off is zero there.
+      elder=c(240)
+      if(period.and..not.own) then
+         off=careoff_la(d,c,iyr)
+         elder=max(0d0,c(240)+c(53)-off)
+c In 2021 the credit is refundable and was never taken off.
+         if(iyr.ne.2021) fedtax=fedtax+off
+      endif
+      if(period) fedtax=max(0d0,fedtax-dividtax(d,c,c(2)-agi))
+c Through 2000 the regular federal tax still includes tax on
+c the marker. Remove it before deducting tax net of credits.
+      if(in(iyr,1987,2000)) fedtax=max(0d0,
+     &   fedtax-c(100)*agimill(iyr)/stflate(d))
       ftadd=0.d0
       if(agi.gt.0d0.and.fedtax.gt.0d0.and.subtr.gt.0d0)then
          if(subtr.le.50000.d0) then                                             
@@ -157,9 +201,8 @@ c Excess federal Itemized deductions
         else                                                                    
           nfile = 2                                                             
         endif                                                                   
-c Option 79 shifts only the Louisiana deduction percentage. From
-c 2009 claimed filers with dependents keep the state year.
-        if(in(law,2007,2008).or.(law.ge.2009.and.own)) then
+c Option 79 shifts only the Louisiana deduction percentage.
+        if(law.ge.2007) then
            fedbas=c(3)
            if(iyr.ge.1987) fedbas=zbrack(nfile,iyr)/sep
         else if(law.ge.1987) then
@@ -251,6 +294,8 @@ c lowest bracket. From 1983 the HOH tables price it above.
      &   mst.eq.2.or.mst.eq.5) then
          units=d(8)
          if(law.ge.1980) units=units+d(9)+d(10)
+c IT-540 line 6C lists the dependents of the federal return.
+         if(.not.own) units=units-d(8)
 c From 2003 the 2% bracket holds eight units, or 16 on a joint
 c return. The rest comes off the 4% bracket (IT-540B, line G).
          past=0d0
@@ -271,47 +316,52 @@ c Credits
 c credit for child education                                                    
       edcr=0.                                                                   
       if(((law.ge.1979.and.law.le.1985).or.                                     
-     &    (law.ge.1996.and.law.le.1999)).and.d(8).ge.1) then                 
+     &    (law.ge.1996.and.law.le.1999)).and.d(8).ge.1.and.own) then
        edcr=25*d(8)                                                          
       endif                                                                     
-c R.S. 47:297(D), 2006-14. Approximate K-12 attendance with ages
-c 5-17. The child must be on federal line 6C, and a filer claimed
+c R.S. 47:297(D), 2006-14, school for at least part of the year.
+c Ages 5-18 stand in for kindergarten through 12th grade. The
+c child must be on federal line 6C, and a filer claimed
 c by someone else has none there (IRC 152(b)(1), from 2005).
       if(in(law,2006,2014).and.
-     &   (d(105).le.0d0.or.iyr.lt.2005)) then
+     &   own) then
          nschool=0
-         if(agevars) nschool=ndeplt(18,d)-ndeplt(5,d)
-         if(depvars) nschool=max(0,int(max(d(207),d(208)))
-     &                           -ndeplt(6,d))
+         if(agevars) nschool=ndeplt(19,d)-ndeplt(5,d)
+         if(depvars) nschool=max(0,
+     &      int(max(d(203),d(207),d(208)))-ndeplt(6,d))
          edcr=25d0*min(d(8),dble(nschool))
       endif
-      if((law.eq.2015.or.law.eq.2016).and.d(8).ge.1) edcr=18*d(8)         
+      if(in(law,2015,2016).and.d(8).ge.1.and.own) edcr=18*d(8)
 c 2017+ education credit is no longer available                                 
 c The $18 is for kindergarten through 12th grade (2015 IT-540 line
 c 13, 2016 line 12). Leave out ages under 5 and over 18.
       if(in(law,2015,2016).and.d(8).ge.1.and.
-     &   (d(105).le.0d0.or.iyr.lt.2005)) edcr=edcr-18d0*
+     &   own) edcr=edcr-18d0*
      &   count(d(243:252).ge.19d0.or.
      &        (d(243:252).gt.0d0.and.d(243:252).lt.5d0))
       if(in(law,2015,2016).and..not.agevars.and.
-     &   (d(105).le.0d0.or.iyr.lt.2005))
+     &   own)
      &   edcr=18d0*ndeplt(19,d)
-c 10% of federal credits given                                                  
-c can't find doc for next 7 lines
-      if(law.le.1979) then                                                      
-         fedcr=0.                                                               
-      elseif(law.le.2002) then                                                                      
-         fedcr=.1*(d(34)+c(53)+c(54))
-      elseif(law.ge.2003) then
-         fedcr=.1*(d(34)+c(54))
-      endif                                                                     
-      if(law.ge.1986)fedcr=min(fedcr,25.0d0)                                    
-
 c Special Allowable Credit (part 4 schedule A 1980)
+      fedcr=0d0
       if(in(law,1980,1984)) then
          fedcr=.1d0*(c(58)+c(59))
-      else
-         fedcr=0d0
+      else if(in(law,2003,2019)) then
+c R.S. 47:297(B). Count the elderly, foreign, candidate, jobs and
+c energy credits only to the extent used. Care comes first, but is
+c refundable in 2021.
+         room=c(52)+c(70)
+         if(own.and.iyr.ne.2021) room=room-c(53)
+         used=elder+d(34)+d(35)+d(37)+d(38)
+         used=max(0d0,min(room,used))
+         if(form) used=wcent(used,d)
+         if(law.le.2014) then
+            fedcr=min(25d0,.10d0*used)
+         else if(law.le.2016) then
+            fedcr=min(18d0,.072d0*used)
+         else
+            fedcr=min(18d0,.07d0*used)
+         endif
       endif
 
 c credits for blindness and other disabilties                                   
@@ -319,7 +369,7 @@ c credits for blindness and other disabilties
 c child care credit since 2003                                                  
       chcr = 0.                                                                 
       chcref = 0.                                                               
-      if(law.ge.2003) then                                                      
+      if(law.ge.2003.and.(own.or..not.period)) then
 c R.S. 47:297.4 includes each limit in the band below it.
 c Take the federal credit before the tax limit from 2006.
         base=cleanfagi(d,c)
@@ -332,7 +382,7 @@ c Take the federal credit before the tax limit from 2006.
           care=c(53)
 c The federal 2021 credit was already refundable.
           if(law.ge.2006.and.iyr.ne.2021.and.sep.eq.1
-     &       .and.(d(105).le.0d0.or.iyr.lt.2005)) then
+     &       .and.own) then
 c Before 1987 c(53) is already unreduced. For stepped rates
 c use the whole-dollar income on the form.
              if(iyr.ge.1987) care=c(176)

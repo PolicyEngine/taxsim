@@ -5,7 +5,7 @@ taxsimid,year,state,mstat,page,pwages,psemp,pbusinc,intrec,scorp,idtl,opt1,opt1v
 3,2020,31,1,66,0,0,-3000,42000,5000,2,49,213,88,1
 4,2018,31,1,66,1000,-3000,-3000,95000,5000,2,49,213,0,0
 5,2018,31,1,66,1000,-3000,-3000,95000,0,2,0,0,0,0
-# With the income counted, 5000 is over the limit.
+# 5,000 exceeds 3,000. Deduct half the 3,000 loss. Tax on 47,000 - 2,000 - 1,500 is 717.50 + 3,500 x 5.525% = 910.88.
 6,2020,31,1,66,0,0,-3000,42000,5000,2,0,0,0,0
 # Option 86 replaces Schedule E, S corporation income included, from federal 1987 on. So that income is no part of the 3000 either.
 7,2020,31,1,66,0,0,-3000,42000,5000,2,86,1,0,0

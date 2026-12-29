@@ -161,6 +161,8 @@ c Keep both deductions for splitagi and their sum for federal AGI.
       if(law.eq.2011.or.law.eq.2012) then
          c(251:252)=.596d0*seo+.5d0*seh
          c(214)=sum(c(251:252))
+c The 2011 and 2012 Forms 8812 take line 13, not the law's half.
+         if(int(extnd(88)).eq.1) c(253)=c(190)-c(175)+c(214)
       endif
       c(219)=sen(1)
       c(220)=sen(2)

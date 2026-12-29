@@ -1,0 +1,1 @@
+With option 88, fractions below half a cent no longer cut the federal child credit (1998–2025), care credit (1982–2025) or exemptions (1991–2009 and 2013–17) too soon. New York follows the federal credit, and Nebraska counts a half cent in its 1993–2005 exemption credit.

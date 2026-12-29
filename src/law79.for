@@ -381,9 +381,17 @@ c Form 1040 line 36, 1985 and 1986.
       if (taxy.lt.0.) taxy = 0.                                                 
       if (taxinc.lt.0.) taxinc = 0.                                             
 c Keep compulsory elections even if no regular tax is due.
+c Through 1982 keep expenses against minimum tax preferences.
+c The standard trial can have only state tax left to itemize.
+c Maine prices both choices in tcalc2. Keep South Carolina's
+c previous election until its separate choice starts in 1982.
       if(cded.gt.0d0.and.taxinc.eq.0d0.and.agi-amex-zbr-charni
      &   .le.0d0.and..not.spitem.and.unused.eq.0d0.and.
-     &   melect.ne.3) then
+     &   melect.ne.3.and.(lawyr.ge.1983.or.capded+d(81).le.0d0
+     &   .or.(d(4).ne.-1d0.and.int(extnd(51)).ne.3)
+     &   .or.abs(d(6)).eq.20d0
+     &   .or.(abs(d(6)).eq.41d0.and.lawyr+int(extnd(79)).le.1981)
+     &   )) then
          cded = 0                                                               
          deduc= 0                                                               
          ungift = char

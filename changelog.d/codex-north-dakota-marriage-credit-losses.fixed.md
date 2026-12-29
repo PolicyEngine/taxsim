@@ -1,0 +1,1 @@
+North Dakota 2021 to 2025: a spouse's business loss now lowers that spouse's income for the marriage penalty credit, so some couples get less or none. The largest credit of 2023 is $287, not $297, and the income limits and deduction of 2024 follow the printed form.

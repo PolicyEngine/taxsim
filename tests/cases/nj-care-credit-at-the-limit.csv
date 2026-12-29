@@ -1,0 +1,12 @@
+taxsimid,year,state,mstat,page,sage,depx,age1,age2,pwages,swages,dividends,proptax,childcare,idtl,mtr,opt1,opt1v
+# Option 88. Less than half a cent over an income limit is at the limit, so the higher credit stays.
+# 1-3. 65000 - 5000 = 60000. 1050 - 10% x 1200 of the federal credit - 50 = 880.
+1,2018,31,2,40,40,2,5,8,59000,6000,0.004,100,6000,2,85,88,1
+2,2019,31,2,40,40,2,5,8,59000,6000,0.004,100,6000,2,85,88,1
+3,2020,31,2,40,40,2,5,8,59000,6000,0.004,100,6000,2,85,88,1
+# 4. 630 - 360 - 138.38 of earned income credit = 131.62.
+4,2018,31,3,40,0,2,5,8,44000,0,0.004,0,6000,2,85,88,1
+# 5. 455 - 40% x 1020 - 50 = -3, and 1542 of earned income credit: -1545.
+5,2020,31,2,40,40,2,5,8,29000,6000,0.004,5000,6000,2,85,88,1
+# 6. The rebate of 2021 gives back the tax of 2020 under Worksheet H, with the 50 credit: 633.50 - 120 = 513.50, at most 500.
+6,2021,31,3,66,0,1,12,0,43700,0,0,1200,6000,2,85,0,0

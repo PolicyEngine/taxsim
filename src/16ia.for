@@ -346,15 +346,16 @@ c be told from it.
 c IA 1040 line 32 (2021-22): divide QBI by business ownership.
 c As in splitagi, keep SE income and its tax with the earner.
 c Split S corporation income equally. Option 86 leaves it out
-c of federal QBI. A net loss earns no share of the deduction.
+c of federal QBI. Remove the net professional income phased
+c out under section 199A(d)(3). A net loss earns no share.
          ptdedh=0d0
          if(ptded.gt.0d0) then
             shared=0d0
             if(extnd(86).le.0d0) shared=d(213)/2d0
             qbih=max(0d0,shared+d(17)-d(216)+d(211)+d(212)
-     &                   -c(209)/2d0)
+     &                   -c(209)/2d0-c(198))
             qbiw=max(0d0,shared+d(216)+d(214)+d(215)
-     &                   -c(210)/2d0)
+     &                   -c(210)/2d0-c(199))
             if(qbih+qbiw.gt.0d0) ptdedh=ptded*(qbih/(qbih+qbiw))
          endif
          ptdedw=ptded-ptdedh

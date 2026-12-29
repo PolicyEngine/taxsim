@@ -56,7 +56,7 @@ c Real property taxes paid before the itemized inputs are cleared.
      6bppamt,bppeic,crdlst,pwpay,rwpay,pmcare,rmcare,xl46,xl47,amtr5,           
      7amtr15,amtr25,dicare,tax3,setax,chcrbc,zbrst,taxltg,disqy,addmtx,         
      8ptded,ssearn,c183,c184,rmear,cares,rcare,eicme,addamt,tfica,         
-     9ptcr,pptcr,rptcr,secded,c195,hagi,chcrst,c198,c199,c200,
+     9ptcr,pptcr,rptcr,secded,c195,hagi,chcrst,exssth,exsstw,c200,
      &sttaxr,t08crd,ssexcl,child,earnath,earnatw,rpay,saletax,
      &seficap,seficas,
      1otgh,totgw,sen,c214,sttax,dinc,salt,xlin9,senett,senets,
@@ -842,10 +842,15 @@ c each spouse's SE tax by SE income between SSTB and other QBI,
 c Reg. 1.199A-3(b)(1)(vi); Form 8995-A instr. "Determining your QBI"
         seih=max(0d0,d(17)-d(216))+max(0d0,d(211))+max(0d0,d(212))
         seis=max(0d0,d(216))+max(0d0,d(214))+max(0d0,d(215))
-        sesst=0d0
-        if(seih.gt.0d0) sesst=seficap*max(0d0,d(212))/seih
-        if(seis.gt.0d0) sesst=sesst+seficas*max(0d0,d(215))/seis
-        sesst=sesst/2d0
+        sessth=0d0
+        sesstw=0d0
+        if(seih.gt.0d0) sessth=seficap*max(0d0,d(212))/seih
+        if(seis.gt.0d0) sesstw=seficas*max(0d0,d(215))/seis
+        sesst=(sessth+sesstw)/2d0
+c Iowa needs each owner's excluded net SSTB income before the
+c joint taxable income limit. Keep the federal year's phaseout.
+        exssth=perc*(d(212)-sessth/2d0)
+        exsstw=perc*(d(215)-sesstw/2d0)
         sebus=sen/2d0-sesst
         ptded  =.2d0*((ptsst-sesst)*(1.d0-perc)+ptbus-sebus)
 c Past the limit each dollar of taxable income adds 20 cents.

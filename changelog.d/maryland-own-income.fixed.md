@@ -1,0 +1,1 @@
+Maryland from 1993: the two-income subtraction for couples now goes by each spouse's own income. TAXSIM gave some excluded pensions, untaxed unemployment pay, business losses and self-employment tax deductions to the wrong spouse, so tax was up to about $60 too high or too low.

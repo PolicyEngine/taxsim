@@ -29,6 +29,7 @@ taxsimid,year,state,mstat,page,sage,pwages,psemp,pensions,gssi,stcg,ltcg,proptax
 9,1991,46,1,70,0,0,7985.18,38143.60,0,-500000000,500000000,5000,88,1,2
 # Vermont 1990, limit 60,000. Income is 60,000.499999215, and 6,000 - .05 * 60,000.50 is
 # over the 2,000 cap, so the credit is 2,000. Row 11 has a cent more: no credit.
+# After itemizing, .28*12335.88 - 2000 = 1454.05 and .28*11731.71 = 3284.88.
 10,1990,46,1,70,0,0,23722.27,39630.08,0,-500000000,500000000,6000,88,1,2
 11,1990,46,1,70,0,0,23722.27,39630.09,0,-500000000,500000000,6000,88,1,2
 # Vermont 1994, limit 45,000, the same income as row 8: 1,350.

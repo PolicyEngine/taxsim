@@ -1,0 +1,33 @@
+taxsimid,year,state,mstat,page,sage,pensions,pwages,psemp,intrec,otherprop,idtl,opt1,opt1v
+# 2003 Form 511 pp. 3-5. Under $15,600 skip tax. At the limit,
+# subtract $2,000 standard and two $1,000 exemptions. Tax through
+# $9,800 is $10 + $30 + $50 + $69 = $159. Add 4% of $1,800 or
+# $2,200 for $231 or $247. Option 88 rounds $15,599.99 to $15,600.
+1,2003,37,2,60,61,15000,0,0,0,0,2,0,0
+2,2003,37,2,60,61,15599.99,0,0,0,0,2,0,0
+3,2003,37,2,60,61,15600,0,0,0,0,2,0,0
+4,2003,37,2,60,61,16000,0,0,0,0,2,0,0
+5,2003,37,2,60,61,15599.99,0,0,0,0,2,88,1
+# Schedule SE: multiply by .9235. $433.12 gives $399.99 and $433.14
+# gives $400.00. With the $30.60 SE deduction, tax is $159 plus
+# 4% of $1,602.54 = $223.10. A $600 loss does not offset gross
+# income on row 8. Tax on $11,000 is $159 + $48 = $207.
+6,2003,37,2,60,61,15000,0,433.12,0,0,2,0,0
+7,2003,37,2,60,61,15000,0,433.14,0,0,2,0,0
+8,2003,37,2,60,61,15600,0,0,0,-600,2,0,0
+# Chart B: $4,000 wages plus $250 is allowed. One cent more triggers
+# $5 + $15 + 2% of $750.01 after the $1,000 deduction = $35.
+9,2003,37,8,18,0,0,4000,0,250,0,2,0,0
+10,2003,37,8,18,0,0,4000,0,250.01,0,2,0,0
+# 2024 Chart B: even a forced itemizer owes zero at $6,350. Above it,
+# $67.25 through $4,900 plus 3.75% of $1,450.01 gives $121.63.
+11,2024,37,8,18,0,0,6350,0,0,0,2,51,2
+12,2024,37,8,18,0,0,6350.01,0,0,0,2,51,2
+# 2016: $9,000 < $10,350. Keep $40 sales relief. In 2017 $9,000 exceeds
+# $7,350. Tax on $1,650 = $5 + $6.50, less $40 = -$28.50.
+13,2016,37,1,24,0,0,9000,0,0,0,2,0,0
+14,2017,37,1,24,0,0,9000,0,0,0,2,0,0
+# Option 49 removes the $500 profit, leaving $15,000 gross.
+15,2003,37,2,60,61,15000,0,500,0,0,2,49,17
+# Round $15,599.499 directly to $15,599, not $15,600.
+16,2003,37,2,60,61,15599.499,0,0,0,0,2,88,1

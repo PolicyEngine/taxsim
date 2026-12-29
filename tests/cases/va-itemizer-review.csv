@@ -4,7 +4,7 @@ taxsimid,year,state,mstat,page,sage,depx,age1,pwages,swages,psemp,mortgage,child
 # 2 Section 68 suspended. Tax $10,614.03, srate 5.75%, frate 26.39%.
 2,2012,47,1,40,0,0,0,190000,0,0,0,0,2,85,0,0
 # 3 Spouse keeps $800. Tax $8,420.50, spouse srate and v41 both 3%.
-3,1995,47,2,40,40,0,0,150000,5100,0,0,0,2,86,0,0
+3,1995,47,2,40,40,0,0,150000,5100,0,0,0,2,86,51,2
 # 4 Age 63 itemizer deducts $6,000. Tax $5,101.50.
 4,1999,47,1,63,0,0,0,100000,0,0,0,0,2,85,0,0
 # 5 Single below $11,950 owes no tax even if forced to itemize. srate 0%.
@@ -12,13 +12,13 @@ taxsimid,year,state,mstat,page,sage,depx,age1,pwages,swages,psemp,mortgage,child
 # 7 1978 itemizer deducts five times the $400 care credit. Tax $3,046.
 7,1978,47,1,40,0,1,5,60000,0,0,0,2000,2,85,0,0
 # 8 Age 13 qualifies in 1980. Deduct $2,000 care. Tax $2,471.
-8,1980,47,1,40,0,1,13,50000,0,0,0,2000,2,85,0,0
+8,1980,47,1,40,0,1,13,50000,0,0,0,2000,2,85,51,2
 # 9 1982 one-child cap is $2,400, plus $1,800 mortgage. Tax $2,344.50.
 9,1982,47,1,40,0,1,12,50000,0,0,1800,2400,2,85,0,0
 # 10 2003 itemizer deducts $3,000 care. Tax $7,240.50.
-10,2003,47,1,40,0,1,5,135000,0,0,0,3000,2,85,0,0
+10,2003,47,1,40,0,1,5,135000,0,0,0,3000,2,85,51,2
 # 11 Self-employed itemizer deducts $3,000 care. Tax $10,355.59.
-11,2017,47,1,40,0,1,5,0,0,200000,0,3000,2,85,0,0
+11,2017,47,1,40,0,1,5,0,0,200000,0,3000,2,85,51,2
 # 15 Capped income tax cancels. Keep $11,000 interest. Tax $13,431.53.
 15,2021,47,1,40,0,0,0,250000,0,0,11000,0,2,85,0,0
 # 16 No section 68 reduction in 2012. Keep $4,000 interest. Tax $10,384.03.

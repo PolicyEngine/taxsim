@@ -1,0 +1,10 @@
+taxsimid,year,state,mstat,page,sage,pwages,pensions,psemp,scorp,depx,age1,childcare,idtl,mtr,opt1,opt1v,swages
+# Option 88, couple with a split pension. The loss rounds to 10001 with -10001.00 and with -10000.99.
+# Half is 5000.50, in dollars 5001: 89501 - 4500 - 5001 = 80000, and the child credit stays 200.
+1,2025,31,2,70,60,73501,10000,-10001,11000,1,4,3000,2,17,88,1,0
+2,2025,31,2,70,60,73501,10000,-10000.99,11000,1,4,3000,2,17,88,1,0
+# 3. A loss of 10000.49 rounds to 10000, half is 5000: 80001, so the credit falls.
+3,2025,31,2,70,60,73501,10000,-10000.49,11000,1,4,3000,2,17,88,1,0
+# 4-5. Care credit: 69501 - 4500 - 5001 = 60000. 10% of 600 in 2020, 40% in 2025.
+4,2020,31,2,70,60,43501,10000,-10001,11000,1,8,3000,2,17,88,1,10000
+5,2025,31,2,70,60,43501,10000,-10001,11000,1,8,3000,2,17,88,1,10000

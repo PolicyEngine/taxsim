@@ -276,11 +276,11 @@ c on Form 1040 line 10b. mttax24 does the same from 2024.
       if(iyr.eq.2020) hyadj=hyadj+c(235)
 c Option 49 can remove the item behind the deduction of 1982-86 or
 c 2020 but not the item itself, and negative nonprop can be a
-c deduction or a loss. These returns keep the income they had.
+c deduction or a loss. Keep the older base in these cases.
       keephy=iomit.gt.0.and.((iyr.ge.1982.and.iyr.le.1986)
      &   .or.iyr.eq.2020)
 c The income of the whole household counts, but a separate return
-c doesn't show the other spouse's. It keeps the income it had too.
+c doesn't show the other spouse's. Use the older base here too.
       if(raw(2).eq.3d0.or.raw(2).eq.6d0) keephy=.true.
       if(keephy) hyadj=0d0
       if(xnonpr(raw).lt.0d0) keephy=.true.
@@ -867,10 +867,19 @@ c Option 88 picks the band by whole dollars, as from 1983.
 c Form 2EC has no cents, so option 88 rounds household income to
 c choose a band. The credit itself keeps the cents.
 c Only the smooth table uses the historical interpolation knots.
+c The filer's Schedule SE deduction is known even on a separate
+c return. In 2011-12 use line 13 instead of half the tax.
+           if(keephy.and.iyr.ge.1990) then
+              seded=.5d0*cin(175)
+              if(iyr.eq.2011.or.iyr.eq.2012) seded=cin(214)
+              hy=hy-seded
+              if(law.lt.2015.and.seded.gt.0d0.and..not.ispuf)
+     &           hy=hy-.001d0/stflate(raw)
+           endif
            if(keephy) hycent=wcent(hy,d)
            hyform=hycent
            if(int(extnd(88)).gt.0) then
-c These incomes are as before, so they round once, as before.
+c Round once, before rounding the deduction to cents.
               hyform=wdollar(hy,d)
            endif
 c Half of retirement benefits, if more, comes off from 1989 (HB 280
@@ -1202,11 +1211,18 @@ c (MCA 15-30-2337(9)). The schedule has no line for them.
       hyadj=c(17)
       if(iyr.eq.2020) hyadj=hyadj+c(235)
 c A separate return doesn't show the other spouse's income, which
-c counts too. It keeps the income it had.
+c counts too. Still take off the known Schedule SE deduction.
       hyold=hy
       if(.not.ispuf) hyold=hy-.001d0/stflate(d)
-      if(xnonpr(d).ge.0d0.and.d(2).ne.3d0.and.d(2).ne.6d0)
-     &   hy=hhmont(d,law)-hyadj
+      if(xnonpr(d).ge.0d0.and.d(2).ne.3d0.and.d(2).ne.6d0) then
+         hy=hhmont(d,law)-hyadj
+      elseif(iyr.ge.1990) then
+         seded=.5d0*c(175)
+         if(iyr.eq.2011.or.iyr.eq.2012) seded=c(214)
+         hy=hy-seded
+c Use the unrounded income as the reference for hypick too.
+         hyold=hyold-seded
+      endif
       rent=d(160)
       isold=d(205).ge.62.or.d(206).ge.62.or.d(9).gt.0
 c Leave out TAXSIM's $.001 dividend. Option 49 takes dividends out

@@ -339,10 +339,12 @@ c Keep the unrounded amount for percentages and the default slide.
       hq=merge(hr,hres,int(extnd(88)).gt.0)
       if(hr.lt.all+9000d0) then
         if(law.le.2017) then                                                    
-           ptax=d51()+xif(law.le.1993,.17*d(160))
+           ptax=merge(0d0,d51(),int(extnd(49)).eq.51)
+     &          +xif(law.le.1993,.17*d(160))
      &          +xif(law.ge.1994,.2*d(160))                                  
         else                                                                    
-           ptax=d51()+.23d0*d(160)
+           ptax=merge(0d0,d51(),int(extnd(49)).eq.51)
+     &          +.23d0*d(160)
         endif    
         if(old.lt.1.) then                                                      
           if(law.le.2017) then                                                  
@@ -722,7 +724,7 @@ c to $6,000. One rate applies to all of it, by default as well.
             endif
          enddo
       endif
-      ptax=d51()+.23*d(160)
+      ptax=merge(0d0,d51(),int(extnd(49)).eq.51)+.23*d(160)
       x35 = max(ptax - x34,0.d0)
       x37=0
       x38=0

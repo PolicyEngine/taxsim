@@ -1,0 +1,17 @@
+taxsimid,year,state,mstat,page,sage,pwages,swages,pensions,proptax,mortgage,otheritem,intrec,opt1,opt1v,idtl
+# AL single. $60000 wages, $20000 item left out. The surviving
+# $8000 property tax plus $4590 FICA gives $12590 of deductions.
+1,2025,1,1,45,0,60000,0,0,8000,20000,0,0,49,56,2
+# $20000 mortgage + $4590 = $24590 with property tax omitted.
+2,2025,1,1,45,0,60000,0,0,8000,20000,0,0,49,51,2
+# No pension means neither spouse gets the $6000 subtraction.
+3,2025,1,2,68,66,60000,15000,20000,0,0,0,0,49,20,2
+# No wages, so no $4590 wage deduction against $60000 interest.
+4,2025,1,1,45,0,60000,0,0,0,0,0,60000,49,11,2
+# MI, WV and NM. No rent and no property tax means zero credit,
+# even though $8000 would reach the property credit caps.
+5,2025,23,1,68,0,12000,0,0,8000,0,0,0,49,51,2
+6,2025,49,1,68,0,12000,0,0,8000,0,0,0,49,51,2
+7,2025,32,1,68,0,12000,0,0,8000,0,0,0,49,51,2
+# AL other expenses left out. Again $8000 + $4590 = $12590.
+8,2025,1,1,45,0,60000,0,0,8000,0,20000,0,49,66,2

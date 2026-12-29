@@ -949,7 +949,7 @@ c W. Va. Code 11-21-23(e) bars federal AMT payers starting in 2009.
 c Test in reported cents after undoing statax's deflation. The
 c $0.001 added to dividends can otherwise create sub-cent AMT.
       wvhomestead=0d0
-      if(law.lt.2008) return
+      if(law.lt.2008.or.int(extnd(49)).eq.51) return
       if(law.ge.2009.and.wcent(c(70),d).gt.0d0) return
 c Section 11-21-23(g),(h)(2). HEPTC-1 Part I uses federal AGI
 c including equality. wvbenefits removes the dividend marker.

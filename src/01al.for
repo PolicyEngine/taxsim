@@ -3,7 +3,9 @@ c law same in 2025 as 2023
 c https://al-us.icalculator.com/income-tax-calculator/2024.html
       parameter(last=2025,las=2)
       implicit double precision (a-h,o-z)
-      integer sep
+      integer sep,i49
+      common/cficachg/foasdi,femtx
+      dimension payroll(255)
       logical in,isexe,agevars,depvars,ispuf
       common/comexe/isexe,agevars,depvars,ispuf
       common/alodc/odused
@@ -45,6 +47,10 @@ c first row start agi of reduced xmp, 2nd row further reduction.
       data xmp/14*20000d0, 20000d0,2* 50000d0,las* 50000,
      &         14*100000d0,100000d0,2*100000d0,las*100000/
       rt=0.                                                                     
+c statax supplies private copies. Skip omitted pensions and
+c Schedule A expenses even on the independent itemized trial.
+      i49=int(extnd(49))
+      if(any(i49.eq.[20,51,56,66,72])) d(i49)=0d0
       mst = int(d(2))
 c Rule 810-3-19-.02 excludes surviving spouses from head of family.
       if(law.ge.1990.and.mst.eq.4.and.mstsurv(mst).eq.5) mst=1
@@ -181,6 +187,20 @@ c withheld: separate returns owe it above $125,000 and two earners
 c together above $250,000. The 0.9% on self-employment income is
 c self-employment tax and stays. So does the tax owed when a joint
 c return gets part of the withholding back. One employer a person.
+c Price only the state itemized deduction on remaining earnings.
+c Keep federal payroll, the SE adjustment and the marginal bases.
+      if(any(i49.eq.[11,17,211,212,214,215])) then
+         d(i49)=0d0
+         if(i49.eq.11) d(85:86)=0d0
+         if(i49.eq.17) d(216)=0d0
+         baseo=foasdi
+         baseh=femtx
+         call sstax(d,payroll,int(d(101)))
+         foasdi=baseo
+         femtx=baseh
+         c(190)=payroll(190)
+         c(180)=payroll(180)
+      endif
       paytax=c(190)
       if(law.ge.2013.and.d(101).ge.2013d0) then
          wage1=max(0d0,d(85))

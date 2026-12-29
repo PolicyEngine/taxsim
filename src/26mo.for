@@ -540,6 +540,8 @@ c there is no exemption and splitagi's rule stays.
       double precision upper(1977:1997),lower(1977:1997)
       logical in
       dimension share(2018:2025),work(255)
+      common/cficachg/foasdi,femtx
+      dimension payroll(255)
       data share/.05d0,3*.10d0,.15d0,3*.20d0/
       data upper/2*7500,8500,9000,9500,2*10000,11000,11500,12000,
      &           12500,13000,13500,14000,14500,6*15000/
@@ -593,12 +595,23 @@ c part II. Split unassigned scorp like splitagi, never count rents.
 c nlaw restores omitted items. Keep them out of splitagi and a
 c pension out of the pension exemption too. Option 49 at 216 leaves
 c the spouse's part in d(17) and in federal income, so keep it.
-      if(i49.eq.20) work(20)=0d0
-      if(i49.eq.11) work(85:86)=0d0
-      if(in(iyear,1999,2025)) then
-         if(i49.eq.17.or.(i49.ge.211.and.i49.le.215))
-     &      work(i49)=0d0
+      if(any(i49.eq.[20,50,51,72])) work(i49)=0d0
+c Price only the state itemized deduction on remaining earnings.
+c Keep federal payroll, the SE adjustment and the marginal bases.
+      if(any(i49.eq.[11,17,211,212,214,215])) then
+         work(i49)=0d0
+         if(i49.eq.11) work(85:86)=0d0
          if(i49.eq.17) work(216)=0d0
+         baseo=foasdi
+         baseh=femtx
+         call sstax(work,payroll,int(d(101)))
+         foasdi=baseo
+         femtx=baseh
+         c(190)=payroll(190)
+         c(180)=payroll(180)
+      endif
+      if(in(iyear,1999,2025)) then
+         if(i49.eq.213) work(213)=0d0
          if(extnd(86).gt.0d0) work(213)=0d0
          pass=work(213)
          if(d(2).eq.2) pass=pass/2

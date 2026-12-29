@@ -485,7 +485,11 @@ c line 20 (2019 or 2020) with current tax before credits.
       subroutine idtax(d,c,statax,law)
       implicit double precision(a-h,o-z)
       dimension d(255),c(255)
-      if(law.le.2022) then 
+      common /psubr/ dummy(13),extnd(0:100)
+c SALT shares use the taxes included in the federal deduction.
+      i49=int(extnd(49))
+      if(i49.eq.50.or.i49.eq.51) d(i49)=0d0
+      if(law.le.2022) then
          call idtax77(d,c,statax,law)
       else
          call idtax22(d,c,statax,law)

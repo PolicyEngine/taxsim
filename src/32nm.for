@@ -793,7 +793,7 @@ c An income that rounds to 16000 is still in the last band.
        base=min(base,16000d0)
        pmax=tablki(proptb,17,base-.0015d0,d)
 c PIT-RC, Section III uses tax billed on the principal residence.
-       ptax=d51+.06*d(160)
+       ptax=merge(0d0,d51,int(extnd(49)).eq.51)+.06*d(160)
        pcred=twn(ptax-pmax,0.0d0,250.d0/sep)                                    
       endif                                                                     
 c Since 2007 -- Working families tax credit                                     
@@ -932,6 +932,8 @@ c received, ignoring negative adjustments. The federal calculation
 c restores d(21) after applying option 49.
 c Each kind of income counts at zero or more, each spouse's wages too.
 c nlaw restores the wages before the state calculation.
+      i49=int(extnd(49))
+      if(any(i49.eq.[50,51,68,70])) d(i49)=0d0
       wages=max(0d0,d(85))+max(0d0,d(86))
       other=max(0d0,d(70))+max(0d0,d(68))+max(0d0,d(24))
      &+max(0d0,d(211))+max(0d0,d(212))+max(0d0,d(213))
@@ -1364,7 +1366,7 @@ c An income that rounds to 16000 is still in the last band.
          base=min(base,16000d0)
        pmax=tablki(proptb,17,base-.0015d0,d)
 c PIT-RC, Section III uses tax billed on the principal residence.
-         ptax=d51+.06*d(160)
+         ptax=merge(0d0,d51,int(extnd(49)).eq.51)+.06*d(160)
          pcred=twn(ptax-pmax,0.0d0,250.d0/sep)                                    
       endif                                                                     
 

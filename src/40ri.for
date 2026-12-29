@@ -538,7 +538,7 @@ c for joint returns. Count claimed dependents through age 18.
       contains
       double precision function riband(bands,nb)
       dimension bands(2,nb)
-      clean=hy
+      clean=max(0d0,hy-eicdiv()/stflate(d))
       y=bandtop(wcent(clean,d),clean,bands(1,nb-1),1d0,d)
       riband=tablki(bands,nb,y,d)
       end function
@@ -746,7 +746,7 @@ c Larger households combine the middle two bands at five percent.
             bands(2,5)=0d0
             nb=5
          endif
-         clean=hy
+         clean=max(0d0,hy-eicdiv()/stflate(d))
          y=bandtop(wcent(clean,d),clean,tops(5,law),1d0,d)
          frac=tablki(bands,nb,y,d)
          if(frac.gt.0.0d0) then
@@ -800,7 +800,7 @@ c Option 86 replaces the Schedule E components with one total.
          if(law.ge.2011) hd(79)=max(0d0,hd(79))
          hd(213)=0d0
       endif
-      gross=hhincome(hd)-eicdiv()/stflate(d)
+      gross=hhincome(hd)
       hse=0d0
       if(d(101).ge.1990d0) then
          hse=.5d0*c(175)

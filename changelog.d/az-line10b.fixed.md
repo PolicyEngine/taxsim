@@ -1,1 +1,1 @@
-Arizona 2020: Federal standard filers who itemize in Arizona no longer deduct the same cash gift twice. This can raise state tax or qualify a family for the 2023 rebate.
+Arizona 2020: people who took the federal standard deduction with up to $300 of cash gifts on top, and itemized in Arizona, deducted that gift twice, so their state tax was up to $13.50 too low. The families' rebate of 2023, which looks back at the tax of 2020, now goes to a few more families.

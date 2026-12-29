@@ -58,7 +58,9 @@ c added top bracket without access to any docs
      & 5*.0323d0,.0323d0,.0315d0,.0305d0,las*.03d0/
 
       rt = rate(law)                                                            
-      mst = int(d(2))                                                        
+      mst = int(d(2))
+c The standard trial saves property tax separately from d(51).
+      paid=merge(0d0,d51,int(extnd(49)).eq.51)
       sep = 1                                                                   
       if(mst.eq.3.or.mst.eq.6) sep = 2                                          
 c AGI                                                                           
@@ -114,16 +116,18 @@ c New in 1999 Homeowner's Residential Property Tax Deduction
 c IT-40 limits the homeowner deduction to $2,500. From 2021
 c the limit is $1,250 on a separate return.
       if(law.ge.2021) then
-         dedown = min(d51,2500.d0/sep)
+         dedown = min(paid,2500.d0/sep)
       else if(law.ge.1999) then
-         dedown = min(d51,2500.d0)
+         dedown = min(paid,2500.d0)
       endif
                                          
 c New 1997-1998 , an earned income tax deduction if agi<$12,000.                
       dedei = 0.                                                                
       if((law.eq.1997.or.law.eq.1998).and.d(8).gt.0.and.                     
      &    agi.lt.12000.and.                                                     
-     &    .8*max(0.0d0,agi).lt.d(11)+d(17))                               
+     &    .8*max(0.0d0,agi).lt.
+     &    merge(0d0,d(11),int(extnd(49)).eq.11)
+     &   +merge(0d0,d(17),int(extnd(49)).eq.17))
      &           dedei = 12000. - max(0.0d0,agi)                                
 c Deductions                                                                    
       deduc = dedr + dedei+dedown                  
@@ -173,7 +177,7 @@ c Calculation of Tax
 c Credits                                                                       
 c Credit before 1981                                                            
 c IT-40P uses property tax paid or the rent equivalent.
-      ptax=d51+.2*d(160)
+      ptax=paid+.2*d(160)
       pcred=0.                                                                  
       if(law.le.1980.and.d(9).gt.0)pcred=twn(tablki(ptab,9,                  
      &               d(159),d)*ptax,0.0d0,500.0d0)                        
@@ -309,7 +313,9 @@ c https://www.in.gov/dor/files/ib110.pdf#page=2
      & 40.0d0,1.e20,0.0d0/
        
       rt = rta(law)/100d0                                                            
-      mst = int(d(2))                                                        
+      mst = int(d(2))
+c The standard trial saves property tax separately from d(51).
+      paid=merge(0d0,d51,int(extnd(49)).eq.51)
       sep = 1                                                                   
       if(mst.eq.3.or.mst.eq.6) sep = 2                                          
 c AGI                                                                           
@@ -334,7 +340,7 @@ c https://forms.in.gov/Download.aspx?id=16353
 
 c Homeowner's Residential Property Tax Deduction                    
 c IT-40 Schedule 2 line 2 caps tax paid at $1,250 if separate.
-      dedown = min(d51,2500.d0/sep)
+      dedown = min(paid,2500.d0/sep)
                                          
 c Deductions                                                                    
       deduc = dedr+dedown

@@ -401,7 +401,7 @@ c loss uses up all income.
 c Deductions                                                                    
       stded = ded(law)
       if(law.ge.1982.and.law.le.1986) then                                      
-        char=d(58)+d(59)                                                  
+        char=merge(0d0,d(58),i49.eq.58)+d(59)
         stded=stded+(min(char*ch(law,1),ch(law,2)))                              
       endif                                                                     
 c Itemized Deduction                                                            
@@ -469,7 +469,8 @@ c omission before testing the cost and both earnings limits.
           xitded=xitded+child                                                   
         endif                                                                   
       else if(law.ge.2018) then                                                 
-        xitded = d(56)+kygift(d,agi)+d(66)
+        xitded=merge(0d0,d(56),i49.eq.56)+kygift(d,agi)
+     &        +merge(0d0,d(66),i49.eq.66)
 c Form 740 Schedule A restored Form 4952 interest in 2019.
         if(law.ge.2019) xitded=xitded+c(236)
       endif                                                                     
@@ -1123,7 +1124,7 @@ c Deductions
       stded = ded(law)
 
 c Itemized Deduction                                                            
-      xitded = d(56)+c(236)+kygift(d,agi)+d(66)
+      xitded=fed(56)+c(236)+kygift(d,agi)+fed(66)
       agih=0d0
       agiw=0d0
       if(mst.eq.2.and.agi.gt.0d0) then

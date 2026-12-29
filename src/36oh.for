@@ -1,10 +1,17 @@
       subroutine ohtax(d,c,statax,law)
       implicit double precision(a-h,o-z)
-      dimension d(255),c(255),statec(255)
+      dimension d(255),c(255),statec(255),dd(255)
       common /psubr/ dummy(13),extnd(0:100)
 c IT 1040 medical care worksheet (1999 onward). Both the tax
 c and joint filing credit use Ohio income after this deduction.
       statec=c
+c The retirement and business deductions and the joint credit
+c use only income left in federal AGI. Keep Schedule SE intact.
+      dd=d
+      i49=int(extnd(49))
+      if(any(i49.eq.[17,20,72,211,212,214,215])) dd(i49)=0d0
+      if(i49.eq.17) dd(216)=0d0
+      if(i49.eq.11) dd(85:86)=0d0
       if(law.ge.1999.and.maxval(d(47:49)).gt.0d0) then
          fagi=max(0d0,cleanfagi(d,c))
          premium=max(0d0,d(47))
@@ -18,7 +25,7 @@ c ORC 5747.01(A)(11), now (A)(10). Eligibility is unreported.
 c Assume either spouse's wages imply an employer subsidy and
 c age 65 implies Medicare. Only then do net premiums share the
 c 7.5% floor with other costs. Otherwise deduct them in full.
-         if(max(d(85),d(86)).gt.0d0.or.d(9).gt.0d0) then
+         if(max(dd(85),dd(86)).gt.0d0.or.d(9).gt.0d0) then
             care=care+premium
             premium=0d0
          endif
@@ -27,9 +34,9 @@ c 7.5% floor with other costs. Otherwise deduct them in full.
          statec(2)=c(2)-premium-max(0d0,care-flooramt)
       endif
       if(law.le.2020) then
-         call ohtax77(d,statec,statax,law,c(2))
+         call ohtax77(dd,statec,statax,law,c(2))
       else
-         call ohtax21(d,statec,statax,law)
+         call ohtax21(dd,statec,statax,law)
       endif
       return
       end

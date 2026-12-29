@@ -1,1 +1,1 @@
-Hawaii now uses the state year for child care under option 79. With individual ages, counting 13- and 14-year-olds can raise the credit for 1977–88 law paired with a later federal year. Excluding them can lower it for 1989–2022 law paired with an earlier federal year.
+Hawaii's child care credit from 2016 now keeps the higher rate when income is exactly at a limit, which raises it by up to $1,000. With option 79, Hawaii uses its own year's age limit for children, not the federal year's.

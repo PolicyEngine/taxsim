@@ -2,7 +2,7 @@
 c 2024 from https://azdor.gov/sites/default/files/2024-01/ind_updates-2401.pdf                                  
       implicit double precision (A-H,O-Z)                 
       parameter(last=2025,las=1)                      
-      integer sep                                                              
+      integer sep,trial
       logical in,wide,filed,isexe,agevars,depvars,ispuf,overcent
       double precision items
       common/comexe/isexe,agevars,depvars,ispuf
@@ -454,9 +454,11 @@ c Without a dependent this parent had another filing status.
 c Undo only known seniors who had not turned 65 yet.
             newer=count(d(205:206).ge.65d0.and.
      &                  d(205:206).lt.65d0+lag)
+c Only line 10b can change Arizona's result between elections.
+            trial=0
 c Each earlier year has its own federal law (A.R.S. 43-105), below.
 c The return itself stands for its own state year.
-            shift=0d0
+   30       shift=0d0
             ssmore=0d0
             gifts=c(23)
             items=xitded
@@ -484,10 +486,20 @@ c Count up to three dependents of 2021, youngest group first.
             exciy=0d0
             if(fediy.le.12500*numb)
      &         exciy=min(25d0*(d(7)+nchild),100d0)
-c A.R.S. 43-1072 gives no property credit before 65.
+c A.R.S. 43-1072 also covers SSI recipients. TAXSIM has no
+c SSI column, so it goes by age.
             pciy=merge(pcred,0d0,newer.lt.d(9))
-            due=max(due,max(0d0,taxiy-solcrd-famiy-ctciy)
-     &                  -pciy-rcred-exciy)
+            aziy=max(0d0,taxiy-solcrd-famiy-ctciy)
+     &           -pciy-rcred-exciy
+            if(trial.eq.1) then
+               azstd=aziy
+               totalstd=federal20()+azstd
+               trial=2
+               go to 30
+            else if(trial.eq.2) then
+               if(totalstd.le.federal20()+aziy) aziy=azstd
+            endif
+            due=max(due,aziy)
          enddo
          if(wcent(due,d).ge.1d0) rebate=rebatef(payout,law,2021,2023)
       endif
@@ -509,6 +521,51 @@ c Round taxable income once, including for the prior-year test.
          azti=wcent(x,d)
       endif
       end function azti
+
+c Price both elections with refundable credits. Use the sales
+c tax estimate as in yearitems. Restore the caller's worksheets.
+      double precision function federal20()
+      implicit none
+      double precision q(255),fed(255),saved(255),old(13)
+      double precision fica(2),amt(3),cg(2),ct,earn,add,od,sales
+      logical idyears
+      common/newshr/fed
+      common/cficachg/fica
+      common/alm/amt
+      common/cgrt/cg
+      common/fedctc/ct
+      common/idworksheet/earn,idyears
+      common/amtsepa/add
+      common/alodc/od
+      common/saltsales/sales
+      saved=fed
+      old=[xndx,fica,amt,cg,ct,earn,add,od,sales]
+      q=d
+      q(101)=2020
+      q(4)=merge(-2d0,-1d0,trial.eq.1)
+      q(50)=0d0
+      q(9)=max(0d0,senior-newer)
+      q(8)=nchild
+      q(208)=nyoung
+      if(agevars) then
+         q(207)=ndeplt(13+lag,d)-newborn
+         q(225)=ndeplt(19+lag,d)-newborn
+         q(203)=q(225)
+         q(209)=q(8)-q(203)
+      endif
+      call nlaw(q,2020)
+      federal20=fed(1)
+      fed=saved
+      xndx=old(1)
+      fica=old(2:3)
+      amt=old(4:6)
+      cg=old(7:8)
+      ct=old(9)
+      earn=old(10)
+      add=old(11)
+      od=old(12)
+      sales=old(13)
+      end function federal20
 
 c An earlier year of the rebate test: what that year's federal law
 c changes in AGI (shift, and ssmore for taxable social security,
@@ -583,7 +640,11 @@ c standard, 2 is itemized, 3 and 4 take the larger deduction.
       case(3:4)
          itemize=fedit.gt.fedstd
       case default
-         itemize=fedit+exc.gt.fedstd+off10b+excstd+ssless
+         if(off10b.gt.0d0.and.int(d(101)).ne.2020.and.
+     &      payout.gt.0d0.and.wcent(due,d).lt.1d0) then
+            if(trial.eq.0) trial=1
+         endif
+         itemize=trial.eq.2
       end select
       if(int(d(101)).eq.2020) itemize=c(26).gt.0d0
       if(itemize) then

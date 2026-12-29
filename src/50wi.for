@@ -446,23 +446,33 @@ c Schedule H, Wis. Stat. 71.52(1e),(6). As in witax77, add
 c disqualified losses back but retain the Schedule SE deduction.
       call hhprofits(d,hd,pse)
       i49=int(extnd(49))
-      hse=.5d0*c(175)
+c Question 1d uses signed businesses before hhprofits' loss floors.
+      pay=d
+      if(in(i49,1,255)) pay(i49)=0d0
+      hc=c
+      earnh=hd(85)+pse+pay(211)+pay(212)
+      earns=hd(86)+hd(216)+pay(214)+pay(215)
+      pscale=abs(hd(85))+abs(pse)+abs(pay(211))+abs(pay(212))
+      sscale=abs(hd(86))+abs(hd(216))+abs(pay(214))+abs(pay(215))
 c Payroll precedes option 49. Recompute on signed earnings when
 c pay is omitted or the spouse's separate amount can change.
       if(any(i49.eq.[11,17,85,86,211,212,214,215,216]).or.
      &   hd(216).ne.0d0) then
-         pay=d
-         if(in(i49,1,255)) pay(i49)=0d0
          pay(85:86)=hd(85:86)
          pay(11)=0d0
          pay(17)=0d0
          pay(216)=0d0
          pay(211)=pay(211)+pse
          pay(214)=pay(214)+hd(216)
-         hc=c
          call sstax(pay,hc,law)
-         hse=.5d0*hc(175)
       endif
+      hse=.5d0*hc(175)
+c Deduct each earner's own half of SE tax. Allow for cancellation.
+      errfac=64d0*epsilon(1d0)
+      earnh=earnh-.5d0*hc(209)
+      earns=earns-.5d0*hc(210)
+      ptol=errfac*(pscale+.5d0*abs(hc(209)))
+      stol=errfac*(sscale+.5d0*abs(hc(210)))
 c Option 86 supplies Schedule E in place of its components.
       if(extnd(86).gt.0d0) then
          hd(73:78)=0d0
@@ -473,18 +483,13 @@ c Include maintenance and taxable adjustments as in 2022.
       hd(70)=hd(70)+hd(18)
       hy=hhincome(hd)-eicdiv()/stflate(d)+max(0d0,hd(21))
      &   +hd(24)+sum(hd(72:78))-hd(26)-hd(27)-hd(30)-hd(62)-hse
-c Question 1d. hhprofits omits option 49 amounts and keeps
-c each profit separately. Neither maintenance nor stockholder
-c income is pay for work.
+c Neither maintenance nor stockholder income is pay for work.
       is62=d(205).ge.62d0.or.(d(2).eq.2d0.and.d(206).ge.62d0)
-      earned=max(hd(85),hd(86),hd(17),hd(211),hd(212),
-     &           hd(214),hd(215))
-      iselig=wihage(d).and.(is62.or.earned.gt.0d0)
+      iselig=wihage(d).and.(is62.or.earnh.gt.ptol.or.earns.gt.stol)
       hcrd=0d0
       if(iselig) then
          propmax=1460d0
          pos=8060d0
-         errfac=64d0*epsilon(1d0)
          htol=errfac*(abs(hy)+abs(hse))
          if(extnd(88).gt.0d0) then
             hy=wihdollar(hy,htol)

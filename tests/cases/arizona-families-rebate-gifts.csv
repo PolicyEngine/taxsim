@@ -93,7 +93,8 @@ taxsimid,year,state,mstat,page,sage,depx,age1,age2,age3,pwages,charcash,charprop
 # Security Benefits Worksheet, section 86(b)(2)). Couple of 70 and 66 with a
 # dependent of 17: 29282 - 50 + 603 less 26100 is 3735 with the standard
 # deduction. 29282 + 628 less 26169.35 (gifts and sales tax too) is 3740.65, so
-# line 10b counts: (29232 - 2100 - 26169.35) x .0259 = 24.93 less 25 is no tax.
+# line 10b counts. Remove the same 50 from Arizona items.
+# (29232 - 2100 - 26119.35) x .0259 - 25 = 1.23, enough for 250 + 100.
 38,2023,3,2,70,66,2,2,20,0,29282,50,0,0,2,0,0,0,0,0,0,25540,7948
 # Head of household, one child in 2020: 24470 + .5 x (24470 + 1390 - 25000) is
 # 24900 of AGI, not over the 25000 of the excise credit. (24470 - 18650) x .0259

@@ -259,6 +259,8 @@ c Only federal 2020 deducted cash gifts in AGI (Form 1040, 10b).
         fedchr=0d0
         if(int(d(101)).eq.2020) fedchr=c(235)
         gift20=max(0d0,c(23)-fedchr)
+c A.R.S. 43-1042(A), 26 CFR 1.161-1: no second deduction.
+        if(law.eq.2020) xitded=xitded-min(c(23),fedchr)
         charity=merge(gift20,c(23),law.eq.2020)
         deduc=max(stded+.25d0*charity,xitded)
       endif
@@ -589,6 +591,8 @@ c standard, 2 is itemized, 3 and 4 take the larger deduction.
 c The limit on gifts keeps the income of an itemizer.
          shift=shift-excstd-off10b
          call yearitems(iy,base-excstd)
+c Remove line 10b only after deciding the federal election.
+         items=items-min(gifts,off10b)
          ssmore=ssmore-ssless
       endif
       end subroutine lookback

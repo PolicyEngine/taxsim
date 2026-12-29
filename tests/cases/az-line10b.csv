@@ -1,0 +1,18 @@
+taxsimid,year,state,mstat,page,pwages,mortgage,proptax,charcash,depx,age1,age2,opt1,opt1v,idtl
+# Federal standard, Arizona itemized. Subtract line 10b once.
+# 60000 - 300 - 2100 - 13000 = 44600. Table midpoint 44625
+# times 3.34% less 205 gives 1285 rounded. No gift gives 44925 and 1295.
+1,2020,3,1,68,60000,13000,0,300,0,0,0,30,1,2
+2,2020,3,1,68,60000,13000,0,0,0,0,0,30,1,2
+# Of 600 only 300 remains on Schedule A. 44325 x .0334 - 205 rounds to 1275.
+3,2020,3,1,68,60000,13000,0,600,0,0,0,30,1,2
+# 12400 standard beats 12300. Taxable 45200, midpoint 45225 gives 1306.
+4,2020,3,1,68,60000,12300,0,300,0,0,0,30,1,2
+# Federal itemizer: 60000 - 2100 - 14300 = 43600, midpoint 43625 gives 1252.
+5,2020,3,1,68,60000,14000,0,300,0,0,0,30,1,2
+# 2021 line 12b leaves AGI at 60000. 60000 - 2100 - 13300 = 44600.
+# 720 + (44625 - 27808) x .0334 rounds to 1282.
+6,2021,3,1,68,60000,13000,0,300,0,0,0,30,1,2
+# In 2020 one child: (29700 - 15700 - 10000) x .0259 - 100 = 3.60.
+# No child in 2019. Two in 2021 wipe out 103.60 and earn 2 x 250 in 2023.
+7,2023,3,1,40,30000,15700,10000,300,2,3,2,51,1,2

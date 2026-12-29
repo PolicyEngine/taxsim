@@ -1,1 +1,1 @@
-Oklahoma counted too little household income for homeowners with positive other income in 2014–2023 and 2025. Counting it now reduces or removes excess property tax relief.
+Oklahoma: the income limit for property tax relief, and the 1% of income that is taken off it, now count alimony and other income (`nonprop`) in 2014 to 2023 and in 2025, as Form 538-H does and TAXSIM did for 2013 and 2024. Without it some older homeowners got too much relief.

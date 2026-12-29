@@ -815,7 +815,6 @@ c just the rate does.
         endif
       endif                                                                     
       tax79=statax
-      if(law.eq.1979)statax=statax-min(statax*.16,900.0d0)                      
 c 10% surtax in 1983                                                            
       if(law.eq.1983)statax=statax*1.1                                          
       taxbc=statax

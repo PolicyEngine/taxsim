@@ -5,3 +5,10 @@ taxsimid,year,state,mstat,page,pwages,proptax,rentpaid,idtl,opt1,opt1v
 2,1978,50,6,40,12000,650,1200,2,0,0
 # The 100 cap leaves 471.60 even though 10% of 1100 is 110.
 3,1978,50,6,40,12000,1100,1200,2,88,1
+# Bulletin 13 I.B. 65450 - 2300 = 63150. Tax = 3330 + 2315 = 5645.
+# After the exemption, 16% of 5625 reaches 900, leaving 4725.
+4,1979,50,1,40,65450,0,0,2,0,0
+# A dollar less gives 5644.90 before credits and 5624.90 x .84 = 4724.92.
+5,1979,50,1,40,65449,0,0,2,88,1
+# A dollar more gives 5645.10 before credits and 5625.10 - 900 = 4725.10.
+6,1979,50,1,40,65451,0,0,2,88,1

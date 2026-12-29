@@ -1,0 +1,19 @@
+taxsimid,year,state,mstat,page,sage,depx,age1,age2,pwages,ltcg,mortgage,idtl,opt1,opt1v
+# NY AGI = wages + half the gain. Regular tax = 520 + 8% over 11000
+# after deductions and exemptions of 3800, 3900 and 4000 respectively.
+# IT-220: 48% of gain less 5000 and reported regular tax, before the credit.
+# 51: 16641.32 + (14025.984 - 5000 - 667.31) = 24999.994.
+# 3033: 16632.83 + (14025.792 - 5000 - 658.63) = 24999.992.
+# 6033: 16624.19 + (14025.744 - 5000 - 649.94) = 24999.994.
+# Each rounds below 25000. Subtract 35 and add 6% of the parentheses:
+# 1133.83, 1125.66, 1117.49. With 2250 each falls short of 3400.
+# Federal: 1008 + 18% above 6300 on 8319.24, 8310.79 and 8302.16,
+# with a 1.25% reduction in 1981: 1371.46, 1369.94 and 1351.28.
+51,1979,33,5,40,0,1,7,0,2030.92,29220.80,2250,2,0,0
+3033,1980,33,5,40,0,1,7,0,2022.63,29220.40,2250,2,0,0
+6033,1981,33,5,40,0,1,7,0,2014.04,29220.30,2250,2,0,0
+# 81 repeats 51 with printed steps. 82 goes the other way:
+# 16641.685 + 14025.6432 - 5000 - 667.33 = 24999.9982 rounds to 25000.
+# With only the regular tax in whole cents, no credit. 667.33 + .06 * 8358.3132 = 1168.83.
+81,1979,33,5,40,0,1,7,0,2030.92,29220.80,2250,2,88,1
+82,1979,33,5,40,0,1,7,0,2031.64,29220.09,0,2,88,1

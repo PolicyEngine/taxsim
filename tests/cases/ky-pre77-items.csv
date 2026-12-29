@@ -1,0 +1,24 @@
+taxsimid,year,state,mstat,page,sage,pwages,swages,mortgage,mtr,idtl,opt1,opt1v,opt2,opt2v
+# 1990 KRS 141.081. Each spouse taxes 9000 - 750 at 6% less 200.
+# (2 * 295 - 40) * .85 = 467.50. The federal standard is 2600.
+1,1975,18,2,40,40,9000,9000,1500,85,2,79,15,0,0
+# 1988. (18000 - 2675 - 1500) * .05 - 240 - 40 = 411.25.
+# Alimony reduces AGI once (-5%). The political credit reduces
+# deductible federal tax by half the gift (+2.50% in Kentucky).
+2,1975,18,2,40,40,9000,9000,1500,62,2,79,13,0,0
+3,1975,18,2,40,40,9000,9000,1500,65,2,79,13,0,0
+# Federal itemizers. With a 25% federal rate and reciprocal tax
+# deductions, KY slopes are .05 * (-1 + .25) / (1 - .05 * .25)
+# and .05 * .25 / (1 - .05 * .25), or -3.80% and +1.27%.
+4,1975,18,2,40,40,9000,9000,3500,62,2,79,13,0,0
+5,1975,18,2,40,40,9000,9000,3500,65,2,79,13,0,0
+# 1990. Alimony reduces AGI by a cent even on the standard trial.
+# 6% * .85 = 5.10%. No deduction for political gifts or current tax.
+6,1975,18,2,40,40,9000,9000,1500,62,2,79,15,0,0
+7,1975,18,2,40,40,9000,9000,1500,65,2,79,15,0,0
+# Forced federal standard. KY taxes 16500 at 6% less 400,
+# then subtracts 40 and applies the 15% credit as in row 1.
+8,1975,18,2,40,40,9000,9000,1500,56,2,79,15,51,1
+# 2025. (40000 - 4000) * .04 = 1440. Deductible alimony reduces
+# Kentucky AGI even with a federal standard election, giving -4%.
+9,1975,18,1,40,0,40000,0,4000,62,2,79,50,51,1

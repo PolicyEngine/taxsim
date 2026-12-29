@@ -1,0 +1,9 @@
+taxsimid,year,state,mstat,page,sage,depx,age1,pwages,mortgage,ltcg,otherprop,otheritem,idtl,mtr
+# The law of 1977 charges 15% of the federal minimum tax from 1977 on.
+# 1. 11 + 15% x 3900 = 596.
+1,1978,20,1,30,0,0,0,0,0,60000,-20000,0,2,85
+# 2. Itemizing would cost .45 + 15% of it, more than the .50 of the standard deduction.
+2,1978,20,1,35,0,0,0,2950,3027,16500,-6600,0,2,85
+3,1978,20,1,35,0,0,0,2940,3013.60,16500,-6600,0,2,85
+# 4. 4866 of federal minimum tax itemized, 15% of it = 729.90.
+4,1978,20,1,35,0,0,0,0,6000,81000,-31800,0,2,85

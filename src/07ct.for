@@ -114,6 +114,196 @@ c Lines 14-21. Compare the lesser tax to CT-1040 line 6.
       endif
       end
 
+c What rounding each line of the federal return and of CT-1040 to
+c whole dollars adds to Connecticut AGI. Social Security and pension
+c lines cancel where Connecticut subtracts them in full. Transfers
+c are on neither return. fedadd is the federal part. other is what
+c more it would be if otherprop held dividends, on one line with d(12).
+c fedlow is fedadd by the worksheet in whole dollars alone. fedoth is
+c what other does to the federal return, with taxable benefits.
+      double precision function ctlines(d,c,ssb,pension,law,mill,
+     &   fedadd,fedlow,other,fedoth,adjust,capped)
+      implicit double precision(a-h,o-z)
+      double precision mill,lineup,seline,most
+      common /psubr/ dummy(13),extnd(0:100)
+      dimension d(255),c(255),e(255)
+      integer item(9)
+      data item/11,12,14,21,211,212,213,214,215/
+      logical capped
+      capped=.false.
+      adjust=0d0
+      ifed=int(d(101))
+      ctlines=0d0
+      fedadd=0d0
+      fedlow=0d0
+      other=0d0
+      fedoth=0d0
+c Projected years are in dollars of another year.
+      if(int(d(101))+int(extnd(79)).gt.law) return
+      e=d
+c TAXSIM's dividend isn't on the return. Slot 17 holds the profits
+c of both spouses. Losses count up to the federal limits, which are
+c in whole dollars.
+      if(mill.gt.0d0) e(12)=d(12)-.001d0
+      i=int(extnd(49))
+      if(i.gt.0.and.i.le.255) e(i)=0d0
+      do k=1,4
+         ctlines=ctlines+lineup(e(item(k)))
+      enddo
+c Take the roundoff out of the difference: half a dollar rounds up.
+c Only an amount that is a cent apart from roundoff is one.
+      p1=d(17)-d(216)
+      cent=anint(1d2*p1)/1d2
+      if(abs(p1-cent).le.16d0*epsilon(1d0)*(abs(d(17))+abs(d(216))))
+     &   p1=cent
+      p2=d(216)
+c Form 461 line 16 adds back the excess of rounded business
+c losses over the federal limit. c(239) is the unrounded net
+c before the addback in c(226). Either net can cross the cap.
+      business=0d0
+      if(i.ne.17) business=lineup(p1)+lineup(p2)
+      do k=5,9
+         business=business+lineup(e(item(k)))
+      enddo
+      business=business+lineup(e(79))
+      if(ifed.ge.2021) then
+         excess=eblf(ifed,d)-anint(c(239)+business)
+         adjust=max(0d0,excess)-c(226)
+c At the limit the allowed loss is fixed even when rounding
+c reduces the addback or leaves it unchanged.
+         capped=excess.ge.0d0.or.c(226).gt.0d0
+      endif
+      ctlines=ctlines+business+adjust
+      if(e(68)+e(70).gt.-3000d0)
+     &   ctlines=ctlines+lineup(e(68))+lineup(e(70))
+      ctlines=ctlines+lineup(c(78))
+      if(e(12).gt.0d0.and.e(79).gt.0d0) other=lineup(e(12)+e(79))
+     &   -lineup(e(12))-lineup(e(79))
+      if(extnd(87).le.0d0) then
+         if(i.eq.17) p1=0d0
+         if(i.eq.17) p2=0d0
+         se=seline(ifed,c(209),d(85),p1,e(211),e(212))
+     &     +seline(ifed,c(210),d(86),p2,e(214),e(215))
+         ctlines=ctlines-se
+c Identify a changed deduction for the first Table A step only.
+         if(ifed.ne.law) adjust=adjust-se
+     &      +seline(law,c(209),d(85),p1,e(211),e(212))
+     &      +seline(law,c(210),d(86),p2,e(214),e(215))
+      endif
+c Taxable benefits are a line of the federal return as well. Its
+c worksheet starts from the rounded lines and rounds each of its own.
+c Take the larger result, by cents or by dollars, so that a return
+c near a limit keeps what it had if either one reaches it.
+      fedadd=ctlines+lineup(e(20))+lineup(e(72))
+c Round the taxable benefits once, straight to dollars, without what
+c TAXSIM's dividend adds to them: 50 or 85 percent of it, or none
+c where half or 85 percent of all benefits is the limit.
+      clean=c(79)
+      gross=max(0d0,e(91))
+      half=.5d0*gross
+      if(clean.gt.0d0.and.abs(clean-half).gt..002d0.and.
+     &   clean.lt..85d0*gross-.002d0) then
+         wide=9d3
+         if(int(d(2)).eq.2) wide=12d3
+         if(c(203).le.0d0) wide=0d0
+         slope=.5d0
+         if(c(2)-c(79)+half-c(203).gt.wide) slope=.85d0
+         clean=clean-slope*mill+1d-7
+      endif
+      bens=clean+lineup(clean)
+      bens2=bens
+      benlow=0d0
+      gross=gross+lineup(gross)
+      over=0d0
+      if(gross.gt.0d0) then
+         half=.5d0*gross
+         half=half+lineup(half)
+         over=max(0d0,anint(c(2)-c(79)-mill+fedadd)+half-c(203))
+         wide=9d3
+         if(int(d(2)).eq.2) wide=12d3
+         if(c(203).le.0d0) wide=0d0
+         part=.5d0*min(over,wide)
+         part=min(half,part+lineup(part))
+         rest=.85d0*max(0d0,over-wide)
+         most=.85d0*gross
+         benlow=min(part+rest+lineup(rest),most+lineup(most))
+         over2=max(0d0,over+other)
+         part=.5d0*min(over2,wide)
+         part=min(half,part+lineup(part))
+         rest=.85d0*max(0d0,over2-wide)
+         bens2=max(bens,min(part+rest+lineup(rest),
+     &      most+lineup(most)))
+         bens=max(bens,benlow)
+      endif
+      fedoth=other+bens2-bens
+      fedlow=fedadd+benlow-c(79)
+      fedadd=fedadd+bens-c(79)
+c Connecticut then taxes a quarter of the benefits or of that excess.
+      if(ssb.ne.c(79)) then
+         part=.25d0*min(gross,over)
+         ctlines=ctlines+part+lineup(part)-(c(79)-ssb)
+      endif
+      if(pension.ne.d(20)+d(72)) ctlines=ctlines+lineup(e(20))
+     &   +lineup(e(72))-lineup(pension)
+      end
+
+c What Schedule SE's whole dollars add to half of the tax in setax.
+c Line 4a rounds net earnings, lines 10 and 11 each tax, line 13 half
+c of their sum. At the wage base line 9 is the base less wages.
+      double precision function seline(law,setax,wage,p1,p2,
+     &   p3)
+      implicit double precision(a-h,o-z)
+      double precision lineup
+      up(x)=x+lineup(x)
+      seline=0d0
+      gross=.9235d0*max(0d0,p1+p2+p3)
+      base=.9235d0*max(0d0,up(p1)+up(p2)+up(p3))
+      earn=up(base)
+c Line 4c: under $400 there is no tax, and that is after rounding.
+c setax applied it to the cents. Wages take up the base first.
+      if(abs(gross-400d0).le.2d0) then
+         half=0d0
+         room=min(earn,max(0d0,ssmax(law)-up(wage)))
+         if(earn.ge.400d0)
+     &      half=up(.5d0*(up(.124d0*room)+up(.029d0*earn)))
+         seline=half-.5d0*setax
+         return
+      endif
+      if(setax.le.0d0) return
+c Close to the wage base only the rounded lines tell if it binds.
+      oasdi=setax-.029d0*gross
+      room=max(0d0,ssmax(law)-up(wage))
+      if(abs(gross-max(0d0,ssmax(law)-wage)).le.2d0) then
+         oasdi=.124d0*min(earn,room)
+      elseif(oasdi.lt..124d0*gross-1d-6) then
+         oasdi=oasdi-.124d0*lineup(max(0d0,wage))
+      else
+         oasdi=.124d0*earn
+      endif
+      half=.5d0*(up(oasdi)+up(.029d0*earn))
+      seline=up(half)-.5d0*setax
+c Other rates, or an item that option 49 leaves out.
+      if(abs(seline).gt.2d0) then
+         half=.5d0*up(setax)
+         seline=up(half)-.5d0*setax
+      endif
+      end
+
+c What rounding to whole dollars adds. Half dollars round up in
+c size, and the spacing allows for roundoff.
+      double precision function lineup(x)
+      double precision x
+      lineup=anint(x+sign(8d0*spacing(x),x))-x
+      end
+
+c The row of Table E for this Connecticut AGI. Limits are inclusive.
+      integer function ictrow(table,m,agi)
+      double precision table(3,28),agi
+      do ictrow=1,27
+         if(agi.le.table(m,ictrow)) return
+      enddo
+      end
+
       subroutine cttax24(d,c,statax,law)
 c sources:
 c https://taxsim.nber.org/historical_state_tax_forms/CT/2024/2024-R-0130.pdf
@@ -131,6 +321,10 @@ c https://www.ssa.gov/policy/docs/statcomps/supplement/2022/2a29-2a32.html
       common/comexe/isexe,agevars,depvars,ispuf
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
+      common/mtrstep/fdiff,mtr
+      logical later,full,full0,unsure,unsur0
+      logical capped,cap0
+      save full0,unsur0,ii0,offset,cap0
       logical isexe,agevars,depvars,ispuf
       double precision mill
 
@@ -323,14 +517,77 @@ c Personal Exemption Phaseout starts at twice max exemption
          excpe=agi-spo-.02
       endif
       row=max(0d0,excpe/1000d0)
+      forms=ctlines(d,c,ff,pended,law,mill,fedadd,fedlow,other,
+     &   fedoth,adjust,capped)
+c Where line 1 in whole dollars reaches the limit for pensions or for
+c benefits, the form takes off less than the smooth line above does.
+c The tax is too low already then, so the half step below stays.
+      fedln=c(2)-mill+fedadd+.01d0
+      extra=0d0
+      if(fedln.ge.thresa(mst2)) extra=pended-min(pended,
+     &   tablk(pentab(1,1,mst2),10,fedln,d)*(d(20)+d(72)))
+      if(d(91).gt.0d0.and.fedln.ge.thres) extra=extra+ff-min(ff,
+     &   c(79)-.25d0*min(d(91),c(2)-c(79)+.5d0*d(91)-c(203)))
+c Table A keeps the full exemption through its last whole dollar. The
+c form rounds the lines one by one. With it, read Table E at the
+c form's line 5 as well. If only otherprop decides either one, the
+c smooth line and the cents stay, and the marginal run follows the
+c first run. A state year projected from another year's dollars
+c keeps the smooth line too.
+      line5=mst5
+      if(mst1.eq.3) line5=1
+      agiln=ptcagi+forms-.01d0
+      top=spo-agiln
+      ii=ictrow(ptca,line5,agiln)
+      unsure=(top.ge.0d0.neqv.top.ge.other).or.
+     &   ii.ne.ictrow(ptca,line5,agiln+other)
+c otherprop can also decide whether the pension comes off in full.
+      if(d(20)+d(72)+d(91).gt.0d0) unsure=unsure.or.
+     &   (fedln.ge.thresa(mst2).neqv.fedln+fedoth.ge.thresa(mst2))
+      if(d(91).gt.0d0) unsure=unsure.or.
+     &   (fedln.ge.thres.neqv.fedln+fedoth.ge.thres)
+c So can the cents of taxable benefits, where the form in whole
+c dollars is still below the limit.
+      fedln0=c(2)-mill+fedlow+.01d0
+      if(d(91).gt.0d0) unsure=unsure.or.
+     &   (fedln.ge.thresa(mst2).neqv.fedln0.ge.thresa(mst2)).or.
+     &   (fedln.ge.thres.neqv.fedln0.ge.thres)
+      later=int(d(101))+int(extnd(79)).gt.law
+      full=top.ge.0d0.and.extra.lt..005d0.and.
+     &   .not.unsure.and..not.later
+      if(fdiff.eq.0d0) then
+         full0=full
+         unsur0=unsure
+         ii0=ii
+      elseif(unsure.or.unsur0) then
+         full=full0
+         ii=ii0
+      endif
       if(int(extnd(88)).eq.1.or.mst1.eq.3) then
          row=ceil(row) 
+      elseif(full) then
+c The half step below belongs to the phase-out only.
+         row=0d0
       else
          row=row+.5d0
       endif
       exemp=max(0d0,xmp(mst1)-row*1000d0)
 c Taxable Income
+c When the corrected lines put income above the full exemption,
+c apply the first printed reduction until the smooth reduction
+c catches up. Use the same whole dollars for taxable income.
       taxinc=agi-exemp
+c Keep the same cap test and offset for the marginal calculation.
+c agim already excludes any fully deductible pension.
+      if(fdiff.eq.0d0) then
+         offset=anint(agim+forms)-agi
+         cap0=capped
+      endif
+      if(int(extnd(88)).ne.1.and.(cap0.or.adjust.gt.1d-7).and.
+     &   top.lt.0d0.and.row.lt.1d0.and..not.unsure) then
+         exemp=xmp(mst1)-1000d0
+         taxinc=agi+offset-exemp
+      endif
       
 c Tax Before Credits
       if(mj.eq.4) then
@@ -387,14 +644,14 @@ c Tax before Credits
       taxbc=regtax+recap
 
 c Personal Tax Credit Use (1-pofrac) times taxbc
-      do i=1,28
-         ii=i
-         if(mst1.eq.3) then
+      if(mst1.eq.3) then
+         do i=1,28
+            ii=i
             if(ptcagi.le.ptcsep(i)) exit
-         else
-            if(ptcagi.le.ptca(mst5,i)) exit
-         endif
-      enddo
+         enddo
+      elseif(int(extnd(88)).eq.1.or..not.full) then
+         ii=ictrow(ptca,mst5,ptcagi)
+      endif
       ptc=taxbc*ptcb(ii)
 
 c CT-1040 line 9 follows the personal credit in line 6.

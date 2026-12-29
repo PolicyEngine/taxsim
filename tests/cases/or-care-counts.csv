@@ -1,0 +1,5 @@
+taxsimid,year,state,mstat,page,sage,depx,dep6,dep13,dep17,dep18,pwages,ssemp,childcare,idtl
+# Only counts of children, no ages. The credit then doesn't take half of the self-employment tax off the earnings, because the counts
+# don't show the youngest children, for whom Oregon pays more. 1: one child of 6 to 12: 11000 x 30%. 2: one child under 6: 11000 x 33%.
+1,2024,38,2,35,36,1,0,1,1,1,48000,11000,12000,2
+2,2024,38,2,35,36,1,1,1,1,1,48000,11000,12000,2

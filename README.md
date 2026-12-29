@@ -27,6 +27,18 @@ pull requests and automated tests.
 2026120313 (downloaded 2026-12-03). Dan replaces that file on every test compile,
 so a later download can contain unfinished work or debug output.
 
+## Past versions
+
+Past TAXSIM source is on four branches, one commit for each file date, so
+`git log` and `git diff` show what changed. The notice above covers them too.
+
+| Branch | Contents |
+|---|---|
+| [`history/taxsimtest`](https://github.com/PolicyEngine/taxsim/tree/history/taxsimtest) | 61 complete programs, January 2023 to December 2026, from the same first commit as `main` |
+| [`history/ftp`](https://github.com/PolicyEngine/taxsim/tree/history/ftp) | 160 complete programs from NBER's ftp server, June 2009 to September 2021; the tax code doesn't change after January 2019 |
+| [`history/parts`](https://github.com/PolicyEngine/taxsim/tree/history/parts) | Federal, state, web calculator and sales tax files, June 1999 to February 2026 |
+| [`history/web`](https://github.com/PolicyEngine/taxsim/tree/history/web) | The same kinds of files from NBER's web server, January 2009 to February 2026 |
+
 ## Layout
 
 | Path | Contents |
@@ -107,6 +119,11 @@ By default (option 27 = 0), it estimates the refund from 2022 liability
 on the 2022 return. Use option 27 = 1 to calculate and report the refund
 on the 2021 return, or 2 to omit it. Option 30 selects mode 1.
 
+From 1999 Massachusetts taxes interest from its own banks with wages and
+other interest with dividends. The input doesn't say which it is. TAXSIM
+taxes `intrec` as interest from a Massachusetts bank. The charitable
+deduction that began in 2023 doesn't reduce it.
+
 For Idaho's [two 2022 rebates](https://legislature.idaho.gov/statutesrules/idstat/Title63/T63CH30/SECT63-3024B/),
 TAXSIM uses income tax before credits on the supplied return as an estimate
 of 2020 Form 40 line 20. The CSV has no prior-year tax field. Changes to
@@ -133,7 +150,7 @@ cash gifts and the 2020–21 qualified contribution election. Use
 applies a [30% AGI limit](https://www.law.cornell.edu/cfr/text/26/1.170A-8#d)
 starting in 1970. In 1970–86, cash gifts count first toward the 50%
 overall limit. [Massachusetts in 2001](https://malegislature.gov/Laws/SessionLaws/Acts/2001/Chapter136)
-uses federally allowable gifts even when the federal return takes the
+and from 2023 uses federally allowable gifts even when the federal return takes the
 standard deduction.
 
 Enter nonnegative amounts for the current year. TAXSIM does not track
@@ -225,10 +242,24 @@ count maintenance received. For 2021–25 Michigan credits, TAXSIM treats
 positive `nonprop` as taxable alimony and leaves negative values out.
 [MI-1040CR, pp. 27 and 32](https://www.michigan.gov/taxes/-/media/Project/Websites/taxes/Forms/IIT/TY2021/MI1040CR-Instructions.pdf?hash=EDEF68E62473B152C7ED3198F9D026EE&rev=6b79251ae121408d957e78b5a43086a8#page=7)
 includes taxable alimony on line 20 and allows specified adjustments on
-line 30. The 1981–82 [Montana elderly credit](src/27mt.for) does the same,
-because its household income counts alimony "without regard to loss" (Laws of
-Montana 1981, ch. 584, sec. 1). The input cannot distinguish state tax refunds from alimony or
-deductible IRA contributions from excluded net operating losses.
+line 30. The [Montana elderly credit](src/27mt.for) does the same from 1981,
+because its household income counts alimony "without regard to loss" (now
+[MCA 15-30-2337(9)](https://mca.legmt.gov/bills/mca/TITLE_0150/CHAPTER_0300/part_0230/section_0370/0150-0300-0230-0370.html)). From 1989, Georgia's
+[retirement income exclusion](https://dor.georgia.gov/document/document/2023-it-511-individual-income-tax-booklet/download#page=39)
+counts positive `nonprop` too, since its worksheet has lines for alimony and
+other income. The input doesn't say which spouse owns it, so a joint return
+counts it only if the exclusion is the same whichever spouse owns the pensions,
+investments, other income and losses. From 2011, a return with `scorp`
+doesn't count it either. Georgia limits `scorp` there as earned income if
+the filer or spouse takes a material part in the business. TAXSIM applies only
+the limit of the whole exclusion to it, and leaving out `nonprop` can offset
+part of that. The input cannot distinguish state tax refunds from alimony or deductible IRA
+contributions from excluded net operating losses.
+
+`gssi` holds a couple's Social Security in one amount. For Montana couples who
+file in two columns, TAXSIM assumes that it belongs to the only spouse of 65 or
+older, or to the only spouse of 62 or older if both ages are given, and to each
+spouse by half otherwise. An age of 40 counts as not given.
 
 For the [federal dependent standard deduction](doc/child-eitc-dep-229-189.md)
 from 1987, TAXSIM treats positive `nonprop` as taxable nonwage fellowship

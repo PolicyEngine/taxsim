@@ -1,0 +1,15 @@
+taxsimid,year,state,mstat,page,sage,pwages,mortgage,charcash,charprop,idtl
+# 1: the example of Announcement 2013-22: 40000 of interest counts up to 25000, with 30000 of gifts 55000. 150000 - 55000 - 1144 = 93856.
+1,2014,12,1,50,0,150000,40000,30000,0,2
+# 2: 15000 + 30000 are below 25000 + 30000, so all 45000 count: 150000 - 45000 - 1144 = 103856. 3: 2012, before the change: 25000.
+2,2014,12,1,50,0,150000,15000,30000,0,2
+3,2012,12,1,50,0,150000,15000,30000,0,2
+# 4: joint: 60000 of interest counts up to 50000, plus 20000. The section 68 limit is 80000 - 3% x (250000 - 166800) = 77504, more than 70000.
+4,2013,12,2,50,50,250000,60000,20000,0,2
+# 5: the section 68 limit is the lower one: 70000 - 3% x (900000 - 166800) = 48004. 6: 2016, no cap: 70000 less 3% of the excess over 166800.
+5,2015,12,2,50,50,900000,45000,25000,0,2
+6,2016,12,1,50,0,150000,40000,30000,0,2
+# 7-8: federal income a dollar below the cap's limit of 100000 and exactly there. 9: gifts of property, 30% of income: 45000 plus 25000.
+7,2013,12,1,50,0,99999,40000,20000,0,2
+8,2013,12,1,50,0,100000,40000,20000,0,2
+9,2014,12,1,50,0,150000,40000,0,60000,2

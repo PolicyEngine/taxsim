@@ -128,7 +128,10 @@ c divexc restores gross dividends including the CSV marker.
 c Generally, retirement income, pensions, annuities are not subject to MS Income
 c if recipient has met the retirement plan requirements.                        
 c Early distributions are not considered retirement income and may be subject to
-      retiry = d(20) + d(72)   
+c The federal calculation restores the omitted input on return.
+      retiry=d(20)+d(72)
+      if(int(saved49).eq.20) retiry=d(72)
+      if(int(saved49).eq.72) retiry=d(20)
       if(law.le.1989) then                                                      
         agi=agi-min(retiry,5000.*d(7))                                       
       else if(law.ge.1990.and.law.le.1993) then                                 
@@ -148,10 +151,10 @@ c SS benefits and pensions are not taxable in MS
       endif                                                                     
 c Form 80-105 has no adjustment for federal line 10b gifts.
       agi=agi+c(235)
-c 2020 CARES Act                                                                
-      if(law.eq.2020) then                                                      
-         agi = agi + d(82) - c(78)                                      
-      endif                  
+c Count full unemployment from 2007, even with a different
+c federal year. Option 49 can omit the whole payment.
+      if(law.ge.2007.and.int(saved49).ne.82)
+     &   agi=agi+(d(82)-c(78))
 c Compare gifts and the limit in cents before computing deductions.
       if(law.le.1978.and.fix) then
         cap=wcent(.2d0*max(0d0,agi+change),d)
@@ -288,7 +291,7 @@ c Give splitagi only the retirement amounts left in state AGI.
          if(law.le.1989) d(20)=max(0d0,retiry-5d3*d(7))
          if(in(law,1990,1993)) d(20)=max(0d0,retiry-6d3*d(7))
          if(adjust) then
-            if(law.ne.2020.and.d82.gt.0d0) then
+            if(law.lt.2007.and.d82.gt.0d0) then
                d(82)=c(78)
                d(180)=d180*c(78)/d82
             endif
@@ -420,7 +423,10 @@ c Schedule of Tax Computation in form 80-100
 
 c AGI                                                                           
 c Form 80-105 takes the full current loss (Notice 80-19-001).
-      agi=c(2)-c(226)+divexc(d,c,law)-d(22)-d(20)-d(72)-c(79)
+      agi=c(2)-c(226)+divexc(d,c,law)-d(22)
+      if(int(saved49).ne.20) agi=agi-d(20)
+      if(int(saved49).ne.72) agi=agi-d(72)
+      agi=agi-c(79)
       iyr=int(d(101))
 c In 1981 federal AGI left out interest and dividends together.
       if(iyr.eq.1981.and.int(saved49).eq.0)
@@ -446,14 +452,8 @@ c Option 79 can pair a 2011-12 federal return with the 50% limit.
 c Like pensions, excluded Social Security belongs in neither column.
       c79=c(79)
       c(79)=0d0
-c A 1981 federal return taxes only part of unemployment pay.
-      d82=d(82)
-      d180=d(180)
-      if(int(d(101)).eq.1981.and.int(saved49).eq.0.and.
-     &   d82.gt.0d0) then
-         d(82)=c(78)
-         d(180)=d180*c(78)/d82
-      endif
+c Keep full unemployment in each recipient's column.
+      if(int(saved49).ne.82) agi=agi+(d(82)-c(78))
 c Form 80-105 deducts half in each column even when option 79
 c pairs this state return with a federal year before 1990.
       if(iyr.lt.1990.and..not.uiopen(d)) then
@@ -464,8 +464,6 @@ c pairs this state return with a federal year before 1990.
       c(79)=c79
       d(20)=d20
       d(72)=d72
-      d(82)=d82
-      d(180)=d180
 
 c Generally, retirement income, pensions, annuities are not subject to MS Income
 c if recipient has met the retirement plan requirements.                        

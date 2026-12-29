@@ -1,0 +1,1 @@
+Mississippi no longer understates income by deducting pensions omitted with option 49 a second time (1977–2025) or leaving out federally excluded unemployment pay (2007–2025), including when option 79 changes the state year.

@@ -1,0 +1,1 @@
+Wisconsin from 2023 and Rhode Island from 2021: business and rental losses could inflate property tax credits by reducing household income. Wisconsin also deducts half the self-employment tax and counts maintenance, which can raise and lower the homestead credit respectively.

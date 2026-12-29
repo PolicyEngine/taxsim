@@ -1,1 +1,1 @@
-Federal, 1983–86: Counting capital losses beyond the Schedule D deduction understated alternative minimum taxable income and could lower tax.
+Federal minimum tax 1983 to 1986: the part of a capital loss above the yearly limit is no longer deducted a second time. For people who owe the minimum tax and have a large loss the tax was too low.

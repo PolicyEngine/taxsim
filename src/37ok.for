@@ -680,7 +680,8 @@ c dollars against cancellation, including in the balance.
       hhy=sum(anint(lines+sign(1d-7,lines)))/flate
       end
 
-      subroutine oktax(d,c,statax,law)
+      subroutine oktax(inputs,c,statax,law)
+      double precision inputs(255)
       implicit double precision(a-h,o-z)
       double precision d(255),c(255),lines(10),mill
       logical isexe,agevars,depvars,ispuf
@@ -688,7 +689,10 @@ c dollars against cancellation, including in the balance.
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
 c Form 538-H counts only positive rental and business income.
-c Like hy, use the inputs before option 49 omissions.
+c Omit a pension locally before either year computes its exclusion.
+      d=inputs
+      i49=int(extnd(49))
+      if(i49.eq.20.or.i49.eq.72) d(i49)=0d0
 c hhincome floors the business total, so restore only losses
 c that offset profits within that group. One spouse's
 c self-employment loss can't offset the other's profit.

@@ -16,3 +16,6 @@ taxsimid,year,state,mstat,page,pwages,psemp,nonprop,otherprop,proptax,idtl,opt1,
 # Rounded once this is 34999, so the full 1150 stays.
 9,2022,27,1,70,34051.56,1020,0,0,3000,2,88,1
 10,2024,27,1,70,34051.56,1020,0,0,3000,2,88,1
+# 11-12: neither loss offsets wages. 35000 gives .40*1150 = 460.
+11,2022,27,6,70,35000,-500,0,-2000,3000,2,88,1
+12,2024,27,6,70,35000,-500,0,-2000,3000,2,88,1

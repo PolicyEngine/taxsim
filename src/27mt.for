@@ -275,36 +275,37 @@ c on Form 1040 line 10b. mttax24 does the same from 2024.
       if(iyr.eq.2020) hyadj=hyadj+c(235)
 c Option 49 can remove the item behind the deduction of 1982-86 or
 c 2020 but not the item itself, and negative nonprop can be a
-c deduction or a loss. Keep the older base in these cases.
+c deduction or a loss. Use only the known SE adjustment here.
       keephy=iomit.gt.0.and.((iyr.ge.1982.and.iyr.le.1986)
      &   .or.iyr.eq.2020)
 c The income of the whole household counts, but a separate return
-c doesn't show the other spouse's. Use the older base here too.
+c doesn't show the other spouse's. Count the known gross items.
       if(raw(2).eq.3d0.or.raw(2).eq.6d0) keephy=.true.
+      if(law.ge.1983.and.xnonpr(raw).lt.0d0) keephy=.true.
       if(keephy) hyadj=0d0
-      if(xnonpr(raw).lt.0d0) keephy=.true.
+c Schedule SE line 13 replaces half the tax in 2011 and 2012.
+      if(keephy.and.law.ge.1983.and.iyr.ge.1990) then
+         hyadj=.5d0*cin(175)
+         if(iyr.eq.2011.or.iyr.eq.2012) hyadj=cin(214)
+      endif
 c The deduction has parts of a cent, and TAXSIM adds $.001 to
 c dividends. Leave that out and take the income in whole cents. The
 c marginal pass adds to it what the base run rounded.
       hynew=hhmont(raw,law)-hyadj
 c 2021 Form 2EC, line 7: include the Economic Impact Payment.
-c Use the federal return's payment on both household income paths.
+c Include it before rounding household income.
       isold=d(9).gt.0.or.max(d(205),d(206)).ge.62
       paid21=isold.and.iyr.eq.2021.and.law.eq.2021.and.c(186).gt.0
-      if(paid21) then
-         hynew=hynew+c(186)
-         if(keephy) hy=hy+c(186)
-      endif
+      if(paid21) hynew=hynew+c(186)
       if(.not.ispuf) hynew=hynew-.001d0/stflate(raw)
       if(fdiff.eq.0d0) hyup=wcent(hynew,raw)-hynew
 c Bands and limits go by the cents of the pass itself, and with
 c option 88 by whole dollars directly from unrounded income.
       hycent=wcent(hynew,raw)
-      if(law.ge.1983.and..not.keephy) hy=hynew+hyup
+      if(law.ge.1983) hy=hynew+hyup
 c The dividend can change both income and deductible federal
 c tax. Use the same clean return for both spouses and credits.
       if(law.ge.2015) then
-         if(keephy) hy=hy-armill(raw)
          if(agimill(int(raw(101))).gt.0d0) call mtfed(raw,c)
       endif
       mst = int(d(2))                                                        
@@ -860,23 +861,10 @@ c Option 88 picks the band by whole dollars, as from 1983.
 c Form 2EC has no cents, so option 88 rounds household income to
 c choose a band. The credit itself keeps the cents.
 c Only the smooth table uses the historical interpolation knots.
-c The filer's Schedule SE deduction is known even on a separate
-c return. In 2011-12 use line 13 instead of half the tax.
-c The older base omits alimony and nets rent against wages.
-           if(keephy) hy=hy+max(0d0,raw(21))-min(0d0,raw(79))
-           if(keephy.and.iyr.ge.1990) then
-              seded=.5d0*cin(175)
-              if(iyr.eq.2011.or.iyr.eq.2012) seded=cin(214)
-              hy=hy-seded
-              if(law.lt.2015.and.seded.gt.0d0.and..not.ispuf)
-     &           hy=hy-.001d0/stflate(raw)
-           endif
-           if(keephy) hycent=wcent(hy,d)
            hyform=hycent
            if(int(extnd(88)).gt.0) then
 c Round once, before rounding the deduction to cents.
               hyform=wdollar(hynew,d)
-              if(keephy) hyform=wdollar(hy,d)
            endif
 c Half of retirement benefits, if more, comes off from 1989 (HB 280
 c of 1989) through 1996. HB 591 of 1997 made it a flat $6,300.
@@ -1184,7 +1172,6 @@ c Show half cents up without rounding the inputs to the schedule.
 c Property/Rent Credit (Schedule 2EC)
 c In projected years statax already converted income and rent
 c to 2025 dollars, like the limits and d51.
-      hy=d(159)
 c As before 2024, take off the adjustments that federal AGI is after
 c (MCA 15-30-2337(9)). The schedule has no line for them.
       iyr=int(d(101))
@@ -1192,15 +1179,12 @@ c (MCA 15-30-2337(9)). The schedule has no line for them.
       if(iyr.eq.2020) hyadj=hyadj+c(235)
 c A separate return doesn't show the other spouse's income, which
 c counts too. Still take off the known Schedule SE deduction.
-      if(xnonpr(d).ge.0d0.and.d(2).ne.3d0.and.d(2).ne.6d0) then
-         hy=hhmont(d,law)-hyadj
-      else
-         hy=hy+max(0d0,d(21))-min(0d0,d(79))
-         seded=0d0
-         if(iyr.ge.1990) seded=.5d0*c(175)
-         if(iyr.eq.2011.or.iyr.eq.2012) seded=c(214)
-         hy=hy-seded
+      if(xnonpr(d).lt.0d0.or.d(2).eq.3d0.or.d(2).eq.6d0) then
+         hyadj=0d0
+         if(iyr.ge.1990) hyadj=.5d0*c(175)
+         if(iyr.eq.2011.or.iyr.eq.2012) hyadj=c(214)
       endif
+      hy=hhmont(d,law)-hyadj
       rent=d(160)
       isold=d(205).ge.62.or.d(206).ge.62.or.d(9).gt.0
 c Leave out TAXSIM's $.001 dividend. Option 49 takes dividends out

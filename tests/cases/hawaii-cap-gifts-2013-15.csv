@@ -1,7 +1,7 @@
 taxsimid,year,state,mstat,page,sage,pwages,mortgage,charcash,charprop,idtl
-# 1: the example of Announcement 2013-22: 40000 of interest counts up to 25000, with 30000 of gifts 55000. 150000 - 55000 - 1144 = 93856.
+# 1: the example of Announcement 2013-22: 40000 of interest counts up to 25000, with 30000 of gifts 55000. 150000 - 55000 - 869.10 = 94130.90.
 1,2014,12,1,50,0,150000,40000,30000,0,2
-# 2: 15000 + 30000 are below 25000 + 30000, so all 45000 count: 150000 - 45000 - 1144 = 103856. 3: 2012, before the change: 25000.
+# 2: 15000 + 30000 are below 25000 + 30000, so all 45000 count: 150000 - 45000 - 869.10 = 104130.90. 3: 2012, before the change: 25000.
 2,2014,12,1,50,0,150000,15000,30000,0,2
 3,2012,12,1,50,0,150000,15000,30000,0,2
 # 4: joint: 60000 of interest counts up to 50000, plus 20000. The section 68 limit is 80000 - 3% x (250000 - 166800) = 77504, more than 70000.

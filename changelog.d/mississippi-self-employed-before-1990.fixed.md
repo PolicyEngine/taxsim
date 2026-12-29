@@ -1,0 +1,1 @@
+Mississippi generally lowers tax for self-employed itemizers under 1979–91 law with federal years before 1990 by removing an extra half of self-employment tax from income. From 1979, excluding untaxed pensions, benefits and unemployment from the couple’s split can raise tax. Exceptions remain for option 49, some cross-year 1981 interest and two-earner returns.

@@ -1,0 +1,1 @@
+Wisconsin from 2023: pay at least $10 on positive homestead claims, use the printed tables with options 30 and 88, and count either spouse's earnings without omitted income or alimony. From 2025, compare the full credit with the age-67 subtraction and stop reporting credits when the subtraction wins.

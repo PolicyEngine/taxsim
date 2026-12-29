@@ -473,23 +473,40 @@ c Include maintenance and taxable adjustments as in 2022.
       hd(70)=hd(70)+hd(18)
       hy=hhincome(hd)-eicdiv()/stflate(d)+max(0d0,hd(21))
      &   +hd(24)+sum(hd(72:78))-hd(26)-hd(27)-hd(30)-hd(62)-hse
-      if(extnd(88).gt.0d0) hy=wihdollar(hy,
-     &   64d0*epsilon(1d0)*(abs(hy)+abs(hse)))
-      is62=(d(205).ge.62d0).or.(d(206).ge.62d0)
-      iselig=wihage(d).and.(is62.or.c(37).gt.0d0)
+c Question 1d. hhprofits omits option 49 amounts and keeps
+c each profit separately. Neither maintenance nor stockholder
+c income is pay for work.
+      is62=d(205).ge.62d0.or.(d(2).eq.2d0.and.d(206).ge.62d0)
+      earned=max(hd(85),hd(86),hd(17),hd(211),hd(212),
+     &           hd(214),hd(215))
+      iselig=wihage(d).and.(is62.or.earned.gt.0d0)
+      hcrd=0d0
       if(iselig) then
-         propmax=1460 
-c Schedule H line 13 uses net tax on the homestead.
-         ptax=min(propmax,d51+.2*d(160))
-         pos=(aif/aif22(2025))*8060
-         pos=8060
-         tablea=.08785*max(0d0,(hy-500*d(8)-pos))
-         hcrd=max(0d0,.8*(ptax-tablea))
-      else
-         hcrd=0d0
+         propmax=1460d0
+         pos=8060d0
+         errfac=64d0*epsilon(1d0)
+         htol=errfac*(abs(hy)+abs(hse))
+         if(extnd(88).gt.0d0) then
+            hy=wihdollar(hy,htol)
+            hcrd=wihtable(law,hy-500*d(8),0d0,d51,d(160),
+     &                    pos,.08785d0,propmax,errfac)
+         else
+c Schedule H lines 12-19. Keep the smooth amount through
+c the minimum and allow for roundoff at zero (71.54(3)).
+            hymod=hy-500*d(8)
+            ptax=min(propmax,d51+.2d0*d(160))
+            tablea=.08785d0*max(0d0,hymod-pos)
+            tableb=ptax-tablea
+            btol=errfac*abs(ptax)
+            if(tablea.gt.0d0) btol=btol+.08785d0*htol
+            if(anint(hymod*100).lt.2468000.and.tableb.gt.btol)
+     &         hcrd=max(10d0,.8d0*tableb)
+         endif
       endif
       gcred=hcrd
       if(law.ge.2025.and.spec67) then
+c Schedule SB line 16 bars the credits from the first pass.
+         credit=0d0
          statax=taxbc
       else
          credref=earncr+hcrd

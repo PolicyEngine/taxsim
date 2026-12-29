@@ -352,11 +352,13 @@ c in both the regular and minimum tax calculations.
          charni=0d0
       else
          if(lawyr.ge.1982) then
-c Retain full gifts for the D.C., Kentucky and Virginia trials,
-c Hawaii through 2017 and Arkansas 1987-97. Arkansas replaces
+c Retain full gifts for D.C., Kentucky, Virginia, Montana through
+c 1986, Hawaii through 2017 and Arkansas 1987-97. Arkansas replaces
 c the same full gift even if itemization is canceled below.
             istate=int(abs(d(6)))
             if(istate.ne.18.and.istate.ne.47.and.
+     &         (istate.ne.27.or..not.in(lawyr+int(extnd(79)),1977,
+     &                            1986)).and.
      &         (istate.ne.4.or..not.in(lawyr+int(extnd(79)),1987,
      &                            1997)).and.
      &         (istate.ne.12.or.lawyr+int(extnd(79)).ge.2018).and.

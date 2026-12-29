@@ -244,7 +244,11 @@ c IT-540 lines 6A-6B count the filer even when claimed elsewhere.
          if(mst.eq.5) units=2d0
          exemp=xmpt(law)*units
          if(mst.eq.4) exemp=2*xmpt(law)
-         exemp=exemp+xmpd(law)*(d(8)+d(9))
+c IT-540 line 6C uses federal dependents. Keep the age allowance.
+         ndep=int(d(8))
+         if(d(105).gt.0d0.and.int(d(101)).ge.2005.and.
+     &      int(extnd(49)).ne.105) ndep=0
+         exemp=exemp+xmpd(law)*(ndep+d(9))
          bottom=exemp
          taxbc=0d0
          do i=1,3

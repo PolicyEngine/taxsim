@@ -1,1 +1,1 @@
-Iowa now figures the 1977–1986 standard deduction after deducting federal income tax, keeping the prior treatment of heads of household and surviving spouses in 1977–1978. In 1977–1978 the limit is $500 per married filer on separate returns or separate schedules.
+Iowa 1977 to 1986: the standard deduction is now a percentage of income after federal income tax, for each spouse separately when a couple uses two schedules, so tax rises for people below the limit. In 1977 and 1978 the limit for a married person who files separately is $500, not $1,000.

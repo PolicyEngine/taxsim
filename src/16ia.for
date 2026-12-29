@@ -346,8 +346,10 @@ c be told from it.
 c IA 1040 line 32 (2021-22): divide QBI by business ownership.
 c As in splitagi, keep SE income and its tax with the earner.
 c Split S corporation income equally. Option 86 leaves it out
-c of federal QBI. Remove the net professional income phased
-c out under section 199A(d)(3). A net loss earns no share.
+c of federal QBI. Slots 198 and 199 adjust for Form 461 before
+c the section 199A(d)(3) phaseout. Only positive adjusted QBI
+c earns a share. If rounding leaves a deduction but no positive
+c weight, keep the existing residual in the second column.
          ptdedh=0d0
          if(ptded.gt.0d0) then
             shared=0d0

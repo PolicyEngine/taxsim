@@ -514,7 +514,7 @@ c extnd(86) : use d(142) instead of schede
       untax = d(82)                                                          
 
       call form461(d,lawyr,schede,extnd(86).gt.0d0,d17,busdis,
-     &             eblnii,ptbus,ptsst)
+     &             eblnii,ptbus,ptsst,eblshare)
       busraw = d17+schede
 c Add the allowed Form 461 loss before combining with other
 c income. A disallowed loss can otherwise absorb fractional

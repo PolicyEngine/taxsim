@@ -393,7 +393,8 @@ c In federal 1981 c(4) also holds the interest that d(159) counts.
      &    divtax=c(4)-d(14)
         if(law.eq.1981)
      &    divtax=max(0d0,d(12)-.001d0-100d0*max(1d0,d(7)))
-        hy=d(159)-d(12)+divtax+max(0d0,d(21))+min(0d0,c(6))
+c Negative nonprop reduces Maine AGI (alimony paid or IRA).
+        hy=d(159)-d(12)+divtax+d(21)+min(0d0,c(6))
      &     -c(32)+min(0d0,sum(d(211:215)))
         hy=wcent(max(0d0,hy),d)
         if(law.eq.1977) then

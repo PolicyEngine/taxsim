@@ -721,12 +721,13 @@ c nlaw restores the input that option 49 omitted federally.
       later=int(d(101))+int(extnd(79)).gt.last
 c Without a sui column splitagi halves taxed unemployment pay, and
 c whether it is the primary's is open (#518), as it is for the
-c household's ui above pui plus sui. Those couples keep the
-c columns as they were, and after 2025 the open low income table.
+c household's ui above pui plus sui. For 2022-25 that uncertainty
+c affects only the pay itself. Keep the older columns and low
+c income table treatment for projections beyond 2025.
 c The CSV's own amount leaves out the cent that mtr=82 adds.
       unemp=d(82)
       if(isexe.and.int(extnd(49)).ne.82) unemp=max(x(21),x(35)+x(36))
-      halves=mst.eq.2.and.law.ge.2022.and.unemp.gt.0d0.and.
+      halves=later.and.mst.eq.2.and.unemp.gt.0d0.and.
      &   (.not.uisplit.or.x(21).gt.x(35)+x(36)+.005d0)
 c No printed tax here, and none left from the call before.
       if(lone.gt.0.and.halves) then

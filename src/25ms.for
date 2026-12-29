@@ -279,12 +279,15 @@ c add-back offsets another adjustment.
          d72=d(72)
          d82=d(82)
          d180=d(180)
+c Form 80-100 keeps each spouse's income in that spouse's column.
+c Give splitagi only the retirement amounts left in state AGI.
+         c79=c(79)
+         if(law.ge.1984) c(79)=0d0
+         d(20)=0d0
+         d(72)=0d0
+         if(law.le.1989) d(20)=max(0d0,retiry-5d3*d(7))
+         if(in(law,1990,1993)) d(20)=max(0d0,retiry-6d3*d(7))
          if(adjust) then
-c Share out only the pension and unemployment pay in agi.
-            d(20)=0d0
-            d(72)=0d0
-            if(law.le.1989) d(20)=max(0d0,retiry-5d3*d(7))
-            if(in(law,1990,1993)) d(20)=max(0d0,retiry-6d3*d(7))
             if(law.ne.2020.and.d82.gt.0d0.and.i49.ne.82.and.
      &         i49.ne.180) then
                d(82)=c(78)
@@ -292,6 +295,7 @@ c Share out only the pension and unemployment pay in agi.
             endif
          endif
          call splitagi(agi,-seh,-ses,d,c,agih,agiw)
+         c(79)=c79
          d(20)=d20
          d(72)=d72
          d(82)=d82
@@ -442,6 +446,9 @@ c Option 79 can pair a 2011-12 federal return with the 50% limit.
       d72=d(72)
       d(20)=0
       d(72)=0
+c Like pensions, excluded Social Security belongs in neither column.
+      c79=c(79)
+      c(79)=0d0
 c A 1981 federal return taxes only part of unemployment pay.
       d82=d(82)
       d180=d(180)
@@ -457,6 +464,7 @@ c pairs this state return with a federal year before 1990.
       else
          call splitagi(agi,0d0,0d0,d,c,agih,agiw)
       endif
+      c(79)=c79
       d(20)=d20
       d(72)=d72
       d(82)=d82

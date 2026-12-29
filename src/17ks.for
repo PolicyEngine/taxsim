@@ -226,7 +226,11 @@ c Itemized Deductions
 c if you did not itemize your deductions on your federal return,                
 c you must take the stded on your Kansas return(through 2020)                   
       xitded = 0.                                                               
-      ag = max(0.0d0,agi)                                                       
+      ag = max(0.0d0,agi)
+c State income tax comes out only if the federal deduction holds
+c it: not after option 49 omits it, nor beside the sales tax.
+      sttax=d(50)
+      if(i49.eq.50.or.c(208).gt.0d0) sttax=0d0
       if(c(26).gt.0.and.law.le.2020) then                                  
         if(law.le.1987) then                                                    
           edm=max(0.0d0,d(49)+d(48)+d(47)-50.)                         
@@ -237,20 +241,20 @@ c 1987_H_Min_TAX_0128.pdf#page=32
           soc=wagefica(d,law)
           soc=twn(soc,0d0,socmax(law)*txp)
           addtx=twn(c(175)+d(44),0d0,selfmx(law)*txp)
-          xitded=max(0.d0,c(24)-d(50)-c(20)+edm+soc+addtx)         
+          xitded=max(0.d0,c(24)-sttax-c(20)+edm+soc+addtx)
           if(law.ge.1979.and.law.le.1986)                                       
      &      xitded=xitded+min(c(25),100.*d(7))                          
         else if(law.ge.1988.and.law.le.1990) then                               
-          xitded=max(0.d0,c(24)-d(50))                                  
+          xitded=max(0.d0,c(24)-sttax)
         else if(law.ge.1991.and.law.le.2009) then                               
 c K-40 Worksheet II removes only the surviving state tax.
 c Schedule A line 3 is the pre-cut total subject to the limit.
 c c(34) is the federal cut (line 9, or line 11 in 2008).
           sline1=0d0
           if(c(35).gt.0d0) sline1=c(34)/c(35)
-          xitded=max(0d0,c(24)-d(50)*(1d0-sline1))
+          xitded=max(0d0,c(24)-sttax*(1d0-sline1))
         else if(law.ge.2010.and.law.le.2012) then                               
-             xitded = max(c(24)-d(50),0.0d0)                            
+             xitded = max(c(24)-sttax,0.0d0)
         else if(in(law,2015,2017)) then
 c K.S.A. 79-32,120(a)(2): gifts, and a share of home mortgage interest
 c and property tax. Nothing else. Option 49 leaves out its own item.
@@ -259,7 +263,7 @@ c and property tax. Nothing else. Option 49 leaves out its own item.
              xitded=aifit(law)*own+c(23)
         else if(in(law,2013,2014)) then
              xitded = aifit(law)*                                               
-     &       max(c(30)-d(50)-c(23),0.0d0)                          
+     &       max(c(30)-sttax-c(23),0.0d0)
      &    + c(23)                                                          
                                                                                 
         else if(law.ge.2018) then                                               
@@ -415,14 +419,15 @@ c continuous minimum for tax, including in marginal trials.
        call look(tab24(1,1,im1(d(7)),law),
      &      taxinc,2,n,statax,1d0,0d0,rt,d)                          
       endif                                                                     
-c The low-income exemption starts in 2016. The form subtracts
-c the whole-dollar deduction from whole-dollar income.
+c The low-income exemption starts in 2016. The form rounds federal
+c AGI (line 1), Schedule S (line 2) and the deduction apart.
       if(law.ge.2016) then
          limit=2500*txp
          if(law.le.2017) limit=merge(12500,5000,mst.eq.2)
          taxed=wcent(taxinc,d)
-         if(int(extnd(88)).gt.0) taxed=wdollar(agi,d)
-     &      -wdollar(deduc,d)-exemp
+         fedinc=cleanfagi(d,c)
+         if(int(extnd(88)).gt.0) taxed=wdollar(fedinc,d)
+     &      -wdollar(fedinc-agi,d)-wdollar(deduc,d)-exemp
          if(taxed.le.limit) statax=0d0
       endif
       taxbc=statax
@@ -920,10 +925,12 @@ c Calculation of Tax
       if(law.eq.2023) then                                                 
          call look(tab18,taxinc,3,n,statax,1.0d00,-d(2),rt,d)
 c K.S.A. 79-32,110(e) includes $2,500 ($5,000 joint).
-c K-40 uses whole dollars for income and deductions.
+c K-40 rounds federal AGI (line 1), Schedule S (line 2) and the
+c deduction to whole dollars apart.
          taxed=dnint(100d0*taxinc)/100d0
-         if(int(extnd(88)).gt.0) taxed=wdollar(agi,d)
-     &      -wdollar(deduc,d)-exemp
+         fedinc=cleanfagi(d,c)
+         if(int(extnd(88)).gt.0) taxed=wdollar(fedinc,d)
+     &      -wdollar(fedinc-agi,d)-wdollar(deduc,d)-exemp
          if(taxed.le.2500d0*txp) statax=0d0
       elseif(law.ge.2024) then 
          id7=max(1d0,d(7))

@@ -1,1 +1,1 @@
-Colorado (1977–2025): option 49 could lower tax by subtracting a pension or refund it left out. Omitted income and expenses could also raise or lower tax through early credits, investment income, 2020 unemployment or the sales tax refund.
+Colorado: when option 49 leaves out a pension or Social Security, Colorado's subtractions and refunds leave it out too. For a pension of $20,000 the tax was $900 too low in 2021. Unemployment pay in 2020 and the household credits before 1987 follow option 49 as well.

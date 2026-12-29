@@ -40,12 +40,12 @@ and allows impairment-related work expenses on line 36. Include mortgage
 interest on [line 10](https://www.tax.ny.gov/pdf/2025/inc/it196_2025_fill_in.pdf).
 Option 30 preserves the expenses when taking federal standard.
 
-On 830102 the deduction is $9,000 − $150 + $150 = $9,000. On 860021
-and 860027 it is $8,975 − $150 + $100 = $8,925. On 860022 and 860028
-it is $8,975. Take [4%](https://www.tax.ny.gov/pdf/2025/inc/it201i_2025.pdf#page=33)
+On 830102 the deduction is $9,000 − $150 = $8,850. On 860021
+through 860022 and 860027 through 860028 it is $8,975 − $150 = $8,825.
+Option 49 omits the extra cost. Take [4%](https://www.tax.ny.gov/pdf/2025/inc/it201i_2025.pdf#page=33)
 of taxable income less the [$45 household credit](https://www.tax.ny.gov/pdf/2025/inc/it201i_2025.pdf#page=12)
-and $150 IT-214. The respective liabilities are $126 (with the NY Tax
-Table on 830102 via option 30), $128 and $126.
+and $150 IT-214. All five liabilities are $132 (with the NY Tax
+Table on 830102 via option 30).
 
 ## Medical expenses outside the federal limitation
 

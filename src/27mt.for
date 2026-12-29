@@ -253,6 +253,13 @@ c Federal AGI omits the option 49 item. Use the same inputs
 c for state subtractions and for both spouses in splitagi.
       d=raw
       iomit=int(extnd(49))
+c Deductions and homeowner credits use tax actually paid.
+c Keep raw income for the separate household income test.
+      realty=d51
+      if(iomit.eq.51) then
+         d(51)=0d0
+         realty=0d0
+      endif
       if(iomit.eq.14) d(14)=0d0
       if(iomit.eq.20) d(20)=0d0
       if(iomit.eq.72) d(72)=0d0
@@ -835,9 +842,9 @@ c Credits
 c Elderly Homeowner/Renter Credit                                               
 c Form 2/2EC uses tax billed on the homestead or rent equivalent.
       if(law.eq.1981) then                                                      
-          ptax=max(d51,.15*d(160))
+          ptax=max(realty,.15*d(160))
       else                                                                      
-          ptax=d51+.15*d(160)
+          ptax=realty+.15*d(160)
       endif                                                                     
       pcred=0.                                                                  
       hy1 = 0.                                                                  
@@ -939,7 +946,7 @@ c Total tax after credits
 c 2007 Homeowner Income Tax credit for Property Taxes (refundable)              
 c 2007 special session HB 9 requires tax on a primary residence.
       howcrd = 0.                                                               
-      if(law.eq.2007.and.d51.gt.0) howcrd = 140.
+      if(law.eq.2007.and.realty.gt.0) howcrd = 140.
 c 2019+ Montana EITC 3% of the federal EIC (refundable)                         
       earncr = 0.d0                                                             
       if(law.ge.2019) earncr = eicr(law)*c(59)                             
@@ -1233,6 +1240,7 @@ c Only the form rounds income before selecting the bands.
          hinet=hirate*max(0d0,hyc+hyup24-12600d0)
 c The federal standard deduction trial clears d(51).
          ptax=d51+.15*rent
+         if(i49.eq.51) ptax=.15d0*rent
          precrd=max(0d0,min(ptax-hinet,1150d0))
          cm=tablk(exact,6,hyform,d)
          pcred=precrd*cm

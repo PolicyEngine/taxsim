@@ -3500,18 +3500,19 @@ def check_ny_itemized(exe):
             check(f"2017,33,{status},{age},475001,0,0,0,{pension},{ss},2,52,{cost},0,0,47",
                   srate=-6.85 * max(0, deduction - 8000) / cost)
 
-    # IT-196 allows qualifying attendant care under either federal election.
+    # IT-196 counts attendant care unless option 49 omits it.
     for year in range(2018, 2026):
         for care in (0, 150, 10000, 20000, 30000):
             base = f"{year},33,1,40,90000,30000,0,{care},0,0,2,"
-            control = check(base + "0,0,30,1,0", v35=30000 + care)
+            check(base + "0,0,30,1,0", v35=30000 + care)
+            control = check(f"{year},33,1,40,90000,30000,0,0,0,0,2,0,0,30,1,0", v35=30000)
             check(base + "49,66,30,1,0", **{k: number(control[k]) for k in ("v35", "v36", "siitax")})
 
     # Line 6 first includes IT-214 in 2022. Table A changed in 2025.
     for year, credit in ((2021, 0), (2022, 103), (2023, 103), (2024, 103), (2025, 150)):
-        check(f"{year},33,1,70,17000,1975,7000,100,0,0,2,49,66,30,1,0", v35=9075 - credit)
+        check(f"{year},33,1,70,17000,1975,7000,100,0,0,2,49,66,30,1,0", v35=8975 - credit)
     for cost in range(50, 301, 50):
-        tax = .04 * (17000 - (8975 - 150 + cost)) - 45 - 150
+        tax = .04 * (17000 - (8975 - 150)) - 45 - 150
         check(f"2025,33,1,70,17000,1975,7000,{cost},0,0,2,49,66,30,1,0", siitax=tax)
         check(f"2025,33,1,70,17000,8975,{cost},0,0,0,2,49,56,30,1,0", siitax=tax)
 

@@ -1,8 +1,17 @@
 
-      subroutine nctax(d,c,statax,law)
+      subroutine nctax(raw,c,statax,law)
       implicit double precision(a-h,o-z)
       dimension d(255),c(255)
-      if(law.le.2021) then 
+      dimension raw(255)
+      common /psubr/ dummy(13),extnd(0:100)
+c Only included pensions and expenses qualify. In 2003-13
+c tcalc supplies the elected sales tax in place of item 50.
+      d=raw
+      i=int(extnd(49))
+      if(any(i.eq.[20,51,56,58,72])) d(i)=0d0
+      if(i.eq.50.and.law.lt.2003) d(50)=0d0
+      if(i.eq.14.and.law.eq.1982) d(14)=0d0
+      if(law.le.2021) then
          call nctax77(d,c,statax,law)
       else 
          call nctax22(d,c,statax,law)

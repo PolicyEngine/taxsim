@@ -1023,10 +1023,16 @@ c in c(37) so it cannot offset wages or count as earnings.
       return
       end
 
-      subroutine catax(d,c,statax,law)
+      subroutine catax(raw,c,statax,law)
       implicit double precision(a-h,o-z)
       dimension d(255),c(255)
+      dimension raw(255)
+      common /psubr/ dummy(13),extnd(0:100)
       logical eicok
+c Schedule CA and the AMT use expenses after option 49.
+      d=raw
+      i=int(extnd(49))
+      if(any(i.eq.[50,51,58])) d(i)=0d0
       if(law.le.2020) then
          call catax77(d,c,statax,law,eicok,.001d0)
       else

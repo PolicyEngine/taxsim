@@ -1,8 +1,17 @@
-      subroutine nytax(d,c,statax,law)
+      subroutine nytax(raw,c,statax,law)
       implicit double precision(a-h,o-z)
       dimension d(255),c(255),statec(255)
       common/data51/d51
       common /psubr/ dummy(13),extnd(0:100)
+      dimension raw(255)
+c IT-196 and IT-214 use the expenses paid on this return.
+c The standard trial can clear d(51), so keep its original
+c value for the credit unless option 49 left it out.
+      d=raw
+      i=int(extnd(49))
+      if(any(i.eq.[51,56,66])) d(i)=0d0
+      realty=d51
+      if(i.eq.51) realty=0d0
       propcr=it214()
       if(law.le.2021) then
 c IT-558 requires federal amounts recomputed under the Code
@@ -115,7 +124,7 @@ c From 2025 IT-214 line 7 also counts dependents age 65 or over.
 c Through 1984 senior homeowners at or below $7,200 use 25%
 c of the excess. All other claimants use 50%.
          if(senior) then
-            if(d51.gt.0) frac=.25d0+.25d0*
+            if(realty.gt.0) frac=.25d0+.25d0*
      &         ceil(twn((y-7200)/2800,0d0,1d0))
             if(law.lt.1981) then
                cap=band(cap78,3,y)
@@ -143,10 +152,10 @@ c Tables A and B reduce the maximum for each $1,000 over $1,000.
       endif
 c Combine owner tax and the rent equivalent before subtracting
 c the income floor. No optional exempt taxes are reported.
-      paid=d51+.25d0*d(160)
+      paid=realty+.25d0*d(160)
       flooramt=y*rate/1000
       if(whole) then
-         paid=anint(d51)+anint(.25d0*anint(d(160)))
+         paid=anint(realty)+anint(.25d0*anint(d(160)))
          flooramt=anint(flooramt)
       endif
       if(paid.le.flooramt) return

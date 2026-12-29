@@ -1,0 +1,19 @@
+taxsimid,year,state,mstat,page,sage,pwages,swages,pensions,charcash,mortgage,proptax,idtl,opt1,opt1v
+# NY 2025. Omit interest. Standard $8,000 beats zero. Taxable $52,000.
+1,2025,33,1,45,0,60000,0,0,0,20000,0,2,49,56
+# NC joint. No pension subtraction. $4,000 x 7% restores $280.
+2,2005,34,2,68,66,60000,15000,20000,0,0,0,2,49,20
+# No gift credit. 7% of (15,000 - 2% of 60,000) would be $966.
+3,2005,34,1,45,0,60000,0,0,15000,0,0,2,49,58
+# NC 2025. (60,000 - 12,750) x 4.25% = 2,008.125.
+4,2025,34,1,45,0,60000,0,0,0,20000,0,2,49,56
+# OR 2018. Replace $8,000 or $20,000 with $2,215 standard.
+# At 9% the increases are $520.65 and $1,600.65.
+5,2018,38,1,45,0,60000,0,0,0,0,8000,2,49,51
+6,2018,38,1,45,0,60000,0,0,0,20000,0,2,49,56
+# CA 2018. (8,000 - 4,401) x 8% = $287.92 more.
+7,2018,5,1,45,0,60000,0,0,0,0,8000,2,49,51
+# MT 2021. Federal deduction still beats standard. 8,000 x 6.9% = $552.
+8,2021,27,1,45,0,60000,0,0,0,0,8000,2,49,51
+# MT 1995. No property tax or rent, so no $1,000 elderly credit.
+9,1995,27,1,68,0,60000,0,0,0,0,8000,2,49,51

@@ -275,11 +275,11 @@ c includes all benefits and adds back excluded disability.
         endif
 c ORS 316.695(6) limits the combined exclusion to $200/$400.
         if(.not.keepui) then
-c Do not exclude interest again from the benefit calculation
+c Do not exclude interest again from Oregon income
 c when option 49 already removed it from federal income.
           orint=d(14)
-          if(orui.and.iyr.ne.1981
-     &       .and.int(extnd(49)).eq.14) orint=0d0
+          if(int(extnd(49)).eq.14) orint=0d0
+c Apply the combined limit to the remaining amounts.
           agi=agi-max(0d0,min(c(4)+orint,100d0*txp))
         endif
       endif
@@ -961,15 +961,21 @@ c nonprop as taxable fellowship income. Leave out option 49's item.
       return
       end
 
-      subroutine ortax(d,c,statax,law)
+      subroutine ortax(raw,c,statax,law)
       implicit double precision(a-h,o-z)
       dimension d(255),c(255)
       dimension upper(25)
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
+      dimension raw(255)
       integer limits(24)
       data limits/10,20,30,40,50,60,70,80,90,110,120,130,
      & 140,150,160,200,210,220,230,240,250,260,280,300/
+c Both OR-A routines use the same expenses as the federal
+c calculation, including on the independent itemized trial.
+      d=raw
+      i49=int(extnd(49))
+      if(any(i49.eq.[50,51,56,58,66,72])) d(i49)=0d0
 c OR-WFHDC-TB counts a filer claimed as a dependent. Households
 c of eight or more share the same poverty guideline.
       if(law.ge.2016.and.d(64).gt.0d0) then

@@ -1,0 +1,1 @@
+Option 49 in New York, North Carolina, Oregon, California and Montana (1977–2025, depending on the state and item) could lower tax by counting omitted expenses or subtracting an excluded pension. State deductions and property credits now leave those amounts out.

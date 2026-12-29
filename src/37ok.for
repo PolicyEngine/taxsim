@@ -5,6 +5,7 @@ c 2024 sale,ymax guessed
       implicit double precision (A-H,O-Z)   
       parameter(last=2025,las=1)
       common/mrhc/mrh
+      common/alodc/odused
       common/data51/d51
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
      &earncr,credit,rt,taxbc,rebate,solcrd,ctc,gcred,amt,fedtax,
@@ -507,7 +508,10 @@ c IRS CTC is fully refundable in 2021
             chtax = fctc
          else
             chcare = c(53)
-            chtax = min(c(93),max(0.0d0,c(52)-d(34)-c(53))+c(93))
+            chtax = c(93)
+c Section 24(h)(4) adds the allowed nonrefundable amount.
+c Option 79 can pair Oklahoma 2021 with another federal year.
+            if(d(101).eq.2021d0) chtax = chtax + odused
          endif
          chcr = max(.2*chcare,.05*chtax)*perc
       endif

@@ -1,0 +1,1 @@
+Arizona 2023 families rebate (2021 with option 27 set to 1) now uses the lower combined federal and Arizona tax to choose the 2020 federal deduction. Families who gave cash could receive a rebate in error when itemizing gave a larger deduction but the standard deduction increased refundable credits.

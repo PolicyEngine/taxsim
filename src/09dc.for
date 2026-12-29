@@ -1052,15 +1052,16 @@ c the federal disallowance across the loss activities.
          v(216)=0d0
       endif
       if(mst.ne.2) v(216)=0d0
-      hloss=max(0d0,v(216)-v(17))
-      wloss=max(0d0,-v(216))
+c Option 49 restores the input after computing federal AGI.
+      if(any(i49.eq.[142,211,212,213,214,215])) v(i49)=0d0
+      hloss=max(0d0,v(216)-v(17))+max(0d0,-v(211))
+      wloss=max(0d0,-v(216))+max(0d0,-v(214))
       if(hloss+wloss.gt.0d0.and.d(101).ge.2021d0.and.
      &   c(226).gt.0d0) then
          if(i49.ge.74.and.i49.le.79) v(i49)=0d0
          other=sum(max(0d0,-v(74:79)))+max(0d0,-v(213))
          if(extnd(86).gt.0d0) other=max(0d0,-v(142))
-         other=other+sum(max(0d0,-v(211:212)))
-     &              +sum(max(0d0,-v(214:215)))
+         other=other+max(0d0,-v(212))+max(0d0,-v(215))
          share=min(1d0,c(226)/(hloss+wloss+other))
 c Give splitagi the allowed amounts so it won't divide the
 c disallowance equally between spouses as unassigned income.

@@ -1,0 +1,12 @@
+taxsimid,year,state,mstat,page,sage,pwages,swages,idtl,opt1,opt1v
+# 2002 ND-1 single. 35650 - 4700 - 3000 = 27950. Tax at the limit is 27950 * .021 = 586.95.
+1,2002,35,1,40,0,35650,0,2,0,0
+# 2006 separate. Half the joint schedule through 168275, then 5.54% of the rest.
+# 14191.59 / 2 + (202200 - 168275) * .0554 = 8975.24 rounded.
+2,2006,35,6,40,0,208450,0,2,49,50
+# 2007 ND-1 table at 72500 gives 1875. Joint schedule 53200*.021 + 19300*.0392 = 1873.76.
+# Each single pays 31850*.021 + 4400*.0392 = 841.33. Subtract 1873.76 - 1682.66 = 191.10 for 1683.90.
+3,2007,35,2,40,40,45000,45000,2,88,1
+# 2008 joint schedule 54400*.021 + 27700*.0392 = 2228.24.
+# Two singles pay 2*(32550*.021 + 8500*.0392) = 2033.50, a credit of 194.74.
+4,2008,35,2,40,40,50000,50000,2,0,0

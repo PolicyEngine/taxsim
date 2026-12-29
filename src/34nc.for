@@ -152,7 +152,7 @@ c Through 2015 subtract benefits and the direct marker once.
       agi=fedagi
       if(law.le.1988)agi=agi+d(62)+c(235)
 c Social Security Benefits are not taxable in NC                                
-      if(law.ge.1984)agi=agi-c(79)                                         
+      agi=agi-c(79)
       if(law.le.1986) then                                                      
 c Federal 1981 pooled interest and dividends, even under option 79.
 c With option 49 at 14, interest stays out of NC income: 1980's rule

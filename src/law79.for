@@ -1328,9 +1328,9 @@ c the regular tax (1984 Form 6251, instructions for line 2).
            prfded = prfded+cash+asset
          endif                                                                  
          c169=abs(d(68))+abs(d(70))+abs(d(18))+abs(d(81))
+c Form 6251 starts with AGI, including the allowable loss.
+c Only a gain deduction can add a capital preference.
          pref = capded+d(81)+(1.-caprat)*max(0.0d0,d(18))                 
-         if(fullcg.lt.0) pref = fullcg-capgn+d(81)+                          
-     & (1.-caprat)*max(0.0d0,d(18))                                          
          alminy = max(0.0d0,agi-prfded+pref)                                    
          almtax = .2*max(0.0d0,alminy-offset)                                   
          if(almtax.gt.0) almrat=.2d0                                            

@@ -1,0 +1,1 @@
+Maryland from 1993: Joint filers can pay more or less because the two-income subtraction now keeps excluded pensions, unemployment benefits, business losses and self-employment tax deductions with the right spouse and includes the 2013 itemizer addition.

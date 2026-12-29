@@ -62,7 +62,8 @@ NUM = r"(?:0|[1-9][0-9]*)"
 IDENT = r"(?:0|[1-9][0-9]*|[0-9]*[A-Za-z-][0-9A-Za-z-]*)"
 SEMVER = re.compile(rf"({NUM})\.({NUM})\.({NUM})(?:-({IDENT}(?:\.{IDENT})*))?")
 DATE_MAJOR = 1000
-# Dan's version of December 3, 2026, the date of the source main began from.
+# Dan's version of December 3, 2026, the date of the program that main's
+# source comes from.
 IMPORTED = 74, 0, 1
 NOTES_LIMIT = 120_000
 CUT = "[\u2026]"

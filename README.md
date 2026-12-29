@@ -473,9 +473,10 @@ fragments give.
 
 ## Versions
 
-TAXSIM uses semantic versions on its CSV interface, counted from the program of
-June 9, 2009 as 1.0.0. The version of December 3, 2026, the date of the source
-this repository began from, is 74.0.1, and the next release will be 75.0.0.
+TAXSIM uses semantic versions on its input and results files, counted from the
+program of June 9, 2009 as 1.0.0. The version of December 3, 2026, the date of
+the program that main's source comes from, is 74.0.1, and the next release will
+be 75.0.0.
 [doc/PAST-VERSIONS.md](doc/PAST-VERSIONS.md) gives every past version's number.
 The two releases from before versioning, `v2026.12.06` and `v2026.12.08`, carry
 date tags, and CI now rejects a new date tag. To see which build you have, send

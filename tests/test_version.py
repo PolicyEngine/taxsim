@@ -87,6 +87,17 @@ class VersionTest(unittest.TestCase):
         self.commit({"changelog.d/b.breaking.md": "Drop b.\n"})
         self.assertEqual(self.notes()[0]["next_version"], "75.0.0")
 
+    def test_a_release_uses_up_its_fragments_whatever_its_number(self):
+        for tag in "v44.0.0", "v74.0.1":
+            with self.subTest(tag):
+                name = tag.replace(".", "-")
+                self.commit({f"changelog.d/{name}.breaking.md": "Drop b.\n"})
+                self.tag(tag)
+                self.commit({f"changelog.d/{name}-after.fixed.md": "Fix a.\n"})
+                info, _, _ = self.notes()
+                self.assertEqual(info["next_version"], "74.0.2")
+                self.assertEqual(info["last_release"], tag)
+
     def test_bumps_follow_the_highest_fragment(self):
         self.tag("v75.2.3")
         for name, version in (("a.fixed.md", "75.2.4"), ("b.added.md", "75.3.0"),

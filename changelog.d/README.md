@@ -12,7 +12,7 @@ echo "New York: 2026 tax rates." > changelog.d/fix-ny-2026-rates.fixed.md
 |---|---|---|
 | `breaking` | remove an input or output column or an option, change what one means, refuse an input that gave results, or change the layout of the results | major |
 | `added` | add an optional input column, option, year or state, and old input files still run | minor |
-| `fixed` | correct a calculation | patch |
+| `fixed` | correct a calculation, or change only a message, the detailed printout, the build stamp or the expiry date | patch |
 
 [What raises each number](../doc/VERSIONS.md#what-raises-each-number) settles the
 closer cases.

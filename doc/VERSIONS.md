@@ -1,16 +1,17 @@
 # Versions and releases
 
 TAXSIM's versions follow [semantic versioning](https://github.com/semver/semver/blob/f99d5485190a47c0863949e7da810a5553e0ed4d/semver.md)
-on the CSV interface: the file of returns people send and the results file they
-get back ([#257](https://github.com/PolicyEngine/taxsim/issues/257)).
+on two files: the file of returns people send, now a CSV, and the results file
+they get back ([#257](https://github.com/PolicyEngine/taxsim/issues/257)).
 
 We count from Daniel Feenberg's program of June 9, 2009 as 1.0.0. By the rules
 below, the version of December 3, 2026 is 74.0.1, and
 [Version numbers of past TAXSIM programs](PAST-VERSIONS.md) lists every version
-in between. Main began from another program of December 3 that takes the same
-inputs and options and gives the same results columns, so its versions follow
-74.0.1. Main has breaking changes since then, so its first release will be
-75.0.0. The date tags, `v2026.12.06` and `v2026.12.08`, have no version number.
+in between. Main's source comes from another program of December 3 that takes
+the same inputs and options and gives the same results columns, so its versions
+follow 74.0.1. Main has breaking changes since then, so the next release will be
+75.0.0. The two earlier releases have date tags, `v2026.12.06` and
+`v2026.12.08`, and no version number.
 
 ## What raises each number
 
@@ -18,7 +19,7 @@ inputs and options and gives the same results columns, so its versions follow
 |---|---|
 | Major | remove or redefine a column or an option, refuse an input that gave results, or change the layout of the results file |
 | Minor | add an optional column, option, year or state |
-| Patch | correct a calculation |
+| Patch | correct a calculation, or change only a message, the detailed printout, the build stamp or the expiry date |
 
 A version raises only the highest part that any of its changes calls for.
 
@@ -53,8 +54,8 @@ These don't:
 Each change adds a [changelog fragment](../changelog.d/README.md) that says
 which part it raises. `tools/version.py` reads the fragments added since
 the last release and gives the next version; with none added, it gives
-none. Until there's a release after 74.0.1, it counts every fragment and starts
-from 74.0.1. The last release is the highest `vX.Y.Z` tag on an earlier commit in
+none. The count starts at the last release's number, or at 74.0.1 if that's
+higher. The last release is the highest `vX.Y.Z` tag on an earlier commit in
 the history. A tag on the commit itself doesn't count, so a commit just
 tagged still gives that tag's version. A release's fragments stay as they
 were.

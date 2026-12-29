@@ -1,1 +1,1 @@
-Federal minimum tax, 2008–17: stop assuming nonjoint filers aged 18–23 qualify for the child exemption limit, reducing excess tax and restoring the West Virginia family tax credit where applicable.
+Federal minimum tax, 2008 to 2017: people of 18 to 23 who don't file jointly now get the ordinary exemption. TAXSIM gave all of them the much smaller one for children, which the law keeps for people whose parents support them, so some paid a minimum tax they didn't owe. In West Virginia some of them also lost the family tax credit.

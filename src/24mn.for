@@ -1296,6 +1296,7 @@ c so TAXSIM's .001 dividend cannot start a new step.
       subroutine mntax77(d,c,statax,law)
       implicit double precision (A-H,O-Z)
       double precision niit,mncare,mnss,mneduc
+      double precision min77,cr77(5)
       parameter(last=2024,lamn=2024,las=2)
       integer deps,sep,txp,nqual,mnolder,mnwfcq
       logical in,is1964,mnwfca,stepped,isexe,agevars,depvars,ispuf
@@ -2332,7 +2333,45 @@ c        ndx=nint(min(law-1976.,4.0d0))
 c Minn. Stat. 290.091. Through 1984 add a share of federal
 c minimum tax. Leave 1978-79 and unresolved preferences alone.
       if(law.eq.1977.or.in(law,1980,1984)) then
-         if(in(ifed,1977,1982)) then
+         if(law.eq.1977.and.ifed.eq.1977.and.c(35).gt.0d0) then
+c Form 4625 line 1(a) without Minnesota income tax. Keep the
+c federal tax benefit limit and the regular tax offset.
+            pref=c(36)
+            if(i49.eq.81.or.d(81).eq.0d0) then
+               cas77=0d0
+               if(i49.ne.61) cas77=max(0d0,d(61)-100d0)
+               ded77=c(24)-c(215)-c(20)-cas77
+               pref=pref-c(35)+max(0d0,min(c(2),ded77)-.6d0*c(2))
+            endif
+            cr77=(/c(51),c(54),c(57),c(53),0d0/)
+            almtax=.4d0*min77(c(2)-c(83)-c(80)-c(3),pref,
+     &         c(62),c(68),cr77,c(54),c(52),c(28),sep,
+     &         int(filing(int(d(2)),1.,2.,3.,2.)))
+         else if(in(law,1980,1981).and.ifed.eq.law.and.
+     &           c(7).gt.0d0.and.c(52).eq.c(28).and.
+     &           c(58).eq.0d0) then
+c Move a tenth of the gain from the preference to regular
+c income. Refigure the 60% floor on adjusted deductions too.
+c Limit this to schedule tax without credits.
+            gain=c(7)/.6d0
+            taxable=max(0d0,c(2)+.1d0*gain-c(80)-c(83))
+            nf=int(filing(int(d(2)),1.,2.,3.,2.))
+            call tax79(taxable,sep,nf,rate79,regular)
+            adjusted=c(69)
+            if(c(35).gt.0d0) adjusted=adjusted-min(c(35),
+     &         .6d0*min(.1d0*gain,max(0d0,c(168)+.1d0*gain)))
+            tentative=amt79(adjusted,sep,law)
+            if(law.eq.1981) then
+               regular=.9875d0*regular
+               tentative=min(tentative,amt79(adjusted-gain,sep,law)
+     &                 +.2d0*max(0d0,min(gain,adjusted)))
+            endif
+            almtax=.4d0*max(0d0,tentative-regular)
+         else if(law.eq.1982.and.ifed.ge.1983) then
+c Option 79 uses the selected federal year's minimum tax.
+            if(c(23).le..3d0*max(0d0,c(2)))
+     &         almtax=.4d0*c(70)
+         else if(in(ifed,1977,1982)) then
 c The 1982 preference leaves out gifts over 30% of income
 c (290.091, clause 5). Keep the old result for those returns.
             if((law.eq.1982.and.(c(35).eq.0d0.or.
@@ -2346,11 +2385,14 @@ c d(50) includes the add-on from the preceding pass.
             if(i49.eq.50) paid=0d0
             almtax=.4d0*max(0d0,c(70)-.2d0*paid)
          endif
-c Keep the old result where the recipient of a gift or the
-c treatment of 1985-86 interest would decide the deduction.
-      else if(in(law,1985,1998).and.law.ne.1993.and.
-     &        all(given(58:60).le.0d0).and.
-     &        (law.ge.1987.or.all(given(56:57).le.0d0))) then
+c Section 290.06 subd. 2e includes section 290.091.
+         if(law.eq.1982) almtax=1.07d0*almtax
+         if(law.eq.1983) almtax=1.10d0*almtax
+c Leave unresolved 1989 gifts and 1987-88 property gifts alone.
+      else if(in(law,1985,1998).and.
+     &        (law.ne.1989.or.all(given(58:60).le.0d0)).and.
+     &        (.not.in(law,1987,1988).or.
+     &         all(given(59:60).le.0d0))) then
          fagi=cleanfagi(d,c)
          altbase=fagi
          if(in(ifed,1983,1986)) then
@@ -2364,6 +2406,16 @@ c A preference item can't be negative.
             if(i49.ne.81) altbase=altbase+d(81)
             if(i49.ne.116) altbase=altbase+d(116)
          endif
+c 1985-86: cap all interest at net investment income.
+         if(law.le.1986.and.c(26).gt.0d0) then
+            e=d
+            if(i49.gt.0) e(i49)=0d0
+            allowed=pre87income(e,c(4),e(14),law)
+            altbase=altbase-min(c(31),allowed)
+         endif
+c Assume deductible public charity gifts qualify from 1990.
+         if(law.ge.1990.and.c(26).gt.0d0)
+     &      altbase=altbase-c(23)
 c Restore itemized deductions except allowed medical expenses
 c and, in 1998, casualty losses. Use the federal year's floor.
          if(law.ge.1991.and.c(26).gt.0d0) then
@@ -2391,8 +2443,13 @@ c The 2000 exemptions are the original federal amounts.
          almtax=max(0d0,tentative-max(0d0,statax-credit))
       endif
       if(law.le.1998.and.almtax.gt.0d0) then
-c Nonrefundable credits cannot offset the excess tax.
-         credit=min(credit,statax)
+c Cap the other nonrefundable credits at the regular tax.
+         if(law.le.1984) then
+c Political and energy credits apply to both taxes.
+            credit=min(credit,statax+polcr+encred)
+         else
+            credit=min(credit,statax)
+         endif
          amt=almtax
          statax=statax+amt
          taxbc=statax

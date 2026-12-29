@@ -351,7 +351,8 @@ c the bands of the credits.
 c Exemptions
 c NJ-1040 lines 10 and 11 require federal dependents.
       deps=d(8)
-      if(d(105).gt.0d0.and.d(101).ge.2005d0) deps=0d0
+      if(d(105).gt.0d0.and.d(101).ge.2005d0.and.
+     &   int(extnd(49)).ne.105) deps=0d0
       exemp=1000d0*(max(1d0,d(7))+deps+d(9)+d(10))
       exemp=exemp+deps*500d0
 
@@ -458,7 +459,8 @@ c Taxable income, line 42, to look up in the credits' bands
       endif
       ctc=0d0
       if(law.ge.2022.and.sep.eq.1.and.
-     &   .not.(d(105).gt.0d0.and.d(101).ge.2005d0)) then
+     &   .not.(d(105).gt.0d0.and.d(101).ge.2005d0.and.
+     &   int(extnd(49)).ne.105)) then
          band=bandtop(t,y,child22(1,5,law),.01d0,d)
          ctc=depage5(d)*tablki(child22(1,1,law),6,band,d)
       endif

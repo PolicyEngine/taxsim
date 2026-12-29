@@ -895,7 +895,8 @@ c one self exemption through 1986. Leave d(7)=0 for later years.
 c https://register.dls.virginia.gov/vol03/iss06/v03i06.pdf#page=54
 c https://www.irs.gov/pub/irs-prior/f1040x--1988.pdf#page=2
       persons=d(7)+d(8)
-      if(d(105).gt.0d0.and.d(101).ge.2005d0) persons=d(7)
+      if(d(105).gt.0d0.and.d(101).ge.2005d0.and.
+     &   int(extnd(49)).ne.105) persons=d(7)
       if(law.le.2004) then
        exemp = (persons+aged)*xmp(law)
        if(law.le.1986.and.lawyr.le.1986.and.d(105).gt.0d0)
@@ -1473,7 +1474,8 @@ c option 79 pairs Virginia law with the larger 2021 federal cap.
 c Exemptions                                                                    
 c A dependent's own $930 exemption is unverified. Keep d(7)=0.
       persons=d(7)+d(8)
-      if(d(105).gt.0d0.and.d(101).ge.2005d0) persons=d(7)
+      if(d(105).gt.0d0.and.d(101).ge.2005d0.and.
+     &   int(extnd(49)).ne.105) persons=d(7)
       exemp = persons*930d0+aged*800d0
 
 c Taxable Income                                                                

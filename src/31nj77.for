@@ -306,7 +306,8 @@ c      endif
 c Exemptions
 c NJ-1040 lines 10 and 11 require federal dependents.
       deps=d(8)
-      if(d(105).gt.0d0.and.d(101).ge.2005d0) deps=0d0
+      if(d(105).gt.0d0.and.d(101).ge.2005d0.and.
+     &   int(extnd(49)).ne.105) deps=0d0
       exemp=1000d0*(max(1d0,d(7))+deps+d(9)+d(10))
       if(law.ge.1991) exemp=exemp+deps*500d0
 

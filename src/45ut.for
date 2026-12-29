@@ -105,6 +105,7 @@ c TC-40 lines 11-20. Phase out against Utah taxable income.
 c rate from str 13mar2024 guessed at aif21,xmp,ylow
       implicit double precision (A-H,O-Z)                                       
       integer sep                                                               
+      common /psubr/ dummy(13),extnd(0:100)
       logical in
       parameter(last=2025,las=1)
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
@@ -220,7 +221,8 @@ c Exemptions
          exemp = c(83)*.75d0                                               
       else if(law.ge.2018) then                                                 
          exemp  = d(8)*xmp(law)
-         if(d(105).gt.0d0.and.d(101).ge.2005d0) exemp=0d0
+         if(d(105).gt.0d0.and.d(101).ge.2005d0.and.
+     &   int(extnd(49)).ne.105) exemp=0d0
       endif                                                                     
       if (law.le.2007) then                                                     
 c Deductions                                                                    
@@ -449,6 +451,7 @@ c Child Tax Credit
 c rate from str 13mar2024 guessed at aif21,xmp,ylow
       implicit double precision (A-H,O-Z)                                       
       integer sep                                                               
+      common /psubr/ dummy(13),extnd(0:100)
       logical in
       parameter(last=2025,las=1)
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
@@ -493,7 +496,8 @@ c Algorithm mirors structure on actual tax form
 
 c Exemptions                                                                    
       exemp  = d(8)*xmp(law)
-      if(d(105).gt.0d0.and.d(101).ge.2005d0) exemp=0d0
+      if(d(105).gt.0d0.and.d(101).ge.2005d0.and.
+     &   int(extnd(49)).ne.105) exemp=0d0
 
       if(agi.lt.ylow(msi(mst),law)/sep) then 
          statax=0.d0

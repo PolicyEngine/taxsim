@@ -1,0 +1,1 @@
+Mississippi couples with one spouse aged 55 or older and the other under 55 no longer shift earnings between spouses for excluded pensions (1977–2021) or Social Security (1984–2025), which could raise or lower tax.

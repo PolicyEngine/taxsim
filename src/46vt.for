@@ -269,8 +269,13 @@ c Social Security Exemption Worksheet
             else                                                                   
                phb = ssbx(1,law)                                                       
             endif
-            ratio=twn((phb-agi)/1d4,0d0,1d0)
-            ratio=ceil(ratio*100d0-.5d0)/100.
+c IN-111 rounds the phaseout percent after whole-dollar AGI.
+            ssagi=cleanfagi(d,c)
+            ratio=twn((phb-ssagi)/1d4,0d0,1d0)
+            if(int(extnd(88)).eq.1) then
+               ssover=wdollar(ssagi,d)-(phb-1d4)
+               ratio=1d0-anint(twn(ssover,0d0,1d4)/100d0)/100d0
+            endif
             ssbded=ratio*c(79)
          endif                
          cgded=max(0d0,min(c(6),5000d0))
@@ -757,9 +762,13 @@ c Social Security Exemption Worksheet
          else                                                                   
             phb = sse(1,law)                                                       
          endif
-         ratio=twn((phb-agi)/1d4,0d0,1d0)
-         ratio=ceil(ratio*100d0-.5d0)/100.
-         ratio=anint(ratio*100d0)/100d0
+c IN-111 rounds the phaseout percent after whole-dollar AGI.
+         ssagi=cleanfagi(d,c)
+         ratio=twn((phb-ssagi)/1d4,0d0,1d0)
+         if(int(extnd(88)).eq.1) then
+            ssover=wdollar(ssagi,d)-(phb-1d4)
+            ratio=1d0-anint(twn(ssover,0d0,1d4)/100d0)/100d0
+         endif
          ssbded=ratio*c(79)
       endif                                                                    
       agi = c(2) - d(22) - cgded - ssbded

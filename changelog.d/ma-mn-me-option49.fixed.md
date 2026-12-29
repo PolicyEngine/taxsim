@@ -1,0 +1,1 @@
+Massachusetts, Minnesota and Maine, 1977–2025: Option 49 now leaves the selected amount out of state income, deductions and credits. Tax can fall for filers with omitted earnings or investments and rise for those with omitted losses, gifts, pension offsets or property tax. Payroll tax and the federal self-employment tax deduction stay in place.

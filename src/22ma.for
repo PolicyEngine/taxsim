@@ -626,11 +626,11 @@ c Part B income before exemptions, even when the federal return
 c takes the standard deduction. They lower no other income.
 c Another federal year can allow more than the 50 percent of 2001,
 c and those of 2009 and 2020 can leave out unemployment pay.
-c Option 49 can give c(23) limits that don't fit this income. Those
-c returns keep the older order below.
+c Use the same order when Form 1 omits the federal input.
       gift01=0d0
       giftb=law.eq.2001.and.
-     &      (int(extnd(49)).eq.0.or.int(extnd(49)).eq.50)
+     &   any(int(extnd(49)).eq.[0,11,12,14,17,20,50,51,56,58,
+     &      66,68,70,72,79,82,91,211,212,213,214,215,216])
       if(giftb) gift01=min(tbinc1,c(23))
       if(giftb.and.int(d(101)).ne.2001)
      &   gift01=min(gift01,.5d0*max(0d0,c(2)+ui-c(78)))
@@ -672,8 +672,7 @@ c 1999 c. 127 ss. 64, 376. A short-term loss comes off interest and
 c dividends, then off long-term gains. A long-term loss comes off
 c short-term gains, then off the rest of interest and dividends.
 c Long-term gains, gainc, are taxed apart from 1996 (1994 c. 195).
-c Without TAXSIM's .001 dividend, which can tip the cent. It is in
-c d(12) here even when option 49 leaves dividends out federally.
+c Leave the dividend marker out before applying losses.
         divint=d(12)+d(14)
         if(.not.ispuf) divint=divint-.001d0
         gain=d(70)+d(18)
@@ -1138,11 +1137,26 @@ c Reported only. The payroll deduction ends in half cents.
       dimension d(255),c(255)
       common /psubr/ dummy(13),extnd(0:100)
       common/data51/d51
+      logical isexe,agevars,depvars,ispuf
+      common/comexe/isexe,agevars,depvars,ispuf
 c statax supplies a private d, but both CB trials share d51.
       i49=int(extnd(49))
       saved51=d51
       if(i49.eq.51) d51=0d0
-      if(i49.eq.58) d(58)=0d0
+c Both vintages read Form 1 income and the split amounts.
+c Omit them before computing the state payroll deduction too.
+      select case(i49)
+      case(11,12,14,17,20,58,68,70,72,79,82,91,211:216)
+         d(i49)=0d0
+      end select
+      if(i49.eq.11) d(85:86)=0d0
+      if(i49.eq.17) d(216)=0d0
+c A zero CSV dividend still has the marker used by Schedule B.
+      if(i49.eq.12) then
+         d(176:177)=0d0
+         if(.not.ispuf) d(12)=.001d0/stflate(d)
+      endif
+      if(i49.eq.82) d(180)=0d0
       if(law.le.2021) then
          call matax77(d,c,statax,law)
       else
@@ -1189,8 +1203,7 @@ c is then the one without the gift, as before gifts counted.
       end
 
       double precision function giftinc(d,c,sep)
-c Gains or dividends that option 49 leaves out of the federal return.
-c Massachusetts taxes them, so the limit on gifts counts them.
+c Compare state gains and dividends with the federal amounts.
       implicit double precision(a-h,o-z)
       dimension d(255),c(255)
       common /psubr/ dummy(13),extnd(0:100)
@@ -1370,28 +1383,21 @@ c come off twice. Match the standard trial in tcalc.
          if(i49.eq.79) prop=0d0
          busnet=sum(q(74:79))+q(213)+max(0d0,q(73))
          if(extnd(86).gt.0d0) busnet=q(142)
-c mabiz keeps a profit or loss that option 49 leaves out of the
-c federal return, so count it here too.
+c Use the same net business income as mabiz.
          busnet=busnet+d(17)+d(211)+d(214)+d(212)+d(215)-prop
          excess=max(0d0,max(0d0,eblf(law,d)-busnet)-c(226))
 c The federal limit on gifts lacks an income that option 49 leaves out.
          omit=0d0
-         if(any(i49.eq.[11,14,20,21,72,73,74,75,76,77,78,79,82,213]))
+         if(any(i49.eq.[21,73,74,75,76,77,78]))
      &      omit=max(0d0,d(i49))
-c mabiz keeps a business profit or loss that option 49 leaves out, so
-c it counts for the limit with its sign.
          omitb=0d0
-         if(any(i49.eq.[17,211,212,214,215])) omitb=d(i49)
 c The same goes for a deduction in nonprop.
          if(i49.eq.21) omitb=min(0d0,d(21))
          if(omit.gt.0d0.or.omitb.ne.0d0.or.
-     &      (i49.ge.58.and.i49.le.60).or.any(i49.eq.[12,68,70])) then
+     &      i49.eq.59.or.i49.eq.60) then
             call stategifts(d,cash,asset)
-c The omitted cash gift cannot reduce Part B income.
-            if(i49.eq.58) cash=0d0
             if(i49.eq.59.or.i49.eq.60) asset=d(59)+d(60)
-            omit2=giftinc(d,c,1d0*sep)
-            base=max(0d0,fagimore(d,c,excess+omit+omitb+omit2)
+            base=max(0d0,fagimore(d,c,excess+omit+omitb)
      &         -agimill(law))
             call giftlimit(base,cash,asset,pc1,pc2)
             gift=cash+asset
@@ -1416,9 +1422,8 @@ c excess, from above.
          bank=min(1d0*bnkintded,max(0d0,d(14)))
 c An item that option 49 leaves out of c(78) or c(8) isn't in Part B
 c either. For otherprop, which can be dividends, that comes last.
-         gone=(i49.ge.73.and.i49.le.79).or.i49.eq.82.or.i49.eq.213
-         if(gone.and.i49.ne.79) held=held+omit
-         if(i49.eq.79) bank=bank+omit
+         gone=i49.ge.73.and.i49.le.78
+         if(gone) held=held+omit
          roomb=binc-max(0d0,d(14)-bnkintded)-prop-bded
          if(sep.eq.2) roomb=roomb-exemp
 c A marginal step moves none of these amounts. Another reading of

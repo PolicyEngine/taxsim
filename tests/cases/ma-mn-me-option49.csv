@@ -1,0 +1,26 @@
+taxsimid,year,state,mstat,page,sage,depx,age1,pwages,swages,dividends,intrec,pensions,ltcg,proptax,charcash,gssi,opt1,opt1v,idtl
+# MA Form 1. 5% of (60000 - 2000 - 4400) = 2680 with no dividend,
+# interest, pension, gain or gift. Omitting wages leaves no state tax
+# but both shares of payroll tax remain, 60000 x 15.3% = 9180.
+1,2025,22,1,45,0,0,0,60000,0,8000,0,0,0,0,0,0,49,12,2
+2,2025,22,1,45,0,0,0,60000,0,0,10000,0,0,0,0,0,49,14,2
+3,2025,22,1,45,0,0,0,60000,0,0,0,20000,0,0,0,0,49,20,2
+4,2025,22,1,45,0,0,0,60000,0,0,0,0,12000,0,0,0,49,70,2
+5,2025,22,1,45,0,0,0,60000,0,0,0,0,0,0,15000,0,49,58,2
+6,2025,22,1,45,0,0,0,60000,0,0,0,0,0,0,0,0,49,11,2
+# No CB payment. Another 700 exempt for age gives 2680 - 35 = 2645.
+7,2025,22,1,68,0,0,0,60000,0,0,0,0,0,8000,0,0,49,51,2
+# MN. No pension for the marriage credit. 75000 - 6400 - 10700
+# leaves 29070 at 5.35% and 28830 at 7.05% = 3587.76.
+8,2005,24,2,68,66,0,0,60000,15000,0,0,20000,0,0,0,0,49,20,2
+# No investment income. (22000 - 8300 - 9550) x 5.35% less
+# 1091 working family credit = -868.97 on the zero-dividend return.
+9,2018,24,1,35,0,1,7,22000,0,8000,0,0,0,0,0,0,49,12,2
+10,2018,24,1,35,0,1,7,22000,0,0,10000,0,0,0,0,0,49,14,2
+# No refund. 60000 - 14950 leaves 32570 at 5.35% and 12480 at 6.8%.
+11,2025,24,1,45,0,0,0,60000,0,0,0,0,0,8000,0,0,49,51,2
+# ME. No PTFC. 60000 - 15000 - 5150 leaves 26800 at 5.8% and
+# 13050 at 6.75% = 2435.28. The parent has no taxable income and
+# receives 1082 earned income, 305 dependent and 215 sales credits.
+12,2025,20,1,45,0,0,0,60000,0,0,0,0,0,8000,0,0,49,51,2
+13,2025,20,1,35,0,1,7,22000,0,0,0,0,0,0,0,18000,49,91,2

@@ -990,7 +990,7 @@ c and option 49 omission to identify the amounts on Schedule A.
       d = data
       if(iskip.gt.0) d(iskip) = 0d0
       ifed = int(data(101))
-c From 2018 Minnesota allows original property tax on M1SA.
+c From 2018 M1SA uses property tax after the state omission.
 c Through 1986 Schedule A includes both income and sales tax.
 c From 1987 c(215) holds the tax deducted, including property
 c from 2018, when c(217) gives the total before the SALT cap.
@@ -2839,13 +2839,47 @@ c rrrent needs attention
       common /psubr/ dummy(13),extnd(0:100)
 c nlaw restores inputs. Use the private state copy for the
 c pension subtraction, itemized deductions and homestead refund.
-      i49=int(extnd(49))
-      if(any(i49.eq.[20,51,56,58,66,72])) d(i49)=0d0
+      common/calc/hy,rest(24)
+      common/cficachg/foasdi,femtx
+      dimension payroll(255)
+      saved49=extnd(49)
+      i49=int(saved49)
+      select case(i49)
+      case(50,51,56,58,66,72)
+         d(i49)=0d0
+      case(11,12,14,17,20,68,70,79,82,91,211:216)
+         d(i49)=0d0
+c Marriage and care credits read the split earnings.
+         if(i49.eq.11) d(85:86)=0d0
+         if(i49.eq.17) d(216)=0d0
+c Match the marker on a zero CSV dividend. Income tests remove
+c it with agimill, which needs to know it is present.
+         if(i49.eq.12) then
+            extnd(49)=0d0
+            d(12)=eicdiv()/stflate(d)
+            c(2)=c(2)+agimill(int(d(101)))/stflate(d)
+         endif
+c Household income for the earlier credits predates nlaw.
+         d(159)=hhincome(d)
+         hy=d(159)
+      end select
+c Only the old federal tax deduction needs SE tax recomputed
+c on remaining earnings. Preserve the federal payroll probe.
+      if(law.le.1986.and.any(i49.eq.[11,17,211,212,214,215,
+     &   216])) then
+         oldoas=foasdi
+         oldmed=femtx
+         call sstax(d,payroll,int(d(101)))
+         c(175)=payroll(175)
+         foasdi=oldoas
+         femtx=oldmed
+      endif
       if(law.le.2023) then
          call mntax77(d,c,statax,law)
       elseif(law.ge.2024) then
          call mntax24(d,c,statax,law)
       endif
+      extnd(49)=saved49
       return
       end
       subroutine mnrate24(mst,taxinc,fedtax,law,statax,rate,d)                 

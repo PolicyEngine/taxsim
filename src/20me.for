@@ -751,8 +751,21 @@ c already removed the dividend offset federally.
 c nlaw restores the omitted input. Match the pension components
 c included in AGI and the expenses included on Schedule A.
       select case(iomit)
-      case(20,50,51,56,66,72)
+      case(50,51,56,66,72)
          d(iomit)=0d0
+      case(12)
+c In other years the old credit replaces gross dividends with
+c taxable dividends itself. In 1981 Maine has its own exclusion.
+         if(law.eq.1981) then
+            d(159)=d(159)-d(12)
+            d(12)=0d0
+         endif
+      case(11,14,17,20,68,70,79,82,91,211:216)
+         d(iomit)=0d0
+         if(iomit.eq.11) d(85:86)=0d0
+         if(iomit.eq.17) d(216)=0d0
+c The old homestead worksheet starts from pre-omission income.
+         if(law.le.1988) d(159)=hhincome(d)
       end select
 c From 2021 law87 and law24 call form461, capping Schedule C plus
 c Schedule E at eblf(iyear,d) while keeping nonprop d(21) outside

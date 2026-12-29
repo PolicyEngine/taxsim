@@ -1,1 +1,1 @@
-Oklahoma in 2021 omitted the federal credit for other dependents from its child tax credit. Counting the amount used lowers tax when the child credit beats the care credit and tax remains to offset.
+Oklahoma 2021: the child tax credit now counts the federal $500 credit for other dependents, as far as the federal return used it. TAXSIM left it out, so state tax was up to $25 too high for each such dependent.

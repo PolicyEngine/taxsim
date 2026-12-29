@@ -1,1 +1,1 @@
-Arizona property tax credit for 2021–2025: ignoring business and capital losses understated credits for older renters and owners. In 2024–2025, reversing rental and S corporation losses also understated credits, while omitting profits and capital gains overstated them.
+Arizona 2021 to 2025: losses, profits and capital gains now count in the household income of the property tax credit as Form 140PTC and the state's ruling say, and alimony too. TAXSIM left most of them out, and from 2024 it counted rental and S corporation losses the wrong way round.

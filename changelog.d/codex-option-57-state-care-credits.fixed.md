@@ -1,0 +1,1 @@
+Option 57 now reduces overstated care credits in Arkansas from 2021, Louisiana at incomes up to $25,000 from 2022, Nebraska above $29,000 from 2024 and Wisconsin in 2022, and reduces Pennsylvania's credit for partial cuts from 2022.

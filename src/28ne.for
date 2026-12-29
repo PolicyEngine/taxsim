@@ -188,7 +188,7 @@ c A projected limit rounds to whole dollars too.
          refund=careagi.le.wcent(29000d0,d)
       endif
       if(.not.refund) then
-         chcrno=.25*c(197)
+         chcrno=.25*c(197)*max(0d0,1d0-extnd(57))
       else
          chcrno=0
       endif

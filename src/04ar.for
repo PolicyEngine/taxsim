@@ -959,6 +959,8 @@ c c(205:206) are each spouse's earnings before option 49.
       else
          chcr=.2*c(197)
       endif
+c Apply option 57 to the separate 2021 calculation too.
+      if(d(101).ge.1987) chcr=chcr*max(0d0,1d0-extnd(57))
 
 c AR1000F line 7A grants each filer a personal credit, including
 c a dependent filing their own return (sec. 26-51-501(a)(1)).

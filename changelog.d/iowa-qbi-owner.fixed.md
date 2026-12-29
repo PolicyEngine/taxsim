@@ -1,1 +1,1 @@
-Iowa couples filing in separate columns in 2019–22 now divide the qualified business income deduction by ownership. Using only self-employment earnings put all of a shared S corporation’s deduction in the first column when neither spouse had those earnings and could raise or lower tax.
+Iowa 2019 to 2022: couples who file in separate columns now divide the deduction for qualified business income as they divide the business's income. TAXSIM left S corporation income out of the split, and gave the first spouse the whole deduction when neither spouse was self-employed.

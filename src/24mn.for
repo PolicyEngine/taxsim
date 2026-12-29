@@ -2836,6 +2836,11 @@ c rrrent needs attention
       subroutine mntax(d,c,statax,law)
       implicit double precision(a-h,o-z)
       dimension d(255),c(255)
+      common /psubr/ dummy(13),extnd(0:100)
+c nlaw restores inputs. Use the private state copy for the
+c pension subtraction, itemized deductions and homestead refund.
+      i49=int(extnd(49))
+      if(any(i49.eq.[20,51,56,58,66,72])) d(i49)=0d0
       if(law.le.2023) then
          call mntax77(d,c,statax,law)
       elseif(law.ge.2024) then

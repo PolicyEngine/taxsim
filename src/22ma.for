@@ -1136,11 +1136,19 @@ c Reported only. The payroll deduction ends in half cents.
       subroutine matax(d,c,statax,law)
       implicit double precision(a-h,o-z)
       dimension d(255),c(255)
+      common /psubr/ dummy(13),extnd(0:100)
+      common/data51/d51
+c statax supplies a private d, but both CB trials share d51.
+      i49=int(extnd(49))
+      saved51=d51
+      if(i49.eq.51) d51=0d0
+      if(i49.eq.58) d(58)=0d0
       if(law.le.2021) then
          call matax77(d,c,statax,law)
       else
          call magifts(d,c,statax,law)
       endif
+      d51=saved51
       return
       end
 
@@ -1379,8 +1387,8 @@ c The same goes for a deduction in nonprop.
          if(omit.gt.0d0.or.omitb.ne.0d0.or.
      &      (i49.ge.58.and.i49.le.60).or.any(i49.eq.[12,68,70])) then
             call stategifts(d,cash,asset)
-c The state counts a gift that option 49 leaves out, too.
-            if(i49.eq.58) cash=d(58)
+c The omitted cash gift cannot reduce Part B income.
+            if(i49.eq.58) cash=0d0
             if(i49.eq.59.or.i49.eq.60) asset=d(59)+d(60)
             omit2=giftinc(d,c,1d0*sep)
             base=max(0d0,fagimore(d,c,excess+omit+omitb+omit2)

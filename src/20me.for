@@ -377,7 +377,10 @@ c non-refundable part
 c Property tax credit                                                           
       pcred=0.                                                                  
 c 36 MRSA chs. 901 and 907 use tax on the homestead.
-      ptax=max(d51,.25*d(160))
+c The standard trial saves the payment outside Schedule A.
+      paid51=d51
+      if(int(extnd(49)).eq.51) paid51=0d0
+      ptax=max(paid51,.25*d(160))
 c Sections 6103 and 6111 count dependents and either spouse.
       if(law.le.1988) then
         older=max(d(205),d(206)).ge.62d0
@@ -426,9 +429,9 @@ c     &  - min(0.d0,c(6))-min(0.d0,d(17))-min(0.d0,c(8)))
       if(law.eq.2013.and.nexem.gt.0) then                                       
          bagix = .1*agix                                                        
 c 36 MRSA 5219-II includes property tax paid on the home.
-         base = d51 + .25*.85*d(160)
-         if(law.ge.2021)base = d51 + .15d0*d(160)
-         ptol=agitol+err*(abs(d51)+abs(d(160)))
+         base = paid51 + .25*.85*d(160)
+         if(law.ge.2021)base = paid51 + .15d0*d(160)
+         ptol=agitol+err*(abs(paid51)+abs(d(160)))
          if(agix-40000d0.le.agitol.and.base-bagix.gt.ptol) then
            ptfc = min(300.d0/sep,.4*(base - bagix))                             
            if(d(9).gt.0) ptfc = min(400.d0/sep,.4*(base - bagix))            
@@ -436,7 +439,7 @@ c 36 MRSA 5219-II includes property tax paid on the home.
       else if(law.ge.2014) then                
          base=ptfcb(law)
 c 36 MRSA 5219-KK includes homestead tax in the benefit base.
-         ptax=d51+.15d0*d(160)
+         ptax=paid51+.15d0*d(160)
          if(law.ge.2017) then
 c In 2017 the base still counts actual exemptions.
            mp=int(d(2))
@@ -499,7 +502,7 @@ c Section 5131 uses the same count as the 1987 deduction.
       if(law.eq.1978) then                                                      
 c 36 MRSA 6148-6149 (1978) cap owner relief at tax or $64.
         xmpcrd=max(0.0d0,min(d(160),32.0d0),                          
-     &   min(64.0d0,d51))
+     &   min(64.0d0,paid51))
       endif   
  
 c PL 1987 c. 819, sec. 6. Itemizers also get this credit.
@@ -748,7 +751,7 @@ c already removed the dividend offset federally.
 c nlaw restores the omitted input. Match the pension components
 c included in AGI and the expenses included on Schedule A.
       select case(iomit)
-      case(20,50,56,66,72)
+      case(20,50,51,56,66,72)
          d(iomit)=0d0
       end select
 c From 2021 law87 and law24 call form461, capping Schedule C plus
@@ -1101,7 +1104,8 @@ c Assume renter pays own utilities.
          x5d=x5a-x5c
          x5e=.15*x5d
 c Schedule PTFC lines 4-6 count property tax and rent equivalent.
-         x6=d51+x5e
+         x6=x5e
+         if(int(extnd(49)).ne.51) x6=d51+x5e
          is65=min(int(d(9)),1)
          if(law.ge.2024.and.is65.ge.1) then
 c Schedule PTFC line 8 indexes the senior base after 2024.

@@ -555,8 +555,12 @@ c the federal calculation already leaves c(53) unrestricted.
 c ORS 316.078 includes $45,000. Remove only the federal marker.
               y=max(0d0,c(29)-(c(2)-cleanfagi(d,c)))
               y=max(0d0,bandtop(wcent(y,d),y,45000d0,1d0,d))
-              chcr=tablki(care,7,y,d)*                                       
-     &     min(c(37),min(d(64),min(2.0d0,d(8))*child(law)))          
+c Form 2441 limits paid expenses to each earner's income
+c before the per-child limit (IRC 21(b)-(d), ORS 316.078).
+              costs=min(c(254),child(law)*min(2,numlt(13,d)))
+              chcr=tablki(care,7,y,d)*costs
+c A credit worth zero cents cannot reduce tax.
+              if(wcent(chcr,d).eq.0d0) chcr=0d0
            endif                                                                
          endif                                                                  
       endif     

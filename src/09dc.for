@@ -1129,26 +1129,14 @@ c  Taxable Income
       call look(tab22,taxinc,7,n,taxbcreg,1.0d0,0.0d0,rt,d)
       taxbcmb=1d20
       if(mst.eq.2.and.agi.gt.0) then                                            
-         pui=d(82)-d(180)
-         sui=d(180)
-         if(d(101).lt.1990d0) then
-c Federal income can lack part of the pay. D.C. has none of it.
-            v(82)=0d0
-            v(180)=0d0
-            cui=c
-            cui(209:210)=0d0
-            call splitagi(c(2)-c(78),0d0,0d0,v,cui,agih,agiw)
-         else
-            call splitagi(c(2),0d0,0d0,v,c,agih,agiw)
-            agih=agih-xa(35)
-            agiw=agiw-xa(36)
-         endif
-         if(d(205).ge.62.and.d(206).lt.62) agih=agih-c(79)
-         if(d(206).ge.62.and.d(205).lt.62) agiw=agiw-c(79)
-         if(d(205).ge.62.and.d(206).ge.62) then 
-             agih=agih-c(79)/2
-             agiw=agiw-c(79)/2
-         endif
+c Schedule S, Calculation J. Split only D.C. income. Neither
+c unemployment nor Social Security belongs in either column.
+         v(82)=0d0
+         v(180)=0d0
+         cui=c
+         cui(79)=0d0
+         if(d(101).lt.1990d0) cui(209:210)=0d0
+         call splitagi(agi-sedis,0d0,0d0,v,cui,agih,agiw)
          agih=agih+addh
          agiw=agiw+addw
          dedex=deduc+exemp

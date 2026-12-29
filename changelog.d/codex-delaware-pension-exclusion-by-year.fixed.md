@@ -1,0 +1,1 @@
+Delaware, 1977–99: Applying each year’s pension and investment income limits raises tax for many filers aged 60 or older. Assigning the pension to the spouse claiming the exclusion can lower tax when the other spouse is 55 to 59.

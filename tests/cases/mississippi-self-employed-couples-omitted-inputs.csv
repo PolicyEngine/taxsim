@@ -7,7 +7,7 @@ taxsimid,year,state,mstat,page,sage,pwages,swages,psemp,intrec,pensions,gssi,sui
 4,1985,25,2,40,60,0,0,30000,0,15000,0,0,0,2,0,0,0,0,0
 # 5: Mississippi doesn't tax the 1500 of federally taxed benefits. 350 + .05*(30000 - 11000 - 3400 - 10000) = 630.
 5,1985,25,2,40,66,0,0,30000,0,0,10000,0,0,2,0,0,0,0,0
-# 6, 21: 8000 of the spouse's 10000 is taxed. (350 + .05*1100) + (150 + .04*3000) = 675.
+# 6, 21: all 10000 belongs to the spouse. 350 + .05*1100 + 350 = 755.
 6,1985,25,2,40,40,0,0,24000,0,0,0,10000,0,2,0,0,0,0,0
 # 7-9: keep the earlier pension subtraction under option 49.
 # 7 and 9: .05*(18820 - 8300) - 150 = 376.

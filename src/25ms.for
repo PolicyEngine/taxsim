@@ -22,6 +22,7 @@ c All updates from instructions
       dimension tab20(2,4),tab21(2,4),tab22(2,3),tab23(2,2,2023:2024)                                
       dimension tab25(2,2,2025:last)
       integer sep                                                               
+      double precision msuipay
       logical in,fix,overcent,adjust,repair,sefix,uiopen,keepse
       data aif92/                                                               
      &        1.0d0,  1.0525d0, 1.0845d0, 1.118d0 , 1.147d0 , 1.1795d0,         
@@ -73,17 +74,17 @@ c Section 164(f) first applied in federal year 1990.
 c Notice 80-19-001 allows current losses without the federal cap.
       agi=c(2)-c(226)+divexc(d,c,law)+halfse
 c Returns to correct. Decide from the inputs, which a marginal rate
-c run leaves alone, so both runs decide the same way. The law
-c that taxed benefits and unemployment pay hasn't been read for the
-c early years. Dependents get no standard deduction through 1979 and
+c run leaves alone, so both runs decide the same way. Keep early
+c benefits and pre-1979 unemployment comparisons unresolved.
+c Dependents get no standard deduction through 1979 and
 c no pension exclusion through 1993. There one fault can offset
 c another, except that the law of 1981 counted too much interest.
 c An unrelated omission leaves the 1981 exclusion intact.
       i49=msomit(iyr,saved49)
       fix=repair.and.(i49.eq.0.or.(iyr.eq.1981.and.
      &    i49.ne.12.and.i49.ne.14))
-      if(law.le.1983.and.law.ne.iyr.and.max(x(21),x(35)+x(36))
-     &   .gt.0d0) fix=.false.
+      if(iyr.lt.1979.and.law.ne.iyr.and.
+     &   max(x(21),x(35)+x(36)).gt.0d0) fix=.false.
       if(law.ne.1981) then
         if(law.le.1983.and.x(20).gt.0d0) fix=.false.
         if(d(105).gt.0d0.and.(law.le.1979.or.
@@ -147,10 +148,8 @@ c SS benefits and pensions are not taxable in MS
       endif                                                                     
 c Form 80-105 has no adjustment for federal line 10b gifts.
       agi=agi+c(235)
-c 2020 CARES Act                                                                
-      if(law.eq.2020) then                                                      
-         agi = agi + d(82) - c(78)                                      
-      endif                  
+c Mississippi counts gross unemployment in each spouse's column.
+      agi=agi+msuipay(iyr,law,i49,d,c)
 c Compare gifts and the limit in cents before computing deductions.
       if(law.le.1978.and.fix) then
         cap=wcent(.2d0*max(0d0,agi+change),d)
@@ -280,8 +279,6 @@ c add-back offsets another adjustment.
          endif
          d20=d(20)
          d72=d(72)
-         d82=d(82)
-         d180=d(180)
 c Form 80-100 keeps each spouse's income in that spouse's column.
 c Give splitagi only the retirement amounts left in state AGI.
          c79=c(79)
@@ -290,19 +287,10 @@ c Give splitagi only the retirement amounts left in state AGI.
          d(72)=0d0
          if(law.le.1989) d(20)=max(0d0,retiry-5d3*d(7))
          if(in(law,1990,1993)) d(20)=max(0d0,retiry-6d3*d(7))
-         if(adjust.or.(sefix.and..not.keepse)) then
-            if(law.ne.2020.and.d82.gt.0d0.and.i49.ne.82.and.
-     &         i49.ne.180) then
-               d(82)=c(78)
-               d(180)=d180*c(78)/d82
-            endif
-         endif
          call splitagi(agi,-seh,-ses,d,c,agih,agiw)
          c(79)=c79
          d(20)=d20
          d(72)=d72
-         d(82)=d82
-         d(180)=d180
 c ms allows optimal assignment of exemp
          call optalloc(exemp+deduc,agih,agiw,xmpdedh,xmpdedw)
          taxyh = max(agih-xmpdedh,0.0d0)                                        
@@ -371,6 +359,18 @@ c or the CSV reader adds its dividend marker.
       if(msomit.eq.180.and.x(36).eq.0d0) msomit=0
       end
 
+c Restore only the federal exclusion. Option 49 can omit the
+c entire payment. Keep the existing 2020 state adjustment once.
+      double precision function msuipay(iyr,law,i49,d,c)
+      implicit double precision(a-h,o-z)
+      dimension d(255),c(255)
+      logical in
+      msuipay=0d0
+      if(i49.eq.82.and.law.ne.2020) return
+      if(in(iyr,1979,1986).or.iyr.eq.2009.or.iyr.eq.2020
+     &   .or.law.eq.2020) msuipay=d(82)-c(78)
+      end
+
       subroutine mstax(d,c,statax,law)
       implicit double precision(a-h,o-z)
       dimension d(255),c(255)
@@ -422,6 +422,7 @@ c All updates from instructions
       dimension tab22(2,3),tab23(2,2,2023:2024)                                
       dimension tab25(2,2,2025:last)
       integer sep                                                               
+      double precision msuipay
       logical in,overcent,sefix,uiopen,interest
     
 
@@ -442,6 +443,7 @@ c Form 80-105 takes the full current loss (Notice 80-19-001).
       iyr=int(d(101))
 c In 1981 federal AGI left out interest and dividends together.
       i49=msomit(iyr,saved49)
+      agi=agi+msuipay(iyr,law,i49,d,c)
       interest=iyr.eq.1981.and.i49.ne.12.and.i49.ne.14
       if(interest)
      &   agi=agi+d(14)-eicdiv()/stflate(d)
@@ -466,14 +468,6 @@ c Option 79 can pair a 2011-12 federal return with the 50% limit.
 c Like pensions, excluded Social Security belongs in neither column.
       c79=c(79)
       c(79)=0d0
-c A 1981 federal return taxes only part of unemployment pay.
-      d82=d(82)
-      d180=d(180)
-      if((iyr.eq.1981.or.(sefix.and.i49.eq.0)).and.
-     &   i49.ne.82.and.i49.ne.180.and.d82.gt.0d0) then
-         d(82)=c(78)
-         d(180)=d180*c(78)/d82
-      endif
 c Form 80-105 deducts half in each column even when option 79
 c pairs this state return with a federal year before 1990.
       if(iyr.lt.1990.and..not.uiopen(d)) then
@@ -484,8 +478,6 @@ c pairs this state return with a federal year before 1990.
       c(79)=c79
       d(20)=d20
       d(72)=d72
-      d(82)=d82
-      d(180)=d180
 
 c Generally, retirement income, pensions, annuities are not subject to MS Income
 c if recipient has met the retirement plan requirements.                        

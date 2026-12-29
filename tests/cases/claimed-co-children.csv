@@ -1,6 +1,6 @@
 taxsimid,year,state,mstat,page,depx,age1,age2,pwages,idtl,opt1,opt1v
-# DR 0104CN. No federal dependents, so both credits are zero.
-# Ignoring the claim restores 1200 + 3200 + 2400 = 6800 in 2024,
+# DR 0104CN uses qualifying children even for a claimed filer.
+# Both rows get 1200 + 3200 + 2400 = 6800 in 2024,
 # and 1200 + 3273 + 2455 = 6928 in 2025.
 1,2024,6,8,40,2,1,16,10000,2,0,0
 2,2024,6,8,40,2,1,16,10000,2,49,105

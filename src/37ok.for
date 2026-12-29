@@ -881,7 +881,10 @@ c including the age test for filers without an EIC child.
          nkids=int(d(225))
          call eiccalc(d,c,2020,earned,earncr,rtbs,nkids,nkids,
      &                .false.,.true.,flate,.true.)
-         earncr=.05d0*earncr
+c Schedule 511-G limits the credit to Oklahoma's share of AGI.
+         share=0d0
+         if(c(2).gt.0d0) share=max(0d0,min(1d0,agi/c(2)))
+         earncr=.05d0*earncr*share
       endif
 
 c  Credit for property tax relief

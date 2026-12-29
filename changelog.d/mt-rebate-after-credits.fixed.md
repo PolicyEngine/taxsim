@@ -1,1 +1,1 @@
-Montana couples filing in separate columns could receive too large an income tax rebate in 2023 or under the 2021 eligibility option. Subtracting nonrefundable credits before applying the rebate limits can raise their net state tax.
+Montana couples whose tax is worked out in two columns got too large an income tax rebate in 2023 (and in 2021 with option 27). The rebate now stops at the tax that is left after nonrefundable credits, such as the 2% credit for capital gains.

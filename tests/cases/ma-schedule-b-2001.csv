@@ -1,0 +1,9 @@
+taxsimid,year,state,mstat,page,sage,depx,age1,pwages,pensions,dividends,stcg,ltcg,charcash,idtl
+# 1. The gift uses up the pension. 30000 + 100000 - 9800 of exemptions = 120200: 30000 at 5.6% and 90200 at 12% = 12504.
+1,2001,22,2,40,40,1,17,0,10000,30000,100000,0,21200,2
+# 2. 30000 + 50000 - 7800 = 72200: 1680 + 12% x 42200 = 6744.
+2,2001,22,1,64,0,1,17,20000,0,30000,50000,0,34143,2
+# 3. No gift: 4400 - 1000 = 3400 unused. 30000 + 50000 - 3400 = 76600: 1680 + 12% x 46600 = 7272.
+3,2001,22,1,40,0,0,0,0,1000,30000,50000,0,0,2
+# 4. Exemptions larger than the short-term gain reach the dividends: 30000 + 1000 - 4400 = 26600 at 5.6% = 1489.60.
+4,2001,22,1,40,0,0,0,0,0,30000,1000,0,0,2

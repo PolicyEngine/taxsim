@@ -733,7 +733,7 @@ c em1 - amount of EIC based on ym1 earned income
           overlim=disqy.gt.dylim(law)
 c Return the tests other than earnings and AGI for GSS I.
 c The 2020 table still pays $1 where the formula reaches zero.
-          eicok=.not.overlim.and.sep.ne.2.and.caeicfiler(d,law)
+          eicok=.not.overlim.and.sep.ne.2.and.caeicfiler(d,c,law)
           if(.not.eicok) earncr=0d0
       endif
 c Young Child Tax Credit 2019+; d210=number of children under 6 y.o.            
@@ -753,19 +753,21 @@ c Mental Health Services Tax
       return                                                                    
       end                                                                       
 
-      logical function caeicfiler(d,law)
+      logical function caeicfiler(d,c,law)
 c FTB 3514 Steps 3 and 4. A child under 19 must be younger
 c than either joint filer. Without a qualifying child the
 c filer age range is 25-64 through 2017 and 18+ thereafter.
       implicit double precision(a-h,o-z)
-      dimension d(255)
+      dimension d(255),c(255)
+      logical claimedqc
 c Step 3 excludes a filer who is another person's qualifying
-c child. Step 4 excludes all dependent filers. The separate
-c return exception requires evidence of living apart.
+c child, by the federal test (IRC 32(c)). Step 4 excludes all
+c dependent filers. The separate return exception requires
+c evidence of living apart.
       caeicfiler=.false.
       if(d(3).eq.2d0) return
       if(d(225).gt.0d0) then
-         caeicfiler=d(105).eq.0d0.or.d(205).ge.19d0
+         caeicfiler=.not.claimedqc(d,c,stflate(d))
       elseif(d(105).gt.0d0) then
          return
       else
@@ -903,7 +905,7 @@ c Earned Income Tax Credit Investment Income Limit Form 3514 instructions       
      &            -.5d0*c(175)
       endif
       earned=max(0d0,earned)
-      if(.not.caeicfiler(d,law)) return
+      if(.not.caeicfiler(d,c,law)) return
       disqy =  max(0.0d0,c(6))+c(4)+d(14)+
      &    max(0.0d0,d(73))+max(0.0d0,d(74))+max(0.0d0,d(75))+
      &    max(0.0d0,d(76))+max(0.0d0,d(77))+max(0.0d0,d(78))+
@@ -1975,7 +1977,7 @@ c leave line 5 blank and take the earned income credit (line 2)
       if(disqy.gt.dylim(law)) earncr=0d0
 c FTB 3514 Step 1. The exception requires a qualifying child
 c and separation facts that TAXSIM cannot establish.
-      eicok=sep.ne.2.and.caeicfiler(d,law)
+      eicok=sep.ne.2.and.caeicfiler(d,c,law)
       if(.not.eicok) earncr=0d0
 c FTB 3514 steps 1, 2 and 8. Compare inclusive limits in cents.
       if(eicok.and.ieic.gt.0.and.d(210).gt.0d0.and.

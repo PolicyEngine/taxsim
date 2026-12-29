@@ -1,0 +1,1 @@
+Hawaii 1982-86: surviving spouses get joint rates and deductions, the rate tables include the zero bracket amount, long-term gains have no 7.25% limit, dependents get a personal exemption, couples get no two-earner deduction, and a separate filer whose spouse itemizes gets no unused zero bracket amount.

@@ -1,0 +1,1 @@
+Kansas pays the full earned income credit and food sales tax refund for 1998-2012, including $75 per exemption through $14,300 in 2006. A child aged 1 to 17 can qualify the household. The child must be claimed on the federal return. From 1998 the homestead refund excludes property tax that option 49 leaves out.

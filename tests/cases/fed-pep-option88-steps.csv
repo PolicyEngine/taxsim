@@ -1,7 +1,7 @@
 taxsimid,year,state,mstat,page,sage,depx,age1,pwages,swages,intrec,dividends,idtl,opt1,opt1v,opt2,opt2v
 # Issue 448. Form 1040 Deduction for Exemptions Worksheet, IRC 151(d)(3).
-# 2015 line 42, p. 41. Each group takes 0, 1, 1, 1, 1, 2, 49 and 50 steps.
-# A real $.001 counts. The synthetic dividend on the exact threshold does not.
+# 2015 line 42, p. 41. Each group takes 0, 0, 1, 1, 1, 2, 49 and 50 steps.
+# A real $.001 rounds down. Exclude the synthetic dividend before rounding.
 # 1-8 joint. Row 4 leaves $7,840 federally and in Maine, $289,461 taxable and $21,726.07 tax.
 1,2015,20,2,40,40,0,0,309900,0,0,0,2,88,1,0,0
 2,2015,20,2,40,40,0,0,309900.001,0,0,0,2,88,1,0,0
@@ -110,7 +110,7 @@ taxsimid,year,state,mstat,page,sage,depx,age1,pwages,swages,intrec,dividends,idt
 92,2010,0,2,40,40,0,0,500000,0,0,0,2,88,1,0,0
 93,2011,0,2,40,40,0,0,500000,0,0,0,2,88,1,0,0
 94,2012,0,2,40,40,0,0,500000,0,0,0,2,88,1,0,0
-# 95-101 reinstated in 2013. Include a genuine dividend crossing and the last year of PEP.
+# 95-101 reinstated in 2013. Include a sub-cent dividend and the last year of PEP.
 95,2013,0,1,40,0,0,0,250000,0,0,0,2,88,1,0,0
 96,2013,0,1,40,0,0,0,250000.01,0,0,0,2,88,1,0,0
 97,2014,0,6,40,0,0,0,152526,0,0,0,2,88,1,0,0

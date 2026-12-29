@@ -79,7 +79,7 @@ c early years. Dependents get no standard deduction through 1979 and
 c no pension exclusion through 1993. There one fault can offset
 c another, except that the law of 1981 counted too much interest.
 c An unrelated omission leaves the 1981 exclusion intact.
-      i49=int(saved49)
+      i49=msomit(iyr,saved49)
       fix=repair.and.(i49.eq.0.or.(iyr.eq.1981.and.
      &    i49.ne.12.and.i49.ne.14))
       if(law.le.1983.and.law.ne.iyr.and.max(x(21),x(35)+x(36))
@@ -162,7 +162,7 @@ c In other years a missing two-earner add-back can offset SE.
       sefix=iyr.lt.1990.and.c(175).gt.0d0.and..not.adjust
 c Preserve omitted inputs and the offset for missing 1981
 c interest when another state year still excludes it.
-      keepse=int(saved49).ne.0.or.
+      keepse=i49.ne.0.or.
      &       (iyr.eq.1981.and.law.ne.1981.and..not.adjust)
 c The marginal run's extra cent is no second income.
       if(sefix.and.(law.le.1978.or.(overcent(twoern-.1d0*fdiff,
@@ -357,6 +357,20 @@ c Keep half cents through the split, then round each output once.
       rebate=0.d0
       return                                                                    
       end                                                                       
+c Test the original input before the marginal run adds a cent
+c or the CSV reader adds its dividend marker.
+      integer function msomit(iyr,saved49)
+      implicit double precision(a-h,o-z)
+      common/xcom/x(55)
+      msomit=int(saved49)
+      if(iyr.ne.1981) return
+      if(msomit.eq.12.and.x(13).eq.0d0) msomit=0
+      if(msomit.eq.14.and.x(14).eq.0d0) msomit=0
+      if(msomit.eq.82.and.max(x(21),x(35)+x(36)).eq.0d0)
+     &   msomit=0
+      if(msomit.eq.180.and.x(36).eq.0d0) msomit=0
+      end
+
       subroutine mstax(d,c,statax,law)
       implicit double precision(a-h,o-z)
       dimension d(255),c(255)
@@ -427,7 +441,7 @@ c Form 80-105 takes the full current loss (Notice 80-19-001).
       agi=c(2)-c(226)+divexc(d,c,law)-d(22)-d(20)-d(72)-c(79)
       iyr=int(d(101))
 c In 1981 federal AGI left out interest and dividends together.
-      i49=int(saved49)
+      i49=msomit(iyr,saved49)
       interest=iyr.eq.1981.and.i49.ne.12.and.i49.ne.14
       if(interest)
      &   agi=agi+d(14)-eicdiv()/stflate(d)

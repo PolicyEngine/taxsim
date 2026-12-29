@@ -213,12 +213,27 @@ c Former G.S. 105-147(5) allows all interest on taxable assets.
         xitded=xitded+min(d(64),ch*2000.d0)                                  
        endif                                                                    
        if(mst.eq.2) then                                                        
-c  calculate proportion of income for husbands and wives first                  
-c  with the figures given for certain credits; if there is no                   
-c  information in these, assign arbitrary fraction.                             
+c G.S. 105-147(22). Keep wages and profits with their owner.
+c Slot 17 includes the spouse's share in 216.
+         i49=int(extnd(49))
+         own=d(85)
+         spouse=d(86)
+         if(i49.eq.11) then
+            own=0d0
+            spouse=0d0
+         endif
+         if(i49.ne.17) then
+            own=own+d(17)-d(216)
+            spouse=spouse+d(216)
+         endif
+         if(i49.ne.211) own=own+d(211)
+         if(i49.ne.212) own=own+d(212)
+         if(i49.ne.214) spouse=spouse+d(214)
+         if(i49.ne.215) spouse=spouse+d(215)
 c Exclude both shares before a loss caps the higher income.
          if(law.eq.1980.or.law.eq.1981) agi=ag
-         yh = min(agi,max(d(85),d(86)) + (agi-d(11))/2.)
+c Split only income with no identified recipient.
+         yh=min(agi,max(own,spouse)+(agi-own-spouse)/2d0)
          yw = agi - yh                                                          
 c  interest exclusion                                                           
           if(law.eq.1982) then

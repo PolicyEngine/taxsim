@@ -232,7 +232,8 @@ c Count distributions but omit gains restored after option 49.
       vtlong=d(70)
       if(int(extnd(49)).eq.70) vtlong=0d0
       vtgain=max(0d0,min(c(6),vtlong+d(18)))
-c 32 V.S.A. 5811(21)(B)(ii), federal income cap from 2008.
+c 32 V.S.A. 5811(21)(B)(ii), federal income cap in 2008-09 and
+c from 2011 (2010 Act 160, secs. 60 and 62(18)), not in 2010.
       vtcap=.4d0*max(0d0,c(29))
       if(law.le.2000) then
           taxinc=vtbase(law,d,c)
@@ -253,7 +254,7 @@ c motor vehicle tax standard deduction in 2009 only.
      &          taxinc=max(0.0d0,c(222)+c(243))
              taxinc=max(0d0,taxinc-min(.4d0*vtgain,vtcap))
           elseif(law.eq.2010) then
-             taxinc=max(0d0,taxinc-min(2500d0,vtgain,vtcap))
+             taxinc=max(0d0,taxinc-min(2500d0,vtgain))
           elseif(in(law,2011,2017)) then                                                     
              taxinc=max(0d0,taxinc-min(5000d0,vtgain,vtcap))
           endif

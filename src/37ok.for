@@ -726,7 +726,8 @@ c prior year's EIC, which isn't an input: keep the rounded total.
          lines(1)=max(0d0,sum(d(85:86)))             ! Wages
          lines(2)=max(0d0,d(14)+d(12)-mill)          ! Int. and div.
          lines(3)=d(91)                              ! Soc. Security
-         lines(4)=d(20)                              ! Pensions
+c Like hy, count a pension that option 49 leaves out.
+         lines(4)=inputs(20)                         ! Pensions
          lines(5)=d(82)                              ! Unemployment
          lines(6)=c(59)                              ! Federal EIC
          lines(7)=d(41)                              ! Nontaxable

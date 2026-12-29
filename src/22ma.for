@@ -478,7 +478,8 @@ c Blind and Dependent Exemptions
       blind=d(10)*2200.                                                      
       ageex = d(9)*xmpo(law)                                                 
       depex = d(8)*xmpd(law)                                                 
-      if(d(105).gt.0d0.and.d(101).ge.2005d0) depex=0d0
+      if(d(105).gt.0d0.and.d(101).ge.2005d0.and.
+     &   int(extnd(49)).ne.105) depex=0d0
       exemp=depex+(d(9)*xmpo(law))+txp+edxmp+blind
 
 c Income part MA Form 1                                                         
@@ -551,7 +552,8 @@ c With option 79 the tax withheld is the federal year's.
       ch1 = 0.d0                                                                
 c Form 1 line 13. Line 12 is an alternative, with its own ages.
       ndep = nmadep(d,law)
-      if(d(105).gt.0d0.and.d(101).ge.2005d0) ndep=0
+      if(d(105).gt.0d0.and.d(101).ge.2005d0.and.
+     &   int(extnd(49)).ne.105) ndep=0
       if(ndep.gt.0.and.sep.eq.1) then
           if(law.le.1996) ch=600.                                               
           if(law.ge.1997.and.law.le.2000) ch=1200.                              
@@ -562,7 +564,8 @@ c TIR 90-4 and 98-8. MA kept the under-15 test through 1997.
 c Counts alone cannot identify ages 13-14. Keep the dep13 proxy.
       ncare = ndepcare(d)
       if(agevars.and.law.le.1997) ncare = ndeplt(15,d)
-      if(d(105).gt.0d0.and.d(101).ge.2005d0) ncare=0
+      if(d(105).gt.0d0.and.d(101).ge.2005d0.and.
+     &   int(extnd(49)).ne.105) ncare=0
       if(ncare.gt.0.and.sep.eq.1.and.law.le.2020) then
 c St. 1977 c.599 sec.6, LR 83-76 and TIR 99-19 item 6.
           if(law.le.1982) then
@@ -1092,7 +1095,8 @@ c 2021 dependent care and household dependent credits (TIR 22-5).
       if(law.ge.2021.and.sep.eq.1) then
 c In 2021 c.62 sections 1(c) and 6(x) use the 2005 Code.
         num=min(2,ndeplt(13,d))
-        if(d(105).gt.0d0.and.d(101).ge.2005d0) num=0
+        if(d(105).gt.0d0.and.d(101).ge.2005d0.and.
+     &   int(extnd(49)).ne.105) num=0
         chcr=min(macare(d,c,law),num*ctca(law))
 c Form 1 lines 45 and 46 are alternatives.
         ctc=ndep*180
@@ -1305,7 +1309,8 @@ c Blind and Dependent Exemptions
       blind=d(10)*2200.                                                      
       ageex = d(9)*xmpo(law)                                                 
       depex = d(8)*xmpd(law)                                                 
-      if(d(105).gt.0d0.and.d(101).ge.2005d0) depex=0d0
+      if(d(105).gt.0d0.and.d(101).ge.2005d0.and.
+     &   int(extnd(49)).ne.105) depex=0d0
       exemp=depex+(d(9)*xmpo(law))+txp+edxmp+blind
 
       if(d(68).gt.0.d0) then 
@@ -1741,7 +1746,8 @@ c 2016+ State Earned Income Credit 23% of federal
       credit=credit+earncr
       chcr=0d0
       numctc=nmadep(d,law)
-      if(sep.eq.2.or.(d(105).gt.0d0.and.d(101).ge.2005d0)) then
+      if(sep.eq.2.or.(d(105).gt.0d0.and.d(101).ge.2005d0
+     &   .and.int(extnd(49)).ne.105)) then
          ctc=0d0
       elseif(in(law,2021,2022)) then
 c Age 65 alone does not qualify for the line 45 care credit.

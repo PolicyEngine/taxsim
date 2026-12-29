@@ -429,7 +429,8 @@ c column already reflects that year. With ages, use state law.
          if(law.eq.2021.and.agevars) nkid=numlt(18,d)
          ctc=205d0*nkid
       endif                                                                     
-      if(d(105).gt.0d0.and.d(101).ge.2005d0) ctc=0d0
+      if(d(105).gt.0d0.and.d(101).ge.2005d0.and.
+     &   int(extnd(49)).ne.105) ctc=0d0
       ctc = min(ctc,statax)
 c  Grocery credit        
       d78=d(7)+d(8)                                                       
@@ -638,7 +639,8 @@ c Married filing jointly and Head of households have the same tax rate schedule
 c  Credits                                                                      
 c nonref Child Tax Credit 2018+                                                 
       ctc = 205.d0*numlt(17,d)       
-      if(d(105).gt.0d0.and.d(101).ge.2005d0) ctc=0d0
+      if(d(105).gt.0d0.and.d(101).ge.2005d0.and.
+     &   int(extnd(49)).ne.105) ctc=0d0
       ctc = min(ctc,statax)
 c  Grocery credit        
       d78=d(7)+d(8)                                                       

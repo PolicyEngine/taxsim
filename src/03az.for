@@ -146,7 +146,8 @@ c from the separate age exemption. Keep d(9) for property tax.
       if(law.ge.1992.and.d(105).gt.0d0) senior=0d0
       if(mst.eq.4.or.mst.eq.7)txp = txp+1                                       
       nchild = int(d(8))
-      if(d(105).gt.0d0.and.d(101).ge.2005d0) nchild=0
+      if(d(105).gt.0d0.and.d(101).ge.2005d0.and.
+     &   int(extnd(49)).ne.105) nchild=0
 c 2019+ repeal of dependent exemptions                                          
       if(law.ge.2019) nchild = 0                                                
       exemp = 0.d0                                                              
@@ -708,7 +709,8 @@ c Individual ages distinguish ages 13-16 from 17.
      &   nyoung=numlt(13,d)
       young=merge(125d0,100d0,law.ge.2026)
       amount=young*nyoung+25d0*(d(8)-nyoung)
-      if(d(105).gt.0d0.and.d(101).ge.2005d0) amount=0d0
+      if(d(105).gt.0d0.and.d(101).ge.2005d0.and.
+     &   int(extnd(49)).ne.105) amount=0d0
       excess=fedagi-200000d0*max(1d0,d(7))
       cents=anint(100d0*rndup(excess))
       if(int(extnd(88)).eq.1) excess=excess-tol

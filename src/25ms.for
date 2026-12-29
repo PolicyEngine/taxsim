@@ -178,7 +178,8 @@ c Miss. Code 27-7-21(d): head of family gets $8,000 in 1979-80
 c and $9,500 thereafter, plus dependents beyond the first.
 c From 1981, $8,000 plus $1,500 for every dependent is equivalent.
       depnum=d(8)
-      if(d(105).gt.0d0.and.d(101).ge.2005d0) depnum=0d0
+      if(d(105).gt.0d0.and.d(101).ge.2005d0.and.
+     &   int(extnd(49)).ne.105) depnum=0d0
       if(in(law,1979,1980).and.(mst.eq.4.or.mst.eq.7))
      &   depnum=max(0d0,depnum-1d0)
       exemp = exemp+depnum*dep(law)+(d(9)+d(10))*old(law)
@@ -482,7 +483,8 @@ c Exemptions
          exemp = 6000                                                     
       endif                                                                     
       depnum=d(8)
-      if(d(105).gt.0d0.and.d(101).ge.2005d0) depnum=0d0
+      if(d(105).gt.0d0.and.d(101).ge.2005d0.and.
+     &   int(extnd(49)).ne.105) depnum=0d0
       exemp = exemp+1500d0*(depnum+d(9)+d(10))/sep
 
 c Standard deduction                                                            

@@ -219,7 +219,8 @@ c Exemptions
       else if(law.ge.1988.and.law.le.2017) then                                 
          exemp = c(83)*.75d0                                               
       else if(law.ge.2018) then                                                 
-         exemp  = d(8)*xmp(law)                                              
+         exemp  = d(8)*xmp(law)
+         if(d(105).gt.0d0.and.d(101).ge.2005d0) exemp=0d0
       endif                                                                     
       if (law.le.2007) then                                                     
 c Deductions                                                                    
@@ -491,7 +492,8 @@ c Algorithm mirors structure on actual tax form
       agi=c(2)                                                             
 
 c Exemptions                                                                    
-      exemp  = d(8)*xmp(law)                                              
+      exemp  = d(8)*xmp(law)
+      if(d(105).gt.0d0.and.d(101).ge.2005d0) exemp=0d0
 
       if(agi.lt.ylow(msi(mst),law)/sep) then 
          statax=0.d0

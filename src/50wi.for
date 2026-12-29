@@ -393,7 +393,8 @@ c Form 1 lines 16a and 16b share a $300 limit, $150 if separate.
 c Credit for Child and Dependent Care Expenses
       if(in(law,2022,2023)) then 
         chcr=.5*c(176)
-      elseif(law.ge.2024.and.d(2).ne.6) then
+      elseif(law.ge.2024.and.d(2).ne.6.and.
+     &       .not.(d(105).gt.0d0.and.d(101).ge.2005d0)) then
          chcrexpmax=10000d0*min(2,numlt(13,d))
 c Schedule WI-2441 lines 7-9 use the federal earnings test.
          child=min(c(254),chcrexpmax)

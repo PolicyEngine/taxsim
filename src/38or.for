@@ -1294,6 +1294,7 @@ c than at year end (ORS 315.264(2)). Row W (23) is 6, 6, 4.
 
 c Oregon Kids Credit
       numkid=numlt(6,d)
+      if(d(105).gt.0d0.and.d(101).ge.2005d0) numkid=0
       if(sep.eq.2) numkid=0
       ctcmax=min(5,numkid)*ctca(law)
 c ORS 315.273(1)(c)(A)(i). Count losses by activity before

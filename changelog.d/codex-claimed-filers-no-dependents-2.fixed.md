@@ -1,0 +1,1 @@
+For federal years from 2005, TAXSIM understated tax for filers claimed by someone else by counting their dependents for NJ and VA exemptions, NC child relief, Utah taxpayer credits from 2018, the 2022 CT rebate, NJ child credits from 2022, Oregon Kids Credits from 2023 and Wisconsin care credits from 2024.

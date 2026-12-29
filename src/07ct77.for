@@ -778,6 +778,7 @@ c The reader maps a surviving spouse with children to head.
          rebmax=filing(irb,100000.,200000.,160000.,100000.)
 c DRS TSSB 2022-5, Q14 includes dependents through age 18.
          rebate=min(3,ndeplt(19,d))*250d0
+         if(d(105).gt.0d0.and.d(101).ge.2005d0) rebate=0d0
          rbagi=cleanfagi(d,c)
          if(int(extnd(88)).eq.1) rbagi=anint(100d0*rbagi)/100d0
          excess=max(0d0,rbagi-rebmax)

@@ -13,7 +13,7 @@ c so far only eitcr has been updated per str. drf 28sep2024
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       dimension d(255),c(255),rate(1977:2000),fedby(255,-1:2)
-      dimension shares(-1:2),hd(255)
+      dimension shares(-1:2)
       dimension r93mid(4),r93exc(4),r93top(4),r93pay(2,4)
       dimension phout(2,2011:2021)
       dimension tabs77(2,6),tabm77(2,5),tabs84(2,6),tabm84(2,5)                 
@@ -456,12 +456,8 @@ c RI non-refundable credit for child and dependent care expenses
       endif
 
 c RI-1040H line 31, R.I. Gen. Laws 44-33-3(7).
-      hy=max(0d0,d(159))
-      if(law.eq.2021) then
-         call hhprofits(d,hd,pse)
-         hy=max(0d0,hhincome(hd))
-      endif
-      if(d(9).gt.0.) then                                                    
+      hy=rihouse(d,c,law)
+      if(d(9).gt.0d0.and.d(105).eq.0d0) then
 c RI-1040H uses real estate tax on the homestead.
         ptax = d51+d(160)*.2
         if(d(7)+d(8).gt.1) then
@@ -542,7 +538,7 @@ c for joint returns. Count claimed dependents through age 18.
       contains
       double precision function riband(bands,nb)
       dimension bands(2,nb)
-      clean=max(0d0,hy-eicdiv()/stflate(d))
+      clean=hy
       y=bandtop(wcent(clean,d),clean,bands(1,nb-1),1d0,d)
       riband=tablki(bands,nb,y,d)
       end function
@@ -585,7 +581,7 @@ c so far only eitcr has been updated per str. drf 28sep2024
       integer sep                                                               
 
 c RI-1040H household income bands.
-      dimension tops(5,2022:last),bands(2,6),hd(255)
+      dimension tops(5,2022:last),bands(2,6)
       data tops/
      2 6000, 9000,12000,15000,35000,
      3 6495, 9740,12985,16230,37870,
@@ -735,10 +731,9 @@ c RI non-refundable credit for child and dependent care expenses
       chcr = .25d0*fcdcc
       statax=max(0d0,statax-chcr)
 
-c RI-1040H line 31. hhincome already floors net capital gains.
-      call hhprofits(d,hd,pse)
-      hy=max(0d0,hhincome(hd))
-      if(d(9).gt.0.) then                                                    
+c RI-1040H line 31.
+      hy=rihouse(d,c,law)
+      if(d(9).gt.0d0.and.d(105).eq.0d0) then
 c RI-1040H uses real estate tax on the homestead.
          ptax = d51+d(160)*.2
          bands(1,1:5)=tops(:,law)
@@ -751,7 +746,7 @@ c Larger households combine the middle two bands at five percent.
             bands(2,5)=0d0
             nb=5
          endif
-         clean=max(0d0,hy-eicdiv()/stflate(d))
+         clean=hy
          y=bandtop(wcent(clean,d),clean,tops(5,law),1d0,d)
          frac=tablki(bands,nb,y,d)
          if(frac.gt.0.0d0) then
@@ -779,6 +774,56 @@ c reporting the 2021 rebate in its payment year (2022).
       if(int(extnd(30)).eq.140) write(*,ri40)
       return                                                                    
       end                                                                       
+
+c RI-1040H, 44-33-3(7). The shared income omits alimony
+c received and the federal deduction for self-employment tax.
+      double precision function rihouse(d,c,law)
+      implicit double precision(a-h,o-z)
+      dimension d(255),c(255),hd(255),pay(255),hc(255)
+      common /psubr/ dummy(13),extnd(0:100)
+      common/cficachg/foasdi,femtx
+      i49=int(extnd(49))
+      call hhprofits(d,hd,pse)
+      pay=d
+      if(i49.ge.1.and.i49.le.255) pay(i49)=0d0
+      pay(85:86)=hd(85:86)
+      pay(11)=hd(11)
+      pay(216)=hd(216)
+      pay(17)=pse+pay(216)
+c Assume the 2010 amendment first excludes losses in 2011.
+c Before then retain signed amounts, including under option 49.
+      if(law.lt.2011) hd=pay
+c Option 86 replaces the Schedule E components with one total.
+      if(extnd(86).gt.0d0) then
+         hd(73:78)=0d0
+         hd(79)=c(8)
+         if(law.ge.2011) hd(79)=max(0d0,hd(79))
+         hd(213)=0d0
+      endif
+      gross=hhincome(hd)-eicdiv()/stflate(d)
+      hse=0d0
+      if(d(101).ge.1990d0) then
+         hse=.5d0*c(175)
+c Payroll precedes option 49. Keep signed earnings by spouse
+c for Schedule SE even when household income ignores losses.
+         if(any(i49.eq.[11,17,85,86,211,212,214,215,216])
+     &      .or.hd(216).ne.0d0) then
+            pay(11)=0d0
+            pay(17)=0d0
+            pay(216)=0d0
+            pay(211)=pay(211)+pse
+            pay(214)=pay(214)+hd(216)
+            hc=c
+            oldoas=foasdi
+            oldmed=femtx
+            call sstax(pay,hc,int(d(101)))
+            foasdi=oldoas
+            femtx=oldmed
+            hse=.5d0*hc(175)
+         endif
+      endif
+      rihouse=max(0d0,gross+max(0d0,hd(21))-hse)
+      end
 
 c Rhode Island tentative minimum tax, 44-30-2.6(c)(2)(F)(2) and (5):
 c 6.5 percent of the taxable excess and 7 percent above $175,000

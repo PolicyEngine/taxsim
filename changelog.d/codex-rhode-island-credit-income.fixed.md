@@ -1,0 +1,1 @@
+Rhode Island property tax relief since 1977 falls for alimony recipients and ends for claimed filers. Deducting half the self-employment tax can raise relief from 1990, counting Schedule E only once can raise it under option 86, and ignoring business and rental losses can lower it from 2011.

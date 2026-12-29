@@ -439,6 +439,9 @@ c next line is for dctest
 c      if(agi.le.25000) xitded=0                                                
 c                                                                               
       deduc=max(stded,xitded)                                                   
+c ORS 316.068 (1977) ties the standard deduction to the
+c federal election. From 1978 Oregon allows either deduction.
+      if(law.eq.1977.and.c(26).gt.0d0) deduc=xitded
 c Compare both choices with the subtraction for unused expenses.
       if(cap.gt.0d0) then
          expenses=d(47)+d(48)+d(49)

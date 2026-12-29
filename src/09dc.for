@@ -430,13 +430,6 @@ c  Taxable Income
         call look(tab22,taxinc,7,n,statax,1.0d0,0.0d0,rt,d)
       endif      
       if(mst.eq.2.and.agi.gt.0) then
-         if(law.ge.2021) then 
-            pui=d(82)-d(180)
-            sui=d(180)                                            
-         else
-            pui=0
-            sui=0
-         endif
          v=d
          cc=c
          ownh=0d0
@@ -478,7 +471,9 @@ c the deduction, which line f lets the couple share as they like.
 c Through 1981 and from 2021 agi leaves out all unemployment pay: it
 c doesn't matter who got it. Before 1990 federal income had no
 c deduction for self-employment tax either.
-         if(law.le.1981.or.(law.ge.2021.and.d(101).lt.1990d0)) then
+         if(law.le.1981.or.law.ge.2021) then
+c Schedule S, Calculation J. Neither column includes benefits.
+            if(law.ge.2021) cc(79)=0d0
             v(82)=0d0
             v(180)=0d0
             if(d(101).lt.1990d0) cc(209:210)=0d0
@@ -486,7 +481,7 @@ c deduction for self-employment tax either.
          else
             if(law.le.2020.and.law.ne.2004.and.law.ne.2007)
      &         call uiowned(d,c,v)
-            call splitagi(agi+v(82)-c(78),pui,sui,v,cc,agih,agiw)
+            call splitagi(agi+v(82)-c(78),0d0,0d0,v,cc,agih,agiw)
          endif
 c         agih=agih-xa(35)
 c         agiw=agiw-xa(36)

@@ -958,11 +958,14 @@ c filing separately on the same form are separate taxpayers: use
 c each column's tax as filed (taxh, taxw: standard or itemized as
 c chosen above).
          if(cmbsep) then
-            rebatet=min(1250d0,taxh)
+c Split unassigned credits like the gains in splitagi. If one
+c column runs out of tax, respect the combined tax floor too.
+            halfcr=crdnon/2d0
+            rebatet=min(1250d0,max(0d0,taxh-halfcr))
             rebatet=rebatef(rebatet,law,2021,2023)
-            rebates=min(1250d0,taxw)
+            rebates=min(1250d0,max(0d0,taxw-halfcr))
             rebates=rebatef(rebates,law,2021,2023)
-            rebate=rebatet+rebates
+            rebate=min(rebatet+rebates,max(0d0,taxbc-crdnon))
             statax=statax-rebate
          else
 c Form 2 line 20 cannot go below zero (HB 816 sec. 4).

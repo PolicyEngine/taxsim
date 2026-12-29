@@ -755,7 +755,7 @@ c already removed the dividend offset federally.
 c nlaw restores the omitted input. Match the pension components
 c included in AGI and the expenses included on Schedule A.
       select case(iomit)
-      case(20,50,56,66,72)
+      case(20,21,50,56,66,72)
          d(iomit)=0d0
       end select
 c From 2021 law87 and law24 call form461, capping Schedule C plus

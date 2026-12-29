@@ -1,0 +1,1 @@
+Hawaii limited dependent filers’ standard deductions from 1987 through 2007, raising tax for some low earners. Option 79 now grants care credits for ages 13 and 14 under Hawaii law through 1988 and denies them from 1989.

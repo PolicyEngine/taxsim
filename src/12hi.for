@@ -4,6 +4,8 @@ c stded for 2024 from str 12jun2024,xmp,rtab guessed
       parameter(last=2025,las=1)                        
       integer sep                                                               
       logical in,hirentok,joint,hidep86,hicap
+      logical isexe,agevars,depvars,ispuf
+      common/comexe/isexe,agevars,depvars,ispuf
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
      &earncr,credit,rt,taxbc,rebate,solcrd,ctc,gcred,amt,fedtax,
      &rcred,refcrd,taxinh,taxinw,stath,statw
@@ -582,7 +584,12 @@ c agi already leaves out through 1986, and the same in whole cents.
       if(law.ge.1987) clean=agi-agimill(int(d(101)))
       cents=wcent(clean,d)
 c HRS 235-55.6(d). Apply the earned income test to each spouse.
-      cexp=min(c(254),2400d0*min(2,ndepcare(d)))
+c Acts 25 (1982) and 13 (1989). Use Hawaii's year for ages.
+c Counts alone cannot distinguish ages 13-14 from 15-16.
+      limit=13
+      if(agevars.and.law.le.1988) limit=15
+      ncare=min(2,ndeplt(limit,d))
+      cexp=min(c(254),2400d0*ncare)
       if(in(law,1982,2007)) then
 c HRS 235-55.6(a)(2): one point less for each $2,000 "(or
 c fraction thereof)" of income over $10,000 (Act 25 of 1982) or,
@@ -612,7 +619,7 @@ c Act 234 (1981) made it 10%.
       if(law.le.1981) then
          crate=.05d0
          if(law.eq.1981) crate=.1d0
-         cexp=min(cexp,2000d0*min(2,ndepcare(d)))
+         cexp=min(cexp,2000d0*ncare)
       endif
       chcr = crate*cexp
 c HRS 235-55.6(a)(1) excludes dependent filers since 1977.

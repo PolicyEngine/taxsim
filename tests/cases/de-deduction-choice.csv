@@ -38,3 +38,8 @@ taxsimid,year,state,mstat,page,sage,pwages,swages,mortgage,idtl,opt1,opt1v,charc
 # ($1,550 + $4,150)/2, $1,000 exemption and $300 federal tax.
 # Tax on $6,300 is $182 + .059 x $300 each, or $399.40.
 13,1986,8,2,40,40,11000,11000,1550,2,0,0,4150,0
+# 2012. Split $8,000 in the ratio 3:2, including mortgage interest.
+# $13,200 x .048 - $219 plus $8,800 x .039 - $129 less $220
+# gives $408.80 regardless of which expense supplies the last cent.
+14,2012,8,2,40,40,18000,12000,0,2,0,0,0,8000
+15,2012,8,2,40,40,18000,12000,0.01,2,0,0,0,7999.99

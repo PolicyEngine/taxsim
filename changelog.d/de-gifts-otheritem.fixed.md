@@ -1,0 +1,1 @@
+Delaware couples filing separately on one return could pay too much from 1977 when the larger deduction saved less tax. Compare tax after credits and allow state itemization alongside the federal standard deduction through 2012, including other itemized expenses. Count allowable 1982–86 gifts once for federal nonitemizers.

@@ -1,1 +1,0 @@
-Kansas: In 2013 and 2014, TAXSIM allowed high-income itemizers too large a deduction and understated their tax. It now applies the federal limit before calculating the Kansas deduction, including the shares of state income tax and charitable gifts that survive the limit.

@@ -1,1 +1,1 @@
-Idaho now uses the 1977 through 1995 gross income filing limits and skips the $10 building fund tax in 1977. Through 1996, people below the filing limit receive only applicable personal grocery credits.
+Idaho 1977 to 1995 now uses the gross income limits of its own law for the $10 building fund tax, which 1977 didn't have at all. Through 1996, people below the limit get no grocery credit unless they are over 62, blind or disabled, so refunds fall by $5 to $90, more for large families.

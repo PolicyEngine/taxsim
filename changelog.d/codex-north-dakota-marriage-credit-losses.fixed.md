@@ -1,1 +1,1 @@
-North Dakota joint filers in 2021–25 could receive too much marriage penalty credit when a spouse had a net business loss. The 2023 cap was too high, and the 2024 income limits and deduction could deny or overstate the credit.
+North Dakota 2021 to 2025: a spouse's business loss now lowers that spouse's income for the marriage penalty credit, so some couples get less or none. The largest credit of 2023 is $287, not $297, and the income limits and deduction of 2024 follow the printed form.

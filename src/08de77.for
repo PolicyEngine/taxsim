@@ -243,9 +243,13 @@ c PIT-RSA line 5f caps SALT at $10,000 ($5,000 if married filing separately).
       if(law.le.1986) then                                                      
           ylimi = ded(law)                                                      
           char = d(58)+d(59)+d(60)                                     
-c In 1982-86 the full Schedule A gift is in both trials.
-c Only remove the part still above Delaware's limit.
-          if(in(iy,1982,1986)) char=giftded(d,c)
+c Option 49 restores the input after Schedule A. Limit only
+c the gifts still in expenses. From 1982 use the full gift
+c saved for Delaware even when the federal filer took less.
+          i49=int(extnd(49))
+          if(in(iy,1982,1986).or.
+     &       (in(iy,1977,1981).and.in(i49,58,60)))
+     &       char=giftded(d,c)
           xitded = xitded-max(char-ylimi*max(0.0d0,agi),0.0d0)                  
       endif                                                                     
       if(law.eq.1987) xitded = xitded * 1.12                                    

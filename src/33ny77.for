@@ -966,7 +966,9 @@ c Through 2009 the subtraction excludes elected sales tax.
      &      .and.c(215).gt.c(217)) sttax=0d0
 c Option 79: a federal return from 2018 can deduct sales tax
 c instead. c(217) is the total before the federal limit.
-         if(law.le.1990.and.d(101).ge.2018d0) then
+         if(law.le.2009.and.d(101).ge.2018d0) then
+c From 2004 the sales election can already be in d(50).
+            if(law.ge.2004.and.c(208).gt.0d0) sttax=0d0
             sales=c(217)-sttax
             if(i49.ne.51) sales=sales-d(51)
             if(i49.ne.54) sales=sales-d(54)

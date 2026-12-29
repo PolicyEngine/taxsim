@@ -1,0 +1,28 @@
+taxsimid,year,state,mstat,page,pwages,charcash,charprop,mortgage,idtl,opt1,opt1v
+# MCA 15-30-121, 122. In 1982 subtract the larger of $1,760 or
+# federal tax plus gifts, then $940. In this band tax is 8% less
+# $362.70. Row 1: 20000 - 3434.25 - 1350 - 940 = 14275.75,
+# giving $779.36. Rows 2-3: $14092.84 and $14092.83 both give
+# $764.73. No gift: 20000 - 3442 - 940 = 15618, tax $886.74.
+1,1982,27,1,40,20000,1350,0,0,2,0,0
+2,1982,27,1,40,20000,1532.91,0,0,2,0,0
+3,1982,27,1,40,20000,1532.92,0,0,2,0,0
+4,1982,27,1,40,20000,0,0,0,2,0,0
+# Keep $500 interest with $850 in gifts on a forced standard
+# return. Omitting cash, property or state tax leaves the same
+# $1,350 of expenses in rows 6-8.
+5,1982,27,1,40,20000,600,250,500,2,51,1
+6,1982,27,1,40,20000,800,1350,0,2,49,58
+7,1982,27,1,40,20000,1350,800,0,2,49,59
+8,1982,27,1,40,20000,1350,0,0,2,49,50
+# On $20,000 the property ceiling is $6,000 and the combined
+# ceiling is $10,000. With $5,000 cash only $5,000 room remains.
+# Row 9: 19060 - 9434.25 = 9625.75, 7% less $245.70.
+# Row 10: 19060 - 11427.72 = 7632.28, 6% less $152.10.
+9,1982,27,1,40,20000,0,6100,0,2,51,1
+10,1982,27,1,40,20000,5000,6100,0,2,51,2
+# In 1981, 20000 - 880 - 3789.04 - 1350 = 13980.96.
+# In 1986, 20000 - 1060 - 2477.70 - 1350 = 15112.30.
+# At 8% subtract $341 and $403 respectively.
+11,1981,27,1,40,20000,1350,0,0,2,51,1
+12,1986,27,1,40,20000,1350,0,0,2,88,1

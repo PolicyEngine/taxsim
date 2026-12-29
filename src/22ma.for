@@ -499,7 +499,7 @@ c unemployment pay, as in the same years without it.
         binc=b1inc+b2inc
       else
 c Its own rule for 2020 and 2021 is below.
-        if(law.eq.2009.or.(in(law,1999,2019).and.
+        if(law.eq.2009.or.(in(law,1996,2019).and.
      &     int(extnd(49)).ne.82)) ui=d(82)
         binc=b1inc+b2inc+schede+ui
         if(in(law,2020,2021).and.d(82).gt.0) then         

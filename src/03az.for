@@ -359,7 +359,11 @@ c after 1989 no longer indexes
 20        continue
 c A.R.S. 43-1072 limits the credit to property tax paid.
           prtax=max(d51,.15*d(160))
-          hy=max(0d0,d(159)-d(91))                                                        
+          if(law.ge.2021) then
+             hy=azptc(d,law)
+          else
+             hy=max(0d0,d(159)-d(91))
+          endif
           band=hy
           if(law.ge.1990) band=azband(hy,ptab(1,21),d)
           pcred=min(prtax,tablki(ptab,22,band,d))
@@ -577,6 +581,27 @@ c counted in whole cents.
       if(int(extnd(88)).eq.1) ctc=anint(ctc)
       end
 
+c Form 140PTC, 2021-25. ITR 12-1 counts current business losses
+c in full. Include rents and S corporations once, with their signs.
+c Only line D limits losses. Split the combined gain or loss equally
+c on joint returns since the input does not identify the owner.
+      double precision function azptc(d,law)
+      implicit double precision(a-h,o-z)
+      dimension d(255),a(255)
+      common /psubr/ dummy(13),extnd(0:100)
+      a=d
+      i49=int(extnd(49))
+      if(i49.ge.1.and.i49.le.255) a(i49)=0d0
+      cap=1500d0*max(1d0,d(7))
+      sales=max(-cap,a(68)+a(70))
+      business=a(17)+a(79)+sum(a(211:215))
+c Keep other receipts as before. Exclude Social Security (91).
+      other=a(72)
+      if(law.le.2023) other=a(19)+a(23)+a(41)
+      azptc=max(0d0,a(11)+a(12)+a(14)+a(20)+a(82)+other
+     &          +business+sales)
+      end
+
 c Household income for the property credit lookups. A.R.S. 43-1072
 c gives the last band to income of "less than" $3,751 or $5,501, and
 c the others start at a whole dollar too. Form 140PTC has no cents.
@@ -725,8 +750,12 @@ c refundable property tax credit
       if(d(9).gt.0d0) then                                       
 c A.R.S. 43-1072 limits the credit to property tax paid.
           prtax=max(d51,.15*d(160))
-          hy=d(11)+d(12)+d(14)+max(-c(8),0d0)+d(17)+
-     &       d(211)+d(212)+d(20)+d(72)+d(82)
+          if(lawst.le.2025) then
+             hy=azptc(d,law)
+          else
+             hy=d(11)+d(12)+d(14)+max(-c(8),0d0)+d(17)+
+     &          d(211)+d(212)+d(20)+d(72)+d(82)
+          endif
           if(d(7).eq.2.or.d(8).gt.0) then 
              band=azband(hy,ptabm(1,21),d)
              pcred=min(prtax,tablki(ptabm,22,band,d))

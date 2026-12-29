@@ -1,0 +1,1 @@
+Arizona property tax credit for 2021–2025: ignoring business and capital losses understated credits for older renters and owners. In 2024–2025, reversing rental and S corporation losses also understated credits, while omitting profits and capital gains overstated them.

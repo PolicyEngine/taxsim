@@ -541,8 +541,8 @@ c that test combines nominal hy with the deflated federal EIC.
          if(wdollar(c(59)+earncr,d).eq.0d0) tested=0d0
          tested=max(rounded,tested)
 c The line sum already counts other income. Use it for line 16.
-         if(law.eq.2013.and.d(21).gt.0d0) hhy=rounded
-      elseif(law.eq.2013.and.d(21).gt.0d0) then
+         if(law.ge.2013.and.d(21).gt.0d0) hhy=rounded
+      elseif(law.ge.2013.and.d(21).gt.0d0) then
 c Lines 7 and 13 enter both the limit and the 1% calculation.
          hhy=wcent(hhy+d(21),d)
          tested=hhy
@@ -552,7 +552,7 @@ c Form 538-H uses property taxes paid above 1% of income.
      &   (d(9).gt.0.or.d(10).gt.0))
      &   pcred=max(0d0,min(max(0.0d0,d51-.01*hhy),200.0d0))
 c Protect half cents in the credit after subtracting the 1%.
-      if(law.eq.2013.and.d(21).gt.0d0.and.pcred.gt.0d0)
+      if(law.ge.2013.and.d(21).gt.0d0.and.pcred.gt.0d0)
      &   pcred=min(200d0,rndup(pcred))
 c Form 538-S sales tax relief.
       scred = 0.
@@ -747,6 +747,7 @@ c https://answerconnect.cch.com/standalone_document/c9ae837a5ca34049b2e1093dd6ef
       dimension d(255),c(255),ded(2,2022:last)                          
       double precision mill
       integer sep                                                               
+      logical countother
       logical in,isexe,agevars,depvars,ispuf
       dimension tss(2,6),tmm(2,6)
 
@@ -881,6 +882,9 @@ c including the age test for filers without an EIC child.
       endif
 
 c  Credit for property tax relief
+c Projected returns also use 2025 law. Keep their old treatment.
+      countother=int(d(101))+int(extnd(79)).le.2025
+     &           .and.d(21).gt.0d0
       pcred=0.
 c hy includes the dividend marker even when option 49 omits it.
       mill=merge(0d0,.001d0,ispuf)/flate
@@ -894,8 +898,8 @@ c that test combines nominal hy with the deflated federal EIC.
          if(wdollar(c(59)+earncr,d).eq.0d0) tested=0d0
          tested=max(rounded,tested)
 c The line sum already counts other income. Use it for line 16.
-         if(law.eq.2024.and.d(21).gt.0d0) hhy=rounded
-      elseif(law.eq.2024.and.d(21).gt.0d0) then
+         if(countother) hhy=rounded
+      elseif(countother) then
 c Lines 7 and 13 enter both the limit and the 1% calculation.
          hhy=wcent(hhy+d(21),d)
          tested=hhy
@@ -905,7 +909,7 @@ c Form 538-H uses property taxes paid above 1% of income.
      &   (d(9).gt.0.or.d(10).gt.0))
      &   pcred=max(0d0,min(max(0.0d0,d51-.01*hhy),200.0d0))
 c Protect half cents in the credit after subtracting the 1%.
-      if(law.eq.2024.and.d(21).gt.0d0.and.pcred.gt.0d0)
+      if(countother.and.pcred.gt.0d0)
      &   pcred=min(200d0,rndup(pcred))
 
 c Form 538-S sales tax relief.

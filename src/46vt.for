@@ -904,8 +904,9 @@ c dollars. Option 88 follows the table. The default interpolates.
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       steps=max(0d0,c(2)-125000d0)/1000d0
-      if(int(extnd(88)).eq.1) steps=dble(ceiling(max(0d0,
-     &   dnint(cleanfagi(d,c))-125000d0)/1000d0))
+c The credit is gone after 50 steps.
+      if(int(extnd(88)).eq.1) steps=dble(ceiling(min(50d0,
+     &   max(0d0,wdollar(cleanfagi(d,c),d)-125000d0)/1000d0)))
       vtctc=max(0d0,1000d0-20d0*steps)
       end
 

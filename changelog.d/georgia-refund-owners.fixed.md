@@ -1,1 +1,0 @@
-Georgia's 2022, 2023, 2025 and 2026 surplus refunds could be too small or too large for couples with unassigned retirement income and filers with S corporation income. TAXSIM now uses the earlier year's tax and pays the smallest refund for the three possible allocations between spouses.

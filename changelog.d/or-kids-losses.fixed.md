@@ -1,1 +1,1 @@
-Oregon 2023–25: families who deducted more than $20,000 in losses could receive too much Kids Credit. The income test now adds back the excess, reducing or eliminating the credit.
+Oregon 2023 to 2025: the income limit of the Kids Credit now adds back losses above $20,000, as the law says. TAXSIM left them off, so some families with large losses got a credit that wasn't due.

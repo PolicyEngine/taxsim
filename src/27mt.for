@@ -123,7 +123,7 @@ c pmax is "standard exclusion" form 2 Elderly Homeowner/Renter Schedule
      &      1999.d0, 0.d0  ,  2999.d0,  .006d0, 3999.d0, .016d0,                
      &      4999.d0, .024d0,  5999.d0,  .028d0, 6999.d0, .032d0,                
      &      7999.d0, .035d0,  8999.d0,  .039d0, 9999.d0, .042d0,                
-     &     10999.d0, .045d0, 11999.d0,  .048d0,    1.e20, .05d0/                
+     &     10999.d0, .045d0, 12000.d0,  .048d0,    1.e20, .05d0/
 c Laws of Montana 1981, ch. 584, sec. 6(3). Each band runs through
 c its last dollar ($11,000-11,999), so the next starts at $12,000.
       data tab81/2d3,0d0,3d3,.006d0,4d3,.016d0,5d3,.024d0,
@@ -241,7 +241,7 @@ c minimum standard deduction form 2 page 7 in 2022
      &          2030.0d0,  2090.0d0,  2130.0d0,2140d0,   2260.d0,                                 
      3          2460d0, 2590d0/
       data ptab/0d0,1d0,35000.d0,.4d0,37500.d0,.3d0,40000.d0,.2d0,               
-     &          42500.d0, .1d0, 44999.d0,  0d0,     1.e20,0.d0/                
+     &          42500.d0, .1d0, 45000.d0,  0d0,     1.e20,0.d0/
       data aif/ 4*1.0d0, 1.1d0 , 1.17d0, 1.2d0, 1.25d0, 2*1.3d0,                
      &          1.37d0, 1.43d0, 1.50d0, 15*1.0d0/                               
       data surtax/4*1.1d0, 6*1.0d0  , 2*1.1d0, 1.0d0,1.05d0,1.0d0,              

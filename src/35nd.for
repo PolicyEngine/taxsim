@@ -5,9 +5,7 @@
       logical in,isexe,agevars,depvars,ispuf
       logical usetab,exemptss,printhead,surtax,older,nost,keepnd
       logical nogift
-      double precision ndcredit
-      logical ndtrial,nduse
-      common/ndse/ndcredit,ndtrial,nduse
+      logical business
       common/ndgiftc/nogift
       common/cficachg/foasdi,femtx
       dimension pay(255),pc(255)
@@ -600,16 +598,20 @@ c schedtax is the joint schedule tax on line 10
           squal=c(206)+pens
           testti=taxinc
           testq=min(tqual,squal)
-          if(law.ge.2021) then
-c ND-1 line 22, NDCC 57-38-01.28(4)(a). Reapply nlaw's
-c omission locally. With 216 omitted the whole of 17 remains
-c with the primary filer. With 17 omitted neither part stays.
+c ND-1 marriage worksheet, NDCC 57-38-01.28(4)(a).
+          business=any(iomit.eq.[17,211,212,214,215,216])
+          if(law.ge.2021.or.business) then
              pay=d
              pc(209:210)=c(209:210)
-             if(any(iomit.eq.[11,85,86,17,216,211,212,214,215])) then
+c Match nlaw: 17 removes both shares, 216 only the spouse's.
+c Keep the return's Schedule SE deduction for each spouse.
+             if(business) then
+                if(iomit.eq.216) pay(17)=pay(17)-pay(216)
+                if(iomit.eq.17) pay(216)=0d0
+                pay(iomit)=0d0
+             elseif(any(iomit.eq.[11,85,86])) then
                 pay(iomit)=0d0
                 if(iomit.eq.11) pay(85:86)=0d0
-                if(iomit.eq.17) pay(216)=0d0
                 pay(11)=pay(85)+pay(86)
 c Recompute each wage cap without changing the FICA rate probe.
                 saveoas=foasdi
@@ -621,8 +623,14 @@ c Recompute each wage cap without changing the FICA rate probe.
 c Schedule SE line 3 less Schedule 1 line 15, losses in full.
              tnet=pay(17)-pay(216)+pay(211)+pay(212)
              snet=pay(216)+pay(214)+pay(215)
-             tqual=max(0d0,pay(85))+pent+tnet-.5d0*pc(209)
-             squal=max(0d0,pay(86))+pens+snet-.5d0*pc(210)
+             thalf=.5d0*pc(209)
+             shalf=.5d0*pc(210)
+             if(in(int(d(101)),2011,2012)) then
+                thalf=c(251)
+                shalf=c(252)
+             endif
+             tqual=max(0d0,pay(85))+pent+tnet-thalf
+             squal=max(0d0,pay(86))+pens+snet-shalf
              testq=wcent(min(tqual,squal),d)
              testti=wcent(taxinc,d)
           endif
@@ -659,11 +667,6 @@ c ND-1 marriage penalty credit lines 7 and 9 both use single rates.
      &  call look(tab23,taxin4,3,n,tax4,1d0,0d0,rt4,d)
              crdmar = max(0.0d0,schedtax-tax3-tax4)
              crdmar = min(crmax(law),crdmar)                                    
-          endif
-c Carry just the marriage credit from the separate ND-1 worksheet.
-          if(ndtrial) ndcredit=crdmar
-          if(nduse) crdmar=ndcredit
-          if(crdmar.gt.0d0) then
              credit = credit + crdmar
              statax = max(0.0d0,statax - crdmar)
           endif                                                                 

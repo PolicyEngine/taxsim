@@ -5,9 +5,6 @@ c line 3 profit, before the 92.35% adjustment for payroll tax.
       implicit none
       integer lawyr,i49
       logical business
-      double precision ndcredit
-      logical ndtrial,nduse
-      common/ndse/ndcredit,ndtrial,nduse
       double precision seded,qsep,qses,qtax
       double precision d(255),c(255),primary,spouse,seh,sew
       double precision left(255),pay(255),boasdi,bemtx
@@ -25,7 +22,7 @@ c Option 49 leaves the payroll tax whole. The care limit loses
 c only the deduction for the business income that is left.
       pay=c
       i49=int(extnd(49))
-      business=lawyr.ge.1990.and..not.ndtrial.and.
+      business=lawyr.ge.1990.and.
      &         any(i49.eq.[17,211,212,214,215,216])
       if(i49.eq.11.or.i49.eq.17.or.business) then
          boasdi=foasdi

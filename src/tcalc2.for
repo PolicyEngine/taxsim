@@ -71,9 +71,6 @@ c A one-cent wage bump magnifies tax differences by 10,000.
       logical mecare,lastitem,mecared,forced,mepref
       common/mtrstep/fdiff,mtr
       logical mebase,price
-      double precision ndcredit
-      logical ndtrial,nduse
-      common/ndse/ndcredit,ndtrial,nduse
       common/memintrial/mebase
       common/meelect/xfull,xneed,melect,forced
       logical fixed,settled,schr,meschedr,isexe,agevars,depvars,ispuf,
@@ -125,20 +122,6 @@ c a credit or AMT threshold. Restore federal results afterward.
       schr=meschedr(d,lawst)
       do 10 i=1,iters
         if(d(100).le.-1) write(*,*) "iteration",i,int(d(50))
-c ND-1 marriage credit uses both the original earnings split and
-c the schedule tax on the worksheet's taxable income. Price that
-c worksheet first, with this pass's election and state deduction.
-        if(abs(d(6)).eq.35d0.and.d(2).eq.2d0.and.lawst.ge.2007
-     &     .and.lawyr.ge.1990.and.any(int(extnd(49)).eq.
-     &     [17,211,212,214,215,216])) then
-           ndtrial=.true.
-           clean=d
-           call nlaw_salt(clean,lawyr,sales)
-           fed=c
-           call statax(clean,lawst,fed)
-           ndtrial=.false.
-           nduse=.true.
-        endif
 c The election belongs to the pass that supplied d(50).
         if(schr) then
            clean=d
@@ -191,7 +174,6 @@ c federal deduction and NIIT together across those calls.
           fed=c
           nyboth=.false.
           call statax(d,lawst,fed)
-          nduse=.false.
           if(schr) then
              sttax=fed(74)
              eldallow=fed(240)

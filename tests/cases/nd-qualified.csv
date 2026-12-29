@@ -1,11 +1,15 @@
 taxsimid,year,state,mstat,page,sage,pwages,swages,psemp,ssemp,pprofinc,pensions,opt1,opt1v,idtl
 # ND-1 line 22. Omit both parts of 17, or the loss in 212.
-# At 216 the primary keeps 160000 - 40000. All three leave 75000
+# At 216 the primary keeps 160000. Taxable = 235000 - 31500.
+# Tax = (203500 - 80975) x .0195 - 311.5125 = 2077.725.
+# All three leave 75000
 # for the lower earner. Credit = (2 x 48475 - 80975) x .0195 = 311.5125.
 1,2025,35,2,40,40,120000,75000,0,-40000,0,0,49,17,2
 2,2025,35,2,40,40,75000,120000,0,0,-40000,0,49,212,2
 3,2025,35,2,40,40,160000,75000,0,-40000,0,0,49,216,2
-# 63980 - 30000 + 20000 = 53980. (53980 - 13850 + 44725 - 74750) x .0195 = 197.0475.
+# 63980 - 30000 = 33980, below 43980. No credit. Keep the
+# 20000 x .9235 x .0765 deduction even though 216 is omitted.
+# Tax = (128980 - 1412.955 - 27700 - 74750) x .0195 = 489.78.
 4,2023,35,2,40,40,63980,95000,-30000,20000,0,0,49,216,2
 # Omit 50150. Zero qualifying income gives zero credit.
 5,2024,35,2,40,40,120000,0,0,50150,0,0,49,17,2

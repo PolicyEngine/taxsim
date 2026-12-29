@@ -31,9 +31,6 @@ c
       dimension data(255)                                                       
       dimension divparts(2),wageparts(2)
       logical in,tableamt,qss
-      double precision ndcredit
-      logical ndtrial,nduse
-      common/ndse/ndcredit,ndtrial,nduse
       logical omitsp
       logical isexe,agevars,depvars,ispuf
       common/comexe/isexe,agevars,depvars,ispuf
@@ -98,7 +95,7 @@ c Option 89 folds state and rent into other property income.
          endif
       endif
 c Remove the spouse's share from the combined amount as well.
-      omitsp=i.eq.216.and.lawyr.ge.1990.and..not.ndtrial
+      omitsp=i.eq.216.and.lawyr.ge.1990
       if(omitsp) then
          bothse=data(17)
          data(17)=bothse-data(216)

@@ -260,6 +260,9 @@ c original mill here, since c(79) includes its effect on benefits.
 c Earlier Oregon law predates the federal two-earner deduction.
 c Include it in AGI once, also in the base for taxable benefits.
       if(law.le.1986.and.in(iyr,1982,1986)) agi=agi+c(32)
+c Oregon 1981 uses the 1980 IRC. Exclude taxable Social Security
+c before computing taxable unemployment (ORS 316.012).
+      if(law.eq.1981.and.in(iyr,1984,1986)) agi=agi-c(79)
       if(law.ge.1982.and.law.le.1986) then
 c Federal 1981 used the full combined exclusion and already
 c included the benefits taxable under Oregon's 1982 rule.

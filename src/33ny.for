@@ -1278,9 +1278,6 @@ c NY Tax Law 606(c-1)(1-a)(D) has its own age test.
       n4to16=max(0,nfed-nlt4)
 
       if(law.ge.2025) then
-c IT-213 still requires a federal dependent (IRC 152(b)(1)).
-         if(d(105).gt.0d0.and.int(d(101)).ge.2005.and.
-     &      int(extnd(49)).ne.105) return
          if(law.eq.2025) then
             amt416=330d0
          else

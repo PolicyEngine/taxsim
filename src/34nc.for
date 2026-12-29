@@ -167,7 +167,8 @@ c Remove the marker from both gross and taxable dividends.
         restored=divexc(d,c,iexyr)-grossmill+bump
         agi=agi+max(0.0d0,c(5)-c(6))+
      &   max(0.0d0,restored)+(d(82)-c(78))
-        if(law.ge.1983.and.law.le.1986)agi=agi+c(32)                       
+c Separate state incomes have no Schedule W deduction.
+        agi=agi+c(32)
       endif                                                                     
       if(law.ge.1989) then                                                      
         agi=agi-d(22)                                                        

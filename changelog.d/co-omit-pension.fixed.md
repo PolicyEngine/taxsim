@@ -1,0 +1,1 @@
+Colorado (1977–2025): option 49 could lower tax by subtracting a pension or refund it left out. Omitted income and expenses could also raise or lower tax through early credits, investment income, 2020 unemployment or the sales tax refund.

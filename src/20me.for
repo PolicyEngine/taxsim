@@ -451,7 +451,14 @@ c In 2017 the base still counts actual exemptions.
          endif
           if(law.ge.2024.and.d(9).ge.1d0) base=4000d0
          base=min(ptax,base)
-         agix=max(0d0,c(2)+d(91)-c(79))+.5d0*c(175)
+c Schedule PTFC/STFC line 3 adds back business and capital losses.
+c Keep the earlier worksheets' other adjustments on loss-free rows.
+         if(law.ge.2021.or.c(6).lt.0d0.or.
+     &      d(17)+sum(d(211:215)).lt.0d0) then
+            agix=max(0d0,tis)
+         else
+            agix=max(0d0,c(2)+d(91)-c(79))+.5d0*c(175)
+         endif
          base=max(0.d0,base-ptfcp(law)*agix)
           base=base*ptfca(2,law)
          ptfc=min(ptfca(0,law),base)
@@ -1111,9 +1118,9 @@ c Schedule PTFC line 8 indexes the senior base after 2024.
             x8=ptbase(numd,m124,law)
          endif
          x9=min(x6,x8)
-         agix=max(0d0,c(2))+d(91)-c(79)+.5d0*c(175)+c(17)
-     & +max(0d0,-(sum(d(211:215))+d(17)))
-         x3=max(0d0,c(2)+d(91)-c(79)+c(17))
+c Both fairness credits use Schedule PTFC/STFC line 3.
+         agix=tis
+         x3=max(0d0,agix)
          x10=.04d0*x3
          x11=max(0d0,x9-x10)
          x12=ptfca(is65,law)

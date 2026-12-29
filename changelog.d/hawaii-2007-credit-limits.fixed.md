@@ -1,1 +1,0 @@
-Hawaii’s former straight-line estimate gave single and separate filers too much credit just below $30,000 in 2007. With option 88 they now get $25 there, while heads of household get $100 just below that limit and $90 at it.

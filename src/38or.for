@@ -1052,7 +1052,7 @@ c     ipct is indexed from 1,2,..,25 corresponding to A,B,...,Y
 c not sure what 31 is all about. We ignore <3 and >6 values, use 3-6 only.
       dimension ipct36(31),ipct612(31)
       dimension ctca(2022:last)
-      double precision activity(211:215),losses
+      double precision activity(211:215),losses,schedc,schede
 
       dimension stdeda(3,2022:last)
       data stdeda/
@@ -1296,27 +1296,39 @@ c Oregon Kids Credit
       numkid=numlt(6,d)
       if(sep.eq.2) numkid=0
       ctcmax=min(5,numkid)*ctca(law)
-c ORS 315.273(1)(c)(A)(i). Count losses by activity before
-c offsetting profits. Remove the loss Form 461 already denied.
-      qualinc=wcent(agi,d)
+c ORS 315.273(1)(c). The OR-40 worksheet takes each net loss
+c from Schedule 1 separately. Line 3 includes both spouses.
+      factor=0d0
       if(law.ge.2023.and.numkid.gt.0) then
          i49=int(extnd(49))
          activity=d(211:215)
          if(i49.ge.211.and.i49.le.215) activity(i49)=0d0
-c Separate S corporations from the rest of allowed Schedule E.
-         if(d(101).lt.1987.or.extnd(86).gt.0d0) activity(213)=0d0
-         losses=sum(max(0d0,-activity))-c(226)
-     &        +max(0d0,activity(213)-c(8))+max(0d0,-c(6))
-         if(i49.ne.17) losses=losses+max(0d0,d(216)-d(17))
-     &        +max(0d0,-d(216))
-c Start before the zero floor. Round the combined income once.
-         if(losses.gt.20000d0) then
-            raw=orbase-refund+(losses-20000d0)
-            qualinc=wcent(raw,d)
-            if(int(extnd(88)).eq.1) qualinc=wdollar(raw,d)
+         schedc=sum(activity(211:212))+sum(activity(214:215))
+         if(i49.ne.17) schedc=schedc+d(17)
+c Line 5. Before 1987 federal AGI adds S corporations separately.
+         schede=c(8)
+         if(d(101).lt.1987) schede=schede+activity(213)
+c Include allowed capital losses and exclude the Form 461 denial.
+         losses=max(0d0,-schedc)+max(0d0,-schede)
+     &        +max(0d0,-c(6))-c(226)
+c OR-40 line 15 includes the federal tax subtraction on line 10.
+c Remove the marker dividend from federal tax as well as income
+c before rounding at a worksheet boundary.
+         sub=fedtax
+         if(fedtax.gt.0d0) then
+            call orfed()
+            sub=orsub(clean)
          endif
+c Keep negative income and convert the nominal $20,000 to
+c state law dollars before adding back the excess.
+         raw=orbase-refund-sub
+     &       +max(0d0,losses-20000d0/stflate(d))
+         qualinc=wcent(raw,d)
+         if(int(extnd(88)).eq.1) qualinc=wdollar(raw,d)
+         factor=twn((qualinc-ctcspo(law))/5000d0,0d0,1d0)
+         if(int(extnd(88)).eq.1)
+     &      factor=anint(rndup(100d0*factor))/100d0
       endif
-      factor=twn((qualinc-ctcspo(law))/5000d0,0d0,1d0)
       ctc=ctcmax*(1d0-factor)
       statax=statax-wfhdc-ctc
       credit = credit + wfhdc+ctc

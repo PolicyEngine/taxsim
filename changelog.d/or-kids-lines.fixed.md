@@ -1,0 +1,1 @@
+Oregon 2023–2025: families could get too little Kids Credit when profits offset losses on the same federal line or they deducted federal tax. TAXSIM now uses net losses by line and the federal tax subtraction, and follows worksheet rounding with options 30 and 88, which can raise or lower the credit.

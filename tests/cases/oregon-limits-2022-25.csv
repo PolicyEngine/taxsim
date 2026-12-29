@@ -22,5 +22,5 @@ taxsimid,year,state,mstat,page,sage,pwages,opt1,opt1v,idtl,depx,age1,psemp,child
 9,2024,38,2,40,40,200000.49,88,1,2,0,0,0,0
 # 10. siitax 15695.36: 200000.50 is 200001: no credit.
 10,2024,38,2,40,40,200000.50,88,1,2,0,0,0,0
-# 11. siitax 3483.27: 63450.50 in whole cents is over 63450, so no care credit.
+# 11. siitax 3243.27: 43004.75 + 22000 - 1554.2505 = 63450.4995 is 63450 in whole dollars, the last income with a care credit: 4% of 6000 = 240.
 11,2025,38,1,40,0,43004.75,0,0,2,1,5,22000,6000

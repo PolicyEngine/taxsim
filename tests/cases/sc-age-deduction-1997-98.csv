@@ -1,0 +1,15 @@
+taxsimid,year,state,mstat,page,sage,depx,pwages,pensions,idtl,opt1,opt1v
+# 1997 and 1998: each spouse of 65 or older deducts 11500 less their retirement deduction.
+# 1. 63000 - 7700 - 5300 - 11500 - 3000 = 35500. 7% less 330.60 = 2154.40.
+1,1997,41,2,66,62,0,50000,13000,2,0,0
+2,1998,41,2,66,62,0,50000,13000,2,0,0
+# 3-6. A single filer of 65 without and with pensions, one of 64, and the year before.
+3,1997,41,1,65,0,0,40000,0,2,0,0
+4,1997,41,1,65,0,0,40000,20000,2,0,0
+5,1997,41,1,64,0,0,40000,20000,2,0,0
+6,1996,41,1,65,0,0,40000,20000,2,0,0
+# 7. Both 65: 23000 together. 8. From 1999 it is 15000 each.
+7,1998,41,2,65,65,0,50000,13000,2,0,0
+8,1999,41,2,65,65,0,50000,13000,2,0,0
+# 9. Whole dollars.
+9,1998,41,2,66,62,0,50000,13000,2,88,1

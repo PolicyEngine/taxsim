@@ -1,0 +1,4 @@
+taxsimid,year,state,mstat,page,sage,pwages,mortgage,charcash,idtl,mtr,opt1,opt1v
+# One more cent of wages changes the deduction. ficar stays 15.30, with a gift (1) and without (2).
+1,1995,35,2,40,40,14084.03,6500,.5,2,85,51,3
+2,1999,35,2,40,40,15256.06,7150,0,2,85,51,3

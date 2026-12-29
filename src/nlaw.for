@@ -29,11 +29,13 @@ c
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,              
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)                      
       dimension data(255)                                                       
-      dimension divparts(2)
+      dimension divparts(2),wageparts(2)
       logical in,tableamt,qss
       logical isexe,agevars,depvars,ispuf
       common/comexe/isexe,agevars,depvars,ispuf
       common/xcom/x(55)
+      common/fedctc/ctcred
+      save /fedctc/
       integer lawyr                                                             
 c Direct federal calculations start without a sales tax election.
       sales=0d0
@@ -67,8 +69,8 @@ c      if(mstat.eq.3.or.mstat.eq.6) data(3) = 2.
       i = int(extnd(49))
 c Slot 253 is private to the standard trial. Use 56 for interest.
       if(i.eq.253.and.in(lawyr,1983,1986)) i=0
-      lawst = lawyr + int(extnd(79))
-      if(int(extnd(21)).gt.1) lawst = int(extnd(21))
+      call stateyears(lawyr+int(extnd(79)),int(extnd(21)),
+     &                istlaw,lawst)
 c Count the original ages before option 49 can remove one.
       if(in(lawyr,2009,2023).and.in(lawst,2009,2013))
      &   call oldcounts(data,comnew,lawst)
@@ -101,6 +103,16 @@ c Keep both parts excluded through the ACTC wage probe as well.
          divparts = data(176:177)
          data(176:177) = 0d0
       endif
+c A joint earnings test must omit both parts of an excluded total.
+      if(mstat.eq.2) then
+         if(i.eq.11) then
+            wageparts = data(85:86)
+            data(85:86) = 0d0
+         elseif(i.eq.17) then
+            separt = data(216)
+            data(216) = 0d0
+         endif
+      endif
       if(lawyr.le.1976) then
           call law60(data,lawyr)
       elseif(lawyr.ge.1977.and.lawyr.le.1986) then 
@@ -110,6 +122,9 @@ c Keep both parts excluded through the ACTC wage probe as well.
       else
           call law24(data,lawyr)
       endif
+c The probe below runs the federal law again with one more cent.
+c North Carolina needs the child credit of the return itself.
+      ctckept=ctcred
 c Probe the ACTC under AMT, including its phase-in threshold.
 c When option 49 removes combined wages, also probe the EIC
 c slope even if it offsets all payroll tax and leaves no ACTC.
@@ -122,6 +137,7 @@ c Pub. 596 subtracts AMT even when there is no ACTC to probe.
      &        data(105).ne.1).or.(i.eq.11.and.comnew(118).ne.0)) then
              if(i.gt.0) data(i) = datai
              call actcamtrate(data,lawyr,i,tableamt)
+             ctcred=ctckept
 c State amounts below still need the option 49 omission.
              if(i.gt.0) data(i) = 0d0
           endif
@@ -141,6 +157,10 @@ c c(238) is net short-term gain. c(179) uses EITC rules.
       comnew(238)=max(0d0,min(data(68),comnew(5)))
       if(i.gt.0) data(i) = datai
       if(i.eq.12) data(176:177) = divparts
+      if(mstat.eq.2) then
+         if(i.eq.11) data(85:86) = wageparts
+         if(i.eq.17) data(216) = separt
+      endif
       if(qss) data(2)=4d0
       return
       end                                                                       

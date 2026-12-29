@@ -9,6 +9,8 @@ c Schedule 1 cannot subtract a pension or benefit absent from AGI.
       d=raw
       i=int(extnd(49))
       if(any(i.eq.[20,72,91])) d(i)=0d0
+c The early investment tax reads interest and the gain split.
+      if(law.le.1991.and.any(i.eq.[14,68,70])) d(i)=0d0
       if(law.ge.2024) then
          call cttax24(d,c,statax,law)
       elseif(law.lt.1993.or.c(70).le.0d0) then

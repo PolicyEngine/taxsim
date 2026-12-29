@@ -168,6 +168,7 @@ c The qualifying return already removed the mill before nlaw.
       fdiv=divmark
       replay=.true.
 1     continue
+      call njomit(d,fdiv)
       sep=1
       child=0d0
       refno=0d0

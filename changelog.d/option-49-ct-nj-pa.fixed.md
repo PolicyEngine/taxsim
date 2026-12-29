@@ -1,0 +1,1 @@
+Option 49 now leaves omitted income out of New Jersey and Pennsylvania tax from 1977 and Connecticut investment tax through 1991. It also prevents excess relief for Connecticut pension recipients from 2019 and property taxpayers in Connecticut from 1996 and New Jersey from 1977. Tax generally falls for omitted income and rises for omitted deductions or credits.

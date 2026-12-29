@@ -224,6 +224,7 @@ c  AGI
 c The CLI adds .001 to dividends. Law79 already removed it
 c from federal AGI. Option 49 can suppress dividends entirely.
       if(law.le.1991.and..not.ispuf) ctdiv=ctdiv-.001d0
+      if(int(extnd(49)).eq.12) ctdiv=0d0
       if(law.le.1990.and..not.ispuf) then
          if(ifedyr.ge.1987.and.c(4).eq.d(12)) agi=agi-.001d0
       endif

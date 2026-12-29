@@ -11,6 +11,7 @@ c Option 49 restores the dividend before the state calculation.
       if(law.le.2020) then
          call njtax77(d,c,statax,law)
       elseif(law.ge.2021) then
+         call njomit(d,fdiv)
          call njtax21(d,c,statax,law,fdiv)
       endif
 c Keep full precision for marginal rates, including at cent ties.
@@ -70,8 +71,7 @@ c mtr=20 or 72, which must not change the rules for the return.
 
 c Wages and business income of the spouse under 62, GIT-1&2 p. 25.
 c Losses count as zero on each line, so take no more than the
-c couple's own line. nlaw has put back what option 49 left out,
-c so a sum of zero is two amounts that cancel.
+c couple's own line after option 49.
       double precision function younger(d)
       implicit double precision(a-h,o-z)
       dimension d(255)
@@ -132,6 +132,21 @@ c and reflects option 49. Compare investment income in cents.
       njeicwaiver=c(255).ge.1d0.and.
      &   max(wcent(cleanfagi(d,c),d),wcent(c(255),d)).lt.eiclim
      &   .and.wcent(c(179)-eicdiv()/stflate(d),d).le.dy(law)
+      end
+
+c Work on statax's private copy or the rebate's qualifying return.
+c Keep the dividend marker that the caller will subtract. Remove
+c both shares of an omitted total, or just the spouse's profit.
+      subroutine njomit(d,fdiv)
+      implicit double precision(a-h,o-z)
+      dimension d(255)
+      common /psubr/ dummy(13),extnd(0:100)
+      i=int(extnd(49))
+      if(i.eq.11) d(85:86)=0d0
+      if(i.eq.12) d(12)=fdiv
+      if(i.eq.17) d(216)=0d0
+      if(i.eq.216) d(17)=d(17)-d(216)
+      if(any(i.eq.[11,14,17,20,72,211,212,214,215,216])) d(i)=0d0
       end
 
       subroutine njtax21(d,c,statax,law,fdiv)

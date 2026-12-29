@@ -234,7 +234,7 @@ c Itemized Deduct
 c Option 49 at 50 has already left Iowa income tax out of c(30).
       sit=d(50)
       if(int(extnd(49)).eq.50) sit=0d0
-      xitded=max(0d0,c(30)-sit)
+      feditems=c(30)
       cut=0d0
 c Rule 701-41.11 requires Schedule A even on a federal standard
 c return. Use the federal year and test AGI without the dividend.
@@ -242,11 +242,15 @@ c Slot 35 excludes medical expenses and other protected items.
       if(in(law,1991,2017).and.c(34).gt.0d0) then
          baseagi=cleanfagi(d,c)
          call peaselimit(int(d(101)),mlimit,baseagi,c(35),cut,cap)
-         feditems=c(30)-cut
-         if(extnd(61).gt.0d0.and.c(26).gt.0d0)
-     &      feditems=min(feditems,extnd(61))
-         xitded=max(0d0,feditems-sit*(1d0-cut/c(35)))
+         feditems=feditems-cut
+         sit=sit*(1d0-cut/c(35))
       endif
+c Cap Schedule A after the reduction, including a zero cut.
+c Iowa compares both choices from 1992. Keep the 1991 election.
+      if(extnd(61).gt.0d0.and.(in(law,1992,2017).or.
+     &   (law.eq.1991.and.c(34).gt.0d0.and.c(26).gt.0d0)))
+     &   feditems=min(feditems,extnd(61))
+      xitded=max(0d0,feditems-sit)
       if(law.le.1985)xitded = xitded+min(.05*d(65),100.*d(7))             
       if(law.le.2017.and.c(235).gt.0d0)
      &   xitded=max(0d0,xitded-c(235))

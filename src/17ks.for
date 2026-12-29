@@ -262,9 +262,14 @@ c and property tax. Nothing else. Option 49 leaves out its own item.
              if(i49.eq.51.or.i49.eq.54.or.i49.eq.56) own=own-d(i49)
              xitded=aifit(law)*own+c(23)
         else if(in(law,2013,2014)) then
-             xitded = aifit(law)*                                               
-     &       max(c(30)-sttax-c(23),0.0d0)
-     &    + c(23)                                                          
+c Schedule S Part C starts with Schedule A line 29. Remove
+c only the tax and gifts left after the limit, then restore
+c the gifts without the Kansas percentage reduction.
+          share=1d0
+          if(c(35).gt.0d0) share=1d0-c(34)/c(35)
+          gifts=c(23)*share
+          xitded=aifit(law)*max(c(24)-sttax*share-gifts,0d0)
+     &           +gifts
                                                                                 
         else if(law.ge.2018) then                                               
 c Option 49 leaves out its own item.

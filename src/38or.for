@@ -658,8 +658,11 @@ c Schedule WFC prints 200 through 250 percent to the nearest $50.
           fagi=cleanfagi(d,c)
           famagi=bandtop(wcent(fagi,d),fagi,fam(1,6),1d0,d)
         endif
+        costs=d(64)
+c ORS 315.262(3) rounds expenses before applying the rate.
+        if(law.ge.2001) costs=50d0*anint(costs/50d0)
         if(c(37).ge.wfei(law).and.invok)
-     &    famcr=d(64)*tablki(fam,7,famagi,d)
+     &    famcr=costs*tablki(fam,7,famagi,d)
       endif
 c non-refundable credits
       credit=polit+ecred+chcr+altcr+gcred+rcred

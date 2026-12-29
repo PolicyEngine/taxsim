@@ -101,13 +101,13 @@ c O.C.G.A. 48-7-20.1 to 20.4 return line 16 of an earlier Form
 c 500, up to a cap. Work that return out by its own year's law,
 c with the deduction that costs less in all. Liability years are
 c 2020, 2021, 2023 and 2024, paid two years later or, with option
-c 27=1, booked with the second return that the law requires.
+c 27=1, booked with the return whose tax they refund.
 c The year comes from the return and option 79. statax doesn't take
 c Georgia's law from option 21, so the refund doesn't either.
          lawst=int(d(101))+int(extnd(79))
          iy=0
          do k=2022,2026
-            if(k.ne.2024.and.rebatef(1d0,lawst,k-1,k).gt.0d0) iy=k-2
+            if(k.ne.2024.and.rebatef(1d0,lawst,k-2,k).gt.0d0) iy=k-2
          enddo
          i51=int(extnd(51))
          if(iy.eq.0.or.i51.eq.4) return
@@ -118,10 +118,14 @@ c Separate filers retain d(3)=2 even when recoded as heads.
          if(int(filing(int(d(2)),1.,2.,3.,2.)).eq.3.and.
      &      d(3).ne.2d0) cap=375d0
          saved=extnd
-         extnd(21)=0d0
+c With option 27=1 this return is the one refunded. Work it out
+c with its own federal year and options.
+         iyfed=iy
+         if(iy.eq.lawst) iyfed=int(d(101))
+         if(iy.ne.lawst) extnd(21)=0d0
          extnd(27)=2d0
          if(int(extnd(49)).eq.4.and.i51.ne.3) extnd(49)=0d0
-         extnd(79)=0d0
+         if(iy.ne.lawst) extnd(79)=0d0
          best=huge(best)
          f24=0d0
          f26=0d0
@@ -129,14 +133,14 @@ c Slot 4 is -2 for the standard deduction and -1 for itemizing.
          do k=2,1,-1
             if(any(i51.eq.[1,2]).and.k.eq.i51) cycle
             q=d
-            q(101)=iy
-            q(103)=iy
+            q(101)=iyfed
+            q(103)=iyfed
 c In 2021 the federal child credit also counted children of 17.
-            if(agevars) q(208)=numlt(merge(18,17,iy.eq.2021),q)
+            if(agevars) q(208)=numlt(merge(18,17,iyfed.eq.2021),q)
             if(i51.ne.3) q(4)=-k
             replay=int(extnd(88)).le.0
             band=0d0
-            call tcalc2(q,iy,0d0)
+            call tcalc2(q,iyfed,0d0)
             replay=.false.
             asmain=asmain.or.unsure
             cost=f(1)+f(74)

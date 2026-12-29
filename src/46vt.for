@@ -227,7 +227,15 @@ c Joint rates for surviving spouses, but joint-only limits stay put.
       if(mst.eq.3.or.mst.eq.6) sep = 2                                          
       rt = 0.                                                                   
       taxinc=c(29)
-      if(law.le.2000) then                                                      
+c IN-153 uses the smaller of Schedule D lines 15 and 16.
+c Count distributions but omit gains restored after option 49.
+      vtlong=d(70)
+      if(int(extnd(49)).eq.70) vtlong=0d0
+      vtgain=max(0d0,min(c(6),vtlong+d(18)))
+c 32 V.S.A. 5811(21)(B)(ii), federal income cap in 2008-09 and
+c from 2011 (2010 Act 160, secs. 60 and 62(18)), not in 2010.
+      vtcap=.4d0*max(0d0,c(29))
+      if(law.le.2000) then
           taxinc=vtbase(law,d,c)
 c Change in that base for another cent of wages
           call wagestep(d,fedby)
@@ -238,17 +246,17 @@ c Change in that base for another cent of wages
       else if(in(law,2001,2017)) then                                 
           taxinc=c(29)                                                        
           if(in(law,2002,2007)) then 
-              taxinc = max(0.0d0,taxinc-.4*max(0.0d0,c(6)))
+              taxinc=max(0d0,taxinc-.4d0*vtgain)
           elseif(in(law,2008,2009)) then                     
 c 2009 Special Session Act 1 sec. H.47b(a) adds back the federal
 c motor vehicle tax standard deduction in 2009 only.
              if(law.eq.2009.and.c(243).gt.0d0)
      &          taxinc=max(0.0d0,c(222)+c(243))
-             taxinc= max(0.0d0,taxinc-.4*min(max(0.0d0,c(6)),taxinc))
+             taxinc=max(0d0,taxinc-min(.4d0*vtgain,vtcap))
           elseif(law.eq.2010) then
-             taxinc=max(0.0d0,taxinc-min(2500.d0,max(0.0d0,c(6))))                
+             taxinc=max(0d0,taxinc-min(2500d0,vtgain))
           elseif(in(law,2011,2017)) then                                                     
-             taxinc=max(0.0d0,taxinc-min(5000.d0,max(0.0d0,c(6))))               
+             taxinc=max(0d0,taxinc-min(5000d0,vtgain,vtcap))
           endif
           if(c(26).gt.0.d0.and.law.ge.2015) then                              
              addd50 = min(c(24) - c(3),d(50))                          
@@ -259,7 +267,6 @@ c motor vehicle tax standard deduction in 2009 only.
           endif       
           if(law.eq.2017) taxinc = max(0.d0,taxinc - d(22))                     
       else if(law.ge.2018) then                                                 
-          taxinc=taxinc-min(5000.0d0,max(0.0d0,c(6)))                
 
 c Social Security Exemption Worksheet                                                      
          ssbded = 0.d0                                                             
@@ -273,7 +280,7 @@ c Social Security Exemption Worksheet
             ratio=ceil(ratio*100d0-.5d0)/100.
             ssbded=ratio*c(79)
          endif                
-         cgded=max(0d0,min(c(6),5000d0))
+         cgded=min(vtgain,5000d0,vtcap)
          agi = c(2) - d(22) - cgded - ssbded
 
          call vtdeductions(d,c,law,agi,exemp,stded)
@@ -736,18 +743,17 @@ c This is confusing
       if(mst.eq.3.or.mst.eq.6) sep = 2                                          
       rt = 0.
 c Capital Gains Exclusion (Form IN-153 2025 line numbers) 
-      x2=min(c(6),d(70))
+c Schedule D includes distributions but excludes dividends.
+      vtlong=d(70)
+      if(int(extnd(49)).eq.70) vtlong=0d0
+      x2=min(c(6),vtlong+d(18))
       x4=x2
-      x8=max(0d0,d(70))
+      x8=max(0d0,x4)
       x9=min(x8,5000d0)
-      cgded=max(0d0,x9)
+c Lines 20-21 use federal taxable income after deductions.
+      ftaxinc=max(0d0,c(29))
+      cgded=min(x9,.4d0*ftaxinc)
       dedf=0d0
-c see issue #573
-      if(c(24).gt.0d0) then
-         ftaxinc=c(29)
-      else
-         ftaxinc=c(67)-c(83)-c(177)
-      endif     
 
 c Social Security Exemption Worksheet                                                      
       ssbded = 0.d0                                                             

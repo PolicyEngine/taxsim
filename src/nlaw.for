@@ -69,8 +69,8 @@ c      if(mstat.eq.3.or.mstat.eq.6) data(3) = 2.
       i = int(extnd(49))
 c Slot 253 is private to the standard trial. Use 56 for interest.
       if(i.eq.253.and.in(lawyr,1983,1986)) i=0
-      lawst = lawyr + int(extnd(79))
-      if(int(extnd(21)).gt.1) lawst = int(extnd(21))
+      call stateyears(lawyr+int(extnd(79)),int(extnd(21)),
+     &                istlaw,lawst)
 c Count the original ages before option 49 can remove one.
       if(in(lawyr,2009,2023).and.in(lawst,2009,2013))
      &   call oldcounts(data,comnew,lawst)

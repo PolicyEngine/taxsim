@@ -1,0 +1,1 @@
+Kentucky laws from 1987 paired with federal years before 1977 count deductible alimony once and exclude political gifts from state items, correcting marginal rates. From 1990, federal standard filers also retain eligible Kentucky items, which can lower state tax. Federal itemizers with child care costs can pay more, because these costs no longer count as a Kentucky item.

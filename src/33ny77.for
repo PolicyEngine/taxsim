@@ -530,6 +530,8 @@ c tax rates for NY State Tax
      & stdd(1987:last)                                                          
       dimension xmp(1977:last)
       dimension htab1(2,5)
+      logical nyboth,nytry
+      common/nychoice/nyboth,nytry
       double precision hhcredny
       integer sep                                                               
       dimension ss(2018:2025)
@@ -1032,9 +1034,16 @@ c Exemptions for Dependents ONLY
          exemp=c(68)*xmp(law)                                              
       else                                                                      
          exemp=d(8)*xmp(law)                                                 
+c IT-201 item H: dependents whom the filer can claim federally.
+         if(d(105).gt.0d0.and.int(d(101)).ge.2005.and.
+     &      int(extnd(49)).ne.105) exemp=0d0
       endif                                                                     
 c Taxable Income                                                                
-      taxinc=max(0.0d0,agi-deduc-exemp)
+c IT-220 years already use cleanfagi. Remove the marker once
+c for both the schedule and the worksheet limits.
+      off=agimill(int(d(101)))/stflate(d)
+      if(in(law,1977,1982)) off=0d0
+      taxinc=max(0d0,agi-off-deduc-exemp)
       taxy = taxinc                                                             
 c 1985-86 IT-201 lines 49-52. Separate federal returns require
 c separate NY forms (status 4), with no family adjustment.
@@ -1123,11 +1132,9 @@ c Split income can leave a few bits above an exact threshold.
       endif
 c Compare income with limits in whole cents, without the $.001
 c TAXSIM adds to dividends. Straight lines use cagi, not rounded.
-      off=agimill(int(d(101)))
-      if(in(law,1977,1982)) off=0d0
       cagi=agi-off
       agix=wcent(cagi,d)
-      tix=wcent(taxinc-off,d)
+      tix=wcent(taxinc,d)
 c     The state maximum tax rates were reduced year by year                     
       do 998 i=1,15                                                             
       do 997 j=1,2                                                              
@@ -1725,6 +1732,9 @@ c The table jumps at multiples of $5,000, which end their bands.
          endif
          chcr=min(chcrmax,chcrmin)*frac*chr
          if(sep.eq.2) chcr=0
+c IT-216 follows eligibility for the federal credit.
+         if(d(105).gt.0d0.and.int(d(101)).ge.2005.and.
+     &      int(extnd(49)).ne.105) chcr=0
       endif           
       if(law.eq.1977.or.law.ge.1996) then                                       
          statax = statax - chcr                                                 
@@ -1747,6 +1757,20 @@ c Lines 22-28. IT-201 line 53 less care and property credits.
 c The household credit on line 54 does not reduce this offset.
          hhtax=max(0d0,taxbc-chcr-pcred)
          xtinc=max(0d0,hhpref-5000d0/sep-hhtax)
+c At the section 606(b) cutoff use the regular tax as reported
+c on IT-201 for both the IT-220 offset and the credit cap.
+c Keep smooth tax and rates when cents do not change eligibility.
+         if(in(law,1979,1981).and.gainp.gt.0d0.and.
+     &      int(d(105)).ne.1) then
+            regtax=wcent(taxbc,d)
+            offset=max(0d0,regtax-chcr-pcred)
+            prefinc=max(0d0,hhpref-5000d0/sep-offset)
+            if(wcent(agi+prefinc,d).lt.25000d0.neqv.
+     &         wcent(agi+xtinc,d).lt.25000d0) then
+               xtinc=prefinc
+               statax=max(0d0,regtax-chcr)
+            endif
+         endif
          amt=.06d0*xtinc
 c The household credit's test adds minimum taxable income to NY
 c income. In 1986 separate filers combine both spouses' exemptions.
@@ -1775,17 +1799,28 @@ c Test whole cents. The smoothed table keeps the exact income.
      &   (mst.eq.4.or.mst.eq.5).and.int(d(3)).ne.2.and.
      &   xitded.gt.0d0.and.xitded.lt.stded.and.
      &   gainp+otherp.gt.0d0) then
-         itick=itick+1
-         if(itick.eq.1) then
-            stdtax=statax-pcred+amt
-            deduc=xitded
-            itick=2
-            goto 901
-         elseif(statax-pcred+amt.ge.stdtax) then
-            deduc=stded
-            goto 901
+c In 1979-81 let tcalc2 settle each election separately. The
+c lower state tax can cost the federal Schedule A deduction.
+         if(in(law,1979,1981).and.int(extnd(30)).eq.0) then
+            nyboth=.true.
+            if(nytry) then
+               deduc=xitded
+               itick=3
+               goto 901
+            endif
+         else
+            itick=itick+1
+            if(itick.eq.1) then
+               stdtax=statax-pcred+amt
+               deduc=xitded
+               itick=2
+               goto 901
+            elseif(statax-pcred+amt.ge.stdtax) then
+               deduc=stded
+               goto 901
+            endif
+            itick=3
          endif
-         itick=3
       endif
 
 c New York State earned income credit - refundable                              
@@ -1899,6 +1934,9 @@ c IT-213 line 4 includes age 17 in 2021. Line 5 still excludes
 c ages under 4 and over 16 when individual ages are available.
       nfed = nfedctc(d)
       numctc = min(nfed,numlt(17,d))-numlt(4,d)
+c IT-213: the child is claimed as a dependent on the federal return.
+      if(d(105).gt.0d0.and.int(d(101)).ge.2005.and.
+     &   int(extnd(49)).ne.105) numctc=0
       eschcr = 0.d0
       cphase = 110000.d0/sep                                                    
       if(mst.eq.1.or.mst.eq.4.or.mst.eq.7) cphase = 75000.d0                    
@@ -1916,7 +1954,10 @@ c who isn't a qualifying child. Line 6 is the child tax credit, so
 c keep no more than the children's own part after the phaseout,
 c worked out as on the federal return.
          kyr = int(d(101))
-         if(kyr.ge.1997) call phasebase(d,kyr,fbase,ftol,phss)
+         if(kyr.ge.1997) then
+            call phasebase(d,kyr,fbase,ftol,phss)
+            if(int(extnd(88)).eq.1) fbase=wcent(fbase,d)
+         endif
          if(in(kyr,2018,2026).and.kyr.ne.2021) then
             odc = 500d0*max(0d0,d(8)-nfed)
             if(odc.gt.0d0) then
@@ -1938,7 +1979,7 @@ c        The limit is tested in whole cents.
          if(d(3).eq.2) then
             steps = max(0d0,ceil((c(2)-cphase-.01d0)/1000d0))
             if(int(extnd(88)).eq.1.and.kyr.ge.1997)
-     &         steps = phaseunits(wcent(fbase,d),cphase,1000d0,ftol)
+     &         steps = phaseunits(fbase,cphase,1000d0,ftol)
             flin8 = min(flin8,max(0d0,1000d0*nfed-50d0*steps))
          endif
       else if(in(law,2018,2023).and.numctc.gt.0) then
@@ -2061,8 +2102,9 @@ c Additional Empire State Tax Credit for 2023 https://www.nysenate.gov/legislati
 c Family Tax Relief Credit-refundable-with a dependent under 17 y.o.            
       famref = 0.                                                               
       if((law.ge.2015..and.law.le.2016).and.statax.ge.0.d0.and.                 
-     &(agix.ge.40000d0.and.agix.le.300000d0).and.ndeplt(17,d).gt.0)
-     & then
+     &(agix.ge.40000d0.and.agix.le.300000d0).and.ndeplt(17,d).gt.0
+     &.and.(d(105).le.0d0.or.int(d(101)).lt.2005.or.
+     &   int(extnd(49)).eq.105)) then
          famref = 350.d0                                                        
          statax = statax - famref                                               
       endif

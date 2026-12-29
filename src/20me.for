@@ -311,7 +311,11 @@ c lookup excess to zero. Test in dollars before status scaling.
 c ---------------------------------------------------                           
 c    Extra Tax                                                                  
       amt=0.                                                                    
-      if(law.le.1985) then
+c PL 1977 c. 424, section 5203. Form 4625 is an add-on,
+c separate from both the regular tax and the general credit.
+      if(in(law,1977,1978).and.in(int(d(101)),1977,1978)) then
+         amt=.15d0*c(63)
+      elseif(law.le.1985) then
          if(c(70).gt.0d0) amt=.15d0*max(0d0,c(70)-c(28))
       elseif(law.le.2011.and.extnd(50).le.0d0) then
          amt=max(0d0,meminimum()-statax)
@@ -662,48 +666,46 @@ c The state year, including option 79, determines eligibility.
 
 c Could itemizing raise the federal minimum tax of 1977-82? Interest,
 c gifts and other items above 60 percent of income were a preference.
-c With no regular tax, income is low and they reach the minimum tax
-c only beside capital gains. Leave out what mtr adds, so a return
-c and its marginal pass agree. A large step in gains (option 52)
-c stays in if it can bring the minimum tax beside itemized
-c deductions. Of these,
-c 60 to 100 percent of income count. The first $10,000 of preferences
-c are free, and from 1979 the first $20,000 of income after the
-c deductions with 60 percent of gains, half on a separate return.
-c Taxes don't count among the 60 to 100 percent then (Form 6251).
-c From 1979 the other preferences have a tax of their own, the same
-c with either deduction. Amounts are in the state year's dollars.
+c Law79's gain deduction, c(7), already nets short losses, uses
+c the year's exclusion and respects option 49. Test the entire
+c preference in cents, including any marginal step in gains.
       logical function mepref(d,c,iyear,iomit,flate)
       implicit double precision(a-h,o-z)
-      logical mintax
+      double precision items
       dimension d(255),c(255)
       common/mtrstep/fdiff,mtr
-c A short-term loss comes off the gains first. Leave no doubt out: take
-c 60 percent of gains from 1978 (sales after October), and take the
-c larger excess deductions, with or without the taxes, one of which
-c option 49 can have left out.
-      gains=d(70)
-      gnet=max(0d0,gains+min(0d0,d(68)))
-      if(iomit.eq.68) gnet=max(0d0,gains)
-      prefs=d(81)
+      mepref=.false.
+      if(iyear.gt.1982) return
+c As for the zero bracket test, use items before the imputed
+c state payment. Otherwise denying the election can itself
+c create a deduction that brings AMTI back under the limit.
+      sched=c(30)
+      if(iomit.ne.50) sched=sched-d(50)
       free=1d4/flate
       if(d(2).eq.3d0.or.d(2).eq.6d0) free=free/2
       if(iyear.le.1978) then
-         extra=max(0d0,min(c(30),max(0d0,c(2)))-.6d0*max(0d0,c(2)))
-         share=.5d0
-         if(iyear.eq.1978) share=.6d0
-         mintax=share*gnet+prefs+extra.gt.free
+c Form 4625 line 1(a) caps eligible items at AGI. Slot 81
+c supplies a total instead. Leave out a probe of that total.
+         prefs=d(81)
+         if(mtr.eq.81) prefs=prefs-fdiff/flate
+         if(prefs.le.1d-6) then
+            items=sched-c(20)
+            if(iomit.ne.61) items=items-max(0d0,d(61)-100d0/flate)
+            prefs=c(7)+max(0d0,min(items,c(2))-.6d0*max(0d0,c(2)))
+         endif
       else
-         taxes=d(50)+d(51)+d(52)+d(54)+d(55)
-         extra=max(0d0,c(30)-taxes-.6d0*max(0d0,c(2)-taxes))
-         extra=max(extra,c(30)-.6d0*max(0d0,c(2)))
-         mintax=c(2)-c(30)-c(83)+.6d0*gnet+extra.gt.2*free
+c Form 6251 lines 4a-b. Exclude taxes, medical and casualty
+c expenses from both items and AGI. CSV otheritem counts as
+c excluded, as in law79. Other preferences have a separate tax.
+         items=c(31)+c(21)+c(22)
+         if(iomit.ne.53) items=items+d(53)
+         if(iomit.ne.63) items=items+d(63)
+         reduced=max(0d0,c(2)-(sched-items))
+         extra=max(0d0,items-.6d0*reduced)
+         prefs=c(2)-sched-c(83)+c(7)+extra
+         free=2*free
       endif
-      if(mtr.eq.70.and..not.mintax) gains=gains-fdiff/flate
-      if(mtr.eq.81) prefs=prefs-fdiff/flate
-      if(iomit.eq.70) gains=0d0
-      mepref=iyear.le.1982.and.(gains.gt..005d0/flate.or.
-     &   prefs.gt.1d-6.or.d(164).gt.0d0)
+      mepref=wcent(prefs,d).gt.free+1d-6.or.d(164).gt.0d0
       end
 
       subroutine metax(d,c,statax,law,flate)
@@ -881,7 +883,8 @@ c voluntary election when neither choice leaves taxable income.
 c Slot 30 still holds Schedule A. Restore it only on Maine's
 c copy, never on a standard trial or a nonitemizer gift return.
 c Through 1982 much of the itemized amount was a tax preference.
-c If it could raise the federal minimum tax, nobody would itemize.
+c Tcalc2 prices items that can change minimum tax federally.
+c Restore only elections safe to make on the state copy.
 c Schedule A must be over the zero bracket amount, in cents, without
 c state tax: the input doesn't have the tax paid in the year. Where
 c the return itself itemizes only by this rule, elect0, the marginal
@@ -906,7 +909,8 @@ c amount and a nonitemizer's own gifts.
             if(back) c(30)=c(30)+c(231)
          endif
          if(law.le.1986.and.in(iyear,1977,1986).and.
-     &      .not.mepref(d,c,iyear,iomit,flate).and.
+     &      ((fdiff.ne.0d0.and.elect0(k).and.mtr.ne.70).or.
+     &       .not.mepref(d,c,iyear,iomit,flate)).and.
      &      d(4).ne.-2d0.and.c(26).eq.0d0.and.c(29).eq.0d0
      &      .and.(back.or.c(23).eq.0d0).and.over) then
             if(fdiff.eq.0d0) then

@@ -32,7 +32,7 @@ taxsimid,year,state,mstat,page,sage,depx,age1,pwages,swages,proptax,mortgage,oth
 # 16 2017 itemizes despite 51=1. Virginia tax $14,064.03.
 16,2017,47,1,40,0,0,0,250000,0,0,0,0,0,2,51,1
 # 17 2017 income tax only, #254. Virginia tax $6,589.03.
-17,2017,47,1,40,0,0,0,120000,0,0,0,0,0,2,0,0
+17,2017,47,1,40,0,0,0,120000,0,0,0,0,0,2,51,2
 # 18 2017 switches to standard. Virginia tax $5,266.53.
 18,2017,47,1,40,0,0,0,100000,0,0,1200,0,0,2,0,0
 # 19 2018 mortgage. Virginia tax $9,303.03.

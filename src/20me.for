@@ -454,7 +454,7 @@ c In 2017 the base still counts actual exemptions.
 c Schedule PTFC/STFC line 3 adds back business and capital losses.
 c Keep the earlier worksheets' other adjustments on loss-free rows.
          if(law.ge.2021.or.c(6).lt.0d0.or.
-     &      d(17)+sum(d(211:215)).lt.0d0) then
+     &      bizme(d).lt.0d0) then
             agix=max(0d0,tis)
          else
             agix=max(0d0,c(2)+d(91)-c(79))+.5d0*c(175)
@@ -871,7 +871,7 @@ c The 2020 nonitemizer deduction comes after the benefit test.
       basetol=64d0*epsilon(1d0)*scale
 c The sales worksheet reads gross benefits and adds back losses.
 c Count restored inputs only if they enter those adjustments.
-      bloss=min(0d0,d(17)+d(211)+d(212)+d(213)+d(214)+d(215))
+      bloss=min(0d0,bizme(d))
       tis=beforeSS-bloss+c(17)+d(91)-min(0d0,c(6))
       if(law.eq.2020) tis=tis+d(82)-c(78)
       scale=scale+abs(d(91))
@@ -1529,4 +1529,16 @@ c and choose the next value so the printed tax rounds up.
       cents=100d0*tax
       if(abs(mod(cents,1d0)-.5d0).le.100d0*tol)
      &   tax=nearest(anint(2d0*cents)/200d0,1d0)
+      end
+
+      double precision function bizme(d)
+c Business income in household income. Option 49 leaves one
+c input out of income, so its loss isn't added back.
+      implicit double precision(a-h,o-z)
+      common /psubr/ dummy(13),extnd(0:100)
+      dimension d(255)
+      i49=int(extnd(49))
+      bizme=d(17)+sum(d(211:215))
+      if(i49.eq.17.or.(i49.ge.211.and.i49.le.215))
+     &   bizme=bizme-d(i49)
       end

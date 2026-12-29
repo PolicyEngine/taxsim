@@ -1,1 +1,1 @@
-South Carolina with option 88 kept cents in taxable income for some standard deduction filers and itemizers in 1987–2008, 2014 and 2020–21. Rounding to whole dollars can raise or lower their tax by a few cents.
+South Carolina, option 88: taxable income is now rounded to whole dollars in 1987 to 2008, 2014, 2020 and 2021 too, as the form says. The tax moves by up to four cents.

@@ -1,1 +1,1 @@
-North Dakota, 2021–25: Joint filers can get a larger marriage penalty credit because profits now count less half the self-employment tax. Counting income or losses excluded by option 49 could make the credit too high or too low.
+North Dakota 2021 to 2025: in the marriage penalty credit a business profit now counts less half of the self-employment tax, as in the booklets, not at 92.35%. Wages, pensions and business income that option 49 leaves out no longer count.

@@ -1,0 +1,1 @@
+From 1990, option 49 now leaves omitted businesses out of federal earned income and qualified business income, including a spouse’s share of combined income. This can raise or lower income tax and the earned income and care credits. Payroll tax and its deduction from gross income stay the same.

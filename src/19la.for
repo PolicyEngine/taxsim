@@ -562,6 +562,7 @@ c For dependent filers, positive nonprop is a taxable fellowship.
 c Negative adjustments reduce AGI only. The SE deduction began
 c in 1990. The EIC earnings in c(255) exclude both signs.
       seded=.5d0*setax
+      call carejoint(d,lawyr,earnh,earnw,seded,qsep,qses,qtax)
       stearn=max(0d0,d(11)+d17+d(21)-seded)
       earny=stearn
       if(d(105).gt.0d0)
@@ -804,10 +805,10 @@ c Reg. 1.199A-3(b)(1)(vi); Form 8995-A instr. "Determining your QBI"
         seih=max(0d0,d(17)-d(216))+max(0d0,d(211))+max(0d0,d(212))
         seis=max(0d0,d(216))+max(0d0,d(214))+max(0d0,d(215))
         sesst=0d0
-        if(seih.gt.0d0) sesst=seficap*max(0d0,d(212))/seih
-        if(seis.gt.0d0) sesst=sesst+seficas*max(0d0,d(215))/seis
+        if(seih.gt.0d0) sesst=qsep*max(0d0,d(212))/seih
+        if(seis.gt.0d0) sesst=sesst+qses*max(0d0,d(215))/seis
         sesst=sesst/2d0
-        sebus=sen/2d0-sesst
+        sebus=qtax/2d0-sesst
         ptded  =.2d0*((ptsst-sesst)*(1.d0-perc)+ptbus-sebus)
         ptded  =max(0.d0,min(ptded,ptlim))
          
@@ -1085,9 +1086,8 @@ c Section 21(e)(2) requires a joint return for married filers.
       child = min(d(64),3000.0d0*ncccr)                                    
       if(mstat.ne.2) then
 c Form 2441 excludes taxable alimony d(21) from earned income.
-         careinc = d(11)+d17-.5d0*setax
+         careinc = d(11)+d17-seded
       else
-         call carejoint(d,lawyr,earnh,earnw)
          careinc=min(earnh,earnw)
       endif
       call savecare(d(64),careinc)
@@ -1141,7 +1141,7 @@ c applies even when only one spouse is 65 or older.
 
 c    EARNED INCOME TAX CREDIT
 c Section 32(c)(2). Save earnings before eligibility in c(255).
-      eicinc = max(0.0d0,d(11)+d17-.5d0*setax)
+      eicinc = max(0.0d0,d(11)+d17-seded)
       call eiccr(d,lawyr,agi,eicinc,earncr,rtbs)
       eicme=earncr
       call eicage(lawyr,d,eicf)

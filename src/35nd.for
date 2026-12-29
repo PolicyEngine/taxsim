@@ -5,6 +5,9 @@
       logical in,isexe,agevars,depvars,ispuf
       logical usetab,exemptss,printhead,surtax,older,nost,keepnd
       logical nogift
+      double precision ndcredit
+      logical ndtrial,nduse
+      common/ndse/ndcredit,ndtrial,nduse
       common/ndgiftc/nogift
       common/mtrstep/fdiff,mtr
       double precision ndtable
@@ -632,7 +635,12 @@ c ND-1 marriage penalty credit lines 7 and 9 both use single rates.
      &  call look(tab23,taxin4,3,n,tax4,1d0,0d0,rt4,d)
              crdmar = max(0.0d0,schedtax-tax3-tax4)
              crdmar = min(crmax(law),crdmar)                                    
-             credit = credit + crdmar                                           
+          endif
+c Carry just the marriage credit from the separate ND-1 worksheet.
+          if(ndtrial) ndcredit=crdmar
+          if(nduse) crdmar=ndcredit
+          if(crdmar.gt.0d0) then
+             credit = credit + crdmar
              statax = max(0.0d0,statax - crdmar)
           endif                                                                 
       endif

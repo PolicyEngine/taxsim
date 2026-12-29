@@ -31,6 +31,10 @@ c
       dimension data(255)                                                       
       dimension divparts(2),wageparts(2)
       logical in,tableamt,qss
+      double precision ndcredit
+      logical ndtrial,nduse
+      common/ndse/ndcredit,ndtrial,nduse
+      logical omitsp
       logical isexe,agevars,depvars,ispuf
       common/comexe/isexe,agevars,depvars,ispuf
       common/xcom/x(55)
@@ -93,7 +97,13 @@ c Option 89 folds state and rent into other property income.
      &         +abs(data(79)-data(211)-data(212))
          endif
       endif
-      if(i.gt.0) then                                                           
+c Remove the spouse's share from the combined amount as well.
+      omitsp=i.eq.216.and.lawyr.ge.1990.and..not.ndtrial
+      if(omitsp) then
+         bothse=data(17)
+         data(17)=bothse-data(216)
+      endif
+      if(i.gt.0) then
         datai = data(i)                                                         
         data(i) = 0.                                                            
       endif                                                                     
@@ -135,10 +145,14 @@ c Pub. 596 subtracts AMT even when there is no ACTC to probe.
      &         .and.comnew(59).gt.0d0
           if(tableamt.or.(comnew(70).gt.0.and.comnew(143).eq.1.and.
      &        data(105).ne.1).or.(i.eq.11.and.comnew(118).ne.0)) then
+             if(omitsp) data(17)=bothse
+             if(i.eq.17.and.mstat.eq.2) data(216)=separt
              if(i.gt.0) data(i) = datai
              call actcamtrate(data,lawyr,i,tableamt)
              ctcred=ctckept
 c State amounts below still need the option 49 omission.
+             if(omitsp) data(17)=bothse-datai
+             if(i.eq.17.and.mstat.eq.2) data(216)=0d0
              if(i.gt.0) data(i) = 0d0
           endif
       endif
@@ -156,6 +170,7 @@ c c(238) is net short-term gain. c(179) uses EITC rules.
       comnew(237)=data(14)+portprop(data,lawyr)
       comnew(238)=max(0d0,min(data(68),comnew(5)))
       if(i.gt.0) data(i) = datai
+      if(omitsp) data(17)=bothse
       if(i.eq.12) data(176:177) = divparts
       if(mstat.eq.2) then
          if(i.eq.11) data(85:86) = wageparts

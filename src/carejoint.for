@@ -1,8 +1,14 @@
-      subroutine carejoint(d,lawyr,primary,spouse)
+      subroutine carejoint(d,lawyr,primary,spouse,seded,qsep,qses,
+     &                     qtax)
 c Form 2441 lines 4 and 5. Use each spouse's signed Schedule SE
 c line 3 profit, before the 92.35% adjustment for payroll tax.
       implicit none
       integer lawyr,i49
+      logical business
+      double precision ndcredit
+      logical ndtrial,nduse
+      common/ndse/ndcredit,ndtrial,nduse
+      double precision seded,qsep,qses,qtax
       double precision d(255),c(255),primary,spouse,seh,sew
       double precision left(255),pay(255),boasdi,bemtx
       double precision foasdi,femtx,psub,extnd
@@ -19,13 +25,30 @@ c Option 49 leaves the payroll tax whole. The care limit loses
 c only the deduction for the business income that is left.
       pay=c
       i49=int(extnd(49))
-      if(i49.eq.11.or.i49.eq.17) then
+      business=lawyr.ge.1990.and..not.ndtrial.and.
+     &         any(i49.eq.[17,211,212,214,215,216])
+      if(i49.eq.11.or.i49.eq.17.or.business) then
          boasdi=foasdi
          bemtx=femtx
          left=d
          call sstax(left,pay,lawyr)
          foasdi=boasdi
          femtx=bemtx
+      endif
+c Use the remaining businesses for earned income and QBI.
+c Leave the full Schedule SE adjustment to AGI and payroll intact.
+      if(business) then
+         seded=.5d0*pay(175)
+         if(lawyr.eq.2011.or.lawyr.eq.2012) seded=pay(214)
+      else
+         pay(213)=c(213)
+      endif
+      qtax=pay(213)
+      qsep=c(209)
+      qses=c(210)
+      if(business) then
+         qsep=pay(209)
+         qses=pay(210)
       endif
 c IRC 164(f) starts in 1990. During the payroll tax holiday
 c sstax saves the two Schedule SE line 13 deductions directly.

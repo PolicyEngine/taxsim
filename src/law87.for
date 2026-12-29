@@ -311,6 +311,8 @@ c Other adjustments
 c sstax computes the 2011-2012 SE deduction separately by spouse.
       seded = .5d0*setax
       if(lawyr.eq.2011.or.lawyr.eq.2012) seded = c214
+      agided=seded
+      call carejoint(d,lawyr,earnh,earnw,seded,qsep,qses,qtax)
 c Keep the signed state input c(37). Some states reverse d(21).
 c For dependent filers, positive nonprop is a taxable fellowship.
 c Negative adjustments reduce AGI only. The SE deduction began
@@ -326,7 +328,7 @@ c Share this pass's earnings after option 49 with Idaho.
       depearn=earny
 c Total adjustments
       adjust = disab+keogh+d(30)+d(62)+d(124)+amov+d(27)
-      if(lawyr.ge.1990) adjust = adjust+seded
+      if(lawyr.ge.1990) adjust = adjust+agided
       agi = ti-adjust
 c rate (such as .2 times secondary earnings) (extnd(69))                        
 c maximum earning eligible for deduction     (extnd(70))                        
@@ -843,10 +845,10 @@ c Reg. 1.199A-3(b)(1)(vi); Form 8995-A instr. "Determining your QBI"
         seih=max(0d0,d(17)-d(216))+max(0d0,d(211))+max(0d0,d(212))
         seis=max(0d0,d(216))+max(0d0,d(214))+max(0d0,d(215))
         sesst=0d0
-        if(seih.gt.0d0) sesst=seficap*max(0d0,d(212))/seih
-        if(seis.gt.0d0) sesst=sesst+seficas*max(0d0,d(215))/seis
+        if(seih.gt.0d0) sesst=qsep*max(0d0,d(212))/seih
+        if(seis.gt.0d0) sesst=sesst+qses*max(0d0,d(215))/seis
         sesst=sesst/2d0
-        sebus=sen/2d0-sesst
+        sebus=qtax/2d0-sesst
         ptded  =.2d0*((ptsst-sesst)*(1.d0-perc)+ptbus-sebus)
 c Past the limit each dollar of taxable income adds 20 cents.
 c Below it a smaller SE tax deduction adds 20% of itself.
@@ -1532,7 +1534,6 @@ c Form 2441 includes wages and business earnings; alimony is unearned.
          endif
          carelim=careinc
       else
-         call carejoint(d,lawyr,earnh,earnw)
          carelim=min(earnh,earnw)
       endif
       call savecare(d(64),carelim)
@@ -2569,6 +2570,8 @@ c at one cent more primary wages, holding the state deduction fixed.
       base = c
       call actcprobe(d,lawyr,step,wages,c)
 c Apply option 49 after payroll, as on the base return.
+      if(i.eq.216.and.lawyr.ge.1990) wages(17)=wages(17)-wages(216)
+      if(i.eq.17.and.d(2).eq.2) wages(216)=0d0
       if(i.gt.0) wages(i) = 0d0
       if(i.eq.12) wages(176) = 0d0
       c(208) = base(208)

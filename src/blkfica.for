@@ -7,7 +7,11 @@
       common/ hratec/hrate(1960:last)
       common/stratec/strate(1960:last)
       common/shratec/shrate(1960:last)
+      double precision ndcredit
+      logical ndtrial,nduse
+      common/ndse/ndcredit,ndtrial,nduse
 
+      data ndtrial,nduse/2*.false./
 c Medicare had its own ceiling in 1991-93. Zero means no limit.
       data himax/
      6   4800d0,  4800d0,  4800d0,  4800d0,  4800d0,

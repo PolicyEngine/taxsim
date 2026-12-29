@@ -391,10 +391,26 @@ c Limit nonrefundable credits before comparing filing statuses.
       gcred=min(gcred,taxbc)
       chcr=min(care,taxbc-gcred)
       statax=taxbc-gcred-chcr
+c Compare filing methods after the EITC from 2021.
+      eicnon=0d0
+      eicref=0d0
+      if(law.ge.2021) then
+         eicref =.045d0*c(59)
+         eicnon =.2d0*c(59)
+         if(form) then
+            eicref=dnint(rndup(eicref))
+            eicnon=dnint(rndup(eicnon))
+         endif
+      endif
       if(sepbc.lt.1d19) then
          call desep(yh,yw,stath,statw,gcredt,gcreds,
-     &              int(d(8)),pcrd,care,stats,chcrs)
-         if(stats.lt.statax) then
+     &              int(d(8)),pcrd,care,stats,chcrs,eicnon,
+     &              eicref,sepcap)
+         due=statax-max(eicref,min(statax,eicnon))
+         separate=stats-max(eicref,sepcap)
+         if(separate.lt.due.or.
+     &      (separate.eq.due.and.stats.lt.statax)) then
+            eicnon=sepcap
             sepcmb=.true.
             agi=agit+agis
             stded=stdsep
@@ -417,12 +433,6 @@ c since 2006, EITC - non-refundable
          credit = earncr
       else if(law.ge.2021) then                                                 
 c ref crdt of 4.5% of the fed eic or a nonref crdt of 20% of the fed eic        
-         eicref =.045d0*c(59)
-         eicnon =.2d0*c(59)
-         if(form) then
-            eicref=dnint(rndup(eicref))
-            eicnon=dnint(rndup(eicnon))
-         endif
          statax1=statax-eicref
          statax2=max(0d0,statax-eicnon)
          if(statax1.lt.statax2) then 

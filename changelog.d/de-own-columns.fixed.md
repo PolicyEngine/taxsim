@@ -1,0 +1,1 @@
+Delaware couples filing separately on one return could pay too much or too little when spouses shared pensions in 2021–23 or received unemployment pay in 2021. From 2021, limiting the earned income credit to the spouse with more tax due can raise their tax.

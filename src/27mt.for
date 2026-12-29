@@ -975,8 +975,8 @@ c Form 2 line 20 cannot go below zero (HB 816 sec. 4).
             rebate=rebatef(rebate,law,2021,2023)
          endif
 c The main program saves the winning base return in /state/.
-c Hold its 2021 line 20 rebate fixed on every marginal trial.
-         if(fdiff.ne.0d0) rebate=baseout(14)
+c Only a payment in 2023 is independent of this year's tax.
+         if(law.eq.2023.and.fdiff.ne.0d0) rebate=baseout(14)
          statax=statax-rebate
       endif
       if(int(extnd(30)).eq.127) write(*,mt27)

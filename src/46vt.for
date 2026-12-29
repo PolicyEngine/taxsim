@@ -276,8 +276,13 @@ c Social Security Exemption Worksheet
             else                                                                   
                phb = ssbx(1,law)                                                       
             endif
-            ratio=twn((phb-agi)/1d4,0d0,1d0)
-            ratio=ceil(ratio*100d0-.5d0)/100.
+c IN-111 rounds the phaseout percent after whole-dollar AGI.
+            ssagi=cleanfagi(d,c)
+            ratio=twn((phb-ssagi)/1d4,0d0,1d0)
+            if(int(extnd(88)).eq.1) then
+               ssover=wdollar(ssagi,d)-(phb-1d4)
+               ratio=1d0-anint(twn(ssover,0d0,1d4)/100d0)/100d0
+            endif
             ssbded=ratio*c(79)
          endif                
          cgded=min(vtgain,5000d0,vtcap)
@@ -546,6 +551,11 @@ c household income up to $47,000, capped at $3,000; dependents barred.
              mill=0d0
              if(.not.ispuf) mill=min(.001d0,max(0d0,d(12)))
              div=d(12)-mill
+c nlaw restores omitted dividends before the state calculation.
+             if(int(extnd(49)).eq.12) then
+                div=0d0
+                mill=0d0
+             endif
 c 32 V.S.A. 6061(5)(A) (Act 143 of 2012 sec. 10) nets sole-proprietor
 c gains and losses (HI-144 line i), but keeps rental/royalty (line l)
 c and K-1/S-corp/farm gains (line m) floored separately at zero.
@@ -762,9 +772,13 @@ c Social Security Exemption Worksheet
          else                                                                   
             phb = sse(1,law)                                                       
          endif
-         ratio=twn((phb-agi)/1d4,0d0,1d0)
-         ratio=ceil(ratio*100d0-.5d0)/100.
-         ratio=anint(ratio*100d0)/100d0
+c IN-111 rounds the phaseout percent after whole-dollar AGI.
+         ssagi=cleanfagi(d,c)
+         ratio=twn((phb-ssagi)/1d4,0d0,1d0)
+         if(int(extnd(88)).eq.1) then
+            ssover=wdollar(ssagi,d)-(phb-1d4)
+            ratio=1d0-anint(twn(ssover,0d0,1d4)/100d0)/100d0
+         endif
          ssbded=ratio*c(79)
       endif                                                                    
       agi = c(2) - d(22) - cgded - ssbded

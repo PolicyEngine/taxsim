@@ -34,6 +34,7 @@ c calculation resets /newshr/ and /calc/ before using them again.
       logical wide,separate,eicok
       logical unsure,bytrial,asmain,before
       common/gaown/paidk(2),unsure,bytrial,asmain,before
+      common/gayear/owncap
       logical isexe,agevars,depvars,ispuf
       common/comexe/isexe,agevars,depvars,ispuf
 
@@ -41,6 +42,7 @@ c calculation resets /newshr/ and /calc/ before using them again.
       replay=.false.
       bytrial=.false.
       asmain=.false.
+      owncap=0d0
       id=int(abs(d(6)))
       if(id.eq.24) then
 c 2023 Minn. Laws ch. 64, art. 1, sec. 49. Option 79 selects
@@ -117,15 +119,16 @@ c HB 1302 leaves out claimed dependents.
 c Separate filers retain d(3)=2 even when recoded as heads.
          if(int(filing(int(d(2)),1.,2.,3.,2.)).eq.3.and.
      &      d(3).ne.2d0) cap=375d0
+c The return refunds its own tax: tcalc does it once that is known.
+         if(iy.eq.lawst) then
+            owncap=cap
+            return
+         endif
          saved=extnd
-c With option 27=1 this return is the one refunded. Work it out
-c with its own federal year and options.
-         iyfed=iy
-         if(iy.eq.lawst) iyfed=int(d(101))
-         if(iy.ne.lawst) extnd(21)=0d0
+         extnd(21)=0d0
          extnd(27)=2d0
          if(int(extnd(49)).eq.4.and.i51.ne.3) extnd(49)=0d0
-         if(iy.ne.lawst) extnd(79)=0d0
+         extnd(79)=0d0
          best=huge(best)
          f24=0d0
          f26=0d0
@@ -133,14 +136,14 @@ c Slot 4 is -2 for the standard deduction and -1 for itemizing.
          do k=2,1,-1
             if(any(i51.eq.[1,2]).and.k.eq.i51) cycle
             q=d
-            q(101)=iyfed
-            q(103)=iyfed
+            q(101)=iy
+            q(103)=iy
 c In 2021 the federal child credit also counted children of 17.
-            if(agevars) q(208)=numlt(merge(18,17,iyfed.eq.2021),q)
+            if(agevars) q(208)=numlt(merge(18,17,iy.eq.2021),q)
             if(i51.ne.3) q(4)=-k
             replay=int(extnd(88)).le.0
             band=0d0
-            call tcalc2(q,iyfed,0d0)
+            call tcalc2(q,iy,0d0)
             replay=.false.
             asmain=asmain.or.unsure
             cost=f(1)+f(74)

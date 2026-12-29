@@ -1,0 +1,1 @@
+Colorado: when option 49 leaves out a pension or Social Security, Colorado's subtractions and refunds leave it out too. For a pension of $20,000 the tax was $900 too low in 2021. Unemployment pay in 2020 and the household credits before 1987 follow option 49 as well.

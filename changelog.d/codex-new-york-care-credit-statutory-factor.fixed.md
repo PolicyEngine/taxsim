@@ -1,0 +1,1 @@
+New York families with dependent care costs in 2018–2025 could receive too much or too little credit because the calculation interpolated between printed table entries. Use the income formula and include the upper end of each band.

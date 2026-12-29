@@ -9,7 +9,7 @@ taxsimid,year,state,mstat,page,sage,depx,age1,age2,age3,pwages,swages,psemp,divi
 3006,1984,18,1,70,0,0,0,0,0,0,0,0,0,0,0,0,40000,10000,0,0,0,85,79,-1,0,0,2
 3007,1986,18,1,70,0,0,0,0,0,0,0,0,0,0,0,0,30000,8000,0,0,0,85,79,-6,0,0,2
 3008,1984,18,1,70,0,0,0,0,0,0,0,0,0,0,0,0,40000,10000,0,0,0,85,0,0,0,0,2
-# The limit for one child is 2400. A cent less care costs .06 * (.01 + .0025) more. Rows 3012-3013 repeat row 3001 with option 88 and with care as the marginal item (.06 less .06 * .25 = 4.5 cents).
+# The limit for one child is 2400. A cent less care costs .06 * (.01 - .0025) more. Rows 3012-3013 repeat row 3001 with option 88 and with care as the marginal item (.06 less .06 * .25 = 4.5 cents).
 3010,1985,18,1,40,0,1,5,0,0,20000,0,0,0,0,0,0,0,0,0,2399.99,0,85,0,0,0,0,2
 3011,1985,18,1,40,0,1,5,0,0,20000,0,0,0,0,0,0,0,0,0,2400,0,85,0,0,0,0,2
 3012,1985,18,1,40,0,1,5,0,0,20000,0,0,0,0,0,0,0,0,0,2000,0,85,88,1,0,0,2
@@ -42,7 +42,8 @@ taxsimid,year,state,mstat,page,sage,depx,age1,age2,age3,pwages,swages,psemp,divi
 3034,1983,18,1,40,0,1,5,0,0,20000,0,0,0,0,0,0,0,0,0,2000,0,85,0,0,0,0,2
 3035,1989,18,1,40,0,1,5,0,0,20000,0,0,0,0,0,0,0,0,0,2000,0,85,0,0,0,0,2
 3036,1990,18,1,40,0,1,5,0,0,20000,0,0,0,0,0,0,0,0,0,2000,0,85,0,0,0,0,2
-# Option 79 with care: federal 1988 with Kentucky 1985 and 1987. Federal 1980 with Kentucky 1985 and federal 1991 with Kentucky 1989 keep the federal credit, since other amounts there aren't corrected.
+# Option 79 with care: federal 1988 with Kentucky 1985 and 1987. Federal 1980 with Kentucky 1985 keeps the federal credit.
+# 3040: Kentucky 1989 deducts 2000. .06 * (20000 - 956.88 - 2000) - 200 - 40 = 782.59.
 3037,1988,18,1,40,0,1,5,0,0,20000,0,0,0,0,0,0,0,0,0,2000,0,85,79,-3,0,0,2
 3038,1988,18,1,40,0,1,5,0,0,20000,0,0,0,0,0,0,0,0,0,2000,0,85,79,-1,0,0,2
 3039,1980,18,1,40,0,1,5,0,0,20000,0,0,0,0,0,0,0,0,0,2000,0,85,79,5,0,0,2
@@ -90,8 +91,8 @@ taxsimid,year,state,mstat,page,sage,depx,age1,age2,age3,pwages,swages,psemp,divi
 # The federal credit kept for Kentucky 1977-78 is the federal year's: .25 * 2000 = 500, plus mortgage interest of 1000. 20000 - 1933.60 - 1500 = 16566.40, tax 793.98 - 40 = 753.98.
 3069,1985,18,1,40,0,1,5,0,0,20000,0,0,0,0,0,0,0,0,0,2000,1000,85,79,-8,0,0,2
 3070,1985,18,1,40,0,1,5,0,0,20000,0,0,0,0,0,0,0,0,0,2000,1000,85,79,-7,0,0,2
-# 3071-72: min(4000,3600) for two dependents. 20000 - 3600
-# = 16400. Tax is 280 + .06 * 8400 - 60 = 724.
+# 3071-72: only age 5 qualifies. 20000 - 2400 = 17600.
+# Tax is 280 + .06 * 9600 - 60 = 796.
 3071,2021,18,1,40,0,2,5,17,0,20000,0,0,0,0,0,0,0,0,0,8000,0,85,79,-32,0,0,2
 3072,2021,18,1,40,0,2,5,17,0,20000,0,0,0,0,0,0,0,0,0,8000,0,85,79,-33,0,0,2
 # 3073: exclude 100 of 200 dividends, tax all 200 interest.

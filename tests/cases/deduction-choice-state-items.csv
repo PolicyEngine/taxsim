@@ -1,0 +1,4 @@
+taxsimid,year,state,mstat,page,sage,pwages,proptax,idtl,mtr
+# The federal minimum tax allows neither state taxes nor the standard deduction, so the two federal choices cost the same. The state's own deduction for the property tax stays in a marginal step: 5% in Mississippi and 7% in Arkansas, not 999%.
+1,2010,25,2,40,40,309601,14192,2,85
+2,2010,4,6,40,0,322045,15026,2,85

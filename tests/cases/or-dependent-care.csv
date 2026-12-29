@@ -1,11 +1,11 @@
 taxsimid,year,state,mstat,page,sage,pwages,swages,depx,age1,age2,childcare,idtl,opt1,opt1v
-# Schedule OR-WFHDC lines 11-15. Count the dependent filer and
-# both children. Household 3, row B, age 4 gives 18% of $1,000.
+# Schedule OR-WFHDC: a child under 13 qualifies only if the filer can
+# claim the child as a dependent. A claimed filer can't: no credit.
 3807,2021,38,8,25,0,4200,0,2,4,4,1000,2,0,0
 3808,2024,38,8,25,0,4200,0,2,4,4,1000,2,0,0
 1,2021,38,8,25,0,4200,0,2,4,4,1000,2,88,1
 2,2024,38,8,25,0,4200,0,2,4,4,1000,2,88,1
-# One child leaves a household of 2, row C, 28%.
+# The same with one child.
 3,2021,38,8,25,0,4200,0,1,4,0,1000,2,0,0
 4,2024,38,8,25,0,4200,0,1,4,0,1000,2,0,0
 # Count both filers on joint returns. The lower earner caps expenses.

@@ -1,0 +1,1 @@
+Hawaii 2013-15: gifts to charity don't count toward the cap of $25,000 to $50,000 on itemized deductions at federal incomes from $100,000 ($150,000 for heads of household, $200,000 on a joint return). Filers with large gifts paid too much.

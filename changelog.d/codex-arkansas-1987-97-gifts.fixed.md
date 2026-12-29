@@ -1,0 +1,1 @@
+Arkansas 1987–97 with option 79 and federal years 2018–25: itemizers pay less when the federal tax cap cut their property tax deduction or the calculation subtracted too much state income tax. They pay more when federal sales tax inflated their deductions.

@@ -434,6 +434,14 @@ c income before the itemized deduction reduction. Law79 keeps
 c the full gift in c(30) but moves it to c(231) on cancellation
 c and for ordinary nonitemizers from 1982.
       if(early) then
+c Federal Schedule A caps property plus income or sales tax.
+c Replace that line with Arkansas property taxes before taking
+c out federal gifts. Respect option 49 on each property tax.
+         if(in(int(d(101)),2018,2025)) then
+            xitded=c(30)-c(215)
+            if(int(extnd(49)).ne.51) xitded=xitded+d(51)
+            if(int(extnd(49)).ne.54) xitded=xitded+d(54)
+         endif
          fedgift=c(23)
          if(in(int(d(101)),1977,1986).and.c(231).gt.0d0)
      &      fedgift=c(231)

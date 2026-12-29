@@ -1,0 +1,1 @@
+Vermont from 2018: lower tax for federal standard filers missing the charitable credit and correct overstated income for Social Security recipients. In 2019–20, exclude dividends omitted by option 49 so renters get the full rebate.

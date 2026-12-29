@@ -70,7 +70,8 @@ c A one-cent wage bump magnifies tax differences by 10,000.
       common/saltfix/nofix
       logical mecare,lastitem,mecared,forced,mepref
       common/mtrstep/fdiff,mtr
-      logical mebase,price
+      logical mebase,price,recheck
+      double precision mestate(25)
       common/memintrial/mebase
       common/meelect/xfull,xneed,melect,forced
       logical fixed,settled,schr,meschedr,isexe,agevars,depvars,ispuf,
@@ -119,11 +120,12 @@ c repeats the cheaper of passes 20 and 21.
 c The CSV driver adds .001 to dividends. Run the Maine Schedule R
 c worksheet with the original amount so the increment cannot cross
 c a credit or AMT threshold. Restore federal results afterward.
-      schr=meschedr(d,lawst)
       do 10 i=1,iters
+        recheck=.false.
+        schr=meschedr(d,lawst)
         if(d(100).le.-1) write(*,*) "iteration",i,int(d(50))
 c The election belongs to the pass that supplied d(50).
-        if(schr) then
+   16   if(schr) then
            clean=d
            waspuf=ispuf
            if(.not.ispuf.and.lawyr.ge.1987) then
@@ -133,7 +135,7 @@ c The election belongs to the pass that supplied d(50).
               ispuf=.true.
            endif
            call nlaw_salt(clean,lawyr,sales)
-           ispuf=waspuf
+           if(.not.recheck) ispuf=waspuf
         else
            call nlaw_salt(d,lawyr,sales)
         endif
@@ -174,7 +176,27 @@ c federal deduction and NIIT together across those calls.
           fed=c
           nyboth=.false.
           call statax(d,lawst,fed)
+c Near a low-income credit tie, repeat without the dividend
+c marker. Its tax depends on the gain rate. Keep ispuf set
+c through statax so Maine does not remove the marker twice.
+          if(.not.schr.and..not.ispuf.and.abs(d(6)).eq.20d0
+     &       .and.in(lawst,1997,2011).and.lawyr.ge.1987
+     &       .and.d(105).eq.0d0.and.st(18).gt.0d0
+     &       .and.st(18).lt..001d0.and.st(7).lt.2001d0) then
+             mestate=st
+             original=fed(74)
+             recheck=.true.
+             schr=.true.
+             goto 16
+          endif
           if(schr) then
+             ispuf=waspuf
+c Use the clean pass only to award the credit. Keep both ends
+c of a taxable marginal step on the same federal inputs.
+             if(recheck.and.fed(74).ne.0d0) then
+                st=mestate
+                fed(74)=original
+             endif
              sttax=fed(74)
              eldallow=fed(240)
              call nlaw_salt(d,lawyr,sales)

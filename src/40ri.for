@@ -779,6 +779,7 @@ c RI-1040H, 44-33-3(7). The shared income omits alimony
 c received and the federal deduction for self-employment tax.
       double precision function rihouse(d,c,law)
       implicit double precision(a-h,o-z)
+      logical in
       dimension d(255),c(255),hd(255),pay(255),hc(255)
       common /psubr/ dummy(13),extnd(0:100)
       common/cficachg/foasdi,femtx
@@ -793,8 +794,9 @@ c received and the federal deduction for self-employment tax.
 c Assume the 2010 amendment first excludes losses in 2011.
 c Before then retain signed amounts, including under option 49.
       if(law.lt.2011) hd=pay
-c Option 86 replaces the Schedule E components with one total.
-      if(extnd(86).gt.0d0) then
+c From 1987 option 86 replaces the Schedule E components with
+c one total. Before, the S corporation income stays beside it.
+      if(d(101).ge.1987d0.and.extnd(86).gt.0d0) then
          hd(73:78)=0d0
          hd(79)=c(8)
          if(law.ge.2011) hd(79)=max(0d0,hd(79))
@@ -803,7 +805,9 @@ c Option 86 replaces the Schedule E components with one total.
       gross=hhincome(hd)
       hse=0d0
       if(d(101).ge.1990d0) then
+c Schedule SE line 13 deducts more than half in 2011 and 2012.
          hse=.5d0*c(175)
+         if(in(int(d(101)),2011,2012)) hse=c(214)
 c Payroll precedes option 49. Keep signed earnings by spouse
 c for Schedule SE even when household income ignores losses.
          if(any(i49.eq.[11,17,85,86,211,212,214,215,216])
@@ -820,6 +824,7 @@ c for Schedule SE even when household income ignores losses.
             foasdi=oldoas
             femtx=oldmed
             hse=.5d0*hc(175)
+            if(in(int(d(101)),2011,2012)) hse=hc(214)
          endif
       endif
       rihouse=max(0d0,gross+max(0d0,hd(21))-hse)

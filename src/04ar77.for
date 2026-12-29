@@ -310,18 +310,17 @@ c From 1991 the 6% ceiling applies (26-51-815(b)).
         if(law.le.1990.and.capgn.lt.0) capgn = c(5)                        
       else if(law.ge.1999) then                                                 
         if(c(6).gt.0) then                                                 
-          if(d(68).lt.0) then                                                
-            capgn = pcrcg(law)*min(10d6,(d(70) + d(68)))                            
-          else                                                                  
+c Act 1173 of 2015, section 2 (AR1000D lines 7-12). From 2014
+c limit only net long-term gain, after any short-term loss.
+          capgn=d(70)+min(0d0,d(68))
+          if(law.ge.2014) capgn=min(10d6,capgn)
 c Only a gain is part exempt (Act 1005 of 1999, AR1000D line 8).
-            capgn=min(d(70),pcrcg(law)*min(10d6,d(70)))+d(68)
+          capgn=min(capgn,pcrcg(law)*capgn)+max(0d0,d(68))
 c 2015 has 50% on Jan. and 55% on Feb.- Dec. I take 55%                         
-c 2016 has 55% for a half-year and 50% for another half. I take 50%             
-          endif                                                                 
+c 2016 has 55% for a half-year and 50% for another half. I take 50%
         else                                                                    
           capgn = c(6)                                                     
         endif                                                                   
-        if(law.ge.2014) capgn = min(capgn,10000000.0d0)                         
       endif                                                                     
 c Nor does it hold all of a long-term loss. The booklets allow up to
 c $3,000 of a net loss.

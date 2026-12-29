@@ -1,0 +1,1 @@
+Arkansas understated tax on net long-term gains above $10 million in 1999–2013 and on short-term gains that pushed taxable gains above $10 million in 2014–2020. Apply the limit only to net long-term gains from 2014.

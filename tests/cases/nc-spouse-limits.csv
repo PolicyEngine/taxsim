@@ -15,3 +15,6 @@ taxsimid,year,state,mstat,page,sage,pwages,swages,psemp,ssemp,intrec,otherprop,m
 # 6. The sole earner itemizes $3000 under 1978 law even on
 # federal standard. $16000 taxable gives $480 + $420 = $900.
 6,2020,34,2,40,40,0,20000,0,0,0,0,3000,79,-42,85,2
+# 7. Forcing the federal standard deduction also leaves the
+# $3000 state deduction intact in 1978. Same $900 as row 6.
+7,1978,34,2,40,40,0,20000,0,0,0,0,3000,51,1,85,2

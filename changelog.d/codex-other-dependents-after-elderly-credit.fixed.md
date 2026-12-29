@@ -1,1 +1,1 @@
-Federal 2021: TAXSIM counted tax already used by the elderly or foreign tax credit toward the $500 credit for other dependents. This could make Oklahoma’s child credit too large and state tax too low.
+Oklahoma 2021: for people of 65 or older who get the federal credit for the elderly, the state's child tax credit no longer counts more of the federal $500 for other dependents than their federal tax allowed. The tax was up to $16 too low in our comparison.

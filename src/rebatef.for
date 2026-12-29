@@ -28,7 +28,8 @@ c calculation resets /newshr/ and /calc/ before using them again.
       logical replay
       common/gareplay/band,replay
       common/mtrstep/fdiff,mtr
-      logical keepstd
+      logical keepstd,priorunsure,nowunsure
+      logical, save :: priorbase=.false.
       logical, save :: basestd=.false.
       double precision, save :: basecredit=0d0
       logical wide,separate,eicok
@@ -129,6 +130,12 @@ c The return refunds its own tax: tcalc does it once that is known.
          extnd(27)=2d0
          if(int(extnd(49)).eq.4.and.i51.ne.3) extnd(49)=0d0
          extnd(79)=0d0
+c A couple's income ownership can matter in just one year.
+c Keep the two base decisions separate for marginal rates.
+         nowunsure=.false.
+         if(fdiff.ne.0d0.and.max(d(205),d(206)).ge.62d0)
+     &      nowunsure=before
+         if(fdiff.ne.0d0) before=priorbase
          best=huge(best)
          f24=0d0
          f26=0d0
@@ -138,6 +145,11 @@ c Slot 4 is -2 for the standard deduction and -1 for itemizing.
             q=d
             q(101)=iy
             q(103)=iy
+c Ages belong to the input year, even with option 79. Rebuild
+c the count for the extra deduction as taxsim does (48-7-27).
+            where(d(205:206).gt.0d0)
+     &         q(205:206)=max(0d0,d(205:206)-(d(101)-iy))
+            q(9)=count(q(205:206).ge.65d0)
 c In 2021 the federal child credit also counted children of 17.
             if(agevars) q(208)=numlt(merge(18,17,iy.eq.2021),q)
             if(i51.ne.3) q(4)=-k
@@ -175,14 +187,19 @@ c Line 16 is in whole dollars on the form (option 88).
 c The later acts admit claimed dependents who earned income.
             if(d(105).gt.0d0.and.f(205).le.0d0) paid=0d0
          enddo
+         priorunsure=asmain
+         if(fdiff.eq.0d0) priorbase=priorunsure
+         before=nowunsure
+         asmain=.false.
 c A return that is unsure in ga_retirement, for the earlier year or
 c this one, keeps the refund limited by this year's line 16. That can
-c differ between the years only for a couple from 62. Work this
+c differ also when a filer with scorp turns 62. Work this
 c return out with its own year and options, and give each trial of
 c tcalc the refund that goes with its deduction. Line 16 isn't
 c rounded here.
-         if(asmain.or.
-     &      (d(2).eq.2d0.and.max(d(205),d(206)).ge.62d0)) then
+         if(priorunsure.or.
+     &      ((d(2).eq.2d0.or.d(213).ne.0d0).and.
+     &       max(d(205),d(206)).ge.62d0)) then
             extnd=saved
             if(int(extnd(49)).eq.4.and.i51.ne.3) extnd(49)=0d0
             do k=2,1,-1
@@ -194,8 +211,8 @@ c rounded here.
                paidk(k)=min(cap,s(13))
                if(d(105).gt.0d0.and.f(205).le.0d0) paidk(k)=0d0
             enddo
-            if(asmain) paid=paidk(merge(1,2,i51.eq.2))
-            bytrial=asmain.and.i51.eq.0
+            if(priorunsure.or.asmain) paid=paidk(merge(1,2,i51.eq.2))
+            bytrial=(priorunsure.or.asmain).and.i51.eq.0
          endif
          extnd=saved
          return

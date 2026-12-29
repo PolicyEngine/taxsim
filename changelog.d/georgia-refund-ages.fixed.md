@@ -1,0 +1,1 @@
+Georgia's 2022, 2023, 2025 and 2026 surplus refunds now use each filer's age in the year being refunded. Using later ages could give either spouse the retirement exclusion or the extra standard deduction too early and make the refund too small. When ownership of a couple's income matters only at the earlier ages, the current-year tax limit can instead reduce the refund.

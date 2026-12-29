@@ -1,1 +1,1 @@
-From federal year 2005, AZ, DE, GA, ID, IA, MA, MS and NE no longer give filers claimed by someone else dependent exemptions or credits that understated their tax.
+Arizona, Delaware, Georgia, Idaho, Iowa, Massachusetts, Mississippi and Nebraska: a filer whom somebody else claims (mstat 8) no longer gets exemptions or credits for children. These states follow the federal rule, under which such a person has had no dependents since 2005. The tax was up to $980 too low for a filer with two children and wages of $60,000 in 2024.

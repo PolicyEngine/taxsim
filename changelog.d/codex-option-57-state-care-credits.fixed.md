@@ -1,1 +1,1 @@
-Option 57 now reduces overstated care credits in Arkansas from 2021, Louisiana at incomes up to $25,000 from 2022, Nebraska above $29,000 from 2024 and Wisconsin in 2022, and reduces Pennsylvania's credit for partial cuts from 2022.
+Option 57, which lowers or removes the federal child care credit, now also lowers the state credits that are a share of it in Arkansas from 2021, Louisiana from 2022 (incomes up to $25,000), Nebraska from 2024 (incomes above $29,000), Pennsylvania from 2022 and Wisconsin in 2022. TAXSIM worked out these shares from the full federal credit.

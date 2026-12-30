@@ -938,8 +938,9 @@ c Option 49 restores the input after computing federal AGI.
       if(any(i49.eq.[142,211,212,213,214,215])) v(i49)=0d0
       hloss=max(0d0,v(216)-v(17))+max(0d0,-v(211))
       wloss=max(0d0,-v(216))+max(0d0,-v(214))
-      if(hloss+wloss.gt.0d0.and.d(101).ge.2021d0.and.
-     &   c(226).gt.0d0) then
+      if(d(101).ge.2021d0.and.c(226).gt.0d0.and.
+     &   (hloss+wloss.gt.0d0.or.v(212).lt.0d0.or.
+     &    v(215).lt.0d0)) then
          if(i49.ge.74.and.i49.le.79) v(i49)=0d0
          other=sum(max(0d0,-v(74:79)))+max(0d0,-v(213))
          if(extnd(86).gt.0d0) other=max(0d0,-v(142))
@@ -949,6 +950,8 @@ c Give splitagi the allowed amounts so it won't divide the
 c disallowance equally between spouses as unassigned income.
          v(17)=v(17)+share*(hloss+wloss)
          v(216)=v(216)+share*wloss
+         v(212)=v(212)+share*max(0d0,-v(212))
+         v(215)=v(215)+share*max(0d0,-v(215))
          hloss=hloss-share*hloss
          wloss=wloss-share*wloss
       endif

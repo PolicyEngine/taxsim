@@ -14,7 +14,7 @@ c guessed cred,st,addst,aif14
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)      
       logical refund,published
       integer fedyr
-      double precision nebase,nebasetol
+      double precision nebase,nebasetol,nefedtax
       dimension d(255),c(255),fedby(255,-1:3),shares(-1:3)
       dimension rate(1977:1986),cred(1977:last)                                 
       dimension xmp(1987:1992),arate(1977:2013),                                
@@ -1139,8 +1139,10 @@ c 2006 a Nebraska Earned Income Credit - refundable
       elseif(law.le.1992) then
 c LB773 sec. 5. Exempt only at zero federal liability. The
 c dividend marker alone can put c(29) and c(137) above zero.
-         if(c(137).le.0d0.or.
-     &      (c(137).eq.c(28).and.c(29).le.divinc+tol)) statax=0d0
+         fedlim=nefedtax(d,c)
+         if(fedlim.le.0d0.or.
+     &      (fedlim.eq.c(28).and.c(29).le.divinc+tol.and.
+     &       c(70).eq.0d0.and.d(42).eq.0d0)) statax=0d0
       else
          call nefedcap(d,c,law,agidec+ssaded,statax)
       endif

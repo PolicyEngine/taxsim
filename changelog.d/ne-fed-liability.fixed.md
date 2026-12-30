@@ -1,0 +1,1 @@
+Nebraska tax can rise for 1987–92 filers who owe only federal minimum or retirement distribution tax and for option 79 filers who pair pre-1987 federal tax with Nebraska law from 1987 on. TAXSIM treated their federal tax as zero.

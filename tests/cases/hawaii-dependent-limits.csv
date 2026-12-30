@@ -1,0 +1,13 @@
+taxsimid,year,state,mstat,page,depx,age1,pwages,intrec,nonprop,rentpaid,idtl,opt1,opt1v
+# 2017 law counts $800 wages only. Tax on $3800 is 33.60 + 1400 x .032 = 78.40.
+1,2017,12,8,20,0,0,800,3000,800,0,2,0,0
+2,2018,12,8,20,0,0,800,3000,800,0,2,79,-1
+# 49 removes the federal flag only. Hawaii counts $1600 earned from 2018.
+# Tax on $3000 is 33.60 + 600 x .032 = 52.80.
+3,2018,12,8,20,0,0,800,3000,800,0,2,49,105
+# 2000 keeps $1040 for the child and neither credit. 110 + .068 x 2460 = 277.28.
+4,2000,12,8,20,1,2,9000,0,0,2000,2,49,105
+# 800.496 rounds directly to $800 on the worksheet. Tax on 3000.496 is 52.82.
+5,2018,12,8,20,0,0,0,3000,800.496,0,2,88,1
+# Omit wages before the $500 floor in 2017. Tax on 3300 is 33.60 + 28.80.
+6,2017,12,8,20,0,0,800,3000,800,0,2,49,11

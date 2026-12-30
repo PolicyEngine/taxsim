@@ -1,0 +1,1 @@
+Losses exactly halfway between dollars or cents now round away from zero. This can restore up to $2,400 for two children on separate D.C. returns with business losses in 2021–25 and increase reported losses by one cent in Minnesota (1999–2012), Arizona (2019–23) and Montana (from 2024).

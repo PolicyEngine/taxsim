@@ -567,6 +567,7 @@ wagestep	misc.for
 wcent	misc.for
 wdollar	misc.for
 rndup	misc.for
+rndhi	misc.for
 bandtop	misc.for
 pickrt	misc.for
 xmpalloc	misc.for

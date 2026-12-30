@@ -232,14 +232,6 @@ c it: not after option 49 omits it, nor beside the sales tax.
       sttax=d(50)
       if(i49.eq.50.or.c(208).gt.0d0) sttax=0d0
       if(c(26).gt.0.and.law.le.2020) then                                  
-c K-40 removes only tax included in federal deductions.
-c Before 2018 option 49 can omit the entire slot, including
-c the sales tax estimate stored there by tcalc2.
-        taxded=d(50)
-        if(law.ge.2004.and.iyr.lt.2018.and.i49.eq.50) taxded=0d0
-c Keep the income tax rule for matching years, federal years
-c before 1987 and Kansas law before the sales tax election.
-        if(law.eq.iyr.or.iyr.lt.1987.or.law.lt.2004) taxded=sttax
         if(law.le.1987) then                                                    
           edm=max(0.0d0,d(49)+d(48)+d(47)-50.)                         
 c K-40 itemized deductions (1986 lines 48-49) limit wage FICA
@@ -260,9 +252,9 @@ c Schedule A line 3 is the pre-cut total subject to the limit.
 c c(34) is the federal cut (line 9, or line 11 in 2008).
           sline1=0d0
           if(c(35).gt.0d0) sline1=c(34)/c(35)
-          xitded=max(0d0,c(24)-taxded*(1d0-sline1))
+          xitded=max(0d0,c(24)-sttax*(1d0-sline1))
         else if(law.ge.2010.and.law.le.2012) then                               
-             xitded = max(c(24)-taxded,0.0d0)
+             xitded = max(c(24)-sttax,0.0d0)
         else if(in(law,2015,2017)) then
 c K.S.A. 79-32,120(a)(2): gifts, and a share of home mortgage interest
 c and property tax. Nothing else. Option 49 leaves out its own item.
@@ -276,7 +268,7 @@ c the gifts without the Kansas percentage reduction.
           share=1d0
           if(c(35).gt.0d0) share=1d0-c(34)/c(35)
           gifts=c(23)*share
-          xitded=aifit(law)*max(c(24)-taxded*share-gifts,0d0)
+          xitded=aifit(law)*max(c(24)-sttax*share-gifts,0d0)
      &           +gifts
                                                                                 
         else if(law.ge.2018) then                                               

@@ -1138,13 +1138,16 @@ c 2006 a Nebraska Earned Income Credit - refundable
          credit=taxbc-statax
       elseif(law.le.1992) then
 c LB773 sec. 5. Exempt only at zero federal liability. The
-c dividend marker can create both regular tax and AMT. At
-c most 24% of the marker is AMT in 1987-92.
+c dividend marker can create both regular tax and AMT.
+c divinc includes the rise in taxable Social Security.
+c With option 79, AMT on the marker is at most
+c 1.85 x $.001 x 28% = $.000518. A real cent of wages
+c adds at least $.0021 at the lowest AMT rate of 21%.
          fedlim=nefedtax(d,c)
          if(fedlim.le.0d0.or.
      &      (fedlim.eq.c(28)+c(70).and.c(29).le.divinc+tol.and.
      &       (c(70).eq.0d0.or.(divinc.gt.0d0.and.
-     &        c(70).le.0.00024d0+tol)).and.
+     &        c(70).le.0.001d0)).and.
      &       d(42).eq.0d0)) statax=0d0
       else
          call nefedcap(d,c,law,agidec+ssaded,statax)

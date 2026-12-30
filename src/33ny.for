@@ -448,7 +448,7 @@ c For 2011 and 2012 option 88 puts Schedule SE line 13 in c(253).
       if(nfed.ge.3) payroll=max(0d0,tax-c(59))
       end
 
-      subroutine nyctc18(d,c,law,ctc)
+      subroutine nyctc18(d,c,law,ctc,numfed)
       implicit double precision(a-h,o-z)
 
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
@@ -472,11 +472,10 @@ c Mark skipped worksheet lines on every call for option 30 diagnostics.
       f10=-9
       f11=-9
       f12=-9
-      numfed=numlt(17,d)
-      if(law.le.2022) then 
+      if(law.le.2022) then
           numkid=numfed-numlt(4,d)
       else
-          numkid=numlt(17,d)
+          numkid=numfed
       endif
 c Worksheet A line 1: IT-213 line 4 (all federal qualifying children) x $1,000
       a1=numfed*1000
@@ -1193,7 +1192,7 @@ c IT-216 follows eligibility for the federal credit.
 
 c Empire State Child Tax Credit
       if(law.le.2024) then 
-          call nyctc18(d,c,law,ctc)
+          call nyctc18(d,c,law,ctc,numlt(17,d))
       else
 c 2025 IT-213 lines 1-9: $1,000 per child under 4, $330 per child
 c 4-16, less 1.65% of FAGI (rounded down to $1,000) over the limit
@@ -1221,6 +1220,12 @@ c x(4) retains surviving spouse status after conversion to HOH.
          endif
       endif
       rebate=rebatef(rebate,law,2023,2025)
+c Book with IT-213 only on request. priorrebate handles 2024.
+      if(law.eq.2023.and.int(extnd(27)).eq.1.and.
+     &   d(105).eq.0d0) then
+         call nychildpay(d,c,law,ctc,pay)
+         rebate=rebate+pay
+      endif
       
       refno=gcred+edcred
       refcrd=pcred+ctc+earncr+chcr+rebate

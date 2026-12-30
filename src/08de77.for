@@ -376,6 +376,11 @@ c Line 6 absorbs each marker only up to the exclusion limit.
      &      markh=min(half,max(0d0,pent-12500d0))
          if(sage.ge.60d0)
      &      markw=min(half,max(0d0,pens-12500d0))
+c PIT-RSA uses whole dollars from PIT-RES line 12.
+         if(form.and.law.ge.2021) then
+            agih=wdollar(agih,d)
+            agiw=wdollar(agiw,d)
+         endif
 c Try both common methods after credits. On ties keep the
 c previous choice. Without positive income there is no split.
          itemize=xitded.gt.stdsep.and.agih+agiw.gt.0d0
@@ -386,6 +391,11 @@ c previous choice. Without positive income there is no split.
             if(itemize) then
                deduch=xitded*agih/(agih+agiw)
                deducw=xitded*agiw/(agih+agiw)
+               if(form.and.law.ge.2021) then
+                  total=wdollar(xitded,d)
+                  deduch=wdollar(total*agih/(agih+agiw),d)
+                  deducw=total-deduch
+               endif
             else
                deduch=stdedh
                deducw=stdedw
@@ -394,10 +404,10 @@ c previous choice. Without positive income there is no split.
             basew=max(0.d0,agis-deducw-.5d0*exemp+exgap)
             yh=baseh
             yw=basew
-            if(form.and.law.ge.2023) then
+            if(form.and.law.ge.2021) then
 c PIT-RES lines 12 and 13 round separately before subtraction.
-               yh=max(0d0,wdollar(agih,d)-wdollar(deduch,d))
-               yw=max(0d0,wdollar(agiw,d)-wdollar(deducw,d))
+               yh=max(0d0,agih-deduch)
+               yw=max(0d0,agiw-deducw)
             else if(form) then
                yh=wdollar(max(0d0,baseh-.5d0*off),d)
                yw=wdollar(max(0d0,basew-.5d0*off),d)

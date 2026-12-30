@@ -226,6 +226,11 @@ c Only the unexcluded part of each marker remains in line 12.
      &      markh=min(half,max(0d0,x6t-x7))
          if(d(206).ge.60d0)
      &      markw=min(half,max(0d0,x6s-x7))
+c PIT-RSA uses whole dollars from PIT-RES line 12.
+         if(form) then
+            agih=wdollar(agih,d)
+            agiw=wdollar(agiw,d)
+         endif
 c Try both common methods after credits. On ties keep the
 c previous choice. Without positive income there is no split.
          itemize=xitded.gt.stded.and.agih+agiw.gt.0d0
@@ -235,6 +240,11 @@ c previous choice. Without positive income there is no split.
             if(itemize) then
                dh=xitded*agih/(agih+agiw)
                dw=xitded*agiw/(agih+agiw)
+               if(form) then
+                  total=wdollar(xitded,d)
+                  dh=wdollar(total*agih/(agih+agiw),d)
+                  dw=total-dh
+               endif
             else
                dh=3250
                dw=3250
@@ -247,8 +257,8 @@ c previous choice. Without positive income there is no split.
             yw=basew
             if(form) then
 c PIT-RES lines 12 and 13 round separately before subtraction.
-               yh=max(0d0,wdollar(agih,d)-wdollar(dh,d))
-               yw=max(0d0,wdollar(agiw,d)-wdollar(dw,d))
+               yh=max(0d0,agih-dh)
+               yw=max(0d0,agiw-dw)
             endif
             call delook(d,law,form,yh,dueh,rth)
             call delook(d,law,form,yw,duew,rtw)

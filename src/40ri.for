@@ -144,11 +144,12 @@ c 44-30-2(a)(1)(v): 1993 Schedules X, Y-1, Y-2 and Z
       data tabm88/                                                              
      &              4000.0d0, .03d0,  6000.0d0, .04d0, 11000.0d0, .05d0,        
      &             12500.0d0, .06d0,     1.e20, .0d0/                           
+c P.L. 1997, ch. 30, art. 30, sec. 1.
       data tabs97/                                                              
-     &              4000.0d0, .03d0,  6000.0d0, .04d0,  8000.0d0, .05d0,        
+     &              6000.0d0, .03d0,  9000.0d0, .04d0, 12000.0d0, .05d0,
      &             18000.0d0, .06d0,     1.e20, .0d0/                           
       data tabm97/                                                              
-     &              4000.0d0, .03d0,  6000.0d0, .04d0, 11000.0d0, .05d0,        
+     &              6000.0d0, .03d0,  9000.0d0, .04d0, 15000.0d0, .05d0,
      &             18000.0d0, .06d0,     1.e20, .0d0/                           
       data tabs98/                                                              
      &              6000.0d0, .03d0,  9000.0d0, .04d0, 12000.0d0, .05d0,        
@@ -457,7 +458,8 @@ c RI non-refundable credit for child and dependent care expenses
 
 c RI-1040H line 31, R.I. Gen. Laws 44-33-3(7).
       hy=rihouse(d,c,law)
-      if(d(9).gt.0d0.and.d(105).eq.0d0) then
+c Art. 30, secs. 3-4 exclude dependents from July 1998.
+      if(d(9).gt.0d0.and.(law.lt.1998.or.d(105).eq.0d0)) then
 c RI-1040H uses real estate tax on the homestead.
         ptax = d51+d(160)*.2
         if(d(7)+d(8).gt.1) then
@@ -500,7 +502,8 @@ c     changed 2/13/91; property tax accounting
 c RI Earned Income Credit  2001-2002 - nonrefundable                            
       if(law.eq.2001) earncr=.255*c(59)                                    
       if(law.eq.2002) earncr=.25*c(59)                                     
-      if(law.le.2002) statax = max(0.0d0,statax-pcred-earncr)
+c 44-33-5 refunds any relief left after offsetting tax.
+      if(law.le.2002) statax = max(0.0d0,statax-earncr)-pcred
 c 2003-2014, non-ref + refundable part of earncr                                
       if(law.ge.2003) then                                                      
         if(law.le.2014) then                                                    
@@ -539,7 +542,9 @@ c for joint returns. Count claimed dependents through age 18.
       double precision function riband(bands,nb)
       dimension bands(2,nb)
       clean=max(0d0,hy-eicdiv()/stflate(d))
-      y=bandtop(wcent(clean,d),clean,bands(1,nb-1),1d0,d)
+c Smooth on cents but test the last limit in whole dollars.
+      y=bandtop(wcent(clean,d),wdollar(clean,d),
+     &          bands(1,nb-1),1d0,d)
       riband=tablki(bands,nb,y,d)
       end function
       end                                                                       
@@ -747,7 +752,8 @@ c Larger households combine the middle two bands at five percent.
             nb=5
          endif
          clean=max(0d0,hy-eicdiv()/stflate(d))
-         y=bandtop(wcent(clean,d),clean,tops(5,law),1d0,d)
+         y=bandtop(wcent(clean,d),wdollar(clean,d),
+     &             tops(5,law),1d0,d)
          frac=tablki(bands,nb,y,d)
          if(frac.gt.0.0d0) then
             pcred=twn(ptax-frac*hy,0.0d0,ptr(law))                
@@ -797,14 +803,23 @@ c Before then retain signed amounts, including under option 49.
 c From 1987 option 86 replaces the Schedule E components with
 c one total. Before, the S corporation income stays beside it.
       if(d(101).ge.1987d0.and.extnd(86).gt.0d0) then
-         hd(73:78)=0d0
-         hd(79)=c(8)
-         if(law.ge.2011) hd(79)=max(0d0,hd(79))
-         hd(213)=0d0
+c Match the original signed inputs before option 49. If they
+c explain the total, keep only the profits left by hhprofits.
+         parts=sum(d(73:79))+d(213)
+         if(law.lt.2011.or.
+     &      abs(parts-c(8))*stflate(d).gt..0100001d0) then
+            hd(73:78)=0d0
+            hd(79)=c(8)
+            if(law.ge.2011) hd(79)=max(0d0,hd(79))
+            hd(213)=0d0
+         endif
       endif
       gross=hhincome(hd)
-c Restore the net loss that hhincome floors at zero.
-      if(law.lt.2011) gross=gross+min(0d0,sum(hd(211:215)))
+c Restore business losses and the Schedule D loss actually
+c deducted in federal AGI, including any option 49 omission.
+      if(law.lt.2011) then
+         gross=gross+min(0d0,sum(hd(211:215)))+min(0d0,c(6))
+      endif
       hse=0d0
       if(d(101).ge.1990d0) then
 c Schedule SE line 13 deducts more than half in 2011 and 2012.

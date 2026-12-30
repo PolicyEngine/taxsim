@@ -1,0 +1,1 @@
+Rhode Island gave older owners and renters too little property tax relief near the income limit from 1977, for claimed filers before 1998, under the 1997 rates, on net capital losses through 2010 and on refunds through 2002, and too much when option 86 netted losses against profits from 2011.

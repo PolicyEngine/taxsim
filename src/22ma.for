@@ -1079,7 +1079,8 @@ c ACIR 1976-77 Table 111 and 1979-80 Table 82. Carry the 1976
 c limit forward on income before exemptions. Refund any excess.
       if(law.le.1980.and.s.ne.0) then
          if(testagi.le.5000d0) then
-            scred=4d0*d(7)+8d0*d(8)
+c A filer claimed as a dependent has no personal exemption.
+            scred=4d0*max(1d0,d(7))+8d0*d(8)
             statax=statax-scred
             credit=credit+scred
          endif

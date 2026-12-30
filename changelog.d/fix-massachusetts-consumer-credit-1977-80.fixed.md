@@ -1,1 +1,1 @@
-For 1977 through 1980, Massachusetts now refunds the consumer tax credit of $4 per filer or spouse and $8 per dependent on income up to $5,000 before exemptions. Married people filing separately keep their previous treatment.
+For 1977–80, Massachusetts now refunds the consumer credit of $4 per filer or spouse and $8 per dependent, including the filer amount for dependent filers. Previously the amounts were reversed, the credit could not exceed tax, and it continued above $5,000 of income before exemptions. Separate filers keep the previous rules.

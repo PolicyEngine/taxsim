@@ -1,1 +1,1 @@
-Colorado and Oklahoma, 1977–2025: With option 49, filers could pay too little tax when the state subtracted an omitted pension, or too much when it counted omitted income for tax or credit limits.
+Option 49 in Oklahoma and Colorado: an amount that the option leaves out of the federal return no longer counts in the state return, as income, as a deduction or for a credit. State tax can rise or fall for returns that use the option, by up to $1,100 in the returns compared. Payroll tax and the deduction for half of the self-employment tax stay.

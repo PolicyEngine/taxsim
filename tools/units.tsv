@@ -5,6 +5,7 @@ disap	00util.for
 divexc	00util.for
 fedsed	22ma.for
 hhincome	00util.for
+hhprofits	00util.for
 irales	00util.for
 itwn	00util.for
 keoles	00util.for
@@ -174,6 +175,7 @@ metax22	20me.for
 metax77	20me.for
 metrade	20me.for
 meunits	20me.for
+bizme	20me.for
 agimd	21md.for
 agiscale	21md.for
 centmd	21md.for
@@ -359,6 +361,7 @@ vtdeductions	46vt.for
 vttax	46vt.for
 vttax22	46vt.for
 vttax77	46vt.for
+vtctc	46vt.for
 pby	47va.for
 va89tax	47va.for
 vaage	47va.for

@@ -103,6 +103,20 @@ when its row passes or leaves the suite. Both cases fail the check.
 `cat src/*.for` rebuilds a program that gives the same output as Dan's
 `taxsim.f` on all 255 batches (15,000 records) of the PolicyEngine CPS census.
 
+## Inputs and options
+
+We correct TAXSIM's calculations, but we don't add input columns, options or
+option values. A pull request can fix what an existing option does, including
+in years and states where it does nothing yet.
+
+Some tax rules depend on facts that TAXSIM has no column for. For example,
+[federal law](https://www.govinfo.gov/content/pkg/PLAW-119publ21/pdf/PLAW-119publ21.pdf)
+allows deductions for tips and overtime pay in tax years 2025–2028. TAXSIM has
+no column for either, so it leaves both deductions out.
+[PolicyEngine](https://policyengine.org/us) calculates both. Issues labeled
+[`needs new input`](https://github.com/PolicyEngine/taxsim/issues?q=is%3Aissue+label%3A%22needs+new+input%22)
+describe other facts like these.
+
 ## CSV options
 
 The header names the columns for the run. Each row starts with the run's
@@ -473,7 +487,11 @@ fragments give.
 
 ## Versions
 
-TAXSIM will use semantic versions on its CSV interface, starting at 1.0.0.
+TAXSIM uses semantic versions on its input and results files, counted from the
+program of June 9, 2009 as 1.0.0. The version of December 3, 2026, the date of
+the program that main's source comes from, is 74.0.1, and the next release will
+be 75.0.0.
+[doc/PAST-VERSIONS.md](doc/PAST-VERSIONS.md) gives every past version's number.
 The two releases from before versioning, `v2026.12.06` and `v2026.12.08`, carry
 date tags, and CI now rejects a new date tag. To see which build you have, send
 `version` to the executable:

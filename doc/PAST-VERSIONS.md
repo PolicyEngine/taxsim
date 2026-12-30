@@ -7,9 +7,10 @@ first program is 1.0.0. If an earlier one turns up, its number will start with 0
 
 Each date is the date of the saved file and links to its code. To find the
 version of a program you saved, compare its code with the linked commit. The
-date it prints is often a day or two earlier, and in some older programs it's
-off by weeks or years. The [past versions](../README.md#past-versions) include
-19 more copies, which calculate the same as the version before them.
+date it prints is sometimes a day or two earlier, and in some older programs
+it's off by weeks or years. Some programs print `compdate` instead of a date.
+The [past versions](../README.md#past-versions) include 19 more copies, which
+calculate the same as the version before them.
 
 The first number rose 73 times. The tables say what changed each time and who
 had to change something: anyone sending or reading **files** like the ones

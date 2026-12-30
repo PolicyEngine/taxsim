@@ -21,12 +21,14 @@ For `<name>`, use your branch name, with `-` in place of `/` and of any
 character other than an ASCII letter, a digit, `.`, `_` or `-`. Start it
 with an ASCII letter or a digit, and pick a name not already here.
 
-The Release notes give the line as written, less the spaces around it.
-Write it in UTF-8, without tabs or other control, invisible formatting or
-line-separator characters; CI rejects them. Python's Unicode tables decide
-which characters are invisible formatting, so a newly assigned one can pass
-on an older Python and fail in CI. The version job prints its Python and
-Unicode versions.
+Put the main point in the first sentence. The Release notes give the
+line as written, less the spaces around it, unless they get [too long
+for GitHub](../doc/VERSIONS.md#what-ci-does); then they shorten the
+longest lines. Write it in UTF-8, without tabs or other control,
+invisible formatting or line-separator characters; CI rejects them.
+Python's Unicode tables decide which characters are invisible
+formatting, so a newly assigned one can pass on an older Python and fail
+in CI. The version job prints its Python and Unicode versions.
 
 CI fails a pull request into main without a fragment it needs. A pull
 request into another branch needs one by the time that branch merges into

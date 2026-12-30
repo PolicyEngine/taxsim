@@ -99,7 +99,7 @@ new run before you merge.
 
 The notes compare `tests/expected` with the last release. Before the first
 release, or when the last release holds no `tests/expected`, they compare
-with the latest date tag that has one and no `changelog.d`, now
+with the latest date tag that has one and no changelog fragment, now
 `v2026.12.08`. With neither, the script still checks the case files.
 
 For some cases, `tests/expected` holds one checksum of all the results, in a

@@ -16,7 +16,8 @@ Usage:
       with a pre-release suffix (v1.1.0-rc.1), in at most 32 characters
       after the v.
 
-Versions follow semantic versioning on the CSV interface (issue #257).
+Versions follow semantic versioning on the file of returns people send
+and the results file they get back (issue #257).
 The last release is the highest vX.Y.Z tag reachable from HEAD, other
 than a tag on HEAD itself. Pre-release tags and the date tags from
 before versioning (v2026.12.08) don't count. Each changelog fragment
@@ -34,7 +35,8 @@ moved since the last release. Where tests/expected holds only a case's
 checksum, they say whether the checksum changed. If the last release holds no
 tests/expected, or there is no release yet, they compare with the
 newest date tag from before versioning that does. A date tag on a commit
-that holds changelog.d came later, so CI rejected it and the notes skip it.
+that holds a changelog fragment came later, so CI rejected it and the
+notes skip it.
 """
 import argparse
 from collections import Counter, deque

@@ -66,7 +66,7 @@ class VersionTest(unittest.TestCase):
         return info, (out / "release-notes.md").read_text(), \
             (out / "moved-rows.csv").read_text().splitlines()
 
-    def test_versions_follow_the_one_main_began_from(self):
+    def test_versions_follow_the_imported_version(self):
         info, notes, _ = self.notes()
         self.assertIsNone(info["next_version"])
         self.assertIn("no changelog fragment added since 74.0.1", notes)
@@ -97,6 +97,15 @@ class VersionTest(unittest.TestCase):
                 info, _, _ = self.notes()
                 self.assertEqual(info["next_version"], "74.0.2")
                 self.assertEqual(info["last_release"], tag)
+
+    def test_a_release_above_the_imported_version_sets_the_count(self):
+        # Compare all three numbers with 74.0.1, not only the first.
+        for tag, version in ("v74.0.2", "74.0.3"), ("v74.1.0", "74.1.1"):
+            with self.subTest(tag):
+                self.tag(tag)
+                name = tag.replace(".", "-")
+                self.commit({f"changelog.d/{name}-after.fixed.md": "Fix a.\n"})
+                self.assertEqual(self.notes()[0]["next_version"], version)
 
     def test_bumps_follow_the_highest_fragment(self):
         self.tag("v75.2.3")

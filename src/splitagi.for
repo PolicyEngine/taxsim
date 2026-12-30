@@ -105,6 +105,7 @@ c CSV's own amount leaves out the cent that mtr=82 adds.
       common/comexe/isexe,agevars,depvars,ispuf
       unemp=d(82)
       if(isexe) unemp=max(x(21),x(35)+x(36))
+      if(int(extnd(49)).eq.82) unemp=0d0
       uiopen=int(d(2)).eq.2.and.d(101).lt.1990.and.unemp.gt.0d0.and.
      &   (.not.uisplit.or.x(21).gt.x(35)+x(36)+.005d0)
       end

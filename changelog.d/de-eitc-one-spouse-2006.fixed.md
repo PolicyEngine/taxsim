@@ -1,0 +1,1 @@
+Delaware, 2006–2020: TAXSIM understated some couples’ tax by applying the earned income credit to both spouses on a combined separate return. It now applies the credit only to the larger tax balance and compares filing methods after the credit.

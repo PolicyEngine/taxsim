@@ -350,11 +350,12 @@ c Limit nonrefundable credits before comparing filing statuses.
       gcred=min(gcred,taxbc)
       chcr=min(care,taxbc-gcred)
       statax=taxbc-gcred-chcr
-c Compare filing methods after the EITC from 2021.
+c 30 Del. C. 1117(b): only the higher tax can absorb the credit
+c on separate computation. Compare methods after the EITC.
       eicnon=0d0
       eicref=0d0
-      if(law.ge.2021) then
-         eicref =.045d0*c(59)
+      if(law.ge.2006) then
+         if(law.ge.2021) eicref=.045d0*c(59)
          eicnon =.2d0*c(59)
          if(form) then
             eicref=dnint(rndup(eicref))
@@ -444,13 +445,12 @@ c Report the higher bracket only if separate filing wins.
 
 c since 2006, EITC - non-refundable                                             
       earncr = 0.                                                               
-      if(law.ge.2006.and.law.le.2020) then                                      
-         earncr = .2*c(59)                                                 
-         if(form) earncr=dnint(rndup(earncr))
+      if(law.ge.2006.and.law.le.2020.and.mst.ne.2) then
+         earncr=eicnon
          statax=max(0.0d0,statax-earncr)
          credit = earncr
-      else if(law.ge.2021) then                                                 
-c ref crdt of 4.5% of the fed eic or a nonref crdt of 20% of the fed eic        
+      else if(law.ge.2006) then
+c The refundable alternative starts in 2021.
          statax1=statax-eicref
          statax2=max(0d0,statax-eicnon)
          if(statax1.lt.statax2) then 

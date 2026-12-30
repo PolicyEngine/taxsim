@@ -1,1 +1,1 @@
-New York families claiming the child and dependent care credit in 2018–2025 could receive too much or too little because TAXSIM interpolated between selected table entries. It now uses the Tax Law formula by default and Form IT-216’s printed $200 steps with option 88.
+New York 2018 to 2025: the child care credit now follows the formula of the Tax Law, and with option 88 the printed table of Form IT-216. TAXSIM drew straight lines between a few entries of that table, so the credit was some dollars too high or too low.

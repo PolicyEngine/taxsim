@@ -1295,6 +1295,9 @@ c than at year end (ORS 315.264(2)). Row W (23) is 6, 6, 4.
 c Oregon Kids Credit
       numkid=numlt(6,d)
       if(sep.eq.2) numkid=0
+c ORS 315.273(1)(a) keeps the dependent rule of IRC 152(b)(1).
+      if(d(105).gt.0d0.and.int(d(101)).ge.2005.and.
+     &   int(extnd(49)).ne.105) numkid=0
       ctcmax=min(5,numkid)*ctca(law)
 c ORS 315.273(1)(c). The OR-40 worksheet takes each net loss
 c from Schedule 1 separately. Line 3 includes both spouses.

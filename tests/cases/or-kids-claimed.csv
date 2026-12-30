@@ -1,0 +1,9 @@
+taxsimid,year,state,mstat,depx,age1,age2,age3,age4,age5,pwages,pbusinc,pprofinc,opt1,opt1v,idtl
+# IRC 152(b)(1) leaves zero eligible children on both claimed returns.
+# $26,550 - $1,080 - $2,835 = $22,635 taxable. $1,670.56 less
+# the $164.77 kicker leaves $1,505.79, with no $5,250 credit.
+1,2025,38,8,5,1,2,3,4,5,26550,30000,-30000,0,0,2
+# $31,000 - $1,736 = $29,264 in the band, but 0 x $297.20 = $0.
+2,2024,38,8,1,2,0,0,0,0,31000,0,0,0,0,2
+# Ignore the claim with option 49. At $25,750 one child gets $1,000.
+3,2024,38,8,1,2,0,0,0,0,25750,0,0,49,105,2

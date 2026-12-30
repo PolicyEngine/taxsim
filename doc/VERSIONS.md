@@ -122,8 +122,8 @@ such names can read alike there; `moved-rows.csv` keeps the exact names.
 
 1. Read the next version in the latest `version` run on main.
 2. Tag that commit with a lower-case `v` and the version, such as `v75.0.0`,
-   or a lower-case pre-release of it, such as `v75.0.0-rc.1`. Use at most 32
-   characters after the `v`.
+   or a lower-case pre-release of it, such as `v75.0.0-rc.1`, with no other
+   hyphen. Use at most 32 characters after the `v`.
 3. After the run finishes, check the Releases page.
 4. Unless the tag is a pre-release, update the branch of each open pull request
    that edits a fragment already on main: merge main into it, or press "Update
@@ -205,8 +205,9 @@ three lines and the stamp.
 A results file says which version made it. In a release, the last column is
 named after the version, with `_` for each `.` and `-`: `taxsim_75_0_0` for
 75.0.0 and `taxsim_75_0_0_rc_1` for 75.0.0-rc.1. In any other build it has the
-build stamp's name, such as `cd2026120313`. Any parameters given follow the
-name. [tests/last_column.py](../tests/last_column.py) checks this.
+build stamp's name, such as `cd2026120313`. A pre-release holds no other
+hyphen, so no two releases share a name. When parameters are given, their first
+80 characters follow the name. [tests/last_column.py](../tests/last_column.py) checks this.
 
 [tests/test_version.py](../tests/test_version.py) and
 [tests/test_build_tools.py](../tests/test_build_tools.py) hold the cases for

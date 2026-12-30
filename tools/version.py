@@ -862,6 +862,11 @@ def check_tag(tag, info=None):
         raise VersionError(
             f"{tag}: write the pre-release in lower case, such as "
             f"v{version}-rc.1, so no two release tags differ only in case")
+    if parsed[3] and "-" in parsed[3]:
+        raise VersionError(
+            f"{tag}: write the pre-release without a hyphen, such as "
+            f"v{version}-rc.1; the results' last column names the release "
+            "with _ for each . and -, so two releases could share a name")
     if len(tag) - 1 > MAX_RELEASE:
         raise VersionError(
             f"{tag}: keep the version to {MAX_RELEASE} characters, since "

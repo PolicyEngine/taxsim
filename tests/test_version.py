@@ -240,6 +240,8 @@ class VersionTest(unittest.TestCase):
                         ("v75.0.1", False), ("v2026.12.08", False),
                         ("75.0.0", False), ("v075.0.0", False),
                         ("v75.0.0-RC.1", False), ("v75.0.0-Rc.1", False),
+                        ("v75.0.0-rc-1", False), ("v75.0.0-rc--1", False),
+                        ("v75.0.0-rc-", False),
                         (longest, True), (longest + "1", False)):
             result = self.run_script("check-tag", tag)
             self.assertEqual(result.returncode == 0, ok, (tag, result.stderr))

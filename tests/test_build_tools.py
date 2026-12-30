@@ -441,10 +441,14 @@ class BuildScriptTest(unittest.TestCase):
         self.assertNotEqual(self.build(release="1.0.0-rc." + "1" * 24)[0].returncode, 0)
         self.assertNotEqual(self.build(release="1.0'x")[0].returncode, 0)
 
-    def test_a_release_is_in_lower_case(self):
-        # Programs that read the results look for a lower-case column name.
-        self.assertEqual(self.build(release="1.0.0-rc.1")[0].returncode, 0)
-        self.assertNotEqual(self.build(release="1.0.0-RC.1")[0].returncode, 0)
+    def test_a_release_gives_the_results_column_its_own_name(self):
+        for release, ok in (("none", True), ("1.0.0", True), ("1.0.0-rc.1", True),
+                            ("1.0.0-RC.1", False), ("1.0.0-rc-1", False),
+                            ("1.0.0-rc-", False), ("1.0.0-rc.", False),
+                            ("1.0.0-", False), ("1.0", False), ("01.0.0", False),
+                            ("unknown", False), ("x\n1.0.0", False)):
+            with self.subTest(release=release):
+                self.assertEqual(self.build(release=release)[0].returncode == 0, ok)
 
 
 class TagCheckTest(unittest.TestCase):

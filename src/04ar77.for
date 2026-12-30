@@ -425,15 +425,16 @@ c A loss is a deduction too, as in argross.
 c non-itemizer charitable contribution                                          
       if(law.ge.1983.and.law.le.1986)stded=stded+c(81)                     
       xitded = max(0.0d0,c(30)-d(50))                                   
-c Outside 1987-97 law79 omits 1982-86 nonitemizers' gifts.
+c Keep the old nonitemizer adjustment outside the replacement.
       if(.not.early.and.d(254).eq.1d0.and.
-     &   c(26).eq.0d0.and.law.le.2017.and.
+     &   c(26).eq.0d0.and.law.lt.1998.and.
      &   in(int(d(101)),1982,1986)) xitded=xitded+giftded(d,c)
 c Act 382 of 1987, sec. 22: apply the gift limits to Arkansas
 c income before the itemized deduction reduction. Law79 keeps
 c the full gift in c(30) but moves it to c(231) on cancellation
-c and for ordinary nonitemizers from 1982.
-      if(early) then
+c and for ordinary nonitemizers from 1982. AR3 lines 1 and 16
+c (2016) use Arkansas AGI, excluding unemployment pay.
+      if(early.or.in(law,1998,2017)) then
          fedgift=c(23)
          if(in(int(d(101)),1977,1986).and.c(231).gt.0d0)
      &      fedgift=c(231)

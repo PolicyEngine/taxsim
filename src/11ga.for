@@ -327,6 +327,21 @@ c when option 86 replaces the individual Schedule E amounts.
             scorp=scorp+share*max(0d0,-scorp)
          endif
       endif
+c From 2011 IT-511 puts active S corporation income on line 2.
+c Earlier line 16 allocates it separately for each owner below.
+      if(law.ge.2011.and.iowner.eq.0) then
+c With option 79 the federal year can precede 1987, when
+c d(213) entered AGI directly instead of through c(8).
+         if(d(101).lt.1987.and.extnd(86).le.0d0)
+     &      shared=shared+d(213)
+         shared=shared-scorp
+         if(d(2).eq.2) then
+            earnedt=earnedt+scorp/2d0
+            earneds=earneds+scorp/2d0
+         else
+            earnedt=earnedt+scorp
+         endif
+      endif
 c Split unallocated investments only on joint returns. A dependent
 c filing a return owns the full amount even though d(7) is zero.
       if(d(2).eq.2) shared=shared/2d0
@@ -365,14 +380,12 @@ c matter.
      &         +max(0d0,x5t+gains-topt,x5s+gains-tops))
          unsure=wcent(spread,d).gt..01d0
       endif
-c Since 2011 the booklets count S corporation income with material
-c participation as earned, on line 2. Above it is in c(8) and counts
-c in full. Leaving out nonprop often made up for that, so a return
-c of any status with this income, d(213), is unsure as well.
 c A marginal rate keeps the answer of the return itself, so that it
 c can't show the step between the two.
       if(eldest.ge.62) then
-         if(law.ge.2011.and.d(213).ne.0d0) unsure=.true.
+c Earlier line 16 still needs the owner calculation for scorp.
+         if(iowner.gt.0.and.law.ge.2011.and.d(213).ne.0d0)
+     &      unsure=.true.
          i=min(iowner,1)
          if(fdiff.ne.0d0) unsure=before(i)
          before(i)=unsure

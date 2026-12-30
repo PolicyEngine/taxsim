@@ -199,8 +199,14 @@ c Form 140 uses the federal basic HOH amount (A.R.S. 43-1041).
       ag=max(0.0d0,c(2))                                                   
 c what is the difference here between this & medical expenses--see 1992?        
       health = d(47)+d(48)+d(49)                                       
+c A.R.S. 43-102(B): don't deduct Form 1040 line 10b twice.
+c Option 79 can pair federal 2020 with another Arizona year.
+      fedchr=0d0
+      if(int(d(101)).eq.2020) fedchr=c(235)
+      gift20=max(0d0,c(23)-fedchr)
+      azitems=c(30)-min(c(23),fedchr)
       if(law.le.1990) then                                                      
-        xitded = c(30)+health-d(50)-c(20)                          
+        xitded = azitems+health-d(50)-c(20)
      &    +min(d(63),.02*ag)+d(54)+d(55)                               
         if(law.ge.1980)xitded = xitded+min(100.*d(7),d(65))               
 c Child Care Deduction--                                                        
@@ -213,7 +219,7 @@ c ----------------------
         if(law.le.1981)xitded = xitded-max(charity-(.2*ag),0.0d0)                  
 c itemized deduction=federal itemized deduct                                    
       else                                                                      
-        xitded=c(30)                                                       
+        xitded=azitems
 c Under option 79 a pre-1977 federal return has no c(230).
 c Its c(30) contains medical expenses only if it itemizes.
         fedmed=c(230)
@@ -255,10 +261,6 @@ c state income tax is an allowable deduction after 1980
       if(law.le.2018) then                                                      
         deduc=max(stded,xitded)                                                 
       else
-c Only federal 2020 deducted cash gifts in AGI (Form 1040, 10b).
-        fedchr=0d0
-        if(int(d(101)).eq.2020) fedchr=c(235)
-        gift20=max(0d0,c(23)-fedchr)
         charity=merge(gift20,c(23),law.eq.2020)
         deduc=max(stded+.25d0*charity,xitded)
       endif
@@ -650,6 +652,7 @@ c standard, 2 is itemized, 3 and 4 take the larger deduction.
 c The limit on gifts keeps the income of an itemizer.
          shift=shift-excstd-off10b
          call yearitems(iy,base-excstd)
+         items=items-min(gifts,off10b)
          ssmore=ssmore-ssless
       endif
       end subroutine lookback
@@ -692,7 +695,8 @@ c the limit of 2018 to 2024.
          if(int(extnd(49)).ne.51) salt=salt+d(51)
          salt=min(10000d0/sep,salt)
       endif
-      items=xitded-c(23)-c(215)+gifts+salt
+c Replace only gifts still in the current Arizona deduction.
+      items=xitded-gift20-c(215)+gifts+salt
       end subroutine yearitems
       end subroutine aztax77
 
@@ -898,6 +902,7 @@ c Arizona Schedule A, lines 1-3, uses federal Schedule A line 4
 c even when the federal standard deduction is taken.
       health = d(47)+d(48)+d(49)                                       
       xitded = c(30)+max(0d0,health-c(230))
+      if(int(d(101)).eq.2020) xitded=xitded-min(c(23),c(235))
 
 c state income tax is an allowable deduction after 1980                         
       deduc = max(stded+.25*c(23),xitded) 

@@ -1,1 +1,1 @@
-Arizona's 2023 families rebate: for 2020, TAXSIM now takes the federal deduction that leaves the family with less federal and state tax together, as it does elsewhere. It took the larger deduction, and paid a rebate of $250 to some families with one young child who had no tax in any of the three years.
+Arizona now counts cash gifts deducted from federal income in 2020 only once, raising tax for some state itemizers. The 2023 families rebate now uses the lower combined tax for 2020, restoring missed rebates and removing some paid to families who owed no tax.

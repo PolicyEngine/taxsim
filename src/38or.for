@@ -1333,7 +1333,9 @@ c state law dollars before adding back the excess.
      &       +max(0d0,losses-20000d0/stflate(d))
          qualinc=wcent(raw,d)
          if(int(extnd(88)).eq.1) qualinc=wdollar(raw,d)
-         factor=twn((qualinc-ctcspo(law))/5000d0,0d0,1d0)
+c ORS 315.273(4)-(5) leaves the $5,000 phaseout unindexed.
+         factor=twn((qualinc-ctcspo(law))/(5000d0/stflate(d)),
+     &              0d0,1d0)
          if(int(extnd(88)).eq.1)
      &      factor=anint(rndup(100d0*factor))/100d0
       endif

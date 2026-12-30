@@ -1,0 +1,1 @@
+Oregon 2022–25 joint filers, heads of household and surviving spouses using option 30 or 88 now get the printed tax below $50,000, which can raise or lower tax. From 2026, option 79 keeps the Kids Credit phaseout at $5,000, reducing overstated credits.

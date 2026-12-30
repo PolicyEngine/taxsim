@@ -78,9 +78,10 @@ taxsimid,year,state,mstat,page,sage,pensions,pwages,swages,psemp,ssemp,pbusinc,s
 61,2020,31,2,66,58,40000,0,0,-2000,2000,2000,0,49,17,88,1,2
 62,2021,31,2,66,58,40000,0,0,-2000,2000.01,2000,0,49,17,88,1,2
 63,2022,31,2,66,58,40000,0,0,-2000,2001,2000,0,49,17,88,1,2
-# One spouse's part of a sum left out (85, 86, 216): 63000 - 30000 - 0 with
-# 3000 of the younger one's wages, 280 + .0175 * 10000 = 455. The last row
-# has 43000 - 20000 - 1000 = 22000, .014 * 19000 = 266.
+# No earnings remain assigned to the younger spouse. Worksheet D:
+# 63000 - 30000 - 3000 - 3000 exemptions = 27000, tax 402.5000.
+# Row 66: 43000 - 20000 - 3000 = 20000, at the no-tax limit.
+# One more cent of wages ends the exclusion on all three rows.
 64,2022,31,2,58,66,60000,3000,0,0,0,0,0,49,85,0,0,2
 65,2017,31,2,66,58,60000,0,3000,0,0,0,0,49,86,0,0,2
 66,2022,31,2,66,58,40000,0,0,1000,2000,0,0,49,216,0,0,2

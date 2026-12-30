@@ -1,1 +1,1 @@
-Wisconsin and D.C. (1977–2025): Option 49 could overtax households by counting omitted income or undertax them by granting deductions and property credits for amounts left out.
+Option 49 in Wisconsin and D.C.: an amount that the option leaves out of the federal return no longer counts in the state return, as income, as a deduction or for a credit. State tax can rise or fall for returns that use the option. Payroll tax and the deduction for half of the self-employment tax stay. With one spouse's share (85, 86, 180, 216) the couple's total stays in income.

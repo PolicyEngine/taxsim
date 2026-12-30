@@ -22,7 +22,7 @@ c guessed xmp,child,xitd,pended
       double precision, parameter :: err=64d0*epsilon(1d0)
       dimension pended(2000:last),sft(1:3,2016:last),sfcr(1:4,2016:last)        
       double precision iratax
-      dimension ptfcp(2014:last),ptfcb(2014:last)
+      dimension ptfcp(2014:last),ptbase(3,2017:2021)
       dimension ptfca(0:2,2014:last),ptfcd(2014:last)
       double precision nmsta(2,3)                          
       namelist/me20/agi,stded,xitded,deduc,exemp,
@@ -31,8 +31,13 @@ c guessed xmp,child,xitd,pended
      &  refcrd,eldcr,chcrr,stfc,ptfc,eicref,depref,base,
      &  pent,pens
       data nmsta/500d0,10d0,750d0,15d0,1000d0,20d0/                        
-      data ptfcb/4*2000.d0,2*2050.d0,2*2100.d0,2200.d0,2300d0,
-     4 2450d0,2550d0/
+c 36 MRSA 5219-KK(1)(A), (A-1). Index each limit separately.
+      data ptbase/
+     7 2000,2600,3200,
+     8 2050,2650,3250,
+     9 2050,2650,3300,
+     & 2100,2700,3350,
+     1 2100,2750,3400/
 
       data ptfca/
      4  600.d0, 900.d0,.5d0,   600.d0,900.d0,.5d0,
@@ -434,18 +439,19 @@ c 36 MRSA 5219-II includes property tax paid on the home.
            if(d(9).gt.0) ptfc = min(400.d0/sep,.4*(base - bagix))            
          endif                                                                  
       else if(law.ge.2014) then                
-         base=ptfcb(law)
 c 36 MRSA 5219-KK includes homestead tax in the benefit base.
          ptax=d51+.15d0*d(160)
          if(law.ge.2017) then
+           base=ptbase(1,law)
 c In 2017 the base still counts actual exemptions.
            mp=int(d(2))
            if(law.ge.2018.and.mst.ne.mp) mp=2
-           if(mp.eq.4.and.d(8).eq.1.d0) base=base*1.31d0
-           if(mp.eq.4.and.d(8).gt.1.d0) base=base*1.62d0
-           if(mp.eq.2.and.d(8).eq.0.d0) base=base*1.31d0
-           if(mp.eq.2.and.d(8).ge.1.d0) base=base*1.62d0
+           if(mp.eq.4.and.d(8).eq.1.d0) base=ptbase(2,law)
+           if(mp.eq.4.and.d(8).gt.1.d0) base=ptbase(3,law)
+           if(mp.eq.2.and.d(8).eq.0.d0) base=ptbase(2,law)
+           if(mp.eq.2.and.d(8).ge.1.d0) base=ptbase(3,law)
          elseif(in(law,2014,2016)) then
+           base=2000d0
 c PL 2013 ch. 551 sec. 3 uses half the hypothetical joint base.
            mp=int(d(7)+d(8))+sep-1
            if(mst.ne.1.and.mp.le.2) base=base*1.3/sep
@@ -460,7 +466,8 @@ c Keep the earlier worksheets' other adjustments on loss-free rows.
      &      bizme(d).lt.0d0) then
             agix=max(0d0,tis)
          else
-            agix=max(0d0,c(2)+d(91)-c(79))+.5d0*c(175)
+c Restore the SE deduction before flooring income under option 49.
+            agix=max(0d0,c(2)+d(91)-c(79)+.5d0*c(175))
          endif
          base=max(0.d0,base-ptfcp(law)*agix)
           base=base*ptfca(2,law)

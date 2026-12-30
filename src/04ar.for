@@ -505,6 +505,7 @@ c mill is the CSV dividend increment still inside agi.
       edical=max(0d0,d(47)+d(48)+d(49)-.1d0*agix)
       tmisc=max(0d0,d(63)-.02d0*agix)
       xitded=edical+d(51)+d(54)+d(56)+argift(d,agi-mill,law)+tmisc
+     &      +merge(0d0,d(66),int(extnd(49)).eq.66)
 c Test line 27 without the dividend in either AGI floor.
       clean=max(0d0,agi-mill)
       amount=xitded-edical-tmisc

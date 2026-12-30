@@ -31,8 +31,8 @@ c and must beat the others by more than lost digits.
 c Option 49 takes an amount out of the Arkansas return too, as if the
 c input were 0. nlaw has put it back in d. Wages (11) go with each
 c spouse's (85 and 86), and unemployment pay (82) with the spouse's
-c (180). arcalc has done the same for 17, 85, 86, 180, 211, 212 and
-c 214 to 216, with option 49 off. The dividend increment of the CSV
+c (180). arcalc handles 17, 85, 86, 180, 211, 212 and 214 to 216
+c with option 49 off. The dividend increment of the CSV
 c reader stays, and so do counts and ages.
       dd=d
       i49=int(extnd(49))
@@ -96,7 +96,7 @@ c It gives up the exemption, and under 65 its credit is zero.
 c The default smooths the regular tax, but not the low income
 c tables. If the marginal pass goes from one to the other, take the
 c change from the printed amounts of both. rows is false where no
-c printed row applies. tcalc has two trials, and arcalc two runs.
+c printed row applies. Keep each trial and run separate.
          if(rows) then
             k=1
             if(d(4).eq.-1d0) k=2
@@ -116,18 +116,12 @@ c printed row applies. tcalc has two trials, and arcalc two runs.
       return
       end
 
-c tcalc, but Arkansas gets a return of its own when option 49 leaves
-c out one spouse's wages (85, 86) or unemployment pay (180), business
-c income (211, 212, 214, 215) or self-employment income (17 with the
-c spouse's part, or that part, 216). The federal income, care credit
-c and itemized deductions that Arkansas starts from still count that
-c income or half of its self-employment tax then. So run the whole
-c return with the input at 0 and option 49 off first. The spouse's
-c unemployment pay (180) is part of the household's (82), which falls
-c by it, also when the file gives the household's pay in ui. The federal
-c passes that follow deduct that Arkansas tax, trial by trial
-c (statax), and the Arkansas results of the first run are put back
-c at the end.
+c Option 49 at 85, 86, 180 or 216 names a share of wages,
+c unemployment pay or self-employment income. Keep the total
+c and both columns in Arkansas, exactly as without option 49.
+c Still run the zeroed trial for the federal state tax deduction.
+c For whole inputs (17, 211, 212, 214, 215) that trial also gives
+c the Arkansas return, including its care credit and deductions.
       subroutine arcalc(d,lawyr)
       implicit double precision(a-h,o-z)
       common /psubr/ dummy(13),extnd(0:100)
@@ -137,6 +131,8 @@ c at the end.
       common/mtrstep/fdiff,mtr
       common/arheld/iheld(0:4,0:2)
       dimension d(255),dd(255),stsave(25)
+      double precision, save :: base(255)
+      logical share
       if(fdiff.eq.0d0) iheld=9
       mode=0
       i49=int(extnd(49))
@@ -147,27 +143,58 @@ c Option 51=4 calculates no state tax.
          call tcalc(d,lawyr)
          return
       endif
-      dd=d
+      share=any(i49.eq.[85,86,180,216])
+      opt49=extnd(49)
+      if(share) then
+         extnd(49)=0d0
+c tcalc remembers only the last base deduction election. Restore
+c each return's own election before a marginal step.
+         step=fdiff
+         if(step.eq.0d0) then
+            base=d
+         elseif(int(extnd(51)).eq.0) then
+            fdiff=0d0
+            dd=base
+            call tcalc(dd,lawyr)
+            fdiff=step
+         endif
+         dd=d
+         call tcalc(dd,lawyr)
+         stsave=st
+         tax=c(74)
+         if(step.ne.0d0.and.int(extnd(51)).eq.0) then
+            fdiff=0d0
+            call federal(base)
+            fdiff=step
+         endif
+      endif
+      call federal(d)
+      st=stsave
+      c(74)=tax
+      contains
+      subroutine federal(input)
+      double precision input(255)
+      extnd(49)=0d0
+      dd=input
       if(i49.eq.216) dd(17)=dd(17)-dd(216)
       if(i49.eq.17) dd(216)=0d0
       if(i49.eq.180) dd(82)=dd(82)-dd(180)
       dd(i49)=0d0
       if(i49.eq.85.or.i49.eq.86) dd(11)=dd(85)+dd(86)
-      opt49=extnd(49)
-      extnd(49)=0d0
       mode=1
       itry=0
       call tcalc(dd,lawyr)
       extnd(49)=opt49
-      stsave=st
-      tax=c(74)
+      if(.not.share) then
+         stsave=st
+         tax=c(74)
+      endif
       ntry=itry
       mode=2
       itry=0
-      call tcalc(d,lawyr)
+      call tcalc(input,lawyr)
       mode=0
-      st=stsave
-      c(74)=tax
+      end subroutine federal
       end
 
 c Ark. Code 26-51-301(b): "exempt from state individual income tax"

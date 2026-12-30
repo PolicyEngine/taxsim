@@ -1,0 +1,1 @@
+Arkansas, 1977–2025: Option 49 at 85, 86, 180 or 216 now keeps wages, unemployment and self-employment income in the state return for couples and individual filers. Dropping a share usually understated tax and could overstate it by reducing deductions or credits.

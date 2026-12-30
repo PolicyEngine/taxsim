@@ -302,8 +302,10 @@ c cap. Line 4b requires a federal itemizer electing sales tax.
          agix = max(0d0,c(2))
          edical = max(0d0,d(47)+d(48)+d(49)-.075d0*agix)
          taxes = d(51)+d(54)
-c Option 49 at 50 leaves the elected payment off Schedule A.
-         if(c(26).gt.0d0.and.int(extnd(49)).ne.50)
+c From 2018 federal Schedule A computes sales tax even if
+c option 49 removes item 50. Iowa uses the uncapped election.
+         if(c(26).gt.0d0.and.(int(extnd(49)).ne.50.or.
+     &      int(d(101)).ge.2018))
      &      taxes = taxes+c(208)
 c Lines 9-13 use mortgage and allowed Form 4952 interest.
          dedint = d(56)+c(236)

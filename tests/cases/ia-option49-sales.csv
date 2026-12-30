@@ -1,0 +1,16 @@
+taxsimid,year,state,mstat,page,pwages,mortgage,proptax,opt1,opt1v,opt2,opt2v,idtl
+# IA Schedule A line 4b. Use unrounded amounts throughout.
+# 2022 tax here is 95.865 + 4.14% of income over 6972, less 40.
+# Deduct 29297 + 2786 + sales tax (616.86), then federal tax
+# (1165.16) from 44122. Taxable income 10256.99 gives tax 191.86.
+1,2022,16,1,45,44122,29297,2786,49,50,0,0,2
+# Deduct 33194 + 1923 + sales tax (590.56), then federal tax
+# (687.64) from 42584. 16.66 + 2.25% x (6188.79 - 3332) - 40 = 40.94.
+2,2020,16,1,45,42584,33194,1923,49,50,0,0,2
+# Federal 2017 omits sales tax. 33000 - 23000 - 595 = 9405, tax 156.59.
+3,2017,16,1,45,33000,21000,2000,79,5,49,50,2
+# Federal 2018 caps taxes at 10000. Iowa still includes the full
+# election. 44122 - 32699.86 - 1254.18 = 10167.96, tax 188.18.
+4,2018,16,1,45,44122,22083,10000,79,4,49,50,2
+# Federal standard deduction. 20000 - 5000 - 705 = 14295, tax 359.04.
+5,2022,16,1,45,20000,5000,0,49,50,0,0,2

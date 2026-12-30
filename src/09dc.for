@@ -461,6 +461,14 @@ c Prorate by receipts. Without sui, splitagi halves the total.
             endif
             v(82)=c(78)
          endif
+c Option 49 leaves the total in AGI. Assign it to the first
+c spouse explicitly for wages or splitagi would share the rest.
+         i49=int(extnd(49))
+         if(i49.eq.85.or.i49.eq.86) then
+            v(85)=v(11)
+            v(86)=0d0
+         endif
+         if(i49.eq.180.or.i49.eq.216) v(i49)=0d0
          if(in(law,1982,2017).and.exemp.gt.0d0) then
 c Line g: each spouse's own exemptions, with the one for age 65.
 c The form doesn't say whose the dependents' are. They stay with
@@ -1125,6 +1133,13 @@ c Schedule S, Calculation J. Split only D.C. income. Neither
 c unemployment nor Social Security belongs in either column.
          v(82)=0d0
          v(180)=0d0
+c As in dctax77, option 49 leaves the total with the first filer.
+         i49=int(extnd(49))
+         if(i49.eq.85.or.i49.eq.86) then
+            v(85)=v(11)
+            v(86)=0d0
+         endif
+         if(i49.eq.216) v(216)=0d0
          cui=c
          cui(79)=0d0
          if(d(101).lt.1990d0) cui(209:210)=0d0

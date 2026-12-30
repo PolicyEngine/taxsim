@@ -315,7 +315,7 @@ c Step the rate on the form and keep default smoothing.
                excess=max(0d0,agip-15000d0)
                frac=.35d0-.05d0*excess/10000d0
             endif
-            chcref=.5d0*frac*expense
+            chcref=.5d0*frac*expense*max(0d0,1d0-extnd(57))
          endif
       endif
       chcr=chcref+chcrnoref

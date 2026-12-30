@@ -1,0 +1,1 @@
+Vermont 2022–25: the child tax credit phases out on federal AGI, before Vermont's capital gain and Social Security subtractions. With option 88 it falls by $20 for each $1,000 or part of $1,000 over $125,000, as in the Schedule IN-112 table.

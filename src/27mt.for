@@ -91,7 +91,7 @@ c
       dimension retlim(2,2009:last)
       double precision minst(1996:last)                                         
       common/uisplitc/uisplit
-      logical cmbsep,uisplit,uiopen,keephy
+      logical cmbsep,uisplit,uiopen,keephy,isold,paid21
       dimension hyx(3),hys(3)
       logical isexe,agevars,depvars,ispuf
       common/comexe/isexe,agevars,depvars,ispuf
@@ -288,6 +288,14 @@ c The deduction has parts of a cent, and TAXSIM adds $.001 to
 c dividends. Leave that out and take the income in whole cents. The
 c marginal pass adds to it what the base run rounded.
       hynew=hhmont(raw,law)-hyadj
+c 2021 Form 2EC, line 7: include the Economic Impact Payment.
+c Use the federal return's payment on both household income paths.
+      isold=d(9).gt.0.or.max(d(205),d(206)).ge.62
+      paid21=isold.and.iyr.eq.2021.and.law.eq.2021.and.c(186).gt.0
+      if(paid21) then
+         hynew=hynew+c(186)
+         if(keephy) hy=hy+c(186)
+      endif
       if(.not.ispuf) hynew=hynew-.001d0/stflate(raw)
       if(fdiff.eq.0d0) hyup=wcent(hynew,raw)-hynew
 c Bands and limits go by the cents of the pass itself, and with
@@ -833,7 +841,7 @@ c Form 2/2EC uses tax billed on the homestead or rent equivalent.
       endif                                                                     
       pcred=0.                                                                  
       hy1 = 0.                                                                  
-      if(d(9).gt.0.or.max(d(205),d(206)).ge.62) then                                                     
+      if(isold) then
         if(law.ge.1981.and.law.lt.1983) then                                    
 c Laws of Montana 1981, ch. 584, secs. 1(5), 6(3) and 6(4).
            hyold=d(11)+d(12)+raw(14)+d(19)+raw(20)+d(23)
@@ -871,7 +879,10 @@ c of 1989) through 1996. HB 591 of 1997 made it a flat $6,300.
            if(law.ge.1989.and.law.le.1996) disregard=max(disregard,
      &        .5d0*(raw(20)+raw(72)+raw(91)))
            hy1=max(0d0,hy-disregard)
-           if(int(extnd(88)).gt.0.and..not.keephy) then
+           if(int(extnd(88)).gt.0.and.paid21.and..not.keephy) then
+c Round the income including the payment just once for the band.
+              hyform=wdollar(hynew,d)
+           elseif(int(extnd(88)).gt.0.and..not.keephy) then
               hyx(1)=wdollar(hynew,d)
               hyx(2)=wdollar(hycent,d)
               hyx(3)=wdollar(hyold,d)

@@ -1,0 +1,1 @@
+D.C. couples can owe more in 1982–2017 because each spouse keeps their own exemptions. Itemizers can owe less through 2010 because the 5% cut began in 2011. Splitting total-only unemployment pay equally in 1982–1989 and assigning income to the first spouse when option 49 removes a share can raise or lower couples’ tax.

@@ -1026,7 +1026,7 @@ c Schedule E in c(8) holds S corporation income only from 1987.
 c 2024 rates https://or-us.icalculator.com/income-tax-rates/2024.html
       implicit double precision (A-H,O-Z)
       dimension upper(25),clean(255)
-      logical columnS,orkeep
+      logical usetable,orkeep
       logical isexe,agevars,depvars,ispuf
       common/comexe/isexe,agevars,depvars,ispuf
       parameter(last=2025,las=1)                                       
@@ -1159,20 +1159,23 @@ c Standard Deduction
       endif
       taxy=taxinc/num
       call look(tab22(1,1,law),taxy,4,n,statx,1d0,0d0,rt,d)
-c OR-40 line 20, column S (single, including dependents, or
-c separate). Keep the schedule rate for v41. The printed tax
+c OR-40 line 20. Column J uses twice the column S limits for
+c joint, head of household and surviving spouse returns.
+c Keep the schedule rate for v41. The printed tax
 c rounds each bracket's tax separately at the band midpoint.
 c Line 19 is in whole dollars. Leave out the $.001 dividend.
-      columnS=int(extnd(88)).eq.1.and.(mst.eq.1.or.sep.eq.2)
-      if(columnS) then
+      usetable=int(extnd(88)).eq.1
+      if(usetable) then
          call orfed()
          sub=orsub(clean)
          call orded22(clean,tabitems,tabded)
          base=clean(2)-clean(79)-refund
          taxtab=wdollar(max(0d0,base-tabded-sub),d)
-         columnS=taxtab.lt.50000d0
+         usetable=taxtab.lt.50000d0
       endif
-      if(columnS) then
+      if(usetable) then
+         mult=1
+         if(m123.eq.2.or.m123.eq.3) mult=2
          if(taxtab.lt.20d0) then
             midpt=10
          else if(taxtab.lt.50d0) then
@@ -1185,12 +1188,14 @@ c Line 19 is in whole dollars. Leave out the $.001 dividend.
          statx=0d0
          bottom=0d0
          do 100 i=1,3
-            top=min(dble(midpt),tab22(1,i,law))
+            top=min(dble(midpt),mult*tab22(1,i,law))
             statx=statx+anint((top-bottom)*tab22(2,i,law)/100d0)
             bottom=top
   100    continue
+         statax=statx
+      else
+         statax=statx*num
       endif
-      statax=statx*num
       taxbc = statax                  
 
 c Credits

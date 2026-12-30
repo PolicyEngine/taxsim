@@ -54,7 +54,8 @@ taxsimid,year,state,mstat,page,sage,depx,age1,pwages,swages,idtl,opt1,opt1v
 50,2009,34,1,45,0,0,0,310000,0,2,0,0
 # S.L. 1995-42: the larger exemption is for income "less than" the limit.
 # At exactly 60000 row 51 keeps 2000: 765 + 7% of (55000 - 12750) = 3722.50.
-# One cent less keeps 2500: 3687.50.
+# One cent less keeps 2500 by default: 3687.50. With 88 it goes to 60000, so row 53 pays 3722.50.
+# Row 57 reaches 100000. Keep 4000. Tax is 1275 + .07*(89999.99 - 21250) = 6087.50.
 51,2003,34,1,45,0,0,0,60000,0,2,88,1
 52,2003,34,1,45,0,0,0,60000,0,2,0,0
 53,2003,34,1,45,0,0,0,59999.99,0,2,88,1

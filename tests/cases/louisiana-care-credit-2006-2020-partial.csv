@@ -1,0 +1,3 @@
+taxsimid,year,state,mstat,page,depx,dep6,dep13,pwages,childcare,idtl
+# 111: Only one known age 6 to 12. 450 - 25 = 425.
+111,2006,19,1,35,2,0,1,23000,0,2

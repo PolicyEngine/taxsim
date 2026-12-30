@@ -1,0 +1,8 @@
+taxsimid,year,state,mstat,page,sage,pwages,psemp,ssemp,mortgage,idtl,opt1,opt1v
+# The choice between itemizing and the standard deduction must not move when self-employment income is corrected.
+# Itemizing keeps the earlier income, because Mississippi's treatment of its own tax before 1992 is open.
+1,1989,25,2,66,66,10000,20000,0,5370,2,0,0
+2,1989,25,2,66,66,10000,20000,0,5370,2,88,1
+3,1989,25,2,66,66,30000,0,0,5370,2,0,0
+# The extra cent of the marginal run is no second income: about 3%, not 999.
+4,1984,25,2,40,40,0,0,20000,0,2,79,16

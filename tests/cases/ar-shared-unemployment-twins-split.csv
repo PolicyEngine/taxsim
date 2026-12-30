@@ -1,0 +1,4 @@
+taxsimid,year,state,mstat,page,sage,depx,age1,age2,pwages,swages,pui,sui,transfers,idtl,opt1,opt1v
+# The couple of ar-shared-unemployment-twins.csv with the pay entered for each spouse. 1: half each: 311. 2: all the primary's: 180.
+1,2025,4,2,35,35,2,4,10,0,22000,5000,5000,10000,2,88,1
+2,2025,4,2,35,35,2,4,10,0,22000,10000,0,10000,2,88,1

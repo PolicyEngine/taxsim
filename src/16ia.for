@@ -36,14 +36,22 @@
       dimension alt1(7),alt2(7),rat(1985:2022)                                  
       dimension d(255),c(255),stnd(1977:2022,3)                         
      &,exy(1977:2022,2),ssbp(2007:2013),pen(1995:2022)                          
-      dimension exyr(1998:2022)
+      dimension aif92(1992:2012),aif13(2013:2022),exyr(1998:2022)               
       dimension dedbf(2019:2022)
+      dimension v(255),cc(255)
       data dedbf/2*.25d0,.5d0,.75d0/
       integer sep                                                               
-      logical in,dependent,exempt
+      logical in,dependent,exempt,uiopen
       dimension qbifrac(2019:2024)
       data qbifrac/.25,.25,.5,.75,.75,.75/
       data exyr/21*.0898,3*.0853,.0853d0/                                               
+      data aif13/1.0d0,1.0168d0,1.033d0,1.0376d0,1.046d0,1.067d0,               
+     & 3*1.0d0,1.d0 /                                                                
+      data aif92/                                                               
+     &       1.0525d0, 1.0845d0, 1.118d0,  1.147d0 , 1.1795d0,                  
+     &       1.212d0 , 1.2450d0, 1.266d0,  1.2895d0, 1.3295d0,                  
+     &       1.373d0 , 1.3950d0, 1.427d0,  1.4595d0, 1.5050d0,                  
+     &       1.564d0 , 1.5995d0, 1.668d0,2*1.6955d0, 1.7365d0/                  
       data ssbp /   2*.68d0,  .57d0,   .55d0, .67d0, .77d0, .89d0/              
       data pen /    3*3000.0d0,3*5000.0d0,21*6000.0d0,6000.d0/                          
       data alt1 /   26000.0d0,  35000.0d0,  17500.0d0,2*26000.0d0,              
@@ -125,8 +133,12 @@ c indexing is contingent on a general fund surplus.
       nkid=int(d(8))                                                         
       if(mst.eq.3.or.mst.eq.6) sep = 2                                          
       nfile = int(filing(mst,1.,2.,3.,2.))                                      
+      phas92=100000.d0/sep                                                      
+      if(law.ge.1992.and.law.le.2012)phas92=100000.*aif92(law)/sep              
 c IA 104 uses the joint itemized limit for a surviving spouse.
       mlimit=mstsurv(mst)
+      if(law.ge.2013.and.law.le.2017)
+     & phas92 = aif13(law)*250000*filing(mlimit,1.,1.2,1.1,.6)
       if(law.eq.2018)
      & phas92=filing(mlimit,266700.,320000.,293350.,160000.)
 c Iowa Code 422.7 starts from federal AGI. Keep the IRC 164(f)
@@ -181,7 +193,11 @@ c https://www.legis.iowa.gov/docs/publications/IACS/802195.pdf#page=72
 c Replace federal combined interest and dividends less the exclusion.
         div = d(12)
         if(.not.ispuf) div = div-.001d0
-        agi = agi-c(4)+d(14)+max(0d0,div-100d0*txp)
+        agi = agi-c(4)
+c Only the 1981 federal return included interest in c(4). Option 49
+c at 14 leaves interest out of the federal return of any year.
+        if(int(d(101)).eq.1981.or.int(extnd(49)).eq.14) agi = agi+d(14)
+        agi = agi+max(0d0,div-100d0*txp)
       endif                                                                     
 c Iowa pension exclusion (assuming spouses are same age)
       penexc = 0.d0
@@ -232,9 +248,15 @@ c Iowa rule 701-41.11 (1991-2017) applies the federal cut, c(34), in
 c the years federal law has one, also after a federal standard
 c deduction. c(30) and c(35) hold all deductions and those subject
 c to the cut on either return. Iowa income tax bears its share.
-      if(in(law,1991,2017).and.c(34).gt.0d0) then
+      if(in(law,1991,2017)) then
          cut=c(34)
-         xitded=max(0d0,c(30)-cut-d(50)*(1d0-cut/c(35)))
+         xloss=cut
+c Option 61's limit on the federal deduction, in c(24), also reaches
+c Iowa for federal itemizers over this income.
+         if(extnd(61).gt.0d0.and.c(26).gt.0d0.and.c(2).gt.phas92)
+     &      xloss=c(30)-c(24)
+         if(xloss.gt.0d0.and.c(35).gt.0d0) xitded=
+     &      max(0d0,c(30)-xloss-d(50)*max(0d0,1d0-xloss/c(35)))
       endif
       if(law.le.1985)xitded = xitded+min(.05*d(65),100.*d(7))             
       if(law.le.2017.and.c(235).gt.0d0)
@@ -315,16 +337,33 @@ c Taxable Income
       taxinc = max(0.0d0,agi-deduc-fedded-ptded)                                           
 c Tax Calculation   
       if(mst.eq.2.and.agi.gt.0) then 
-         call splitagi(agi,0d0,0d0,d,c,agih,agiw)
+c In 2009 the add-back belongs to the recipient too.
+         if(law.eq.2009) then
+            v=d
+         else
+            call uiowned(d,c,v)
+         endif
+         cc=c
+         if(law.ge.2018) then
+c Iowa's income leaves out Social Security, part of a pension and the
+c unemployment pay left out of federal AGI (2020 IRC 85(c)). Keep them
+c out of the spouses' own incomes too.
+            cc(79)=0d0
+            v(20)=pension-penexc
+            v(72)=0d0
+            if(c(78).lt.d(82)) call uitaxed(d,c,v(82),v(180))
+         endif
+         call splitagi(agi,0d0,0d0,v,cc,agih,agiw)
 c IA Schedule A line 24. Round it under option 88.
          share = max(0d0,agih/agi)
-c Leave out the .001 dividend, half of it in each spouse's income.
-c An exact half step rounds up. Both incomes carry the roundoff of
-c the total, about 1d-15 of it, whatever the share. A share closer
-c than that to a half step can't be told from it.
+c Leave out the .001 dividend. An exact half step rounds up. Both
+c incomes carry the roundoff of the total, about 1d-15 of it,
+c whatever the share. A share closer than that to a half step can't
+c be told from it.
          if(int(extnd(88)).eq.1) then
             bump=agimill(int(d(101)))
-            if(agi.gt.bump) share=max(0d0,(agih-.5d0*bump)/(agi-bump))
+            if(agi.gt.bump)
+     &         share=max(0d0,(agih-.5d0*bump)/(agi-bump))
             share=anint(1000d0*(share+2d-15))/1000d0
          endif
          ptdedh=ptded*seihfrac
@@ -367,8 +406,12 @@ c spouses use the same method.
       if(law.le.1986) then                                                      
         call look(tab,taxinc,13,n,statax,aif(law),0.0d0,rt,d)                
         if(agi.gt.0.and.mst.eq.2) then                                          
-        taxinh=max(0.0d0,agih-dedh+c(175)*agih/agi-fedded*agih/agi)        
-        taxinw=max(0.0d0,agiw-dedw+c(175)*agiw/agi-fedded*agiw/agi)        
+c Federal AGI and the federal income tax deduction both exclude
+c any deduction for SE tax before 1990. There is no add-back.
+          seadd=c(175)
+          if(d(101).lt.1990.and..not.uiopen(d)) seadd=0d0
+          taxinh=max(0d0,agih-dedh+seadd*agih/agi-fedded*agih/agi)
+          taxinw=max(0d0,agiw-dedw+seadd*agiw/agi-fedded*agiw/agi)
           call look(tab,taxinh,13,n,stath,aif(law),0.0d0,rth,d)
           call look(tab,taxinw,13,n,statw,aif(law),0.0d0,rtw,d)
         endif                                                                   
@@ -404,6 +447,7 @@ c higher earner's rate, with the primary filer first on ties.
       endif
 c Iowa Alternate Tax may reduce tax liability
       exempt=.false.
+      taxcap=1d20
       if(law.ge.1987.and.mst.ne.1) then
         if(law.le.1997) then
            altax = max(0.0d0,(agi-exy(law,2))*.0998)
@@ -413,29 +457,29 @@ c Iowa Alternate Tax may reduce tax liability
               if(law.le.2008) subtr = 24000.
               if(law.ge.2009) subtr = 32000.
            endif
-c          reportable social security benefits
+c Reportable Social Security. From 2018 follow the step 4 worksheet
+c of the IA 1040 instructions. It adds half of all benefits before it
+c takes off the threshold. Leave out the .001 dividend.
+           bump=0d0
+           if(law.ge.2018) bump=agimill(int(d(101)))
            repssb = 0.d0
            if(d(91).gt.0.d0) then
               xinc = c(2) - c(79)
               thd = 25.d3
               if(mst.eq.2) thd = 32.d3
+              if(law.ge.2018) xinc=xinc-bump+.5d0*d(91)
               repssb = 0.5d0 * min(d(91),max(0.d0,xinc-thd))
            endif
            subat=agi+penexc+repssb-subtr
            altax = max(0.0d0,subat*exyr(law))
 c Iowa Code 422.5(3) and (3B): no tax at all up to this income, so
-c no minimum tax. A separate filer's test needs the spouse's income.
-c The step 4 worksheet for reportable benefits adds half of all
-c benefits before it takes off the threshold. Whole cents, without
-c the .001 dividend in either income.
+c no minimum tax. Above it the tax can't take more than the income
+c over the limit. A separate filer's test needs the spouse's income.
+c Whole cents, rounded once, without the .001 dividend.
            if(law.ge.2018.and.mst.ne.6) then
-              bump=agimill(int(d(101)))
-              repx=0d0
-              if(d(91).gt.0d0)
-     &           repx=.5d0*min(d(91),
-     &                max(0d0,xinc-bump+.5d0*d(91)-thd))
-              exinc=agi+penexc+repx-bump
-              exempt=anint(100d0*rndup(exinc)).le.100d0*subtr
+              exinc=anint(100d0*rndup(agi+penexc+repssb-bump))
+              exempt=exinc.le.100d0*subtr
+              taxcap=max(0d0,exinc-100d0*subtr)/100d0
            endif
         endif
         if(mst.eq.2.and.altax.lt.statax.and.law.le.2020) then
@@ -477,6 +521,9 @@ c https://www.legis.iowa.gov/docs/publications/IACS/802424.pdf#page=189
 c https://www.legis.iowa.gov/docs/publications/IACS/802635.pdf#page=86
 c https://www.legis.iowa.gov/DOCS/IACODE/1997/422/12.html
       ndep=d(8)
+c Iowa Code 422.12(1)(a) takes the Internal Revenue Code's dependents.
+      if(int(d(101)).ge.2005.and.d(105).gt.0d0.and.
+     &   int(extnd(49)).ne.105) ndep=0
       if(law.lt.1998) then
          xm = 20d0
          if(law.le.1994) xm = xmp(law)+5d0
@@ -500,12 +547,13 @@ c A head of household gets a second personal credit.
 
 c IA 6251 compares tentative tax with regular tax after credits.
 c Itemizers add back the taxes on Schedule A line 8, less the 2018
-c cut (line 5). No line adds back medical expenses. Any sales tax
-c on line 4b, c(208), is still left out.
+c cut (line 5). No line adds back medical expenses. From 2020 line 8
+c includes the general sales tax on line 4b.
       if(law.ge.2018) then
          pref=0d0
          if(law.le.2020) pref=c(97)+d(81)
          ptax=d(51)+d(54)-cut
+         if(law.ge.2020) ptax=taxes
          if(exempt) then
             pref=0d0
             ptax=0d0
@@ -579,7 +627,13 @@ c Preserve reported credits on returns without minimum tax.
             statax=taxbc
          endif
       endif
+c The limit covers the regular and the minimum tax together, before
+c the refundable credits.
       statax=max(0d0,statax-gcred)
+      if(statax.gt.taxcap) then
+         taxbc=taxcap+gcred
+         statax=taxcap
+      endif
 
 c child care credit is refundable for 1990+                                     
       posagi = max(agi,0.d0)
@@ -681,29 +735,86 @@ c tax reduction.
          repssb = 0.d0
          if(d(91).gt.0.d0) then
             xinc = c(2) - c(79)
+c Step 4 adds half the benefits. Removing federal taxable
+c benefits already cancels their share of the dividend marker.
+            if(law.ge.2018) then
+               bump=agimill(int(d(101)))
+               xinc=xinc-bump+.5d0*d(91)
+            endif
             thd = 25.d3
             repssb = 0.5d0 * min(d(91),max(0.d0,xinc-thd))
          endif
          xmodinc = agi + penexc + repssb
+         if(law.ge.2018.and.d(91).gt.0d0)
+     &      xmodinc=rndup(xmodinc-bump)
          threshold = exy(law,1)
          if(int(d(205)).ge.65) threshold = 24.d3
          statax = min(max(0.d0,xmodinc-threshold),statax)
       endif
-c Starting 2007 EIC  is refundable at 7% of the Federal EIC                     
-      if(law.ge.2007) statax = statax - earncr - chcr
-c low income have 0 tax 1992+   
-      if(statax.gt.0.and.law.ge.1992) then                                      
-         if(mst.eq.1.and..not.dependent.and.c(2).le.exy(law,1))
+c Test Iowa income in cents before refundable credits. Leave out
+c the .001 dividend. Add the 2009 unemployment pay Iowa taxed.
+      if(statax.gt.0.and.law.ge.1992) then
+         fedinc=cleanfagi(d,c)
+         if(law.eq.2009) fedinc=fedinc+(d(82)-c(78))
+         fedinc=wcent(fedinc,d)
+         if(mst.eq.1.and.d(105).le.0d0.and.fedinc.le.exy(law,1))
      &      statax=0d0
-         if(mst.gt.1.and.c(2).le.exy(law,2)) statax = 0.                   
+         if(mst.gt.1.and.fedinc.le.exy(law,2)) statax=0d0
+      endif
+      if(law.ge.2007) statax = statax - earncr - chcr
+c Claimed dependents before 2018 keep the older test for now.
+      if(statax.gt.0.and.in(law,1992,2017).and.d(105).gt.0d0.and.
+     &   mst.eq.1.and.c(2).le.exy(law,1)) statax=0d0
+c So do people of 2009 whom the added pay puts over the limit. The
+c limits at 65 and the cap on tax just above the limit are missing.
+      if(statax.gt.0.and.law.eq.2009.and.d(82)-c(78).gt..005d0) then
+         if(mst.eq.1.and.c(2).le.exy(law,1)) statax=0d0
+         if(mst.gt.1.and.c(2).le.exy(law,2)) statax=0d0
       endif
       credit=taxbc+amt-statax
       return                                                                    
       end                                                                       
-      subroutine iatax(d,c,statax,law)
+c A couple's taxable unemployment pay, and the spouse's part of it.
+c The worksheets of 2009 and 2020 leave out a fixed amount for each
+c spouse. Without a spouse's amount each has half. Earlier federal
+c law taxed a share of the couple's total.
+      subroutine uitaxed(d,c,total,spouse)
       implicit double precision(a-h,o-z)
       dimension d(255),c(255)
-      if(law.le.2022) then
+      common/uisplitc/uisplit
+      logical uisplit
+      total=c(78)
+      spouse=.5d0*total
+      if(.not.uisplit) return
+      iyr=int(d(101))
+      if(iyr.eq.2009.or.iyr.eq.2020) then
+         off=merge(2400d0,10200d0,iyr.eq.2009)
+         spouse=min(total,max(0d0,d(180)-off))
+      else
+         spouse=total*(d(180)/d(82))
+      endif
+      end
+
+      subroutine iatax(d,c,statax,law)
+      implicit double precision(a-h,o-z)
+      dimension d(255),c(255),v(255)
+      logical in
+      common /psubr/ dummy(13),extnd(0:100)
+      if(in(law,2018,2022)) then
+c nlaw restores the input that option 49 left out of the federal
+c return. Leave it out of Iowa's too. The wages and the spouse's
+c business income also have slots of their own.
+         v=d
+         i49=int(extnd(49))
+         if(in(i49,11,100).or.in(i49,211,224)) v(i49)=0d0
+         if(i49.eq.11) v(85:86)=0d0
+         if(i49.eq.17) v(216)=0d0
+         if(i49.eq.82) v(180)=0d0
+c Slots 11 and 17 still include these earnings. Keep each part
+c with the spouse who earned it for separate schedules.
+         if(in(i49,85,86).or.i49.eq.216) v(i49)=d(i49)
+         call iatax77(v,c,statax,law)
+      elseif(law.le.2022) then
          call iatax77(d,c,statax,law)
       elseif(law.ge.2023) then
          call iatax23(d,c,statax,law)

@@ -19,6 +19,9 @@ c income limit. Why is pmax(2,*) not used?
      &rcred,refcrd,taxinh,taxinw,stath,statw
       double precision foodcr,foody,fuelcr,minex,itc                            
       integer ym,dm,sep                                                         
+      dimension fd(255),saved(255)
+      common/newshr/fed(255)
+      common/cficachg/foasdi,femtx
       logical in,eldt55,eldt65,elds55,elds65
       logical isexe,agevars,depvars,ispuf
       common/comexe/isexe,agevars,depvars,ispuf
@@ -142,7 +145,12 @@ c        if(law.ge.1978)agi=agi-c(76)
          if(law.ge.1982.and.law.le.1986)agi=agi+c(32)                       
 c interest and dividend income exclusions                                       
          if(law.ge.1980) then                                                    
-            agi=agi+divexc(d,c,law)                                       
+c The exclusion to add back is the federal year's. With option 49 at
+c 14, which leaves interest out of the federal return, stay with the
+c state year's.
+            iexyr=int(d(101))
+            if(int(extnd(49)).eq.14) iexyr=law
+            agi=agi+divexc(d,c,iexyr)
             agi=agi-twn(d(14),0.0d0,200.d0*d(7))                            
             agi=agi-twn(d(12),0.0d0,200.d0*d(7))                            
          endif                                  
@@ -426,21 +434,35 @@ c https://tax.colorado.gov/income-qualified-senior-housing-income-tax-credit
       endif
 
 c 1997-2001 and 2005, 2015 State Sales Tax Refund      
-c Modified CO AGI includes Gross SSB                                            
-      coagi = c(2) - c(79) + d(91)                                 
+c CRS 39-22-120(4) uses federal AGI. From 1999, 39-22-2003(1.5)
+c adds excluded benefits, so taxable SS and its phase-in cancel.
+      if(law.eq.1997.or.law.eq.1998) then
+         raw=c(2)
+         clean=cleanfagi(d,c)
+      else if(in(law,1999,2001).or.law.eq.2015) then
+         raw=c(2)-c(79)+d(91)
+         clean=raw-agimill(int(d(101)))
+      endif
+c Keep interpolation below the last inclusive tier in smooth mode.
       if(law.eq.1997)  then                                                     
+        coagi=bandtop(raw,clean,ref97(1,2),1d0,d)
         stref = tablki(ref97,3,coagi,d)                                         
       else if (law.eq.1998)  then                                               
+        coagi=bandtop(raw,clean,ref98(1,3),1d0,d)
         stref = tablki(ref98,4,coagi,d)                                         
       else if (law.eq.1999)  then                                               
+        coagi=bandtop(raw,clean,ref99(1,5),1d0,d)
         stref = tablki(ref99,6,coagi,d)                                         
       else if (law.eq.2000)  then                                               
+        coagi=bandtop(raw,clean,ref00(1,5),1d0,d)
         stref = tablki(ref00,6,coagi,d)                                         
       else if (law.eq.2001)  then                                               
+        coagi=bandtop(raw,clean,ref01(1,5),1d0,d)
         stref = tablki(ref01,6,coagi,d)                                         
       else if (law.eq.2005)  then                                               
         stref = 15.d0                                                              
       else if (law.eq.2015)  then                                               
+        coagi=bandtop(raw,clean,ref15(1,5),1d0,d)
         stref = tablki(ref15,6,coagi,d)                                         
       else if (law.eq.2021)  then
 c 2021 DR 0104 lines 27-28 add whole-dollar federal AGI and nontaxable
@@ -482,8 +504,6 @@ c        stref = 800d0
       endif                                                                     
       if(stref.gt.0d0) strbt=stref*ncotabor(d,c,law,taxinc,altax)
 
-c 1999-2001 Colorado Child Tax Credit                                           
-c child credit only for children under age 5                                    
       ctc = 0.                                                                
 
 c Colorado Child Care Credit 1996+ refundable                                   
@@ -500,13 +520,61 @@ c Colorado Child Care Credit 1996+ refundable
       if(law.eq.1996.or.law.eq.1997) then                        
         agix=bandtop(agix,cleanfagi(d,c),ch96(1,3),.01d0,d)
         chcr=chcare*tablki(ch96,4,agix,d)
-      elseif(law.eq.1998) then                                                  
-         chcr = .5*chcare                                                       
-      elseif(law.eq.1999) then                                                  
-         chcr = chcare* tablki(ch99,2,agix,d)                                
-      elseif(law.ge.2000.and.law.le.2001) then                                  
-         chcr = max(0.0d0,chcare*tablki(ch00,2,agix,d))
-         ctc=300*numlt(6,d)          
+      elseif(in(law,1998,2001)) then
+         n6=numlt(6,d)
+         ifedyr=int(d(101))
+c Keep prior treatment when no tax remains for the federal CTC.
+         if(n6.gt.0.and.ifedyr.ge.1998.and.c(81).le.0d0.and.
+     &      (c(52).le.c(53)+d(34).or.c(93).gt.0d0)) then
+            if(law.eq.1998) then
+               chcr=.5d0*chcare
+            elseif(law.eq.1999) then
+               chcr=chcare*tablki(ch99,2,agix,d)
+            else
+               chcr=max(0d0,chcare*tablki(ch00,2,agix,d))
+               ctc=300d0*n6
+            endif
+         else
+c SB 98-158 and HB 00-1351 exclude AGI starting at 60001
+c and 64001. Federal care already reflects earnings and tax.
+            agix=wcent(cleanfagi(d,c),d)
+            chcare=c(53)
+            if(ifedyr.le.1986) chcare=c(176)
+            if(ifedyr.lt.1998.or.c(81).le.0d0) n6=0
+c Do not make itemizing worthwhile solely by creating
+c federal tax where the standard deduction left none.
+            if(law.lt.2000.and.n6.gt.0.and.d(4).eq.-1d0.and.
+     &         int(extnd(51)).eq.0.and.c(24).lt.c(177).and.
+     &         200d0*n6.gt..5d0*chcare) then
+               saved=fed
+               soasdi=foasdi
+               semtx=femtx
+               fd=d
+               fd(4)=-2d0
+               call nlaw(fd,ifedyr)
+c An itemizer already ahead on care alone can claim both.
+               stdtax=fed(1)+rt*max(0d0,fed(29)-refund)
+     &                -.5d0*fed(53)
+               if(fed(81).le.0d0.and.fed(52).le.fed(53)+fd(34)
+     &            .and.c(1)+statax-.5d0*chcare.ge.stdtax) n6=0
+               foasdi=soasdi
+               femtx=semtx
+               fed=saved
+            endif
+            if(agix.lt.60001d0) then
+               ctc=200d0*n6
+               chcr=max(0d0,.5d0*chcare-ctc)
+c Each portion has its own offset and zero floor.
+               if(law.ge.2000.and.chcare.gt.0d0) then
+                  ctc=ctc+100d0*n6
+                  chcr=chcr+max(0d0,.2d0*chcare-100d0*n6)
+               endif
+            elseif(law.ge.2000.and.agix.lt.64001d0.and.
+     &             chcare.gt.0d0) then
+               ctc=300d0*n6
+               chcr=max(0d0,.7d0*chcare-ctc)
+            endif
+         endif
       elseif(in(law,2002,2010)) then
 c Form 104CR: "Round all dollar amounts to the nearest dollar".
          agix=bandtop(agix,cleanfagi(d,c),ch96(1,3),1d0,d)
@@ -524,16 +592,32 @@ c DR 0347 Table A includes each upper end through 2018.
       if(in(law,2022,2023)) then
          ctcx=0.d0
          if(mst.eq.2) ctcx=10000.d0
-         if(c(2).lt.75000.d0+ctcx) then 
+c Only a resident with a federal child credit gets this one (C.R.S.
+c 39-22-129(3)). Someone who can be claimed has no dependents.
+c "$25,000 or less" and so on: each band includes its upper end.
+         cfagi=cleanfagi(d,c)
+         if(int(extnd(88)).eq.1) then
+            cfagi=wdollar(cfagi,d)
+         else
+            cfagi=wcent(cfagi,d)
+         endif
+         if(cfagi.le.75000.d0+ctcx.and.d(105).le.0d0) then
             x3=d(210)*2000.d0
             x4=c(52)
+c The care credit of 2021 is refundable: it takes nothing off x4.
             x5=c(53)
-            x6=x4-x5
+            if(int(d(101)).eq.2021) x5=0d0
+c The credit for the elderly comes before the child credit too.
+            x5=x5+c(240)
+            x6=max(0d0,x4-x5)
             x7=min(x6,x3)
             x8=x3-x7
             x9=coctc(law)*d(210)
             x10=min(x8,x9)
-            x11=c(37)
+c Without nonprop, as in the federal credit. A federal year before
+c 1987 (option 79) doesn't set c(255).
+            x11=c(255)
+            if(d(101).lt.1987d0) x11=c(37)
             x12=max(x11-2500.d0,0.d0)
             x13=.15*x12
 c DR 0104CN Section C/D: line 21 is the smaller of line 10 and line
@@ -541,12 +625,13 @@ c 13 (the 15% earned income limit), or for 3+ children (line 9 at
 c least $4,500) of line 10 and line 19 = larger of line 13 and line 18
 c (social security and Medicare taxes less the EIC), as Schedule 8812
             x19=x13
-            if(x9.ge.4500d0) x19=max(x13,max(0d0,c(190)-c(59)))
+c The payroll amount counts half of self-employment tax.
+            if(x9.ge.4500d0) x19=max(x13,max(0d0,c(253)-c(59)))
             x21=min(x10,x19)
             x22=x7+x21
-            if(c(2).lt.25000.d0+ctcx) then
+            if(cfagi.le.25000.d0+ctcx) then
                ctcpc=.6d0
-            elseif(c(2).lt.50000.d0+ctcx) then
+            elseif(cfagi.le.50000.d0+ctcx) then
                ctcpc=.3d0
             else
                ctcpc=.1d0
@@ -694,7 +779,10 @@ c for a refund of those payments. Wages alone do not establish one.
       implicit none
       integer law
       double precision d(255),c(255),taxinc,altax,gross,cutoff,exem
-      logical required
+      logical required,isexe,agevars,depvars,ispuf
+      common/comexe/isexe,agevars,depvars,ispuf
+      double precision x(55)
+      common/xcom/x
 c Section 39-22-104 regular tax starts above $10 in the DR 0104
 c tables. Both joint filers share this liability before credits.
       required=anint(taxinc).gt.10d0
@@ -722,6 +810,11 @@ c an omitted primary age is adult unless filing as a dependent.
      &   (d(205).eq.0d0.and.d(105).eq.0d0)) ncotabor=1
       if(d(2).eq.2d0.and.(required.or.d(206).ge.19d0))
      &   ncotabor=ncotabor+1
+c 1997 CRS 39-22-120(4)(b) doubles a surviving spouse's refund.
+c The CSV reader maps a survivor with a dependent to head.
+      if(law.eq.1997.and.(d(2).eq.5d0.or.
+     &   (isexe.and.d(2).eq.4d0.and.x(4).eq.5d0)))
+     &   ncotabor=2*ncotabor
       end
 
       subroutine cotax22(d,c,statax,law)
@@ -919,10 +1012,16 @@ c $12,000 ($16,000 joint) for AGI >= $300,000, reduced by line 2.
 
 c Subraction from Taxable Income
 c Social Security Exclusion
-      age55t=d(205).ge.55.or.d(9).ge.1
-      age55s=d(206).ge.55.or.d(9).ge.1
-      age65t=d(205).ge.65.or.d(9).ge.1
-      age65s=d(206).ge.65.or.d(9).ge.1
+c CRS 39-22-104(4)(f): each person's age sets that person's cap.
+c CSV counts the supplied ages. With only a count, take filer first.
+      age65t=d(205).ge.65
+      age65s=d(206).ge.65
+      if(d(205).eq.0d0.and.d(206).eq.0d0) then
+         age65t=d(9).ge.1
+         age65s=d(9).ge.2
+      endif
+      age55t=d(205).ge.55.or.age65t
+      age55s=d(206).ge.55.or.age65s
       ssben=c(79)
       call penalloc(d,ssben,55,ssbent,ssbens)
 c 39-22-104(4)(f)(III)(A): from 2025 the $20,000 cap for ages 55-64
@@ -930,7 +1029,17 @@ c rises to the taxable social security if AGI is at most $75,000
 c ($95,000 if filing jointly)
       ss55lim=75000d0
       if(mst.eq.2) ss55lim=95000d0
-      ss55all=law.ge.2025.and.agi.le.ss55lim
+c Test the limit in rounded income, without the dummy dividend.
+      ssagi=agi
+      if(law.ge.2025) then
+         ssagi=cleanfagi(d,c)
+         if(exact) then
+            ssagi=wdollar(ssagi,d)
+         else
+            ssagi=wcent(ssagi,d)
+         endif
+      endif
+      ss55all=law.ge.2025.and.ssagi.le.ss55lim
       if(age65t) then
          ssat=ssbent
       elseif(age55t.and.ss55all) then  
@@ -1074,16 +1183,32 @@ c DR 0347 line 7 uses 50 percent at all eligible incomes.
       if(in(law,2022,2023)) then
          ctcx=0.d0
          if(mst.eq.2) ctcx=10000.d0
-         if(c(2).lt.75000.d0+ctcx) then 
+c Only a resident with a federal child credit gets this one (C.R.S.
+c 39-22-129(3)). Someone who can be claimed has no dependents.
+c "$25,000 or less" and so on: each band includes its upper end.
+         cfagi=cleanfagi(d,c)
+         if(int(extnd(88)).eq.1) then
+            cfagi=wdollar(cfagi,d)
+         else
+            cfagi=wcent(cfagi,d)
+         endif
+         if(cfagi.le.75000.d0+ctcx.and.d(105).le.0d0) then
             x3=d(210)*2000.d0
             x4=c(52)
+c The care credit of 2021 is refundable: it takes nothing off x4.
             x5=c(53)
-            x6=x4-x5
+            if(int(d(101)).eq.2021) x5=0d0
+c The credit for the elderly comes before the child credit too.
+            x5=x5+c(240)
+            x6=max(0d0,x4-x5)
             x7=min(x6,x3)
             x8=x3-x7
             x9=coctc(law)*d(210)
             x10=min(x8,x9)
-            x11=c(37)
+c Without nonprop, as in the federal credit. A federal year before
+c 1987 (option 79) doesn't set c(255).
+            x11=c(255)
+            if(d(101).lt.1987d0) x11=c(37)
             x12=max(x11-2500.d0,0.d0)
             x13=.15*x12
 c DR 0104CN Section C/D: line 21 is the smaller of line 10 and line
@@ -1091,12 +1216,13 @@ c 13 (the 15% earned income limit), or for 3+ children (line 9 at
 c least $4,500) of line 10 and line 19 = larger of line 13 and line 18
 c (social security and Medicare taxes less the EIC), as Schedule 8812
             x19=x13
-            if(x9.ge.4500d0) x19=max(x13,max(0d0,c(190)-c(59)))
+c The payroll amount counts half of self-employment tax.
+            if(x9.ge.4500d0) x19=max(x13,max(0d0,c(253)-c(59)))
             x21=min(x10,x19)
             x22=x7+x21
-            if(c(2).lt.25000.d0+ctcx) then
+            if(cfagi.le.25000.d0+ctcx) then
                ctcpc=.6d0
-            elseif(c(2).lt.50000.d0+ctcx) then
+            elseif(cfagi.le.50000.d0+ctcx) then
                ctcpc=.3d0
             else
                ctcpc=.1d0
@@ -1147,10 +1273,11 @@ c affordability bands. Only 39-22-129 keeps the 152(c) test.
 c Earned Income Credit 1999-2001 and 2015+                                      
 c The age exception does not waive IRC 32(d). The separate
 c flag survives the head-of-household conversion of input 66.
-      if(d(105).eq.0.and.d(3).ne.2d0) then
+      if(d(3).ne.2d0) then
 c DR 0104TN: ordinary minimum age 19. TAXSIM has no student,
 c former foster youth or homeless youth status.
-         if(eicunder25(d,19)) then
+c Claimed filers use the federal credit without the age waiver.
+         if(d(105).eq.0.and.eicunder25(d,19)) then
             earncr=reic(law)*c(188)
          else
             earncr=reic(law)*c(59)

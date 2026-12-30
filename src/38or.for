@@ -6,7 +6,7 @@ c guessed fed,xcred,surtax,eicr
       logical isexe,agevars,depvars,ispuf
       common/comexe/isexe,agevars,depvars,ispuf
       parameter(last=2025,las=1)                                       
-      logical in
+      logical in,keepui,orui,invok,orkeep
       common/mrhc/mrh
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
@@ -25,7 +25,8 @@ c guessed fed,xcred,surtax,eicr
       dimension surtax(1977:last),old(1:7)                                      
       dimension stand(1:7)                       
       dimension unex(1:7), care(2,1:7)
-      dimension fam97(8,6),aifam(1997:2015),fam(2,7),                           
+      dimension fam97(8,6),aifam(1997:2000),fam(2,7),
+     & guideline(2,2001:2011),
      & perc16(23,2),
      & eicr(1997:last),eicr022(2017:last),ctcspo(2022:last)
       integer sep,qual,sing                                                     
@@ -102,12 +103,15 @@ c Oregon PIT 1999 report, p. 169. Index from 1992 in $50 steps.
       data wfdiv/                                                               
      &       2200.0d0,  2300.0d0,  2350.0d0,  2400.0d0,  2450.0d0,              
      &       2550.0d0,  2600.0d0,  2650.0d0,  2700.0d0,  2800.0d0,              
-     &     2*2950.0d0,2*3100.0d0,  3150.0d0,  3200.0d0,  3300.0d0,              
+     &       2900.0d0,  2950.0d0,2*3100.0d0,  3150.0d0,  3200.0d0,
+     &       3300.0d0,
      &       3350.0d0,  3400.0d0/                                               
-      data aifam/                                                               
-     &      1.0d0,  1.025d0 , 1.044d0 , 1.06d0 ,  1.45d0  ,  1.50d0 ,           
-     &     1.52d0,  1.570d0 , 1.620d0 , 1.654d0,  1.7215d0,  1.755d0,           
-     &  2*1.827d0,  1.840d0 , 1.886d0 , 1.916d0,  1.97d0  ,  2.003d0/           
+      data aifam/1d0,1.025d0,1.044d0,1.06d0/
+c HHS base and increment before povertf starts (see 47va.for).
+      data guideline/
+     & 8590,3020,8860,3080,8980,3140,9310,3180,9570,3260,
+     & 9800,3400,10210,3480,10400,3600,10830,3740,10830,3740,
+     & 10890,3820/
       data tabm77/                                                              
      &     1000.0d0,  4.0d0,   2000.0d0,  5.0d0, 4000.0d0,  6.0d0,              
      &     6000.0d0,  7.0d0,   8000.0d0,  8.0d0,10000.0d0,  9.0d0,              
@@ -209,6 +213,18 @@ c and separate, as the booklets print them.
      7 156400,234600,195500,117300, 159950,239950,199950,119950,
      9 166750,250150,208450,125050, 167100,250650,208850,125300,
      1 169550,254350,211950,127150, 173650,260500,217100,130250/
+c Federal tax subtraction limits by federal AGI, for a single filer:
+c under $125,000, then in $5,000 steps to $145,000, where it ends.
+c Full-year booklets (Form 40, OR-40), federal tax liability line.
+      dimension fedstp(5,2009:2021)
+      data fedstp/
+     9 5850,4650,3500,2300,1150, 5850,4700,3500,2350,1150,
+     1 5950,4750,3550,2350,1150, 6100,4850,3650,2400,1200,
+     3 6250,5000,3750,2500,1250, 6350,5050,3800,2500,1250,
+     5 6450,5150,3850,2550,1250, 6500,5200,3900,2600,1300,
+     7 6550,5200,3900,2600,1300, 6650,5300,4000,2650,1300,
+     9 6800,5450,4100,2700,1350, 6950,5550,4150,2750,1350,
+     1 7050,5650,4200,2800,1400/
       data old/ 1200.0d0, 2*1000.0d0, 1200.0d0, 2*1000.0d0,1200.0d0/            
       data care/ 5000.0d0, .30d0, 10000.0d0, .150d0, 15000.0d0,                 
      & .080d0, 25000.0d0, .060d0,                                               
@@ -232,20 +248,61 @@ c surviving spouse with a dependent as head of household.
 
 c AGI                                                                           
 c OR-40 line 12 is separate from the federal tax on line 10.
-      agi=c(2)                                                             
+c Oregon excludes taxable Social Security below. Remove only the
+c original mill here, since c(79) includes its effect on benefits.
+      iyr=int(d(101))
+      agi=c(2)
+      if(law.ge.2008) agi=agi-agimill(iyr)/stflate(d)
       if(law.ge.2008.and.int(extnd(49)).ne.22) agi=agi-d(22)
-      if(law.ge.1982.and.law.le.1986) then                                      
-        agi=agi+c(32)                                                      
-c Oregon retained the 1980 IRC in 1982. ORS 316.695(6) then
-c continued the $200/$400 limit. c(4) is net of federal relief.
-        agi=agi-max(0d0,min(c(4)+d(14),100d0*txp))
-      endif              
-c code follows different federal laws                                           
-      if(law.ge.1981.and.law.le.1984) then                                      
-        unx=unex(mst)                                                           
-        untax=min(.5*max(agi-unx,0.0d0),d(82))                               
-        agi=agi+c(78)-untax                                                
-      endif                                                                     
+      orui=in(law,1981,1984).and.d(82).gt.0d0.and.
+     &     int(extnd(49)).ne.82
+      keepui=.false.
+      if(law.ge.1982.and.law.le.1986) then
+        agi=agi+c(32)
+c Federal 1981 used the full combined exclusion and already
+c included the benefits taxable under Oregon's 1982 rule.
+        keepui=int(d(101)).eq.1981
+c In 1983-84 keep the old calculation only where the two
+c possible limits give different taxable benefits. Section 85
+c includes all benefits and adds back excluded disability.
+        if(keepui.and.in(law,1983,1984).and.d(82).gt.0d0
+     &     .and.int(extnd(49)).ne.82.and.unex(mst).gt.0d0) then
+          lowlim=12000
+          if(mst.eq.2) lowlim=18000
+          base=cleanfagi(d,c)-c(78)+c(82)
+          keepui=wcent(base+d(82),d).le.lowlim.or.
+     &           wcent(base-d(82),d).ge.unex(mst)
+        endif
+c ORS 316.695(6) limits the combined exclusion to $200/$400.
+        if(.not.keepui) then
+c Do not exclude interest again from the benefit calculation
+c when option 49 already removed it from federal income.
+          orint=d(14)
+          if(orui.and.iyr.ne.1981
+     &       .and.int(extnd(49)).eq.14) orint=0d0
+          agi=agi-max(0d0,min(c(4)+orint,100d0*txp))
+        endif
+      endif
+c ORS 316.012 retained the 1980 IRC through 1982. Replace
+c federal taxable benefits once. Section 85 tests income
+c before the disability exclusion and before taxable benefits.
+      if(orui.and.law.le.1982.and..not.keepui) then
+        base=cleanfagi(d,c)-c(78)+(agi-c(2))
+        total=base+d(82)
+        if(in(iyr,1979,1983)) total=total+c(82)
+        if(law.eq.1981.and.in(iyr,1982,1986))
+     &     total=total+c(32)
+        untax=0d0
+        if(wcent(total,d).gt.unex(mst))
+     &     untax=min(.5d0*(total-unex(mst)),d(82))
+        agi=base+untax
+c From 1983 follow federal AGI. Preserve the unresolved
+c federal 1981 cases where the two limits disagree.
+      else if(in(law,1983,1984).and.in(iyr,1979,1981).and.
+     &        unex(mst).gt.0d0.and..not.keepui) then
+        untax=min(.5d0*max(agi-unex(mst),0d0),d(82))
+        agi=agi+c(78)-untax
+      endif
 
 c Social Security Benefits are not taxable in Oregon                            
       if(law.ge.1984) agi=agi-c(79)                                        
@@ -259,47 +316,53 @@ c tax through 1999 and can offset AMT from 2000.
       fedtax=max(0d0,c(52)+c(70)-d(44)-c(58))
 c ORS 316.067(1)(b), 316.068(4). Include the Form 4625
 c income tax (IRC 56) before applying the separate or full cap.
-      if (law.le.1978.and.in(int(d(103)),1977,1978))
-     &   fedtax=fedtax+c(63)
+c ORS 316.680(1)(b), 1987: any federal income tax. Option 79 can
+c pair that law with a year of this minimum tax.
+      if((law.le.1978.and.in(int(d(103)),1977,1978)).or.
+     &   (law.ge.1987.and.iyr.le.1986)) fedtax=fedtax+c(63)
       if(law.ge.1980)fedtax=fedtax+d(34) 
       if(law.ge.1981)fedtax=fedtax+d(42)
-c The tax rebates (economic stimulus payments) from the IRS may reduce          
-c 2008 federal tax subtraction.                                                 
-      if(law.eq.2008) fedtax =                                                  
-     &   max(0.0d0,fedtax - 600*d(7) - 300*d(8))                          
+c Form 40 line 13 uses the federal rebate after the phaseout.
+      if(law.eq.2008) fedtax=max(0d0,fedtax-c(202))
 c 2009-2010 please use Making work pay credit                                   
       fedtax = max(0.0d0,fedtax - c(94))
 c 2020 recovery stimulus credit                                                 
       fedtax = max(0.0d0,fedtax - c(186))
-c 2021 CTC refundable                                                           
-      if(law.eq.2021) fedtax = max(0.0d0,fedtax-c(93)-c(53))                   
+c The child and care credits were refundable on the federal return of
+c 2021 (2021 OR-40 instructions, federal tax worksheet). With other
+c federal years c(58) holds the care credit already.
+      if(iyr.eq.2021) fedtax=max(0d0,fedtax-c(93)-c(53))
+      if(iyr.eq.2008.and.law.eq.2021)
+     &   fedtax=max(0d0,fedtax-c(202))
 c The subtraction is limited by the AGI phaseouts
       nlim = 1                                                                  
       if(mst.eq.2.or.mst.eq.5.or.mst.eq.4.or.mst.eq.7) nlim=2                   
-      fagi = c(2)
-      if(law.ge.2021.and.int(extnd(88)).eq.1) then
-         if(fagi.lt.125000.*nlim) then
-            fedlim = 7050.d0
-         else if(fagi.lt.130000.*nlim) then
-            fedlim = 5650.d0
-         else if(fagi.lt.135000.*nlim) then
-            fedlim = 4200.d0
-         else if(fagi.lt.140000.*nlim) then
-            fedlim = 2800.d0
-         else if(fagi.lt.145000.*nlim) then
-            fedlim = 1400.d0
-         else
-              fedlim = 0.d0
-         endif
-         fedlim=fedlim*(fed(law)/fed(2021))/sep
+c Separate filers get half the limit, but the full limit from 2009
+c to 2012 (ORS 316.695(3)(d), 2009 and 2011 editions).
+      fsep=sep
+      if(in(law,2009,2012)) fsep=1d0
+      fagi = cleanfagi(d,c)
+      if(law.ge.2009.and.int(extnd(88)).eq.1) then
+c The form rounds federal AGI to whole dollars, once.
+         fagi=wdollar(fagi,d)/nlim
+         istep=1+int(twn((fagi-120000d0)/5000d0,0d0,5d0))
+         fedlim=0d0
+         if(istep.le.5) fedlim=fedstp(istep,law)/fsep
       else
-         fedlim = fed(law)/sep
+         fedlim = fed(law)/fsep
 c Measure 66 starts the phase-out in 2009. Before that the limit is
 c the same at any income (ORS 316.695, 1983 to 2007 editions).
          if(law.ge.2009) then
             fedpo=max(0d0,fagi-122500d0*nlim)*fedlim/(nlim*25000d0)
             fedlim=max(0d0,fedlim-fedpo)
          endif
+      endif
+c For a higher cap, allow only the increase left after the
+c actual federal rebate. Only qualifying children add $300.
+      if(iyr.eq.2008.and.in(law,2009,2020)) then
+         oldlim=fed(law)/sep*(1d0
+     &      -twn((cleanfagi(d,c)-122500d0*nlim)/(nlim*25000d0),0d0,1d0))
+         fedtax=max(min(fedtax,oldlim),fedtax-c(202))
       endif
       fedtax=twn(fedtax,0.0d0,fedlim)                
 c Standard Deduction. From 2022 it is in ortax22.
@@ -308,8 +371,17 @@ c they get the joint amounts.
       if(law.le.1986) then                                                      
         stded=twn(.13*agi,1050.0d0/sep,1500.0d0/sep)                            
       else if(law.ge.1987.and.law.le.2001) then                                 
-        stded=stand(kst)+(d(9)+d(10))*old(kst)
-        if(d(7).lt.1.)stded=500.0d0
+        stded=stand(kst)
+        oldamt=(d(9)+d(10))*old(kst)
+c Through 1988 ORS 316.695(8) limits the whole deduction, with the
+c amounts at 65. From 1989 it limits the basic amount alone
+c (Oregon Laws 1989, c.625 s.86).
+        if(d(105).gt.0.and.law.le.1988) then
+          stded=ordepstd(law,d,c,stded+oldamt)
+        else
+          if(d(105).gt.0) stded=ordepstd(law,d,c,stded)
+          stded=stded+oldamt
+        endif
       else if(law.ge.2002) then
         icol=1
         if(kst.eq.2.or.kst.eq.5) icol=2
@@ -326,6 +398,7 @@ c State Tax Declaration Phaseout
         tx = max(d(52),d(50))                                             
       endif                                                                     
       ag=max(0d0,c(2))
+      if(law.ge.2008) ag=max(0d0,cleanfagi(d,c))
       if(law.ge.2018) then
 c Schedule OR-A lines 1-4 include premiums and prescriptions,
 c even when the federal return takes the standard deduction.
@@ -474,9 +547,9 @@ c child and dependent care credit expired as of January 1, 2016
            chcr=.4*c(53)                                                   
          else                                                                   
            if(c(53).gt.0) then                                             
-              y=max(0.0d0,c(29))
-c Each band includes its upper end: "over", "but not over".
-              if(int(extnd(88)).eq.1) y=max(0d0,anint(y)-0.003d0)
+c ORS 316.078 includes $45,000. Remove only the federal marker.
+              y=max(0d0,c(29)-(c(2)-cleanfagi(d,c)))
+              y=max(0d0,bandtop(wcent(y,d),y,45000d0,1d0,d))
               chcr=tablki(care,7,y,d)*                                       
      &     min(c(37),min(d(64),min(2.0d0,d(8))*child(law)))          
            endif                                                                
@@ -486,15 +559,26 @@ c Each band includes its upper end: "over", "but not over".
 c ORS 316.157. Credit 811 doubles the limits only on joint returns.
       if(law.ge.1991) then 
          pension=d(20)+d(72)
+c Only pension that is in income counts. Option 49 can leave it out.
+         if(int(extnd(49)).eq.20) pension=d(72)
          household=household+d(41)+addback
          if(pension.gt.0.and.household.lt.22500d0*txp) then
             call penalloc(d,pension,55,pent,pens)
-            if(d(205).lt.62) pent=0
-            if(d(206).lt.62) pens=0
+c 58 in 1991-92, 59, 60 and 61 in the next pairs of years, then 62.
+            minage=min(62,58+(law-1991)/2)
+            if(d(205).lt.minage) pent=0
+            if(d(206).lt.minage) pens=0
             retinc=maX(0.d0,pent+pens)             !xline3
             base=max(0d0,7500.d0*txp-d(91))        !xline6
             h=max(0d0,household-15000.d0*txp)    !xline9
             rcred=0.09d0*(min(retinc,max(0.d0,base-h)))
+         endif
+c ORS 316.087(5): no elderly credit for a filer who claims this one.
+c The filer chooses, once per return, so allow only the larger.
+         if(rcred.gt.ecred) then
+            ecred=0d0
+         else
+            rcred=0d0
          endif
       endif
 
@@ -524,7 +608,7 @@ c within 2d-11 dollars of a half cent.
         steps=(fagi-phasa)*sep/2500d0
         if(steps.gt.0d0) then
 c Minimum credit                                                                
-          gcrmin = xcrmin(law) * c(68)                                     
+          gcrmin = orgcred(d,c,law,xcrmin(law))
           nl4=ceiling(steps-1d-9)
           xl5 = nl4 * 0.02                                                      
           gcred = max(gcrmin,gcred * (1-xl5))                                   
@@ -547,15 +631,31 @@ c WFC expired as of Jan 1, 2016.1997-2002 nonref;2003-2015 refund
 c ORS 315.262(1)(f) requires a qualifying child under 13.
       ncccr = min(2,numlt(13,d))
       if(in(law,1997,2015).and.sep.eq.1.and.ncccr.gt.0) then
-        if(c(37).ge.wfei(law).and.                                         
-     &       d(12)+d(14)+max(0.0d0,c(6)).lt.wfdiv(law)) then         
-        do 1 i=1,6                                                              
-          fam(1,i) = 0.                                                         
-          if(law.ge.1997) fam(1,i) = fam97(numhh,i)*aifam(law)                  
-1       continue                                                                
-        famcr = d(64) * tablki(fam,7,c(2),d)                         
-       endif                                                                    
-      endif              
+        divinc=d(12)+d(14)+max(0d0,c(6))
+        if(law.lt.2001) then
+          invok=divinc.lt.wfdiv(law)
+          fam(1,1:6)=fam97(numhh,:)*aifam(law)
+          famagi=c(2)
+        else
+c ORS 315.262 excludes only investment income above the limit.
+          invok=wcent(divinc-armill(d)/stflate(d),d).le.wfdiv(law)
+c The statute uses the household's own poverty level, past eight too.
+          nhh=max(1,int(c(68)))
+          if(law.lt.2012) then
+            pov=guideline(1,law)+(nhh-1)*guideline(2,law)
+          else
+            pov=povertf(law,nhh-1)
+          endif
+c Schedule WFC prints 200 through 250 percent to the nearest $50.
+          do i=1,6
+            fam(1,i)=50d0*anint(pov*(19+i)/500d0)
+          enddo
+          fagi=cleanfagi(d,c)
+          famagi=bandtop(wcent(fagi,d),fagi,fam(1,6),1d0,d)
+        endif
+        if(c(37).ge.wfei(law).and.invok)
+     &    famcr=d(64)*tablki(fam,7,famagi,d)
+      endif
 c non-refundable credits
       credit=polit+ecred+chcr+altcr+gcred+rcred
       if(law.ge.1997.and.law.le.2005) then                                      
@@ -574,17 +674,33 @@ c v38: dependent care credit plus the Working Family credit
           credit = credit + earncr          
       endif
       wfhdc = 0.d0
+c Schedule OR-WFHDC: a child under 13 must be the filer's dependent.
+      if(law.ge.2016.and.d(105).gt.0d0.and.int(d(101)).ge.2005.and.
+     &   int(extnd(49)).ne.105) ncccr=0
       if(law.ge.2016.and.sep.eq.1.and.ncccr.gt.0.and.
      &   d(64).gt.0.d0) then
-         agip=max(agi,c(2))
-         if(int(extnd(88)).eq.1) agip=anint(agip)
+         agip=max(agi,cleanfagi(d,c))
+c The printed bands are in whole dollars.
+c An income under half a dollar stays in the first band.
+         cents=wcent(agip,d)
+         if(.not.orkeep(d)) then
+            agip=wdollar(agip+orcents(d,c,agip),d)
+         elseif(int(extnd(88)).eq.1) then
+            agip=wdollar(agip,d)
+         else
+            agip=cents
+         endif
 c Include the upper end of each band in the strict itablt lookup.
          agip=agip-0.003d0
+         if(cents.gt.0d0.and.int(extnd(88)).ne.1)
+     &      agip=max(agip,.001d0)
          if(agip.gt.0d0) then
+c Form 2441 lines 4-5: earnings less half of the tax on them.
+            call orhalf(d,c,agi,halfh,halfs)
             expens = min(d(64),12000.0d0*ncccr)
-            earnh = d(85)+d(211)+d(212)+d(17)-d(216)
+            earnh = d(85)+d(211)+d(212)+d(17)-d(216)-halfh
             if(mst.eq.2) then
-               earns = d(86)+d(214)+d(215)+d(216)
+               earns = d(86)+d(214)+d(215)+d(216)-halfs
                expens = max(0.0d0,min(expens,earnh,earns))
             else
                expens = max(0.0d0,min(expens,earnh))
@@ -642,7 +758,7 @@ c 5.6 percent of 2014 tax before credits.
 c 2017 OR-40-FY p.18 line 36: 5.6 percent of 2016 liability.
 c 2019 OR-40-FY p.17 line 34: 17.171 percent of 2018 liability.
 c 2021 OR-40 inst p.18: 17.341 percent of 2020 liability.
-      if(extnd(30).gt.0) then
+      if(int(extnd(30)).ge.1) then
          rebate=0 
          if(law.eq.2017) rebate=.056*taxbc
          if(law.eq.2019) rebate=.17171*taxbc
@@ -667,7 +783,7 @@ c Leave the dividend marker, taxed at the bracket rate, out of the
 c test, with its effect on taxable Social Security.
       refund=.09d0*taxac
       due=taxac-rt*(c(2)-cleanfagi(d,c))
-      if(anint(9d0*due+1d-7).lt.100d0) refund=0d0
+      if(wcent(.09d0*due,d).lt.1d0) refund=0d0
 c 1994, 1996 and 1998 tax: DOR PIT 1999 report, page 23 of the file.
 c 2000 and 2006 tax: DOR 2006 statistics (101-406-08), page 39 of the
 c file. The 2007 Legislature moved the base to tax before credits.
@@ -686,32 +802,150 @@ c after it has chosen the deductions.
       return                                                                    
       end                                                                       
 
+      subroutine orhalf(d,c,agi,halfh,halfs)
+c The part of each spouse's self-employment tax that federal law
+c deducts. It goes by the federal year, which option 79 can set
+c apart from Oregon's: nothing before 1990, more in 2011 and 2012.
+c An income of a few cents is zero in whole dollars. The forms give
+c no credit then, but TAXSIM keeps the first band. Such a return keeps
+c whole earnings too. A marginal run follows the return itself.
+      implicit double precision(a-h,o-z)
+      logical orkeep
+      logical, save :: tiny=.false.
+      dimension d(255),c(255)
+      common/mtrstep/fdiff,mtr
+      if(fdiff.eq.0d0) tiny=wdollar(max(agi,cleanfagi(d,c)),d).le.0d0
+      halfh=0d0
+      halfs=0d0
+      if(d(101).lt.1990d0) return
+      if(tiny.or.orkeep(d)) return
+      halfh=.5d0*c(209)
+      halfs=.5d0*c(210)
+      if(d(101).eq.2011d0.or.d(101).eq.2012d0) then
+         halfh=c(251)
+         halfs=c(252)
+      endif
+      end
+
+      logical function orkeep(d)
+c Option 49 at 216 leaves the spouse's profit in the total (17),
+c so the federal return keeps it and nothing is left out.
+c True if option 49 leaves income out of the federal return. The
+c care credit then reads its percentage at too low an income, so
+c it keeps whole earnings and bands in cents. An empty item, or
+c TAXSIM's $.001 dividend, leaves out nothing. Judge the item
+c without what mtr adds, so the marginal pass follows the return.
+c Also true without the children's ages. Counts by age group don't
+c show who is under three or just turned six, where Oregon pays a
+c larger share, so that credit stays as it was until age1 is there.
+      implicit double precision(a-h,o-z)
+      logical isexe,agevars,depvars,ispuf
+      common/comexe/isexe,agevars,depvars,ispuf
+      dimension d(255),list(17)
+      common /psubr/ dummy(13),extnd(0:100)
+      common/mtrstep/fdiff,mtr
+      data list/11,12,14,17,20,21,68,70,72,79,82,91,211,212,213,
+     &   214,215/
+      orkeep=.not.agevars
+      if(orkeep) return
+      do k=1,17
+         if(int(extnd(49)).eq.list(k)) then
+            item=list(k)
+            base=d(item)
+            if(mtr.eq.item.or.(item.eq.11.and.
+     &         (mtr.eq.85.or.mtr.eq.86))) base=base-fdiff/stflate(d)
+            orkeep=abs(base).gt..005d0/stflate(d)
+         endif
+      enddo
+      end
+
+c The cents that option 49 leaves out of federal income where orkeep
+c is false: up to half a cent of the item and what mtr adds to it.
+c The care credit's band counts them, and what they add to taxable
+c Social Security. The first cents of unemployment pay in 2020 aren't
+c income. base is the federal income without the item. Gains count
+c as far as the limit on capital losses lets them.
+      double precision function orcents(d,c,base)
+      implicit double precision(a-h,o-z)
+      dimension d(255),c(255)
+      common /psubr/ dummy(13),extnd(0:100)
+      orcents=0d0
+      i=int(extnd(49))
+      if(.not.any(i.eq.[11,12,14,17,20,21,68,70,72,79,82,211,212,213,
+     &   214,215,91])) return
+      if(i.eq.82.and.int(d(101)).eq.2020) return
+      orcents=d(i)
+      if(i.eq.12) orcents=max(0d0,d(i)-.001d0/stflate(d))
+      if(i.eq.68.or.i.eq.70) orcents=max(-3000d0,d(68)+d(70))
+     &   -max(-3000d0,d(68)+d(70)-d(i))
+      if(i.eq.91) orcents=0d0
+      if(d(91).le.0d0) return
+      other=base-c(79)
+      if(int(d(101)).eq.2020) other=other+d(82)-c(78)
+      held=c(79)
+      if(i.ne.91) held=orbenefit(d,other)
+      orcents=orcents+orbenefit(d,other+orcents)-held
+      end
+
+c Publication 915: taxable Social Security is half of what is over
+c one income, up to half of the benefits, and from 1994 85% of what
+c is over another.
+      double precision function orbenefit(d,other)
+      implicit double precision(a-h,o-z)
+      dimension d(255)
+      iyr=int(d(101))
+      flate=stflate(d)
+      j=jstat(int(d(2)))
+      gap=filing(j,9000.,12000.,9000.,0.)/flate
+      over=max(0d0,other+.5d0*d(91)
+     &   -filing(j,25000.,32000.,25000.,0.)/flate)
+      if(iyr.le.1993) gap=max(gap,over)
+      orbenefit=min(.85d0*d(91),.5d0*min(over,gap,d(91))
+     &   +.85d0*max(0d0,over-gap))
+      if(iyr.le.1983) orbenefit=0d0
+      end
+
 c ORS 316.085(5). From 2013 only federal AGI above the limit
 c disallows the credit. Remove the dividend marker and its effect
 c on taxable Social Security before testing the inclusive limit.
       double precision function orgcred(d,c,law,amount)
       implicit double precision (a-h,o-z)
       dimension d(255),c(255)
+      common /psubr/ dummy(13),extnd(0:100)
       orgcred=amount*c(68)
+c ORS 316.085(1), from 1987: one for each filer and dependent, none
+c for a filer claimed by someone else, for whom d(7) is 0. With option
+c 79 c(68) can come from a federal year that counts him, and age 65.
+      if(law.ge.1987) orgcred=min(orgcred,amount*(d(7)+d(8)))
       if(law.lt.2013) return
       mst=int(d(2))
       ngcred=int(d(7))
       if(mst.eq.4.or.mst.eq.7.or.mst.eq.5) ngcred=2
-      agitol=childtol(d,c,law,.false.,0d0)
-      if(cleanfagi(d,c)-100000d0*ngcred.gt.agitol) orgcred=0d0
+      fagi=cleanfagi(d,c)
+c The form rounds federal AGI to whole dollars, once.
+      if(law.ge.2022.and.int(extnd(88)).eq.1) then
+         fagi=wdollar(fagi,d)
+      else
+         fagi=wcent(fagi,d)
+      endif
+      if(fagi.gt.100000d0*ngcred) orgcred=0d0
       end
 
 c ORS 316.695(8), Form OR-40 dependent standard deduction.
-c Limit the basic amount before adding amounts for age or blindness.
+c From 1989 cap is the basic amount and the caller adds the amounts
+c for age or blindness. In 1987 and 1988 cap includes them.
       double precision function ordepstd(law,d,c,cap)
       implicit double precision (A-H,O-Z)
       dimension d(255),c(255),e(255)
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
-      dimension depmin(2002:2025),addon(2002:2025)
-      data depmin/2*750,2*800,2*850,900,4*950,2*1000,
+c ORS 316.695: $500 or earnings through 1996. From 1997 the amount
+c under IRC 63(c)(5) (Oregon Laws 1997, c.99 ss.2-3).
+      dimension depmin(1987:2025),addon(1987:2025)
+      data depmin/10*500,650,3*700,
+     &            3*750,2*800,2*850,900,4*950,2*1000,
      &            4*1050,3*1100,1150,1250,1300,1350/
-      data addon/4*250,7*300,9*350,2*400,2*450/
+      data addon/11*0,8*250,7*300,9*350,2*400,2*450/
 c Earned income is pay for work and net self-employment less
 c deductible SE tax. As on the federal return, count positive
 c nonprop as taxable fellowship income. Leave out option 49's item.
@@ -719,7 +953,8 @@ c nonprop as taxable fellowship income. Leave out option 49's item.
       i49=int(extnd(49))
       if(i49.ge.1.and.i49.le.255) e(i49)=0d0
       semp=e(17)+e(211)+e(214)+e(212)+e(215)
-      seded=.5d0*c(175)
+      seded=0d0
+      if(law.ge.1990) seded=.5d0*c(175)
       if(law.eq.2011.or.law.eq.2012) seded=c(214)
       earned=max(0d0,e(11)+semp+max(0d0,e(21))-seded)
       ordepstd=min(cap,max(depmin(law),earned+addon(law)))
@@ -786,10 +1021,12 @@ c Schedule E in c(8) holds S corporation income only from 1987.
       endif
       return
       end
+
       subroutine ortax22(d,c,statax,law,upper,cap,addback)
 c 2024 rates https://or-us.icalculator.com/income-tax-rates/2024.html
       implicit double precision (A-H,O-Z)
-      dimension upper(25)
+      dimension upper(25),clean(255)
+      logical columnS,orkeep
       logical isexe,agevars,depvars,ispuf
       common/comexe/isexe,agevars,depvars,ispuf
       parameter(last=2025,las=1)                                       
@@ -815,6 +1052,7 @@ c     ipct is indexed from 1,2,..,25 corresponding to A,B,...,Y
 c not sure what 31 is all about. We ignore <3 and >6 values, use 3-6 only.
       dimension ipct36(31),ipct612(31)
       dimension ctca(2022:last)
+      double precision activity(211:215),losses
 
       dimension stdeda(3,2022:last)
       data stdeda/
@@ -882,29 +1120,27 @@ c indexing never went into effect.
       mst = int(d(2))                                             
       sep = 1                                                                   
       if(mst.eq.3.or.mst.eq.6) sep = 2                                          
-      ided = int(d(4))                                                       
 c AGI                                                                           
-      agi=c(2)                                                             
-
+      orbase=c(2)-c(79)-agimill(int(d(101)))/stflate(d)
 c Social Security Benefits are not taxable in Oregon                            
 c OR-40 line 12. OR-17 also excludes it from household income.
       refund=d(22)
       if(int(extnd(49)).eq.22) refund=0d0
-      agi=agi-c(79)-refund
+      agi=orbase-refund
       agi=max(agi,0.0d0) 
-c OR-40 line 10 worksheet starts with Form 1040 line 22,
-c including AMT after nonrefundable credits.
-      fedtax=max(0d0,c(52)+c(70)-d(44)-c(58))
-      fedtax=fedtax+d(34)+d(42)
 c The subtraction is limited by the AGI phaseouts. Separate filers
 c use their full AGI and half the cap (OR-40 instructions, Table 4).
       if(mst.eq.2.or.mst.eq.5.or.mst.eq.4.or.mst.eq.7) then
-         tabval=c(2)/2
+         nlim=2
       else
-         tabval=c(2)
+         nlim=1
       endif
+      fagi=cleanfagi(d,c)
+      tabval=wcent(fagi,d)/nlim
+c The form rounds federal AGI to whole dollars, once.
+      if(int(extnd(88)).gt.0) tabval=wdollar(fagi,d)/nlim
       fedlim=tablki(fedlima(1,1,law),6,tabval,d)/sep
-      fedtax=twn(fedtax,0.0d0,fedlim)                
+      fedtax=orsub(c)
 
 c Standard Deduction   
       kst=mst
@@ -914,38 +1150,7 @@ c Standard Deduction
       if(d(105).gt.0) stded=ordepstd(law,d,c,stded)
       stded=stded+(d(9)+d(10))*old(kst)
 
-c State Tax Declaration Phaseout                                                
-      tx = 0                                                                 
-      ag = max(0.0d0,c(2))                                               
-c Schedule OR-A uses 7.5% of federal AGI even when the federal
-c return takes the standard deduction and clears c(20).
-      xl4=max(0d0,d(47)+d(48)+d(49)-.075d0*ag)
-c Schedule OR-A line 9 uses the federal limit, which from 2025
-c falls by 30% of AGI over $500,000 ($250,000 separate), to $10,000.
-      saltlim=saltlimf(law)
-      if(law.ge.2025) saltlim=saltlim
-     &   -30000d0*twn((c(2)-500000d0/sep)/100000d0,0d0,1d0)
-      xl8=min(saltlim/sep,d(51)+d(54))
-      xl11=d(53)                                                         
-c Schedule OR-A line 16, taxable portfolio investments.
-      xl12=d(56)+d(53)+c(236)
-c Option 79 can pair these years with federal 2020 and line 10b.
-      xl16=giftded(d,c)-c(235)
-      xl17=max(0.0d0,d(61)-.1*ag)                                        
-      xl18=d(26)                                                         
-      xl24=0.d0                                                           
-      xl25=d(66)                                                         
-      xtot=xl4+xl8+xl12+xl16+xl17+xl18+xl24+xl25                                                                 
-      xitded = xtot                                                           
-      if(ided.eq.-2.and.d(254).eq.0) xitded=0d0
-      deduc=max(stded,xitded)                                                   
-c Compare both choices with the subtraction for unused expenses.
-      if(cap.gt.0d0) then
-         expenses=d(47)+d(48)+d(49)
-         deduc=max(stded+min(expenses,cap),
-     &             xitded+min(max(0d0,expenses-xl4),cap))
-      endif
-
+      call orded22(c,xitded,deduc)
       taxinc=max(0.0d0,agi-deduc-fedtax)                                  
       if(d(2).eq.4) then 
         num=2
@@ -957,16 +1162,25 @@ c Compare both choices with the subtraction for unused expenses.
 c OR-40 line 20, column S (single, including dependents, or
 c separate). Keep the schedule rate for v41. The printed tax
 c rounds each bracket's tax separately at the band midpoint.
-      if(extnd(88).eq.1d0.and.(mst.eq.1.or.sep.eq.2)
-     &   .and.taxinc.lt.50000d0) then
-         if(taxinc.lt.20d0) then
+c Line 19 is in whole dollars. Leave out the $.001 dividend.
+      columnS=int(extnd(88)).eq.1.and.(mst.eq.1.or.sep.eq.2)
+      if(columnS) then
+         call orfed()
+         sub=orsub(clean)
+         call orded22(clean,tabitems,tabded)
+         base=clean(2)-clean(79)-refund
+         taxtab=wdollar(max(0d0,base-tabded-sub),d)
+         columnS=taxtab.lt.50000d0
+      endif
+      if(columnS) then
+         if(taxtab.lt.20d0) then
             midpt=10
-         else if(taxinc.lt.50d0) then
+         else if(taxtab.lt.50d0) then
             midpt=35
-         else if(taxinc.lt.100d0) then
+         else if(taxtab.lt.100d0) then
             midpt=75
          else
-            midpt=100*int(taxinc/100d0)+50
+            midpt=100*int(taxtab/100d0)+50
          endif
          statx=0d0
          bottom=0d0
@@ -990,7 +1204,8 @@ c Child Care
 
 c Retirement Credit
       pension=d(20)+d(72)
-      household=c(2)-c(79)+d(41)+addback-refund
+      if(int(extnd(49)).eq.20) pension=d(72)
+      household=wcent(orbase+d(41)+addback-refund,d)
       if(pension.gt.0.and.household.lt.22500d0*txp) then
          call penalloc(d,pension,55,pent,pens)
          if(d(205).lt.62) pent=0
@@ -1021,16 +1236,30 @@ c non-refundable credits
       credit = credit + earncr          
       wfhdc = 0.d0
       ncccr = min(2,numlt(13,d))
+c Schedule OR-WFHDC: a child under 13 must be the filer's dependent.
+      if(d(105).gt.0d0.and.int(d(101)).ge.2005.and.
+     &   int(extnd(49)).ne.105) ncccr=0
       if(sep.eq.1.and.ncccr.gt.0.and.d(64).gt.0.d0) then
-         agip=max(agi,c(2))
-         if(int(extnd(88)).eq.1) agip=anint(agip)
-c Include the upper end of each band in the strict itablt lookup.
-         agip=agip-0.003d0
+         agip=max(agi,fagi)
+c The care bands are in whole dollars and include their upper ends.
+         if(int(extnd(88)).eq.1) then
+            if(.not.orkeep(d)) agip=agip+orcents(d,c,agip)
+            agip=bandtop(agip,agip,upper(24),1d0,d)
+         elseif(orkeep(d)) then
+            agip=wcent(agip,d)-.003d0
+         else
+c An income under half a dollar stays in the first band.
+            cents=wcent(agip,d)
+            agip=wdollar(agip+orcents(d,c,agip),d)-.003d0
+            if(cents.gt.0d0) agip=max(agip,.001d0)
+         endif
          if(agip.gt.0d0) then
+c Form 2441 lines 4-5: earnings less half of the tax on them.
+            call orhalf(d,c,agi,halfh,halfs)
             expens = min(d(64),12000.0d0*ncccr)
-            earnh = d(85)+d(211)+d(212)+d(17)-d(216)
+            earnh = d(85)+d(211)+d(212)+d(17)-d(216)-halfh
             if(mst.eq.2) then
-               earns = d(86)+d(214)+d(215)+d(216)
+               earns = d(86)+d(214)+d(215)+d(216)-halfs
                expens = max(0.0d0,min(expens,earnh,earns))
             else
                earns=0
@@ -1067,7 +1296,27 @@ c Oregon Kids Credit
       numkid=numlt(6,d)
       if(sep.eq.2) numkid=0
       ctcmax=min(5,numkid)*ctca(law)
-      factor=twn((agi-(ctcspo(law)))/5000d0,0d0,1d0)
+c ORS 315.273(1)(c)(A)(i). Count losses by activity before
+c offsetting profits. Remove the loss Form 461 already denied.
+      qualinc=wcent(agi,d)
+      if(law.ge.2023.and.numkid.gt.0) then
+         i49=int(extnd(49))
+         activity=d(211:215)
+         if(i49.ge.211.and.i49.le.215) activity(i49)=0d0
+c Separate S corporations from the rest of allowed Schedule E.
+         if(d(101).lt.1987.or.extnd(86).gt.0d0) activity(213)=0d0
+         losses=sum(max(0d0,-activity))-c(226)
+     &        +max(0d0,activity(213)-c(8))+max(0d0,-c(6))
+         if(i49.ne.17) losses=losses+max(0d0,d(216)-d(17))
+     &        +max(0d0,-d(216))
+c Start before the zero floor. Round the combined income once.
+         if(losses.gt.20000d0) then
+            raw=orbase-refund+(losses-20000d0)
+            qualinc=wcent(raw,d)
+            if(int(extnd(88)).eq.1) qualinc=wdollar(raw,d)
+         endif
+      endif
+      factor=twn((qualinc-ctcspo(law))/5000d0,0d0,1d0)
       ctc=ctcmax*(1d0-factor)
       statax=statax-wfhdc-ctc
       credit = credit + wfhdc+ctc
@@ -1075,7 +1324,8 @@ c The Oregon surplus credit (kicker) -- refundable
 c Every two years, the Oregon DAS determines whether there is                   
 c a surplus and the amount to be returned to taxpayers as a kicker              
       rebate = 0.d0
-      if(extnd(30).gt.0) then 
+c The driver takes option 30 from 1 on.
+      if(int(extnd(30)).ge.1) then
          if(law.eq.2023) rebate=.44280d0*taxbc
          if(law.eq.2025) rebate=.09863d0*taxbc 
       else          
@@ -1091,4 +1341,84 @@ c     extnd(27)=extnd27
       statax = statax - rebate   
       if(int(extnd(30)).eq.138) write(*,or38)
       return                                                                    
-      end                                                                       
+      contains
+
+c OR-40 line 10 starts with Form 1040 line 22, including AMT
+c after nonrefundable credits.
+      double precision function orsub(f)
+      implicit none
+      double precision f(255),tax,twn
+      tax=max(0d0,f(52)+f(70)-d(44)-f(58))
+      orsub=twn(tax+d(34)+d(42),0d0,fedlim)
+      end function orsub
+
+c Recompute line 10 without the dividend, including its effect
+c on taxable benefits. Keep the federal election and restore the
+c original return for the schedule and reported amounts.
+      subroutine orfed()
+      implicit none
+      double precision fd(255),saved(255),federal(255)
+      double precision soasdi,semtx,foasdi,femtx,flate
+      double precision eicdiv,stflate
+      common/newshr/federal
+      common/cficachg/foasdi,femtx
+      clean=c
+      if(eicdiv().eq.0d0) return
+      fd=d
+      flate=stflate(d)
+      fd(11:99)=d(11:99)*flate
+      fd(111:199)=d(111:199)*flate
+      fd(211:216)=d(211:216)*flate
+      fd(224)=d(224)*flate
+      fd(12)=fd(12)-eicdiv()
+      if(extnd(86).le.0d0.or.d(176).eq.d(12)) fd(176)=fd(12)
+      saved=federal
+      soasdi=foasdi
+      semtx=femtx
+      ispuf=.true.
+      call nlaw_salt(fd,int(d(101)),c(208)*flate)
+      ispuf=.false.
+      clean=federal/flate
+      foasdi=soasdi
+      femtx=semtx
+      federal=saved
+      end subroutine orfed
+
+c Use the same Schedule OR-A deductions on both federal returns.
+      subroutine orded22(c,xitded,deduc)
+      implicit none
+      double precision c(255),xitded,deduc,ag,xl4,xl8,xl12,xl16
+      double precision xl17,xl18,xl24,xl25,xtot,expenses,saltlim
+      double precision giftded,saltlimf,twn
+      integer ided
+      ided=int(d(4))
+      ag=max(0d0,fagi)
+c Schedule OR-A uses 7.5% of federal AGI even when the federal
+c return takes the standard deduction and clears c(20).
+      xl4=max(0d0,d(47)+d(48)+d(49)-.075d0*ag)
+c Schedule OR-A line 9 uses the federal limit, which from 2025
+c falls by 30% of AGI over $500,000 ($250,000 separate), to $10,000.
+      saltlim=saltlimf(law)
+      if(law.ge.2025) saltlim=saltlim
+     &   -30000d0*twn((ag-500000d0/sep)/100000d0,0d0,1d0)
+      xl8=min(saltlim/sep,d(51)+d(54))
+c Schedule OR-A line 16, taxable portfolio investments.
+      xl12=d(56)+d(53)+c(236)
+c Option 79 can pair these years with federal 2020 and line 10b.
+      xl16=giftded(d,c)-c(235)
+      xl17=max(0.0d0,d(61)-.1*ag)
+      xl18=d(26)
+      xl24=0.d0
+      xl25=d(66)
+      xtot=xl4+xl8+xl12+xl16+xl17+xl18+xl24+xl25
+      xitded = xtot
+      if(ided.eq.-2.and.d(254).eq.0) xitded=0d0
+      deduc=max(stded,xitded)
+c Compare both choices with the subtraction for unused expenses.
+      if(cap.gt.0d0) then
+         expenses=d(47)+d(48)+d(49)
+         deduc=max(stded+min(expenses,cap),
+     &             xitded+min(max(0d0,expenses-xl4),cap))
+      endif
+      end subroutine orded22
+      end subroutine ortax22

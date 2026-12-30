@@ -1,98 +1,4 @@
 
-      subroutine taxlow21(agi,d,law,tlitt,bump)
-      implicit double precision(a-h,o-z)
-      common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
-     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
-      dimension d(255)
-
-      dimension tlo21j1(1:43)
-      data tlo21j1 /
-     &       0.d0, 70.d0, 80.d0, 91.d0,101.d0,112.d0,122.d0,132.d0,
-     &     143.d0,153.d0,164.d0,174.d0,184.d0,195.d0,205.d0,216.d0,
-     &     226.d0,236.d0,247.d0,257.d0,268.d0,278.d0,288.d0,299.d0,
-     &     309.d0,320.d0,330.d0,340.d0,351.d0,361.d0,372.d0,382.d0,
-     &     392.d0,403.d0,413.d0,424.d0,434.d0,444.d0,455.d0,465.d0,
-     &     476.d0,486.d0,999.d9 /
-
-      dimension tlo21j2(1:60)
-      data tlo21j2 /
-     &       0.d0,100.d0,110.d0,120.d0,131.d0,141.d0,152.d0,162.d0,
-     &     172.d0,183.d0,193.d0,204.d0,214.d0,224.d0,235.d0,245.d0,
-     &     256.d0,453.d0,465.d0,477.d0,489.d0,501.d0,513.d0,525.d0,
-     &     537.d0,549.d0,561.d0,573.d0,585.d0,597.d0,609.d0,621.d0,
-     &     633.d0,645.d0,657.d0,669.d0,681.d0,693.d0,705.d0,717.d0,
-     &     729.d0,741.d0,753.d0,765.d0,777.d0,789.d0,801.d0,813.d0,
-     &     825.d0,837.d0,849.d0,861.d0,873.d0,885.d0,897.d0,909.d0,
-     &     921.d0,933.d0,945.d0,999.d9 /
-
-      dimension tlo21h1(1:43)
-      data tlo21h1 /
-     &       0.d0, 62.d0, 71.d0, 81.d0, 90.d0, 99.d0,109.d0,118.d0,
-     &     128.d0,137.d0,146.d0,156.d0,165.d0,175.d0,184.d0,193.d0,
-     &     203.d0,212.d0,222.d0,231.d0,240.d0,250.d0,259.d0,269.d0,
-     &     278.d0,287.d0,297.d0,306.d0,316.d0,325.d0,334.d0,344.d0,
-     &     353.d0,363.d0,372.d0,381.d0,391.d0,400.d0,410.d0,419.d0,
-     &     428.d0,438.d0,999.d9 /
-
-      dimension tlo21h2(1:41)
-      data tlo21h2 /
-     &       0.d0, 86.d0, 99.d0,111.d0,123.d0,136.d0,148.d0,161.d0,
-     &     173.d0,185.d0,198.d0,210.d0,223.d0,235.d0,247.d0,260.d0,
-     &     272.d0,285.d0,297.d0,309.d0,322.d0,334.d0,347.d0,359.d0,
-     &     371.d0,384.d0,396.d0,409.d0,421.d0,433.d0,446.d0,458.d0,
-     &     471.d0,483.d0,495.d0,508.d0,520.d0,533.d0,732.d0,746.d0,
-     &     999.d9 /
-      
-      mst=d(2)
-      tlitt=1d20
-      agix=wcent(agi-bump,d)
-      exc=0
-      if(mst.eq.4) then
-         if(d(8).le.1) then  
-            if(agix.lt.18561) then
-               tlitt=0   
-            elseif(agix.le.22600.) then
-               tlitt= 62.+(agix-18561)*.093    
-            endif                       
-         else                        
-            if(agix.le.22125) then
-               tlitt=0.            
-            elseif(agix.le.26000) then
-               tlitt=86.+(agix-22125)*.17  
-            endif                        
-         endif                   
-      elseif(mst.eq.2) then
-         if(int(d(8)).le.1) then
-            if(agix.le.22015.d0) then
-               istep=1
-            elseif(agix.le.22100.d0) then
-               istep=2
-            else
-               exc=agix-22100.d0
-               istep=min(43,2+int(ceiling(exc/100.d0)))
-            endif
-            tlitt=tlo21j1(istep)
-         else
-            if(agix.le.26496.d0) then
-               istep = 1
-            elseif(agix.le.26500.d0) then
-               istep = 2
-            else
-               exc=agix-26500.d00
-               istep = min(60,2+int(ceiling(exc/100.d0)))
-            endif
-            tlitt=tlo21j2(istep)
-         endif
-      else
-         if(agix.le.13054) then
-            tlitt=0
-         elseif(agix.le.15700) then
-            tlitt=27+(agix-13054)*.0688 
-         endif
-      endif        
-      return
-      end
-
       subroutine crmarr124(d,c,taxinc,
      & fedtax,statax,crmar,law,stded)            
       implicit double precision (A-H,O-Z)                            
@@ -845,12 +751,19 @@ c 79 requests a projected state return.
       double precision function fagibase(d,c,flate)
       implicit double precision(a-h,o-z)
       dimension d(255),c(255)
+      fagibase=fagiless(d,c,flate,agimill(int(d(101)))/flate)
+      end
+
+c Federal AGI after taking off dollars of ordinary income, with the
+c change that makes in taxable Social Security.
+      double precision function fagiless(d,c,flate,off)
+      implicit double precision(a-h,o-z)
+      dimension d(255),c(255)
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       iyear=int(d(101))
       i49=int(extnd(49))
-      off=agimill(iyear)/flate
-      fagibase=c(2)-off
+      fagiless=c(2)-off
       if(off.eq.0d0) return
 c tax01 overwrites c(152), so use law87's saved xlin9 in c(218)
 c for 1994-2023 and recover provisional income from c(2) in
@@ -859,13 +772,13 @@ c option 86 supplied MFS benefits.
       if(c(79).gt.0d0.and.c(227).eq.0d0) then
          ssa=c(84)
          if(iyear.le.1993) then
-            prov=max(0d0,fagibase-c(79)+.5d0*ssa-c(203))
+            prov=max(0d0,fagiless-c(79)+.5d0*ssa-c(203))
             ss=.5d0*min(ssa,prov)
          else
             if(iyear.le.2023) then
                prov=max(0d0,c(218)-off)
             else
-               prov=max(0d0,fagibase-c(79)+.5d0*ssa-c(203))
+               prov=max(0d0,fagiless-c(79)+.5d0*ssa-c(203))
             endif
             mstat=int(d(2))
             if(i49.eq.2) mstat=0
@@ -873,8 +786,94 @@ c option 86 supplied MFS benefits.
             ss=min(.85d0*ssa,.5d0*min(prov,span,ssa)
      &         +.85d0*max(0d0,prov-span))
          endif
-         fagibase=fagibase+(ss-c(79))
+         fagiless=fagiless+(ss-c(79))
       endif
+      end
+
+c Federal AGI with add dollars more of ordinary income, or less, and
+c the change that makes in taxable Social Security. Unlike fagiless
+c it also finds benefits that weren't taxable before. From 1994.
+      double precision function fagimore(d,c,add)
+      implicit double precision(a-h,o-z)
+      dimension d(255),c(255)
+      iyear=int(d(101))
+      ssa=c(84)
+      fagimore=c(2)+add
+      if(add.eq.0d0.or.ssa.le.0d0.or.c(227).ne.0d0.or.
+     &   iyear.lt.1994) return
+      flate=stflate(d)
+      j=jstat(int(d(2)))
+      prov=max(0d0,c(2)-c(79)+add+.5d0*ssa
+     &   -filing(j,25000.,32000.,25000.,0.)/flate)
+      span=filing(j,9000.,12000.,9000.,0.)/flate
+      ss=min(.85d0*ssa,.5d0*min(prov,span,ssa)
+     &   +.85d0*max(0d0,prov-span))
+      fagimore=fagimore+ss-c(79)
+      end
+
+c What to add to d(68)+d(70) to get the net gain in exact cents. A
+c gain of $1,200,000,000.12 less a loss of $1,200,000,000 computes to
+c $.1199998856. A net that isn't in whole cents stays as it is.
+      double precision function gainfix(d)
+      implicit double precision(a-h,o-z)
+      dimension d(255)
+      gain=d(68)+d(70)
+      gainfix=anint(100d0*gain)/100d0-gain
+      if(abs(gainfix).gt.4d0*epsilon(1d0)*(abs(d(68))+abs(d(70))))
+     &   gainfix=0d0
+      end
+
+c After gainfix, only the other amounts need an allowance.
+c Go straight to the form unit, even just below a half dollar.
+      double precision function gainround(y,d)
+      implicit double precision(a-h,o-z)
+      logical isexe,agevars,depvars,ispuf
+      dimension d(255)
+      common/comexe/isexe,agevars,depvars,ispuf
+      common/xcom/x(55)
+      common /psubr/ dummy(13),extnd(0:100)
+      scale=100d0
+      if(int(extnd(88)).gt.0) scale=1d0
+      upper=rndup(y)
+      size=abs(d(68))+abs(d(70))
+      gain=d(68)+d(70)
+      if(.not.ispuf.and.abs(anint(100d0*gain)/100d0-gain)
+     &   .le.4d0*epsilon(1d0)*size) then
+         other=sum(abs(x(11:14)))+sum(abs(x(17:21)))
+     &      +sum(abs(x(28:32)))+abs(x(35))+abs(x(36))
+     &      +abs(x(53))+abs(x(54))
+         upper=min(upper,y+4d0*epsilon(1d0)*max(abs(y),other))
+      endif
+      gainround=anint(scale*upper)/scale
+      end
+
+c Before 1987 only part of a gain is in federal AGI.
+      double precision function fagiround(d,c,clean,benefit)
+      implicit double precision(a-h,o-z)
+      dimension d(255),c(255)
+      common /psubr/ dummy(13),extnd(0:100)
+      iyear=int(d(101))
+      if(iyear.lt.1987) then
+         clean=cleanfagi(d,c)
+         benefit=c(79)
+         if(int(extnd(88)).gt.0) then
+            fagiround=wdollar(clean,d)
+         else
+            fagiround=wcent(clean,d)
+         endif
+         return
+      endif
+c A net loss over the limit and gains that option 49 leaves out
+c aren't in AGI.
+      fix=0d0
+      i49=int(extnd(49))
+      if(i49.ne.68.and.i49.ne.70.and.
+     &   d(68)+d(70).gt.-filing(int(d(2)),3000.,3000.,3000.,1500.))
+     &   fix=gainfix(d)
+      off=agimill(iyear)-fix
+      clean=fagiless(d,c,1d0,off)
+      benefit=c(79)+(clean-(c(2)-off))
+      fagiround=gainround(clean,d)
       end
 
 c IRC 32(a). Earnings set the rising limit. Only the declining
@@ -1006,6 +1005,7 @@ c income when a state reruns the federal calculation.
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)                      
       dimension d(255)                                         
       
+      logical claimedqc
       double precision modagi
       namelist/eiccrnml/m,rtbs,rtlw,ym,crm,am,eicpo,
      &  disqy,modagi,earny,peic,reic,earncr
@@ -1090,11 +1090,8 @@ c household returns qualified. Dependent returns remain single.
      &   mstat.ne.4.and.mstat.ne.7) inelig=1
       if(law.le.1993.and.ieic.eq.0) inelig=1
       if(d(202).lt.0.or.d(197).lt.0.) inelig=1
-c Under 32(c)(1)(A)-(B), a dependent with an EIC child is barred
-c only if also a qualifying child. As in numlt(19,d), assume no
-c student or disability exception without those inputs.
       if(d(105).gt.0.and.law.ge.1991) then
-         if(ieic.eq.0.or.d(205).lt.19d0) inelig=1
+         if(ieic.eq.0.or.claimedqc(d,c,flate)) inelig=1
       endif
 c The 32(d)(2) exception requires a qualifying child and proof
 c of separation, which TAXSIM cannot establish.
@@ -1149,6 +1146,78 @@ c age eligibility
       if(int(extnd(30)).eq.160) write(*,eiccrnml)
       return                                                                    
       end                                                                       
+      logical function claimedqc(d,c,flate)
+c Can this claimed filer only be the qualifying child of someone
+c else? IRC 32(c)(1)(B) then denies the EIC. Yes under age 19.
+c Yes too at the gross income limit for a qualifying relative
+c (152(d)). Before 2005 parents could claim a student under 24 at
+c any income, also one with a home of his own, who can get the EIC
+c (32(c)(3)(A)(ii)). We can't see student status or the home, so
+c ages 19-23 pass then. Below the limit we lack student and
+c disability information. State routines share this test. Flate
+c turns their projected dollars into those of the return.
+c Two rare cases are missed: a claim that a divorced parent released
+c (152(e)) for a filer who lives with neither parent, and wages from
+c a sheltered workshop (152(d)(4)) of nobody's qualifying child.
+      implicit double precision (A-H,O-Z)
+      logical in
+      dimension d(255),c(255),v(255),qrtest(2018:2025)
+      common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
+     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
+      data qrtest/4150,4200,4300,4300,4400,4700,5050,5200/
+      common/mtrstep/fdiff,mtr
+      logical qcbase,qcheld,qcans
+      common/qcbasec/qcbase
+      common/qcheldc/qcheld,qcans
+      claimedqc=.false.
+      if(d(105).le.0d0) return
+c The bracket rates of some states ask at wages a cent apart.
+      if(qcheld) then
+         claimedqc=qcans
+         return
+      endif
+c A marginal step keeps the answer of the return itself: a student
+c who is a parent's qualifying child is one on both sides of the
+c limit, and the input doesn't show who is.
+      if(fdiff.ne.0d0) then
+         claimedqc=qcbase
+         return
+      endif
+      claimedqc=d(205).lt.19d0
+c Use the return year even when a state reruns an older EIC.
+      iyr=int(d(101))
+      if(claimedqc.or..not.in(iyr,1991,2025)) return
+      if(iyr.lt.2005.and.d(205).lt.24d0) return
+      limit=exem(iyr)
+      if(iyr.ge.2018) limit=qrtest(iyr)
+c Option 49 may have restored its omitted input for the state.
+      v=d
+      i49=int(extnd(49))
+      if(in(i49,1,255)) v(i49)=0d0
+      if(i49.eq.17) v(216)=0d0
+      v(12)=v(12)-eicdiv()/flate
+c Take the CSV reader's dividend marker out of taxable benefits.
+      off=agimill(iyr)/flate
+      benefit=c(79)+(fagiless(d,c,flate,off)-(c(2)-off))
+c Add taxable unemployment and benefits before adjustments.
+c Count positive gains and profits separately. TAXSIM lacks
+c gross receipts. Option 86 gives only a Schedule E total.
+      gross=max(0d0,v(11))+max(0d0,v(12))+max(0d0,v(14))
+     &     +sum(max(0d0,v(18:24)))+max(0d0,c(78))+max(0d0,benefit)
+     &     +max(0d0,v(68))+max(0d0,v(70))+max(0d0,v(72))
+     &     +max(0d0,v(224))+max(0d0,v(17)-v(216))
+     &     +max(0d0,v(216))+sum(max(0d0,v(211:212)))
+     &     +sum(max(0d0,v(214:215)))
+      if(extnd(86).gt.0d0) then
+         gross=gross+max(0d0,c(8))
+      else
+         gross=gross+sum(max(0d0,v(73:79)))+max(0d0,v(213))
+      endif
+c Not rounded to cents: taxable benefits can end in parts of one.
+c Allow only for the roundoff of the sum.
+      claimedqc=gross*flate+1d-9.ge.limit
+      end
+
       double precision function eicdiv()
 c taxsim.for adds a mill to d(12) unless PUF or option 49 removes
 c that input from the federal calculation in nlaw.
@@ -1865,30 +1934,69 @@ c columns cost less, then report the higher column's, as look does.
       end
 
       subroutine wagestep(d,fed)
-c Federal results with one cent less of the primary earner's wages,
-c as they are, and with one and two cents more. Rhode Island and
-c Vermont taxed a share of federal tax through 2000, so their
-c bracket rates need the change in it. No federal rate has just the
+      implicit none
+      double precision d(255),fed(255,-1:2),step
+      call wagegrid(d,fed,2,step)
+      end
+
+      subroutine wagegrid(d,fed,last,step)
+c Federal results one step below the primary earner's wages,
+c at wages, one and two steps above, and for Nebraska and North
+c Dakota also half a step above. Rhode Island,
+c Vermont, Nebraska and North Dakota taxed a share of federal tax
+c in some years through 2000, so their bracket rates need the
+c change in it. No federal rate has just the
 c taxes and credits they count. The state tax deduction stays as
 c it is.
       implicit double precision(a-h,o-z)
       common/newshr/c(255)
       common/cficachg/foasdi,femtx
-      dimension d(255),fed(255,-1:2),wages(255),saved(255)
-      parameter(step=.01d0)
+      dimension d(255),fed(255,-1:last),wages(255),saved(255)
+      logical claimedqc,qcheld,qcans
+      common/qcheldc/qcheld,qcans
+c For a midpoint check, keep enough bits in the tax difference
+c even when the spacing of the wage or federal tax grows large.
+      step=.01d0
+      if(last.eq.3) then
+         scale=max(abs(d(11)),abs(d(85)),abs(c(52)),abs(c(70)))
+         step=max(step,spacing(scale)*2d0**21)
+      endif
       lawyr=int(d(101))
       saved=c
       boasdi=foasdi
       bemtx=femtx
-      do i=-1,2
+      qcheld=.false.
+      qcans=claimedqc(d,c,1d0)
+      qcheld=.true.
+      do i=-1,last
         wages=d
-        wages([11,85,159])=d([11,85,159])+i*step
+        delta=i*step
+        if(i.eq.3) delta=.5d0*step
+        wages([11,85,159])=d([11,85,159])+delta
+c Wages cannot fall below zero. Use a tenth of the step.
+        if(i.lt.0.and.d(85).lt.step)
+     &    wages([11,85,159])=d([11,85,159])+.1d0*step
         call nlaw_salt(wages,lawyr,saved(208))
         fed(:,i)=c
       enddo
+      qcheld=.false.
+      if(d(85).lt.step) fed(:,-1)=fed(:,0)-10d0*(fed(:,-1)-fed(:,0))
       foasdi=boasdi
       femtx=bemtx
       c=saved
+      end
+
+      double precision function sharerate(x,step)
+c Two edges can enclose one full interval at a distinct rate.
+c Keep it if both halves agree. Otherwise apply the usual rule
+c for a split cent or a jump, with differences scaled to a cent.
+      implicit none
+      double precision x(-1:3),step,centrate
+      if(abs((x(3)-x(0))-(x(1)-x(3))).lt.1d-6*step) then
+         sharerate=anint((x(1)-x(0))/step*1d6)/1d6+0d0
+      else
+         sharerate=centrate((x(-1:2)-x(0))*(.01d0/step))
+      endif
       end
 
       double precision function centrate(x)

@@ -27,6 +27,18 @@ pull requests and automated tests.
 2026120313 (downloaded 2026-12-03). Dan replaces that file on every test compile,
 so a later download can contain unfinished work or debug output.
 
+## Past versions
+
+Past TAXSIM source is on four branches, one commit for each file date, so
+`git log` and `git diff` show what changed. The notice above covers them too.
+
+| Branch | Contents |
+|---|---|
+| [`history/taxsimtest`](https://github.com/PolicyEngine/taxsim/tree/history/taxsimtest) | 61 complete programs, January 2023 to December 2026, from the same first commit as `main` |
+| [`history/ftp`](https://github.com/PolicyEngine/taxsim/tree/history/ftp) | 160 complete programs from NBER's ftp server, June 2009 to September 2021; the tax code doesn't change after January 2019 |
+| [`history/parts`](https://github.com/PolicyEngine/taxsim/tree/history/parts) | Federal, state, web calculator and sales tax files, June 1999 to February 2026 |
+| [`history/web`](https://github.com/PolicyEngine/taxsim/tree/history/web) | The same kinds of files from NBER's web server, January 2009 to February 2026 |
+
 ## Layout
 
 | Path | Contents |
@@ -91,6 +103,20 @@ when its row passes or leaves the suite. Both cases fail the check.
 `cat src/*.for` rebuilds a program that gives the same output as Dan's
 `taxsim.f` on all 255 batches (15,000 records) of the PolicyEngine CPS census.
 
+## Inputs and options
+
+We correct TAXSIM's calculations, but we don't add input columns, options or
+option values. A pull request can fix what an existing option does, including
+in years and states where it does nothing yet.
+
+Some tax rules depend on facts that TAXSIM has no column for. For example,
+[federal law](https://www.govinfo.gov/content/pkg/PLAW-119publ21/pdf/PLAW-119publ21.pdf)
+allows deductions for tips and overtime pay in tax years 2025–2028. TAXSIM has
+no column for either, so it leaves both deductions out.
+[PolicyEngine](https://policyengine.org/us) calculates both. Issues labeled
+[`needs new input`](https://github.com/PolicyEngine/taxsim/issues?q=is%3Aissue+label%3A%22needs+new+input%22)
+describe other facts like these.
+
 ## CSV options
 
 The header names the columns for the run. Each row starts with the run's
@@ -106,6 +132,13 @@ in 2022 at 14.0312% of 2021 liability. TAXSIM uses one return at a time.
 By default (option 27 = 0), it estimates the refund from 2022 liability
 on the 2022 return. Use option 27 = 1 to calculate and report the refund
 on the 2021 return, or 2 to omit it. Option 30 selects mode 1.
+
+From 1999 Massachusetts taxes interest from its own banks with wages and
+other interest with dividends. The input doesn't say which it is. TAXSIM
+taxes `intrec` as interest from a Massachusetts bank. In 2001 gifts to charity
+could reduce that interest. Since the deduction for gifts returned in 2023,
+TAXSIM keeps it from reducing `intrec`, because the interest could come from
+another bank.
 
 For Idaho's [two 2022 rebates](https://legislature.idaho.gov/statutesrules/idstat/Title63/T63CH30/SECT63-3024B/),
 TAXSIM uses income tax before credits on the supplied return as an estimate
@@ -133,7 +166,7 @@ cash gifts and the 2020–21 qualified contribution election. Use
 applies a [30% AGI limit](https://www.law.cornell.edu/cfr/text/26/1.170A-8#d)
 starting in 1970. In 1970–86, cash gifts count first toward the 50%
 overall limit. [Massachusetts in 2001](https://malegislature.gov/Laws/SessionLaws/Acts/2001/Chapter136)
-uses federally allowable gifts even when the federal return takes the
+and from 2023 uses federally allowable gifts even when the federal return takes the
 standard deduction.
 
 Enter nonnegative amounts for the current year. TAXSIM does not track
@@ -203,7 +236,8 @@ by `mtr`. The increase defaults to $0.01. A nonzero option 52 sets it in
 dollars. CSV uses this increase for all three rates. The verbose report
 (`idtl=5`) uses it for `ficar` and uses $1 for `frate`, `srate` and the
 side-by-side calculations. Option 30 skips the increase and leaves all
-three rates at zero.
+three rates at zero. If a large increase changes which deduction is better,
+the rates include the effect of that switch on both taxes.
 
 For example, `mtr=86` selects the spouse's wages, `17` selects the taxpayer's
 self-employment income and `70` selects long-term capital gains. With `mtr=11`,
@@ -225,10 +259,24 @@ count maintenance received. For 2021–25 Michigan credits, TAXSIM treats
 positive `nonprop` as taxable alimony and leaves negative values out.
 [MI-1040CR, pp. 27 and 32](https://www.michigan.gov/taxes/-/media/Project/Websites/taxes/Forms/IIT/TY2021/MI1040CR-Instructions.pdf?hash=EDEF68E62473B152C7ED3198F9D026EE&rev=6b79251ae121408d957e78b5a43086a8#page=7)
 includes taxable alimony on line 20 and allows specified adjustments on
-line 30. The 1981–82 [Montana elderly credit](src/27mt.for) does the same,
-because its household income counts alimony "without regard to loss" (Laws of
-Montana 1981, ch. 584, sec. 1). The input cannot distinguish state tax refunds from alimony or
-deductible IRA contributions from excluded net operating losses.
+line 30. The [Montana elderly credit](src/27mt.for) does the same from 1981,
+because its household income counts alimony "without regard to loss" (now
+[MCA 15-30-2337(9)](https://mca.legmt.gov/bills/mca/TITLE_0150/CHAPTER_0300/part_0230/section_0370/0150-0300-0230-0370.html)). From 1989, Georgia's
+[retirement income exclusion](https://dor.georgia.gov/document/document/2023-it-511-individual-income-tax-booklet/download#page=39)
+counts positive `nonprop` too, since its worksheet has lines for alimony and
+other income. The input doesn't say which spouse owns it, so a joint return
+counts it only if the exclusion is the same whichever spouse owns the pensions,
+investments, other income and losses. From 2011, a return with `scorp`
+doesn't count it either. Georgia limits `scorp` there as earned income if
+the filer or spouse takes a material part in the business. TAXSIM applies only
+the limit of the whole exclusion to it, and leaving out `nonprop` can offset
+part of that. The input cannot distinguish state tax refunds from alimony or deductible IRA
+contributions from excluded net operating losses.
+
+`gssi` holds a couple's Social Security in one amount. For Montana couples who
+file in two columns, TAXSIM assumes that it belongs to the only spouse of 65 or
+older, or to the only spouse of 62 or older if both ages are given, and to each
+spouse by half otherwise. An age of 40 counts as not given.
 
 For the [federal dependent standard deduction](doc/child-eitc-dep-229-189.md)
 from 1987, TAXSIM treats positive `nonprop` as taxable nonwage fellowship
@@ -263,9 +311,12 @@ apart from the return, in 1979 to 2007, don't count in the comparison
 ([details](doc/salt-rebates.md)). For Arizona from 2017
 and Minnesota from 2018, the federal standard trial retains expenses for
 the state's independent deduction election and keeps the federal return
-on the standard deduction through every pass. For Minnesota in 2013–17,
+on the standard deduction through every pass. For Minnesota in 1999–2017,
 the federal standard trial retains current charitable gifts and stays
 standard so nonitemizers can claim the Minnesota charitable subtraction.
+Through 2012 Minnesota's rule applies only when current gifts exceed $500.
+Federal rules can independently retain gifts. For example, a 2020 federal
+return keeps cash gifts even with Minnesota law set to 2009.
 For Missouri in 1977–2017 it also stays standard, so Missouri's payroll tax
 deduction can't switch the federal return.
 In D.C. the standard trial keeps the federal standard deduction through
@@ -436,7 +487,11 @@ fragments give.
 
 ## Versions
 
-TAXSIM will use semantic versions on its CSV interface, starting at 1.0.0.
+TAXSIM uses semantic versions on its input and results files, counted from the
+program of June 9, 2009 as 1.0.0. The version of December 3, 2026, the date of
+the program that main's source comes from, is 74.0.1, and the next release will
+be 75.0.0.
+[doc/PAST-VERSIONS.md](doc/PAST-VERSIONS.md) gives every past version's number.
 The two releases from before versioning, `v2026.12.06` and `v2026.12.08`, carry
 date tags, and CI now rejects a new date tag. To see which build you have, send
 `version` to the executable:

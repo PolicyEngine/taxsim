@@ -2,14 +2,13 @@
       subroutine statax(d,lawyr,c)
 c subroutine calls appropirate state routine based on d(6)                                      
       implicit double precision (A-H,O-Z)                                       
-      parameter(lastat=2025,last=2026)                                                    
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,              
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)                      
       common/calc/s(25)
       common/data51/d51
+      common/artrials/paid(4),cols(25,4),mode,itry,ntry
       dimension d(255),c(255)                                           
       dimension ds(255),coms(255)                                               
-c DO NOT FORGET TO UPDATE parameter(lastat) EVERY YEAR                     
 
       s=0
       s(1)=d(159)
@@ -25,24 +24,23 @@ c DO NOT FORGET TO UPDATE parameter(lastat) EVERY YEAR
         stop 77                                                                   
       endif                                                                     
 
-      flate = 1.                                                                
-      law = lawyr                                                               
-      if(int(extnd(21)).gt.1) law = int(extnd(21))
-
-      if(lawyr.gt.lastat) then 
-         flate = xndxa(law)/xndxa(lastat)                                        
-         law = lastat                                                            
-      else
-         flate=1d0
-         law=lawyr
+c arcalc has already worked out this trial of the Arkansas return.
+      if(mode.eq.2) then
+         s=cols(:,min(itry,ntry))
+         c(74)=paid(min(itry,ntry))
+         return
       endif
+
+      call stateyears(lawyr,int(extnd(21)),law,iybase)
+      flate=1d0
+      if(lawyr.gt.law) flate=xndxa(iybase)/xndxa(law)
                                                                                   
 c State credits use property tax in the same year's dollars as
 c income and rent, even on the federal standard deduction trial.
       ds=d
       coms=c
       if(id.eq.50) call wischedi(d,coms)
-      if(lawyr.gt.lastat) then 
+      if(lawyr.gt.law) then
          saved51=d51
          d51=saved51/flate
          do i=11,99                                                            
@@ -166,7 +164,7 @@ c change law to lawyr for updated states
       call vttax(ds,coms,stax,law)                                              
       case(47)
       call vatax(ds,coms,stax,law,lawyr)
-      if(lawyr.le.lastat) c=coms
+      if(lawyr.le.law) c=coms
       case(48)
       call watax(ds,coms,stax,law)
       case(49)
@@ -176,10 +174,24 @@ c change law to lawyr for updated states
       case default
       stax=0.d0
       end select
-      if(lawyr.gt.lastat) d51=saved51
+      if(lawyr.gt.law) d51=saved51
       c(74) = stax*flate
+      bracket=s(12)
       do i=1,25
          s(i)=s(i)*flate
       enddo    
+c The bracket rate is a percentage, not dollars. The other states
+c still need checking.
+      if(id.eq.27) s(12)=bracket
       return                                                                    
       end                                                                       
+
+c Option 79 has already shifted the requested year. Only projected
+c returns use option 21 for inflation and the deduction comparison.
+      subroutine stateyears(iyear,iopt,law,iybase)
+      integer iyear,iopt,law,iybase
+      integer, parameter :: lastat=2025
+      law=min(iyear,lastat)
+      iybase=iyear
+      if(iyear.gt.lastat.and.iopt.gt.1) iybase=iopt
+      end

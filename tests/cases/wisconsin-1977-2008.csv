@@ -336,7 +336,7 @@ taxsimid,year,state,mstat,page,sage,depx,age1,pwages,swages,psemp,ssemp,ltcg,mor
 # of .8 x (1200 - 4600 x .13187) = 474.72. That makes -299.92, and
 # (-299.92-273.80)/1200 = -47.81%.
 233,2005,50,1,40,0,0,0,12000,0,0,0,0,5000,2,79,-21,51,52,1200
-# The other years. 1979: 30000 is taxed 2380, less 16% and 20 = 1979.20.
+# The other years. 1979: 30000 is taxed 2380, less 20 and then 16% = 1982.40.
 # In 1981-85 the tax is 2242.50 or, with the 1981 brackets, 2283.50. 1983
 # adds 10%.
 234,1979,50,1,40,0,0,0,50000,0,0,0,0,20000,2,0,0,54,0,0

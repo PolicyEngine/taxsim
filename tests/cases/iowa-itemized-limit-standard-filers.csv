@@ -47,6 +47,16 @@ taxsimid,year,state,mstat,page,sage,depx,age1,pwages,swages,proptax,mortgage,mtr
 1745,2015,16,1,45,0,1,10,300000,0,60000,0,0,2,51,1,0,0
 # srate over 20000 of item 53 (a deduction outside the cut) and 60000 of casualty loss, on returns that itemize.
 # Row 1746: the cut stays 4252.50 and falls on 40000 of interest and Iowa tax. T goes from 21972.82 to 20684.93, or -6.44%.
-# Row 1747: the loss over 100 and 10% of income is 19900. T goes to 20691.55, or -2.14%.
+# Row 1747: the loss over 100 and 10% of income is 19900. T goes to 20691.37, or -2.14%.
 1746,2015,16,1,45,0,0,0,400000,0,0,40000,53,2,52,20000,0,0
 1747,2015,16,1,45,0,0,0,400000,0,0,40000,61,2,52,60000,0,0
+# Row 1748, 1991: the cut is .03*(400000-100000) = 9000. T goes from 24813.59 to 23405.16 over 20000 of item 53, or -7.04%.
+# Row 1749: a casualty loss of 55120 counts for 15020, not 15120. T falls by 967.21, or -1.75%.
+# Row 1750: Iowa tax feeds back into the federal deduction, so frate moves too.
+1748,1991,16,1,45,0,0,0,400000,0,0,40000,53,2,52,20000,0,0
+1749,2015,16,1,45,0,0,0,400000,0,0,40000,61,2,52,55120,0,0
+1750,2015,16,1,45,0,0,0,302500,0,0,40000,53,2,52,120000,0,0
+# Option 61 limits the federal deduction to 10000. Over TAXSIM's income limit Iowa keeps the interest's share of that, also in
+# years without a cut. 2011: 10000*40000/63486.95 = 6300.51. 1991: 10000*40000/66231.15 = 6039.45.
+1751,2011,16,1,45,0,0,0,400000,0,0,40000,0,2,61,10000,51,2
+1752,1991,16,1,45,0,0,0,400000,0,0,40000,0,2,61,10000,51,2

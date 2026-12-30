@@ -15,6 +15,8 @@ c
       logical hasbiz,usetab
       double precision medpct,medlim
       integer sepret, lawyr                                                     
+      logical idyears
+      common/idworksheet/depearn,idyears
       logical isexe,agevars,depvars,ispuf
       common/comexe/isexe,agevars,depvars,ispuf
       double precision kghlim,ira,keogh,ints,iralim,iramax                      
@@ -130,6 +132,8 @@ c Schedule C profits and losses are already in d17 below.
       earned = d(11)+max(0.d0,d17)
 c Net Schedule C losses against wages (1976 Form 1040, line 23c).
       if (lawyr.ge.1975.or.hasbiz) earned = max(0.d0,d(11)+d17)
+c Earnings of a claimed filer for Idaho's 1987 worksheet.
+      depearn=max(0d0,d(11)+d17+max(0d0,d(21)))
       unearn = ti-earned                                                        
 c  Adjustments to income 1960-79                                                
       bus=d17+d(75)+d(79)+d(21)
@@ -144,7 +148,7 @@ c     kghlim=min(retlim,7500.0d0)*d(7)
       if(lawyr.ge.1975) then                                                    
         iramax=3000.d0/sepret                                                   
         busnet=max(0.0d0,bus-keogh)                                             
-        iralim=min(d(11)+busnet,iramax)                                      
+        iralim=max(0d0,min(d(11)+busnet,iramax))
         ira=min(d(29),iralim)                                                
       endif                                                                     
 c Income before the disability exclusion. The section 105(d)
@@ -216,6 +220,7 @@ c      if(lawyr.eq.1973.or.lawyr.eq.1975) deduc = deduc+d(62)
       if(lawyr.le.1976) deduc = deduc+d(62)                                  
 c Section 214 and Form 2441. Assume qualifying work-related
 c expenses, with no disability or living-apart exception.
+      careded=0d0
       ncccr=nfedcare(d)
       if(lawyr.lt.1964) ncccr=numlt(12,d)
       if(sepret.eq.2) ncccr=0
@@ -235,7 +240,8 @@ c caller. The $35,000 threshold excludes calendar 1975.
             carepct=.5d0
          endif
          careamt=min(carecap,d(64))-carepct*max(0d0,agi-carelim)
-         deduc=deduc+max(0d0,careamt)
+         careded=max(0d0,careamt)
+         deduc=deduc+careded
          if(agi.lt.carelim.or.careamt.le.0d0) carepct=0d0
       endif
 c zbr for [1977,1979]                                                           
@@ -311,6 +317,8 @@ c  tax rate calculations if the value is -1 or -2
 c Use actual Schedule A expenses on the itemized trial, even
 c when a separate filer has less than the standard deduction.
 c Alimony through 1976 belongs on Schedule A only.
+c Hawaii elects on its own expenses, and had a credit for care.
+      hided=deduc-careded
       if(d(4).eq.-2d0) deduc=0d0
       taxy=0.                                                                   
       pzbr=0                                                                    
@@ -345,6 +353,21 @@ c subtract ira so that when ira is limited by earnings, tax be smooth
       endif                                                                     
 c                                                                               
       deducp = deduc                                                            
+      if(int(abs(d(6))).eq.12) deducp=hided
+c Kentucky elects independently even on the federal standard
+c trial. It handles care separately, deducts alimony in AGI
+c and disallows political gifts.
+      if(int(abs(d(6))).eq.18.and.lawyr.lt.1977.and.
+     &   lawyr+int(extnd(79)).ge.1987) deducp=hided-d(62)-polcon
+c Arkansas elects on its own expenses too (option 79, trial of
+c tcalc.for for the state alone). law79 keeps them from 1977.
+c With option 51 at 3 there is no such trial. The laws of 1987-97 can
+c still use the state's own items.
+      if(int(abs(d(6))).eq.4) then
+         lawar=lawyr+int(extnd(79))
+         if(d(254).eq.1d0.or.(int(extnd(51)).eq.3.and.
+     &      lawar.ge.1987.and.lawar.le.1997)) deducp=hided
+      endif
       dedphs = 0.                                                               
       if(lawyr.le.1970.and.sepret.eq.2) then                                    
          nfile1 = 1                                                             
@@ -720,6 +743,8 @@ c  Child care credit   chr = 20% for 1976-1979
       chwage = 0.                                                               
       chmax = 0.                                                                
       ncccr=min(2,ncccr)
+      if(lawyr.le.1975.and.int(abs(d(6))).eq.12)
+     &   call savecare(d(64),careearn(d))
       if (lawyr.ge.1976) then                                                   
           if (ncccr.eq.1) chmax = 2000.                                         
           if (ncccr.eq.2) chmax = 4000.                                         
@@ -1074,4 +1099,17 @@ c separate returns (d(2) = 3 or 6) receive zero credit.
       excess=max(0d0,agi-threshold)
       base=max(0d0,initial-(d(91)-ssagi)-.5d0*excess)
       eldschr=min(room,.15d0*base)
+      end
+
+c Arkansas 1987-97 beside a federal year before 1977, option 51 at 3:
+c the state's own items count except for the couples of arkeep.
+c Leave the marginal step out of the pension test.
+      logical function aritem3(d,law)
+      implicit double precision (A-H,O-Z)
+      dimension d(255)
+      common/mtrstep/fdiff,mtr
+      p=d(20)+d(72)-merge(fdiff,0d0,mtr.eq.20.or.mtr.eq.72)
+      aritem3=law.ge.1987.and.law.le.1997
+     &   .and..not.(d(2).eq.2d0.and.anint(1d2*p).gt.6d5
+     &   .and.((d(205).ge.55d0).eqv.(d(206).ge.55d0)))
       end

@@ -1,0 +1,9 @@
+taxsimid,year,state,mstat,page,sage,depx,age1,age2,pwages,swages,childcare,mortgage,mtr,idtl,opt1,opt1v,opt2,opt2v
+# Maine 1986 and 1979: mortgage interest plus Maine tax is exactly the zero bracket amount: 255.79 + 3,414.21 = 3,670.00.
+# One more cent of interest is deducted, at 38% in 1986 and 28% in 1979, though the family has care costs.
+1,1986,20,2,40,40,1,5,0,53000.1,5000,1000,255.79,52,2,0,0,0,0
+2,1979,20,2,24,40,2,5,7,13963.58,13456.42,60,2592.2,52,2,0,0,0,0
+# 1985 without state tax in the federal deductions, limit 2,390. A cent more of interest from 2,390.00 brings itemizing, and a cent less
+# from 2,390.01 (option 52) ends it. The Maine tax is 9.50 with the standard deduction and 2.60 with itemizing.
+3,1985,20,1,35,0,1,5,0,5100,0,100,2390,56,2,49,50,0,0
+4,1985,20,1,35,0,1,5,0,5100,0,100,2390.01,56,2,49,50,52,-0.01

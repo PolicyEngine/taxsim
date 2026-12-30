@@ -46,7 +46,7 @@ taxsimid,year,state,mstat,page,sage,pwages,otheritem,mtr,opt1,opt1v,idtl
 # $1,428.56, srate -5.77%. Federal $60,000 plus $1,428.56 brings
 # tax from $13,841 to $4,396.57, frate -14.53%.
 19,2024,5,1,40,0,100000,0,58,52,65000,2
-# 20. AR 2018 allows $50,000, $5,739.46 to $2,196.05, srate -5.45%.
+# 20. AR 2018 allows $50,000, $5,759.46 to $2,196.05, srate -5.48%.
 # Federal $60,000 plus $2,196.05, $15,409.50 to $4,345.97, frate -17.02%.
 20,2018,4,1,40,0,100000,0,58,52,65000,2
 # 21. AR allows $60,000, $5,610.10 to $1,556.80, srate -3.24%.

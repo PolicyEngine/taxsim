@@ -1,5 +1,6 @@
 taxsimid,year,state,mstat,page,pwages,proptax,mortgage,charcash,idtl,mtr,opt1,opt1v,opt2,opt2v
-# Review r2 P1: MN 2008-10 federal itemizers must not get MN standard deduction or M1M non-itemizer charity subtraction
+# Minnesota M1M: 201 takes the standard deduction and subtracts (4500 - 500)/2 = 2000.
+# Forced itemizer 202 gets neither the standard deduction nor the subtraction.
 201,2009,24,1,40,30000,0,0,4500,2,0,51,0,0,0
 202,2009,24,1,40,30000,0,1000,0,2,0,51,2,0,0
 # Review r2 P2 #1: propsd floored at 0 under negative opt 52 on mtr=51

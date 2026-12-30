@@ -1,8 +1,10 @@
 """Exercise tools/version.py on small git repositories."""
 
+import importlib.util
 import json
 import os
 from pathlib import Path
+import re
 import shutil
 import subprocess
 import sys
@@ -64,47 +66,80 @@ class VersionTest(unittest.TestCase):
         return info, (out / "release-notes.md").read_text(), \
             (out / "moved-rows.csv").read_text().splitlines()
 
-    def test_first_version_is_1_0_0(self):
+    def test_versions_follow_the_imported_version(self):
+        info, notes, _ = self.notes()
+        self.assertIsNone(info["next_version"])
+        self.assertIn("no changelog fragment added since 74.0.1", notes)
         self.commit({"changelog.d/a.fixed.md": "Fix a.\n"})
         info, notes, _ = self.notes()
-        self.assertEqual(info["next_version"], "1.0.0")
+        self.assertEqual(info["next_version"], "74.0.2")
         self.assertIsNone(info["last_release"])
-        self.assertIn("it becomes version 1.0.0.", notes)
+        self.assertIn("it becomes version 74.0.2.", notes)
         self.assertIn("## Fixed\n\n- Fix a.", notes)
+        self.commit({"changelog.d/b.breaking.md": "Drop b.\n"})
+        self.assertEqual(self.notes()[0]["next_version"], "75.0.0")
+
+    def test_a_tag_on_an_older_version_does_not_lower_the_next(self):
+        # main's first commit holds the version of January 9, 2023.
+        self.tag("v44.0.0")
+        self.commit({"changelog.d/a.fixed.md": "Fix a.\n"})
+        self.assertEqual(self.notes()[0]["next_version"], "74.0.2")
+        self.commit({"changelog.d/b.breaking.md": "Drop b.\n"})
+        self.assertEqual(self.notes()[0]["next_version"], "75.0.0")
+
+    def test_a_release_uses_up_its_fragments_whatever_its_number(self):
+        for tag in "v44.0.0", "v74.0.1":
+            with self.subTest(tag):
+                name = tag.replace(".", "-")
+                self.commit({f"changelog.d/{name}.breaking.md": "Drop b.\n"})
+                self.tag(tag)
+                self.commit({f"changelog.d/{name}-after.fixed.md": "Fix a.\n"})
+                info, _, _ = self.notes()
+                self.assertEqual(info["next_version"], "74.0.2")
+                self.assertEqual(info["last_release"], tag)
+
+    def test_a_release_above_the_imported_version_sets_the_count(self):
+        # Compare all three numbers with 74.0.1, not only the first.
+        for tag, version in ("v74.0.2", "74.0.3"), ("v74.1.0", "74.1.1"):
+            with self.subTest(tag):
+                self.tag(tag)
+                name = tag.replace(".", "-")
+                self.commit({f"changelog.d/{name}-after.fixed.md": "Fix a.\n"})
+                self.assertEqual(self.notes()[0]["next_version"], version)
 
     def test_bumps_follow_the_highest_fragment(self):
-        self.tag("v1.2.3")
-        for name, version in (("a.fixed.md", "1.2.4"), ("b.added.md", "1.3.0"),
-                              ("c.fixed.md", "1.3.0"), ("d.breaking.md", "2.0.0")):
+        self.tag("v75.2.3")
+        for name, version in (("a.fixed.md", "75.2.4"), ("b.added.md", "75.3.0"),
+                              ("c.fixed.md", "75.3.0"), ("d.breaking.md", "76.0.0")):
             self.commit({f"changelog.d/{name}": f"{name}\n"})
             self.assertEqual(self.notes()[0]["next_version"], version, name)
 
     def test_no_fragment_since_the_release_means_no_version(self):
         self.commit({"changelog.d/a.fixed.md": "Fix a.\n"})
-        self.tag("v1.0.0")
+        self.tag("v75.0.0")
         self.commit({"README.md": "docs\n"})
         info, notes, _ = self.notes()
         self.assertIsNone(info["next_version"])
-        self.assertIn("no changelog fragment added since v1.0.0", notes)
+        self.assertIn("no changelog fragment added since v75.0.0", notes)
         # A released fragment stays as released.
         self.commit({"changelog.d/a.fixed.md": "Fix a, reworded.\n"})
         result = self.run_script("notes")
         self.assertNotEqual(result.returncode, 0)
-        self.assertIn("changelog.d/a.fixed.md was in v1.0.0", result.stderr)
+        self.assertIn("changelog.d/a.fixed.md was in v75.0.0", result.stderr)
 
     def test_date_pre_release_and_head_tags_are_not_the_last_release(self):
         self.tag("v2026.12.08")
-        self.commit({"changelog.d/a.fixed.md": "Fix a.\n"})
+        self.commit({"changelog.d/a.breaking.md": "Fix a.\n"})
         self.tag("v2026.12.10", annotated=False)
-        self.tag("v1.0.0-rc.1")
+        self.tag("v75.0.0-rc.1")
         info, _, _ = self.notes()
         self.assertIsNone(info["last_release"])
-        self.assertEqual(info["next_version"], "1.0.0")
-        self.tag("v1.0.0")
-        info, notes, _ = self.notes("--tag", "v1.0.0")
+        self.assertEqual(info["next_version"], "75.0.0")
+        self.tag("v75.0.0")
+        info, notes, _ = self.notes("--tag", "v75.0.0")
         # The tag on HEAD is the release this commit makes, not the last one.
         self.assertIsNone(info["last_release"])
-        self.assertIn(f"TAXSIM 1.0.0 is commit {info['commit']}.", notes)
+        self.assertIn(f"TAXSIM 75.0.0 is commit {info['commit']}.", notes)
         # Without --tag, the notes don't pick one of the tags on HEAD.
         self.assertIn("Not a release.", self.notes()[1])
 
@@ -117,20 +152,20 @@ class VersionTest(unittest.TestCase):
         self.assertEqual(info["compared_with"], "v2026.12.08")
         # 100.00 and 100.0 are the same number.
         self.assertEqual(moved[1:], ["case.csv,2.,,added,,,"])
-        self.tag("v1.0.0")
+        self.tag("v75.0.0")
         self.commit({"changelog.d/b.fixed.md": "Fix b.\n",
                      "tests/expected/case.csv":
                          HEADER.replace("2026120313", "2027010112")
                          + "1.,2024,0,90.00,0,0\n",
                      "tests/expected/new.csv": HEADER + "7.,2024,0,1.00,0,0\n"})
         info, notes, moved = self.notes()
-        self.assertEqual(info["compared_with"], "v1.0.0")
-        self.assertEqual(info["next_version"], "1.0.1")
+        self.assertEqual(info["compared_with"], "v75.0.0")
+        self.assertEqual(info["next_version"], "75.0.1")
         # A new build stamp in the header is not a moved row.
         self.assertEqual(moved[1:], ["case.csv,1.,,changed,fiitax,100.0,90.00",
                                      "case.csv,2.,,removed,,,",
                                      "new.csv,7.,,added,,,"])
-        self.assertIn("Since v1.0.0, results changed in 1 row, we added 1 row and we removed 1 row, in 2 case files.", notes)
+        self.assertIn("Since v75.0.0, results changed in 1 row, we added 1 row and we removed 1 row, in 2 case files.", notes)
         self.assertIn("the old and new value of the one changed result. It names each row we added or removed;", notes)
         self.assertEqual((info["rows_changed"], info["values_changed"],
                           info["rows_added"], info["rows_removed"]), (1, 1, 1, 1))
@@ -139,12 +174,12 @@ class VersionTest(unittest.TestCase):
         # A tag in Dan's history holds no tests/expected.
         self.tag("v2026.12.08")
         history = self.commit({}, remove=["tests/expected/case.csv"])
-        self.git("tag", "v1.4.2", history)
+        self.git("tag", "v75.4.2", history)
         self.commit({"changelog.d/a.added.md": "Add a.\n",
                      "tests/expected/case.csv": HEADER + "1.,2024,0,100.00,0,0\n"})
         info, _, moved = self.notes()
-        self.assertEqual(info["last_release"], "v1.4.2")
-        self.assertEqual(info["next_version"], "1.5.0")
+        self.assertEqual(info["last_release"], "v75.4.2")
+        self.assertEqual(info["next_version"], "75.5.0")
         self.assertEqual(info["compared_with"], "v2026.12.08")
         self.assertEqual(moved[1:], [])
 
@@ -190,39 +225,39 @@ class VersionTest(unittest.TestCase):
         self.assertEqual(self.run_script("check", base).returncode, 0)
 
     def test_check_tag(self):
-        self.commit({"changelog.d/a.fixed.md": "Fix a.\n"})
+        self.commit({"changelog.d/a.breaking.md": "Fix a.\n"})
         # tools/build.sh takes a release of at most 32 characters.
-        longest = "v1.0.0-rc." + "1" * 23
-        for tag, ok in (("v1.0.0", True), ("v1.0.0-rc.1", True),
-                        ("v1.0.1", False), ("v2026.12.08", False),
-                        ("1.0.0", False), ("v01.0.0", False),
-                        ("v1.0.0-RC.1", False), ("v1.0.0-Rc.1", False),
+        longest = "v75.0.0-rc." + "1" * 22
+        for tag, ok in (("v75.0.0", True), ("v75.0.0-rc.1", True),
+                        ("v75.0.1", False), ("v2026.12.08", False),
+                        ("75.0.0", False), ("v075.0.0", False),
+                        ("v75.0.0-RC.1", False), ("v75.0.0-Rc.1", False),
                         (longest, True), (longest + "1", False)):
             result = self.run_script("check-tag", tag)
             self.assertEqual(result.returncode == 0, ok, (tag, result.stderr))
 
     def test_notes_name_the_tag_they_were_given(self):
-        self.commit({"changelog.d/a.fixed.md": "Fix a.\n",
+        self.commit({"changelog.d/a.breaking.md": "Fix a.\n",
                      "src/cdates.for": '      cdatev="2026120313"\n'})
-        self.tag("v1.0.0-rc.2")
-        self.tag("v1.0.0-rc.3")
-        info, notes, _ = self.notes("--tag", "v1.0.0-rc.3")
-        self.assertEqual(info["release"], "1.0.0-rc.3")
+        self.tag("v75.0.0-rc.2")
+        self.tag("v75.0.0-rc.3")
+        info, notes, _ = self.notes("--tag", "v75.0.0-rc.3")
+        self.assertEqual(info["release"], "75.0.0-rc.3")
         # CI writes the notes before the builds finish, so they can't say
         # that a build succeeded.
         self.assertTrue(notes.startswith(
-            f"TAXSIM 1.0.0-rc.3 is commit {info['commit']}. "
+            f"TAXSIM 75.0.0-rc.3 is commit {info['commit']}. "
             "Its source sets build stamp cd2026120313.\n"), notes)
         self.assertNotIn("executable", notes)
         self.assertNotIn("built", notes)
-        result = self.run_script("notes", "--tag", "v1.0.1")
+        result = self.run_script("notes", "--tag", "v75.0.1")
         self.assertNotEqual(result.returncode, 0)
 
     def test_renamed_or_reused_fragments_fail(self):
         self.commit({"changelog.d/a.breaking.md": "Drop a.\n"})
-        self.tag("v1.2.3")
+        self.tag("v75.2.3")
         base = self.git("rev-parse", "HEAD").strip()
-        # Renaming a released fragment would count it again as 2.0.0.
+        # Renaming a released fragment would count it again as 76.0.0.
         self.git("mv", "changelog.d/a.breaking.md", "changelog.d/b.breaking.md")
         self.commit({})
         result = self.run_script("check", base)
@@ -236,13 +271,13 @@ class VersionTest(unittest.TestCase):
         self.commit({"src/a.for": "fix\n", "changelog.d/a.breaking.md": "Fix a.\n"})
         result = self.run_script("check", middle)
         self.assertNotEqual(result.returncode, 0)
-        self.assertIn("was in v1.2.3", result.stderr)
+        self.assertIn("was in v75.2.3", result.stderr)
 
     def test_a_change_that_brings_in_a_release_fails_the_check(self):
         main = self.git("rev-parse", "HEAD").strip()
         self.git("checkout", "-q", "-b", "feature")
         self.commit({"src/a.for": "b\n", "changelog.d/a.fixed.md": "Fix a.\n"})
-        self.tag("v1.0.0")
+        self.tag("v75.0.0")
         self.git("checkout", "-q", "main")
         self.git("merge", "-q", "--no-ff", "-m", "merge", "feature")
         # The release was tagged off main: with or without later edits or a
@@ -251,12 +286,12 @@ class VersionTest(unittest.TestCase):
             self.commit(extra)
             result = self.run_script("check", main)
             self.assertNotEqual(result.returncode, 0)
-            self.assertIn(f"brings in v1.0.0, which {main} doesn't hold",
+            self.assertIn(f"brings in v75.0.0, which {main} doesn't hold",
                           result.stderr)
-        # notes still give the next version, from the fragment since v1.0.0.
-        self.assertEqual(self.notes()[0]["next_version"], "1.0.1")
+        # notes still give the next version, from the fragment since v75.0.0.
+        self.assertEqual(self.notes()[0]["next_version"], "75.0.1")
         # Checked against a base that holds the release, it passes.
-        self.assertEqual(self.run_script("check", "v1.0.0").returncode, 0)
+        self.assertEqual(self.run_script("check", "v75.0.0").returncode, 0)
 
     def test_nested_case_files_keep_their_paths(self):
         self.commit({"tests/expected/sub/case.csv": HEADER + "1.,2024,0,5.00,0,0\n"})
@@ -270,7 +305,7 @@ class VersionTest(unittest.TestCase):
     def test_a_change_without_a_fragment_gets_notes_then_fails_check(self):
         # In CI's order: notes, then check against the base.
         self.commit({"changelog.d/a.added.md": "Add a.\n"})
-        self.tag("v1.0.0")
+        self.tag("v75.0.0")
         base = self.git("rev-parse", "HEAD").strip()
         self.commit({"src/a.for": "changed\n"})
         self.assertIsNone(self.notes()[0]["next_version"])
@@ -280,31 +315,31 @@ class VersionTest(unittest.TestCase):
 
     def test_a_release_from_another_line_is_refused(self):
         self.commit({"changelog.d/a.fixed.md": "Fix a.\n"})
-        self.tag("v1.0.0")
+        self.tag("v75.0.0")
         self.git("checkout", "-q", "-b", "maint")
         self.commit({"src/b.for": "b\n", "changelog.d/b.fixed.md": "Fix b.\n"})
-        self.tag("v1.0.1")
+        self.tag("v75.0.1")
         self.git("checkout", "-q", "main")
         self.commit({"src/c.for": "c\n", "changelog.d/c.added.md": "Add c.\n"})
-        self.tag("v1.1.0")
+        self.tag("v75.1.0")
         main = self.git("rev-parse", "HEAD").strip()
         self.git("merge", "-q", "--no-ff", "-m", "merge", "maint")
         for result in (self.run_script("notes"), self.run_script("check", main),
-                       self.run_script("check-tag", "v1.1.1")):
+                       self.run_script("check-tag", "v75.1.1")):
             self.assertNotEqual(result.returncode, 0)
-            self.assertIn("v1.0.1 is in this commit's history but not in v1.1.0",
+            self.assertIn("v75.0.1 is in this commit's history but not in v75.1.0",
                           result.stderr)
         # Merged before main's release, it is in that release's history.
         self.git("reset", "-q", "--hard", main)
-        self.git("tag", "-d", "v1.1.0")
+        self.git("tag", "-d", "v75.1.0")
         self.git("merge", "-q", "--no-ff", "-m", "merge", "maint")
-        self.assertEqual(self.run_script("check-tag", "v1.1.0").returncode, 0)
-        # As a pull request into main, that merge brings in v1.0.1.
+        self.assertEqual(self.run_script("check-tag", "v75.1.0").returncode, 0)
+        # As a pull request into main, that merge brings in v75.0.1.
         result = self.run_script("check", main)
-        self.assertIn("brings in v1.0.1", result.stderr)
-        self.tag("v1.1.0")
+        self.assertIn("brings in v75.0.1", result.stderr)
+        self.tag("v75.1.0")
         self.commit({"src/d.for": "d\n", "changelog.d/d.fixed.md": "Fix d.\n"})
-        self.assertEqual(self.notes()[0]["next_version"], "1.1.1")
+        self.assertEqual(self.notes()[0]["next_version"], "75.1.1")
 
     def test_notes_give_each_fragment_as_written(self):
         line = ("Add `printf 'version\\n' | taxsim`, *as* [written](#x) \\ here, "
@@ -341,6 +376,110 @@ class VersionTest(unittest.TestCase):
         result = self.run_script("notes")
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("over the 120,000 that fit", result.stderr)
+
+    def test_long_notes_cut_first_sentences_after_a_word(self):
+        # 300 one-sentence entries of 600 characters don't fit whole.
+        files = {f"changelog.d/n{i}.fixed.md": f"Entry {i}: " + "word " * 117
+                 + "end.\n" for i in range(300)}
+        link = "Iowa: see [" + "the page " * 60 + "here](http://x)"
+        files["changelog.d/short.fixed.md"] = "Ohio: new rates.\n"
+        files["changelog.d/drop.breaking.md"] = "Drop v99. " + "y" * 300 + "\n"
+        files["changelog.d/link.fixed.md"] = link + " and more than that.\n"
+        self.commit(files)
+        _, notes, _ = self.notes()
+        self.assertLessEqual(len(notes), 120_000)
+        self.assertGreater(len(notes), 115_000)
+        listed = [line for line in notes.splitlines() if line.startswith("- ")]
+        self.assertEqual(len(listed), 303)
+        self.assertIn("- Ohio: new rates.", listed)
+        self.assertIn("- Drop v99. " + "y" * 300, listed)
+        self.assertIn(f"- {link} and more than that.", listed)
+        self.assertTrue(all(re.fullmatch(r"- Entry \d+:( word)+ \[\u2026\]", line)
+                            for line in listed if "Entry" in line))
+        self.assertIn("gives only its first sentence, or the start of it.", notes)
+
+    def test_first_sentences_that_fit_are_not_cut_further(self):
+        self.commit({
+            "changelog.d/a.breaking.md": "B" * 119_614 + "\n",
+            "changelog.d/b.fixed.md": "Fixed Ohio. " + "More " * 100 + "details.\n"})
+        _, notes, _ = self.notes()
+        self.assertIn("- Fixed Ohio. [\u2026]\n", notes)
+        self.assertIn("gives only its first sentence. changelog.d", notes)
+
+    def test_dc_does_not_end_a_sentence(self):
+        self.commit({
+            "changelog.d/a.breaking.md": "B" * 119_600 + "\n",
+            "changelog.d/b.fixed.md": "D.C. 2022: new rates. " + "More " * 100
+            + "details.\n"})
+        _, notes, _ = self.notes()
+        self.assertIn("- D.C. 2022: new rates. [\u2026]\n", notes)
+
+    def test_schedule_c_ends_a_sentence(self):
+        self.commit({
+            "changelog.d/a.breaking.md": "B" * 119_600 + "\n",
+            "changelog.d/b.fixed.md": "Losses go on Schedule C. " + "More " * 100
+            + "details.\n"})
+        _, notes, _ = self.notes()
+        self.assertIn("- Losses go on Schedule C. [\u2026]\n", notes)
+
+    def test_word_cuts(self):
+        spec = importlib.util.spec_from_file_location("taxsim_version", SCRIPT)
+        version = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(version)
+        words = "word " * 30
+        # A cut keeps to the plain text before the first mark.
+        plain = "Ohio: " + words
+        for marked in ("`a b`", "``a ` b``", "\\``a b`", "[a b](http://x 'y ) z')",
+                       "[a \\] b](http://x)", "**a b**", "_a b_", "<b>a b</b>",
+                       "~~a b~~", "~a b~", "$a b$", "| a b |"):
+            cuts = version.word_cuts(f"{plain}{marked} {words}")
+            self.assertEqual(cuts[-1], f"{plain}[\u2026]", marked)
+            self.assertEqual(version.word_cuts(f"Ohio: {marked} {words}"), [])
+        for text in (plain, "$5 (6%): a/b, " + words, "\U0001d7d8 " + words):
+            sizes = [version.utf16_units(cut) for cut in version.word_cuts(text)]
+            self.assertGreaterEqual(sizes[0], version.SHORTEST)
+            self.assertEqual(sizes, sorted(sizes))
+        self.assertEqual(version.word_cuts("A" * 100), [])
+        fixed = {"type": "fixed"}
+        text = "A" * 59 + " a " + "x" * 39
+        self.assertEqual(version.fit_words([fixed], [text], 63),
+                         ["A" * 59 + " [\u2026]"])
+        self.assertEqual(version.fit_words([], [], -1), [])
+        self.assertEqual(version.fit_words([{"type": "breaking"}], [words], 9), [words])
+        # The width found is the widest that fits, whatever the room.
+        texts = ["a" * (n % 9 + 1) + " " + " ".join(
+            "b" * (n * k % 7 + 1) for k in range(n + 9)) for n in range(25)]
+        items = [fixed] * len(texts)
+        size = version.utf16_units
+        sizes = {size(cut) for text in texts for cut in version.word_cuts(text) + [text]}
+        previous = 0
+        for room in range(800, sum(map(size, texts)) + 1, 37):
+            total = sum(map(size, version.fit_words(items, texts, room)))
+            best = max((sum(max([size(c) for c in version.word_cuts(t) + [t]
+                                 if size(c) <= width]
+                                or [size((version.word_cuts(t) + [t])[0])]) for t in texts)
+                        for width in sizes), key=lambda s: (s <= room, s if s <= room else -s))
+            self.assertEqual(total, best, room)
+            self.assertGreaterEqual(total, previous)
+            previous = total
+
+    def test_long_notes_shorten_the_longest_entries(self):
+        first = "Under Minn. Stat. 290.06 the credit is right."
+        self.commit({
+            "changelog.d/a.fixed.md": f"{first} " + "X" * 90_000 + "\n",
+            "changelog.d/b.fixed.md": "Ohio: new rates. A second sentence.\n",
+            "changelog.d/c.breaking.md": "Drop v99. " + "y" * 91_000 + "\n"})
+        _, notes, _ = self.notes()
+        self.assertLessEqual(len(notes), 120_000)
+        self.assertIn(f"- {first} [\u2026]\n", notes)
+        self.assertIn("- Ohio: new rates. A second sentence.\n", notes)
+        self.assertIn("- Drop v99. " + "y" * 91_000 + "\n", notes)
+        self.assertEqual(notes.count("changelog.d at this commit"), 1)
+        # Notes that fit keep every word and don't mention shortening.
+        self.commit({"changelog.d/a.fixed.md": f"{first} More.\n"})
+        _, notes, _ = self.notes()
+        self.assertIn(f"- {first} More.\n", notes)
+        self.assertNotIn("changelog.d at this commit", notes)
 
     def test_case_files_need_a_taxsimid_and_quoted_quotes(self):
         self.tag("v2026.12.08")
@@ -435,7 +574,7 @@ class VersionTest(unittest.TestCase):
         self.assertIn("| hidden.csv | rows replaced by checksum |", notes)
         self.assertNotIn("same.csv", notes)
         self.assertNotIn("we removed", notes)
-        self.tag("v1.0.0")
+        self.tag("v75.0.0")
         # A changed checksum alone counts as a result that moved.
         self.commit({"tests/expected/hidden.csv.sha256": two})
         result = self.run_script("check", "HEAD^1")
@@ -476,9 +615,9 @@ class VersionTest(unittest.TestCase):
 
     def test_case_files_are_checked_with_nothing_to_compare(self):
         # No date tag, so the notes compare with nothing.
-        self.commit({"changelog.d/a.fixed.md": "Fix a.\n",
+        self.commit({"changelog.d/a.breaking.md": "Fix a.\n",
                      "tests/expected/ragged.csv": HEADER + "1.,2024,0\n"})
-        result = self.run_script("notes", "--tag", "v1.0.0")
+        result = self.run_script("notes", "--tag", "v75.0.0")
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("ragged.csv at HEAD, line 2", result.stderr)
 
@@ -558,7 +697,7 @@ class VersionTest(unittest.TestCase):
         self.commit({"changelog.d/a.fixed.md": "Fix a.\n"})
         info, _, _ = self.notes()
         self.assertIsNone(info["last_release"])
-        self.assertEqual(info["next_version"], "1.0.0")
+        self.assertEqual(info["next_version"], "74.0.2")
 
     def test_an_impossible_date_tag_is_not_the_comparison(self):
         self.tag("v2026.12.08")
@@ -624,7 +763,7 @@ class VersionTest(unittest.TestCase):
         self.tag("v2026.12.08")
         self.commit({"changelog.d/a.fixed.md": "Fix a.\n",
                      "tests/expected/case.csv": HEADER + "1.,2024,0,90.00,0,0\n"})
-        self.tag("v1.0.0-rc.1")
+        self.tag("v75.0.0-rc.1")
         self.commit({"README.md": "docs\n"})
         info, _, moved = self.notes()
         self.assertEqual(info["compared_with"], "v2026.12.08")

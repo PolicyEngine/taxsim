@@ -1,0 +1,1 @@
+West Virginia's 1977-82 itemized deduction excludes state income tax through federal year 1990. For federal years 1987-90, option 61 caps the remaining items. In 1985 and 1986 a surviving spouse's deductions are tested against the joint federal bracket. For 1984-2009, West Virginia tax before credits is at least 25% of the federal minimum tax.

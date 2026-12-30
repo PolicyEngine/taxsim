@@ -242,7 +242,7 @@ c  Exemptions; no deductions
       else                                                                      
        exema = xmp(law)                                                         
        if(law.ge.2014) then                                                     
-         clean=baseagi-eicdiv()/stflate(d)
+         clean=baseagi-agimill(int(d(101)))/stflate(d)
          if(bandtop(baseagi,clean,40000d0,1d0,d).lt.40000d0) then
             exema=exmp(law,1)
          else if(bandtop(baseagi,clean,80000d0,1d0,d)
@@ -271,12 +271,12 @@ c Taxable Income
 c Low Income Tax Credit 2005-2016 : taxpayers                                   
 c whose Ohio taxable income is less than or equal  $10000 owe no tax
 c The 2013-2016 forms test income before business income comes off.
-      cents=wcent(agi-exemp-eicdiv()/stflate(d),d)
+      cents=wcent(agi-exemp-agimill(int(d(101)))/stflate(d),d)
       if(in(law,2005,2016).and.cents.le.10000d0) then
          statax=0d0
          return    
       endif         
-      cents=wcent(taxinc-eicdiv()/stflate(d),d)
+      cents=wcent(taxinc-agimill(int(d(101)))/stflate(d),d)
       credit = 0.                                                               
 c Credits from Schedule B                                                       
       regcr=0.                                                                  
@@ -465,7 +465,11 @@ c Starting 2013 nonrefundable EITC
         if(in(law,2013,2018)) then 
            earncr = eicr(law)*c(59)
            earncr=min(earncr,statax)
-           if(taxinc+businc.gt.20000d0) then                                                    
+c RC 5747.71: half the tax if income less exemptions "exceeds
+c twenty thousand dollars". The form rounds to whole dollars.
+           testinc=taxinc+businc
+           clean=testinc-agimill(int(d(101)))
+           if(bandtop(testinc,clean,20000d0,1d0,d).ge.20000d0) then
               earncr=min(earncr,.5*statax)
            endif
         elseif(law.ge.2019) then 
@@ -552,7 +556,7 @@ c state y tx refunds and disability are always subtracted from agi
 c  Exemptions; no deductions 
 c The form rounds to the nearest dollar. The first two limits are
 c inclusive; in 2025 the last is "less than" $750,000.
-      band=bandtop(agi,agi-eicdiv()/stflate(d),1d20,1d0,d)
+      band=bandtop(agi,agi-agimill(int(d(101)))/stflate(d),1d20,1d0,d)
       if(int(extnd(88)).gt.0.and.agi.gt.80001d0)
      &   band=band+.5001d0/stflate(d)
       exema=tablki(xmp(1,1,law),5,band,d)
@@ -578,7 +582,7 @@ c of line 14 (line 12) and IT 1040 line 5, taxed at 3% on line 16
       statb=.03d0*x15
       x6=x15
       taxinc=x5-x6
-      cents=wcent(taxinc-eicdiv()/stflate(d),d)
+      cents=wcent(taxinc-agimill(int(d(101)))/stflate(d),d)
 
 c Credits
       credit = 0.                                                               
@@ -713,7 +717,7 @@ c Joint Filing Credit
          else
 c The first three bands include their tops. From 2025 the
 c credit requires income strictly below $750,000.
-            cents=wcent(agiex-eicdiv()/stflate(d),d)
+            cents=wcent(agiex-agimill(int(d(101)))/stflate(d),d)
             do i=1,3
                if(cents.le.wcent(crt84(1,i),d)) exit
             enddo

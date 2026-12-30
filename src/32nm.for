@@ -7,7 +7,8 @@ c Problem in 2022 for 10000 wages one dep, low income credit is off $40
 c cgded from20mar2024 guessed at exlow,eicr,chlim
       implicit double precision (A-H,O-Z)
       parameter (last=2025,las=1)                                       
-      logical in,in1825
+      logical in,in1825,nmworks,older
+      common/nmolder/older
       common/data51/d51
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
      &earncr,credit,rt,taxbc,rebate,solcrd,ctc,gcred,amt,fedtax,
@@ -405,7 +406,7 @@ c      data std85/2390.,3540.,1770.,2390.,3540.,1770.,2390./
       data adf/4*1.0d0,.74410d0,.66410d0,4*.8670d0,8*1.0d0/                     
       data chlim/                                                               
      & 9*13936.0d0,   15808.0d0,  5*17680.0d0,  18200.0d0,                  
-     & 20137.d0,10*21424.d0,27248.0d0,16*30160.d0,las*30160.d0/                 
+     & 20317.d0,10*21424.d0,27248.0d0,16*30160.d0,las*30160.d0/                 
       rt=0.                                                                     
       mst = int(d(2))                                                        
       sep = 1                                                                   
@@ -424,7 +425,14 @@ c      data std85/2390.,3540.,1770.,2390.,3540.,1770.,2390./
         endif                                                                   
       endif                                                                     
 c     AGI                                                                       
-      agi = c(2)-d(22)                                                  
+c Only eligibility uses rounded AGI. Keep the dividend marker
+c out of both the 2006 phaseout and taxable income.
+      clean=c(2)
+      if(law.eq.2006) then
+         clean=cleanfagi(d,c)
+         fagi=clean
+      endif
+      agi=clean-d(22)
 c Social Security Benefits are not taxable in NM 1984-1989,2022+                      
       if(law.ge.1984.and.law.le.1989) then 
          agi = agi + c(79)    
@@ -460,7 +468,11 @@ c NM itemized deductions
       xitded = 0.
 c A dependent is one filer for the age or blindness test.
       nold = int(min(d(10)+d(9),max(1d0,d(7))))
-      if(c(26).gt.0) then
+c PIT-1 (1996), line 11 takes the federal amount. SB 10 (2010 special
+c session), sections 7 and 14, starts the exclusion in 2010.
+      if(in(law,1996,2009).and.c(26).gt.0) then
+         xitded = c(24)
+      elseif(c(26).gt.0) then
 c        calculate federal standard deduction amount
          fsded = 0.d0
          if(law.eq.2021) then
@@ -528,9 +540,9 @@ c Exemption for Persons 65 or older or blind (Form ADJ-5)
         if(mstat.eq.1)elded=tablki(elds85,7,fagi,d)*d(9)                   
         if(mstat.eq.3)elded=tablki(eldm85,7,fagi,d)*d(9)                   
        else if(law.ge.1987) then                                                
-        if(mstat.eq.2)elded=tablki(eldp87,9,fagi,d)*nold                      
+        if(mstat.eq.2)elded=eldsnm(eldp87,fagi,d,c,law)*nold
         if(mstat.eq.1)elded=eldsnm(elds87,fagi,d,c,law)*nold
-        if(mstat.eq.3)elded=tablki(eldm87,9,fagi,d)*nold                      
+        if(mstat.eq.3)elded=eldsnm(eldm87,fagi,d,c,law)*nold
        endif                                                                    
       endif                                                                     
       exemp=exemp+elded
@@ -539,12 +551,20 @@ c Form PIT-1 instructions page 25 in 2022
       if(law.ge.2006) then                                                      
         if(mst.eq.1) agilow = exlow(1,law)                                      
         if(mst.ne.1) agilow = exlow(2,law)/sep                                  
-        if(c(2).le.agilow) then                                            
+c HB 410 (2005) sec. 5 includes the 2006 limits. The separate one
+c is $20,333, not half of $40,667. PIT-1 rounds to whole dollars.
+        agilowtest=clean
+        if(law.eq.2006) then
+           if(sep.eq.2) agilow=20333d0
+           agilowtest=wcent(clean,d)
+           if(int(extnd(88)).gt.0) agilowtest=wdollar(clean,d)
+        endif
+        if(agilowtest.le.agilow) then
          if(law.eq.2006)phase = filing(mst,16000.,24000.,24000.,12000.)         
          if(law.ge.2007)phase = filing(mst,20000.,30000.,30000.,15000.)         
          perc  = filing(mst,.15,.1,.1,.2)                                       
          exemp = exemp +                                                        
-     &   c(68)*max(0.0d0,2500. - perc*max(0.0d0,c(2)-phase))          
+     &   c(68)*max(0.0d0,2500. - perc*max(0.0d0,clean-phase))
         endif                                                                   
       endif
 c A dependent keeps only the 1987+ PIT-ADJ exemption (7-2-5.2 C).
@@ -558,7 +578,8 @@ c Medical Care Expenses - New in 2000
         else                                                                    
           medexp=d(47)+d(48)+d(49)-c(20)                          
         endif                       
-        fagi=c(2)                                            
+        fagi=clean
+        if(law.eq.2006) fagi=agilowtest
         if(medexp.gt.0) then
            if(mst.eq.4.or.mst.eq.7) then                                        
               if(fagi.lt.20000) med=.25*medexp                                   
@@ -688,7 +709,9 @@ c Credits
 c  all working family credit is refundable                                                   
       credit=0.                                                                 
 c Low Income Comprehensive Tax Rebate                                           
-      ncred=int(min(d(7)+d(8)+2*d(9),6.0d0))                   
+      band=modagi
+      if(int(extnd(88)).gt.0.and..not.older) band=total
+      ncred=int(min(d(7)+d(8)+2*d(9),6.0d0))
       ycred=0.                                                                  
       if(ncred.gt.0) then                                                       
        if(law.le.1980) then                                                     
@@ -697,21 +720,21 @@ c before 1980
           l77(1,i)=low77(0,i)                                                   
           l77(2,i)=low77(ncred,i)                                               
 15      continue                                                                
-        ycred = tablki(l77,19,modagi,d)                                      
+        ycred = tablki(l77,19,band,d)
 c 1981 - 1993                                                                   
        else if(law.ge.1981.and.law.le.1993) then                                
         do 25 i=1,21                                                            
           l81(1,i) = low81(0,i)                                                 
           l81(2,i) = low81(ncred,i)                                             
 25      continue                                                                
-        ycred = tablki(l81,21,modagi,d)                                      
+        ycred = tablki(l81,21,band,d)
 c 1994 -1997                                                                    
        else if(law.ge.1994.and.law.le.1997) then                                
         do 35 i=1,23                                                            
           l94(1,i) = low94(0,i)                                                 
           l94(2,i) = low94(ncred,i)                                             
 35      continue                                                                
-        ycred = tablki(l94,23,modagi,d)                                      
+        ycred = tablki(l94,23,band,d)
        else if(law.le.2020) then
         ycred=nmlictr(low98,law,ncred,sep,modagi,total,d)
        else
@@ -738,17 +761,12 @@ c NM cdcc: child day care credit only since 1981
       exp=0.
       chcr=0.
       if(law.ge.1981) then
-         if(total.le.chlim(law)+64d0*spacing(chlim(law))) then
-            iselig = 0
-            earnh = c(205)
-            if(mst.eq.2) then
-               earns = c(206)
-               if(earnh.gt.0.d0.and.earns.gt.0.d0) iselig = 1
-            else
-               if(earnh.gt.0.d0) iselig = 1
-            endif
+         top=chlim(law)
+c The older result, below, had two digits of 1997 the wrong way round.
+         if(older.and.law.eq.1997) top=20137d0
+         if(total.le.top+64d0*spacing(top)) then
 c nlaw restores expenses omitted by option 49 before state tax.
-            if(iselig.eq.1.and.int(extnd(49)).ne.64) then
+            if(nmworks(d,c).and.int(extnd(49)).ne.64) then
                child = min(nmcare(d),4)
                avgexp = 0.d0
                if(child.gt.0) avgexp = d(64) / child
@@ -767,8 +785,13 @@ c  refundable property tax rebate for persons 65 or over Form RC-1
 c  with a Modified AGI of $16k or less                                          
       pcred=0.                
       if(d(9).gt.0d0.and.
+     &   d(105).eq.0d0.and.
      &   total.le.16000d0+64d0*spacing(16000d0)) then
-       pmax=tablki(proptb,17,modagi-.0015d0,d)                                       
+       base=modagi
+       if(int(extnd(88)).gt.0.and..not.older) base=total
+c An income that rounds to 16000 is still in the last band.
+       base=min(base,16000d0)
+       pmax=tablki(proptb,17,base-.0015d0,d)
 c PIT-RC, Section III uses tax billed on the principal residence.
        ptax=d51+.06*d(160)
        pcred=twn(ptax-pmax,0.0d0,250.d0/sep)                                    
@@ -807,15 +830,23 @@ c One-time payments are applied after federal itemization.
       end                                                                       
 
       double precision function eldsnm(table,fagi,d,c,law)
-c PIT-ADJ Table 1 includes the top of each single AGI band.
-c At a tie use the printed amount, ignoring the dividend marker.
+c NMSA 7-2-5.2 (1987 on) and PIT-ADJ Table 1 include the top of
+c each AGI band. At a top use the printed amount, ignoring the
+c dividend marker. Compare whole cents. With option 88 compare
+c whole dollars, which PIT-1 requires from 1997.
 c Between cutoffs retain TAXSIM's interpolation and option 88.
       implicit double precision (a-h,o-z)
+      common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
+     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       dimension table(2,9),d(255),c(255)
-      agi=cleanfagi(d,c)
-      tol=childtol(d,c,law,.false.,0d0)
+      logical dollar
+      dollar=int(extnd(88)).gt.0.and.law.ge.1997
+      agi=wcent(cleanfagi(d,c),d)
+      if(dollar) agi=wdollar(cleanfagi(d,c),d)
       do i=1,8
-         if(abs(agi-table(1,i)).le.tol) then
+         top=wcent(table(1,i),d)
+         if(dollar) top=wdollar(table(1,i),d)
+         if(agi.eq.top) then
             eldsnm=table(2,i)
             return
          endif
@@ -887,36 +918,123 @@ c Keep TAXSIM's continuous interpolation in default mode.
       implicit double precision(a-h,o-z)
       dimension d(255),c(255)
       double precision modagi
-      logical isexe,agevars,depvars,ispuf
+      logical isexe,agevars,depvars,ispuf,older
+      logical, save :: both0=.false.,older0=.false.
+      common/nmolder/older
+      common/mtrstep/fdiff,mtr
       common/comexe/isexe,agevars,depvars,ispuf
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
-c PIT-RC modified gross income, NMSA 7-2-2(L). Include alimony
+c PIT-RC modified gross income, NMSA 7-2-2(L): "undiminished by
+c losses". The Bureau of Revenue used the same words in February
+c 1976, so take it for every year. Include alimony
 c received, ignoring negative adjustments. The federal calculation
 c restores d(21) after applying option 49.
-      modagi=d(11)+d(91)+d(82)+max(0d0,d(17))
-     &+max(0d0,d(70))+max(0d0,d(68))+d(12)+d(14)
-     &+max(0d0,d(24))+d(23)+d(20)+d(72)+d(19)
+c Each kind of income counts at zero or more, each spouse's wages too.
+c nlaw restores the wages before the state calculation.
+      wages=max(0d0,d(85))+max(0d0,d(86))
+      other=max(0d0,d(70))+max(0d0,d(68))+max(0d0,d(24))
      &+max(0d0,d(211))+max(0d0,d(212))+max(0d0,d(213))
-     &+max(0d0,d(214))+max(0d0,d(215))+d(79)
-      if(int(extnd(49)).ne.21) modagi=modagi+max(0d0,d(21))
+     &+max(0d0,d(214))+max(0d0,d(215))
+      if(int(extnd(49)).ne.21) other=other+max(0d0,d(21))
+      modagi=max(0d0,wages)+other
+     &+sum(max(0d0,d([91,82,12,14,23,20,72,19])))
+c PIT-RC line 8: a loss counts as zero. It offsets no profit of
+c another business, no rent and no other income. Slot 17 holds
+c both spouses, 216 the spouse alone.
+      modagi=modagi+max(0d0,d(17)-d(216))+max(0d0,d(216))
+     &+max(0d0,d(79))
 c Sections 7-2-18 and 7-2-18.1 include the ceiling. Remove the
 c CSV dividend marker for these comparisons. Keep the existing
 c offsets for the interpolated rebate tables.
+c The form has whole dollars. Without option 88 compare cents.
+      older=.false.
+      call nmpick(d,c,statax,law,modagi)
+c Transfers may be benefits that count as income or that rule the care
+c credit out, or payments that don't. The input doesn't say. So with
+c transfers the change can raise tax but not lower it: the older
+c result stays if it is higher. A marginal pass follows the return.
+      if(fdiff.eq.0d0) both0=d(41).gt.0d0
+      if(.not.both0) return
+      taxnew=statax
+      older=.true.
+      modagi=d(11)+other+d(91)+d(82)+d(12)+d(14)+d(23)+d(20)
+     &+d(72)+d(19)+max(0d0,d(17))+d(79)
+      call nmpick(d,c,statax,law,modagi)
+c On equal tax the older result stays too, with its marginal rate.
+      if(fdiff.eq.0d0) older0=statax.ge.taxnew
+      if(older0) return
+      older=.false.
+      modagi=max(0d0,wages)+other
+     &+sum(max(0d0,d([91,82,12,14,23,20,72,19])))
+     &+max(0d0,d(17)-d(216))+max(0d0,d(216))+max(0d0,d(79))
+      call nmpick(d,c,statax,law,modagi)
+      end
+
+      subroutine nmpick(d,c,statax,law,modagi)
+c total is the income for the limits, without the dividend marker. The
+c older result compares it as it is, without rounding.
+      implicit double precision(a-h,o-z)
+      dimension d(255),c(255)
+      double precision modagi
+      logical isexe,agevars,depvars,ispuf,older
+      common/nmolder/older
+      common/comexe/isexe,agevars,depvars,ispuf
+      common /psubr/ dummy(13),extnd(0:100)
       total=modagi-merge(0d0,.001d0,ispuf)
+      if(.not.older) then
+         if(int(extnd(88)).gt.0) then
+            total=wdollar(total,d)
+         else
+            total=wcent(total,d)
+         endif
+      endif
       if(law.le.2021) then
          call nmtax77(d,c,statax,law,modagi,total)
       else
          call nmtax22(d,c,statax,law,modagi,total)
       endif
-      return
+      end
+
+      logical function nmworks(d,c)
+c NMSA 7-2-18.1(A)(5) and (B)(2): the filer, or both spouses on a
+c joint return, work for others or run a business. A loss counts.
+c Test each business before Schedule SE nets and floors profit. A
+c marginal step that brings a business to exactly zero leaves it a
+c business, so test the amount before the step as well.
+      implicit none
+      double precision d(255),c(255),fdiff,s,stflate
+      integer mtr
+      common/mtrstep/fdiff,mtr
+      logical older,spouse
+      common/nmolder/older
+      if(older) then
+         nmworks=c(205).gt.0d0
+         if(int(d(2)).eq.2) nmworks=nmworks.and.c(206).gt.0d0
+         return
+      endif
+      nmworks=d(85).gt.0d0.or.d(17).ne.d(216).or.
+     &   any(d(211:212).ne.0d0)
+      s=fdiff/stflate(d)
+      if(fdiff.ne.0d0) nmworks=nmworks
+     &   .or.(mtr.eq.17.and.abs(d(17)-s-d(216)).gt.1d-9)
+     &   .or.(mtr.eq.211.and.abs(d(211)-s).gt.1d-9)
+     &   .or.(mtr.eq.212.and.abs(d(212)-s).gt.1d-9)
+      if(int(d(2)).ne.2) return
+      spouse=d(86).gt.0d0.or.d(216).ne.0d0.or.any(d(214:215).ne.0d0)
+      if(fdiff.ne.0d0) spouse=spouse
+     &   .or.(mtr.eq.216.and.abs(d(216)-s).gt.1d-9)
+     &   .or.(mtr.eq.214.and.abs(d(214)-s).gt.1d-9)
+     &   .or.(mtr.eq.215.and.abs(d(215)-s).gt.1d-9)
+      nmworks=nmworks.and.spouse
       end
 
       subroutine nmtax22(d,c,statax,law,modagi,total)
 c Problem in 2022 for 10000 wages one dep, low income credit is off $40
       implicit double precision (A-H,O-Z)
       parameter (last=2025,las=1)                                       
-      logical in,in1825
+      logical in,in1825,nmworks,older
+      common/nmolder/older
       common/data51/d51
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
      &earncr,credit,rt,taxbc,rebate,solcrd,ctc,gcred,amt,fedtax,
@@ -1067,7 +1185,7 @@ c Low income comphrehensive tax rebate form RC-5
                                              
       data chlim/                                                               
      & 9*13936.0d0,   15808.0d0,  5*17680.0d0,  18200.0d0,                  
-     & 20137.d0,10*21424.d0,27248.0d0,16*30160.d0,las*30160.d0/                 
+     & 20317.d0,10*21424.d0,27248.0d0,16*30160.d0,las*30160.d0/                 
       rt=0.                                                                     
       mst = int(d(2))                                                        
       sep = 1                                                                   
@@ -1077,11 +1195,12 @@ c Low income comphrehensive tax rebate form RC-5
 c     AGI                                                                       
       agi = c(2)-d(22)                                                  
 c Social Security Benefits are not taxable in NM 1984-1989,2022+                      
-      if(mst.eq.1) then
-         if(fagi.lt.100000d0) agi=agi-c(79)
-      else
-         if(fagi.lt.150000d0/sep) agi=agi-c(79)
-      endif
+c HB 163 (2022) sec. 7: AGI "shall not exceed" the limit. bandtop
+c tests whole cents, or the PIT-1's whole dollars with option 88.
+      sslim=150000d0/sep
+      if(mst.eq.1) sslim=100000d0
+      clean=cleanfagi(d,c)
+      if(bandtop(clean,clean,sslim,1d0,d).lt.sslim) agi=agi-c(79)
 
 c Net Capital gains deduction                                                   
 c 7-2-34: net capital gain as in IRC 1222(11), LTCG over net STCL;
@@ -1134,9 +1253,9 @@ c Exemption for Persons 65 or older or blind (Form ADJ-5)
 c 2024 PIT-ADJ line 13 and Table 1 count each qualifying filer.
 c https://www.tax.newmexico.gov/forms-publications/
          nold=int(min(d(10)+d(9),max(1d0,d(7))))
-         if(mstat.eq.2)elded=tablki(eldp87,9,fagi,d)*nold                      
+         if(mstat.eq.2)elded=eldsnm(eldp87,fagi,d,c,law)*nold
          if(mstat.eq.1)elded=eldsnm(elds87,fagi,d,c,law)*nold
-         if(mstat.eq.3)elded=tablki(eldm87,9,fagi,d)*nold                      
+         if(mstat.eq.3)elded=eldsnm(eldm87,fagi,d,c,law)*nold
       endif                                                                     
       exemp=elded
 c since 2006 low- and middle-income tax exemption (additional)                  
@@ -1220,15 +1339,7 @@ c cdcc: child day care credit
       exp=0.
       chcr=0.
       if(total.le.chlim(law)+64d0*spacing(chlim(law))) then
-         iselig = 0
-         earnh = c(205)
-         if(mst.eq.2) then
-            earns = c(206)
-            if(earnh.gt.0.d0.and.earns.gt.0.d0) iselig = 1
-         else
-            if(earnh.gt.0.d0) iselig = 1
-         endif
-         if(iselig.eq.1.and.int(extnd(49)).ne.64) then
+         if(nmworks(d,c).and.int(extnd(49)).ne.64) then
             child = min(nmcare(d),4)
             avgexp = 0.d0
 c            if(child.gt.0) avgexp = d(64) / child
@@ -1245,8 +1356,13 @@ c  refundable property tax rebate for persons 65 or over Form RC-1
 c  with a Modified AGI of $16k or less                                          
       pcred=0.                
       if(d(9).gt.0d0.and.
+     &   d(105).eq.0d0.and.
      &   total.le.16000d0+64d0*spacing(16000d0)) then
-         pmax=tablki(proptb,17,modagi-.0015d0,d)                                       
+         base=modagi
+       if(int(extnd(88)).gt.0.and..not.older) base=total
+c An income that rounds to 16000 is still in the last band.
+         base=min(base,16000d0)
+       pmax=tablki(proptb,17,base-.0015d0,d)
 c PIT-RC, Section III uses tax billed on the principal residence.
          ptax=d51+.06*d(160)
          pcred=twn(ptax-pmax,0.0d0,250.d0/sep)                                    
@@ -1268,7 +1384,11 @@ c NMSA 7-2-18.34(A) excludes dependent filers.
 c The child credit uses IRC 152(c) qualifying children.
          nkid=int(d(225))
          if(int(extnd(49)).eq.225) nkid=0
-         ctc=aint(tablki(ctca,7,c(2)-.1,d)*aif23(law))*nkid
+c PIT-8453 requires whole dollars on PIT-1 for the band test.
+         ctcagi=c(2)-.1
+         if((law.eq.2024.or.law.eq.2025).and.int(extnd(88)).gt.0)
+     &      ctcagi=bandtop(clean,clean,ctca(1,6),1d0,d)
+         ctc=aint(tablki(ctca,7,ctcagi,d)*aif23(law))*nkid
 c NMSA 7-2-18.34(G) halves the joint amount after rounding.
          if(d(3).eq.2d0) ctc=ctc/2d0
       else

@@ -426,7 +426,7 @@ c cents because a sum of cents can land just over it.
 c IT-213 Worksheet C lines 4a and 7 (Worksheet B from 2023).
       implicit none
       integer nfed,i49
-      double precision d(255),c(255),earned,payroll,v(255),seded
+      double precision d(255),c(255),earned,payroll,v(255),seded,tax
       double precision dummy(13),extnd(0:100)
       common /psubr/ dummy,extnd
 c Schedule 8812 uses wages and net self-employment. Exclude
@@ -441,7 +441,11 @@ c c(37) includes. Restore option 49's federal omission.
 c Line 7 uses IT-213 line 4 and Schedule 8812 (2018 line 13,
 c 2021 line 25). sstax saves employee tax plus half SE tax.
       payroll=0d0
-      if(nfed.ge.3) payroll=max(0d0,c(253)-c(59))
+      tax=c(253)
+c For 2011 and 2012 option 88 puts Schedule SE line 13 in c(253).
+      if(int(extnd(88)).eq.1.and.(int(d(103)).eq.2011.or.
+     &   int(d(103)).eq.2012)) tax=tax+.5d0*c(175)-c(214)
+      if(nfed.ge.3) payroll=max(0d0,tax-c(59))
       end
 
       subroutine nyctc18(d,c,law,ctc)
@@ -474,9 +478,6 @@ c Mark skipped worksheet lines on every call for option 30 diagnostics.
       else
           numkid=numlt(17,d)
       endif
-c IT-213 (2021) counts age 17 on federal line 4 only. Keep
-c New York line 5 at ages 4-16 in the option 30 calculation.
-      if(law.eq.2021) numfed=nfedctc(d)
 c Worksheet A line 1: IT-213 line 4 (all federal qualifying children) x $1,000
       a1=numfed*1000
 c IT-213 uses whole-dollar AGI; c(2) can carry a fraction of a cent
@@ -493,8 +494,11 @@ c IT-213 Worksheet A line 4: increase the excess to the next multiple of $1,000
       a5=.05*a4
       a6=max(0d0,a1-a5)
       a7=c(52)+c(70)
-      a8=0 ! error if fagi.ne.agi and chcr>0
-      a9=a7-a8
+c Foreign tax, elderly, education and care credits (Schedule 3). The
+c 2021 federal care credit is refundable and not on these lines.
+      a8=d(34)+c(54)+c(56)
+      if(int(d(101)).ne.2021) a8=a8+c(53)
+      a9=max(0d0,a7-a8)
       a10=min(a6,a9)                         ! limitation to fiitax
       f6=a10
       if(.true.) then 
@@ -506,14 +510,7 @@ c IT-213 Worksheet A line 4: increase the excess to the next multiple of $1,000
              goto 99    
          endif
          wc3=wc1-wc2
-         if(law.ge.2018) then
-            call ny213c(d,c,numfed,wc4,wc7)
-         else
-c Retain the pre-2018 option 30 comparison.
-            wc4=c(37)
-            wc7=0d0
-            if(numkid.ge.3) wc7=c(175)-c(59)
-         endif
+         call ny213c(d,c,numfed,wc4,wc7)
          wc5=wc4-3000
          wc6=.15*max(0d0,wc5)
          wc8=max(wc6,wc7)
@@ -537,6 +534,9 @@ c Retain the pre-2018 option 30 comparison.
 c IT-213: if line 3 is No (FAGI above the limit), skip lines 14 and 15
       if(a2.gt.a3) f15=0
       f16=max(f13,f15)
+c IT-213: the child is claimed as a dependent on the federal return.
+      if(d(105).gt.0d0.and.int(d(101)).ge.2005.and.
+     &   int(extnd(49)).ne.105) f16=0
       ctc=f16
       if(int(extnd(30)).eq.1331)  write(*,nyctcnml)
       return
@@ -766,6 +766,8 @@ c Household Credit
       logical oldt,olds,in,exact,usetab
       double precision nytable,rdol,hhcredny
       rdol(v)=anint(anint(100d0*v)/100d0)
+c Whole dollars straight from the amount, not by way of cents.
+      rone(v)=sign(anint(rndup(abs(v))),v)
 
 c nlaw restores the input that option 49 omitted federally.
       fed(i)=merge(0d0,q(i),i.eq.int(extnd(49)))
@@ -1000,7 +1002,10 @@ c Personal Exemptions for dependents only
 
 c Taxable Income
       deduc=max(stded,xitded)
-      taxinc=max(0d0,agi-deduc-exemp)
+c The dependent worksheet above already excluded the marker.
+      base=agi
+      if(d(105).le.0d0) base=agi-agimill(int(d(101)))/stflate(d)
+      taxinc=max(0d0,base-deduc-exemp)
 c Tax Before Credits with Worksheets 1-16.
 c Married filing separately uses the single rate schedule and tax
 c computation worksheets 7-11 (IT-201-I 2022-2025, "Single and
@@ -1011,6 +1016,7 @@ c married filing separately - filing status 1 and 3").
       if(int(extnd(88)).eq.1) then
          if(d(105).gt.0) then
             ragi=stateagi
+            rcare=stateagi
             rtaxi=max(0d0,ragi-deduc-anint(exemp))
             usetab=ragi.le.107650d0.and.rtaxi.lt.65000d0
          else
@@ -1030,6 +1036,12 @@ c joint column.
             rpen=0d0
          endif
          ragi=rc2-rpen-rdol(refund)
+c The same lines for the child care credit, each rounded once.
+         rcare=rone(d(11))+rone(d(14))+rone(c(4))+rone(schc)+
+     &       rone(c(6))+rone(p20)+rone(p72)+rone(c(8))+rone(c(78))+
+     &       rone(c(79))+rone(frest)-rone(c(17))+rone(c(235))
+         if(penex.gt.0d0)
+     &      rcare=rcare-rone(penex-c(79))-rone(c(79))
          rc2x=max(0d0,rc2)
          rgifts=nygift(c(23),rc2x,law)
          call nysalt(d,c,rbase,rtax)
@@ -1145,6 +1157,14 @@ c IT-216 line 13: decimal from the NYS child and dependent care
 c credit limitation table (the table includes the 606(c)(1-b)
 c factors, so no further multiplier is applied)
       percen=pnycdc(agi)
+c The table jumps at multiples of $5,000, which end their bands.
+c With option 88 use whole-dollar income, as on the form.
+      agix=wcent(agi-agimill(int(d(101))),d)
+      if(int(extnd(88)).eq.1) then
+         agix=rcare
+         percen=pnycdc(agix)
+      endif
+      if(mod(agix,5000d0).eq.0d0) percen=pnycdc(agix-1d-6)
       num=numlt(13,d)
       if(num.eq.0) then 
          chcrlim=0
@@ -1163,6 +1183,9 @@ c IT-216 lines 6-8 allow more than the federal two-person cap.
       expense=min(chcrlim,c(254))
       chcr = c(73)*expense*percen
       if(mst.eq.6) chcr=0
+c IT-216 follows eligibility for the federal credit.
+      if(d(105).gt.0d0.and.int(d(101)).ge.2005.and.
+     &   int(extnd(49)).ne.105) chcr=0
 
 c Empire State Child Tax Credit
       if(law.le.2024) then 
@@ -1293,6 +1316,9 @@ c IT-213 lines 9-16: share attributable to NY qualifying children
             x100=100d0*nny
             if(fagi.gt.thresh) x100=0d0
             ctc=max(x33,x100)
+c IT-213: the child is claimed as a dependent on the federal return.
+            if(d(105).gt.0d0.and.int(d(101)).ge.2005.and.
+     &         int(extnd(49)).ne.105) ctc=0d0
          endif
       endif
 c      if(int(extnd(30)).eq.133) write(*,nyctca)

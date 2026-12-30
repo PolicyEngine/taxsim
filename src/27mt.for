@@ -320,12 +320,8 @@ c Schedule SE line 13 replaces half the tax in 2011 and 2012.
          hyadj=.5d0*cin(175)
          if(iyr.eq.2011.or.iyr.eq.2012) hyadj=cin(214)
       endif
-c Schedule W needs both earnings. Line 10b needs a cash gift.
-      if(iyr.ge.1982.and.iyr.le.1986) then
-         if(keephy) hyadj=c(32)
-         if(iomit.eq.11.or.iomit.eq.85.or.iomit.eq.86)
-     &      hyadj=hyadj-c(32)
-      endif
+c Schedule W already uses the earnings left after option 49.
+      if(keephy.and.iyr.ge.1982.and.iyr.le.1986) hyadj=c(32)
       if(iyr.eq.2020.and.iomit.ne.58) hyadj=hyadj+c(235)
 c Leave out TAXSIM's $.001 dividend. The marginal pass keeps
 c the base run's rounding adjustment for the credit amount.
@@ -1226,11 +1222,7 @@ c counts too. Still take off the known Schedule SE deduction.
          if(iyr.ge.1990) hyadj=.5d0*c(175)
          if(iyr.eq.2011.or.iyr.eq.2012) hyadj=c(214)
       endif
-c Option 79 can pair this schedule with an earlier federal year.
-      if(iyr.ge.1982.and.iyr.le.1986) then
-         if(i49.eq.11.or.i49.eq.85.or.i49.eq.86)
-     &      hyadj=hyadj-c(32)
-      endif
+c As before 2024, keep Schedule W even if wages were omitted.
       if(iyr.eq.2020.and.i49.ne.58) hyadj=hyadj+c(235)
       hy=hhmont(d,law)-hyadj
       rent=d(160)

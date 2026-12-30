@@ -1,1 +1,1 @@
-California from 2021: option 57 now reduces the child and dependent care credit for families with eligible expenses, raising state tax when they previously received too much credit.
+California from 2021: option 57, which takes away the federal child care credit or a part of it, now lowers the state's child care credit too, as it did through 2020. State tax rises for families with care costs who use the option.

@@ -1,0 +1,13 @@
+taxsimid,year,state,mstat,page,sage,pwages,swages,scorp,otherprop,pensions,stcg,ltcg,mtr,idtl,opt1,opt1v
+# S corporation income beside a loss, federal 1982-86. 1: 9385 + 615 = 10000 isn't over the couple's limit of 10000: no tax.
+1,1982,4,2,60,40,9385,0,615,-100,6000,0,0,85,2,79,13
+2,1982,4,2,60,40,9385,0,615,-1,6000,0,0,85,2,79,13
+# 3: 10% of 8000 is 800. 4: no tax and no rate.
+3,1986,4,1,60,0,2000,0,6000,-500,6000,0,0,85,2,79,7
+4,1986,4,2,60,40,3000,2000,2500,-100,6000,0,0,85,2,79,7
+# 5: a loss of the S corporation: gross income is 6000, over 5550: (5500 - 600) = 4900; 30 + 2.5% x 1900 - 20 = 57.50.
+5,1986,4,1,60,0,6000,0,-500,0,6000,0,0,85,2,79,7
+6,1983,4,1,40,0,6344,0,-890,0,6000,0,0,85,2,79,10
+# 7-8: a short-term loss of 100 beside a long-term gain adds 100 to income before losses, not the untaxed part of the gain.
+7,1986,4,1,40,0,2000,0,0,0,0,0,8000,85,2,79,2
+8,1986,4,1,40,0,2000,0,0,0,0,-100,8000,85,2,79,2

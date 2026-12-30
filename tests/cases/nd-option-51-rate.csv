@@ -1,0 +1,12 @@
+taxsimid,year,state,mstat,page,sage,pwages,mortgage,charcash,idtl,mtr,opt1,opt1v
+# Joint standard tax = .15*(10900-3900-5000) = 300.
+# ND = .0267*(2000-300-300) = 37.38. Interest + 1 + 37.38
+# reaches 5000 at 4961.62. The dividend marker tips the tie.
+# At 4961.61 the next cent itemizes. Hold the election fixed:
+# F' = -.15*(1+S'), S' = .0267*(-1-F'), or -14.66%, -2.28%.
+# The fixed 50-cent gift credit contributes nothing to either slope.
+1,1988,35,2,40,40,10900,4961.61,1,2,56,51,3
+2,1988,35,2,40,40,10900,4961.62,1,2,56,51,3
+3,1988,35,2,40,40,10900,4960.62,1,2,56,51,3
+4,1988,35,2,40,40,10900,4961.63,1,2,56,51,3
+5,1988,35,2,40,40,10900,4962.62,1,2,56,51,3

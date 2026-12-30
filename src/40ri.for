@@ -822,11 +822,16 @@ c for Schedule SE even when household income ignores losses.
             hc=c
             oldoas=foasdi
             oldmed=femtx
+c Apply the SE threshold and wage base in federal-year dollars.
+            flate=stflate(d)
+            pay(85:86)=pay(85:86)*flate
+            pay(211:215)=pay(211:215)*flate
             call sstax(pay,hc,int(d(101)))
             foasdi=oldoas
             femtx=oldmed
             hse=.5d0*hc(175)
             if(in(int(d(101)),2011,2012)) hse=hc(214)
+            hse=hse/flate
          endif
       endif
       rihouse=max(0d0,gross+max(0d0,hd(21))-hse)

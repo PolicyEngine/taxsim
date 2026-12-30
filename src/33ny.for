@@ -480,7 +480,10 @@ c Mark skipped worksheet lines on every call for option 30 diagnostics.
 c Worksheet A line 1: IT-213 line 4 (all federal qualifying children) x $1,000
       a1=numfed*1000
 c IT-213 uses whole-dollar AGI; c(2) can carry a fraction of a cent
-      a2=anint(c(2))
+      a2=wdollar(cleanfagi(d,c),d)
+c Use IT-201 line 19 before state subtractions, as on IT-215.
+      if(int(extnd(88)).eq.1)
+     &   call ny215(d,c,extnd,unused,a2,law,tabagi,.false.)
 c IT-213 Worksheet A uses $75,000 for single filers and $55,000
 c for married taxpayers filing separately.
       a3=a3a(int(d(2)))

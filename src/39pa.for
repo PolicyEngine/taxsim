@@ -43,7 +43,7 @@ c Use statax's private copy. Line 4 needs both the total and
 c its split. Schedule SP removes the CSV dividend marker below.
       i=int(extnd(49))
       if(i.eq.17) d(216)=0d0
-      if(i.eq.216) d(17)=d(17)-d(216)
+c Omitting the spouse's share leaves the total with the filer.
       if(any(i.eq.[11,12,14,17,20,72,211,212,214,215,216])) d(i)=0d0
       if(i.eq.12.and..not.ispuf) d(12)=.001d0/stflate(d)
        d17 = d(17)+d(211)+d(214)+d(212)+d(215)                   

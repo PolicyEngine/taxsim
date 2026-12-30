@@ -159,11 +159,12 @@ c in whole dollars.
       enddo
 c Take the roundoff out of the difference: half a dollar rounds up.
 c Only an amount that is a cent apart from roundoff is one.
-      p1=d(17)-d(216)
+c Round each spouse's lines using the split left by option 49.
+      p1=d(17)-e(216)
       cent=anint(1d2*p1)/1d2
-      if(abs(p1-cent).le.16d0*epsilon(1d0)*(abs(d(17))+abs(d(216))))
+      if(abs(p1-cent).le.16d0*epsilon(1d0)*(abs(d(17))+abs(e(216))))
      &   p1=cent
-      p2=d(216)
+      p2=e(216)
 c Form 461 line 16 adds back the excess of rounded business
 c losses over the federal limit. c(239) is the unrounded net
 c before the addback in c(226). Either net can cross the cap.
@@ -189,13 +190,13 @@ c reduces the addback or leaves it unchanged.
       if(extnd(87).le.0d0) then
          if(i.eq.17) p1=0d0
          if(i.eq.17) p2=0d0
-         se=seline(ifed,c(209),d(85),p1,e(211),e(212))
-     &     +seline(ifed,c(210),d(86),p2,e(214),e(215))
+         se=seline(ifed,c(209),e(85),p1,e(211),e(212))
+     &     +seline(ifed,c(210),e(86),p2,e(214),e(215))
          ctlines=ctlines-se
 c Identify a changed deduction for the first Table A step only.
          if(ifed.ne.law) adjust=adjust-se
-     &      +seline(law,c(209),d(85),p1,e(211),e(212))
-     &      +seline(law,c(210),d(86),p2,e(214),e(215))
+     &      +seline(law,c(209),e(85),p1,e(211),e(212))
+     &      +seline(law,c(210),e(86),p2,e(214),e(215))
       endif
 c Taxable benefits are a line of the federal return as well. Its
 c worksheet starts from the rounded lines and rounds each of its own.

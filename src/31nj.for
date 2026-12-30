@@ -135,8 +135,8 @@ c and reflects option 49. Compare investment income in cents.
       end
 
 c Work on statax's private copy or the rebate's qualifying return.
-c Keep the dividend marker that the caller will subtract. Remove
-c both shares of an omitted total, or just the spouse's profit.
+c Keep the dividend marker that the caller will subtract.
+c Omitting a share changes younger's split but keeps the total.
       subroutine njomit(d,fdiv)
       implicit double precision(a-h,o-z)
       dimension d(255)
@@ -145,8 +145,8 @@ c both shares of an omitted total, or just the spouse's profit.
       if(i.eq.11) d(85:86)=0d0
       if(i.eq.12) d(12)=fdiv
       if(i.eq.17) d(216)=0d0
-      if(i.eq.216) d(17)=d(17)-d(216)
-      if(any(i.eq.[11,14,17,20,72,211,212,214,215,216])) d(i)=0d0
+      if(any(i.eq.[11,14,17,20,72,85,86,211,212,214,215,216]))
+     &   d(i)=0d0
       end
 
       subroutine njtax21(d,c,statax,law,fdiv)

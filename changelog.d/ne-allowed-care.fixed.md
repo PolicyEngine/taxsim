@@ -1,1 +1,1 @@
-Nebraska in 2024 and 2025 overstated the nonrefundable care credit for families above $29,000 when federal tax limited their credit. Using the allowed amount can raise state tax.
+Nebraska 2024 and 2025, families with federal income above $29,000: the state's child care credit is a quarter of the federal credit that they could use, not of the credit before the limit to the federal tax. Where the two differed the credit was too high, by up to about $270; most of these families owe so little Nebraska tax that their tax rises by a few dollars or not at all.

@@ -1,13 +1,14 @@
-      subroutine nefedcap(d,c,law,agiadd,agidec,statax)
+      subroutine nefedcap(d,c,law,agidec,statax)
 c LB240 secs. 2, 7 (1993). Form 1040N Federal Tax Liability
 c Worksheet. Apply after nonrefundable credits, before refunds.
       implicit double precision(a-h,o-z)
       dimension d(255),c(255)
-      adj=agiadd
+      adj=0d0
       tol=0d0
 c Line 27 instructions first use net adjustments in 2012.
       if(law.ge.2012) then
-         adj=agiadd-agidec
+c A negative refund step can still raise net adjustments.
+         adj=-agidec
          ssdec=agidec-d(22)
          if(ssdec.gt.0d0.and.c(79).gt.0d0) then
 c Remove only the marker's effect on taxable Social Security
@@ -15,7 +16,7 @@ c from the share deducted, including partial exemptions.
             offset=c(2)-cleanfagi(d,c)
             if(offset.gt.0d0)
      &         adj=adj+(offset-.001d0)*(ssdec/c(79))
-            tol=childtol(d,c,law,.false.,agiadd+agidec)
+            tol=childtol(d,c,law,.false.,agidec)
          endif
       endif
       if(adj.ge.5000d0-tol) return
@@ -123,9 +124,7 @@ c Option 79 can select a federal year that clears c(3) on Schedule A.
      &   merge(c(177),c(3),c(26).gt.0d0))
       deduc=stded
       if(int(c(26)).eq.1) deduc=max(xitded,stded)
-c Keep Schedule I additions out of the federal AGI care tests.
-      agiadd=max(0d0,extnd(36))
-      taxinc=max(0d0,agi+agiadd-deduc-ssbded)
+      taxinc=max(0d0,agi-deduc-ssbded)
       if(mst.eq.1.or.sep.eq.2) then
 c Social Security cancels in line 14. Only the dividend marker
 c itself can remain, in the same dollars as the federal inputs.
@@ -142,7 +141,7 @@ c itself can remain, in the same dollars as the federal inputs.
 c Each band includes its upper endpoint. Accumulate unrounded
 c tax for a continuous schedule unless option 88 selects the
 c printed bases, which round to cents at each bracket.
-         tol=childtol(d,c,law,.false.,agiadd+deduc)
+         tol=childtol(d,c,law,.false.,deduc)
          taxbc=0d0
          n=1
          do i=2,4
@@ -188,7 +187,7 @@ c A projected limit rounds to whole dollars too.
          refund=careagi.le.wcent(29000d0,d)
       endif
       if(.not.refund) then
-         chcrno=.25*c(197)
+         chcrno=.25*c(197)*max(0d0,1d0-extnd(57))
       else
          chcrno=0
       endif
@@ -239,9 +238,8 @@ c 2006 a Nebraska Earned Income Credit - refundable
       earncr = .1d0*c(59)                                                               
       credref=chcrref+earncr
       chcr=chcrref+chcrno
-      agi=agi+agiadd
       statax2=statax1
-      call nefedcap(d,c,law,agiadd,d(22)+ssbded,statax2)
+      call nefedcap(d,c,law,d(22)+ssbded,statax2)
       statax=statax2 - credref
       credit=credref+credno
       if(int(extnd(30)).eq.128) write(*,ne28)

@@ -1,0 +1,8 @@
+taxsimid,year,state,mstat,page,pwages,proptax,charcash,opt1,opt1v,opt2,opt2v,idtl
+# 2017 Schedule A cuts .03 x (661500 - 261500) = 12000 of
+# 60000. Option 49 omits state tax. Schedule S keeps 8000 of
+# gifts and 40000 x .70 or .65, giving 36000 or 34000.
+# Kansas tax is 450 + .049 x (661500 - 36000 - 2250 - 15000)
+# or 405 + .048 x (661500 - 34000 - 2250 - 15000).
+1,2017,17,1,40,661500,50000,10000,79,-4,49,50,2
+2,2017,17,1,40,661500,50000,10000,79,-3,49,50,2

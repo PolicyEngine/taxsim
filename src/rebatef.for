@@ -44,6 +44,49 @@ c calculation resets /newshr/ and /calc/ before using them again.
       asmain=.false.
       owncap=0d0
       id=int(abs(d(6)))
+      if(id.eq.33.and.law.eq.2024) then
+c Tax Law 606(c-1)(5). Fix the 2023 IT-213 payment before
+c either 2024 deduction trial. Use this return's income.
+         if(int(extnd(27)).ne.0.or.d(105).gt.0d0) return
+         i51=int(extnd(51))
+         if(i51.eq.4) return
+         q=d
+         nchild=numlt(17,d)
+c A positive age under one marks a newborn. Zero is unknown.
+c With counts alone keep the estimate from numlt.
+         if(agevars) then
+            do i=243,252
+               if(d(i).gt.0d0.and.d(i).lt.1d0) then
+                  q(8)=max(0d0,q(8)-1d0)
+                  q(i)=0d0
+               elseif(d(i).ge.1d0) then
+                  q(i)=max(.5d0,d(i)-1d0)
+               endif
+            enddo
+            nchild=ndeplt(17,q)
+            q(208)=nchild
+            q(207)=ndeplt(13,q)
+            q(210)=ndeplt(6,q)
+            q(203)=ndeplt(19,q)
+            q(209)=count(q(243:252).ge.19d0)
+            q(225)=q(203)
+         endif
+         if(nchild.eq.0) return
+         q(101)=2023d0
+         q(103)=2023d0
+         q(50)=0d0
+         if(i51.eq.1) q(4)=-2d0
+         if(i51.eq.2) q(4)=-1d0
+         saved=extnd
+         extnd(21)=0d0
+         extnd(79)=0d0
+         if(int(extnd(49)).eq.4.and.i51.ne.3) extnd(49)=0d0
+         call nlaw(q,2023)
+         call nyctc18(q,f,2023,ctc,nchild)
+         call nychildpay(q,f,2023,ctc,paid)
+         extnd=saved
+         return
+      endif
       if(id.eq.24) then
 c 2023 Minn. Laws ch. 64, art. 1, sec. 49. Option 79 selects
 c the state year, but ages belong to the input year.

@@ -1,0 +1,1 @@
+Kansas: When option 79 pairs different years, the 1991–2009 and 2013–2014 deductions now use the federal limit on state tax. In 2013 and 2014, counting only gifts left after the limit can lower the deduction and raise tax.

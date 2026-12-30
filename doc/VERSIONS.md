@@ -4,8 +4,13 @@ TAXSIM's versions follow [semantic versioning](https://github.com/semver/semver/
 on two files: the file of returns people send, now a CSV, and the results file
 they get back ([#257](https://github.com/PolicyEngine/taxsim/issues/257)).
 
-We count from Daniel Feenberg's program of June 9, 2009 as 1.0.0. By the rules
-below, the version of December 3, 2026 is 74.0.1, and
+Version 1.0.0 is Daniel Feenberg's program of June 9, 2009, the first of the
+[complete programs NBER archived on its ftp server](https://taxsim.nber.org/old/).
+Older source survives as separate files, and we don't know for certain which
+ones ran together. If we build a program from them, its number will start with
+0, so the numbers from 1.0.0 on stay the same whatever older files turn up.
+
+By the rules below, the version of December 3, 2026 is 74.0.1, and
 [Version numbers of past TAXSIM programs](PAST-VERSIONS.md) lists every version
 in between. Main's source comes from another program of December 3 that takes
 the same inputs and options and gives the same results columns, so its versions

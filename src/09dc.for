@@ -443,11 +443,11 @@ c  Taxable Income
          cc=c
          ownh=0d0
          ownw=0d0
-         if(law.eq.2004.or.law.eq.2007) then
-c D-40 Schedule S, Calculation J. Other years keep the older split.
+         if(law.ge.1982.and.law.le.2020) then
+c D-40 Schedule S, Calculation J.
 c Line d: agi already leaves out taxable benefits, so splitagi must
 c not add them to the older spouse's column.
-            cc(79)=0d0
+            if(law.ge.1984) cc(79)=0d0
 c Federal AGI had no self-employment tax deduction before 1990.
             if(int(d(101)).lt.1990) cc(209:210)=0d0
 c nlaw restored option 49's input. agi doesn't have it.
@@ -469,6 +469,8 @@ c Prorate by receipts. Without sui, splitagi halves the total.
                v(180)=min(v(180),c(78))
             endif
             v(82)=c(78)
+         endif
+         if(law.eq.2004.or.law.eq.2007) then
 c Line g: each spouse's own exemptions, with the one for age 65.
 c The form doesn't say whose the dependents' are. They stay with
 c the deduction, which line f lets the couple share as they like.
@@ -492,9 +494,7 @@ c Schedule S, Calculation J. Neither column includes benefits.
                agiw=agiw+addw
             endif
          else
-            if(law.le.2020.and.law.ne.2004.and.law.ne.2007)
-     &         call uiowned(d,c,v)
-            call splitagi(agi+v(82)-c(78),0d0,0d0,v,cc,agih,agiw)
+            call splitagi(agi,0d0,0d0,v,cc,agih,agiw)
          endif
 c         agih=agih-xa(35)
 c         agiw=agiw-xa(36)

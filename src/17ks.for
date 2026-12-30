@@ -231,6 +231,14 @@ c State income tax comes out only if the federal deduction holds
 c it: not after option 49 omits it, nor beside the sales tax.
       sttax=d(50)
       if(i49.eq.50.or.c(208).gt.0d0) sttax=0d0
+c Option 79: give property taxes first use of federal Schedule A
+c line 5e, as in the state refund worksheet. nlaw restored d.
+      if(iyr.ge.2018.and.law.le.2014.and.sttax.gt.0d0) then
+         proptax=0d0
+         if(i49.ne.51) proptax=proptax+d(51)
+         if(i49.ne.54) proptax=proptax+d(54)
+         sttax=min(sttax,max(0d0,c(215)-proptax))
+      endif
       if(c(26).gt.0.and.law.le.2020) then                                  
         if(law.le.1987) then                                                    
           edm=max(0.0d0,d(49)+d(48)+d(47)-50.)                         

@@ -21,6 +21,7 @@ c calculation resets /newshr/ and /calc/ before using them again.
       subroutine priorrebate(d,law,paid)
       implicit double precision(a-h,o-z)
       dimension d(255),q(255),saved(0:100)
+      common/xcom/x(55)
       common/newshr/f(255)
       common/calc/s(25)
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
@@ -60,7 +61,9 @@ c With counts alone keep the estimate from numlt.
                   q(8)=max(0d0,q(8)-1d0)
                   q(i)=0d0
                elseif(d(i).ge.1d0) then
-                  q(i)=max(.5d0,d(i)-1d0)
+c /xcom/ already excludes children as old as both filers.
+c Subtracting a year from both sides preserves that test.
+                  q(i)=max(.5d0,x(i-200)-1d0)
                endif
             enddo
             nchild=ndeplt(17,q)

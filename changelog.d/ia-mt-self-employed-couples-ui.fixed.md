@@ -1,0 +1,1 @@
+For self-employed couples whose unemployment pay names neither spouse, keep splitting the pay equally without deducting half the self-employment tax before federal year 1990. Iowa also added the deduction back through 1986, overstating tax. Montana could understate tax in 1985–89.

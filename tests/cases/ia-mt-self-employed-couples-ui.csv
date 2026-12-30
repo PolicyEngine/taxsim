@@ -1,0 +1,14 @@
+taxsimid,year,state,mstat,page,sage,pwages,swages,psemp,ssemp,ui,mtr
+# Iowa. Add 3573.50 UI and subtract 1209 two-earner deduction each.
+# Divide 19044.08 in the ratio 46734.50 to 26544.50. Less 1200 each
+# leaves 33388.9255 and 18445.9945. Indexed brackets give
+# 2465.6418 + 1035.7896 - 40 = 3461.4314.
+1,1986,16,2,40,40,6064,0,38306,24180,7147,82
+# Add 500 and subtract 450 each. Divide 4960.60 as 9050 to 24050.
+# Less 1200 each leaves 6493.7030 and 19245.6970.
+# 201.9252 + 1099.7658 - 40 = 1261.6909 before rounding the parts.
+2,1985,16,2,40,40,0,0,9000,24000,1000,82
+# Montana excludes UI. Subtract 1140 and half of 9218.30 from
+# 42825 and 6568. Tax on 37075.85 and 818.85 with 10% surtax
+# is 3055.8935 + 18.0147 = 3073.9082.
+3,1988,27,2,40,40,7388,6568,35437,0,6242,82

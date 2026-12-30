@@ -545,7 +545,9 @@ c tax estimate as in yearitems. Restore the caller's worksheets.
       q(9)=max(0d0,senior-newer)
       q(8)=nchild
       q(208)=nyoung
-      if(agevars) then
+c Counts use the next wider band. They cannot identify later
+c births or split a band at the earlier year's age cutoff.
+      if(agevars.or.depvars) then
          q(207)=ndeplt(13+lag,d)-newborn
          q(225)=ndeplt(19+lag,d)-newborn
          q(203)=q(225)

@@ -83,12 +83,14 @@ release=${TAXSIM_RELEASE:-none}
 release_ok=yes
 # With no other hyphen, each release gives the results' last column a name
 # of its own (src/out.for).
+# The same versions as tools/version.py check-tag takes.
 number='(0|[1-9][0-9]*)'
+part="($number|[0-9]*[a-z][0-9a-z]*)"
 case "$release" in
   none) ;;
   *[!0-9a-z.-]*) release_ok=no ;;
   *) printf '%s\n' "$release" | grep -Eqx \
-       "$number\.$number\.$number(-[0-9a-z]+(\.[0-9a-z]+)*)?" || release_ok=no ;;
+       "(0|[1-9][0-9]{0,2})\.$number\.$number(-$part(\.$part)*)?" || release_ok=no ;;
 esac
 if [ "$release_ok" = no ]; then
   echo "TAXSIM_RELEASE must be a version such as 1.0.0 or 1.0.0-rc.1, not $release" >&2

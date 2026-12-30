@@ -138,9 +138,13 @@ jobs:
           python3 -B tests/last_column.py build/labelled "$TAXSIM_RELEASE"
           python3 tests/run.py build/labelled
           printf 'taxsimid,year,state,mstat,page,pwages,idtl\n1,2024,0,1,40,100000,5\n' |
-            build/labelled | head -1
+            build/labelled | sed -n 1p
           printf 'taxsimid,year,state,mstat,page,pwages,idtl\n1,2024,0,1,40,100000,0\n' |
             build/labelled
+          # Compiled without tools/build.sh, it has no release.
+          cat src/*.for > build/unlabelled.f
+          gfortran $FFLAGS $REAL8 build/unlabelled.f -o build/unlabelled
+          python3 -B tests/last_column.py build/unlabelled unknown
       - uses: actions/upload-artifact@v4
         with:
           name: ${{ matrix.name }}

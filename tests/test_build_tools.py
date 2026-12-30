@@ -446,7 +446,9 @@ class BuildScriptTest(unittest.TestCase):
                             ("1.0.0-RC.1", False), ("1.0.0-rc-1", False),
                             ("1.0.0-rc-", False), ("1.0.0-rc.", False),
                             ("1.0.0-", False), ("1.0", False), ("01.0.0", False),
-                            ("unknown", False), ("x\n1.0.0", False)):
+                            ("unknown", False), ("x\n1.0.0", False),
+                            ("1.0.0-rc.01", False), ("1.0.0-01a.0", True),
+                            ("999.0.0", True), ("1000.0.0", False)):
             with self.subTest(release=release):
                 self.assertEqual(self.build(release=release)[0].returncode == 0, ok)
 

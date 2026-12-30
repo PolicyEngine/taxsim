@@ -1,1 +1,1 @@
-D.C. 2014–2020: TAXSIM allowed the full unincorporated business loss. Adding back the part above $12,000 per spouse raises D.C. income and can increase tax or reduce credits.
+D.C. 2014–2020: the part of a business loss above $12,000 for each spouse is added back to income, as TAXSIM already did from 2021. Before, the whole loss lowered D.C. income, so filers with larger losses paid too little or got a credit that was too high.

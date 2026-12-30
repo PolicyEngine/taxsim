@@ -1,0 +1,1 @@
+D.C. couples from 2021 can pay more or less because each spouse keeps their own professional loss after Form 461. Filers with losses in 2021–23 can pay less by itemizing at zero federal taxable income. Pairing pre-2018 federal returns with 2018–23 D.C. law can raise tax by removing state tax counted in deductions.

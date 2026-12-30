@@ -138,15 +138,23 @@ c at the end.
       common/arheld/iheld(0:4,0:2)
       logical uisplit,in
       common/uisplitc/uisplit
+      logical haspui,webui,savedui
+      common/puicol/haspui,webui
       common/xcom/x(55)
       common/arui/uishare
       dimension d(255),dd(255),stsave(25)
       if(fdiff.eq.0d0) iheld=9
       mode=0
       i49=int(extnd(49))
-c Share only the unnamed excess, including the marginal ui increase.
+c Treat headerless GET as having both columns only for this rule.
+      savedui=uisplit
+      if(webui.and.d(6).eq.4.and.d(2).eq.2.and.
+     &   in(lawyr+int(extnd(79)),2022,2025)) uisplit=.true.
+c With sui alone the primary owns ui less sui. Only with both
+c columns share the excess, including the marginal ui increase.
       uishare=0d0
-      if(d(6).eq.4.and.d(2).eq.2.and.uisplit.and.i49.ne.82.and.
+      if(d(6).eq.4.and.d(2).eq.2.and.uisplit.and.haspui.and.
+     &   i49.ne.82.and.
      &   in(lawyr+int(extnd(79)),2022,2025).and.
      &   x(21).gt.x(35)+x(36)+.005d0) then
          uishare=.5d0*(d(82)-x(35)-x(36))
@@ -156,6 +164,7 @@ c Option 51=4 calculates no state tax.
      &   [17,85,86,180,211,212,214,215,216]).or.
      &   int(extnd(51)).eq.4.or.d(2).eq.0d0) then
          call tcalc(d,lawyr)
+         uisplit=savedui
          return
       endif
       dd=d
@@ -183,6 +192,7 @@ c Omit the spouse's named pay and share before the Arkansas run.
       mode=0
       st=stsave
       c(74)=tax
+      uisplit=savedui
       end
 
 c Ark. Code 26-51-301(b): "exempt from state individual income tax"
@@ -751,8 +761,8 @@ c nlaw restores the input that option 49 omitted federally.
       later=int(d(101))+int(extnd(79)).gt.last
 c Without a sui column splitagi halves taxed unemployment pay, and
 c whether it is the primary's is open (#518), as it is for the
-c household's ui above pui plus sui. For 2022-25 halve that
-c remainder too, keeping each named amount in its own column.
+c household's ui above pui plus sui when both columns exist.
+c For 2022-25 arcalc shares only that unnamed remainder.
 c Keep the older columns and low income table treatment for
 c projections beyond 2025.
 c The CSV's own amount leaves out the cent that mtr=82 adds.

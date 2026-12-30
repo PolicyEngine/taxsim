@@ -20,6 +20,8 @@ c z(0) must be zero for this to work for missing data elements
       common/linecut/cut
       common/parms/exist,uparms      
       common/uisplitc/uisplit
+      logical haspui,webui
+      common/puicol/haspui,webui
       common/comexe/isexe,agevars,depvars,ispuf
       namelist /taxdat/ params, fileToUpload,
      &  taxsimid,  year  ,    state ,   mstat ,  page,
@@ -61,10 +63,15 @@ c z(0) must be zero for this to work for missing data elements
       call logline(line)
       agevars=.false.
       uisplit=.false.
+      haspui=.false.
+      webui=.false.
       depvars=.false.
 
 c Here for http GET input:
       if(index(line,'&idtl=').gt.0) then
+c The headerless namelist has slots for both spouses.
+         webui=.true.
+         haspui=.true.
          nmls(1:8) = '&taxdat '
          i=1
          do 3 j=10,1014
@@ -138,6 +145,7 @@ c and the program reads no column after that. Stop if one has a name.
             do 8 j=1,nx
                if(dnames(i)(1:3).eq."age") agevars=.true.
                if(dnames(i)(1:3).eq."sui") uisplit=.true.
+               if(dnames(i).eq."pui") haspui=.true.
                if(dnames(i)(1:3).eq."dep".and.
      &            dnames(i)(1:4).ne."depx") depvars=.true.
                if(dnames(i).eq.vars(1,j)) then 

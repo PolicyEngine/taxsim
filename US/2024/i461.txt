@@ -1,0 +1,182 @@
+Source: https://www.irs.gov/pub/irs-prior/i461--2024.pdf
+SHA-256 of the PDF: 9a9746b7e1d3865a458ce9aec298cc2064a42876b6ed19daf240c25384af8378
+
+2024
+Instructions for Form 461
+Limitation on Business Losses
+Section references are to the Internal Revenue Code unless         • Form 1040-SR, U.S. Income Tax Return for Seniors.
+otherwise noted.                              • Form 1040-NR, U.S. Nonresident Alien Income Tax
+                              Return.
+General Instructions                              • Form 1041, U.S. Income Tax Return for Estates and Trusts.
+                              • Form 1041-QFT, U.S. Income Tax Return for Qualified
+Future Developments                              Funeral Trusts.
+                              • Form 1041-N, U.S. Income Tax Return for Electing Alaska
+Go to IRS.gov/Form461 for the latest information about Form        Native Settlement Trusts.
+461 and its instructions.                              • Form 990-T, Exempt Organization Business Income Tax
+What’s New                              Return (and proxy tax under section 6033(e)).
+There are new filing rules for 2024. See Who Must File in the      Definitions
+instructions below. Please follow the new filing rules where
+they supersede those printed on the form.                          Excess business loss. An excess business loss is the
+                              amount by which the total deductions (computed without
+Reminders                              regard to any deduction allowed under section 172 or 199A)
+                              from your trades or businesses are more than your total gross
+Limitation on excess business losses of noncorporate               income or gains from your trades or businesses, plus the
+taxpayers. The disallowance of excess business losses is           threshold amount. Such excess losses should be determined
+effective for tax years beginning after 2020 and before 2029.      without regard to any deductions, gross income, or gains
+Excess business losses. Excess business losses are now             attributable to any trade or business of performing services of
+computed without regard to any deduction allowed under             an employee.
+section 172 or 199A and without regard to any deductions,          Threshold amount. For 2024, the threshold amount is
+gross income, or gains attributable to any trade or business       $305,000 ($610,000 for taxpayers filing a joint return). These
+of performing services as an employee.                             amounts are indexed for inflation.
+Treatment of capital gains and losses. Losses from sales           Treatment of capital gains and losses. Losses from sales
+or exchanges of capital assets are not included in the             or exchanges of capital assets are not included in the
+calculation of the total deductions from your trades or            calculation of the total deductions from your trades or
+businesses.                              businesses.
+   Gains from sales or exchanges of capital assets should             Gains from the sales or exchanges of capital assets
+not exceed the lesser of capital gain net income limited to        should not exceed the lesser of:
+only gains and losses attributable to a trade or business, or
+                              1. Capital gain net income limited to only gains and
+capital gain net income.
+                              losses attributable to a trade or business, or
+Purpose of Form                              2. Capital gain net income.
+The Tax Cuts and Jobs Act limited the amount of losses from
+the trades or businesses of noncorporate taxpayers that the        Trade or business. An activity qualifies as a trade or
+taxpayers can claim each year. Taxpayers can’t deduct an           business if your primary purpose for engaging in the activity
+excess business loss (see Definitions, later) in the current       is for income or profit and you’re involved in the activity with
+year. However, the excess business loss is treated as a net        continuity and regularity. The facts and circumstances of
+operating loss (NOL) carryover for subsequent years. See           each case determine if an activity is a trade or business. The
+Form 172, Net Operating Losses (NOLs) for Individuals,             regularity of activities and transactions and the production of
+Estates, and Trusts, for more information on NOL carryovers.       income are important elements. You don’t need to actually
+Use Form 461 to figure the excess business loss. See Who           make a profit to be in a trade or business as long as you have
+Must File and the instructions for Line 16, later, to find where   a profit motive. However, you do need to make ongoing
+to report the excess business loss on your return.                 efforts to further the interests of your business.
+
+Who Must File                              Note. If you own an interest in a partnership or S
+                              corporation, the trade or business determination is made at
+File Form 461 if you’re a noncorporate taxpayer (including a       that entity's level.
+trust subject to tax under section 511) and either (i) your net
+losses from all of your trades or businesses are more than         Ordering Rules
+$305,000 ($610,000 for taxpayers filing a joint return), or (ii)
+                              First, apply the at-risk rules; next, apply the passive activity
+you would report a loss of more than $152,500 on any one of
+                              loss rules; and then apply the excess business loss rules.
+Form 461, lines 1 through 8.
+                              See the instructions for Form 6198 at IRS.gov/Form6198.
+   See Definitions, later. Attach Form 461 to the applicable       Also, see Pub. 925, available at IRS.gov/Pub925.
+tax return you file.
+• Form 1040, U.S. Individual Income Tax Return.
+                              Instructions for Form 461 (2024) Catalog Number 71453Z
+Jan 7, 2025                       Department of the Treasury Internal Revenue Service www.irs.gov
+Farming losses. Taxpayers with losses from a farming               Line 4
+business must apply the excess business loss limitation            Enter any other gains or losses reported on Schedule 1
+before carrying any NOLs back 2 years. See the Instructions        (Form 1040), line 4; Form 1041, line 7; Form 1041-QFT, Part
+for Form 172.                              II, line 4; or Form 1041-N, Part II, line 4.
+Farming and nonfarming losses. If you incur both farming
+and nonfarming business losses that are more than the
+                              Line 5
+threshold amount (see Definitions, earlier), you must allocate     Enter any supplemental income or loss reported on a
+the threshold amount first to the farming losses to the extent     Schedule E, such as income from rental real estate, royalties,
+you have an NOL.                              partnerships, S corporations, estates, trusts, REMICs, etc.
+                              This is reported on Schedule 1 (Form 1040), line 5; Form
+Transition Rules                              1041, line 5; Form 1041-QFT, Part II, line 4; or Form 1041-N,
+If you had losses or deductions that were limited under other      Part II, line 4.
+provisions of the Internal Revenue Code in prior tax years,
+those losses or deductions are included in figuring the            Line 6
+amount, if any, of your excess business loss in the current        Enter any farm income or loss reported on Schedule 1 (Form
+year.                              1040), line 6; Form 1041, line 6; Form 1041-QFT, Part II,
+                              line 4; or Form 1041-N, Part II, line 4.
+Additional Information
+See the following publications for more information about the      Line 7
+items in these instructions.                              Leave line 7 blank.
+• Pub. 225, Farmer’s Tax Guide.
+• Pub. 925, Passive Activity and At-Risk Rules.                    Line 8
+                              Enter any other trade or business income, gain, or loss not
+Specific Instructions                              reported on lines 1 through 7 that you reported on your tax
+                              return.
+Joint returns. Complete one Form 461 containing all the
+information for both spouses.                              Line 9
+                              Combine all the entries from lines 1 through 8 on line 9. The
+Amended returns. Attach Form 461 to any applicable
+                              resulting figure can be a positive or negative number.
+amended returns.
+Part I—Total Income/Loss Items                              Part II—Adjustment for Amounts not
+Use Part I to report all the income and losses reflected on        Attributable to Trade or Business
+your applicable tax return. If you’re filing a return other than   Use Part II to report the income, gain, or loss from your tax
+Form 1040 or 1040-SR, see the instructions below for the           return that’s not from a trade or business. The information will
+specific line that’s an equivalent to the line on Form 1040 or     then be used to figure the excess business loss. See
+1040-SR. If the line instructions don’t reference a form listed    Definitions, earlier.
+under Who Must File, earlier, then it’s not applicable.
+                              Line 10
+Line 1                              Enter the combined amount of income or gain you reported
+Leave line 1 blank.                              on lines 1 through 8 above that’s not from a trade or
+                              business. See Definitions, earlier. If you filed a tax return
+Line 2                              other than a Form 1040, see the specific line references for
+Enter any business income or loss reported on Schedule 1           the tax return in the specific line instructions in Part l, earlier.
+(Form 1040), line 3, or Form 1041, line 3.
+                              Line 11
+Line 3                              Enter the combined amount of losses or deductions you
+Enter any capital gains or losses reported on Form 1040 or         reported on lines 1 through 8 above that’s not from a trade or
+1040-SR, line 7; Form 1040-NR, line 7; Form 1041, line 4;          business. See the definition of a trade or business, earlier. If
+Form 1041-QFT, Part II, line 3; or Form 1041-N, Part II, line 3.   you filed a tax return other than a Form 1040, see the specific
+                              line references for the tax return in the specific line
+   Losses from sales or exchanges of capital assets are not        instructions in Part l, earlier.
+included in the calculation of the total deductions from your
+trades or businesses. So any such amounts included here in                 Although losses and deductions are usually entered
+line 3 should be added back on line 11 to remove them from            !    as negative figures on other forms or worksheets,
+                              CAUTION enter them as a positive figure on this line.
+the computation.
+   Gains from the sales or exchanges of capital assets                 Losses from sales or exchanges of capital assets are not
+should not exceed the lesser of capital gain net income            included in the calculation of trade or business deduction.
+limited to only gains and losses attributable to a trade or        Such amounts included on line 3 should be added back here
+business, or capital gain net income. So any capital gains not     to remove it from the computation.
+attributable to your trade or business that are included here in
+line 3 should be added back on line 10 to remove them from         Line 12
+the computation.                              Subtract line 11 from line 10. The resulting figure is your gain
+                              or loss that’s not from a trade or business. Use this amount in
+
+
+2                              Instructions for Form 461 (2024)
+Part III to figure your excess business loss. See Definitions,    to ensure that you’re complying with these laws and to allow
+earlier.                              us to figure and collect the right amount of tax. Our legal right
+                              to ask for the information requested on this form is sections
+Part III—Limitation on Losses                              6001, 6011, 6012(a), and 6109 and their regulations. If you
+Use Part III to apply the threshold limitation and figure the     don’t provide this information, or you provide incomplete or
+excess business loss. See Definitions, earlier.                   false information, you may be subject to penalties.
+
+Line 14                              You’re not required to provide the information requested
+                              on a form that’s subject to the Paperwork Reduction Act
+Add lines 9 and 13. The resulting figure can be a positive or     unless the form displays a valid OMB control number. Books
+negative number.                              or records relating to a form or its instructions must be
+                              retained as long as their contents may become material in the
+Line 16                              administration of any Internal Revenue law. Generally, tax
+If the resulting figure on this line is a negative amount, then   returns and return information are confidential, as required by
+it’s your excess business loss. See Definitions, earlier.         section 6103. However, we may give this information to the
+Although it’s a loss, you will report the excess business loss    Department of Justice for civil and criminal litigation, and to
+adjustment as a positive number on the “Other income” line        cities, states, the District of Columbia, and U.S.
+on your tax return and enter “ELA” on the dotted line. For        commonwealths and territories to carry out their tax laws. We
+Schedule 1 (Form 1040), enter any excess business loss            may also disclose this information to other countries under a
+adjustment on line 8p. The “Other income” lines are located       tax treaty, to federal and state agencies to enforce federal
+on the following lines based on the type of tax return.           nontax criminal laws, or to federal law enforcement and
+• Form 1041, line 8.                              intelligence agencies to combat terrorism.
+• Form 1041-QFT, Part II, line 4.
+• Form 1041-N, Part II, line 4.                              The time needed to complete and file this form will vary
+• Schedule A (Form 990-T), Part I, line 12 (applicable to         depending on individual circumstances. The estimated
+trusts only).                              burden for individual and business taxpayers filing this form is
+                              approved under OMB control numbers 1545-0074 and
+        You’ll need to keep a record of your excess business      1545-0123 and is included in the estimates shown in the
+        loss from each tax year because it’s treated as an        instructions for their individual and business income tax
+RECORDS NOL carryover for subsequent taxable years. See
+                              return. The estimated burden for all other taxpayers who file
+Form 172, Net Operating Losses (NOLs) for Individuals,            this form is shown below.
+Estates, and Trusts, for more information on NOL carryovers
+and reporting NOLs on future tax year returns.                       Preparing the form. . . . . . . . 23 min.
+                              If you have suggestions for making this form simpler, we
+Privacy Act and Paperwork Reduction Act Notice. We                would be happy to hear from you. See the instructions for
+ask for the information on this form to carry out the Internal    your income tax return.
+Revenue laws of the United States. We need this information
+
+
+
+
+Instructions for Form 461 (2024)                              3
+

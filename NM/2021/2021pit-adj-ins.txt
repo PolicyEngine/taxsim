@@ -1,0 +1,476 @@
+Source: https://taxsim.nber.org/historical_state_tax_forms/NM/2021/2021pit-adj-ins.pdf
+SHA-256 of the PDF: 7bf43e7616f6310dbf20a2b7265c6a20e58f90d6c8759ed00c739be709569baf
+
+                              INSTRUCTIONS FOR 2021 PIT-ADJ
+                           SCHEDULE OF ADDITIONS, DEDUCTIONS, AND EXEMPTIONS
+
+General Information                              • Line 9. Railroad retirement income or Railroad Unem-
+If either of the following apply to you, complete PIT-ADJ:             ployment Insurance Act sick pay not taxable by New
+• You are required to make certain additions to your federal           Mexico.
+   adjusted gross income.                              • Line 10. You, your spouse, or both are members of an In-
+• You are eligible to take certain deductions and exemp-               dian nation, tribe, or pueblo, and the income of the mem-
+   tions from your federal adjusted gross income.                      ber was wholly earned on the lands of the reservation or
+                              pueblo of which one of you is a member while domiciled
+The PIT-ADJ is required for you to claim certain additions,            on that land, reservation, or pueblo. If either you or your
+deductions, or exemptions. This schedule shows your total              spouse are not a member of an Indian nation, tribe, or
+additions (line 5) and your total deductions and exemptions            pueblo, your income is taxable even when earned on the
+(line 23).                              lands of the reservation or pueblo.
+                              • Line 10a and 10b. Please enter the name of the Indian
+Enter these totals on your PIT-1 Return to calculate your New          nation, tribe or pueblo of which you or your spouse is a
+Mexico taxable income. After completing PIT-ADJ, attach it             member.
+to your PIT-1 Return.                              • Line 11. You, your spouse, or both are age 100 or over,
+                              and not dependents of another taxpayer.
+If the additions, deductions, or exemptions on this schedule         • Line 12. You, your spouse, or both are age 65 or over or
+do not apply to you, DO NOT complete this schedule and                 blind, and adjusted gross income is not over $51,000 for
+do not attach it to the PIT-1 return.                              a joint return; $28,500 for a single taxpayer; or $25,500
+                              for married taxpayers filing separately.
+IMPORTANT: Do not add any amounts to Schedule PIT-ADJ                • Line 13. Federally taxable contributions to or distribu-
+that are not listed on this schedule. If an item is not listed, it     tions from a New Mexico Medical Care Savings Account.
+is not a valid New Mexico addition, exemption, or deduction
+                              • Line 14. Contributions to a New Mexico-approved Sec-
+for this schedule. Do not submit a statement instead of this
+                              tion 529 college savings plan.
+schedule. The Taxation and Revenue Department does not
+accept statements instead of the Schedule PIT-ADJ.                   • Line 15. Net capital gains deduction.
+                              • Line 16. Active duty pay for United States armed forces.
+Additions to Federal Adjusted Gross Income                           • Line 17. You, your spouse, or both are age 65 or over,
+(Lines 1–4)                              and claiming unreimbursed or uncompensated medi-
+You are required to report the following additions to your             cal care expenses of $28,000 or more for yourself, your
+federal adjusted gross income on Schedule PIT-ADJ:                     spouse, or dependents.
+• Line 1. Interest and dividends from federal tax-exempt             • Line 18. Expenses that you, your spouse, or dependant
+  bonds.                              have related to donating human organs to another per-
+                              son.
+• Line 2. A net operating loss carryover.
+• Line 3. Contributions refunded when closing, or certain            • Line 19. Reimbursement from the New Mexico National
+  contributions rolled out of, a New Mexico-approved Sec-              Guard Service Member’s Life Insurance Reimbursement
+  tion 529 college savings plan account.                              Fund.
+• Line 4. A charitable deduction claimed on federal Sched-           • Line 20. Taxable refunds, credits, or offsets of state and
+  ule A Line 12, for a donation of land to private non-profit          local income taxes included in your federal adjusted
+  or public conservation agencies for conservation purpos-             gross income (federal Schedule 1, line 1).
+  es from which you were allowed the New Mexico land                 • Line 21. Active duty pay of a non-resident U.S. Public
+  conservation tax credit.                              Health Service (USPHS) member earned in New Mexico.
+                              • Line 22. Liquor license lessor deduction.
+Each addition is described in detail later in these instructions.
+                              Each deduction and exemption is described in detail later
+Deductions and Exemptions from Federal Adjusted                      in these instructions.
+Gross Income
+(Lines 6–21)                              Preparing Your Schedule PIT-ADJ
+Use PIT-ADJ to claim the following deductions and exemp-             Complete your PIT-1 and then follow these steps to prepare
+tions:                              and complete Schedule PIT-ADJ.
+
+• Line 6. New Mexico tax-exempt interest and dividend in-            1. In the PIT-1 instructions, page 19, read Important Guide-
+  come.                              lines. This section gives helpful guidelines for completing
+• Line 7. A New Mexico net operating loss carryforward.                 schedules and forms.
+• Line 8. Interest on U.S. government obligations.                   2. Make sure you have all necessary records, approvals,
+
+
+PIT-ADJ                              ADJ-1                              www.tax.newmexico.gov
+   and certifications for the PIT-ADJ.                             butions were deducted on an earlier New Mexico personal
+3. On the 2021 Schedule PIT-ADJ, enter the primary tax-            income tax return and if any of the following are true:
+   payer’s name and social security number from lines 1a           • You closed a New Mexico-approved Section 529 college
+   and 1b of your PIT-1 return. Make sure the name and               savings plan account, and received a refund of the con-
+   number are correct and readable.                              tributions. In this case, enter the amount of contributions
+4. Using the detailed instructions for each line on the next         refunded.
+   pages, complete the 2021 Schedule PIT-ADJ.                      • You rolled over contributions from a New Mexico-ap-
+5. Double-check the figures on your 2021 Schedule PIT-               proved Section 529 college savings plan account to a
+   ADJ. Be sure your arithmetic is correct and make sure all         non-New Mexico-approved Section 529 college savings
+   entries are complete and correct.                              plan account. In this case, enter the amount of those con-
+6. If line 11 is applicable, make sure you correctly marked          tributions.
+   the boxes.
+7. Transfer the total on line 5 of this schedule to PIT-1, line    Do not include:
+   11.
+                              • Earnings refunded to the investor.
+8. Transfer the total on line 23 of this schedule to PIT-1, line
+                              • Earnings rolled over from a New Mexico-approved Sec-
+   15.
+                              tion 529 college savings plan account to a non-New Mex-
+9. Attach your completed PIT-ADJ, along with any other re-
+                              ico-approved Section 529 college savings plan.
+   quired attachments to your PIT-1 return. For other possi-
+   ble attachments, look for Attach headings in the instruc-       • Qualified distributions from the Section 529 college sav-
+   tions for lines 6, 7, 9,11, 17, and 19.                           ings plan account.
+
+                              For more information, see Brochure #6, New Mexico Income
+Detailed Instructions For Each Line                              Tax and Your Education Trust (529) Plan on the Depart-
+                              ment’s website.
+Additions To Federal Adjusted Gross Income
+                              LINE 4. Charitable deduction amount claimed on federal
+LINE 1. Interest and dividend income from federal tax-             Schedule A, Line 12, for a donation of land to private
+exempt bonds                              non-profit or public conservation agencies for conser-
+Enter your interest and dividend income from all state and         vation purposes from which you were allowed the New
+municipal bonds excluded from your federal adjusted gross          Mexico Land Conservation Tax Credit
+income. This includes all federally tax-exempt interest and        If both of the following are true, you must add back the chari-
+dividends reported on federal Form 1040 or 1040SR from             table deduction amount included in the itemized deductions
+state and municipal obligations.                              claimed on your federal Schedule A:
+                              • You donated land to private nonprofit or public conserva-
+NOTE: Use line 6 of PIT-ADJ to claim the deduction for inter-         tion agencies for conservation purposes from which you
+est and dividends of obligations exempt from New Mexico               claimed a New Mexico land conservation incentives
+taxable income.                              tax credit.
+                              • You claimed a charitable deduction for the same contri-
+LINE 2. Federal net operating loss carryover                          bution in the federal itemized deductions on your federal
+A positive number is required on this line. From federal              personal income tax return.
+Schedule 1, line 8 (Other income), enter the amount of any
+federal net operating loss carryforward or carryback.              If both are true, enter the charitable deduction amount
+                              claimed on federal Schedule A, from which you were allowed
+By making this entry, you are adding the federal net operating     the New Mexico land conservation tax credit.
+loss taken on your federal return to the income you reported
+on PIT-1, line 9.                              Deductions And Exemptions From Federal Adjusted
+                              Gross Income
+The rules for applying a net operating loss deduction to New
+Mexico taxable income are different from federal rules.            LINE 6. New Mexico tax-exempt interest and dividends
+To compute the New Mexico net operating loss carryforward,         Enter the total interest or dividend income you received from
+see line 7 later in these instructions.                            the following investments:
+                              • State and local bonds exempt from New Mexico taxable
+LINE 3. Contributions refunded when closing a New                    income, including the State of New Mexico or its agen-
+Mexico-approved Section 529 college savings plan                     cies, institutions, instrumentalities, or political subdivi-
+account and certain contributions rolled out of a New                sions;
+Mexico-approved Section 529 college savings plan ac-
+                              • Obligations of the Commonwealth of Puerto Rico, Guam,
+count
+                              Virgin Islands, American Samoa, or Northern Mariana Is-
+Enter the amount of qualified contributions refunded to you or
+                              lands;
+rolled over during the tax year from a New Mexico-approved
+Section 529 college savings plan account only if the contri-       • Federally taxable bonds issued by the State of New Mex-
+                              ico; and
+
+PIT-ADJ                              ADJ-2                              www.tax.newmexico.gov
+• Mutual funds, unit investment trusts, or simple trusts in-          less related expenses reported on your New Mexico
+  vested in obligations of the State of New Mexico or its             tax return for the tax year of the loss.
+  agencies, institutions, instrumentalities, or political sub-   2. From the total in step 1, subtract any loss used in earlier
+  divisions, or from the Commonwealth of Puerto Rico,               tax years.
+  Guam, Virgin Islands, American Samoa, or Northern
+  Mariana Islands.                              Attach Form RPD-41369
+                              To show the tax year when each New Mexico net operat-
+You may deduct only the amount shown on the annual state-        ing loss occurred and how the loss was used for each tax
+ment provided by the mutual fund, unit investment trust,         year, for which the loss was carried forward, attach to your
+or simple trust as flowing through to the investor from this     return Form RPD-41369, Net Operating Loss Carryforward
+investment income.                              Schedule.
+NOTE: You may not deduct interest and dividends from             LINE 8. Interest received on U.S. government obligations
+IRAs. IRAs invested in obligations of the State of New           Enter the interest you received from U.S. government obliga-
+Mexico or its agencies, institutions, instrumentalities, or      tions, including any of the following:
+political subdivisions, or from the Commonwealth of Puerto
+                              • U.S. savings bonds
+Rico, Guam, Virgin Islands, American Samoa, or Northern
+                              • Treasury bills
+Mariana Islands do not qualify as a simple trust.
+                              • Notes issued by the Federal Home Loan Banks(do not
+                              include dividends)
+Attach An Explanation
+                              • U.S. government obligations from your share of income
+If the amount on line 6 is more than the amount on line 1,
+                              from partnerships, S corporations, or limited liability
+attach an explanation to your return.
+                              companies, or a distribution from a unit investment or
+                              simple trust
+LINE 7. New Mexico net operating loss carryforward
+If you have an unused New Mexico net operating loss carry-
+                              Deduct Dividends
+forward from a previous year, enter the carryforward amount
+                              You may deduct dividends from mutual funds invested in
+to apply against New Mexico taxable income for 2021.
+                              U.S. government obligations according to the percentage
+                              of the total fund invested in U.S. government obligations.
+All New Mexico net operating losses must flow from a fed-
+eral net operating loss. You cannot have a New Mexico net
+                              To deduct these dividends, the fund must give investors
+operating loss without a federal net operating loss.
+                              statements showing the amount of interest income from
+                              investments in U.S. government obligations.
+Unlike a federal net operating loss carryforward, a New Mex-
+ico net operating loss incurred cannot be carried back and if
+                              Do Not Deduct As Interest
+incurred on or after January 1, 2013, may be carried forward
+                              Interest from the Government National Mortgage Associa-
+for 19 years or until the total amount of the loss carryover
+                              tion (Ginnie Mae), Federal National Mortgage Association
+has been used, whichever occurs first. For a net operating
+                              (Fannie Mae), or Federal National Home Loan Mortgage
+loss that was incurred in tax years beginning before January
+                              Association (Freddie Mac), is not deductible as interest on
+1, 2013, a New Mexico net operating loss may be carried
+                              U.S. government obligations.
+forward for only five years. Refer to regulation 3.3.1.13(E)
+NMAC 1978, if the net operating loss was incurred in a tax
+                              LINE 9. Taxable Railroad Retirement Act annuities and
+year beginning prior to January 1, 1991.
+                              benefits, and taxable Railroad Unemployment Insurance
+                              Act sick pay
+The first year you can apply a New Mexico net operating
+                              If your taxable Railroad Retirement Act annuities and ben-
+loss is:
+                              efits, or your taxable Railroad Unemployment Insurance Act
+• If you filed your return on time, you can apply it the fol-    sick pay were part of your federal taxable income, enter the
+  lowing tax year, or                              total of those amounts.
+• You can apply it the first tax year that begins after the
+  date you file a return establishing the loss.                  Attach Forms RRB-1099 and RRB-1099-R
+                              You may receive one or both of these forms from the Rail-
+Calculation                              road Retirement Board. Attach the form(s) you receive to
+To calculate the carryforward amount from a New Mexico           your return.
+net operating loss recognized in a previous year, follow
+these steps:
+1. Add the next two amounts.                              LINES 10, 10a, and 10b. Income of a member of a New
+   • The federal net operating loss as defined by Section        Mexico federally-recognized Indian nation, tribe, or
+     172(c) of the Internal Revenue Service for the tax          pueblo that was wholly earned on the lands of the res-
+     year of the loss.                              ervation or pueblo of which the individual is an enrolled
+   • Any interest received on U.S. government obligations        member while domiciled on that land, reservation, or
+
+
+PIT-ADJ                              ADJ-3                              www.tax.newmexico.gov
+pueblo                              See the previous NOTE FOR LINES 10 AND 11.
+If you are an enrolled member of a New Mexico federally-            Unmarried Centenarians. If you are an unmarried centenar-
+recognized Indian nation, tribe, or pueblo, your income is          ian, you do not need to file a return unless you want to claim
+exempt from federal adjusted gross income if you meet the           rebates and credits available for low income filers.
+following two conditions:
+• You lived on the land of the Indian nation, tribe, or pueblo of   Married Centenarians. New Mexico is a community property
+  membership when you earned the income, and                        state, and rules are different for married centenarians.
+• You earned the income on the lands of that nation, tribe,
+                              If you are a married centenarian filing jointly or separately,
+  or pueblo.
+                              you may exempt half of all community income and all of
+                              your separate income.
+If you are the spouse of an enrolled member who lives and
+works within the boundaries of the member’s nation, tribe,
+                              Attach A Statement
+or pueblo, your income is taxable unless you are also a
+                              If you report an exemption for more or less than 50% of total
+member of a New Mexico federally recognized Indian nation,
+                              joint income, attach a statement to your return showing a
+tribe, band or pueblo.
+                              correct division of community property along with separate
+                              income and payments.
+IMPORTANT: Income (including retirement or pension
+income) earned off the lands of your own or your spouse’s
+                              Not allowed are combined exemptions and deductions for
+nation, tribe, or pueblo is subject to New Mexico income tax
+                              more than 100% of income.
+no matter where you live.
+                              IMPORTANT: If you claim rebates and credits on Schedule
+When Armed Forces Pay and Retirement or Pension In-
+                              PIT-RC, include this exempt income in calculating modified
+come is Exempt. Armed forces pay of an enrolled member
+                              gross income on that schedule. See the instructions for
+is exempt only for times when the home of record is on the
+                              Schedule PIT-RC.
+member’s own Indian nation, tribe, or pueblo lands.
+                              For more information, see Bulletin B-300.03, PIT Exemption for
+Retirement or pension income is exempt only when the
+                              Centenarians, at http://www.tax.newmexico.gov/. At the top,
+retirement or pension is the result of employment on the
+                              click FORMS & PUBLICATIONS, then select Bulletins from
+member’s Indian nation, tribe, or pueblo.
+                              the Publications folder. Open the 300 Series-Income Taxes
+                              folder to access B-300.3.
+• Line 10, enter the amount of qualifying income.
+• Line 10a, enter the name of your Indian nation, tribe, or
+                              You may not claim the centenarian exemption AND the
+  pueblo.
+                              deduction for 65 and older or blind.
+• Line 10b, if applicable, list the name of your spouses
+  Indian nation, tribe, or pueblo.
+                              LINE 12. Exemption for persons age 65 or older, or blind
+                              You may be eligible for an exemption of up to $8,000 based
+NOTE FOR LINES 10 AND 11: You may not claim combined
+                              on your filing status and your federal adjusted gross income
+exemptions and deductions for more than 100% of income.
+                              from PIT-1, line 9, if:
+If you claim rebates and credits on PIT-RC, you must also
+include amounts exempted or deducted on PIT-ADJ, lines 10           • You are 65 or older, or
+and 11 as income when calculating modified gross income.            • You are not yet 65, but considered blind for federal
+                              income tax purposes.
+For more information, see the instructions for PIT-RC.
+                              Find the column in Table 1 that matches your filing status.
+LINE 11 and BOXES 11a and 11b. Income of persons age                Then find the row that includes your federal adjusted gross
+100 years or older                              income. Read across to the last column for the exemption
+To qualify for this income exemption both of the following          amount.
+must be true:
+                              When both persons in a married couple are either 65 or older
+• The taxpayer or spouse must be 100 years or older (a
+                              or blind on the last day of the tax year, the amount in the
+  centenarian) at the end of the tax year for which you
+                              table applies to each taxpayer on a joint return.
+  claim the exemption.
+• Someone else cannot claim the centenarian as a depen-
+                              Mark Correct Boxes on PIT-1 Return If you or your spouse
+  dent.
+                              are 65 years of age or older, on page 1 of PIT-1 mark boxes
+                              1d and 2d. If you or your spouse are blind for federal income
+If you qualify, mark the box or boxes on lines 11a and 11b.
+                              tax purposes, mark boxes 1c and 2c. If the boxes are not
+                              marked correctly, the Department denies this exemption on
+IMPORTANT: If you do not mark the box or boxes, the De-
+                              the Schedule PIT-ADJ.
+partment denies this exemption.
+                              The Department at some time may request proof that you
+
+PIT-ADJ                              ADJ-4                              www.tax.newmexico.gov
+                         TABLE 1. Exemptions for Persons 65 or Older or Blind (see line 12 instructions)
+  Married Filing Jointly, Head of                              Amount for each
+ Household, Qualifying Widow(er)                      Single                        Married Filing Separately            taxpayer 65 or
+                              older, or blind, for
+      Adjusted Gross Income                Adjusted Gross Income                    Adjusted Gross Income              federal income tax
+       PIT-1 Return, Line 9                 PIT-1 Return, Line 9                     PIT-1 Return, Line 9                  purposes
+
+                       But not Over                         But not Over                             But not Over
+   $     0                $30,000       $     0                $18,000           $     0                $15,000      -----------$ 8,000
+    30,001                  33,000       18,001                  19,500           15,001                  16,500     ----------- 7,000
+    33,001                  36,000       19,501                  21,000           16,501                  18,000     ----------- 6,000
+    36,001                  39,000       21,001                  22,500           18,001                  19,500     ----------- 5,000
+    39,001                  42,000       22,501                  24,000           19,501                  21,000     ----------- 4,000
+    42,001                  45,000       24,001                  25,500           21,001                  22,500     ----------- 3,000
+    45,001                  48,000       25,501                  27,000           22,501                  24,000     ----------- 2,000
+    48,001                  51,000       27,001                  28,500           24,001                  25,500     ----------- 1,000
+    51,001---------------------------    28,501---------------------------        25,501--------------------------   ---------------- 0
+
+
+
+or, if applicable, your spouse are blind for federal purposes.               • Money paid for eligible medical expenses from funds in
+Do not attach the proof to your return.                              an NMMSA
+                              • Money advanced to the employee by the employer for
+NOTE: The Department allows only one deduction per                             eligible medical expenses, according to the Medical
+person. You cannot take deductions for being both 65 or                        Care Savings Account Act
+older and blind.
+                              Do not include excess contributions, unqualified distributions,
+EXAMPLE: A married couple files jointly and both people                      or money rolled over into another NMMSA.
+are 65 or older. Their federal adjusted gross income is
+$35,000. According to Table 1, the exemption amount is                       When You Cannot Claim This Exemption
+$12,000 or $6,000 x 2.                              Generally, qualified contributions and earnings are excluded,
+                              exempted, or deducted from federal adjusted gross income
+If the same couple is also blind, the exemption is still $12,000.            and distributions paid for eligible medical expenses are ex-
+                              cluded, exempted, or deducted from federal taxable income.
+EXAMPLE: A married couple files jointly. The primary tax-                    If your qualified contribution or distribution is excluded, ex-
+payer is 65 and the spouse is 45 and blind. Their federal                    empted, or deducted from federal taxable income, you may
+adjusted gross income is $28,000. According to Table 1, the                  not claim the exemption from New Mexico taxable income.
+exemption is $16,000 or $8,000 x 2.
+                              LINE 14. Deduction for contributions to a New Mexico-
+LINE 13. Exemption for New Mexico Medical Care Sav-                          approved Section 529 college savings plan
+ings Account                              The New Mexico Education Trust Fund is an account in one
+If you or your spouse are enrolled in a New Mexico Medical                   of the New Mexico-approved Section 529 college savings
+Care Savings Account (NMMSA) established by an employer,                     plans.
+and during 2021 you made or received contributions to the
+account or made or received distributions from the account,                  You can deduct contributions you made to the fund during
+you may be entitled to claim a New Mexico medical care                       the tax year for each beneficiary. Contributions include the
+savings account exemption.                              principal and earnings of amounts rolled over to a New
+                              Mexico-approved Section 529 college savings plan account
+An NMMSA is a tax-exempt trust or custodial account set                      from a non-New Mexico-approved Section 529 college sav-
+up by a self-employed individual or a small employer who                     ings plan.
+maintains a high-deductible individual or family health plan.
+The funds from the NMMSA are used to pay the employee’s                      A taxpayer and spouse who file separate returns (filing status
+unreimbursed medical care expenses. To qualify for the                       is married filing separately) may each claim one-half of the
+exemption, the qualified contributions or distributions must                 deduction allowed on a joint return.
+be included in your federal taxable income.
+                              NOTE: You may only deduct contributions to a Section 529
+When You Can Claim This Exemption                              plan established and approved by the New Mexico Educa-
+If the following are included in your federal adjusted gross                 tion Trust Board. See Brochure #6, New Mexico Income Tax
+income, they are exempt from New Mexico income tax and                       and Your Education Trust (529) Plan, on the Department’s
+reported on line 13:                              website.
+• Principal contributed to an NMMSA
+• Interest earned on an NMMSA
+
+PIT-ADJ                              ADJ-5                              www.tax.newmexico.gov
+LINE 15. Net capital gains deduction                             Types of Medical Expenses Allowed
+You may deduct all or part of your net capital gains reported    The types of medical expenses you may include are de-
+and claimed on your federal tax return. You may deduct the       scribed in PIT-1 instructions for line 16, page 24, with one
+greater of:                              exception. You may include unreimbursed and uncom-
+• 100% of your net capital gains, not to exceed $1,000; or       pensated medical care expenses included in the itemized
+• 40% of your net capital gains.                              deductions on federal Schedule A.
+
+A taxpayer and spouse who file separate returns (filing status   The unreimbursed and uncompensated medical care ex-
+is married filing separately) may each claim only one-half       penses used to compute this exemption include all qualified
+of the net capital gains deduction allowed on a joint return.    expenses used to calculate the refundable medical care
+                              credit for persons 65 or older reported on Schedule PIT-RC,
+IMPORTANT: You may not claim the net capital gains de-           line 23.
+duction in addition to credit provided by the Venture Capital
+Investments Act.                              You may also include unreimbursed and uncompensated
+                              medical care expenses used to compute the medical care
+LINE 16. Active duty pay for United States armed forces.         expense deduction claimed on PIT-1, line 16.
+Armed forces includes the Army, Navy, Air Force, Marine
+Corps, and Coast Guard. “Active duty,” as defined in 37          Attach PIT-RC
+USC 101, means full-time duty in active service. It includes     If you are eligible to claim this exemption, you are also eligible
+the following:                              to claim the refundable medical care credit for persons 65
+• Full-time training duty                              years or older reported on Schedule PIT-RC, line 23. This
+• Annual training duty                              gives you an additional tax benefit. To claim that tax credit,
+• Full-time National Guard duty                              complete and attach Schedule PIT-RC to your return.
+• Attendance, while in active service, at a school desig-
+  nated as a service school by law or by the Secretary of        LINE 18. Deduction for organ donation-related expenses
+  the service                              Enter any human organ donation-related expenses, including
+                              lost wages, lodging expenses, and travel expenses for you
+If pay, wages, or salaries paid to you or your spouse for        or your dependent, not to exceed $10,000. The expenses
+U.S. Armed Forces active duty service was included in your       must have been incurred during the tax year by you or your
+federal adjusted gross income on your PIT-1 return, line 9,      dependent as a result of the donation of a human organ to
+enter the amount here.                              another person.
+
+This exemption applies to residents and to non-residents         Definition of Human Organs
+of New Mexico.                              “Human organs” means: all or part of a heart, liver, pancreas,
+                              kidney, intestine, lung, or bone marrow.
+NOTE: If you received active duty pay from the U.S. Public
+Health Service (USPHS), do not enter the income on this          A taxpayer and spouse who file separate returns (filing status
+line. See the instructions for line 21.                          is married filing separately) may each claim only one-half of
+                              the deduction (or exemption) allowed on a joint return.
+Income Inside and Outside the State
+If you have income from inside and outside New Mexico, also      LINE 19. New Mexico National Guard member life insur-
+see the instructions for 2021 Schedule PIT-B, lines 1 and 11.    ance reimbursements tax exemption
+                              If you receive a reimbursement from the National Guard
+LINE 17. Medical care expense exemption for persons              Service Member’s Life Insurance Reimbursement Fund, you
+age 65 years or older                              may claim a personal income tax exemption in the amount
+If you or your spouse are 65 years of age or older, and you      of the reimbursement.
+paid unreimbursed and uncompensated medical care ex-
+penses of $28,000 or more during tax year 2021, you may          The New Mexico Office of Military Affairs issues the reim-
+be eligible to claim an exemption of $3,000.                     bursement and sends each recipient a Form 1099-MISC for
+                              the reimbursement.
+If you meet the following qualifications and your expenses
+are allowed (see the next paragraph), enter $3,000 on line       Attach Form 1099-MISC
+17 to claim the exemption:                              If you claim a New Mexico National Guard member life in-
+• This exemption is for medical care expenses for the            surance reimbursements tax exemption, attach Form 1099-
+   care of any combination of you, your spouse, or your          MISC to your return to support your exemption.
+   dependents.
+• The exemption is allowed for out-of-state residents with       LINE 20. Taxable refunds, credits, or offsets of state
+   an income tax responsibility to New Mexico.                   and local income taxes from federal Schedule 1, line 1.
+                              For tax years beginning on or after January 1, 2011, a deduc-
+
+PIT-ADJ                              ADJ-6                              www.tax.newmexico.gov
+tion is allowed for the amount you entered on the current year   LINE 22. Liquor license lessor deduction.
+federal Schedule 1, line 1, for Taxable refunds, credits or      Enter the amount of deduction from net income for which
+offsets of state and local income taxes.                         you qualify, not to exceed $50,000.
+
+To qualify, you must have itemized your deductions and           To qualify, a taxpayer who is a liquor license lessor and who
+included these refunds, credits, or offsets in adjusted gross    held the license on June 30, 2021 may claim a deduction from
+income on a prior year federal Schedule A. You are required      net income in an amount equal to the gross receipts from
+to report the taxable refunds credits or offsets of state and    sales of alcoholic beverages made by each liquor license
+local income taxes on your 2021 federal Schedule 1.              lessee in an amount, if the liquor license is a dispenser’s
+                              license and sales of alcoholic beverages for consumption off
+LINE 21. Non-resident U.S. Public Health Service mem-            premises are less than fifty percent of total alcoholic bever-
+bers’ active duty pay                              age sales, not to exceed fifty thousand dollars ($50,000) for
+Enter the amount of income earned in New Mexico for              each of four taxable years prior to January 1, 2026.
+active duty in the USPHS only if you are a non-resident
+of New Mexico. If you changed residency or domicile to or        A taxpayer and spouse who file separate returns (filing status
+from New Mexico during the tax year, enter only the pay          is married filing separately) may each claim only one-half of
+you earned while you were a non-resident of New Mexico.          the deduction allowed on a joint return. Deduction amount
+This exemption applies only to non-residents of New Mexico.      not to exceed twenty-five thousand dollars ($25,000).
+
+Income Inside and Outside the State                              A taxpayer with ownership interest in a business, taxed for
+If you have income from inside and outside New Mexico, also      federal income tax purposes as a partnership or limited liabil-
+see the instructions for 2021 Schedule PIT-B, lines 1 and 11.    ity company which meets the requirements of this deduction,
+                              may claim a portion of the credit not to exceed the amount
+The spouse who moves to New Mexico for the sole purpose          allowed had the deduction been claimed by a sole owner.
+of being with their spouse, who is on active duty with the       Combined deduction amount not to exceed fifty-thousand
+U.S. Public Health Service, may be eligible to allocate and      dollars ($50,000).
+apportion their income from services performed to their state
+of domicile. In the instructions for PIT-B, see Income and
+Residency of Military Servicemember’s Spouse.
+
+
+
+
+                             The Department encourages all taxpayers to file online.
+
+                            Electronic filing is fast and secure. It provides the fastest
+                              turnaround for a refund and saves tax dollars,
+                              costing less to process than a paper return.
+
+                              File for free today by visiting:
+
+                              https://tap.state.nm.us
+
+PIT-ADJ                              ADJ-7                              www.tax.newmexico.gov
+

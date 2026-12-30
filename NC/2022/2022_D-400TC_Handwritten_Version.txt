@@ -1,0 +1,92 @@
+Source: https://taxsim.nber.org/historical_state_tax_forms/NC/2022/2022%20D-400TC%20Handwritten%20Version.pdf
+SHA-256 of the PDF: 198d69d77b7c40d5d104f7d7b8e7d35c0a4456072ff72165de1b386835cb337e
+
+                              D-400TC                              DOR
+            Web
+            7-22
+                              2022 Individual Income Tax Credits                              Use
+                              Only
+
+                              If you claim a tax credit on Form D-400, Line 16, you must attach this form to the return. Otherwise, the tax credit may be disallowed.
+Last Name (First 10 Characters)                              Your Social Security Number
+                              Do not send a photocopy of this form.
+                              Print in Black or Blue Ink Only. No Pencil or Red Ink.
+
+                              Important: Refer to the Instructions before completing this form.
+Part 1. Credit for Income Tax Paid to Another State or Country (N.C. Residents Only)
+
+ If you claim a tax credit for taxes paid to more than one state or country, do not
+ complete Lines 1-6. Instead, complete the “Out-of-State Tax Credit Worksheet”
+ in the instructions to determine the amount to enter on Line 7a.
+                              Enter Whole U.S. Dollars Only
+ 1. Total income from all sources while a resident of N.C. modified by N.C.
+    adjustments to federal gross income (If Line 1 is negative, fill in circle.)
+                              1.
+                              ,          ,        .00
+ 2. Portion of Line 1 that was taxed by another state or country                              2.
+                              ,          ,        .00
+ 3. Divide Line 2 by Line 1 and enter the result as a decimal amount
+    (Round to four decimal places)
+                              3.
+                              .
+ 4. Total North Carolina income tax (From Form D-400, Line 15)                              4.
+                              ,          ,        .00
+ 5. Multiply Line 4 by Line 3                              5.
+                              ,          ,        .00
+ 6. Amount of net tax paid to the other state or country on the income shown on Line 2                              6.
+                              ,          ,        .00
+7a. Credit for Income Tax Paid to Another State or Country
+    Enter the lesser of Line 5 or Line 6
+                              7a.
+                              ,          ,        .00
+7b. Enter the number of states or countries for which a credit is claimed                              7b.
+
+Part 2. Credits for Rehabilitating Historic Structures
+ On Lines 8a, 9a, 10a, and 11a, enter the amount of expenditures or expenses only if tax year 2022 is the first year the credit is taken. Note: For Lines
+ 8a and 9a, the expenditures and expenses must have been incurred prior to January 1, 2015.
+ On Lines 8b, 9b, 10b, 11b, 12, and 13, enter the amount of the tax credit taken.
+ 8. An income-producing historic structure (Article 3D)                8a.
+                              ,           ,           .00             8b.
+                              ,          ,        .00
+ 9. A nonincome-producing historic structure (Article 3D)              9a.
+                              ,           ,           .00             9b.
+                              ,          ,        .00
+10. An income-producing historic mill facility (Article 3H)           10a.
+                              ,           ,           .00            10b.
+                              ,          ,        .00
+11. A nonincome-producing historic mill facility (Article 3H)         11a.
+                              ,           ,           .00            11b.
+                              ,          ,        .00
+12. An income-producing historic structure (Article 3L)
+    (From Form NC-Rehab, Part 4, Line 23)                              If you take a credit on Lines 12
+                              12.
+                              ,          ,        .00
+                              ,          ,
+                              or 13, attach Form NC-Rehab to
+13. A nonincome-producing historic structure (Article 3L)
+    (From Form NC-Rehab, Part 4, Line 26)
+                              the front of Form D-400.                 13.
+                              .00
+Part 3. Computation of Total Tax Credits to be Taken for Tax Year 2022
+
+14. Tax credits carried over from previous years (Do not include any carryover of income tax credits
+    taken on Form NC-478 or Form NC-Rehab.)
+                              14.
+                              ,             ,        .00
+15. Reserved for Future Use                              15.
+                              ,             ,        .00
+16. Add Lines 7a, 8b, 9b, 10b, 11b, 12, 13, 14, and 15                              16.
+                              ,             ,        .00
+17. North Carolina income tax (From Form D-400, Line 15)                              17.
+                              ,             ,        .00
+18. Enter the lesser of Line 16 or Line 17                              18.
+                              ,             ,        .00
+19. Business incentive and energy tax credits (Attach Form NC-478 and any required supporting
+    schedules to the front of Form D-400)
+                              19.
+                              ,             ,        .00
+20. Total Tax Credits to be Taken for Tax Year 2022 (Add Lines 18 and 19. Enter the result here and on
+    Form D-400, Line 16.) The amount on Line 20 cannot exceed the tax shown on Form D-400, Line 15.
+                              20.
+                              ,             ,        .00
+

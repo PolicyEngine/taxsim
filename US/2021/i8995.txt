@@ -1,0 +1,637 @@
+Source: https://www.irs.gov/pub/irs-prior/i8995--2021.pdf
+SHA-256 of the PDF: d0ec117e179fe7a410a2ff607fa23a429d718e16c3da9b868ee3cb1aa75cde00
+
+2021                              Department of the Treasury
+                              Internal Revenue Service
+
+Instructions for Form 8995
+Qualified Business Income Deduction Simplified Computation
+Section references are to the Internal Revenue     Otherwise, use Form 8995-A, Qualified          deduction separately for the S and non-S
+Code unless otherwise noted.                     Business Income Deduction, to figure your        portions of the trust. The Form 8995 used
+                              QBI deduction.                              to compute the S portion’s QBI deduction
+Future Developments                              S corporations and partnerships. S
+                              must be attached as a PDF to the ESBT
+For the latest information about                              tax worksheet filed with Form 1041. When
+                              corporations and partnerships aren’t
+developments related to Form 8995 and                              attached to the ESBT tax worksheet, the
+                              eligible for the deduction, but must pass
+its instructions, such as legislation                              trust must show that the information is
+                              through to their shareholders or partners
+enacted after they were published, go to                              applicable to the S portion only, by writing
+                              the necessary information on an
+IRS.gov/Form8995.                              “ESBT” in the top margin of the Form
+                              attachment to Schedule K-1. See the
+                              8995. See the Instructions for Form 1041.
+                              Instructions for Form 1120-S, U.S. Income
+What’s New                              Tax Return for an S Corporation, and
+A method to track losses or deduc-               Form 1065, U.S. Return of Partnership            Determining Your
+tions suspended by other provisions.             Income.                              Qualified Trades or
+A worksheet is added to provide a                Cooperatives. Cooperatives aren’t                Businesses
+reasonable method to track and compute           eligible for the deduction. Instead,             Your qualified trades and businesses
+your previously disallowed losses or             cooperatives must provide the necessary          include your domestic trades or
+deductions to be included in your qualified      information to their patrons on Form             businesses for which you’re allowed a
+business income deduction calculation for        1099-PATR or an attachment to help               deduction for ordinary and necessary
+the year allowed. See Tracking Losses or         eligible patrons figure their deduction.         business expenses under section 162.
+Deductions Suspended by Other                    Certain agricultural or horticultural            However, trades or businesses conducted
+Provisions, later.                              cooperatives may qualify for a deduction         by corporations and the performance of
+                              under section 199A(g). See the                   services as an employee aren’t qualified
+General Instructions                             Instructions for Form 1120-C, U.S. Income        trades or businesses. Generally, specified
+                              Tax Return for Cooperative Associations,         service trades or businesses (SSTBs)
+Purpose of Form                              for rules applicable to agricultural and
+                              horticultural cooperatives.
+                              aren’t qualified trades or businesses.
+                              However, all or a part of the SSTB may be
+Use Form 8995 to figure your qualified
+                              Estates and trusts. To the extent that a         a qualified trade or business if your
+business income (QBI) deduction.
+                              grantor or another person is treated as          taxable income is at or below the
+Individual taxpayers and some trusts and
+                              owning all or part of a trust or estate, the     threshold or within the phase-in range.
+estates may be entitled to a deduction of
+up to 20% of their net QBI from a trade or       owner will compute its QBI deduction for            As provided in section 162, an activity
+business, including income from a                the portioned owned as if section 199A           qualifies as a trade or business if your
+pass-through entity, but not from a C            items had been received directly by the          primary purpose for engaging in the
+corporation, plus 20% of qualified real          owner. Generally, a non-grantor trust or         activity is for income or profit and you’re
+estate investment trust (REIT) dividends         estate may either claim the QBI deduction        involved in the activity with continuity and
+and qualified publicly traded partnership        or provide information to their                  regularity.
+(PTP) income. However, your total QBI            beneficiaries. In determining the QBI
+deduction is limited to 20% of your taxable      deduction or the information that must be           For purposes of section 199A, if you
+income, calculated before the QBI                provided to beneficiaries, the estate or         own an interest in a pass-through entity,
+deduction, minus net capital gain.               trust allocates section 199A items based         the trade or business determination is
+                              on the relative proportion of the estate's or    made at the entity level. Material
+Who Can Take the                              trust's distributable net income (DNI) for       participation under section 469 isn’t
+                              the tax year distributed (or required to be      required to qualify for the QBI deduction.
+Deduction                              distributed) to the beneficiary or retained      Eligible taxpayers with income from a
+Individuals and eligible estates and trusts      by the estate or trust. If the estate or trust   trade or business may be entitled to the
+that have QBI use Form 8995 to figure the        has no DNI for the tax year, section 199A        QBI deduction if they otherwise satisfy the
+QBI deduction if:                              items are allocated entirely to the estate or    requirements of section 199A.
+ • You have QBI, qualified REIT                  trust.
+dividends, or qualified PTP income or loss                              The ownership and rental of real
+                              Although estates and trusts may              property may constitute a trade or
+(all defined later),                             compute their own QBI deduction, to the
+ • Your 2021 taxable income before your          extent section 199A items are allocable to
+                              business if it meets the standard
+QBI deduction is less than or equal to                              described above. Also, Rev. Proc.
+                              the estate or trust, section 199A items          2019-38 provides a safe harbor under
+$164,900 if single, head of household,           allocated to beneficiaries aren’t includible
+qualifying widow(er), or are a trust or                              which a rental real estate enterprise will be
+                              in the estate’s or trust’s QBI deduction         treated as a trade or business for
+estate, $164,925 if married filing               computation. See the Instructions for Form
+separately, or $329,800 if married filing                              purposes of the QBI deduction. Rental real
+                              1041, U.S. Income Tax Return for Estates         estate that doesn’t meet the requirements
+jointly,                              and Trusts.
+ • You aren’t a patron in a specified                              of the safe harbor may still be treated as a
+agricultural or horticultural cooperative.       Electing Small Business Trusts                   trade or business for purposes of the QBI
+                              (ESBT). An ESBT must compute the QBI             deduction if it’s a section 162 trade or
+                              business.
+
+Jan 12, 2022                              Cat. No. 69662S
+   The rental or licensing of property to a         Exception 1: If your 2021 taxable           statement(s) to your Schedule B (Form
+commonly controlled trade or business           income before the QBI deduction is less         8995-A).
+operated by an individual or a                  than or equal to $164,900 if single, head of        If you’re not making an aggregation
+pass-through entity is considered a trade       household, qualifying widow(er), or are a       election and are therefore not required to
+or business under section 199A.                 trust or estate, $164,925 if married filing     file a Schedule B (Form 8995-A), attach
+                              separately , or $329,800 if married filing      your RPE’s aggregation statement(s), to
+Services performed as an employee
+                              jointly, your SSTB is treated as a qualified    your Form 8995-A.
+excluded from qualified trades or busi-
+                              trade or business.
+nesses. The trade or business of                              Your aggregations must be reported
+performing services as an employee isn’t            Exception 2: If your taxable income         consistently for all subsequent years,
+a trade or business for purposes of section     before the QBI deduction is more than           unless there is a significant change in
+199A. Therefore, any amounts reported           $164,900 but not more than $214,900 if          facts and circumstances that disqualify the
+on Form W-2, box 1, other than amounts          single, head of household, qualifying           aggregation.
+reported in box 1 if “Statutory Employee”       widow(er), or are a trust or estate, is more
+on Form W-2, box 13, is checked, aren’t         than $164,925 but not more than                 Note. You must combine the QBI, W-2
+QBI. If you were previously an employee         $214,925 if married filing separately , and     wages, and Unadjusted Basis
+of a business and continue to provide           is more than $329,800 but not more than         Immediately after Acquisition (UBIA) of
+substantially the same services to that         $429,800 if married filing jointly, an          qualified property for all aggregated trades
+business after you’re no longer treated as      applicable percentage of your SSTB is           or businesses, for purposes of applying
+an employee, there is a presumption that        treated as a qualified trade or business,       the W-2 wages and UBIA of qualified
+you’re providing services as an employee        you must complete Schedule A (Form              property limits. However, these limits
+for purposes of section 199A for the            8995-A).                              won’t apply until your income, before the
+3-year period after ceasing to be an            Aggregation. If you’re engaged in more          QBI deduction, is more than the threshold.
+employee. You can rebut this presumption        than one trade or business, each trade or       If your income is more than the threshold,
+on notice from the IRS by providing             business is a separate trade or business        you must use Form 8995-A.
+records such as contracts or partnership        for purposes of section 199A. However,
+agreements that corroborate your status         you may choose to aggregate multiple            Determining Your
+as a non-employee.                              trades or businesses into a single trade or     Qualified Business Income
+    For more information on if you’re an        business for purposes of figuring your          Your QBI includes qualified items of
+employee or an independent contractor,          deduction, if you meet the following            income, gain, deduction, and loss from
+see Pub. 15-A, Employer’s Supplemental          requirements.                              your trades or businesses that are
+Tax Guide, and Pub. 1779, Independent               1. You or a group of persons directly       effectively connected with the conduct of a
+Contractor or Employee.                         or indirectly own 50% or more of each           trade or business in the United States.
+SSTBs excluded from your qualified              trade or business for the majority of the tax   This includes qualified items from
+trades or businesses. An SSTB is                year, including the last day of the tax year,   partnerships (other than PTPs), S
+generally excluded from the definition of       and all trades or businesses use the same       corporations, sole proprietorships, and
+qualified trade or business.                    tax year end;                              certain estates and trusts that are allowed
+   An SSTB is any trade or business                 2. None of the trades or businesses         in calculating your taxable income for the
+providing services in the fields of:            are an SSTB and                              year.
+• Health;                              3. The trades or businesses meet at             To figure the total amount of QBI, you
+• Law;                              least two of the following factors:             must consider all items that are
+• Accounting;                              a. They provide products, property, or      attributable to the trade or business. This
+• Actuarial science;                            services that are the same or that are          includes, but isn’t limited to, unreimbursed
+• Performing arts;                              customarily offered together.                   partnership expenses, business interest
+• Consulting;                              expense, deductible part of
+• Athletics;                              b. They share facilities or share
+                              significant centralized business elements       self-employment tax, self-employment
+• Financial services;                              health insurance deduction, and
+• Brokerage services;                           such as personnel, accounting, legal,
+                              manufacturing, purchasing, human                contributions to qualified retirement plans.
+• Investing and investment management;                              QBI doesn’t include any of the following:
+• Trading or dealing in securities,             resources, or information technology
+partnership interests, commodities; or          resources.                              • Items that aren’t properly included in
+                              income.
+• Any trade or business where the                   c. They are operated in coordination
+                              • Income that isn’t effectively connected
+principal asset is the reputation or skill of   with, or reliance on, one or more of the
+                              with the conduct of a trade or business
+one or more of its employees or owners,         businesses in the aggregated group.
+                              within the United States (go to IRS.gov/
+as demonstrated by:
+                              If a relevant pass-through entity (RPE)      ECI).
+    –Receiving fees, compensation, or           aggregates multiple trades or businesses,        • Wage income (except “Statutory
+    other income for endorsing products         you may not separate the trades or              Employees” where Form W-2, box 13, is
+    or services;                              businesses aggregated by the RPE, but           checked).
+    –Licensing or receiving fees,               you may add additional trades or                 • Amounts received as reasonable
+    compensation or other income for the        businesses to the aggregation, if the rules     compensation from an S corporation.
+    use of taxpayer’s image, likeness,          above are met.                              • Amounts received as guaranteed
+    name, signature, voice, trademark, or                              payments.
+    any other symbols associated with the          If you choose to aggregate multiple
+                              trades or businesses, including or apart         • Amounts received as payments by a
+    individual’s identity; or                              partner for services other than in a
+    –Receiving fees, compensation, or           from any aggregations made by an RPE,
+                              complete Schedule B (Form 8995-A)               capacity as a partner.
+    other income for appearing at an                              • Items treated as capital gains or losses
+    event or on radio, television, or           before starting Part I of Form 8995-A. You
+                              must attach any RPE aggregation                 under any provision of the Internal
+    another media format.                              Revenue Code (Code).
+                              • Dividends and dividend equivalents.
+                              -2-                              Instructions for Form 8995 (2021)
+• Interest income not properly allocable         deduction is no longer suspended. For an           the patron reduction and use Form 8995-A
+to a trade or business.                          example of a reasonable method to track            to compute your QBI deduction.
+• Commodities transactions or foreign            and compute the amount of previously
+                              Determining if items on Schedule C
+currency gains or losses.                        disallowed losses or deductions to be
+                              (Form 1040) are included in QBI. The
+• Income, loss, or deductions from               included in your QBI deduction calculation
+                              net gain or loss reported on your
+notional principal contracts.                    in the year allowed, see Tracking Losses
+                              Schedule C (Form 1040) isn’t
+• Annuities (unless received in                  or Deductions Suspended by Other
+                              automatically included in your QBI. See
+connection with the trade or business).          Provisions, later.
+                              the QBI Flow Chart, later, to figure if an
+• Qualified REIT dividends.                              item of income, gain, deduction, or loss is
+• Qualified PTP income.                              When losses or deductions previously
+                              included in QBI.
+                              suspended by other Code provisions are
+    See the QBI Flow Chart, later, to figure     allowed in calculating taxable income, the
+if an item of income, gain, deduction, or        qualified portion of the loss or deduction         Determining Your
+loss is included in QBI.                         allowed under each provision is treated as         Qualified REIT Dividends
+                              a qualified net loss carryforward from a
+    Losses or deductions from a qualified
+trade or business that are suspended by          separate trade or business when
+                              and Qualified PTP Income/
+other provisions of the Internal Revenue         calculating the current year’s QBI                 Loss
+Code are not qualified losses or                 deduction. See Line 3.                             Qualified REIT dividends include any
+deductions and, therefore, are not                              dividends you received from a REIT held
+included in your QBI for the year. Such             Any qualified loss or deduction from an         for more than 45 days and for which the
+Code provisions include, but aren’t limited      SSTB allowed in calculating taxable                payment isn’t obligated to someone else
+to, sections 163(j), 179, 461(l), 465, 469,      income aren’t included on the Schedule A           and that isn’t a capital gain dividend or
+704(d), and 1366(d). Instead, qualified          (Form 8995-A) as the applicable                    qualified dividend, plus your qualified
+losses and deductions are taken into             percentage was previously determined               REIT dividends received from a regulated
+account in the tax year they’re included in      and applied in the year the loss or                investment company (RIC). This amount is
+calculating your taxable income.                 deduction was incurred and should not be           reported to you on Form 1099-DIV, line 5.
+                              redetermined in the year the loss or
+   When losses or deductions are                 deduction is allowed.                              Qualified PTP income or loss includes
+suspended, you must determine the                              your share of qualified items of income,
+qualified portion of the losses or               Determining if items included on                   gain, deduction, and loss from a PTP. It
+deductions that must be included in QBI in       Schedule K-1 are included in QBI. The              may also include gain or loss recognized
+subsequent years when allowed in                 amounts reported on your Schedule K-1              on the disposition of your partnership
+calculating your taxable income. In              as “QBI/Qualified PTP Items Subject to             interest that isn’t treated as a capital gain
+general, losses and deductions incurred          Taxpayer-Specific Determinations” from a           or loss.
+prior to 2018 are not qualified losses or        partnership, S corporation, estate, or trust
+deductions and are not included in QBI in        aren’t automatically included in your QBI.         Note. PTP income generated by an SSTB
+the year they are included in calculating        To figure if the item of income, gain,             may be limited to the applicable
+taxable income.                              deduction, or loss is included in QBI, you         percentage or excluded if your taxable
+                              must look to how it’s reported on your             income exceeds the threshold, in which
+    If a loss or deduction is partially          federal income tax return. For example,            case you may need to complete Part II of
+suspended, only the portion of the allowed       ordinary business income or loss is                Schedule A (Form 8995-A). See the
+loss or deduction attributable to QBI must       generally included in QBI if it was used in        Instructions for Form 8995-A for more
+be considered when determining QBI from          computing your taxable income, not                 information.
+the trade or business in the year the loss       excluded, suspended, or disallowed under
+or deduction is incurred. The portion of the                              When losses or deductions from a PTP
+                              any other section of the Code. Also, a
+allowed loss or deduction attributable to                              are suspended in the year incurred, you
+                              section 1231 gain or loss is only includible
+QBI is determined by first calculating the                              must determine the qualified portion of the
+                              in QBI if it isn’t capital gain or loss. See the
+percentage of the total loss attributable to                              losses or deductions that must be
+                              QBI Flow Chart, later, to figure if an item of
+QBI by dividing the portion of the total loss                              included as qualified PTP losses or
+                              income, gain, deduction, or loss is
+attributable to QBI by the overall total loss.                              deductions in subsequent years when
+                              included in QBI.
+The allowed loss or deduction is then                              allowed in calculating your taxable
+multiplied by this percentage to determine       Determining if information reported on             income. In general, losses and deductions
+the portion of the allowed loss or               your Form 1099-PATR is included in                 that were incurred prior to 2018 are not
+deduction attributable to QBI.                   QBI. The amounts reported to you as                qualified PTP losses or deductions and
+                              your share of patronage dividends and              are not included in calculating taxable
+   If your trade or business is an SSTB,         similar payments on Form 1099-PATR                 income.
+whether the trade or business is a               aren’t automatically included in your QBI.             If your PTP is an SSTB, whether the
+qualified trade or business is determined        Payments may be included in QBI to the             PTP loss is a qualified loss is determined
+based on your taxable income in the year         extent they are (1) related to your trade or       based on your taxable income in the year
+the loss or deduction is incurred. If your       business, (2) reported to you by the               the loss or deduction is incurred. If your
+taxable income is within the phase-in            cooperative as qualified income items on           taxable income is within the phase-in
+range in that year, you must determine           an attachment to Form 1099-PATR, and               range in that year, you must determine
+and apply the applicable percentage in the       (3) not payments reported as from an               and apply the applicable percentage in the
+year the loss or deduction was incurred to       SSTB, unless your taxable income is at or          year the loss or deduction was incurred to
+determine the qualified portion of the           below the threshold, in which case                 determine the qualified portion of the
+suspended loss or deduction.                     payments from SSTBs are included in                suspended loss or deduction.
+    Losses and deductions retain their           your QBI.
+                              Losses and deductions retain their
+status as either qualified or non-qualified         If you received qualified payments              status as either qualified or non-qualified
+from year to year while suspended.               reported to you on Form 1099-PATR from             from year to year while suspended.
+Therefore, you must track each category          a specified agricultural or horticultural          Therefore, you must track each loss or
+of loss or deduction until the loss or           cooperative, you must reduce your QBI by
+
+Instructions for Form 8995 (2021)                              -3-
+deduction from a PTP until the loss or         Line 3                              Line 12
+deduction is no longer suspended.
+                              Include here the qualified portion of trade     Enter the amount from your tax return as
+    When losses or deductions previously       or business (loss) carryforward allowed in      follows.
+suspended by other Code provisions are         calculating taxable income in the current        • Form 1040, 1040-SR, or 1040-NR,
+allowed in calculating taxable income, the     year, even if the loss was from a trade or      line 3a, plus your net capital gain. If you’re
+qualified portion of the loss or deduction     business that is no longer in existence.        not required to file Schedule D (Form
+allowed for each PTP is treated as a           See Determining Your Qualified Business         1040), your net capital gain is the amount
+qualified net loss carryforward from a         Income, earlier, and Tracking Losses or         reported on Form 1040, 1040-SR, or
+separate PTP when calculating the current      Deductions Suspended by Other                   1040-NR, line 7. If you file Schedule D
+year’s QBI deduction. See Line 7.              Provisions, later. Losses and deductions        (Form 1040), your net capital gain is the
+    Any qualified PTP loss or deduction        that remain suspended by other Code             smaller of Schedule D (Form 1040),
+from an SSTB allowed in calculating            provisions are not qualified losses and         line 15 or 16, unless line 15 or 16 is zero
+taxable income isn’t included on the           deductions and must be tracked                  or less, in which case nothing is added to
+Schedule A (Form 8995-A) as the                separately for use when subsequently            the qualified dividends.
+applicable percentage was previously           allowed in calculating taxable income.           • Form 1041, line 2b(2), plus your net
+calculated and applied in the year the loss                              capital gain. For estates or trusts required
+or deduction was incurred and should not
+                              Line 4                              to file Schedule D (Form 1041), add the
+be redetermined in the year the loss or        If you have a qualified business net loss       qualified dividends to the smaller of
+deduction is allowed.                          for the year, you don’t qualify for the QBI     Schedule D (Form 1041), line 18a(2), or
+                              deduction unless you have qualified REIT        line 19(2), unless either line 18a(2) or
+Specific Instructions                          dividends or PTP income. The loss will be
+                              carried forward to next year. This
+                              19(2) is zero or less, in which case nothing
+                              is added to the qualified dividends.
+Line 1                              carryforward doesn’t affect the                  • Form 1041-N, line 2b, plus the smaller
+If you aggregated multiple trades or           deductibility of the loss for purposes of       of Form 1041-N, Schedule D, line 10 or
+businesses into a single business, enter       any other provisions of the Code.               11, unless line 10 or 11 is zero or less, in
+the aggregation group name. For                              which case nothing is added to the
+                              Line 6                              qualified dividends.
+example, Aggregation 1, 2, 3, etc., instead
+                              Enter income as a positive number and            • Form 990-T filers who are trusts,
+of entering the business name, and leave
+                              losses as a negative number.                    Schedule D (Form 1041), the smaller of
+line 1(b) blank.
+                              line 18a(2) or 19(2), unless either
+                              Line 7
+Note. If you aggregated trades or                              line 18a(2) or 19(2) is zero or less, in
+businesses, you must attach Schedule B         Include here the qualified portion of PTP       which case the net capital gain for
+(Form 8995-A) or similar schedule.             (loss) carryforward allowed in calculating      purposes of section 199A is zero.
+                              taxable income in the current year, even if      • S-corporation portion of an ESBT, your
+   If you’re relying on the safe harbor        the loss was from a PTP that you no             ESBT Tax Worksheet, line 2b, plus the
+contained in Rev. Proc. 2019-38, enter         longer hold an interest in or is no longer in   smaller of your ESBT’s Schedule D (Form
+each enterprise as identified on the           existence. Losses and deductions that           1041), line 18a(2) or 19(2) is zero or less,
+statement required for use on the safe         remain suspended by other Code                  in which case nothing is added to your
+harbor. For example, Enterprise 1, 2, 3,       provisions are not qualified losses and         qualified dividends.
+etc.                              deductions and must be tracked
+                              separately from any qualified trade or          Line 15
+    Enter on line 1(b) the employer
+                              business losses for use when                    Enter this amount on your Form 1040 or
+identification number (EIN). If you don’t
+                              subsequently allowed in calculating             1040-SR, line 13; Form 1040-NR,
+have an EIN, enter your social security
+                              taxable income.                              line 13a; Form 1041, line 20; Form
+number (SSN) or individual taxpayer
+                              1041-N, line 9; Form 990-T, line 9; and
+identification number (ITIN). If you’re the    Line 8
+sole owner of an LLC that isn’t treated as a                              S-corporation portion of an ESBT, line 11.
+                              Any negative amount will be carried
+separate entity for federal income tax                              Line 16
+                              forward to the next year. This carryforward
+purposes, enter the EIN given to the LLC.
+                              doesn’t affect the deductibility of the loss    This is the amount to be carried forward to
+If you don’t have an EIN, enter the owner's
+                              for purposes of any other provisions of the     the next year. This amount will offset QBI
+name and tax identification number.
+                              Code.                              in later tax years regardless of whether the
+    Enter on line 1(c) the net qualified                              trade(s) or business(es) that generated
+business income or (loss) for the trade,
+                              Line 11
+                              the loss is still in existence. This
+business, or aggregation reported in the       Enter your taxable income figured before        carryforward doesn’t affect the
+corresponding row. Do not include here         any QBI deduction, computed as follows.         deductibility of any loss for purposes of
+any losses or deductions suspended from         • Form 1040, 1040-SR, or 1040-NR               any other provisions of the Code.
+use in calculating taxable income in the       filers: Form 1040, 1040-SR, or 1040-NR,
+current year or any portion of qualified       line 11, minus Form 1040, 1040-SR, or           Line 17
+losses or deductions previously                1040-NR, line 12c.                              If the amount is more than zero, the loss
+suspended by other Code provisions that         • Form 1041 filers: Form 1041, line 23,        must be carried forward to next year. This
+are allowed in calculating taxable income      plus Form 1041, line 20.                        amount will offset REIT dividends and PTP
+in the current year. See Line 3, later.         • Form 1041-N filers: Form 1041-N,             income in later tax years regardless of
+                              line 13, plus qualified income deduction        whether the qualified PTP(s) that
+Line 2                              reported on Form 1041-N, line 9.                generated the loss is still in existence.
+If you have more than five trades or            • Form 990-T filers: Form 990-T, Part I,       This carryforward doesn’t affect the
+businesses, attach a statement with the        line 11, plus Form 990-T, Part I, line 9.       deductibility of any loss for purposes of
+name and taxpayer identification number         • S-corporation portion of ESBT filers:        any other provisions of the Code.
+of the trade(s) or business(es) and include    ESBT Tax Worksheet, line 13, plus ESBT
+the income and loss from those trade(s) or     Tax Worksheet, line 11.
+business(es) in the total for line 2.
+
+                              -4-                              Instructions for Form 8995 (2021)
+ QBI Flow Chart
+ Figure 1. Use this chart to determine if an item of income, gain, deduction, or loss is included in QBI.
+
+   1. Is the item effectively connected with the conduct of a trade                 No
+   or business within the U.S.?
+              Yes
+
+   2. Is the item from a trade or business (this includes general
+   business income and deduction items as well as deductible tax on
+   self-employment income, self-employed health insurance,                          No
+   contributions to qualified retirement plans, unreimbursed
+   partnership expenses, interest expenses for the purchase of the
+   partnership/S corporation interest/stock)?
+
+              Yes
+   3. If the item is from a pass-through entity (partnership, S
+   corporation, or trust) and the character of the item can’t be
+   determined at the entity level (section 1231 gains/losses, involuntary           No
+   conversions, interest from debt financed distributions, etc.), did you
+   determine the item to be ordinary (not capital or personal)? Note: If
+   the item isn’t from a pass-through entity and it doesn’t require a
+   determination at the investor level, skip this test.
+              Yes
+
+   4. Is the item included in figuring your taxable income? Items
+   disallowed or limited, including the basis, at-risk, passive loss, or            No
+   excess business loss rules, aren’t included in QBI until the year
+   included in taxable income.
+
+              Yes
+
+   5. Is the item treated as a capital gain (loss) or dividend/dividend             Yes
+   equivalent?
+
+              No
+
+   6. Is the item interest income other than interest income allocable to
+   a trade or business? Note: Interest income from an investment of                 Yes
+   working capital, reserves, or similar accounts isn’t allocable to a
+   trade or business.
+
+              No
+
+   7. Is the item an annuity, other than an annuity received in                     Yes
+   connection with the trade or business?
+
+              No
+   8. Is the item a commodities transaction, foreign currency gain (loss)
+                              Yes
+   described in section 954(c)(1)(C) or (D), or from a notional principal
+   contract under section 954(c)(1)(F)?
+
+              No
+
+   9. Is the item income (loss) from a qualified PTP? If “Yes,” it’s not
+   QBI, but it’s included in the REIT/PTP component of the QBI                      Yes
+   computation. Include this item as a qualified item of income, gain,
+   deduction, or loss from a PTP.
+              No
+
+   10. Is the item W-2 wage income (except “Statutory Employees”                    Yes               This item isn’t QBI.
+   where Form W-2, box 13, is checked)?
+              No           See Figure 2, QBI Flow
+                           Chart (continued).
+
+
+
+
+Instructions for Form 8995 (2021)                              -5-
+QBI Flow Chart (continued)
+Figure 2. Use this chart to determine if an item of income, gain, deduction, or loss is included in QBI.
+
+ 11. Is the item an amount received for reasonable compensation
+ from an S corporation, an amount received as a guaranteed                              Yes
+ payment, or a payment received for services other than in a capacity
+ as a partner under section 707(a)?
+
+            No
+                              No
+ 12. Is the item related to an SSTB?
+
+           Yes
+                              Yes
+ 13. Is your taxable income at or below the threshold?
+            No
+
+ 14. Is your taxable income above the threshold and within the
+                              Yes         This item is QBI.         This item isn’t QBI.
+ phase-in range? If “Yes,” this item is partially includible in QBI. Use
+ Form 8995-A, instead, and complete Schedule A (Form 8995-A).
+
+            No
+
+
+
+
+                              -6-                             Instructions for Form 8995 (2021)
+Tracking Losses or                             used. To apply this rule, prior year              2. For the allocation to Non-QBI,
+                              suspended losses allowed must first be        multiply the remaining losses (after Step
+Deductions Suspended by                        allocated to any losses suspended from        4), up to the sum of the remaining
+Other Provisions                              pre-2018 years, 2017 and earlier, (row 1),    suspended losses reported in column H,
+                              until the pre-2018 losses are exhausted.      row 2, and column L, row 2, by 100% less
+         A worksheet, QBI Loss Tracking        All prior year suspended losses allowed       the amount in column B, row 2, and add it
+  !      Worksheet, is provided below that     allocated to pre-2018 years are Non-QBI.      to any amount already included in column
+ CAUTION can help you track your
+                              Once all pre-2018 losses have been used,      F, row 3.
+suspended losses. Losses and                   losses will be allocated based on the QBI
+deductions that would be properly                              3. If any prior year suspended losses
+                              Fixed Percentage in column B for each         allowed remain from column C, row 3,
+includible in QBI, if such loss or deduction   subsequent year in which losses were
+wasn't suspended (excluded from taxable                              after Steps 5(a) and (b), multiply the
+                              suspended.                              remaining losses (after Steps 5(a) and
+income) by other provisions, must be
+tracked separately for purposes of                              (b)), up to the sum of the remaining
+determining the future amount includible       Prior Year Suspended Losses                   suspended losses reported in column H,
+as negative QBI. Use as many copies of         Allowed in 2018                              row 3, and column L, row 3, by column B,
+the worksheet as necessary to separately                              row 3, and add it to any amount already
+                              Note. If column C, row 2, is zero, skip       included in column J, row 3.
+track your suspended loss(es) under each       Step 1 through Step 3.
+suspending provision.                              4. Then, multiply the remaining losses
+                              Step 1. Allocate prior year suspended         (after Steps 5(a) and (b)), up to the sum of
+Specific Instructions                          losses allowed from column C, row 2, up       the remaining suspended losses reported
+                              to the total suspended losses reported in     in column H, row 3, and column L, row 3,
+Note. All losses should be entered as a        column A, row 1, to column F, row 2.          by 100% less the amount in column B, row
+negative number on the worksheet.              Step 2. If there are any prior year           3, and add it to any amount already
+                              suspended losses allowed remaining from       included in column F, row 3.
+Column A. Total suspended losses in
+year of disallowance. For rows 1               column C, row 2, after Step 1, allocate the
+                              Step 6. Complete the instructions for
+through 5, enter your suspended losses         remaining prior year suspended losses
+                              columns G, K, H, and L for rows 1 through
+by year starting with any pre-2018 losses.     allowed between QBI and Non-QBI.
+                              3.
+Additional rows can be added as needed             1. For the allocation to QBI, multiply
+in future years. Allocate these losses         the remaining losses (after Step 1), up to
+between Non-QBI and QBI in columns E           the total suspended losses reported in
+                              Prior Year Suspended Losses
+and I. See below.                              column A, row 2, by column B, row 2, and      Allowed in 2020 and Beyond
+                              enter this amount in column J, row 2.         Repeat Step 4 through Step 6 and adjust
+Note. All pre-2018 losses are allocable to
+                              2. For the allocation to Non-QBI,         as necessary for any prior year suspended
+Non-QBI.
+                              multiply the remaining losses (after Step     losses allowed in column C, row 4, and
+Column E. Non-QBI suspended losses.            1), up to the total suspended losses          each row thereafter as applicable.
+For rows 1 through 5, enter suspended          reported in column A, row 2, by 100% less
+losses allocable to Non-QBI into the           the amount in column B, row 2, and add it        Additional year rows and columns may
+appropriate year row (for example, row 1,      to any amount already included in column      be added as needed in future years.
+pre-2018; row 2, 2018; row 3, 2019, etc.).     F, row 2.                              Columns G and K. Utilized “20XX.”
+Column I. QBI suspended losses. For                              Use these columns to show how the
+                              Step 3. Complete the instructions for         allocated prior year suspended losses
+rows 2 through 5, enter suspended losses
+                              columns G, K, H, and L for rows 1 and 2.      allowed in columns F and J are utilized
+allocable to QBI into the appropriate year
+row (for example, row 2, 2018; row 3,                              each year. For example, the loss reported
+2019, etc.).                              Prior Year Suspended Losses                   in column F for row 2 must tie the amount
+                              Allowed in 2019                              reported column G(i), row 6, and the loss
+Column B. QBI fixed percentage.                              reported in column F for row 3 must tie to
+Divide column I by column A for each year      Note. If column C, row 3, is zero, skip       the amount reported in column G(ii), row
+and enter the percentage in the                Step 4 through Step 6.                        6, etc.
+corresponding year row.
+                              Step 4. Allocate prior year suspended         Column H. Remaining suspended los-
+Column C. Prior year suspended los-            losses allowed from column C, row 3, up       ses. For each row, take the amount in
+ses allowed. For rows 2 through 5, enter       to the remaining suspended losses             column E less the amounts utilized in all
+any prior year suspended losses allowed        reported in column H, row 1, to column F,     columns G(i), G(ii), G(iii), and G(iv). This
+in the corresponding row for the year          row 3.                              amount can't be more than zero.
+allowed.
+                              Step 5. If there are any prior year           Column L. Remaining suspended los-
+Note. The total prior year suspended           suspended losses allowed remaining from       ses. For each row, take the amount in
+losses allowed entered in column C, row        column C, row 3, after Step 4, allocate the   column I less the amounts utilized in all
+6, can't exceed the total amount entered in    remaining prior year suspended losses         columns K(i), K(ii), K(iii), and K(iv). This
+column A, row 6.                              allowed between QBI and Non-QBI using         amount can't be more than zero.
+                              the FIFO method until each year's loss has
+Column F. Non-QBI allocated prior              been reduced to zero.                         Column D. Allowed losses limited by
+year suspended losses allowed and                  1. For the allocation to QBI, multiply    other Code sections. When a prior year
+Column J, QBI allocated prior year             the remaining losses (after Step 4), up to    suspended loss allowed under one Code
+suspended loses allowed. When                  the sum of the remaining suspended            section is subsequently limited by another
+allocating prior year suspended losses         losses reported in column H, row 2, and       Code section, this loss shouldn't be
+allowed (column C) between Non-QBI             column L, row 2, by column B, row 2, and      included in the QBI calculation until the
+(column F) and QBI (column J), the             enter this amount in column J, row 3.         loss is allowed in the computation of
+First-In-First-Out (FIFO) method must be                              taxable income. Instead, that loss is
+
+
+Instructions for Form 8995 (2021)                              -7-
+added to the total suspended losses in the      other Code sections between QBI and           G(i), row 6 ÷ (column G(i), row 6 + column
+year of disallowance under the new              Non-QBI, start with QBI for the 2018 row.     K(i), row 6)).
+limiting Code section for continuation of its   Take column K(i), row 6, divided by the           Continue the computation for columns
+suspension. This column along with row 7        sum of column K(i), row 6, plus column        K(ii) and G(ii), K(iii) and G(iii), and then for
+addresses how to account for such losses.       G(i), row 6, multiplied by column D, row 2,   columns K(iv) and G(iv), except multiply
+    In column D enter the amount of any         and enter this amount in column K(i), row     the percentage times the amount in
+prior year suspended losses allowed             7. Written as a formula: column K(i), row     column D, row 3, for 2019, column D, row
+under this Code section, but subsequently       7= column D, row 2 x (column K(i), row 6 ÷    4, for 2020, and column D, row 5, for
+disallowed under another Code section on        (column K(i), row 6 + column G(i), row 6)).   2021, respectively.
+the row for the year the loss was allowed           Next, compute the amount for Non-QBI
+                              Row 8. Total prior year suspended los-
+under this Code section. These amounts          for the 2018 row. Take column G(i), row 6,
+                              ses allowed that must be included in
+will be allocated between Non-QBI and           divided by the sum of column G(i), row 6+
+                              QBI. The amounts reported in columns
+QBI in columns G and K for the                  column K(i), row 6, multiplied by column
+                              K(i), K(ii), K(iii), and or K(iv) for row 8
+corresponding year. See row 7 below.            D, row 2, and enter this amount in column
+                              equals the loss amount that must be
+                              G(i), row 7. Written as a formula: column
+Row 7. Allocation of allowed losses                              included in your current year QBI,
+                              K(i), row 7 = column D, row 2 x (column
+limited by other Code sections. To                              respectively for each year, as a loss from
+allocate the allowed losses limited by                              a separate trade or business.
+
+
+
+
+                              -8-                             Instructions for Form 8995 (2021)
+                              Keep for Your Records
+
+
+  QBI Loss Tracking Worksheet
+  Use this worksheet to track losses or deductions suspended by other provisions and attributable to QBI using the FIFO method.
+  Code              [Enter the Code section limiting your loss]
+
+   Part I      Suspended & Allowed Losses
+                        A. Total suspended          B. QBI fixed percentage                        C. Prior year                    D. Allowed losses
+                           losses in year                              suspended                        limited by other
+                          of disallowance                              losses allowed                      Code sections
+   1.    Pre-2018                              0.00 %
+   2.        2018                              %
+   3.        2019                              %
+   4.        2020                              %
+   5.        2021                              %
+   6.        Total
+   Part II     Non-QBI Suspended and Allowed Losses
+  Allocable to Non-QBI
+                     E. Suspended   F. Allocated prior   G(i). Utilized         G(ii). Utilized       G(iii). Utilized     G(iv). Utilized   H. Remaining
+                         losses      year suspended           2018                   2019                   2020                2021          suspended
+                              losses allowed                              losses
+   1.  Pre-2018
+   2.       2018
+   3.       2019
+   4.       2020
+   5.       2021
+   6.       Total
+   7. Allocation of allowed losses limited by other
+      Code sections . . . . . . . . . .
+   Part III    QBI Suspended and Allowed Losses
+  Allocable to QBI
+                     I. Suspended   J. Allocated prior   K(i). Utilized         K(ii). Utilized       K(iii). Utilized     K(iv). Utilized   L. Remaining
+                         losses      year suspended           2018                   2019                   2020                2021          suspended
+                              losses allowed                              losses
+   1.  Pre-2018
+   2.       2018
+   3.       2019
+   4.       2020
+   5.       2021
+   6.       Total
+   7. Allocation of allowed losses limited by other
+      Code sections . . . . . . . . . .
+   8. Total prior year suspended losses allowed that
+      must be included in QBI   . . . . . . .
+
+
+
+
+Instructions for Form 8995 (2021)                              -9-
+Paperwork Reduction Act Notice We ask for the information on this form to carry out the Internal Revenue laws of the United
+States. You are required to give us the information. We need it to ensure that you are complying with these laws and to allow us to
+figure and collect the right amount of tax.
+   You are not required to provide the information requested on a form that is subject to the Paperwork Reduction Act unless the form
+displays a valid OMB control number. Books or records relating to a form or its instructions must be retained as long as their contents
+may become material in the administration of any Internal Revenue law. Generally, tax returns and return information are confidential,
+as required by section 6103.
+    The time needed to complete and file this form will vary depending on individual circumstances. The estimated burden for business
+taxpayers filing this form is approved under OMB control number 1545-0123 and is included in the estimates shown in the instructions
+for their business income tax returns. The estimated burden for all other taxpayers who file this form is shown below:
+
+
+ Form                      Recordkeeping                   Learning                       Preparing, copying, assembling and sending
+ 8995                      4 hrs., 43 min.                 51 min.                        2 hrs., 6 min.
+ 8995-A                    7 hrs., 52 min.                 1 hr., 53 min.                 6 hrs., 6 min.
+ Schedule A (8995-A)       3 hrs., 16 min.                 7 min.                         1 hr., 15 min.
+ Schedule B (8995-A)       1 hr., 34 min.                  —                              20 min.
+ Schedule C (8995-A)       1 hr., 19 min.                  7 min.                         50 min.
+ Schedule D (8995-A)       1 hr., 5 min.                   16 min.                        47 min.
+
+
+
+
+                              -10-                           Instructions for Form 8995 (2021)
+

@@ -1,0 +1,182 @@
+Source: https://taxsim.nber.org/historical_state_tax_forms/PA/2025/2025_pa-40dc.pdf
+SHA-256 of the PDF: 6abbe9cbaf97a405392191dbe311bead6bcbde876faa8f6349aad2fe9a3cd795
+
+               IMPORTANT: FILL IN FORM MUST BE DOWNLOADED ONTO YOUR COMPUTER PRIOR TO COMPLETING
+                              PA SCHEDULE DC                              2500810052
+                              Child and Dependent Care
+                              Enhancement Tax Credit
+                              PA-40 DC (EX) MOD 04-25 (FI)
+                              PA Department of Revenue                 2025                              OFFICIAL USE ONLY
+
+START    Name (if filing jointly, use name shown first on the PA-40)                              Social Security Number (shown first)
+ ➜
+         Spouse’s Name                              Spouse’s Social Security Number
+
+
+         In order to claim child and dependent care expenses, you must also claim the expenses on your Federal 1040 return. Include with the PA Schedule DC a completed
+         copy of your federal Form 2441 and 1040 Schedule 3.
+         You cannot claim a credit for child and dependent care expenses if your filing status is married filed separately unless you meet the requirements listed in the
+         instructions under Eligibility Requirements. If you meet these requirements, check this oval
+
+           SECTION I                 PERSONS/ORGANIZATIONS WHO PROVIDED CARE
+         Provide all information for each person/organization. If more than five, submit additional schedules as needed.
+          1.     CARE PROVIDER'S NAME                          FULL ADDRESS OF PROVIDER                              SSN/FEIN                   ID TYPE     AMOUNT PAID
+                              SSN
+                              FEIN
+                              SSN
+                              FEIN
+                              SSN
+                              FEIN
+                              SSN
+                              FEIN
+                              SSN
+                              FEIN
+
+
+           SECTION II                QUALIFYING PERSON(S) TO CLAIM FOR CHILD AND DEPENDENT CARE EXPENSES
+         Provide all information about your qualifying person(s). If you have more than five qualifying persons, submit additional schedules as needed.
+
+          1.            QUALIFYING PERSON'S NAME                              DOB                              QUALIFIED
+                              SSN/ITIN                 ID TYPE       RELATIONSHIP         EXPENSES
+                FIRST NAME                       LAST NAME                (MM/DD/YYYY)
+                              (See instructions)
+                              SSN
+                              ITIN
+                              SSN
+                              ITIN
+                              SSN
+                              ITIN
+                              SSN
+                              ITIN
+                              SSN
+                              ITIN
+
+
+           SECTION III               INCOME AND CALCULATION OF CREDIT
+          1.    Enter the total number of qualifying persons from Section II from all Schedules DC.                              1.
+
+          2.    Enter the amount as shown on Line 9a of your federal Form 2441. Enter on your PA-40, Line 23.                              2.
+
+
+
+
+                              2500810052                              2500810052
+
+
+     Reset Entire Form              TOP OF PAGE                              NEXT PAGE                        PRINT
+                              2025
+                              Instructions for PA-40 Schedule DC
+PA-40 DC IN 04-25
+                              Child and Dependent Care Enhancement Tax Credit
+
+                              .                              eral 1040 return.
+                GENERAL INFORMATION
+                              IMPORTANT: A completed copy of the federal Form
+PURPOSE OF SCHEDULE                              2441 and the 1040 Schedule 3 must be included with
+The purpose of the PA-40 Schedule DC, Pennsylvania Child            the filing of the PA-40 return. Failure to include these forms
+and Dependent Care Enhancement Tax Credit is to claim a             will result in the credit being removed or deducted from Line
+credit for child and dependent care expenses paid.                  23 of the PA-40.
+Pennsylvania residents who receive a credit under section           WHO QUALIFIES
+21 of the Internal Revenue Code of 1986 may claim a tax             In order to claim the credit on your PA-40, you must have
+credit against their Pennsylvania tax liability.                    incurred care expenses for:
+The expense amounts used to calculate the credit are                  ● A dependent child under age 13.
+capped at $3,000 (one qualifying person) and $6,000 (two              ● A spouse who was physically or mentally incapable of
+or more qualifying persons). The credit starts at 35 percent             self-care and lived with you for more than half the year.
+of those expense amounts and decreases to 20 percent for
+                              ● An individual who was physically or mentally incapable
+higher income levels. The credit is 100 percent of that
+                              of self-care, lived with you for more than half the year,
+amount.
+                              and either:
+ELIGIBILITY REQUIREMENTS
+                              ° Was your dependent; or
+The Pennsylvania credit follows the requirements of section
+21 of the Internal Revenue Code (IRC) and all regulations                ° Could have been your dependent, except that he or
+                              she received gross income of $5,050 or more, filed a
+promulgated under section 21 of the IRC. In general, mar-
+                              joint return, or could have been claimed as a
+ried persons must file a joint return to claim the credit.
+                              dependent on another taxpayer's return.
+If a taxpayer is married at the close of the tax year, the child    This credit is refundable, meaning qualified taxpayers will
+and dependent care credit is allowed only if the taxpayer           receive a refund of the credit in the event the credit exceeds
+and spouse file a joint return.                              their tax liability.
+PERSONS DIVORCED OR SEPARATED
+An individual is not considered married if the individual is                        FORM INSTRUCTIONS
+legally separated from his or her spouse under a decree of
+                              IDENTIFICATION INFORMATION
+divorce or of separate maintenance.
+                              Provide the name and Social Security number of the indi-
+PERSONS LIVING APART                              vidual shown first on the PA-40.
+You are considered unmarried for purposes of claiming the
+credit if your filing status is married filing separately and all                 LINE INSTRUCTIONS
+of the following apply:
+ ● you are married;
+ ● you file a separate return;                              SECTION I
+ ● you maintained as your home a household that is the              NAME OF CARE PROVIDER
+     principal abode of a qualifying individual for more than       Provide the name for each care provider (up to 5).
+     one-half of the tax year;
+ ● you furnished over one-half of the cost of maintaining           Enter the full address for each care provider (up to 5), listing
+     that household during the tax year; and                        the street address on the top line and the city, state, and zip
+                              code on the bottom line.
+ ● your spouse is not a member of that household during
+     the last six months of that tax year.                          SOCIAL SECURITY NUMBER OR FEIN
+If you meet all of the requirements to be treated as unmar-         Enter the Social Security number or Federal Employer Iden-
+ried, you can generally take the credit. However, if you do         tification Number for each care provider listed.
+not meet all of the requirements, you cannot generally take         ID TYPE
+the credit.
+                              Fill in the appropriate oval to indicate if the ID provided is a
+In order to claim the expenses on the PA Schedule DC, the           SSN (Social Security number) or FEIN (Federal Employer
+taxpayer must also have claimed the expenses on their Fed-          Identification Number).
+
+revenue.pa.gov                              PA-40 DC       1
+  PREVIOUS PAGE                              NEXT PAGE
+AMOUNT PAID
+Provide the amount paid to each care provider.
+                              LINE 2
+                              Enter the amount as shown on Line 9a of the taxpayer’s fed-
+                      SECTION II                              eral Form 2441. Enter the amount on Line 23 of the PA-40.
+                              Credit cannot exceed amount shown in chart on next page,
+Provide all information about your qualifying person(s).           based on number of dependents and amount of PA taxable
+NAME OF QUALIFYING INDIVIDUAL(S)                              income.
+Enter the first and last name of each qualifying person (up              NOTE: The expense amounts used to calculate the
+to 5).                              credit are capped at $3,000 (one qualifying person)
+                              and $6,000 (two or more qualifying persons). The credit
+DATE OF BIRTH
+                              starts at 35 percent of those expense amounts and de-
+Provide the date of birth for each qualifying person in the        creases to 20 percent for higher income levels. The credit
+format of month/day/year (MM/DD/YYYY).                             is 100 percent of that amount.
+SOCIAL SECURITY NUMBER OR ITIN
+Enter the Social Security number or Individual Taxpayer
+                              Household Income
+Identification Number for each qualifying person. If the child
+was born and died in 2025 and didn't have a SSN, enter
+"Died".                              $43,000 and under       Over $43,000
+ID TYPE
+Fill in the appropriate oval to indicate if the ID provided is a     1 Dependent            $1,050                $600
+SSN (Social Security number) or ITIN (Individual Taxpayer
+Identification Number). If the qualifying person only has an
+ATIN (Adoption Taxpayer Identification Number), fill in the            2 or more
+                              $2,100               $1,200
+oval for SSN.                              Dependents
+
+RELATIONSHIP
+Provide the taxpayer’s relationship to each qualifying person            IMPORTANT: If you have more than 5 care providers
+listed.                              or more than 5 qualifying persons, you must submit ad-
+                              ditional schedules as needed.
+QUALIFIED EXPENSES
+Enter the amount of qualified expenses for each qualifying
+person per the federal Form 2441, Part II, Line 2(d).
+
+                      SECTION III
+INCOME AND CALCULATION OF CREDIT
+
+                           LINE 1
+Enter the total number of qualifying persons from Section II
+from all Schedules DC.
+
+
+
+
+2      PA-40 DC                              revenue.pa.gov
+    PREVIOUS PAGE                              RETURN TO FORM
+

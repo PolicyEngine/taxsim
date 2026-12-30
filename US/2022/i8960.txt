@@ -1,0 +1,1605 @@
+Source: https://www.irs.gov/pub/irs-prior/i8960--2022.pdf
+SHA-256 of the PDF: 43514a68137b5d431bf7d982f6b4ac0b4bbdc22cda9f725b620d31fb5cde6475
+
+2022                              Department of the Treasury
+                              Internal Revenue Service
+
+Instructions for Form 8960
+Net Investment Income Tax—Individuals, Estates, and Trusts
+Section references are to the Internal Revenue   • Gross income and net gain specifically         Section 1.1411-10(g) election. An
+Code unless otherwise noted.                     excluded by section 1411, related                election made under Regulations section
+                              regulations, or other guidance published in      1.1411-10(g) (section 1.1411-10(g)
+Future Developments                              the Internal Revenue Bulletin.                   election). See Regulations Section
+For the latest information about                    Examples of excluded items are:               1.1411-10(g) Election, later.
+developments related to Form 8960 and            • Wages,                              Section 1411 trade or business.
+its instructions, such as legislation            • Unemployment compensation,                     Generally, a trade or business that’s either
+enacted after they were published, go to         • Alaska Permanent Fund Dividends,               a passive activity for the taxpayer or is a
+IRS.gov/Form8960.                              • Alimony,                              trade or business of trading in financial
+                              • Social security benefits,                      instruments or commodities. See section
+                              • Tax-exempt interest income,
+General Instructions                             • Income from certain qualified retirement
+                              1411(c)(2) and Regulations section
+                              1.1411-5(a).
+                              plan distributions, and
+Reminder                              • Income subject to self-employment
+These instructions are based mostly on           taxes.                              Recordkeeping
+Regulations sections 1.1411-1 through                              For the NIIT, certain items of investment
+                              Net investment income. Generally, net            income and investment expense receive
+1.1411-10.                              investment income includes gross income          different treatment than for the regular
+                              from interest, dividends, annuities,             income tax. Therefore, you need to keep
+Who Must File                              royalties, and rents, unless they’re derived     all records and worksheets for the items
+Attach Form 8960 to your return if your          from the ordinary course of a trade or           you need to include on Form 8960. Keep
+modified adjusted gross income (MAGI) is         business that isn’t (a) a passive activity, or   all records for the entire life of the
+greater than the applicable threshold            (b) a trade or business of trading in            investment to show how you calculated
+amount.                              financial instruments or commodities. In         basis. You’ll need to know what you did in
+                              addition, net investment income includes         prior years if the investment was part of a
+Purpose of Form                              other gross income derived from a trade or       carryback or carryforward.
+Use Form 8960 to figure the amount of            business that’s (a) a passive activity, or (b)
+                              a trade or business of trading in financial
+your Net Investment Income Tax (NIIT).
+                              instruments or commodities. Additionally,
+                              Application to Individuals
+Definitions                              net investment income includes net gain          U.S. citizens and residents. Individuals
+                              (to the extent taken into account in             who have for the tax year (a) MAGI that’s
+Controlled foreign corporation (CFC).            computing taxable income) attributable to        over an applicable threshold amount, and
+Generally, a CFC is any foreign                  the disposition of property other than           (b) net investment income, must pay 3.8%
+corporation if more than 50% of its voting       property held in a trade or business that’s      of the smaller of (a) or (b) as their NIIT.
+power or stock value is owned or                 not (a) a passive activity, or (b) a trade or
+considered owned by U.S. shareholders                              The applicable threshold amount is
+                              business of trading in financial instruments     based on your filing status.
+(as defined in section 951(b)) on any day        or commodities. To arrive at net
+during the tax year. Certain foreign                              • Married Filing Jointly or Qualifying
+                              investment income, the above items are           Widow(er) is $250,000.
+insurance companies are considered               reduced by deductions allowed against
+CFCs if more than 25% of their voting                              • Married Filing Separately is $125,000.
+                              the income tax that are properly allocable       • Single or Head of Household is
+power or stock value is owned or                 to those items of gross income or net gain.
+considered owned by U.S. shareholders                              $200,000.
+                              See section 1411(c) and Regulations
+(as defined in section 951(b)) on any day        sections 1.1411-4 and 1.1411-10(c).              Nonresidents. The NIIT doesn’t apply to
+during the tax year. See section 957(a)                              nonresident alien (NRA) individuals. If
+and (b). Additionally, certain foreign           Passive foreign investment company               you’re a U.S. citizen or resident married to
+insurance companies with related person          (PFIC). Generally, a PFIC is any foreign         an NRA, your filing status will be married
+insurance income may be CFCs. See                corporation if at least 75% of its gross         filing separately for purposes of
+section 953(c). A specified foreign              income is passive income or an average           determining your MAGI, net investment
+corporation described in section 965(e)(1)       of at least 50% of its assets produce            income, and whether you’re subject to the
+(B) and Regulations section 1.965-1(f)(45)       passive income or are held for the               NIIT. However, see information, later,
+(i)(B) that is not otherwise a CFC is treated    production of passive income. See section        about certain elections to file jointly with
+as a CFC for purposes of Regulations             1297(a).                              NRA spouses.
+section 1.1411-10. See Regulations               Qualified electing fund (QEF).
+section 1.965-1(d).                              Dual-resident individual. If you’re a
+                              Generally, a QEF is a PFIC for which the         dual-resident individual, within the
+Excluded income. Excluded income                 taxpayer has made an election under              meaning of Regulations section
+means:                              section 1295(b) and the PFIC complies            301.7701(b)-7(a)(1), you’ll generally be
+ • Income excluded from gross income in          with IRS requirements for determining            treated as a U.S. resident for purposes of
+chapter 1 of the Internal Revenue Code;          ordinary earnings and net capital gain.          the NIIT. However, you’ll be treated as an
+ • Income not included in net investment         See section 1295(a).                             NRA for purposes of the NIIT if:
+income; and                              • You determine you would be treated as
+                              a resident of a foreign country for
+
+Nov 4, 2022                              Cat. No. 53783S
+purposes of an income tax treaty between         sections 6013(g) and 6013(h),                  • Trusts that aren’t classified as “trusts”
+the United States and that foreign country;      respectively, and related regulations.         for federal income tax purposes. For
+• You elect to be treated as a resident of                              example:
+the foreign country for purposes of                 You can make either election on an
+                              amended return only if the tax year for            1. Real estate investment trusts, and
+computing your U.S. income tax liability;
+and                              which you’re making the election, and all          2. Common trust funds.
+                              tax years affected by the election, aren’t
+• You file Form 1040-NR, U.S.                              Special computational rules for quali-
+Nonresident Alien Income Tax Return,             closed by the period of limitations on
+                              fied funeral trusts (QFTs). The NIIT
+and Form 8833, Treaty-Based Return               assessment under section 6501.
+                              applies to the QFT (as defined in section
+Position Disclosure Under Section 6114 or            If you elect to apply a section 6013(g)    685) by treating each beneficiary's interest
+7701(b), as provided in Regulations              election for NIIT purposes and later           in that beneficiary's contract as a separate
+section 301.7701(b)-7(b).                        determine that you didn’t meet the criteria    trust. Complete one consolidated Form
+Dual-status individual. If you were a            for doing so in that tax year, your election   8960 for all beneficiary contracts subject
+dual-status individual—that is, an               for NIIT purposes will have no effect that     to NIIT.
+individual who was a resident of the             year and for all future years. However, if,        If a QFT has one or more beneficiary
+United States for part of the year and an        in a later year, you meet the criteria to      contracts that have net investment income
+NRA for the other part of the year—you’re        elect to apply your section 6013(g)            in excess of the threshold amount:
+subject to the NIIT only for the portion of      election for NIIT purposes, you’ll be           • Complete Form 8960, lines 1–12, using
+the year you were a U.S. resident. The           treated as though you did elect to apply       only the sum of the net investment income
+relevant threshold amount isn’t reduced or       your section 6013(g) election in that later    of the beneficiary contracts that have net
+prorated for a dual-status individual.           year unless you file (or amend) your return    investment income in excess of the
+                              for that later year to report your NIIT        threshold amount; and
+    If you were a U.S. resident on the last      without the election for NIIT purposes.
+day of the tax year, file Form 1040 or                              • On line 19b:
+1040-SR and attach a statement showing                              1. Insert the number of beneficiary
+your income for the part of the year you
+                              Application to Estates and                     contracts that have net investment income
+were a nonresident. You can use Form             Trusts                              in excess of the threshold amount next to
+1040-NR as the statement.                              the entry on the line, and
+                              Domestic estates and trusts. The NIIT
+    If you were a nonresident on the last        applies to estates and trusts that have            2. Multiply the number of beneficiary
+day of the tax year, file Form 1040-NR and       undistributed net investment income and        contracts that have net investment income
+attach a statement showing your income           adjusted gross income (AGI) in excess of       in excess of the threshold amount by the
+for the part of the year you were a U.S.         the threshold amount. The NIIT is 3.8% of      threshold amount for the year and enter
+resident. You can use Form 1040 or               the lesser of:                              that amount on line 19b.
+1040-SR as the statement.                         • The undistributed net investment                Example. For 2022, a QFT has a
+    For more information, see the                income for the tax year; or                    beneficiary contract with $14,000 of
+Instructions for Form 1040-NR and Pub.            • The excess, if any, of AGI (as defined in   interest income and another beneficiary
+519, U.S. Tax Guide for Aliens.                  section 67(e)) over the applicable             contract with $13,500 of dividend income.
+                              threshold amount.                              Neither contract has any properly
+Election To File Jointly With                              allocable deductions. The threshold
+                              The applicable threshold amount is the
+Nonresident Spouse—Section                       dollar amount at which the highest tax         amount for the 2022 tax year is $13,450.
+6013(g) or 6013(h)                              bracket in section 1(e) begins for the tax     Therefore, the QFT has two beneficiary
+                              year. See the instructions for Form 1041,      contracts with net investment income in
+If you and your spouse elect to file a joint
+                              Schedule G, line 1a, and the instructions      excess of the threshold amount for the
+return under section:
+                              for Form 1041-QFT, line 12, for the dollar     year.
+• 6013(g) (where an NRA is married to a
+U.S. citizen or resident at the end of the       amount at which the highest tax bracket            The QFT will report $14,000 on line 1
+tax year); or                              begins for the tax year.                       (interest) and $13,500 on line 2
+• 6013(h) (where at least one spouse             Exception for certain domestic trusts.         (dividends). Lines 12, 18a, and 19 would
+was an NRA at the beginning of the tax           The following trusts aren’t subject to the     each be $27,500 ($14,000 plus $13,500).
+year, but is a U.S. citizen or resident          NIIT.                              Enter “2” on the dotted line at the end of
+married to a U.S. citizen or resident at the                              line 19b and enter $26,900 ($13,450 × 2)
+                              • Trusts that are exempt from income           on the entry line for 19b. Lines 19c and 20
+end of the tax year),                            taxes imposed by subtitle A of the Internal
+you can also elect to apply the joint return     Revenue Code.                              will be $600 ($27,500 less $26,900). On
+election for NIIT purposes. If you made a                              line 21, enter the NIIT liability of $22.80
+                              1. Charitable trusts and qualified         ($600 × 3.8% (0.038)).
+section 6013(g) or 6013(h) election, but
+                              retirement plan trusts exempt from tax
+don’t elect to apply the joint return election                              Special computational rules for elect-
+                              under section 501.
+for NIIT purposes, then, for NIIT purposes,                              ing small business trusts (ESBTs).
+you’ll file as married filing separately.            2. Charitable Remainder Trusts
+                              The NIIT has special computational rules
+                              exempt from tax under section 664.
+   To make either election for NIIT                              for ESBTs. In general, ESBTs compute
+                              • A trust or decedent's estate in which all    their NIIT in 3 steps.
+purposes, use your combined items of             of the unexpired interests are devoted to
+income, gain, loss, and deduction from           one or more of the purposes described in           1. The ESBT separately calculates
+your joint return to figure your net             section 170(c)(2)(B).                          the undistributed net investment income of
+investment income and MAGI; use the              • Trusts that are classified as “grantor       the S portion and non-S portion according
+married filing jointly return applicable         trusts” under sections 671–679.                to the general rules for trusts under
+threshold amount ($250,000); and check           • Electing Alaska Native Settlement            chapter 1 of the Code, and then combines
+the appropriate checkbox near the top of         Funds (described in section 646).              the undistributed net investment income of
+Form 8960, Part I.                              • Perpetual Care (Cemetery) Trusts             the S portion and the non-S portion. In the
+                              (described in section 642(i)).                 case of an ESBT that has an S portion and
+   Once you make either election, its                              a non-S portion, complete lines 1–11 of
+duration and termination are governed by
+
+                              -2-                              Instructions for Form 8960 (2022)
+Form 8960 using the items from the non-S      regardless of whether you materially             during the 10 tax years immediately prior
+portion, and add undistributed net            participate. There are limited exceptions        to this tax year.
+investment income of the S portion to net     for rentals. See the discussion on rentals,
+investment income on line 7.                  later. For more details on passive                  If you qualify, your gross rental income
+    2. The ESBT determines its AGI,           activities, see the Instructions for Form        from your rental real estate activity is
+solely for purposes of NIIT, by adding the    8582, Passive Activity Loss Limitations,         treated as though derived in the ordinary
+net income or net loss from the S portion     and Pub. 925, Passive Activity and At-Risk       course of a trade or business and isn’t
+to the AGI of the non-S portion as a single   Rules.                              included in your net investment income. If
+item of income or loss. See the                              you qualify in the year you dispose of the
+                              Trade or Business Activities                     property used in the rental real estate
+instructions for line 19a for more
+information.                              The definition of trade or business for NIIT     activity, the amount of gain or loss from
+                              purposes is limited to a trade or business       the disposition is also deemed to be
+    3. To determine whether the ESBT is       within the meaning of section 162. This is       derived from property used in the ordinary
+subject to NIIT, the ESBT compares the        more restrictive than the definition of a        course of a trade or business and isn’t
+combined undistributed net investment         trade or business activity for purposes of       included in your net investment income.
+income with the excess of its AGI over the    the passive activity loss rules. For
+section 1(e) threshold.                       example, under the passive activity loss         Note. For real estate professionals with a
+         For an ESBT with only S              rules, a trade or business includes any          Regulations section 1.469-9(g) election in
+                              activity conducted in anticipation of the        effect, all of your rental real estate
+  TIP corporation income (no non-S
+         portion), complete Form 8960         commencement of a trade or business              activities constitute a single activity for
+using the items from the S portion. For       and any activity involving research or           purposes of applying the 500-hour test
+ESBTs with an S portion and a non-S           experimentation. In some cases, income           described in Safe Harbor for Real Estate
+portion, use Form 8960 as a worksheet for     from activities that aren’t passive activities   Professionals above.
+calculating the amounts to enter on line 7    under section 469 will be included in net
+                              investment income because the activity           Note. If you're a real estate professional
+and line 19a. On the S portion's Form
+                              doesn’t rise to the level of a trade or          under section 469(c)(7), but you’re unable
+8960 worksheet, enter the S portion's net
+                              business within the meaning of section           to satisfy the qualifications for the safe
+investment income on line 7 of the trust's
+                              162. The activity must be a trade or             harbor, you’re not precluded from
+Form 8960 and combine line 19a of the
+                              business within the meaning of section           establishing that the gross income and
+Form 8960 worksheet with the non-S
+                              162 and be nonpassive for purposes of            gain or loss from the disposition of
+portion's AGI to arrive at the amount on
+                              section 469 before the income is excluded        property associated with your rental real
+line 19a.
+                              from the NIIT. If you own an interest in a       estate activity isn’t included in net
+    See Regulations section 1.1411-3(c)       pass-through entity, the determination of        investment income.
+for more details and examples.                whether that’s a trade or business is made       Special Rules for Certain Rental
+                              at that entity's level.
+Special computational rules for bank-                              Income
+ruptcy estates of an individual. A            Real Estate Professionals                        For income tax purposes, Regulations
+bankruptcy estate of an individual debtor     If you’re a real estate professional for         section 1.469-2(f)(6) generally
+is treated as an individual for purposes of   purposes of section 469(c)(7), your rental       recharacterizes what would otherwise be
+the NIIT. Regardless of the actual marital    income or loss won’t be passive if you           passive rental income from a taxpayer's
+status of the debtor, the applicable          materially participated in the rental real       property as nonpassive where the
+threshold for purposes of determining the     estate activity. For additional information      taxpayer rents the property for use in a
+NIIT is the amount applicable for a married   on real estate professionals, see section        trade or business in which the taxpayer
+person filing separately.                     469(c)(7) and Pub. 925.                          materially participates. Similarly, for
+Distributions from foreign estates and                              income tax purposes, a rental activity
+foreign trusts. If you’re a U.S. person          However, your rental income is                that’s properly grouped with a trade or
+who receives a distribution of income from    included in net investment income if the         business activity in which the taxpayer
+a foreign estate or foreign trust, you must   income isn’t derived in the ordinary course      materially participates under Regulations
+generally include the distribution in your    of a trade or business. Qualifying as a real     section 1.469-4(d)(1) is a nonpassive
+net investment income calculation to the      estate professional doesn’t necessarily          activity. For purposes of calculating your
+extent that the income is included in your    mean you’re engaged in a trade or                net investment income, the gross rental
+AGI for regular income tax purposes.          business with respect to the rental real         income in both of these situations is
+However, you don’t need to include any        estate activities. If your rental real estate    treated as though it’s derived in the
+distributions of accumulated income that      activity isn’t a section 162 trade or            ordinary course of a trade or business.
+you receive from a foreign trust.             business or you don’t materially                 Further, upon the disposition of the assets
+                              participate in the rental real estate            associated with the rental activity, any
+Note. The NIIT doesn’t apply directly to      activities, the rental income will be            gain or loss is also treated as gain or loss
+foreign estates or foreign trusts.            included in NIIT.                              attributable to the disposition of property
+                              held in a nonpassive trade or business
+                              Safe Harbor for Real Estate
+Passive Activity                              and not included in your net investment
+                              Professionals                              income.
+General Rules                              You qualify for the safe harbor if you’re a
+Net investment income generally includes      real estate professional for purposes of         Treatment of Former Passive
+income and gain from passive activities. A    section 469 and you:                             Activities
+passive activity for purposes of net          • Participate in each rental real estate         A former passive activity is any activity
+investment income has the same meaning        activity for more than 500 hours during the      that was a passive activity in a prior tax
+as under section 469. A passive activity      tax year, or                              year but isn’t a passive activity in the
+includes any trade or business in which       • Participated in a rental real estate           current year. A prior tax year's unallowed
+you don’t materially participate. A passive   activity for more than 500 hours in any 5        loss from a former passive activity is
+activity also includes any rental activity,   tax years (whether or not consecutive)           allowed to the extent of current year
+
+Instructions for Form 8960 (2022)                              -3-
+income from the activity. For purposes of             However, under the NIIT “fresh start”       Required statements. Attach a
+determining your net investment income,           election, you may regroup for the first tax     statement to your return for the year of
+suspended losses from former passive              year you’re subject to the NIIT (without the    disposition. Your statement must include:
+activities are allowed as a properly              effect of the regrouping). You may regroup       • The name and taxpayer identification
+allocable deduction, but only to the extent       only once under this election and that          number of the partnership or S corporation
+nonpassive income from the same activity          regrouping will apply to the tax year for       of which the interest was transferred,
+is included in your net investment income         which you regroup and all future tax years.      • The amount of the transferor's gain or
+in that year. For more information, see           If you’re subject to the NIIT for 2013 and      loss on the disposition of the interest for
+Regulations section 1.1411-4(g)(8) and            you don’t regroup, you may make the             regular income tax purposes included on
+examples.                              election for the first tax year beginning       line 5a,
+                              after 2013 that you’re subject to the NIIT.      • The information provided by the
+Disposition of Entire Interest
+                              You may regroup on an amended               partnership or S corporation to the
+If you disposed of your entire interest in a      return, but only if you weren’t subject to      transferor relating to the disposition (if
+passive activity or a former passive activity     the NIIT on your original return (or            any), and
+to an unrelated person in a fully taxable         previously amended return), and if,              • The amount of adjustment to gain or
+transaction, your losses allocable to the         because of a change to the original return,     loss due to basis adjustments attributable
+activity for that year aren’t limited by the      you owe NIIT for the year. For additional       to ownership in certain CFCs and QEFs.
+passive activity loss rules for income tax        rules regarding regrouping on amended
+purposes. A fully taxable transaction is a                              Deferred recognition sales (install-
+                              returns, see Regulations section
+transaction in which you recognize all                              ment sales and private annuities). If
+                              1.469-11(b)(3)(iv)(C).
+realized gain or loss. For purposes of                              you disposed of a partnership interest or S
+calculating your net investment income,           Disclosure requirements. Regroupings            corporation stock in an installment sale
+these losses may be properly allocable            under the NIIT “fresh start” are subject to     transaction to which section 453 applies,
+deductions, depending on the underlying           the disclosure requirements of Rev. Proc.       you need to calculate your adjustment to
+character and origin of the losses.               2010-13.                              net gain in the year of the disposition,
+                              even if the disposition occurred prior to
+Note. If you dispose of an activity that’s        Disposition of Partnership                      2013. The difference between the amount
+always been a passive activity, the                              reported for regular income tax and NIIT
+suspended passive losses from that
+                              Interest or S Corporation                       will be taken into account when each
+activity are allowed in full as a properly        Stock                              payment is received. You must attach the
+allocable deduction.                              In general, an interest in a partnership or S   statement described above to your return
+                              corporation isn’t property held for use in a    in the first year you’re subject to NIIT. In
+Note. If you dispose of an activity that’s a      trade or business and, therefore, gain or       subsequent years, attach a statement to
+former passive activity, any suspended            loss from the sale of a partnership interest    your return that provides “Adjustment
+passive losses allowed in the year of             or S corporation stock is included in your      relates to a deferred recognition sale first
+disposition by reason of section 469(f)(1)        net investment income.                          reported on line 5c of the (enter year)
+(A) are included as properly allocable                              return.”
+deductions, but only to the extent the gain       Adjustment
+on the disposition of the activity is             The amount of the gain or loss from the         Regulations Section
+included in net investment income (before         disposition for regular income tax
+taking into account any suspended                 purposes is included on Form 8960,
+                              1.1411-10(g) Election
+losses). Any suspended passive losses             line 5a, as a gain or loss. If you materially   In general, you may make the election
+that are allowed by reason of section             participated (as defined under the passive      provided in Regulations section
+469(g) are allowed as additional properly         activity loss rules) in a trade or business     1.1411-10(g) if you own stock of a CFC or
+allocable deductions.                             activity of the partnership or S corporation    QEF. If a section 1.1411-10(g) election is
+                              (or one of its subsidiaries) and that trade     in effect for stock of a CFC or QEF,
+Economic Grouping                              or business activity isn’t the trade or         generally, the amounts you include in
+You can treat one or more trade or                business of trading in financial instruments    income for regular income tax purposes
+business activities, or rental activities, as a   or securities, then you must calculate the      under sections 951, 951A, and 1293 from
+single activity if those activities form an       adjustment to report on line 5c. The            the stock of the CFC or QEF are included
+appropriate economic unit for measuring           adjustment described below only applies         in net investment income, and
+gain or loss under the passive activity loss      to dispositions of equity interests in          distributions from the stock of the CFC or
+rules. For additional information on              partnerships and stock in S corporations        QEF, described in section 959(d) or
+passive activity grouping rules, see Pub.         and doesn’t apply to gain or loss               1293(c), are excluded from net investment
+925.                              recognized on, for example, indebtedness        income.
+Regrouping rules. The passive activity            owed to the taxpayer by a partnership or S          Your election applies only to the
+grouping rules determine the scope of             corporation.                              specific stock of the CFC or QEF for which
+your trade or business and whether that               For more information on how to              it’s made and stock of the CFC or QEF
+trade or business is a passive activity for       calculate the adjustment to report on           that you subsequently acquire. If you own
+purposes of the NIIT. The proper grouping         line 5c, see Proposed Regulations section       a CFC or QEF through certain domestic
+of a rental activity with a trade or business     1.1411-7.                              pass-through entities, such as a domestic
+activity won’t generally convert any gross                              partnership, the entity may make the
+income from rents into gross income               Note. If the tax basis of the interest in the   election for the stock of the CFC or QEF
+derived from a trade or business.                 partnership or S corporation for NIIT           and you’ll be considered as having made
+   Generally, you may not regroup                 purposes is different than for regular          the election with respect to the stock of the
+activities unless your grouping was clearly       income tax purposes due to certain              CFC or QEF owned or subsequently
+inappropriate when originally made, or has        adjustments associated with income from         acquired by the pass-through entity. The
+become clearly inappropriate because of           CFCs or QEFs, the amount of gain or loss        election by the pass-through entity applies
+changed facts and circumstances.                  may exceed the amount reported for              only to stock of the CFC or QEF held or
+                              regular income tax purposes.                    subsequently acquired directly or
+
+                              -4-                              Instructions for Form 8960 (2022)
+indirectly by the pass-through entity. The      for the first time with this return and        line 1, use line 7 to adjust your net
+pass-through entity's election doesn’t          include on the statement a declaration that    investment income.
+apply to any stock of the CFC or QEF that       you elect under Regulations section                If line 1 includes self-charged interest
+you personally hold or subsequently             1.1411-10(g) to apply the rules in section     income received from a partnership or S
+acquire. If the entity doesn’t make the         1.1411-10(g).                              corporation that’s a nonpassive activity
+election, you may make the election for                              (other than a trade or business of trading
+the stock of the CFC or QEF owned               Special Rule for Traders in                    in financial instruments or commodities),
+through the entity.
+                              Financial Instruments or                       see Line 7—Other Modifications to
+                              Investment Income, later, for a possible
+Timing of election. Your election applies
+to the tax year for which it’s made and
+                              Commodities                              adjustment to net investment income.
+later tax years, and applies to all interests   Gains and losses from your trade or
+in the CFC or QEF that you later acquire.       business of trading in financial instruments
+                              or commodities aren’t subject to
+                              Line 2—Ordinary Dividends
+You can’t revoke the election. In general,
+the election must be made no later than         self-employment taxes. However, interest
+                              expense and other investment expenses          Enter the amount of ordinary dividends
+the first tax year beginning after 2013, in                              received. Include the following amount
+which you include an amount in income for       are deducted by a trader on Schedule C
+                              (Form 1040), Profit or Loss From               from your return.
+regular income tax purposes under                              • Form 1040 or 1040-SR, line 3b.
+section 951(a), 951A, or 1293(a) for the        Business, if the expenses are from the
+                              trading business. A special rule may apply     • Form 1041, line 2a.
+stock of the CFC or QEF, and are subject                              • Form 1041-QFT, line 2a.
+to NIIT or would be subject to NIIT if you      to a trader in financial instruments or
+                              commodities to reduce net investment           • Form 1040-NR, ordinary dividends
+made the election for the stock of the CFC                              received for period of U.S. residency
+or QEF. The election may be made for a          income. The trader's interest and other
+                              investment expenses, to the extent the         shown on attached statement.
+tax year beginning before 2014. The
+election can be made on an original or an       expenses aren’t used to reduce the
+                              trader's self-employment income, may be          See Special computational rules for
+amended return, provided that the tax year                              qualified funeral trusts (QFTs) and
+for which the election is made, and all tax     deductible for NIIT.
+                              Dual-status individual, earlier.
+years affected by the election, aren’t
+closed by the period of limitations on
+assessment under section 6501. For more
+                              Specific Instructions                          Adjustments to dividends. If line 2
+                              includes dividends from employer
+information, see Regulations section                              securities held in an employee stock
+1.1411-10(g).
+                              Part I—Investment Income                       ownership plan (ESOP) that are
+                              deductible under section 404(k) or Alaska
+   Example. If, in 2022, a single               Elections for Investment                       Permanent Fund Dividends, include those
+individual acquires stock in a QEF, has a       Income                              amounts as negative modifications on
+QEF inclusion of $5,000, and has MAGI of        If you’re making the section 6013(g) or        line 7. See Line 7—Other Modifications to
+$150,000, the individual wouldn’t have to       6013(h) election (see Election To File         Investment Income, later.
+make a section 1.1411-10(g) election for        Jointly With Nonresident
+2022 because section 1411 isn’t                 Spouse—Section 6013(g) or 6013(h),
+applicable. If, in 2023, the individual has                              Line 3—Annuities
+                              earlier), check the corresponding
+MAGI in excess of $200,000, and the             checkbox.
+individual would like to take QEF                              Enter the gross income from all annuities,
+inclusions into account for purposes of            If you’re making or have made a             except annuities paid from the following.
+section 1411 in the same manner and in          section 1.1411-10(g) election (see              • Section 401—Qualified pension,
+the same tax year as those amounts are          Regulations Section 1.1411-10(g)               profit-sharing, and stock bonus plans.
+taken into account for Code chapter 1           Election, earlier), check the corresponding     • Section 403(a)—Qualified annuity plans
+purposes, the individual must make the          checkbox and attach a statement to your        purchased by an employer for an
+section 1.1411-10(g) election for 2023 in       return as described earlier under Content      employee.
+the time and manner described in                requirements of election.                       • Section 403(b)—Annuities purchased
+Regulations section 1.1411-10(g).                              by public schools or section 501(c)(3)
+                              tax-exempt organizations.
+Content requirements of election. If            Line 1—Taxable Interest                         • Section 408—Individual retirement
+you’re making or made the election in a                              accounts (IRAs) or annuities.
+prior year, you must check the checkbox         Enter the amount of taxable interest            • Section 408A—Roth IRAs.
+for “Regulations section 1.1411-10(g)           received. Include the following amount          • Section 457(b)—Deferred
+election” on the Form 8960 filed with your      from your return.                              compensation plans of a state and local
+original or amended return. In addition,        • Form 1040 or 1040-SR, line 2b.               government and tax-exempt organization.
+you must attach a statement to your             • Form 1041, line 1.                            • Amounts paid in consideration for
+return, which includes the following.           • Form 1041-QFT, line 1a.                      services (for example, distributions from a
+• Your name and social security number          • Form 1040-NR, taxable interest               foreign retirement plan that are paid in the
+(individuals) or employer identification        received for period of U.S. residency          form of an annuity and include investment
+number (EIN) (estates and trusts).              shown on attached statement.                   income that was earned by the retirement
+• The following information for each CFC                              plan).
+or QEF for which an election is made.             See Special computational rules for
+                              How your annuities are reported to
+    1. The name of the CFC or QEF.              qualified funeral trusts (QFTs) and
+                              you. Net investment income from
+    2. Either the EIN of the CFC or QEF,        Dual-status individual, earlier.
+                              annuities is reported to a recipient on
+or, if the CFC or QEF doesn’t have an EIN,      Adjustments to interest. Interest              Form 1099-R, Distributions From
+the reference ID number of the CFC or           income earned in the ordinary course of        Pensions, Annuities, Retirement or
+QEF.                              your non-section 1411 trade or business is     Profit-Sharing Plans, IRAs, Insurance
+In addition, list separately each CFC or        excluded from net investment income. If        Contracts, etc. However, the amount
+QEF for which an election is being made         this type of interest income is included on    reported on Form 1099-R may also
+
+Instructions for Form 8960 (2022)                              -5-
+include annuity payments from retirement       • Rental activities, even if you do                2. Net income from property rented to
+plans that are exempt from NIIT. Amounts       materially participate in them, unless         a nonpassive activity. See Special Rules
+subject to NIIT should be identified with      you’re a real estate professional.             for Certain Rental Income, earlier.
+code “D” in box 7. If code “D” is shown in
+box 7 of Form 1099-R, include on Form                              Note. Any income from an estate or trust
+                              Line 4b—Adjustment for Net
+8960, line 3, the taxable amount reported                              reported on Part III of Schedule E (Form
+in box 2a of Form 1099-R. However, if the      Income or Loss Derived in the                  1040) that excluded net investment
+payor checks box 2b indicating the taxable     Ordinary Course of a Non-Section               income is taken into account on line 7.
+amount can’t be determined, you may            1411 Trade or Business                         Don’t report those adjustments on line 4b.
+need to calculate the taxable portion of                              For line 4b adjustments, enter net
+your distribution. See Pub. 939, General       Enter the net positive or net negative                 positive amounts as a negative
+Rule for Pensions and Annuities, and Pub.      amount for the following items included on
+                              !
+                              CAUTION adjustment and enter net negative
+575, Pension and Annuity Income, for           line 4a that aren’t included in determining    amounts as a positive adjustment.
+details.                              net investment income.
+                              • Net income or loss from a section 162       Lines 5a–5d—Gains and
+Line 4a—Income From Passive                    trade or business that’s not a passive
+                              activity and isn’t engaged in a trade or
+                              Losses on the Dispositions of
+Trades/Businesses, Rental Real                              Property
+                              business of trading financial instruments
+Estate, Royalties, Partnerships, S             or commodities.                              Generally, net gain from the disposition of
+Corporations, and Trusts                        • Net income or loss from a section 1411      property not used in a trade or business
+                              trade or business that’s taken into account    and net gain or loss from the disposition of
+Enter the following amount from your           in determining self-employment income.         property held in a section 1411 trade or
+properly completed return.                      • Royalties derived in the ordinary course    business is included in net investment
+• Schedule 1 (Form 1040), line 3.              of a section 162 trade or business that’s      income if included in taxable income.
+• Schedule 1 (Form 1040), line 5.              not a passive activity.
+                              • Passive losses of a former passive              Gains and losses that aren’t taken into
+• Form 1041, line 3.                              account in computing taxable income
+• Form 1041, line 5.                           activity that are allowed as a deduction in
+                              the current year by reason of section          aren’t taken into account in computing net
+• Form 1041-QFT, the portion of line 4                              investment income. For example, gain that
+that’s income and loss that properly would     469(f)(1)(A).
+                              isn’t taxable by reason of section 121 (sale
+be reported by a trust filing Form 1041 on                              of a principal residence) or section 1031
+Form 1041, line 5.                              In addition, use line 4b to adjust for
+                              certain types of nonpassive rental income      (like-kind exchanges) isn’t included in net
+• Form 1040-NR, the amount properly                              investment income.
+reported on the attachment to your Form        or loss derived in the ordinary course of a
+1040-NR representing the amount that           section 162 trade or business. For
+                              See Lines 5a–5d—Net Gains and
+you would properly include on Schedule 1       example, line 4b includes the following
+                              Losses Worksheet, in these instructions,
+(Form 1040), line 5, if you were filing Form   items.
+                              for assistance in calculating net gain or
+1040 or 1040‐SR and including income            • Nonpassive net rental income or loss of     loss includible in net investment income.
+and loss only for your period of U.S.          a real estate professional where the rental
+residency.                              activity rises to a section 162 trade or
+                              business.
+                              • Net rental income or loss that’s a          Line 5a—Net Gain or Loss From
+  See Special computational rules for          nonpassive activity because it was
+qualified funeral trusts (QFTs) and                              Disposition of Property
+                              grouped with a trade or business under
+Dual-status individual, earlier.               Regulations section 1.469-4(d)(1). See         Calculate and enter the amount of net gain
+                              Special Rules for Certain Rental Income,       or loss from the disposition of property by
+Note. Income reported on Schedule 1
+                              earlier.                              combining the following amounts from
+(Form 1040), line 3, and Schedule 1 (Form
+1040), line 5, include both passive and         • Other rental income or loss from a          your properly completed return.
+                              section 162 trade or business reported on       • Form 1040 or 1040-SR, line 7, and
+nonpassive income, and are added to
+                              Schedule K-1 (Form 1065), Partner's            Schedule 1 (Form 1040), line 4.
+line 4a of Form 8960. Nonpassive income
+                              Share of Income, Deductions, Credits,           • Form 1041, lines 4 and 7.
+included on Schedule C (Form 1040) and
+                              etc., line 3, from a partnership, or            • Form 1041-QFT, line 3, and the portion
+Schedule E (Form 1040), Supplemental
+                              Schedule K-1 (Form 1120-S),                    of line 4 attributed to ordinary gain/(loss).
+Income and Loss, is removed (as a
+                              Shareholder's Share of Income,                  • Form 1040‐NR, the amounts properly
+negative) on line 4b, so that only passive
+                              Deductions, Credits, etc., line 3, from an S   reported on the attachment to your Form
+income from Schedule C (Form 1040),
+                              corporation, where the activity isn’t a        1040‐NR representing the amounts that
+and Schedule E (Form 1040) remain on
+                              passive activity.                              you would enter on Form 1040 or 1040‐
+line 4c.
+                              • Net income that’s been recharacterized      SR, line 7, and Schedule 1 (Form 1040),
+    A passive Schedule C trade or              as not from a passive activity under the       line 4, if you were filing Form 1040 or
+business is any business that you did not      section 469 passive loss rules and is          1040‐SR and including net gain or loss
+materially participate in (for                 derived in the ordinary course of a section    only for your period of U.S. residency.
+income-producing actions), or any trade        162 trade or business. For example:
+that you did not have involvement in on a                              See Special computational rules for
+                              1. Net rental income or loss from a
+regular, continuous, and substantial basis                              qualified funeral trusts (QFTs) and
+                              rental that meets an exception under
+(for income-producing actions).                              Dual-status individual, earlier.
+                              Regulations section 1.469-1T(e)(3)(ii), the
+                              activity rises to a section 162 trade or
+   There are two kinds of passive              business, and you materially participated      Note. If you incur gain or loss from a
+activities.                              in the activity; or                            disposition that isn’t reported as described
+• Trade or business activities in which                              in the previous paragraph, report it on
+you don’t materially participate during the                              line 7. See Line 7—Other Modifications to
+year.                              Investment Income, later.
+
+                              -6-                              Instructions for Form 8960 (2022)
+Lines 5a–5d—Net Gains and Losses Worksheet                              Keep for Your Records
+                              (A)                          (B)          Total of columns (A)+(B)
+                              Capital gains/(losses):            Ordinary gains/
+                              Form 1040 or 1040-SR,           (losses): Schedule 1
+                              line 7; Form 1041,           (Form 1040), line 4;
+                              line 4; Form 1041-QFT,            Form 1041, line 7;
+                              line 3; Form 1040-NR,            Form 1041-QFT,
+                              statement reflecting            portion of line 4
+                              U.S. residency portion         attributed to ordinary
+                              of Form 1040 or             gain/(loss); Form
+                              1040-SR, line 7           1040-NR, statement
+                              reflecting U.S.
+                              residency portion of
+                              Schedule 1 (Form
+                              1040), line 4
+                              Enter
+1.         Beginning net gains and losses                              this
+                              amount
+                              on line 5a
+2.         Gains and losses excluded from net investment income. Use current year amounts for lines 2a–2g and 2i.
+      (a) Enter net gains from the disposition of property used in a
+          non-section 1411 trade or business (enter as negative
+          amounts):
+          Name of Trade or Business                     Amount         (                              )(                      )
+                              (                  )
+                              (                  )
+      (b) Enter net losses from the disposition of property used in
+          a non-section 1411 trade or business (enter as positive
+          amounts):
+          Name of Trade or Business                     Amount
+
+
+
+
+      (c) Enter net losses from a former passive activity allowed
+           by reason of section 469(f)(1)(A) . . . . . . . . . . . . . . . .
+      (d) Gains recognized in the current year for payments
+           received on an installment sale obligation or private
+           annuity for the disposition of property used in a
+           non-section 1411 trade or business . . . . . . . . . . . . . .              (                              )
+      (e) Enter the net gain attributable to the net unrealized
+           appreciation (NUA) in employer securities . . . . . . . . . .               (                              )
+       (f) In the case of a QEF (other than a QEF held in a section
+           1411 trade or business) for which a section 1.1411-10(g)
+           election isn’t in effect, enter the amount treated as
+           long-term capital gain for regular income tax purposes
+           under section 1293(a)(1)(B) . . . . . . . . . . . . . . . . . . . .         (                              )
+      (g) Enter any other gains and losses included in net
+           investment income that aren’t otherwise reported on
+           Form 8960 and any other gains and losses excluded
+           from net investment income reported on line 5a. (Enter
+           excluded gains as a negative number and excluded
+           losses as a positive number.) . . . . . . . . . . . . . . . . . . .
+      (h) Enter the amount reported on line 2(i) of this worksheet
+           from your prior tax year return calculations. Enter as a
+           positive number . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+       (i) If you don’t have a capital loss carryover to next year,
+           then skip this line and go to line 2(j). Otherwise, enter the
+           lesser of (i)(1) or (i)(2) as a negative amount . . . . . . . .             (                              )
+           (i)(1) If the sum of the amounts
+           entered on lines 2(a)–2(h) and
+           line 3(d), column (A), is greater than
+           zero, enter that amount here.
+           Otherwise, enter -0- on line 2(i) and
+           go to line 2(j) . . . . . . . . . . . . . . . . .
+                              OR
+           (i)(2) The amount of capital loss
+           carried over to next year (Schedule D
+           (Form 1040), line 16, less the amount
+           allowed as a current deduction on
+           Schedule D (Form 1040), line 21)
+           entered as a positive
+           number . . . . . . . . . . . . . . . . . . . .
+                              Enter
+       (j) Sum of lines 2(a) through 2(i)                              this
+                              amount
+                              on line 5b
+
+
+
+
+Instructions for Form 8960 (2022)                              -7-
+Lines 5a–5d—Net Gains and Losses Worksheet—continued                              Keep for Your Records
+                              (A)                        (B)            Total of columns (A)+(B)
+                              Capital gains/(losses):        Ordinary gains/
+                              Form 1040 or 1040-SR,       (losses): Schedule 1
+                              line 7; Form 1041, line 4;    (Form 1040), line 4;
+                              Form 1041-QFT, line 3;        Form 1041, line 7;
+                              Form 1040-NR, statement         Form 1041-QFT,
+                              reflecting U.S. residency       portion of line 4
+                              portion of Form 1040 or     attributed to ordinary
+                              1040-SR, line 7          gain/(loss); Form
+                              1040-NR, statement
+                              reflecting U.S.
+                              residency portion of
+                              Schedule 1 (Form
+                              1040), line 4
+3.            Adjustment for gains and losses attributable to the disposition of interests in partnerships and S corporations
+      (a)        (i) Enter the amount of net gain from the disposition of a
+      Net            partnership or S corporation included on line 5a to which
+     Gains           section 1411(c)(4)(A) applies . . . . . . . . . . . . . . . . .
+                (ii) Enter the amount of net gain included in net investment
+                     income after the application of Regulations section
+                     1.1411-7. (The sum of columns A and B of line 3(a)(ii)
+                     must be less than, or equal to, the sum of columns A and
+                     B of line 3(a)(i).) . . . . . . . . . . . . . . . . . . . . . . . . . .
+               (iii) Enter the difference between line 3(a)(i) and line 3(a)
+                     (ii) . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+   (b)           (i) Enter the amount of net loss from the disposition of a
+  Net                partnership or S corporation included on line 5a to which
+ Losses              section 1411(c)(4)(B) applies . . . . . . . . . . . . . . . . .
+                (ii) Enter the amount of net loss included in net investment
+                     income after the application of Regulations section
+                     1.1411-7. (The sum of columns A and B of line 3(b)(ii)
+                     must be less than, or equal to, the sum of columns A and
+                     B of line 3(b)(i).) . . . . . . . . . . . . . . . . . . . . . . . . . .
+               (iii) Enter the difference between line 3(b)(i) and line 3(b)
+                     (ii) . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+  (c)            (i) Enter the amount of gain recognized in the current year
+Deferred             attributable to payments received on an installment sale
+ Sales               obligation or private annuity that was attributable to the
+                     disposition of an interest in a partnership or an S
+                     corporation in a year preceding the current year. Also
+                     report any gain or loss associated with section 736(b)
+                     payments on this line . . . . . . . . . . . . . . . . . . . . . .
+                (ii) Enter the amount of adjustment attributable to such
+                     gain . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+               (iii) Subtract line 3(c)(ii) from line 3(c)(i) . . . . . . . . . . . . .
+      (d)     Combine the amounts on lines 3(a)(iii), 3(b)(iii), and 3(c)                              Enter this
+              (iii) . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .                              amount
+                              on line 5c
+4.            Sum of items reported on lines 5a–5c
+                              Enter this
+Add lines 1, 2(j), and 3(d) . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .                              amount
+                              on line 5d
+
+
+              If the amount of gain for NIIT purposes is less than the amount of gain for regular income tax purposes, the entry on line 3(a)(iii), 3(b)(iii),
+ TIP          or 3(c)(iii) should be a negative number.
+              If the amount of loss for NIIT purposes is less than the amount of loss for regular income tax purposes, the entry on line 3(a)(iii), 3(b)(iii),
+              or 3(c)(iii) should be a positive number.
+
+
+
+
+                              -8-                              Instructions for Form 8960 (2022)
+Line 5b—Net Gain or Loss From                   the value of your employer securities after      statements, earlier, to your return for the
+Disposition of Property That Isn’t              the distribution from a qualified plan isn’t a   year of the disposition.
+                              distribution within the meaning of section
+Subject to Net Investment Income                1411(c)(5) and is included in net                Line 6—Adjustments to
+Tax                              investment income.
+                              Investment Income for Certain
+                              Shareholders of CFCs and QEFs with-              CFCs and PFICs
+Use line 5b to adjust the amounts included      out a section 1.1411-10(g) election. In
+on line 5a for gains and losses that are        the case of a QEF (other than a QEF held
+excluded from the calculation of net                              If you own stock, directly or indirectly, in a
+                              in a section 1411 trade or business) for
+investment income. Enter the amount of                              CFC or a PFIC (other than certain CFCs
+                              which a section 1.1411-10(g) election isn’t
+gains (as a negative number) and losses                              and PFICs held in a section 1411 trade or
+                              in effect, enter the amount treated as
+(as a positive number) included on line 5a                              business or PFICs marked to market
+                              long-term capital gain for regular income
+that are excluded from net investment                              under a provision of Code chapter 1 other
+                              tax purposes under section 1293(a)(1)(B).
+income. For example, line 5b will include                              than section 1296), use line 6 for
+                              Also, in the case of a disposition of a      adjustments necessary to calculate your
+amounts such as the following.
+                              CFC or QEF (other than a CFC or QEF              net investment income.
+ • Gain or loss from the sale of property       held in a section 1411 trade or business)
+held in a non-section 1411 trade or
+                              for which a section 1.1411-10(g) election            Income from investments in CFCs and
+business.
+                              isn’t in effect, enter the increase or           PFICs is generally included in the
+    1. However, if the losses are               decrease in the amount of gain or loss for       calculation of net investment income and,
+attributable to formerly suspended passive      NIIT purposes over the amount of gain or         in many cases, will be included (in whole
+losses of the non-section 1411 trade or         loss for regular income tax purposes.            or in part) on other lines of Form 8960.
+business, such gains and losses are             However, if the gain is higher (or the loss      Generally, dividends from a CFC or a
+excluded from net investment income to          larger) for NIIT purposes compared to            PFIC that are included in your regular
+the extent the nonpassive income from the       regular income tax purposes, in which            income tax base are included on Form
+non-section 1411 trade or business is           case there’s no impact to the adjustment         8960, line 2, and gains and losses derived
+excluded from net investment income.            for capital loss carryforwards for NIIT          from the stock of a CFC or a PFIC that are
+See Regulations section 1.1411-4(g)(8)          purposes, enter the difference on line 6.        included in your regular income tax base
+for more information and examples.
+                              Adjustments to your capital loss carry-          are generally included on Form 8960,
+    2. Gain or loss from the sale of            forwards. Starting in 2014, capital loss         line 5. Also, income derived from CFCs
+property held in a non-section 1411 trade       carryforwards must be adjusted if any sum        and certain PFICs you hold in a section
+or business doesn’t include substantially       of all capital gain or loss amounts              1411 trade or business is generally
+appreciated property that’s                     excluded from net investment income on           reported on Form 8960, line 4a.
+recharacterized as portfolio income. See        lines 5b and 5c was a net loss (the sum of
+Substantially appreciated property, later.      all excluded capital losses was greater             Line 6 is used for adjustments that are
+ • Gain attributable to net unrealized          than the sum of all excluded capital gains).     the result of additional rules. These
+appreciation (NUA) in employer securities       Generally, the annual adjustment to your         additional rules may apply when you own
+held by a qualified plan. See Net gain          capital losses carryforward is the lesser of:    an interest in a CFC or PFIC and may
+attributable to NUA in employer securities
+                              • The amount of your capital loss               require you to subtract or add amounts not
+held by a qualified plan, later.                carryforward from the previous year (the         otherwise included on Form 8960. These
+ • Adjustments to your capital loss             sum of carryforward amounts reflected on         additional rules vary depending on the set
+carryforwards for items of excluded loss.       Schedule D (Form 1040), Capital Gains            of anti-deferral rules that apply to you for
+See Adjustments to your capital loss            and Losses, lines 6 and 14); or                  regular income tax purposes, and for
+carryforwards, later.
+                              • The amount of excluded capital losses         CFCs and QEFs, and depending on
+Substantially appreciated property.             in excess of excluded capital gain in the        whether you have a section 1.1411-10(g)
+Generally, Regulations section 1.469-2(c)       previous year.                              election in effect for the CFC or QEF. For
+(2)(iii)(A) provides that if an interest in                              more information about determining the
+                              See Lines 5a–5d—Net Gains and
+property previously used in a nonpassive                              amount to report on line 6, see
+                              Losses Worksheet, in these instructions,
+activity but not used in a passive activity                              Regulations section 1.1411-10.
+                              for assistance with the calculation of
+for more than 2 years prior to disposition is   capital loss carryforwards. In addition, see     Section 1296 mark-to-market PFICs.
+substantially appreciated at the time of        Proposed Regulations section 1.1411-4(d)         Generally, if you’re subject to the section
+disposition, any gain from the disposition      (4)(iii) for more information and a              1296 mark-to-market rules for a PFIC,
+is treated as not from a passive activity.      comprehensive example of the application         you’ll include in net investment income
+The recharacterized gain may be taken           of this rule.                              any amounts included in income for
+into account under section 1411(c)(1)(A)                              regular income tax purposes under
+(iii) if the gain is attributable to the        Pass-through entities. If you hold an
+                              section 1296(a)(1) and deduct from net
+disposition of property and                     interest in a pass-through entity, the
+                              investment income any amounts deducted
+recharacterized as portfolio income.            determination of whether a trade or
+                              from income for regular income tax
+                              business exists is made at that entity's
+Net gain attributable to NUA in em-                              purposes under section 1296(a)(2). Use
+                              level.
+ployer securities held by a qualified                              line 6 to make increases or decreases to
+plan. Any gain attributable to NUA (within                              net investment income as a result of this
+the meaning of section 402(e)(4)) that you
+                              Line 5c—Adjustment From                          rule (for items that aren’t otherwise
+realize on a disposition of employer            Disposition of Partnership Interest              reflected on Form 8960).
+securities held by a qualified plan is a        or S Corporation Stock                           Section 1291 funds. If you’re subject to
+distribution within the meaning of section                              the section 1291 rules for a PFIC, you’ll
+1411(c)(5) and isn’t included in net            Enter the amount from the worksheet for          include in net investment income any
+investment income. However, any gain            lines 5a–5d, Part II, line 3d. Attach a          “excess distributions that are dividends for
+realized on a disposition of employer           statement as described in Required               NIIT purposes as well as any gains that
+securities attributable to appreciation in                              are treated as excess distributions for
+
+Instructions for Form 8960 (2022)                              -9-
+regular income tax purposes.” Use line 6        of shares of a CFC or QEF. However, if             2. Substitute interest and dividend
+to make the increases to net investment         the gain included in net investment            payments (generally reported on Form
+income as a result of the application of this   income is higher than the amount reported      1099-MISC, Miscellaneous Income).
+rule (for items that aren’t otherwise           for regular income tax (or the loss is             3. Net positive periodic payments
+reflected on Form 8960).                        greater), report the adjustment on line 6.     received from a notional principal contract
+CFCs and QEFs with a section                              (NPC) that’s referenced to property
+                              Note. Even if you don’t have a section         (including an index) that produces (or
+1.1411-10(g) election in effect. If you         1.1411-10(g) election in place for a CFC
+have a section 1.1411-10(g) election in                              would produce if the property were to
+                              or QEF, there are certain instances in         produce income) interest, dividends,
+effect for a CFC or QEF, you’ll include in      which distributions to you from the CFC or
+net investment income any inclusions                              royalties, or rents. For example, an
+                              QEF may not be subject to NIIT. For            interest rate swap, cap, or floor and an
+under section 951(a), 951A, or 1293(a)          example, if a prior holder of the CFC or
+derived from the CFC or QEF. Inclusions                              equity swap would be treated as an NPC
+                              QEF had made a section 1.1411-10(g)            that produces net investment income.
+under section 1293(a)(1)(B) may be              election for that CFC or QEF and you
+reported elsewhere on Form 8960, such                              • Gains and losses from the disposition
+                              receive a distribution of earnings and         of property not included on line 5a that are
+as on line 5a. Use line 6 to make the           profits that were previously included in the
+increases to net investment income as a                              taken into account in computing taxable
+                              net investment income of the prior holder,     income. For example:
+result of the application of this rule (for     you may not be subject to NIIT on that
+items that aren’t otherwise reflected on        distribution. For more information, see            1. Gain or loss from the disposition of
+Form 8960).                              Regulations section 1.1411-10.                 an annuity or life insurance contract (see
+                              Line 3—Annuities, earlier); and
+Note. If you included in income an
+                              Line 7—Other Modifications to                      2. Casualty and theft losses reported
+amount under section 951(a) or section
+                              on Schedule A (Form 1040), Itemized
+1293(a) for a CFC or QEF in 2013 and            Investment Income                              Deductions, line 15 (enter as a negative
+made an election under Regulations
+                              amount).
+section 1.1411-10(g) after 2013 for that        Use line 7 to report additional net            However, gains and losses attributable to
+CFC or QEF, special rules may apply to          investment income modifications to net         assets held in a non-section 1411 trade or
+certain distributions of previously taxed       investment income that aren’t otherwise        business aren’t included in net investment
+income from the CFC or QEF that aren’t          specified on lines 1–6. For example, use       income. For more information, see
+subject to regular income tax. For more         line 7 to report additions and modifications   Line 5b—Net Gain or Loss From
+information, see Regulations section            to net investment income, such as the          Disposition of Property That Isn’t Subject
+1.1411-10.                              following.                              to Net Investment Income Tax, earlier.
+CFCs and QEFs without a section                  • Section 1411 net operating loss (NOL)
+                              (enter as a negative amount). See Section      Other section 62(a)(1) deductions.
+1.1411-10(g) election in effect. If you
+                              1411 NOL, later.                              Use line 7 to report additional deductions
+don’t have a section 1.1411-10(g) election
+in effect for a CFC or QEF, you’ll generally     • Any deductions described in section         attributable to a section 1411 trade or
+                              62(a)(1) that are properly allocable to a      business that aren’t included on lines 4–6.
+include in net investment income certain
+                              passive activity or trading business, but      Generally, these deductions are
+distributions of previously taxed income
+                              aren’t taken into account on line 4a or 5a     above-the-line deductions reported on
+from the CFC or QEF that aren’t subject to
+                              (enter as a negative amount). See Other        Schedule 1 (Form 1040), lines 11–25.
+regular income tax. In addition, other
+special rules may apply, including rules        section 62(a)(1) deductions, later.
+                              • Adjustments for distributions from          Note. Expenses associated with the trade
+that provide, as applicable, alternative                              or business of trading in financial
+basis calculations for your basis in the        estates and trusts. See Distributions from
+                              estates and trusts, later.                     instruments or commodities that are
+CFC or QEF, or your basis in a domestic                              reported on your Schedule C (Form 1040)
+partnership or S corporation that owns the       • Section 404(k) dividends reported on
+                              line 2 (enter as a negative amount). See       are reported on Form 8960, line 10. See
+interest in the CFC or QEF. Also, the                              Special rule for traders in financial
+amount of investment interest expense           Line 2—Ordinary Dividends, earlier.
+                              • Interest income reported on line 1          instruments or commodities, later.
+you take into account for NIIT purposes
+may be increased or decreased from the          received from certain nonpassive activities
+                              (entered as a negative amount). See            Note. Early withdrawal penalty (Schedule
+amount taken into account for regular                              1 (Form 1040), line 18) is reported on
+income tax purposes. (For additional            Self-charged interest, later.
+                              • Recoveries of deductions taken on a         Form 8960, line 10.
+information on all of these rules, see
+Regulations section 1.1411-10.) As a            prior year's Form 8960. See Deduction          Form 8814 election. Parents electing to
+result of these rules, you may need to          recoveries, later.                             include their child's dividends and capital
+include amounts in net investment income         • Other items of net investment income        gain distribution in their income by filing
+that aren't otherwise reported on Form          (or properly allocable deductions) not         Form 8814 include on Form 8960, line 7,
+8960 or make adjustments to amounts             otherwise included on Form 8960 reported       the amount on Form 8814, line 12,
+reported elsewhere on Form 8960. For            on Schedule 1 (Form 1040), line 8z; Form       excluding Alaska Permanent Fund
+example, you may need to include                1041, line 8; Form 1041-QFT, lines 4 and       Dividends.
+distributions from a CFC or a QEF in net        9; Form 1040-NR, amount on statement
+                              reporting tax items for your period of U.S.    Distributions from estates and trusts.
+investment income. Use line 6 to make                              Enter the amount from box 14, code H, of
+increases or decreases to net investment        residency corresponding to Schedule 1
+                              (Form 1040), line 8z. For example, these       Schedule K-1 (Form 1041), Beneficiary's
+income as a result of the application of this                              Share of Income, Deductions, Credits, etc.
+rule (for items that aren’t otherwise           items could include the following.
+reflected on Form 8960).                            1. Amounts reported on Form 8814,          Note. If the amount reported in box 14,
+                              Parents' Election To Report Child's            code H, of Schedule K-1 (Form 1041) is a
+Note. Use line 5b to deduct inclusions          Interest and Dividends, line 12. See Form      positive number, enter it on Form 8960,
+under section 1293(a)(1)(B) that are            8814 election, later.                          line 7, and increase your MAGI on Form
+allowed on line 5a, or to adjust the amount                              8960, line 13 (or Form 8960, line 19a) by
+of gain or loss derived from the disposition                              the same amount.
+
+                              -10-                             Instructions for Form 8960 (2022)
+Example Calculation of Section 1411 NOL for NIIT                              of gross income that are used to
+                              determine net investment income and only
+Assume an unmarried individual incurs the following NOLs and has waived any potential                       properly allocable deductions (other than
+carryback for each passing year under section 172(b)(3), and assume that                              a section 1411 NOL) are taken into
+carryforwards are not limited:                              account in determining the NOL under
+                              section 172, or
+                              (A) Regular Income
+                              (C) Applicable Portion   • The amount of the taxpayer's NOL for
+  NOL Origination Year
+                              Tax NOL
+                              (B) Section 1411 NOL         of NOL [column B       the loss year.
+                              divided by column A]
+                              For purposes of calculating the
+    2017 Calendar Year              $150,000                     None                      0.00%
+                              TIP section 1411 NOL, compute your
+    2018 Calendar Year              $100,000                    $30,000                    30.0%                    NOL using Form 1045,
+    2019 Calendar Year               $40,000                    $40,000                    100%
+                              Application for Tentative Refund,
+                              Schedule A—NOL, with only items of
+   2020 Calendar Year               $120,000                    $60,000                    50.0%            income, gain, loss, and deduction on Form
+                              8960 for that year. If this amount is less
+                              than your NOL computed for regular
+   Beginning in 2021, the unmarried individual begins to use the NOLs to offset income:                     income tax purposes, then this amount is
+                              the applicable portion of your NOL. If this
+                        NOL Origination             Regular            Applicable        Section 1411       amount is equal to, or greater than, your
+     Tax Year                              NOL computed for regular income tax
+                             Year                   Income              Portion              NOL
+                              purposes, then your applicable portion is
+  2021 Tax Year                              $300,000                              100% of the regular income tax NOL
+                            2017 NOL               ($150,000)             0.00%               None          (which means the entire NOL will be
+                              deductible in computing net investment
+                            2018 NOL               ($100,000)             30.0%            ($30,000)        income when the NOL is used for regular
+                            2019 NOL                ($40,000)             100.0%           ($40,000)        income tax purposes).
+
+                            2020 NOL                ($10,000)             50.0%             ($5,000)            Using your section 1411 NOL.
+ Total section 1411 NOL allowed as deduction against 2021 net                              When you deduct an NOL that originated
+                              ($75,000)        in a previous year against the current year
+ investment income . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+                              income, a portion of the NOL may be
+ In 2021, the regular income tax NOLs from 2017–2020 have caused the taxpayer’s AGI                         deductible in computing net investment
+ ($0) to fall below the statutory threshold; therefore, the individual isn’t subject to the NIIT.           income for the current year, regardless of
+                              whether you’re subject to the NIIT in the
+                              current year without the NOL deduction.
+                              The amount of the regular income tax NOL
+                        NOL Origination             Regular            Applicable        Section 1411       used in calculating net investment income
+     Tax Year
+                             Year                   Income              Portion              NOL            is called the “applicable portion.” The
+                              applicable portion is the percentage of the
+  2022 Tax Year                              $600,000
+                              regular income tax NOL that’s a section
+                            2020 NOL               ($110,000)             50.0%            ($55,000)        1411 NOL. Because NOLs are calculated
+                              on a year-by-year basis, the applicable
+ Total section 1411 NOL allowed as deduction against 2022 net
+                              ($55,000)        portion of each NOL that’s used in the
+ investment income . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+                              current year may be different.
+ In 2022, the regular income tax NOL remaining from 2020 has reduced the taxpayer’s
+ income for regular income tax to $490,000. The individual is entitled to reduce net                        Note. If you incurred an NOL after 2012
+ investment income by $55,000 (entered as a negative amount on Form 8960, line 7).                          and carried back that NOL to offset
+                              income in years preceding the imposition
+                              of the NIIT (for example, a carryback to
+                              calendar year 2011 and/or 2012), the
+   If the amount reported in box 14, code                much of the accumulated NOL you can                amount of section 1411 NOL that was
+H, of Schedule K-1 (Form 1041) is a                      use in the current tax year as a deduction         included in the NOL carryback would’ve
+negative number, and the trust has                       against your net investment income, you            been used (as an applicable portion) even
+indicated some (or all) of the adjustment                must first calculate your applicable portion       though the NIIT wasn’t in effect.
+also requires a MAGI adjustment, enter it                of the NOL for each loss year. For more
+on Form 8960, line 7, and make the                       information and examples on the                        See Example Calculation of Section
+applicable increase or decrease to your                  calculation of a section 1411 NOL and its          1411 NOL for NIIT, in these instructions,
+MAGI on Form 8960, line 13 (or Form                      use, see Regulations section 1.1411-4(h).          for an illustration of the calculation and use
+8960, line 19a) as necessary.                              of a section 1411 NOL for NIIT purposes.
+                              Note. No portion of an NOL incurred in a
+Section 1411 NOL. If you have an NOL                     tax year beginning before 2013 is                  Deduction recoveries. A recovery or
+allowed under section 172 for purposes of                permitted to reduce net investment                 refund of a previously deducted item
+determining your regular income tax, you                 income.                              increases net investment income in the
+may also be allowed to deduct some, or                              year of the recovery. There are two
+all, of the NOL in computing net                             Calculating your section 1411 NOL.             exceptions to this general rule.
+investment income. Because NOLs are                      In any tax year in which a taxpayer incurs
+computed and carried over year by year,                  an NOL, the section 1411 NOL is the                   Generally, for purposes of determining
+you must determine for each NOL year                     lesser of:                              the gross amount of the recovery, include
+                              the recovery of any amount that was
+what portion of the NOL is attributable to                • The amount of the NOL for the loss
+net investment income. To determine how                  year the taxpayer would incur if only items        deducted in a prior year, regardless of the
+                              application of the tax benefit rule (see
+
+Instructions for Form 8960 (2022)                              -11-
+section 111). For example, if a taxpayer      determine the amount of any recovery to        income that aren’t otherwise included in
+receives a refund of state income taxes       include on line 7.                             Part I. Generally, expenses associated
+from a prior year, such a refund would be                              with a passive activity trade or business,
+                              In the case of multiple recoveries
+included in the taxpayer's gross income.                              or the trade or business of trading in
+However, if the taxpayer was subject to
+                              TIP in a single year, complete this           financial instruments or commodities
+                              worksheet for each recovery. If
+the alternative minimum tax in the year of                              conducted through a pass-through entity
+                              multiple recoveries relate to a single
+the payment, the taxpayer may not have                              are already included on line 4a or on
+                              deduction year, the amount reported on
+received any tax benefit under chapter 1                              line 5a. Part II is used to report deductions
+                              lines 8 and 9 of the first recovery
+of the Code, and therefore section 111                              that are, predominately, itemized
+                              worksheet will become lines 7 and 10,
+may exclude some or all of the refund from                              deductions. For more information on what
+                              respectively, on the second recovery
+gross income. However, the deductibility                              constitutes properly allocable deductions,
+                              worksheet.
+of state income taxes for NIIT is                              see Regulations sections 1.1411-4(f)–(g).
+independent of the taxes for alternative      Self-charged interest. The self-charged        Reasonable method allocations. To
+minimum tax purposes. Therefore, the          interest rules under section 469 (passive      the extent that you have a properly
+applicability of the recovery rule is         activity loss limitation) apply to lending     allocable deduction that’s allocable to both
+determined without regard to whether the      transactions between a taxpayer and a          net investment income and excluded
+recovered amount was excluded from            pass-through entity in which the taxpayer      income, you may use any reasonable
+gross income by reason of section 111.        owns a direct or indirect interest, or         method to determine that portion of the
+    There are two exceptions to including     between certain pass-through entities.         deduction that’s properly allocable to net
+recovered amounts in net investment           The section 469 self-charged interest          investment income. The three items that
+income. The two exceptions apply the tax      rules apply only to items of interest income   may be allocated between net investment
+benefit rule of section 111 within the NIIT   and interest expense that are recognized       income and excluded income are the
+system, and therefore operate                 in the same tax year. The self-charged         following.
+independently of the application of section   interest rules:                              • State, local, and foreign income taxes if
+111 for Code chapter 1 purposes. First,        • Treat certain interest income resulting     properly deducted on your return when
+properly allocable deductions aren’t          from these lending transactions as             calculating your U.S. regular income tax.
+reduced in the year of the recovery if the    passive activity income,                        • All ordinary and necessary expenses
+amount deducted in the prior year didn’t       • Treat certain deductions for interest       paid or incurred during the tax year to
+reduce the amount of section 1411             expense that are properly allocable to the     determine, collect, or obtain a refund of
+liability. Second, properly allocable         interest income as passive activity            any tax owed if properly deducted on your
+deductions aren’t reduced in the year of      deductions, and                              return when calculating your U.S. regular
+the recovery if the amount deducted in the     • Allocate the passive activity gross         income tax.
+prior year is included in net investment      income and passive activity deductions          • Amounts paid or incurred by the
+income.                              resulting from this treatment among the        fiduciary of an estate or trust on account of
+                              taxpayer's activities.                         administration expenses, including
+Note. The total amount of recovery                              fiduciaries' fees and expenses of litigation,
+                              The rules for computing net investment
+reported on Form 8960, line 7, can’t                              which are ordinary and necessary in
+                              income adopt a similar rule for
+exceed the total amount of properly                              connection with the performance of the
+                              self-charged interest. See Regulations
+allocable deductions for the year.                              duties of administration if properly
+                              section 1.1411-4(g)(5). Include on line 7
+        If the recovered amount relates to    (as a negative amount) the amount of           deducted on your return when calculating
+ TIP a deduction taken in a tax year          interest income you received that’s equal      your U.S. regular income tax.
+        beginning before 2013, none of        to the amount of interest income that              If you have more than one of the
+the recovery is included in net investment    would’ve been considered passive income        deductions described above, you may use
+income in the year of recovery.               under the self-charged interest rules          a different method of allocation for each
+                              (Regulations section 1.469-7) had the          one. The reasonable method of allocation
+        If the recovered amount relates to    nonpassive activity been considered a          may differ from year to year.
+ TIP a deduction taken in a tax year          passive activity.                              Examples of reasonable methods of
+        beginning after 2012 and you
+                              allocation include, but aren’t limited to, an
+weren’t subject to the NIIT because your      Note. This rule doesn’t apply to interest
+                              allocation of the deduction based on the
+MAGI (see Line 13—Modified Adjusted           received on loans made to a trade or
+                              ratio of the amount of a taxpayer's gross
+Gross Income (MAGI), later, was below         business engaged in the trading of
+                              investment income (Form 8960, line 8) to
+the applicable threshold on line 14, then     financial instruments or commodities.
+                              the amount of the taxpayer's AGI. In the
+none of the recovery is included in net
+                              Note. Don’t include any adjustment for         case of an estate or trust, an allocation of
+investment income in the year of recovery.
+                              interest income on line 7 (as a negative       a deduction under Regulations section
+However, this rule doesn’t apply if you
+                              amount) if the corresponding interest          1.652(b)-3(b), and in the case of an ESBT,
+incurred an NOL in the year of the
+                              deduction is also taken into account in        Regulations section 1.641(c)-1(h), is also
+deduction, and a portion of your NOL is a
+                              determining your self-employment income        a reasonable method.
+section 1411 NOL.
+                              that’s subject to tax under section 1401(b).
+                              Note. If an estate or trust allocates
+         If the recovered amount is                              expenses for regular income tax purposes
+  TIP included in net investment income       Part II—Investment                             under Regulations section 1.652(b)-3(b)
+         on lines 1–6, none of the recovery
+is included in net investment income on
+                              Expenses Allocable to                          or 1.641(c)-1(h), any deviation from that
+line 7.                              Investment Income and                          allocation may not be a reasonable
+                              allocation method for NIIT purposes.
+    See Regulations section 1.1411-4(g)(2)
+                              Modifications
+                              Items not deductible in calculating net
+for more information and examples. See        Investment Expenses                            investment income. Unless a deduction
+Line 7—Deduction Recoveries                              is specifically identified as properly
+                              Part II of Form 8960 includes deductions
+Worksheet, in these instructions, to                              allocable to net investment income in the
+                              and modifications to net investment
+
+                              -12-                              Instructions for Form 8960 (2022)
+Line 7—Deduction Recoveries Worksheet                              Keep for Your Records
+       1. Enter total amount of recovery included in gross income . . . . . . . . . . . . . . .                              1.
+          • Don’t include recoveries of items that are included in net investment
+          income in the year of recovery (included on lines 1–6).
+          • Don’t include recoveries of items if the amount relates to a deduction
+          taken in a tax year beginning before 2013.
+          • Don’t include recoveries of items if the amount relates to a deduction
+          taken in a tax year beginning after 2012, and you weren’t subject to the
+          NIIT solely because your MAGI was below the applicable threshold.
+                       This rule doesn’t apply if you incurred an NOL in such year, and a portion
+               !       of such NOL constitutes a section 1411 NOL.
+            CAUTION
+
+       2. Amount of the recovery that would’ve been included in gross income but
+          for the application of the tax benefit rule under section 111 . . . . . . . . . . . . . 2.
+       3. Total amount of recovery (add lines 1 and 2) . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .                    3.
+       4. Enter the percentage of the deduction allocated to net investment
+          income in the prior year. (If the deduction wasn’t allocated between
+          investment income and noninvestment income, enter 100%.) . . . . . . . . . . 4.
+       5. Enter the lesser of (a) line 3 multiplied by line 4, or (b) the total amount deducted
+          on the prior year Form 8960 attributable to item recovered (after any deduction
+          limitations imposed by section 67 or 68) . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .                5.
+Calculation of recoveries when the deduction isn’t taken into account in computing your section 1411 NOL
+      6. Multiply line 5 by 3.8% (0.038) . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 6.
+      7. Enter the amount of net investment income in the year of the deduction
+         (previous year’s Form 8960, line 12, unless line 12 is zero, then previous
+         year's Form 8960, line 8 minus line 11) . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 7.
+      8. Add the amount on line 5 to line 7 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 8.
+      9. Using the previous year's Form 8960, recalculate the NIIT for the year of
+         the deduction by replacing the amount reported on line 12 with the
+         amount reported on line 8 of this worksheet (don’t use the net investment
+         income reported on that year's Form 8960, line 12). Enter your
+         recalculated NIIT here . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 9.
+     10. Enter the NIIT reported for the year of the deduction . . . . . . . . . . . . . . . . . . . 10.
+     11. Subtract line 10 from line 9 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 11.
+     12. Enter the smaller of line 6 or line 11 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 12.
+     13. Divide line 12 by 3.8% (0.038). Enter the result here and include on
+         Form 8960, line 7 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 13.
+Calculation of recoveries when the deduction is taken into account in computing your section 1411 NOL
+     14. Enter the amount of the section 1411 NOL in the year of the deduction
+         (entered as a positive number) . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 14.
+     15. Enter the amount of the section 1411 NOL in the year of the deduction
+         recomputed without the amount on line 5 (entered as a positive number,
+         but not less than zero) . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 15.
+     16. Subtract line 15 from line 14. Enter the result here and include on
+         Form 8960, line 7 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 16.
+
+
+
+
+Instructions for Form 8960 (2022)                              -13-
+section 1411 regulations, or in                        Miscellaneous itemized                assistance in figuring the amount to report
+supplemental guidance issued by the IRS          !     deductions suspended for tax          on line 9c.
+in the Internal Revenue Bulletin, the          CAUTION years 2018 through 2025.
+                              Miscellaneous itemized
+deduction isn’t permitted.                     Miscellaneous itemized deductions under
+                              !     deductions suspended for tax
+                              section 67 are not allowed for tax years      CAUTION years 2018 through 2025.
+Line 9a—Investment Interest                    beginning after 2017 and before 2026.
+                              Miscellaneous itemized deductions under
+                              See section 67(g).
+Expense                              section 67 are not allowed for tax years
+                              beginning after 2017 and before 2026.
+                              Overall limitation on itemized             See section 67(g).
+Enter on Form 8960, line 9a, interest          deductions suspended for tax years 2018
+expense you paid or accrued during the         through 2025. The overall limitation on
+tax year deducted on Schedule A (Form                              Overall limitation on itemized
+                              itemized deductions under section 68          deductions suspended for tax years 2018
+1040), line 9. Estates and trusts enter the    does not apply for tax years beginning
+amount from Form 4952, line 8 (if not                              through 2025. The overall limitation on
+                              after 2017 and before 2026. See section       itemized deductions under section 68
+required to file Form 4952, use the form as    68(f).
+a worksheet). For individuals filing a Form                              does not apply for tax years beginning
+1040-NR, include only the amount of                              after 2017 and before 2026. See section
+                              We continue to discuss miscellaneous      68(f).
+investment interest expense deduction for      itemized deductions under section 67 (and
+your U.S. residency period.                    the 2%-of-AGI limitation) and the overall         We continue to discuss miscellaneous
+                              limitation on itemized deductions under       itemized deductions under section 67 (and
+Note. If Form 4952 includes investment         section 68; however, they are suspended       the 2%-of-AGI limitation) and the overall
+interest expense that’s deducted on            for tax years 2018 through 2025.              limitation on itemized deductions under
+Schedule E (Form 1040) and already                              section 68; however, they are suspended
+taken into account on line 4a, don’t include   Note. Enter the amount of state, local, or    for tax years 2018 through 2025.
+the same amount on line 9a.                    foreign income taxes on Form 8960,
+                              Don’t include expenses that have
+                              line 9b, net of any deduction limitations
+Note. If you own a CFC or QEF for which        imposed by section 68. See Lines 9 and         TIP been deducted on other lines of
+a section 1.1411-10(g) election isn’t in                              the Form 8960, such as depletion
+                              10—Application of Itemized Deduction
+effect, you may calculate your section                              or depreciation reported on Schedule E
+                              Limitations on Deductions Properly
+163(d) investment expense deduction for                              (Form 1040) and included on Form 8960,
+                              Allocable to Investment Income
+NIIT purposes differently than for regular                              line 4a.
+                              Worksheet in these instructions for
+income tax purposes. See Regulations           assistance in figuring the amount to report
+section 1.1411-10(c)(5) for additional                              Dual-status individuals include only tax
+                              on line 9b.                              items related to their period of U.S.
+guidance. Any modification to your section
+163(d) investment expense deduction for                              residency. See Dual-status individual,
+NIIT purposes is taken into account on         Line 9c—Miscellaneous                         earlier.
+line 6.                              Investment Expenses                              DO NOT use the following
+                              !     worksheet to calculate limitations
+                              CAUTION for tax years beginning after 2017
+Line 9b—State, Local, and Foreign              Investment expenses you incur that are
+                              directly connected to the production of       and before 2026.
+Income Tax
+                              investment income are deductible
+                              expenses in determining your net                 Miscellaneous itemized deductions
+Include state, local, and foreign income       investment income. Generally, these           suspended for tax years 2018 through
+taxes you paid for the tax year that are       amounts are reported on Form 4952,            2025. Miscellaneous itemized deductions
+attributable to net investment income.         line 5. See Form 4952 for the instructions    under section 67 are not allowed for tax
+Form 1040-NR filers include only taxes         for line 5 for more information. The          years beginning after 2017 and before
+paid for the U.S. residency period of the      amounts reported on line 9c are the           2026. See section 67(g).
+tax year. Sales taxes aren’t deductible in     amounts allowable after the application of
+computing net investment income. You                              Overall limitation on itemized
+                              the deduction limitations imposed by
+may not take a deduction for any foreign                              deductions suspended for tax years 2018
+                              sections 67 and 68. See Deductions
+income taxes paid for the tax year if you                              through 2025. The overall limitation on
+                              subject to AGI limitations under section 67
+took a credit for any portion of them. See                              itemized deductions under section 68
+                              or section 68, later.
+section 275(a)(4).                              does not apply for tax years beginning
+                              Note. Enter the amount of miscellaneous       after 2017 and before 2026. See section
+    You can determine the portion of your      investment expenses on Form 8960,             68(f).
+state, local, and foreign income taxes         line 9c, net of any deduction limitations
+                              We continue to discuss miscellaneous
+allocable to net investment income using       imposed by section 67 or section 68. See
+                              itemized deductions under section 67 (and
+any reasonable method. See Reasonable          Lines 9 and 10—Application of Itemized
+                              the 2%-of-AGI limitation) and the overall
+method allocations, earlier, and               Deduction Limitations on Deductions
+                              limitation on itemized deductions under
+Deductions subject to AGI limitations          Properly Allocable to Investment Income
+                              section 68; however, they are suspended
+under section 67 or section 68, later.         Worksheet in these instructions for
+                              for tax years 2018 through 2025.
+
+
+
+
+                              -14-                             Instructions for Form 8960 (2022)
+Lines 9 and 10—Application of Itemized Deduction Limitations on
+Deductions Properly Allocable to Investment Income Worksheet                              Keep for Your Records
+Part I—Application of Section 67 to Deductions Properly Allocable to Investment Income
+  1. Enter the amount of Miscellaneous Itemized Deductions properly allocable to
+     investment income before any itemized deduction limitations (description and
+     Form 8960 line number where they’ll be reported):
+                             Description                      Line        Amount
+        (a)
+       (b)
+  2. Enter the total of all items listed in line 1      ...............................                       2.
+  3. Enter the amount of Miscellaneous Itemized Deductions shown on your current
+     return after the application of the section 67 2%-of-AGI limitation . . . . . . . . . . . .              3.
+  4. Enter the lesser of the total reported on line 2 or line 3 . . . . . . . . . . . . . . . . . . . .                              4.
+Part II—Application of Section 67 Limitation to Specific Deductions
+                              (B)
+                              IF line 3 is less than
+                              line 2, THEN divide
+                              line 3 by line 2 AND
+                              enter the amount in                      (C)
+                              column (B).                  Multiply the
+                              IF amounts reported                   individual
+                              on Part I, lines 2 and               amounts in
+                              4, are equal, THEN                column (A) by
+                              (A)                              enter 1.00 in column               the amount in
+                        Reenter the amounts and descriptions from Part I, line 1.                              (B).                      column (B).
+                              Description                             Line           Amount
+        (a)                              x                              =
+        (b)                              x                              =
+              Individuals—Use the amounts in column (C) on Part III, line 1, to determine the amount of these deductions that are allowable
+              after the application of the section 68 limitation.
+  TIP
+              Estates or trusts—Enter the amounts in column (C) in the appropriate location on lines 9 and 10. Don’t complete Part III or IV
+              of this worksheet.
+
+
+
+
+Instructions for Form 8960 (2022)                              -15-
+Lines 9 and 10—Application of Itemized Deduction Limitations on
+Deductions Properly Allocable to Investment Income Worksheet—
+continued                              Keep for Your Records
+Part III—Application of Section 68 to Deductions Properly Allocable to Investment Income (Individuals Only)
+ 1. Enter the amount of Miscellaneous Itemized Deductions properly allocable to
+    investment income from column (C) of Part II:
+                           Description                   Line         Amount
+        (a)
+       (b)
+ 2. Enter the amount of state, local, and foreign income taxes that are properly
+    allocable to investment income . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .                 2.
+ 3. Enter the amounts of other Itemized Deductions subject to the section 68
+    limitation and properly allocable to investment income before any itemized
+    deduction limitations (description and Form 8960 line number where they’ll be
+    reported):
+                             Description                              Line               Amount
+        (a)
+      (b)
+ 4. Enter the total deductions properly allocable to investment income subject to the section 68 limitation. Enter
+    the sum of lines 1 through 3 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .   4.
+ 5. Enter the amount of total itemized deductions reported on Form 1040 or
+    1040-SR . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 5.
+ 6. Enter all other itemized deductions allowed but not subject to the section 68
+    deduction limitation:
+        (a) Investment Interest Expense . . . . . . . . . . . . . . . . . . . . .
+        (b) Casualty Losses (other than losses described in section
+            165(c)(1)) . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+        (c) Medical Expenses . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+        (d) Gambling Losses . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+      (e) Total of lines 6(a) through 6(d) . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .             6(e).
+ 7. Subtract line 6(e) from line 5 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .   7.
+ 8. Enter the lesser of line 7 or line 4 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .   8.
+
+
+ TIP This is the amount of itemized deductions that are properly allocable to investment income after the application of the sections 67
+     and 68 deduction limitations. Use Part IV of this worksheet to reconcile this amount to the individual deduction amounts reported
+              on Form 8960, lines 9 and 10.
+
+
+
+
+                              -16-                              Instructions for Form 8960 (2022)
+Lines 9 and 10—Application of Itemized Deduction Limitations on
+Deductions Properly Allocable to Investment Income Worksheet—
+continued                              Keep for Your Records
+ Part IV—Reconciliation of Schedule A Deductions to Form 8960, Lines 9 and 10 (Individuals Only)
+                              (B)
+                              IF Part III, line 8, is
+                              less than Part III,                (C)
+                              line 4, THEN divide               Multiply the
+                              line 8 by line 4              individual
+                              AND enter the                 amounts in
+                              amount in column             column (A) by the
+                              (B).                amount in column
+                              IF the amounts              (B). Enter these
+                              reported on Part III,            amounts in the
+                              (A)                              lines 4 and 8, are              appropriate
+             Reenter the amounts and descriptions from Part III, lines 1–               equal, THEN enter             locations on lines
+                              3.                              1.00 in column (B).               9 and 10.
+ Miscellaneous Itemized Deductions properly
+ allocable to investment income:
+                      Description                          Line      Amount
+ 1.    (a)                              ×                              =
+       (b)                              ×                              =
+  2. State, local, and foreign income taxes . . . . . . . . . .                    ×                              =
+ Itemized Deductions Subject to Section 68
+ Included on Line 3 of Part III:
+ 3.    (a)                              ×                              =
+       (b)                              ×                              =
+
+
+
+Line 10—Additional Modifications                 Overall limitation on itemized               as a deduction on line 10, and you don’t
+                              deductions suspended for tax years 2018         need to complete Schedule SE (Form
+Use line 10 to report additional deductions   through 2025. The overall limitation on         1040), Self-Employment Tax.
+and modifications to net investment           itemized deductions under section 68               If you have more than one trade or
+income that aren’t otherwise reflected on     does not apply for tax years beginning          business, you must complete
+lines 1–9. Enter amounts on line 10 as        after 2017 and before 2026. See section         Schedule SE (Form 1040) to determine
+positive numbers.                             68(f).                              whether you can include some or all of the
+                              We continue to discuss miscellaneous        trading business Schedule C (Form 1040)
+Note. Enter the amount on line 10 after                              expenses as a deduction on line 10.
+                              itemized deductions under section 67 (and
+the application of section 67 or 68. See                              Complete the Line 10—Worksheet for
+                              the 2%-of-AGI limitation) and the overall
+Lines 9 and 10—Application of Itemized                              Traders in Financial Instruments That
+                              limitation on itemized deductions under
+Deduction Limitations on Deductions                              Maintain More Than One Trade or
+                              section 68; however, they are suspended
+Properly Allocable to Investment Income                              Business.
+                              for tax years 2018 through 2025.
+Worksheet in these instructions for
+assistance in figuring the amount to report                              Note. See the Instructions for
+                              You may use line 10 to report properly
+on line 10.                              Schedule SE (Form 1040) for who must
+                              allocable deductions. See Regulations
+        Miscellaneous itemized                sections 1.1411-4(f) and 1.1411-4(g) for        file a Schedule SE (Form 1040). Retain a
+        deductions suspended for tax          details.                              copy of the Schedule SE (Form 1040) and
+  !
+CAUTION years 2018 through 2025.
+                              the worksheet used to determine the
+                              Special rule for traders in financial in-       expenses included as a modification on
+Miscellaneous itemized deductions under       struments or commodities. If your only          line 10 with your records. Don’t file the
+section 67 are not allowed for tax years      business is trading in financial instruments    worksheet with Form 1040 or 1040-SR.
+beginning after 2017 and before 2026.
+                              or commodities, you may use the net loss
+See section 67(g).
+                              amount on your Schedule C (Form 1040)
+
+
+
+
+Instructions for Form 8960 (2022)                              -17-
+Line 10—Worksheet for Traders in Financial Instruments That
+Maintain More Than One Trade or Business                              Keep for Your Records
+Use this worksheet to determine the amount on line 10.
+
+ 1. Enter the total amount from Schedule SE (Form 1040), line 3 . . . . . . . . . . . . . . . . . . . . . . . . . . . . 1.
+ 2. (a) If the amount on Schedule SE (Form 1040), line 3, is zero or greater, you can’t use the
+        expenses from your trade or business to reduce your investment income. Stop here.
+    (b) If the amount on Schedule SE (Form 1040), line 3, is a negative amount, enter your
+        expenses from your trade or business of trading in financial instruments or commodities
+        (entered as a positive amount) . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 2(b).
+ 3. Add line 1 to line 2(b) . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 3.
+     (a) If the amount on line 3 of this worksheet is zero or less, include the trade or business
+         expenses (line 2(b) of the worksheet) on Form 8960, line 10.
+     (b) If the amount on line 3 of this worksheet is a positive number, convert the amount from
+         Schedule SE (Form 1040), line 3 (line 1 of this worksheet) into a positive number and
+         include it on Form 8960, line 10.
+
+
+   The amounts reported on line 10 are                         the 2% floor but before application of the                          2. The total amount of your itemized
+the amounts allowable after the                              overall limitation, used in determining your                     deductions that aren’t subject to the 2%
+application of the deduction limitations                       net investment income is the lesser of:                          floor and are properly allocable to items of
+imposed by sections 67 and 68, as                              • That portion of your miscellaneous                            income or net gain for purposes of
+applicable. See Deductions subject to AGI                      itemized deductions before the application                       determining your net investment income;
+limitations under section 67 or section 68                     of the 2% floor that’s properly allocable to                     or
+next.                              net investment income, or                              • The total amount of your itemized
+Deductions subject to AGI limitations
+                              • Your total miscellaneous itemized                             deductions allowed after the application of
+                              deductions allowed after the application of                      both the 2% floor and the overall limitation
+under section 67 or section 68. Any
+                              the 2% floor but before the application of                       on itemized deductions.
+deduction allowed against net investment
+                              the overall limitation on itemized                              For more information and examples,
+income that, for purposes of computing
+                              deductions.                              see Regulations section 1.1411-4(f)(7).
+your regular income tax, is subject to
+either the 2% floor on miscellaneous                              Miscellaneous itemized                              Miscellaneous itemized
+itemized deductions (section 67) or the                            !   deductions suspended for tax                              deductions suspended for tax
+overall limitation on itemized deductions                      CAUTION years 2018 through 2025.
+                              !
+                              CAUTION years 2018 through 2025.
+(section 68) is allowed in determining net                     Miscellaneous itemized deductions under                          Miscellaneous itemized deductions under
+investment income, but only to the extent                      section 67 are not allowed for tax years                         section 67 are not allowed for tax years
+the items are deductible after application                     beginning after 2017 and before 2026.                            beginning after 2017 and before 2026.
+of both limitations.                              See section 67(g).                              See section 67(g).
+        Miscellaneous itemized                              Overall limitation on itemized
+        deductions suspended for tax                              Overall limitation on itemized
+   !
+CAUTION years 2018 through 2025.
+                              deductions suspended for tax years 2018
+                              deductions suspended for tax years 2018
+                              through 2025. The overall limitation on
+Miscellaneous itemized deductions under                              through 2025. The overall limitation on
+                              itemized deductions under section 68
+section 67 are not allowed for tax years                              itemized deductions under section 68
+                              does not apply for tax years beginning
+beginning after 2017 and before 2026.                              does not apply for tax years beginning
+                              after 2017 and before 2026. See section
+See section 67(g).                              after 2017 and before 2026. See section
+                              68(f).
+                              68(f).
+                              We continue to discuss miscellaneous
+   Overall limitation on itemized                              We continue to discuss miscellaneous
+                              itemized deductions under section 67 (and
+deductions suspended for tax years 2018                              itemized deductions under section 67 (and
+                              the 2%-of-AGI limitation) and the overall
+through 2025. The overall limitation on                              the 2%-of-AGI limitation) and the overall
+                              limitation on itemized deductions under
+itemized deductions under section 68                              limitation on itemized deductions under
+                              section 68; however, they are suspended
+does not apply for tax years beginning                              section 68; however, they are suspended
+                              for tax years 2018 through 2025.
+after 2017 and before 2026. See section                              for tax years 2018 through 2025.
+68(f).                              Itemized deductions. The amount of
+    We continue to discuss miscellaneous
+                              your itemized deductions allowed in
+                              determining your net investment income
+                              Part III—Tax Computation
+itemized deductions under section 67 (and                      after applying both the 2% floor and the                         Individuals
+the 2%-of-AGI limitation) and the overall                      overall limitation is the lesser of:
+limitation on itemized deductions under                              Individuals complete lines 13–17.
+                              • The sum of :
+section 68; however, they are suspended
+for tax years 2018 through 2025.                              1. The amount of your miscellaneous
+                              itemized deductions allowed as a
+   Miscellaneous itemized deductions.                          deduction against your net investment
+The amount of your miscellaneous                              income (before application of the overall
+itemized deductions, after application of                      limitation), and
+
+                              -18-                              Instructions for Form 8960 (2022)
+Line 13—MAGI Worksheet                              Keep for Your Records
+ 1. Enter your Adjusted Gross Income . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .                              1.
+ 2. Foreign Earned Income Exclusion:
+    (a) Enter your Foreign Earned Income Exclusion (from
+        line 42 of Form 2555) . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+    (b) Enter the deductions reported on line 44 of Form
+        2555 allocable to your Foreign Earned Income
+        Exclusion . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . (                              )
+     (c) Combine lines 2(a) and 2(b) . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .                      2.
+ 3. Adjustments for certain CFCs and certain PFICs . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .                              3.
+ 4. Enter the sum of line 1, line 2(c), and line 3. (Enter this amount on Form 8960,
+    line 13.) . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .   4.
+
+
+Line 13—Modified Adjusted Gross                              • CFCs and QEFs without a section                              Line 14—Threshold Based on
+Income (MAGI)                              1.1411-10(g) election in effect.                              Filing Status
+                              1. Decrease AGI by the amount of any
+If you didn’t exclude any amounts from                              section 951(a), 951A, or 1293(a)                              The threshold amount is based on your
+your gross income under section 911 and                              inclusions;                              filing status.
+you don’t own a CFC or PFIC, your MAGI                              2. Increase AGI by the amount of any
+is your AGI as reported on Form 1040 or                              distributions described in section 959(d) or                              Filing Status            Threshold Amount
+1040-SR. If you exclude amounts under                              1293(c) included in your net investment
+section 911 or own certain CFCs or                              income as a dividend;                              Married Filing Jointly         $250,000
+PFICs, your MAGI is your AGI as modified                              Qualifying Widow(er)           $250,000
+                              3. Increase or decrease AGI (as
+by certain rules described in Regulations
+                              appropriate) by the amount of any                              Married Filing                 $125,000
+section 1.1411-10(e)(1).
+                              adjustment to gain or loss on the                              Separately
+Section 911. If you exclude amounts                              disposition of the CFC or QEF that results                              Single or Head of              $200,000
+from income under section 911, to                              in an adjustment to your MAGI;                              Household
+calculate your MAGI, you must increase                              4. Increase or decrease AGI (as
+your AGI by the excess of the amount                              appropriate) by the amount of any
+excluded from income under section                              adjustment to gain or loss on the
+911(a)(1) over the amount of any                              disposition of an interest in a domestic                              A bankruptcy estate of an individual
+deductions (taken into account in                              partnership or S corporation that holds a                              enters $125,000 and uses Form 8960,
+computing AGI) or exclusions disallowed                              CFC or QEF that results in an adjustment                              lines 13–17, to compute the tax.
+under section 911(d)(6) for the amount                              to your MAGI;
+excluded from income under section                              If you’re a U.S. citizen or resident
+                              5. Increase or decrease AGI (as
+911(a)(1). Use Line 13—MAGI Worksheet                              married to an NRA, your filing status is
+                              appropriate) by the amount of any
+in these instructions to compute your                              married filing separately unless you made
+                              adjustment to investment interest expense
+MAGI.                              an election under section 6013(g) or
+                              under Regulations section 1.1411-10(c)(5)
+CFCs and PFICs. If you own, directly or                              that’s taken into account in computing                              6013(h) to file jointly with your NRA
+indirectly, stock in a CFC or PFIC other                              MAGI; and                              spouse. Note that if you made a section
+than certain CFCs and PFICs held in a                              6013(g) or 6013(h) election to file jointly
+                              6. Increase or decrease AGI (as
+section 1411 trade or business or PFICs                              with your NRA spouse, but don’t also elect
+                              appropriate) by the amount reported to
+marked to market under section 1296 or                              to apply the joint return election for NIIT
+                              you in box 14, code H, of Schedule K-1
+any other provision, to calculate your                              purposes, then, for NIIT purposes, you’ll
+                              (Form 1041) that requires a MAGI
+MAGI, you may need to make certain                              file as married filing separately and need
+                              adjustment.
+adjustments to your AGI, as provided in                              to use the applicable threshold amount.
+                              • CFCs and QEFs held in a section 1411
+Regulations section 1.1411-10(e)(1).                              trade or business or with a section
+Generally, these adjustments include the                              1.1411-10(g) election in effect.                              Line 17—Net Investment Income
+following.                              Tax for Individuals
+ • 1291 funds.                              Increase AGI by the amount of any
+                              distributions described in section 959(d) or
+    1. Increase AGI by the amount of any                              1293(c) included in your net investment                              • Form 1040 or 1040-SR filers: Include
+excess distributions derived from a PFIC                              income as a dividend (not applicable to                              this amount on Schedule 2 (Form 1040),
+that are dividends included in MAGI but                              tax years beginning before 2014).                              line 12, and see the instructions there.
+not included in gross income for regular                              • Form 1040-NR filers: Include this
+income tax purposes, and                              If you don’t own (directly or
+                              amount on the line of your U.S. residency
+    2. Increase AGI by the amount of any                              TIP indirectly) any interests in CFCs or                              statement corresponding to Schedule 2
+                              PFICs, and don’t exclude any
+gain treated as an excess distribution                              (Form 1040), line 12, and see the
+                              foreign earned income on Form 2555,
+under section 1291 included in MAGI but                              Instructions for Form 1040‐NR for how to
+                              Foreign Earned Income, enter your AGI
+not included in gross income for regular                              include on your return.
+                              from Form 1040 or 1040-SR on line 13.
+income tax purposes.
+                              See Dual-status individual, earlier.
+
+Instructions for Form 8960 (2022)                              -19-
+Estates and Trusts                              The amount of the deduction for       Line 21—Net Investment Income
+Estates and trusts complete lines 18–21.         TIP net investment income distributed        Tax for Estates and Trusts
+                              to beneficiaries should equal the
+                              sum of net investment income reported to
+Line 18b—Deductions for                         the beneficiaries on their respective
+                              • Form 1041 filers: Include this amount
+                              on Form 1041, Schedule G, line 5, and
+Distributions of Net Investment                 Schedules K-1 (Form 1041).                    see the instructions there.
+Income and Deductions Under                              • Form 1041-QFT filers: Include this
+Section 642(c)                              Note. In general, the deduction for           amount on Form 1041-QFT, line 15, and
+                              distributions of net investment income        see the instructions there.
+The undistributed net investment income         may not exceed the taxable income
+of an estate or trust (reported on line 18c)    distributed to the beneficiary for regular    Paperwork Reduction Act Notice. We
+equals its net investment income (reported      income tax purposes. However, in the          ask for the information on this form to carry
+on line 18a) reduced by the net investment      case of an estate or trust that owns an       out the Internal Revenue laws of the
+income included in the distributions to         interest in certain CFCs or PFICs, the        United States. You are required to give us
+beneficiaries deductible by the estate or       distribution of net investment income can     the information. We need it to ensure that
+trust under section 651 or 661, and by the      exceed the distribution of taxable income     you are complying with these laws and to
+net investment income for which the             when the amount of distributions exceeds      allow us to figure and collect the right
+estate or trust was entitled to a section       distributable net income for regular          amount of tax.
+642(c) deduction, in each case as               income tax purposes.
+                              You are not required to provide the
+calculated under Regulations section                     Form 1041, Schedule B, can be        information requested on a form that is
+1.642(c)-2 and the allocation and ordering        TIP used as a worksheet to calculate        subject to the Paperwork Reduction Act
+rules under Regulations section                          the income distribution deduction    unless the form displays a valid OMB
+1.662(b)-2. In the case of an S portion of      for NIIT purposes by replacing line 1 with    control number. Books or records relating
+an Electing Small Business Trust (ESBT),        the trust's net investment income (Form       to a form or its instructions must be
+as defined by section 1361(e), net              8960, line 18a) and including on line 2       retained as long as their contents may
+investment income is further reduced by         both adjusted tax-exempt interest and the     become material in the administration of
+the net investment income for which the         difference between line 1 and the trust's     any Internal Revenue law. Generally, tax
+trust was entitled to a section 170             net investment income (Form 8960,             returns and return information are
+deduction. See section 641(c)(2)(E).            line 18a).                              confidential, as required by section 6103.
+Regulations section 1.1411-3(e) applies
+the class system of income categorization,                              The time needed to complete and file
+generally embodied in sections 651              Line 18c—Undistributed Net                    this form will vary depending on individual
+through 663 and related regulations, to         Investment Income                             circumstances. The estimated average
+arrive at the trust's net investment income                              time is:
+reduction in the case of distributions that     Don’t enter a negative number. If negative,
+are comprised of both net investment            enter zero.                              Recordkeeping . . . .          1 hr., 01 min.
+income and net excluded income items.
+See Regulations section 1.1411-3(e) for                              Learning about
+more information and examples on the            Line 19a—Adjusted Gross Income                 the law or the
+calculation of undistributed net investment     (AGI)                              form . . . . . . . . . . . .   6 hr., 04 min.
+income.                              Preparing the
+                              If the estate or trust doesn’t own a CFC or    form . . . . . . . . . . . .   1 hr., 47 min.
+Charitable deduction. Report the                PFIC, enter its AGI for regular income tax
+amount of net investment income                              Copying, assembling,
+                              purposes.
+distributed to beneficiaries of the estate or                              and sending the form
+trust and the amount of net investment             If the estate or trust owns a CFC or        to the IRS . . . . . . . .           20 min.
+income allocated to distributions to charity    PFIC, it may need to make adjustments.
+pursuant to section 642(c). The amount of       See Line 13—Modified Adjusted Gross
+the deduction for net investment income         Income (MAGI), earlier.                          Comments and suggestions. We
+distributed to charities under section
+                              welcome your comments about this
+642(c) is the amount of the net investment
+income allocated to the charity in              Line 19b—Highest Tax Bracket for              publication and your suggestions for future
+                              Estates and Trusts                            editions.
+accordance with Regulations section
+1.642(c)-2(b) and the allocation and                              You can send us comments through
+ordering rules under Regulations section        See the instructions for Form 1041,           IRS.gov/FormComments. Or, you can
+1.662(b)-2.                              Schedule G, line 1a, and the instructions     write to: Internal Revenue Service, Tax
+                              for Form 1041-QFT, line 12, for the dollar    Forms and Publications, 1111 Constitution
+        Form 1041, Schedule A, can be           amount at which the highest tax bracket
+ TIP used as a worksheet to calculate                              Ave. NW, IR-6526, Washington, DC
+                              begins for the tax year and enter that        20224. DO NOT SEND THE FORM TO
+        the amounts of net investment           amount here.
+income allocable to charitable distributions                              THIS ADDRESS.
+by including on line 2 both tax-exempt             In the case of a QFT, see Special             Although we can't respond individually
+income and the difference between               computational rules for qualified funeral     to each comment received, we do
+adjusted total income and the trust's net       trusts (QFTs), earlier, to determine the      appreciate your feedback and will
+investment income (Form 8960, line 18a).        amount to report on Form 8960, line 19b.      consider your comments as we revise our
+                              tax forms, instructions, and publications.
+                              We can't answer tax questions sent to the
+                              above address.
+
+
+
+                              -20-                             Instructions for Form 8960 (2022)
+Index
+
+                            Estates and Trusts,
+D                             application of Net             J                         S
+                              Investment tax 2
+Deduction recoveries 11                              Joint-filed returns 2     Section 1291 9
+                            Expenses of
+Definitions 1                 Investments 12                              Section 1411 Net Operating
+Disposition of Interest 4                              M                           Loss 11
+Disposition of Property,    I                              Mark-to-market, Passive   Self-charged Interest 12
+  gains and losses 6                              Foreign Investment
+                            Income Threshold, Estates          Company 9               T
+E                              and Trusts 20
+                            Income Thresholds,                              Tax Computation 18
+Economic Grouping 4            Individuals 19                P                         Traders in Financial
+Election for Reg 1.1411–    Index 21                         Passive Activity 3          Instruments or
+   10(g) 4                              Commodities 5
+                            Individuals, application of
+Election, Form 8814 10         Net Investment tax 1          R
+Elections for Investment
+   Income 5                              Recordkeeping 1
+
+
+
+
+                              -21-
+

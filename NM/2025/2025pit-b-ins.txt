@@ -1,0 +1,761 @@
+Source: https://taxsim.nber.org/historical_state_tax_forms/NM/2025/2025pit-b-ins.pdf
+SHA-256 of the PDF: 29acf53b8d3194359fc9a8c803871b871c222f56cf4835cc1373dba42e3be5b1
+
+                              INSTRUCTIONS FOR 2025 PIT-B
+          SCHEDULE OF NEW MEXICO ALLOCATION AND APPORTIONMENT OF INCOME
+GENERAL INFORMATION                              • The location of the income-earning property or activity
+This section gives general information about Schedule PIT-B,              (for example, rent and royalty income).
+Schedule of New Mexico Allocation and Apportionment of
+Income. Detailed instructions for completing Schedule PIT-B             Apportioned Income
+start at “COMPLETING THE TOP OF PAGE 1” on page B-3.                    “Apportioned income” means business and farm income you
+                              report on PIT-B, line 8. Business and farm income includes
+PIT-B is for taxpayers with income from sources both inside             income reported on federal Schedules C, C-EZ, F, or other
+and outside New Mexico. Schedule PIT-B provides a credit                schedules that characterize income as business-related.
+against New Mexico tax equal to the New Mexico source                   Business income is apportioned based on the location of
+income divided by total income everywhere.                              the income-earning property or activity.
+
+NOTE: Qualifying residents may be eligible to claim credit              Community Income
+for taxes paid to another state. See instructions for PIT-1,            “Community income” is income from community property
+line 20 for more information.                              acquired by persons domiciled in a community property state
+                              during the marriage. It can be either:
+New Mexico source income is derived by allocating and ap-               • nonbusiness income (example, wages, salaries, divi-
+portioning total income. If you have income from sources both             dends, interest, royalties, or rents), or
+inside and outside New Mexico, attach and submit Schedule               • business income (example, Schedule C gross receipts
+PIT-B with your PIT-1 Return.                              or farm income).
+
+For information about a married couple filing a joint return            Married Filing Jointly. When a couple files married filing jointly,
+where one spouse, but not both, is a resident of a commu-               all income and payments are combined and tax is computed
+nity property state, see “Information About Community and               on the sum of all community and separate income.
+Separate Income” on page B-1.
+                              Married Filing Separately. When a couple files married filing
+NOTE: When both spouses are residents of community prop-                separately, each spouse reports 50% of community income
+erty states, or both spouses are residents of non-community             and all income generated from the separate property of the
+property states, the special allocation and apportionment               spouse who owns the property.
+rules do not require additional instructions.
+                              When a couple’s income is not evenly divided, you must at-
+Residency Definitions                              tach a statement showing the correct division of community
+On PIT-1 instructions after “Resident” on page PIT-1-4, you             and separate income and payments.
+can find definitions of the following terms:
+• Resident                              When one spouse, but not both, resides in a community
+• First-year resident                              property state and the couple has income from sources
+• Part-year resident                              both inside and outside New Mexico, special instructions for
+• Non-resident.                              completing Schedule PIT-B are usually needed. For specifics
+                              and examples, see the next section.
+DEFINITIONS AND OTHER USEFUL INFORMATION
+The following topics are described next to help you complete            INFORMATION ABOUT COMMUNITY AND
+PIT-B:                              SEPARATE INCOME
+• Allocated income                              The laws of the state of domicile generally govern whether
+• Apportioned income                              you have community property and community income—or
+• Community income                              separate property and separate income—for federal and
+• Information about community and separate income                       state tax purposes. Community property states are New
+• Allocation of community and separate income                           Mexico, Arizona, California, Idaho, Louisiana, Nevada, Texas,
+• Income and residency of military servicemember’s                      Washington, and Wisconsin.
+  spouse.
+                              Because New Mexico is a community property state, all
+Allocated Income                              assets and liabilities acquired during a marriage are the
+“Allocated income” means nonbusiness income reported on                 community property of both spouses, unless the property is
+PIT-B, lines 1 to 7. Using the specific line instructions, base         separate property.
+the allocation on either of the following:
+• The date you received the income (for example, wages,                 Allocation of Community and Separate Income
+  interest, or dividends of a first-year resident),or                   When one spouse, but not both, is a resident of a community
+                              property state:
+
+PIT-B                              B-1                              www.tax.newmexico.gov
+• Half of the community income of the spouse who is a                    Example 4. If both spouses are residents of New Mexico,
+  resident of a community property state is equally divided              all community wage income is allocated to New Mexico.
+  between both spouses, and
+• 100% of the separate income is treated as if it was the                More Information about Community and Separate Income
+  income of the spouse who owns the property.                            For general guidance in determining whether income is
+                              community income or separate income, see the following
+For your records, create a worksheet of each spouse’s in-                publication:
+come. Divide the community income equally between each                   • FYI-310, Community Property, Divorce, Separation, and
+spouse and assign 100% of separate income to the spouse                    Your New Mexico Income Tax and
+who owns the separate property.                              • Internal Revenue Service (IRS) Publication 555, Com-
+                              munity Property.
+Then determine the New Mexico residency status of each
+spouse. Based on each spouse’s New Mexico residency                      Publication FYI-310 is available at https://www.tax.new-
+status, and using the line instructions, determine the correct           mexico.gov/forms-publications/.Select FYIs from the
+allocation and apportionment rules to apply to the type of               Publications folder. Open the 300 Series- Income Taxes
+income for each spouse.                              folder to access FYI-310. Publication 555 is available on
+                              the IRS website at www.irs.gov.
+Example 1. A New Mexico full-year resident and a Colorado
+resident (non-resident of New Mexico) are married and file a             Military Servicemember’s Spouse
+joint return. The New Mexico resident has wage income from               These instructions are effective beginning with tax year 2018.
+employment in Texas. Because New Mexico is a community
+property state and the resident spouse is domiciled in New               Income and Residency
+Mexico, the resident spouse’s wage income is community                   These rules apply to a military servicemember’s spouse who
+property. Half the wage income from employment in Texas                  moves to New Mexico solely to be with the servicemember
+is the property of each spouse.                              who is in the state due to military orders.
+
+The instructions for PIT-B, line 1, require that half of the New         They may source their non-military wages, salaries, tips and
+Mexico resident’s wage income is allocated in full to New                other income from services performed to their chosen state
+Mexico, even if the income was not earned in New Mexico.                 of domicile instead of the state where the income is earned.
+The non-resident spouse’s share of the community wage                    For tax purposes, this can be either the domicile state that
+income is not allocated to New Mexico, because the income                the servicemember claims or the state in which the service-
+is not from services performed in New Mexico.                            member’s spouse has established domicile.
+
+Example 2. Use the same facts as Example 1, except the                   The following restrictions apply to the servicemember and
+wage income is the separate income of the New Mexico                     spouse:
+resident spouse due to a separation agreement. All wage                  • The servicemember must have declared a “domicile for
+income is allocated to New Mexico, because the spouse                      purposes of withholding state income taxes from military
+entitled to the benefit of the entire amount of wage income                pay” in their state of domicile.
+is a resident of New Mexico.                              • The servicemember must be in the new state due to mili-
+                              tary orders.
+The New Mexico resident must allocate this wage income                   • The servicemember’s spouse must be in the new state
+according to the line instructions for a resident taxpayer on              solely to be with the military spouse.
+PIT-B, line 1.
+                              IMPORTANT: The servicemember continues to allocate non-
+Example 3. Again, use the same facts as Example 1, except                military income from services performed to the state where
+wages from employment in Texas were earned by the non-                   the income was earned.
+resident spouse who was domiciled in Texas. Because the
+non-resident spouse is domiciled in a community property                 New Mexico Resident Spouses
+state, the wage income is community property.                            If you are a New Mexico resident who is a qualifying ser-
+                              vicemember’s spouse living in another state, do both of
+When both spouses are residents of community property                    the following:
+states or both spouses are residents of non-community                    • Complete a New Mexico PIT-1 Return as a resident tax-
+property states, special allocation and apportionment rules                 payer.
+are not needed.                              • Allocate wages, salaries, tips, and other income from ser-
+                              vices performed as if they were earned in New Mexico,
+Half of the community income is allocated to New Mexico,                    even though you earned the income in another state.
+based on the instructions for the resident spouse’s share of the
+community income. The other half of the community income                 For details, see Form RPD-41348, Guidance for New Mexico
+is not allocated to New Mexico, based on the instructions for            Resident Military Spouses Claiming Relief From Another
+the non-resident spouse’s share of the community income.                 State’s Income and Withholding Tax Requirements on the
+
+PIT-B                              B-2                              www.tax.newmexico.gov
+Department website at https://www.tax.newmexico.gov/                   5. Fill in your PIT-B using the line instructions that begin with
+forms-publications. Select the following items in this order:             “LINE INSTRUCTIONS AND COLUMNS” on page B-4.
+• Income Taxes,                              Specific instructions for lines 1, 2, 3, and 7 apply to column
+• Personal Income Tax (PIT) - Current Year,                              2 for different residency statuses. Follow the instructions for
+• Other PIT-Related Forms, then                              the residency status you reported on PIT-1, boxes 1e and 2e.
+• RPD-41348 Guidance for New Mexico Resident Military
+  Spouses Claiming Relief From Another State’s Income                     NOTE: You can find more information including definitions
+  and Withholding Tax Requirements                              for resident, first-year resident, part-year resident, and
+                              non-resident on PIT-1 instructions, beginning with”Who
+Non-Resident Spouses                              Must file” on page PIT-1-2.
+If you are a non-resident of New Mexico who is a qualifying            6. If you have an entry on line 8, column 1, complete the
+servicemember’s spouse living in New Mexico, do all of the                worksheet on PIT-B, page 2 unless the entry on line 8,
+following:                              column 2 is the same as column 1 or is zero. Line instruc-
+• Complete a New Mexico PIT-1 as a non-resident tax-                      tions for the worksheet begin with “INSTRUCTIONS FOR
+   payer.                              PAGE 2, WORKSHEET FOR APPORTIONMENT OF
+• Allocate income from services performed in New Mexico                   BUSINESS AND FARM INCOME” on page B-9.
+   to the state of legal residency.                              7. Check your figures on PIT-B and, if applicable, the work-
+• Mark the E or F box at the top of PIT-B to indicate status              sheet. Make sure the arithmetic is correct, and that you
+   as primary taxpayer or spouse, and qualification for relief            limited your entries when required.
+   under the Military Spouse Residency Relief Act.
+                              IMPORTANT: Remember that residents must allocate
+Part-Year or First-Year Residents                              income and deductions on lines 1, 2, 3, and 7 in full to
+If you are a part-year or first-year New Mexico resident, who             New Mexico.
+is a qualifying servicemember’s spouse, allocate income from           8. Do a final check on these parts of PIT-B:
+services performed in New Mexico to New Mexico during                     • Is your correct name and social security number
+periods when you were a resident of New Mexico.                             shown?
+                              • Is page 1 and, if applicable, page 2 complete?
+If you are a military servicemember’s spouse, eligible to                 • Have you answered all required questions?
+claim an exempt New Mexico withholding status based on                 9. Do a final check on these lines of PIT-B and PIT-1:
+the Military Spouse Residency Relief Act, you must annually               • You correctly transferred your tax liability from PIT-B,
+submit Form RPD-41348 to your employer or payor respon-                     line 14, to PIT-1, line 18.
+sible for withholding New Mexico tax. Keep a copy, signed by              • You entered B in the PIT-1, line 18a box to indicate
+the employer or payor, in your records. Do not submit RPD-                  you used PIT‑B to compute your tax.
+41348 with your PIT-1 unless the Department requests it.
+                              COMPLETING THE TOP OF PAGE 1
+NOTE: Your employer or payor must sign a new RPD-41348                 Enter the taxpayer’s first name, middle initial, last name, and
+annually, or when your situation changes.                              social security number exactly as they appear on the PIT-1.
+
+How to Prepare the PIT-B                              Part-Year and First-Year Residents Line A and B
+You can find out more about preparing your PIT-B, in the               Part-year and first-year residents enter the beginning and
+next sections:                              ending date for the tax year when the taxpayer was a resi-
+• Overview;                              dent of New Mexico.
+• Completing the Top of Page 1;
+• About Line Instructions and columns;                              Line C and D
+• Line Instructions for Page 1; and                              If you are married filing jointly, and your spouse’s residency
+• Instructions for Page 2 Worksheet.                              period is different, enter the period of residency for your
+                              spouse.
+OVERVIEW
+Follow these steps to prepare and complete Schedule PIT-B:             NOTE: If additional periods of residency apply, write them
+1. On PIT-1 instructions read, “Important Guidelines” on               on PIT-B in the space below the lines.
+   page PIT-1-21.
+2. Before beginning PIT-B, complete your federal return and            MILITARY: Box E and F
+   your New Mexico PIT-1 through line 17.                              If either the primary taxpayer or spouse is a qualifying military
+3. Gather any additional forms or publications you need.               servicemember’s spouse (see “Income and Residency” on
+   For helpful resources, see “Contacting the Department”              page B-2), is not a resident of New Mexico, and is allocat-
+   on page PIT-1-1 of the PIT-1 instructions.                          ing income earned from services performed in New Mexico
+4. Collect any additional tax records to show the sources of           to the state of residence, at the top of PIT-B mark box E
+   your income items. Some taxpayers find it helpful to make           (Taxpayer) or F (Spouse).
+   a list identifying the source of each income item reported
+   for federal income tax purposes.                              IMPORTANT: Marking box E or F is required to indicate
+
+PIT-B                              B-3                              www.tax.newmexico.gov
+qualification for relief under the Military Spouse Residency             Line 1, Column 2
+Relief Act.                              Refer to Table B-1. Wages, salaries, tips, etc. Column 2.
+
+LINE INSTRUCTIONS AND COLUMNS                              Payment for annual leave, sick leave, and holiday leave
+These instructions are intended to make it easier for you to             associated with employment or services performed in New
+complete the PIT-B. No instructions are given for lines that             Mexico is New Mexico income.
+tell you to add, subtract, or perform similar actions.
+                              Non-residents who work regularly in New Mexico but tem-
+Each line instruction describes the allocation and apportion-            porarily assigned to duty outside New Mexico* may use the
+ment rules for the type of income.                              PIT-110 Worksheet, Adjustment to New Mexico Income. You
+                              can get this worksheet from the Department website or from
+References to Line Numbers on Federal Forms                              any Department office.
+Line number references to federal forms are for your con-
+venience. They are based on information available to the                 NOTE: “Temporarily assigned to duty outside New Mexico”
+Department at the time these instructions go to print.                   does not include partial days.
+
+Completing the Columns                              If your taxable wages and other compensation include mov-
+First complete column 1. You can usually take the amount                 ing expenses, the compensation is taxable to New Mexico
+from your federal return.                              only if the move is made from another state into New Mexico.
+
+Column 2 and Residency Status                              Non-resident military and non-resident U.S. Public Health
+Because many amounts you enter in column 2 are determined                Service members wages or salary. Exclude from line 1,
+by your residency status, make sure to use the correct resi-             columns 1 and 2, any military wages or salary earned by a
+dency status instructions. If you are filing a joint return, use         non-resident servicemember that was:
+the residency status instructions for you and your spouse.               • Also included in federal adjusted gross income, and
+                              • Reported on PIT-1, line 9.
+New Mexico residency status is defined on PIT-1 instruc-
+tions, starting with “Definitions” on page PIT-1-4. You report           If you changed your domicile or residency to, or from, New
+your residency status on PIT-1, page 1, lines 1e and 2e.                 Mexico during the tax year, exclude only the military salary
+                              or wages earned while a non-resident of New Mexico. If any
+LINE INSTRUCTIONS FOR PAGE 1                              or all non-resident wages or salaries were for active duty
+Detailed instructions for each line are given here, along with           military service in the U.S. Armed Forces or U.S. Public
+specific information about columns.                              Health Service, that amount is also included in the amount
+                              you deducted from your New Mexico taxable income on
+Section 1: Allocation of Nonbusiness Income                              Schedule PIT-ADJ, lines 17 and 22 respectively.
+
+LINE 1. Wages, salaries, tips, etc.                              Non-resident servicemember’s non-military wages or sal-
+To calculate the credit for taxes paid to another state, see             ary. Include in line 1, columns 1 and 2, all non-military wages
+“Credit for Taxes Paid to Another State” on page PIT-1-13 of the         or salary earned from services performed in New Mexico.
+2025 PIT‑1 instructions.
+                              Qualifying non-resident military servicemember’s
+Line 1, Column 1                              spouse. A qualifying non-resident military servicemember’s
+Enter the amount of wages, salaries, tips, etc. from federal             spouse who has a signed Form RPD-41348, Military Spouse
+Form 1040 or 1040SR, line 1.                              Withholding Tax Exemption Statement, may allocate income
+                              earned from services performed in New Mexico to the state
+
+                              Table B-1. Wages, salaries, tips, etc. Column 2.
+ Residency         Instruction
+ Resident          New Mexico residents must allocate in full to New Mexico all amounts of wages, salaries, tips, etc. on PIT-
+                   B, line 1, column 1. If the income was earned outside New Mexico and tax was paid to the other state on
+                   that income, residents may claim a non-refundable credit for the tax paid to the other state on that income.
+ First-year        Enter all wages, salaries, tips, etc. earned inside and outside New Mexico after date in which New Mexico
+ resident          residency was established.
+
+ Part-year         Enter all wages, salaries, tips, etc. earned inside and outside New Mexico during the part of the year you
+ resident          were a resident of New Mexico.
+ Non-resident      Enter all wages, salaries, tips, etc. earned inside New Mexico or that came from services performed in
+                   New Mexico.
+
+
+PIT-B                              B-4                              www.tax.newmexico.gov
+of residence by excluding the income in column 2. For de-                as defined in 7-4-2(B) NMSA 1978.
+tails, see “Military Servicemember’s Spouse” on page B-2.
+                              EXAMPLE. A taxpayer with nonbusiness interest and divi-
+Qualifying resident military service member’s spouse.                    dends derived from a 1099-INT in another state, who is con-
+A qualifying New Mexico resident military servicemember’s                sidered a resident, first-year resident, or part-year resident is
+spouse may allocate income earned in another state to New                required to allocate the nonbusiness income to New Mexico
+Mexico by including the income in column 2.                              as described above on PIT-B, line 3, column 2.
+
+If you are a first-year resident or part-year resident who               NOTE: Business interest on dividends should be allocated
+is a qualifying military servicemember’s spouse, you may                 and apportioned on PIT-B, line 6 or line 8, column 2.
+allocate income earned from services performed in another
+state to New Mexico during the part of the year you were a               LINE 3. Pensions, annuities, social security, and lump-
+resident by including the income in column 2. During the                 sum distributions
+part of the year you were a non-resident, allocate income
+earned in another state from services performed in that other            Line 3, Column 1
+state by excluding it from PIT-B, line 1, column 2.                      From your federal Form 1040 or 1040SR return, enter the
+                              total amount of taxable IRA distributions on line 4b, taxable
+LINE 1a. If you used Form PIT-110, Adjustments to New                    pensions and annuities on line 5b, and taxable social security
+Mexico Income, in the calculation of line 1, column 2, mark              on line 6b. Include ordinary income and lump-sum distribu-
+the box.                              tions on line 11, as reported on federal Form 4972, Tax on
+                              Lump-Sum Distributions.
+LINE 2. Nonbusiness interest and dividends
+                              Line 3, Column 2
+Line 2, Column 1                              Refer to Table B-3. Pensions, annuities, social security, and
+To calculate nonbusiness interest and dividends, follow                  lump-sum distributions Column 2.
+these steps:
+1. Start with the amount of federal taxable interest on line 2b,         NOTE: Effective for retirement income received after Decem-
+   and dividends on line 3b of federal Form 1040 or 1040SR.              ber 31, 1995, federal law prohibits any state from imposing an
+2. If you have municipal bond income, subtract the New                   income tax on certain retirement income (primarily pension
+   Mexico tax-exempt interest and dividends reported on                  income) of an individual unless that person is a resident of
+   PIT-ADJ, line 7, from the amount of federal tax-exempt                or domiciled in the state imposing the tax.
+   dividends and interest reported on PIT-ADJ, line 1.
+3. Add the amounts from steps 1 and 2.                              For example, if you receive a pension from your former Cali-
+4. Enter the result in line 2, column 1.                              fornia employer, but you established your domicile in New
+                              Mexico, California may not impose its income tax on that
+Line 2, Column 2                              retirement income. New Mexico may impose its income tax
+Refer to Table B-2. Nonbusiness interest and dividends                   on your retirement income, because you are a New Mexico
+Column 2.                              resident.
+
+Definition of Commercial Domicile                              LINE 4. Rents and royalties
+“Commercial domicile” means the principal place from which               All taxpayers with income from real property (including rents
+the trade or business of the taxpayer is directed or managed             and royalties from oil and gas interests), tangible personal
+
+                              Table B-2. Nonbusiness interest and dividends Column 2.
+ Residency         Instruction
+ Resident          New Mexico residents must allocate in full to New Mexico all amounts of nonbusiness interest and divi-
+                   dends on PIT-B, line 2, column 1. If you are a resident and you paid tax on that income to another state,
+                   you may claim a non-refundable credit for the tax paid to the other state on that income. To calculate the
+                   credit for taxes paid to another state, see “Credit for Taxes Paid to Another State” on page PIT-1-13 of the
+                   PIT‑1 instructions.
+ First-year        Enter the amount of nonbusiness interest and dividends you received after establishing your residence
+ resident          in New Mexico. To determine when you received nonbusiness interest and dividends, use the date they
+                   were payable.
+ Part-year         Enter the amount of nonbusiness interest and dividends you received while a resident of New Mexico. To
+ resident          determine when you received nonbusiness interest and dividends, use the date they were payable
+ Non-resident      Non-residents with no commercial domicile in New Mexico, enter zero. If you operate a business with
+                   a commercial domicile in New Mexico, allocate to New Mexico any nonbusiness interest and dividend
+                   income from your New Mexico operations.
+
+
+PIT-B                              B-5                              www.tax.newmexico.gov
+                      Table B-3. Pensions, annuities, social security, and lump-sum distributions Column 2.
+ Residency         Instruction
+ Resident          New Mexico residents must allocate in full to New Mexico all amounts of pensions, annuities, social
+                   security, and lump-sum distributions on PIT-B, line 3, column 1. If you are a resident and you paid tax on
+                   that income to another state, you may claim a non-refundable credit for the tax paid to the other state on
+                   that income. To calculate the credit for taxes paid to another state, see “Credit for Taxes Paid to Another
+                   State” on page PIT-1-13 of the PIT‑1 instructions.
+ First-year        Add the following and enter the total:
+ resident          • Pension and annuity amounts you received after establishing residence in New Mexico, plus
+                   • The ordinary income portion of any lump-sum distribution from federal Form 4972 you earned the right
+                     to receive while a New Mexico resident.
+ Part-year         Add the following and enter the total:
+ resident          • The portion of pensions and annuities you received while you were a resident of New Mexico, plus
+                   • The ordinary income portion of any lump-sum distribution from federal Form 4972 you earned the right
+                     to receive while a New Mexico resident.
+ Non-resident      Enter zero. Pension and annuity income of a non-resident are not allocated to New Mexico.
+
+property, or intangibles located or used in New Mexico must                In addition to these sources, residents allocate income from
+allocate and apportion the income or loss based on the loca-               intangible and tangible personal property used in another
+tion of the income-earning property. Intangibles are listed next           state if the New Mexico resident is not subject to tax on the
+and definitions for the use of copyrights and patents follow,              income in the other state. First-year residents and part-
+along with an example.                              year residents allocate the income described above to New
+                              Mexico if the income was earned during a part of the year
+Intangibles are the following:                              that the individual was a resident of New Mexico.
+• Copyrights;
+• Patents;                              Allocating rental or royalty income on tangible personal
+• Franchises;                              property. If you do not know the extent to which tangible
+• Trademarks; and                              personal property was used in New Mexico, follow these
+• Licenses.                              steps to calculate the entry for line 4, column 2:
+                              1. Find these numbers to use in your calculation:
+Copyright. A copyright is used in New Mexico when printing                    • Number of days the property was physically located in
+or other production takes place in New Mexico.                              New Mexico during the rental or royalty period
+                              • Number of days the property was physically located
+Patent. A patent is used in New Mexico when it is employed in                    everywhere during the rental or royalty period
+production, fabrication, manufacturing, or other processing in New            • Total amount of rents and royalties received for the
+Mexico or when a patented product is produced in New Mexico.                     tax year
+                              2. Divide the days in New Mexico by the days everywhere. This
+EXAMPLE. If rental property is located in New Mexico,                         gives you the percentage of time the property was located
+include the income on PIT-B, line 4, column 2.                              in New Mexico.
+                              3. Multiply the total rents and royalties received for the tax
+If you report income from real property, tangible personal                    year by the percentage in step 2.
+property, or intangibles on federal Schedule C or similar                  4. Enter the step 3 result on line 4, column 2.
+business income schedules, show that income on PIT-B,
+line 8, not line 4.                              EXAMPLE. An out-of-state taxpayer rents a drilling rig to
+                              a New Mexico taxpayer. The drilling rig is in New Mexico
+Line 4, Column 1                              for 90 days. The rig is rented for a total of 270 days during
+Enter the net amount of rents and royalties from your federal              the tax year in several states. The total rents and royalties
+Schedule E.                              everywhere are $25,000,000. The calculation for the line 4,
+                              column 2 entry is shown next.
+Line 4, Column 2
+All taxpayers. Start with the net amount of rents and royal-                         90 days located in NM ÷
+ties from all of the following New Mexico sources:                              270 total days everywhere =
+• Rents from real property located in New Mexico                              33.3% percent of time in NM x
+• Rents from tangible personal property located or used in                           $25,000,000 rents/royalties everywhere
+   New Mexico
+• Income from royalties and working interests in oil and gas               The result is the rent and royalty income allocable to New
+   producing properties located in New Mexico                              Mexico. Enter this amount on line 4, column 2.
+• Income from patents, copyrights, franchises, trademarks,
+   and licenses used in New Mexico
+
+PIT-B                              B-6                              www.tax.newmexico.gov
+What to do in special cases. If you cannot determine the                     NOTE: Nonbusiness interest and dividends should be al-
+location of the tangible personal property during the rental or              located and apportioned on PIT-B, line 2.
+royalty period, enter the rental or royalty income from those
+in New Mexico to whom the property was delivered. On line                    Distributions of ordinary income or losses to partners, mem-
+4, column 2, enter the total rental or royalty income for the                bers, or owners of partnerships, limited liability companies,
+tangible personal property shown in line 4, column 1.                        and Sub-Chapter S corporations are allocated on PIT-B, line
+                              6, based on where the income producing activities occur.
+If you are a resident of New Mexico, or if the business deriv-               Distributions of other nonbusiness income is allocated on
+ing the income has a commercial domicile in New Mexico,                      the remainder of PIT-B, based on the type of income and the
+you may come across these situations:                              residency status of the partner, member, or owner.
+• The basis for earnings from intangibles used in New Mex-
+   ico and elsewhere does not permit allocation to a definite                NOTE: Federal Schedules E and K-1 may include income
+   state.                              from both business and non-business sources. New Mexico
+• The accounting procedures do not clearly show the state                    does not have a form equivalent to Schedule K-1. Each part-
+   or states where the intangible was used.                              nership, S corporation, estate, trust, or similar pass-through
+                              entity usually provides a statement or report showing the
+In either of these situations, enter the total income from all               correct allocation, apportionment, and distribution of income
+intangibles.                              to members, partners, shareholders, or beneficiaries for
+                              their records.
+LINE 5. Gains or losses from the sale or exchange of
+property                              Line 6, Column 1
+                              From your federal Schedule E, enter your share of income or
+Line 5, Column 1                              losses from pass-through entities, including partnerships, S
+Enter the net amount of gains or losses from the sale                        corporations, estates, trusts, or limited liability companies.
+or exchange of property from your federal Schedule 1.
+                              EXAMPLE. A taxpayer with business interest and dividends
+All taxpayers with income from the sale or exchange of                       derived from a K-1 from another state would allocate that
+property allocate and apportion the income or loss on line 5,                income on PIT-B, line 6, column 1 because the income is
+column 1, based on the location of the income-earning prop-                  considered business related income.
+erty or activity. If a gain is realized on the sale of real property
+located in New Mexico, include the income in column 2.                       Line 6, Column 2
+                              Use the information from the pass-through entity or trust to
+Line,5, Column 2                              complete this column. Enter the portion of column 1 income
+Enter the net amount of a gain or loss from the sale or ex-                  allocated and apportioned to New Mexico by the pass-through
+change of any of the following:                              entity or the trust.
+• Real property located in New Mexico;
+• Tangible personal property located in New Mexico at                        NOTE: Amounts reported on this line should include busi-
+  the time of sale;                              ness interest and dividends allocable to New Mexico if the
+• Tangible personal property located in another state at                     taxpayer’s commercial domicile is in New Mexico.
+  the time of sale, if the taxpayer is a New Mexico resident
+  or part-year resident (see the residency definitions in PIT-               NOTE: All income that a pass-through entity or a trust
+  1 instructions);                              allocates or apportions to New Mexico is taxable in New
+• Tangible personal property of a business located in                        Mexico. Income from pass-through entities and trusts must
+  another state at the time of sale when the taxpayer is                     be allocated or apportioned under the Uniform Division of
+  not subject to tax in that state, the taxpayer’s commercial                Income for Tax Purposes Act (UDITPA).
+  domicile is in New Mexico, and the income is not subject
+  to apportionment on line 8; and                              If the pass-through entity or trust does not provide the neces-
+• Intangible personal property, if the taxpayer is a New                     sary New Mexico apportionment percentages or information
+  Mexico resident, part-year resident, or has a commercial                   necessary to calculate a percentage, New Mexico presumes
+  domicile in New Mexico, and the income is not subject to                   that all distributive amounts from the pass-through entity or
+  apportionment on line 8.                              trust is New Mexico-source income.
+
+LINE 6. Income or losses from pass-through entities                          NOTE: If a New Mexico resident is required to allocate
+Use this line to allocate and apportion to New Mexico income                 100% of their income to New Mexico based on the above
+or losses from pass-through entities and trusts. Allocate dis-               presumption, a Credit for Taxes Paid to another state may be
+tributions of ordinary income (losses) to partners, members                  taken. See PIT-1, Line 20 instructions for more information.
+or owners of partnerships, limited liability companies, and
+Sub-Chapter S corporations, based on where the income-
+producing activities occur. Business interest and dividends
+should be allocated and apportioned on this line.
+
+PIT-B                              B-7                              www.tax.newmexico.gov
+LINE 7. All other income not included in lines 1 through                 Line 8, Column 1
+6 and line 8                              Enter the total business and/or farm income reported on your
+                              federal Schedules C, F, or other similar schedules.
+Line 7, Column 1
+Enter the total of all other income shown on your federal                Line 8, Column 2
+Schedule 1, line 8 and not reported in another section of PIT-B.         If all of your income in column 1 is from New Mexico sources,
+Do not enter business and farm income reported on line 8.                enter the entire amount in column 2. If none of your income
+                              in column 1 is from New Mexico sources, enter zero.
+IMPORTANT: Do not enter a net operating loss carryforward
+on PIT-B, line 7.                              If you have income from a farm or business earned in New
+                              Mexico and one or more other states, follow these steps:
+Line 7, Column 2                              1. Complete the worksheet on PIT-B, page 2, lines 1 to 5.
+Refer to Table B-7. All other income not included in lines 1             2. Multiply the amount on PIT-B, line 8, column 1 by the
+though 6 and line 8 Column 2.                              decimal amount on the worksheet, line 5.
+IMPORTANT: You may not offset income from gambling                       3. Enter the result on PIT-B, line 8, column 2.
+winnings from a New Mexico source with gambling losses
+on PIT-B. Regardless of your residency status, you must                  If line 8, column 1 includes income for multiple businesses
+report gambling winnings from a New Mexico source.                       or farms, and the total includes income allocated both inside
+                              and outside New Mexico, do the following:
+NOTE: Income from unemployment compensation is al-                       1. Using a separate PIT-B, page 2 worksheet for each busi-
+located to the recipient’s state of residence at the time the                 ness or farm, complete a worksheet for each business
+payment was received, regardless of the state paying the                      or farm.
+unemployment compensation benefit.                              2. On line 8, column 2, summarize the amounts allocated to
+                              New Mexico. See the worksheet instructions.
+Section 2: Apportionment of Business and Farm Income                     3. Attach a PIT-B, page 2 worksheet for each business or
+                              farm to your PIT-1 return along with PIT-B, page 1.
+LINE 8. Business and farm income
+To apportion income from business and farm sources, use the              For more information, see “INSTRUCTIONS FOR PAGE
+Worksheet for Apportionment of Business and Farm Income                  2, WORKSHEET FOR APPORTIONMENT OF BUSINESS
+on PIT-B, page 2. New Mexico uses an evenly weighted                     AND FARM INCOME” on page B-9.
+three-factor formula for all taxpayers, with these exceptions:
+• Certain electing manufacturers allowed an optional for-                NOTE: No business may use a separate accounting method.
+  mula to have their business income apportioned to New
+  Mexico using a single weighted sales factor, or                        LINE 9. Add lines 1 through 8 and enter the amount here.
+• Businesses allowed or required to eliminate one or more
+  factors because the three-factor formula does not fairly               Line 9, Column 1
+  represent the extent of their business activity in New                 Enter the total of lines 1 through 8, Column 1.
+  Mexico.
+                              Line 9, Column 2
+For more information, see “INSTRUCTIONS FOR PAGE                         Enter the total of lines 1 through 8, Column 2.
+2, WORKSHEET FOR APPORTIONMENT OF BUSINESS
+AND FARM INCOME” on page B-9.
+
+
+
+                        Table B-7. All other income not included in lines 1 though 6 and line 8 Column 2.
+ Residency         Instruction
+ Resident          Enter the same amount you entered in column 1. On line 7, you must allocate in full to New Mexico all
+                   other income not included in lines 1 to 6 and line 8 amounts.
+
+                   If you paid tax to another state on any of your other income, you may claim a non-refundable credit for
+                   the tax paid to the other state on that income. To calculate the credit for taxes paid to another state, see
+                   “Credit for Taxes Paid to Another State” on page PIT-1-13 of the PIT‑1 instructions.
+ First-year        Enter all other income earned from New Mexico sources before establishing New Mexico residency, and
+ resident          all other income earned, regardless of source, after establishing New Mexico residency.
+ Part-year         Enter all other income earned, regardless of source, while you were a New Mexico resident, and all other
+ resident          income earned from New Mexico sources.
+ Non-resident      Enter the portion of column 1 earned from sources in New Mexico.
+
+
+PIT-B                              B-8                              www.tax.newmexico.gov
+LINE 10. Federal adjustments to income                              12. This percentage cannot be less than zero.
+
+Line 10, Column 1                              NOTE: If the New Mexico percentage is over 100% due to
+Enter the total federal adjustments to income from your                loss allocation, enter 100.0000.
+federal Schedule 1, line 26.
+                              LINE 13. Tax applicable to PIT-1
+Line 10, Column 2                              Calculate the New Mexico income tax to allocate for your
+To calculate the allowable New Mexico adjustment to income             line 12 entry by following these steps:
+PIT-B, line 10, column 2 ,complete the Line 10, Column 2               1. Calculate the tax due on the New Mexico taxable income
+Worksheet for Calculating Allowable New Mexico Adjustment                  reported on PIT-1, line 17, using the tax rate tables.
+to Income. Do not attach this worksheet to your PIT-B.                 2. Calculate the tax, if any, on the lump-sum distributions
+                              from PIT-1, line 19.
+        Line 10, Column 2 Worksheet for Calculating                    3. Add the amounts from steps 1 and 2, and enter the total
+        Allowable New Mexico Adjustment to Income                          on PIT-B, line 13.
+
+1.   Enter the amount from PIT-B line 9, column                        NOTE for PIT-1: If you used PIT-B to calculate the New
+     2
+                              Mexico tax liability on your PIT-1, and also computed tax on
+2.   Enter the amount from PIT-B line 9,column                         a lump-sum distribution on PIT-1, line 19, do not add lines
+     1                              18 and 19 when completing PIT-1, line 22, as instructed on
+                              line 22.
+3.   DIVIDE the amount on line 1 by the
+     amount on line 2
+                              When completing PIT-1, line 22, do not add back the additional
+                              amount of tax for lump-sum distributions on PIT-1, line 19.
+4.   MULTIPLY the amount on line 3 by 100
+                              Line 19 was included in your PIT-B percentage calculation.
+                              Add only line 18, then subtract lines 20 and 21.
+5.   ROUND the percentage on line 4 to four
+     decimal places (for example 26.6270%)
+                              %
+                              LINE 14. Apportioned tax
+6.   Enter the amount from PIT-B line 10,                              Multiply the percentage on line 12 by the tax on line 13. This
+     column 1
+                              is your allocated New Mexico income tax liability. Enter this
+                              amount on PIT‑B, line 14. For your PIT-1, do the following:
+7.   MULTIPLY the amount on line 5 by the
+     amount on line 6. Enter on PIT-B, line 10                         1. On PIT-1, line 18, enter the amount from PIT-B, line 14.
+     column 2                              2. In the box on line 18a on PIT-1, enter B to show the tax
+                              calculation comes from PIT-B.
+LINE 11. Total income
+                              INSTRUCTIONS FOR PAGE 2, WORKSHEET FOR AP-
+                              PORTIONMENT OF BUSINESS AND FARM INCOME
+Line 11, Column 1
+Line 9, Column 1 minus Line 10, Column 1.
+                              Who Must Complete This Worksheet
+                              Complete if you have business or farm income reported on
+Line 11, Column 2
+                              Line 8, Column 1 from both inside and outside New Mexico.
+Line 9, Column 2 minus Line 10, Column 2.
+                              Complete all items on the worksheet on PIT-B, page 2. When
+                              you submit your return, attach:
+For most taxpayers, total income on line 11, column 1 must
+                              • The page 2 worksheet to PIT-B, page 1; and
+equal or exceed the amount on PIT-1, line 9, Federal Ad-
+                              • Both page 1 and the page 2 worksheet of PIT-B to your
+justed Gross Income. If yours does not, check your figures
+                              PIT-1 return.
+IMPORTANT: If you are a non-resident member of the U.S.
+                              NOTE: If you have multiple businesses or farms on line 8,
+Armed Forces or a non-resident member of the U.S. Public
+                              column 1, and the total includes income allocated from both
+Health Service, reporting military wages or salary, complete
+                              inside and outside New Mexico, complete a separate PIT-
+line 11 as instructed. Calculations for PIT-B, line 1 may make
+                              B, page 2 worksheet for each business or farm. On line 8,
+your total income on line 11, column 1 less than the federal
+                              column 2 enter the total amounts allocated to New Mexico.
+adjusted gross income you reported on your PIT-1, line 9.
+This is not an error.
+                              IMPORTANT: You may not use a separate page formatted
+                              the same as the PIT-B, page 2 worksheet instead of attach-
+LINE 12. Divide amounts on line 11
+                              ing multiple pages of page 2.
+Calculate the percentage of New Mexico income to enter on
+line 12 by following these steps:
+                              Three-Factor Apportionment Formula
+1. Divide the amount on line 11, column 2 by the amount on
+                              New Mexico uses an evenly weighted three-factor appor-
+    line 11, column 1. Multiply by 100.
+                              tionment formula. The three factors are property, payroll,
+2. Round to four decimal places and enter the result on line
+                              and sales.
+
+PIT-B                              B-9                              www.tax.newmexico.gov
+        property factor + payroll factor + sales factor                    Submit your notification to make your election or to terminate
+                              your election to:
+                              3                              Taxation and Revenue Department
+                              CIT Correspondence Unit
+The three-factor formula is for all taxpayers except for the                   P.O. Box 630
+following exclusions:                              Santa Fe, NM 87504-0630
+• Exclusion 1. Qualifying manufacturers who elect to use
+    the special manufacturers apportionment formula, or                    For assistance, call (505) 827-0825 or toll free: (866) 809-
+• Exclusion 2. A taxpayer whose principal business activ-                  2335, option 2. Or, e-mail: CIT.taxreturnhelp@tax.nm.gov
+    ity in New Mexico is a headquarters operation and who
+    elects to use the single weighted sales factor apportion-              Election Period: If the election is made for taxable years
+    ment formula, or                              beginning prior to January 1, 2020, it applies to the taxable
+• Exclusion 3. Allowed or required to eliminate one or                     year in which the election is made and to each taxable year
+    more factors because the three-factor formula does not                 thereafter for three years, or until the taxable year ending
+    fairly represent the extent of their business activity in              prior to January 1, 2020, whichever is earlier.
+    New Mexico.
+                              Elections made for a taxable year beginning on or after Janu-
+Each exclusion is described next as Exclusions 1, 2 and 3.                 ary 1, 2020, apply to the taxable year in which the election is
+                              made and to each taxable year thereafter until the taxpayer
+Exclusion 1                              notifies the department, in writing, that the election is termi-
+Electing Manufacturers Apportionment Formula                              nated, except that the taxpayer shall not terminate the election
+Taxpayers whose principal activity is manufacturing may                    until the method of apportioning business income has been
+elect to use a special apportionment formula. For tax years                used by the taxpayer for at least three consecutive taxable
+beginning on or after January 1, 2014, the election al-                    years, including a total of at least thirty-six calendar months.
+lows taxpayers to apportion the business income to New
+Mexico using a single weighted calculation by dividing                     Exclusion 2
+total sales within New Mexico by total everywhere sales.                   Electing Headquarters Operation Apportionment Formula
+                              Taxpayers whose principal business activity in New Mexico is
+On or after January 1, 2020, if eighty percent or more of the              a headquarters operation may elect to use a single weighted
+New Mexico numerators of the property and payroll factors                  sales factor apportionment formula. For tax years beginning
+for a filing group, or for a taxpayer that is not a member of              on or after January 1, 2014, the election allows the taxpayer
+a filing group, are employed in manufacturing or operating                 to apportion the business income to New Mexico using a
+a computer processing facility, the filing group or the tax-               single weighted calculation by dividing total sales within New
+payer may elect to have business income apportioned to                     Mexico by total everywhere sales.
+this state by multiplying the income by the sales factor for
+the taxable year.                              On or after January 1, 2020, if a filing group, or a taxpayer
+                              that is not a member of a filing group, has a headquarters
+The statutory authority for this elective method is in Section             operation in New Mexico, the filing group or the taxpayer may
+7-4-10(B) NMSA 1978.                              elect to have business income apportioned to this state by
+                              multiplying the income by the sales factor for the taxable year.
+Definition of Manufacturing
+“Manufacturing” means combining or processing components                   The statutory authority for this elective method is in Section
+or materials to increase their value for sale in the ordinary              7-4-10(C) NMSA 1978.
+course of business, but does not include:
+   a. construction;                              Definition of Headquarters Operation
+   b. farming;                              “Headquarters operation” means:
+   c. power generation; provided that “manufacturing” in-                    1. the center of operations of a business:
+      cludes electricity generation at a facility that does not                 a. where corporate staff employees are physically
+      require location approval and a certificate of convenience                   employed;
+      and necessity prior to commencing construction or op-                     b. where centralized functions are performed, includ-
+      eration of the facility pursuant to the Public Utility Act;                  ing administrative, planning, managerial, human
+   d. processing natural resources, including hydrocarbons;                        resources, purchasing, information technology and
+      or                              accounting, but not including a call center;
+   e. processing or preparation of meals for immediate                          c. the function and purpose of which is to manage and
+      consumption.                              direct most aspects and regional headquarters if the
+                              national headquarters is subordinate only to the own-
+How to Make the Election                              ership of the business or its representatives and the
+To elect to use the manufacturers apportionment formula,                           regional headquarters is subordinate to the national
+you must notify the Department in writing no later than the                        headquarters; or
+filing date of the first return to which your election applies.              2. the center of operations of a business:
+
+PIT-B                              B-10                              www.tax.newmexico.gov
+     a. the function and purpose of which is to manage and                Top of Worksheet
+        direct most aspects of one or more centralized func-              Enter the primary taxpayer’s social security number, the
+        tions; and                              name of the business for which you are completing this
+     b. from which final authority over one or more central-              worksheet, and either the FEIN (Federal Employer Iden-
+        ized functions is issued.                              tification Number) or NMBTIN (New Mexico Business Tax
+                              Identifications Number).
+How to Make the Election
+To elect to use the headquarters operation apportionment                  PROPERTY FACTOR
+formula, you must notify the Department in writing no later               The property factor is based on the average value of real and
+than the filing date of the first return to which your election           tangible personal property you owned or rented and used in
+applies.                              New Mexico for the production of business or farm income
+                              during the tax period.
+Submit your notification to make your election or to terminate
+your election to:                              LINE 1a. To determine the average value of real and tangible
+                              personal property, use the following rules:
+    Taxation and Revenue Department                              • Property you owned during the tax period is valued at
+    CIT Correspondence Unit                              its original cost. Original cost is the basis of the property
+    P.O. Box 630                              for federal income tax purposes (before federal adjust-
+    Santa Fe, NM 87504-0630                              ments) at the time you acquired the property. This cost is
+                              adjusted by subsequent capital additions, improvements,
+For assistance, call (505) 827-0825 or toll free: (866) 809-                or partial dispositions.
+2335, option 2. Or, e-mail: CIT.taxreturnhelp@tax.nm.gov                  • Property you rented from others and used for business
+                              or farm purposes is valued at eight times the net annual
+Election Period: If the election is made for taxable years                  rental rate. The net annual rental rate is the annual rent
+beginning prior to January 1, 2020, it applies to the taxable               you paid, less any annual rent you received from subren-
+year in which the election is made and to each taxable year                 tals of the same property.
+thereafter for three years, or until the taxable year ending              • Determine the average value of property by adding the
+prior to January 1, 2020, whichever is earlier.                             total value of property you held at the beginning of the
+                              tax period to the total value of property held at the end of
+Elections made for a taxable year beginning on or after Janu-               the tax period. Then divide by two.
+ary 1, 2020, apply to the taxable year in which the election is           • You may calculate an average value on a monthly basis.
+made and to each taxable year thereafter until the taxpayer                 If the Department determines that a monthly average is
+notifies the department, in writing, that the election is termi-            necessary to correctly reflect the average value of your
+nated, except that the taxpayer shall not terminate the election            property, the Department may require you to calculate an
+until the method of apportioning business income has been                   average value on a monthly basis
+used by the taxpayer for at least three consecutive taxable
+years, including a total of at least thirty-six calendar months.          Column 1
+                              Enter the average value of property for everywhere, includ-
+Use the instructions below to calculate the apportionment                 ing New Mexico.
+percentage on PIT-B, line 5.
+                              IMPORTANT: If column 1 is blank or zero (0), the Department
+Complete the property factor and payroll factor information               apportions 100% of the income to New Mexico.
+in column 1 and column 2. Although an election for a single
+weighted formula has been made, this information is still                 Column 2
+necessary. The percentage factors for property and pay-                   Enter the average value of property for New Mexico only.
+roll are not included in the calculation of the Average New
+Mexico Percentage.                              LINE 1b. The property factor is a percentage. To calculate
+                              the percentage divide line 1a, column 2 by line 1a, column 1.
+Compute the sales factor on line 3. Transfer the amount in
+line 3 to line 5.                              Amount in Line 1a, Column 2
+                              Amount in Line 1a, Column 1
+Exclusion 3
+Eliminating one or more factors.                              *Round each percentage to four decimal places (example:
+If the allocation and apportionment provisions of the Uniform             26.6270%)
+Division of Income for Tax Purposes Act do not fairly represent
+the extent of your business activity in New Mexico, an elec-              NOTE: Residents who use their homes in any way in a busi-
+tion may be made for, or the Department may require, the                  ness or farm operation have a property factor in New Mexico.
+exclusion of any one or more insignificant factors. A factor
+is considered insignificant if column 1 (the denominator) is
+less than 3% of net income.
+
+PIT-B                              B-11                              www.tax.newmexico.gov
+PAYROLL FACTOR                              Sales other than sales of tangible personal property are
+The payroll factor is based on the amount of compensation        New Mexico sales if any of the following are true:
+you paid.                              • In the case of sales, rental, lease or license of real prop-
+                              erty, if and to the extent the real property is located in this
+LINE 2a. If any one of the following conditions is present,        state;
+compensation was paid in New Mexico:                             • In the case of rental, lease or license of tangible personal
+• The employee’s service was performed entirely in New             property, if and to the extent the tangible personal prop-
+  Mexico.                              erty is located in this state;
+• The employee’s service was performed both inside and           • In the case of sale of a service, if and to the extent the
+  outside New Mexico, but service performed outside New            service is delivered to a location in this state, and
+  Mexico was incidental to service performed inside New          • In the case of sale, rental, lease or license of intangible
+  Mexico.                              property, if and to the extent the intangible property is
+• Some of the employee’s service was performed in New              used in this state.
+  Mexico, and New Mexico was the base of operations or           • Special rule: Gross receipts for the performance of per-
+  the place from which the service was directed or con-            sonal services are attributable to this state to the extent
+  trolled.                              such services are performed in this state.
+• Some of the employee’s service was performed in New
+  Mexico, and the employee was a resident of New Mexico          LINE 3a
+  during the tax period. In this case, it does not matter if
+  some of the employee’s service was performed in another        Column 1
+  state that was the base of operations or the place from        Enter the total sales everywhere, excluding non-business
+  which the service was directed or controlled.                  income.
+
+LINE 2b. The payroll factor is a percentage determined by        Column 2
+dividing the amount in column 2 by the amount in column 1,       Enter the total sales in New Mexico, excluding non-business
+                Amount in Column 2                              income.
+                Amount in Column 1
+• Column 1 is the total amount paid as compensation to           Line 3b. The sales factor is a percentage determined by
+  employees everywhere during the tax period.                    dividing the amount in column 2 by the amount in column 1.
+• Column 2 is the total amount paid as compensation to                           Amount in Column 2
+  employees in New Mexico during the tax period.                              Amount in Column 1
+
+SALES FACTOR                              LINE 4. Enter the total of lines 1b, 2b and 3b.
+“Sales” means all gross receipts from transactions and activi-
+ties in the regular course of business.                          Line 4a. Count all the factors you used and enter the total
+                              count here.
+“Gross receipts” means all income from transactions and
+activities in the regular course of business including income    LINE 5. Apportionment Percentage
+from licensing intangible personal property.                     To calculate the apportionment percentage:
+                              1. Divide line 4 by the number of factors you entered on line 4a.
+Sales of tangible personal property are New Mexico sales         2. Multiply this percentage by the amount on PIT-B, line 8,
+if either of the following is true. The property is:                column 1.
+• Delivered or shipped to a purchaser other than the U.S.        3. Enter the result on PIT-B, line 8, column 2.
+   government within New Mexico regardless of the FOB
+   (free on board) point or other conditions of the sale, or     In the rectangular box at the bottom of the worksheet, enter
+• Shipped from an office, store, warehouse, factory, or oth-     the effective date of your election to use the three-factor
+   er place of storage in New Mexico, and                        method in MM/DD/CCYY format. For example, if the effective
+   • The purchaser was the U.S. government, or                   date was January 04, 2025, enter 01/04/2025.
+   • The taxpayer:
+      • is not taxable in the state of the purchaser, and        If you are eliminating one or more insignificant factors,
+      • did not make an election for apportionment of busi-      use the number of significant factors to calculate the appor-
+        ness income pursuant to Subsection B or C of Sec-        tionment percentage on line 5. If you include an insignificant
+        tion 7-4-10 NMSA 1978                              factor, attach an explanation.
+
+
+
+
+PIT-B                              B-12                              www.tax.newmexico.gov
+

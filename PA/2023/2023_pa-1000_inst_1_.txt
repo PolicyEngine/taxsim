@@ -1,0 +1,2039 @@
+Source: https://taxsim.nber.org/historical_state_tax_forms/PA/2023/2023_pa-1000_inst%20%281%29.pdf
+SHA-256 of the PDF: bb410d5519f089595b8de99b2ce5db1c8364a970807546aa3b7cff98e581b979
+
+ PENNSYLVANIA PROPERTY TAX
+  or   RENT REBATE PROGRAM
+                              2023
+                              PA-1000 Booklet 04-23
+
+
+
+
+          HARRISBURG PA 17128-0503
+          www.revenue.pa.gov
+
+
+
+
+APPLICATION INSIDE
+                          INCOME           MAX. REBATE
+                 $          0 to $ 8,000      $1,000
+                 $ 8,001 to $ 15,000          $ 770
+                 $15,001 to $ 18,000          $ 460
+                 $18,001 to $ 45,000          $ 380
+                          INCOME           MAX. REBATE
+                 $          0 to $ 8,000      $1,000
+                 $ 8,001 to $ 15,000          $ 770
+                 $15,001 to $ 18,000          $ 460
+                 $18,001 to $ 45,000          $ 380
+
+                     Applicants can exclude one-half
+                     of all Social Security income.
+
+IMPORTANT DATES
+Application deadline: JUNE 30, 2024
+Rebates begin: EARLY JULY, 2024
+NOTE: The department may extend the
+application deadline if funds are available.
+
+
+         Rebates for eligible seniors, widows,
+         widowers and people with disabilities.
+                              2023
+    WHAT IS THE PROPERTY TAX/RENT                              department will make automated phone calls to
+    REBATE PROGRAM?                              advise when your claim is received and again when
+    A Pennsylvania program providing rebates on                your claim is approved for payment. These calls
+    property tax or rent paid the previous year by             begin around April.
+    income-eligible seniors and people with disabilities.      If you prefer to call to check the status of your
+    AM I ELIGIBLE?                              application, you may dial 1-888-PA-TAXES.
+    The program benefits income-eligible Pennsylvanians        DIRECT DEPOSIT
+    age 65 and older; widows and widowers age 50 and           Get your rebate faster with direct deposit.
+    older; and people with disabilities age 18 and older.      See Pages 12 and 13 for details.
+                      HOMEOWNERS                              WHAT’S NEW THIS YEAR?
+       Income                        Maximum Rebate            Governor Josh Shapiro delivered on a promise he
+       $     0 to $ 8,000             $1,000                   made to older Pennsylvanians when he signed a
+       $ 8,001 to $15,000             $ 770                    new law that significantly expands the Property
+                              Tax/Rent Rebate (PTRR) program, the largest
+       $15,001 to $18,000             $ 460                    targeted tax cut for Pennsylvania seniors in
+       $18,001 to $45,000             $ 380                    nearly two decades.
+                         RENTERS                              Under the expansion first proposed by the
+       Income                        Maximum Rebate            Governor, nearly 175,000 more Pennsylvanians
+                              qualify for a property tax or rent rebate. At the same
+       $     0 to $ 8,000             $1,000                   time, many of the 430,000 claimants who
+       $ 8,001 to $15,000             $ 770                    previously qualified under the program’s prior
+       $15,001 to $18,000             $ 460                    guidelines will see their rebates increase.
+       $18,001 to $45,000             $ 380                    Here are the specific changes that will be in effect
+                              as eligible Pennsylvanians apply for rebates on
+    ELECTRONIC PTRR FILING
+                              property taxes or rent paid in 2023:
+    Pennsylvanians can visit mypath.pa.gov to file
+    their Property Tax/Rent Rebate program                     • The income cap for homeowners has increased
+    applications. It’s free to use and has many benefits          from $35,000 to $45,000
+    for applicants, including:                              • The income cap for renters has increased from
+    • Error reducing automatic calculators                        $15,000 to $45,000
+    • Faster processing                              • The maximum standard rebate has increased from
+    • Direct deposit                              $650 to $1,000
+    • Ability to upload required documents                     This is the first time the program has been
+                              expanded since 2006. Additionally, the income
+    • Security features to ensure your sensitive information   limits will be tied to the cost of living – which
+       is safe
+                              means older Pennsylvanians and those with
+    • User-friendly features that are not available when       disabilities will not lose out on their rebates through
+       filing a paper application                              no fault of their own.
+    CHECK APPLICATION STATUS                              Governor Shapiro pushed to make these
+    Applicants can check the status of their rebates           commonsense changes to boost a program
+    using the myPATH portal (mypath.pa.gov).                   that provides a lifeline for hundreds of thousands
+    Be sure to include a valid phone number on your            of Pennsylvanians, helping many of them to age in
+    application to receive updates automatically. The          place in their homes.
+
+
+
+
+2    PA-1000 Pennsylvania Property Tax or Rent Rebate Program                              www.revenue.pa.gov
+                              d. You were permanently disabled and 18 or older
+               BEFORE YOU BEGIN
+                              during all or part of 2023, you were unable to work
+STATE SUPPLEMENTARY PAYMENT RECIPIENTS                              because of your medically determined physical or
+The State Supplementary Payment (SSP) is not included               mental disability, and your disability is expected to
+on your SSA-1099 form. The Department of Human                      continue indefinitely. If you received Supplemental
+Services will issue annual statements to verify your SSP            Security Income (SSI) payments, you are eligible for
+benefit. SSP is still considered reportable income. As with         a rebate if you meet all other requirements.
+other Social Security income, only half of the SSP income     NOTE: If you applied for Social Security disability benefits
+needs to be included on Line 4 of the Property Tax/Rent       and the Social Security Administration did not rule in your
+Rebate claim form.                              favor, you are not eligible for a Property Tax/Rent Rebate
+SOCIAL SECURITY RECIPIENTS WITH                              as a disabled claimant.
+PA ADDRESSES
+If you were a Pennsylvania resident for all of 2023, you do        CATEGORY 2 – ELIGIBILITY INCOME
+not have to submit proof of your Social Security income
+                              When calculating your total eligible annual household
+including Social Security retirement and Supplemental
+                              income, exclude one-half of your Social Security benefits
+Security benefits. The Social Security Administration
+provides Social Security income information to the PA         as shown in Box 5 of your SSA-1099 statement, one-half
+Department of Revenue. The PA Department of Human             of your Supplemental Security Income benefits, one-half of
+Services will provide State Supplementary Payment             your State Supplementary Payment benefits and one-half
+information to the department.                              of any Railroad Retirement Tier 1 benefits as shown on
+                              Form RRB-1099.
+However, you or the person who prepares your claim will
+need these statements to correctly calculate the amount of    Your total eligible annual household income, including the
+your rebate. If none of these documents are available, you    income that your spouse earned and received while resid-
+or your preparer will need to estimate the amount you         ing with you, was $45,000 or less in 2023.
+received during the year. If the dollar amount you provide    You must report all items of income, except the nonre-
+is not correct, the department will adjust the amount of      portable types of income listed on Pages 8 and 9, whether
+your rebate based upon income amounts reported directly       or not the income is taxable for federal or PA income tax
+to the department by the Social Security Administration or    purposes.
+the Department of Human Services.
+                              NOTE: There may be differences between eligibility
+SOCIAL SECURITY RECIPIENTS WITHOUT
+                              income and PA-taxable income. Please see specific line
+PA ADDRESSES
+                              instructions for each category of income.
+If your address in Social Security Administration records
+was not a Pennsylvania address for 2023, you must submit           CATEGORY 3 – OWNER, RENTER OR
+a copy of one of the following documents as proof of your                 OWNER/RENTER
+2023 Social Security income: Form SSA-1099 reporting
+your 2023 Social Security benefits, a statement from          To file as a property owner, renter, or owner/renter, you must
+Social Security that reports the monthly or yearly Social     meet all requirements for one of the following categories:
+Security/Supplemental Security Income benefits you            OWNER
+received during 2023, or a bank statement showing the
+                              a. You owned and occupied your home, as evidenced
+amount of Social Security/Supplemental Security Income
+                              by a contract of sale, deed, trust, or life estate held by
+benefits deposited into your account during 2023.
+                              a grantee;
+PHILADELPHIA RESIDENTS
+                              b. You occupied your home (rebates are for your
+Please read the special filing instructions on Page 11.
+                              primary residence only); and
+        ELIGIBILITY REQUIREMENTS                              c. You or someone on your behalf paid the 2023
+                              property taxes on your home.
+You are eligible for a Property Tax/Rent Rebate for claim
+year 2023, if you meet the requirements in each of the        RENTER
+three categories below:                              a. You rented and occupied a home, apartment, nursing
+                              home, boarding home, or similar residence in
+        CATEGORY 1 – TYPE OF FILER                              Pennsylvania;
+ a. You were 65 or older as of Dec. 31, 2023;                   b. Your landlord paid property taxes or agreed to make
+ b. You were not 65, but your spouse who lived with you              a payment in lieu of property taxes on your rental
+    was 65 or older as of Dec. 31, 2023;                             property for 2023 (see Page 12); and
+ c. You were a widow or widower during all or part of           c. You or someone on your behalf paid the rent on your
+    2023 and were 50 or older as of Dec. 31, 2023; or                residence for 2023.
+
+                              PA-1000 Pennsylvania Property Tax or Rent Rebate Program                    3
+OWNER/RENTER                              PROOF OF DISABILITY
+  a. You owned, occupied, and paid property taxes for           • For Social Security disability, SSI permanent and total
+     part of the year and were a renter for part of the year;       disability, Railroad Retirement permanent and total
+  b. You owned and occupied your home and paid                      disability, or Black Lung disability, provide a copy of your
+     property taxes and paid rent for the land upon which           award letter.
+     your home is situated; or                              • For Veterans Administration disability, provide a letter
+  c. You paid rent for the home you occupied, and paid              from the Veterans Administration stating that you are
+     property taxes on the land upon which your home is             100 percent disabled.
+     situated.                              • For Federal Civil Service disability, provide a letter from
+CAUTION: As a renter, if you received cash public assis-            Civil Service stating that you are 100 percent disabled.
+tance during 2023, you are not eligible for any rebate for      • If you do not qualify under any of the disability programs
+those months you received cash public assistance. Please            mentioned above, did not apply for Social Security
+complete a PA-1000 Schedule D (enclosed in this booklet).           benefits, or do not have a letter from the Veterans
+                              Administration or Civil Service Administration, you must
+     PROOF DOCUMENTS THAT FIRST                              submit a Physician’s Statement of Permanent Disability
+       TIME FILERS MUST SUBMIT                              (PA-1000 PS), enclosed in this booklet. The form must
+IMPORTANT: Please send photocopies, since the depart-               describe your disability as permanent and your
+ment cannot return original documents. Print your Social            physician must sign the statement to certify that the
+Security Number (SSN) on each proof document that you               information is true and accurate to the best of his/her
+submit with your claim form.                              knowledge and belief.
+• If you are age 65 or older, provide proof of your age.        IMPORTANT: The Physician’s Statement of Permanent
+                              Disability cannot be used if you were denied Social
+• If you are under age 65 and your spouse is age 65 or          Security disability. The Department of Revenue has the
+    older, provide proof of your spouse’s age.
+                              legal authority to require additional evidence that you are
+• If you are a widow or widower age 50 to 64, provide           permanently disabled and eligible for a rebate.
+    proof of your age and a photocopy of your spouse’s
+                              HOUSEHOLDS WITH MORE THAN
+    death certificate.
+                              ONE QUALIFIED CLAIMANT
+• If you are permanently disabled, age 18 to 64, you must       Only one member of your household may file a claim even
+    provide proof of your age and proof of your permanent
+                              if more than one person qualifies for a rebate. If someone
+    disability.
+                              other than your spouse appears on the deed or the lease,
+PROOF OF AGE                              please complete a PA-1000 Schedule F (enclosed in this
+NOTE: If you receive Social Security or SSI benefits and        booklet). You may apply for only one rebate each year.
+have proven your age with the Social Security                   DECEASED CLAIMANT
+Administration, you do not need to submit proof of age.
+                              To be eligible for a rebate, the claimant must have lived at
+IMPORTANT: The department accepts photocopies of the            least one day of a claim year, owned and occupied and
+following documents as proof of your age. Do not send           paid taxes or rented and occupied and paid rent for the
+your original documents since the department cannot             claim year during the time period the claimant was alive.
+return original documents.                              The property tax paid for a deceased claimant will be
+• Birth certificate                              prorated based upon the number of days the claimant lived
+• Blue Cross or Blue Shield 65 Special Card                     during the claim year. See Schedule A for the calculation of
+                              the prorated property tax rebate.
+• Church baptismal record
+                              To determine if a deceased claimant is eligible for a rebate, a
+• Driver’s license or PA identification card
+                              deceased claimant’s claim form must also include an
+• Hospital birth record                              annualized income amount in the calculation of total
+• Naturalization/immigration paper, if age is shown             household income. See Schedule G, specifically the
+• Military discharge paper, if age is shown                     instructions for Line 11g, for information on the calculation of
+• Medicare card                              annualized income to be included in household income. A
+                              copy of the death certificate must also be included with the
+• PACE/PACENET card                              claim form.
+• Passport                              A surviving spouse, estate or personal representative may
+The department will not accept a Social Security card or        file a claim on behalf of a deceased claimant. A personal
+hunting or fishing license as proof of age.                     representative can also have a previously filed rebate issued
+If you have questions on other types of acceptable              in his or her name, instead of the name of the decedent, in
+documents, please call the department at 1-888-222-9190.        certain circumstances. Please see sections entitled
+
+4    PA-1000 Pennsylvania Property Tax or Rent Rebate Program
+SURVIVING SPOUSE, AN ESTATE, and PERSONAL                           The DEX-41, Application for Refund/Rebate Due the
+REPRESENTATIVE for details.                              Decedent, can be obtained by visiting the department’s
+SURVIVING SPOUSE                              website at www.revenue.pa.gov or by using one of the
+The surviving spouse can file the completed claim and               department’s Forms Ordering Services found on Page 18.
+include a copy of the death certificate and a letter stating that   If you have any questions regarding the filing of a claim on
+he/she was the spouse of the claimant at the time of death.         behalf of a deceased claimant, please call the department
+The surviving spouse may sign on the claimant’s signature           at 1-888-222-9190.
+line.                              PRIVACY NOTIFICATION
+                              OR                              By law, (42 U.S.C. § 405(c)(2)(C)(i); 61 Pa. Code §117.16)
+If the surviving spouse is eligible to file a claim, he/she can     the Pennsylvania Department of Revenue has the authority
+file under his/her own name instead of submitting a claim           to use the Social Security Number (SSN) to administer the
+using the deceased individual’s claim form.                         Property Tax or Rent Rebate Program, the Pennsylvania
+                              personal income tax and other Commonwealth of Pennsyl-
+The surviving spouse should print his/her name, address,
+                              vania tax laws. The department uses the SSN to identify
+and Social Security Number (SSN) in Section I, and follow
+                              individuals and verify their incomes. The department also
+the filing instructions. The surviving spouse should furnish
+                              uses the SSN to administer a number of tax-offset and
+proof required for a first time filer. Do not use the label the
+                              child-support programs federal and Pennsylvania laws
+department sent to the decedent in the booklet. The surviving
+                              require. The commonwealth may also use the SSN in
+spouse should enter the deceased spouse’s SSN and name
+                              exchange-of-tax-information agreements with governmental
+in the spouse information area, and fill in the oval “if Spouse
+                              authorities.
+is Deceased”, located in the area next to the Spouse’s SSN
+on the claim form.                              Pennsylvania law prohibits the commonwealth from
+                              disclosing information that individuals provide on income
+AN ESTATE
+                              tax returns and rebate claims, including the SSN(s), except
+The executor or the administrator of the claimant’s estate          for official purposes.
+may file the claim and submit a Short Certificate showing the
+will was registered or probated. When there is no will and                PA - 1000 FILING INSTRUCTIONS
+there are assets (an estate), submit a copy of the Letters of
+Administration. A Short Certificate or Letters of Administration     SECTION I - SOCIAL SECURITY NUMBER, NAME,
+can be obtained from the county courthouse where the death             ADDRESS AND RESIDENCE INFORMATION
+is recorded. The person filing the claim form on behalf of the
+deceased person may sign on the claimant’s signature line.          You must fill in your Social Security Number and enter
+PERSONAL REPRESENTATIVE                              your county and school district codes even if using
+                              the preprinted label. If you are not using software or
+If a person dies and there is no will, the will has not been reg-
+                              myPATH to prepare your claim and your label is correct,
+istered or probated or there is no estate, then a personal rep-
+                              place your label in Section I. If you or your preparer are
+resentative may file a claim on behalf of an eligible decedent.
+                              using software or myPATH to prepare your claim, or if any
+A decedent’s personal representative must submit a copy of
+                              information on the preprinted label is incorrect, discard the
+the decedent’s death certificate, a DEX-41, Application for
+                              label. If not using a label, follow the instructions for printing
+Refund/Rebate Due the Decedent, and a receipted copy of
+                              letters and numbers and completing your name and
+the decedent’s funeral bill showing that the personal repre-
+                              address.
+sentative personally paid the decedent’s funeral expenses in
+an amount that is greater than or equal to the amount of the        If your spouse lived in a nursing home the entire year do
+property tax/rent rebate to which the decedent is entitled.         not include his/her Social Security Number on the claim
+                              form. He or she may qualify for a separate rebate on the
+If a person dies after filing a claim and there is no will, or if
+                              rent paid to the nursing home.
+the will has not been registered or probated, or there is no
+estate, then a personal representative can also request             IMPORTANT TIPS: There are two lines to enter your
+that the department change the rebate to be issued into             address. For the First Line of Address, enter the street
+his/her name. In cases where the rebate check has been              address. If the address has an apartment number (APT),
+received but cannot be cashed, the check must be                    suite (STE), floor (FL) or rural route number (RR), enter
+returned with a request to have the rebate issued in the            it after the street address. If the street address and the
+name of the personal representative. The decedent’s per-            apartment number, suite, etc. do not fit on the First Line of
+sonal representative must submit a copy of the decedent’s           Address, enter the street address on the Second Line of
+death certificate, a DEX-41, Application for Refund/Rebate          Address and the apartment number, suite, etc. on the First
+Due the Decedent, and a receipted copy of the claimant’s            Line of Address. For the Second Line of Address, enter the
+funeral bill showing that the personal representative               post office box, if applicable. If there is no post office box,
+personally paid the funeral expenses in an amount that is           leave the Second Line of Address blank.
+greater than or equal to the amount of the property tax/rent        The U.S. Postal Service prefers that the actual delivery
+rebate to the claimant is entitled.                              address appears on the line immediately above the city,
+
+                              PA-1000 Pennsylvania Property Tax or Rent Rebate Program                    5
+state and ZIP code. Do not include any punctuation such          are a property owner, or 2) obtain this information from the
+as apostrophes, commas, periods and hyphens.                     Online Customer Service Center at www.revenue.pa.gov.
+• Use black ink. Another color such as red ink will delay        NOTE: Be sure to include your phone number when com-
+   the processing of your rebate claim.                          pleting the claim form. The department will make automat-
+• Do not use pencil or pens labeled as gel pens or any red       ed phone calls to advise when claims are received and
+   ink.                              again when they are approved for payment.
+• Print all information on your claim neatly inside the boxes.   SECTION II - FILING STATUS CATEGORIES
+• Use upper case (capital) letters. Use a blank box to
+                              Line 1 - Please fill in the oval that shows your correct
+   separate words.
+                              filing status. Fill in only one oval. Filling in more than one
+• Print one letter or number in each box when entering           oval may reduce the amount of your rebate.
+   your Social Security Number, name, address, dollar
+                              (P) Property Owners: Fill in this oval if you owned and
+   amounts, and other information. If your name, address,
+                              occupied your home for all or part of 2023 and did not rent
+   or city begins with Mc, Van, O’, etc., do not enter a
+                              for any part of the year. If your deceased spouse’s name is
+   space or a punctuation mark.
+                              on your deed or tax bills, include the decedent’s Social
+• Completely fill in all the appropriate ovals on your           Security Number and name.
+   claim form.
+                              (R) Renters: Fill in this oval if you rented and occupied
+Sample                              your residence for all or part of 2023.
+M C D O E                        J O H N                  A      (B) Owner/Renter: Fill in this oval if you owned and occu-
+                              pied your residence for part of 2023, and also rented and
+ A P T     4 5 6
+                              occupied another residence for the rest of 2023, or if you
+ 1 2 3     A N Y    S T                              owned your residence and rented the land where your
+                              residence is located.
+ H A R R I S B U R G                  P A   1 7 1 2 8
+                              EXAMPLE: John pays property taxes on a mobile home
+ J A N E                   A    2 2     2 2 2 7 5   U S          that he owns and occupies. His mobile home is on land
+As a claimant, you must provide your birth date, telephone       that he leases. John may claim a property tax rebate on
+number, county code, school district code, and, if applicable,   the mobile home and a rent rebate on the land. See Pages
+your spouse’s Social Security Number, birth date, and name.      9, 11 and 12 for documents you must send as proof of
+If your spouse is deceased, completely fill in the oval “If      property taxes or rents paid.
+Spouse is Deceased” in Section I of the form.                    Line 2 - Certification. Please read each description and
+COUNTRY CODE                              select the type of filer that applies best to your situation
+                              as of Dec. 31, 2023. A surviving spouse age 50 to 64 is
+If your current mailing address is in the United States of
+                              eligible for a rebate as a widow or widower, while a
+America, you are not required to enter a country code.
+                              surviving spouse who is 65 or older can file as a claimant.
+The department will automatically include the correct
+                              A surviving spouse under 50 may be able to file a claim for
+code for you. However, if - you lived at least part of the       a deceased claimant if the deceased was 65 or older.
+year in Pennsylvania; you meet the eligibility require-          Please complete the claim form using your Social Security
+ments for a property tax or rent rebate; and your cur-           Number, name and address, and supply all appropriate
+rent mailing address is in any other country, you must           documentation.
+enter the alphabetic abbreviation for your mailing
+address country. The list of alphabetic abbreviation                a. Claimant age 65 or older
+country codes can be found at https://www.irs.gov/e-                b. Claimant under age 65, with a spouse age 65 or older
+file-providers/foreign-country-code-listing-for-                        who resided in the same household (You must submit
+modernized-e-file under the country codes menu                          proof of your spouse’s age the first time you file.)
+selection.                              c. Widow or widower, age 50 to 65 (If your most recent
+COUNTY & SCHOOL CODES                              marriage ended in divorce, you do not qualify as a
+You must enter the two-digit county code and five-digit                 widow/widower.)
+school district code for where you lived on Dec. 31, 2023,          d. Permanently disabled and age 18 to 64
+even if you moved after Dec. 31, 2023. Using incorrect           See Page 4 for acceptable proof of age documents.
+codes may affect your property tax rebate.                       Line 3 - If you are filing on behalf of a decedent (a
+IMPORTANT: The lists of county and school district names         claimant who died during the claim year who otherwise
+and the respective codes are on Pages 15, 16 and 17. If          would have been an eligible claimant under a, b, c or d
+you do not know the name of the county or school district        for Line 2 above), completely fill in the oval. The type
+where you reside, you can either 1) check the county and         of claimant under which the decedent qualifies under
+school property tax bills used to complete this claim if you     Line 2 above must also be included. A copy of the death
+
+6    PA-1000 Pennsylvania Property Tax or Rent Rebate Program
+certificate must be submitted and Schedule G must be           If you have one or more distributions from annuity, life
+completed.                              insurance or endowment contracts reported on Form
+                              1099-R that are included as interest income on your PA-40
+     SECTION III - LINES 4 THROUGH 18                          Personal Income Tax Return, please write “Included as
+                              Interest Income on PA-40” across the top of any Form
+You must report the total household income you earned
+                              1099-R for such distributions and include copies of all your
+and/or received during 2023 for each category, which
+                              Forms 1099-R with your claim form.
+includes your spouse’s income earned and/or received
+while residing with you.                              Line 7 - Report interest and dividends received or credited
+                              during the year, whether or not you actually received
+All claimants must submit proof of annual income.              the cash. If you received dividends and capital gains
+IMPORTANT: The department reserves the right to                distributions from mutual funds, report the capital gains
+request additional information or make adjustments to          distributions portion of the income as dividends, not
+federal data if credits or deductions were taken to reduce     as gains from the sale or exchange of property. Include
+income.                              interest received from government entities. You must also
+CAUTION: Spouses may not offset each other’s income            include all tax-exempt interest income from direct obliga-
+and losses.                              tions of the U.S. government, any state government, or any
+The department has the legal authority to require evidence     political subdivision thereof in the amount shown on Line 7.
+                              SUBMIT THE FOLLOWING:
+of the income you report on your claim. The following lists
+the kinds of income you must report and the documents          • A copy of your federal Form 1040 Schedule B or your
+you must submit as proof of the reported income. You must         PA-40 Schedule A and/or B; or copies of any federal
+include the income that your spouse received while                Forms 1099 you received; OR
+residing with you. See Pages 8 and 9 for a list of the kinds   • A copy of the front page of your PA or federal income tax
+of income that you do not need to report.                         return verifying the income reported on Line 7.
+NOTE: Print your Social Security Number on each Proof          IMPORTANT: If you received capital gains distributions
+Document that you submit with your claim form.                 from a mutual fund, you must use PA Schedule B or the
+Line 4 - Include one-half of your 2023 Social Security         front page of your PA tax return to verify your income. If
+Benefits as shown in Box 5 of your benefit statement           you have PA tax-exempt interest income, you must include
+SSA-1099, one-half of your 2023 SSI, one-half of your          federal Form 1040 Schedule B along with a copy of the
+2023 Social Security Disability Income, and one-half of        front page of your federal tax return.
+your 2023 State Supplementary Payment. No documenta-           Line 8 - Include gains or losses you realized from the sale
+tion is required, if using a PA address.                       of stocks, bonds, and other tangible or intangible property
+                              as well as any gains or losses realized as a partner in a
+Line 5 - Include one-half of your Railroad Retirement
+                              partnership or shareholder in a PA S corporation. Do not
+Tier 1 Benefits. Submit a copy of form RRB-1099.
+                              include capital gains distributions from mutual funds
+CAUTION: The total income from old age benefit                 required to be reported on Line 7.
+programs from other countries, such as Service Canada          NOTE: The nontaxable gain on the sale of your principal
+Old Age Security, must be converted into U.S. dollars and      residence must also be reported on this line. If you realized
+reported on Line 6.                              a loss from the sale of your principal residence, this loss
+Line 6 - Include the gross amount (not the taxable             may be used to offset any other gains you realized from
+amount) of pensions, annuities, Individual Retirement          the sale of tangible or intangible property. However, any
+Account distributions, Tier 2 Railroad Retirement Benefits,    net loss reported on this line cannot be deducted from any
+and Civil Service Disability Benefits. Do not include Black    other income. You may also submit photocopies of each
+Lung Benefits, federal veterans’ disability payments, or       PA Schedule RK-1, PA Schedule NRK-1 or federal
+state veterans’ benefits. State veterans’ benefits include     Schedule K-1 that shows your gains or losses for each
+service connected compensation or benefits of any kind         partnership or PA S corporation.
+provided to a veteran or unmarried surviving spouse            Submit a copy of your federal Form 1040 Schedule D, a
+paid by a commonwealth agency or authorized under              copy of your PA-40 Schedule D, or copies of any federal
+the laws of the commonwealth. Submit photocopies of            Forms 1099 you received which will verify any gains or
+pension/annuity benefits statements along with other           losses you realized. If you received capital gains distribu-
+forms 1099 showing income for 2023.                            tions from mutual funds, do not include a copy of federal
+IMPORTANT: Do not include rollovers from Individual            Form 1040 Schedule D. You must include a copy of your
+Retirement Accounts and employer pensions. However,            PA-40 Schedule D.
+proof must be provided. Proof includes, but is not limited     If you sold your personal residence during this claim
+to, a federal Form 1099-R showing a rollover or other          year, submit a statement showing the sale price less
+documentation indicating that the distribution was rolled      selling expenses, minus the sum of the original cost and
+into a new account.                              permanent improvements.
+
+                              PA-1000 Pennsylvania Property Tax or Rent Rebate Program                7
+CAUTION: You may only use losses from the sale or               Line 11e. - Gross amount of loss of time insurance benefits,
+exchange of property to offset gains from the sale or           disability insurance benefits, long-term care insurance
+exchange of property.                              benefits (if received directly by the claimant), and life
+Line 9 - Include net rental, royalty, and copyright income or   insurance benefits and proceeds, except the first $5,000 of
+loss realized during 2023 from property owned and rented        the total death benefit payments.
+to others, oil and gas mineral rights royalties or income       Line 11f. - Gifts of cash or property totaling more than
+received from a copyright as well as any net income or loss     $300, except gifts between members of a household.
+realized as a partner in a partnership or shareholder in a      Line 11g. - Miscellaneous income and annualized
+PA S corporation.                              income amount. Include any income not identified above
+CAUTION: You may only use rental losses to offset               prior to the calculation of annualized income. If a claimant
+rental income.                              died during the claim year, an annualized income amount
+IMPORTANT: If you receive income from the rental of a           must also be included. To calculate the annualized income
+portion of your own home, you must complete and submit          amount, complete Schedule G. When adding amounts for
+a PA-1000 Schedule E (enclosed in this booklet). Submit a       Line 3 of Schedule G, do not add any negative amounts
+copy of your federal Form 1040 Schedule E, Part I, or           reported on Lines 8, 9 or 10.
+PA-40 Schedule E from your income tax return. You may           Do not report the following income:
+also submit photocopies of each PA Schedule RK-1,
+PA Schedule NRK-1 or federal Schedule K-1 that shows            • Medicare or health insurance reimbursements;
+your net income or loss from rents, royalties, patents and      • Food stamps, surplus foods, or other such non-cash
+copyrights for each partnership or PA S corporation.               relief supplied by a governmental agency;
+Line 10 - Include net income or loss from a business,           • Property Tax/Rent Rebate received in 2023;
+profession, or farm, and net income or loss you realized        • The amount of any damages due to personal injuries or
+as a partner in a partnership or a shareholder in a PA             sickness. Damages include Black Lung benefits and
+S corporation.                              benefits granted under Section 306(c) of the Workers’
+CAUTION: You may only use business losses to offset                Compensation Security Fund Act (relating to Schedule
+business income.                              of Compensation for disability from permanent injuries
+IMPORTANT: If you operate your business or profession at           of certain classes);
+your residence, you must complete and submit a PA-1000          • Payments provided to eligible low-income households
+Schedule E (enclosed in this booklet).                             under the commonwealth’s Low Income Home Energy
+Submit a photocopy of each federal Form 1040 Schedule              Assistance Program;
+C or F, or PA-40 Schedule C or F from your income tax           • Payments received by home providers of the domiciliary
+return. You may also submit photocopies of each PA                 care program administered by the Department of Aging,
+Schedule RK-1, PA Schedule NRK-1, or federal Schedule              except those payments in excess of the actual expenses
+K-1 that shows your income or loss for each business.              of the care;
+Lines 11a - 11g - Other Income - Complete Lines 11a             • Disability income received by disabled children in the
+through 11g to report all other income that you and your           household;
+spouse earned, received, and realized.                          • Federal veterans’ disability payments or state veterans’
+For each category of income on Lines 11a through 11g,              benefits received by the veteran or unmarried surviving
+you must submit proof, such as photocopies of Forms                spouse;
+W-2, Department of Human Services cash assistance               • The difference between the purchase price of your
+statements, your federal or PA income tax returns, and any         residence and its selling price, if you used the proceeds
+other documents verifying income.                              from the sale to purchase a new residence. This new
+Line 11a. - Gross salaries, wages, bonuses, commis-                residence must be your principal residence;
+sions, and estate or trust income not included in business,     • Federal or state tax refunds;
+profession, or farm income.                              • Spouse’s income earned or received while not living
+Line 11b. - Gambling and lottery winnings, including               with you;
+PA Lottery, Powerball and Mega Millions winnings, prize         • Public Assistance benefits received by children in the
+winnings, and the value of other prizes and awards. (A             household, even though the check is issued in
+PA-40 Schedule T must be submitted to verify these winnings,       claimant’s name;
+as well as a W-2G to document PA Lottery winnings.)
+                              • Qualified distributions from ABLE (Achieving a Better
+Line 11c. - Value of inheritance, alimony, and spousal             Life Experience) Savings Programs;
+support money.
+                              • Federal stimulus or economic impact payments;
+Line 11d. - Cash public assistance/relief, unemployment
+compensation, and workers’ compensation benefits,               • STRIVE Program credits;
+except Section 306(c) benefits.                              • Child support; and
+8    PA-1000 Pennsylvania Property Tax or Rent Rebate Program
+• Individual Retirement Account and employer pension              amount of a supplemental rebate. See Page 14 for more
+    rollovers (must provide a copy of federal Form 1099-R         information on supplemental rebates.
+    indicating rollover or other supporting documentation).       You must deduct interest or penalty payments, municipal
+CAUTION: If a claimant had significant income that is not         assessments, per capita taxes, or occupation taxes included
+typically received in equal amounts throughout the claim          in your payment. If you paid early and received a discount,
+year, or if the number-of-days method does not accurately         you enter the amount you actually paid on Line 14. You
+calculate the annualized income, the claim may be filed           must also deduct other charges included in your tax bills.
+using an alternative method for determining the annualized        See taxes that are not acceptable on Page 11.
+income amount to be included on Line 11g. A worksheet             If your name does not appear on the receipted tax bills,
+must be included to show how the amount of annualized             you must submit proof of ownership. Examples of proper
+income was determined in those instances. The worksheet           proof are: a copy of the deed or a copy of the trust
+must clearly show how the income was determined and an            agreement, will, or decree of distribution if you inherited
+explanation of the reason for deviating from the Schedule         your property. If your address is not on your receipted
+G method. Examples of when the claim would be filed               property tax bill or mortgage statement, you also must
+using an alternative method would include instances               submit a letter from your tax collector or mortgage company
+where there is income from a one-time event such as a             verifying your home address.
+gain on the sale of stock, lump sum payments from an IRA          NOTE: If your tax bills include a name and/or names other
+or annuity, an amount is reported as an inheritance or a          than yours and your spouse’s, you must complete PA-1000
+payment is received as a beneficiary on a life insurance          Schedule F or submit proof that you are the sole owner of
+policy. Proof of the deviation from the number-of-days            the property.
+method may be required by the department. The depart-
+                              Include only the property tax on the amount of land that is
+ment will accept reasonable methods of calculating the
+                              necessary for your personal use.
+annualized income amount.
+                              PA-1000 Schedule A - If you owned and occupied your
+Line 12 - If you and/or your spouse received benefits
+                              home for less than the entire year of 2023 or a claim
+from the federal Civil Service Retirement System (CSRS)
+                              is being filed on behalf of a deceased owner who died
+as (a) retired federal civil service employee(s) or as a sur-
+                              during 2023.
+viving spouse, you may reduce your total eligibility income
+by 50% of the average retired worker Social Security pay-         PA-1000 Schedule B - If you were a widow or widower
+ment for 2022. The average retired worker Social Security         age 50 to 64 who remarried in 2023.
+payment for 2022 is $9,948. Enter $9,948 on Line 12 only          PA-1000 Schedule E - If you used part of your residence
+if you include CSRS benefits in Line 6. If both you and your      for a purpose other than living quarters in 2023.
+spouse received CSRS benefits, or if you received your            PA-1000 Schedule F - If your deed shows owners other
+own CSRS benefits and CSRS benefits as a surviving                than your spouse.
+spouse, enter $19,896 on Line 12. Otherwise, enter $0.            As proof of property tax paid, homeowners must
+Line 13 - Add the positive income figures reported on             provide photocopies of one of the following real estate
+Lines 4 through 11g, subtract the amount on Line 12 (if           documents:
+applicable) and enter the net result on Line 13 and 23. Do        • All 2023 real estate tax bills that have been marked
+not include losses reported on Lines 8, 9 and/or 10.                 “paid” by the tax collector (see the instructions beginning
+IMPORTANT: If you have over $45,000 of income claimed                on this page for the proper calculation of the amount on
+on Line 13, you are not eligible for either Property Tax or          Line 14). If you paid your taxes in quarterly installments,
+Rent Rebate relief under this program.                              a tax bill must be submitted for each period. For tax bills
+Line 14 - For Property Owners Only                              that are not marked paid by the tax collector, the depart-
+Before completing Line 14 of the claim form, complete any            ment will accept a photocopy of both sides of the
+schedules listed in the instructions for this line. If you must      cancelled check along with a copy of the tax bill;
+complete more than one schedule, you must complete                • Your year-end mortgage statement showing the amount
+them in alphabetical order. If one schedule does not apply           of real estate taxes paid;
+to you, skip it, and go to the next schedule. You must carry      • A letter signed by the tax collector certifying that you
+forward, as the total tax paid, the last amount shown on the         paid your 2023 real estate taxes. The letter should also
+previous schedule you complete to the next schedule                  declare the total tax does not include nuisance taxes or
+you complete.                              penalty; OR
+Enter the total amount of the property taxes paid for             • A receipted copy of your tax billing from your owner’s
+your primary residence, or the amount shown as eligible              association or corporation. Resident stockholders of a
+property taxes paid on the last schedule completed.                  cooperative housing corporation, such as a condominium,
+IMPORTANT: If you do not enter the amount of all taxes               may qualify as property owners based on their pro rata
+paid on the primary residence, you will limit the                    share of the property taxes paid to the corporation for
+department’s ability to determine your eligibility for and           their residence.
+
+                              PA-1000 Pennsylvania Property Tax or Rent Rebate Program                  9
+PA-1000 COMPLETION SAMPLE
+                            Fill in your Social Security Number.                              Fill in this oval if your spouse is deceased.
+                              PA-1000                              2305010015
+
+                              Fill in only one oval for Line 1.
+                              Property Tax or Rent
+                              Rebate Claim 03-23
+                              PA Department of Revenue
+                              P.O. Box 280503
+                              Harrisburg PA 17128-0503                            2023                              OFFICIAL USE ONLY
+
+
+
+                              Fill in only one oval for Line 2.
+                              I      Check your label for accuracy. If incorrect, do not use the label. Complete Section I.                              If Spouse is                II Fill in only one oval in each
+
+        If your label                    Your Social Security Number                              Spouse’s Social Security Number                              Deceased, fill                   section.
+                              in the oval.                1. I am filing for a rebate as a:
+                              P. Property Owner – See
+
+         is correct,
+                              instructions
+                              PLEASE WRITE IN YOUR SOCIAL SECURITY NUMBER(S) ABOVE                              R. Renter – See instructions
+
+                              Fill in this oval on behalf
+                              Last Name                              First Name                              MI
+                              B. Owner/Renter – See
+
+        place it here.         HERE
+                              instructions
+
+                              First Line of Address
+                              2. I Certify that as of Dec. 31, 2023,
+                              I am (a):
+                              A. Claimant age 65 or older
+                              of decedent.
+                              LABEL
+                              B. Claimant under age 65,
+
+       Discard label if
+                              Second Line of Address                              with a spouse age 65 or
+                              older who resided in the
+
+
+                              Fill in School District Code
+                              same household
+
+
+       it is not correct       PLACE
+                              C. Widow or widower, age
+                              City or Post Office                              State             ZIP Code                              50 to 64
+                              CODES
+                              *REQUIRED
+                              (see Pages 16 and 17). Fill in
+                              D. Permanently disabled
+
+
+          and fill in all
+                              and age 18 to 64
+                              Spouse’s First Name                              MI       County Code School District Code                              Country Code
+                              *                    *
+                              County Code (see Page 15). Fill
+                              3.
+
+      data in Section I.                 Claimant’s Birthdate                            Spouse’s Birthdate                              Daytime Telephone Number
+                              Filing on behalf of a
+                              decedent
+
+                              M M D D Y Y                              M M D D Y Y
+                              Dollars             Cents
+                              in Country Code if applicable
+                              (see Page 6).
+                              III      TOTAL INCOME received by you and your spouse during 2023
+                              4. Social Security, SSI and SSP Income (Total benefits $                              divided by 2) . . . . . . . . . .           4.
+                              s
+                              5. Railroad Retirement Tier 1 Benefits (Total benefits $                              divided by 2) . . . . . . . . . . .             5.
+                              s
+                              6. Total Benefits from Pension, Annuity, IRA Distributions and Railroad Retirement Tier 2 (Do not                              6.
+                              s
+                              include federal veterans’ disability payments or state veterans’ payments.) . . . . . . . . . . . . . . . . . . .
+
+                              7. Interest and Dividend Income . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .                              7.
+                              s
+                              Report your total Social
+                              Security, SSI, and SSP benefits
+                              LOSS
+
+
+
+
+                              e
+                              8. Gain or Loss on the Sale or Exchange of Property. . . . . . . . . If a loss, fill in this oval. . . . .                              8.
+                              s
+
+
+
+
+                              l
+                              here. Divide the total by 2 and
+                              LOSS
+
+                              9. Net Rental Income or Loss . . . . . . . . . . . . . . . . . . . . . . . . . . . If a loss, fill in this oval. . . . .
+                              LOSS
+                              9.
+                              s
+                              s
+                              enter the result on Line 4.
+
+                              p
+                              10. Net Business Income or Loss . . . . . . . . . . . . . . . . . . . . . . . . . If a loss, fill in this oval. . . . .                              10.
+                              Other Income.
+                              11a. Salaries, wages, bonuses, commissions, and estate and trust income. . . . . . . . . . . . . . . . . . . . .                              11a.
+                              s
+                              11b. Gambling and Lottery winnings, including PA Lottery winnings, prize winnings and the value
+                              11b.
+                              s
+
+
+
+
+                              am
+                              of other prizes . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+
+                              11c. Value of inheritances, alimony and spousal support. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .                              11c.
+                              s
+                              11d. Cash public assistance/relief. Unemployment compensation and workers’ compensation,
+                              except Section 306(c) benefits. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .                              11d.
+                              s                              Report your total Railroad
+                              Retirement Tier 1 benefits here.
+                              11e. Gross amount of loss of time insurance benefits and disability insurance benefits,
+                              and life insurance benefits, except the first $5,000 of total death benefit payments. . . . . . . . . . . .                              11e.
+                              s
+
+
+
+                              S
+                              11f. Gifts of cash or property totaling more than $300, except gifts between
+                              s
+                              Divide the total by 2 and enter
+                              members of a household. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .                              11f.
+
+                              11g. Miscellaneous income and annualized income amount. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .                              11g.
+                              s
+                              12. Claimants with Federal Civil Service Retirement System Benefits enter $9,948 or $19,896.
+                              See the instructions. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .    12.
+                              s
+                              the result on Line 5.
+                              13. TOTAL INCOME. Add only the positive income amounts from Lines 4 through 11g and subtract
+                              the amount on Line 12. See Page 3 for income limitations. Enter this amount on Line 23. . . . . . . .                              13.
+                              s
+
+                              Enter the total of Lines 4
+                              IMPORTANT: You must submit proof of the income you reported – See the instructions on Pages 7 to 9.
+
+
+
+                              2305010015                              through 11g, less Line 12.
+
+
+                              2305120012
+                              PA-1000 2023 03-23
+                              Your Social Security Number
+
+
+
+       Property Owners                              Your Name:
+
+
+
+
+        complete Lines
+                              PROPERTY OWNERS ONLY
+                              14. Total 2023 property tax. Submit copies of receipted tax bills.                              . . . . . . . . . . . . . . . . . . . . . . . . . . . 14.
+                              s
+                              15. Property Tax Rebate. Enter the maximum standard rebate                              Compare this amount to line 14 and
+
+          14 and 15.                        amount from Table A for your income level here: (_______)                              enter the lesser amount to the right. 15.                              s
+
+
+
+
+                              e
+                              RENTERS ONLY
+                              16. Total 2023 rent paid. Submit PA Rent Certificate . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 16.
+                              s
+
+
+
+
+                              l
+      Renters complete                              s
+                              17. Multiply Line 16 by 20 percent (0.20) . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 17.
+                              18. Rent Rebate. Enter the maximum rebate amount                            Compare this amount to line 17 and
+
+                              If you were both a Property
+
+                              p
+                              from Table B for your income level here: (_______)                      enter the lesser amount to the right.                         18.
+                              s
+     Lines 16, 17 and 18.               OWNER – RENTER ONLY
+                              s
+                              Owner and a Renter,
+                              19. Property Tax/Rent Rebate. Enter the maximum                              Compare this amount to the sum of
+                              19.
+                              rebate amount from Table A for your income                              Lines 15 and 18 and enter the lesser
+
+
+
+
+                              m
+                              level here: (_______)                              amount to the right.
+                              DIRECT DEPOSIT. Banking rules do not permit direct deposits to bank accounts outside the U.S. If your bank account is outside the U.S.,
+                              do not complete the direct deposit Lines 20, 21 and 22. The department will mail you a paper check. If your rebate will be going to a bank                              complete Lines 14 through 19.
+
+
+                              a
+                              account within the U.S., you have the option to have your rebate directly deposited. If you want the department to directly deposit your rebate
+                              into your checking or savings account, complete Lines 20, 21 and 22.
+
+       If you want your                              Checking
+
+
+
+
+                              S
+                              Enter your Routing Number
+                              20. Place an X in one box to authorize the Department of Revenue to directly deposit your rebate
+
+         rebate directly                    into your: . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 20.
+                              Savings
+
+
+
+     deposited, complete                21. Routing number. Enter in boxes to the right. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .                              21.
+                              here (direct deposit only).
+            Lines 20,
+                              22. Account number. Enter in boxes to the right. . . . . . . . . . 22.
+
+                              TABLE A - OWNERS ONLY                              TABLE B - RENTERS ONLY
+           21 and 22.                   23.
+                              Enter the amount from Line 13 of
+                              INCOME LEVEL     Maximum Standard
+                              Rebate
+                              INCOME LEVEL        Maximum
+                              Rebate                              Enter your Account Number
+                              the claim form on this line and circle                             $     0 to $ 8,000      $1,000                              $      0 to $ 8,000      $1,000
+                              the corresponding Maximum Rebate
+                              amount for your income level.
+                              Owners use Table A and Renters
+                              $ 8,001 to $15,000
+                              $15,001 to $18,000
+                              $ 770
+                              $ 460
+                              $ 8,001 to $15,000
+                              $ 15,001 to $18,000
+                              $ 770
+                              $ 460                              here (direct deposit only).
+                              use Table B.                              $18,001 to $45,000      $ 380                              $ 18,001 to $45,000      $ 380
+                              IV An excessive claim with intent to defraud is a misdemeanor punishable by a maximum fine of $1,000, and/or imprisonment for up to one year
+                              upon conviction. The claimant is also subject to a penalty of 25 percent of the entire amount claimed.
+
+     Claimant signs here.              CLAIMANT OATH: I declare that this claim is true, correct and complete to the best of my knowledge and belief, and this is the only claim filed by
+                              members of my household. I authorize the PA Department of Revenue access to my federal and state Personal Income Tax records, my PACE records, my
+                              Social Security Administration records and/or my Department of Human Services records. This access is for verifying the truth, correctness and
+                              completeness of the information reported in this claim.
+                              Claimant’s Signature                              Date                     Witnesses’ Signatures: If the claimant cannot sign, but only makes a mark.
+                              1.
+                              Spouse’s Signature                              Date
+
+                              2.
+                              PREPARER: I declare that I prepared this return, and that it is to the best of my                              Name of claimant’s power of attorney or nearest relative. Please print.
+                              knowledge and belief, true, correct and complete.
+                              Preparer’s Signature, if other than the claimant                              Date
+                              Telephone number of claimant’s power of attorney or nearest relative.
+                              (            )
+
+                              Preparer’s Name. Please print.                              Home address of claimant’s power of attorney or nearest relative. Please print.
+
+
+                              Preparer’s telephone number                              City or Post Office                              State          ZIP Code
+                              (              )
+                              Claim filing deadline – June 30, 2024
+                              You can call 1-888-728-2937 after June 1 to verify the status of your claim.
+
+                              2305120012                              2305120012
+
+
+
+
+10    PA-1000 Pennsylvania Property Tax or Rent Rebate Program
+          IMPORTANT: FILL IN FORM MUST BE DOWNLOADED ONTO YOUR COMPUTER PRIOR TO COMPLETING
+
+                              PA-1000                              2305010056
+                              Property Tax or Rent
+                              Rebate Claim 03-23 (FI)
+                              PA Department of Revenue
+                              P.O. Box 280503
+                              Harrisburg PA 17128-0503                            2023                              OFFICIAL USE ONLY
+             I      Check your label for accuracy. If incorrect, do not use the label. Complete Section I.                              If Spouse is                 II Fill in only one oval in each
+                              section.
+START Your Social Security Number                              Spouse’s Social Security Number                              Deceased, fill
+                              1. I am filing for a rebate as a:
+                              in the oval.
+    ➜                              P. Property Owner – See
+                              instructions
+                           PLEASE WRITE IN YOUR SOCIAL SECURITY NUMBER(S) ABOVE                              R. Renter – See instructions
+          Last Name                              First Name                              MI
+                              B. Owner/Renter – See
+                              instructions
+                              2. I Certify that as of Dec. 31, 2023,
+          First Line of Address                              I am (a):
+                              A. Claimant age 65 or older
+                              B. Claimant under age 65,
+          Second Line of Address                              with a spouse age 65 or
+                              older who resided in the
+                              same household
+                              C. Widow or widower, age
+          City or Post Office                              State             ZIP Code                              50 to 64
+                              *REQUIRED
+                              CODES
+                              D. Permanently disabled
+                              and age 18 to 64
+          Spouse’s First Name                              MI      County Code School District Code                              Country Code
+                              *                    *                              3.
+                              Filing on behalf of a
+          Claimant’s Birthdate MM/DD/YY Spouse’s Birthdate MM/DD/YY Daytime Telephone Number                              decedent
+
+
+                              Dollars             Cents
+            III      TOTAL INCOME received by you and your spouse during 2023
+           4. Social Security, SSI and SSP Income (Total benefits $                              divided by 2) . . . . . . . . . .          4.
+
+           5. Railroad Retirement Tier 1 Benefits (Total benefits $                              divided by 2) . . . . . . . . . . .            5.
+
+           6. Total Benefits from Pension, Annuity, IRA Distributions and Railroad Retirement Tier 2 (Do not                              6.
+              include federal veterans’ disability payments or state veterans’ payments.) . . . . . . . . . . . . . . . . . . .
+
+           7. Interest and Dividend Income . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .                              7.
+                              LOSS
+
+           8. Gain or Loss on the Sale or Exchange of Property. . . . . . . . . If a loss, fill in this oval. . . . .                              8.
+                              LOSS
+
+           9. Net Rental Income or Loss . . . . . . . . . . . . . . . . . . . . . . . . . . . If a loss, fill in this oval. . . . .                              9.
+                              LOSS
+
+        10. Net Business Income or Loss . . . . . . . . . . . . . . . . . . . . . . . . . If a loss, fill in this oval. . . . .                              10.
+      Other Income.
+       11a. Salaries, wages, bonuses, commissions, and estate and trust income. . . . . . . . . . . . . . . . . . . . .                              11a.
+        11b. Gambling and Lottery winnings, including PA Lottery winnings, prize winnings and the value
+             of other prizes . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .                         11b.
+
+        11c. Value of inheritances, alimony and spousal support. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .                              11c.
+        11d. Cash public assistance/relief. Unemployment compensation and workers’ compensation,
+             except Section 306(c) benefits. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .                              11d.
+        11e. Gross amount of loss of time insurance benefits and disability insurance benefits,
+             and life insurance benefits, except the first $5,000 of total death benefit payments. . . . . . . . . . . .                              11e.
+        11f. Gifts of cash or property totaling more than $300, except gifts between
+             members of a household. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .                              11f.
+
+        11g. Miscellaneous income and annualized income amount. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .                              11g.
+         12. Claimants with Federal Civil Service Retirement System Benefits enter $9,948 or $19,896.
+             See the instructions. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .   12.
+         13. TOTAL INCOME. Add only the positive income amounts from Lines 4 through 11g and subtract
+             the amount on Line 12. See Page 3 for income limitations. Enter this amount on Line 23. . . . . . . .                              13.
+
+                             IMPORTANT: You must submit proof of the income you reported – See the instructions on Pages 7 to 9.
+
+
+
+                              2305010056
+
+  Reset Entire Form                  TOP OF PAGE                              NEXT PAGE                        PRINT
+       IMPORTANT: FILL IN FORM MUST BE DOWNLOADED ONTO YOUR COMPUTER PRIOR TO COMPLETING
+
+                              2305110054
+                             PA-1000 2023 03-23 (FI)
+                             Your Social Security Number
+           START
+                  ➜
+                              Your Name:
+
+
+       PROPERTY OWNERS ONLY
+       14. Total 2023 property tax. Submit copies of receipted tax bills.                              . . . . . . . . . . . . . . . . . . . . . . . . . . . 14.
+       15. Property Tax Rebate. Enter the maximum standard rebate                              Compare this amount to line 14 and
+           amount from Table A for your income level here: (_______)                              enter the lesser amount to the right. 15.
+       RENTERS ONLY
+       16. Total 2023 rent paid. Submit PA Rent Certificate . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 16.
+
+       17. Multiply Line 16 by 20 percent (0.20) . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 17.
+       18. Rent Rebate. Enter the maximum rebate amount                            Compare this amount to line 17 and
+           from Table B for your income level here: (_______)                      enter the lesser amount to the right.                         18.
+       OWNER – RENTER ONLY
+       19. Property Tax/Rent Rebate. Enter the maximum                              Compare this amount to the sum of
+                              19.
+           rebate amount from Table A for your income                              Lines 15 and 18 and enter the lesser
+           level here: (_______)                              amount to the right.
+       DIRECT DEPOSIT. Banking rules do not permit direct deposits to bank accounts outside the U.S. If your bank account is outside the U.S.,
+       do not complete the direct deposit Lines 20, 21 and 22. The department will mail you a paper check. If your rebate will be going to a bank
+       account within the U.S., you have the option to have your rebate directly deposited. If you want the department to directly deposit your rebate
+       into your checking or savings account, complete Lines 20, 21 and 22.
+
+                              Checking
+       20. Place an X in one box to authorize the Department of Revenue to directly deposit your rebate
+           into your: . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 20.
+                              Savings
+
+
+       21. Routing number. Enter in boxes to the right. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .                       21.
+
+       22. Account number. Enter in boxes to the right. . . . . . . . . . 22.
+
+                              TABLE A - OWNERS ONLY                              TABLE B - RENTERS ONLY
+       23.                              INCOME LEVEL     Maximum Standard                              INCOME LEVEL        Maximum
+                              Rebate                              Rebate
+             Enter the amount from Line 13 of
+             the claim form on this line and circle                     $     0 to $ 8,000      $1,000                              $      0 to $ 8,000      $1,000
+             the corresponding Maximum Rebate                           $ 8,001 to $15,000      $ 770                              $ 8,001 to $15,000       $ 770
+             amount for your income level.
+             Owners use Table A and Renters                             $15,001 to $18,000      $ 460                              $ 15,001 to $18,000      $ 460
+             use Table B.                              $18,001 to $45,000      $ 380                              $ 18,001 to $45,000      $ 380
+       IV An excessive claim with intent to defraud is a misdemeanor punishable by a maximum fine of $1,000, and/or imprisonment for up to one year
+          upon conviction. The claimant is also subject to a penalty of 25 percent of the entire amount claimed.
+     CLAIMANT OATH: I declare that this claim is true, correct and complete to the best of my knowledge and belief, and this is the only claim filed by
+     members of my household. I authorize the PA Department of Revenue access to my federal and state Personal Income Tax records, my PACE records, my
+     Social Security Administration records and/or my Department of Human Services records. This access is for verifying the truth, correctness and
+     completeness of the information reported in this claim.
+      Claimant’s Signature                              Date
+                              MM/DD/YY               Witnesses’ Signatures: If the claimant cannot sign, but only makes a mark.
+        Please sign the PA-1000 after printing.                              1.                Please sign the PA-1000 after printing.
+      Spouse’s Signature                              Date
+        Please sign the PA-1000 after printing.                              2.
+                              Please sign the PA-1000 after printing.
+      PREPARER: I declare that I prepared this return, and that it is to the best of my                        Name of claimant’s power of attorney or nearest relative. Please print.
+      knowledge and belief, true, correct and complete.                 MM/DD/YY
+      Preparer’s Signature, if other than the claimant                              Date
+                              Telephone number of claimant’s power of attorney or nearest relative.
+         Please sign the PA-1000 after printing.
+      Preparer’s Name. Please print.                              Home address of claimant’s power of attorney or nearest relative. Please print.
+
+
+      Preparer’s telephone number                              City or Post Office                              State         ZIP Code
+
+
+                              Claim filing deadline – June 30, 2024
+                              You can call 1-888-728-2937 after June 1 to verify the status of your claim.
+
+                              2305110054                              2305110054
+
+Reset Entire Form                              RETURN TO PAGE 1                      PRINT
+                IMPORTANT: FILL IN FORM MUST BE DOWNLOADED ONTO YOUR COMPUTER PRIOR TO COMPLETING
+
+                              PA Rent Certificate                              2305210052
+                              PA Rent Certificate and
+                              Rental Occupancy Affidavit
+                              PA-1000 RC (EX) MOD 03-23 (FI)
+                              PA Department of Revenue                     2023                              OFFICIAL USE ONLY
+
+          Name as shown on PA-1000                              Social Security Number
+START
+  ➜
+                              You may make photocopies of this form as needed.
+          If filing as a renter, you must provide proof of the rent you paid. If you rented at more than one address, you must submit proof for each address.
+
+                              PA RENT CERTIFICATE
+          Your landlord must provide all the information on Lines 1 through 8. Your landlord, or your landlord’s authorized agent, must sign this PA Rent
+          Certificate. If your landlord, or your landlord’s authorized agent, does not sign this PA Rent Certificate, you must complete Lines 1 through 8
+          and the Rental Occupancy Affidavit below. Your Rental Occupancy Affidavit must be notarized.
+
+             1. Street address of the residence for which the claimant paid rent                              3. Rental unit is (fill in the appropriate oval):
+
+                              Apartment in a House                   Mobile Home Lot
+                 City, State, ZIP Code
+                              Apartment Building                     Nursing Home
+
+             2. Owner’s business name or landlord’s name (last, first, middle initial) if an individual                              Boarding Home                          Private Home
+                              Mobile Home                            Assisted Living
+                 Landlord’s Address                              Personal Care Home
+                              Building Name:
+                 City, State, ZIP Code
+                              Domiciliary Care                      Foster Care
+                 Landlord’s EIN (if applicable) and daytime telephone number                              If Domiciliary or Foster Care or if a Boarding or Personal Care
+                              Home, you must submit a copy of your contract agreement.
+
+                 YOU MUST COMPLETE ALL LINES. IF NONE, ENTER “0”.                              Dollars              Cents         Explanation of Item 4.
+             4. What was the amount of rent per month? (Include only the amount charged for rental.
+                Do not include security deposits or amounts paid for food, medicine, medical care
+                or personal care.) If your rental amounts changed during the year, please explain in the
+                space provided. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 4.
+             5. How much of the monthly rental amount was paid or subsidized
+                by a governmental agency? . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 5.
+
+
+             6. Total monthly amount of rent paid. (Subtract Line 5 from Line 4.) . . . . . . . . . . . . . . 6.
+             7. Number of months unit was occupied by the claimant in 2023.                              Explanation of Item 7.
+                (If less than 12 months, please explain in the space provided.) . . . . . . . . . . . . . . . . . . 7.
+             8. What was the total rent paid in 2023 by the claimant?
+                (Multiply Line 6 by Line 7.) Enter the amount here and on Line 16 of the claim form
+                or the appropriate line(s) of Schedules D, E or F. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 8.
+
+               LANDLORD’S OATH: (Read carefully before signing)
+               I certify that the information provided on this PA Rent Certificate is true, correct and complete to the best of my knowledge, information and
+               belief. I further certify that – fill in the applicable oval(s).
+                             I was required to pay 2023 property taxes on the property in which the claimant resided in 2023.
+                             I made, or was required to make, a payment in lieu of taxes for 2023 on the property in which the claimant resided in 2023.
+                             The property in which the claimant resided in 2023 was tax exempt.
+                             Other names, excluding the spouse or minor children, appear on the lease.
+
+               X                              Please sign and date after printing.
+                              Landlord’s Signature                              Date        MM/DD/YY
+
+                              OCCUPANCY AFFIDAVIT
+          I am, or am filing on behalf of, the claimant named above. I certify that I was unable to obtain the landlord’s signature on the PA Rent Certificate
+          for the following reason(s):
+
+
+
+          Affidavit: I certify that I am, or am filing on behalf of, the claimant named                              Notarize:
+          above. I also affirm all the information on the above PA Rent Certificate                              Subscribed and sworn before me this
+          and Occupancy Affidavit is true, correct and complete to the best of my
+          knowledge, information and belief.                              day of                              20
+
+
+         x             Claimant's Signature. Please sign after printing.                              x           Signature of Notary Public. Please sign after printing.
+                              Claimant's Signature                              Date                              Signature of Notary Public
+                              MM/DD/YY
+
+
+
+
+                              2305210052                              2305210052
+
+      Reset Entire Form                              TOP OF PAGE                              PRINT
+           IMPORTANT: FILL IN FORM MUST BE DOWNLOADED ONTO YOUR COMPUTER PRIOR TO COMPLETING
+
+                         PHYSICIAN’S STATEMENT                             2305310050
+                         Physician’s Statement of
+                         Permanent and Total Disability
+                         PA-1000 PS 03-23 (FI)
+                         PA Department of Revenue     2023                              OFFICIAL USE ONLY
+START Name as shown on PA-1000                              Social Security Number
+   ➜
+         Instructions
+         A claimant not covered under the federal Social Security Act or the federal Railroad Retirement Act who is unable
+         to submit proof of permanent and total disability may submit this Physician’s Statement. The physician must deter-
+         mine the claimant’s status using the same standards used for determining permanent and total disability
+         under the federal Social Security Act or the federal Railroad Retirement Act. CAUTION: If the claimant applied
+         for Social Security disability benefits and the Social Security Administration did not rule in the claimant’s favor,
+         the claimant is not eligible for a Property Tax or Rent Rebate.
+         Confidentiality Statement. All information on this Physician’s Statement and claim form is confidential. The
+         department shall only use this information for the purposes of determining the claimant’s eligibility for a Property
+         Tax or Rent Rebate.
+
+         CERTIFICATION
+         I certify the claimant named above is my patient and is permanently and totally disabled under the standards that
+         the federal Social Security Act or the federal Railroad Retirement Act requires for determining permanent and total
+         disability. Upon request from the PA Department of Revenue, I will provide the medical reports or records indicat-
+         ing diagnosis and prognosis of the claimant’s condition, including signs, symptoms and laboratory findings, if
+         applicable or appropriate.
+
+                              Please sign after printing.
+                              Physician Signature                              Date MM/DD/YY
+         Description of Claimant’s Permanent and Total Disability. Briefly describe the reason(s) the above-named
+         claimant is totally and permanently disabled.
+
+
+
+
+                              Physician Identification Information. Please print.
+         Name                              National Provider Identifier
+
+
+         Business name, if applicable
+
+
+         Address
+
+
+         City                              State          ZIP Code
+
+
+         Office telephone number                              Office email address
+
+
+
+
+                              2305310050                              2305310050
+
+    Reset Entire Form                              TOP OF PAGE                    PRINT
+           IMPORTANT: FILL IN FORM MUST BE DOWNLOADED ONTO YOUR COMPUTER PRIOR TO COMPLETING
+
+                              PA SCHEDULE A                              2305410058
+                              Deceased Claimant and/or
+                              Multiple Home Prorations
+                              PA-1000 A 03-23 (FI)
+                              PA Department of Revenue      2023                              OFFICIAL USE ONLY
+START
+         Name as shown on PA-1000                              Social Security Number
+   ➜
+                              You may make photocopies of this form as needed.
+        If you owned, paid the property taxes on and resided in a Pennsylvania located home during 2023, then sold that residence and bought
+        another Pennsylvania located home, paid the property taxes on and resided in that home for the remainder of the year, fill in the appropriate
+        dates for each residence. Complete the address and occupancy dates along with Lines 1 through 5 for each home in the applicable columns.
+        If you owned, paid the property taxes on and resided in a Pennsylvania located home during 2023, then sold the property and moved into a
+        rental property and paid rent or if you lived in a rental property and paid rent, then bought a Pennsylvania located home, paid the property
+        taxes and resided in that home for the remainder of the year, complete the address and occupancy dates and complete the information for
+        the First Home column on Lines 1 through 5 for the portion of the year that you owned your home. You should also complete a PA Rent
+        Certificate for the portion of the year that you rented a Pennsylvania located rental property. NOTE: If you resided part of the year in a home
+        located outside PA, do not claim the property tax paid for that period. Enter zero in the appropriate column on Line 1.
+        Additionally, if a deceased individual owned, paid property taxes on and resided in a Pennsylvania located home during 2023 and died during
+        the claim year, complete the address and occupancy dates and complete the information for the First Home column for Lines 1 through 5. If
+        the deceased previously owned another Pennsylvania located home before owning the Pennsylvania located home he or she was living in
+        preceding death, complete the address and occupancy dates along with Lines 1 through 5 for both columns of the form. If the deceased
+        resided part of a year outside PA, do not claim the property tax paid for that period. Enter zero in the appropriate column on Line 1. If the
+        deceased paid property taxes and resided in a Pennsylvania located home during 2023, then sold the property, moved into a rental property
+        and paid rent; or if the deceased lived in a rental property and paid rent, then bought a Pennsylvania located home, paid the property taxes
+        and resided in that home for the remainder of his or her life, complete the address and occupancy dates and complete the information for the
+        First Home column for Lines 1 through 5 for the portion of the year that the deceased owned the home. The surviving spouse, estate or
+        personal representative claiming the rebate on behalf of the deceased should also complete a PA Rent Certificate for the portion of the year
+        the deceased rented a Pennsylvania located rental property.
+        Total taxes paid on Line 1 for the First Home Column includes the amount of property taxes paid by the claimant directly or on the claimant’s
+        behalf from an escrow account for a claimant that owned the first home as of Jan. 1 of the claim year. For first homes purchased during the
+        claim year, include the amount of property taxes paid by the claimant directly or on the claimant’s behalf from an escrow account and the total
+        property taxes, before any pro-rata allocation of the property taxes, from a HUD-1 Closing Statement from the purchase of the property. Total
+        taxes paid on Line 1 for the Second Home Column includes the amount of property taxes paid by the claimant directly or on the claimant’s
+        behalf from an escrow account and the total property taxes, before any pro-rata allocation of the property taxes, from a HUD-1 Closing
+        Statement from the purchase of the property.
+
+         Street address (First Home)
+                              I/The deceased owned and
+                              occupied this home from
+         City or Post Office                              State       ZIP Code            Month         Day      2023 until
+                              Month          Day          2023
+         Street address (Second Home)
+                              I/The deceased owned and
+                              occupied this home from
+         City or Post Office                              State       ZIP Code
+                              (Date moved into this home):
+                              Month          Day          2023 until
+                              Month          Day          2023
+
+                              First Home                 Second Home
+
+         1. Total property taxes paid on each home. See above instructions.                      $                           $
+
+         2. Number of days you or the deceased owned and occupied each home.
+
+         3. Percentage of the year that you or the deceased owned and occupied
+            each home. Divide Line 2 by the number of days in the claim year
+            (365 or 366). Round to two decimal places.
+
+         4. Multiply Line 1 by Line 3.                              $                           $
+
+         5. Total property taxes paid. Add Line 4 for both homes. Enter the amount on
+            Line 14 of your or the deceased’s claim form or the next schedule you or the
+            deceased must complete.                              $
+
+
+
+
+                              2305410058                              2305410058
+   Reset Entire Form                              TOP OF PAGE                       PRINT
+             IMPORTANT: FILL IN FORM MUST BE DOWNLOADED ONTO YOUR COMPUTER PRIOR TO COMPLETING
+
+                             PA SCHEDULE B/D/E                              2305510055
+                             Widow or Widower/Public
+                             Assistance/ Business Use Prorations
+                             PA-1000 B/D/E 03-23 (FI)
+                             PA Department of Revenue          2023                              OFFICIAL USE ONLY
+START Name as shown on PA-1000                              Social Security Number
+  ➜
+                              You may make photocopies of this form as needed.
+
+        Widow/Widower SCHEDULE B. If you were a widow or widower age 50 to 64 during 2023, and you remarried, use this
+        schedule to determine the percentage of the year for which you qualify for a Property Tax or Rent Rebate.
+        Date you remarried: Month                     / Day           / 2023
+        1. Total property tax or rent that you paid in 2023. If you were an owner and
+           completed Schedule A, enter the amount from Line 5. If you were a renter,
+           enter the amount from Line 8 of Schedule RC. . . . . . . . . . . . . . . . . . . . . . . . 1. $
+        2. Number of days you were a widow or widower during 2023                              . . . . . . . . . . . . 2.
+        3. Percentage of the year you were a widow or widower. Divide Line 2 by
+           the number of days in the claim year (365 or 366).
+           Round to two decimal places. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 3.
+        4. Eligible property taxes or rent paid. Multiply Line 1 by Line 3. Enter this amount
+           on the next schedule you must complete or . . . . . . . . . . . . . . . . . . . . . . . . . 4. $
+           a) If an owner, enter the amount on Line 14 of your claim form.
+           b) If a renter, enter the amount on Line 16 of your claim form.
+
+        Renter SCHEDULE D. Renters who received cash public assistance are not eligible for rebates for those months when they
+        received that assistance. If you received cash public assistance during any part of 2023, use this schedule to determine the
+        amount of rent for which you qualify for a rebate. IMPORTANT: If you received cash public assistance for all of 2023, you
+        may not claim a rebate.
+        1.   Total number of months during which you received cash public assistance: 1.
+        NOTE: If you received cash public assistance for a full year, you may not claim a rebate.
+        2. Total rent that you paid in 2023 from Line 8 of Schedule RC, or if you
+           completed Schedule B, enter the result from Line 4 of Schedule B. . . . . . . 2. $
+        3. Total rent you paid during the months that you received
+           cash public assistance. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 3. $
+        4. Eligible rent paid. Subtract Line 3 from Line 2. Enter this amount on the
+           next schedule you must complete, or on Line 16 of your claim form. . . . 4. $
+
+        Owner/Renter SCHEDULE E. You must complete this schedule if you also used part of your homestead for a purpose other
+        than your personal residence.
+         • If you operated a business in part of your home, you must submit a 1040 Schedule C or PA-40 Schedule C.
+         • If you rented part of your home to others, you must submit a 1040 Schedule E or PA-40 Schedule E.
+        1. Total property taxes or rent paid on your residence in 2023. Enter the
+           amount of your total property taxes paid or total rent paid from Line 8 of
+           Schedule RC, or, if you completed Schedule A, B or D, enter the result
+           from that schedule. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 1. $
+        2. Enter the percentage of your home that you used as your residence
+           from the chart below. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 2.    .                or                    %
+        3. Eligible property taxes or rent paid. Multiply Line 1 by Line 2.
+           Enter this amount on the next schedule you must complete or. . . . . . . . . . . 3. $
+           a) If an owner, enter the amount on Line 14 of your claim form
+           b) If a renter, enter the amount on Line 16 of your claim form
+
+        CHART OF PERSONAL                  20%       25%       30%       33%      40%       50%       67%       75%         80%    90%      ____% Other percentage
+        USE PERCENTAGE                     0.20      0.25      0.30      0.33     0.40      0.50      0.67      0.75        0.80   0.90   . ____
+
+
+
+
+                              2305510055                              2305510055
+
+   Reset Entire Form                              TOP OF PAGE                PRINT
+              IMPORTANT: FILL IN FORM MUST BE DOWNLOADED ONTO YOUR COMPUTER PRIOR TO COMPLETING
+
+                              PA SCHEDULE F/G                              2305610053
+                              Multiple Owner or Lessor
+                              Prorations/ Income Annualization
+                              PA-1000 F/G 03-23 (FI)
+                              PA Department of Revenue          2023                              OFFICIAL USE ONLY
+START Name as shown on PA-1000                              Social Security Number
+  ➜
+                              You may make photocopies of this form as needed.
+          Owner/Renter SCHEDULE F. If your deed or lease shows additional names (other than your spouse or minor children)
+          during 2023, complete this schedule. You must list all owners and renters. If your deed or lease shows more than three names,
+          make copies of this schedule or make your own schedule.
+           Claimant’s name                              Address, if different than claim form                Age
+
+
+           Name                              Address, if different than claim form                Age         Relationship              Social Security No.
+
+
+           Name                              Address, if different than claim form                Age         Relationship              Social Security No.
+
+
+
+          1. Total property taxes or rent paid on your residence in 2023. Enter the
+             amount of your total property taxes paid or total rent paid from Line 8
+             of Schedule RC, or, if you completed Schedule A, B, D or E, enter the
+             result from that schedule. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 1. $
+          2. Eligible claimant percentage. Divide the number of owners or renters
+             that qualify as claimants by the total number of persons listed on the
+             deed or lease. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 2.   .                  or                     %
+          3. Eligible property taxes or rent paid. Multiply the amount on Line 1 by the
+             percentage on Line 2, and enter the result: . . . . . . . . . . . . . . . . . . . . . . . . . 3. $
+               a) If an owner, enter the amount on Line 14 of your claim form
+               b) If a renter, enter the amount on Line 16 of your claim form
+
+          Owner/Renter SCHEDULE G. Annualized income calculation for owners and renters.
+
+          1. Enter the date of death of the claimant: Month                             / Day           / 2023
+
+          2. Number of days the claimant lived during the claim year. . . . . . . . . . . . . . . 2.
+          3. Add the positive amounts from Lines 4 through 11f of your claim form plus
+             any amount for Line 11g before the calculation of the annualized income
+             amount and enter the result here. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 3. $
+          4. Enter the result of dividing the days in the claim year (365 or 366) by
+             Line 2. Round to two decimal places. . . . . . . . . . . . . . . . . . . . . . . . . . . . . 4.
+
+          5. Multiply Line 3 times Line 4. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 5. $
+
+          6. Subtract Line 3 from Line 5 and enter the result here and include in
+             Line 11g of the claim form. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 6. $
+
+
+
+
+                              2305610053                              2305610053
+
+      Reset Entire Form                              TOP OF PAGE                  PRINT
+The following types of receipted real estate tax bills           Line 16 - For Renters Only
+are acceptable:                              PA Rent Certificate (PA-1000 Schedule RC) - You must
+• County                              always complete this schedule before completing Line 16
+• School district                              or the additional schedules noted later in the instructions
+                              for this line. If none of the additional schedules apply,
+• City                              report the amount from Line 8 of Schedule RC on Line 16
+• Borough                              of your claim form.
+• Township                              You may claim a rebate only if you pay rent to a property
+                              owner for a dwelling that you rent for use as a home that is
+Taxes/charges that are not acceptable (even if based
+                              a self-contained unit.
+on millage):
+                              NOTE: A landlord-tenant relationship exists when the
+• Flat rate charges                              landlord (lessor) provides the claimant (lessee) with a
+• Footage charges                              lease for a self-contained unit. This usually means a
+• Personal property tax                              separate kitchen, bath and bedroom.
+• Per capita tax                              The landlord (lessor) must maintain a lease agreement,
+                              have separate utility bills, have other evidence of a self-
+• Occupational privilege tax                              contained unit and report the rental income on federal and
+• Sewer rent                              PA tax returns. If the landlord (lessor) also claims a
+• Garbage collection charges                              Property Tax/Rent Rebate, they must submit a PA-1000
+                              Schedule E (enclosed in this booklet), and provide their
+• Municipal assessments such as, or including, road,             federal or PA tax return. You, as the claimant for a rebate,
+   institution, street, library, light, water, fire, debt, and   are responsible to prove a landlord-tenant relationship.
+   sinking fund taxes                              Self-contained dwellings for rent eligible for rent rebates
+• Interest or penalty payments                              can include:
+If your tax bills contain any of these charges, you must         • Apartment in a house
+deduct them when completing Line 14.                             • Apartment building
+                              • Boarding home
+       ATTENTION PHILADELPHIA RESIDENTS:
+                              • Mobile home
+ The City of Philadelphia has provided the department            • Mobile home lot
+ with electronic records of all receipted 2023 property tax
+ bills for Philadelphia that were paid by Dec. 31, 2023. If      • Nursing home
+ you live in the City of Philadelphia and paid your 2023         • Private home
+ property taxes by Dec. 31, 2023, do not include a copy          • Personal care home
+ of your receipted property tax bills. If you live in            • Assisted living
+ Philadelphia and paid your 2023 property taxes in 2024,
+ please submit proof of payment as outlined in the               • Domiciliary care
+ preceding information.                              • Foster care
+ NOTE: You or the person who prepares your claim will            Rent Payment Subsidies - For the purpose of this rebate
+ need to know the amount of tax you paid in order to             claim, subtract rent payment subsidies provided by or
+ correctly calculate your rebate. If you do not have a           through a governmental agency from the total rent you
+ copy of your original tax bill or a copy of your tax            paid. See Line 5 of the PA Rent Certificate.
+ payment, you or your preparer will need to estimate the         Renters must provide one of the following
+ amount of taxes you paid. If the tax amount you provide         proof documents:
+ is not correct, the department will adjust the amount of
+                              1. A fully completed PA Rent Certificate (PA-1000
+ your rebate based upon the paid taxes reported to the
+                              Schedule RC), filled out by the landlord, for
+ department by the City of Philadelphia.
+                              each place you rented during the year. Keep
+                              copies for your records. Your landlord or his/her
+Line 15 - To determine the amount for Line 15, start with              authorized agent should complete Lines 1 through 8
+the amount of your total income on Line 23. In Table A,                and sign the PA Rent Certificate.
+find the income range that includes your Line 23 amount             2. A fully completed PA Rent Certificate, filled out by
+and circle the corresponding maximum standard rebate                   the claimant, along with a notarized Occupancy
+amount. Compare your maximum standard rebate                           Affidavit or rent receipts. If you cannot get your
+amount to the amount on Line 14 and enter the lesser                   landlord to sign the form, you must still complete and
+amount on Line 15. The maximum standard rebate can-                    submit the PA Rent Certificate (PA-1000 Schedule
+not exceed $1,000.                              RC) along with the notarized Occupancy Affidavit that
+
+                              PA-1000 Pennsylvania Property Tax or Rent Rebate Program                11
+       is below the PA Rent Certificate. The reason the land-      in 2023, you must calculate your property tax rebate
+       lord’s signature could not be obtained must be includ-      separately from your rent rebate. Complete Lines 14 and
+       ed. You may also submit the form with copies of your        15 to calculate your property tax rebate and complete
+       rent receipts. The rent receipts for each period in
+       which you paid the rent must include the landlord or        Lines 16 through 18 to calculate your rent rebate.
+       his/her agent’s signature, the full amount of rent paid,    Add Lines 15 and 18 - To determine the amount for Line
+       your name and the complete address of the rental            19, start with the amount of your total income in Line 23. In
+       property.
+                              Table A, find the income range that includes your Line 23
+NOTE: The department will not accept cancelled checks as           amount and circle the corresponding maximum standard
+proof of rent paid. Print your Social Security Number on
+each proof document that you submit with your claim form.          rebate amount. Compare your maximum standard rebate
+IMPORTANT: If your landlord is a tax-exempt entity and is          amount to the sum of Lines 15 and 18 and enter the lesser
+not required to pay property taxes on your rental property,        amount on Line 19. The maximum standard rebate cannot
+you do not qualify for a rent rebate unless your landlord          exceed $1,000.
+makes payments in lieu of taxes. In this situation, landlords
+agree to make reasonable cash payments in lieu of taxes                              DIRECT DEPOSIT
+to a local government authority (county, municipality,
+school district, fire/police department, etc.) in order to allow   Line 20 - In order to comply with banking rules, direct
+their residents to claim rent rebates.                             deposits are not available for rebates going to bank
+Before completing Line 16 of the claim form, complete any          accounts outside the U.S. If your bank account is outside
+schedules listed in the instructions for this line. If you must    the U.S., do not complete the direct deposit Lines 20, 21
+complete more than one schedule, you must complete
+                              and 22. The department will send you a paper check.
+them in alphabetical order.
+If one schedule does not apply to you, skip it, and go to the      If your rebate will be going to a bank account within the
+next schedule. You must carry forward, as the total rent           U.S., you have the option to have your rebate directly
+paid, the last amount shown on the previous schedule you           deposited.
+complete to the next schedule you complete.
+                              If you want the Department of Revenue to directly deposit
+Report the amount shown on the last schedule that applies
+                              your rebate into your checking or savings account at your
+to you on Line 16 of the claim form.
+                              bank, credit union, or other financial institution, place an X
+PA-1000 Schedule B - If you were a widow or widower age
+50 to 64 who remarried in 2023.                              in the appropriate box on Line 20. Then complete Lines 21
+PA-1000 Schedule D - If you were a renter who received             and 22.
+cash public assistance in 2023.                              IMPORTANT: If the direct deposit request is to a represen-
+PA-1000 Schedule E - If you used part of your residence            tative payee bank account or bank account for anyone
+for a purpose other than living quarters in 2023.                  other than the claimant or the claimant’s spouse (in the
+PA-1000 Schedule F - If your lease shows persons other             case of a joint claim), each claim filed requesting payment
+than your spouse or minor children.                              to that account must include a copy of the contract, agree-
+If you were required to complete Schedules B, D, E, or F,          ment, or other document authorizing the payee as the
+enter the lesser amount of the total rent paid in 2023 or the
+amount shown as eligible rents paid, on the last schedule          proper receiver of the claimant’s rebate.
+completed.                              CAUTION: Be sure to enter the correct routing and account
+Line 17 - Multiply Line 16 by 20 percent (0.20).                   numbers. Please check with your financial institution to
+Line 18 - To determine the amount for Line 18, start with          make sure your direct deposit will be accepted and to get
+the amount of your total income on Line 23. In Table B, find       the correct routing and account numbers. The Department
+the income range that includes your Line 23 amount and             of Revenue:
+circle the corresponding maximum rebate amount.
+Compare your maximum rebate amount to the amount on                  • Is not responsible for a lost rebate if you enter the
+Line 17 and enter the lesser amount on Line 18. The max-               wrong account information.
+imum standard rebate cannot exceed $1,000.                           • Cannot change the banking information you enter in
+Line 19 - For Owner/Renter Only                              these spaces.
+CAUTION: As an owner/renter, only fill in Oval B
+(Owner/Renter) in Section B of the claim form. Do not fill in        • Will send a check instead of making a direct deposit
+Oval P or R. Filling in other ovals may reduce your rebate             into your account if the information you entered is not
+amount. If you were both a property owner and a renter                 accurate or up to date.
+
+12     PA-1000 Pennsylvania Property Tax or Rent Rebate Program
+SAMPLE CHECK
+
+               Joe & Jane Taxpayer                              50-42                              0001
+               123 Drive Avenue                              370
+               Nowhere, PA 78910                              1234567890
+                              Date
+
+                              $
+               Pay To The Order Of:
+
+                              Dollars
+               Your Bank
+               Commonwealth Region
+                              Routing Number            Account Number               Check Number
+               Harrisburg, PA
+
+               Memo                              Signature
+                              I: 250250025 :I     202III02III086       III0001
+
+
+                      Please do not send a copy of a blank or voided check with your rebate application.
+
+  • Will convert a direct deposit payment request into a               Enter the numbers and letters from left to right. Do not use
+     paper check to be mailed to the claimant if the depart-           spaces or special characters when you enter your account
+     ment cannot verify the rebate is authorized for direct
+                              number and leave any unused boxes blank.
+     deposit into a representative payee bank account.
+By placing an X in either box on Line 20, you are authoriz-            EXAMPLE: The checking account number on the sample
+ing the department to directly deposit your rebate into your           check above is 20202086. Do not include the check
+checking or savings account. Direct deposits cannot be                 number. The check number on the sample check is 0001.
+made to Social Security Direct Express ® cards.
+                              If you are attempting to complete this line using a direct
+IMPORTANT: Do not include a copy of a blank check
+                              deposit slip, please contact your financial institution to
+with your rebate application. The department cannot
+complete this information on your application.                         determine if the account number is correct. Many times the
+Line 21 - Routing Number                              number on the deposit slip is for internal use by the institu-
+Enter your bank or financial institution’s nine-digit routing          tion and using it may delay the payment of your rebate.
+number. The first two digits must be 01 through 12, or 21              CAUTION: If your bank has recently changed ownership,
+through 32. Do not use spaces or special characters when
+entering the routing number. EXAMPLE: The routing                      the routing and account numbers on your check may be
+number on the sample check above is 250250025.                         incorrect. Please verify the routing and account numbers
+If you are attempting to complete this line using a deposit            with your bank before you enter them on Lines 21 and 22.
+slip, please contact your financial institution to determine if
+                              IMPORTANT: If you apply before the end of May and opt
+the routing number is correct. Many times the number on
+the deposit slip is for internal use by the institution and            for direct deposit of your rebate, you may notice a zero
+using it may delay the payment of your rebate.                         dollar transaction on your April or May bank statement.
+NOTE: This number must be nine digits. Otherwise,                      This transaction is part of a security process conducted to
+your financial institution will reject the direct deposit, and         verify your account information and ensure your rebate
+the department will mail you a check.                              arrives quickly and accurately. If account information
+IMPORTANT: Your check may state that it is payable                     cannot be verified for direct deposit, the department will
+through a bank different from the financial institution where
+you have your account (i.e. your check may have two banks              send you a paper check.
+listed on the face). If so, do not use the routing number on           Line 23 - Total Income
+your check. Instead, ask your financial institution for the
+correct routing number and enter it on Line 21.                        Line 23 is used to determine the correct rebate amount.
+                              Enter the amount from Line 13 of the claim form on this line
+Line 22 - Checking or Savings Account Number
+                              and circle the corresponding Maximum Standard Rebate
+Enter your checking or savings account number. Your
+account number may be as many as 17 digits and may                     or Maximum Rebate amount for your income level. Owners
+contain both numbers and letters.                              use Table A and Renters use Table B.
+
+                              PA-1000 Pennsylvania Property Tax or Rent Rebate Program                      13
+                              on the back of the envelope to verify that your claim is
+                 SECTION IV - OATH                              complete. Incomplete claims will delay your rebate. If you
+Please read the following oath before signing the claim         do not have the envelope the department provided, mail
+form.                              your completed claim form and necessary documents to:
+                              PA DEPARTMENT OF REVENUE
+CLAIMANT OATH: I declare that this claim is true, correct,           PROPERTY TAX OR RENT REBATE PROGRAM
+and complete to the best of my knowledge and belief, and             PO BOX 280503
+this is the only claim filed by members of my household. I           HARRISBURG PA 17128-0503
+authorize the PA Department of Revenue access to my
+federal and Pennsylvania personal income tax records, my         SUPPLEMENTAL PROPERTY TAX REBATES
+PACE records, my Social Security Administration records,
+and/or my Department of Human Services records. This            Revenue from slots gaming is providing general property
+access is for verifying the truth, correctness, and complete-   tax relief to all Pennsylvania homeowners. Supplemental
+ness of the information reported in this claim.                 property tax rebates, equal to 50 percent of taxpayers’
+If you do not agree with the oath, do not sign the claim        base rebates, are available to provide extra relief to
+form. However, the department will not process the claim        homeowners who need it the most.
+form or issue a rebate without a signature.                     Homeowners in Pittsburgh, Scranton and Philadelphia with
+NOTE: The Property Tax or Rent Rebate program is a              eligibility income of $30,000 or less will receive additional
+benefit provided to qualifying homeowners who apply.            payments, as will homeowners in the rest of the state who
+The Department of Revenue will not place a lien or              meet the same income-eligibility requirement and pay more
+judgment on your property because of a Property Tax/Rent        than 15 percent of their household income in property taxes.
+Rebate paid to you.                              IMPORTANT: If you are eligible for a supplemental
+SIGNATURES: Sign and date the claim form in the space           payment above the maximum rebate, the department will
+provided. The signature must match the name listed on the       calculate it for you. Please follow the instructions for Lines
+label or printed on the name line. If someone other than the    14 and 15 on Pages 9 and 11 of this booklet to complete
+claimant signs the claim form, a copy of the Power of           your rebate application; do not adjust the amounts on
+Attorney, guardianship papers, or other documents entitling     Line 15.
+that person to sign must accompany the claim form. In
+the case of a deceased claimant, see the instructions                              REBATE TABLES
+beginning on Page 4.
+If the claimant makes a mark instead of a signature, two                   TABLE A - OWNERS ONLY
+people must sign the form as witnesses to the claimant’s
+mark.
+Also please provide the name, address, and telephone                   TOTAL INCOME                  Maximum Standard
+number of the claimant’s nearest relative. This helps the       From Line 13 of your claim form           Rebate
+department locate claimants if the Post Office returns a
+rebate check as undeliverable.                              $         0 to      $    8,000            $1,000
+If you are signing the claim form on the behalf of the
+claimant(s) under the authority of a Power of Attorney,           $ 8,001 to          $ 15,000              $ 770
+complete the name, telephone number and address lines             $ 15,001 to         $ 18,000              $ 460
+as indicated on Page 2 of the PA-1000, Property Tax or
+Rent Rebate Claim Form. You must also include a copy of           $ 18,001 to         $ 45,000              $ 380
+the Power of Attorney form with the PA-1000 claim form
+when filed.
+                              TABLE B - RENTERS ONLY
+         SUBMIT YOUR APPLICATION
+File electronically via myPATH in order to receive your                TOTAL INCOME                  Maximum Standard
+rebate faster. See Page 18.                              From Line 13 of your claim form           Rebate
+You must complete and submit one original claim form to
+the Department of Revenue. Do not submit a photocopy              $         0 to     $    8,000             $1,000
+of the claim form.
+IMPORTANT: Do not use staples. Using staples delays               $ 8,001 to         $ 15,000               $ 770
+the processing of your claim and damages your claim form
+and other documents.                              $ 15,001 to        $ 18,000               $ 460
+Place your completed claim form and other necessary               $ 18,001 to        $ 45,000               $ 380
+documents in the envelope provided. Use the checklist
+
+
+14    PA-1000 Pennsylvania Property Tax or Rent Rebate Program
+                              THE PENNSYLVANIA LOTTERY
+                       The Pennsylvania Lottery, established by law in 1971, remains the only U.S. lottery to dedicate all
+                       proceeds to benefit older adults.
+                              Where does the money go*?
+
+
+
+
+                              RETAILER AND
+                              BENEFIT                             VENDOR                              OPERATING
+                              WINNER PRIZES                         PROGRAMS                           COMMISSIONS                           EXPENSES
+                              67 cents                        23 cents                          8 cents                              2 cents
+                              *Profits based on sales and interest income
+In the 2022-2023 fiscal year, the Pennsylvania Lottery generated                              include property tax and rent rebates; transportation services;
+more than $1.1 billion in net revenue to support benefits for older                             care services; prescription assistance; and a broad range of local
+Pennsylvanians. This was the 12th consecutive year the Lottery                              services provided by Area Agencies on Aging.
+generated more than $1 billion for programs that benefit                              The Pennsylvania Lottery is a bureau of the Pennsylvania
+Pennsylvania seniors. The Lottery achieved this by selling a total                              Department of Revenue, and a successful enterprise of which all
+of $4.98 billion in its traditional games and recording $922.7                              state residents may be proud.
+million in sales from online play. In addition, winners of Lottery’s
+traditional games claimed more than $3.3 billion in prizes while                              Players must be 18 or older. Please play responsibly.
+winners of online eInstant games were awarded $772.3 million.                              Problem Gambling Helpline: 1-800-GAMBLER.
+Since its very first game went on sale in 1972, the Pennsylvania
+Lottery has contributed more than $34.9 billion to programs that
+     For more information about Lottery games and benefits for older Pennsylvanians, visit palottery.com.
+                              PENNSYLVANIA COUNTIES & CODES
+  Adams . . . . . . . . . . . . . . . . . . .       01      Elk     ....................                      24     Montour . . . . . . . . . . . . . . . . . .      47
+  Allegheny . . . . . . . . . . . . . . . . .       02      Erie . . . . . . . . . . . . . . . . . . . .      25     Northampton . . . . . . . . . . . . . .          48
+  Armstrong . . . . . . . . . . . . . . . .         03      Fayette . . . . . . . . . . . . . . . . . . .     26     Northumberland . . . . . . . . . . . .           49
+  Beaver . . . . . . . . . . . . . . . . . . .      04      Forest . . . . . . . . . . . . . . . . . . . .    27     Perry . . . . . . . . . . . . . . . . . . . .    50
+  Bedford . . . . . . . . . . . . . . . . . .       05      Franklin . . . . . . . . . . . . . . . . . .      28     Philadelphia . . . . . . . . . . . . . . .       51
+  Berks . . . . . . . . . . . . . . . . . . . .     06      Fulton . . . . . . . . . . . . . . . . . . . .    29
+                              Pike . . . . . . . . . . . . . . . . . . . .     52
+  Blair . . . . . . . . . . . . . . . . . . . .     07      Greene . . . . . . . . . . . . . . . . . . .      30
+  Bradford . . . . . . . . . . . . . . . . . .      08      Huntingdon . . . . . . . . . . . . . . .          31     Potter . . . . . . . . . . . . . . . . . . . .   53
+  Bucks . . . . . . . . . . . . . . . . . . . .     09      Indiana . . . . . . . . . . . . . . . . . . .     32     Schuylkill . . . . . . . . . . . . . . . . .     54
+  Butler . . . . . . . . . . . . . . . . . . . .    10      Jefferson . . . . . . . . . . . . . . . . .       33     Snyder . . . . . . . . . . . . . . . . . . .     55
+  Cambria . . . . . . . . . . . . . . . . . .       11      Juniata . . . . . . . . . . . . . . . . . . .     34     Somerset . . . . . . . . . . . . . . . . .       56
+  Cameron . . . . . . . . . . . . . . . . .         12      Lackawanna . . . . . . . . . . . . . . .          35     Sullivan . . . . . . . . . . . . . . . . . .     57
+  Carbon . . . . . . . . . . . . . . . . . . .      13      Lancaster . . . . . . . . . . . . . . . . .       36     Susquehanna . . . . . . . . . . . . . .          58
+  Centre . . . . . . . . . . . . . . . . . . .      14      Lawrence . . . . . . . . . . . . . . . . .        37     Tioga . . . . . . . . . . . . . . . . . . . .    59
+  Chester . . . . . . . . . . . . . . . . . .       15      Lebanon . . . . . . . . . . . . . . . . . .       38     Union . . . . . . . . . . . . . . . . . . . .    60
+  Clarion . . . . . . . . . . . . . . . . . . .     16      Lehigh . . . . . . . . . . . . . . . . . . .      39     Venango . . . . . . . . . . . . . . . . . .      61
+  Clearfield . . . . . . . . . . . . . . . . .      17      Luzerne . . . . . . . . . . . . . . . . . .       40
+                              Warren . . . . . . . . . . . . . . . . . . .     62
+  Clinton . . . . . . . . . . . . . . . . . . .     18      Lycoming . . . . . . . . . . . . . . . . .        41
+  Columbia . . . . . . . . . . . . . . . . .        19      McKean . . . . . . . . . . . . . . . . . .        42     Washington . . . . . . . . . . . . . . .         63
+  Crawford . . . . . . . . . . . . . . . . .        20      Mercer . . . . . . . . . . . . . . . . . . .      43     Wayne . . . . . . . . . . . . . . . . . . .      64
+  Cumberland . . . . . . . . . . . . . . .          21      Mifflin . . . . . . . . . . . . . . . . . . . .   44     Westmoreland . . . . . . . . . . . . .           65
+  Dauphin . . . . . . . . . . . . . . . . . .       22      Monroe . . . . . . . . . . . . . . . . . . .      45     Wyoming . . . . . . . . . . . . . . . . .        66
+  Delaware . . . . . . . . . . . . . . . . .        23      Montgomery . . . . . . . . . . . . . . .          46     York . . . . . . . . . . . . . . . . . . . .     67
+
+
+                              PA-1000 Pennsylvania Property Tax or Rent Rebate Program                              15
+                              PA SCHOOL DISTRICTS & CODES BY COUNTY
+
+SCHOOL DISTRICT                              CODE            SCHOOL DISTRICT                              CODE           SCHOOL DISTRICT                              CODE            SCHOOL DISTRICT                              CODE
+ADAMS                              BERKS                              Palmerton Area . . . . . . . . . . . . . . . .13650          Middletown Area . . . . . . . . . . . . . . .22600
+Bermudian Springs . . . . . . . . . . . . . .01110           Antietam . . . . . . . . . . . . . . . . . . . . . .06050   Panther Valley . . . . . . . . . . . . . . . . .13660        Millersburg Area . . . . . . . . . . . . . . . .22610
+Conewago Valley . . . . . . . . . . . . . . .01160           Boyertown Area . . . . . . . . . . . . . . . .06075         Weatherly Area . . . . . . . . . . . . . . . .13900          Steelton Highspire . . . . . . . . . . . . . .22800
+Fairfield Area . . . . . . . . . . . . . . . . . .01305      Brandywine Heights Area . . . . . . . .06085                              Susquehanna Township . . . . . . . . . .22830
+Gettysburg Area . . . . . . . . . . . . . . . .01375         Conrad Weiser Area . . . . . . . . . . . . .06110           CENTRE                              Susquenita . . . . . . . . . . . . . . . . . . . .50600
+Littlestown Area . . . . . . . . . . . . . . . .01520        Daniel Boone Area . . . . . . . . . . . . . .06150          Bald Eagle Area . . . . . . . . . . . . . . . .14100         Upper Dauphin Area . . . . . . . . . . . .22900
+Upper Adams . . . . . . . . . . . . . . . . . .01852         Exeter Township . . . . . . . . . . . . . . .06200          Bellefonte Area . . . . . . . . . . . . . . . . .14110       Williams Valley . . . . . . . . . . . . . . . . .54880
+                              Fleetwood Area . . . . . . . . . . . . . . . .06250         Keystone Central . . . . . . . . . . . . . . .18360
+ALLEGHENY                              Governor Mifflin . . . . . . . . . . . . . . . .06300       Penns Valley Area . . . . . . . . . . . . . .14700           DELAWARE
+Allegheny Valley . . . . . . . . . . . . . . .02060          Hamburg Area . . . . . . . . . . . . . . . . .06350         Philipsburg-Osceola Area . . . . . . . .17700                Chester Upland . . . . . . . . . . . . . . . .23123
+Avonworth . . . . . . . . . . . . . . . . . . . .02075       Kutztown Area . . . . . . . . . . . . . . . . .06400        State College Area . . . . . . . . . . . . . .14800          Chichester . . . . . . . . . . . . . . . . . . . .23130
+Baldwin Whitehall . . . . . . . . . . . . . . .02110         Muhlenberg Township . . . . . . . . . . .06550              Tyrone Area . . . . . . . . . . . . . . . . . . .07800       Garnet Valley . . . . . . . . . . . . . . . . . .23410
+Bethel Park . . . . . . . . . . . . . . . . . . .02125       Oley Valley . . . . . . . . . . . . . . . . . . . .06650                              Haverford Township . . . . . . . . . . . . .23450
+Brentwood Borough . . . . . . . . . . . . .02145             Reading . . . . . . . . . . . . . . . . . . . . . .06700    CHESTER                              Interboro . . . . . . . . . . . . . . . . . . . . .23510
+Carlynton . . . . . . . . . . . . . . . . . . . .02160       Schuylkill Valley . . . . . . . . . . . . . . . .06750      Avon Grove . . . . . . . . . . . . . . . . . . .15050        Marple Newtown . . . . . . . . . . . . . . .23550
+Chartiers Valley . . . . . . . . . . . . . . . .02175        Tulpehocken Area . . . . . . . . . . . . . .06800           Coatesville Area . . . . . . . . . . . . . . . .15190        Penn-Delco . . . . . . . . . . . . . . . . . . .23690
+Clairton City . . . . . . . . . . . . . . . . . . .02190     Twin Valley . . . . . . . . . . . . . . . . . . . .06810    Downingtown Area . . . . . . . . . . . . . .15200            Radnor Township . . . . . . . . . . . . . . .23760
+Cornell . . . . . . . . . . . . . . . . . . . . . . .02210   Upper Perkiomen . . . . . . . . . . . . . . .46860          Great Valley . . . . . . . . . . . . . . . . . . .15350      Ridley . . . . . . . . . . . . . . . . . . . . . . . .23770
+Deer Lakes . . . . . . . . . . . . . . . . . . .02225        Wilson . . . . . . . . . . . . . . . . . . . . . . .06910   Kennett Consolidated . . . . . . . . . . .15400              Rose Tree Media . . . . . . . . . . . . . . .23790
+Duquesne City . . . . . . . . . . . . . . . . .02250         Wyomissing . . . . . . . . . . . . . . . . . . .06935       Octorara Area . . . . . . . . . . . . . . . . .15650         Southeast Delco . . . . . . . . . . . . . . .23840
+East Allegheny . . . . . . . . . . . . . . . . .02280                              Owen J. Roberts . . . . . . . . . . . . . . .15660           Springfield . . . . . . . . . . . . . . . . . . . .23850
+Elizabeth Forward . . . . . . . . . . . . . .02315           BLAIR                              Oxford Area . . . . . . . . . . . . . . . . . . .15670       Unionville-Chadds Ford . . . . . . . . . .15850
+Fort Cherry . . . . . . . . . . . . . . . . . . . .63240     Altoona Area . . . . . . . . . . . . . . . . . .07050       Phoenixville Area . . . . . . . . . . . . . . .15720         Upper Darby . . . . . . . . . . . . . . . . . .23945
+Fox Chapel Area . . . . . . . . . . . . . . .02391           Bellwood Antis . . . . . . . . . . . . . . . . .07100       Spring-Ford Area . . . . . . . . . . . . . . .46730          Wallingford Swarthmore . . . . . . . . . .23960
+Gateway . . . . . . . . . . . . . . . . . . . . . .02410     Claysburg-Kimmel . . . . . . . . . . . . . .07150           Tredyffrin Easttown . . . . . . . . . . . . .15780           West Chester Area . . . . . . . . . . . . . .15900
+Hampton Township . . . . . . . . . . . . .02460              Hollidaysburg Area . . . . . . . . . . . . . .07350         Twin Valley . . . . . . . . . . . . . . . . . . . .06810     William Penn . . . . . . . . . . . . . . . . . .23965
+                              Spring Cove . . . . . . . . . . . . . . . . . . .07750      Unionville-Chadds Ford . . . . . . . . . .15850
+Highlands . . . . . . . . . . . . . . . . . . . . .02475
+                              Tyrone Area . . . . . . . . . . . . . . . . . . .07800      West Chester Area . . . . . . . . . . . . . .15900           ELK
+Keystone Oaks . . . . . . . . . . . . . . . .02500
+                              Williamsburg Community . . . . . . . . .07900                              Brockway Area . . . . . . . . . . . . . . . . .33070
+McKeesport Area . . . . . . . . . . . . . . .02600
+                              CLARION                              Forest Area . . . . . . . . . . . . . . . . . . .27200
+Montour . . . . . . . . . . . . . . . . . . . . . .02630
+                              BRADFORD                              Allegheny Clarion Valley . . . . . . . . .16030              Johnsonburg Area . . . . . . . . . . . . . .24350
+Moon Area . . . . . . . . . . . . . . . . . . . .02634
+                              Athens Area . . . . . . . . . . . . . . . . . . .08050      Armstrong . . . . . . . . . . . . . . . . . . . .03085       Kane Area . . . . . . . . . . . . . . . . . . . .42230
+Mount Lebanon . . . . . . . . . . . . . . . .02640
+                              Canton Area . . . . . . . . . . . . . . . . . . .08100      Clarion Area . . . . . . . . . . . . . . . . . . .16120      Ridgway Area . . . . . . . . . . . . . . . . . .24600
+North Allegheny . . . . . . . . . . . . . . . .02685
+                              Northeast Bradford County . . . . . . .08300                Clarion-Limestone Area . . . . . . . . . .16170              Saint Marys Area . . . . . . . . . . . . . . .24800
+Northgate . . . . . . . . . . . . . . . . . . . . .02687
+                              Sayre Area . . . . . . . . . . . . . . . . . . . .08600     Keystone . . . . . . . . . . . . . . . . . . . . .16650
+North Hills . . . . . . . . . . . . . . . . . . . .02690
+                              Towanda Area . . . . . . . . . . . . . . . . .08650         North Clarion County . . . . . . . . . . . .16750            ERIE
+Penn Hills . . . . . . . . . . . . . . . . . . . . .02735
+                              Troy Area . . . . . . . . . . . . . . . . . . . . .08665    Redbank Valley . . . . . . . . . . . . . . . .16800          Corry Area . . . . . . . . . . . . . . . . . . . .25145
+Penn-Trafford . . . . . . . . . . . . . . . . . .65710       Wyalusing Area . . . . . . . . . . . . . . . .08900         Union . . . . . . . . . . . . . . . . . . . . . . . .16900
+Pine-Richland . . . . . . . . . . . . . . . . .02100                              Erie City . . . . . . . . . . . . . . . . . . . . . .25260
+Pittsburgh . . . . . . . . . . . . . . . . . . . . .02745                              Fairview . . . . . . . . . . . . . . . . . . . . . .25330
+                              BUCKS                              CLEARFIELD
+Plum Borough . . . . . . . . . . . . . . . . .02750                              Fort Leboeuf . . . . . . . . . . . . . . . . . .25355
+                              Bensalem Township . . . . . . . . . . . . .09100            Clearfield Area . . . . . . . . . . . . . . . . .17100
+Quaker Valley . . . . . . . . . . . . . . . . .02775                              General McLane . . . . . . . . . . . . . . .25390
+                              Bristol Borough . . . . . . . . . . . . . . . .09130        Curwensville Area . . . . . . . . . . . . . .17180
+Riverview . . . . . . . . . . . . . . . . . . . . .02820                              Girard . . . . . . . . . . . . . . . . . . . . . . . .25405
+                              Bristol Township . . . . . . . . . . . . . . . .09135       Dubois Area . . . . . . . . . . . . . . . . . . .17200
+Shaler Area . . . . . . . . . . . . . . . . . . .02830                              Harbor Creek . . . . . . . . . . . . . . . . . .25435
+                              Centennial . . . . . . . . . . . . . . . . . . . .09200     Glendale . . . . . . . . . . . . . . . . . . . . .17300
+South Allegheny . . . . . . . . . . . . . . . .02865                              Iroquois . . . . . . . . . . . . . . . . . . . . . .25655
+                              Central Bucks . . . . . . . . . . . . . . . . .09210        Harmony Area . . . . . . . . . . . . . . . . .17350
+South Fayette Township . . . . . . . . .02870                              Millcreek Township . . . . . . . . . . . . . .25760
+                              Council Rock . . . . . . . . . . . . . . . . . .09235       Moshannon Valley . . . . . . . . . . . . .17500
+South Park . . . . . . . . . . . . . . . . . . . .02875                              North East . . . . . . . . . . . . . . . . . . . .25830
+                              Easton Area . . . . . . . . . . . . . . . . . . .48330      Philipsburg-Osceola Area . . . . . . . .17700
+Steel Valley . . . . . . . . . . . . . . . . . . .02883                              Northwestern . . . . . . . . . . . . . . . . . .25850
+                              Morrisville Borough . . . . . . . . . . . . .09720          Purchase Line . . . . . . . . . . . . . . . . .32730
+Sto-Rox . . . . . . . . . . . . . . . . . . . . . .02885                              Union City Area . . . . . . . . . . . . . . . .25910
+                              Neshaminy . . . . . . . . . . . . . . . . . . . .09750      West Branch Area . . . . . . . . . . . . . .17900
+Upper Saint Clair Township . . . . . . .02920                              Wattsburg Area . . . . . . . . . . . . . . . .25970
+                              New Hope Solebury . . . . . . . . . . . . .09760
+West Allegheny . . . . . . . . . . . . . . . .02940          North Penn . . . . . . . . . . . . . . . . . . . .46570     CLINTON
+West Jefferson Hills . . . . . . . . . . . . .02955                              FAYETTE
+                              Palisades . . . . . . . . . . . . . . . . . . . . .09800    Jersey Shore Area . . . . . . . . . . . . . .41400
+West Mifflin Area . . . . . . . . . . . . . . .02960                              Albert Gallatin Area . . . . . . . . . . . . .26030
+                              Pennridge . . . . . . . . . . . . . . . . . . . .09810      Keystone Central . . . . . . . . . . . . . . .18360
+Wilkinsburg Borough . . . . . . . . . . . .02980             Pennsbury . . . . . . . . . . . . . . . . . . . .09820      West Branch Area . . . . . . . . . . . . . .17900            Belle Vernon Area . . . . . . . . . . . . . .65060
+Woodland Hills . . . . . . . . . . . . . . . . .02990        Quakertown Community . . . . . . . . .09840                              Brownsville Area . . . . . . . . . . . . . . .26080
+                              Souderton Area . . . . . . . . . . . . . . . .46710         COLUMBIA                              Connellsville Area . . . . . . . . . . . . . .26130
+                              Benton Area . . . . . . . . . . . . . . . . . . .19100       Frazier . . . . . . . . . . . . . . . . . . . . . . .26290
+ARMSTRONG
+                              BUTLER                              Berwick Area . . . . . . . . . . . . . . . . . .19110        Laurel Highlands . . . . . . . . . . . . . . .26400
+Allegheny Clarion Valley . . . . . . . . .16030
+                              Allegheny Clarion Valley . . . . . . . . .16030             Bloomsburg Area . . . . . . . . . . . . . . .19120           Southmoreland . . . . . . . . . . . . . . . .65750
+Apollo-Ridge . . . . . . . . . . . . . . . . . .03060
+                              Butler Area . . . . . . . . . . . . . . . . . . . .10125    Central Columbia . . . . . . . . . . . . . . .19150          Uniontown Area . . . . . . . . . . . . . . . .26800
+Armstrong . . . . . . . . . . . . . . . . . . . .03085
+Freeport Area . . . . . . . . . . . . . . . . . .03305       Freeport Area . . . . . . . . . . . . . . . . . .03305      Millville Area . . . . . . . . . . . . . . . . . . .19500
+                              Karns City Area . . . . . . . . . . . . . . . .10360        Mount Carmel Area . . . . . . . . . . . . .49510             FOREST
+Karns City Area . . . . . . . . . . . . . . . .10360
+                              Mars Area . . . . . . . . . . . . . . . . . . . .10500      North Schuylkill . . . . . . . . . . . . . . . .54500        Forest Area . . . . . . . . . . . . . . . . . . .27200
+Kiski Area . . . . . . . . . . . . . . . . . . . . .65440
+Leechburg Area . . . . . . . . . . . . . . . .03450          Moniteau . . . . . . . . . . . . . . . . . . . . .10535     Southern Columbia Area . . . . . . . . .19750
+                              Seneca Valley . . . . . . . . . . . . . . . . .10790                              FRANKLIN
+Redbank Valley . . . . . . . . . . . . . . . .16800                              Chambersburg Area . . . . . . . . . . . . .28130
+                              Slippery Rock Area . . . . . . . . . . . . .10750           CRAWFORD
+                              South Butler County . . . . . . . . . . . .10780            Conneaut . . . . . . . . . . . . . . . . . . . . .20103      Fannett-Metal . . . . . . . . . . . . . . . . . .28200
+BEAVER                              Corry Area . . . . . . . . . . . . . . . . . . . .25145      Greencastle-Antrim . . . . . . . . . . . . .28300
+Aliquippa Borough . . . . . . . . . . . . .04050             CAMBRIA                              Crawford Central . . . . . . . . . . . . . . .20135          Shippensburg Area . . . . . . . . . . . . .21800
+Ambridge Area . . . . . . . . . . . . . . . . .04070         Blacklick Valley . . . . . . . . . . . . . . . . .11060     Jamestown Area . . . . . . . . . . . . . . .43360            Tuscarora . . . . . . . . . . . . . . . . . . . . .28600
+Beaver Area . . . . . . . . . . . . . . . . . . .04120       Cambria Heights . . . . . . . . . . . . . . . .11120        Penncrest . . . . . . . . . . . . . . . . . . . . .20470     Waynesboro Area . . . . . . . . . . . . . .28900
+Big Beaver Falls Area . . . . . . . . . . .04150             Central Cambria . . . . . . . . . . . . . . . .11130        Titusville Area . . . . . . . . . . . . . . . . . .61720
+Blackhawk . . . . . . . . . . . . . . . . . . . .04160       Conemaugh Valley . . . . . . . . . . . . . .11140           Union City Area . . . . . . . . . . . . . . . .25910         FULTON
+Central Valley . . . . . . . . . . . . . . . . . .04200      Ferndale Area . . . . . . . . . . . . . . . . .11200                              Central Fulton . . . . . . . . . . . . . . . . .29130
+Ellwood City Area . . . . . . . . . . . . . .37200           Forest Hills . . . . . . . . . . . . . . . . . . . .11220   CUMBERLAND                              Forbes Road . . . . . . . . . . . . . . . . . .29230
+Freedom Area . . . . . . . . . . . . . . . . .04285          Glendale . . . . . . . . . . . . . . . . . . . . .17300     Big Spring . . . . . . . . . . . . . . . . . . . .21050      Southern Fulton . . . . . . . . . . . . . . . .29750
+Hopewell Area . . . . . . . . . . . . . . . . .04410         Greater Johnstown . . . . . . . . . . . . . .11250          Camp Hill . . . . . . . . . . . . . . . . . . . . .21100
+Midland Borough . . . . . . . . . . . . . . .04530           Northern Cambria . . . . . . . . . . . . . .11450           Carlisle Area . . . . . . . . . . . . . . . . . . .21110     GREENE
+New Brighton Area . . . . . . . . . . . . . .04565           Penn Cambria . . . . . . . . . . . . . . . . .11600         Cumberland Valley . . . . . . . . . . . . . .21160           Carmichaels Area . . . . . . . . . . . . . .30130
+Riverside Beaver County . . . . . . . . .04585               Portage Area . . . . . . . . . . . . . . . . . .11630       East Pennsboro Area . . . . . . . . . . . .21250             Central Greene . . . . . . . . . . . . . . . .30140
+Rochester Area . . . . . . . . . . . . . . . .04690          Richland . . . . . . . . . . . . . . . . . . . . . .11650   Mechanicsburg Area . . . . . . . . . . . .21650              Jefferson-Morgan . . . . . . . . . . . . . . .30350
+South Side Area . . . . . . . . . . . . . . . .04740         Westmont Hilltop . . . . . . . . . . . . . . .11850         Shippensburg Area . . . . . . . . . . . . .21800             Southeastern Greene . . . . . . . . . . .30650
+Western Beaver County . . . . . . . . . .04930               Windber Area . . . . . . . . . . . . . . . . . .56910       South Middleton . . . . . . . . . . . . . . . .21830         West Greene . . . . . . . . . . . . . . . . . .30850
+                              West Shore . . . . . . . . . . . . . . . . . . .21900
+BEDFORD                              CAMERON                              HUNTINGDON
+Bedford Area . . . . . . . . . . . . . . . . . .05100        Cameron County . . . . . . . . . . . . . . .12270           DAUPHIN                              Huntingdon Area . . . . . . . . . . . . . . .31250
+Chestnut Ridge . . . . . . . . . . . . . . . .05150                              Central Dauphin . . . . . . . . . . . . . . . .22140         Juniata Valley . . . . . . . . . . . . . . . . . .31280
+Claysburg-Kimmel . . . . . . . . . . . . . .07150            CARBON                              Derry Township . . . . . . . . . . . . . . . .22175          Mount Union Area . . . . . . . . . . . . . .31600
+Everett Area . . . . . . . . . . . . . . . . . . .05300      Hazleton Area . . . . . . . . . . . . . . . . .40330        Halifax Area . . . . . . . . . . . . . . . . . . .22250      Southern Huntingdon County . . . . .31750
+Northern Bedford County . . . . . . . . .05600               Jim Thorpe Area . . . . . . . . . . . . . . .13500          Harrisburg City . . . . . . . . . . . . . . . . .22275       Tussey Mountain . . . . . . . . . . . . . . .05800
+Tussey Mountain . . . . . . . . . . . . . . .05800           Lehighton Area . . . . . . . . . . . . . . . . .13550       Lower Dauphin . . . . . . . . . . . . . . . . .22400         Tyrone Area . . . . . . . . . . . . . . . . . . .07800
+
+
+
+
+16          PA-1000 Pennsylvania Property Tax or Rent Rebate Program
+                              PA SCHOOL DISTRICTS & CODES BY COUNTY
+
+SCHOOL DISTRICT                              CODE           SCHOOL DISTRICT                              CODE           SCHOOL DISTRICT                             CODE            SCHOOL DISTRICT                             CODE
+                              Easton Area . . . . . . . . . . . . . . . . . . .48330
+INDIANA                              Dallas . . . . . . . . . . . . . . . . . . . . . . . .40160   Nazareth Area . . . . . . . . . . . . . . . . .48480        UNION
+Apollo-Ridge . . . . . . . . . . . . . . . . . .03060         Greater Nanticoke Area . . . . . . . . . .40260               Northampton Area . . . . . . . . . . . . . .48490           Lewisburg Area . . . . . . . . . . . . . . . .60400
+Armstrong . . . . . . . . . . . . . . . . . . . .03085        Hanover Area . . . . . . . . . . . . . . . . . .40300                              Mifflinburg Area . . . . . . . . . . . . . . . .60500
+                              Northern Lehigh . . . . . . . . . . . . . . . .39450
+Blairsville-Saltsburg . . . . . . . . . . . . .32110          Hazleton Area . . . . . . . . . . . . . . . . .40330                              Milton Area . . . . . . . . . . . . . . . . . . . .49500
+                              Pen Argyl Area . . . . . . . . . . . . . . . . .48560
+Harmony Area . . . . . . . . . . . . . . . . .17350           Lake-Lehman . . . . . . . . . . . . . . . . . .40390                              Warrior Run . . . . . . . . . . . . . . . . . . .49800
+                              Saucon Valley . . . . . . . . . . . . . . . . .48600
+Homer Center . . . . . . . . . . . . . . . . .32330           Northwest Area . . . . . . . . . . . . . . . .40600           Wilson Area . . . . . . . . . . . . . . . . . . .48860
+Indiana Area . . . . . . . . . . . . . . . . . . .32370       Pittston Area . . . . . . . . . . . . . . . . . .40660                              VENANGO
+Marion Center Area . . . . . . . . . . . . .32520             Wilkes-Barre Area . . . . . . . . . . . . . .40885                              Allegheny Clarion Valley . . . . . . . . .16030
+                              NORTHUMBERLAND
+Penns Manor Area . . . . . . . . . . . . . .32630             Wyoming Area . . . . . . . . . . . . . . . . .40920                              Cranberry Area . . . . . . . . . . . . . . . . .61130
+                              Danville Area . . . . . . . . . . . . . . . . . .47180
+Punxsutawney Area . . . . . . . . . . . . .33800              Wyoming Valley West . . . . . . . . . . .40930                              Forest Area . . . . . . . . . . . . . . . . . . .27200
+                              Line Mountain . . . . . . . . . . . . . . . . .49350
+Purchase Line . . . . . . . . . . . . . . . . .32730                              Franklin Area . . . . . . . . . . . . . . . . . .61220
+                              Milton Area . . . . . . . . . . . . . . . . . . . .49500
+United . . . . . . . . . . . . . . . . . . . . . . .32800     LYCOMING                              Oil City Area . . . . . . . . . . . . . . . . . . .61620
+                              Mount Carmel Area . . . . . . . . . . . . .49510
+                              Canton Area . . . . . . . . . . . . . . . . . . .08100                              Penncrest . . . . . . . . . . . . . . . . . . . . .20470
+                              Shamokin Area . . . . . . . . . . . . . . . .49650
+JEFFERSON                              East Lycoming . . . . . . . . . . . . . . . . .41200                              Titusville Area . . . . . . . . . . . . . . . . . .61720
+                              Shikellamy . . . . . . . . . . . . . . . . . . . .49660
+Brockway Area . . . . . . . . . . . . . . . . .33070          Jersey Shore Area . . . . . . . . . . . . . .41400                              Valley Grove . . . . . . . . . . . . . . . . . .61860
+                              Southern Columbia Area . . . . . . . . .19750
+Brookville Area . . . . . . . . . . . . . . . . .33080        Loyalsock Township . . . . . . . . . . . . .41420             Warrior Run . . . . . . . . . . . . . . . . . . .49800
+Clarion-Limestone Area . . . . . . . . . .16170               Montgomery Area . . . . . . . . . . . . . .41500                              WARREN
+Dubois Area . . . . . . . . . . . . . . . . . . .17200        Montoursville Area . . . . . . . . . . . . . .41510                              Corry Area . . . . . . . . . . . . . . . . . . . .25145
+                              PERRY
+Punxsutawney Area . . . . . . . . . . . . .33800              Muncy . . . . . . . . . . . . . . . . . . . . . . .41530                              Titusville Area . . . . . . . . . . . . . . . . . .61720
+                              Fannett-Metal . . . . . . . . . . . . . . . . . .28200
+                              South Williamsport Area . . . . . . . . .41610                              Warren County . . . . . . . . . . . . . . . . .62830
+                              Greenwood . . . . . . . . . . . . . . . . . . .50300
+JUNIATA                              Southern Tioga . . . . . . . . . . . . . . . .59700           Newport . . . . . . . . . . . . . . . . . . . . . .50400
+Greenwood . . . . . . . . . . . . . . . . . . .50300          Wellsboro Area . . . . . . . . . . . . . . . .59850                              WASHINGTON
+                              Susquenita . . . . . . . . . . . . . . . . . . . .50600
+Juniata County . . . . . . . . . . . . . . . . .34360         Williamsport Area . . . . . . . . . . . . . . .41720                              Avella Area . . . . . . . . . . . . . . . . . . . .63050
+                              West Perry . . . . . . . . . . . . . . . . . . . .50800
+                              Bentworth . . . . . . . . . . . . . . . . . . . . .63090
+LACKAWANNA                              MCKEAN                              Bethlehem-Center . . . . . . . . . . . . . .63100
+                              PHILADELPHIA
+Abington Heights . . . . . . . . . . . . . . .35030           Bradford Area . . . . . . . . . . . . . . . . . .42080                              Brownsville Area . . . . . . . . . . . . . . .26080
+                              Philadelphia City . . . . . . . . . . . . . . .51500        Burgettstown Area . . . . . . . . . . . . . .63120
+Carbondale Area . . . . . . . . . . . . . . .35130            Kane Area . . . . . . . . . . . . . . . . . . . .42230
+Dunmore . . . . . . . . . . . . . . . . . . . . .35220        Oswayo Valley . . . . . . . . . . . . . . . . .53750                              California Area . . . . . . . . . . . . . . . . .63150
+                              PIKE                              Canon-McMillan . . . . . . . . . . . . . . . .63170
+Forest City Regional . . . . . . . . . . . .58300             Otto-Eldred . . . . . . . . . . . . . . . . . . .42600        Delaware Valley . . . . . . . . . . . . . . . .52200
+Lackawanna Trail . . . . . . . . . . . . . . .66500           Port Allegany . . . . . . . . . . . . . . . . . .42630                              Charleroi . . . . . . . . . . . . . . . . . . . . .63180
+                              East Stroudsburg Area . . . . . . . . . .45200              Chartiers-Houston . . . . . . . . . . . . . .63190
+Lakeland . . . . . . . . . . . . . . . . . . . . .35460       Smethport Area . . . . . . . . . . . . . . . .42750           Wallenpaupack Area . . . . . . . . . . . .64830
+Mid Valley . . . . . . . . . . . . . . . . . . . .35550                              Fort Cherry . . . . . . . . . . . . . . . . . . . .63240
+North Pocono . . . . . . . . . . . . . . . . . .35650         MERCER                              McGuffey . . . . . . . . . . . . . . . . . . . . .63390
+                              POTTER                              Peters Township . . . . . . . . . . . . . . .63650
+Old Forge . . . . . . . . . . . . . . . . . . . . .35660      Commodore Perry . . . . . . . . . . . . . .43130              Austin Area . . . . . . . . . . . . . . . . . . .53030
+Riverside . . . . . . . . . . . . . . . . . . . . .35700      Crawford Central . . . . . . . . . . . . . . .20135                              Ringgold . . . . . . . . . . . . . . . . . . . . . .63700
+                              Coudersport Area . . . . . . . . . . . . . . .53130         Trinity Area . . . . . . . . . . . . . . . . . . . .63800
+Scranton City . . . . . . . . . . . . . . . . . .35740        Farrell Area . . . . . . . . . . . . . . . . . . .43250       Galeton Area . . . . . . . . . . . . . . . . . .53280
+Valley View . . . . . . . . . . . . . . . . . . . .35840      Greenville Area . . . . . . . . . . . . . . . .43280                              Washington . . . . . . . . . . . . . . . . . . .63880
+                              Keystone Central . . . . . . . . . . . . . . .18360
+                              Grove City Area . . . . . . . . . . . . . . . .43290          Northern Potter . . . . . . . . . . . . . . . .53550
+                              Hermitage . . . . . . . . . . . . . . . . . . . .43330                              WAYNE
+LANCASTER                              Oswayo Valley . . . . . . . . . . . . . . . . .53750        Forest City Regional . . . . . . . . . . . .58300
+Cocalico . . . . . . . . . . . . . . . . . . . . . .36130     Jamestown Area . . . . . . . . . . . . . . .43360             Port Allegany . . . . . . . . . . . . . . . . . .42630      North Pocono . . . . . . . . . . . . . . . . . .35650
+Columbia Borough . . . . . . . . . . . . . .36150             Lakeview . . . . . . . . . . . . . . . . . . . . .43390
+                              Susquehanna Community . . . . . . . .58650
+Conestoga Valley . . . . . . . . . . . . . . .36170           Mercer Area . . . . . . . . . . . . . . . . . . .43500        SCHUYLKILL                              Wallenpaupack Area . . . . . . . . . . . .64830
+Donegal . . . . . . . . . . . . . . . . . . . . . .36220      Reynolds . . . . . . . . . . . . . . . . . . . . .43530       Blue Mountain . . . . . . . . . . . . . . . . .54080        Wayne Highlands . . . . . . . . . . . . . . .64870
+Eastern Lancaster County . . . . . . . .36230                 Sharon City . . . . . . . . . . . . . . . . . . .43560        Hazleton Area . . . . . . . . . . . . . . . . .40330        Western Wayne . . . . . . . . . . . . . . . .64890
+Elizabethtown Area . . . . . . . . . . . . .36240             Sharpsville Area . . . . . . . . . . . . . . . .43570         Mahanoy Area . . . . . . . . . . . . . . . . .54450
+Ephrata Area . . . . . . . . . . . . . . . . . .36260         West Middlesex Area . . . . . . . . . . . .43750              Minersville Area . . . . . . . . . . . . . . . .54470       WESTMORELAND
+Hempfield . . . . . . . . . . . . . . . . . . . . .36310      Wilmington Area . . . . . . . . . . . . . . . .37800          North Schuylkill . . . . . . . . . . . . . . . .54500       Belle Vernon Area . . . . . . . . . . . . . .65060
+Lampeter-Strasburg . . . . . . . . . . . . .36360                              Panther Valley . . . . . . . . . . . . . . . . .13660       Blairsville-Saltsburg . . . . . . . . . . . . .32110
+Lancaster . . . . . . . . . . . . . . . . . . . . .36400      MIFFLIN                              Pine Grove Area . . . . . . . . . . . . . . .54600          Burrell . . . . . . . . . . . . . . . . . . . . . . .65070
+Manheim Central . . . . . . . . . . . . . . .36440            Mifflin County . . . . . . . . . . . . . . . . . .44460       Pottsville Area . . . . . . . . . . . . . . . . .54610      Derry Area . . . . . . . . . . . . . . . . . . . .65160
+Manheim Township . . . . . . . . . . . . .36450               Mount Union Area . . . . . . . . . . . . . .31600             Saint Clair Area . . . . . . . . . . . . . . . .54680       Franklin Regional . . . . . . . . . . . . . . .65260
+Octorara Area . . . . . . . . . . . . . . . . .15650                              Shenandoah Valley . . . . . . . . . . . . .54720            Greater Latrobe . . . . . . . . . . . . . . . .65310
+Penn Manor . . . . . . . . . . . . . . . . . . .36520         MONROE                              Schuylkill Haven Area . . . . . . . . . . .54730            Greensburg Salem . . . . . . . . . . . . . .65320
+Pequea Valley . . . . . . . . . . . . . . . . .36530          East Stroudsburg Area . . . . . . . . . .45200                Tamaqua Area . . . . . . . . . . . . . . . . .54760         Hempfield Area . . . . . . . . . . . . . . . .65380
+Solanco . . . . . . . . . . . . . . . . . . . . . .36700      Pleasant Valley . . . . . . . . . . . . . . . .45520          Tri-Valley . . . . . . . . . . . . . . . . . . . . .54780   Jeannette City . . . . . . . . . . . . . . . . .65410
+Warwick . . . . . . . . . . . . . . . . . . . . . .36900      Pocono Mountain . . . . . . . . . . . . . . .45540            Williams Valley . . . . . . . . . . . . . . . .54880        Kiski Area . . . . . . . . . . . . . . . . . . . . .65440
+                              Stroudsburg Area . . . . . . . . . . . . . . .45600                              Leechburg Area . . . . . . . . . . . . . . . .03450
+LAWRENCE                              SNYDER                              Ligonier Valley . . . . . . . . . . . . . . . . .65490
+Blackhawk . . . . . . . . . . . . . . . . . . . .04160        MONTGOMERY                              Midd-West . . . . . . . . . . . . . . . . . . . .55500      Monessen City . . . . . . . . . . . . . . . . .65580
+Ellwood City Area . . . . . . . . . . . . . .37200            Abington . . . . . . . . . . . . . . . . . . . . . .46030     Selinsgrove Area . . . . . . . . . . . . . . .55710         Mount Pleasant Area . . . . . . . . . . . .65590
+Laurel . . . . . . . . . . . . . . . . . . . . . . . .37400   Boyertown Area . . . . . . . . . . . . . . . .06075                              New Kensington-Arnold . . . . . . . . . .65630
+Mohawk Area . . . . . . . . . . . . . . . . . .37500          Bryn Athyn Borough . . . . . . . . . . . .46050               SOMERSET                              Norwin . . . . . . . . . . . . . . . . . . . . . . .65650
+Neshannock Township . . . . . . . . . . .37520                Cheltenham Township . . . . . . . . . . .46130                Berlin Brothersvalley . . . . . . . . . . . .56100          Penn-Trafford . . . . . . . . . . . . . . . . . .65710
+New Castle Area . . . . . . . . . . . . . . .37530            Colonial . . . . . . . . . . . . . . . . . . . . . .46160     Conemaugh Township Area . . . . . . .56180                  Southmoreland . . . . . . . . . . . . . . . .65750
+Shenango Area . . . . . . . . . . . . . . . .37620            Hatboro-Horsham . . . . . . . . . . . . . .46360              Meyersdale Area . . . . . . . . . . . . . . .56520          Yough . . . . . . . . . . . . . . . . . . . . . . . .65890
+Union Area . . . . . . . . . . . . . . . . . . . .37700       Jenkintown . . . . . . . . . . . . . . . . . . . .46380       North Star . . . . . . . . . . . . . . . . . . . .56550
+Wilmington Area . . . . . . . . . . . . . . . .37800          Lower Merion . . . . . . . . . . . . . . . . . .46450         Rockwood Area . . . . . . . . . . . . . . . .56630          WYOMING
+                              Lower Moreland Township . . . . . . . .46460                  Salisbury-Elk Lick . . . . . . . . . . . . . .56700         Elk Lake . . . . . . . . . . . . . . . . . . . . . .58250
+LEBANON                              Methacton . . . . . . . . . . . . . . . . . . . .46530        Shade-Central City . . . . . . . . . . . . .56720           Lackawanna Trail . . . . . . . . . . . . . . .66500
+Annville-Cleona . . . . . . . . . . . . . . . .38030          Norristown Area . . . . . . . . . . . . . . . .46560          Shanksville-Stonycreek . . . . . . . . . .56740             Lake-Lehman . . . . . . . . . . . . . . . . . .40390
+Cornwall-Lebanon . . . . . . . . . . . . . .38130             North Penn . . . . . . . . . . . . . . . . . . . .46570       Somerset Area . . . . . . . . . . . . . . . . .56770        Tunkhannock Area . . . . . . . . . . . . . .66750
+Eastern Lebanon County . . . . . . . . .38230                 Perkiomen Valley . . . . . . . . . . . . . . .46610           Turkeyfoot Valley Area . . . . . . . . . . .56840           Wyalusing Area . . . . . . . . . . . . . . . .08900
+Lebanon . . . . . . . . . . . . . . . . . . . . . .38460      Pottsgrove . . . . . . . . . . . . . . . . . . . .46630       Windber Area . . . . . . . . . . . . . . . . . .56910       Wyoming Area . . . . . . . . . . . . . . . . .40920
+Northern Lebanon . . . . . . . . . . . . . .38500             Pottstown . . . . . . . . . . . . . . . . . . . . .46640
+Palmyra Area . . . . . . . . . . . . . . . . . .38530         Souderton Area . . . . . . . . . . . . . . . .46710           SULLIVAN                              YORK
+                              Springfield Township . . . . . . . . . . . .46720             Sullivan County . . . . . . . . . . . . . . . .57630        Central York . . . . . . . . . . . . . . . . . . .67130
+LEHIGH                              Spring-Ford Area . . . . . . . . . . . . . . .46730                              Dallastown Area . . . . . . . . . . . . . . . .67160
+Allentown City . . . . . . . . . . . . . . . . .39030         Upper Dublin . . . . . . . . . . . . . . . . . .46830         SUSQUEHANNA                              Dover Area . . . . . . . . . . . . . . . . . . . .67180
+Bethlehem Area . . . . . . . . . . . . . . . .48100           Upper Merion Area . . . . . . . . . . . . .46840              Blue Ridge . . . . . . . . . . . . . . . . . . . .58100     Eastern York . . . . . . . . . . . . . . . . . .67220
+Catasauqua Area . . . . . . . . . . . . . . .39130            Upper Moreland Township . . . . . . . .46850                  Elk Lake . . . . . . . . . . . . . . . . . . . . . .58250   Hanover Public . . . . . . . . . . . . . . . .67280
+East Penn . . . . . . . . . . . . . . . . . . . .39230        Upper Perkiomen . . . . . . . . . . . . . . .46860            Forest City Regional . . . . . . . . . . . .58300           Northeastern . . . . . . . . . . . . . . . . . .67440
+Northern Lehigh . . . . . . . . . . . . . . . .39450          Wissahickon . . . . . . . . . . . . . . . . . . .46930        Montrose Area . . . . . . . . . . . . . . . . .58450        Northern York County . . . . . . . . . . .67460
+Northwestern Lehigh . . . . . . . . . . . .39460                              Mountain View . . . . . . . . . . . . . . . . .58460        Red Lion Area . . . . . . . . . . . . . . . . .67550
+Parkland . . . . . . . . . . . . . . . . . . . . . .39510     MONTOUR                              Susquehanna Community . . . . . . . .58650                  South Eastern . . . . . . . . . . . . . . . . .67620
+Salisbury Township . . . . . . . . . . . . .39560             Danville Area . . . . . . . . . . . . . . . . . .47180                              South Western . . . . . . . . . . . . . . . . .67640
+Southern Lehigh . . . . . . . . . . . . . . .39570            Warrior Run . . . . . . . . . . . . . . . . . . .49800        TIOGA                              Southern York County . . . . . . . . . . .67650
+Whitehall-Coplay . . . . . . . . . . . . . . .39780                              Canton Area . . . . . . . . . . . . . . . . . . .08100      Spring Grove Area . . . . . . . . . . . . . .67670
+                              NORTHAMPTON                              Galeton Area . . . . . . . . . . . . . . . . . .53280       West Shore . . . . . . . . . . . . . . . . . . .21900
+LUZERNE                              Bangor Area . . . . . . . . . . . . . . . . . . .48080        Northern Tioga . . . . . . . . . . . . . . . . .59600       West York Area . . . . . . . . . . . . . . . .67850
+Berwick Area . . . . . . . . . . . . . . . . . .19110         Bethlehem Area . . . . . . . . . . . . . . . .48100           Southern Tioga . . . . . . . . . . . . . . . .59700         York City . . . . . . . . . . . . . . . . . . . . . .67900
+Crestwood . . . . . . . . . . . . . . . . . . . .40140        Catasauqua Area . . . . . . . . . . . . . . .39130            Wellsboro Area . . . . . . . . . . . . . . . .59850         York Suburban . . . . . . . . . . . . . . . . .67940
+
+
+
+
+                              PA-1000 Pennsylvania Property Tax or Rent Rebate Program                              17
+                              CUSTOMER SERVICES AND ASSISTANCE
+
+          PREPARATION ASSISTANCE                              ONLINE SERVICES
+FREE PREPARATION ASSISTANCE                              mypath.pa.gov
+You can receive free assistance in preparing your Property    • Pennsylvanians will be able to electronically submit their
+Tax/Rent Rebate form through the Volunteer Income Tax           Property Tax/Rent Rebate applications directly from the
+Assistance (VITA) and Tax Counseling for the Elderly            myPATH homepage. They can also check the status of
+(TCE) programs. Visit the department’s website or contact       their rebate as well. Claimants will be asked to answer
+the nearest Revenue district office for information.            questions and provide specific information when sub-
+REVENUE DISTRICT OFFICES                              mitting an electronic application or checking the status
+If you need assistance preparing your claim form or have        of their rebate. The electronic application offers many
+questions, please contact your local Department of              user-friendly features and automatic calculators not
+Revenue district office. See Page 19 for a list of offices.     available on the paper application.
+     OTHER PROGRAMS AND SERVICES                              revenue-pa.custhelp.com
+                              • You can find answers to commonly asked questions by
+PA DEPARTMENT OF AGING (WWW.AGING.PA.GOV)                       using the department's Online Customer Service
+The Department of Aging has served as an advocate               Center. Use the Frequently Asked Questions feature to
+for the interests of older Pennsylvanians at all levels of      search the database of commonly asked questions. If
+government since 1978. Information on the following             you do not find your answer you have the ability to sub-
+programs and services can be found on its website.              mit your question to a customer service representative.
+AREA AGENCIES ON AGING
+Each Area Agency on Aging has trained staff available to                   TELEPHONE SERVICES
+answer questions and make referrals to other agencies in
+the community that provide the specific services needed       CUSTOMER EXPERIENCE CENTER
+by the individual. Refer to the government pages of your      • Call 1-888-222-9190 for personal assistance during
+local phone directory to find the Area Agency on Aging          normal business hours, 8:00 a.m. to 5 p.m.
+office nearest you.                              1-888-PATAXES
+PACE, PACENET AND PACE PLUS MEDICARE                          Touch-tone service is required for this automated 24-hour
+(1-800-225-7223)                              toll-free line.
+PACE, PACENET and PACE Plus Medicare are
+Pennsylvania’s prescription assistance programs for older     Services for Taxpayers with Special Hearing and/or
+adults, offering low-cost prescription medication to          Speaking Needs: Dial 711 to use the Telecommunications
+qualified residents age 65 and older.                         Relay Service (TRS), a text-based telephone option.
+LONG-TERM CARE SERVICES (1-866-286-3636)
+This program, administered by the Department of Human                  FORMS ORDERING SERVICES
+Services and funded by the Pennsylvania Lottery and fed-
+eral Medical Assistance money, provides nursing facility      To obtain forms, visit a Revenue district office or use one
+and home- and community-based services to qualifying          of the following services:
+low-income seniors and individuals with disabilities.         Internet: www.revenue.pa.gov/ptrr
+FREE AND REDUCED-FARE TRANSPORTATION                          Select Forms and Publications on the right-hand side.
+The Department of Transportation distributes Lottery
+funding to local transit authorities to provide free and      Email Requests for Forms: ra-forms@pa.gov
+reduced-fare mass transit for older residents. Contact your   Automated 24-hour Forms Ordering Message Service:
+local transit authority for more information.                 1-800-362-2050.
+APPRISE (1-800-783-7067)
+APPRISE is a free health insurance counseling program         • This line serves taxpayers without touch-tone telephone
+designed to help older Pennsylvanians with Medicare.            service.
+Counselors are specially trained volunteers who can           Written Requests:     PA DEPARTMENT OF REVENUE
+answer your questions about Medicare and provide you                              TAX FORMS SERVICE UNIT
+with objective, easy-to-understand information about                              1854 BROOKWOOD STREET
+Medicare, Medicare Supplemental Insurance, Medicaid                              HARRISBURG PA 17104-2244
+and Long-Term Care Insurance.
+REPORT ELDER ABUSE (1-800-490-8505)
+Any person who believes an older adult is being abused,
+neglected, exploited or abandoned may call the statewide
+elder abuse hotline toll-free, 24 hours a day.
+
+18    PA-1000 Pennsylvania Property Tax or Rent Rebate Program
+                         PA DEPARTMENT OF REVENUE DISTRICT OFFICES
+
+NOTE: Please call ahead to verify a district office’s address and its services or visit the department’s
+        website at www.revenue.pa.gov for information. Taxpayer assistance hours are
+                              8:30 a.m. to 5:00 p.m.
+
+
+
+
+    ALLENTOWN                        PHILADELPHIA - CENTER CITY       READING
+    STE 6                            STE 204A                         STE 239
+    555 UNION BLVD                   110 N 8TH ST                     625 CHERRY ST
+    ALLENTOWN PA 18109-3389          PHILADELPHIA PA 19107-2412       READING PA 19602-1186
+    610-861-2000                     215-560-2056                     610-378-4401
+
+    ERIE                             PHILADELPHIA - NORTHEAST         SCRANTON
+    448 W 11TH ST                    ACDMY PLZ SHPG CTR               RM 207
+    ERIE PA 16501-1501               3240 RED LION RD                 BANK TOWERS
+    814-871-4491                     PHILADELPHIA PA 19114-1109       207 WYOMING AVE
+                              215-821-1860                     SCRANTON PA 18503-1427
+    HARRISBURG                              570-963-4585
+    LOBBY                            PITTSBURGH - DOWNTOWN
+    STRAWBERRY SQ                    411 7TH AVE - ROOM 420
+    HARRISBURG PA 17128-0101         PITTSBURGH PA 15219-1905
+    717-783-1405                     412-565-7540
+
+    NORRISTOWN                       PITTSBURGH - GREENTREE
+    SECOND FL                        11 PARKWAY CTR STE 175
+    STONY CREEK OFFICE CENTER        875 GREENTREE RD
+    151 W MARSHALL ST                PITTSBURGH PA 15220-3623
+    NORRISTOWN PA 19401-4739         412-929-0614
+    610-270-1780
+
+
+
+
+www.revenue.pa.gov                     PA-1000 Pennsylvania Property Tax or Rent Rebate Program      19
+                          COMMONWEALTH OF PENNSYLVANIA
+                             OFFICE OF THE GOVERNOR
+                              HARRISBURG
+
+      My Fellow Pennsylvanians:
+
+      When I traveled across the Commonwealth last year, I heard firsthand from seniors who told
+      me that we need to do more to help them keep up with rising prices. No matter where I was
+      in our state, I heard from older Pennsylvanians who told me they were struggling under the
+      burden of rising costs – and I promised that my Administration would deliver real relief and put
+      money back in your pockets.
+
+      I’m incredibly proud to share that I recently signed into law a bipartisan expansion of the
+      Property Tax/Rent Rebate program, which serves as a lifeline for hundreds of thousands of
+      Pennsylvania seniors and those with disabilities. After more than 17 years, this bill provides a
+      crucial update to the Property Tax/Rent Rebate program that will finally ensure
+      more Pennsylvanians get the relief they need.
+
+      I made a commitment to Pennsylvanians – and we delivered, with the largest targeted tax cut for
+      our seniors in nearly two decades. We’re putting more money into seniors’ pockets so they can
+      get a little more help to stay in their homes and afford daily necessities like gas and groceries.
+
+      Under the expansion, crucial updates are now in place as the Department of Revenue opens the
+      filing period to submit applications for property taxes and rent paid in 2023. First, the
+      maximum standard rebate has increased from $650 to $1,000. Meanwhile, the income limits for
+      renters and homeowners have been made equal and increased to $45,000. Those income limits
+      will also be tied to the cost of living starting next year, which means the people who receive a
+      rebate won’t have to worry about losing their eligibility through no fault of their own in the
+      years to come.
+
+      Ultimately, my plan results in nearly 175,000 additional Pennsylvanians qualifying for a property
+      tax or rent rebate. At the same time, roughly 86% of the 430,000 claimants who previously
+      qualified for a rebate under the program’s prior guidelines will see their rebates increase.
+
+      I will always work to stand up for our seniors, and I encourage every qualified Pennsylvanian to
+      submit an application for the Property Tax/Rent Rebate program.
+
+      All the best,
+
+      JOSH SHAPIRO
+
+      Governor
+
+
+
+
+20   PA-1000 Pennsylvania Property Tax or Rent Rebate Program                              www.revenue.pa.gov
+

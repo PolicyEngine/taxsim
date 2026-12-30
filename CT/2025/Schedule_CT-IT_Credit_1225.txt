@@ -1,0 +1,185 @@
+Source: https://taxsim.nber.org/historical_state_tax_forms/CT/2025/Schedule%20CT-IT%20Credit_1225.pdf
+SHA-256 of the PDF: 4ff64cd659e7d141ca2c922ae6b35a2ee6520843e3359f8fc74286a68392e213
+
+                              Schedule CT-IT Credit                              2025
+            Department of Revenue Services
+            State of Connecticut
+            (Rev. 12/25)                              Income Tax Credit Summary
+            IT 1225W 01 9999                              Complete this form in blue or black ink only. See instructions before completing. Please note that each form is year specific.
+                              To prevent any delay in processing your return, the correct year’s form must be attached to Form CT‑1040, Form CT‑1040NR/PY,
+                              Form CT‑1040X, or Form CT‑1041 and submitted to the Department of Revenue Services (DRS). Do not use staples.
+
+ Taxpayer’s name (if individual)         Middle initial Last name                              Social Security Number (SSN)
+
+
+ If joint return, spouse’s first name Middle initial Last name                              Spouse’s SSN
+
+
+ Taxpayer’s name (if trust or estate)			                              Federal Employer Identification Number
+
+
+
+Part 1 -                              Column A                Column B              Column C                Column D                Column E             Column F
+                              Tax Credit           Carryforward from       2025 Amount       Amount Applied to 2025       Carryforward          Carryback
+Tax Credits Applied to Income Tax Liability                             Limitation         Previous Income Years       Earned           Income Tax Liability       Amount to 2026          Amount
+ 1. Income tax liability: Enter amount from Form CT‑1040, Line
+    12; Form CT‑1040NR/PY, Line 14; Form CT‑1040X, Line 16;
+    or Form CT‑1041, Line 7.                              .00
+
+ 2. Youth Development Organization Contribution Tax Credit.                              .00                    .00
+
+ 3. ABLE Account Tax Credit.                              .00                    .00
+
+ 4. Birth of a Stillborn Child Tax Credit.                              .00                    .00
+
+ 5. Employer CHET Contributions Tax Credit.                              .00                    .00
+
+ 6. Angel Investor Tax Credit.                              .00                    .00                    .00                 .00
+
+ 7. Real Estate Conveyance Tax Credit.                              .00                    .00                    .00                 .00
+
+ 8. Accredited Theater Production Tax Credit.                              .00                    .00                    .00                 .00
+
+8a. University of Connecticut Incentive Program Tax Credit.                              .00                    .00                 .00
+
+8b. Workforce Housing Opportunity Development Tax Credit.                              .00                    .00                 .00                  .00
+
+ 9. Prior year Connecticut minimum tax.                              .00                    .00                    .00                     .00
+10. Total Allowable Credits: Add the amounts entered in
+    Column D. This amount may not exceed the amount
+    entered in Column A, Line 1. Enter the result here and on
+    Form CT-1040, Line 13; Form CT-1040NR/PY, Line15;
+    Form CT-1040X, Line 17; or Form CT-1041, Line 8.                              .00
+
+Enter in Column D the amount of the available credit from Column B & Column C that you are applying to your tax liability.
+The amount entered in Column D for each credit may not exceed the amount of the credit available.
+If claiming multiple credits, you may choose the order in which you apply the credits but the total of all credits applied cannot exceed the amount from Column A, Line 1.
+
+
+                              Do not use this schedule to report any pass‑through entity tax credit.
+                              If you have pass‑through entity tax credit, use Schedule CT‑PE, Pass‑Through Entity Tax Credit.
+                              Visit us at portal.ct.gov/DRS for more information.
+         Schedule CT-IT Credit
+         Page 2 of 2                              Your Social Security Number
+         (Rev. 12/25)
+         IT 1225W 02 9999
+
+
+Part 2 - Tax Credits Reported by Pass‑Through Entity on Schedule CT K‑1 or by a Trust or Estate on Schedule CT‑1041 K‑1
+              Column A                              Column B                              Column C                           Column D
+           Type of Tax Credit                Name of Pass-Through Entity or Trust                              FEIN                       Amount of Credit
+
+ 1.                                                                                  .00
+
+ 2.                                                                                  .00
+
+ 3.                                                                                  .00
+
+ 4.                                                                                  .00
+
+ 5.                                                                                  .00
+
+ 6.                                                                                  .00
+
+ 7.                                                                                  .00
+
+ 8.   Additional tax credits from attached schedules.                                                    .00
+
+ 9.   Total: Add Lines 1 through 8.                              		                                                    .00
+
+
+Part 3 - Angel Investor Tax Credit
+
+ 1. CII Voucher Number:                               Indicate if you are:       Original Holder           OR   Assignee   
+
+
+
+ 2. CII Voucher Number:		
+                                                     Indicate if you are:       Original Holder           OR   Assignee   
+
+
+
+                              Attach completed Schedule CT‑IT Credit to the back of Form CT‑1040, CT-1040NR/PY, CT‑1040X or CT-1041.
+
+
+
+
+                              Visit us at portal.ct.gov/DRS for more information.
+                              Schedule CT-IT Credit Instructions
+Individuals, Trusts, or Estates                              Part 1 Line Instructions                              Line 8b – Enter the amount of the credit reported on the voucher
+Attach Schedule CT‑IT Credit, Income Tax Credit Summary,           Column A:                              issued by Connecticut Department of Housing, Schedule CT K-1, or
+to Form CT‑1040, Connecticut Resident Income Tax Return,                              Schedule CT-1041 K-1 for cash contributions to an eligible developer
+                              Enter the 2025 income tax liability from Form CT‑1040, Line            for an eligible workforce housing opportunity development project
+Form CT‑1040NR/PY, Connecticut Nonresident or Part‑Year            12; Form CT‑1040NR/PY, Line 14; Form CT‑1040X, Line 16;
+Resident Income Tax Return, Form CT‑1040X, Amended                              located in a federally designated opportunity zone.
+                              or Form CT‑1041, Line 7 in Line 1.
+Connecticut Income Tax Return for Individuals, or Form                              Line 9 – You must complete Form CT‑8801 before completing this
+CT‑1041, Connecticut Income Tax Return for Trusts and              Column B:
+                              line Attach Form CT‑8801 to your return if a paper return is filed.
+Estates, whenever tax credits from the current taxable year        Line 6 – Enter the amount from your 2024 Schedule CT‑IT                Enter the amount from your 2025 Form CT‑8801, Part 2, Line 24.
+are being claimed or carryforward tax credit balances exist        Credit, Line 6, Column E.
+                              Column D:
+from a prior year. Do not use staples. Keep a copy of the          Line 7 - Enter the amount from your 2024 Schedule CT‑IT
+                              Credit, Line 7, Column E.                              Enter in Column D the amount of the available credit from
+document(s) reporting the amount of your available credit
+                              Column B & Column C that you are applying to your tax liability.
+for your records. The amount of the tax credit is limited to       Line 8 - Enter the amount from your 2024 Schedule CT‑IT                The amount entered in Column D for each credit may not
+the taxpayer’s income tax liability.                              Credit, Line 8, Column E.                              exceed the amount of the credit available. If claiming multiple
+Trusts or estates may allocate all or a portion of the credit(s)   Line 9 - Enter the amount from your 2024 Schedule CT‑IT                credits, you may choose the order in which you apply the
+to the beneficiary(ies). If all or a portion of the credit(s)      Credit, Line 9, Column E.                              credits, but the total of all credits applied as reflected in Line 10,
+is allocated to the beneficiary(ies), the trust or estate          Column C:                              Column D cannot exceed the amount from Line 1, Column A.
+must complete Worksheet B - Worksheet for Schedule                 Line 2 – Enter the amount of the credit reported on the                Column E:
+CT‑IT Credit (found in Form CT-1041, Connecticut Income            voucher issued by State of Connecticut Office of Policy and            If utilizing the carryback provision for the Workforce Housing
+Tax for Trusts and Estates Return Instructions). The               Management, Schedule CT K‑1, Schedule CT‑1041 K‑1,                     Opportunity Development Tax Credit, first complete Column F.
+amount of the tax credit allocable to the trust or estate on       or Worksheet B ‑ Worksheet for Schedule CT‑IT Credit for
+Worksheet B - Worksheet for Schedule CT‑IT Credit, Line 6,                              Subtract Column D and Column F from the total of Column
+                              donations made to youth development organizations.                     B and Column C for each applicable line.
+Column D, is the amount earned for purposes of Column C
+of this schedule.                              Line 3 – Enter the amount of contributions made as an                  Column F:
+                              employer into the ABLE account tax credit of employees
+                              Enter in Column F the amount of the Workforce Housing
+                              during the tax year, reported on Schedule CT K‑1, Schedule
+Tax Credits With Limited Carryforward Provisions                   CT‑1041 K‑1, or Worksheet B ‑ Worksheet for Schedule
+                              Opportunity Development Tax Credit being claimed within
+Any Angel Investor, Real Estate Conveyance, Accredited                              the preceding five years. Taxpayers must file a CT-1040X to
+                              CT‑IT Credit. Additional documentation may be requested
+Theater Production, Workforce Housing Opportunity                              claim this credit in preceding years and include this Schedule
+                              to support such contributions.
+Development, or University of Connecticut Incentive                              CT-IT with their return.
+                              Line 4 – Eligible taxpayers may claim a credit of $2,500 against
+Program tax credit balance that remains after applying the                              Part 2 Tax Credit Reported by Pass‑Through
+                              their Connecticut income tax liability. This credit is effective for
+tax credits to the current year income tax liability may be
+carried forward if the period for claiming the tax credit has
+                              taxable years commencing on or after January 1, 2022.                  Entity on Schedule CT K‑1 or by a Trust or
+not expired.                              Line 5 – Enter 25% of employer contributions made to a                 Estate on Schedule CT‑1041 K‑1
+                              qualifying employee’s Connecticut Higher Education Trust               Individual, Trust, or Estate
+Since the carryforward period for each tax credit varies, the      (CHET) account reported on Schedule CT K-1, or Schedule
+taxpayer must decide how to apply the tax credits with a                              An individual, trust, or estate who is a member of a
+                              CT-1041 K-1. Additional documentation may be requested
+carryforward provision based on the remaining carryforward                              pass‑through entity or a beneficiary of a trust or estate must
+                              to support such contributions.
+period. For example, if the accredited theater production tax                              complete Part 2 of this schedule.
+                              Line 6 – Enter the amount earned during 2025. This is the
+credit has only a two‑year carryforward period remaining and       amount on the credit voucher from Connecticut Innovations,             For each credit reported to the individual, trust, or estate
+the angel investor tax credit has a five‑year carryforward         Inc., Schedule CT K‑1, Schedule CT‑1041 K‑1,or Worksheet               on Schedule CT K‑1 or Schedule CT‑1041 K‑1, enter in
+period remaining, the taxpayer may choose to apply the             B ‑ Worksheet for Schedule CT‑IT Credit.                              Column A the type of tax credit reported. Enter in Columns B
+accredited theater production tax credit first.                              and C respectively, the name and Federal Employer
+                              Line 7 – Certain taxpayers who paid the real estate                    Identification Number (FEIN) of the pass‑through entity as
+                              conveyance tax at the rate of 2.25% prescribed in Conn.                it appears on Schedule CT K‑1 or the name and FEIN of
+Credit for Prior Year Connecticut Minimum Tax                      Gen. Stat. § 12‑494(b)(2)(C) may claim a tax credit against
+A credit for a prior year alternative minimum tax may                              the trust or estate as it appears on Schedule CT‑1041 K‑1.
+                              their income tax liability. Enter the amount from Schedule             Enter the amount of each tax credit in Column D. Attach
+be allowed if you do not have a current year alternative           CT-1040 REC, Line 7.
+minimum tax liability. Attach Form CT‑8801, Credit for Prior                              additional schedules as needed.
+Year Connecticut Minimum Tax for Individuals, Trusts, and          Line 8 – Enter the amount earned during 2025. This is the
+Estates, to Form CT‑1040, Form CT‑1040NR/PY, Form                  amount on the final accredited theater production certificate          Part 3 Angel Investor Tax Credit
+CT‑1040X, or Form CT‑1041 if a paper return is filed.              issued from DECD, or reported on Schedule CT K‑1,                      Individual, Trust, or Estate
+                              Schedule CT‑1041 K‑1, or Worksheet B ‑ Worksheet for                   You must complete Part 3 of this schedule if you are taking
+These forms can be downloaded from the DRS website at              Schedule CT‑IT Credit.                              the Angel Investor Tax Credit whether you are the Original
+portal.ct.gov/DRS.                              Line 8a – Enter the amount of the credit reported on the               Holder of the Credit or the Credit was assigned, transferred,
+                              voucher issued by the University of Connecticut, Schedule              or sold to you. Provide the CII Voucher Number and indicate
+                              CT K-1, or Schedule CT-1041 K-1 for payments made under                if you are the Original Holder or the Assignee.
+                              a qualifying agreement.
+Schedule CT-IT Credit Instructions (Rev. 12/25)                              Page 1 of 1
+

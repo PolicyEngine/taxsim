@@ -1,0 +1,168 @@
+Source: https://taxsim.nber.org/historical_state_tax_forms/AL/2022/2023_01_22f40ablk.pdf
+SHA-256 of the PDF: 58dc523b55579f90d1f3cfc6027691cc3613d916ce6f3bd7c1ee3ad8c2a630fb
+
+                              2022 *2200014A*
+                       FORM
+
+                  40A
+                              Alabama Individual Income Tax Return
+                              FULL YEAR RESIDENTS ONLY
+ For the year Jan. 1 - Dec. 31, 2022, or other tax year:         Beginning: •                              Ending: •                              Your social security number
+
+                              •
+Your first name                              Initial     Last name
+                              •        Check if primary is deceased
+•                              •             •                              Primary’s deceased date (mm/dd/yyyy)
+Spouse’s first name                              Initial     Last name                              •
+•                              •             •                              Spouse’s social security number
+Present home address (number and street or P.O. Box number)                              •
+•                              •       Check if spouse is deceased
+City, town, or post office                              State        ZIP code                              Spouse’s deceased date (mm/dd/yyyy)
+•                              •                •                              •
+            Check if address                   Foreign Country
+•  is outside U.S.                               CHECK BOX IF AMENDED RETURN • 
+Filing Status/                   1 •  $1,500 Single                          3 •  $1,500 Married filing separate. Complete Spouse SSN •                               NRA
+Exemptions                       2 •  $3,000 Married filing joint            4 •  $3,000 Head of Family (with qualifying person).
+                              5a Alabama Income Tax Withheld (from Schedule W-2, line 18, column G) . . . . . . . . . . . . . . . . . . . . . . . . . . .                              A — Alabama tax withheld                              B — Income
+Income
+                              5b Wages, salaries, tips, etc. (from Schedule W-2, line 18, column I plus J). . . . . . . . . . . . . . . . . . . . . . . . . . . 5a •                              00      5b •                       00
+and
+                              6 Interest and dividend income. If over $1,500.00, use Form 40 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .                         6   •                      00
+Adjustments
+                              7 Total income. Add lines 5b and 6 (column B) . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .              7   •                      00
+Deductions                       8 Standard Deduction (enter amount from table on page 9 of instructions) . . . . . . . . . . . . . . . . . . . . . . . . . . . 8 •                              00
+If claiming a deduc-            9 Federal tax deduction (see instructions) . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+tion on line 9, you
+must attach page
+                              DO NOT ENTER THE FEDERAL TAX WITHHELD FROM YOUR FORM W-2(S)                              9 •                              00
+1,2 and Schedule 1
+of your Federal
+                              10 Personal exemption (from line 1, 2, 3, or 4) . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 10 •                              00
+Return, if applica-
+ble.
+                              11 Dependent exemptions (from page 2, Part II, line 2). . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 11 •                              00
+                              12 Total deductions. Add lines 8, 9, 10, and 11 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .             12 •                       00
+                              13 Taxable income. Subtract line 12 from line 7. Enter the result. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .                        13 •                       00
+                              14 Find the tax for the amount on line 13. Use the tax table in the Instruction Booklet. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .                              14 •                       00
+                              15 Consumer Use Tax (see instructions). If you certify that no use tax is due, check box •  . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .                              15 •                       00
+                              16 You may make a voluntary contribution to: a Alabama Democratic Party . . . . . . . .  $1  $2  none . . . . . . . . . . . . . . . . . . . .                              16a •                      00
+Tax and
+                              b Alabama Republican Party . . . . . . . . .  $1  $2  none . . . . . . . . . . . . . . . . . . . .                              16b •                      00
+Payments
+                              17 Total tax liability and voluntary contribution. Add lines 14, 15, 16a, and 16b . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .                              17 •                       00
+Staple Form(s) W-2,
+W-2G, and/or 1099               18 Alabama income tax withheld (from column A, line 5a) . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .                         18 •                       00
+here. Attach Schedule           19 Automatic Extension Payment. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .   19 •                       00
+W-2 to return.
+                              20 Amended Returns Only — Previous payments (see instructions). . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .                              20 •                       00
+                              21 Total payments. Add lines 18, 19, and 20 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .           21 •                       00
+                              22 Amended Returns Only – Previous refund (see instructions) . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .                          22 •                       00
+                              23 Adjusted Total Payments. Subtract line 22 from line 21 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .                       23 •                       00
+AMOUNT                          24 If line 17 is larger than line 23, subtract line 23 from line 17, and enter AMOUNT YOU OWE.
+YOU OWE                            Place payment, along with Form 40V, loose in the mailing envelope. (FORM 40V MUST ACCOMPANY PAYMENT.)                              24 •                              00
+OVERPAID                        25 If line 23 is larger than line 17, subtract line 17 from line 23, and enter AMOUNT OVERPAID. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 25                              •                      00
+Donations                       26 Total Donation Check-offs from page 2, Part IV, line 2. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 26                   •                      00
+                              27 REFUNDED TO YOU. Subtract line 26 from line 25.
+REFUND
+                              (You MUST SIGN this return before your refund can be processed.) . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 27 •                              00
+                              •  I authorize a representative of the Department of Revenue to discuss my return and attachments with my preparer.
+Sign Here                        Under penalties of perjury, I declare that I have examined this return and accompanying schedules and statements, and to the best of my knowledge and belief, they are
+In Black Ink                     true, correct, and complete. Declaration of preparer (other than taxpayer) is based on all information of which preparer has any knowledge.
+                              Your signature                              Date                            Daytime telephone number                        Your occupation
+Keep a copy
+of this return                                             (       )
+for your records.              Spouse’s signature (if joint return, BOTH must sign)                              Date                            Daytime telephone number                       Spouse’s occupation
+                                                           (      )
+                              Date                              Preparer’s SSN or PTIN
+                              signature
+                              Preparer’s
+Paid                              Check if
+                              self-employed              •                              
+Preparer’s
+                              ifandself-employed)
+                              Firm’s name (or yours                              Daytime telephone no. (                          )                              E.I. No.
+Use Only
+                              address                              ZIP Code
+
+
+
+                              ADOR
+                              *2200024A*
+           Form 40A (2022)                              Page 2
+  PART I            1 Were you (and your spouse, if married filing jointly) a resident of Alabama for the entire year 2022?. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .                               Yes                No
+                      If you checked no, DO NOT COMPLETE THIS FORM. See “Which Form To File” on page 5 of instructions.
+                    2 Did you file an Alabama income tax return for the year 2021? . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .  Yes                               No
+                      If you checked no, state the reason for not filing.
+                    3 Give name and address of your present employer:
+                      Yourself
+General
+                      Your Spouse
+Information
+                    4 Your occupation                              Spouse’s occupation
+All Taxpayers       5 Enter the Federal Adjusted Gross Income •$                              and Federal Taxable Income •$                              as reported on your
+Must Complete         2022 Federal Individual Income Tax Return.
+This Section        6 Do you have income which is reported on your Federal return, but not reported on your Alabama return?. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . •  Yes •  No
+                      If yes, enter source(s) and amount(s) below (other than state income tax refund):
+                      Source •                              Amount •$
+                      Source •                              Amount •$
+                      Source •                              Amount •$
+  PART II                              (4) Did you provide
+                    1a Dependents:
+                       (1) First name                              Last name
+                              (2) Dependent’s social security
+                              number.
+                              (3) Dependent’s           more than one-half
+                              relationship to you.       dependent's support?
+
+                              •
+                              •
+                              •
+Dependents
+                              •
+Do not include       b Total number of dependents claimed above . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . •
+yourself or         2 Amount allowed. Multiply the total number of dependents claimed on line 1b by the amount from the dependent chart below.
+your spouse              Use the following chart to determine the per-dependent exemption amount:
+                         Amount on Line 7, Page 1             Dependent Exemption
+(See page 10)
+                              0 – 50,000                         1,000
+                              50,001 – 100,000                             500
+                              Over 100,000                              300
+                         Enter amount here and on page 1, line 11 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .     2      •                              00
+ PART III
+Federal
+Tax Liability       1 Enter the Federal Income Tax Liability from worksheet (see instructions) here and on line 9, page 1 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .                              1      •                              00
+Deduction
+ PART IV
+                    1 You may donate all or part of your overpayment. (Enter the amount in the appropriate boxes.)
+                      a Senior Services Trust Fund . . . . . . . . . . . . . . . . . . . 1a •                              00           j Alabama Firefighters Annuity and Benefit Fund . . . . .                              1j •                              00
+                      b Alabama Arts Development Fund. . . . . . . . . . . . . . 1b •                              00           k Alabama Breast & Cervical Cancer Program . . . . . . .                              1k •                              00
+                      c Alabama Nongame Wildlife Fund . . . . . . . . . . . . . . 1c •                              00           l Victims of Violence Assistance . . . . . . . . . . . . . . . . .                       1l •                              00
+                      d Child Abuse Trust Fund . . . . . . . . . . . . . . . . . . . . . . 1d •                              00           m Alabama Military Support Foundation . . . . . . . . . . . . .                        1m •                              00
+Donation              e Alabama Veterans Program . . . . . . . . . . . . . . . . . . 1e •                              00           n Alabama Veterinary Medical Foundation
+Check-offs            f Alabama State Historic Preservation Fund . . . . . . 1f •                              00             Spay-Neuter Program . . . . . . . . . . . . . . . . . . . . . . . . . . .            1n •                              00
+                      g Alabama State Veterans Cemetery at                              o Cancer Research Institute . . . . . . . . . . . . . . . . . . . . . . .              1o •                              00
+                        Spanish Fort Foundation, Incorporated . . . . . . . . . 1g •                              00           p Alabama Association of Rescue Squads. . . . . . . . . . .                            1p •                              00
+                      h Foster Care Trust Fund . . . . . . . . . . . . . . . . . . . . . . . . . 1h •                              00           q USS Battleship Commission . . . . . . . . . . . . . . . . . . . . .                  1q •                              00
+                      i Mental Health. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 1i •                              00           r Children First Trust Fund . . . . . . . . . . . . . . . . . . . . . . . .            1r •                              00
+
+                    2 Total Donations. Add lines 1a, b, c, d, e, f, g, h, i, j, k, l, m, n, o, p, q, and r. Enter here and on page 1, line 26 . . . . . . . . . . . . . . . . . . . . . . . . . .                              2•                              00
+
+                     DOB                              Iss date                              Exp date
+Drivers              (mm/dd/yyyy)•                              Your state   •                DL# •                              (mm/dd/yyyy) •                              (mm/dd/yyyy) •
+                     DOB                              Iss date                              Exp date
+License Info         (mm/dd/yyyy)•                              Spouse state •                DL# •                              (mm/dd/yyyy) •                              (mm/dd/yyyy) •
+
+
+
+                         If you are receiving a refund, Form 40A, line 27, mail your return to: Alabama Department of Revenue, P.O. Box 154, Montgomery, AL 36135-0001
+WHERE TO
+  FILE
+                  If you are making a payment, Form 40A, line 24, mail your return to: Alabama Department of Revenue, P.O. Box 2401, Montgomery, AL 36140-0001
+                         If you are not receiving a refund or making a payment, mail your return to: Alabama Department of Revenue, P.O. Box 327469, Montgomery, AL 36132-7469
+FORM 40A
+                         Mail only your 2022 Form 40A to one of the above addresses. Prior year returns, amended returns, and all other correspondence should be mailed to
+                         Alabama Department of Revenue, P.O. Box 327464, Montgomery, AL 36132-7464.
+
+
+                              ADOR
+

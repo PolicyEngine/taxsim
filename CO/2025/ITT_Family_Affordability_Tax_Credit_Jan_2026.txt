@@ -1,0 +1,174 @@
+Source: https://taxsim.nber.org/historical_state_tax_forms/CO/2025/ITT_Family_Affordability_Tax_Credit_Jan_2026.pdf
+SHA-256 of the PDF: 526016253258f17d0be932a693841cf1949fb7174cdf44d18bfd963678f262fb
+
+Income Tax Topics: Family Affordability
+   Tax Credit
+Qualifying resident individuals can claim a refundable              Eligible children
+family affordability tax credit for tax years 2024 and
+2025. Income restrictions apply in determining eligibility          In general, the credit is allowed for eligible children
+for the credit. The credit is allowed only for eligible             that satisfy certain requirements. The child must be
+children under the age of 17. Eligible children age 5 and           under age 17 at the end of the tax year. Additionally,
+younger may also qualify for the Colorado child tax credit.         the child generally must meet the requirements for the
+For additional information, please see Department                   federal child tax credit, such as the relationship test
+publication Income Tax Topics: Child Tax Credit.                    and the residency test described in IRS Publication 501.
+                              However, a child does not need a social security
+This publication is designed to provide general
+                              number to qualify for the Colorado child tax credit.
+guidance regarding the family affordability tax credit
+and to supplement guidance provided in the
+Colorado Individual Income Tax Guide. Nothing in this               Relationship test
+publication modifies or is intended to modify the
+requirements of Colorado’s statutes and regulations.                The taxpayer must have a qualifying relationship with
+Taxpayers are encouraged to consult their tax advisors              the child to claim the credit. The qualifying child may
+for guidance regarding specific situations.                         be any of the following:
+
+                              ➢ the taxpayer’s child, son, daughter, stepchild, or
+                              foster child, or a descendant (such as a
+Residency requirements
+                              grandchild) of any of them; or
+
+The family affordability tax credit is allowed only to
+                              ➢ the taxpayer’s sibling, brother, sister, half-sibling,
+Colorado residents. An individual may qualify for a credit
+                              half-brother, half-sister, stepsibling, stepbrother,
+if they are either a full-year resident or part-year resident
+                              or stepsister, or a descendant (such as a niece or
+of Colorado for the tax year. Individuals who are not                  nephew) of any of them.
+Colorado residents are not eligible for the credit. Part 1
+of the Colorado Individual Income Tax Guide provides                For additional information, please see the section on
+additional information about Colorado residency.                    the Relationship Test in IRS Publication 501.
+
+
+Income limits                              Residency test
+
+                              The child must live with the taxpayer claiming the
+An individual may claim credit only if their federal
+                              credit for more than half of the tax year. There are
+adjusted gross income (AGI) does not exceed the
+                              certain exceptions to this requirement for temporary
+applicable limitations, shown below, based on filing
+                              absences, children who were born or died during the
+status. Any taxpayer whose federal filing status is single,
+                              year, adopted or foster children, kidnapped children,
+head of household, or married filing separately is
+                              and children of divorced or separated parents. For
+considered a single filer for the purpose of the credit.
+                              additional information, please see the section on the
+                              Residency Test in IRS Publication 501.
+                       AGI Limits
+
+                              Other requirements
+         Tax Year     Single filers    Joint filers
+
+           2024          $85,000         $95,000                    Certain other requirements apply. For example, special
+                              rules apply if a child is an eligible child of more than
+           2025          $85,000         $96,000                    one person. Please see IRS Publication 501 for
+                              additional information.
+                              1
+                              Revised January 2026
+Income Tax Topics: Family Affordability Tax Credit
+
+
+Credit amounts                              Credit Amounts for Joint Filers for Tax Year 2025
+
+
+The credit is a fixed amount for each eligible child                              Credit          Credit
+                              amount for      amount for
+based on the taxpayer’s filing status and adjusted gross           Adjusted gross
+                              each eligible   each eligible
+income. Any taxpayer whose federal filing status is                   income
+                              child under     child age 6
+single, head of household, or married filing separately                              age 6           to 16
+is considered a single filer for the purpose of the
+credit.                              $25,000 or less        $3,273           $2,455
+
+                              $25,001 to $30,000       $3,048           $2,286
+ Credit Amounts for Single Filers for Tax Year 2025
+                              $30,001 to $35,000       $2,823           $2,117
+                           Credit           Credit
+                         amount for       amount for             $35,001 to $40,000       $2,598           $1,949
+    Adjusted gross
+                        each eligible    each eligible
+       income
+                         child under      child age 6            $40,001 to $45,000       $2,373           $1,780
+                            age 6            to 16
+                              $45,001 to $50,000       $2,148           $1,611
+    $15,000 or less         $3,273          $2,455
+                              $50,001 to $55,000       $1,923           $1,442
+  $15,001 to $20,000        $3,048          $2,286
+                              $55,001 to $60,000       $1,698           $1,274
+  $20,001 to $25,000        $2,823          $2,117
+                              $60,001 to $65,000       $1,473           $1,105
+  $25,001 to $30,000        $2,598          $1,949
+                              $65,001 to $70,000       $1,248            $936
+  $30,001 to $35,000        $2,373          $1,780
+                              $70,001 to $75,000       $1,023            $767
+  $35,001 to $40,000        $2,148          $1,611
+                              $75,001 to $80,000        $798             $598
+  $40,001 to $45,000        $1,923          $1,442
+                              $80,001 to $85,000        $573             $430
+  $45,001 to $50,000        $1,698          $1,274
+                              $85,001 to $90,000        $348             $261
+  $50,001 to $55,000        $1,473          $1,105
+                              $90,001 to $95,000        $123              $92
+  $55,001 to $60,000        $1,248           $936
+                              $95,001 or more           $0               $0
+  $60,001 to $65,000        $1,023           $767
+
+  $65,001 to $70,000         $798            $598              For income brackets and credit amounts for tax year
+                              2024, please see the 2024 form DR 0104CN and its
+  $70,001 to $75,000         $573            $430              instructions.
+
+  $75,001 to $80,000         $348            $261
+                              Part-year residents
+  $80,001 to $85,000         $123             $92
+                              The credit for part-year residents is apportioned using
+   $85,001 or more            $0              $0
+                              the percentage on line 34 of their Colorado Form 104PN
+                              or 100%, whichever is less.
+
+
+
+                              2
+                              Revised January 2026
+Income Tax Topics: Family Affordability Tax Credit
+
+
+Claiming the credit                              Forms and guidance
+
+Taxpayers must file each of the following forms to                ⮚ Tax.Colorado.gov
+claim the credit:
+                              ⮚ Colorado Individual Income Tax Guide
+ 1) Colorado Individual Income Tax Return (DR 0104);
+                              ⮚ Income Tax Topics: Child and Dependent Care
+ 2) Individual Credit Schedule (Form 104CR); and                    Expenses Credit
+
+ 3) Child Tax Credit (DR 0104CN).                              ⮚ Income Tax Topics: Low-Income Child Care Credit
+
+If the amount of the credit exceeds the taxpayer’s                ⮚ Income Tax Topics: Child Tax Credit
+Colorado income tax liability, the excess credit will be
+refunded to the taxpayer.                              ⮚ IRS Publication 501
+
+                              ⮚ Colorado Individual Income Tax Return (DR 0104)
+Additional resources
+                              ⮚ Individual Credit Schedule (Form 104CR)
+The following is a list of statutes, forms, and guidance
+                              ⮚ Child Tax Credit (DR 0104CN)
+pertaining to the family affordability tax credit. This
+list is not, and is not intended to be, an exhaustive list
+of authorities that govern the tax treatment of every
+situation. Individuals and businesses with specific
+questions should consult their tax advisors.
+
+
+Statutes
+
+ ⮚ § 39-22-130, C.R.S. Family affordability tax
+   credit.
+
+
+
+
+                              3
+                              Revised January 2026
+

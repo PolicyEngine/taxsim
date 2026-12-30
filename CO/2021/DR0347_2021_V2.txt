@@ -1,0 +1,195 @@
+Source: https://taxsim.nber.org/historical_state_tax_forms/CO/2021/DR0347_2021_V2.pdf
+SHA-256 of the PDF: e90e722990a759a70280e0975ea707fbe6f23df336109ed0f011b9a6735a624e
+
+                              DR 0347 (01/18/22)
+
+*DO=NOT=SEND*
+                              COLORADO DEPARTMENT OF REVENUE
+                              Denver CO 80261-0005
+                              Tax.Colorado.gov
+
+
+
+
+                              Child Care Expenses Tax Credit
+                              Instructions
+Use this form to determine if you can claim the Colorado Child       Part II – Qualifying Child Information
+Care Expenses tax credit. You may be able to claim the credit        For lines 2a – 2d, list each qualifying child, their year of
+if you pay someone to care for your dependent who is under           birth and their Social Security number. You must also list
+age 13. For information about any federal form or publication        the amount of child care expenses for each specific child.
+listed below, please visit IRS.gov                              Complete lines 2e through 4 as instructed on the form. If the
+Eligibility                              amount on line 4 is greater than $60,000 do not continue
+To be able to claim the Colorado credit for child care               because you do not qualify for this credit.
+expenses, you must file federal form 1040, 1040SR,                   If line 4 is $60,000 or less, enter the amount from line 9a of
+1040SP, or 1040NR and you (and/or your spouse) must                  the IRS form 2441, Child and Dependent Care Expenses,
+have been a part or full-year resident of Colorado. Colorado         on line 5 of this form DR 0347.
+non-resident filers may not claim this credit. If you did not        For line 6 enter your tax from your federal income tax
+file a federal income tax return, you may still be eligible          return. See IRS form 1040, 1040SR, 1040SP, or 1040NR
+for the Low Income Child Care Expenses credit. To claim              line 18. If you claimed a Federal Child Care Tax Credit,
+the low income credit, you must complete and submit with             continue to Part III. Otherwise, if you could not not claim
+your Colorado return, federal return and form 2441. You              a Federal Child Care Tax Credit and your adjusted gross
+must also meet all of the following tests:                           income is $25,000 or less, skip to Part IV.
+   1. The care must be for one or more qualifying                    If you have more than four qualifying children, we strongly
+       persons who are identified on federal form 2441.              suggest you file your return electronically.
+   2. You (and your spouse if filing jointly) must have
+       earned income during the year.                              Part III – Child Care Expenses Credit
+   3. You must pay child care expenses so you (and your              For line 8 enter the amount from line 10 of IRS form 2441 or,
+       spouse if filing jointly) can work or look for work.          if you were required to complete line 11 of IRS form 2441,
+       Qualifying expenses are defined under Section 21              the amount from line 11 of IRS form 2441.
+       of the Internal Revenue Code.                              For line 9 multiply line 8 by the decimal on line 7.
+   4. You must make payments for child care expenses
+                              Full–year residents should enter amount from this form on
+       to someone you (and your spouse) cannot claim as
+                              line 9 to form DR 0104CR line 1. If you completed Part III
+       a dependent. If you make payments to your child,
+                              and you were a part-year resident, continue to Part V.
+       he or she cannot be your dependent and must be
+       age 19 or older by the end of the year. You cannot            Part IV – Low-Income Child Care Expenses
+       make payments to:                              If you were unable to claim the Federal Child Care Tax
+       a. Your spouse, or                              Credit and the amount of line 4 is $25,000 or less, use Table
+       b. The parent of your qualifying person if your               A to calculate the credit. Otherwise, go back to Part III to
+           qualifying person is your child and under the             calculate your credit.
+           age of 13.                              For line 11 multiply line 3 by the decimal on line 10.
+   5. You cannot claim this credit if your federal filing            For line 12 enter the smaller amount of line 11 or the
+       status is Married Filing Separate.                            appropriate amount from Table A.
+   6. You must identify the care provider on this form.
+                              Full–year residents should enter amount from this form on
+It is recommended that you fully review IRS Publication 503
+                              line 12 to form DR 0104CR line 1. If you completed Part III
+for eligibility tests and the definition of qualifying income and
+                              and you were a part-year resident, continue to Part V.
+children. All of the information in this form is required and your
+credit may be denied if it is incomplete.                            Part V – Part Year Resident Limitation
+                              Complete this part only if you were a part-year resident of
+Part I – Person or Organization Who Provided the Care
+                              Colorado in 2021. Enter the percentage from the DR 0104PN
+Use this section to list the name, address and Social Security       line 34 on line 13 of this DR 0347.
+or Federal Employer ID number of the child care provider(s)
+you used. If you are unable to provide the Social Security           For line 14 multiple the amount from line 9 or line 12 by the
+or Federal Employer ID number of the child care provider,            percentage from line 13. Enter this amount on line 1 of the
+you must show that you attempted to obtain the required              DR 0104CR.
+information by including such proof with this form.
+List the total amount paid for the full year of child care, paid
+to each provider. If you have more than two care providers or
+if the provider is non-profit, we strongly suggest you file your
+return electronically.
+*210347==19999*
+
+DR 0347 (01/18/22)
+COLORADO DEPARTMENT OF REVENUE
+Denver CO 80261-0005
+Tax.Colorado.gov
+Page 1 of 2
+
+
+
+
+                              2021 Child Care Expenses Tax Credit
+ For Tax Year
+
+
+
+You MUST submit this form with your complete Colorado Individual Income Tax Return, including forms DR 0104
+and DR 0104CR.
+You must also submit a copy of your federal income tax return and IRS form 2441 with your Colorado return.
+Thoroughly read the instructions to be certain you are eligible for this credit. Be sure to complete all required information.
+Failure to do so may result in a denied credit or delayed refund.
+Taxpayer Name                              SSN or ITIN
+
+
+
+Part I – Persons or Organizations Who Provided the Care – You must complete this part
+          If you have more than two care providers or if the provider is non-profit, see the instructions.
+ 1(a). Care Provider’s First Name or Business Name Last Name                              Middle Initial  (b) SSN, ITIN or FEIN
+
+
+ (c) Address                              City                            State    ZIP                        (d) Amount Paid
+
+                              $
+ (e) Care Provider’s First Name or Business Name   Last Name                              Middle Initial             (f) SSN, ITIN or FEIN
+
+
+ (g) Address                              City                            State    ZIP                        (h) Amount Paid
+
+                              $
+Part II – Qualifying Child Information – You must complete this part
+           If you have more than four qualifying children, see the instructions.
+ 2(a). Child’s First Name                      Last Name                              Middle Initial       Year of Birth
+
+
+
+ SSN or ITIN
+
+                            Qualified expenses you incurred and paid in 2021 for the person listed in 2(a)              $
+ 2(b). Child’s First Name                          Last Name                              Middle Initial       Year of Birth
+
+
+
+ SSN or ITIN
+
+                            Qualified expenses you incurred and paid in 2021 for the person listed in 2(b)              $
+                              DR 0347 (01/18/22)
+
+*210347==29999*
+                              COLORADO DEPARTMENT OF REVENUE
+                              Denver CO 80261-0005
+                              Page 2 of 2
+
+Taxpayer Name                              Account Number
+
+
+
+ 2(c). Child’s First Name                              Last Name                              Middle Initial       Year of Birth
+
+
+
+ SSN or ITIN
+
+                            Qualified expenses you incurred and paid in 2021 for the person listed in 2(c)                $
+ 2(d). Child’s First Name                              Last Name                              Middle Initial       Year of Birth
+
+
+
+ SSN or ITIN
+
+                            Qualified expenses you incurred and paid in 2021 for the person listed in 2(d)                $
+
+ 2(e). Enter the sum of all qualified child care expenses                              $
+
+ 2(f).Enter your earned income                              $
+
+ 2(g). If filing a joint return, enter the earned income of the other person                         $
+
+3. Enter the smallest of line 2(e), 2(f) [or 2(g) only if filing a joint return]        3 $
+4. Enter your adjusted gross income from your federal income tax return.
+   See IRS form 1040, 1040-SR, 1040-SP, or 1040-NR line 11                              4 $
+              If the amount of line 4 is greater than $60,000 STOP – you do not qualify for this credit.
+5. Enter the amount from line 9a of IRS form 2441, child
+   and dependent care expenses                              5 $
+6. Enter your tax from your federal income tax return.
+   See IRS form 1040, 1040-SR, 1040-SP, or 1040-NR line 18                              6 $
+                              Complete Part III if you claimed a Federal Child Care Tax Credit
+Part III – Child Care Expenses Credit
+
+7. DO NOT complete this form if Line 4 is greater than $60,000.                              7                              0.50
+8. Enter the amount from line 10 of IRS Form 2441 or, if you were required to
+   complete line 11 of IRS Form 2441, the amount from line 11 of IRS Form 2441                   8
+
+9. Multiply line 8 by the decimal on line 7                              9
+
+Part IV – Low-Income Child Care Expenses Credit
+10. Low-income calculation only. DO NOT complete this Part IV if line 4 is
+    greater than $25,000                              10                              0 .25
+
+11. Multiply line 3 by the decimal on line 10                              11
+                              Table A
+        One qualifying child............................... $500             Two or more qualifying children	�����������$1,000
+
+12. Enter the smaller of line 11 or the appropriate amount from Table A                12
+Full-year residents should enter the appropriate amount from line 12 on Form 104CR line 1. Part-year residents skip to Part V
+Part V – Part-Year Resident Limitation
+13. Part-year residents ONLY – enter the percentage from the DR 0104PN line 34.
+    If percentage exceeds 100% from the DR 0104PN, line 34, enter 100%                         13                              %
+        14. Multiply the amount from line 9 or line 12 by the percentage from line 13.
+            Enter the result on line 1 of the DR 0104CR                              14 $
+

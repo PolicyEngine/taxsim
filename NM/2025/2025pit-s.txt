@@ -1,0 +1,62 @@
+Source: https://taxsim.nber.org/historical_state_tax_forms/NM/2025/2025pit-s.pdf
+SHA-256 of the PDF: 2b8b9a97f7aaacbe9dc9b14fb42f9982d32cd5e8e9143ddd5a750ab403abace6
+
+2025 PIT-S
+NEW MEXICO SUPPLEMENTAL SCHEDULE FOR DEPENDENTS
+AND OTHER DEPENDENTS IN EXCESS OF FIVE
+                              *250260200* YOUR SOCIAL SECURITY NUMBER
+Print your name (first, middle, last)
+
+
+
+
+Use Schedule PIT-S ONLY if you have more than five federal qualifying dependents and other dependents. Enter on
+2025 Form PIT-1, line 8, the name, social security number (SSN), and date of birth of your first five qualifying dependents
+and other dependents. For the remaining qualifying dependents and other dependents, enter the name, SSN, and date of
+birth on 2025 Schedule PIT-S. Attach this Schedule PIT-S to your 2025 Form PIT-1. Enter only the qualifying dependents
+and other dependents who are allowed on your federal return. Do not include yourself or, if filing a joint return,
+your spouse. New Mexico uses the same definitions and qualifications as the Internal Revenue Service (IRS) to determine
+if someone is a qualified dependent or other dependent. To make this determination, see the instructions for federal Form
+1040 or 1040SR or visit the IRS website at www.irs.gov.
+
+                        Line 8. DEPENDENTS AND OTHER DEPENDENTS (continued from Form 2025 PIT-1)
+                           Enter each dependent's and other dependent's name as listed on your federal form.
+                              Column 1                              Column 2             Column 3
+                              Dependent's/Other       Date of birth
+                    First name                     Last name                     Dependent's         (MM/DD/CCYY)
+                              social security number
+
+
+            6.
+
+            7.
+
+            8.
+
+            9.
+
+            10.
+
+            11.
+
+            12.
+
+            13.
+
+            14.
+
+            15.
+
+            16.
+
+            17.
+
+            18.
+
+            19.
+
+            20.
+
+                              If you need additional space, attach multiple Schedules PIT-S.
+You must attach Schedule PIT-S to Form PIT-1 or the Department will deny your additional exemptions.
+

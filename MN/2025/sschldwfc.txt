@@ -1,0 +1,85 @@
+Source: https://taxsim.nber.org/historical_state_tax_forms/MN/2025/sschldwfc.pdf
+SHA-256 of the PDF: e11abc4f9d893a06d1641afcc5c14233bd767671a1251e6ec6839cf71c97de97
+
+                              Minnesota’s Child Credit
+                              and Working Family Credit
+                              February 2025
+
+Minnesota offers two refundable income tax credits targeted toward lower-income individuals: the child
+credit and the working family credit. The two credits are intertwined—taxpayers add together the two
+credits, and the combined amount is phased down based on income.
+
+
+Based on returns filed through early January 2025, the combined cost of the child and working family
+credits was about $724.8 million in tax year 2023. Of this amount, about 77 percent of credits before the
+phaseout were young child credits, 20 percent were working family credits, and 3 percent were credits
+for older children. About 236,600 returns with an older or younger child claimed about $641.7 million in
+credits, for an average credit of about $2,712. About 285,600 childless returns claimed about $83.1
+million in working family credits, for an average credit of $291.
+Eligibility
+Minnesota’s credits are subject to the same eligibility requirements as the federal earned income tax
+credit (EITC), with two exceptions: first, taxpayers do not need a Social Security number to claim the
+credit; and second, childless taxpayers ages 19 to 24 are also eligible for the state working family credit.
+Taxpayers are ineligible if they: (1) have significant investment income ($11,600 in tax year 2024); (2)
+were married and filed a separate return; or (3) were claimed as a dependent on another return. Unless
+taxpayers have five or more children, those with incomes above $100,000 earn too much to qualify.
+Child credit
+In tax year 2024, taxpayers are eligible for a child credit of $1,750 per qualifying child ages 0 to 17. There
+is no limit on the number of qualifying children for which a taxpayer may claim a credit in a tax year.
+There is a smaller credit for “qualifying older children” ages 18 to 23. In tax year 2025, the credit is
+$1,000 if a taxpayer has one older child, $2,279 for two older children, and $2,710 for three or more
+older children. The credit amounts are indexed for inflation: the $1,750 per young child amount
+increases beginning in tax year 2026, and the amounts for older children began to increase in tax year
+2024.
+Qualifying children: Minnesota uses the definition of “qualifying child” used by the federal EITC, except a
+qualifying child does not need a Social Security number to qualify. A child is eligible if the child: (1) is
+related to the taxpayer as a child, descendent of a child, sibling, stepsibling, or a descendant of a sibling
+or stepsibling; (2) has the same principal place of abode as the taxpayer; and (3) is 0 to 18 years old, a
+student aged 19 to 23, or is permanently and totally disabled; and (4) does not file a joint tax return.
+Advance payments of the child credit will begin in 2025
+Beginning in 2025, taxpayers may elect to receive advance payments of the credit in July, September,
+and November. To opt in, taxpayers must elect to receive advance payments when they file their income
+tax return. The total amount of advance payments will equal half the credit the taxpayer received the
+previous year. These payments will offset the amount of credit taxpayers receive when they file a
+return. Taxpayers whose advance payments exceed the amount they were eligible for will not need to
+repay the advances, as long as they are eligible for any amount of child and working family credit.
+Working family credit
+Lower-income taxpayers are annually eligible for a working family credit equal to 4 percent of the first
+$9,480 of their earned income, resulting in a maximum credit of $379 in tax year 2025. Earned income is
+defined federally as wages plus self-employment income.
+
+
+                              By Sean Williams, sean.williams@house.mn.gov
+                              Minnesota’s Child Credit and Working Family Credit
+
+
+Phaseout
+The combined amount of the taxpayer’s child credit and working family credit is phased out based on
+the taxpayer’s income. In tax year 2025, for married joint filers the phaseout begins at $37,910 of
+adjusted gross income or earned income ($31,950 for unmarried filers). The taxpayer’s credit amounts
+are reduced by 12 percent of income above the starting point for the phaseout, except that for
+taxpayers with a qualifying older child and no younger children, the phaseout rate is 9 percent.
+
+Maximum Credit Amounts and Incomes at Which Credit is Fully Phased Out, TY 2025
+
+   Taxpayer’s Number of Children             Maximum Credit          Income Level where Credit is Fully Phased
+                              Out
+                              Married Joint              Unmarried
+No Children                              $379                     $41,070                   $35,110
+1 Young Child                              $2,129                    $55,653                   $49,693
+1 Young Child and 1 Older Child                    $3,129                    $63,987                   $58,027
+2 Young Children                              $3,879                    $70,237                   $64,277
+2 Young Children and 1 Older Child                 $4,879                    $78,570                   $72,610
+3 Young Children                              $5,629                    $84,820                   $78,860
+
+
+ Minnesota Child and Working Family Credit Phaseout, Married Joint Filers, TY 2025
+
+
+
+
+                              Minnesota House Research Department provides nonpartisan legislative, legal, and
+                              information services to the Minnesota House of Representatives. This document
+                              can be made available in alternative formats.
+          www.house.mn.gov/hrd | 651-296-6753 | Third Floor, Centennial Office Building | St. Paul, MN 55155
+

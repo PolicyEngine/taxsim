@@ -1,0 +1,355 @@
+Source: https://taxsim.nber.org/historical_state_tax_forms/CO/2022/DR_0104CN_2022.pdf
+SHA-256 of the PDF: 2eb13a8566e83e28fbda127c0e9c873b44c7032b9410d381ce569d584ce61f5d
+
+                              DR 0104CN (11/09/22)
+
+*DO=NOT=SEND*
+                              COLORADO DEPARTMENT OF REVENUE
+                              Tax.Colorado.gov
+
+
+
+
+                              2022 Colorado Child Tax Credit
+          You must include a copy of this completed form with your tax return.
+
+                              Instructions
+Complete this form to calculate the 2022 Colorado child            AND     Does not file a joint federal tax return for 2022 (or
+tax credit. If you claim a Colorado child tax credit on line               files it only to claim a refund of withheld income tax
+1 of form DR 0104CR, you must complete this form and                       or estimated tax paid);
+submit a copy with your 2022 Colorado individual income            AND     Was a U.S. citizen, U.S. national, or U.S.
+tax return.                              resident alien (see IRS Publication 519 for more
+You may be allowed to claim a Colorado child tax credit                    information) (see also instructions for Schedule
+if you claimed a federal child tax credit or additional child              8812 regarding adopted children);
+tax credit on federal tax form 1040, 1040 NR, 1040 SR, or          AND     Had a social security number (SSN) that was not
+1040 SP (lines 19 or 28). You may also be allowed to claim                 valid for employment or an individual taxpayer
+a Colorado child tax credit for a child that did not have a                identification number (ITIN) before the due date of
+social security number valid for employment issued before                  your 2022 return (including extensions).
+the due date of your federal return.
+                              Special rules apply if a child is the eligible child of more
+The 2022 Colorado child tax credit is limited to qualifying        than one person. If this applies to you, refer to the
+children who are under the age of 6 at the end of 2022.            instructions for IRS form 1040 regarding Who Qualifies as
+The credit is not allowed if your federal adjusted gross           your Dependent (qualifying child of more than one person)
+income (1040, 1040 NR, 1040 SR, or 1040 SP line 11)                and IRS Publication 501.
+is greater than $75,000 ($85,000 for joint filers). If your
+federal adjusted gross income is greater than this amount,         If you do not have any children who meet these
+or if you do not have qualifying children under age 6, do          qualifications, do not complete this form. You are not
+not complete this form. You are not eligible for the Colorado      eligible for the Colorado child tax credit.
+child tax credit.                              Line-by-line Instructions
+If you completed IRS Schedule 8812 Credits for Qualifying          Section A: Eligible Child Information
+Children and Other Dependents (Form 1040), some of the
+amounts used in this form can be found on that schedule            List each eligible child’s name, four-digit year of birth (e.g.,
+or in related worksheets. These instructions will indicate         2017), social security number (SSN) or individual taxpayer
+when you may use amounts from that schedule. You may               identification number (ITIN). Check the “Deceased” box for
+also need amounts from other IRS forms or schedules to             an eligible child only if the child was born and died in this
+complete this form.                              tax year and was not assigned an SSN or ITIN.
+
+Do you have an eligible child?                              If you check the “Deceased” box, you must submit a
+                              copy of the child’s birth certificate, death certificate, or
+In general, an eligible child is a child who qualified for the           hospital records showing a live birth with your return.
+federal child tax credit (or additional child tax credit), and
+who was under age 6 at the end of 2022. A child who did            If you have more than four qualifying children, you must
+not qualify for the federal child tax credit is eligible if the    file your return electronically. You may file an electronic
+child:                              return using our free and secure Revenue Online service
+                              at Colorado.gov/RevenueOnline. You may also file using
+Is your son, daughter, stepchild, foster child, brother,           private e-File software or with a paid tax preparer. You
+sister, stepbrother, stepsister, half brother, half sister, or a   significantly reduce the chance of errors by filing your
+descendant of any of them (for example, your grandchild,           return electronically.
+niece, or nephew);
+                              If the year of birth is 2016 or earlier, the child is not
+AND      Was under age 6 at the end of 2022 (born in 2017                eligible for the Colorado child tax credit and cannot
+         or later);                              be listed in Section A or counted on line 2.
+AND      Did not provide over half of their own support for
+         2022 (see IRS Publication 501);
+AND      Lived with you for more than half of 2022 (see Who
+         Qualifies as Your Dependent in the instructions for
+         IRS form 1040 for exceptions);
+                              DR 0104CN (11/09/22)
+
+*DO=NOT=SEND*
+                              COLORADO DEPARTMENT OF REVENUE
+                              Tax.Colorado.gov
+
+
+
+
+Section B: All Filers Complete This Section                     Was the amount on line 6 more than the amount on line 3?
+Line 1 Federal Adjusted Gross Income                              F Yes. Skip Sections C and D of this form, and
+Enter the amount from IRS Form 1040, 1040 NR, 1040 SR,                  transfer the amount from this line 7 to line 20 in
+or 1040 SP, line 11, on this line 1. If your federal adjusted           Section E of this form.
+gross income is a negative amount, be sure to enter                   F No. Proceed to Section C.
+the amount as such on this line. If you are submitting a        Section C: Additional Child Tax Credit
+paper return, put the negative amount in parentheses, for       Line 8 Excess of Credit Over Tax
+example ($1,234).                              Subtract line 7 from line 3 in Section B of this form. If the
+      If the amount entered on this line 1 is greater than      result is zero or less, skip Sections C and D of this form.
+      is greater than $75,000 ($85,000 for joint filers), do    Line 9 Statutory Cap
+      not complete this form. You are not eligible for the      Multiply the number on line 2 (number of eligible children)
+      Colorado child tax credit.                              in Section B of this form by $1,500.
+Line 2 Number of Eligible Children                              Line 10
+Count the number of eligible children listed in the table       On this line 10, enter the smaller of the amount on line 8 or
+in Section A and enter the number on this line. You must        the amount on line 9.
+provide the last name, first name, four-digit year of birth,
+and SSN or ITIN for each child counted on this line. If you     Line 11 Earned Income
+have more than four qualifying children, you must file your     If you completed Schedule 8812, enter the amount from line
+return electronically. The Colorado child credit will not be    18a of that form. If you did not complete Schedule 8812,
+allowed if any child’s information is incomplete.               refer to the Earned Income Chart and related worksheet in
+                              the instructions for Schedule 8812, line 18a. If necessary,
+Line 3 Unadjusted Federal Credit                              complete the Earned Income Worksheet in the instructions
+Multiply line 2 by $2,000.                              for Schedule 8812, and enter the result on this line 11.
+Line 4 Federal Tax                              Line 12 Excess of Earned Income Over $2,500
+Enter the amount from IRS Form 1040, 1040 NR, 1040 SR,          Was the amount on line 11 more than $2,500?
+or 1040 SP, line 18 on this line 4.
+                              F No. Leave this line 12 blank, and enter 0 (zero)
+Line 5 Federal Credits Claimed                              on line 13.
+Refer to your federal income tax return to complete this              F Yes. Subtract $2,500 from the amount on line 11
+line (see also line 2 of Credit Limit Worksheet A in the                  and enter the result on this line 12.
+instructions for Schedule 8812):
+                              Line 13 15% of Excess
+  ● If you completed IRS Schedule 3 (Form 1040), enter the
+                              If you did not enter a 0 (zero) on this line after completing
+    amounts from lines 1 through 4 of that schedule on lines    line 12, multiply the amount on line 12 by 15% (0.15).
+    5a through 5d of this form. Otherwise, enter 0 (zero).
+  ● If you completed IRS Schedule 3 (Form 1040), enter          Section D: Certain Filers Who Have Three or More
+    the amount from line 6L of that form on line 5e of this     Eligible Children
+    form. Otherwise, enter 0 (zero).                            On line 9, is the amount $4,500 or more?
+  ● If you completed IRS Form 8910 (Alternative Motor
+                              F No. Skip Section D of this form, and enter on line
+    Vehicle Credit), enter the amount from line 15 of that
+                              21 (in Section E of this form) the smaller of the
+    form on line 5f of this form. Otherwise, enter 0 (zero).
+  ● If you completed IRS Form 8936 (Alternative Motor
+                              amount on line 10 or line 13 (in Section C of this
+                              form).
+    Vehicle Credit), enter the amount from line 23 of that
+                              F Yes. If line 13 is equal to or more than line 10,
+    form on line 5g of this form. Otherwise, enter 0 (zero).
+  ● If you completed IRS Schedule R (Form 1040), enter
+                              skip Section D of this form, and enter the amount
+                              from line 10 on line 21 in Section E of this form.
+    the amount from line 22 of that schedule on line 5h of
+                              Otherwise, complete Section D of this form.
+    this form. Otherwise, enter 0 (zero).
+                              Tip: Line 9 should be $4,500 or more if you have 3 or
+Sum lines 5a through 5h, and enter the total on this line 5.
+                              more eligible children. The number of eligible children was
+Line 6 Net Federal Tax                              calculated on line 2 in Section B of this form.
+Subtract line 5 from line 4. The amount on this line 6 should
+                              Line 14 Social Security and Medicare Taxes
+not be less than zero.
+                              If you completed Schedule 8812, enter the amount from
+Line 7 Adjusted Federal Credit                              line 21 of that form. If you did not complete Schedule 8812,
+On this line 7, enter the smaller of the amount on line 6 or    enter the amount of withheld social security, Medicare, and
+the amount on line 3.                              Additional Medicare taxes from IRS Form(s) W-2, boxes
+                              DR 0104CN (11/09/22)
+
+*DO=NOT=SEND*
+                              COLORADO DEPARTMENT OF REVENUE
+                              Tax.Colorado.gov
+
+
+
+
+4 and 6. If married filing jointly, include your spouse’s          Section E: Colorado Child Tax Credit
+amounts with yours. If your employer withheld or you paid          Line 20 Federal Child Tax Credit for Eligible Children
+Additional Medicare Tax or tier 1 RRTA taxes, refer to the         Enter the amount from line 7 in Section B of this form on
+instructions for Schedule 8812 to complete this line.              this line 20.
+Line 15 Other Taxes                              Line 21 Additional Federal Child Tax Credit for Eligible
+If you completed Schedule 8812, enter the amount from              Children
+line 22 of that form. If you did not complete
+Schedule 8812, enter the total of the following amounts             If you...                       Then...
+
+    IRS Schedule 1 (Form 1040), line 15                             did not complete Section C      enter 0 (zero) on this line
+                              of this form                    21.
+    IRS Schedule 2 (Form 1040), line 5
+                              completed Section C of this     enter the smaller of the
+    IRS Schedule 2 (Form 1040), line 6                              form (but not Section D)        amount from line 10 or line
+    IRS Schedule 2 (Form 1040), line 13                              13 in Section C on this line
+                              21.
+    Total (enter on this line 15):
+                              completed Sections C and        enter the smaller of the
+Line 16                              D of this form                  amount from line 10 in
+Enter the sum of lines 14 and 15.                              Section C or line 19 in
+Line 17a Earned Income Credit                              Section D on this line 21.
+If you filed IRS Form 1040, 1040 SR, or 1040 SP, enter the         Line 22 Total Federal Credit for Eligible Children
+amount from line 27 of that form on this line 17a. If you filed    Enter the sum of lines 20 and 21 on this line 22.
+IRS Form 1040 NR, enter 0 (zero) on this line.
+                              Line 23 Applicable Percentage
+Line 17b Excess Social Security and RRTA                           The Colorado child tax credit is a percentage of the amount
+Enter the amount from IRS Schedule 3 (Form 1040), line             on line 22. The applicable percentage depends on your
+11. If you did not file IRS Schedule 3, enter 0 (zero).            filing status and federal adjusted gross income. First,
+Enter the total of lines 17a and 17b on this line 17.              refer to line 1 in Section B of this form to determine the
+                              amount of your federal adjusted gross income. Second,
+Line 18
+                              find the row that corresponds with your filing status (single
+Subtract line 17 from line 16. If the result is zero or less,
+                              or joint). Finally, find the column in that row that includes
+enter 0 (zero).
+                              your federal adjusted gross income. Enter the applicable
+Line 19                              percentage from the bottom of that column on this line
+Enter the larger of line 13 or line 18 on this line 19. Is the     23. If your federal adjusted gross income is greater than
+amount on this line 19 smaller than the amount on line 10          $75,000 ($85,000 for joint filers), you are not eligible for the
+in Section C of this form?                              Colorado child tax credit.
+      F Yes. Enter the amount from this line 19 on line 21         Line 24 Colorado Child Tax Credit
+        in Section E of this form.                              Multiply the amount on line 22 by the percentage on line
+      F No. Enter the amount from line 10 in Section C             23. Are you a full-year Colorado resident?
+        on line 21 in Section E of this form.
+                              F Yes. This is your Colorado child tax credit. Enter
+                              the amount from this line 24 on line 1 of form DR
+                              0104CR. Skip lines 25 and 26.
+                              F No. Complete lines 25 and 26.
+                              Line 25 Part-Year Apportionment Percentage
+                              If you are a part-year resident, complete form DR 0104PN,
+                              and enter the amount from line 34 of that form on this line
+                              25. If the percentage on that line is greater than 100%,
+                              enter 100%.
+                              Line 26 Apportioned Colorado Child Tax Credit
+                              If you are a part-year resident, multiply the amount on line
+                              24 by the percentage on line 25. This is your Colorado child
+                              tax credit. Enter the amount from this line 26 on line 1 of
+                              form DR 0104CR.
+*220104CN19999*
+DR 0104CN (11/09/22)
+COLORADO DEPARTMENT OF REVENUE
+Tax.Colorado.gov
+Page 1 of 3
+
+
+
+
+                              2022 Colorado Child Tax Credit
+ Last Name                              First Name                             Middle Initial   SSN or ITIN
+
+
+
+Section A: Eligible Child Information
+ Eligible Child’s Last Name                Eligible Child’s First Name           Year of Birth   SSN or ITIN              Deceased
+
+
+
+
+Section B: All Filers Complete This Section
+1. Enter your federal adjusted gross income from your federal income tax return:
+     1040, 1040 NR, 1040 SR, or 1040 SP, line 11.                              1                             00
+If the amount on line 1 is greater than $75,000 ($85,000 for joint filers), do not complete this form. You are not eligible for
+the Colorado child tax credit.
+
+2. Enter the number of eligible children listed in the table in Section A of this form           2
+
+3. Multiply line 2 by $2,000                              3                             00
+4. Enter your federal tax amount from your federal income tax return: 1040, 1040NR,
+   1040 SR, or 1040 SP, line 18                              4                            00
+                              Continue to page 2
+                              DR 0104CN (11/09/22)
+
+*220104CN29999*
+                              COLORADO DEPARTMENT OF REVENUE
+                              Tax.Colorado.gov
+                              Page 2 of 3
+
+Last Name                              First Name                             Middle Initial   SSN or ITIN
+
+
+
+5. Enter the following amounts (if applicable) from your federal income tax return:
+
+            a. Schedule 3, line 1                              00
+
+            b. Schedule 3, line 2                              00
+
+            c. Schedule 3, line 3                              00
+
+            d. Schedule 3, line 4                              00
+
+            e. Schedule 3, line 6L                              00
+
+            f. Form 8910, line 15                              00
+
+            g. Form 8936, line 23                              00
+
+            h. Schedule R, line 22                              00
+
+    Total, sum of lines 5a through 5h                              5                          00
+
+6. Subtract line 5 from line 4		
+                              6 00
+
+7. Enter the smaller of the amount on line 6 or the amount on line 3                         7                            00
+If the amount on line 6 is more than the amount on line 3, continue to Section E of this form. If the amount on line 3 is
+more than the amount on line 6, complete Section C of this form to determine if you are eligible for any additional child
+tax credit.
+Section C: Additional Child Tax Credit
+
+8. Subtract line 7 from line 3 in Section B of this form		 8                              00
+
+9. Multiply the amount on line 2 in Section B of this form by $1,500		 9                              00
+
+10. Enter the smaller of the amount on line 8 or the amount on line 9                       10                           00
+
+11. Earned income (see instructions)                              11                           00
+
+12. Is the amount on line 11 more than $2,500?
+
+         Yes: Subtract $2,500 from the                   No: Leave this line blank and
+         amount on line 11 and enter the                 enter 0 (zero) on line 13
+         result on this line 12                              12                           00
+
+13. Multiply line 12 by 15% (0.15)		                              13 00
+Section D: Certain Filers Who Have Three or More Eligible Children (see instructions)
+
+14. Social security and Medicare taxes (see instructions)                              14                           00
+
+15. Other taxes (see instructions)                              15                           00
+
+16. Sum of lines 14 and 15		
+                           16                00
+                              Continue to page 3
+                              DR 0104CN (11/09/22)
+
+*220104CN39999*
+                              COLORADO DEPARTMENT OF REVENUE
+                              Tax.Colorado.gov
+                              Page 3 of 3
+
+Last Name                              First Name                           Middle Initial   SSN or ITIN
+
+
+
+
+17. a. Earned income credit (see instructions)                              00
+
+    b. Excess social security and RRTA (see instructions)                              00
+
+    Sum of lines 17a through 17b                              17                              00
+
+18. Subtract line 17 from line 16. If the result is zero or less, enter 0 (zero)		
+                              18                              00
+
+19. Enter the larger of line 13 or line 18                              19                            00
+Enter the smaller of the amount on line 19 or the amount on line 10 in Section C of this form on line 21 in Section E of
+this form
+Section E: Colorado Child Tax Credit
+
+20. Enter the amount on line 7 in Section B of this form                              20                              00
+21. Enter the result from Sections C and D (enter 0 (zero) if you skipped Section C as
+    instructed after line 7)                              21                              00
+
+22. Sum of lines 20 and 21		                          22 00
+                          Applicable Percentage Table
+            If filing single and line 1 in Section B is:       $25,000 or less   $25,001 or $50,000           $50,001 to $75,000
+
+            If filing jointly and line 1 in Section B is:      $35,000 or less   $35,001 or $60,000           $60,001 to $85,000
+
+                              Applicable % is:              60% (0.60)          30% (0.30)                10% (0.10)
+
+
+
+
+23. Enter the applicable % from the table above                              23                              %
+24. Multiply line 22 by the percentage on line 23. This is your Colorado child tax credit.
+    Enter this amount on line 1 of DR 0104CR if you are a full-year resident. Part-year
+    residents, continue to line 25.		24                              00
+25. Part-year residents only, enter the percentage from line 34 of DR 0104PN. If the
+    percentage is more than 100%, enter 100%.		25                              %
+26. Part-year residents only, multiply line 24 by the percentage on line 25. Enter this
+    amount on line 1 of DR 0104CR		26                              00
+

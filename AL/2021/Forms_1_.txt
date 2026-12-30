@@ -1,0 +1,326 @@
+Source: https://taxsim.nber.org/historical_state_tax_forms/AL/2021/Forms%20%281%29.PDF
+SHA-256 of the PDF: f9aaa01d7aa20321fb065c9faf0e87d135e6d136eec1b8befc6db86087b664d4
+
+                              WITHHOLDING CERTIFICATE FOR
+                              PERIODIC PENSION PAYMENTS OR ANNUITY PAYMENTS
+                              SUBSTITUTE FORM W-4P FOR PERIODIC WITHDRAWALS
+IMPORTANT INFORMATION
+PLEASE READ BEFORE FILLING OUT FORM
+This substitute form W-4P applies to periodic payments for pension plans and annuities that are non-rollover eligible payments. Periodic
+payments are irrevocable payment streams made at regular intervals over a period of more than one year. They may be paid annually, quarterly,
+monthly, etc. For non-periodic payments and rollover-eligible payments, submit a substitute form W-4R instead of this substitute form W-4P.
+Federal laws may require mandatory federal income tax be withheld from your distributions. Our records indicate that you are a U.S. person
+(U.S. citizen or resident non-U.S. citizen), and may, therefore, be subject to federal tax withholding from cash distributions. If you claim
+residence AND citizenship outside the United States, you must complete Form W-8BEN instead of this form W-4P to certify your foreign tax
+status. To print the W-8BEN form, go to TIAA.org/forms, and scroll to Find tax forms. Distributions from retirement plans are subject to a federal
+default withholding rate depending on the type of payment. If you want the federal default rate applied, you do not need to submit this form
+as the federal default rate will be applied automatically.
+
+
+
+
+F11437 (2/23)
+                              WITHHOLDING CERTIFICATE FOR
+                              PERIODIC PENSION PAYMENTS OR ANNUITY PAYMENTS
+                              SUBSTITUTE FORM W-4P FOR PERIODIC WITHDRAWALS
+                              Page 1 of 3
+
+1. PROVIDE YOUR INFORMATION
+STEP 1A.
+Title                       First Name                              Middle Initial
+MR                          DANIEL                              R
+
+Last Name                              Suffix
+FEENBERG
+
+Mailing Address
+C/O NBER
+
+City                              State        Zip Code
+CAMBRIDGE                              M     A    02138
+
+Contact Telephone Number                     Extension             STEP 1C.
++1(617)863-0343                              Anticipated filing status:
+
+                              Single or Married filing separately
+STEP 1B.
+Social Security Number/                              ✔ Married filing jointly or Qualifying surviving spouse
+Taxpayer Identification Number
+ 4      9   0   5   4   9     1   9      7                              Head of household (Check only if you’re unmarried and pay more than half the costs of keeping
+                              up a home for yourself and a qualifying individual.)
+
+
+PROVIDE YOUR CONTRACT NUMBERS
+Note: Please indicate the contract number to which your tax election will apply. (No dashes required.)
+(Plan information is not applicable to contracts with a 08 or G3 prefix.)
+STEP 1D.
+TIAA Number                              CREF Number
+ B      0   6   5   3   5     3   1           Q   0   6   5    3   5     3    8
+
+TIAA Number                              CREF Number
+ K      0   7   9   5   7     2   0          J    0   7   9    5   7     2    2
+
+TIAA Number                              CREF Number
+ L      2   6   1   0   5     9   4          M    2   6   1    0   5     9   2
+
+TIAA Number                              CREF Number
+ K      0   7   9   5   7     2   0          J    0   7   9    5   7     2    2
+
+TIAA Number                              CREF Number
+ F      5   0   5   C   9     T   6          H    5   0   5    C   9     T    2
+
+TIAA Number                              CREF Number
+
+
+TIAA Number                              CREF Number
+
+
+
+
+                              1764476
+
+F11437 (2/23)                              C3P0471XZ
+                              WITHHOLDING CERTIFICATE FOR
+                              PERIODIC PENSION PAYMENTS OR ANNUITY PAYMENTS
+                              SUBSTITUTE FORM W-4P FOR PERIODIC WITHDRAWALS
+                              Page 2 of 3
+
+Complete Steps 2–4 ONLY if they apply to you; otherwise, skip to Step 5. See IRS Form W-4P Withholding Certificate for Periodic Pension
+Payments or Annuity Payments Official Instructions attached at the end of this form for more information on each step and how to elect to
+have no federal income tax withheld (if permitted).
+
+STEP 2: INCOME FROM A JOB AND/OR MULTIPLE PENSIONS/ANNUITIES (INCLUDING A SPOUSE’S JOB/
+PENSION/ANNUITY)
+Complete this step if you (1) have income from a job or more than one pension/annuity, or (2) are married filing jointly and your spouse
+receives income from a job or a pension/annuity. See Specific Instructions of IRS Form W-4P Withholding Certificate for Periodic Pension
+Payments or Annuity Payments Official Instructions attached at the end of this form for examples on how to complete Step 2.
+Do only one of the following.
+(a) Reserved for future use.
+(b) Complete the items below.
+    (i) If you (and/or your spouse) have one or more jobs, then enter the total taxable annual pay from all jobs, plus any
+         income entered on Form W-4, Step 4(a), for the jobs less the deductions entered on Form W-4, Step 4(b), for the jobs.
+         Otherwise, enter “-0-”..................................................................................................................................................$_________
+                              100000.00
+
+
+    (ii) If you (and/or your spouse) have any other pensions/annuities that pay less annually than this one, then enter the
+          total annual taxable payments from all lower-paying pensions/annuities.
+          Otherwise, enter “-0-”.................................................................................................................................................$_________
+    (iii) Add the amounts from items (i) and (ii) and enter the total here. ..............................................................................$_________
+                              100000.00
+
+TIP: To be accurate, submit a new Form W-4P for all other pensions/annuities if you haven’t updated your withholding since 2021 or this is a new
+pension/annuity that pays less than the other(s). Submit a new Form W-4 for your job(s) if you have not updated your withholding since 2019. If
+you have self-employment income, see General Instructions attached at the end of this form.
+Complete Steps 3 -4(b) on this form only if (b)(i) is blank and this pension/annuity pays the most annually. Otherwise, do not complete Steps
+3 -4(b) on this form.
+
+STEP 3: CLAIM DEPENDENT AND OTHER CREDITS
+If your total income will be $200,000 or less ($400,000 or less if married filing jointly):
+    Multiply the number of qualifying children under age 17 by $2,000.......................... $________
+    Multiply the number of other dependents by $500. .................................................. $________
+Add other credits, such as foreign tax credit and education tax credits........................... $________
+
+Add the amounts for qualifying children, other dependents, and other credits and enter the total here................ Step 3                              $_________
+
+STEP 4 (OPTIONAL): OTHER ADJUSTMENTS
+(a) Other income (not from jobs or pension/annuity payments). If you want tax withheld on
+     other income you expect this year that won’t have withholding, enter the amount of other
+     income here. This may include interest, taxable social security, and dividends................................................ Step 4(a) $_________
+(b) Deductions. If you expect to claim deductions other than the basic standard deduction
+     and want to reduce your withholding, use the Deductions Worksheet attached at the end of
+     this form and enter the result here................................................................................................................ Step 4(b) $_________
+
+(c) Extra withholding. Enter any additional tax you want withheld from each payment......................................... Step 4(c) $_________
+
+     I am electing no federal withholding from my payments.
+
+
+                              1764476
+
+F11437 (2/23)                              C3P0471XZ
+                              WITHHOLDING CERTIFICATE FOR
+                              PERIODIC PENSION PAYMENTS OR ANNUITY PAYMENTS
+                              SUBSTITUTE FORM W-4P FOR PERIODIC WITHDRAWALS
+                              Page 3 of 3
+
+STEP 5. YOUR SIGNATURE
+The form will become effective with your next available payment. You may revoke this election at any time by filing a new federal income tax
+withholding election form with TIAA.
+
+    Under penalties of perjury, I certify that: (1) The number shown on this form is my correct taxpayer identification number (or I am waiting
+    for a number to be issued to me); and (2) I am not subject to backup withholding because: (a) I am exempt from backup withholding, or
+    (b) I have not been notified by the Internal Revenue Service (IRS) that I am subject to backup withholding as a result of a failure to report
+    all interest or dividends, or (c) the IRS has notified me that I am no longer subject to backup withholding; and (3) I am a U.S. citizen or
+    other U.S. person; and (4) the FATCA code(s) entered on this form (if any) indicating that I am exempt from FATCA reporting is correct.
+
+Please sign your full legal name with suffix, if applicable, using black ink, or online using TIAA’s digital signing experience.
+Your Signature                              Today’s Date (mm/dd/yyyy)
+MR DANIEL R FEENBERG                              10/25/2023                            /            / 2 0
+Accepted by PIN 1764476 @ 10:18:35 Hours EST 10/25/2023
+OPTIONS TO RETURN COMPLETED FORM(S)
+OPTION 1: Digitally sign and submit your form.
+   If you received a digital form, complete the online signature digital process.
+
+OPTION 2: Use the TIAA mobile app to quickly upload your completed document(s). It’s as simple as taking a picture. Haven’t downloaded
+the TIAA mobile app? Get it today in the App Store or Google Play.
+   Tap the Message Center icon in the upper-right corner of your main screen.
+   Go to the Files tab, select Upload and then follow the instructions.
+
+OPTION 3: If you are using your personal computer, here’s what you’ll need to do to upload your completed document(s):
+ Log in to your TIAA.org account and select the Actions tab.
+ Choose Upload document(s) from the options presented.
+
+ Select Upload Files and follow the step-by-step instructions.
+
+
+
+
+OPTION 4: If you prefer to fax or mail this form, use the information provided below:
+
+FAX:                              STANDARD MAIL:                              OVERNIGHT DELIVERY:
+800-914-8922 (within U.S.)                         TIAA                              TIAA
+704-595-5795 (outside U.S.)                        P.O. Box 1268                              8500 Andrew Carnegie Blvd.
+                              Charlotte, NC 28201-1268                           Charlotte, NC 28262
+
+
+
+
+                              1764476
+
+F11437 (2/23)                              C3P0471XZ
+                              WITHHOLDING CERTIFICATE FOR
+                              PERIODIC PENSION PAYMENTS OR ANNUITY PAYMENTS
+                              SUBSTITUTE FORM W-4P FOR PERIODIC WITHDRAWALS
+IRS FORM W-4P WITHHOLDING CERTIFICATE FOR PERIODIC PENSION PAYMENTS OR ANNUITY PAYMENTS
+OFFICIAL INSTRUCTIONS
+General Instructions
+Section references are to the Internal Revenue Code.
+Future developments. For the latest information about any future developments related to Form W-4P, such as legislation enacted after it was
+published, go to www.irs.gov/FormW4P.
+Purpose of form. Complete Form W-4P to have payers withhold the correct amount of federal income tax from your periodic pension, annuity
+(including commercial annuities), profit-sharing and stock bonus plan, or IRA payments. Federal income tax withholding applies to the taxable
+part of these payments. Periodic payments are made in installments at regular intervals (for example, annually, quarterly, or monthly) over a
+period of more than 1 year. Don’t use Form W-4P for a nonperiodic payment (note that distributions from an IRA that are payable on demand
+are treated as nonperiodic payments) or an eligible rollover distribution (including a lump-sum pension payment). Instead, use Form W-4R,
+Withholding Certificate for Nonperiodic Payments and Eligible Rollover Distributions, for these payments/distributions. For more information on
+withholding, see Pub. 505, Tax Withholding and Estimated Tax.
+Choosing not to have income tax withheld. You can choose not to have federal income tax withheld from your payments by writing “No
+Withholding” on Form W-4P in the space below Step 4(c). Then, complete Steps 1a, 1b, and 5. Generally, if you are a U.S. citizen or a
+resident alien, you are not permitted to elect not to have federal income tax withheld on payments to be delivered outside the United States
+and its territories.
+Caution: If you have too little tax withheld, you will generally owe tax when you file your tax return and may owe a penalty unless you make
+timely payments of estimated tax. If too much tax is withheld, you will generally be due a refund when you file your tax return. If your tax
+situation changes, or you chose not to have federal income tax withheld and you now want withholding, you should submit a new Form W-4P.
+Self-employment. Generally, you will owe both income and self-employment taxes on any self-employment income you (or you and your
+spouse) receive. If you do not have a job and want to pay these taxes through withholding from your payments, you should enter the self-
+employment income in Step 4(a). Then compute your self-employment tax, divide that tax by the number of payments remaining in the year,
+and include that resulting amount per payment in Step 4(c). You can also add half of the annual amount of self-employment tax to Step 4(b)
+as a deduction. To calculate self-employment tax, you generally multiply the self-employment income by 14.13% (this rate is a quick way to
+figure your self-employment tax and equals the sum of the 12.4% social security tax and the 2.9% Medicare tax multiplied by 0.9235). See
+Pub. 505 for more information, especially if your self-employment income multiplied by 0.9235 is over $160,200.
+Payments to nonresident aliens and foreign estates. Do not use Form W-4P. See Pub. 515, Withholding of Tax on Nonresident Aliens and
+Foreign Entities, and Pub. 519, U.S. Tax Guide for Aliens, for more information.
+Tax relief for victims of terrorist attacks. If your disability payments for injuries incurred as a direct result of a terrorist attack are not taxable,
+write “No Withholding” in the space below Step 4(c). See Pub. 3920, Tax Relief for Victims of Terrorist Attacks, for more details.
+
+Specific Instructions
+Step 1(c). Check your anticipated filing status. This will determine the standard deduction and tax rates used to compute your withholding.
+Step 2. Use this step if you have at least one of the following: income from a job, income from more than one pension/annuity, and/or a
+spouse (if married filing jointly) that receives income from a job/pension/annuity. The following examples will assist you in completing Step 2.
+Example 1. Bob, a single filer, is completing Form W-4P for a pension that pays $50,000 a year. Bob also has a job that pays $25,000 a year.
+Bob has no other pensions or annuities. Bob will enter $25,000 in Step 2(b)(i) and in Step 2(b)(iii).
+If Bob also has $1,000 of interest income, which he entered on Form W-4, Step 4(a), then he will instead enter $26,000 in Step 2(b)(i) and
+in Step 2(b)(iii). He will make no entries in Step 4(a) on this Form W-4P.
+Example 2. Carol, a single filer, is completing Form W-4P for a pension that pays $50,000 a year. Carol does not have a job, but she also
+receives another pension for $25,000 a year (which pays less annually than the $50,000 pension). Carol will enter $25,000 in Step 2(b)(ii)
+and in Step 2(b)(iii).
+If Carol also has $1,000 of interest income, then she will enter $1,000 in Step 4(a) of this Form W-4P.
+
+
+
+
+F11437 (2/23)
+                              WITHHOLDING CERTIFICATE FOR
+                              PERIODIC PENSION PAYMENTS OR ANNUITY PAYMENTS
+                              SUBSTITUTE FORM W-4P FOR PERIODIC WITHDRAWALS
+Example 3. Don, a single filer, is completing Form W-4P for a pension that pays $50,000 a year. Don does not have a job, but he receives
+another pension for $75,000 a year (which pays more annually than the $50,000 pension). Don will not enter any amounts in Step 2.
+If Don also has $1,000 of interest income, he won’t enter that amount on this Form W-4P because he entered the $1,000 on the Form W-4P
+for the higher paying $75,000 pension.
+Example 4. Ann, a single filer, is completing Form W-4P for a pension that pays $50,000 a year. Ann also has a job that pays $25,000 a
+year and another pension that pays $20,000 a year. Ann will enter $25,000 in Step 2(b)(i), $20,000 in Step 2(b)(ii), and $45,000 in Step
+2(b)(iii).
+If Ann also has $1,000 of interest income, which she entered on Form W-4, Step 4(a), she will instead enter $26,000 in Step 2(b)(i), leave
+Step 2(b)(ii) unchanged, and enter $46,000 in Step 2(b)(iii). She will make no entries in Step 4(a) of this Form W-4P.
+If you are married filing jointly, the entries described above do not change if your spouse is the one who has the job or the other pension/
+annuity instead of you.
+CAUTION! Multiple sources of pensions/annuities or jobs. If you (or if married filing jointly, you and/or your spouse) have a job(s), do NOT
+complete Steps 3 through 4(b) on Form W-4P. Instead, complete Steps 3 through 4(b) on the Form W-4 for the job. If you (or if married filing
+jointly, you and your spouse) do not have a job, complete Steps 3 through 4(b) on Form W-4P for only the pension/annuity that pays the most
+annually. Leave those steps blank for the other pensions/annuities.
+Step 3. This step provides instructions for determining the amount of the child tax credit and the credit for other dependents that you may be
+able to claim when you file your tax return. To qualify for the child tax credit, the child must be under age 17 as of December 31, must be your
+dependent who generally lives with you for more than half the year, and must have the required social security number. You may be able to
+claim a credit for other dependents for whom a child tax credit can’t be claimed, such as an older child or a qualifying relative. For additional
+eligibility requirements for these credits, see Pub. 501, Dependents, Standard Deduction, and Filing Information. You can also include other tax
+credits for which you are eligible in this step, such as the foreign tax credit and the education tax credits. Including these credits will increase
+your payments and reduce the amount of any refund you may receive when you file your tax return.
+Step 4 (optional).
+Step 4(a). Enter in this step the total of your other estimated income for the year, if any. You shouldn’t include amounts from any job(s) or
+pension/annuity payments. If you complete Step 4(a), you likely won’t have to make estimated tax payments for that income. If you prefer to
+pay estimated tax rather than having tax on other income withheld from your pension, see Form 1040-ES, Estimated Tax for Individuals.
+Step 4(b). Enter in this step the amount from the Deductions Worksheet, line 6, if you expect to claim deductions other than the basic
+standard deduction on your 2023 tax return and want to reduce your withholding to account for these deductions. This includes itemized
+deductions, the additional standard deduction for those 65 and over, and other deductions such as for student loan interest and IRAs.
+Step 4(c). Enter in this step any additional tax you want withheld from each payment. Entering an amount here will reduce your payments and
+will either increase your refund or reduce any amount of tax that you owe.
+Note: If you don’t give Form W-4P to your payer, you don’t provide an SSN, or the IRS notifies the payer that you gave an incorrect SSN, then
+the payer will withhold tax from your payments as if your filing status is single with no adjustments in Steps 2 through 4. For payments that
+began before 2023, your current withholding election (or your default rate) remains in effect unless you submit a new Form W-4P.
+
+
+
+
+F11437 (2/23)
+                              WITHHOLDING CERTIFICATE FOR
+                              PERIODIC PENSION PAYMENTS OR ANNUITY PAYMENTS
+                              SUBSTITUTE FORM W-4P FOR PERIODIC WITHDRAWALS
+
+                              Step 4(b)—Deductions Worksheet (Keep for your records.)
+1	Enter an estimate of your 2023 itemized deductions (from Schedule A (Form 1040)). Such deductions
+   may include qualifying home mortgage interest, charitable contributions, state and local taxes (up to
+   $10,000), and medical expenses in excess of 7.5% of your income. ..................................................................................................... 1 $__________
+
+
+
+              {                              }
+                   $27,700 if you’re married filing jointly or a qualifying surviving spouse
+2 Enter:           $20,800 if you’re head of household                              ..................................................................2 $_________
+                   $13,850 if you’re single or married filing separately
+
+
+
+
+3	If line 1 is greater than line 2, subtract line 2 from line 1 and enter the result here.
+   If line 2 is greater than line 1, enter “-0-” ..........................................................................................................................3 $_________
+4	If line 3 equals zero, and you (or your spouse) are 65 or older, enter:
+    $1,850 if you’re single or head of household.
+
+    $1,500 if you’re married filing separately.
+
+    $1,500 if you’re a qualifying surviving spouse or you’re married filing jointly and one of you is under age 65.
+
+    $3,000 if you’re married filing jointly and both of you are age 65 or older.
+
+
+     Otherwise, enter “-0-”. See Pub. 505 for more information...................................................................................................................... 4 $__________
+5	Enter an estimate of your student loan interest, deductible IRA contributions, and certain other
+   adjustments (from Part II of Schedule 1 (Form 1040)). See Pub. 505 for more information. .................................................................. 5 $__________
+6    Add lines 3 through 5. Enter the result here and in Step 4(b) on Form W-4P.......................................................................................... 6 $__________
+
+
+
+
+F11437 (2/23)
+

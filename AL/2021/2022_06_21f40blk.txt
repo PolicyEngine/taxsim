@@ -1,0 +1,163 @@
+Source: https://taxsim.nber.org/historical_state_tax_forms/AL/2021/2022_06_21f40blk.pdf
+SHA-256 of the PDF: f48a855b30217532f2e65cdc4dbeea865ac225190414c4f3395067e04a8d26eb
+
+                              Reset Form
+
+                              2021 *21000140*
+                  FORM
+
+                  40
+                              Alabama Individual Income Tax Return
+                              RESIDENTS & PART-YEAR RESIDENTS
+ For the year Jan. 1 - Dec. 31, 2021, or other tax year:      Beginning:                              Ending: •                              Your social security number
+
+                              •
+Your first name                              Initial    Last name
+                              •  Check if primary is deceased
+•                              •             •                              Primary’s deceased date (mm/dd/yy)
+Spouse’s first name                              Initial    Last name                              •
+•                              •             •                              Spouse’s social security number
+Present home address (number and street or P.O. Box number)                              •
+•                              •  Check if spouse is deceased
+City, town or post office                              State        ZIP code                              Spouse’s deceased date (mm/dd/yy)
+•                              •                •                              •
+           Check if address                  Foreign Country
+
+•  is outside U.S.
+                              CHECK BOX IF AMENDED RETURN • 
+
+Filing Status/                  1 •  $1,500 Single                              3 •  $1,500 Married filing separate. Complete Spouse SSN •
+Exemptions
+                              2 •  $3,000 Married filing joint              4 •  $3,000 Head of Family (with qualifying person). Complete Schedule HOF.
+                              5a Alabama Income Tax Withheld (from Schedule W-2, line 18, column G) . . . . . . . . . . . . . . . . . . . . . . . . . . . A – Alabama tax withheld                              B – Income
+                              5b Wages, salaries, tips, etc. (from Schedule W-2, line 18, column I plus J):. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 5a •   00                              5b •                   00
+Income                         6  Interest and dividend income (also attach Schedule B if over $1,500) . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .                           6 •                   00
+and                            7  Other income (from page 2, Part I, line 9). . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .    7 •                   00
+Adjustments                    8  Total income. Add amounts in the income column for line 5b through line 7 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .                              8 •                   00
+                              9  Total adjustments to income (from page 2, Part II, line 16) . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .                9 •                   00
+                              10  Adjusted gross income. Subtract line 9 from line 8 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .                10 •                   00
+                              11  Check box a, if you itemize deductions, and enter amount from Schedule A, line 27.                              Box a or b MUST be checked
+Deductions
+                              Check box b, if you do not itemize deductions, and enter standard deduction (see instructions)
+If claiming a deduc-              •  a  Itemized Deductions             •    b  Standard Deduction . . . . . . . . . . . . . . . . . . . . . . . . . . 11 •                              00
+                       
+tion on line 12, you
+must attach page              12 Federal tax deduction (see instructions). . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+1,2 and Schedule 1
+of your Federal
+Return, if applica-
+                              DO NOT ENTER THE FEDERAL TAX WITHHELD FROM YOUR FORM W-2(S)                              12 •                              00
+ble.                          13 Personal exemption (from line 1, 2, 3, or 4). . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 13 •                              00
+                              14 Dependent exemption (from page 2, Part III, line 2). . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 14 •                              00
+                              15 Total deductions. Add lines 11, 12, 13, and 14 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .             15   •                 00
+                              16 Taxable income. Subtract line 15 from line 10 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .            16   •                 00
+                              17 Income Tax due. Enter amount from tax table or check if from •  Form NOL-85A . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .                              17   •                 00
+Tax                           18 Net tax due Alabama. Check box if computing tax using Schedule OC • , otherwise enter amount from line 17 . . . . . . . . . . . . . . . .                              18   •                 00
+Staple Form(s) W-2,           19 Additional taxes (from Schedule ATP, Part I, Line 3). . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .              19   •                 00
+W-2G, and/or 1099
+here. Attach Schedule
+                              20 Alabama Election Campaign Fund. You may make a voluntary contribution to the following:
+W-2 to return.                  a Alabama Democratic Party  $1  $2  none . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .                              20a •                  00
+                              b Alabama Republican Party  $1  $2  none . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .                              20b •                  00
+                              21 Total tax liability and voluntary contribution. Add lines 18, 19, 20a, and 20b. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .                              21 •                  00
+                              22 Alabama income tax withheld (from column A, line 5a) . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 22 •                              00
+                              23 2021 estimated tax payments/Automatic Extension Payment . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 23 •                              00
+                              24 Amended Returns Only — Previous payments (see instructions) . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 24 •                              00
+Payments                      25 Refundable Credits. Enter the amount from Schedule OC,Section F, line F4 . . . . . . . . . . . . . . . . . . . . . . 25 •                              00
+                              26 Payments from Schedule CP, Section B, Line 1 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 26 •                              00
+                              27 Total payments. Add lines 22, 23, 24, 25 and 26 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .              27 •                   00
+                              28 Amended Returns Only – Previous refund (see instructions). . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .                       28 •                   00
+                              29 Adjusted Total Payments. Subtract line 28 from line 27 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .                     29 •                   00
+                              30 If line 21 is larger than line 29, subtract line 29 from line 21, and enter AMOUNT YOU OWE and add line 31.
+AMOUNT
+                              Place payment, along with Form 40V, loose in the mailing envelope. (FORM 40V MUST ACCOMPANY PAYMENT.)                              30 •                              00
+YOU OWE
+                              31 Penalties (from Schedule ATP, Part II, line 3) (see instructions) . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 31 •                              00
+                              32 If line 29 is larger than line 21, subtract line 21 from line 29, and enter amount OVERPAID . . . . . . . . . . . . . . . . . . . . . . . . . 32 •                              00
+OVERPAID
+                              33 Amount of line 32 to be applied to your 2022 estimated tax . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 33 •                              00
+Donations                     34 Total Donation Check-offs from Schedule DC, line 2 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 34 •                              00
+                              35 REFUNDED TO YOU. (CAUTION: You must sign this return on the reverse side.)
+REFUND
+                              If line 32 is greater than zero, subtract lines 31, 33 and 34 from line 32 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .                              35 •                              00
+                              ADOR
+                              *21000240*
+                  Form 40 (2021)                              Page 2
+
+ PART I                              1 •
+                            1 Alimony received . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .                              00
+                            2 Business income or (loss) (attach Federal Schedule C or C-EZ) (see instructions) . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .                              2 •                              00
+                            3 Gain or (loss) from sale of Real Estate, Stocks, Bonds, etc. (attach Schedule D). . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .                              3 •                              00
+Other                       4a Total IRA distributions                    4a •                              00             4b Taxable amount (see instructions) . . . . . . . . . . . . . . . . . . . . . . . .                      4b •                              00
+Income                      5a Total pensions and annuities               5a •                              00             5b Taxable amount (see instructions) . . . . . . . . . . . . . . . . . . . . . . . .                      5b •                              00
+(See                        6 Rents, royalties, partnerships, estates, trusts, etc. (attach Schedule E) . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .                            6 •                              00
+instructions)               7 Farm income or (loss) (attach Federal Schedule F) . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .                  7 •                              00
+                            8 Other income (state nature and source — see instructions)                              8 •                              00
+                            9 Total other income. Add lines 1 through 8. Enter here and also on page 1, line 7 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .                              9 •                              00
+ PART II       1a Your  IRA  deduction.   . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 1a •                              00
+                b Spouse’s IRA deduction. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 1b •                              00
+               2 Payments to a Keogh retirement plan and self-employment SEP deduction . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .                              2 •                              00
+               3 Penalty on early withdrawal of savings . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .                    3 •                              00
+               4 Alimony paid. Recipient’s last name                              Social security no. •                              4 •                              00
+Adjustments    5  Adoption   expenses   . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .  5 •                              00
+to Income      6  Moving   Expenses   (Attach       Federal       Form      3903)       to  City                              State                        ZIP                             6 •                              00
+(See           7 Self-employed health insurance deduction . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .                        7 •                              00
+instructions)  8 Payments to Alabama College Counts 529 Fund or Alabama PACT Program . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .                              8 •                              00
+               9 Health insurance deduction for small employer employee (see instructions) . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .                              9 •                              00
+              10 Costs to retrofit or upgrade home to resist wind or flood damage . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 10 •                              00
+              11 Deposits to a catastrophe savings account . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 11 •                              00
+              12 Contributions to a health savings account . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 12 •                              00
+              13 Deposits to an Alabama First-Time and Second Chance Home Buyer Savings Account (see instructions) . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 13 •                              00
+              14 Firefighter’s Insurance Premiums. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 14 •                              00
+              15 Contributions to an Achieving a Better Life Experience (ABLE) savings account . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 15 •                              00
+              16 Total adjustments. Add lines 1 through 15. Enter here and also on page 1, line 9 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 16 •                              00
+ PART III      1 Total number of dependents from Schedule DS, line 1b . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .                              1 •                              00
+               2 Amount allowed. (Multiply total number of dependents claimed on line 1 by the amount on the dependent chart
+Dependents
+                  in the instructions.) Enter amount here and on page 1, line 14 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .                              2 •                              00
+PART IV                     1 Residency Check only one box •  Full Year •  Part Year From                              2021 through                              2021.
+                            2 Did you file an Alabama income tax return for the year 2020? • Yes • No If no, state reason
+General                     3 Give name and address of present employer(s). Yours
+Information                              Your Spouse’s
+All Taxpayers               4 Enter the Federal Adjusted Gross Income •$                              and Federal Taxable Income •$                              as reported on your 2021 Federal
+Must Complete                 Individual Income Tax Return.
+This Section.               5 Do you have income which is reported on your Federal return, but not reported on your Alabama return (other than your state tax refund)? • Yes • No
+                              If yes, enter source(s) and amount(s) below: (other than state income tax refund)
+(See
+                              Source •                              Amount •                              00
+instructions)
+                              Source •                              Amount •                              00
+                              DOB                              Iss date                              Exp date
+Drivers                           (mm/dd/yyyy)•                              Your state   •                  DL# •                              (mm/dd/yyyy) •                              (mm/dd/yyyy) •
+                              DOB                              Iss date                              Exp date
+License Info                      (mm/dd/yyyy)•                              Spouse state •                  DL# •                              (mm/dd/yyyy) •                              (mm/dd/yyyy) •
+
+                              •  I authorize a representative of the Department of Revenue to discuss my return and attachments with my preparer.
+Sign Here                         Under penalties of perjury, I declare that I have examined this return and accompanying schedules and statements, and to the best of my knowledge and belief, they are
+In Black Ink                      true, correct, and complete. Declaration of preparer (other than taxpayer) is based on all information of which preparer has any knowledge.
+                              Your signature                              Date                              Daytime telephone number                          Your occupation
+Keep a copy
+of this return                                            (       )
+for your records.             Spouse’s signature (if joint return, BOTH must sign)                              Date                             Daytime telephone number                          Spouse’s occupation
+                                                          (      )
+                              Date                              Preparer’s SSN or PTIN
+                             signature
+                              Preparer’s                              Check if
+Paid                               •
+                              self-employed                              
+Preparer’s
+                             ifandself-employed)                              Daytime telephone no. (
+                              Firm’s name (or yours                              )                              E.I. No.
+Use Only
+                              address                              ZIP Code
+                              If you are receiving a refund, Form 40, line 35, mail your return to: Alabama Department of Revenue, P.O. Box 154, Montgomery, AL 36135-0001
+  WHERE TO
+     FILE
+   FORM 40                        If you are making a payment, Form 40, line 30, mail your return to: Alabama Department of Revenue, P.O. Box 2401, Montgomery, AL 36140-0001
+                              If you are not receiving a refund or making a payment, mail your return to: Alabama Department of Revenue, P.O. Box 327469, Montgomery, AL 36132-7469
+
+                              Mail only your 2021 Form 40 to one of the above addresses. Prior year returns, amended returns, and all other correspondence should be mailed to
+                              Alabama Department of Revenue, P.O. Box 327464, Montgomery, AL 36132-7464.
+
+                              ADOR
+

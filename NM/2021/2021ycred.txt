@@ -1,0 +1,71 @@
+Source: https://taxsim.nber.org/historical_state_tax_forms/NM/2021/2021ycred.pdf
+SHA-256 of the PDF: 2203e0c499659acc71f85540d80bc552af952e0c8a119ada6da04a3a20223879
+
+SECTION II                              65 or older, principal place of residence is the dwelling and
+Low Income Comprehensive Tax Rebate                              related structures—whether owned or rented—and only
+                              the amount of surrounding land reasonably necessary to
+LINE 14. To qualify for this rebate, all of the following must          use the dwelling as a home. The surrounding land may not
+be true:                              exceed five acres.
+• You have a modified gross income of $36,000 or less.
+• You were a resident of New Mexico during the tax year.                If you have more acreage than is reasonably necessary to
+• You were physically present in New Mexico for at least                maintain a dwelling, adjust the amount of property tax billed
+  six months in 2021.                              to reflect the principal place of residence only. You may use
+• You are not eligible to be claimed as a dependent of an‑              only this smaller amount to calculate the tax rebate.
+  other taxpayer for 2021.
+• You were not an inmate of a public institution for more               Example. If a taxpayer’s principal place of residence is
+  than six months in 2021.                              located on 25 acres, include the total amount of property
+                              tax billed for the house alone plus the part of the land that
+To find the amount of your low income comprehensive tax                 is reasonably necessary to maintain the residence, but not
+rebate, follow these steps:                              more than 5 acres.
+1. In the left column of Table 1, 2021 Low Income Compre-
+   hensive Tax Rebate Table, find the line that includes the       If only one acre is reasonably necessary to maintain the
+   modified gross income you entered on line 13.                   residence, divide the tax due on the land by the total number
+2. Read across to the column that shows the number of ex‑          of acres for which property tax was billed.
+   emptions you calculated on line 13a. This amount is your
+   low income comprehensive tax rebate.                            Add the property tax billed on the home to the amount of
+3. All taxpayers, other than married couples filing separate       property tax billed on the land. The total is the amount of
+   returns, enter this rebate amount on PIT‑RC, line 14. Mar‑      property tax billed. Use this total amount to calculate your
+   ried couples filing separate returns divide this amount by      rebate.
+   2 and then enter the result on PIT-RC, line 14.
+                              TABLE 1. 2021 Low Income Comprehensive Tax Rebate Table
+NOTE: Include your rebate amount on PIT-RC,               Modified Gross Income       Number of Exemptions from PIT-RC, Line
+line 25.                              from PIT-RC, Line 13                         13a
+                              6 or
+SECTION III                              But not over   1      2       3        4      5
+                              more
+Property Tax Rebate for Persons 65 or Older
+                              0         1,000    195    260    325       390   455     520
+
+This rebate is for property tax billed or rent paid              1,001            1,500    220    315    405       505   570     675
+during tax year 2021 on your principal place of                  1,501            2,500    220    315    405       505   570     705
+residence in New Mexico. The property tax rebate                 2,501            7,500    220    315    405       505   570     730
+cannot exceed $250 or, for a married taxpayer filing             7,501            8,000    205    310    390       495   575     730
+a separate return, the rebate cannot exceed $125.
+                              8,001            9,000    185    285    375       480   575     700
+
+IMPORTANT: No property tax rebate is available                   9,001           10,000    170    250    340       425   510     665
+for property that is not subject to property tax.            10,001              11,500    145    210    275       360   445     600
+                              11,501          13,000    130    185    235       295   365     480
+To qualify for a rebate all of the following must be         13,001              14,500    115    170    220       275   315     390
+  true:
+                              14,501              16,500    105    155    185       235   285     335
+• You have a modified gross income of $16,000
+  or less.                              16,501              18,000    100    130    165       210   250     300
+• You were age 65 or older on the last day of the            18,001              19,500     90    115    145       180   220     260
+  tax year.                              19,501              21,000     80    105    140       165   185     230
+• You were a resident of New Mexico during the               21,001              23,000     80    105    140       165   185     230
+  tax year.
+                              23,001              24,500     75    100    120       145   170     195
+• You were physically present in New Mexico for
+  at least six months in 2021.                              24,501              26,000     65     90     115      140   155     180
+• You are not eligible to be claimed as a depen‑             26,001              27,500     55     80    105       130   140     170
+  dent of another taxpayer for 2021.                         27,501              29,500     50     75    100       115   130     155
+• You were not an inmate of a public institution for         29,501              31,000     40     55      80      100    115    130
+  more than six months in 2021.
+                              31,001              32,500     35     50      65       80   100     105
+What is Principal Place of Residence?                        32,501              34,000     25     40      50       65    80      90
+For purposes of the property tax rebate for persons          34,001              36,000     15     35      40       55    65      75
+
+
+PIT-RC                              RC-5                              www.tax.newmexico.gov
+

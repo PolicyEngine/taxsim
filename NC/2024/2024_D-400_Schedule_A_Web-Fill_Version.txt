@@ -1,0 +1,80 @@
+Source: https://taxsim.nber.org/historical_state_tax_forms/NC/2024/2024%20D-400%20Schedule%20A%20Web-Fill%20Version.pdf
+SHA-256 of the PDF: 75f33ce4b8c99c76a8fc0be1148d346adb60b748156ab3172cfe8c5ea3123638
+
+                              ✖
+                              PRINT    CLEAR
+
+                              D-400 Schedule A                              DOR
+        Web-Fill
+         9-24                     2024 N.C. Itemized Deductions                              Use
+                              Only
+
+
+
+
+If you choose to itemize North Carolina deductions on Form D-400, Line 11, you must attach this schedule to Form D-400. If you do not, the
+Department may be unable to process your return.
+
+Last Name (First 10 Characters)                              Your Social Security Number
+
+                              Do not send a photocopy of this form.
+
+
+  N.C. Standard Deduction or N.C. Itemized Deductions
+          You may deduct from federal adjusted gross income either the N.C. standard deduction or N.C. itemized deductions. You can
+          determine the amount of your N.C. standard deduction by looking at the chart below. If you claim the N.C. standard deduction,
+          do not complete Lines 1 through 10. Instead, enter the amount of your N.C. standard deduction on Form D-400, Line 11.
+
+                              N.C. Standard Deduction
+
+             (In general, the N.C. standard deduction is equal to the amount listed below based on your filing status. However, if you
+             are not eligible for a standard deduction on the federal income tax return, your N.C. standard deduction amount is zero.
+             For more information on eligibility, see the instructions.)
+
+             If your filing status is:                              Your N.C. standard deduction is:
+                     •     Single                              $    12,750
+                     •     Head of household                              $    19,125
+                     •     Married filing jointly                              $    25,500
+                     •     Qualifying widow(er)/Surviving Spouse                              $    25,500
+                     •     Married filing separately:
+                              If your spouse does not claim itemized deductions                             $ 12,750
+                              If your spouse claims itemized deductions                              $      0
+
+             If you are not eligible for a standard deduction on your federal tax return                     $            0
+
+
+
+  1. Home Mortgage Interest (See instructions)                              1.
+
+
+  2. Real Estate Property Taxes                              2.
+
+  3. Home Mortgage Interest and Real Estate Property Taxes Before Limitation                              3.
+     (Add Lines 1 and 2)
+
+  4. Home Mortgage Interest and Real Estate Property Taxes Limitation                              4.                         20000
+  5. Home Mortgage Interest and Real Estate Property Taxes After Limitation                              5.
+     (Compare Line 3 to Line 4; enter whichever is less.)
+
+  6. Charitable Contributions (See instructions)                              6.
+
+
+  7. a. Medical and Dental Expenses Before Limitation (See instructions)                   7a.
+
+
+      b. Enter the amount from Form D-400, Line 6.                              7b.
+
+
+      c. Multiply Line 7b by 7.5% (0.075). If zero or less, enter a zero.                  7c.
+
+      d. Medical and Dental Expenses After Limitation                              7d.
+         (Subtract Line 7c from Line 7a. If Line 7c is more than Line 7a, enter a zero.)
+
+  8. Repayment of Claim of Right Income                              8.
+
+
+  9. Reserved for Future Use                              9.
+
+10. Total N.C. Itemized Deductions                              10.
+    (Add Lines 5, 6, 7d, 8, and 9. Enter the total here and on Form D-400, Line 11.)
+

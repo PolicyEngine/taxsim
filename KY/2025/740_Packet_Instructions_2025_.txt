@@ -1,0 +1,2224 @@
+Source: https://taxsim.nber.org/historical_state_tax_forms/KY/2025/740%20Packet%20Instructions%20%282025%29.pdf
+SHA-256 of the PDF: 8c56e7aa62f377032a3912dd89c99c4d98ca44d54beed67caf69939cc5f8a1d8
+
+                              COMMONWEALTH OF KENTUCKY
+                              DEPARTMENT OF REVENUE
+                              FRANKFORT, KENTUCKY 40620
+
+                              42A740(PKT) (10-25)
+
+
+
+
+                              2025
+                              Kentucky Individual
+                              Income Tax Forms
+
+
+
+
+                              revenue.ky.gov
+
+
+
+
+  Electronic Filing—It’s to your advantage! Choose one of these easy methods!
+		 
+
+Federal/State Electronic Filing—Individuals who use a professional tax practitioner to prepare their Kentucky income tax return
+can file both their state and federal returns by using the E-File Program. With no data entry, you can have your refund in just a few
+short weeks.
+Federal/State Online Filing—This filing method offers the same benefits as the Federal/State E-Filing Program, but you prepare and
+file your return from the convenience of your own home computer.
+                              TAXPAYER ASSISTANCE—revenue.ky.gov
+
+Refund Inquiries—You may check the status of your refund at refund.ky.gov. This system is available 24 hours a
+day, 7 days a week, and is updated nightly.
+
+The following information from your return will be required:
+• Your Social Security number shown on the return.
+• The exact whole-dollar amount to be refunded to you.
+
+
+
+
+Kentucky Taxpayer Service Centers—Information and forms are available in the following locations:
+
+
+Ashland                              Louisville
+1539 Greenup Avenue, Suite 501, 41101–7695                              600 West Cedar Street
+(606) 920–2037                              2nd Floor West, 40202–2310
+                              (502) 595–4512
+Bowling Green                              Northern Kentucky
+201 West Professional Park Court, 42104–3278                              Turfway Ridge Office Park
+(270) 746–7470                              7310 Turfway Road, Suite 190
+                              Florence, 41042–4871
+                              (859) 371–9049
+Corbin
+15100 North US 25E, Suite 2, 40701–6188                              Owensboro
+(606) 528–3322                              Corporate Center
+                              401 Frederica Street
+                              Building C, Suite 201, 42301–6295
+Frankfort                              (270) 687–7301
+501 High Street, 40601–2103
+                              Paducah
+(502) 564–5930 (Taxpayer Service Center)                              Clark Business Complex, Suite G
+(502) 564–4581 (General Information)                              2928 Park Avenue, 42001–4024
+(502) 564–3658 (Forms)                              (270) 575–7148
+                              Pikeville
+Hopkinsville                              Uniplex Center, Suite 203
+181 Hammond Drive, 42240–7926                              126 Trivette Drive, 41501–1275
+(270) 889–6521                              (606) 433–7675
+
+
+
+                              Kentucky Department of Revenue
+                              Mission Statement
+
+                        As part of the Finance and Administration Cabinet, the mission of the Kentucky
+                        Department of Revenue is to administer tax laws, collect revenue, and provide services
+                        in a fair, courteous, and efficient manner for the benefit of the Commonwealth and its
+                        citizens.
+
+
+                              * * * * * * * * * * * * * * * * * *
+                        The Kentucky Department of Revenue does not discriminate on the basis of race, color,
+                        national origin, sex, age, religion, disability, sexual orientation, gender identity, veteran
+                        status, genetic information or ancestry in employment or the provision of services.
+                              What’s New
+STANDARD DEDUCTION—For 2025, the standard deduction is $3,270.
+
+INDIVIDUAL INCOME TAX RATE—For 2025, the tax rate for individual income tax is 4%.
+
+FAMILY SIZE TAX CREDIT—This credit provides benefits to individuals and families at incomes up to 133 percent of
+the threshold amount based on the federal poverty level. The 2025 threshold amount is $15,650 for a family size of one,
+$21,150 for a family of two, $26,650 for a family of three, and $32,150 for a family of four or more.
+
+INTERNAL REVENUE CODE DATE—HB 775 updated KRS 141.010(21) to change the Internal Revenue Code (IRC)
+reference date from December 31, 2023, to December 31, 2024, for purposes of computing corporation and individual
+income taxes. However, taxpayers who placed property into service after September 10, 2001, are required to compute
+Kentucky depreciation under IRC Section 168 according to the provisions in effect on December 31, 2001. Taxpayers who
+placed property into service after September 10, 2001, but before January 1, 2020, are required to compute the expense
+deduction under IRC Section 179 according to provisions in effect on December 31, 2001. Taxpayers who placed property
+into service on or after January 1, 2020, are required to compute the expense deduction under IRC Section 179 according
+to provisions in effect on December 31, 2003, except that the phase-out provisions of IRC Section 179, limiting the qualifying
+investment in property, shall not apply.
+
+FEDERAL TAX LAW CHANGES—Recent federal income tax changes were enacted after Kentucky’s conformity date set
+forth in KRS 141.010(21). As a result, these federal changes do not apply to Kentucky returns. Items such as
+qualified tips, overtime income, and car loan interest are not deductible on the Kentucky return. Social Security
+income, which was already exempt from Kentucky taxation prior to the federal updates, remains exempt under KRS
+141.019(1)(e).
+
+QUALIFIED BROADBAND INVESTMENT TAX CREDIT—For taxable years beginning on or after January 1, 2025, but
+before January 1, 2029, a nonrefundable and nontransferable credit allowed against the taxes imposed by KRS 141.020 or
+KRS 141.040 and KRS 141.0401 is available for the expansion of broadband services in Kentucky. The credit application
+must be submitted to the Department of Revenue by December 31 of the current calendar year. The Department will review
+and approve the allowable credit amount by February 1. The total amount of Qualified Broadband Investment Tax Credit is
+capped at $5 million dollars annually.
+
+                              Reminders
+REFUNDABLE PASS-THROUGH ENTITY TAX CREDIT—The Kentucky General Assembly passed HB 5 during the 2023
+Regular Session that established a new Section of KRS Chapter 141 allowing an authorized person to make an annual
+election to file and pay income tax at the entity level on behalf of the pass-through entity effective for tax years beginning
+January 1, 2022. Individual owners filing Kentucky individual income tax returns with tax imposed by KRS 141.020 are
+allowed a refundable pass-through entity tax credit passed through on Form PTET-CR. The credit may be claimed on
+Kentucky Form 740 or Form 740NP, line 31(g), Refundable Pass-Through Entity Tax Credit.
+
+INVENTORY TAX CREDIT WORKSHEET—A new Kentucky Inventory Tax Credit Worksheet has been added to the
+Schedule ITC instructions. If an amount is claimed on Section A, line 23 of the Schedule ITC, the Kentucky Inventory Tax
+Credit Worksheet should be completed for each entity that has passed through an Inventory Tax Credit to the individual
+income tax return. A Worksheet INV would not be utilized when the Schedule INV is taxed as an individual. A Schedule INV
+and Worksheet INV should not be submitted for the same entity.
+
+The new Kentucky Inventory Tax Credit Worksheet is below.
+
+           Kentucky Inventory Tax Credit Worksheet
+
+                             Worksheet INV
+Complete a separate worksheet for each entity. Retain for your
+records.
+
+Name of Entity_______________________________________
+
+FEIN______________________________________________
+
+Percentage of Ownership ........................... _____________ %
+
+Distributive Share of Allowable Inventory
+  Tax Credit. ................................................ _______________
+                              1
+This page has been intentionally left blank.
+
+
+
+
+                     2
+42A740(I) (10-25)                        2025 Kentucky Individual Income Tax
+                              Instructions for Form 740
+
+                              General Information
+Which form should I file?
+File Form 740 if you are a full-year
+                              Free Electronic Filing                         Address Change
+Kentucky resident and meet the filing          Options                              If you move after you file your tax return,
+requirements in the Instructions for
+                              please notify the Kentucky Department of
+Form 740.                              You may visit https://revenue.ky.gov/          Revenue of your new address. This can
+                              Individual/Pages/FreeFileSoftware.             be done by sending a change of address
+File Form 740-NP if you are a nonresi-         aspx for free electronic filing options.       card (available at your local post office) to:
+dent and:                              You may qualify to file your federal and       Taxpayer Assistance Section, Kentucky
+                              Kentucky individual income tax returns         Department of Revenue, P.O. Box 181,
+• had income from Kentucky sources.            for free depending on your income level.       Station 56, Frankfort, KY 40602-0181.
+                              Some offers require state and federal          Notification can also be made to any
+or are a part-year Kentucky resident           returns to be filed at the same time. The      Kentucky Taxpayer Service Center. A list of
+  and:                              Kentucky Department of Revenue does            locations is included in your packet.
+                              not endorse any specific tax filing product.
+• moved into or out of Kentucky during the     Each software company is responsible
+  taxable year.                              for the accuracy of the software program
+• had income while a Kentucky resident.        instructions and calculations. However, all
+• had income from Kentucky sources while       software packages will produce a return
+  a nonresident.                              which contains the required data fields. The
+                              Kentucky Department of Revenue does
+                              Refund Inquiries
+File Form 740-NP-R if you are a resident       not offer technical assistance for these       You may check the status of your refund at
+of a reciprocal state: Illinois, Indiana,      software products. You should contact the      refund.ky.gov. This system is available 24
+Michigan, Ohio, Virginia, West Virginia        tax software customer service department       hours a day, 7 days a week, and is updated
+and Wisconsin and you had Kentucky             if you have issues using any of the software   nightly. The following information from your
+income tax withheld and had no other           products.                              return will be required:
+income from Kentucky sources.
+                              Kentucky also offers another option for        • Your Social Security Number shown on the
+                              filing your state return electronically,         return.
+                              free of charge. If you would like to fill      • The exact whole-dollar amount to be
+                              out your Kentucky forms and schedules            refunded to you.
+Computer–Generated                             without sof t ware help or assistance
+                              Information about electronically filed returns
+Returns and 2–D                              you may use the K Y Fi le website.
+                              KY File allows you to file current year
+                              should be available within 72 hours of
+Barcode                              Kentucky individual income tax returns
+                              receipt. Information about other refund re-
+                              quests filed on paper will be available after
+                              and is designed to be the simple electronic
+                              the return has completed initial processing
+Most software packages produce a 2-D           equivalent of a paper form. It will provide
+                              (approximately 12 weeks).
+barcode. The Department of Revenue             basic mathematical and error checks but
+scans the barcode that contains all of the     unlike most other software it does not
+information needed to process your return.     ask about or explain tax situations. Your
+The barcode is printed in the upper right–     federal forms should be completed before
+hand corner of the return when you prepare     accessing the KY File website. You can
+your return using an approved software         access the KY File website at Filetaxes.
+package. Last minute changes should            ky.gov .                              Need a Copy of
+be entered into the program and the entire                              Your Tax Return?
+return printed again so that the barcode
+also contains the correct information.
+                              If you need a copy of your tax return,
+This barcode should not be covered up or
+marked through. Using the barcode reduces
+                              Where to Get Forms                             you must send your request in writing to:
+                              Taxpayer Assistance Section, Kentucky
+data entry errors for the department and       Forms and instructions are available           Department of Revenue, P.O. Box 181,
+results in a faster refund for you.            online from the Department of Revenue’s        Station 56, Frankfort, KY 40602-0181 or
+                              website at revenue.ky.gov and at all           fax to (502) 564-3392. Please include your
+Check to be sure your software generates       Kentucky Taxpayer Service Centers. They        name(s) as it appeared on your return,
+an acceptable form. A list of vendors whose    may also be obtained by writing FORMS,         Social Security number(s), your complete
+software has been approved is posted on the    Kentucky Department of Revenue, 501            mailing address, and a photo ID. To ensure
+Internet at revenue.ky.gov, the Department     High Street, Station 23B, Frankfort, KY        confidentiality, all requests must include
+of Revenue’s website.                          40601, or by calling (502) 564-3658.           your signature.
+
+
+
+
+                              3
+                              If your spouse died in 2025 and you did
+                              not remarry in 2025, you can file jointly or
+How Long Should                              separately on a combined return. The return
+                              should show your spouse’s 2025 income
+                              Income Tax Withholding
+Records be Kept?                              before death and your income for all of          for 2026
+                              2025. You can also file jointly or separately
+Keep a copy of your tax return, worksheets       on a combined return if your spouse died         You may elect to increase your withholding
+and records of all items appearing on it         in 2026 before filing a 2025 return. Write       by updating your K-4 with your employer.
+(such as Forms W-2 and 1099 or other             “Filing as surviving spouse” in the area         Or if you do not expect to have any tax
+receipts) until the statute                      where you sign the return. If someone else       liability for the current year or you meet the
+of limitations runs out for                      is the personal representative, he or she        modified gross income requirement, you
+that return. Usually, this is                    must also sign.                              may be entitled to claim an exemption from
+four years from the date the                              withholding of Kentucky income tax.
+return was due or filed (with
+extensions), or the date the
+tax was paid, whichever
+is later. You should keep
+some records longer. For
+                              Death of Military                              2026 Estimated Tax
+example, keep property records (including        Personnel Killed                              Payments
+those on your home) as long as they are
+needed to figure the basis of the original or    in Line of Duty
+                              Individuals who can reasonably expect
+replacement property.
+                              KRS 141.019(k) exempts all income earned         to have income of more than $5,000
+                              by soldiers killed in the line of duty from      from which no Kentucky income tax will
+                              Kentucky tax for the year during which the       be withheld may be required to make
+                              death occurred and the year prior to the year    estimated tax payments on Form 740-ES.
+Filing as an Injured                             during which the death occurred.                 However, if the amount of estimated tax is
+                              $500 or less, no estimated payments are
+Spouse on Your                              The exemption applies to tax years               required. Individuals who do not prepay at
+                              beginning after December 31, 2001. The
+Federal Form 1040?                              income exclusion applies to all income
+                              least 90% of the tax to be shown on the
+                              2026 tax return, or 100% of the tax shown
+                              from all sources of the decedent, not just
+                              on the 2025 tax return, may be subject to
+Kentucky does not recognize the federal          military income. The exclusion includes all
+                              a penalty for underpayment of estimated
+injured spouse form. Income tax refunds          federal and state death benefits payable to
+                              the estate or any beneficiaries.                 tax. For more information on calculating
+may be withheld by the department if you
+                              the penalty, please refer to Form 2210‑K.
+owe money to the Kentucky Department
+                              Amended returns may be filed for the year        Prepayments for 2026 may be made
+of Revenue, another state agency or the
+                              the soldier was killed in the line of duty and   through withholding, a credit forward of
+Internal Revenue Service.
+                              the year prior to the year of death. The         a 2025 overpayment or estimated tax
+Kentucky law requires the offset of the entire   amended returns must be filed within the         installment payments.
+refund if a joint return is filed. If spouses    statute of limitations period; four years from
+want to keep their tax liabilities and/          the due date, the extended due date or the       Estimated tax installments may
+                              date the tax was paid, whichever is later.       now be made electronically at
+or refunds separate, each must file
+a separate tax form. If you choose to                              revenue.ky.gov, using Form EPAY, or when
+                              If a combined return was filed, the exclusion    electronically filing your return using Form
+file separately on a combined return, for        would apply to the income reported in
+agencies other than the Department of                              8879-K, or through mailing a 740-ES with
+                              Column A or Column B of the Kentucky
+Revenue, the refund will be apportioned                              payment.
+                              return attributable to the military member.
+between spouses, based on each spouse’s          If a joint return was filed, the income must
+income. The indebted spouse’s refund will        be separated accordingly. Refunds will be        The instructions for Form 740-ES include
+then be paid to the appropriate agency.          issued in the names on the original return.      a worksheet for calculating the amount
+                              Beneficiaries or estates that received death     of estimated tax due and for making
+                              benefits that were included in a Kentucky        installment payments. These forms may
+                              return may file an amended return to request     be obtained from the Kentucky Department
+                              a refund of taxes paid on the benefit.           of Revenue, P. O. Box 518, Frankfort, KY
+Death of a Taxpayer                              40602-0518, or any Kentucky Taxpayer
+                              The Department of Revenue will use the           Service Center, or by calling (502) 564-
+If a taxpayer died before filing a return for    Veterans Administration definition for “in       3658.
+2025, the taxpayer’s spouse or personal          the line of duty,” which states that a soldier
+representative may have to file and sign         is in the line of duty when he or she is in
+a return for that taxpayer. A personal           active military service, whether on active
+representative c an be an executor,              duty or authorized leave; unless the death
+                              was the result of the person’s own willful
+administrator or anyone who is in charge
+                              misconduct.
+of the deceased taxpayer’s property. If the
+deceased taxpayer did not have to file a
+return but had tax withheld, a return must
+be filed to get a refund. The person who
+files the return should check the applicable
+deceased box at the top of the return.
+
+
+                              4
+                              IRS extensions by e-file (by personal
+                              computer or a tax professional) —
+Return Adjustments                            Confidentiality                              Enclose a copy of Form 4868 with the
+                              confirmation number in the
+                              lower right-hand corner of
+If the Department of Revenue adjusts          Kentucky Revised Statute 131.190 requires
+                              the form or a copy of the
+your return and you do not understand the     the Department of Revenue to maintain
+                              electronic acknowledgment.
+adjustment(s), you may write to Taxpayer      strict confidentiality of all taxpayer records.
+Assistance, Kentucky Depar tment of           No employee of the Department of Revenue            Military Personnel—Kentucky residents
+Revenue, P.O. Box 181, Station 56,            may divulge any information regarding the           who are in the military are often granted
+Frankfort, KY 40602-0181, fax your request    tax returns, schedules or reports required          extensions for tax filings when serving
+to Taxpayer Assistance (502) 564-3392,        to be filed. However, the Department of             outside the United States. Any extension
+or call (502) 564-4581. Please include        Revenue is not prohibited from providing            granted for federal income tax purposes
+your name(s) as it appears on your return,    evidence to or testifying in any court of           will be honored for Kentucky income tax
+complete Social Security Number(s), notice    law concerning official tax records. Also,          purposes.
+number(s), and daytime contact information.   Department of Revenue employees
+                              or any other person authorized to                   Combat Zone Extension—Members
+If you disagree with an adjustment made
+                              access confidential state information               of the Army, Navy, Marines, Air Force,
+to your return, you must appeal the
+                              are prohibited from intentionally viewing           Coast Guard, or Public Health Service of
+adjustment by submitting a written protest
+                              such information without an official need           the United States government who serve
+within 60 days of notification.
+                              to view.                              in an area designated as a combat zone
+                              by presidential proclamation shall not be
+                              required to file an income tax return and pay
+                              The department may provide official                 the taxes, which would otherwise become
+                              information on a confidential basis to the
+Amended Returns                              Internal Revenue Service or to any other
+                              due during the period of service, until 12
+                              months after the service is completed.
+                              governmental agency with which it has               Members of the National Guard or any
+If you discover that you omitted deductions   an exchange of information agreement                branch of the Reserves called to active duty
+or otherwise improperly prepared your         whereby the department receives similar             to serve in a combat zone are granted the
+return, you may obtain a refund by filing     or useful information in return.                    same extension.
+an amended return within four years of
+the due date of the original return. You                              Interest and Penalties—Interest at the
+are required to file an amended return                              “tax interest rate” applies to any income tax
+to report omitted income. For 2017 and                              paid after the original due date of the return.
+later use form 740 and check the box                              If the amount of tax paid by the original due
+for amended. For 2016 and prior, use                              date is less than 75 percent of the tax due,
+Form 740-X. You may obtain these                              a late payment penalty may be assessed
+forms by contacting a Kentucky Taxpayer
+Service Center or writing FORMS,
+                              Extension of Time                              (minimum penalty is $10).
+
+Kentucky Department of Revenue, P. O.         to File                              Interest and penalty charges can be
+Box 518, Frankfort, KY 40602-0518. You                              avoided or reduced by sending payment
+may also download forms at revenue.                              with your extension request by the due date.
+                              Taxpayers who are unable to file a return by        If you wish to make a payment prior to the
+ky.gov the Department of Revenue’s            April 15 may request an extension of time to
+website.                              due date of your return when using the:
+                              file their return. Taxpayers may elect to file
+                              this request electronically or by mailing the       (1) Kentucky Extension—Complete
+                              extension to the Department of Revenue on               Section II, Kentucky Extension
+                              or before the due date of the return. The               Payment Voucher, of the Application
+                              request must state a reasonable cause for               for Extension of Time to File, Form
+Federal Audit                              the inability to file. Inability to pay is not an       740EXT, and send with payment. Write
+Adjustments                              acceptable reason. Acceptable reasons                   “KY Income Tax—2025” and your
+                              include, but are not limited to, destruction of         Social Security number(s) on the face
+Taxpayers who have received a final           records by fire or flood and serious illness            of the check.
+determination of an Internal Revenue          of the taxpayer. Extensions are limited
+                              to six months. A copy of the Kentucky               (2) Federal Automatic Extension—Make
+Service audit must submit a copy to
+                              extension request must be enclosed                      a copy of the lower portion of the
+the department within 180 days of its
+                              with your paper return. If you file your                federal Application for Automatic
+conclusion. The information should be
+                              return electronically, you must indicate                Extension, Form 4868, and send
+submitted to the Individual Governmental
+                              that an extension was filed by checking                 with payment. Make check payable
+Program Section, Kentucky Department
+                              the appropriate box in the software.                    to Kentucky State Treasurer, write
+of Revenue, P.O. Box 1074, Station 68,
+                              “KY Income Tax–2025” and your Social
+Frankfort, KY 40602-1074.
+                              Security number on the face of the
+                              Individuals who receive a federal extension
+                              check. Enclose the check, Federal
+                              are not required to request a separate
+                              extension and send to Kentucky
+                              Kentucky extension. They can meet the
+                              Department of Revenue, Frankfort KY
+                              requirements by enclosing a copy of the
+                              40620-0009.
+                              application for automatic federal extension
+                              to the Kentucky return.
+
+
+
+                              5
+Personal Property
+Forms
+Kentucky business taxpayers are reminded
+to report all taxable personal property,
+except motor vehicles, owned on January 1
+to either the property valuation administrator
+in the county of residence (or location of
+business) or the Office of Property Valuation
+in Frankfort. Tangible personal property is
+
+
+                              
+to be reported on the Tangible
+Personal Property Tax Return,
+Form 62A500. The due date
+for this return is May 15.
+Do not mail this return with your income
+tax return; use a separate envelope.
+
+
+
+
+Kentucky State
+Treasury—Unclaimed
+Property
+Individuals—The Kentucky State Treasury
+may be holding unclaimed property for
+you or your family. The Treasury holds
+hundreds of millions of dollars from bank
+accounts, payroll checks, life insurance,
+utility deposits, and other types of property
+that have been unclaimed by the owners.
+Please visit treasury.ky.gov or www.
+missingmoney.com for more information
+on how to locate and claim any funds that
+may belong to you.
+
+Businesses—Kentucky businesses are
+required to comply with the Kentucky
+Revised Uniform Unclaimed Property Act,
+codified as KRS Chapter 393A. If you have
+uncashed vendor checks, payroll checks,
+unclaimed customer deposits or refunds,
+or other types of property belonging to
+third–parties, you may be required to turn
+the property over to the Kentucky State
+Treasury.  Please review KRS Chapter
+393A, or visit treasury.ky.gov for more
+information.
+
+
+
+
+                              6
+                              2025 FEDERAL/KENTUCKY INDIVIDUAL INCOME TAX DIFFERENCES
+Kentucky income tax law is based on the federal income tax law in effect          The chart below provides a quick reference guide to the major federal/
+on December 31, 2024. The Department of Revenue generally follows                 Kentucky differences. It is not intended to be all inclusive. Items not listed
+the administrative regulations and rulings of the Internal Revenue Service        may be referred to the Department of Revenue to determine Kentucky
+in those areas where no specific Kentucky law exists.                             tax treatment.
+                              PROVISION                              FEDERAL                              KENTUCKY
+                              TAX TREATMENT                              TAX TREATMENT
+ 1.   Interest from Federal Obligations                              Taxable                              Exempt
+
+ 2.   Retirement Income from:
+                              Partially exempt if retired
+      Commonwealth of Kentucky Retirement Systems                              Taxable                         after December 31, 1997;
+                              exempt if retired before
+      Kentucky Local Government Retirement Systems                              Taxable                         January 1, 1998;
+
+      Federal and Military Retirement Systems                              Taxable                         Schedule P may be required
+
+ 3.   Pensions and Annuities Starting After 7/1/86 and Before 1/1/90              3-year recovery rule eliminated              3-year recovery rule retained
+
+ 4.   Other Pension and Annuity Income                              Taxable                    100% excludable up to $31,110 per tax-
+                              payer; Schedule P may be required
+ 5.   Benefits from U.S. Railroad Retirement Board                              May be taxable                 Exempt; Schedule P may be required
+
+ 6.   Social Security Benefits                              May be taxable                              Exempt
+
+ 7.   Capital Gains on Sale of Kentucky Turnpike Bonds                              Taxable                              Exempt
+
+ 8.   Other States’ Municipal Bond Interest Income                              Exempt                              Taxable
+
+ 9.   Kentucky Local Government Lease Interest Payments                              Taxable                              Exempt
+
+10.   Capital Gains on Property Taken by Eminent Domain                              Taxable                              Exempt
+
+11.   Election Workers—Income for Training or Working at Election                            Taxable                              Exempt
+      Booths
+12.   Artistic Contributions                              Noncash contribution allowed as itemized   Appraised value allowed as itemized
+                              deduction                              deduction or adjustment to income
+13.   State Income Taxes                              Deductible                              Nondeductible
+
+14.   Leasehold Interest—Charitable Contribution                              May be deductible                  Deductible; Schedule HH required
+
+15.   Work Opportunity Credit (federal Form 5884)                            Tax credit allowed; wage expense reduced                 No credit allowed
+                              by amount of credit
+16.   Welfare to Work Credit (federal Form 8861)                             Tax credit allowed; wage expense reduced                 No credit allowed
+                              by amount of credit
+17.   Child and Dependent Care Credit                              Tax credit based on expenses                      20% of federal credit
+
+18.   Family Size Tax Credit                              No credit allowed               Decreasing tax credit allowed
+
+19.   Education Tuition Tax Credit                              Tax credit based on expenses          Credit allowed
+                              Form 8863-K required
+20.   Child’s Income Reported by Parent                              Permitted; taxed at parent’s rate                      Not permitted
+
+21.   Active Duty Military Pay                              Taxable                              Exempt
+
+22.   Certain Business Expenses of Reservists                              Deductible                              Nondeductible
+
+23.   Moving Expenses for Members of the Armed Forces                              Deductible                              Nondeductible
+
+24.   Medical and Dental Expenses                              Deductible                              Nondeductible
+
+25.   Local Income Taxes                              Deductible—limited                              Nondeductible
+
+26.   Real Estate Taxes                              Deductible—limited                              Nondeductible
+
+27.   Personal Property Taxes                              Deductible—limited                              Nondeductible
+
+28.   Casualty and Theft Losses                              Deductible                              Nondeductible
+
+29.   Job Expenses and Other Miscellaneous Deductions                              Nondeductible                              Nondeductible
+
+30.   Qualified Tips                              May be Deductible                              Nondeductible
+
+31.   Overtime Income                              May be Deductible                              Nondeductible
+
+32.   Car Loan Interest                              May be Deductible                              Nondeductible
+
+
+                              7
+This page has been intentionally left blank.
+
+
+
+
+                     8
+                              INSTRUCTIONS
+                              2025 FORM 740
+                              Do You Have to File a Kentucky Return?
+If you were a Kentucky resident for the entire year, your filing                  KENTUCKY ADJUSTED GROSS INCOME
+requirement depends upon your family size, modified gross                         (Use Chart B if Modified Gross Income is Greater Than
+income, Kentucky adjusted gross income and income from self-                      the Amounts in Chart A)
+employment. You must file if your modified gross income exceeds
+the amount in Chart A and your Kentucky adjusted gross income
+                              Kentucky Adjusted Gross Income—Consists of your federal
+exceeds the amount in Chart B.
+                              adjusted gross income plus any additions and subtractions from
+Complete your federal tax return first. If you are not required to                Schedule M, Modifications to Federal Adjusted Gross Income.
+file a federal tax return, see instructions for line 5.
+
+MODIFIED GROSS INCOME AND FAMILY SIZE
+(Use With Chart A)
+Family Size—Consists of yourself, your spouse if married and                              Chart B
+living in the same household and qualifying children. For the
+purposes of computing the Family Size Tax Credit, the maximum                              Your Kentucky
+                              		                              Adjusted Gross Income
+family size is four.
+                              If Your Filing Status is:                 is greater than:
+Qualifying Dependent Child—Means a qualifying child as
+defined in Internal Revenue Code Section 152(c), and includes                        Single—
+a child who lives in the household but cannot be claimed as a                        Under age 65.......................... and .................. $ 3,270
+dependent if the provisions of Internal Revenue Code Section
+152(e)(2) and 152(e)(4) apply. In general, to be a taxpayer’s                        Single—
+qualifying child, a person must satisfy four tests:                              Age 65 or over or blind........... and .................. $ 4,270
+• Relationship—The taxpayer’s child or stepchild (whether                            Single—
+   by blood or adoption), foster child, sibling or stepsibling, or a
+                              Age 65 or over and blind........ and .................. $ 5,270
+   descendant of one of these.
+• Residence—Has the same principal residence as the taxpayer                         Taxpayer and Spouse—
+   for more than half the tax year. A qualifying child is determined                 Both under age 65.................. and .................. $ 3,270
+   without regard to the exception for children of divorced or
+   separated parents. Other federal exceptions apply.                              Taxpayer and Spouse—
+• Age—Must be under the age of 19 at the end of the tax year,                        One age 65 or over. ............... and .................. $ 4,270
+   or under the age of 24 if a full-time student for at least five
+   months of the year, or be permanently and totally disabled at                     Taxpayer and Spouse—
+   any time during the year.                              Both age 65 or over................ and .................. $ 5,270
+• Support—Did not provide more than one-half of his/her own
+   support for the year.
+Modified Gross Income—Modified gross income is the greater
+of federal adjusted gross income adjusted to include interest                     TAXPAYERS WITH SELF–EMPLOYMENT INCOME—Must file
+income derived from municipal bonds (non-Kentucky) and lump-                      a Kentucky individual income tax return regardless of the amount
+sum pension distributions not included in federal adjusted gross                  of Kentucky adjusted gross income used in the Chart B if you
+income; or Kentucky adjusted gross income adjusted to include                     have gross receipts from self-employment in excess of modified
+lump-sum pension distributions not included in federal adjusted                   gross income for your family size in Chart A.
+gross income.
+                              Part-time or part-year workers may have income taxes withheld
+                              from their paychecks even though the filing requirements are not
+                              met. An income tax return must be filed to claim a refund of the
+                              Chart A                              Kentucky taxes withheld.
+      		                              Your Modified Gross
+      If Your Family Size is:               Income is greater than:
+      One........................... and .......................... $15,650                   TIP: Even though the filing requirements are
+      Two........................... and ..........................$21,150
+      Three........................ and ..........................$26,650                    not met, an income tax return must be filed to
+                              claim a refund of the Kentucky taxes withheld.
+      Four or More............. and ..........................$32,150
+
+
+                              9
+FILING REQUIREMENTS (Continued)                              Taxpayers who expect refunds should file as early as possible to
+                              receive refunds promptly. If you have your tax return prepared by
+A child meeting the filing requirements must file a return even              another person, you may wish to mail the return yourself in order
+though being claimed as a dependent by the parent. Kentucky                  to ensure prompt filing.
+income tax law contains no special provisions for taxing the in-
+come of a minor child at the parent’s tax rates nor the reporting
+of income of a child on the parent’s return.                              Social Security Number
+Generally, all income of Kentucky residents, regardless of where
+it was earned, is subject to Kentucky income tax.                            Social Security Number—You are required to provide your
+                              full Social Security number per Section 405, Title 42, of the
+Nonresidents and part-year residents must report income                      United States Code. This information will be used to establish
+on Form 740-NP.                              your identity for tax purposes only.
+
+Military Personnel—MILITARY PAY EXCLUSION—Effective for
+taxable years beginning on or after January 1, 2010, all military
+pay received by active duty members of the Armed Forces of the                          Political Party Fund Designation
+United States, members of reserve components of the Armed
+Forces of the United States, and members of the National Guard               You may designate $2 of your taxes to either the Democratic or
+will be exempt from Kentucky income tax per KRS 141.019(l).                  Republican party if you have a tax liability of at least $2 ($4 for
+                              married persons filing joint returns). Fifty cents will be paid to the
+Soldiers will claim the exemption by excluding military pay                  corresponding political organization in your county of residence
+when filing a Kentucky individual income tax return starting with
+                              and the remainder will be paid to the respective state political
+the 2010 return. Provided the military member has no income
+                              party. This designation will not increase your tax or decrease
+other than military pay, he or she would not be required to file
+                              your refund. You may make this designation by checking the
+a Kentucky income tax return. The military pay exemption ap-
+                              applicable box. A taxpayer and spouse may each make a
+plies to all Kentucky military members regardless of where the
+member is stationed. Kentucky income tax should no longer                    designation. Persons making no
+be withheld from checks received for military pay, beginning                 designation should check the “No
+January 1, 2010. If Kentucky income tax is incorrectly withheld              Designation” box.
+from a soldier’s military pay, the Department of Revenue will
+refund the tax withheld.
+                              Reporting Periods and Accounting Procedures
+Kentucky residents who are in the military are often granted
+extensions for military service when serving outside the United
+States. Any extension granted for federal income tax purposes                Kentucky law requires taxpayers to report income on the same
+will be honored for Kentucky income tax purposes.                            calendar or fiscal year and to use the same methods of accounting
+                              as required for federal income tax purposes. Any federally ap-
+For Fiscal Year Filers Only—Most people pay taxes for a                      proved change in accounting period or methods must be reported
+calendar year. However, if you file for a taxable year other than            to the Kentucky Department of Revenue. Enclose a copy of the
+a calendar year or for part of a year, enter the beginning and               federal approval.
+ending dates of that year on the line at the top of the form.
+                              Changes to federal income tax law made after the Internal Rev-
+For Deceased Taxpayers—If a taxpayer died before filing a                    enue Code reference date contained in KRS 141.010(15) shall
+return for 2025, the person who files the return should check                not apply for purposes of Chapter 141 unless adopted by the
+the applicable deceased box.                              General Assembly.
+
+                When and Where to File
+                              Filing Status
+The income tax return for calendar                APRIL 2026
+year 2025 must be postmarked or                              Legal liabilities are affected by the choice of filing status.
+                              S   M    T   W    T   F   S
+submitted electronically no later than                              Married persons who file joint or combined returns are jointly and
+                                 				 1 2 3 4
+April 15, 2026, to avoid penalties and     5 		 6 7 8 9 10 11                severally liable for all income taxes due for the period covered by
+interest. Mail to:                              15
+                              12 13 14 15 16 17 18
+                              19 20 21 22 23 24 25
+                              the return. That is, each spouse may be held legally responsible
+                              26 27 28 29 30                      for payment of taxes on income earned by the other. If spouses
+Refund/Other Returns                              want to credit the refund of one against the liability of the other or
+                              combine their tax liabilities or refunds, they must file a combined
+Kentucky Department of Revenue
+                              return. If spouses want to keep their tax liabilities and/or
+Frankfort, KY 40618-0006
+                              refunds separate, each must file a separate tax form.
+Pay Returns
+
+Kentucky Department of Revenue
+Frankfort, KY 40619-0008                                    Check the box that describes your filing status. If you are
+                              married, filed a joint federal return and both you and your
+                              spouse had income, you may be able to reduce your tax by using
+                              Filing Status 2 rather than Filing Status 3.
+
+
+                              10
+Filing Status 1, Single—Use this filing status if you are                  of differences, see the Federal/Kentucky Individual Income Tax
+unmarried, divorced, widowed, legally separated by court decree,           Differences chart and the line-by-line instructions.
+or if you filed as “Head of Household” or “Qualifying Widow(er)”
+on your federal return.                              Line 6—Additions to Federal Adjusted Gross Income—Enter
+                              amount from Schedule M, Part I, line 6.
+Filing Status 2, Married Filing Separately on This Combined
+Return—Use this filing status to report your incomes individually          Line 8—Subtractions from Federal Adjusted Gross
+but on only one tax form. You do this by filling in both Columns A         Income—Enter amount from Schedule M, Part II, line 17.
+and B. You may file separately on this combined return regardless
+of whether you filed jointly or separately for federal purposes if         Line 9—Kentucky Adjusted Gross Income—Subtract line 8
+both you and your spouse had income. This filing status usually            from line 7. This is your Kentucky Adjusted Gross Income.
+results in a lower tax than Filing Status 3.
+
+Each spouse must claim his or her own income and deductions.
+The total of line 5, Columns A and B, must equal the combined                              Taxable Income
+federal adjusted gross income.
+
+Filing Status 3, Married Filing Joint Return—Use this filing               Line 10, Deductions—Taxpayers may elect to itemize deductions
+status if you and your spouse choose to file a joint return even           or elect to use the standard deduction of $3,270. If one spouse
+if one spouse had no income. Jointly means that you and your               itemizes deductions, the other must itemize. See specific
+spouse add your incomes together and report in Column B. If                instructions for Schedule A.
+both you and your spouse have income, it may be to your benefit
+                              Itemizers, complete Schedule A and enter allowable deductions
+to use Filing Status 2.
+                              on line 10.
+Filing Status 4, Married Filing Separate Returns—If using                  Nonitemizers, enter the standard deduction of $3,270. If married
+this filing status, you and your spouse must file two separate tax         filing separately on a combined return, enter $3,270 in both
+forms. When filing separate returns, the name and Social Security          Columns A and B. If filing a joint return, only one $3,270
+number of each spouse must be entered on both returns. Enter               standard deduction is allowed.
+the spouse’s Social Security number in the block provided, and
+enter the name on line 4.                              Line 11—Subtract line 10 from line 9. This is your Taxable
+                              Income.
+
+                 Adjusted Gross Income
+                              Tax
+Line 5, Federal Adjusted Gross Income
+Enter the total amount of your federal adjusted gross income from          Line 12—Determining Your Tax
+your federal income tax return in Column B if Filing Status 1, 3 or
+4 is used. Use Column A only when entering your spouse’s income            Tax Computation—Multiply line 11 by four percent (.04).
+on a combined return (Filing Status 2). When using Filing Status 2,
+Columns A and B, line 5, must equal your federal adjusted gross            Farm Income Averaging, Schedule J—If you elect farm income
+income. (Do not confuse federal adjusted gross income with                 averaging on your federal return, you may also use this method
+federal taxable income shown on the federal return.)                       for Kentucky. The amount of income you may average is limited
+                              to the amount elected for federal purposes. Enter tax
+Where taxpayer and spouse have filed a joint return for federal            from Schedule J, line 22, on Form 740, line 12, and
+income tax purposes and have not elected to file a joint Kentucky          check the box for “Schedule J.” Enclose completed
+income tax return, each spouse must claim his or her own income            Schedule J.
+and deductions.
+                              Line 13, Lump-Sum Distribution—Special 10–Year
+If you are not required to file a federal income tax return, enter
+                              Averaging—Kentucky allows a special 10-year averaging
+on line 5 the total of wages, salaries, tips, fees, commissions,
+                              method for determining tax on lump-sum distributions received
+bonuses, other payments for personal services, taxable
+                              from certain retirement plans that qualify for federal 10-year
+scholarships and fellowships, taxable interest and dividends,
+                              averaging. If this special method is used for federal purposes,
+trade or business income, unemployment compensation and all
+                              Form 4972-K, Kentucky Tax on Lump-Sum Distributions, and
+other income from sources within and without Kentucky including
+                              Schedule P, Pension Income Exclusion, must be filed with Form
+amounts not reported on enclosed wage and tax statements
+                              740. Enter tax from Form 4972-K and check the box.
+(Schedule KW-2). If you have income not supported by a wage
+and tax statement, enclose a supporting schedule showing the
+                              Recycling Composting Recapture—Enter amount from
+source and amount.
+                              Schedule RC-R and check the box.
+Determining Kentucky Adjusted Gross Income—Kentucky law
+requires that the individual income tax return begin with federal          Distilled Spirits Recapture—Enter amount from Schedule DS-R
+adjusted gross income and be adjusted for any differences to               and check the box.
+arrive at Kentucky adjusted gross income. Schedule M is designed
+to make “additions to” federal adjusted gross income and provides          Angel Investor Recapture—Enter amount of Angel investor
+for “subtractions from” federal adjusted gross income. For a list          income tax credit recapture and check the box.
+
+                              11
+If Form 4972-K, Schedule RC-R, Schedule DS-R and/or you had                Enter Family Size. See Schedule ITC for instructions.
+an angel investor recapture, add the amounts together and enter
+the total on line 13.                              Enter Family Size Tax Credit decimal amount determined from
+                              Family Size Tax Credit Table. See instructions for Schedule ITC.
+Line 15—Enter amounts from Schedule ITC, Section A, lines 25E
+and 25F. See instructions for Schedule ITC.                              Line 23, Education Tuition Tax Credit—Complete Form 8863–K
+                              to claim this credit. See form and instructions.
+Line 17—Enter amounts from Schedule ITC, Section B.
+                              Line 24, Child and Dependent Care Credit—Enter in the space
+NOTE: Use only if 65 or over, blind, or in Kentucky National Guard.        provided the amount of credit calculated on federal Form 2441,
+See instructions for Schedule ITC.                              line 11, for child and dependent care expenses. Multiply this
+                              amount by 20 percent (.20), and enter result on line 24.
+Line 19, Total Tax Liability—Married taxpayers filing a combined
+return must add the amounts on line 18, Columns A and B, and               If you do not meet the filing requirements to file a federal income
+enter the sum on line 19. Other taxpayers should enter the amount          tax return but would have been entitled to the federal child and
+from line 18, Column B, on line 19.                              dependent care credit, you may claim the child and dependent
+                              care credit for Kentucky purposes. Complete and enclose
+Line 20 and Line 21, Family Size Tax Credit— The Family                    federal Form 2441, state on the form “did not meet federal filing
+Size Tax Credit is based on modified gross income (MGI) and                requirements” and follow instructions for line 24.
+the size of the family. If your total MGI is $42,760 or less, you
+may qualify for Kentucky Family Size Tax Credit.                           Line 25, RESERVED
+
+
+
+
+                              12
+                              Line 27, Kentucky Use Tax
+
+        Important Reminder from the Department of Revenue About Out-of-State Purchases:
+If you made untaxed purchases from out-of-state retailers, the use tax line on your return should contain a number.
+Like every other state that has a sales tax, Kentucky has a use tax that requires that out-of-state purchases of tangible personal property, digital
+property and extended warranties for use in Kentucky be taxed at the same amount as if they had taken place in Kentucky and subjected to
+Kentucky’s sales tax. This ensures equality of treatment between in-state and out-of-state transactions. Although the use tax has been in the
+tax code since 1960, it is now more relevant than ever because of the increasing percentage of online sales. Pursuant to KRS 139.330, a 6
+percent use tax is due if you make out–of–state purchases for storage, use or other consumption in Kentucky and did not pay at least 6 percent
+state sales tax to the seller at the time of purchase. For example, if you order from catalogs, make purchases through the Internet, or
+shop outside Kentucky for items such as clothing, shoes, jewelry, cleaning supplies, furniture, computer equipment, pre-written computer
+software, office supplies, books, souvenirs, exercise equipment or subscribe to magazines, you may owe use tax to Kentucky. It is important
+to remember that use tax applies only to items purchased from a retailer outside Kentucky, including another country, which would have been
+taxed if purchased in Kentucky.
+
+For your convenience, a Use Tax Calculation Worksheet and Optional Use Tax Table are provided below. The Optional Use Tax Table is designed
+for those purchases of less than $1,000. If you made untaxed out-of-state purchases in amounts under $1,000, but do not have records readily
+available that show the amount of those purchases, you may use the Optional Use Tax Table below to estimate the compensating use tax based
+on your Kentucky Adjusted Gross Income (KYAGI). All untaxed purchases in the amount of $1,000 or greater must be accounted for on an
+actual basis using the Use Tax Calculation Worksheet. Failure to timely report may result in assessment of penalty and interest in addition to
+the tax amount due.
+
+                     Optional Use Tax Table                              Use Tax Calculation Worksheet
+              KY AGI* Tax                              Call 502-564-5170 for assistance.
+     $0 - $10,000............................. $5
+     $10,001 - $20,000.................. $15
+     $20,001 - $30,000.................. $20
+     $30,001 - $40,000.................. $30
+                              1. Purchases of $0 to $1,000
+     $40,001 - $50,000.................. $40
+                              x 6 percent (.06)
+     $50,001 - $75,000.................. $60                              $
+     $75,001 - $100,000................ $80                              OR Use Tax Table Amount
+     Above $100,000..................... Multiply AGI by 0.08% (0.0008)        2. Purchases of $1,000 or more
+                              $
+                              x 6 percent (.06)
+     * AGI from line 9 on KY Form 740 or KY Form 740-NP.
+                              3. Total Use Tax Due (add lines 1
+                              and 2)                              $
+                              Report this amount on Form 740 or 740-NP, line 27.
+
+Credit Against the Kentucky Use Tax Due
+You may reduce or eliminate the amount of Kentucky use tax due by the amount of state sales tax paid to the out-of-state seller on the same
+transaction. The reduction may not exceed the amount of Kentucky use tax due on the purchase. For example, if Georgia state sales tax of 4
+percent is paid, only the additional 2 percent is due to Kentucky, or if Illinois state sales tax of 6.25 percent is paid, no additional Kentucky use
+tax is due. Sales tax paid to a city, county or another country cannot be used as a credit against Kentucky use tax due.
+
+
+      Need more information about use tax?
+      Visit our website at: revenue.ky.gov
+
+      Call or write:
+                              
+      Kentucky Department of Revenue                              Monday—Friday
+      Attention: Use Tax                              8 a.m.—5:00 p.m., ET
+      P.O. Box 181, Station 53                              (502) 564-5170
+      Frankfort, KY 40602-0181
+
+
+
+
+                              13
+Line 29, Amended returns only—Enter any overpayment                       Line 33—Compare the amounts on lines 30 and 32. If line 30 is
+received from your original return.                              larger than line 32, subtract line 32 from line 30, enter additional
+                              tax due. This is your additional tax due before penalties and
+Line 31(a), Tax Withheld—Enter the amount of Kentucky income              interest.
+tax withheld as shown on your Schedule KW-2. This schedule
+must be enclosed with your return. It is no longer necessary to           Penalties and Interest
+submit W-2s, 1099s, and W2Gs with your return. Please retain
+these forms with your records and provide upon request.                   Line 34(a), Estimated Tax Penalty—If the amount owed is more
+                              than $500, you may be subject to a penalty for underpayment
+You will not be given credit for Kentucky income tax withheld             of estimated tax.
+unless you enclose the Schedule KW-2.
+                              The amount of the penalty may be calculated on Form 2210–K.
+Employers are required to give these wage and tax statements              Form 2210–K may also be used by qualifying farmers and others
+to employees no later than January 31, 2026. If by March 1 you            to claim exemption to the penalty. If paying the penalty or claiming
+are unable to obtain a wage and tax statement from an employer,           an exemption, complete Form 2210–K, enclose with your return
+contact the Department of Revenue for instructions.                       and check the box beside line 34(a). Enter the amount of the
+                              penalty on line 34(a).
+You may not claim credit for tax withheld by another state. Within
+certain limitations, Kentucky residents may claim a credit for            If your return is filed after April 15, 2026, or any tax due on the
+nonrefundable individual income tax paid to other states. See             return is paid after April 15, 2026, you may be subject to additional
+Schedule ITC, Section A, line 6.                              penalties and interest.
+
+Local government occupational, license or income tax must not
+                              Line 34(b), Interest—Interest will be assessed at the “tax inter-
+be included on line 31(a).
+                              est rate” from the original due date of the return until the date
+                              of payment.
+Line 31(b), Estimated Tax/Extension Payments Paid—Enter
+Kentucky estimated tax payments made for 2025 and amounts
+                              Line 34(c), Late Payment Penalty—If the amount of tax due
+credited from the 2024 return.
+                              as shown on line 33 is not paid by the original due date of the
+                              return, a penalty of 2 percent of the tax computed due may be
+Also, include on line 31(b) payments prepaid with extension
+                              assessed for each 30 days or fraction thereof that the tax is
+requests. Identify as “prepaid with extension.”
+                              past due, not to exceed 20 percent. The minimum penalty is
+                              $10. However, if the amount timely paid is 75 percent of the tax
+Line 31(c), Refundable Certified Rehabilitation Credit—
+                              determined due by the Department of Revenue, no late payment
+Enter 2025 approved refundable certified rehabilitation credit
+                              penalty will be assessed.
+per KRS 141.382(1)(b).
+
+Line 31(d), Refundable Entertainment Incentive Tax                        Line 34(d), Late Filing Penalty—If a return is not filed by the due
+Credit—Enter 2025 approved refundable entertainment                       date or the extended due date, a penalty of 2 percent of the total
+incentive tax credit per KRS 141.383(2)(b)(3).                            tax due for each 30 days or fraction thereof that a return is not
+                              filed may be assessed, not to exceed 20 percent. The minimum
+Line 31(e), Refundable Development Area Tax Credit—Enter                  penalty is $10.
+2025 approved refundable development area tax credit per KRS
+141.398(2). If you have “residential property” located in the West        Note: Penalties but not interest may be reduced or waived if
+End Development area located in Louisville, Kentucky you may              reasonable cause for reduction or waiver can be shown.
+be entitled to a development area tax credit. To qualify for the
+credit, it must be your principal place of residence, located             Line 35, Total of amounts on lines 34(a) through 34(d).
+within the West End development area and owned as of January
+1, 2021. Your credit will be equal to the amount in which the             Line 36, Amount You Owe—If the total of lines 30 and 35 is
+property tax timely paid on the residential property exceeds the          more than line 32, subtract line 32 from the total of lines 30 and
+amount of property tax assessed on that residential property              35. When filing the return, you must pay any tax due shown on
+on January 1, 2021. KRS 141.398.                              line 36.
+
+Line 31(f), Refundable Decontamination Credit—Enter                       Your individual income tax may be paid using any of the following
+2025 approved refundable decontamination credit per KRS                   options:
+141.419(2).
+                              • Form EPAY (42A740-EPAY), if supported by your software
+Line 31(g), Refundable Pass-Through Entity Credit—Enter                     vendor, may be used to make an electronic payment of tax
+the amount of pass-through entity tax credit from form PTET‑CR,             due separately from filing your tax return. Refer to the Form
+line 9.                              EPAY (42A740-EPAY) instructions for additional information.
+
+Line 31(h), Amended Returns—Enter amount paid with original               • Form 8879-K, for use when simultaneously making an
+return plus additional payment(s) made after it was filed.                  electronic payment and filing your return.
+
+Line 32—Total of amounts on lines 31(a) through 31(h).                    • Pay by Credit Card or ACH Debit. Kentucky accepts
+                              MasterCard, VISA , Discover, or American Express.
+                              Access the Department of Revenue’s secure website
+                              (revenue.ky.gov) to make electronic payments.
+
+                              14
+• Pay by check using Form 740–V if you filed your return                              Line 38(b), Child Victims’ Trust Fund (CVTF)—Contributions
+  electronically. Make check payable to Kentucky State                              to this fund finance regional and statewide prevention programs
+  Treasurer, write “KY Income Tax–2025” and your Social                              which utilize innovative strategies to provide children with
+  Security number on the face of the check. Enclose the check                             personal safety skills, teach adults how to keep children safe
+  and Form 740–V in the same envelope.                              from child sexual abuse and exploitation, and inform the public
+                              about mandatory reporting of suspected child
+Actual withdrawal of electronic payments may be later than                              abuse. The CVTF also provides partial
+requested date. Please allow up to two weeks for processing.                              reimbursement for child sexual abuse medical
+                              exams at Children’s Advocacy Centers across
+If you need assistance with payment options, you may call the                             the Commonwealth. This fund is administered
+Department of Revenue at (502) 564-4581.                              through the Attorney General’s office and relies on tax-deductible
+                              contributions and private donations. Contributions may be made
+Note: If you cannot pay your tax in full, file your return and pay as
+                              directly to the Child Victims’ Trust Fund, Office of Child Abuse
+much as possible by April 15. Contact the Department of Revenue
+                              and Human Trafficking Prevention and Prosecution, 1024 Capital
+for additional payment information.
+                              Center Drive, Suite 200, Frankfort, KY 40601, or by visiting
+                              https://icareaboutkids.ky.gov. For more information call (502)
+Line 37, Amount Overpaid—If you have an overpayment on
+line 37 you may have all of this amount refunded to you. You also                         696-5312.
+may contribute all or part of it to the Nature and Wildlife Fund, the
+Child Victims’ Trust Fund, the Veterans’ Program Trust Fund, the                          Line 38(c), Veterans’ Program Trust Fund—Contributions to
+Breast Cancer Research and Education Trust Fund, the Farms                              this fund are administered by a Board of Directors. The Trust
+to Food Banks Trust Fund, Local History Trust Fund, Special                              Fund is used to provide services to veterans that are not already
+Olympics Kentucky, Pediatric Cancer Research Trust Fund, Rape                             resourced by state law or federal appropriation. In an effort to
+Crisis Center Trust Fund, Court Appointed Special Advocate Trust                          recognize the service and sacrifice of Kentucky’s deserving
+Fund, YMCA Youth Association Fund, and/or credit all or part of                           veterans, the fund supports programs that provide direct benefits
+it toward your 2026 estimated tax.                              to Kentucky veterans, programs such as shelters for homeless
+                              men and women veterans, therapy programs including those
+                              providing service dogs, equine therapy, and other specialized
+                              therapy programs designed to assist veterans suffering from
+             Voluntary Refund Contributions
+                              Post-Traumatic Stress Disorder. Contributions may also be made
+                              directly to the Kentucky Veterans’ Program Trust Fund, 1111B
+Donations to the following funds are voluntary and amounts                              Louisville Road, Frankfort, KY 40601.
+donated will reduce your refund. You may contribute all or a
+portion of your overpayment to one or more of the following funds.
+                              Line 38(d), Breast Cancer Research and Education
+Enter the amount you wish to contribute on the appropriate lines.
+                              Trust Fund— Contributions will be used to fund breast
+                              cancer research, education, awareness,
+Line 38(a), Nature and Wildlife Fund—Contributions will
+                              treatment and screening. Additional
+purchase and protect Kentucky’s finest natural areas as state
+                              information may be obtained from the Division
+nature preserves and for nongame species protection. The
+                              of Women’s Health, (5 02) 5 6 4 - 323 6 or at
+Kentucky Department of Fish and Wildlife Resources and the
+                              https://chfs.ky.gov/agencies/dph/dwh/Pages/
+                  Kentucky Nature Preserves work together to
+                              default.aspx. Contributions may also be made
+                  protect Kentucky’s rare plants and animals;
+                              directly to the state Department for Public Health,
+                  and acquire the most naturally outstanding
+                              Division of Administration and Financial Management, 275 East
+                  forests, wetlands and prairies in order to
+                              Main Street, HS1GWA, Frankfort, KY 40621, (502) 564-6663.
+                  provide a home for Kentucky’s unique and
+                  d i v e r s e w i l d l i f e . Yo u r t a x d e d u c t i b l e
+contributions play a critical role in protecting the wildlands that                       Line 38(e), Farms to Food Banks Trust Fund—Contributions to
+make Kentucky famous. Contributions may also be made directly                             this fund are used to offset farmers’ costs for providing Kentucky
+to the Nature and Wildlife Fund, c/o the Office of Kentucky Nature                        grown and raised surplus agricultural commodities to food banks.
+Preserves, or c/o the Kentucky Department of Fish and Wildlife                              Cash flow for farmers is strengthened
+Resources, 300 Sower Blvd., 4th Floor, Frankfort, KY 40601.                              while access to healthy food among
+                              struggling Kentuckians is increased.
+Help keep the Bluegrass state green!                              This fund is administered by the
+Kentucky Department of Fish and Wildlife Resources:                              Kentucky Department of Agriculture.
+        http://www.fw.ky.gov                              Contributions can also be made
+                              directly to the Farms to Food Banks
+Kentucky Nature Preserves:                              Trust Fund, c/o the Kentucky Department of Agriculture, 111
+        https://eec.ky.gov/Nature-Preserves/                              Corporate Drive, Frankfort, KY 40601, (502) 573-0282.
+
+
+
+
+                              15
+Line 38(f), Local History Trust Fund—Contributions to this                    Line 38(j), Court Appointed Special Advocate Trust Fund—
+fund support grants for local history organizations— museums,                 Contributions to this fund are used to support and strengthen
+historical societies, genealogical societies, and more—that                   the local Court Appointed Special Advocate (CASA) programs in
+help preserve their communities’                              Kentucky, where more than 1,100 trained volunteers advocate
+history as well as share their role                              for the best interests of abused and neglected children. The
+in Kentucky’s development and                              trust fund is used to expand capacity of local CASA programs
+the lasting impact they have made                              that train and recruit Kentucky’s citizens who will advocate
+on our commonwealth and nation.                              for abused and neglected children involved in Kentucky’s
+The fund is administered through                              court system. Contributions may also be made directly to
+the Kentucky Historical Society.                              Kentucky CASA Network, 1640 Lyndon Farm Court, Suite
+                              108, Louisville, KY 40223. Help support Kentucky’s most
+Contributions may also be made directly to the Local History Trust
+                              vulnerable children. For more information about the KCN,
+Fund, Kentucky Historical Society, 100 W. Broadway, Frankfort,
+                              call (502) 238-2154 or visit www.kentuckycasanetwork.org
+KY 40601.
+                              Line 38(k), Kentucky YMCA Youth Association Fund—
+                              Kentucky YMCA Youth Association is the largest Youth
+Line 38(g), Special Olympics Kentucky—Contributions will help
+                              and Government program provider in the nation. 100% of
+Special Olympics Kentucky provide confidence and self-esteem
+                              contributions will go directly to provide scholarships to Kentucky
+building sports programs for more than 10,000 athletes with
+                              schools and students attending the Kentucky Youth Assembly
+intellectual disabilities in Kentucky. They will also help Special
+                              (KYA): an in-depth experiential learning program in which
+Olympics Kentucky provide more than 1,000                              middle and high school students participate as state officials
+free medical screenings through our Healthy                              in simulated state-level legislative, advocacy, and courtroom
+Athletes Program and give small children with                              proceedings. As a completely student-led and run program, KYA
+intellectual disabilities a head start through our                            participants experience first-hand the workings of all branches
+Young Athletes program. Contributions will also                              of state government, and leave with increased knowledge,
+support our school-based programs that help build bridges and                 skills, and confidence to be active and effective participants in
+foster understanding between students with intellectual disabilities          their communities. Contributions may be made directly to the
+and their peers. Contributions can also be made directly to Special           Kentucky YMCA Youth Association, 91 C. Michael Davenport
+Olympics Kentucky, 105 Lakeview Ct., Frankfort, KY 40601.                     Blvd. Frankfort, KY 40601 or at www.kyymca.org/give.
+Help Special Olympics Kentucky Change Lives!                              Line 39, Total of amounts on lines 38(a) through 38(k).
+Special Olympics Kentucky
+http://www.soky.org                              Line 40, Estimated Tax—You may credit all or part of the
+                              overpayment toward your estimated tax liability for 2026. Enter
+                              the amount you want credited on line 40. Credit forwards are not
+Line 38(h), Pediatric Cancer Research Trust Fund—                             available on amended returns.
+Contributions will be used to fund pediatric cancer research and
+           treatment for Kentucky patients. Additional information            Line 41, Refund—Subtract amounts entered on lines 39 and 40
+                              from line 37. Enter the difference, if any, on line 41. This amount
+           may be obtained from the Division of Prevention and
+                              will be refunded to you. If the total of lines 39 and 40 equals the
+           Quality Improvement, (502) 564-7996 or at http://chfs.
+                              amount on line 37, enter a zero on line 41.
+           ky.gov/dph/info/dpqi/cd. Contributions may also be
+           made directly to the Pediatric Cancer Research Trust
+                              COPY OF FEDERAL RETURN
+           Fund, Department for Public Health, Division of
+           Prevention and Quality Improvement, Chronic Disease
+                              You must enclose a complete copy of your federal return if
+Prevention Branch, 275 East Main Street, HS2WE, Frankfort, KY
+                              you received farm, business, or rental income or loss.
+40621.
+                              Check the box on Form 740, page 3 if you are not required to
+                              enclose a copy of your federal return.
+Line 38(i), Rape Crisis Center Trust Fund—Contributions to this
+fund are used to provide direct services to Kentucky citizens who             SIGN RETURN
+have experienced sexual violence, sexual assault, or rape at any
+time in their lifetime as well as serving their family and friends. It        Be sure to sign on page 3 after completion of your return.
+is also used to provide programs to prevent perpetration of sexual            Each return must be signed by the taxpayer. Joint and combined
+assault against Kentucky’s youth. Services and programs are                   returns must be signed by both taxpayer and spouse. Returns
+provided by Kentucky’s 13 regional rape crisis centers designated             that are not signed may be returned to you for signature.
+by the Cabinet for Health and Family Services, Department for
+                              Enter Driver’s License/State issued ID number.
+Community Based Services. Contributions can also be made
+directly to Kentucky Association of Sexual Assault Programs                   Enter a daytime telephone number where you can be reached.
+(KASAP), P. O. Box 4028, Frankfort, KY 40604, (502) 564-9433.                 You may be contacted for additional information. Check the box
+Additional information on how to access services or programs                  if you will allow the Department of Revenue to discuss your return
+can be viewed at www.kasap.org                              information with your preparer.
+
+
+
+
+                              16
+This page has been intentionally left blank.
+
+
+
+
+                    17
+This page has been intentionally left blank.
+
+
+
+
+                    18
+                              Instructions for Schedule ITC
+
+You must file Schedule ITC if you have:                              6. Subtract line 5 from line 4. If line 5
+                              is larger than line 4, enter zero.
+     •    nonrefundable business incentive credits                              This is your tax savings if income
+     •    Personal tax credits (65 or over, blind or in Kentucky                         is ignored. ............................................. _______________
+          National Guard)                              7. Enter nonrefundable limited liability
+     •    qualifying dependent children and are claiming the                             entity tax credit (from Kentucky
+          Family Size tax credit.                              Schedule K-1 or Form 725) . .............. _______________
+                              8. Enter the lesser of line 6 or line 7.
+  SECTION A—BUSINESS INCENTIVE AND OTHER TAX                              This is your credit. Enter here and
+                   CREDITS                              on Schedule ITC, Section A, line 1. ...... _______________
+Line 1, Nonrefundable Limited Liability Entity Tax Credit
+                              Line 2, Kentucky Small Business Tax Credit—For taxable
+(KRS 141.0401(2))
+                              years beginning after December 31, 2010, a small business
+An individual that is a partner, member, or shareholder of a                      may be eligible for a nonrefundable credit of up to one hundred
+limited liability pass–through entity is allowed a limited liability              percent (100%) of the Kentucky income tax imposed under KRS
+entity tax (LLET) credit against the income tax imposed by KRS                    141.020 or 141.040, and the limited liability entity tax imposed
+141.020 equal to the individual’s proportionate share of LLET                     under KRS 141.0401.
+computed on the gross receipts or gross profits of the limited
+liability pass–through entity as provided by KRS 141.0401(2),                     The small business development credit program authorized
+after the LLET is reduced by the minimum tax of $175 and by                       by KRS 154.60-020 and KRS 141.384 was amended to allow
+other tax credits which the limited liability pass–through entity                 the credit to apply to taxable years beginning after December
+may be allowed. The credit allows an individual that is a partner,                31, 2010. The definition of base year for purposes of the credit
+member, or shareholder of a limited liability pass-through entity                 computation was changed to the first full year of operation that
+against income tax shall be applied only to income tax assessed                   begins on or after January 1, 2009 and before January 1, 2010.
+on the individual’s proportionate share of distributive income
+from the limited liability pass–through entity as provided by KRS                 Small businesses are eligible to apply for credits and receive final
+141.0401(3)(b). Any remaining LLET credit shall be disallowed                     approval for these credits one (1) year after the small business:
+and shall not be carried forward to the next year.
+                              •       Creates and fills one (1) or more eligible positions over the
+Nonrefundable Kentucky limited liability entity tax credit (KRS                           base employment, and that position or positions are created
+141.0401(2))—The credit amount is shown on Kentucky                              and filled for twelve (12) months; and
+Schedule(s) K–1 from pass-through entities (PTEs) or Form(s)
+                              •       Invests five thousand dollars ($5,000) or more in qualifying
+725 for single member limited liability companies. Copies of
+                              equipment or technology.
+Kentucky Schedule(s) K-1 or Form(s) 725 must be enclosed
+with your return.
+                              The small business shall submit all information necessary to the
+  Kentucky Limited Liability Entity Tax Credit Worksheet                          Kentucky Economic Development Finance Authority to determine
+                              credit eligibility for each year and the amount of credit for which
+                            Worksheet C                              the small business is approved.
+Complete a separate worksheet for each LLE. Retain for your
+                              A small business that is a pass-through entity not subject to the
+records.
+                              tax imposed by KRS 141.040 and that has tax credits approved
+                              under Subchapter 60 of KRS Chapter 154 shall apply the credits
+Name______________________________________________
+                              against the limited liability entity tax imposed by KRS 141.0401,
+Address____________________________________________                              and shall also distribute the amount of the approved tax credits
+                              to each partner, member, or shareholder based on the partner’s,
+FEIN______________________________________________                              member’s, or shareholder’s distributive share of income as
+                              determined for the year during which the tax credits are approved.
+Percentage of Ownership ........................ _____________ %
+                              The maximum amount of credits that may be committed in each
+                              fiscal year by the Kentucky Economic Development Finance
+ 1. Enter Kentucky taxable income from
+                              Authority shall be capped at three million dollars ($3,000,000).
+    Form 740, line 11 or 740-NP, line 13..... _______________
+                              The maximum amount of credit for each small business for each
+ 2. Enter LLE income as shown
+                              year shall not exceed twenty-five thousand dollars ($25,000).
+    on Kentucky Schedule K-1
+                              The credit shall be claimed on the tax return for the year during
+    or Form 725 . ....................................... _______________
+                              which the credit was approved.
+ 3. Subtract line 2 from line 1 and
+    enter total here...................................... _______________        Unused credits may be carried forward for up to five (5) years.
+ 4. Enter Kentucky tax on income
+    amount on line 1. .................................. _______________
+ 5. Enter Kentucky tax on income
+    amount on line 3. .................................. _______________
+
+
+                              19
+Line 3, Kentucky Selling Farmers Tax Credit—For taxable                     for commercial and income-producing properties. To qualify, an
+years beginning January 1, 2020, a selling farmer may be eligible           owner must spend at least $20,000 on rehabilitation.
+for a nonrefundable credit of up to one hundred percent (100%) of
+the Kentucky income tax imposed under KRS 141.020 or 141.040,               Individuals or businesses can apply the credit against their state
+and the limited liability entity tax imposed under KRS 141.0401.            income tax liability, carry the credit forward up to seven years
+                              or transfer it to a banking institution to leverage financing. For
+The small business development credit program authorized                    applications submitted on or after April 30, 2010, the credit shall
+by KRS 154.60-020 and KRS 141.384 was amended to allow                      be refundable if the taxpayer makes an election under KRS
+the credit to apply to taxable years beginning after December               171.397(2)(b). For more information regarding this credit, visit the
+31, 2010. The definition of base year for purposes of the credit            Kentucky Heritage Council’s website at www.heritage.ky.gov,
+computation was changed to the first full year of operation that            or call (502) 564–7005.
+begins on or after January 1, 2009 and before January 1, 2010.
+                              Line 6, Credit for Tax Paid to Another State—Kentucky
+Small businesses are eligible to apply for credits and receive final        residents are required to report all income received including
+approval for these credits one (1) year after the small business:           income from sources outside Kentucky. Within certain limitations,
+                              a credit for income tax paid to another state may be claimed. The
+•   Creates and fills one (1) or more eligible positions over the           credit is limited to the amount of Kentucky tax savings had the
+    base employment, and that position or positions are created             income reported to the other state been omitted, or the amount
+    and filled for twelve (12) months; and                              of tax paid to the other state, whichever is less. As per KRS
+                              141.070(3) “state” means a state of the United States, the District
+•   Invests five thousand dollars ($5,000) or more in qualifying            of Columbia, the commonwealth of Puerto Rico, or any territory
+    equipment or technology.                              or possession of the United States.
+
+The small business shall submit all information necessary to the            Any resident entity owner of an electing entity, as those terms
+Kentucky Economic Development Finance Authority to determine                are defined in KRS 141.209, doing business in another state in
+credit eligibility for each year and the amount of credit for which         which the tax is assessed and paid at the entity level shall be
+the small business is approved.                              allowed a credit. The credit shall be based on the entity owner’s
+                              distributive share of the electing entity’s items of income, loss,
+A selling farmer that is a pass-through entity not subject to the           deduction, and credit.
+tax imposed by KRS 141.040 and that has tax credits approved
+under Subchapter 60 of KRS Chapter 154 shall apply the credits              You may not claim credit for tax withheld by another state.
+against the limited liability entity tax imposed by KRS 141.0401,           You must file a return with the other state and pay tax on income
+and shall also distribute the amount of the approved tax credits            also taxed by Kentucky in order to claim the credit. A copy of the
+to each partner, member, or shareholder based on the partner’s,             other state’s return including a schedule of income sources must
+member’s, or shareholder’s distributive share of income as                  be enclosed to verify this credit. If you owe tax in more than one
+determined for the year during which the tax credits are approved.          state, the credit for each state must be computed separately.
+
+The maximum amount of selling farmers credit for each year shall            Reciprocal States—Kentucky has reciprocal agreements with
+not exceed twenty-five thousand dollars ($25,000) and cannot                specific states. These agreements provide for taxpayers to be
+exceed $100,000 over the lifetime of the selling farmers credit.            taxed by their state of residence, and not the state where income
+The credit shall be claimed on the tax return for the year during           is earned. Persons who live in Kentucky for more than 183 days
+which the credit was approved.                              during the tax year are considered residents and reciprocity does
+                              not apply. The states and types of exemptions are as follows:
+Unused credits may be carried forward for up to five (5) years.
+                              Illinois, West Virginia—wages and salaries
+Line 4, Skills Training Investment Tax Credit—Enter
+the amount of credit certified by the Bluegrass State Skills                   Indiana—wages, salaries and commissions
+Corporation. A copy of the Kentucky Schedule K-1 for the year
+the credit was approved must be enclosed with the return in
+                              Michigan, Wisconsin—income from personal services
+the first year the credit is claimed. The excess credit over the
+                              		 (including salaries and wages)
+income tax liability in the year approved may be carried forward
+for three successive taxable years. For information regarding
+                              Ohio—wages and salaries. Note: Wages which an S
+the application and approval process for this credit, contact
+                              corporation pays to a shareholder–employee if the share-
+the Cabinet for Economic Development, Bluegrass State Skills
+                              holder–employee is a “twenty (20) percent or greater” direct
+Corporation at (502) 564-2021.
+                              or indirect equity investor in the S corporation shall not be
+                              exempt under the reciprocity agreement.
+Line 5, Nonrefundable Certified Rehabilitation Credit—This
+credit is available to owner–occupied residential and commercial
+preservation projects for structures that are listed in the National           Virginia—commuting daily, salaries and wages
+Register of Historic Places, or in a National Register historic
+district, up to $3 million annually. The credit is 30 percent of            Kentucky does not allow a credit for tax paid to a reciprocal state
+certified rehabilitation expenses for owner–occupied residential            on the above income. If tax was withheld by a reciprocal state, you
+properties, not to exceed $60,000 per project, and 20 percent               must file directly with the other state for a refund of those taxes.
+
+
+
+                              20
+        Credit for Taxes Paid to Other State Worksheet                              Line 9, Kentucky Investment Fund Tax Credit—Limits on
+                              Kentucky Investment Fund Act (KIFA) Credits—An investor
+                              Worksheet A                              whose cash contribution to an investment fund has been certified
+Kentucky residents/part-year residents only. Complete a                              by the Kentucky Economic Development Finance Authority
+separate worksheet for each state.                              (KEDFA) is entitled to a nonrefundable credit against Kentucky
+                              income tax equal to 40 percent of the cash contribution. For
+              TIP—Credit for taxes paid to another state                             investments before July 1, 2002, the amount of credit that may
+             may be reduced or eliminated if gambling                              be claimed in any given year is limited to 25 percent of the
+              losses are claimed on Schedule A.                              total amount certified by the Kentucky Economic Development
+                              Finance Authority (KEDFA). For investments after June 30,
+Name of other state......................................                            2002, the credit is claimed on the tax return filed for the tax year
+                              following the year in which the credit is granted and is limited
+ 1. List Kentucky taxable income from                              in any tax year to 50 percent of the initial aggregate credit
+    Form 740, line 11 or 740-NP, line 13..... _______________                        apportioned to the investor. Enclose a copy of the certification
+ 2. List any gambling losses from                              by KEDFA in the first year claimed. Any excess credit may be
+    Schedule A............................................ _______________           carried forward. No credit may extend beyond 15 years of the
+ 3. Add lines 1 and 2 and enter                              initial certification.
+    total here............................................... _______________
+ 4. List income reported to other                              Line 10, Qualified Research Facility Tax Credit—A
+    state included on Kentucky return......... _______________                       nonrefundable credit is allowed against individual and corporation
+ 5. Subtract line 4 from line 3 and                              income taxes equal to 5 percent of the cost of constructing and
+    enter total here...................................... _______________           equipping new facilities or expanding or remodeling existing
+ 6. Adjusted gambling losses. Compute                              facilities in Kentucky for qualified research. “Qualified research”
+    gambling losses allowed on Kentucky                              is defined to mean qualified research as defined in Section 41
+    return if income from other state                              of the IRC. Any unused credit may be carried forward 10 years.
+    is ignored. ............................................. _______________        Complete and enclose Schedule QR, Qualified Research Facility
+ 7. Subtract line 6 from line 5 and                              Tax Credit.
+    enter total here...................................... _______________
+ 8. Enter Kentucky tax on income
+    amount on line 7. .................................. _______________             Line 11, Employer GED Incentive Tax Credit—KRS Chapter
+ 9. Enter Kentucky tax on income                              164.0062 provides a nonrefundable income tax credit for
+    amount on line 1. .................................. _______________             employers who assist employees in completing a learning
+10. Subtract line 8 from line 9. This is                              contract in which the employee agrees to obtain his or her high
+    the tax savings on return if other                              school equivalency diploma. The employer shall complete the
+    state’s income is ignored. ..................... _______________                 lower portion of the GED-Incentive Program Final Report (Form
+11. Enter tax paid to other state on                              DAEL-31) and enclose a copy to the return to claim this credit.
+    income claimed on Kentucky return...... _______________                          Shareholders and partners should enclose a copy of Schedule
+12. Enter the lesser of line 10 or line 11.                              K-1 showing the amount of credit distributed. For information
+    This is your credit for tax paid to                              regarding the program, contact the Education Cabinet, Kentucky
+    other state. Carry this total to                              Adult Education, Council on Postsecondary Education.
+    Schedule ITC, Section A, line 6. ........... _______________
+                              Line 12, Voluntary Environmental Remediation Credit—This
+Line 7, Employer’s Unemployment Tax Credit—If you hired                              line should be completed only if the taxpayers have an agreed
+unemployed Kentucky residents to work for you during the last six                    order with the Environmental and Public Protection Cabinet under
+months of 2024 or during 2025, you may be eligible to claim the                      the provisions of KRS 224.1-400 or 405 and have been approved
+unemployment tax credit. In order to claim a credit, each person                     for the credit by the Department of Revenue. Maximum credit
+hired must meet specific criteria. For each qualified person, you                    allowed to be claimed per taxable year is 25 percent of approved
+may claim a tax credit of $100. The period of unemployment must                      credit. For more information regarding credit for voluntary
+be certified by the Office of Employment and Training, Education                     environmental remediation property, contact the Environmental
+Cabinet, 275 East Main Street, 2-WA, Frankfort, KY 40621-0001,                       and Public Protection Cabinet at (502) 564-3350. To claim this
+and you must maintain a copy of the certification in your files. A                   credit, Schedule VERB must be enclosed.
+copy of Schedule UTC must be enclosed with your return.
+Line 8, Recycling and/or Composting Tax Credit—                              Line 13, Biodiesel and Renewable Diesel Credit—Producers
+Individuals who purchase recycling or composting equipment                           and blenders of biodiesel and producers of renewable diesel are
+to be used exclusively in Kentucky for recycling or composting                       entitled to a tax credit against the taxes imposed by KRS 141.020,
+postconsumer waste materials, are entitled to a credit against                       KRS 141.040 and KRS 141.0401. The taxpayer must file a claim
+the tax equal to 50 percent of the installed cost of the equipment                   for biodiesel and renewable diesel credit with the Department
+pursuant to KRS 141.390. Application for this credit must be made                    of Revenue by January 15 each year for biodiesel produced
+on Schedule RC, which may be obtained from the Department of                         or blended and the renewable diesel produced in the previous
+Revenue. A copy of Schedule RC and/or Schedule K-1 reflecting                        calendar year. The department shall issue a credit certification to
+the amount of credit approved by the Department of Revenue                           the taxpayer by April 15. The credit certification must be enclosed
+must be enclosed with the return.                              with the tax return claiming this credit.
+
+
+
+                              21
+Line 14, Clean Coal Incentive Tax Credit—A nonrefundable,                  the taxes imposed by KRS 141.020, KRS 141.040 and KRS
+nontransferable credit against taxes imposed by KRS 136.120,               141.0401. The tax credit shall be used in the tax year of the
+KRS 141.020, KRS 141.040 or KRS 141.0401 shall be allowed                  qualified expenditures which generated the tax credit and cannot
+for a clean coal facility. As provided by KRS 141.428, a clean coal        be carried forward to a return for any other period.
+facility means an electric generation facility beginning commercial
+operation on or after January 1, 2005, at a cost greater than              An eligible taxpayer means the owner of a Class II or Class III
+$150 million that is located in the Commonwealth of Kentucky               railroad located in Kentucky, the transporter of property using the
+and is certified by the Environmental and Public Protection                rail facilities of a Class II or III railroad in Kentucky, or any person
+Cabinet as reducing emissions of pollutants released during                that furnishes railroad-related property or services to a Class II
+generation of electricity through the use of clean coal equipment          or Class III railroad located in Kentucky. A copy of Schedule RR-I
+and technologies. The amount of the credit shall be two dollars            must be enclosed with your return.
+($2) per ton of eligible coal purchased that is used to generate
+electric power at a certified clean coal facility.                         Line 18, Endow Kentucky Credit—Effective for taxable years
+                              beginning on or after January 1, 2011, the Endow Kentucky
+Line 15, Ethanol  Tax Credit—An ethanol producer shall be                  Tax Credit was created to encourage donations to community
+eligible for a nonrefundable tax credit against the taxes imposed          foundations across the Commonwealth. KRS 141.438 was
+by KRS 141.020 or 141.040 and 141.0401 in an amount                        created to allow a nonrefundable income tax and limited liability
+certified by the department. The credit rate shall be one dollar           entity tax credit of 20 percent of the value of the endowment gift,
+($1) per ethanol gallon produced, unless the total amount of               not to exceed $10,000. You may need to reduce your Schedule A
+approved credit for all ethanol producers exceeds the annual               contribution by the amount of the ENDOW credit. See instructions
+ethanol tax credit cap. If the total amount of approved credit             for Schedule A.
+for all ethanol producers exceeds the annual ethanol tax credit
+cap, the department shall determine the amount of credit each              A taxpayer shall enclose a copy of the approved Schedule
+ethanol producer receives by multiplying the annual ethanol tax            ENDOW to the tax return each year to claim the tax credit against
+credit cap by a fraction, the numerator of which is the amount of          the taxes imposed by KRS 141.020 or 141.040 and 141.0401.
+approved credit for the ethanol producer and the denominator of
+which is the total approved credit for all ethanol producers. The          A partner, member or shareholder of a pass–through entity shall
+credit allowed shall be applied both to the income tax imposed             enclose a copy of Schedule K–1, Form PTE to the partner’s,
+under KRS 141.020 or 141.040 and to the limited liability entity           member’s or shareholder’s tax return each year to claim the tax
+tax imposed under KRS 141.0401, with the ordering of credits               credit.
+as provided in KRS 141.0205. Any remaining ethanol credit
+shall be disallowed and shall not be carried forward to the next           Unused credit may be carried forward for use in a subsequent
+year. “Ethanol producer” is defined as an entity that uses corn,           taxable year, for a period not to exceed five years.
+soybeans, or wheat to manufacture ethanol at a location in this
+Commonwealth.                              Line 19, New Markets Development Program Tax Credit— A
+                              taxpayer that makes a qualified equity investment in a qualified
+Line 16, Cellulosic Ethanol Tax Credit—A cellulosic ethanol                community development entity may be eligible for a credit that
+producer shall be eligible for a nonrefundable tax credit against          may be taken against the corporation income tax, individual
+the taxes imposed by KRS 141.020 or 141.040 and 141.0401 in                income tax, insurance premiums taxes and limited liability entity
+an amount certified by the department. The credit rate shall be            tax. The qualified community development entity must first submit
+one dollar ($1) per cellulosic ethanol gallon produced, unless             an application to the Department of Revenue for approval. The
+the total amount of approved credit for all cellulosic ethanol             person or entity actually making the loan or making the equity
+producers exceeds the annual cellulosic ethanol tax credit cap.            investment will be able to claim a credit, subject to a $10 million
+If the total amount of approved credit for all cellulosic ethanol          credit cap each fiscal year, by completing Form 8874(K)-A.
+producers exceeds the annual cellulosic ethanol tax credit cap, the
+department shall determine the amount of credit each cellulosic            Line 20, Distilled Spirits Credit— Nonrefundable and
+ethanol producer receives by multiplying the annual cellulosic             nontransferable distilled spirits ad valorem tax credit may be
+ethanol tax credit cap by a fraction, the numerator of which is            claimed by income taxpayers who pay Kentucky property tax
+the amount of approved credit for the cellulosic ethanol producer          on distilled spirits. If the taxpayer is a pass-through entity, such
+and the denominator of which is the total approved credit for all          as a partnership or limited liability company classified as a
+cellulosic ethanol producers. The credit allowed shall be applied          partnership for Kentucky income tax purposes, the taxpayer may
+both to the income tax imposed under KRS 141.020 or 141.040                apply the credit against the LLET and pass the credit through to
+and to the limited liability entity tax imposed under KRS 141.0401,        its members, partners, or shareholders in the same proportion
+with the ordering of credits as provided in KRS 141.0205. Any              as the distributive share of income or loss is passed through. For
+remaining cellulosic ethanol credit shall be disallowed and                taxable years beginning on or after January 1, 2019, the distilled
+shall not be carried forward to the next year. “Cellulosic ethanol         spirits credit is equal to one-hundred percent (100%) of the tax
+producer” is defined as an entity that uses cellulosic biomass             assessed under KRS 132.160 and paid under KRS 132.180
+materials to manufacture cellulosic ethanol at a location in this          on a timely basis. For more information, see KRS 141.389.
+Commonwealth.
+
+Line 17, Railroad Maintenance and Improvement Credit—The
+railroad maintenance and improvement credit provided by KRS
+141.385 is a nonrefundable credit that can be applied against
+
+
+
+                              22
+Line 21, Angel Investor Credit—Effective for taxable years                            Line 23, Renewable Chemical Production Tax Credit—
+beginning on or after January 1, 2015, a nonrefundable                              For taxable years beginning on or after January 1, 2021, and
+personal income tax credit is available under the Kentucky                            ending on or before December 31, 2024, a nonrefundable and
+angel investment credit program to individuals who invest a                           nontransferable credit allowed against the taxes imposed by
+minimum of $10,000 in certain Kentucky small businesses with                          KRS 141.020 or KRS 141.040 and KRS 141.0401 is available
+high-growth potential that are engaged in knowledge-based                             for taxpayers that produce renewable chemicals. Preliminary
+activities, such as bioscience, environmental and energy                              approval is obtained through the Department of Agriculture.
+technology, health and human development, information                              Schedule CHEM is due to the Department of Revenue by
+technology and communications, and materials science and                              March 1 each year. The Department of Revenue will issue
+advanced manufacturing, that will further the establishment or                        the credit certificate (Schedule CHEM) by April 15 each
+expansion of small businesses, create additional jobs, and foster                     year. The annual biodiesel, renewable diesel, and renewable
+the development of new products and technologies.                              chemical production tax credit cap is $10,000,000 annually.
+                              There is a carryforward of three (3) years for any unused
+The maximum amount of credit that may be claimed by a taxpayer                        credit. The credit certificate must be attached to the tax return
+in any taxable year shall not exceed fifty percent (50%) of the                       claiming the credit per KRS 141.4231 and KRS 246.700(8).
+total amount of credit awarded or transferred to the taxpayer.
+                              Line 24, Qualified Broadband Investment Tax Credit—For
+Any amount of credit that a taxpayer is unable to utilize during                      taxable years beginning on or after January 1, 2025, but before
+a taxable year may be carried forward for use in a succeeding                         January 1, 2029, a nonrefundable and nontransferable credit
+taxable year for a period not to exceed fifteen (15) years. Any                       allowed against the taxes imposed by KRS 141.020 or KRS
+amount of credit not used within fifteen (15) years shall be lost.                    141.040 and KRS 141.0401 is available for the expansion of
+No amount of credit may be carried back by any taxpayer. For                          broadband services in Kentucky. The credit application must be
+more information, see KRS 141.396.                              submitted to the Department of Revenue by December 31 of the
+                              current calendar year. The Department will review and approve
+                              the allowable credit amount by February 1. The total amount
+Line 22, Inventory Tax Credit—For taxable years beginning on
+                              of Qualified Broadband Investment Tax Credit is capped at $5
+or after January 1, 2018, a nonrefundable and nontransferable
+                              million dollars annually.
+income tax credit is allowed against the taxes imposed by KRS
+141.020 or 141.040 and 141.0401 for ad valorem (property) taxes
+timely paid on inventory. This credit is phased in as follows: 25%                              SECTION B—PERSONAL TAX CREDITS
+in 2018; 50% in 2019; 75% in 2020; 100% in 2021 and thereafter.
+KRS 141.408                              Complete this section only if you are 65 or over, blind or in the
+                              Kentucky National Guard.
+Complete a separate Kentucky Inventory Tax Credit Worksheet
+(Worksheet INV) for each entity that is passing through the
+inventory tax credit via a Schedule K-1. A Worksheet INV is not
+required when a Schedule INV is attached. NOTE: A Schedule
+INV and Worksheet INV should not be submitted for the same
+entity.
+
+
+           Kentucky Inventory Tax Credit Worksheet
+
+                             Worksheet INV
+Complete a separate worksheet for each entity. Retain for your
+records.
+
+Name of Entity_______________________________________
+
+FEIN______________________________________________
+
+Percentage of Ownership ........................... _____________ %
+
+Distributive Share of Allowable Inventory
+  Tax Credit. ................................................ _______________
+
+
+
+
+                              23
+                              SECTION C—FAMILY SIZE TAX CREDIT
+Complete this section if you are: (1) single and have a family size greater than one; (2) married, filing separately on a combined return or
+married, filing a joint return and have a family size greater than two; or (3) married filing separate returns and have a family size greater
+than two.
+You must enter each dependents’ name, Social Security number and relationship that qualify to be included in your family size.
+Family Size—Consists of yourself, your spouse if married and living in the same household and qualifying children.
+      Family Size 1 is an individual either single, or married living apart from his or her spouse for the entire year. You may qualify for the
+      Family Size Tax Credit even if you are claimed as a dependent on your parent’s tax return.
+      Family Size 2 is an individual with one qualifying child or a married couple.
+      Family Size 3 is an individual with two qualifying children or a married couple with one qualifying child.
+      Family Size 4 is an individual with three or more qualifying children or a married couple with two or more qualifying children.
+Qualifying Dependent Child—Means a qualifying child as defined in Internal Revenue Code Section 152(c), and includes a child who
+lives in the household but cannot be claimed as a dependent if the provisions of Internal Revenue Code Section 152(e)(2) and 152(e)(4)
+apply. In general, to be a taxpayer’s qualifying child, a person must satisfy four tests:
+      Relationship—Must be the taxpayer’s child or stepchild (whether by blood or adoption), foster child, sibling or stepsibling, or a
+      descendant of one of these.
+      Residence—Has the same principal residence as the taxpayer for more than half the tax year. A qualifying child is determined without
+      regard to the exception for children of divorced or separated parents.
+      Age—Must be under the age of 19 at the end of the tax year, or under the age of 24 if a full-time student for at least five months of
+      the year, or be permanently and totally disabled at any time during the year.
+      Support—Did not provide more than one-half of his/her own support for the year.
+
+                              DETERMINE MODIFIED GROSS INCOME
+
+Use worksheet to compute Modified Gross Income. Modified Gross Income along with your family size will be used to determine your
+credit percentage on the Family Size Tax Table.
+
+
+                              WORKSHEET FOR COMPUTATION OF MODIFIED GROSS INCOME FOR
+                              FAMILY SIZE TAX CREDIT
+(a) Enter your federal adjusted gross income from Form 740, page 1, line 5 (Form 740-NP, page 1, line 8).
+    If zero or less, enter zero ......................................................................................................................................... (a) _______________
+(b) If married filing separate returns and living in the same household, enter your spouse’s
+    federal adjusted gross income from Form 740, page 1, line 5 (Form 740-NP, page 1, line 8). If zero or
+    less, enter zero . ....................................................................................................................................................... (b) _______________
+(c) Enter tax-exempt interest from municipal bonds (non-Kentucky)................................................................................ (c) _______________
+(d) Enter amount of lump-sum distributions not included in federal adjusted gross income
+    (federal Form 4972)..................................................................................................................................................... (d) _______________
+(e) Enter total of lines (a), (b), (c) and (d). ........................................................................................................................ (e) _______________
+(f) Enter your Kentucky adjusted gross income from Form 740, page 1, line 9 (Form 740-NP, page 1,
+    line 9). If zero or less, enter zero . ........................................................................................................................... (f) _______________
+(g) If married filing separate returns and living in the same household, enter your spouse’s
+    Kentucky adjusted gross income from Form 740, page 1, line 9 (Form 740-NP, page 1, line 9). If zero
+    or less, enter zero ..................................................................................................................................................... (g) _______________
+(h) Enter amount of lump-sum distributions not included in adjusted gross income (Kentucky
+    Form 4972-K). ............................................................................................................................................................. (h) _______________
+(i) Enter total of lines (f), (g) and (h)................................................................................................................................. (i) _______________
+(j) Enter the greater of line (e) or (i). This is your Modified Gross Income.
+    Use this amount to determine if you qualify for the Family Size Tax Credit................................................................. (j) _______________
+
+
+FAMILY SIZE TAX TABLE
+Once you have determined your family size and your Modified Gross Income, you will use the Family Size table located on the Schedule
+ITC to determine your family size credit percentage.
+Example 1: A taxpayer is filing single, has one qualifying dependent child and their Modified Gross Income is $22,650. This taxpayer has
+a family size of two and would be entitled to a family size tax credit of 80% (.80).
+Example 2: A taxpayer and spouse are filing married, filing a joint return and they have two qualifying dependent children and their
+modified gross income is $33,000. They would have a family size of four and would be entitled to a family size tax credit of 90% (.90).
+
+                              24
+                              Instructions for Schedule M—Modifications
+                              to Federal Adjusted Gross Income
+
+Additions to Federal Adjusted Gross Income                              Line 6, Total Additions—Add lines 1 through 5. Enter on line
+                              6 and on Form 740, page 1, line 6.
+Line 1—Interest on securities issued by other states and their
+political subdivisions is taxed by Kentucky and must be reported.         Subtractions from Federal Adjusted Gross Income
+Also report dividends received from regulated investment
+companies (mutual funds) that are taxable for Kentucky income             Line 7—Enter the amount of taxable state income tax refund or
+tax purposes. Note: Interest from securities of Kentucky and its          credit reported on your federal return and included as income
+political subdivisions is exempt.                              on Form 740, page 1, line 5.
+
+Line 2—Enter resident adjustment from Kentucky Schedule K-1.              Line 8—Enter interest income from U.S. government bonds and
+Partners, beneficiaries of estates and trusts and S corporation           securities. Do not include taxable interest from securities, such as
+shareholders, see Kentucky Schedule K-1 instructions.                     FNMA (Fannie Mae), GNMA (Ginnie Mae) and FHLMC (Freddie
+                              Mac), which are merely guaranteed by the U.S. government.
+Line 3—Enter total depreciation from federal Form 4562 if
+you have elected to take the 30 percent or 50 percent special
+depreciation allowance or the increased Section 179 deduction
+for property placed in service after September 10, 2001. See line
+12 for additional instructions.
+
+Line 4—Enter federal net operating loss reported on Schedule
+1, line 8 of 2025 federal Form 1040 or 1040–SR.
+
+Line 5—Enter other additions to federal adjusted gross income
+not listed above (enclose detailed schedule).
+Include:
+• Reservists and National Guard expenses reported on federal
+  Form 1040 or 1040–SR, Schedule 1, line 12;
+• the portion of a lump-sum distribution on which you have
+  elected the 20 percent capital gains rate for federal income
+  tax purposes (Schedule P and Form 4972-K required);
+• the passive activity loss adjustment (see Form 8582-K and
+  instructions);
+• differences in pension (3-year recovery rule) and IRA bases;
+• differences in gains (losses) from the sale of intangible assets
+  amortized under the provisions of the Revenue Reconciliation
+  Act of 1993;
+• differences in gains (losses) from the sale of depreciable
+  property placed in service after September 10, 2001;
+• moving expenses for members of the Armed Forces on federal
+  Form 1040 or 1040–SR, Schedule 1, line 14; and
+• Kentucky excess business loss limitation (enclose Form
+  461‑K).
+
+Note: Before entering the difference on line 5 you must take
+into account any addition or subtraction affecting the at–risk
+limitations. See instructions for line 14.
+
+Excess Business Loss Limitation—Complete Form 461-K if
+your net losses from your trades or businesses are more than
+$313,000 ($626,000 for married taxpayer filing jointly or married
+filing separately on a combined return). Enter amount from
+Form 461-K, line 16. See form and instructions for additional
+instructions. Please note this addition as “excess business loss.”
+
+The Kentucky excess business loss will be added to your net
+operating loss (NOL) carryforward.
+
+
+                              25
+Line 9, Pension Income Exclusion—The 2025 exclusion amount is 100 percent of taxable retirement benefits or $31,110, whichever is
+less. All pension and retirement income paid under a written retirement plan (qualified or unqualified) is eligible for exclusion. This includes
+pensions, annuities, IRA accounts, 401(k) and similar deferred compensation plans, income received from converting a regular IRA to a
+Roth IRA, death benefits, disability retirement benefits and other similar accounts or plans.
+
+This exclusion is for each taxpayer and must be computed independently of your spouse who may be filing on the same return.
+A taxpayer and spouse must complete and claim their own exclusion, regardless of filing status. Joint filers—Combine the separately
+computed pension exclusion amounts and enter on Schedule M, Line 9, Column B.
+
+
+
+                              Pension Income Exclusion Worksheet
+                              Column A        Column B
+Step 1.                              Spouse          Yourself
+(a) Enter taxable pension income reported on your federal Form 1040 or 1040–SR,
+    line 4(b) or 5(b).............................................................................................................. (a)
+
+(b) Enter disability retirement benefits on Form 1040 or 1040–SR, line 1.......................... (b)
+
+(c) Enter deferred compensation reported on Form 1040 or 1040–SR, line 1................... (c)
+
+(d) Add lines (a), (b) and (c). .............................................................................................. (d)
+Step 2. Line (d) is $31,110 or less. Enter the amount from line (d) on Schedule M, line 9.
+Step 3. Line (d) is more than $31,110. Do you have retirement income from the
+federal government, the Commonwealth of Kentucky or a Kentucky local
+government; or supplemental U.S. Railroad Retirement Board benefits?. ...............................                               Yes    No    Yes   No
+If you answered no, enter $31,110 on Schedule M, line 9.
+If you answered yes, you must complete Schedule P to determine your pension
+exclusion.
+
+
+
+Line 10—Enter Social Security and Social Security equivalent                              Create a Kentucky Form 4562 by entering Kentucky at
+U.S. Railroad Retirement Board benefits included on Form 740,                              the top center of a federal Form 4562 above Depreciation
+page 1, line 5. These amounts are reported on federal Form                              and Amortization. For property placed into service from
+1040 or 1040–SR, line 6(b).                              September 10, 2001 through December 31, 2019: In Part
+                              I, line 1 enter the Kentucky limit of $25,000 and in Part I,
+Line 11—Enter resident adjustment from Kentucky Schedule K-1.                              line 3 enter the Kentucky phaseout amount of $200,000. For
+Partners, beneficiaries of estates and trusts and S corporation                              property placed into service on or after January 1, 2020:
+shareholders, see Kentucky Schedule K-1 instructions. Subtract                              in Part I, line 1, enter the Kentucky limit of $100,000 and the
+the distributive share of net income from an S corporation subject                              phaseout threshold does not apply for purposes of determining
+to the franchise tax imposed under KRS 136.505 or the capital                              Kentucky depreciation. For property placed into service between
+stock tax imposed under KRS 136.300.                              September 10, 2001 and December 31, 2019, the maximum
+                              allowable IRC §179 deduction for Kentucky purposes is reduced
+Line 12—Depreciation, Section 179 Deduction and Gains/                              dollar–for–dollar by the amount by which the cost of qualifying
+Losses From Disposition of Assets—Important: Use Schedule                              IRC §179 property placed in service during the year exceeds
+M, lines 3 and 12 only if you have elected for federal income                              the threshold. In determining the IRC §179 deduction for
+tax purposes to take the 30 percent or the 50 percent special                              Kentucky for property placed into service between September
+depreciation allowance or the increased Section 179 deduction                              10, 2001 and December 31, 2019, the income limitation on Line
+for property placed in service after September 10, 2001. A                              11 should be determined by using Kentucky net income before
+copy of the federal Form 4562 if filed for federal income tax                              the IRC §179 deduction instead of federal taxable income.
+purposes must be submitted with Form 740 to verify that
+no adjustments are required.                              In Part II, strikethrough and ignore line 14, Special depreciation
+                              allowance for qualified property placed in service during the
+Repor ting Depreciation and Section 179 Deduction                              tax year.
+Differences for Property Placed in Service After September
+10, 2001                              Use the created Kentucky Form 4562 to compute Kentucky
+                              depreciation and Section 179 deduction in accordance with the
+                              IRC in effect on December 31, 2001, for property placed into
+                              service from September 10, 2001 through December 31, 2019,
+                              or the IRC in effect on December 31, 2003 for property placed
+                              into service on or after January 1, 2020. Note: In determining
+
+
+
+                              26
+the Section 179 deduction for Kentucky the income limitation on           Create a Kentucky form by entering Kentucky at the top center
+line 11 is Kentucky net income before the Section 179 deduction           of a federal Schedule D, federal Form 4797 and other applicable
+instead of federal taxable income. Enclose the created                    federal forms. Compute Kentucky gain or loss from the disposed
+Kentucky Form 4562 to Form 740 and enter the amount of                    assets using the Kentucky basis. Enter the difference in federal
+Kentucky depreciation from line 22 on line 12.                            gain or loss and the Kentucky gain or loss on the appropriate line.
+                              Enclose the created Kentucky Schedule D, Kentucky Form
+Line 13, Enter Active Duty Military Pay—Enter active duty                 4797 and other forms or schedules to support the deduction.
+military pay included on Form 740, page 1, line 5. All military
+pay received by members of the Armed Forces while on active               At- Risk Limitations— Federal/Kentucky income (loss)
+duty can be excluded. Active duty is defined in KRS 141.175.              differences may create different allowable losses due to
+                              at-risk limitations. If you have amounts invested in an activity for
+Line 14 —Enter other subtractions from federal adjusted                   which you are not at risk and used federal Form 6198, At-Risk
+gross income not listed above (enclose detailed schedule).                Limitations, complete federal Form 6198 using Kentucky amounts
+Include:                              to determine if the Kentucky allowable loss differs from the
+                              federal allowable loss. For a passive activity, use the Kentucky
+• income of precinct workers for election training or working at          allowable loss to complete Form 8582-K. For all other activities
+  election booths;                              (nonpassive), enter the difference as an “other addition” or “other
+                              subtraction” on line 5 or line 14.
+• capital gains on property taken by eminent domain;
+• passive activity loss adjustment (see Form 8582-K and                   Line 16, Kentucky Net Operating Loss—Enter Kentucky net
+  instructions);                              operating loss deduction from Schedule KNOL, Part II, Section
+                              A, Line 8.
+• income of a child reported on the parent’s return;
+• artistic charitable contributions (if you do not itemize                Net operating losses generated on or after January 1, 2018, are
+  deductions);                              limited to 80% of the Kentucky taxable income without regard to
+                              the net operating loss, but any unused amounts are available for
+• at-risk limitations (see instructions below);                           carryforward indefinitely. Schedule KNOL must be completed
+• qualified farm networking project differences per KRS                   if you are claiming a Kentucky net operating loss deduction on
+  141.0101(15);                              Kentucky Schedule M. See Schedule KNOL instructions.
+
+• differences in the gains (losses) from the sale of intangible           Note: If your net operating loss occurred in 2025, complete
+  assets amortized under the provisions of the Revenue                    Part I of Kentucky Schedule KNOL to determine the amount of
+  Reconciliation Act of 1993;                              loss to be carried forward in any future years. Retain a copy for
+                              your records and enclose a copy with your return.
+• differences in gains (losses) from assets purchased after
+  September 10, 2001; and
+                              Line 17, Total Subtractions—Add lines 15 and 16. Enter on
+• income of military personnel killed in the line of duty.                line 17 and on Form 740, page 1, line 8.
+
+Determining and Reporting Differences in Gain or Loss
+From Disposition of Assets—If during the year you dispose
+of assets placed in service after September 10, 2001, on which
+the 30 percent or the 50 percent special depreciation allowance
+or the increased Section 179 deduction was taken for federal
+income tax purposes, you will need to determine and report the
+difference in the amount of gain or loss on the assets as follows:
+
+
+
+
+                              27
+This page has been intentionally left blank.
+
+
+
+
+                    28
+                              Instructions for Schedule A
+
+
+        Do not include on Schedule A items deducted elsewhere, such as on Schedule C, E, F or Kentucky Schedule M.
+
+You may itemize your deductions for Kentucky even if you do not             Funds provided by you include down payments, escrow
+itemize for federal purposes. Generally, if your deductions exceed          deposits, earnest money applied at closing, and other amounts
+$3,270, it will benefit you to itemize. If you do not itemize, you          actually paid at closing. They do not include amounts you
+may elect to take the standard deduction of $3,270.                         borrowed as part of the overall transaction.
+
+Special Rules for Married Couples—If one spouse itemizes                    Seller-Paid Points—If you are the buyer, you may be able to
+deductions, the other must also itemize. Married couples filing             deduct points the seller paid in 2025. You can do this if the loan
+a joint federal return and who wish to file separate returns or a           was used to buy your main home and the points meet item 2
+combined return for Kentucky may: (a) file separate Schedules A             above. You must reduce your basis in the home by those points,
+showing the specific deductions claimed by each, or (b) file one            even if you do not deduct them.
+Schedule A and divide the total deductions between them based
+on the percentage of each spouse’s income to total income.                  If you are the seller, you cannot deduct the points as interest.
+                              Instead, include them as an expense of the sale.
+Lines 1 through 6—Interest Expense
+                              This generally does not apply to points paid to refinance your
+You may deduct interest that you have paid during the taxable year          mortgage. Federal rules apply. See federal Publication 936 for
+on a home mortgage. You may not deduct interest paid on credit              more information.
+or charge card accounts, a life insurance loan, an automobile or
+other consumer loan, delinquent taxes or on a personal note held            Line 4—RESERVED.
+by a bank or individual.
+                              Line 5, Interest on Investment Property—Investment interest
+Interest paid on business debts should be deducted as a business            is interest paid on money you borrowed that is allocable to
+expense on the appropriate business income schedule.                        property held for investment. It does not include any interest
+                              allocable to a passive activity or to securities that generate tax-
+You may not deduct interest on an indebtedness of another person            exempt income.
+when you are not legally liable for payment of the interest. Nor
+may you deduct interest paid on a gambling debt or any other                Complete and enclose federal Form 4952, Investment Interest
+nonenforceable obligation. Interest paid on money borrowed to               Expense Deduction, to figure your deduction.
+buy tax-exempt securities or single premium life insurance is
+not deductible.                              Exception. You do not have to file federal Form 4952 if all three
+                              of the following apply:
+Line 1—List the interest and points (including “seller-paid points”)
+paid on your home mortgage to financial institutions and reported           (a) your investment interest is not more than your investment
+to you on federal Form 1098.                              income from interest and ordinary dividends,
+
+Line 2—List other interest paid on your home mortgage and not               (b) you have no other deductible investment expenses, and
+reported to you on federal Form 1098. Show name and address
+of individual to whom interest was paid.                              (c) you have no disallowed investment interest expense from
+                              2024.
+Line 3—List points (including “seller-paid points”) not reported to
+you on federal Form 1098. Points (including loan origination fees)
+charged only for the use of money and paid with funds other than
+those obtained from the lender are deductible over the life of the
+mortgage. However, points may be deducted in the year paid if all
+three of the following apply: (1) the loan was used to buy, build
+or improve your main home, and was secured by that home, (2)
+the points did not exceed the points usually charged in the area
+where the loan was made, and were figured as a percentage of
+the loan amount, and (3) if the loan was used to buy or build
+the home, you must have provided funds (see below) at least
+equal to the points charged. If the loan was used to improve the
+home, you must have paid the points with funds other than those
+obtained from the lender.
+
+
+
+
+                              29
+Lines 7 through 11—Contributions                              your total deduction for gifts of property is over $500,
+
+You may deduct what you actually gave to organizations that are                  you gave less than your entire interest in the property,
+religious, charitable, educational, scientific or literary in purpose.
+You may also deduct what you gave to organizations that work to                  your cash contributions or contributions of ordinary income
+prevent cruelty to children or animals. In general, contributions                 property are more than 30 percent of your Kentucky Adjusted
+deductible for federal income tax purposes are also deductible                    Gross Income,
+for Kentucky.                              your gifts of capital gain property to certain organizations
+                              are more than 20 percent of your Kentucky Adjusted Gross
+Examples of qualifying organizations are:                              Income, or
+   Churches, temples, synagogues, Salvation Army, Red Cross,                     you gave gifts of property that increased in value, made bargain
+    CARE, Goodwill Industries, United Way, Boy Scouts, Girl                       sales to charity, or gave gifts of the use of property,
+    Scouts, Boys and Girls Clubs of America, etc.
+                              you expect to receive any state or local tax credit for a
+   Fraternal orders if the gifts will be used for the purposes listed             contribution made.
+    above.
+                              You MAY NOT Deduct as Contributions
+   Veterans’ and certain cultural groups.
+   Nonprofit schools, nonprofit hospitals and medical research                   Travel expenses (including meals and lodging) while away from
+    organizations.                              home unless there was no significant element of personal
+                              pleasure, recreation or vacation in the travel.
+   Federal, state and local governments if the gifts are solely for
+    public purposes.                              Political contributions.
+                              Dues, fees or bills paid to country clubs, lodges, fraternal
+If you contributed to a qualifying charitable organization and also               orders or similar groups.
+received a benefit from it, you may deduct only the amount that
+is more than the value of the benefit you received.                              Value of any benefit, such as food, entertainment or
+                              merchandise that you received in connection with a
+Contributions You MAY Deduct                              contribution to a charitable organization.
+                              Cost of raffle, bingo or lottery tickets.
+Contributions may be in cash, property or out-of-pocket expenses
+you paid to do volunteer work for the kinds of organizations                     Cost of tuition.
+described above. If you drove to and from the volunteer work, you
+                              Value of your time or service.
+may take 14 cents a mile or the actual cost of gas and oil. Add
+parking and tolls to the amount you claim under either method.                   Value of blood given to a blood bank.
+(Do not deduct any amounts that were repaid to you.)
+                              The transfer of a future interest in tangible personal property
+Note: You are required to maintain receipts, cancelled checks                     (generally, until the entire interest has been transferred).
+or other reliable written documentation showing the name of the                  Gifts to:
+organization and the date and amount given to support claimed
+deductions for charitable contributions.                              		 Individuals.
+                              		 Foreign organizations.
+Separate contributions of $250 or more require written                        		 Groups that are run for personal profit.
+substantiation from the donee organization in addition to your
+proof of payment. It is your responsibility to secure substantiation.         		 Groups whose purpose is to lobby for changes in the laws.
+A letter or other documentation from the qualifying charitable                		 Civic leagues, social and sports clubs, labor unions and
+organization that acknowledges receipt of the contribution                        chambers of commerce.
+and shows the date and amount constitutes a receipt. This                     		 Contributions for which you receive any state or local tax
+substantiation should be kept in your files. Do not send it                       credit of more than 15% of the contribution.
+with your return.
+                              Line 7—Enter all of your contributions paid by cash or check
+See federal Publication 526 for special rules that apply if:                  (including out-of-pocket expenses).
+
+   your total contributions exceed 60 percent of Kentucky                     Line 8—Enter your contributions of property. If you gave used
+    Adjusted Gross Income,                              items, such as clothing or furniture, deduct their fair market
+                              value at the time you gave them. Fair market value is what a
+   If a Kentucky Net Operating Loss Deduction (KNOLD) is                      willing buyer would pay a willing seller when neither has to buy
+     present, you must figure your Kentucky Adjusted Gross                    or sell and both are aware of the conditions of the sale. If your
+     income without the KNOLD before applying the 60%                         total deduction for gifts of property is more than $500, you must
+     limitation. 740, line 7 less Schedule M, line 15 equals your             complete and enclose federal Form 8283, Noncash Charitable
+     Kentucky Adjusted Gross Income without KNOLD.                            Contributions. If your total deduction is over $5,000, you may also
+                              have to obtain appraisals of the values of the donated property.
+                              See federal Form 8283 and its instructions for details.
+
+
+
+
+                              30
+Also include the value of a leasehold interest property contributed         Line 10—Enter any carryover of contributions that you were not
+to a charitable organization to provide temporary housing for the           able to deduct in an earlier year because they exceeded your
+homeless. Enclose Schedule HH.                              adjusted gross income limit. See federal Publication 526 for
+                              details on how to figure your carryover.
+Recordkeeping—If you gave property, you should keep a receipt
+or written statement from the organization you gave the property            Line 12, Gambling Losses—You may deduct gambling losses to
+to, or a reliable written record, that shows the organization’s name        the extent of your winnings reported on Form 1040 or 1040-SR,
+and address, the date and location of the gift and a description            Schedule 1, line 8(b).
+of the property. You should also keep reliable written records for
+each gift of property that include the following information:               Line 13—Other Miscellaneous Deductions
+
+(a) How you figured the property’s value at the time you gave               Use this line to report miscellaneous deductions. Only the
+    it. (If the value was determined by an appraisal, you should            expenses listed below can be deducted on line 13.
+    also keep a signed copy of the appraisal.)
+                              Federal estate tax on income in respect of a decedent.
+(b) The cost or other basis of the property if you must reduce it by
+    any ordinary income or capital gain that would have resulted              Amortizable bond premium on bonds acquired before October
+    if the property had been sold at its fair market value.                    23, 1986.
+                              Deduction for repayment of amounts under a claim of right if
+(c) How you figured your deduction if you chose to reduce your                 more than $3,000. See federal Publication 525.
+    deduction for gifts of capital gain property.
+                              Unrecovered investment in a pension.
+(d) Any conditions attached to the gift.
+                              List the type and amount of each expense. Enter one total on
+(e) If the gift was a “qualified conservation contribution” under           line 13. For more information on these expenses, see federal
+    IRC Section 170(h), the fair market value of the underlying             Publication 529.
+    property before and after the gift, the type of legal interest
+    donated and the conservation purpose furthered by the gift.             Line 15—Total Itemized Deductions
+
+Line 9—Enter artistic charitable contributions. A deduction is              Dividing Deductions Between Spouses—Married taxpayers
+allowed for “qualified artistic charitable contributions” of any            who are filing separate returns or a combined return but using
+literary, musical, artistic or scholarly composition, letter or             only one Schedule A must divide the itemized deductions.
+memorandum, or similar property.                              Complete lines 16 through 20. If one spouse is not required to
+                              file a Kentucky return, total deductions may be divided between
+An amount equal to the fair market value of the property on                 them based on the percentage of each spouse’s income to total
+the date contributed is allowable as a deduction. However,                  income or separate Schedules A may be filed.
+the deduction is limited to the amount of the taxpayer’s artistic
+adjusted gross income for the taxable year.
+
+The following requirements for a deduction must be met:
+
+(a) The property must have been created by the personal
+    efforts of the taxpayer at least one year prior to the date
+    contributed. The creation of this property cannot be related
+    to the performance of duties while an officer or employee of
+    the United States, any state or political subdivision thereof.
+
+(b) A written appraisal of the fair market value of the contributed
+    property must be made by a qualified independent appraiser
+    within one year of the date of the contribution. A copy of the
+    appraisal must be enclosed with the tax return.
+
+(c) The contribution must be made to a qualified organization
+    as described in this section.
+
+
+
+
+                              31
+This page has been intentionally left blank.
+
+
+
+
+                    32
+                              Instructions for Form 2210-K
+
+General Instructions                              Line 10—Enter the sum of estimated tax payments made and
+                              Kentucky withholding for each quarter. If you have Kentucky
+Purpose of Form—To determine if you owe an underpayment of                   income tax withheld, multiply the total by 25 percent (.25) and enter
+estimated tax penalty.                              in columns A through D. If you had a credit forward from a prior year
+Who Must File Form 2210–K—In general, you may owe a                          return, enter the total amount in column A only.
+penalty for 2025 if you owe more than $500 and if the total of your          Note: Complete lines 11 through 18 for column A before going to
+withholding and timely estimated tax payments didn’t equal at least          column B, etc.
+the smaller of:
+                              Line 11—Enter amount from line 18 of the previous column. This
+    1.    90% of your 2025 tax , or                              amount should be the overpayment if any from the previous column.
+    2.   100% of your 2024 tax. Your 2024 tax return must cover
+         a 12–month period.                              Line 13—Enter amount from line 17 of the previous column. This
+                              amount should be the underpayment amount from the previous
+Special rules for certain individuals—Different percentages                  column that will be carried over to each column until the payment
+are used for farmers and fishermen, and certain higher income                is made.
+taxpayers.
+                              Line 17—This is the underpayment amount for that column and
+Farmers and fishermen—If at least two-thirds of your Kentucky                any underpayment from the previous columns. The underpayment
+gross income for 2024 or 2025 is from farming and fishing,                   will continue to carryover to the next column until the payment is
+substitute 66 2/3% for 90% in (1) above. See federal Form 2210               made or the due date, whichever is earlier.
+instructions.
+                              Figuring the Penalty—The penalty will be calculated on each
+Higher income taxpayers—If your Kentucky adjusted gross                      underpayment in each column from the payment due date written
+income for 2024 was more than $150,000 ($75,000 if your Kentucky             above line 9 to the date on line 19 or the date the payment was
+2024 filing status was married filing separately on a combined               made, whichever is earlier. The underpayments will carryover to
+return or separate returns), substitute 110% for 100% in (2) above.          the next column and be added to that columns underpayment to
+                              calculate the penalty on that balance.
+Part I—Exceptions to the Penalty—You may not owe a penalty
+if one of the exceptions below are met. If you meet one or more              Line 19—Use this date to calculate the number of days that
+of the exceptions, check the appropriate box(es), complete the               the current interest amount will be based upon, unless the
+lines associated with the exception and check the “Form 2210-K               underpayment was paid prior to this date.
+attached” box on form 740, line 34(a) (Form 740-NP, line 34(a)). If
+none of the exceptions apply, go to Part II.                              Line 20—This is the number of days from the payment due date
+                              shown above line 9 to the date the amount on line 17 was paid
+Exceptions:                              or the date shown on line 19 for the column in which you are
+                              calculating penalty.
+•   You had no liability for 2024, you were a U.S. Citizen or
+    resident alien for the entire year (or an estate of a domestic           For example, if your underpayment on line 17 for column A is
+    decedent or a domestic trust), and your 2024 tax return (or              $1,000, you would calculate the penalty from 4-15-25 to 6-15‑25
+    would have been required to file) was for a full 12 months.              and enter 61 days on line 20. If this $1,000 remains unpaid, it
+                              will be added to any underpayment in column B and you would
+•   The tax shown on the 2025 return minus the amount of tax you             calculate interest from 6-15-25 until 9-15-25 which would be 92
+    paid through withholding, estimated payments, and refundable             days for that period, etc.
+    credits is less than $500.
+                              Line 21—The annual percentage rate is established by the
+•   Your gross income from farming or fishing is at least two‑thirds         Department of Revenue for each calendar year. The percentage
+    of your annual gross income from all sources for 2024 or 2025            rate for calendar year 2025 is 10 percent and 2026 is ? percent.
+    and you paid the entire tax due by March 2, 2026.                        The penalty calculation for the required third installment payment
+                              may be calculated using two different rates.
+•   You’re filing a decedent’s estate return for any tax year ending
+    before the date that is two years after the decedent’s death.            Part III—Annualized Income Installment Method
+•   You’re filing a trust return for a trust that was owned by a             If your income varied during the year you may be able to lower
+    decedent for any tax year ending before the date that is two             or eliminate the amount of one or more required installments by
+    years after the decedent’s death.                              using the annualized income installment method. For example,
+                              you operated your business on a seasonal basis or you had a
+Part II—Required Annual Payment                              large capital gain late in the year. Note: If you use Part III for any
+                              payment due dates, you must use it for all payment due dates.
+Lines 1–8—This section is used to calculate your required annual
+payment. The required annual payment is used to calculate the                Line 1—For each period (column), figure your total income minus
+amount of payment that you should have made each quarter. The                your adjustments to income. Include your share of partnership or S
+required annual payment is the lesser of: (1) 90% of your income             corporation income or loss items for the period.
+tax liability after refundable credits are applied or (2) 100% of the
+tax shown on your 2024 tax return (2024 Form 740 or Form 740-                Line 2—Estates and trusts do not use the amounts shown in
+NP, page 2, line 26 or Form 741, line 19). Higher income taxpayers           columns (a) through (d). See Federal instructions.
+see instructions above.                              Line 6—If you itemized deductions, multiply line 4 of each column
+Line 9—Multiply line 8 by 25 percent (.25) and enter in columns              by line 5 and enter the result on line 6.
+A through D, or if you used the annualized income installment                Line 7—Enter the standard deduction amount of $3,270.
+method in Part III, enter the amount from Part III, line 20 into the
+appropriate columns. To use the annualized income installment                Line 10—Form 740 or 740-NP filers, enter -0- in each column.
+method complete Part III.                              Estates and trusts see federal instructions.
+
+
+                              33
+                              Instructions for Form 8863-K
+
+Purpose of Form—Use Form 8863-K to calculate and claim your                  Part III, Lifetime Learning Credit—You must enter the student’s
+2025 education tuition tax credits. The education credits are: the           name and Social Security number, the name and address of the
+American Opportunity Credit and the Lifetime Learning Credit.                Kentucky institution, and the qualified expenses. Use the federal
+These credits are based on qualified undergraduate education                 instructions to determine if each student meets the qualifications.
+expenses paid to an eligible postsecondary educational institution           For Kentucky, the credit is limited to 25% of the allowable
+located in Kentucky. If you elected to claim the education credit for        federal credit with a maximum allowed of $500 per return.
+federal purposes rather than the tuition and fees deduction, you
+must make that same election for Kentucky purposes.                          Part IV, Allowable Education Credits—
+
+                              Line 12—Multiply line 11 by 25% (.25). This is your tentative
+Part I, Qualifications—All questions in Part I must be answered              Kentucky allowable credit.
+“Yes” to be eligible to claim the Kentucky education tuition tax
+credit.                              Line 13—Enter the tentative tax from Form 740 or Form 740‑NP,
+                              line 22.
+Qualified Education Expenses—See the federal instructions to
+                              Line 14—Enter the amount from page 3, Part V, line 34. This is
+determine the qualified expenses for the American Opportunity
+                              the allowable credit carryforward from prior year(s). If there is no
+Credit and the Lifetime Learning Credit. The allowable expenses
+                              carryforward, enter zero.
+may be different for each credit.
+                              Line 15—Subtract line 14 from line 13.
+Eligible Educational Institution located in Kentucky—An
+eligible educational institution is generally any accredited public,         Line 16—Enter the smaller of line 15 or line 12.
+nonprofit, or private college, university, vocational school, or
+other postsecondary institution. The institution must be eligible            Line 17—Add lines 14 and 16. Enter here and on Form 740 or
+to participate in a student aid program administered by the                  Form 740–NP, line 23. This is your allowable 2025 education
+Department of Education. The institution attended must be                    credit.
+physically located in Kentucky to qualify.
+                              Line 18—If line 15 is smaller than line 12, subtract line 15 from line
+                              12. This is the amount of unused credit carryforward from 2025 to
+Part II, American Opportunity Credit—You must enter the                      2026. Maintain records for following years.
+student’s name and Social Security number, the name and
+address of the Kentucky institution, and the qualified expenses.             Part V, Credit Carryforward from Prior Years—The Kentucky
+Use the federal instructions to determine if each student meets the          education tuition tax credit can be carried forward for up to 5
+qualifications. For Kentucky, the credit is limited to 25% of the            years if unused during the preceding tax year(s). You must have
+allowable federal credit with a maximum amount allowed of                    completed Form 8863–K for any prior year(s) in which you are
+$625 for each qualifying student.                              claiming a credit carryforward.
+
+
+
+
+                              34
+                              2025
+
+
+
+                 YOUR RIGHTS
+      AS A KENTUCKY TAXPAYER
+As part of the Finance and Administration Cabinet, the mission of            Consideration
+the Kentucky Department of Revenue (DOR) is to administer tax
+laws, collect revenue, and provide services in a fair, courteous,            You have the right to consideration of:
+DQG HႈFLHQW PDQQHU IRU WKH EHQH¿W RI WKH &RPPRQZHDOWK DQG          9   waiver of penalties or collection fees if “reasonable cause” for
+its citizens.                              UHGXFWLRQRUZDLYHULVJLYHQ ³UHDVRQDEOHFDXVH´LVGH¿QHGLQ
+As a Kentucky taxpayer, you have the right to expect the DOR to                  KRS 131.010(9) as: “an event, happening, or circumstance
+honor its mission and uphold your rights every time you contact                  entirely beyond the knowledge or control of a taxpayer who
+or are contacted by the DOR.                              KDVH[HUFLVHGGXHFDUHDQGSUXGHQFHLQWKH¿OLQJRIDUHWXUQRU
+                              report or the payment of monies due the department pursuant
+6RPH.HQWXFN\WD[SD\HUULJKWVDUHYHU\VSHFL¿FVXFKDVZKHQ                    to law or administrative regulation”). Note that interest is
+and how to protest a Notice of Tax Due or the denial of a refund.                not waivable for “reasonable cause” as described in this
+Others are more general.                              paragraph;
+The following is a summary of your rights and the DOR’s                      9   installment payments of delinquent taxes, interest, and
+responsibilities to you as a Kentucky taxpayer.                              penalties;
+                              9   waiver of interest and penalties, but not taxes, resulting from
+                      RIGHTS OF TAXPAYER
+                              incorrect written advice from the DOR if all facts were given
+                              and the law did not change or the courts did not issue a ruling
+Privacy                              to the contrary;
+You have the right to privacy with regard to information you provide         9   H[WHQVLRQRIWLPHIRU¿OLQJUHSRUWVRUUHWXUQVDQG
+SHUWDLQLQJWRUHWXUQVUHSRUWVRUWKHDႇDLUVRI\RXUEXVLQHVV
+                              9   SD\PHQWRIFKDUJHVLQFXUUHGUHVXOWLQJIURPDQHUURQHRXV¿OLQJ
+Assistance                              of a lien or levy by the DOR.
+You have the right to advice and assistance from the DOR in
+complying with state tax laws.                              Guarantee
+
+Explanation                              You have the right to a guarantee that DOR employees are not paid,
+                              evaluated, or promoted based on taxes assessed or collected, or a
+You have the right to a clear and concise explanation of:                    tax assessment or collection quota or goal imposed or suggested.
+9    basis of assessment of additional taxes, interest and penalties,
+     or the denial or reduction of any refund or credit claim;               Damages
+9    procedure for protest and appeal of a Notice of Tax Due,                <RXKDYHWKHULJKWWR¿OHDFODLPIRUDFWXDODQGGLUHFWPRQHWDU\
+     a reduction or denial of a refund, or a denial of a request             damages with the Kentucky Board of Tax Appeals if a DOR
+     IRU DGGLWLRQDO WLPH WR ¿OH D VXSSRUWLQJ VWDWHPHQW DQG         employee willfully, recklessly, and intentionally disregards your
+9    tax laws and changes in tax laws so that you can comply with            rights as a Kentucky taxpayer.
+     the law.
+                              Interest
+Protest and Appeal
+                              You may have the right to receive interest on an overpayment of tax.
+<RXKDYHWKHULJKWWR¿OHDSURWHVWZLWKWKH'25LI\RXGLVDJUHHZLWK
+a Notice of Tax Due, a reduction or denial of a refund, or a denial
+RIDUHTXHVWIRUDGGLWLRQDOWLPHWR¿OHDVXSSRUWLQJVWDWHPHQW,I\RX             DEPARTMENT OF REVENUE RESPONSIBILITIES
+¿OHDWLPHO\SURWHVW\RXKDYHDULJKWWRDFRQIHUHQFHWRGLVFXVV
+WKH PDWWHU ,I \RX DUH QRW VDWLV¿HG ZLWK WKH 'HSDUWPHQW¶V ¿QDO
+UXOLQJIROORZLQJ\RXUSURWHVW\RXPD\DSSHDOWKH¿QDOUXOLQJWRWKH
+Kentucky Board of Tax Appeals, pursuant to KRS 131.110(4) and                The DOR has the responsibility to:
+.56HWVHT 6HHUHYHUVHIRUSURFHGXUHWR¿OHDSURWHVW             9   perform audits and conduct conferences and hearings with
+Representation                              you at reasonable times and places;
+
+You have the right to representation by your authorized agent                9   authorize, require, or conduct an investigation or surveillance
+(attorney, accountant, or other person) in any hearing or conference             of you only if it relates to a tax matter;
+with the DOR. You have the right to be informed of this right prior          9   make a written request for payment of delinquent taxes which
+WRWKHFRQIHUHQFHRUKHDULQJ,I\RXLQWHQGIRU\RXUUHSUHVHQWDWLYH             are due and payable at least 30 days prior to seizure and sale
+to attend the conference or hearing in your place, you will be                   of your assets;
+required to give your representative a power of attorney before
+the DOR can discuss tax matters with your authorized agent. See              9   conduct educational and informational programs to help you
+Form 20A100.                              understand and comply with the laws;
+Recordings                              9   publish clear and simple statements to explain tax procedures,
+                              remedies, your rights and obligations, and the rights and
+You have the right to make an audio recording of any meeting,                    obligations of the DOR;
+conference, or hearing with the DOR. The DOR has the right to
+PDNHDQDXGLRUHFRUGLQJLI\RXDUHQRWL¿HGLQZULWLQJLQDGYDQFH           9   notify you in writing when an erroneous lien or levy is released
+or if you make a recording. You have the right to receive a copy                 and, if requested, notify major credit reporting companies in
+of the recording.                              FRXQWLHVZKHUHOLHQZDV¿OHG
+
+                              35
+9    advise you of procedures, remedies, and your rights and                   The Taxpayer Ombudsman is your advocate and is there to make
+     obligations with an original notice of audit or when an original          VXUH\RXUULJKWVDUHSURWHFWHG,I\RXWKLQN\RXDUHQRWEHLQJWUHDWHG
+     Notice of Tax Due is issued, a refund or credit is denied or              fairly or if you have a problem or complaint, please contact the
+     reduced, or whenever a license or permit is denied, revoked,              Ombudsman for assistance.
+     or canceled;
+                              The Taxpayer Ombudsman may be contacted by telephone at
+9    QRWLI\\RXLQZULWLQJSULRUWRWHUPLQDWLRQRUPRGL¿FDWLRQRID           502–564–7822 (between 8:00 a.m. and 5:00 p.m. weekdays). The
+     payment agreement;                              mailing address is: Department of Revenue, Taxpayer Ombudsman,
+9    furnish copies of the agent’s audit workpapers and a written              501 High Street, Station 1, Frankfort, Kentucky 40601.
+     narrative explaining the reason(s) for the assessment;
+                              WHERE TO GET ASSISTANCE
+9    resolve tax controversies on a fair and equitable basis at the
+     administrative level whenever possible;
+9    notify you in writing at your last known address at least 60 days         7KH'25KDVRႈFHVLQ)UDQNIRUWDQGWD[SD\HUVHUYLFHFHQWHUV
+     prior to publishing your name on a list of delinquent taxpayers           in nine cities and towns throughout Kentucky. DOR employees in
+     IRUZKLFKDWD[RUMXGJPHQWOLHQKDVEHHQ¿OHGDQG                       the service centers answer tax questions and provide assistance.
+                              You may obtain assistance by contacting any of the following:
+9    QRWLI\\RXE\FHUWL¿HGPDLOGD\VSULRUWRVXEPLWWLQJ\RXU
+     name to the relevant agency for the revocation or denial                  Ashland Taxpayer Service Center
+     of professional license, driver’s license, or motor vehicle               1539 Greenup Avenue, Suite 501, 41101–7695
+     registration.                              606–920–2037
+                              Bowling Green Taxpayer Service Center
+             PROTEST AND APPEAL PROCEDURE                              201 West Professional Park Court, 42104–3278
+                              270–746–7470
+
+Protest                              Corbin Taxpayer Service Center
+                              1RUWK86(6XLWH±
+,I\RXUHFHLYHD1RWLFHRI7D['XHRULIWKH'25QRWL¿HV\RXWKDW            606–528–3322
+a tax refund has been reduced or denied, or the DOR denies your
+                              Frankfort Taxpayer Service Center
+UHTXHVWIRUDGGLWLRQDOWLPHWR¿OHDVXSSRUWLQJVWDWHPHQW\RXKDYH
+                              501 High Street, 40601–2103
+the right to protest. To do so:                              502–564–5930
+9    submit a written protest within 60 days from the original                 Hopkinsville Taxpayer Service Center
+     notice date (or 45 days if the original notice date is prior to           181 Hammond Drive, 42240–7926
+     07/01/2018); notice of refund reduction or denial, or denial of           270–889–6521
+     DUHTXHVWIRUDGGLWLRQDOWLPHWR¿OHDVXSSRUWLQJVWDWHPHQW
+                              Louisville Taxpayer Service Center
+9    identify the type of tax involved and give the account number,            600 West Cedar Street, 2nd Floor West, 40202–2310
+     6RFLDO 6HFXULW\ QXPEHU RU RWKHU LGHQWL¿FDWLRQ QXPEHU DQG         502–595–4512
+     attach a copy of the DOR Notice of Tax Due or refund denial
+     to support that your protest is timely;                              Northern Kentucky Taxpayer Service Center
+                              7XUIZD\5LGJH2ႈFH3DUN
+9    explain why you disagree;
+                              7310 Turfway Road, Suite 190
+9    attach any proof or documentation available to support your               Florence 41042–4871
+     protest or request additional time to support your protest;               859–371–9049
+9    sign your statement, include your daytime telephone number                Owensboro Taxpayer Service Center
+     and mailing address; and                              401 Frederica Street, Building C, Suite 201, 42301–6295
+9    mail to the Kentucky Department of Revenue,                              270–687–7301
+     Frankfort, Kentucky 40620.                              Paducah Taxpayer Service Center
+Conference                              Clark Business Complex, Suite G
+                              2928 Park Avenue, 42001–4024
+You have the right to request a conference to discuss the issue.               270–575–7148
+
+Final Ruling                              Pikeville Taxpayer Service Center
+                              8QLSOH[&HQWHU7ULYHWWH'ULYH6XLWH±
+,I\RXGRQRWZDQWWRKDYHDFRQIHUHQFHRULIWKHFRQIHUHQFHGLG              606–433–7675
+QRWUHVROYH\RXUSURWHVW\RXKDYHWKHULJKWWRUHTXHVWD¿QDOUXOLQJ
+of the DOR so that you can appeal your case further.                              * * * * * * * * * *
+                              The DOR has an online taxpayer service center where you can
+Appeal
+                              download forms, publications, and obtain general information about
+,I \RX GR QRW DJUHH ZLWK WKH '25¶V ¿QDO UXOLQJ \RX FDQ ¿OH D    the department. The address is revenue.ky.gov.
+ZULWWHQDSSHDOZLWKWKH.HQWXFN\%RDUGRI7D[$SSHDOV,I\RXGR
+not agree with the decision of the Kentucky Board of Tax Appeals,              The information in this brochure merely summarizes your rights as
+you have the right to appeal their ruling to the Kentucky courts               a Kentucky taxpayer and the responsibilities of the Department of
+ ¿UVWWRWKHFLUFXLWFRXUWLQ\RXUKRPHFRXQW\RULQ)UDQNOLQ&RXQW\         Revenue. The Kentucky Taxpayers’ Bill of Rights may be found in
+WKHQWRWKH.HQWXFN\&RXUWRI$SSHDOVDQG¿QDOO\WRWKH.HQWXFN\             the Kentucky Revised Statutes (KRS) at Chapter 131.041-131.083.
+Supreme Court).                              Additional rights and responsibilities are provided for in KRS
+                              131.020, 131.110, 131.170, 131.1817, 131.183, 131.190, 131.500,
+NOTE: The above protest and appeal procedures do not apply                     131.654, 133.120, 133.130, 134.580, and 134.590.
+for real property which is valued by the local property valuation
+administrator (PVA). Contact the local PVA for information about
+how to appeal the valuation of real property.
+
+
+
+                    TAXPAYER OMBUDSMAN
+
+
+
+The DOR has a Taxpayer Ombudsman whose job is to serve as
+                              The Kentucky Department of Revenue does not discriminate on the
+an advocate for taxpayers’ rights. One of the main functions of the
+                              basis of race, color, national origin, sex, age, religion, disability, sexual
+Ombudsman is to ensure that your rights as a Kentucky taxpayer
+                              orientation, gender identity, veteran status, genetic information or
+are protected.
+                              ancestry in employment or the provision of services.
+
+Also, an important function of the Taxpayer Ombudsman is to
+FRQIHUZLWK'25HPSOR\HHVZKHQ\RXKDYHDSUREOHPRUFRQÀLFW                  Printing costs paid from state funds.
+that you have been unable to resolve. However, it is not the role of
+the Ombudsman to intercede in an audit, handle a protest, waive                Commonwealth of Kentucky
+taxes, penalty or interest, or answer technical tax questions. To              DEPARTMENT OF REVENUE
+¿OHDSURWHVWVHH3527(67$1'$33($/352&('85(3OHDVH
+do not mail your protest to the Ombudsman.                              10F100 (2025)
+
+                              36
+        				
+
+
+                             Electronic Filing
+It’s fast, it’s easy, it’s simply the best way to file…..
+
+
+Free File options
+
+    • Many taxpayers are eligible to e-file using free commercial online tax preparation software.
+
+    • Visit revenue.ky.gov and click on “Free File for Taxpayers.”
+
+It’s fast, easy and convenient.
+
+    • Faster refund.
+
+    • Direct deposit and receive your refund even faster. Direct deposit is available only through
+      e-file.
+
+    • Sign your return electronically and file a completely paperless return.
+
+    • Get an electronic acknowledgment that the Department of Revenue has received your return.
+
+    • Schedule debit dates for estimate tax payments and pay any additional income tax owed by
+      using direct debit. Direct debit is not available on paper filed returns.
+
+    • Prepare and file your federal and state returns at the same time.
+
+    • File from the comfort of your home 24 hours a day, 7 days a week.
+
+It’s accurate and secure.
+
+    • Approved software ensures more accurate returns due to edits within the program.
+
+    • Department of Revenue computers quickly and automatically process return information.
+
+    • IRS/Kentucky e-file meets or exceeds all government security standards.
+
+    • Over 90% of Kentucky taxpayers chose e-file in 2025.
+

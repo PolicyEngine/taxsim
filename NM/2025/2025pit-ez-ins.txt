@@ -1,0 +1,535 @@
+Source: https://taxsim.nber.org/historical_state_tax_forms/NM/2025/2025pit-ez-ins.pdf
+SHA-256 of the PDF: 603c2ffb9f5d56b54b41d8480cdb6db9fdbbe66abab84c241e90f6b9f15199b8
+
+                              QUICK REFERENCE INSTRUCTIONS
+                              PIT-EZ FOR 2025 PIT-1
+GENERAL INFORMATION                              IMPORTANT: Submit only the original, official PIT-1 and
+The Quick Reference Instructions (PIT-EZ) for the New           schedules.
+Mexico Personal Income Tax Return (PIT‑1) is a summary
+to help you complete your PIT-1 faster. It is not intended to   FILLING IN YOUR RETURN
+replace the full set of instructions.                           Follow these guidelines to complete your PIT-1:
+                              • Complete all required information. Do not leave any re-
+Depending on your tax situation and your understanding               quired fields blank.
+of the New Mexico tax laws, you may want to read the full       • Leave blank all spaces and boxes that do not apply to
+instructions for some items. A good overview begins with             you.
+“What To Know And Do Before You Begin” on page PIT-1-18         • Type or print using blue or black ink. Do not use a pen-
+of the PIT-1 instructions. Detailed line instructions begin          cil.
+under ”Line Instructions For Form PIT-1” on page PIT-1-21 of    • Round all numbers and enter only whole dollar amounts.
+the PIT-1 instructions.                              For example, enter $10.49 as $10 and $10.50 as $11.
+                              • Write numbers clearly and legibly.
+Who Must File the PIT-1 Return                              • To show a loss, place a minus sign (-) immediately to
+New Mexico’s law says every person with income from New              the left of the loss amount. Do not use brackets or pa-
+Mexico sources required to file a federal income tax return          rentheses.
+must file a New Mexico PIT-1.
+                              For details, see “Important Guidelines” on page PIT-1-21 in the
+This includes non-residents with income from every New          full PIT-1 instructions.
+Mexico source, including wages, rents, royalties, businesses,
+and estates. Even foreign nationals and people who reside       TOP OF PAGE 1
+in states that do not have income taxes must file in New        Complete the top of page 1 of the PIT‑1. If you are filing for
+Mexico when they have income from any New Mexico source         a fiscal year, enter the month, day, and year your tax year
+whatsoever and are required to file a federal return.           began and the month, day, and year it ended.
+
+IMPORTANT: The tax year on your PIT-1 must match the                     LINES 1 AND 2. Name and Social Security Number
+tax year of your federal return. Do not file short year returns          Clearly enter your name, as shown on your driver’s license
+unless allowed by the Internal Revenue Code.                             or identification card, and social security number (SSN), and,
+                              if applicable, your spouse’s name, as shown on their driver’s
+If you are a resident of New Mexico, you also must file a New            license or identification card, and SSN in exactly the same
+Mexico return if any of the following are true:                          order as on your federal return. Even if you are married filing
+• You want to claim a refund of any New Mexico state                     separately, your spouse’s SSN is required.
+     income tax withheld from your pay.
+• You want to claim any New Mexico rebates or credits.                   No Social Security Number?
+                              If you or your spouse do not have an SSN, you may be
+GETTING STARTED                              eligible for a federal Individual Taxpayer Identification Num-
+Follow these steps before you start filling out your PIT-1:              ber (ITIN) from the IRS. For details about the ITIN and its
+1. Prepare your federal return. Even if you are not re-                  requirements, see “If You Do Not Have An SSN” on page
+    quired to file a federal return, it is easier to complete            PIT-1-19 PIT-1 instructions.
+    the PIT-1 after you fill out a sample federal return.
+    Much of the information requested on the PIT-1 is the                Make sure all names and SSNs and ITINs are legible, com-
+    same.                              plete, and correct.
+2. Find out what other forms and schedules you are
+    required to file. This depends on your residency status              Blind and 65 Years of Age or Older
+    and your personal situation.                              If you or your spouse (if applicable) are blind for federal
+                              income tax purposes or age 65 years or older, mark X in
+For a description of the various forms you may need, see                 the boxes.
+“Required Forms And Attachments” on page PIT-1-9 in the
+full PIT-1 instructions. If you are claiming PIT-RC Rebates              NOTE: The Taxation and Revenue Department (Department)
+and Credits, see “Attachments Required To Claim PIT-RC                   may request proof at a later date that you or your spouse, if
+Rebates And Credits” on page PIT-1-11. If you are claiming               applicable, are blind for federal purposes. Do not attach the
+PIT-CR Business-Related Tax Credits, see “Attachments                    proof to your return.
+Required to Claim PIT-CR Business-Related Tax Credits”
+on page PIT-1-11.                              Residency Status and Date of Birth
+                              Enter R, N, F, or P to indicate your residency status and, if
+                              applicable, your spouse’s residency status. Use R for resi-
+
+PIT-EZ Instructions                              EZ-1                              www.tax.newmexico.gov
+dent, N for non-resident, F for first-year resident, and P for            New Mexico uses the same definitions and qualifications
+part-year resident. For more information, see “Definitions”               pursuant to Section 151 of the Internal Revenue Code to
+on page PIT-1-4 and “Residency Status” on page PIT-1-21.                  determine exemption amounts and whether someone is your
+                              dependent or other dependent.
+Enter date of birth in MM/DD/CCYY format. For example, if
+birth date was on July 20, 1952, enter 07/20/1952.                        Eligibility remains important for determining who may claim
+                              credits and other tax benefits on PIT-1 and other required
+LINE 3. Address                              forms and attachments. The total in this line item will include
+Mark box 3a if your address on the PIT‑1 has changed since                you, your spouse if filing a joint return, your qualifying de-
+your last filing. In 3b, clearly enter your address. Make sure            pendents, and your qualifying other dependents.
+your address is legible, complete, and correct.
+                              See Form 1040 or 1040-SR Instructions for definitions for
+If you have a foreign address, enter the street address, city             2025.
+name and postal code in the appropriate line. Also complete
+the spaces for the foreign province and/or state and country.             IMPORTANT: If you, or your spouse, if married filing jointly,
+Follow the country’s practice for entering the foreign postal             qualify as an other dependent of another individual for fed-
+code, the province or state, and country. Do not abbreviate               eral income tax purposes, whether or not you or your spouse
+the country name.                              were claimed as an other dependent on the other person’s
+                              federal return, exclude that spouse from the total in line 5.
+LINE 4. Deceased Taxpayer or Spouse and Any Claimant                      To determine the amount to enter on line 5, complete the
+If the refund must be made payable to a person other than                 Worksheet for Computing the Amount on Line 5 of the PIT-1
+the taxpayer or spouse, on line 4a enter the claimant’s name              Return.
+and on line 4b enter the claimant’s SSN.
+                              LINE 6. Extension of Time to File
+If the taxpayer or the spouse named on the return died be-                If you have a federal or New Mexico extension of time to file,
+fore you file this return, on lines 4c and 4d, enter the date of          mark X in box 6a and enter the date the extension expires
+death in MM/DD/CCYY format. For example, if the date of                   in 6b.
+death was on June 13, 2025, enter 06/13/2024.
+                              If the federal extension was automatic, or if you received
+If requesting the refund to be made payable to a person other             approval for a New Mexico extension, do not attach a copy
+than the taxpayer or to the estate of the taxpayer, you must              of the extension request to your PIT-1. It is not necessary
+attach both of the following to the taxpayer’s refund claim:              in this case.
+• Form RPD-41083, Affidavit to Obtain Refund of New
+   Mexico Tax Due a Deceased Taxpayer; and                              LINE 7. Filing Status
+• A copy of the death certificate or other proof of death.                Show your filing status by marking X in the correct box. Use
+                              the same filing status on your state return that you used on
+For more information, see “Representatives of Deceased                    your federal return. If you did not file a federal return, use
+Taxpayers” on page PIT-1-5.                              the filing status you would have used for federal income tax
+                              purposes.
+    Worksheet for Computing the Amount on Line 5
+                  of the PIT-1 Return                              Requirements for Items 3 and 4
+                              If you mark X in item 3, Married filing separately, your
+    1. Yourself. Enter “1”                              spouse’s name and SSN or ITIN are required on lines 2a
+                              and 2b.
+    2. Spouse. Enter “1”,if applica-
+       ble.                              If you mark X in item 4, Head of Household, on the line
+                              below item 4, enter the name of the person who qualifies
+    3. Enter total number of depen-                              you as head of household if that person is a child and not
+       dents and other dependents                              eligible to be included as a qualified dependent under federal
+       as reported on your federal                              regulations.
+       return.
+    4. Total. Add lines 1, 2, and 3.                              LINE 8. Dependents and Other Dependents
+       Enter here and on line 5.                              Enter the name, SSN, and date of birth of each dependent
+                              you reported on your federal return. If you have more than
+                              five qualifying dependents and other dependents, use Sched-
+LINE 5. Exemptions                              ule PIT-S to enter your additional dependents.
+Deduction amounts for personal exemptions are suspended
+for tax years 2019 through 2025 by the Federal Tax Cuts                   IMPORTANT: Only file Schedule PIT-S if you filled in the five
+and Jobs Act.                              dependent lines on PIT-1, line 8, and you need additional
+                              lines for more than five qualifying dependents.
+
+PIT-EZ Instructions                              EZ-2                              www.tax.newmexico.gov
+To enter the dependent’s date of birth, use MM/DD/CCYY                  Charitable Deduction of Land
+format. For example, if your daughter was born April 16,                If you claim a charitable deduction in your federal itemized
+2022, enter 04/16/2022. For details about dependents, see               deductions on federal Schedule A, for a donation of land to
+“LINE 8. Dependents and Other Dependents” on page PIT-1-23              private non-profit or public conservation agencies for con-
+of the PIT-1 instructions.                              servation purposes from which you were approved for the
+                              New Mexico land conservation tax credit, you must add back
+LINE 9. Federal Adjusted Gross Income                              the charitable deduction amount included in your itemized
+Enter the federal adjusted gross income as reported on your             deductions on federal Schedule A. To determine the amount
+federal Form 1040 or 1040-SR, line 11.                              of the charitable deduction to add back, see the Schedule
+                              PIT-ADJ, line 4 line instructions.
+LINE 10. Itemized State and Local Tax Deduction
+If you itemized deductions on your 2024 federal income tax              LINE 13. Deduction for Certain Dependents
+return, on your PIT-1 Return you must add back all or part              A taxpayer who is not a dependent of another individual
+of the amount shown for Taxes You Paid (state and local)                and files a return as a head of household or married filing
+on federal Schedule A, line 5a.                              jointly may claim a deduction from net income in an amount
+                              of $4000 for certain dependents.
+To determine the amount to enter on line 10, go to the PIT-1
+instructions and complete the “Line 10. Worksheet for Cal-              NOTE: Deduction is valid beginning tax year 2019, as long
+culating Line 10 Amount” on page PIT-1-24.                              as the exemption amount pursuant to Section 151 of the
+                              Internal Revenue Code is zero (0).
+LINE 11. Total Additions to Federal Adjusted Gross Income
+If you completed Schedule PIT‑ADJ, lines 1 to 6, enter the              To calculate the deduction for PIT-1, line 13, complete the
+Total Additions from PIT‑ADJ, line 6.                              Line 13. Worksheet for Calculating Deduction for Certain
+                              Dependents on the PIT-1 instructions.
+If you have any of the following additions to federal adjusted
+gross income, file PIT-ADJ:                              LINE 14. New Mexico Low- and Middle-Income Tax Ex-
+• Interest and dividends from federal tax-exempt bonds;                 emption
+• A federal net operating loss carryover;                              A New Mexico income tax exemption is allowed for low- and
+• Contributions refunded when closing a New Mexico                      middle-income taxpayers. All taxpayers, including residents,
+     approved Section 529 college savings plan account*;                part-year residents, first-year residents, and non-residents
+• Certain contributions rolled out of a New Mexico                      may claim this exemption in full.
+     approved Section 529 college savings plan account*,
+     or                              The maximum is $2,500 for each qualified household mem-
+• A charitable deduction claimed on federal Schedule                    ber reported on federal Form 1040 or 1040-SR, and PIT-1,
+     A for a donation of land to private non-profit or public           line 5 for income tax purposes. The amount varies accord-
+     conservation agencies for conservation purposes                    ing to filing status and adjusted gross income.
+     from which you were allowed the New Mexico land
+     conservation tax credit.                              To claim the exemption, the amount on PIT-1, line 9 must be
+• An amount of withholding tax paid by a Pass-Through-                  equal to or less than any of the following:
+     Entity on distributed net income.                              • $36,667 (if single)
+                              • $27,500 (if married filing separately)
+* These should only be added back if the taxpayer took                  • $55,000 (if married filing jointly, surviving spouse, or
+  the contribution as a deduction on a prior year tax                       head of household)
+  return.
+                              To calculate the exemption, use “New Mexico Low- and
+For information about calculating the additions, see PIT-ADJ            Middle-Income Tax Exemption Worksheet” on page PIT-1-26
+instructions for lines 1 to 6.                              of the PIT-1 instructions.
+
+LINE 12. Federal Standard or Itemized Deduction Amount                  LINE 15. Total Deductions and Exemptions from Federal
+If you did not itemize deductions on your 2025 federal return,          Income
+enter the allowable federal standard deduction from federal             If you completed Schedule PIT-ADJ, lines 7 to 27, enter, on
+Form 1040 or 1040-SR, line 9.                              PIT-1, line 15, the Total Deductions and Exemptions from
+                              PIT-ADJ, line 28.
+If you itemized deductions on your 2025 federal Form 1040
+or 1040-SR, do the following:                              You must complete and attach Schedule PIT-ADJ if any of
+• Enter the allowable federal itemized deductions you re-               the following are true:
+     ported on Form 1040 or 1040-SR, line 12.                           • You have interest and dividends from federal tax-ex-
+• Mark box 12a.                              empt bonds.
+                              • You have federal net operating loss carryover.
+                              • You have contributions refunded when closing a New
+
+PIT-EZ Instructions                              EZ-3                              www.tax.newmexico.gov
+    Mexico-approved Section 529 education savings plan              New Mexico for USPHS active duty pay.
+    account.                              •   You qualify for the liquor license lessor deduction.
+•   You have certain contributions rolled out of a New Mex-     •   You or your spouse, or both have armed forces retire-
+    ico approved Section 529 college savings plan account.          ment pay and may qualify for an exemption.
+•   You have charitable deduction amount claimed on             •   You or your spouse, or both have social security income
+    federal Schedule A, Line 12, for a donation of land to          and are under the threshold to qualify for an exemption.
+    private non-profit or public conservation agencies, for     •   You meet the requirements to take the deduction for
+    conservation purposes, from which you were allowed              expenses related to a New Mexico licensed cannabis
+    the New Mexico Land Conservation Tax Credit.                    business.
+•   You have an amount of withholding tax paid by a Pass-       •   You your spouse, or both qualify for the deductions for
+    Through-Entity on distributed net income.                       school supplies purchased by a public school teacher.
+•   You have New Mexico tax-exempt interest and divi-
+    dends.                              For information about calculating total deductions and exemp-
+•   You have New Mexico net operating loss carryforward.        tions, see the PIT-ADJ instructions for lines 7 to 28.
+•   You have interest income from U.S. Government obli-
+    gations.                              LINE 16. Reserved for Future Use
+•   You have Railroad Retirement Act annuities and ben-
+    efits, or Railroad Unemployment Insurance Act sick pay      LINE 17. New Mexico Taxable Income
+    included in your federal taxable income.                    Add lines 9, 10, and 11, then subtract lines 12, 13, 14, 15,
+•   You, your spouse, or both are members of a New Mex-         and 16. If the result is negative, enter zero. This is your New
+    ico federally recognized Indian nation, tribe, or pueblo    Mexico taxable income.
+    and the income of the member was earned within the
+    boundaries of the Indian member’s or the spouse’s res-      Non-Residents Using Gross Royalty Income
+    ervation or pueblo grant or within the boundaries of land   If you are a non-resident and you elect to calculate tax on
+    defined as “Indian country” of which the individual is an   gross royalty income under $5,000 using special procedures,
+    enrolled member while domiciled within the boundaries       enter your gross royalty income from New Mexico sources.
+    of the reservation or pueblo grant or within the bound-     Also see “Non-Residents and Royalty Income;” on page PIT-1-5
+    aries of land defined as “Indian country”.                  of the PIT-1 instructions.
+•   You, your spouse, or both are age 100 or over and you
+    are not a dependent of another taxpayer.                    LINE 18. New Mexico Tax
+•   You, your spouse, or both are age 65 or over or blind,      Unless you qualify for Schedule CC, calculate your New
+    and your adjusted gross income is not over $51,000 for      Mexico tax by using one of these methods and then com-
+    a joint return; $28,500 for a single taxpayer; or $25,500   plete line 18a:
+    for married taxpayers filing separately.                    • If you have income from sources inside and outside
+•   You have federally taxable contribution to or distribu-         New Mexico, use your entry on PIT-B, line 14 or;
+    tions from a New Mexico Medical Care Savings ac-            • Use the Tax Rate Tables from the full PIT-1 instructions,
+    count.                              starting on page T-1.
+•   You contribute to a New Mexico-approved Section 529
+    college savings plan.                              IMPORTANT: When calculating your tax using the rate tables,
+•   If you have net capital gains you may be able to claim      make sure to use the taxable income amount on line 17.
+    a deduction of up to $2500 or 40% of up to $1,000,000
+    of your net capital gain income from the sale of a New      Alternative Tax Schedule CC
+    Mexico business.                              If you qualify to file Schedule CC, Alternative Tax Schedule,
+•   You have United States armed forces wages or salary         enter on line 18 only the amount from Schedule CC, line 3.
+    from active duty service.
+•   You, your spouse, or both are age 65 or over, and you       You qualify to file Schedule CC if you meet all the following
+    have unreimbursed or uncompensated medical care             requirements:
+    expenses of $28,000 or more for yourself, your spouse,      • You have no business activities in New Mexico other
+    or dependents.                              than sales.
+•   You, your spouse, or dependents have expenses re-           • You do not own or rent real estate in New Mexico, and
+    lated to donating human organs for transfer to another      • You have annual gross sales in or into New Mexico of
+    person.                              $100,000 or less.
+•   You received a reimbursement from the New Mexico
+    National Guard servicemember’s life insurance reim-         Line 18a. Rate Table Indicator
+    bursement fund.                              In the box on line 18a, enter R or B to show the source for
+•   You were required to include, in your federal adjusted      calculating your tax:
+    gross income, taxable refunds, credits, or offsets of       • R = Tax Rate Tables
+    state and local income tax (federal Schedule 1, line 1).    • B = Schedule PIT-B
+•   You are a non-resident U.S. Public Health Service
+    (USPHS) servicemember, and you earned income in             NOTE: If you are a non-resident and elect to compute tax
+
+PIT-EZ Instructions                              EZ-4                              www.tax.newmexico.gov
+on gross royalty income less than $5,000, enter Y for gross              •   2015 Sustainable Building Tax Credit,
+royalty income. See “Non-Residents Using Gross Royalty                   •   Technology Jobs and Research and Development
+Income” on page EZ-4.                              (Additional) Tax Credit,
+                              •   2021 Sustainable Building Tax Credit,
+LINE 19. Additional Amount for Tax on Lump-Sum Dis-                      •   Film Production Tax Credit,
+tributions                              •   New Film Production Tax Credit,
+If you received a lump-sum payment and you are using                     •   New Mexico Film Partners New Film Production Tax
+the special federal 10‑year tax option on federal Form                       Credit,
+4972, you are eligible to use New Mexico’s averag-                       •   New Solar Market Development Tax Credit, and
+ing method. To calculate your New Mexico averaged                        •   Renewable Energy Production Tax Credit.
+tax, use “Line 19. Worksheet for Calculating Tax on
+Lump-Sum Distributions” on page PIT-1-30 of the PIT-1 instruc-           For information about these credits, see the instructions for
+tions.                              PIT-CR.
+
+If you did not use the federal averaging methods available               LINE 22. Net New Mexico Income Tax
+on federal Form 4972, you are not eligible to use the New                To find your net New Mexico income tax in all cases, except
+Mexico averaging method.                              the situation described next, do the following:
+                              1. Add lines 18 and 19.
+IMPORTANT: If you used PIT-B to calculate New Mexico                     2. Add lines 20 and 21.
+tax liability on line 18, and you also used the federal special          3. From the result of step 1, subtract the result of step 2.
+tax option and New Mexico averaging methods to calculate                      This amount cannot be less than zero.
+tax on a lump-sum distribution on line 19, do not add line
+19 when completing PIT-1, line 22 as instructed. Instead                 Calculation When Using PIT-B and Claiming Additional
+subtract the sum of lines 20 and 21 from the amount you                  Amount of Tax on Lump-Sum Distributions
+entered on PIT-1, line 18. Skip line 19.                              Although line 22 says to add line 19, do not add line 19 if
+                              both of the following are true:
+You do not need to add PIT-1, line 19 when completing PIT-1,             • For line 18, you used Schedule PIT‑B to calculate
+line 22 because the New Mexico part of line 19 (lump-sum                     your New Mexico tax liability.
+distributions) is included in PIT-B, line 14                             • You used the New Mexico averaging method to calcu-
+                              late tax on a lump-sum distribution for line 19.
+LINE 20. Credit for Taxes Paid to Another State
+A resident of New Mexico who must pay personal income                    If both are true, calculate your Net New Mexico Income Tax
+tax to another state on income that is also taxable in New               for line 22 by following these steps:
+Mexico may take a credit against New Mexico tax for tax                  1. Add lines 20 and 21.
+paid to the other state. To determine if you qualify, see “LINE          2. From the amount on line 18, subtract the result of step
+20. Credit for Taxes Paid to Another State” on page PIT-1-28 of                1. In this case, you do not add PIT-1, line 19 when com-
+the PIT-1 instructions.                              pleting PIT-1, line 22. The New Mexico part of line 19
+                              (lump-sum distribution) is already included in Schedule
+LINE 21. Business-Related Income Tax Credits Applied                           PIT-B, line 14.
+If you are eligible to claim one or more of the following
+non-refundable credits, or if you are claiming any refund-
+able business-related tax credits that may be applied to your            LINE 24. Total Claimed on Rebate and Credit Schedule
+income tax due, enter the amount from PIT-CR, line A, and                If you claim any of the following special New Mexico rebates
+attach the completed PIT-CR to your PIT-1:                              or refundable credits, complete and attach Schedule PIT-RC
+• Affordable Housing Tax Credit,                              to your PIT-1:
+• Angel Investment Credit,                              • Low income comprehensive tax rebate,
+• Advanced Energy Tax Credit,                              • Property tax rebate for low income persons 65 or
+• Agricultural Biomass Income Tax Credit,                              older,
+• Advanced Energy Equipment Tax Credit,                              • Additional low income property tax rebate for Los
+• Foster Youth Employment Tax Credit,                              Alamos County, Santa Fe County, Doña Ana County,
+• Geothermal Ground-Coupled Heat Pump Tax Credit,                             or Bernalillo County residents,
+• Geothermal Electricity Generation Tax Credit,                          • New Mexico child day care credit,
+• Home Fire Recovery Tax Credit,                              • Refundable medical care credit for persons 65 or
+• Job Mentorship Tax Credit,                              older,
+• Land Conservation Incentives Credit,                              • Special needs adopted child tax credit,
+• Preservation of Cultural Property Credit,                              or
+• Rural Job Tax Credit,                              • Child Income Tax Credit
+• Rural Health Care Practitioners Tax Credit,
+• Solar Market Development Tax Credit,                              LINES 25, 25a, and 25b. Working Families Tax Credit
+• Sustainable Building Tax Credit                              If you were a New Mexico resident during any part of 2025
+
+PIT-EZ Instructions                              EZ-5                              www.tax.newmexico.gov
+and you file a PIT-1, you may claim the working families tax                from pass-through entities (covered in lines 28 and 29), en-
+credit. The credit is 25% of the Earned Income Credit (EIC),                ter the total of all your other New Mexico income tax with-
+also referred to as the Earned Income Tax Credit (EITC), for                held. These are shown on your annual withholding state-
+which you are eligible the same tax year.                              ments, including Form(s) W-2, W-2G, 1099, 1099-R, and
+                              1099-MISC. Attach a copy of the forms to your PIT-1.
+The EIC is a refundable federal income tax credit for low
+income working individuals and families. The credit reduces                 Payments You Cannot Include
+the amount of federal tax you may owe and may increase                      Do not include income tax withheld from your share of the net
+your refund from the IRS.                              income of a pass-through entity or from oil and gas proceeds.
+
+If you qualify for the working families tax credit, and the credit          Do not include any payment you made for gross receipts tax,
+exceeds your income tax liability for the tax year of the claim,            withholding tax, compensating tax, or any other type of tax
+you may receive a refund.                              due to the State of New Mexico. These payments are not
+                              payments towards your personal income tax liability. They
+On line 25a, enter the amount of EIC you reported on your                   are not considered “tax withheld,” “estimated,” or “other”
+2024 federal Form 1040 or 1040-SR, Line 18a.                              payments on your PIT-1.
+
+To find the entry for line 25, multiply the amount on line 25a              LINE 28. New Mexico Income Tax Withheld From Oil and
+by 0.25 (20%).                              Gas Proceeds
+                              Enter the total of all New Mexico income tax withheld from
+On line 25b, leave blank if you claimed the EIC on your                     oil and gas proceeds as shown on your annual withholding
+federal return.                              statements, 1099-MISC, and RPD-41285, Annual Statement
+                              of Withholding of Oil and Gas Proceeds. Attach a copy of
+IMPORTANT: Please see full PIT-1 instructions for 25,                       the forms to your PIT-1.
+25a, and 25b if you believe you may qualify for the Work-
+ing Families Tax Credit under the New Mexico Expansion                      LINE 29. New Mexico Income Tax Withheld From or Paid
+(effective TY2021).                              as Entity-level tax or Composite income tax a Pass-
+                              Through Entity
+NOTE: You must complete both lines 25 and 25a. If either                    Enter the total New Mexico income tax withheld from the net
+are incomplete, the Department may deny your deduction.                     income of or paid as entity-level tax or composite income tax
+                              by pass-through entities as shown on your annual withhold-
+For More Information. To see all the requirements for claim-                ing statements, 1099-MISC, and Form RPD-41359, Annual
+ing the EIC, read the rules in the federal 1040 or 1040-SR tax              Statement of Pass-Through Entity Withholding. Attach a copy
+package or see IRS Publication 596, Earned Income Credit                    of the forms to your PIT-1. An entity that has had tax withheld
+(EIC). You may also read about the EIC on the IRS website                   cannot pass a withholding statement directly to its owners,
+at www.irs.gov and download the publication from the site.                  members, partners, or beneficiaries. The entity must first file
+                              and report the tax withheld on its New Mexico income tax or
+LINE 26. Refundable Business-Related Income tax                             annual information return. After filing and reporting the tax
+credits                              withheld, the entity may then pass the tax withheld to another
+Line 26 line shows the refundable amount of business-related                entity by issuing the owner, member, partner, or beneficiary
+income tax credits you claimed on PIT-CR. From PIT-CR,                      an annual withholding statement.
+line B, enter the total amount of your refundable part of the
+following tax credits:                              Any amount reported in boxes 2, 3 or 4 of the RPD-41359
+• Clean Car Tax Credit;                              should be reported on PIT-1 line 29.
+• Clean Car Charging Unit Tax Credit;
+• Film Production Tax Credit;                              An individual owner will not have withholding tax, a composite
+• New Film Production Tax Credit;                              income tax, and a credit for entity-level tax from one Pass
+• New Mexico Film Partner New Film Production Tax                           Through Entity (PTE) at the same time. But if the individual
+     Credit;                              is an owner, member, partner, or beneficiary of multiple PTEs
+• Geothermal Ground-Coupled Heat Pump Tax Credit                            they may have withholding tax, composite income tax, and
+     (2024);                              credit for entity-level tax as each PTE may choose a different
+• Renewable Energy Production Tax Credit;                              election for that individual owner.
+• New Solar Market Development Tax Credit;
+• 2021 Sustainable Building Tax Credit;                              LINE 30. 2025 Estimated Income Tax Payments
+     and                              Enter the total of New Mexico estimated tax payments you
+• Technology Jobs and Research and Development                              made for 2025 as shown in your records. Include all of the
+     (Additional) Tax Credit.                              following:
+                              • Estimated payments you made with PIT-ES payment
+LINE 27. New Mexico Income Tax Withheld                              vouchers;
+Except for income from oil and gas proceeds and income                      • Your last installment, even if you pay it in 2025; and
+
+PIT-EZ Instructions                              EZ-6                              www.tax.newmexico.gov
+•   Overpayments from your 2024 return that you applied                    •   You qualify for a special penalty calculation method,
+    to your 2025 taxes.                              which reduces the amount of penalty due
+
+Do Not Include These Payments                              Indicate the Special Method
+Do not include any of the following payments:                              If both are true, enter 1, 2, 3, 4, or 5 in the box on line 35 to
+• Extension payments you made with PIT-EXT payment                         indicate the method you elect to calculate your underpay-
+   vouchers                              ment penalty. To use the special penalty calculation, the
+• Any return payments you made with PIT-PV payment                         Department requires you to complete and attach Form RPD-
+   vouchers                              41272, 2025, Calculation of Estimated Personal Income Tax
+• PIT-PV or PIT-EXT payments you made through the                          Underpayment Penalty, to your PIT-1.
+   Department website.
+                              When To Leave the Box Blank
+NOTE: Report extension and return payments on PIT-1,                       Leave the box blank in these situations:
+line 31.                              • You do not quality for one of the special methods.
+                              • You do not owe estimated tax using the standard meth-
+DIFFERENT NAME OR SSN                              od of calculating the underpayment of estimated tax
+If you made any estimated payments using a different name                     penalty.
+or SSN, attach a schedule to your return showing how you
+made each estimated payment.                              LINE 36. Penalty
+                              If you file late and owe tax, or if you do not pay the tax on
+LINE 31. Other Payments                              or before the date your return is due, enter penalty here.
+Enter the total payments you made toward your 2025 personal
+income tax liability that are not included on line 30, including:          Calculate penalty by multiplying the unpaid amount due
+• Extension payments you made with PIT-EXT payment                         on line 33 by 0.02 (2%). Then multiply this product by the
+    vouchers                              number of months or partial months for which your return or
+• Return payments you made with PIT-PV payment                             payment is late. The result cannot exceed 20% of the tax due.
+    vouchers
+• PIT-PV or PIT-EXT payments you made through the                          LINE 37. Interest
+    Department website.                              If you do not pay the income tax due on or before the original
+                              due date of your return, even if you receive an extension of
+LINE 32. Total Payments and Credits                              time to file, add interest.
+Add lines 24 through 31, and enter the total here.
+                              Formula to Calculate Daily Interest
+LINE 33. Tax Due                              Tax due x daily interest rate for the quarter x number of days
+If line 23 is greater than line 32, the difference is the amount           late = interest due
+of tax you owe. Subtract line 32 from line 23, enter the dif-
+ference here.                              Interest Changes Quarterly
+                              The annual and daily interest rate for each quarter is
+LINE 34. Penalty on Underpayment of Estimated Tax                          posted on our website at https://www.tax.newmexico.gov/
+This line is only for taxpayers who owe an underpayment                    individuals/file-your-taxes-overview/penalty-interest-rates/.
+penalty. Leave the line blank if you do not owe an underpay-               For more information about interest, see PIT-1 instructions.
+ment penalty.
+                              LINE 38. Tax, Penalty, and Interest Due
+If you want to calculate the penalty, enter the amount of                  Add lines 33, 34, 36, and 37 and then enter the total amount
+penalty on the underpayment of estimated tax you owe The                   due.
+rate is subject to change quarterly.
+                              LINES 39 Overpayment
+For details about calculating penalty, see the instructions for            If line 23 is less than line 32, you have an overpayment. Sub-
+PIT-ES, Personal Income Estimated Tax Payment Voucher.                     tract line 23 from line 32, and enter the difference on line 39.
+                              If you have penalty or interest due from lines 34, 36, or 37,
+Department Process for Penalty Due                              reduce your overpayment by the sum of the amounts in
+If you are due a refund the Department , reduces your refund               those lines. If you owe penalty or interest the Department will
+by the amount of the penalty due.                              reduce your overpayment by penalty and interest amounts.
+
+LINE 35. Special Method Allowed for Calculation of                         You can handle your overpayment in any or a combination
+Underpayment of Estimated Tax Penalty                              of the ways described in lines 40 through 42.
+You can use a special method if both the following are true:
+• You owe penalty for underpayment of estimated                            LINE 40. Refund voluntary contributions
+   personal income tax using the standard method of                        You can use your overpayment for voluntary fund contribu-
+   calculating the penalty.                              tions. To do this, enter the amount you wish to contribute on
+
+PIT-EZ Instructions                              EZ-7                              www.tax.newmexico.gov
+line 40 and attach Schedule D to your PIT-1. For informa-                  Submit ONLY High-Quality Printed, Original Vouchers
+tion, see Schedule D, New Mexico Voluntary Contributions                   Payment vouchers are processed through high-speed scan-
+Schedule.                              ners. Cut the bottom portion of the voucher ONLY on the
+                              dotted line.
+LINE 41. Amount from line 39 you want applied to your
+2026 Estimated Tax                              Where to Mail a Return WITHOUT a Payment
+You can apply it to your 2026 estimated tax. To do this, en-               If you are not mailing a payment with your return, mail your
+ter the amount on line 41.                              refund return or other return to:
+
+LINE 42. Amount to be Refunded to You                              NM Taxation and Revenue Dept.
+You can have the Department refund your overpayment to                            P.O. Box 25122
+you. To do this, enter the amount on line 42.                              Santa Fe, NM 87504-5122
+
+WHAT TO DO BEFORE YOU MAIL YOUR RETURN                              Where to Mail a Return WITH a Payment
+Before you mail your return, follow these steps:                           If you are mailing a payment with your return, mail your
+1. Check the figures on your return and on your attach-                    return, payment and voucher to:
+    ments. Make sure these are original, official PIT-1 and
+    schedules.                              NM Taxation and Revenue Dept.
+2. On your PIT-1 at the bottom of page 2, sign and date.                          P.O. Box 8390
+    If you are married and filing a joint return, both spouses                    Santa Fe, NM 87504-8390
+    must sign.
+3. Below the signature, the taxpayer and, if married fil-                  Filing and Paying Online
+    ing joint, the spouse, is required to enter their state is-            You can file your return online for free at https://tap.state.
+    sued driver’s license or state issued identification card              nm.us. You can also pay by electronic check (E-Check) at
+    number and a two digit state code identifying the state                no charge.
+    issuing the identification number. Also enter the expira-
+    tion date of driver’s license or state issued identification           You may use a credit card for an online payment. A conve-
+    number. These identification numbers will be used as                   nience fee is applied to reimburse the state for fees the credit
+    an additional level of verification to help protect your               card companies charge the State of New Mexico. The fee is
+    personal information from identity theft and fraudulent                calculated on the amount of the transaction.
+    returns. If you do not have this identity, write “NONE” in
+    this field. If the taxpayer and, if married filing joint, the          Filing Checklist
+    spouse, do not wish to provide a state issued driver’s                 Complete the “Filing Checklist” on page PIT-1-37 of the PIT-1
+    license or state issued identification card, write “DE-                instructions.
+    CLINED” in the spaces provided.
+4. Below your signature, enter your phone number and                       Assemble Your Return
+    email address.                              Put your PIT-1 and all attachments in the order shown below:
+5. If you paid someone to prepare your return, make
+    sure your paid preparer signs your return in the                              Other Schedules
+
+    Paid preparer’s use only section. The prepar-                              PIT-CR-S
+    er may sign by hand or any method of electron-                              PIT-CR
+    ic signature acceptable to the IRS. The preparer
+                              PIT-D
+    must also fill in the other blanks in this section.
+                              PIT-B
+   For more information, see PIT-1 instructions, beginning                              PIT-RC
+   with “Paid Preparers Use Only Section” on page PIT-1-34.                              PIT-ADJ
+6. If you are mailing a payment with your return, do the                              PIT-S
+   following:                              PIT-1
+   • Complete the PIT-PV payment voucher.
+   • Write your social security number and the tax year
+        on your check.                              W-2, etc.
+   • Cut the voucher on the dotted line.
+   • Mail the payment voucher with your payment.
+
+IMPORTANT: Only submit a payment voucher if you submit
+a payment.
+
+
+
+
+PIT-EZ Instructions                              EZ-8                              www.tax.newmexico.gov
+If your return shows tax due, add a payment voucher along              secure. It provides the fastest turnaround for a refund and
+with your check.                              saves tax dollars. A return filed electronically costs less
+                              than a paper return.
+                      PIT-PV
+               Check or Money Order
+                              The PIT-1 filing deadline is April 15, 2026.
+                         $ _________
+                              FINAL STEPS
+                              If you are not electronically filing your return, follow these
+                              steps:
+IMPORTANT: Do not use staples or tape to assemble your                 1. Mail your PIT-1 return, schedules, and attachments to
+return.                              the address as noted under “Where to Mail a Return
+                              WITHOUT a Payment” on page EZ-8 or “Where to Mail
+Recommendations For Filing Your Return                              a Return WITH a Payment” on page EZ-8.
+The Department encourages all taxpayers to file electroni-             2. Keep a copy of your original return and all attachments.
+cally whenever possible. Electronic filing is fast, safe, and
+
+
+
+
+                              The Department encourages all taxpayers to
+                              file online.
+
+                              Electronic filing is fast and secure. It provides
+                              the fastest turnaround for a refund and saves
+                              tax dollars, costing less to process than a paper
+                              return.
+
+                              File for free today by visiting:
+                              https://tap.state.nm.us
+
+
+
+
+PIT-EZ Instructions                              EZ-9                              www.tax.newmexico.gov
+

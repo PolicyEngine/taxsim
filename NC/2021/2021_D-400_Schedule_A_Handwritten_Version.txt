@@ -1,0 +1,120 @@
+Source: https://taxsim.nber.org/historical_state_tax_forms/NC/2021/2021%20D-400%20Schedule%20A%20Handwritten%20Version.pdf
+SHA-256 of the PDF: 510452952d69d3f988d99e81a93a903ff5478ad2622ed75257f1e0474dbb23c9
+
+                              ..............
+                              .::::••==-
+                              •·
+Do Not Include This Page                              ==    ====m=!u: NC D(i)
+                              •R
+                              ·-·::: :•        I
+                              NORTH
+
+                              ···=!!!                    CAROLINA
+                              DEPARTMENT
+                              OF REVENUE
+
+
+
+
+                             Instructions
+                           For Handwritten
+                              Forms
+
+   Guidelines                              Before
+                              Sending
+
+
+
+   Do not use red ink.          Printing
+  Use blue or black ink.                              ocopies of returns.
+                              Submit originals only.
+                              ,,___(8)
+                       ®                              Do not mix form types.
+   Do not use dollar          Set page scaling to
+  signs, commas, or        "none." The Auto-Rotate
+   other punctuation         and Center checkbox
+        marks.              should be unchecked.
+
+         , 1 t®I
+                              1�
+                             Do not select "print on
+
+
+
+                              c; ;�1
+                              both sides of paper."
+                              D-400 Schedule A                              DOR
+          Web
+          12-21                   2021 N.C. Itemized Deductions                              Use
+                              Only
+
+
+
+
+If you choose to itemize North Carolina deductions on Form D-400, Line 11, you must attach this schedule to Form D-400. If you do not, the
+Department may be unable to process your return.
+
+Last Name (First 10 Characters)                              Your Social Security Number
+                              Do not send a photocopy of this form.
+                              Print in Black or Blue Ink Only. No Pencil or Red Ink.
+
+  N.C. Standard Deduction or N.C. Itemized Deductions
+          You may deduct from federal adjusted gross income either the N.C. standard deduction or N.C. itemized deductions. You can
+          determine the amount of your N.C. standard deduction by looking at the chart below. If you claim the N.C. standard deduction,
+          do not complete Lines 1 through 10. Instead, enter the amount of your N.C. standard deduction on Form D-400, Line 11.
+
+                              N.C. Standard Deduction
+
+             (In general, the N.C. standard deduction is equal to the amount listed below based on your filing status. However, if you
+             are not eligible for a standard deduction on the federal income tax return, your N.C. standard deduction amount is zero.
+             For more information on eligibility, see the instructions.)
+
+             If your filing status is:                              Your N.C. standard deduction is:
+                     •     Single                              $   10,750
+                     •     Head of household                              $   16,125
+                     •     Married filing jointly                              $   21,500
+                     •     Qualifying widow(er)/Surviving Spouse                              $   21,500
+                     •     Married filing separately:
+                              If your spouse does not claim itemized deductions                              $ 10,750
+                              If your spouse claims itemized deductions                              $      0
+
+             If you are not eligible for a standard deduction on your federal tax return                      $           0
+
+
+
+  1. Home Mortgage Interest (See instructions)                              1.
+                              ,    ,      .00
+  2. Real Estate Property Taxes                              2.
+                              ,    ,      .00
+  3. Home Mortgage Interest and Real Estate Property Taxes Before Limitation
+     (Add Lines 1 and 2)
+                              3.
+                              ,    ,      .00
+  4. Home Mortgage Interest and Real Estate Property Taxes Limitation                              4.           2 0,0 0 0 .00
+  5. Home Mortgage Interest and Real Estate Property Taxes After Limitation
+     (Compare Line 3 to Line 4; enter whichever is less.)
+                              5.
+                              , ,          .00
+  6. Charitable Contributions (See instructions)                              6.
+                              , ,          .00
+  7. a. Medical and Dental Expenses Before Limitation (See instructions)                   7a.
+                              ,          ,             .00
+      b. Enter the amount from Form D-400, Line 6. If the amount is
+         negative, fill in the circle.
+                              7b.
+                              ,          ,             .00
+      c. Multiply Line 7b by 7.5% (0.075). If zero or less, enter a zero.                  7c.
+                              ,          ,             .00
+      d. Medical and Dental Expenses After Limitation
+         (Subtract Line 7c from Line 7a. If Line 7c is more than Line 7a, enter a zero.)
+                              7d.
+                              , ,          .00
+  8. Repayment of Claim of Right Income                              8.
+                              , ,          .00
+  9. Reserved for Future Use                              9.
+                              , ,          .00
+10. Total N.C. Itemized Deductions
+    (Add Lines 5, 6, 7d, 8, and 9. Enter the total here and on Form D-400, Line 11.)
+                              10.
+                              , ,          .00
+

@@ -1,0 +1,78 @@
+Source: https://taxsim.nber.org/historical_state_tax_forms/VA/2021/2021-schedule-a-instructions.pdf
+SHA-256 of the PDF: ccfab659c3dee644ef7cb2b7f6814b87f56a92f1c3c5a0ecef05f3ab5964f8f4
+
+                              2021 Virginia Schedule A
+                              Itemized Deductions
+    Generally, line items on Virginia Schedule A are defined in federal law and explained in the instructions for
+     federal Schedule A (Form 1040) and instructions for federal Schedule A. Some exceptions apply and are
+                              explained in these instructions.
+
+
+                 General Information                              Line Item Exceptions
+Use Virginia Schedule A to determine your itemized             Medical Expense Deduction. For Virginia purposes,
+deductions. You must claim the same type of                    you are allowed a medical expense deduction only for
+deductions (standard or itemized) on your Virginia             qualified expenses that exceed 10 percent of federal
+return as you claimed on your federal return. As               adjusted gross income.
+a result, you may not claim itemized deductions                Real and Personal Property Taxes. For taxable
+on your Virginia return if you claimed the standard            years beginning on or after January 1, 2019, taxpayers
+deduction on your federal return.                              may claim a deduction for the actual amount of real
+Enclose the Virginia Schedule A with your return when          and personal property taxes imposed by Virginia or
+filing Forms 760, 760PY, or 763.                              any other taxing jurisdiction not otherwise deducted
+If a joint federal return was filed and you are filing         solely on account of the $10,000 annual limitation on
+separate returns in Virginia, itemized deductions that         the federal deduction for state and local taxes paid.
+cannot be accounted for separately must be allocated           General Sales Taxes You Paid. For Virginia purposes,
+proportionately between spouses based on each                  if you are claiming a deduction for general sales taxes
+spouse’s share of the combined federal adjusted                instead of income taxes, your deduction is subject to
+gross income.                              the $10,000 federal limitation. As a result, you must fill
+Part-year residents should complete the computation            in the oval and enter on Line 5a the smaller of the state
+using only the deductions for which the underlying             and local sales taxes paid by you during the taxable
+expense payments were made during their period of              year or $10,000 (or $5,000 if married filing separately).
+residency in Virginia.                              Total Itemized Deductions. For Virginia purposes,
+Do not include on Schedule A items deducted                    your total itemized deductions may be subject to
+elsewhere, such as on Schedules ADJ, 760PY ADJ,                an overall limitation on itemized deductions (Pease
+or 763 ADJ. See the Form 760 Resident Individual               limitation) that has been suspended for federal
+Income Tax Booklet for information regarding additional        purposes. If the amount on Line 1 of Forms 760,
+deductions.                              760PY, or 763 exceeds $334,150 if filing jointly or
+                              qualifying widow(er), $306,300 if head of household,
+               Fixed Date Conformity                           $278,450 if single, or $167,075 if married filing a
+Complete the FDC Worksheet before completing the               separate return, use the Limited Itemized Deduction
+Virginia Schedule A. If you have an addition (Schedule         Worksheet to compute your itemized deduction
+ADJ, Line 2a) or subtraction (Schedule ADJ, Line 6a)           limitation and state and local income tax modification.
+for Fixed Date Conformity, refer to the FDC Worksheet          If you claimed a deduction for foreign income taxes
+to compute your Fixed Date Conformity Federal                  on Line 6 of the Virginia Schedule A, enter on Line 13
+Adjusted Gross Income. Use the amount on Line 5 of             of the Limited Itemized Deduction Worksheet the sum
+the FDC Worksheet, rather than your Federal Adjusted           of such foreign income taxes and the state and local
+Gross Income, to compute your Virginia limitations. If         income tax from Virginia Schedule A, Line 5a (not to
+you do not have any additions or subtractions related          exceed $10,000 or $5,000 if married filing separately
+to Fixed Date Conformity, continue to use your Federal         on the Virginia return).
+Adjusted Gross Income to compute your limitation for           If your filing status is different for federal and Virginia
+these deductions.                              purposes, use the following rules when completing
+For taxable years beginning on or after January 1,             the Limited Itemized Deduction Worksheet. Complete
+2019, Virginia deconforms from the increase in the             Lines 1-11 of the worksheet based upon your federal
+medical expense deduction and the suspension of the            filing status as though you were a Virginia resident
+overall limitation on itemized deductions, commonly            for the entire taxable year and skip 12(a). Complete
+known as the Pease limitation.                              Line 12(b) instead. Enter on Line 12(b) those itemized
+                              deductions that you may claim on your Virginia
+                              Schedule A, except the amount you include from Line
+VA Dept. of Taxation   2601057   VA Sch A Instr   Rev. 09/21
+5a of Virginia Schedule A may not exceed $10,000             limited itemized deduction worksheet, your total on
+or $5,000 if your federal filing status is married filing    Line 17 was limited, and you should enter on Line 18
+separately. The amount from Line 5a of Schedule A            the amount from Part B, Line 15 of the limited itemized
+entered on Line 13 of the worksheet is also limited to       deduction worksheet. Second, if you filled in the oval
+$10,000 or $5,000 if your federal filing status is married   on Line 5a because you are claiming a deduction for
+filing separately. Note that taxpayers filing Form           general sales taxes instead of income taxes, enter
+760PY (part-year residents) must enter only amounts          zero on Line 18. Third, if you claimed a deduction for
+paid while a Virginia resident when completing lines         foreign income taxes on Line 6, follow the instructions
+12-13 on the worksheet. Next, complete Lines 14-             regarding Foreign Income Taxes.
+15 of the Limited Itemized Deduction Worksheet as            If state and local income tax is the only federal itemized
+instructed on the worksheet.                              deduction you are claiming on the Virginia return, enter
+Reduction for State and Local Income Taxes.                  zero on Form 760, Line 10.
+For Virginia income tax purposes, federal itemized           Foreign Income Taxes. If you claimed a deduction for
+deductions are reduced by the amount of income taxes         foreign income taxes on Line 6, list the amount and fill
+imposed by Virginia or any other taxing jurisdiction and     in the bubble. Enter on Line 18 the amount of foreign
+reported as an itemized deduction. Generally, enter on       income tax deduction, plus any amounts from Line 5a.
+Line 18 the amount from Line 5a. Therefore, for most         If your total on Line 17 was limited, enter on Line 18
+taxpayers, Line 18 should equal Line 5a.                     the amount from Part B, Line 15 of the limited itemized
+However, there are three situations where Line 18            deduction worksheet.
+may not equal Line 5a. First, if you completed the
+

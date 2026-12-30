@@ -1,0 +1,665 @@
+Source: https://taxsim.nber.org/historical_state_tax_forms/NM/2025/NM_PIT_RC_INST.PDF
+SHA-256 of the PDF: 7722838ddf1da21c45b6c51c83679403341587c38fae007e43fecd89e4273d59
+
+                              INSTRUCTIONS FOR 2025 PIT-RC
+                              NEW MEXICO REBATE AND CREDIT SCHEDULE
+GENERAL INFORMATION                              0RGL¿HG*URVV,QFRPH/LQH
+<RXFDQ¿QGJHQHUDOLQIRUPDWLRQDERXW)RUP3,75&New                 (OLJLELOLW\IRUDOOUHEDWHVDQGFUHGLWVLQ6HFWLRQVWKURXJK
+Mexico Rebate and Credit ScheduleVWDUWLQJRQWKLVSDJH             GHSHQGVRQ0RGL¿HG*URVV,QFRPHOLQH
+
+7KHLQVWUXFWLRQVODWHULQWKLVGRFXPHQWSURYLGHDGGLWLRQDO           0RGL¿HG JURVV LQFRPH LV GLႇHUHQW IURP IHGHUDO DGMXVWHG
+VSHFL¿FHOLJLELOLW\UHTXLUHPHQWVIRUHDFKUHEDWHDQGFUHGLW          JURVV LQFRPH IHGHUDO WD[DEOH LQFRPH RU 1HZ 0H[LFR
+,QVWUXFWLRQVDUHJLYHQIRUOLQHVZKHQDGGLWLRQDOJXLGDQFHLV          WD[DEOHLQFRPH)RUGHWDLOVVHH³:KDWLV0RGL¿HG*URVV
+KHOSIXORULIWKHLWHPLVXQLTXHWR1HZ0H[LFR                       Income?” on page RC-3
+
+SECTIONS 1 TO 5                              SECTION 6: REFUNDABLE TAX CREDITS
+7RFODLPDQ\RIWKHUHEDWHVRUFUHGLWVRQWKH3,75&\RX              )RU GHWDLOV DERXW 6HFWLRQ  VHH ³6(&7,21 ´ RQ SDJH
+PXVWDQVZHUWKHTXHVWLRQVLQ6HFWLRQ                              5&DQGWKHLQVWUXFWLRQVIRUOLQHVWKURXJKODWHULQ
+                              WKLVGRFXPHQW
+%DVLF4XDOL¿FDWLRQV
+7RFODLPDQ\UHIXQGDEOHUHEDWHVDQGFUHGLWV RQWKH3,75&             SECTION 7: TOTAL REBATES AND CREDITS CLAIMED
+\RXPD\QHHGWRPHHWRQHRUPRUHRIWKHVHTXDOL¿FDWLRQV               $OOFODLPDQWVPXVWFRPSOHWHOLQH
+• <RXPXVWKDYHEHHQDUHVLGHQWRI1HZ0H[LFRGXULQJ
+    WKHWD[\HDU                              PREPARING YOUR SCHEDULE PIT-RC
+• <RXPXVWKDYHEHHQSK\VLFDOO\SUHVHQWLQ1HZ0H[LFR                 )ROORZWKHVHVWHSVWRSUHSDUHDQGFRPSOHWH6FKHGXOH3,7
+    IRU DW OHDVW VL[ PRQWKV GXULQJ WKH WD[ \HDU H[FHSW WR   5&
+    FODLPWKHFKLOGGD\FDUHFUHGLW                                3UHSDUH \RXU IHGHUDO UHWXUQ (YHQ LI \RX DUH QRW UH
+• <RXZHUHQRWHOLJLEOHWREHFODLPHGDVDGHSHQGHQWRI                   TXLUHG WR ¿OH D IHGHUDO UHWXUQ LW LV HDVLHU WR FRPSOHWH
+    DQRWKHUWD[SD\HUIRUWKHWD[\HDU                              WKH3,75&DIWHU\RX¿OORXWDVDPSOHIHGHUDOUHWXUQ
+• <RXZHUHQRWDQLQPDWHRIDSXEOLFLQVWLWXWLRQIRUPRUH              ,Q WKH 3,7 LQVWUXFWLRQV UHDG ³:KDW 7R 'R 1H[W´ RQ
+    WKDQVL[PRQWKVRIWKHWD[\HDU                              SDJH3,7
+                               5HIHUWRWKHWDEOH³7RFODLPWKHIROORZLQJUHEDWHVDQG
+)RUDSSOLFDELOLW\VHHHDFKUHEDWHRUFUHGLWLQVWUXFWLRQVRQ              FUHGLWV´RQSDJH5&WR¿QGWKHLQIRUPDWLRQ\RXQHHG
+WKHIROORZLQJSDJHV                              WRVXSSRUWWKHUHEDWHVDQGFUHGLWV\RXFDQFODLP
+                               &RPSOHWH3,75&E\XVLQJWKHLQVWUXFWLRQVVWDUWLQJZLWK
+$OORZDEOH+RXVHKROG0HPEHUVDQG([WUD([HPSWLRQV                         ³6(&7,21´RQSDJH5&
+/LQHVWR                               &KHFNWKHVHHQWULHVRQ\RXU3,75&
+7RFODLPWKH6HFWLRQ/RZ,QFRPH&RPSUHKHQVLYH7D[5H                   • 0DNHVXUH\RXUDULWKPHWLFLVFRUUHFW
+EDWH\RXPXVWFDOFXODWHWRWDODOORZDEOHKRXVHKROGPHPEHUV                • :KHQUHTXLUHGPDNHVXUH\RXOLPLWHG\RXUFDOFX
+DQGH[WUDH[HPSWLRQV,Q6HFWLRQFRPSOHWHOLQHVWRWR                    ODWLRQVWRWKHPD[LPXPDPRXQWDOORZHGIRUWKHUH
+FDOFXODWHWKHWRWDOVR\RXFDQFODLPWKLVUHEDWH                              EDWHRUFUHGLW
+                              • 2QSDJHVDQGPDNHVXUH\RXUQDPHDQGVR
+NOTE: 1HZ0H[LFRXVHVWKHVDPHGH¿QLWLRQVDQGTXDOL¿FD                          FLDOVHFXULW\QXPEHUDUHFRUUHFWDVVKRZQRQ\RXU
+WLRQVDVWKH,QWHUQDO5HYHQXH6HUYLFH ,56 WRGHWHUPLQHLI                     GULYHUVOLFHQVHRULGHQWL¿FDWLRQFDUG
+VRPHRQHLV\RXUGHSHQGHQW)RUGHSHQGHQWGH¿QLWLRQVDQG                   • ,I\RXDUHFODLPLQJRQHRUPRUHUHEDWHVDQGFUHGLWV
+TXDOL¿FDWLRQVVHHIHGHUDO)RUPRU65LQVWUXFWLRQV                     PDNHVXUH6HFWLRQLVFRPSOHWHDQGWKDW\RXDQ
+                              VZHUHGDOOUHTXLUHGTXHVWLRQV
+
+
+                     0RGL¿HG*URVV,QFRPH/LPLWDWLRQVIRU                              5HIXQGDEOH7D[&UHGLWV
+                              LQ6HFWLRQ
+    ,I\RXUPRGL¿HG
+     JURVVLQFRPHLV<RXPD\TXDOLI\IRU                              • 5HIXQGDEOHPHGLFDOFDUH
+                              FUHGLWIRUSHUVRQVDJHRU
+    RUOHVV/RZ,QFRPH&RPSUHKHQVLYH7D[5HEDWH 6HFWLRQ                          ROGHU
+    RUOHVV3URSHUW\7D[5HEDWHLI\RXDUHRUROGHU 6HFWLRQ                • 6SHFLDOQHHGVDGRSWHGFKLOG
+    RUOHVV1HZ0H[LFR&KLOG'D\&DUH&UHGLW 6HFWLRQ                              WD[FUHGLW
+                              • &KLOG,QFRPH7D[&UHGLW
+
+            /RV$ODPRV&RXQW\6DQWD)H&RXQW\'RxD$QD&RXQW\
+                         RU%HUQDOLOOR&RXQW\5HVLGHQWV2QO\
+     RUOHVV/RZ,QFRPH3URSHUW\7D[5HEDWH 6HFWLRQ
+
+PIT-RC                              5&                              ZZZWD[QHZPH[LFRJRY
+    •   ,I\RXFODLPWKHDGGLWLRQDOORZLQFRPHSURSHUW\WD[             DQ\SDUWRIWKHWD[\HDUPDUNWKHER[,IPDUULHG¿OLQJMRLQWO\
+        UHEDWH IRU /RV$ODPRV &RXQW\ 6DQWD )H &RXQW\            DQGLIERWKVSRXVHVZHUHUHVLGHQWVRI1HZ0H[LFRGXULQJ
+        RU'RxD$QD&RXQW\UHVLGHQWVLQ6HFWLRQPDNH                 WKHWD[\HDUPDUNERWKER[HV
+        VXUH\RXPDUNWKHER[LQGLFDWLQJWKHFRXQW\ZKHUH
+        \RXUHVLGH                              6WDWHPHQW%,I\RXZHUHSK\VLFDOO\SUHVHQWLQ1HZ0H[LFR
+ 7UDQVIHUWKHDPRXQWRQOLQHWR\RXU3,7OLQH              IRUDWOHDVWVL[PRQWKVGXULQJPDUNWKHER[,IPDUULHG
+    0DNHVXUH\RXFRS\WKHDPRXQWFRUUHFWO\                             ¿OLQJMRLQWO\DQGLIERWKVSRXVHVZHUHSK\VLFDOO\SUHVHQWLQ
+ 6XEPLWWKH3,75&DQGRWKHUUHTXLUHGGRFXPHQWVZLWK                 1HZ0H[LFRIRUDWOHDVWVL[PRQWKVGXULQJPDUNERWK
+    \RXU3,7                              ER[HV
+
+TOP OF PAGE 1                              6WDWHPHQW & ,I \RX ZHUH QRW D GHSHQGHQW RU LI \RX GR
+(QWHUWKHSULPDU\WD[SD\HU¶VQDPHDQGVRFLDOVHFXULW\QXP               QRWTXDOLI\DVDGHSHQGHQWRIDQRWKHUSHUVRQIRUIHGHUDO
+EHUH[DFWO\DVWKH\DSSHDURQ\RXU3,7UHWXUQ                         LQFRPHWD[SXUSRVHVPDUNWKHER[,I\RXDUHPDUULHG¿OLQJ
+                              MRLQWO\DQGLIERWKVSRXVHVZHUHQRWHOLJLEOHWREHFODLPHG
+,I\RXDUHFODLPLQJUHEDWHVDQGFUHGLWVFRPSOHWHDOORI6HFWLRQ         DVDGHSHQGHQWRIDQRWKHUWD[SD\HUIRULQFRPHWD[SXUSRVHV
+WRDYRLGGHQLDORIWKHUHEDWHRUFUHGLW                              LQPDUNERWKER[HV
+
+SECTION 1                              :KHWKHURUQRW\RXZHUHDFWXDOO\FODLPHGDVDGHSHQGHQWRQ
+4XDOL¿FDWLRQVIRU&UHGLWVDQG5HEDWHV                              DQRWKHUSHUVRQ¶VIHGHUDOUHWXUQ\RXTXDOLI\DVDGHSHQGHQW
+,I VWDWHPHQW$ % & RU ' LV WUXH IRU \RX PDUN WKH TAX-    ,I\RXDUHDGHSHQGHQWZLWKDVSRXVHZKRZDVQRWDGH
+PAYERER[ HV ,I\RXDUHPDUULHG¿OLQJMRLQWO\PDUNWKHWUXH          SHQGHQWRIDQRWKHUWD[SD\HU\RXUVSRXVHPD\VWLOOTXDOLI\
+VWDWHPHQWVLQWKHSPOUSEER[ HV ,I\RXDUHQRWPDUULHG               WRFODLPUHEDWHVRUFUHGLWV
+OHDYHWKRVHER[HVEODQN,IDVWDWHPHQWLVIDOVHOHDYHWKH
+ER[EODQN                              6WDWHPHQW',I\RXZHUHQRWDQLQPDWHRIDSXEOLFLQVWLWX
+                              WLRQIRUPRUHWKDQVL[PRQWKVLQPDUNWKHER[
+6WDWHPHQW$,I\RXZHUHDUHVLGHQWRI1HZ0H[LFRGXULQJ                ,IPDUULHG¿OLQJMRLQWO\DQGLIERWKVSRXVHVZHUHQRWLQPDWHV
+
+         ,I\RXUHFHLYHGDQ\RIWKHIROORZLQJLQ                              <RXQHHG
+ 6DODU\RUZDJHV                              $OOZDJHDQGWD[VWDWHPHQWV
+ $QDQQXLW\SHQVLRQUHWLUHPHQWSD\,5$GLVWULEXWLRQV               )HGHUDO)RUP V 555%DQG66$
+ 5DLOURDG5HWLUHPHQWRUVLFNSD\RUVRFLDOVHFXULW\EHQH¿WV
+ *DPEOLQJRUORWWHU\ZLQQLQJV                              5HFRUGVRIWKHDPRXQWVDQGLILVVXHGWR\RX)RUP:*
+ 3XEOLF DVVLVWDQFH IURP 7HPSRUDU\ $VVLVWDQFH WR 1HHG\ 5HFRUGVRIWKHDPRXQWV\RXUHFHLYHG
+ )DPLOLHV 7$1) 1HZ0H[LFR:RUNV$FWRUVLPLODUSURJUDP
+ ZHOIDUHEHQH¿WVRU6XSSOHPHQWDO6HFXULW\,QFRPH 66,
+ $Q\ RWKHU LQFRPH²ZKHWKHU RU QRW WD[DEOH²VXFK DV DQ 5HFRUGVRIWKHDPRXQWV\RXUHFHLYHG
+ LQVXUDQFH VHWWOHPHQW D VFKRODUVKLS RU JUDQW 9$ EHQH¿WV
+ LQFRPHIURPDQLQKHULWDQFHRUWUXVWJLIWVRIFDVKRUPDUNHW
+ DEOHSURSHUW\DOLPRQ\RUFKLOGVXSSRUW
+
+         7RFODLPWKHIROORZLQJUHEDWHVDQGFUHGLWV                              <RXQHHG
+ /RZ,QFRPH3URSHUW\7D[5HEDWHIRU/RV$ODPRV&RXQW\ 5HFRUGVRISURSHUW\WD[ELOOHGIRURQ\RXUSULQFLSDOSODFH
+ 6DQWD )H &RXQW\ 'RxD$QD &RXQW\ RU %HUQDOLOOR &RXQW\ RIUHVLGHQFHLQ/RV$ODPRV&RXQW\6DQWD)H&RXQW\'RxD
+ 5HVLGHQWV                              $QD&RXQW\RU%HUQDOLOOR&RXQW\
+ 3URSHUW\7D[5HEDWH)RU3HUVRQVRU2OGHU                           5HFRUGVRIWKHSURSHUW\WD[ELOOHGIRURUUHQWSDLGRQ
+                              \RXUSULQFLSDOSODFHRIUHVLGHQFH
+ 1HZ0H[LFR&KLOG'D\&DUH&UHGLW                              Child Day Care Credit WorksheetDQG)RUP3,7&*New
+                              Mexico Caregiver’s StatementIURPHDFKSHUVRQZKRSUR
+                              YLGHGFKLOGGD\FDUHGXULQJ
+ 5HIXQGDEOH0HGLFDO&DUH&UHGLWIRU3HUVRQVRU2OGHU                 5HFHLSWVDQGUHFRUGVRI\RXUTXDOLI\LQJH[SHQVHV6HHLQ
+                              VWUXFWLRQVIRUOLQH
+
+ 6SHFLDO 1HHGV$GRSWHG &KLOG 7D[ &UHGLW IRU D TXDOLI\LQJ &RS\RIFHUWL¿FDWHLVVXHGE\&KLOGUHQ<RXWKDQG)DPLOLHV
+ DGRSWHGFKLOGGXULQJWKH¿UVW\HDURI\RXUFODLP                'HSDUWPHQWRUWKHOLFHQVHGFKLOGSODFHPHQWDJHQF\IRUHDFK
+                              FKLOG\RXDGRSWHGWKDW\HDU6HHLQVWUXFWLRQVIRUOLQH
+
+
+
+PIT-RC                              5&                              ZZZWD[QHZPH[LFRJRY
+RIDSXEOLFLQVWLWXWLRQIRUPRUHWKDQVL[PRQWKVLQPDUN            WKHLUIRXUFKLOGUHQ%HFDXVHWKHRXWRIVWDWHVSRXVHZDVQRW
+ERWKER[HV                              SK\VLFDOO\SUHVHQWLQ1HZ0H[LFRIRUDWOHDVWVL[PRQWKVWKH
+                              FRXSOHPDNHVWKHVHHQWULHV
+,I\RXZHUHDQLQPDWHRIDSXEOLFLQVWLWXWLRQIRUPRUHWKDQ               • /LQHLV
+VL[ PRQWKV \RX GR QRW TXDOLI\ IRU UHEDWHV RU FUHGLWV DQG      • /LQHDLV
+\RXGRQRWTXDOLI\DVDKRXVHKROGPHPEHUIRUSXUSRVHVRI                  7KHDOORZDEOHKRXVHKROGPHPEHUVRQOLQHELV 
+UHEDWHVRUFUHGLWV,I\RXZHUHDQLQPDWHDQG\RXUVSRXVH
+ZDVQRWDQLQPDWH\RXUVSRXVHPD\VWLOOTXDOLI\WRFODLP                 7KHVHH[HPSWLRQVDUHIRUWKHVSRXVHZKROLYHVLQ1HZ
+UHEDWHVRUFUHGLWV                              0H[LFR ZLWK WKH FRXSOH¶V IRXU FKLOGUHQ )LYH KRXVHKROG
+                              PHPEHUVDUHDOORZHGZKHQFODLPLQJWKHORZLQFRPHFRP
+/,1(672                              SUHKHQVLYHWD[UHEDWH
+&DOFXODWH $OORZDEOH +RXVHKROG 0HPEHUV DQG ([WUD
+([HPSWLRQV                              ,I ERWK WD[SD\HUV OLYHG RXW RI VWDWH IRU VHYHQ PRQWKV QR
+8VHOLQHVWRWRFDOFXODWHKRXVHKROGPHPEHUVDQGH[WUD                 KRXVHKROG PHPEHUV TXDOLI\ IRU WKH UHEDWH DV VKRZQ ZLWK
+H[HPSWLRQVIRU6HFWLRQVRWKDW\RXFDQFODLPWKHORZLQ                 WKHVHHQWULHV
+FRPHFRPSUHKHQVLYHWD[UHEDWH                              • /LQHLV
+                              • /LQHDLV
+/,1(1XPEHURI([HPSWLRQV                              • /LQHELV
+(QWHU WKH QXPEHU RI H[HPSWLRQV IURP 3,7 OLQH  7KLV          7KHDOORZDEOHKRXVHKROGPHPEHUVRQOLQHELV 
+LQFOXGHV\RX\RXUVSRXVHLI¿OLQJDMRLQWUHWXUQ\RXUTXDOL
+I\LQJGHSHQGHQWVDQG\RXUTXDOLI\LQJRWKHUGHSHQGHQWVDV                 ([DPSOH7KHWD[SD\HUTXDOL¿HVIRUWD[UHEDWHVEXWKDVD
+UHSRUWHGRQ\RXUIHGHUDOUHWXUQ                              GHSHQGHQWZKRLVRXWRIVWDWHWHPSRUDULO\WRDWWHQGVFKRRO
+                              7KHGHSHQGHQWLVVWLOODUHVLGHQWRI1HZ0H[LFR$OWKRXJK
+/,1(6DQG                              WKHGHSHQGHQWPD\EHRXWRIVWDWHIRUPRVWRIWKH\HDUWKH
+$OORZDEOH+RXVHKROG0HPEHUVDQG([WUD([HPSWLRQV                          WD[SD\HUPD\FODLPDUHEDWHFRXQWLQJWKDWGHSHQGHQWDVD
+IRU3XUSRVHVRI&ODLPLQJ/RZ,QFRPH&RPSUHKHQVLYH                         KRXVHKROGPHPEHU
+7D[5HEDWHV
+                              ([DPSOH,IDFLWL]HQRIDQRWKHUFRXQWU\LVDUHVLGHQWRI
+/,1( D (QWHU WKH QXPEHU RI KRXVHKROG PHPEHUV ZKR                1HZ0H[LFRWKDWSHUVRQPD\FODLPWKHWD[UHEDWHV,IWKH
+'2 127 TXDOLI\ ,I DOO KRXVHKROG PHPEHUV TXDOLI\ OHDYH           FLWL]HQ¶VVSRXVHFKLOGUHQRURWKHUGHSHQGHQWVDUHQRW
+WKLV¿HOGEODQN                              UHVLGHQWVRI1HZ0H[LFRWKHFLWL]HQFDQQRWFODLPDUHEDWH
+                              EDVHGRQH[HPSWLRQVIRUWKHP
++RXVHKROG PHPEHUV ZKR GR QRW TXDOLI\ <RX RU \RXU
+VSRXVHPXVWPHHWWKHJHQHUDOTXDOL¿FDWLRQVOLVWHGEHORZRU               /,1(F,I\RXRU\RXUVSRXVH LI¿OLQJDMRLQWUHWXUQ EXWQRW
+DOOPHPEHUVRI\RXUKRXVHKROGGRQRWTXDOLI\<RXRU\RXU                 ERWKDUHEOLQGDVGH¿QHGIRUIHGHUDOLQFRPHWD[SXUSRVHV
+VSRXVHPXVW                              HQWHU1
+• EHDUHVLGHQWRI1HZ0H[LFRGXULQJWKHWD[\HDU
+• EH SK\VLFDOO\ SUHVHQW LQ 1HZ 0H[LFR IRU DW OHDVW VL[           ,I\RXDQG\RXUVSRXVHDUHEOLQGDVGH¿QHGIRUIHGHUDOLQ
+     PRQWKVGXULQJ                              FRPHWD[SXUSRVHVHQWHU2
+• EHQHLWKHUHOLJLEOHWREHFODLPHGQRUDFWXDOO\FODLPHG
+     DVDGHSHQGHQWRIDQRWKHUWD[SD\HUIRUDQG                     /,1(6HDQGI$GGLWLRQDOVSHFLDOH[HPSWLRQVDUHDYDLO
+• QRWEHDQLQPDWHRIDSXEOLFLQVWLWXWLRQIRUPRUHWKDQVL[              DEOHLI\RXRU\RXUVSRXVH LI¿OLQJDMRLQWUHWXUQ DUHDJH
+     PRQWKVGXULQJ                              RUROGHURQWKHODVWGD\RIWKHWD[\HDU(QWHU2RQWKH
+                              OLQHVWKDWDSSO\
+,IHLWKHU\RXRU\RXUVSRXVHPHHWWKHJHQHUDOTXDOL¿FDWLRQV
+EXWQRWERWKWKHQWKHQRQTXDOLI\LQJVSRXVHLVQRWHOLJLEOH              /,1(K(DFKH[HPSWLRQPD\EHFODLPHGRQO\RQFH ,I\RX
+                              DQG \RXU VSRXVH DUH PDUULHG ¿OLQJ VHSDUDWHO\ \RX PXVW
+'HSHQGHQWV ZKR DUH QRQUHVLGHQWV RI 1HZ 0H[LFR '2                  VXEWUDFWWKHQXPEHURIKRXVHKROGPHPEHUVDQGH[WUDH[
+127TXDOLI\DVDKRXVHKROGPHPEHUIRUSXUSRVHVRIFODLP                   HPSWLRQV\RXUVSRXVHFODLPHGRQWKHVSRXVH¶V6FKHGXOH
+LQJ WKH /RZ ,QFRPH &RPSUHKHQVLYH7D[ 5HEDWH ,QFOXGH                3,75&OLQHJ
+QRQUHVLGHQW GHSHQGHQWV RQ OLQH D RI 6FKHGXOH 3,75&
+'HSHQGHQWVZKRDUHUHVLGHQWVRI1HZ0H[LFREXWDUHQRW                   /,1(6XEWUDFWOLQHKIURPOLQHJDQGHQWHUWKHUHVXOW
+SK\VLFDOO\ SUHVHQW LQ 1HZ 0H[LFR IRU VL[ PRQWKV TXDOLI\          RQOLQH
+DVKRXVHKROGPHPEHUVIRUSXUSRVHVRIFODLPLQJWKH/RZ
+,QFRPH&RPSUHKHQVLYH7D[5HEDWH                              LINES 4 TO 12
+                              &DOFXODWH0RGL¿HG*URVV,QFRPH
+([DPSOH$PDUULHGFRXSOH¿OLQJDMRLQWUHWXUQUHSRUWVVL[              %HIRUH\RXFRPSOHWHOLQHVWRUHDG1HZ0H[LFR¶VGH¿QL
+H[HPSWLRQV ZKLFKLQFOXGHVWKHLUIRXUFKLOGUHQ RQ3,75&                WLRQRIPRGL¿HGJURVVLQFRPHWKDWIROORZV
+OLQH2QHVSRXVHOLYHGRXWRIVWDWHIRUVHYHQPRQWKVRI
+WKHWD[\HDUDQGWKHRWKHUVSRXVHOLYHGLQ1HZ0H[LFRZLWK               :KDWLV0RGL¿HG*URVV,QFRPH"
+
+PIT-RC                              5&                              ZZZWD[QHZPH[LFRJRY
+0RGL¿HGJURVVLQFRPH DOVRFDOOHG0*, LVXQLTXHWR1HZ                EHQH¿WVDQG66,'RQRWLQFOXGHPHGLFDOFDUHEHQH¿WVUHQW
+0H[LFRODZ,QJHQHUDOPRGL¿HGJURVVLQFRPHLVallLQFRPH             VXEVLGLHVZHDWKHUL]DWLRQHQHUJ\RUKRXVLQJUHKDELOLWDWLRQ
+DQGRWKHUFRPSHQVDWLRQ\RXUHFHLYHIURPallVRXUFHV UH                EHQH¿WV
+JDUGOHVVRIZKHWKHUWKDWLQFRPHLVWD[DEOHE\WKH86*RY
+HUQPHQWRUWKH6WDWHRI1HZ0H[LFR IRU\RX\RXUVSRXVH              /,1((QWHU\RXUQHWSUR¿WIURPEXVLQHVVIDUPRUUHQWDOV
+DQG\RXUGHSHQGHQWV                              7KLVLQFOXGHVLQFRPHIURPVHOIHPSOR\PHQW,ILWLVDORVV
+                              HQWHU ]HUR ,I \RX KDYH PRUH WKDQ RQH EXVLQHVV IDUP RU
+<RXPD\QRWUHGXFHPRGL¿HGJURVVLQFRPHE\GHGXFWLRQVRU               UHQWDOSURSHUW\\RXPD\QRWRႇVHWWKHORVVRIRQHEXVLQHVV
+RႇVHWPRGL¿HGJURVVLQFRPHE\ORVVHVDOORZHGIRULQFRPH                IDUPRUUHQWDODJDLQVWWKHSUR¿WRIDQRWKHUEXVLQHVVIDUP
+WD[SXUSRVHVXQGHUWKH1HZ0H[LFR,QFRPH7D[$FWRUXQGHU              RUUHQWDORUDJDLQVWDQ\RWKHUVRXUFHRILQFRPH
+WKH,QWHUQDO5HYHQXH&RGH
+                              /,1((QWHU\RXUJURVVFDSLWDOJDLQV'RQRWUHGXFHWKHP
+:KHQFDOFXODWLQJPRGL¿HGJURVVLQFRPHLQFOXGHWKHPRGL                E\FDSLWDOORVVHV,QFOXGHLQFDSLWDOJDLQVDQ\JDLQRQWKH
+¿HGJURVVLQFRPHRIWKHWD[SD\HUDQGDOOKRXVHKROGPHP                 VDOHRIDSHUVRQDOUHVLGHQFHLQWKDWLVGHIHUUHGRUQRW
+EHUV(YHQLI\RXDUHPDUULHGDQG¿OLQJVHSDUDWHUHWXUQVWKH          VXEMHFWWRIHGHUDOLQFRPHWD[
+WRWDOPRGL¿HGJURVVLQFRPHRIERWKVSRXVHVPXVWDSSHDULQ
+WKHFDOFXODWLRQ                              /,1((QWHUDOOJLIWVRIFDVKRUPDUNHWDEOHWDQJLEOHLWHPV
+                              QRPDWWHUZKRJDYHWKHPWR\RX<RXPXVWJLYHDUHDVRQ
+%HFDXVHWKHIROORZLQJLWHPVDUHH[FOXGHGIURPWKHGH¿QL                DEOHYDOXHWRWKHJLIWV
+WLRQRIPRGL¿HGJURVVLQFRPH\RXGRQRWQHHGWRUHSRUW
+DQ\RIWKHP                              /,1((QWHUDOOLQFRPHQRWLQFOXGHGRQOLQHVWRUH
+• 0RQH\OHQWWR\RXWKDW\RXDUHOHJDOO\ERXQGWRUHSD\                 JDUGOHVVRIZKHWKHULWLVWD[DEOHDVIHGHUDORUVWDWHLQFRPH
+• 6XSSOHPHQWDO1XWULWLRQ$VVLVWDQFH3URJUDP 61$3                      7KLVLQFRPHPD\LQFOXGHEXWLVQRWOLPLWHGWR
+     EHQH¿WVRU:RPHQ,QIDQWVDQG&KLOGUHQ :,& YRXFK               • ,QWHUHVWLQFOXGLQJLQWHUHVWIURP86*RYHUQPHQWREOL
+     HUV                              JDWLRQVDQGLQWHUHVWRQVWDWHDQGPXQLFLSDOERQGV
+• 3D\PHQWV E\ DQ\ SDUW\ RU E\ 0HGLFDUH RU DQ\ VLPL            • 'LYLGHQGV
+     ODUSODQIRUKRVSLWDOGHQWDOPHGLFDORUGUXJH[SHQVHV          • *URVVJDPEOLQJJDPLQJDQGORWWHU\ZLQQLQJVIURPDQ\
+     ZKHWKHURUQRWWKHSD\PHQWLVPDGHGLUHFWO\WRWKHLQ                 VRXUFHZLWKRXWUHGXFLQJZLQQLQJVE\DQ\ORVVHV
+     VXUHGUHFLSLHQWRUWRDWKLUGSDUW\SURYLGHUDQGZKHWKHU         • ,QVXUDQFHRUFRXUWVHWWOHPHQWV
+     RUQRWDSUHPLXPLVSDLG                              • 6FKRODUVKLSVIHOORZVKLSVSUL]HVDZDUGVRUJUDQWV
+• 0RQH\UHFHLYHGGXULQJWKH\HDUDVORZLQFRPHRUSURS                 • 2WKHUFDVKSUL]HVDQGDZDUGV
+     HUW\WD[UHEDWHVRUDVFKLOGGD\FDUHFUHGLW                       • 9$EHQH¿WV
+• 0HGLFDOFDUHSD\PHQWVPDGHE\0HGLFDLGWKH6WDWH                    • ,QFRPHIURPDQHVWDWHRUWUXVW
+     +HDOWK &DUH $XWKRULW\ WKH &RXQW\ ,QGLJHQW +RVSLWDO         • $OLPRQ\VHSDUDWHPDLQWHQDQFHDQGFKLOGVXSSRUWSD\
+     &ODLPV )XQG &+$0386 9HWHUDQV $GPLQLVWUDWLRQ                     PHQWV
+      9$ RU:RUNHUV¶&RPSHQVDWLRQ                              • 5HFHLSWRIFRQWULEXWLRQZLWKGUDZDOVIURPGHIHUUHGFRP
+• 5HQW VXEVLGLHV ZHDWKHUL]DWLRQ HQHUJ\ DQG KRXVLQJ                 SHQVDWLRQSODQV
+     UHKDELOLWDWLRQEHQH¿WVVXFKDV6HFWLRQKRXVLQJDV              • 5R\DOWLHVIURPDQ\VRXUFH
+     VLVWDQFH                              • 'LVWULEXWLRQV IURP HPSOR\HH VWRFN RZQHUVKLS SODQV RU
+• 6WLSHQGVSDLGWRIRVWHUJUDQGSDUHQWV                              RWKHUHPSOR\HHEHQH¿WSODQVH[FHSWIRUPHGLFDOEHQ
+• )UHHURRPDQGERDUGZKHQQRWFRQVLGHUHGFRPSHQVD                         H¿WV
+     WLRQ                              • ,QFRPH IURP GLVFKDUJH RI LQGHEWHGQHVV QRW LQYROYLQJ
+                              EDQNUXSWF\
+/,1((QWHU\RXUZDJHVVDODULHVWLSVHWF,I\RXUZDJHV          • 9DOXH RI D OHJDF\ GHYLVH EHTXHVW RU LQKHULWDQFH UH
+VDODULHV WLSV HWF ZHUH H[HPSW RU GHGXFWHG IURP IHGHUDO          FHLYHG
+DGMXVWHGJURVVLQFRPHRQ6FKHGXOH3,7$'-\RXPXVWLQ                 • 'LVWULEXWLRQVIURPSDUWQHUVKLSV6FRUSRUDWLRQVRUVLPL
+FOXGHWKHPRQOLQHWRFDOFXODWH\RXUPRGL¿HGJURVVLQFRPH                ODUSDVVWKURXJKHQWLWLHV
+                              • $PRXQWVUHFHLYHGIURPHQGRZPHQWFRQWUDFWV
+/,1((QWHUWKHJURVVDPRXQWRIVRFLDOVHFXULW\EHQH¿WV             • 7KHYDOXHRIURRPDQGERDUGUHFHLYHGDVFRPSHQVD
+SHQVLRQV DQQXLWLHV DQG 5DLOURDG 5HWLUHPHQW EHQH¿WV ,I             WLRQ
+0HGLFDUHRURWKHUGHGXFWLRQVZHUHWDNHQRXWRISHQVLRQVRU             • $OORUGLQDU\JDLQVIURPGHDOLQJLQRUVHOOLQJSURSHUW\
+DQQXLWLHVVKRZWKHIXOOSHQVLRQRUDQQXLW\DPRXQWEHIRUH              • &RVWRIOLYLQJPRYLQJRURWKHUDOORZDQFHVUHFHLYHGDV
+GHGXFWLRQV                              FRPSHQVDWLRQ
+
+/,1((QWHU\RXUXQHPSOR\PHQWEHQH¿WVIURPDOOVRXUFHV               SECTION 2
+DQGDQ\ZRUNHUV¶FRPSHQVDWLRQEHQH¿WV\RXUHFHLYHG'R                 /RZ,QFRPH&RPSUHKHQVLYH7D[5HEDWH
+QRWLQFOXGHPHGLFDOEHQH¿WV
+                              LINE 147RTXDOLI\IRUWKLVUHEDWHDOORIWKHIROORZLQJPXVW
+/,1(  (QWHU WKH DPRXQW \RX UHFHLYHG IURP SXEOLF DV          EHWUXH
+VLVWDQFH 7$1) RU D VLPLODU SURJUDP JHQHUDO DVVLVWDQFH         • <RXKDYHDPRGL¿HGJURVVLQFRPHRIRUOHVV
+
+PIT-RC                              5&                              ZZZWD[QHZPH[LFRJRY
+•   <RX ZHUH D UHVLGHQW RI 1HZ 0H[LFR GXULQJ WKH WD[          ¿YHDFUHV
+    \HDU
+•   <RXZHUHSK\VLFDOO\SUHVHQWLQ1HZ0H[LFRIRUDWOHDVW             ,I\RXKDYHPRUHDFUHDJHWKDQLVUHDVRQDEO\QHFHVVDU\WR
+    VL[PRQWKVLQ                              PDLQWDLQDGZHOOLQJDGMXVWWKHDPRXQWRISURSHUW\WD[ELOOHG
+•   <RXDUHQRWHOLJLEOHWREHFODLPHGDVDGHSHQGHQWRI               WRUHÀHFWWKHSULQFLSDOSODFHRIUHVLGHQFHRQO\<RXPD\XVH
+    DQRWKHUWD[SD\HUIRU                              RQO\WKLVVPDOOHUDPRXQWWRFDOFXODWHWKHWD[UHEDWH
+•   <RXZHUHQRWDQLQPDWHRIDSXEOLFLQVWLWXWLRQIRUPRUH
+    WKDQVL[PRQWKVLQ                              ([DPSOH ,I D WD[SD\HU¶V SULQFLSDO SODFH RI UHVLGHQFH LV
+                              ORFDWHG RQ  DFUHV LQFOXGH WKH WRWDO DPRXQW RI SURSHUW\
+7R¿QGWKHDPRXQWRI\RXUORZLQFRPHFRPSUHKHQVLYHWD[                WD[ELOOHGIRUWKHKRXVHDORQHSOXVWKHSDUWRIWKHODQGWKDW
+UHEDWHIROORZWKHVHVWHSV                              LVUHDVRQDEO\QHFHVVDU\WRPDLQWDLQWKHUHVLGHQFHEXWQRW
+ ,QWKHOHIWFROXPQRI7DEOH2025 Low Income Com-                 PRUHWKDQDFUHV
+    prehensive Tax Rebate Table¿QGWKHOLQHWKDWLQFOXGHV
+    WKHPRGL¿HGJURVVLQFRPH\RXHQWHUHGRQOLQH                   ,I RQO\ RQH DFUH LV UHDVRQDEO\ QHFHVVDU\ WR PDLQWDLQ WKH
+ 5HDGDFURVVWRWKHFROXPQWKDWVKRZVWKHQXPEHURI                  UHVLGHQFHGLYLGHWKHWD[GXHRQWKHODQGE\WKHWRWDOQXPEHU
+    H[HPSWLRQV\RXFDOFXODWHGRQOLQHD7KLVDPRXQWLV              RIDFUHVIRUZKLFKSURSHUW\WD[ZDVELOOHG
+    \RXUORZLQFRPHFRPSUHKHQVLYHWD[UHEDWH
+ $OO WD[SD\HUV RWKHU WKDQ PDUULHG FRXSOHV ¿OLQJ VHSD        $GGWKHSURSHUW\WD[ELOOHGRQWKHKRPHWRWKHDPRXQWRI
+    UDWHUHWXUQVHQWHUWKLVUHEDWHDPRXQWRQ3,75&OLQH             SURSHUW\WD[ELOOHGRQWKHODQG7KHWRWDOLVWKHDPRXQWRI
+     0DUULHG FRXSOHV ¿OLQJ VHSDUDWH UHWXUQV GLYLGH WKLV       SURSHUW\WD[ELOOHG8VHWKLVWRWDODPRXQWWRFDOFXODWH\RXU
+    DPRXQWE\DQGWKHQHQWHUWKHUHVXOWRQ3,75&OLQH             UHEDWH
+    
+                              /,1(  &RPSOHWH OLQH  RQO\ LI \RX RZQ \RXU SULQFLSDO
+NOTE: ,QFOXGH\RXUUHEDWHDPRXQWRQ3,75&OLQH                   SODFH RI UHVLGHQFH DQG \RX ZHUH ELOOHG SURSHUW\ WD[ 7KH
+                              SURSHUW\WD[\RXFODLPRQOLQHLVRQO\WKDWSDUWRIWKHDQ
+6(&7,21
+3URSHUW\7D[5HEDWHIRU3HUVRQVRU2OGHU                 7DEOH/RZ,QFRPH&RPSUHKHQVLYH7D[5HEDWH7DEOH
+                              0RGL¿HGJURVV,QFRPH          1XPEHURI([HPSWLRQVIURP3,75&/LQH
+7KLVUHEDWHLVIRUSURSHUW\WD[ELOOHGRUUHQWSDLG
+                              IURP3,75&/LQH                           D
+GXULQJ WD[ \HDU  RQ \RXU SULQFLSDO SODFH RI
+UHVLGHQFHLQ1HZ0H[LFR7KHSURSHUW\WD[UHEDWH                              RU
+                              %XWQRWRYHU                                   
+                              PRUH
+FDQQRWH[FHHGRUIRUDPDUULHGWD[SD\HU¿OLQJ
+DVHSDUDWHUHWXUQWKHUHEDWHFDQQRWH[FHHG                                                         
+                                                                 
+IMPORTANT: 1RSURSHUW\WD[UHEDWHLVDYDLODEOH                                                       
+IRUSURSHUW\WKDWLVQRWVXEMHFWWRSURSHUW\WD[                                                     
+                                                                 
+7RTXDOLI\IRUDUHEDWHDOORIWKHIROORZLQJPXVWEH
+  WUXH                                                                 
+• <RXKDYHDPRGL¿HGJURVVLQFRPHRI                                                         
+     RUOHVV                                                                   
+• <RXZHUHDJHRUROGHURQWKHODVWGD\RI
+                                                                  
+     WKHWD[\HDU
+• <RXZHUHDUHVLGHQWRI1HZ0H[LFRGXULQJWKH                                                      
+     WD[\HDU                                                                   
+• <RX ZHUH SK\VLFDOO\ SUHVHQW LQ 1HZ 0H[LFR                                                   
+     IRUDWOHDVWVL[PRQWKVLQ                                                               
+• <RXDUHQRWHOLJLEOHWREHFODLPHGDVDGHSHQ
+                                                                    
+     GHQWRIDQRWKHUWD[SD\HUIRU
+• <RXZHUHQRWDQLQPDWHRIDSXEOLFLQVWLWXWLRQ                                                     
+     IRUPRUHWKDQVL[PRQWKVLQ                                                               
+                                                                    
+                                                                     
+:KDWLV3ULQFLSDO3ODFHRI5HVLGHQFH"
+                                                                     
+)RUSXUSRVHVRIWKHSURSHUW\WD[UHEDWHIRUSHUVRQV
+ RU ROGHU SULQFLSDO SODFH RI UHVLGHQFH LV WKH                                              
+GZHOOLQJ DQGUHODWHG VWUXFWXUHV²ZKHWKHU RZQHG                                                       
+RU UHQWHG²DQG RQO\ WKH DPRXQW RI VXUURXQGLQJ                                                        
+ODQG UHDVRQDEO\ QHFHVVDU\ WR XVH WKH GZHOOLQJ                                                       
+DVDKRPH7KHVXUURXQGLQJODQGPD\QRWH[FHHG
+
+PIT-RC                              5&                              ZZZWD[QHZPH[LFRJRY
+QXDOSURSHUW\WD[ELOOHGIRUWKHSHULRG\RXOLYHGWKHUH               OLQHF
+
+)RUWKHGH¿QLWLRQRI³SULQFLSDOSODFHRIUHVLGHQFH´VHH³:KDW        ,IWKHDPRXQWLVOHVVWKDQ]HURHQWHU0,IWKHDPRXQWLV
+LV3ULQFLSDO3ODFHRI5HVLGHQFH"´RQSDJH5&                        RURYHUHQWHU$125 WKHPD[LPXPDOORZHG 
+
+&KDQJHVLQ<RXU3ULQFLSDO3ODFHRI5HVLGHQFH                              7$%/( 0D[LPXP3URSHUW\7D[/LDELOLW\
+,I\RXSDLGUHQWIRU\RXUSULQFLSDOSODFHRIUHVLGHQFHIRUSDUW                             7DEOH
+RIWKH\HDUDQG\RXZHUHELOOHGSURSHUW\WD[IRU\RXUSULQFL                              0D[LPXP3URSHUW\
+SDOSODFHRIUHVLGHQFHIRUWKHRWKHUSDUWRIWKH\HDU\RXFDQ           0RGL¿HG*URVV,QFRPHIURP3,75&
+                              7D[/LDELOLW\
+FODLPERWKIRUWKHSDUWVRIWKH\HDU\RXOLYHGLQWKHUHVLGHQFH
+                              %XW1RW2YHU
+
+,I\RXZHUHELOOHGSURSHUW\WD[RQ\RXUPDQXIDFWXUHGKRPH                                                                  
+DQG\RXDOVRSDLGUHQWIRU\RXUORWRUVSDFH\RXFDQFODLP                                                              
+ERWK                                                                  
+                                                                  
+/,1(&RPSOHWHOLQHRQO\LI\RXUHQWHG\RXUSULQFLSDO
+                                                                  
+SODFHRIUHVLGHQFHLQ
+                                                                  
+/,1(D&RPSOHWHOLQHDRQO\LI\RXSDLGUHQWRQ\RXU                                                                
+SULQFLSDOSODFHRIUHVLGHQFH                                                                  
+                                                                  
+(QWHUWKHWRWDODPRXQWRIUHQW\RXSDLGGXULQJLQFOXGLQJ
+DQ\UHQWVXEVLG\SDLGE\DJRYHUQPHQWHQWLW\WR\RXUODQGORUG                                                          
+                                                                 
+/,1(E,IDJRYHUQPHQWHQWLW\SDLGDVXEVLG\PDUNDQ                                                             
+XLQER[E                                                               
+
+/,1(F0XOWLSO\OLQHDE\DQGHQWHUWKHSURGXFW                                                           
+LQF                                                               
+                                                               
+/,1(7KLVUHEDWHLVIRUWKHSURSHUW\WD[ELOOHGGXULQJWD[
+\HDU7KHSURSHUW\WD[UHEDWHPD\QRWH[FHHG
+RUIRUDPDUULHGWD[SD\HU¿OLQJDVHSDUDWHUHWXUQWKHUHEDWH        SECTION 4
+PD\QRWH[FHHG                              $GGLWLRQDO/RZ,QFRPH3URSHUW\7D[5HEDWH
+                              7KLVORZLQFRPHSURSHUW\WD[UHEDWHLVIRUSURSHUW\WD[SDLG
+IMPORTANT:0DNHVXUHWRLQFOXGHWKHDPRXQWRQOLQH              GXULQJWD[\HDURQ\RXUSULQFLSDOSODFHRIUHVLGHQFH
+FLQWKHDPRXQWRQ3,75&OLQH                              GH¿QHGODWHULQWKLVVHFWLRQ LQ/RV$ODPRV&RXQW\6DQWD
+                              )H &RXQW\ 'RxD$QD &RXQW\ RU %HUQDOLOOR &RXQW\ 7KLV
+/,1(E7R¿QG\RXUPD[LPXPSURSHUW\WD[OLDELOLW\IROORZ          SURSHUW\WD[UHEDWHPD\QRWH[FHHGRUIRUDPDUULHG
+WKHVHVWHSV                              WD[SD\HU¿OLQJDVHSDUDWHUHWXUQ
+ 2Q7DEOH2025 Maximum Property Tax Liability Table
+    ¿QGWKH0RGL¿HG*URVV,QFRPHUDQJHIRUWKHDPRXQW                 IMPORTANT: 1RSURSHUW\WD[UHEDWHLVDYDLODEOHIRUSURSHUW\
+    \RXHQWHUHGRQ3,75&OLQH                              WKDWLVQRWVXEMHFWWRSURSHUW\WD[
+ 5HDGDFURVV7DEOH2025 Maximum Property Tax Li-
+    ability Table WR WKH 0D[LPXP 3URSHUW\ 7D[ /LDELOLW\          1R$JH/LPLW
+    FROXPQDQGHQWHUWKHDPRXQWRQOLQHE                          <RXGRQRWQHHGWREHRUROGHUWREHHOLJLEOHIRUWKLVUHEDWH
+                              ,I\RXDUHD/RV$ODPRV&RXQW\6DQWD)H&RXQW\'RxD
+/,1(F6XEWUDFWWKHDPRXQWRQOLQHEIURPWKHDPRXQW             $QD&RXQW\RU%HUQDOLOOR&RXQW\UHVLGHQWZKRLVDJHRU
+RQOLQHD(QWHUWKHDPRXQWRIWKHGLႇHUHQFHRQOLQHF           ROGHURQWKHODVWGD\RIWKHWD[\HDU\RXPD\EHHOLJLEOHIRU
+                              WKLVUHEDWHDQGWKHSURSHUW\WD[UHEDWHIRUSHUVRQVRU
+,IWKHDPRXQWLVOHVVWKDQ]HURHQWHU0,IWKHDPRXQWLV       ROGHURQOLQHF
+RURYHUHQWHU$250 WKHPD[LPXPDOORZHG 
+                              5HTXLUHPHQWV
+0DUULHG&RXSOHV)LOLQJ6HSDUDWHO\                              7RTXDOLI\IRUWKHUHEDWHDOORIWKHIROORZLQJPXVWEHWUXH
+0DUULHGFRXSOHV¿OLQJVHSDUDWHUHWXUQVFDOFXODWHWKHSURSHUW\         • <RX KDYH D SULQFLSDO SODFH RI UHVLGHQFH LQ /RV$ODPRV
+WD[UHEDWHLQDGLႇHUHQWZD\WKDQRWKHUWD[SD\HUV                         &RXQW\6DQWD)H&RXQW\'RxD$QD&RXQW\RU%HUQD
+                              OLOOR&RXQW\
+6XEWUDFWOLQHE PD[LPXPSURSHUW\WD[OLDELOLW\ IURPOLQH          • <RXKDYHDPRGL¿HGJURVVLQFRPHRIRUOHVV
+D DOORZDEOHDPRXQWRISURSHUW\WD[ELOOHGDQGUHQWSDLG           • <RXZHUHDUHVLGHQWRI1HZ0H[LFRGXULQJWKHWD[\HDU
+DQGWKHQGLYLGHWKHGLႇHUHQFHE\(QWHUWKLVDPRXQWRQ              • <RXZHUHSK\VLFDOO\SUHVHQWLQ1HZ0H[LFRIRUDWOHDVW
+
+PIT-RC                              5&                              ZZZWD[QHZPH[LFRJRY
+    VL[PRQWKVLQ                              RIUHVLGHQFHHQWHUWKHWD[ELOOHGIRUWKHFDOHQGDU\HDU
+•   <RXZHUHQRWHOLJLEOHWREHFODLPHGDVDQRWKHUGHSHQ
+    GHQWRIDQRWKHUWD[SD\HUIRU                              /,1(E7R¿QGWKHSHUFHQWDJHRI\RXUSURSHUW\WD[UHEDWH
+•   <RXZHUHQRWDQLQPDWHRIDSXEOLFLQVWLWXWLRQIRUPRUH           IROORZWKHVHVWHSV
+    WKDQVL[PRQWKVLQ                               2Q 7DEOH  2025 Low Income Property Tax Rebate
+                              Table for Los Alamos County, Santa Fe County, Doña
+0DLOLQJ$GGUHVV1RW,Q&RXQWLHV                              Ana County, or Bernalillo County Residents Only,¿QG
+,I WKH PDLOLQJ DGGUHVV RQ \RXU  3,7 UHWXUQ LV QRW D        WKH 0RGL¿HG *URVV ,QFRPH UDQJH WKDW LQFOXGHV WKH
+/RV$ODPRV&RXQW\6DQWD)H&RXQW\'RxD$QD&RXQW\RU                    DPRXQW\RXHQWHUHGRQ3,75&OLQH
+%HUQDOLOOR&RXQW\DGGUHVV\RXPXVWDWWDFKDSURSHUW\WD[              5HDGDFURVVWRWKH3URSHUW\7D[5HEDWH3HUFHQWDJH
+VWDWHPHQWWR\RXUUHWXUQ                              FROXPQDQGHQWHUWKLVSHUFHQWDJHRQOLQHE
+
+'H¿QLWLRQ RI ³3ULQFLSDO 3ODFH RI 5HVLGHQFH´ )RU 7KLV           LINE 18c0XOWLSO\WKHSHUFHQWDJHRQOLQHE SURSHUW\WD[
+5HEDWH                              UHEDWH SHUFHQWDJH  E\ WKH DPRXQW RQ OLQH D DOORZDEOH
+)RUWKHSXUSRVHVRIWKHORZLQFRPHSURSHUW\WD[UHEDWHIRU            SURSHUW\WD[ELOOHG (QWHUWKHSURGXFWRQOLQHF
+/RV$ODPRV&RXQW\6DQWD)H&RXQWU\'RxD$QD&RXQW\
+DQG%HUQDOLOOR&RXQW\UHVLGHQWVRQO\SULQFLSDOSODFHRIUHVL         ,IWKHDPRXQWLVOHVVWKDQ]HURHQWHU0,IWKHDPRXQWLV
+GHQFH LV WKH GZHOOLQJ DQG UHODWHG VWUXFWXUHV WKH WD[SD\HU     RURYHUHQWHU WKHPD[LPXPDOORZHG 
+RZQVDQGRFFXSLHVDQGRQO\WKDWDPRXQWRIVXUURXQGLQJODQG
+UHDVRQDEO\QHFHVVDU\WRXVHWKHGZHOOLQJDVDKRPH7KH               0DUULHG&RXSOHV)LOLQJ6HSDUDWHO\
+VXUURXQGLQJODQGPD\QRWH[FHHG¿YHDFUHV)RUSXUSRVHV               0DUULHGFRXSOHV¿OLQJVHSDUDWHUHWXUQVFDOFXODWHWKHSURSHUW\
+RIWKLVFUHGLWDSULQFLSDOSODFHRIUHVLGHQFHGRHVQRWLQFOXGH       WD[UHEDWHLQDGLႇHUHQWZD\WKDQRWKHUWD[SD\HUV
+UHQWHGODQGRUVWUXFWXUHV
+                              0XOWLSO\DE\EDQGWKHQGLYLGHWKHSURGXFWE\(QWHU
+,I\RXKDYHPRUHDFUHDJHWKDQLVUHDVRQDEO\QHFHVVDU\WR              WKLVDPRXQWRQOLQHF
+PDLQWDLQDGZHOOLQJDGMXVWWKHDPRXQWRISURSHUW\WD[ELOOHG
+WRUHÀHFWWKHSULQFLSDOSODFHRIUHVLGHQFHRQO\<RXDUHUH           ,IWKHDPRXQWLVOHVVWKDQ]HURHQWHU0,IWKHDPRXQWLV
+TXLUHGWRXVHWKLVVPDOOHUDPRXQWWRFDOFXODWHWKHWD[UHEDWH         RURYHUHQWHU$175 WKHPD[LPXPDOORZHG 
+
+        7DEOH /RZ,QFRPH3URSHUW\7D[                         ([DPSOH 7KH SURSHUW\ WD[ ELOOHG WR /RV$ODPRV &RXQW\
+      5HEDWH7DEOHIRU/RV$ODPRV&RXQW\6DQWD                       5HVLGHQW$RQKHUSULQFLSDOSODFHRIUHVLGHQFHZDVIRU
+      )H&RXQW\'RxD$QD&RXQW\RU%HUQDOLOOR                       FDOHQGDU\HDU2QOLQHD5HVLGHQW$HQWHUV
+                &RXQW\5HVLGHQWV2QO\                              %HFDXVHKHUPRGL¿HGJURVVLQFRPHIRUZDV
+                              5HVLGHQW$HQWHUVRQOLQHEWKHSURSHUW\WD[UHEDWHSHU
+          0RGL¿HG*URVV              3URSHUW\7D[
+                              FHQWDJHRI
+       ,QFRPHIURP3,75&         5HEDWH3HUFHQWDJH
+             /LQH                 RISURSHUW\WD[OLDELOLW\
+                              7R FDOFXODWH OLQH F 5HVLGHQW$ PXOWLSOLHV  E\ 
+                      %XW1RW                               7KHUHVXOWLVEXWEHFDXVHWKHPD[LPXPUHEDWH
+                       2YHU                              DOORZDEOHLVVKHHQWHUVRQOLQHF
+                                                   
+                              IMPORTANT: ,QFOXGHWKHDPRXQWRQOLQHFLQWKHDPRXQW
+                                              
+                              RQ3,75&OLQH
+                                             
+                                                        SECTION 5
+                              1HZ0H[LFR&KLOG'D\&DUH&UHGLW
+                                                        7KHFKLOGGD\FDUHFUHGLWPD\QRWH[FHHGRUIRUD
+                                                        PDUULHGWD[SD\HU¿OLQJDVHSDUDWHUHWXUQ
+                                             
+                              0DUULHGLQGLYLGXDOVPDLQWDLQLQJDKRXVHKROGIRURQHRUPRUH
+                                                        TXDOLI\LQJGHSHQGHQWVEXW¿OLQJVHSDUDWHUHWXUQVIRUDWD[
+                                                        \HDUPD\HDFKFODLPRQO\KDOIWKHFUHGLWDOORZHGRQDMRLQW
+                              UHWXUQ
+
+%R[HV0DUNHLWKHUWKH/RV$ODPRV&RXQW\ER[WKH                  7RTXDOLI\IRUWKHFUHGLWDOORIWKHIROORZLQJPXVWEHWUXH
+6DQWD)H&RXQW\ER[WKH'RxD$QD&RXQW\ER[RUWKH                  • <RXKDYHDPRGL¿HGJURVVLQFRPHRIRUOHVV
+%HUQDOLOOR&RXQW\ER[WRLQGLFDWHWKHFRXQW\ZKHUH\RXU               • <RXZHUHDUHVLGHQWRI1HZ0H[LFRGXULQJDQ\SDUWRI
+SULQFLSDOSODFHRIUHVLGHQFHZDVORFDWHGDQGIRUZKLFK\RX                WKHWD[\HDU
+DUHFODLPLQJWKHDGGLWLRQDOORZLQFRPHSURSHUW\WD[UHEDWH           • <RXSURYLGHGRYHUKDOIWKHFRVWRIPDLQWDLQLQJDKRXVH
+                              KROGIRURQHRUPRUHTXDOLI\LQJGHSHQGHQWVIRUWKHSDUW
+/,1(D)RUSURSHUW\\RXRZQWKDWLV\RXUSULQFLSDOSODFH               RI WKH WD[ \HDU IRU ZKLFK \RX DUH FODLPLQJ WKH FUHGLW
+
+PIT-RC                              5&                              ZZZWD[QHZPH[LFRJRY
+     HLWKHUVHSDUDWHO\RUMRLQWO\ZLWKDVSRXVH                      VDWLRQHLWKHUIXOOWLPHRUSDUWWLPHRUEHLQJVHOIHPSOR\HG
+•   <RXZHUHJDLQIXOO\HPSOR\HGIRUWKHSDUWRIWKHWD[\HDU         $FWLYHO\VHHNLQJHPSOR\PHQWRUVFKRRODWWHQGDQFHGRHVQRW
+    IRUZKLFK\RXDUHFODLPLQJWKHFUHGLW                            TXDOLI\DVJDLQIXOHPSOR\PHQW
+•   <RX ZHUH QRW D UHFLSLHQW RI SXEOLF DVVLVWDQFH XQGHU
+    7$1)WKH1HZ0H[LFR:RUNV$FWRUDVLPLODUSURJUDP             ³&RVWRIPDLQWDLQLQJDKRXVHKROG´PHDQVWKHH[SHQVHVIRU
+    GXULQJWKHSDUWRIWKHWD[\HDUIRUZKLFK\RXDUHFODLP          RSHUDWLQJ WKH SULQFLSDO SODFH RI UHVLGHQFH IRU WKH PXWXDO
+    LQJWKHFUHGLW                              EHQH¿WRILWVRFFXSDQWV7KHVHH[SHQVHVLQFOXGHSURSHUW\
+•   <RXKDYHQRWEHHQUHLPEXUVHGRUFRPSHQVDWHGIRUWKH              WD[HVPRUWJDJHLQWHUHVWUHQWXWLOLW\FKDUJHVXSNHHSDQG
+    DPRXQW RI FKLOG GD\ FDUH H[SHQVH IRU ZKLFK \RX DUH      UHSDLUVSURSHUW\LQVXUDQFHDQGIRRG&RVWRIPDLQWDLQLQJ
+    FODLPLQJWKHFUHGLW                              DKRXVHKROGGRHVQRWLQFOXGHFRVWRIFORWKLQJHGXFDWLRQ
+•   <RX DUH QRW HOLJLEOH WR EH FODLPHG DV D GHSHQGHQW RI   PHGLFDOWUHDWPHQWYDFDWLRQVOLIHLQVXUDQFHWUDQVSRUWDWLRQ
+    DQRWKHUWD[SD\HUIRU                              RUSULQFLSDOSD\PHQWVRQPRUWJDJHV
+
+5HLPEXUVHGRUFRPSHQVDWHGFKLOGGD\FDUHH[SHQVHVOLNH              ³'LVDEOHG SHUVRQ´ PHDQV D SHUVRQ ZKR KDV D PHGLFDOO\
+WKRVHSDLGZLWKSUHWD[GROODUVXQGHUFDIHWHULDDQGVLPLODU          GHWHUPLQDEOH SK\VLFDO RU PHQWDO LPSDLUPHQW DV FHUWL¿HG
+EHQH¿WSODQVDUHDOVRLQHOLJLEOH                              E\DOLFHQVHGSK\VLFLDQRUDQDGYDQFHGSUDFWLFHUHJLVWHUHG
+                              QXUVHFHUWL¿HGQXUVHPLGZLIHRUSK\VLFLDQDVVLVWDQWZRUN
+5HVLGHQF\5HTXLUHPHQW                              LQJZLWKLQWKDWSHUVRQ¶VVFRSHRISUDFWLFHWKDWUHQGHUVWKH
+,I\RXTXDOLI\DVD¿UVW\HDUIXOO\HDURUSDUW\HDUUHVLGHQW      SHUVRQXQDEOHWRHQJDJHLQJDLQIXOHPSOR\PHQW
+RI1HZ0H[LFR\RXPD\FODLPWKHFKLOGGD\FDUHFUHGLW)RU
+GH¿QLWLRQVRIUHVLGHQF\VHH³'H¿QLWLRQV´RQSDJH3,7RI         127(7KH'HSDUWPHQWPD\DVN\RXWRSURYLGHFHUWL¿FDWLRQ
+WKH3,7LQVWUXFWLRQV                              RI\RXUGLVDELOLW\EXWGRQRWLQFOXGHLWZLWK\RXUUHWXUQ
+
+3XEOLF$VVLVWDQFH                              ³&DUHJLYHU´PHDQVHLWKHUDQLQGLYLGXDO\HDUVRIDJHRU
+7KH'HSDUWPHQWFKHFNVZLWKDSSURSULDWHVWDWHDJHQFLHVWR             ROGHURUDFRUSRUDWLRQWKDWUHFHLYHVFRPSHQVDWLRQIURPWKH
+YHULI\LI\RXDUHUHFHLYLQJSXEOLFDVVLVWDQFH                        FUHGLWFODLPDQWIRUSURYLGLQJGLUHFWFDUHDQGVXSHUYLVLRQWR
+                              DTXDOLI\LQJGHSHQGHQWLQ1HZ0H[LFR$FDUHJLYHUPD\EH
+&DUHJLYHU4XDOL¿FDWLRQV                              UHODWHGWREXWQRWDGHSHQGHQWRIWKHFODLPDQW
+<RX FDQQRW FODLP D FUHGLW IRU DPRXQWV SDLGWRDFDUHJLYHU
+XQOHVVDOORIWKHIROORZLQJDUHWUXHIRUWKHFDUHJLYHU               ([DPSOH RI$WWHQGLQJ 6FKRRO DQG :RUNLQJ<RX DUH D
+• ,IDQLQGLYLGXDOWKHFDUHJLYHUZDVDWOHDVW\HDUVROG          VLQJOHSDUHQWZKRSURYLGHVRYHURIWKHVXSSRUWIRUD
+    ZKHQSURYLGLQJWKHFDUH                              GHSHQGHQWFKLOG<RXDWWHQGHGVFKRROIURP-DQXDU\WKURXJK
+• 7KH FDUHJLYHU SURYLGHG WKH GD\ FDUH VHUYLFH LQ 1HZ         0D\DQGEHFDPHJDLQIXOO\HPSOR\HGIXOOWLPHRQ-XQH<RX
+    0H[LFR                              KDGFKLOGFDUHH[SHQVHVIRUWKHHQWLUH\HDUIURPDFDUHJLYHU
+• 7KHFDUHJLYHUSURYLGHGGD\FDUHIRUOHVVWKDQKRXUV             ORFDWHGLQ1HZ0H[LFR<RXZHUHQRWFRPSHQVDWHGRUUHLP
+    GDLO\                              EXUVHGIRUFKLOGGD\FDUHVHUYLFHVGXULQJWKHWD[\HDU
+• <RXRU\RXUVSRXVHFRXOGQRWFODLPWKHFDUHJLYHUDVD
+    GHSHQGHQWIRUIHGHUDOLQFRPHWD[SXUSRVHV                        <RX FDQ FODLP WKH FUHGLW IRU FKLOG FDUH RQO\ IRU H[SHQVHV
+                              IURP-XQHWKURXJK'HFHPEHUZKLOH\RXZHUHHPSOR\HG<RX
+0DUULHG&RXSOHV)LOLQJ6HSDUDWHO\                              FDQQRWFRXQWH[SHQVHVIRUFKLOGFDUHIURP-DQXDU\WKURXJK
+,IVSRXVHV¿OHDMRLQWUHWXUQERWKPXVWKDYHEHHQJDLQIXOO\         0D\ZKLOH\RXZHUHDWWHQGLQJVFKRRODQGQRWZRUNLQJ
+HPSOR\HGXQOHVVRQHZDVGLVDEOHGIRUWKHSDUWRIWKHWD[\HDU
+IRUZKLFK\RXDUHFODLPLQJWKHFUHGLW&RXSOHVZKRPDLQWDLQ          &DOFXODWLQJDQG&ODLPLQJWKH&UHGLW
+DKRXVHKROGIRURQHRUPRUHTXDOLI\LQJGHSHQGHQWVEXW¿OH           7RFDOFXODWHDQGFODLP\RXUDOORZDEOH&KLOG'D\&DUH&UHGLW
+VHSDUDWHUHWXUQVIRUDWD[\HDUPD\HDFKFODLPRQO\KDOIWKH        IROORZWKHVHVWHSV
+FUHGLWDOORZHGIRUDMRLQWUHWXUQ                               )URPHDFKFDUHJLYHUJHWD)RUP3,7&*, New Mexico
+                              Caregiver’s Statement
+.HHS&RSLHVRI<RXU5HFHLSWV                               8VH WKH LQIRUPDWLRQ RQ WKH 3,7&*V WR FRPSOHWH WKH
+,Q FDVH \RX DUH VHOHFWHG IRU DXGLW RU YHUL¿FDWLRQ RI WKH        Child Day Care Credit Worksheet2QO\LQFOXGHTXDOLI\
+H[SHQVHV\RXFODLPPDNHVXUHWRNHHSFRSLHVRIDOO\RXU                  LQJGD\FDUHH[SHQVHVSHUIRUPHGLQ1HZ0H[LFR
+UHFHLSWVZLWK\RXUUHFRUGV                               0DNHFRSLHVRIWKHChild Day Care Credit Worksheet
+                              DQGDOO3,7&*V.HHSWKHRULJLQDOVIRU\RXUUHFRUGV
+'H¿QLWLRQVIRU&KLOG'D\&DUH&UHGLW                               6XEPLWFRSLHVRIERWKWKHChild Day Care Credit Work-
+³4XDOLI\LQJGHSHQGHQW´PHDQVDSHUVRQXQGHUWKHDJHRI                 sheet DQGDOO3,7&*¶VZLWK\RXU3,7UHWXUQ
+DWWKHHQGRIWKHWD[\HDUZKRKDVUHFHLYHGWKHVHUYLFHVRID
+FDUHJLYHU³'HSHQGHQW´LQFOXGHVDFKLOGRIGLYRUFHGRUOHJDOO\       )RUPRUHLQIRUPDWLRQVHH4XLFN*XLGH1HZ0H[LFR¶V
+VHSDUDWHGSDUHQWVZKHQWKHWD[SD\HUPHHWVDOOUHTXLUHPHQWV           Income Tax Child Day Care Credit DW KWWSVZZZWD[
+IRUFODLPLQJDIHGHUDOFKLOGFDUHFUHGLW                             QHZPH[LFRJRYIRUPVSXEOLFDWLRQV6HOHFW4XLFN*XLGHV
+                              )RUPHUO\%URFKXUHV IURPWKH3XEOLFDWLRQVIROGHU
+³*DLQIXOO\HPSOR\HG´PHDQVZRUNLQJIRURWKHUVIRUFRPSHQ
+
+PIT-RC                              5&                              ZZZWD[QHZPH[LFRJRY
+/,1()URP\RXUChild Day Care Credit WorksheetHQ                   )RU FROXPQ ( FDOFXODWH WKH DPRXQW DOORZHG IRU WKH \HDU
+WHUWKHVXPRIWKHDPRXQWVLQ&ROXPQ*EXWQRPRUHWKDQ                 DVVKRZQKHUH
+7KLVLV\RXUFKLOGGD\FDUHFUHGLW                              [  DPRXQWDOORZHG
+
+/,1((QWHUWKHWRWDORI\RXUTXDOL¿HGGHSHQGHQWVXQGHU               )RUFROXPQ*¿UVW¿QGRIDVVKRZQQH[W
+DJHZKRUHFHLYHGFKLOGGD\FDUHVHUYLFHVLQ                      [  RI
+
+/,1((QWHUWKHDPRXQWRIWKHIHGHUDOFKLOGDQGGHSHQGHQW             %HFDXVHLVJUHDWHUWKDQ WKHPD[LPXPDOORZDEOH
+FDUHFUHGLW\RXFODLPHGRQ\RXUIHGHUDO6FKHGXOHOLQH              DPRXQWSHUFKLOG HQWHULQFROXPQ*
+
+)LUVW<HDU5HVLGHQWV2QO\                              &DOFXODWHWKHFUHGLWDPRXQWVIRUWKHVHFRQGDQGWKLUGFKLOG
+7RFDOFXODWH\RXUIHGHUDOFKLOGDQGGHSHQGHQW FDUHFUHGLW               LQWKHVDPHZD\7KHWRWDOIRUWKHWKUHHFKLOGUHQLV
+DGMXVWPHQWXVHFor First-Year Residents Only Worksheet                    [ %HFDXVHWKLVLVPRUHWKDQ WKHPD[LPXP
+to Adjust the Federal Credit for Child and Dependent Care                 DOORZDEOHFUHGLWDPRXQW \RXHQWHURQOLQH
+Credit(QWHUWKHDPRXQWIURPOLQHRIWKHZRUNVKHHW
+                              ([DPSOH)RU3D\LQJ'LႇHUHQW5DWHV
+             )RU)LUVW<HDU5HVLGHQWV2QO\                              <RXSDLGPRUHWKDQRQHUDWHIRUFKLOGFDUH<RXUFKLOGUH
+   :RUNVKHHWWR$GMXVWWKH)HGHUDO&UHGLWIRU&KLOGDQG'HSHQGHQW        FHLYHGGD\VRIFDUHDWSHUGD\DQGPRUHGD\VDW
+                            &DUH&UHGLW                              SHUGD\
+   (QWHUWKHDPRXQWRIIHGHUDOFKLOGDQG
+      GHSHQGHQWFDUHFUHGLWDOORZHGRQWKH                              2QWKHChild Day Care Credit WorksheetHQWHUWKHFKLOG¶V
+      IHGHUDO6FKHGXOHOLQH                        $                QDPHDQGDJHLQFROXPQV$DQG%,QFROXPQV&DQG'HQWHU
+   (QWHU WKH QXPEHU RI GD\V GXULQJ WKH WD[                      GD\VRIFDUH DQG DPRXQWSDLGSHUGD\ 
+      \HDU WKDW \RX ZHUH D UHVLGHQW RI 1HZ
+      0H[LFR                              )RU FROXPQ ( FDOFXODWH WKH DPRXQW DOORZHG IRU WKH \HDU
+   (QWHU WKH QXPEHU RI GD\V GXULQJ WKH WD[                     DVVKRZQKHUH
+      \HDU HLWKHU  GD\V RU  GD\V IRU D                        [  DPRXQWDOORZHG
+      OHDS\HDU
+   'LYLGH OLQH  E\ OLQH  5RXQG WR WKUHH                    )RU&ROXPQ*¿UVW¿QGRIDVVKRZQQH[W
+      GHFLPDOSODFHV                              BBBBBBBB          [  RI
+   0XOWLSO\OLQHE\OLQH(QWHUWKLVDPRXQW
+      RQ3,75&OLQH                           $                     2Q WKH QH[W OLQH RI WKH ZRUNVKHHW ZULWH ³VDPH FKLOG´ ,Q
+                              FROXPQ&HQWHUIRUGD\VRIFDUH,QFROXPQ'HQWHU
+                              PD[LPXP GDLO\ DPRXQW  HYHQ WKRXJK WKH DFWXDO DPRXQW
+/,1(7KHPD[LPXP1HZ0H[LFRGD\FDUHFUHGLWDPRXQW                   \RXSDLGZDV
+LVZKHUHDPD[LPXPRILVDOORZDEOHSHUFKLOG
+                              )RU FROXPQ ( FDOFXODWH WKH DPRXQW DOORZHG IRU WKH \HDU
+7R¿QGWKHDPRXQWRI1HZ0H[LFRFKLOGGD\FDUHFUHGLW\RX                DVVKRZQKHUH
+FDQFODLPVXEWUDFWOLQHIURPOLQH                              [  DPRXQWDOORZHG
+
+0DUULHG&RXSOHV)LOLQJ6HSDUDWHO\                              )RUFROXPQ*¿UVW¿QGRIDVVKRZQQH[W
+,I PDUULHG ¿OLQJ VHSDUDWHO\ VXEWUDFW OLQH  IURP OLQH          [  RI
+DQGGLYLGHE\(QWHUWKLVDPRXQWRQOLQH&RXSOHVZKR
+PDLQWDLQDKRXVHKROGIRURQHRUPRUHTXDOLI\LQJGHSHQGHQWV              7KHQDGGWKHWZRSDUWLDOFUHGLWDPRXQWVLQFROXPQ*DQG
+EXW¿OHVHSDUDWHUHWXUQVIRUDWD[\HDUPD\HDFKFODLPRQO\             HQWHU WKHVXP RQOLQH
+KDOIWKHFUHGLWDOORZHGIRUDMRLQWUHWXUQ                               
+
+([DPSOH)RU0RUH7KDQ2QH&KLOG                              SECTION 6
+<RXKDYHWKUHHFKLOGUHQDQGHDFKFKLOGUHFHLYHGGD\V                 5HIXQGDEOH7D[&UHGLWV
+RIFDUH<RXZHUHQRWFRPSHQVDWHGRUUHLPEXUVHGIRUFKLOG                &RPSOHWHOLQHVWKURXJKWRFODLPWKHUHIXQGDEOHWD[
+GD\FDUHVHUYLFHVGXULQJWKHWD[\HDU7KHIHHZDVGDLO\             FUHGLWV
+IRUHDFKFKLOG
+                              /,1(  5HIXQGDEOH 0HGLFDO &DUH &UHGLW IRU 3HUVRQV
+2QWKHChild Day Care Credit WorksheetHQWHU\RXU¿UVW                  RU2OGHU
+FKLOG¶VQDPHDQGDJHLQFROXPQV$DQG%(QWHUWKHQXPEHU                ,I\RXRU\RXUVSRXVHDUH\HDUVRIDJHRUROGHUDQG\RX
+RIGD\VRIFDUH  LQFROXPQ&(YHQWKRXJKWKHDFWXDO                SDLG XQUHLPEXUVHG DQG XQFRPSHQVDWHG PHGLFDO FDUH H[
+DPRXQW\RXSDLGZDVHQWHULQFROXPQ'EHFDXVH                    SHQVHVRIRUPRUHGXULQJWD[\HDU\RXPD\
+WKH PD[LPXP DOORZDEOH GDLO\ DPRXQW IRU FDOFXODWLQJ WKH            FODLPDWD[FUHGLWRI7KHPHGLFDOFDUHH[SHQVHVFDQ
+FUHGLWLV                              EHIRUWKHFDUHRIDQ\FRPELQDWLRQRI\RX\RXUVSRXVHRU
+                              GHSHQGHQWV
+
+PIT-RC                              5&                              ZZZWD[QHZPH[LFRJRY
+7RTXDOLI\IRUWKH5HIXQGDEOH0HGLFDO&DUH&UHGLWIRU3HUVRQV        /LQH&KLOG,QFRPH7D[&UHGLW
+RU2OGHUWKHIROORZLQJPXVWEHWUXH                              )RUWD[DEOH\HDUVEHJLQQLQJ-DQXDU\DQGSULRUWR
+• <RX DUH QRW HOLJLEOH WR EH FODLPHG DV D GHSHQGHQW RI     -DQXDU\DWD[SD\HUZKRLVDUHVLGHQWDQGLVQRW
+    DQRWKHUWD[SD\HUIRU                              D GHSHQGHQW RI DQRWKHU LQGLYLGXDO PD\ DSSO\ IRU DQG WKH
+                              GHSDUWPHQWPD\DOORZDFUHGLWDJDLQVWWKHWD[SD\HU¶VWD[
+,I\RXTXDOLI\IRUWKHFUHGLWHQWHU0DUULHGFRXSOHV         OLDELOLW\ LPSRVHG SXUVXDQW WR WKH ,QFRPH7D[$FW IRU HDFK
+¿OLQJVHSDUDWHUHWXUQVPD\HDFKFODLPRQHKDOIRIWKHFUHGLW         TXDOLI\LQJFKLOGRIWKHWD[SD\HU
+  WKDWZRXOGKDYHEHHQDOORZHGRQDMRLQWUHWXUQ
+                              7RTXDOLI\IRUWKH&KLOG,QFRPH7D[&UHGLWDOORIWKHIROORZLQJ
+$GGLWLRQDO%HQH¿WRQ3,7$'-                              PXVWEHWUXH
+,I\RXDUHHOLJLEOHWRFODLPWKHUHIXQGDEOHPHGLFDOFDUHFUHGLW      • <RXZHUHDUHVLGHQWRI1HZ0H[LFRGXULQJWKHWD[\HDU
+IRUSHUVRQVDJH\HDUVRUROGHU\RXDUHDOVRHOLJLEOHWR          • <RX DUH QRW HOLJLEOH WR EH FODLPHG DV D GHSHQGHQW RI
+FODLP WKH PHGLFDO FDUH H[SHQVH H[HPSWLRQ IRU SHUVRQV              DQRWKHUWD[SD\HUIRU
+\HDUVRUROGHUUHSRUWHGRQ6FKHGXOH3,7$'-OLQH
+7RFODLPWKHWD[H[HPSWLRQ\RXPXVWFRPSOHWH6FKHGXOH               ³4XDOLI\LQJFKLOG´PHDQV³TXDOLI\LQJFKLOG´DVGH¿QHGE\6HF
+3,7$'-                              WLRQ F RIWKH,QWHUQDO5HYHQXH&RGHDVWKDWVHFWLRQPD\
+                              EHDPHQGHGRUUHQXPEHUHGEXWLQFOXGHVDQ\PLQRUFKLOGRU
+7\SHVRI0HGLFDO([SHQVHV$OORZHG                              VWHSFKLOGRIWKHWD[SD\HUZKRZRXOGEHDTXDOLI\LQJFKLOGIRU
+                              IHGHUDOLQFRPHWD[SXUSRVHVLIWKHSXEOLFDVVLVWDQFHFRQWULE
+)RUSXUSRVHVRIWKLVFUHGLWSOHDVHLQFOXGHTXDOL¿HGH[SHQVHV        XWLQJWRWKHVXSSRUWRIWKHFKLOGRUVWHSFKLOGZDVFRQVLGHUHG
+XVHGWRFDOFXODWHWKHPHGLFDOFDUHH[SHQVHH[HPSWLRQIRU             WRKDYHEHHQFRQWULEXWHGE\WKHWD[SD\HU´
+SHUVRQV\HDUVRUROGHU\RXUHSRUWHGRQ3,7$'-OLQH
+                              7R FDOFXODWH WKH &KLOG ,QFRPH7D[ &UHGLW IRU 3,75& OLQH
+/,1(6SHFLDO1HHGV$GRSWHG&KLOG7D[&UHGLW                       FRPSOHWHWKHLine 25. Worksheet for Calculating Child
+,I\RXTXDOLI\IRUWKHVSHFLDOQHHGVDGRSWHGFKLOGWD[FUHGLW       Income Tax Credit
+HQWHUIRUHDFKVSHFLDOQHHGVDGRSWHGFKLOG,I\RXDUH
+PDUULHG¿OLQJVHSDUDWHO\HQWHUIRUHDFKFKLOG0DUULHG         0DUULHG&RXSOHV)LOLQJ6HSDUDWHO\
+LQGLYLGXDOVZKR¿OHVHSDUDWHUHWXUQVPD\HDFKFODLPRQH              0DUULHGLQGLYLGXDOV¿OLQJVHSDUDWHUHWXUQVIRUDWD[DEOH\HDU
+KDOIRIWKHFUHGLW                              IRUZKLFKWKH\FRXOGKDYH¿OHGDMRLQWUHWXUQPD\HDFKFODLP
+                              RQO\RQHKDOIRIWKH&KLOG,QFRPH7D[&UHGLWWKDWZRXOGKDYH
+<RXPD\FODLPWKHVSHFLDOQHHGVDGRSWHGFKLOGWD[FUHGLWLI          EHHQFODLPHGRQDMRLQWUHWXUQ
+DOORIWKHIROORZLQJDUHWUXH
+• <RX¿OHD1HZ0H[LFR3,7UHWXUQ                              /LQH:RUNVKHHWIRU&DOFXODWLQJ&KLOG,QFRPH7D[
+• YouDUHQRWDGHSHQGHQWRIDQRWKHUWD[SD\HU                              &UHGLW
+• <RXDGRSWHGDVSHFLDOQHHGVFKLOG
+• <RXFODLPHGWKHVSHFLDOQHHGVDGRSWHGFKLOGDVD                       (QWHU$GMXVWHG*URVV,QFRPHIURP
+     GHSHQGHQWRQ\RXUIHGHUDOWD[UHWXUQ                              3,7/LQH
+                               8VLQJTable 4, 2025 Child Income
+'H¿QLWLRQV                              Tax Credit Income Table ¿QG WKH
+³6SHFLDOQHHGVDGRSWHGFKLOG´PHDQVDQLQGLYLGXDOZKRPD\                   URZ WKDW LQFOXGHV WKH DGMXVWHG
+EH RYHU  \HDUV RI DJH DQG ZKR LV FHUWL¿HG E\ WKH 1HZ          JURVV LQFRPH HQWHUHG RQ WKH OLQH
+0H[LFR&KLOGUHQ<RXWKDQG)DPLOLHV'HSDUWPHQW &<)' RU                   DERYH5HDGDFURVVWRWKHFROXPQ
+DOLFHQVHGFKLOGSODFHPHQWDJHQF\DVPHHWLQJWKHGH¿QLWLRQ                  WKDWVKRZVWKHDPRXQWRIFUHGLWSHU
+RID³GLႈFXOWWRSODFHFKLOG´SXUVXDQWWRWKH$GRSWLRQ$FW7KH             TXDOLI\LQJ FKLOG DQG HQWHU DPRXQW
+FODVVL¿FDWLRQLVEDVHGRQSK\VLFDORUPHQWDOLPSDLUPHQWRUDQ               KHUH,IWKHDGMXVWHGJURVVLQFRPH
+HPRWLRQDOGLVWXUEDQFHWKDWLVDWOHDVWPRGHUDWHO\GLVDEOLQJ                LVOHVVWKDQ]HURXVHWKHDPRXQW
+                              VKRZQLQWKH¿UVWURZRIWKHWDEOH,I
+$WWDFKWKH&HUWL¿FDWHWKH)LUVW<HDU                              WKHDGMXVWHGJURVVLQFRPHLVPRUH
+,QWKH¿UVW\HDU\RXFODLPWKHVSHFLDOQHHGVDGRSWHGFKLOG                  WKDQ  XVH WKH DPRXQW
+WD[FUHGLWIRUDTXDOLI\LQJDGRSWHGFKLOG\RXPXVW DWWDFK                 VKRZQLQWKHODVWURZRIWKHWDEOH
+DFRS\RIWKHFHUWL¿FDWHLVVXHGE\&<)'RUWKHOLFHQVHG                  (QWHUWRWDOQXPEHURITXDOLI\LQJ
+FKLOGSODFHPHQWDJHQF\IRUHDFKTXDOLI\LQJDGRSWHGFKLOG                   FKLOGUHQ
+                               0XOWLSO\OLQHE\OLQH7KLVLV
+,I\RXFODLPHGWKHFUHGLWIRUDGRSWLRQRIVSHFLDOQHHGVFKLO
+                              \RXU&KLOG,QFRPH7D[&UHGLW
+GUHQIRUDTXDOLI\LQJDGRSWHGFKLOGLQDSULRU\HDU\RXGRQRW
+                              (QWHURQ3,75&OLQH
+QHHGWRDWWDFKWKHVXSSRUWLQJGRFXPHQWDWLRQWRWKHUHWXUQ
+.HHSLWLQ\RXU¿OHV
+
+
+
+
+PIT-RC                              5&                              ZZZWD[QHZPH[LFRJRY
+ 7DEOH&KLOG,QFRPH7D[&UHGLW,QFRPH7DEOH           SECTION 7
+                              7RWDO5HEDWHVDQG&UHGLWV&ODLPHG
+      $GMXVWHG*URVV          $PRXQWRIFUHGLWSHU            )ROORZWKHVHVWHSVWRFRPSOHWH3,75&
+ ,QFRPHIURP3,7/LQH     TXDOLI\LQJFKLOGLV
+                              $GGWKHDPRXQWVLIDQ\RQOLQHVFF
+                  %XW1RW                              DQG
+                   2YHU                              (QWHUWKHWRWDORQOLQH
+                                                  2Q3,7OLQHHQWHUWKHDPRXQWIURP3,75&OLQH
+                                                   
+                                                6XEPLW3,75&DQGDQ\UHTXLUHGGRFXPHQWDWLRQZLWK
+                              \RXU3,7WRWKH'HSDUWPHQW
+                                     
+                                        
+                                        
+                                   
+
+
+
+
+                         'LG\RXNQRZ\RXFDQ¿OH\RXU3HUVRQDO,QFRPH
+                       7D[UHWXUQRQWKH1HZ0H[LFR7D[DWLRQDQG5HYHQXH
+                              'HSDUWPHQWZHEVLWHIRUIUHH"
+
+                              ,WLVIDVWHDV\DQGVHFXUH
+
+                              -XVWYLVLW
+
+                              KWWSVWDSVWDWHQPXV
+
+
+
+PIT-RC                              5&                              ZZZWD[QHZPH[LFRJRY
+

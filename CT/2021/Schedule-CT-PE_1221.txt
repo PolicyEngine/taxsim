@@ -1,0 +1,74 @@
+Source: https://taxsim.nber.org/historical_state_tax_forms/CT/2021/Schedule-CT-PE_1221.pdf
+SHA-256 of the PDF: 976a80e69ce23b5f388b58a28381fcef42f73be06b763b2c6487bc43d0e9163e
+
+                              Schedule CT-PE
+                              2021
+          Department of Revenue Services
+          State of Connecticut
+          (Rev. 12/21)                              Pass-Through Entity Tax Credit
+          PE 1221W 01 9999
+You must attach this schedule to your return or the credit will be disallowed. Complete this form in blue or black ink only. Please note that each form is
+year specific. To prevent any delay in processing your return, the correct year’s form must be submitted to the Department of Revenue Services (DRS).
+Do not use staples.
+Taxpayer’s name (if individual)       Middle initial Last name                              Social Security Number (SSN)
+
+
+If joint return, spouse’s first name Middle initial Last name                              Spouse’s SSN
+
+
+Taxpayer’s name (if trust or estate)			                              Federal Employer Identification Number (FEIN)
+
+
+
+
+ Part 1 - Computation of PE Tax Credit
+
+
+        2021 PE Tax Credits:
+
+                              Column A                              Column B
+                         FEIN of Pass-Through Entity                              Pass-Through Entity
+                             or Trust and Estate                              Tax Credit Amount
+
+1a.                               1a.                               .00
+
+1b.                               1b.                               .00
+
+1c.                               1c.                               .00
+
+1d.                               1d.                               .00
+
+1e.                               1e.                               .00
+
+1f.     Additional PE Tax Credits from attached schedules                              1f.                               .00
+ 1.     Total 2021 PE Tax Credits: Add Lines 1a through 1f, Column B, and enter
+        total here and on Form CT‑1040, Line 20c; Form CT‑1040NR/PY, Line 22b;                       1.                               .00
+        Form CT‑1040X, Line 22c. For Form CT‑1041, see instructions below.
+
+
+Schedule CT‑PE Instructions                              Line Instructions
+Use Schedule CT‑PE, Pass‑Through Entity Tax Credit, to calculate               Line 1 - Enter on Lines 1a through 1e, Column A, as applicable,
+                              the FEIN of each Pass‑Through Entity. If you received a Schedule
+the tax credit available to offset your Connecticut income tax for the
+                              CT‑1041 K-1 from a trust or estate reporting a PE Tax Credit, enter
+taxable year under Conn. Pub. Acts 18-49.                              the FEIN of the trust or estate. Enter in Column B the amount of
+                              the pass‑through entity tax credit allocated to you. This amount was
+Additional Information                              reported to you on Schedule CT K‑1, Member’s Share of Certain
+                              Connecticut Items, Part 3, Line 1, or on Schedule CT‑1041 K‑1,
+See OCG‑7, Office of the Commissioner Guidance Regarding the                   Beneficiary’s Share of Certain Connecticut Items, Part 4. Attach
+Pass‑Through Entity Tax Credit, available on the DRS website                   additional sheets if necessary. If additional sheets are needed,
+at portal.ct.gov/DRS, or contact DRS Monday through Friday,                    attach and enter the total PE Tax Credits from those sheets on
+8:30 a.m. to 4:30 p.m. at 800‑382‑9463 (Connecticut calls outside              Line 1f. Add Lines 1a through 1f, Column B, and enter the total on
+the Greater Hartford calling area only) or 860‑297‑5962 (from                  Line 1.
+anywhere).
+                              Enter the total amount from Line 1 on the 2021 Form CT‑1040,
+TTY, TDD, and Text Telephone users only may transmit inquiries                 Connecticut Resident Income Tax Return, Line 20c; Form
+anytime by calling 860-297-4911. Taxpayers may also call 711 for               CT 1040NR/PY, Connecticut Nonresident and Part-Year Resident
+relay services. A taxpayer must tell the 711 operator the number               Income Tax Return, Line 22b; or Form CT‑1040X, Amended
+he or she wishes to call. The relay operator will dial it and then             Connecticut Income Tax Return for Individuals, Line 22c.
+communicate using a TTY with the taxpayer.                              Trusts and estates use the amount from Line 1 to complete
+                              Form CT‑1041, Connecticut Income Tax Return For
+                              Trusts and Estates, and Schedule CT‑1041FA, Fiduciary
+                              Allocation, Part 2.
+                              Visit us at portal.ct.gov/DRS for more information.
+

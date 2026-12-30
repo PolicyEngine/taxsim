@@ -1,0 +1,97 @@
+Source: https://taxsim.nber.org/historical_state_tax_forms/CO/2021/DR0104AMT_2021.pdf
+SHA-256 of the PDF: 0c994203eb48b4c332d160d693edf06502200d1a87e6f7b4d6613b6e4a34fd5f
+
+                              DR 0104AMT (10/19/21)
+
+*DO=NOT=SEND*
+                              COLORADO DEPARTMENT OF REVENUE
+                              Tax.Colorado.gov
+
+
+
+
+                              Instructions for Alternative Minimum Tax
+
+Individual taxpayers are subject to a Colorado alternative       Part-Year and Nonresidents
+minimum tax equal to the amount by which 3.47% of their          In the case of a nonresident, the Colorado alternative
+Colorado alternative minimum taxable income exceeds their        minimum tax shall be apportioned in the ratio of the modified
+Colorado normal tax.                              federal alternative minimum taxable income from Colorado
+Colorado alternative minimum taxable income is the federal       sources to the total modified federal alternative minimum
+alternative minimum taxable income modified by any               taxable income. In the case of a part-year resident, the
+applicable additions and subtractions. Enter on line 2 of form   Colorado alternative minimum tax shall be apportioned in
+DR 0104AMT the sum of lines 3 and 4, form DR 0104. Enter         the ratio of the modified federal alternative minimum taxable
+on line 4 of form DR 0104AMT the sum of all subtractions         income applicable to that part of the year the taxpayer was
+entered on the DR 0104AD excluding the State Income Tax          a resident plus the modified federal alternative minimum
+Refund (line 1, DR 0104AD) and any interest paid by the          taxable income from Colorado sources, if any, during that
+State of Colorado or any political subdivision thereof that      part of the year the taxpayer was a nonresident over the
+is in federal alternative minimum taxable income. On DR          total modified federal alternative minimum taxable income.
+0104AMT - Computation Schedule, do not enter any amount          Adjustments relative to the standard deduction and itemized
+on line 2 or line 4 that duplicates any income or adjustment     deductions would be Colorado adjustments to the extent of
+made in arriving at federal alternative minimum taxable          the Colorado adjusted gross income ratio as determined on
+income.                              line 34 of form DR 0104PN. Other adjustments would be
+For additional information about calculating Colorado            Colorado adjustments to the extent they relate to items of
+alternative minimum tax, please review the Individual            income from Colorado sources. Tax preference items are
+Income Tax Guide at Tax.Colorado.gov                             Colorado items to the extent they relate to a business being
+                              carried on in Colorado.
+Ordinarily, you will have a Colorado alternative minimum tax
+if you have a federal alternative minimum tax.                   Use the worksheet below to calculate the apportionment
+                              percentage if you are a part-year resident or nonresident
+                              individual. Carry the amount from line 6 of the worksheet to
+                              line 6 of the DR 0104AMT.
+
+
+
+                     Calculation of Apportionment Percentage Worksheet
+                      Do not return this worksheet with your return, submit the form on page 2.
+
+                              Total         Colorado
+
+
+1. Amount from line 1 of Federal Form 6251                              1
+
+2. Adjustments on Federal Form 6251 relative to itemized deductions                       2
+
+3. Other adjustments on Federal Form 6251                              3
+
+4. Tax preference items on Federal Form 6251                              4
+5. Total of lines 1 through 4, equal to alternative minimum taxable income on line 4
+   of Fed Form 6251                              5
+6. Amount on line 5 in Colorado column divided by amount on line 5 in total
+   column. Use the resulting percentage to apportion the tax calculated on line 6,
+   form DR 0104AMT.                              6
+                              DR 0104AMT (10/19/21)
+
+*210104AM19999*
+                              COLORADO DEPARTMENT OF REVENUE
+                              Tax.Colorado.gov
+                              Page 1 of 1
+
+
+
+
+                              2021 Colorado Alternative
+                            Minimum Tax Computation Schedule
+Last Name                              First Name                              Middle Initial SSN or ITIN
+
+
+
+                              Round to the nearest dollar
+1. Amount from line 6 Federal Form 6251. If line 5 on form 6251 is larger than line 4 on
+   form 6251, subtract line 5 from line 4 and enter the resulting negative amount here.        1                      00
+
+2. The sum of lines 3 and 4, form DR 0104, see instructions on page 1                          2                      00
+
+3. Sum of lines 1 and 2                              3                      00
+4. Subtractions from the DR 0104AD excluding the State Income Tax Refund 		
+   (line 1, DR0104AD)                              4                      00
+
+5. Subtract line 4 from line 3                              5                      00
+6. Amount on line 5 multiplied by 3.47%. In the case of
+   nonresident or part-year resident taxpayer apportioned at:                     %            6                      00
+
+7. Colorado normal tax from line 8, form DR 0104                              7                      00
+
+8. Colorado alternative minimum tax, the amount by which line 6 exceeds line 7      8                              00
+Submit this form with your paper form DR 0104, Colorado Income Tax Return, or submit electronically at
+Colorado.gov/RevenueOnline using the E-file Attachment option.
+

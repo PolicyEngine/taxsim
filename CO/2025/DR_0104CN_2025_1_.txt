@@ -1,0 +1,265 @@
+Source: https://taxsim.nber.org/historical_state_tax_forms/CO/2025/DR_0104CN_2025%20%281%29.pdf
+SHA-256 of the PDF: b8ac7e78bb08f77be1b1491980a55dea11c88acdb5c9ead6035d1f33adee0060
+
+                              DR 0104CN (09/17/25)
+
+*DO=NOT=SEND*
+                              COLORADO DEPARTMENT OF REVENUE
+                              Tax.Colorado.gov
+
+
+
+
+                              2025 Colorado Child Tax Credit
+                              Instructions
+Complete this form to calculate the 2025 Colorado child tax credit, which includes the regular
+Colorado child tax credit and the family affordability tax credit. If you claim a Colorado child tax
+credit on line 1 of form DR 0104CR, you must complete this form and submit a copy with your 2025
+Colorado individual income tax return. Nonresident filers are not eligible for this credit.
+The regular Colorado child tax credit is a per-child credit for each of the taxpayer’s qualifying children
+who are under the age of 6 at the end of the tax year. The regular Colorado child tax credit is not
+allowed if your federal adjusted gross income is greater than $77,000 ($87,000 for joint filers). If your
+federal adjusted gross income is greater than this amount, or if you do not have qualifying children
+under age 6, you may be eligible for the family affordability tax credit.
+The family affordability tax credit is a per-child credit for each of the taxpayer’s qualifying children who
+are under the age of 17 at the end of the tax year. The family affordability tax credit is not allowed if
+your federal adjusted gross income is greater than $85,000 ($96,000 for joint filers). If your federal
+adjusted gross income is greater than this amount, or if you do not have qualifying children under age
+17, do not complete this form. You are not eligible for the 2025 Colorado child tax credit.
+Do you have a qualifying child?
+Complete the Dependents table on form DR 0104 before completing this form. To complete this form,
+you will need the number of dependents for whom you marked the “Child Tax Credit” box on the
+Dependents table and who are:
+      • Under age 6 (5 or younger) at the end of the tax year, or
+      • Age 6 or older, but under age 17 at the end of the tax year (6 to 16).
+In general, for purposes of the 2025 Colorado child tax credit, a child is a qualifying child if the child:
+       Is your son, daughter, stepchild, foster child, brother, sister, stepbrother, stepsister, half brother,
+       half sister, or a descendant of any of them (for example, your grandchild, niece, or nephew)
+       (see Relationship Test in IRS Publication 501);
+And    Was under age 17 at the end of 2025 (born in 2009 or later);
+And    Lived with you for more than half of 2025 (see Relationship Test in IRS Publication 501);
+And    Did not provide over half of their own support for 2025 (see Support Test in IRS Publication 501);
+And    Does not file a joint federal tax return for 2025 (see Joint Return Test in IRS Publication 501).
+Special rules apply if a child is the eligible child of more than one person. If this applies to you, see
+Qualifying Child of More Than One Person in IRS Publication 501.
+If you do not have any children who meet these qualifications, do not complete this form. You are not
+eligible for the Colorado child tax credit.
+                              DR 0104CN (09/17/25)
+
+*DO=NOT=SEND*
+                              COLORADO DEPARTMENT OF REVENUE
+                              Tax.Colorado.gov
+
+
+
+
+                              Line-by-Line Instructions
+                              Section A: Eligibility Test
+Line 1 Federal Adjusted Gross Income (AGI)
+Enter your federal adjusted gross income from federal form 1040, line 11a. If the amount on this line
+1 is more than $85,000 ($96,000 for joint filers) do not complete this form. You are not eligible for
+the Colorado child tax credit. If the amount on line 1 is more than $77,000 ($87,000 for joint filers),
+or if you do not have any qualifying children under age 6 (born in 2020 or later), skip Section B and
+complete Sections C and D. Do not complete this form if you are a nonresident.
+
+                              Section B: Regular Child Tax Credit
+Complete this Section B if:
+      • The amount on line 1 is $77,000 or less ($87,000 for joint filers); and
+      • You have at least one qualifying child who was under age 6 (5 or under) at the end
+        of the tax year.
+Line 2 Number of Qualifying Children
+Enter the number of qualifying children who were born in 2020 or later from the Dependents table on
+page 2 of form DR 0104.
+Line 3 Per-Child Credit
+Use the federal adjusted gross income (AGI) amount listed on line 1, and your filing status to find the
+applicable per-child credit amount in the table below, and transfer this amount to line 3 of this form.
+Regular Child Tax Credit Table
+
+   Single, Head of Household, and                Married Filing Jointly               Applicable
+Married Filing Separately AGI Amounts               AGI Amounts                     Per-Child Credit
+              $26,000 or less                        $36,000 or less                     $1,200
+            $26,001 to $51,000                     $36,001 to $61,000                     $600
+            $51,001 to $77,000                     $61,001 to $87,000                     $200
+
+Line 4 Regular Child Tax Credit
+Multiply line 2 by line 3. This is the amount of your regular child tax credit. Complete Sections C and D.
+
+                          Section C: Family Affordability Tax Credit
+Complete this Section C if:
+      • The amount on line 1 is $85,000 or less ($96,000 for joint filers); and
+      • You have at least one qualifying child who was under age 17 (16 or under) at the end
+        of the tax year.
+If the amount on line 1 is $77,000 or less ($87,000 for joint filers), and you have at least one qualifying
+child who was under age 6 (5 or under) at the end of the tax year, you should also complete Section B.
+                              DR 0104CN (09/17/25)
+
+*DO=NOT=SEND*
+                              COLORADO DEPARTMENT OF REVENUE
+                              Tax.Colorado.gov
+
+
+
+Line 5 Number of Qualifying Children Ages 5 and Under
+Enter the number of qualifying children who were born in 2020 or later from the Dependents table on
+page 2 of form DR 0104.
+Line 6 Per-Child Credit Ages 5 and Under
+Use the federal adjusted gross income (AGI) amount listed on line 1, and your filing status to find the
+applicable per-child credit amount in the table below, and transfer this amount to line 6 of this form.
+Age 5 and Under Family Affordability Tax Credit Table
+
+   Single, Head of Household, and     Married Filing Jointly AGI                  Applicable
+Married Filing Separately AGI Amounts         Amounts                           Per-Child Credit
+              $15,000 or less                       $26,000 or less                  $3,273
+            $15,001 to $20,000                    $26,001 to $31,000                 $3,048
+            $20,001 to $25,000                    $31,001 to $36,000                 $2,823
+            $25,001 to $30,000                    $36,001 to $41,000                 $2,598
+            $30,001 to $35,000                    $41,001 to $46,000                 $2,373
+            $35,001 to $40,000                    $46,001 to $51,000                 $2,148
+            $40,001 to $45,000                    $51,001 to $56,000                 $1,923
+            $45,001 to $50,000                    $56,001 to $61,000                 $1,698
+            $50,001 to $55,000                    $61,001 to $66,000                 $1,473
+            $55,001 to $60,000                    $66,001 to $71,000                 $1,248
+            $60,001 to $65,000                    $71,001 to $76,000                 $1,023
+            $65,001 to $70,000                    $76,001 to $81,000                  $798
+            $70,001 to $75,000                    $81,001 to $86,000                  $573
+            $75,001 to $80,000                    $86,001 to $91,000                  $348
+            $80,001 to $85,000                    $91,001 to $96,000                  $123
+             $85,001 or more                       $96,001 or more                     $0
+
+Line 7 Family Affordability Tax Credit Ages 5 and Under
+Multiply line 5 by line 6.
+Line 8 Number of Qualifying Children Ages 6 to 16
+Enter the number of qualifying children who were born on or after 2009 but before 2020 from the
+Dependents table on page 2 of form DR 0104.
+                              DR 0104CN (09/17/25)
+
+*DO=NOT=SEND*
+                              COLORADO DEPARTMENT OF REVENUE
+                              Tax.Colorado.gov
+
+
+
+Line 9 Per-Child Credit Ages 6 to 16
+Use the federal adjusted gross income (AGI) amount listed on line 1, and your filing status to find the
+applicable per-child credit amount in the table below, and transfer this amount to line 9 of this form.
+Age 6 to 16 Family Affordability Tax Credit Table
+   Single, Head of Household, and     Married Filing Jointly AGI                     Applicable
+Married Filing Separately AGI Amounts         Amounts                              Per-Child Credit
+             $15,000 or less               $26,000 or less                             $2,455
+           $15,001 to $20,000            $26,001 to $31,000                            $2,286
+           $20,001 to $25,000            $31,001 to $36,000                             $2,117
+           $25,001 to $30,000            $36,001 to $41,000                            $1,949
+           $30,001 to $35,000            $41,001 to $46,000                            $1,780
+             $35,001 to $40,000                    $46,001 to $51,000                   $1,611
+             $40,001 to $45,000                    $51,001 to $56,000                   $1,442
+             $45,001 to $50,000                    $56,001 to $61,000                   $1,274
+             $50,001 to $55,000                    $61,001 to $66,000                   $1,105
+             $55,001 to $60,000                    $66,001 to $71,000                    $936
+             $60,001 to $65,000                    $71,001 to $76,000                    $767
+             $65,001 to $70,000                    $76,001 to $81,000                    $598
+             $70,001 to $75,000                    $81,001 to $86,000                    $430
+             $75,001 to $80,000                    $86,001 to $91,000                    $261
+             $80,001 to $85,000                    $91,001 to $96,000                     $92
+              $85,001 or more                       $96,001 or more                        $0
+
+Line 10 Family Affordability Tax Credit Ages 6 to 16
+Multiply line 8 by line 9. Complete Section D of this form.
+
+                         Section D: Total Colorado Child Tax Credit
+All taxpayers must complete line 11. Part-year residents must also complete lines 12 and 13.
+Nonresidents are not eligible for this credit.
+Line 11 Total Colorado Child Tax Credit
+Sum lines 4 (if you did not skip section B), 7, and 10. This is your total Colorado child tax credit. Full-
+year residents, enter this amount on line 1 of form DR 0104CR. Part-year residents, continue to line 12.
+Line 12 Part-Year Apportionment Percentage
+If you are a part-year resident, complete form DR 0104PN, and enter the amount from line 34 of that
+form on this line 12. If the percentage on that line is greater than 100%, enter 100%. Round to the
+fourth decimal place, i.e. xxx.xxxx
+Line 13 Apportioned Colorado Child Tax Credit
+If you are a part-year resident, multiply line 11 by the percentage on line 12. This is your total
+Colorado child tax credit. Enter this amount on line 1 of form DR 0104CR.
+*250104CN19999*
+
+DR 0104CN (09/17/25)
+COLORADO DEPARTMENT OF REVENUE
+Tax.Colorado.gov
+Page 1 of 2
+
+
+
+
+                              2025 Colorado Child Tax Credit
+ Last Name                              First Name                       Middle Initial
+
+
+ S S N or I T I N
+
+
+
+
+                              Section A: Eligibility Check
+ 1. Federal Adjusted Gross Income from your federal income tax                              00
+    form: 1040, 1040 SR, or 1040 SP line 11a                              1
+       • If the amount on line 1 is more than $85,000 ($96,000 for
+         joint filers), or you are a nonresident filer, do not complete this
+         form. You are not eligible for the Colorado child tax credit.
+       • If the amount on line 1 is more than $77,000 ($87,000 for
+         joint filers), or if you do not have any qualifying children under
+         age 6 (born in 2020 or later), skip Section B and complete
+         Sections C and D.
+
+
+                              Section B: Regular Child Tax Credit
+ 2. Enter the number of qualifying children who were born in 2020 or
+    later from the Dependents table on page 2 of form DR 0104                  2
+ 3. Enter the applicable per-child credit amount from the Regular
+                              00
+    Child Tax Credit Table in the instructions for this form                   3
+
+                              00
+ 4. Multiply line 2 by line 3                              4
+                              DR 0104CN (09/17/25)
+
+*250104CN29999*
+                              COLORADO DEPARTMENT OF REVENUE
+                              Tax.Colorado.gov
+                              Page 2 of 2
+
+
+ Last Name                              First Name                        Middle Initial
+
+
+ S S N or I T I N
+
+
+
+
+                           Section C: Family Affordability Tax Credit
+ 5. Enter the number of qualifying children who were born in 2020 or
+    later from the Dependents table on page 2 of form DR 0104                   5
+ 6. Enter the applicable per-child credit amount from the Age 5 and
+    Under Family Affordability Tax Credit Table in the instructions for                        00
+    this form                              6
+
+                              00
+ 7. Multiply line 5 by line 6                              7
+ 8. Enter the number of qualifying children who were born before
+    2020 but on or after 2009 from the Dependents table on page 2
+    of form DR 0104                              8
+ 9. Enter the applicable per-child credit amount from the Age 6 to 16
+                              00
+    Family Affordability Tax Credit Table in the instructions for this form     9
+
+                              00
+10. Multiply line 8 by line 9                              10
+
+                          Section D: Total Colorado Child Tax Credit
+11. Sum lines 4 (if you did not skip section B), 7, and 10.
+    Full-year residents, enter this amount on line 1 of form                              00
+    DR 0104CR. Part-year residents, continue to line 12                        11
+12. Part-year residents only:
+    Enter the percentage from line 34 of form DR 0104PN. If the                              %
+    percentage is more than 100%, enter 100%                              12
+13. Part-year residents only: Multiply line 11 by the percentage on                            00
+    line 12. Enter this amount on line 1 of form DR 0104CR                     13
+

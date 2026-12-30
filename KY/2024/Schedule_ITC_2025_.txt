@@ -1,0 +1,540 @@
+Source: https://taxsim.nber.org/historical_state_tax_forms/KY/2024/Schedule%20ITC%20%282025%29.pdf
+SHA-256 of the PDF: 9c7d94feb0fee018808fb76685f98941bfcfa3fc77114307c15d325771a97130
+
+SCHEDULE
+            ITC
+            Commonwealth of Kentucky
+                              KENTUCKY INDIVIDUAL
+                              TAX CREDIT SCHEDULE                           2024
+            Department of Revenue                                     Enclose with Form 740, 740-NP, or 741
+ Enter name(s) as shown on tax return.                              Your Social Security Number
+
+
+
+
+ SECTION A—BUSINESS INCENTIVES AND OTHER TAX CREDITS
+ A       B                              C                              D       E                              F
+ 		 Preapproval                              Credit                              Required		
+ 		  Required                              Name                              Attachment Spouse                              Yourself
+
+ 1 No Nonrefundable Limited Liability Entity                              Kentucky Limited			
+ 				                              Liability Entity Tax Credit			
+ 				                              Worksheet C/Schedule K-1		    00                              00
+
+           2		          Yes            Kentucky Small Business                              Schedule K-1		                              00                 00
+
+           3		          Yes            Kentucky Selling Farmers                              Schedule K-1		                              00                 00
+
+           4		          Yes            Skills Training Investment                             Schedule K-1		                              00                 00
+
+           5            Yes            Certified Rehabilitation                              Certification Copies                              00                 00
+
+ 6 No Tax Paid to Another State                              Copy(ies) of Other State(s)
+ 					                              return or Worksheet A		                             00                 00
+
+           7             No            Unemployment                              Schedule UTC                              00                 00
+
+           8            Yes            Recycling/Composting Equipment                         Schedule RC                              00                 00
+
+           9            Yes            Kentucky Investment Fund                              KEDFA notification                              00                 00
+
+    10                   No            Qualified Research Facility                            Schedule QR                              00                 00
+
+    11		                 No            GED Incentive                              Form DAEL-31		                              00                 00
+
+    12                  Yes            Voluntary Environmental Remediation                    Schedule VERB                              00                 00
+
+    13                  Yes            Biodiesel                              Schedule BIO                              00                 00
+
+    14		                Yes            Clean Coal Incentive                              Schedule CCI		                              00                 00
+
+    15		                Yes            Ethanol                              Schedule ETH		                              00                 00
+
+    16		                Yes            Cellulosic Ethanol                              Schedule CELL		                              00                 00
+
+    17                   No            Railroad Maintenance & Improvement                     Schedule RR-I                              00                 00
+
+    18                  Yes            Endow Kentucky                              Schedule ENDOW                              00                 00
+
+    19                  Yes            New Markets Development Program                        Form 8874(K)-A                              00                 00
+
+    20                   No            Distilled Spirits                              Schedule DS                              00                 00
+
+    21                  Yes            Angel Investor                              Certification Letter                              00                 00
+
+    22                              RESERVED                              00                 00
+ 23		 No Inventory                              Schedule INV and/or
+ 					                              Worksheet INV		                              00                 00
+
+    24                  Yes            Renewable Chemical Production                          Schedule CHEM                              00                 00
+
+     25                 Total of Other Tax Credits (add lines 1 through 24). Enter here and on Form 740,
+                        page 1, line 15, Columns A and B, or enter combined totals of Columns E and F
+                        on Form 740-NP, page 1, line 15, or Form 741, line 18...................................................                  00                 00
+
+
+
+
+                              240349 42A740ITC (10-24)                              Page 1 of 8
+    SCHEDULE ITC
+       (2024)                              Page 2 of 8
+
+
+SECTION B—PERSONAL TAX CREDITS
+                              Taxpayer                              Spouse
+                              Complete only if filing joint or married,
+                              filing separately on a combined return
+
+Enter your date of birth (MM/DD/YYYY)                              Enter your date of birth (MM/DD/YYYY)
+ 1 If you were 65 on or before 12/31/2024, enter 40..........                    1                        5 If you were 65 on or before 12/31/2024, enter 40.......                        5
+ 2 If you were legally blind on 12/31/2024, enter 40...........                  2                        6 If you were legally blind on 12/31/2024, enter 40........                      6
+ 3 If you were a member of the Kentucky National                              7 If you were a member of the Kentucky National
+     Guard on 12/31/2024, enter 20......................................         3                            Guard on 12/31/2024, enter 20...................................             7
+ 4 Allowable Taxpayer Credit—Add lines 1 through 3........                       4                        8 Allowable Spouse Credit—Add lines 5 through 7........                          8
+Assignment of Personal Tax Credits
+ 9 For filing status Single or Married, filing separate returns, enter the amount from line 4 here and in Column B
+   of Form 740, line 17 or Form 740-NP, line 17 (Not to exceed 100)...........................................................................................              9
+10 For filing status Married, filing separately on this combined return, enter the amount from line 4
+   here and in column B of Form 740, line 17 (Not to exceed 100)...............................................................................................           10
+11 For filing status Married, filing separately on this combined return, enter the amount from line 8
+   here and in column A of Form 740, line 17. (Not to exceed 100)..............................................................................................           11
+12 For filing status Married, filing jointly, add line 4 and line 8 and enter here and in Column B of Form 740,
+   line 17 or Form 740-NP, line 17. (Not to exceed 200)...............................................................................................................    12
+
+SECTION C—FAMILY SIZE TAX CREDIT
+
+Enter dependents qualifying for family size credit.  See instructions to determine family size and your qualifying dependents.  Your family size
+will be used to determine your family size tax credit percentage.   
+                              Dependent’s                              Check if qualifying
+                              Dependent’s                              relationship                              child for family
+    First and Last Name                              Social Security number                              to you                              size tax credit
+
+
+
+
+Use this Family Size Tax Credit Table to determine the percentage of family size credit.  You will need to know your family size and your
+modified gross income (a worksheet is located within the instructions).  You will enter the percentage for the family size tax credit on Form
+740 or 740-NP, line 21.
+    Family Size                          One                              Two                              Three                             Four or More                          Credit
+                              Percentage
+       If MGI . . .         is over           is not over            is over          is not over            is over          is not over              is over           is not over               is
+                           $   ---          $ 15,060               $   ---            $20,440               $   ---           $25,820               $   ---              $31,200                    100
+
+
+
+
+     Tax Year 2024
+                             15,060             15,662               20,440             21,258               25,820             26,853                 31,200             32,448                     90
+                             15,662             16,265               21,258             22,075               26,853             27,886                 32,448             33,696                     80
+                             16,265             16,867               22,075             22,893               27,886             28,918                 33,696             34,944                     70
+                             16,867             17,470               22,893             23,710               28,918             29,951                 34,944             36,192                     60
+                             17,470             18,072               23,710             24,528               29,951             30,984                 36,192             37,440                     50
+                             18,072             18,674               24,528             25,346               30,984             32,017                 37,440             38,688                     40
+                             18,674             19,126               25,346             25,959               32,017             32,791                 38,688             39,624                     30
+                             19,126             19,578               25,959             26,572               32,791             33,566                 39,624             40,560                     20
+                             19,578             20,030               26,572             27,185               33,566             34,341                 40,560             41,496                     10
+                             20,030                ---               27,185                ---               34,341                ---                 41,496                   ---                    0
+
+Multiply tax from Form 740 or 740-NP, line 19, by the applicable family size tax credit percentage and enter on Form 740 or 740-NP line 21.  
+This is your Family Size Tax Credit.  
+
+                     240350 42A740ITC (10-24)
+  Form 740 (2024)                              Instructions for Schedule ITC                              Page 3 of 8
+   Schedule ITC
+                              Form 740
+
+You must file Schedule ITC if you have:                              6. Subtract line 5 from line 4. If line 5
+                              is larger than line 4, enter zero.
+     •    nonrefundable business incentive credits                              This is your tax savings if income
+     •    Personal tax credits (65 or over, blind or in Kentucky                    is ignored.............................................. _______________
+          National Guard)                              7. Enter nonrefundable limited liability
+     •    qualifying dependent children and are claiming the                        entity tax credit (from Kentucky
+          Family Size tax credit.                              Schedule K-1 or Form 725) ............... _______________
+                              8. Enter the lesser of line 6 or line 7.
+   SECTION A—BUSINESS INCENTIVE AND OTHER TAX                              This is your credit. Enter here and
+                    CREDITS                              on Schedule ITC, Section A, line 1....... _______________
+Line 1, Nonrefundable Limited Liability Entity Tax Credit
+(KRS 141.0401(2))                              Line 2, Kentucky Small Business Tax Credit—For taxable
+                              years beginning after December 31, 2010, a small business may
+An individual that is a partner, member, or shareholder of a                 be eligible for a nonrefundable credit of up to one hundred percent
+limited liability pass–through entity is allowed a limited liability         (100%) of the Kentucky income tax imposed under KRS 141.020
+entity tax (LLET) credit against the income tax imposed by KRS               or 141.040, and the limited liability entity tax imposed under KRS
+141.020 equal to the individual’s proportionate share of LLET                141.0401.
+computed on the   gross receipts or gross profits of the limited
+liability pass–through entity as provided by KRS 141.0401(2),                The small business development credit program authorized by
+after the LLET is reduced by the minimum tax of $175 and by                  KRS 154.60-020 and KRS 141.384 was amended to allow the
+other tax credits which the limited liability pass–through entity            credit to apply to taxable years beginning after December 31, 2010.
+may be allowed. The credit allows an individual that is a partner,           The definition of base year for purposes of the credit computation
+member, or shareholder of a limited liability pass-through entity            was changed to the first full year of operation that begins on or
+against income tax shall be applied only to income tax assessed              after January 1, 2009 and before January 1, 2010.
+on the individual’s proportionate share of distributive income
+from the limited liability pass–through entity as provided by KRS            Small businesses are eligible to apply for credits and receive final
+141.0401(3)(b). Any remaining LLET credit shall be disallowed and            approval for these credits one (1) year after the small business:
+shall not be carried forward to the next year.
+                              •       Creates and fills one (1) or more eligible positions over the
+Nonrefundable Kentucky limited liability entity tax credit (KRS                      base employment, and that position or positions are created
+141.0401(2))—The credit amount is shown on Kentucky Schedule(s)                      and filled for twelve (12) months; and
+K–1 from pass-through entities (PTEs) or Form(s) 725 for single
+                              •       Invests five thousand dollars ($5,000) or more in qualifying
+member limited liability companies. Copies of Kentucky
+                              equipment or technology.
+Schedule(s) K-1 or Form(s) 725 must be enclosed with your
+return.
+                              The small business shall submit all information necessary to the
+  Kentucky Limited Liability Entity Tax Credit Worksheet                     Kentucky Economic Development Finance Authority to determine
+                              credit eligibility for each year and the amount of credit for which
+                             Worksheet C                              the small business is approved.
+Complete a separate worksheet for each LLE. Retain for your
+records.                              A small business  that is a pass-through entity not subject to the
+                              tax imposed by KRS 141.040 and that has tax credits approved
+Name_ ____________________________________________                           under Subchapter 60 of KRS Chapter 154 shall apply the credits
+                              against the limited liability entity tax imposed by KRS 141.0401,
+Address____________________________________________                          and shall also distribute the amount of the approved tax credits
+                              to each partner, member, or shareholder based on the partner’s,
+FEIN______________________________________________                           member’s, or shareholder’s distributive share of income as
+                              determined for the year during which the tax credits are approved.
+Percentage of Ownership ....................... _____________ %
+                              The maximum amount of credits that may be committed in each
+ 1. Enter Kentucky taxable income from                              fiscal year by the Kentucky Economic Development Finance
+    Form 740, line 11 or 740-NP, line 13..... _______________                Authority shall be capped at three million dollars ($3,000,000).
+ 2. Enter LLE income as shown                              The maximum amount of credit for each small business for each
+    on Kentucky Schedule K-1                              year shall not exceed twenty-five thousand dollars ($25,000). The
+    or Form 725 ........................................ _______________     credit shall be claimed on the tax return for the year during which
+ 3. Subtract line 2 from line 1 and                              the credit was approved.  
+    enter total here...................................... _______________   Unused credits may be carried forward for up to five (5) years.
+ 4. Enter Kentucky tax on income
+    amount on line 1................................... _______________
+ 5. Enter Kentucky tax on income
+    amount on line 3................................... _______________
+                              Page 4 of 8
+
+
+
+Line 3, Kentucky Selling Farmers Tax Credit—For taxable years          properties, not to exceed $60,000 per project, and 20 percent for
+beginning January 1, 2020, a selling farmer may be eligible for a      commercial and income-producing properties. To qualify, an owner
+nonrefundable credit of up to one hundred percent (100%) of the        must spend at least $20,000 on rehabilitation.
+Kentucky income tax imposed under KRS 141.020 or 141.040,
+and the limited liability entity tax imposed under KRS 141.0401.       Individuals or businesses can apply the credit against their state
+                              income tax liability, carry the credit forward up to seven years
+The small business development credit program authorized by            or transfer it to a banking institution to leverage financing. For
+KRS 154.60-020 and KRS 141.384 was amended to allow the                applications submitted on or after April 30, 2010, the credit
+credit to apply to taxable years beginning after December 31, 2010.    shall be refundable if the taxpayer makes an election under KRS
+The definition of base year for purposes of the credit computation     171.397(2)(b). For more information regarding this credit, visit the
+was changed to the first full year of operation that begins on or      Kentucky Heritage Council’s website at www.heritage.ky.gov,
+after January 1, 2009 and before January 1, 2010.                      or call (502) 564–7005.
+
+Small businesses are eligible to apply for credits and receive final   Line 6, Credit for Tax Paid to Another State—Kentucky
+approval for these credits one (1) year after the small business:      residents are required to report all income received including
+                              income from sources outside Kentucky. Within certain limitations,
+•   Creates and fills one (1) or more eligible positions over the      a credit for income tax paid to another state may be claimed. The
+    base employment, and that position or positions are created        credit is limited to the amount of Kentucky tax savings had the
+    and filled for twelve (12) months; and                             income reported to the other state been omitted, or the amount
+                              of tax paid to the other state, whichever is less. As per KRS
+•   Invests five thousand dollars ($5,000) or more in qualifying       141.070(3) “state” means a state of the United States, the District
+    equipment or technology.                              of Columbia, the commonwealth of Puerto Rico, or any territory
+                              or possession of the United States.
+The small business shall submit all information necessary to the
+Kentucky Economic Development Finance Authority to determine           Any resident entity owner of an electing entity, as those terms are
+credit eligibility for each year and the amount of credit for which    defined in KRS 141.209, doing business in another state in which
+the small business is approved.                              the tax is assessed and paid at the entity level shall be allowed a
+                              credit. The credit shall be based on the entity owner’s distributive
+A  selling farmer that is a pass-through entity not subject to the     share of the electing entity’s items of income, loss, deduction,
+tax imposed by KRS 141.040 and that has tax credits approved           and credit.
+under Subchapter 60 of KRS Chapter 154 shall apply the credits
+against the limited liability entity tax imposed by KRS 141.0401,      You may not claim credit for tax withheld by another state.
+and shall also distribute the amount of the approved tax credits       You must file a return with the other state and pay tax on income
+to each partner, member, or shareholder based on the partner’s,        also taxed by Kentucky in order to claim the credit. A copy of the
+member’s, or shareholder’s distributive share of income as             other state’s return including a schedule of income sources must
+determined for the year during which the tax credits are approved.     be enclosed to verify this credit. If you owe tax in more than one
+                              state, the credit for each state must be computed separately.
+The maximum amount of selling farmers credit for each year shall
+not exceed twenty-five thousand dollars ($25,000) and cannot           Reciprocal States—Kentucky has reciprocal agreements with
+exceed $100,000 over the lifetime of the selling farmers credit.       specific states. These agreements provide for taxpayers to be
+The credit shall be claimed on the tax return for the year during      taxed by their state of residence, and not the state where income
+which the credit was approved.                              is earned. Persons who live in Kentucky for more than 183 days
+                              during the tax year are considered residents and reciprocity does
+Unused credits may be carried forward for up to five (5) years.        not apply. The states and types of exemptions are as follows:
+
+Line 4, Skills Training Investment Tax Credit—Enter the amount            Illinois, West Virginia—wages and salaries
+of credit certified by the Bluegrass State Skills Corporation. A
+copy of the Kentucky Schedule K-1 for the year the credit was             Indiana—wages, salaries and commissions
+approved must be enclosed with the return in the first year the
+credit is claimed. The excess credit over the income tax liability        Michigan, Wisconsin—income from personal services
+in the year approved may be carried forward for three successive            (including salaries and wages)
+taxable years. For information regarding the application and
+approval process for this credit, contact the Cabinet for Economic        Ohio —wages and salaries. Note: Wages which an S
+Development, Bluegrass State Skills Corporation at (502) 564-               corporation pays to a shareholder– employee if the
+2021.                              shareholder–employee is a “twenty (20) percent or greater”
+                              direct or indirect equity investor in the S corporation shall
+Line 5, Nonrefundable Certified Rehabilitation Credit—This                  not be exempt under the reciprocity agreement.
+credit is available to owner–occupied residential and commercial
+preservation projects for structures that are listed in the National      Virginia—commuting daily, salaries and wages
+Register of Historic Places, or in a National Register historic
+district, up to $3 million annually. The credit is 30 percent of       Kentucky does not allow a credit for tax paid to a reciprocal state
+certified rehabilitation expenses for owner–occupied residential       on the above income. If tax was withheld by a reciprocal state, you
+                              must file directly with the other state for a refund of those taxes.
+                              Page 5 of 8
+
+
+
+         Credit for Taxes Paid to Other State Worksheet                         Line 9, Kentucky Investment Fund Tax Credit—Limits on
+                              Kentucky Investment Fund Act (KIFA) Credits—An investor
+                              Worksheet A                              whose cash contribution to an investment fund has been certified
+Kentucky residents/part-year residents only. Complete a                         by the Kentucky Economic Development Finance Authority
+separate worksheet for each state.                              (KEDFA) is entitled to a nonrefundable credit against Kentucky
+                              income tax equal to 40 percent of the cash contribution. For
+              TIP—Credit for taxes paid to another state                        investments before July 1, 2002, the amount of credit that may
+             may be reduced or eliminated if gambling                          be claimed in any given year is limited to 25 percent of the total
+              losses are claimed on Schedule A.                              amount certified by the Kentucky Economic Development Finance
+                              Authority (KEDFA). For investments after June 30, 2002, the credit
+Name of other state. ....................................                       is claimed on the tax return filed for the tax year following the year
+                              in which the credit is granted and is limited in any tax year to 50
+ 1. List Kentucky taxable income from                              percent of the initial aggregate credit apportioned to the investor.
+    Form 740, line 11 or 740-NP, line 13..... _______________                   Enclose a copy of the certification by KEDFA in the first year
+ 2. List any gambling losses from                              claimed. Any excess credit may be carried forward. No credit may
+    Schedule A. .......................................... _______________      extend beyond 15 years of the initial certification.
+ 3. Add lines 1 and 2 and enter
+    total here............................................... _______________   Line 10, Qualif ied Research Facilit y Ta x Credit — A
+ 4. List income reported to other                              nonrefundable credit is allowed against individual and corporation
+    state included on Kentucky return........ _______________                   income taxes equal to 5 percent of the cost of constructing and
+ 5. Subtract line 4 from line 3 and                              equipping new facilities or expanding or remodeling existing
+    enter total here...................................... _______________      facilities in Kentucky for qualified research. “Qualified research” is
+ 6. Adjusted gambling losses. Compute                              defined to mean qualified research as defined in Section 41 of the
+    gambling losses allowed on Kentucky                              IRC. Any unused credit may be carried forward 10 years. Complete
+    return if income from other state                              and enclose Schedule QR, Qualified Research Facility Tax Credit.
+    is ignored.............................................. _______________
+ 7. Subtract line 6 from line 5 and
+                              Line 11, Employer GED Incentive Tax Credit—KRS Chapter
+    enter total here...................................... _______________
+                              164.0062 provides a nonrefundable income tax credit for
+ 8. Enter Kentucky tax on income
+                              employers who assist employees in completing a learning
+    amount on line 7................................... _______________
+                              contract in which the employee agrees to obtain his or her high
+ 9. Enter Kentucky tax on income
+                              school equivalency diploma. The employer shall complete the
+    amount on line 1................................... _______________
+                              lower portion of the GED-Incentive Program Final Report (Form
+10. Subtract line 8 from line 9. This is
+                              DAEL-31) and enclose a copy to the return to claim this credit.
+    the tax savings on return if other
+                              Shareholders and partners should enclose a copy of Schedule
+    state’s income is ignored...................... _______________
+                              K-1 showing the amount of credit distributed. For information
+11. Enter tax paid to other state on
+                              regarding the program, contact the Education Cabinet, Kentucky
+    income claimed on Kentucky return..... _______________
+                              Adult Education, Council on Postsecondary Education.
+12. Enter the lesser of line 10 or line 11.
+    This is your credit for tax paid to
+    other state. Carry this total to                              Line 12, Voluntary Environmental Remediation Credit—This
+    Schedule ITC, Section A, line 6............ _______________                 line should be completed only if the taxpayers have an agreed
+                              order with the Environmental and Public Protection Cabinet
+Line 7, Employer’s Unemployment Tax Credit—If you hired                         under the provisions of KRS 224.1-400 or 405 and have been
+unemployed Kentucky residents to work for you during the last six               approved for the credit by the Department of Revenue. Maximum
+months of 2023 or during 2024, you may be eligible to claim the                 credit allowed to be claimed per taxable year is 25 percent of
+unemployment tax credit. In order to claim a credit, each person                approved credit. For more information regarding credit for voluntary
+hired must meet specific criteria. For each qualified person, you               environmental remediation property, contact the Environmental
+may claim a tax credit of $100. The period of unemployment must                 and Public Protection Cabinet at (502) 564-3350. To claim this
+be certified by the Office of Employment and Training, Education                credit, Schedule VERB must be enclosed.
+Cabinet, 275 East Main Street, 2-WA, Frankfort, KY 40621-0001,
+and you must maintain a copy of the certification in your files.  A
+copy of Schedule UTC must be enclosed with your return.                         Line 13, Biodiesel and Renewable Diesel Credit—Producers
+                              and blenders of biodiesel and producers of renewable diesel are
+Line 8, Recycling and/or Composting Tax Credit—Individuals                      entitled to a tax credit against the taxes imposed by KRS 141.020,
+who purchase recycling or composting equipment to be used                       KRS 141.040 and KRS 141.0401. The taxpayer must file a claim
+exclusively in Kentucky for recycling or composting postconsumer                for biodiesel and renewable diesel credit with the Department
+waste materials, are entitled to a credit against the tax equal to              of Revenue by January 15 each year for biodiesel produced
+50 percent of the installed cost of the equipment pursuant to KRS               or blended and the renewable diesel produced in the previous
+141.390. Application for this credit must be made on Schedule                   calendar year. The department shall issue a credit certification to
+RC, which may be obtained from the Department of Revenue. A                     the taxpayer by April 15. The credit certification must be enclosed
+copy of Schedule RC and/or Schedule K-1 reflecting the amount of                with the tax return claiming this credit.
+credit approved by the Department of Revenue must be enclosed
+with the return.
+                              Page 6 of 8
+
+
+
+Line 14, Clean Coal Incentive Tax Credit—A nonrefundable,               141.385 is a nonrefundable credit that can be applied against the
+nontransferable credit against taxes imposed by KRS 136.120,            taxes imposed by KRS 141.020, KRS 141.040 and KRS 141.0401.
+KRS 141.020, KRS 141.040 or KRS 141.0401 shall be allowed for           The tax credit shall be used in the tax year of the qualified
+a clean coal facility. As provided by KRS 141.428, a clean coal         expenditures which generated the tax credit and cannot be carried
+facility means an electric generation facility beginning commercial     forward to a return for any other period.
+operation on or after January 1, 2005, at a cost greater than $150
+million that is located in the Commonwealth of Kentucky and is          An eligible taxpayer means the owner of a Class II or Class III
+certified by the Environmental and Public Protection Cabinet            railroad located in Kentucky, the transporter of property using the
+as reducing emissions of pollutants released during generation          rail facilities of a Class II or III railroad in Kentucky, or any person
+of electricity through the use of clean coal equipment and              that furnishes railroad-related property or services to a Class II
+technologies. The amount of the credit shall be two dollars ($2)        or Class III railroad located in Kentucky. A copy of Schedule RR-I
+per ton of eligible coal purchased that is used to generate electric    must be enclosed with your return.
+power at a certified clean coal facility.
+                              Line 18, Endow Kentucky Credit—Effective for taxable years
+Line 15, Ethanol  Tax Credit—An ethanol producer shall be               beginning on or after January 1, 2011, the Endow Kentucky
+eligible for a nonrefundable tax credit against the taxes imposed       Tax Credit was created to encourage donations to community
+by KRS 141.020 or 141.040 and 141.0401 in an amount certified by        foundations across the Commonwealth. KRS 141.438 was created
+the department. The credit rate shall be one dollar ($1) per ethanol    to allow a nonrefundable income tax and limited liability entity
+gallon produced, unless the total amount of approved credit for all     tax credit of 20 percent of the value of the endowment gift, not
+ethanol producers exceeds the annual ethanol tax credit cap. If the     to exceed $10,000. You may need to reduce your Schedule A
+total amount of approved credit for all ethanol producers exceeds       contribution by the amount of the ENDOW credit. See instructions
+the annual ethanol tax credit cap, the department shall determine       for Schedule A.
+the amount of credit each ethanol producer receives by multiplying
+the annual ethanol tax credit cap by a fraction, the numerator of       A taxpayer shall enclose a copy of the approved Schedule ENDOW
+which is the amount of approved credit for the ethanol producer         to the tax return each year to claim the tax credit against the taxes
+and the denominator of which is the total approved credit for all       imposed by KRS 141.020 or 141.040 and 141.0401.
+ethanol producers.  The credit allowed shall be applied both to
+the income tax imposed under KRS 141.020 or 141.040 and to the
+                              A partner, member or shareholder of a pass–through entity shall
+limited liability entity tax imposed under KRS 141.0401, with the
+                              enclose a copy of Schedule K–1, Form PTE to the partner’s,
+ordering of credits as provided in KRS 141.0205.  Any remaining
+                              member’s or shareholder’s tax return each year to claim the tax
+ethanol credit shall be disallowed and shall not be carried forward
+                              credit.
+to the next year. “Ethanol producer” is defined as an entity that
+uses corn, soybeans, or wheat to manufacture ethanol at a location
+in this Commonwealth.                              Unused credit may be carried forward for use in a subsequent
+                              taxable year, for a period not to exceed five years.
+Line 16, Cellulosic Ethanol Tax Credit—A cellulosic ethanol
+producer shall be eligible for a nonrefundable tax credit against       Line 19, New Markets Development Program Tax Credit— A
+the taxes imposed by KRS 141.020 or 141.040 and 141.0401 in             taxpayer that makes a qualified equity investment in a qualified
+an amount certified by the department.  The credit rate shall be        community development entity may be eligible for a credit that may
+one dollar ($1) per cellulosic ethanol gallon produced, unless          be taken against the corporation income tax, individual income
+the total amount of approved credit for all cellulosic ethanol          tax, insurance premiums taxes and limited liability entity tax.
+producers exceeds the annual cellulosic ethanol tax credit cap.         The qualified community development entity must first submit an
+If the total amount of approved credit for all cellulosic ethanol       application to the Department of Revenue for approval. The person
+producers exceeds the annual cellulosic ethanol tax credit cap, the     or entity actually making the loan or making the equity investment
+department shall determine the amount of credit each cellulosic         will be able to claim a credit, subject to a $10 million credit cap
+ethanol producer receives by multiplying the annual cellulosic          each fiscal year, by completing Form 8874(K)-A.
+ethanol tax credit cap by a fraction, the numerator of which is
+the amount of approved credit for the cellulosic ethanol producer       Line 20, Distilled Spirits Credit— Nonrefundable and
+and the denominator of which is the total approved credit for all       nontransferable distilled spirits ad valorem tax credit may be
+cellulosic ethanol producers. The credit allowed shall be applied       claimed by income taxpayers who pay Kentucky property tax
+both to the income tax imposed under KRS 141.020 or 141.040             on distilled spirits. If the taxpayer is a pass-through entity, such
+and to the limited liability entity tax imposed under KRS 141.0401,     as a partnership or limited liability company classified as a
+with the ordering of credits as provided in KRS 141.0205.  Any          partnership for Kentucky income tax purposes, the taxpayer may
+remaining cellulosic ethanol credit shall be disallowed and shall not   apply the credit against the LLET and pass the credit through to
+be carried forward to the next year. “Cellulosic ethanol producer”      its members, partners, or shareholders in the same proportion
+is defined as an entity that uses cellulosic biomass materials to       as the distributive share of income or loss is passed through.
+manufacture cellulosic ethanol at a location in this Commonwealth.      For taxable years beginning on or after January 1, 2019, the
+                              distilled spirits credit is equal to one-hundred percent (100%)
+Line 17, Railroad Maintenance and Improvement Credit—The                of the tax assessed under KRS 132.160 and paid under KRS
+railroad maintenance and improvement credit provided by KRS             132.180 on a timely basis. For more information, see KRS 141.389.
+                              Page 7 of 8
+
+
+
+Line 21, Angel Investor Credit—Effective for taxable years                      Line 24, Renewable Chemical Production Tax Credit—For
+beginning on or after January 1, 2015, a nonrefundable personal                 taxable years beginning on or after January 1, 2021, and ending on
+income tax credit is available under the Kentucky angel investment              or before December 31, 2024, a nonrefundable and nontransferable
+credit program to individuals who invest a minimum of $10,000 in                credit allowed against the taxes imposed by KRS 141.020 or KRS
+certain Kentucky small businesses with high-growth potential that               141.040 and KRS 141.0401 is available for taxpayers that produce
+are engaged in knowledge-based activities, such as bioscience,                  renewable chemicals. Preliminary approval is obtained through
+environmental and energy technology, health and human                           the Department of Agriculture. Schedule CHEM is due to the
+development, information technology and communications, and                     Department of Revenue by March 1 each year. The Department
+materials science and advanced manufacturing, that will further                 of Revenue will issue the credit certificate (Schedule CHEM) by
+the establishment or expansion of small businesses, create                      April 15 each year. The annual biodiesel, renewable diesel, and
+additional jobs, and foster the development of new products and                 renewable chemical production tax credit cap is $10,000,000
+technologies.                              annually. There is a carryforward of three (3) years for any
+                              unused credit. The credit certificate must be attached to the tax
+The maximum amount of credit that may be claimed by a taxpayer                  return claiming the credit per KRS 141.4231 and KRS 246.700(8).
+in any taxable year shall not exceed fifty percent (50%) of the total
+amount of credit awarded or transferred to the taxpayer.                              SECTION B—PERSONAL TAX CREDITS
+
+Any amount of credit that a taxpayer is unable to utilize during                Complete this section only if you are 65 or over, blind or in the
+a taxable year may be carried forward for use in a succeeding                   Kentucky National Guard.
+taxable year for a period not to exceed fifteen (15) years. Any
+amount of credit not used within fifteen (15) years shall be lost. No
+amount of credit may be carried back by any taxpayer. For more
+information, see KRS 141.396.
+
+Line 22, RESERVED
+
+Line 23, Inventory Tax Credit—For taxable years beginning on
+or after January 1, 2018, a nonrefundable and nontransferable
+income tax credit is allowed against the taxes imposed by KRS
+141.020 or 141.040 and 141.0401 for ad valorem (property) taxes
+timely paid on inventory. This credit is phased in as follows: 25%
+in 2018; 50% in 2019; 75% in 2020; 100% in 2021 and thereafter.
+KRS 141.408
+
+Complete a separate Kentucky Inventory Tax Credit Worksheet
+(Worksheet INV) for each entity that is passing through the
+inventory tax credit via a Schedule K-1. A Worksheet INV is not
+required when a Schedule INV is attached.  NOTE: A Schedule INV
+and Worksheet INV should not be submitted for the same entity.
+
+
+           Kentucky Inventory Tax Credit Worksheet
+
+                             Worksheet INV
+Complete a separate worksheet for each entity. Retain for your
+records.
+
+Name of Entity_ _____________________________________
+
+FEIN______________________________________________
+
+Percentage of Ownership  .......................... _____________ %
+
+Distributive Share of Allowable Inventory
+  Tax Credit................................................. _______________
+                              Page 8 of 8
+                              SECTION C—FAMILY SIZE TAX CREDIT
+Complete this section if you are: (1) single and have a family size greater than one; (2) married, filing separately on a combined return or
+married, filing a joint return and have a family size greater than two; or (3) married filing separate returns and have a family size greater
+than two.
+You must enter each dependents’ name, Social Security number and relationship that qualify to be included in your family size.  
+Family Size—Consists of yourself, your spouse if married and living in the same household and qualifying children.
+     Family Size 1 is an individual either single, or married living apart from his or her spouse for the entire year. You may qualify for the
+     Family Size Tax Credit even if you are claimed as a dependent on your parent’s tax return.
+     Family Size 2 is an individual with one qualifying child or a married couple.
+     Family Size 3 is an individual with two qualifying children or a married couple with one qualifying child.
+     Family Size 4 is an individual with three or more qualifying children or a married couple with two or more qualifying children.
+Qualifying Dependent Child—Means a qualifying child as defined in Internal Revenue Code Section 152(c), and includes a child who lives
+in the household but cannot be claimed as a dependent if the provisions of Internal Revenue Code Section 152(e)(2) and 152(e)(4) apply.
+In general, to be a taxpayer’s qualifying child, a person must satisfy four tests:
+     Relationship—Must be the taxpayer’s child or stepchild (whether by blood or adoption), foster child, sibling or stepsibling, or a
+     descendant of one of these.
+     Residence—Has the same principal residence as the taxpayer for more than half the tax year. A qualifying child is determined without
+     regard to the exception for children of divorced or separated parents.
+     Age—Must be under the age of 19 at the end of the tax year, or under the age of 24 if a full-time student for at least five months of the
+     year, or be permanently and totally disabled at any time during the year.
+     Support—Did not provide more than one-half of his/her own support for the year.
+
+                              DETERMINE MODIFIED GROSS INCOME
+
+Use worksheet to compute Modified Gross Income. Modified Gross Income along with your family size will be used to determine your credit
+percentage on the Family Size Tax Table.
+
+
+                              WORKSHEET FOR COMPUTATION OF MODIFIED GROSS INCOME FOR
+                              FAMILY SIZE TAX CREDIT
+(a) Enter your federal adjusted gross income from Form 740, page 1, line 5 (Form 740-NP, page 1, line 8).
+    If zero or less, enter zero ......................................................................................................................................... (a) _______________
+(b) If married filing separate returns and living in the same household, enter your spouse’s
+    federal adjusted gross income from Form 740, page 1, line 5 (Form 740-NP, page 1, line 8).  If zero or
+    less, enter zero . ....................................................................................................................................................... (b) _______________
+(c) Enter tax-exempt interest from municipal bonds (non-Kentucky)................................................................................ (c) _______________
+(d) Enter amount of lump-sum distributions not included in federal adjusted gross income
+    (federal Form 4972)..................................................................................................................................................... (d) _______________
+(e) Enter total of lines (a), (b), (c) and (d). ........................................................................................................................ (e) _______________
+(f) Enter your Kentucky adjusted gross income from Form 740, page 1, line 9 (Form 740-NP, page 1,
+    line 9).  If zero or less, enter zero . ........................................................................................................................... (f) _______________
+(g) If married filing separate returns and living in the same household, enter your spouse’s
+    Kentucky adjusted gross income from Form 740, page 1, line 9 (Form 740-NP, page 1, line 9). If zero
+    or less, enter zero ..................................................................................................................................................... (g) _______________
+(h) Enter amount of lump-sum distributions not included in adjusted gross income (Kentucky
+    Form 4972-K). ............................................................................................................................................................. (h) _______________
+(i) Enter total of lines (f), (g) and (h)................................................................................................................................. (i) _______________
+(j) Enter the greater of line (e) or (i).  This is your Modified Gross Income.
+    Use this amount to determine if you qualify for the Family Size Tax Credit................................................................. (j) _______________
+
+
+FAMILY SIZE TAX CREDIT TABLE
+Once you have determined your family size and your Modified Gross Income, you will use the Family Size table located on the Schedule
+ITC to determine your family size credit percentage.  
+Example 1: A taxpayer is filing single, has one qualifying dependent child and their Modified Gross Income is $22,650. This taxpayer has
+a family size of two and would be entitled to a family size tax credit of 70% (.70).
+Example 2: A taxpayer and spouse are filing married, filing a joint return and they have two qualifying dependent children and their modified
+gross income is $32,000. They would have a family size of four and would be entitled to a family size tax credit of 90% (.90).
+

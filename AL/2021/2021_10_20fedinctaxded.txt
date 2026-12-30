@@ -1,0 +1,76 @@
+Source: https://taxsim.nber.org/historical_state_tax_forms/AL/2021/2021_10_20fedinctaxded.pdf
+SHA-256 of the PDF: 578d9bf5d21368ef943abd8e46f5fa1c4cc0599145986c9d6983c67b721e713a
+
+                              Standard Deduction
+    Married Filing Joint
+ ____________________________                              Married Filing Separate
+                              ____________________________                              Head of Family
+                              ____________________________                              Single
+                              ____________________________
+ AL Adjusted Gross   Standard                              AL Adjusted Gross Standard                              AL Adjusted Gross Standard                              AL Adjusted Gross   Standard
+ Income (AL Line 10) Deduction                              Income (AL Line 10) Deduction                              Income (AL Line 10) Deduction                              Income (AL Line 10) Deduction
+      $ 0 – $23,499   $7,500                              $ 0 – $10,749  $3,750                              $ 0 – $23,499   $4,700                              $ 0 – $23,499   $2,500
+  $23,500 – $23,999   $7,325                              $10,750 – $10,999   $3,662                              $23,500 – $23,999   $4,565                              $23,500 – $23,999   $2,475
+  $24,000 – $24,499   $7,150                              $11,000 – $11,249   $3,574                              $24,000 – $24,499   $4,430                              $24,000 – $24,499   $2,450
+  $24,500 – $24,999   $6,975                              $11,250 – $11,499   $3,486                              $24,500 – $24,999   $4,295                              $24,500 – $24,999   $2,425
+  $25,000 – $25,499   $6,800                              $11,500 – $11,749   $3,398                              $25,000 – $25,499   $4,160                              $25,000 – $25,499   $2,400
+  $25,500 – $25,999   $6,625                              $11,750 – $11,999   $3,310                              $25,500 – $25,999   $4,025                              $25,500 – $25,999   $2,375
+  $26,000 – $26,499   $6,450                              $12,000 – $12,249   $3,222                              $26,000 – $26,499   $3,890                              $26,000 – $26,499   $2,350
+  $26,500 – $26,999   $6,275                              $12,250 – $12,499   $3,134                              $26,500 – $26,999   $3,755                              $26,500 – $26,999   $2,325
+  $27,000 – $27,499   $6,100                              $12,500 – $12,749   $3,046                              $27,000 – $27,499   $3,620                              $27,000 – $27,499   $2,300
+  $27,500 – $27,999   $5,925                              $12,750 – $12,999   $2,958                              $27,500 – $27,999   $3,485                              $27,500 – $27,999   $2,275
+  $28,000 – $28,499   $5,750                              $13,000 – $13,249   $2,870                              $28,000 – $28,499   $3,350                              $28,000 – $28,499   $2,250
+  $28,500 – $28,999   $5,575                              $13,250 – $13,499   $2,782                              $28,500 – $28,999   $3,215                              $28,500 – $28,999   $2,225
+  $29,000 – $29,499   $5,400                              $13,500 – $13,749   $2,694                              $29,000 – $29,499   $3,080                              $29,000 – $29,499   $2,200
+  $29,500 – $29,999   $5,225                              $13,750 – $13,999   $2,606                              $29,500 – $29,999   $2,945                              $29,500 – $29,999   $2,175
+  $30,000 – $30,499   $5,050                              $14,000 – $14,249   $2,518                              $30,000 – $30,499   $2,810                              $30,000 – $30,499   $2,150
+  $30,500 – $30,999   $4,875                              $14,250 – $14,499   $2,430                              $30,500 – $30,999   $2,675                              $30,500 – $30,999   $2,125
+  $31,000 – $31,499   $4,700                              $14,500 – $14,749   $2,342                              $31,000 – $31,499   $2,540                              $31,000 – $31,499   $2,100
+  $31,500 – $31,999   $4,525                              $14,750 – $14,999   $2,254                              $31,500 – $31,999   $2,405                              $31,500 – $31,999   $2,075
+  $32,000 – $32,499   $4,350                              $15,000 – $15,249   $2,166                              $32,000 – $32,499   $2,270                              $32,000 – $32,499   $2,050
+  $32,500 – $32,999   $4,175                              $15,250 – $15,499   $2,078                              $32,500 – $32,999   $2,135                              $32,500 – $32,999   $2,025
+  $33,000 and over    $4,000                              $15,500 and over    $2,000                              $33,000 and over    $2,000                              $33,000 and over    $2,000
+
+
+
+                              Federal Income Tax Deduction Worksheet
+1    Enter the tax as shown on line 22 on Form 1040/Form 1040-SR, line 22 on Form 1040NR, or line 15 of Form 1040NR-EZ . . . .                              1
+2    Net Investment Income Tax. Enter amount from line 17, Form 8960 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .                              2
+3    Federal Tax. Add lines 1 and 2. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .      3
+4    a Earned Income Credit (EIC).
+                              4a
+       Enter the amount from line 27 of Form 1040/Form 1040-SR . . . . . . . . . . . . . . . . . . . . . . . .
+     b Additional Child Tax Credit. Enter the amount from line 28 of Form 1040/
+                              4b
+       Form 1040-SR, or line 28 of Form 1040NR . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+     c American Opportunity Credit.
+                              4c
+       Enter the amount from line 29 of Form 1040/Form 1040-SR . . . . . . . . . . . . . . . . . . . . . . . .
+     d Credits from Forms 2439. Enter the amount from Schedule 3, line 12a of Form 1040/
+                              4d
+       Form 1040-SR/Form1040NR . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+                              5
+5 Add lines 4a, b, c and d . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+6 Subtract line 5 from line 3 and enter amount on line 12 of Form 40, line 9 of Form 40A or
+                              6
+  page 2, Part IV, line 4 of Form 40NR. If amount is negative enter zero . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+
+
+
+
+                       Alabama Use Tax Worksheet                              Column A                            Column B                 Column C
+             Report 2020 purchases for use in Alabama from out-of-state sellers                              Tax Due –
+                              Total Purchase Price                           Tax Rate         (Multiply Col. A by Col. B)
+                       on which tax was not collected by the seller.
+1. All purchases EXCEPT automotive vehicles and farm machinery . . . . . . . . . . . . . . .                              .04
+2. ATVs, off-road motorcycles, riding lawnmowers, self-propelled construction
+   equipment and other automotive vehicles that are not titled or registered by
+   the county licensing official . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .                              .02
+
+3. Farm machinery or equipment and replacement parts thereof. . . . . . . . . . . . . . . . . . .                              .015
+
+4. TOTAL TAX DUE (Total of Column C). Carry this amount to Form 40 Line 19 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+
+
+                              Page 9
+

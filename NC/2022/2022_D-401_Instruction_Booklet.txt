@@ -1,0 +1,1810 @@
+Source: https://taxsim.nber.org/historical_state_tax_forms/NC/2022/2022%20D-401%20Instruction%20Booklet.pdf
+SHA-256 of the PDF: dac123d63c0af58e691ca3602d230ff9feed0379b843d968147f8eaea0f42f8d
+
+Form D-401
+         Web
+
+
+
+
+       North Carolina Individual Income Tax Instructions
+                              THIS BOOKLET CONTAINS INSTRUCTIONS FOR
+                        FORMS D-400, D-400 SCHEDULE S, D-400 SCHEDULE A, D-400 SCHEDULE PN,
+                       D-400 SCHEDULE PN-1, D-400TC, AND D-400 SCHEDULE AM FOR TAX YEAR 2022
+
+
+
+
+                              eFile
+                              3 Make filing taxes easier – choose eFile
+                              3 More convenient, more accurate, faster than filing paper
+                              3 Pay tax due by bank draft with no convenience fee
+                              3 Schedule quarterly tax payments up to a year out
+                              3 Opt for fast, safe, efficient, direct deposit of your state tax refund
+                              You may qualify to file for free!
+                              Visit the Department’s website to get started.
+
+
+
+
+                              Declaración Electrónica (EN ESPAÑOL)
+
+
+
+
+                              www.ncdor.gov
+
+
+                              IMPORTANT TELEPHONE NUMBERS
+                              2022
+Automated Refund Inquiry Line................................................................................................................................... 1-877-252-4052
+Taxpayer Assistance and Forms................................................................................................................................. 1-877-252-3052
+Tax Fraud Hotline (8:00 a.m. to 5:00 p.m., Monday through Friday)
+  Toll-Free.................................................................................................................................................................. 1-800-232-4939
+
+                      N.C. DEPARTMENT OF REVENUE, P.O. BOX 25000, RALEIGH, NC 27640-0100
+Page 2
+
+
+                    In This Booklet
+                              Want a convenient, reliable, proven method for filing
+     What’s New...............................................3          and paying your taxes? Try eFile! Over 90% of North
+     General Information.................................5               Carolinians take advantage of the benefits of eFiling!
+     Instructions for:
+       Form D-400..........................................12
+                              With eFile, you can file your state
+       Form D-400 Schedule S. ....................17                 and federal income tax returns at the
+       Form D-400 Schedule A......................20                 same time, and, if you owe tax, pay by
+       Form D-400 Schedule PN...................21                   bank draft with no convenience fee.
+       Form D-400 Schedule PN-1................21
+       Form D-400TC.....................................22           •     Visit www.ncdor.gov to access eFile for Free - over 70% of
+       Form D-400 Schedule AM. .................24                         North Carolinians qualify (IRS estimate). Certain eligibility
+                              requirements apply.
+     Consumer Use Tax. ...............................26
+                              •     If you don’t qualify to eFile for Free, visit www.ncdor.gov to
+                              access NCDOR-approved software provider lists or choose a
+         What you should send us...                              tax professional to eFile for you.
+ •    Your North Carolina Individual Income Tax Return.              •     Get free tax help through Volunteer Income Tax Assistance
+ •    Federal forms W-2 and 1099 showing the amount                        (VITA) or Tax Counseling for the Elderly (TCE) - visit www.irs.
+      of North Carolina income tax withheld as reported                    gov or call 1-800-829-1040. Certain eligibility requirements
+      on Form D-400, Line 20.                              apply.
+ •    Federal Form 1099-R if you claimed a Bailey                    •     Software prices, software features, and tax professional fees
+      retirement deduction on Form D-400 Schedule S,
+      Line 20.                              vary. Choose the one that meets your needs.
+
+ •    Federal forms DD-214, 1099-R, or similar official              •     eFile Advantages
+      document showing proof of service, if you claimed
+      a uniformed service retirement deduction on Form                       - File current, amended, and prior year returns.
+      D-400 Schedule S, Line 21.
+
+ •    Form D-400 Schedule S if you added items to                            - Make or schedule payments – up to the due date of the tax,
+      federal adjusted gross income on Form D-400,                             estimates up to 12 months out, extensions up to 6 months
+      Line 7, or you deducted items from federal adjusted                      out.
+      gross income on Form D-400, Line 9.
+
+ •    Form NC-NOL if you claimed a N.C. net operating                        - Get confirmation by email when your forms and payments
+      loss on Form D-400 Schedule S, Line 39.                              are received.
+ •    Form D-400 Schedule A if you deducted N.C.                             - Choose direct deposit for your state individual income tax
+      itemized deductions on Form D-400, Line 11.
+                              refund.
+ •    Form D-400 Schedule PN if you entered a taxable
+      percentage on Form D-400, Line 13.
+
+ •    Form D-400 Schedule PN-1 if you entered an
+      amount on Form D-400 Schedule PN, Part B, Line                       Make your tax payments electronically - it’s easy.
+      17e or Line 19h.
+
+ •    Form D-400TC and, if applicable, Form NC-478                       Visit www.ncdor.gov and select the File and Pay option.
+      and Form NC-Rehab if you claimed a tax credit on
+      Form D-400, Line 16.                              Pay by bank draft (no convenience fee), or MasterCard or
+ •    A copy of the tax return you filed in another state                Visa (convenience fee).
+      or country if you claimed a tax credit for tax paid to
+      another state or country on Form D-400TC, Part 1,
+
+
+                              Follow Us
+      Line 7a.
+
+ •    A copy of your federal tax return unless your federal
+      return reflects a North Carolina address or you filed
+      electronically.
+
+ •    Other required North Carolina forms or supporting
+      schedules. (Do not send copies of completed
+      worksheets from the instruction booklet or other
+      unnecessary attachments.)
+
+ •    A check or money order payable to the “North
+      Carolina Department of Revenue,” if you have
+      an amount due on Form D-400, Line 27. Include
+      a payment voucher, Form D-400V or D-400V
+      Amended, available from the Department’s website.                              Future Developments
+      Important: The Department will not accept a
+      check, money order, or cashier’s check unless it
+      is drawn on a U.S. (domestic) bank and the funds            For the latest information about developments affecting Form D-400 or the
+      are payable in U.S. dollars.                              instructions, such as legislation enacted after the publication of the tax forms,
+                              visit the Department’s website.
+                              Page 3
+
+
+
+                              What’s New for 2022?
+•   N.C. Tax Rate
+    North Carolina law was amended to decrease the individual income tax rate to 4.99% for tax year 2022.
+•   N.C. Child Deduction
+    North Carolina law was amended to increase the child deduction for tax year 2022. (For more information, see page 13.)
+•   North Carolina Net Operating Loss
+    North Carolina law was amended to decouple from federal net operating loss provisions in order to allow for a separate
+    N.C. net operating loss. If your business deductions for tax year 2022 are more than your gross income for tax year 2022,
+    you may have an N.C. net operating loss. (To compute your N.C. net operating loss for tax year 2022, use Form NC-NOL,
+    which is available from the Department’s website.)
+•   Taxed Pass-through Entities
+    North Carolina law was amended to include a provision that allows certain pass-through entities (“PTEs”) to elect to pay
+    North Carolina income tax at the entity level (a “Taxed PTE”). If you are a partner or a shareholder in a Taxed PTE for tax
+    year 2022, you should review the instructions for Form D-400 Schedule S to determine if a N.C. adjustment is needed to
+    account for your share of North Carolina income (loss) from the Taxed PTE. (For more information, see page 18.)
+
+•   N.C. Standard Deduction
+    North Carolina law was amended to increase the standard deduction amount for tax year 2022. (For more information, see
+    page 14.)
+
+•   Failure to Pay Penalty
+    For assessments dated on or after January 1, 2023, the failure to pay penalty is reduced to 5% of net tax due, regardless of
+    how late the tax is paid. (For more information, see page 9.)
+
+•   Certain Retirement Benefits Received by a Retired Member of the United States Uniformed Services
+    North Carolina law was amended to allow eligible members of the United States Uniformed Services to deduct military
+    retirement payments received from the United States government. (For more information, see page 18.)
+
+•   Other 2022 Legislative Changes
+    For information on other legislative changes that affect tax year 2022, see the “2022 Tax Law Changes” publication available
+    on the Department’s website.
+
+
+
+
+       The Office of the Taxpayer Advocate is Here to Help You
+What is the Office of the Taxpayer Advocate?
+The Office of the Taxpayer Advocate (“OTA”) was established by the Secretary of Revenue to help ensure the Department enforces the
+State’s tax laws in an impartial, consistent, secure, and efficient manner. The purpose of OTA is to instill confidence and integrity in the
+administration of North Carolina’s tax laws by ensuring taxpayers are afforded their rights as established in the Taxpayers’ Bill of Rights.
+When a problem arises between a taxpayer and the Department that cannot be resolved through normal administrative channels,
+OTA will work with the appropriate division within the Department to seek resolution of the problem and ensure that it is handled in a
+professional manner.
+What can the Office of the Taxpayer Advocate do for you?
+OTA can help you resolve certain tax issues with the Department. To receive OTA assistance, one or more of the following criteria must
+be met:
+•    You must have attempted to resolve your state tax issue(s) through the normal administrative channels. In other words, you must
+     have exhausted ALL administrative remedies provided by law before contacting OTA.
+•    A Departmental response has not been provided to you by the date promised or within the date required by law.
+•    You believe that instructions or information provided to you by the Department is incorrect and that the erroneous information
+     caused confusion or led to an unnecessary hardship.
+•    You have a reoccurring issue that has not been resolved through normal administrative channels.
+The Office of the Taxpayer Advocate cannot help with:
+•   Resolving issues involving a current state audit
+•   Providing the status of a refund request
+•   Stopping collection activity
+•   Waiving taxes, penalties, or interest
+•   Accepting an offer in compromise
+Taxpayers may, however, receive assistance with the above matters by calling our toll-free customer service number at 1-877-252-3052.
+How can you reach us?
+An eligible taxpayer may request OTA assistance by completing Form NC-TA, which is available on the Department’s website. You can
+also contact the office at 1-919-715-2080.
+Page 4
+
+
+
+                              Before You Begin
+Read the instructions carefully before you begin preparing your individual income tax return. Make sure that you complete
+and attach the proper tax schedules to your tax return. Incomplete or inaccurate information may result in the Department
+returning your tax return to you, thereby delaying the processing of your tax return and any refund due thereon.
+
+Important: You must enter your entire nine-digit Social Security number(s) (“SSN”) in the appropriate boxes on the
+           forms. An incorrect or missing SSN can increase your tax, reduce your refund, or delay your refund.
+
+    Be sure to enter your complete address on your return, including your apartment number, if applicable.
+    Make sure you have received all of your W-2s, 1099s, and other tax documents that you need to prepare your return.
+    Do not submit photocopies of the return. Submit original forms only. Do not use any prior year forms.
+    Use black or blue ink only. Do not use red ink or pencil.
+    Write your numbers clearly inside the boxes like this:
+    Do not use dollar signs ($), commas, decimal points, or other punctuation marks like this:
+    Do not use brackets to indicate negative numbers. Negative numbers are indicated by either:
+    - Filling in the circle next to the number like this (Web version):
+    - Entering a minus sign in the appropriate space like this (Web-fill version):
+    If you do not have an entry for a particular line, leave it blank. Do not enter dashes, zeros, draw lines, or other symbols
+    in boxes that you have no entry for that line.
+    Round off to the nearest whole dollar. Drop amounts under 50 cents and increase amounts from 50 cents to 99 cents
+    to the next whole dollar.
+    Use capital letters.
+    Print letters and numbers like this: A B C D E F G H I J K L M N O P Q R S T U V W X Y Z
+
+                              0 1 2 3 4 5 6 7 8 9
+
+    Fill in applicable circles completely.		      Example:          Yes          No
+
+    Each year the Department makes available (and approves) several different versions of N.C. tax forms and schedules.
+    Do not mix the different versions. If you submit different versions for the same tax year, the Department cannot process
+    your tax return.
+    Example: Do not submit a software generated Form D-400 with a web-fill Form D-400TC.  Instead, submit a software
+    generated Form D-400 and a software generated Form D-400TC, or a web-fill Form D-400 and a web-fill Form D-400TC.
+
+
+                              Tax Assistance
+Information about individual income tax and tax forms may be obtained from our website at www.ncdor.gov. You may also
+call the North Carolina Department of Revenue Customer Service line at 1-877-252-3052 (toll-free) for additional assistance
+in completing your tax forms or to request forms.
+
+If you are disabled, have a low income, or are a senior citizen, income tax returns can be prepared free of charge through
+the VITA (Volunteer Income Tax Assistance)/TCE (Tax Counseling for the Elderly) programs. For locations and dates of
+assistance, taxpayers in North Carolina can call the Internal Revenue Service at 1-800-829-1040 (toll-free), weekdays.
+
+
+                              Taxpayers’ Bill of Rights
+As a taxpayer, you are always entitled to fair, professional, prompt, and courteous service from the North Carolina Department
+of Revenue. Our goal is to apply the state’s tax laws consistently and fairly so that your rights are protected and to see that
+you pay only your fair share of North Carolina tax. (For more information on your rights as a North Carolina taxpayer, visit
+the Department’s website.)
+                              Page 5
+
+
+
+                              General Information
+The information contained in this booklet is to be used as a guide in the preparation of the 2022 North Carolina individual income tax return
+and is not intended to cover all provisions of the law. For further information on North Carolina tax law, refer to the administrative rules,
+bulletins, directives, or other publications issued by the Department of Revenue.
+
+The references to line numbers on federal income tax returns were correct at the time this booklet was published. If line
+numbers have changed since publication and you are unable to determine the proper line to use when completing your North
+Carolina tax return, contact the Department of Revenue at 1-877-252-3052.
+
+
+                              North Carolina Resident. If you were a resident of North Carolina during tax year 2022,
+Who Must File a                              you must file a North Carolina individual income tax return if your gross income for 2022
+                              exceeds the amount shown in the Filing Requirements Chart on page 6 for your filing
+North Carolina                              status. You were a resident of North Carolina if you were domiciled in this state at any
+                              time during 2022 or if you resided in this state during 2022 for other than a temporary or
+Individual Income                              transitory purpose. In the absence of convincing proof to the contrary, an individual who is
+Tax Return?                              present within North Carolina for more than 183 days during the taxable year is presumed
+                              to be a resident, but the absence of an individual from the state for more than 183 days
+                              raises no presumption that the individual is not a resident.
+The minimum gross income filing requirements
+under North Carolina law are different from the     A resident who moves from the state during 2022 is considered a resident of North Carolina
+filing requirements under the Internal Revenue      until the individual has both established a definite domicile elsewhere and abandoned any
+Code because North Carolina law does not
+                              domicile in North Carolina. A taxpayer may have several places of abode in a year, but at
+allow the same standard deduction amount
+as the Internal Revenue Code. Even if your          no time can an individual have more than one domicile. A mere intent or desire to make a
+federal gross income was less than the amount       change in domicile is not enough; voluntary and positive action must be taken.
+shown on the Filing Requirements Chart on
+page 6 for your filing status, you must file a      Part-Year Resident. If you were a part-year resident of North Carolina during tax year
+N.C. tax return to receive a refund if you had      2022 and you received income while a resident of North Carolina, or you received income in
+N.C. income tax withheld during the year.           2022 while a nonresident that was (1) attributable to the ownership of any interest in real or
+                              tangible personal property in North Carolina, (2) derived from a business, trade, profession,
+If you were not required to file a federal
+income tax return, but your total gross income      or occupation carried on in North Carolina, or (3) derived from gambling activities in North
+from all sources both inside and outside of         Carolina, and your total gross income for 2022 exceeds the amount shown in the Filing
+N.C. exceeds the amount for your filing status      Requirements Chart on page 6 for your filing status, you must file a 2022 North Carolina
+shown in the Filing Requirements Chart on           individual income tax return. You were a part-year resident of North Carolina if you moved
+page 6, you must complete a federal income          to North Carolina and became a resident of North Carolina during 2022, or you moved out
+tax return and attach it to your N.C. tax return    of North Carolina and became a resident of another state during 2022.
+to show how your federal adjusted gross
+income and deductions were determined.
+                              Nonresident. If you were not a resident of North Carolina at any time during tax year 2022,
+You and your spouse must file a joint N.C.          but you received income in 2022 from North Carolina sources that was (1) attributable to
+tax return if you file a joint federal income tax   the ownership of any interest in real or tangible personal property in North Carolina, (2)
+return and both you and your spouse were            derived from a business, trade, profession, or occupation carried on in North Carolina, or
+residents of N.C. or both of you had N.C.           (3) derived from gambling activities in North Carolina, and your total gross income from
+taxable income.                              all sources both inside and outside of North Carolina exceeds the amount in the Filing
+                              Requirements Chart on page 6 for your filing status, you must file a 2022 North Carolina
+If you file a joint federal income tax return
+                              individual income tax return.
+and your spouse is a nonresident of N.C. and
+had no N.C. taxable income, you may file a
+joint N.C. tax return or file a N.C. tax return     Nonresident Alien. A nonresident alien is an alien (not a U.S. Citizen) who has not passed
+as married filing separately. Once you file a       the green card test or the substantial presence test (For more information on the green
+joint N.C. tax return, you cannot choose to file    card test and the substantial presence test, see federal publication 519, U.S. Tax Guide
+a separate N.C. tax return for that year after      for Aliens.) For North Carolina tax purposes, a nonresident alien may be considered a
+the due date of the return. If you choose to file   resident, part-year resident, or nonresident. (For more information, on filing requirements
+the N.C. tax return as married filing separately,
+                              for each residency status, see above.)
+you must complete either a federal tax return
+as married filing separately reporting only
+your income and deductions or a schedule            Military Personnel. If you were serving in the United States Armed Forces during tax year
+showing the computation of your separate            2022 and your legal residence was North Carolina, you must file a 2022 North Carolina
+income and deductions and attach it to your         individual income tax return and North Carolina income tax should be withheld from your
+N.C. tax return. Note: Itemized deductions of       pay regardless of where you may be stationed. If you were a legal resident of another
+a married couple may be claimed by a spouse         state stationed in North Carolina on military orders, you are not liable for North Carolina
+only if that spouse was obligated to pay the        income tax on your military pay. However, income that is (1) attributable to the ownership
+items and actually paid the amount during the
+year. In the case of a joint obligation (such
+                              of any interest in real or tangible personal property in North Carolina, (2) derived from
+as mortgage interest and real estate taxes),        other employment, a business, or trade carried on in North Carolina, or (3) derived from
+the deduction is allowable to the spouse who        gambling activities in North Carolina is subject to North Carolina income tax.
+actually paid the item.
+Page 6
+
+                              Military Spouse. The Servicemembers Civil Relief Act prohibits North Carolina from
+                              taxing the income earned for services performed in North Carolina by a spouse of a
+                              servicemember stationed in North Carolina if: (1) the servicemember is present in North
+                              Carolina solely in compliance with military orders; (2) the spouse is in North Carolina solely
+                              to be with the servicemember; and (3) the spouse is domiciled in the same state as the
+                              servicemember.
+
+                              The Veterans Benefits and Transition Act of 2018 amended the Servicemembers Civil Relief
+                              Act to allow the spouse of a servicemember to elect to use the same state of residence as
+                              the servicemember for state tax purposes. This election can be made regardless of when
+                              or where the taxpayers were married.
+
+                              The income earned for services performed in North Carolina by the spouse of a
+                              servicemember who made the residency election under the Veterans Benefits and Transition
+                              Act of 2018 is not subject to North Carolina income tax if: (1) the servicemember is present
+                              in North Carolina serving in compliance with military orders; (2) the servicemember’s
+                              spouse is in North Carolina solely to be with the servicemember; and (3) the active duty
+                              servicemember maintains legal residence in a state other than North Carolina and the
+                              servicemember’s spouse elects that same state as their state of legal residence.
+
+                              If all three of the above conditions are met, an employer is not required to withhold North
+                              Carolina tax from wages paid to the military spouse. A spouse who does not meet all of
+                              the requirements should see the instructions for Form D-400 Schedule PN, on page 21.
+                              Note: Withholding from wages paid to a military spouse is required if all three of the above
+                              conditions are not met.
+
+
+                              Filing Requirements Chart
+
+                              A Return is Required if Federal
+                Filing Status                              Gross Income Exceeds
+
+                Single. .................................................................................................................................$ 12,750
+                Married - Filing Jointly.........................................................................................................$ 25,500
+            Married - Filing Separately
+         		 If spouse does not claim itemized deductions. ..............................................................$ 12,750
+          		 If spouse claims itemized deductions. ........................................................................... 0
+                Head of Household..............................................................................................................$ 19,125
+                Qualifying Widow(er)/Surviving Spouse..............................................................................$ 25,500
+                Nonresident Alien (regardless of filing status).....................................................................$                          0
+
+
+
+
+What Form                              All individuals (including part-year residents and nonresidents) required to file a North
+                              Carolina individual income tax return must file Form D-400, using the same tax year you
+Should I File?                              used for federal income tax purposes. If you filed your federal income tax return using a
+                              fiscal year, you must file your North Carolina tax return on a Form D-400 for the year in
+                              which the fiscal year begins. For example, a 2022 D-400 must be used for a fiscal year
+                              that begins in 2022.
+
+                              Form D-400 Schedule S, 2022 N.C. Adjustments for Individuals. Complete this form
+                              if you are required to add certain N.C. adjustments to federal adjusted gross income, or if
+                              you are entitled to deduct certain N.C. adjustments from federal adjusted gross income.
+                              (For more information, see page 17.)
+
+                              Form D-400 Schedule A, 2022 N.C. Itemized Deductions. Complete this form if you
+                              choose to itemize North Carolina deductions. (For more information, see page 20.)
+
+                              Form D-400 Schedule PN, 2022 Part-Year Resident and Nonresident Schedule. If you
+                              are a part-year resident or nonresident who received income from North Carolina sources
+                              during tax year 2022, complete this form to determine what percent of your total income is
+                              from North Carolina sources. (For more information, see page 21.)
+                              Page 7
+
+                        Form D-400 Schedule PN-1, 2022 Other Additions and Other Deductions. If you
+                        complete Form D-400 Schedule PN, you may be required to complete this form to report
+                        North Carolina additions and deductions that relate to gross income not specifically listed on
+                        Form D-400 Schedule PN. (For more information, see page 21.)
+
+                        Form D-400TC, 2022 Individual Income Tax Credits; Form NC-478, 2022 Summary
+                        of Tax Credits Limited to 50% of Tax; NC-Rehab, 2022 Historic Rehabilitation Tax
+                        Credits. Complete these forms to claim various North Carolina tax credits. (For more
+                        information, see page 22.)
+
+                        Form NC-NOL, 2022 Net Operating Loss Worksheet. Complete this form to determine if
+                        you have a N.C. net operating loss. (For tax year 2022, Form NC-NOL is available on the
+                        Department’s website.)
+
+                        Form D-400 Schedule AM, North Carolina Amended Schedule. Complete this form if
+                        you need to amend your North Carolina individual income tax return. Enter the calendar
+                        year or other tax period (beginning and end dates) to be amended at the top of Form
+                        D-400 Schedule AM. You must also fill in the circle on the top right hand corner of Form
+                        D-400. (For more information, see page 24.)
+
+                        Important: Any facsimile or substitute form must be approved by the Department of
+                        Revenue prior to its use. If you use computer-generated returns, the software company
+                        is responsible for requesting approval and receiving an assigned identification number.
+                        The Department publishes a list of software developers who have received approval
+                        on our website. Photocopies of the return are not acceptable. Returns that cannot be
+                        processed by the Department’s imaging and scanning equipment will be returned to
+                        the taxpayer with instructions to refile on an acceptable form.
+
+
+When Must I File?       If you file your return on a calendar year basis, the 2022 return is due on or before April
+                        15th, 2023. A fiscal year return is due on the 15th day of the 4th month following the end
+                        of the taxable year.
+
+                        When the due date falls on a Saturday, Sunday, or legal holiday, your return will be
+                        considered timely filed so long as you file the return on the next succeeding day which is not
+                        a Saturday, Sunday, or a legal holiday. For example, in 2023, April 15 lands on Saturday and
+                        Emancipation Day, a legal holiday in the District of Columbia, will be observed on Monday,
+                        April 17, 2023. If your 2022 calendar year return is postmarked on or before April 18, 2023,
+                        your return will be considered timely filed. (For more information on timely mailing North
+                        Carolina tax returns, see “Directive TA-18-1” available on the Department’s website.)
+
+                        Out of the Country. If you are out of the country on the original due date of the return,
+                        you are granted an automatic four month extension to file your North Carolina individual
+                        income tax return if you fill in the circle on page 1 of Form D-400. “Out of the Country”
+                        means you live outside the United States and Puerto Rico and your main place of work is
+                        outside the United States and Puerto Rico, or you are in military service outside the United
+                        States and Puerto Rico. The time for payment of the tax is also extended; however, interest
+                        is due on any unpaid tax from the original due date of the return until the tax is paid.
+
+                        Nonresident Aliens. Nonresident aliens are required to file returns at the same time they
+                        are required to file their federal returns.  (For a definition of nonresident alien, see page 5.)
+
+
+What is the Tax Rate?   For tax year 2022, the individual income tax rate is 4.99%. To calculate your North Carolina
+                        tax liability, multiply your North Carolina taxable income by 4.99% (0.0499).
+
+
+Can I Get an            A taxpayer who receives an automatic extension to file a federal individual income tax
+                        return will be granted an automatic state extension to file their N.C. individual income tax
+Extension to File?      return. In order to receive the automatic state extension, you MUST fill in the “Federal
+                        Extension” circle on page 1 of Form D-400.
+
+                        If you did not receive an automatic state extension to file your N.C. individual income tax
+                        return, you may still request an extension of time to file your return by filing Form D-410,
+                        Application for Extension for Filing Individual Income Tax Return, by the original due date of
+                        the N.C. tax return. Without a valid state extension, a N.C. individual income tax return filed
+                        after the original due date is delinquent and is subject to interest and all applicable penalties
+                        provided by law. Important: Although you are not required to make a payment of the tax
+Page 8
+
+                      you estimate as due with Form D-410, an extension of time to file a state tax return does not
+                      extend the time to pay the tax. If you do not pay all of the tax you owe by the original due
+                      date, you will owe interest on the remaining balance. You may also be charged penalties.
+                      (For more information on interest and penalties, see “Will I Owe Interest and Penalties?” on
+                      page 8 of these instructions or the Department’s website.)
+
+
+
+Where Do I File?      If you are due a refund and you choose not to e-file your return, mail your North Carolina
+                      individual income tax return to the following address:
+
+                      N.C. DEPARTMENT OF REVENUE
+                      P.O. BOX R
+                      RALEIGH, NC 27634-0001
+
+                      If you are not due a refund and you choose not to e-file your return, mail your North Carolina
+                      individual income tax return, any payment due, and Form D-400V to the following address:
+
+                      N.C. DEPARTMENT OF REVENUE
+                      P.O. BOX 25000
+                      RALEIGH, NC 27640-0640
+
+
+
+How Can I Pay?        If you owe additional tax, you can pay online by bank draft (free), or credit or debit card
+                      using Mastercard or Visa ($2 convenience fee for every $100 paid). This online service is
+                      secure and convenient. For details, visit the Department’s website.
+
+                      You can also pay by check or money order. Do not send cash. The Department will not
+                      accept a check, money order, or cashier’s check unless it is drawn on a U.S. (domestic) bank
+                      and the funds are payable in U.S. dollars. Make your check or money order payable to the
+                      N.C. Department of Revenue for the full amount due. Write “2022 D-400” and your name,
+                      address, and the last 4 digits of your Social Security number on your payment. If you are
+                      filing a joint return, write the last 4 digits of both Social Security numbers on your payment in
+                      the order that they appear on the return.
+
+                      If you do not pay online, you must visit the Department’s website and generate a
+                      personalized D-400V, Individual Income Tax Payment Voucher. Submit the payment
+                      voucher with your return and payment, and mail to the following address:
+
+                      N.C. DEPARTMENT OF REVENUE
+                      P.O. BOX 25000
+                      RALEIGH, NC 27640-0640
+
+                      If you use tax software to prepare your return, be sure to include Form D-400V and payment
+                      with your return generated by the software package. Important: If you owe additional tax
+                      on a 2022 amended return, see “Instructions for Form D-400 Schedule AM,” on page 24.
+                      In addition, Form D-400V Amended should be used when making a payment for a 2022
+                      amended return.
+
+
+
+Will I Owe Interest   Interest. If you do not pay the total amount of tax you owe, the Department is required
+                      to charge interest on any unpaid tax. Interest is computed at the applicable rate from
+and Penalties?        the original due date to the date of payment, whether or not you have been granted an
+                      extension. For most taxpayers the original due date is April 15th. To obtain the current
+                      interest rate, visit the Department’s website.
+
+                      If you pay your tax after the original due date, compute the amount of interest due and
+                      include the interest on Form D-400, Line 26c.
+
+                      Interest on the Underpayment of Estimated Income Tax. If the total tax shown due on your
+                      2022 N.C. tax return minus tax credits and the amount paid through North Carolina income
+                      tax withholding is $1,000 or more, you may owe interest on the underpayment of estimated
+                      income tax. To see if you owe interest, you should complete Form D-422, Underpayment
+                      of Estimated Tax by Individuals. Form D-422 is available on the Department’s website.
+                      Interest is not due if each payment equals 25 percent (25%) of the lesser of 90 percent
+                      (90%) (66 2/3 percent (66 2/3%) for farmers and fishermen) of the tax due on your current
+                      year’s return or 100 percent (100%) of the tax due on your previous year’s return.
+                              Page 9
+
+                   If interest on the underpayment of estimated income tax is applicable, compute the
+                   amount of interest due and include the interest on Form D-400, Line 26e. If a refund is
+                   due, subtract the amount of the interest due from the refund. (For more information on
+                   interest on the underpayment of estimated income tax, see G.S. 105-163.15 or visit the
+                   Department’s website.)
+
+                   Failure to File Penalty. Returns filed after the original due date without a valid extension
+                   are subject to a penalty of 5 percent (5%) of the net tax due for each month, or part of a
+                   month, the return is late (maximum 25 percent (25%)). If you file your return late, include
+                   this penalty on Form D-400, Line 26b.
+
+                   Failure to Pay Penalty. Returns filed after the original due date are subject to a late payment
+                   penalty. Effective for assessments dated on or after January 1, 2023, the applicable rate is five
+                   percent (5%) of the net tax due, regardless of how late the tax is paid.
+
+                   If you received a state extension to file your N.C. individual income tax return and you paid at
+                   least 90 percent (90%) of the tax due by the original due date, you will not be automatically
+                   penalized for late payment. If the 90 percent (90%) rule is met, any remaining balance due,
+                   including interest, must be paid with the income tax return on or before the extended due date
+                   to avoid the late payment penalty. If your payment is late, calculate the amount of penalty due
+                   and include it on Form D-400, Line 26b.
+
+                   On an amended return, the late payment penalty will not be assessed if the amount shown
+                   due on the amended return is paid when the return is filed. A proposed assessment of
+                   additional tax due is subject to the late payment penalty if payment of the tax is not received
+                   within 45 days of the date of the notice of proposed assessment.
+
+                   Other Penalties. North Carolina law provides for other penalties for negligence, filing a
+                   frivolous return, and fraud. Criminal penalties also apply for fraud with intent to evade or
+                   defeat the tax and for willful failure to file a return, supply information, or pay the tax.  (For
+                   more information on penalties, see G.S. 105-236(a) or visit the Department’s website.)
+
+                   What if I Owe More than One Penalty? If you owe more than one penalty, compute the
+                   amount of each penalty owed and enter the total amount on Form D-400, Line 26b.
+
+                   Collection Assistance Fee. Any tax, penalty, and interest not paid within 60 days after a
+                   Notice of Collection is mailed will be assessed a 20 percent (20%) collection assistance fee.
+                   The fee does not apply if the tax debt is paid in full or an installment payment agreement
+                   is established with the Department before the fee is assessed.
+
+
+
+                   Generally, both spouses are jointly and severally liable for the full amount of tax due on
+What if I am an    a joint N.C. tax return. Thus, both spouses on a married filing jointly return are generally
+Innocent Spouse?   held responsible for all the tax due even if one spouse earned all the income or claimed
+                   improper deductions or tax credits. However, a spouse will be allowed relief from a joint
+                   state income tax liability if the spouse qualifies for federal innocent spouse relief under
+                   Internal Revenue Code section 6015. (For more information on when a spouse may be
+                   relieved of a federal tax liability, see federal publication 971, Innocent Spouse Relief.)
+
+
+
+Do I Need to Pay   You are required to pay estimated income tax if the tax shown due on your return, reduced
+                   by your North Carolina tax withheld and allowable tax credits, is $1,000 or more regardless
+Estimated Income   of the amount of income you have that is not subject to withholding. Each payment of
+                   estimated income tax must be accompanied by Form NC-40, North Carolina Individual
+Tax?               Estimated Income Tax. You can also pay your estimated income tax online. (For more
+                   information on estimated income tax, see the Department’s website.)
+
+                   You should figure your estimated income tax carefully to avoid having to pay a large
+                   amount of tax when you file your return and to avoid owing interest on the underpayment
+                   of estimated income tax. Payment of estimated income tax does not relieve you of your
+                   responsibility for filing a return if one is due.
+Page 10
+
+
+
+What is a Refund      If you owe another state or local agency, the amount you owe may be deducted from
+                      your refund. If you have an outstanding federal income tax liability, the Internal Revenue
+Setoff?               Service may claim your North Carolina refund. Note: The application of a refund against
+                      debts owed to state agencies, local agencies, or the Internal Revenue Service is not
+                      subject to Departmental review.
+
+
+
+Need to Call Us       You can check the status of your refund at the Department’s website. The automated
+                      refund inquiry line 1-877-252-4052 (toll-free) will also give you the status of your current
+About Your Refund?    refund. You can also obtain amended return refund information. Service is available
+                      24 hours a day, seven days a week. You will need your Social Security number and the
+                      amount of refund shown on your return when you call. (If you are married filing jointly, you
+                      will need the Social Security number of the primary taxpayer.)
+
+
+
+What is the Statute   Generally, to receive a refund, your return must be filed within three years from the date the
+                      return was due or within two years after the tax was paid, whichever date is later. However,
+of Limitations for    special rules extending the statute of limitations for refunds beyond the normal three-year
+                      statute of limitations apply to overpayments attributable to: (1) federal determinations, (2)
+Refunds?              worthless debts or securities, (3) capital loss carrybacks, (4) net operating loss carrybacks,
+                      and (5) contingent events. (For more information on the statute of limitations for refunds,
+                      see G.S. 105-241.6 or visit the Department’s website.)
+
+
+
+When Must I File an   Generally, an amended return on which you owe additional tax is required to be filed and
+                      the tax paid within three years after the date you filed your return or within three years from
+Amended Return?       the date required by law for filing the return, whichever is later.
+
+                      If the Internal Revenue Service makes changes to an individual’s federal return, the
+                      individual must report the changes to the state by filing an amended return within six months
+                      from the date the report from the Internal Revenue Service is received. If an individual does
+                      not amend the state return to reflect the federal changes and the Department of Revenue
+                      receives the report from the Internal Revenue Service, an assessment may be made by
+                      the Department within three years from the date of receipt of the report, and the individual’s
+                      right to any refund which might have been due by reason of the change is forfeited.
+
+                      In addition, if an individual voluntarily files an amended federal return that increases the
+                      amount of state tax payable, the individual must file an amended North Carolina return
+                      within six months of filing the amended federal return.   If the amended federal return
+                      contains an adjustment that would decrease the amount of state tax payable, the individual
+                      may file an amended North Carolina return within the general statute of limitations for
+                      obtaining a refund. If an individual does not amend the state return to report the federal
+                      changes, an assessment may be made by the Department within three years after the
+                      date the federal amended return was filed with the Internal Revenue Service, and the
+                      individual’s rights to any refund which might have been due by reason of the amended
+                      return is forfeited.
+
+                      For more information on how to amend your North Carolina individual income tax return,
+                      see “Instructions for Form D-400 Schedule AM” on page 24. (For more information on
+                      federal determinations and amended returns, see G.S. 105-159, G.S. 105-241.8, or visit
+                      the Department’s website.)
+
+
+
+What are My Rights    As a taxpayer, you are always entitled to fair, professional, prompt, and courteous service.
+                      The Department’s goal is to apply the laws of North Carolina consistently and fairly so that
+as a North Carolina   your rights are protected and that you pay only your fair share of North Carolina tax. It is
+                      your right to have information about your tax history, financial situation, and assessment or
+Taxpayer?             reviews kept in strict confidence.  Any return information, correspondence, or Departmental
+                      discussion concerning your tax situation is confidential.  Employees or former employees
+                      who violate this confidentiality are subject to criminal prosecution and possible fines.  An
+                      employee who willfully discloses tax information is also subject to dismissal.
+
+                      The Department routinely examines returns to ensure taxpayers comply with tax statutes. If
+                      the Department examines your return, the Department may ask you to provide information
+                              Page 11
+
+                             to verify items on your return. You are entitled to a fair examination and an explanation of
+                             any changes the Department proposes to your return.
+
+                             If you object to a proposed denial of refund or a proposed notice of tax assessment
+                             (collectively, “proposed action”), you may request a Departmental review of the proposed
+                             action by timely filing a request for Departmental review within 45 days of the date the notice
+                             was mailed or delivered to you. A request for Departmental review filed within 45 days of
+                             the date the notice was mailed or delivered to you is considered timely filed. If a request
+                             for a Departmental review is not timely filed, the proposed action is final and is not subject
+                             to further administrative or judicial review. An assessment for an amount shown due on a
+                             return but not paid, or the application of a refund against debts owed to state agencies,
+                             local agencies, or the Internal Revenue Service is not subject to Departmental review. To
+                             obtain a copy of the North Carolina Taxpayers’ Bill of Rights, visit the Department’s website.
+
+
+
+How Long Should              You should keep canceled checks, receipts, and other documentation, including a copy
+                             of your federal return, to verify any amount entered on your tax return until the statute of
+I Maintain My Tax            limitations expires for the return. Usually, this is three years from the due date of the return
+                             or three years from the date the return is filed, whichever is later. Lack of adequate records
+Records?                     may result in the disallowance of all or part of the deductions. Your canceled check, money
+                             order stub, or Departmental receipt showing payment of tax should be kept for at least five
+                             years from the due date of the tax return.
+
+
+
+Can I File a                 Any facsimile or substitute tax form must be approved by the Department of Revenue prior
+                             to its use. If you use computer-generated returns, the software company is responsible
+Substitute Tax               for requesting approval and receiving an assigned identification number. The Department
+                             publishes a list of software developers who have received approval on our website.
+Return With The              Photocopies of the return are not acceptable. Returns that cannot be processed by our
+                             imaging and scanning equipment will be returned to the taxpayer with instructions
+Department?                  to refile on an acceptable form.
+
+
+
+How Do I File                Visit www.ncdor.gov to access eFile for Free - over 70% of North Carolinians will qualify
+                             (IRS estimate). Certain eligibility requirements apply. If you don’t qualify to eFile for free,
+My Individual                visit www.ncdor.gov to access a NCDOR-approved software provider list, or you can
+                             choose to contact a tax professional who offers eFile.
+Income Tax Return
+Electronically?
+
+
+
+                              eFile
+           3 Make filing taxes easier – choose eFile
+           3 More convenient, more accurate, faster than filing paper
+           3 Pay tax due by bank draft with no convenience fee
+           3 Schedule quarterly tax payments up to a year out
+           3 Opt for fast, safe, efficient, direct deposit of your state tax refund
+                          You may qualify to file for free!
+                  Visit the Department’s website to get started.
+
+
+
+
+                      Declaración Electrónica (EN ESPAÑOL)
+Page 12
+
+                              If you are a surviving spouse and you choose to file married
+                              filing separately for your spouse who died during tax year 2022,
+    Instructions for Form D-400,                              enter the name of the deceased taxpayer and your address in
+    Individual Income Tax Return                              the “Name and Address” section of the return. In the “Deceased
+                              Taxpayer Information” section, enter the date of the decedent’s
+                              death in the space provided. You should also sign the tax return.
+If you are filling out Form D-400 by hand, please use black or         Important: Form D-407, Estates and Trusts Income Tax Return,
+blue ink only. Do not use red ink or pencil. Print your letters and    must be filed for an estate for the period from the date of death to
+numbers neatly. If you do not have an entry for a particular line,     the end of the taxable year if the estate had taxable income from
+leave it blank. Do not use dashes, zeros or other symbols to           North Carolina sources or income which was for the benefit of a
+indicate that you have no entry for that line. (For more information   North Carolina resident, and the estate is required to file a federal
+on how to avoid common mistakes when filing your return, see           tax return for estates and trusts.
+“Before you Begin” on page 4.)
+                              Residency Status. Fill in the applicable circles to indicate whether
+Name, Address, and Social Security Number. Enter your name,            you and, if married filing jointly, your spouse were residents of
+address, and Social Security number in the spaces provided. If         North Carolina for the entire year. If married filing separately, do not
+you are married filing jointly, enter your spouse’s name and Social    complete the information for your spouse. (For more information
+Security number in the designated space. If you are married            on determining your residency status, see “Who Must File a North
+filing separately, provide your spouse’s name and Social Security      Carolina Individual Income Tax Return?” on page 5.)
+number on Line 3. Important: Be sure to enter your entire nine-
+digit Social Security number(s) in the appropriate boxes. Disclosing   Important: If you or your spouse, if married filing jointly, were not
+your Social Security number on your tax return is required under       full-year residents of North Carolina in tax year 2022, you must
+Administrative Rule 17 NCAC 06B .0104. Moreover, an incorrect or       complete and attach Form D-400 Schedule PN, 2022 Part-Year
+missing Social Security number can increase your tax, reduce your      Resident and Nonresident Schedule, to determine the percentage
+refund, or delay your refund.                              of total income from all sources that is subject to N.C. tax. (For
+                              more information on Form D-400 Schedule PN, see page 21.)
+County.   Enter the first 5 letters of the county in which you
+resided on the last day of 2022. Your county of residence may          Veteran Information. Fill in the applicable circles to indicate
+be different than the county of your mailing address.                  whether you and, if married filing jointly, your spouse are veterans.
+                              If married filing separately, do not complete the information for your
+N.C. Education Endowment Fund Contribution. You may                    spouse. Veteran information, which is voluntarily reported, is used
+elect to contribute to the N.C. Education Endowment Fund by            to compile a report about the number of veterans filing tax returns
+making a contribution to the fund. To make a contribution, simply      in North Carolina. No information regarding your tax liability will be
+enclose Form NC-EDU and your payment with your Form D-400.             shared. Information specific to individual employers or employees
+If you owe additional income tax on your return and would like         shall remain confidential in accordance with G.S. 105-259.
+to make a contribution to the fund, you may write one check and
+enclose the check with both Form NC-EDU and Form D-400V.               Federal Extension. Fill in the circle to certify that you and, if
+To designate part of your overpayment to the N.C. Education            married filing jointly, your spouse were granted an automatic
+Endowment Fund, see the instructions for Line 31 on page 16.           extension to file your 2022 federal income tax return.  Important:
+                              You must certify that you were granted an automatic federal
+Out of the Country.  Fill in the circle if you or, if married filing   extension. Otherwise, your state return may be subject to
+jointly, your spouse were out of the country on the statutory due      applicable penalties. (For more information, see “Will I Owe
+date of the return. (For more information, see “When Must I File”      Interest and Penalties?” on page 8.)
+on page 7.)
+Deceased Taxpayer Information. If you are a surviving spouse                     Lines 1 through 5 – Filing Status
+or an executor, administrator, or court-appointed personal
+representative, (collectively “personal representative”) of an
+                              Fill in the circle next to the same filing status you checked on your
+individual who died during tax year 2022, you may be required to
+                              federal tax return. If you did not file a federal tax return, you should
+file a return on the decedent’s behalf.  
+                              fill in the circle that corresponds to the filing status you would have
+If you are a personal representative and you are filing a tax return   been entitled to if you had filed a federal tax return.  If your federal
+for an unmarried individual or a married filing separate return        return does not reflect a North Carolina address, you must attach
+for an individual who died during tax year 2022, enter the name        a copy of your federal tax return to your state tax return.
+of the deceased and your address in the “Name and Address”
+                              If you file a joint federal return and your spouse is a nonresident
+section.   In the “Deceased Taxpayer Information” section, fill in
+                              of North Carolina who had no North Carolina taxable income,
+the circle and enter the taxpayer’s date of death. You should also
+                              you may file a joint N.C. tax return or a married filing separately
+sign the tax return. In addition, attach to the tax return a copy
+                              N.C. tax return. If you choose to file a separate N.C. return, you
+of the certificate that shows your appointment.  A refund due on
+                              must complete either a federal return as married filing separately
+a return filed for a deceased taxpayer by a person other than a
+                              reporting only your income and deductions or a schedule showing
+spouse or personal representative will be mailed to the Clerk of
+                              the computation of your separate income and deductions and
+Superior Court of the county in which the taxpayer resided.
+                              attach it to your N.C. tax return.
+If you are a surviving spouse and you choose to file  married filing
+jointly with your spouse who died during tax year 2022, enter
+your name, the name of the deceased, and your address in the               Line 6 – Federal Adjusted Gross Income
+“Name and Address” section of the return. In the “Deceased
+Taxpayer Information” section, enter the date of the decedent’s        The starting point for determining North Carolina taxable income is
+death in the space provided. You should also sign the tax return.      federal adjusted gross income. Therefore, before you begin your
+                              Page 13
+
+North Carolina tax return, you must determine federal adjusted gross income.  If you filed a 2022 federal tax return, enter the federal adjusted
+gross income from your completed federal return.  If you did not file a federal income tax return, you must complete a schedule showing the
+computation of your federal adjusted gross income and deductions. Attach the schedule to your N.C. income tax return.
+Important:  If federal adjusted gross income is negative, enter the amount on Line 6 and fill in the circle next to the line to indicate the
+amount is negative.
+
+                              Line 7 – Additions to Federal Adjusted Gross Income
+
+In calculating North Carolina taxable income, a taxpayer MUST add to federal adjusted gross income certain items that were not included
+in the taxpayer’s federal adjusted gross income. Before making this entry, complete Part A of Form D-400 Schedule S. (For more
+information, see “Additions to Federal Adjusted Gross Income” on page 17.)
+
+                              Line 9 – Deductions from Federal Adjusted Gross Income
+
+In calculating North Carolina taxable income, a taxpayer may deduct from the taxpayer’s federal adjusted gross income certain items that
+were included in the taxpayer’s federal adjusted gross income. Before making this entry, complete Part B of Form D-400 Schedule S.
+(For more information, see “Deductions from Federal Adjusted Gross Income” on page 18.)
+
+                              Line 10 – Child Deduction
+
+Line 10a. Enter the number of qualifying children for whom you were allowed a federal child tax credit for tax year 2022. Important:
+If you do not have a qualifying child as defined under Internal Revenue Code (“IRC”) section 24, you cannot claim the child
+deduction. (For more information on determining whether your child is a qualifying child for federal tax purposes, see federal publication
+972, Child Tax Credit, for tax year 2022.)
+
+Line 10b. Enter the amount of the child deduction. To compute the child deduction, complete the “Child Deduction Worksheet,” below.
+
+                              Child Deduction Worksheet
+  1. Filing status (From D-400, Lines 1 through 5). ...................................................................................................... 1._________________
+  2. Federal adjusted gross income (From D-400, Line 6). ......................................................................................... 2._________________
+  3. Number of qualifying children for whom a federal tax credit was claimed. ............................................................ 3._________________
+      Enter the amount from Line 3 above on Form D-400, Line 10a.
+  4. Deduction amount per qualifying child from the “Child Deduction Table”............................................................... 4._________________
+  5. Child deduction (Multiply Line 3 by Line 4). ........................................................................................................... 5._________________
+      Enter the amount from Line 5 above on Form D-400, Line 10b.
+
+
+                              Child Deduction Table
+              Filing Status                              Federal Adjusted Gross Income                              Deduction Amount Per Qualifying Child
+                              Up to $40,000                              $3,000
+                              Over $40,000 - Up to $60,000                              $2,500
+                              Over $60,000 - Up to $80,000                              $2,000
+     Married Filing Jointly/Qualifying
+                              Over $80,000 - Up to $100,000                              $1,500
+      Widow(er)/Surviving Spouse
+                              Over $100,000 - Up to $120,000                              $1,000
+                              Over $120,000 - Up to $140,000                              $500
+                              Over $140,000                              $0
+                              Up to $30,000                              $3,000
+                              Over $30,000 - Up to $45,000                              $2,500
+                              Over $45,000 - Up to $60,000                              $2,000
+                  Head of
+                              Over $60,000 - Up to $75,000                              $1,500
+                 Household
+                              Over $75,000 - Up to $90,000                              $1,000
+                              Over $90,000 - Up to $105,000                              $500
+                              Over $105,000                              $0
+                              Up to $20,000                              $3,000
+                              Over $20,000 - Up to $30,000                              $2,500
+                              Over $30,000 - Up to $40,000                              $2,000
+     Single/Married Filing Separately                            Over $40,000 - Up to $50,000                              $1,500
+                              Over $50,000 - Up to $60,000                              $1,000
+                              Over $60,000 - Up to $70,000                              $500
+                              Over $70,000                              $0
+Page 14
+
+
+   Line 11 – N.C. Standard Deduction or N.C.                              Line 14 – North Carolina Taxable Income
+              Itemized Deductions
+                              If you were a resident of North Carolina for the entire year, enter
+                              the amount from Line 12b on Line 14. If you were a part-year
+You may deduct from federal adjusted gross income either the
+                              resident or nonresident, multiply the amount from Line 12b by the
+N.C. standard deduction or N.C. itemized deductions. In most
+                              taxable percentage on Line 13.
+cases, your state income tax will be less if you take the larger of
+your N.C. itemized deductions or your N.C. standard deduction.            Important: If North Carolina taxable income is negative, enter the
+                              amount on Line 14 and fill in the circle next to the line to indicate
+On Line 11, enter either the N.C. standard deduction or N.C.              the amount is negative.
+itemized deductions, whichever is applicable. Make sure you fill in
+the correct circle to indicate which deduction you are claiming. Fill            Line 15 – North Carolina Income Tax
+in one circle only. Important: DO NOT enter the amount of your
+federal standard deduction or your federal itemized deductions
+                              To calculate your North Carolina income tax, multiply Line 14 by
+on Line 11. The N.C. standard deduction and the N.C. itemized
+                              the income tax rate of 4.99% (0.0499). If North Carolina taxable
+deductions are not identical to the federal amounts and are
+                              income is zero or less, enter a zero on Line 15.
+subject to certain North Carolina limitations. In addition, there is no
+additional N.C. standard deduction amount for taxpayers who are
+age 65 or older or blind.                              Line 16 – Tax Credits
+
+N.C. Standard Deduction. Use the chart below to determine the             If you claim income tax credits on Line 16, you must complete Form
+amount of your N.C. standard deduction based on your filing status:       D-400TC. (For more information on completing Form D-400TC,
+                              see page 22.) Important: Failure to substantiate a tax credit
+                              may result in the disallowance of the tax credit.
+            N.C. Standard Deduction Chart
+  If your filing status is:                 Your standard deduction is:
+                              Line 18 – Consumer Use Tax
+  Single                              $   12,750    You must pay consumer use tax if you purchased, leased, or rented
+  Married filing jointly/Qualifying widow(er)/                            items inside or outside this State for storage, use, or consumption
+    Surviving spouse                              $    25,500   in North Carolina and did not pay the applicable sales and use
+                              tax at the time of purchase. Items subject to North Carolina use
+  Married filing separately
+                              tax include tangible personal property, certain digital property and
+       If spouse does not claim itemized deductions         $    12,750   taxable services. You must pay use tax to the Department when
+       If spouse claims itemized deductions		                         0   retailers, remote sellers, or facilitators fail to collect sales or
+  Head of household                              $    19,125
+                              use tax on taxable transactions.
+                              Use Line 18 to report all consumer use tax that you owe on purchases
+   If you are not eligible for the federal standard deduction,            other than purchases of a boat, an aircraft, or food subject to the 2%
+   your N.C. standard deduction is ZERO. (For information                 rate of tax. You must report consumer use tax due on the purchase
+   on who is eligible for the federal standard deduction, see             of a boat or an aircraft on Form E-555. You must report consumer
+   federal publication 501, Dependents, Standard Deduction,               use tax due on the purchase of food on Form E-554.
+   and Filing Information.)
+                              To determine the amount of consumer use tax due you owe for
+                              tax year 2022, use the appropriate worksheet found on page 26
+Important: If you claim the N.C. standard deduction DO NOT                of these instructions. Note: If you certify that no consumer use
+complete Form D-400 Schedule A.                              tax is due, fill in the circle in the space provided. (For additional
+                              information about consumer use tax, see G.S. 105-164.6 or visit
+N.C. Itemized Deductions. To compute North Carolina itemized              the Department’s website.)
+deductions, complete Form D-400 Schedule A, Lines 1 through 10.
+(For more information, see “N.C. Itemized Deductions” on page 20.)         Lines 20a and 20b – N.C. Income Tax Withheld
+           Line 13 – Part-Year Residents and                              Enter your North Carolina income tax withheld on Line 20a. If
+           Nonresidents Taxable Percentage                              you are married filing jointly, enter your North Carolina income tax
+                              withholding on Line 20a and your spouse’s North Carolina income
+                              tax withholding on Line 20b. Do not include any income tax
+Part-year residents and nonresidents enter the taxable percentage         withheld from a state other than North Carolina.
+as calculated on Form D-400 Schedule PN. The taxable
+percentage must be entered as a decimal amount; round to                  Important: Be sure to attach to your return a copy of all federal Form
+four decimal places. Note: The resulting percentage may be                W-2 statements, 1099 statements, and any other tax statements
+greater than 100%. (For more information on completing Form               that report North Carolina income tax withheld for tax year 2022.
+D-400 Schedule PN, see instructions on page 21.)                          It is not necessary to attach a 1099 statement on which no North
+                              Carolina income tax withheld is reported unless you are claiming a
+Important: You must attach Form D-400 Schedule PN to Form                 Bailey retirement deduction or a U.S. Uniformed Services retirement
+D-400 if you or, if married filing jointly, your spouse, were either      deduction. (See Form D-400 Schedule S, Part B, Line 20 and Line
+a part-year resident or nonresident and you entered a taxable             21.) Federal Form W-2 or other 1099 statements generated by
+percentage on Line 13. Include a copy of your federal return if           tax software programs cannot be used to verify North Carolina
+your federal return does not reflect a North Carolina address.            tax withholding.
+                              Page 15
+
+                              penalty of 5% of the net tax due, regardless of how late the
+            Line 21 – Other Tax Payments                              tax is paid. To determine if any penalties apply to you, see
+                              “Will I Owe Interest and Penalties?” on page 8.
+a.   2022 Estimated Tax. Enter any estimated income tax payments
+     for tax year 2022 (including any portion of your 2021 refund that   c.   Interest. Interest at the rate established by G.S. 105-
+     was applied to your 2022 estimated income tax).                          241.21 is charged on taxes paid after the original due date
+                              even if an extension of time to file is granted. The interest
+b.   Paid with Extension. If you applied for a N.C. extension                 rate on underpayments is the same as the interest rate on
+     (Form D-410), enter the amount of North Carolina income tax              overpayments. The rate is established semiannually by the
+     paid with the extension.                              Secretary of Revenue and is listed on the Department’s website.
+
+c.   Partnership. If you are a nonresident partner in a partnership      d.   Total Penalties and Interest. Add Lines 26b and 26c and
+     doing business in North Carolina, enter your share of the                enter the total amount of penalties and interest on Line 26d.
+     income tax paid to North Carolina by the manager of the
+     partnership on your distributive share of the partnership           e.   Interest on the Underpayment of Estimated Income Tax
+     income. Include with your return a copy of Form NC K-1 for               and Exceptions. You may owe interest if you underpaid your
+     Form D-403 provided by the partnership to verify the amount              estimated income tax for any payment period. You will not
+     claimed.                              owe interest if you had no tax liability in 2021, or if your 2022
+                              tax liability, minus your tax credits and North Carolina income
+d.   S Corporation. If you are a nonresident shareholder of an                tax withheld for tax year 2022, is less than $1,000.
+     S Corporation doing business in North Carolina, enter your
+     share of the income tax paid to North Carolina by the S                  You should complete Form D-422, “Underpayment of Estimated
+     Corporation on your distributive share of the S Corporation              Tax by Individuals,” to determine if you owe interest on the
+     income. Include with your return a copy of Form NC K-1 for               underpayment of estimated income tax for tax year 2022. Enter
+     Form CD-401S provided by the S Corporation to verify the                 the correct amount of interest on Line 26e. The interest will
+     amount claimed.                              increase your tax liability or reduce your overpayment.
+
+           Line 22 – Additional Payments                              Exceptions to Underpayment of Estimated Income Tax.
+              (Amended Returns Only)                              In certain cases, you may be able to reduce or eliminate
+                              underpayment interest. If any of the following exceptions
+Complete Line 22 only if you are amending your 2022 tax return.               apply, enter the exception code in the box provided and enter
+Enter the amount of tax paid with the original return (Form D-400,            the interest amount on Line 26e.
+Line 27) plus any additional tax paid after the original return was
+filed.   If you did not pay the entire balance due shown on your              a. Farmers and Fisherman. If you are a farmer or fisherman
+original return, enter the actual amount that was paid. Do not                   and you file your 2022 N.C. income tax return and you pay
+include payments of interest or penalties. (For more information,                your tax in full by March 1, 2023, you do not owe interest.
+see “Instructions for Form D-400 Schedule AM,” on page 24.)                      You are a farmer or fisherman if you received at least two-
+                              thirds of your gross income for the year from farming or
+              Line 24 – Previous Refunds                              fishing.  Enter “F” in the box provided.
+               (Amended Returns Only)                              b. Annualized Income. If your income varied during the
+                              year and you completed Form D-422A, Annualized Income
+Complete Line 24 only if you are amending your 2022 return.
+                              Installment Worksheet, enter the amount of interest due
+Enter the amount of overpayment, if any, shown on the original
+                              on Form D-400, Line 26e. Enter “A” in the box provided.
+return (Form D-400, Line 28). If the overpayment claimed on your
+original return was previously adjusted by the Department, enter the
+adjusted overpayment on Line 24. The amount includes any portion              Do not attach Form D-422 or D-422A to your completed
+that was refunded or applied to any outstanding debt or estimated             tax return; however, you should maintain the forms
+tax, or was contributed to the N.C. Nongame and Endangered                    for future reference.
+Wildlife Fund, the N.C. Education Endowment Fund, or the N.C.
+Breast and Cervical Cancer Control Program. Do not include
+interest you received on any refund. (For more information, see                            Line 27 – Amount Due
+“Instructions for Form D-400 Schedule AM,” on page 24.)
+                              Add Lines 26a, 26d, and 26e and enter the total on Line 27. This
+               Lines 26a through 26e –                              is the total tax, penalties, and interest due. Mail your return and
+              Tax, Penalties, and Interest                              payment to the North Carolina Department of Revenue, P.O.
+                              Box 25000, Raleigh, North Carolina 27640-0640.
+a.   Tax Due. If Line 25 is less than Line 19, you owe additional
+     tax. Subtract Line 25 from Line 19 and enter the result on Line     Make your check or money order payable to the “North Carolina
+     26a. If Line 25 is negative, treat Line 25 as a positive number,    Department of Revenue.” The Department will not accept a check
+     add Lines 19 and 25 and enter the additional tax on Line 26a.       or money order unless it is drawn on a U.S. (domestic) bank and
+                              the funds are payable in U.S. dollars. Important: You can pay
+b.   Penalties. Returns filed after the original due date without a      any tax due online using the Department’s website. (For more
+     valid state extension are subject to a failure to file penalty      information on payment options, visit the Department’s website.)
+     of 5% of the tax for each month, or part of a month, the return
+     is late (maximum 25% of the additional tax due). Returns            Form D-400V (Individual Income Payment Voucher). Form
+     filed after the original due date are subject to a late payment     D-400V is a personalized payment voucher that you should
+Page 16
+
+send with any balance due. This voucher allows the Department           refund to the N.C. Nongame and Endangered Wildlife Fund,
+to process payments more accurately and efficiently with fewer          enter the amount of your contribution on Line 30. Your election
+errors. To generate a personalized payment voucher, visit the           to contribute to the N.C. Nongame and Endangered Wildlife
+Department’s website.                              Fund cannot be changed after your 2022 return is filed.
+
+Form D-400V Amended (Amended Individual Income Payment                  If you are not due a refund, you may still contribute to this Fund by
+Voucher). When filing an amended 2022 tax return, an individual         donating online or mailing your donation directly to the North Carolina
+who owes additional tax should include Form D-400V Amended.             Wildlife Resources Commission, 1702 Mail Service Center, Raleigh,
+Form D-400V Amended allows the Department to process                    North Carolina 27699-1700. Checks should be made payable to
+amended payments more accurately and efficiently with fewer             the NC Wildlife Diversity Endowment Fund. (For more information
+errors. To generate an amended personalized payment voucher,            about the Fund or to donate online, visit www.ncwildlife.org/Give-
+visit the Department’s website.                              Donate and select NC Wildlife Diversity Endowment Fund.)
+
+Form NC-EDU (N.C. Education Fund Contribution). Form
+NC-EDU is a personalized voucher that you must send with any              Line 31 – N.C. Education Endowment Fund
+contribution made to the N.C. Education Fund. The voucher
+allows the Department to process the contribution accurately and        The North Carolina Education Endowment
+efficiently with fewer errors. To generate the N.C. Education Fund      Fund (N.C. Education Fund) was created to
+personalized payment voucher, visit the Department’s website.           provide additional support and funding for
+Note: If you owe additional tax and would like to make a contribution   K-12 public schools. If you wish to contribute
+to the N.C. Education Endowment Fund, you may write one check           part or all of your refund to the N.C. Education
+for the combined amount of tax due plus the contribution. Enclose       Fund, enter the amount of the contribution on
+the check with both Form NC-EDU and Form D-400V.                        Line 31. Your election to contribute to the
+                              N.C. Education Fund cannot be changed
+                              after your 2022 return is filed.
+    The Department strongly encourages the use of
+          personalized payment vouchers.                              If you are not due a refund, you may still contribute to the N.C.
+                              Education Fund by: (1) making a contribution with your tax return;
+                              or (2) mailing a donation directly to the North Carolina Department
+                 Line 28 – Overpayment                              of Public Instruction, Cash Collections, 6336 Mail Service Center,
+                              Raleigh, N.C. 27699-6336.
+Line 25 is more than Line 19, you have overpaid your tax. Subtract
+Line 19 (and any amount shown on Line 26e) from Line 25 and                Line 32 – N.C. Breast and Cervical Cancer
+enter the amount of the overpayment on Line 28.
+                              Control Program
+          Line 29 – Estimated Income Tax                              The N.C. Breast and Cervical Cancer
+                              Control Program Fund (NC BCCCP) is used
+                              for the early detection of breast and cervical
+If you have overpaid your tax, you may elect to have a portion of
+                              cancer through the N.C. Cancer Prevention
+your overpayment applied to your estimated income tax for the
+                              and Control Branch of the Division of Public
+following year by entering the amount to be applied on Line 29.
+                              Health of the Department of Health and
+The election to apply any overpayment to 2023 cannot be
+                              Human Services. The NC BCCCP provides
+changed after the 2022 return is filed.
+                              free or low-cost breast and cervical cancer screening and follow-
+                              up services to women who meet income and age eligibility and for
+The last allowable date for making a 2023 estimated income tax
+                              whom insurance does not cover the full cost of services. If you
+payment is January 15, 2024; therefore, to apply a portion of
+                              wish to contribute part or all of your refund to NC BCCCP, enter the
+your refund to 2023 estimated income tax, you must file your
+                              amount of your contribution on Line 32. Your election to contribute
+2022 return by January 15, 2024.
+                              to NC BCCCP cannot be changed after your 2022 return is filed.
+
+             Line 30 – N.C. Nongame and                              If you are not due a refund, you may still contribute to the NC
+              Endangered Wildlife Fund                              BCCCP by mailing a donation directly to N.C. Cancer Prevention
+                              and Control Branch of the Division of Public Health of the
+                              Department of Health and Human Services, 1922 Mail Service
+Help keep North Carolina wild by contributing a                         Center, Raleigh, North Carolina 27699-1922. Checks should
+portion of your refund to the N.C. Nongame and                          be made payable to “North Carolina Department of Health and
+Endangered Wildlife Fund. Your tax deductible                           Human Services” with an indication either on the check or in an
+contributions are essential to monitoring and                           attached note that it is a contribution for the N.C. Breast and
+managing our wildlife populations, including                            Cervical Cancer Control Program Fund.
+turtles, flying squirrels, frogs, mussels,
+salamanders, and hundreds of bird species
+from terns and pelicans to woodpeckers and                              Line 34 – Amount to be Refunded
+warblers. Conserving these species and their
+habitats is important to our state, our economy, and our quality of     Enter the amount of overpayment to be refunded on Line 34. The
+life. If wildlife conservation is important to you, please give what    amount to be refunded cannot exceed Line 28 minus the total of
+you can and help conserve North Carolina’s wildlife for future          Lines 29, 30, 31, and 32. Refunds of less than $1.00 are made
+generations to enjoy. If you wish to contribute part or all of your     only upon request.
+                              Page 17
+
+                              on a specific N.C. adjustment, see the 2022 Personal Taxes
+               Signature and Verification                              Bulletin which is available from the Departments website.)
+
+Your return is not considered a valid return unless you sign it. If        Part A. Additions to Federal Adjusted Gross Income (If
+you are filing a joint return, your spouse must also sign.  Be sure to     you have items that are not included in federal adjusted gross
+date your return and enter your contact phone number. Providing            income but are taxable to North Carolina, complete Lines 1
+                              through 16.)
+your contact phone number may help speed the processing of your
+return. If you answer questions over the phone, we may be able
+to process your return without mailing you a letter. If you are filing   Line 1. Interest Income from Obligations of States Other than
+a joint return, you can enter either your or your spouse’s contact       N.C. Enter the amount of interest received from notes, bonds,
+phone number.                              and other obligations of states and political subdivisions other than
+                              North Carolina if not included in federal adjusted gross income.
+Paid Preparer. If you want to allow your paid preparer to discuss        This includes exempt interest dividends received from regulated
+certain tax matters with the Department, check the applicable box        investment companies (mutual funds) to the extent such dividends
+                              do not represent interest from obligations of North Carolina or its
+in the signature area of your return. If you check the box, you and      political subdivisions.
+your spouse, if filing a joint return, are authorizing the Department
+to call the paid preparer to answer any questions that may arise         Line 2. Deferred Gains Reinvested into an Opportunity Fund.
+during the processing of your return. You also are authorizing the       North Carolina did not follow the temporary deferral of income for
+paid preparer to:                              certain gains timely invested in a qualified Opportunity Fund under
+                              IRC section 1400Z-2. These gains are not deferred for North
+                              Carolina tax purposes and must be included in determining N.C.
+•    Give the Department any information that is missing from your
+                              taxable income.
+     return,
+•    Call the Department for information about the processing of         On Line 2, enter the amount of gain reinvested into a qualified
+     your return or the status of your refund or payment(s),             Opportunity Fund under IRC section 1400Z-2 that was excluded
+•    Receive copies of notices or transcripts related to your return,    from federal AGI. Note: If you were required to include a gain in
+     upon request, and                              federal adjusted gross income under IRC section 1400Z-2 in tax
+•    Respond to proposed notices of assessment or notices of             year 2022, you may deduct the gain to the extent the same income
+                              was included in the calculation of N.C. taxable income during a
+     adjustment.
+                              prior year.
+Important: You are not authorizing the paid preparer to receive          Line 3. Bonus Depreciation. North Carolina did not adopt the
+any refund check, bind you to anything (including any additional         100% bonus depreciation provisions in IRC sections 168(k) or
+tax liability), or otherwise represent you before the Department         168(n) for property placed in service for tax year 2022. You must
+regarding audit activity or a request for a Departmental review          add 85% of the amount of bonus depreciation deducted on your
+of proposed assessment or a proposed denial of refund. Those             federal return to your state return.
+types of matters require a power of attorney to be filed with the        On Line 3, enter 85% of the amount of bonus depreciation
+Department. Paid preparer authority is extended only to an               deducted on your federal return. Note: If you are required to add
+individual paid preparer, not to employees of a company. (For more       back bonus depreciation in tax year 2022, you may deduct 20%
+information on Power of Attorney, visit the Department’s website.)       of the amount added back in the first five taxable years beginning
+                              with tax year 2023. (For further guidance on bonus depreciation,
+    Your paid preparer must sign and date the tax return.                visit the Department’s website.)
+    The preparer should also provide their identification
+                              Line 4. IRC Section 179 Expense. North Carolina did not conform
+    number (FEIN, SSN, or PTIN).
+                              to the increased federal expense deduction or increased investment
+                              limitations for tax year 2022. N.C. dollar and investment limitations
+                              are $25,000 and $200,000, respectively. You must add 85% of the
+                              difference between the IRC section 179 expense deduction using
+    Instructions for Form D-400                              federal limitations and the deduction using N.C. limitations.
+    Schedule S, N.C. Adjustments for                              On Line 4, enter 85% of the difference between the IRC section
+    Individuals                              179 expense deduction using federal limitations and the deduction
+                              using N.C. limitations. Note: If you are required to add back IRC
+                              section 179 expenses in tax year 2022, you may deduct 20% of
+The starting point for North Carolina taxable income is federal          the amount added back in the first five taxable years beginning
+adjusted gross income as of April 1, 2021. This means that all           with tax year 2023. (For further guidance on IRC section 179, visit
+changes made to the Internal Revenue Code as of April 1, 2021,           the Department’s website.)
+apply when calculating North Carolina taxable income for tax
+year 2022 unless North Carolina specifically does not conform            Line 5. S Corporation Shareholder Built-in Gains Tax. Enter the
+                              amount by which a shareholder’s share of S Corporation income is
+to federal income tax law. For example, North Carolina does not          reduced under IRC section 1366(f)(2) for the taxable year by the
+conform to the federal standard deduction amount or to federal           amount of built-in gains tax imposed on the S Corporation under
+itemized deductions. Because there are areas of nonconformity            IRC section 1374.
+with federal income tax law, taxpayers may need to make
+modifications to federal adjusted gross income, (collectively            Line 6. Amount by Which Federal Basis Exceeds State Basis
+“N.C. adjustments”).                              for Property Disposed of in 2022. If you disposed of property in
+                              tax year 2022, enter the amount by which your basis of property
+                              under federal law exceeds your basis of property for state purposes.
+All taxpayers must determine if a N.C. adjustment applies to their
+N.C. income tax return. Importantly, Form D-400 Schedule S,              Line 7. Federal Net Operating Loss Deduction. Effective for
+provides a list of all available N.C. adjustments. (For information      tax year 2022, North Carolina no longer conforms to the federal
+Page 18
+
+net operating loss deduction. On Line 7, enter the amount of net
+operating loss you took on your 2022 federal income tax return.           Important: The “Reserved for Future Use” line will be used by
+Note: If you are required to add back your federal net operating          the Department to accommodate future changes to the 2022 tax
+loss, you may be able to deduct a N.C. net operating loss. (For           return, if applicable. The unauthorized use of this line may
+more information, see the instructions for Line 39.)                      prevent the Department from processing your tax return.
+
+Line 8. State, Local, or Foreign Income Tax Deducted by an S              Line 16. Total Additions. Add Lines 1 through 15. Enter the total
+Corporation, Partnership, or Estate and Trust. Enter the amount           on Line 16 and on Form D-400, Line 7. Important: If you enter an
+of a shareholder’s, partner’s, or beneficiary’s share of the amount       amount on Line 16, you must attach Form D-400 Schedule S to
+deducted under section 164 of the Code as state, local, or foreign        Form D-400. If you do not attach Form D-400 Schedule S to Form
+income tax by an S Corporation, Partnership, or Estate & Trust.           D-400, the Department may not be able to process your return.
+
+Line 9. Withdrawal of 529 Plan Contributions Not Used for
+Permissible Purpose. Effective for taxable years beginning on               Part B. Deductions from Federal Adjusted Gross Income
+                              (If you have items of income that are included in federal
+or after January 1, 2006, and repealed effective for taxable years          adjusted gross income but are not taxable to North Carolina,
+beginning on or after January 1, 2014, certain contributions made           complete Lines 17 through 41.)
+to North Carolina’s National College Savings Program (“N.C. 529
+Plan”) were deductible for state tax purposes.
+                              Line 17. State or Local Income Tax Refund. Enter the amount
+If you took a state tax deduction for contributions made to the N.C.      of any state or local income tax refund that is included in federal
+529 Plan while the deduction was in effect, and in tax year 2022,         adjusted gross income.
+you withdrew funds from the plan, enter the amount you deducted
+in prior tax years to the extent the funds withdrawn were not used        Line 18. Interest Income From Obligations of the United States
+for a purpose allowed under IRC section 529.                              or United States’ Possessions. Enter the amount of interest
+                              received from notes, bonds, and other obligations of the United
+Line 10. Discharge of Qualified Principal Residence                       States (such as U.S. savings bonds, treasury notes and bills, etc.)
+Indebtedness. North Carolina did not adopt the provision of IRC           or United States possessions.
+section 108 that allows an individual to exclude from federal gross
+income the cancellation of qualified principal residence debt.  On Line   Line 19. Taxable Portion of Social Security and Railroad
+10, enter the amount of qualified principal residence debt discharged     Retirement Benefits. Social Security and railroad retirement
+in 2022 excluded from federal gross income under IRC section 108.         benefits are not subject to state income tax. Enter any Title 2
+                              Social Security benefits received under the Social Security Act
+Line 11. Qualified Education Loan Payments Paid by                        and any Tier 1 or Tier 2 railroad retirement benefits received under
+Employer. North Carolina did not conform to the amendment to              the Railroad Retirement Act that were included in federal adjusted
+IRC section 127(c), which temporarily expanded the definition of          gross income. Railroad Retirement Act benefits include railroad
+“educational assistance” to include employer payments of qualified        unemployment insurance benefits and railroad sickness benefits.
+education loans, as defined in IRC section 221(d)(1).  On Line 11,
+enter the amount of payments made by your employer for qualified          Line 20. Retirement Benefits Received by Vested N.C. State
+education loans, as defined in IRC section 221(d)(1), excluded            Government, N.C. Local Government, or Federal Government
+from federal gross income under IRC section 127(c).                       Retirees, i.e. Bailey Settlement. As a result of the North
+                              Carolina Supreme Court’s decision in Bailey v. State of North
+Line 12. Business Meal Deduction in Excess of 50%. North                  Carolina, North Carolina may not tax certain retirement benefits
+Carolina did not conform to the temporary federal increase to the         received by retirees (or by beneficiaries of retirees) of the state
+50% limit on the business expense deduction for food or beverages         of North Carolina and its local governments or by United States
+provided by a restaurant. For federal income tax purposes, for tax        government retirees (including military). The exclusion applies
+year 2022, a business is allowed a 100% expense deduction for             to retirement benefits received from certain defined benefit
+food or beverages from a restaurant.                              plans, such as the North Carolina Teachers’ and State Employees’
+                              Retirement System, the North Carolina Local Governmental
+On Line 12, enter the difference between the business-related             Employees’ Retirement System, the North Carolina Consolidated
+expenses for food and beverages provided by a restaurant taken            Judicial Retirement System, the Federal Employees’ Retirement
+on the federal return and the amount allowed under the provisions         System, or the United States Civil Service Retirement System, if
+of IRC Section 274(n), as enacted as of May 1, 2020.                      the retiree had five or more years of creditable service as of
+                              August 12, 1989. The exclusion also applies to retirement benefits
+Line 13. Discharge of Certain Student Loan Debt. North                    received from the state’s §401(k) and §457 plans if the retiree had
+Carolina did not conform to IRC section 108(f)(5), as amended by          contributed or contracted to contribute to the plan prior to August
+the American Rescue Plan Act (“ARPA”), which permits a student            12, 1989. The exclusion does not apply to local government
+loan discharge under certain circumstances to be excluded from            §457 plans or to §403(b) annuity plans. Benefits from other state,
+federal gross income. Subject to the exceptions provided in G.S.          local, and federal retirement plans may or may not be excluded
+105-153.5(c)(22), an individual who excluded a student loan               depending on rulings in the Bailey case. The exclusion does not
+discharge from federal adjusted gross income under IRC section            apply to retirement benefits paid to former teachers and state
+108(f)(5) must add back the amount excluded on Line 13. (For              employees of other states and their political subdivisions.
+more information, see the 2022 Personal Taxes Bulletin available
+from the Department’s website.)                              A retiree entitled to exclude retirement benefits under Bailey from
+                              North Carolina income tax should claim a deduction on Line 20
+Line 14. Taxed Pass-Through Entity Loss. Effective for tax                for the amount of retirement benefits included in federal adjusted
+year 2022, North Carolina law allows an eligible S corporation and        gross income. Even if all your retirement is excludable under
+an eligible partnership to elect to pay North Carolina income tax at      Bailey, you must still file a North Carolina return if you meet the
+the entity level (collectively a “Taxed PTE”).                            minimum gross income filing requirements on page 6. A copy
+                              of Form 1099-R or Form W-2 received from the payer must be
+If you are a shareholder or a partner in a Taxed PTE, enter your          attached to the return to support the deduction.
+share of North Carolina loss from the Taxed PTE. Note: The Taxed
+PTE must report this amount to you on your 2022 North Carolina K-1.       Line 21. Certain Retirement Benefits Received by a Retired
+                              Member of the United States Uniformed Services Not Deducted
+Line 15. Reserved for Future Use. Do not enter an amount on               on Line 20. A retired member of the United States Uniformed
+this line. Leave the line blank.                              Services or their eligible beneficiary may deduct the following
+                              Page 19
+
+payments received from the United States government in 2022:             that would have been allowed had you not taken the federal credit.
+                              This deduction is allowed only to the extent North Carolina
+  •   Uniformed Service retirement payments received by a retired        does not allow a similar credit for the amount.
+      member who served at least 20 years in the Uniformed
+      Service or who was medically retired from the Uniformed            Line 30. Personal Education Student Account Deposits. You
+      Service. Note: The deduction does not apply to severance           may deduct the amount deposited during the taxable year to a
+      payments received by a person due to separation under 10           personal education savings account (“PESA”) under Article 41 of
+      U.S.C. Chapter 61.                              Chapter 115C of the General Statues to the extent the deposit is
+                              included in calculating federal adjusted gross income.
+  •   Payments from the Survivor Benefit Plan to a beneficiary
+      of a retired member who served at least 20 years in the            Line 31. Certain State Emergency Response and Disaster
+      Uniformed Services or who was medically retired from the           Relief Reserve Fund Payments. You may deduct the amount
+      Uniformed Services.                              paid from the State Emergency Response and Disaster Relief
+                              Reserve Fund for hurricane relief assistance to the extent this
+Important: Retirees of the United States Uniformed Services who          amount is included in federal adjusted gross income. This
+deducted retirement income on Line 20 under Bailey may not               amount does not include amounts paid to you from the State
+deduct the same retirement income on Line 21.                            Emergency Response and Disaster Relief Fund for goods or
+                              services provided by you.
+Line 22. Bonus Asset Basis. In the event of an actual or deemed
+transfer of an asset occurring on or after January 1, 2013, wherein      Line 32. Certain Economic Incentive Payments. You may
+the tax basis of the asset carries over from the transferor to the       deduct the amount received as an economic incentive payment
+transferee for federal income tax purposes, the transferee must add      pursuant to G.S. 143B-437.012 or Part 2G or Part 2H of Article 10
+any remaining bonus depreciation deductions allowed to the basis         of G.S. 143B to the extent this amount is included in federal
+of the transferred asset and depreciate the adjusted basis over any      adjusted gross income.
+remaining life of the asset. The transferor is not allowed any future
+bonus depreciation deductions. (For more information, see G.S.           Line 33. Certain N.C. Grant Payments. You may deduct the
+105-153.6(e) and (f), as well as the Department’s website.)              amount of grant payment received from the following North
+                              Carolina COVID-19 relief programs to the extent the payment is
+Line 23. Bonus Depreciation. You may deduct an amount equal              included federal adjusted gross income:
+to 20% of the bonus depreciation deduction added to federal                • Business Recovery Grant (“BRG”) program
+adjusted gross income on your 2017, 2018, 2019, 2020, and 2021             • ReTOOLNC program
+state tax returns.                              • Specific rent and utility assistance programs (For more
+                              information, see S.L. 2020-97.)
+Line 24. IRC Section 179 Expense. You may deduct an amount
+equal to 20% of the IRC section 179 expense deduction added to           Line 34. Certain Net Operating Loss Carrybacks. You may
+federal adjusted gross income on your 2017, 2018, 2019, 2020,            deduct an amount equal to 20% of the net operating loss carryback
+and 2021 state tax returns.                              added to federal adjusted gross income under G.S. 105-153.5(c2)
+                              (8), (9), or (10) on your 2013 through 2019 state tax return.
+Line 25. Recognized IRC Section 1400Z-2 Gain. You may
+                              Line 35. Excess Net Operating Loss Carryforward. You may
+deduct a gain included in federal adjusted gross income under
+                              deduct an amount equal to 20% of the excess net operating loss
+IRC section 1400Z-2 to the extent the same amount was included
+                              carryforward deduction added to federal adjusted gross income on
+in the calculation of N.C. taxable income in a prior tax year.           your 2019 and 2020 state tax return.
+Line 26. Gain From the Disposition of Exempt N.C. Obligations            Line 36. Excess Business Loss. You may deduct an amount
+Issued Before July 1, 1995. You may deduct the gain from the             equal to 20% of the excess business loss added to federal adjusted
+sale or disposition of North Carolina obligations issued before July     gross income on your 2018, 2019, and 2020 state tax return.
+1, 1995, from adjusted gross income if the law under which the
+obligations were issued specifically exempts the gain.                   Line 37. Business Interest Limitation. You may deduct an amount
+                              equal to 20% of the business interest limitation added to federal
+Line 27. Exempt Income Earned or Received by a Member                    adjusted gross income on your 2019 and 2020 state tax return.
+of a Federally Recognized Indian Tribe. You may deduct the
+income that meets both of the following requirements:                    Line 38. Taxed Pass-Through Entity Income. Effective for tax
+                              year 2022, North Carolina law allows an eligible S corporation and
+  a. Is earned or received by an enrolled member of any federally        an eligible partnership to elect to pay North Carolina income tax at
+     recognized Indian tribe.                              the entity level (collectively a “Taxed PTE”).
+  b. Is derived from activities on any federally recognized Indian
+     reservation while the member resides on the reservation.            If you are a shareholder or a partner in a Taxed PTE, enter your share
+     Income from intangibles having a situs on the reservation           of North Carolina income from the Taxed PTE. Note: The Taxed PTE
+     and retirement income associated with activities on the             must report this amount to you on your 2022 North Carolina K-1.
+     reservation are considered income derived from activities
+     on the reservation.                              Line 39. N.C. Net Operating Loss. Effective for tax year 2022,
+                              North Carolina no longer conforms to the federal net operating
+Line 28. Amount by Which State Basis Exceeds Federal Basis               loss deduction. If your deductions for tax year 2022 are more
+for Property Disposed of in 2022. If you disposed of property            than your income for tax year 2022, you may have an N.C. net
+in tax year 2022, you may deduct the amount by which your basis          operating loss. To compute your N.C. net operating loss, use Form
+of the property for state tax purposes exceeds your basis of the         NC-NOL, which is available on the Department’s website. (For
+property for federal tax purposes.                              more information on Taxed PTEs, see the 2022 Personal Taxes
+                              Bulletin, which is available from the Department’s website.)
+Line 29. Ordinary and Necessary Business Expense Reduced
+or not Allowed Due to Claiming a Federal Tax Credit in Lieu of a         Line 40. Reserved for Future Use. Do not enter an amount on
+Deduction. If you claimed a federal tax credit against your federal      this line. Leave the line blank.
+income tax liability, or if you claimed the federal Employee Retention
+Credit against your federal payroll tax, you may deduct the amount       Important: The “Reserved for Future Use” line will be used by
+of qualified business expenses not deducted on your federal return       the Department to accommodate future changes to the 2022 tax
+Page 20
+
+return, if applicable. The unauthorized use of this line may             joint accounts, the proration is based on the income reported by
+prevent the Department from processing your tax return.                  each spouse for that taxable year.
+
+Line 41. Total Deductions. Add Lines 17 through 22, 23f, 24f,            Line 5. Home Mortgage Interest and Real Estate Property
+and 25 through 40. Enter the total on Line 41 and on Form D-400,         Taxes after Limitation. Compare Line 3 with Line 4 and enter the
+Line 9. Important: If you enter an amount on Line 41, you must           smaller amount.
+attach Form D-400 Schedule S to Form D-400. If you do not attach
+Form D-400 Schedule S to Form D-400, the Department may not              Line 6. Charitable Contributions. Enter the amount allowed as
+be able to process your return.                              a deduction for charitable contributions under IRC section 170 for
+                              tax year 2022.
+                              Line 7a. Medical and Dental Expense Before Limitation. Enter
+  Instructions for Form D-400 Schedule                              the amount allowed as a deduction for medical and dental expenses
+  A, N.C. Itemized Deductions                              under IRC section 213. Do not include on Line 7a items that are
+                              not included in federal adjusted gross income. For example, do not
+                              include insurance premiums paid by your employer.
+You may deduct from federal adjusted gross income either the
+N.C. standard deduction or N.C. itemized deductions even if you          Line 7b. Enter the Amount from Form D-400, Line 6. If the
+                              amount on Line 6 is negative, fill in the circle next to the line to
+did not claim itemized deductions on your federal return. In most
+                              indicate the amount is negative.
+cases, your state income tax will be less if you take the larger of
+your N.C. itemized deductions or your N.C. standard deduction. (If       Line 7c. Multiply Line 7b by 7.5% (0.075). If this amount is zero
+you choose to claim North Carolina itemized deductions, complete         or less, enter a zero on Line 7c.
+Lines 1 through 10.)
+                              Line 7d. Medical and Dental Expenses after Limitation.
+N.C. Standard Deduction. The standard deduction for most                 Subtract Line 7c from Line 7a. If Line 7c is more than Line 7a,
+individuals can be obtained from the N.C. Standard Deduction             enter a zero on Line 7d.
+Chart on page 14 of these instructions or from the N.C. Standard
+                              Line 8. Repayment of Claim of Right Income. You may be
+Deduction Chart printed on Form D-400 Schedule A.
+                              entitled to a deduction for the repayment of income included in
+                              federal adjusted gross income in an earlier tax year because it
+N.C. Itemized Deductions. North Carolina itemized deductions
+                              appeared that you had an unrestricted right to such income, to
+are not identical to federal itemized deductions. To determine the
+                              the extent the repayment is not deducted in arriving at federal
+amount of N.C. itemized deductions, complete Lines 1 through
+                              adjusted gross income in 2022. If the repayment is more than
+10. Important: If you deduct N.C. itemized deductions, you must
+                              $3,000, the deduction is the amount of repayment. Note: If you
+include Form D-400 Schedule A with Form D-400.
+                              claimed itemized deductions on your 2022 federal income tax
+                              return, enter the amount claimed on federal Schedule A, Line 16.
+Line 1. Home Mortgage Interest. Enter the amount allowed
+                              If the repayment is $3,000 or less, refer to the worksheet below to
+as a deduction for interest paid or accrued during tax year 2022
+                              calculate your deduction.
+under section 163(h) of the Code with respect to any   qualified
+residence, excluding mortgage insurance premiums. Note:
+North Carolina did not conform to the extension of the federal                     Repayment of Claim of Right Worksheet
+provision to allow mortgage insurance premiums as   qualified
+residence interest. (For a definition of qualified residence, see         Repayment of amounts under a claim of right if $3,000 or less:
+federal publication 936, Home Mortgage Interest Deduction.)               1. Enter the amount of claim of right income
+                              repaid during 2022. ................................................1.____________
+Line 2. Real Estate Property Taxes. Enter the amount allowable            2. Enter amount from D-400 Line 6, federal
+                              adjusted gross income.. .........................................2.____________
+as a deduction for property taxes paid or accrued on real estate          3. Multiply Line 2 by 2% (0.02) (If negative, enter
+under IRC section 164 for tax year 2022.  An individual that files a         the number zero)....................................................3.____________
+joint return, single return, or as head of household may not deduct       4. Subtract Line 3 from Line 1. Enter amount on
+more than $10,000 of real estate property taxes while married                Form D-400, Schedule A, Line 8............................4.____________
+individuals filing separately may not deduct more than $5,000.
+                              Line 9. Reserved for Future Use. Do not enter an amount on this
+Line 3. Home Mortgage Interest and Real Estate Property                  line. Leave the line blank.
+Taxes before Limitation. Add Lines 1 and 2 and enter the result
+on Line 3.
+                              Important: The “Reserved for Future Use” line will be used by
+Line 4. Home Mortgage Interest and Real Estate Property Taxes            the Department to accommodate future changes to the 2022 tax
+Limitation. Statutorily, the sum of qualified mortgage interest and      return, if applicable. The unauthorized use of this line may
+real estate property taxes claimed may not exceed $20,000. For           prevent the Department from processing your tax return.
+spouses filing as married filing separately or married filing jointly,
+the total mortgage interest and real estate property taxes claimed       Line 10. Total N.C. Itemized Deductions. Add Lines 5, 6, 7d, 8,
+by both spouses combined may not exceed $20,000. For spouses             and 9. This is the amount of North Carolina itemized deductions
+filing as married filing separately with a joint obligation for home     that you may deduct on Form D-400, Line 11.
+mortgage interest and real estate property taxes, the deduction
+for these items is allowable to the spouse who actually paid
+them. If the amount of home mortgage interest and real estate               If you claim N.C. itemized deductions, you must attach
+                              Form D-400 Schedule A to Form D-400. If you do not
+property taxes paid by both spouses exceeds twenty thousand                 attach Form D-400 Schedule A to Form D-400, the
+dollars ($20,000), the deductions must be prorated based on the             Department may not be able to process your return.
+percentage paid by each spouse. For joint obligations paid from
+                              Page 21
+
+                              Example: If you received interest income from obligations of
+   Instructions for Form D-400 Schedule                              a state other than N.C. of $1,200 evenly during the year and
+                              you became a North Carolina resident on July 1, you should
+   PN, Part-Year Resident                              enter $1,200 on Line 17a of Column A and $600 on Line 17a of
+                              Column B.
+   and Nonresident Schedule
+                              Line 18. Total Additions. For Column A and Column B, add
+If you or your spouse, if married filing jointly, were not a full-year   Lines 17a through 17e. Enter the total of each column on Line 18.
+resident of North Carolina during tax year 2022, you must complete
+Form D-400 PN to determine what percent of your federal gross            Lines 19a through 19h. North Carolina Deductions from
+income, as adjusted, is subject to North Carolina income tax. You        Federal Adjusted Gross Income. In Column A, enter the
+are a “part-year resident” if you moved to North Carolina and            amounts entered on Form D-400 Schedule S, Part B, that relate
+became a resident during the tax year, or you moved out of North         to gross income. In Column B, enter the amount of Column A
+Carolina and became a resident of another state during the tax           that is applicable to North Carolina. Important: Lines 19a through
+year. You are a “nonresident” if you were not a resident of North        19g specifically list N.C. adjustments that may be deducted from
+Carolina at any time during the tax year. (For more information,         an individual’s federal adjusted gross income, when applicable.
+see “Who Must File a North Carolina Individual Income Tax                Line 19h is a total of several N.C. adjustments specifically listed
+Return?” on page 5.)                              on Form D-400 Schedule PN-1. Before making an entry on Line
+                              19h, you should review Part B of Form D-400 Schedule PN-1, to
+                              determine if you are allowed to make additional N.C. adjustments
+  Part A. Residency Status                              that relate to gross income.
+
+You and your spouse, if married filing jointly, must fill in the         Line 20. Total Deductions. For Column A and Column B, add
+applicable circle(s) indicating your residency status for tax year       Lines 19a through 19h. Enter the total of each column on Line 20.
+2022. Part-year residents must also enter the dates of North
+Carolina residency in the boxes provided.                              Line 21. Total Income Modified by N.C. Adjustments. For
+                              Column A and Column B, add Line 16 plus Line 18 minus Line 20.
+  Part B. Allocation of Income for Part-Year Residents and
+  Nonresidents                              Part C. Part-Year Residents and Nonresidents Taxable
+                              Percentage
+Lines 1 through 15. In Column A, Lines 1 through 15, enter the
+income you received from all sources during tax year 2022. (If you       Line 22. Enter the amount from Column B, Line 21. If the amount
+filed a 2022 federal income tax return, enter the amounts reported       on Line 22 is negative, fill in the circle next to the Line to indicate
+on your federal return.) If married filing jointly, you must include     the amount is negative.
+the total income from all sources of both spouses, even if only one
+spouse is a resident. In Column B, enter the amount of Column A          Line 23. Enter the amount from Column A, Line 21. If the amount
+received from North Carolina sources or income received while a          on Line 23 is negative, fill in the circle next to the Line to indicate
+resident of North Carolina.                              the amount is negative.
+
+NOTE: A part-year resident must include all income received              Line 24. Divide Line 22 by Line 23. This is the percentage of your
+while a resident of North Carolina. This would include income            federal adjusted gross income, as adjusted, that is subject to North
+from another state if this income was received while a resident          Carolina income tax. The resulting percentage may be greater
+of North Carolina. In addition, a part-year resident receiving           than 100%. Enter the result as a decimal amount; round to four
+partnership income from a partnership doing business in North            decimal places on Form D-400, Line 13.
+Carolina and in one or more other states must prorate the
+partner’s share of the partnership’s income attributable and not           If you enter an amount on Form D-400, Line 13, you MUST
+attributable to North Carolina between the partner’s periods of            attach Form D-400, Schedule PN to Form D-400. If you do
+residence and non-residence in accordance with the number of               not, the Department may be unable to process your return.
+days in each period.
+
+Line 16. Total Income. For Column A and Column B, add Lines 1
+through 15. Enter the total of each column on Line 16.                      Instructions for Form D-400 Schedule
+Lines 17a through Line 17e. North Carolina Additions to
+                              PN-1, Other Additions and Other
+Federal Adjusted Gross Income. In Column A, enter the                       Deductions
+amounts entered on Form D-400 Schedule S, Part A, that relate to
+gross income. In Column B, enter the amount of Column A that is
+applicable to North Carolina. Important: Lines 17a through 17d           If you or your spouse, if married filing jointly, are required to file
+specifically list N.C. adjustments that are required to be added back    Form D-400 Schedule PN, you must review Form D-400 Schedule
+to an individual’s federal adjusted gross income, when applicable.       PN-1 to determine if you need to report N.C. adjustments that
+Line 17e is a total of several N.C. adjustments specifically listed      relate to gross income that were not specifically listed on Form
+on Form D-400 Schedule PN-1. Before making an entry on Line              D-400 Schedule PN. N.C. adjustments that relate to gross income
+17e, you must review Part A of Form D-400 Schedule PN-1 to               for tax year 2022 that do not have a designated line on Form D-400
+determine if you are required to make additional N.C. adjustments        Schedule PN for tax year 2022 are listed on Form D-400 Schedule
+that relate to gross income.                              PN-1 for tax year 2022.
+Page 22
+
+  Part A. Other Additions to Federal Adjusted Gross Income That Relate to Gross Income
+
+Lines 1 through 11. In Column A, enter the amount entered on Form D-400 Schedule S, Part A. In Column B, enter the amount of
+Column A that is applicable to North Carolina. Important: Do not enter an amount on Column A, Line 11, or Column B, Line 11. Leave
+these lines blank. These lines will be used by the Department to accommodate future changes to the 2022 tax return, if applicable. The
+unauthorized use of these lines may prevent the Department from processing your tax return.
+
+Line 12. Total Other Additions. For Column A and Column B, add Lines 1 through 11. Enter the total of Column A on Line 12 and on Form
+D-400 Schedule PN, Column A, Line 17e. Enter the total of Column B on Line 12 and Form D-400 Schedule PN, Column B, Line 17e.
+
+  Part B. Other Deductions From Federal Adjusted Gross Income That Relate to Gross Income
+
+Lines 13 through 29. In Column A, enter the amount entered on Form D-400 Schedule S, Part B. In Column B, enter the amount of
+Column A that is applicable to North Carolina. Important: Do not enter an amount on Column A, Line 29, or Column B, Line 29. Leave
+these lines blank. These lines will be used by the Department to accommodate future changes to the 2022 tax return, if applicable. The
+unauthorized use of these lines may prevent the Department from processing your tax return.
+
+Line 30. Total Other Deductions. For Column A and Column B, add Lines 13 through 29. Enter the total of Column A on Line 30 and on
+Form D-400 Schedule PN, Column A, Line 19h. Enter the total of Column B on Line 30 and on Form D-400 Schedule PN, Column B, Line 19h.
+
+    If you enter an amount on Form D-400 Schedule PN, Line 17e or Line 19h, you MUST attach Form D-400, Schedule PN-1 to
+    Form D-400. If you do not, the Department may be unable to process your return. Failure to substantiate a tax deduction may
+    result in the disallowance of the deduction.
+
+
+
+   Instructions for Form D-400TC, Individual Income Tax Credits
+
+Form D-400TC and, if applicable, Form NC-478, and Form NC-Rehab must be filed for any taxable year in which you are eligible to claim
+a tax credit or an installment of a tax credit against your tax liability. This requirement applies even if your tax liability is not large enough
+for you to benefit from the credit.  (For further information on tax credits, refer to the Department’s bulletins for individual income tax
+available on the Department’s website.)
+
+    If you claim a tax credit on Form D-400, Line 16, you MUST attach Form D-400TC to Form D-400. If you do not, the Department
+    may be unable to process your return. Failure to substantiate a tax credit may result in the disallowance of that credit. For
+    more information on tax credits, see the Department’s website.
+
+
+  Part 1. Credit for Income Tax Paid to Another State or Country – N.C. Residents Only
+
+When income is taxed by North Carolina for a period during which you were a legal resident of North Carolina and the same income is
+also taxed by another state or country because it was earned in or derived from sources within that state or country, a tax credit may be
+claimed, but not on the basis of a withholding statement alone. Important: No credit is allowed for income taxes paid to a city, county, or
+other political subdivision of a state or country or to the federal government. Nonresidents are not entitled to this tax credit.
+
+North Carolina residents must complete Form D-400 and calculate North Carolina income tax. Then, complete Part 1 of Form D-400TC to
+determine the amount of allowable tax credit. Note: If you wish to claim a tax credit for taxes paid to more than one state or country, do
+not complete Lines 1 through 6. Instead, use the “Out-of-State Tax Credit Worksheet” on page 23 to determine the amount of allowable
+tax credit for each state or country.
+
+Line 1. Total Income from All Sources while a Resident of N.C. Modified by N.C. Adjustments to Federal Adjusted Gross Income.
+Enter on Line 1 the total amount of income from all sources you received while a resident of North Carolina, adjusted by the applicable
+additions and deductions to federal adjusted gross income that relate to gross income that you listed on Form D–400 Schedule S, Parts A
+and B. Important: If the amount on Line 1 is negative, enter the amount and fill in the circle located next to Line 1 to indicate the amount
+is negative.
+
+Line 2. Portion of Line 1 that was Taxed by Another State or Country. Enter on Line 2 the portion of total income from all sources you
+received while a resident of North Carolina, adjusted by the applicable additions and deductions to federal adjusted gross income that relate
+to gross income (from Line 1, above), that was taxed by another state or country. Include on Line 2 your share of any S Corporation income
+that is attributable to and taxed by another state, whether or not the other state taxed the income at the individual or corporate level.
+
+Line 3. Divide Line 2 by Line 1. Enter the result as a decimal amount; round to four decimal places.
+
+Line 4. Total North Carolina Income Tax. Enter the amount from Form D-400, Line 15.
+                              Page 23
+
+Line 5. Multiply Line 4 by Line 3
+
+Line 6. Amount of Net Tax Paid to the Other State or Country on the Income Shown on Line 2. Enter on Line 6 only the amount of
+net tax paid to another state or country shown on Line 2. The amount of net tax paid is any prepayment of tax (tax withheld, estimated
+income tax payments, amount paid with an extension, etc.) plus any additional tax paid less any refunds received or expected to be
+received. Include on Line 6 the net tax you paid to another state on your share of S Corporation income or your pro rata share of the net
+corporate tax paid by the S Corporation to another state that taxes the corporation rather than the shareholder. Attach a schedule showing
+the total amount of tax paid to the other state by the S Corporation, and how your pro rata share of the tax was determined. Important:
+You must attach a copy of the tax return filed with the other state or country and a copy of your check, receipt or other proof showing
+payment of income tax paid to the other state or country.
+
+Line 7a. Credit for Income Tax Paid To Another State or Country. Enter the lesser of Line 5 or Line 6. This is the amount of tax credit
+for income tax paid to another state or country.
+
+                              Out-of-State Tax Credit Worksheet
+                              (Use a separate worksheet to determine the separate credit for each state or country.)
+
+
+ 1. Total income (loss) from all sources while a resident of N.C. modified by N.C. adjustments
+    to federal gross income.....................................................................................................................................................1.______________
+
+ 2. The portion of Line 1 that was taxed by the other state or country....................................................................................2.______________
+
+ 3. Divide Line 2 by Line 1 and enter the result as a decimal amount (Round to four decimal places)..................................3.______________                              .
+ 4. Enter total North Carolina income tax (From Form D-400, Line 15)..................................................................................4.______________
+
+ 5. Multiply Line 4 by Line 3....................................................................................................................................................5.______________
+
+ 6. Amount of net tax paid to the other state or country on the income shown on Line 2 (See above
+    for definition of net tax paid.).............................................................................................................................................6.______________
+
+ 7. Enter the lesser of Line 5 or Line 6. To determine the total amount of credit for income tax paid to another state or
+    country, add the amount of Line 7 on each worksheet and enter the total on Form D-400TC, Line 7a. On Line 7b,
+    be sure to enter the number of states or countries for which a credit is claimed. .................................................7.______________
+
+
+
+  Part 2. Credits for Rehabilitating Historic Structures
+
+Article 3D - Historic Rehabilitation Tax Credits.  This Article expired for qualified rehabilitation expenditures and rehabilitation expenses
+incurred on or after January 1, 2015. To claim a tax credit under Article 3D, the historic property must be placed in service before January
+1, 2023. (For additional information on Article 3D credits, see G.S. 105-129.35, G.S. 105-129.36, and the Department’s website.)
+
+Line 8a. Enter the amount of qualified expenditures incurred prior to January 1, 2015, with respect to an income-producing historic
+structure placed in service during tax year 2022. Important: Enter the amount of qualifying expenditures only in the first year the credit
+is taken.
+
+Line 8b. Enter the installment amount of the tax credit for rehabilitating an income-producing historic structure.
+
+Lines 9a.  Enter the amount of qualified expenses incurred prior to January 1, 2015, with respect to a nonincome-producing historic
+structure placed in service during tax year 2022. Important: Enter the amount of qualifying expenses only in the first year the credit is
+taken.
+
+Line 9b. Enter the installment amount of the tax credit for rehabilitating a nonincome-producing historic structure.
+
+Article 3H - Mill Rehabilitation Tax Credit. To claim a tax credit for rehabilitating a historic mill facility, an application for an eligibility
+certification must have been submitted to the State Historic Preservation Officer.  (For additional information on Article 3H credits, see
+G.S. 105-129.71, G.S. 105-129.72, and the Department’s website.)
+
+Line 10a. Enter the amount of qualified rehabilitation expenditures with respect to an income-producing historic mill facility placed in
+service during tax year 2022. Important: Enter the amount of qualifying expenditures only in the first year the credit is taken.
+
+Line 10b. Enter the total amount of tax credit for rehabilitating an income-producing historic mill facility.
+
+Line 11a.  Enter the amount of qualified rehabilitation expenditures with respect to a nonincome-producing historic mill facility placed in
+service during tax year 2022. Important: Enter the amount of qualifying expenditures only in the first year the credit is taken.
+Page 24
+
+Line 11b. Enter the installment amount of the tax credit for rehabilitating a nonincome-producing historic mill facility.
+
+Article 3L - Historic Rehabilitation Tax Credits Investment Program. Article 3L replaced the historic rehabilitation tax credits generally
+available under Article 3D.  To claim a tax credit under Article 3L, qualified rehabilitation expenditures and expenses must be placed in
+service during tax year 2022. (For additional information on Article 3L, see G.S. 105-129.105, G.S. 105-129.106, and the Department’s
+website.) Important: To claim a credit under Article 3L, you must complete Form NC-Rehab and attach Form NC-Rehab to the
+front of Form D-400.
+
+Line 12. Enter the total amount of tax credit for rehabilitating an income-producing historic structure. (From Form NC-Rehab, Part 4.)
+
+Line 13. Enter the total amount of the tax credit for rehabilitating a nonincome-producing historic structure. (From Form NC-Rehab, Part 4.)
+
+ Part 3. Computation of Total Tax Credits to be Taken in Tax Year 2022
+
+Line 14. Enter the amount of tax credits carried over from previous tax years. Important: Do not include any carryover of income tax
+credits taken on Form NC-478 or Form NC-Rehab.
+
+Line 15. Leave the line blank. This line will be used by the Department to accommodate future changes to the 2022 tax return, if
+applicable. The unauthorized use of this line may prevent the Department from processing your tax return.
+
+Line 16. Add Lines 7a, 8b, 9b, 10b, 11b, 12, 13, 14, and 15.
+
+Line 17. Enter the amount of North Carolina income tax (From Form D-400, Line 15).
+
+Line 18. Enter the lesser amount of Line 16 or Line 17.
+
+Line 19. Enter the total amount of business incentive and energy tax credits taken in 2022. (Attach Form NC-478 and any required
+supporting schedules to the front on Form D-400.)
+
+Note: Many of the business incentive and energy tax credits available to individuals are repealed or are designated for sunset. Please
+refer to each specific Article for details.  A taxpayer that qualified for a tax credit that has expired or sunset may continue to take any
+remaining installments or carryovers in 2022 if the taxpayer continues to meet the statutory eligibility requirements previously required
+of each particular tax credit. In most cases, the Form NC-478 series is used to calculate and report business incentive and energy tax
+credits, less the sum of all other credits that the taxpayer claims. (For additional information on tax credits and to obtain Form NC-478 tax
+forms, see the Department’s website.)
+
+Line 20. Add Lines 18 and 19. This is the total amount of tax credits to be taken for tax year 2022. Enter the amount of Line 20 on
+Form D-400, Line 16. The amount of Line 20 cannot exceed the tax shown due on Form D-400, Line 15.
+
+
+ The tax credits described in these instructions cannot exceed the tax liability for the tax year, reduced by other tax credits.
+
+
+
+
+   Instructions for Form D-400 Schedule AM, North Carolina Amended Schedule
+
+  General Instructions
+
+You must file an amended 2022 tax return if:
+
+  (1) You made an error or received additional information after you filed your original 2022 North Carolina income tax return.
+
+  (2) You need to report a N.C. net operating loss.
+
+  (3) The Internal Revenue Service (“IRS”) made changes to your 2022 federal return. You must report the changes to the state by filing
+      an amended return within six months from the date you receive a report from the IRS. If you do not amend your state return to
+      reflect the federal changes and the Department receives a report from the IRS, an assessment may be made by the Department
+      within three years from the date of receipt of the report. You also forfeit your right to any refund, which might have been due
+      because of the federal changes.
+
+  (4) You voluntarily filed an amended 2022 federal income tax return with the Internal Revenue Service (“IRS”) and the return contains
+      adjustments that increase the amount of your state tax payable. The North Carolina amended return must be filed within six months
+      of filing the federal amended return. If you file the North Carolina amended return within the time required by law, the period for the
+      Department to propose an assessment against you for any tax due is one year after the state amended return is filed or three years
+      after the original return was filed or due to be filed, whichever is later. If you do not file the North Carolina amended return within the
+      time period required by law, the period for the Department to propose an assessment against you for any tax due is three years after
+                              Page 25
+
+         the date the federal amended return was filed with the IRS. Note: If you voluntarily file an amended federal return with the IRS and
+         the return contains adjustments that decrease the amount of your state tax payable, the state amended return must be filed within the
+         general statute of limitations for refunds. The general statute of limitations for obtaining a refund of an overpayment is the later of the
+         following: (1) three years after the due date of the return, or (2) two years after the payment of the tax. If a valid extension is filed, a
+         refund claimed on an amended return may be filed within three years from the extended due date.
+
+When filing an amended North Carolina individual income tax return, fill in the “Amended Return” circle located at the top right of Form
+D-400. Attach Form D-400 Schedule AM to the front of Form D-400. You must attach the following information to your amended return,
+when applicable, as documentation to support the changes:
+
+     •    A copy of a federal audit report.
+     •    A copy of federal Form 1040X and supporting federal schedules and forms if changes are also applicable to your federal return.
+     •    W-2 and 1099 statements to verify a change in income tax withheld.
+     •    NC K-1 to verify tax payments made by a pass-through entity.
+     •    Form NC-NOL, Federal Form 1040X or Form 1045, including Schedule A and B, if amending as a result of a N.C. net operating loss.
+     •    Any other required schedule or supporting form.
+
+  If you filed forms D-400 Schedule S, D-400 Schedule A, D-400 Schedule PN, D-400 Schedule PN-1, or D-400TC with your
+  original return, you MUST file these forms with your amended return, even if there are no changes to these forms.
+
+
+  Specific Line Instructions
+
+Form D-400 Schedule AM. Enter the calendar or other tax year being amended, your name, address, and Social Security number in
+black or blue ink only. In addition, if you are married filing jointly, enter your spouse’s name and Social Security number. If your mailing
+address has changed since you filed your original 2022 North Carolina income tax return, fill in the applicable circle.  
+
+Fill in the circle(s) indicating the reasons you are amending your return and explain in detail the reason for each change. Attach the
+completed D-400 Schedule AM to Form D-400.
+
+Form D-400, Lines 1 through 21. Fill in the appropriate circle indicating the return is an amended return. Make any necessary changes
+to the original Form D-400 by showing the corrected amounts on Lines 1 through 21.
+
+Form D-400, Line 22. Include on Line 22 the amount paid with the original return (Form D-400, line 27) plus the additional tax paid since
+your original return was filed. If you did not pay the entire balance due shown on your original return, enter the actual amount that was
+paid. Do not include payments of penalties or interest.
+
+Form D-400, Line 24. Include on Line 24 the overpayment, if any, shown on the original return (Form D-400, Line 28). If the overpayment
+claimed on your original return was previously adjusted by the Department, enter the adjusted overpayment on Line 24. This amount
+includes any portion that was refunded, applied to any outstanding debt, or to estimated income tax, or contributed to the N.C. Nongame
+and Endangered Wildlife Fund, the N.C. Education Endowment Fund, or the N.C. Breast and Cervical Cancer Program. Important: Do
+not include interest you received on any refunds.
+
+Form D-400, Line 29. If you elected to have your original refund applied to your estimated income tax, do not enter this amount again on
+Line 29. However, you may elect to have an overpayment from your 2022 amended return applied to your 2023 estimated income tax if
+your amended return is filed by January 15, 2024.
+
+Form D-400, Lines 30, 31, and 32. If you wish to contribute part or all of your overpayment from your 2022 amended return to: (1) the
+N.C. Nongame and Endangered Wildlife Fund, (2) the N.C. Education Endowment Fund, or (3) the N.C. Breast and Cervical Cancer
+Program, enter the amount of the contribution on Lines 30 through 32 as applicable. Important: If you previously elected to have your
+original refund applied to the N.C. Nongame and Endangered Wildlife Fund, the N.C. Education Endowment Fund, or the N.C. Breast and
+Cervical Cancer Program, do not enter these amounts again on Lines 30 through 32 since these amounts have already been deducted
+from your original refund.
+
+Amended Return Payment Options. When filing an amended return, individuals that owe additional tax can pay the additional tax due
+using one of the following options:
+
+  • Pay Online - You can pay your tax online by bank draft (free), MasterCard or Visa ($2 convenience fee for every $100 paid). (For
+    more information, see the Department’s website.)
+
+  • Payment Voucher - If you do not pay your tax online, you must generate a personalized D-400V Amended payment voucher. The
+    personalized payment voucher is located on the Department’s website. The voucher allows the Department to process the amended
+    return payment more accurately and efficiently with fewer errors.  Enclose the completed voucher and payment with your amended
+    return. Do not send cash. Write your name, address, and the last four digits of you Social Security number(s) on your payment.
+Page 26
+
+
+  Consumer Use Tax for Taxpayers Who Do Not Have Complete Records of Out-Of-State Purchases
+  Taxpayers who owe consumer use tax and who do not have any records of out-of-state purchases for tax year 2022 may
+  use the table below to estimate the amount of consumer use tax due for tax year 2022.
+                 If Line 14, D-400 is:                            If Line 14, D-400 is:		If Line 14, D-400 is:
+                     But Less        Use Tax                           But Less       Use Tax                            But Less
+        At Least      Than          Amount is              At Least     Than         Amount is               At Least     Than          Use Tax
+                              Amount is
+    $          0 - 2,200............. $ 1                $ 15,600 - 17,000........... $ 11
+           2,200 - 3,700................ 2                 17,000 - 18,500.............. 12                 $ 30,400 - 31,900........... $ 21
+           3,700 - 5,200................ 3                 18,500 - 20,000.............. 13                   31,900 - 33,300.............. 22
+           5,200 - 6,700................ 4                 20,000 - 21,500.............. 14                   33,300 - 34,800.............. 23
+           6,700 - 8,100................ 5                 21,500 - 23,000.............. 15                   34,800 - 36,300.............. 24
+           8,100 - 9,600................ 6                 23,000 - 24,400 ............ 16                    36,300 - 37,800.............. 25
+           9,600 - 11,100................ 7                24,400 - 25,900.............. 17                   37,800 - 39,300.............. 26
+          11,100 - 12,600................ 8                25,900 - 27,400.............. 18                   39,300 - 40,700.............. 27
+          12,600 - 14,100................ 9                27,400 - 28,900.............. 19                   40,700 - 42,200.............. 28
+          14,100 - 15,600.............. 10                 28,900 - 30,400.............. 20                   42,200 - 43,700.............. 29
+                              		43,700  - 45,200.............. 30
+                              45,200 and over................ Line 14 x .000675
+
+
+  Consumer Use Worksheet for Taxpayers Who Have Records of Out-of-State Purchases
+ Taxpayers who owe consumer use tax and who have records of out-of-state purchases for tax year 2022 may use the
+ worksheet below to determine the amount of consumer use tax due for tax year 2022.
+ 1. Enter the total amount of out-of-state purchases, including delivery charges,
+    for 1/1/22 through 9/30/2022................................................................................................................ 1._________
+ 2. Multiply Line 1 by 7.5% (.075) in Durham and Orange Counties; 7.25% (.0725) in Mecklenburg and
+    Wake Counties; 7%(.07) in Alexander, Anson, Ashe, Bertie, Buncombe, Cabarrus, Catawba,
+    Chatham, Cherokee, Clay, Cumberland, Davidson, Duplin, Edgecombe, Forsyth, Gaston, Graham,
+    Greene, Halifax, Harnett, Haywood, Hertford, Jackson, Jones, Lee, Lincoln, Madison, Martin,
+    Montgomery, Moore, New Hanover, Onslow, Pasquotank, Pitt, Randolph, Robeson, Rockingham,
+    Rowan, Rutherford, Sampson, Stanly, Surry, Swain, and Wilkes Counties; and 6.75% (.0675) in all
+    other counties, and enter the amount . ................................................................................................. 2._________
+ 3. Enter the total amount of out-of-state purchases, including delivery charges,
+    for 10/1/2022 through 12/31/2022 . ..................................................................................................... 3._________
+ 4. Multiply Line 3 by 7.5% (.075) in Durham and Orange Counties; 7.25% (.0725) in Mecklenburg and
+    Wake Counties; 7%(.07) in Alexander, Alleghany, Anson, Ashe, Bertie, Buncombe, Cabarrus, Catawba,
+    Chatham, Cherokee, Clay, Cumberland, Davidson, Duplin, Edgecombe, Forsyth, Gaston, Graham,
+    Greene, Halifax, Harnett, Haywood, Hertford, Jackson, Jones, Lee, Lincoln, Madison, Martin,
+    Montgomery, Moore, New Hanover, Onslow, Pasquotank, Pitt, Randolph, Robeson, Rockingham,
+    Rowan, Rutherford, Sampson, Stanly, Surry, Swain, and Wilkes Counties; and 6.75% (.0675) in all
+    other counties, and enter the amount................................................................................................... 4._________
+ 5. Enter the amount of sales tax legally and properly paid to another state on the purchases.
+    This amount may not exceed the total of Lines 2 and 4 ..................................................................... 5._________
+ 6. Add Lines 2 and 4, then subtract Line 5 and enter the result, rounded to the nearest whole
+    dollar, here and on Form D-400, Line18 ............................................................................................. 6._________
+
+
+                              Mailing Address
+                              For Original Returns Only:
+  If you are due   N.C. Department of Revenue                              If you are not              N.C. Department of Revenue
+     a refund:    P.O. Box R                              due a refund:          P.O. Box 25000
+                              Raleigh, NC 27634-0001                              Raleigh, NC 27640-0640
+                              For Amended Returns Only:
+                              N.C. Department of Revenue, P.O. Box 25000, Raleigh, NC 27640-0640
+
+                              Property for Sale
+  Looking for a bargain on good used vehicles, furniture, appliances, tools, and jewelry? Visit www.ncdor.gov/seized-
+  property-auctions-collection-division and click on Vehicles and Property Available for Auction.
+                              Follow Us
+
+
+30,000 copies of this booklet were printed at a cost of $7,598.40 or approximately $0.2533 each
+

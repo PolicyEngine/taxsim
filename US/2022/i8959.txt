@@ -1,0 +1,299 @@
+Source: https://www.irs.gov/pub/irs-prior/i8959--2022.pdf
+SHA-256 of the PDF: aa16758e905dd0bf8a9811027caf196f595a44a79fb184efbe54a1a7979d92eb
+
+2022                              Department of the Treasury
+                              Internal Revenue Service
+
+Instructions for Form 8959
+Additional Medicare Tax
+Section references are to the Internal            If you are filing Form 8959,     For more information on Additional
+Revenue Code unless otherwise noted.              you must file one of the forms   Medicare Tax, go to IRS.gov/
+                              !
+                              CAUTION listed earlier.                  ADMTfaqs.
+Future Developments
+For the latest information about
+                              Additional Medicare Tax. A 0.9%          Who Must File
+                              Additional Medicare Tax applies to       You must file Form 8959 if one or
+developments related to Form 8959
+                              your Medicare wages, Railroad            more of the following applies to you.
+and its instructions, such as
+                              Retirement Tax Act (RRTA)                • Your Medicare wages and tips on
+legislation enacted after they were
+                              compensation, and self-employment        any single Form W-2 (box 5) are
+published, go to IRS.gov/Form8959.
+                              income above a threshold amount.         greater than $200,000.
+                              The threshold amounts are listed in      • Your RRTA compensation on any
+Reminders                              the chart on this page.                  single Form W-2 (box 14) is greater
+Missing or incorrect Form W-2.               Medicare wages and                    than $200,000.
+Your employer is required to furnish      self-employment income are               • Your total Medicare wages and tips
+Form W-2, Wage and Tax Statement,         combined to determine if your income     plus your self-employment income, if
+to you no later than January 31, 2023.    exceeds the threshold. A                 any (including the Medicare wages
+If you don't receive your Form W-2 by     self-employment loss shouldn't be        and tips and self-employment income
+early February, see Tax Topic 154 to      considered for purposes of this tax.     of your spouse, if married filing
+find out what to do. Tax topics are       RRTA compensation should be              jointly), are greater than the threshold
+available at IRS.gov/TaxTopics. Even      separately compared to the threshold.    amount for your filing status in the
+if you don't get a Form W-2, you must        Your employer is responsible for      chart on this page.
+still figure your Additional Medicare     withholding the 0.9% Additional          • Your total RRTA compensation and
+Tax. If you lose your Form W-2 or it is   Medicare Tax on your Medicare            tips (Form W-2, box 14) (including the
+incorrect, ask your employer for a new    wages or RRTA compensation paid in       RRTA compensation and tips of your
+one.                              excess of $200,000 in a calendar         spouse, if married filing jointly) is
+                              year. Your employer is required to       greater than the threshold amount for
+Forms W-2 of U.S. territories.
+                              begin withholding Additional Medicare    your filing status in the chart on this
+References to Form W-2 on Form
+                              Tax in the pay period in which your      page.
+8959 and in these instructions also
+apply to Forms W-2AS, W-2CM,              wages or compensation for the year          Your Medicare wages include your
+W-2GU, W-2VI, and 499R-2/W-2PR.           exceed $200,000 and continue to          wages and tips from Form W-2, box 5;
+However, for Form 499R-2/W-2PR,           withhold it in each pay period for the   your tips from Form 4137, line 6; and
+Medicare wages and tips are reported      remainder of the calendar year.          your wages from Form 8919, line 6.
+in box 22 and Medicare tax withheld is    More information. The IRS and the           Your self-employment income
+reported in box 23.                       Treasury Department have issued          includes amounts from Schedule SE,
+                              final regulations (T.D. 9645) on the     Part I, line 6. But negative amounts
+General Instructions                      Additional Medicare Tax. The final       shouldn't be considered for purposes
+                              regulations are available at             of Form 8959.
+Purpose of Form                           IRS.gov/irb/2013-51_IRB#TD-9645.
+Use Form 8959 to figure the amount
+of Additional Medicare Tax you owe
+and the amount of Additional              Threshold Amounts for Additional Medicare Tax
+Medicare Tax withheld by your
+                              Note. The threshold amounts below aren't indexed for inflation.
+employer, if any. You will carry the
+amounts to one of the following
+returns.                              Filing Status                            Threshold Amount
+• Form 1040.
+• Form 1040-SR.                           Married filing jointly                   $250,000
+• Form 1040-NR.                           Married filing separately                $125,000
+• Form 1040-SS.
+• Form 1040-PR.                           Single                              $200,000
+                              Head of household                        $200,000
+Attach Form 8959 to your return.
+                              Qualifying surviving spouse              $200,000
+
+
+
+Nov 29, 2022                              Cat. No. 53784D
+   If your Medicare wages, RRTA             RRTA compensation. See Examples,           for Additional Medicare Tax on
+compensation, or self-employment            later.                              $150,000 of self-employment income
+income is adjusted, you may need to             There are no special rules for         ($150,000 in self-employment income
+correct your liability, if any, for         Additional Medicare Tax for                minus the reduced threshold of $0).
+Additional Medicare Tax. When               nonresident aliens and U.S. citizens       Don must file Form 8959.
+correcting Additional Medicare Tax          living abroad. Wages, RRTA                    Example 5. Erin and Frank are
+liability, attach a corrected Form 8959     compensation, and self-employment          married and file jointly. Erin has
+to your original return or amended          income that are subject to Medicare        $150,000 in wages and Frank has
+return, as applicable. If you are           tax will also be subject to Additional     $175,000 in wages. Neither Erin nor
+correcting Medicare wages or RRTA           Medicare Tax if in excess of the           Frank has wages that exceed
+compensation, also attach Form W-2          applicable threshold.                      $200,000. Therefore, their employers
+or Form W-2c, Corrected Wage and                              didn't withhold Additional Medicare
+Tax Statement.                              Examples                              Tax. However, their combined
+                              The following examples will assist you     $325,000 in wages exceeds the
+Amounts Subject to                          in understanding and figuring your         $250,000 threshold for joint filers. Erin
+Additional Medicare Tax                     Additional Medicare Tax.                   and Frank are liable for Additional
+All wages that are subject to Medicare          Example 1. Ann, a single filer, has    Medicare Tax on $75,000 of wages
+tax are subject to Additional Medicare      $130,000 in self-employment income         ($325,000 in wages minus the
+Tax to the extent they exceed the           and $0 in wages. Ann isn't liable for      $250,000 threshold). Erin and Frank
+threshold amount for your filing status.    Additional Medicare Tax and doesn't        must file Form 8959.
+For more information on what wages          need to file Form 8959 because her            Example 6. George and Helen are
+are subject to Medicare tax, see the        self-employment income is less than        married and file jointly. George has
+chart, Special Rules for Various Types      the $200,000 threshold for single          $190,000 in wages and Helen has
+of Services and Payments, in section        filers.                              $150,000 in compensation subject to
+15 of Pub. 15 (Circular E), Employer’s                              RRTA taxes. Neither George nor
+Tax Guide.                              Example 2. Bob, a single filer, has
+                              $220,000 in self-employment income         Helen has wages or compensation
+    Your employer must withhold             and $0 in wages. Bob is liable for         that exceeds $200,000. Therefore,
+Additional Medicare Tax on wages it         Additional Medicare Tax on $20,000         their employers didn't withhold
+pays to you in excess of $200,000 for       ($220,000 in self-employment income        Additional Medicare Tax. George and
+the calendar year, regardless of your       minus the threshold of $200,000). Bob      Helen don't combine their wages and
+filing status and regardless of wages       must file Form 8959.                       RRTA compensation to determine
+or compensation paid by another                              whether they are in excess of the
+                              Example 3. Carl, a single filer, has    $250,000 threshold for a joint return.
+employer.
+                              $145,000 in self-employment income         George and Helen aren't liable for
+   All RRTA compensation that is            and $130,000 in wages. Carl’s wages        Additional Medicare Tax because
+currently subject to Medicare tax is        don't exceed $200,000. Therefore,          George’s wages aren't in excess of
+subject to Additional Medicare Tax to       Carl’s employer didn't withhold            the $250,000 threshold and Helen’s
+the extent it exceeds the threshold         Additional Medicare Tax. However,          RRTA compensation isn't in excess of
+amount for your filing status. A            the $130,000 of wages reduces the          the $250,000 threshold.
+railroad employer must withhold             self-employment income threshold to
+                              $70,000 ($200,000 threshold minus             Example 7. Ishmael and Judy are
+Additional Medicare Tax on
+                              the $130,000 of wages). Carl is liable     married and file jointly. Ishmael has
+compensation it pays to you in excess
+                              for Additional Medicare Tax on             $160,000 in self-employment income
+of $200,000 for the calendar year,
+                              $75,000 of self-employment income          and Judy has $140,000 in
+regardless of your filing status and
+                              ($145,000 in self-employment income        compensation subject to RRTA taxes.
+regardless of wages or compensation
+                              minus the reduced threshold of             Judy's compensation didn't exceed
+paid by another employer.
+                              $70,000). Carl must file Form 8959.        $200,000. Therefore, Judy's employer
+     You can't ask your employer to                              didn't withhold Additional Medicare
+stop Additional Medicare Tax                   Example 4. Don, who is married          Tax. The $140,000 of RRTA
+withholding if it is required to withhold   and files married filing separately, has   compensation doesn't reduce the
+it. If you don't owe Additional             $150,000 in self-employment income         threshold at which Additional
+Medicare Tax, you can claim a credit        and $200,000 in wages. Don’s wages         Medicare Tax applies to
+for any withheld Additional Medicare        don't exceed $200,000. Therefore,          self-employment income. Ishmael and
+Tax against the total tax liability shown   Don’s employer didn't withhold             Judy aren't liable for Additional
+on your tax return by filing Form 8959.     Additional Medicare Tax. However,          Medicare Tax because Ishmael's
+                              Don is liable for Additional Medicare      self-employment income isn't in
+   If you have both wages and               Tax on $75,000 of wages ($200,000          excess of the $250,000 threshold and
+self-employment income, the                 in wages minus the $125,000                Judy’s RRTA compensation isn't in
+threshold amount for applying               threshold for a married filing             excess of the $250,000 threshold.
+Additional Medicare Tax on the              separately return). In addition, the
+self-employment income is reduced           $200,000 of wages reduces the
+(but not below zero) by the amount of       self-employment income threshold to
+wages subject to Additional Medicare        $0 ($125,000 threshold minus the
+Tax. There is no equivalent rule for        $200,000 of wages). Don is also liable
+
+                              -2-                           Instructions for Form 8959 (2022)
+Income Tax Withholding                        than $1,000. If you expect to owe           security, Medicare, and Additional
+and Estimated Tax                             $1,000 or more in tax for 2023 after        Medicare taxes due on those tips.
+                              subtracting your withholding and            You can avoid this penalty if you can
+Payments for 2023                             refundable credits, see Form 1040-ES        show that your failure to report tips to
+Depending upon your filing status,            (or Form 1040-ES-NR if a nonresident        your employer was due to reasonable
+wages, RRTA compensation, and                 alien or Form 1040-ES (PR) if a             cause and not due to willful neglect.
+self-employment income, you may               resident of Puerto Rico) and Pub. 505       To do so, you can attach a statement
+owe more than the amount that was             for a worksheet you can use to see if       to your return explaining why you
+withheld by your employer. If you             you have to make estimated tax              didn't report them or submit a
+anticipate having a liability for             payments. For more details, see Pub.        statement in response to a notice
+Additional Medicare Tax for 2023, you         505.                              regarding a proposed penalty
+may request that your employer                              assessment. For more information
+withhold an additional amount of              Estimated tax penalty. You may be
+                              subject to a penalty for failure to make    about tip reporting, see Pub. 531.
+income tax. You make the request by
+filing a new Form W-4, Employee's             estimated tax payments if you owe           Line 3
+Withholding Certificate, with your            Additional Medicare Tax and wait to         Enter wages from line 6 of Form 8919,
+employer. The additional income tax           pay the tax with your tax return. See       Uncollected Social Security and
+withholding will be applied against the       Form 2210 (or Form 2210-F for               Medicare Tax on Wages. If you are
+taxes shown on your tax return,               farmers and fishermen) and its              filing a joint return, also include the
+including any Additional Medicare Tax         separate instructions to determine if       amount from line 6 of your spouse's
+liability. You can't request additional       the penalty applies to you.                 Form 8919.
+withholding specifically for Additional
+                              Line 7
+Medicare Tax. For more information            Specific Instructions                       Multiply line 6 by 0.9% (0.009). This is
+on tax withholding, see Pub. 505.
+                              Name(s). Print or type your name            your Additional Medicare Tax on your
+   To the extent Additional Medicare          (and your spouse's name if filing a         wages. Enter the result on this line
+Tax isn't withheld by your employer,          joint return) exactly as it is entered on   and go to Part II.
+you must pay the tax. If you anticipate       your return.
+that you will owe Additional Medicare         Social security number. The social          Part II—Additional
+Tax for 2023 but won't satisfy the            security number on this form should         Medicare Tax on
+liability through withholding, you may
+need to make estimated tax
+                              match the social security number on         Self-Employment Income
+                              your tax return. If you are married and     If you (and your spouse if filing a joint
+payments. You should consider your            filing a joint return, enter the first
+estimated total tax liability in light of                              return) didn't have self-employment
+                              social security number that appears         income, skip Part II and go to Part III.
+your wages, compensation, and                 on your return.
+self-employment income and the                              Line 8
+threshold amount for your filing status       Part I—Additional
+when determining whether estimated                              Form 1040, 1040-SR, and 1040-NR
+tax payments are necessary. Any               Medicare Tax on Medicare                    filers. Enter your self-employment
+estimated tax payments you make will          Wages                              income from Schedule SE, Part I,
+apply to any and all taxes on your tax        If you (and your spouse if filing a joint   line 6. Combine amounts from this line
+return, including any Additional              return) didn't have Medicare wages,         if you have multiple Schedules SE.
+Medicare Tax. You can't designate             skip Part I and go to Part II.              Form 1040-SS and 1040-PR filers.
+any estimated tax payments                              Enter the self-employment income
+specifically for Additional Medicare
+                              Line 1
+                              from Part V, line 6.
+Tax.                              Enter your Medicare wages and tips
+                              from box 5 of your Form W-2. If you         Self-employment income less than
+   If you intend to file a joint return for   have more than one Form W-2, enter          $400. Do not include any of the
+2023 and you anticipate that the              the total of the amounts from box 5 of      following amounts on line 8.
+combined wages and                            all Forms W-2. If you are filing a joint        1. The amount on Schedule SE,
+self-employment income of you and             return, also include your spouse’s          Part I, line 6, if it is less than $400.
+your spouse are going to be more              wages and tips.                             However, if line 5b is $100 or more,
+than $250,000, you may want to                              include that amount on line 8.
+request additional withholding on             Line 2
+                              Enter unreported tips from line 6 of            2. The amount on Form 1040-SS
+Form W-4 and/or make estimated
+                              Form 4137, Social Security and              or Form 1040-PR, Part V, line 6, if it is
+payments. If you are in a community
+                              Medicare Tax on Unreported Tip              less than $400 and the amount on
+property state and plan to file as
+                              Income. If you are filing a joint return,   line 5b is -0- or blank. However, if
+married filing separately, see Pub.
+                              also include the amount from line 6 of      line 5b is $100 or more, include that
+555 for more information on the
+                              your spouse's Form 4137.                    amount on line 8.
+treatment of withheld income taxes.
+                              Penalty for not reporting tips. If          Line 13
+   In general, you don't have to make
+estimated tax payments if you expect          you didn't report tips to your employer     Multiply line 12 by 0.9% (0.009). This
+that your 2023 return will show a tax         as required, you may be charged a           is your Additional Medicare Tax on
+refund or a tax balance due of less           penalty equal to 50% of the social
+
+Instructions for Form 8959 (2022)                              -3-
+self-employment income. Enter the           subject to Tier 1 Medicare tax as        Form W-2, box 12, code N. If you
+result on this line and go to Part III.     reported on line 2 of Form CT-2          have more than one Form W-2, add
+   Example. Kathleen and Liam are           (include the total of the compensation   the amounts in box 12, codes B and
+married and file a joint return.            amounts from line 2 of all Forms CT-2    N, of all your Forms W-2 and enter the
+Kathleen has $130,000 in wages              filed for 2022).                         total here. If you are filing a joint
+(included on line 4 of Form 8959).                              return, also include these amounts, if
+                              Line 17                              any, from your spouse's Form(s) W-2.
+Liam has $140,000 in                        Multiply line 16 by 0.9% (0.009). This
+self-employment income (included on                              However, don't include any amounts
+                              is your Additional Medicare Tax on       reported on Form W-2, box 12, codes
+line 8 of Form 8959). The $130,000 of       RRTA compensation. Enter the result
+Kathleen’s wages reduces Liam’s                              B and N, for uncollected RRTA
+                              on this line and go to Part IV.          Medicare tax.
+self-employment income threshold to
+$120,000 ($250,000 threshold minus          Part IV—Total Additional                 Note. Both Medicare tax and
+the $130,000 of wages, as figured on
+lines 9 through 11 of Form 8959).           Medicare Tax                             Additional Medicare Tax withholding
+                              are reported together on Form W-2,
+Kathleen and Liam are liable for            Line 18                              box 6.
+Additional Medicare Tax on $20,000
+                              Include the amount from line 18 on the
+of Liam’s self-employment income                              Line 23
+                              following line of your tax return.
+($140,000 in self-employment income                              Enter the amount of Additional
+minus the reduced threshold amount          • Line 11 of Schedule 2 (Form 1040).
+                              • Line 5 of Part I of Form 1040-SS.      Medicare Tax withheld, if any,
+of $120,000, as figured on line 12 of                              reported on Form W-2, box 14. If you
+Form 8959). Kathleen and Liam owe           • Line 5 of Part I of Form 1040-PR.
+                              have more than one Form W-2, add
+Additional Medicare Tax of $180.00
+($20,000 x 0.9% (0.009), as figured
+                              Part V—Withholding                       the amounts in box 14 of all your
+                              Forms W-2 and enter the total here. If
+on line 13 of Form 8959). Kathleen          Reconciliation                           you are filing a joint return, include
+and Liam must file Form 8959.               Use Part V to figure the amount of       your spouse’s Additional Medicare
+                              Additional Medicare Tax on wages         Tax withheld. An employee
+Part III—Additional                         and RRTA compensation withheld by        representative subject to RRTA taxes
+Medicare Tax on Railroad                    your employer.                           should include the total Additional
+Retirement Tax Act (RRTA)                      If you (and your spouse if filing a   Medicare Tax paid as reported on
+                              line 3 of Form CT-2 (include the total
+Compensation                              joint return) didn't have Medicare
+                              Additional Medicare Tax paid from
+If you (and your spouse if filing a joint   wages or RRTA compensation, leave
+                              Part V blank.                            line 3 of all Forms CT-2 filed for 2022).
+return) didn't have RRTA
+compensation, skip Part III and go to       Line 19                              Line 24
+Part IV.                              Enter the amount of Medicare tax         Include the amount from line 24 on the
+Line 14                              withheld, if any, reported on Form       following line of your tax return.
+                              W-2, box 6. If you have more than one    • If you file Form 1040, 1040-SR, or
+Enter the total of your RRTA                              1040-NR, include this amount on
+compensation and tips. The amount           Form W-2, add the amounts in box 6
+                              of all your Forms W-2 and enter the      line 25c combined with your federal
+of RRTA compensation for a railroad                              income tax withholding.
+employee is reported on Form W-2,           total here. If you are filing a joint
+                              return, include your spouse’s            • If you file Form 1040-SS, include
+box 14. If you have more than one                              this amount on line 12 of Part I.
+Form W-2, enter the total of the RRTA       Medicare tax withheld.
+                              • If you file Form 1040-PR, include
+compensation amounts from box 14               Also include any uncollected          this amount on line 12 of Part I.
+of all Forms W-2. If you are filing a       Medicare tax on tips from Form W-2,
+joint return, also include your spouse’s    box 12, code B, and any uncollected      Attach your completed Form 8959 to
+RRTA compensation. An employee              Medicare tax on the taxable cost of      Form 1040, 1040-SR, 1040-NR,
+representative subject to RRTA taxes        group-term life insurance over           1040-SS, or 1040-PR.
+should include the total compensation       $50,000 (for former employees) from
+
+
+
+
+                              -4-                         Instructions for Form 8959 (2022)
+

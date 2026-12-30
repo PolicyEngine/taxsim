@@ -1,0 +1,436 @@
+Source: https://taxsim.nber.org/historical_state_tax_forms/CO/2025/ITT_Social_Security_Pensions_and_Annuities_Jan_2025.pdf
+SHA-256 of the PDF: a7e5ebe6e86fb0b37965d86635859fcc350292091517ea7af76fffc0872fa05b
+
+Income Tax Topics: Social Security,
+    Pensions and Annuities
+Individuals may be allowed to claim a subtraction on             Pension and annuity subtraction
+their Colorado Individual Income Tax Return for pension
+and annuity income included in their federal taxable             Qualifying individuals may claim a subtraction on the
+income. This publication provides information on                 Subtractions from Income Schedule (DR 104AD) for
+different pension and annuity income that may qualify            pension and annuity income included in their federal
+for the subtraction and certain limitations that apply.          adjusted gross income.
+
+Separate Colorado subtractions discussed in this                 Joint filers have additional considerations to claim the
+publication are allowed for certain specific types of            subtraction. To determine the subtraction allowed in
+pension and annuity income:                              the case of a joint return, each spouse must separately
+                              determine their eligibility for the subtraction (based on
+ ➢ Pension and annuity subtraction .................... 1        their age or receipt of death benefits) and the amount
+                              of the subtraction they may claim (based on their
+ ➢ Railroad retirement benefits subtraction .......... 6         respective qualifying income and the maximum
+                              allowable amounts, discussed later in this publication).
+ ➢ Military retirement benefits subtraction ........... 6
+                              The amount of the subtraction is computed separately
+                              for each spouse. If a taxpayer’s qualifying pension and
+ ➢ PERA/DPSRS subtraction .............................. 7
+                              annuity income exceeds the maximum allowable
+Multiple subtractions may not be claimed for the same            amount, the excess income cannot be subtracted either
+income.                              by that taxpayer or their spouse, even if the amount of
+                              the spouse’s pension and annuity income is less than
+This publication is designed to provide general                  the maximum allowable subtraction amount.
+guidance regarding subtractions allowed for pension
+and annuity income and to supplement guidance                    Qualifying taxpayers
+provided in the Colorado Individual Income Tax Guide.
+Nothing in this publication modifies or is intended to           The subtraction is generally allowed only to individuals
+modify the requirements of Colorado’s statutes and               age 55 or older but may also be claimed by individuals
+regulations. Taxpayers are encouraged to consult their           under age 55 for pension and annuity income they
+tax advisors for guidance regarding specific situations.         receive as a death benefit. The subtraction is generally
+                              limited to $20,000 each year or, for individuals age 65
+                              or older, $24,000. In the case of joint filers, the
+                              subtraction is allowed separately to each taxpayer
+                              included in the joint return.
+
+
+                              Non-qualifying taxpayers
+
+                              The subtraction is not allowed for non-individual
+                              taxpayers such as C corporations, trusts, estates, and
+                              their beneficiaries.
+
+                              Individual taxpayers under age 55 may not claim the
+                              subtraction unless the pension and annuity income is a
+                              death benefit.
+
+
+
+                              1
+                              Revised January 2025
+Income Tax Topics: Social Security, Pensions, and Annuities
+
+Qualifying pension and annuity income                          The amount on line 5b of the taxpayer’s federal return,
+                              which is the amount included in federal taxable
+In general, the pension and annuity subtraction may be         income, is the amount that is eligible for the
+claimed for the following types of income included in          subtraction, not the amount on line 5a.
+an individual’s adjusted gross income and reported on
+their federal income tax return (IRS Form 1040 or 1040-        Amounts received from privately purchased annuities
+SR) for the same year the subtraction is claimed:              that have fully matured also qualify for the pension and
+                              annuity subtraction.
+ ➢ pensions and annuities reported on line 5b of the
+   federal return;                              Death benefit
+
+ ➢ Social Security benefits reported on line 6b of the         An individual taxpayer who is under age 55 and who
+   federal return;                              receives pension and annuity benefits due to the death
+                              of the person originally entitled to receive such
+ ➢ certain IRA distributions reported on line 4b of the        benefits may subtract such pension and annuity
+   federal return; and                              income. In this case, the amount the individual may
+                              subtract is limited to $20,000. A taxpayer who receives
+ ➢ disability payments reported on line 1h of the              a death benefit should see distribution code 4 in box 7
+   federal return because the recipient has not yet            of IRS Form 1099-R.
+   reached retirement age.
+                              Individual taxpayers who are age 55 or older may claim
+Please see the following sections for additional               the subtraction for pensions and annuities regardless of
+information regarding each of these types and other            whether any benefit received was a death benefit.
+types of income that do not qualify for the subtraction.
+                              Death benefit income only qualifies if the income is
+Pensions and annuities                              paid directly to the individual taxpayer. If death
+                              benefit income is paid to a non-individual, such as a
+Pensions and annuities are periodic payments made to           trust, estate, partnership, or other legal entity, and
+an individual that are attributable to personal services       then redistributed to an individual taxpayer, that
+the individual performed prior to retirement, arising          income does not qualify for the subtraction.
+from one of the following:
+
+ ➢ an employee-employer relationship;
+
+ ➢ service in the uniformed services of the United
+   States; or
+
+ ➢ contributions previously made to a retirement plan
+   that were deductible for federal income tax
+   purposes in the year the contributions were made.
+
+Pensions and annuities are made in a series of
+payments at regular intervals (such as weekly, monthly,
+or yearly) over a period greater than one year.
+
+
+
+
+                              2
+                              Revised January 2025
+Income Tax Topics: Social Security, Pensions, and Annuities
+
+Social Security benefits                              For income tax years beginning January 1, 2025, and
+                              after, taxpayers age 55 to 64 at the end of the tax year
+Not all Social Security benefits are included in federal          may subtract the entire amount of Social Security
+taxable income. The subtraction is allowed only for               benefit income included in their federal taxable
+Social Security benefits that are included in the                 income if their adjusted gross income does not exceed
+taxpayer’s federal taxable income. This is the amount             the following thresholds:
+on line 6b of the federal return, not the amount on line
+6a. IRS Publication 915 provides a worksheet to help a              ➢ $75,000 if their filing status is single; or
+taxpayer determine the amount of Social Security
+benefits that are taxable.                              ➢ $95,000 if their filing status is joint.
+
+To determine the subtraction allowed for Social Security          For those taxpayers whose adjusted gross income
+benefits in the case of a joint return, Social Security           exceeds these thresholds, the cap remains at $20,000.
+benefits included in federal taxable income must be
+                              For tax years 2022 and later, the subtraction for Social
+apportioned in a ratio of the gross Social Security
+                              Security benefits is claimed on a separate line of the
+benefits of each taxpayer to the total gross Social
+Security benefits of both taxpayers. See the worksheet            Subtractions from Income Schedule (DR 104AD). Any
+below to determine what part of each spouse’s benefits            subtraction claimed for Social Security benefits will
+                              reduce the subtraction an individual can claim for any
+is included in their federal taxable income and therefore
+                              other pension and annuity income. Please see the
+eligible for the pension and annuity subtraction
+                              Individual Income Tax Filing Booklet (DR 0104) for the
+For income tax years beginning January 1, 2022, and               applicable tax year for additional guidance in determining
+after, taxpayers age 65 or older at the end of the tax            these limits.
+year may subtract the entire amount of Social Security
+benefit income included in the taxpayer’s federal
+taxable income.
+
+Joint Social Security benefits worksheet
+
+Use this worksheet to calculate joint Social Security benefits that are eligible for subtraction.
+
+ 1) Spouse A’s total Social Security benefits for the year                              $___________
+
+ 2) Spouse B’s total Social Security benefits for the year                              $___________
+
+ 3) Total of lines 1 and 2                              $___________
+
+ 4) Spouse A’s percentage (line 1 divided by line 3)                              $___________
+
+ 5) Spouse B’s percentage (line 2 divided by line 3)                              $___________
+
+ 6) Taxable Social Security benefits included on line 6b of federal Form 1040 or 1040-SR                     $___________
+
+ 7) Spouse A’s share of taxable Social Security benefits (amount on line 6 multiplied by percentage on line 4) $___________
+
+ 8) Spouse B’s share of taxable Social Security benefits (amount on line 6 multiplied by percentage on line 5) $___________
+
+
+
+
+                              3
+                              Revised January 2025
+Income Tax Topics: Social Security, Pensions, and Annuities
+
+IRA distributions                              Divorce settlement
+
+IRA distributions may include distributions made from a         Subject to all applicable requirements and limitations,
+traditional IRA, a simplified employee pension (SEP)            payments made pursuant to a divorce settlement or
+IRA, or a savings incentive match plan for employees            decree that arise from one of the qualifying pension
+(SIMPLE) IRA. The amount on line 4b of an individual’s          and annuity sources listed above may qualify for the
+federal income tax return, which is the amount                  subtraction. The divorce settlement or decree must
+included in federal taxable income, is the amount that          expressly state the amount of the pension or annuity
+is eligible for the subtraction, not the amount on line         benefit allocated to the taxpayer for the taxpayer to
+4a.                              claim the subtraction. A nonperiodic payment
+                              representing a future stream of periodic payments from
+Distributions deemed to be premature distributions for          a pension or annuity plan made pursuant to the divorce
+federal income tax purposes do not qualify for the              settlement or decree will not qualify for the
+subtraction. In general, a distribution is considered           subtraction, unless the pension or annuity plan benefit
+premature if it is made to an individual who has not yet        is from:
+reached age 59½, but not if one of several exceptions
+apply. Please see the instructions for IRS Form 5329 for         ➢ an individual retirement arrangement (IRAs);
+information about these exceptions.
+                              ➢ self-employed retirement accounts;
+Disability payments
+                              ➢ fully-matured, privately purchased annuities;
+Certain disability payments may qualify for the pension
+and annuity subtraction. Taxable permanent disability            ➢ Social Security benefits; or
+benefits received by an individual age 55 or older at
+                              ➢ amounts paid by reason of permanent disability or
+the close of the tax year qualify for the subtraction,
+                              death of the person entitled to receive the benefits.
+even if the compensation is characterized as wages
+rather than pension and annuity income for federal
+income tax purposes.
+
+However, disability payments that are not for
+permanent disability, regardless of their source, do not
+qualify for the subtraction, even if reported as pension
+and annuity income on a taxpayer’s federal income tax
+return.
+
+Railroad disability benefits are exempt from state
+taxation under Section 231m of the Railroad
+Retirement Act, along with other railroad retirement
+annuity benefits. Taxpayers receiving railroad disability
+benefits in their federal taxable income can claim the
+railroad benefit subtraction, rather than the pension
+and annuity subtraction, for those benefits.
+Information about the subtraction for railroad
+retirement benefits appears later in this publication.
+
+
+
+
+                              4
+                              Revised January 2025
+Income Tax Topics: Social Security, Pensions, and Annuities
+
+Nonqualifying Income                              Limitations
+
+The pension and annuity subtraction is not allowed for        In general, the amount of income that can be
+any income for which another subtraction is claimed.          subtracted is limited to:
+Additionally, the following income does not qualify for
+the subtraction.                              ➢ $20,000 for a taxpayer under age 55 who received
+                              a death benefit;
+Premature distributions
+                              ➢ $20,000 for a taxpayer who is age 55or older, but
+Distributions from an IRA or self-employed retirement            not more than are 64, at the end of the tax year;
+account plan (e.g., a 401(k), savings incentive match            or
+plan for employees (SIMPLE), or Simple Employee
+Pension (SEP) retirement plan for a self-employed              ➢ $24,000 for a taxpayer who is age 65 or older at
+taxpayer) that are deemed to be premature for federal            the end of the tax year.
+income tax purposes do not qualify for the subtraction.
+                              For tax years 2022 and later, individuals age 65 or older
+A premature distribution (sometimes referred to as an
+                              at the end of the tax year can subtract the full amount
+early distribution) for federal tax purposes means a
+                              of Social Security benefits included in their federal
+distribution that is subject to a federal income tax
+                              taxable income. For tax years 2025 and later,
+penalty (sometimes referred to as additional federal
+                              individuals age 55 to 64 at the end of the tax year may
+tax).
+                              also be allowed to subtract the full amount of Social
+In general, a distribution made before a taxpayer             Security benefits included in their federal taxable
+reaches the minimum retirement age required by the            income, if their adjusted gross income does not exceed
+pension or annuity plan is subject to the premature           certain limits. For additional information, please see
+distribution penalty. However, federal law does not           the section on Social Security benefits earlier in this
+impose the premature distribution penalty for certain         publication.
+distributions made prior to the minimum retirement
+                              The subtraction applies only to the extent the taxpayer
+age (e.g., death or hardship). The subtraction may be
+                              reports, in the same tax year that the subtraction is
+claimed for these distributions that are not subject to
+                              claimed, the pension or annuity benefit as federal
+the federal penalty if they otherwise meet the
+                              taxable income on their federal income tax return.
+requirements and limitations for the subtraction. The
+restriction regarding premature distributions does not
+apply to pension and annuity benefits distributed from
+sources other than an IRA or self-employed retirement
+account plan.
+
+For additional information about premature
+distributions, penalties, and exceptions, please see
+Exceptions to Tax on Early Distributions on the IRS
+website.
+
+
+
+
+                              5
+                              Revised January 2025
+Income Tax Topics: Social Security, Pensions, and Annuities
+
+Railroad retirement benefits subtraction                      Military retirement benefits subtraction
+
+Federal law exempts railroad retirement benefits from         A retired servicemember may be able to claim a
+state income taxes. Individuals may claim a subtraction       subtraction for all or part of the military retirement
+on the Subtractions from Income Schedule (DR 0104AD)          benefits that are included in their federal taxable
+for any railroad retirement benefits reported on Form         income. In general, military servicemembers that are
+RRB-1099 or Form RRB-1099-R and included in their             eligible for the subtraction are members of the
+federal taxable income. Railroad retirement benefits          uniformed services of the United States, which includes
+that are eligible for the subtraction include:                members of the armed forces as well as members of the
+                              Commissioned Corps of the National Oceanic and
+ ➢ Tier I benefits (both Social Security Equivalent           Atmospheric Administration and the Commissioned Corps
+   Benefits (SSEB) and Non-Social Security Equivalent         of the Public Health Service. The armed forces include
+   Benefits (NSSEB));                              the Army, Navy, Air Force, Marine Corps, Space Force, or
+                              Coast Guard. The subtraction that may be claimed
+ ➢ Tier II benefits;                              depends on the retired servicemember’s age at the end
+                              of the tax year.
+ ➢ Vested dual benefits;
+
+ ➢ Supplemental annuity benefit; and                          Retired servicemembers under age 55
+
+ ➢ Railroad disability benefits.                              If a retired servicemember is under age 55 at the end
+                              of the tax year, they may claim the military retirement
+Not all Tier I SSEB benefits are included in federal          subtraction on the applicable line of the
+taxable income. Tier I SSEB benefits are reported and         Subtractions from Income Schedule (DR 0104AD) for
+treated in the same manner as Social Security benefits,       military retirement benefits included in their federal
+and the taxpayer must determine the taxable amount.           taxable income, subject to the following limitations
+To determine the allowable subtraction for Tier I SSEB        based on the tax year:
+benefits, please see IRS Publication 915, the
+Explanation of Form RRB 1099, or the section on Social               Military Retirement Subtraction Limits
+Security benefits earlier in this publication.
+                              Tax year(s)               Limit
+Railroad retirement benefits qualify regardless of the
+individual’s age. The subtraction for railroad                              2019                $ 4,500
+retirement benefits is not subject to the same $20,000                      2020                $ 7,500
+and $24,000 limits as the pension and annuity                              2021                 $10,000
+subtraction. If a taxpayer receives both railroad
+                              2022-2028              $15,000
+retirement benefits and pension and annuity benefits,
+the amount of railroad retirement benefits is not
+considered in determining the allowable subtraction for
+other pension and annuity benefits.
+
+
+
+
+                              6
+                              Revised January 2025
+Income Tax Topics: Social Security, Pensions, and Annuities
+
+Retired servicemembers age 55 or older                        subtraction on the Colorado return enables a taxpayer
+                              to subtract from taxable income the amount of pension
+If a retired servicemember is at least 55 years old at        benefits on which state income tax was already paid.
+the end of the tax year, they may claim the regular
+pension and annuity subtraction on the applicable line        A taxpayer may not claim the subtraction if they have
+of the Subtractions from Income Schedule (DR 0104AD)          already subtracted the total amount of previously
+for military retirement benefits included in their            taxed contributions on Colorado income tax returns
+federal taxable income. The regular pension and               they filed for prior tax years.
+annuity subtraction is not subject to the limitations
+applicable to retired servicemembers under age 55, but        If a taxpayer is eligible for both the PERA/DPSRS
+rather is subject to its own limitations, discussed           subtraction and the pension and annuity subtraction,
+earlier in this publication.                              the taxpayer should generally claim the pension and
+                              annuity subtraction first for their qualifying pension
+                              and annuity income. If their pension and annuity
+PERA/DPSRS subtraction                              income exceeds the applicable limits (discussed earlier
+                              in this publication), then the individual may claim the
+Under certain circumstances, a portion of pension             PERA/DPSRS subtraction for any PERA or DPSRS benefits
+income paid by the Colorado Public Employees                  included in their federal taxable income, not to exceed
+Retirement Association (PERA) or the Denver Public            the qualifying contributions not previously subtracted.
+Schools Retirement System (DPSRS) and included in a
+taxpayer’s federal taxable income may qualify for             Example
+subtraction. Most PERA and DPSRS retirement benefits
+will not qualify for this subtraction. Current state          A taxpayer retired at the beginning of tax year 2023 at
+employees cannot claim a subtraction for PERA                 age 60. They contributed $5,000 to PERA between July
+contributions they made during the current tax year.          1, 1984, and December 31, 1986, that was subject to
+                              Colorado income tax at the time. They received
+A taxpayer may qualify for this subtraction if they           $23,000 in PERA benefits in tax year 2023 that were
+received benefits during the tax year from either PERA        included in their federal taxable income.
+or DPSRS for contributions made either:
+                              The PERA benefits qualify for both the pension and
+ ➢ to PERA any time between July 1, 1984, and                 annuity subtraction and the PERA/DPSRS subtraction.
+   December 31, 1986; or                              The taxpayer first claims the pension and annuity
+                              subtraction, which is limited to $20,000. They then
+ ➢ to DPSRS any time between January 1, 1986, and
+                              claim the PERA/DPSRS subtraction for the remaining
+   December 31, 1986.
+                              $3,000 of PERA benefits included in their federal
+                              taxable income for tax year 2023 because this amount
+For PERA contribution information, contact PERA at
+                              is less than the $5,000, they contributed to PERA
+www.copera.org or call 303-832-9550 or 1-800-759-
+                              between July 1, 1984, and December 31, 1986. The
+7372.
+                              $2,000 difference between the amount of qualifying
+These contributions were subject to state income tax in       contributions and the PERA/DPSRS subtraction can be
+the years they were made but were tax-deferred for            claimed as a subtraction in a subsequent tax year.
+federal income tax purposes. This means federal
+income tax must be paid when receiving benefit
+payments upon retirement or termination. The
+
+
+
+                              7
+                              Revised January 2025
+Income Tax Topics: Social Security, Pensions, and Annuities
+
+In tax year 2024, the taxpayer has $24,000 of PERA               PERA/DPSRS subtraction, but they can claim a
+benefits included in their federal taxable income. The           PERA/DPSRS subtraction of only $2,000 because that is
+taxpayer first claims the pension and annuity                    the amount of qualifying contributions remaining
+subtraction, which is limited to $20,000. The remaining          available for subtraction.
+$4,000 of their PERA benefits is eligible for the
+
+PERA/DPSRS subtraction worksheet
+
+Use the following worksheet to determine the amount, if any, that can be entered as a PERA/DPSRS subtraction on the
+Colorado income tax return.
+
+ 1) Enter the amount of contribution to PERA or DPSRS that was previously taxed for Colorado
+    income tax purposes but not for federal income tax purposes. For PERA members, this would
+    be 8% of the state, local government, or public school salary or wages earned for the period
+    July 1, 1984, through December 31, 1986. For DPSRS members, this would be the amount               1) $ _________
+    contributed to DPSRS during 1986.
+                              2) $ _________
+ 2) Enter the amount claimed on prior year’s Colorado income tax returns as a PERA/DPSRS
+    subtraction.                              3) $ _________
+ 3) Subtract line 2 from line 1.
+                              4) $ _________
+ 4) Amount in box 2a of 1099-R (federally taxable amount).
+
+ 5) The potential current year PERA/DPSRS subtraction is the smaller of the amount on line 3 or        5) $ _________
+    line 4.
+
+
+Additional resources                              Forms and guidance
+
+The following is a list of statutes, regulations, forms,             ⮚ Tax.Colorado.gov
+and guidance pertaining to pensions and annuities. This
+list is not, and is not intended to be, an exhaustive list           ⮚ Subtractions from Income Schedule (DR 104AD)
+of authorities that govern the tax treatment of every
+                              ⮚ Colorado Individual Income Tax Guide
+situation. Individuals and businesses with specific
+questions should consult their tax advisors.
+                              ⮚ IRS Publication 915
+
+Statutes and regulations
+
+    ⮚ § 39-22-104(4)(c), (4)(f), (4)(y), C.R.S. Income
+      tax imposed on individuals, estates, and trusts
+
+    ⮚ Rule 39-22-104(4)(f). Pension and Annuity
+      Subtraction.
+
+
+
+
+                              8
+                              Revised January 2025
+

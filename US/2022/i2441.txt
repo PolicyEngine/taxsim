@@ -1,0 +1,558 @@
+Source: https://www.irs.gov/pub/irs-prior/i2441--2022.pdf
+SHA-256 of the PDF: f743243b9066cc7c9d7cecd0db117070bfa03fd4adcb5ef2e529d5ff3a71bbbe
+
+2022                              Department of the Treasury
+                              Internal Revenue Service
+
+Instructions for Form 2441
+Child and Dependent Care Expenses
+Section references are to the Internal Revenue Code            New checkbox on line 2, column (c). There is a new
+unless otherwise noted.                              checkbox on line 2, column (c), for you to indicate if the
+                              qualifying person was over age 12 and was disabled. See
+Future Developments                              Column (c) under Line 2, later.
+For the latest information about developments related to
+Form 2441 and its instructions, such as legislation            Reminders
+enacted after they were published, go to IRS.gov/
+                              Married persons filing separately checkbox on line A.
+Form2441.
+                              Generally, married persons must file a joint return to claim
+What’s New                              the credit. If you claim the credit and your filing status is
+                              married filing separately, you are required to show you
+The 2021 enhancements to the credit for child and              meet the special requirements listed later under Married
+dependent care expenses have expired. The changes              Persons Filing Separately by checking the checkbox
+to the credit for child and dependent care expenses for        located on line A above Part I on Form 2441. See Line A,
+2021 under the American Rescue Plan Act of 2021 have           later, for more information.
+expired. For 2022, the credit for child and dependent care
+expenses is nonrefundable and you may claim the credit         Purpose of Form
+on qualifying employment-related expenses of up to             If you paid someone to care for your child or other
+$3,000 if you had one qualifying person, or $6,000 if you      qualifying person so you (and your spouse if filing jointly)
+had two or more qualifying persons. The maximum credit         could work or look for work in 2022, you may be able to
+is 35% of your employment-related expenses. The more           take the credit for child and dependent care expenses.
+you earn, the lower the percentage of employment-related
+expenses that are considered in determining the credit.           In addition, if you (or your spouse if filing jointly)
+Once your adjusted gross income is over $43,000, the           received any dependent care benefits for 2022, you must
+maximum credit is 20% of your employment-related               use Form 2441 to figure the amount, if any, of the benefits
+expenses. See Form 2441, line 8, for the 2022 phaseout         you can exclude from your income. You must complete
+schedule. If you paid 2021 expenses in 2022, see the           Part III of Form 2441 before you can figure the credit, if
+instructions for line 9b and complete Worksheet A at the       any, in Part II.
+end of these instructions. For additional information about       You (and your spouse if filing jointly) must have earned
+the credit, see Pub. 503, Child and Dependent Care             income to take the credit or exclude dependent care
+Expenses, available at IRS.gov/Pub503.                         benefits from your income. But see If You or Your Spouse
+The 2021 enhancements to dependent care benefits               Was a Student or Disabled, later, if either of these
+have expired. The changes to dependent care benefits           circumstances applies.
+under the American Rescue Plan Act of 2021 have                Additional information. See Pub. 503 for more details.
+expired. For 2022, the maximum amount that can be
+excluded from an employee’s income through a                   Definitions
+dependent care assistance program is $5,000 ($2,500 if
+married filing separately). Dependent care benefits are        Dependent Care Benefits
+reported on line 12.                              Dependent care benefits may include:
+Temporary special rules for dependent care flexible            • Amounts your employer paid directly to either you or
+spending arrangements (FSAs). Section 214 of the               your care provider for the care of your qualifying person(s)
+Taxpayer Certainty and Disaster Tax Relief Act of 2020         while you worked,
+provides temporary COVID-19 relief for dependent care          • The fair market value of care in a daycare facility
+FSAs. This legislation allows employers to amend their         provided or sponsored by your employer, and
+dependent care plan to allow unused amounts to be used         • Pre-tax contributions you made under a dependent
+in a subsequent year. Unused amounts from 2020 and/or          care FSA.
+2021 are added to the maximum amount of dependent                 Your salary may have been reduced to pay for these
+care benefits that are allowed for 2022. See the               benefits. If you received dependent care benefits as an
+instructions for line 13.                              employee, they should be shown in box 10 of your Form
+New line B. There is a new line B that has a checkbox for      W-2, Wage and Tax Statement. Benefits you received as
+you to indicate if you’re entering deemed income of $250       a partner should be shown in box 13 of your Schedule K-1
+or $500 a month on Form 2441 based on the income rules         (Form 1065) with code O.
+listed later in the instructions under If You or Your Spouse
+Was a Student or Disabled.                              Qualifying Person(s)
+                              A qualifying person is any of the following.
+
+Dec 7, 2022                              Cat. No. 10842K
+   1. A qualifying child under age 13 whom you can claim                  Generally, the noncustodial parent can't treat the child
+as a dependent. If the child turned 13 during the year, the            as a qualifying person even if that parent is entitled to
+child is a qualifying person for the part of the year he or            claim the child as a dependent under the special rules for
+she was under age 13.                              a child of divorced or separated parents or parents who
+   2. Your disabled spouse who wasn't physically or                    live apart.
+mentally able to care for himself or herself and lived with
+you for more than half the year.
+                              Qualified Expenses
+                              These include amounts paid for household services and
+   3. Any disabled person who wasn't physically or
+                              care of the qualifying person while you worked or looked
+mentally able to care for himself or herself who lived with
+                              for work. Your work can be for others or in your own
+you for more than half the year and whom you can claim
+                              business and it can be either in or out of your home. Child
+as a dependent or could claim as a dependent except:
+                              support payments aren't qualified expenses. Also,
+   a. The disabled person had gross income of $4,400 or                expenses reimbursed by a state social service agency
+more,                              aren't qualified expenses.
+   b. The disabled person filed a joint return, or
+                              Generally, if you worked or actively looked for work
+   c. You (or your spouse if filing jointly) could be claimed          during only part of the period in which you incurred the
+as a dependent on another taxpayer's 2022 return.                      expenses, you must figure your expenses for each day.
+   If you are divorced or separated, see Special rule for              However, there are special rules for temporary absences
+children of divorced or separated parents or parents who               or part-time work. Also, if part of an expense is work
+live apart below. See the instructions for line 13, later, for         related (for either household services or the care of a
+a special rule that allows certain dependent care benefits             qualifying person) and part is for other purposes, you have
+reported on line 13 to be used for a qualifying child that             to divide the expense. However, you don't have to divide
+was age 13.                              the expense if only a small part is for other purposes. See
+                              Pub. 503 for more details.
+   To find out who is a qualifying child and who is a                  Household services. These are services needed to
+dependent and for information about an adopted child or                care for the qualifying person as well as to run the home
+foster child, see Pub. 501, Dependents, Standard                       while you worked or looked for work. They include, for
+Deduction, and Filing Information. See Pub. 503 for                    example, the services of a cook, maid, babysitter,
+information about the birth or death of an otherwise                   housekeeper, or cleaning person if the services were
+qualifying person.                              partly for the care of the qualifying person. However, they
+        To be a qualifying person, generally the person                don't include the services of a chauffeur, bartender, or
+  !     must have lived with you for more than half of                 gardener.
+CAUTION 2022.
+                              You can also include your share of the employment
+                              taxes paid on wages for qualifying child and dependent
+Physically or mentally not able to care for oneself.                   care services.
+Persons who can't dress, clean, or feed themselves
+because of physical or mental problems are considered                  Care of the qualifying person. Expenses are for the
+not able to care for themselves. Also, persons who must                care of a qualifying person while you worked or looked for
+have constant attention to prevent them from injuring                  work only if their main purpose is for the person's
+themselves or others are considered not able to care for               well-being and protection. It doesn't include the cost of
+themselves.                              food, lodging, education, clothing, or entertainment.
+                              You can include the cost of care provided outside your
+Special rule for children of divorced or separated pa-
+                              home for your dependent under age 13, or any other
+rents or parents who live apart. Even if you can't claim
+                              qualifying person who regularly spends at least 8 hours a
+your child as a dependent, he or she is treated as your
+                              day in your home. If the care was provided by a
+qualifying person if:
+                              dependent care center, the center must meet all
+• The child was under age 13 or wasn't physically or                   applicable state and local regulations. A dependent care
+mentally able to care for himself or herself;
+                              center is a place that provides care for more than six
+• The child received over half of his or her support during            persons (other than persons who live there) and receives
+the calendar year from one or both parents who are
+                              a fee, payment, or grant for providing services for any of
+divorced or legally separated under a decree of divorce or
+                              those persons, even if the center isn't run for profit.
+separate maintenance, are separated under a written
+separation agreement, or lived apart at all times during the              You can include amounts paid for items other than the
+last 6 months of the calendar year;                              care of your child (such as food and schooling) only if the
+• The child was in the custody of one or both parents for              items are incidental to the care of the child and can't be
+more than half the year; and                              separated from the total cost. But don't include the cost of
+• You were the child's custodial parent.                              schooling for a child in kindergarten or above. You can
+                              include the cost of a day camp, even if it specializes in a
+   Generally, the custodial parent is the parent with whom
+                              particular activity, such as computers or soccer. But don't
+the child lived for the greater number of nights in 2022. If
+                              include any expenses for sending your child to an
+the child was with each parent for an equal number of
+                              overnight camp, a summer school, or a tutoring program.
+nights, the custodial parent is the parent with the higher
+                              See Pub. 503 for more details.
+adjusted gross income. For details and an exception for a
+parent who works at night, see Pub. 501.
+
+                              -2-                             Instructions for Form 2441 (2022)
+Medical expenses. Some disabled spouse and                              dependent care expenses, you must check the box on line
+dependent care expenses can qualify as medical                          A. By checking the box, you are confirming that you meet
+expenses if you itemize deductions on Schedule A (Form                  the requirements listed earlier under Married Persons
+1040). However, you can't claim the same expense as                     Filing Separately.
+both a dependent care expense and a medical expense.
+See Pub. 502, Medical and Dental Expenses, and Pub.
+                              Line B
+503 for details.                              If you or your spouse was a student or was disabled
+                              during the year and you're entering deemed income of
+Who Can Take the Credit or Exclude                              $250 or $500 a month on Form 2441, line 4, 5, 18, or 19,
+Dependent Care Benefits?                              based on the income rules listed later in the instructions
+                              under If You or Your Spouse Was a Student or Disabled,
+You can take the credit or the exclusion if all five of the             check the box on line B.
+following apply.
+    1. Your filing status may be single, head of household,             Part I. Persons or Organizations Who
+qualifying surviving spouse, or married filing jointly. If your         Provided the Care
+filing status is married filing separately, see Married
+Persons Filing Separately, later.                              Line 1
+    2. The care was provided so you (and your spouse if                 Complete columns (a) through (e) for each person or
+filing jointly) could work or look for work. However, if you            organization that provided the care. You can use Form
+didn't find a job and have no earned income for the year,               W-10, Dependent Care Provider's Identification and
+you can't take the credit or the exclusion. But if you or your          Certification, or any other source listed in its instructions to
+spouse was a full-time student or disabled, see the                     get the information from the care provider. If you don't give
+instructions for lines 4 and 5, later.                              correct or complete information, your credit (and
+    3. The care must be for one or more qualifying                      exclusion, if applicable) may be disallowed unless you
+persons. See Qualifying Person(s), earlier.                             can show you used due diligence in trying to get the
+    4. The person who provided the care wasn't your                     required information.
+spouse, the parent of your qualifying child, or a person                    If you have more than three care providers, check the
+whom you can claim as a dependent. If your child                        box above line 1 and attach a statement to your return
+(including stepchild or foster child) provided the care, he             with the required information. Be sure to put your name
+or she must have been age 19 or older by the end of                     and social security number (SSN) on the statement. In this
+2022, and he or she can't be your dependent.                            situation, all the lines on line 1 of Form 2441 must be
+    5. You report the required information about the care               completed with information for the three highest paid
+provider on line 1 and, if taking the credit, the information           providers. The attached statement must provide the same
+about the qualifying person on line 2.                              information for the additional providers not listed on the
+                              form. The attached statement may optionally include the
+Married Persons Filing Separately                              full list of providers including the ones already listed on the
+Generally, married persons must file a joint return to claim            form, but you should indicate which providers listed on the
+the credit. If your filing status is married filing separately          statement are also listed on the form.
+and all of the following apply, you are considered                         If you had neither a qualifying person nor any care
+unmarried for purposes of claiming the credit on Form                   providers for 2022, and you are filing Form 2441 only to
+2441.                              report taxable income in Part III, enter “none” on line 1,
+• You lived apart from your spouse during the last 6                    column (a).
+months of 2022.
+• Your home was the qualifying person's main home for
+more than half of 2022.                              Due Diligence
+• You paid more than half of the cost of keeping up that                You can show a serious and earnest effort (due diligence)
+home for 2022.
+                              by getting and keeping the provider’s completed Form
+   If you meet all of the requirements to be treated as                 W-10 or one of the other sources of information listed in
+unmarried and meet items 2 through 5 listed earlier, you                the instructions for Form W-10. If the provider doesn't give
+can generally take the credit or the exclusion. If you                  you the information, complete the entries you can on
+don't meet all of the requirements to be treated as                     line 1. For example, enter the provider's name and
+unmarried, you can’t generally take the credit. However,                address. Enter “See Attached Statement” in the columns
+you can generally take the exclusion if you meet items 2                for which you don't have the information. Then, attach a
+through 5.                              statement to your return explaining that the provider didn't
+    See Pub. 503 for examples of when married persons                   give you the information you requested.
+filing separately may claim the credit.
+Line Instructions
+Line A
+If your filing status is married filing separately and you
+meet the requirements to claim the credit for child and
+
+Instructions for Form 2441 (2022)                              -3-
+         Don't list an ineligible related individual as a care         Part II. Credit for Child and
+  !      provider on line 1. No credit is allowed for any
+CAUTION amount paid to your spouse, the parent of your                 Dependent Care Expenses
+qualifying child, or a person whom you can claim as a
+dependent. If your child (including stepchild or foster                Line 2
+child) provided the care, he or she must have been age 19              Complete columns (a) through (d) for each qualifying
+or older by the end of the year, and he or she can't be your           person. If you have more than three qualifying persons,
+dependent.                              check the box on line 2 and attach a statement to your
+                              return with the required information. Be sure to put your
+                              name and SSN on the statement. In this situation, all the
+Columns (a) and (b)
+                              lines on line 2 of Form 2441 must be completed with
+                              information for the three people with the highest qualifying
+Enter the care provider's name and address. If you were                expenses. The attached statement must provide the same
+covered by your employer's dependent care plan and your                information for the additional qualifying people not listed
+employer furnished the care (either at your workplace or               on the form. The attached statement may optionally
+by hiring a care provider), enter your employer's name in              include the full list of qualifying people including the ones
+column (a). Then, enter “See W-2” in column (b) and,                   already listed on the form, but you should indicate which
+leave columns (c) and (e) blank. But if your employer paid             qualifying people listed on the statement are also listed on
+a third party (not hired by your employer) on your behalf to           the form.
+provide the care, you must give information on the third
+party in columns (a) through (e).                              Don't list a person on line 2 unless they are listed
+                              !     as an eligible person under Qualifying Person(s),
+                              CAUTION earlier.
+Column (c)
+
+If the care provider is an individual, enter his or her SSN or         Column (b)
+individual taxpayer identification number (ITIN).
+Otherwise, enter the provider's employer identification                You must enter the qualifying person's SSN. Be sure the
+number (EIN). If the provider is a tax-exempt organization,            name and SSN entered agree with the person's social
+enter “Tax-Exempt” in column (c).                              security card. Otherwise, at the time we process your
+                              return, we may reduce or disallow your credit. If the child
+U.S. citizens and resident aliens living abroad. If you
+                              was born and died in 2022 and didn't have an SSN, enter
+are living abroad, your care provider may not have, and
+                              “Died” in column (b) and attach a copy of the child's birth
+may not be required to get, a U.S. taxpayer identification
+                              certificate, death certificate, or hospital medical records.
+number (for example, an SSN or EIN). If so, enter
+“LAFCP” (Living Abroad Foreign Care Provider) in the                     To find out how to get an SSN, see Social Security
+space for the care provider's taxpayer identification                  Number (SSN) in the Instructions for Form 1040. If the
+number.                              name or SSN on the person's social security card isn't
+                              correct, call the Social Security Administration at
+Column (d)                              800-772-1213.
+
+You must check either the "Yes" or "No" box in column (d)                 If the qualifying person has an individual taxpayer
+to indicate whether or not the care provider listed in                 identification number (ITIN) or adoption taxpayer
+column (a) was your household employee during the year.                identification number (ATIN), see Taxpayer identification
+If you pay someone to come to your home and care for                   number in Pub. 503.
+your dependent or spouse and you can control not only
+what work is done, but how it is done, that person is                  Column (c)
+probably a household employee and you may need to file
+Schedule H (Form 1040), Household Employment Taxes,                    Check the box in column (c) if the qualifying person listed
+with your tax return and pay household employment                      in column (a) was over age 12 at the time the care was
+taxes. For example, nannies are generally household                    provided and was disabled. A person was disabled if they
+employees, while daycare centers are not. For more                     were physically or mentally incapable of caring for
+information on a household employer's tax                              themselves. A person over age 12 at the time the care
+responsibilities, see Schedule H (Form 1040) and its                   was provided must be physically or mentally incapable of
+instructions, and Pub. 926, Household Employer’s Tax                   caring for themselves to be listed on line 2. Don’t enter
+Guide.                              your spouse on line 2 unless they were physically or
+                              mentally incapable of caring for themselves. See
+Column (e)                              Qualifying Person(s), earlier. Also, see the instructions for
+                              line 13, later, for a special rule that allows certain
+                              dependent care benefits reported on line 13 to be used for
+Enter the total amount you actually paid in 2022 to the
+care provider. Also, include amounts your employer paid                a qualifying child that was age 13.
+to a third party on your behalf. It doesn't matter when the
+expenses were incurred. Don't reduce this amount by any
+reimbursement you received.
+
+                              -4-                             Instructions for Form 2441 (2022)
+Column (d)                              3. If you are filing Schedule C (Form 1040) as a
+                              statutory employee, the amount shown on line 1 of the
+Enter the qualified expenses you incurred and paid in                   schedule.
+2022 for the person listed in column (a). If you completed                 4. Nontaxable combat pay, if you elect to include it in
+Part III, don't include in column (d) any benefits shown on             earned income. However, including this income will only
+line 28. Don't include in column (d) the following qualified            give you a larger credit if your (or your spouse's) other
+expenses.                              earned income is less than the amount entered on line 3.
+• Expenses you incurred in 2021 but didn't pay until                    To make the election, include all of your nontaxable
+2022. Instead, see the instructions for line 9b, later.                 combat pay in the amount you enter on line 4 (line 5 for
+• Expenses you incurred in 2022 but didn't pay until                    your spouse if filing jointly).
+2023. You may be able to use these expenses to increase
+your 2023 credit.                              If you are filing jointly and both you and your spouse
+                              received nontaxable combat pay, you can each make
+• Expenses you prepaid in 2022 for care to be provided                  your own election. (In other words, if one of you makes the
+in 2023. These expenses can only be used to figure your
+2023 credit.                              election, the other one can also make it but doesn't have
+                              to.) The amount of your nontaxable combat pay should be
+   To qualify for the credit, you must have one or more                 shown in box 12 of your Form(s) W-2 with code Q.
+qualifying persons. You should show the expenses for                              You can elect to include your nontaxable combat
+each qualifying person in column (d) of line 2. The                      TIP pay in earned income when figuring your credit,
+maximum amount of work-related expenses you can take                             even if you elect not to include it in earned income
+into account for purposes of the credit is $6,000 if you                for the earned income credit (EIC) or the exclusion or
+have two or more qualifying persons even if you only                    deduction for child and dependent care benefits.
+incurred expenses for just one of them. For example, if
+you have two qualifying children, one age 3 and one age                           You must reduce your earned income by any loss
+11, and you incur $6,000 of qualifying work-related                              from self-employment.
+expenses for the 3-year-old, and no qualifying
+                              !
+                              CAUTION
+work-related expenses for the 11-year-old, you can use
+$6,000 to figure the credit. In this situation, you should list            Child support payments received by you aren't
+$6,000 for the 3-year-old child and -0- for the 11-year-old             included in your gross income and aren't considered as
+child. The $6,000 limit would be used to compute your                   earned income for figuring this credit.
+credit unless you have already excluded or deducted, in                   See Pub. 503 for additional details on what is
+Part III, certain dependent care benefits paid to you (or on            considered earned income.
+your behalf) by your employer.
+
+Lines 4 and 5                              If You or Your Spouse Was a Student or Disabled
+If filing jointly, figure your and your spouse's earned                 Your spouse's earned income. For each month or part
+income separately. Enter your earned income on line 4                   of a month your spouse was a student or was disabled, he
+and your spouse's earned income on line 5.                              or she is considered to have worked and earned income.
+                              His or her earned income for each month is considered to
+   Earned income for figuring the credit generally includes
+                              be at least $250 ($500 if you had two or more qualifying
+the following amounts.
+                              persons at any time during 2022). Enter that amount on
+   1. The amount shown on Form 1040, 1040-SR, or                        line 5. If your spouse also worked during that month, use
+1040-NR, line 1z, minus any amount:                              the higher of $250 (or $500) or his or her actual earned
+   a. Excluded as foreign earned income (including any                  income for that month.
+housing exclusion) on Form 2555, line 43; or                              For any month that your spouse wasn't a student or
+   b. Also reported on Schedule SE (Form 1040)                          disabled, use your spouse's actual earned income if he or
+because you were a member of the clergy or you received                 she worked during the month.
+$108.28 or more of church employee income.                              Your spouse was a full-time student if he or she was
+   2. The amount shown on Schedule SE (Form 1040),                      enrolled as a full-time student at a school for some part of
+line 3, minus any deduction you claim on Schedule 1                     each of 5 calendar months during 2022. The months need
+(Form 1040), line 15.                              not be consecutive. A school doesn't include an
+   If you use either optional method to figure                          on-the-job training course, a correspondence school, or a
+self-employment tax, subtract any deduction you claim on                school offering courses only through the Internet. Your
+Schedule 1 (Form 1040), line 15, from the total of the                  spouse was disabled if he or she wasn't physically or
+amounts shown on Schedule SE (Form 1040), lines 3 and                   mentally capable of caring for himself or herself. Figure
+4b.                              your spouse's earned income on a monthly basis.
+   If you received church employee income of $108.28 or                 Your earned income. These rules for a spouse who was
+more, subtract any deduction you claim on Schedule 1                    a student or disabled also apply to you if you were a
+(Form 1040), line 15, from the total of the amounts shown               student or disabled. For each month or part of a month
+on Schedule SE (Form 1040), lines 3, 4b, and 5a.                        you were a student or disabled, your earned income is
+                              considered to be at least $250 ($500 if you had two or
+                              more qualifying persons at any time during 2022). Enter
+                              that amount on line 4. If you also worked during that
+
+Instructions for Form 2441 (2022)                              -5-
+month, enter the higher of $250 (or $500) or your actual                      2022. Enter on line 13 the amount you carried forward and
+earned income for that month.                              used in 2022.
+Both spouses were students or disabled. If, in the                            Temporary special rules for unused amount in de-
+same month, both you and your spouse were either                              pendent care FSAs. Section 214 of the Taxpayer
+students or disabled, only one of you can be treated as                       Certainty and Disaster Tax Relief Act of 2020 allows your
+having earned income in that month under these rules.                         employer to amend its dependent care plan to allow
+                              employees to carry over unused benefits from a plan year
+Special Situations                              ending in 2020 to a plan year ending in 2021 and from a
+                              plan year ending in 2021 to a plan year ending in 2022.
+• If you are filing jointly, disregard community property                     Alternatively, your employer may extend the claims period
+laws in determining the earned income of an individual.                       for a plan year ending in 2020 or 2021 to 12 months after
+Community property laws are explained in Pub. 555.                            the end of the plan year for unused benefits remaining in
+• If your spouse died in 2022, see Pub. 503.                              the dependent care FSA. Your employer can tell you
+                              whether your dependent care plan was amended. Unused
+Line 9b                              amounts from 2020 and/or 2021 are added to the
+If you had qualified expenses for 2021 that you didn't pay                    maximum amount of dependent care benefits that are
+until 2022 and you didn't claim a credit on the maximum                       allowed for 2022. For more information about these rules,
+amount of qualified expenses for 2021, you may be able                        see Notice 2021-15, 2021-10 I.R.B. 898, available at
+to increase the amount of the credit you can take in 2022.                    IRS.gov/irb/2021-10_IRB#NOT-2021-15; and Notice
+To figure the credit, complete Worksheet A at the end of                      2021-26, 2021-21 I.R.B. 1157, available at IRS.gov/irb/
+these instructions. Enter on line 9b the amount from                          2021-21_IRB#NOT-2021-26.
+line 13 of Worksheet A.                              Temporary carryforward rule for dependent care
+   Example. In 2021, Kate had childcare expenses of                           FSAs where dependent aged out during the COV-
+$2,600 for her 4-year-old child. Of the $2,600, she paid                      ID-19 pandemic. Section 214 of the Taxpayer Certainty
+$2,000 in 2021 and $600 in 2022. Kate will use Worksheet                      and Disaster Tax Relief Act of 2020 allows your employer
+A to figure her credit on the 2021 expenses paid in 2022.                     to amend its dependent care plan to extend the maximum
+The credit for these expenses will be entered on her 2022                     age of eligible dependents from 12 to 13 for dependent
+Form 2441, line 9b.                              care FSAs for unused amounts from the 2020 plan year
+                              carried over into the 2021 plan year. Your employer can
+Line 10                              tell you whether your dependent care plan was amended.
+Credit Limit Worksheet                              If your employer’s plan has adopted this change, you may
+                              use unused dependent care benefits from the 2020 plan
+Complete this worksheet to figure the amount to enter on                      year carried over into the 2021 plan year (including any
+line 10.                              portion of the 2022 calendar year that is part of your 2021
+                              non-calendar plan year) to pay for a child under age 14 for
+1. Enter the amount from Form 1040, 1040-SR, or                              the 2021 plan year. This relief only applies to amounts
+   1040-NR, line 18 . . . . . . . . . . . . . . . . . . . . . .    1.         received from a dependent care plan and entered on
+2. Enter the amount from Schedule 3 (Form 1040), line 1                       Form 2441, line 13; it does not apply to amounts you paid
+   (foreign tax credit) and line 6l (Form 8978, line 14) . .       2.         outside of a dependent care plan. For more information
+3. Subtract line 2 from line 1. Also enter this amount on                     about this relief, see Notice 2021-15.
+   Form 2441, line 10. But if zero or less, stop; you can’t
+   take the credit . . . . . . . . . . . . . . . . . . . . . . .   3.
+                              Line 14
+                              If you had an employer-provided dependent care plan,
+                              enter on line 14 the total of the following amounts included
+Part III. Dependent Care Benefits                              on line 12 or 13.
+                              • Any amount you forfeited. You forfeited an amount if
+Line 12                              you didn't receive it because you didn't incur the expense.
+Enter the total amount of dependent care benefits you                         Don't include amounts you expect to receive at a future
+received in 2022. Amounts you received as an employee                         date.
+should be shown in box 10 of your Form(s) W-2; however,                       • Any amount you didn't receive but are permitted by your
+don’t include amounts reported in box 10 that exceed your                     employer to carry forward and use in the following year.
+plan's exclusion and are therefore reported as wages in
+                              Example. Under your employer's dependent care
+box 1 of Form(s) W-2. If you were self-employed or a
+                              plan, you chose to have your employer set aside $5,000
+partner, include amounts you received under a dependent
+                              to cover your 2022 dependent care expenses. The $5,000
+care assistance program from your sole proprietorship or
+                              is shown in box 10 of your Form W-2. In 2022, you
+partnership. For 2022, the maximum amount is $5,000.
+                              incurred and were reimbursed for $4,950 of qualified
+For married employees filing separate returns, the
+                              expenses. You would enter $5,000 on line 12 and $50, the
+maximum amount is $2,500.
+                              amount forfeited, on line 14. You would also enter $50 on
+Line 13                              line 14 if, instead of forfeiting the amount, your employer
+                              permitted you to carry the $50 forward to use during the
+If you had an employer-provided dependent care plan,
+                              grace period in 2023.
+your employer may have permitted you to carry forward
+any unused amount from 2020 and/or 2021 to use in
+
+                              -6-                             Instructions for Form 2441 (2022)
+Line 15                              Line 19
+Add the amounts on lines 12 and 13 and subtract from                       If your filing status is married filing separately, see Married
+that total the amount on line 14. Enter the result on line 15.             Persons Filing Separately, earlier. Are you considered
+                              unmarried under that rule?
+Line 16
+Enter the total of all qualified expenses incurred in 2022                        Yes. Enter your earned income (from line 18) on line 19.
+for the care of your qualifying person(s). It doesn't matter                      No. Enter your spouse's earned income on line 19. If you
+when the expenses were paid.                              or your spouse was a full-time student or disabled in 2022,
+                              see the instructions for lines 4 and 5.
+   Example. You received $2,000 in cash under your
+employer's dependent care plan for 2022. The $2,000 is
+shown in box 10 of your Form W-2. Only $900 of qualified
+expenses were incurred in 2022 for the care of your                        Line 21
+5-year-old dependent child. You would enter $2,000 on                      Enter on line 21 the maximum amount that you may
+line 12 and $900 on line 16.                              exclude for the year under your dependent care plan. For
+                              2022, the maximum amount that can be excluded from
+Line 18                              your income through a dependent care assistance
+If filing jointly, figure your and your spouse's earned                    program is $5,000 ($2,500 if married filing separately).
+income separately. Enter your earned income on line 18                     Additionally, as discussed earlier in the instructions for
+and your spouse's earned income on line 19. If your filing                 line 13, your employer may have amended their plan to
+status is married filing separately or you or your spouse                  allow employees to carry over unused benefits from a plan
+was a student or disabled, see the instructions for line 19,               year ending in 2020 and/or 2021 to a plan year ending in
+later.                              2022. Don't enter more than the maximum amount
+     Earned income for figuring the amount of dependent                    allowed under your dependent care plan. For example, if
+care benefits you are able to exclude or deduct from your                  your dependent care plan only allows a maximum of
+income is determined in the same way as earned income                      $4,000 to be excluded, substitute $4,000 for the $5,000
+for figuring the credit is determined as described earlier in              amount to enter on line 21. If your dependent care plan
+the instructions for lines 4 and 5, however, for purposes of               uses a non-calendar plan year, only include on line 21 the
+lines 18 and 19, earned income doesn’t include any                         portion of the amount entered on line 13 that reflects
+dependent care benefits shown on line 12.                              amounts carried over from a plan year ending in 2020
+     You can elect to include your nontaxable combat pay in                and/or 2021. Don’t include on line 21 amounts from
+earned income when figuring your exclusion or deduction,                   line 13 that are from a plan year that ended in 2022. For
+even if you elect not to include it in earned income for the               additional information, see Notice 2021-26.
+EIC or the credit for child and dependent care expenses.
+                              Line 24
+However, including this income will only give you a larger
+exclusion or deduction if your (or your spouse's) other                    Include your deductible benefits in the total entered on
+earned income is less than the amount entered on line 17.                  Schedule C (Form 1040), line 14; Schedule E (Form
+To make the election, include all of your nontaxable                       1040), line 19 or line 28; or Schedule F (Form 1040),
+combat pay in the amount you enter on line 18 (line 19 for                 line 15, whichever applies.
+your spouse if filing jointly). If you are filing jointly and both
+you and your spouse received nontaxable combat pay,
+                              Line 26
+you can each make your own election. (In other words, if                   If line 26 is more than zero, you have taxable dependent
+one of you makes the election, the other one can also                      care benefits. Enter this amount on Form 1040, 1040-SR,
+make it but doesn't have to.) The amount of your                           or 1040-NR, line 1e.
+nontaxable combat pay should be shown in box 12 of your
+Form(s) W-2 with code Q.                              Lines 27 Through 31
+                              If you are reporting dependent care benefits in Part III of
+Special Situations                              the form, you will need to complete lines 27 through 31 if
+                              you are also claiming the credit for child and dependent
+• If you are filing jointly, disregard community property                  care expenses in Part II of the form.
+laws in determining the earned income of an individual.
+• If your spouse was a full-time student or disabled in
+2022, see the instructions for lines 4 and 5, earlier.
+
+
+
+
+Instructions for Form 2441 (2022)                              -7-
+Worksheet A. Worksheet for 2021 Expenses Paid in 2022
+                              Keep for Your Records
+
+                    Use this worksheet to figure the credit you may claim for 2021 expenses paid in 2022.
+
+
+1.     Enter the amount reported on your 2021 Form 2441, line 3 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 1.
+2.     Enter your 2021 qualified expenses paid in 2022 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 2.
+3.     Add the amounts on lines 1 and 2 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 3.
+4.     Enter $8,000 if you had one qualifying person ($16,000 if you had two or more) . . . . . . . . . . . . . . . . . . 4.
+5.     Enter any dependent care benefits received for 2021 and deducted on your return and/or excluded
+       from your income (from your 2021 Form 2441, lines 24 and 25) . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 5.
+6.     Subtract the amount on line 5 from the amount on line 4 and enter the result . . . . . . . . . . . . . . . . . . . . . 6.
+7.     Compare your earned income for 2021 and your spouse's earned income for 2021 and enter the
+       smaller amount . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 7.
+8.     Compare the amounts on lines 3, 6, and 7, and enter the smallest amount . . . . . . . . . . . . . . . . . . . . . . 8.
+9.     Enter the amount on which you figured the credit for 2021 (from your 2021 Form 2441, line 6) . . . . . . 9.
+10.    Subtract the amount on line 9 from the amount on line 8 and enter the result. If zero or less, stop here.
+       You can't increase your 2022 credit by any previous year's expenses . . . . . . . . . . . . . . . . . . . . . . . . . . 10.
+11.    Enter your 2021 adjusted gross income (from your 2021 Form 1040, 1040-SR, or 1040-NR,
+       line 11) . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 11.
+12.    Find your 2021 adjusted gross income in the table below and enter the corresponding decimal amount
+       here . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 12.
+
+IF your 2021 adjusted gross income                              IF your 2021 adjusted gross income
+was:                              was:
+
+                              THEN the decimal                              THEN the decimal
+       Over:                  But not over:                 amount is:                              Over:                      But not over:                      amount is:
+        $0               -    $125,000                              .50                              $175,000               -    $177,000                              .24
+      125,000            -     127,000                              .49                              177,000               -     179,000                              .23
+      127,000            -     129,000                              .48                              179,000               -     181,000                              .22
+      129,000            -     131,000                              .47                              181,000               -     183,000                              .21
+      131,000            -     133,000                              .46                              183,000               -     400,000                              .20
+      133,000            -      135,000                              .45                           400,000              -      402,000                              .19
+      135,000            -      137,000                              .44                           402,000              -      404,000                              .18
+      137,000            -      139,000                              .43                           404,000              -      406,000                              .17
+      139,000            -      141,000                              .42                           406,000              -      408,000                              .16
+      141,000            -      143,000                              .41                           408,000              -      410,000                              .15
+      143,000            -      145,000                              .40                           410,000              -      412,000                              .14
+      145,000            -      147,000                              .39                           412,000              -      414,000                              .13
+      147,000            -      149,000                              .38                           414,000              -      416,000                              .12
+      149,000            -      151,000                              .37                           416,000              -      418,000                              .11
+      151,000            -      153,000                              .36                           418,000              -      420,000                              .10
+      153,000            -      155,000                              .35                           420,000              -      422,000                              .09
+      155,000            -      157,000                              .34                           422,000              -      424,000                              .08
+      157,000            -      159,000                              .33                           424,000              -      426,000                              .07
+      159,000            -      161,000                              .32                           426,000              -      428,000                              .06
+      161,000            -      163,000                              .31                           428,000              -      430,000                              .05
+      163,000            -      165,000                              .30                           430,000              -      432,000                              .04
+      165,000            -      167,000                              .29                           432,000              -      434,000                              .03
+      167,000            -      169,000                              .28                           434,000              -      436,000                              .02
+      169,000            -      171,000                              .27                           436,000              -      438,000                              .01
+      171,000            -      173,000                              .26                           438,000              -      No limit                              .00
+      173,000            -      175,000                              .25
+
+13.    Multiply line 10 by line 12 and enter the amount here and on Form 2441, line 9b . . . . . . . . . . . . . . . . .                              13.
+14.    Name, address, and identifying number of persons or organizations who provided the care:
+
+
+15.    First and last name and taxpayer identification number of the qualifying person that received the care:
+
+
+Attach to your tax return a copy of this worksheet or a statement explaining how you figured the credit for prior-year expenses that
+includes all the same information that is in the worksheet, including the name, address, and taxpayer identification number of the
+persons or organizations providing the care and the name and taxpayer identification number of the person for whom you paid for
+care.
+                              -8-                              Instructions for Form 2441 (2022)
+

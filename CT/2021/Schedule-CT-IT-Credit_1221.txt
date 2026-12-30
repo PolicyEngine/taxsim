@@ -1,0 +1,155 @@
+Source: https://taxsim.nber.org/historical_state_tax_forms/CT/2021/Schedule-CT-IT-Credit_1221.pdf
+SHA-256 of the PDF: d4f64556d7035051024bc3f0ac37f7455fe753c44d28402b621eab8f84c73207
+
+                              Schedule CT-IT Credit                              2021
+            Department of Revenue Services
+            State of Connecticut
+            (Rev. 12/21)                              Income Tax Credit Summary
+            IT 1221W 01 9999                              Complete this form in blue or black ink only. See instructions before completing. Please note that each form is year specific.
+                              To prevent any delay in processing your return, the correct year’s form must be attached to Form CT‑1040, Form CT‑1040NR/PY,
+                              Form CT‑1040X, or Form CT‑1041 and submitted to the Department of Revenue Services (DRS). Do not use staples.
+
+ Taxpayer’s name (if individual)       Middle initial Last name                              Social Security Number (SSN)
+
+
+ If joint return, spouse’s first name Middle initial Last name                              Spouse’s SSN
+
+
+ Taxpayer’s name (if trust or estate)			                              Federal Employer Identification Number
+
+
+
+Part 1 -                              Column A                  Column B                   Column C                   Column D                   Column E
+                              Tax Credit Limitation       Carryforward From        2021 Amount Earned          Amount Applied to         Carryforward Amount
+Tax Credits Applied to Income Tax Liability                              Previous Income Years                              2021 Income Tax Liability           to 2022
+ 1. Income tax liability: Enter amount from Form CT‑1040,
+    Line 12; Form CT‑1040NR/PY, Line 14; Form CT‑1040X,
+    Line 16; or Form CT‑1041, Line 7.                              .00
+ 2. Reserved for future use.
+ 3. Reserved for future use.
+ 4. Reserved for future use.
+ 5. Reserved for future use.
+ 6. Angel Investor Tax Credit: See instructions on Page 3
+    before completing Line 6.                              .00                         .00                      .00                       .00
+ 7. Balance of income tax liability: Subtract Line 6, Column D,
+    from Line 1, Column A. If less than zero, enter “0.”                              .00
+ 8. Insurance Reinvestment Fund Tax Credit from Form CT‑IRF:
+    Enter in Column D the lesser of the total of Line 8, Column B
+    and Column C, or Line 7, Column A.                              .00                         .00                      .00                       .00
+ 9. Balance of income tax liability: Subtract Line 8, Column D,
+    from Line 7, Column A. If less than zero, enter “0.”                              .00
+10. Prior year Connecticut minimum tax: Enter in Column B the
+    amount from your 2020 Schedule CT‑IT Credit, Line 10,
+    Column E. Enter in Column D the lesser of your 2021 Form
+    CT‑8801, Part 2, Line 30, or Schedule CT‑IT Credit, Line 9,
+    Column A.                              .00                         .00                      .00                       .00
+11. Total allowable credits:
+    Add Column D on Lines 6, 8, and 10. Enter the total here
+    and on Form CT‑1040, Line 13; Form CT‑1040NR/PY,
+    Line 15; Form CT‑1040X, Line 17; or Form CT‑1041, Line 8.                              .00
+
+                              Do not use this schedule to report any pass‑through entity tax credit.
+                              If you have pass‑through entity tax credit, use Schedule CT‑PE, Pass‑Through Entity Tax Credit.
+
+                              Visit us at portal.ct.gov/DRS for more information.
+         Schedule CT-IT Credit
+         Page 2 of 2                              Your Social Security Number
+         (Rev. 12/21)
+         IT 1221W 02 9999
+
+
+Part 2 - Tax Credits Reported by Pass‑Through Entity on Schedule CT K‑1 or by a Trust or Estate on Schedule CT‑1041 K‑1
+              Column A                              Column B                              Column C                           Column D
+           Type of Tax Credit                Name of Pass-Through Entity or Trust                              FEIN                       Amount of Credit
+
+ 1.                                                                                  .00
+
+ 2.                                                                                  .00
+
+ 3.                                                                                  .00
+
+ 4.                                                                                  .00
+
+ 5.                                                                                  .00
+
+ 6.                                                                                  .00
+
+ 7.                                                                                  .00
+
+ 8.   Additional tax credits from attached schedules.                                                    .00
+
+ 9.   Total: Add Lines 1 through 8.                              		                                                    .00
+
+
+Part 3 - Angel Investor Tax Credit
+
+ 1. CII Voucher Number:                               Indicate if you are:       Original Holder           OR   Assignee   
+
+
+
+ 2. CII Voucher Number:		
+                                                     Indicate if you are:       Original Holder           OR   Assignee   
+
+
+
+                              Attach completed Schedule CT‑IT Credit to the back of Form CT‑1040, CT-1040NR/PY, CT‑1040X or CT-1041.
+
+
+
+
+                              Visit us at portal.ct.gov/DRS for more information.
+                              Schedule CT-IT Credit Instructions
+Individuals, Trusts, or Estates                              Part 1 Line Instructions                              Column C: Enter the amount from your 2021 Form CT‑8801,
+Attach Schedule CT‑IT Credit, Income Tax Credit Summary,                              Part 2, Line 24.
+to Form CT‑1040, Connecticut Resident Income Tax Return,           Line 1 - Income tax liability                              Column D: Enter the amount from your 2021 Form CT‑8801,
+Form CT‑1040NR/PY, Connecticut Nonresident or Part‑Year            Column A: Enter the 2021 income tax liability from Form            Part 2, Line 30, or the amount from Schedule CT‑IT Credit,
+Resident Income Tax Return, Form CT‑1040X, Amended                 CT‑1040, Line 12; Form CT‑1040NR/PY, Line 14; Form                 Line 9, Column A, whichever is less.
+Connecticut Income Tax Return for Individuals, or Form             CT‑1040X, Line 16; or Form CT‑1041, Line 7.
+CT‑1041, Connecticut Income Tax Return for Trusts and                              Column E: Subtract Column D from the total of Column B
+Estates, whenever tax credits from the current taxable year
+                              Line 6 - Angel investor tax credit                              and Column C.
+are being claimed or carryforward tax credit balances exist        Effective for taxable years beginning on or after
+from a prior year. Do not use staples. Keep a copy of the          January 1, 2016, the Angel Investor Tax Credit may be              Part 2 Tax Credit Reported by
+document(s) reporting the amount of your available credit          sold, assigned, or transferred one time. See instructions          Pass‑Through Entity on Schedule
+for your records. The amount of the tax credit is limited to       for Part 3 - Angel Investor Tax Credit.
+the taxpayer’s income tax liability.                              Column B: Enter the amount from your 2020 Schedule
+                              CT K‑1 or by a Trust or Estate on
+Trusts or estates may allocate all or a portion of the credit(s)   CT‑IT Credit, Line 6, Column E.                              Schedule CT‑1041 K‑1
+to the beneficiary(ies). If all or a portion of the credit(s)      Column C: Enter the amount earned during 2021. This                Individual, Trust, or Estate
+is allocated to the beneficiary(ies), the trust or estate          is the amount on the credit voucher from Connecticut               An individual, trust, or estate who is a member of a
+must complete Worksheet B - Worksheet for Schedule                 Innovations, Inc., Schedule CT K‑1, Schedule CT‑1041 K‑1,          pass‑through entity or a beneficiary of a trust or estate must
+CT‑IT Credit (found in the Form CT‑1041 instruction booklet).      or Worksheet B - Worksheet for Schedule CT‑IT Credit.              complete Part 2 of this schedule.
+The amount of the tax credit allocable to the trust or estate
+on Worksheet B - Worksheet for Schedule CT‑IT Credit,              Column D: Enter the amount applied to your 2021 income             For each credit reported to the individual, trust, or estate
+Line 6, Column D, is the amount earned for purposes of             tax liability. Enter the lesser of the total of Line 6, Column B   on Schedule CT K‑1 or Schedule CT‑1041 K‑1, enter in
+Column C of this schedule.                              and Column C, or Line 1, Column A.                              Column A the type of tax credit reported. Enter in Columns B
+                              Column E: Subtract Column D from the total of Column B             and C respectively, the name and Federal Employer
+Tax Credits With Limited Carryforward Provisions                   and Column C.                              Identification Number (FEIN) of the pass‑through entity as
+Any angel investor or insurance reinvestment fund tax credit                              it appears on Schedule CT K‑1 or the name and FEIN of
+balance that remains after applying the tax credits to the         Line 8 - Insurance reinvestment fund tax credit                    the trust or estate as it appears on Schedule CT‑1041 K‑1.
+current year income tax liability may be carried forward if the    You must complete Form CT‑IRF before completing                    Enter the amount of each tax credit in Column D. Attach
+period for claiming the tax credit has not expired.                Schedule CT‑IT Credit, Line 8. Attach Form CT‑IRF to your          additional schedules as needed.
+Since the carryforward period for each tax credit varies, the      return if a paper return is filed.
+taxpayer must decide how to apply the tax credits with a           Column B: Enter the amount from your 2020 Schedule                 Part 3 Angel Investor Tax Credit
+carryforward provision based on the remaining carryforward         CT‑IT Credit, Line 8, Column E.
+period. For example, if the insurance reinvestment fund tax                              Individual, Trust, or Estate
+credit has only a two‑year carryforward period remaining           Column C: Enter the amount from your 2021 Form CT‑IRF,             You must complete Part 3 of this schedule if you are taking
+and the angel investor tax credit has a five‑year carryforward     Part I, Line 6.                              the Angel Investor Tax Credit whether you are the Original
+period remaining, the taxpayer may choose to apply the             Column D: Enter the amount applied to your 2021 income             Holder of the Credit or the Credit was assigned, transferred,
+insurance reinvestment fund tax credit first.                      tax liability. Enter the lesser of the total of Line 8, Column B   or sold to you. Provide the CII Voucher Number and indicate
+Attach Form CT‑IRF, Insurance Reinvestment Fund Tax                and Column C, or Line 7, Column A.                              if you are the Original Holder or the Assignee.
+Credit, to Form CT‑1040, Form CT‑1040NR/PY, Form                   Column E: Enter the amount from your 2021 Form CT‑IRF,
+CT‑1040X, or Form CT‑1041 if a paper return is filed.              Part II, Line 8.
+Credit for Prior Year Connecticut Minimum Tax
+                              Line 10 - Credit for prior year alternative
+A credit for a prior year alternative minimum tax may
+be allowed if you do not have a current year alternative
+                              minimum tax
+minimum tax liability. Attach Form CT‑8801, Credit for Prior       You must complete Form CT‑8801 before completing
+Year Connecticut Minimum Tax for Individuals, Trusts, and          Schedule CT‑IT Credit, Line 10. Attach Form CT‑8801 to
+Estates, to Form CT‑1040, Form CT‑1040NR/PY, Form                  your return if a paper return is filed.
+CT‑1040X, or Form CT‑1041 if a paper return is filed.              Column B: Enter the amount from your 2020 Schedule
+These forms can be downloaded from the DRS website at              CT‑IT Credit, Line 10, Column E.
+portal.ct.gov/DRS.
+Schedule CT-IT Credit Instructions (Rev. 12/21)                              Page 1 of 1
+

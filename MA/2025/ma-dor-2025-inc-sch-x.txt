@@ -1,0 +1,27 @@
+Source: https://taxsim.nber.org/historical_state_tax_forms/MA/2025/ma-dor-2025-inc-sch-x.pdf
+SHA-256 of the PDF: 1056d583458cf5b0b743306e08524a9064f2ecfd2c9b0dfd03345c2fb4d7c218
+
+FIRST NAME                              M.I.   LAST NAME                              SOCIAL SECURITY NUMBER
+
+
+
+
+Schedule X Other Income. Enclose with Form 1 or Form 1-NR/PY.                              2025
+
+  1 Taxable alimony received (from U.S. return; full-and part-year residents only.) See instructions. . . . . . . . . . . . . . . . . . . . . . . . .  1                              0 0
+
+  2 Taxable IRA/Keogh and Roth IRA conversion distributions (from worksheet) . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 2                              0 0
+
+  3 Other gambling winnings (sources other than Massachusetts state lottery). Not less than 0. . . . . . . . . . . . . . . . . . . . . . . 3                              0 0
+         			
+
+
+  4 Fees and other 5.0% income. See instructions. Not less than 0. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .  4                              0 0
+
+  5 PFML taxable distributions. See instructions . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .  5                              0 0
+
+  6 Excess business loss adjustment. See instructions . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .  6                              0 0
+
+  7 Total other 5.0% income. Add lines 1 through 6. Not less than 0. Enter here and on Form 1,
+         line 9 or Form 1-NR/PY, line 11. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 7                   0 0
+

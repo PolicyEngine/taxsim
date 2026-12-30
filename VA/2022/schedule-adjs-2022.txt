@@ -1,0 +1,66 @@
+Source: https://taxsim.nber.org/historical_state_tax_forms/VA/2022/schedule-adjs-2022.pdf
+SHA-256 of the PDF: e4c610bdfad6cae091fdecb24f692fbfd5234ed36ed54b77d6580998dc48e6a2
+
+WEB 2022 Schedule ADJS
+        Virginia Supplemental Schedule of Adjustments                              *VAADJS122888*
+Name(s) as shown on Virginia return                              Your Social Security Number
+                              -       -
+Use Schedule ADJS if you are claiming more additions, subtractions or deductions than the Schedule ADJ allows. Use additional
+Schedules ADJS if necessary. Refer to the instructions for Other Codes.
+ Additions to Federal Adjusted Gross Income
+
+          Code                        Dollar Amount                             Code                      Dollar Amount
+
+1.                              ,       ,              . 00   6.                              ,         ,         . 00
+
+2.                              ,       ,              . 00   7.                              ,         ,         . 00
+
+3.                              ,       ,              . 00   8.                              ,         ,         . 00
+
+4.                              ,       ,              . 00   9.                              ,         ,         . 00
+
+5.                              ,       ,              . 00   10.                              ,         ,         . 00
+Include the amount from Line 11 in total of all additions
+                              11.   Total Additions                     ,         ,         . 00
+on Line 3 of Schedule ADJ or Schedule 763 ADJ.
+
+ Subtractions from Federal Adjusted Gross Income
+
+          Code                        Dollar Amount                             Code                      Dollar Amount
+
+12.                              ,       ,              . 00   17.                              ,         ,         . 00
+
+13.                              ,       ,              . 00   18.                              ,         ,         . 00
+
+14.                              ,       ,              . 00   19.                              ,         ,         . 00
+
+15.                              ,       ,              . 00   20.          .                            ,         ,         . 00
+
+16.                              ,       ,              . 00   21.                              ,         ,         . 00
+Include the amount from Line 22 in total of all subtractions
+on Line 7 of Schedule ADJ or Schedule 763 ADJ.                        22. Total Subtractions                    ,         ,         . 00
+
+ Deductions from Virginia Adjusted Gross Income
+
+          Code                        Dollar Amount                             Code                      Dollar Amount
+                        loss                              loss
+23.                              ,       ,              . 00   28.                              ,         ,         . 00
+                        loss                              loss
+
+24.                              ,       ,              . 00   29.                              ,         ,         . 00
+                        loss                              loss
+
+25.                              ,       ,              . 00   30.                              ,         ,         . 00
+                        loss                              loss
+
+26.                              ,       ,              . 00   31.                              ,         ,         . 00
+                        loss                              loss
+
+27.                              ,       ,              . 00   32.                              ,         ,         . 00
+Include the amount from Line 33 in total of all deductions            33.    Total             loss
+
+on Line 9 of Schedule ADJ or Schedule 763 ADJ.                              Deductions                         ,         ,         . 00
+
+2601052 Rev. 02/22
+                           Submit Schedule ADJS with Schedule ADJ or Schedule 763 ADJ.
+

@@ -1,0 +1,444 @@
+Source: https://www.irs.gov/pub/irs-prior/i1040sse--2022.pdf
+SHA-256 of the PDF: c171269529b93deaf2eb4bd8014d6abf4aab572e88d949101cdd9a986c964ec2
+
+           Department of the Treasury
+           Internal Revenue Service
+
+
+2022 Instructions for Schedule SE
+Self-Employment ment. The Social Security Administration uses the information from Schedule SE to
+                              Use Schedule SE (Form 1040) to figure the tax due on net earnings from self-employ-
+
+
+Tax
+                figure your benefits under the social security program. This tax applies no matter how
+                old you are and even if you are already getting social security or Medicare benefits.
+                              Additional information. See Pub. 225 or Pub. 334.
+
+Section references are to the Internal        Christian Science Practitioners and           a religious order who hasn’t taken a vow
+Revenue Code unless otherwise noted.          Members of Certain Religious Sects, lat-      of poverty, or Christian Science practi-
+                              er, for information on how to report your     tioner. But if you filed Form 4361 and
+Future Developments                           self-employment earnings.                     received IRS approval, you will be ex-
+For the latest information about devel-                              empt from paying SE tax on those net
+                              Even if you had a loss or a
+opments related to Schedule SE (Form                              earnings. If you had no other income
+                              TIP small amount of income from
+1040) and its instructions, such as legis-                              subject to SE tax, enter “Exempt—Form
+                              self-employment, it may be to
+lation enacted after they were published,                              4361” on Schedule 2 (Form 1040),
+                              your benefit to file Schedule SE and use
+go to IRS.gov/ScheduleSE.                              line 4. However, if you had other earn-
+                              either "optional method" in the instruc-
+                              ings of $400 or more subject to SE tax,
+                              tions for Part II of Schedule SE (dis-
+What's New                              cussed later).                              see line A at the top of Schedule SE.
+                              If you have ever filed Form
+Maximum income subject to social se-
+                              Who Must Pay                              !     2031 to elect social security
+curity tax. For 2022, the maximum
+amount of self-employment income sub-         Self-Employment (SE) Tax                      CAUTION coverage on your earnings as a
+
+                              minister, you can’t revoke that election.
+ject to social security tax is $147,000.      Self-Employed Persons
+                              If you must pay SE tax, include this
+                              You must pay SE tax if you had net
+Reminder                              earnings of $400 or more as a self-em-
+                              income on Schedule SE, line 2. But
+                              don’t report it on Schedule SE, line 5a;
+Self-employed tax payments deferred           ployed person. If you are in business
+                              it isn’t considered church employee in-
+in 2020. Previous legislation allowed         (farm or nonfarm) for yourself, you are
+                              come. Also, include on line 2:
+for self-employed individuals to defer        self-employed.
+the payment of certain social security           You must also pay SE tax on your
+                              • The rental value of a home or an
+                              allowance for a home furnished to you
+taxes from 2020 over the next 2 years.        share of certain partnership income and       (including payments for utilities); and
+See IRS.gov/Payments for more infor-          your guaranteed payments. See Partner-
+mation about payment options.                 ship Income or Loss, later.
+                              • The value of meals and lodging
+                              provided to you, your spouse, and your
+                              dependents for your employer's conven-
+General                              Employees of Churches and                     ience.
+Instructions                              Church Organizations                              However, don’t include on line 2:
+                              If you had church employee income of              • Retirement benefits you received
+Who Must File Schedule SE                     $108.28 or more, you must pay SE tax.         from a church plan after retirement, or
+You must file Schedule SE if:                 Church employee income is wages you               • The rental value of a home or an
+                              received as an employee (other than as a      allowance for a home furnished to you
+   • The amount on line 4c of Sched-          minister, member of a religious order, or     (including payments for utilities) after
+ule SE is $400 or more, or
+                              Christian Science practitioner) of a          retirement.
+   • You had church employee income           church or qualified church-controlled or-
+of $108.28 or more. (Income from serv-                              If you were a duly ordained minister
+ices you performed as a minister, mem-        ganization that has a certificate in effect   who was an employee of a church and
+ber of a religious order, or Christian Sci-   electing an exemption from employer           you must pay SE tax, the unreimbursed
+ence practitioner isn't church employee       social security and Medicare taxes.           business expenses that you incurred as a
+income.) See Employees of Churches                              church employee are not deductible as
+and Church Organizations, later.              Ministers, Members of Religious               an itemized deduction for income tax
+                              Orders, and Christian Science                 purposes. However, when figuring SE
+Exception to filing Schedule SE. If
+you filed Form 4029 or Form 4361 and          Practitioners                              tax, subtract on line 2 the allowable ex-
+                              penses from your self-employment earn-
+received IRS approval, you may not            In most cases, you must pay SE tax on
+                              ings and attach an explanation.
+need to file Schedule SE. See Ministers,      salaries and other income for services
+Members of Religious Orders, and              you performed as a minister, member of
+                              SE-1
+Aug 25, 2022                              Cat. No. 24334P
+   If you were a U.S. citizen or resident    U.S. social security taxes. For further in-   Nonresident Alien
+alien serving outside the United States      formation about these agreements, see         If you are a self-employed nonresident
+as a minister or member of a religious       the exception shown in the next section.      alien living in the United States, you
+order and you must pay SE tax, you                              must pay SE tax if an international so-
+can’t reduce your net earnings by the        U.S. Citizens or Resident Aliens              cial security agreement in effect deter-
+foreign earned income exclusion or the       Living Outside the United States              mines that you are covered under the
+foreign housing exclusion or deduction.                              U.S. social security system. See Excep-
+                              If you are a self-employed U.S. citizen
+   See Pub. 517 for additional details re-   or resident alien living outside the Uni-     tion under U.S. Citizens or Resident Ali-
+garding social security for members of       ted States, in most cases you must pay        ens Living Outside the United States,
+the clergy and religious workers.            SE tax. Foreign earnings from self-em-        earlier, for information about interna-
+                              ployment can’t be reduced by your for-        tional social security agreements. If your
+Members of Certain Religious                 eign earned income exclusion when             self-employment income is subject to
+Sects                              computing SE tax.                             SE tax, complete Schedule SE and file it
+                              with your Form 1040-NR.
+If you have conscientious objections to      Exception. The United States has social
+social security insurance because of         security agreements with many countries
+your membership in and belief in the         to eliminate dual taxes under two social      Chapter 11 Bankruptcy Cases
+teachings of a religious sect recognized     security systems. Under these agree-          While you are a debtor in a chapter 11
+as being in existence at all times since     ments, you must generally pay social se-      bankruptcy case, your net profit or loss
+December 31, 1950, and which has pro-        curity and Medicare taxes to only the         from self-employment (for example,
+vided a reasonable level of living for its   country in which you live.                    from Schedule C or Schedule F) won't
+dependent members, you are exempt                The United States now has social se-      be included in your Form 1040 or Form
+from SE tax if you received IRS appro-       curity agreements with the following          1040-SR income. Instead, it will be in-
+val by filing Form 4029. In this case,       countries: Australia, Austria, Belgium,       cluded on the income tax return (Form
+don’t file Schedule SE. Instead, enter       Brazil, Canada, Chile, the Czech Repub-       1041) of the bankruptcy estate. Howev-
+“Exempt—Form 4029” on Schedule 2             lic, Denmark, Finland, France, Germa-         er, you (not the bankruptcy estate) are
+(Form 1040), line 4. See Pub. 517 for        ny, Greece, Hungary, Iceland, Ireland,        responsible for paying SE tax on your
+details.                              Italy, Japan, Luxembourg, the Nether-         net earnings from self-employment.
+                              lands, Norway, Poland, Portugal, the             Enter on the dotted line to the left of
+U.S. Citizens Employed by                    Slovak Republic, Slovenia, South Ko-          Schedule SE, line 3, “Chap. 11 bank-
+Foreign Governments or                       rea, Spain, Sweden, Switzerland, the          ruptcy income” and the amount of your
+International Organizations                  United Kingdom, and Uruguay.                  net profit or (loss). Combine that
+                              If you have questions about interna-      amount with the total of lines 1a, 1b, and
+You must pay SE tax on income you
+                              tional social security agreements, or to      2 (if any) and enter the result on line 3.
+earned as a U.S. citizen employed by a
+foreign government (or, in certain cases,    see if any additional agreements have            For other reporting requirements, see
+by a wholly owned instrumentality of a       been entered into, you can visit the So-      Chapter 11 Bankruptcy Cases in the In-
+foreign government or an international       cial Security Administration's (SSA's)        structions for Form 1040.
+                              International Programs website at
+organization under the International Or-
+                              SSA.gov/international. The website also       More Than One Business
+ganizations Immunities Act) for services
+performed in the United States, Puerto       provides contact information for ques-        If you had two or more businesses sub-
+Rico, Guam, American Samoa, the              tions about benefits and the agreements.      ject to SE tax, your net earnings from
+Commonwealth of the Northern Mariana             If your self-employment income is         self-employment are the combined net
+Islands, or the U.S. Virgin Islands. Re-     exempt from SE tax, you should get a          earnings from all of your businesses. If
+port income from this employment on          statement from the appropriate agency         you had a loss in one business, it re-
+Schedule SE, line 2. If you performed        of the foreign country verifying that         duces the income from another. Figure
+services elsewhere as an employee of a       your self-employment income is subject        the combined SE tax on one Sched-
+foreign government or an international       to social security coverage in that coun-     ule SE.
+organization, those earnings are exempt      try. If the foreign country won’t issue       Joint Returns
+from SE tax.                              the statement, visit the SSA Office of
+                              Earnings and International Operations at      Show the name of the spouse with
+Exception—Dual citizens. A person                              self-employment income on Sched-
+with dual U.S.-foreign citizenship is        SSA International Programs Online
+                              Certificate of Coverage Service. Don’t        ule SE. If both spouses have SE income,
+generally considered to be a U.S. citizen                              each must file a separate Schedule SE.
+for social security purposes. However, if    complete Schedule SE. Instead, attach a
+you are a U.S. citizen and also a citizen    copy of the statement to Form 1040 or            Include the total profits or losses
+of a country with which the United           Form 1040-SR and enter “Exempt, see           from all businesses on Form 1040 or
+States has a bilateral social security       attached statement” on Schedule 2             Form 1040-SR. Enter the combined SE
+agreement, other than Canada or Italy,       (Form 1040), line 4.                          tax on Schedule 2 (Form 1040), line 4.
+your work for the government of that
+foreign country is always exempt from
+
+
+
+                              SE-2
+Community Income                             dotted line to the left of Schedule SE,           If you and your spouse make the
+                              line 3, enter “Exempt community in-           election for a farm rental business that
+If any of the income from a business (in-
+                              come” and the allocated amount. Figure        you report on Form 4835, Farm Rental
+cluding farming) is community income,
+                              the amount to enter on line 3 as follows.     Income and Expenses, each of you must
+then the income and deductions are re-
+ported as follows.                              • If the allocated amount is a net         file a separate Form 4835 to report your
+                              profit, subtract it from the total of lines   share of farm rental income based on
+    • If only one spouse participates in     1a, 1b, and 2.                              crops or livestock produced by the ten-
+the business, all of the income from that
+business is the self-employment earn-           • If the allocated amount is a loss,       ant. Don’t file Schedule SE unless you
+                              treat it as a positive amount and add it to   have other income subject to the SE tax.
+ings of the spouse who carried on the
+                              the total of lines 1a, 1b, and 2.
+business.                              Fiscal Year Filers
+    • If both spouses participate, the in-            Community income included on
+                              If your tax year is a fiscal year, use the
+come and deductions are allocated to the
+spouses based on their distributive
+                              !     Schedule(s) C or F must be
+                              CAUTION divided for income tax purpo-
+                              tax rate and annual earnings limit that
+                              apply at the time the fiscal year begins.
+shares.                              ses based on the community property
+                              Don’t prorate the tax or annual earnings
+    • If either or both spouses are part-    laws of your state. See Pub. 555 for
+                              limit for a fiscal year that overlaps the
+ners in a partnership, see Partnership In-   more information.
+                              date of a change in the tax or annual
+come or Loss, later.                              earnings limit.
+    • If both spouses elected to treat the   Qualified Joint Ventures
+business as a qualifying joint venture,      If you and your spouse materially partic-
+see Qualified Joint Ventures, later.
+Married filing separately. If you and
+                              ipate as the only members of a jointly
+                              owned and operated business, and you          Line Instructions
+your spouse had community income and         file a joint return for the tax year, you     You will need to figure your net earn-
+file separate returns, attach Schedule SE    can make a joint election to be taxed as      ings from self-employment. To find out
+to the return of each spouse with            a qualified joint venture instead of a        what is included as net earnings from
+self-employment earnings under the           partnership. For information on what it       self-employment, see Net Earnings
+rules described earlier. Also, attach        means to materially participate, see Ma-      From Self-Employment, later.
+Schedule(s) C or F (showing the spou-        terial participation in the Instructions
+se's share of community income and ex-       for Schedule C.                              Enter all negative amounts in
+penses) to the return of each spouse.                              TIP (parentheses).
+                              To make this election, you must di-
+    Spouse who carried on the business.      vide all items of income, gain, loss, de-
+If you are the only spouse who carried       duction, and credit attributable to the
+on the business, you must include on         business between you and your spouse          Instructions for Part I
+Schedule SE, line 3, the net profit or
+(loss) reported on the other spouse's
+                              in accordance with your respective inter-
+                              You Have Only Church
+                              ests in the venture. Each of you must file
+Schedule C or F (except in those cases       a separate Schedule C or F. On each line      Employee Income Subject
+described later under Income and Losses      of your separate Schedule C or F, you         to SE Tax
+Not Included in Net Earnings From            must enter your share of the applicable       If your only income subject to SE tax is
+Self-Employment). Enter on the dotted        income, deduction, or loss. Each of you       church employee income (described ear-
+line to the left of Schedule SE, line 3,     must also file a separate Schedule SE to      lier under Employees of Churches and
+“Community income taxed to spouse”           pay SE tax, as applicable.                    Church Organizations), skip lines 1
+and the amount of any net profit or                              through 4b. Enter -0- on line 4c and go
+                              For more information on qualified
+(loss) allocated to your spouse as com-                              to line 5a.
+                              joint ventures, go to IRS.gov/QJV.
+munity income. Combine that amount
+with the total of lines 1a, 1b, and 2. En-   Rental real estate business. If you and       Note. Income from services you per-
+ter the result on line 3.                    your spouse make the election to be           form as a minister, member of a reli-
+                              taxed as a qualified joint venture for        gious order, or Christian Science practi-
+    Spouse who didn’t carry on the busi­     your rental real estate business, the in-     tioner isn’t church employee income.
+ness. If you aren’t the spouse who car-
+ried on the business and you had no oth-
+                              come generally isn’t subject to SE tax.
+                              Line 1b
+                              To indicate that election, be sure to
+er income subject to SE tax, enter “Ex-      check the “QJV” box in Part I, line 2, of     If you were receiving social security re-
+empt community income” on Schedule 2         each Schedule E that the rental property      tirement or social security disability
+(Form 1040), line 4. Don’t file Sched-       is listed on. Don’t file Schedule SE un-      benefits at the time you received your
+ule SE.                              less you have other income subject to         Conservation Reserve Program (CRP)
+    But if you have $400 or more of oth-     SE tax. For an exception to this income       payment(s), enter the amount of your
+er earnings subject to SE tax, you must      not being subject to SE tax, see item 3       taxable CRP payment(s) on line 1b.
+file Schedule SE. Include on Sched-          under Other Income and Losses Inclu-          These payments are included on Sched-
+ule SE, line 1a or 2, the net profit or      ded in Net Earnings From Self-Employ-         ule F, line 4b, or listed on Schedule K-1
+(loss) from Schedule(s) C or F allocated     ment, later.                              (Form 1065), box 20, code AH.
+to you as community income. On the
+
+
+
+                              SE-3
+Lines 4a Through 4c                            entering it on Schedule SE. See your        land. This income is farm earnings. To
+                              Schedule K-1 instructions. If you reduce    determine whether you materially par-
+If both lines 4a and 4c are less than $400
+                              the amount you enter on Schedule SE,        ticipated in farm management or pro-
+and you have an amount on line 1b,
+                              you must attach an explanation. Limited     duction, don’t consider the activities of
+combine lines 1a and 2.
+                              partners should include only guaranteed     any agent who acted for you. The mate-
+    • If the total of lines 1a and 2 is        payments for services actually rendered     rial participation tests for landlords are
+$434 or more, file Schedule SE (com-
+                              to or on behalf of the partnership.         explained in Pub. 225.
+pleted through line 4c) with your tax re-
+turn. Enter -0- on Schedule 2 (Form               If a partner died and the partnership        2. Cash or a payment-in-kind from
+1040), line 4.*                              the Department of Agriculture for par-
+                              continued, include in self-employment
+    • If the total of lines 1a and 2 is less   income the deceased's distributive share    ticipating in a land diversion program.
+than $434, don’t file Schedule SE un-          of the partnership's ordinary income or         3. Payments for the use of rooms or
+less you choose to use an optional meth-       loss through the end of the month in        other space when you also provided sub-
+od to figure your SE tax.                      which he or she died. See section           stantial services for the convenience of
+*If you also have church employee in-          1402(f).                              your tenants. Examples are hotel rooms,
+come (described earlier under Employ-                              boarding houses, tourist camps or
+ees of Churches and Church Organiza-              If you were married and both you and     homes, trailer parks, parking lots, ware-
+tions), also complete lines 5a and 5b.         your spouse were partners in a partner-     houses, and storage garages. See Pub.
+Complete the rest of Schedule SE, as ap-       ship, each of you must report your net      334 for more information.
+propriate.                              earnings from self-employment from the          4. Income from the retail sale of
+                              partnership. Each of you must file a sep-   newspapers and magazines if you were
+Additional Medicare Tax                        arate Schedule SE and report the part-      age 18 or older and kept the profits.
+                              nership income or loss on Schedule E
+A 0.9% Additional Medicare Tax may             (Form 1040), Part II, for income tax pur-       5. Income you receive as a direct
+apply to you if the total amount on line 6     poses. If only one of you was a partner     seller. Newspaper carriers or distributors
+of all your Schedules SE exceeds one of        in a partnership, the spouse who was the    of any age are direct sellers if certain
+the following threshold amounts (based         partner must report his or her net earn-    conditions apply. See Pub. 334 for de-
+on your filing status).                        ings from self-employment from the          tails.
+   • Married filing jointly—$250,000           partnership.                              6. Amounts received by current or
+   • Married filing                            Community income. Your own distrib-         former self-employed insurance agents
+separately—$125,000                              and salespersons that are:
+                              utive share of partnership income is in-
+   • Single, Head of household, or             cluded in figuring your net earnings            a. Paid after retirement but figured
+Qualifying surviving spouse—$200,000
+                              from self-employment. Unlike the divi-      as a percentage of commissions received
+   If you have both wages and self-em-         sion of that income between spouses for     from the paying company before retire-
+ployment income, the threshold amount          figuring income tax, no part of your        ment,
+for applying the Additional Medicare           share can be included in figuring your          b. Renewal commissions, or
+Tax on the self-employment income is           spouse's net earnings from self-employ-         c. Deferred commissions paid after
+reduced (but not below zero) by the            ment.                              retirement for sales made before retire-
+amount of wages subject to Additional
+Medicare Tax.                              Share Farming                              ment.
+                              You are considered self-employed if you         However, certain termination pay-
+  Use Form 8959, Additional Medicare           produce crops or livestock on someone       ments received by former insurance
+Tax, to figure this tax. For more infor-       else's land for a share of the crops or     salespersons aren’t included in net earn-
+mation, see the Instructions for Form          livestock produced (or a share of the       ings from self-employment (as ex-
+8959, or go to IRS.gov/ADMT.                   proceeds from the sale of them). This       plained in item 10 under Income and
+                              applies even if you paid another person     Losses Not Included in Net Earnings
+Net Earnings From                              (an agent) to do the actual work or man-    From Self-Employment, later).
+Self-Employment                              agement for you. Report your net earn-
+                              ings for income tax purposes on Sched-
+                              7. Income of certain crew members
+                              of fishing vessels with crews of normal-
+In most cases, net earnings include your       ule F (Form 1040) and for SE tax purpo-     ly fewer than 10 people. See Pub. 334
+net profit from a farm or nonfarm busi-        ses on Schedule SE. See Pub. 225 for        for details.
+ness.                              details.                              8. Fees as a state or local govern-
+Partnership Income or Loss                     Other Income and Losses                     ment employee if you were paid only on
+                              a fee basis and the job wasn’t covered
+If you were a general or limited partner       Included in Net Earnings                    under a federal-state social security cov-
+in a partnership, include on line 1a or
+line 2, whichever applies, the amount of       From Self-Employment                        erage agreement.
+net earnings from self-employment from            1. Rental income from a farm if, as          9. Interest received in the course of
+Schedule K-1 (Form 1065), box 14,              landlord, you materially participated in    any trade or business, such as interest on
+code A. General partners should reduce         the production or management of the         notes or accounts receivable.
+this amount by certain expenses before         production of farm products on this
+
+
+
+                              SE-4
+   10. Fees and other payments received       est in the partnership and didn’t perform        c. You didn’t perform any services
+by you for services as a director of a        services for it during the year.              for the company after termination and
+corporation.                              4. Income from real estate rentals if      before the end of the year in which you
+   11. Recapture amounts under sections       you didn’t receive the income in the          received the payment.
+179 and 280F that you included in gross       course of a trade or business as a real es-      d. You entered into a covenant not
+income because the business use of the        tate dealer. Report this income on            to compete against the company for at
+property dropped to 50% or less. Don’t        Schedule E.                              least a 1-year period beginning on the
+include amounts you recaptured on the            5. Income from farm rentals (includ-       date of termination.
+disposition of property. See Form 4797.       ing rentals paid in crop shares) if, as          e. The amount of the payment de-
+   12. Generally, fees you received as a      landlord, you didn’t materially partici-      pended primarily on policies sold by or
+professional fiduciary. This may also ap-     pate in the production or management of       credited to your account during the last
+ply to fees paid to you as a nonprofes-       the production of farm products on the        year of the agreement, or the extent to
+sional fiduciary if the fees relate to ac-    land. See Pub. 225 for details. Report        which those policies remain in force for
+tive participation in the operation of the    this income on Form 4835. Use two             some period after termination, or both.
+estate's business, or the management of       Forms 4835 if you and your spouse                f. The amount of the payment didn’t
+an estate that required extensive man-        made an election to be taxed as a quali-      depend to any extent on length of serv-
+agement activities over a long period of      fied joint venture.                           ice or overall earnings from services
+time.                              6. Payments you receive from the           performed for the company (regardless
+   13. Gain or loss from section 1256         CRP if you are receiving social security      of whether eligibility for the payment
+contracts or related property by an op-       benefits for retirement or disability. De-    depended on length of service).
+tions or commodities dealer in the nor-       duct these payments on line 1b of
+mal course of dealing in or trading sec-      Schedule SE.                              Statutory Employee Income
+tion 1256 contracts.                             7. Dividends on shares of stock and        If you were a statutory employee, don’t
+                              include the net profit or (loss) from
+Income and Losses Not                         interest on bonds, notes, or other evi-
+                              Schedule C, line 31, on Schedule SE,
+                              dence of indebtedness issued with inter-
+Included in Net Earnings                      est coupons or in registered form by any      line 2. But be sure to include on line 8a
+From Self-Employment                          corporation (including those issued by a      statutory employee social security wages
+                              government or its political subdivision),     and tips from Form W-2.
+    1. Salaries, fees, and other income
+                              if you didn’t receive the income in the
+subject to social security or Medicare
+tax that you received for performing          course of your trade or business as a         Instructions for Part II
+                              dealer in stocks or securities.
+services as an employee, including serv-
+                              8. Gain or loss from:
+                              Optional Methods
+ices performed as an employee under the
+railroad retirement system. This includes        a. The sale or exchange of a capital
+services performed as a public official                              How the Optional Methods Can
+                              asset;
+(except as a fee-basis government em-                              Help You
+                              b. The sale, exchange, involuntary
+ployee as explained in item 8 under Oth-      conversion, or other disposition of prop-     Social security coverage. The optional
+er Income and Losses Included in Net          erty unless the property is stock in trade    methods may give you credit toward
+Earnings From Self-Employment, earli-         or other property that would be includi-      your social security coverage even
+er).                              ble in inventory, or held primarily for       though you have a loss or a small
+    2. Fees received for services per-        sale to customers in the ordinary course      amount of income from self-employ-
+formed as a notary public. If you had no      of the business; or                           ment.
+other income subject to SE tax, enter            c. Certain transactions in timber,         Credits affected by earned income.
+“Exempt—Notary” on Schedule 2                 coal, or domestic iron ore.                   Using the optional methods may qualify
+(Form 1040), line 4. Don’t file Sched-                              you to claim the earned income credit
+ule SE. However, if you had other earn-          9. Net operating losses from other
+                              years.                              (EIC), additional child tax credit
+ings of $400 or more subject to SE tax,                              (ACTC), or child and dependent care
+enter “Exempt—Notary” and the                    10. Termination payments you re-
+                              credit or give you a larger credit if your
+amount of your net profit as a notary         ceived as a former insurance salesperson
+                              net earnings from self-employment (de-
+public from Schedule C on the dotted          if all of the following conditions are
+                              termined without using the optional
+line to the left of Schedule SE, line 3.      met.
+                              methods) are less than $6,040. Figure
+Subtract that amount from the total of           a. The payment was received from           the EIC, ACTC, and child and depend-
+lines 1a, 1b, and 2, and enter the result     an insurance company because of serv-         ent care credit with and without using
+on line 3.                              ices you performed as an insurance            the optional methods to see if the op-
+    3. Income you received as a retired       salesperson for the company.                  tional methods will benefit you.
+partner under a written partnership plan         b. The payment was received after          Self-employed health insurance de-
+that provides for lifelong periodic retire-   termination of your agreement to per-         duction. The optional methods of com-
+ment payments if you had no other inter-      form services for the company.                puting       net      earnings        from
+
+
+
+                              SE-5
+self-employment may be used to figure          There is no limit on how many years       more in 2 of the 3 years before the year
+your self-employed health insurance de-     you can use this method.                     you use the nonfarm optional method.
+duction.                              Under this method, report in Part II,     The net earnings of $400 or more could
+Other items affected by adjusted            line 15, two-thirds of your gross farm in-   be from either farm or nonfarm earn-
+gross income (AGI). Using the option-       come, up to $6,040, as your net earn-        ings, or both. The net earnings include
+al methods may decrease your AGI,           ings. This method can increase or de-        your distributive share of partnership in-
+which may affect your eligibility for       crease your net earnings from farm           come or loss subject to SE tax.
+credits, deductions, or other items that    self-employment even if the farming             You can use the nonfarm optional
+are subject to an AGI limit. Figure your    business had a loss.                         method to figure your earnings from
+AGI with and without using the optional        For a farm partnership, figure your       self-employment for only 5 years. The 5
+methods to see if the optional methods      share of gross income based on the part-     years don’t have to be consecutive.
+will benefit you.                           nership agreement. With guaranteed              Under this method, report in Part II,
+         Using the optional methods as      payments, your share of the partnership's    line 17, two-thirds of your gross non-
+                              gross income is your guaranteed pay-         farm income, up to the amount on
+   !     described above may be benefi-
+CAUTION cial, but they may also increase    ments plus your share of the gross in-       line 16, as your net earnings. But you
+your SE tax.                              come after it is reduced by all guaran-      can’t report less than your actual net
+                              teed payments made by the partnership.       earnings from nonfarm self-employ-
+                              If you were a limited partner, include       ment.
+Changing Your Method                        only guaranteed payments for services           Figure your share of gross income
+You can change the method used to fig-      you actually rendered to or on behalf of     from a nonfarm partnership in the same
+ure your net earnings from self-employ-     the partnership.                             manner as a farm partnership. See Farm
+ment after you file your return. That is,                              Optional Method, earlier, for details.
+you can change from the regular to the      Nonfarm Optional Method
+optional method or from the optional to     You may be able to use this method to        Using Both Optional Methods
+the regular method. To do this, file Form   figure your net earnings from nonfarm
+1040-X.                              If you can use both methods, you can re-
+                              self-employment if your net nonfarm          port less than your total actual net earn-
+                              profits were less than $6,540 and also       ings from farm and nonfarm self-em-
+Farm Optional Method                        less than 72.189% of your gross non-         ployment, but you can’t report less than
+You may use this method to figure your      farm income. Net nonfarm profits are         your actual net earnings from nonfarm
+net earnings from farm self-employment      the total of the amounts from:               self-employment alone.
+if your gross farm income was $9,060 or        • Schedule C (Form 1040), line 31;            If you use both methods to figure net
+less or your net farm profits were less     and
+                              earnings, you can’t report more than
+than $6,540. Net farm profits are:             • Schedule K-1 (Form 1065),               $6,040 of net earnings from self-em-
+    • The total of the amounts from         box 14, code A (from other than farm
+                              ployment.
+Schedule F (Form 1040), line 34, and        partnerships).
+Schedule K-1 (Form 1065), box 14,              To use this method, you must also be
+code A, minus                              regularly self-employed. You meet this
+    • The amount you would have en-         requirement if your actual net earnings
+tered on Schedule SE, line 1b, had you      from self-employment were $400 or
+not used the optional method.
+
+
+
+
+                              SE-6
+

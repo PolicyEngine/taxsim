@@ -500,6 +500,12 @@ c Line 3: unemployment pay that federal AGI leaves out (2020).
 c The dividend marker can lift taxable benefits over a half dollar.
          benefit=c(79)
          if(int(extnd(49)).ne.12) round=fagiround(d,c,fagi,benefit)
+         if(law.ge.2018) then
+            i49=int(extnd(49))
+            off=agimill(int(d(101)))
+            fagi=fedlines(d,c,fagi,benefit,off,i49)
+            below=max(0d0,-fagi)
+         endif
          ptsinc=wdollar(max(0d0,fagi),d)-wdollar(biz,d)
      &      -wdollar(gain,d)
      &      +wdollar(c(84),d)-wdollar(benefit,d)+wdollar(aid,d)
@@ -609,7 +615,20 @@ c the spouse's part in d(17) and in federal income, so keep it.
             bizp=share(law)*max(0d0,max(0d0,cp)+pass)
             bizs=share(law)*max(0d0,max(0d0,cs)+work(213)-pass)
          endif
-         hy1=ptsinc(d,c,law,bizp+bizs)
+c Only the claim takes business income from whole-dollar lines.
+c Allocate the rounded Schedule C total by giving the spouse
+c the balance. Only the S corporation part of E qualifies.
+         claim=bizp+bizs
+         if(law.ge.2018.and.int(extnd(88)).eq.1) then
+            cs=wdollar(cp+cs,d)-wdollar(cp,d)
+            cp=wdollar(cp,d)
+            corp=wdollar(work(213),d)
+            pass=corp
+            if(d(2).eq.2) pass=corp/2
+            claim=share(law)*(max(0d0,max(0d0,cp)+pass)
+     &         +max(0d0,max(0d0,cs)+corp-pass))
+         endif
+         hy1=ptsinc(d,c,law,claim)
       endif
 c Later years have new limits and retain d(159).
 

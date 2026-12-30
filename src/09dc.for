@@ -802,8 +802,7 @@ c added is what D.C. adds to federal income.
       double precision elc(3),limit,d(255),c(255)
       double precision deduc,fullit,added,factor,divoff,xndxa
       double precision wdollar,cleanfagi,fagi,ss,agi,used,basic
-      double precision fagiround,v(255),lines(18)
-      integer k
+      double precision fagiround,fedlines
       double precision start,taxinc,age,senior,childtol
       logical oldyear
       integer mstsurv
@@ -840,16 +839,7 @@ c Leave out TAXSIM's dividend and the benefits it makes taxable.
 c Use fagiround's clean outputs for unscaled federal lines.
          if(factor.eq.1d0.and.i49.ne.12)
      &      agi=fagiround(d,c,fagi,ss)
-         v=d
-         if(i49.gt.0.and.i49.le.255) v(i49)=0d0
-c Keep wages, Schedule C and Schedule E each on their own line.
-c The balance carries any remaining federal adjustments.
-         lines=[v(11),v(12)-divoff,v(14),v(19:24),c(6),ss,c(78),
-     &      v(17)+sum(v(211:212))+sum(v(214:215)),
-     &      merge(v(142),sum(v(73:79))+v(213),extnd(86).gt.0d0),
-     &      c(226),-c(14),-v(62),-v(124)]
-         agi=wdollar(fagi-sum(lines),d)-wdollar(c(78),d)
-     &      +sum([(wdollar(lines(k),d),k=1,size(lines))])
+         agi=fedlines(d,c,fagi,ss,divoff,i49)-wdollar(c(78),d)
       else
          agi=wdollar(fagi,d)
       endif

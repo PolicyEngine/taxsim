@@ -683,6 +683,24 @@ c unrounded income. Half a dollar rounds away from zero.
       wdollar=anint(rndup(x*flate))/flate
       end
 
+c Federal AGI from whole-dollar lines. Keep wages, Schedule C
+c and Schedule E separate. The balance holds other adjustments.
+c The caller supplies AGI and taxable benefits without the mill.
+      double precision function fedlines(d,c,fagi,ss,divoff,i49)
+      implicit double precision(a-h,o-z)
+      common /psubr/ dummy(13),extnd(0:100)
+      dimension d(255),c(255),v(255)
+      double precision lines(18)
+      v=d
+      if(i49.gt.0.and.i49.le.255) v(i49)=0d0
+      lines=[v(11),v(12)-divoff,v(14),v(19:24),c(6),ss,c(78),
+     &   v(17)+sum(v(211:212))+sum(v(214:215)),
+     &   merge(v(142),sum(v(73:79))+v(213),extnd(86).gt.0d0),
+     &   c(226),-c(14),-v(62),-v(124)]
+      fedlines=wdollar(fagi-sum(lines),d)
+     &   +sum([(wdollar(lines(k),d),k=1,size(lines))])
+      end
+
 c Restore a half cent or dollar on the magnitude before ANINT.
       double precision function rndup(y)
       implicit double precision(a-h,o-z)

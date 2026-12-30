@@ -2138,20 +2138,7 @@ c Test the $25 minimum before rounding the payment itself.
          eiccents=ny215round(100d0*earncr,100d0*earncr)
          rebat1=0d0
          if(eiccents.ge.10000d0) rebat1=anint(.25d0*eiccents)/100d0
-c Tax Law 606(c-1)(4). Remove the dividend marker and keep exact
-c thresholds in the higher income band. Option 88 uses whole
-c return dollars (IT-201-I, p. 3).
-         rbagi=cleanfagi(d,c)+childtol(d,c,law,.false.,0d0)
-         if(int(extnd(88)).eq.1) rbagi=anint(rbagi)
-         pct=1d0
-         if(rbagi.ge.10000d0) pct=.75d0
-         if(rbagi.ge.25000d0) pct=.50d0
-         if(rbagi.ge.50000d0) pct=.25d0
-c Test the child payment's own $25 minimum before rounding.
-         ctccents=ny215round(100d0*ctc,100d0*ctc)
-         rebat2=0d0
-         if(pct*ctccents.ge.2500d0)
-     &      rebat2=anint(pct*ctccents)/100d0
+         call nychildpay(d,c,law,ctc,rebat2)
          rebate=rebatef(rebat1+rebat2,law,2021,2022)
       endif
       statax=statax-rebate
@@ -2159,6 +2146,31 @@ c the rebate is in v40, as in nytax for 2022 and later
       credit=credit+rebate
       return                                                                    
       end                                                                       
+c Tax Law 606(c-1)(4) and (5). Test $25 before rounding the
+c payment. Keep the original 2021 income comparison.
+      subroutine nychildpay(d,c,law,ctc,pay)
+      implicit double precision(a-h,o-z)
+      double precision ny215round
+      common /psubr/ dummy(13),extnd(0:100)
+      dimension d(255),c(255)
+      if(law.eq.2021) then
+         rbagi=cleanfagi(d,c)+childtol(d,c,law,.false.,0d0)
+         if(int(extnd(88)).eq.1) rbagi=anint(rbagi)
+      elseif(int(extnd(88)).eq.1) then
+c Round once without the dividend marker, to dollars or cents.
+         rbagi=wdollar(cleanfagi(d,c),d)
+      else
+         rbagi=wcent(cleanfagi(d,c),d)
+      endif
+      pct=1d0
+      if(rbagi.ge.10000d0) pct=.75d0
+      if(rbagi.ge.25000d0) pct=.50d0
+      if(rbagi.ge.50000d0) pct=.25d0
+      ctccents=ny215round(100d0*ctc,100d0*ctc)
+      pay=0d0
+      if(pct*ctccents.ge.2500d0) pay=anint(pct*ctccents)/100d0
+      end
+
       subroutine nytax21(d,income,taxinc,mri,statax,tab)
       implicit double precision(a-h,o-z)
       double precision income,tab(2,10),base(10,3)

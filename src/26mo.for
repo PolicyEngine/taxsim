@@ -480,7 +480,7 @@ c 135.010(5)(d). Treat otherprop as nonbusiness unless option 49
 c omits it or 86 replaces Schedule E. c(226) is the loss that
 c Form 461 keeps out of federal AGI. Any loss below zero AGI
 c stays out, because line 1 already ignores it.
-c Option 88 uses the form's whole dollars and rounds line 1 once.
+c Round MO-1040 line 1 and MO-A lines 17 and 18 separately.
       implicit double precision(a-h,o-z)
       dimension d(255),c(255)
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
@@ -500,7 +500,8 @@ c Line 3: unemployment pay that federal AGI leaves out (2020).
 c The dividend marker can lift taxable benefits over a half dollar.
          benefit=c(79)
          if(int(extnd(49)).ne.12) round=fagiround(d,c,fagi,benefit)
-         ptsinc=wdollar(max(0d0,fagi)-biz-gain,d)
+         ptsinc=wdollar(max(0d0,fagi),d)-wdollar(biz,d)
+     &      -wdollar(gain,d)
      &      +wdollar(c(84),d)-wdollar(benefit,d)+wdollar(aid,d)
      &      +max(0d0,wdollar(closs,d)-wdollar(below,d))
       else

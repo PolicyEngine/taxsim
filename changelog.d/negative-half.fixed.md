@@ -1,1 +1,1 @@
-Losses exactly halfway between dollars or cents now round away from zero. This can restore up to $2,400 for two children on separate D.C. returns with business losses in 2021–25 and increase reported losses by one cent in Minnesota (1999–2012), Arizona (2019–23) and Montana (from 2024).
+A negative income that ends in exactly 50 cents, or half a cent, now rounds away from zero, as on the forms: a loss of $13,000.50 is $13,001. Mostly that moves a reported income by a cent. In D.C. from 2021 it can decide about the early learning credit, up to $2,400 for two children in 2025.

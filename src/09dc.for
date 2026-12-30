@@ -356,6 +356,10 @@ c its place. c(215) is the line that is left.
         else if(int(extnd(49)).eq.50) then
 c An earlier federal year: c(30) has no state income tax to take off.
           xitded=c(30)
+        else if(d(101).lt.2018) then
+c Before the federal cap, Schedule A listed property separately.
+          xitded=c(30)-d(50)
+          if(d(101).ge.1987) xitded=c(30)-c(215)
         else
           proptx=0d0
           if(int(extnd(49)).ne.51) proptx=d(51)

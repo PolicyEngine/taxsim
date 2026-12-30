@@ -865,8 +865,11 @@ c Below it a smaller SE tax deduction adds 20% of itself.
          secded = min(extnd(23),extnd(24)*wife)                                         
       endif                                                                     
       taxinc = max(0.d0, taxinc - secded) 
-c Don't itemize unless this is a benefit                                        
-      if((cded.gt.0.and.taxinc.eq.0.and.agi-amex-zbr.lt.0).or.                  
+c From 2021 a D.C. loss addition can make itemizing worthwhile
+c even at zero federal taxable income. Keep the election (63(e)).
+      if((cded.gt.0.and.taxinc.eq.0.and.agi-amex-zbr.lt.0
+     &    .and..not.(abs(d(6)).eq.9d0.and.
+     &                lawyr+int(extnd(79)).ge.2021)).or.
      &             d(4).eq.-2)then                                           
          cded = 0.                                                              
          deduc= 0.                                                              

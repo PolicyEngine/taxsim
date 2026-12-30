@@ -765,11 +765,16 @@ c Home Heating Credit Claim MI1040CR-7
       nexemp = 0                                                                
       amex = d(7)+d(8)+d(10)-1d0
       if(d(105).gt.0.d0) amex = 0.d0
-      nexemp=int(min(amex,6.0d0))
-c Home Heating Credit MI-1040CR-7
-c Standard Credit
+c MI-1040CR-7 Table A starts at one exemption. MCL 206.527a
+c adds a step for every exemption over six, with no cap.
+      nexemp=int(amex)
       hhmaxhy=hhcrda(3,law)+max(1,nexemp)*hhcrda(4,law)
-      if(hres.lt.hhmaxhy) then               
+      hhcheck=hres
+      if(nexemp.gt.6) then
+         hhcheck=wcent(hres,d)
+         if(int(extnd(88)).gt.0) hhcheck=wdollar(hres,d)
+      endif
+      if(hhcheck.lt.hhmaxhy) then
          each=max(0,nexemp)
          xhh36=hhcrda(1,law)+each*hhcrda(2,law)
          xhh37=.035d0*hres

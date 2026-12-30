@@ -368,12 +368,15 @@ c remaining tax. On equal incomes either column can take it.
       sepcap=0d0
       best=net
       used=0d0
+c A fraction of the dividend marker cannot break a care tie.
+      cents1=dnint(100d0*y1)
+      cents2=dnint(100d0*y2)
       do i=0,ndep
          a=max(0d0,t1-p1-i*pcr)
          b=max(0d0,t2-p2-(ndep-i)*pcr)
          avail=max(a,b)
-         if(y1.lt.y2) avail=a
-         if(y2.lt.y1) avail=b
+         if(cents1.lt.cents2) avail=a
+         if(cents2.lt.cents1) avail=b
          take=min(care,avail)
 c Section 1117(b). After care, only the larger balance can
 c absorb the nonrefundable EITC. Compare splits after line 34.
@@ -383,7 +386,7 @@ c absorb the nonrefundable EITC. Compare splits after line 34.
             cap=min(eicnon,max(a,b-take))
          endif
 c With equal incomes try care against the smaller balance too.
-         if(y1.eq.y2.and.eicnon.gt.0d0) then
+         if(cents1.eq.cents2.and.eicnon.gt.0d0) then
             other=min(care,a,b)
             altcap=min(eicnon,max(a,b))
             if(other+altcap.gt.take+max(eicref,cap)) then

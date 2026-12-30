@@ -18,6 +18,43 @@ c entry below zero as well.
       if(law.ge.1983) hhmont=hhmont+d(91)
       end
 
+c Option 88: replace the AGI deduction only for choosing a band.
+c Schedule SE lines 4a, 9-13 are in nominal cents for each spouse.
+c sstax saves net earnings before the $400 test in c(219:220).
+      double precision function mtseadj(d,c,iyr)
+      implicit none
+      integer iyr,k
+      double precision d(255),c(255),himax,ssmax,ny215round
+      double precision stflate,scale,net,pay,room,ss,hi,ded
+      logical holiday
+      common/himaxc/himax(1960:2026)
+      scale=100d0*stflate(d)
+      holiday=iyr.eq.2011.or.iyr.eq.2012
+      mtseadj=.5d0*c(175)
+      if(holiday) mtseadj=c(214)
+      ded=0d0
+      do k=1,2
+         net=scale*c(218+k)
+         net=ny215round(net,net)
+         if(net.lt.40000d0) cycle
+         pay=max(0d0,scale*d(84+k))
+         room=max(0d0,100d0*ssmax(iyr)-pay)
+         ss=merge(104d0,124d0,holiday)*min(net,room)/1000d0
+         ss=ny215round(ss,max(ss,pay))
+c Medicare had a wage base through 1993.
+         if(iyr.le.1993)
+     &      net=min(net,max(0d0,100d0*himax(iyr)-pay))
+         hi=29d0*net/1000d0
+         hi=ny215round(hi,max(hi,pay))
+         if(holiday) then
+            ded=ded+anint((596d0*ss+500d0*hi)/1000d0)
+         else
+            ded=ded+anint((ss+hi)/2d0)
+         endif
+      enddo
+      mtseadj=mtseadj-ded/scale
+      end
+
 c Household income in whole dollars for option 88. Rounding once and
 c rounding after cents can give two dollars. That matters only if a
 c limit lies between them, so compare what the tables say (s1, s2).
@@ -86,6 +123,7 @@ c
       dimension tab81(2,12)
       double precision ebllim(2021:2023)
       dimension raw(255),cin(255),exact(2,6)
+      double precision mtseadj
       dimension pmax(1983:last)
       double precision benefits(2),excess(2),taxable(2)
       dimension retlim(2,2009:last)
@@ -866,11 +904,7 @@ c Only the smooth table uses the historical interpolation knots.
 c Use Schedule SE in cents for the band, keeping the marginal
 c change in the credit amount at full precision.
               hyform=hynew
-              if(iyr.ge.1990) then
-                 seded=.5d0*cin(175)
-                 if(iyr.eq.2011.or.iyr.eq.2012) seded=cin(214)
-                 hyform=hyform+(seded-wcent(seded,d))
-              endif
+              if(iyr.ge.1990) hyform=hyform+mtseadj(raw,cin,iyr)
               hyform=wdollar(hyform,d)
            endif
 c Half of retirement benefits, if more, comes off from 1989 (HB 280
@@ -1075,6 +1109,7 @@ c 2022's exact amount is $602.50, and the form prints $603.
       dimension d(255),c(255)
       dimension tab(3,2,3,2024:last),cgthres(3,2024:last)
       dimension hirt(2,12),exact(2,6)
+      double precision mtseadj
       dimension xmp(2024:last)
       double precision, save :: hyup24=0d0
       common/mtrstep/fdiff,mtr
@@ -1210,11 +1245,7 @@ c The marginal pass adds to it what the base run rounded.
 c Only the form rounds income before selecting the bands.
       if(int(extnd(88)).gt.0) then
          hyform=hyc
-         if(iyr.ge.1990) then
-            seded=.5d0*c(175)
-            if(iyr.eq.2011.or.iyr.eq.2012) seded=c(214)
-            hyform=hyform+(seded-wcent(seded,d))
-         endif
+         if(iyr.ge.1990) hyform=hyform+mtseadj(d,c,iyr)
          hyform=wdollar(hyform,d)
       endif
       pcred=0d0

@@ -1,0 +1,1 @@
+Delaware taxed some unemployment pay in 2020, raising tax. In 2009 and 2020, counting excluded benefits in one spouse's income could also make couples pay too much or too little on separate computations.

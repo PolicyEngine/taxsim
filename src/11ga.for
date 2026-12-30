@@ -338,6 +338,8 @@ c d(213) entered AGI directly instead of through c(8).
          if(d(2).eq.2) then
             earnedt=earnedt+scorp/2d0
             earneds=earneds+scorp/2d0
+c The ownership test below covers only unallocated income.
+            d(213)=0d0
          else
             earnedt=earnedt+scorp
          endif
@@ -361,13 +363,32 @@ c who owns a couple's pensions, investments and other income. Two
 c owners can give exclusions that differ by no more than the losses
 c (or the gains, if less) and what one spouse alone would have over
 c the limit. The limit is 0 for a spouse under 62. If that is over a
-c cent, the return is unsure: nonprop stays out of current tax.
+c cent, the return is unsure. Before 2011 this omits nonprop.
 c A cent more or less, or TAXSIM's $.001 of dividends, doesn't
 c matter.
       unsure=.false.
       eldest=d(205)
       if(d(2).eq.2) eldest=max(d(205),d(206))
       if(d(2).eq.2.and.eldest.ge.62) then
+c For current tax from 2011, each spouse already has half the
+c active S corporation income in earnings. The smallest exclusion
+c with positive nonprop puts the net pool with the spouse with
+c less room. Separating a loss can only raise the sum after the
+c line 14 floors. A spouse under 62 has no room.
+c Keep the base return's allocation on the marginal pass.
+         baseother=d(21)
+         if(mtr.eq.21.and.extnd(49).ne.21d0)
+     &      baseother=baseother-fdiff/flate
+         if(law.ge.2011.and.iowner.eq.0.and.baseother.gt.0d0) then
+            pool=max(0d0,2d0*shared+d(20)+d(72)+other)
+            if(min(d(205),d(206)).lt.62) return
+            if(capt-x5t.le.caps-x5s) then
+               x14t=pool
+            else
+               x14s=pool
+            endif
+            return
+         endif
          gains=other+max(0d0,d(20)+d(72))+max(0d0,d(12))
      &        +max(0d0,d(14))+max(0d0,d(23))+max(0d0,d(68))
      &        +max(0d0,d(70))+sum(max(0d0,d(74:79)))+max(0d0,d(213))

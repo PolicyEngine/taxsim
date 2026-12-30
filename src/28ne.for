@@ -187,7 +187,16 @@ c A projected limit rounds to whole dollars too.
          refund=careagi.le.wcent(29000d0,d)
       endif
       if(.not.refund) then
-         chcrno=.25*c(197)*max(0d0,1d0-extnd(57))
+c Neb. Rev. Stat. 77-2715.07(2)(a) uses the allowed credit.
+c Option 57 is already in c(53). Option 73 moves it to refunds.
+         fedcare=c(53)
+         if(extnd(73).gt.0d0) then
+            fedcare=c(197)*max(0d0,1d0-extnd(57))
+         elseif(in(int(d(101)),1977,1986)) then
+c Under option 79, law79 saves the tax-limited amount here.
+            fedcare=c(176)
+         endif
+         chcrno=.25d0*fedcare
       else
          chcrno=0
       endif

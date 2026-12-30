@@ -1159,10 +1159,10 @@ c Standard Deduction
       endif
       taxy=taxinc/num
       call look(tab22(1,1,law),taxy,4,n,statx,1d0,0d0,rt,d)
-c OR-40 line 20. Column J uses twice the column S limits for
-c joint, head of household and surviving spouse returns.
-c Keep the schedule rate for v41. The printed tax
-c rounds each bracket's tax separately at the band midpoint.
+      statax=statx*num
+c OR-40 line 20. Column J doubles the bracket limits for joint
+c filers, heads and surviving spouses. Column S uses num=1.
+c Round each bracket at the midpoint. Keep the schedule rt for v41.
 c Line 19 is in whole dollars. Leave out the $.001 dividend.
       usetable=int(extnd(88)).eq.1
       if(usetable) then
@@ -1174,8 +1174,6 @@ c Line 19 is in whole dollars. Leave out the $.001 dividend.
          usetable=taxtab.lt.50000d0
       endif
       if(usetable) then
-         mult=1
-         if(m123.eq.2.or.m123.eq.3) mult=2
          if(taxtab.lt.20d0) then
             midpt=10
          else if(taxtab.lt.50d0) then
@@ -1185,16 +1183,13 @@ c Line 19 is in whole dollars. Leave out the $.001 dividend.
          else
             midpt=100*int(taxtab/100d0)+50
          endif
-         statx=0d0
+         statax=0d0
          bottom=0d0
          do 100 i=1,3
-            top=min(dble(midpt),mult*tab22(1,i,law))
-            statx=statx+anint((top-bottom)*tab22(2,i,law)/100d0)
+            top=min(dble(midpt),num*tab22(1,i,law))
+            statax=statax+anint((top-bottom)*tab22(2,i,law)/100d0)
             bottom=top
   100    continue
-         statax=statx
-      else
-         statax=statx*num
       endif
       taxbc = statax                  
 

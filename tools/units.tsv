@@ -392,6 +392,7 @@ wvlook	49wv.for
 wvtax	49wv.for
 wvtax22	49wv.for
 wvtax77	49wv.for
+wicouple	50wi.for
 wiform	50wi.for
 wihage	50wi.for
 wimfsd	50wi.for
@@ -567,6 +568,7 @@ wagestep	misc.for
 wcent	misc.for
 wdollar	misc.for
 rndup	misc.for
+rndhi	misc.for
 bandtop	misc.for
 pickrt	misc.for
 xmpalloc	misc.for

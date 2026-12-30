@@ -4,8 +4,13 @@ TAXSIM's versions follow [semantic versioning](https://github.com/semver/semver/
 on two files: the file of returns people send, now a CSV, and the results file
 they get back ([#257](https://github.com/PolicyEngine/taxsim/issues/257)).
 
-We count from Daniel Feenberg's program of June 9, 2009 as 1.0.0. By the rules
-below, the version of December 3, 2026 is 74.0.1, and
+Version 1.0.0 is Daniel Feenberg's program of June 9, 2009, the first of the
+[complete programs NBER archived on its ftp server](https://taxsim.nber.org/old/).
+Older source survives as separate files, and we don't know for certain which
+ones ran together. If we build a program from them, its number will start with
+0, so the numbers from 1.0.0 on stay the same whatever older files turn up.
+
+By the rules below, the version of December 3, 2026 is 74.0.1, and
 [Version numbers of past TAXSIM programs](PAST-VERSIONS.md) lists every version
 in between. Main's source comes from another program of December 3 that takes
 the same inputs and options and gives the same results columns, so its versions
@@ -44,8 +49,8 @@ These don't:
   on in another way, or having it override another option, is major.
 - We add or remove something the code shows to be an accident, such as a
   debugging line or a stray comma.
-- The build stamp changes its text, its format or its place at the end of the
-  results.
+- The build stamp or release that names the last column changes its text, its
+  format or its place at the end of the results.
 - An option value that the instructions never gave changes its effect.
 - Only the detailed printout, a message or the expiry date changes.
 
@@ -122,8 +127,8 @@ such names can read alike there; `moved-rows.csv` keeps the exact names.
 
 1. Read the next version in the latest `version` run on main.
 2. Tag that commit with a lower-case `v` and the version, such as `v75.0.0`,
-   or a lower-case pre-release of it, such as `v75.0.0-rc.1`. Use at most 32
-   characters after the `v`.
+   or a lower-case pre-release of it, such as `v75.0.0-rc.1`, with no other
+   hyphen. Use at most 32 characters after the `v`.
 3. After the run finishes, check the Releases page.
 4. Unless the tag is a pre-release, update the branch of each open pull request
    that edits a fragment already on main: merge main into it, or press "Update
@@ -201,6 +206,13 @@ The executable also holds one build stamp, the one in `src/cdates.for`,
 since policyengine-taxsim rejects an executable that holds none or several.
 On every platform, CI runs `tools/check_build.sh`, which checks the probe's
 three lines and the stamp.
+
+A results file says which version made it. In a release, the last column is
+named after the version, with `_` for each `.` and `-`: `taxsim_75_0_0` for
+75.0.0 and `taxsim_75_0_0_rc_1` for 75.0.0-rc.1. In any other build it has the
+build stamp's name, such as `cd2026120313`. A pre-release holds no other
+hyphen, so no two releases share a name. When parameters are given, their first
+80 characters follow the name. [tests/last_column.py](../tests/last_column.py) checks this.
 
 [tests/test_version.py](../tests/test_version.py) and
 [tests/test_build_tools.py](../tests/test_build_tools.py) hold the cases for

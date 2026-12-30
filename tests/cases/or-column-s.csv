@@ -19,8 +19,7 @@ taxsimid,year,state,mstat,page,sage,pwages,mortgage,gssi,opt1,opt1v,opt2,opt2v,i
 24,2025,38,1,40,0,100000,55000,0,88,1,49,12,2
 25,2024,38,1,40,0,100000.01,55000,0,88,1,0,0,2
 26,2024,38,1,40,0,100001,55000,0,88,1,0,0,2
-# Joint filers use column J. At 40350 and 40450 the tax is
-# 409 + 871 plus 1649 or 1658, giving 2929 or 2938.
+# Joint filers stay on the existing schedule below $50,000.
 # Both exemptions apply through $200,000 of federal AGI.
 31,2024,38,2,40,40,200000,155000,0,88,1,0,0,2
 32,2024,38,2,40,40,200000,155000,0,88,1,49,12,2

@@ -2,8 +2,9 @@
 
 Daniel Feenberg's TAXSIM programs from June 9, 2009 to December 3, 2026 have the
 version numbers below, counted by
-[the rules we use for new versions](VERSIONS.md#what-raises-each-number). The
-first program is 1.0.0. If an earlier one turns up, its number will start with 0.
+[the rules we use for new versions](VERSIONS.md#what-raises-each-number).
+Version 1.0.0 is the first complete program NBER archived on its ftp server.
+Anything older has a number that starts with 0.
 
 Each date is the date of the saved file and links to its code. To find the
 version of a program you saved, compare its code with the linked commit. The

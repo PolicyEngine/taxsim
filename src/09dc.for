@@ -345,23 +345,29 @@ c property taxes. Give property taxes first use of the cap.
           endif
         endif
        else if (law.ge.2018) then                                               
-        if(d(101).ge.2018.and.
-     &     any(int(extnd(49)).eq.[50,51,54])) then
-c Option 49 leaves a tax out of c(30), and at 50 sales tax can take
-c its place. c(215) is the line that is left.
+c Calculation F starts after the federal itemized deduction limit.
+c Restore property tax after removing Schedule A's capped total.
+        if(d(101).ge.2018) then
           proptx=0d0
           if(int(extnd(49)).ne.51) proptx=d(51)
           if(int(extnd(49)).ne.54) proptx=proptx+d(54)
-          xitded=c(30)-(c(215)-proptx)
-        else if(int(extnd(49)).eq.50) then
-c An earlier federal year: c(30) has no state income tax to take off.
-          xitded=c(30)
+c In 2025 the cap depends on income. Option 49 can also
+c change the tax left on Schedule A.
+          if(d(101).eq.2025.or.
+     &       any(int(extnd(49)).eq.[50,51,54])) then
+            xitded=c(30)-(c(215)-proptx)
+          else
+            sttax=min(10000.d0/sep,d(50)+proptx)
+            xitded=c(30)-min(d(50),sttax-proptx)
+          endif
         else
-          proptx=0d0
-          if(int(extnd(49)).ne.51) proptx=d(51)
-          if(int(extnd(49)).ne.54) proptx=proptx+d(54)
-          sttax = min(10000.d0/sep,d(50)+proptx)
-          xitded = c(30) - min(d(50),sttax - proptx)
+c Before the federal cap, Schedule A listed property separately.
+          xitded=c(24)
+          if(int(extnd(49)).ne.50) then
+            xitded=c(24)-d(50)
+            if(d(101).ge.1987) xitded=c(24)-c(215)
+          endif
+          xitded=max(0d0,xitded)
         endif
        endif                                                                    
        if(law.ge.2011) then
@@ -439,11 +445,11 @@ c  Taxable Income
          cc=c
          ownh=0d0
          ownw=0d0
-         if(law.eq.2004.or.law.eq.2007) then
-c D-40 Schedule S, Calculation J. Other years keep the older split.
+         if(law.ge.1982.and.law.le.2020) then
+c D-40 Schedule S, Calculation J.
 c Line d: agi already leaves out taxable benefits, so splitagi must
 c not add them to the older spouse's column.
-            cc(79)=0d0
+            if(law.ge.1984) cc(79)=0d0
 c Federal AGI had no self-employment tax deduction before 1990.
             if(int(d(101)).lt.1990) cc(209:210)=0d0
 c nlaw restored option 49's input. agi doesn't have it.
@@ -465,6 +471,8 @@ c Prorate by receipts. Without sui, splitagi halves the total.
                v(180)=min(v(180),c(78))
             endif
             v(82)=c(78)
+         endif
+         if(law.eq.2004.or.law.eq.2007) then
 c Line g: each spouse's own exemptions, with the one for age 65.
 c The form doesn't say whose the dependents' are. They stay with
 c the deduction, which line f lets the couple share as they like.
@@ -488,9 +496,7 @@ c Schedule S, Calculation J. Neither column includes benefits.
                agiw=agiw+addw
             endif
          else
-            if(law.le.2020.and.law.ne.2004.and.law.ne.2007)
-     &         call uiowned(d,c,v)
-            call splitagi(agi+v(82)-c(78),0d0,0d0,v,cc,agih,agiw)
+            call splitagi(agi,0d0,0d0,v,cc,agih,agiw)
          endif
 c         agih=agih-xa(35)
 c         agiw=agiw-xa(36)
@@ -938,8 +944,9 @@ c Option 49 restores the input after computing federal AGI.
       if(any(i49.eq.[142,211,212,213,214,215])) v(i49)=0d0
       hloss=max(0d0,v(216)-v(17))+max(0d0,-v(211))
       wloss=max(0d0,-v(216))+max(0d0,-v(214))
-      if(hloss+wloss.gt.0d0.and.d(101).ge.2021d0.and.
-     &   c(226).gt.0d0) then
+      if(d(101).ge.2021d0.and.c(226).gt.0d0.and.
+     &   (hloss+wloss.gt.0d0.or.v(212).lt.0d0.or.
+     &    v(215).lt.0d0)) then
          if(i49.ge.74.and.i49.le.79) v(i49)=0d0
          other=sum(max(0d0,-v(74:79)))+max(0d0,-v(213))
          if(extnd(86).gt.0d0) other=max(0d0,-v(142))
@@ -949,6 +956,8 @@ c Give splitagi the allowed amounts so it won't divide the
 c disallowance equally between spouses as unassigned income.
          v(17)=v(17)+share*(hloss+wloss)
          v(216)=v(216)+share*wloss
+         v(212)=v(212)+share*max(0d0,-v(212))
+         v(215)=v(215)+share*max(0d0,-v(215))
          hloss=hloss-share*hloss
          wloss=wloss-share*wloss
       endif

@@ -170,6 +170,14 @@ class VersionTest(unittest.TestCase):
         self.assertEqual((info["rows_changed"], info["values_changed"],
                           info["rows_added"], info["rows_removed"]), (1, 1, 1, 1))
 
+    def test_a_release_name_in_the_header_is_not_a_moved_row(self):
+        self.tag("v75.0.0")
+        rows = (self.repo / "tests/expected/case.csv").read_text()
+        self.commit({"changelog.d/b.fixed.md": "Fix b.\n",
+                     "tests/expected/case.csv":
+                         rows.replace("cd2026120313", "taxsim_75_0_0_rc_1")})
+        self.assertEqual(self.notes()[2][1:], [])
+
     def test_release_without_tests_expected_falls_back(self):
         # A tag in Dan's history holds no tests/expected.
         self.tag("v2026.12.08")
@@ -232,6 +240,8 @@ class VersionTest(unittest.TestCase):
                         ("v75.0.1", False), ("v2026.12.08", False),
                         ("75.0.0", False), ("v075.0.0", False),
                         ("v75.0.0-RC.1", False), ("v75.0.0-Rc.1", False),
+                        ("v75.0.0-rc-1", False), ("v75.0.0-rc--1", False),
+                        ("v75.0.0-rc-", False),
                         (longest, True), (longest + "1", False)):
             result = self.run_script("check-tag", tag)
             self.assertEqual(result.returncode == 0, ok, (tag, result.stderr))

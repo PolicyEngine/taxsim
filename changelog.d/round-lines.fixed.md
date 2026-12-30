@@ -1,0 +1,1 @@
+Rounding each line can raise or lower D.C. families’ early learning credits from 2021 and Missouri homeowners’ and renters’ property tax credits in 2018–25 with option 88, and can lower Arkansas couples’ tax from 2021 with option 88 when one spouse’s income rounds to zero.

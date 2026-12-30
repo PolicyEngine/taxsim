@@ -53,6 +53,7 @@ Past TAXSIM source is on four branches, one commit for each file date, so
 | `tools/tag_names_commit.sh` | Checks, for the release job, that a tag still names the commit CI built |
 | `tools/is_latest.sh` | Says, for the release job, whether a tag's Release becomes Latest |
 | `tests/test_version.py`, `tests/test_build_tools.py` | Test the version, build and release scripts on small git repositories and fixtures |
+| `tests/last_column.py` | Checks that a release names the results' last column after its version |
 | `changelog.d/` | Changelog fragments, which `tools/version.py` reads; a pull request that changes the source or a result adds one |
 | `tests/cases/` | Input CSVs, one file per open `PolicyEngine/policyengine-taxsim` issue |
 | `tests/expected/` | Snapshot of this build's output for each case |

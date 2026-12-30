@@ -1,0 +1,1 @@
+Michigan 2021–2025: extending the first row of Table A gave some households too much home heating credit, including single filers near the limit, and others too little, including families with six exemptions in 2023. TAXSIM now uses the printed rows and adds the yearly increment only above six exemptions.

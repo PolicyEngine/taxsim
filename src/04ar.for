@@ -136,10 +136,21 @@ c at the end.
       common/artrials/paid(4),cols(25,4),mode,itry,ntry
       common/mtrstep/fdiff,mtr
       common/arheld/iheld(0:4,0:2)
+      logical uisplit,in
+      common/uisplitc/uisplit
+      common/xcom/x(55)
+      common/arui/uishare
       dimension d(255),dd(255),stsave(25)
       if(fdiff.eq.0d0) iheld=9
       mode=0
       i49=int(extnd(49))
+c Share only the unnamed excess, including the marginal ui increase.
+      uishare=0d0
+      if(d(6).eq.4.and.d(2).eq.2.and.uisplit.and.i49.ne.82.and.
+     &   in(lawyr+int(extnd(79)),2022,2025).and.
+     &   x(21).gt.x(35)+x(36)+.005d0) then
+         uishare=.5d0*(d(82)-x(35)-x(36))
+      endif
 c Option 51=4 calculates no state tax.
       if(int(abs(d(6))).ne.4.or..not.any(i49.eq.
      &   [17,85,86,180,211,212,214,215,216]).or.
@@ -150,7 +161,11 @@ c Option 51=4 calculates no state tax.
       dd=d
       if(i49.eq.216) dd(17)=dd(17)-dd(216)
       if(i49.eq.17) dd(216)=0d0
-      if(i49.eq.180) dd(82)=dd(82)-dd(180)
+      if(i49.eq.180) then
+c Omit the spouse's named pay and share before the Arkansas run.
+         dd(82)=dd(82)-dd(180)-uishare
+         uishare=0d0
+      endif
       dd(i49)=0d0
       if(i49.eq.85.or.i49.eq.86) dd(11)=dd(85)+dd(86)
       opt49=extnd(49)
@@ -614,6 +629,7 @@ c https://www.arkansasonline.com/news/2021/jun/22/arkansas-individual-income-tax
       parameter(last=2025)
       logical spec65,in,relief,isexe,agevars,depvars,ispuf,usetab
       logical uisplit,halves,uiopen,later,lowrow,rows
+      common/arui/uishare
       common/arprint/printed,lowrow,rows
       common/arincc/arinc
       common/uisplitc/uisplit
@@ -735,9 +751,10 @@ c nlaw restores the input that option 49 omitted federally.
       later=int(d(101))+int(extnd(79)).gt.last
 c Without a sui column splitagi halves taxed unemployment pay, and
 c whether it is the primary's is open (#518), as it is for the
-c household's ui above pui plus sui. For 2022-25 that uncertainty
-c affects only the pay itself. Keep the older columns and low
-c income table treatment for projections beyond 2025.
+c household's ui above pui plus sui. For 2022-25 halve that
+c remainder too, keeping each named amount in its own column.
+c Keep the older columns and low income table treatment for
+c projections beyond 2025.
 c The CSV's own amount leaves out the cent that mtr=82 adds.
       unemp=d(82)
       if(isexe.and.int(extnd(49)).ne.82) unemp=max(x(21),x(35)+x(36))
@@ -825,6 +842,10 @@ c The same for unemployment pay, exempt in 2021 (Act 154 of 2021).
          if(law.eq.2021.and.uisplit) then
             agih=agih-.5d0*(d(82)-2d0*d(180))
             agiw=agiw+.5d0*(d(82)-2d0*d(180))
+         elseif(law.ge.2022.and.uisplit) then
+c splitagi assigned the entire remainder to the primary.
+            agih=agih-uishare
+            agiw=agiw+uishare
          endif
       endif
       call arnet21(d,c,law,armill(d),agi,agih,agiw,stded,xitded,

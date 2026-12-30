@@ -9,7 +9,7 @@ taxsimid,year,state,mstat,page,depx,age1,age2,pwages,psemp,childcare,mortgage,pr
 5,2022,9,1,35,2,2,3,197200.01,0,3000,40000,3000,0,2,49,51
 6,2022,9,1,35,2,2,3,197200.49,0,3000,40000,3000,0,2,49,51
 7,2022,9,1,35,2,2,3,197200.50,0,3000,40000,3000,0,2,49,51
-# The other way: 198,201 - 1,000 - 40,000 = 157,201 is over the limit, though the exact difference is 157,199.90.
+# 197,200 + 1,000 - 1,000 - 40,000 = 157,200. Both children qualify, so 11,569.99 - 2,090 = 9,479.99.
 8,2022,9,1,35,2,2,3,197200.30,0,3000,40000.40,0,1000.30,2,49,50
 # No option, standard deduction of 19,400 for a head of household.
 9,2022,9,1,35,2,2,3,176600.49,0,3000,0,0,0,2,0,0

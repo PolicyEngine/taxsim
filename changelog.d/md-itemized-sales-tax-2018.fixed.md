@@ -1,1 +1,1 @@
-Maryland 2018–2021: itemizers who deduct general sales tax on Schedule A keep it in their state deduction up to the federal limit. Removing it as income tax made their Maryland tax too high.
+Maryland 2018–2021: itemizers who deduct general sales tax keep it in the Maryland deduction, up to the federal limit. TAXSIM took it out as if it were income tax, which made the Maryland tax too high, mostly by less than $40.

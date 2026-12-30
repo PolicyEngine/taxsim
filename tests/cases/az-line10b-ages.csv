@@ -1,0 +1,6 @@
+taxsimid,year,state,mstat,page,depx,age1,age2,pwages,intrec,charcash,mortgage,proptax,childcare
+# In 2020 ages 10 and 16 give one care child and two EIC children.
+# Either election leaves 4100 taxable (24800 - 20700 or 25100 - 21000).
+# 4100 x .0259 = 106.1900 below 200 in 2019-20 and 125 in 2021.
+# No rebate. 4100 x .025 = 102.5000 below 125 in 2023, tax 0.0000.
+1,2023,3,1,40,2,13,19,24100,1000,300,10700,10000,3000

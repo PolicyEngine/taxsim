@@ -1,0 +1,1 @@
+Maine 2014 to 2025: business and capital losses no longer lower the income of the property tax fairness credit. The schedule adds them back, and TAXSIM did so only for the sales tax credit, so the property tax credit was too large.

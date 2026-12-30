@@ -112,7 +112,14 @@ c Social Security Benefits and State Tax refund are not taxable
       agi=c(2)-c(79)-d(22)
 
 c unemployment compensation is not taxable in 2021                              
-      if(law.eq.2021) agi = agi - d(82) 
+      if(law.eq.2021) then
+         if(mst.eq.2) then
+c Option 79 can pair 2021 with a federal exclusion.
+            agi=agi-c(78)
+         else
+            agi=agi-d(82)
+         endif
+      endif
       bexp=d(9)+d(10)                                                     
       pension=d(20)+d(72)
       penexc = 0.                                                               
@@ -132,7 +139,12 @@ c 60 or over pension exclusion (line 34 in 2006)
 c retirement exclusion for those 60 and over  (line 39 in 2006)                            
       eldexc = 0.d0
       pension=d(20)+d(72)
-      call penalloc(d,pension,60,pent,pens)
+c Match splitagi's ownership before applying each age limit.
+      if(law.ge.2021) then
+         call penalloc(d,pension,55,pent,pens)
+      else
+         call penalloc(d,pension,60,pent,pens)
+      endif
 c Line 6 includes positive net gains only. Keep capital losses
 c in AGI without reducing the exclusion for pensions or interest.
       cret=d(12)+d(14)+max(0d0,c(6))
@@ -170,6 +182,11 @@ c column before line 12 Delaware AGI (filing status 4). Remove
 c taxable Social Security from the same column as splitagi.
          call penalloc(d,c(79),55,ssbent,ssbens)
          call uiowned(d,c,vui)
+c Section 1106(b)(10) leaves neither spouse any taxable UI.
+         if(law.eq.2021) then
+            vui(82)=0d0
+            vui(180)=0d0
+         endif
          call splitagi(agi-retded,retdedt+ssbent,retdeds+ssbens,
      &                 vui,c,agit,agis)
          cinc=agi-(agit+agis)
@@ -333,6 +350,17 @@ c Limit nonrefundable credits before comparing filing statuses.
       gcred=min(gcred,taxbc)
       chcr=min(care,taxbc-gcred)
       statax=taxbc-gcred-chcr
+c Compare filing methods after the EITC from 2021.
+      eicnon=0d0
+      eicref=0d0
+      if(law.ge.2021) then
+         eicref =.045d0*c(59)
+         eicnon =.2d0*c(59)
+         if(form) then
+            eicref=dnint(rndup(eicref))
+            eicnon=dnint(rndup(eicnon))
+         endif
+      endif
 
       if(mst.eq.2.and.agi.gt.0) then
 c Prorate itemized expenses on the same positive income basis
@@ -343,6 +371,7 @@ c Try both common methods after credits. On ties keep the
 c previous choice. Without positive income there is no split.
          itemize=xitded.gt.stdsep.and.agih+agiw.gt.0d0
          bestsep=1d20
+         sepcaft=0d0
          do method=1,2
             if(method.eq.2.and.agih+agiw.le.0d0) exit
             if(itemize) then
@@ -378,29 +407,39 @@ c PIT-RES lines 12 and 13 round separately before subtraction.
                call delook(d,law,form,yw,duew,rtw)
             endif
             call desep(yh,yw,dueh,duew,gcredt,gcreds,
-     &                 int(d(8)),pcrd,care,stats,chcrs)
+     &                 int(d(8)),pcrd,care,stats,chcrs,eicnon,
+     &                 eicref,sepcap)
+            separate=stats-max(eicref,sepcap)
 c Keep the winning columns for the detailed report.
-            if(stats.lt.bestsep) then
-               bestsep=stats
+            if(separate.lt.bestsep.or.
+     &         (separate.eq.bestsep.and.stats.lt.sepcaft)) then
+               bestsep=separate
+               sepcaft=stats
+               bestcap=sepcap
+               bestcare=chcrs
+               bestrt=max(rth,rtw)
                taxinh=baseh
                taxinw=basew
                stath=dueh
                statw=duew
             endif
-            if(stats.lt.statax) then
-               sepcmb=.true.
-               agi=agit+agis
-               stded=stdsep
-               taxinc=taxinh+taxinw
-               taxbc=stath+statw
-               statax=stats
-               chcr=chcrs
-               gcred=taxbc-statax-chcr
-c Report the higher bracket only if separate filing wins.
-               rt=max(rth,rtw)
-            endif
             itemize=.not.itemize
          enddo
+         due=statax-max(eicref,min(statax,eicnon))
+         if(bestsep.lt.due.or.
+     &      (bestsep.eq.due.and.sepcaft.lt.statax)) then
+            eicnon=bestcap
+            sepcmb=.true.
+            agi=agit+agis
+            stded=stdsep
+            taxinc=taxinh+taxinw
+            taxbc=stath+statw
+            statax=sepcaft
+            chcr=bestcare
+            gcred=taxbc-statax-chcr
+c Report the higher bracket only if separate filing wins.
+            rt=bestrt
+         endif
       endif
 
 c since 2006, EITC - non-refundable                                             
@@ -412,12 +451,6 @@ c since 2006, EITC - non-refundable
          credit = earncr
       else if(law.ge.2021) then                                                 
 c ref crdt of 4.5% of the fed eic or a nonref crdt of 20% of the fed eic        
-         eicref =.045d0*c(59)
-         eicnon =.2d0*c(59)
-         if(form) then
-            eicref=dnint(rndup(eicref))
-            eicnon=dnint(rndup(eicnon))
-         endif
          statax1=statax-eicref
          statax2=max(0d0,statax-eicnon)
          if(statax1.lt.statax2) then 

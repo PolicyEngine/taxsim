@@ -203,6 +203,14 @@ c PIT-RES lines 31-33. Limit care to tax left after line 27.
       taxbc=sjntbc
       statax=taxbc-gcred-chcr
 
+c Line 34 compares refundable and nonrefundable EITC.
+      eicref=.045d0*c(59)
+      eicnon=.20d0*c(59)
+      if(form) then
+         eicref=dnint(rndup(eicref))
+         eicnon=dnint(rndup(eicnon))
+      endif
+
 c Combined separate filing. Line 13 apportions joint expenses
 c by each spouse's share of positive Delaware income.
       agih=max(0d0,agit-.5d0*off)
@@ -236,10 +244,16 @@ c PIT-RES lines 12 and 13 round separately before subtraction.
             call delook(d,law,form,yh,dueh,rth)
             call delook(d,law,form,yw,duew,rtw)
             call desep(yh,yw,dueh,duew,numt*pcr,nums*pcr,
-     &                 numd,pcr,care,stats,sepcare)
+     &                 numd,pcr,care,stats,sepcare,eicnon,
+     &                 eicref,sepcap)
+            separate=stats-max(eicref,sepcap)
 c Keep the winning columns for the detailed report.
-            if(stats.lt.bestsep) then
-               bestsep=stats
+            if(separate.lt.bestsep.or.
+     &         (separate.eq.bestsep.and.stats.lt.sepcaft)) then
+               bestsep=separate
+               bestcap=sepcap
+               bestcare=sepcare
+               bestrt=max(rth,rtw)
                taxinh=baseh
                taxinw=basew
                stath=dueh
@@ -248,25 +262,21 @@ c Keep the winning columns for the detailed report.
                deducw=dw
                sepcaft=stats
             endif
-            if(stats.lt.statax) then
-               agi=agit+agis
-               taxinc=taxinh+taxinw
-               taxbc=stath+statw
-               statax=stats
-               chcr=sepcare
-               gcred=taxbc-statax-chcr
-c Report the higher of the two elected brackets in either order.
-               rt=max(rth,rtw)
-            endif
             itemize=.not.itemize
          enddo
-      endif
-c Line 34 compares refundable and nonrefundable EITC.
-      eicref=.045d0*c(59)
-      eicnon=.20d0*c(59)
-      if(form) then
-         eicref=dnint(rndup(eicref))
-         eicnon=dnint(rndup(eicnon))
+         due=statax-max(eicref,min(statax,eicnon))
+         if(bestsep.lt.due.or.
+     &      (bestsep.eq.due.and.sepcaft.lt.statax)) then
+            eicnon=bestcap
+            agi=agit+agis
+            taxinc=taxinh+taxinw
+            taxbc=stath+statw
+            statax=sepcaft
+            chcr=bestcare
+            gcred=taxbc-statax-chcr
+c Report the higher of the two elected brackets in either order.
+            rt=bestrt
+         endif
       endif
       eicnon=min(statax,eicnon)
       stataxnon=max(0d0,statax-eicnon)
@@ -350,10 +360,13 @@ c PIT-RES p. 4. Round the tax from the table and the schedule.
 c Combined separate PIT-RES, lines 27 and 31-33. Try each whole
 c dependent split. Care can offset only the lower-income spouse's
 c remaining tax. On equal incomes either column can take it.
-      subroutine desep(y1,y2,t1,t2,p1,p2,ndep,pcr,care,net,used)
+      subroutine desep(y1,y2,t1,t2,p1,p2,ndep,pcr,care,net,used,
+     &                 eicnon,eicref,sepcap)
       implicit double precision(a-h,o-z)
       double precision net
       net=t1+t2
+      sepcap=0d0
+      best=net
       used=0d0
       do i=0,ndep
          a=max(0d0,t1-p1-i*pcr)
@@ -362,7 +375,26 @@ c remaining tax. On equal incomes either column can take it.
          if(y1.lt.y2) avail=a
          if(y2.lt.y1) avail=b
          take=min(care,avail)
-         if(a+b-take.lt.net) then
+c Section 1117(b). After care, only the larger balance can
+c absorb the nonrefundable EITC. Compare splits after line 34.
+         if(avail.eq.a) then
+            cap=min(eicnon,max(a-take,b))
+         else
+            cap=min(eicnon,max(a,b-take))
+         endif
+c With equal incomes try care against the smaller balance too.
+         if(y1.eq.y2.and.eicnon.gt.0d0) then
+            other=min(care,a,b)
+            altcap=min(eicnon,max(a,b))
+            if(other+altcap.gt.take+max(eicref,cap)) then
+               take=other
+               cap=altcap
+            endif
+         endif
+         due=a+b-take-max(eicref,cap)
+         if(due.lt.best.or.(due.eq.best.and.a+b-take.lt.net)) then
+            best=due
+            sepcap=cap
             net=a+b-take
             used=take
          endif

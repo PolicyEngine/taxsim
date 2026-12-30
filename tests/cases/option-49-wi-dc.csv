@@ -1,0 +1,10 @@
+taxsimid,year,state,mstat,page,pwages,proptax,mortgage,pensions,opt1,opt1v,idtl
+# WI Form 1. No school or itemized credit. .053 * 149300 - 586.44 = 7326.4600.
+1,2025,50,1,45,150000,8000,0,0,49,51,2
+2,2025,50,1,45,150000,0,14000,0,49,56,2
+# Schedule SB. No pension left. .053 * (150000 - 950) - 586.44 = 7313.2100.
+3,2025,50,1,68,150000,0,0,20000,49,20,2
+# DC Schedule H. No income or property tax remains. Credit and tax both 0.0000.
+4,2025,9,1,68,0,8000,0,0,49,51,2
+# DC Schedule H section B. min(750, 8000 - .01 * 0) = 750.0000.
+5,2010,9,1,68,36000,8000,0,0,49,11,2

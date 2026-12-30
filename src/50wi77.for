@@ -1042,7 +1042,17 @@ c still non-refundable
 c     &   d(85)+d(211)+d(212)+.5*d(17)+.5*d(21))                  
          earw = max(0.0d0,c(212))
 c     &   d(86)+d(214)+d(215)+.5*d(17)+.5*d(21))                  
-         earmin = min(earh,earw)                                                
+c The payroll totals still include earnings omitted on Schedule 2.
+         if(any(i49.eq.[11,17,211,212,214,215])) then
+            pay=hd
+            if(i49.eq.11) pay(85:86)=0d0
+            if(i49.eq.17) pay(216)=0d0
+            earh=max(0d0,pay(85))+max(0d0,
+     &         pay(17)-pay(216)+pay(211)+pay(212))
+            earw=max(0d0,pay(86))+max(0d0,
+     &         pay(216)+pay(214)+pay(215))
+         endif
+         earmin = min(earh,earw)
          if(law.ge.1986.and.law.le.1988) then                                   
            twocrd = .025*min(18000.0d0,earmin)                                  
          else if(law.ge.1989.and.law.le.1997) then                              
@@ -1231,6 +1241,8 @@ c Wisconsin income under 71.05(1)(f) for 1977-78.
       if(law.le.1978) hd(213) = 0.d0
 c Count the two wage increments at their destinations. The combined
 c slot still includes both wages when only 85 or 86 is suppressed.
+c Keep them for the household earnings test and Schedule SE.
+      if(i49.eq.85.or.i49.eq.86) hd(85:86)=d(85:86)
       pwscale = abs(x(11)) + abs(d(85)-x(11))
       swscale = abs(x(12)) + abs(d(86)-x(12))
       wagescale = pwscale + swscale
@@ -1238,8 +1250,8 @@ c slot still includes both wages when only 85 or 86 is suppressed.
         wagescale = 0.d0
         hd(85:86) = 0.d0
       endif
-      if(i49.eq.11.or.i49.eq.85) pwscale = 0.d0
-      if(i49.eq.11.or.i49.eq.86) swscale = 0.d0
+      if(i49.eq.11) pwscale = 0.d0
+      if(i49.eq.11) swscale = 0.d0
       earnh = hd(85) + pse + hd(211) + hd(212)
       earns = hd(86) + hd(216) + hd(214) + hd(215)
 c Federal payroll runs before option 49. Preserve each signed

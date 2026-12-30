@@ -229,12 +229,12 @@ C  AGI
       addit=0
       subtra=0                                        
       if(law.le.1981) then                                                      
-c The exclusion to add back is the federal year's. With option 49 at
-c 14, which leaves interest out of the federal return, stay with the
-c state year's.
+c Add back only the federal year's actual exclusion.
         iexyr=int(d(101))
-        if(int(extnd(49)).eq.14) iexyr=law
-        addit=divexc(d,c,iexyr)+c(12)+c(14)+d(30)
+        v=d
+        i49=int(extnd(49))
+        if(i49.eq.12.or.i49.eq.14) v(i49)=0d0
+        addit=divexc(v,c,iexyr)+c(12)+c(14)+d(30)
         subtra=c(78)+d(22)+d(26)                                     
         agi=c(2)+addit-subtra                                              
       else                                                                      
@@ -1196,7 +1196,7 @@ c D-40 lines 27d-e. A dependent parent is not an EIC child.
       return                                                                    
       end                                                                       
 
-      subroutine dcschedh(d,c,law,hy,pcred)
+      subroutine dcschedh(raw,c,law,hy,pcred)
 c Schedule H, Homeowner and Renter Property Tax Credit
       implicit double precision (A-H,O-Z)
       common/times/zitem,ptax,txrate,h
@@ -1205,7 +1205,7 @@ c Schedule H, Homeowner and Renter Property Tax Credit
       logical isexe,agevars,depvars,ispuf
       common/comexe/isexe,agevars,depvars,ispuf
       integer sep
-      dimension d(255),c(255),prop1(2,6),prop2(2,4)
+      dimension raw(255),d(255),c(255),prop1(2,6),prop2(2,4)
       dimension prop(3,2014:2025)
       namelist/dc09/ptax,maxage,nqu,agix,pcredu,pcred
 c Household income brackets through 2013, sections A and B.
@@ -1233,10 +1233,16 @@ c Federal AGI limits under 70 and at 70 or older, then credit cap.
 c DC Code 47-1806.06(e)(2) uses one housing status on Dec. 31.
 c With no date in TAXSIM, assume a filer reporting rent ended
 c the year renting. Section A alone applies to that residence.
+c Through 2013 Schedule H builds income from individual sources.
+c Its gross income still includes dividends and capital gains
+c (Law 2-130, section 6). A spouse share leaves totals intact.
+      d=raw
+      i49=int(extnd(49))
+      if(any(i49.eq.[11,14,17,20,51,79,82,91,
+     &   211,212,213,214,215])) d(i49)=0d0
       maxage=max(d(205),d(206))
       pcred=0d0
       ptax=d(51)
-      if(int(extnd(49)).eq.51) ptax=0d0
       factor=1d0
       iyear=int(d(101))+int(extnd(79))
       if(iyear.gt.2025) then

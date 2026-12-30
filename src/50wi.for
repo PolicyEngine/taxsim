@@ -35,7 +35,13 @@ c Both Form 1 routines read amounts restored after federal tax.
 c Use the same omissions for both retirement elections.
       d=raw
       i49=int(extnd(49))
-      if(any(i49.eq.[20,51,56,58,66,68,70,72,82])) d(i49)=0d0
+      if(any(i49.eq.[51,56,58,66,72])) d(i49)=0d0
+      if(any(i49.eq.[11,12,14,17,20,68,70,79,82,91,
+     &   211,212,213,214,215])) then
+         d(i49)=0d0
+c The 1997-99 age credit uses a total made before option 49.
+         if(law.ge.1997.and.law.le.1999) d(159)=hhincome(d)
+      endif
       if(law.le.2022) then 
          call witax77(d,c,statax,law)
       else 
@@ -378,6 +384,17 @@ c Married Couple Tax Credit
       earnw=c(205)
       earnh=c(206)
       if(int(d(7)).eq.2) then 
+c Payroll precedes option 49. Rebuild only Schedule 2 earnings.
+         i49=int(extnd(49))
+         if(any(i49.eq.[11,17,211,212,214,215])) then
+            pay=d
+            if(i49.eq.11) pay(85:86)=0d0
+            if(i49.eq.17) pay(216)=0d0
+            earnh=max(0d0,pay(85))+.9235d0*max(0d0,
+     &         pay(17)-pay(216)+pay(211)+pay(212))
+            earnw=max(0d0,pay(86))+.9235d0*max(0d0,
+     &         pay(216)+pay(214)+pay(215))
+         endif
          twocrd=twn(.03*min(earnh,earnw),0d0,480d0)
       else
          twocrd=0d0
@@ -456,6 +473,15 @@ c Schedule H, Wis. Stat. 71.52(1e),(6). As in witax77, add
 c disqualified losses back but retain the Schedule SE deduction.
       call hhprofits(d,hd,pse)
       i49=int(extnd(49))
+c A share is not a second source of household income. Keep the
+c total and use the original split for loss floors and payroll.
+      if(i49.eq.85.or.i49.eq.86) then
+         hd(11)=d(11)
+         hd(85:86)=d(85:86)
+      elseif(i49.eq.216) then
+         hd(216)=d(216)
+         hd(17)=max(0d0,pse)+max(0d0,hd(216))
+      endif
       hse=.5d0*c(175)
 c Payroll precedes option 49. Recompute on signed earnings when
 c pay is omitted or the spouse's separate amount can change.

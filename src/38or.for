@@ -1364,6 +1364,12 @@ c after nonrefundable credits.
       implicit none
       double precision f(255),tax,twn
       tax=max(0d0,f(52)+f(70)-d(44)-f(58))
+c OR-40 line 10 excludes EITC. Option 79 can bring refundable
+c credits from a different federal year into the worksheet.
+      if(int(d(101)).eq.2008) tax=tax-f(202)
+      tax=tax-f(94)-f(186)
+      if(int(d(101)).eq.2021) tax=tax-f(93)-f(53)
+      tax=max(0d0,tax)
       orsub=twn(tax+d(34)+d(42),0d0,fedlim)
       end function orsub
 

@@ -1727,7 +1727,7 @@ c down to 1.00 at $40,000, 1.00 to $50,000, down to .20 at $65,000.
          else
 c IT-216 line 13 uses IT-201 income, rounded by line on the form.
             if(tablemode) then
-               frac=pnycdc(tabagi,tabagi)
+               frac=care216(tabagi)
             else
                frac=pnycdc(cagi,agix)
             endif

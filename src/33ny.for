@@ -1156,7 +1156,7 @@ c Child and Dependent Care Credit
 c IT-216 line 13 uses NY AGI, in whole dollars on the form.
       agix=wcent(base,d)
       if(int(extnd(88)).eq.1) then
-         percen=pnycdc(rcare,rcare)
+         percen=care216(rcare)
       else
          percen=pnycdc(base,agix)
       endif
@@ -1518,6 +1518,47 @@ c          write(*,*)3,rated*100,brkd,save
 2      format(e8.1,',',f5.2,',',i7,',')
        stop
        end
+
+      double precision function care216(income)
+c IT-216 line 13, NYS limitation table, 2018-2025. The caller
+c supplies whole dollars. Each $200 row includes its upper end.
+c Store printed thousandths, including the jumps at 55 and 60k.
+      implicit none
+      double precision income
+      integer low(75),high(75)
+      data low/
+     & 1099,1098,1097,1095,1094,1093,1091,1090,1089,1087,
+     & 1086,1085,1083,1082,1081,1079,1078,1077,1075,1074,
+     & 1073,1071,1070,1069,1067,1066,1065,1063,1062,1061,
+     & 1059,1058,1057,1055,1054,1053,1051,1050,1049,1047,
+     & 1046,1045,1043,1042,1041,1039,1038,1037,1035,1034,
+     & 1033,1031,1030,1029,1027,1026,1025,1023,1022,1021,
+     & 1019,1018,1017,1015,1014,1013,1011,1010,1009,1007,
+     & 1006,1005,1003,1002,1001/
+      data high/
+     & 1162,1150,1137,1125,1112,1099,1088,1075,1062,1050,
+     & 1037,1025,1013,1000, 987, 975, 963, 950, 938, 925,
+     &  912, 901, 888, 875, 863,
+     &  927, 913, 900, 886, 872, 859, 845, 831, 819, 805,
+     &  791, 778, 764, 750, 737, 723, 709, 696, 682, 668,
+     &  656, 642, 628, 615, 601,
+     & 1070,1047,1022, 996, 973, 947, 922, 899, 873, 848,
+     &  824, 799, 773, 750, 724, 699, 676, 650, 625, 601,
+     &  576, 550, 527, 502, 476/
+      if(income.le.25000d0) then
+         care216=1.1d0
+      elseif(income.le.40000d0) then
+         care216=low(1+(int(income)-25001)/200)/1000d0
+      elseif(income.le.50000d0) then
+         care216=1d0
+      elseif(income.le.65000d0) then
+         care216=high(1+(int(income)-50001)/200)/1000d0
+      elseif(income.le.150000d0) then
+         care216=.6d0
+      else
+         care216=.2d0
+      endif
+      end
 
       double precision function pnycdc(agi,limitagi)
 c NY Tax Law 606(c), IT-216 line 13 from 2018. Use cents for

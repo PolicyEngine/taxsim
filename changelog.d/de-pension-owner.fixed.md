@@ -1,0 +1,1 @@
+Delaware couples in 2000–2020 could pay too much or too little tax when one spouse was 55–59 and the other was under 55 or at least 60. Each spouse now excludes only the pension assigned to that spouse.

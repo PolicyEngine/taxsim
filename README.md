@@ -252,11 +252,10 @@ because its household income counts alimony "without regard to loss" (now
 counts positive `nonprop` too, since its worksheet has lines for alimony and
 other income. The input doesn't say which spouse owns it, so a joint return
 counts it only if the exclusion is the same whichever spouse owns the pensions,
-investments, other income and losses. From 2011, a return with `scorp`
-doesn't count it either. Georgia limits `scorp` there as earned income if
-the filer or spouse takes a material part in the business. TAXSIM applies only
-the limit of the whole exclusion to it, and leaving out `nonprop` can offset
-part of that. The input cannot distinguish state tax refunds from alimony or deductible IRA
+investments, other income and losses. From 2011, `scorp`
+counts there as earned income, half of a couple's for each spouse, because the
+worksheet puts S corporation income on line 2 if the filer or spouse takes a
+material part in the business. The input cannot distinguish state tax refunds from alimony or deductible IRA
 contributions from excluded net operating losses.
 
 `gssi` holds a couple's Social Security in one amount. For Montana couples who

@@ -17,6 +17,9 @@ taxsimid,year,state,mstat,page,sage,pwages,swages,psemp,ssemp,ui,idtl,opt1,opt1v
 # 11: Arkansas law of 2021, which takes the shares of self-employment tax back out of the columns itself.
 11,1988,4,2,40,40,0,20000,39015,0,3000,2,79,33,0
 # 12: Option 49 leaves unemployment pay out, and mtr 82 adds a cent of it. D.C. doesn't tax that cent, so the rate is zero.
-# 13: Option 49 leaves out pay whose owner isn't known. The result stays as for the other couples here.
+# 13: Option 49 omits UI. Deduct 9090.75/2 and 1140 each.
+# Montana's indexed brackets and surcharge give 1.10 times
+# (.10 x 29438.095 + .08 x 14370.625 - 1.43 x 960) = 2992.73.
+# Marginal rate: 1.10 x (.10 - .14 x (.10 + .08)) = 8.228%.
 12,1978,9,2,40,40,0,20000,10559,0,0,2,49,82,82
 13,1988,27,2,40,40,35123.47,0,0,20056,4000,2,49,82,0

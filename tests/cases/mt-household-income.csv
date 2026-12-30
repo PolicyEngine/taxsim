@@ -14,7 +14,7 @@ taxsimid,year,state,mstat,page,sage,pwages,swages,psemp,ssemp,pbusinc,otherprop,
 # Around $35,000, option 88. 4: 34998.52, so 1080.07 in full.
 # 5: 34999.52 is $35,000 on the form, so 40% of 1080.02, 432.01.
 # 6: 35000.52, so 40% of 1079.97, 431.99. 7-8: rows 5 and 6 without
-# option 88, where cents count: 1080.02 and .39998 x 1079.97 = 431.97.
+# option 88: 432.01 at the entrance, then .39998 x 1079.97 = 431.97.
 4,2022,27,1,70,0,25705,0,10000,0,0,-700,0,0,0,2200,2,0,88,1,0,0
 5,2022,27,1,70,0,25706,0,10000,0,0,-700,0,0,0,2200,2,0,88,1,0,0
 6,2022,27,1,70,0,25707,0,10000,0,0,-700,0,0,0,2200,2,0,88,1,0,0
@@ -89,7 +89,8 @@ taxsimid,year,state,mstat,page,sage,pwages,swages,psemp,ssemp,pbusinc,otherprop,
 43,2015,27,1,70,0,0,0,0,0,0,0,10000,0,0,500,2,62,88,1,52,1
 # 44-46: option 49 at the item behind a deduction. These returns keep the income they had, with the
 # loss taken off, since the deduction is gone and the item still counts.
-# 44: 30000 - 1500 = 28500: 1200 x ... = 375.00. 45: 35200 - 300 = 34900, under 35000: 2200 - 5% = 770.00.
+# 44: no Schedule W deduction. 1600 - .05 * 26000 = 300.
+# 45: no gift deduction. .40 * (2200 - .05 * 28900) = 302.
 # 46: the 1982 credit has no loss to lose: 100.00.
 44,1984,27,2,70,68,15000,15000,0,0,0,-1500,0,0,0,1600,2,0,88,1,49,11
 45,2020,27,1,70,0,35200,0,0,0,0,-300,0,0,300,2200,2,0,88,1,49,58

@@ -18,7 +18,7 @@ c entry below zero as well.
       if(law.ge.1983) hhmont=hhmont+d(91)
       end
 
-c Option 88: replace the AGI deduction only for choosing a band.
+c Replace the AGI deduction only for choosing a band.
 c Schedule SE lines 4a, 9-13 are in nominal cents for each spouse.
 c sstax saves net earnings before the $400 test in c(219:220).
       double precision function mtseadj(d,c,iyr)
@@ -333,9 +333,6 @@ c Include it before rounding household income.
       if(paid21) hynew=hynew+c(186)
       if(.not.ispuf) hynew=hynew-.001d0/stflate(raw)
       if(fdiff.eq.0d0) hyup=wcent(hynew,raw)-hynew
-c Bands and limits go by the cents of the pass itself, and with
-c option 88 by whole dollars directly from unrounded income.
-      hycent=wcent(hynew,raw)
       if(law.ge.1983) hy=hynew+hyup
 c The dividend can change both income and deductible federal
 c tax. Use the same clean return for both spouses and credits.
@@ -892,17 +889,11 @@ c Option 88 picks the band by whole dollars, as from 1983.
            prc1=tablki(tab81,12,hyform,d)
            pcred=min(max(ptax-hy81*prc1,0d0),150d0)
         elseif(law.ge.1983) then                                                
-c Form 2EC has no cents, so option 88 rounds household income to
-c choose a band. The credit itself keeps the cents.
-c Only the smooth table uses the historical interpolation knots.
-           hyform=hycent
-           if(int(extnd(88)).gt.0) then
-c Use Schedule SE in cents for the band, keeping the marginal
-c change in the credit amount at full precision.
-              hyform=hynew
-              if(iyr.ge.1990) hyform=hyform+mtseadj(raw,cin,iyr)
-              hyform=wdollar(hyform,d)
-           endif
+c Form 2EC uses whole dollars at hard limits in both modes.
+c Option 88 also uses them instead of sliding between bands.
+           hyform=hynew
+           if(iyr.ge.1990) hyform=hyform+mtseadj(raw,cin,iyr)
+           hyform=wdollar(hyform,d)
 c Half of retirement benefits, if more, comes off from 1989 (HB 280
 c of 1989) through 1996. HB 591 of 1997 made it a flat $6,300.
            disregard=pmax(law)
@@ -924,13 +915,16 @@ c The marginal pass adds what the base run rounded here, too.
            else            
               pcred = min(pcrdmaxa(law),max(0.d0,ptax - hynet))
 c if hy>=35000,a person doesn't qualify for elderly/renter credit in 1998       
-              if(law.eq.1998.and.wcent(hyform,d).ge.35000d0) pcred = 0.                          
+              if(law.eq.1998.and.hyform.ge.35000d0) pcred=0d0
 c prc2 -- Credit Multiplier Table 1999+                                        
               prc2=1d0
               if(int(extnd(88)).gt.0) then
                  prc2=tablki(exact,6,hyform,d)
-              else if(hycent.ge.35000d0) then
-                 prc2=tablk2(ptab,7,hy,d)
+              else if(hyform.ge.45000d0) then
+                 prc2=0d0
+              else if(hyform.ge.35000d0) then
+c Start the slide at 40% even when income rounds up to $35,000.
+                 prc2=tablk2(ptab,7,max(hy,35000d0),d)
               endif
 c if hy>=45000,a person doesn't qualify for elderly/renter credit in 1999+      
              if(law.ge.1999) pcred = prc2*pcred
@@ -1233,13 +1227,10 @@ c of federal income only, so eicdiv() doesn't tell if it is here.
       if(.not.ispuf) hyc=hy-.001d0/stflate(d)
 c The marginal pass adds to it what the base run rounded.
       if(fdiff.eq.0d0) hyup24=wcent(hyc,d)-hyc
-      hyform=wcent(hyc,d)
-c Only the form rounds income before selecting the bands.
-      if(int(extnd(88)).gt.0) then
-         hyform=hyc
-         if(iyr.ge.1990) hyform=hyform+mtseadj(d,c,iyr)
-         hyform=wdollar(hyform,d)
-      endif
+c Both tables use steps from 2024. Round only for the lookups.
+      hyform=hyc
+      if(iyr.ge.1990) hyform=hyform+mtseadj(d,c,iyr)
+      hyform=wdollar(hyform,d)
       pcred=0d0
       if(isold.and.hyform.lt.45000d0) then
          hirate=tablk(hirt,12,hyform-12600d0,d)

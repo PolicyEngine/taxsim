@@ -460,6 +460,9 @@ c Prorate by receipts. Without sui, splitagi halves the total.
                v(180)=min(v(180),c(78))
             endif
             v(82)=c(78)
+c Total only, even if the file has both individual columns.
+            if(in(law,1982,1989).and.xa(21).gt.0d0.and.
+     &         xa(35).eq.0d0.and.xa(36).eq.0d0) v(180)=c(78)/2d0
          endif
 c Option 49 leaves the total in AGI. Assign it to the first
 c spouse explicitly for wages or splitagi would share the rest.

@@ -589,52 +589,44 @@ c schedtax is the joint schedule tax on line 10
       pension=d(20)+d(72)
       if(law.ge.2007.and.mst.eq.2) then
           iomit=int(extnd(49))
-          if(law.ge.2021) then
-             if(iomit.eq.20) pension=d(72)
-             if(iomit.eq.72) pension=d(20)
-          endif
+          if(iomit.eq.20) pension=d(72)
+          if(iomit.eq.72) pension=d(20)
           call penalloc(d,pension,55,pent,pens)
-          tqual=c(205)+pent
-          squal=c(206)+pens
-          testti=taxinc
-          testq=min(tqual,squal)
 c ND-1 marriage worksheet, NDCC 57-38-01.28(4)(a).
           business=any(iomit.eq.[17,211,212,214,215,216])
-          if(law.ge.2021.or.business) then
-             pay=d
-             pc(209:210)=c(209:210)
+          pay=d
+          pc(209:210)=c(209:210)
 c Match nlaw: 17 removes both shares, 216 only the spouse's.
 c Keep the return's Schedule SE deduction for each spouse.
-             if(business) then
-                if(iomit.eq.216) pay(17)=pay(17)-pay(216)
-                if(iomit.eq.17) pay(216)=0d0
-                pay(iomit)=0d0
-             elseif(any(iomit.eq.[11,85,86])) then
-                pay(iomit)=0d0
-                if(iomit.eq.11) pay(85:86)=0d0
-                pay(11)=pay(85)+pay(86)
+          if(business) then
+             if(iomit.eq.216) pay(17)=pay(17)-pay(216)
+             if(iomit.eq.17) pay(216)=0d0
+             pay(iomit)=0d0
+          elseif(any(iomit.eq.[11,85,86])) then
+             pay(iomit)=0d0
+             if(iomit.eq.11) pay(85:86)=0d0
+             pay(11)=pay(85)+pay(86)
 c Recompute each wage cap without changing the FICA rate probe.
-                saveoas=foasdi
-                savehi=femtx
-                call sstax(pay,pc,int(d(101)))
-                foasdi=saveoas
-                femtx=savehi
-             endif
-c Schedule SE line 3 less Schedule 1 line 15, losses in full.
-             tnet=pay(17)-pay(216)+pay(211)+pay(212)
-             snet=pay(216)+pay(214)+pay(215)
-             thalf=.5d0*pc(209)
-             shalf=.5d0*pc(210)
-             if(in(int(d(101)),2011,2012)) then
-                thalf=c(251)
-                shalf=c(252)
-             endif
-             tqual=max(0d0,pay(85))+pent+tnet-thalf
-             squal=max(0d0,pay(86))+pens+snet-shalf
-             testq=wcent(min(tqual,squal),d)
-             testti=wcent(taxinc,d)
+             saveoas=foasdi
+             savehi=femtx
+             call sstax(pay,pc,int(d(101)))
+             foasdi=saveoas
+             femtx=savehi
           endif
+c Schedule SE line 3 less the federal deduction, losses in full.
+          tnet=pay(17)-pay(216)+pay(211)+pay(212)
+          snet=pay(216)+pay(214)+pay(215)
+          thalf=.5d0*pc(209)
+          shalf=.5d0*pc(210)
+          if(in(int(d(101)),2011,2012)) then
+             thalf=c(251)
+             shalf=c(252)
+          endif
+          tqual=max(0d0,pay(85))+pent+tnet-thalf
+          squal=max(0d0,pay(86))+pens+snet-shalf
           emin=min(tqual,squal)
+          testq=wcent(emin,d)
+          testti=wcent(taxinc,d)
           if(testti.gt.timax(law).and.testq.gt.earmax(law)) then
              taxin3=max(0d0,emin-ded(law))
              if(law.le.2008)                                                    

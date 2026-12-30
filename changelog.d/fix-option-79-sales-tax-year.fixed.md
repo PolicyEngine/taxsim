@@ -1,1 +1,1 @@
-With option 79, the federal deduction for general sales tax now goes by the federal year, not the state's: none from 1987 to 2003, then that year's table and prices. States with law before 2004 no longer add it back. Kansas law of 2004 to 2014 no longer subtracts state income tax that option 49 at 50 leaves out of the federal return.
+With option 79, the federal deduction for general sales tax now goes by the federal year, not the state's: none from 1987 to 2003, then that year's table and prices. States with law before 2004 no longer add it back.

@@ -103,6 +103,7 @@ c salt seems confused
      & xitded,deduch,deducw,taxinh,taxinw,stath,statw,
      & sepcaft,sjntbc,eicnon,eicref,stataxnon,stataxref
       dimension d(255),c(255),vui(255)
+      double precision markh,markw
 
       taxinh=0.
       taxinw=0.
@@ -217,6 +218,14 @@ c by each spouse's share of positive Delaware income.
       agiw=max(0d0,agis-.5d0*off)
       sepcaft=0d0
       if(mst.eq.2) then
+c Only the unexcluded part of each marker remains in line 12.
+         half=.5d0*(agimill(int(d(101)))-off)
+         markh=half
+         markw=half
+         if(d(205).ge.60d0)
+     &      markh=min(half,max(0d0,x6t-x7))
+         if(d(206).ge.60d0)
+     &      markw=min(half,max(0d0,x6s-x7))
 c Try both common methods after credits. On ties keep the
 c previous choice. Without positive income there is no split.
          itemize=xitded.gt.stded.and.agih+agiw.gt.0d0
@@ -245,7 +254,7 @@ c PIT-RES lines 12 and 13 round separately before subtraction.
             call delook(d,law,form,yw,duew,rtw)
             call desep(yh,yw,dueh,duew,numt*pcr,nums*pcr,
      &                 numd,pcr,care,stats,sepcare,eicnon,
-     &                 eicref,sepcap)
+     &                 eicref,sepcap,d,markh,markw)
             separate=stats-max(eicref,sepcap)
 c Keep the winning columns for the detailed report.
             if(separate.lt.bestsep.or.
@@ -361,16 +370,16 @@ c Combined separate PIT-RES, lines 27 and 31-33. Try each whole
 c dependent split. Care can offset only the lower-income spouse's
 c remaining tax. On equal incomes either column can take it.
       subroutine desep(y1,y2,t1,t2,p1,p2,ndep,pcr,care,net,used,
-     &                 eicnon,eicref,sepcap)
+     &                 eicnon,eicref,sepcap,d,markh,markw)
       implicit double precision(a-h,o-z)
-      double precision net
+      double precision net,d(255),markh,markw
       net=t1+t2
       sepcap=0d0
       best=net
       used=0d0
 c A fraction of the dividend marker cannot break a care tie.
-      cents1=dnint(100d0*y1)
-      cents2=dnint(100d0*y2)
+      cents1=wcent(max(0d0,y1-markh),d)
+      cents2=wcent(max(0d0,y2-markw),d)
       do i=0,ndep
          a=max(0d0,t1-p1-i*pcr)
          b=max(0d0,t2-p2-(ndep-i)*pcr)

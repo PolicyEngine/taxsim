@@ -7,6 +7,7 @@ c energy efficiency rebate (d(38)) should probably be ignored.
       integer sep                                                               
       logical in,mfs,sepcmb
       logical itemize,form,isexe,agevars,depvars,ispuf
+      double precision markh,markw
       common/comexe/isexe,agevars,depvars,ispuf
       common/mrhc/mrh
       common/xcom/xa(55)
@@ -367,6 +368,14 @@ c Prorate itemized expenses on the same positive income basis
 c in both columns. A spouse with a loss gets no deduction.
          agih=max(0d0,agit-.5d0*off)
          agiw=max(0d0,agis-.5d0*off)
+c Line 6 absorbs each marker only up to the exclusion limit.
+         half=.5d0*(agimill(int(d(101)))-off)
+         markh=half
+         markw=half
+         if(tage.ge.60d0)
+     &      markh=min(half,max(0d0,pent-12500d0))
+         if(sage.ge.60d0)
+     &      markw=min(half,max(0d0,pens-12500d0))
 c Try both common methods after credits. On ties keep the
 c previous choice. Without positive income there is no split.
          itemize=xitded.gt.stdsep.and.agih+agiw.gt.0d0
@@ -408,7 +417,7 @@ c PIT-RES lines 12 and 13 round separately before subtraction.
             endif
             call desep(yh,yw,dueh,duew,gcredt,gcreds,
      &                 int(d(8)),pcrd,care,stats,chcrs,eicnon,
-     &                 eicref,sepcap)
+     &                 eicref,sepcap,d,markh,markw)
             separate=stats-max(eicref,sepcap)
 c Keep the winning columns for the detailed report.
             if(separate.lt.bestsep.or.

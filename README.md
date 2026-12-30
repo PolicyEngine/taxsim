@@ -147,13 +147,6 @@ of 2020 Form 40 line 20. The CSV has no prior-year tax field. Changes to
 current deductions can therefore change the estimate. Both rebates appear
 in 2022 by default or in 2021 with option 27 = 1.
 
-For Nebraska from 1987, option 36 supplies the total additions to federal
-adjusted gross income on Nebraska Schedule I. For example, use `opt1=36`
-and `opt1v=5000` for $5,000 of federally exempt out-of-state municipal
-bond interest. Exclude that amount from `intrec`. The option defaults to
-zero and affects only the Nebraska calculation. Enter additions before
-subtracting any Nebraska deductions.
-
 With option 89 positive, enter primary professional income in `rentpaid`
 in place of `pprofinc`. The return then has zero rent expense. Keep
 primary business income in `pbusinc` and property income in `otherprop`.

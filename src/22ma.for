@@ -999,7 +999,7 @@ c status (1983 c. 233 s. 21, 1985 c. 593 s. 4). Part A is less up to
 c $1,000 of net capital loss (1973 c. 723 s. 2, 1986 c. 488 s. 27).
 c Through 1988 binc has already lost deductions and exemptions.
         if(law.ge.1989) bagi=max(0d0,binc)
-        agi=rndup(bagi+ainc1)
+        agi=rndhi(bagi+ainc1)
       else if(in(law,1996,1998)) then
 c The three parts after losses (1994 c. 195 s. 18). The order of the
 c losses doesn't change their sum.
@@ -1007,7 +1007,7 @@ c losses doesn't change their sum.
       else if(law.ge.1999) then
 c G.L. c. 62 s. 2(i). Floor Part B separately and add Schedules
 c B and D after losses but before excess exemptions.
-        agi = rndup(max(0d0,binc+bankadd)
+        agi = rndhi(max(0d0,binc+bankadd)
      &      +max(0d0,xl35)+dxl19)
       else
 c Keep the reported 1978 amount apart from the income test.
@@ -1128,7 +1128,7 @@ c A refund's exact half cent rounds up too, away from zero.
       if(law.ge.1999) taxinc=max(0d0,taxbin-excxmpd)
      &                      +max(0d0,ainc-excxmps)+cinc
 c Reported only. The payroll deduction ends in half cents.
-      taxinc=rndup(taxinc)
+      taxinc=rndhi(taxinc)
       call ma62f(law,d(105),statax,rebate)
       if(int(extnd(30)).eq.122) write(*,ma22)
       return                                                                    

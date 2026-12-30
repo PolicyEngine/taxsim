@@ -883,7 +883,7 @@ c Wis. Stat. 71.09(12c). The earnings-limited federal credit
 c before the tax limit is c(53) in law79 and c(197) in law87.
       chcr=0d0
       if(in(law,1984,1985)) chcr=.3d0*max(0d0,c(53))
-      if(law.eq.2022) chcr=.5d0*c(197)
+      if(law.eq.2022) chcr=.5d0*c(197)*max(0d0,1d0-extnd(57))
 c 5. Working Families Tax Credit Worksheet depends on WAGI. New in 1998.                  
       wcred = 0.                                                                
       if(law.ge.1998.and.d(105).lt.1.0d0) then                               

@@ -675,7 +675,7 @@ c dividend.
       end
 
 c The same for a form in whole dollars. Round once, straight from the
-c unrounded income. Half a dollar rounds up.
+c unrounded income. Half a dollar rounds away from zero.
       double precision function wdollar(x,d)
       implicit double precision(a-h,o-z)
       dimension d(255)
@@ -683,14 +683,24 @@ c unrounded income. Half a dollar rounds up.
       wdollar=anint(rndup(x*flate))/flate
       end
 
-c y dollars plus an allowance for lost digits, so that an exact half
-c cent or dollar rounds up. Half of self-employment tax can end a real
+c Restore a half cent or dollar on the magnitude before ANINT.
+      double precision function rndup(y)
+      implicit double precision(a-h,o-z)
+      if(y.lt.0d0) then
+         rndup=-rndhi(-y)
+      else
+         rndup=rndhi(y)
+      endif
+      end
+
+c Always add the allowance for display and upper bounds.
+c Half of self-employment tax can end a real
 c income within 25d-10 dollars of a half cent (2d-11 in 2011 and
 c 2012), and with taxable Social Security within 125d-12. So allow no more than 4 epsilons of the
 c inputs, or of y if that is more, and never over a ten-thousandth of
 c a cent. Federal AGI can lose 3.4 epsilons. Rent isn't income, and
 c transfers count only through y.
-      double precision function rndup(y)
+      double precision function rndhi(y)
       implicit double precision(a-h,o-z)
       logical isexe,agevars,depvars,ispuf
       common/comexe/isexe,agevars,depvars,ispuf
@@ -698,7 +708,7 @@ c transfers count only through y.
       scale=abs(y)
       if(.not.ispuf) scale=max(scale,sum(abs(x(11:21)))+
      &   sum(abs(x(28:32)))+abs(x(35))+abs(x(36))+abs(x(53))+abs(x(54)))
-      rndup=y+min(1d-6,4d0*epsilon(1d0)*scale)
+      rndhi=y+min(1d-6,4d0*epsilon(1d0)*scale)
       end
 
 c Income to look up in a tablki table whose bands include their tops.
@@ -718,7 +728,7 @@ c is exact. A projected limit rounds to the same unit as the income.
       if(int(extnd(88)).gt.0) step=unit
       if(unit.eq.0d0) step=1d0
       if(unit.eq.0d0.and.int(extnd(88)).le.0) then
-         y=aint(rndup(clean*flate))
+         y=aint(rndhi(clean*flate))
       else
          y=anint(rndup(clean*flate)/step)
       endif
@@ -834,7 +844,7 @@ c Go straight to the form unit, even just below a half dollar.
       common /psubr/ dummy(13),extnd(0:100)
       scale=100d0
       if(int(extnd(88)).gt.0) scale=1d0
-      upper=rndup(y)
+      upper=rndhi(abs(y))
       size=abs(d(68))+abs(d(70))
       gain=d(68)+d(70)
       if(.not.ispuf.and.abs(anint(100d0*gain)/100d0-gain)
@@ -842,8 +852,9 @@ c Go straight to the form unit, even just below a half dollar.
          other=sum(abs(x(11:14)))+sum(abs(x(17:21)))
      &      +sum(abs(x(28:32)))+abs(x(35))+abs(x(36))
      &      +abs(x(53))+abs(x(54))
-         upper=min(upper,y+4d0*epsilon(1d0)*max(abs(y),other))
+         upper=min(upper,abs(y)+4d0*epsilon(1d0)*max(abs(y),other))
       endif
+      if(y.lt.0d0) upper=-upper
       gainround=anint(scale*upper)/scale
       end
 

@@ -1052,6 +1052,7 @@ c     ipct is indexed from 1,2,..,25 corresponding to A,B,...,Y
 c not sure what 31 is all about. We ignore <3 and >6 values, use 3-6 only.
       dimension ipct36(31),ipct612(31)
       dimension ctca(2022:last)
+      double precision activity(211:215),losses,schedc,schede
 
       dimension stdeda(3,2022:last)
       data stdeda/
@@ -1294,8 +1295,43 @@ c than at year end (ORS 315.264(2)). Row W (23) is 6, 6, 4.
 c Oregon Kids Credit
       numkid=numlt(6,d)
       if(sep.eq.2) numkid=0
+c ORS 315.273(1)(a) keeps the dependent rule of IRC 152(b)(1).
+      if(d(105).gt.0d0.and.int(d(101)).ge.2005.and.
+     &   int(extnd(49)).ne.105) numkid=0
       ctcmax=min(5,numkid)*ctca(law)
-      factor=twn((wcent(agi,d)-ctcspo(law))/5000d0,0d0,1d0)
+c ORS 315.273(1)(c). The OR-40 worksheet takes each net loss
+c from Schedule 1 separately. Line 3 includes both spouses.
+      factor=0d0
+      if(law.ge.2023.and.numkid.gt.0) then
+         i49=int(extnd(49))
+         activity=d(211:215)
+         if(i49.ge.211.and.i49.le.215) activity(i49)=0d0
+         schedc=sum(activity(211:212))+sum(activity(214:215))
+         if(i49.ne.17) schedc=schedc+d(17)
+c Line 5. Before 1987 federal AGI adds S corporations separately.
+         schede=c(8)
+         if(d(101).lt.1987) schede=schede+activity(213)
+c Include allowed capital losses and exclude the Form 461 denial.
+         losses=max(0d0,-schedc)+max(0d0,-schede)
+     &        +max(0d0,-c(6))-c(226)
+c OR-40 line 15 includes the federal tax subtraction on line 10.
+c Remove the marker dividend from federal tax as well as income
+c before rounding at a worksheet boundary.
+         sub=fedtax
+         if(fedtax.gt.0d0) then
+            call orfed()
+            sub=orsub(clean)
+         endif
+c Keep negative income and convert the nominal $20,000 to
+c state law dollars before adding back the excess.
+         raw=orbase-refund-sub
+     &       +max(0d0,losses-20000d0/stflate(d))
+         qualinc=wcent(raw,d)
+         if(int(extnd(88)).eq.1) qualinc=wdollar(raw,d)
+         factor=twn((qualinc-ctcspo(law))/5000d0,0d0,1d0)
+         if(int(extnd(88)).eq.1)
+     &      factor=anint(rndup(100d0*factor))/100d0
+      endif
       ctc=ctcmax*(1d0-factor)
       statax=statax-wfhdc-ctc
       credit = credit + wfhdc+ctc
@@ -1328,6 +1364,12 @@ c after nonrefundable credits.
       implicit none
       double precision f(255),tax,twn
       tax=max(0d0,f(52)+f(70)-d(44)-f(58))
+c OR-40 line 10 excludes EITC. Option 79 can bring refundable
+c credits from a different federal year into the worksheet.
+      if(int(d(101)).eq.2008) tax=tax-f(202)
+      tax=tax-f(94)-f(186)
+      if(int(d(101)).eq.2021) tax=tax-f(93)-f(53)
+      tax=max(0d0,tax)
       orsub=twn(tax+d(34)+d(42),0d0,fedlim)
       end function orsub
 

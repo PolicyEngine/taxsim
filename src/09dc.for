@@ -793,9 +793,9 @@ c added is what D.C. adds to federal income.
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       double precision elc(3),limit,d(255),c(255)
       double precision deduc,fullit,added,factor,divoff,xndxa
-      double precision wdollar,cleanfagi,fagi,ss,agi,used,low,basic,own
+      double precision wdollar,cleanfagi,fagi,ss,agi,used,basic
       double precision start,taxinc,age,senior,childtol
-      logical prior,oldyear
+      logical oldyear
       integer mstsurv
 c Option 49, PUF, or <=1986/2001-02 federal law already stripped .001.
       factor=1d0
@@ -816,17 +816,10 @@ c excludes that tax. Separate returns have their own limit, and
 c D.C. has announced the limits for 2026.
       oldyear=iyr.lt.2018.and.i49.ne.50.and.fullit.gt.0d0.and.
      &   lawf.ne.2026.and.int(d(3)).ne.2
-      prior=.false.
-      if(oldyear.or.
-     &   (added.gt.0d0.and.(lawf.eq.2026.or.int(d(3)).eq.2))) then
-         prior=taxinc-divoff.le.elc(2)+childtol(d,c,law,.false.,
+      if(oldyear) then
+         dcelc=taxinc-divoff.le.elc(2)+childtol(d,c,law,.false.,
      &      deduc+added)
-         if(int(d(3)).eq.2) prior=taxinc.lt.elc(2)
-c For 2026 go on: the separate limit has to hold without the loss.
-         if(lawf.ne.2026) then
-            dcelc=prior
-            return
-         endif
+         return
       endif
 c The D-40 rounds each line to whole dollars before it adds or
 c subtracts: federal income, additions, subtractions, deduction.
@@ -837,9 +830,7 @@ c Leave out TAXSIM's dividend and the benefits it makes taxable.
      &   -wdollar(ss,d)
       if(law.ge.2021) agi=agi-wdollar(c(78),d)
 c Calculation F takes the 5% from the D-40's whole-dollar income.
-c own is the deduction at the income without the loss added back.
       used=deduc
-      own=deduc
       if(fullit.gt.0d0) then
          sep=1
          if(int(d(2)).eq.3.or.int(d(2)).eq.6) sep=2
@@ -848,18 +839,14 @@ c The 5% starts at $200,000 in dollars of 2026 as well.
          if(lawf.eq.2026) start=start+200000d0/sep*(1d0-1d0/factor)
          used=fullit
          call dcitemlim(d,c,agi+start,sep,used,i49)
-         own=fullit
-         call dcitemlim(d,c,agi-wdollar(added,d)+start,sep,own,i49)
       endif
       limit=elc(2)
-      low=limit
-      if(int(d(3)).eq.2) low=elc(3)
+      if(int(d(3)).eq.2) limit=elc(3)
 c For 2026 D.C. has announced the limits, and the basic standard
 c deductions of 2025 again.
       if(lawf.eq.2026) then
          limit=184300d0/factor
-         low=limit
-         if(int(d(3)).eq.2) low=92100d0/factor
+         if(int(d(3)).eq.2) limit=92100d0/factor
          basic=15000d0
          if(int(d(2)).eq.4.or.int(d(2)).eq.7) basic=22500d0
          if(int(d(2)).eq.2.or.mstsurv(int(d(2))).eq.5) basic=30000d0
@@ -870,7 +857,6 @@ c unmarried people (Rev. Proc. 2025-32), $50 more than for 2025.
             if(basic.eq.22500d0.or.(basic.eq.15000d0.and.
      &         int(d(3)).ne.2)) age=2000d0
             used=basic/factor+(deduc-basic)*(age+50d0)/(age*factor)
-            own=used
          endif
 c From 2026, 47-1803.04 allows the federal senior deduction.
 c A loss can put federal income below the phaseout even when
@@ -887,14 +873,8 @@ c D.C. adds the loss back. Round this line on its own.
          endif
          agi=agi-wdollar(senior,d)
       endif
-      dcelc=agi-wdollar(used,d).le.limit+1d-6.and.
-     &   agi-wdollar(added,d)-wdollar(own,d).le.low+1d-6
-c The input does not say whether the business files a D-30.
-c Preserve a credit allowed by the earlier test in that case.
-c The earlier test helps only a family that is within the limit
-c without the loss that D.C. adds back.
-      dcelc=dcelc.or.(prior.and.
-     &   agi-wdollar(added,d)-wdollar(own,d).le.low+1d-6)
+c Schedule ELC uses D-40 taxable income including the addition.
+      dcelc=agi-wdollar(used,d).le.limit+1d-6
       end
 
 c DC Law 19-21 sec. 8012, effective 2011. D-40 Calculation F
@@ -1052,15 +1032,16 @@ c the federal disallowance across the loss activities.
          v(216)=0d0
       endif
       if(mst.ne.2) v(216)=0d0
-      hloss=max(0d0,v(216)-v(17))
-      wloss=max(0d0,-v(216))
+c Option 49 restores the input after computing federal AGI.
+      if(any(i49.eq.[142,211,212,213,214,215])) v(i49)=0d0
+      hloss=max(0d0,v(216)-v(17))+max(0d0,-v(211))
+      wloss=max(0d0,-v(216))+max(0d0,-v(214))
       if(hloss+wloss.gt.0d0.and.d(101).ge.2021d0.and.
      &   c(226).gt.0d0) then
          if(i49.ge.74.and.i49.le.79) v(i49)=0d0
          other=sum(max(0d0,-v(74:79)))+max(0d0,-v(213))
          if(extnd(86).gt.0d0) other=max(0d0,-v(142))
-         other=other+sum(max(0d0,-v(211:212)))
-     &              +sum(max(0d0,-v(214:215)))
+         other=other+max(0d0,-v(212))+max(0d0,-v(215))
          share=min(1d0,c(226)/(hloss+wloss+other))
 c Give splitagi the allowed amounts so it won't divide the
 c disallowance equally between spouses as unassigned income.
@@ -1129,26 +1110,14 @@ c  Taxable Income
       call look(tab22,taxinc,7,n,taxbcreg,1.0d0,0.0d0,rt,d)
       taxbcmb=1d20
       if(mst.eq.2.and.agi.gt.0) then                                            
-         pui=d(82)-d(180)
-         sui=d(180)
-         if(d(101).lt.1990d0) then
-c Federal income can lack part of the pay. D.C. has none of it.
-            v(82)=0d0
-            v(180)=0d0
-            cui=c
-            cui(209:210)=0d0
-            call splitagi(c(2)-c(78),0d0,0d0,v,cui,agih,agiw)
-         else
-            call splitagi(c(2),0d0,0d0,v,c,agih,agiw)
-            agih=agih-xa(35)
-            agiw=agiw-xa(36)
-         endif
-         if(d(205).ge.62.and.d(206).lt.62) agih=agih-c(79)
-         if(d(206).ge.62.and.d(205).lt.62) agiw=agiw-c(79)
-         if(d(205).ge.62.and.d(206).ge.62) then 
-             agih=agih-c(79)/2
-             agiw=agiw-c(79)/2
-         endif
+c Schedule S, Calculation J. Split only D.C. income. Neither
+c unemployment nor Social Security belongs in either column.
+         v(82)=0d0
+         v(180)=0d0
+         cui=c
+         cui(79)=0d0
+         if(d(101).lt.1990d0) cui(209:210)=0d0
+         call splitagi(agi-sedis,0d0,0d0,v,cui,agih,agiw)
          agih=agih+addh
          agiw=agiw+addw
          dedex=deduc+exemp

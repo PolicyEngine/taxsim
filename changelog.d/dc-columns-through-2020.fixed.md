@@ -1,0 +1,1 @@
+D.C. couples in 1982–2020 no longer pay extra tax on excluded unemployment pay. Social Security and income omitted by option 49 could shift tax up or down between spouses. For 2018–23 D.C. law paired with earlier federal years or 2025, itemizers now use the federal limits, which can raise tax or make the standard deduction cheaper.

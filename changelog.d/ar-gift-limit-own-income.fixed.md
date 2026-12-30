@@ -1,1 +1,1 @@
-Arkansas, 1998–2017: TAXSIM now limits charitable gifts using Arkansas income. Tax rises for itemizers whose exempt unemployment pay raised the federal limit and let them deduct too much.
+Arkansas 1998–2017: the limit on gifts goes by Arkansas income. TAXSIM used the federal limit, which counts unemployment pay that Arkansas doesn't tax, so itemizers with large gifts and unemployment pay paid up to about $1,000 too little.

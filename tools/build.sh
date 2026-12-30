@@ -81,8 +81,8 @@ set -- src/*.for
 cat -- "$@" > build/taxsim.f
 release=${TAXSIM_RELEASE:-none}
 case "$release" in
-  *[!0-9A-Za-z.-]*)
-    echo "TAXSIM_RELEASE must be a version such as 1.0.0, not $release" >&2
+  *[!0-9a-z.-]*)
+    echo "TAXSIM_RELEASE must be a lower-case version such as 1.0.0-rc.1, not $release" >&2
     exit 1 ;;
 esac
 if [ ${#release} -gt 32 ]; then

@@ -441,6 +441,11 @@ class BuildScriptTest(unittest.TestCase):
         self.assertNotEqual(self.build(release="1.0.0-rc." + "1" * 24)[0].returncode, 0)
         self.assertNotEqual(self.build(release="1.0'x")[0].returncode, 0)
 
+    def test_a_release_is_in_lower_case(self):
+        # Programs that read the results look for a lower-case column name.
+        self.assertEqual(self.build(release="1.0.0-rc.1")[0].returncode, 0)
+        self.assertNotEqual(self.build(release="1.0.0-RC.1")[0].returncode, 0)
+
 
 class TagCheckTest(unittest.TestCase):
     """tools/tag_names_commit.sh, with a gh that answers from fixtures."""

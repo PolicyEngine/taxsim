@@ -75,6 +75,7 @@ jobs:
             *) release=none ;;
           esac
           tools/check_build.sh build/${{ matrix.name }} "$release" "$GITHUB_SHA"
+          python3 -B tests/last_column.py build/${{ matrix.name }} "$release"
       - name: Test HHS poverty guidelines directly
         if: matrix.os == 'ubuntu-latest'
         run: |
@@ -123,6 +124,23 @@ jobs:
       - name: Check the tablki table lookup (Linux)
         if: matrix.os == 'ubuntu-latest'
         run: python3 tests/tablki_check.py
+      # A build labelled as a release, so a fault in the label shows up before
+      # a tag does. It replaces build/taxsim.f, so it comes last.
+      - name: Test a build labelled as a release (Linux)
+        if: matrix.os == 'ubuntu-latest'
+        env:
+          FC: gfortran
+          FFLAGS: ${{ matrix.flags }}
+          TAXSIM_RELEASE: 75.0.0-rc.1
+        run: |
+          tools/build.sh build/labelled
+          tools/check_build.sh build/labelled "$TAXSIM_RELEASE" "$GITHUB_SHA"
+          python3 -B tests/last_column.py build/labelled "$TAXSIM_RELEASE"
+          python3 tests/run.py build/labelled
+          printf 'taxsimid,year,state,mstat,page,pwages,idtl\n1,2024,0,1,40,100000,5\n' |
+            build/labelled | head -1
+          printf 'taxsimid,year,state,mstat,page,pwages,idtl\n1,2024,0,1,40,100000,0\n' |
+            build/labelled
       - uses: actions/upload-artifact@v4
         with:
           name: ${{ matrix.name }}

@@ -84,7 +84,9 @@ ODD = ("Cc", "Cf", "Cs", "Zl", "Zp")
 DATE_TAG = re.compile(r"v([0-9]{4})\.([0-9]{2})\.([0-9]{2})")
 # tools/build.sh writes the release into a fixed-form Fortran line.
 MAX_RELEASE = 32
-STAMP = re.compile(r"cd[0-9]{10}")
+# The name of the results' last column: the build stamp, or a release.
+STAMP = re.compile(
+    r"cd[0-9]{10}|taxsim(?:_(?:0|[1-9][0-9]*)){3}(?:_[0-9a-z]+)*")
 # tests/run.py checks a case against case.csv or, where we don't publish
 # its rows, against the SHA-256 in case.csv.sha256.
 CHECKSUM = ".sha256"
@@ -418,8 +420,8 @@ def read_rows(ref, path):
     reader = csv.reader(io.StringIO(text, newline=""), strict=True)
     groups = {}
     try:
-        # The last column is named after the build stamp, which changes
-        # whenever Dan's stamp does; compare it under one name.
+        # The last column is named after the build or the release; compare
+        # it under one name.
         first = next(reader, None)
         if first == []:
             raise VersionError(f"{path} at {ref}, line 1: an empty line")

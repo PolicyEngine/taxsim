@@ -44,8 +44,8 @@ These don't:
   on in another way, or having it override another option, is major.
 - We add or remove something the code shows to be an accident, such as a
   debugging line or a stray comma.
-- The build stamp changes its text, its format or its place at the end of the
-  results.
+- The build stamp or release that names the last column changes its text, its
+  format or its place at the end of the results.
 - An option value that the instructions never gave changes its effect.
 - Only the detailed printout, a message or the expiry date changes.
 
@@ -201,6 +201,12 @@ The executable also holds one build stamp, the one in `src/cdates.for`,
 since policyengine-taxsim rejects an executable that holds none or several.
 On every platform, CI runs `tools/check_build.sh`, which checks the probe's
 three lines and the stamp.
+
+A results file says which version made it. In a release, the last column is
+named after the version, with `_` for each `.` and `-`: `taxsim_75_0_0` for
+75.0.0 and `taxsim_75_0_0_rc_1` for 75.0.0-rc.1. In any other build it has the
+build stamp's name, such as `cd2026120313`. Any parameters given follow the
+name. [tests/last_column.py](../tests/last_column.py) checks this.
 
 [tests/test_version.py](../tests/test_version.py) and
 [tests/test_build_tools.py](../tests/test_build_tools.py) hold the cases for

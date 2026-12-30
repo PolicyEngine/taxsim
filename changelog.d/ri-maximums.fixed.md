@@ -1,0 +1,1 @@
+Rhode Island property tax relief for people 65 or older falls to a $55 maximum in 1977 and rises to $200 in 1980–83. Smoothing now gives less relief to single-person households in 1988–98, claimed filers with one dependent can get more through 1997, options 86 and 49 use the remaining Schedule E parts from 2011, and projected years after 2025 keep relief up to the rounded limit.

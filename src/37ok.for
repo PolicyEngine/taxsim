@@ -541,7 +541,7 @@ c  Credit for property tax relief
 c OK total gross household income includes federal EIC                          
 c hy includes the dividend marker even when option 49 omits it.
       mill=merge(0d0,.001d0,ispuf)/flate
-      hhy=max(0d0,hy+c(59)-mill+hloss)
+      hhy=max(0d0,d(159)+c(59)-mill+hloss)
       tested=wcent(hhy,d)
       if(int(extnd(88)).gt.0) tested=wdollar(hhy,d)
 c If the two credits together reach a dollar after rounding,
@@ -560,7 +560,7 @@ c both the limit and the 1% calculation.
          hhy=tested
       endif
 c Form 538-H uses property taxes paid above 1% of income.
-      if(tested.le.ymax(law).and.
+      if(int(extnd(49)).ne.51.and.tested.le.ymax(law).and.
      &   (d(9).gt.0.or.d(10).gt.0))
      &   pcred=max(0d0,min(max(0.0d0,d51-.01*hhy),200.0d0))
 c Protect half cents in the credit after subtracting the 1%.
@@ -695,16 +695,30 @@ c dollars against cancellation, including in the balance.
       hhy=sum(anint(lines+sign(1d-7,lines)))/flate
       end
 
-      subroutine oktax(d,c,statax,law)
+      subroutine oktax(raw,c,statax,law)
       implicit double precision(a-h,o-z)
       logical nofile
-      double precision d(255),c(255),lines(10),mill
+      double precision raw(255),d(255),c(255),lines(10),mill
+      common/calc/state(25)
       logical isexe,agevars,depvars,ispuf
       common/comexe/isexe,agevars,depvars,ispuf
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
+c Omit a total from the pension subtraction and Form 538-H.
+c Keep transfers and other income (41 and 21) on that form.
+c Omitting one spouse's share leaves the household total intact.
+      d=raw
+c Preserve nominal household income in projected years.
+      d(159)=state(1)
+      i49=int(extnd(49))
+      select case(i49)
+      case(11,17,20,68,70,72,79,91,211:215)
+         d(i49)=0d0
+         if(i49.eq.11) d(85:86)=0d0
+         if(i49.eq.17) d(216)=0d0
+         d(159)=hhincome(d)*stflate(d)
+      end select
 c Form 538-H counts only positive rental and business income.
-c Like hy, use the inputs before option 49 omissions.
 c hhincome floors the business total, so restore only losses
 c that offset profits within that group. One spouse's
 c self-employment loss can't offset the other's profit.
@@ -1003,7 +1017,7 @@ c  Credit for property tax relief
       pcred=0.
 c hy includes the dividend marker even when option 49 omits it.
       mill=merge(0d0,.001d0,ispuf)/flate
-      hhy=max(0d0,hy+c(59)-mill+hloss)
+      hhy=max(0d0,d(159)+c(59)-mill+hloss)
       tested=wcent(hhy,d)
       if(int(extnd(88)).gt.0) tested=wdollar(hhy,d)
 c If the two credits together reach a dollar after rounding,
@@ -1022,7 +1036,7 @@ c other income stays out there.
          tested=hhy
       endif
 c Form 538-H uses property taxes paid above 1% of income.
-      if(tested.le.12000.and.
+      if(int(extnd(49)).ne.51.and.tested.le.12000.and.
      &   (d(9).gt.0.or.d(10).gt.0))
      &   pcred=max(0d0,min(max(0.0d0,d51-.01*hhy),200.0d0))
 c Protect half cents in the credit after subtracting the 1%.

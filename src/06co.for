@@ -394,6 +394,8 @@ c     Credits
           ym=1                                                                  
         endif                                                                   
 c  income for property credit purposes is larger than agi                       
+        paid=d51
+        if(int(extnd(49)).eq.51) paid=0d0
         if(d(9).gt.0.or.d(10).gt.0.or.mst.eq.5) then                      
           hhy = d(159)
           if(law.eq.1977) hhy=anint(100d0*hhy)/100d0
@@ -402,7 +404,7 @@ c  income for property credit purposes is larger than agi
             propcr=max(pmax(law,1)-max(0.0d0,(hhy-pmax(law,dm)))*               
      &       pmax(law,4),0.0d0)                                                 
 c HB 77-1197 and 80-1264 base the credit on property tax paid.
-            propcr=min(propcr,(d51+.2*d(160)))
+            propcr=min(propcr,(paid+.2*d(160)))
 c           rent used as proxy for heat expense.                                
             if(law.ge.1979.and.law.le.1986)then                                 
               fuelcr=max(fmax(law,1)-(hhy-fmax(law,dm))*                        
@@ -415,8 +417,8 @@ c           rent used as proxy for heat expense.
 c HB 77-1726 gives homeowners 10% of tax paid, at least $25.
 c Only tax still uncovered by the elderly or disabled rebate
 c qualifies for additional relief. Dependents cannot claim it.
-      if(law.eq.1977.and.d(105).eq.0.and.d51.gt.propcr) then
-         propcr=min(d51,propcr+max(25d0,.1d0*d51))
+      if(law.eq.1977.and.d(105).eq.0.and.paid.gt.propcr) then
+         propcr=min(paid,propcr+max(25d0,.1d0*paid))
       endif
 c Senior Housing Credit
 c most elderly will not be eligible according to this:. 
@@ -708,9 +710,22 @@ c SB 22-233 sec. 2 includes dependent filers age 18 by 12/31/21.
       statax=statax-rebate
       return                                                                    
       end                                                                       
-      subroutine cotax(d,c,statax,law)
+      subroutine cotax(raw,c,statax,law)
       implicit double precision(a-h,o-z)
-      dimension d(255),c(255)
+      dimension raw(255),d(255),c(255)
+      common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
+     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
+c Nlaw restored the inputs for payroll. Keep omitted retirement
+c income out of the subtraction and the sales tax refund tiers.
+      d=raw
+      i49=int(extnd(49))
+      select case(i49)
+      case(11,17,20,68,70,72,79,91,211:215)
+         d(i49)=0d0
+         if(i49.eq.11) d(85:86)=0d0
+         if(i49.eq.17) d(216)=0d0
+         d(159)=hhincome(d)
+      end select
       if(law.le.2021) then
          call cotax77(d,c,statax,law)
       else

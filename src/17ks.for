@@ -237,8 +237,9 @@ c Before 2018 option 49 can omit the entire slot, including
 c the sales tax estimate stored there by tcalc2.
         taxded=d(50)
         if(law.ge.2004.and.iyr.lt.2018.and.i49.eq.50) taxded=0d0
-c Keep the income tax rule for matching years and before 1987.
-        if(law.eq.iyr.or.iyr.lt.1987) taxded=sttax
+c Keep the income tax rule for matching years, federal years
+c before 1987 and Kansas law before the sales tax election.
+        if(law.eq.iyr.or.iyr.lt.1987.or.law.lt.2004) taxded=sttax
         if(law.le.1987) then                                                    
           edm=max(0.0d0,d(49)+d(48)+d(47)-50.)                         
 c K-40 itemized deductions (1986 lines 48-49) limit wage FICA

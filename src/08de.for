@@ -170,7 +170,8 @@ c Gifts are limited as on the federal Schedule A.
       endif
       sttax = min(saltlm/sep,d(51)+d(52)+d(54)+d(55))
       gifts=max(0d0,giftded(d,c)-c(235))
-      xitded = c(230)+sttax
+c PIT-RSA line 16 counts other deductions outside the SALT cap.
+      xitded = c(230)+sttax+d(66)
      & +d(56)+c(236)+d(53)+gifts+max(0d0,d(61)-.1d0*fedagi)
       xitded = xitded+d(34)
       if(form) xitded=xitded+adjust

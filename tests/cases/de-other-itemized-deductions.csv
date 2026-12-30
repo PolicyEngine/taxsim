@@ -1,0 +1,16 @@
+taxsimid,year,state,mstat,page,sage,pwages,swages,mortgage,otheritem,idtl,opt1,opt1v
+# 30 Del. C. 1109(a), PIT-RSA line 16. In this bracket each column
+# owes 5.55% of taxable income less $386.50 and a $110 credit.
+# Two columns of (120000 - 18000 - 8000) / 2 = 47000 give 4224.0000.
+1,2024,8,2,40,40,60000,60000,18000,8000,2,0,0
+# Both give 40000 taxable and 1723.5000 less the 300 rebate = 1423.5000.
+2,2022,8,1,40,0,60000,0,14000,6000,2,0,0
+3,2022,8,1,40,0,60000,0,20000,0,2,0,0
+# Option 30 uses the 40025 midpoint. Round 1834.8875 to 1835,
+# then subtract 110 for 1725.0000.
+4,2023,8,1,40,0,60000,0,14000,6000,2,30,1
+# Omit input 66. Taxable income of 46000 gives 2056.5000.
+5,2024,8,1,40,0,60000,0,14000,6000,2,49,66
+# Federal standard deduction. Delaware takes 4000 over 3250.
+# Taxable income of 56000 gives 2611.5000.
+6,2025,8,1,40,0,60000,0,0,4000,2,51,1

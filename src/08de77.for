@@ -252,6 +252,8 @@ c PIT-RSA line 5f caps SALT at $10,000 ($5,000 if married filing separately).
      & +d(56)+c(236)+d(53)+gifts+max(0d0,d(61)-.1d0*fedagi)
          if(mrh.eq.1) xitded=min(10000d0/sep,d(51))+d(54)+d(56)
      &                       +c(236)+gifts
+c PIT-RSA line 16 counts other deductions outside the SALT cap.
+         xitded=xitded+d(66)
       endif                                                                     
       if(law.ge.1981) xitded = xitded+d(34)                                  
       if(form) xitded=xitded+adjust

@@ -1,0 +1,1 @@
+New York 2024: the payment that the state made in 2024 on top of the 2023 Empire State child credit now counts, 25% to 100% of that credit by income. It is part of 2024 by default, or of 2023 with option 27 set to 1.

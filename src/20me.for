@@ -466,7 +466,8 @@ c Keep the earlier worksheets' other adjustments on loss-free rows.
      &      bizme(d).lt.0d0) then
             agix=max(0d0,tis)
          else
-            agix=max(0d0,c(2)+d(91)-c(79))+.5d0*c(175)
+c Restore the SE deduction before flooring income under option 49.
+            agix=max(0d0,c(2)+d(91)-c(79)+.5d0*c(175))
          endif
          base=max(0.d0,base-ptfcp(law)*agix)
           base=base*ptfca(2,law)

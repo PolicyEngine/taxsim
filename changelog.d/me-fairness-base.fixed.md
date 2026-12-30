@@ -1,0 +1,1 @@
+Maine property tax fairness credit: the 2017–21 property tax and rent limits were too high for couples and heads of household, overstating some credits. In 2014–20, omitting business income with option 49 could leave household income too high and the credit too low.

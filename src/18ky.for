@@ -270,10 +270,11 @@ c both Schedule M and splitagi (no separate c slot for pensions).
       endif
 c Income that option 49 leaves out of AGI isn't in a spouse's
 c column either. d(17) includes the spouse's share, d(216).
+c At 216 the total stays in AGI and the spouse keeps the share.
 c The omission also applies when option 79 changes the year.
       if(mst.eq.2) then
          if(i49.eq.11) dd(85:86)=0d0
-         if(i49.eq.17.or.i49.eq.216) dd(216)=0d0
+         if(i49.eq.17) dd(216)=0d0
          if(any(i49.eq.[17,211,212,214,215])) dd(i49)=0d0
       endif
       if(cleanagi) then
@@ -1114,7 +1115,7 @@ c Retirement income exclusion
 c Give splitagi the same earnings and benefits as federal AGI.
       i49=int(extnd(49))
       if(i49.eq.11) dd(85:86)=0d0
-      if(i49.eq.17.or.i49.eq.216) dd(216)=0d0
+      if(i49.eq.17) dd(216)=0d0
       if(i49.eq.82) dd(180)=0d0
       if(any(i49.eq.[17,82,211,212,214,215])) dd(i49)=0d0
       if(mst.eq.2) then

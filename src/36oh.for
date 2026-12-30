@@ -7,10 +7,11 @@ c and joint filing credit use Ohio income after this deduction.
       statec=c
 c The retirement and business deductions and the joint credit
 c use only income left in federal AGI. Keep Schedule SE intact.
+c At 216 the total stays in AGI and the spouse keeps the share.
       dd=d
       i49=int(extnd(49))
       if(any(i49.eq.[17,20,72,211,212,214,215])) dd(i49)=0d0
-      if(i49.eq.17.or.i49.eq.216) dd(216)=0d0
+      if(i49.eq.17) dd(216)=0d0
       if(i49.eq.11) dd(85:86)=0d0
       if(law.ge.1999.and.maxval(d(47:49)).gt.0d0) then
          fagi=max(0d0,cleanfagi(d,c))

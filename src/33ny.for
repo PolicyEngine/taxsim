@@ -1561,22 +1561,22 @@ c Store printed thousandths, including the jumps at 55 and 60k.
       end
 
       double precision function pnycdc(agi,limitagi)
-c NY Tax Law 606(c), IT-216 line 13 from 2018. Use cents for
-c band limits and unrounded income for the two slopes by default.
+c NY Tax Law 606(c)(1-a) from 2018 includes each lower limit.
+c Compare cents at the limits and use unrounded AGI on slopes.
       implicit none
       double precision agi,limitagi,share
-      if(limitagi.le.50000d0) then
+      if(limitagi.lt.50000d0) then
          pnycdc=1d0+min(15000d0,max(0d0,40000d0-agi))/150000d0
-      elseif(limitagi.le.65000d0) then
+      elseif(limitagi.lt.65000d0) then
          share=1d0-.8d0*(agi-50000d0)/15000d0
-         if(limitagi.le.55000d0) then
+         if(limitagi.lt.55000d0) then
             pnycdc=share*1.1682d0
-         elseif(limitagi.le.60000d0) then
+         elseif(limitagi.lt.60000d0) then
             pnycdc=share*1.2733d0
          else
             pnycdc=share*2.322d0
          endif
-      elseif(limitagi.le.150000d0) then
+      elseif(limitagi.lt.150000d0) then
          pnycdc=.6d0
       else
          pnycdc=.2d0

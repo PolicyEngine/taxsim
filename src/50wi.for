@@ -23,12 +23,19 @@ c child care needs a look at for 2024
       enddo
       end
 
-      subroutine witax(d,c,statax,law)
+      subroutine witax(raw,c,statax,law)
       implicit double precision(a-h,o-z)
       logical spec67
+      common /psubr/ dummy(13),extnd(0:100)
+      dimension raw(255)
       dimension d(255),c(255),cf(255)
       dimension statev(25),sf(25)
       common/calc/statev
+c Both Form 1 routines read amounts restored after federal tax.
+c Use the same omissions for both retirement elections.
+      d=raw
+      i49=int(extnd(49))
+      if(any(i49.eq.[20,51,56,58,66,68,70,72,82])) d(i49)=0d0
       if(law.le.2022) then 
          call witax77(d,c,statax,law)
       else 
@@ -387,8 +394,11 @@ c Schedule 1 line 2 includes Schedule A investment interest.
 c Property Tax/Rent Credit
 c Form 1 lines 16a and 16b share a $300 limit, $150 if separate.
       schoolmax=300d0/sep
-      ptax=d51+.20*d(160)
-      pcred=min(schoolmax,.12d0*d51)
+c The saved property tax survives a federal standard deduction.
+      prop=d51
+      if(int(extnd(49)).eq.51) prop=0d0
+      ptax=prop+.20*d(160)
+      pcred=min(schoolmax,.12d0*prop)
       rcred=max(0d0,min(schoolmax-pcred,.024d0*d(160)))
       
 c Credit for Child and Dependent Care Expenses
@@ -480,7 +490,7 @@ c Include maintenance and taxable adjustments as in 2022.
       if(iselig) then
          propmax=1460 
 c Schedule H line 13 uses net tax on the homestead.
-         ptax=min(propmax,d51+.2*d(160))
+         ptax=min(propmax,prop+.2*d(160))
          pos=(aif/aif22(2025))*8060
          pos=8060
          tablea=.08785*max(0d0,(hy-500*d(8)-pos))

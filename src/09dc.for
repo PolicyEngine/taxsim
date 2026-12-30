@@ -300,7 +300,10 @@ c   stded calculations for dependent returns
 c D-40 Standard Deduction Worksheet for Dependent Filers: line 4a is
 c the smaller of line 2 (the larger of zbrmin and earned income plus
 c zbrmindep) and line 3 (basic amount); line 4b adds the aged/blind.
-           earnkd = d(11)+max(0.0d0,d(17)-d(124))
+           earnkd = 0d0
+           if(int(extnd(49)).ne.11) earnkd=d(11)
+           if(int(extnd(49)).ne.17)
+     &        earnkd=earnkd+max(0d0,d(17)-d(124))
            earnkd = earnkd + zbrmindep(law)
            stded = min(zbrack(nfile,law)/sep,max(zbrmin(law),earnkd))
      &           + bbrack(nfile,law)*blind
@@ -331,7 +334,9 @@ c Exclude disallowed d(60) from gift before applying the 15% cap.
      &        -max(gift-.15d0*max(agi,0d0),0d0)
         endif
        else if (law.le.2017) then
-        xitded=max(0.0d0,c(24)-d(50)*c(24)/c(30))             
+        xitded=max(0d0,c(24))
+        if(int(extnd(49)).ne.50)
+     &     xitded=max(0d0,c(24)-d(50)*c(24)/c(30))
         if(law.eq.2004.or.law.eq.2007) then
 c From 2018 Schedule A caps income or sales tax together with
 c property taxes. Give property taxes first use of the cap.
@@ -1097,7 +1102,10 @@ c From 2025 D.C. Code 47-1801.04(3A) and (44)(A)(v) give dependent
 c filers the full basic standard deduction ($15,000, 2025 D-40 p. 4).
       if(d(105).gt.0.and.law.le.2024) then
 c   stded calculations for dependent returns                                    
-          earnkd = d(11)+max(0.0d0,d(17)-d(124))
+          earnkd = 0d0
+          if(int(extnd(49)).ne.11) earnkd=d(11)
+          if(int(extnd(49)).ne.17)
+     &       earnkd=earnkd+max(0d0,d(17)-d(124))
           earnkd = earnkd + zbrmindep(law)
           stded = min(zbrack(nfile,law)/sep,max(zbrmin(law),earnkd))
      &          + bbrack(nfile,law)*blind
@@ -1228,6 +1236,7 @@ c the year renting. Section A alone applies to that residence.
       maxage=max(d(205),d(206))
       pcred=0d0
       ptax=d(51)
+      if(int(extnd(49)).eq.51) ptax=0d0
       factor=1d0
       iyear=int(d(101))+int(extnd(79))
       if(iyear.gt.2025) then

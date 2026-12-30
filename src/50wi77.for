@@ -860,12 +860,13 @@ c The School property tax/rent credit is 0 for 1999
         if(sep.eq.2) then
 c Separate returns keep it: the deduction needs both incomes.
           spcred = 40.d0
-          if(d(160).le.0d0) spcred = twn(.1*d51,40.0d0,100.0d0)
-        else if(wcent(d(160),d).gt.0d0.or.wcent(d51,d).gt.0d0) then
+          if(d(160).le.0d0) spcred = twn(.1*hd(51),40d0,100d0)
+        else if(wcent(d(160),d).gt.0d0.or.
+     &          wcent(hd(51),d).gt.0d0) then
 c WI Tax Bulletin 9 bases the 1978 credit on tax accrued: 10% of it,
 c from $40 to $100, also for people who paid rent too. Rent alone
 c gives $40.
-          spcred = twn(.1*d51,40.0d0,100.0d0)
+          spcred = twn(.1*hd(51),40d0,100d0)
         endif
 c It also refuses the credit to a dependent under 62.
         if(d(105).gt.0d0.and.d(205).lt.62d0) spcred=0d0
@@ -875,7 +876,7 @@ c separate returns have half the combined limit (Act 261).
           schoolmax = rmax(law)
           if(law.ge.1986) schoolmax = schoolmax/sep
           rcrd = reach(law) * d(160) / 100
-          tcrd = teach(law) * d51 / 10
+          tcrd = teach(law) * hd(51) / 10
           spcred = min(rcrd + tcrd, schoolmax)
       endif
 

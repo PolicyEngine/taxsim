@@ -31,12 +31,13 @@ c and must beat the others by more than lost digits.
 c Option 49 takes an amount out of the Arkansas return too, as if the
 c input were 0. nlaw has put it back in d. Wages (11) go with each
 c spouse's (85 and 86), and unemployment pay (82) with the spouse's
-c (180). arcalc handles 17, 85, 86, 180, 211, 212 and 214 to 216
-c with option 49 off. The dividend increment of the CSV
-c reader stays, and so do counts and ages.
+c (180). arcalc handles 17, 211, 212, 214 and 215 with option 49
+c off. Keep individual shares of totals. The dividend increment of
+c the CSV reader stays, and so do counts and ages.
       dd=d
       i49=int(extnd(49))
-      if(in(i49,11,99).or.any(i49.eq.[124,213])) then
+      if((in(i49,11,99).or.any(i49.eq.[124,213])).and.
+     &   .not.any(i49.eq.[85,86,180,216])) then
          dd(i49)=0d0
          if(i49.eq.11) dd(85:86)=0d0
          if(i49.eq.82) dd(180)=0d0
@@ -119,9 +120,8 @@ c printed row applies. Keep each trial and run separate.
 c Option 49 at 85, 86, 180 or 216 names a share of wages,
 c unemployment pay or self-employment income. Keep the total
 c and both columns in Arkansas, exactly as without option 49.
-c Still run the zeroed trial for the federal state tax deduction.
-c For whole inputs (17, 211, 212, 214, 215) that trial also gives
-c the Arkansas return, including its care credit and deductions.
+c Only whole inputs need a separate Arkansas calculation. Use its
+c tax in each federal trial and restore its results at the end.
       subroutine arcalc(d,lawyr)
       implicit double precision(a-h,o-z)
       common /psubr/ dummy(13),extnd(0:100)
@@ -131,43 +131,17 @@ c the Arkansas return, including its care credit and deductions.
       common/mtrstep/fdiff,mtr
       common/arheld/iheld(0:4,0:2)
       dimension d(255),dd(255),stsave(25)
-      double precision, save :: base(255)
-      logical share
       if(fdiff.eq.0d0) iheld=9
       mode=0
       i49=int(extnd(49))
 c Option 51=4 calculates no state tax.
       if(int(abs(d(6))).ne.4.or..not.any(i49.eq.
-     &   [17,85,86,180,211,212,214,215,216]).or.
+     &   [17,211,212,214,215]).or.
      &   int(extnd(51)).eq.4.or.d(2).eq.0d0) then
          call tcalc(d,lawyr)
          return
       endif
-      share=any(i49.eq.[85,86,180,216])
       opt49=extnd(49)
-      if(share) then
-         extnd(49)=0d0
-c tcalc remembers only the last base deduction election. Restore
-c each return's own election before a marginal step.
-         step=fdiff
-         if(step.eq.0d0) then
-            base=d
-         elseif(int(extnd(51)).eq.0) then
-            fdiff=0d0
-            dd=base
-            call tcalc(dd,lawyr)
-            fdiff=step
-         endif
-         dd=d
-         call tcalc(dd,lawyr)
-         stsave=st
-         tax=c(74)
-         if(step.ne.0d0.and.int(extnd(51)).eq.0) then
-            fdiff=0d0
-            call federal(base)
-            fdiff=step
-         endif
-      endif
       call federal(d)
       st=stsave
       c(74)=tax
@@ -176,19 +150,14 @@ c each return's own election before a marginal step.
       double precision input(255)
       extnd(49)=0d0
       dd=input
-      if(i49.eq.216) dd(17)=dd(17)-dd(216)
       if(i49.eq.17) dd(216)=0d0
-      if(i49.eq.180) dd(82)=dd(82)-dd(180)
       dd(i49)=0d0
-      if(i49.eq.85.or.i49.eq.86) dd(11)=dd(85)+dd(86)
       mode=1
       itry=0
       call tcalc(dd,lawyr)
       extnd(49)=opt49
-      if(.not.share) then
-         stsave=st
-         tax=c(74)
-      endif
+      stsave=st
+      tax=c(74)
       ntry=itry
       mode=2
       itry=0

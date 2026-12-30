@@ -1,0 +1,15 @@
+taxsimid,year,state,mstat,page,sage,pwages,swages,psemp,ssemp,opt1,opt1v,opt2,opt2v,idtl
+# 2024 ND-1 marriage worksheet. Each omitted 169000 wage used up
+# the Social Security base. Keep 62600 x .9235 x .0145 = 838.26095
+# of Schedule SE deduction. 62600 - 838.26095 - 14600 > 47150.
+# Credit = (2 x 47150 - 78775) x .0195 = 302.7375.
+# Taxable = 235000 + .8 x 61761.73905 - 29200 = 255209.39.
+# Tax = (255209.39 - 78775) x .0195 - 302.7375 = 3137.73.
+1,2024,35,2,40,40,169000,66000,62600,0,49,85,0,0,2
+2,2024,35,2,40,40,66000,169000,0,62600,49,86,0,0,2
+3,2024,35,2,40,40,169000,66000,62600,0,88,1,49,85,2
+4,2024,35,2,40,40,66000,169000,0,62600,88,1,49,86,2
+# Omit both wages. Both businesses still clear the single bracket.
+# Taxable = .8 x (192600 x (1 - .9235 x .0145) - 29200).
+# Tax = (128656.75 - 78775) x .0195 - 302.7375 = 669.96.
+5,2024,35,2,40,40,169000,169000,62600,130000,49,11,0,0,2

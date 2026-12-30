@@ -7,8 +7,7 @@
       logical nogift
       logical business
       common/ndgiftc/nogift
-      common/cficachg/foasdi,femtx
-      dimension pay(255),pc(255)
+      dimension pay(255)
       common/mtrstep/fdiff,mtr
       double precision ndtable
       common/comexe/isexe,agevars,depvars,ispuf
@@ -595,9 +594,7 @@ c schedtax is the joint schedule tax on line 10
 c ND-1 marriage worksheet, NDCC 57-38-01.28(4)(a).
           business=any(iomit.eq.[17,211,212,214,215,216])
           pay=d
-          pc(209:210)=c(209:210)
 c Match nlaw: 17 removes both shares, 216 only the spouse's.
-c Keep the return's Schedule SE deduction for each spouse.
           if(business) then
              if(iomit.eq.216) pay(17)=pay(17)-pay(216)
              if(iomit.eq.17) pay(216)=0d0
@@ -605,19 +602,13 @@ c Keep the return's Schedule SE deduction for each spouse.
           elseif(any(iomit.eq.[11,85,86])) then
              pay(iomit)=0d0
              if(iomit.eq.11) pay(85:86)=0d0
-             pay(11)=pay(85)+pay(86)
-c Recompute each wage cap without changing the FICA rate probe.
-             saveoas=foasdi
-             savehi=femtx
-             call sstax(pay,pc,int(d(101)))
-             foasdi=saveoas
-             femtx=savehi
           endif
 c Schedule SE line 3 less the federal deduction, losses in full.
           tnet=pay(17)-pay(216)+pay(211)+pay(212)
           snet=pay(216)+pay(214)+pay(215)
-          thalf=.5d0*pc(209)
-          shalf=.5d0*pc(210)
+c Omitting wages or business income leaves Schedule SE intact.
+          thalf=.5d0*c(209)
+          shalf=.5d0*c(210)
           if(in(int(d(101)),2011,2012)) then
              thalf=c(251)
              shalf=c(252)

@@ -1,0 +1,9 @@
+taxsimid,year,state,mstat,page,pwages,pensions,gssi,proptax,opt1,opt1v
+# No pension to subtract. MD 90 + .0475*(60000-4200-3350-3000) - 1000 = 1438.8750.
+1,2025,21,1,68,60000,20000,0,0,49,20
+# RI .0375*(60000-5100-10900) = 1650.0000.
+2,2025,40,1,68,60000,20000,0,0,49,20
+# MD 41200 cap covers all 40000. Same calculation as 1 with 5000 less = 1201.3750.
+3,2025,21,1,68,55000,40000,18000,0,49,91
+# RI income below 16000, no property tax or rent left for relief = 0.0000.
+4,2025,40,1,68,10000,0,0,2000,49,51

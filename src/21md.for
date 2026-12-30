@@ -1264,6 +1264,15 @@ c here would pay it twice on a return exempt under 10-809.
       common/calc/state(25)
       common/mtrstep/fdiff,mtr
       double precision mdflate
+      common /psubr/ dummy(13),extnd(0:100)
+c statax passes a private copy. Keep the omitted amount out of
+c both pension worksheets, the two-earner split and Schedule A.
+      i49=int(extnd(49))
+      if(any(i49.eq.[11,17,20,50,51,72,82,91,211,212,214,215]))
+     &   d(i49)=0d0
+      if(i49.eq.11) d(85:86)=0d0
+      if(i49.eq.17) d(216)=0d0
+      if(i49.eq.82) d(180)=0d0
       flate=mdflate(d)
       if(flate.ne.1d0) then
          d(211:216)=d(211:216)/flate

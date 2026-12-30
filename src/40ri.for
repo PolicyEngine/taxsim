@@ -462,6 +462,7 @@ c Art. 30, secs. 3-4 exclude dependents from July 1998.
       if(d(9).gt.0d0.and.(law.lt.1998.or.d(105).eq.0d0)) then
 c RI-1040H uses real estate tax on the homestead.
         ptax = d51+d(160)*.2
+        if(int(extnd(49)).eq.51) ptax=d(160)*.2d0
         if(d(7)+d(8).gt.1) then
            if(law.le.1983) then
               frac=riband(tabm77,5)
@@ -551,6 +552,11 @@ c Smooth on cents but test the last limit in whole dollars.
        subroutine ritax(d,c,statax,law)
       implicit double precision (A-H,O-Z)
       dimension d(255),c(255)
+      common /psubr/ dummy(13),extnd(0:100)
+c Schedule M can subtract only pensions included in federal AGI.
+c This is statax's copy, separate from the payroll calculation.
+      i49=int(extnd(49))
+      if(i49.eq.20.or.i49.eq.72) d(i49)=0d0
       if(law.le.2021) then
          call ritax77(d,c,statax,law)
       else
@@ -741,6 +747,7 @@ c RI-1040H line 31.
       if(d(9).gt.0d0.and.d(105).eq.0d0) then
 c RI-1040H uses real estate tax on the homestead.
          ptax = d51+d(160)*.2
+         if(int(extnd(49)).eq.51) ptax=d(160)*.2d0
          bands(1,1:5)=tops(:,law)
          bands(1,6)=1d20
          bands(2,:)=[.03d0,.04d0,.05d0,.06d0,.06d0,0d0]

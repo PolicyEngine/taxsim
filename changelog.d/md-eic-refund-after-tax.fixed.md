@@ -1,1 +1,1 @@
-Maryland, 1998–2016: Reduce overstated earned income credit refunds for filers with state tax before credits by subtracting that tax, down to zero.
+Maryland 1998–2016: the refund of the state's earned income credit is only what is left of its percentage after Maryland tax, as TAXSIM has it from 2017. Before, the full percentage was paid out on top of the credit against tax, so most low-wage families with some Maryland tax got too much, up to several hundred dollars.

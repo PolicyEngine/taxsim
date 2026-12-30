@@ -35,8 +35,8 @@ c guessed xmp,child,xitd,pended
      4 2450d0,2550d0/
 
       data ptfca/
-     4  600.d0, 900.d0,.5d0,   900.d0,600.d0,.5d0,
-     6  600.d0, 900.d0,.5d0,   600.d0,600.d0,.5d0,
+     4  600.d0, 900.d0,.5d0,   600.d0,900.d0,.5d0,
+     6  600.d0, 900.d0,.5d0,   600.d0,900.d0,.5d0,
      8  750.d0,1200.d0,1.d0,  750.d0,1200.d0,1.d0,
      &  750.d0,1200.d0,1.d0, 1000.d0,1500.d0,1.d0,
      2 1000.d0,1500.d0,1.d0, 1000d0,1500d0,1d0,
@@ -446,14 +446,17 @@ c In 2017 the base still counts actual exemptions.
            if(mp.eq.2.and.d(8).eq.0.d0) base=base*1.31d0
            if(mp.eq.2.and.d(8).ge.1.d0) base=base*1.62d0
          elseif(in(law,2014,2016)) then
-           if(mst.ne.1.and.d(7)+d(8).le.2.d0) base=base*1.3/sep
-           if(mst.ne.1.and.d(7)+d(8).gt.2.d0) base=base*1.6/sep
+c PL 2013 ch. 551 sec. 3 uses half the hypothetical joint base.
+           mp=int(d(7)+d(8))+sep-1
+           if(mst.ne.1.and.mp.le.2) base=base*1.3/sep
+           if(mst.ne.1.and.mp.gt.2) base=base*1.6/sep
          endif
           if(law.ge.2024.and.d(9).ge.1d0) base=4000d0
          base=min(ptax,base)
-c Schedule PTFC/STFC line 3 adds back business and capital losses.
+c Even if trades net to a profit, one spouse's loss can leave
+c AGI negative before restoring the other spouse's SE deduction.
 c Keep the earlier worksheets' other adjustments on loss-free rows.
-         if(law.ge.2021.or.c(6).lt.0d0.or.
+         if(law.ge.2021.or.c(6).lt.0d0.or.c(8).lt.0d0.or.
      &      bizme(d).lt.0d0) then
             agix=max(0d0,tis)
          else
@@ -727,6 +730,7 @@ c excluded, as in law79. Other preferences have a separate tax.
       integer, parameter :: trades(*)=(/211,212,214,215/)
       integer, parameter :: gains(*)=(/68,70/)
       integer, parameter :: sched(*)=(/74,75,76,77,78/)
+      double precision separt(6),epart(7)
       logical capped,replaceE,isexe,agevars,depvars,ispuf,meschedr,in
       logical mepref,over,back
       logical, save :: elect0(2)=.false.
@@ -869,20 +873,35 @@ c The 2020 nonitemizer deduction comes after the benefit test.
          if(.not.ispuf) d(12)=max(0d0,d(12)-.001d0/flate)
       endif
       basetol=64d0*epsilon(1d0)*scale
-c The sales worksheet reads gross benefits and adds back losses.
-c Count restored inputs only if they enter those adjustments.
-      bloss=min(0d0,bizme(d))
-      tis=beforeSS-bloss+c(17)+d(91)-min(0d0,c(6))
-      if(law.eq.2020) tis=tis+d(82)-c(78)
-      scale=scale+abs(d(91))
-      if(law.eq.2020) scale=scale+abs(d(82))
-      if(bloss.lt.0d0) then
-         if(capped.or.iomit.eq.17) scale=scale+sescale
-         if(capped) scale=scale+gross
-         if(any(iomit.eq.trades)) scale=scale+abs(d(iomit))
-         if(capped.or.iomit.eq.213.or.replaceE)
-     &      scale=scale+abs(d(213))
+c 36 MRSA 5213-A and 5219-KK. Net trades separately from
+c Schedule E, which already includes allowed passive losses.
+      trade=metrade(d,iomit)
+      estate=c(8)
+      if(capped.and.law.ge.2014) then
+c Form 461 prorates the cut over loss activities. Compute the
+c retained fraction directly for losses much larger than the cap.
+         separt=(/d(17)-d(216),d(216),d(trades)/)
+         if(iomit.eq.17) separt(1:2)=0d0
+         where(trades.eq.iomit) separt(3:6)=0d0
+         epart=(/d(74:79),d(213)/)
+         if(iomit.ge.74.and.iomit.le.79) epart(iomit-73)=0d0
+         if(iomit.eq.213) epart(7)=0d0
+         if(replaceE) then
+            epart=0d0
+            epart(1)=estate
+         endif
+         seprof=sum(max(0d0,separt))
+         eprof=sum(max(0d0,epart))+max(0d0,c(151))
+         seloss=-bizme(d)
+         eloss=sum(max(0d0,-epart))
+         share=(seprof+eprof-allowed)/(seloss+eloss)
+         trade=seprof-share*seloss
+         estate=eprof-share*eloss+min(0d0,c(151))
+         scale=scale+seprof+eprof+abs(allowed)
       endif
+      bloss=min(0d0,trade)+min(0d0,estate)
+      tis=beforeSS-bloss+c(17)+d(91)-min(0d0,c(6))
+      scale=scale+abs(d(91))
       stol=64d0*epsilon(1d0)*scale
       if(law.le.2021) then
 c Former IRC 63(g), Maine section 5125. Law79 clears a
@@ -1532,13 +1551,13 @@ c and choose the next value so the printed tax rounds up.
       end
 
       double precision function bizme(d)
-c Business income in household income. Option 49 leaves one
-c input out of income, so its loss isn't added back.
+c Gross trade losses for Form 461, excluding any omitted input.
       implicit double precision(a-h,o-z)
       common /psubr/ dummy(13),extnd(0:100)
       dimension d(255)
+      integer, parameter :: trades(*)=(/211,212,214,215/)
       i49=int(extnd(49))
-      bizme=d(17)+sum(d(211:215))
-      if(i49.eq.17.or.(i49.ge.211.and.i49.le.215))
-     &   bizme=bizme-d(i49)
+      bizme=sum(min(0d0,d(trades)),mask=trades.ne.i49)
+      if(i49.ne.17) bizme=bizme+min(0d0,d(17)-d(216))
+     &                        +min(0d0,d(216))
       end

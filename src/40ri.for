@@ -803,6 +803,8 @@ c one total. Before, the S corporation income stays beside it.
          hd(213)=0d0
       endif
       gross=hhincome(hd)
+c Restore the net loss that hhincome floors at zero.
+      if(law.lt.2011) gross=gross+min(0d0,sum(hd(211:215)))
       hse=0d0
       if(d(101).ge.1990d0) then
 c Schedule SE line 13 deducts more than half in 2011 and 2012.

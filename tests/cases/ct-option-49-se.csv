@@ -1,0 +1,8 @@
+taxsimid,year,state,mstat,page,sage,pwages,swages,psemp,ssemp,scorp,opt1,opt1v
+# Schedule SE: 1009 * .9235 rounds to 932. Wages leave 168600 - 167669
+# = 931. Round 931 * .124 and 932 * .029 to 115 and 27. Half is 71.
+# 167669 + 1009 - 120606 - 71 = 48001, past the full exemption.
+# Default slide: (400 + 4500.54 * .045) * .85 = 512.1457.
+1,2024,7,2,35,36,167668.54,0,1009,0,-120606,49,85
+2,2024,7,2,35,36,0,167668.54,0,1009,-120606,49,86
+3,2024,7,2,35,36,0,167668.54,0,1009,-120606,49,216

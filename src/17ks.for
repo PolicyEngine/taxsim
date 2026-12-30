@@ -22,7 +22,7 @@ c guessed at eicr,xmp,agimax food aifit
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       common/xcom/x(55)
-      double precision dd(255)
+      double precision dd(255),ksded
       dimension agimax(1998:last), food(1998:last),aifit(2013:last) 
       dimension foodlo(1998:2012)
       dimension aifstd(2021:last)            
@@ -126,10 +126,12 @@ c AGI
       tested=wcent(fagi,d)
       if(int(extnd(88)).gt.0) tested=wdollar(fagi,d)
       agi=fagi
+      ssline=0d0
 c Remove exempt benefits from the same AGI that included them.
       if((law.eq.2007.and.tested.le.50000d0).or.
      &   (law.ge.2008.and.tested.le.75000d0).or.law.ge.2024) then
          agi=rawagi-c(79)
+         ssline=benefits
       endif
       if(i49.ne.22) agi=agi-d(22)
       if(law.le.1987) agi=agi-xjobs(d,law)
@@ -432,15 +434,24 @@ c continuous minimum for tax, including in marginal trials.
        call look(tab24(1,1,im1(d(7)),law),
      &      taxinc,2,n,statax,1d0,0d0,rt,d)                          
       endif                                                                     
-c The low-income exemption starts in 2016. The form rounds federal
-c AGI (line 1), Schedule S (line 2) and the deduction apart.
+c K-40 line 7. Round each Schedule S entry before adding it.
       if(law.ge.2016) then
          limit=2500*txp
          if(law.le.2017) limit=merge(12500,5000,mst.eq.2)
          taxed=wcent(taxinc,d)
          fedinc=cleanfagi(d,c)
-         if(int(extnd(88)).gt.0) taxed=wdollar(fedinc,d)
-     &      -wdollar(fedinc-agi,d)-wdollar(deduc,d)-exemp
+         if(int(extnd(88)).gt.0) then
+            taxed=wdollar(fedinc,d)-wdollar(ssline,d)
+            if(i49.ne.22) taxed=taxed-wdollar(d(22),d)
+            if(law.eq.2016) then
+               sched=c(8)
+               if(iyr.ge.1987) sched=sched+min(0d0,c(151))
+               taxed=taxed+wdollar(seded,d)-wdollar(sched,d)
+     &              -wdollar(business-sched,d)
+            endif
+            taxed=taxed-ksded(d,c,law,i49,stded,aifit(law),taxed)
+     &                 -exemp
+         endif
          if(taxed.le.limit) statax=0d0
       endif
       taxbc=statax
@@ -852,6 +863,31 @@ c changed from 12 points to 4 in 2006 (2006 ch. 205, sec. 13).
       if(refund.lt.5d0) refund=0d0
       end
 
+c K-40 line 4 for the whole-dollar limit only. Schedule A (or
+c Schedule S through 2017) totals the printed expense lines.
+      double precision function ksded(d,c,law,i49,stded,share,kagi)
+      implicit double precision(a-h,o-z)
+      double precision kagi,ksitems
+      dimension d(255),c(255)
+      ksded=wdollar(stded,d)
+      if(law.le.2020.and.c(26).le.0d0) return
+      ksitems=0d0
+      if(law.ge.2021) then
+         bills=wdollar(sum(d(47:49)),d)
+         flooramt=wdollar(.075d0*max(0d0,kagi),d)
+         ksitems=max(0d0,bills-flooramt)
+      else if(law.ge.2018) then
+         ksitems=wdollar(c(20),d)
+      endif
+      if(i49.ne.51) ksitems=ksitems+wdollar(d(51),d)
+      if(i49.ne.54) ksitems=ksitems+wdollar(d(54),d)
+      if(i49.ne.56) ksitems=ksitems+wdollar(d(56),d)
+      cash=min(c(21),c(23))
+      gifts=wdollar(cash,d)+wdollar(c(23)-cash,d)
+      if(law.ge.2021) gifts=gifts-wdollar(max(0d0,c(235)),d)
+      ksded=max(ksded,wdollar(share*ksitems,d)+gifts)
+      end
+
       subroutine kstax23(d,c,statax,law,fedex,foodex)
 c 2024 values from https://klrd.gov/2024/06/18/summary-of-special-session-sb-1/
       implicit double precision (A-H,O-Z)          
@@ -870,6 +906,7 @@ c 2024 values from https://klrd.gov/2024/06/18/summary-of-special-session-sb-1/
       double precision fedded,fedtax                                            
       integer sep                                                               
       logical in
+      double precision ksded
       data hyprc/23700d0,24500d0,25380d0/
       data aifstd/1.0d0,1.03d0,1.03/
 
@@ -938,12 +975,18 @@ c Calculation of Tax
       if(law.eq.2023) then                                                 
          call look(tab18,taxinc,3,n,statax,1.0d00,-d(2),rt,d)
 c K.S.A. 79-32,110(e) includes $2,500 ($5,000 joint).
-c K-40 rounds federal AGI (line 1), Schedule S (line 2) and the
-c deduction to whole dollars apart.
+c Keep the continuous tax base. Only line 7 tests whole dollars.
          taxed=dnint(100d0*taxinc)/100d0
          fedinc=cleanfagi(d,c)
-         if(int(extnd(88)).gt.0) taxed=wdollar(fedinc,d)
-     &      -wdollar(fedinc-agi,d)-wdollar(deduc,d)-exemp
+         if(int(extnd(88)).gt.0) then
+            taxed=wdollar(fedinc,d)
+            if(i49.ne.22) taxed=taxed-wdollar(d(22),d)
+            if(tested.le.75000d0) then
+               ssline=c(79)+(fedinc-(c(2)-agimill(int(d(101)))))
+               taxed=taxed-wdollar(ssline,d)
+            endif
+            taxed=taxed-ksded(d,c,law,i49,stded,1d0,taxed)-exemp
+         endif
          if(taxed.le.2500d0*txp) statax=0d0
       elseif(law.ge.2024) then 
          id7=max(1d0,d(7))

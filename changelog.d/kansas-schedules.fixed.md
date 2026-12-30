@@ -1,0 +1,1 @@
+Kansas option 88 now rounds individual schedule lines for the 2016–2023 zero-tax test. Rounding totals could charge exempt filers or exempt taxable filers. With option 79 pairing Kansas law through 2014 with federal years from 2018, Kansas could overtax itemizers by removing income tax that the federal state and local tax cap excluded.

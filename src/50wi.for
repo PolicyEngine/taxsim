@@ -190,6 +190,7 @@ c xyz from https://learn.valur.com/wisconsin-income-tax/
      & crednon,wfcrd,earncr,propmax,ptax,postart,is62,iselig,aif
      & ,excess,por,stdmax,numold,retinc,tablea,pos,hcrd
       dimension d(255),c(255),filed(255)
+      dimension hd(255),pay(255),hc(255)
 c Form 1 dependent standard deduction worksheet.
       double precision depmin(2023:last),depinc(2023:last)
       data depmin/1250,1300,1350/,depinc/400,450,450/
@@ -441,8 +442,39 @@ c exception with the available inputs. sep comes from d(3).
          earncr=.34d0*c(59)
       endif
 
-c Homestead Credit
-      hy=d(159)
+c Schedule H, Wis. Stat. 71.52(1e),(6). As in witax77, add
+c disqualified losses back but retain the Schedule SE deduction.
+      call hhprofits(d,hd,pse)
+      i49=int(extnd(49))
+      hse=.5d0*c(175)
+c Payroll precedes option 49. Recompute on signed earnings when
+c pay is omitted or the spouse's separate amount can change.
+      if(any(i49.eq.[11,17,85,86,211,212,214,215,216]).or.
+     &   hd(216).ne.0d0) then
+         pay=d
+         if(in(i49,1,255)) pay(i49)=0d0
+         pay(85:86)=hd(85:86)
+         pay(11)=0d0
+         pay(17)=0d0
+         pay(216)=0d0
+         pay(211)=pay(211)+pse
+         pay(214)=pay(214)+hd(216)
+         hc=c
+         call sstax(pay,hc,law)
+         hse=.5d0*hc(175)
+      endif
+c Option 86 supplies Schedule E in place of its components.
+      if(extnd(86).gt.0d0) then
+         hd(73:78)=0d0
+         hd(79)=max(0d0,c(8))
+         hd(213)=0d0
+      endif
+c Include maintenance and taxable adjustments as in 2022.
+      hd(70)=hd(70)+hd(18)
+      hy=hhincome(hd)-eicdiv()/stflate(d)+max(0d0,hd(21))
+     &   +hd(24)+sum(hd(72:78))-hd(26)-hd(27)-hd(30)-hd(62)-hse
+      if(extnd(88).gt.0d0) hy=wihdollar(hy,
+     &   64d0*epsilon(1d0)*(abs(hy)+abs(hse)))
       is62=(d(205).ge.62d0).or.(d(206).ge.62d0)
       iselig=wihage(d).and.(is62.or.c(37).gt.0d0)
       if(iselig) then

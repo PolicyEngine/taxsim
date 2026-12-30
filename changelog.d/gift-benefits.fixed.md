@@ -1,0 +1,1 @@
+In 2020, standard filers' cash gifts now reduce taxable Social Security by up to $255, which can lower tax or change Arizona's 2023 families rebate. Arizona also stops counting the same gift twice in its standard deduction when option 79 changes the state year.

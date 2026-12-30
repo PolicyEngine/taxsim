@@ -29,7 +29,8 @@ c
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)                      
       dimension data(255)                                                       
       dimension divparts(2),wageparts(2)
-      logical in,tableamt,qss
+      logical in,tableamt,qss,reprice
+      double precision initial(255)
       logical isexe,agevars,depvars,ispuf
       common/comexe/isexe,agevars,depvars,ispuf
       common/xcom/x(55)
@@ -112,12 +113,24 @@ c A joint earnings test must omit both parts of an excluded total.
             data(216) = 0d0
          endif
       endif
+      reprice=lawyr.eq.2020.and.data(4).eq.0d0.and.
+     &        data(58).gt.0d0.and.data(91).gt.0d0
+      if(reprice) initial=comnew
       if(lawyr.le.1976) then
           call law60(data,lawyr)
       elseif(lawyr.ge.1977.and.lawyr.le.1986) then 
           call law79(data,lawyr)
       elseif(in(lawyr,1987,2023)) then
           call law87(data,lawyr)
+c Automatic elections (including prior-year returns) only know
+c line 10b after comparing deductions. Repeat a standard return
+c with that gift in benefits. Leave the preliminary UI test
+c alone until tcalc requests the final election with -4.
+          if(reprice.and.comnew(235).gt.0d0) then
+             data(4)=-5d0
+             comnew=initial
+             call law87(data,lawyr)
+          endif
       else
           call law24(data,lawyr)
       endif
@@ -154,6 +167,7 @@ c c(238) is net short-term gain. c(179) uses EITC rules.
       comnew(236)=max(0d0,comnew(31)-data(56))
       comnew(237)=data(14)+portprop(data,lawyr)
       comnew(238)=max(0d0,min(data(68),comnew(5)))
+      if(reprice) data(4)=0d0
       if(i.gt.0) data(i) = datai
       if(i.eq.12) data(176:177) = divparts
       if(mstat.eq.2) then

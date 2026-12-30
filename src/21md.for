@@ -1158,8 +1158,9 @@ c Zero liability before credits. Keep refundable EIC below filing.
          earncr=eicno+eicref
       elseif(law.ge.1987) then
          eicno=.5d0*c(59)
+c Form 502, Worksheet 21A subtracts tax before any credits.
          if(law.ge.2009.or.(law.ge.1998.and.d(8).gt.0d0))
-     &      eicref=eicr(law)*c(59)
+     &      eicref=max(0d0,eicr(law)*c(59)-taxbc)
       endif
 
 c Maryland child tax credit worksheet (21c): under-six dependents,

@@ -1,1 +1,0 @@
-Delaware couples with equal taxable incomes and child care expenses from 2021 could pay too much when a fraction of a cent put the care credit in the wrong spouse’s column. TAXSIM now compares the incomes in cents.

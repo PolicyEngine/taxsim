@@ -8,3 +8,5 @@ taxsimid,year,state,mstat,page,pwages,pensions,gssi,dividends,proptax,opt1,opt1v
 # Zero income. 538-H gives min(200,1000) and 538-S gives 40.
 # Payroll still takes 36000 * .153 = 5508.0000.
 4,2024,37,1,68,36000,0,0,0,1000,49,11,88,1
+# No dividend add-back. Same 2312.3750 as row 3, without 3000 * .0475.
+5,2024,37,1,45,60000,0,0,3000,0,49,12,51,1

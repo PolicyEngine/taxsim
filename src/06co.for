@@ -145,12 +145,8 @@ c        if(law.ge.1978)agi=agi-c(76)
          if(law.ge.1982.and.law.le.1986)agi=agi+c(32)                       
 c interest and dividend income exclusions                                       
          if(law.ge.1980) then                                                    
-c The exclusion to add back is the federal year's. With option 49 at
-c 14, which leaves interest out of the federal return, stay with the
-c state year's.
-            iexyr=int(d(101))
-            if(int(extnd(49)).eq.14) iexyr=law
-            agi=agi+divexc(d,c,iexyr)
+c Add back only the federal year's actual exclusion.
+            agi=agi+divexc(d,c,int(d(101)))
             agi=agi-twn(d(14),0.0d0,200.d0*d(7))                            
             agi=agi-twn(d(12),0.0d0,200.d0*d(7))                            
          endif                                  
@@ -720,11 +716,14 @@ c income out of the subtraction and the sales tax refund tiers.
       d=raw
       i49=int(extnd(49))
       select case(i49)
-      case(11,17,20,68,70,72,79,91,211:215)
+      case(11,12,14,17,20,68,70,72,79,82,91,211:215)
          d(i49)=0d0
          if(i49.eq.11) d(85:86)=0d0
+         if(i49.eq.12) d(176:177)=0d0
          if(i49.eq.17) d(216)=0d0
          d(159)=hhincome(d)
+      case(50,51,56,58,66)
+         d(i49)=0d0
       end select
       if(law.le.2021) then
          call cotax77(d,c,statax,law)

@@ -539,8 +539,7 @@ c the schedule that prorates it (2002 p. 4, 2003-15 p. 5, step 3).
 c  Credit for property tax relief                                               
       pcred=0.                                                                  
 c OK total gross household income includes federal EIC                          
-c hy includes the dividend marker even when option 49 omits it.
-      mill=merge(0d0,.001d0,ispuf)/flate
+      mill=merge(0d0,.001d0,ispuf.or.int(extnd(49)).eq.12)/flate
       hhy=max(0d0,d(159)+c(59)-mill+hloss)
       tested=wcent(hhy,d)
       if(int(extnd(88)).gt.0) tested=wdollar(hhy,d)
@@ -712,11 +711,14 @@ c Preserve nominal household income in projected years.
       d(159)=state(1)
       i49=int(extnd(49))
       select case(i49)
-      case(11,17,20,68,70,72,79,91,211:215)
+      case(11,12,14,17,20,68,70,72,79,82,91,211:215)
          d(i49)=0d0
          if(i49.eq.11) d(85:86)=0d0
+         if(i49.eq.12) d(176:177)=0d0
          if(i49.eq.17) d(216)=0d0
          d(159)=hhincome(d)*stflate(d)
+      case(50,51,56,58,66)
+         d(i49)=0d0
       end select
 c Form 538-H counts only positive rental and business income.
 c hhincome floors the business total, so restore only losses
@@ -733,7 +735,7 @@ c prior year's EIC, which isn't an input: keep the rounded total.
       rounded=-1d0
       if(int(extnd(88)).gt.0.and.law.ge.2013) then
          flate=stflate(d)
-         mill=merge(0d0,.001d0,ispuf)/flate
+         mill=merge(0d0,.001d0,ispuf.or.i49.eq.12)/flate
          lines(1)=max(0d0,sum(d(85:86)))             ! Wages
          lines(2)=max(0d0,d(14)+d(12)-mill)          ! Int. and div.
          lines(3)=d(91)                              ! Soc. Security
@@ -1015,8 +1017,7 @@ c including the age test for filers without an EIC child.
 
 c  Credit for property tax relief
       pcred=0.
-c hy includes the dividend marker even when option 49 omits it.
-      mill=merge(0d0,.001d0,ispuf)/flate
+      mill=merge(0d0,.001d0,ispuf.or.int(extnd(49)).eq.12)/flate
       hhy=max(0d0,d(159)+c(59)-mill+hloss)
       tested=wcent(hhy,d)
       if(int(extnd(88)).gt.0) tested=wdollar(hhy,d)

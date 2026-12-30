@@ -261,7 +261,7 @@ c state income tax is an allowable deduction after 1980
       if(law.le.2018) then                                                      
         deduc=max(stded,xitded)                                                 
       else
-        charity=merge(gift20,c(23),law.eq.2020)
+        charity=gift20
         deduc=max(stded+.25d0*charity,xitded)
       endif
       taxinc=max(agi-deduc,0d0)
@@ -460,7 +460,7 @@ c The return itself stands for its own state year.
             ssmore=0d0
             gifts=c(23)
             items=xitded
-            off10b=0d0
+            off10b=fedchr
             if(iy.ne.law) call lookback(iy)
             agiiy=agi-bump+shift+2100d0*min(senior,dble(newer))
             dediy=max(stdiy+.25d0*max(0d0,gifts-off10b),items)
@@ -603,6 +603,12 @@ c The taxable part of social security moves with other income.
       if(taxedss.and.abs(shift-(fedchr+ui-c(78))).gt.1d-9)
      &   ssmore=sstaxed(iy,rest)-c(79)
       base=c(2)-bump+shift+ssmore
+c Undo the benefit reduction too when rebuilding from a
+c federal standard return of 2020. Use marker-free AGI.
+      if(taxedss.and.fedchr.gt.0d0) then
+         base=rest+sstaxed(iy,rest)
+         ssmore=base-cleanfagi(d,c)-shift
+      endif
 
 c 2020 excluded up to $10,200 of each spouse's unemployment if the
 c rest of AGI, less line 10b, was below $150,000.

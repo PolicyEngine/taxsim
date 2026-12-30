@@ -412,6 +412,7 @@ c 2015-2017 Exemption phaseout
      &      ratio = min(1.0d0,.02*max(0.0d0,agi-exmphl)/(2500.d0/sep))          
          amphs =  ratio * exemp                                                 
          exemp = exemp - amphs                                                  
+         amnt=amnt*(1d0-ratio)
       endif                    
 c  Taxable Income                                                               
       taxinc=max(0.0d0,agi-deduc-exemp)                                         
@@ -472,7 +473,7 @@ c Prorate by receipts. Without sui, splitagi halves the total.
             endif
             v(82)=c(78)
          endif
-         if(law.eq.2004.or.law.eq.2007) then
+         if(in(law,1982,2017).and.exemp.gt.0d0) then
 c Line g: each spouse's own exemptions, with the one for age 65.
 c The form doesn't say whose the dependents' are. They stay with
 c the deduction, which line f lets the couple share as they like.

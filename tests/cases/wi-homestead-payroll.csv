@@ -70,7 +70,7 @@ taxsimid,year,state,mstat,page,sage,pwages,psemp,ssemp,rentpaid,mtr,opt1,opt1v,i
 33,2022,50,2,40,40,24081,600,0,7300,0,0,0,2,0,0,0
 # 34. One Schedule SE. Income $24,638.61135. Credit $10.
 34,2022,50,2,40,40,24081,600,0,7300,0,88,1,2,0,0,0
-# 35. Suppressed loss before the 2018 addback. Credit $0.
+# 35. The spouse's share of the loss stays in, as without the option. Credit $70.16.
 35,2017,50,2,40,40,24681,0,-1000,7300,0,49,216,2,0,0,0
-# 36. Suppressed loss before the 2018 addback. Credit $0.
+# 36. The spouse's share of the loss stays in, as without the option. Credit $76.
 36,2017,50,2,40,40,24681,0,-1000,7300,0,49,216,2,88,1,0

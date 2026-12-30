@@ -22,6 +22,7 @@ c calculation resets /newshr/ and /calc/ before using them again.
       implicit double precision(a-h,o-z)
       dimension d(255),q(255),saved(0:100)
       common/xcom/x(55)
+      double precision ages(10)
       common/newshr/f(255)
       common/calc/s(25)
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
@@ -84,7 +85,12 @@ c Subtracting a year from both sides preserves that test.
          extnd(21)=0d0
          extnd(79)=0d0
          if(int(extnd(49)).eq.4.and.i51.ne.3) extnd(49)=0d0
-         call nlaw(q,2023)
+c Settle Schedule A with 2023 state tax. Leave the federal
+c deduction test in charge unless option 51 forces a choice.
+         ages=x(43:52)
+         if(agevars) x(43:52)=q(243:252)
+         call tcalc2(q,2023,0d0)
+         x(43:52)=ages
          call nyctc18(q,f,2023,ctc,nchild)
          call nychildpay(q,f,2023,ctc,paid)
          extnd=saved

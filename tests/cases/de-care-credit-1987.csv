@@ -1,0 +1,11 @@
+taxsimid,year,state,mstat,page,pwages,depx,age1,childcare
+# Federal credit = 2000 x 22.5% = 450.0000 in the smooth calculation.
+# Before 65 Del. Laws ch. 202, subtract zero from 1388.9000 and 1234.4000.
+1,1985,8,1,40,25000,1,6,2000
+2,1986,8,1,40,25000,1,6,2000
+# 1987-88 subtract 450 x 25% = 112.5000 from 1122.5000 and 1025.2000.
+# State tax = 1010.0000 and 912.7000.
+3,1987,8,1,40,25000,1,6,2000
+4,1988,8,1,40,25000,1,6,2000
+# 66 Del. Laws ch. 411: 1025.2000 - 450 x 50% = 800.2000.
+5,1989,8,1,40,25000,1,6,2000

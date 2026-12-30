@@ -77,10 +77,12 @@ c 1999, 30 Del. C. 1102(a)(8)-(9)
       data tab99/ 2000.0d0, 0.0d0,  5000.0d0, 2.60d0,
      & 10000.0d0, 4.30d0, 20000.0d0, 5.20d0, 25000.0d0, 5.60d0,
      & 60000.0d0, 5.95d0, 1.e20, 6.40d0/
-      data xmp/
-     &  8*600.0d0,800.0d0,2*1000.0d0,8*1250.0d0,27*0.0d0,las*0.d0,                
-     &  11*1.0d0,35*0.0d0,las*0.d0,                                     
-     &  10*0.0d0,2*.250d0,37*.50d0,las*.5d0/                            
+c Preserve the original columns, including the 2024 exemption.
+      data xmp(:,1)/8*600.d0,800.d0,2*1000.d0,8*1250.d0,
+     &              28*0.d0,1.d0/
+      data xmp(:,2)/10*1.d0,38*0.d0/
+c 65 Del. Laws ch. 202 (1987), 66 Del. Laws ch. 411 (1989).
+      data xmp(:,3)/10*0.d0,2*.25d0,36*.50d0/
       data ded/10*.20d0/                                                        
       taxinh=0.
       taxinw=0.

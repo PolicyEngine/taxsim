@@ -1,0 +1,1 @@
+Delaware filers with child and dependent care expenses could pay too little state tax. TAXSIM allowed 25% of the federal credit in 1985 and 1986 before the credit began, and 50% instead of 25% in 1987 and 1988.

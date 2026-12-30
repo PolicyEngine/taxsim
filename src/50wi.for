@@ -67,6 +67,19 @@ c The 1997-99 age credit uses a total made before option 49.
       return
       end
 
+      subroutine wicouple(d,primary,spouse)
+c Schedule 2 counts each net loss in full. Payroll earnings
+c already include profits, on a different basis from 2023.
+c The caller leaves out what option 49 names.
+      implicit none
+      double precision d(255),primary,spouse,pse,sse
+c d(17) includes both spouses.
+      pse=d(17)-d(216)+d(211)+d(212)
+      sse=d(216)+d(214)+d(215)
+      if(pse.lt.0d0) primary=max(0d0,d(85)+pse)
+      if(sse.lt.0d0) spouse=max(0d0,d(86)+sse)
+      end
+
       logical function wihage(d)
 c Homestead claims, Wis. Stat. 71.09(7)(r)-(s), then 71.53(2)(c)-(d).
 c Either spouse may claim. Zero means unknown. Use the original
@@ -381,20 +394,21 @@ C Tax Calculation
       taxbc=tax
 
 c Married Couple Tax Credit
-      earnw=c(205)
-      earnh=c(206)
-      if(int(d(7)).eq.2) then 
+      if(int(d(7)).eq.2) then
+         earnw=c(205)
+         earnh=c(206)
 c Payroll precedes option 49. Rebuild only Schedule 2 earnings.
          i49=int(extnd(49))
+         pay=d
          if(any(i49.eq.[11,17,211,212,214,215])) then
-            pay=d
             if(i49.eq.11) pay(85:86)=0d0
             if(i49.eq.17) pay(216)=0d0
-            earnh=max(0d0,pay(85))+.9235d0*max(0d0,
+            earnw=max(0d0,pay(85))+.9235d0*max(0d0,
      &         pay(17)-pay(216)+pay(211)+pay(212))
-            earnw=max(0d0,pay(86))+.9235d0*max(0d0,
+            earnh=max(0d0,pay(86))+.9235d0*max(0d0,
      &         pay(216)+pay(214)+pay(215))
          endif
+         call wicouple(pay,earnw,earnh)
          twocrd=twn(.03*min(earnh,earnw),0d0,480d0)
       else
          twocrd=0d0

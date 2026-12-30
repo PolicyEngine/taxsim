@@ -1038,13 +1038,11 @@ c 7.  Married couple Credit when both spouses are employed since 1986
 c still non-refundable                                                          
       twocrd=0.                                                                 
       if(mst.eq.2) then                                                         
-         earh = max(0.0d0,c(211))                                                      
-c     &   d(85)+d(211)+d(212)+.5*d(17)+.5*d(21))                  
-         earw = max(0.0d0,c(212))
-c     &   d(86)+d(214)+d(215)+.5*d(17)+.5*d(21))                  
+         earh = c(211)
+         earw = c(212)
 c The payroll totals still include earnings omitted on Schedule 2.
+         pay = d
          if(any(i49.eq.[11,17,211,212,214,215])) then
-            pay=hd
             if(i49.eq.11) pay(85:86)=0d0
             if(i49.eq.17) pay(216)=0d0
             earh=max(0d0,pay(85))+max(0d0,
@@ -1052,6 +1050,7 @@ c The payroll totals still include earnings omitted on Schedule 2.
             earw=max(0d0,pay(86))+max(0d0,
      &         pay(216)+pay(214)+pay(215))
          endif
+         call wicouple(pay,earh,earw)
          earmin = min(earh,earw)
          if(law.ge.1986.and.law.le.1988) then                                   
            twocrd = .025*min(18000.0d0,earmin)                                  

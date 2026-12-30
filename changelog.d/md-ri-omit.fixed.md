@@ -1,0 +1,1 @@
+For 1977–2025, option 49 now leaves omitted amounts out of Maryland and Rhode Island state calculations. Counting them could understate tax for pensioners, itemizers and property credit claimants or overstate it for filers with investment income or unemployment pay.

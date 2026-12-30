@@ -241,13 +241,12 @@ c One $15,000 cap for each eligible spouse.
             if(nqual.gt.0) agi=agi-min(d(20)+d(72),nqual*retlim(law))
          endif
       endif
-c 2009 unemployment compensation is taxed in full                               
-      if(law.eq.2009) agi = agi - c(78) + d(82)                         
-c 2020 CARES Act              
-      if(law.eq.2020) then                                                      
-         agi = agi + d(82) - c(78)                                      
-c        if(int(c(26)).eq.1) agi = agi + min(300.d0,d(58))              
-      endif             
+c Neither year's federal unemployment exclusion applies here.
+c Option 49 at 82 leaves no compensation to add back.
+      if(int(extnd(49)).ne.82) then
+         if(law.eq.2009) agi=agi-c(78)+d(82)
+         if(law.eq.2020) agi=agi+d(82)-c(78)
+      endif
       earncr = 0.                                                               
 c Through 2009 the net long-term gain has lower rates. The state's
 c Schedule D takes the smaller of federal Schedule D lines 15 and 16,
@@ -257,8 +256,12 @@ c qualified dividends, so the statute can be read either way for
 c 2007-09. This follows the state's forms, the same in each year. Under
 c option 79 only the part of the gain in federal AGI counts: c(6)
 c less a net short-term gain.
-      ltg=max(0d0,min(d(18)+d(70)+min(0d0,d(68)),
-     &     c(6)-max(0d0,d(68))))
+      short=d(68)
+      along=d(70)
+      if(int(extnd(49)).eq.68) short=0d0
+      if(int(extnd(49)).eq.70) along=0d0
+      ltg=max(0d0,min(d(18)+along+min(0d0,short),
+     &     c(6)-max(0d0,short)))
       if(law.ge.2010) ltg=0d0
       if(law.le.2000) then                                                      
 c The bracket rate is the rate on the last dollar of federal tax
@@ -798,6 +801,15 @@ c received and the federal deduction for self-employment tax.
       common/cficachg/foasdi,femtx
       i49=int(extnd(49))
       call hhprofits(d,hd,pse)
+c RI-1040H counts the couple's income even when option 49
+c hides the owner. Keep both wage shares for Schedule SE.
+      if(i49.eq.85.or.i49.eq.86) then
+         hd(85:86)=d(85:86)
+         hd(11)=d(11)
+      elseif(i49.eq.216) then
+         hd(216)=d(216)
+         hd(17)=max(0d0,pse)+max(0d0,hd(216))
+      endif
       pay=d
       if(i49.ge.1.and.i49.le.255) pay(i49)=0d0
       pay(85:86)=hd(85:86)

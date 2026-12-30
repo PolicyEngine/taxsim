@@ -805,11 +805,8 @@ c A downward pension rate step can take either share below zero.
       if(law.ge.1987) agi=max(0d0,agi)
 c Taxable Social Security                                                       
       if(law.ge.1985)agi = agi-c(79)
-c The exclusion to add back is the federal year's. With option 49 at
-c 14, which leaves interest out of the federal return, stay with the
-c state year's.
+c Add back only the federal year's exclusion, even with option 79.
       iexyr=int(d(101))
-      if(int(extnd(49)).eq.14) iexyr=law
 c Article 81 sec. 280B counts people, not personal exemptions.
       people=txp
       if(law.le.1986.and.d(105).gt.0d0) people=1d0
@@ -829,6 +826,9 @@ c The federal return's year counts here, not iexyr.
             if(int(extnd(49)).ne.18)
      &         prefs=prefs+.6d0*max(0d0,d(18))
          endif
+c Retain the CSV marker for the itemization tie below.
+         if(int(extnd(49)).eq.12.and..not.ispuf)
+     &      d(12)=.001d0/stflate(d)
          agi=agi+.5d0*max(prefs-10000d0*people,0d0)+divexc(d,c,iexyr)
       endif
 c A claimed filer has no exemption, d(7), but is one person too.
@@ -1268,7 +1268,10 @@ c here would pay it twice on a return exempt under 10-809.
 c statax passes a private copy. Keep the omitted amount out of
 c both pension worksheets, the two-earner split and Schedule A.
       i49=int(extnd(49))
-      if(any(i49.eq.[11,17,20,50,51,72,82,91,211,212,214,215]))
+c Use the same amounts for gross income, the pre-1987 addition
+c and the 2025 net capital gain surtax.
+      if(any(i49.eq.[11,12,14,17,20,50,51,68,70,72,79,82,91,
+     &               211,212,213,214,215]))
      &   d(i49)=0d0
       if(i49.eq.11) d(85:86)=0d0
       if(i49.eq.17) d(216)=0d0

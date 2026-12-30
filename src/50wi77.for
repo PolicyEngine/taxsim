@@ -1229,6 +1229,8 @@ c belongs to the primary beyond the original CSV amounts.
         pscale = 0.d0
         hd(216) = 0.d0
       endif
+c A share stays in the household's income, like wages below.
+      if(i49.eq.216) hd(216) = d(216)
       hd(17) = pse + hd(216)
       sescale = pscale + abs(hd(216))
 c Apply Schedule D before removing S corporation amounts from

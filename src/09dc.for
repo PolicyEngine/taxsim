@@ -246,13 +246,14 @@ c (TaxSim does not use this exclusion if a pension is
 c  specifically from government)                                                
 c     if(law.ge.1986) agi = agi - min(3000.*d(9),d(72)+d(20))          
       endif                                                                     
-c For 2021+ unemployment provided by the federal government/DC/any other state, 
-c are excluded in the computation of District gross income.                     
+c D-40 Schedule I, Calculation A, line 6 (2014 onward).
+c Only from 2021 does D.C. also exclude unemployment pay.
+      if(law.ge.2021) agi=agi-c(78)
       sedis=0d0
-      if(law.ge.2021) then
+      if(law.ge.2014) then
          call dcloss(d,c,v,addh,addw)
          sedis=addh+addw
-         agi=agi-c(78)+sedis
+         agi=agi+sedis
       endif
 c  Standard Deduction                                                           
       if(law.le.1981) then                                                      
@@ -441,7 +442,7 @@ c  Taxable Income
         call look(tab22,taxinc,7,n,statax,1.0d0,0.0d0,rt,d)
       endif      
       if(mst.eq.2.and.agi.gt.0) then
-         if(law.lt.2021) v=d
+         if(law.lt.2014) v=d
          cc=c
          ownh=0d0
          ownw=0d0
@@ -490,13 +491,12 @@ c Schedule S, Calculation J. Neither column includes benefits.
             v(82)=0d0
             v(180)=0d0
             if(d(101).lt.1990d0) cc(209:210)=0d0
-            call splitagi(agi-sedis,0d0,0d0,v,cc,agih,agiw)
-            if(law.ge.2021) then
-               agih=agih+addh
-               agiw=agiw+addw
-            endif
-         else
-            call splitagi(agi,0d0,0d0,v,cc,agih,agiw)
+         endif
+c Calculation J assigns the addition to the spouse with the loss.
+         call splitagi(agi-sedis,0d0,0d0,v,cc,agih,agiw)
+         if(law.ge.2014) then
+            agih=agih+addh
+            agiw=agiw+addw
          endif
 c         agih=agih-xa(35)
 c         agiw=agiw-xa(36)

@@ -1,0 +1,12 @@
+taxsimid,year,state,mstat,page,sage,depx,age1,age2,age3,age4,age5,age6,age7,age8,pwages,swages,childcare,mortgage,idtl,mtr
+# Maine 1986, no federal tax. The federal return leaves nothing of the care credit, but Maine counts the interest, which is over 3670.
+# 1-2: 11220 - 7 x 1000 - 4500 is below zero, with care costs and without. 3: 13390 - 9000 - 5000. 4: 8950 - 6000 - 4400.
+1,1986,20,2,35,35,5,5,6,7,8,9,0,0,0,6000,5800,2400,4500,2,85
+2,1986,20,2,35,35,5,5,6,7,8,9,0,0,0,6000,5800,0,4500,2,85
+3,1986,20,5,35,0,8,5,6,7,8,9,10,11,12,13390,0,2400,5000,2,85
+4,1986,20,5,35,0,4,4,6,8,10,0,0,0,0,8950,0,2400,4400,2,85
+# 1985, one parent: interest just below 2390, where the state tax paid decides whether the federal return can itemize.
+# 6: 2387.37 and 2.63 are 2390.00, not over it. A cent more is 2390.01, so the federal rate is -11 on that cent.
+5,1985,20,1,35,0,1,4,0,0,0,0,0,0,0,5100.86,0,100,2387.36,2,56
+6,1985,20,1,35,0,1,4,0,0,0,0,0,0,0,5100.86,0,100,2387.37,2,56
+7,1985,20,1,35,0,1,4,0,0,0,0,0,0,0,5100.86,0,100,2387.38,2,56

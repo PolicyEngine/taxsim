@@ -1,4 +1,5 @@
 taxsimid,year,state,mstat,page,sage,pwages,gssi,idtl,opt1,opt1v
+# Options 88 and 30 use the $50 table below $100,000 taxable.
 # Issue #676, doc/ri-social-security.md. Federal AGI = wages + $17,000.
 # The four examples use option 88. Each pair below uses default then 30.
 1,2017,40,1,68,0,64000,20000,2,88,1

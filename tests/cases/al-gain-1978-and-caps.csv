@@ -1,0 +1,11 @@
+taxsimid,year,state,mstat,page,sage,pwages,psemp,stcg,ltcg,proptax,idtl,opt1,opt1v
+# Alabama 1978, single. TAXSIM uses the federal rule for sales from November on: 60% of a long-term gain is left out.
+# 1: 18540 - 1000 - 1500 - 3422.46 of federal tax = 12617.54, and 165 + 5% x 7617.54 = 545.88. For a sale before November the federal
+# tax is 3439.20 and Alabama's 545.04. 2: 611.08, or 608.94 for an earlier sale. The input doesn't have the date.
+1,1978,1,1,40,0,10000,8000,0,540,0,2,0,0
+2,1978,1,1,40,0,0,19000,0,1260,0,2,0,0
+# Joint returns through 1981: at most 1000. 3: the higher state tax is deducted on the federal return, so 50.93 more than with 2000.
+# 40000 - 1000 - 3000 - 7646.12 = 28353.88, and 165 + 5% x 23353.88 = 1332.69.
+3,1981,1,2,40,40,40000,0,0,0,6000,2,0,0
+# 4: federal 1990 under Alabama's law of 1981: 30000 - 1000 - 3000 - 3067.50 = 22932.50, and 165 + 5% x 17932.50 = 1061.63.
+4,1990,1,2,40,40,30000,0,0,0,0,2,79,-9

@@ -61,8 +61,9 @@ taxsimid,year,state,mstat,page,sage,depx,age1,pwages,swages,psemp,ssemp,intrec,p
 # Only $1,000 of Social Security wage base left in each holiday year.
 53,2011,0,2,40,40,1,5,80000,105800,0,2000,0,0,0,3000,2,85,49,86,0,0
 54,2012,0,2,40,40,1,5,109100,80000,2000,0,0,0,0,3000,2,85,49,85,0,0
-# Option 49 drops combined SE or the spouse's SE after payroll. $1,000 wages less $141.2955.
+# 55: option 49 leaves out all self-employment. The limit is $1,000 of wages, the credit $200.
 55,2017,0,2,40,40,1,5,1000,80000,2000,0,0,0,0,3000,2,85,49,17,0,0
+# 56: it leaves out the spouse's part only, after payroll. $1,000 wages less $141.2955.
 56,2024,0,2,40,40,1,5,80000,1000,0,2000,0,0,0,3000,2,85,49,216,0,0
 # Mask combined wages on a nonjoint return. Only the profit less the SE deduction remains.
 57,2025,0,1,40,0,1,5,1000,0,2000,0,80000,0,0,3000,2,85,49,11,0,0

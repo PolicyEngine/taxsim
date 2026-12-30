@@ -1176,7 +1176,16 @@ c IT-216 line 13 uses NY AGI, in whole dollars on the form.
       endif
 c IT-216 lines 6-8 allow more than the federal two-person cap.
       expense=min(chcrlim,c(254))
-      chcr = c(73)*expense*percen
+c IT-216 line 10 uses the ordinary section 21 rate even when
+c option 79 pairs this state law with federal 2021.
+      carerate=c(73)
+      if(int(d(101)).eq.2021) then
+         fcagi=c(2)
+         if(int(extnd(88)).eq.1) fcagi=wcent(fcagi,d)
+         phaseout=.01d0*ceil((fcagi-15000d0)/2000d0)
+         carerate=max(.20d0,min(.35d0,.35d0-phaseout))
+      endif
+      chcr=carerate*expense*percen
       if(mst.eq.6) chcr=0
 c IT-216 follows eligibility for the federal credit.
       if(d(105).gt.0d0.and.int(d(101)).ge.2005.and.

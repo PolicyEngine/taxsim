@@ -192,8 +192,8 @@ c Option 57 is already in c(53). Option 73 moves it to refunds.
          fedcare=c(53)
          if(extnd(73).gt.0d0) then
             fedcare=c(197)*max(0d0,1d0-extnd(57))
-         elseif(in(int(d(101)),1977,1986)) then
-c Under option 79, law79 saves the tax-limited amount here.
+         elseif(int(d(101)).le.1986) then
+c Under option 79, law60 and law79 save the tax-limited amount.
             fedcare=c(176)
          endif
          chcrno=.25d0*fedcare

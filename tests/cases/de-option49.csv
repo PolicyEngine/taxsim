@@ -1,0 +1,25 @@
+taxsimid,year,state,mstat,page,sage,pwages,swages,mortgage,proptax,pensions,dividends,intrec,depx,age1,age2,childcare,opt1,opt1v,opt2,opt2v,idtl
+# Omit the mortgage. The older spouse uses up the tax in credits.
+# $102,608 x .066 - $1,016.50 rounds to $5,756, less $110.
+1,2025,8,2,65,40,12685,105858,8529,0,0,0,0,0,0,0,0,49,56,88,1,2
+# $10,250 and $76,750 give $273 + $4,049 less $550 and
+# 50% of the $800 federal care credit, limited by column tax.
+2,2024,8,2,65,40,16000,80000,9000,0,0,0,0,2,4,8,4000,49,56,0,0,2
+# $56,750 x .0555 - $386.50 - $110 = $2,653.125.
+3,2024,8,1,45,0,60000,0,20000,0,0,0,0,0,0,0,0,49,56,0,0,2
+4,2024,8,1,45,0,60000,0,0,8000,0,0,0,0,0,0,0,49,51,0,0,2
+# No pension exclusion. $54,250 x .0555 - $386.50 - $220 = $2,404.375.
+5,2024,8,1,65,0,60000,0,0,0,20000,0,0,0,0,0,0,49,20,0,0,2
+# No investment income to exclude. In 1988 deduct $1,800 and
+# $1,250 each. $56,950 and $11,950 give $3,691.15 + $463.
+6,1988,8,2,68,66,60000,15000,0,0,0,8000,0,0,0,0,0,49,12,0,0,2
+# In 1995 exempt $2,500 each. Subtract another $1,250 per
+# spouse at 7.7% and 6%: $4,154.15 - $171.25 = $3,982.90.
+7,1995,8,2,68,66,60000,15000,0,0,0,0,10000,0,0,0,0,49,14,0,0,2
+# $54,250 x .0555 - $386.50 plus $9,250 x .039 - $129,
+# less four $110 credits gives $2,416.125 before cent rounding.
+8,2001,8,2,68,66,60000,15000,0,0,0,8000,0,0,0,0,0,49,12,0,0,2
+# Omit both wage shares. Each spouse has $50,000 - $2,000 - $3,250.
+# Twice ($44,750 x .0555 - $386.50 - $110) = $3,974.25.
+# Payroll still counts $75,000 x .153 = $11,475.
+9,2024,8,2,40,40,60000,15000,0,0,100000,0,0,0,0,0,0,49,11,0,0,2

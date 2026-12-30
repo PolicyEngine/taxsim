@@ -1,14 +1,28 @@
-      subroutine detax(d,c,statax,law)
+      subroutine detax(inputs,c,statax,law)
       implicit double precision(a-h,o-z)
+      double precision inputs(255)
       dimension d(255),c(255)
       logical form
       common/mrhc/mrh
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
+c nlaw restores the input for payroll and marginal calculations.
+c Omit it again only in Delaware, including the ownership detail
+c of an omitted total. Keep federal amounts in c as calculated.
+      d=inputs
+      i49=int(extnd(49))
+      select case(i49)
+      case(11,12,14,17,20,22,49,51:56,58,59,61,66,68,70,72,
+     &     82,85,86,91,180,211:216)
+         d(i49)=0d0
+         if(i49.eq.11) d(85:86)=0d0
+         if(i49.eq.12) d(176:177)=0d0
+         if(i49.eq.17) d(216)=0d0
+         if(i49.eq.82) d(180)=0d0
+      end select
 c Option 79 shifts state law only. The federal year determines
 c the dividend in AGI and the limits on Schedule A deductions.
       iy=int(d(101))
-      i49=int(extnd(49))
       form=law.ge.2000.and.int(extnd(88)).eq.1.and.
      &     iy+int(extnd(79)).eq.law
       off=0d0
@@ -50,7 +64,7 @@ c Schedule A medical floor (law87). Option 49 restores the input.
       adjust=adjust+max(0d0,expenses-floorpct*base)
      &   -max(0d0,expenses-floorpct*fedold)
 c Through 2018 the federal total also supplies casualty losses.
-      if(law.le.2018.and.i49.ne.61) then
+      if(law.le.2018) then
          amount=d(61)-100d0
          if(iy.eq.2009) then
             adjust=adjust+max(0d0,d(61)-max(500d0,.1d0*base))
@@ -106,7 +120,7 @@ c Pension exclusion
 c PIT-RES line 6 counts net gains. A loss stays in federal AGI
 c and cannot reduce the exclusion for other retirement income.
       x5=d(12)+d(14)+max(0d0,c(6))
-      if(form.and..not.ispuf) x5=x5-.001d0
+      if(form) x5=x5-eicdiv()
       x5=x5/max(1d0,d(7))
       x7=12500
       if(d(205).lt.60) then 
@@ -127,8 +141,7 @@ c Social Security Benefits
       call penalloc(d,c(79),55,ssbent,ssbens)
 c PIT-RES line 7. Remove the Delaware refund before splitting
 c joint income for the two separate columns.
-      agi=c(2)
-      if(int(extnd(49)).ne.22) agi=agi-d(22)
+      agi=c(2)-d(22)
       call uiowned(d,c,vui)
       call splitagi(agi,0d0,0d0,vui,c,agip,agin)
       agit=agip-x8t-ssbent

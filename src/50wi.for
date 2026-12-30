@@ -54,6 +54,26 @@ c child care needs a look at for 2024
       return
       end
 
+      subroutine wicouple(d,i49,primary,spouse)
+c Schedule 2 counts each net loss in full. Payroll earnings
+c already include profits, on a different basis from 2023.
+      implicit none
+      integer i49
+      double precision d(255),primary,spouse,pse,sse,biz(211:215)
+c d(17) includes both spouses. Option 49 can omit the total
+c or an individual business after payroll tax was calculated.
+      pse=d(17)-d(216)
+      sse=d(216)
+      if(i49.eq.17) pse=0d0
+      if(i49.eq.17.or.i49.eq.216) sse=0d0
+      biz=d(211:215)
+      if(i49.ge.211.and.i49.le.215) biz(i49)=0d0
+      pse=pse+biz(211)+biz(212)
+      sse=sse+biz(214)+biz(215)
+      if(pse.lt.0d0) primary=max(0d0,d(85)+pse)
+      if(sse.lt.0d0) spouse=max(0d0,d(86)+sse)
+      end
+
       logical function wihage(d)
 c Homestead claims, Wis. Stat. 71.09(7)(r)-(s), then 71.53(2)(c)-(d).
 c Either spouse may claim. Zero means unknown. Use the original
@@ -190,6 +210,7 @@ c xyz from https://learn.valur.com/wisconsin-income-tax/
      & crednon,wfcrd,earncr,propmax,ptax,postart,is62,iselig,aif
      & ,excess,por,stdmax,numold,retinc,tablea,pos,hcrd
       dimension d(255),c(255),filed(255)
+      dimension hd(255),pay(255),hc(255)
 c Form 1 dependent standard deduction worksheet.
       double precision depmin(2023:last),depinc(2023:last)
       data depmin/1250,1300,1350/,depinc/400,450,450/
@@ -367,9 +388,10 @@ C Tax Calculation
       taxbc=tax
 
 c Married Couple Tax Credit
-      earnw=c(205)
-      earnh=c(206)
-      if(int(d(7)).eq.2) then 
+      if(int(d(7)).eq.2) then
+         earnw=c(205)
+         earnh=c(206)
+         call wicouple(d,int(extnd(49)),earnw,earnh)
          twocrd=twn(.03*min(earnh,earnw),0d0,480d0)
       else
          twocrd=0d0
@@ -441,8 +463,39 @@ c exception with the available inputs. sep comes from d(3).
          earncr=.34d0*c(59)
       endif
 
-c Homestead Credit
-      hy=d(159)
+c Schedule H, Wis. Stat. 71.52(1e),(6). As in witax77, add
+c disqualified losses back but retain the Schedule SE deduction.
+      call hhprofits(d,hd,pse)
+      i49=int(extnd(49))
+      hse=.5d0*c(175)
+c Payroll precedes option 49. Recompute on signed earnings when
+c pay is omitted or the spouse's separate amount can change.
+      if(any(i49.eq.[11,17,85,86,211,212,214,215,216]).or.
+     &   hd(216).ne.0d0) then
+         pay=d
+         if(in(i49,1,255)) pay(i49)=0d0
+         pay(85:86)=hd(85:86)
+         pay(11)=0d0
+         pay(17)=0d0
+         pay(216)=0d0
+         pay(211)=pay(211)+pse
+         pay(214)=pay(214)+hd(216)
+         hc=c
+         call sstax(pay,hc,law)
+         hse=.5d0*hc(175)
+      endif
+c Option 86 supplies Schedule E in place of its components.
+      if(extnd(86).gt.0d0) then
+         hd(73:78)=0d0
+         hd(79)=max(0d0,c(8))
+         hd(213)=0d0
+      endif
+c Include maintenance and taxable adjustments as in 2022.
+      hd(70)=hd(70)+hd(18)
+      hy=hhincome(hd)-eicdiv()/stflate(d)+max(0d0,hd(21))
+     &   +hd(24)+sum(hd(72:78))-hd(26)-hd(27)-hd(30)-hd(62)-hse
+      if(extnd(88).gt.0d0) hy=wihdollar(hy,
+     &   64d0*epsilon(1d0)*(abs(hy)+abs(hse)))
       is62=(d(205).ge.62d0).or.(d(206).ge.62d0)
       iselig=wihage(d).and.(is62.or.c(37).gt.0d0)
       if(iselig) then

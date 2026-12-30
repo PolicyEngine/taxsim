@@ -34,6 +34,7 @@ c calculation resets /newshr/ and /calc/ before using them again.
       logical wide,separate,eicok
       logical unsure,bytrial,asmain,before
       common/gaown/paidk(2),unsure,bytrial,asmain,before
+      common/gayear/owncap
       logical isexe,agevars,depvars,ispuf
       common/comexe/isexe,agevars,depvars,ispuf
 
@@ -41,7 +42,51 @@ c calculation resets /newshr/ and /calc/ before using them again.
       replay=.false.
       bytrial=.false.
       asmain=.false.
+      owncap=0d0
       id=int(abs(d(6)))
+      if(id.eq.33.and.law.eq.2024) then
+c Tax Law 606(c-1)(5). Fix the 2023 IT-213 payment before
+c either 2024 deduction trial. Use this return's income.
+         if(int(extnd(27)).ne.0.or.d(105).gt.0d0) return
+         i51=int(extnd(51))
+         if(i51.eq.4) return
+         q=d
+         nchild=numlt(17,d)
+c A positive age under one marks a newborn. Zero is unknown.
+c With counts alone keep the estimate from numlt.
+         if(agevars) then
+            do i=243,252
+               if(d(i).gt.0d0.and.d(i).lt.1d0) then
+                  q(8)=max(0d0,q(8)-1d0)
+                  q(i)=0d0
+               elseif(d(i).ge.1d0) then
+                  q(i)=max(.5d0,d(i)-1d0)
+               endif
+            enddo
+            nchild=ndeplt(17,q)
+            q(208)=nchild
+            q(207)=ndeplt(13,q)
+            q(210)=ndeplt(6,q)
+            q(203)=ndeplt(19,q)
+            q(209)=count(q(243:252).ge.19d0)
+            q(225)=q(203)
+         endif
+         if(nchild.eq.0) return
+         q(101)=2023d0
+         q(103)=2023d0
+         q(50)=0d0
+         if(i51.eq.1) q(4)=-2d0
+         if(i51.eq.2) q(4)=-1d0
+         saved=extnd
+         extnd(21)=0d0
+         extnd(79)=0d0
+         if(int(extnd(49)).eq.4.and.i51.ne.3) extnd(49)=0d0
+         call nlaw(q,2023)
+         call nyctc18(q,f,2023,ctc,nchild)
+         call nychildpay(q,f,2023,ctc,paid)
+         extnd=saved
+         return
+      endif
       if(id.eq.24) then
 c 2023 Minn. Laws ch. 64, art. 1, sec. 49. Option 79 selects
 c the state year, but ages belong to the input year.
@@ -101,13 +146,13 @@ c O.C.G.A. 48-7-20.1 to 20.4 return line 16 of an earlier Form
 c 500, up to a cap. Work that return out by its own year's law,
 c with the deduction that costs less in all. Liability years are
 c 2020, 2021, 2023 and 2024, paid two years later or, with option
-c 27=1, booked with the second return that the law requires.
+c 27=1, booked with the return whose tax they refund.
 c The year comes from the return and option 79. statax doesn't take
 c Georgia's law from option 21, so the refund doesn't either.
          lawst=int(d(101))+int(extnd(79))
          iy=0
          do k=2022,2026
-            if(k.ne.2024.and.rebatef(1d0,lawst,k-1,k).gt.0d0) iy=k-2
+            if(k.ne.2024.and.rebatef(1d0,lawst,k-2,k).gt.0d0) iy=k-2
          enddo
          i51=int(extnd(51))
          if(iy.eq.0.or.i51.eq.4) return
@@ -117,6 +162,11 @@ c HB 1302 leaves out claimed dependents.
 c Separate filers retain d(3)=2 even when recoded as heads.
          if(int(filing(int(d(2)),1.,2.,3.,2.)).eq.3.and.
      &      d(3).ne.2d0) cap=375d0
+c The return refunds its own tax: tcalc does it once that is known.
+         if(iy.eq.lawst) then
+            owncap=cap
+            return
+         endif
          saved=extnd
          extnd(21)=0d0
          extnd(27)=2d0

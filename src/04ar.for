@@ -498,18 +498,32 @@ c mill is the CSV dividend increment still inside agi.
      &                   taxinc,taxinh,taxinw)
       implicit double precision(a-h,o-z)
       double precision mill
+      logical itemize
+      common /psubr/ dummy(13),extnd(0:100)
       dimension d(255),c(255)
       agix=max(0d0,agi)
       edical=max(0d0,d(47)+d(48)+d(49)-.1d0*agix)
       tmisc=max(0d0,d(63)-.02d0*agix)
       xitded=edical+d(51)+d(54)+d(56)+argift(d,agi-mill,law)+tmisc
-      deduc=max(stded,xitded)
+c Test line 27 without the dividend in either AGI floor.
+      clean=max(0d0,agi-mill)
+      amount=xitded-edical-tmisc
+     &   +max(0d0,d(47)+d(48)+d(49)-.1d0*clean)
+     &   +max(0d0,d(63)-.02d0*clean)
+c Only a larger deduction is prorated between the columns.
+      if(extnd(88).ge.1d0) then
+         itemize=wdollar(amount,d).gt.wdollar(stded,d)
+      else
+         itemize=wcent(amount,d).gt.wcent(stded,d)
+      endif
+      deduc=stded
+      if(itemize) deduc=xitded
       taxinc=max(0d0,agi-deduc)
       taxinh=0d0
       taxinw=0d0
       if(d(7).ne.2) return
       share=.5d0
-      if(xitded.ge.stded.and.agih+agiw.ne.0d0)
+      if(itemize.and.agih+agiw.ne.0d0)
      &   share=agih/(agih+agiw)
       taxinh=max(0d0,agih-deduc*share)
       taxinw=max(0d0,agiw-deduc*(1d0-share))
@@ -959,6 +973,8 @@ c c(205:206) are each spouse's earnings before option 49.
       else
          chcr=.2*c(197)
       endif
+c Apply option 57 to the separate 2021 calculation too.
+      if(d(101).ge.1987) chcr=chcr*max(0d0,1d0-extnd(57))
 
 c AR1000F line 7A grants each filer a personal credit, including
 c a dependent filing their own return (sec. 26-51-501(a)(1)).

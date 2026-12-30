@@ -3,7 +3,6 @@ c   copied from fed22a.for on 01.04.2023
 c   2018 NEW Tax law (Trump)             !!   setax = comnew(175)  !!           
 c   FEDERAL TAX LAW  1960 to 2023           do not rename c150 (Inna 09.07.2016)
 c   Modified 06/10/2022  extnd(91)          National Bureau of Economic Research
-c   use extnd if you need :25 through 36,62, and 67 (10.01.2022)                
 c   12/16/2019 updates for Social Security maximum tax earnings                 
 c   03/27/2020 updates for qbi (d211) and sstb (d212)                           
 c   01/11/2021 recovery credit (EEPE1 & EEPE2)                                  

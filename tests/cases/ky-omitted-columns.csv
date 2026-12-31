@@ -16,7 +16,8 @@ taxsimid,year,state,mstat,page,sage,pwages,swages,psemp,ssemp,pbusinc,pprofinc,s
 4,1977,18,2,40,40,40000,0,0,0,0,0,0,0,0,2,0,0,0,0
 5,1983,18,2,40,40,20000,20000,0,0,0,0,0,0,0,2,0,0,0,0
 6,1989,18,2,40,40,39000,1000,0,0,0,0,0,0,0,2,0,0,0,0
-# Kentucky 1990 unchanged: joint .06*(62984.80-650)-240 = 3500.09.
+# Kentucky 1990. Omit both profits from the columns, retain the SE deduction.
+# Two columns above 8000 each. .06*(62984.80-1300)-440 = 3261.09.
 7,1990,18,2,40,40,25250,40550,93200,320500,0,0,0,0,0,2,49,17,0,0
 8,1989,18,2,40,40,39000,1000,0,0,0,0,0,0,0,2,88,1,0,0
 # Omit wages. Each spouse gets half the interest after federal tax:

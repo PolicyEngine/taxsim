@@ -452,6 +452,7 @@ c https://files.tax.utah.gov/tax/forms/2025/tc-40inst.pdf#page=9
       integer sep
       dimension d(255),c(255)
       common /psubr/ dummy(13),extnd(0:100)
+      common /data51/ d51
 c The federal amount for age or blindness of an unmarried filer.
       double precision ageadd(1987:2025)
       data ageadd/3*750,800,850,2*900,2*950,2*1000,2*1050,2*1100,
@@ -472,6 +473,9 @@ c zbrack begins in 1987. Beside an earlier federal year (option 79)
 c the full amount stays, though dependents had other limits then.
       if(d(105).gt.0d0.and.iyr.ge.1987) then
          allowed=c(177)-ageadd(min(iyr,2025))*(d(9)+d(10))
+c Federal 2008 and 2009 add property tax to the standard deduction.
+         if((iyr.eq.2008.or.iyr.eq.2009).and.int(extnd(49)).ne.51)
+     &      allowed=allowed-min(max(0d0,d51),max(1d0,d(7))*500d0)
          if(allowed.lt.zbrack(nf,iyr)/sep) utexempt=allowed
       endif
 c Separate filer whose spouse itemizes.

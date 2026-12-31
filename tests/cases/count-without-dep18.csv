@@ -7,6 +7,6 @@ taxsimid,year,state,mstat,page,depx,dep17,pwages
 2,2023,39,1,40,1,1,16000
 # Rhode Island's child rebate of 2022, 250 a child.
 3,2022,40,1,40,2,2,50000
-# Louisiana's education credit of 2012, 25 a child: it counted only the
-# child of dep17.
+# Louisiana's education credit of 2012, 25 a child of school age. One of
+# the two is taken as under six. It counted 1 - 1 = 0, now 2 - 1 = 1.
 4,2012,19,1,40,2,1,40000
